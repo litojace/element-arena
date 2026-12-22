@@ -86,6 +86,10 @@ export interface Redesign {
    * lies low and would sink into it.
    */
   tailDrop?: number;
+  /** The most it swings up (radians), for one whose end would hide behind the wings. */
+  tailLift?: number;
+  /** The widest its wings open in a move (1: as at rest), short of the tail's end. */
+  wingSpread?: number;
   /**
    * How much taller its crest grows in a move (1: not at all), for a crest
    * rooted low behind the head, which a tall stretch would pull out.

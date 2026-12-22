@@ -13,6 +13,8 @@ import {
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
 import { FACE, FRAME } from "./art/creature-scale";
+import { focusBrow } from "./art/focus-brow";
+import { takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
 import {
   creaturePalette,
@@ -240,18 +242,6 @@ export interface SkinLook {
   skin: string;
   stage?: number;
 }
-/** A held piece in the art: all of it, or the head of one drawn in two. */
-const HELD = {
-  all: /<g data-held="(?:1|head)">[\s\S]*?<\/g>/g,
-  head: /<g data-held="head">[\s\S]*?<\/g>/g,
-};
-/**
- * How far a brow goes out and toward the nose (of the eye's half), how high
- * its outer end is over the middle, and how far down it sits.
- */
-const BROW = { out: 1, inward: 0.85, rise: 5, down: 0 };
-/** On a redesigned face, short of its ears, its horns and what sits on its brow. */
-const SHORT_BROW = { out: 0.36, inward: 0.7, rise: 1.8, down: 3.8 };
 /** The palette a champion wears (its own, or a skin's over it). */
 export function paletteFor(id: CharacterId, look?: SkinLook | null): Palette {
   const art = look ? SKIN_ART[look.skin] : undefined;
@@ -396,12 +386,8 @@ export function creatureLayers(
     return "";
   };
   /** A determined brow over an eye (the "focus" expression). */
-  const brow = (x: number, w: number, h: number, ink = INK) => {
-    const k = toNose(x),
-      { out, inward, rise, down } = redesignOf(id) ? SHORT_BROW : BROW,
-      y = 93 - h - 3 + down;
-    return `<path d="M${x - k * w * out} ${y - rise}L${x + k * w * inward} ${y + 2}" stroke="${ink}" stroke-width="4.4" stroke-linecap="round" fill="none"/>`;
-  };
+  const brow = (x: number, w: number, h: number, ink = INK) =>
+    focusBrow({ x, w, h }, toNose(x), ink, !!redesignOf(id));
   // Big glossy chibi eye: dark iris, element-coloured ring, two catchlights.
   // Each champion draws it in its own shape (EYE_STYLE) so faces read apart.
   const style = EYE_STYLE[id] ?? "round";
@@ -1339,9 +1325,7 @@ function dressLayers(
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
   const covered = redesignOf(id) && art.weapon?.covered,
     off = art.heldOff ? "all" : covered;
-  if (off)
-    for (const part of Object.keys(layers) as CreaturePart[])
-      layers[part] = layers[part].replace(HELD[off], "");
+  if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon)
     for (const part of ["armR", "armL"] as const)

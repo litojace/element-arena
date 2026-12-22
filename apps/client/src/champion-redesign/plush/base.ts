@@ -11,6 +11,7 @@ import {
   stub,
   TODAY_FIGURE,
   underHead,
+  type Figure,
   type Fur,
   type Kit,
 } from "./soft";
@@ -110,6 +111,8 @@ export interface BodyDesign {
   /** Another coat for hands and feet. */
   limbs?: Fur;
   belly: string;
+  /** Another outline than the shared body's (soft.ts, NECKED). */
+  torso?: Figure["body"];
   /** Drawn on the coat, inside its edge: from the front, side and back. */
   marks?: Partial<Record<RedesignView, string>>;
   /** Held in the hand on the viewer's right; the arm reaches out for it. */
@@ -123,9 +126,18 @@ export interface BodyDesign {
 export function bodyOf(
   k: Kit,
   dir: RedesignView,
-  { fur, limbs = fur, belly, marks = {}, held, onArm = {}, sleeve }: BodyDesign,
+  {
+    fur,
+    limbs = fur,
+    belly,
+    torso: body = TODAY_FIGURE.body,
+    marks = {},
+    held,
+    onArm = {},
+    sleeve,
+  }: BodyDesign,
 ): Layers {
-  const { body, arm, foot } = TODAY_FIGURE;
+  const { arm, foot } = TODAY_FIGURE;
   const coat = k.linear(
     "arm",
     [0, 118, 0, 158],

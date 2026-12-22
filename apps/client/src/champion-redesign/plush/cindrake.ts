@@ -14,7 +14,7 @@ import {
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
-import { blush, lampLight, shift, type Kit } from "./soft";
+import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -129,22 +129,52 @@ const wing = (k: Kit, t: Tones) => {
     { kind: "lobe" },
   );
 };
-/** Three rounded plates down its back, each with fire showing under it. */
+/**
+ * Rounded plates from its nape down its back, each with fire showing under
+ * it: where it lies, and half its width.
+ */
+const PLATES = [
+  [98, 7],
+  [111, 8.6],
+  [124, 10],
+  [138, 8.2],
+  [151, 6.4],
+] as const;
 const plates = (k: Kit, t: Tones) =>
-  [124, 138, 151]
-    .map((y, i) => {
-      const half = 10 - i * 1.8;
-      const under = `M${100 - half} ${y + 9}Q100 ${y + 14} ${100 + half} ${y + 9}`;
-      return (
-        line(under, t.p.glow, 5, 0.9) +
-        path(
-          `${under}Q${100 + half} ${y + 1} 100 ${y - 4}Q${100 - half} ${y + 1} ${100 - half} ${y + 9}Z`,
-          matte(k, `plate${i}`, [94, y - 4, 106, y + 12], t.rockLit, t.p.dark),
-          ` stroke="${t.p.dark}" stroke-width="1.7"`,
-        )
-      );
-    })
-    .join("");
+  PLATES.map(([y, half], i) => {
+    const under = `M${100 - half} ${y + 9}Q100 ${y + 14} ${100 + half} ${y + 9}`;
+    return (
+      line(under, t.p.glow, 5, 0.9) +
+      path(
+        `${under}Q${100 + half} ${y + 1} 100 ${y - 4}Q${100 - half} ${y + 1} ${100 - half} ${y + 9}Z`,
+        matte(k, `plate${i}`, [94, y - 4, 106, y + 12], t.rockLit, t.p.dark),
+        ` stroke="${t.p.dark}" stroke-width="1.7"`,
+      )
+    );
+  }).join("");
+/** The belly's cream running up the front of the neck, scale by scale. */
+const throat = (t: Tones, x: number, top: number) =>
+  flat(
+    `M${x - 14} 142Q${x - 9} 120 ${x - 9} 86H${x + 9}Q${x + 9} 120 ${x + 14} 142Z`,
+    t.belly,
+    0.95,
+  ) +
+  line(
+    [top + 8, top + 18, top + 28]
+      .map((y) => `M${x - 8} ${y}q8 3.4 16 0`)
+      .join(""),
+    t.p.mid,
+    2,
+    0.5,
+  );
+/** The belly's own two rows. */
+const scales = (t: Tones, x: number, half: number) =>
+  line(
+    `M${x - half} 141Q${x} 146 ${x + half} 141M${x - half - 1} 151Q${x} 156 ${x + half + 1} 151`,
+    t.p.mid,
+    2.4,
+    0.55,
+  );
 const seams = (t: Tones, d: string) =>
   line(d, t.ember, 5, 0.35) + line(d, t.p.glow, 2.2, 0.95);
 const bracer = (k: Kit, t: Tones, x: number, y: number, angle: number) =>
@@ -157,15 +187,37 @@ const bracer = (k: Kit, t: Tones, x: number, y: number, angle: number) =>
   }</g>`;
 
 // ----------------------------------------------------------------- Tail, head
+/** It sweeps out past the wings, so its flame stands clear of them. */
 const TAIL: Spine = [
   [108, 156, 9],
-  [130, 162, 12],
-  [150, 157, 11.5],
-  [164, 144, 9],
-  [167, 131, 5.6],
+  [131, 163, 12],
+  [153, 160, 11.5],
+  [168, 149, 9],
+  [172, 137, 5.6],
 ];
-const tail = (k: Kit, t: Tones, back: boolean) => {
+/** Where the tail's flame stands. */
+const wickAt = () => {
   const [tip] = alongSpine(TAIL, 1, [1, 1]);
+  return { x: tip.x, y: tip.y - 2 };
+};
+/** Points all over the tail's flame, for the check that nothing hides it. */
+export const tailFlame = (): [number, number][] => {
+  const { x, y } = wickAt();
+  return (
+    [
+      [6, -25],
+      [-7, -15],
+      [3, -17],
+      [10, -15],
+      [-9, -8],
+      [0, -8],
+      [9, -6],
+      [-6, 0],
+      [4, -1],
+    ] as const
+  ).map(([dx, dy]) => [x + dx, y + dy]);
+};
+const tail = (k: Kit, t: Tones, back: boolean) => {
   return (
     k.form(
       ribbon(TAIL),
@@ -180,7 +232,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       ),
       rounded(TAIL, 11, t.p.dark),
       { outline: back ? ribbon(TAIL) : ribbonEdge(TAIL, [0, 0]) },
-    ) + wick(k, t, tip.x, tip.y - 2)
+    ) + wick(k, t, wickAt().x, wickAt().y)
   );
 };
 /** A crooked little smile with one fang. */
@@ -245,6 +297,8 @@ export const cindrakePolished: Redesign = {
     accent: "#4b2620",
   },
   ...PAWS,
+  tailLift: 0.12,
+  wingSpread: 1.06,
   raisedArms: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
@@ -254,21 +308,23 @@ export const cindrakePolished: Redesign = {
       t = tonesOf(palette),
       back = dir === "up",
       side = dir === "left";
-    const wings = wing(k, t);
-    const scales = (x: number) =>
-      line(
-        `M${x - 18} 141Q${x} 146 ${x + 18} 141M${x - 19} 151Q${x} 156 ${x + 19} 151`,
-        t.p.mid,
-        2.4,
-        0.55,
-      );
+    // Raised beside the head, as today's are.
+    const wings = group(
+      wing(k, t),
+      "rotate(-24 122 130) translate(18.3 19.5) scale(.85)",
+    );
     return {
       layers: {
         ...bodyOf(k, dir, {
           fur: t.fur,
           belly: t.belly,
           sleeve,
-          marks: { down: scales(100), left: scales(78), up: plates(k, t) },
+          torso: NECKED,
+          marks: {
+            down: throat(t, 100, 92) + scales(t, 100, 18),
+            left: throat(t, 84, 84) + scales(t, 78, 18),
+            up: plates(k, t),
+          },
           onArm: {
             left: back ? "" : bracer(k, t, 81, 147, -58),
             side: bracer(k, t, 88.5, 146, 58),

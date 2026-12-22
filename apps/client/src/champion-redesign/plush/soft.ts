@@ -54,6 +54,17 @@ export const ball = (
     ],
   );
 
+/**
+ * The same body with a short, thick neck up behind the head: hardly seen at
+ * rest, it fills what a move opens between the two. One outline, so no line
+ * crosses where it meets the body.
+ */
+export const NECKED: Figure["body"] = {
+  front:
+    "M84 88H116Q113.5 106 117.6 114.6Q123.6 119.6 127 128Q132 141 128 154Q122 168 100 168Q78 168 72 154Q68 141 73 128Q76.4 119.6 82.4 114.6Q86.5 106 84 88Z",
+  side: "M84 88H117Q114 106 116.4 114.8Q121.6 119 125 127Q131 141 127 154Q121 168 101 168Q80 168 75 154Q72 141 76 128Q79 119.6 84.4 114.8Q87 106 84 88Z",
+};
+
 /** A soft sheen on the crown: gloss with no hard edge. */
 export const sheen = (
   k: Kit,

@@ -114,15 +114,23 @@ export function rootCrest(
   if (crestStretch) crest.scaleY = Math.min(still * crestStretch, crest.scaleY);
 }
 
-/** A low tail swings down only as far as the floor, easing toward it. */
-export function floorTail(
-  { tailDrop }: Redesign,
+/** A tail swings down only as far as the floor, and up as far as its end shows. */
+export function settleTail(
+  { tailDrop, tailLift }: Redesign,
   tail: Pick<Limb, "rotation">,
   dir: Facing,
 ) {
-  if (!tailDrop) return;
   // From behind the tail lies on the other side: down is the other way.
   const down = dir === "up" ? -1 : 1;
-  const turn = tail.rotation * down;
-  if (turn > 0) tail.rotation = down * tailDrop * Math.tanh(turn / tailDrop);
+  const turn = tail.rotation * down,
+    most = turn > 0 ? tailDrop : tailLift;
+  if (most) tail.rotation = most * Math.tanh(tail.rotation / most);
+}
+/** Wings open no wider than the design lets them (Redesign.wingSpread). */
+export function foldWings(
+  { wingSpread }: Redesign,
+  wings: { scaleX: number },
+  rest: number,
+) {
+  if (wingSpread) wings.scaleX = Math.min(wings.scaleX, rest * wingSpread);
 }

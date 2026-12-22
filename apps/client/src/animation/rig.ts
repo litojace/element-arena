@@ -59,7 +59,8 @@ import { rigGroundDrop } from "../ground";
 import { redesignOf } from "../champion-redesign/registry";
 import { headBack } from "../skins/head-seat";
 import {
-  floorTail,
+  settleTail,
+  foldWings,
   reachLimbs,
   type RaisedArms,
   rootCrest,
@@ -1093,6 +1094,7 @@ export class FighterRig {
         fallen: state === "defeat" ? body.rotation : 0,
       });
       rootCrest(redesign, ears, 0.5);
+      foldWings(redesign, wings, 0.5);
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
@@ -1171,7 +1173,7 @@ export class FighterRig {
         image.rotation = s.a;
       }
     } else if (reduced) this.springs.clear();
-    if (redesign) floorTail(redesign, tail, dir);
+    if (redesign) settleTail(redesign, tail, dir);
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     // Mountainborn entrance: a burst of pebbles as the round's greeting starts.
