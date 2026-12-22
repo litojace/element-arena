@@ -62,7 +62,11 @@ export const SHALLOWS_BACKDROPS = {
     [{ picture: "shallows-dusk-soft" }],
     "shallows-court-soft",
   ),
-  "shallows-throne": place(EVENING, "shallows-throne"),
+  // At the idol's own foot: no second one out at sea.
+  "shallows-throne": place(
+    [{ picture: "shallows-dusk-open" }],
+    "shallows-throne",
+  ),
   "shallows-court": place(EVENING, "shallows-court"),
   "shallows-island": place(EVENING, "shallows-island"),
   "shallows-island-tide": {

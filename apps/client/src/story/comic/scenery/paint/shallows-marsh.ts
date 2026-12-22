@@ -3,7 +3,8 @@
  * scripts/story-paint:
  *
  * - `shallows-dusk`: the evening sky, the sea and Tidelotl's idol against
- *   the low sun, opaque (Driftdock's evening uses it too);
+ *   the low sun, opaque (Driftdock's evening uses it too); the same without
+ *   the idol, `shallows-dusk-open`, for the panel at the idol's own foot;
  * - `shallows-pool`: the frozen pool, a boulder of ice to sit on, reeds
  *   round it, the middle open to the idol;
  * - `shallows-marsh`: a path of wet sand through the reeds; on the right a
@@ -44,7 +45,9 @@ const EVENING_SKY = {
   high: mix(SHALLOWS.duskHigh, SHALLOWS.duskSun, 0.5),
 };
 
-function dusk(c: Ctx) {
+/** `idolFar`: Tidelotl's idol out on the water, but not where a panel stands
+ *  at its foot. */
+function dusk(c: Ctx, idolFar: boolean) {
   const foot = HY + 130;
   duskSky(c);
   onLayer(c, (s) => {
@@ -69,8 +72,10 @@ function dusk(c: Ctx) {
       [0.89, 24, 170, 40, 17],
     ] as const)
       reefRock(s, W * k, HY + dy, w, h, seed, 0);
-    reefRock(s, W * 0.535, HY + 34, 330, 30, 18, 0);
-    idol(s, W * 0.535, HY + 22, 62, 0);
+    if (idolFar) {
+      reefRock(s, W * 0.535, HY + 34, 330, 30, 18, 0);
+      idol(s, W * 0.535, HY + 22, 62, 0);
+    }
     relight(s, HY - 180, HY + 40, AGAINST_LIGHT, AGAINST_LIGHT);
   });
 }
@@ -168,7 +173,14 @@ export const SHALLOWS_MARSH_SET = {
       h: H,
       opaque: true,
       scale: DEN_SCALE,
-      paint: dusk,
+      paint: (c) => dusk(c, true),
+    },
+    "shallows-dusk-open": {
+      w: W,
+      h: H,
+      opaque: true,
+      scale: DEN_SCALE,
+      paint: (c) => dusk(c, false),
     },
     "shallows-pool": { w: W, h: H, scale: DEN_SCALE, paint: frozen },
     "shallows-marsh": { w: W, h: H, scale: DEN_SCALE, paint: marsh },
