@@ -22,7 +22,7 @@ import {
  * are Confused." The maze's plan is cut into the floor, its outer wall on
  * the very edge of what it hits, and light runs round that edge from the
  * gate: when the two ends meet, it hits. Then the walls stand up along the
- * plan, each ring turns a quarter against the next, and they fold down.
+ * plan, and sink back into the floor as each ring turns against the next.
  *
  * What players must read is in `fx.essential`, at the zone's own radius: the
  * edge, the floor inside it, and the light that closes on the hit.
@@ -216,13 +216,19 @@ function ringPieces(
   return out;
 }
 
-/** How long the maze stands after its hit (s), and its beats in shares. */
-const STANDS = 1.15;
+/**
+ * How long the maze shows after its hit (s), and its beats in shares. Its
+ * walls stop nobody, and Confuse leaves its target free to walk: so they
+ * sink as they turn, while it takes its first steps, and are soon flat.
+ */
+const SHOWS = 1.15;
 const RISEN = 0.16,
-  TURNED = 0.7,
-  FOLDED = 0.88;
+  SINKS = 0.2,
+  FLAT = 0.56,
+  TURNED = 0.76,
+  FADES = 0.8;
 
-/** The walls up: they rise from the gate round, turn, and fold down. */
+/** The walls up: they rise from the gate round, then turn as they sink. */
 function maze(
   fx: Fx,
   x: number,
@@ -235,7 +241,7 @@ function maze(
       ? 0
       : (Math.PI / 2) * smoothstep(RISEN * 0.8, TURNED, k),
     step = fx.lavish ? 15 : 26,
-    down = ease(Math.min(1, Math.max(0, (k - TURNED) / (FOLDED - TURNED)))),
+    down = smoothstep(SINKS, FLAT, k),
     pieces: WallPiece[] = [];
   for (const ring of RINGS) {
     const high = (a: number) => {
@@ -245,8 +251,8 @@ function maze(
           Math.PI,
         up = Math.min(1, Math.max(0, (k - 0.05 * away) / (RISEN - 0.05)));
       const stands = (ring.high * Math.sin(up * 1.9)) / Math.sin(1.9);
-      // Folded, its top still lies on the floor for as long as it fades.
-      return Math.max(k > TURNED ? 0.6 : 0, stands * (1 - down));
+      // Flat, its top still lies on the floor for as long as it fades.
+      return Math.max(k > SINKS ? 0.6 : 0, stands * (1 - down));
     };
     pieces.push(...ringPieces(ring, x, y, r, ring.way * turn, step, high));
     // The shade along its foot, to the lower right.
@@ -264,7 +270,7 @@ function maze(
       );
   }
   for (const p of pieces.sort((p, q) => footOf(p) - footOf(q)))
-    wallPiece(fx.stand(footOf(p)), p, tones, 1 - smoothstep(FOLDED, 1, k));
+    wallPiece(fx.stand(footOf(p)), p, tones, 1 - smoothstep(FADES, 1, k));
 }
 
 /** The great eye over the maze, an owl's: `open` 0 shut to 1. */
@@ -432,7 +438,7 @@ function strike(
     size: [1.4, 2.4],
     drag: 2.6,
   });
-  shotOn(fx.scene)(fx.reduced ? 520 : STANDS * 1000, (k) => {
+  shotOn(fx.scene)(fx.reduced ? 520 : SHOWS * 1000, (k) => {
     const lit = 1 - smoothstep(0, 0.32, k);
     fx.essential(() => {
       fx.floorSolid
