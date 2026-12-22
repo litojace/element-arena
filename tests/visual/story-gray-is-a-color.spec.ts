@@ -162,53 +162,64 @@ const reads = (page: Page) =>
     [G.glass, G.ring] as const,
   );
 
-for (const lang of ["es", "vi"] as const)
-  for (const size of SIZES)
-    test(`Gray Is a Color: the ring, the light and the seven panes (${lang} at ${size.name})`, async ({
-      browser,
-    }, info) => {
-      test.setTimeout(240_000);
-      const context = await browser.newContext({
-        viewport: { width: size.width, height: size.height },
-        isMobile: size.phone,
-        hasTouch: size.phone,
-      });
-      const shot = (what: string) => `story-gray-${what}-${lang}-${size.name}`;
-      try {
-        const page = await context.newPage();
-        const errors = await openPhase(page, size, lang);
-        // It waits for you, and the arrow says where.
-        await play(page, "never", 4, AWAY);
-        let r = await reads(page);
-        expect(r.title).toContain(READS[lang]!.bar);
-        expect(r).toMatchObject({
-          cue: READS[lang]!.opens,
-          cueCut: false,
-          count: "0/7",
-          arrow: true,
-        });
-        await expectMarksWhole(page, shot("waits"));
-        await expectNoFontFallback(page, shot("waits"), { root: "#raid-hud" });
-        await snap(page, info, shot("waits"));
-        // The light on the glass: panes fill.
-        await play(page, "never", 1.9);
-        r = await reads(page);
-        expect(r).toMatchObject({ count: "1/7", arrow: false });
-        expect(r.paneUnder).toBeLessThanOrEqual(0);
-        expect(r.ringBelow).toBe(true);
-        await snap(page, info, shot("holds"));
-        await play(page, "glare", 6);
-        await snap(page, info, shot("glare"));
-        await play(page, "lances", 6);
-        await snap(page, info, shot("lances"));
-        await play(page, "won", 30);
-        await play(page, "never", 2.2);
-        expect(await reads(page)).toMatchObject({ count: "7/7" });
-        await snap(page, info, shot("rainbow"));
-        await play(page, "over", 4);
-        expect((await reads(page)).cue).toBe(READS[lang]!.dims);
-        expect(errors).toEqual([]);
-      } finally {
-        await context.close();
-      }
+/** Every size in the two longest languages, and once on Low with Reduce motion on. */
+const RUNS = (["es", "vi"] as const).flatMap((lang) => [
+  ...SIZES.map((size) => ({ lang, size, calm: false })),
+  ...(lang === "vi" ? [{ lang, size: SIZES[0], calm: true }] : []),
+]);
+for (const { lang, size, calm } of RUNS) {
+  const name = `${lang}-${size.name}${calm ? "-calm" : ""}`;
+  test(`Gray Is a Color: the ring, the light and the seven panes (${lang} at ${size.name}${calm ? ", Low, Reduce motion" : ""})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+      reducedMotion: calm ? "reduce" : "no-preference",
     });
+    const shot = (what: string) => `story-gray-${what}-${name}`;
+    try {
+      const page = await context.newPage();
+      if (calm)
+        await page.addInitScript(() =>
+          localStorage.setItem("ea-graphics", "low"),
+        );
+      const errors = await openPhase(page, size, lang);
+      // It waits for you, and the arrow says where.
+      await play(page, "never", 4, AWAY);
+      let r = await reads(page);
+      expect(r.title).toContain(READS[lang]!.bar);
+      expect(r).toMatchObject({
+        cue: READS[lang]!.opens,
+        cueCut: false,
+        count: "0/7",
+        arrow: true,
+      });
+      await expectMarksWhole(page, shot("waits"));
+      await expectNoFontFallback(page, shot("waits"), { root: "#raid-hud" });
+      await snap(page, info, shot("waits"));
+      // The light on the glass: panes fill.
+      await play(page, "never", 1.9);
+      r = await reads(page);
+      expect(r).toMatchObject({ count: "1/7", arrow: false });
+      expect(r.paneUnder).toBeLessThanOrEqual(0);
+      expect(r.ringBelow).toBe(true);
+      await snap(page, info, shot("holds"));
+      await play(page, "glare", 6);
+      await snap(page, info, shot("glare"));
+      await play(page, "lances", 6);
+      await snap(page, info, shot("lances"));
+      await play(page, "won", 30);
+      await play(page, "never", 2.2);
+      expect(await reads(page)).toMatchObject({ count: "7/7" });
+      await snap(page, info, shot("rainbow"));
+      await play(page, "over", 4);
+      expect((await reads(page)).cue).toBe(READS[lang]!.dims);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
