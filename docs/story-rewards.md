@@ -30,11 +30,11 @@ no saved stages (a read-only count), so moving the steps touched no one.
 Each chapter's prizes include something no other mode pays and the Shop
 never sells, so players see it on others and want it:
 
-| Prize                           | Where         | Tier      | What it is                                                                                                                       |
-| ------------------------------- | ------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| The title **Cragmuff's Bestie** | Keeper (T8)   | Rare      | Shown under your name, in your language (`shop.title.cragmuff-s-bestie`)                                                         |
-| The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top               |
-| The **Trail's End entrance**    | 24-star chest | Legendary | A boulder thuds down round your feet, tufts of fleece bounce out, stone chips hop and amber sparks rise, under a column of light |
+| Prize                           | Where         | Tier      | What it is                                                                                                                                        |
+| ------------------------------- | ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The title **Cragmuff's Bestie** | Keeper (T8)   | Rare      | Shown under your name, in your language (`shop.title.cragmuff-s-bestie`)                                                                          |
+| The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top                                |
+| The **Trail's End entrance**    | 24-star chest | Legendary | A mossy boulder thuds down behind you, cracks along a line of amber light and falls open round a heap of Cragmuff's wool; tufts and amber scatter |
 
 They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `arena_shop_items` at price 0, inactive and in no collection (migration
@@ -42,14 +42,13 @@ They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `arena_story_pay` hands them out. The title is a row in `arena_titles`
 (tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
 `scripts/story-frame-art.mjs` through `scripts/frame-art.mjs`; the
-entrance is `trails-end-entrance` in `skins/collection-fx.ts`, its wool the
-`fleece` particle in `skins/skin-fx.ts` (solid, inked tufts no wider than
-a fighter's head, never soft smoke).
+entrance is `trails-end-entrance`, drawn in `skins/signature/trails-end.ts`
+(solid, inked wool, never soft smoke; docs/signature-effects.md).
 
 The entrance was planned as Epic and ships Legendary, the game's first
 Legendary entrance: it is the prize for every star of the chapter, the
-hardest thing Story mode asks. Its tier gives it the column of light that
-Legendary and Mythic entrances get (`skins/tier-fx.ts`); in the Shop, Epic
+hardest thing Story mode asks. Its tier gives it the room of a Legendary
+scene (docs/signature-effects.md); in the Shop, Epic
 entrances cost 1,600 coins and Mythic ones 2,500.
 
 ### The chapter stamp
