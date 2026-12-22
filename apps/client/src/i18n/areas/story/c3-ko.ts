@@ -5,6 +5,7 @@ import type { storyC3 } from "./c3-en";
 const lines: Lines<typeof storyC3> = {
   "story.ch3.kicker": "3장",
   "story.ch3.title": "그림자 있는 하나",
+  "story.ch3.copy": "분신",
   "story.ch3.previously":
     "지난 이야기: 바닷물이 돌아왔어요. 그리고 정원이 깜깜해졌어요.",
   "story.ch3.opening.place":
@@ -62,5 +63,21 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.tea": "차 다 됐어요, 손니—",
   "story.ch3.yawn.sentence":
     "북쪽 구름에서 하품이 밀려왔어요. 아무도 말을 못 끝냈어요.",
+  "story.keeper.hiding": "{title} · 숨는 중",
+  "story.keeper.light.fetch": "꺼지기 전에 랜턴을 주워요!",
+  "story.keeper.light.carry": "빛을 들고 찾아요. 그림자는 하나뿐이에요.",
+  "story.keeper.light.hang": "저기! 때리지 마요. 기둥 옆에 가만히 서요.",
+  "story.keeper.light.stay": "빛 안에 있어요. 그림자 있는 쪽은 때리지 마요.",
+  "story.keeper.light.back": "다시 빛 안으로!",
+  "story.rule.noUltimate.c3": "찻집 규칙: 궁극기 금지. 쉿!",
+  "story.line.c3LanternUp": "Duskveil: 랜턴 걸었어요. 그림자를 찾아요.",
+  "story.line.c3Gone": "Shadopus: 뿅.",
+  "story.line.c3WhichOne": "Inkpurr: 어느 게—",
+  "story.line.c3WhichOneIs": "Inkpurr: —어느 게 진짜—",
+  "story.line.c3Me": "Inkpurr: —나야?",
+  "story.line.c3YouCarry": "Duskveil: 이거 들어요. 무서운 역할은 제가 할게요.",
+  "story.line.c3RealOne": "Shadopus: 쉿. 그쪽이 진짜예요.",
+  "story.line.c3Another": "Duskveil: 하나 더 있어요. 언제나 하나 더 있어요.",
+  "story.line.c3StepsIn": "Inkpurr가 빛 속으로 걸어 들어와요.",
 };
 export default lines;

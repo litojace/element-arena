@@ -164,9 +164,9 @@ function headOf(
   bubble: HTMLElement,
   panel: HTMLElement,
 ): { x: number; y: number } {
-  const who = bubble.dataset.who;
-  const figure = who
-    ? panel.querySelector<HTMLElement>(`.sc-actor[data-who="${who}"]`)
+  const speaker = bubble.dataset.actor;
+  const figure = speaker
+    ? panel.querySelector<HTMLElement>(`.sc-actor[data-actor="${speaker}"]`)
     : null;
   const size = { width: panel.clientWidth, height: panel.clientHeight };
   if (figure?.offsetWidth && figure.offsetHeight) {

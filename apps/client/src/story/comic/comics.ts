@@ -2,6 +2,23 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
+import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
+import { CHAPTER_3_OPENING } from "./chapters/chapter-3-opening";
+import { CHAPTER_6_OPENING } from "./chapters/chapter-6-opening";
+import { CHAPTER_6_CANYON } from "./chapters/chapter-6-canyon";
+import { CHAPTER_6_WALL } from "./chapters/chapter-6-wall";
+import { CHAPTER_6_WISHES } from "./chapters/chapter-6-wishes";
+import { CHAPTER_6_WISHES_SAFE } from "./chapters/chapter-6-wishes-safe";
+import { CHAPTER_6_SQUARE } from "./chapters/chapter-6-square";
+import { CHAPTER_6_GROVE } from "./chapters/chapter-6-grove";
+import { CHAPTER_6_FORTY_SEVEN } from "./chapters/chapter-6-forty-seven";
+import { CHAPTER_6_OLD_RING } from "./chapters/chapter-6-old-ring";
+import { CHAPTER_6_RING } from "./chapters/chapter-6-ring";
+import { CHAPTER_6_STEPS } from "./chapters/chapter-6-steps";
+import { CHAPTER_6_TERRACE } from "./chapters/chapter-6-terrace";
+import { CHAPTER_6_LANDING } from "./chapters/chapter-6-landing";
+import { CHAPTER_6_FESTIVAL } from "./chapters/chapter-6-festival";
+import { CHAPTER_6_PROMISE } from "./chapters/chapter-6-promise";
 import { CHAPTER_1_PLAN_A } from "./chapters/chapter-1-plan-a";
 import { CHAPTER_1_SPROUT } from "./chapters/chapter-1-sprout";
 import { CHAPTER_1_ACORN } from "./chapters/chapter-1-acorn";
@@ -10,7 +27,6 @@ import { CHAPTER_1_ASK_WHY } from "./chapters/chapter-1-ask-why";
 import { CHAPTER_1_GO_AWAY } from "./chapters/chapter-1-go-away";
 import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
-import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
 import { CHAPTER_7_OPENING } from "./chapters/chapter-7-opening";
 import { CHAPTER_7_ROOF } from "./chapters/chapter-7-roof";
@@ -49,6 +65,22 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_7_RING,
   CHAPTER_7_ANSWER,
   CHAPTER_7_LAST_NOTE,
+  CHAPTER_3_OPENING,
+  CHAPTER_6_OPENING,
+  CHAPTER_6_CANYON,
+  CHAPTER_6_WALL,
+  CHAPTER_6_WISHES,
+  CHAPTER_6_WISHES_SAFE,
+  CHAPTER_6_SQUARE,
+  CHAPTER_6_GROVE,
+  CHAPTER_6_FORTY_SEVEN,
+  CHAPTER_6_OLD_RING,
+  CHAPTER_6_RING,
+  CHAPTER_6_STEPS,
+  CHAPTER_6_TERRACE,
+  CHAPTER_6_LANDING,
+  CHAPTER_6_FESTIVAL,
+  CHAPTER_6_PROMISE,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

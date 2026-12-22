@@ -1,12 +1,15 @@
 /**
  * Chapter 3's words (docs/story/chapter-3.md on claude/story-design): its
- * comics, panel by panel. A bubble or caption is at most 80
+ * comics, panel by panel, its Keeper's phase and the lines its
+ * fight sends (packages/shared/src/story/lines/c3.ts). A bubble or caption is at most 80
  * characters (en.ts). Its champions' Lobby lines are quips keys, not here.
  */
 export const storyC3 = {
   // The comic's masthead.
   "story.ch3.kicker": "Chapter 3",
   "story.ch3.title": "The One With the Shadow",
+  // The name over a copy's words.
+  "story.ch3.copy": "Copy",
   // Panel 0: previously.
   "story.ch3.previously":
     "Last time: the tide came home. Then a whole garden went dark.",
@@ -78,4 +81,25 @@ export const storyC3 = {
   "story.ch3.yawn.tea": "Your tea's ready, de—",
   "story.ch3.yawn.sentence":
     "A yawn rolled in from the clouds to the north. Nobody finished a sentence.",
+  // The Keeper's phase, "Lights On" (keepers/inkpurr.ts).
+  "story.keeper.hiding": "{title} · HIDING",
+  // What to do with its lantern, once the phase's line has been read.
+  "story.keeper.light.fetch": "Grab the lantern before it goes out!",
+  "story.keeper.light.carry": "Carry the light. Only one of them has a shadow.",
+  "story.keeper.light.hang": "There! Don't hit it. Stand still by its post.",
+  "story.keeper.light.stay":
+    "Stay in the light, and don't hit the one with the shadow.",
+  "story.keeper.light.back": "Back into the light!",
+  // T5's card.
+  "story.rule.noUltimate.c3": "Teahouse rules: no ultimates. Hush!",
+  // What T8's fight says (packages/shared/src/story/lines/c3.ts).
+  "story.line.c3LanternUp": "Duskveil: Lantern's up. Look for the shadow.",
+  "story.line.c3Gone": "Shadopus: Gone.",
+  "story.line.c3WhichOne": "Inkpurr: Which one—",
+  "story.line.c3WhichOneIs": "Inkpurr: —which one is—",
+  "story.line.c3Me": "Inkpurr: —me?",
+  "story.line.c3YouCarry": "Duskveil: You carry it. I'll do the scary part.",
+  "story.line.c3RealOne": "Shadopus: Shh. That's the real one.",
+  "story.line.c3Another": "Duskveil: I've got another. I always have another.",
+  "story.line.c3StepsIn": "Inkpurr steps into the light.",
 };

@@ -5,6 +5,7 @@ import type { storyC3 } from "./c3-en";
 const lines: Lines<typeof storyC3> = {
   "story.ch3.kicker": "Capítulo 3",
   "story.ch3.title": "El que tiene sombra",
+  "story.ch3.copy": "Copia",
   "story.ch3.previously":
     "La vez pasada: la marea volvió a casa. Y un jardín entero se apagó.",
   "story.ch3.opening.place":
@@ -65,5 +66,23 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.tea": "Tu té está listo, cari—",
   "story.ch3.yawn.sentence":
     "Un bostezo llegó desde las nubes del norte. Nadie terminó su frase.",
+  "story.keeper.hiding": "{title} · SE ESCONDE",
+  "story.keeper.light.fetch": "¡Recoge el farol antes de que se apague!",
+  "story.keeper.light.carry": "Lleva la luz. Solo uno tiene sombra.",
+  "story.keeper.light.hang":
+    "¡Ahí! No le pegues. Quédate quieto junto al poste.",
+  "story.keeper.light.stay":
+    "Quédate en la luz y no le pegues al que tiene sombra.",
+  "story.keeper.light.back": "¡Vuelve a la luz!",
+  "story.rule.noUltimate.c3": "Reglas de la casa de té: sin definitivas. ¡Shh!",
+  "story.line.c3LanternUp": "Duskveil: Farol colgado. Busca la sombra.",
+  "story.line.c3Gone": "Shadopus: Me esfumé.",
+  "story.line.c3WhichOne": "Inkpurr: ¿Cuál—",
+  "story.line.c3WhichOneIs": "Inkpurr: —cuál de todos—",
+  "story.line.c3Me": "Inkpurr: —soy yo?",
+  "story.line.c3YouCarry": "Duskveil: Llévalo tú. De asustar me encargo yo.",
+  "story.line.c3RealOne": "Shadopus: Shh. Ese es el real.",
+  "story.line.c3Another": "Duskveil: Tengo otro. Siempre tengo otro.",
+  "story.line.c3StepsIn": "Inkpurr entra en la luz.",
 };
 export default lines;

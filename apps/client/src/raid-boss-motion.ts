@@ -1,4 +1,5 @@
 import type { Snapshot } from "@arena/shared";
+import { landedLit } from "./story/keepers/lumiwick";
 
 export type RaidBossCue =
   | "roar"
@@ -200,7 +201,8 @@ export class RaidBossMotion {
         }
         this.pendingDebris.delete(id);
       }
-    const dead = r.result === "victory";
+    // A Keeper that came down by itself (a story's phase) was never beaten.
+    const dead = r.result === "victory" && !landedLit(r);
     if (dead) {
       if (this.deathAge === 0) {
         cues.push("fall");

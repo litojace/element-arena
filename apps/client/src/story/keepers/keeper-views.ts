@@ -5,12 +5,18 @@
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { CRAGMUFF_VIEW } from "./cragmuff";
+import { INKPURR_VIEW } from "./inkpurr";
 import type { KeeperView } from "./keeper-view";
 import { SNOOZAKU_VIEW } from "./snoozaku";
 import { STORM_TWINS_VIEW } from "./storm-twins";
+import { LUMIWICK_VIEW } from "./lumiwick";
+import { TIDELOTL_VIEW } from "./tidelotl";
 
 export const KEEPER_VIEWS: Partial<Record<RaidBossId, KeeperView>> = {
   grumblecrag: CRAGMUFF_VIEW,
   somnara: SNOOZAKU_VIEW,
   "storm-twins": STORM_TWINS_VIEW,
+  emberwing: LUMIWICK_VIEW,
+  tidewyrm: TIDELOTL_VIEW,
+  gloomshade: INKPURR_VIEW,
 };

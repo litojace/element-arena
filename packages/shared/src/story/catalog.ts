@@ -9,6 +9,9 @@ import { RAID_BOSSES } from "../raid-roster.js";
 import { CHAPTER_1 } from "./chapters/c1.js";
 import { CHAPTER_7 } from "./chapters/c7.js";
 import { CHAPTER_4 } from "./chapters/c4.js";
+import { CHAPTER_2 } from "./chapters/c2.js";
+import { CHAPTER_3 } from "./chapters/c3.js";
+import { CHAPTER_6 } from "./chapters/c6.js";
 import { goalProblems } from "./goal-fit.js";
 import {
   STORY_YOU,
@@ -19,7 +22,14 @@ import {
   type StoryStageId,
 } from "./types.js";
 
-export const STORY_CHAPTERS: StoryCatalog = [CHAPTER_1, CHAPTER_4, CHAPTER_7];
+export const STORY_CHAPTERS: StoryCatalog = [
+  CHAPTER_1,
+  CHAPTER_2,
+  CHAPTER_3,
+  CHAPTER_4,
+  CHAPTER_6,
+  CHAPTER_7,
+];
 
 /** A chapter by id, or undefined. */
 export const storyChapter = (

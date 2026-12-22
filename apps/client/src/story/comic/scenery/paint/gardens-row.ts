@@ -5,8 +5,10 @@
  * hedge from the maze stands in the street with somebody's door leaning on
  * it, another door is up on a roof, a house is left with an open doorway.
  */
+import { ROW_LAMP } from "../gardens-lights";
 import { FRAME } from "../vale-frame";
 import { castShade, css, ink, trace, type Ctx } from "./brush";
+import { duskveilLantern, OWN_FLAME } from "./duskveil-lantern";
 import { paperScreen, timber } from "./gardens-build";
 import { lanternString, stoneLantern } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
@@ -219,12 +221,30 @@ function behind(c: Ctx) {
     shrub(c, x, KERB - 8, s, 30 + seed, EVERGREEN);
 }
 
-function daylight(c: Ctx, lamps: Lamps<"row">) {
+/**
+ * Duskveil's lantern set down on the cobbles (panel 4), the only light in
+ * the street: the lantern is a picture over its light, as in the Yard.
+ */
+const SET_DOWN = { x: ROW_LAMP.lantern.x + 60, y: 742, s: 3 };
+const setDown: Lamp = {
+  x: SET_DOWN.x,
+  y: SET_DOWN.y + 30,
+  reach: 520,
+  pool: { x: SET_DOWN.x, y: SET_DOWN.y + 68, rx: 430, ry: 74 },
+  power: 1,
+  halo: 170,
+  shine: () => {},
+};
+
+type Group = "row" | "set";
+
+function daylight(c: Ctx, lamps: Lamps<Group>) {
   const burn = (...l: Lamp[]) => lamps.add("row", ...l);
   behind(c);
   street(c);
   houseShade(c, HOUSES);
   for (const h of HOUSES) house(c, h, burn);
+  lamps.add("set", setDown);
   petals(c, 700, KERB + 60, 150, 26, 40, 5);
   petals(c, 2280, KERB + 70, 170, 28, 46, 6);
   // Strings from eaves to eaves, over the gaps.
@@ -269,7 +289,7 @@ function strays(c: Ctx) {
   strayDoor(c, 1440, KERB + 56, 84, 156, -0.07);
 }
 
-const SCENE: NightScene<"row"> = { w: W, h: H, daylight };
+const SCENE: NightScene<Group> = { w: W, h: H, daylight };
 
 const STRAYS: NightScene = { w: W, h: H, daylight: strays };
 
@@ -295,4 +315,7 @@ export function rowFar(c: Ctx) {
 
 export const rowUnlit = (c: Ctx) => paintMoonlit(c, SCENE);
 export const rowStrays = (c: Ctx) => paintMoonlit(c, STRAYS);
+export const rowSetDown = (c: Ctx) => void paintLamplight(c, SCENE, "set");
+export const setDownLantern = (c: Ctx) =>
+  duskveilLantern(c, SET_DOWN, { ...OWN_FLAME, throws: GARDEN.amber, air: 1 });
 export const rowLit = (c: Ctx) => void paintLamplight(c, SCENE, "row");

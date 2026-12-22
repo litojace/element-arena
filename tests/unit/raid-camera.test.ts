@@ -129,6 +129,33 @@ describe("raid camera on phones", () => {
     expect(leaning.x - 700).toBeLessThanOrEqual(halfW * 0.62 + 0.01);
   });
 
+  it("keeps what a story's Keeper wears over its head below the HUD, while the raider still fits", () => {
+    const zoom = raidFollowZoom(W, H, HUD);
+    const top = (raider: { x: number; y: number }, headroom?: number) => {
+      const c = raidFollowCentre(
+        W,
+        H,
+        HUD,
+        zoom,
+        raider,
+        { x: 0, y: 0 },
+        {
+          x: 800,
+          y: 200,
+          headroom,
+        },
+      );
+      return c.y - H / 2 / zoom + HUD / zoom;
+    };
+    // The whole court's top, unlike a view that only leans toward the boss.
+    expect(top({ x: 800, y: 640 })).toBeGreaterThan(200 - 128);
+    expect(top({ x: 800, y: 640 }, 128)).toBeCloseTo(200 - 128, 3);
+    // You come first: never pushed out of the view for it.
+    const height = (H - HUD) / zoom;
+    expect(top({ x: 800, y: 880 }, 128)).toBeGreaterThan(200 - 128);
+    expect(top({ x: 800, y: 880 }, 128) + height).toBeGreaterThan(880);
+  });
+
   it("keeps one zoom while the raider moves: a cast never pulls it out (owner, 16 Dec 2026)", () => {
     const cam = new RaidCamera();
     const zoom = raidFollowZoom(W, H, HUD);
@@ -228,6 +255,111 @@ describe("a dream on a phone", () => {
     expect(biggest).toBeLessThan(1.06);
     for (let i = 0; i < 300; i++) view = step(false);
     expect(view.zoomX).toBe(steady);
+  });
+});
+
+describe("a Keeper's phase on a phone: its stage in view", () => {
+  // The three rings of chapter 6's "A Place to Land" (world px).
+  const STAGE = { left: 535, top: 195, right: 1065, bottom: 625 };
+  // CSS px; the HUD with its callout line; the joystick's and the skill
+  // buttons' columns, as measured in the game at each size.
+  const PHONES = [
+    { w: 667, h: 375, top: 48, left: 128, right: 238 },
+    { w: 844, h: 390, top: 48, left: 165, right: 250 },
+    { w: 852, h: 393, top: 48, left: 205, right: 280 },
+  ];
+  const tag = 64;
+  const run = (
+    cam: RaidCamera,
+    { w, h, top, left, right }: (typeof PHONES)[number],
+    raider: { x: number; y: number },
+    stage: typeof STAGE | undefined,
+    frames = 600,
+  ) => {
+    let view = raidCameraView(w, h, top);
+    for (let i = 0; i < frames; i++)
+      view = cam.update(
+        w,
+        h,
+        top,
+        true,
+        { ...raider, vx: 0, vy: 0 },
+        { x: 800, y: 660 },
+        "k",
+        16,
+        false,
+        { left, right },
+        false,
+        [],
+        stage && { ...stage, tag },
+      );
+    const x = (at: number) => (at - view.x) * view.zoomX + w / 2,
+      y = (at: number) => (at - view.y) * view.zoomY + h / 2;
+    return { view, x, y };
+  };
+  it("shows all of it under the HUD with room for a name tag, clear of the controls, wherever in it you stand", () => {
+    for (const phone of PHONES)
+      for (const raider of [
+        { x: 800, y: 260 },
+        { x: 600, y: 560 },
+        { x: 1000, y: 560 },
+        { x: 760, y: 700 },
+      ]) {
+        const { view, x, y } = run(new RaidCamera(), phone, raider, STAGE);
+        expect(x(STAGE.left)).toBeGreaterThanOrEqual(phone.left);
+        expect(x(STAGE.right)).toBeLessThanOrEqual(phone.w - phone.right);
+        expect(y(STAGE.top) - tag).toBeGreaterThanOrEqual(phone.top);
+        expect(y(STAGE.bottom)).toBeLessThanOrEqual(phone.h);
+        expect(view.zoomX).toBeLessThanOrEqual(
+          raidFollowZoom(phone.w, phone.h, phone.top),
+        );
+      }
+  });
+  it("a whole gust out of the outer edge of your ring leaves you and the far ring clear of the controls", () => {
+    // 220 px out from the hover, from the left ring and from the right one.
+    for (const phone of PHONES)
+      for (const x of [338, 1262]) {
+        const { view, x: at } = run(
+          new RaidCamera(),
+          phone,
+          { x, y: 440 },
+          STAGE,
+        );
+        for (const edge of [x, STAGE.left, STAGE.right]) {
+          expect(at(edge)).toBeGreaterThanOrEqual(phone.left - 0.5);
+          expect(at(edge)).toBeLessThanOrEqual(phone.w - phone.right + 0.5);
+        }
+        // A touch further out, no more: never a jump to the whole court.
+        expect(view.zoomX).toBeGreaterThan(
+          raidFollowZoom(phone.w, phone.h, phone.top) * 0.85,
+        );
+      }
+  });
+  it("still keeps you in sight and clear of the controls when you walk away from it", () => {
+    const [, phone] = PHONES;
+    for (const raider of [
+      { x: 60, y: 850 },
+      { x: 1540, y: 850 },
+      { x: 60, y: 60 },
+    ]) {
+      const { x, y } = run(new RaidCamera(), phone!, raider, STAGE);
+      expect(x(raider.x)).toBeGreaterThanOrEqual(phone!.left - 0.5);
+      expect(x(raider.x)).toBeLessThanOrEqual(phone!.w - phone!.right + 0.5);
+      expect(y(raider.y)).toBeGreaterThan(phone!.top);
+      expect(y(raider.y)).toBeLessThan(phone!.h);
+    }
+  });
+  it("glides to it, never in a jump", () => {
+    const [phone] = PHONES;
+    const cam = new RaidCamera();
+    let last = run(cam, phone!, { x: 600, y: 560 }, undefined).view;
+    for (let i = 0; i < 300; i++) {
+      const { view } = run(cam, phone!, { x: 600, y: 560 }, STAGE, 1);
+      const slid = Math.hypot(view.x - last.x, view.y - last.y) * view.zoomX;
+      expect(slid).toBeLessThan(5);
+      expect(last.zoomX / view.zoomX).toBeLessThan(1.03);
+      last = view;
+    }
   });
 });
 

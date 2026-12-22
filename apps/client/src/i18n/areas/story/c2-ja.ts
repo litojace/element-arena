@@ -68,5 +68,17 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.coming": "…来る？",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · 大パニック",
+  "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",
+  "story.line.c2TidefinHoldStill": "Tidefin：じっとして！",
+  "story.line.c2GlacelleHoldStill": "Glacelle：じっとして！",
+  "story.line.c2WhichOne": "Tidefin：どっちが本物でしょう。",
+  "story.line.c2Pretty": "Glacelle：きれい。はい、動かないで。",
+  "story.line.c2TideOut": "潮が引いた。ぜんぶ。",
+  "story.line.c2TidefinOut": "Tidefin：出られた！ありがと。",
+  "story.line.c2GlacelleOut": "Glacelle：中、寒かった。ありがとう。",
+  "story.line.c2Again": "Tidefin：もう一回。もっと速く。",
+  "story.line.c2TideBack": "Tidelotlは、潮が戻るのを許した。",
 };
 export default lines;

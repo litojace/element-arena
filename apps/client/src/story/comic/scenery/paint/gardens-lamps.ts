@@ -1,7 +1,7 @@
 /**
  * Which of Inkwell Gardens' lamps burn together. The wide view's catch by
- * how near they are to the water; some always show, in the unlit picture
- * too: cats' eyes, and Glim's own small glow.
+ * how near they are to the water; cats' eyes always show, in the unlit
+ * picture too.
  */
 import type { Lamps } from "./night";
 

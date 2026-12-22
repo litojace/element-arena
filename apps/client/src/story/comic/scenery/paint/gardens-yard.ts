@@ -6,11 +6,9 @@
  * four bronze lantern posts, the night garden over the wall. Seen low, so
  * the wall and what sits on it stands against the sky.
  */
-import { creaturePalette } from "../../../../creature-palette";
 import { FRAME } from "../vale-frame";
 import { PILLAR_SPAN, WALL_TOP } from "../gardens-copies";
 import {
-  bloom,
   castShade,
   clamp01,
   css,
@@ -25,8 +23,13 @@ import {
   trace,
   valueNoise,
   type Ctx,
-  type RGB,
 } from "./brush";
+import {
+  duskveilLantern,
+  OWN,
+  OWN_FLAME,
+  type LanternFlame,
+} from "./duskveil-lantern";
 import { litPaper, stoneBlock, tileRoof, type Pt, rod } from "./gardens-build";
 import { glowPoint } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
@@ -318,8 +321,7 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
 }
 
 /**
- * Duskveil's lantern as the champion carries it (creature-design.ts,
- * "duskveil": the case, the flame, the caps), hung on the far post at the
+ * Duskveil's lantern (duskveil-lantern.ts), hung on the far post at the
  * left by an arm: the only light once the rest are out. What it throws is
  * warm, as it has been all night; its flame is the champion's own teal, and
  * turns amber once it hangs there (`hungWarm`, faded in by the comic).
@@ -327,11 +329,9 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
 const HUNG = { x: POSTS[0].x + 64, y: POSTS[0].y - 100, s: 1.5 };
 /** The post's lower rim (lanternPost), where the arm is clamped on. */
 const RIM = { x: POSTS[0].x + 27, y: POSTS[0].y - 114 };
-const OWN = creaturePalette.duskveil;
 
-function hungLantern(g: Ctx, flame: { glow: RGB; heart: RGB; air: number }) {
-  const { x, y, s } = HUNG;
-  const at = (dx: number, dy: number): Pt => [x + dx * s, y + dy * s];
+function hungLantern(g: Ctx, flame: LanternFlame) {
+  const { x, s } = HUNG;
   const frame = css(hex(OWN.dark));
   g.lineCap = "round";
   g.beginPath();
@@ -345,25 +345,7 @@ function hungLantern(g: Ctx, flame: { glow: RGB; heart: RGB; air: number }) {
   g.beginPath();
   g.arc(x, RIM.y + 11, 2.6 * s, 0, Math.PI * 2);
   rod(g, 1.3 * s, frame);
-  bloom(g, ...at(0, 10), 19 * s, 19 * s, flame.glow, flame.air);
-  trace(g, [at(-7, 0), at(7, 0), at(5, 20), at(-5, 20)]);
-  g.fillStyle = css(hex(OWN.accent));
-  g.fill();
-  for (const [rx, ry, dy, col] of [
-    [4.5, 7, 10, flame.glow],
-    [2, 3.5, 12, flame.heart],
-  ] as const) {
-    g.beginPath();
-    g.ellipse(...at(0, dy), rx * s, ry * s, 0, 0, Math.PI * 2);
-    g.fillStyle = css(col);
-    g.fill();
-  }
-  g.beginPath();
-  g.moveTo(...at(-8, -1));
-  g.lineTo(...at(8, -1));
-  g.moveTo(...at(-6, 21));
-  g.lineTo(...at(6, 21));
-  rod(g, 3 * s, frame);
+  duskveilLantern(g, HUNG, flame);
 }
 
 const hung: Lamp = {
@@ -379,8 +361,7 @@ const hung: Lamp = {
 };
 
 /** The lantern as it is hung up, its flame the champion's own. */
-export const hungOwn = (c: Ctx) =>
-  hungLantern(c, { glow: hex(OWN.glow), heart: hex("#ffffff"), air: 0.7 });
+export const hungOwn = (c: Ctx) => hungLantern(c, OWN_FLAME);
 
 /** The same lantern with its flame gone amber, to lie over the teal one. */
 export const hungWarm = (c: Ctx) =>

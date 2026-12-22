@@ -1,3 +1,4 @@
+import { knockoutPaused } from "./battle/knockout-pause";
 import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
@@ -157,13 +158,15 @@ export function renderRaidUI(
       void loadProgress().catch(() => {});
     }
   } else resultProgress.delete(overlay);
-  if (state.phase === "playing") {
+  // Nothing over the court in play, nor while it shows how the fight ended.
+  if (state.phase === "playing" || knockoutPaused()) {
     setOverlayMarks(overlay, {});
     setOverlayMarkup(overlay, "");
     overlay.style.pointerEvents = "none";
     const banner = document.getElementById("spectate")!;
-    setHudHidden(banner, me.hp > 0);
-    if (me.hp <= 0) setHudMarkup(banner, downedCard(state, me.id));
+    const down = state.phase === "playing" && me.hp <= 0;
+    setHudHidden(banner, !down);
+    if (down) setHudMarkup(banner, downedCard(state, me.id));
     return;
   }
   // A story Keeper's own results (story/story-results.ts).
@@ -456,6 +459,8 @@ export function drawRaidArena(
      * smoothed): what follows a raider (curses) goes there, not to the
      * server's last position, which runs ~60 px behind you as you move. */
     drawnAt?: DrawnAt;
+    /** The player's own fighter (its id): kept in sight. */
+    me?: string;
   },
 ) {
   const r = state.raid;
@@ -824,7 +829,14 @@ export function drawRaidArena(
   return tide
     ? drawTidewyrm(boss, state, reduced, clock)
     : gloom
-      ? drawGloomshade(g, state, reduced, clock, at)
+      ? drawGloomshade(
+          g,
+          state,
+          reduced,
+          clock,
+          at,
+          layers?.me === undefined ? undefined : layers.drawnAt?.(layers.me),
+        )
       : drawRaidBoss(boss, state, reduced, clock);
 }
 

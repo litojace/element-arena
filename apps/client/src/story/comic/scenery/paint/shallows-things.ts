@@ -1,0 +1,267 @@
+/**
+ * Small things of chapter 2 that a panel or a figure carries, each a picture
+ * of its own (painted by scripts/story-paint):
+ *
+ * - `shallows-bubble`: one of Tidelotl's bubbles, empty: Captain Barnacle
+ *   drifts by in it (panel 1), a last one pops (panel 8);
+ * - `shallows-teacup`: the captain's, tea in it;
+ * - `shallows-order`: the royal order rolled up, its seal on it (panels 1
+ *   and 3);
+ * - `shallows-pearls`: a basket of Coral's pearls (panel 5);
+ * - `shallows-ring`: the ring of light an Echo leaves as it pops, lying on
+ *   the ground (panel 9).
+ */
+import {
+  blob,
+  clamp01,
+  css,
+  fbm,
+  grain,
+  ink,
+  pen,
+  rng,
+  texture,
+  tone,
+  trace,
+  type Ctx,
+  type RGB,
+} from "./brush";
+import { bubbleFilm, bubbleShine, royalSeal } from "./royal-letter";
+import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { SHALLOWS } from "./shallows-palette";
+
+const BUBBLE = { w: 560, h: 560 } as const;
+function bubble(c: Ctx) {
+  const film = { x: BUBBLE.w / 2, y: BUBBLE.h / 2, rx: 268, ry: 268 };
+  bubbleFilm(c, film);
+  bubbleShine(c, film);
+}
+
+const CHINA: RGB = [250, 244, 230];
+const TEA: RGB = [176, 104, 48];
+
+/** Drawn twelve times its size in a flipper: its lines are as heavy for it. */
+const CUP = { w: 270, h: 196 } as const;
+function teacup(c: Ctx) {
+  const x = 112,
+    top = 44,
+    foot = 170;
+  // The handle, behind the bowl.
+  c.beginPath();
+  c.ellipse(208, 94, 38, 36, 0.2, 0, Math.PI * 2);
+  c.lineWidth = pen(61);
+  c.strokeStyle = "rgb(52,32,20)";
+  c.stroke();
+  c.lineWidth = pen(20);
+  c.strokeStyle = css(tone(CHINA, -0.08));
+  c.stroke();
+  const bowl = () => {
+    c.beginPath();
+    c.moveTo(x - 98, top);
+    c.bezierCurveTo(x - 92, 128, x - 58, foot, x - 38, foot);
+    c.lineTo(x + 38, foot);
+    c.bezierCurveTo(x + 58, foot, x + 92, 128, x + 98, top);
+    c.closePath();
+  };
+  bowl();
+  const side = c.createLinearGradient(x - 98, 0, x + 98, 0);
+  side.addColorStop(0, css(tone(CHINA, 0.3)));
+  side.addColorStop(0.55, css(CHINA));
+  side.addColorStop(1, css(tone(CHINA, -0.34)));
+  c.fillStyle = side;
+  c.fill();
+  c.save();
+  bowl();
+  c.clip();
+  // One blue band, as harbor china has.
+  c.beginPath();
+  c.ellipse(x, 86, 100, 17, 0, 0, Math.PI);
+  c.lineWidth = pen(15);
+  c.strokeStyle = css(SHALLOWS.seaDeep, 0.85);
+  c.stroke();
+  c.restore();
+  bowl();
+  ink(c, 21, 1);
+  // The rim, and the tea a little under it.
+  c.beginPath();
+  c.ellipse(x, top, 98, 22, 0, 0, Math.PI * 2);
+  c.fillStyle = css(tone(CHINA, 0.2));
+  c.fill();
+  ink(c, 14, 1);
+  c.beginPath();
+  c.ellipse(x, top + 2, 84, 14, 0, 0, Math.PI * 2);
+  c.fillStyle = css(TEA);
+  c.fill();
+  c.beginPath();
+  c.ellipse(x - 26, top + 1, 26, 4, 0, 0, Math.PI * 2);
+  c.fillStyle = css(SHALLOWS.sunGlow, 0.7);
+  c.fill();
+}
+
+const PAPER: RGB = [250, 236, 200];
+const ORDER = { w: 330, h: 150 } as const;
+/** The order, rolled: paper wound on itself, a ribbon, the seal over it. */
+function order(c: Ctx) {
+  const x = ORDER.w / 2,
+    y = 66,
+    half = 146,
+    r = 36;
+  const roll = () => {
+    c.beginPath();
+    c.moveTo(x - half, y - r);
+    c.lineTo(x + half, y - r);
+    c.ellipse(x + half, y, 13, r, 0, -Math.PI / 2, Math.PI / 2);
+    c.lineTo(x - half, y + r);
+    c.ellipse(x - half, y, 13, r, 0, Math.PI / 2, -Math.PI / 2);
+    c.closePath();
+  };
+  roll();
+  const round = c.createLinearGradient(0, y - r, 0, y + r);
+  round.addColorStop(0, css(tone(PAPER, 0.05)));
+  round.addColorStop(0.3, css(tone(PAPER, 0.5)));
+  round.addColorStop(1, css(tone(PAPER, -0.42)));
+  c.fillStyle = round;
+  c.fill();
+  // Damp from the well, in patches.
+  c.save();
+  roll();
+  c.clip();
+  texture(c, 0, y - r, ORDER.w, r * 2, 1.5, (tx, ty) => [
+    ...tone(PAPER, -0.6),
+    255 * clamp01((fbm(tx / 38, ty / 24, 601, 3) - 0.56) * 2.2) * 0.5,
+  ]);
+  c.restore();
+  // The loose edge along it.
+  c.beginPath();
+  c.moveTo(x - half, y + 13);
+  c.quadraticCurveTo(x, y + 18, x + half + 9, y + 13);
+  ink(c, 1.8, 0.5);
+  roll();
+  ink(c, 2.6, 0.88);
+  // Its near end: the turns of the paper.
+  c.beginPath();
+  c.ellipse(x + half, y, 13, r, 0, 0, Math.PI * 2);
+  c.fillStyle = css(tone(PAPER, -0.16));
+  c.fill();
+  ink(c, 2.4, 0.88);
+  c.beginPath();
+  c.ellipse(x + half, y, 7, r * 0.58, 0, 0, Math.PI * 2);
+  ink(c, 1.7, 0.6);
+  // The ribbon round its middle.
+  c.beginPath();
+  c.moveTo(x - 11, y - r);
+  c.quadraticCurveTo(x - 4, y, x - 11, y + r);
+  c.lineTo(x + 11, y + r);
+  c.quadraticCurveTo(x + 18, y, x + 11, y - r);
+  c.closePath();
+  c.fillStyle = css(tone(SHALLOWS.seaDeep, -0.1));
+  c.fill();
+  ink(c, 2, 0.8);
+  royalSeal(c, x + 2, y + 20);
+}
+
+const PEARLS = { w: 330, h: 230 } as const;
+const REED: RGB = [198, 150, 88];
+/** A low wicker basket, pearls heaped in it. */
+function pearls(c: Ctx) {
+  const x = PEARLS.w / 2,
+    top = 104,
+    foot = 210;
+  const dice = rng(611);
+  // The hollow of it, dark, then the heap.
+  c.beginPath();
+  c.ellipse(x, top, 142, 34, 0, 0, Math.PI * 2);
+  c.fillStyle = css(tone(REED, -0.62));
+  c.fill();
+  ink(c, 2.6, 0.85);
+  const heap: [number, number, number][] = [];
+  for (let row = 0; row < 4; row++)
+    for (let i = 0; i < 7 - row * 1.5; i++)
+      heap.push([
+        x + (i - (6 - row * 1.5) / 2) * 38 + (dice() - 0.5) * 8,
+        top + 6 - row * 23 + (dice() - 0.5) * 5,
+        19 + dice() * 3,
+      ]);
+  for (const [px, py, r] of heap.sort((a, b) => a[1] - b[1])) {
+    c.beginPath();
+    c.arc(px, py, r, 0, Math.PI * 2);
+    const g = c.createRadialGradient(px - 6, py - 7, 1, px, py, r);
+    g.addColorStop(0, css(SHALLOWS.pearl));
+    g.addColorStop(0.6, css(tone(SHALLOWS.pearl, -0.08)));
+    g.addColorStop(1, "rgb(214,186,196)");
+    c.fillStyle = g;
+    c.fill();
+    ink(c, 1.8, 0.7);
+  }
+  const wall: [number, number][] = [];
+  for (let k = 0; k <= 30; k++) {
+    const a = Math.PI - (k / 30) * Math.PI;
+    wall.push([x + Math.cos(a) * 142, top + Math.sin(a) * 34]);
+  }
+  for (let k = 0; k <= 30; k++) {
+    const a = (k / 30) * Math.PI;
+    wall.push([x + Math.cos(a) * 108, foot - 24 + Math.sin(a) * 22]);
+  }
+  trace(c, wall);
+  c.fillStyle = css(REED);
+  c.fill();
+  trace(c, wall);
+  // Over and under: each stake lifts the weave it crosses.
+  grain(c, { x: 0, y: top, w: PEARLS.w, h: foot - top + 6 }, 1, (tx, ty) => {
+    const u = (tx - x) / (142 - ((ty - top) / 100) * 34);
+    const bow = Math.sqrt(Math.max(0, 1 - u * u)) * 30;
+    const row = Math.floor((ty - bow) / 11),
+      stake = Math.floor((Math.asin(Math.max(-1, Math.min(1, u))) + 2) * 9);
+    const v = (ty - bow) / 11 - row;
+    const over = (row + stake) % 2 === 0 ? 0.12 : -0.16;
+    const col = tone(
+      REED,
+      over -
+        (Math.abs(v - 0.5) > 0.4 ? 0.3 : 0) -
+        clamp01(u * 0.8) * 0.36 +
+        (fbm(tx / 9, ty / 5, 612, 2) - 0.5) * 0.2,
+    );
+    return [...col, 255];
+  });
+  trace(c, wall);
+  ink(c, 2.8, 0.88);
+  // The rim, bound with cord.
+  c.beginPath();
+  c.ellipse(x, top, 142, 34, 0, 0, Math.PI);
+  c.lineWidth = pen(17);
+  c.strokeStyle = "rgba(52,32,20,.9)";
+  c.stroke();
+  c.lineWidth = pen(11);
+  c.strokeStyle = css(tone(REED, 0.24));
+  c.stroke();
+}
+
+const RING = { w: 900, h: 240 } as const;
+/** Light lying on the ground in a ring, soft inside and out. */
+function ring(c: Ctx) {
+  const x = RING.w / 2,
+    y = RING.h / 2;
+  texture(c, 0, 0, RING.w, RING.h, 1.5, (tx, ty) => {
+    const d = Math.hypot((tx - x) / (RING.w / 2), (ty - y) / (RING.h / 2));
+    const band = Math.exp(-(((d - 0.8) / 0.06) ** 2)),
+      glow = Math.exp(-(((d - 0.78) / 0.13) ** 2)) * 0.45;
+    return [...SHALLOWS.foam, 255 * clamp01(band * 0.85 + glow)] as [
+      number,
+      number,
+      number,
+      number,
+    ];
+  });
+  blob(c, x, y, RING.w * 0.3, RING.h * 0.3, SHALLOWS.shoal, 0.12);
+}
+
+export const SHALLOWS_THINGS_SET = {
+  id: "shallows-things",
+  pictures: {
+    "shallows-bubble": { ...BUBBLE, scale: DEN_SCALE, paint: bubble },
+    "shallows-teacup": { ...CUP, scale: 1, paint: teacup },
+    "shallows-order": { ...ORDER, scale: 1, paint: order },
+    "shallows-pearls": { ...PEARLS, scale: DEN_SCALE, paint: pearls },
+    "shallows-ring": { ...RING, scale: DEN_SCALE, paint: ring },
+  },
+} satisfies ScenerySet;

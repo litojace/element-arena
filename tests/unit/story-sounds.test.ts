@@ -111,6 +111,16 @@ describe("the story's recorded sounds", () => {
     expect(phone("story-sour")).toBeLessThanOrEqual(phone("story-burst") - 6);
   });
 
+  it("gives Lumoth a small yawn of its own, under the great one", () => {
+    expect(COMIC_CUES.smallYawn.recording).toBe("story-small-yawn");
+    // About 2 dB under Snoozaku's, and shorter (the same bit rate in both).
+    expect(phone("story-small-yawn")).toBeLessThan(phone("story-yawn") - 1);
+    expect(phone("story-small-yawn")).toBeGreaterThan(phone("story-yawn") - 5);
+    expect(statSync(file("story-small-yawn")).size).toBeLessThan(
+      statSync(file("story-yawn")).size * 0.85,
+    );
+  });
+
   it("fetches and decodes each once, and only those asked for", async () => {
     const fetched: string[] = [];
     const lib = new SoundLibrary(async (url) => {

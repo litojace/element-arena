@@ -5,10 +5,16 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
+import { DRIFTDOCK } from "./driftdock";
+import { GARDENS_PEOPLE } from "./gardens-people";
 import type { Guest } from "./guest";
 import { COILWORKS_RESIDENTS } from "./coilworks-residents";
 import { HEIGHTS_RESIDENTS } from "./heights-residents";
 import { STORM_TWINS } from "./storm-twins";
+import { HEARTHHOLLOW_PEOPLE } from "./hearthhollow-people";
+import { INKPURR_GUESTS } from "./inkpurr";
+import { LUMIWICK_GUEST } from "./lumiwick";
+import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import { ROOM, type Room } from "../still-sheet";
 
@@ -18,6 +24,12 @@ export const GUESTS = {
   ...HEIGHTS_RESIDENTS,
   ...COILWORKS_RESIDENTS,
   ...STORM_TWINS,
+  ...TIDELOTL_GUEST,
+  ...DRIFTDOCK,
+  ...INKPURR_GUESTS,
+  ...GARDENS_PEOPLE,
+  ...LUMIWICK_GUEST,
+  ...HEARTHHOLLOW_PEOPLE,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */

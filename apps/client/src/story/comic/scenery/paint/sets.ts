@@ -18,21 +18,43 @@ import { RAIL_CLOSE_SET } from "./rail-close";
 import { RING_CLIMB_SET } from "./ring-climb";
 import { SWITCHYARD_SET } from "./switchyard";
 import { HUM_SET } from "./hum-lights";
+import { SHALLOWS_SET } from "./shallows";
+import { SHALLOWS_COURT_SET } from "./shallows-court";
+import { SHALLOWS_DOCK_SET } from "./shallows-dock";
+import { SHALLOWS_DUSK_SET } from "./shallows-dusk";
+import { SHALLOWS_EVENING_SET } from "./shallows-evening";
+import { SHALLOWS_MARSH_SET } from "./shallows-marsh";
+import { SHALLOWS_NIGHT_SET } from "./shallows-night";
+import { SHALLOWS_THINGS_SET } from "./shallows-things";
+import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
+import { CANYON_SET } from "./canyon";
+import { CLIMB_SET } from "./climb";
 import { COLUMNS_SET } from "./columns";
+import { HEARTHHOLLOW_SET } from "./hearthhollow";
+import { HEARTHHOLLOW_KITCHEN_SET } from "./hearthhollow-kitchen";
+import { HEARTHHOLLOW_SKY_SET } from "./hearthhollow-sky";
+import { HEARTHHOLLOW_WOODPILE_SET } from "./hearthhollow-woodpile";
+import { HIGH_STEPS_SET } from "./high-steps";
+import { FESTIVAL_GIFTS_SET } from "./festival-gifts";
+import { KIOSK_SET } from "./festival-kiosk";
+import { FESTIVAL_THINGS_SET } from "./festival-things";
 import { GARDENS_SET } from "./gardens";
 import { HEIGHTS_SET } from "./heights";
 import { HOLLOW_SET } from "./hollow";
 import { MAP_NIGHT_SET } from "./map-night";
-import { SHALLOWS_SET } from "./shallows";
 import { SPLIT_GUTTER_SET } from "./split-gutter";
+import { PEAKS_SET } from "./peaks";
+import { SKY_TERRACE_SET } from "./sky-terrace";
 import { SQUARE_SET } from "./square";
+import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { TRAM_ROOF_SET } from "./tram-roof";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 import { YARD_GATE_SET } from "./yard-gate";
+import { WISH_WALL_SET } from "./wish-wall";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
@@ -53,15 +75,37 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   RING_CLIMB_SET,
   SPLIT_GUTTER_SET,
   MAP_NIGHT_SET,
+  SHALLOWS_SET,
+  SHALLOWS_DOCK_SET,
+  SHALLOWS_WRECK_SET,
+  SHALLOWS_DUSK_SET,
+  SHALLOWS_MARSH_SET,
+  SHALLOWS_EVENING_SET,
+  SHALLOWS_COURT_SET,
+  SHALLOWS_NIGHT_SET,
+  GARDENS_SET,
+  SHALLOWS_THINGS_SET,
   COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,
   WELL_SET,
   ARENA_SET,
-  SHALLOWS_SET,
   SQUARE_SET,
-  GARDENS_SET,
   HEIGHTS_SET,
+  PEAKS_SET,
+  HEARTHHOLLOW_SET,
+  HEARTHHOLLOW_KITCHEN_SET,
+  HEARTHHOLLOW_WOODPILE_SET,
+  HEARTHHOLLOW_SKY_SET,
+  HIGH_STEPS_SET,
+  CLIMB_SET,
+  CANYON_SET,
+  SKY_TERRACE_SET,
+  WISH_WALL_SET,
+  FESTIVAL_THINGS_SET,
+  FESTIVAL_GIFTS_SET,
+  KIOSK_SET,
+  STORM_TWINS_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
   HUM_SET,
 ];

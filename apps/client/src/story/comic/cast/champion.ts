@@ -35,18 +35,22 @@ export const championAssets = (
   return [...own, ...seatedAssets(own)];
 };
 
-/** Of a champion's textures, those the rig draws facing `facings`. (It is
- *  made facing down, whatever way it then turns.) */
+/** Of a champion's textures, those that show it facing `facings`. */
 export const facingAssets = (
   assets: readonly RigAsset[],
   champion: CharacterId,
-  facings: ReadonlySet<PoseOrder["facing"]>,
+  facings: readonly PoseOrder["facing"][],
 ) => {
-  const seen = [...new Set(["down", ...facings])].map((f) =>
-    facingKey(champion, f),
-  );
+  const seen = facings.map((f) => facingKey(champion, f));
   return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
 };
+/** Those a pose needs loaded: the ways it looks, and down, which the rig is
+ *  made facing whatever way it then turns. */
+export const poseAssets = (champion: CharacterId, order: PoseOrder) =>
+  facingAssets(championAssets(champion, order), champion, [
+    "down",
+    ...facingsOf(order),
+  ]);
 /** How its textures' keys start, facing one way (assets.ts, rigKey). */
 const facingKey = (champion: CharacterId, facing: string) =>
   `rig-${champion}-${facing}-`;
@@ -68,15 +72,13 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    const seen = facingsOf(order).map((f) => facingKey(champion, f));
+    const shown = facingAssets(assets, champion, facingsOf(order));
     return {
-      parts: assets
-        .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
-        .map(({ key }) => ({
-          key,
-          painted: zoom * ART_PER_RIG_UNIT,
-          setShare: (share) => pixels.setShare(key, share),
-        })),
+      parts: shown.map(({ key }) => ({
+        key,
+        painted: zoom * ART_PER_RIG_UNIT,
+        setShare: (share) => pixels.setShare(key, share),
+      })),
       trigger: (move, now, ms) => {
         rig.trigger(move, now, ms);
       },

@@ -1775,6 +1775,11 @@ export class RaidArena extends Arena {
     const r = this.raid;
     return r.peril >= 3 ? 1 : r.peril === 2 ? 0.8 : 0.5;
   }
+  /** A story stage's cue picks an attack's target first (raid-story.ts, RaidStoryCues). */
+  protected cuedTarget(kind: RaidAttack, everyone: Fighter[]) {
+    if (!this.storyCues?.target || this.raid.story?.holding) return undefined;
+    return this.storyCues.target(this.storyContext(), kind, everyone);
+  }
   /**
    * Who the next attack goes after. Practice keeps a plain rotation. In a
    * raid the boss reads the fight: it turns on whoever is hurting it most
@@ -1785,11 +1790,7 @@ export class RaidArena extends Arena {
    * same raider twice in a row. A seeded jitter keeps it from being exact.
    */
   protected chooseTarget(kind: RaidAttack, everyone: Fighter[]) {
-    // A story stage's cue picks first (raid-story.ts, RaidStoryCues).
-    const cued =
-      this.storyCues?.target &&
-      !this.raid.story?.holding &&
-      this.storyCues.target(this.storyContext(), kind, everyone);
+    const cued = this.cuedTarget(kind, everyone);
     if (cued) return cued;
     // A raider the room asks to be picked less (a story ally:
     // botTargetWeight) is considered only some of the time; the dice are

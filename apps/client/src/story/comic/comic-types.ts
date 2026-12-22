@@ -103,6 +103,11 @@ export interface ComicActor {
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /**
+   * Far off and small: a dark edge round it, so it isn't lost in a sky of
+   * its own colours. Lumiwick only (cast/lumiwick-rig.ts).
+   */
+  edged?: true;
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;
@@ -208,6 +213,11 @@ export interface ComicActor {
 export interface ComicBubble {
   /** Who speaks: its name tag takes its element's colour. */
   who: ComicSpeaker;
+  /**
+   * Which of the panel's actors it is, by its place in their list, where
+   * several are the same one (Inkpurr's copies, a word each).
+   */
+  from?: number;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
   /**

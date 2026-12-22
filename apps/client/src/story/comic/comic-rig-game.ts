@@ -25,7 +25,6 @@ import {
   cutOut,
   heldMove,
   holdStill,
-  facingsOf,
   inOwnLook,
   liveDensity,
   partShare,
@@ -35,7 +34,7 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { GUESTS, isGuest, roomOf } from "./cast";
-import { championAssets, championRig, facingAssets } from "./cast/champion";
+import { championRig, poseAssets } from "./cast/champion";
 import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
@@ -60,7 +59,7 @@ const firstInFront = (host: HTMLElement) =>
       (n.matches(".sc-timed") && n.querySelector(IN_FRONT)),
   ) ?? null;
 
-/** An actor of the playing panel, with its pose's still picture. */
+/** An actor of the playing panel, with its pose's still picture box. */
 export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;
@@ -157,15 +156,7 @@ export class ComicRigGame {
         const load = (list: readonly PoseOrder[], scale: number) => {
           setRigTextureScale(this, scale);
           for (const o of list)
-            if (!isGuest(o.who))
-              loadRigTextures(
-                this,
-                facingAssets(
-                  championAssets(o.who, o),
-                  o.who,
-                  new Set(facingsOf(o)),
-                ),
-              );
+            if (!isGuest(o.who)) loadRigTextures(this, poseAssets(o.who, o));
         };
         // (The loader keeps the first of a key: a champion who is in the
         // comic in its own look stays sharp.)
@@ -246,7 +237,18 @@ export class ComicRigGame {
   /** Every pose's still picture, by its key. */
   paintStills(): Map<string, PaintedPose> {
     const own = this.paint(this.ownLooks, OWN_LOOK_ZOOM);
-    const stills = this.paint(this.unique, this.zoom);
+    // One look's figures share its art, and an edge is in the art: those
+    // with one are painted after the rest, in frames of their own.
+    const stills = new Map([
+      ...this.paint(
+        this.unique.filter((o) => !o.edged),
+        this.zoom,
+      ),
+      ...this.paint(
+        this.unique.filter((o) => o.edged),
+        this.zoom,
+      ),
+    ]);
     for (const o of this.unique)
       if (o.skin)
         stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
@@ -272,6 +274,9 @@ export class ComicRigGame {
     game.scale.resize(width * zoom, height * zoom);
     scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     const rigs = unique.map((o, i) => this.rig(o, i));
+    unique.forEach((o, i) => {
+      if (o.edged) for (const part of rigs[i].parts ?? []) part.setShare(1);
+    });
     let last = 0;
     unique.forEach((o, i) => {
       const { x, y, left, top } = cells[i];

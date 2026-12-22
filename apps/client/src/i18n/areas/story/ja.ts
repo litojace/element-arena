@@ -2,6 +2,8 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ja";
 import c7 from "./c7-ja";
+import c6 from "./c6-ja";
+import { storyC6Why } from "./c6-why";
 import c2 from "./c2-ja";
 import c3 from "./c3-ja";
 import c4 from "./c4-ja";
@@ -12,6 +14,8 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   ...c1,
   ...c7,
+  ...c6,
+  ...storyC6Why,
   ...c2,
   ...c3,
   ...c4,
@@ -98,7 +102,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "自分の極性の印を{n}回打ち消す",
   "story.goal.feat.grumblecrag": "突進を全部柱にぶつける（3回以上）",
   "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
-  "story.goal.feat.gloomshade": "誰も分身を叩かない",
+  "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
   "story.goal.feat.prismatail": "8秒以内にシールドを砕くのを3回",
   "story.goal.feat.emberwing": "離陸から20秒以内にLumiwickを落とすのを3回",

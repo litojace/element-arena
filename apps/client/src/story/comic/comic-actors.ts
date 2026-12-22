@@ -34,6 +34,8 @@ export interface PoseOrder {
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
   tilt?: number;
+  /** In a dark edge (ComicActor.edged). */
+  edged?: true;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** What it has with it (ComicActor.has). */
@@ -44,17 +46,19 @@ export interface PoseOrder {
   asleep?: boolean;
 }
 
+/** Every way a pose's figure looks while its panel plays. */
+export const facingsOf = ({
+  facing,
+  turnsFrom = [],
+}: Pick<PoseOrder, "facing" | "turnsFrom">): Facing[] => [
+  ...new Set([facing, ...turnsFrom]),
+];
+
 /** `order` in the champion's own look: what its skin is sized by. */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
 });
-
-/** Every way it looks in its panel: at the end, and before each turn. */
-export const facingsOf = (order: PoseOrder): readonly Facing[] => [
-  order.facing,
-  ...(order.turnsFrom ?? []),
-];
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -71,6 +75,7 @@ export const poseKey = (p: PoseOrder) =>
     p.light ?? "",
     p.tilt ?? 0,
     p.asleep ? "asleep" : "",
+    p.edged ? "edged" : "",
     p.crest ?? "",
     p.mood ?? "",
     p.has ? JSON.stringify(p.has) : "",

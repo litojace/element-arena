@@ -82,4 +82,16 @@ export const storyC2 = {
   "story.ch2.night.wentDark":
     "Across the water, Inkwell Gardens went dark. One lantern at a time.",
   "story.ch2.night.coming": "…Coming?",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · PANICKING",
+  "story.keeper.kingsBubble": "The king's bubble: three hits from each of you!",
+  "story.line.c2TidefinHoldStill": "Tidefin: Hold still!",
+  "story.line.c2GlacelleHoldStill": "Glacelle: Hold still!",
+  "story.line.c2WhichOne": "Tidefin: Guess which one is me.",
+  "story.line.c2Pretty": "Glacelle: Pretty. Then very still.",
+  "story.line.c2TideOut": "The tide went out. All of it.",
+  "story.line.c2TidefinOut": "Tidefin: Out! Thanks.",
+  "story.line.c2GlacelleOut": "Glacelle: Cold in there. Thanks.",
+  "story.line.c2Again": "Tidefin: Again. Faster.",
+  "story.line.c2TideBack": "Tidelotl lets the tide come back.",
 };

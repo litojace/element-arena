@@ -82,6 +82,38 @@ Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
 | `well-bubble`, `well-bucket`     | 512 × 448, 240×496 | the bubble with its blank scroll; the dripping bucket                           |
 | `tidelotl-shape`                 | 552 × 456          | Tidelotl seen through deep water, from the raid's own drawing                   |
 
+Chapter 6's places. `peaks`, `hearthhollow`, `hearthhollow-kitchen`,
+`hearthhollow-woodpile`, `hearthhollow-sky`, `canyon`, `wish-wall`,
+`high-steps`, `sky-terrace`, `festival-things` and `storm-twins-shape`
+paint the pictures. They share `peaks-light` (colours and the dusk light,
+low from the left, with the lava's glow from below), `peaks-sky`,
+`peaks-rock`, `peaks-houses`, `peaks-props`, `peaks-wax` and
+`peaks-terrace`, with `hearthhollow-parts`, `canyon-rock`, `canyon-props`,
+`round-floor`, `teapot` and `sky-terrace-fire`. Houses, hearths and
+braziers are painted cold: a fire is a light picture of its own, laid over
+the place when the story lights it (docs/scenery-style.md, 3).
+
+| Picture                                           | Saved at              | What                                                                                                   |
+| ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `peaks-far`, `-mid`; `peaks-urn`                  | 2880 × 720; 336 × 720 | Candlewax Peaks from the road in: the slope, its cold houses, the Terrace; the offering urn            |
+| `hearthhollow-far`, `-mid`, `-hearth`             | 2880 × 720            | the square at dusk; the first house's fire                                                             |
+| `hearthhollow-night-far`, `-night-mid`            | 2880 × 720            | the square by night                                                                                    |
+| `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
+| `hearthhollow-kitchen`                            | 2880 × 720            | the soup kitchen, inside                                                                               |
+| `hearthhollow-teapot`, `-steam`                   | 496 × 720             | the big near teapot; its steam                                                                         |
+| `hearthhollow-dusk`, `-woodpile`, `-grove`        | 2880 × 720            | the sky behind both; the woodpile; the Chestnut Grove                                                  |
+| `hearthhollow-logs`, `-chestnuts`                 | 570 × 200, 700 × 220  | the pile's front row, over who hides in it; the counted chestnuts                                      |
+| `hearthhollow-sky-up`, `-sky-roofs`               | 2880 × 720            | the sky between the chimneys, looked up at                                                             |
+| `hearthhollow-storm`, `-fork-gold`, `-fork-blue`  | 2880 × 720            | the storm on the horizon; its two forks apart, each struck when the panel says                         |
+| `canyon-far`, `-mid`; `canyon-rock`               | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
+| `wish-wall-dawn`, `-night` (`-far` each)          | 2880 × 720            | the Wish Wall in two lights                                                                            |
+| `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
+| `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
+| `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
+| `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |
+| `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
+| `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
+
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
 heights and the road lies where the cast's feet do (`vale-frame.ts`:

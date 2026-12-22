@@ -173,6 +173,18 @@
   .sc-scene.is-breathe {
   animation: sc-scene-breathe 2.2s ease-in-out 4 alternate both;
 }
+/* Firelight: it dips a little, three times, and rests at its full light. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-burn {
+  animation: sc-scene-burn 1.9s ease-in-out 3;
+}
+@keyframes sc-scene-burn {
+  50% {
+    opacity: 0.74;
+  }
+}
 @keyframes sc-scene-breathe {
   from {
     opacity: 0.55;

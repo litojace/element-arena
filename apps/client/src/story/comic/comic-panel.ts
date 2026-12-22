@@ -119,7 +119,8 @@ function sound(s: ComicSound) {
 
 /**
  * A bubble in the area its data gives it (left, right, top), pointing at
- * `to`, its speaker's x in percent of the panel. comic-bubbles.ts fits it
+ * `to`, the x in percent of the panel of its `speaker` (its place among the
+ * panel's actors; under 0: it isn't there). comic-bubbles.ts fits it
  * to its words once it is on the page. One that `follows` the bubble before
  * it (the same speaker) leaves the name to the first; one that the next
  * follows, at `nextAt` ms, gives up its tail to it then.
@@ -127,6 +128,7 @@ function sound(s: ComicSound) {
 function bubble(
   b: ComicBubble,
   to: number,
+  speaker: number,
   index: number,
   follows: boolean,
   nextAt: number | undefined,
@@ -152,6 +154,7 @@ function bubble(
   node.dataset.line = b.line;
   node.dataset.to = String(to);
   node.dataset.who = b.who;
+  if (speaker >= 0) node.dataset.actor = String(speaker);
   node.dataset.index = String(index);
   node.classList.toggle("is-follow", follows);
   if (nextAt !== undefined) {
@@ -162,12 +165,20 @@ function bubble(
   return slot;
 }
 
+/** Which of the panel's actors says a bubble; under 0: none of them. */
+const speakerOf = (panel: ComicPanel, b: ComicBubble) =>
+  b.from ?? panel.actors.findIndex((a) => a.who === b.who);
+
+/** Whether two bubbles in a row are one speaker's, and so joined. */
+const sameSpeaker = (a: ComicBubble | undefined, b: ComicBubble) =>
+  a?.who === b.who && a.from === b.from;
+
 /**
  * Where a bubble's tail points: its speaker's x in the panel, or the
  * middle of its area when the speaker isn't in the panel.
  */
 function speakerX(panel: ComicPanel, b: ComicBubble) {
-  const speaker = panel.actors.find((a) => a.who === b.who);
+  const speaker = panel.actors[speakerOf(panel, b)];
   return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
 }
 
@@ -250,10 +261,11 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const s of panel.sounds ?? []) if (!s.layer) figure.append(sound(s));
   (panel.bubbles ?? []).forEach((b, i, all) => {
     // Two in a row by one speaker are joined (comic-bubbles.ts).
-    const follows = all[i - 1]?.who === b.who;
-    const next = all[i + 1]?.who === b.who ? all[i + 1] : undefined;
+    const follows = sameSpeaker(all[i - 1], b);
+    const next = sameSpeaker(all[i + 1], b) ? all[i + 1] : undefined;
     const nextAt = next && (next.at ?? 0);
-    figure.append(bubble(b, speakerX(panel, b), i, follows, nextAt));
+    const by = speakerOf(panel, b);
+    figure.append(bubble(b, speakerX(panel, b), by, i, follows, nextAt));
     if (follows) {
       const link = el("span", "sc-bubble-link", { "--at": `${b.at ?? 0}ms` });
       link.dataset.join = `${i - 1},${i}`;

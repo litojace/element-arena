@@ -56,5 +56,17 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.bothWays": "井是两头通的嘛。",
   "story.ch2.night.wentDark": "水的那一边，墨池花园暗了下去。灯笼一盏接一盏。",
   "story.ch2.night.coming": "……一起走吗？",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · 慌成一团",
+  "story.keeper.kingsBubble": "国王的泡泡：每人打三下！",
+  "story.line.c2TidefinHoldStill": "Tidefin：别动！",
+  "story.line.c2GlacelleHoldStill": "Glacelle：别动！",
+  "story.line.c2WhichOne": "Tidefin：猜猜哪个是我。",
+  "story.line.c2Pretty": "Glacelle：真好看。然后别动哦。",
+  "story.line.c2TideOut": "潮水退了。退得一干二净。",
+  "story.line.c2TidefinOut": "Tidefin：出来啦！谢谢。",
+  "story.line.c2GlacelleOut": "Glacelle：里面好冷。谢谢。",
+  "story.line.c2Again": "Tidefin：再来。快一点。",
+  "story.line.c2TideBack": "Tidelotl 让潮水回来了。",
 };
 export default lines;

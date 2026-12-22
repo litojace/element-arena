@@ -22,9 +22,9 @@ export interface ScenePiece extends PictureTiming {
   anchor?: "centre" | "top" | "left" | "flock";
   /**
    * Clouds drift, birds glide across, a near tuft sways, crystals' light
-   * rises and falls (story-scenery.css).
+   * rises and falls, firelight dips and burns up again (story-scenery.css).
    */
-  motion?: "drift" | "glide" | "sway" | "breathe";
+  motion?: "drift" | "glide" | "sway" | "breathe" | "burn";
   /**
    * It is a bell, rung at `at` ms: it swings from its hook, `hook` in
    * percent of the picture.

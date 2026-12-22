@@ -15,6 +15,8 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
+import { storyC6 } from "./c6-en";
+import { storyC6Why } from "./c6-why";
 import { storyC2 } from "./c2-en";
 import { storyC3 } from "./c3-en";
 import { storyC7 } from "./c7-en";
@@ -24,6 +26,8 @@ import { storyC7Why } from "./c7-why";
 
 export const story = {
   ...storyC1,
+  ...storyC6,
+  ...storyC6Why,
   ...storyC2,
   ...storyC3,
   ...storyC7,
@@ -119,7 +123,7 @@ export const story = {
   "story.goal.pillars.storm-twins": "Cancel your polarity mark ×{n}",
   "story.goal.feat.grumblecrag": "Every charge hits a pillar (3+ charges)",
   "story.goal.feat.tidewyrm": "Strand Tidelotl 4 times",
-  "story.goal.feat.gloomshade": "Nobody hits a copy",
+  "story.goal.feat.gloomshade": "Never hit a copy yourself",
   "story.goal.feat.somnara": "Solve a dream with no wrong runes or timeouts",
   "story.goal.feat.prismatail": "Shatter the shield within 8s, 3 times",
   "story.goal.feat.emberwing": "Ground Lumiwick within 20s of takeoff, 3 times",

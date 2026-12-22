@@ -2,6 +2,8 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
 import c7 from "./c7-vi";
+import c6 from "./c6-vi";
+import { storyC6Why } from "./c6-why";
 import c2 from "./c2-vi";
 import c3 from "./c3-vi";
 import c4 from "./c4-vi";
@@ -12,6 +14,8 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   ...c1,
   ...c7,
+  ...c6,
+  ...storyC6Why,
   ...c2,
   ...c3,
   ...c4,
@@ -98,7 +102,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "Hóa giải dấu phân cực của bạn ×{n}",
   "story.goal.feat.grumblecrag": "Mọi cú húc đều trúng cột (3+ cú)",
   "story.goal.feat.tidewyrm": "Cho Tidelotl mắc cạn 4 lần",
-  "story.goal.feat.gloomshade": "Không ai đánh trúng bản sao",
+  "story.goal.feat.gloomshade": "Không tự tay đánh trúng bản sao",
   "story.goal.feat.somnara": "Giải một giấc mơ, không sai rune hay hết giờ",
   "story.goal.feat.prismatail": "Phá khiên trong 8 giây, 3 lần",
   "story.goal.feat.emberwing":

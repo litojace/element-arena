@@ -69,6 +69,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     silhouette: a.silhouette,
     light: a.light,
     tilt: a.tilt,
+    edged: a.edged,
     has: a.has,
     crest: a.crest?.lean,
     mood: finalMood(a),

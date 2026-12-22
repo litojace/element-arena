@@ -2,6 +2,8 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
 import c7 from "./c7-zh-Hans";
+import c6 from "./c6-zh-Hans";
+import { storyC6Why } from "./c6-why";
 import c2 from "./c2-zh-Hans";
 import c3 from "./c3-zh-Hans";
 import c4 from "./c4-zh-Hans";
@@ -12,6 +14,8 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   ...c1,
   ...c7,
+  ...c6,
+  ...storyC6Why,
   ...c2,
   ...c3,
   ...c4,
@@ -97,7 +101,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "抵消你的极性标记 ×{n}",
   "story.goal.feat.grumblecrag": "每次冲撞都撞上石柱（至少 3 次）",
   "story.goal.feat.tidewyrm": "让 Tidelotl 搁浅 4 次",
-  "story.goal.feat.gloomshade": "没有人打到分身",
+  "story.goal.feat.gloomshade": "自己一次都没打到分身",
   "story.goal.feat.somnara": "解开一个梦，不踩错符文也不超时",
   "story.goal.feat.prismatail": "8 秒内打碎护盾，共 3 次",
   "story.goal.feat.emberwing": "起飞 20 秒内击落 Lumiwick，共 3 次",

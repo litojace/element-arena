@@ -5,6 +5,7 @@ import type { storyC3 } from "./c3-en";
 const lines: Lines<typeof storyC3> = {
   "story.ch3.kicker": "Chương 3",
   "story.ch3.title": "Đứa Có Bóng",
+  "story.ch3.copy": "Bản sao",
   "story.ch3.previously":
     "Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn.",
   "story.ch3.opening.place":
@@ -63,5 +64,22 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.tea": "Trà xong rồi n—",
   "story.ch3.yawn.sentence":
     "Từ đám mây phía bắc, một cái ngáp tràn xuống. Không ai nói hết câu.",
+  "story.keeper.hiding": "{title} · ĐANG TRỐN",
+  "story.keeper.light.fetch": "Nhặt đèn lên trước khi nó tắt!",
+  "story.keeper.light.carry": "Cầm đèn đi tìm. Chỉ một đứa có bóng.",
+  "story.keeper.light.hang": "Nó kìa! Đừng đánh. Đứng yên cạnh cây cột.",
+  "story.keeper.light.stay": "Đứng trong vùng sáng, đừng đánh đứa có bóng.",
+  "story.keeper.light.back": "Quay lại vùng sáng!",
+  "story.rule.noUltimate.c3": "Luật quán trà: cấm tuyệt chiêu. Suỵt!",
+  "story.line.c3LanternUp": "Duskveil: Đèn treo rồi. Tìm cái bóng đi.",
+  "story.line.c3Gone": "Shadopus: Biến.",
+  "story.line.c3WhichOne": "Inkpurr: Đứa nào—",
+  "story.line.c3WhichOneIs": "Inkpurr: —đứa nào mới—",
+  "story.line.c3Me": "Inkpurr: —là ta?",
+  "story.line.c3YouCarry": "Duskveil: Bạn cầm đi. Phần hù để mình.",
+  "story.line.c3RealOne": "Shadopus: Suỵt. Đứa thật đó.",
+  "story.line.c3Another":
+    "Duskveil: Mình còn cái khác. Lúc nào cũng còn cái khác.",
+  "story.line.c3StepsIn": "Inkpurr bước vào vùng sáng.",
 };
 export default lines;
