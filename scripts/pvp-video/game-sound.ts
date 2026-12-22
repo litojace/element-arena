@@ -6,6 +6,24 @@
  * its input or fetched from the served client.
  */
 
+import type { Page } from "@playwright/test";
+import { join } from "node:path";
+
+/**
+ * Serves the game's own recordings to the page: the visual harness answers
+ * every song with two seconds of silence (tests/visual/song-stand-in.ts,
+ * 20 Dec). Call before `page.goto`.
+ */
+export async function realSongs(page: Page, root: string) {
+  await page.route(/\/music\/[a-z-]+\.m4a(\?(?!.*import).*)?$/, (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").pop()!;
+    return route.fulfill({
+      path: join(root, "apps/client/src/music", name),
+      contentType: "audio/mp4",
+    });
+  });
+}
+
 /** One 30th of the match: what the player at `me` hears then. */
 export type SoundFrame = {
   phase: string;
@@ -105,6 +123,10 @@ export async function renderGameSound({
     const data = await (await fetch(track.url)).arrayBuffer();
     const source = ctx.createBufferSource();
     source.buffer = await ctx.decodeAudioData(data);
+    if (source.buffer.getChannelData(0).every((v) => v === 0))
+      throw new Error(
+        `the song ${track.url} came silent: call realSongs first`,
+      );
     source.loop = track.loop;
     const level = ctx.createGain();
     level.gain.value = track.gain * (result ? 1 : backgroundGain);

@@ -24,21 +24,29 @@ for (const { shot } of CUTS)
   if (shot !== "end" && !existsSync(`${OUT}/raw/${shot}.mp4`))
     throw new Error(`launch-reel: ${OUT}/raw/${shot}.mp4 is not filmed yet`);
 
-/** The level filter's own measurement of the rendered sound. */
-function measuredLevel(chain: string) {
-  const log = run("sh", [
-    "-c",
-    `ffmpeg -hide_banner -nostats -i ${OUT}/sound.wav -af "${chain},loudnorm=I=${SOUND.lufs}:TP=${SOUND.peak}:LRA=11:print_format=json" -f null - 2>&1`,
-  ]);
-  return JSON.parse(log.slice(log.lastIndexOf("{"), log.lastIndexOf("}") + 1));
+/** The rendered sound's loudness after `chain`, in LUFS. */
+function loudness(chain: string) {
+  // prettier-ignore
+  const log = run("sh", ["-c", `ffmpeg -hide_banner -nostats -i ${OUT}/sound.wav -af "${chain},ebur128=framelog=quiet" -f null - 2>&1`]);
+  const found = [...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1);
+  if (!found) throw new Error(`launch-reel: no loudness from ffmpeg:\n${log}`);
+  return Number(found[1]);
 }
 
+/**
+ * The loudest ultimate held nearer the rest, one gain for the whole Reel,
+ * peaks kept under the ceiling, and the fade out. The limiter takes a
+ * little loudness back, so the gain is set in two steps.
+ */
 function soundChain() {
+  const even = "acompressor=threshold=-22dB:ratio=3:attack=8:release=250";
   const fade = `afade=t=in:d=0.02,afade=t=out:st=${(TOTAL - SOUND.fade).toFixed(3)}:d=${SOUND.fade}`;
-  const m = measuredLevel(fade);
-  const gain = SOUND.lufs - Number(m.input_i);
-  // One gain for the whole Reel; only peaks above the ceiling are held.
-  return `volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${(10 ** ((SOUND.peak - 0.5) / 20)).toFixed(4)}:attack=2:release=80:level=false,aresample=48000,${fade}`;
+  const ceiling = (10 ** ((SOUND.peak - 0.5) / 20)).toFixed(4);
+  const at = (gain: number) =>
+    `${even},volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${ceiling}:attack=2:release=80:level=false,aresample=48000,${fade}`;
+  let gain = 0;
+  for (let i = 0; i < 3; i++) gain += SOUND.lufs - loudness(at(gain));
+  return at(gain);
 }
 
 function edit() {
@@ -100,7 +108,8 @@ function edit() {
   chain.push(`[${shown}]format=yuv420p[v]`, `[${sound}:a]${soundChain()}[a]`);
   // prettier-ignore
   run("ffmpeg", [
-    "-v", "error", "-y", ...inputs,
+    // A broken or half-written film stops the edit.
+    "-v", "error", "-xerror", "-y", ...inputs,
     "-filter_complex", chain.join(";"), "-map", "[v]", "-map", "[a]",
     "-t", TOTAL.toFixed(3), "-r", String(FPS),
     "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1",

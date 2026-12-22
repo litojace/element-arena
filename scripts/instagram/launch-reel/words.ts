@@ -121,7 +121,7 @@ const edgeFill = (edge: string[]) =>
         .join(", ")})`;
 
 /** One line's size: as big as the safe zone's width takes, never past this. */
-const LINE = { most: 92, perLetter: 0.47 };
+const LINE = { most: 86, perLetter: 0.47 };
 const lineSize = (text: string) =>
   Math.min(
     LINE.most,
@@ -129,9 +129,9 @@ const lineSize = (text: string) =>
   );
 
 /** The news as it stands on a plate: the small line over the big one. */
-const newsWords = `<div class="words" style="padding:20px 44px 16px 36px">
-    <div style="font-size:62px;line-height:1.2">${NEWS.text}</div>
-    <div style="font-size:150px;line-height:1.14">${NEWS.big}</div>
+const newsWords = `<div class="words" style="padding:16px 38px 12px 30px">
+    <div style="font-size:50px;line-height:1.2">${NEWS.text}</div>
+    <div style="font-size:116px;line-height:1.14">${NEWS.big}</div>
   </div>`;
 
 /** A shot's line on its plate, sitting on the picture's top edge. */
@@ -142,7 +142,7 @@ export function linePage(shot: Exclude<ShotName, "end">) {
     ? newsWords
     : `<div class="words" style="font-size:${size}px;line-height:1.2;padding:${0.2 * size}px ${0.46 * size}px ${0.14 * size}px ${0.38 * size}px">${text}</div>`;
   return shell(
-    `<div style="position:absolute;left:${KEEP.left + 6}px;${big ? `top:${KEEP.top + 24}px` : `bottom:${COVER.height - PICTURE.y - 48}px`};transform:rotate(-1.6deg);transform-origin:left center" data-keep="line">
+    `<div style="position:absolute;left:${KEEP.left + 6}px;${big ? `top:${KEEP.top + 18}px` : `bottom:${COVER.height - PICTURE.y - 36}px`};transform:rotate(-1.6deg);transform-origin:left center" data-keep="line">
        <div class="plate"><i style="background:${edgeFill(edge)}"></i>${words}</div>
      </div>`,
   );

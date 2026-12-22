@@ -26,7 +26,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderGameSound } from "./game-sound";
+import { realSongs, renderGameSound } from "./game-sound";
 import { asSeat, promoTimeline, followSeat } from "./timeline";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -77,6 +77,7 @@ test("duel audio", async ({ page }) => {
   const backgroundGain = 10 ** ((Number(process.env.BG_DB) || 0) / 20);
   const tail = Number(process.env.TAIL) || 0;
 
+  await realSongs(page, ROOT);
   await page.goto("/");
   const wav: string = await page.evaluate(renderGameSound, {
     root: ROOT,

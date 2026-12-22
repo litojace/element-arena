@@ -11,7 +11,11 @@ import { test } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderGameSound, type SoundFrame } from "../../pvp-video/game-sound";
+import {
+  realSongs,
+  renderGameSound,
+  type SoundFrame,
+} from "../../pvp-video/game-sound";
 import { WARM } from "./cast-window";
 import { PICKED } from "./picked";
 import { FADE, FPS, OUT, type FightName } from "./plan";
@@ -28,8 +32,12 @@ const SILENT: SoundFrame = {
   me: { x: 0, y: 0, ult: 0 },
   events: [],
 };
-/** The song sits a little under the game's level, so the hits are heard. */
-const MUSIC_DB = -3;
+/**
+ * The song over its level in the game, in dB: these fights are four or five
+ * casters at once, and the cards and the end card have the song alone, so
+ * at the game's own level the Reel's last 9 s would drop away.
+ */
+const MUSIC_DB = 4;
 /**
  * Where the song starts, in seconds: the bar where its full band comes in
  * (140 beats a minute, the fifth bar), past the quiet intro.
@@ -74,6 +82,7 @@ test("sound", async ({ page }) => {
           events: frame.events.map((e) => ({ ...e, id: ++id })),
         };
       });
+  await realSongs(page, ROOT);
   await page.goto("/");
   const wav = await page.evaluate(renderGameSound, {
     root: ROOT,

@@ -32,8 +32,11 @@ export const PART = {
   ...CROP,
 };
 
-/** World units kept clear round the fighters: bodies, names and health bars. */
-export const ROOM = { side: 95, top: 170, bottom: 90 };
+/**
+ * World units kept clear round the fighters: bodies, names and health bars,
+ * and above them the shot's line, which hangs over the picture's top edge.
+ */
+export const ROOM = { side: 95, top: 205, bottom: 90 };
 
 export type ShotName = "hook" | "duel" | "raid" | "spire" | "fighters" | "end";
 export type FightName = "hook" | "duel" | "raid" | "spire";
@@ -47,7 +50,7 @@ export type Framing = {
 };
 export const FRAMING: Record<FightName, Framing> = {
   hook: { closest: 640, widest: 880 },
-  duel: { closest: 600, widest: 820 },
+  duel: { closest: 510, widest: 820 },
   raid: { closest: 760, widest: 980 },
   // The floor's number, inlaid at the court's middle (800, 450): never cut.
   spire: { closest: 640, widest: 900, landmark: { x: 830, y: 450 } },

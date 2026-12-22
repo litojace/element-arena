@@ -3,13 +3,18 @@ import { PICKED } from "./picked";
 import { OUT } from "./plan";
 
 export const COVER_SHOT = {
-  /** Shadopus's Kraken Grasp closing round Glacelle. */
-  dump: PICKED.duel,
+  /** Little Pyranda facing Lumiwick, the lantern raid boss. */
+  dump: PICKED.raid,
   /** The filmed frame (30 a second) and the world height it shows. */
-  frame: 78,
-  height: 420,
-  /** How far below the fighters the picture's middle sits (share of it). */
-  down: 0,
+  frame: 42,
+  height: 520,
+  /** Whom it frames (ids in the dump: the first fighter is "me"). */
+  on: ["me", "raid-boss"],
+  /**
+   * The camera's step from the middle of them, in world units: a boss is
+   * drawn wide and high above the spot it stands on.
+   */
+  shift: { x: 25, y: -90 },
 };
 export const coverFile = (dump: string, frame: number, height: number) =>
   `${OUT}/cover/${dump}-${frame}-${height}.png`;
