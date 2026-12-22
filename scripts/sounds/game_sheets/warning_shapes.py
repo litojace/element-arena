@@ -52,6 +52,13 @@ def falling(n, top, bottom, wobble=(9, 0.012)):
     return grow(tone(top, bottom, n, 0.05, 1e6, "sine", wobble), 0.5)
 
 
+def turning(y, first, last):
+    """Room, from the middle: it goes round and round, faster (turns a second)."""
+    t = np.arange(len(y)) / SR
+    turns = first * t + (last - first) * t**2 / (2 * t[-1])
+    return y * (0.55 + 0.45 * np.sin(2 * np.pi * turns))
+
+
 def swelling(y, peak=1.0):
     """Room: a wide swell, up to its end."""
     k = np.linspace(0, 1, len(y))

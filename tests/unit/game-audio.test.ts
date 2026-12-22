@@ -26,7 +26,9 @@ it("every part names clips its sheet has", () => {
   const bosses = Object.values(BOSS_SOUNDS).map((b) => ({
     sheet: b.sheet,
     parts: [
-      ...Object.values(b.attacks).flatMap((a) => Object.values(a)),
+      ...Object.values(b.attacks).flatMap((a) =>
+        [a.warning, a.hit, a.run].filter((part) => part !== undefined),
+      ),
       ...Object.values(b.moments),
       ...Object.values(b.props ?? {}),
     ],
@@ -43,8 +45,8 @@ it("every Spire captain's borrowed attack has a sound, from its zone's boss", ()
     // Polarity warns each raider with their own mark's sign.
     expect(
       attack === "polarity"
-        ? sounds?.props?.plus && sounds.props.minus
-        : sounds?.attacks[attack]?.warning,
+        ? sounds.props?.plus && sounds.props.minus
+        : sounds.attacks[attack]?.warning,
       `${zone.boss} ${attack}`,
     ).toBeDefined();
   }
@@ -83,8 +85,8 @@ it("fits a warning to its time by its speed, never past a limit", async () => {
   } as unknown as BaseAudioContext;
   await game.want(context, "grumblecrag");
   expect(game.hasBoss("grumblecrag")).toBe(true);
-  const slam = BOSS_SOUNDS.grumblecrag!.attacks.slam!.warning!;
-  const length = BOSS_SOUNDS.grumblecrag!.sheet.clips[slam.clips[0]].length;
+  const slam = BOSS_SOUNDS.grumblecrag.attacks.slam!.warning!;
+  const length = BOSS_SOUNDS.grumblecrag.sheet.clips[slam.clips[0]].length;
   for (const fit of [length / 1.1, 0.1])
     game.playPart("grumblecrag", "slam", slam, {
       key: "k",

@@ -19,14 +19,21 @@ interface Place {
 }
 export type RaidCue =
   /** Get ready: the blow lands in `left` seconds. */
-  | ({ what: "warning"; attack: RaidAttack; key: string; left: number } & Place)
+  | ({
+      what: "warning";
+      attack: RaidAttack;
+      key: string;
+      left: number;
+      /** The raiders this attack is meant for, if it names any. */
+      targets: string[];
+    } & Place)
   /** That warning was called off (the boss is staggered, or changes its mind). */
   | { what: "calledOff"; key: string }
   /** It lands; `nth` in a chain of them. */
   | ({ what: "hit"; attack: RaidAttack; key: string; nth: number } & Place)
   /** The boss is running with this attack; and it stands still again. */
   | ({ what: "run"; attack: RaidAttack } & Place)
-  | { what: "stopped" }
+  | { what: "stopped"; attack: RaidAttack }
   | ({ what: "moment"; moment: BossMoment } & Place)
   /** Something it left behind comes, goes or takes a step; `who`: only theirs. */
   | ({ what: "prop"; prop: BossProp; nth: number; who?: string } & Place)
@@ -125,7 +132,9 @@ export class RaidTracker {
           x: w.x,
           y: w.y,
         });
-        this.run = { attack: w.attack, since: now, on: false };
+        // Another blow that lands while it runs is not the run.
+        if (!this.run?.on)
+          this.run = { attack: w.attack, since: now, on: false };
       } else if (w.sounded && !this.twin(w))
         cues.push({ what: "calledOff", key: w.key });
     }
@@ -144,7 +153,11 @@ export class RaidTracker {
       const twin = this.twin(warned);
       warned.sounded = true;
       if (twin) warned.key = twin.key;
-      else cues.push({ what: "warning", attack, key: warned.key, left, x, y });
+      else {
+        const { key } = warned;
+        const targets = targetsOf(raid, attack);
+        cues.push({ what: "warning", attack, key, left, targets, x, y });
+      }
     }
     return cues;
   }
@@ -185,12 +198,17 @@ export class RaidTracker {
     }
     if (run.on ? !fast : next.time - run.since > RUN_STARTS) {
       this.run = undefined;
-      if (run.on) return [{ what: "stopped" }];
+      if (run.on) return [{ what: "stopped", attack: run.attack }];
     }
     return [];
   }
 }
 
+/** Everyone the standing warnings of this attack are meant for. */
+const targetsOf = (raid: RaidState, attack: RaidAttack) =>
+  raid.warnings.flatMap((w) =>
+    w.kind === attack && w.targetId ? [w.targetId] : [],
+  );
 /** Until when the boss can be hurt for more. */
 const openUntil = (raid: RaidState) =>
   Math.max(

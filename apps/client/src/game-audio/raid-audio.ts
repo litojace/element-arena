@@ -1,5 +1,8 @@
 import type { Snapshot } from "@arena/shared";
-import type { RaidBossId } from "../../../../packages/shared/src/raid";
+import type {
+  RaidAttack,
+  RaidBossId,
+} from "../../../../packages/shared/src/raid";
 import { heardAt } from "../battle-sounds";
 import type { ClipVoice } from "../skill-audio/skill-audio";
 import { BOSS_SOUNDS } from "./bosses";
@@ -30,7 +33,7 @@ export class RaidAudio {
   /** A Spire captain fights with that boss's attack: an Echo, not the boss. */
   private captain = false;
   private warnings = new Map<string, ClipVoice>();
-  private run?: ClipVoice;
+  private run?: { attack: RaidAttack; voice: ClipVoice };
 
   constructor(
     private game: GameAudio,
@@ -47,10 +50,7 @@ export class RaidAudio {
     this.captain = raid?.spire?.kind === "elite";
     // An Ascendant boss has attacks of its own: not recorded yet.
     this.boss =
-      raid &&
-      !raid.variant &&
-      this.game.hasBoss(raid.boss) &&
-      (this.captain || !BOSS_SOUNDS[raid.boss]!.captainOnly)
+      raid && !raid.variant && this.game.hasBoss(raid.boss)
         ? raid.boss
         : undefined;
     const cues = this.tracker.observe(next);
@@ -77,7 +77,8 @@ export class RaidAudio {
         this.warnings.delete(cue.key);
         return;
       case "stopped":
-        this.run?.fade(CUT);
+        if (this.run?.attack !== cue.attack) return;
+        this.run.voice.fade(CUT);
         this.run = undefined;
         return;
       case "open":
@@ -97,12 +98,13 @@ export class RaidAudio {
       case "revived":
         return void this.party("revived", cue, ear, cue.who === me ? 1 : 0.7);
       case "moment":
-        return this.captain ? undefined : this.hearBoss(cue, ear);
+        return this.captain ? undefined : this.hearBoss(cue, me, ear);
       case "prop":
-        if (cue.who === undefined || cue.who === me) this.hearBoss(cue, ear);
+        if (cue.who === undefined || cue.who === me)
+          this.hearBoss(cue, me, ear);
         return;
       default:
-        this.hearBoss(cue, ear);
+        this.hearBoss(cue, me, ear);
     }
   }
   private hearBoss(
@@ -110,12 +112,15 @@ export class RaidAudio {
       RaidCue,
       { what: "warning" | "hit" | "run" | "moment" | "prop" }
     >,
+    me: string | null | undefined,
     ear?: { x: number; y: number },
   ) {
     const boss = this.boss;
     if (!boss) return;
     const sounds = BOSS_SOUNDS[boss]!;
-    const { pan } = heardAt(cue, ear ?? {});
+    // What it leaves (a copy, a lantern) is on screen; where it is, is not.
+    const hidden = sounds.hides && cue.what !== "prop";
+    const pan = hidden ? 0 : heardAt(cue, ear ?? {}).pan;
     const play = (
       name: string,
       part: Parameters<GameAudio["playPart"]>[2] | undefined,
@@ -133,18 +138,24 @@ export class RaidAudio {
     if (cue.what === "hit") this.warnings.delete(cue.key);
     if (cue.what === "moment")
       return void play(cue.moment, sounds.moments[cue.moment], {});
-    if (cue.what === "prop")
-      return void play(cue.prop, sounds.props?.[cue.prop], { nth: cue.nth });
+    if (cue.what === "prop") {
+      const part = sounds.props?.[cue.prop];
+      const gap = part?.gap ?? SAME_MOMENT;
+      return void play(cue.prop, part, { nth: cue.nth, gap });
+    }
     const attack = sounds.attacks[cue.attack];
     const name = `${cue.attack}:${cue.what}`;
     if (cue.what === "warning") {
+      if (attack?.own && !(me && cue.targets.includes(me))) return;
       const voice = play(name, attack?.warning, { fit: cue.left, priority: 3 });
       if (!voice) return;
       this.warnings.set(cue.key, voice);
       this.onWarning(cue.left);
     } else if (cue.what === "run") {
-      this.run = play(name, attack?.run, {});
-    } else play(name, attack?.hit, { nth: cue.nth });
+      const voice = play(name, attack?.run, {});
+      if (voice) this.run = { attack: cue.attack, voice };
+    } else if (cue.nth % (attack?.every ?? 1) === 0)
+      play(name, attack?.hit, { nth: cue.nth });
   }
   private party(
     part: FightSoundId,
