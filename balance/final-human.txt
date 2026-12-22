@@ -1,0 +1,4 @@
+c6-t5 (ffa) as human · wins 36/36 (100%) · win time 19 s · stars 100% / 75% / 31%
+c6-t7 (elite) as human · wins 36/36 (100%) · win time 33 s · stars 100% / 78% / 0%
+c6-s1 (waves) as human · wins 36/36 (100%) · win time 31 s · stars 100% / 100% / 0%
+c6-s2 (ffa) as human · wins 25/36 (69%) · win time 113 s · stars 69% / 31% / 42%

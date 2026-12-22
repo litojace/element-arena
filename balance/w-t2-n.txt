@@ -1,0 +1,1 @@
+c6-t2 (teams) as normal · wins 22/36 (61%) · win time 65 s · stars 61% / 39% / 47% · foes after an ally 6% of the time (ally:player 0.06), damage ally:player 0.63

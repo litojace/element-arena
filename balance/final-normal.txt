@@ -1,0 +1,4 @@
+c6-t5 (ffa) as normal · wins 30/36 (83%) · win time 24 s · stars 83% / 72% / 25%
+c6-t7 (elite) as normal · wins 10/36 (28%) · win time 74 s · stars 28% / 25% / 17%
+c6-s1 (waves) as normal · wins 10/36 (28%) · win time 57 s · stars 28% / 28% / 0%
+c6-s2 (ffa) as normal · wins 11/36 (31%) · win time 169 s · stars 31% / 17% / 11%
