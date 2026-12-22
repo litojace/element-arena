@@ -33,7 +33,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.explain":
     "上への道なら知ってる！なんでいつも跳ねてるかって？長い話なの。",
   "story.ch4.opening.anyway":
-    "それはさておき！まばたきしたら、もういないよ。ほんとに！",
+    "それはさておき！まばたきしたら消えてる。文字どおり。",
   "story.ch4.opening.catchMe": "つかまえたら教えてあげる！",
   "story.ch4.roof.title": "もれてきた",
   "story.ch4.roof.caughtMe": "うん、つかまった。あとで話すよ。約束。",
