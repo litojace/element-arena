@@ -17,6 +17,7 @@
 import { z } from "zod";
 import type { ArcadeId } from "../arcade.js";
 import {
+  RULES,
   characterSchema,
   identitySchema,
   type ArenaId,
@@ -190,6 +191,8 @@ export function storyRoomPlan(
     throw new Error(
       `${where}: a \`captain\` is a match room's (an elite stage's borrows a move)`,
     );
+  if (plan.rounds && plan.rounds > RULES.roundsToWin)
+    throw new Error(`${where}: first to ${RULES.roundsToWin} rounds at most`);
   if (plan.escort && kind !== "waves" && kind !== "elite")
     throw new Error(`${where}: an escort is kept alive in a Spire room`);
   if (kind === "keeper") {
