@@ -1,0 +1,114 @@
+/**
+ * One effect filmed frame by frame in a match (README.md, "Clips"), for
+ * clip.py to join: PIECE=entrance:<id>, victory:<id> or ultimate:<champion>.
+ * Writes OUT/frames/0000.png on, OUT/round.json (its snapshots, for
+ * scripts/pvp-video/audio.spec.ts to render the game's sound from) and
+ * OUT/places.json (where the fighter stands on the page, frame by frame: the
+ * camera glides as a round starts and ends).
+ */
+import { test } from "@playwright/test";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import {
+  cast,
+  castUltimate,
+  clearLane,
+  FPS,
+  onPage,
+  openMatch,
+  seat,
+  startPhase,
+  step,
+  targetDistance,
+  ultimateSeats,
+  type Seat,
+} from "./stage";
+import type { CharacterId } from "@arena/shared";
+
+const OUT = resolve(process.env.OUT ?? "effect-clip");
+const [KIND, ID] = (process.env.PIECE ?? "entrance:rainbow-entrance").split(
+  ":",
+);
+const COURT = process.env.COURT ?? "classic";
+const CHAMPION = process.env.CHAMPION ?? "voltkit";
+/** Seconds filmed, from half a second before the effect starts. */
+const SECONDS = Number(process.env.FILM_SECONDS) || 3.6;
+const LEAD_IN = 0.5;
+/** For a quick look: only every so many frames are kept (clip.py needs all). */
+const EVERY = Number(process.env.EVERY) || 1;
+/** A skill cast just before the ultimate (Lumoth's Kindle is 2). */
+const PRIME = process.env.PRIME ? Number(process.env.PRIME) : undefined;
+/** Others beside the first, each wearing the piece: "dx,dy;dx,dy". */
+const BESIDE = (process.env.BESIDE ?? "").split(";").filter(Boolean);
+/** The first fighter's own spot, in place of the clearest: "x,y". */
+const AT = process.env.AT?.split(",").map(Number) as
+  [number, number] | undefined;
+
+/** Which way the first fighter walks after its cast: "1,0" is right. */
+const WALK = process.env.WALK?.split(",").map(Number) as
+  [number, number] | undefined;
+/** Its round upgrades, for an ultimate's wider version: "id,id". */
+const RITES = process.env.RITES?.split(",");
+
+const ultimate = KIND === "ultimate";
+/** How far the target stands; TWO=1 has it cast its own ultimate back. */
+const TARGET_DX =
+  Number(process.env.TARGET_DX) || targetDistance(ID as CharacterId);
+
+function seats(): Seat[] {
+  if (ultimate) {
+    const pair = ultimateSeats(ID as CharacterId, TARGET_DX, {
+      walk: WALK,
+      rites: RITES,
+    });
+    if (process.env.TWO) Object.assign(pair[1], { champion: ID, casts: true });
+    return pair;
+  }
+  const look = { [KIND]: ID };
+  return ["0,0", ...BESIDE].map((spot, i) => {
+    const [dx, dy] = spot.split(",").map(Number);
+    return {
+      id: i ? `f${i}` : "me",
+      champion: CHAMPION,
+      dx,
+      dy,
+      front: true,
+      look,
+    };
+  });
+}
+
+test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
+  const page = await openMatch(browser);
+  await seat(page, seats(), {
+    court: COURT,
+    at: AT ?? clearLane(COURT, ultimate ? TARGET_DX : 0),
+  });
+  if (PRIME !== undefined) {
+    await cast(page, PRIME);
+    await step(page, Math.round(0.8 * FPS));
+  }
+  const frames = join(OUT, "frames");
+  rmSync(frames, { recursive: true, force: true });
+  mkdirSync(frames, { recursive: true });
+  const places: unknown[] = [];
+  const snaps: unknown[] = [];
+  const start = Math.round(LEAD_IN * FPS);
+  for (let f = 0; f < SECONDS * FPS; f++) {
+    if (f === start)
+      await (ultimate
+        ? castUltimate(page)
+        : startPhase(page, KIND === "entrance" ? "countdown" : "intermission"));
+    await step(page);
+    if (f % EVERY) continue;
+    snaps.push(await page.evaluate(() => (window as any).__arena.snapshot()));
+    places.push(await onPage(page, "me"));
+    await page.screenshot({
+      path: join(frames, `${String(f).padStart(4, "0")}.png`),
+      animations: "allow",
+    });
+  }
+  writeFileSync(join(OUT, "places.json"), JSON.stringify(places));
+  writeFileSync(join(OUT, "round.json"), JSON.stringify({ tick: FPS, snaps }));
+  await page.context().close();
+});

@@ -5,6 +5,7 @@ import {
   entranceReach,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
+import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import {
   stepParticle,
@@ -89,6 +90,8 @@ describe("entrance thumbnails", () => {
   it("cover every entrance sold or earned", () => {
     expect(entrances.length).toBeGreaterThanOrEqual(20);
     for (const id of entrances) {
+      // A signature entrance is all drawn (drawn-entrance.test.ts frames it).
+      if (id in SIGNATURE_ENTRANCES) continue;
       const { started } = play(id, 0);
       expect(started.length, id).toBeGreaterThan(0);
     }
@@ -145,9 +148,9 @@ describe("entrance thumbnails", () => {
       );
       expect(r.w, id).toBeGreaterThanOrEqual(ENTRANCE_FRAME.w);
     }
-    // Skyfall shows its whole column, from the sky to the ice.
+    // Skyfall shows its drapes whole, from the sky to the floor.
     const sky = entranceReach("borealis-entrance");
-    expect(sky.h * sky.feet).toBeGreaterThanOrEqual(144);
+    expect(sky.h * sky.feet).toBeGreaterThanOrEqual(163);
     expect(entranceReach("garden-entrance")).toBe(ENTRANCE_FRAME);
   });
 });

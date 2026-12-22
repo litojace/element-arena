@@ -201,6 +201,11 @@ type Band = {
   softDepth: number;
 };
 
+/** Things standing this close together (ground px) share one layer. */
+const STAND_STEP = 16;
+/** Most layers of standing things in a frame. Past it they share the last. */
+const MAX_STANDS = 28;
+
 export class Fx {
   readonly scene: Phaser.Scene;
   /** The band drawn above everything (no cover in front of it). */
@@ -229,9 +234,19 @@ export class Fx {
   readonly floor: Phaser.GameObjects.Graphics;
   /** Normal-blend layer on the floor, under the light (contrast for bolts). */
   readonly floorSolid: Phaser.GameObjects.Graphics;
+  /**
+   * Normal-blend layer for solid ground laid over the court (a moon to stand
+   * on, a torn-up field): the fighters' own shadows and rings, and every
+   * warning on the floor, are drawn on top of it.
+   */
+  readonly ground: Phaser.GameObjects.Graphics;
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
+  /** Layers for things standing among the fighters (see stand). */
+  private readonly stands: Phaser.GameObjects.Graphics[];
+  /** This frame's, by the step of ground they stand on. */
+  private readonly standing = new Map<number, Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
@@ -290,6 +305,11 @@ export class Fx {
       .setDepth(0.3)
       .setBlendMode(ADD);
     this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
+    this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
+    // All of them now, behind the loading screen: none is made in the fight.
+    this.stands = Array.from({ length: MAX_STANDS }, () =>
+      battleCurves(scene.add.graphics()),
+    );
     this.top = {
       solid: battleCurves(scene.add.graphics()).setDepth(3.6),
       sparks: battleCurves(scene.add.graphics())
@@ -340,6 +360,9 @@ export class Fx {
     this.floor.clear();
     if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
+    this.ground.clear();
+    for (const layer of this.stands) layer.clear();
+    this.standing.clear();
     this.current = this.top;
     for (const band of [this.top, ...this.bands.values()]) {
       band.g.clear();
@@ -389,6 +412,36 @@ export class Fx {
       this.bands.set(edge, band);
     }
     this.current = band;
+  }
+
+  /**
+   * The normal-blend layer for something that stands on the ground at `y`,
+   * where its foot meets the floor (a wall, a rock, a hedge): over the
+   * fighters behind it, under the ones in front, and behind a stone block it
+   * stands behind. Things within a step of each other share a layer, so draw
+   * the furthest (lowest y) first.
+   */
+  stand(y: number): Phaser.GameObjects.Graphics {
+    const step = Math.round(y / STAND_STEP);
+    const drawn = this.standing.get(step);
+    if (drawn) return drawn;
+    const full = this.standing.size >= MAX_STANDS,
+      n = full ? MAX_STANDS - 1 : this.standing.size,
+      layer = this.stands[n];
+    this.standing.set(step, layer);
+    return full ? layer : layer.setDepth(this.standDepth(y));
+  }
+
+  /** The depth of something that stands on the ground at `y` (see stand). */
+  standDepth(y: number): number {
+    // A fighter sorts by its middle, `fighterFeet` above its own ground. In
+    // front of a block's front edge is in front of the block all the same.
+    const step = Math.round(y / STAND_STEP),
+      depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
+      passed = this.edges.filter((edge) => edge <= y);
+    return passed.length
+      ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
+      : depth;
   }
 
   private end() {
@@ -479,6 +532,7 @@ export class Fx {
     }
     for (const o of [
       this.decalLayer,
+      this.ground,
       this.floor,
       this.floorSolid,
       ...(this.vignette ? [this.vignette] : []),
@@ -487,6 +541,7 @@ export class Fx {
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
+      ...this.stands,
     ])
       o.destroy();
     this.pictures.destroy();
@@ -569,20 +624,6 @@ export class Fx {
   /** The depth of a fighter at `y`: it sorts by its middle. */
   depthAt(y: number) {
     return this.depthOf(y);
-  }
-
-  /**
-   * The depth of something whose foot meets the floor at `y` (a rock, a
-   * wave): over the fighters behind it, under the ones in front, and in front
-   * of each stone block whose front edge it has passed.
-   */
-  standDepth(y: number) {
-    // A fighter's middle is `fighterFeet` above its own ground.
-    const depth = this.depthOf(y - WORLD_ART.fighterFeet),
-      passed = this.edges.filter((edge) => edge <= y).at(-1);
-    return passed === undefined
-      ? depth
-      : Math.max(depth, this.depthOf(passed) + 1e-6);
   }
 
   // ─────────────── Particles ───────────────

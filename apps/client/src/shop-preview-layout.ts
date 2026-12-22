@@ -3,6 +3,10 @@ import { menuShadow } from "./fighter-art";
 import type { CharacterId } from "@arena/shared";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { auraScale } from "./aura-size";
+import {
+  SIGNATURE_ENTRANCES,
+  SIGNATURE_VICTORIES,
+} from "./skins/signature/index";
 /** Shared framing for the static loading art and the battle rig. */
 export const SHOP_PREVIEW = {
   width: 400,
@@ -74,23 +78,39 @@ const LOBBY_PAD_ENTRANCE: LobbyPad = { x: 100, top: 120, bottom: 60 };
 /**
  * Entrances that reach further, measured on the Lobby's stage (each
  * greeting's ink, frame by frame, 5 Dec 2026) with about 15% to spare:
- * columns of light, Rainbow's arch, Nova's burst.
+ * columns of light, Rainbow's arch. A signature scene says its own room
+ * (scenePad).
  */
 const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
-  "borealis-entrance": { x: 130, top: 300, bottom: 90 },
   "retro-entrance": { top: 280 },
   "rainbow-entrance": { x: 275 },
   "bubble-entrance": { x: 130, top: 145, bottom: 110 },
   dreamdrift: { x: 120 },
   firefall: { x: 160, top: 380 },
   "lightning-strike": { top: 200 },
-  "nova-entrance": { x: 260, top: 320, bottom: 160 },
   riptide: { x: 175, top: 125 },
   shadowstep: { x: 160, top: 260 },
-  "galaxy-entrance": { x: 130 },
   mountainborn: { x: 120 },
   sunburst: { x: 155, top: 250 },
 };
+/** The room a signature scene needs: its own `reach`, at the stage's scale. */
+function scenePad(scene?: { reach: { w: number; h: number; feet: number } }) {
+  if (!scene) return undefined;
+  const { w, h, feet } = scene.reach,
+    { width, height, y, scale } = SELECTION_PREVIEW,
+    past = (reach: number, room: number) =>
+      Math.max(0, Math.ceil(reach * scale - room));
+  return {
+    x: past(w / 2, width / 2),
+    top: past(h * feet, y),
+    bottom: past(h * (1 - feet), height - y),
+  };
+}
+/** What a fighter on the Lobby's stage wears that needs room to play. */
+export interface PlayedLook {
+  entrance?: string | null;
+  victory?: string | null;
+}
 /**
  * The Lobby's stage (lobby-screen.ts): the selection framing with room
  * around the fighter (`moves`: the one in the middle, which a tap moves), so an entrance's arch or column of light plays in
@@ -103,18 +123,24 @@ const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
  * pad on its stage: --pad-x, --pad-top, --pad-bottom), so the fighter keeps
  * its size and place.
  */
-export function lobbyPad(entrance?: string | null, moves = false): LobbyPad {
-  const own = moves ? LOBBY_PAD_MOVES : LOBBY_PAD_BASE;
-  if (!entrance) return own;
-  const wear = { ...LOBBY_PAD_ENTRANCE, ...LOBBY_PAD_WIDE[entrance] };
-  return {
-    x: Math.max(own.x, wear.x),
-    top: Math.max(own.top, wear.top),
-    bottom: Math.max(own.bottom, wear.bottom),
-  };
+export function lobbyPad(look: PlayedLook = {}, moves = false): LobbyPad {
+  const { entrance, victory } = look,
+    rooms: Partial<LobbyPad>[] = [moves ? LOBBY_PAD_MOVES : LOBBY_PAD_BASE];
+  if (entrance)
+    rooms.push(
+      LOBBY_PAD_ENTRANCE,
+      LOBBY_PAD_WIDE[entrance] ?? {},
+      scenePad(SIGNATURE_ENTRANCES[entrance]) ?? {},
+    );
+  // A tap plays your fighter's victory; a friend in a seat never does.
+  if (moves && victory)
+    rooms.push(scenePad(SIGNATURE_VICTORIES[victory]) ?? {});
+  const most = (side: keyof LobbyPad) =>
+    Math.max(...rooms.map((room) => room[side] ?? 0));
+  return { x: most("x"), top: most("top"), bottom: most("bottom") };
 }
-export function lobbyFraming(entrance?: string | null, moves = false) {
-  const pad = lobbyPad(entrance, moves);
+export function lobbyFraming(look: PlayedLook = {}, moves = false) {
+  const pad = lobbyPad(look, moves);
   return {
     ...SELECTION_PREVIEW,
     width: SELECTION_PREVIEW.width + 2 * pad.x,
@@ -163,12 +189,15 @@ const PREVIEW_FX_MARGIN = 6;
  * PREVIEW_FX_TOP above the fighter to the floor under its feet, inside the
  * whole canvas: the camera moves up for it, and zooms out if the canvas is
  * too short for it (the trophy of Trophy victory rose out of the frame).
+ * `sceneTop`: how high a drawn scene reaches, where that is more
+ * (collection-fx.ts sceneRoom).
  */
 export function shopPreviewCamera(
   action: string,
   height: number,
   top = 0,
   maxZoom = Infinity,
+  sceneTop = 0,
 ) {
   const { y, scale, cameraY } = SHOP_PREVIEW;
   const below = Math.max(1, height - top);
@@ -176,7 +205,8 @@ export function shopPreviewCamera(
   // The fighter as it stood in the canvas below the band.
   let centerY = cameraY - top / (2 * zoom);
   if (previewZoom(action) < 1) {
-    const from = y - (PREVIEW_FX_TOP + PREVIEW_FX_MARGIN) * scale,
+    const from =
+        y - (Math.max(PREVIEW_FX_TOP, sceneTop) + PREVIEW_FX_MARGIN) * scale,
       to = y + (PREVIEW_FX_BOTTOM + PREVIEW_FX_MARGIN) * scale;
     zoom = Math.min(zoom, height / (to - from));
     // Wider than the stage shows (stageSideZoom): zoom out to fit it.
@@ -231,9 +261,16 @@ export function previewViewBox(
   height: number = SHOP_PREVIEW.height,
   top = 0,
   maxZoom = Infinity,
+  sceneTop = 0,
 ) {
   const { width, x, y, scale } = SHOP_PREVIEW;
-  const { zoom, centerY } = shopPreviewCamera(action, height, top, maxZoom);
+  const { zoom, centerY } = shopPreviewCamera(
+    action,
+    height,
+    top,
+    maxZoom,
+    sceneTop,
+  );
   const artScale = scale * 0.5 * zoom;
   const screenY = height / 2 + (y - centerY) * zoom;
   return [

@@ -212,87 +212,6 @@ const cage: CastFn = (scene, a, x, y, _angle, color) => {
 };
 
 // ───────────── Mystowl · Mind Maze: the great eye, weightless debris ─────────────
-const thought: ZoneFn = (g, z, progress, now) => {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    c = z.color,
-    strikeAt = (a.tickDelay ?? 0.35) / a.duration,
-    ex = z.x,
-    ey = z.y - 170;
-  if (progress < strikeAt) {
-    // A great eye opens, its pupil narrowing onto the target.
-    const k = progress / strikeAt,
-      open = ease(Math.min(1, k * 1.5)),
-      w = 120,
-      h = 54 * open;
-    fx.glow(ex, ey, 140, c, 0.25 + 0.35 * open);
-    const lid = (dir: number) =>
-      Array.from({ length: 13 }, (_, i) => {
-        const t = i / 12 - 0.5;
-        return { x: ex + t * w * 2, y: ey + dir * Math.cos(t * Math.PI) * h };
-      });
-    const shape = [...lid(-1), ...lid(1).reverse()];
-    fx.solid.fillStyle(0x2a1446, 0.55).fillPoints(shape, true);
-    fx.solid.fillStyle(0xfdf5ff, 0.95).fillPoints(shape, true);
-    const iris = h * 0.9;
-    if (iris > 2) {
-      fx.solid.fillStyle(c, 1).fillCircle(ex, ey, iris);
-      fx.solid
-        .fillStyle(0x1b0d30, 1)
-        .fillEllipse(ex, ey, iris * (0.5 - k * 0.32), iris * 1.4);
-      fx.solid
-        .fillStyle(WHITE, 0.9)
-        .fillCircle(ex - iris * 0.35, ey - iris * 0.35, iris * 0.18);
-    }
-    fx.solid.lineStyle(4, 0x2a1446, 0.9).strokePoints(shape, true);
-    // A thin line of sight from eye to target.
-    fx.g.lineStyle(2, c, 0.25 + 0.5 * k).lineBetween(ex, ey + h, z.x, z.y - 20);
-    return;
-  }
-  const k = (progress - strikeAt) / (1 - strikeAt);
-  fx.trail(`ult-ts${z.id}`, 999, () => {
-    fx.ultimate(c, 850);
-    // Debris lifts off weightlessly, hangs, then drifts back down.
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 4,
-      count: 26,
-      kind: "debris",
-      color: [0x8a7f74, 0x6d6460, 0x9c9389],
-      speed: [20, z.radius * 1.2],
-      up: [120, 220],
-      life: [1.2, 1.8],
-      size: [2.5, 5],
-      grav: 140,
-      drag: 2.2,
-      bounce: 0.2,
-    });
-    fx.shake(240, 0.008);
-  });
-  // The eye snaps shut as the blow lands.
-  if (k < 0.25) {
-    const b = 1 - k / 0.25;
-    fx.solid
-      .lineStyle(5, 0x2a1446, 0.9 * b)
-      .lineBetween(ex - 120, ey, ex + 120, ey);
-    fx.glow(ex, ey, 120, c, 0.6 * b);
-    fx.glow((ex + z.x) / 2, (ey + z.y) / 2, 60, WHITE, 0.6 * b, false, 3);
-  }
-  // Glowing fissures in the floor.
-  fx.floor.lineStyle(3, c, 0.7 * (1 - k));
-  for (let i = 0; i < 8; i++) {
-    const ang = (i * TAU) / 8 + hash(z.id + i) * 0.4,
-      len = z.radius * (0.6 + hash(i) * 0.4) * ease(Math.min(1, k * 3));
-    fx.floor.lineBetween(
-      z.x,
-      z.y,
-      z.x + Math.cos(ang) * len,
-      z.y + Math.sin(ang) * len * SQ,
-    );
-  }
-  void now;
-};
 
 // ───────────── Second pass: the physical side of every older ultimate ─────────────
 // Each set piece above gets what it would really throw about: debris that
@@ -351,103 +270,6 @@ const dustRing = (
     }),
   );
 
-/** Electromagnet: filings and grit dragged in from the rim, sparks at the core. */
-const electromagnetPhysics: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    r = z.radius;
-  if (progress > 0.95) return;
-  fx.trail(`em-pull${z.id}`, 0.03, () => {
-    const aa = Math.random() * TAU,
-      px = z.x + Math.cos(aa) * r,
-      py = z.y + Math.sin(aa) * r * SQ;
-    fx.burst({
-      x: px,
-      y: py,
-      z: 6,
-      count: 1,
-      kind: "debris",
-      color: [0xd4dde9, 0x8a94a4, 0x6b5a48],
-      angle: aa + Math.PI,
-      spread: 0.15,
-      speed: [r * 1.2, r * 1.8],
-      up: [10, 40],
-      life: [0.45, 0.6],
-      size: [1.2, 2.2],
-      drag: 0.4,
-    });
-  });
-  fx.trail(`em-core${z.id}`, 0.08, () =>
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 20,
-      count: 2,
-      kind: "spark",
-      color: [WHITE, 0xff5f57, 0x9fe8ff],
-      speed: [60, 180],
-      up: [80, 220],
-      life: [0.3, 0.5],
-      size: [0.9, 1.5],
-      grav: 1000,
-      bounce: 0.4,
-    }),
-  );
-};
-/** Whiteout: snow driving sideways, ice chips, frost on the floor. */
-const whiteoutPhysics: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    wind = 0.4;
-  fx.trail(`wo-frost${z.id}`, 999, () =>
-    fx.decal({
-      kind: "wet",
-      x: z.x,
-      y: z.y,
-      r: r * 0.95,
-      color: 0xdff8ff,
-      life: z.ability.duration + 1.5,
-    }),
-  );
-  if (progress > 0.95) return;
-  fx.trail(`wo-snow${z.id}`, 0.02, () => {
-    const px = z.x - r + Math.random() * r * 0.6,
-      py = z.y + (Math.random() * 2 - 1) * r * SQ;
-    fx.burst({
-      x: px,
-      y: py,
-      z: 40 + Math.random() * 60,
-      count: 1,
-      kind: "mote",
-      color: [WHITE, 0xdff8ff, 0xb8ecff],
-      angle: wind,
-      spread: 0.3,
-      speed: [r * 1.2, r * 1.8],
-      up: [-40, 0],
-      life: [0.7, 1.1],
-      size: [1.2, 2.4],
-      grav: 60,
-      drag: 0.3,
-    });
-  });
-  fx.trail(`wo-chip${z.id}`, 0.15, () => {
-    const aa = Math.random() * TAU,
-      d = Math.random() * r;
-    fx.burst({
-      x: z.x + Math.cos(aa) * d,
-      y: z.y + Math.sin(aa) * d * SQ,
-      z: 4,
-      count: 2,
-      kind: "debris",
-      color: [0xdff8ff, 0xb8ecff],
-      speed: [30, 90],
-      up: [80, 180],
-      life: [0.4, 0.7],
-      size: [1.2, 2.2],
-      grav: 1000,
-      bounce: 0.45,
-    });
-  });
-};
 /** Chestnut Storm: when it lands, shells shatter, fires flare, smoke columns. */
 const stormPhysics: ZoneFn = (g, z, progress) => {
   const fx = fxFor(g.scene),
@@ -609,15 +431,6 @@ const lancePhysics: BeamFn = (scene, _a, x, y, tx, ty) => {
   }
   rocks(fx, tx, ty, 10, [80, 240], [2, 3.6], [0xdff4ff, 0x8ff6ff, 0x8a7a64]);
 };
-/** Full Moon: a crater, moon dust billowing, rocks thrown out. */
-const fullMoonPhysics: ImpactFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.radius || 170;
-  fx.decal({ kind: "crack", x, y, r: r * 0.6, color: 0x6a4fa0, life: 5 });
-  rocks(fx, x, y, 20, [80, r * 1.3], [2.5, 5], [0x9a8a78, 0xc9b8a4, 0x6b5a48]);
-  dustRing(fx, x, y, r, [0xfff3cf, 0xe8dcc0]);
-  fx.shake(240, 0.008);
-};
 export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   const cast = { ...kit.cast },
     zone = { ...kit.zone },
@@ -627,14 +440,10 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
     projectile = { ...kit.projectile };
   cast["crystal-cage"] = then(kit.cast["crystal-cage"], cage);
   zone["sunfire-pillar"] = then(kit.zone["sunfire-pillar"], sunfire);
-  zone["mind-maze"] = then(kit.zone["mind-maze"], thought);
   // The physical side of every older ultimate.
-  zone.electromagnet = then(zone.electromagnet, electromagnetPhysics);
-  zone.whiteout = then(zone.whiteout, whiteoutPhysics);
   zone["chestnut-storm"] = then(zone["chestnut-storm"], stormPhysics);
   cast.landslide = then(cast.landslide, landslideDig);
   impact.landslide = then(impact.landslide, landslidePhysics);
   beam["skyline-lance"] = then(beam["skyline-lance"], lancePhysics);
-  impact["full-moon"] = then(impact["full-moon"], fullMoonPhysics);
   return { ...kit, cast, zone, windup, impact, beam, projectile };
 }

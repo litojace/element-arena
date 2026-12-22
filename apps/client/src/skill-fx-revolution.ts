@@ -1,45 +1,34 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
+import { garden, gardenSnap, gardenWindup } from "./ultimate-fx/overgrowth";
 import { fxFor } from "./fx-engine";
 import {
   TAU,
   ease,
   hash,
+  lifeOf,
   skyOver,
   type FxKit,
   type G,
   type Shot,
 } from "./fx-kits";
+import { RADIANT_FLARE } from "./ultimate-fx/radiant-flare";
 /**
  * The skill revolution's moves (docs/skill-revolution.md), wave A: River
  * Dash and the court-wide Riptide Wave (Tidefin), Ball Lightning's zaps and
- * Thunderstorm (Voltkit), Wraith Hunt (Duskveil) and the hanging Radiant
- * Flare (Lumoth). Every size comes from the ability or the zone the server
- * sent, so what players see is what can hit them. Warnings (the wave's lane,
- * the bolts' marks, the flare's pull and burst rings, the wraith itself) are
- * drawn inside `fx.essential`, so Low's glow budget never shrinks them.
+ * Thunderstorm (Voltkit) and Wraith Hunt (Duskveil); the hanging Radiant
+ * Flare (Lumoth) is in ultimate-fx/radiant-flare.ts. Every size comes from
+ * the ability or the zone the server sent, so what players see is what can
+ * hit them. Warnings (the wave's lane, the bolts' marks, the wraith itself)
+ * are drawn inside `fx.essential`, so Low's glow budget never shrinks them.
  */
 const WHITE = 0xffffff;
 const FOAM = 0xe9fbff;
 const DEEP = 0x0b5f86;
 const PALE = 0xfff6c2;
-const SUN = 0xfff3b0;
 const GHOST = 0xc9b6ff;
 const SQ = 0.82;
 
-/**
- * How far through its life a zone is (0 → 1), from what the server sent: the
- * drawn progress is measured against the ability's duration, which a zone's
- * own life (until − born) may not match (Thunderstorm's bolts).
- */
-function lifeOf(z: Zone, progress: number) {
-  const life = Math.max(
-    0.01,
-    z.until - (z.born ?? z.until - z.ability.duration),
-  );
-  const left = Math.max(0, (1 - progress) * z.ability.duration);
-  return Math.max(0, Math.min(1, 1 - left / life));
-}
 const struck = new Set<number>();
 /** Run `fn` once for this zone (a bolt striking, a flare bursting). */
 function onceFor(id: number, fn: () => void) {
@@ -955,256 +944,8 @@ function reap(
   });
 }
 
-// ───────────── Lumoth · Radiant Flare ─────────────
-function flareWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
-  fx.glow(x, y - 30, 20 + k * 30, SUN, 0.4 + k * 0.5);
-  // Where it will hang, and how far it will pull.
-  fx.floor
-    .lineStyle(2, color, 0.3 + k * 0.4)
-    .strokeEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
-  fx.floorSolid
-    .fillStyle(color, 0.05 + k * 0.08)
-    .fillEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
-  if (fx.lavish) {
-    // A star of light pricking open over the spot, turning as it charges.
-    const turn = now / 400,
-      len = 10 + k * 26;
-    for (let i = 0; i < 4; i++) {
-      const ang = turn + (i * Math.PI) / 2;
-      fx.g
-        .lineStyle(2, SUN, 0.35 + k * 0.5)
-        .lineBetween(
-          tx,
-          ty - 70,
-          tx + Math.cos(ang) * len,
-          ty - 70 + Math.sin(ang) * len,
-        );
-    }
-  }
-}
-const flareCast: NonNullable<FxKit["cast"]>[string] = (
-  scene,
-  _a,
-  x,
-  y,
-  angle,
-  color,
-  shot,
-) => {
-  const fx = fxFor(scene);
-  fx.ultimate(SUN);
-  // The flare rises from Lumoth toward where it will hang.
-  shot(fx.reduced ? 120 : 260, (k) => {
-    fx.glow(
-      x + Math.cos(angle) * 40 * k,
-      y - 30 - 40 * k,
-      22,
-      SUN,
-      0.8 * (1 - k),
-    );
-  });
-  if (fx.lavish)
-    // Lumoth's wings throw off a ring of rays as the flare leaves them.
-    shot(480, (k) => {
-      const inner = 24 + k * 30,
-        outer = 50 + k * 70;
-      for (let i = 0; i < 12; i++) {
-        const a = (i * TAU) / 12 + k * 0.6;
-        fx.g
-          .lineStyle(i % 2 ? 2 : 3, i % 2 ? WHITE : SUN, 0.8 * (1 - k))
-          .lineBetween(
-            x + Math.cos(a) * inner,
-            y - 30 + Math.sin(a) * inner * 0.7,
-            x + Math.cos(a) * outer,
-            y - 30 + Math.sin(a) * outer * 0.7,
-          );
-      }
-      fx.floor
-        .lineStyle(3, SUN, 0.6 * (1 - k))
-        .strokeEllipse(x, y + 6, outer * 2, outer * 2 * SQ);
-    });
-  fx.burst({
-    x,
-    y: y - 30,
-    z: 30,
-    count: 10,
-    kind: "mote",
-    color: [SUN, color],
-    speed: [40, 120],
-    up: [60, 140],
-    life: [0.5, 0.9],
-    size: [1.2, 2.2],
-    drag: 1.5,
-  });
-};
-/**
- * The hanging flare: a little sun over the spot, the ring it pulls from with
- * motes streaming in, and the burst ring brightening as it nears.
- */
-function flare(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    a = z.ability,
-    c = z.color,
-    k = lifeOf(z, progress),
-    burst = a.explosion ?? 160,
-    y = z.y - 70 - Math.sin(now / 300) * 4;
-  fx.essential(() => {
-    fx.floor
-      .lineStyle(2, c, 0.45)
-      .strokeEllipse(z.x, z.y, z.radius * 2, z.radius * 2 * SQ);
-    fx.floorSolid
-      .fillStyle(SUN, 0.08 + k * 0.16)
-      .fillEllipse(z.x, z.y, burst * 2, burst * 2 * SQ);
-    fx.floor
-      .lineStyle(3 + k * 3, SUN, 0.5 + k * 0.5)
-      .strokeEllipse(z.x, z.y, burst * 2, burst * 2 * SQ);
-    // Ticks on the burst ring, closing in as it nears: when it will go.
-    for (let i = 0; i < 8; i++) {
-      const a = (i * TAU) / 8,
-        out = burst * (1.22 - k * 0.22),
-        tick = 14;
-      fx.floor
-        .lineStyle(3, WHITE, 0.3 + k * 0.6)
-        .lineBetween(
-          z.x + Math.cos(a) * out,
-          z.y + Math.sin(a) * out * SQ,
-          z.x + Math.cos(a) * (out - tick),
-          z.y + Math.sin(a) * (out - tick) * SQ,
-        );
-    }
-    fx.glow(z.x, y, 30 + k * 26, SUN, 0.6 + k * 0.3);
-  });
-  if (fx.lavish) {
-    // The little sun's rays, turning, longer as it swells; a halo round it;
-    // and a cone of its light on the floor.
-    const turn = now / 700,
-      len = 26 + k * 34;
-    for (let i = 0; i < 10; i++) {
-      const a = turn + (i * TAU) / 10,
-        l = len * (i % 2 ? 0.6 : 1);
-      fx.g
-        .lineStyle(i % 2 ? 2 : 3, SUN, 0.55 + k * 0.3)
-        .lineBetween(
-          z.x + Math.cos(a) * 16,
-          y + Math.sin(a) * 16,
-          z.x + Math.cos(a) * (16 + l),
-          y + Math.sin(a) * (16 + l),
-        );
-    }
-    fx.g
-      .lineStyle(2, WHITE, 0.4 + k * 0.4)
-      .strokeCircle(z.x, y, 22 + Math.sin(now / 120) * 2 + k * 6);
-    fx.floor
-      .fillStyle(SUN, 0.07 + k * 0.06)
-      .fillTriangle(z.x - 6, y, z.x + 6, y, z.x + burst * 0.5, z.y)
-      .fillTriangle(z.x - 6, y, z.x + 6, y, z.x - burst * 0.5, z.y);
-  }
-  fx.glow(z.x, y, 12, WHITE, 0.9);
-  fx.glow(z.x, z.y, burst * 0.6, c, 0.2 + k * 0.2, true);
-  // Light falling from the flare to the floor.
-  fx.floor.lineStyle(6, SUN, 0.18).lineBetween(z.x, y, z.x, z.y);
-  // Motes drawn in from the edge of the pull.
-  for (let i = 0; i < 10; i++) {
-    const t = (((now / 900 + hash(i + z.id)) % 1) + 1) % 1,
-      ang = hash(i * 7 + z.id) * TAU,
-      d = z.radius * (1 - t);
-    fx.g
-      .fillStyle(i % 2 ? SUN : c, 0.8 * (1 - t * 0.5))
-      .fillCircle(
-        z.x + Math.cos(ang) * d,
-        z.y + Math.sin(ang) * d * SQ - 8,
-        2.4,
-      );
-  }
-}
-/** The flare bursts. */
-function flareBurst(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    r = a.explosion ?? 160;
-  fx.burst({
-    x,
-    y: y - 20,
-    z: 40,
-    count: 40,
-    kind: "mote",
-    color: [SUN, WHITE, color],
-    speed: [120, 420],
-    up: [60, 260],
-    life: [0.4, 0.9],
-    size: [1.4, 2.6],
-    drag: 1.6,
-  });
-  fx.decal({ kind: "glyph", x, y, r: r * 0.7, color, life: 3 });
-  fx.shake(200, 0.005);
-  shot(fx.reduced ? 220 : 560, (k) => {
-    const flash = Math.max(0, 1 - k / 0.15);
-    fx.glow(x, y - 30, r * 0.9, WHITE, 0.7 * flash);
-    fx.glow(x, y, r, SUN, 0.5 * (1 - k), true);
-    fx.shockwave(x, y, r * ease(Math.min(1, k * 1.6)), k, SUN, 12);
-    if (!fx.lavish) return;
-    // Rays of light fanning out over the floor, a white ring a beat behind,
-    // and a starburst where the flare hung.
-    if (k < 0.6) {
-      const t = k / 0.6;
-      for (let i = 0; i < 16; i++) {
-        const a = (i * TAU) / 16 + hash(i) * 0.15,
-          from = r * 0.3 * ease(t),
-          to = r * (0.6 + ease(t) * 0.8) * (i % 2 ? 0.8 : 1);
-        fx.floor
-          .lineStyle(i % 2 ? 3 : 5, i % 2 ? WHITE : SUN, 0.7 * (1 - t))
-          .lineBetween(
-            x + Math.cos(a) * from,
-            y + Math.sin(a) * from * SQ,
-            x + Math.cos(a) * to,
-            y + Math.sin(a) * to * SQ,
-          );
-      }
-      for (let i = 0; i < 8; i++) {
-        const a = (i * TAU) / 8 + t,
-          l = 30 + t * 50;
-        fx.g
-          .lineStyle(3, WHITE, 0.85 * (1 - t))
-          .lineBetween(
-            x,
-            y - 70,
-            x + Math.cos(a) * l,
-            y - 70 + Math.sin(a) * l,
-          );
-      }
-    }
-    if (k > 0.12) {
-      const t = (k - 0.12) / 0.88;
-      fx.shockwave(x, y, r * 1.3 * ease(t), t, WHITE, 6);
-    }
-  });
-}
-
 // ───────────── Wave B ─────────────
 const MOCHI = 0xfff7ef;
-const LEAF = 0x7fd36a;
-const VINE = 0x3f8f3a;
 /** Pyranda · Chestnut Storm: where each blast of the creeping storm will land. */
 function creepWindup(
   g: G,
@@ -1232,207 +973,6 @@ function creepWindup(
       .lineStyle(2, color, 0.25 + kk * 0.5)
       .strokeEllipse(px, py, r * 2, r * 2 * SQ);
   }
-}
-/** Mossloth · Overgrowth: where the garden will burst up. */
-function gardenWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-  color: number,
-  k: number,
-) {
-  const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
-  fx.floorSolid
-    .fillStyle(color, 0.06 + k * 0.12)
-    .fillEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
-  fx.floor
-    .lineStyle(2, LEAF, 0.3 + k * 0.5)
-    .strokeEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
-  if (fx.lavish)
-    // Shoots poke up round the ring as it charges.
-    for (let i = 0; i < 8; i++) {
-      const ang = (i * TAU) / 8 + 0.2,
-        bx = tx + Math.cos(ang) * a.radius,
-        by = ty + Math.sin(ang) * a.radius * SQ,
-        h = 4 + k * 12;
-      fx.g.lineStyle(2, VINE, 0.5 + k * 0.4).lineBetween(bx, by, bx, by - h);
-      fx.g.fillStyle(LEAF, 0.5 + k * 0.4).fillEllipse(bx + 3, by - h, 6, 3);
-    }
-}
-/**
- * The garden: grass over its real area, vines curling up and, as its end
- * nears, the ring that roots whoever is still on it tightening (the warning).
- */
-function garden(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    k = lifeOf(z, progress),
-    grow = Math.min(1, k * 5);
-  fx.essential(() => {
-    fx.floorSolid
-      .fillStyle(VINE, 0.22 * grow)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    fx.floor
-      .lineStyle(3, LEAF, 0.5 + k * 0.5)
-      .strokeEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    // The last second: the edge glows brighter and brighter.
-    if (k > 0.6) {
-      const kk = (k - 0.6) / 0.4;
-      fx.floor
-        .lineStyle(4 + kk * 4, 0xd8ff9a, 0.3 + kk * 0.6)
-        .strokeEllipse(
-          z.x,
-          z.y,
-          r * 2 * (1 - kk * 0.08),
-          r * 2 * SQ * (1 - kk * 0.08),
-        );
-    }
-  });
-  for (let i = 0; i < 9; i++) {
-    const ang = hash(z.id + i) * TAU,
-      d = r * (0.2 + hash(z.id * 3 + i) * 0.7),
-      vx = z.x + Math.cos(ang) * d,
-      vy = z.y + Math.sin(ang) * d * SQ,
-      h = (14 + hash(i + 9) * 16) * grow,
-      sway = Math.sin(now / 300 + i) * 4;
-    fx.solid.lineStyle(3, VINE, 0.9).lineBetween(vx, vy, vx + sway, vy - h);
-    fx.solid.fillStyle(LEAF, 0.9).fillEllipse(vx + sway, vy - h, 8, 4);
-  }
-  if (fx.lavish) {
-    // Flowers open over the grass, a vine creeps round the edge, and
-    // petals drift up out of it.
-    const bloom = Math.min(1, Math.max(0, k * 4 - 0.4));
-    for (let i = 0; i < 7; i++) {
-      const ang = hash(z.id * 5 + i) * TAU,
-        d = r * (0.25 + hash(z.id + i * 11) * 0.65),
-        fx0 = z.x + Math.cos(ang) * d,
-        fy0 = z.y + Math.sin(ang) * d * SQ,
-        pr = 5 * bloom,
-        petal = i % 3 === 0 ? 0xffb6d9 : i % 3 === 1 ? 0xfff2a8 : 0xffffff;
-      if (pr <= 0.5) continue;
-      for (let j = 0; j < 5; j++) {
-        const pa = (j * TAU) / 5 + i;
-        fx.floor
-          .fillStyle(petal, 0.85)
-          .fillCircle(
-            fx0 + Math.cos(pa) * pr,
-            fy0 + Math.sin(pa) * pr * SQ,
-            pr * 0.7,
-          );
-      }
-      fx.floor.fillStyle(0xffd23f, 0.95).fillCircle(fx0, fy0, pr * 0.5);
-    }
-    const creep = Math.min(1, k * 1.4),
-      pts = Array.from({ length: 25 }, (_, i) => {
-        const a = z.id + (i / 24) * TAU * creep,
-          wob = Math.sin(i * 1.7 + now / 400) * 5;
-        return {
-          x: z.x + Math.cos(a) * (r + wob),
-          y: z.y + Math.sin(a) * (r + wob) * SQ,
-        };
-      });
-    fx.floor.lineStyle(3, VINE, 0.8).strokePoints(pts, false);
-    for (let i = 2; i < pts.length; i += 4)
-      fx.floor.fillStyle(LEAF, 0.85).fillEllipse(pts[i].x, pts[i].y - 3, 7, 4);
-    for (let i = 0; i < 6; i++) {
-      const t = (now / 1800 + hash(z.id + i * 3)) % 1,
-        ang = hash(z.id * 9 + i) * TAU,
-        d = r * 0.7 * hash(i + z.id * 2);
-      fx.g
-        .fillStyle(i % 2 ? 0xffb6d9 : LEAF, 0.8 * (1 - t))
-        .fillEllipse(
-          z.x + Math.cos(ang) * d + Math.sin(t * 6 + i) * 8,
-          z.y + Math.sin(ang) * d * SQ - 10 - t * 60,
-          5,
-          3,
-        );
-    }
-  }
-}
-/** The garden snaps shut: vines burst up round whoever was rooted. */
-function gardenSnap(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  _color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    r = a.radius;
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 30,
-    kind: "mote",
-    color: [LEAF, VINE, 0xd8ff9a],
-    speed: [60, r * 1.6],
-    up: [60, 200],
-    life: [0.4, 0.8],
-    size: [1.4, 2.6],
-    drag: 1.4,
-  });
-  fx.shake(160, 0.004);
-  fx.burst({
-    x,
-    y: y - 10,
-    z: 16,
-    count: 14,
-    kind: "mote",
-    color: [0xffb6d9, 0xfff2a8, WHITE],
-    speed: [40, r],
-    up: [140, 300],
-    life: [0.6, 1.1],
-    size: [1.6, 2.6],
-    drag: 1.2,
-  });
-  shot(fx.reduced ? 200 : 460, (kk) => {
-    fx.shockwave(x, y, r * ease(Math.min(1, kk * 1.5)), kk, LEAF, 10);
-    if (!fx.lavish) return;
-    // Thorned vines whip up round the ring and snap inward.
-    const up = Math.sin(Math.min(1, kk * 1.8) * Math.PI);
-    for (let i = 0; i < 10; i++) {
-      const a = (i * TAU) / 10 + hash(i) * 0.3,
-        bx = x + Math.cos(a) * r * 0.95,
-        by = y + Math.sin(a) * r * 0.95 * SQ,
-        h = (40 + hash(i * 3) * 30) * up,
-        lean = -Math.cos(a) * 16 * up;
-      if (h <= 1) continue;
-      const tip = { x: bx + lean, y: by - h };
-      fx.g
-        .lineStyle(4, VINE, 0.9 * (1 - kk * 0.6))
-        .strokePoints(
-          [
-            { x: bx, y: by },
-            { x: bx + lean * 0.3 + Math.sin(i) * 6, y: by - h * 0.5 },
-            tip,
-          ],
-          false,
-        );
-      fx.g
-        .fillStyle(LEAF, 0.9 * (1 - kk * 0.6))
-        .fillTriangle(
-          tip.x - 4,
-          tip.y + 4,
-          tip.x + 4,
-          tip.y + 4,
-          tip.x,
-          tip.y - 6,
-        );
-    }
-    if (kk > 0.2) {
-      const t = (kk - 0.2) / 0.8;
-      fx.shockwave(x, y, r * 1.25 * ease(t), t, 0xd8ff9a, 6);
-    }
-  });
 }
 /** Astrabun · Sticky Mochi: a soft white ball with a dusting of flour. */
 function stickyMochi(g: G, pr: Projectile, now: number) {
@@ -1572,7 +1112,7 @@ export const revolutionKit: FxKit = {
     "riptide-wave": riptideWave,
     thunderstorm: stormBolt,
     "wraith-hunt": wraith,
-    "radiant-flare": flare,
+    "radiant-flare": RADIANT_FLARE.lure,
     overgrowth: garden,
     "black-ice": blackIce,
   },
@@ -1580,7 +1120,7 @@ export const revolutionKit: FxKit = {
     "riptide-wave": waveWindup,
     thunderstorm: stormWindup,
     "wraith-hunt": wraithWindup,
-    "radiant-flare": flareWindup,
+    "radiant-flare": RADIANT_FLARE.windup,
     "chestnut-storm": creepWindup,
     overgrowth: gardenWindup,
     "black-ice": iceWindup,
@@ -1590,12 +1130,12 @@ export const revolutionKit: FxKit = {
     "riptide-wave": waveCast,
     thunderstorm: stormCast,
     "wraith-hunt": wraithCast,
-    "radiant-flare": flareCast,
+    "radiant-flare": RADIANT_FLARE.cast,
   },
   impact: {
     "riptide-wave": waveSlam,
     "wraith-hunt": reap,
-    "radiant-flare": flareBurst,
+    "radiant-flare": RADIANT_FLARE.burst,
     overgrowth: gardenSnap,
     "sticky-mochi": mochiSplat,
   },

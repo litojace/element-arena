@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { sparkle } from "./skin-fx";
+import { hash } from "./fx-timing";
 import { auraTurn } from "./aura-turn";
 import { passingLight, riseThenThin } from "../animation/fade-curves";
 import { cycleColour, mixColour } from "../animation/colour-cycle";
@@ -28,10 +29,6 @@ export type Item = (
   f: number,
 ) => void;
 const TAU = Math.PI * 2;
-const hash = (n: number) => {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 
 /** One aura's drawing context (the Founder aura's too: founder-aura-fx.ts). */
 export interface Ctx {

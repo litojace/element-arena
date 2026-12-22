@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  SIGNATURE_ENTRANCES,
+  SIGNATURE_VICTORIES,
+} from "../../apps/client/src/skins/signature/index";
+import {
   SELECTION_PREVIEW,
   lobbyFraming,
   lobbyPad,
@@ -10,27 +14,41 @@ import {
 // greeting, the entrance either wears.
 describe("lobbyPad", () => {
   it("gives your tappable fighter more room than a friend's seat", () => {
-    const seat = lobbyPad(null),
-      you = lobbyPad(null, true);
+    const seat = lobbyPad(),
+      you = lobbyPad({}, true);
     expect(you.top).toBeGreaterThan(seat.top);
     expect(you.x).toBeGreaterThan(seat.x);
   });
 
   it("makes room for the larger of the moves and the entrance, side by side", () => {
-    const wide = lobbyPad("rainbow-entrance", true),
-      you = lobbyPad(null, true),
-      arch = lobbyPad("rainbow-entrance");
+    const wide = lobbyPad({ entrance: "rainbow-entrance" }, true),
+      you = lobbyPad({}, true),
+      arch = lobbyPad({ entrance: "rainbow-entrance" });
     expect(wide.x).toBe(Math.max(you.x, arch.x));
     expect(wide.top).toBe(Math.max(you.top, arch.top));
     expect(wide.bottom).toBe(Math.max(you.bottom, arch.bottom));
     // An entrance nobody measured still gets the entrances' room.
-    expect(lobbyPad("an-entrance-from-tomorrow").top).toBeGreaterThan(
-      lobbyPad(null).top,
+    expect(
+      lobbyPad({ entrance: "an-entrance-from-tomorrow" }).top,
+    ).toBeGreaterThan(lobbyPad().top);
+  });
+
+  it("fits a signature scene's own reach, and a victory only where a tap plays it", () => {
+    const { width, scale } = SELECTION_PREVIEW,
+      half = (pad: { x: number }) => (width / 2 + pad.x) / scale,
+      tunnel = "galaxy-entrance",
+      whale = "season-tide-victory";
+    expect(half(lobbyPad({ entrance: tunnel }))).toBeGreaterThanOrEqual(
+      SIGNATURE_ENTRANCES[tunnel].reach.w / 2,
     );
+    expect(half(lobbyPad({ victory: whale }, true))).toBeGreaterThanOrEqual(
+      SIGNATURE_VICTORIES[whale].reach.w / 2,
+    );
+    expect(lobbyPad({ victory: whale })).toEqual(lobbyPad());
   });
 
   it("keeps the fighter where the selection framing stands it", () => {
-    const f = lobbyFraming("borealis-entrance", true);
+    const f = lobbyFraming({ entrance: "borealis-entrance" }, true);
     expect(f.x).toBe(SELECTION_PREVIEW.x);
     expect(f.y).toBe(SELECTION_PREVIEW.y);
     expect(f.scale).toBe(SELECTION_PREVIEW.scale);

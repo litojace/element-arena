@@ -9,6 +9,19 @@ import type { Ability, Projectile, Zone } from "@arena/shared";
 export type G = Phaser.GameObjects.Graphics;
 /** Run `draw(k)` every frame for `ms`, with k going 0 → 1. */
 export type Shot = (ms: number, draw: (k: number) => void) => void;
+/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
+export const shotOn =
+  (scene: Phaser.Scene): Shot =>
+  (ms, draw) => {
+    draw(0);
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: (tw) => draw(tw.getValue() ?? 1),
+      onComplete: () => undefined,
+    });
+  };
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
 export type Follow = () => { x: number; y: number } | undefined;
 export interface FxKit {
@@ -113,6 +126,19 @@ export const hash = (n: number) => {
   return x - Math.floor(x);
 };
 export const TAU = Math.PI * 2;
+/**
+ * How far through its life a zone is (0 → 1), from what the server sent: the
+ * drawn progress is measured against the ability's duration, which a zone's
+ * own life (until − born) may not match (Thunderstorm's bolts).
+ */
+export function lifeOf(z: Zone, progress: number) {
+  const life = Math.max(
+    0.01,
+    z.until - (z.born ?? z.until - z.ability.duration),
+  );
+  const left = Math.max(0, (1 - progress) * z.ability.duration);
+  return Math.max(0, Math.min(1, 1 - left / life));
+}
 /**
  * A height in the sky over ground `y` that stays on screen: `high` px up,
  * but no higher than below the top of the view's HUD row (84 CSS px: the

@@ -10,67 +10,14 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { SAND, DUST, DARK, ROCK, dust, rocks } from "./fx-bits/earth";
+import { mountainRises } from "./ultimate-fx/mountain-wake";
 /**
  * Terradon's kit: weight. Rock chips with shadows that bounce and settle,
  * rolling dust, cracked floor, rock spikes. Sizes come from the shared
  * abilities (range, arc, radius).
  */
-const SAND = 0xd9bf8f;
-const DUST = 0xc4a678;
-const DARK = 0x6b5640;
-const ROCK = [0x8a7a66, 0x6e604f, 0xa8977d];
 const LEAF = 0x9be07a;
-
-/** Dust puffs that roll outward and settle. */
-const dust = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  speed: [number, number],
-  o: { angle?: number; spread?: number; size?: [number, number] } = {},
-) =>
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: n,
-    kind: "smoke",
-    color: [SAND, DUST, 0xe6d3ad],
-    speed,
-    up: [10, 50],
-    life: [0.6, 1.2],
-    size: o.size ?? [10, 18],
-    drag: 3,
-    angle: o.angle,
-    spread: o.spread,
-  });
-const rocks = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  speed: [number, number],
-  up: [number, number],
-  o: { angle?: number; spread?: number; size?: [number, number] } = {},
-) =>
-  fx.burst({
-    x,
-    y,
-    z: 6,
-    count: n,
-    kind: "debris",
-    color: ROCK,
-    speed,
-    up,
-    life: [0.7, 1.2],
-    size: o.size ?? [2.5, 5],
-    grav: 1100,
-    drag: 1.4,
-    bounce: 0.3,
-    angle: o.angle,
-    spread: o.spread,
-  });
 
 /** A rock spire at (x, y), `up` 0 → 1 of its height, with its shadow. */
 function spire(fx: Fx, x: number, y: number, h: number, w: number, up: number) {
@@ -378,79 +325,6 @@ function aftershock(g: G, z: Zone, progress: number, now: number) {
     dust(fx, x + Math.cos(ang) * r, y + Math.sin(ang) * r * 0.82, 1, [10, 40], {
       size: [8, 12],
     });
-  });
-}
-
-/**
- * Mountain Wake: Terradon heaves up into a walking mountain. Rocks burst off
- * the ground and a ring of dust rolls out; the rig grows half again as big
- * (main.ts) while it lasts.
- */
-function mountainWake(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x0: number,
-  y0: number,
-  _angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  const origin = at?.() ?? { x: x0, y: y0 };
-  const fx = fxFor(scene);
-  fx.ultimate(color, 900);
-  rocks(fx, origin.x, origin.y, 26, [140, 460], [260, 620], { size: [3.5, 7] });
-  dust(fx, origin.x, origin.y, 14, [200, 380], { size: [14, 24] });
-  fx.decal({
-    kind: "crack",
-    x: origin.x,
-    y: origin.y,
-    r: 110,
-    color: DARK,
-    life: 4,
-  });
-  fx.shake(360, 0.01);
-  // The heave: a crown of boulders thrown straight up off the shoulders.
-  rocks(fx, origin.x, origin.y - 20, 10, [30, 120], [520, 820], {
-    size: [4, 7.5],
-  });
-  // Rock spires burst up in a ring around Terradon, then sink back.
-  const spires = Array.from({ length: 9 }, (_, i) => {
-    const ang = (i * TAU) / 9 + hash(i * 7 + 3) * 0.3,
-      d = 70 + hash(i * 3 + 1) * 40;
-    return {
-      dx: Math.cos(ang) * d,
-      dy: Math.sin(ang) * d * 0.82,
-      h: 34 + hash(i * 5 + 2) * 30,
-      w: 10 + hash(i * 11) * 6,
-      delay: hash(i + 9) * 0.15,
-    };
-  });
-  shot(fx.reduced ? 250 : 700, (k) => {
-    const { x, y } = at?.() ?? origin;
-    const wave = 40 + 200 * ease(k);
-    fx.floorSolid
-      .lineStyle(14 * (1 - k), DARK, 0.3 * (1 - k))
-      .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
-    fx.floorSolid
-      .lineStyle(7 * (1 - k), SAND, 0.75 * (1 - k))
-      .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
-    // The first instant: light bursting out of the cracking ground.
-    if (k < 0.15)
-      fx.glow(x, y - 30, 90, 0xfff1d6, 0.65 * (1 - k / 0.15), false, 1.4);
-    if (!fx.lavish) return;
-    fissures(fx, x, y, 8, 190, k * 2, 1 - k, 41);
-    // A second, slower ring of dust and stone behind the first.
-    if (k > 0.2) {
-      const kk = (k - 0.2) / 0.8;
-      fx.shockwave(x, y, 60 + 230 * ease(kk), kk, SAND, 9, 0.82, true, 0.12);
-    }
-    for (const sp of [...spires].sort((p, q) => p.dy - q.dy)) {
-      const kk = Math.max(0, Math.min(1, (k - sp.delay) / 0.75));
-      if (kk <= 0 || kk >= 1) continue;
-      const up = kk < 0.18 ? ease(kk / 0.18) : 1 - ((kk - 0.18) / 0.82) ** 2;
-      spire(fx, x + sp.dx, y + sp.dy, sp.h, sp.w, up);
-    }
   });
 }
 
@@ -1245,7 +1119,7 @@ export const earthKit: FxKit = {
     "shell-ricochet": shellRicochet,
     "shell-up": shellUp,
     aftershock: aftershockStamp,
-    "mountain-wake": mountainWake,
+    "mountain-wake": mountainRises,
   },
   zone: { aftershock },
   windup: { landslide: landslideWindup },
