@@ -196,8 +196,9 @@ there, and with none to tell the Notebook has no such page.
 
 A chapter's last comic page is the same in every chapter:
 `nextChapterPage(<the next chapter's number>, <its panel>)`
-(`apps/client/src/story/comic/comic-caption.ts`). The chapter paints the panel
-(backdrop, element, the next Keeper's shape as a prop); its caption is "Next:
+(`apps/client/src/story/comic/comic-caption.ts`). The chapter gives only its
+own of the panel: the next one's `element`, its Keeper's shape as a prop, a
+sound; the backdrop, the slow push in and the times are set there. Its caption is "Next:
 Chapter 3 · The One With the Shadow" when the player can open that chapter and
 "… · Coming soon" when not, in every language
 (`apps/client/src/story/next-chapter.ts`). A chapter this build doesn't have
