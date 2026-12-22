@@ -50,13 +50,13 @@ export interface EscortRow {
 export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
   /**
    * Astrabun's mortar (chapter 4, "Pound Through the Night"). Its design
-   * says 300 health, too little for zone 4's Echoes. Its draft row, played
-   * by the human-like bot (which never thinks of the mortar, as a person
-   * would): won 7 of 24 at 300, 20 of 36 at 450, 24 of 36 at 600, 19 of 24
-   * at 750; Hard won 8 of 24 at 300, 19 of 36 at 450, 23 of 36 at 600.
+   * says 300 health, too little for zone 4's Echoes. The bots it is measured
+   * with never think of the mortar, as a person would: nearly every game they
+   * lose is lost by it. With the stage's seven Easy foes an Easy bot won 34
+   * of 72 at 1,000 and a Normal one 55 (scripts/balance/story-stages.ts).
    */
   mortar: {
-    health: 600,
+    health: 1000,
     hunted: [true, false],
     at: { x: 800, y: 450 },
   },
