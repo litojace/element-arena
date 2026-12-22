@@ -1,4 +1,5 @@
 import { mixHex } from "../../champion-markings";
+import { HEAD_MARK } from "../../creature-design";
 import {
   alongSpine,
   bars,
@@ -240,10 +241,10 @@ const grin = (t: Tones, x: number, y: number, tip = x) =>
 const quiff = (t: Tones, x: number, y: number, tilt = 0) =>
   t.hatted
     ? ""
-    : `<g transform="rotate(${tilt} ${x} ${y})">${path(
+    : `<g ${HEAD_MARK}><g transform="rotate(${tilt} ${x} ${y})">${path(
         `M${x - 9} ${y + 5}Q${x - 10} ${y - 6} ${x - 2} ${y - 9}Q${x - 4} ${y - 4} ${x} ${y - 3}Q${x + 1} ${y - 10} ${x + 9} ${y - 10}Q${x + 5} ${y - 5} ${x + 9} ${y + 5}Z`,
         t.cream,
-      )}</g>`;
+      )}</g></g>`;
 
 const headFront = (k: Kit, t: Tones, b: Build, top: number) => {
   const o = b.eye.out;

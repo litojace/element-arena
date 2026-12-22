@@ -1,8 +1,9 @@
+import { headSeat } from "./head-seat";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
-import { HEAD, type Mythic, type Palette } from "./skin-art";
+import { type Mythic, type Palette } from "./skin-art";
 
 /**
  * The Void Knight Mythicals: every champion in black steel with glowing runes
@@ -242,9 +243,9 @@ export function awakeningSvg(
       : "flame";
   add(
     helm,
-    crest(v, HEAD[champion][dir]) +
-      horns(v, HEAD[champion][dir]) +
-      faceExtra(v, HEAD[champion][dir]),
+    crest(v, headSeat(champion, dir)) +
+      horns(v, headSeat(champion, dir)) +
+      faceExtra(v, headSeat(champion, dir)),
   );
   add("scarf", gorget(v));
   if (stage >= 2) add("wings", cape(v) + shellSpikes(v));

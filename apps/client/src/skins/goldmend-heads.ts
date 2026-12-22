@@ -580,7 +580,7 @@ const moonGlow: HeadDesign = ({ k, own, light, hot, stage }) => {
   const lit = (fill: string, opacity: number) =>
     moon
       .replace(/fill="url\(#[^"]*\)"/, `fill="${fill}" opacity="${opacity}"`)
-      .replace(/\sstroke="[^"]*"/, "");
+      .replace(/\sstroke(-width)?="[^"]*"/g, "");
   const glow =
     `<g data-gm-piece="moon-glow">` +
     // A wide stroke in the light, so the glow spreads round a thin crescent.

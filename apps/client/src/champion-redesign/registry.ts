@@ -73,6 +73,11 @@ export interface Redesign {
      */
     sideRange?: readonly [down: number, up: number];
   };
+  /**
+   * The middle of the head of what it holds, in the finished picture's units,
+   * for the skins that put their own emblem there (skins/legend-details.ts).
+   */
+  propHead?: Record<RedesignView, readonly [number, number]>;
   /** The body's own garment pattern, where the old cut no longer fits it. */
   garmentCut?: Record<RedesignView, string>;
   /** How far the art reaches below the standard feet line (ground.ts). */

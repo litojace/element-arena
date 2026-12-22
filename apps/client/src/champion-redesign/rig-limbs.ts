@@ -50,15 +50,16 @@ export type RaisedArms = Record<"armL" | "armR", boolean>;
 /**
  * A short arm that is raised reaches out past the big head: its shoulder
  * slides toward the body's edge and it grows to its full length. At rest it
- * is as it was drawn. `still` is an arm that holds something. Answers which
- * arms are now raised.
+ * is as it was drawn. `drawn` says which arms have a raised drawing here (a
+ * skin may leave one out), and `still` is an arm that holds something. Answers
+ * which arms are now raised.
  */
 export function reachLimbs(
-  { armReach, raisedArms }: Redesign,
+  { armReach }: Redesign,
   arms: Arms,
   dir: Facing,
   was: RaisedArms,
-  still?: "armR",
+  { drawn, still }: { drawn: RaisedArms; still?: "armR" },
 ): RaisedArms {
   const now: RaisedArms = { armL: false, armR: false };
   if (!armReach) return now;
@@ -75,7 +76,7 @@ export function reachLimbs(
       Math.max(0, (turn - REACH_FROM) / (REACH_FULL - REACH_FROM)),
     );
     const eased = k * k * (3 - 2 * k);
-    now[name] = !!raisedArms && turn > (was[name] ? LOWERED_AT : RAISED_AT);
+    now[name] = drawn[name] && turn > (was[name] ? LOWERED_AT : RAISED_AT);
     if (!lateral) limb.x += out * armReach.slide * eased;
     limb.scaleY *= now[name]
       ? RAISED_FROM + (1 - RAISED_FROM) * eased

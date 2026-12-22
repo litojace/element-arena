@@ -1,4 +1,6 @@
 import type { Facing } from "../animation/controller";
+import { REDESIGN_HEAD_SHAPE } from "../champion-redesign/head-shape";
+import { redesignOf } from "../champion-redesign/registry";
 import { PROFILE_HEAD_WIDTH } from "../creature-profile";
 import { HEAD_ROW_STEP, HEAD_SHAPE, type HeadOutline } from "./head-shape";
 import type { Kit } from "./modern-designs";
@@ -20,7 +22,8 @@ export const kitView = (k: Pick<Kit, "side" | "back">): Facing =>
 /** The champion's head outline in the kit's view. */
 export const headOutline = (
   k: Pick<Kit, "id" | "side" | "back">,
-): HeadOutline => HEAD_SHAPE[k.id][kitView(k)];
+): HeadOutline =>
+  (redesignOf(k.id) ? REDESIGN_HEAD_SHAPE : HEAD_SHAPE)[k.id][kitView(k)];
 
 const parsed = new Map<string, [number, number][]>();
 /** The outline's [left, right] edges, every HEAD_ROW_STEP units from its top. */
@@ -35,12 +38,12 @@ function rowsOf(o: HeadOutline) {
   return rows;
 }
 
-/** The head's left and right edge at height y (art units), interpolated. */
-export function headSpan(
-  k: Pick<Kit, "id" | "side" | "back">,
-  y: number,
-): [number, number] {
-  const o = headOutline(k);
+/** The head's left and right edge at height y (art units). */
+export const headSpan = (k: Pick<Kit, "id" | "side" | "back">, y: number) =>
+  outlineSpan(headOutline(k), y);
+
+/** An outline's left and right edge at height y (art units), interpolated. */
+export function outlineSpan(o: HeadOutline, y: number): [number, number] {
   const rows = rowsOf(o);
   const t = Math.max(0, (y - o.top) / HEAD_ROW_STEP);
   const i = Math.min(Math.floor(t), rows.length - 2);

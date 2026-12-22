@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import { DESIGNS, slungProp, type Design, type Kit } from "./modern-designs";
 import type { ModernTheme } from "./modern-fashion";
 
@@ -32,8 +33,11 @@ export const legendDetails = addDetails;
  * The head is about 38 wide and 32 tall, so a replacement covers that box.
  */
 export function malletHead(k: { back: boolean; side: number }) {
-  const spot = k.back ? [143, 99] : k.side ? [54, 106] : [150.7, 101.5];
-  return { x: k.side < 0 ? 200 - spot[0] : spot[0], y: spot[1] };
+  const own = redesignOf("astrabun")?.propHead;
+  const spot =
+    own?.[k.back ? "up" : k.side ? "left" : "down"] ??
+    (k.back ? [143, 99] : k.side ? [146, 106] : [150.7, 101.5]);
+  return { x: k.side > 0 ? 200 - spot[0] : spot[0], y: spot[1] };
 }
 
 /**

@@ -468,9 +468,12 @@ function makeRigAssets(
     ...raisedArmAssets(id, look, directions),
   ];
 }
+/** A piece a skin puts on a part, as creature-design.ts marks it. */
+const WORN = /class="skin-(accessory|awakening)/;
 /**
- * Demo: a redesigned champion's arms as they look raised. Costumes are cut for
- * the resting arm, so a skin keeps that one until its sleeves are fitted.
+ * Demo: a redesigned champion's arms as they look raised. An arm on which a
+ * skin wears or holds something keeps its resting drawing, which that piece
+ * was fitted to; every other skin only recolors the arm.
  */
 function raisedArmAssets(
   id: CharacterId,
@@ -478,19 +481,21 @@ function raisedArmAssets(
   directions: readonly Facing[],
 ): RigAsset[] {
   const arms = raisedArmsOf(id);
-  if (look || !arms.length) return [];
+  if (!arms.length) return [];
+  const suffix = skinSuffix(id, look);
   return directions.flatMap((dir) => {
     const render = creatureSvgRenderer(
       id,
       dir,
       "normal",
-      null,
+      look,
       false,
       "raised",
     );
-    return arms.map((arm) => {
-      const drawn = asset(id, dir, arm, "normal", null, render);
-      const key = raisedKey(id, dir, arm);
+    return arms.flatMap((arm) => {
+      const drawn = asset(id, dir, arm, "normal", look, render);
+      if (WORN.test(lastSvg)) return [];
+      const key = raisedKey(id, dir, arm, suffix);
       artWidths.set(key, drawn.width);
       artOrigins.set(key, [drawn.originX, drawn.originY]);
       return { ...drawn, key };

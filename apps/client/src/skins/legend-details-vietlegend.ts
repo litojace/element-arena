@@ -1,7 +1,7 @@
 import { hatOn, onWrapBand, wrapBandLine, wrapBandPath, type HatOptions } from "./head-fit";
 import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./modern-designs";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
-import { legendDetails, lanternSpot, type Details } from "./legend-details";
+import { legendDetails, lanternSpot, malletHead, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import "./modern-viet-legend";
 
@@ -571,10 +571,8 @@ const DETAILS: Details = {
       : k.path(`M${hx - 7} ${hy - 1}A7 7 0 0 0 ${hx + 7} ${hy - 1}A5.6 5.6 0 0 1 ${hx - 7} ${hy - 1}Z`, GOLD, GOLD_DARK, 0.6) +
         k.path(`M${hx - 7} ${hy - 1}q-3 -1 -2.4 -3.4q1.6 -1 2.4 1M${hx + 7} ${hy - 1}q3 -1 2.4 -3.4q-1.6 -1 -2.4 1`, "none", GOLD, 1) +
         k.circle(hx, hy + 4.4, 1.9, "#5fb88a", GOLD_DARK, 0.5) + k.lume("twinkle", k.circle(hx - 0.6, hy + 3.8, 0.6, "#ffffff", "none", 0), 4, "#c8ffe0")) + "</g>");
-    // The rabbit lantern (modern-viet-legend.ts measures where it hangs).
-    const spot = k.back ? [143, 99] : k.side ? [54, 106] : [150.7, 101.5];
-    const cx = k.side < 0 ? 200 - spot[0] : spot[0],
-      cy = spot[1],
+    // The rabbit lantern (on the mallet: malletHead).
+    const { x: cx, y: cy } = malletHead(k),
       w = 19,
       h = 17;
     const face = k.back ? "" : (() => {

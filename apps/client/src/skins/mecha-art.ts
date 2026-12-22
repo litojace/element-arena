@@ -1,8 +1,9 @@
+import { headSeat } from "./head-seat";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
-import { HEAD, type Palette } from "./skin-art";
+import { type Palette } from "./skin-art";
 
 /**
  * The Cyber Mecha Epics: each champion in its own paint over chrome, with
@@ -79,7 +80,7 @@ export function mechaSvg(
       return [
         [
           behind ? "head" : "flame",
-          helm(spec, HEAD[id][dir], side, back, c, p),
+          helm(spec, headSeat(id, dir), side, back, c, p),
         ],
       ];
     }

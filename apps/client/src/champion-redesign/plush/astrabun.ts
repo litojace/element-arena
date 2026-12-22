@@ -65,8 +65,11 @@ const ears = (k: Kit, t: Tones, dir: RedesignView) => {
 /** Its light on the fur, kept inside the head. */
 const moonlight = (k: Kit, t: Tones, x: number, y: number) =>
   lampLight(k, "moonlight", t.p.glow, [x, y, 17], 0.8);
-/** The crescent on its brow. */
-const moon = (k: Kit, t: Tones, x: number) =>
+/**
+ * The crescent on its brow, one path with its own placing: Goldmend copies it
+ * for its glow (skins/goldmend-heads.ts).
+ */
+const moon = (k: Kit, t: Tones, x: number, place = "") =>
   path(
     `M${x + 4} 58Q${x - 9.6} 60 ${x - 9} 71Q${x - 7.6} 82.4 ${x + 6.6} 82.6Q${x + 0.4} 77 ${x + 0.8} 70Q${x + 1} 62 ${x + 4} 58Z`,
     k.linear(
@@ -77,7 +80,7 @@ const moon = (k: Kit, t: Tones, x: number) =>
         [1, GOLD],
       ],
     ),
-    ' stroke-width="1.7"',
+    ` stroke-width="1.7"${place && ` transform="${place}"`}`,
   );
 /** Pink nose, and two small teeth. */
 const face = (t: Tones, x: number, tip = x) =>
@@ -214,6 +217,7 @@ export const astrabunPolished: Redesign = {
   ...PAWS,
   raisedArms: true,
   propArm: { front: 0.05, side: -0.1, swing: 0.5, sideRange: [0.8, 0.16] },
+  propHead: { down: [151, 111], left: [146, 113], up: [151, 111] },
   pivots: jointsOf({
     tail: [118, 156],
     side: { tail: [122, 155] },
@@ -258,7 +262,7 @@ export const astrabunPolished: Redesign = {
           dir === "up" || replaced.includes("flame")
             ? ""
             : side
-              ? group(moon(k, t, 0), "translate(85 9) scale(.82)")
+              ? moon(k, t, 0, "translate(85 9) scale(.82)")
               : moon(k, t, 100),
       },
       defs: k.take(),

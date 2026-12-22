@@ -1,3 +1,4 @@
+import { headSeat } from "./head-seat";
 import { VANGUARD_ART, VANGUARD_DESIGNS } from "./vanguard-art";
 import { PIRATE_ART } from "./pirate-art";
 import { VIET_ART } from "./viet-art";
@@ -2611,20 +2612,26 @@ export function accessorySvg(
   p: Palette,
 ): [CreaturePart, string][] {
   if (a === "vanguard")
-    return vanguardOutfit(id, dir, VANGUARD_DESIGNS[id], HEAD[id][dir]);
-  if (a === "sky-pirates") return pirateOutfit(id, dir, p, HEAD[id][dir]);
+    return vanguardOutfit(id, dir, VANGUARD_DESIGNS[id], headSeat(id, dir));
+  if (a === "sky-pirates") return pirateOutfit(id, dir, p, headSeat(id, dir));
   if (a.startsWith("modern-"))
-    return modernOutfit(a.slice(7) as ModernTheme, id, dir, p, HEAD[id][dir]);
+    return modernOutfit(
+      a.slice(7) as ModernTheme,
+      id,
+      dir,
+      p,
+      headSeat(id, dir),
+    );
   if (a.startsWith("fashion-"))
     return fashionOutfit(
       a.slice(8) as FashionCollection,
       id,
       dir,
       p,
-      HEAD[id][dir],
+      headSeat(id, dir),
     );
   if (a.startsWith("mecha-")) return mechaSvg(a as MechaPiece, id, dir, p);
-  const h = HEAD[id][dir];
+  const h = headSeat(id, dir);
   const cx = h.cx,
     top = h.top,
     back = dir === "up",
@@ -2750,7 +2757,7 @@ function newAccessorySvg(
   dir: Facing,
   p: Palette,
 ): [CreaturePart, string][] {
-  const { cx, top } = HEAD[id][dir];
+  const { cx, top } = headSeat(id, dir);
   const back = dir === "up",
     side = dir === "left" ? -1 : dir === "right" ? 1 : 0;
   const ink = p.dark;

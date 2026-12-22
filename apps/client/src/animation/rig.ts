@@ -352,15 +352,24 @@ export class FighterRig {
     this.raised = raised;
     for (const arm of ["armL", "armR"] as const) {
       const image = this.images.get(arm)!;
-      const up = raisedKey(this.character, dir, arm, this.suffix);
-      const key =
-        raised[arm] && this.scene.textures.exists(up)
-          ? up
-          : rigKey(this.character, dir, arm, this.suffix);
+      const key = (raised[arm] ? raisedKey : rigKey)(
+        this.character,
+        dir,
+        arm,
+        this.suffix,
+      );
       if (image.texture.key === key) continue;
       const [ox, oy] = artOrigins.get(key) ?? [image.originX, image.originY];
       image.setTexture(key).setOrigin(ox, oy);
     }
+  }
+  /** Which arms have a raised drawing in this view, as this look wears them. */
+  private raisedDrawn(dir: Facing): RaisedArms {
+    const has = (arm: "armL" | "armR") =>
+      this.scene.textures.exists(
+        raisedKey(this.character, dir, arm, this.suffix),
+      );
+    return { armL: has("armL"), armR: has("armR") };
   }
   private layer(dir: Facing, part: Part) {
     return this.layers.get(
@@ -1111,13 +1120,10 @@ export class FighterRig {
     if (redesign)
       this.showArms(
         dir,
-        reachLimbs(
-          redesign,
-          { armL, armR },
-          dir,
-          this.raised,
-          prop === undefined ? undefined : "armR",
-        ),
+        reachLimbs(redesign, { armL, armR }, dir, this.raised, {
+          drawn: this.raisedDrawn(dir),
+          still: prop === undefined ? undefined : "armR",
+        }),
       );
     // ---- Follow-through springs.
     if (!reduced && dt > 0) {

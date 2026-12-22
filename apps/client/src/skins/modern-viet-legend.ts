@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { malletHead } from "./legend-details";
 import { DESIGNS, type Design, type Kit } from "./modern-designs";
 import "./modern-viet";
 
@@ -18,11 +19,7 @@ export const VIET_LEGEND: Partial<Record<CharacterId, Design>> = {
   // repainted red, a lantern drawn over it); a long silk shawl and the moon.
   astrabun(k) {
     epic("astrabun", k);
-    // Where the mallet head is drawn in each view (measured from the art,
-    // final units); the left view mirrors the right.
-    const spot = k.back ? [143, 99] : k.side ? [54, 106] : [150.7, 101.5];
-    const cx = k.side < 0 ? 200 - spot[0] : spot[0],
-      cy = spot[1],
+    const { x: cx, y: cy } = malletHead(k),
       w = 19,
       h = 17;
     const flip = "";

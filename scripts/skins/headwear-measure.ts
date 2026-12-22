@@ -10,7 +10,7 @@ import {
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
-import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
+import { headOutline } from "../../apps/client/src/skins/head-fit";
 import type { Facing } from "../../apps/client/src/animation/controller";
 
 export const HEADWEAR_VIEWS: Facing[] = ["down", "left", "right", "up"];
@@ -71,7 +71,11 @@ export function headwearArt(
   const viewBox = base().match(/viewBox="([^"]+)"/)![1];
   const order = dir === "down" ? FRONT_ORDER : profilePartOrder(dir, id);
   const from = order.indexOf("head");
-  const shape = HEAD_SHAPE[id][dir];
+  const shape = headOutline({
+    id,
+    side: dir === "left" ? -1 : dir === "right" ? 1 : 0,
+    back: dir === "up",
+  });
   const over = order.slice(from).map((part) => ({
     part,
     head: HEAD_PARTS.includes(part),

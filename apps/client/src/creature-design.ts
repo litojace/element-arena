@@ -1,3 +1,4 @@
+import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
   creatureProfile,
@@ -28,7 +29,7 @@ import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
-import { HEAD, SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
+import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { redesignedLayers } from "./champion-redesign/draw";
 import { usedDefs } from "./champion-redesign/used-defs";
@@ -1373,13 +1374,19 @@ function dressLayers(
         id,
         art.goldmend,
         dir,
-        HEAD[id][dir],
+        headSeat(id, dir),
         stage,
         prefix,
       );
     // Its head piece in place of its own head-top piece, or over it
     // (skins/goldmend-heads.ts), at every stage.
-    const headPiece = goldmendHead(id, dir, HEAD[id][dir], layers.flame, stage);
+    const headPiece = goldmendHead(
+      id,
+      dir,
+      headSeat(id, dir),
+      layers.flame,
+      stage,
+    );
     layers.flame = headPiece.flame;
     // Over every part of the head, on a layer the rig draws (headwear rides
     // the head-top layer unless its crest animates: skinPieceLayer).
@@ -1389,7 +1396,7 @@ function dressLayers(
       art.goldmend,
       stage,
       dir,
-      HEAD[id][dir],
+      headSeat(id, dir),
     )) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;

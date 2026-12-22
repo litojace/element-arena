@@ -102,7 +102,7 @@ found, so expect the others to rise.
 | Pyranda   | Hides in its own tail, with the night-light on         | 47    | 111,321 → 114,771 | 80 → 58             | about 2        | The Mythicals; tail over a garment's corner                              |
 | Glacelle  | One line of ice around a warm heart                    | 47    | 106,796 → 95,733  | 128 → 56            | 7              | Goldmend's wings are wide; garments cut for a straight body              |
 | Halcyra   | An arrow that grew wings                               | 39    | 93,908 → 105,363  | 85 → 47             | about 9        | In profile, bands stick out past the narrower brow                       |
-| Sunbara   | Lit by its own sun                                     | 41    | 89,600 → 121,415  | 102 → 68            | 10             | Hats and the coat's fringe                                               |
+| Sunbara   | Lit by its own sun                                     | 41    | 89,600 → 130,987  | 102 → 80            | 10             | Hats and the coat's fringe                                               |
 | Astrabun  | Its ears are the crescent moon, the night inside       | 45    | 104,071 → 115,030 | 86 → 66             | about 9        | Its own prop shows beside the new mallet, or partly behind the head      |
 | Wombolder | The door of its own burrow, a tally of who bounced off | 47    | 103,954 → 119,790 | 89 → 53             | about 16       | Hats are too small for the square head; the slab hides garments' backs   |
 | Shadopus  | A drop of ink, at the moment it lands                  | 47    | 91,515 → 100,529  | 83 → 110            | about 4        | Headphones sink into the wider head; raised arms cross a garment's front |
