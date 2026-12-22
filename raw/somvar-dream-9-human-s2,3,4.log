@@ -3,3 +3,5 @@ raid-sim: human bots, 180 runs per cell, seed 2, bosses somnara, sizes 2,3,4, re
 boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
 somnara      2    2  0.35   64%   0%   30   31   31         97/119  100%/78%    0.8       75     52%   20%   nightmare 0.3, lullaby 0.3, tail-splash 0.2, falling-stars 0.0
 somnara      2    3  0.35   72%   0%   27   26   27         80/106  100%/86%    1.1       81     53%   25%   lullaby 0.4, nightmare 0.4, tail-splash 0.3, falling-stars 0.0
+somnara      2    4  0.35   75%   0%   24   26   23          73/97  100%/88%    1.5       75     52%   29%   lullaby 0.5, nightmare 0.5, tail-splash 0.5, falling-stars 0.1
+done in 259 s

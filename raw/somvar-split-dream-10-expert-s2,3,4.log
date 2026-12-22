@@ -1,0 +1,4 @@
+variant split-dream-10
+raid-sim: expert bots, 180 runs per cell, seed 2, bosses somnara, sizes 2,3,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+somnara      2    2  0.35  100%   0%   28   30   27         86/105 100%/100%    0.0       29     55%   24%   whale-song 0.0
