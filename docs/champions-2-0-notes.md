@@ -32,33 +32,30 @@ Where the work stands, for whoever picks it up. Rules:
 ## Direction A
 
 Width in game units, from the front (limit 48). Area limit 144,851, the most a champion
-takes today; the raised arms are counted, and all 18 are inside it. "Skins" is a
-first look at all 28 on a small sheet (`all-skins.ts`), not a measured count.
+takes today; the raised arms are counted, and all 18 are inside it. Every one of the
+504 skins has been fitted since (below).
 
-| Champion  | Width | Area, today → A   | SVG KB, today → A | Skins to refit | What goes wrong                                                                                          |
-| --------- | ----- | ----------------- | ----------------- | -------------- | -------------------------------------------------------------------------------------------------------- |
-| Pyranda   | 47    | 111,321 → 124,088 | 80 → 66           | none found yet | Skins put their own mark in place of the worry drop, as today                                            |
-| Coilemur  | 47    | 118,612 → 123,723 | 83 → 82           | about 1        | Goldmend's ear ornament lands on the eye                                                                 |
-| Voltkit   | 47    | 126,082 → 141,402 | 83 → 86           | about 1        | Goldmend's gilded wings are lost                                                                         |
-| Cindrake  | 45    | 131,845 → 144,228 | 85 → 89           | about 2        | The two Mythicals' horns, wings and tail                                                                 |
-| Tidefin   | 48    | 132,794 → 140,814 | 82 → 87           | about 1        | Goldmend's gilded gills are lost                                                                         |
-| Terradon  | 35    | 93,755 → 100,454  | 89 → 71           | about 2        | Goldmend's shell wheel; Bonsai's tree over the sprout's flower                                           |
-| Astrabun  | 41    | 104,071 → 110,497 | 86 → 61           | about 6        | One fix: the emblem on the mallet sits higher than the new mallet                                        |
-| Auralynx  | 44    | 142,590 → 144,722 | 90 → 96           | about 1        | Goldmend's gilded stars are lost from the ring                                                           |
-| Lumoth    | 48    | 144,851 → 144,644 | 89 → 91           | about 2        | Goldmend's gilded wings are lost; the fuller fluff covers the front of the Abyssal helmet                |
-| Mystowl   | 47    | 109,441 → 105,996 | 110 → 59          | about 3        | Goldmend's cloak is lost; the crescent shows under the Scholar's and the Witch's hats                    |
-| Duskveil  | 45    | 107,513 → 115,176 | 72 → 49           | about 3        | The moon on the back of the hood meets a hat, a cord and an umbrella                                     |
-| Glacelle  | 42    | 106,796 → 125,658 | 128 → 60          | about 2        | The snow cap sits over Nova Vanguard's tiara; Goldmend's feather fins                                    |
-| Halcyra   | 35    | 93,908 → 108,209  | 85 → 52           | about 1        | Goldmend's gilded crest and back wings are lost                                                          |
-| Wombolder | 40    | 103,954 → 110,398 | 89 → 80           | about 3        | A number and a strap cross the fossil (Stars & Stripes, Starlight Idol); Goldmend's gilded stone is lost |
-| Shadopus  | 45    | 91,515 → 102,923  | 83 → 119          | about 2        | Goldmend's rings on the arms are lost; Masquerade wears its mask over the cloth one, as today            |
-| Pangrove  | 43    | 105,650 → 117,564 | 108 → 124         | about 2        | Goldmend's gilded scales and flowers; the Stars & Stripes vest is hidden by the arms                     |
-| Mossloth  | 41    | 92,470 → 97,638   | 101 → 72          | about 3        | The acorn cap and the bonsai meet the new crown; Goldmend's flowers                                      |
+| Champion  | Width | Area, today → A   | SVG KB, today → A |
+| --------- | ----- | ----------------- | ----------------- |
+| Pyranda   | 47    | 111,321 → 124,088 | 80 → 66           |
+| Coilemur  | 47    | 118,612 → 123,723 | 83 → 82           |
+| Voltkit   | 47    | 126,082 → 141,402 | 83 → 86           |
+| Cindrake  | 45    | 131,845 → 144,228 | 85 → 89           |
+| Tidefin   | 48    | 132,794 → 140,814 | 82 → 87           |
+| Terradon  | 35    | 93,755 → 100,454  | 89 → 71           |
+| Astrabun  | 41    | 104,071 → 110,497 | 86 → 61           |
+| Auralynx  | 44    | 142,590 → 144,722 | 90 → 96           |
+| Lumoth    | 48    | 144,851 → 144,644 | 89 → 91           |
+| Mystowl   | 47    | 109,441 → 105,996 | 110 → 59          |
+| Duskveil  | 45    | 107,513 → 115,176 | 72 → 49           |
+| Glacelle  | 42    | 106,796 → 125,658 | 128 → 60          |
+| Halcyra   | 35    | 93,908 → 108,209  | 85 → 52           |
+| Wombolder | 40    | 103,954 → 110,398 | 89 → 80           |
+| Shadopus  | 45    | 91,515 → 102,923  | 83 → 119          |
+| Pangrove  | 43    | 105,650 → 117,564 | 108 → 124         |
+| Mossloth  | 41    | 92,470 → 97,638   | 101 → 72          |
 
-Sunbara keeps its sketch (41 wide, area 126,751, about 10 skins). In all about 45 of
-the 504 skins, against about 130 for the first sketches; 6 of them are one shared
-fix (Astrabun's mallet emblem), and Goldmend needs work on
-most champions, since its gold follows today's shapes.
+Sunbara keeps its sketch (41 wide, area 126,751).
 
 - Halcyra's beak keeps its gradient in its own layer: skins recolor it there by name
   (`skins/halcyra-beaks.ts`). Wombolder's stone is a fixed gray that a skin only tints.
@@ -115,6 +112,24 @@ real phone.
   `check-svg.ts` (drawings the game would not show), `REDESIGN=1` with
   `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are
   worse than today, most of them the Abyssal helmet).
+
+### Goldmend on the new bodies
+
+Goldmend has no costume of its own to refit: it gilds the champion's own shapes. It
+finds them by their marks (`art/marks.ts`), so a new drawing without them loses its gold
+in silence. `tests/unit/redesign-goldmend.test.ts` holds each of the 18 to all the gold
+today's shows, in every view and stage, with the halo over every part of the head.
+
+- Mark the edge the gold should run along, last, so it lies over the details
+  (`k.form(…, { kind })`). A mark may be a line nobody sees, where the gold wants a
+  simpler path than the drawing has: Coilemur's rings, the tips of Shadopus's arms.
+- A pair of wings is two groups; `restyleGroups` gilds each in its own coordinates.
+- What stands in for a part goes where that part really is: `mainShape`
+  (`skins/svg-points.ts`) applies every group's transform. Today's drawings still read the
+  outermost one only, which is why facing right some of their pieces sit on the wrong
+  side; that is main's to fix.
+- Tools: `goldmend-sheet.ts` (one champion, three stages, today above new),
+  `COST_SKIN=goldmend cost.ts`, `court-fights.spec.ts -g "cost goldmend"`.
 
 Not looked at yet for these: the comic, a real phone.
 

@@ -130,6 +130,12 @@ Players see it as often as the front. It carries the idea too, shows the head
 and any hat clear above it, and has its own drawing: never a plain ball. What is
 on the back lies over the body and is seen from the side and the front as well.
 
+A small mark there (a snail, a moon, a snowflake) is shown whole or not at all. Where a
+costume lies over it, it moves to a clear spot, or is left out of that view: a half-hidden
+mark reads as a mistake. `champion-redesign/back-mark.ts` lists the places by skin, and
+`tests/visual/back-marks.spec.ts` checks every skin. The same goes for a thing held beside
+the wider head: its top clears the cheek, the gills and the tail.
+
 ## Room for clothes
 
 - The crown is clear or carries one piece a hat can replace (`flame`).
@@ -150,6 +156,8 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   tip whole, drawn over it.
 - **Things on the back** lie against it in profile (`hero-cape.ts`), and a number stays off
   what lives there (`aside-on-back.ts`: Wombolder's fossil, Mossloth's snail).
+- **A skin that gilds the body itself** (Goldmend) needs the drawing's shapes marked:
+  docs/champions-2-0-notes.md, "Goldmend on the new bodies".
 - Look at the profile first. Nearly every misfit was there: a cape or far sleeve in front
   of the chest, a hat like half a shell, a pack standing clear of the fur.
 
