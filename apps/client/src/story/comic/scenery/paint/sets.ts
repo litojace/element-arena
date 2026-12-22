@@ -7,6 +7,9 @@ import type { ScenerySet } from "./scene-picture";
 import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
+import { HEARTHHOLLOW_SET } from "./hearthhollow";
+import { HEARTHHOLLOW_KITCHEN_SET } from "./hearthhollow-kitchen";
+import { HEARTHHOLLOW_WOODPILE_SET } from "./hearthhollow-woodpile";
 import { HOLLOW_SET } from "./hollow";
 import { PEAKS_SET } from "./peaks";
 import { SQUARE_SET } from "./square";
@@ -22,4 +25,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   ARENA_SET,
   SQUARE_SET,
   PEAKS_SET,
+  HEARTHHOLLOW_SET,
+  HEARTHHOLLOW_KITCHEN_SET,
+  HEARTHHOLLOW_WOODPILE_SET,
 ];

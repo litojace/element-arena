@@ -22,6 +22,81 @@ import { PEAKS, aired, peaksShade, type PeaksLight } from "./peaks-light";
 import { fadeAcross } from "./peaks-houses";
 import { waxColour } from "./peaks-wax";
 
+/** A ball of leaves: its middle and its radius. */
+export interface LeafBall {
+  x: number;
+  y: number;
+  r: number;
+}
+
+/**
+ * Heaped leaves in one outline: a tree's crown, or a bough over the panel.
+ * They are lit from the west and the top about (cx, cy), at the size of a
+ * tree `h` tall; `n` leaves a pass.
+ */
+export function leafBalls(
+  c: Ctx,
+  balls: readonly LeafBall[],
+  o: {
+    cx: number;
+    cy: number;
+    h: number;
+    n: number;
+    line: number;
+    r: () => number;
+  },
+  light: PeaksLight,
+  far = 0,
+) {
+  const { cx, cy, h, n, line, r } = o;
+  const all = () => {
+    c.beginPath();
+    for (const b of balls) {
+      c.moveTo(b.x + b.r, b.y);
+      c.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    }
+  };
+  // One outline round the whole crown: the rim under the fills.
+  all();
+  c.lineWidth = pen(line * 2);
+  c.strokeStyle = css(PEAKS.basaltDeep, 0.85 * (1 - far));
+  c.stroke();
+  all();
+  c.fillStyle = css(aired(light, PEAKS.leafDeep, -0.1, far));
+  c.fill();
+  c.save();
+  all();
+  c.clip();
+  // Leaves: long, five to a hand, lit toward the west and the top.
+  for (let pass = 0; pass < 3; pass++)
+    for (let i = 0; i < n; i++) {
+      const b = balls[Math.floor(r() * balls.length)];
+      const a = r() * Math.PI * 2,
+        d = Math.sqrt(r()) * b.r;
+      const lx = b.x + Math.cos(a) * d,
+        ly = b.y + Math.sin(a) * d;
+      const lit = clamp01(
+        0.46 -
+          ((lx - cx) / h) * 0.95 -
+          ((ly - cy) / h) * 1.25 -
+          (Math.hypot(lx - b.x + b.r * 0.3, ly - b.y + b.r * 0.4) / b.r) *
+            0.24 +
+          pass * 0.1,
+      );
+      if (pass && lit < pass * 0.22) continue;
+      const col =
+        lit < 0.42
+          ? mix(PEAKS.leafDeep, PEAKS.leaf, lit / 0.42)
+          : mix(PEAKS.leaf, PEAKS.leafLit, (lit - 0.42) / 0.5);
+      const size = h * (0.02 + r() * 0.013);
+      c.beginPath();
+      c.ellipse(lx, ly, size * 1.35, size * 0.6, r() * Math.PI, 0, Math.PI * 2);
+      c.fillStyle = css(aired(light, col, (r() - 0.5) * 0.24, far));
+      c.fill();
+    }
+  c.restore();
+}
+
 /** A chestnut tree: a forked trunk and heaped leaves, `h` tall in all. */
 export function chestnutTree(
   c: Ctx,
@@ -86,7 +161,7 @@ export function chestnutTree(
   // The crown: balls of leaves, the back ones first and darker.
   const cx = x,
     cy = y - h * 0.63;
-  const balls: { x: number; y: number; r: number }[] = [];
+  const balls: LeafBall[] = [];
   for (let i = 0; i < 11; i++) {
     const a = (i / 11) * Math.PI * 2 + r() * 0.4;
     balls.push({
@@ -96,53 +171,13 @@ export function chestnutTree(
     });
   }
   balls.push({ x: cx - h * 0.05, y: cy - h * 0.05, r: h * 0.22 });
-  const all = () => {
-    c.beginPath();
-    for (const b of balls) {
-      c.moveTo(b.x + b.r, b.y);
-      c.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    }
-  };
-  // One outline round the whole crown: the rim under the fills.
-  all();
-  c.lineWidth = pen(line * 2);
-  c.strokeStyle = css(PEAKS.basaltDeep, 0.85 * (1 - far));
-  c.stroke();
-  all();
-  c.fillStyle = css(aired(light, PEAKS.leafDeep, -0.1, far));
-  c.fill();
-  c.save();
-  all();
-  c.clip();
-  // Leaves: long, five to a hand, lit toward the west and the top.
-  const n = Math.round(260 + h * 0.9);
-  for (let pass = 0; pass < 3; pass++)
-    for (let i = 0; i < n; i++) {
-      const b = balls[Math.floor(r() * balls.length)];
-      const a = r() * Math.PI * 2,
-        d = Math.sqrt(r()) * b.r;
-      const lx = b.x + Math.cos(a) * d,
-        ly = b.y + Math.sin(a) * d;
-      const lit = clamp01(
-        0.46 -
-          ((lx - cx) / h) * 0.95 -
-          ((ly - cy) / h) * 1.25 -
-          (Math.hypot(lx - b.x + b.r * 0.3, ly - b.y + b.r * 0.4) / b.r) *
-            0.24 +
-          pass * 0.1,
-      );
-      if (pass && lit < pass * 0.22) continue;
-      const col =
-        lit < 0.42
-          ? mix(PEAKS.leafDeep, PEAKS.leaf, lit / 0.42)
-          : mix(PEAKS.leaf, PEAKS.leafLit, (lit - 0.42) / 0.5);
-      const size = h * (0.02 + r() * 0.013);
-      c.beginPath();
-      c.ellipse(lx, ly, size * 1.35, size * 0.6, r() * Math.PI, 0, Math.PI * 2);
-      c.fillStyle = css(aired(light, col, (r() - 0.5) * 0.24, far));
-      c.fill();
-    }
-  c.restore();
+  leafBalls(
+    c,
+    balls,
+    { cx, cy, h, n: Math.round(260 + h * 0.9), line, r },
+    light,
+    far,
+  );
 }
 
 /** Where a slack cord hangs, `t` along it from a to b, sagging `sag`. */

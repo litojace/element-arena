@@ -6,6 +6,7 @@ import type { Backdrop } from "./backdrop";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
 import { COLUMNS_BACKDROPS } from "./columns";
+import { HEARTHHOLLOW_BACKDROPS } from "./hearthhollow";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { PEAKS_BACKDROPS } from "./peaks";
 import { PLAIN_BACKDROPS } from "./plain";
@@ -18,6 +19,7 @@ export const BACKDROP_FILES = [
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
   COLUMNS_BACKDROPS,
+  HEARTHHOLLOW_BACKDROPS,
   HOLLOW_BACKDROPS,
   PEAKS_BACKDROPS,
   PLAIN_BACKDROPS,
@@ -30,6 +32,7 @@ const ALL = {
   ...ARENA_BACKDROPS,
   ...CAMP_BACKDROPS,
   ...COLUMNS_BACKDROPS,
+  ...HEARTHHOLLOW_BACKDROPS,
   ...HOLLOW_BACKDROPS,
   ...PEAKS_BACKDROPS,
   ...PLAIN_BACKDROPS,

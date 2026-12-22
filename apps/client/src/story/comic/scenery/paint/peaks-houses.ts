@@ -98,13 +98,21 @@ export function blocksAt(
     under = course - over;
   const id = hash01(own * 3.1, row * 2.3 + seed);
   const gap = Math.max(0.8, course * 0.075);
-  if (Math.min(west, east, over, under) < gap)
-    return aired(light, PEAKS.stone, k + 0.24, far);
   let t = k + (id - 0.5) * 0.4;
   if (Math.min(west, over) < gap * 2.4) t += 0.18;
   else if (Math.min(east, under) < gap * 2.4) t -= 0.22;
   t += (fbm(x / (course * 0.6), y / (course * 0.5), seed + 2, 3) - 0.5) * 0.36;
-  return aired(light, mix(PEAKS.stoneShade, PEAKS.stone, id * 0.6), t, far);
+  const face = aired(
+    light,
+    mix(PEAKS.stoneShade, PEAKS.stone, id * 0.6),
+    t,
+    far,
+  );
+  // The mortar, its edge soft: a hard one is jagged on a near wall.
+  const near = Math.min(west, east, over, under) - gap;
+  if (near > 1.4) return face;
+  const mortar = aired(light, PEAKS.stone, k + 0.24, far);
+  return mix(mortar, face, clamp01((near + 0.7) / 2.1));
 }
 
 /** Round-ended glazed tiles in overlapping rows, per texel. */
@@ -317,7 +325,7 @@ export function peaksHouse(c: Ctx, h: PeaksHouse, light: PeaksLight) {
   const x0 = x - s / 2,
     x1 = x + s / 2;
   const line = (w: number) => Math.min(w, 1 + s / 150);
-  const cell = Math.max(1.2, s / 260);
+  const cell = Math.min(1.4, Math.max(1.2, s / 260));
   const inked = (w: number, a: number) => ink(c, line(w), a * (1 - far));
   peaksShade(
     c,
@@ -334,7 +342,8 @@ export function peaksHouse(c: Ctx, h: PeaksHouse, light: PeaksLight) {
     0.5 * (1 - far),
     s * 0.02,
   );
-  if (!gable) chimneyStack(c, h, light);
+  // Up through the back of the roof, which hides its foot.
+  chimneyStack(c, h, light);
   // The front wall (and its gable).
   const wall = () => {
     trace(
@@ -564,8 +573,6 @@ export function peaksHouse(c: Ctx, h: PeaksHouse, light: PeaksLight) {
     }
     // The candle on its peak, burnt out: where that wax came from.
     candle(c, x, apex[1] + s * 0.03, s * 0.12, s * 0.04, seed, light, far);
-    // Its chimney climbs the side wall, in front of the verge.
-    chimneyStack(c, h, light);
   } else {
     const eave = p.top + s * 0.045,
       ridge = p.top - p.rise;
