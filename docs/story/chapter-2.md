@@ -114,12 +114,34 @@ title **Tidelotl's Bestie**. A note at a row's end names what it waits for:
       { kind: "orbs-taken", times: 10 }],
     after: ["c2-t2"], encore: "hard", firstClear: STAGE, since: SINCE }, // R2, G4
 ], chests: [
-  { stars: 6, reward: { coins: 60 } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "c2-stickers", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "pearlwater-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "right-on-tide-entrance", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "tidelotl-knockout", since: SINCE }] } },
+], friends: [
+  { champion: "tidefin", deed: 1, stage: "c2-t8" },
+  { champion: "tidefin", deed: 2, stage: "c2-t5" },
+  { champion: "glacelle", deed: 1, stage: "c2-t8" },
+  { champion: "glacelle", deed: 2, stage: "c2-t2" },
+  { champion: "mossloth", deed: 1, stage: "c2-s1" },
 ] }
 ```
+
+**Placeholder ids:** `c2-stickers` and `tidelotl-knockout` stand in until the
+sessions building those prizes name them (issue #320). `KEEPER` also gives
+the note RE, whose row is the note session's. The small Tidelotl in your den
+needs no row: it is read from the chapter's `keeper` and `finale`.
+
+**Friendship** (`StoryChapter.friends`, in #1552, not on main yet). Hearts 1
+and 2; the third is any Keeper beaten **as** that champion and needs no row:
+
+| Champion | Deed | Stage | Why this one                                                        |
+| -------- | ---- | ----- | ------------------------------------------------------------------- |
+| Tidefin  | 1    | T8    | the Keeper, with it beside you                                      |
+| Tidefin  | 2    | T5    | it fights beside you in the lesson, "Pop!"                          |
+| Glacelle | 1    | T8    | the Keeper, with it beside you                                      |
+| Glacelle | 2    | T2    | your first fight on one side                                        |
+| Mossloth | 1    | S1    | it fights beside you in "Running Late"; its second is in the finale |
 
 The trail: t1 → t2 → t3 → t4 → t5 → t8.
 
@@ -1065,7 +1087,7 @@ and panel 14a is as it is: fades on black.
 | the tea bell                                                                                                                                     | chuông giờ trà                                                                                                                         | item              | the bell that told the tide when to come                                                       |
 | Notebook pages: Notes to Self, Overdue, Things Grow, Tea Time, Pearls                                                                            | (working) Tự Nhắc Mình, Trễ Hẹn, Cây Thì Lớn, Giờ Trà, Ngọc Trai                                                                       | Notebook pages    |                                                                                                |
 | Tidelotl's Bestie                                                                                                                                | Bestie của Tidelotl                                                                                                                    | title             | settled pattern                                                                                |
-| Right on Tide (entrance)                                                                                                                         | (working) Nước Lên Đúng Giờ                                                                                                            | entrance          | a pun on "right on time"; keep "on the dot" if the tide won't fit                              |
+| Tidelotl's knockout finish                                                                                                                       | (working) Cú chốt kiểu Tidelotl                                                                                                        | item              | the session that builds the finishes names it; never a word for killing                        |
 | Pearlwater (frame)                                                                                                                               | (working) Ngọc Trai                                                                                                                    | frame             |                                                                                                |
 | "Nobody Leaves" (the phase)                                                                                                                      | (working) Không Ai Bỏ Đi                                                                                                               | phase name        | not "Low Tide", the raid's first chapter's name                                                |
 | the king's bubble · the reef line                                                                                                                | bong bóng của vua · vạch rạn san hô                                                                                                    | terms             |                                                                                                |
@@ -1109,24 +1131,25 @@ fleet. All one of it.", "It writes like it naps" (slow, sleepy handwriting).
 
 From [05-rewards.md](05-rewards.md):
 
-| For                                     | Coins     | Also                                                                                             |
-| --------------------------------------- | --------- | ------------------------------------------------------------------------------------------------ |
-| First clear of T1–T5, S1 and S2 (seven) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                         |
-| First clear of T8                       | 150       | 200 XP; 8 shards; the title **Tidelotl's Bestie** (vi: Bestie của Tidelotl); the chapter's stamp |
-| Star chest, 6 stars                     | 60        |                                                                                                  |
-| Star chest, 12 stars                    | 100       | the **Pearlwater frame** (Epic)                                                                  |
-| Star chest, 18 stars                    | 140       | 10 shards                                                                                        |
-| Star chest, 24 stars                    | 200       | the **Right on Tide entrance** (Legendary); the stamp turns gold                                 |
-| **The stage list, everything done**     | **1,000** | 900 XP, 32 shards, a title, a frame, an entrance                                                 |
-| The four side quests (with the region)  | 30 each   | 20 XP each; a Notebook page each                                                                 |
-| All eight tide pearls (with the region) | 60        | the page "Pearls"                                                                                |
-| Friendship: Tidefin and Glacelle        |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                    |
+| For                                     | Coins     | Also                                                                                                                                                                                    |
+| --------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First clear of T1–T5, S1 and S2 (seven) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                                                                                                                |
+| First clear of T8                       | 150       | 200 XP; 8 shards; the title **Tidelotl's Bestie** (vi: Bestie của Tidelotl); the chapter's stamp; the note **RE** (vi RÊ) to sound in the Plaza; the small Tidelotl moves into your den |
+| Star chest, 6 stars                     | 60        | the chapter's **comic stickers**                                                                                                                                                        |
+| Star chest, 12 stars                    | 100       | the **Pearlwater frame** (Epic)                                                                                                                                                         |
+| Star chest, 18 stars                    | 140       | 10 shards                                                                                                                                                                               |
+| Star chest, 24 stars                    | 200       | **Tidelotl's knockout finish**; the stamp turns gold                                                                                                                                    |
+| **The stage list, everything done**     | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                                |
+| The four side quests (with the region)  | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                        |
+| All eight tide pearls (with the region) | 60        | the page "Pearls"                                                                                                                                                                       |
+| Friendship: Tidefin and Glacelle        |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                                                                                                           |
 
-The two items, for whoever draws them: the **Pearlwater frame** is wet reef
-stone with three pearls and one small brass tea bell at the top. The
-**Right on Tide entrance**: a small, very punctual wave rolls in under your
-feet, lifts you, sets you down exactly on your mark and leaves a ring of
-foam, three pearls bouncing, and a teacup that lands upright.
+The frame, for whoever draws it: the **Pearlwater frame** is wet reef
+stone with three pearls and one small brass tea bell at the top.
+
+The four new prizes (chosen by the owner on 21 Dec, as LEAD relayed on issue
+#320) are designed and built by their own sessions: Tidelotl's knockout finish (looks only, the same for
+whichever champion you play), the stickers, the note and the small Keeper.
 
 Each is paid once per account, ever. A replay pays what a bot match pays
 (25 XP) and can add stars; the Encores pay no coins and ring the stamp.

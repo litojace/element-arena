@@ -823,19 +823,19 @@ settled (02-chapters.md); everything else is a working name.
 
 From [05-rewards.md](05-rewards.md), which has the reasons:
 
-| For                                      | Coins     | Also                                                                                                                       |
-| ---------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
-| First clear of T1–T5 and T7 (six stages) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                                                   |
-| First clear of T8                        | 150       | 200 XP; 8 shards; the title **Cragmuff's Bestie** (vi: Bestie của Cragmuff); the chapter's stamp                           |
-| First clear of S2                        | 50        | 100 XP; 2 shards                                                                                                           |
-| The four side quests                     | 30 each   | 20 XP each; a Notebook page each                                                                                           |
-| All eight amber chips                    | 60        | the page "Amber"                                                                                                           |
-| Star chest, 6 stars                      | 60        |                                                                                                                            |
-| Star chest, 12 stars                     | 100       | the **Stonewool frame** (Epic)                                                                                             |
-| Star chest, 18 stars                     | 140       | 10 shards                                                                                                                  |
-| Star chest, 24 stars                     | 200       | the **Trail's End entrance** (Legendary); the chapter's stamp turns gold                                                   |
-| **The chapter, everything done**         | **1,180** | 980 XP, 32 shards, a title, a frame, an entrance, five Notebook pages; 1,000 coins and 900 XP of it in the stage-list form |
-| Friendship: Wombolder and Terradon       |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                                              |
+| For                                      | Coins     | Also                                                                                                                                                                                    |
+| ---------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First clear of T1–T5 and T7 (six stages) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                                                                                                                |
+| First clear of T8                        | 150       | 200 XP; 8 shards; the title **Cragmuff's Bestie** (vi: Bestie của Cragmuff); the chapter's stamp; the note **DO** (vi ĐÔ) to sound in the Plaza; the small Cragmuff moves into your den |
+| First clear of S2                        | 50        | 100 XP; 2 shards                                                                                                                                                                        |
+| The four side quests                     | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                        |
+| All eight amber chips                    | 60        | the page "Amber"                                                                                                                                                                        |
+| Star chest, 6 stars                      | 60        | the chapter's **comic stickers**                                                                                                                                                        |
+| Star chest, 12 stars                     | 100       | the **Stonewool frame** (Epic)                                                                                                                                                          |
+| Star chest, 18 stars                     | 140       | 10 shards                                                                                                                                                                               |
+| Star chest, 24 stars                     | 200       | the **Trail's End entrance** (Legendary) and **Cragmuff's knockout finish**; the chapter's stamp turns gold                                                                             |
+| **The chapter, everything done**         | **1,180** | 980 XP, 32 shards, a title, a frame, an entrance, stickers, a note, a small Keeper, a knockout finish, five Notebook pages; 1,000 coins and 900 XP of it in the stage-list form         |
+| Friendship: Wombolder and Terradon       |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                                                                                                           |
 
 Each is paid once per account, ever. A replay pays what a bot match pays
 (25 XP) and can add stars. Encores pay no coins and no extra XP: the
@@ -850,6 +850,11 @@ stars to 6/12/18/24 and put the shards and the entrance in them
 (docs/story-rewards.md on main, which has the reasons and the measured
 fight times); this table is main's (`chapters/c1.ts`, checked at `3637f73`,
 22 Dec).
+
+**The new prizes** (chosen by the owner on 21 Dec, as LEAD relayed on issue
+#320): the stickers, the note, the small Cragmuff and its knockout finish
+are not in main's `c1.ts` yet; each comes with the session that builds it.
+Coins, XP and shards don't change.
 
 XP rose in the second pass (the review's point 15: a story stage paid less
 XP a minute than a lost PvP match); coins are unchanged.

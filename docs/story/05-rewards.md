@@ -19,35 +19,41 @@ docs/story-rewards.md on main) are the model for every chapter: 50 a stage,
 150 for the Keeper, chests at 6, 12, 18 and 24 stars. The whole story now
 pays **9,300** coins, 140 under the figure the owner accepted: two stages a
 chapter went, and the chests took most of what they paid. Shards rose from
-198 to 240, and each chapter gained an entrance.
+198 to 240.
+
+**New prizes on 21 Dec**, chosen by the owner in the lead's session ("Làm cả
+4 loại", as the lead relayed on issue #320): comic stickers, a note to sound
+in the Plaza, a small Keeper in your den and a knockout finish. The finish
+takes the place of an entrance in chapters 2–7. **Coins, XP and shards don't
+change.** Their ids and art belong to the sessions building them.
 
 ## The table
 
 ### Each of chapters 1–7
 
-| For                                      |     Coins |       XP | Void Shards                          | Also                                                             |
-| ---------------------------------------- | --------: | -------: | ------------------------------------ | ---------------------------------------------------------------- |
-| First clear of a stage (seven)           |   50 each | 100 each | 2 each, to the champion you won with |                                                                  |
-| First clear of the Keeper (T8)           |       150 |      200 | 8                                    | the title **\<Keeper\>'s Bestie**; the chapter's **stamp**       |
-| Star chest at 6 stars                    |        60 |          |                                      |                                                                  |
-| Star chest at 12 stars                   |       100 |          |                                      | the chapter's **portrait frame** (Epic)                          |
-| Star chest at 18 stars                   |       140 |          | 10                                   |                                                                  |
-| Star chest at 24 stars                   |       200 |          |                                      | the chapter's **entrance** (Legendary); the stamp turns **gold** |
-| **The stage list, everything done**      | **1,000** |  **900** | **32**                               | a title, a frame, an entrance, a stamp                           |
-| A side quest (four, with the region)     |   30 each |  20 each |                                      | a World Notebook page each                                       |
-| All eight collectibles (with the region) |        60 |          |                                      | a Notebook page                                                  |
-| **With the region, everything done**     | **1,180** |  **980** | **32**                               | and five pages                                                   |
+| For                                      |     Coins |       XP | Void Shards                          | Also                                                                                                                             |
+| ---------------------------------------- | --------: | -------: | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| First clear of a stage (seven)           |   50 each | 100 each | 2 each, to the champion you won with |                                                                                                                                  |
+| First clear of the Keeper (T8)           |       150 |      200 | 8                                    | the title **\<Keeper\>'s Bestie**; the chapter's **stamp**; its **note** to sound in the Plaza; the **small Keeper** in your den |
+| Star chest at 6 stars                    |        60 |          |                                      | the chapter's **comic stickers**                                                                                                 |
+| Star chest at 12 stars                   |       100 |          |                                      | the chapter's **portrait frame** (Epic)                                                                                          |
+| Star chest at 18 stars                   |       140 |          | 10                                   |                                                                                                                                  |
+| Star chest at 24 stars                   |       200 |          |                                      | the Keeper's **knockout finish** (chapter 1: and the entrance **Trail's End**, Legendary); the stamp turns **gold**              |
+| **The stage list, everything done**      | **1,000** |  **900** | **32**                               | a title, a stamp, stickers, a frame, a note, a small Keeper, a knockout finish                                                   |
+| A side quest (four, with the region)     |   30 each |  20 each |                                      | a World Notebook page each                                                                                                       |
+| All eight collectibles (with the region) |        60 |          |                                      | a Notebook page                                                                                                                  |
+| **With the region, everything done**     | **1,180** |  **980** | **32**                               | and five pages                                                                                                                   |
 
 ### The finale
 
-| For                                |        Coins |       XP | Shards | Also                                                                                                                                                                          |
-| ---------------------------------- | -----------: | -------: | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First clear of stages 1–3          |      60 each | 100 each | 2 each |                                                                                                                                                                               |
-| First clear of "The Octave"        |          150 |      200 | 8      |                                                                                                                                                                               |
-| First clear of "First Tussle"      |          100 |      100 | 2      | the title **Eighth Note** (Legendary); the **Eighth Note** aura and **Octave** entrance (Mythical tier, wearable by every fighter); the Sproutling look **First Note** (Epic) |
-| All eight seeds (its collectibles) |           60 |          |        | a Notebook page                                                                                                                                                               |
-| Star chests at 5, 10 and 15 stars  | 80, 120, 200 |          |        |                                                                                                                                                                               |
-| **The finale, everything done**    |      **890** |  **600** | **16** |                                                                                                                                                                               |
+| For                                |        Coins |       XP | Shards | Also                                                                                                                                                                                                                                   |
+| ---------------------------------- | -----------: | -------: | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First clear of stages 1–3          |      60 each | 100 each | 2 each |                                                                                                                                                                                                                                        |
+| First clear of "The Octave"        |          150 |      200 | 8      |                                                                                                                                                                                                                                        |
+| First clear of "First Tussle"      |          100 |      100 | 2      | the title **Eighth Note** (Legendary); the **Eighth Note** aura and **Octave** entrance (Mythical tier, wearable by every fighter); the Sproutling look **First Note** (Epic); the **high DO**, the eighth note, to sound in the Plaza |
+| All eight seeds (its collectibles) |           60 |          |        | a Notebook page                                                                                                                                                                                                                        |
+| Star chests at 5, 10 and 15 stars  | 80, 120, 200 |          |        | the finale's **comic stickers** at 5; the stamp turns gold at 15                                                                                                                                                                       |
+| **The finale, everything done**    |      **890** |  **600** | **16** |                                                                                                                                                                                                                                        |
 
 ### Across the whole story
 
@@ -151,8 +157,8 @@ out because of the story, as well as in.
 
 Everyone who plays it, once. A new player and a veteran get the same
 coins, which is right for a thing done once: the veteran's extra is the
-third stars, which need skill and pay the most per chest (200, and the
-chapter's entrance) and the two all-star items. With today's few players, nearly everyone who starts will
+third stars, which need skill and pay the most per chest (200, and the Keeper's
+knockout finish) and the two all-star items. With today's few players, nearly everyone who starts will
 finish chapter 1; the 24-star chest and the In Tune title are what stay
 rare.
 
@@ -192,6 +198,28 @@ replays for, and it can't be farmed: each is a claim row, once.
 | Golden Hour, bounties, streaks, rank     | None apply: a story stage is a bot match, and those are for matches against people                                                                                                                                                                                                                      |
 | Doing the whole story in a day           | Possible once all chapters are out: about three hours for a first pass (an estimate), about 5,130 coins. It is not abuse (it is playing the game a lot), and it can't be repeated. See "Pacing"                                                                                                         |
 
+### The new prizes, weighed
+
+- **They come early and often.** The first chest used to hold 60 coins only,
+  and two clears with three stars open it. Now it holds something to use in
+  the next match, with other people. That is the first thing a new player
+  wins from the story that anybody else sees.
+- **Each lives in a different place,** so none replaces another: stickers in
+  talk, the finish at the end of a fight, the note in the Plaza, the small
+  Keeper in the Lobby, the frame on the card. Seven entrances would have been
+  seven things for one slot, six of them unworn.
+- **The best one takes skill.** The finish sits at 24 stars, every star of
+  the chapter, and it is seen at the moment a win is seen.
+- **The notes are worth more together,** and more with others: one chapter
+  gives one; finishing gives the eighth, and the scale. That is a reason to
+  go on at every chapter, not only at the end.
+- **What it costs the economy: nothing.** No coins, no trading, nothing that
+  makes a fighter stronger; a finish plays after the hit that won, and
+  changes no hit. None can be farmed: one of each, once, per account.
+- **None of them tells the story early.** A sticker or a note is met by
+  players who haven't got that far, so none should show Fawnfare, or a
+  Keeper's secret ([finale.md](finale.md), section 13).
+
 ### Something only it gives
 
 Others see these on your card, in the Plaza and in the Lobby, and none is
@@ -199,7 +227,12 @@ sold:
 
 - seven Bestie titles, **Eighth Note** and **In Tune**;
 - eight chapter stamps on the player card, gold at 24 stars (the finale's at 15);
-- eight portrait frames and seven Legendary entrances;
+- eight portrait frames, and chapter 1's Legendary entrance;
+- seven knockout finishes, one in each Keeper's style;
+- eight notes to sound in the Plaza, a whole scale only for those who
+  finished;
+- eight sets of comic stickers, in a fight, the chat and the Plaza;
+- seven small Keepers living in your den;
 - the **Eighth Note** aura and **Octave** entrance, the story's Mythical
   pieces, on whichever fighter you play;
 - the den **Trailhead Camp**;
@@ -210,24 +243,26 @@ sold:
 
 In Shop terms, as a rough yardstick only (none of these has a price): seven
 Epic frames at a premium set's 1,280 (`LOOK_SLOTS` frame 800 ×
-`TIER_PRICE` 1.6), seven Legendary entrances somewhere between the Shop's
-Epic (1,600) and Mythic (2,500) ones, the Mythical aura and entrance at a showcase set's
+`TIER_PRICE` 1.6), one Legendary entrance somewhere between the Shop's Epic
+(1,600) and Mythic (2,500) ones, the Mythical aura and entrance at a showcase set's
 2,250 and 2,500 (× 2.5), a den between Rooftop's 2,500 and Space Deck's
-3,500, three Epic pet looks at 1,600. About 36,000 coins of things that
+3,500, three Epic pet looks at 1,600. About 23,500 coins (the seven knockout
+finishes, the notes, the stickers and the small Keepers are not counted: the
+Shop has nothing like them to compare) of things that
 can't be bought, beside 9,300 coins that can be spent.
 
 ## Changes to what the lead proposed, and why
 
-| Proposed                                      | Here                                                         | Why                                                                                                                                                                                                                                                                                                                                              |
-| --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| First clears of 50–100 coins a stage          | 50, and 150 for the Keeper                                   | The Keeper is a three-minute raid and the chapter's point; it should pay like one (a raid clear is 60, and this is once)                                                                                                                                                                                                                         |
-| About 8,000–10,000 across seven chapters      | 8,260, and 9,300 with the finale and the collection bonus    | Inside the range                                                                                                                                                                                                                                                                                                                                 |
-| A title, a frame and a badge a chapter        | Yes. The "badge" is a stamp on the player card               | The game has no badge of this kind today (it has season badges and mastery tiers), so the stamp is a small new thing on the card                                                                                                                                                                                                                 |
-| Pet accessories                               | Three pet looks                                              | An accessory is part of a pet look, not an item a player owns (`PET_ACCESSORIES`, `PetSkin` in `packages/shared/src/pets.ts`)                                                                                                                                                                                                                    |
-| Lobby den decorations                         | One den, Trailhead Camp                                      | A den is one fixed painted scene; nothing is placed in it (`packages/shared/src/lobby-dens.ts`). Decorations would be a new system                                                                                                                                                                                                               |
-| A story-only Mythical-tier skin               | A Mythical-tier aura and entrance, for every fighter         | A skin is for one of eighteen champions, so seventeen in eighteen mains would finish the story for a skin they don't play, and one Mythical skin is three views, effects and stages of art. An aura and an entrance are worn by whoever you play. If the owner wants the skin all the same, the right champion is Mossloth, who planted the seed |
-| Champion friendship: lines, emotes, portraits | Lines, a portrait, and 30 shards                             | An emote per champion is eighteen animations for eighteen champions' three views; shards cost no art and count toward that champion's Mythical                                                                                                                                                                                                   |
-| Replays give stars only                       | Stars, the 25 XP any bot match gives, and the Encores' marks | Otherwise replaying a stage would be worth less than the same fight started from the menu                                                                                                                                                                                                                                                        |
+| Proposed                                      | Here                                                           | Why                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| First clears of 50–100 coins a stage          | 50, and 150 for the Keeper                                     | The Keeper is a three-minute raid and the chapter's point; it should pay like one (a raid clear is 60, and this is once)                                                                                                                                                                                                                         |
+| About 8,000–10,000 across seven chapters      | 8,260, and 9,300 with the finale and the collection bonus      | Inside the range                                                                                                                                                                                                                                                                                                                                 |
+| A title, a frame and a badge a chapter        | Yes. The "badge" is a stamp on the player card                 | The game has no badge of this kind today (it has season badges and mastery tiers), so the stamp is a small new thing on the card                                                                                                                                                                                                                 |
+| Pet accessories                               | Three pet looks                                                | An accessory is part of a pet look, not an item a player owns (`PET_ACCESSORIES`, `PetSkin` in `packages/shared/src/pets.ts`)                                                                                                                                                                                                                    |
+| Lobby den decorations                         | One den, Trailhead Camp (and, since 21 Dec, the small Keepers) | A den is one fixed painted scene; nothing is placed in it (`packages/shared/src/lobby-dens.ts`). Decorations would be a new system                                                                                                                                                                                                               |
+| A story-only Mythical-tier skin               | A Mythical-tier aura and entrance, for every fighter           | A skin is for one of eighteen champions, so seventeen in eighteen mains would finish the story for a skin they don't play, and one Mythical skin is three views, effects and stages of art. An aura and an entrance are worn by whoever you play. If the owner wants the skin all the same, the right champion is Mossloth, who planted the seed |
+| Champion friendship: lines, emotes, portraits | Lines, a portrait, and 30 shards                               | An emote per champion is eighteen animations for eighteen champions' three views; shards cost no art and count toward that champion's Mythical                                                                                                                                                                                                   |
+| Replays give stars only                       | Stars, the 25 XP any bot match gives, and the Encores' marks   | Otherwise replaying a stage would be worth less than the same fight started from the menu                                                                                                                                                                                                                                                        |
 
 ## Pacing
 
@@ -265,7 +300,11 @@ What each costs to build, with the files it touches, is in
 | -------------------------- | ----: | --------------------------------------------------------------------------------- |
 | Portrait frames            |     9 | by the frame scripts (`scripts/frame-art.mjs` and its kin), as every frame is     |
 | Stamps for the player card |     8 | small marks in each Keeper's color, with a gold state                             |
-| Chapter entrances          |     7 | as chapter 1's `trails-end-entrance` on main (`skins/collection-fx.ts`)           |
+| Chapter entrance           |     1 | chapter 1's `trails-end-entrance`, on main (`skins/collection-fx.ts`)             |
+| Knockout finishes          |     7 | a new kind of look, by its own session (issue #320)                               |
+| Comic sticker sets         |     8 | drawn from the comic's panels, by the sticker session                             |
+| Notes for the Plaza        |     8 | one set of recordings, in tune with each other and with the comics' notes         |
+| Small Keepers for a den    |     7 | painted by a script, by the dens' session                                         |
 | Aura and entrance (finale) |     2 | through the effects engine (`fx-engine.ts`), within the effect budget             |
 | Den                        |     1 | drawn in `lobby-dens/dens/`, painted by `scripts/den-paint`                       |
 | Pet looks                  |     3 | `pets/pet-art.ts`; the Sproutling's uses the "notes" effect the pets already have |

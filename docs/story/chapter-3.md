@@ -107,12 +107,32 @@ title **Inkpurr's Bestie**. A note at a row's end names what it waits for:
       { kind: "all-kos-in-round" }],
     after: ["c3-t4"], encore: "hard", firstClear: STAGE, since: SINCE }, // R6
 ], chests: [
-  { stars: 6, reward: { coins: 60 } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "c3-stickers", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "inkwell-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "lights-on-entrance", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "inkpurr-knockout", since: SINCE }] } },
+], friends: [
+  { champion: "duskveil", deed: 1, stage: "c3-t8" },
+  { champion: "duskveil", deed: 2, stage: "c3-t1" },
+  { champion: "shadopus", deed: 1, stage: "c3-t8" },
+  { champion: "shadopus", deed: 2, stage: "c3-s2" },
 ] }
 ```
+
+**Placeholder ids:** `c3-stickers` and `inkpurr-knockout` stand in until the
+sessions building those prizes name them (issue #320). `KEEPER` also gives
+the note MI, whose row is the note session's. The small Inkpurr in your den
+needs no row: it is read from the chapter's `keeper` and `finale`.
+
+**Friendship** (`StoryChapter.friends`, in #1552, not on main yet). Hearts 1
+and 2; the third is any Keeper beaten **as** that champion and needs no row:
+
+| Champion | Deed | Stage | Why this one                                             |
+| -------- | ---- | ----- | -------------------------------------------------------- |
+| Duskveil | 1    | T8    | the Keeper, with it beside you                           |
+| Duskveil | 2    | T1    | "Boo!": the one stage where it is itself and not an Echo |
+| Shadopus | 1    | T8    | the Keeper, with it beside you                           |
+| Shadopus | 2    | S2    | its side stage, "Left Behind"                            |
 
 The trail: t1 → t2 → t4 → t5 → t7 → t8.
 
@@ -984,7 +1004,7 @@ lettering that fades, and the nods are cross-fades.
 | folded lantern                                                                                                                               | lồng đèn gấp                                                                                                                   | item              |                                                                                        |
 | Notebook pages: Forty Signatures, For the Lost Ones, Topiary, Your Shadow, Lanterns                                                          | (working) Bốn Mươi Chữ Ký, Cho Người Lạc, Cây Tạo Hình, Cái Bóng Của Bạn, Lồng Đèn                                             | Notebook pages    |                                                                                        |
 | Inkpurr's Bestie                                                                                                                             | Bestie của Inkpurr                                                                                                             | title             | settled pattern                                                                        |
-| Lights On (entrance)                                                                                                                         | (working) Bật Đèn                                                                                                              | entrance          | the same words as the phase                                                            |
+| Inkpurr's knockout finish                                                                                                                    | (working) Cú chốt kiểu Inkpurr                                                                                                 | item              | the session that builds the finishes names it; never a word for killing                |
 | Inkwell (frame)                                                                                                                              | (working) Nghiên Mực                                                                                                           | frame             |                                                                                        |
 | "Lights On" (the phase)                                                                                                                      | (working) Bật Đèn                                                                                                              | phase name        |                                                                                        |
 | Hiding (Inkpurr's bar)                                                                                                                       | Đang Trốn                                                                                                                      | status            | one word on the boss bar                                                               |
@@ -1025,25 +1045,26 @@ scared of the dark. That's why I'm the lamplighter.", "Aww" (the copies are char
 
 From [05-rewards.md](05-rewards.md):
 
-| For                                                  | Coins     | Also                                                                                           |
-| ---------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
-| First clear of T1, T2, T4, T5, T7, S1 and S2 (seven) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                       |
-| First clear of T8                                    | 150       | 200 XP; 8 shards; the title **Inkpurr's Bestie** (vi: Bestie của Inkpurr); the chapter's stamp |
-| Star chest, 6 stars                                  | 60        |                                                                                                |
-| Star chest, 12 stars                                 | 100       | the **Inkwell frame** (Epic)                                                                   |
-| Star chest, 18 stars                                 | 140       | 10 shards                                                                                      |
-| Star chest, 24 stars                                 | 200       | the **Lights On entrance** (Legendary); the stamp turns gold                                   |
-| **The stage list, everything done**                  | **1,000** | 900 XP, 32 shards, a title, a frame, an entrance                                               |
-| The four side quests (with the region)               | 30 each   | 20 XP each; a Notebook page each                                                               |
-| All eight folded lanterns (with the region)          | 60        | the page "Lanterns"                                                                            |
-| Friendship: Duskveil and Shadopus                    |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                  |
+| For                                                  | Coins     | Also                                                                                                                                                                                 |
+| ---------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| First clear of T1, T2, T4, T5, T7, S1 and S2 (seven) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                                                                                                             |
+| First clear of T8                                    | 150       | 200 XP; 8 shards; the title **Inkpurr's Bestie** (vi: Bestie của Inkpurr); the chapter's stamp; the note **MI** (vi MI) to sound in the Plaza; the small Inkpurr moves into your den |
+| Star chest, 6 stars                                  | 60        | the chapter's **comic stickers**                                                                                                                                                     |
+| Star chest, 12 stars                                 | 100       | the **Inkwell frame** (Epic)                                                                                                                                                         |
+| Star chest, 18 stars                                 | 140       | 10 shards                                                                                                                                                                            |
+| Star chest, 24 stars                                 | 200       | **Inkpurr's knockout finish**; the stamp turns gold                                                                                                                                  |
+| **The stage list, everything done**                  | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                             |
+| The four side quests (with the region)               | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                     |
+| All eight folded lanterns (with the region)          | 60        | the page "Lanterns"                                                                                                                                                                  |
+| Friendship: Duskveil and Shadopus                    |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                                                                                                        |
 
-The two items, for whoever draws them: the **Inkwell frame** is
+The frame, for whoever draws it: the **Inkwell frame** is
 black lacquer with a crescent tail curled along the bottom and one paper
-lantern lit at the top corner. The **Lights On entrance**: dark at your
-feet, a paper lantern comes down on a string and catches, and your shadow
-is there a moment before you are; three small grins at the light's edge
-fade out.
+lantern lit at the top corner.
+
+The four new prizes (chosen by the owner on 21 Dec, as LEAD relayed on issue
+#320) are designed and built by their own sessions: Inkpurr's knockout finish (looks only, the same for
+whichever champion you play), the stickers, the note and the small Keeper.
 
 Each is paid once per account, ever. A replay pays what a bot match pays
 (25 XP) and can add stars; the Encores pay no coins and ring the stamp.

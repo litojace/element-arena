@@ -115,12 +115,32 @@ title **The Twins' Bestie**. A note at a row's end names what it waits for:
       { kind: "kos-within", kos: 2, seconds: 3 }],
     after: ["c7-t4"], encore: "hard", firstClear: STAGE, since: SINCE }, // G7
 ], chests: [
-  { stars: 6, reward: { coins: 60 } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "c7-stickers", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "coilworks-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
-  { stars: 24, reward: { coins: 200, items: [{ id: "snap-together-entrance", since: SINCE }] } },
+  { stars: 24, reward: { coins: 200, items: [{ id: "storm-twins-knockout", since: SINCE }] } },
+], friends: [
+  { champion: "coilemur", deed: 1, stage: "c7-t8" },
+  { champion: "coilemur", deed: 2, stage: "c7-t6" },
+  { champion: "voltkit", deed: 1, stage: "c7-t8" },
+  { champion: "voltkit", deed: 2, stage: "c7-t5" },
 ] }
 ```
+
+**Placeholder ids:** `c7-stickers` and `storm-twins-knockout` stand in until the
+sessions building those prizes name them (issue #320). `KEEPER` also gives
+the note TI, whose row is the note session's. The small Storm Twins, tied by their ribbon in your den
+need no row: it is read from the chapter's `keeper` and `finale`.
+
+**Friendship** (`StoryChapter.friends`, in #1552, not on main yet). Hearts 1
+and 2; the third is any Keeper beaten **as** that champion and needs no row:
+
+| Champion | Deed | Stage | Why this one                                         |
+| -------- | ---- | ----- | ---------------------------------------------------- |
+| Coilemur | 1    | T8    | the Keeper, with it beside you                       |
+| Coilemur | 2    | T6    | beside you for the lesson: two captains, one moment  |
+| Voltkit  | 1    | T8    | the Keeper, with it beside you                       |
+| Voltkit  | 2    | T5    | beside you, free of the tail "for two whole minutes" |
 
 The trail: t1 → t2 → t4 → t5 → t6 → t7 → t8.
 
@@ -1047,7 +1067,7 @@ split layout (04-systems.md, section 4). Nothing else is new.
 | fuse                                                                                                           | cầu chì                                                                                                                                  | item              |                                                                                                       |
 | Notebook pages: Pairs, The Tram, Catch, Night Shift, Fuses                                                     | (working) Từng Cặp, Tàu Điện, Chụp Sét, Ca Đêm, Cầu Chì                                                                                  | Notebook pages    |                                                                                                       |
 | The Twins' Bestie                                                                                              | (working) Bestie của Song Sinh                                                                                                           | title             | the settled pattern; the twins together                                                               |
-| Snap Together (entrance)                                                                                       | (working) Dính Cái Tách                                                                                                                  | entrance          | the chapter's joke                                                                                    |
+| The Twins' knockout finish                                                                                     | (working) Cú chốt kiểu Song Sinh                                                                                                         | item              | the session that builds the finishes names it; never a word for killing                               |
 | Coilworks (frame)                                                                                              | (working) Cuộn Dây                                                                                                                       | frame             |                                                                                                       |
 | One Beat (the phase)                                                                                           | Cùng Một Nhịp                                                                                                                            | phase name        | 02-chapters.md's name since `9f220ac`; not "In Sync", a raid trait                                    |
 | Out of Sync (the Twins' bars)                                                                                  | Lệch Nhịp                                                                                                                                | status            | on both bars                                                                                          |
@@ -1089,25 +1109,40 @@ split layout (04-systems.md, section 4). Nothing else is new.
 
 From [05-rewards.md](05-rewards.md):
 
-| For                                         | Coins     | Also                                                                                                        |
-| ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
-| First clear of T1, T2, T4–T7 and S2 (seven) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                                    |
-| First clear of T8                           | 150       | 200 XP; 8 shards; the title **The Twins' Bestie** (vi: (working) Bestie của Song Sinh); the chapter's stamp |
-| Star chest, 6 stars                         | 60        |                                                                                                             |
-| Star chest, 12 stars                        | 100       | the **Coilworks frame** (Epic)                                                                              |
-| Star chest, 18 stars                        | 140       | 10 shards                                                                                                   |
-| Star chest, 24 stars                        | 200       | the **Snap Together entrance** (Legendary); the stamp turns gold                                            |
-| **The stage list, everything done**         | **1,000** | 900 XP, 32 shards, a title, a frame, an entrance                                                            |
-| The four side quests (with the region)      | 30 each   | 20 XP each; a Notebook page each                                                                            |
-| All eight fuses (with the region)           | 60        | the page "Fuses"                                                                                            |
-| Friendship: Coilemur and Voltkit            |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                               |
+| For                                         | Coins     | Also                                                                                                                                                                                                                        |
+| ------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First clear of T1, T2, T4–T7 and S2 (seven) | 50 each   | 100 XP each; 2 Void Shards for the champion you won with                                                                                                                                                                    |
+| First clear of T8                           | 150       | 200 XP; 8 shards; the title **The Twins' Bestie** (vi: (working) Bestie của Song Sinh); the chapter's stamp; the note **TI** (vi SI) to sound in the Plaza; the small Storm Twins, tied by their ribbon, move into your den |
+| Star chest, 6 stars                         | 60        | the chapter's **comic stickers**                                                                                                                                                                                            |
+| Star chest, 12 stars                        | 100       | the **Coilworks frame** (Epic)                                                                                                                                                                                              |
+| Star chest, 18 stars                        | 140       | 10 shards                                                                                                                                                                                                                   |
+| Star chest, 24 stars                        | 200       | **the Twins' knockout finish**; the stamp turns gold                                                                                                                                                                        |
+| **The stage list, everything done**         | **1,000** | 900 XP, 32 shards, a title, a frame, stickers, a note, a small Keeper, a knockout finish                                                                                                                                    |
+| The four side quests (with the region)      | 30 each   | 20 XP each; a Notebook page each                                                                                                                                                                                            |
+| All eight fuses (with the region)           | 60        | the page "Fuses"                                                                                                                                                                                                            |
+| Friendship: Coilemur and Voltkit            |           | new Lobby lines, then a comic portrait, then 30 shards each for that champion                                                                                                                                               |
 
-The two items, for whoever draws them: the **Coilworks
+The frame, for whoever draws it: the **Coilworks
 frame** is copper wire wound round riveted steel, one half with a yellow
-charge and one with a blue, meeting at the top in a small plait. The **Snap
-Together entrance**: two halves of you slide in from the two sides, one lit
-yellow and one blue, half a beat apart, and snap into one, and a spark of
-both colors runs round the floor.
+charge and one with a blue, meeting at the top in a small plait.
+
+The four new prizes (chosen by the owner on 21 Dec, as LEAD relayed on issue
+#320) are designed and built by their own sessions: the Twins' knockout finish (looks only, the same for
+whichever champion you play), the stickers, the note and the small Keeper.
+
+**Stickers.** The panels that would make the best ones. Each has to work in
+a chat, cut out, with no story round it, for someone who has never seen the
+panel; the words are the panel's own, cut short where they must be:
+
+| Panel | The picture                                                         | Words (EN)         | Words (VI)       | For                             |
+| ----- | ------------------------------------------------------------------- | ------------------ | ---------------- | ------------------------------- |
+| 3     | Coilemur deadpan, Voltkit stuck to the tip of its tail, upside down | We're not besties. | Bạn thân gì đâu. | to a friend you are always with |
+| 10    | Fizz and Crackle, face to face over the ribbon                      | WE KNOW.           | BIẾT RỒI.        | good advice, too late           |
+| 5     | Crackle, drooping                                                   | …Sigh.             | …Haizz.          | losing to the same trick twice  |
+| 11    | two strikes and a ribbon at its brightest, in one round cut         | DING               | DING             | a perfect double                |
+
+None of the four says who is off-key, or where the wrong note hides: a
+friend who hasn't played the chapter will see them in the chat.
 
 Each is paid once per account, ever. A replay pays what a bot match pays
 (25 XP) and can add stars; the Encores pay no coins and ring the stamp.
