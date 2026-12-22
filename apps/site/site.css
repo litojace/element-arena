@@ -2661,7 +2661,9 @@ a.btn-play:focus-visible::before {
 .stores {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  /* 190 px: Korean's App Store badge, the widest, whole with its clear space
+     (.store-badge). */
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   align-self: center;
 }
 .store {
@@ -2742,6 +2744,22 @@ a.btn-play:focus-visible::before {
   width: 56px;
   height: 56px;
   box-shadow: 4px 4px 0 var(--ink-3);
+}
+/* Apple's official App Store badge, never restyled: 44 px tall (Apple's
+   least is 40) with a quarter of that, 11 px, kept clear on every side
+   (Apple's marketing guidelines). The card's padding clears the rest.
+   Korean's is the widest, 143 px: at 48 px tall it was squeezed into the
+   narrow card of a phone held sideways (844 px). */
+.store-badge {
+  grid-column: 1 / -1;
+  justify-self: start;
+  /* 11 px clear of the icon's shadow above, which falls 4 px. */
+  margin-top: 16px;
+}
+.store-badge img {
+  display: block;
+  width: auto;
+  height: 44px;
 }
 .store-d a {
   color: var(--paper);
@@ -2852,6 +2870,13 @@ a.btn-play:focus-visible::before {
   color: var(--dim);
   font-size: 0.95rem;
 }
+/* Apple's credit line: legal small print, close under the © line, so it adds
+   little to the page (its screenful budget, website.spec.ts). */
+.foot-credit {
+  margin-top: -10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
 @media (min-width: 900px) {
   .foot-in {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -2870,6 +2895,10 @@ a.btn-play:focus-visible::before {
   .foot-in > .copy {
     grid-row: 2;
     grid-column: 1;
+  }
+  .foot-in > .foot-credit {
+    grid-row: 3;
+    grid-column: 1 / -1;
   }
   .foot-langs {
     grid-row: 2;
