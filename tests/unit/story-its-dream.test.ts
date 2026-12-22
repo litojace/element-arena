@@ -297,6 +297,20 @@ describe("Its Dream", () => {
     expect(echoes().every((e) => e.hp > 0)).toBe(true);
   });
 
+  it("clears a folded dream's nightmares before the next one", () => {
+    const { room, wait, hold, runes } = stage();
+    hold();
+    const echoes = () => room.players.filter((p) => p.echo);
+    wait(NIGHTMARES.after + 0.3);
+    expect(echoes()).toHaveLength(3);
+    const folded = room.raid.dream!.id;
+    wait(0.5, padOf(DREAM_RUNES.find((r) => r !== runes()[0])!));
+    expect(room.raid.dream).toBeUndefined();
+    while (!room.raid.dream) wait(TICK);
+    expect(room.raid.dream.id).not.toBe(folded);
+    expect(echoes()).toEqual([]);
+  });
+
   it("sends two in three nightmares after the allies, and the third after anyone", () => {
     const { room, me, allies, wait, hold } = stage();
     hold();

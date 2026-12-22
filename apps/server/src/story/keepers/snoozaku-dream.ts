@@ -25,6 +25,7 @@ import {
 import { ITS_DREAM } from "../../../../../packages/shared/src/story/its-dream.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
 import type { Point } from "../../court-route.js";
+import type { RaidStoryPhase } from "../../raid-story.js";
 import { say, walkTo } from "./ally-moves.js";
 import type { KeeperSeats } from "./keeper.js";
 import { phaseInGoes, type GoContext, type PhaseGo } from "./phase-goes.js";
@@ -94,11 +95,11 @@ function newRunes(count: number, notFirst: Step | undefined): DreamRune[] {
 }
 
 /** The phase for a stage whose player and allies are these fighters. */
-export function itsDream(seats: KeeperSeats) {
+export function itsDream(seats: KeeperSeats): RaidStoryPhase {
   const { playerId, allies, encore } = seats;
   let echoes: RaidEchoes;
   const isAlly = (id: string) => allies.includes(id);
-  return phaseInGoes(seats, {
+  const phase = phaseInGoes(seats, {
     at: ITS_DREAM.at,
     of: ITS_DREAM.runes + 1,
     opens: STORY_LINES.c4TooMany,
@@ -122,6 +123,15 @@ export function itsDream(seats: KeeperSeats) {
       return amount;
     },
   });
+  return {
+    ...phase,
+    step(ctx, dt) {
+      // Between two dreams as well: a folded one's nightmares never lie on
+      // into the next.
+      echoes.step();
+      phase.step(ctx, dt);
+    },
+  };
 }
 
 /** One dream, from its first rune to the mochi. */
@@ -237,7 +247,6 @@ function dreamGo(
       const boss = now.boss;
       if (!boss) return;
       sink(boss, dt);
-      echoes.step();
       if (wokeAt !== undefined) {
         if (room.time < wokeAt + ITS_DREAM.wakes) return;
         now.finish(true);
