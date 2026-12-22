@@ -32,6 +32,23 @@ Picture: `claude/skills-upgrade-b` at f66a612f5.
 - **Tide Needle, Gill Siphon, River Dash:** no change. The siphon's sips come
   every 0.3 s, as its gulps do; the river it leaves behind only lies and dries.
 
+## Glacelle: no change
+
+Picture: `claude/skills-upgrade-b` at 3d2b712fc. Each moment of the new
+picture already has its sound, on time:
+
+- **Rime Shard:** the hit's own sound plays as the shard breaks. A miss breaks
+  in silence, as before: she throws one every 0.33 s.
+- **Black Ice:** `ice-break` cracks as the sheet splits into panes.
+- **Frost Bloom:** `bloom-freeze` cracks as the crystals stand up.
+- **Frost Breath:** the blowing stops with the breath, then `breath-end` fades
+  with the last of the fog.
+
+## The joined clip
+
+`terradon-voltkit-tidefin.mp4` (26.4 s): the four moves that change, each with
+the approved sound, then the new one.
+
 ## Applying the patches
 
 `git am` on `claude/for-1-1-sounds` (checked at 84ba07ef0), in this order:
