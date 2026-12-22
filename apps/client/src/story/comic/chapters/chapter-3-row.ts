@@ -83,7 +83,7 @@ export const CHAPTER_3_ROW: Comic = {
           sounds: [
             {
               text: "tok tok",
-              x: 30,
+              x: 23,
               bottom: 41,
               tilt: -8,
               size: "soft",
