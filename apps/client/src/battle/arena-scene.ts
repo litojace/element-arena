@@ -158,6 +158,7 @@ import {
   CameraSubject,
   FEET_BELOW,
 } from "./camera-subject";
+import { StoryShot } from "../story/story-shot";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -1226,6 +1227,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
+  private storyShot = new StoryShot();
   /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
   private selfDraw = new PredictedDraw(1000 / RULES.tick);
   /** Your next step comes in pushed by a hit: draw the push as a shove. */
@@ -2006,6 +2008,15 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? controlSidesNow()
             : undefined,
         );
+    if (state?.story)
+      view = this.storyShot.view(
+        view,
+        this.scale,
+        state,
+        (id) => this.positions.get(id),
+        delta,
+        reducedMotion,
+      );
     // Your ultimate's punch: in the view itself, so the aim, the name
     // plates and the off-screen arrow follow what the camera shows.
     const sincePunch = this.ultPunch ? feelNow - this.ultPunch.at : Infinity;

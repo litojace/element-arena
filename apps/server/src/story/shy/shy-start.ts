@@ -27,19 +27,20 @@ const LOOK_AHEAD = 24;
 export class ShyStart {
   private doing: ShyStep = "hush";
   private since: number;
-  private readonly began: number;
+  /** The bell: the first moment it is stepped, not the countdown before. */
+  private began?: number;
   private light = 1;
   /** How long you have held still (s). */
   private stillFor = 0;
   private heading: number;
-  private readonly beside = new BesideWalk(S.heel);
+  private readonly beside = new BesideWalk(S.heel, S.swing);
 
   constructor(
     private readonly fawn: Fighter,
     private readonly player: Fighter,
     now: number,
   ) {
-    this.began = this.since = now;
+    this.since = now;
     Object.assign(fawn, S.start);
     Object.assign(player, {
       x: S.start.x,
@@ -65,6 +66,7 @@ export class ShyStart {
 
   /** One tick, at the room's time `now`. */
   step(dt: number, now: number) {
+    if (this.began === undefined) this.began = this.since = now;
     if (this.done || dt <= 0) return;
     const coming = this.comingAt();
     const speed = Math.hypot(this.player.vx, this.player.vy);

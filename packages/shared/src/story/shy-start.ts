@@ -8,8 +8,8 @@
  */
 export const SHY_START = {
   /** It waits in the middle, and you come in below it. */
-  start: { x: 800, y: 380 },
-  apart: 330,
+  start: { x: 800, y: 440 },
+  apart: 270,
   /** You walk towards it from this speed on (px/s): a drift doesn't scare it. */
   notice: 25,
   /** You hold still under this speed (px/s). */
@@ -21,6 +21,8 @@ export const SHY_START = {
   /** Its walk to you (px/s), and where it stops: your heel (px). */
   walk: 150,
   heel: 62,
+  /** It comes round your name plate (walk-beside.ts). */
+  swing: 0.35,
   /** The first wave comes once it has come to you, or by now (s). */
   most: 8,
   /** Its light: gone after walking at it this far (px), back in this long (s). */

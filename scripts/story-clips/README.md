@@ -12,6 +12,8 @@ SCENE=shy LANG_ID=vi OUT=/tmp/clips \
   "Shh") or `tussle` (First Tussle).
 - `LANG_ID`: the game's language (`en`, `vi`, …). `WIDTH`, `HEIGHT`: the
   screen (844×390). `CHAMPION`, `GRAPHICS` (`high`).
+- `EVERY=6` saves only frames 0.2 s apart, as PNGs, and makes no clip: the
+  quick look before filming.
 - `SHOTS=1` keeps every frame's PNG, to look at frames 0.2 s apart (every
   sixth). `<scene>-<lang>.json` has the room's step and where the two stood
   at each frame.

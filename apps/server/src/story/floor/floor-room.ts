@@ -21,7 +21,8 @@ const BODY_KIT = "voltkit";
 
 export class FloorRoom extends storyRoom(SpireArena) {
   private game?: FloorGame;
-  private steppedAt = 0;
+  /** When the game last stepped; unset until the bell. */
+  private steppedAt?: number;
   /** What the stage's end reads, once its game has won it. */
   private endLine?: StoryLine;
 
@@ -54,7 +55,6 @@ export class FloorRoom extends storyRoom(SpireArena) {
       },
     });
     this.story.view = () => this.game?.snapshot() ?? {};
-    this.steppedAt = this.time;
   }
 
   /** A body joins the other side; the fight doesn't wait for it to be ready. */
@@ -82,7 +82,8 @@ export class FloorRoom extends storyRoom(SpireArena) {
   /** The game's rules in place of the Spire's waves and its clock. */
   protected override stepOutcome() {
     if (!this.heroes().length) return this.finish(false);
-    const dt = this.time - this.steppedAt;
+    // The countdown before the bell is not the game's time.
+    const dt = this.time - (this.steppedAt ?? this.time);
     this.steppedAt = this.time;
     this.game?.step(dt);
   }

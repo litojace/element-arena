@@ -7,7 +7,8 @@
  *
  * Options: SCENE (scenes.ts), OUT (folder), LANG_ID (default en), WIDTH and
  * HEIGHT (default 844×390), CHAMPION, GRAPHICS (default high), SHOTS=1 to
- * keep every frame's PNG.
+ * keep every frame's PNG, EVERY=6 to save only frames 0.2 s apart (PNGs,
+ * no clip): the quick look before filming.
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -28,6 +29,7 @@ if (!scene)
   throw new Error(
     `story-clips: no scene "${NAME}" (have: ${Object.keys(SCENES).join(", ")})`,
   );
+const EVERY = Number(process.env.EVERY) || 1;
 const LANG = process.env.LANG_ID ?? "en";
 const OUT = resolve(process.env.OUT ?? "story-clips");
 const VIEW = {
@@ -138,6 +140,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
       (ms) => (window as any).__stepAnimations(ms),
       1000 / FPS,
     );
+    if (f % EVERY) continue;
     writeFileSync(
       join(dir, `${String(f).padStart(4, "0")}.png`),
       await page.screenshot({ animations: "allow" }),
@@ -147,6 +150,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
     join(OUT, `${NAME}-${LANG}.json`),
     JSON.stringify(track, null, 1),
   );
+  if (EVERY > 1) return context.close();
   execFileSync(process.env.FFMPEG ?? "ffmpeg", [
     ...["-y", "-loglevel", "error", "-framerate", String(FPS)],
     ...["-i", join(dir, "%04d.png"), "-c:v", "libx264"],

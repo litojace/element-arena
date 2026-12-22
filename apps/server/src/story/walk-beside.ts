@@ -13,8 +13,15 @@ export class BesideWalk {
   /** The side it comes to: 1 their right, -1 their left. */
   private side = 1;
 
-  /** `off`: how far beside them its place is (px). */
-  constructor(private readonly off: number) {}
+  /**
+   * `off`: how far beside them its place is (px). `swing`: how much wider
+   * it comes while still above or below them, for each px it has to go, so
+   * it rounds their name plate rather than walking through it.
+   */
+  constructor(
+    private readonly off: number,
+    private readonly swing = 0,
+  ) {}
 
   /**
    * Move `at` by at most `by` px towards its place beside `other`; true
@@ -22,7 +29,8 @@ export class BesideWalk {
    * never in a wall.
    */
   step(at: Vec, other: Vec, by: number) {
-    const goal = () => other.x + this.side * this.off;
+    const wide = this.swing * Math.abs(other.y - at.y);
+    const goal = () => other.x + this.side * (this.off + wide);
     if ((at.x - other.x) * this.side < -RULES.radius) this.side = -this.side;
     if (blocked(goal(), other.y)) this.side = -this.side;
     const dx = goal() - at.x,

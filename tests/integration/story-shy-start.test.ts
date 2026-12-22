@@ -88,6 +88,19 @@ describe("Fawnfare in the first seconds of Shh", () => {
     expect(s.shy.done).toBe(true);
   });
 
+  it("counts from the bell, not from the countdown before it", () => {
+    const me = { vx: 0, vy: 0 } as Fighter,
+      fawn = { vx: 0, vy: 0 } as Fighter;
+    const shy = new ShyStart(fawn, me, 0);
+    // The room first steps it 5 s after it was made.
+    shy.step(0, 5);
+    for (let t = DT; t < S.most - 0.1; t += DT) {
+      me.vy = -200;
+      shy.step(DT, 5 + t);
+    }
+    expect(shy.done).toBe(false);
+  });
+
   it("never backs into a wall, cornered or not", () => {
     const s = scene();
     s.run(S.most, 320, () =>
