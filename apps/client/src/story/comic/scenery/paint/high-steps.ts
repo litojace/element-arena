@@ -24,8 +24,8 @@ import {
 } from "./brush";
 import { onFloor, onPicture, type FloorPlane } from "./floor-plane";
 import { onRing, roundJoints, stoneAt, type RoundFloor } from "./round-floor";
-import { blocksAt } from "./peaks-houses";
-import { DUSK, PEAKS, aired, peaksShade, type PeaksLight } from "./peaks-light";
+import { broadStep, headOfStair, type BroadStair } from "./broad-steps";
+import { DUSK, PEAKS, aired, type PeaksLight } from "./peaks-light";
 import { festivalPole } from "./peaks-props";
 import { bench, boulder, obsidian, type Bench } from "./peaks-rock";
 import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
@@ -216,24 +216,19 @@ const SLOPE: readonly Bench[] = [
 
 // ── the Terrace stair ──
 
-/** One step's front: from its left end to its right, its top, its height. */
-const stepAt = (i: number) => {
-  // Nearer steps are taller and wider: i counts up from the ground.
-  const near = 1 / (1 + i * 0.16);
-  const sum = Array.from({ length: i }, (_, j) => 1 / (1 + j * 0.16)).reduce(
-    (a, b) => a + b,
-    0,
-  );
-  return {
-    rise: 56 * near,
-    tread: 30 * near,
-    foot: 832 - sum * 86,
-    half: 500 + near * 330,
-  };
+const STAIR: BroadStair = {
+  x: W / 2,
+  foot: 832,
+  n: 9,
+  rise: 56,
+  tread: 30,
+  half: 500,
+  spread: 330,
+  worn: 380,
+  seed: 881,
 };
-const STEPS = 9;
 /** The top step is level with the cliff's edge: the stair comes out on it. */
-const HEAD = stepAt(STEPS - 1).foot - stepAt(STEPS - 1).rise;
+const HEAD = headOfStair(STAIR);
 
 function stair(c: Ctx, light: PeaksLight) {
   const cliff: Bench = {
@@ -259,7 +254,7 @@ function stair(c: Ctx, light: PeaksLight) {
     const grit = (valueNoise(x / 2.3, y / 1.8, 853) - 0.5) * 0.13;
     return [...aired(light, PEAKS.ash, (n - 0.5) * 0.9 + grit - 0.1), 255];
   });
-  for (let i = STEPS - 1; i >= 0; i--) step(c, i, light);
+  for (let i = STAIR.n - 1; i >= 0; i--) broadStep(c, STAIR, i, light);
   for (const e of [-1, 1] as const) {
     brazierShade(c, W / 2 + e * 950, 846, 360);
     brazier(c, W / 2 + e * 950, 850, 360, 861 + e, light);
@@ -272,67 +267,6 @@ function stair(c: Ctx, light: PeaksLight) {
   for (let i = 0; i < 22; i++)
     boulder(c, r() * W, 850 + r() * 44, 4 + r() * r() * 14, 874 + i, light);
   veil(c, 0, W, 840, H, light.shade, 0, 0.34);
-}
-
-function step(c: Ctx, i: number, light: PeaksLight) {
-  const { rise, tread, foot, half } = stepAt(i);
-  const x0 = W / 2 - half,
-    w = half * 2,
-    top = foot - rise;
-  const back = half - tread * 1.6;
-  const riser = () => {
-    c.beginPath();
-    c.rect(x0, top, w, rise);
-  };
-  riser();
-  grain(c, { x: x0, y: top, w, h: rise }, 1.5, (x, y) => {
-    const v = (y - top) / rise;
-    return [
-      ...blocksAt(
-        x,
-        y - top + i * 400,
-        rise * 1.02,
-        881 + i,
-        -0.1 - v * 0.24,
-        light,
-        0,
-      ),
-      255,
-    ];
-  });
-  riser();
-  ink(c, 2.4, 0.8);
-  const land = () =>
-    trace(c, [
-      [x0, top],
-      [W / 2 - back, top - tread],
-      [W / 2 + back, top - tread],
-      [x0 + w, top],
-    ]);
-  land();
-  grain(c, { x: x0, y: top - tread, w, h: tread }, 1.5, (x, y) => {
-    // Hollowed and paler in the middle, where everyone climbs.
-    const worn = Math.exp(-(((x - W / 2) / 380) ** 2)) * 0.2;
-    const v = (top - y) / tread;
-    const n = fbm(x / 60, y / 6, 890 + i, 4);
-    return [
-      ...aired(
-        light,
-        mix(PEAKS.stone, PEAKS.ash, 0.5),
-        0.22 + worn - v * 0.3 + (n - 0.5) * 0.6,
-      ),
-      255,
-    ];
-  });
-  land();
-  ink(c, 2, 0.7);
-  // The step above throws a little shade on this one's back.
-  peaksShade(
-    c,
-    (g) => g.fillRect(W / 2 - back, top - tread, back * 2, tread * 0.3),
-    0.4,
-    3,
-  );
 }
 
 /** What is left of the Echo Captain: a soap bubble's ring, thinning out. */
