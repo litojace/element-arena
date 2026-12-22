@@ -333,7 +333,7 @@ function steam(g: G, s: Stage, t: number, plain: boolean) {
 export const WIND_UP_KEY: DrawnEntrance = {
   length: LENGTH,
   still: 1.2,
-  reach: { w: 250, h: 144, feet: 0.57 },
+  reach: { w: 250, h: 145, feet: 0.566 },
   draw(
     under,
     x,
