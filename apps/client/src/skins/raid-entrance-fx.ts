@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { easeIn, easeOut, hash, life, pop, span } from "./fx-timing";
 import { sparkle } from "./skin-fx";
 
 /**
@@ -34,6 +35,7 @@ export interface DrawnEntrance {
    * Draw it `t` seconds in. `front`: a layer over the fighter, for what
    * lies on the near half of the ground (a match passes it; elsewhere it is
    * `under`). `flat`: the ground plane's flatness where the caller knows it.
+   * `plain`: Low graphics: the object itself, without its extras.
    */
   draw: (
     under: G,
@@ -43,24 +45,10 @@ export interface DrawnEntrance {
     t: number,
     front?: G,
     flat?: number,
+    plain?: boolean,
   ) => void;
 }
 
-const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
-const span = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
-const easeOut = (k: number) => 1 - (1 - k) ** 3;
-const easeIn = (k: number) => k * k;
-/** A pop with a little overshoot (0 → 1). */
-const pop = (k: number) =>
-  k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
-/** In, held, then out: 0 → 1 → 0 over [a, b] … [c, d]. */
-const life = (t: number, a: number, b: number, c: number, d: number) =>
-  Math.min(span(t, a, b), 1 - span(t, c, d));
-/** The same "random" number every frame for the same n, in [0, 1). */
-const hash = (n: number) => {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 const floorOf = (y: number, sc: number) => y + WORLD_ART.fighterFeet * sc;
 
 /** A jagged bolt from (x0, y0) to (x1, y1), re-forking with `seed`. */

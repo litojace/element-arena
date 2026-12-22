@@ -1,0 +1,198 @@
+import { describe, expect, it } from "vitest";
+import {
+  drawCollectionVictory,
+  playCollectionEntrance,
+} from "../../apps/client/src/skins/collection-fx";
+import {
+  SIGNATURE_ENTRANCES,
+  SIGNATURE_VICTORIES,
+} from "../../apps/client/src/skins/signature";
+import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { recorder } from "./fx-recorder";
+
+/**
+ * Signature effects (docs/signature-effects.md): each entrance and victory
+ * is its own scene (owner, 22 Dec 2026: "rất nhiều hiệu ứng same same na ná
+ * nhau"). These keep the promises a new one could quietly break.
+ */
+type Graphics = Parameters<(typeof SIGNATURE_ENTRANCES)[string]["draw"]>[0];
+interface Scene {
+  id: string;
+  length: number;
+  still: number;
+  /** Draw at `t`: what lies behind the fighter, and what in front. */
+  at: (
+    t: number,
+    plain?: boolean,
+  ) => {
+    under: ReturnType<typeof recorder>;
+    front: ReturnType<typeof recorder>;
+  };
+}
+const asG = (r: ReturnType<typeof recorder>) => r.g as unknown as Graphics;
+const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
+  ([id, d]) => ({
+    id,
+    length: d.length,
+    still: d.still,
+    at: (t, plain) => {
+      const under = recorder(),
+        front = recorder();
+      d.draw(asG(under), 0, 0, 1, t, asG(front), 0.375, plain);
+      return { under, front };
+    },
+  }),
+);
+const victories: Scene[] = Object.entries(SIGNATURE_VICTORIES).map(
+  ([id, d]) => ({
+    id,
+    length: d.length,
+    still: d.still,
+    at: (t, plain) => {
+      const under = recorder();
+      d.draw(asG(under), 0, 0, 1, t, 0.375, plain);
+      return { under, front: recorder() };
+    },
+  }),
+);
+const KINDS = { entrances, victories };
+const ALL = [...entrances, ...victories];
+
+/** The most room each tier may take, so eight at once stay apart. */
+const ROOM = {
+  rare: { w: 140, h: 130 },
+  epic: { w: 240, h: 150 },
+  legendary: { w: 260, h: 160 },
+  mythic: { w: 340, h: 190 },
+};
+/** Drops, sparks and soft edges may pass the room by this much. */
+const SPARE = 1.12;
+
+/** Which cells of a grid round the fighter a scene draws in, over its life. */
+function silhouette(scene: Scene) {
+  const cells = new Set<string>();
+  for (const share of [0.15, 0.3, 0.45, 0.6]) {
+    const { under } = scene.at(scene.length * share);
+    for (const [x, y] of under.points())
+      cells.add(`${share}:${Math.round(x / 12)}:${Math.round(y / 12)}`);
+  }
+  return cells;
+}
+const alike = (a: Set<string>, b: Set<string>) => {
+  const both = [...a].filter((c) => b.has(c)).length;
+  return both / (a.size + b.size - both);
+};
+
+describe("signature effects", () => {
+  it.each(ALL.map((s) => [s.id, s] as const))(
+    "%s keeps to its tier's room, and in front only on the floor",
+    (id, scene) => {
+      const room = ROOM[cosmeticTier(id) as keyof typeof ROOM];
+      expect(room, `${id}: a tier`).toBeTruthy();
+      const under = { minX: 0, maxX: 0, minY: 0 };
+      for (let t = 0; t <= scene.length; t += 0.04) {
+        const s = scene.at(t),
+          b = s.under.bounds(),
+          f = s.front.bounds();
+        under.minX = Math.min(under.minX, b.minX);
+        under.maxX = Math.max(under.maxX, b.maxX);
+        under.minY = Math.min(under.minY, b.minY);
+        // Over a fighter (this one or the next) nothing rises past the feet.
+        if (f.minY < Infinity)
+          expect(f.minY, `${id} in front at ${t.toFixed(2)} s`).toBeGreaterThan(
+            WORLD_ART.fighterFeet - 20,
+          );
+      }
+      expect(under.maxX - under.minX, `${id}: width`).toBeLessThanOrEqual(
+        room.w * SPARE,
+      );
+      expect(
+        WORLD_ART.fighterFeet - under.minY,
+        `${id}: height over the floor`,
+      ).toBeLessThanOrEqual(room.h * SPARE);
+    },
+  );
+
+  it.each(ALL.map((s) => [s.id, s] as const))(
+    "%s is lighter on Low graphics, but still there",
+    (id, scene) => {
+      const full = scene.at(scene.still).under.calls.length,
+        plain = scene.at(scene.still, true).under.calls.length;
+      expect(plain, id).toBeLessThanOrEqual(full);
+      expect(plain, id).toBeGreaterThan(full * 0.35);
+      const busiest = (low: boolean) => {
+        let most = 0;
+        for (let t = 0; t <= scene.length; t += 0.04) {
+          const s = scene.at(t, low);
+          most = Math.max(most, s.under.calls.length + s.front.calls.length);
+        }
+        return most;
+      };
+      expect(busiest(true), id).toBeLessThan(busiest(false));
+    },
+  );
+
+  it.each(ALL.map((s) => [s.id, s] as const))(
+    "%s draws at whatever moment a frame falls",
+    (id, scene) => {
+      for (const plain of [false, true])
+        for (let t = 0; t <= scene.length + 0.05; t += 1 / 480)
+          expect(
+            () => scene.at(t, plain),
+            `${id} at ${t.toFixed(3)} s`,
+          ).not.toThrow();
+    },
+  );
+
+  it("play no particles: the shared bursts and flourishes are not theirs", () => {
+    for (const { id } of entrances) {
+      const emitted: unknown[] = [];
+      expect(playCollectionEntrance((p) => emitted.push(p), id, 0, 0, 1)).toBe(
+        true,
+      );
+      expect(emitted, id).toEqual([]);
+    }
+    for (const { id } of victories) {
+      const emitted: unknown[] = [];
+      for (let t = 0; t < 3; t += 0.05)
+        drawCollectionVictory(
+          asG(recorder()),
+          asG(recorder()),
+          (p) => emitted.push(p),
+          () => true,
+          id,
+          0,
+          0,
+          1,
+          t,
+          0.05,
+          t === 0,
+        );
+      expect(emitted, id).toEqual([]);
+    }
+  });
+
+  it.each(Object.entries(KINDS))("no two %s share a shape", (_kind, scenes) => {
+    const shapes = scenes.map((s) => ({ id: s.id, cells: silhouette(s) }));
+    for (const [i, a] of shapes.entries())
+      for (const b of shapes.slice(i + 1))
+        expect(
+          alike(a.cells, b.cells),
+          `${a.id} and ${b.id} fill the same space the same way`,
+        ).toBeLessThan(0.5);
+  });
+
+  it("would catch two scenes drawn by one recipe", () => {
+    const one = silhouette(entrances[0]);
+    expect(alike(one, silhouette(entrances[0]))).toBe(1);
+    expect(alike(one, silhouette(victories[0]))).toBeLessThan(0.5);
+  });
+
+  it("fades out: nothing is left drawn at its last moment", () => {
+    for (const scene of ALL) {
+      const last = scene.at(scene.length).under;
+      expect(last.strongest(), scene.id).toBeLessThan(0.02);
+    }
+  });
+});

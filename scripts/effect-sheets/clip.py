@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Joins films of one effect (clips.spec.ts) into a before-and-after clip.
+
+  clip.py OUT.mp4 --part "Light court,High=<old>,<new>" --part "Low=,<new>" \
+      --slow <old>,<new>
+
+Each part plays its two films side by side at a phone's own size, with the
+game's sound of the newer one (audio.wav in its folder, from
+scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
+speed, closer and without sound. A part may name one film only.
+"""
+import argparse, json, subprocess, tempfile
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+FPS = 30
+PANEL = (844, 700)  # one side, in the film's own pixels (a phone at 2x)
+BAR = 56
+SLOW = 3
+INK, CREAM, GOLD = (24, 18, 16), (255, 246, 226), (255, 194, 61)
+
+
+def font(size):
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",):
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def panel(film, i, zoom, shift):
+    """Frame i of a film, cropped round its fighter and scaled by zoom."""
+    frames = sorted((film / "frames").glob("*.png"))
+    i = min(i, len(frames) - 1)
+    im = Image.open(frames[i]).convert("RGB")
+    at = json.loads((film / "places.json").read_text())[i]
+    w, h = PANEL[0] / zoom, PANEL[1] / zoom
+    x = at["x"] * 2 + shift[0] - w / 2
+    y = at["y"] * 2 + shift[1] - h * 0.6
+    x = max(0, min(im.width - w, x))
+    y = max(0, min(im.height - h, y))
+    box = tuple(round(v) for v in (x, y, x + w, y + h))
+    out = im.crop(box)
+    return out if zoom == 1 else out.resize(PANEL, Image.LANCZOS)
+
+
+def write(out_dir, n, films, i, title, zoom, shift):
+    page = Image.new("RGB", (PANEL[0] * 2 + 8, PANEL[1] + BAR), INK)
+    draw = ImageDraw.Draw(page)
+    for side, (film, word) in enumerate(zip(films, ("BEFORE", "AFTER"))):
+        x = side * (PANEL[0] + 8)
+        if film is None:
+            continue
+        page.paste(panel(film, i, zoom, shift), (x, BAR))
+        draw.text((x + 16, 12), word, font=font(28), fill=(CREAM, GOLD)[side])
+        draw.text((x + PANEL[0] - 16, 16), title, font=font(22), fill=CREAM, anchor="ra")
+    page.save(out_dir / f"{n:05d}.png", compress_level=1)
+
+
+def films_of(text):
+    return [Path(p) if p else None for p in text.split(",")]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--part", action="append", default=[], help="title=before,after")
+    ap.add_argument("--slow", help="before,after")
+    ap.add_argument("--zoom", type=float, default=1.7, help="of the slow repeat")
+    ap.add_argument("--shift", default="0,0", help="the crop's move, film pixels")
+    a = ap.parse_args()
+    shift = [float(v) for v in a.shift.split(",")]
+    parts = [(*p.rsplit("=", 1), 1, 1) for p in a.part]
+    if a.slow:
+        parts.append(("Slow", a.slow, SLOW, a.zoom))
+    n, sounds = 0, []
+    with tempfile.TemporaryDirectory(dir=a.out.parent) as tmp:
+        tmp = Path(tmp)
+        for title, films, slow, zoom in parts:
+            films = films_of(films)
+            newest = [f for f in films if f][-1]
+            length = len(list((newest / "frames").glob("*.png")))
+            if slow == 1 and (newest / "audio.wav").exists():
+                sounds.append((newest / "audio.wav", n / FPS, length / FPS))
+            for i in range(length * slow):
+                write(tmp, n, films, i // slow, title, zoom, shift)
+                n += 1
+        seconds = n / FPS
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(tmp / "%05d.png")]
+        for wav, _, _ in sounds:
+            cmd += ["-i", str(wav)]
+        if sounds:
+            lanes = "".join(
+                f"[{k + 1}:a]atrim=0:{d:.3f},afade=t=out:st={d - 0.25:.3f}:d=0.25,adelay={round(s * 1000)}:all=1[a{k}];"
+                for k, (_, s, d) in enumerate(sounds)
+            )
+            mix = "".join(f"[a{k}]" for k in range(len(sounds)))
+            lanes += f"{mix}amix=inputs={len(sounds)}:normalize=0,apad[out]"
+            cmd += ["-filter_complex", lanes, "-map", "0:v", "-map", "[out]", "-c:a", "aac", "-b:a", "160k", "-t", f"{seconds:.3f}"]
+        cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-movflags", "+faststart", str(a.out)]
+        subprocess.run(cmd, check=True)
+    print(f"{a.out}: {seconds:.1f} s, {len(sounds)} parts with sound")
+
+
+if __name__ == "__main__":
+    main()

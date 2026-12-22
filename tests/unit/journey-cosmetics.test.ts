@@ -34,6 +34,7 @@ import {
   drawCollectionAura,
   drawCollectionAuraBase,
   drawCollectionVictory,
+  hasOwnFinale,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 function graphics() {
@@ -71,6 +72,8 @@ it.each(JOURNEY_ITEMS.filter((i) => i.slot === "aura"))(
 it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
   "draws the real $id finale and emits its initial particles only once",
   (item) => {
+    // A scene of its own (docs/signature-effects.md) throws no particles.
+    const opening = hasOwnFinale(item.id) ? 0 : 12;
     const a = graphics(),
       emit = vi.fn();
     expect(
@@ -89,7 +92,8 @@ it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
         true,
       ),
     ).toBe(true);
-    expect(emit).toHaveBeenCalledTimes(12);
+    expect(a.commands.length).toBeGreaterThan(0);
+    expect(emit).toHaveBeenCalledTimes(opening);
     drawCollectionVictory(
       a.g,
       a.g,
@@ -103,7 +107,7 @@ it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
       1 / 60,
       false,
     );
-    expect(emit).toHaveBeenCalledTimes(12);
+    expect(emit).toHaveBeenCalledTimes(opening);
   },
 );
 it("implements the Comet arrival entrance", () => {
