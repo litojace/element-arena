@@ -63,5 +63,16 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.tea": "Trà xong rồi n—",
   "story.ch3.yawn.sentence":
     "Từ đám mây phía bắc, một cái ngáp tràn xuống. Không ai nói hết câu.",
+  "story.keeper.hiding": "{title} · ĐANG TRỐN",
+  "story.line.c3LanternUp": "Duskveil: Đèn treo rồi. Tìm cái bóng đi.",
+  "story.line.c3Gone": "Shadopus: Biến.",
+  "story.line.c3WhichOne": "Inkpurr: Đứa nào—",
+  "story.line.c3WhichOneIs": "Inkpurr: —đứa nào mới—",
+  "story.line.c3Me": "Inkpurr: —là ta?",
+  "story.line.c3YouCarry": "Duskveil: Bạn cầm đi. Phần hù để mình.",
+  "story.line.c3RealOne": "Shadopus: Suỵt. Đứa thật đó.",
+  "story.line.c3Another":
+    "Duskveil: Mình còn cái khác. Lúc nào cũng còn cái khác.",
+  "story.line.c3StepsIn": "Inkpurr bước vào vùng sáng.",
 };
 export default lines;

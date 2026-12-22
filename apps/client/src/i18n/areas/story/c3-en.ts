@@ -1,6 +1,7 @@
 /**
  * Chapter 3's words (docs/story/chapter-3.md on claude/story-design): its
- * comics, panel by panel. A bubble or caption is at most 80
+ * comics, panel by panel, its Keeper's phase and the lines its
+ * fight sends (packages/shared/src/story/lines/c3.ts). A bubble or caption is at most 80
  * characters (en.ts). Its champions' Lobby lines are quips keys, not here.
  */
 export const storyC3 = {
@@ -78,4 +79,16 @@ export const storyC3 = {
   "story.ch3.yawn.tea": "Your tea's ready, de—",
   "story.ch3.yawn.sentence":
     "A yawn rolled in from the clouds to the north. Nobody finished a sentence.",
+  // The Keeper's phase, "Lights On" (keepers/inkpurr.ts).
+  "story.keeper.hiding": "{title} · HIDING",
+  // What T8's fight says (packages/shared/src/story/lines/c3.ts).
+  "story.line.c3LanternUp": "Duskveil: Lantern's up. Look for the shadow.",
+  "story.line.c3Gone": "Shadopus: Gone.",
+  "story.line.c3WhichOne": "Inkpurr: Which one—",
+  "story.line.c3WhichOneIs": "Inkpurr: —which one is—",
+  "story.line.c3Me": "Inkpurr: —me?",
+  "story.line.c3YouCarry": "Duskveil: You carry it. I'll do the scary part.",
+  "story.line.c3RealOne": "Shadopus: Shh. That's the real one.",
+  "story.line.c3Another": "Duskveil: I've got another. I always have another.",
+  "story.line.c3StepsIn": "Inkpurr steps into the light.",
 };

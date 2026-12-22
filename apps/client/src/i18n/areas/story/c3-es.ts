@@ -65,5 +65,15 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.tea": "Tu té está listo, cari—",
   "story.ch3.yawn.sentence":
     "Un bostezo llegó desde las nubes del norte. Nadie terminó su frase.",
+  "story.keeper.hiding": "{title} · SE ESCONDE",
+  "story.line.c3LanternUp": "Duskveil: Farol colgado. Busca la sombra.",
+  "story.line.c3Gone": "Shadopus: Me esfumé.",
+  "story.line.c3WhichOne": "Inkpurr: ¿Cuál—",
+  "story.line.c3WhichOneIs": "Inkpurr: —cuál de todos—",
+  "story.line.c3Me": "Inkpurr: —soy yo?",
+  "story.line.c3YouCarry": "Duskveil: Llévalo tú. De asustar me encargo yo.",
+  "story.line.c3RealOne": "Shadopus: Shh. Ese es el real.",
+  "story.line.c3Another": "Duskveil: Tengo otro. Siempre tengo otro.",
+  "story.line.c3StepsIn": "Inkpurr entra en la luz.",
 };
 export default lines;

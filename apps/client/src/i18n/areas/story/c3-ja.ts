@@ -62,5 +62,16 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.tea": "お茶が入ったよ、お客さ—",
   "story.ch3.yawn.sentence":
     "北の雲からあくびが流れてきた。だれも最後まで言えなかった。",
+  "story.keeper.hiding": "{title} · 隠れ中",
+  "story.line.c3LanternUp": "Duskveil：ランタン、吊るしたよ。影を探して。",
+  "story.line.c3Gone": "Shadopus：ドロン。",
+  "story.line.c3WhichOne": "Inkpurr：どれが—",
+  "story.line.c3WhichOneIs": "Inkpurr：—どれが本物の—",
+  "story.line.c3Me": "Inkpurr：—ぼく？",
+  "story.line.c3YouCarry": "Duskveil：きみが持って。こわがらせる係はやるから。",
+  "story.line.c3RealOne": "Shadopus：しーっ。それ、本物だよ。",
+  "story.line.c3Another":
+    "Duskveil：もう一つあるよ。いつだって、もう一つある。",
+  "story.line.c3StepsIn": "Inkpurrが光の中に入ってきた。",
 };
 export default lines;

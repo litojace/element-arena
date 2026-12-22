@@ -62,5 +62,15 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.tea": "차 다 됐어요, 손니—",
   "story.ch3.yawn.sentence":
     "북쪽 구름에서 하품이 밀려왔어요. 아무도 말을 못 끝냈어요.",
+  "story.keeper.hiding": "{title} · 숨는 중",
+  "story.line.c3LanternUp": "Duskveil: 랜턴 걸었어요. 그림자를 찾아요.",
+  "story.line.c3Gone": "Shadopus: 뿅.",
+  "story.line.c3WhichOne": "Inkpurr: 어느 게—",
+  "story.line.c3WhichOneIs": "Inkpurr: —어느 게 진짜—",
+  "story.line.c3Me": "Inkpurr: —나야?",
+  "story.line.c3YouCarry": "Duskveil: 이거 들어요. 무서운 역할은 제가 할게요.",
+  "story.line.c3RealOne": "Shadopus: 쉿. 그쪽이 진짜예요.",
+  "story.line.c3Another": "Duskveil: 하나 더 있어요. 언제나 하나 더 있어요.",
+  "story.line.c3StepsIn": "Inkpurr가 빛 속으로 걸어 들어와요.",
 };
 export default lines;

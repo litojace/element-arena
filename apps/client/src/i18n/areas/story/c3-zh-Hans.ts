@@ -56,5 +56,15 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.yawn.bo": "哇——",
   "story.ch3.yawn.tea": "茶泡好了，亲——",
   "story.ch3.yawn.sentence": "北边的云里滚来一个哈欠。谁都没能把话说完。",
+  "story.keeper.hiding": "{title} · 躲藏中",
+  "story.line.c3LanternUp": "Duskveil：灯笼挂好了。找影子。",
+  "story.line.c3Gone": "Shadopus：不见咯。",
+  "story.line.c3WhichOne": "Inkpurr：哪个——",
+  "story.line.c3WhichOneIs": "Inkpurr：——哪个才是——",
+  "story.line.c3Me": "Inkpurr：——我？",
+  "story.line.c3YouCarry": "Duskveil：你来拿。吓人的部分交给我。",
+  "story.line.c3RealOne": "Shadopus：嘘。那个是真身。",
+  "story.line.c3Another": "Duskveil：我还有一盏。我总会再有一盏。",
+  "story.line.c3StepsIn": "Inkpurr 走进了光里。",
 };
 export default lines;
