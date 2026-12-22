@@ -3,10 +3,32 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import { TAU, hash, type G } from "../../fx-kits";
 import { PRISM } from "../../ultimate-fx/crystal";
-import { leaf, type Pt } from "../../ultimate-fx/solids";
+import { type Pt } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
 import { prismBar } from "./prism-bar";
 import { facetTones, splinters } from "./splinters";
+
+/** Light thins out over its last fifth: [from, to, how strong]. */
+const THINS = [
+  [0, 0.8, 1],
+  [0.8, 0.86, 0.72],
+  [0.86, 0.93, 0.42],
+  [0.93, 1, 0.16],
+] as const;
+
+/** A band of one colour, `edge(k, side)` its two sides from 0 near to 1 far. */
+function ray(
+  g: G,
+  edge: (k: number, side: 0 | 1) => Pt,
+  hue: number,
+  alpha: number,
+) {
+  for (const [near, end, strength] of THINS)
+    g.fillStyle(hue, strength * alpha).fillPoints(
+      [edge(near, 0), edge(end, 0), edge(end, 1), edge(near, 1)],
+      true,
+    );
+}
 
 /** Fans of light let out where it breaks, and one colour's width (radians). */
 const FANS = 3,
@@ -32,14 +54,15 @@ function fly(g: G, pr: Projectile, now: number) {
     .fillEllipse(pr.x, pr.y + 22, r * 1.9, r * 0.6);
   PRISM.forEach((hue, i) => {
     const off = i - 1;
-    leaf(
+    ray(
       fx.floorSolid,
-      {
-        x: pr.x - dx * long - dy * off * 13,
-        y: pr.y + 14 - dy * long + dx * off * 13,
+      (k, side) => {
+        const out = off * (2 + 11 * k) + (side - 0.5) * (4 + 7 * k);
+        return {
+          x: pr.x - dx * long * k - dy * out,
+          y: pr.y + 14 - dy * long * k + dx * out,
+        };
       },
-      { x: pr.x - dy * off * 2, y: pr.y + 14 + dx * off * 2 },
-      6,
       hue,
       0.75 * smoothstep(0, 40, flown),
     );
@@ -69,24 +92,15 @@ function spectrum(g: G, at: Pt, far: number, turn: number, alpha: number) {
       from =
         turn + (Math.floor(i / PRISM.length) / FANS) * TAU + band * BEAM_WIDE,
       long = far * (band === 1 ? 1 : 0.84),
-      spot = (way: number, k: number): Pt => ({
-        x: at.x + Math.cos(way) * long * k,
-        y: at.y + Math.sin(way) * long * k * 0.66,
-      });
-    for (const [near, end, strength] of [
-      [0.06, 0.45, 1],
-      [0.45, 0.75, 0.72],
-      [0.75, 1, 0.4],
-    ])
-      g.fillStyle(PRISM[band], strength * alpha).fillPoints(
-        [
-          spot(from, near),
-          spot(from, end),
-          spot(from + BEAM_WIDE, end),
-          spot(from + BEAM_WIDE, near),
-        ],
-        true,
-      );
+      spot = (k: number, side: 0 | 1): Pt => {
+        const way = from + side * BEAM_WIDE,
+          r = long * (0.06 + 0.94 * k);
+        return {
+          x: at.x + Math.cos(way) * r,
+          y: at.y + Math.sin(way) * r * 0.66,
+        };
+      };
+    ray(g, spot, PRISM[band], alpha);
   }
 }
 
