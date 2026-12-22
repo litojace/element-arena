@@ -20,7 +20,9 @@ import {
   LAYER_DEPTH,
   type Backdrop,
   type LayerName,
+  type SceneLight,
 } from "./backdrops/backdrop";
+import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
 import type { PaintedPose } from "./comic-actors";
 import { el, placedFigure } from "./panel-nodes";
@@ -46,6 +48,8 @@ export interface PanelCast {
   prop?: PropPicture;
 }
 
+/** Lights that fall on the cast alone: their scenes are painted in them. */
+const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
 /** The shadow under a figure, in shares of its height (story.css .sc-shade). */
 const SHADE_WIDTH = 0.45,
   SHADE_HEIGHT = 0.09;
@@ -91,6 +95,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   }
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
+    if (place.light === "lanterns" && !a.silhouette)
+      lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
@@ -261,7 +267,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
-  if (light && light !== "moon") shot.append(el("div", "sc-light"));
+  if (light && !LIGHTS_CAST.has(light)) shot.append(el("div", "sc-light"));
   if (place.lamp) {
     figure.classList.add("is-dark");
     shot.append(lampNode(place, place.lamp));

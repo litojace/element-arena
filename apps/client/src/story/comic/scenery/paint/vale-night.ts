@@ -3,7 +3,7 @@
  * painting, thing for thing, under a moon where its sun stood (in the west,
  * out of the frame, so every shade still falls the right way), with the
  * Coliseum's gate open and lamps lit in it and in Pillarfoot. In the sky
- * hang the seven Keepers' colours, each a band that stops short of closing.
+ * hang the seven Keepers' colours, seven bands that don't quite meet.
  *
  * - `vale-night-far`: the sky, the range, the mesas, the Coliseum, opaque;
  * - `vale-night-mid`: the hills, the road, the pines, where the cast stands;
@@ -74,49 +74,93 @@ function sky(c: Ctx) {
 }
 
 /**
- * The seven bands: arches one inside another over the Coliseum, DO's the
- * widest, each soft as an aurora and each open at its crown. The two ends
- * of a band never meet.
+ * The seven bands: curtains of light that flow in from both sides toward one
+ * place over the Coliseum, each fading out before it gets there, so no two
+ * of them ever quite meet. By note, DO first: where each begins and stops
+ * (parts of the width) and how high (px), how far it sways, how many times,
+ * from where in its sway, and how tall its light hangs.
  */
-const BANDS = {
-  /** The outermost, and how much smaller each one inside it is (px). */
-  outer: { x: 1330, y: 492 },
-  step: { x: 122, y: 41 },
-  wide: 0.044,
-  /** How far each side of its crown a band stops (radians), by note. */
-  gap: [0.2, 0.32, 0.24, 0.38, 0.26, 0.34, 0.42],
-};
+interface Band {
+  x: readonly [from: number, to: number];
+  y: readonly [from: number, to: number];
+  sway: number;
+  waves: number;
+  phase: number;
+  tall: number;
+}
+const BANDS: readonly Band[] = [
+  { x: [0.02, 0.47], y: [262, 92], sway: 20, waves: 1.3, phase: 0.2, tall: 74 },
+  {
+    x: [0.13, 0.495],
+    y: [330, 168],
+    sway: 17,
+    waves: 1.6,
+    phase: 3.3,
+    tall: 58,
+  },
+  {
+    x: [-0.02, 0.41],
+    y: [150, 38],
+    sway: 18,
+    waves: 1.5,
+    phase: 1.7,
+    tall: 66,
+  },
+  { x: [1.03, 0.65], y: [126, 26], sway: 16, waves: 1.4, phase: 0.4, tall: 60 },
+  { x: [1, 0.585], y: [228, 66], sway: 22, waves: 1.2, phase: 2.6, tall: 78 },
+  {
+    x: [0.93, 0.56],
+    y: [318, 142],
+    sway: 19,
+    waves: 1.5,
+    phase: 4.4,
+    tall: 64,
+  },
+  { x: [0.27, 0.5], y: [352, 236], sway: 12, waves: 1.2, phase: 5.2, tall: 46 },
+];
 const bandColours = OCTAVE_NOTES.map(({ keeper }) =>
   hex(RAID_BOSSES[keeper].color),
 );
+const smooth = (k: number) => {
+  const q = clamp01(k);
+  return q * q * (3 - 2 * q);
+};
+
+/** How brightly band `i` shines at (x, y), 0 to 1. */
+function shines(i: number, x: number, y: number) {
+  const { x: ends, y: high, sway, waves, phase, tall } = BANDS[i];
+  const k = (x / W - ends[0]) / (ends[1] - ends[0]);
+  if (k <= 0 || k >= 1) return 0;
+  const foot =
+    high[0] +
+    (high[1] - high[0]) * smooth(k) +
+    Math.sin(k * waves * Math.PI * 2 + phase) * sway +
+    (fbm(x / 190, i * 7, 811, 3) - 0.5) * 34;
+  const up = foot - y;
+  // Its foot is its clearest line; it thins upward, in soft rays.
+  const ray = 0.45 + 1.1 * fbm(x / 22 + up / 90, i * 5, 812, 3);
+  const hangs =
+    up < 0 ? Math.exp(-((up / 13) ** 2)) : Math.exp(-up / (tall * ray));
+  return hangs * smooth(k / 0.4) * smooth((1 - k) / 0.5);
+}
 
 function bands(c: Ctx) {
-  const cx = COLISEUM_X * W,
-    cy = HY + 6;
   onLayer(c, (s) =>
     texture(s, 0, 0, W, HY + 6, 2, (x, y) => {
-      const wave = (fbm(x / 340, y / 210, 811, 3) - 0.5) * 0.045;
-      const u = (x - cx) / BANDS.outer.x,
-        v = (cy - y) / BANDS.outer.y;
-      for (let i = 0; i < bandColours.length; i++) {
-        const kx = 1 - (i * BANDS.step.x) / BANDS.outer.x,
-          ky = 1 - (i * BANDS.step.y) / BANDS.outer.y;
-        const at = Math.hypot(u / kx, v / ky) + wave;
-        const across = Math.abs(at - 1) / (BANDS.wide / Math.min(kx, ky));
-        if (across >= 1) continue;
-        // Its open crown, each end fading off into the dark.
-        const lean = Math.abs(Math.atan2(u / kx, v / ky));
-        const open = clamp01((lean - BANDS.gap[i]) / 0.2);
-        // Curtains: threads of light along it, thinner toward the ground.
-        const thread = 0.62 + 0.75 * (fbm(x / 26, y / 300, 812 + i, 2) - 0.3);
-        const low = clamp01((v / ky) * 5);
-        const a = (1 - across ** 2) * open * thread * low;
-        return [
-          ...mix(bandColours[i], NIGHT.moon, 0.12),
-          255 * 0.6 * clamp01(a),
-        ] as [number, number, number, number];
+      let lit = 0;
+      const sum = [0, 0, 0];
+      for (let i = 0; i < BANDS.length; i++) {
+        const a = shines(i, x, y);
+        if (a < 0.004) continue;
+        lit += a;
+        bandColours[i].forEach((v, k) => (sum[k] += v * a));
       }
-      return [0, 0, 0, 0];
+      if (!lit) return [0, 0, 0, 0];
+      const col = sum.map((v) => v / lit) as unknown as RGB;
+      return [
+        ...mix(col, NIGHT.moon, 0.1),
+        255 * 0.72 * (1 - Math.exp(-lit * 1.25)),
+      ] as [number, number, number, number];
     }),
   );
 }

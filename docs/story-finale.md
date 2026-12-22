@@ -96,3 +96,33 @@ atlases when enlarged (WebP is lossy), and how a real older phone takes it
 - **A thrown shadow** (`story/comic/panel-shades.ts`) starts under the feet,
   darkest there, and leans away from the place's lamp. A pose whose feet
   are not under its middle says so with `shade.aside`.
+
+## The opening by lamplight
+
+The opening's night scenes have `light: "lanterns"` (`backdrops/vale.ts`):
+the hunt's lamps, on the left, light the cast. `story/comic/cast-light.ts`
+lays it on the figures' own pixels, a still's once and a playing panel's in
+each frame: a thin night shade, warmth that thins across the panel, and a
+warm edge on the lamps' side. In the sky, the seven Keepers' colours are the
+script's "seven bands that don't quite meet" (`paint/vale-night.ts`).
+
+Panel 1 has Terradon itself where chapter 1's first shot had its boulder, its
+back to us, its sprout up. Pangrove's sprout, bent over double, is a drawing
+of its own (`cast/bent-sprout.ts`), seen from the side.
+
+No picture file of the finale has a champion painted into it: all of them are
+drawn from the game's rigs, so a champion's new body changes them by itself.
+
+## Tests that fail on this branch and aren't the finale's
+
+Ten unit tests came in failing with chapter 2's merge (they fail the same at
+fd33101a4, 22 Dec): its trails and shallows need painting again once chapter
+2 is on main.
+
+- `story-trail-paint.test.ts`, "the story trails' painted pictures" (4): are
+  of the painters, layout and chapters as they are now; puts every stop of
+  every chapter in a scene of its own place; ships a far layer and a ground
+  for every chapter, and nothing else; show the stops each trail has now.
+- `story-scenery.test.ts`, "is of its painters as they are now" (6):
+  shallows, shallows-dock, shallows-dusk, shallows-evening, shallows-marsh,
+  shallows-wreck.

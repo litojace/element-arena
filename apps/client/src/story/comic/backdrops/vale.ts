@@ -50,7 +50,7 @@ export const VALE_BACKDROPS = {
       near: [{ picture: "vale-night-near", anchor: "left", motion: "sway" }],
     },
     ground: "painted",
-    light: "moon",
+    light: "lanterns",
   },
   "vale-night-close": {
     layers: {
@@ -63,6 +63,6 @@ export const VALE_BACKDROPS = {
       ],
     },
     ground: "painted",
-    light: "moon",
+    light: "lanterns",
   },
 } satisfies Record<string, Backdrop>;

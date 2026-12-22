@@ -34,7 +34,7 @@ const lines: Lines<typeof story> = {
   "story.rule.noUltimate": "Aquí no hay definitivas.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
-  "story.result.kickerFinale": "Historia · Final · {stage}",
+  "story.result.kickerFinale": "Historia · El final · {stage}",
   "story.stage.main": "Fase {n}",
   "story.stage.side": "Fase extra {n}",
   "story.stage.encore": "{stage} · Encore",

@@ -41,6 +41,7 @@ import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
+import { CastLight } from "./cast-light";
 import { aimShade } from "./panel-shades";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
@@ -78,6 +79,18 @@ interface Playing {
   watch: ResizeObserver;
   /** Reduce motion: poses change, nothing walks, slides or rises. */
   still: boolean;
+  /** The lamps' light on its cast, in a scene that has them. */
+  light?: CastLight;
+}
+
+/** How a panel plays (ComicRigGame.play). */
+interface PlayHow {
+  /** Reduce motion: poses change, nothing walks or rises. */
+  still?: boolean;
+  /** How far into the panel it opens, ms. */
+  from?: number;
+  /** Its cast is lit by the scene's lanterns (cast-light.ts). */
+  lanterns?: boolean;
 }
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
@@ -172,6 +185,7 @@ export class ComicRigGame {
       thingsInHand(unique),
     ]);
     phaserGame.loop.sleep();
+    phaserGame.events.on(Phaser.Core.Events.POST_RENDER, () => game?.lit());
     game = new ComicRigGame(
       Phaser,
       phaserGame,
@@ -235,15 +249,15 @@ export class ComicRigGame {
   /**
    * Play a panel: the canvas goes into `host` (the panel's camera layer,
    * story.css) at its size, and the cast moves from now. `closest`: as near
-   * as the panel's camera comes. `from`: how far into the panel it opens, ms. `shown` runs once the first frame is
-   * drawn, so the panel can hide its stills.
+   * as the panel's camera comes. `shown` runs once the first frame is drawn,
+   * so the panel can hide its stills.
    */
   play(
     host: HTMLElement,
     cast: LiveActor[],
     closest: number,
     shown: () => void,
-    { still = false, from = 0 } = {},
+    { still = false, from = 0, lanterns = false }: PlayHow = {},
   ) {
     this.stop();
     const { game } = this;
@@ -264,6 +278,7 @@ export class ComicRigGame {
       closest,
       watch: new ResizeObserver(() => this.fit()),
       still,
+      light: lanterns ? new CastLight() : undefined,
     };
     this.playing = playing;
     game.canvas.classList.add("sc-live");
@@ -380,6 +395,15 @@ export class ComicRigGame {
     }
   }
 
+  /** The frame just drawn, lit as its scene is. */
+  private lit() {
+    const p = this.playing;
+    if (!p?.light) return;
+    const { canvas } = this.game;
+    const g = canvas.getContext("2d");
+    if (g) p.light.lay(g, { from: 0, to: 1, height: canvas.height });
+  }
+
   /**
    * Finish the playing panel's motion at once (a tap while it plays): its
    * cast stands where it ends, with no beat left to play.
@@ -397,6 +421,7 @@ export class ComicRigGame {
     if (!p) return;
     this.playing = undefined;
     p.watch.disconnect();
+    p.light?.destroy();
     for (const c of p.cast) {
       c.rig.destroy();
       c.whole?.destroy();

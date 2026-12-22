@@ -39,7 +39,7 @@ const lines: Lines<typeof storyFinale> = {
     "Thung Lũng Len Đá. Vẫn con đường đó. Mà đông chân hơn hẳn.",
   "story.finale.sneaking": "IM LẶNG HẾT COI! ĐANG ĐI RÓN RÉN MÀ!",
   "story.finale.quietest": "Ở đây mình im nhất rồi đó! Hỏi ai cũng vậy!",
-  "story.finale.roadAgain": "Cụ Terradon. Cụ lại nằm chắn đường nữa kìa.",
+  "story.finale.roadAgain": "Cụ Terradon. Cụ lại chắn đường nữa kìa.",
   "story.finale.likeThisSpot":
     "Mình khoái chỗ này. Ấm. Lại có tiếng ngân ru ngủ nữa.",
   "story.finale.pointsDown": "Cái mầm của mình giờ chỉ thẳng xuống đất nè.",

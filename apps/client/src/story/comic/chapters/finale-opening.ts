@@ -81,11 +81,15 @@ export const FINALE_OPENING: Comic = {
           ms: 6000,
           cues: [{ at: 300, cue: "hum", volume: 1.3, semitones: -1 }],
           camera: { ...FIRST.camera!, ms: 5000 },
-          props: [
-            { picture: "vale-night-boulder", spot: FIRST.props![0].spot },
-          ],
           actors: [
             ...crowd,
+            {
+              // Where the first shot had its boulder: it always was one.
+              who: "terradon",
+              pose: "sit",
+              facing: "up",
+              spot: { x: FIRST.props![0].spot.x, bottom: 17, height: 34 },
+            },
             {
               who: "cindrake",
               pose: "idle",
@@ -190,10 +194,11 @@ export const FINALE_OPENING: Comic = {
             {
               who: "pangrove",
               pose: "idle",
+              facing: "left",
               noShadow: true,
               // Straight down, and it can't look away from it.
               crest: { lean: 0.1, tugs: [4300, 7800], bent: true },
-              spot: { x: 82, bottom: -5, height: 60 },
+              spot: { x: 84, bottom: -10, height: 58 },
             },
             {
               who: "you",

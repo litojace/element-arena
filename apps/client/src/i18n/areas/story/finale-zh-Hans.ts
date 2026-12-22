@@ -37,7 +37,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.sameRoad": "石绒谷。还是这条路，脚却多了好多。",
   "story.finale.sneaking": "都给我安静！我们在偷偷潜行呢！",
   "story.finale.quietest": "这儿最安静的就是我！不信你问！",
-  "story.finale.roadAgain": "Terradon，你又躺在路中间了。",
+  "story.finale.roadAgain": "Terradon，你又挡在路中间了。",
   "story.finale.likeThisSpot": "我喜欢这儿。暖和，还有共鸣哄我睡。",
   "story.finale.pointsDown": "我的小芽现在直直指着地下。",
   "story.finale.maybeMind": "我是说过别管它。……还是管管吧。",

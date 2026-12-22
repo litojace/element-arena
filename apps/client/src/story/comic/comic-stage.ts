@@ -20,7 +20,7 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { ComicRigGame } from "./comic-rig-game";
-import type { ComicBackdrop } from "./backdrops";
+import { BACKDROPS, type ComicBackdrop } from "./backdrops";
 import {
   fillLayer,
   layerPieces,
@@ -211,7 +211,7 @@ export class ComicStage {
       cast,
       how.still ? to.zoom : Math.max(from.zoom, to.zoom),
       () => node.classList.add("is-live"),
-      how,
+      { ...how, lanterns: BACKDROPS[panel.backdrop].light === "lanterns" },
     );
     return true;
   }
