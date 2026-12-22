@@ -34,8 +34,8 @@ export class RaidAudio {
 
   constructor(
     private game: GameAudio,
-    /** Hold the mix down under a warning (audio.ts `duck`). */
-    private onWarning: () => void,
+    /** Hold the mix down under a warning, whose blow is `left` seconds away. */
+    private onWarning: (left: number) => void,
   ) {}
 
   /** This raid's boss sounds from its recordings: its old cues are silent. */
@@ -141,7 +141,7 @@ export class RaidAudio {
       const voice = play(name, attack?.warning, { fit: cue.left, priority: 3 });
       if (!voice) return;
       this.warnings.set(cue.key, voice);
-      this.onWarning();
+      this.onWarning(cue.left);
     } else if (cue.what === "run") {
       this.run = play(name, attack?.run, {});
     } else play(name, attack?.hit, { nth: cue.nth });

@@ -140,6 +140,8 @@ function whole(battle: Battle, seed: number, seconds: number) {
       Object.assign(me, { x: x - 170, y: y + 90, jumpUntil: 0, dashUntil: 0 });
     }
     tick();
+    // The quiet after a round is not the fight's mix.
+    if (arena.phase !== "playing") break;
     snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
   }
   return { snaps, arena };

@@ -31,9 +31,14 @@ purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
   `bosses/` naming its attacks' `warning`, `hit` and `run`, and a line in
   `bosses/index.ts`. A warning is played a little slower or faster (0.8 to
   1.25 times) so it ends on the blow, however long the raid gives.
-- **Ducking.** A warning holds the skills 5 dB and small sounds 7 dB down for
-  0.7 s; a hit on you holds small sounds 6 dB down for 0.12 s; an ultimate,
-  5 dB for 0.9 s. Nothing is made louder.
+- **Ducking.** A warning holds small sounds 7 dB down for 0.7 s, and the
+  skills 5 dB down until its blow; a hit on you holds the skills 5 dB and
+  small sounds 6 dB down for 0.15 s; an ultimate, small sounds 5 dB for
+  0.9 s. Nothing is made louder. Each sound is ducked in one place: a skill
+  under another skill in `skill-audio/make-room.ts`, all else in `mix-bus.ts`.
+- **A warning calls first** (`boss_sheet.py`): its first 0.4 s are as loud as
+  it ever is, the rest lies 5 dB under, so it is noticed at once and does not
+  cover the blow. Its beats and pitch still say how near the blow is.
 
 To hear and measure it (each needs `PW_CHROMIUM`):
 
@@ -65,6 +70,29 @@ their sounds are made. Ascendant bosses are not made yet.
 - `scripts/sounds/game_sheets/warning_shapes.py` holds the shapes every boss
   shares; a boss's own file gives them its material.
 - Scenes: `scenes.ts snoozaku`, `twins`, `captain-1` to `captain-7`.
+
+## What must be heard, in a crowded fight (22 Dec)
+
+How often each stands out over the median of the 0.5 s before it, today and
+with all the new sounds (skills too). `scenes.ts` stages the fights,
+`moments.ts` says when, `compare.py` measures.
+
+| Nine raids of 50 s, four raiders, 97 warnings | Today | New |
+| --------------------------------------------- | ----- | --- |
+| A boss's warning, by 6 dB                     | 68%   | 77% |
+| A hit on you, by 6 dB (19 of them)            | 87%   | 82% |
+| A hit you land, by 3 dB                       | 82%   | 73% |
+
+The last is on purpose: today a hit you land is 3 dB louder than one you
+take, now it is 4 dB quieter. The raid's median is 2 dB under today's.
+
+| Three rounds of 2v2       | Today | New  |
+| ------------------------- | ----- | ---- |
+| A hit on you, by 6 dB     | 61%   | 76%  |
+| A hit you land, by 3 dB   | 95%   | 95%  |
+| Median level              |       | +1.1 |
+| Quietest quarter          |       | +3.9 |
+| Jumps over 6 dB that stay |       | 75%  |
 
 ## How it was measured (22 Dec)
 

@@ -142,7 +142,10 @@ export class AudioManager {
   /** The game's other recorded sounds: the fight's, the menus', a boss's. */
   game = new GameAudio((call) => this.playClip(call));
   /** A raid's boss and party, heard from its snapshots. */
-  private raid = new RaidAudio(this.game, () => this.duck("warning"));
+  private raid = new RaidAudio(this.game, (left) => {
+    this.duck("warning");
+    this.duck("untilBlow", left);
+  });
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -748,8 +751,8 @@ export class AudioManager {
     };
   }
   /** Hold the sounds under this one down while it says its piece. */
-  duck(why: keyof typeof DUCKS) {
-    if (this.audible()) this.mix?.duck(DUCKS[why]);
+  duck(why: keyof typeof DUCKS, atMost?: number) {
+    if (this.audible()) this.mix?.duck(DUCKS[why], atMost);
   }
   /** A sound that is not a skill or a hit (dash, ult ready, a button). */
   cue(id: CueId) {
