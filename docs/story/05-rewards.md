@@ -69,7 +69,7 @@ chapter went, and the chests took most of what they paid. Shards rose from
 | The finale                         |                   890 |
 | All collectibles                   |                   150 |
 | **Everything**                     |             **9,300** |
-| of which a first pass of the trail |   about 5,050 (below) |
+| of which a first pass of the trail |   about 5,130 (below) |
 
 XP: 7 × 980 + 600 = **7,460**. Shards: 7 × 32 + 16 = **240** to whichever
 champions you played, and 18 × 30 = **540** from friendship, 30 to each
@@ -104,8 +104,8 @@ A first pass is one clear of each of the eight stages (500) and the 6- and
 estimate for chapter 1 (on main): about 10 minutes of fighting for one win
 of each stage, measured with the Normal bot, plus picking, the comic and
 the results, which are not measured. No other chapter's fights have been
-timed. Seven first passes and the finale's five stages come to about 5,050
-(7 × 660 + 430).
+timed. Seven first passes and the finale's come to about 5,130 (7 × 660 + 510: the
+finale's five first clears, 430, and the 5-star chest they always open, 80).
 
 So a story chapter pays per minute more than a raid's five paid clears
 and six times a match against people, for one sitting, and then never
@@ -190,7 +190,7 @@ replays for, and it can't be farmed: each is a claim row, once.
 | A script that beats Easy bots            | It would earn one account's coins, once, and nothing it can sell. The same script earns 25 XP a match from the menu today                                                                                                                                                                               |
 | Daily missions                           | A story stage is its own match kind: it counts for "play", skill uses and ultimates, never for the bot-win missions ("Beat a Hard bot", 70 coins), so a Hard partner duel or an Encore replayed is not an easy mission (04-systems.md, section 3)                                                       |
 | Golden Hour, bounties, streaks, rank     | None apply: a story stage is a bot match, and those are for matches against people                                                                                                                                                                                                                      |
-| Doing the whole story in a day           | Possible once all chapters are out: about three hours for a first pass (an estimate), about 5,050 coins. It is not abuse (it is playing the game a lot), and it can't be repeated. See "Pacing"                                                                                                         |
+| Doing the whole story in a day           | Possible once all chapters are out: about three hours for a first pass (an estimate), about 5,130 coins. It is not abuse (it is playing the game a lot), and it can't be repeated. See "Pacing"                                                                                                         |
 
 ### Something only it gives
 
@@ -198,7 +198,7 @@ Others see these on your card, in the Plaza and in the Lobby, and none is
 sold:
 
 - seven Bestie titles, **Eighth Note** and **In Tune**;
-- eight chapter stamps on the player card, gold at 24 stars;
+- eight chapter stamps on the player card, gold at 24 stars (the finale's at 15);
 - eight portrait frames and seven Legendary entrances;
 - the **Eighth Note** aura and **Octave** entrance, the story's Mythical
   pieces, on whichever fighter you play;

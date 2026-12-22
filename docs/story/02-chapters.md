@@ -856,6 +856,8 @@ The chapter has one duel (T1): its partner stage is a pair (T6).
 
 ## Finale · Nature and Aura · "The Eighth Note"
 
+In full: [finale.md](finale.md).
+
 vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
 
 - **Region: the Roots** (vi: Miền Rễ). Back to Stonewool Vale, at night,
@@ -874,7 +876,9 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
      about it. Pangrove's sprout points the way.
   2. **Down** (teams, **Glass cannon**, beside Cindrake). Pangrove digs; in
      the tunnel every hit rings twice as loud. Cindrake wants to be first
-     to the wrong note.
+     to the wrong note. The two Echoes at the bottom are the oldest there
+     are, Mossloth's and Terradon's, from the tussle they had the day they
+     met; the comic after stage 3 tells it.
   3. **Shh** (waves, **protect**). The comic before it is the reveal:
      Fawnfare, hooves over its mouth, humming, terrified of the party that
      came to silence it. **The hunters say they were wrong** (the review's
@@ -882,7 +886,8 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
      it" in chapter 4: "…We were wrong. Loudly, too." Tidefin: "All of
      us." Then your reply, one choice only: "▸ I was wrong." Then the
      Echoes the whole season of tussling shook loose come for the humming
-     (Tidelotl was half right). Keep it safe. It follows you.
+     (Tidelotl was half right), the last of them **your own**. Keep it safe,
+     with Cindrake beside you, who came to snuff it. It follows you.
   4. **The Octave** (a medley, under a minute). The seven Keepers arrive
      together and each plays its note once, fast, in order: a Shared Meteor
      you stand under, a bubble you pop, a lantern you catch, a rune you
