@@ -23,6 +23,13 @@ idea: [IDEAS.md](IDEAS.md).
 A victory has no sound of its own, before or after: the clip plays the match's
 song, with the approved new sound set's renderer.
 
-**Fixed on film** (code bc52c9918 onward): Disco's floor lay in front of the
-winner and hid their shadow. The winner now stands in its middle with a shadow,
-and the ball hangs at the right.
+**Fixed on film** (code on `claude/signature-effects`, up to "Level Up: UP! and
+its sparks fade in"):
+
+- Disco's floor lay in front of the winner and hid their shadow. The winner now
+  stands in its middle with a shadow, and the ball hangs at the right.
+- Level Up's "UP!" switched on between two frames. It now fades in over four.
+
+**Flashing, measured** (`tools/flash.py`): the quick changes of light are the winner
+hopping (the same in the "before" films) and things moving past. No effect
+blinks.

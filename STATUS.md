@@ -7,7 +7,7 @@
 | 3 | three seasons' victories, Meteor and Eclipse finales | yes | yes | approved, PR #1583 |
 | 4 | the seven raid keepers' victories | yes | yes, `group4/` | not yet; six passed by LEAD, Crescent Bow redrawn and sent again |
 | 5 | the eight Epic victories | yes | yes, `group5/` | not yet; sent to LEAD |
-| 6 | Portal, Firecracker, Flurry, Wind-up entrances | yes | next | ideas approved by LEAD |
+| 6 | Portal, Firecracker, Flurry, Wind-up, Rainbow entrances | yes | filming again: Flurry and Wind-up redrawn after the first film | ideas approved by LEAD |
 
 **Next:** film 5 and 6 (`tools/g456.sh`, then `tools/build456.sh`); for 4 to 6, effect-budget,
 match-nothing-loads, the cosmetics, Lobby, Plaza and Shop specs; the entrances still to

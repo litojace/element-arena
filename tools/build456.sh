@@ -17,7 +17,8 @@ flowers:Flower Shower:0.95
 level:Level Up:1.0
 globe:Snow Globe:1.0
 cup:Trophy:1.25";;
-6) T="portal:Portal:0.75
+6) T="rainbow:Rainbow:0.9
+portal:Portal:0.75
 cracker:Firecracker:0.85
 flurry:Flurry:0.6
 key:Wind-up:1.2";;
