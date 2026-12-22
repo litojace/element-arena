@@ -120,9 +120,16 @@ export function crystalOf(m: Materials, view: View, mood: Mood): Material {
     return color;
   };
 }
-/** Only the light in its seams, on black: they blaze as it loses its temper. */
+/** How far from the heart its seams burn, and where that starts to fade. */
+const BURNS = { whole: 26, gone: 54 };
+/**
+ * Only the light in its seams, on black: they blaze as it loses its temper,
+ * out from the heart. Kept to the middle of the shell, since a clear sheet
+ * over all of it costs a phone as much as the shell itself.
+ */
 export function seamLight(m: Materials, view: View): Material {
-  const [core, halo] = [m.gold[3], m.gold[2]].map(rgb);
+  const [core, halo] = [m.gold[3], m.gold[2]].map(rgb),
+    heart = view.at(JOINTS.core);
   return ({ p, seen }) => {
     const q = faced(p, view),
       at = woundAt(q),
@@ -130,8 +137,13 @@ export function seamLight(m: Materials, view: View): Material {
       small = smooth(0, 0.7, at.round) * 0.6 + 0.4,
       far = Math.min(at.toSeam, Math.abs(q.x), at.toRib + 1.5) / (6.5 * small),
       round = Math.pow(Math.max(0, 1 - far), 2.2) * 0.5,
+      shown = view.at(p),
+      out = Math.hypot(shown.x - heart.x, shown.y - heart.y),
       // None in the shade underneath: the neck hides most of it there.
-      k = clamp(seen.z * 3) * smooth(-56, -26, p.y);
+      k =
+        clamp(seen.z * 3) *
+        smooth(-56, -26, p.y) *
+        smooth(BURNS.gone, BURNS.whole, out);
     return blend(
       [halo[0] * round * k, halo[1] * round * k, halo[2] * round * k],
       core,
