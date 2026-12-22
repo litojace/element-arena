@@ -227,13 +227,19 @@ function tailTrouble(
 }
 
 export interface Placement {
+  /** How bad the whole of it is: the least is taken. */
+  cost: number;
   bubbles: Bubble[];
   /** By line: its tail alone doesn't say who speaks. */
   unsure: boolean[];
 }
 
 /** A whole start looked at closely, with its tails drawn. */
-export function judge(start: Start, speeches: Speech[], map: PanelMap) {
+export function judge(
+  start: Start,
+  speeches: Speech[],
+  map: PanelMap,
+): Placement {
   const bubbles = start.ways.map(({ body, fit }, i): Bubble => {
     const speech = speeches[i];
     return {

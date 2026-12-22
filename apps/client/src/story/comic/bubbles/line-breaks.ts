@@ -111,7 +111,10 @@ export function breakInto(
     else if (to - from > 1 && SENTENCE_END.test(pieces[to - 2]))
       cost += COST.hanging;
     if (!ends && SENTENCE_END.test(pieces[to])) cost += COST.carried;
-    if (!ends && wide(from, to) < average * 0.6) cost += COST.alone;
+    // (A sentence's first word by itself is one sooner: ¡Por / orden real!)
+    const begins = to - from === 1 && SENTENCE_END.test(pieces[from - 1] ?? "");
+    if (!ends && wide(from, to) < average * (begins ? 1 : 0.6))
+      cost += COST.alone;
     return cost * total;
   };
   let best: { cuts: number[]; sum: number; reach: number } | undefined;

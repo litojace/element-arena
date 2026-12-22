@@ -89,6 +89,11 @@ describe("where a bubble's words break", () => {
       "¡ALTO!",
       "¡Por orden real!",
     ]);
+    expect(broken("¡ALTO! ¡Por orden real!", 3, "es")).toEqual([
+      "¡ALTO!",
+      "¡Por orden",
+      "real!",
+    ]);
   });
 
   it("never starts a Chinese or Japanese line with a closing mark", () => {

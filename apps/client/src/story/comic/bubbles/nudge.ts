@@ -53,15 +53,15 @@ export function nudged(
     aloneCost(body, fit, speeches[i], !speeches[i + 1]?.follows, map);
   /** What joining a line and breaking its words cost, wherever it goes. */
   const always = start.ways.map((way, i) => way.cost - alone(way, i));
-  /** The start's cost and look, its bubbles' own costs known. */
-  const weigh = (ways: readonly Way[]) => {
+  /** The start those ways make, their own costs known. */
+  const startOf = (ways: readonly Way[]): Start => {
     const cost = ways.reduce((sum, way, i) => {
       const before = { ways: ways.slice(0, i), cost: 0 };
       return (
         sum + way.cost + amongCost(way.body, speeches[i], before, speeches)
       );
     }, 0);
-    return judge({ ways, cost }, speeches, map);
+    return { ways, cost };
   };
   /** The same ways with some bubbles moved. */
   const moved = (ways: readonly Way[], lines: number[], x: number, y: number) =>
@@ -84,9 +84,12 @@ export function nudged(
     speeches[i].follows && melts(speeches[i - 1].voice, speeches[i].voice);
   const groups = groupsOf(speeches);
   let ways = start.ways;
-  let best = weigh(ways);
+  let best = judge(startOf(ways), speeches, map);
   const keepBetter = (tried: Way[]) => {
-    const placed = weigh(tried);
+    const next = startOf(tried);
+    // (Its tails only add to that.)
+    if (next.cost >= best.cost) return;
+    const placed = judge(next, speeches, map);
     if (placed.cost >= best.cost - 0.01) return;
     best = placed;
     ways = tried;

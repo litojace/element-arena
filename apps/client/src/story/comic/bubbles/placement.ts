@@ -7,6 +7,7 @@
  * its words can break, the best few dozen starts are kept, and at the end
  * the whole that costs least wins. What places cost: place-costs.ts.
  */
+import type { Broken } from "./line-breaks";
 import { holds, stepAt, type Oval } from "./oval";
 import { nudged } from "./nudge";
 import type { PanelMap } from "./panel-map";
@@ -36,8 +37,15 @@ const CARRY_ON = [-10, 5, 20, 35, 50, 65, 80, 100, 115, 130, 145, 160, 172].map(
 const WORDS_CLEAR = { melted: 4, lapped: 7 };
 /** What words nearer than that cost: only tight by a seam, else half hidden. */
 const CRAMPED = { melted: 12, lapped: 250 };
+/** Px between the places tried first. (The last pass, nudge.ts, finds the
+ *  exact spot.) */
+const ACROSS = 10,
+  DOWN = 6;
 /** Starts kept after each line; more where the next is joined to it. */
 const KEPT = { free: 128, carried: 200 };
+
+/** Of the starts at the end, how many get the last touch (nudge.ts). */
+const FINISHED = 6;
 
 /** Every place on the panel a line could have, the best of each corner. */
 function freeWays(
@@ -55,8 +63,8 @@ function freeWays(
       const cost = aloneCost(body, fit, speech, hasTail, map) + fit.cost;
       ways.push({ body, fit, cost });
     };
-    for (let x = a + edge; x <= map.width - a - edge; x += 8 * unit)
-      for (let y = b + edge; y <= map.height * 0.8; y += 4 * unit) add(x, y);
+    for (let x = a + edge; x <= map.width - a - edge; x += ACROSS * unit)
+      for (let y = b + edge; y <= map.height * 0.8; y += DOWN * unit) add(x, y);
     // (Too big for the panel: in its middle.)
     if (!ways.length) add(map.width / 2, Math.max(b + edge, map.height / 3));
   }
@@ -101,67 +109,94 @@ function differing<T>(
 /** Whether a bubble joined to another comes within `clear` px of its words. */
 function crampsWords(
   over: Oval,
-  { body, fit }: Pick<Way, "body" | "fit">,
-  speech: Speech,
+  body: Oval,
+  { widths }: Broken,
+  { unit, lineHeight }: Speech,
   clear: number,
 ) {
-  const { widths } = fit.words;
   return widths.some((width, i) => {
-    const middle = body.y + (i - (widths.length - 1) / 2) * speech.lineHeight;
+    const middle = body.y + (i - (widths.length - 1) / 2) * lineHeight;
     return [-1, 1].some((side) =>
       [-0.4, 0, 0.4].some((share) =>
         holds(
           over,
           {
             x: body.x + (side * width) / 2,
-            y: middle + share * speech.lineHeight,
+            y: middle + share * lineHeight,
           },
-          clear * speech.unit,
+          clear * unit,
         ),
       ),
     );
   });
 }
 
-/** The ways a line may carry on from the one before, joined to it. */
-function carriedWays(
+/** One way to join a bubble to the one before: how far off, at what cost. */
+interface Joint {
+  fit: Trial;
+  x: number;
+  y: number;
+  cost: number;
+}
+
+/** Every way `speech` may be joined to a bubble shaped as `held`. They are
+ *  the same wherever that one stands. */
+function jointsTo(
+  held: Trial,
+  before: Speech,
   speech: Speech,
-  before: Way & { speech: Speech },
   fits: readonly Trial[],
-  hasTail: boolean,
-  map: PanelMap,
-): Way[] {
-  const melted = melts(before.speech.voice, speech.voice);
-  const join = melted ? "melted" : "lapped";
+): Joint[] {
+  const join = melts(before.voice, speech.voice) ? "melted" : "lapped";
   const clear = WORDS_CLEAR[join];
   // Over a shout, as deep as its spikes, or, for its words' sake, less.
-  const overlaps = melted
-    ? [OVERLAP.melted]
-    : [
-        OVERLAP.lapped + Math.max(0, reachOf(before.speech) - 5),
-        OVERLAP.lapped,
-      ];
+  const overlaps =
+    join === "melted"
+      ? [OVERLAP.melted]
+      : [OVERLAP.lapped + Math.max(0, reachOf(before) - 5), OVERLAP.lapped];
+  const from: Oval = { x: 0, y: 0, a: held.a, b: held.b };
   return fits.flatMap((fit) =>
     CARRY_ON.flatMap((angle) =>
       overlaps.map((overlap, less) => {
-        const at = stepAt(before.body, fit, angle, -overlap * speech.unit);
-        const body = { ...at, a: fit.a, b: fit.b };
+        const { x, y } = stepAt(from, fit, angle, -overlap * speech.unit);
+        const body = { x, y, a: fit.a, b: fit.b };
         // Straight under the other, the two are a stack of boxes.
         const stacked = Math.abs(Math.cos(angle)) < 0.2 ? 6 : 0;
         // (The one on top of a shout keeps its own paper round its words.)
         const cramped =
-          crampsWords(body, before, before.speech, clear) ||
-          (melted && crampsWords(before.body, { body, fit }, speech, clear));
+          crampsWords(body, from, held.words, before, clear) ||
+          (join === "melted" &&
+            crampsWords(from, body, fit.words, speech, clear));
         const cost =
-          aloneCost(body, fit, speech, hasTail, map) +
-          fit.cost +
-          stacked +
-          less * 4 +
-          (cramped ? CRAMPED[join] : 0);
-        return { body, fit, cost };
+          fit.cost + stacked + less * 4 + (cramped ? CRAMPED[join] : 0);
+        return { fit, x, y, cost };
       }),
     ),
   );
+}
+
+/** The ways a line carries on from the one before it, joined to it. */
+function carriedWays(
+  speech: Speech,
+  before: Speech,
+  hasTail: boolean,
+  map: PanelMap,
+): (from: Way) => Way[] {
+  const fits = trialsOf(speech);
+  const known = new Map<Trial, Joint[]>();
+  return ({ body: from, fit: held }) => {
+    let joints = known.get(held);
+    if (!joints)
+      known.set(held, (joints = jointsTo(held, before, speech, fits)));
+    return joints.map(({ fit, x, y, cost }) => {
+      const body = { x: from.x + x, y: from.y + y, a: fit.a, b: fit.b };
+      return {
+        body,
+        fit,
+        cost: aloneCost(body, fit, speech, hasTail, map) + cost,
+      };
+    });
+  };
 }
 
 /** Which starts to go on from: the best, no two nearly the same. */
@@ -183,21 +218,14 @@ export function place(speeches: Speech[], map: PanelMap): Placement {
   speeches.forEach((speech, i) => {
     const carriedOn = !!speeches[i + 1]?.follows;
     const hasTail = !carriedOn;
-    const fits = speech.follows ? trialsOf(speech) : [];
-    const free = speech.follows ? [] : freeWays(speech, hasTail, map);
+    const waysAfter = speech.follows
+      ? carriedWays(speech, speeches[i - 1], hasTail, map)
+      : undefined;
+    const free = waysAfter ? [] : freeWays(speech, hasTail, map);
     const next: Start[] = [];
     for (const start of starts) {
       const before = start.ways.at(-1);
-      const ways =
-        speech.follows && before
-          ? carriedWays(
-              speech,
-              { ...before, speech: speeches[i - 1] },
-              fits,
-              hasTail,
-              map,
-            )
-          : free;
+      const ways = waysAfter && before ? waysAfter(before) : free;
       for (const way of ways)
         next.push({
           ways: [...start.ways, way],
@@ -209,10 +237,12 @@ export function place(speeches: Speech[], map: PanelMap): Placement {
     }
     starts = keepBest(next, carriedOn);
   });
-  let best = { start: starts[0], cost: Infinity };
-  for (const start of starts.slice(0, KEPT.free)) {
-    const { cost } = judge(start, speeches, map);
-    if (cost < best.cost) best = { start, cost };
-  }
-  return nudged(best.start, speeches, map);
+  // (The best before the last touch is often not the best after it.)
+  return starts
+    .slice(0, KEPT.free)
+    .map((start) => ({ start, cost: judge(start, speeches, map).cost }))
+    .sort((p, q) => p.cost - q.cost)
+    .slice(0, FINISHED)
+    .map(({ start }) => nudged(start, speeches, map))
+    .reduce((p, q) => (q.cost < p.cost ? q : p));
 }
