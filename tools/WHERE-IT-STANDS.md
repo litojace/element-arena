@@ -1,9 +1,8 @@
-# Game sounds (not champions' skills): where the work stands, 22 Dec, 10:50 AM PT
+# Game sounds (not champions' skills): where the work stands, 22 Dec, 10:18 AM PT
 
 - **PR #1569** (`claude/game-sounds`, 0832f9a): option C and #1576 (11b80e8) are in. Merge order #1571, #1576, #1569. Before its full run: merge main again (with #1571 and #1576 on it; `WARM_ORDER` becomes `warmOrder()` in audio.ts).
 - **PR #1579** (`claude/court-hazard-sounds`, 56ff8ee): the approved hazards, stacked on #1569; retarget to main after it.
-- **`claude/match-moment-sounds`** (13e16ff, on top of the hazards): round ends, pick-ups, rites, pings, the raid's horn, the Spire's climb. Sheet, code, tests and scenes are written; its tests, typecheck and lint pass, the full suite has not run. PAUSED until the weekly limit resets or the coordinator says so. Nobody has heard it.
-  Left: film `pickups`, `climb`, `escorts`, `busy` (`film.sh <scene>`), make the clips (TODAY, then NEW), look at their frames, send them to the coordinator; then docs/audio/game-sounds.md, CREDITS.md (sheet `match`) and the full checks.
+- **`claude/match-moment-sounds`** (c64283a, on top of the hazards): round ends, pick-ups, rites, pings, the raid's horn, the Spire's climb. Recorded steel drum, gongs, dings, glass and pops (CC0, in CREDITS.md). Filmed: clips 30 to 33 here, TODAY then NEW, each sound checked against its frame. With the coordinator, then the owner; no PR before the owner's yes.
 
 The scripts here are the ones used to bake, render, measure and film; they expect a scratch folder `S` with worktrees `pr-tree` (the PR) and `today-tree` (the game before), and are not part of the game.
 
