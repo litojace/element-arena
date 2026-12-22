@@ -6,6 +6,7 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, snap } from "./helpers";
 import { KAI, KAI_FRIEND, kaiHistory, myHistory } from "./history-fixture";
 import { expectMarksWhole } from "./marks-cut";
+import { pictureDiff } from "./picture-diff";
 import { settled } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -247,6 +248,13 @@ for (const size of SIZES)
     }
   });
 
+/**
+ * How far a color may move, in levels of 255, and still be the same picture.
+ * CI's Chromium rounds the card's own top edge, which runs through the star's
+ * box, 2 levels differently once a frame repaints beside it. A frame that
+ * really draws there moves it by dozens.
+ */
+const ROUNDING = 4;
 // A tall phone draws the biggest portrait, so its frames reach furthest.
 for (const [width, height] of [
   [667, 375],
@@ -294,13 +302,20 @@ for (const [width, height] of [
               root.querySelector(".pf-stamps")!.classList.toggle("is-star", on),
             on,
           );
-          return (await page.screenshot({ clip })).toString("base64");
+          return page.screenshot({ clip });
         };
-        return (await part(hole, false)) + (await part(star, true));
+        return { stamp: await part(hole, false), star: await part(star, true) };
       };
       const bare = await shot("none");
       const under: string[] = [];
-      for (const id of FRAMES) if ((await shot(id)) !== bare) under.push(id);
+      for (const id of FRAMES) {
+        const worn = await shot(id);
+        for (const part of ["stamp", "star"] as const) {
+          const diff = await pictureDiff(page, bare[part], worn[part]);
+          if (diff.sizes || diff.largest > ROUNDING)
+            under.push(`${id} under the ${part}: ${JSON.stringify(diff)}`);
+        }
+      }
       expect(FRAMES.length).toBeGreaterThan(20);
       expect(under).toEqual([]);
     } finally {
