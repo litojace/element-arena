@@ -1,28 +1,19 @@
 /**
- * Paint each champion's comic portrait: the game's own rig, held in its
- * pose by the comic's rig game, on its element's colour with a comic's rays
+ * Paint each champion's comic portrait: the champion with the face it shows
+ * a friend (portrait-figure.ts), on its element's colour with a comic's rays
  * and halftone, cut to the avatars' circle. Run in a browser page by
  * scripts/friend-portraits, which saves them. Never loaded by the game.
  */
 import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
-import { poseKey, type PoseOrder } from "../comic/comic-actors";
-import { ComicRigGame } from "../comic/comic-rig-game";
 import { webpOf } from "../comic/scenery/paint/build";
-import { PORTRAIT_POSES } from "./portrait-poses";
+import { FRIEND_FACES } from "./friend-faces";
+import { portraitFigure } from "./portrait-figure";
 
 /** The picture's side: the avatar library's (avatars.ts). */
 export const PORTRAIT_SIZE = 256;
 /** Painted this many times larger, then brought down. */
 const OVER = 2;
-/** Canvas pixels per rig unit, and how many champions one canvas holds. */
-const ZOOM = 6;
-const BATCH = 8;
 const RAYS = 12;
-
-const orderFor = (champion: CharacterId): PoseOrder => {
-  const { pose, at, mood } = PORTRAIT_POSES[champion];
-  return { champion, skin: null, pose, at, facing: "down", shell: false, mood };
-};
 
 /** The champion's element colour, read from the shared tokens. */
 function elementColour(champion: CharacterId) {
@@ -41,7 +32,7 @@ function backdrop(c: CanvasRenderingContext2D, side: number, colour: string) {
   c.fillRect(0, 0, side, side);
   const cx = side / 2,
     cy = side * 0.52;
-  c.fillStyle = "rgba(255,255,255,0.28)";
+  c.fillStyle = "rgba(255,255,255,0.4)";
   for (let i = 0; i < RAYS; i++) {
     const a = (i / RAYS) * Math.PI * 2,
       half = Math.PI / RAYS / 2;
@@ -64,7 +55,17 @@ function backdrop(c: CanvasRenderingContext2D, side: number, colour: string) {
     }
 }
 
-function portrait(champion: CharacterId, figure: HTMLCanvasElement) {
+/** The figure's SVG as an image the canvas can draw. */
+async function picture(champion: CharacterId, svg: string) {
+  const image = new Image(PORTRAIT_SIZE * OVER, PORTRAIT_SIZE * OVER);
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await image.decode().catch((error: unknown) => {
+    throw new Error(`friend-portraits: ${champion}'s drawing: ${error}`);
+  });
+  return image;
+}
+
+function portrait(champion: CharacterId, figure: HTMLImageElement) {
   const side = PORTRAIT_SIZE * OVER;
   const large = document.createElement("canvas");
   large.width = large.height = side;
@@ -73,16 +74,7 @@ function portrait(champion: CharacterId, figure: HTMLCanvasElement) {
   c.arc(side / 2, side / 2, side / 2, 0, Math.PI * 2);
   c.clip();
   backdrop(c, side, elementColour(champion));
-  const { size, top, x } = PORTRAIT_POSES[champion];
-  const scale = side / (size * figure.height);
-  c.imageSmoothingQuality = "high";
-  c.drawImage(
-    figure,
-    side / 2 - x * figure.width * scale,
-    -top * figure.height * scale,
-    figure.width * scale,
-    figure.height * scale,
-  );
+  c.drawImage(figure, 0, 0, side, side);
   const out = document.createElement("canvas");
   out.width = out.height = PORTRAIT_SIZE;
   const o = out.getContext("2d")!;
@@ -93,17 +85,11 @@ function portrait(champion: CharacterId, figure: HTMLCanvasElement) {
 
 /** Every portrait by champion, as base64 WebP. `only` limits it to some. */
 export async function paintPortraits(only: readonly string[] = []) {
-  const ids = FIGHTER_IDS.filter((id) => !only.length || only.includes(id));
   const out: Record<string, string> = {};
-  for (let i = 0; i < ids.length; i += BATCH) {
-    const orders = ids.slice(i, i + BATCH).map(orderFor);
-    const game = await ComicRigGame.boot(orders, ZOOM);
-    const stills = game.paintStills();
-    for (const order of orders)
-      out[order.champion] = webpOf(
-        portrait(order.champion, stills.get(poseKey(order))!.canvas),
-      );
-    game.destroy();
+  for (const id of FIGHTER_IDS) {
+    const face = FRIEND_FACES[id];
+    if (!face || (only.length && !only.includes(id))) continue;
+    out[id] = webpOf(portrait(id, await picture(id, portraitFigure(id, face))));
   }
   return out;
 }
