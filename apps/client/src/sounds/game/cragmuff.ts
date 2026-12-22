@@ -27,5 +27,7 @@ export const CRAGMUFF_SHEET = {
     ring: { at: 21.0737, length: 1.4628, db: -9.1 },
     chapter: { at: 22.6265, length: 1.4541, db: -6.2 },
     beaten: { at: 24.1706, length: 1.8597, db: -9.3 },
+    "twin-warn": { at: 26.1203, length: 1.2494, db: -7.1 },
+    "fissure-hit": { at: 27.4597, length: 1.2821, db: -9.5 },
   },
 } satisfies SoundSheet;

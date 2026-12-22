@@ -1,3 +1,4 @@
+import { mirrorSign } from "../../../../../packages/shared/src/raid";
 import type { RaidCue } from "../raid-tracker";
 import { counted, prop, type Look } from "./look";
 
@@ -7,6 +8,7 @@ const COUNTED = [3, 2, 1];
 /** The Storm Twins' marks and beam, and a twin that falls and gets up. */
 export const stormTwinsProps = (look: Look): RaidCue[] => [
   ...marks(look),
+  ...mirror(look),
   ...twins(look),
   ...beam(look),
 ];
@@ -25,6 +27,22 @@ function marks({ next, last, raid }: Look): RaidCue[] {
       cues.push(prop("settled", place, { who }));
   }
   return cues;
+}
+/** A Mirror Charge gives each raider a sign; alone, yours flips half-way. */
+function mirror({ next, was, last, raid, boss }: Look): RaidCue[] {
+  const now = raid.stormMirror;
+  if (!now)
+    return last.stormMirror && !raid.warnings.some((w) => w.overload)
+      ? [prop("discharged", boss)]
+      : [];
+  return now.signs.flatMap(({ playerId: who }) => {
+    const sign = mirrorSign(now, who, next.time);
+    const before = last.stormMirror && mirrorSign(last.stormMirror, who, was);
+    const place = next.players.find((p) => p.id === who);
+    return place && before !== sign
+      ? [prop(sign! > 0 ? "plus" : "minus", place, { who })]
+      : [];
+  });
 }
 /** One twin falls, its last seconds down, and it is up again. */
 function twins(look: Look): RaidCue[] {

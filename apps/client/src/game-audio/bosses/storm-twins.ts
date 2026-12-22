@@ -31,6 +31,21 @@ export const STORM_TWINS_SOUNDS: BossSounds = {
       warning: { clips: ["clap-warn"], db: GAME_LEVEL.warning - 0.5 },
       hit: { clips: ["clap-hit"], db: GAME_LEVEL.moment + 1 },
     },
+    // Its Ascendant form's own (the Spire's boss floors).
+    // Your own sign says it starts (props); this counts its last seconds.
+    "mirror-charge": {
+      warning: { clips: ["mirror-warn"], db: GAME_LEVEL.warning - 1 },
+    },
+    // Circle, from below: the twin nobody discharged bursts.
+    overload: {
+      warning: { clips: ["overload-warn"], db: GAME_LEVEL.warning },
+      hit: { clips: ["clap-hit"], db: GAME_LEVEL.moment + 1 },
+    },
+    // Together, on the beam: a warm toll, closer to its chord each time.
+    "short-circuit": {
+      warning: { clips: ["short-warn"], db: GAME_LEVEL.warning - 1 },
+      hit: { clips: ["short-hit"], db: GAME_LEVEL.moment + 0.5 },
+    },
   },
   moments: {
     chapter: { clips: ["chapter"], db: GAME_LEVEL.moment + 0.5 },
@@ -57,5 +72,6 @@ export const STORM_TWINS_SOUNDS: BossSounds = {
       db: GAME_LEVEL.moment + 1,
       pick: "nth",
     },
+    discharged: { clips: ["settled"], db: GAME_LEVEL.moment },
   },
 };

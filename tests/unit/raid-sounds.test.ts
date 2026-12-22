@@ -15,7 +15,9 @@ it("warns as long as the raid does, then sounds the blow", () => {
 });
 it("holds a long warning until its sound can end on the blow", () => {
   const late = { ...slam, at: 3 };
-  expect(said(listen(raid(0), raid(1, { warnings: [late] })))).toEqual([]);
+  expect(said(listen(raid(0), raid(1, { warnings: [late] })))).toEqual([
+    "begins slam",
+  ]);
   const cues = listen(raid(0), raid(1.6, { warnings: [late] }));
   expect(said(cues)).toEqual(["warning slam"]);
 });

@@ -8,7 +8,7 @@ from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
 from .boss_sheet import BossSheet
 from .recordings import BOOM
-from .warning_shapes import double, falling, grow, pulses, snap_up, trembling
+from .warning_shapes import double, falling, grow, pulses, snap_up, swelling, trembling
 
 # G major pentatonic, from G4.
 SCALE = [392.0, 440.0, 493.9, 587.3, 659.3, 784.0]
@@ -114,18 +114,14 @@ def voices(sheet, sleep):
 
 def ascendant(sheet, sleep):
     """Its Ascendant form's own; the rest is the raid's."""
-    # Room: sleep floods in, breath by breath, each higher; one raider knows
-    # the way, so there is room between them to hear a call.
+    # Room: one long swell of sleep over the floor, a yawn riding up it. Three
+    # bells, far apart: one raider knows the way, and has room to call it.
     n = 3.4
-    breaths = []
-    for i in range(4):
-        at, hz = 0.85 * i, 262 * 1.122**(2 * i)
-        breaths += [
-            (fade(tone(hz, hz * 1.5, 0.5, 0.06, 1e6, "soft", (5, 0.015)), 0.02, 0.1), at, 0.42 + 0.06 * i),
-            (fade(noise(400, 1300, 0.55, 0.08, 1e6, to=1.7), 0.02, 0.1), at, 0.3 + 0.07 * i),
-            (chime(hz * 2, 0.3), at + 0.45, 0.4 + 0.05 * i),
-        ]
-    sheet.warning("tide", mix(*breaths, (tone(393, 1100, 0.3, 0.02, 1e6, "soft"), n - 0.3, 0.3))[: int(n * SR)])
+    sheet.warning("tide", mix(
+        (swelling(noise(250, 900, n, 0.05, 1e6, to=2.4)), 0, 0.6),
+        (swelling(tone(147, 440, n, 0.05, 1e6, "soft", (1.6, 0.03))), 0, 0.6),
+        *[(chime(hz, 0.7), 1.1 * i, 0.5) for i, hz in enumerate((587, 740, 880))],
+    )[: int(n * SR)])
     sheet.once("tide-hit", mix(
         (fade(noise(300, 1500, 0.9, 0.03, 0.7, to=0.5), 0, 0.2), 0, 0.5), (tone(523, 131, 0.6, 0.004, 0.55, "soft", (4, 0.02)), 0, 0.7),
         (speed(sleep.sigh, 0.7), 0.02, 0.6), (chime(784, 0.7), 0.2, 0.5),

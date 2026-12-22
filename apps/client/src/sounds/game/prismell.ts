@@ -28,5 +28,10 @@ export const PRISMELL_SHEET = {
     scramble: { at: 15.416, length: 0.4303, db: -12.4 },
     chapter: { at: 15.9363, length: 0.8423, db: -9.0 },
     beaten: { at: 16.8685, length: 1.8185, db: -6.0 },
+    "eclipse-warn": { at: 18.7771, length: 1.5971, db: -10.3 },
+    "eclipse-hit": { at: 20.4641, length: 0.9318, db: -4.7 },
+    umbral: { at: 21.486, length: 0.7256, db: -6.5 },
+    "umbral-last-warn": { at: 22.3016, length: 2.0, db: -9.1 },
+    cleansed: { at: 24.3915, length: 0.6227, db: -7.0 },
   },
 } satisfies SoundSheet;
