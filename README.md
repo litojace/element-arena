@@ -32,3 +32,19 @@ today's; Bosses 2.0 redraws those separately.
 Both reach exactly the circle that hits, show no glow or heat after the first
 moment, and are gone within 1.5 seconds. Rock in front of a raider turns
 see-through.
+
+`pilot/tidelotl-dive-and-surface/` (same files as the slam)
+
+**A · Pearl Crown**: a crown of thick water, a pearl off each point.
+**B · Breaching Column**: one tall column with the boss rising inside, that
+opens as it falls.
+
+`pilot/tidelotl-tidal-wave/` and `pilot/cragmuff-mountain-charge/`: ordinary
+attacks, one new version beside today's.
+
+- `low.webp`, `high.webp` and their clips: the low wave is a round swell that
+  washes over the islands, since it hits there too. The high one is a tall
+  curling wall that breaks round a dry island, since standing on one is what
+  saves you.
+- `close-low-and-high.webp`: both waves in color and in gray.
+- `chapter-2.webp` and its clip: a charge into a pillar.
