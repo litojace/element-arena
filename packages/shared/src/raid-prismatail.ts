@@ -39,11 +39,8 @@ export const PRISMATAIL = {
    * chapter, 2 later) flash for `warn` seconds and turn back 2 or 3 steps.
    */
   scramble: { warn: 1.5, mirrors: [1, 2, 2], turns: [2, 3] },
-  /**
-   * Turn mirror: how near a mirror it works (px), and how long (s) one press
-   * still being sent can't turn its mirror again (apps send one for up to 1.4 s).
-   */
-  turn: { reach: 145, press: 1.5 },
+  /** Turn mirror: how near a mirror it works (px). */
+  turn: { reach: 145 },
   lance: { delay: 1.1, width: 26, damage: 25 },
   fan: { delay: 1.45, radius: 650, damage: 24 },
   /** Glare's wind-up (×0.88 on ★★★: about 1.6 s) and the blindness after. */

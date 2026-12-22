@@ -12,6 +12,7 @@ import {
   type Input,
   type Ability,
   type StatusKind,
+  DISABLING_STATUSES,
 } from "../../../packages/shared/src/index.js";
 import {
   PRISMATAIL as P,
@@ -27,6 +28,7 @@ import {
   type RaidWarning,
   riteValue,
 } from "../../../packages/shared/src/raid.js";
+import { TurnMirrorPresses } from "./turn-mirror-presses.js";
 export const prismDistanceToSegment = (
   p: { x: number; y: number },
   a: { x: number; y: number },
@@ -78,11 +80,7 @@ export class PrismatailArena extends RaidArena {
   protected held = 0;
   protected arrivals: (number | undefined)[] = [];
   private rotateAt = new Map<number, number>();
-  /**
-   * Raiders whose Turn mirror press has turned its mirror, and when that same
-   * press may turn it again: a slow connection keeps sending one press.
-   */
-  private pressedUntil = new Map<string, number>();
+  private presses = new TurnMirrorPresses();
   private flareUntil = new Map<string, number>();
   private wardUntil = new Map<string, number>();
   private lastLanceHit = new Map<string, number>();
@@ -135,7 +133,7 @@ export class PrismatailArena extends RaidArena {
     this.arrivals = [];
     this.burnAt.clear();
     this.rotateAt.clear();
-    this.pressedUntil.clear();
+    this.presses.clear();
     this.flareUntil.clear();
     this.wardUntil.clear();
     this.lastLanceHit.clear();
@@ -253,8 +251,9 @@ export class PrismatailArena extends RaidArena {
    * is how the server tells it from an attack: auto-aim goes to enemies, and
    * a mouse lands beside it. Apps already out send it this way, so it stays.
    */
-  private namedMirror(p: Fighter) {
-    const { aimX: x, aimY: y } = p.lastInput;
+  private namedMirror(p: Fighter, input: Input) {
+    if (!input.basic) return -1;
+    const { aimX: x, aimY: y } = input;
     return (this.raid.mirrors ?? []).findIndex(
       (m) =>
         Math.abs(m.x - x) < 1e-6 &&
@@ -265,14 +264,28 @@ export class PrismatailArena extends RaidArena {
     );
   }
   /**
-   * Only Turn mirror turns a mirror: no basic attack or skill does. It works
-   * at once, even while the raider's basic attack is still cooling down.
+   * Only Turn mirror turns a mirror: no basic attack or skill does. Presses
+   * are counted as each input arrives, and turned in `turnMirrors`.
    */
+  override submit(p: Fighter, input: Input) {
+    const seen = p.ack;
+    super.submit(p, input);
+    if (p.ack !== seen)
+      this.presses.input(p.id, this.namedMirror(p, input), this.time);
+  }
+  /** A stand-in names the mirror for as long as it wants it turned. */
   protected override basicPressed(p: Fighter) {
-    const index = this.namedMirror(p);
-    if (index < 0 || this.time < (this.pressedUntil.get(p.id) ?? 0)) return;
-    if (this.turn(index) && !this.raid.standIns?.includes(p.id))
-      this.pressedUntil.set(p.id, this.time + P.turn.press);
+    if (!this.bots.has(p.id)) return;
+    const index = this.namedMirror(p, p.lastInput);
+    if (index >= 0) this.turn(index);
+  }
+  /** At once, even while the raider's basic attack is still cooling down. */
+  private turnMirrors() {
+    for (const p of this.heroes()) {
+      if (p.hp <= 0) this.presses.drop(p.id);
+      else if (!DISABLING_STATUSES.some((kind) => this.has(p, kind)))
+        this.presses.step(p.id, this.time, (index) => this.turn(index));
+    }
   }
   override cast(p: Fighter, a: Ability, ex = false) {
     super.cast(p, a, ex);
@@ -772,10 +785,7 @@ export class PrismatailArena extends RaidArena {
       this.event("raid-impact", m, 0xff9ab0, undefined, this.raid.bossId);
       this.events[this.events.length - 1].raidRadius = 45;
     });
-    // Let go of the button (the aim leaves the mirror): the next press counts.
-    for (const p of this.heroes())
-      if (this.pressedUntil.has(p.id) && this.namedMirror(p) < 0)
-        this.pressedUntil.delete(p.id);
+    this.turnMirrors();
     this.relay(dt, boss);
   }
   protected override bossStep(dt: number, boss: Fighter) {
