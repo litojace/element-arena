@@ -11,6 +11,7 @@
  * when it has not been drawn for a while.
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
@@ -239,16 +240,30 @@ export function paintInkpurr(
     rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(core.x, core.y, 15);
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(core.x, core.y, 15);
   }
-  return {
-    head: { x: o.x + placed.head.x, y: o.y + placed.head.y },
-    core,
-    moon: { x: o.x + placed.moon.x, y: o.y + placed.moon.y },
-    paw: { x: o.x + placed.paw.x, y: o.y + placed.paw.y },
-    // its brow gem (the head, in the views that hide the face)
-    gem: {
-      x: o.x + (placed.gem ?? placed.head).x,
-      y: o.y + (placed.gem ?? placed.head).y,
+  const at = (p: { x: number; y: number }) => ({ x: o.x + p.x, y: o.y + p.y });
+  const head = at(placed.head),
+    moon = at(placed.moon),
+    paw = at(placed.paw);
+  noteBossAnchors(
+    scene,
+    "gloomshade",
+    {
+      head,
+      core,
+      mouth: placed.mouth && at(placed.mouth),
+      feet: placed.paws.map(at),
+      tail: moon,
+      facing: turn.facing,
     },
+    key,
+  );
+  return {
+    head,
+    core,
+    moon,
+    paw,
+    // its brow gem (the head, in the views that hide the face)
+    gem: at(placed.gem ?? placed.head),
     images: seen.size,
   };
 }

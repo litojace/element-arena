@@ -6,6 +6,7 @@
  * container that follows the boss's graphics layer, drawn just above it.
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import {
@@ -132,6 +133,15 @@ export function paintLumiwick(
     rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(core.x, core.y, 26);
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(core.x, core.y, 26);
   }
+  const at = (p: { x: number; y: number }) => ({ x: o.x + p.x, y: o.y + p.y });
+  noteBossAnchors(scene, "emberwing", {
+    head: at(placed.head),
+    core,
+    // Its ribbons hang from its hem: what it has for a tail.
+    tail: at(placed.hem),
+    back: at(placed.crest),
+    facing,
+  });
   return { ...placed, core };
 }
 

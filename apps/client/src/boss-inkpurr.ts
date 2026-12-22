@@ -527,6 +527,7 @@ export function inkPlacements(
     eyes: { x: number; y: number }[];
     moonGlow: number;
     paw: { x: number; y: number };
+    paws: { x: number; y: number }[];
   } = {
     head: pt(m, 0, build.headY),
     body: pt(m, 0, 0),
@@ -536,6 +537,7 @@ export function inkPlacements(
     eyes: [],
     moonGlow: 0,
     paw: pt(m, 0, 0),
+    paws: [],
   };
   // the tail with its crescent, and the crescent's own light (it flickers on the real one only)
   const tr =
@@ -600,7 +602,9 @@ export function inkPlacements(
     );
     const tip = turnedAbout(build.reach(v, side, pose), rot, sh);
     // where its left paw's tip is (the snuff's tendril grows out of it)
-    if (side === "L") out.paw = pt(m, tip.x, tip.y);
+    const paw = pt(m, tip.x, tip.y);
+    out.paws.push(paw);
+    if (side === "L") out.paw = paw;
     if (pose === "rest")
       pawRuns.push({
         key: `paw${side}`,

@@ -7,6 +7,7 @@
  * graphics layer, just above it, and go away with that layer.
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
 import { buildAtlas } from "./boss-snoozaku-art";
 import {
@@ -199,11 +200,22 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(heart.x, heart.y, 22);
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(heart.x, heart.y, 22);
   }
+  const at = (p: { x: number; y: number }) => ({
+    x: o.x + p.x * SC,
+    y: fy + p.y * SC,
+  });
+  const head = at(placed.head),
+    weak = { x: o.x + heart.x, y: fy + heart.y };
+  noteBossAnchors(scene, "somnara", {
+    head,
+    core: weak,
+    mouth: at(placed.tip),
+    facing,
+  });
   return {
-    x: o.x + heart.x,
-    y: fy + heart.y,
-    head: { x: o.x + placed.head.x * SC, y: fy + placed.head.y * SC },
-    eyes: placed.eyes.map((e) => ({ x: o.x + e.x * SC, y: fy + e.y * SC })),
+    ...weak,
+    head,
+    eyes: placed.eyes.map(at),
   };
 }
 function lerpColor(a: number, b: number, t: number) {

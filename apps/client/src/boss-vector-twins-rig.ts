@@ -8,6 +8,7 @@
  * above it, and goes away with that layer.
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
 import type { Phase } from "./boss-vector-grumble";
 import type { FaceView } from "./boss-vector-face";
@@ -174,6 +175,12 @@ export function paintVectorTwin(
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(core.x, core.y, 22);
   }
   dropOtherAtlases(scene, phase);
+  noteBossAnchors(
+    scene,
+    "storm-twins",
+    { head, core, facing: turn.facing },
+    twin,
+  );
   return { head, core };
 }
 

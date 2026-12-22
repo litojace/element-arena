@@ -8,6 +8,7 @@
  * away with that layer.
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import {
@@ -187,11 +188,21 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
     }
   }
   const at = (q: { x: number; y: number }) => ({ x: o.x + q.x, y: o.y + q.y });
+  const head = at(placed.head),
+    core = at(heart),
+    shellTop = at(placed.shellTop);
+  noteBossAnchors(scene, "prismatail", {
+    head,
+    core,
+    mouth: placed.mouth && at(placed.mouth),
+    back: shellTop,
+    facing,
+  });
   return {
-    head: at(placed.head),
-    heart: at(heart),
+    head,
+    heart: core,
     shell: at(placed.shell),
-    shellTop: at(placed.shellTop),
+    shellTop,
     eyes: placed.eyes.map(at),
     open: P.open,
     dim: P.dim,

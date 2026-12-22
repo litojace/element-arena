@@ -17,6 +17,7 @@
  * pearls (boss-tidelotl-paint.ts).
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture, updateCanvasTexture } from "./canvas-texture";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { fxFor } from "./fx-engine";
@@ -653,11 +654,20 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(pearl.x, pearl.y, 22);
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(pearl.x, pearl.y, 22);
   }
+  const at = (p: { x: number; y: number }) => ({ x: o.x + p.x, y: o.y + p.y });
+  const head = at(layout.head),
+    mouth = at(layout.mouth);
+  noteBossAnchors(scene, "tidewyrm", {
+    head,
+    core: pearl,
+    mouth,
+    facing: Math.round(facing) % 8,
+  });
   return {
-    head: { x: o.x + layout.head.x, y: o.y + layout.head.y },
-    top: { x: o.x + layout.top.x, y: o.y + layout.top.y },
+    head,
+    top: at(layout.top),
     pearl,
-    mouth: { x: o.x + layout.mouth.x, y: o.y + layout.mouth.y },
+    mouth,
   };
 }
 
