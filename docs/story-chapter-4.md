@@ -69,8 +69,10 @@ Normal, 94%. The row takes the first of these (`encore: "normal"` on Astrabun).
 That is above the 20 to 25% an Encore aims at, on purpose: of bot levels, there
 is nothing between this and both at Hard (8%, the human-like bot none of 36).
 
-T8, the Keeper: on the trail (x2.6 health) Easy and Normal won 12 of 12 each,
-in about 178 and 164 s. Its Encore has numbers of its own (`SNOOZAKU`,
+T8, the Keeper: on the trail (x2.6 health) Easy, Normal and the human-like bot
+won 36 of 36 each, in 165, 157 and 131 s, nearly always with all three stars:
+bots read every dream right, so this says how long it takes, not how hard it is
+for a person. Watch it once people play. Its Encore has numbers of its own (`SNOOZAKU`,
 `keepers/snoozaku.ts`): x2.5 health, and hits 1.9 times as hard, as health alone
 beat nobody (at x1.7 Easy won 54 of 54).
 
