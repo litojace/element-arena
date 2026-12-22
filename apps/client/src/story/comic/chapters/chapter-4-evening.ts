@@ -5,6 +5,7 @@
  * where the fountain misses a beat.
  */
 import { fountain } from "../backdrops/plaza-fountain";
+import { HUM_IN_THE_DARK } from "../cues/notes";
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { nextCard } from "../next-card";
 
@@ -170,11 +171,11 @@ const inTheDark: ComicPanel = {
   width: 1,
   ms: 5500,
   cues: [
-    { at: 400, cue: "mm" },
-    { at: 1400, cue: "mm" },
+    { at: 400, cue: "mm", volume: HUM_IN_THE_DARK },
+    { at: 1400, cue: "mm", volume: HUM_IN_THE_DARK },
     { at: 2000, cue: "muffled" },
     // The word never finishes.
-    { at: 2400, cue: "mm", cutAfter: 420 },
+    { at: 2400, cue: "mm", volume: HUM_IN_THE_DARK, cutAfter: 420 },
     { at: 2900, cue: "gasp", volume: 0.5 },
   ],
   actors: [],

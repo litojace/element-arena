@@ -285,7 +285,7 @@ export const CHAPTER_4_OPENING: Comic = {
               layer: "mid",
               noShadow: true,
               afloat: true,
-              spot: { x: 61, bottom: 24.4, height: 27 },
+              spot: { x: 61, bottom: 24.4, height: 25.5 },
             },
           ],
           props: [

@@ -44,10 +44,15 @@ import {
 /** The room a stage runs in. */
 export type StoryRoomKind = "match" | "arcade" | "spire" | "raid";
 
+/** How far a foe's own health (`StoryFoe.health`, `encoreHealth`) may go: past these it is another fight. */
+export const STORY_FOE_HEALTH = { least: 0.4, most: 2 };
+
 /** One opponent as a room seats it: its champion is always named. */
 export interface StoryRoomFoe {
   champion: CharacterId;
   level: StoryBotLevel;
+  /** Its full health, times its champion's own, when the row changes it. */
+  health?: number;
   echo: boolean;
   /** Its Spire role (waves), when the row gave one. */
   role?: SpireRole;
@@ -139,9 +144,10 @@ const MODE: Record<StoryStage["kind"], StoryRoomPlan["mode"]> = {
 };
 
 /**
- * The room for a stage (its Encore when `encore`: every bot at Hard),
- * with `seed` choosing the faces of role-only foes and `you` the player's
- * pick (a row with a `STORY_YOU` foe needs it). Throws when the row
+ * The room for a stage (its Encore when `encore`: every foe at the row's
+ * Encore level, or its own `encore`), with `seed` choosing the faces of
+ * role-only foes and `you` the player's pick (a row with a `STORY_YOU` foe
+ * needs it). Throws when the row
  * can't be played in the room its kind names, which the catalog's own
  * test keeps from happening (tests/unit/story-room-plan.test.ts).
  */
@@ -162,7 +168,9 @@ export function storyRoomPlan(
   const kind = stage.kind;
   const place = stage.place;
   const zone = "spireZone" in place ? place.spireZone : 1;
-  const level = (l: StoryBotLevel): StoryBotLevel => (encore ? "hard" : l);
+  const level = (foe: StoryFoe): StoryBotLevel =>
+    encore ? (foe.encore ?? stage.encore ?? "hard") : foe.level;
+  const health = (foe: StoryFoe) => (encore ? foe.encoreHealth : foe.health);
   const plan: StoryRoomPlan = {
     stageId: stage.id,
     encore,
@@ -174,7 +182,8 @@ export function storyRoomPlan(
     escort: rules.find((r) => r.kind === "escort")?.body ?? null,
     foes: stage.foes.map((foe, i) => ({
       champion: echoChampion(foe, zone, i, seed, stage.allies ?? [], you),
-      level: level(foe.level),
+      level: level(foe),
+      ...(health(foe) !== undefined ? { health: health(foe) } : {}),
       echo: !!foe.echo,
       ...(foe.role ? { role: foe.role } : {}),
       wave: foe.wave ?? 0,
@@ -186,6 +195,13 @@ export function storyRoomPlan(
       level: STORY_ALLY.level,
     })),
   };
+  const { least, most } = STORY_FOE_HEALTH;
+  for (const { health = 1, encoreHealth = 1 } of stage.foes)
+    for (const times of [health, encoreHealth])
+      if (!(times >= least && times <= most))
+        throw new Error(
+          `${where}: a foe's health is ${least} to ${most} times its champion's, not ${times}`,
+        );
   const inMatch = kind === "duel" || kind === "teams" || kind === "ffa";
   if (!inMatch && stage.foes.some((f) => f.captain))
     throw new Error(

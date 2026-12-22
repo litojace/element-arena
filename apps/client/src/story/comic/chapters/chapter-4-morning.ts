@@ -276,7 +276,7 @@ const itHid: ComicPanel = {
   ms: 2600,
   camera: {
     from: { x: 1, y: 14, zoom: 1.85 },
-    to: { x: 1, y: 17, zoom: 2 },
+    to: { x: 1, y: 19.5, zoom: 2 },
     ms: 2600,
   },
   actors: [
