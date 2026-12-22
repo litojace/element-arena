@@ -356,7 +356,8 @@ function confetti(g: G, s: Stage, t: number, a: number, plain: boolean) {
     const age = t - CLAP - 0.02 - 0.05 * hash(i + 40);
     if (age <= 0) continue;
     // Most of it flies over to the winner's other side, some falls here.
-    const far = i % 4 ? mix(34, 188, hash(i + 11)) : mix(-30, 10, hash(i + 11)),
+    const far =
+        i % 8 ? mix(34, 188, hash(i + 11)) : mix(-38, -18, hash(i + 11)),
       x = MEET.x + far * (1 - Math.exp(-2.6 * age)) + Math.sin(age * 3 + i) * 3,
       y = MEET.y - mix(52, 92, hash(i + 23)) * age + 62 * age * age,
       fade =
