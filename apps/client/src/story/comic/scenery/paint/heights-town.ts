@@ -4,6 +4,7 @@
  * trees, and the dock the airship comes in to.
  */
 import {
+  blob,
   css,
   fbm,
   ink,
@@ -476,6 +477,16 @@ export function streetLamp(
   light: HeightsLight,
   dir: -1 | 1 = 1,
 ) {
+  // Its light on the ground under it.
+  blob(
+    c,
+    x + dir * h * 0.24,
+    y + h * 0.02,
+    h * 0.62,
+    h * 0.12,
+    HEIGHTS.lamp,
+    0.34 * light.lamps,
+  );
   c.beginPath();
   c.moveTo(x, y);
   c.lineTo(x, y - h * 0.8);

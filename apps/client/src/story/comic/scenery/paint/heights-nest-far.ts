@@ -9,16 +9,15 @@ import {
   bloom,
   css,
   fbm,
-  hash01,
   ink,
   mix,
   pen,
-  texture,
   trace,
   type Ctx,
   type RGB,
 } from "./brush";
 import { form, lampLight } from "./heights-form";
+import { rockFace } from "./heights-rock";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
 
 /** The deck's front edge is centred on (x, y) and `w` wide. */
@@ -215,25 +214,13 @@ function belly(
   }
   c.save();
   trace(c, pts);
-  c.fillStyle = css(HEIGHTS.rock);
-  c.fill();
-  trace(c, pts);
   c.clip();
-  texture(c, x - w / 2, y0, w, 220 * k, 2, (px, py) => {
-    const u = (px - x) / (w / 2);
-    const cell = Math.floor(
-      (px + (fbm(px / 40, py / 50, 71, 2) - 0.5) * 30) / (30 * k),
-    );
-    const down = (py - y0) / (200 * k);
-    let col = lit(
-      HEIGHTS.rock,
-      light.side * u * 0.8 + (hash01(cell, 5) - 0.5) * 0.7 - down * 0.4,
-      light,
-    );
-    col = mix(col, HEIGHTS.rockDeep, 0.15 + down * 0.3);
+  rockFace(c, { x: x - w / 2, y: y0, w, h: 200 * k }, light, {
+    seed: 71,
+    k: 0.8 * k,
+    far,
     // Its points are lost in the evening air.
-    col = mix(col, light.haze, far + Math.max(0, down - 0.35) * 0.7);
-    return [col[0], col[1], col[2], 255];
+    sink: { into: light.haze, from: 0.4, most: 0.6 },
   });
   c.restore();
   trace(c, pts);

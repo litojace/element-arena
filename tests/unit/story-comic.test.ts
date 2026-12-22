@@ -227,6 +227,17 @@ describe("a panel playing (motion comic)", () => {
         expect(bottom + height, where).toBeLessThan(100);
       }
   });
+  it("a sound that stays by someone in the scenery has a picture to lie in", () => {
+    for (const panel of panels)
+      for (const s of panel.sounds ?? []) {
+        if (!s.layer) continue;
+        const where = `${panel.backdrop}, ${s.layer}: ${JSON.stringify(s.text)}`;
+        expect(BACKDROPS[panel.backdrop].layers[s.layer]?.length, where).toBe(
+          1,
+        );
+        expect(Math.min(s.x, 100 - s.x, s.bottom), where).toBeGreaterThan(0);
+      }
+  });
   it("every camera keeps its panel covered, start and end", () => {
     for (const panel of panels) {
       const cam = cameraOf(panel);

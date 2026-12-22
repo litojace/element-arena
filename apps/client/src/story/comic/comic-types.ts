@@ -69,6 +69,8 @@ export interface ComicActor {
    * and pets.
    */
   tilt?: number;
+  /** Asleep: its eyes closed in soft curves. Pets only (cast/closed-eyes.ts). */
+  asleep?: boolean;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -133,6 +135,11 @@ export interface ComicSound {
   at?: number;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
+  /**
+   * It belongs to the scenery: placed in percent of this layer's picture
+   * (its first one), so it stays by whoever sleeps there at every size.
+   */
+  layer?: SceneryLayer;
 }
 
 interface PropPlace {
@@ -157,11 +164,12 @@ export interface PictureProp extends PropPlace {
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope, a sleeper stirs
+   * on the water, a bucket swings on its rope, a sleeper
+   * stirs, a sleep bubble at a nose swells and shrinks with its breath
    * (story-scenery.css).
    */
   motion?: {
-    kind: "wobble" | "shiver" | "bob" | "swing" | "stir";
+    kind: "wobble" | "shiver" | "bob" | "swing" | "stir" | "snooze";
     at: number;
   };
   /**

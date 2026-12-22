@@ -22,6 +22,7 @@ export const HEIGHTS_BACKDROPS = {
     },
     ground: "painted",
     light: "dusk",
+    sun: "left",
   },
   "heights-deck": {
     layers: {
@@ -30,5 +31,6 @@ export const HEIGHTS_BACKDROPS = {
     },
     ground: "painted",
     light: "dusk",
+    sun: "left",
   },
 } satisfies Record<string, Backdrop>;

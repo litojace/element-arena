@@ -1,23 +1,15 @@
 /**
  * The dream airship's rail (chapter 4, panel 1): the corner of the deck you
  * wake on, in front of the view. A level deck of plum planks inside a
- * gold-lined rail that rounds off at the bow, a stay up to the balloon, a
- * sandbag over the side, and a crate for a small sleeper (the comic puts it
+ * gold-lined rail that rounds off at the bow, a stay up to the balloon,
+ * and a crate for a small sleeper (the comic puts it
  * there; the picture is empty). All of it by one perspective
  * (heights-view.ts).
  */
-import { css, ink, mix, pen, type Ctx } from "./brush";
+import { css, ink, pen, type Ctx } from "./brush";
 import { crate, crateLid, type Crate } from "./heights-cargo";
-import { form } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
-import {
-  along,
-  RAIL_CAP,
-  RAIL_UP,
-  railing,
-  railPoint,
-  type Rail,
-} from "./heights-rail";
+import { along, RAIL_UP, railing, railPoint, type Rail } from "./heights-rail";
 import { planks } from "./heights-planks";
 import type { Point3, View } from "./heights-view";
 
@@ -57,7 +49,6 @@ const RAIL: Rail = {
 export function shipRail(c: Ctx, light: HeightsLight) {
   const stayAt = railPoint(RAIL, -0.32, RAIL_UP);
   stay(c, stayAt, light);
-  sandbag(c, ...railPoint(RAIL, 0.36, RAIL_UP - RAIL_CAP), light);
   planks(
     c,
     {
@@ -120,69 +111,4 @@ function lashing(
     c.fill();
     ink(c, 2, 0.75);
   }
-}
-
-/** A sandbag slung from the rail, hanging plumb outside it. */
-function sandbag(c: Ctx, x: number, y: number, light: HeightsLight) {
-  c.beginPath();
-  c.moveTo(x, y);
-  c.lineTo(x, y + 58);
-  ink(c, 8, 0.8);
-  c.lineWidth = pen(5.5);
-  c.strokeStyle = css(lit(HEIGHTS.rope, 0, light));
-  c.stroke();
-  const top = y + 50,
-    h = 128,
-    w = 92;
-  form(
-    c,
-    (p) => {
-      p.beginPath();
-      p.moveTo(x - 13, top + 12);
-      p.bezierCurveTo(
-        x - w * 0.5,
-        top + 26,
-        x - w * 0.62,
-        top + h,
-        x - w * 0.3,
-        top + h,
-      );
-      p.quadraticCurveTo(x, top + h + 9, x + w * 0.3, top + h);
-      p.bezierCurveTo(
-        x + w * 0.62,
-        top + h,
-        x + w * 0.5,
-        top + 26,
-        x + 13,
-        top + 12,
-      );
-      p.quadraticCurveTo(x + 24, top - 6, x + 15, top - 12);
-      p.quadraticCurveTo(x, top - 3, x - 15, top - 12);
-      p.quadraticCurveTo(x - 24, top - 6, x - 13, top + 12);
-      p.closePath();
-    },
-    { x: x - w * 0.6, y: top - 14, w: w * 1.2, h: h + 24 },
-    mix(HEIGHTS.rope, HEIGHTS.plaster, 0.3),
-    light,
-    {
-      line: 2.6,
-      grain: 0.9,
-      cell: 2.5,
-      seed: 21,
-      pattern: (p) => {
-        // Folds from the neck, a patch with its stitches.
-        for (const k of [-0.7, -0.25, 0.3, 0.72]) {
-          p.beginPath();
-          p.moveTo(x + k * 12, top + 14);
-          p.quadraticCurveTo(x + k * 40, top + 40, x + k * 44, top + 74);
-          ink(p, 1.8, 0.4);
-        }
-      },
-    },
-  );
-  c.beginPath();
-  c.ellipse(x, top + 12, 15, 5, 0, 0, Math.PI * 2);
-  c.fillStyle = css(lit(HEIGHTS.ropeDeep, 0, light));
-  c.fill();
-  ink(c, 2, 0.8);
 }

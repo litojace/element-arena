@@ -72,7 +72,7 @@ export function sheepCloud(
   ]) {
     // Each puff a ball: shade round its foot, then its lit crown.
     const low = Math.max(0, 1 - (y - py) / (s * 0.42));
-    const t = 0.5 + (light.side * (px - x)) / s - low * 0.8;
+    const t = 0.5 + (light.side * (px - x) * 1.7) / s - low * 0.8;
     const g = c.createRadialGradient(
       px + light.side * pr * 0.35,
       py - pr * 0.4,

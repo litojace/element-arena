@@ -17,6 +17,7 @@ import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
+import type { Backdrop } from "./backdrops/backdrop";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import type {
@@ -214,11 +215,14 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
   });
   const people = panel.actors.filter((a) => a.layer === name);
   const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
-  if (people.length || things.length) {
+  const sounds = (panel.sounds ?? []).filter((s) => s.layer === name);
+  if (people.length || things.length || sounds.length) {
     // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
     const figures = el("div", "sc-figures");
-    for (const p of things) figures.append(...prop(p, cast));
+    for (const p of things) if (!isFront(p)) figures.append(...prop(p, cast));
     for (const a of people) figures.append(...actor(a, cast, true));
+    for (const p of things) if (isFront(p)) figures.append(...prop(p, cast));
+    for (const s of sounds) figures.append(sound(s));
     slot.append(figures);
   }
   return slot;
@@ -227,7 +231,7 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground, light } = BACKDROPS[panel.backdrop];
+  const { ground, light, sun }: Backdrop = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--cam-ms": `${camera.ms}ms`,
@@ -243,6 +247,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
   if (light) figure.classList.add(`is-light-${light}`);
+  if (sun) figure.classList.add(`is-sun-${sun}`);
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -271,7 +276,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
-  for (const s of panel.sounds ?? []) figure.append(sound(s));
+  for (const s of panel.sounds ?? []) if (!s.layer) figure.append(sound(s));
   (panel.bubbles ?? []).forEach((b, i, all) => {
     // A later bubble from the one who just spoke: no tail, a link back.
     const follows = i > 0 && all[i - 1].who === b.who;

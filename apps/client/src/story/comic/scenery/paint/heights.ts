@@ -3,6 +3,7 @@
  * wide view: the floating town over the sea of cloud, seen from an airship
  * coming in, at dusk (heights-light.ts DUSK).
  */
+import { sleepBubble } from "./heights-bubble";
 import { FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
 import { shipDeck } from "./heights-deck";
@@ -155,14 +156,6 @@ function far(c: Ctx, light: HeightsLight) {
   streaks(c, light);
   crescentMoon(c, light);
   cloudSea(c, light);
-  // Stones too far to land on, in the haze.
-  for (const [x, y, w, k] of [
-    [0.2, 0.47, 70, 0.62],
-    [0.5, 0.43, 46, 0.7],
-    [0.93, 0.44, 90, 0.55],
-    [0.05, 0.42, 60, 0.6],
-  ])
-    step(c, x * W, y * H, w, light, { under: true, far: k });
   nestFromAfar(c, NEST.x, NEST.y, NEST.w, light);
   // Two banks of cloud that hold the Deck up.
   cotton(c, NEST.x - 190, NEST.y + 150, 44, 61, light, 0.35);
@@ -213,8 +206,9 @@ function port(c: Ctx, light: HeightsLight) {
   meadow(c, PORT, 330, light, (_x, y) => y > PORT.y + 34);
   streetLamp(c, 1152, 668, 104, light, 1);
   streetLamp(c, 1350, 664, 100, light, -1);
-  // Zest's, mid-sweep (the comic stands Zest in front of it).
-  broom(c, 1538, 676, 108, -7, light);
+  // Zest's, mid-sweep: planted and leaning back on Zest, who leans on it
+  // (the comic stands Zest in front of it).
+  broom(c, 1552, 676, 112, -34, light);
   dock(c, [886, 676], [646, 742], 46, light);
   // Cloud round the feet of its posts.
   for (const [x, y, s] of [
@@ -287,15 +281,18 @@ function observatoryHill(c: Ctx, light: HeightsLight) {
 }
 
 function mid(c: Ctx, light: HeightsLight) {
-  // Marble steps up from the Observatory to the Nest: over our eyes, so
-  // seen from beneath, smaller as they climb away.
-  for (const [x, y, w] of [
-    [2334, 520, 72],
-    [2290, 477, 61],
-    [2256, 440, 51],
-    [2232, 407, 43],
-  ])
-    step(c, x, y, w, light, { under: y < HY, far: 0.12 + (536 - y) / 900 });
+  // Marble steps from the hill's near edge up to the Nest's own balcony:
+  // over our eyes seen from beneath, smaller as they climb away.
+  const steps = 6;
+  for (let i = steps; i >= 0; i--) {
+    const t = i / steps;
+    const x = NEST.x + NEST.w / 2 + 30 + 160 * t ** 1.4,
+      y = NEST.y + 14 + 214 * t;
+    step(c, x, y, 36 + 40 * t, light, {
+      under: y < HY,
+      far: 0.12 + (1 - t) * 0.2,
+    });
+  }
   observatoryHill(c, light);
   ropeBridge(c, on(FIELD, 0.93, 0.0), on(HILL, -0.95, 0.15), 26, light, 0.85);
   port(c, light);
@@ -329,6 +326,7 @@ export const HEIGHTS_SET = {
       paint: (c) => shipRail(c, DUSK),
     },
     "heights-deck": big((c) => shipDeck(c, DUSK)),
+    "heights-bubble": { w: 60, h: 60, scale: 2, paint: sleepBubble },
     "heights-sheep": {
       ...STIR_BOX,
       // Sharper: a small picture, seen at the camera's closest.

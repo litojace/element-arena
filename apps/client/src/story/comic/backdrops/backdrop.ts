@@ -43,4 +43,9 @@ export interface Backdrop {
    */
   ground: "painted" | "strip" | "none";
   light?: SceneLight;
+  /**
+   * The side a low sun stands on: the cast's shades reach away from it, as
+   * the picture's own do. None: they lie under the feet.
+   */
+  sun?: "left" | "right";
 }

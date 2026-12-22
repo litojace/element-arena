@@ -23,6 +23,7 @@ import {
 } from "./brush";
 import { form } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
+import { cracks, rockFace, root } from "./heights-rock";
 
 export interface Stone {
   /** The middle of its top, and the top's half width and half depth. */
@@ -99,28 +100,24 @@ export function floatingStone(c: Ctx, s: Stone, light: HeightsLight) {
     bottom = s.y + s.ry + s.depth * 1.3;
   c.save();
   trace(c, rock);
-  c.fillStyle = css(HEIGHTS.rock);
-  c.fill();
-  trace(c, rock);
   c.clip();
-  facets(c, s, front, light);
-  texture(c, x0, top, x1 - x0, bottom - top, 2, (x, y) => {
-    // Grain, thin beds of paler stone, and the points paling into the
-    // cloud's own violet air.
-    const down = clamp01((y - s.y) / (s.depth + s.ry));
-    const n = fbm(x / 6, y / 6, s.seed + 8, 2) - 0.5;
-    const bed = fbm(x / 140, y / 9, s.seed + 7, 2) > 0.6 ? 0.16 : 0;
-    const sink = clamp01((down - 0.35) / 0.65) * 0.6;
-    if (sink > 0.02 && sink > Math.abs(n))
-      return [...light.cloudShade, sink * 255] as [
-        number,
-        number,
-        number,
-        number,
-      ];
-    const col = n + bed > 0 ? HEIGHTS.rockLit : HEIGHTS.rockDeep;
-    return [col[0], col[1], col[2], Math.abs(n + bed) * 150];
+  rockFace(c, { x: x0, y: top, w: x1 - x0, h: bottom - top }, light, {
+    seed: s.seed,
+    // The points pale into the cloud's own violet air.
+    sink: { into: light.cloudShade, from: 0.5, most: 0.75 },
   });
+  const along = (t: number) => front[Math.round(t * (front.length - 1))];
+  const r = rng(s.seed + 40);
+  cracks(
+    c,
+    Array.from({ length: Math.round(s.rx / 48) }, () => {
+      const t = 0.1 + r() * 0.8;
+      const [x, y] = along(t);
+      return [x, y + 6 + hang(s, t) * r() * 0.4] as const;
+    }),
+    s.depth * 0.45,
+    s.seed,
+  );
   // Shade under the turf's lip.
   c.beginPath();
   front.forEach(([x, y], i) => (i ? c.lineTo(x, y + 7) : c.moveTo(x, y + 7)));
@@ -133,57 +130,20 @@ export function floatingStone(c: Ctx, s: Stone, light: HeightsLight) {
   ink(c, 2.2, 0.42);
   crystals(c, s, front, light);
   turf(c, s, light);
-}
-
-/**
- * The rock's faces: a net of points between the lip and the hanging foot,
- * each triangle one flat face turned to or from the sun (the Cloud Deck's
- * own cut stone).
- */
-function facets(
-  c: Ctx,
-  s: Stone,
-  front: [number, number][],
-  light: HeightsLight,
-) {
-  const r = rng(s.seed + 60);
-  const cols = Math.max(9, Math.round(s.rx / 24)),
-    rows = 4;
-  const net = Array.from({ length: cols + 1 }, (_, i) => {
-    const t = i / cols;
-    const [x, y] = front[Math.round(t * (front.length - 1))];
-    return Array.from({ length: rows + 1 }, (_, j): [number, number] => [
-      s.x +
-        (x - s.x) * (1 - 0.03 * j) +
-        (j ? (r() - 0.5) * (s.rx / cols) * 1.1 : 0),
-      y + ((hang(s, t) * 1.12 + 8) * j) / rows + (j ? (r() - 0.5) * 12 : -6),
-    ]);
-  });
-  const face = (pts: [number, number][], turn: number, j: number) => {
-    const u = (pts[0][0] - s.x) / s.rx;
-    const t = light.side * u * 1.05 + turn - j * 0.17 + 0.12;
-    const base = mix(HEIGHTS.rock, HEIGHTS.rockBand, r() * 0.5);
-    trace(c, pts);
-    c.fillStyle = css(
-      mix(lit(base, t, light), HEIGHTS.rockDeep, Math.max(0, -t) * 0.3),
+  // Roots that found their way over the edge.
+  const roots = Math.max(2, Math.round(s.rx / 75));
+  for (let i = 0; i < roots; i++) {
+    const t = 0.16 + ((i + r() * 0.7) / roots) * 0.7;
+    const [x, y] = along(t);
+    root(
+      c,
+      x,
+      y + 3,
+      26 + hang(s, t) * (0.2 + r() * 0.3),
+      s.seed * 31 + i * 7,
+      light,
     );
-    c.fill();
-    c.lineWidth = pen(1);
-    c.strokeStyle = css(t > 0 ? HEIGHTS.rockLit : HEIGHTS.rockDeep, 0.35);
-    c.stroke();
-  };
-  for (let i = 0; i < cols; i++)
-    for (let j = 0; j < rows; j++) {
-      const [a, b, d, e] = [
-        net[i][j],
-        net[i + 1][j],
-        net[i + 1][j + 1],
-        net[i][j + 1],
-      ];
-      const k = (r() - 0.5) * 0.7;
-      face([a, b, e], k + 0.18, j);
-      face([b, d, e], k - 0.22, j);
-    }
+  }
 }
 
 /**
@@ -273,7 +233,7 @@ function turf(c: Ctx, s: Stone, light: HeightsLight) {
   c.restore();
   trace(c, rim);
   ink(c, 2, 0.4);
-  // Tufts hanging over the lip, and roots through the rock under it.
+  // Tufts hanging over the lip.
   const r = rng(s.seed + 13);
   const front = frontRim(s);
   for (let i = 1; i < front.length - 1; i++)
@@ -293,25 +253,6 @@ function turf(c: Ctx, s: Stone, light: HeightsLight) {
         lit(r() < 0.5 ? HEIGHTS.turf : HEIGHTS.turfDeep, light.side * u, light),
       );
       c.fill();
-      if (k === 0 && r() < 0.16) {
-        // A root, crooked as it feels its way down the rock.
-        const bend = (r() < 0.5 ? -1 : 1) * (9 + r() * 9),
-          long = 26 + r() * 24;
-        c.beginPath();
-        c.moveTo(x, y + 6);
-        c.bezierCurveTo(
-          x + bend,
-          y + 6 + long * 0.35,
-          x - bend * 0.7,
-          y + 6 + long * 0.65,
-          x + bend * 0.4,
-          y + 6 + long,
-        );
-        c.lineWidth = pen(1.8);
-        c.strokeStyle = css(HEIGHTS.root, 0.55);
-        c.lineCap = "round";
-        c.stroke();
-      }
     }
 }
 
@@ -523,26 +464,17 @@ export function step(
       y + h * (0.8 + body * (i % 2 ? 1.1 + r() * 0.9 : 2 + r() * 1.3)),
     ]);
   }
-  form(
-    c,
-    (p) => trace(p, belly),
-    { x: x - w / 2, y, w, h: h * 4 },
-    HEIGHTS.rock,
-    light,
-    {
-      far,
-      line: 1.8,
-      seed: 3,
-      pattern: (p) => {
-        for (let i = 2; i < belly.length - 1; i++) {
-          p.beginPath();
-          p.moveTo(belly[i][0], belly[i][1]);
-          p.lineTo(x + (belly[i][0] - x) * 0.9 + w * 0.04, y);
-          ink(p, 1.2, 0.3);
-        }
-      },
-    },
-  );
+  c.save();
+  trace(c, belly);
+  c.clip();
+  rockFace(c, { x: x - w / 2, y, w, h: h * 4.4 }, light, {
+    seed: Math.round(x),
+    k: w / 150,
+    far,
+  });
+  c.restore();
+  trace(c, belly);
+  ink(c, 1.8, 0.5 * (1 - far));
   form(
     c,
     (p) => {

@@ -4,7 +4,7 @@ import type { storyC4 } from "./c4-en";
 
 const lines: Lines<typeof storyC4> = {
   "story.ch4.kicker": "Chương 4",
-  "story.ch4.title": "Thú Ăn Mơ Mơ Thấy Gì",
+  "story.ch4.title": "Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì?",
   "story.ch4.previously":
     "Lần trước: đèn lồng sáng lại. Rồi ai cũng lăn ra ngủ.",
   "story.ch4.opening.higher":

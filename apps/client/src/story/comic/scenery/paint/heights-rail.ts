@@ -1,6 +1,6 @@
 /**
- * An airship's rail (chapter 4, panels 1 and 2): turned balusters on a plum
- * sill, square posts under gold balls, and a flat cap with a gold line, along
+ * An airship's rail (chapter 4, panels 1 and 2): turned balusters on a bottom
+ * rail, square posts under gold balls, and a flat cap with a gold line, along
  * any line on the deck, by one perspective (heights-view.ts).
  */
 import type { Ctx } from "./brush";
@@ -12,6 +12,9 @@ import { scaleAt, seen, type Point3, type View } from "./heights-view";
 export const RAIL_UP = 0.68,
   RAIL_CAP = 0.09;
 const CAP_HALF = 0.09;
+/** The bottom rail's top over the deck, and its half width. */
+const SILL = 0.09,
+  SILL_HALF = 0.08;
 
 export interface Rail {
   view: View;
@@ -40,17 +43,25 @@ export const along = (r: Rail, up: number, out: number): Pts =>
 const strip = (a: Pts, b: Pts): Pts => [...a, ...[...b].reverse()];
 
 export function railing(c: Ctx, rail: Rail, light: HeightsLight) {
-  // The plum sill the balusters stand on, then they, then the cap.
+  // The bottom rail: its flat top, that the balusters stand on, and its
+  // inner face down to the planks. Then they, then the cap.
   solid(
     c,
-    strip(along(rail, 0.1, -0.08), along(rail, 0, -0.08)),
-    HEIGHTS.plum,
+    strip(along(rail, SILL, SILL_HALF), along(rail, SILL, -SILL_HALF)),
+    HEIGHTS.woodLit,
     light,
-    { seed: 3, line: 2.6, round: 0.4 },
+    { seed: 3, line: 2.4, round: 0.4, grain: 0.8, wood: 0 },
+  );
+  solid(
+    c,
+    strip(along(rail, SILL, -SILL_HALF), along(rail, 0, -SILL_HALF)),
+    HEIGHTS.wood,
+    light,
+    { seed: 4, line: 2.4, round: 0.4, grain: 0.8, wood: 0 },
   );
   for (const s of rail.balusters) {
     const [x, top] = railPoint(rail, s, RAIL_UP - RAIL_CAP),
-      [, foot] = railPoint(rail, s, 0.08);
+      [, foot] = railPoint(rail, s, SILL);
     baluster(c, x, top, foot, light);
   }
   for (const s of rail.posts) newel(c, rail, s, light);

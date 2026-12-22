@@ -96,7 +96,7 @@ on a crate) says which layer they stand in, and their spot is then a part
 of **that layer's picture**:
 
 ```ts
-{ who: "dew", pose: "wave", at: 0.3, mood: "happy", tilt: -7,
+{ who: "dew", pose: "wave", at: 0.3, asleep: true, tilt: -15,
   layer: "mid", spot: { x: 35, bottom: 23.4, height: 11.5 } }
 ```
 
@@ -120,6 +120,19 @@ A camera with an `at` holds its first shot until then ("holds, then pushes
 in"). A bubble's tail aims where its speaker is **at the end**, so on a big
 push in let the bubble pop in once the camera is most of the way there.
 Rigs are drawn sharp for a zoom up to 2.
+
+## Asleep
+
+`asleep: true` closes a pet's eyes in soft curves (`cast/closed-eyes.ts`),
+in every look and view; lean it well over too (`tilt` 14 or so), or at phone
+size it only looks pleased. The `heights-bubble` picture with
+`motion: { kind: "snooze", at }` is the bubble at its nose (its neck is the
+picture's upper left), and a small "z" with a `layer` stays by its sleeper
+at every size: over one sleeper at a time.
+
+A place with a low sun says which side it is on (`sun: "left"` in its
+backdrop): the cast's shades then reach away from it, as the painted ones
+do.
 
 ## Lettered sound
 
