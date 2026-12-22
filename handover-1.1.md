@@ -11,9 +11,9 @@ Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này 
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
 3. Mở build vừa chạy, mã commit phải bắt đầu bằng `cc2e1676`. Khác thì dừng, báo LEAD.
 4. Chờ **Archive** xanh (Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
-5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPhone. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
-   - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên iPad luôn.
-   - Chỉ có một iPhone và một iPad: khoan cài 1.1 lên iPad. Xong kiểm tra bản 1.0 ở bước 18 thì cài và làm phần iPad, trước khi gửi.
+5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPad. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
+   - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên cả iPhone luôn.
+   - Chỉ có một iPhone và một iPad: khoan cài 1.1 lên iPhone, làm phần iPhone của "Thử trước" trên iPad. Xong kiểm tra bản 1.0 ở bước 18 thì cài 1.1 lên iPhone và thử, trước khi gửi.
    - Đừng trông vào việc cài 1.1 rồi quay lại 1.0: chưa tìm thấy trang Apple nào ghi rõ cách làm khi bản thử còn hạn.
 6. Thử phần "Thử trước" ở dưới. Có gì sai thì dừng, báo LEAD.
 
@@ -22,7 +22,7 @@ Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này 
 7. Thanh bên trái, dưới **iOS**: mở trang **1.1** đã có sẵn.
 8. Tải lên 20 ảnh trong `app-store-screenshots-1.1.zip`, đúng thứ tự 01 đến 10: 10 ảnh thư mục `iphone` vào phần iPhone, 10 ảnh thư mục `ipad` vào phần iPad. Còn ảnh cũ thì xóa.
 9. **What's New in This Version**: dán nguyên `whats-new-1.1.txt`.
-10. Mục **Build** → **(+)** → chọn build 1.1 vừa thử → **Done**.
+10. Mục **Build** → **(+)** → chọn build 1.1 vừa thử (Xcode Cloud build 578, khi Archive đã xanh) → **Done**.
 11. **App Review Information**: bật Sign-in required, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder). Ô **Notes**: xóa chữ cũ, dán nguyên `reviewer-notes-1.1.txt`.
 12. **App Store Version Release**: nên chọn **Manually release this version**, để bạn tự bấm lúc phát hành.
 13. **Save** (góc trên bên phải).
@@ -48,7 +48,7 @@ Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này 
 18. Thử, theo thứ tự:
     - **Đầu tiên, trên máy còn bản 1.0 của App Store:** đăng nhập một tài khoản đã lưu, CHƯA có gói Founder → Shop → Today. Phải KHÔNG có thẻ Founder, không có nút chết "Price unavailable". Nếu có: đặt lại `FOUNDER_PACK_ENABLED` = `off` ngay, báo LEAD.
     - Rồi thử phần "Thử Founder" ở dưới, trên máy có bản 1.1.
-    - Nếu iPad còn chờ: cài 1.1 lên iPad và làm phần iPad của "Thử trước". Sai gì thì tắt gói, báo LEAD, đừng gửi.
+    - Nếu iPhone còn chờ: cài 1.1 lên iPhone và làm phần iPhone của "Thử trước" (Lobby, 1 trận, Plaza). Sai gì thì tắt gói, báo LEAD, đừng gửi.
 19. Không có giá, hoặc mua thử hỏng: KHÔNG gửi, đặt lại `FOUNDER_PACK_ENABLED` = `off`, báo LEAD.
 20. Đạt hết: vào lại bản nháp → **Submit for Review**. Trạng thái chuyển sang **Waiting for Review**. Giữ gói bật suốt lúc Apple duyệt.
 
@@ -56,12 +56,12 @@ Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này 
 
 **Thử trước (bước 6)**
 
-iPhone
+iPhone (nếu đang giữ iPhone ở bản 1.0: làm các mục này trên iPad trước, rồi làm lại trên iPhone ở bước 18)
 - Mở app, vào Lobby: vào bình thường, không báo lỗi.
 - PLAY → **Vs AI**, đánh 1 trận: trúng đòn thì tướng trượt lùi mượt, không giật nhảy; camera đẩy nhẹ một cái, không rung lắc; nút bấm y như cũ.
 - Lobby → **PLAZA**: đồng cỏ, cây, quảng trường, bến tàu có tranh mới; chỗ nào dùng được (câu cá, Photo Spot…) có nút xanh dương sáng.
 
-iPad (nếu đang giữ iPad ở bản 1.0 thì để tới bước 18)
+iPad
 - Đánh 1 trận: joystick và nút skill to hơn, giãn ra hơn, ngón cái với tới hết, không nút nào đè nhau.
 - Raid **Prismell**: khi có Turn mirror và Look away, hai nút đứng quanh Dash, Look away bên trái, Turn mirror bên phải, tên nằm phía trên và đọc rõ.
 - Đang giữ joystick thì xoay iPad từ ngang bên này sang ngang bên kia: nút về đúng chỗ, tướng không tự chạy mãi sau khi thả tay.
