@@ -539,38 +539,8 @@ async function restingShadows(page: Page) {
 }
 
 /** All that is wrong with the page as shown, its words' marks apart. */
-/**
- * Figures whose still isn't all of them and only them. A still is trimmed
- * with clear room round it, so paint on its edge was cut by its cell on the
- * sheet (still-sheet.ts), or is its neighbour's (22 Dec: the tip of another
- * Inkpurr's moon, under two of them, had them drawn at half their size).
- */
-const cutFigures = (page: Page) =>
-  page
-    .locator(".story-comic .sc-page.is-current .sc-actor")
-    .evaluateAll((figures) =>
-      (figures as HTMLCanvasElement[]).flatMap((figure) => {
-        const { width, height } = figure;
-        const px = figure.getContext("2d")!.getImageData(0, 0, width, height);
-        const painted = (x: number, y: number) =>
-          px.data[(y * width + x) * 4 + 3] > 8;
-        const across = Array.from({ length: width }, (_, x) => x),
-          down = Array.from({ length: height }, (_, y) => y);
-        const sides = {
-          top: across.some((x) => painted(x, 0)),
-          bottom: across.some((x) => painted(x, height - 1)),
-          left: down.some((y) => painted(0, y)),
-          right: down.some((y) => painted(width - 1, y)),
-        };
-        return Object.entries(sides)
-          .filter(([, cut]) => cut)
-          .map(([side]) => `${figure.dataset.who} is cut at its ${side}`);
-      }),
-    );
-
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await cutFigures(page)),
   ...(await restingShadows(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];

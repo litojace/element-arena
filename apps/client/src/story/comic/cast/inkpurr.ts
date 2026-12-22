@@ -6,7 +6,7 @@
 import type { Guest } from "./guest";
 
 /** Its tail carries a moon higher than a champion's head. */
-const TOP = 200;
+const TOP = 170;
 
 const body = {
   element: "shadow",

@@ -322,7 +322,7 @@ export const CHAPTER_3_OPENING: Comic = {
               legs: [{ at: 800, ms: 600, to: { up: 0 } }],
               beats: [{ at: 1400, pose: "skill0" }],
               moods: [{ at: 2300, mood: "happy" }],
-              spot: { x: 36, bottom: 48, height: 40 },
+              spot: { x: 36, bottom: 48, height: 39 },
             },
             {
               who: "inkpurrCopy",
