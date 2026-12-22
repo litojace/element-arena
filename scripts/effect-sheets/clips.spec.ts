@@ -47,6 +47,9 @@ const AT = process.env.AT?.split(",").map(Number) as
 /** Which way the first fighter walks after its cast: "1,0" is right. */
 const WALK = process.env.WALK?.split(",").map(Number) as
   [number, number] | undefined;
+/** Which way its target walks, the same way (Confuse turns it round). */
+const TARGET_WALK = process.env.TARGET_WALK?.split(",").map(Number) as
+  [number, number] | undefined;
 /** Its round upgrades, for an ultimate's wider version: "id,id". */
 const RITES = process.env.RITES?.split(",");
 
@@ -61,6 +64,7 @@ function seats(): Seat[] {
       walk: WALK,
       rites: RITES,
     });
+    pair[1].walk = TARGET_WALK;
     if (process.env.TWO) Object.assign(pair[1], { champion: ID, casts: true });
     return pair;
   }
