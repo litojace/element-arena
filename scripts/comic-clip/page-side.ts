@@ -36,6 +36,7 @@ const recorder: ComicAudio = {
   unlock() {},
   holdMusic() {},
   prepare() {},
+  prepareSounds: async () => {},
   cueSong: () => false,
   endSong() {},
   sfx(call, sound) {
