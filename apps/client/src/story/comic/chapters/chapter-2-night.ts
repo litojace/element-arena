@@ -274,7 +274,7 @@ export const NIGHT: ComicPage[] = [
         width: 1,
         ms: 6400,
         camera: {
-          from: { x: 0, y: 0, zoom: 1.1 },
+          from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.02 },
           ms: 2400,
         },

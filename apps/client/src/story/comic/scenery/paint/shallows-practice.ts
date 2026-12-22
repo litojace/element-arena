@@ -18,6 +18,7 @@ import {
   hash01,
   ink,
   mix,
+  pen,
   rng,
   texture,
   tone,
@@ -25,7 +26,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { LANDING, PLINTH, againstSun } from "./shallows-court";
+import { LANDING, PLINTH, againstSun } from "./shallows-way";
 import { DUSK, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { idolHead } from "./shallows-idol";
 import { courtStone } from "./shallows-lagoon";
@@ -382,7 +383,7 @@ function rim(c: Ctx) {
     c.beginPath();
     c.moveTo(x, RIM_TOP + edgeAt(x, 760) + 5);
     c.lineTo(x + 14, RIM_TOP + edgeAt(x + 14, 760) + 5);
-    c.lineWidth = 5;
+    c.lineWidth = pen(8);
     c.strokeStyle = css(SHALLOWS.duskSun, 0.25 + worn * 0.5);
     c.stroke();
   }

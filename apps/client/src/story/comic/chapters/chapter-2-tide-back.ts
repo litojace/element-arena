@@ -168,7 +168,7 @@ export const TIDE_BACK: ComicPage[] = [
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 0, y: 1, zoom: 1.14 },
+          to: { x: 0, y: 1, zoom: 1.08 },
           ms: 5000,
         },
         actors: [

@@ -76,6 +76,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
       if (s) ends.push(s.at + s.ms);
     for (const t of a.turns ?? []) ends.push(t.at);
+    if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);

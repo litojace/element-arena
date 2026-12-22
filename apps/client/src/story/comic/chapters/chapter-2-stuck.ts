@@ -59,7 +59,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
           { at: 2400, cue: "longBubble", volume: 0.6 },
         ],
         camera: {
-          from: { x: -4, y: 0, zoom: 1.12 },
+          from: { x: -4, y: 0, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.03 },
           ms: 2400,
         },
@@ -167,7 +167,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         cues: [{ at: 100, cue: "wobble" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.03 },
-          to: { x: -3, y: 0, zoom: 1.12 },
+          to: { x: -3, y: 0, zoom: 1.08 },
           ms: 3800,
         },
         props: [

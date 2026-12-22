@@ -56,7 +56,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           { at: 700, cue: "chime" },
         ],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.12 },
+          from: { x: 0, y: 0, zoom: 1.1 },
           to: { x: 0, y: 0, zoom: 1.05 },
           ms: 2400,
         },

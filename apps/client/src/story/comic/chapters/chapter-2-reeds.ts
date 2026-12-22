@@ -6,9 +6,11 @@ import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
  *  They got tired of waiting. */
 const CAME_FOR_IT: ComicActor[] = [
   {
+    // Its eyes shut: it does this too in its sleep.
     who: "terradon",
     pose: "idle",
     facing: "left",
+    mood: "happy",
     echo: true,
     comes: { at: 300, ms: 900 },
     begins: { x: 9 },
@@ -202,7 +204,7 @@ export const CHAPTER_2_CAME = chapter2("came", { after: "c2-s1" }, [
         cues: [{ at: 100, cue: "reeds" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.1 },
-          to: { x: 0, y: -1, zoom: 1.16 },
+          to: { x: 0, y: -1, zoom: 1.12 },
           ms: 3600,
         },
         actors: [

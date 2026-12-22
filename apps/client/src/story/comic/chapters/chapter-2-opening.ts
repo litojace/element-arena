@@ -315,7 +315,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         cues: [{ at: 300, cue: "lap", volume: 0.7 }],
         camera: {
           from: { x: 5, y: 1, zoom: 1.1 },
-          to: { x: 0, y: 3, zoom: 1.18 },
+          to: { x: 0, y: 1, zoom: 1.12 },
           ms: 3000,
         },
         actors: [

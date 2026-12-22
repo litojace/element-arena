@@ -205,7 +205,11 @@ where it ends up, at once.
   comic opens (`facingsOf`), so a new way to change it goes through there.
 - `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
 - `floats` lifts it off its shadow for the whole panel.
-- `has` puts a painted thing in its hand or under its arm (`tucked`).
+- `has` puts a painted thing in its hand or under its arm (`tucked`). Two
+  figures hand it over with the same time: `until` on one, `from` on the
+  other.
+- `turned` turns it over about its own middle, as one figure: washed up on
+  its head, or (180, with `echo`) its own picture in the water.
 - `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
   its place in the scene at every panel shape. It keeps its still pose.
 - A name tag doesn't walk with its figure: tag "you" only where it stands.

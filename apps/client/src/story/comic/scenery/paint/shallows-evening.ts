@@ -22,7 +22,12 @@ import {
   type Ctx,
 } from "./brush";
 import { DRIFTDOCK } from "./shallows-driftdock";
-import { boatOnWater, type Boat } from "./shallows-boats";
+import {
+  BOAT_SIZE,
+  boatOnWater,
+  captainsBoat,
+  type Boat,
+} from "./shallows-boats";
 import { NIGHTFALL, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { DECK_TOP, boardwalk, moorings } from "./shallows-flats";
 import { lit, onLayer, relight, rimLight } from "./shallows-light";
@@ -119,24 +124,6 @@ function driftdockAtDusk(c: Ctx) {
     }
     if (lamp) lit(c, lamp.x, lamp.y, lamp.s * 0.34);
   }
-}
-
-export const BOAT_SIZE = { w: 460, h: 230 } as const;
-/** The captain's boat, near enough to step into: it goes over whoever is in
- *  it, in the light of `top` down to `foot`. */
-export function captainsBoat(
-  c: Ctx,
-  top = SHALLOWS.lateLight,
-  foot = SHALLOWS.lateShade,
-) {
-  boatOnWater(
-    c,
-    BOAT_SIZE.w / 2,
-    132,
-    400,
-    { band: SHALLOWS.paintBlue, seed: 211, bow: 1, nearSide: true },
-    (b) => relight(b, 0, BOAT_SIZE.h, top, foot),
-  );
 }
 
 const ARM_SIZE = { w: 620, h: 900 } as const;

@@ -30,8 +30,8 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { AFLOAT_SIZE, afloat } from "./shallows-court";
-import { BOAT_SIZE, captainsBoat } from "./shallows-evening";
+import { AFLOAT_SIZE, afloat } from "./shallows-mirror";
+import { BOAT_SIZE, captainsBoat } from "./shallows-boats";
 import { gardenShore, lanternGlow } from "./shallows-garden";
 import { idolHead } from "./shallows-idol";
 import { onLayer, relight, rimLight } from "./shallows-light";

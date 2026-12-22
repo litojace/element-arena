@@ -69,8 +69,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           { at: SLIDE.at, cue: "slide" },
         ],
         camera: {
-          from: { x: 5, y: 0, zoom: 1.06 },
-          to: { x: -5, y: 0, zoom: 1.06 },
+          from: { x: 4, y: 0, zoom: 1.08 },
+          to: { x: -4, y: 0, zoom: 1.08 },
           ms: 5000,
         },
         actors: [
