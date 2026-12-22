@@ -584,6 +584,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _(new)_ | 空のてっぺんまで | _(new)_ | 하늘 끝까지 |
 | caption | その年の願いごとは、お迎えつきで空へのぼった。 | それからLumiwickは、みんなの願いを運んだ。空のてっぺんまで。 | 그해 소원들은 전용차를 타고 하늘로 올라갔어요. | 그리고 Lumiwick은 모든 소원을 갖고 올라갔어요. 하늘 끝까지. |
 
+### The count · its own page, the seven lights
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 「ラ」のキーパーが元の音に戻った。これで六人。残りは一人。 | _(new)_ | “라”의 키퍼가 자기 음을 찾았어요. 이제 여섯. 하나가 남았어요. |
+
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

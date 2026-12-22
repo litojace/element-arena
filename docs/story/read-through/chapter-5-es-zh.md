@@ -525,6 +525,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | lettering | _same_ | SOL~ | SOL~ | 索~ |
 | caption | Oscureció. Todos dijeron que la oscuridad tenía un color precioso. | Oscureció. Todos dijeron que la noche tenía un color precioso. | 天黑了。大家都说，这个黑的颜色真好看。 | 天黑了。大家都说，黑也是种好看的颜色。 |
 
+### The count · its own page, the seven lights
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | El Guardián del SOL volvió a afinar. Van cinco. Faltan dos. | _(new)_ | “索”的守音兽找回了音。这是第五只，还有两只。 |
+
 ### Night · after stage T8 · didnt-see
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

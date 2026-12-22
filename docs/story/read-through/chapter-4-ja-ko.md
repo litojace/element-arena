@@ -210,6 +210,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | みんな一斉に目を覚ました。全員、目を休めてただけだと言った。 | _same_ | 모두 한꺼번에 깼어요. 다들 눈만 잠깐 감고 있었대요. |
 | caption | _(new)_ | 庭ではDuskveilが「ばあっ」を言い終えた。もう、誰もいなかった。 | _(new)_ | 정원에서는 Duskveil이 “왁”을 끝까지 했어요. 아무도 없었지만요. |
 
+### The count · its own page, the seven lights
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。 | _(new)_ | “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요. |
+
 ### The Wrong Note · four clues (new first page)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

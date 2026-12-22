@@ -209,6 +209,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | lettering | レ～ | レ〜 | _same_ | 레~ |
 | caption | _same_ | その日、潮は時間ぴったりだった。ほかのみんなも。 | 그날 밀물은 딱 제시간에 왔어요. 다른 모두도요. | 그날 밀물은 딱 제시간에 왔어요. 다른 친구들도 모두요. |
 
+### The count · its own page, the seven lights
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 「レ」のキーパーが元の音に戻った。これで二人。残りは五人。 | _(new)_ | “레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요. |
+
 ### The bottle
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

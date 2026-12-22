@@ -1245,6 +1245,14 @@ es: Y Lumiwick subió todos los deseos. Hasta lo más alto.
 zh: 然后，Lumiwick带着所有的愿望飞了上去。一直飞到最高处。
 ja: それからLumiwickは、みんなの願いを運んだ。空のてっぺんまで。
 ko: 그리고 Lumiwick은 모든 소원을 갖고 올라갔어요. 하늘 끝까지.
+== The count · its own page, the seven lights
+= +story.ch6.noteBack | caption
+en: LA's Keeper is back in tune. Six so far. One to go.
+vi: Thú Giữ Nốt LA đã đúng nốt trở lại. Được sáu rồi. Còn một.
+es: El Guardián del LA volvió a afinar. Van seis. Falta uno.
+zh: “拉”的守音兽找回了音。这是第六只，还有一只。
+ja: 「ラ」のキーパーが元の音に戻った。これで六人。残りは一人。
+ko: “라”의 키퍼가 자기 음을 찾았어요. 이제 여섯. 하나가 남았어요.
 == After stage T8 · All the Way Up · level with Pyranda, half as loud
 = +story.ch6.festival.goingToFindIt | Lumiwick
 en: Cindrake and the others are going to find the wrong note, you know.

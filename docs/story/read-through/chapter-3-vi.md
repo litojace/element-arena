@@ -235,6 +235,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Tám tay. Tám cái đèn. Chào các nhân chứng. |
 | caption | Đèn sáng hết. Và ai cũng có đúng một cái bóng. | Đèn nào cũng sáng. Và ai cũng có đúng một cái bóng. |
 
+### The count · its own page, the seven lights
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Thú Giữ Nốt MI đã đúng nốt trở lại. Được ba rồi. Còn bốn. |
+
 ### After stage T8 · the boat (new page)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |

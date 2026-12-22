@@ -209,6 +209,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | lettering | _same_ | RÊ~ |
 | caption | _same_ | Hôm đó nước lên đúng giờ. Và ai cũng có mặt. |
 
+### The count · its own page, the seven lights
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Thú Giữ Nốt RÊ đã đúng nốt trở lại. Được hai rồi. Còn năm. |
+
 ### The bottle
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |

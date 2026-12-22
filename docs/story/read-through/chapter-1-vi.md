@@ -267,6 +267,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _(new)_ | Phải có người đi hỏi vì sao chứ. |
 | your reply | _(new)_ | Vậy là… đi biển miễn phí hả? |
 
+### The count · its own page, the seven lights
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Thú Giữ Nốt ĐÔ đã đúng nốt trở lại. Được một rồi. Còn sáu. |
+
 ### For One Day · last pages
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |

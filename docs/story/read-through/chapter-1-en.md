@@ -267,6 +267,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _(new)_ | Somebody has to ask why. |
 | your reply | _(new)_ | So… free beach trip? |
 
+### The count · its own page, the seven lights
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | DO's Keeper is back in tune. One so far. Six to go. |
+
 ### For One Day · last pages
 
 | Who | English, today | English, new |

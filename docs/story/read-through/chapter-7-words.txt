@@ -1077,6 +1077,14 @@ es: SI~
 zh: 西~
 ja: シ〜
 ko: 시~
+== The count · its own page, the seven lights
+= +story.ch7.noteBack | caption
+en: TI's Keepers are back in tune. That's all seven. None to go.
+vi: Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Không còn thiếu ai.
+es: Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno.
+zh: “西”的守音兽找回了音。七个音都齐了，一个也不差。
+ja: 「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。
+ko: “시”의 키퍼가 자기 음을 찾았어요. 이제 일곱. 모두 찾았어요.
 == After stage T8 · The Last Note · wasnt-it
 = story.ch7.lastNote.wasntIt | caption
 en: Everyone was waiting for the next note. This wasn't it.

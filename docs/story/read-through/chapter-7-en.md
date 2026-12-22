@@ -492,6 +492,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | lettering | _same_ | TI~ |
 
+### The count · its own page, the seven lights
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | TI's Keepers are back in tune. That's all seven. None to go. |
+
 ### After stage T8 · The Last Note · wasnt-it
 
 | Who | English, today | English, new |

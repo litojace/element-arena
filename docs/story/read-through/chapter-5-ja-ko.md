@@ -525,6 +525,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | lettering | ソ～ | ソ〜 | _same_ | 솔~ |
 | caption | 日が暮れた。きれいな色の暗さだねと、みんなが言った。 | 日が暮れた。暗い色もきれいだねと、みんなが言った。 | _same_ | 어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요. |
 
+### The count · its own page, the seven lights
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。 | _(new)_ | “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요. |
+
 ### Night · after stage T8 · didnt-see
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

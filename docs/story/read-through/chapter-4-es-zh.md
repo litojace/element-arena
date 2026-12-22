@@ -210,6 +210,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | Todos despertaron a la vez. Todos dijeron que solo descansaban los ojos. | _same_ | 大家一下子全醒了。个个都说自己只是闭了会儿眼。 |
 | caption | _(new)_ | En los jardines, Duskveil terminó su “Bu”. Ya no había nadie. | _(new)_ | 花园里，Duskveil把那声“哇”喊完了。可已经没人在了。 |
 
+### The count · its own page, the seven lights
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | El Guardián del FA volvió a afinar. Van cuatro. Faltan tres. | _(new)_ | “发”的守音兽找回了音。这是第四只，还有三只。 |
+
 ### The Wrong Note · four clues (new first page)
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

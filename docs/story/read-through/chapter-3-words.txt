@@ -740,6 +740,14 @@ es: Todos los faroles encendidos. Y cada quien, con una sola sombra.
 zh: 灯笼全亮了。每个人都正好有一个影子。
 ja: ランタンは全部ともった。影も、ひとりにひとつずつ。
 ko: 등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.
+== The count · its own page, the seven lights
+= +story.ch3.noteBack | caption
+en: MI's Keeper is back in tune. Three so far. Four to go.
+vi: Thú Giữ Nốt MI đã đúng nốt trở lại. Được ba rồi. Còn bốn.
+es: El Guardián del MI volvió a afinar. Van tres. Faltan cuatro.
+zh: “咪”的守音兽找回了音。这是第三只，还有四只。
+ja: 「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。
+ko: “미”의 키퍼가 자기 음을 찾았어요. 이제 셋. 넷이 남았어요.
 == After stage T8 · the boat (new page)
 = +story.ch3.boat.waited | Tidefin
 en: I waited. The WHOLE time. Did anybody see?

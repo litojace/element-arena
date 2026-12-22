@@ -267,6 +267,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _(new)_ | Alguien tiene que preguntar por qué. | _(new)_ | 总得有人去问问为什么。 |
 | your reply | _(new)_ | Entonces… ¿viaje gratis a la playa? | _(new)_ | 所以……免费海边游？ |
 
+### The count · its own page, the seven lights
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | El Guardián del DO volvió a afinar. Va uno. Faltan seis. | _(new)_ | “哆”的守音兽找回了音。这是第一只，还有六只。 |
+
 ### For One Day · last pages
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

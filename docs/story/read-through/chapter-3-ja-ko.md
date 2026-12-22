@@ -235,6 +235,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | 腕8本。ランタン8個。やあ、目撃者のみんな。 | _same_ | 팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕. |
 | caption | ランタンは全部ともった。影は、だれにもちょうどひとつ。 | ランタンは全部ともった。影も、ひとりにひとつずつ。 | 랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩. | 등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩. |
 
+### The count · its own page, the seven lights
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。 | _(new)_ | “미”의 키퍼가 자기 음을 찾았어요. 이제 셋. 넷이 남았어요. |
+
 ### After stage T8 · the boat (new page)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

@@ -1138,6 +1138,14 @@ es: Oscureció. Todos dijeron que la noche tenía un color precioso.
 zh: 天黑了。大家都说，黑也是种好看的颜色。
 ja: 日が暮れた。暗い色もきれいだねと、みんなが言った。
 ko: 어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요.
+== The count · its own page, the seven lights
+= +story.ch5.noteBack | caption
+en: SOL's Keeper is back in tune. Five so far. Two to go.
+vi: Thú Giữ Nốt SON đã đúng nốt trở lại. Được năm rồi. Còn hai.
+es: El Guardián del SOL volvió a afinar. Van cinco. Faltan dos.
+zh: “索”的守音兽找回了音。这是第五只，还有两只。
+ja: 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。
+ko: “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요.
 == Night · after stage T8 · didnt-see
 = +story.ch5.night.inMyEyes | Prismell
 en: I didn't see where it went, darling. The light was in my eyes.

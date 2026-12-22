@@ -584,6 +584,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _(new)_ | Hasta lo más alto | _(new)_ | 一直飞到最高处 |
 | caption | Ese año, los deseos subieron con transporte incluido. | Y Lumiwick subió todos los deseos. Hasta lo más alto. | 那一年，愿望们坐着专车飞上了天。 | 然后，Lumiwick带着所有的愿望飞了上去。一直飞到最高处。 |
 
+### The count · its own page, the seven lights
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | El Guardián del LA volvió a afinar. Van seis. Falta uno. | _(new)_ | “拉”的守音兽找回了音。这是第六只，还有一只。 |
+
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

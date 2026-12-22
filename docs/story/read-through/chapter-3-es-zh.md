@@ -235,6 +235,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Ocho brazos. Ocho faroles. Hola, testigos. | _same_ | 八只手。八盏灯。目击者们好。 |
 | caption | _same_ | Todos los faroles encendidos. Y cada quien, con una sola sombra. | 灯笼全亮了。谁都正好有一个影子。 | 灯笼全亮了。每个人都正好有一个影子。 |
 
+### The count · its own page, the seven lights
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | El Guardián del MI volvió a afinar. Van tres. Faltan cuatro. | _(new)_ | “咪”的守音兽找回了音。这是第三只，还有四只。 |
+
 ### After stage T8 · the boat (new page)
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

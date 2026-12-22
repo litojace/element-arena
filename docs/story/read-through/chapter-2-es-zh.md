@@ -209,6 +209,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | lettering | _same_ | RE~ | RE~ | 来~ |
 | caption | _same_ | Ese día la marea llegó puntual. Y todos los demás también. | _same_ | 那天潮水准时来了。大家也是。 |
 
+### The count · its own page, the seven lights
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | El Guardián del RE volvió a afinar. Van dos. Faltan cinco. | _(new)_ | “来”的守音兽找回了音。这是第二只，还有五只。 |
+
 ### The bottle
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

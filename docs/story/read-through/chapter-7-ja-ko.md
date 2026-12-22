@@ -492,6 +492,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | lettering | シ～ | シ〜 | _same_ | 시~ |
 
+### The count · its own page, the seven lights
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。 | _(new)_ | “시”의 키퍼가 자기 음을 찾았어요. 이제 일곱. 모두 찾았어요. |
+
 ### After stage T8 · The Last Note · wasnt-it
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

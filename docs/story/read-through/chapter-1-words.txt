@@ -828,6 +828,14 @@ es: Entonces… ¿viaje gratis a la playa?
 zh: 所以……免费海边游？
 ja: つまり…タダで海に行ける？
 ko: 그러니까… 공짜 바다 여행?
+== The count · its own page, the seven lights
+= +story.ch1.noteBack | caption
+en: DO's Keeper is back in tune. One so far. Six to go.
+vi: Thú Giữ Nốt ĐÔ đã đúng nốt trở lại. Được một rồi. Còn sáu.
+es: El Guardián del DO volvió a afinar. Va uno. Faltan seis.
+zh: “哆”的守音兽找回了音。这是第一只，还有六只。
+ja: 「ド」のキーパーが元の音に戻った。これで一人。残りは六人。
+ko: “도”의 키퍼가 자기 음을 찾았어요. 이제 하나. 여섯이 남았어요.
 == For One Day · last pages
 = story.ch1.oneNight.hummedBack | caption
 en: That night, for the first time, the ground hummed back.

@@ -525,6 +525,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | lettering | _same_ | SOL~ |
 | caption | _same_ | It got dark. Everyone said it was a lovely color of dark. |
 
+### The count · its own page, the seven lights
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | SOL's Keeper is back in tune. Five so far. Two to go. |
+
 ### Night · after stage T8 · didnt-see
 
 | Who | English, today | English, new |

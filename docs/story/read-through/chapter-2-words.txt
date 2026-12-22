@@ -592,6 +592,14 @@ es: Ese día la marea llegó puntual. Y todos los demás también.
 zh: 那天潮水准时来了。大家也是。
 ja: その日、潮は時間ぴったりだった。ほかのみんなも。
 ko: 그날 밀물은 딱 제시간에 왔어요. 다른 친구들도 모두요.
+== The count · its own page, the seven lights
+= +story.ch2.noteBack | caption
+en: RE's Keeper is back in tune. Two so far. Five to go.
+vi: Thú Giữ Nốt RÊ đã đúng nốt trở lại. Được hai rồi. Còn năm.
+es: El Guardián del RE volvió a afinar. Van dos. Faltan cinco.
+zh: “来”的守音兽找回了音。这是第二只，还有五只。
+ja: 「レ」のキーパーが元の音に戻った。これで二人。残りは五人。
+ko: “레”의 키퍼가 자기 음을 찾았어요. 이제 둘. 다섯이 남았어요.
 == The bottle
 = story.ch2.night.noteToSelf | the letter
 en: Note to self. Last time the Hum slipped, the gardener fixed it. Ask the—

@@ -633,6 +633,14 @@ es: En los jardines, Duskveil terminó su “Bu”. Ya no había nadie.
 zh: 花园里，Duskveil把那声“哇”喊完了。可已经没人在了。
 ja: 庭ではDuskveilが「ばあっ」を言い終えた。もう、誰もいなかった。
 ko: 정원에서는 Duskveil이 “왁”을 끝까지 했어요. 아무도 없었지만요.
+== The count · its own page, the seven lights
+= +story.ch4.noteBack | caption
+en: FA's Keeper is back in tune. Four so far. Three to go.
+vi: Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba.
+es: El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.
+zh: “发”的守音兽找回了音。这是第四只，还有三只。
+ja: 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。
+ko: “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요.
 == The Wrong Note · four clues (new first page)
 = story.ch4.evening.title | title
 en: The Wrong Note

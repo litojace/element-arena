@@ -267,6 +267,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _(new)_ | 誰かが、わけを聞きに行かなきゃ。 | _(new)_ | 누군가는 이유를 물어봐야죠. |
 | your reply | _(new)_ | つまり…タダで海に行ける？ | _(new)_ | 그러니까… 공짜 바다 여행? |
 
+### The count · its own page, the seven lights
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 「ド」のキーパーが元の音に戻った。これで一人。残りは六人。 | _(new)_ | “도”의 키퍼가 자기 음을 찾았어요. 이제 하나. 여섯이 남았어요. |
+
 ### For One Day · last pages
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

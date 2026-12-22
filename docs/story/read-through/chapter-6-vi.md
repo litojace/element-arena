@@ -584,6 +584,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _(new)_ | Lên Tới Tận Trời |
 | caption | Năm đó, điều ước bay lên trời mà có xe đưa rước hẳn hoi. | Rồi Lumiwick mang mọi điều ước lên. Lên tới tận trời. |
 
+### The count · its own page, the seven lights
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Thú Giữ Nốt LA đã đúng nốt trở lại. Được sáu rồi. Còn một. |
+
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |

@@ -584,6 +584,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _(new)_ | All the Way Up |
 | caption | _same_ | Then Lumiwick carried every wish up. All the way up. |
 
+### The count · its own page, the seven lights
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | LA's Keeper is back in tune. Six so far. One to go. |
+
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 
 | Who | English, today | English, new |

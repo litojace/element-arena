@@ -492,6 +492,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | lettering | _same_ | SI~ | SI~ | 西~ |
 
+### The count · its own page, the seven lights
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | Los Guardianes del SI volvieron a afinar. Ya van siete. No falta ninguno. | _(new)_ | “西”的守音兽找回了音。七个音都齐了，一个也不差。 |
+
 ### After stage T8 · The Last Note · wasnt-it
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

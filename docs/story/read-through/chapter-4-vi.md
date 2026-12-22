@@ -210,6 +210,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | Cả thị trấn thức dậy một lượt. Ai cũng nói mình chỉ nhắm mắt chút thôi. | Mọi người tỉnh dậy cùng lúc. Ai cũng nói mình chỉ nhắm mắt một chút thôi. |
 | caption | _(new)_ | Ở khu vườn, Duskveil hù cho xong tiếng “Hù”. Chẳng còn ai ở đó. |
 
+### The count · its own page, the seven lights
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba. |
+
 ### The Wrong Note · four clues (new first page)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |

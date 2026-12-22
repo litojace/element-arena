@@ -210,6 +210,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | Everyone woke up at once. Everyone said they'd only been resting their eyes. |
 | caption | _(new)_ | In the gardens, Duskveil finished its “Boo”. Nobody was there. |
 
+### The count · its own page, the seven lights
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | FA's Keeper is back in tune. Four so far. Three to go. |
+
 ### The Wrong Note · four clues (new first page)
 
 | Who | English, today | English, new |

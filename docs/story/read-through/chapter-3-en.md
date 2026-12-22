@@ -235,6 +235,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Eight arms. Eight lanterns. Hi, witnesses. |
 | caption | _same_ | Every lantern lit. Everybody had exactly one shadow. |
 
+### The count · its own page, the seven lights
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | MI's Keeper is back in tune. Three so far. Four to go. |
+
 ### After stage T8 · the boat (new page)
 
 | Who | English, today | English, new |
