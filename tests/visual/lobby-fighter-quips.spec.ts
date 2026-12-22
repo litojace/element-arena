@@ -557,6 +557,7 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
         ...COMMON_QUIPS,
         ...POKED_QUIPS,
         ...Object.values(CHAMPION_QUIPS).flat(),
+        ...Object.values(FRIEND_QUIPS).flat(),
       ];
       await page.locator(tap).tap();
       await expect(page.locator(bubble)).toBeVisible();
