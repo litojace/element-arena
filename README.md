@@ -49,6 +49,27 @@ speed (`.mp4`, no sound).
   today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
   Dynamic Island's size, and a desktop.
 
+## Tidelotl, every other attack: `tidelotl/`
+
+Made like Cragmuff's: today on the left, the new one on the right, the same
+recorded fight and instants, High, 844×390, today's body. Six moments
+(`.webp`) and a clip at real speed (`.mp4`, no sound) of each.
+
+- `tail-sweep`: what follows when Dive & Surface strands it on an island.
+- `bubble-barrage`, `bubble-prison`, `undertow`: the ordinary attacks.
+- `high-tide`: the edge of the water runs in from all four sides. In this
+  fight the tide lasts 7 seconds, and today's water only turns blue 1.3 s
+  after it has begun to hurt; the new one is blue within 0.9 s.
+- `island-sinks`: the water closes over an island that is gone.
+- `new-chapter`, `defeat`: the lagoon is drawn in, then let go; its last
+  splash. The victory screen covers the defeat soon after it starts.
+- `ascendant-breaker-wall`, `ascendant-geysers`: the Ascendant form's moves.
+- `close-*`: 3×, some also in gray. `close-breaker-wall` shows the wall from
+  below and from the side.
+- `low-medium-reduced.webp`: Low, Medium and Reduce motion, which keeps
+  today's quiet drawing. `other-screens.webp`: a small phone, a phone with the
+  Dynamic Island's size, and a desktop.
+
 ## Pilot, first round: two directions for a signature attack
 
 Left to right: today, A, B. The same recorded fight and the same instants, in
