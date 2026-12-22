@@ -26,9 +26,15 @@ export const DREAM = {
   gleam: "#ffffff",
   dark: "#170b3a",
   line: "#2c1c5e",
-  /** Dream clouds, and the storm they turn to. */
+  /** Dream clouds, and the gray storm they turn to, white at its tops. */
   cloud: ["#8d7cd6", "#b7a6f0", "#ddd2ff", "#ffffff"],
-  storm: ["#231650", "#3e2b80", "#6248ae", "#9c84e0"],
+  storm: ["#30354a", "#6d748c", "#b9bfd0", "#f4f6fb"],
   spark: "#fff0a8",
 } satisfies Record<string, Ramp | string>;
 export type Materials = typeof DREAM;
+/** A gilded one's: its cap's twist and pompom spun of gold, over its own violet. */
+export const GILDED: Materials = {
+  ...DREAM,
+  wool: ["#8a4a0c", "#c9831a", "#f3b52e", "#ffdc74", "#fff6cc"],
+  gold: ["#a8600e", "#e09a1c", "#ffd23e", "#ffee9a", "#fffce4"],
+};

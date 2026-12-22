@@ -165,11 +165,19 @@ export const BUILD: LotlBuild = {
   gill: (view, side, i) => FRONDS[view][side][i],
   hot: (piece) => `${piece}_hot`,
   face(view, P) {
-    if (view > 2) return [];
+    const gold = P.gilt
+      ? [{ key: "freckles", piece: `freckles_${view}`, m: NONE }]
+      : [];
+    if (view > 2) return gold;
     return [
+      ...gold,
       { key: "mouth", piece: `mouth_${view}_${P.mouth}`, m: NONE },
       { key: "eyes", piece: `eyes_${view}_${P.expr}`, m: NONE },
-      { key: "pearl", piece: `pearl_${view}`, m: moved(...pearlAt(view)) },
+      {
+        key: "pearl",
+        piece: `pearl_${view}${P.gilt ? "_gilt" : ""}`,
+        m: moved(...pearlAt(view)),
+      },
     ];
   },
   pearl: VIEWS.map((_, view) => {
@@ -179,6 +187,7 @@ export const BUILD: LotlBuild = {
   }),
   mouth: VIEWS.map((_, view) => onHead(view, 0, MOUTH.y(0))),
   gillTip,
+  ownGold: true,
   temper: TEMPER,
 };
 function pearlAt(view: number): [number, number] {

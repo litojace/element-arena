@@ -45,6 +45,18 @@ describe("a boss piece's cells", () => {
   });
 });
 
+describe("a ring-shaped piece", () => {
+  it("is opened round its hole, though no one cut saves anything", () => {
+    const side = "##......##",
+      art = picture("#".repeat(10), ...Array(8).fill(side), "#".repeat(10)),
+      cells = cellsOf(art, 4);
+    expect(cells.reduce((sum, c) => sum + c.w * c.h, 0)).toBe(
+      art.at.filter((a) => a).length,
+    );
+    expect(cells).toHaveLength(4);
+  });
+});
+
 describe("what a boss piece never shows", () => {
   it("is what lies well inside its cover, never the cover's edge", () => {
     const hidden = hiddenBy(solid(5, 5), 1);

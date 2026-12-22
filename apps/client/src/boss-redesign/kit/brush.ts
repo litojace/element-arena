@@ -1,5 +1,6 @@
 // Painting tools shared by every boss: soft washes inside a shape, tapered
 // strokes and locks along a curve, and lines of one weight.
+import { canvas2d } from "../../app/canvas2d";
 import type { Pt } from "./view";
 
 export type Ctx = CanvasRenderingContext2D;
@@ -142,4 +143,18 @@ export function dot(
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, turn, 0, TAU);
   ctx.fill();
+}
+/** Paint something as one layer, laid down this strong, as an image is. */
+export function layer(ctx: Ctx, strong: number, paint: (ctx: Ctx) => void) {
+  const art = document.createElement("canvas");
+  art.width = ctx.canvas.width;
+  art.height = ctx.canvas.height;
+  const own = canvas2d(art, "a layer of a boss's piece");
+  own.setTransform(ctx.getTransform());
+  paint(own);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = strong;
+  ctx.drawImage(art, 0, 0);
+  ctx.restore();
 }

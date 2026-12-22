@@ -89,8 +89,11 @@ function tentacles(stage: TwinStage) {
 }
 /** Seconds before the lightning in the bell finds a new way. */
 const EVERY = 1.1;
+/** Whose lightning it has: a gilded one's is gold, as Fizz's. */
+const sparksOf = ({ q, twin }: TwinStage) => PRE[q.gilt ? 0 : twin];
 /** The lightning in the bell, finding one way after another. */
-function veins({ q, twin, raw }: TwinStage) {
+function veins(stage: TwinStage) {
+  const { q, twin, raw } = stage;
   const { veins: bright } = chapterOf(q),
     alive = (q.look === "closed" ? 0.15 : 1) * (q.stir === false ? 0.8 : 1),
     beat = q.clock / EVERY + twin * 0.5,
@@ -99,7 +102,10 @@ function veins({ q, twin, raw }: TwinStage) {
     lit = clamp(bright + q.glow * 0.3) * alive;
   const lay = (key: string, n: number, alpha: number, dz: number) => {
     if (alpha > 0.02)
-      raw(key, `${PRE[twin]}_veins_${n % VEINS.length}`, 0, 0, { alpha, dz });
+      raw(key, `${sparksOf(stage)}_veins_${n % VEINS.length}`, 0, 0, {
+        alpha,
+        dz,
+      });
   };
   lay("veins", from, lit * (1 - k), 0.01);
   lay("veinsNext", from + 1, lit * k, 0.011);
@@ -123,7 +129,8 @@ const ARCS: (Riser & { rot: number })[] = [
   glow: true,
   rot,
 }));
-function arcs({ q, twin, raw }: TwinStage) {
+function arcs(stage: TwinStage) {
+  const { q, twin, raw } = stage;
   if (q.look === "closed") return;
   const now = chapterOf(q).arcs,
     was = CHAPTERS[Math.max(0, (q.phase ?? 1) - 2)].arcs;
@@ -134,7 +141,7 @@ function arcs({ q, twin, raw }: TwinStage) {
     if (at)
       raw(
         arc.key,
-        `${PRE[twin]}_${arc.piece}`,
+        `${sparksOf(stage)}_${arc.piece}`,
         arc.from.x + at.x,
         arc.from.y + at.y,
         {
@@ -158,7 +165,7 @@ function knot(stage: TwinStage) {
   mooded(stage, ({ tuft, mood }, alpha, was) =>
     raw(
       `knot${was}`,
-      `${PRE[twin]}_knot_${drawn}_${tuft}_${mood}`,
+      `${PRE[twin]}_knot_${drawn}_${tuft}_${q.gilt ? "gilt" : mood}`,
       Math.sin(yaw) * 3,
       top,
       {
@@ -199,6 +206,8 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
       });
     });
     veins(stage);
+    // Its gold trim, over the bell and its lightning, under its face.
+    if (q.gilt) raw("rim", `${pre}_rim`, 0, 0, { dz: 0.012 });
   },
   face(twin, head, expr) {
     const { view, side, turn } = headView(head.yaw, head.prevView),
@@ -206,7 +215,8 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
     if (n === undefined) return { placements: [], view };
     const way = n ? side : 1,
       yaw = n ? turn : turn * side,
-      u = way * Math.min(n === 1 ? 2.5 : 99, slideOf(n, yaw)),
+      // Its far eye is at the bell's edge already in three-quarters.
+      u = way * Math.min(n === 1 ? 0 : 99, slideOf(n, yaw)),
       v = clamp(head.pitch, -0.45, 0.45) * NOD,
       [c, s] = [Math.cos(head.roll), Math.sin(head.roll)],
       look = (e: TwinExpr) => (e.blink ? "closed" : e.look);

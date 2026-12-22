@@ -17,7 +17,7 @@ import {
 } from "./limbs";
 import { MOON_AT } from "./moon";
 import { earLaid, earRoot, farEar, mirrorX } from "./ear";
-import type { Measures } from "./pieces";
+import { DEEPENED, deepened, type Measures } from "./pieces";
 import { temperOf } from "./temper";
 
 const SIDES: InkSide[] = ["L", "R"];
@@ -84,6 +84,8 @@ export function buildOf(d: Measures): InkBuild {
       give: 0.25,
       laid: VIEWS.map((_, v) => earLaid(v, side)),
     })),
+    deepened: (view, phase) =>
+      DEEPENED.includes(phase) ? deepened(view, phase) : null,
     runs: {
       hem: VIEWS.map((V) => {
         const edge = rim(d.body, V);

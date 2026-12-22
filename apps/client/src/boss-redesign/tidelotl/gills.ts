@@ -1,8 +1,12 @@
-// Where Tidelotl's gills grow from its head in each view, and the dent each
-// one sits in on the skin.
-import { wash, type Ctx } from "../kit/brush";
+// Where Tidelotl's gills grow from its head in each view, and the collar
+// of skin each one grows out of.
+import { line, wash, type Ctx } from "../kit/brush";
 import { tone } from "../kit/color";
+import { DEG } from "../kit/view";
 import type { Materials } from "./palette";
+
+/** A color at a share of its strength. */
+type Fill = (share: number) => string;
 
 /** Root on the head, the way it points (degrees, clockwise from right), its length, and whether it is before the head. */
 type Place = [x: number, y: number, way: number, long: number, front: boolean];
@@ -58,22 +62,41 @@ function mirrored(right: Place[]): [Place[], Place[]] {
   ];
 }
 
-/** The skin sinks and darkens where a gill comes out of it, facing us. */
-export function paintDents(ctx: Ctx, view: number, m: Materials) {
+/** Is it in the collar of a gill that faces us, where the skin is plain? */
+export const byGill = (view: number, x: number, y: number) =>
+  GILLS[view]
+    .flat()
+    .some(([gx, gy, , , front]) => front && Math.hypot(gx - x, gy - y) < 25);
+
+/** How the skin rises round a gill's root: a soft collar, lit from above. */
+const COLLAR = { r: 14.5, wide: 5 };
+/**
+ * Where each gill grows out of the skin facing us: the skin swells to a
+ * collar, blushes with the gill's own coral, and lies in its shadow beyond.
+ */
+export function paintCollars(ctx: Ctx, view: number, m: Materials) {
   ctx.save();
   ctx.globalCompositeOperation = "source-atop";
-  for (const [x, y, , , front] of GILLS[view].flat())
-    if (front)
-      wash(
-        ctx,
-        x,
-        y + 1,
-        17,
-        16,
-        tone(m.skin, 0, 0.62),
-        tone(m.skin, 0, 0),
-        0,
-        0.4,
-      );
+  for (const [x, y, way, , front] of GILLS[view].flat()) {
+    if (!front) continue;
+    const [c, s] = [Math.cos(way * DEG), Math.sin(way * DEG)],
+      { r, wide } = COLLAR,
+      spot = (dx: number, dy: number, rx: number, ry: number, paint: Fill) =>
+        wash(ctx, x + dx, y + dy, rx, ry, paint(1), paint(0), 0, 0.3);
+    // Its shadow falls on the skin it lies over.
+    ctx.save();
+    ctx.translate(x + c * 15, y + s * 15 + 8);
+    ctx.rotate(way * DEG);
+    wash(ctx, 0, 0, 27, 12, tone(m.skin, 0, 0.5), tone(m.skin, 0, 0), 0, 0.2);
+    ctx.restore();
+    spot(0, 2, r + 7, r + 7, (k) => tone(m.skin, 0.12, 0.5 * k));
+    spot(0, 0, r + 1, r + 1, (k) => tone(m.skin, 0.62, 0.85 * k));
+    spot(c * 5, s * 5, r + 2, r + 2, (k) => tone(m.coral, 0.42, k));
+    // The light along the collar's upper edge, on the side away from the gill.
+    const ring = new Path2D();
+    ring.arc(x, y, r - wide * 0.3, way * DEG + 1.9, way * DEG + 4.4);
+    line(ctx, ring, tone(m.skin, 0.98, 0.16), wide);
+    line(ctx, ring, tone(m.skin, 1, 0.35), wide * 0.4);
+  }
   ctx.restore();
 }

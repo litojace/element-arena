@@ -21,76 +21,104 @@ const EMPTY = 3;
 
 const area = (c: Cell) => c.w * c.h;
 
-/** The first and last painted pixel of every row or column of a cell. */
-function spans(map: AlphaMap, cell: Cell, along: "rows" | "columns") {
-  const lines = along === "rows" ? cell.h : cell.w,
-    length = along === "rows" ? cell.w : cell.h;
-  return Array.from({ length: lines }, (_, line) => {
-    let from = length,
-      to = -1;
-    for (let i = 0; i < length; i++) {
-      const x = cell.x + (along === "rows" ? i : line),
-        y = cell.y + (along === "rows" ? line : i);
-      if (map.at[y * map.w + x] <= EMPTY) continue;
-      from = Math.min(from, i);
-      to = i;
-    }
-    return { from, to };
-  });
-}
-type Span = { from: number; to: number };
+/** A cut falls on one of this many lines across and down a piece. */
+const LINES = 18;
+const NONE = { cost: 0, cells: [] as Cell[] };
 
-/** The tight box round lines `a` to `b` (not included) of a cell, if any is painted. */
-function around(
-  cell: Cell,
-  lines: Span[],
-  along: "rows" | "columns",
-  a: number,
-  b: number,
+/** Where the cuts may fall along a side, its two ends among them. */
+const linesAlong = (length: number) => {
+  const tiles = Math.min(LINES, length);
+  return Array.from({ length: tiles + 1 }, (_, i) =>
+    Math.round((i * length) / tiles),
+  );
+};
+/** The tight box of what is painted between two corners, if anything is. */
+function tightIn(
+  { at, w }: AlphaMap,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
 ): Cell | undefined {
-  while (a < b && lines[a].to < 0) a++;
-  while (b > a && lines[b - 1].to < 0) b--;
-  if (a === b) return undefined;
-  let from = Infinity,
-    to = -1;
-  for (let i = a; i < b; i++) {
-    from = Math.min(from, lines[i].from);
-    to = Math.max(to, lines[i].to);
-  }
-  const length = to - from + 1;
-  return along === "rows"
-    ? { x: cell.x + from, y: cell.y + a, w: length, h: b - a }
-    : { x: cell.x + a, y: cell.y + from, w: b - a, h: length };
-}
-
-/** The cut that leaves the least empty, and how many pixels it saves. */
-function bestCut(map: AlphaMap, cell: Cell) {
-  let best: { saves: number; cells: Cell[] } = { saves: 0, cells: [] };
-  for (const along of ["rows", "columns"] as const) {
-    const lines = spans(map, cell, along);
-    for (let i = 1; i < lines.length; i++) {
-      const cells = [
-        around(cell, lines, along, 0, i),
-        around(cell, lines, along, i, lines.length),
-      ].filter((c) => c !== undefined);
-      const saves = area(cell) - cells.reduce((sum, c) => sum + area(c), 0);
-      if (saves > best.saves) best = { saves, cells };
+  let [left, right, top, bottom] = [x1, -1, y1, -1];
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      if (at[y * w + x] <= EMPTY) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = y;
     }
-  }
-  return best;
+  return bottom < 0
+    ? undefined
+    : { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
 }
+const joined = (a?: Cell, b?: Cell): Cell | undefined => {
+  if (!a || !b) return a ?? b;
+  const x = Math.min(a.x, b.x),
+    y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    w: Math.max(a.x + a.w, b.x + b.w) - x,
+    h: Math.max(a.y + a.h, b.y + b.h) - y,
+  };
+};
 
 /**
- * A piece's cells: one, cut again while a cut saves at least `worth` pixels
- * (each cell is one more image to place). None if nothing is painted.
+ * A piece's cells: the cheapest set of boxes that holds all of it, where each
+ * box costs its pixels and `worth` more (it is one more image to place). None
+ * if nothing is painted. Every part of the piece is solved from its smaller
+ * parts, so a ring is opened round its hole, which no single cut would win.
  */
 export function cellsOf(map: AlphaMap, worth: number): Cell[] {
-  const page = { x: 0, y: 0, w: map.w, h: map.h };
-  const whole = around(page, spans(map, page, "rows"), "rows", 0, map.h);
-  if (!whole) return [];
-  const cut = (cell: Cell): Cell[] => {
-    const { saves, cells } = bestCut(map, cell);
-    return saves >= worth ? cells.flatMap(cut) : [cell];
+  const xs = linesAlong(map.w),
+    ys = linesAlong(map.h),
+    [across, down] = [xs.length - 1, ys.length - 1];
+  interface Part {
+    box?: Cell;
+    cost: number;
+    cells: Cell[];
+  }
+  const parts: Part[] = [],
+    slot = (a: number, b: number, c: number, d: number) =>
+      ((a * (across + 1) + b) * (down + 1) + c) * (down + 1) + d;
+  const solve = (a: number, b: number, c: number, d: number): Part => {
+    const box =
+      b - a === 1 && d - c === 1
+        ? tightIn(map, xs[a], ys[c], xs[b], ys[d])
+        : b - a > 1
+          ? joined(
+              parts[slot(a, b - 1, c, d)].box,
+              parts[slot(b - 1, b, c, d)].box,
+            )
+          : joined(
+              parts[slot(a, b, c, d - 1)].box,
+              parts[slot(a, b, d - 1, d)].box,
+            );
+    if (!box) return NONE;
+    let cost = area(box) + worth,
+      halves: Part[] | undefined;
+    const consider = (one: Part, other: Part) => {
+      if (one.cost + other.cost >= cost) return;
+      cost = one.cost + other.cost;
+      halves = [one, other];
+    };
+    for (let at = a + 1; at < b; at++)
+      consider(parts[slot(a, at, c, d)], parts[slot(at, b, c, d)]);
+    for (let at = c + 1; at < d; at++)
+      consider(parts[slot(a, b, c, at)], parts[slot(a, b, at, d)]);
+    return { box, cost, cells: halves?.flatMap((h) => h.cells) ?? [box] };
   };
-  return cut(whole);
+  for (let wide = 1; wide <= across; wide++)
+    for (let tall = 1; tall <= down; tall++)
+      for (let a = 0; a + wide <= across; a++)
+        for (let c = 0; c + tall <= down; c++)
+          parts[slot(a, a + wide, c, c + tall)] = solve(
+            a,
+            a + wide,
+            c,
+            c + tall,
+          );
+  return parts[slot(0, across, 0, down)].cells;
 }

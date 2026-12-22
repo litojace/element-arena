@@ -3,6 +3,7 @@
 // copy: only his shadow and his flickering moon tell him apart.
 import { smooth } from "../kit/color";
 import { grown } from "../kit/ladder";
+import { inGold } from "./gilt";
 import type { Riser } from "../kit/riser";
 import type { Pt } from "../kit/view";
 import type { InkCue, InkLook, InkMouth, InkPose } from "../../boss-inkpurr";
@@ -14,6 +15,8 @@ export interface InkTemper {
   settle(pose: InkPose, cue: InkCue): void;
   /** What leaves him in a view, by chapter. */
   risers(view: number, phase: number): Riser[];
+  /** The piece a gilded one wears in this one's place. */
+  gilded(piece: string): string;
 }
 
 /** The calm face each chapter puts another in the place of. */
@@ -60,22 +63,31 @@ function settle(P: InkPose, c: InkCue) {
       has((at) => Math.tanh(2 * Math.sin(P.t * at.beat)) * at.lash) * rest;
 }
 
-/** `beads`: from the body's middle, per view. */
-export const temperOf = (well: Pt[], beads: Pt[][]): InkTemper => ({
-  well,
-  settle,
-  risers: (view, phase) =>
-    beads[view]
-      .slice(0, phase === 3 ? 5 : phase === 2 ? 2 : 0)
-      .map((from, i): Riser => ({
-        key: `bead${i}`,
-        piece: "bead",
-        from,
-        drift: { x: (i % 2 ? 1 : -1) * (4 + i * 2), y: -44 - (i % 3) * 12 },
-        size: [1, 0.45],
-        strong: 0.95,
-        every: 2.3 + (i % 3) * 0.4,
-        lasts: 1.7,
-        late: (i * 0.37) % 1,
-      })),
+/** The `i`th bead that rises off him, from there. */
+const beadFrom = (from: Pt, i: number): Riser => ({
+  key: `bead${i}`,
+  piece: "bead",
+  from,
+  drift: { x: (i % 2 ? 1 : -1) * (4 + i * 2), y: -44 - (i % 3) * 12 },
+  size: [1, 0.45],
+  strong: 0.95,
+  every: 2.3 + (i % 3) * 0.4,
+  lasts: 1.7,
+  late: (i * 0.37) % 1,
 });
+/** How many rise, by chapter. */
+const BEADS = [0, 0, 2, 5];
+
+/** `beads`: from the body's middle, per view. */
+export function temperOf(well: Pt[], beads: Pt[][]): InkTemper {
+  // Made once: a frame only looks them up.
+  const risers = beads.map((from) =>
+    BEADS.map((many) => from.slice(0, many).map(beadFrom)),
+  );
+  return {
+    well,
+    settle,
+    gilded: inGold,
+    risers: (view, phase) => risers[view][phase],
+  };
+}

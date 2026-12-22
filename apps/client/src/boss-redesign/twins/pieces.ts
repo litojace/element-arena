@@ -12,7 +12,8 @@ import {
   paintEyes,
   paintMouth,
 } from "./face";
-import { KNOT_BOX, paintKnot } from "./knot";
+import { GOLD_LINE, paintRim, RIM_BOX, spunGold } from "./gilt";
+import { jelly, KNOT_BOX, paintKnot, TUFTS } from "./knot";
 import { COLORS, MOODS } from "./palette";
 import { TWIN_VIEWS, type Pre } from "./shape";
 import { CHAPTERS } from "./temper";
@@ -27,6 +28,7 @@ const QUALITY = {
   face: 1.9,
   veins: 1.15,
   arc: 1.2,
+  gilt: 1.15,
   glow: 0.8,
   star: 2,
 };
@@ -86,6 +88,12 @@ function twinPiecesOf(pre: Pre): PieceSpec[] {
         });
       }
   }
+  add({
+    name: "rim",
+    box: RIM_BOX,
+    q: QUALITY.gilt,
+    paint: (c) => paintRim(c, pre),
+  });
   for (const v of views) {
     for (const { tuft, mood } of KNOTS)
       add({
@@ -93,7 +101,16 @@ function twinPiecesOf(pre: Pre): PieceSpec[] {
         box: KNOT_BOX,
         q: QUALITY.knot,
         outline: { color: line[mood], width: 0.9, hollow: true },
-        paint: (c) => paintKnot(c, pre, v, tuft, mood),
+        paint: (c) =>
+          paintKnot(c, pre, v, tuft, jelly(COLORS[pre].glass[mood])),
+      });
+    for (const tuft of TUFTS)
+      add({
+        name: `knot_${v}_${tuft}_gilt`,
+        box: KNOT_BOX,
+        q: QUALITY.gilt,
+        outline: { color: GOLD_LINE, width: 0.9 },
+        paint: (c) => paintKnot(c, pre, v, tuft, spunGold),
       });
     for (const eyes of EYES_NAMES)
       add({

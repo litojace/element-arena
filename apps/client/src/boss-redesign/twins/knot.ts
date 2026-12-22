@@ -2,11 +2,17 @@
 // itself; Crackle's is a wave about to break over its brow. In a storm they
 // stand on end.
 import type { Ctx } from "../kit/brush";
-import { lerp, smooth } from "../kit/color";
-import { curveOf, paintTubes, type Ball, type Tube } from "../kit/tube";
+import { lerp, smooth, type Paint } from "../kit/color";
+import {
+  curveOf,
+  paintTubes,
+  type Ball,
+  type Tube,
+  type TubeSkin,
+} from "../kit/tube";
 import { vec } from "../kit/view";
 import { glass } from "./glass";
-import { COLORS, type Mood } from "./palette";
+import type { Glass } from "./palette";
 import { TWIN_VIEWS, type Pre } from "./shape";
 
 export const KNOT_BOX: [number, number, number, number] = [-40, -50, 40, 18];
@@ -217,31 +223,35 @@ const LOCKS: Record<Pre, Record<Tuft, Knot[][]>> = {
 };
 
 /** The groove between two strands, 0..1. */
-const strandAt = (around: number, s: number) =>
+export const strandAt = (around: number, s: number) =>
   smooth(0.6, 0.98, Math.sin(around * 4 + s * 5) * 0.5 + 0.5);
 
+/** What a cloud is made of, at a point of one of its locks. */
+type Stuff = (at: TubeSkin) => Paint;
+export const jelly =
+  (g: Glass): Stuff =>
+  ({ s, around, p, seen, light }) =>
+    glass(
+      {
+        seen,
+        light,
+        p,
+        pool: smooth(0.5, 1, s) * 0.35,
+        // The strands it was whipped in run along it.
+        fold: strandAt(around, s) * 0.6,
+      },
+      { ...g, solid: 0.95 },
+    );
 export function paintKnot(
   ctx: Ctx,
   pre: Pre,
   view: number,
   tuft: Tuft,
-  mood: Mood,
+  material: Stuff,
 ) {
-  const g = COLORS[pre].glass[mood],
-    tubes: Tube[] = LOCKS[pre][tuft].map((lock) => ({
-      balls: curveOf(balls(lock), 90),
-      material: ({ s, around, p, seen, light }) =>
-        glass(
-          {
-            seen,
-            light,
-            p,
-            pool: smooth(0.5, 1, s) * 0.35,
-            // The strands it was whipped in run along it.
-            fold: strandAt(around, s) * 0.6,
-          },
-          { ...g, solid: 0.95 },
-        ),
-    }));
+  const tubes: Tube[] = LOCKS[pre][tuft].map((lock) => ({
+    balls: curveOf(balls(lock), 90),
+    material,
+  }));
   paintTubes(ctx, tubes, TWIN_VIEWS[view]);
 }

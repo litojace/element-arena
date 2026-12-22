@@ -19,6 +19,8 @@ export interface CragmuffTemper {
   settle(pose: CragmuffPose, cue: CragmuffCue): void;
   /** What leaves him in a view, by chapter. */
   risers(view: number, phase: number, look: CragmuffLookId): CragmuffRiser[];
+  /** The color a gilded one's piece is seen through. */
+  gilt(piece: string): number;
 }
 
 /** The calm face each chapter puts another in the place of. */
@@ -64,6 +66,10 @@ function settle(P: CragmuffPose, c: CragmuffCue) {
   P.sx *= 1 + (at.full - pant) * rest;
   P.sy *= 1 + pant * rest;
 }
+
+/** A gilded one has a golden fleece; the rest of him stays as it was. */
+const FLEECE = /^(body|over_|tuft|tail|flap)/;
+const giltTint = (piece: string) => (FLEECE.test(piece) ? 0xffd260 : 0xffffff);
 
 /** Off which way each nostril's steam blows, per view (front, ¾, side). */
 const BLOWS: Pt[][] = [
@@ -112,6 +118,7 @@ export function temperOf(nostrils: Pt[][], back: Pt[][]): CragmuffTemper {
     }));
   return {
     settle,
+    gilt: giltTint,
     // Ascendant, embers rise round him already (raid-boss-art.ts).
     risers: (view, phase, look) =>
       phase < 2

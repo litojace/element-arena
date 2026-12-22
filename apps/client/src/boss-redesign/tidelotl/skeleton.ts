@@ -66,6 +66,8 @@ export interface LotlBuild {
   pearl: (Pt & { seen: boolean })[];
   mouth: Pt[];
   gillTip: Pt[];
+  /** Its gilded one wears gold of its own: no gold light is laid over it. */
+  ownGold?: boolean;
   /** How it shows its anger; today's repaints its skin and lights its gills. */
   temper?: LotlTemper;
 }

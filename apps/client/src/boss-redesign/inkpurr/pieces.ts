@@ -1,9 +1,17 @@
 // Every piece of an Inkpurr design, painted from its measures. The names are
 // the ones boss-inkpurr.ts places.
-import type { InkPaw, InkSide } from "./skeleton";
+import { DEEP_BY_PHASE, type InkPaw, type InkSide } from "./skeleton";
 import type { PieceSpec } from "../kit/atlas";
 import { alpha, tone } from "../kit/color";
-import { inside, line, radial, wash, type Ctx, type Stops } from "../kit/brush";
+import {
+  inside,
+  layer,
+  line,
+  radial,
+  wash,
+  type Ctx,
+  type Stops,
+} from "../kit/brush";
 import { outlineOf, rim, type Mass } from "../kit/mass";
 import { paintStar } from "../kit/star";
 import { VIEWS, type Vec } from "../kit/view";
@@ -37,7 +45,8 @@ import { dropPieces } from "./drops";
 import { earTip, farEar, mirrorX, paintEar, type EarShape } from "./ear";
 import { paintPool, paintSlump } from "./melt";
 import { crescent } from "./moon";
-import type { Materials } from "./palette";
+import { MOLTEN, type Materials } from "./palette";
+import { goldPieces } from "./gilt";
 import { paintPuddle } from "./puddle";
 
 /** What makes one design: its proportions. */
@@ -46,8 +55,6 @@ export interface Measures {
   body: Mass[];
   face: FaceShape;
   shoulder: Vec;
-  /** Its near paw shows the forearm behind it, and its far arm its whole root. */
-  forearms?: boolean;
   tail: TailShape;
   /** Its left ear; the right one mirrors it. */
   ear: EarShape;
@@ -200,6 +207,11 @@ function paintGlow(ctx: Ctx, stops: Stops) {
   ctx.fill();
 }
 
+/** The chapters whose dark is painted into a body of their own. */
+export const DEEPENED = [2, 3];
+export const deepened = (view: number, phase: number) =>
+  `body_${view}_${phase}`;
+
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
   body: 1.12,
@@ -216,7 +228,11 @@ const QUALITY = {
   glow: 0.75,
 };
 
-export function inkpurrPieces(d: Measures): PieceSpec[] {
+export const inkpurrPieces = (d: Measures): PieceSpec[] => [
+  ...piecesOf(d),
+  ...goldPieces(piecesOf({ ...d, materials: MOLTEN })),
+];
+function piecesOf(d: Measures): PieceSpec[] {
   const m = d.materials,
     out: PieceSpec[] = [],
     outline = { color: m.line, width: LINE };
@@ -241,6 +257,11 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
     add(`body_${v}`, [-150, -170, 150, 120], QUALITY.body, (c) =>
       paintBody(c, v, d),
     );
+    for (const phase of DEEPENED)
+      add(deepened(v, phase), [-150, -170, 150, 120], QUALITY.body, (c) => {
+        paintBody(c, v, d);
+        layer(c, DEEP_BY_PHASE[phase], (own) => paintDeep(own, v, d));
+      });
     add(
       `deep_${v}`,
       [-150, -170, 150, 120],

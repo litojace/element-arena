@@ -162,7 +162,7 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     ? lerpColor(0xffffff, 0xb4afc4, P.dim)
     : o.hurt > 0.65
       ? 0xffe5ef
-      : o.gilded
+      : o.gilded && !build?.ownGold
         ? 0xffe1ad
         : 0xffffff;
   const seen = new Set<string>();

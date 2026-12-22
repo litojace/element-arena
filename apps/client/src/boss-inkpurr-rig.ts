@@ -57,7 +57,13 @@ export interface InkpurrLook extends Omit<InkCue, "clock"> {
   shadowAlpha?: number;
 }
 
-type Sorted = Phaser.GameObjects.Image & { vz: number };
+type Sorted = Phaser.GameObjects.Image & {
+  vz: number;
+  /** The last frame of the game it was placed in. */
+  placed: number;
+};
+const outOfOrder = (list: Sorted[]) =>
+  list.some((image, i) => i > 0 && image.vz < list[i - 1].vz);
 interface Rig {
   root: Phaser.GameObjects.Container;
   actor: Phaser.GameObjects.Container;
@@ -203,12 +209,14 @@ export function paintInkpurr(
     ? 0xb9b4c4
     : o.hurt > 0.6
       ? 0xffe5ee
-      : o.gilded
+      : o.gilded && !build?.temper
         ? 0xffe1ad
         : o.ascendant
           ? 0xc8b6ff
           : 0xffffff;
-  const seen = new Set<string>();
+  let images = 0;
+  const worn = o.gilded ? build?.temper?.gilded : undefined;
+  if (worn) for (const p of placed.placements) p.piece = worn(p.piece);
   for (const p of withCells(placed.placements, splits)) {
     const f = F[p.piece];
     if (!f) continue;
@@ -218,21 +226,25 @@ export function paintInkpurr(
       img.setName(`vector-part-${p.key}`);
       (p.glow ? rig.glows : rig.actor).add(img);
       rig.images.set(p.key, img);
-    } else if (img.texture.key !== sheet) img.setTexture(sheet, p.piece);
-    else if (img.frame.name !== p.piece) img.setFrame(p.piece);
-    seen.add(p.key);
+      img.setOrigin((f.ox * f.q) / f.w, (f.oy * f.q) / f.h);
+    } else if (img.texture.key !== sheet || img.frame.name !== p.piece)
+      img
+        .setTexture(sheet, p.piece)
+        .setOrigin((f.ox * f.q) / f.w, (f.oy * f.q) / f.h);
+    images++;
+    img.placed = rig.frame;
     img.vz = p.z;
     img
       .setVisible(true)
-      .setOrigin((f.ox * f.q) / f.w, (f.oy * f.q) / f.h)
       .setPosition(p.x, p.y)
       .setRotation(p.rot)
       .setScale(p.sx / f.q, p.sy / f.q)
       .setAlpha(clamp(p.alpha))
       .setTint(p.glow ? 0xffffff : tint);
   }
-  for (const [k, img] of rig.images) if (!seen.has(k)) img.setVisible(false);
-  rig.actor.sort("vz");
+  for (const img of rig.images.values())
+    if (img.placed !== rig.frame) img.setVisible(false);
+  if (outOfOrder(rig.actor.list as Sorted[])) rig.actor.sort("vz");
   // the open weak point's ring, as every boss shows it
   const core = { x: o.x + placed.core.x, y: o.y + placed.core.y };
   rig.front.clear();
@@ -264,7 +276,7 @@ export function paintInkpurr(
     paw,
     // its brow gem (the head, in the views that hide the face)
     gem: at(placed.gem ?? placed.head),
-    images: seen.size,
+    images,
   };
 }
 

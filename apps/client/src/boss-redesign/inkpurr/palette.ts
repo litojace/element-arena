@@ -40,3 +40,15 @@ export const NIGHT: Materials = {
   dark: "#0a0418",
   line: "#0c051f",
 };
+/** What runs off a gilded one: molten gold. */
+export const MOLTEN: Materials = {
+  ...NIGHT,
+  ink: ["#a9600c", "#d08a16", "#eba624", "#fbc63e", "#ffe27a", "#fff6c8"],
+  flow: "#ffd34f",
+  bright: "#fff3b0",
+  warm: "#fff0b4",
+  cool: "#fff8dc",
+  gloss: "#fffdf0",
+  dark: "#4a2204",
+  line: "#3a1a04",
+};

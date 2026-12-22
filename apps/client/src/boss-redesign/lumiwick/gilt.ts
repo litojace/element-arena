@@ -2,9 +2,9 @@
 // chain draped between them, and a band of gold with windows on the red one.
 // It lies over the paper of every chapter, so the fire can burn behind it.
 import type { Ctx } from "../kit/brush";
-import { clamp, rgb, smooth, type Paint } from "../kit/color";
+import { rgb, smooth, type Paint } from "../kit/color";
+import { goldLeaf } from "../kit/gold";
 import { paintLathe, type Wall } from "../kit/lathe";
-import { tones } from "../kit/solid";
 import { L_BOT, lanternR } from "../../boss-lumiwick-shape";
 import { goldwork } from "./lantern";
 import type { Materials } from "./palette";
@@ -24,12 +24,8 @@ const CLEAR: Paint = [0, 0, 0, 0];
 const wire = (across: number) => 0.3 - 0.5 * across * Math.abs(across);
 
 export function giltOf(m: Materials) {
-  const gold = tones(m.gold),
+  const metal = goldLeaf(m.gold),
     ink = rgb(m.line);
-  const metal = ({ light, seen }: Wall, bright: number): Paint =>
-    gold(
-      clamp(0.2 + 0.55 * light * (0.6 + 0.4 * clamp(seen.z)) + bright, 0, 1),
-    );
 
   /** A round gold drop, this far from its middle. */
   const drop = (at: Wall, away: number) =>

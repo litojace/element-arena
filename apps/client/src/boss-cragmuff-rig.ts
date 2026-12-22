@@ -224,6 +224,8 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
       : o.gilded
         ? 0xffe1ad
         : 0xffffff;
+  const gilt =
+    o.gilded && !o.dead && o.hurt <= 0.65 ? build?.temper?.gilt : undefined;
   const seen = new Set<string>();
   let z = 0;
   const show = (
@@ -249,7 +251,7 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
         .setRotation(p.rot)
         .setScale((p.sx * SC) / f.q, (p.sy * SC) / f.q)
         .setAlpha(clamp(p.alpha))
-        .setTint(p.glow ? 0xffffff : tint);
+        .setTint(p.glow ? 0xffffff : (gilt?.(p.piece) ?? tint));
     }
   };
   show(

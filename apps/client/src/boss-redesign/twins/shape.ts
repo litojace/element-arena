@@ -13,6 +13,14 @@ export const TWIN_VIEWS = [0, 45, 90].map((deg, i) =>
   viewAt(deg * DEG, i, 7 * DEG),
 );
 export const FRONT = TWIN_VIEWS[0];
+/**
+ * The same for a face: in profile it stays this far round from the edge, where
+ * its eye and mouth would be slivers.
+ */
+const PROFILE = 64;
+const FACE_VIEWS = [0, 45, PROFILE].map((deg, i) =>
+  viewAt(deg * DEG, i, 7 * DEG),
+);
 
 interface BellShape {
   /** Half its width, its widest height, its crown, and how round that is. */
@@ -87,6 +95,12 @@ export function creaseAt(pre: Pre, { y }: Vec, around: number) {
     smooth(crown * 0.5, waist - 4, y)
   );
 }
+/** How far aside of its scallop's middle a point is, and how low that hangs. */
+export function crestAt(pre: Pre, { y }: Vec, around: number) {
+  const { lobes, hem } = BELLS[pre],
+    aside = (1 - lobeAt(around, lobes)) * (Math.PI / lobes);
+  return { off: aside * bellOf(pre).radius(y, around), middle: hem };
+}
 /** The second frill, under the bell's rim. */
 export function frillOf(pre: Pre): Lathe {
   const lobes = pre === "fz" ? 9 : 7,
@@ -121,8 +135,8 @@ export function onFace(
       ),
     a = Math.asin(clamp(side / r, -1, 1)),
     p = vec(Math.sin(a) * r, y, Math.cos(a) * r),
-    { x } = TWIN_VIEWS[view].at(p),
-    { z } = TWIN_VIEWS[view].turn(vec(Math.sin(a), 0, Math.cos(a)));
+    { x } = FACE_VIEWS[view].at(p),
+    { z } = FACE_VIEWS[view].turn(vec(Math.sin(a), 0, Math.cos(a)));
   // Its height is its own in every view, so the face keeps its lines.
   return { x, y: -y + 2, facing: z, wide: clamp(z * 1.04, 0.3, 1), tilt: 0 };
 }

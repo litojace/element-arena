@@ -1,12 +1,14 @@
 // What a boss's redesign costs a frame against today's, both in one page and
 // frame about: finer than cost.ts, which gives the memory and the pixels.
-//   npx tsx scripts/boss-redesign/race.ts <boss,boss,…> [moment,moment,…] [rounds]
+//   npx tsx scripts/boss-redesign/race.ts <boss,boss,…> [moment,moment,…] [rounds] [look,look]
+// Looks: ",a" is today against the redesign; "a,a" should come out even.
 // A moment is written as for cost.ts: "3", "3:ascendant", "2:low".
 import { openBlank, withPage } from "./browser";
 import { momentOf } from "./moment";
 import type { Race } from "./page/race";
 
-const [, , bosses, moments = "1,2,3", rounds = "3"] = process.argv;
+const [, , bosses, moments = "1,2,3", rounds = "3", looks = ",a"] =
+  process.argv;
 const middle = (values: number[]) =>
   [...values].sort((a, b) => a - b)[values.length >> 1];
 
@@ -18,13 +20,18 @@ for (const boss of bosses.split(","))
         await openBlank(page);
         runs.push(
           await page.evaluate(
-            async ({ root, boss, moment }) => {
+            async ({ root, boss, moment, looks }) => {
               const { race } = await import(
                 `/@fs${root}/scripts/boss-redesign/page/race.ts`
               );
-              return (await race(boss, moment)) as Race;
+              return (await race(boss, moment, looks)) as Race;
             },
-            { root: process.cwd(), boss, moment: momentOf(when) },
+            {
+              root: process.cwd(),
+              boss,
+              moment: momentOf(when),
+              looks: looks.split(","),
+            },
           ),
         );
       });

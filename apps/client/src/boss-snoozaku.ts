@@ -135,6 +135,8 @@ export interface SnoozakuPose {
   /** How far into this chapter's temper it is (0-1), and whether its clouds spark. */
   turned?: number;
   stir?: boolean;
+  /** A redesign's gilded one wears gold of its own. */
+  gilt?: boolean;
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -562,14 +564,15 @@ export function snoozakuPlacements(
     ),
   );
   const items = on(head, build.face(v, P));
-  const cap = [place("cap", capPiece, capM)];
+  const worn = (piece: string) => (P.gilt ? `${piece}_gilt` : piece);
+  const cap = [place("cap", worn(capPiece), capM)];
   let pom = ap(capM, capPom.x, capPom.y);
   if (hangs) {
     const swung = mul(
       capM,
       mul(moved(hangs.at.x, hangs.at.y), turned(P.swing ?? 0)),
     );
-    cap.push(place("pom", hangs.piece, swung));
+    cap.push(place("pom", worn(hangs.piece), swung));
     pom = ap(swung, capPom.x - hangs.at.x, capPom.y - hangs.at.y);
   }
   if (v >= 3) {
@@ -611,25 +614,35 @@ export function snoozakuPlacements(
   const hc = ap(head, 0, 0);
   for (let i = 0; i < n; i++) {
     const a = t * P.spin + (i * Math.PI * 2) / n + 0.6;
+    // A redesign's storm clouds hover at its sides instead.
+    const hover = build.temper?.hover(i, phase, P.turned ?? 1, t),
+      storm = hover?.gathered ?? 0;
     const rr = lerp(118, 82, P.hug),
-      x = Math.cos(a) * rr,
+      round = Math.cos(a) * rr,
+      x = hover ? lerp(round, hover.x, storm) : round,
       // A redesign's pass low in front of it, clear of its face.
       near = build.temper ? Math.max(0, Math.sin(a)) : 0,
-      y =
+      orbit =
         near * (30 + (i % 2) * 34) -
         70 -
         (i % 2) * 34 +
         Math.sin(a) * 26 +
-        Math.sin(t * 2 + i) * 5;
-    const k = 0.75 + 0.15 * Math.sin(a) + (i % 3) * 0.06;
+        Math.sin(t * 2 + i) * 5,
+      y = hover ? lerp(orbit, hover.y, storm) : orbit;
+    const k = lerp(0.75 + 0.15 * Math.sin(a), 0.95, storm) + (i % 3) * 0.06;
     const at = mul(
       moved(x, y),
-      mul(turned(Math.sin(t + i) * 0.3), scaled(Math.cos(a) < 0 ? -k : k, k)),
+      mul(
+        turned(Math.sin(t + i) * 0.3 * (1 - storm)),
+        scaled(Math.cos(a) < 0 && !hover ? -k : k, k),
+      ),
     );
     // A redesign's clear away in front while its heart is out.
     const clear = 1 - P.heart * Math.min(1, near * 3);
-    const strong = awake * (0.55 + 0.35 * (1 + Math.sin(a)) * 0.5) * clear;
-    const layer = Math.sin(a) < 0 ? back : out;
+    const strong =
+      awake *
+      lerp((0.55 + 0.35 * (1 + Math.sin(a)) * 0.5) * clear, 0.95, storm);
+    const layer = Math.sin(a) < 0 || storm > 0.5 ? back : out;
     build
       .clouds(i, phase, P.turned ?? 1)
       .forEach(({ piece, alpha }, n) =>

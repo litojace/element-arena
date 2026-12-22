@@ -17,14 +17,15 @@ const SEAM = 2.5,
 /** A splinter of the glass: this long down the sweep of the ribs, this wide. */
 const SPLINTER = { long: 26, wide: 14 };
 
-/** How the shell looks: lit, furious, clear (to take one color whole), or with its light gone. */
-export type Mood = "calm" | "blazing" | "clear" | "dim";
+/** How the shell looks: lit, furious, all gold, clear (to take one color whole), or with its light gone. */
+export type Mood = "calm" | "blazing" | "gilded" | "clear" | "dim";
 /** Each mood's glass, chamber by chamber, and its seams' and ribs' metal. */
 const MOODS = (
   m: Materials,
 ): Record<Mood, { glass: readonly Ramp[]; metal: Ramp[] }> => ({
   calm: { glass: m.chambers, metal: [m.gold, m.enamel] },
   blazing: { glass: m.blazing, metal: [m.gold, m.enamel] },
+  gilded: { glass: m.gilded, metal: [m.pearl, m.gold] },
   clear: { glass: [m.clear], metal: [m.pearl, m.pearl] },
   dim: { glass: [m.ash], metal: [m.lead, m.lead] },
 });

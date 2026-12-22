@@ -17,6 +17,7 @@ import { nextFacing, turnToward } from "./boss-vector-grumble";
 import { running, runsNow } from "./boss-redesign/inkpurr/runs";
 import { risen } from "./boss-redesign/kit/riser";
 import {
+  DEEP_BY_PHASE,
   TODAY,
   type InkBuild,
   type InkPaw,
@@ -83,7 +84,6 @@ export type InkPose = ReturnType<typeof inkPose> & {
 /** The hover (rig units from the floor to the blob's axis) when idle. */
 const HOVER = 94;
 const MOON_BY_PHASE = [0, 0.55, 0.78, 1];
-const DEEP_BY_PHASE = [0, 0, 0.42, 0.72];
 
 export function inkPose(c: InkCue) {
   const t = c.reduced ? 0.3 : c.clock;
@@ -444,19 +444,25 @@ export function inkPlacements(
   ) => {
     const alpha = (opt.alpha ?? 1) * P.alpha;
     if (alpha <= 0.01) return;
-    const f = mul(
-      mul(mul(m, T(x, y)), R(opt.rot ?? 0)),
-      S((opt.flip ? -1 : 1) * (opt.sx ?? 1), opt.sy ?? 1),
-    );
-    const sx = Math.hypot(f[0], f[1]);
+    // m · T(x, y) · R(rot) · S, worked out in place: every image of every
+    // frame comes through here.
+    const cos = Math.cos(opt.rot ?? 0),
+      sin = Math.sin(opt.rot ?? 0),
+      wide = (opt.flip ? -1 : 1) * (opt.sx ?? 1),
+      tall = opt.sy ?? 1;
+    const a = (m[0] * cos + m[2] * sin) * wide,
+      b = (m[1] * cos + m[3] * sin) * wide,
+      c = (m[2] * cos - m[0] * sin) * tall,
+      d = (m[3] * cos - m[1] * sin) * tall;
+    const sx = Math.hypot(a, b);
     list.push({
       key,
       piece: name,
-      x: f[4],
-      y: f[5],
-      rot: Math.atan2(f[1], f[0]),
+      x: m[0] * x + m[2] * y + m[4],
+      y: m[1] * x + m[3] * y + m[5],
+      rot: Math.atan2(b, a),
       sx,
-      sy: (f[0] * f[3] - f[1] * f[2]) / (sx || 1),
+      sy: (a * d - b * c) / (sx || 1),
       alpha: clamp(alpha),
       z: z + order++ * 1e-4,
       glow: opt.glow,
@@ -614,7 +620,10 @@ export function inkPlacements(
   }
   // the body (ears, gloss and rim baked in), the phase's dark, the hanging drips as one strip
   const bm = mul(mul(mul(m, T(0, baseY)), S(sx, sy)), T(0, -baseY));
-  put("body", `body_${v}`, bm, 0, 0, 0, { alpha: solid });
+  const turned = P.turned ?? 1,
+    // Not until the chapter's dark has come all the way in.
+    deepened = turned < 1 ? null : build.deepened?.(v, phase);
+  put("body", deepened ?? `body_${v}`, bm, 0, 0, 0, { alpha: solid });
   // the loose pieces (ears): each turns on its own joint, a moment behind the body
   for (const [i, j] of build.joints.entries()) {
     const piece = j.piece(v);
@@ -630,8 +639,9 @@ export function inkPlacements(
       alpha: solid,
     });
   }
-  const turned = P.turned ?? 1,
-    deep = lerp(DEEP_BY_PHASE[phase - 1], DEEP_BY_PHASE[phase], turned);
+  const deep = deepened
+    ? 0
+    : lerp(DEEP_BY_PHASE[phase - 1], DEEP_BY_PHASE[phase], turned);
   if (deep > 0.01)
     put("deep", `deep_${v}`, bm, 0, 0, 0.001, { alpha: deep * solid });
   if (!o.cheap && !build.runs)

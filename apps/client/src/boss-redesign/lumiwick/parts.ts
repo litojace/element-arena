@@ -7,7 +7,7 @@ import { GILT_GLOW } from "./gilt";
 import { jointAt } from "./ribbon";
 import { TASSEL_LONG } from "./shape";
 import { TODAY, type LumiParts, type LumiStage } from "./skeleton";
-import { CHAPTERS, EMBERS } from "./temper";
+import { CHAPTERS, EMBERS, type Chapter } from "./temper";
 
 type Spot = { x: number; y: number };
 /** From its crown to the tip its effects are drawn from: today's. */
@@ -22,7 +22,7 @@ function flame(
   key: string,
   at: Spot,
   rot: number,
-  size: number,
+  { tall, wide }: Pick<Chapter, "tall" | "wide">,
   alpha: number,
   { late = 0, way = 1 } = {},
 ) {
@@ -39,12 +39,14 @@ function flame(
         at.y,
         rot,
         a,
-        way * size * (0.94 + 0.06 * P.flick),
-        size * P.flick,
+        way * wide * (0.94 + 0.06 * P.flick),
+        tall * P.flick,
       );
   lay(key, from, alpha);
   if (k > 0.02) lay(`${key}b`, from + 1, alpha * k);
 }
+/** How far out the two beside it lean: along its shoulders. */
+const SPREAD = 1.12;
 function crownFlame(stage: LumiStage) {
   const { P, view, phase, live, sy, hemY } = stage,
     now = CHAPTERS[phase - 1],
@@ -52,7 +54,10 @@ function crownFlame(stage: LumiStage) {
     turned = P.turned ?? 1,
     alight = (1 - P.dim) * live,
     grown = clamp(P.fl * (1 + 0.5 * P.flare), 0.35, 1.9) ** 0.6,
-    size = lerp(was.flame, now.flame, turned) * grown,
+    size = {
+      tall: lerp(was.tall, now.tall, turned) * grown,
+      wide: lerp(was.wide, now.wide, turned) * grown,
+    },
     crown = TODAY.at[view].crown,
     at = { x: crown.x, y: hemY + (crown.y - 6 - hemY) * sy };
   if (alight < 0.02) return;
@@ -62,9 +67,9 @@ function crownFlame(stage: LumiStage) {
       flame(
         stage,
         `flame${side}`,
-        { x: at.x + side * 14, y: at.y + 2 },
-        P.curlRot + side * 0.3,
-        beside * grown,
+        { x: at.x + side * 13, y: at.y + 6 },
+        P.curlRot + side * SPREAD,
+        { tall: beside * grown, wide: beside * grown },
         alight,
         { late: side * 1.4, way: -side },
       );
@@ -101,6 +106,7 @@ export const PARTS: LumiParts = {
       force = P.fl * (1 + P.flare * 0.5),
       burst = smooth(1.15, 1.9, force) * live * (1 - P.dim);
     if (burst < 0.02) return;
+    const size = lerp(0.55, 1.3, smooth(1.15, 2.8, force));
     // Two tongues that part, one the other's mirror.
     for (const way of [-1, 1])
       flame(
@@ -108,7 +114,7 @@ export const PARTS: LumiParts = {
         `burst${way}`,
         { x: at.x + way * 7, y: at.y - 6 },
         Math.PI + P.wickRot - way * 0.1,
-        lerp(0.55, 1.3, smooth(1.15, 2.8, force)),
+        { tall: size, wide: size },
         burst,
         { late: way * 0.8, way },
       );

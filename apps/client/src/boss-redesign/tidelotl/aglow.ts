@@ -2,6 +2,7 @@
 // from its brow over its back, as a deep-water creature's do.
 import { dot, wash, type Ctx } from "../kit/brush";
 import { alpha } from "../kit/color";
+import { byGill } from "./gills";
 import { DEG, unit, vec, type Vec } from "../kit/view";
 import type { Materials } from "./palette";
 import { skinAlong } from "./place";
@@ -34,11 +35,16 @@ const SPOTS: { p: Vec; n: Vec; r: number }[] = ROWS.flatMap(
 
 export function paintAglow(ctx: Ctx, view: number, m: Materials) {
   const V = HEAD_VIEWS[view];
+  ctx.save();
+  // On its skin only: past its edge their glow would be outlined.
+  ctx.globalCompositeOperation = "source-atop";
   for (const { p, n, r } of SPOTS) {
     const near = V.turn(n).z;
     if (near < 0.12) continue;
-    const { x, y } = V.at(p),
-      flat = 0.55 + 0.45 * near;
+    const { x, y } = V.at(p);
+    // None in a gill's collar.
+    if (byGill(view, x, y)) continue;
+    const flat = 0.55 + 0.45 * near;
     wash(
       ctx,
       x,
@@ -58,4 +64,5 @@ export function paintAglow(ctx: Ctx, view: number, m: Materials) {
       alpha(m.gleam, 0.95),
     );
   }
+  ctx.restore();
 }

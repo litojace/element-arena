@@ -4,7 +4,7 @@
 // slow to paint, so its page should ship as a picture (kit/shipped.ts).
 import { canvas2d } from "../../app/canvas2d";
 import { inside, type Ctx } from "./brush";
-import { clamp, rgb, smooth, type Ramp, type Rgb } from "./color";
+import { clamp, rgb, smooth, type Paint, type Ramp, type Rgb } from "./color";
 import { outlineOf, type Mass } from "./mass";
 import { vec, unit, type Vec, type View } from "./view";
 
@@ -18,7 +18,7 @@ export interface Skin {
   /** How lit it is: 0 shade, 1 full light. */
   light: number;
 }
-export type Material = (at: Skin) => Rgb;
+export type Material<Color extends Paint = Rgb> = (at: Skin) => Color;
 
 /** How closely the solid follows each mass where two meet (kit/mass.ts). */
 const TIGHT = 9;
@@ -110,7 +110,7 @@ export function paintSolid(
   ctx: Ctx,
   masses: Mass[],
   view: View,
-  material: Material,
+  material: Material<Paint>,
   own = false,
 ) {
   const { a, e, f } = ctx.getTransform(),
@@ -135,7 +135,8 @@ export function paintSolid(
       image.data[o] = color[0];
       image.data[o + 1] = color[1];
       image.data[o + 2] = color[2];
-      image.data[o + 3] = own ? 255 * smooth(EDGE, 1, depth) : 255;
+      image.data[o + 3] =
+        255 * (color[3] ?? 1) * (own ? smooth(EDGE, 1, depth) : 1);
     }
   lit.putImageData(image, 0, 0);
   const lay = () => {

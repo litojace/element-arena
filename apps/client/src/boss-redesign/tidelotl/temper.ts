@@ -8,7 +8,7 @@ import type { LotlCue, LotlPose } from "../../boss-tidelotl";
 
 export interface LotlTemper {
   /** Brings a calm pose to the chapter's temper. */
-  settle(pose: LotlPose, cue: LotlCue): void;
+  settle(pose: LotlPose, cue: LotlCue & { gilded?: boolean }): void;
   /** The color its skin is seen through, `turned` of the way into a chapter. */
   tint(phase: number, turned: number): number;
   /** Is this piece skin? Gills, eyes and pearl keep their colors. */
@@ -48,7 +48,8 @@ const TINTS: Record<number, [number, number, number]> = {
 export const FURY = TINTS[3];
 export const litHead = (view: number) => `lit_${view}`;
 
-function settle(P: LotlPose, c: LotlCue) {
+function settle(P: LotlPose, c: LotlCue & { gilded?: boolean }) {
+  P.gilt = c.gilded;
   P.turned = c.reduced ? 1 : smooth(0.05, 0.6, c.roarAge);
   P.stir = c.dead || c.reduced || !c.lavish ? 0 : 1;
   if (c.dead) return;

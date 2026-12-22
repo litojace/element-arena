@@ -91,7 +91,6 @@ const NEAR: Record<number, Partial<Record<InkPaw, Curve>>> = {
 const HELD_OUT: InkPaw[] = ["rest", "point", "sweep"];
 interface Arms {
   shoulder: Vec;
-  forearms?: boolean;
 }
 const shoulderOf = ({ shoulder: s }: Arms, side: InkSide) =>
   vec(side === "L" ? s.x : -s.x, s.y, s.z);
@@ -106,8 +105,7 @@ export function armIn(
   side: InkSide,
   state: number,
 ): Curve {
-  const own =
-    arms.forearms && near(arms, view, side) ? NEAR[view]?.[pose] : undefined;
+  const own = near(arms, view, side) ? NEAR[view]?.[pose] : undefined;
   if (!own) return armCurve(pose, side, state);
   const flip = side === "L" ? 1 : -1;
   return own.map((p) => vec(p.x * flip, p.y - state * 3, p.z)) as Curve;
@@ -125,7 +123,7 @@ export const armDepth = (
   // The far arm held out has the body before its root; so has either from behind.
   const hidden = view === 3 || (view === 1 && !near(arms, view, side)),
     held = HELD_OUT.includes(pose);
-  return arms.forearms && hidden && held ? Math.min(z, -1) : z;
+  return hidden && held ? Math.min(z, -1) : z;
 };
 /** Does it come out from behind the body, so that its root needs no hiding? */
 export const armBehind = (
@@ -133,7 +131,7 @@ export const armBehind = (
   view: number,
   pose: InkPaw,
   side: InkSide,
-) => !!arms.forearms && view % 2 === 1 && armDepth(arms, view, pose, side) < 0;
+) => view % 2 === 1 && armDepth(arms, view, pose, side) < 0;
 
 /** A paw's radius. */
 export const PAW = 17.5;

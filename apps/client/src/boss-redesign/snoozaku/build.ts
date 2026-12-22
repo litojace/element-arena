@@ -118,6 +118,7 @@ export const BUILD: SnoozakuBuild = {
   clouds: (i, phase, turned) => TEMPER.clouds(i, phase, turned),
   temper: TEMPER,
   shade: true,
+  ownGold: true,
   // Round the cap's brim, clear of the eyes.
   dizzy: { up: 50, wide: 72 },
 };

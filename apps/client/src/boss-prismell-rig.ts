@@ -134,7 +134,11 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   rig.glows.setPosition(o.x, o.y);
   rig.front.setPosition(o.x, o.y).clear();
   const tint =
-    o.hurt > 0.65 && !o.dead ? 0xffe8f4 : o.gilded ? 0xffe6b8 : 0xffffff;
+    o.hurt > 0.65 && !o.dead
+      ? 0xffe8f4
+      : o.gilded && !build?.ownGold
+        ? 0xffe6b8
+        : 0xffffff;
   const seen = new Set<string>();
   let z = 0;
   const show = (

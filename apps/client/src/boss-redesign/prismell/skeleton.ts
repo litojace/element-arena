@@ -60,6 +60,8 @@ export interface PrismellBuild {
   headDim(view: number): string;
   /** What else is on the shell; today, nothing. */
   onShell?(view: number, P: PrismellPose, phase: Phase): ShellPart[];
+  /** Its gilded one wears gold of its own: no gold light is laid over it. */
+  ownGold?: boolean;
   /** How it shows its anger. */
   temper?: PrismellTemper;
 }

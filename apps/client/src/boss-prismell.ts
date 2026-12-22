@@ -104,6 +104,8 @@ export type PrismellPose = ReturnType<typeof prismellPose> & {
   /** Set by a redesign's temper: how far into this chapter's it is (0-1),
    * how much of that shows now, and whether its extras move. */
   turned?: number;
+  /** A redesign's gilded one has a shell of gold. */
+  gilt?: boolean;
   rage?: number;
   stir?: boolean;
 };

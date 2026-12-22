@@ -60,6 +60,8 @@ export interface SnoozakuBuild {
   temper?: SnoozakuTemper;
   /** Its page has its shade on the floor: today's oval is left out. */
   shade?: boolean;
+  /** Its gilded one wears gold of its own: no gold light is laid over it. */
+  ownGold?: boolean;
   /** Its ring of dizzy stars: how far over the head's middle, how wide. */
   dizzy: { up: number; wide: number };
 }

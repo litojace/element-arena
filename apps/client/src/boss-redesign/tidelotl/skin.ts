@@ -17,6 +17,23 @@ export interface Coat {
   speckled(p: Vec): number;
 }
 
+/** How much of a freckle a point is in, 0..1; none where the skin is pale. */
+export const blotsOf = (coat: Coat) => (p: Vec, pale: number) => {
+  const thick = coat.speckled(p) * (1 - pale);
+  if (thick <= 0.02) return 0;
+  let clear = 1;
+  for (const [size, salt, share] of [
+    [18, 11, 0.36],
+    [10.5, 23, 0.3],
+  ]) {
+    const wavy = noise(scaled(p, size * 0.45), salt + 5) * 0.34,
+      c = cell(scaled(p, size), salt),
+      r = (0.2 + (c.id / share) * 0.22) * smooth(0, 0.35, thick);
+    if (c.id < share && r > 0.06)
+      clear *= 1 - smooth(r + 0.07, r - 0.05, c.near + wavy - 0.12);
+  }
+  return 1 - clear;
+};
 export function skinOf(m: Materials, coat: Coat): Material {
   const skin = tones(m.skin),
     cream = tones(m.cream);
@@ -28,35 +45,21 @@ export function skinOf(m: Materials, coat: Coat): Material {
     m.star,
   ].map(rgb);
 
+  const blots = blotsOf(coat);
   /** A few soft blots, large and small, with pale specks strewn between. */
   const speckles = (color: Rgb, { p, seen }: Skin, pale: number) => {
-    const thick = coat.speckled(p) * (1 - pale);
-    if (thick <= 0.02) return color;
-    let out = color;
-    for (const [size, salt, share] of [
-      [18, 11, 0.36],
-      [10.5, 23, 0.3],
-    ]) {
-      const wavy = noise(scaled(p, size * 0.45), salt + 5) * 0.34,
-        c = cell(scaled(p, size), salt),
-        r = (0.2 + (c.id / share) * 0.22) * smooth(0, 0.35, thick);
-      if (c.id < share && r > 0.06)
-        out = blend(
-          out,
-          speck,
-          smooth(r + 0.07, r - 0.05, c.near + wavy - 0.12) * 0.66,
-        );
-    }
+    if (coat.speckled(p) * (1 - pale) <= 0.02) return color;
+    const out = blend(color, speck, blots(p, pale) * 0.66);
     const s = cell(scaled(p, 13), 41);
-    if (s.id > 1 - 0.5 * m.starry - 0.12)
-      out = blend(
-        out,
-        star,
-        smooth(0.17, 0.08, s.near) *
-          (0.35 + 0.6 * m.starry) *
-          clamp(seen.z * 2),
-      );
-    return out;
+    return s.id > 1 - 0.5 * m.starry - 0.12
+      ? blend(
+          out,
+          star,
+          smooth(0.17, 0.08, s.near) *
+            (0.35 + 0.6 * m.starry) *
+            clamp(seen.z * 2),
+        )
+      : out;
   };
   /** Light the ripples throw: a bright net, broken up. */
   const net = (p: Vec) => {

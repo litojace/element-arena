@@ -52,6 +52,8 @@ export interface InkRuns {
   paw: Pt;
   tailLands: number[];
 }
+/** How strong the dark in its belly is, by chapter. */
+export const DEEP_BY_PHASE = [0, 0, 0.42, 0.72];
 export interface InkBuild {
   /** Per view. */
   anchors: {
@@ -89,6 +91,8 @@ export interface InkBuild {
   gem: Pt[];
   mouth: Pt[];
   joints: InkJoint[];
+  /** Its body with the chapter's dark already in it: one image, not two. */
+  deepened?(view: number, phase: number): string | null;
   /** The ink that runs off it; today's is painted on as still drips. */
   runs?: InkRuns;
   /** How it shows its anger; today's has only its darker belly and longer drips. */

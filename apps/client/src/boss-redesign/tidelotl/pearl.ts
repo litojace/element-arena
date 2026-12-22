@@ -58,19 +58,19 @@ function paintShell(ctx: Ctx, wide: number, m: Materials) {
     fan.closePath();
     shell.addPath(fan);
     ctx.fillStyle = linear(ctx, { x: 0, y: 0 }, tip, [
-      [0.35, tone(m.coral, 0.22)],
-      [0.72, tone(m.coral, 0.56)],
-      [1, tone(m.coral, 0.86)],
+      [0.35, tone(m.shell, 0.22)],
+      [0.72, tone(m.shell, 0.56)],
+      [1, tone(m.shell, 0.86)],
     ]);
     ctx.fill(fan);
-    line(ctx, fan, tone(m.coral, 0.1, 0.75), 1);
+    line(ctx, fan, tone(m.shell, 0.1, 0.75), 1);
     line(
       ctx,
       ribbon([
         { ...at(i + 0.42, 15), w: 0.2 },
         { ...at(i + 0.42, 24.5), w: 0.9 },
       ]),
-      tone(m.coral, 1, 0.65),
+      tone(m.shell, 1, 0.65),
       0.6,
     );
   }
@@ -82,8 +82,8 @@ function paintShell(ctx: Ctx, wide: number, m: Materials) {
       PEARL_Y + 4,
       PEARL_R * 1.35,
       PEARL_R * 1.2,
-      tone(m.coral, 0, 0.6),
-      tone(m.coral, 0, 0),
+      tone(m.shell, 0, 0.6),
+      tone(m.shell, 0, 0),
     ),
   );
 }

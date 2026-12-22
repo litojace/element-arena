@@ -13,7 +13,7 @@ import { EYE_LOOKS, paintEyes } from "./eyes";
 import { HEART_BOX, paintHeart } from "./heart";
 import { HIP, LEG_BOX, paintLeg } from "./legs";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
-import { DREAM as m } from "./palette";
+import { DREAM as m, GILDED } from "./palette";
 import { PAWS_BOX, paintPaws } from "./paws";
 import { paintStars } from "./stars";
 import { TAIL_BOX, paintTail } from "./tail";
@@ -36,7 +36,11 @@ const QUALITY = {
 const LINE = 1.7;
 const TODAYS = /^(note|bubble|zz|star_|glow_)/;
 const outline = { color: m.line, width: LINE },
-  soft = { color: m.wool[0], width: 1 };
+  /** Its nightcap: its own, and a gilded one's. */
+  WORN = [
+    { suffix: "", materials: m },
+    { suffix: "_gilt", materials: GILDED },
+  ];
 
 export function snoozakuPieces(): PieceSpec[] {
   const pieces: PieceSpec[] = [];
@@ -89,13 +93,14 @@ export function snoozakuPieces(): PieceSpec[] {
       outline,
       paint: (c) => paintHead(c, v, m),
     });
-    add({
-      name: `cap_${v}`,
-      box: CAP_BOX,
-      q: QUALITY.cap,
-      outline,
-      paint: (c) => paintCap(c, v, m),
-    });
+    for (const { suffix, materials } of WORN)
+      add({
+        name: `cap_${v}${suffix}`,
+        box: CAP_BOX,
+        q: QUALITY.cap,
+        outline,
+        paint: (c) => paintCap(c, v, materials),
+      });
     for (const side of [1, -1] as Side[])
       if (earAt(v, side))
         add({
@@ -137,13 +142,14 @@ export function snoozakuPieces(): PieceSpec[] {
     outline: { ...outline, width: 1.2 },
     paint: (c) => paintTail(c, m),
   });
-  add({
-    name: "pom",
-    box: POM_BOX,
-    q: QUALITY.small,
-    outline: soft,
-    paint: (c) => paintPom(c, m),
-  });
+  for (const { suffix, materials } of WORN)
+    add({
+      name: `pom${suffix}`,
+      box: POM_BOX,
+      q: QUALITY.small,
+      outline: { color: materials.wool[0], width: 1 },
+      paint: (c) => paintPom(c, materials),
+    });
   add({
     name: "heart",
     box: HEART_BOX,

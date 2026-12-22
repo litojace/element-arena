@@ -7,7 +7,7 @@ import { grown, roaring } from "../kit/ladder";
 
 export interface PrismellTemper {
   /** Brings a calm pose to the chapter's temper. */
-  settle(pose: PrismellPose, cue: PrismellCue): void;
+  settle(pose: PrismellPose, cue: PrismellCue & { gilded?: boolean }): void;
   /** How bright its seams burn, 0-1. */
   seams(phase: number, pose: PrismellPose): number;
 }
@@ -51,6 +51,7 @@ function mirrorFeelers(P: PrismellPose) {
 
 export const TEMPER: PrismellTemper = {
   settle(P, c) {
+    P.gilt = c.gilded;
     const phase = Math.round(c.phase),
       at = POSTURE[phase];
     mirrorFeelers(P);

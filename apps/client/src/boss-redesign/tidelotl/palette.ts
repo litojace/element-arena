@@ -17,6 +17,9 @@ export interface Materials {
   starry: number;
   /** Gills, toes, the shell and the fin's edge. */
   coral: Ramp;
+  /** The scallop its pearl lies in, and the gills' curls where they aren't their stem's coral. */
+  shell: Ramp;
+  curls?: Ramp;
   /** The gills once it is angry. */
   hot: Ramp;
   blush: string;
@@ -32,6 +35,14 @@ export interface Materials {
   /** The glow of its spots when they light up. */
   glow: string;
 }
+const CORAL = [
+  "#a32a4c",
+  "#d9486a",
+  "#f5748a",
+  "#ff9fa8",
+  "#ffc9c8",
+  "#fff0ea",
+];
 export const LAGOON: Materials = {
   skin: ["#0a4a5c", "#0f7180", "#1c9c9e", "#38c0b4", "#6edcc8", "#b2f2de"],
   cream: ["#6fae9f", "#bccfae", "#ebe2c4", "#fbf2dc", "#fffcf2"],
@@ -41,7 +52,8 @@ export const LAGOON: Materials = {
   speck: "#17607f",
   star: "#d6fff2",
   starry: 0.35,
-  coral: ["#a32a4c", "#d9486a", "#f5748a", "#ff9fa8", "#ffc9c8", "#fff0ea"],
+  coral: CORAL,
+  shell: CORAL,
   hot: ["#b3164e", "#ee2f70", "#ff6a86", "#ffa48f", "#ffd9a8", "#fffbe2"],
   blush: "#ff6f7e",
   fin: "#a8ece6",
@@ -54,6 +66,22 @@ export const LAGOON: Materials = {
   line: "#063a48",
   glow: "#8ffcff",
 };
+const GOLD = ["#8a4a0c", "#c47a16", "#f2b02c", "#ffd55e", "#ffeea6", "#fffdea"];
+/** Gilded: gold in its own shell, gill curls and freckles, on its own skin. */
+export const GILDED: Materials = {
+  ...LAGOON,
+  shell: GOLD,
+  curls: GOLD,
+  star: "#ffe9a0",
+};
+const ABYSS_CORAL = [
+  "#1d1a66",
+  "#3336a4",
+  "#4275d8",
+  "#52c6e8",
+  "#97f6ee",
+  "#ecfffb",
+];
 /** Ascendant: come up from the deep, dark skin with lights of its own. */
 export const ABYSS: Materials = {
   ...LAGOON,
@@ -64,7 +92,8 @@ export const ABYSS: Materials = {
   speck: "#030d22",
   star: "#8effea",
   starry: 1,
-  coral: ["#1d1a66", "#3336a4", "#4275d8", "#52c6e8", "#97f6ee", "#ecfffb"],
+  coral: ABYSS_CORAL,
+  shell: ABYSS_CORAL,
   hot: ["#2a1c9c", "#4a4cf0", "#48a4ff", "#6cf2f2", "#bafff6", "#ffffff"],
   blush: "#4fd3e6",
   fin: "#6fd6ec",

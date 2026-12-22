@@ -23,13 +23,14 @@ const FRONDS = [
 ];
 export type Frond = 0 | 1 | 2;
 const CURLS = 34;
-/** Its root is rounded off where it comes out of the skin. */
+/** Its root spreads out where it grows from the skin, and melts into it. */
 const ROOT = [
-  { x: -8.4, y: 0.6, w: 1.6 },
-  { x: -7.6, y: 0.6, w: 4.4 },
-  { x: -5.8, y: 0.5, w: 6.6 },
-  { x: -3, y: 0.3, w: 7.8 },
+  { x: -9, y: 0.6, w: 10.5 },
+  { x: -5, y: 0.6, w: 10.5 },
+  { x: 0, y: 0.5, w: 9.6 },
+  { x: 5, y: 0.4, w: 8.4 },
 ];
+export const FROND_ROOT = { x: -12, y: 0, r: 23, core: 0.52 };
 export const FROND_BOX: [number, number, number, number] = [-18, -56, 104, 48];
 /** Where a frond's tip is from its root. */
 export const frondTip = (i: Frond): Pt => ({
@@ -52,6 +53,7 @@ const bent = ([a, b, c, d]: Pt[]): Pt[] =>
 export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
   const { long, bow, curl, wide, seed } = FRONDS[i],
     ramp: Ramp = hot ? m.hot : m.coral,
+    tips = m.curls ?? ramp,
     rand = seeded(seed);
   const stem = (t: number): Pt => ({
     x: long * (t + Math.sin(t * Math.PI) * 0.03),
@@ -127,19 +129,22 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
     );
     ctx.fillStyle = linear(ctx, points[0], tip, [
       [0, tone(ramp, 0.38 + light)],
-      [0.55, tone(ramp, 0.62 + light + t * 0.08)],
-      [1, tone(ramp, 0.9 + light)],
+      ...(m.curls
+        ? [[0.22, tone(tips, 0.36 + light)] as [number, string]]
+        : []),
+      [0.55, tone(tips, 0.62 + light + t * 0.08)],
+      [1, tone(tips, 0.9 + light)],
     ]);
     ctx.fill(feather);
     line(ctx, feather, tone(ramp, 0.12, 0.4), 0.5);
-    dot(ctx, tip.x, tip.y, w * 0.52, w * 0.52, tone(ramp, 0.94 + light * 0.4));
+    dot(ctx, tip.x, tip.y, w * 0.52, w * 0.52, tone(tips, 0.94 + light * 0.4));
   }
   // The stem: fleshy, thick at its root, lit along its top.
   const nodes = Array.from({ length: 22 }, (_, n) => {
     const t = n / 21;
     return { ...stem(t * 0.97), w: lerp(8, 1.1, Math.pow(t, 0.62)) };
   });
-  const body = ribbon([...ROOT, ...nodes.slice(1)]);
+  const body = ribbon([...ROOT, ...nodes.slice(2)]);
   ctx.fillStyle = linear(ctx, { x: 0, y: -8 }, { x: 0, y: 9 }, [
     [0, tone(ramp, 0.66)],
     [0.5, tone(ramp, 0.42)],
@@ -147,12 +152,12 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
   ]);
   ctx.fill(body);
   inside(ctx, body, () =>
-    wash(ctx, -12, 2, 15, 14, tone(ramp, 0.05, 0.6), tone(ramp, 0.05, 0)),
+    wash(ctx, -4, 9, 20, 9, tone(ramp, 0.05, 0.5), tone(ramp, 0.05, 0)),
   );
   line(ctx, body, tone(ramp, 0.06, 0.55), 0.9);
   line(
     ctx,
-    through(nodes.slice(0, 19).map((q) => ({ x: q.x, y: q.y - q.w * 0.42 }))),
+    through(nodes.slice(2, 19).map((q) => ({ x: q.x, y: q.y - q.w * 0.42 }))),
     tone(ramp, 0.95, 0.85),
     1.7,
   );

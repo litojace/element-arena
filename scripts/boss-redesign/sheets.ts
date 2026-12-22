@@ -4,13 +4,20 @@
 //     the painting, today's and the redesign: in the raid, front, side, back
 //   npx tsx scripts/boss-redesign/sheets.ts ladder <shots> <out.png> "<title>" <boss,…>
 //     its anger, phase by phase, beside gilded and Ascendant
+//   npx tsx scripts/boss-redesign/sheets.ts phases <shots> <out.png> "<title>" <boss,…>
+//     all of them together at phone size, today's above the redesign, phase by phase
+//   npx tsx scripts/boss-redesign/sheets.ts gilded <shots> <out.png> "<title>" <boss,…>
+//     gilded beside not, at phone size
+//   npx tsx scripts/boss-redesign/sheets.ts option <shots> <out.png> "<title>" <boss,…> <look>
+//     the design as it stands beside one proposed for it, in its raid and
+//     turned (views/<boss>-turns-<look>.png: stand.ts, 0,45,90,135)
 // The shots folder holds views/<boss>[-a].png (stand.ts, turned 0,90,180) and
 // raid/<boss>@<rung>[-a].png (raid-shot.ts at 2x), close/ the same at 4x.
 // The twins' views are two files, storm-twins-0 and storm-twins-1.
 import { RUNG_NAMES, RUNGS, wordsOf } from "./sheet-words";
 import { data, saveSheet } from "./sheet-page";
 
-const [, , kind, shots, out, title, asked] = process.argv;
+const [, , kind, shots, out, title, asked, proposed = ""] = process.argv;
 const bosses = asked.split(",");
 interface Framing {
   /** The boss's middle on the phone's screen (844 × 390). */
@@ -106,27 +113,83 @@ const ladder = (boss: string) => {
   <div></div>${rungs.map((rung) => `<div class="words">${ladder[rung]}</div>`).join("")}
   </div>`;
 };
-const SHEETS: Record<
-  string,
-  { width: number; lead: string; of(boss: string): string }
-> = {
-  cast: {
-    width: 1922,
-    lead: "All drawn by the game. In the raid: cut from a real raid at 844 × 390. Front, side and back: the same drawing enlarged on a plain ground.",
-    of: cast,
-  },
-  ladder: {
-    width: 2412,
-    lead: "All cut from real raids at 844 × 390. Top two rows: the phone's own pixels. Below: the same raid, enlarged.",
-    of: ladder,
-  },
-};
+/** Both looks at one rung of a boss's ladder, at phone size. */
+const LOOKS = [
+  ["Today", ""],
+  ["New", "-a"],
+];
+const onPhone = (boss: string, rung: string, look: string) =>
+  cell(330, raid(`raid/${boss}@${rung}${look}`, 2, framingOf(boss).middle));
+const COLUMN = 400;
+const table = (columns: string[], rows: string[]) =>
+  `<div class="grid" style="grid-template-columns:120px repeat(${columns.length},${COLUMN}px)"><div></div>${heads(columns)}${rows.join("")}</div>`;
+const phases = () =>
+  table(
+    bosses.map((boss) => wordsOf(boss).name),
+    ["1", "2", "3"].flatMap((phase) =>
+      LOOKS.map(
+        ([label, look]) =>
+          `<div class="row">Phase ${phase}<br>${label}</div>${bosses.map((boss) => onPhone(boss, phase, look)).join("")}`,
+      ),
+    ),
+  );
+const gilded = (boss: string) =>
+  `<h2>${wordsOf(boss).name}</h2>${table(
+    ["Phase 1", "Phase 1, gilded", "Phase 3", "Phase 3, gilded"],
+    LOOKS.map(
+      ([label, look]) =>
+        `<div class="row">${label}</div>${["1", "1gilded", "3", "3gilded"].map((rung) => onPhone(boss, rung, look)).join("")}`,
+    ),
+  )}`;
+const option = (boss: string) =>
+  [
+    ["As it stands", "a"],
+    ["Proposed", proposed],
+  ]
+    .map(
+      ([label, look]) =>
+        `<h2>${label}</h2><div style="display:flex;gap:10px;margin:6px 0 26px;height:360px">
+  ${["1", "3"].map((phase) => `<div style="width:400px">${raid(`raid/${boss}@${phase}-${look}`, 2, framingOf(boss).middle)}</div>`).join("")}
+  <img style="height:100%" src="${data(`${shots}/views/${boss}-turns-${look}.png`)}"></div>`,
+    )
+    .join("");
+const each = (of: (boss: string) => string) => () => bosses.map(of).join("");
+const ON_PHONE =
+  "All cut from real raids at 844 × 390, at the phone's own pixels.";
+const SHEETS: Record<string, { width: number; lead: string; body(): string }> =
+  {
+    phases: {
+      width: 192 + bosses.length * (COLUMN + 10),
+      lead: ON_PHONE,
+      body: phases,
+    },
+    option: {
+      width: 2342,
+      lead: "Left: cut from real raids at 844 × 390, phases 1 and 3, the phone's own pixels. Right: the same drawing enlarged on a plain ground.",
+      body: each(option),
+    },
+    gilded: {
+      width: 192 + 4 * (COLUMN + 10),
+      lead: ON_PHONE,
+      body: each(gilded),
+    },
+    cast: {
+      width: 1922,
+      lead: "All drawn by the game. In the raid: cut from a real raid at 844 × 390. Front, side and back: the same drawing enlarged on a plain ground.",
+      body: each(cast),
+    },
+    ladder: {
+      width: 2412,
+      lead: "All cut from real raids at 844 × 390. Top two rows: the phone's own pixels. Below: the same raid, enlarged.",
+      body: each(ladder),
+    },
+  };
 const sheet = SHEETS[kind];
 if (!sheet)
   throw Error(`no sheet "${kind}": one of ${Object.keys(SHEETS).join(", ")}`);
 await saveSheet(
   out,
   sheet.width,
-  `<h1>${title}</h1><p class="lead">${sheet.lead}</p>${bosses.map(sheet.of).join("")}`,
+  `<h1>${title}</h1><p class="lead">${sheet.lead}</p>${sheet.body()}`,
   `.row{align-self:center;font-weight:700}`,
 );

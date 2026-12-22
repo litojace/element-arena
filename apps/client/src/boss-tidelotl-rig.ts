@@ -595,7 +595,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     ? 0x9b97a0
     : o.hurt > 0.65
       ? 0xffe5d8
-      : o.gilded
+      : o.gilded && !build?.ownGold
         ? 0xffe1ad
         : 0xffffff;
   // in the redesign a new chapter deepens its skin's color as it roars

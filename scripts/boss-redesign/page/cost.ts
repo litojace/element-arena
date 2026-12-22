@@ -42,6 +42,8 @@ export interface Moment {
   windUp?: RaidWarning["kind"];
   /** Inkpurr's copies, out all round him. */
   copies?: number;
+  /** race.ts: the redesign's pieces left out, to see what they cost. */
+  without?: string;
   /** At the Low graphics level. */
   low?: boolean;
 }
@@ -93,7 +95,7 @@ function countDraws(gl: WebGLRenderingContext) {
   };
 }
 /** The boss's own images that are shown (its arena's effects left out). */
-function shownParts(o: any): Phaser.GameObjects.Image[] {
+export function shownParts(o: any): Phaser.GameObjects.Image[] {
   if (!o.visible) return [];
   if (o.list) return o.list.flatMap(shownParts);
   return o.type === "Image" && ATLAS.test(o.texture.key) ? [o] : [];

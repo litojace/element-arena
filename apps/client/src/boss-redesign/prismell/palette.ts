@@ -29,6 +29,13 @@ export const OPAL = {
     ["#0f9a86", "#30e0a4", "#a6ffcc", "#f4fff4"],
     ["#d8245c", "#ff6a80", "#ffb6a8", "#fff4ec"],
   ] satisfies Ramp[],
+  /** A gilded one's chambers: champagne, gold, amber and rose gold. */
+  gilded: [
+    ["#a8620c", "#e8a41e", "#ffd45a", "#fff8d2"],
+    ["#b8823a", "#ecc67c", "#ffeebc", "#fffdf0"],
+    ["#8e4a08", "#cf7f16", "#f7b53a", "#ffe9a4"],
+    ["#b0603c", "#e89a6a", "#ffcfa4", "#fff3e2"],
+  ] satisfies Ramp[],
   /** The shell with its light gone. */
   ash: ["#484259", "#6d667f", "#9a93ab", "#c9c4d4"],
   /** Clear glass and pale metal, to take one color whole. */

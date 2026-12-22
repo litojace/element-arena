@@ -206,19 +206,21 @@ export function paintVectorTwin(
   rig.actor.setPosition(o.x, o.y);
   rig.glows.setPosition(o.x, o.y);
   rig.halo.setPosition(o.x, o.y);
+  const temper = build?.temper,
+    gilt = o.gilded ? temper?.gilt : undefined;
   const tint =
     o.dead || o.down
       ? 0x9b97a0
       : o.hurt > 0.65
         ? 0xffe5d8
-        : o.gilded
+        : o.gilded && !gilt
           ? 0xffe1ad
           : 0xffffff;
-  const temper = build?.temper,
-    tintOf = (piece: string) =>
-      temper
-        ? through(tint, temper.tint(piece, twin, phase, P.turned ?? 1))
-        : tint;
+  const tintOf = (piece: string) => {
+    if (!temper) return tint;
+    const mood = through(tint, temper.tint(piece, twin, phase, P.turned ?? 1));
+    return gilt ? through(mood, gilt(piece)) : mood;
+  };
   const seen = new Set<string>();
   const images =
     build?.shade && o.shade

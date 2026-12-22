@@ -257,13 +257,13 @@ export type MouthName = keyof Mouths;
 export const MOUTH_NAMES = Object.keys(MOUTHS.fz) as MouthName[];
 const MOUTH = { half: 8.6, y: -10 };
 /**
- * How far round the bell its middle is, and half its width, by view. In
- * profile it is drawn on the near cheek: the front of it would be a dot.
+ * How far round the bell its middle is, and half its width, by view: in
+ * profile a little on the near cheek.
  */
 const SPAN = [
   { from: 0, half: MOUTH.half },
   { from: 0, half: MOUTH.half },
-  { from: -14, half: 8 },
+  { from: -5, half: 8 },
 ];
 /** The mouths with one small fang, on its left. */
 const FANGED: Record<Pre, MouthName[]> = {

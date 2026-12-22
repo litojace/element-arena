@@ -12,12 +12,13 @@ import { paintCheeks } from "./cheeks";
 import { paintCrown } from "./crown";
 import { paintDrop } from "./drop";
 import { EYE_LOOKS, paintEyes } from "./eyes";
-import { FROND_BOX, paintFrond } from "./gill";
-import { paintDents } from "./gills";
+import { FROND_BOX, FROND_ROOT, paintFrond } from "./gill";
+import { paintFreckles } from "./freckles";
+import { paintCollars } from "./gills";
 import { paintBody, paintHead } from "./head";
 import { HIP, LEG_BOX, paintLeg } from "./legs";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
-import { ABYSS, LAGOON, type LotlLook } from "./palette";
+import { ABYSS, GILDED, LAGOON, type LotlLook } from "./palette";
 import { PEARL_BOX, paintPearl } from "./pearl";
 import { pearlLie } from "./place";
 import { FURY, litHead } from "./temper";
@@ -31,10 +32,15 @@ const QUALITY = {
   mouth: 1.6,
   pearl: 2,
   gill: 1.5,
+  freckles: 1,
   tail: 1.3,
   leg: 1.3,
 };
 const LINE = 1.9;
+/** Each gill, calm and lit. */
+const GILLS = ([0, 1, 2] as const).flatMap((i) =>
+  [false, true].map((hot) => [i, hot] as const),
+);
 const HEAD_BOX: PieceSpec["box"] = [-108, -96, 108, 96];
 
 const WATER = /^(veil|foam|lace|ripple|wake|swirl)/;
@@ -53,7 +59,20 @@ const water = (): PieceSpec[] =>
 
 export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
   const m = look === "ascendant" ? ABYSS : LAGOON,
+    // An Ascendant one is never gilded.
+    worn =
+      look === "ascendant"
+        ? [{ suffix: "", m }]
+        : [
+            { suffix: "", m },
+            { suffix: "_gilt", m: GILDED },
+          ],
     outline = { color: m.line, width: LINE },
+    furious = {
+      ...m,
+      skin: m.skin.map((c) => stained(c, FURY)),
+      coral: m.hot,
+    },
     coral = { color: mix(m.coral[0], m.coral[1], 0.55), width: 0.9 },
     pieces: PieceSpec[] = [];
   const add = (p: PieceSpec) => pieces.push(p);
@@ -65,7 +84,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       outline,
       paint(c) {
         paintHead(c, v, m);
-        paintDents(c, v, m);
+        paintCollars(c, v, m);
         paintCheeks(c, v, m);
       },
     });
@@ -84,12 +103,19 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       outline: { color: stained(m.line, FURY), width: LINE },
       paint(c) {
         paintHead(c, v, m);
-        paintDents(c, v, m);
         stain(c, FURY);
+        paintCollars(c, v, furious);
         paintCheeks(c, v, m);
         paintAglow(c, v, m);
       },
     });
+    if (look === "raid")
+      add({
+        name: `freckles_${v}`,
+        box: HEAD_BOX,
+        q: QUALITY.freckles,
+        paint: (c) => paintFreckles(c, v, GILDED),
+      });
     if (look === "ascendant")
       for (const front of [false, true])
         add({
@@ -114,21 +140,23 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
         q: QUALITY.mouth,
         paint: (c) => paintMouth(c, v, mouth, m),
       });
-    add({
-      name: `pearl_${v}`,
-      box: PEARL_BOX,
-      q: QUALITY.pearl,
-      outline: { color: m.coral[0], width: 1.1 },
-      paint: (c) => paintPearl(c, pearlLie(v), m),
-    });
-  }
-  for (const i of [0, 1, 2] as const)
-    for (const hot of [false, true])
+    for (const { suffix, m } of worn)
       add({
-        name: `gill_${i}${hot ? "_hot" : ""}`,
+        name: `pearl_${v}${suffix}`,
+        box: PEARL_BOX,
+        q: QUALITY.pearl,
+        outline: { color: m.shell[0], width: 1.1 },
+        paint: (c) => paintPearl(c, pearlLie(v), m),
+      });
+  }
+  for (const { suffix, m } of worn)
+    for (const [i, hot] of GILLS)
+      add({
+        name: `gill_${i}${suffix}${hot ? "_hot" : ""}`,
         box: FROND_BOX,
         q: QUALITY.gill,
-        outline: { ...coral, width: 0.6 },
+        outline: { color: m.curls ? m.curls[1] : coral.color, width: 0.6 },
+        fades: [FROND_ROOT],
         paint: (c) => paintFrond(c, i, hot, m),
       });
   add({

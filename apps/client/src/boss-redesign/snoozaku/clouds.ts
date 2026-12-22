@@ -32,30 +32,38 @@ const shapeOf = (lumps: Lump[]) => {
   }
   return p;
 };
-function puffs(ctx: Ctx, lumps: Lump[], ramp: Ramp, sun: string) {
-  const shape = shapeOf(lumps);
+/** How a cloud takes the light, 0 to 1 up its ramp. */
+interface Weather {
+  ramp: Ramp;
+  sun: string;
+  /** Under each puff and on its top, and how strongly each shows. */
+  under: [level: number, strong: number];
+  top: [level: number, strong: number];
+  /** How dark the rain in its belly is. */
+  rain?: number;
+}
+function puffs(ctx: Ctx, lumps: Lump[], look: Weather) {
+  const { ramp, sun, under, top, rain } = look,
+    shape = shapeOf(lumps);
+  const lay =
+    (at: Lump, dx: number, dy: number, w: number, h: number) =>
+    ([level, strong]: [number, number]) =>
+      wash(
+        ctx,
+        at[0] + dx,
+        at[1] + dy,
+        at[2] * w,
+        at[2] * h,
+        tone(ramp, level, strong),
+        tone(ramp, level, 0),
+      );
   ctx.fillStyle = tone(ramp, 0.42);
   ctx.fill(shape);
   inside(ctx, shape, () => {
-    for (const [x, y, r] of [...lumps].sort((a, b) => a[1] - b[1])) {
-      wash(
-        ctx,
-        x + 1.5,
-        y + r * 0.55,
-        r * 1.05,
-        r * 0.8,
-        tone(ramp, 0.05, 0.6),
-        tone(ramp, 0.05, 0),
-      );
-      wash(
-        ctx,
-        x - r * 0.25,
-        y - r * 0.3,
-        r * 0.95,
-        r * 0.85,
-        tone(ramp, 0.98, 0.95),
-        tone(ramp, 0.98, 0),
-      );
+    for (const at of [...lumps].sort((a, b) => a[1] - b[1])) {
+      const [x, y, r] = at;
+      lay(at, 1.5, r * 0.55, 1.05, 0.8)(under);
+      lay(at, -r * 0.25, -r * 0.3, 0.95, 0.85)(top);
       wash(
         ctx,
         x - r * 0.55,
@@ -66,14 +74,26 @@ function puffs(ctx: Ctx, lumps: Lump[], ramp: Ramp, sun: string) {
         alpha(sun, 0),
       );
     }
+    if (rain) wash(ctx, 0, 21, 34, 21, tone(ramp, 0, rain), tone(ramp, 0, 0));
   });
 }
 export function paintCloud(ctx: Ctx, i: number, m: Materials) {
-  puffs(ctx, LUMPS[i], m.cloud, m.sun);
+  puffs(ctx, LUMPS[i], {
+    ramp: m.cloud,
+    sun: m.sun,
+    under: [0.05, 0.6],
+    top: [0.98, 0.95],
+  });
   sparkle(ctx, 2, 2, 6.5, m.gold[2]);
 }
 export const paintStorm = (ctx: Ctx, i: number, m: Materials) =>
-  puffs(ctx, LUMPS[i], m.storm, m.iris[3]);
+  puffs(ctx, LUMPS[i], {
+    ramp: m.storm,
+    sun: m.gleam,
+    under: [0.3, 0.5],
+    top: [0.97, 0.9],
+    rain: 1,
+  });
 /** A little fork of light under the cloud, and the cloud lit from inside. */
 export function paintSpark(ctx: Ctx, m: Materials) {
   wash(ctx, 2, 3, 19, 14, alpha(m.iris[3], 0.85), alpha(m.iris[3], 0));

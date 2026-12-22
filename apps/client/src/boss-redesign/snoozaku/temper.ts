@@ -8,9 +8,22 @@ import type { SnoozakuCloud } from "./skeleton";
 
 export interface SnoozakuTemper {
   /** Brings a calm pose to the chapter's temper. */
-  settle(pose: SnoozakuPose, cue: SnoozakuCue): void;
+  settle(pose: SnoozakuPose, cue: SnoozakuCue & { gilded?: boolean }): void;
+  /** Where a storm cloud hovers, or null while it is a dream cloud. */
+  hover(
+    cloud: number,
+    phase: number,
+    turned: number,
+    clock: number,
+  ): (Hover & { gathered: number }) | null;
   /** The light that flickers in a dream cloud once it turns to storm. */
   charge(cloud: number, phase: number, clock: number): SnoozakuCloud | null;
+}
+
+/** A place, from the floor under its middle. */
+export interface Hover {
+  x: number;
+  y: number;
 }
 
 /** Its resting looks in each chapter, by the calm one they replace. */
@@ -44,7 +57,8 @@ const POSTURE: Record<
 const dozing = (P: SnoozakuPose, c: SnoozakuCue) =>
   P.expr === "closed" && P.mouth === "sleep" && !c.windKind && !c.dead;
 
-function settle(P: SnoozakuPose, c: SnoozakuCue) {
+function settle(P: SnoozakuPose, c: SnoozakuCue & { gilded?: boolean }) {
+  P.gilt = c.gilded;
   const phase = Math.round(c.phase),
     at = POSTURE[phase],
     live = !c.reduced && !c.dead;
@@ -82,11 +96,34 @@ function settle(P: SnoozakuPose, c: SnoozakuCue) {
       has((at) => Math.tanh(2 * Math.sin(c.time * at.beat))) * rest;
 }
 
+/** Where the storm gathers: at its sides, clear of its legs and its face. */
+const STORM: Hover[] = [
+  { x: -142, y: -44 },
+  { x: 132, y: -186 },
+  { x: -134, y: -168 },
+  { x: 142, y: -36 },
+  // Level with its trunk, and well out past it.
+  { x: 172, y: -112 },
+];
+const stormy = (cloud: number, phase: number) =>
+  phase === 3 || (phase === 2 && cloud === 0);
+
 /** Seconds from one spark in a cloud to its next, and how long one lasts. */
 const EVERY = 2.6,
   LASTS = 0.6;
 export const TEMPER = {
   settle,
+  hover(cloud, phase, turned, clock) {
+    if (!stormy(cloud, phase)) return null;
+    const { x, y } = STORM[cloud],
+      drift = clock * 0.7 + cloud * 1.9;
+    return {
+      x: x + Math.sin(drift) * 9,
+      y: y + Math.sin(drift * 1.6) * 6,
+      // The first has been there since the chapter before.
+      gathered: phase === 3 && cloud === 0 ? 1 : turned,
+    };
+  },
   charge(cloud: number, phase: number, clock: number) {
     if (phase < 2 || (phase === 2 && cloud > 0)) return null;
     const u = ((clock / EVERY + cloud * 0.37) % 1) * EVERY;
@@ -97,9 +134,8 @@ export const TEMPER = {
   /** A cloud as the chapter has it, crossing over from the one before. */
   clouds(i: number, phase: number, turned: number): SnoozakuCloud[] {
     const calm = `cloud_${i % 2}`,
-      storm = `storm_${i % 2}`,
-      stormy = phase === 3 || (phase === 2 && i === 0);
-    if (!stormy) return [{ piece: calm, alpha: 1 }];
+      storm = `storm_${i % 2}`;
+    if (!stormy(i, phase)) return [{ piece: calm, alpha: 1 }];
     const was = phase === 3 && i === 0;
     if (was || turned >= 1) return [{ piece: storm, alpha: 1 }];
     return [

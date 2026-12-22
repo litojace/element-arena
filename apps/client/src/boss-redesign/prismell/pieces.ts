@@ -69,7 +69,7 @@ export function prismellPieces(): PieceSpec[] {
       q: QUALITY.body,
       paint: (c) => paintNear(c, v, m),
     });
-    for (const mood of ["calm", "blazing"] as const)
+    for (const mood of ["calm", "blazing", "gilded"] as const)
       add({
         name: `shell_${v}_${mood}`,
         box: SHELL_BOX,

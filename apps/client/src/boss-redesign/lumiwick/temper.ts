@@ -15,12 +15,24 @@ export interface LumiTemper {
   /** The color a gilded one's piece is seen through. */
   gilt(piece: string): number;
 }
-/** Its paper in each chapter, and the flame on its crown. */
-export const CHAPTERS: { mood: Mood; flame: number; beside: number }[] = [
-  { mood: "calm", flame: 0.74, beside: 0 },
-  { mood: "singed", flame: 0.95, beside: 0 },
-  { mood: "burning", flame: 1.15, beside: 0.72 },
+/**
+ * Its paper in each chapter, and the flame on its crown: how tall and how wide,
+ * and how big the two beside it are. In the air its crown is close under the
+ * hint line, so its anger spreads the fire out rather than up.
+ */
+export interface Chapter {
+  mood: Mood;
+  tall: number;
+  wide: number;
+  beside: number;
+}
+export const CHAPTERS: Chapter[] = [
+  { mood: "calm", tall: 0.74, wide: 0.74, beside: 0 },
+  { mood: "singed", tall: 0.4, wide: 1.1, beside: 0.42 },
+  { mood: "burning", tall: 0.42, wide: 1.4, beside: 0.6 },
 ];
+/** How high it hovers at rest. */
+const HOVER = 150;
 /** Its resting faces in each chapter, by the calm one they replace. */
 const FACES: Record<number, Partial<Record<string, ExprName>>> = {
   2: { idle: "annoyed" },
@@ -33,13 +45,23 @@ const MOUTHS: Record<number, Partial<Record<string, MouthName>>> = {
 /** Its eyes as it roars into each chapter, and how long that takes. */
 const ROARS: Record<number, ExprName> = { 2: "annoyed", 3: "furious" };
 const ROAR = 2.3;
-/** Drawn up tall, leaning at you, its ribbons lifted, and how they lash. */
+/**
+ * Drawn up tall, leaning at you, its ribbons lifted and how they lash; and how
+ * much lower than today it hovers at rest, its fire clear of the hint line.
+ */
 const POSTURE: Record<
   number,
-  { tall: number; lean: number; lift: number; lash: number; speed: number }
+  {
+    tall: number;
+    lean: number;
+    lift: number;
+    lash: number;
+    speed: number;
+    low: number;
+  }
 > = {
-  2: { tall: 0.02, lean: 0.03, lift: 0.22, lash: 0.05, speed: 4 },
-  3: { tall: 0.04, lean: 0.06, lift: 0.5, lash: 0.1, speed: 6.5 },
+  2: { tall: 0.02, lean: 0.03, lift: 0.22, lash: 0.05, speed: 4, low: 16 },
+  3: { tall: 0.04, lean: 0.06, lift: 0.5, lash: 0.1, speed: 6.5, low: 16 },
 };
 
 export const TEMPER: LumiTemper = {
@@ -64,6 +86,7 @@ export const TEMPER: LumiTemper = {
     P.sy *= 1 + has((at) => at.tall) * rest;
     P.sx *= 1 - has((at) => at.tall) * 0.7 * rest;
     P.pitch += has((at) => at.lean) * rest;
+    P.h -= has((at) => at.low) * rest * clamp((P.h - (HOVER - 30)) / 30);
     P.liftL += (has((at) => at.lift) + lash) * rest;
     P.liftR += (has((at) => at.lift) - lash) * rest;
   },

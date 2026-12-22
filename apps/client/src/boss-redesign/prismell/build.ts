@@ -37,8 +37,9 @@ export const BUILD: PrismellBuild = {
     return { x, y };
   }),
   shell: (view, phase, P) =>
-    `shell_${view}_${phase === 3 && (P.turned ?? 1) >= 1 ? "blazing" : "calm"}`,
+    `shell_${view}_${P.gilt ? "gilded" : phase === 3 && (P.turned ?? 1) >= 1 ? "blazing" : "calm"}`,
   ground: (view) => `ground_${view}`,
+  ownGold: true,
   heartShielded: true,
   ownShine: true,
   headDim: (view) => `headD_${view}`,
@@ -58,7 +59,7 @@ export const BUILD: PrismellBuild = {
       });
     if (phase === 3) {
       // The new colors come up through the old ones as it roars.
-      if (turned < 1)
+      if (turned < 1 && !P.gilt)
         out.push({
           key: "turning",
           piece: `shell_${view}_blazing`,

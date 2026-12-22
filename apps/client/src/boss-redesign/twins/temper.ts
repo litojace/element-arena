@@ -12,15 +12,18 @@ import type {
 } from "../../boss-vector-twins";
 import { clamp, smooth } from "../kit/color";
 import { grown, roaring } from "../kit/ladder";
+import { giltTint } from "./gilt";
 import type { Tuft } from "./knot";
 import { mixed } from "../kit/tint";
 import { COLORS, type Mood } from "./palette";
 
 export interface TwinTemper {
   /** Brings a calm pose to the chapter's temper. */
-  settle(pose: TwinPose, cue: TwinCue): void;
+  settle(pose: TwinPose, cue: TwinCue & { gilded?: boolean }): void;
   /** What a piece is seen through this far into a chapter. */
   tint(piece: string, twin: TwinIndex, phase: number, turned: number): number;
+  /** The color a gilded one's piece is seen through. */
+  gilt(piece: string): number;
 }
 export interface Chapter {
   mood: Mood;
@@ -69,7 +72,9 @@ export const TEMPER: TwinTemper = {
           phase === 2 ? turned : 1,
         )
       : WHITE,
+  gilt: giltTint,
   settle(q, c) {
+    q.gilt = c.gilded;
     const phase = clamp(Math.round(c.phase), 1, 3);
     q.phase = phase;
     q.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);

@@ -188,6 +188,8 @@ export interface TwinPose {
   phase?: number;
   turned?: number;
   stir?: boolean;
+  /** A redesign's gilded one wears gold of its own. */
+  gilt?: boolean;
 }
 /** A twin's pose at rest: bobbing, its bell breathing, its face its own. */
 export function twinIdle(

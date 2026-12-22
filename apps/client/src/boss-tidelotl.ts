@@ -329,6 +329,8 @@ export interface LotlPose {
   /** A redesign's anger: how far in its chapter's look is, and whether it stirs (0–1). */
   turned?: number;
   stir?: number;
+  /** A redesign's gilded one wears gold of its own. */
+  gilt?: boolean;
 }
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
@@ -1157,7 +1159,8 @@ function oneBoss(
       backFoam(head, "h");
       const hm = mul(root, mul(T(A.head.x, A.head.y + P.hdy), R(P.hrot)));
       const gill = (side: LotlSide, i: LotlGill) => {
-        const g = build.gill(hv, side, i)!;
+        const g = build.gill(hv, side, i)!,
+          piece = P.gilt ? `${g.piece}_gilt` : g.piece;
         const wave =
           Math.sin(
             P.clock * (1.9 + P.gillAmp * 0.6) +
@@ -1181,11 +1184,11 @@ function oneBoss(
             g.over && cut !== undefined
               ? Math.min(1, Math.max(0, (cut - m[5]) / 24))
               : 1;
-        if (lit < 1) put(`gill${side}${i}`, g.piece, m, cut, seen, g.shade);
+        if (lit < 1) put(`gill${side}${i}`, piece, m, cut, seen, g.shade);
         if (lit > 0)
           put(
             lit < 1 ? `gillhot${side}${i}` : `gill${side}${i}`,
-            build.hot(g.piece),
+            build.hot(piece),
             m,
             cut,
             lit * seen,
