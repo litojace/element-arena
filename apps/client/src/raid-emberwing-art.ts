@@ -242,7 +242,8 @@ export function drawEmberwing(
     climb: c.climb,
     settle,
     // it turns to where it floats, and to its attack's aim
-    angle: life.heading,
+    // (in its story phase, to the court: its face is the story's)
+    angle: landingState(r) ? Math.PI / 2 : life.heading,
     clock: t,
     phase: r.phase,
     reduced,

@@ -12,11 +12,12 @@
  * and descent are its pose's (boss-lumiwick.ts, `climb` and `settle`), from
  * lanternDescent here.
  */
-import type { Snapshot } from "@arena/shared";
+import type { CharacterId, Snapshot } from "@arena/shared";
 import type { RaidState } from "../../../../../packages/shared/src/raid";
 import {
   A_PLACE_TO_LAND as P,
   landingRingAt,
+  landingSpot,
 } from "../../../../../packages/shared/src/story/a-place-to-land";
 import type { KeeperView } from "./keeper-view";
 
@@ -29,6 +30,16 @@ export const landingState = (raid: RaidState | undefined) =>
 /** It came down of its own accord: the stage is won and nobody beat it. */
 export const landedLit = (raid: RaidState) =>
   landingState(raid)?.wonAt !== undefined;
+
+/** The ally holding a ring, by champion (never you, if you picked it too), and which. */
+export function ringHolder(state: Snapshot, champion: CharacterId) {
+  const { holders = [], yours } = landingState(state.raid) ?? {};
+  const p = state.players.find(
+    (q) => q.character === champion && holders.indexOf(q.id) !== yours,
+  );
+  const ring = p ? holders.indexOf(p.id) : -1;
+  return p && ring >= 0 ? { x: p.x, y: p.y, ring } : undefined;
+}
 
 /** The ring to point at from `from`: the nearest until one is yours. */
 function ringToHold(raid: RaidState, from: Spot): Spot | undefined {
@@ -71,12 +82,8 @@ export function lanternDescent(
   if (landing?.wonAt === undefined) return {};
   const k = Math.min(1, Math.max(0, (state.time - landing.wonAt) / P.descent));
   if (!reduced) return { settle: k };
-  const tail = state.players.find(
-    (p) =>
-      p.character === "pyranda" &&
-      landing.holders?.some((id, i) => id === p.id && i !== landing.yours),
-  );
+  const tail = ringHolder(state, "pyranda");
   return k < 0.5
     ? { settle: 0, alpha: 1 - k * 2, at: P.hover }
-    : { settle: 1, alpha: k * 2 - 1, at: tail && { x: tail.x, y: tail.y } };
+    : { settle: 1, alpha: k * 2 - 1, at: tail && landingSpot(tail) };
 }

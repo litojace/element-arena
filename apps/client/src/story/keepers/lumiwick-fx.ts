@@ -12,18 +12,32 @@
  * a still shiver.
  */
 import type { Snapshot } from "@arena/shared";
-import { A_PLACE_TO_LAND as P } from "../../../../../packages/shared/src/story/a-place-to-land";
+import {
+  A_PLACE_TO_LAND as P,
+  landingRingAt,
+} from "../../../../../packages/shared/src/story/a-place-to-land";
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
-import { landingState } from "./lumiwick";
+import { landingState, ringHolder } from "./lumiwick";
 
-/** A column at its tallest: the piers' height, from the bowl up (world px). */
-const COLUMN = { tall: 230, foot: 26, bowl: 34 } as const;
 /** How long your ring's mark takes to come in and go (s). */
 const MARK_FADE = 0.3;
 const CREAM = 0xfff2d6;
 const FLAME = 0xffb45c;
 const CORE = 0xfff0c8;
+/**
+ * A column at its tallest: the piers' height, from the bowl up (world px),
+ * and its lights: half-width, share of the height, color, strength.
+ */
+const COLUMN = {
+  tall: 260,
+  bowl: 4,
+  lights: [
+    [58, 1, 0xff7a34, 0.5],
+    [38, 0.92, FLAME, 0.75],
+    [20, 0.75, CORE, 0.85],
+  ],
+} as const;
 
 /**
  * How tall a column stands (0-1) at a share of the count. Reduce motion:
@@ -49,7 +63,7 @@ export function drawPlaceToLand(
   fx: Fx,
   state: Snapshot,
   clock: number,
-  low: boolean,
+  _low: boolean,
   reduced: boolean,
 ) {
   const landing = landingState(state.raid);
@@ -57,16 +71,14 @@ export function drawPlaceToLand(
     marks.delete(fx);
     return;
   }
-  const { holders, yours, wonAt } = landing;
+  const { yours, wonAt } = landing;
   const mark = markAlpha(fx, clock, yours !== undefined && wonAt === undefined);
   if (yours !== undefined && mark > 0)
     yourRing(fx, P.rings[yours]!, mark, clock, reduced);
   for (const [i, b] of (state.raid!.braziers ?? []).entries())
-    column(fx, b, columnRise(b.progress, reduced), clock + i, low, reduced);
-  const shaker = state.players.find(
-    (p) => p.character === "pyranda" && holders?.indexOf(p.id) !== yours,
-  );
-  if (shaker && holders?.includes(shaker.id) && wonAt === undefined)
+    column(fx, b, columnRise(b.progress, reduced), clock + i, reduced);
+  const shaker = ringHolder(state, "pyranda");
+  if (shaker && wonAt === undefined && landingRingAt(shaker) === shaker.ring)
     shiver(fx, shaker, clock, reduced);
 }
 
@@ -87,41 +99,35 @@ function yourRing(
     .strokeCircle(ring.x, ring.y, r);
 }
 
-/** Light standing up out of a bowl, wide at its foot and thinning out. */
+/**
+ * Light standing up out of a bowl: soft tall lights, one in the other,
+ * brightest at the flame and gone at the top. Each is centered below its
+ * middle, so its lower half is lost in the bowl's own fire.
+ */
 function column(
   fx: Fx,
   bowl: { x: number; y: number },
   rise: number,
   clock: number,
-  low: boolean,
   reduced: boolean,
 ) {
   if (rise <= 0) return;
   const breath = reduced ? 1 : 1 + Math.sin(clock * 5) * 0.04;
-  const top = COLUMN.tall * rise * breath;
   const foot = bowl.y - COLUMN.bowl;
   fx.at(bowl.y);
-  // Slices that thin and fade upward: no hard top edge.
-  const slices = low ? 6 : 12;
-  for (const [width, color, light] of [
-    [COLUMN.foot, FLAME, 0.34],
-    [COLUMN.foot * 0.45, CORE, 0.42],
-  ] as const)
-    for (let i = 0; i < slices; i++) {
-      const u = i / slices,
-        v = (i + 1) / slices,
-        half = (k: number) => width * (0.5 + 0.5 * rise) * (1 - 0.55 * k);
-      fx.g.fillStyle(color, light * (1 - u) * (0.5 + 0.5 * rise)).fillPoints(
-        [
-          { x: bowl.x - half(u), y: foot - top * u },
-          { x: bowl.x + half(u), y: foot - top * u },
-          { x: bowl.x + half(v), y: foot - top * v },
-          { x: bowl.x - half(v), y: foot - top * v },
-        ],
-        true,
-      );
-    }
-  fx.glow(bowl.x, foot, 46 + 30 * rise, FLAME, 0.4 * rise);
+  for (const [wide, reach, color, light] of COLUMN.lights) {
+    const half = wide * (0.6 + 0.4 * rise),
+      tall = COLUMN.tall * reach * rise * breath;
+    fx.glow(
+      bowl.x,
+      foot - tall * 0.3,
+      half,
+      color,
+      light * Math.min(1, rise * 3),
+      false,
+      (tall * 0.7) / half,
+    );
+  }
   fx.at(null);
 }
 

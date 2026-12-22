@@ -76,7 +76,7 @@ async function openPhase(
   return errors;
 }
 
-type Stop = "never" | "embers" | "gale" | "won" | "over";
+type Stop = "never" | "embers" | "gale" | "tall" | "won" | "over";
 /**
  * Play on until `stop` says so (at most `most` s), you at `at`: in your
  * ring, clear of its embers and leaning into each gust.
@@ -94,16 +94,20 @@ async function play(
         arena.raid.warnings.filter((w: any) => w.kind === k);
       const late = (w: any) =>
         w && arena.time > w.startedAt + (w.at - w.startedAt) * 0.7;
+      // The page plays the still snapshot on: a gust about to land would
+      // blow you with no key held, so its picture is of its wind-up.
       const done = () =>
         stop === "embers"
           ? late(kind("ember-rain")[0])
           : stop === "gale"
-            ? late(kind("wing-gust")[0])
-            : stop === "won"
-              ? arena.raid.story?.landing?.wonAt !== undefined
-              : stop === "over"
-                ? arena.phase === "finished"
-                : false;
+            ? kind("wing-gust").length > 0
+            : stop === "tall"
+              ? arena.raid.story?.done > 10 && !kind("wing-gust").length
+              : stop === "won"
+                ? arena.raid.story?.landing?.wonAt !== undefined
+                : stop === "over"
+                  ? arena.phase === "finished"
+                  : false;
       const clear = (p: { x: number; y: number }) =>
         kind("ember-rain").every(
           (w: any) => Math.hypot(w.x - p.x, w.y - p.y) > w.radius + 28,
@@ -133,7 +137,8 @@ async function play(
     [stop, most, at, MINE, P.hover] as const,
   );
   expect(reached, `${stop} within ${most} s`).toBe(true);
-  await page.waitForTimeout(1100);
+  // Let the page catch up; for a gust's picture, not until it lands.
+  await page.waitForTimeout(stop === "gale" ? 500 : 1100);
 }
 
 /** The HUD's words, the arrow, and where Lumiwick and your ring show. */
@@ -196,12 +201,14 @@ for (const lang of ["es", "vi"] as const)
         await snap(page, info, shot("embers"));
         await play(page, "gale", 8);
         await snap(page, info, shot("gale"));
-        await play(page, "never", 5);
+        await play(page, "tall", 20);
         await snap(page, info, shot("tall"));
         await play(page, "won", 30);
         await play(page, "never", 2);
         expect(await reads(page)).toMatchObject({ count: "12/12" });
         await snap(page, info, shot("descends"));
+        await play(page, "never", 2.5);
+        await snap(page, info, shot("tail"));
         await play(page, "over", 6);
         expect((await reads(page)).cue).toBe(READS[lang]!.lands);
         await snap(page, info, shot("lands"));
@@ -210,3 +217,29 @@ for (const lang of ["es", "vi"] as const)
         await context.close();
       }
     });
+
+test("Reduce motion: three still columns, and a descent that fades instead of sliding", async ({
+  browser,
+}, info) => {
+  test.setTimeout(240_000);
+  const { width, height } = SIZES[1]!;
+  const context = await browser.newContext({
+    viewport: { width, height },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openPhase(page, SIZES[1]!, "es", true);
+    await play(page, "tall", 30);
+    await snap(page, info, "story-land-still-tall");
+    await play(page, "won", 10);
+    await play(page, "never", 1);
+    await snap(page, info, "story-land-still-fading");
+    await play(page, "never", 3.4);
+    await snap(page, info, "story-land-still-tail");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

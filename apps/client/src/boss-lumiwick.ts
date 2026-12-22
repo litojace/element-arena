@@ -33,10 +33,13 @@ import { nextFacing } from "./boss-vector-grumble";
 export const LUMI_SCALE = 0.86;
 /** On the floor (grounded or beaten), the hem rests here (rig units above the floor). */
 export const GROUND_H = 70;
-/** A story's phase hangs it this much higher than the raid's flight (rig units). */
-const CLIMB = 80;
-/** Come down lit, its hem rests here: in a tail, off the floor (rig units). */
-const LANDED_H = GROUND_H + 26;
+/**
+ * A story's phase hangs it here, higher than the raid's flight, its attacks
+ * lifting it only this share as much (rig units).
+ */
+const ALOFT = { h: 206, lift: 0.25 } as const;
+/** Come down lit, its hem rests here: by a tail, just off the floor (rig units). */
+const LANDED_H = GROUND_H + 6;
 /** Facing 0..7 (0 towards the camera, 2 screen right) → drawn view and mirror. */
 export const FACING = [
   { v: 0, m: false },
@@ -794,13 +797,19 @@ export function lumiwickPose(c: LumiCue): LumiPose {
   // before its first takeoff (and between flights) it floats low over the terrace
   if (id !== "grounded" && id !== "defeat" && id !== "takeoff")
     P.h = GROUND_H + (P.h - GROUND_H) * (0.35 + 0.65 * clamp(c.flight));
-  if (!c.dead) P.h += CLIMB * smooth(0, 1, c.climb ?? 0);
+  if (c.climb && !c.dead)
+    P.h = lerp(
+      P.h,
+      ALOFT.h + (P.h - BASE.h) * ALOFT.lift,
+      smooth(0, 1, c.climb),
+    );
   if (c.settle) {
     // The laugh stops first; then it sinks, burning, and rests.
     const down = smooth(0, 1, c.settle);
     P.h = lerp(P.h, LANDED_H, down);
-    P.mouth = "flat";
-    if (c.settle > 0.75) P.expr = "closed";
+    const rests = c.settle > 0.75;
+    P.mouth = rests ? "smirk" : "flat";
+    if (rests) P.expr = "closed";
   }
   const air = smooth(84, 124, P.h);
   P.bdy += Math.sin(clock * 1.7) * 3.4 * live * air;

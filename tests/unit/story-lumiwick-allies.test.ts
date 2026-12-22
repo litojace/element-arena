@@ -13,6 +13,8 @@ function flying() {
   const room = openLumiwick();
   const { arena, raid, me, tick } = room;
   raid.phase = 2;
+  // The raid draws one a fight; Updraft keeps it up 2 s whatever burns.
+  raid.trait = undefined;
   const calm = arena as unknown as { nextAttack: number };
   /** You, healthy at `at`, with nothing thrown at anyone. */
   const stand = (at: Spot, keys = {}) => {

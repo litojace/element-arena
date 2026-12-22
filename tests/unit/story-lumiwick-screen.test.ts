@@ -19,7 +19,10 @@ import { lanternDescent } from "../../apps/client/src/story/keepers/lumiwick";
 import { columnRise } from "../../apps/client/src/story/keepers/lumiwick-fx";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { RaidState } from "../../packages/shared/src/raid";
-import { A_PLACE_TO_LAND as P } from "../../packages/shared/src/story/a-place-to-land";
+import {
+  A_PLACE_TO_LAND as P,
+  landingSpot,
+} from "../../packages/shared/src/story/a-place-to-land";
 import { openLumiwick } from "../helpers/lumiwick-room";
 
 const [, LEFT, RIGHT] = P.rings;
@@ -95,12 +98,19 @@ describe("Lumiwick itself", () => {
     const raidFlight = lumiwickPose(cue()).h;
     expect(lumiwickPose(cue({ climb: 1 })).h).toBeGreaterThan(raidFlight + 50);
     expect(lumiwickPose(cue({ climb: 0 })).h).toBe(raidFlight);
+    // Its attacks lift it no further: its crown stays off the top brazier.
+    for (const windKind of ["ember-rain", "wing-gust"])
+      for (const windup of [0.2, 0.7, 1]) {
+        const { h } = lumiwickPose(cue({ climb: 1, windKind, windup }));
+        expect(h).toBeLessThan(raidFlight + 75);
+      }
   });
 
-  it("comes down lit: low, its flame burning, its laugh gone", () => {
+  it("comes down lit: low, its flame burning, its laugh gone, then content", () => {
     const down = lumiwickPose(cue({ climb: 1, settle: 1 }));
     expect(down.h).toBeLessThan(GROUND_H + 40);
-    expect(down).toMatchObject({ dim: 0, mouth: "flat", action: "idle" });
+    expect(down).toMatchObject({ dim: 0, expr: "closed", mouth: "smirk" });
+    expect(lumiwickPose(cue({ climb: 1, settle: 0.4 })).mouth).toBe("flat");
     expect(down.fl).toBeGreaterThanOrEqual(1);
     let last = lumiwickPose(cue({ climb: 1 })).h;
     for (let s = 0.02; s <= 1; s += 0.02) {
@@ -138,7 +148,10 @@ describe("Lumiwick itself", () => {
     expect(at(0)).toMatchObject({ settle: 0, alpha: 1, at: P.hover });
     expect(at(0.4)).toMatchObject({ settle: 0, at: P.hover });
     expect(at(0.5).alpha).toBeCloseTo(0, 5);
-    expect(at(0.6)).toMatchObject({ settle: 1, at: { x: 1000, y: 560 } });
+    expect(at(0.6)).toMatchObject({
+      settle: 1,
+      at: landingSpot({ x: 1000, y: 560 }),
+    });
     expect(at(1)).toMatchObject({ settle: 1, alpha: 1 });
   });
 

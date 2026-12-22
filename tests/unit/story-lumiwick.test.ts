@@ -8,7 +8,10 @@ import { RULES } from "../../packages/shared/src/index";
 import type { RaidWarning } from "../../packages/shared/src/raid";
 import { storyCatalogProblems } from "../../packages/shared/src/story/catalog";
 import { CHAPTER_6 } from "../../packages/shared/src/story/chapters/c6";
-import { A_PLACE_TO_LAND as P } from "../../packages/shared/src/story/a-place-to-land";
+import {
+  A_PLACE_TO_LAND as P,
+  landingSpot,
+} from "../../packages/shared/src/story/a-place-to-land";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import {
   clearSpots,
@@ -173,7 +176,7 @@ describe('"A Place to Land"', () => {
     },
   );
 
-  it("comes down lit, onto Pyranda's spot, over a slow descent", () => {
+  it("comes down lit, beside Pyranda's tail, over a slow descent", () => {
     const { arena, raid, pyranda, story, until } = landing(LEFT);
     until(() => story().landing!.wonAt !== undefined, 40);
     const boss = arena.boss()!;
@@ -187,7 +190,11 @@ describe('"A Place to Land"', () => {
       return arena.phase === "finished";
     }, 10);
     expect(took).toBeGreaterThanOrEqual(P.descent);
-    expect(gap(boss, pyranda)).toBeLessThan(40);
+    // Beside it, not on it, and both clear of the brazier that hid them.
+    expect(gap(boss, landingSpot(pyranda))).toBeLessThan(6);
+    expect(gap(pyranda, P.rings[RIGHT]!)).toBeGreaterThan(45);
+    for (const ring of P.rings)
+      expect(gap(boss, ring)).toBeGreaterThan(P.radius + 30);
     expect(boss.hp).toBeGreaterThan(0);
     // The landing is no quick grounding: the raid's own feat stays earned.
     expect(raid.quickGroundings).toBe(0);

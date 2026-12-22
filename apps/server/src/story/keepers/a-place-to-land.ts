@@ -6,7 +6,7 @@
  * only while all three rings are held at once: the first ring you step
  * into is yours, the allies take the other two, and nobody can help
  * anybody. Twelve seconds held together, and it comes down by itself, lit,
- * onto Pyranda's spot.
+ * beside Pyranda's tail.
  *
  * Embers fall in every ring (step between them) and a gust blows down each
  * one (walk into it). Only your ring can be lost: empty for three seconds,
@@ -27,6 +27,7 @@ import {
 import {
   A_PLACE_TO_LAND as P,
   landingRingAt,
+  landingSpot,
   type PlaceToLandState,
 } from "../../../../../packages/shared/src/story/a-place-to-land.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
@@ -205,9 +206,13 @@ function holdTheRings(
     botInput(ctx, bot, input) {
       const still = { ...blankInput(), aimX: input.aimX, aimY: input.aimY };
       if (!ctx.boss) return undefined;
-      // It has come down lit: everyone looks, nobody strikes.
-      if (state.wonAt !== undefined)
-        return { ...still, aimX: ctx.boss.x, aimY: ctx.boss.y };
+      // It comes down lit: everyone looks, nobody strikes.
+      if (state.wonAt !== undefined) {
+        const look = { ...still, aimX: ctx.boss.x, aimY: ctx.boss.y };
+        return bot.id === shaker
+          ? walkTo(bot, look, stepOut(state.holders!.indexOf(bot.id)))
+          : look;
+      }
       if (state.holders)
         return holdRing(ctx, bot, still, state.holders.indexOf(bot.id));
       // A bot in the player's seat takes the ring nearest to it; the allies wait.
@@ -220,6 +225,13 @@ function holdTheRings(
   };
 }
 
+/** Out from behind a ring's brazier, toward the middle of the three. */
+function stepOut(ring: number): Point {
+  const from = P.rings[ring]!;
+  const d = normalize(P.middle.x - from.x, P.middle.y - from.y);
+  return { x: from.x + d.x * P.step, y: from.y + d.y * P.step };
+}
+
 /** Lumiwick floats toward a spot, `step` px this tick. */
 function fly(boss: Fighter, to: Point, step: number) {
   const left = Math.hypot(to.x - boss.x, to.y - boss.y);
@@ -228,7 +240,7 @@ function fly(boss: Fighter, to: Point, step: number) {
   boss.y += d.y * Math.min(left, step);
 }
 
-/** The count is full: down onto Pyranda's spot, a breath there, and it is won. */
+/** The count is full: down beside Pyranda's tail, a breath there, and it is won. */
 function comeDown(
   ctx: GoContext,
   wonAt: number,
@@ -236,7 +248,8 @@ function comeDown(
   shaker: string | undefined,
 ) {
   const { arena, boss } = ctx;
-  const to = arena.heroes().find((p) => p.id === shaker) ?? P.hover;
+  const tail = arena.heroes().find((p) => p.id === shaker);
+  const to = tail ? landingSpot(tail) : P.middle;
   const left = wonAt + P.descent - arena.time;
   const far = Math.hypot(to.x - boss!.x, to.y - boss!.y);
   // The way left over the time left: an even pace, whatever the way.

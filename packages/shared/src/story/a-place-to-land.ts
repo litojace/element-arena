@@ -24,7 +24,7 @@ export const A_PLACE_TO_LAND = {
    * on the floor: drawn high above it, its body fills the gap between the
    * rings and covers none of them.
    */
-  hover: { x: 800, y: 640 },
+  hover: { x: 800, y: 660 },
   climb: 260,
   /**
    * A gust down each ring at once, this often once you hold one (s). It
@@ -54,7 +54,14 @@ export const A_PLACE_TO_LAND = {
     /** Pyranda's ring gets a second one, this far round from the first (radians). */
     extraAt: 2.2,
   },
-  /** The count is full: it comes down onto Pyranda's spot (s), and rests a breath. */
+  /**
+   * The count is full: Pyranda steps `step` px out of its ring's middle,
+   * toward the middle of the three, and Lumiwick comes down (s) `beside`
+   * it (px), at its tail, and rests a breath.
+   */
+  middle: { x: 800, y: 460 },
+  step: 60,
+  beside: 98,
   descent: 4,
   breath: 1,
 } as const;
@@ -68,6 +75,14 @@ export interface PlaceToLandState {
   /** The count was full then (room time): Lumiwick is coming down. */
   wonAt?: number;
 }
+
+/** Where Lumiwick lands beside `at`: on the side of the terrace's middle. */
+export const landingSpot = (at: { x: number; y: number }) => ({
+  x:
+    at.x +
+    (at.x > A_PLACE_TO_LAND.middle.x + 1 ? -1 : 1) * A_PLACE_TO_LAND.beside,
+  y: at.y,
+});
 
 /** The ring someone stands in, or -1. */
 export const landingRingAt = (at: { x: number; y: number }) =>
