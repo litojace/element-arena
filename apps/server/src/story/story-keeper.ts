@@ -32,9 +32,11 @@ export const keeperBuilt = (plan: StoryRoomPlan) =>
   !!plan.boss && !!STORY_KEEPERS[plan.boss];
 
 const rooms = new Map<RaidBossId, ReturnType<typeof keeperClass>>();
+/** A boss's room, as every one of them is: a raid. */
+const raidRoom = (boss: RaidBossId) => RAID_ROOMS[boss] as typeof RaidArena;
 const keeperClass = (boss: RaidBossId) =>
-  class StoryKeeperRoom extends storyRoom(RAID_ROOMS[boss]) {
-    /** The phase, while it holds. */
+  class StoryKeeperArena extends storyRoom(raidRoom(boss)) {
+    /** The Keeper's phase, while it holds the fight. */
     private get holding() {
       return this.raid.story?.holding ? this.storyPhase : undefined;
     }

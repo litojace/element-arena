@@ -44,7 +44,10 @@ export interface PhaseGo {
   botInput?(ctx: GoContext, bot: Fighter, input: Input): Input | undefined;
 }
 
-export interface PhasePlan {
+export interface PhasePlan extends Pick<
+  RaidStoryPhase,
+  "targetWeight" | "hitWorth"
+> {
   /** It starts when the boss's health reaches this share. */
   at: number;
   /** What the count goes to: pips, runes, or seconds held. */
