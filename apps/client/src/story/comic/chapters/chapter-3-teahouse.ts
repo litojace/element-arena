@@ -34,22 +34,32 @@ const oldPlum: ComicActor = {
   spot: { x: 70, bottom: 19, height: 29 },
 };
 
-/** T5's two Echoes, just inside the door, singing: off key, and at the same time. */
+/** One of T5's two Echoes, just inside the door, hopping as it sings from
+ *  `first` ms on. (Not its victory: these two's is a vanishing act.) */
+const singer = (
+  who: "shadopus" | "duskveil",
+  first: number,
+  spot: ComicActor["spot"],
+): ComicActor => ({
+  who,
+  pose: "idle",
+  mood: "happy",
+  facing: "left",
+  echo: true,
+  legs: Array.from({ length: HOPS }, (_, i) => ({
+    at: first + i * HOP_EVERY,
+    ms: 380,
+    to: {},
+    leap: 5,
+  })),
+  spot,
+});
+const HOP_EVERY = 700;
+const HOPS = 5;
+/** Off key, and never at the same time. */
 const singers: ComicActor[] = [
-  {
-    who: "shadopus",
-    pose: "victory",
-    facing: "left",
-    echo: true,
-    spot: { x: 83, bottom: 19, height: 36 },
-  },
-  {
-    who: "duskveil",
-    pose: "victory",
-    facing: "left",
-    echo: true,
-    spot: { x: 93, bottom: 17, height: 38 },
-  },
+  singer("shadopus", 200, { x: 83, bottom: 19, height: 36 }),
+  singer("duskveil", 550, { x: 93, bottom: 17, height: 38 }),
 ];
 
 export const CHAPTER_3_TEAHOUSE: Comic = {
@@ -93,7 +103,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               pose: "idle",
               facing: "right",
               turns: [{ at: 2300, facing: "left" }],
-              spot: { x: 34, bottom: 18, height: 36 },
+              spot: { x: 34, bottom: 18, height: 33.5 },
             },
             {
               who: "you",
@@ -270,9 +280,9 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           sounds: [
             {
               text: "LA LAAA",
-              x: 77.5,
+              x: 75,
               bottom: 60,
-              tilt: 7,
+              tilt: 5,
               size: "loud",
               tinted: true,
               at: 300,

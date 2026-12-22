@@ -145,7 +145,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           ms: 6400,
           camera: {
             from: { x: 6, y: -8, zoom: 1.36 },
-            to: { x: 6, y: -9, zoom: 1.46 },
+            to: { x: 6, y: -9, zoom: 1.42 },
             ms: 6000,
           },
           actors: [
@@ -164,7 +164,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.runny",
               left: 50,
               right: 6,
-              top: 6,
+              top: 4,
               at: 500,
             },
             {
@@ -172,7 +172,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.spareMe",
               left: 50,
               right: 6,
-              top: 24,
+              top: 21,
               at: 2100,
             },
             {
@@ -180,7 +180,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.lightsOut",
               left: 50,
               right: 6,
-              top: 43,
+              top: 39,
               at: 4000,
             },
           ],
@@ -249,9 +249,9 @@ export const CHAPTER_3_SHADOW: Comic = {
           ...AT_ITS_FEET,
           ms: 4600,
           actors: [
-            copy(51, 30.5, 200),
-            copy(61, 31.5, 500),
-            copy(71, 30.5, 800),
+            copy(51, 24, 200),
+            copy(61, 25, 500),
+            copy(71, 24, 800),
             ...FRIENDS,
           ],
           cues: [{ at: 200, cue: "pops" }],
@@ -270,7 +270,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.looked",
               left: 44,
               right: 22,
-              top: 33.5,
+              top: 39,
               at: 3000,
             },
           ],
@@ -284,7 +284,7 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 4000,
-          actors: [copy(51, 30.5), copy(61, 31.5), copy(71, 30.5), ...FRIENDS],
+          actors: [copy(51, 24), copy(61, 25), copy(71, 24), ...FRIENDS],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -292,7 +292,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.whatever",
               left: 24,
               right: 51,
-              top: 15,
+              top: 20,
               at: 500,
             },
             {
@@ -301,7 +301,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.hidesBetter",
               left: 50,
               right: 26,
-              top: 4,
+              top: 9,
               at: 1500,
             },
             {
@@ -310,7 +310,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.veryGood",
               left: 75,
               right: 2,
-              top: 15,
+              top: 20,
               at: 2500,
             },
           ],
@@ -402,7 +402,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               text: { line: "story.ch3.note.mi" },
               x: 46,
-              bottom: 84,
+              bottom: 70,
               tilt: -4,
               size: "soft",
               at: 300,

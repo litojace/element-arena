@@ -232,7 +232,7 @@ export const CHAPTER_3_ROW: Comic = {
               line: "story.ch3.row.thisOne",
               left: 37,
               right: 39,
-              top: 15,
+              top: 10,
               at: 2200,
             },
             {
