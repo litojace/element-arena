@@ -139,7 +139,8 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 - **The files:** CC0 recordings from OpenGameArt, cut, levelled and encoded as AAC .m4a, a few kilobytes each, in `apps/client/src/sounds/`. `CREDITS.md` there has each one's source, author and licence; `scripts/sounds/cut-story-sounds.py` remakes them.
 - **The data:** `sounds/files/` holds each set's files and levels, `sounds/sound-files.ts` lists the sets (`SOUND_FILES`) and which cue plays which (`CUE_SOUNDS`). The comic's cues, each with its recording, are in `story/comic/cues/` ([story-comics.md](story-comics.md), "A new sound").
 - **Playback:** they go through the effects bus like the synthesized effects (`audio.ts` `sfx`), so the Effects slider and mute apply.
-- **Loading:** all are fetched and decoded at launch, after the Lobby's song and before the others, one at a time. None loads when it is due.
+- **Loading:** none at launch. The screen that plays some asks for them before it shows (`audio.prepareSounds`): a comic its own (`comicRecordings`; it shows once its pictures and its sounds are in, at most 3 seconds after the pictures), a story stage its stars' behind the loading screen (`matchSounds`). So none loads when it is due, and a player who never opens the story fetches none. Until 22 Dec all 13 were loaded at launch, with the story still off: 151 KB, 2.2 MB decoded at 48 kHz.
+- **One decode at a time,** songs and sounds in one line (`music/decode-line.ts`): iOS's WebKit has crashed decoding several at once.
 - **A missing file:** if a file can't be had, its synthesized recipe plays instead (CI's Chromium, which has no AAC decoder, hears the recipes).
 - **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above. Two exceptions:
   - The hum's recipe sits below what a phone speaker plays, so the hum is fitted on the full range.

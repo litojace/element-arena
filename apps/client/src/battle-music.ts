@@ -1,5 +1,6 @@
 import type { Snapshot } from "@arena/shared";
 import type { BackgroundTheme, MusicTheme } from "./music-files";
+import { CUE_SOUNDS, type SoundId } from "./sounds/sound-files";
 import { pvpSong } from "./music/pvp-song";
 
 /** The Spire climbs to its own tune; raids (every boss) and PvP have theirs. */
@@ -12,6 +13,13 @@ function battleTrack(state: Snapshot): BackgroundTheme {
  */
 export function matchMusic(state: Snapshot): MusicTheme[] {
   return [battleTrack(state), "victory", "defeat", "draw"];
+}
+/**
+ * The recorded sounds a match can play, decoded before it starts: a story
+ * stage's stars, on its results.
+ */
+export function matchSounds(state: Snapshot): SoundId[] {
+  return state.story ? Object.values(CUE_SOUNDS) : [];
 }
 /** The local player's final outcome; rounds and training keep their battle track. */
 export function battleMusic(state: Snapshot, playerId: string): MusicTheme {
