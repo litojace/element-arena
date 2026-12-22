@@ -1,9 +1,10 @@
 /**
  * Small things of Coilworks that are held or thrown (chapter 7): the Twins'
- * ball of lightning, in two directions, and the pair of socks that hold on
+ * ball of lightning, and the pair of socks that hold on
  * to each other because one is plus and the other minus.
  */
-import { bloom, css, mix, pen, rng, type Ctx, type RGB } from "./brush";
+import { bloom, css, ink, mix, pen, rng, type Ctx, type RGB } from "./brush";
+import { slab } from "./coilworks-form";
 import { piece } from "./coilworks-frame";
 import { COIL } from "./coilworks-palette";
 import { sock } from "./coilworks-sock";
@@ -35,63 +36,6 @@ function halo(c: Ctx, m: number, r: number) {
   bloom(c, m + r * 0.42, m, r * 1.5, r * 1.62, COIL.east, 0.56);
 }
 
-/**
- * A ball of glass-clear charge: a round body lit from inside, two storms
- * turning in it, a bright rim, and a highlight where the sky lies on it.
- */
-function orb(c: Ctx) {
-  const m = BALL.box / 2,
-    r = BALL.r;
-  halo(c, m, r);
-  c.save();
-  c.beginPath();
-  c.arc(m, m, r, 0, TAU);
-  c.clip();
-  // Night glass, with a storm in each half: they curl round each other.
-  c.fillStyle = css(mix(COIL.west, COIL.night, 0.62));
-  c.fillRect(m - r, m - r, r * 2, r * 2);
-  c.filter = `blur(${r * 0.07}px)`;
-  c.beginPath();
-  c.arc(m, m, r * 1.2, -Math.PI / 2, Math.PI / 2);
-  c.arc(m, m + r * 0.6, r * 0.6, Math.PI / 2, -Math.PI / 2, true);
-  c.arc(m, m - r * 0.6, r * 0.6, Math.PI / 2, -Math.PI / 2);
-  c.closePath();
-  c.fillStyle = css(mix(COIL.east, COIL.copper, 0.55));
-  c.fill();
-  c.filter = "none";
-  // Lit from its heart: each half brightest there, dark by the glass.
-  const lit = c.createRadialGradient(m, m, 0, m, m, r);
-  lit.addColorStop(0, css(WHITE));
-  lit.addColorStop(0.2, css(WHITE, 0.94));
-  lit.addColorStop(0.42, css(mix(COIL.westCore, COIL.eastCore, 0.5), 0.5));
-  lit.addColorStop(0.75, css(WHITE, 0.06));
-  lit.addColorStop(1, css(WHITE, 0));
-  c.fillStyle = lit;
-  c.fillRect(m - r, m - r, r * 2, r * 2);
-  arcs(c, m, r * 0.2, r * 0.93, 9, 41, 4.5);
-  // Over the arcs' own light, or their glow would dull it.
-  bloom(c, m, m, r * 0.62, r * 0.62, WHITE, 0.9);
-  bloom(c, m, m, r * 0.36, r * 0.36, WHITE, 1);
-  c.restore();
-  // Its rim, then the sky on its shoulder.
-  for (const [from, to, col] of [
-    [Math.PI / 2, Math.PI * 1.5, COIL.westCore],
-    [-Math.PI / 2, Math.PI / 2, COIL.eastCore],
-  ] as const) {
-    c.beginPath();
-    c.arc(m, m, r - 1, from, to);
-    c.lineWidth = pen(4.5);
-    c.strokeStyle = css(col, 0.92);
-    c.stroke();
-  }
-  c.save();
-  c.translate(m + r * 0.36, m - r * 0.56);
-  c.rotate(0.55);
-  bloom(c, 0, 0, r * 0.3, r * 0.13, WHITE, 0.95);
-  c.restore();
-  arcs(c, m, r * 0.98, r * 1.42, 7, 87, 3.2);
-}
-
 /** Forks from `r0` out to `r1` round the middle, each in its half's light. */
 function arcs(
   c: Ctx,
@@ -118,11 +62,17 @@ function arcs(
   }
 }
 
-/** A knot of live lightning: no skin, a white heart and arcs wound round it. */
-function knot(c: Ctx) {
+/**
+ * A knot of live lightning: no skin, a white heart and arcs wound round it.
+ * Behind it a thin dusk of its own, so its yellow half reads on a gold sky
+ * as well as on a night one.
+ */
+function ball(c: Ctx) {
   const m = BALL.box / 2,
     r = BALL.r;
+  bloom(c, m, m, r * 1.45, r * 1.45, COIL.night, 0.5);
   halo(c, m, r);
+  bloom(c, m, m, r * 1.02, r * 1.02, mix(COIL.night, COIL.west, 0.35), 0.72);
   const rr = rng(19);
   c.save();
   c.lineCap = "round";
@@ -172,7 +122,10 @@ function knot(c: Ctx) {
 
 const SOCKS = { w: 330, h: 330 } as const;
 
-/** One yellow, one blue: caught mid-cling, a spark or two between them. */
+/**
+ * One yellow, one blue: caught mid-cling, a spark or two between them, both
+ * cuffs under one wooden peg, which whoever gives them holds.
+ */
 function sockPair(c: Ctx) {
   const lean = (x: number, y: number, turn: number, flip: 1 | -1, col: RGB) => {
     c.save();
@@ -195,13 +148,62 @@ function sockPair(c: Ctx) {
       core: WHITE,
       w: 2.9,
     });
+  peg(c, 167, 4);
+}
+
+/** A split peg, its slot down, its top at (x, y). */
+function peg(c: Ctx, x: number, y: number) {
+  const w = 34,
+    h = 86;
+  slab(c, x - w / 2, y, w, h, COIL.wood, {
+    line: 3,
+    r: 11,
+    grain: 0.8,
+    round: 0.8,
+    foot: 0.3,
+    brushed: "upright",
+  });
+  c.beginPath();
+  c.moveTo(x, y + h * 0.42);
+  c.lineTo(x, y + h);
+  ink(c, 5, 0.9);
+  bloom(c, x - w * 0.22, y + 16, 5, 12, COIL.cream, 0.6);
+}
+
+const GRIP = { w: 320, h: 170 } as const;
+
+/**
+ * What holds Old Ampere's crown to the tram's roof: the plate under it
+ * live, a short arc up from it to each of the crown's three points.
+ */
+function crownGrip(c: Ctx) {
+  const m = GRIP.w / 2,
+    y = 128;
+  bloom(c, m, y, 156, 38, COIL.west, 0.85);
+  bloom(c, m, y, 92, 18, COIL.westCore, 0.9);
+  for (const [seed, x, lean] of [
+    [3, m - 56, 16],
+    [8, m, -6],
+    [15, m + 62, -16],
+  ])
+    for (const [k, side] of [
+      [0, 1],
+      [1, -1],
+    ])
+      spark(
+        c,
+        seed + k * 31,
+        [x + lean * side * 1.6, y + 6],
+        [x + side * 5, 46],
+        { col: COIL.west, core: COIL.westCore, w: 4 },
+      );
 }
 
 export const COILWORKS_THINGS_SET = {
   id: "coilworks-things",
   pictures: {
-    "lightning-orb": piece(BALL.box, BALL.box, facingTwins(orb)),
-    "lightning-knot": piece(BALL.box, BALL.box, facingTwins(knot)),
+    "lightning-ball": piece(BALL.box, BALL.box, facingTwins(ball)),
     "sock-pair": piece(SOCKS.w, SOCKS.h, sockPair),
+    "crown-grip": piece(GRIP.w, GRIP.h, crownGrip),
   },
 } satisfies ScenerySet;

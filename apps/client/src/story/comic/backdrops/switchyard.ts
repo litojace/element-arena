@@ -40,15 +40,6 @@ export const SWITCHYARD_BACKDROPS = {
     light: "late",
     sun: "left",
   },
-  /** The same evening later on: first stars, a lamp lit. */
-  "magnet-yard-dusk": {
-    layers: {
-      far: [{ picture: "coilworks-dusk" }],
-      mid: [{ picture: "magnet-yard-dusk" }],
-    },
-    ground: "painted",
-    light: "dusk",
-  },
   /** Past the far gate: the Ring's great stair, dark, and the last lever. */
   "yard-gate": {
     layers: {

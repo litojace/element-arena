@@ -4,15 +4,19 @@
  */
 import type { Guest } from "./guest";
 
-/** A villager who wears the look `skin` (packages/shared pets.ts). */
+/**
+ * A villager who wears the look `skin` (packages/shared pets.ts); a dark one
+ * who stands in the dark has a `rim` of light from over it, in this colour.
+ */
 export const villager = (
   name: string,
   element: string,
   skin: string,
+  { rim }: { rim?: string } = {},
 ): Guest => ({
   name,
   element,
-  prepare: async () => (await import("./pet-guest-rig")).preparePet(skin),
+  prepare: async () => (await import("./pet-guest-rig")).preparePet(skin, rim),
 });
 
 export const VILLAGERS = {

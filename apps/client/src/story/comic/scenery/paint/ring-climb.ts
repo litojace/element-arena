@@ -16,7 +16,6 @@ import {
   pointOf,
   ringWall,
   wallFoot,
-  type StairLight,
   type StairView,
 } from "./ring-stair";
 import type { ScenerySet } from "./scene-picture";
@@ -45,10 +44,7 @@ function climb(c: Ctx) {
   switchLever(c, 1090, FOOT + 50, 220, true);
 }
 
-const flights = (by: StairLight) => (i: number) =>
-  layer((c) => flightLight(c, VIEW, i, by));
-const lamps = flights("lamps"),
-  edges = flights("edges");
+const lamps = (flight: number) => layer((c) => flightLight(c, VIEW, flight));
 
 export const RING_CLIMB_SET = {
   id: "ring-climb",
@@ -58,9 +54,5 @@ export const RING_CLIMB_SET = {
     "ring-climb-lit-2": lamps(1),
     "ring-climb-lit-3": lamps(2),
     "ring-climb-lit-4": lamps(3),
-    "ring-climb-edge-1": edges(0),
-    "ring-climb-edge-2": edges(1),
-    "ring-climb-edge-3": edges(2),
-    "ring-climb-edge-4": edges(3),
   },
 } satisfies ScenerySet;

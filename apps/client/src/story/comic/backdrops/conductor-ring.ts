@@ -6,26 +6,23 @@
 import { RING_CAP } from "../scenery/ring-cap";
 import type { Backdrop } from "./backdrop";
 
-/** The great stair, the lever thrown: its lights come on flight by flight. */
-const climb = (light: string): Backdrop => ({
-  layers: {
-    far: [{ picture: "coilworks-far" }],
-    mid: [
-      { picture: "ring-climb" },
-      ...[1, 2, 3, 4].map((flight) => ({
-        picture: `${light}-${flight}`,
-        at: 400 * flight,
-        over: 240,
-      })),
-    ],
-  },
-  ground: "painted",
-  light: "moon",
-});
-
 export const CONDUCTOR_RING_BACKDROPS = {
-  "ring-climb-lamps": climb("ring-climb-lit"),
-  "ring-climb-edges": climb("ring-climb-edge"),
+  /** The great stair, the lever thrown: its lamps come on flight by flight. */
+  "ring-climb": {
+    layers: {
+      far: [{ picture: "coilworks-far" }],
+      mid: [
+        { picture: "ring-climb" },
+        ...[1, 2, 3, 4].map((flight) => ({
+          picture: `ring-climb-lit-${flight}`,
+          at: 400 * flight,
+          over: 240,
+        })),
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
   /** The lower deck, switch three's lever thrown at the left. */
   "ring-lower": {
     layers: {

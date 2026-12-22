@@ -10,14 +10,13 @@ import {
   fbm,
   hex,
   mix,
-  rng,
   texture,
   type Ctx,
   type RGB,
 } from "./brush";
 import { cloudBank, type CloudLight } from "./cloud-sea";
 import { glowAt, stormShade, underfoot } from "./coilworks-form";
-import { layer } from "./coilworks-frame";
+import { layer, piece } from "./coilworks-frame";
 import { cinders } from "./coilworks-ground";
 import { streetLamp } from "./coilworks-houses";
 import { ringFromAfar } from "./coilworks-machines";
@@ -45,8 +44,8 @@ const HY = H * HORIZON;
 /** Between the gate's magnets, over the roofs, clear of the Ring. */
 const SUN: LowSun = { x: 1610, y: HY - 78 };
 
-/** One evening: its sky, and what its light does to the town and the yard. */
-interface Evening {
+/** The last hour of sun: its sky, and what it does to the town and the yard. */
+const GOLD: {
   dome: readonly (readonly [number, RGB])[];
   clouds: CloudLight;
   far: EveningGrade;
@@ -54,12 +53,7 @@ interface Evening {
   /** The air at the roofs' feet, and the light lying on the ground. */
   air: RGB;
   ground: RGB;
-  /** The sun is still up: its disc, and every thing's long shade. */
-  sun: boolean;
-}
-
-/** The last hour of sun. */
-const GOLD: Evening = {
+} = {
   dome: [
     [0, hex("#5d6fae")],
     [0.34, hex("#a58bb4")],
@@ -90,42 +84,6 @@ const GOLD: Evening = {
   },
   air: hex("#f6b98a"),
   ground: hex("#ffc979"),
-  sun: true,
-};
-
-/** Just after it: the sky still warm, the lamp and the windows doing the work. */
-const DUSK: Evening = {
-  dome: [
-    [0, hex("#27305f")],
-    [0.38, hex("#57508c")],
-    [0.68, hex("#b0708f")],
-    [0.88, hex("#ee9c7c")],
-    [1, hex("#ffc48a")],
-  ],
-  clouds: {
-    side: -1,
-    haze: hex("#c47e8c"),
-    cloudLit: hex("#ffb796"),
-    cloud: hex("#a86a8c"),
-    cloudShade: hex("#5f4c84"),
-  },
-  far: {
-    shade: hex("#3c2f58"),
-    body: hex("#8c5f78"),
-    lit: hex("#ffd79a"),
-    strength: 0.6,
-    gain: 1,
-  },
-  near: {
-    shade: hex("#2c2244"),
-    body: hex("#7f587a"),
-    lit: hex("#ffd9b0"),
-    strength: 0.44,
-    gain: 1.1,
-  },
-  air: hex("#d98a86"),
-  ground: hex("#e8948a"),
-  sun: false,
 };
 
 /** Long low banks with open sky between them, never one ridge right across. */
@@ -138,17 +96,16 @@ const BANKS = [
 ] as const;
 
 /** The sky, its low sun, the Ring at rest and the town's roofs. */
-const eveningSky = (look: Evening) => (c: Ctx) => {
+function eveningSky(c: Ctx) {
   const g = c.createLinearGradient(0, 0, 0, HY);
-  for (const [at, col] of look.dome) g.addColorStop(at, css(col));
+  for (const [at, col] of GOLD.dome) g.addColorStop(at, css(col));
   c.fillStyle = g;
   c.fillRect(0, 0, W, H);
   texture(c, 0, 0, W, HY, 6, (x, y) => {
     const n = fbm(x / 420, y / 120, 8, 3) - 0.5;
-    const col = n > 0 ? look.dome[4][1] : look.dome[1][1];
+    const col = n > 0 ? GOLD.dome[4][1] : GOLD.dome[1][1];
     return [col[0], col[1], col[2], Math.abs(n) * 50];
   });
-  if (!look.sun) firstStars(c);
   for (const { x, y, half, high, s, seed } of BANKS)
     cloudBank(
       c,
@@ -160,24 +117,23 @@ const eveningSky = (look: Evening) => (c: Ctx) => {
         seed,
         heap: { x, half, high, thins: true },
       },
-      look.clouds,
+      GOLD.clouds,
       Math.max(0, x - half - s * 2),
       Math.min(W, x + half + s * 2),
     );
-  const glow = look.sun ? 0.62 : 0.3;
-  bloom(c, SUN.x, SUN.y, W * 0.3, HY * 0.72, look.ground, glow);
-  bloom(c, SUN.x, SUN.y + 40, 330, 230, hex("#fff0bd"), glow);
-  if (look.sun) sunDisc(c);
-  inEvening(c, look.far, (s) => {
+  bloom(c, SUN.x, SUN.y, W * 0.3, HY * 0.72, GOLD.ground, 0.62);
+  bloom(c, SUN.x, SUN.y + 40, 330, 230, hex("#fff0bd"), 0.62);
+  sunDisc(c);
+  inEvening(c, GOLD.far, (s) => {
     ringFromAfar(s, SKY_RING.x, SKY_RING.y, SKY_RING.w, 0.3, { live: false });
     townRoofs(s, () => true);
   });
   // Warm air at their feet, and the sun coming over them.
-  bloom(c, W / 2, HY + 30, W * 0.8, 60, look.air, 0.7);
-  bloom(c, SUN.x, SUN.y + 20, 420, 150, look.ground, glow * 0.8);
-  c.fillStyle = css(mix(COIL.cinder, look.near.body, 0.5));
+  bloom(c, W / 2, HY + 30, W * 0.8, 60, GOLD.air, 0.7);
+  bloom(c, SUN.x, SUN.y + 20, 420, 150, GOLD.ground, 0.5);
+  c.fillStyle = css(mix(COIL.cinder, GOLD.near.body, 0.5));
   c.fillRect(0, HY + 46, W, H);
-};
+}
 
 function sunDisc(c: Ctx) {
   bloom(c, SUN.x, SUN.y, 130, 130, hex("#fffbe6"), 0.9);
@@ -185,20 +141,6 @@ function sunDisc(c: Ctx) {
   c.arc(SUN.x, SUN.y, 46, 0, Math.PI * 2);
   c.fillStyle = css(hex("#fffef4"));
   c.fill();
-}
-
-/** The first few stars, high up where it is already night. */
-function firstStars(c: Ctx) {
-  const r = rng(303);
-  for (let i = 0; i < 46; i++) {
-    const x = r() * W,
-      y = r() * HY * 0.34;
-    bloom(c, x, y, 7, 7, hex("#ffeccc"), 0.35);
-    c.beginPath();
-    c.arc(x, y, 1.1 + r() * 0.9, 0, Math.PI * 2);
-    c.fillStyle = css(hex("#fff6e2"), 0.85);
-    c.fill();
-  }
 }
 
 /** Put away for the night, in two rows by the fence. */
@@ -214,14 +156,13 @@ const LAMP = { x: 2585, y: GATE.foot + 24, h: 430 } as const;
 const lamp = (c: Ctx) =>
   streetLamp(c, LAMP.x, LAMP.y, LAMP.h, "east", true, -1);
 
-const eveningYard = (look: Evening) => (c: Ctx) => {
-  inEvening(c, look.near, cinders);
+function eveningYard(c: Ctx) {
+  inEvening(c, GOLD.near, cinders);
   // The sun lies along the ground toward us.
-  bloom(c, SUN.x, HY + 60, 900, 90, look.ground, look.sun ? 0.55 : 0.3);
-  bloom(c, SUN.x, HY + 190, 330, 260, look.ground, look.sun ? 0.34 : 0.14);
-  if (look.sun) sunShades(c);
-  else bloom(c, LAMP.x - LAMP.h * 0.2, LAMP.y + 16, 330, 62, COIL.east, 0.5);
-  inEvening(c, look.near, (s) => {
+  bloom(c, SUN.x, HY + 60, 900, 90, GOLD.ground, 0.55);
+  bloom(c, SUN.x, HY + 190, 330, 260, GOLD.ground, 0.34);
+  sunShades(c);
+  inEvening(c, GOLD.near, (s) => {
     yardFence(s);
     stormShade(s, (d) => {
       for (const x of [GATE.left, GATE.right]) underfoot(d, x, GATE.foot, 300);
@@ -239,9 +180,12 @@ const eveningYard = (look: Evening) => (c: Ctx) => {
     LAMP.y - LAMP.h * 0.76,
     LAMP.h * 0.1,
     COIL.east,
-    look.sun ? 0.7 : 1,
+    0.7,
   );
-};
+}
+
+/** How far and how dark the low sun throws every shade, the Twins' too. */
+const SHADE = { long: 0.5, dark: 0.42, col: hex("#3a2348") } as const;
 
 /** Every standing thing's shade, thrown toward us by the sun behind it. */
 function sunShades(c: Ctx) {
@@ -263,7 +207,7 @@ function sunShades(c: Ctx) {
       gate("right"),
       { x: LAMP.x, foot: LAMP.y, draw: lamp },
     ],
-    { long: 0.5, dark: 0.42, col: hex("#3a2348") },
+    SHADE,
   );
 }
 
@@ -277,12 +221,50 @@ function clipSide(c: Ctx, side: "left" | "right", draw: (c: Ctx) => void) {
   c.restore();
 }
 
+const TWIN_SHADE = { w: 560, h: 260 } as const;
+
+/**
+ * A Storm Twin's shade: a dome and its trailing arms, laid down toward the
+ * eye and to the side the yard's own fall on, left or right of the sun. It
+ * floats, so its shade starts a little away from it, softest at its far end.
+ */
+const twinShade = (side: 1 | -1) => (c: Ctx) => {
+  c.save();
+  if (side < 0) {
+    c.translate(TWIN_SHADE.w, 0);
+    c.scale(-1, 1);
+  }
+  c.filter = "blur(9px)";
+  c.fillStyle = css(SHADE.col);
+  // Down the picture is toward the eye; every row slides to the right.
+  c.transform(1, 0, 0.95, 1, 20, 34);
+  c.beginPath();
+  c.ellipse(140, 118, 96, 70, 0, 0, Math.PI * 2);
+  c.fill();
+  for (const [x, w] of [
+    [66, 20],
+    [104, 24],
+    [142, 26],
+    [180, 24],
+    [216, 20],
+  ])
+    c.fillRect(x - w / 2, 0, w, 110);
+  c.restore();
+  const fade = c.createLinearGradient(0, 0, 0, TWIN_SHADE.h);
+  fade.addColorStop(0, `rgba(0,0,0,${SHADE.dark})`);
+  fade.addColorStop(0.5, `rgba(0,0,0,${SHADE.dark})`);
+  fade.addColorStop(0.95, "rgba(0,0,0,0)");
+  c.globalCompositeOperation = "destination-in";
+  c.fillStyle = fade;
+  c.fillRect(0, 0, TWIN_SHADE.w, TWIN_SHADE.h);
+};
+
 export const MAGNET_YARD_EVENING_SET = {
   id: "magnet-yard-evening",
   pictures: {
-    "coilworks-evening": layer(eveningSky(GOLD), { opaque: true }),
-    "magnet-yard-evening": layer(eveningYard(GOLD)),
-    "coilworks-dusk": layer(eveningSky(DUSK), { opaque: true }),
-    "magnet-yard-dusk": layer(eveningYard(DUSK)),
+    "coilworks-evening": layer(eveningSky, { opaque: true }),
+    "magnet-yard-evening": layer(eveningYard),
+    "twin-shade-left": piece(TWIN_SHADE.w, TWIN_SHADE.h, twinShade(-1)),
+    "twin-shade-right": piece(TWIN_SHADE.w, TWIN_SHADE.h, twinShade(1)),
   },
 } satisfies ScenerySet;

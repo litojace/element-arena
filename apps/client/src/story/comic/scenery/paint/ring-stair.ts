@@ -320,16 +320,8 @@ function hazardAcross(c: Ctx, view: StairView) {
   hazardBand(c, x0, y0 - 2, x1 - x0, 16);
 }
 
-/** Which way the stair lights: by its lamps, or by the edges of its steps. */
-export type StairLight = "lamps" | "edges";
-
 /** One flight's light, over the dark stair. */
-export function flightLight(
-  c: Ctx,
-  view: StairView,
-  flight: number,
-  by: StairLight,
-) {
+export function flightLight(c: Ctx, view: StairView, flight: number) {
   const [from, to] = FLIGHTS[flight];
   const at = pointOf(view);
   const depth = STEPS * STEP.going;
@@ -345,80 +337,64 @@ export function flightLight(
   ]);
   c.clip();
   for (let i = to - 1; i >= from; i--) {
-    const into = i * STEP.going,
-      head = (i + 1) * STEP.rise;
-    const [x0, y0] = at(-STEP.half, head, into),
+    const into = i * STEP.going;
+    const [x0, y0] = at(-STEP.half, (i + 1) * STEP.rise, into),
       [x1, y1] = at(STEP.half, i * STEP.rise, into);
-    const tall = y1 - y0;
-    if (by === "edges") {
-      bloom(
-        c,
-        (x0 + x1) / 2,
-        y0 + tall * 0.4,
-        (x1 - x0) * 0.62,
-        tall * 1.5,
-        COIL.glassLit,
-        0.34,
-      );
-      lightRiser(c, x0, y0, x1, y1, 0.5);
-      c.beginPath();
-      c.roundRect(
-        x0 + 6,
-        y0 + tall * 0.2,
-        x1 - x0 - 12,
-        Math.max(2.4, tall * 0.13),
-        2,
-      );
-      c.fillStyle = css(COIL.glassCore);
-      c.fill();
-    } else lightRiser(c, x0, y0, x1, y1, 0.42);
+    lightRiser(c, x0, y0, x1, y1, 0.42);
   }
-  if (by === "lamps") lampPools(c, view, from, to);
+  lampPools(c, view, from, to);
   c.restore();
   if (flight === 0) {
     const [x, y] = at(0, 0, -0.5);
-    bloom(c, x, y, 760, 70, COIL.glassLit, by === "edges" ? 0.42 : 0.26);
+    bloom(c, x, y, 760, 70, COIL.glassLit, 0.26);
   }
-  if (by === "edges") return;
-  for (let k = POSTS; k >= 0; k--) {
-    const i = 1 + k * POST.every;
-    if (i < from || i >= to) continue;
-    for (const side of [-1, 1] as const) {
-      const { head, foot, size } = postAt(view, k, side);
-      bloom(
-        c,
-        foot[0] - side * size * 1.1,
-        foot[1],
-        size * 2.3,
-        size * 0.55,
-        COIL.glassLit,
-        0.5,
-      );
-      postLamp(c, view, k, side, true);
-      const y = head[1] - size * 0.135;
-      bloom(c, head[0], y, size * 0.62, size * 0.6, COIL.glassLit, 0.55);
-      bloom(c, head[0], y, size * 0.2, size * 0.2, COIL.glassCore, 0.9);
-    }
+  for (const { k, side } of lampsOn(from, to)) {
+    const { head, foot, size } = postAt(view, k, side);
+    bloom(
+      c,
+      foot[0] - side * size * 1.1,
+      foot[1],
+      size * 2.3,
+      size * 0.55,
+      COIL.glassLit,
+      0.5,
+    );
+    postLamp(c, view, k, side, true);
+    const y = head[1] - size * 0.135;
+    bloom(c, head[0], y, size * 0.62, size * 0.6, COIL.glassLit, 0.55);
+    bloom(c, head[0], y, size * 0.2, size * 0.2, COIL.glassCore, 0.9);
   }
 }
 
-/** What each lamp from step `from` to `to` throws on the steps by it. */
-function lampPools(c: Ctx, view: StairView, from: number, to: number) {
+/** The lamps of the steps `from` to `to`, far ones first. */
+function lampsOn(from: number, to: number) {
+  const on: { k: number; side: 1 | -1 }[] = [];
   for (let k = POSTS; k >= 0; k--) {
     const i = 1 + k * POST.every;
-    if (i < from || i >= to) continue;
-    for (const side of [-1, 1] as const) {
-      const { foot, size } = postAt(view, k, side);
-      bloom(
-        c,
-        foot[0] - side * size * 0.9,
-        foot[1],
-        size * 3,
-        size * 0.75,
-        COIL.glassLit,
-        0.42,
-      );
-    }
+    if (i >= from && i < to) on.push({ k, side: -1 }, { k, side: 1 });
+  }
+  return on;
+}
+
+/**
+ * What the lamps from step `from` to `to` throw on the steps: each pair's
+ * pools reach past the middle and meet there, so the way up is lit all the
+ * way across.
+ */
+function lampPools(c: Ctx, view: StairView, from: number, to: number) {
+  for (const { k, side } of lampsOn(from, to)) {
+    const { foot, size } = postAt(view, k, side);
+    bloom(
+      c,
+      foot[0] - side * size * 0.9,
+      foot[1],
+      size * 3,
+      size * 0.75,
+      COIL.glassLit,
+      0.42,
+    );
+    if (side > 0)
+      bloom(c, view.x, foot[1], size * 3.4, size * 0.95, COIL.glassLit, 0.4);
   }
 }
 
