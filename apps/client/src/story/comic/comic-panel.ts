@@ -12,7 +12,7 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
-import { speakerTag } from "./cast";
+import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
@@ -49,6 +49,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
         left: `${a.spot.x}%`,
         bottom: `${a.spot.bottom}%`,
         "--size": `${a.spot.height}%`,
+        "--girth": `${girthOf(a.who)}`,
       }),
     );
   out.at(-1)?.setAttribute("data-who", a.who);

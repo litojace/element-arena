@@ -18,6 +18,13 @@ export type ComicSpeaker = CharacterId | GuestId;
 export const isGuest = (who: string): who is GuestId =>
   Object.prototype.hasOwnProperty.call(GUESTS, who);
 
+/** How much wider than a champion someone stands (cast/guest.ts). */
+export function girthOf(who: string): number {
+  if (!isGuest(who)) return 1;
+  const { girth = 1 }: Guest = GUESTS[who];
+  return girth;
+}
+
 /** A speaker's name and element (lowercase), for its name tag. */
 export function speakerTag(who: ComicSpeaker): {
   name: string;

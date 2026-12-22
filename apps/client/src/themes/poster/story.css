@@ -196,6 +196,10 @@
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-black {
   background: var(--ink);
+  /* A line inside the frame: its ink frame and shadow would join it, and
+     its corners read as notches. */
+  outline: 1.5px solid var(--paper);
+  outline-offset: -7px;
 }
 :root[data-ui="poster"] .story-comic :is(.sc-shake, .sc-shot, .sc-layer) {
   position: absolute;
@@ -218,7 +222,7 @@
 :root[data-ui="poster"] .story-comic .sc-shade {
   position: absolute;
   height: calc(var(--size) * 0.09);
-  aspect-ratio: 5 / 1;
+  aspect-ratio: calc(5 * var(--girth, 1)) / 1;
   /* Centred under the feet, a little more below them than above, so the
      feet stand on it. Dark enough to read on the brown burst ground too. */
   translate: -50% 40%;

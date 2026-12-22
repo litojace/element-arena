@@ -1,6 +1,6 @@
 /**
- * Cragmuff drawn in a comic: the raid's painted atlas and placements
- * (boss-cragmuff-rig.ts), posed by the comic's data instead of a fight.
+ * Cragmuff drawn in a comic: the raid's rig and placements
+ * (boss-cragmuff-rig.ts) in its story look, posed by the comic's data instead of a fight.
  */
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
@@ -14,6 +14,8 @@ import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
+/** Its raid colours in a pen line, for a painted scene in daylight. */
+const LOOK = "story";
 /** Of its size in the raid: a whole Cragmuff, stars and all, in one cell. */
 const SIZE = 0.62;
 /** Its headbutt: horns down and back, then the hit, by share of the move. */
@@ -70,9 +72,9 @@ export function cragmuffBody(
 
 /** Paint its atlas, then make rigs of it. */
 export async function prepareCragmuff(): Promise<RigMaker> {
-  prepaintAtlas();
+  prepaintAtlas(LOOK);
   return (scene, depth): ComicRig => {
-    prewarmAtlas(scene);
+    prewarmAtlas(scene, 1, LOOK);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     let down: number | undefined;
@@ -102,6 +104,7 @@ export async function prepareCragmuff(): Promise<RigMaker> {
           time,
           breath: 0,
           phase: 1,
+          look: LOOK,
           reduced: false,
           charge: 0,
           charging: false,
