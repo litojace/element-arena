@@ -21,6 +21,15 @@ const round = (c: Ctx, r = R) => {
   c.arc(C.x, C.y, r, 0, Math.PI * 2);
 };
 
+/** What `draw` paints, only inside the bubble. */
+export function inBubble(c: Ctx, draw: () => void) {
+  c.save();
+  round(c);
+  c.clip();
+  draw();
+  c.restore();
+}
+
 /** Behind who is dreamt of: a bright sky, a floor of cloud, one cloud up. */
 export function dreamInside(c: Ctx, light: HeightsLight) {
   c.save();

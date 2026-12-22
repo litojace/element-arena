@@ -15,6 +15,7 @@ import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
+import { CLUES_SET } from "./clues";
 import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
 import { HEIGHTS_SET } from "./heights";
@@ -48,6 +49,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SQUARE_SET,
   PLAZA_SET,
   HEIGHTS_SET,
+  CLUES_SET,
   INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
   SNOOZAKU_SHAPE_SET,

@@ -12,9 +12,9 @@ import {
   GLARE_BOX,
   townFromNest,
 } from "./heights-balcony";
-import { cupOfTea, TEA_BOX } from "./heights-tea";
 import { nightBridge, nightSky } from "./heights-bridge";
 import { sleepBubble } from "./heights-bubble";
+import { crossing } from "./heights-crossing";
 import { shipDeck } from "./heights-deck";
 import { PERCH_BOX, perch, portDock } from "./heights-dock";
 import {
@@ -33,17 +33,26 @@ import {
   handBell,
   portEdge,
 } from "./heights-edge";
+import { eyepiece } from "./heights-eyepiece";
 import { DAWN, DUSK, NIGHT, type HeightsLight } from "./heights-light";
+import { LOGBOOK_BOX, PENCIL_BOX, logbook, pencil } from "./heights-logbook";
 import { LOG_BOX, MORTAR_BOX, log, mochiHeap, mortar } from "./heights-mortar";
 import { BOWL_BOX, MOCHI_BOX, mochiBowl, oneMochi } from "./heights-mochi";
 import { nest } from "./heights-nest";
-import { WISP_BOX, nightmareWisp } from "./heights-nightmare";
+import {
+  SMALL_BOX,
+  WISP_BOX,
+  nightmareWisp,
+  smallNightmare,
+} from "./heights-nightmare";
 import { observatoryRoom, slitSky } from "./heights-observatory";
 import { POND_BOX, dreamtPond, pasture } from "./heights-pasture";
 import { roofTops } from "./heights-roof";
 import { RAIL_SIZE, shipRail } from "./heights-ship";
 import { MOON } from "./heights-sky";
 import { SPARKS_BOX, starSparks } from "./heights-sparks";
+import { CHART_BOX, starChart } from "./heights-star-chart";
+import { cupOfTea, TEA_BOX } from "./heights-tea";
 import {
   STIR_BOX,
   openSky,
@@ -88,6 +97,17 @@ export const HEIGHTS_SET = {
       paint: (c) => shipRail(c, DUSK),
     },
     "heights-deck": big((c) => shipDeck(c, DUSK)),
+    // Sharper: seen close, both.
+    "heights-logbook": {
+      ...LOGBOOK_BOX,
+      scale: 2.4,
+      paint: (c) => logbook(c, DUSK),
+    },
+    "heights-pencil": {
+      ...PENCIL_BOX,
+      scale: 2.4,
+      paint: (c) => pencil(c, DUSK),
+    },
     "heights-dock": big((c) => portDock(c, DUSK)),
     // Sharper: panel 3 pans in on it.
     "heights-perch": {
@@ -107,6 +127,7 @@ export const HEIGHTS_SET = {
       scale: 1.4,
       paint: (c) => dreamGlass(c, DUSK),
     },
+    "heights-crossing": big((c) => crossing(c, DUSK)),
     "heights-field": big((c) => pasture(c, DUSK)),
     "heights-dream-lotus": {
       ...DREAM_BOX,
@@ -128,6 +149,13 @@ export const HEIGHTS_SET = {
     },
     "heights-slit-sky": big((c) => slitSky(c, DUSK), true),
     "heights-observatory": big((c) => observatoryRoom(c, DUSK)),
+    "heights-star-chart": {
+      ...CHART_BOX,
+      scale: 1.4,
+      paint: (c) => starChart(c, DUSK),
+    },
+    // Sharper: the camera goes in on its middle.
+    "heights-eyepiece": { ...big(eyepiece, true), scale: 1.2 },
     "heights-sparks": { ...SPARKS_BOX, scale: 1.4, paint: starSparks },
     "heights-night": big((c) => nightSky(c, NIGHT), true),
     "heights-bridge": big((c) => nightBridge(c, NIGHT)),
@@ -167,6 +195,11 @@ export const HEIGHTS_SET = {
     },
     // (All soft: half its size shows the same.)
     "heights-nightmare": { ...WISP_BOX, scale: 0.8, paint: nightmareWisp },
+    "heights-nightmare-small": {
+      ...SMALL_BOX,
+      scale: 2,
+      paint: smallNightmare,
+    },
     "heights-mochi-bowl": {
       ...BOWL_BOX,
       scale: 2,
