@@ -1,0 +1,6 @@
+raid-sim: expert bots, 180 runs per cell, seed 2, bosses somnara, sizes 2,3,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+somnara      2    2  0.35   63%   0%   30   31   31         96/119  100%/78%    0.8       73     51%   20%   lullaby 0.3, nightmare 0.3, tail-splash 0.1, falling-stars 0.0
+somnara      2    3  0.35   71%   0%   27   26   26         82/101  100%/84%    1.2       80     53%   25%   nightmare 0.4, tail-splash 0.4, lullaby 0.3, falling-stars 0.0
+somnara      2    4  0.35   72%   0%   25   26   23          74/96  100%/82%    1.5       82     53%   29%   nightmare 0.5, lullaby 0.5, tail-splash 0.4, falling-stars 0.1
+done in 145 s
