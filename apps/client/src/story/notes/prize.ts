@@ -9,16 +9,34 @@ import {
 } from "../../../../../packages/shared/src/keeper-notes";
 import { STORY_CHAPTERS } from "../../../../../packages/shared/src/story/catalog";
 import { t } from "../../i18n";
-import { hubIcon } from "../../hub-art/icons";
+import { noteMarkSvg } from "../../plaza/notes/note-mark";
 import { noteName } from "../../plaza/notes/notes-bar";
 import { esc } from "../../ui/components";
 
-/** `won`: just won (the results), else still to win or won before. */
-export function notePrize(stageId: string, won = false) {
-  return notesWon([stageId], STORY_CHAPTERS)
-    .map(
-      (id) =>
-        `<span class="note-prize"><i style="--note:${keeperNote(id).color}">${hubIcon("note")}</i><span>${esc(t(won ? "storynotes.prize.won" : "storynotes.prize.card", { note: noteName(id) }))}</span></span>`,
-    )
+/** The notes a stage's first clear gives, each through `draw`. */
+const notesOf = (
+  stageId: string,
+  draw: (mark: string, name: string) => string,
+) =>
+  notesWon([stageId], STORY_CHAPTERS)
+    .map((id) => draw(noteMarkSvg(keeperNote(id).color), noteName(id)))
     .join("");
-}
+
+/**
+ * On the stage's card: the mark and the note's name, small enough to sit
+ * beside the coins, so a phone's card keeps PLAY in view. What it is for is
+ * read aloud and in the tooltip; the results say it in full.
+ */
+export const noteChip = (stageId: string) =>
+  notesOf(stageId, (mark, name) => {
+    const what = esc(t("storynotes.prize.card", { note: name }));
+    return `<span class="note-chip" role="img" aria-label="${what}" title="${what}">${mark}<b>${esc(name)}</b></span>`;
+  });
+
+/** On the results: just won, and where to play it. */
+export const noteWon = (stageId: string) =>
+  notesOf(
+    stageId,
+    (mark, name) =>
+      `<span class="note-prize">${mark}<span>${esc(t("storynotes.prize.won", { note: name }))}</span></span>`,
+  );

@@ -16,6 +16,7 @@ import {
 import { fadeInOut, riseThenThin } from "../../animation/fade-curves";
 import { GFX } from "../../hub-art/gfx";
 import { waterOf } from "../plaza-fountain-art";
+import { NOTE_MARK } from "./note-mark";
 
 export interface NoteLook {
   low: boolean;
@@ -47,25 +48,18 @@ const mark = (color: string) =>
   GFX.memo(`note-mark:${color}`, () =>
     GFX.sprite(36, 36, 18, 18, (g: G) => {
       g.beginPath();
-      g.arc(0, 0, 14.5, 0, 7);
+      g.arc(0, 0, NOTE_MARK.r, 0, 7);
       g.fillStyle = color;
       g.fill();
-      g.lineWidth = 2.4;
+      g.lineWidth = NOTE_MARK.edge;
       g.strokeStyle = INK;
       g.stroke();
       g.fillStyle = INK;
-      g.beginPath();
-      g.ellipse(-2.6, 5.4, 4, 3, -0.35, 0, 7);
-      g.fill();
-      g.lineWidth = 2;
+      g.fill(new Path2D(NOTE_MARK.head));
+      g.lineWidth = NOTE_MARK.line;
       g.lineCap = "round";
       g.lineJoin = "round";
-      g.beginPath();
-      g.moveTo(0.9, 4.8);
-      g.lineTo(0.9, -8);
-      g.quadraticCurveTo(2, -4, 6, -2.6);
-      g.quadraticCurveTo(7.4, -0.8, 5.8, 1.6);
-      g.stroke();
+      g.stroke(new Path2D(NOTE_MARK.stem));
     }),
   );
 

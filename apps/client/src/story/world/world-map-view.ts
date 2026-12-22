@@ -41,7 +41,7 @@ import {
 } from "./world-model";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
-import { notePrize } from "../notes/prize";
+import { noteChip } from "../notes/prize";
 import { rewardBits, rewardBlock } from "./reward-view";
 import { stopSpot, trailMarkup } from "./trail/trail-view";
 
@@ -242,7 +242,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
   const act = state?.open
     ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-play="${esc(stage.id)}"><span>${esc(t("storymap.play"))}</span></button></div>`
     : `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.locked.stage"))}</span></p>`;
-  return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3><div class="wm-goals"><span class="wm-sub">${esc(t("storymap.goals"))}</span><ul>${goals}</ul></div>${rewardBlock(t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"), stage.firstClear, !!state?.claimed, notePrize(stage.id))}${act}</aside>`;
+  return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3><div class="wm-goals"><span class="wm-sub">${esc(t("storymap.goals"))}</span><ul>${goals}</ul></div>${rewardBlock(t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"), stage.firstClear, !!state?.claimed, noteChip(stage.id))}${act}</aside>`;
 }
 
 /* ------------------------------------------------------------ the Notebook */
