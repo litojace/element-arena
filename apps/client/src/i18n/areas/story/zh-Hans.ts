@@ -1,8 +1,6 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
-import { storyC1SoFar } from "./c1-sofar";
-import { storyC1Why } from "./c1-why";
 import c6 from "./c6-zh-Hans";
 import { storyC6SoFar } from "./c6-sofar";
 import { storyC6Why } from "./c6-why";
@@ -12,8 +10,6 @@ import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
-  ...storyC1Why,
-  ...storyC1SoFar,
   ...c6,
   ...storyC6Why,
   ...storyC6SoFar,

@@ -1,8 +1,8 @@
 /**
  * Why each of chapter 6's fights happens, one line a stage
  * (docs/story-server.md, "Why a stage's fight happens"): at most 80
- * characters, about 64 to stay on one line. In English everywhere for now,
- * as c1-why.ts.
+ * characters, about 64 to stay on one line. In English everywhere
+ * until the languages session's lines join c6-<language>.ts.
  */
 export const storyC6Why = {
   "story.why.c6-t1": "Say hi to Pyranda with a tussle. It's already sorry.",
@@ -20,4 +20,7 @@ export const storyC6Why = {
     "Take the wishes down for Granny Maple. Echoes love the glow.",
   "story.why.c6-s2":
     "Get the forty-seventh chestnut back from three Pyranda Echoes.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c6-t8":
+    "Wear Lumiwick down. When it flies up out of reach, hold one brazier's ring till it lands.",
 } as const;

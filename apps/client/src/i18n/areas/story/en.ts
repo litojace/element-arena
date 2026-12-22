@@ -15,8 +15,6 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
-import { storyC1SoFar } from "./c1-sofar";
-import { storyC1Why } from "./c1-why";
 import { storyC6 } from "./c6-en";
 import { storyC6SoFar } from "./c6-sofar";
 import { storyC6Why } from "./c6-why";
@@ -25,8 +23,6 @@ import { storyC3 } from "./c3-en";
 
 export const story = {
   ...storyC1,
-  ...storyC1Why,
-  ...storyC1SoFar,
   ...storyC6,
   ...storyC6Why,
   ...storyC6SoFar,

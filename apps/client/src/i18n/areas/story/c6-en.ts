@@ -18,6 +18,15 @@ export const storyC6 = {
   // Its name, over every page.
   "story.ch6.kicker": "Chapter 6",
   "story.ch6.title": "Come Down",
+  // Each stage's own, at the end of its briefing's first line (stage-label.ts).
+  "story.name.c6-t1": "Sorry, Sorry",
+  "story.name.c6-t2": "Ember Rain",
+  "story.name.c6-t4": "Embers Home",
+  "story.name.c6-t5": "The Brazier's Ring",
+  "story.name.c6-t7": "Ember Dive at the Stair",
+  "story.name.c6-t8": "Come Down",
+  "story.name.c6-s1": "Unsent Wishes",
+  "story.name.c6-s2": "Forty-Seven Chestnuts",
   // Each later comic's own, in the Notebook and over its pages.
   "story.ch6.wishesSafe.title": "Not One Crease",
   "story.ch6.fortySeven.title": "Forty-Seven",
