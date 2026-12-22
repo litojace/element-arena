@@ -1,5 +1,35 @@
 # Chapter 4's words, one block a line. words.py turns this into the tables.
 # "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== Opening · Previously, page 1
+= +story.ch4.before.hum | caption
+en: Seven Keepers hold the Hum, the song under everything.
+vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
+es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
+zh: 七只守音兽守护着共鸣，那首藏在万物里的歌。
+ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
+ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
+= +story.ch4.before.count | caption
+en: It's gone wrong. Three are back in tune. It isn't helping much.
+vi: Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. Mà chẳng đỡ mấy.
+es: Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho.
+zh: 如今它跑调了。三只守音兽已经找回了音，可还是没好多少。
+ja: 今は、ずれている。三人は元の音に戻った。でも、あまりよくならない。
+ko: 지금은 어긋나 있어요. 키퍼 셋이 제 음을 찾았는데, 별로 나아지지 않아요.
+== Opening · Previously, page 2
+= story.ch4.previously | caption
+en: Last time: the lanterns came back on. Then everyone dozed off.
+vi: Lần trước: đèn lồng sáng lại. Rồi ai cũng ngủ gật.
+es: La vez pasada: volvieron los faroles. Y todo el mundo se durmió.
+zh: 上回：灯笼又亮了。然后大家全睡着了。
+ja: 前回：ランタンがまた灯った。そしてみんな、うとうと眠りこんだ。
+ko: 지난 이야기: 등불이 다시 켜졌어요. 그리고 다들 스르르 잠들었어요.
+= +story.ch4.before.mystowlSaw | caption
+en: And Mystowl saw something in its tea. It won't say what.
+vi: Còn Mystowl thấy gì đó trong tách trà. Mà không chịu nói là gì.
+es: Y Mystowl vio algo en su té. No quiere decir qué.
+zh: Mystowl在茶里看见了什么，却不肯说。
+ja: Mystowlは、お茶の中に何かを見た。何かは、教えてくれない。
+ko: Mystowl은 차 속에서 뭔가를 봤어요. 뭔지는 말해 주지 않아요.
 == Opening · the arrival
 = story.ch4.opening.higher | caption
 en: You fell asleep in the gardens. You woke up somewhere much higher.
@@ -632,6 +662,27 @@ es: Y yo lo tuve en la boca. Ruidoso. Equivocado. Y se escondió.
 zh: 我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。
 ja: 口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。
 ko: 제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠.
+= +story.ch4.evening.gettingWorse | Tidefin
+en: And if it keeps getting worse?
+vi: Lỡ nó cứ lệch thêm hoài thì sao?
+es: ¿Y si sigue empeorando?
+zh: 要是它越来越糟呢？
+ja: もっとひどくなったら？
+ko: 계속 나빠지면요?
+= +story.ch4.evening.hearNothing | Auralynx
+en: Then one day you tussle somebody, and hear nothing.
+vi: Rồi một ngày, bạn giao lưu với ai đó, và không nghe thấy gì hết.
+es: Entonces, un día, en un amistoso con alguien, no oirás nada.
+zh: 那总有一天，你跟谁切磋，却什么都听不见。
+ja: いつか、誰かと手合わせしても、何も聞こえなくなる。
+ko: 언젠가 누군가와 대련해도, 아무것도 안 들리게 돼요.
+= +story.ch4.evening.nothingAtAll | Wombolder
+en: …Nothing? At all?
+vi: …Không nghe gì? Không một chút nào?
+es: …¿Nada? ¿Nada de nada?
+zh: ……什么都没有？一点都没有？
+ja: …何も？まったく？
+ko: …아무것도? 하나도?
 = +story.ch4.evening.notAKeeper | Wombolder
 en: So it isn't any of the Keepers. It's something else.
 vi: Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.

@@ -1,5 +1,35 @@
 # Chapter 2's words, one block a line. words.py turns this into the tables.
 # "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== Opening · Previously, page 1
+= +story.ch2.before.hum | caption
+en: Seven Keepers hold the Hum, the song under everything.
+vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
+es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
+zh: 七只守音兽守护着共鸣，那首藏在万物里的歌。
+ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
+ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
+= +story.ch2.before.count | caption
+en: It's gone wrong. One Keeper is back in tune. Six to go.
+vi: Giờ nó bị lệch. Một Thú Giữ Nốt đã đúng nốt trở lại. Còn sáu.
+es: Ahora desafina. Un Guardián ya volvió a afinar. Faltan seis.
+zh: 如今它跑调了。一只守音兽已经找回了音。还有六只。
+ja: 今は、ずれている。一人は元の音に戻った。残りは六人。
+ko: 지금은 어긋나 있어요. 키퍼 하나가 제 음을 찾았어요. 여섯이 남았어요.
+== Opening · Previously, page 2
+= story.ch2.before.last | caption
+en: Last time: a mountain sat down. Then a royal order came up the well.
+vi: Lần trước: một ngọn núi ngồi xuống. Rồi một lệnh hoàng gia trồi lên từ giếng.
+es: La vez pasada: una montaña se sentó. Luego el pozo trajo una orden real.
+zh: 上回：一座山坐下了。接着，井里冒出一道王室的命令。
+ja: 前回：山が座った。そして、井戸から王家のおふれが上がってきた。
+ko: 지난 이야기: 산이 앉았어요. 그리고 우물에서 왕실의 명이 올라왔어요.
+= +story.ch2.before.follow | caption
+en: You followed the salt water to find out who sent it.
+vi: Bạn lần theo dòng nước mặn để tìm xem ai đã gửi lệnh đó.
+es: Seguiste el agua salada para averiguar quién la mandó.
+zh: 你顺着咸水一路找来，想知道是谁送的。
+ja: 送り主を探して、しょっぱい水をたどってきた。
+ko: 누가 보냈는지 알아보려고 짠물을 따라왔어요.
 == Opening · the flats
 = story.ch2.opening.place | caption
 en: Pearlwater Shallows, by the sea. The sea isn't here right now.
@@ -76,7 +106,7 @@ ja: いっしょに来たい？なら、こっちの速さについてこられ�
 ko: 같이 가고 싶어요? 그럼 저를 따라올 수 있어야 해요.
 = quips.tidefin.duel | Tidefin
 en: Duel me. Fair and square. And fast.
-vi: Solo đi. Sòng phẳng. Mà nhanh nha.
+vi: Đấu tay đôi đi. Sòng phẳng. Mà nhanh nha.
 es: Un duelo. Limpio. Y rapidito.
 zh: 单挑吧。公平，而且要快。
 ja: 一対一でいこう。正々堂々、速攻で。

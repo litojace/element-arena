@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ. |
+| caption | _(new)_ | Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. Mà chẳng đỡ mấy. |
+
+### Opening · Previously, page 2
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | Lần trước: đèn lồng sáng lại. Rồi ai cũng lăn ra ngủ. | Lần trước: đèn lồng sáng lại. Rồi ai cũng ngủ gật. |
+| caption | _(new)_ | Còn Mystowl thấy gì đó trong tách trà. Mà không chịu nói là gì. |
+
 ### Opening · the arrival
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
@@ -204,6 +218,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _(new)_ | Tidelotl nói không phải tại biển. |
 | Mystowl | _(new)_ | Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo. |
 | Snoozaku | _(new)_ | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. |
+| Tidefin | _(new)_ | Lỡ nó cứ lệch thêm hoài thì sao? |
+| Auralynx | _(new)_ | Rồi một ngày, bạn giao lưu với ai đó, và không nghe thấy gì hết. |
+| Wombolder | _(new)_ | …Không nghe gì? Không một chút nào? |
 | Wombolder | _(new)_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
 
 ### The Wrong Note · it gets its name

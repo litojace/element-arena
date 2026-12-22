@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ. |
+| caption | _(new)_ | Giờ nó bị lệch. Một Thú Giữ Nốt đã đúng nốt trở lại. Còn sáu. |
+
+### Opening · Previously, page 2
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | Lần trước: một ngọn núi ngồi xuống. Rồi giếng đầy nước biển. | Lần trước: một ngọn núi ngồi xuống. Rồi một lệnh hoàng gia trồi lên từ giếng. |
+| caption | _(new)_ | Bạn lần theo dòng nước mặn để tìm xem ai đã gửi lệnh đó. |
+
 ### Opening · the flats
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
@@ -32,7 +46,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _(new)_ | Bạn muốn đi cùng hả? Vậy phải theo kịp mình đã. |
-| Tidefin | _same_ | Solo đi. Sòng phẳng. Mà nhanh nha. |
+| Tidefin | Solo đi. Sòng phẳng. Mà nhanh nha. | Đấu tay đôi đi. Sòng phẳng. Mà nhanh nha. |
 | your reply | Hai bên có họ hàng hông? | Bạn với Tidelotl là họ hàng hả? |
 | your reply | Nhanh là tốc độ ruột luôn. | Tốc độ mình thích nhất là “nhanh”. |
 | Tidefin | Hổng có họ hàng gì hết. | Không có họ hàng gì hết. |

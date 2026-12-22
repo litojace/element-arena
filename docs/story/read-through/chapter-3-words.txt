@@ -1,5 +1,35 @@
 # Chapter 3's words, one block a line. words.py turns this into the tables.
 # "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== Opening · Previously, page 1
+= +story.ch3.before.hum | caption
+en: Seven Keepers hold the Hum, the song under everything.
+vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
+es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
+zh: 七只守音兽守护着共鸣，那首藏在万物里的歌。
+ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
+ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
+= +story.ch3.before.count | caption
+en: It's gone wrong. Two are back in tune. Five to go.
+vi: Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. Còn năm.
+es: Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco.
+zh: 如今它跑调了。两只守音兽已经找回了音。还有五只。
+ja: 今は、ずれている。二人は元の音に戻った。残りは五人。
+ko: 지금은 어긋나 있어요. 키퍼 둘이 제 음을 찾았어요. 다섯이 남았어요.
+== Opening · Previously, page 2
+= story.ch3.previously | caption
+en: Last time: the tide came home. An old note said: ask the gardener.
+vi: Lần trước: thủy triều đã về nhà. Một tờ giấy cũ dặn: hỏi người làm vườn.
+es: La vez pasada: volvió la marea. Un papel viejo decía: pregúntale al jardinero.
+zh: 上回：潮水回家了。一张旧字条上写着：去问园丁。
+ja: 前回：潮が帰ってきた。古いメモには「庭師に聞け」とあった。
+ko: 지난 이야기: 바닷물이 돌아왔어요. 옛 메모엔 “정원사에게 물어볼 것”.
+= +story.ch3.before.rowed | caption
+en: We rowed to the gardens. And the gardens went dark.
+vi: Cả nhóm chèo thuyền tới khu vườn. Và khu vườn tối sầm lại.
+es: Remamos hasta los jardines. Y los jardines se quedaron a oscuras.
+zh: 我们划船去了花园。然后，花园暗了下来。
+ja: みんなで庭園へこぎ出した。すると、庭園が暗くなった。
+ko: 우리는 정원으로 노를 저었어요. 그런데 정원이 깜깜해졌어요.
 == Opening · the jetty
 = story.ch3.opening.place | caption
 en: Inkwell Gardens. Every lantern is out. And there are far too many cats.
@@ -152,6 +182,13 @@ es: Soy Shadopus. Ocho brazos, cero testigos.
 zh: 我是Shadopus。八只手，零个目击者。
 ja: Shadopusだよ。腕は8本、目撃者はゼロ。
 ko: 저는 Shadopus예요. 팔은 여덟, 목격자는 없음.
+= +story.ch3.row.mountain | Shadopus
+en: You're the one who made a mountain sit down.
+vi: Bạn chính là người làm cả ngọn núi chịu ngồi xuống.
+es: Así que lograste que una montaña se sentara.
+zh: 原来让大山坐下的就是你啊。
+ja: 山を座らせたのって、きみだよね。
+ko: 산을 앉힌 게 그쪽이군요.
 = story.ch3.row.game | Shadopus
 en: The copies want a game. They swap everybody's faces. Guess which one you are.
 vi: Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào.

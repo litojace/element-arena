@@ -6,6 +6,9 @@ that are in the game now, old beside new.
 
 ## Chapter 2
 
+- **caption:** Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
+- **caption:** Giờ nó bị lệch. Một Thú Giữ Nốt đã đúng nốt trở lại. Còn sáu.
+- **caption:** Bạn lần theo dòng nước mặn để tìm xem ai đã gửi lệnh đó.
 - **Captain Barnacle:** Nhưng tuần này, thủy triều cứ cáu là lên. Mà nó thì cáu suốt.
 - **Tidefin:** Tidelotl là Thú Giữ Nốt ở đây. Bạn ấy giữ nốt của vùng này: nốt RÊ.
 - **Tidefin:** Bạn ấy dỗi là cả biển dỗi theo. Tuần này bạn ấy còn tự phong làm vua.
@@ -55,10 +58,14 @@ that are in the game now, old beside new.
 
 ## Chapter 3
 
+- **caption:** Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
+- **caption:** Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. Còn năm.
+- **caption:** Cả nhóm chèo thuyền tới khu vườn. Và khu vườn tối sầm lại.
 - **Duskveil:** Thôi được. Bạn còn đáng sợ hơn mình. Mình là Duskveil. Chào bạn.
 - **Duskveil:** Đó là Inkpurr, Thú Giữ Nốt ở đây. Hồi trước chỉ có đúng một con mèo.
 - **Duskveil:** Giờ Inkpurr tạo ra cả đống bản sao. Tìm được Inkpurr thật thì đèn sẽ sáng lại.
 - **Shadopus:** Mình là Shadopus. Tám tay, không nhân chứng.
+- **Shadopus:** Bạn chính là người làm cả ngọn núi chịu ngồi xuống.
 - **Duskveil:** Phù. Mình lại là mình rồi. Đi sát đèn của mình nha. Trong này ai cũng lạc hết.
 - **Shadopus:** Chính cái mê cung cũng bị lạc luôn mà.
 - **Shadopus:** Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân?
@@ -112,6 +119,9 @@ that are in the game now, old beside new.
 
 ## Chapter 4
 
+- **caption:** Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
+- **caption:** Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. Mà chẳng đỡ mấy.
+- **caption:** Còn Mystowl thấy gì đó trong tách trà. Mà không chịu nói là gì.
 - **Astrabun:** Kia là Skye. Skye vừa ngủ vừa lái. Bay ngang qua thì vớt bạn lên luôn.
 - **the logbook:** Ai cũng ngủ… Mình vẫn bay… Hạ cánh êm…
 - **Auralynx:** Mình là Auralynx. Mình không ngủ, mình đang thiền. Thiền ồn hơn bạn tưởng đó.
@@ -148,6 +158,9 @@ that are in the game now, old beside new.
 - **Tidefin:** Tidelotl nói không phải tại biển.
 - **Mystowl:** Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo.
 - **Snoozaku:** Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất.
+- **Tidefin:** Lỡ nó cứ lệch thêm hoài thì sao?
+- **Auralynx:** Rồi một ngày, bạn giao lưu với ai đó, và không nghe thấy gì hết.
+- **Wombolder:** …Không nghe gì? Không một chút nào?
 - **Wombolder:** Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.
 - **Tidefin:** Mystowl? Bạn cũng đi chứ?
 - **Mystowl:** …Mình sẽ đi. Cũng nên có người đi.

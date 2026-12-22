@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ. |
+| caption | _(new)_ | Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. Còn năm. |
+
+### Opening · Previously, page 2
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn. | Lần trước: thủy triều đã về nhà. Một tờ giấy cũ dặn: hỏi người làm vườn. |
+| caption | _(new)_ | Cả nhóm chèo thuyền tới khu vườn. Và khu vườn tối sầm lại. |
+
 ### Opening · the jetty
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
@@ -48,6 +62,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Ash, to a hedge | Cái này nè. Chắc gần chắc luôn. | Là cửa này. Gần như chắc chắn luôn. |
 | Shadopus | _same_ | Cục đá nãy giờ là mình đó? Có thể lắm. |
 | Shadopus | _(new)_ | Mình là Shadopus. Tám tay, không nhân chứng. |
+| Shadopus | _(new)_ | Bạn chính là người làm cả ngọn núi chịu ngồi xuống. |
 | Shadopus | Bọn bản sao muốn chơi. Đoán coi bạn là đứa nào. | Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào. |
 
 ### After stage T2 · the gardener (new comic)

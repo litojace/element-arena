@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | Seven Keepers hold the Hum, the song under everything. |
+| caption | _(new)_ | It's gone wrong. Three are back in tune. It isn't helping much. |
+
+### Opening · Previously, page 2
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _same_ | Last time: the lanterns came back on. Then everyone dozed off. |
+| caption | _(new)_ | And Mystowl saw something in its tea. It won't say what. |
+
 ### Opening · the arrival
 
 | Who | English, today | English, new |
@@ -204,6 +218,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _(new)_ | Tidelotl said it wasn't the sea. |
 | Mystowl | _(new)_ | Inkpurr said it hides better than a hundred cats. |
 | Snoozaku | _(new)_ | And I had it in my mouth. Loud. Wrong. Then it hid. |
+| Tidefin | _(new)_ | And if it keeps getting worse? |
+| Auralynx | _(new)_ | Then one day you tussle somebody, and hear nothing. |
+| Wombolder | _(new)_ | …Nothing? At all? |
 | Wombolder | _(new)_ | So it isn't any of the Keepers. It's something else. |
 
 ### The Wrong Note · it gets its name

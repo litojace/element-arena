@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _(new)_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
+| caption | _(new)_ | 今は、ずれている。三人は元の音に戻った。でも、あまりよくならない。 | _(new)_ | 지금은 어긋나 있어요. 키퍼 셋이 제 음을 찾았는데, 별로 나아지지 않아요. |
+
+### Opening · Previously, page 2
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _same_ | 前回：ランタンがまた灯った。そしてみんな、うとうと眠りこんだ。 | 지난 이야기: 랜턴이 다시 켜졌어요. 그리고 다들 스르르 잠들었어요. | 지난 이야기: 등불이 다시 켜졌어요. 그리고 다들 스르르 잠들었어요. |
+| caption | _(new)_ | Mystowlは、お茶の中に何かを見た。何かは、教えてくれない。 | _(new)_ | Mystowl은 차 속에서 뭔가를 봤어요. 뭔지는 말해 주지 않아요. |
+
 ### Opening · the arrival
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
@@ -204,6 +218,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _(new)_ | Tidelotlは、海のせいじゃないって。 | _(new)_ | Tidelotl은 바다 때문이 아니랬어요. |
 | Mystowl | _(new)_ | Inkpurrが言うには、それは猫百匹より隠れるのがうまい。 | _(new)_ | Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요. |
 | Snoozaku | _(new)_ | 口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。 | _(new)_ | 제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠. |
+| Tidefin | _(new)_ | もっとひどくなったら？ | _(new)_ | 계속 나빠지면요? |
+| Auralynx | _(new)_ | いつか、誰かと手合わせしても、何も聞こえなくなる。 | _(new)_ | 언젠가 누군가와 대련해도, 아무것도 안 들리게 돼요. |
+| Wombolder | _(new)_ | …何も？まったく？ | _(new)_ | …아무것도? 하나도? |
 | Wombolder | _(new)_ | じゃあ、キーパーの誰でもない。別の何かだ。 | _(new)_ | 그럼 키퍼들은 아니네. 뭔가 다른 거야. |
 
 ### The Wrong Note · it gets its name

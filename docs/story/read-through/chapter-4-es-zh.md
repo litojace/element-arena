@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _(new)_ | 七只守音兽守护着共鸣，那首藏在万物里的歌。 |
+| caption | _(new)_ | Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho. | _(new)_ | 如今它跑调了。三只守音兽已经找回了音，可还是没好多少。 |
+
+### Opening · Previously, page 2
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _same_ | La vez pasada: volvieron los faroles. Y todo el mundo se durmió. | _same_ | 上回：灯笼又亮了。然后大家全睡着了。 |
+| caption | _(new)_ | Y Mystowl vio algo en su té. No quiere decir qué. | _(new)_ | Mystowl在茶里看见了什么，却不肯说。 |
+
 ### Opening · the arrival
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
@@ -204,6 +218,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Tidefin | _(new)_ | Tidelotl dijo que no era el mar. | _(new)_ | Tidelotl说，不是海的问题。 |
 | Mystowl | _(new)_ | Inkpurr dijo que eso se esconde mejor que cien gatos. | _(new)_ | Inkpurr说，它比一百只猫还会躲。 |
 | Snoozaku | _(new)_ | Y yo lo tuve en la boca. Ruidoso. Equivocado. Y se escondió. | _(new)_ | 我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。 |
+| Tidefin | _(new)_ | ¿Y si sigue empeorando? | _(new)_ | 要是它越来越糟呢？ |
+| Auralynx | _(new)_ | Entonces, un día, en un amistoso con alguien, no oirás nada. | _(new)_ | 那总有一天，你跟谁切磋，却什么都听不见。 |
+| Wombolder | _(new)_ | …¿Nada? ¿Nada de nada? | _(new)_ | ……什么都没有？一点都没有？ |
 | Wombolder | _(new)_ | Entonces no es ningún Guardián. Es otra cosa. | _(new)_ | 所以，不是哪只守音兽。是别的什么东西。 |
 
 ### The Wrong Note · it gets its name

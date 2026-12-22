@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | Seven Keepers hold the Hum, the song under everything. |
+| caption | _(new)_ | It's gone wrong. One Keeper is back in tune. Six to go. |
+
+### Opening · Previously, page 2
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | Last time: a mountain sat down. Then the well filled with the sea. | Last time: a mountain sat down. Then a royal order came up the well. |
+| caption | _(new)_ | You followed the salt water to find out who sent it. |
+
 ### Opening · the flats
 
 | Who | English, today | English, new |

@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _(new)_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
+| caption | _(new)_ | 今は、ずれている。二人は元の音に戻った。残りは五人。 | _(new)_ | 지금은 어긋나 있어요. 키퍼 둘이 제 음을 찾았어요. 다섯이 남았어요. |
+
+### Opening · Previously, page 2
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | 前回：潮が帰ってきた。そして庭がまるごと真っ暗に。 | 前回：潮が帰ってきた。古いメモには「庭師に聞け」とあった。 | 지난 이야기: 바닷물이 돌아왔어요. 그리고 정원이 깜깜해졌어요. | 지난 이야기: 바닷물이 돌아왔어요. 옛 메모엔 “정원사에게 물어볼 것”. |
+| caption | _(new)_ | みんなで庭園へこぎ出した。すると、庭園が暗くなった。 | _(new)_ | 우리는 정원으로 노를 저었어요. 그런데 정원이 깜깜해졌어요. |
+
 ### Opening · the jetty
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
@@ -48,6 +62,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Ash, to a hedge | _same_ | これだよ。ほぼ、間違いない。 | _same_ | 이 문이에요. 거의 확실해요. |
 | Shadopus | _same_ | さっきの岩、わたしだった？かもね。 | _same_ | 아까 그 바위, 저였을까요? 글쎄요. |
 | Shadopus | _(new)_ | Shadopusだよ。腕は8本、目撃者はゼロ。 | _(new)_ | 저는 Shadopus예요. 팔은 여덟, 목격자는 없음. |
+| Shadopus | _(new)_ | 山を座らせたのって、きみだよね。 | _(new)_ | 산을 앉힌 게 그쪽이군요. |
 | Shadopus | 分身たちが遊びたいって。どれが自分か、当ててみて。 | 分身たちが遊びたいって。みんなの顔を入れかえるから、自分を当ててみて。 | 분신들이 놀재요. 어느 쪽이 자기인지 맞혀 보래요. | 분신들이 놀재요. 모두의 얼굴을 바꿔 놓을 테니 자기를 찾아보래요. |
 
 ### After stage T2 · the gardener (new comic)

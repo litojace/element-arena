@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | Seven Keepers hold the Hum, the song under everything. |
+| caption | _(new)_ | It's gone wrong. Two are back in tune. Five to go. |
+
+### Opening · Previously, page 2
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | Last time: the tide came home. Then a whole garden went dark. | Last time: the tide came home. An old note said: ask the gardener. |
+| caption | _(new)_ | We rowed to the gardens. And the gardens went dark. |
+
 ### Opening · the jetty
 
 | Who | English, today | English, new |
@@ -48,6 +62,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Ash, to a hedge | _same_ | It's this one. I'm almost sure. |
 | Shadopus | _same_ | Was I that rock? Maybe. Maybe not. |
 | Shadopus | _(new)_ | I'm Shadopus. Eight arms, zero witnesses. |
+| Shadopus | _(new)_ | You're the one who made a mountain sit down. |
 | Shadopus | The copies want a game. Guess which one you are. | The copies want a game. They swap everybody's faces. Guess which one you are. |
 
 ### After stage T2 · the gardener (new comic)

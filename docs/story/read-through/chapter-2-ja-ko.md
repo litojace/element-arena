@@ -3,6 +3,20 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _(new)_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
+| caption | _(new)_ | 今は、ずれている。一人は元の音に戻った。残りは六人。 | _(new)_ | 지금은 어긋나 있어요. 키퍼 하나가 제 음을 찾았어요. 여섯이 남았어요. |
+
+### Opening · Previously, page 2
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | 前回：山が座った。そして井戸が海でいっぱいになった。 | 前回：山が座った。そして、井戸から王家のおふれが上がってきた。 | 지난 이야기: 산이 앉았어요. 그리고 우물에 바닷물이 가득 찼어요. | 지난 이야기: 산이 앉았어요. 그리고 우물에서 왕실의 명이 올라왔어요. |
+| caption | _(new)_ | 送り主を探して、しょっぱい水をたどってきた。 | _(new)_ | 누가 보냈는지 알아보려고 짠물을 따라왔어요. |
+
 ### Opening · the flats
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
