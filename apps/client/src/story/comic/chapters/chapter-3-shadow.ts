@@ -100,8 +100,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            from: { x: 20, y: -16, zoom: 1.6 },
-            to: { x: 14, y: -20, zoom: 1.75 },
+            from: { x: 20, y: -8, zoom: 1.5 },
+            to: { x: 14, y: -10, zoom: 1.65 },
             ms: 5000,
           },
           actors: [
@@ -117,7 +117,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               pose: "sit",
               facing: "right",
               emptyHands: true,
-              spot: { x: 26, bottom: 16, height: 31 },
+              spot: { x: 26, bottom: 16, height: 28 },
             },
           ],
           cues: [{ at: 0, cue: "flame", volume: 0.6 }],
@@ -127,7 +127,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.copiesDont",
               left: 4,
               right: 58,
-              top: 15,
+              top: 18,
               at: 800,
             },
             {
@@ -135,7 +135,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.thatsYou",
               left: 4,
               right: 58,
-              top: 29,
+              top: 32,
               at: 2200,
             },
           ],
@@ -231,7 +231,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           props: [
             {
               picture: "gardens-eight-arms",
-              spot: { x: 53, bottom: 69.5, height: 22 },
+              spot: { x: 62, bottom: 41, height: 26 },
             },
             {
               picture: "gardens-rail",
@@ -246,7 +246,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               mood: "happy",
               noShadow: true,
-              spot: { x: 53, bottom: 69.5, height: 17 },
+              spot: { x: 62, bottom: 41, height: 20 },
             },
             {
               who: "inkpurr",
@@ -277,9 +277,9 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               who: "shadopus",
               line: "story.ch3.note.witnesses",
-              left: 65,
-              right: 2,
-              top: 21,
+              left: 36,
+              right: 4,
+              top: 20,
               at: 1400,
             },
           ],

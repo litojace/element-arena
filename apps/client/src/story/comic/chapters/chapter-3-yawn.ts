@@ -132,8 +132,8 @@ export const CHAPTER_3_YAWN: Comic = {
               // Last of all.
               ...drowsy("you", "down", 4800, {
                 x: 55,
-                bottom: 10,
-                height: 38,
+                bottom: 12,
+                height: 37,
               }),
               tag: true,
             },

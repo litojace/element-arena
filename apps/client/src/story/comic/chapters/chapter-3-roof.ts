@@ -61,7 +61,7 @@ export const CHAPTER_3_ROOF: Comic = {
           ms: 5000,
           camera: {
             from: { x: 0, y: 0, zoom: 1 },
-            to: { x: 1, y: 4, zoom: 1.1 },
+            to: { x: 1, y: 2.5, zoom: 1.08 },
             ms: 5000,
           },
           props: ROOF,
