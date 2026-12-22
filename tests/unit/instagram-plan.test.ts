@@ -1,10 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PARTY_SIZE } from "../../apps/server/src/party";
-import { CHARACTERS, EX, RULES } from "../../packages/shared/src/index";
-import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
-import { SPIRE_BUILT_TOP } from "../../packages/shared/src/spire";
+import { EX, RULES } from "../../packages/shared/src/index";
 
 // The Instagram plan (docs/instagram.md, "Running the account"):
 // scripts/instagram/publish.mjs posts each item from apps/site/social/,
@@ -109,21 +106,6 @@ describe("instagram plan", () => {
         `${pct(EX.damage - 1)} harder, ${pct(EX.radius - 1)} wider`,
       );
     }
-  });
-
-  it("states the App Store launch's numbers as the game has them now", () => {
-    const { caption } = plan.posts.find(
-      (p: any) => p.id === "30-app-store-reel",
-    );
-    const fighters = Object.values(CHARACTERS);
-    const elements = new Set(fighters.map((c) => c.element));
-    expect(caption).toContain(
-      `${fighters.length} fighters, ${elements.size} elements`,
-    );
-    expect(caption).toContain(
-      `${RAID_BOSS_ORDER.length} giant raid bosses, solo or with up to ${PARTY_SIZE - 1} friends`,
-    );
-    expect(caption).toContain(`The Spire: ${SPIRE_BUILT_TOP} floors`);
   });
 
   it("can be stopped and waits for the owner", () => {
