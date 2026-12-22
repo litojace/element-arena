@@ -1,15 +1,27 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { storyC5 as en } from "../../apps/client/src/i18n/areas/story/c5-en";
+import es from "../../apps/client/src/i18n/areas/story/c5-es";
+import ja from "../../apps/client/src/i18n/areas/story/c5-ja";
+import ko from "../../apps/client/src/i18n/areas/story/c5-ko";
+import vi from "../../apps/client/src/i18n/areas/story/c5-vi";
+import zh from "../../apps/client/src/i18n/areas/story/c5-zh-Hans";
 import { GRAY_IS_A_COLOR as G } from "../../packages/shared/src/story/gray-is-a-color";
 import {
   createRoom,
-  exposeBattleGame,
   openHub,
   openPlayPanel,
   pushUntilBattle,
   snap,
 } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
+import {
+  type Made,
+  countTextures,
+  instrument,
+  label,
+  ownFile,
+} from "./made-in-fight";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets } from "./ui-measure";
 
@@ -19,7 +31,7 @@ import { ISLAND, setInsets } from "./ui-measure";
  * story-keeper-demo.ts): the bar reads SHINING and counts panes, the green
  * arrow points at your ring until you stand in it, the light runs to the
  * glass, the Glare's eye opens clear of the window and of you, and the
- * seventh pane ends it.
+ * seventh pane ends it. Nothing is made or fetched while it runs.
  */
 const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -27,18 +39,20 @@ const SIZES = [
   { name: "852x393", width: 852, height: 393, phone: true, island: true },
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
-const READS: Record<string, { bar: string; opens: string; dims: string }> = {
-  es: {
-    bar: "BRILLANDO",
-    opens: "No quiere apagarse. Lleva su luz al vitral.",
-    dims: "Prismell baja la luz.",
-  },
-  vi: {
-    bar: "ĐANG CHÓI",
-    opens: "Nó không chịu dịu. Mang ánh sáng của nó tới tấm kính.",
-    dims: "Prismell dịu lại.",
-  },
+const WORDS: Record<Locale, Partial<Record<keyof typeof en, string>>> = {
+  en,
+  es,
+  vi,
+  "zh-Hans": zh,
+  ja,
+  ko,
 };
+/** What the bar and the callout say in a language. */
+const READS = (lang: Locale) => ({
+  bar: WORDS[lang]["story.keeper.shining"]!.split("·")[1]!.trim(),
+  opens: WORDS[lang]["story.line.c5WontDim"]!,
+  dims: WORDS[lang]["story.line.c5Dims"]!,
+});
 /** Out of your ring, south of it. */
 const AWAY = { x: 960, y: 690 };
 
@@ -48,7 +62,7 @@ async function openPhase(
   lang: Locale,
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
-  await exposeBattleGame(page, "__keeperGame");
+  await instrument(page, "__keeperGame");
   const errors = await openHub(page);
   await page.evaluate(() => {
     const w = window as any;
@@ -162,10 +176,15 @@ const reads = (page: Page) =>
     [G.glass, G.ring] as const,
   );
 
-/** Every size in the two longest languages, and once on Low with Reduce motion on. */
-const RUNS = (["es", "vi"] as const).flatMap((lang) => [
-  ...SIZES.map((size) => ({ lang, size, calm: false })),
-  ...(lang === "vi" ? [{ lang, size: SIZES[0], calm: true }] : []),
+/**
+ * Every size in the two longest languages, the smallest in the others, and
+ * once on Low with Reduce motion on.
+ */
+const RUNS = (Object.keys(WORDS) as Locale[]).flatMap((lang) => [
+  ...(lang === "es" || lang === "vi" ? SIZES : SIZES.slice(0, 1)).map(
+    (size) => ({ lang, size, calm: false }),
+  ),
+  ...(lang === "vi" ? [{ lang, size: SIZES[0]!, calm: true }] : []),
 ]);
 for (const { lang, size, calm } of RUNS) {
   const name = `${lang}-${size.name}${calm ? "-calm" : ""}`;
@@ -190,9 +209,9 @@ for (const { lang, size, calm } of RUNS) {
       // It waits for you, and the arrow says where.
       await play(page, "never", 4, AWAY);
       let r = await reads(page);
-      expect(r.title).toContain(READS[lang]!.bar);
+      expect(r.title).toContain(READS(lang).bar);
       expect(r).toMatchObject({
-        cue: READS[lang]!.opens,
+        cue: READS(lang).opens,
         cueCut: false,
         count: "0/7",
         arrow: true,
@@ -200,6 +219,8 @@ for (const { lang, size, calm } of RUNS) {
       await expectMarksWhole(page, shot("waits"));
       await expectNoFontFallback(page, shot("waits"), { root: "#raid-hud" });
       await snap(page, info, shot("waits"));
+      // From here to its end the phase makes and fetches nothing.
+      await countTextures(page, "__keeperGame");
       // The light on the glass: panes fill.
       await play(page, "never", 1.9);
       // The room holds still here; a slow renderer's HUD gets there later.
@@ -219,7 +240,15 @@ for (const { lang, size, calm } of RUNS) {
       expect(await reads(page)).toMatchObject({ count: "7/7" });
       await snap(page, info, shot("rainbow"));
       await play(page, "over", 4);
-      expect((await reads(page)).cue).toBe(READS[lang]!.dims);
+      expect((await reads(page)).cue).toBe(READS(lang).dims);
+      const made = await page.evaluate(() => (window as any).__made as Made);
+      expect(
+        made.textures.filter((k) => !label(k)),
+        `textures made in the phase (${made.from.join(" | ")})`,
+      ).toEqual([]);
+      expect(made.reads, "canvas read-backs in the phase").toEqual([]);
+      expect(made.fetched.filter(ownFile), "files fetched").toEqual([]);
+      expect(made.decodes, "audio decoded in the phase").toBe(0);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

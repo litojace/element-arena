@@ -109,6 +109,23 @@ describe("the sunburst window of Gray Is a Color", () => {
     expect(SEVEN_GRAYS).toHaveLength(G.panes);
   });
 
+  it("keeps a drained pane apart from an unlit one, in gray scale", () => {
+    const luma = (c: number) =>
+      0.299 * (c >> 16) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255);
+    const mean = (frame: Triangle[]) =>
+      frame.reduce((sum, t) => sum + luma(t.color), 0) / frame.length;
+    for (let i = 0; i < G.panes; i++) {
+      const one = all(0);
+      one[i] = 1;
+      const drained = drawn(one, 1, 1).triangles;
+      const unlit = dark.filter((t, k) => t.color !== drained[k]!.color);
+      expect(
+        mean(changed(drained, dark)) - mean(unlit),
+        `pane ${i + 1}`,
+      ).toBeGreaterThan(45);
+    }
+  });
+
   it("stays light enough to draw every frame, and under the boss bar", () => {
     expect(dark.length).toBeLessThan(900);
     const top = Math.min(
