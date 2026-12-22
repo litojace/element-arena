@@ -1,0 +1,164 @@
+# Chapters 2 to 4: the new Vietnamese lines
+
+Only lines the game does not have yet, in play order, copied from the
+`chapter-N-words.txt` files. The tables `chapter-N-vi.md` also show the lines
+that are in the game now, old beside new.
+
+## Chapter 2
+
+- **Captain Barnacle:** Nhưng tuần này, thủy triều cứ cáu là lên. Mà nó thì cáu suốt.
+- **Tidefin:** Tidelotl là Thú Giữ Nốt ở đây. Bạn ấy giữ nốt của vùng này: nốt RÊ.
+- **Tidefin:** Bạn ấy dỗi là cả biển dỗi theo. Tuần này bạn ấy còn tự phong làm vua.
+- **Tidefin:** Bạn muốn đi cùng hả? Vậy phải theo kịp mình đã.
+- **Glacelle:** Chào bạn. Mình là Glacelle. Kia là Tidefin. Lúc nào cũng vậy đó.
+- **Coral:** Ngọc của cô! Cô đem phơi, vậy mà tụi Echo lấy ra chơi bắn bi!
+- **Coral:** Đủ hết, không thiếu viên nào! Con đúng là báu vật. Ở lại uống trà với cô.
+- **Tidefin:** Với lại mình đâu có té. Mình nhường con sóng thôi.
+- **Glacelle:** Nước lại lên rồi. Có mấy đứa Echo đang cưỡi sóng kìa.
+- **Captain Barnacle:** Hai đứa kia không có tên trong đội thủy thủ. Nhóc mời xuống giùm ta nhé?
+- **Bosun:** Nóc nhà trống rồi, thưa thuyền trưởng! …Mà tàu vẫn còn ở trên.
+- **Captain Barnacle:** Cứ để đó. Khi nào thủy triều vui lại, nó sẽ đưa tàu xuống.
+- **Glacelle:** Mình làm ra nó, nên mình trượt trước.
+- **Puddle:** Không được! Ai thắng trận giao lưu thì được trượt trước! Luật là vậy!
+- **Glacelle:** …Chấp nhận được.
+- **Glacelle:** Trận hay đó. Mình trượt chung đi. Đừng nói Puddle nha.
+- **Tidefin:** Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.”
+- **Tidefin:** Có hai đứa Echo trong bụi sậy. Chắc trận giao lưu tự tìm tới rồi.
+- **Mossloth:** Nhắn với Terradon là mình có tới… Cuối cùng cũng tới.
+- **Glacelle:** Đó là mặt mình. Gắn trên một đứa rất bất lịch sự.
+- **Glacelle:** Nó đứng cạnh Tidelotl lâu quá nên học được chiêu bong bóng luôn.
+- **Tidefin:** Còn đứa kia là mình. Nhưng mình nhanh hơn. Coi nè.
+- **Tidefin:** …Rồi. Giúp mình một tay được không?
+- **Tidefin:** Xong một đứa.
+- **Tidefin:** …Giờ thành hai đứa.
+- **Tidelotl:** ĐỨNG LẠI! …Chưa được. ĐỨNG LẠI! …Trầm hơn. ĐỨNG LẠI.
+- **Tidefin:** …Bạn ấy đang tập kìa.
+- **Glacelle:** Không ai được cười.
+- **Tidelotl:** Giờ không ai giao lưu nữa. Vậy mà biển của trẫm vẫn rung.
+- **Tidelotl:** Vậy là không phải tại các ngươi. …Lệnh hoàng gia: xin lỗi.
+- **Glacelle:** Vậy cái gì làm Tiếng Ngân rung lên?
+- **Tidefin:** Người làm vườn nào?
+- **Glacelle:** Ngay bên kia có mấy khu vườn mà.
+- **Tidefin:** Có vườn thì có người làm vườn. Dễ mà. Mình qua hỏi.
+- **Glacelle:** Hai bạn đi đi. Phải có người ở lại làm cho Tidelotl cái cầu trượt dài hơn.
+- **Tidelotl:** Lệnh hoàng gia: PHẢI QUAY LẠI! …Làm ơn đi mà.
+- **card:** Theo kịp Tidefin, không thì bạn ấy đi một mình.
+- **card:** Gom ngọc cho cô Coral trước khi nước cuốn đi. Và trước tụi Echo.
+- **card:** Tàu của thuyền trưởng Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.
+- **card:** Tụi Echo cưỡi sóng ập tới. Mọi thứ đều nhanh hơn.
+- **card:** Ai thắng thì được trượt trước. Mà Glacelle cũng muốn trượt trước.
+- **card:** Mossloth trễ hẹn một trận giao lưu. Trễ lắm rồi. Giúp bạn ấy có mặt đi.
+- **card:** Tidefin bị kẹt rồi. Chọc vỡ mấy bong bóng đang nhắm vào bạn ấy.
+- **card:** Nhà vua muốn mọi người đi hết. Vào hỏi xem vì sao.
+- **Notebook:** Tidelotl dâng nước đuổi mọi người, vì ai rồi cũng bỏ đi. Cả nhóm đã ở lại.
+- **Notebook:** Tiếng Ngân rung không phải do biển. Một tờ giấy cũ dặn: hỏi người làm vườn.
+
+## Chapter 3
+
+- **Duskveil:** Thôi được. Bạn còn đáng sợ hơn mình. Mình là Duskveil. Chào bạn.
+- **Duskveil:** Đó là Inkpurr, Thú Giữ Nốt ở đây. Hồi trước chỉ có đúng một con mèo.
+- **Duskveil:** Giờ Inkpurr tạo ra cả đống bản sao. Tìm được Inkpurr thật thì đèn sẽ sáng lại.
+- **Shadopus:** Mình là Shadopus. Tám tay, không nhân chứng.
+- **Duskveil:** Phù. Mình lại là mình rồi. Đi sát đèn của mình nha. Trong này ai cũng lạc hết.
+- **Shadopus:** Chính cái mê cung cũng bị lạc luôn mà.
+- **Shadopus:** Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân?
+- **Bramble:** Mình cũng là người làm vườn mà! Mình tỉa bụi cây. Đa số là hình mèo.
+- **Bramble:** Sửa Tiếng Ngân? Xe cút kít mình còn sửa không xong. Chắc là người làm vườn già.
+- **Bramble:** Người đó trồng cây xong là quên mất mình trồng ở đâu.
+- **Bramble:** Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy hết nhớ con nào là con cưng.
+- **Shadopus:** Inkpurr thật sẽ không cười toe toét đâu. Cứ tìm đứa không cười.
+- **Wick:** Mình mồi đèn từ bếp lửa được. Mà tụi Echo mê cửa sổ sáng đèn lắm.
+- **Wick:** Mình thắp đèn đâu phải để thấy đường. Để ai đi lạc còn tìm được mình.
+- **Duskveil:** …Ra là vậy.
+- **Shadopus:** Không có. Đứa nào cũng cười toe toét. Không sót đứa nào.
+- **Shadopus:** Mình quen một bạn cú biết hết mọi chuyện. Chỉ là bạn ấy không chịu nói.
+- **Duskveil:** Mystowl! Inkpurr thật là đứa nào? Với lại, người làm vườn là ai?
+- **Old Plum:** Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa.
+- **Mystowl:** Mình mời hai bạn đó ra ngoài đi. Nhẹ nhàng thôi. Không dùng tuyệt chiêu.
+- **Mystowl:** Yên tĩnh dễ chịu ghê. Vậy gợi ý một chút: đem theo đèn, xem ai có bóng.
+- **Shadopus:** Nó muốn giao lưu một trận. Đương nhiên rồi. Nó là bạn mà.
+- **Shadopus:** Rồi, gắn lại rồi. …Hơi lệch một chút. Hợp với bạn đó.
+- **Duskveil:** Bạn sợ mình một lần được không? Một lần thôi? Sợ cho đàng hoàng?
+- **lettering:** HÙ!
+- **your reply:** ÁÁÁÁ!
+- **your reply:** …Á?
+- **Duskveil:** …Bạn tốt bụng ghê. Mà diễn dở ghê.
+- **Duskveil:** …Echo đó giống hệt mình. Mà nó đáng sợ THẬT. Sao nó làm được vậy?
+- **Shadopus:** Nó ở trong bóng tối của Inkpurr lâu quá nên mọc ra cả tay.
+- **Shadopus:** Với lại, hù xong nó không bao giờ hỏi có sợ không.
+- **Duskveil:** Đứng ở mấy ô sáng nha. Để mình cầm đèn.
+- **Duskveil:** Mình cầm đèn suốt từ đầu tới cuối. Không hù ai một tiếng nào luôn.
+- **Shadopus:** Mình thấy hết. Bằng tất cả mắt của mình.
+- **Inkpurr:** tiếng ngân lệch đi, rồi viền của ta nhòe ra.
+- **Inkpurr:** nên ta làm một ta dự phòng. rồi làm thêm. rồi ta đếm không nổi nữa.
+- **Inkpurr:** ta tắt đèn để không ai thấy. rồi chính ta cũng không thấy ta đâu nữa.
+- **Shadopus:** Vậy cái gì làm Tiếng Ngân lệch? Chỗ nào bạn cũng có mắt mà.
+- **copy:** Bọn ta tìm rồi. Tìm khắp nơi.
+- **Tidefin:** Mình đợi. Đợi SUỐT luôn. Có ai thấy không?
+- **Shadopus:** Mình thấy. Mình là cái mái chèo còn lại.
+- **Tidefin:** …Vậy có tìm được người làm vườn không?
+- **Duskveil:** Có một người làm vườn. Không phải người mình tìm. Mà mấy con mèo đẹp lắm.
+- **Mystowl:** …À. Bạn đây rồi.
+- **card:** Duskveil muốn hù bạn. Cho bạn ấy thử đi.
+- **card:** Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.
+- **card:** Canh cửa sổ trong lúc Wick thắp đèn.
+- **card:** Trốn trên mái nhà cùng Shadopus. Tìm đứa không cười.
+- **card:** Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi.
+- **card:** Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu.
+- **card:** Đứa Echo này giống hệt Duskveil. Mà nó đáng sợ thật.
+- **card:** Mấy chục con mèo. Một cái bóng. Nhớ đem đèn.
+- **Notebook:** Inkpurr trốn giữa đám bản sao tới mức lạc mất chính mình. Giờ đã tìm lại được.
+- **Notebook:** Có thứ còn trốn giỏi hơn nữa. Và Mystowl biết nhiều hơn những gì đã nói.
+
+## Chapter 4
+
+- **Astrabun:** Kia là Skye. Skye vừa ngủ vừa lái. Bay ngang qua thì vớt bạn lên luôn.
+- **the logbook:** Ai cũng ngủ… Mình vẫn bay… Hạ cánh êm…
+- **Auralynx:** Mình là Auralynx. Mình không ngủ, mình đang thiền. Thiền ồn hơn bạn tưởng đó.
+- **Auralynx:** Đó là Thú Giữ Nốt ở đây. Bạn ấy không dậy thì không ai dậy được. Lên gọi đi.
+- **Astrabun:** Mình biết đường lên! Sao mình cứ nhảy hoài hả? Chuyện dài lắm.
+- **Zest:** …mạnh nhất… khắp bầu trời…
+- **Mystowl:** Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua.
+- **Astrabun:** Bụp! Zest thắng rồi. Trong mơ thôi. Nhìn bạn ấy cười kìa.
+- **Lotus:** …nhìn nè… mình cao hơn cả cái tháp…
+- **Astrabun:** Giấc mơ của em nhỏ đó. Trong đó ai cũng khổng lồ. Vào thôi!
+- **Astrabun:** Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó.
+- **Dew:** Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha?
+- **Dew:** Đủ năm cái rồi! Cái này là giấc mơ của mình nè. Mơ thấy cái lưới to hơn.
+- **the Echo:** Mình thấy trước một ngôi sao. Rơi trúng bạn. Ba giây nữa.
+- **Astrabun:** Mystowl lúc tỉnh là như vậy đó hả?
+- **Astrabun:** Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!
+- **Astrabun:** Mình để quên cái chày kia ở trên đó.
+- **your reply:** Người làm vườn là ai?
+- **your reply:** Bạn thấy gì trong tách trà vậy?
+- **Mystowl:** …Khò.
+- **your reply:** Bạn đâu có ngủ.
+- **Mystowl:** …Nói ra thì bạn sẽ làm sai. Mình thấy trước rồi.
+- **Astrabun:** Mình hứa sẽ kể mà. Vậy nè. Nhà mình đó. Ở trên kia.
+- **Astrabun:** Ngồi yên là mình nhớ nhà. Nên mình không ngồi yên.
+- **Astrabun:** Nhưng muốn làm mochi thì phải có người chịu ngồi yên.
+- **Astrabun:** Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.
+- **Snoozaku:** …không dậy được… ta mà dậy… là chúng thoát ra hết…
+- **Mystowl:** Mình mà dẫn thì lộ hết cái kết. Còn Astrabun đâu biết đi thẳng.
+- **Mystowl:** Còn bạn thì cứ thế mà đi tới. Phiền ghê. Mà vậy mới hay.
+- **Snoozaku:** Ác mộng thoát ra hết rồi. Mà chúng nhỏ xíu. Tại ta sợ nên chúng mới to.
+- **Wombolder:** Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên.
+- **caption:** Ở khu vườn, Duskveil hù cho xong tiếng “Hù”. Chẳng còn ai ở đó.
+- **Wombolder:** Bác Cragmuff nói không phải tại ngọn núi.
+- **Tidefin:** Tidelotl nói không phải tại biển.
+- **Mystowl:** Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo.
+- **Snoozaku:** Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất.
+- **Wombolder:** Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.
+- **Tidefin:** Mystowl? Bạn cũng đi chứ?
+- **Mystowl:** …Mình sẽ đi. Cũng nên có người đi.
+- **Wombolder:** …Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy?
+- **card:** Astrabun biết đường lên. Nhưng phải bắt được bạn ấy trước đã.
+- **card:** Giấc mơ của Zest nằm chắn trên cầu. Đi xuyên qua nó.
+- **card:** Một em nhỏ đang mơ rất to. Đường đi xuyên qua giấc mơ đó luôn.
+- **card:** Năm giấc mơ đẹp rơi khỏi mây rồi. Mang về nha.
+- **card:** Mystowl này tỉnh như sáo, và đang thả sao xuống đầu bạn.
+- **card:** Mystowl biết bạn sắp làm gì. Vậy thì làm khác đi.
+- **card:** Đừng để ác mộng đụng vào mochi. Suốt cả đêm.
+- **card:** Đi xuyên giấc mơ của Snoozaku. Dẫn bạn bè theo. Nhớ giữ đồ ăn.
+- **Notebook:** Bốn Thú Giữ Nốt đều nói “không phải tại ta”. Vậy là do một thứ khác.
+- **Notebook:** Cả nhóm gọi nó là nốt sai, và sẽ đi tìm nó. Còn Mystowl thì im lặng.
