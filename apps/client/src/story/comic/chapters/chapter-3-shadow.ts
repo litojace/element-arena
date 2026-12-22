@@ -126,6 +126,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               who: "inkpurr",
               line: "story.ch3.shadow.whichWasI",
+              voice: "whisper",
               left: 14,
               right: 50,
               top: 24,

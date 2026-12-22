@@ -36,6 +36,20 @@ export const cameraOf = (panel: ComicPanel) => panel.camera ?? DEFAULT_CAMERA;
 export const shotCovers = (s: CameraShot) =>
   s.zoom >= 1 + (2 * Math.max(Math.abs(s.x), Math.abs(s.y))) / 100 - 1e-9;
 
+/**
+ * Where a point of the picture (px from the panel's top left, before the
+ * camera) shows on a panel of `width` by `height` px at `shot`: the camera
+ * zooms about the panel's middle, then slides (story.css, .sc-shot).
+ */
+export const throughCamera = (
+  point: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+  shot: CameraShot,
+) => ({
+  x: width / 2 + (point.x - width / 2) * shot.zoom + (shot.x / 100) * width,
+  y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
+});
+
 /** Ease out: quick start, gentle landing. */
 export const easeOut = (k: number) =>
   1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
@@ -84,7 +98,7 @@ export function motionEnds(panel: ComicPanel) {
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
+  for (const b of panel.bubbles ?? []) ends.push((b.until ?? b.at ?? 0) + 340);
   if (panel.caption) ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);

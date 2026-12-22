@@ -340,10 +340,10 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               who: "inkpurrCopy",
               pose: "victory",
-              facing: "left",
+              facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 47.5, bottom: 53, height: 17 },
+              spot: { x: 20, bottom: 53, height: 17 },
             },
             {
               who: "you",

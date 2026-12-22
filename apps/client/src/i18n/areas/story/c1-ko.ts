@@ -204,5 +204,6 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff가 털썩 앉는다.",
   "story.line.terradonBlocks": "Terradon: 음. 맡겨라.",
   "story.line.wombolderRams": "Wombolder: 기둥! 내 거!",
+  "story.rule.noUltimate.c1": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
 };
 export default lines;

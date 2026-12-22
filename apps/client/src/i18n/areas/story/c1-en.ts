@@ -216,4 +216,6 @@ export const storyC1 = {
   "story.line.sitsDown": "Cragmuff sits down.",
   "story.line.terradonBlocks": "Terradon: Mm. Got it.",
   "story.line.wombolderRams": "Wombolder: That pillar's mine!",
+  "story.rule.noUltimate.c1":
+    "No ultimates here. Shh, don't wake the mountain.",
 };

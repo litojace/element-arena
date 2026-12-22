@@ -205,5 +205,7 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff ngồi xuống.",
   "story.line.terradonBlocks": "Terradon: Ừm. Để ta.",
   "story.line.wombolderRams": "Wombolder: Cột! Của tui!",
+  "story.rule.noUltimate.c1":
+    "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
 };
 export default lines;

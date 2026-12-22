@@ -12,7 +12,8 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
-import { girthOf, shadowAside, speakerTag } from "./cast";
+import { bubblesLayer } from "./bubbles/panel-bubbles";
+import { faceOf, girthOf, isFaceless, shadowAside } from "./cast";
 import { t } from "../../i18n";
 import { alphaAt, arrivesAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
@@ -22,12 +23,7 @@ import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { el, placedFigure } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
-import type {
-  ComicActor,
-  ComicBubble,
-  ComicPanel,
-  ComicSound,
-} from "./comic-types";
+import type { ComicActor, ComicPanel, ComicSound } from "./comic-types";
 
 /** What a panel needs from the opened comic: each actor's painted pose. */
 export interface PanelCast {
@@ -67,6 +63,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
+    const face = faceOf(a.who, a.facing);
+    if (face) figure.dataset.face = JSON.stringify(face);
+    if (isFaceless(a.who)) figure.dataset.faceless = "";
     figure.dataset.pose = a.pose;
     figure.style.opacity = String(alphaAt(a, Infinity));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
@@ -106,71 +105,6 @@ function sound(s: ComicSound) {
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
-}
-
-/**
- * A bubble in the area its data gives it (left, right, top), pointing at
- * `to`, the x in percent of the panel of its `speaker` (its place among the
- * panel's actors; under 0: it isn't there). comic-bubbles.ts fits it
- * to its words once it is on the page. One that `follows` the bubble before
- * it (the same speaker) leaves the name to the first; one that the next
- * follows, at `nextAt` ms, gives up its tail to it then.
- */
-function bubble(
-  b: ComicBubble,
-  to: number,
-  speaker: number,
-  index: number,
-  follows: boolean,
-  nextAt: number | undefined,
-) {
-  const slot = el("div", "sc-bubble-slot", {
-    left: `${b.left}%`,
-    right: `${b.right}%`,
-    top: `${b.top}%`,
-  });
-  const tag = speakerTag(b.who);
-  const node = el("p", "sc-bubble", {
-    "--at": `${b.at ?? 0}ms`,
-    "--el": `var(--el-${tag.element})`,
-  });
-  if (!follows) {
-    const who = el("b", "sc-who");
-    who.textContent = tag.name;
-    node.append(who);
-  }
-  const words = el("span", "sc-words");
-  words.textContent = t(b.line);
-  node.append(words);
-  node.dataset.line = b.line;
-  node.dataset.to = String(to);
-  node.dataset.who = b.who;
-  if (speaker >= 0) node.dataset.actor = String(speaker);
-  node.dataset.index = String(index);
-  node.classList.toggle("is-follow", follows);
-  if (nextAt !== undefined) {
-    node.classList.add("is-followed");
-    node.style.setProperty("--next-at", `${nextAt}ms`);
-  }
-  slot.append(node);
-  return slot;
-}
-
-/** Which of the panel's actors says a bubble; under 0: none of them. */
-const speakerOf = (panel: ComicPanel, b: ComicBubble) =>
-  b.from ?? panel.actors.findIndex((a) => a.who === b.who);
-
-/** Whether two bubbles in a row are one speaker's, and so joined. */
-const sameSpeaker = (a: ComicBubble | undefined, b: ComicBubble) =>
-  a?.who === b.who && a.from === b.from;
-
-/**
- * Where a bubble's tail points: its speaker's x in the panel, or the
- * middle of its area when the speaker isn't in the panel.
- */
-function speakerX(panel: ComicPanel, b: ComicBubble) {
-  const speaker = panel.actors[speakerOf(panel, b)];
-  return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
 }
 
 /**
@@ -241,20 +175,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) figure.append(sound(s));
-  (panel.bubbles ?? []).forEach((b, i, all) => {
-    // Two in a row by one speaker are joined (comic-bubbles.ts).
-    const follows = sameSpeaker(all[i - 1], b);
-    const next = sameSpeaker(all[i + 1], b) ? all[i + 1] : undefined;
-    const nextAt = next && (next.at ?? 0);
-    const by = speakerOf(panel, b);
-    figure.append(bubble(b, speakerX(panel, b), by, i, follows, nextAt));
-    if (follows) {
-      const link = el("span", "sc-bubble-link", { "--at": `${b.at ?? 0}ms` });
-      link.dataset.join = `${i - 1},${i}`;
-      link.setAttribute("aria-hidden", "true");
-      figure.append(link);
-    }
-  });
+  figure.append(...bubblesLayer(panel.bubbles));
   if (panel.caption) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
