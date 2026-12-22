@@ -56,6 +56,12 @@ export function staffLampSpot(k: Kit): [number, number] {
   const y = k.T - 28;
   return [pastNewHead(k, k.C - k.side * 58, y, -k.side, 8), y];
 }
+/** Where Halcyra's vane turns: behind the head in profile. */
+export function vaneSpot(k: Kit): [number, number] {
+  if (!k.side) return [k.C + (k.back ? -40 : 56), k.T - 14];
+  const y = k.T - 16;
+  return [pastNewHead(k, k.C - k.side * 46, y, -k.side, 11), y];
+}
 /** Terradon's stone circlet, its ends at the skull's edges. */
 export function stoneCirclet(k: Kit) {
   const half = k.side ? 28 : k.back ? 36 : 38;
@@ -1233,9 +1239,7 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     // Over its left shoulder: viewer's right from the front, left from behind.
     const mast = (x: number, y: number) =>
       k.line(`M${x} ${y + 12}V${y + 30}`, "#5a6a8a", 2.4) + rotor(x, y);
-    if (k.back) k.put("flame", mast(k.C - 40, k.T - 14));
-    else if (k.side) k.put("flame", mast(k.C - k.side * 46, k.T - 16));
-    else k.put("flame", mast(k.C + 56, k.T - 14));
+    k.put("flame", mast(...vaneSpot(k)));
   },
   // Dawn Defender: a crown of sun rays worn round the head, lit ray by ray,
   // and a sunrise on the plate. Being a band round the head it reads the

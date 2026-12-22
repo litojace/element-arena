@@ -1,4 +1,4 @@
-import { tiedRound } from "./head-stretch";
+import { strapEnd, tiedRound } from "./head-stretch";
 import { epicBackCut, sewnOnEpicBack } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
@@ -236,13 +236,17 @@ export function onPole(k: Kit, item: (x: number, y: number) => string) {
  * ending at the head's edge rather than past it; across the back of the head
  * from behind, with a small buckle.
  */
-export function headStrap(k: Kit, y: number, color: string, sw: number, front: string) {
-  const d = k.back
-    ? `M${k.hx - 44} ${y + 6}Q${k.hx} ${y + 12} ${k.hx + 44} ${y + 6}`
-    : k.side
-      ? `M${k.hx + k.side * 8} ${y - 2}Q${k.hx - k.side * 14} ${y - 6} ${k.hx - k.side * 30} ${y + 8}`
-      : front;
-  return k.line(d, color, sw) + (k.back ? k.rect(k.hx - 3.5, y + 6.5, 7, 5, 1.2, "#8a8f9c", k.ink, 0.6) : "");
+export function headStrap(k: Kit, y: number, color: string, sw: number, front?: { half: number; ends: number; middle: number }) {
+  if (k.side) {
+    const start = k.hx + k.side * 8,
+      behind = strapEnd(k, y + 8, k.hx - k.side * 30);
+    return k.line(`M${start} ${y - 2}Q${(start + behind) / 2 - k.side * 3} ${y - 6} ${behind} ${y + 8}`, color, sw);
+  }
+  const { half, ends, middle } = k.back || !front ? { half: 44, ends: 6, middle: 12 } : front;
+  const buckle = k.back ? k.rect(k.hx - 3.5, y + 6.5, 7, 5, 1.2, "#8a8f9c", k.ink, 0.6) : "";
+  return tiedRound(k, y + ends, [k.hx - half, k.hx + half]).fit(
+    k.line(`M${k.hx - half} ${y + ends}Q${k.hx} ${y + middle} ${k.hx + half} ${y + ends}`, color, sw) + buckle,
+  );
 }
 /**
  * A brimmed hat, worn: its crown and brim sit on the head's own outline in

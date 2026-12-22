@@ -33,7 +33,7 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
         k.lume("pulse", k.path(`M${px - 3.4} ${k.T + 15}l1.8 -3.6h3.2l1.8 3.6q0 1 -1 1h-4.8q-1 0 -1 -1Z`, "#7dff8a", "none") + k.circle(px + 0.5, k.T + 9, 0.9, "#b6ff4f", "none", 0), 0, "#7dff8a"));
     }
     const y = k.ht + 20;
-    const strap = headStrap(k, y, "#2a2a36", 2.4, `M${k.hx - 44} ${y + 6}Q${k.hx} ${y - 6} ${k.hx + 44} ${y + 6}`);
+    const strap = headStrap(k, y, "#2a2a36", 2.4, { half: 44, ends: 6, middle: -6 });
     if (k.back) k.put("flame", strap);
     else {
       const xs = k.side ? [k.hx + k.side * 16] : [k.hx - 16, k.hx + 16];

@@ -1,4 +1,4 @@
-import { FACE } from "../creature-scale";
+import { FACE } from "../art/creature-scale";
 import { NEAR, onStem } from "../champion-redesign/lumoth-antennae";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Kit } from "./modern-designs";

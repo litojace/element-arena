@@ -11,7 +11,7 @@ import {
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
-import { FACE, FRAME } from "./creature-scale";
+import { FACE, FRAME } from "./art/creature-scale";
 import { layPattern } from "./art/pattern-over";
 import {
   creaturePalette,

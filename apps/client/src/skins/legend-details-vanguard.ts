@@ -12,6 +12,7 @@ import {
   riptideVisor,
   staffLampSpot,
   stoneCirclet,
+  vaneSpot,
   VANGUARD_LOOK,
 } from "./modern-vanguard";
 import { bandFront, skullTop, wrapBandLine } from "./head-fit";
@@ -926,17 +927,11 @@ const DETAILS: Details = {
         GOLD,
         1.1,
       ) + k.path(k.star(x, k.T + 2.5, 1.8, 5), "#ffffff", "none");
-    if (k.back) k.put("flame", rotor(k.C - 40, k.T - 14));
+    if (k.back) k.put("flame", rotor(...vaneSpot(k)));
     else if (k.side)
-      k.put(
-        "flame",
-        rotor(k.C - k.side * 46, k.T - 16) + fringe(k.C - k.side * 2),
-      );
+      k.put("flame", rotor(...vaneSpot(k)) + fringe(k.C - k.side * 2));
     else
-      k.put(
-        "flame",
-        rotor(k.C + 56, k.T - 14) + fringe(k.L + 5) + fringe(k.R - 5),
-      );
+      k.put("flame", rotor(...vaneSpot(k)) + fringe(k.L + 5) + fringe(k.R - 5));
   },
   // Dawn Defender: the sun crown's band engraved and set with rubies
   // between its rays, a light ridge down each ray, and a sunburst round

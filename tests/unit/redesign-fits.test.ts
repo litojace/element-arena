@@ -162,6 +162,17 @@ describe("skins on a redesigned champion", () => {
       expect(wings(`mystowl-${skin}`), skin).not.toMatch(parted);
   });
 
+  it("part Halcyra's wings from behind over a costume, not under a hat alone", () => {
+    polish("halcyra");
+    const wings = (skin: string) =>
+      creatureLayers("halcyra", "up", "test", { skin }).layers.wings;
+    const parted = /translate\(-9 0\)/;
+    for (const skin of ["hero-squad", "nova-vanguard", "grand-prix"])
+      expect(wings(`halcyra-${skin}`), skin).toMatch(parted);
+    for (const skin of ["fletcher", "sunset"])
+      expect(wings(`halcyra-${skin}`), skin).not.toMatch(parted);
+  });
+
   it("float a halo clear above Lumoth's new fluff", () => {
     expect(haloHeight("lumoth", 36)).toBe(36);
     polish("lumoth");

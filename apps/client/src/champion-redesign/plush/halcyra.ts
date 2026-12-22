@@ -3,6 +3,7 @@ import {
   definitions,
   dot,
   flat,
+  group,
   line,
   mirroredPath,
   mirroredStrokes,
@@ -332,6 +333,9 @@ export const halcyraPolished: Redesign = {
     });
     const toe = (mix: number) => mixHex(t.chest, "#a8401c", mix * 1.4);
     const bare = replaced.includes("flame");
+    // Over a costume (which takes the scarf off: SkinArt.replaces) the wings
+    // hang further apart behind, so the garment shows between them.
+    const apart = replaced.includes("scarf") ? 9 : 0;
     return {
       layers: {
         body,
@@ -340,7 +344,8 @@ export const halcyraPolished: Redesign = {
         armL: back || side ? "" : wing(k, t, "front", "wingL", true),
         armR: back ? "" : wing(k, t, side ? "side" : "front", "wingR"),
         wings: back
-          ? wing(k, t, "back", "wingL", true) + wing(k, t, "back", "wingR")
+          ? group(wing(k, t, "back", "wingL", true), `translate(${-apart} 0)`) +
+            group(wing(k, t, "back", "wingR"), `translate(${apart} 0)`)
           : "",
         tail: back ? tail(t, 100, 180) : tail(t, side ? 124 : 120, 114),
         earFar: replaced.includes("ears") ? "" : crest(k, t, dir),
