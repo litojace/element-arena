@@ -23,9 +23,18 @@ Picture: `claude/skills-upgrade-a` at eb85f6b73.
 - **Spark Dart, Lightning Rod, Static Glide:** no change. The dart's bits and
   the ring's bolts are light static, and the rod folds as its current dies.
 
+## Tidefin (`tidefin.mp4`, `tidefin.patch`)
+
+Picture: `claude/skills-upgrade-b` at f66a612f5.
+
+- **Tide Double:** the double slumps and drops back into its puddle, a small
+  splash 0.2 s after the pop.
+- **Tide Needle, Gill Siphon, River Dash:** no change. The siphon's sips come
+  every 0.3 s, as its gulps do; the river it leaves behind only lies and dries.
+
 ## Applying the patches
 
-`git am` on `claude/for-1-1-sounds` (made at 4475f42b), in this order:
+`git am` on `claude/for-1-1-sounds` (checked at 84ba07ef0), in this order:
 `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
-`redrawn-skills/terradon.patch`, `redrawn-skills/voltkit.patch`. The last two
-also go on alone.
+then in `redrawn-skills/`: `terradon.patch`, `voltkit.patch`, `tidefin.patch`.
+Each of those in `redrawn-skills/` also goes on alone.
