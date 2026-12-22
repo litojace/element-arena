@@ -22,3 +22,7 @@ Glacelle (pale). Dark court: Neon Rooftop, with Lumoth. One line per idea:
 
 A victory has no sound of its own, before or after: the clip plays the approved new
 sound set's renderer, which here is the match's song.
+
+**Crescent Bow was redrawn after the first look** (code 22a672308): a slim ivory hook with sharp
+horns, the left one high, soft craters, a cool inner edge and a faint halo. The cat now sits in its
+crook, and one lantern hangs from each horn. The other six are the same frames as before.
