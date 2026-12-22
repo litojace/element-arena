@@ -8,8 +8,13 @@
  * comic-panel.ts), as close to its speaker as that area allows. Its tail
  * leaves the bottom edge at the end nearest the speaker and aims straight
  * at the speaker's head, measured where the reader sees it, stopping a
- * small even gap short of it. A later bubble from the same speaker in one
- * panel has no tail; a short link joins it to the one before.
+ * small even gap short of it.
+ *
+ * Two bubbles in a row by one speaker are one: the first has the name, the
+ * last has the tail (the first's fades as the next comes in). Beside each
+ * other, their tops are in line and a short link joins them; the later
+ * one under the earlier sits right against it, on its bottom edge. So a
+ * later one's `top` in the data is only a hint.
  *
  * Measured once the comic is on the page, again when the fonts are in and
  * whenever its size changes (a comic, not a fight: reading layout here is
@@ -34,6 +39,8 @@ export const TAIL_OVERLAP = 2;
 const TAIL_HALF = 18;
 /** The root's middle stays this far from a corner, which so stays whole. */
 const TAIL_ROOM = TAIL_HALF + 2 * BUBBLE_INK;
+/** The narrowest bubble with room for a tail, px. */
+const BUBBLE_MIN = 2 * TAIL_ROOM + 12;
 /** The tail's tip stops this far short of its speaker's head, in px. */
 export const TAIL_GAP = 8;
 /** The tail's height, in px, never shorter or longer than this. */
@@ -166,7 +173,22 @@ function boxOf(bubble: HTMLElement): Box {
   };
 }
 
-/** Fit one bubble to its words, near its speaker, its tail at them. */
+/** The bubble another follows on from (one speaker, two in a row). */
+const bubbleBefore = (bubble: HTMLElement, panel: HTMLElement) =>
+  bubble.classList.contains("is-follow")
+    ? panel.querySelector<HTMLElement>(
+        `.sc-bubble[data-index="${Number(bubble.dataset.index) - 1}"]`,
+      )
+    : null;
+
+/** Whether two boxes are one over the other, not side by side. */
+export const isStacked = (a: Box, b: Box) =>
+  a.left < b.left + b.width && b.left < a.left + a.width;
+
+/**
+ * Fit one bubble to its words, near its speaker, its tail at them. One
+ * that follows on is fitted after the one before it (the page's order).
+ */
 export function fitBubble(bubble: HTMLElement) {
   const slot = bubble.parentElement;
   const panel = bubble.closest<HTMLElement>(".sc-panel");
@@ -177,7 +199,7 @@ export function fitBubble(bubble: HTMLElement) {
   const tag = bubble.querySelector<HTMLElement>(".sc-who");
   bubble.style.left = "0px";
   bubble.style.maxWidth = `${Math.min(slotWidth, Math.max(panelWidth * BUBBLE_MAX_SHARE, BUBBLE_MAX_FLOOR))}px`;
-  bubble.style.minWidth = `${Math.min(slotWidth, (tag?.offsetWidth ?? 0) + 2 * TAG_SIDE)}px`;
+  bubble.style.minWidth = `${Math.min(slotWidth, Math.max(BUBBLE_MIN, (tag?.offsetWidth ?? 0) + 2 * TAG_SIDE))}px`;
   bubble.style.width = "";
   // Its name tag hangs over its top edge: never past the panel's.
   const over = TAG_ROOM - (tag?.offsetTop ?? 0) - slot.offsetTop;
@@ -187,6 +209,16 @@ export function fitBubble(bubble: HTMLElement) {
   const headInSlot = head.x - slot.offsetLeft;
   const left = clamp(headInSlot - width / 2, 0, slotWidth - width);
   bubble.style.left = `${left}px`;
+  const before = bubbleBefore(bubble, panel);
+  if (before) {
+    const first = boxOf(before);
+    // Right under the one before, sharing its bottom edge, or beside it,
+    // their tops in line.
+    const top = isStacked(first, boxOf(bubble))
+      ? first.top + first.height - BUBBLE_INK
+      : first.top;
+    bubble.style.marginTop = `${top - slot.offsetTop}px`;
+  }
   aimTail(bubble, head);
 }
 
@@ -279,8 +311,8 @@ export function tailToward(
 }
 
 /**
- * A later bubble from the same speaker in one panel has no tail: a short
- * link joins it to the bubble before it, as comics do.
+ * A bubble beside the one it follows on from is joined to it by a short
+ * link; one right under it shares its edge and needs none.
  */
 function placeLink(link: HTMLElement) {
   const panel = link.closest<HTMLElement>(".sc-panel");
@@ -292,28 +324,14 @@ function placeLink(link: HTMLElement) {
   if (!a || !b) return;
   const p = boxOf(a),
     q = boxOf(b);
+  link.hidden = isStacked(p, q);
+  if (link.hidden) return;
   const [first, second] = p.left <= q.left ? [p, q] : [q, p];
-  const sideBySide = first.left + first.width <= second.left;
-  link.classList.toggle("is-down", !sideBySide);
-  if (sideBySide) {
-    const top = Math.max(first.top, second.top);
-    const bottom = Math.min(
-      first.top + first.height,
-      second.top + second.height,
-    );
-    link.style.left = `${first.left + first.width - 3}px`;
-    link.style.width = `${second.left - first.left - first.width + 6}px`;
-    link.style.top = `${(top + bottom) / 2}px`;
-    link.style.height = "";
-  } else {
-    const [upper, lower] = p.top <= q.top ? [p, q] : [q, p];
-    const l = Math.max(upper.left, lower.left);
-    const r = Math.min(upper.left + upper.width, lower.left + lower.width);
-    link.style.left = `${(l + r) / 2}px`;
-    link.style.top = `${upper.top + upper.height - 3}px`;
-    link.style.height = `${lower.top - upper.top - upper.height + 6}px`;
-    link.style.width = "";
-  }
+  const top = Math.max(first.top, second.top);
+  const bottom = Math.min(first.top + first.height, second.top + second.height);
+  link.style.left = `${first.left + first.width - BUBBLE_INK}px`;
+  link.style.width = `${second.left - first.left - first.width + 2 * BUBBLE_INK}px`;
+  link.style.top = `${(top + bottom) / 2}px`;
 }
 
 /**

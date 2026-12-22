@@ -91,7 +91,8 @@ export interface ComicBubble {
   /**
    * The area it may take: left and right edges and top, in percent of the
    * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts).
+   * its tail pointing at the speaker (comic-bubbles.ts). Two in a row by
+   * one speaker are joined: the second's `top` then follows the first's.
    */
   left: number;
   right: number;

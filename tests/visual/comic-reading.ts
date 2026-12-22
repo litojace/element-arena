@@ -10,6 +10,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
@@ -23,27 +24,34 @@ export type Size = {
 export const label = (s: Size) =>
   `${s.width}x${s.height}${s.inset ? "-island" : ""}`;
 
-/** Open the comic `id` over what is on the page. */
-export async function openOver(page: Page, id: string) {
+/** Open a comic over what is on the page: one of the game's by its id, or
+ *  one a test wrote. */
+export async function openOver(page: Page, comic: string | Comic) {
   // The one before may still be fading out.
   await expect(page.locator(".story-comic")).toHaveCount(0);
-  await page.evaluate((id) => {
+  await page.evaluate((comic) => {
     const w = window as unknown as {
-      __storyComic: { open(id: string): Promise<unknown> };
+      __storyComic: {
+        open(id: string): Promise<unknown>;
+        openData(comic: Comic): Promise<unknown>;
+      };
       __comicDone?: Promise<unknown>;
     };
-    w.__comicDone = w.__storyComic.open(id);
-  }, id);
+    w.__comicDone =
+      typeof comic === "string"
+        ? w.__storyComic.open(comic)
+        : w.__storyComic.openData(comic);
+  }, comic);
   await expect(page.locator(".story-comic")).toBeVisible({ timeout: 30_000 });
 }
 
 /**
- * The Lobby in `lang` at `size`, the comic `id` opened over it. `musicOff`: the
+ * The Lobby in `lang` at `size`, the comic opened over it. `musicOff`: the
  * Music slider at zero from the start, so the game asks for no song.
  */
 export async function openComic(
   browser: Browser,
-  id: string,
+  comic: string | Comic,
   lang: Locale,
   size: Size,
   { musicOff = false } = {},
@@ -61,7 +69,7 @@ export async function openComic(
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
-  await openOver(page, id);
+  await openOver(page, comic);
   return { context, page, errors };
 }
 
@@ -160,14 +168,19 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
     )) {
       const box = R(panel);
       const bubbles = [...panel.querySelectorAll(".sc-bubble")];
+      const meet = (a: DOMRect, c: DOMRect) =>
+        a.left < c.right &&
+        c.left < a.right &&
+        a.top < c.bottom &&
+        c.top < a.bottom;
       for (const b of bubbles) {
         const r = R(b);
-        const tag = R(b.querySelector(".sc-who")!);
+        const tag = b.querySelector(".sc-who");
         const text = b.querySelector(".sc-words")!;
         const lines = Math.round(
           R(text).height / parseFloat(getComputedStyle(text).lineHeight),
         );
-        if (!within(r, box) || !within(tag, box))
+        if (!within(r, box) || (tag && !within(R(tag), box)))
           out.push(`bubble leaves its panel: ${words(text)}`);
         if (lines > 3)
           out.push(`bubble over three lines (${lines}): ${words(text)}`);
@@ -193,9 +206,13 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
           out.push(
             `bubble ${Math.round(room)} px wider than its words: ${words(text)}`,
           );
-        // A later bubble from the same speaker has no tail: a link joins
-        // it to the bubble before it.
-        if (bubble.classList.contains("is-follow")) {
+        // Two in a row by one speaker are one: the first has the name, the
+        // last the tail; a link joins them side by side, or the later one
+        // sits on the earlier one's bottom edge.
+        const follows = bubble.classList.contains("is-follow");
+        if (follows === Boolean(tag))
+          out.push(`${follows ? "a second" : "no"} name tag: ${words(text)}`);
+        if (follows) {
           const link = [
             ...panel.querySelectorAll<HTMLElement>(".sc-bubble-link"),
           ].find((l) => l.dataset.join?.endsWith(`,${bubble.dataset.index}`));
@@ -207,15 +224,22 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             y.left <= x.right &&
             x.top <= y.bottom &&
             y.top <= x.bottom;
-          if (
-            !link ||
-            !before ||
-            !touches(R(link), r) ||
-            !touches(R(link), R(before))
-          )
-            out.push(`follow-on bubble not linked: ${words(text)}`);
-          continue;
+          const joined =
+            before &&
+            (link && !link.hidden
+              ? touches(R(link), r) &&
+                touches(R(link), R(before)) &&
+                Math.abs(R(before).top - r.top) < 1
+              : Math.abs(R(before).bottom - r.top - 3) < 1);
+          if (!joined) out.push(`follow-on bubble not joined: ${words(text)}`);
         }
+        const tailShows =
+          Number(getComputedStyle(bubble, "::before").opacity) > 0.05;
+        if (tailShows === bubble.classList.contains("is-followed"))
+          out.push(
+            `${tailShows ? "a tail too many" : "no tail"}: ${words(text)}`,
+          );
+        if (!tailShows) continue;
         // The tail, from its root on the bottom edge along its real lean,
         // runs into its speaker's head (the top of the figure), and its tip
         // stops short of it.
@@ -229,6 +253,40 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         const half = parseFloat(style.getPropertyValue("--tail-w"));
         if (!(tail - half >= 3 && tail + half <= r.width - 3))
           out.push(`bubble tail out of its body (${tail}): ${words(text)}`);
+        // It crosses no other bubble, name tag or face.
+        const inTheWay = [
+          ...bubbles
+            .filter((other) => other !== b)
+            .flatMap((other) => [other, other.querySelector(".sc-who")])
+            .filter((e) => e !== null)
+            .map((e) => ({ name: words(e), at: R(e) })),
+          ...[...panel.querySelectorAll<HTMLCanvasElement>(".sc-actor")]
+            .filter((f) => f.dataset.who !== bubble.dataset.who)
+            .map((f) => {
+              const at = R(f);
+              const top = at.top + at.height * crownShare(f);
+              return {
+                name: `${f.dataset.who}'s face`,
+                at: new DOMRect(
+                  at.left + at.width * 0.2,
+                  top,
+                  at.width * 0.6,
+                  (at.bottom - top) * 0.4,
+                ),
+              };
+            }),
+        ];
+        for (const { name, at } of inTheWay)
+          for (let d = 1; d <= length; d++) {
+            const middle = r.left + tail + d * Math.tan(lean);
+            const wide = half * (1 - d / length);
+            if (
+              meet(new DOMRect(middle - wide, r.bottom + d, 2 * wide, 1), at)
+            ) {
+              out.push(`bubble tail crosses ${name}: ${words(text)}`);
+              break;
+            }
+          }
         const figure = panel.querySelector<HTMLElement>(
           `.sc-actor[data-who="${bubble.dataset.who}"]`,
         );
@@ -278,12 +336,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         for (let j = i + 1; j < bubbles.length; j++) {
           const a = R(bubbles[i]),
             c = R(bubbles[j]);
-          if (
-            a.left < c.right &&
-            c.left < a.right &&
-            a.top < c.bottom &&
-            c.top < a.bottom
-          )
+          // (A joined one under the other shares its 3 px edge.)
+          const edge = bubbles[j].classList.contains("is-follow") ? 3.5 : 0;
+          if (meet(a, new DOMRect(c.x, c.y + edge, c.width, c.height - edge)))
             out.push(
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
             );
@@ -385,7 +440,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         // A bubble's name tag sits above its box: it counts as the bubble.
         for (const b of bubbles.flatMap((b) => [
           b,
-          b.querySelector(".sc-who")!,
+          b.querySelector(".sc-who") ?? b,
         ])) {
           const a = R(c),
             d = R(b);

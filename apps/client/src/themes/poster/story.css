@@ -331,11 +331,24 @@
   height: var(--tail-paper-len, 9px);
   background: var(--paper);
 }
-/* A later bubble from the same speaker: no tail, a link to the one before. */
-:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::before,
-:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::after {
-  content: none;
+/* One speaker's next bubble takes the tail over as it comes in, still or
+   moving. */
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  .sc-bubble.is-followed::before,
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  .sc-bubble.is-followed::after {
+  animation: sc-tail-out 160ms ease-out var(--next-at) both;
 }
+@keyframes sc-tail-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Two joined bubbles beside each other. */
 :root[data-ui="poster"] .story-comic .sc-bubble-link {
   position: absolute;
   height: 12px;
@@ -343,13 +356,6 @@
   background: var(--paper);
   border-block: 3px solid var(--ink);
   pointer-events: none;
-}
-:root[data-ui="poster"] .story-comic .sc-bubble-link.is-down {
-  width: 12px;
-  height: auto;
-  translate: -50% 0;
-  border-block: 0;
-  border-inline: 3px solid var(--ink);
 }
 :root[data-ui="poster"] .story-comic .sc-who {
   position: absolute;

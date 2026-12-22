@@ -79,6 +79,19 @@ before adding one: `VALE_CUES` (hum, sour note, breeze, snore, burst, dirt)
 and `CHAPTER_1_CUES` (rumble, a hum in tune, whistle, crystals, snort, stone
 settling, pebbles, bonk, a bell's C, water, a bubble).
 
+**Two bubbles in a row by one speaker** in a panel are drawn as one: the
+first has the name tag, the last has the tail, and the first gives its tail
+up as the next comes in. Put the second's area beside the first's and a link
+joins them, tops in line; put it under (their areas overlap across) and it
+sits against the first's bottom edge. Either way its own `top` is only a
+hint, so a line that wraps in one language never opens a gap or covers the
+next (`comic-bubbles.ts`; `tests/visual/story-comic-joined.spec.ts`).
+
+**Every comic in the list is read by a test**, in six languages at 667×375
+and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
+words whole, tails at their speakers' heads and across nothing, no head
+under a bubble. A new comic needs no test of its own for that.
+
 Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
 helpers are in `cutting.py`), then measure the set and copy the gains it
 prints into `files/<set>.ts`:

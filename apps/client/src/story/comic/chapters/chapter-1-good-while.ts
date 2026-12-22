@@ -200,7 +200,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.1,
-              spot: { x: 56, bottom: -8, height: 74 },
+              spot: { x: 56, bottom: -10, height: 73 },
             },
             {
               who: "wombolder",
