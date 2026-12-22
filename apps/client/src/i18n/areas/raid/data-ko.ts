@@ -235,7 +235,7 @@ const lines: Lines<typeof raidData> = {
     "코골이가 끝날 때까지 움직이는 청록색 고요 구역 안에 있어요. 다 들어가지만 좁아요.",
   "raid.attack.dream-sequence": "꿈의 순서",
   "raid.attack.dream-sequence.summary":
-    "나만 보이는 순서를 읽고 발판을 차례로 밟아요. 솔로는 14초.",
+    "나만 보이는 순서를 읽고 발판을 차례로 밟아요. 솔로는 13초.",
   "raid.attack.dream-sequence.tip":
     "룬은 꿈꾸는 자만 봐요. 1–4나 룬 버튼으로 알리고, 맞는 발판을 순서대로 밟아요. 같은 발판을 또 밟을 땐 한 번 내려왔다가. 거꾸로 화살표는 오른쪽에서 왼쪽으로 읽으라는 뜻.",
   "raid.attack.twin-dream": "쌍둥이 꿈",
@@ -359,7 +359,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2": "깊은 잠",
   "raid.chapter.somnara.2.objective": "별을 기억해요. 고요 구역을 따라가요.",
   "raid.chapter.somnara.2.detail":
-    "순서가 길어져요. 별똥별은 별자리 점에 떨어지고, 천둥 코골이는 움직이는 청록색 고요 구역 밖 모두에게 피해를 줘요. 솔로 순서는 짧고 14초가 있어요.",
+    "순서가 길어져요. 별똥별은 별자리 점에 떨어지고, 천둥 코골이는 움직이는 청록색 고요 구역 밖 모두에게 피해를 줘요. 솔로 순서는 짧고 13초가 있어요.",
   "raid.chapter.somnara.3": "깨어나는 꿈",
   "raid.chapter.somnara.3.objective":
     "또렷하게 알려요. 공격을 피하며 꿈을 풀어요.",
