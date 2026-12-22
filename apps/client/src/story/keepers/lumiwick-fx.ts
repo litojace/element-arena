@@ -20,11 +20,11 @@ import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
 import { landingState, ringHolder } from "./lumiwick";
 import {
-  fireSides,
+  brazierSides,
   footOf,
-  hiddenByFire,
-  type FireSides,
-} from "./lumiwick-fire";
+  hiddenByBrazier,
+  type BrazierSides,
+} from "./lumiwick-brazier";
 
 /** How long your ring's mark takes to come in and go (s). */
 const MARK_FADE = 0.3;
@@ -89,7 +89,7 @@ export function drawPlaceToLand(
       fx,
       b,
       columnRise(b.progress, reduced),
-      fireSides(fx, i, hiddenByFire(state, b), clock),
+      brazierSides(fx, i, hiddenByBrazier(state, b), clock),
       clock + i,
       reduced,
     );
@@ -124,7 +124,7 @@ function column(
   fx: Fx,
   bowl: { x: number; y: number },
   rise: number,
-  sides: FireSides,
+  sides: BrazierSides,
   clock: number,
   reduced: boolean,
 ) {

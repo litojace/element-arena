@@ -19,9 +19,9 @@ import {
 import { lanternDescent } from "../../apps/client/src/story/keepers/lumiwick";
 import { columnRise } from "../../apps/client/src/story/keepers/lumiwick-fx";
 import {
-  fireSides,
-  hiddenByFire,
-} from "../../apps/client/src/story/keepers/lumiwick-fire";
+  brazierSides,
+  hiddenByBrazier,
+} from "../../apps/client/src/story/keepers/lumiwick-brazier";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { RaidState } from "../../packages/shared/src/raid";
 import {
@@ -91,14 +91,14 @@ describe("the columns of light", () => {
   });
 });
 
-describe("a brazier's fire", () => {
+describe("a brazier that hides someone", () => {
   const bowl = { x: 600, y: 560 };
   const room = (...at: [number, number, number?][]) =>
     ({
       players: at.map(([x, y, hp = 50]) => ({ x, y, hp })),
     }) as unknown as Snapshot;
   const by = (...at: [number, number, number?][]) =>
-    hiddenByFire(room(...at), bowl);
+    hiddenByBrazier(room(...at), bowl);
 
   it("hides who stands behind it, not who stands in front or beside", () => {
     expect(by([600, 545])).toBe(545);
@@ -116,8 +116,8 @@ describe("a brazier's fire", () => {
   it("crosses from in front of them to behind, whole, over a moment", () => {
     const key = {};
     const at = (clock: number, hidden?: number) =>
-      fireSides(key, 0, hidden, clock);
-    expect(at(0)).toMatchObject({ front: 1, behind: 0, brazier: 1 });
+      brazierSides(key, 0, hidden, clock);
+    expect(at(0)).toEqual({ front: 1, behind: 0, y: 0 });
     let last = 1;
     for (let clock = 0.02; clock < 0.5; clock += 0.02) {
       const { front, behind } = at(clock, 545);
@@ -126,16 +126,15 @@ describe("a brazier's fire", () => {
       expect(last - front).toBeLessThan(0.12);
       last = front;
     }
-    const passed = at(0.6, 545);
-    expect(passed).toMatchObject({ front: 0, behind: 1, y: 545 });
-    expect(passed.brazier).toBeCloseTo(0.35);
+    // Nothing of it is left over them: no ghost of the bowl on their body.
+    expect(at(0.6, 545)).toEqual({ front: 0, behind: 1, y: 545 });
     // Stepping out: it comes back from where they stood.
     const back = at(0.65);
     expect(back.y).toBe(545);
     expect(back.front).toBeGreaterThan(0);
     expect(back.behind).toBeGreaterThan(0);
-    // Another brazier's fire is its own.
-    expect(fireSides(key, 1, undefined, 0.65).front).toBe(1);
+    // Another brazier is its own.
+    expect(brazierSides(key, 1, undefined, 0.65).front).toBe(1);
   });
 });
 

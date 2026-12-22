@@ -178,8 +178,8 @@ async function stand(page: Page) {
   }
 }
 
-/** The fire drawn over you: your brazier's flames, glow and column. */
-const fireOverYou = (page: Page) =>
+/** Your brazier drawn over you: its bowl, flames, glow and column. */
+const brazierOverYou = (page: Page) =>
   page.evaluate((ring) => {
     const w = window as any;
     const scene = w.__keeperGame.scene.getScene("arena");
@@ -189,9 +189,11 @@ const fireOverYou = (page: Page) =>
       (o: any) =>
         o.type === "Image" &&
         Math.abs(o.x - ring.x) < 12 &&
-        o.y < ring.y &&
+        o.y <= ring.y &&
         o.y > ring.y - 220 &&
-        (/^terrace-(flame|glow|brazier-lick|spark)/.test(o.name) ||
+        (/^terrace-(body|coals|rimfront|flame|glow|brazier-lick|spark)/.test(
+          o.name,
+        ) ||
           (o.texture.key === "fx-glow" && o.scaleY > o.scaleX)),
     );
     // A fighter is sorted by its feet (fighterDepth).
@@ -204,10 +206,10 @@ const fireOverYou = (page: Page) =>
     };
   }, MINE);
 
-async function expectFireBehindYou(page: Page, where: string) {
-  const fire = await fireOverYou(page);
-  expect(fire.drawn, `your fire is lit, you ${where}`).toBeGreaterThan(3);
-  expect(fire.over, `over you ${where}`).toEqual([]);
+async function expectBrazierBehindYou(page: Page, where: string) {
+  const brazier = await brazierOverYou(page);
+  expect(brazier.drawn, `your brazier burns, you ${where}`).toBeGreaterThan(5);
+  expect(brazier.over, `over you ${where}`).toEqual([]);
 }
 
 /**
@@ -302,11 +304,11 @@ for (const lang of ["es", "vi"] as const)
         expect(await hidden(page), "gale").toEqual([]);
         await play(page, "tall", 20);
         await snap(page, info, shot("tall"));
-        // Its fire burns behind you: in front of your brazier, clear of an
+        // Your brazier is behind you: in front of your brazier, clear of an
         // ember, and standing in the middle of your ring.
-        await expectFireBehindYou(page, "in front");
+        await expectBrazierBehindYou(page, "in front");
         await stand(page);
-        await expectFireBehindYou(page, "in the ring");
+        await expectBrazierBehindYou(page, "in the ring");
         await snap(page, info, shot("behind"));
         expect(await hidden(page), "tall").toEqual([]);
         await play(page, "won", 30);
