@@ -1,7 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import {
+  STORY_CONTENT,
+  STORY_CONTENT_PARAM,
+} from "../../packages/shared/src/story/releases";
 import {
   openHub,
   openPlaza,
@@ -139,7 +142,7 @@ for (const size of SIZES)
       await openMap(page);
       expect(
         await page.evaluate(() => (window as any).__storyAsks),
-      ).toContainEqual("?content=1");
+      ).toContainEqual(`?${STORY_CONTENT_PARAM}=${STORY_CONTENT}`);
       // Eight regions; chapter 1 open with its stars, the rest locked.
       await expect(page.locator(".wm-region")).toHaveCount(8);
       await expect(page.locator(".wm-region.is-locked")).toHaveCount(7);
