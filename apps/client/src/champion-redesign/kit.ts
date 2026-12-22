@@ -56,6 +56,21 @@ export const mirroredPath = (d: string) =>
     (_, x, y) => `${f(200 - Number(x))} ${y}`,
   );
 
+/**
+ * Strokes that start at an absolute M and go on in relative curves (q, l),
+ * mirrored about x = 100: each x step turns round.
+ */
+export const mirroredStrokes = (d: string) =>
+  d.replace(/([Mql])([^Mql]*)/g, (_, command: string, numbers: string) => {
+    const values = (numbers.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+    return (
+      command +
+      values
+        .map((v, i) => (i % 2 ? v : f(command === "M" ? 200 - v : -v)))
+        .join(" ")
+    );
+  });
+
 /** Collects the gradients and clips one view of a champion defines. */
 export function definitions(prefix: string) {
   let defs = "";

@@ -35,19 +35,49 @@ export const furOf = (p: Palette, lift = 0.36): Fur => ({
 });
 
 /** A head: its coat, a shaded chin, what is drawn on it, a sheen on top. */
+export const headFrom = (
+  k: Kit,
+  fur: Fur,
+  outline: string,
+  [x, y]: readonly [number, number],
+  marks: string,
+) =>
+  k.form(
+    outline,
+    ball(k, "head", fur, [x, y, 46]),
+    flat("M44 108Q100 142 156 108V134H44Z", fur.deep, 0.28) +
+      marks +
+      sheen(k, "sheen", [81, y - 25, 18, 9]),
+  );
+/** The same from one of the outlines the cast shares. */
 export const headOf = (
   k: Kit,
   fur: Fur,
   shape: keyof typeof HEADS,
   marks: string,
+) => headFrom(k, fur, HEADS[shape], [shape === "front" ? 100 : 96, 90], marks);
+/** A wet nose: dark, round, with the light on top of it. */
+export const glossyNose = (
+  k: Kit,
+  [x, y, rx, ry]: readonly [number, number, number, number],
+  color: string,
 ) =>
   k.form(
-    HEADS[shape],
-    ball(k, "head", fur, [shape === "front" ? 100 : 96, 90, 46]),
-    flat("M44 108Q100 142 156 108V134H44Z", fur.deep, 0.28) +
-      marks +
-      sheen(k, "sheen", [81, 65, 18, 9]),
+    `M${x - rx} ${y - ry * 0.25}Q${x - rx} ${y - ry} ${x} ${y - ry}Q${x + rx} ${y - ry} ${x + rx} ${y - ry * 0.25}Q${x + rx * 0.7} ${y + ry} ${x} ${y + ry}Q${x - rx * 0.7} ${y + ry} ${x - rx} ${y - ry * 0.25}Z`,
+    k.linear(
+      "nose",
+      [0, y - ry, 0, y + ry],
+      [
+        [0, mixHex(color, "#ffffff", 0.3)],
+        [0.45, color],
+        [1, mixHex(color, "#000000", 0.25)],
+      ],
+    ),
+    dot(x - rx * 0.3, y - ry * 0.5, rx * 0.38, ry * 0.26, "#ffffff", 0.8),
   );
+/** Digging claws, ivory with a dark edge, along the strokes of `d`. */
+export const claws = (d: string, ink: string, width = 2.8) =>
+  line(d, ink, width + 3) + line(d, "#fff3d8", width);
 /** Fur strokes down the back of a head. */
 export const napeTicks = (color: string) =>
   line(

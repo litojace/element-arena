@@ -2,6 +2,7 @@ import { mixHex } from "../../champion-markings";
 import { definitions, flat, group, line, mirrored, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
+import { feather, talons } from "./feathers";
 import { crystal, star } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 
@@ -23,21 +24,6 @@ const tonesOf = (p: Redesign["palette"]) => ({
 });
 
 // ------------------------------------------------------------------- Feathers
-/** One soft feather standing on (x, y), turned from upright. */
-const feather = (
-  [x, y]: readonly [number, number],
-  [half, length]: readonly [number, number],
-  turn: number,
-  fill: string,
-  vane: string,
-) =>
-  group(
-    path(
-      `M${-half * 0.5} 4Q${-half * 1.25} ${-length * 0.5} ${-half * 0.3} ${-length * 0.92}Q0 ${-length * 1.04} ${half * 0.3} ${-length * 0.92}Q${half * 1.25} ${-length * 0.5} ${half * 0.5} 4Z`,
-      fill,
-    ) + line(`M0 0V${(-length * 0.74).toFixed(1)}`, vane, 1.8, 0.6),
-    `translate(${x} ${y}) rotate(${turn})`,
-  );
 /** Three plumes on the viewer's right, the tallest tipped with a star. */
 const plumes = (k: Kit, t: Tones, name: string) => {
   const lit = (part: string, length: number, tip: string, root: string) =>
@@ -218,17 +204,7 @@ const cloakBack = (k: Kit, t: Tones) =>
     ' stroke-width="1.6"',
   );
 
-// ----------------------------------------------------------------- Feet, tail
-const talons = (t: Tones, x: number) =>
-  [-6.6, 6.6, 0]
-    .map((dx) =>
-      path(
-        `M${x + dx - 3.6} 170Q${x + dx - 4.6} 177.6 ${x + dx} 177.6Q${x + dx + 4.6} 177.6 ${x + dx + 3.6} 170Q${x + dx} 164 ${x + dx - 3.6} 170Z`,
-        mixHex(t.p.glow, t.p.mid, dx ? 0.22 : 0.08),
-        ' stroke-width="1.8"',
-      ),
-    )
-    .join("");
+// ---------------------------------------------------------------------- Tail
 const tail = (t: Tones, x: number, turn: number) =>
   [-24, 24, 0]
     .map((spread) =>
@@ -268,14 +244,15 @@ export const mystowlPolished: Redesign = {
       belly: t.down,
       marks: { down: bib(100), left: bib(82) },
     });
+    const toe = (mix: number) => mixHex(palette.glow, palette.mid, mix);
     const crest = replaced.includes("flame") || back;
     return {
       layers: {
         body,
         armL: "",
         armR: "",
-        legL: talons(t, side ? 90 : 86),
-        legR: talons(t, side ? 108 : 114),
+        legL: talons(toe, side ? 90 : 86),
+        legR: talons(toe, side ? 108 : 114),
         tail: back ? tail(t, 100, 180) : tail(t, side ? 128 : 122, 116),
         wings: side
           ? foldedWing(k, t)

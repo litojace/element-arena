@@ -108,3 +108,16 @@ export const crystal = (
     `translate(${x} ${y})${turn ? ` rotate(${turn})` : ""}`,
   );
 };
+
+/** A line that winds out from (x, y) to `r`: a snail's shell, a fossil. */
+export const spiral = (x: number, y: number, r: number, turns = 2) => {
+  const steps = Math.round(turns * 8);
+  return smooth(
+    Array.from({ length: steps + 1 }, (_, i): Pt => {
+      const a = (i * Math.PI) / 4,
+        out = (r * (i + 1)) / (steps + 1);
+      return [x + Math.cos(a) * out, y + Math.sin(a) * out];
+    }),
+    false,
+  );
+};

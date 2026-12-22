@@ -17,6 +17,11 @@ import { duskveilPolished } from "../../apps/client/src/champion-redesign/plush/
 import { glacellePolished } from "../../apps/client/src/champion-redesign/plush/glacelle";
 import { lumothPolished } from "../../apps/client/src/champion-redesign/plush/lumoth";
 import { mystowlPolished } from "../../apps/client/src/champion-redesign/plush/mystowl";
+import { halcyraPolished } from "../../apps/client/src/champion-redesign/plush/halcyra";
+import { mosslothPolished } from "../../apps/client/src/champion-redesign/plush/mossloth";
+import { pangrovePolished } from "../../apps/client/src/champion-redesign/plush/pangrove";
+import { shadopusPolished } from "../../apps/client/src/champion-redesign/plush/shadopus";
+import { wombolderPolished } from "../../apps/client/src/champion-redesign/plush/wombolder";
 import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
 
 /** Direction A, the chosen one, by champion: what each version is called. */
@@ -38,6 +43,11 @@ export const POLISHED: Partial<
   mystowl: { A: mystowlPolished },
   duskveil: { A: duskveilPolished },
   glacelle: { A: glacellePolished },
+  wombolder: { A: wombolderPolished },
+  shadopus: { A: shadopusPolished },
+  pangrove: { A: pangrovePolished },
+  mossloth: { A: mosslothPolished },
+  halcyra: { A: halcyraPolished },
 };
 
 /** A champion's drawings by name; null is today's. */

@@ -3,6 +3,7 @@ import { definitions, dot, flat, line, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
+import { moss } from "./garden";
 import { matte } from "./materials";
 import { blush, type Kit } from "./soft";
 
@@ -30,21 +31,6 @@ const tonesOf = (p: Redesign["palette"]) => ({
 });
 
 // --------------------------------------------------------------------- Garden
-/** Moss in soft clumps, lit on top. */
-const moss = (k: Kit, t: Tones, d: string, lit: string) =>
-  k.form(
-    d,
-    k.linear(
-      "moss",
-      [0, 74, 0, 108],
-      [
-        [0, mixHex(t.moss, "#fdf8c0", 0.4)],
-        [0.45, t.moss],
-        [1, t.mossDeep],
-      ],
-    ),
-    line(lit, "#f4ffd0", 2.6, 0.7),
-  );
 const mushroom = (k: Kit, t: Tones, x: number, y: number) =>
   path(
     `M${x - 3} ${y}Q${x - 2.4} ${y - 5} ${x - 2.6} ${y - 9}H${x + 2.6}Q${x + 2.4} ${y - 5} ${x + 3} ${y}Q${x} ${y + 2} ${x - 3} ${y}Z`,
@@ -155,7 +141,7 @@ const shell = (k: Kit, t: Tones, dir: RedesignView) => {
         line(s.rim, t.rim, 7),
     ) +
     rooted +
-    moss(k, t, s.moss, s.mossLit) +
+    moss(k, "moss", [t.moss, t.mossDeep], s.moss, s.mossLit, [74, 108]) +
     flowers
   );
 };
