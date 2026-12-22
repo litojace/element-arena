@@ -6,6 +6,7 @@ import {
 } from "@arena/shared";
 import { heardAt, OTHERS_VOLUME } from "../battle-sounds";
 import { BedVoices, type BedWanted } from "./bed-voices";
+import { ClipPicker, gainFor } from "./clip-picker";
 import type { Clip, SkillKit, SoundPart } from "./kit";
 import { CHAMPION_SOUNDS } from "./kits";
 import { SheetLibrary, type SheetFetcher } from "./sheet-library";
@@ -68,35 +69,29 @@ const BASICS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
 export const kitOf = (ability: string): SkillKit | undefined =>
   CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
 
-/**
- * The gain that plays a clip at a part's level. A mono sound in the middle
- * of a stereo panner loses 3 dB a side; the levels (kits/levels.ts) are what
- * comes out of it, as for the synthesized casts, so that is given back.
- */
-const gainFor = (db: number, clip: Clip) =>
-  Math.SQRT2 * 10 ** ((db - clip.db) / 20);
-
 interface Press {
   at: number;
   voice?: ClipVoice;
 }
 
 export class SkillAudio {
-  readonly sheets: SheetLibrary;
+  readonly sheets: SheetLibrary<CharacterId>;
   readonly beds = new BedVoices();
   private tracker = new SkillTracker(kitOf);
   /** Your casts and wind-ups already heard on the press, by what they are. */
   private presses = new Map<string, Press>();
   /** Wind-ups under way, by who is winding up. */
   private windUps = new Map<string, ClipVoice>();
-  /** The clip each part played last, so it is not played twice running. */
-  private lastClip = new Map<string, string>();
+  private picker = new ClipPicker();
 
   constructor(
     private out: SkillOutput,
     fetcher?: SheetFetcher,
   ) {
-    this.sheets = new SheetLibrary((c) => CHAMPION_SOUNDS[c], fetcher);
+    this.sheets = new SheetLibrary(
+      (c: CharacterId) => CHAMPION_SOUNDS[c],
+      fetcher,
+    );
   }
 
   /** Is this ability heard from its recordings (else it is synthesized)? */
@@ -199,7 +194,7 @@ export class SkillAudio {
     how: { volume: number; pan: number; priority: 1 | 2; nth: number },
   ) {
     const { buffer, clips } = this.sheetOf(ability)!;
-    const clip = clips[this.pick(part, `${ability}:${name}`, how.nth)];
+    const clip = clips[this.picker.pick(part, `${ability}:${name}`, how.nth)];
     return this.out.playClip({
       buffer,
       span: { at: clip.at, length: clip.length },
@@ -211,15 +206,6 @@ export class SkillAudio {
       priority: how.priority,
       basic: BASICS.has(ability),
     });
-  }
-  private pick(part: SoundPart, name: string, nth: number) {
-    const { clips } = part;
-    if (part.pick === "nth") return clips[Math.min(nth, clips.length - 1)];
-    const others = clips.filter((c) => c !== this.lastClip.get(name));
-    const from = others.length ? others : clips;
-    const clip = from[Math.floor(Math.random() * from.length)];
-    this.lastClip.set(name, clip);
-    return clip;
   }
   private sheetOf(ability: string) {
     const champion = HOME.get(ability);

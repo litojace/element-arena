@@ -1,6 +1,5 @@
-import type { CharacterId } from "@arena/shared";
 import { decode, readSong } from "../music-files";
-import type { ChampionSounds } from "./kit";
+import type { SoundSheet } from "./kit";
 
 /** Downloads a sheet's bytes; null turns the recordings off (a test). */
 export type SheetFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
@@ -19,37 +18,35 @@ function decoder(context: BaseAudioContext): BaseAudioContext {
 }
 
 /**
- * The champions' sheets, decoded behind the loading screen for the match's
- * champions only; the rest are let go, so four at most are in memory. A
- * sheet that can't be had is not asked for again until the next match: its
- * champion sounds synthesized meanwhile (battle-sounds.ts).
+ * Sheets of recorded sounds by name (a champion's, a boss's), decoded behind
+ * the loading screen for the match's own only; the rest are let go, so few
+ * are in memory. A sheet that can't be had is not asked for again until
+ * another match: its sounds are synthesized meanwhile (battle-sounds.ts).
  */
-export class SheetLibrary {
-  private sheets = new Map<CharacterId, AudioBuffer>();
-  private failed = new Set<CharacterId>();
+export class SheetLibrary<Name extends string> {
+  private sheets = new Map<Name, AudioBuffer>();
+  private failed = new Set<Name>();
   /** What the match wants; and the load on its way. */
-  private wanted: readonly CharacterId[] = [];
+  private wanted: readonly Name[] = [];
   private loading?: Promise<void>;
   constructor(
-    private soundsOf: (champion: CharacterId) => ChampionSounds | undefined,
+    private soundsOf: (name: Name) => { sheet: SoundSheet } | undefined,
     private fetcher: SheetFetcher = fetchBytes,
   ) {}
 
-  ready(champion: CharacterId) {
-    return this.sheets.get(champion);
+  ready(name: Name) {
+    return this.sheets.get(name);
   }
   /** Every one of these is decoded, or not coming. */
-  settled(champions: readonly CharacterId[]) {
-    return (
-      !this.loading && champions.every((champion) => !this.missing(champion))
-    );
+  settled(names: readonly Name[]) {
+    return !this.loading && names.every((name) => !this.missing(name));
   }
-  /** Keep these champions' sheets: load what is missing, drop the others. */
-  want(context: BaseAudioContext, champions: readonly CharacterId[]) {
-    if (champions.some((c) => !this.wanted.includes(c))) this.failed.clear();
-    this.wanted = [...champions];
-    for (const champion of this.sheets.keys())
-      if (!champions.includes(champion)) this.sheets.delete(champion);
+  /** Keep these sheets: load what is missing, drop the others. */
+  want(context: BaseAudioContext, names: readonly Name[]) {
+    if (names.some((c) => !this.wanted.includes(c))) this.failed.clear();
+    this.wanted = [...names];
+    for (const name of this.sheets.keys())
+      if (!names.includes(name)) this.sheets.delete(name);
     this.loading ??= this.load(context).finally(
       () => (this.loading = undefined),
     );
@@ -61,26 +58,26 @@ export class SheetLibrary {
       bytes += buffer.length * buffer.numberOfChannels * 4;
     return bytes;
   }
-  private missing(champion: CharacterId) {
+  private missing(name: Name) {
     return (
       !!this.fetcher &&
-      !!this.soundsOf(champion) &&
-      !this.sheets.has(champion) &&
-      !this.failed.has(champion)
+      !!this.soundsOf(name) &&
+      !this.sheets.has(name) &&
+      !this.failed.has(name)
     );
   }
   /** One after another: iOS's WebKit has crashed decoding several at once. */
   private async load(context: BaseAudioContext) {
     for (;;) {
-      const champion = this.wanted.find((c) => this.missing(c));
-      if (!champion) return;
+      const name = this.wanted.find((c) => this.missing(c));
+      if (!name) return;
       try {
-        const bytes = await this.fetcher!(this.soundsOf(champion)!.sheet.url);
+        const bytes = await this.fetcher!(this.soundsOf(name)!.sheet.url);
         const buffer = await decode(decoder(context), bytes);
-        if (this.wanted.includes(champion)) this.sheets.set(champion, buffer);
+        if (this.wanted.includes(name)) this.sheets.set(name, buffer);
       } catch (error) {
-        this.failed.add(champion);
-        console.warn(`Sound: ${champion}'s skills not loaded`, error);
+        this.failed.add(name);
+        console.warn(`Sound: the ${name} sheet not loaded`, error);
       }
     }
   }
