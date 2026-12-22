@@ -3,7 +3,6 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeIn, easeOut, hash, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
-  billow,
   contactShadow,
   disc,
   limb,
@@ -27,8 +26,8 @@ import {
  */
 const LENGTH = 2.5;
 /** Its size, and how far to the fighter's left it stands. */
-const SIZE = 0.8,
-  ASIDE = 22;
+const SIZE = 0.84,
+  ASIDE = 15;
 const CLICKS = [0.35, 0.65, 0.95];
 const BLOWS = 0.95;
 
@@ -53,7 +52,7 @@ const COPPER = {
   lit: 0xf7aa78,
   shade: 0x8b3f25,
 };
-const STEAM = { ink: 0x8d93ab, shade: 0xcfd4e4, lit: 0xffffff };
+const STEAM = { shade: 0xc3c9dd, lit: 0xffffff };
 /** A cogwheel: its middle, its size without the teeth, how many teeth. */
 interface Cog {
   x: number;
@@ -62,8 +61,10 @@ interface Cog {
   teeth: number;
 }
 /** The big one the key winds, and the small one it drives, teeth in teeth. */
-const BIG: Cog = { x: -46, y: -60, r: 50, teeth: 12 };
-const SMALL: Cog = { x: 38, y: -37, r: 26, teeth: 6 };
+const BIG: Cog = { x: -36, y: -49, r: 42, teeth: 12 };
+const SMALL: Cog = { x: -101, y: -25, r: 21, teeth: 6 };
+/** How far a tooth stands out: the two cogs' middles are r + r + this apart. */
+const TOOTH = 7;
 /** The small one's turn for the big one's: twice as far, the other way. */
 const meshed = (turn: number) => {
   const toward = Math.atan2(SMALL.y - BIG.y, SMALL.x - BIG.x),
@@ -118,7 +119,7 @@ function wheel(
   plain: boolean,
 ) {
   const { r, teeth } = o,
-    cog = ringOf(o, at, teeth * 4, (i) => (i % 4 < 2 ? r + 9 : r), turn),
+    cog = ringOf(o, at, teeth * 4, (i) => (i % 4 < 2 ? r + TOOTH : r), turn),
     // Its thickness: the same wheel a little lower and to the right, darker.
     back = cog.map((p) => ({ x: p.x + 3.4 * s.u, y: p.y + 2.6 * s.u })),
     n = plain ? 18 : 32,
@@ -183,7 +184,7 @@ function wheel(
 }
 
 /** The key's two rings: how far out their middles are, their size, the hole. */
-const RING = { out: 54, r: 21, hole: 11.5 };
+const RING = { out: 47, r: 18.5, hole: 10 };
 
 /** The key as a toy wears it on its back: a stem and two broad rings. */
 function key(g: G, s: Stage, at: (p: Pt) => Pt, turn: number, plain: boolean) {
@@ -201,7 +202,7 @@ function key(g: G, s: Stage, at: (p: Pt) => Pt, turn: number, plain: boolean) {
     // Its thickness shows underneath, whichever way it has turned.
     lower = (pts: Pt[]) =>
       pts.map((q) => ({ x: q.x + 2 * s.u, y: q.y + 4 * s.u })),
-    bar = [p(-40, -7), p(40, -7), p(40, 7), p(-40, 7)];
+    bar = [p(-34, -6), p(34, -6), p(34, 6), p(-34, 6)];
   for (const pts of [bar, round(-1, RING.r), round(1, RING.r)])
     solidShape(g, lower(pts), STEEL.deep, STEEL.ink, 1.8 * s.u);
   solidShape(g, bar, STEEL.base, STEEL.ink, 1.8 * s.u);
@@ -221,11 +222,20 @@ function key(g: G, s: Stage, at: (p: Pt) => Pt, turn: number, plain: boolean) {
           });
       return [...side(r0), ...side(r1).reverse()];
     };
-    g.fillStyle(STEEL.shade).fillPoints(arc(13.5, 19, -0.3, 2), true);
-    g.fillStyle(STEEL.lit).fillPoints(arc(16, 19, 3, 5.2), true);
+    g.fillStyle(STEEL.shade).fillPoints(
+      arc(RING.r * 0.64, RING.r * 0.9, -0.3, 2),
+      true,
+    );
+    g.fillStyle(STEEL.lit).fillPoints(
+      arc(RING.r * 0.76, RING.r * 0.9, 3, 5.2),
+      true,
+    );
     solidShape(g, round(way, RING.hole), BRASS.shade, STEEL.ink, 1.3 * s.u);
     if (!plain)
-      g.fillStyle(BRASS.deep).fillPoints(arc(6.5, 10.5, 3, 5.6), true);
+      g.fillStyle(BRASS.deep).fillPoints(
+        arc(RING.hole * 0.57, RING.hole * 0.91, 3, 5.6),
+        true,
+      );
   }
 }
 
@@ -238,11 +248,11 @@ function stand(g: G, s: Stage, up: number, plain: boolean) {
       at(x1, y1),
       at(x0, y1),
     ];
-  solidShape(g, box(-86, 96, 0, 11), COPPER.base, COPPER.ink, 1.7 * s.u);
-  g.fillStyle(COPPER.lit).fillPoints(box(-86, 96, 8, 11), true);
-  g.fillStyle(COPPER.shade).fillPoints(box(-86, 96, 0, 3), true);
+  solidShape(g, box(-126, 94, 0, 11), COPPER.base, COPPER.ink, 1.7 * s.u);
+  g.fillStyle(COPPER.lit).fillPoints(box(-126, 94, 8, 11), true);
+  g.fillStyle(COPPER.shade).fillPoints(box(-126, 94, 0, 3), true);
   if (plain) return;
-  for (const x of [-79, -46, 38, 89]) {
+  for (const x of [-119, -69, -3, 40, 87]) {
     const p = at(x, 5.6);
     disc(g.fillStyle(COPPER.ink), p.x, p.y, 2 * s.u);
     disc(g.fillStyle(BRASS.lit), p.x, p.y - 0.3 * s.u, 1.1 * s.u);
@@ -284,37 +294,39 @@ function pipe(g: G, s: Stage, up: number, puff: number, plain: boolean) {
   );
 }
 
-/** Steam from its mouth: heads of cloud that swell as they roll up. */
+/** One head of steam: when it leaves the pipe, where to, how big it grows. */
+const PUFFS = Array.from({ length: 9 }, (_, i) => ({
+  from: BLOWS + i * 0.075,
+  lives: 0.75 + 0.35 * hash(i + 11),
+  drift: 16 + 22 * hash(i),
+  climb: 44 + 34 * hash(i + 3),
+  size: mix(9, 14, hash(i + 7)),
+}));
+
+/** Steam: round heads that swell and part as they climb, and thin to nothing. */
 function steam(g: G, s: Stage, t: number, plain: boolean) {
-  const n = plain ? 5 : 8;
-  for (const [tone, grow, lift] of [
-    [STEAM.ink, 0.09, 0],
-    [STEAM.shade, 0, 0],
-    [STEAM.lit, -0.32, 0.22],
-  ])
-    for (let i = 0; i < n; i++) {
-      const from = BLOWS + i * 0.085,
-        k = span(t, from, from + 0.75);
-      if (k <= 0 || k >= 1) continue;
-      const e = easeOut(k),
-        // They shrink away rather than turn see-through.
-        r = mix(5, 17, e) * (1 - smoothstep(0.6, 1, k));
-      if (r < 0.8) continue;
-      const c = {
-          x: 108 + 8 * e + 5 * (hash(i) - 0.5),
-          y: -32 - 62 * k ** 1.3 * (0.75 + 0.35 * hash(i + 3)),
+  const shown = plain ? PUFFS.filter((_, i) => i % 2 === 0) : PUFFS,
+    heads = shown.flatMap((o) => {
+      const k = span(t, o.from, o.from + o.lives);
+      if (k <= 0 || k >= 1) return [];
+      const e = easeOut(k);
+      return [
+        {
+          ...s.at({ x: 106 + o.drift * e, y: -32 - o.climb * k ** 1.4 }),
+          r: mix(3.5, o.size, e) * s.u,
+          a: 1 - smoothstep(0.35, 1, k),
         },
-        size = r * (1 + grow);
-      g.fillStyle(tone).fillPoints(
-        billow(size * 0.86, size * 0.8, i + 2, {
-          n: plain ? 16 : 26,
-          puffs: 4,
-          roll: k * 2,
-        }).map((p) =>
-          s.at({ x: c.x + p.x - r * lift * 0.5, y: c.y + p.y - r * lift }),
-        ),
-        true,
-      );
+      ];
+    });
+  for (const [tone, grow, rise] of [
+    [STEAM.shade, 1.12, -0.06],
+    [STEAM.lit, 0.94, 0.12],
+  ])
+    for (const h of heads) {
+      g.fillStyle(tone, h.a * 0.85);
+      disc(g, h.x - h.r * rise, h.y - h.r * rise, h.r * grow);
+      if (!plain)
+        disc(g, h.x + h.r * 0.75, h.y + h.r * (0.3 - rise), h.r * grow * 0.6);
     }
 }
 
@@ -343,12 +355,12 @@ export const WIND_UP_KEY: DrawnEntrance = {
       softPool(
         under,
         s,
-        { x: 5, y: 7, w: 214, flat },
+        { x: -14, y: 7, w: 228, flat },
         BRASS.base,
         0.5 * there,
         plain ? 3 : 7,
       );
-      contactShadow(under, s, { x: 5, y: 7, w: 146 }, there);
+      contactShadow(under, s, { x: -14, y: 5, w: 178 }, there);
       wheel(under, s, at, SMALL, meshed(turn), plain);
       wheel(under, s, at, BIG, turn, plain);
       key(under, s, at, turn, plain);
