@@ -16,6 +16,10 @@ const inkpurr = {
   noShadow: true,
 } satisfies Partial<ComicActor>;
 
+/** Where that lantern hangs, percent of the panel: everybody else in its
+ *  light has one shadow too, away from it. A copy has none. */
+const LANTERN = 32;
+
 /** One of the three copies out of its shadow, `at` ms on. */
 const copy = (x: number, bottom: number, at: number): ComicActor => ({
   who: "inkpurrCopy",
@@ -58,6 +62,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               emptyHands: true,
@@ -65,6 +70,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "you",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               tag: true,
@@ -72,6 +78,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "shadopus",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               spot: { x: 80, bottom: 18, height: 32 },
@@ -100,8 +107,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            from: { x: 17, y: -6, zoom: 1.44 },
-            to: { x: 13, y: -7, zoom: 1.56 },
+            from: { x: 16, y: -12, zoom: 1.36 },
+            to: { x: 12, y: -13, zoom: 1.46 },
             ms: 5000,
           },
           actors: [
@@ -114,6 +121,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
+              lamp: LANTERN,
               pose: "sit",
               facing: "right",
               emptyHands: true,
@@ -153,8 +161,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 4400,
           camera: {
-            from: { x: 0, y: 4, zoom: 1.25 },
-            to: { x: 0, y: 4, zoom: 1.25 },
+            from: { x: 0, y: -3, zoom: 1.25 },
+            to: { x: 0, y: -3, zoom: 1.25 },
             ms: 4000,
           },
           actors: [
@@ -170,6 +178,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
+              lamp: LANTERN,
               pose: "idle",
               facing: "right",
               emptyHands: true,
@@ -177,6 +186,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "shadopus",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               spot: { x: 82, bottom: 13, height: 33 },
@@ -340,7 +350,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               tilt: 9,
               size: "soft",
               at: 3000,
-              until: 3700,
+              dims: 3700,
             },
           ],
           cues: [

@@ -18,6 +18,7 @@ import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
+import { castShadow } from "./cast-shadow";
 import { el, placed } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
@@ -65,6 +66,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     figure.dataset.pose = a.pose;
     figure.style.opacity = String(alphaAt(a, Infinity));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
+    if (a.lamp !== undefined) out.push(castShadow(figure, a.spot.x, a.lamp));
     out.push(figure);
   }
   if (a.tag) {
@@ -90,6 +92,10 @@ function sound(s: ComicSound) {
   });
   if (s.drift) node.classList.add("is-drift");
   if (s.tinted) node.classList.add("is-tinted");
+  if (s.dims !== undefined) {
+    node.classList.add("is-dimming");
+    node.style.setProperty("--dims", `${s.dims}ms`);
+  }
   if (s.until !== undefined) {
     node.classList.add("is-brief");
     node.style.setProperty("--until", `${s.until}ms`);

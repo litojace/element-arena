@@ -128,6 +128,12 @@ export interface ComicActor {
   crest?: { lean: number; tugs?: number[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
+  /**
+   * A lamp behind it, `lamp` percent across the panel: the figure throws its
+   * own shape along the ground, away from it (cast-shadow.ts). Only for one
+   * that stays where it stands.
+   */
+  lamp?: number;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
   /**
@@ -190,6 +196,9 @@ export interface ComicSound {
   drift?: boolean;
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
+  /** When it fades to a faint trace of itself, which stays: the last thing
+   *  in a dark panel, so the panel never ends up empty. */
+  dims?: number;
 }
 
 interface PropPlace {
