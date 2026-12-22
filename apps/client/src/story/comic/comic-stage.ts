@@ -104,7 +104,7 @@ export class ComicStage {
 
   /** An actor's still picture, if it painted. */
   still(a: ComicActor) {
-    return this.stills.get(poseKey(orderFor(a, this.you)))?.canvas;
+    return this.stills.get(poseKey(orderFor(a, this.you)));
   }
 
   /**

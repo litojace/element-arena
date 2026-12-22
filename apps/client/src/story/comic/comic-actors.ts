@@ -12,6 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
+import { figureBox, type PixelBox } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -127,11 +128,7 @@ const PART_ROOM = 1.7;
 export const partShare = (scale: number, painted: number) =>
   Math.min(1, (scale * PART_ROOM) / painted);
 
-/**
- * Where a painted pose's picture lies round the rig's anchor (the point
- * render() was given), in rig units: a live rig (comic-live.ts) stands
- * exactly where its still picture stood.
- */
+/** A box round the rig's anchor (the point render() was given), rig units. */
 export interface PoseBox {
   left: number;
   top: number;
@@ -139,15 +136,22 @@ export interface PoseBox {
   bottom: number;
 }
 export interface PaintedPose {
+  /** All it drew, its sparks and glow included. */
   canvas: HTMLCanvasElement;
-  box: PoseBox;
+  /** Where the canvas lies. */
+  picture: PoseBox;
+  /**
+   * Where the figure itself does (figure-box.ts): what a panel's spot sizes
+   * and stands on the ground, a still and its live rig alike.
+   */
+  figure: PoseBox;
 }
 
 /** Where a rig stands in its cell: across the middle, 70% down. */
 export const ANCHOR_X = 0.5;
 export const ANCHOR_Y = 0.7;
 
-/** The figure cut out of its cell, trimmed to its drawing (feet at its foot). */
+/** The figure cut out of its cell, trimmed to its drawing. */
 export function cutOut(
   source: HTMLCanvasElement,
   cell: number,
@@ -174,7 +178,9 @@ export function cutOut(
         if (y < y0) y0 = y;
         if (y > y1) y1 = y;
       }
-  if (x1 < 0) throw new Error(`comic-actors: pose ${index} drew nothing`);
+  const body = figureBox(d, cell);
+  if (x1 < 0 || !body)
+    throw new Error(`comic-actors: pose ${index} drew no figure`);
   x0 = Math.max(0, x0 - TRIM_ROOM);
   y0 = Math.max(0, y0 - TRIM_ROOM);
   x1 = Math.min(cell - 1, x1 + TRIM_ROOM);
@@ -196,14 +202,16 @@ export function cutOut(
       out.height,
     );
   whole.width = whole.height = 0;
+  const roundAnchor = (b: PixelBox): PoseBox => ({
+    left: (b.left - ANCHOR_X * cell) / zoom,
+    right: (b.right - ANCHOR_X * cell) / zoom,
+    top: (b.top - ANCHOR_Y * cell) / zoom,
+    bottom: (b.bottom - ANCHOR_Y * cell) / zoom,
+  });
   return {
     canvas: out,
-    box: {
-      left: (x0 - ANCHOR_X * cell) / zoom,
-      right: (x1 + 1 - ANCHOR_X * cell) / zoom,
-      top: (y0 - ANCHOR_Y * cell) / zoom,
-      bottom: (y1 + 1 - ANCHOR_Y * cell) / zoom,
-    },
+    picture: roundAnchor({ left: x0, top: y0, right: x1 + 1, bottom: y1 + 1 }),
+    figure: roundAnchor(body),
   };
 }
 

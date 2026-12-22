@@ -41,7 +41,7 @@ import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { actorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 
-/** An actor of the playing panel, with its pose's still picture box. */
+/** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;
@@ -253,8 +253,8 @@ export class ComicRigGame {
   }
 
   /** How tall a figure stands in the playing panel, CSS px a rig unit. */
-  private scaleOf({ painted: { box }, actor }: LiveActor, height: number) {
-    return ((actor.spot.height / 100) * height) / (box.bottom - box.top);
+  private scaleOf({ painted: { figure }, actor }: LiveActor, height: number) {
+    return ((actor.spot.height / 100) * height) / (figure.bottom - figure.top);
   }
 
   /** Each part of the cast's art from as many pixels as it fills, once. */
@@ -280,16 +280,18 @@ export class ComicRigGame {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
       c.last = ms;
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
-      const { box } = c.painted;
+      const { figure } = c.painted;
       const { spot } = c.actor;
-      const figure = (spot.height / 100) * p.height;
+      const tall = (spot.height / 100) * p.height;
       const scale = this.scaleOf(c, p.height);
       const x =
         (spot.x / 100) * p.width -
-        (scale * (box.left + box.right)) / 2 +
+        (scale * (figure.left + figure.right)) / 2 +
         f.dx * p.width;
       const y =
-        p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
+        p.height * (1 - spot.bottom / 100) -
+        scale * figure.bottom +
+        f.dy * tall;
       c.rig.render(
         {
           order: c.order,

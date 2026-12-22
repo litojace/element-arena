@@ -279,6 +279,12 @@
   -webkit-text-stroke-width: 5px;
 }
 
+/* On black its ink edge can't be seen, and the shadow past it read as a
+   stray stroke: the words alone. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-black .sc-sound {
+  filter: none;
+}
+
 /* ── bubbles: cream, ink words, the speaker's name in its element ── */
 /* A bubble's area (its data's left, right, top); the bubble inside is as
    wide as its words, placed near its speaker (comic-bubbles.ts). */
