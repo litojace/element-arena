@@ -8,6 +8,9 @@ export interface FloorLane {
   /** As wide as it hits. */
   width: number;
   color: number;
+  /** What its edges are lined in, over which ink, if not its own colour. */
+  rim?: number;
+  ink?: number;
 }
 /**
  * The strip of floor a move hits, or is about to: a tint and its two true
@@ -16,7 +19,7 @@ export interface FloorLane {
  */
 export function floorLane(
   fx: Fx,
-  { from, to, width, color }: FloorLane,
+  { from, to, width, color, rim = color, ink = INK }: FloorLane,
   fill: number,
   edge: number,
 ) {
@@ -26,8 +29,8 @@ export function floorLane(
     g = fx.floorSolid;
   g.lineStyle(width, color, fill).lineBetween(from.x, from.y, to.x, to.y);
   for (const [across, tone, alpha] of [
-    [5.5, INK, 0.5 * edge],
-    [2.5, color, edge],
+    [5.5, ink, 0.5 * edge],
+    [2.5, rim, edge],
   ] as const)
     for (const side of [1, -1])
       g.lineStyle(across, tone, alpha).lineBetween(
