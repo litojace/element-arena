@@ -5,11 +5,11 @@
  */
 import {
   floatingStone,
-  fullAt,
   meadow,
   type Crystal,
   type Stone,
 } from "../../../../comic/scenery/paint/heights-stones";
+import { onTurf } from "../../../../comic/scenery/paint/heights-outline";
 import { DUSK } from "../../../../comic/scenery/paint/heights-light";
 import type { Ctx } from "../../../../comic/scenery/paint/brush";
 import type { TrailSceneId } from "../../trail-scenes";
@@ -25,8 +25,8 @@ interface Carrier {
   east: number;
   /** Half its top's depth, back to front. */
   deep: number;
-  /** Its east end rounds off by this (Stone's `fullEast`): nothing stands there. */
-  fullEast?: number;
+  /** Its east end rounds off over this far (Stone's `cap`). */
+  cap?: number;
   crystals: readonly Crystal[];
 }
 
@@ -35,7 +35,7 @@ const CARRIERS: readonly Carrier[] = [
     from: "airDock",
     to: "pillowPort",
     west: 212,
-    east: 206,
+    east: 216,
     deep: 134,
     crystals: [{ at: 0.42, down: 0.12, shards: 4, size: 0.9, lean: 0.2 }],
   },
@@ -59,7 +59,7 @@ const CARRIERS: readonly Carrier[] = [
     from: "observatory",
     to: "starGarden",
     west: 206,
-    east: 190,
+    east: 200,
     deep: 134,
     crystals: [
       { at: 0.4, down: 0.12, shards: 3, size: 0.8, lean: -0.2 },
@@ -72,7 +72,7 @@ const CARRIERS: readonly Carrier[] = [
     west: 190,
     east: 900,
     deep: 140,
-    fullEast: 1.2,
+    cap: 460,
     crystals: [{ at: 0.45, down: 0.12, shards: 4, size: 1, lean: 0.15 }],
   },
 ];
@@ -91,38 +91,36 @@ export function stonesOf(frame: TrailFrame): Stone[] {
       );
     return toUnits(frame.layout.spots[i]);
   };
-  return CARRIERS.map(
-    ({ from, to, west, east, deep, fullEast, crystals }, i) => {
-      const [ax, ay] = spotOf(from),
-        [bx, by] = spotOf(to);
-      const x0 = ax - west,
-        x1 = bx + east;
-      return {
-        x: (x0 + x1) / 2,
-        y: (ay + by) / 2 - 4,
-        rx: (x1 - x0) / 2 / RIM,
-        ry: deep,
-        depth: 170,
-        seed: 211 + i * 17,
-        full: FULL,
-        fullEast,
-        crystals,
-      };
-    },
-  );
+  return CARRIERS.map(({ from, to, west, east, deep, cap, crystals }, i) => {
+    const [ax, ay] = spotOf(from),
+      [bx, by] = spotOf(to);
+    const x0 = ax - west,
+      x1 = bx + east;
+    return {
+      x: (x0 + x1) / 2,
+      y: (ay + by) / 2 - 4,
+      rx: (x1 - x0) / 2 / RIM,
+      ry: deep,
+      depth: 170,
+      seed: 211 + i * 17,
+      full: FULL,
+      cap,
+      whole: true,
+      crystals,
+    };
+  });
 }
 
 /** Where a stone's turf begins and ends along the road. */
 export const spanOf = (s: Stone) =>
   [s.x - s.rx * RIM, s.x + s.rx * RIM] as const;
 
+/** How far from the rim a thing stands. */
+const CLEAR = 8;
+
 /** Whether something `half` as wide as it stands, foot at (x, y), is all on a stone's turf. */
 export const standsOn = (s: Stone, x: number, y: number, half: number) => {
-  // Well inside where the rim wears in.
-  const across = (Math.abs(x - s.x) + half) / (s.rx * 0.92),
-    back = Math.abs(y - s.y) / (s.ry * 0.86);
-  const full = fullAt(s, x);
-  return across ** (2 / full) + back ** (2 / full) <= 1;
+  return [-half, 0, half].every((dx) => onTurf(s, x + dx, y, CLEAR));
 };
 
 export function paintStone(
