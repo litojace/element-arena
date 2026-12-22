@@ -7,5 +7,6 @@ Taken from the game in the visual harness (story on there only), code `claude/ke
 - 12, 13 the open keys with you behind and beside the fountain: you and every name on the rim stay clear.
 - 14 close, 4x. 15 the Keeper's card, 16 the results: the same note, one drawing.
 - 17 the tray before and after: flat grey steps, then lacquered wood and glasses with a thickness.
+- 18, 19 what is said after the whole scale, one row lower than in the clip: clear of the Lobby / Plaza switch and Chat (vi, es). 20 the same with three of the longest names.
 
 Before the night part, players walk past so the birds above the fighter fly off, as they do in the game.
