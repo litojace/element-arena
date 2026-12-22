@@ -50,76 +50,109 @@ const headSide = (body: Readonly<Fallen>) =>
   Math.sin(body.head.turn) < 0 ? -1 : 1;
 
 /**
- * His quilt over the fallen one's body, from the neck to past the feet: it
- * swells over them, lies flat beyond them, and its hem rests on the floor in
- * soft folds. A tail or a wing stays out of it. `h`: the head's side.
+ * His quilt, spread on the floor over the fallen one's body: a flat sheet
+ * from past their feet to the neck, seen from above, that swells where they
+ * lie under it. A tail or a wing stays out of it. `h`: the head's side.
  */
 function quilt(g: G, body: Readonly<Fallen>, h: number, floor: number) {
   const at = (u: number, y: number): Pt => ({ x: h * u, y });
   const { head } = body,
     // Their usual reach, without what sticks out.
     usual = [...body.edge].sort((a, b) => a - b)[EDGE_STEPS / 2],
-    n = h * head.x - head.r * 0.58,
-    feet = Math.min(h * body.x - usual * 0.9, n - 26),
-    foot = feet - 30,
-    peak = head.y - head.r * 0.2,
+    n = h * head.x - head.r * 0.5,
+    feet = Math.min(h * body.x - usual * 0.8, n - 24),
+    foot = feet - 24,
+    peak = head.y - head.r * 0.12,
     tall = floor - peak,
+    // Its far hem on the floor, behind them; the near one is in front.
+    far = floor - Math.min(15, tall * 0.5),
+    near = floor + 19,
     wide = n + 1 - foot;
+  // Along the far hem, then up and over them.
   const line = smoothLine(
     [
-      at(foot, floor + 1),
-      at(foot + 5, floor - 9),
-      at(feet - 4, floor - tall * 0.46),
-      at(feet + (n - feet) * 0.36, floor - tall * 0.88),
-      at(n - 13, peak),
+      at(foot + 3, far + 1),
+      at(foot + 10, far - 1.6),
+      at(feet - 2, far),
+      at(feet + 5, far - tall * 0.16),
+      at(feet + (n - feet) * 0.5, peak + tall * 0.06),
+      at(n - 8, peak - 1),
       at(n, peak),
     ],
     6,
   );
-  // Its near edge lies across them, over the bulge and onto the floor.
+  // The turned-back edge: over the bulge, then flat on the floor.
   const across = smoothLine(
     [
       at(n, peak),
-      at(n + 7, peak + tall * 0.34),
-      at(n + 9, peak + tall * 0.75),
-      at(n + 6, floor + 10),
-      at(n + 1, floor + 17),
+      at(n + 6, peak + tall * 0.4),
+      at(n + 5, peak + tall * 0.85),
+      at(n + 3, floor + 8),
+      at(n + 4, near),
     ],
     6,
   );
   const hem = smoothLine(
     [
-      at(n + 1, floor + 17),
-      at(foot + wide * 0.82, floor + 14.4),
-      at(foot + wide * 0.64, floor + 18.4),
-      at(foot + wide * 0.44, floor + 14.6),
-      at(foot + wide * 0.25, floor + 17),
-      at(foot + 4, floor + 12.6),
-      at(foot - 1, floor + 7),
-      at(foot, floor + 1),
+      at(n + 4, near),
+      at(foot + wide * 0.8, near - 2.4),
+      at(foot + wide * 0.62, near + 1.4),
+      at(foot + wide * 0.42, near - 2),
+      at(foot + wide * 0.2, near + 1.2),
+      at(foot - 7, near - 0.6),
+      at(foot - 3.4, floor + 9),
+      at(foot - 2.6, floor),
+      at(foot + 3, far + 1),
     ],
     5,
   );
-  groundShadow(g, h * (foot + wide / 2), floor + 11, wide * 1.2, 1.3);
+  groundShadow(g, h * (foot + wide / 2), floor + 12, wide * 1.2, 1.5);
   // A gold bobble on a thread at each corner on the floor.
   for (const [u, side] of [
-    [foot + 3, -1],
-    [n, 1],
+    [foot - 7, -1],
+    [n + 3, 1],
   ]) {
     g.lineStyle(1.6, GOLD.ink, 1).lineBetween(
       h * u,
-      floor + 13,
+      near - 2,
       h * (u + side * 4),
-      floor + 17,
+      near + 1.6,
     );
     form(
       g,
-      arcOf(h * (u + side * 5.6), floor + 18, 2.9, 2.7, 0, TAU, 10),
+      arcOf(h * (u + side * 5.6), near + 2.6, 2.9, 2.7, 0, TAU, 10),
       GOLD,
       1.3,
     );
   }
   form(g, [...line, ...across, ...hem], QUILT, 2.3);
+  // Where they lie under it: lit on top, a crease round its foot.
+  g.fillStyle(QUILT.light, 0.34).fillPoints(
+    [
+      ...smoothLine([
+        at(feet + 9, floor - tall * 0.42),
+        at(feet + (n - feet) * 0.55, peak + tall * 0.16),
+        at(n - 3, peak + 3),
+      ]),
+      ...smoothLine([
+        at(n + 1, peak + tall * 0.6),
+        at(feet + (n - feet) * 0.55, peak + tall * 0.68),
+        at(feet + 9, floor - tall * 0.42),
+      ]),
+    ],
+    true,
+  );
+  g.lineStyle(2, QUILT.dark, 0.75).strokePoints(
+    smoothLine(
+      [
+        at(feet + 1, far + 3),
+        at(feet + 1, floor - 1),
+        at(feet + (n - feet) * 0.4, floor + 8),
+        at(n - 2, floor + 9),
+      ],
+      6,
+    ),
+  );
   // Stitched in patches, that follow what is under it: `k` from the feet to
   // the neck, `v` from its far edge to its near one.
   const patch = (k: number, v: number): Pt => {
@@ -127,7 +160,7 @@ function quilt(g: G, body: Readonly<Fallen>, h: number, floor: number) {
       p = line.reduce((a, b) =>
         Math.abs(h * b.x - u) < Math.abs(h * a.x - u) ? b : a,
       );
-    return at(u + 7 * k * v * (1 - v) * 4, p.y + (floor + 15 - p.y) * v);
+    return at(u + 7 * k * v * (1 - v) * 4, p.y + (near - p.y) * v);
   };
   g.lineStyle(1.5, LINING.base, 0.6);
   for (const k of [0.27, 0.52, 0.76])
@@ -171,29 +204,31 @@ export const napTime: KnockoutFinish = {
     const { head } = body,
       h = headSide(body),
       floor = Math.max(2, head.y + head.r * 0.72);
-    // One pillow, under the head only: its corners up round the dent.
-    const w = head.r * 0.76 + 8,
-      px = head.x + h * head.r * 0.34,
-      at = (u: number, v: number): Pt => ({ x: px + h * u * w, y: floor + v });
-    groundShadow(behind, px, floor + 9, w * 2.5, 1.5);
+    // One plump pillow, under the head only: four corners out round it,
+    // its sides pulled in between them and dented where the head lies.
+    const w = head.r * 0.92 + 11,
+      px = head.x + h * head.r * 0.3,
+      py = floor - 5,
+      at = (u: number, v: number): Pt => ({ x: px + h * u * w, y: py + v });
+    groundShadow(behind, px, py + 15, w * 2.1, 1.5);
     form(
       behind,
       smoothLine(
         [
-          at(-0.96, -12),
-          at(-0.6, -11),
-          at(0, -8),
-          at(0.5, -12),
-          at(0.8, -16),
-          at(1, -13),
-          at(1.04, -2),
-          at(1.02, 8),
-          at(0.84, 12.6),
-          at(0.3, 12),
-          at(-0.4, 12.6),
-          at(-0.94, 12),
-          at(-1.02, 0),
-          at(-0.96, -12),
+          at(-1.02, -17),
+          at(-0.6, -14),
+          at(0, -10),
+          at(0.56, -15),
+          at(1, -21),
+          at(1.08, -18),
+          at(0.97, -8),
+          at(0.96, 6),
+          at(1.12, 17),
+          at(1.02, 20.5),
+          at(0.5, 18),
+          at(-0.3, 18.6),
+          at(-1, 20),
+          at(-1.02, -17),
         ],
         6,
       ),
@@ -202,8 +237,8 @@ export const napTime: KnockoutFinish = {
     );
     // Creases where it gives under them.
     behind.lineStyle(1.5, INK, 0.35);
-    behind.strokePoints(smoothLine([at(0.9, -13), at(0.74, -7), at(0.6, -4)]));
-    behind.strokePoints(smoothLine([at(0.92, 9), at(0.7, 6), at(0.5, 6.4)]));
+    behind.strokePoints(smoothLine([at(0.98, -16), at(0.82, -9), at(0.7, -6)]));
+    behind.strokePoints(smoothLine([at(1, 15), at(0.82, 10), at(0.62, 9.6)]));
     quilt(front, body, h, floor);
     // One snore bubble out of the mouth: the floor shows through it.
     const { mouth } = head,

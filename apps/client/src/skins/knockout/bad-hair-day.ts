@@ -146,9 +146,19 @@ const blend = (a: number, b: number, k: number) =>
 const lightness = (c: number) =>
   (0.3 * ((c >> 16) & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255)) / 255;
 
+/** How far along a line each of its points is, 0..1. */
+function shares(line: readonly Pt[]) {
+  let far = 0;
+  const at = line.map((p, i) => {
+    if (i) far += Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y);
+    return far;
+  });
+  return at.map((d) => d / (far || 1));
+}
+
 /** Tufts of hair, and how much longer the ones on top are. */
 const TUFTS = 16,
-  TOP = 1.0,
+  TOP = 1.1,
   SIDE = 0.5;
 
 /** Their own hair, on end: thin tufts out of their own outline. `stands`:
@@ -176,8 +186,9 @@ function tufts(
       c = Math.cos(w),
       s = Math.sin(w),
       step = Math.round((w / TAU) * EDGE_STEPS) % EDGE_STEPS,
-      reach = body.edge[step],
-      root = reach * 0.6,
+      // A long crest or tail is under the hair, not part of it.
+      reach = Math.min(body.edge[step], body.r * 0.86),
+      root = reach * 0.5,
       long =
         (13 + hash(i) * 20 + (i % 3 ? 0 : 5)) *
         (SIDE + (TOP - SIDE) * smooth(span(-s, 0.25, 0.8))),
@@ -185,16 +196,26 @@ function tufts(
       pull =
         Math.sign(c) * (7 + 8 * hash(i + 9)) * span(-s, 0.05, 0.6) +
         Math.sin(t * 17 + i * 2.1) * 0.9;
-    const from = { x: body.x + c * root, y: body.y + s * root },
+    // Its tip stays this side of the twins, with floor between.
+    const room = body.r - 3,
+      from = { x: body.x + c * root, y: body.y + s * root },
       out = (along: number, more: number, k: number): Pt => ({
-        x: from.x + c * (long * along + reach * more) * up + pull * k * up,
+        x:
+          body.x +
+          Math.max(
+            -room,
+            Math.min(
+              room,
+              c * root + c * (long * along + reach * more) * up + pull * k * up,
+            ),
+          ),
         y: Math.max(
           CEILING,
           from.y + s * (long * along * 1.08 + reach * more) * up,
         ),
       });
-    const bend = out(0.55, 0.2, -0.35),
-      tip = out(1.1, 0.26, 1),
+    const bend = out(0.55, 0.28, -0.35),
+      tip = out(1.1, 0.36, 1),
       // Some curl over at the end; some split in two.
       kind = i % 4,
       turn = Math.sign(c || 1),
@@ -204,24 +225,30 @@ function tufts(
               from,
               bend,
               tip,
-              { x: tip.x + turn * 4.6 * up, y: tip.y + 1.4 * up },
-              { x: tip.x + turn * 4.8 * up, y: tip.y + 5.6 * up },
+              { x: tip.x + turn * 3 * up, y: tip.y + 0.8 * up },
+              { x: tip.x + turn * 3.6 * up, y: tip.y + 4 * up },
             ]
           : [from, bend, tip],
         6,
       ),
       // Thin at the root too, inside them: no tuft shows a cut end.
       width = (k: number) =>
-        8.4 * Math.min(1, 0.12 + k * 3.2) * (1 - k * 0.94) * Math.min(1, up);
+        6.8 * Math.min(1, 0.12 + k * 3.2) * (1 - k * 0.94) * Math.min(1, up);
     const strands = [line];
     if (kind === 3)
       strands.push(
         smoothLine([bend, { x: tip.x - turn * 6 * up, y: tip.y + 5 * up }], 6),
       );
     for (const [n, strand] of strands.entries()) {
-      const wide = n ? (k: number) => width(0.5 + 0.5 * k) : width,
+      // Thin by how far along it is, not by point: a curl's are close.
+      const share = shares(strand),
+        last = strand.length - 1,
+        wide = (k: number) => {
+          const at = share[Math.round(k * last)];
+          return width(n ? 0.5 + 0.5 * at : at);
+        },
         // Where its tip's colour starts.
-        end = n ? 3 : Math.floor(strand.length * 0.52);
+        end = share.findIndex((k) => k >= (n ? 0.3 : 0.55));
       g.fillStyle(dark, a).fillPoints(
         band(strand, (k) => wide(k) + 2.6 * (1 - k * 0.5)),
         true,
@@ -239,7 +266,7 @@ function tufts(
         );
       g.fillStyle(c < 0 ? FIZZ.base : CRACKLE.base, a).fillPoints(
         band(strand.slice(end), (k) => {
-          const from = end / (strand.length - 1);
+          const from = end / last;
           return wide(from + (1 - from) * k);
         }),
         true,
@@ -252,9 +279,9 @@ function tufts(
  * springs up, the spark dies, the hair settles, the twins go. */
 const IN = [0, 0.18] as const,
   CROSS = [0.2, 0.32] as const,
-  SPENT = [0.62, 0.78] as const,
-  SETTLE = [0.86, 1.03] as const,
-  OVER = [0.9, 1.05] as const;
+  SPENT = [0.6, 0.74] as const,
+  SETTLE = [0.78, 0.95] as const,
+  OVER = [0.86, 0.99] as const;
 
 export const badHairDay: KnockoutFinish = {
   length: 1.1,
@@ -263,7 +290,7 @@ export const badHairDay: KnockoutFinish = {
   cues: [{ at: CROSS[0], sound: "story-finish-zap" }],
   full(behind, front, t, rich, body = USUAL) {
     const x = body.x,
-      out = body.r + 34,
+      out = body.r + 41,
       y = -30,
       a = smooth(span(t, ...IN)) * (1 - smooth(span(t, ...OVER)));
     if (a <= 0) return;

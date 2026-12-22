@@ -3,6 +3,12 @@ import breezeUrl from "./story-breeze.m4a";
 import finishBoulderUrl from "./story-finish-boulder.m4a";
 import finishBubbleUrl from "./story-finish-bubble.m4a";
 import finishPopUrl from "./story-finish-pop.m4a";
+import finishSplatUrl from "./story-finish-splat.m4a";
+import finishMewUrl from "./story-finish-mew.m4a";
+import finishCurtainUrl from "./story-finish-curtain.m4a";
+import finishRosesUrl from "./story-finish-roses.m4a";
+import finishBlowUrl from "./story-finish-blow.m4a";
+import finishZapUrl from "./story-finish-zap.m4a";
 import humUrl from "./story-hum.m4a";
 import patterUrl from "./story-patter.m4a";
 import popUrl from "./story-pop.m4a";
@@ -43,7 +49,15 @@ export type SoundId =
   | FinishSoundId;
 /** The knockout finishes' (knockout-sounds.ts). */
 export type FinishSoundId =
-  "story-finish-boulder" | "story-finish-bubble" | "story-finish-pop";
+  | "story-finish-boulder"
+  | "story-finish-bubble"
+  | "story-finish-pop"
+  | "story-finish-splat"
+  | "story-finish-mew"
+  | "story-finish-curtain"
+  | "story-finish-roses"
+  | "story-finish-blow"
+  | "story-finish-zap";
 
 export interface SoundFile {
   url: string;
@@ -72,6 +86,12 @@ export const SOUND_FILES: Record<SoundId, SoundFile> = {
   "story-finish-boulder": { url: finishBoulderUrl, gain: 0.692 },
   "story-finish-bubble": { url: finishBubbleUrl, gain: 0.248 },
   "story-finish-pop": { url: finishPopUrl, gain: 0.295 },
+  "story-finish-splat": { url: finishSplatUrl, gain: 0.977 },
+  "story-finish-mew": { url: finishMewUrl, gain: 0.153 },
+  "story-finish-curtain": { url: finishCurtainUrl, gain: 0.351 },
+  "story-finish-roses": { url: finishRosesUrl, gain: 0.282 },
+  "story-finish-blow": { url: finishBlowUrl, gain: 0.263 },
+  "story-finish-zap": { url: finishZapUrl, gain: 0.733 },
 };
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */

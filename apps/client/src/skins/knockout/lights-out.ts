@@ -133,13 +133,13 @@ function lumiwick(g: G, x: number, y: number) {
 
 /** What happens when (s): she comes down, blows, their light goes, the smoke
  * climbs, curls into the puff, and last its face. */
-const DOWN = [0, 0.24] as const,
-  BLOW = [0.24, 0.52] as const,
-  DARK = [0.34, 0.5] as const,
-  CLIMB = [0.46, 0.7] as const,
-  CURL = [0.62, 0.8] as const,
-  FACE = [0.78, 0.86] as const,
-  OVER = [0.94, 1.06] as const;
+const DOWN = [0, 0.22] as const,
+  BLOW = [0.2, 0.46] as const,
+  DARK = [0.28, 0.44] as const,
+  CLIMB = [0.38, 0.6] as const,
+  CURL = [0.54, 0.7] as const,
+  FACE = [0.68, 0.76] as const,
+  OVER = [0.87, 0.99] as const;
 
 /** Her breath, from her lips to them: three strokes that run out and go. */
 function breath(g: G, x: number, y: number, t: number) {
@@ -205,7 +205,7 @@ const PUFF: readonly Ball[] = [
 
 export const lightsOut: KnockoutFinish = {
   length: 1.1,
-  still: 0.89,
+  still: 0.82,
   reach: { w: 200, h: 116, feet: 0.88 },
   cues: [{ at: BLOW[0], sound: "story-finish-blow" }],
   /** Their own light goes out, a warm dark, and softly comes back. */

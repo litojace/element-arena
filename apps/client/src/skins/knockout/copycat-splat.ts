@@ -86,7 +86,8 @@ function copycat(g: G, { x, y, s, look, tail, low, at, point }: Copy) {
   // Held up on both sides, his paws come from behind it, below the face.
   const both = at.length > 1;
   if (both && point > 0)
-    for (const to of at) paw(g, p(Math.sign(to.x - x) * 16, -9), to, s, point);
+    for (const to of at)
+      paw(g, p(Math.sign(to.x - x) * 17, -8), to, s, point * 1.45);
   // One round body, two ears.
   const body = [
     ...arcOf(x, y - 19 * s, 21 * s, 19 * s, -0.56, Math.PI + 0.56, 30),
@@ -162,8 +163,8 @@ function copycat(g: G, { x, y, s, look, tail, low, at, point }: Copy) {
 }
 
 /** They have melted back into their puddles, and those dried, here (s). */
-const MELT = [0.84, 1] as const,
-  DRY = [0.94, 1.05] as const;
+const MELT = [0.8, 0.94] as const,
+  DRY = [0.88, 0.99] as const;
 
 export const copycatSplat: KnockoutFinish = {
   length: 1.1,
@@ -186,7 +187,7 @@ export const copycatSplat: KnockoutFinish = {
     if (dry <= 0) return;
     // He looks from one to the other, and back at the first.
     const glance =
-      -1 + 2 * smooth(span(t, 0.46, 0.56)) - 2 * smooth(span(t, 0.7, 0.79));
+      -1 + 2 * smooth(span(t, 0.44, 0.54)) - 2 * smooth(span(t, 0.66, 0.75));
     const copies: (Copy & { born: number })[] = [
       {
         ...left,

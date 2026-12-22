@@ -102,6 +102,19 @@ for (const scene of SCENES)
             if (offsets.every(([dx, dy]) => open(x + dx, y + dy)))
               spots = offsets.map(([dx, dy]) => [x + dx, y + dy]);
         if (!spots.length) throw new Error(`no open floor on ${a.arenaId}`);
+        // Or the fallen one right at the court's edge, or against a wall's
+        // near side.
+        if (scene === "edge" || scene === "wall") {
+          const wall = solid.find((o: any) =>
+            open(o.x + o.w / 2 - 130, o.y + o.h + 60),
+          );
+          const down =
+            scene === "edge"
+              ? [m.WORLD.width - 40, 400]
+              : wall && [wall.x + wall.w / 2, wall.y + wall.h + 30];
+          if (!down) throw new Error(`no wall to stand at on ${a.arenaId}`);
+          spots = [[down[0] - 130, down[1] + 20], down];
+        }
         a.players.forEach((p: any, i: number) => {
           [p.x, p.y] = spots[i];
           p.raidLook = { knockout: finish };

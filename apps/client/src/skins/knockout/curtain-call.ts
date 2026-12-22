@@ -84,9 +84,9 @@ function rose(
 const LAMP = -74;
 /** What starts when (s). It all fades together at the end. */
 const LIT = [0.08, 0.34] as const,
-  ARCH = [0.16, 0.52] as const,
-  THROWN = 0.42,
-  OVER = [0.88, 1.04] as const;
+  ARCH = [0.14, 0.46] as const,
+  THROWN = 0.38,
+  OVER = [0.85, 0.98] as const;
 /** Each rose: where it lies, its size, its stem's side, when it lands (s
  * after the first is thrown). */
 const ROSES = [
@@ -129,7 +129,7 @@ function lamp(g: G, x: number) {
 
 export const curtainCall: KnockoutFinish = {
   length: 1.1,
-  still: 0.82,
+  still: 0.8,
   reach: { w: 190, h: 120, feet: 0.86 },
   cues: [
     { at: 0.1, sound: "story-finish-curtain" },
@@ -237,7 +237,7 @@ export const curtainCall: KnockoutFinish = {
       [R * 0.62, -66, 4.5, 0.46],
       [R * 0.8, -34, 3.8, 0.54],
     ]) {
-      const a = life(t, at, at + 0.12, 0.8, 0.98);
+      const a = life(t, at, at + 0.12, 0.8, 0.94);
       if (a <= 0) continue;
       const s = star(x + u, v, r * (0.6 + 0.4 * a), 0.24, 4);
       front.lineStyle(1.8, INK, 0.55 * a).strokePoints(s, true, true);
