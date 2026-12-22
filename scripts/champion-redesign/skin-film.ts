@@ -11,29 +11,45 @@ export const VERSIONS = [
   ["Today", null],
   ["New", "polished"],
 ] as const;
-export const CELL = { width: 260, height: 290 };
+export const CELL = { width: 260, height: 350 };
 const VIEWS = ["down", "left", "up"] as const;
 export const FILM_WIDTH = CELL.width * VIEWS.length;
 
-/** Pictures (data URLs) of `skin` at these seconds of the film, in three views. */
+/** The second in each of `steps` when an arm is highest. */
+export function armUpMoments(steps: FilmStep[], armHeights: number[]) {
+  let from = 0;
+  return steps.map(({ seconds }) => {
+    const start = Math.round(from * FPS);
+    from += seconds;
+    const heights = armHeights.slice(start, Math.round(from * FPS));
+    return (start + heights.indexOf(Math.max(...heights))) / FPS;
+  });
+}
+
+/**
+ * Pictures (data URLs) of `skin` in three views, at these seconds of the film
+ * or, for "arm up", at each step's moment with an arm highest.
+ */
 export async function skinMoments(
   id: CharacterId,
   skin: string,
   cast: (typeof VERSIONS)[number][1],
   steps: FilmStep[],
-  moments: readonly number[],
+  moments: readonly number[] | "arm up",
 ) {
   const dir = mkdtempSync(join(tmpdir(), "skin-film-"));
   try {
     const file = join(dir, "frame");
-    await filmRig(file, cast, id, [...VIEWS], steps, {
+    const armHeights = await filmRig(file, cast, id, [...VIEWS], steps, {
       cell: CELL,
       scale: 2.4,
       background: "#a9bacb",
       ground: 0x7f90a1,
       skin: `${id}-${skin}`,
     });
-    return moments.map((at) => {
+    const shown =
+      moments === "arm up" ? armUpMoments(steps, armHeights) : moments;
+    return shown.map((at) => {
       const frame = String(Math.round(at * FPS)).padStart(4, "0");
       const png = readFileSync(`${file}-${frame}.png`).toString("base64");
       return `data:image/png;base64,${png}`;

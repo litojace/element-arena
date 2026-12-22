@@ -40,19 +40,18 @@ const cards = skins
   )
   .join("");
 
-/** The greeting, then the victory: each lifts an arm by its shown moment. */
+/** Its greeting and its victory, each shown where an arm is highest. */
 const RAISING: FilmStep[] = [
-  { move: "wave", seconds: 1.6 },
+  { move: "wave", seconds: 2.4 },
   { move: "victory", seconds: 2.4 },
 ];
-const ARM_UP = [1.5, 3.8];
 
 /** The named skin with an arm raised, today's champion beside the new one. */
 async function waving(skin: string) {
   const columns: string[] = [];
   await withHarness(async () => {
     for (const [label, cast] of VERSIONS) {
-      const shots = await skinMoments(id, skin, cast, RAISING, ARM_UP);
+      const shots = await skinMoments(id, skin, cast, RAISING, "arm up");
       const pictures = shots
         .map((src) => `<img src="${src}" width="900"><br>`)
         .join("");

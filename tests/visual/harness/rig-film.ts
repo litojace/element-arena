@@ -116,5 +116,12 @@ export function rigFilm(
       at += 1 / fps;
       return game.canvas.toDataURL();
     },
+    /** How high its higher arm is now: 0 hanging down, 1 straight up. */
+    armHeight: () =>
+      Math.max(
+        ...(["armL", "armR"] as const).map(
+          (arm) => (1 - Math.cos(rigs[0]["images"].get(arm)!.rotation)) / 2,
+        ),
+      ),
   };
 }

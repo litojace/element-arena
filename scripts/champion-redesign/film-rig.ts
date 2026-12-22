@@ -9,6 +9,7 @@ type Side = "down" | "left" | "up";
 /**
  * Films a champion's moves on the game's own rig, today's drawing (null) or
  * the new one, side by side from each of `sides`, into `<file>-0000.png` on.
+ * Returns how high its higher arm is in each frame (0 down, 1 straight up).
  */
 export const filmRig = (
   file: string,
@@ -31,14 +32,17 @@ export const filmRig = (
     const frames = Math.round(
       steps.reduce((sum, { seconds }) => sum + seconds, 0) * FPS,
     );
+    const armHeights: number[] = [];
     for (let f = 0; f < frames; f++) {
-      const url = await page.evaluate(
-        (fps) => (window as any).__film.next(fps) as string,
-        FPS,
-      );
+      const [url, height] = await page.evaluate((fps) => {
+        const film = (window as any).__film;
+        return [film.next(fps), film.armHeight()] as [string, number];
+      }, FPS);
+      armHeights.push(height);
       writeFileSync(
         `${file}-${String(f).padStart(4, "0")}.png`,
         Buffer.from(url.slice(url.indexOf(",") + 1), "base64"),
       );
     }
+    return armHeights;
   });
