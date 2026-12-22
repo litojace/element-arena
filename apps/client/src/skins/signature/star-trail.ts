@@ -7,6 +7,7 @@ import { seasonLook } from "./season";
 import {
   billow,
   cutStar,
+  disc,
   softPool,
   solidShape,
   stageAt,
@@ -188,28 +189,27 @@ function mountain(
   cap(right, 0.68, SNOW.shade, 40);
 }
 
-/** The trail: a groove in the snow, wider as it comes nearer, lit so far. */
+/** The trail: a narrow groove in the snow, wider as it comes nearer, lit so far. */
 function trail(g: G, s: Stage, m: Peak, lit: number, a: number) {
-  const steps = (m.trail.length - 1) * 3,
-    ribbon = (to: number, wide: number, dy = 0) => {
-      const mid = Array.from({ length: steps + 1 }, (_, i) =>
-          along(m.trail, (i / steps) * to),
-        ),
-        side = (way: number) =>
-          mid.map((p, i) => {
-            const k = (i / steps) * to,
-              // It runs out in the loose snow at the foot.
-              w = wide * mix(1.4, 4.4, k) * (1 - smoothstep(0.92, 1, k));
-            return s.at({ x: p.x, y: p.y + dy + way * w });
-          });
-      return [...side(-1), ...side(1).reverse()];
+  const pieces = (m.trail.length - 1) * 2,
+    path = (to: number, wide: number, colour: number) => {
+      const n = Math.ceil(pieces * to);
+      for (let i = 0; i < n; i++) {
+        const k = Math.min(to, (i + 1) / pieces),
+          p = s.at(along(m.trail, i / pieces)),
+          q = s.at(along(m.trail, k)),
+          w = wide * mix(0.55, 1, k) * s.u;
+        g.lineStyle(w, colour, a).lineBetween(p.x, p.y, q.x, q.y);
+        // Round at each bend.
+        disc(g.fillStyle(colour, a), q.x, q.y, w / 2);
+      }
     };
-  g.fillStyle(ROCK.ink, 0.8 * a).fillPoints(ribbon(1, 1.4), true);
-  g.fillStyle(0x7f93cf, a).fillPoints(ribbon(1, 1), true);
+  path(1, 8.4, 0x5f74b4);
+  path(1, 5.4, 0x9fb0e4);
   if (lit <= 0.01) return;
-  g.fillStyle(LOOK.accent, 0.5 * a).fillPoints(ribbon(lit, 2.6), true);
-  g.fillStyle(0x3fd6a6, a).fillPoints(ribbon(lit, 1.35), true);
-  g.fillStyle(LOOK.core, a).fillPoints(ribbon(lit, 0.62), true);
+  path(lit, 8.4, 0x1f9a83);
+  path(lit, 5.6, LOOK.color);
+  path(lit, 2.4, LOOK.core);
 }
 
 /** Loose snow along the foot, thrown up as they rise and as they sink. */

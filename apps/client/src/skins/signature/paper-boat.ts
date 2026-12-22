@@ -54,6 +54,11 @@ const swell = (t: number) =>
   24 * smoothstep(0.55, 0.95, t) +
   3 * Math.sin(t * 5) * span(t, 0.9, 1.2);
 
+/** How far out the water lies at `t`, 1 at its widest: it runs back as it goes. */
+const spread = (t: number) =>
+  mix(0.52, 1, easeOut(span(t, 0.02, 0.5))) *
+  (1 - 0.25 * smoothstep(1.55, 2.3, t));
+
 /** The water's top line at `x` from its middle, up from the floor. */
 const surface = (x: number, t: number, high: number) => {
   const k = Math.min(1, Math.abs(x) / WIDE);
@@ -75,7 +80,8 @@ function sea(
 ) {
   const high = swell(t) * (near ? 0.62 : 1),
     y = BACK + (near ? 11 : 0),
-    wide = (near ? 0.94 : 0.86) * (1 - 0.22 * smoothstep(1.6, 2.3, t)),
+    // It stands within the water on the floor, never past its shore.
+    wide = (near ? 0.94 : 0.86) * spread(t),
     n = plain ? 24 : 40,
     top = (sink: number) =>
       Array.from({ length: n + 1 }, (_, i) => {
@@ -254,12 +260,11 @@ function stars(g: G, s: Stage, t: number, a: number, plain: boolean) {
 
 /** The thin sheet of water that runs over the floor, foam at its lip. */
 function wash(g: G, s: Stage, t: number, flat: number, plain: boolean) {
-  const out = easeOut(span(t, 0.12, 0.7)),
-    gone = smoothstep(1.55, 2.3, t),
+  const gone = smoothstep(1.55, 2.3, t),
     a = Math.min(1, t * 7) * (1 - gone);
   if (a <= 0) return;
   const n = plain ? 34 : 52,
-    rx = mix(60, 116, out) * (1 - 0.25 * gone),
+    rx = 116 * spread(t),
     edge = (k: number) =>
       Array.from({ length: n }, (_, i) => {
         const turn = (i / n) * TAU,

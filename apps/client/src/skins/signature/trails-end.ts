@@ -3,6 +3,7 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeOut, hash, life, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
+  contactShadow,
   softPool,
   solidShape,
   stageAt,
@@ -105,6 +106,33 @@ function shell(
       ),
     });
   };
+}
+
+/** Its shadow, there before it lands and under each half once it is open. */
+function shade(g: G, s: Stage, t: number, open: number, a: number) {
+  const near = span(t, 0, LANDS);
+  if (open <= 0.02) {
+    contactShadow(
+      g,
+      s,
+      { x: 0, y: BACK, w: mix(62, 84, near) },
+      a * mix(0.45, 1, near),
+    );
+    return;
+  }
+  for (const way of [-1, 1] as const) {
+    const xs = (way > 0 ? RIGHT : LEFT)
+        .map(shell(s, way, open, 0, 0))
+        .map((p) => (p.x - s.x) / s.u),
+      from = Math.min(...xs),
+      to = Math.max(...xs);
+    contactShadow(
+      g,
+      s,
+      { x: (from + to) / 2, y: BACK, w: (to - from) * 0.8 },
+      a,
+    );
+  }
 }
 
 function boulder(
@@ -406,6 +434,7 @@ export const TRAILS_END: DrawnEntrance = {
       0.55 * life(t, CRACKS, 0.62, 0.8, 2.1),
       steps,
     );
+    shade(under, s, t, open, a);
     dust(under, s, t, plain);
     // Shut, the wool is inside it; open, the heap stands before the shells.
     boulder(under, s, t, open, a, plain);

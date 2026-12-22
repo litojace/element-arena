@@ -6,6 +6,7 @@ import { seasonLook } from "./season";
 import {
   cutStar,
   disc,
+  contactShadow,
   softPool,
   solidShape,
   stageAt,
@@ -301,6 +302,8 @@ export const STAR_WHEEL: DrawnVictory = {
       steps,
     );
     softPool(under, s, { x: POLE.x, y: 1, w: 46, flat }, INK, 0.5 * a, steps);
+    contactShadow(under, s, { x: HUB.x, y: 0, w: 86 }, a);
+    contactShadow(under, s, { x: POLE.x, y: 1, w: 24 }, a);
     lamps(under, s, t, up, a, plain);
     pole(under, s, t, up, a);
     // The far legs, the wheel, then the near legs over it.
