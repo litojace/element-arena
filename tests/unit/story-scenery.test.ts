@@ -117,13 +117,18 @@ describe("the story comic's painted scenery", () => {
     // A line named 2.5 den units wide, at this picture's scale.
     expect(pen(2.5)).toBeCloseTo(2.5 * 0.6 * UNIT);
     // No painter sets a line's width but through pen() (brush.ts ink()).
+    // gardens-build.ts rod() draws a thing with its own thickness, not an outline.
     for (const file of painters) {
       const source = readFileSync(PAINT_DIR + file, "utf8");
       const widths = [...source.matchAll(/lineWidth\s*=\s*([^;\n]+)/g)].map(
         (m) => m[1].trim(),
       );
       for (const w of widths)
-        expect(w.startsWith("pen("), `${file}: lineWidth = ${w}`).toBe(true);
+        expect(
+          w.startsWith("pen(") ||
+            (file === "gardens-build.ts" && w === "thick"),
+          `${file}: lineWidth = ${w}`,
+        ).toBe(true);
     }
   });
 

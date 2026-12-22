@@ -3,6 +3,7 @@
  * pictures in layers at three depths, and what ground the cast stands on.
  * Each place has its own file here; index.ts lists them.
  */
+import type { PictureTiming } from "../timed-picture";
 
 /** How deep each layer is: how much of the camera's pan it follows. */
 export const LAYER_DEPTH = { far: 0.2, mid: 1, near: 1.6 } as const;
@@ -10,7 +11,7 @@ export type LayerName = keyof typeof LAYER_DEPTH;
 export const LAYER_ORDER: readonly LayerName[] = ["far", "mid", "near"];
 
 /** One painted picture in a layer: which, where it sits, how it moves. */
-export interface ScenePiece {
+export interface ScenePiece extends PictureTiming {
   /** Its name: scenery/painted/<picture>.webp. */
   picture: string;
   /**
@@ -31,10 +32,6 @@ export interface ScenePiece {
    * scene at every panel size, which a prop (placed by the panel) can't.
    */
   box?: SceneBox;
-  /** It fades in at this ms of the panel (a lantern catches). Still: it's there. */
-  at?: number;
-  /** How long that takes, in ms, if not the usual (story-scenery.css). */
-  over?: number;
 }
 
 /** A place in the frame: its left and top, its size, in the frame's units. */

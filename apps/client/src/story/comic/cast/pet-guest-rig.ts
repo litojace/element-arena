@@ -29,6 +29,9 @@ import {
 } from "../../../pets/pet-rig";
 import type { PoseOrder } from "../comic-actors";
 import { drawAtShare } from "../../../animation/shrunk-texture";
+import { canvasOf } from "../scenery/picture-canvas";
+import { loadPictures } from "../scenery/pictures";
+import type { Carried } from "./carried";
 import type { ComicRig, RigMaker, RigPart } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
@@ -36,6 +39,8 @@ import { TriggeredMove } from "./triggered-move";
 const PAINT = PET_PAINT_RES[2];
 /** The art's feet: the middle of its 100 units, 92 down. */
 const FEET = { x: 50, y: 92 };
+/** How far (art units) and how slowly one in a bubble bobs. */
+const ADRIFT = { by: 2.6, ms: 2800 };
 /** How far shut its eyes are when a panel says so (a hum, a smile). */
 const SHUT = 0.12;
 
@@ -54,15 +59,21 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
   jump: "hop",
 };
 
+/** A pet's part, or something it carries: `loose`, on no part of it. */
+type GuestPart = PetPart & { loose?: boolean };
+type GuestParts = Record<PetView, GuestPart[]>;
+
 class PetGuest implements ComicRig {
   readonly parts: RigPart[] = [];
-  private readonly images = new Map<PetPart, Phaser.GameObjects.Image>();
+  private readonly images = new Map<GuestPart, Phaser.GameObjects.Image>();
   private readonly root: Phaser.GameObjects.Container;
   private readonly anim: PetAnimator;
   private readonly move = new TriggeredMove();
   private readonly mats: Partial<Record<PetBone, Mat>> = {};
-  private readonly order: PetPart[] = [];
+  private readonly order: GuestPart[] = [];
   private last = 0;
+  /** In a bubble: it bobs, its feet on nothing. */
+  private readonly floats: boolean;
   private heldSince = 0;
   private lastHeld: AnimationState = "idle";
 
@@ -70,13 +81,17 @@ class PetGuest implements ComicRig {
     scene: Phaser.Scene,
     depth: number,
     skin: PetSkin,
-    private readonly painted: PetParts,
+    private readonly painted: GuestParts,
+    private readonly carries: readonly Carried[],
   ) {
     this.anim = new PetAnimator(skin);
+    this.floats = carries.some((c) => !c.on);
     this.root = scene.add.container(0, 0).setDepth(depth);
+    // (Two villagers of one look may carry different things.)
+    const look = [skin.id, ...carries.map((c) => c.picture)].join("+");
     for (const view of PET_VIEWS)
-      for (const part of painted[view]) {
-        const key = `comic-pet-${skin.id}-${view}-${part.layer}`;
+      painted[view].forEach((part, i) => {
+        const key = `comic-pet-${look}-${view}-${i}-${part.layer}`;
         if (!scene.textures.exists(key))
           addCanvasTexture(scene.textures, key, part.image);
         const image = scene.add.image(0, 0, key).setOrigin(0, 0);
@@ -93,7 +108,7 @@ class PetGuest implements ComicRig {
               share,
             ),
         });
-      }
+      });
   }
   trigger(state: AnimationState, now: number, ms: number) {
     this.move.play(state, now, ms);
@@ -135,11 +150,19 @@ class PetGuest implements ComicRig {
       look: 0,
     });
     if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
+    for (const { on, held } of this.carries)
+      if (on && held) Object.assign(this.anim.pose[on], held);
     const pose = trick
       ? trickPose(trick, p, now / 1000)
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
     this.place(pose);
-    this.root.setPosition(x, y).setScale(scale).setAlpha(alpha);
+    const adrift = this.floats
+      ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
+      : 0;
+    this.root
+      .setPosition(x, y + adrift * scale)
+      .setScale(scale)
+      .setAlpha(alpha);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
   private place(pose: { lift: number; tilt: number; sx: number; sy: number }) {
@@ -163,7 +186,7 @@ class PetGuest implements ComicRig {
       this.anim,
       this.order,
     )) {
-      const bone = mats[part.layer];
+      const bone = part.loose ? undefined : mats[part.layer];
       const unit = part.w / part.image.width;
       const d = decompose(
         mul(bone ? mul(base, bone) : base, [unit, 0, 0, unit, part.x, part.y]),
@@ -182,11 +205,41 @@ class PetGuest implements ComicRig {
   }
 }
 
-/** Paint a look's parts, then make villagers of it. */
-export async function preparePet(skinId: string): Promise<RigMaker> {
+/** `parts` with what the villager carries over them, in each view. */
+async function withCarried(
+  parts: PetParts,
+  carries: readonly Carried[],
+): Promise<GuestParts> {
+  if (!carries.length) return parts;
+  const pictures = await loadPictures(carries.map((c) => c.picture));
+  const carried = (view: PetView): GuestPart[] =>
+    carries.flatMap(({ picture, on, at }) => {
+      const source = pictures.get(picture);
+      const box = at[view];
+      if (!source || !box) return [];
+      const image = canvasOf(source);
+      return {
+        layer: on ?? "accTop",
+        loose: !on,
+        image,
+        ...box,
+        h: (box.w * image.height) / image.width,
+      };
+    });
+  return Object.fromEntries(
+    PET_VIEWS.map((view) => [view, [...parts[view], ...carried(view)]]),
+  ) as GuestParts;
+}
+
+/** Paint a look's parts and load what it carries, then make villagers of it. */
+export async function preparePet(
+  skinId: string,
+  carries: readonly Carried[] = [],
+): Promise<RigMaker> {
   const skin = PET_SKIN_BY_ID[skinId];
   if (!skin) throw new Error(`pet-guest-rig: no pet look "${skinId}"`);
   const parts = await paintPetParts(skin, PAINT);
   if (!parts) throw new Error(`pet-guest-rig: ${skinId} didn't paint`);
-  return (scene, depth) => new PetGuest(scene, depth, skin, parts);
+  const all = await withCarried(parts, carries);
+  return (scene, depth) => new PetGuest(scene, depth, skin, all, carries);
 }

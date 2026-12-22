@@ -110,7 +110,7 @@ export interface StoryStage {
   foes: readonly StoryFoe[];
   /** Champions beside the player (the team fights, the Keeper). */
   allies?: readonly CharacterId[];
-  /** First to this many rounds (duels and team fights). */
+  /** First to this many rounds: a match's usual number at most (duels, team fights, free-for-alls). */
   rounds?: number;
   rules?: readonly StoryRule[];
   /** The three stars: the first is always to clear it. */

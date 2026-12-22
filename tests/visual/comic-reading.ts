@@ -266,7 +266,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             .filter((e) => e !== null)
             .map((e) => ({ name: words(e), at: R(e) })),
           ...[...panel.querySelectorAll<HTMLCanvasElement>(".sc-actor")]
-            .filter((f) => f.dataset.who !== bubble.dataset.who)
+            .filter((f) => f.dataset.actor !== bubble.dataset.actor)
             .map((f) => {
               const at = R(f);
               const top = at.top + at.height * crownShare(f);
@@ -293,7 +293,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             }
           }
         const figure = panel.querySelector<HTMLElement>(
-          `.sc-actor[data-who="${bubble.dataset.who}"]`,
+          `.sc-actor[data-actor="${bubble.dataset.actor}"]`,
         );
         // Every bubble names its speaker; one standing in the panel is
         // aimed at (a speaker off-panel has no figure to reach).
@@ -499,10 +499,24 @@ export function shadowProblems(page: Page) {
   });
 }
 
+/**
+ * The same once the live cast is where it stays: `settle` ends the CSS, not
+ * a rig still on its way (a leap onto a jetty), and its shadow goes with it.
+ */
+async function restingShadows(page: Page) {
+  const until = Date.now() + 10_000;
+  let found = await shadowProblems(page);
+  while (found.length && Date.now() < until) {
+    await page.waitForTimeout(250);
+    found = await shadowProblems(page);
+  }
+  return found;
+}
+
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await shadowProblems(page)),
+  ...(await restingShadows(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];
 
@@ -524,6 +538,14 @@ export async function checkEveryPage(
     expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
+    // Its cast plays live: a panel whose rigs can't start keeps its stills,
+    // and only the page's console says so.
+    await expect(
+      page.locator(
+        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory):not(.is-live)",
+      ),
+      `${name} ${id}: stills only`,
+    ).toHaveCount(0);
     const replies = page.locator(
       `.story-comic .sc-reply${reply ? `[data-reply="${reply}"]` : ""}`,
     );

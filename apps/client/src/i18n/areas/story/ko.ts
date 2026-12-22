@@ -3,12 +3,14 @@ import type { Lines } from "../../define";
 import c1 from "./c1-ko";
 import c6 from "./c6-ko";
 import c2 from "./c2-ko";
+import c3 from "./c3-ko";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c6,
   ...c2,
+  ...c3,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
@@ -69,7 +71,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "내 극성 표식 {n}번 없애기",
   "story.goal.feat.grumblecrag": "돌진을 전부 기둥에 박기 (3번 이상)",
   "story.goal.feat.tidewyrm": "Tidelotl 4번 좌초시키기",
-  "story.goal.feat.gloomshade": "아무도 분신 안 치기",
+  "story.goal.feat.gloomshade": "내 손으로 분신 안 치기",
   "story.goal.feat.somnara": "룬 실수도 시간 초과도 없이 꿈 풀기",
   "story.goal.feat.prismatail": "8초 안에 방패 깨기 3번",
   "story.goal.feat.emberwing": "이륙 20초 안에 Lumiwick 떨어뜨리기 3번",

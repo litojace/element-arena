@@ -9,6 +9,7 @@ import { CANYON_BACKDROPS } from "./canyon";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { HEARTHHOLLOW_BACKDROPS } from "./hearthhollow";
 import { HIGH_STEPS_BACKDROPS } from "./high-steps";
+import { GARDENS_BACKDROPS } from "./gardens";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { PEAKS_BACKDROPS } from "./peaks";
 import { PLAIN_BACKDROPS } from "./plain";
@@ -21,6 +22,9 @@ import { WISH_WALL_BACKDROPS } from "./wish-wall";
 
 /** The files, apart, so a test can see no two use one name. */
 export const BACKDROP_FILES = [
+  PLAIN_BACKDROPS,
+  VALE_BACKDROPS,
+  SHALLOWS_BACKDROPS,
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
   CANYON_BACKDROPS,
@@ -29,13 +33,11 @@ export const BACKDROP_FILES = [
   HIGH_STEPS_BACKDROPS,
   HOLLOW_BACKDROPS,
   PEAKS_BACKDROPS,
-  PLAIN_BACKDROPS,
   SKY_TERRACE_BACKDROPS,
+  GARDENS_BACKDROPS,
   SQUARE_BACKDROPS,
-  VALE_BACKDROPS,
   WELL_BACKDROPS,
   WISH_WALL_BACKDROPS,
-  SHALLOWS_BACKDROPS,
 ] as const;
 
 const ALL = {
@@ -45,6 +47,7 @@ const ALL = {
   ...COLUMNS_BACKDROPS,
   ...HEARTHHOLLOW_BACKDROPS,
   ...HIGH_STEPS_BACKDROPS,
+  ...GARDENS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
   ...PEAKS_BACKDROPS,
   ...PLAIN_BACKDROPS,

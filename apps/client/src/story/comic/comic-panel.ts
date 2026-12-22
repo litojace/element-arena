@@ -14,7 +14,7 @@
  */
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
-import { cameraOf } from "./comic-timing";
+import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
@@ -39,7 +39,7 @@ export interface PanelCast {
   prop?: PropPicture;
 }
 
-function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
+function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
@@ -53,11 +53,18 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
         "--girth": `${girthOf(a.who)}`,
       }),
     );
-  out.at(-1)?.setAttribute("data-who", a.who);
+  for (const shade of out) {
+    shade.dataset.who = a.who;
+    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
+    shade.dataset.actor = String(index);
+    shade.style.opacity = String(alphaAt(a, Infinity));
+  }
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
+    figure.dataset.actor = String(index);
     figure.dataset.pose = a.pose;
+    figure.style.opacity = String(alphaAt(a, Infinity));
     out.push(figure);
   }
   if (a.tag) {
@@ -66,8 +73,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
       // Its top a fixed gap under the feet (story.css), so a mark over a
       // capital (Spanish "TÚ") never meets them.
       "--feet": `${a.spot.bottom}%`,
-      // Once its fighter has walked in.
-      "--at": `${a.walkIn?.ms ?? 0}ms`,
+      "--at": `${arrivesAt(a)}ms`,
     });
     tag.textContent = t("story.comic.you");
     out.push(tag);
@@ -83,6 +89,10 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
+  if (s.until !== undefined) {
+    node.classList.add("is-brief");
+    node.style.setProperty("--until", `${s.until}ms`);
+  }
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
@@ -90,7 +100,8 @@ function sound(s: ComicSound) {
 
 /**
  * A bubble in the area its data gives it (left, right, top), pointing at
- * `to`, its speaker's x in percent of the panel. comic-bubbles.ts fits it
+ * `to`, the x in percent of the panel of its `speaker` (its place among the
+ * panel's actors; under 0: it isn't there). comic-bubbles.ts fits it
  * to its words once it is on the page. One that `follows` the bubble before
  * it (the same speaker) leaves the name to the first; one that the next
  * follows, at `nextAt` ms, gives up its tail to it then.
@@ -98,6 +109,7 @@ function sound(s: ComicSound) {
 function bubble(
   b: ComicBubble,
   to: number,
+  speaker: number,
   index: number,
   follows: boolean,
   nextAt: number | undefined,
@@ -123,6 +135,7 @@ function bubble(
   node.dataset.line = b.line;
   node.dataset.to = String(to);
   node.dataset.who = b.who;
+  if (speaker >= 0) node.dataset.actor = String(speaker);
   node.dataset.index = String(index);
   node.classList.toggle("is-follow", follows);
   if (nextAt !== undefined) {
@@ -133,12 +146,20 @@ function bubble(
   return slot;
 }
 
+/** Which of the panel's actors says a bubble; under 0: none of them. */
+const speakerOf = (panel: ComicPanel, b: ComicBubble) =>
+  b.from ?? panel.actors.findIndex((a) => a.who === b.who);
+
+/** Whether two bubbles in a row are one speaker's, and so joined. */
+const sameSpeaker = (a: ComicBubble | undefined, b: ComicBubble) =>
+  a?.who === b.who && a.from === b.from;
+
 /**
  * Where a bubble's tail points: its speaker's x in the panel, or the
  * middle of its area when the speaker isn't in the panel.
  */
 function speakerX(panel: ComicPanel, b: ComicBubble) {
-  const speaker = panel.actors.find((a) => a.who === b.who);
+  const speaker = panel.actors[speakerOf(panel, b)];
   return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
 }
 
@@ -180,8 +201,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
-  for (const a of panel.actors)
-    shot.append(...actor(a, cast, ground !== "none"));
+  panel.actors.forEach((a, i) =>
+    shot.append(...actor(a, i, cast, ground !== "none")),
+  );
   if (layers.includes("near")) shot.append(layer("near"));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
@@ -193,10 +215,11 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const s of panel.sounds ?? []) figure.append(sound(s));
   (panel.bubbles ?? []).forEach((b, i, all) => {
     // Two in a row by one speaker are joined (comic-bubbles.ts).
-    const follows = all[i - 1]?.who === b.who;
-    const next = all[i + 1]?.who === b.who ? all[i + 1] : undefined;
+    const follows = sameSpeaker(all[i - 1], b);
+    const next = sameSpeaker(all[i + 1], b) ? all[i + 1] : undefined;
     const nextAt = next && (next.at ?? 0);
-    figure.append(bubble(b, speakerX(panel, b), i, follows, nextAt));
+    const by = speakerOf(panel, b);
+    figure.append(bubble(b, speakerX(panel, b), by, i, follows, nextAt));
     if (follows) {
       const link = el("span", "sc-bubble-link", { "--at": `${b.at ?? 0}ms` });
       link.dataset.join = `${i - 1},${i}`;

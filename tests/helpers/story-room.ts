@@ -30,7 +30,11 @@ export const testStage = (over: Partial<StoryStage>): StoryStage => ({
 /** The stage's room, its player `me` seated, everyone standing still. */
 export function openStage(
   over: Partial<StoryStage>,
-  { pick = "voltkit" as CharacterId, encore = false } = {},
+  {
+    pick = "voltkit" as CharacterId,
+    encore = false,
+    atBriefing = (_room: StoryRoom): void => {},
+  } = {},
 ) {
   const stage = testStage(over);
   const plan = storyRoomPlan(stage, encore, 7, pick);
@@ -43,6 +47,7 @@ export function openStage(
     7,
   );
   arena.start();
+  atBriefing(arena);
   arena.acknowledgeInstructions("me");
   for (let i = 0; i < 600 && arena.phase !== "playing"; i++) arena.tick();
   const brains = new Map(arena.bots);

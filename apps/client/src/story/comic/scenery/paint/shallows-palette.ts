@@ -26,6 +26,10 @@ export const SHALLOWS = {
   lagoon: hex("#5ccdbd"),
   shoal: hex("#a9e2cd"),
   foam: hex("#f8fbf1"),
+  // Glacelle's ice: a wave stopped, a pool frozen over.
+  ice: hex("#a5dcee"),
+  iceLit: hex("#e2f6fb"),
+  iceDeep: hex("#5aa9c9"),
   // The reef's rock and its corals.
   reef: hex("#7f7a80"),
   reefDeep: hex("#4d5560"),
@@ -38,11 +42,46 @@ export const SHALLOWS = {
   pearl: hex("#fdf6ee"),
   moss: hex("#7d9a5c"),
   weed: hex("#5c7a4a"),
+  reed: hex("#a9a860"),
   // The flats: wet sand, its ripples, dry crests, the damp under a pool.
   sandDry: hex("#eedcb2"),
   sand: hex("#d6bd8d"),
   sandWet: hex("#b2946a"),
   sandDeep: hex("#836847"),
+  // Dusk over the Flats: the sky from the zenith down to the low sun.
+  duskZenith: hex("#59639f"),
+  duskHigh: hex("#a57fae"),
+  duskMid: hex("#ee9a8d"),
+  duskLow: hex("#ffc27a"),
+  duskSun: hex("#fff0c2"),
+  // Later, the sun gone and the lamps lit.
+  lateZenith: hex("#2f3a74"),
+  lateHigh: hex("#6a5c9c"),
+  lateMid: hex("#c27a94"),
+  lateLow: hex("#f2a878"),
+  /** What nightfall leaves of a daylit colour. */
+  lateLight: hex("#c9a2b4"),
+  lateShade: hex("#85789f"),
+  duskCloud: hex("#f7b39c"),
+  duskCloudShade: hex("#8f79a8"),
+  /** What dusk leaves of a daylit colour (multiplied over the painting). */
+  duskLight: hex("#ffd2ae"),
+  duskShade: hex("#b899bd"),
+  /** And of the side a thing turns to us with the sun behind it. */
+  backLight: hex("#d9a39c"),
+  backShade: hex("#8f789f"),
+  /** A long shade on the evening's sand. */
+  duskGround: hex("#4a3148"),
+  lampLight: hex("#ffd27a"),
+  // Night: a high small moon on the left, everything else a deep blue.
+  nightZenith: hex("#0f1836"),
+  nightLow: hex("#2f4470"),
+  nightSea: hex("#0c1a30"),
+  nightShade: hex("#46578c"),
+  moon: hex("#eef4ff"),
+  hedge: hex("#101c2a"),
+  glass: hex("#6b4426"),
+  paper: hex("#ecd9b0"),
   // Wood: driftwood gray-brown planks, tarred hulls.
   wood: hex("#ad9272"),
   woodLit: hex("#d6c09a"),

@@ -33,6 +33,7 @@ import {
   type LotlLookId,
   type LotlPiece,
   type LotlPlacement,
+  type LotlPose,
   type LotlWater,
 } from "./boss-tidelotl";
 
@@ -51,10 +52,14 @@ export interface TidelotlLook extends Omit<LotlCue, "clock"> {
   angle: number;
   clock: number;
   gilded: boolean;
+  /** Its size against the raid's (1). */
+  size?: number;
   /** Is there water (true) or an island's sand (false) at this floor spot? */
   wet: (x: number, y: number) => boolean;
   /** The raid's look, or Ascendant Tidelotl's. */
   look?: LotlLookId;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<LotlPose>;
 }
 
 // ── the atlases ──
@@ -448,7 +453,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       ? 8 * clamp(o.castAge / 0.6) ** 0.8
       : 0;
   const facing = rig.facing + (rig.spin % 8) + sweep;
-  const P = tidelotlPose({ ...o, clock: o.clock });
+  const P = { ...tidelotlPose({ ...o, clock: o.clock }), ...o.pose };
   const wet = !o.stranded && o.wet(o.x, o.y);
   const layout = tidelotlPlacements(
     P,
@@ -477,7 +482,8 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", Math.round(facing) % 8);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha);
-  rig.actor.setPosition(o.x, o.y);
+  const size = o.size ?? 1;
+  rig.actor.setPosition(o.x, o.y).setScale(size);
   const tint = o.dead
     ? 0x9b97a0
     : o.hurt > 0.65
@@ -524,20 +530,26 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
   rig.actor.sort("vz");
-  const pearl = { x: o.x + layout.pearl.x, y: o.y + layout.pearl.y };
+  /** Where a part of the layout is on the court. */
+  const at = (p: { x: number; y: number }) => ({
+    x: o.x + p.x * size,
+    y: o.y + p.y * size,
+  });
+  const pearl = at(layout.pearl);
   // the pearl's glow and, in the last phase, the top gills' (the effects engine's light)
   const fx = fxFor(scene);
   if (!o.dead && P.h > -40 && (layout.pearlVisible || P.exposed > 0.05))
     fx.glow(
       pearl.x,
       pearl.y,
-      (16 + P.exposed * 12) * LOTL_SCALE,
+      (16 + P.exposed * 12) * LOTL_SCALE * size,
       0xc8fffa,
       (0.25 + 0.35 * P.pearl + 0.1 * (phase - 1)) *
         (layout.pearlVisible ? 1 : 0.5),
     );
+  const gill = at(layout.gillTip);
   if (phase >= 3 && !o.dead && P.h > -30)
-    fx.glow(o.x + layout.gillTip.x, o.y + layout.gillTip.y, 14, 0xff78b8, 0.45);
+    fx.glow(gill.x, gill.y, 14 * size, 0xff78b8, 0.45);
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead) {
@@ -545,10 +557,10 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(pearl.x, pearl.y, 22);
   }
   return {
-    head: { x: o.x + layout.head.x, y: o.y + layout.head.y },
-    top: { x: o.x + layout.top.x, y: o.y + layout.top.y },
+    head: at(layout.head),
+    top: at(layout.top),
     pearl,
-    mouth: { x: o.x + layout.mouth.x, y: o.y + layout.mouth.y },
+    mouth: at(layout.mouth),
   };
 }
 

@@ -66,5 +66,17 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "물 건너 잉크병 정원이 어두워졌어요. 등불이 하나씩 꺼지면서요.",
   "story.ch2.night.coming": "…같이 갈래요?",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · 패닉 중",
+  "story.keeper.kingsBubble": "왕의 거품: 한 명당 세 번씩!",
+  "story.line.c2TidefinHoldStill": "Tidefin: 가만히 있어요!",
+  "story.line.c2GlacelleHoldStill": "Glacelle: 가만히 있어요!",
+  "story.line.c2WhichOne": "Tidefin: 누가 진짜 저게요?",
+  "story.line.c2Pretty": "Glacelle: 예쁘죠. 이제 꼼짝 마요.",
+  "story.line.c2TideOut": "물이 빠졌어요. 전부 다요.",
+  "story.line.c2TidefinOut": "Tidefin: 나왔다! 고마워요.",
+  "story.line.c2GlacelleOut": "Glacelle: 안이 춥네요. 고마워요.",
+  "story.line.c2Again": "Tidefin: 다시요. 더 빠르게.",
+  "story.line.c2TideBack": "Tidelotl이 바닷물을 돌아오게 해 줬어요.",
 };
 export default lines;

@@ -4,6 +4,15 @@
  * game: it shows the pictures.
  */
 import type { ScenerySet } from "./scene-picture";
+import { SHALLOWS_SET } from "./shallows";
+import { SHALLOWS_COURT_SET } from "./shallows-court";
+import { SHALLOWS_DOCK_SET } from "./shallows-dock";
+import { SHALLOWS_DUSK_SET } from "./shallows-dusk";
+import { SHALLOWS_EVENING_SET } from "./shallows-evening";
+import { SHALLOWS_MARSH_SET } from "./shallows-marsh";
+import { SHALLOWS_NIGHT_SET } from "./shallows-night";
+import { SHALLOWS_THINGS_SET } from "./shallows-things";
+import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
 import { CANYON_SET } from "./canyon";
@@ -13,18 +22,28 @@ import { HEARTHHOLLOW_KITCHEN_SET } from "./hearthhollow-kitchen";
 import { HEARTHHOLLOW_SKY_SET } from "./hearthhollow-sky";
 import { HEARTHHOLLOW_WOODPILE_SET } from "./hearthhollow-woodpile";
 import { HIGH_STEPS_SET } from "./high-steps";
+import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
 import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
 import { SQUARE_SET } from "./square";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
-import { SHALLOWS_SET } from "./shallows";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 import { WISH_WALL_SET } from "./wish-wall";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
+  SHALLOWS_SET,
+  SHALLOWS_DOCK_SET,
+  SHALLOWS_WRECK_SET,
+  SHALLOWS_DUSK_SET,
+  SHALLOWS_MARSH_SET,
+  SHALLOWS_EVENING_SET,
+  SHALLOWS_COURT_SET,
+  SHALLOWS_NIGHT_SET,
+  GARDENS_SET,
+  SHALLOWS_THINGS_SET,
   COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,
@@ -41,5 +60,4 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SKY_TERRACE_SET,
   WISH_WALL_SET,
   TIDELOTL_SHAPE_SET,
-  SHALLOWS_SET,
 ];

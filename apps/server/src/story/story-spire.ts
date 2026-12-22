@@ -31,7 +31,7 @@ const storySpireClass = (zone: number) =>
       const escort = new StoryEscort(this, plan.escort, name, playerId);
       this.escort = escort;
       this.steppedAt = this.time;
-      this.story.view = () => ({ escort: escort.snapshot() });
+      this.story.view = () => escort.snapshot();
       // Nobody waits for it to read the briefing.
       this.instructionsReady.push(escort.fighter.id);
     }
@@ -65,6 +65,11 @@ const storySpireClass = (zone: number) =>
     override botInput(bot: Fighter, input: Input) {
       const played = super.botInput(bot, input);
       return this.escort?.guardInput(bot, played) ?? played;
+    }
+
+    /** No wave before the escort's own opening is done. */
+    protected override floorWaits() {
+      return !!this.escort?.opens;
     }
 
     /** The stage is lost with its escort, whatever the floor says. */

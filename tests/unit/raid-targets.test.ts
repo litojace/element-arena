@@ -103,3 +103,29 @@ describe("raid targets (phones)", () => {
     ]);
   });
 });
+
+describe("Inkpurr's story phase, Lights On", () => {
+  it("never leads the aim to the one with the shadow, nor to a lantern that stays out", () => {
+    const state = {
+      time: 10,
+      players: [{ id: "boss", raidBoss: true, hp: 40, x: 878, y: 196 }],
+      raid: {
+        boss: "gloomshade",
+        story: { holding: true, tries: 0 },
+        lanterns: [{ x: 400, y: 250, lit: false, hits: 0 }],
+        decoys: Array.from({ length: 16 }, (_, i) => ({
+          id: i + 1,
+          x: 200 + i * 60,
+          y: 600,
+        })),
+      },
+    } as never;
+    const targets = gloomTargets(state, { x: 800, y: 500 })!;
+    expect(targets).toHaveLength(16);
+    expect(targets.every((t) => t.kind === "shade")).toBe(true);
+    expect(targets.some((t) => t.id === "shade:boss")).toBe(false);
+    // The Encore's sixteen each have a letter of their own.
+    expect(new Set(targets.map((t) => t.label)).size).toBe(16);
+    expect(targets.some((t) => t.label.includes("undefined"))).toBe(false);
+  });
+});

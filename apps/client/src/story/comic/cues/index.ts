@@ -5,6 +5,7 @@
 import { CHAPTER_1_CUES } from "./chapter-1";
 import type { CueSpec } from "./cue";
 import { COILWORKS_CUES } from "./coilworks";
+import { GARDENS_CUES } from "./gardens";
 import { HEIGHTS_CUES } from "./heights";
 import { NOTE_CUES } from "./notes";
 import { PEAKS_CUES } from "./peaks";
@@ -21,6 +22,7 @@ export const CUE_FILES = [
   VALE_CUES,
   CHAPTER_1_CUES,
   SHALLOWS_CUES,
+  GARDENS_CUES,
   HEIGHTS_CUES,
   PLAZA_CUES,
   PEAKS_CUES,
@@ -34,6 +36,7 @@ const ALL = {
   ...VALE_CUES,
   ...CHAPTER_1_CUES,
   ...SHALLOWS_CUES,
+  ...GARDENS_CUES,
   ...HEIGHTS_CUES,
   ...PLAZA_CUES,
   ...PEAKS_CUES,

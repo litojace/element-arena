@@ -45,7 +45,7 @@ export const SHALLOWS_CUES = {
   splash: {
     recording: "story-splash",
     recipe: recipe(
-      -4,
+      -5,
       rush(0.6, 900, 2200, 0.32, { attack: 0.02 }),
       bubble(0.08, 260, 0.2, 0.16),
     ),
@@ -114,16 +114,26 @@ export const SHALLOWS_CUES = {
   wobble: {
     recording: "story-wobble",
     recipe: recipe(
-      -12,
+      -13,
       bubble(0, 330, 0.14, 0.16),
       bubble(0.14, 420, 0.16, 0.2),
+    ),
+  },
+  // One long bubble, thinking it over.
+  longBubble: {
+    recording: "story-long-bubble",
+    recipe: recipe(
+      -16,
+      bubble(0, 420, 0.14, 0.2),
+      bubble(0.24, 300, 0.2, 0.6),
+      bubble(1.02, 560, 0.1, 0.12),
     ),
   },
   // The royal bubble over the idol: a cork's pop, far and grand.
   corkPop: {
     recording: "story-cork-pop",
     recipe: recipe(
-      -13,
+      -14,
       bubble(0, 480, 0.4, 0.12),
       rush(0.6, 2400, 1600, 0.05, { at: 0.08, attack: 0.02 }),
     ),
@@ -131,22 +141,23 @@ export const SHALLOWS_CUES = {
   // A bottle's cork, drawn.
   cork: {
     recording: "story-cork",
-    recipe: recipe(-9, bubble(0, 620, 0.26, 0.09)),
+    recipe: recipe(-10, bubble(0, 620, 0.26, 0.09)),
   },
-  // The king's fanfare, blown in bubbles.
+  // The king's fanfare, blown in bubbles (quicker in the recipe, which may
+  // last 1.6 s at most).
   fanfare: {
     recording: "story-fanfare",
     recipe: recipe(
-      -8,
+      -9,
       ...(
         [
           [0, 784],
-          [0.15, 790],
-          [0.3, 777],
+          [0.15, 784],
+          [0.3, 784],
           [0.45, 1046],
-          [0.75, 1330],
-          [0.9, 1160],
-          [1.05, 1052],
+          [0.75, 1318],
+          [0.9, 1175],
+          [1.05, 1046],
         ] as const
       ).map(([at, hz]) => bubble(at, hz * 0.8, 0.3, 0.14)),
     ),
@@ -164,7 +175,7 @@ export const SHALLOWS_CUES = {
   // A floe settling.
   iceSettle: {
     recording: "story-ice-settle",
-    recipe: recipe(0, rush(0.2, 2600, 1500, 0.1, { attack: 0.01 })),
+    recipe: recipe(-4, rush(0.9, 2600, 1500, 0.1, { attack: 0.08 })),
   },
   // Down an ice slide.
   slide: {
@@ -175,7 +186,7 @@ export const SHALLOWS_CUES = {
   cheer: {
     recording: "story-cheer",
     recipe: recipe(
-      -3,
+      -4,
       ...[0, 0.22, 0.5, 0.8].map((at, i): ToneLayer => ({
         tone: "triangle",
         at,

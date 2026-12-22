@@ -7,6 +7,7 @@ import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import type { ComicProp, ComicPuff } from "./comic-types";
 import { el, placed } from "./panel-nodes";
+import { timed } from "./timed-picture";
 
 /** Finds a prop's painted picture: undefined where it has none. */
 export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
@@ -14,8 +15,11 @@ export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
 /** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
 const ROCK_UNITS = 90;
 
-/** A prop, set to move, with its words lettered on it. Front ones apart. */
-export function propNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
+/** A prop, set to come, move and go, with its words lettered on it. */
+export const propNodes = (p: ComicProp, painted?: PropPicture) =>
+  timed("rock" in p ? {} : p, propPictureNodes(p, painted));
+
+function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   const source =
     painted?.(p) ?? ("rock" in p ? GFX.rock(p.rock, ROCK_UNITS).c : undefined);
   if (!source) return [];
