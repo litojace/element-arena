@@ -1,7 +1,7 @@
 /**
  * Words lettered on a thing in a panel (a scroll's order, comic-types.ts
  * PictureProp.words): as big as fill the box the data gives them, in any
- * language, never past it. Measured with the bubbles (comic-bubbles.ts).
+ * language, never past it. Measured when the comic's size is (comic-fit.ts).
  */
 const SMALLEST = 7;
 const LARGEST = 40;

@@ -7,12 +7,12 @@ import {
   cragmuffBody,
   hornLight,
 } from "../../apps/client/src/story/comic/cast/cragmuff-rig";
-import { throughCamera } from "../../apps/client/src/story/comic/comic-bubbles";
 import {
   actorFrame,
   cameraOf,
   crestAt,
   motionEnds,
+  throughCamera,
 } from "../../apps/client/src/story/comic/comic-timing";
 import {
   heldMove,
