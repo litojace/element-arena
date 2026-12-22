@@ -378,7 +378,7 @@ function dust(g: G, s: Stage, t: number, plain: boolean) {
 export const TRAILS_END: DrawnEntrance = {
   length: LENGTH,
   still: 1.05,
-  reach: { w: 290, h: 226, feet: 0.74 },
+  reach: { w: 290, h: 232, feet: 0.72 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       near = span(t, 0, LANDS) ** 2,
