@@ -75,7 +75,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.next": "第5章 · 主角光环 · 敬请期待",
 
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
-  "story.encore.c4-t8": "这里的 Snoozaku 打人疼一倍。没有金币，只有荣耀。",
+  "story.encore.c4-t8": "这里的 Snoozaku 打人疼将近一倍。没有金币，只有荣耀。",
   "story.keeper.dreaming": "{title} · 梦中",
   // The last step of its dream, for a screen reader: a shape no pad has.
   "story.keeper.mochi": "一团麻糬",

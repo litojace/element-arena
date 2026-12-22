@@ -71,18 +71,24 @@ is nothing between this and both at Hard (8%, the human-like bot none of 36).
 
 T8, the Keeper: on the trail (x2.6 health) Easy and Normal won 12 of 12 each,
 in about 178 and 164 s. Its Encore has numbers of its own (`SNOOZAKU`,
-`keepers/snoozaku.ts`): x2.3 health, and hits 2.2 times as hard, as health alone
+`keepers/snoozaku.ts`): x2.5 health, and hits 1.9 times as hard, as health alone
 beat nobody (at x1.7 Easy won 54 of 54).
 
 | T8's Encore | Easy  | Normal | Human-like | Hard  |
 | ----------- | ----- | ------ | ---------- | ----- |
 | Games       | 36    | 36     | 108        | 36    |
-| Wins        | 47%   | 50%    | 60%        | 67%   |
-| Median win  | 339 s | 345 s  | 262 s      | 284 s |
+| Wins        | 53%   | 67%    | 60%        | 69%   |
+| Median win  | 376 s | 340 s  | 288 s      | 284 s |
 
-No single hit takes a full-health fighter down there: the hardest of 54 games
-(every champion, three each) took 85% of an Astrabun. On the trail the most lost
-in one moment was 57% (two hits at once on a Tidefin, 18 games).
+Its hardest hit is the tail: 73% of an Astrabun (54 games, every champion three
+times). It warns for 1.25 s, and about 80 px of walking leaves it. A failed
+dream's nightmare hits as hard and can't be walked out of (64% seen); its 13 s
+to answer are the warning. Rage starts at 300 s and adds 8% a step; at the
+fourth, from 390 s, the tail would take 96% of an Astrabun, never all of it
+(tests/unit/story-its-dream.test.ts): hits 2.2 times as hard would.
+
+On the trail the most lost in one moment was 57% (two hits at once on a
+Tidefin, 18 games).
 
 ## The clouds
 
