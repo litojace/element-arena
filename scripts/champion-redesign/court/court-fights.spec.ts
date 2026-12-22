@@ -15,18 +15,19 @@ import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { withFight } from "./arena-page";
 import { measureCrops } from "./crops";
-import { FIGHTS, nameOf, VERSIONS } from "./fights";
+import { FIGHTS, nameOf, SKINNED, VERSIONS } from "./fights";
 
 const OUT = resolve(process.env.OUT ?? "court-fights");
 const FPS = 30;
-/** Walking, then basic attacks, then skills and ultimates (frames). */
-const MOMENTS = [24, 50, 78, 150];
+/** Walking, basic attacks, skills and ultimates, then the winner (frames). */
+const MOMENTS = [24, 50, 78, 150, 194, 202, 210];
+const WON_AT = 180;
 /** Each cast is measured this often, in turn, for this long. */
 const ROUNDS = Number(process.env.ROUNDS) || 4;
 const SECONDS = 6;
 mkdirSync(OUT, { recursive: true });
 
-for (const fight of FIGHTS)
+for (const fight of [...FIGHTS, SKINNED])
   for (const [version, cast] of Object.entries(VERSIONS))
     test(`pictures ${nameOf(fight)} ${version}`, async ({ browser }) => {
       await withFight(
@@ -45,6 +46,8 @@ for (const fight of FIGHTS)
             (await page.evaluate(() => Date.now())) + 1000,
           );
           for (let f = 1; f <= MOMENTS.at(-1)!; f++) {
+            if (f === WON_AT)
+              await page.evaluate(() => (window as any).__win());
             await step();
             const shot = MOMENTS.indexOf(f);
             if (shot >= 0)

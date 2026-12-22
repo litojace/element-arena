@@ -14,10 +14,14 @@ import {
 import { withPage } from "./browser";
 
 const FONTS = "apps/client/public/assets/fonts/";
-const face = (name: string, file: string, weight: string) =>
-  `@font-face{font-family:${name};font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(FONTS + file).toString("base64")})}`;
-/** The game's own fonts (Latin: the sheets are in English). */
-const CSS = `${face("Archivo", "archivo-latin-wght-normal.woff2", "100 900")}${face("Anton", "anton-latin-400-normal.woff2", "400")}
+const POSTER_FONTS = "apps/client/src/themes/poster/fonts/";
+const face = (name: string, file: string, weight: string, range = "") =>
+  `@font-face{font-family:${name};font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(file).toString("base64")});${range}}`;
+/** The marks only the Vietnamese halves hold (Fontsource's own range). */
+const VIETNAMESE =
+  "unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB";
+/** The game's own fonts, each in both halves. */
+const CSS = `${face("Archivo", `${FONTS}archivo-latin-wght-normal.woff2`, "100 900")}${face("Archivo", `${POSTER_FONTS}archivo-vietnamese-wght-normal.woff2`, "100 900", VIETNAMESE)}${face("Anton", `${FONTS}anton-latin-400-normal.woff2`, "400")}${face("Anton", `${POSTER_FONTS}anton-vietnamese-400-normal.woff2`, "400", VIETNAMESE)}
 *{box-sizing:border-box}body{margin:0;background:#efe6d2;color:#141414;font:600 17px/1.3 Archivo}
 main{padding:28px;width:max-content}h1{font:400 40px/1.25 Anton;margin:0 0 4px}
 h2{font:400 26px/1.3 Anton;margin:22px 0 8px}p{margin:0 0 14px;max-width:1500px;font-weight:500}

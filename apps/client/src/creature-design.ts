@@ -31,7 +31,7 @@ import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
-import { redesignedLayers } from "./champion-redesign/draw";
+import { layRedesign } from "./champion-redesign/draw";
 import { usedDefs } from "./champion-redesign/used-defs";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
@@ -1257,7 +1257,7 @@ export function creatureLayers(
     defs += painted.defs;
   }
   // Demo: a redesigned body in place of the champion's own (none by default).
-  const redesigned = redesignedLayers(id, dir, {
+  defs += layRedesign(layers, id, dir, {
     palette: p,
     prefix,
     mood,
@@ -1267,10 +1267,6 @@ export function creatureLayers(
     replaced: art?.replaces ?? [],
     arms,
   });
-  if (redesigned) {
-    Object.assign(layers, redesigned.layers);
-    defs += redesigned.defs;
-  }
   for (const part of creatureParts)
     if (layers[part]) {
       const { s, cx, cy } = PROPORTIONS[part];
@@ -1367,37 +1363,19 @@ function dressLayers(
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   if (art.goldmend) {
+    const seat = headSeat(id, dir);
     // Its own angel from Stage II (skins/goldmend-angel.ts).
     if (!flat)
-      wearGoldmendAngel(
-        layers,
-        id,
-        art.goldmend,
-        dir,
-        headSeat(id, dir),
-        stage,
-        prefix,
-      );
+      wearGoldmendAngel(layers, id, art.goldmend, dir, seat, stage, prefix);
     // Its head piece in place of its own head-top piece, or over it
     // (skins/goldmend-heads.ts), at every stage.
-    const headPiece = goldmendHead(
-      id,
-      dir,
-      headSeat(id, dir),
-      layers.flame,
-      stage,
-    );
+    const headPiece = goldmendHead(id, dir, seat, layers.flame, stage);
     layers.flame = headPiece.flame;
     // Over every part of the head, on a layer the rig draws (headwear rides
     // the head-top layer unless its crest animates: skinPieceLayer).
     layers[skinPieceLayer(id, "flame", headPiece.hat)] += headPiece.hat;
     layers.ears = headPiece.earsUnder + layers.ears;
-    for (const [own, svg] of goldmendStageSvg(
-      art.goldmend,
-      stage,
-      dir,
-      headSeat(id, dir),
-    )) {
+    for (const [own, svg] of goldmendStageSvg(art.goldmend, stage, dir, seat)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }

@@ -27,7 +27,8 @@ const STEPS: FilmStep[] = [
   { move: "victory", seconds: 3.4 },
 ];
 const LOOK: FilmLook = {
-  cell: { width: 300, height: 330 },
+  // Room above for the highest jump.
+  cell: { width: 300, height: 400 },
   scale: 2.9,
   background: "#a9bacb",
   ground: 0x7f90a1,

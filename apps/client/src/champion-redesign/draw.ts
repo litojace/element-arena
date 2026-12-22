@@ -23,24 +23,28 @@ const EMPTY: Record<CreaturePart, string> = {
   hat: "",
 };
 
-/** The registered design's layers for one view, or null for the game's own. */
-export function redesignedLayers(
+/**
+ * Puts the registered design's drawing of one view in `layers`, in place of the
+ * game's own, and answers what it defines. Without a design it changes nothing.
+ */
+export function layRedesign(
+  layers: Record<CreaturePart, string>,
   id: CharacterId,
   dir: Facing,
   drawing: Omit<RedesignContext, "dir" | "leftNear">,
 ) {
   const design = redesignOf(id);
-  if (!design) return null;
-  const { layers, defs } = design.draw({
+  if (!design) return "";
+  const { layers: drawn, defs } = design.draw({
     ...drawing,
     // Its own ids: the game's drawing defines some of the same names.
     prefix: `${drawing.prefix}-new`,
     dir: dir === "right" ? "left" : dir,
     leftNear: dir !== "right",
   });
-  const all = { ...EMPTY, ...layers };
+  Object.assign(layers, EMPTY, drawn);
   if (dir === "right")
-    for (const part of Object.keys(all) as CreaturePart[])
-      if (all[part]) all[part] = mirrored(all[part]);
-  return { layers: all, defs };
+    for (const part of Object.keys(EMPTY) as CreaturePart[])
+      if (layers[part]) layers[part] = mirrored(layers[part]);
+  return defs;
 }

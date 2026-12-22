@@ -23,7 +23,8 @@ const PHONE = {
 };
 /**
  * Runs `work` on the page once the fight stands ready. There,
- * `__tick()` moves the fight 1/30 s on and hands the game its snapshot.
+ * `__tick()` moves the fight 1/30 s on and hands the game its snapshot, and
+ * `__win()` ends the round for the first fighter.
  */
 export async function withFight(
   browser: Browser,
@@ -69,13 +70,14 @@ export async function withFight(
 }
 
 /** In the page: everyone circles their own spot, aims at a rival and casts. */
-async function startFight({ mode, court, cast }: Fight) {
+async function startFight({ mode, court, cast, skin }: Fight) {
   const w = window as any;
   const m = await import("/rooms.ts" as string);
   const a = new m.Arena("PVP123", mode);
   // Carry on the event numbering: the client skips events it has passed.
   a.serial = w.__arena?.serial ?? 0;
   cast.forEach((id, i) => a.add(i ? `p${i}` : "me", `Player ${i + 1}`, id));
+  if (skin) a.players[0].championLooks = { [cast[0]]: { skin, stage: 3 } };
   a.fixedCourt = court;
   a.start();
   a.phase = "playing";
@@ -114,6 +116,13 @@ async function startFight({ mode, court, cast }: Fight) {
     a.tick();
     w.__snap = m.packSnapshot(a.snapshot());
     w.__push();
+  };
+  /** The first fighter, and its team, wins the round: they celebrate. */
+  w.__win = () => {
+    a.phase = "intermission";
+    a.deadline = a.time + 5;
+    a.roundWinner = "me";
+    a.roundWinnerTeam = a.players[0].team;
   };
   w.__arena = a;
 }

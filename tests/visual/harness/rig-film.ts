@@ -21,6 +21,8 @@ export interface FilmLook {
   cell: { width: number; height: number };
   scale: number;
   background: string;
+  /** A skin it wears, at its last stage. */
+  skin?: string;
   ground: number;
 }
 const POSES = new Set<FilmStep["move"]>(["idle", "walk", "wave", "victory"]);
@@ -36,8 +38,9 @@ export function rigFilm(
   id: CharacterId,
   dirs: (keyof typeof ANGLE)[],
   steps: FilmStep[],
-  { cell, scale, background, ground }: FilmLook,
+  { cell, scale, background, ground, skin }: FilmLook,
 ) {
+  const worn = skin ? { skin, stage: 3 } : null;
   const rigs: FighterRig[] = [];
   /** Where the fighter stands, and the origin the rig is placed by. */
   const floor = cell.height * 0.9,
@@ -46,7 +49,7 @@ export function rigFilm(
   const loaded = new Promise<void>((resolve) => (ready = resolve));
   class Film extends Phaser.Scene {
     preload() {
-      for (const a of rigAssets(id, null))
+      for (const a of rigAssets(id, worn))
         this.load.svg(a.key, a.url, { width: a.width, height: a.height });
     }
     create() {
@@ -58,7 +61,7 @@ export function rigFilm(
       // too, however long the art took to load.
       this.time.now = START;
       for (const _ of dirs)
-        rigs.push(new FighterRig(this, id, rigAssets(id, null)));
+        rigs.push(new FighterRig(this, id, rigAssets(id, worn)));
       ready();
     }
   }
@@ -100,7 +103,7 @@ export function rigFilm(
             angle: ANGLE[dirs[i]],
             dash: false,
             jump: false,
-            skin: null,
+            skin: worn,
             greet: step.move === "wave",
             victory: step.move === "victory",
           },
