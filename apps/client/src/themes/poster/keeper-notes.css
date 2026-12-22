@@ -40,28 +40,56 @@
 :root[data-ui="poster"] .plaza-layer .is-playing-notes .pz-interact {
   display: none;
 }
-/* The tray's two steps, under every glass. */
+/* The tray, under every glass: dark lacquered wood, ink warmed with Earth's
+   brown, lit from above. */
 :root[data-ui="poster"] .plaza-layer .pz-notes-tray {
+  --wood: color-mix(in oklab, var(--el-earth) 34%, var(--ink));
   position: absolute;
   z-index: -1;
   inset: 0;
-  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 30%));
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 38%));
 }
-:root[data-ui="poster"] .plaza-layer .tray-board {
-  fill: color-mix(in srgb, var(--ink) 97%, transparent);
+:root[data-ui="poster"] .plaza-layer .wood-under {
+  stop-color: color-mix(in oklab, var(--wood) 22%, var(--ink));
 }
-:root[data-ui="poster"] .plaza-layer .tray-edge {
+:root[data-ui="poster"] .plaza-layer .wood-back {
+  stop-color: color-mix(in oklab, var(--wood) 58%, var(--ink));
+}
+:root[data-ui="poster"] .plaza-layer .wood-far {
+  stop-color: color-mix(in oklab, var(--wood) 80%, var(--ink));
+}
+:root[data-ui="poster"] .plaza-layer .wood-near {
+  stop-color: color-mix(in oklab, var(--wood) 84%, var(--el-earth));
+}
+:root[data-ui="poster"] .plaza-layer .wood-lit {
+  stop-color: color-mix(in oklab, var(--wood) 66%, var(--el-earth));
+}
+:root[data-ui="poster"] .plaza-layer .wood-low {
+  stop-color: color-mix(in oklab, var(--wood) 60%, var(--ink));
+}
+:root[data-ui="poster"] .plaza-layer .tray-grain {
   fill: none;
-  stroke: color-mix(in srgb, var(--paper) 24%, transparent);
-}
-:root[data-ui="poster"] .plaza-layer .tray-step {
-  fill: color-mix(in srgb, var(--ink-3) 84%, var(--paper));
+  stroke: color-mix(in srgb, var(--ink) 34%, transparent);
+  stroke-width: 0.7;
 }
 :root[data-ui="poster"] .plaza-layer .tray-lip {
-  stroke: color-mix(in srgb, var(--paper) 40%, transparent);
+  stroke: color-mix(in oklab, var(--el-earth) 62%, var(--paper));
+  stroke-width: 0.9;
+}
+:root[data-ui="poster"] .plaza-layer :is(.tray-edge, .tray-top) {
+  fill: none;
+}
+:root[data-ui="poster"] .plaza-layer .tray-edge {
+  stroke: var(--ink);
+}
+:root[data-ui="poster"] .plaza-layer .edge-lit {
+  stop-color: color-mix(in oklab, var(--wood) 45%, var(--el-earth));
+}
+:root[data-ui="poster"] .plaza-layer .edge-out {
+  stop-color: transparent;
 }
 :root[data-ui="poster"] .plaza-layer .tray-shadow {
-  fill: rgb(0 0 0 / 62%);
+  fill: rgb(0 0 0 / 58%);
 }
 /* A key: 44 px to tap, its glass a little taller. */
 :root[data-ui="poster"] .plaza-layer .pz-note {
@@ -100,22 +128,58 @@
   overflow: visible;
 }
 :root[data-ui="poster"] .plaza-layer .gl-body {
-  fill: rgb(255 255 255 / 20%);
+  fill: rgb(255 255 255 / 13%);
+}
+/* The side the light doesn't reach, on the water. */
+:root[data-ui="poster"] .plaza-layer .gl-round {
+  fill: url("#harp-round");
+}
+:root[data-ui="poster"] .plaza-layer .round-lit {
+  stop-color: rgb(255 255 255 / 34%);
+}
+:root[data-ui="poster"] .plaza-layer .round-clear {
+  stop-color: rgb(255 255 255 / 0%);
+}
+:root[data-ui="poster"] .plaza-layer .round-shade {
+  stop-color: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+/* The solid foot: clear glass with the water's color in it. */
+:root[data-ui="poster"] .plaza-layer .gl-foot {
+  fill: color-mix(in srgb, var(--note) 34%, rgb(255 255 255 / 46%));
+}
+:root[data-ui="poster"] .plaza-layer .gl-foot-light {
+  fill: none;
+  stroke: rgb(255 255 255 / 78%);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .plaza-layer .gl-wall {
+  fill: none;
   stroke: color-mix(in srgb, var(--paper) 85%, transparent);
   stroke-width: 1.1;
 }
+/* The rim is a ring with a thickness: its outer edge, then its inner. */
 :root[data-ui="poster"] .plaza-layer .gl-rim {
-  fill: none;
+  fill: rgb(255 255 255 / 12%);
   stroke: var(--paper);
   stroke-width: 1.2;
   transition:
     stroke 0.35s,
     stroke-width 0.35s;
 }
-:root[data-ui="poster"] .plaza-layer .gl-shine {
+:root[data-ui="poster"] .plaza-layer .gl-lip {
+  fill: none;
+  stroke: rgb(255 255 255 / 42%);
+  stroke-width: 0.7;
+}
+:root[data-ui="poster"] .plaza-layer :is(.gl-shine, .gl-glint) {
   stroke: rgb(255 255 255 / 80%);
   stroke-width: 1.8;
   stroke-linecap: round;
+}
+:root[data-ui="poster"] .plaza-layer .gl-glint {
+  stroke: rgb(255 255 255 / 34%);
+  stroke-width: 1;
 }
 :root[data-ui="poster"] .plaza-layer .gl-water {
   fill: var(--note);
@@ -126,10 +190,15 @@
 :root[data-ui="poster"] .plaza-layer .gl-top {
   fill: color-mix(in srgb, var(--note) 48%, white);
 }
+:root[data-ui="poster"] .plaza-layer .gl-brim {
+  fill: none;
+  stroke: rgb(255 255 255 / 60%);
+  stroke-width: 0.8;
+}
 /* The name, in the water at one height in every glass. */
 :root[data-ui="poster"] .plaza-layer .pz-note b {
   position: absolute;
-  inset: auto 0 9.5px;
+  inset: auto 0 10.5px;
   font: 700 calc(12.5px * var(--text-scale, 1)) / 1.3 var(--font-body);
   text-align: center;
 }
@@ -182,8 +251,13 @@
   color: var(--paper);
 }
 :root[data-ui="poster"] .plaza-layer .is-locked .gl-body {
-  fill: rgb(255 255 255 / 7%);
-  stroke: color-mix(in srgb, var(--paper) 42%, transparent);
+  fill: rgb(255 255 255 / 6%);
+}
+:root[data-ui="poster"] .plaza-layer .is-locked .gl-wall {
+  stroke: color-mix(in srgb, var(--paper) 46%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer .is-locked .gl-foot {
+  fill: rgb(255 255 255 / 20%);
 }
 :root[data-ui="poster"] .plaza-layer .is-locked .gl-rim {
   stroke: color-mix(in srgb, var(--note) 72%, var(--paper));
@@ -192,8 +266,11 @@
   stroke: color-mix(in srgb, var(--note) 45%, white);
   stroke-width: 2.4;
 }
-:root[data-ui="poster"] .plaza-layer .is-locked .gl-shine {
-  opacity: 0.35;
+:root[data-ui="poster"]
+  .plaza-layer
+  .is-locked
+  :is(.gl-shine, .gl-glint, .gl-foot-light) {
+  opacity: 0.4;
 }
 :root[data-ui="poster"] .plaza-layer .is-locked > .menu-option-icon {
   position: absolute;

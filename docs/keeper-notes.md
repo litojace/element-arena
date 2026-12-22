@@ -91,12 +91,14 @@ camera neither leans nor follows the answer.
 
 ## The keys
 
-Eight tumblers on a tray of two steps, low to high from the left
+Eight tumblers on a tray of two lacquered wooden steps, low to high from the left
 (`plaza/notes/glass-harp.ts`, drawn once as markup; `notes-bar.ts` puts the keys
 over them; `themes/poster/keeper-notes.css` colors them). As in a real glass
 harp, the deeper the water the lower the note. The water is the note's own
 color, its name in ink. Struck, the glass moves and its water ripples and glows
-for as long as the note rings at the fountain. A note not won yet is a dry glass
+for as long as the note rings at the fountain. Everything is lit from above and a
+little from the left: each step has a lit front edge and shade under it, each
+glass a thick rim, a solid foot, a shaded side and its shadow on the wood. A note not won yet is a dry glass
 with a lock, its color only in the rim, its name in cream; when a friend rings
 it, the rim answers.
 
