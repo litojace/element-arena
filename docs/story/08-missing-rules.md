@@ -9,7 +9,7 @@ means I found no code for it there; nothing was run. The chapters' own
 build lists say which stage uses what. Names of new goals and fields are
 suggestions: the session that builds them decides.
 
-Trimmed to eight stages a chapter, the seven chapters ask for **ten new
+Trimmed to eight stages a chapter, the seven chapters ask for **eleven new
 star goals** (the ones written before the trim asked for more than thirty):
 where a goal on main asks the player for the same thing, the stage uses it.
 
@@ -49,7 +49,8 @@ zone). Chapters 2–7 therefore name every foe on a court.
 | G7  | `kos-within { kos, seconds }`                                                    | This many foes go down within this many seconds of each other, by anyone on your side                                                               | ch7 T6, T7, S2                                                                                                                                           |
 | G8  | `round-elements { times }`                                                       | Win rounds as fighters of this many elements                                                                                                        | ch3 T2 (roulette)                                                                                                                                        |
 | G9  | `escort-above { health }`                                                        | The escort never drops below this share of its health                                                                                               | ch4 T7, the finale's stage 3                                                                                                                             |
-| G10 | `keeper-feat`                                                                    | The raid's own feat (`RaidArena.feat()`, on main for every Keeper)                                                                                  | T8 of chapters 2–6. Chapter 7's can't be used: it needs both twins to fall, and the phase ends the fight first                                           |
+| G10 | `keeper-feat`                                                                    | The raid's own feat (`RaidArena.feat()`, on main for every Keeper)                                                                                  | T8 of chapters 3, 4 and 6 (no copy hit; a dream solved with no wrong rune; three quick groundings)                                                       |
+| G11 | `first-try`                                                                      | The story phase won at its first go (`raid.story.tries`, already counted on main)                                                                   | T8 of chapters 2, 5 and 7                                                                                                                                |
 
 The finale's First Tussle adds two of its own, described in `finale.md`.
 
@@ -107,7 +108,7 @@ Read in `apps/client/src/story/comic/` (`comic-types.ts`,
 
 ## Order
 
-By the first chapter that needs each: R1, R2, R3, G1, G3, G4, G6, G10, the
-shared phase rules and C1, C2, C4, C6, C7 (chapter 2); R6, G2, G5, G8
+By the first chapter that needs each: R1, R2, R3, G1, G3, G4, G6, G11, the
+shared phase rules and C1, C2, C4, C6, C7 (chapter 2); R6, G2, G5, G8, G10
 (chapter 3); R4, G9 (chapter 4); R5 (chapter 6); R7, G7 (chapter 7); R8, C3
 (the finale).

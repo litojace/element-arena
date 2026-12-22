@@ -44,7 +44,7 @@ the names, the coins, the prize, the color, level 7.
 forms, from the same data:
 
 1. **The stage list** (ships first, chapter 1 before anything else): the
-   world map opens the chapter's card, and its ten stages are a trail of
+   world map opens the chapter's card, and its eight stages are a trail of
    stops on it, in order, with the comic's panels between them. The two
    side stages open after a named trail stage.
 2. **The region** (later, when the walk kit is built: 04-systems.md,
@@ -57,21 +57,26 @@ the region and which stage it follows in the list. Side quests'
 errands and the collectibles exist only in the region form; their rewards
 wait for it (paid once, whenever the player gets there).
 
-**Ten starred stages,** eight on the main trail (T1–T8) and two side
-stages (S1, S2). Every stage is a real fight on the game server against
-bots, Echoes or the Keeper, with existing kits and existing courts: no new
-court art. The slots are not a fixed template. What every chapter keeps:
+**Eight starred stages** (trimmed from ten: chapter 1 on 21 Dec, chapters
+2–7 on 22 Dec, for the story review "The Eighth Note"): six or seven on the
+main trail and one or two side stages. Every stage is a real fight on the
+game server against bots, Echoes or the Keeper, with existing kits and
+existing courts: no new court art. The slots are not a fixed template.
+What every chapter keeps:
 
 | Slot   | Always                                                                                                        |
 | ------ | ------------------------------------------------------------------------------------------------------------- |
-| T1     | **The hello:** a duel with the chapter's lead. Here a tussle is how you say hi                                |
-| T6     | **The partner:** a duel with the other lead, or (chapter 7) a pair of Echo Captains                           |
+| T1     | **The hello:** a duel with one of the chapter's champions. Here a tussle is how you say hi                    |
 | T8     | **The Keeper:** its raid, solo with two champion allies, then its story phase                                 |
 | one of | **The lesson stage:** an earlier stage that teaches, in small, the move the Keeper's story phase will ask for |
 | T2–T7  | Free, within the budget: waves, a 2v2 beside a champion, a free-for-all, an elite, a rule from the list       |
 | S1, S2 | Free, within the budget; each is what its side quest is about                                                 |
 
-No other one-on-one stage: at most two a chapter (T1 and T6). A
+A cut stage's id is never used again (`c2-t6` doesn't exist): no player
+sees an id, and the game numbers stages by their place on the trail. At
+most two stages a chapter are one on one; a second duel (chapters 4 and 5)
+is there only because its star asks a different question from the first's.
+**No champion is a named foe in more than half of a chapter's stages.** A
 free-for-all (`ffa`, three or four fighters) or a 2v2 is not one on one.
 
 **The kinds of stage, all on today's code:**
@@ -103,14 +108,15 @@ from one run):
 3. a story goal, particular to the stage ("without your ultimate", "never
    hit a copy", "with a champion of this element").
 
-Thirty stars a chapter; chests at 10, 20 and 30
+Twenty-four stars a chapter; chests at 6, 12, 18 and 24, as chapter 1's
+on main (`chapters/c1.ts`)
 ([05-rewards.md](05-rewards.md)).
 
 **Encore** (new, from the review's point 6). Once a stage has its third
 star, its **Encore** opens: the same stage with every bot at Hard and the
 Keeper at its story Encore setting (04-systems.md, section 3a). No coins,
-no XP beyond a replay's: only things others see. A chapter's ten Encores
-put a ring round its stamp; all seventy put the title **Perfect Pitch**
+no XP beyond a replay's: only things others see. A chapter's eight Encores
+put a ring round its stamp; all fifty-six put the title **Perfect Pitch**
 (vi, working: Cảm Âm Tuyệt Đối) and the frame **Encore** (Legendary) on
 the player card. The finale has no Encore: its last stage can't be made
 hard, by design.
@@ -153,7 +159,8 @@ The game's match rules (`MUTATORS`, `packages/shared/src/index.ts`, ten
 on origin/main `d774f6f`), its three arcade events (`ARCADE_EVENTS`,
 `packages/shared/src/arcade.ts`) and the two rules the story adds. **No
 rule is used in more than two chapters' stages** (the finale counts as a
-chapter). A chapter document that wants another rule swaps one out of
+chapter). Checked again after the trim, 22 Dec: no cut stage left a rule
+over its two, and Quick match is down to one. A chapter document that wants another rule swaps one out of
 this table in the same change.
 
 | Rule                        | Exists today? (origin/main)                                                                                                                         | Used in                                         |
@@ -170,7 +177,7 @@ this table in the same change.
 | Giants (`giants`)           | Yes: looks only                                                                                                                                     | ch4 T4 a dream; ch7 S2 the big screen           |
 | Turbo (`turbo`)             | Yes: skills twice as fast, ultimates 50% faster                                                                                                     | ch4 S1; ch7 T4                                  |
 | Orb rain (`orbs`)           | Yes: orbs twice as often                                                                                                                            | ch2 S2; ch5 T4                                  |
-| Quick match (`quick`)       | Yes: first to 2                                                                                                                                     | ch2 T1 (Tidefin insists); ch7 S1 the tram race  |
+| Quick match (`quick`)       | Yes: first to 2                                                                                                                                     | ch2 T1 (Tidefin insists)                        |
 | Calm court (`calm`)         | Yes, but it forces the Bamboo Dojo                                                                                                                  | not used                                        |
 
 **Rounds are the stage's own setting, outside the budget** (the lead's
@@ -178,7 +185,7 @@ decision, 18 Dec). "First to two rounds" or "first to three" is set per
 stage (the stage row's `rounds`), as chapter 1's T1, T2, T4 and T5 do; it
 is not Quick match and doesn't count against Quick match's two uses. Quick
 match is counted only where a chapter names it as its rule (chapter 2's
-T1, chapter 7's S1).
+T1).
 
 Three facts about these rules on origin/main shape the build
 ([04-systems.md](04-systems.md), section 3):
@@ -274,9 +281,14 @@ it"). Each is one lettered sound on an existing panel, no new art, and
 never green or called new. Dramatic irony is the point: the title and the
 solfège already hint at an eighth note, and the player hears it hide
 while the party sharpens its plan. The newborn's own short vignettes
-(a panel each, chapters 2–7) are planned with each chapter's comic, not
-added to chapter 1 (LEAD's plan, 21 Dec: each is a new panel in six
-languages).
+(a panel each, chapters 2–7) are written in each chapter's comic as **"In
+the dark"**: one black frame after the Keeper's note, with nothing in it
+but a small cream **mm~** and no words, so it costs no art and no
+translation. It tries the note it has just heard, and gets it a little
+wrong. In chapters 2 and 3 it is only curious; from chapter 4, when the
+party has said "we find it", it breaks off, holds its breath, and by
+chapter 6 it only listens. In chapter 7 it answers, and that is the
+cliffhanger.
 
 Each clue from chapter 4 on fits "the culprit" reading and points at a
 place, not a creature:
@@ -409,8 +421,8 @@ vi: "Núi Thì Không Nhờ Ai" · Keeper: Cragmuff · full detail in
 Eight stages, not ten: T6 and S1 were cut in the trim (the story review
 "The Eighth Note"; LEAD's OK, 21 Dec), and the rest keep their ids
 ([03-chapter-1.md](03-chapter-1.md), "The chapter as a stage list").
-Later chapters keep the ten-stage shape until each is written and
-judged on its own.
+Chapters 2–7 were trimmed the same way on 22 Dec; each chapter's document
+says what was cut and why ("The trim").
 
 - **Lesson:** T5. Rocks fall on everyone; lead the Echo under one. It is
   the Shared Meteor's lesson from the other side: put the weight where it
@@ -462,18 +474,16 @@ vi: "Lúc Triều Rút" · Keeper: Tidelotl
   do we."
 - **Stages.**
 
-| #   | Stage                       | Kind   | Rule                                    | Court                    |
-| --- | --------------------------- | ------ | --------------------------------------- | ------------------------ |
-| T1  | Hello, Fast                 | duel   | **Quick match** (it insists)            | Lily Marsh               |
-| T2  | Pearls Before the Tide      | teams  | **Orb Rush**, beside Glacelle           | Lily Marsh               |
-| T3  | The Flats                   | waves  | **Double time** (the current)           | the Spire's zone 2 court |
-| T4  | The Slide                   | ffa    | none: Glacelle and two Echoes           | Frostbite Lake           |
-| T5  | Pop! (lesson)               | elite  | bubble volleys, beside Tidefin          | the Spire's zone 2 court |
-| T6  | Cold and Serious            | duel   | none, first to three                    | Frostbite Lake           |
-| T7  | The Idol Steps              | waves  | none                                    | the Spire's zone 2 court |
-| T8  | Tide's Out                  | keeper | the `story` variant                     | Lagoon                   |
-| S1  | Running Late                | teams  | beside Mossloth, who fights asleep      | Lily Marsh               |
-| S2  | The Boat on the Bakery Roof | waves  | **Orb rain** (the flood washed them up) | the Spire's zone 2 court |
+| #   | Stage                       | Kind   | Rule                                                      | Court                    |
+| --- | --------------------------- | ------ | --------------------------------------------------------- | ------------------------ |
+| T1  | Hello, Fast                 | duel   | **Quick match** (it insists)                              | Lily Marsh               |
+| T2  | Pearls Before the Tide      | teams  | **Orb Rush**, beside Glacelle                             | Lily Marsh               |
+| T3  | The Current                 | waves  | **Double time** (the turning tide)                        | the Spire's zone 2 court |
+| T4  | The Slide                   | ffa    | none: Glacelle and two Echoes, on ice                     | Frostbite Lake           |
+| T5  | Pop! (lesson)               | elite  | bubble volleys, beside Tidefin                            | the Spire's zone 2 court |
+| T8  | Tide's Out                  | keeper | the `story` variant                                       | Lagoon Court             |
+| S1  | Running Late                | teams  | beside Mossloth, against Echoes of Terradon and Wombolder | Lily Marsh               |
+| S2  | The Boat on the Bakery Roof | waves  | **Orb rain** (the flood washed them up)                   | the Spire's zone 2 court |
 
 - **Lesson:** T5. The captain's bubble volleys are slow, and a hit roots
   whoever it hits ("weave between the slow bubbles or pop them: a hit roots
@@ -502,7 +512,7 @@ vi: "Lúc Triều Rút" · Keeper: Tidelotl
   chapter 3's answer; who the gardener is waits for the finale.
 - **Side quests** (sketch, written in full in `chapter-2.md`): the boat on
   the bakery roof; the bottles that roll into the Wreck's cellar; Mossloth's
-  seedlings keep getting flooded, and it isn't worried ("Things grow.").
+  seedlings keep getting flooded, and it isn't worried.
 
 ## Chapter 3 · Shadow · "The One With the Shadow"
 
@@ -531,18 +541,16 @@ vi: "Đứa Có Bóng" · Keeper: Inkpurr
   you."
 - **Stages.**
 
-| #   | Stage                      | Kind   | Rule                                                                              | Court                    |
-| --- | -------------------------- | ------ | --------------------------------------------------------------------------------- | ------------------------ |
-| T1  | Boo!                       | duel   | none                                                                              | Neon Rooftop             |
-| T2  | Which One Am I?            | ffa    | **Fighter roulette**                                                              | Crystal Hollow           |
-| T3  | In the Dark                | waves  | none                                                                              | the Spire's zone 3 court |
-| T4  | Hide and Seek              | teams  | beside Shadopus                                                                   | Neon Rooftop             |
-| T5  | Hush. Teahouse Rules.      | teams  | **no ultimate**, beside Mystowl                                                   | Crystal Hollow           |
-| T6  | Duskveil, Properly         | duel   | none                                                                              | Neon Rooftop             |
-| T7  | Hands at the Gate (lesson) | elite  | grasping hands                                                                    | the Spire's zone 3 court |
-| T8  | The One With the Shadow    | keeper | the `story` variant                                                               | Lantern Yard             |
-| S1  | The Lamplighter            | waves  | none                                                                              | the Spire's zone 3 court |
-| S2  | Left Behind                | teams  | beside Shadopus, against an Echo of **your own** champion and an Echo of Duskveil | Neon Rooftop             |
+| #   | Stage                      | Kind   | Rule                                                                             | Court                    |
+| --- | -------------------------- | ------ | -------------------------------------------------------------------------------- | ------------------------ |
+| T1  | Boo!                       | duel   | none                                                                             | Neon Rooftop             |
+| T2  | Which One Am I?            | ffa    | **Fighter roulette**                                                             | Crystal Hollow           |
+| T4  | Hide and Seek              | teams  | beside Shadopus, against Echoes of Mystowl and Lumoth                            | Neon Rooftop             |
+| T5  | Hush. Teahouse Rules.      | teams  | **no ultimate**, beside Mystowl                                                  | Crystal Hollow           |
+| T7  | Hands at the Gate (lesson) | elite  | grasping hands                                                                   | the Spire's zone 3 court |
+| T8  | The One With the Shadow    | keeper | the `story` variant                                                              | Lantern Yard             |
+| S1  | The Lamplighter            | waves  | none                                                                             | the Spire's zone 3 court |
+| S2  | Left Behind                | teams  | beside Shadopus, against an Echo of **your own** champion and an Echo of Mystowl | Neon Rooftop             |
 
 - **Lesson:** T7. The court darkens in a checkerboard and the hands close
   on the dark tiles ("step onto a lit tile before the hands close",
@@ -611,14 +619,12 @@ begins**
 | --- | --------------------------- | ------ | -------------------------------------------------- | ------------------------ |
 | T1  | Blink                       | duel   | none (Astrabun keeps blinking out of the panel)    | Toy Box                  |
 | T2  | A Dream of Power            | teams  | **Ultimates 4×** (the charge only), beside Mystowl | Toy Box                  |
-| T3  | The Stepping Stones         | waves  | none: nightmare Echoes                             | the Spire's zone 4 court |
 | T4  | A Dream of Being Big        | ffa    | **Giants**                                         | Sweet Kitchen            |
 | T5  | Falling Stars (lesson)      | elite  | falling stars                                      | the Spire's zone 4 court |
-| T6  | The Seer                    | duel   | none: Mystowl, who knows what you'll do            | Toy Box                  |
+| T6  | The Seer                    | duel   | none: Mystowl, who foresaw your ultimate           | Toy Box                  |
 | T7  | Pound Through the Night     | waves  | **protect** the mortar while Astrabun pounds       | the Spire's zone 4 court |
 | T8  | What the Dream-Eater Dreams | keeper | the `story` variant                                | Cloud Deck               |
 | S1  | Five Lost Dreams            | waves  | **Turbo** (a dream where everything recharges)     | the Spire's zone 4 court |
-| S2  | The Sheep That Wandered     | teams  | beside Auralynx                                    | Toy Box                  |
 
 - **Lesson:** T5. A ring of star marks falls with one star on you; read the
   ring and step out of your star's circle before it lands (the middle and
@@ -680,13 +686,11 @@ vi: "Nhân Vật Chính" · Keeper: Prismell
 | --- | --------------------- | ------ | ---------------------------------------------------------------- | ----------------------------- |
 | T1  | Ooh, Shiny            | duel   | none: Lumoth, looking at something shiny                         | Bamboo Dojo                   |
 | T2  | The Glare             | teams  | **Glass cannon**, beside Sunbara (who heals)                     | Lily Marsh ("at golden hour") |
-| T3  | The Mirror Garden     | waves  | none                                                             | the Spire's zone 5 court      |
+| T3  | The Mirror Garden     | waves  | none: Echoes of Lumoth, one more in every wave                   | the Spire's zone 5 court      |
 | T4  | Spotlight             | ffa    | **Orb rain**: Halcyra, Lumoth and an Echo all want the spotlight | Bamboo Dojo                   |
 | T5  | Prism Lances (lesson) | elite  | prism lances, beside Sunbara                                     | the Spire's zone 5 court      |
 | T6  | From Very Far Away    | duel   | none: Halcyra (Hard)                                             | Lily Marsh                    |
-| T7  | The Atrium Doors      | waves  | none                                                             | the Spire's zone 5 court      |
 | T8  | Main Character        | keeper | the `story` variant                                              | Sun Atrium                    |
-| S1  | The Shade             | teams  | beside Lumoth                                                    | Bamboo Dojo                   |
 | S2  | Costume Change        | ffa    | **Fighter roulette**: a new outfit every round                   | Lily Marsh                    |
 
 - **Lesson:** T5. Three lanes fan out from the captain, one on you:
@@ -752,10 +756,8 @@ vi: "Xuống Đây Đi" · Keeper: Lumiwick
 | --- | --------------------------- | ------ | -------------------------------------------------------------- | ------------------------ |
 | T1  | Sorry, Sorry                | duel   | none: Pyranda apologises throughout                            | Sandstorm Canyon         |
 | T2  | Ember Rain                  | teams  | **rockfall** as ember rain, beside Cindrake                    | Sandstorm Canyon         |
-| T3  | The Wax Steps               | waves  | none                                                           | the Spire's zone 6 court |
 | T4  | Embers Home                 | teams  | **Orb Rush**: carry embers to the cold hearths, beside Pyranda | Crystal Hollow           |
 | T5  | The Brazier's Ring (lesson) | ffa    | **Crown Chase**: the ring moves; you against two Echoes        | Sky Terrace              |
-| T6  | Finally                     | duel   | none: Cindrake, who has wanted this all chapter                | Crystal Hollow           |
 | T7  | Ember Dive at the Stair     | elite  | ember dive                                                     | the Spire's zone 6 court |
 | T8  | Come Down                   | keeper | the `story` variant                                            | Sky Terrace              |
 | S1  | Unsent Wishes               | waves  | none                                                           | the Spire's zone 6 court |
@@ -818,17 +820,14 @@ Keepers: the Storm Twins
 | --- | --------------------- | ------ | ---------------------------------------------------------------------------------------------- | ------------------------ |
 | T1  | Attached              | duel   | none: Voltkit, with Coilemur stuck on (in the comic)                                           | Neon Rooftop             |
 | T2  | The Surge             | ffa    | **Ultimates 4×** and **Double time**                                                           | Conductor Ring           |
-| T3  | The Switchyard        | waves  | none                                                                                           | the Spire's zone 7 court |
 | T4  | Power's Back          | teams  | **Turbo**, beside Coilemur                                                                     | Neon Rooftop             |
 | T5  | Polarity              | elite  | polarity, beside Voltkit                                                                       | the Spire's zone 7 court |
 | T6  | Two Captains (lesson) | teams  | beside Coilemur, against two Echo Captains: finish both within five seconds for the third star | Conductor Ring           |
 | T7  | The Ring              | waves  | none                                                                                           | the Spire's zone 7 court |
 | T8  | Two Hearts, One Storm | keeper | the `story` variant                                                                            | Conductor Ring           |
-| S1  | The Tram Race         | ffa    | **Quick match**                                                                                | Neon Rooftop             |
 | S2  | Sound Check           | ffa    | **Giants**: the night-shift band's big screen                                                  | Conductor Ring           |
 
-T6 is the chapter's partner stage as a pair rather than a duel, so the
-chapter has one duel (T1).
+The chapter has one duel (T1): its partner stage is a pair (T6).
 
 - **Lesson:** T6. Two captains, one window: the phase is the same window,
   three times.
@@ -844,7 +843,7 @@ chapter has one duel (T1).
   together, once.
 - **Rise:** seven notes back, and the scale still doesn't finish.
 - **Cliffhanger.** TI rings and hangs. Silence where the next note should
-  be. Then, from far below, an answer, off. Crackle, who remembers
+  be. Then an answer, off. Crackle, who remembers
   Lumiwick's words: "…Then we go back." Cindrake is already walking. The world map's Spire
   flickers, and the Vale's medallion lights in no Keeper's color. What is
   down there is the finale.
@@ -903,8 +902,8 @@ vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
   The third star is about how you touch it, not whether (the review "The
   Eighth Note": "don't hit it" fought the premise that you only hear a note
   by bumping into it). The server counts it: a basic hit on Fawnfare and
-  its headbutt landing, by time. The finale keeps fifteen stars and the
-  story its 225.
+  its headbutt landing, by time. The finale has fifteen stars, and the
+  story 183 (seven chapters of 24, and these).
 - **Moment:** a baby's 1-damage headbutt lands, you bump back, and you hear
   its note.
 - **Every question answered** (the table above, "The mystery thread");
