@@ -31,6 +31,8 @@ const OUT = 0.32;
 const UP = 0.4;
 /** Half the ribbon's width. */
 const HALF = 8.5;
+/** The yuzu on Sunbara's head, over the point it sorts by. */
+const YUZU = 38;
 
 interface Ends {
   x: number;
@@ -67,7 +69,7 @@ function drawRibbon(fx: Fx, { held: r, age, gone: rolled }: Moment<Ends>) {
 function pathOf(r: Ends, len: number): (t: number) => Pt {
   const ux = (r.tx - r.x) / len,
     uy = (r.ty - r.y) / len,
-    from = { x: r.x, y: r.y - 44 },
+    from = { x: r.x, y: r.y - YUZU },
     to = {
       x: r.tx - ux * 38,
       y: r.ty + WORLD_ART.fighterFeet - uy * 38 * SQ - 2,
@@ -84,6 +86,10 @@ function pathOf(r: Ends, len: number): (t: number) => Pt {
     };
   };
 }
+
+/** Its width along the way: drawn out of the yuzu, tucked into the flower. */
+const widthAt = (t: number) =>
+  0.22 + 0.78 * smoothstep(0, 0.16, t) * (1 - 0.75 * smoothstep(0.88, 1, t));
 
 /** The ribbon between `a` and `b` of its way, with a roll at its open end. */
 function band(
@@ -112,12 +118,18 @@ function band(
         q = at(Math.min(1, t + 0.02)),
         o = at(Math.max(0, t - 0.02)),
         long = Math.max(0.01, Math.hypot(q.x - o.x, q.y - o.y));
-      return { t, p, nx: -(q.y - o.y) / long, ny: (q.x - o.x) / long };
+      return {
+        t,
+        p,
+        wide: widthAt(t),
+        nx: -(q.y - o.y) / long,
+        ny: (q.x - o.x) / long,
+      };
     }),
-    edge = (side: number, half: number) =>
+    edge = (side: number, half: number, ink = 0) =>
       spots.map((s) => ({
-        x: s.p.x + s.nx * half * side,
-        y: s.p.y + s.ny * half * side,
+        x: s.p.x + s.nx * (half * s.wide + ink) * side,
+        y: s.p.y + s.ny * (half * s.wide + ink) * side,
       }));
   // Its shade on the floor, straight under it.
   const ground = (t: number): Pt => ({
@@ -128,7 +140,7 @@ function band(
     .lineStyle(13, 0x3a2412, 0.16)
     .lineBetween(ground(a).x, ground(a).y, ground(b).x, ground(b).y);
   g.fillStyle(INK, 1).fillPoints(
-    [...edge(-1, HALF + 2), ...edge(1, HALF + 2).reverse()],
+    [...edge(-1, HALF, 2), ...edge(1, HALF, 2).reverse()],
     true,
   );
   const top = edge(-1, HALF),
