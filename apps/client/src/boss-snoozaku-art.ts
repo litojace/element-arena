@@ -1771,11 +1771,14 @@ function paintCap(ctx: CanvasRenderingContext2D, k: CapKey) {
     drawPart(ctx, { kind: "brim", d });
   drawPart(ctx, { kind: "cone" });
   if (pomBehind) drawPart(ctx, { kind: "pom", d: pom });
-  const cut = unionPath([
-    ...backBrim,
-    ...hiddenCone,
-    ...(pomBehind ? [pom] : []),
-  ]);
+  // A hair wider than what it cuts: along the very same edge, half-covered
+  // pixels stay behind and draw a scratch across the forehead.
+  const cut = unionPath(
+    [...backBrim, ...hiddenCone, ...(pomBehind ? [pom] : [])].map((d) => ({
+      ...d,
+      r: d.r + 1,
+    })),
+  );
   ctx.save();
   const headDisc = new Path2D();
   headDisc.arc(0, 0, HR - 0.5, 0, TAU);
