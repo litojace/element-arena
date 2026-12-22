@@ -24,6 +24,9 @@ const NEAR: Partial<Record<CharacterId, number>> = {
   terradon: 170,
 };
 
+/** Nothing stands between the two here, on Bamboo Dojo. */
+const CLEAR_LANE = [620, 610];
+
 for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
   if (ONLY.length && !ONLY.includes(id)) continue;
   test(`ultimate: ${id}`, async ({ browser }) => {
@@ -43,12 +46,12 @@ for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
           id: "Target",
           champion: id === "voltkit" ? "cindrake" : "voltkit",
           dx,
-          dy: -20,
+          dy: 0,
           // Sunlink heals an ally.
           team: id === "sunbara" ? 0 : 1,
         },
       ],
-      { court: COURT, at: [660, 470] },
+      { court: COURT, at: CLEAR_LANE },
     );
     await castUltimate(page);
     mkdirSync(OUT, { recursive: true });

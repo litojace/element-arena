@@ -109,19 +109,21 @@ export async function seat(
           p.championLooks = { [s.champion]: { skin: s.skin, stage: 3 } };
       });
       w.__arena = a;
-      w.__ultimate = false;
+      w.__ultimate = undefined;
       w.__tick = () => {
-        // The first fighter's ultimate, aimed at the second.
+        // The first fighter's ultimate, its aim held on the second: a slow
+        // cast lands where the aim is when it ends.
         const [me, target] = a.players;
         if (w.__ultimate) {
-          w.__ultimate = false;
-          me.ult = 100;
+          const cast = w.__ultimate === "cast";
+          w.__ultimate = "aim";
+          if (cast) me.ult = 100;
           a.submit(me, {
             ...m.blankInput(),
             seq: me.ack + 1,
             aimX: target.x,
             aimY: target.y,
-            skill: m.ULT_SLOT,
+            ...(cast ? { skill: m.ULT_SLOT } : {}),
           });
         }
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
@@ -156,7 +158,7 @@ export const startPhase = (page: Page, phase: "countdown" | "intermission") =>
 
 /** The first fighter casts its ultimate at the second on the next frame. */
 export const castUltimate = (page: Page) =>
-  page.evaluate(() => void ((window as any).__ultimate = true));
+  page.evaluate(() => void ((window as any).__ultimate = "cast"));
 
 /** Where a fighter's feet are on the page, and page pixels per world unit. */
 export const onPage = (page: Page, id: string) =>
