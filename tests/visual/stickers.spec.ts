@@ -1,4 +1,10 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Browser,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
@@ -116,6 +122,20 @@ const holdStickers = (page: Page) =>
     const timer = setInterval(hold, 30);
     w.__letGo = () => clearInterval(timer);
   });
+/** Every button of the open menu is at least 44 px each way (a sticker's
+ * picture is smaller than its button). */
+const expectTouchSized = async (grid: Locator) =>
+  expect(
+    await grid.locator("button").evaluateAll((all) =>
+      all
+        .map((b) => {
+          const { width, height } = b.getBoundingClientRect();
+          return { name: b.getAttribute("aria-label"), width, height };
+        })
+        .filter((b) => b.width < 43.99 || b.height < 43.99),
+    ),
+    "menu buttons under 44 px",
+  ).toEqual([]);
 /** Whether every sticker shown in `selector` has its picture. */
 const painted = (page: Page, selector: string) =>
   expect
@@ -142,6 +162,7 @@ for (const size of SIZES) {
       await settle(page);
       // The newest pack until you pick.
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
+      await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
       expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
       await snap(page, info, `sticker-battle-menu-${label(size)}`);
@@ -370,6 +391,7 @@ for (const size of RAID_SIZES)
       await settle(page);
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
       await expect(grid.locator("[data-battle-ping]")).toHaveCount(3);
+      await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
       expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
       await snap(page, info, `sticker-raid-menu-${label(size)}`);
