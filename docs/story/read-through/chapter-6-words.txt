@@ -1255,7 +1255,7 @@ ja: ねえ、Cindrakeたちは、まちがった音を見つけちゃうよ。
 ko: 있잖아요, Cindrake랑 다들 결국 틀린 음을 찾아낼 거예요.
 = story.ch6.festival.dontLetThem | Lumiwick
 en: Don't let them snuff it.
-vi: Đừng để tụi nó dập tắt nốt đó.
+vi: Đừng để ai dập tắt nốt đó.
 es: No dejes que la apaguen.
 zh: 别让他们把它弄灭。
 ja: あれを、消させないで。

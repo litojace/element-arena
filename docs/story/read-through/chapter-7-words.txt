@@ -70,7 +70,7 @@ ja: キーパーの音を元に戻してくれる子って、あなたね！あ�
 ko: 키퍼들 음을 되찾아 준다는 게 너구나! 정말 다행이다, 아가.
 = +story.ch7.opening.mindTheSocks | Auntie Rinse
 en: Mind the socks. Plus sticks to minus. I haven't had a real pair in weeks.
-vi: Coi chừng vớ của con nha. Dương hút âm mà. Mấy tuần nay dì chưa đủ đôi nào.
+vi: Coi chừng vớ của con nha, dương hút âm mà. Mấy tuần nay dì chưa gom đủ đôi nào.
 es: Cuidado con los calcetines: los opuestos se pegan. Llevo semanas sin un par.
 zh: 小心袜子。正负相吸，我好几个星期都没凑齐一双了。
 ja: くつ下に気をつけて。プラスとマイナスはくっつくの。もう何週間もそろわないのよ。
@@ -168,7 +168,7 @@ ko: 비꼰 거예요! 베프 아니에요. 그냥 붙은 거예요.
 == Before stage T1 · Two Hearts, One Storm · who-leads
 = +story.ch7.opening.offToSettle | Voltkit
 en: You! You're off to settle the Twins, right? So was I. Until this.
-vi: Bạn kia! Bạn đi giảng hòa Cặp Song Sinh hả? Mình cũng vậy. Cho tới khi bị dính.
+vi: Bạn kia! Đi giảng hòa cho Cặp Song Sinh hả? Mình cũng vậy. Cho tới khi bị dính.
 es: ¡Tú! ¿Vas a poner paz entre los Gemelos? Yo también iba. Y mira.
 zh: 你！你是去给双子劝架的吧？我本来也是。结果成了这样。
 ja: そこのきみ！双子の仲直りに行くんでしょ？こっちもそう。こうなるまではね。
@@ -250,7 +250,7 @@ ja: 毛が逆立ってる。いやな予感。
 ko: 털이 곤두서요. 좋은 징조일 리가 없어요.
 = +story.ch7.roof.wakesEchoes | Coilemur
 en: A surge! It wakes the Echoes: the copies our tussles leave behind.
-vi: Điện tràn kìa! Nó đánh thức Echo, mấy bản sao còn lại sau trận giao lưu.
+vi: Sóng điện tới kìa! Nó đánh thức Echo, mấy bản sao còn lại sau trận giao lưu.
 es: ¡Una descarga! Despierta a los Ecos: las copias que dejan los amistosos.
 zh: 电涌来了！它会唤醒回响，就是切磋后留下的那些分身。
 ja: 電気の波だ！エコーが起きちゃう。手合わせのあとに残る、分身たちだよ。
@@ -332,7 +332,7 @@ ko: 마을에서 제일 좋은 자리예요. 마지막 음을 들으러 왔어�
 == After stage T2 · Listen · tufts
 = quips.auralynx.earTufts | Auralynx
 en: My ear tufts can hear your plans.
-vi: Lông tai mình nghe được hết kế của bạn.
+vi: Tai mình nghe được hết kế hoạch của bạn.
 es: Mis orejitas oyen todos tus planes.
 zh: 耳尖的毛能听到你的计划。
 ja: 耳の房毛で、キミの作戦まる聞こえ。
@@ -499,7 +499,7 @@ ko: 근데 그게 어디 숨었는지는 아무도 모르잖아요. …그렇죠
 = +story.ch7.tram.twinsFirst | your reply
 en: …Let's help the Twins first.
 vi: …Giúp Cặp Song Sinh trước đi.
-es: …Primero ayudemos a los Gemelos.
+es: …Primero, los Gemelos.
 zh: ……先去帮双子吧。
 ja: …先に双子を助けよう。
 ko: …쌍둥이부터 도와요.
@@ -1214,7 +1214,7 @@ ja: 歩きながら聞くよ！
 ko: 가면서 말해 줘요!
 = +story.ch7.lastNote.dontLetThem | Pyranda
 en: …don't let them snuff it.
-vi: …đừng để tụi nó dập tắt nốt đó.
+vi: …đừng để ai dập tắt nốt đó.
 es: …no dejes que la apaguen.
 zh: ……别让他们把它弄灭。
 ja: …「あれを、消させないで」って。

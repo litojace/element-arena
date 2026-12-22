@@ -238,7 +238,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Tidefin | _(new)_ | Pero nadie sabe dónde se esconde. …¿Verdad? | _(new)_ | 可是，没人知道它躲在哪儿。……对吧？ |
-| your reply | _(new)_ | …Primero ayudemos a los Gemelos. | _(new)_ | ……先去帮双子吧。 |
+| your reply | _(new)_ | …Primero, los Gemelos. | _(new)_ | ……先去帮双子吧。 |
 | your reply | _(new)_ | ¡Mira, un tranvía! | _(new)_ | 快看，电车！ |
 
 ### After stage T4 · The Tram · being-weird

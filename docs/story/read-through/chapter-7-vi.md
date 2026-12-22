@@ -36,7 +36,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Auntie Rinse | _(new)_ | Con là người giúp các Thú Giữ Nốt đúng nốt trở lại phải không? May quá con ơi! |
-| Auntie Rinse | _(new)_ | Coi chừng vớ của con nha. Dương hút âm mà. Mấy tuần nay dì chưa đủ đôi nào. |
+| Auntie Rinse | _(new)_ | Coi chừng vớ của con nha, dương hút âm mà. Mấy tuần nay dì chưa gom đủ đôi nào. |
 | your reply | _(new)_ | Trên mũi dì có chiếc vớ kìa. |
 | your reply | _(new)_ | Bầu trời bị sao vậy dì? |
 
@@ -84,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Voltkit | _(new)_ | Bạn kia! Bạn đi giảng hòa Cặp Song Sinh hả? Mình cũng vậy. Cho tới khi bị dính. |
+| Voltkit | _(new)_ | Bạn kia! Đi giảng hòa cho Cặp Song Sinh hả? Mình cũng vậy. Cho tới khi bị dính. |
 | Voltkit | _(new)_ | Ai thắng thì dẫn đường. Giao lưu một trận đi! Bị dính mình vẫn nhanh. |
 
 ### Before stage T1 · Two Hearts, One Storm · reply
@@ -120,7 +120,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Voltkit | _(new)_ | Lông mình dựng hết lên rồi. Vậy là có chuyện. |
-| Coilemur | _(new)_ | Điện tràn kìa! Nó đánh thức Echo, mấy bản sao còn lại sau trận giao lưu. |
+| Coilemur | _(new)_ | Sóng điện tới kìa! Nó đánh thức Echo, mấy bản sao còn lại sau trận giao lưu. |
 | Coilemur | _(new)_ | Dậy hết luôn. Sạc đầy điện. Mạnh ai nấy đánh! |
 
 ### After stage T2 · Listen · out
@@ -156,7 +156,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auralynx | _same_ | Lông tai mình nghe được hết kế của bạn. |
+| Auralynx | Lông tai mình nghe được hết kế của bạn. | Tai mình nghe được hết kế hoạch của bạn. |
 
 ### After stage T2 · Listen · last-of-seven
 
@@ -554,7 +554,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Pyranda | _(new)_ | C-Cindrake, khoan đã! Lumiwick có nhờ mình một chuyện. Lumiwick nói… |
 | Cindrake | _(new)_ | Vừa đi vừa kể nha! |
-| Pyranda | _(new)_ | …đừng để tụi nó dập tắt nốt đó. |
+| Pyranda | _(new)_ | …đừng để ai dập tắt nốt đó. |
 
 ### After stage T8 · The Last Note · the-owl
 

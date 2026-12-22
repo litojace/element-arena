@@ -589,7 +589,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Lumiwick | _(new)_ | Nhóc biết không, Cindrake với mấy đứa kia sẽ tìm ra nốt sai đó. |
-| Lumiwick | Đừng để tụi nó dập tắt cái đó. | Đừng để tụi nó dập tắt nốt đó. |
+| Lumiwick | Đừng để tụi nó dập tắt cái đó. | Đừng để ai dập tắt nốt đó. |
 
 ### After stage T8 · All the Way Up · Asked, and not answered: the sky speaks first
 
