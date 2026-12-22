@@ -34,6 +34,7 @@ const lines: Lines<typeof story> = {
   "story.rule.noUltimate": "ここでは必殺技なし。",
 
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
+  "story.result.kickerFinale": "ストーリー · フィナーレ · {stage}",
   "story.stage.main": "ステージ{n}",
   "story.stage.side": "サブステージ{n}",
   "story.stage.encore": "{stage} · Encore",

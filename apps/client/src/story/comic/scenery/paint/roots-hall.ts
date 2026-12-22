@@ -97,7 +97,8 @@ export function ceiling(c: Ctx) {
 }
 
 /** Seams of stones and of amber: how high, from where to where, how many. */
-const SEAMS: readonly [number, number, number, number, boolean][] = [
+export type Seam = readonly [number, number, number, number, boolean];
+const SEAMS: readonly Seam[] = [
   [0.7, 0.1, 0.3, 11, false],
   [0.42, 0.24, 0.5, 13, false],
   [0.62, 0.45, 0.74, 14, false],
@@ -108,7 +109,7 @@ const SEAMS: readonly [number, number, number, number, boolean][] = [
 ];
 
 /** The round wall: packed earth in beds, stones and amber set in it. */
-export function wall(c: Ctx) {
+export function wall(c: Ctx, seams = SEAMS) {
   const shape = () => {
     c.beginPath();
     c.moveTo(0, wallTop(0));
@@ -139,7 +140,7 @@ export function wall(c: Ctx) {
   // Stones and lumps of amber, bedded in it, each lit on the light's side.
   // They lie in seams, as earth is laid down, thinning out along them.
   const r = rng(77);
-  for (const [bed, from, to, many, amber] of SEAMS)
+  for (const [bed, from, to, many, amber] of seams)
     for (let i = 0; i < many; i++) {
       const x = W * (from + (to - from) * ((i + r() * 0.9) / many));
       const up = bed + (r() - 0.5) * 0.07;
@@ -158,7 +159,7 @@ export function wall(c: Ctx) {
 const rough = (x: number, seed: number) => fbm(x / 38, seed, seed, 3) - 0.5;
 
 /** A stone (or a lump of amber) set in the earth. */
-function bedded(
+export function bedded(
   c: Ctx,
   x: number,
   y: number,

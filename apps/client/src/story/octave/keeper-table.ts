@@ -37,6 +37,11 @@ interface KeeperRow {
   move: string;
   /** From its feet to over its head (world px): where what it says goes. */
   tall: number;
+  /**
+   * Its shadow on the floor, as wide and high as in its raid; none for
+   * Inkpurr, whose rig draws the puddle it stands on.
+   */
+  shade?: readonly [wide: number, high: number];
   /** Draw body `index` with its feet at `at`. */
   paint(
     g: Phaser.GameObjects.Graphics,
@@ -74,6 +79,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
     homes: [{ x: 800, y: 106 }],
     move: "share",
     tall: 190,
+    shade: [202, 61],
     paint: (g, at, pose, move) =>
       void paintCragmuff(g, {
         ...cue(pose, move),
@@ -96,6 +102,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
     homes: [{ x: 1235, y: 235 }],
     move: "prison",
     tall: 175,
+    shade: [176, 46],
     paint: (g, at, pose, move) =>
       void paintTidelotl(g, {
         ...cue(pose, move),
@@ -126,6 +133,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
     homes: [{ x: 1170, y: 810 }],
     move: "dream-sequence",
     tall: 185,
+    shade: [184, 44],
     paint: (g, at, pose, move) =>
       void paintSnoozaku(g, {
         ...cue(pose, move),
@@ -139,6 +147,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
     homes: [{ x: 430, y: 810 }],
     move: "light-relay",
     tall: 175,
+    shade: [172, 40],
     paint: (g, at, pose, move) =>
       void paintPrismell(g, { ...cue(pose, move), ...at, clock: pose.clock }),
   },
@@ -146,6 +155,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
     homes: [{ x: 290, y: 540 }],
     move: "wing-gust",
     tall: 185,
+    shade: [138, 37],
     paint: (g, at, pose, move) =>
       void paintLumiwick(g, {
         ...cue(pose, move),
@@ -164,6 +174,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
     ],
     move: "link-beam",
     tall: 130,
+    shade: [117, 30],
     paint: (g, at, pose, move, index) =>
       void paintVectorTwin(g, {
         ...cue(pose, move),

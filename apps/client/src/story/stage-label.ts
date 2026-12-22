@@ -21,9 +21,14 @@ export function stageLabel(stageId: string, encore: boolean) {
   return encore ? t("story.stage.encore", { stage: name }) : name;
 }
 
-/** "Story · Chapter 1 · Stage 2": the small line over a stage's cards. */
-export const stageKicker = (stageId: string, encore: boolean) =>
-  t("story.result.kicker", {
-    chapter: storyStage(stageId)?.chapter.order ?? 1,
-    stage: stageLabel(stageId, encore),
-  });
+/**
+ * "Story · Chapter 1 · Stage 2": the small line over a stage's cards. The
+ * one chapter without a Keeper is the finale, and has no number.
+ */
+export function stageKicker(stageId: string, encore: boolean) {
+  const chapter = storyStage(stageId)?.chapter;
+  const stage = stageLabel(stageId, encore);
+  return chapter?.keeper === null
+    ? t("story.result.kickerFinale", { stage })
+    : t("story.result.kicker", { chapter: chapter?.order ?? 1, stage });
+}

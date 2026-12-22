@@ -15,10 +15,14 @@ import { KEEPER_ROWS, type Spot } from "./keeper-table";
 const STIRS = 0.4;
 /** Its bob while it floats out on the floor (world px, turns a second). */
 const FLOATS = { lift: 18, bob: 3, rate: 0.35 };
+/** Its shadow on the floor, darkest while it stands, paler as it rises. */
+const SHADE = { color: 0x0e1a30, alpha: 0.32, risen: 0.72 };
 
 export class OctaveKeeper {
   private readonly row;
   private readonly g: Phaser.GameObjects.Graphics;
+  /** Their shadows, apart from the rig: they stay on the floor, unlit. */
+  private readonly floor: Phaser.GameObjects.Graphics;
   /** The rig's own objects, made by its first drawing. */
   private rig: Phaser.GameObjects.Container[] = [];
   private still?: Phaser.GameObjects.Container[];
@@ -38,7 +42,9 @@ export class OctaveKeeper {
     this.row = KEEPER_ROWS[note];
     this.at = this.row.homes.map((home) => ({ ...home }));
     this.clock = note * 1.7;
+    this.floor = scene.add.graphics().setName(`octave-shade-${note}`);
     this.g = scene.add.graphics().setName(`octave-keeper-${note}`);
+    this.shade(this.row.homes.map(() => 0));
   }
 
   /** Over its head: where what it says goes. */
@@ -87,12 +93,31 @@ export class OctaveKeeper {
     const bob = reduced
       ? 0
       : Math.sin(this.clock * FLOATS.rate * Math.PI * 2) * FLOATS.bob;
-    this.row.homes.forEach((home, i) => {
+    const risen = this.row.homes.map((home, i) => {
       const to = goesTo[i];
       const k = to ? out : 0;
       const rises = Math.sin(Math.PI * k) * FLOATS.lift + bob * k;
       this.at[i].x = home.x + ((to?.x ?? home.x) - home.x) * k;
       this.at[i].y = home.y + ((to?.y ?? home.y) - home.y) * k - rises;
+      return rises;
+    });
+    this.shade(risen);
+  }
+
+  /** Each body's shadow, on the floor `risen` px under its feet. */
+  private shade(risen: readonly number[]) {
+    const { shade } = this.row;
+    if (!shade) return;
+    const [wide, high] = shade;
+    this.floor
+      .clear()
+      .setDepth(this.depthOf(Math.min(...this.at.map((a) => a.y))) - 1);
+    this.at.forEach(({ x, y }, i) => {
+      const up = Math.min(1, Math.max(0, risen[i]) / FLOATS.lift);
+      const k = 1 - (1 - SHADE.risen) * up;
+      this.floor
+        .fillStyle(SHADE.color, SHADE.alpha * k)
+        .fillEllipse(x, y + risen[i], wide * k, high * k);
     });
   }
 
@@ -133,5 +158,6 @@ export class OctaveKeeper {
   destroy() {
     this.still?.forEach((copy) => copy.destroy());
     this.g.destroy();
+    this.floor.destroy();
   }
 }

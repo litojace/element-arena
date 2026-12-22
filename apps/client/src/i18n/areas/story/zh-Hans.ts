@@ -34,6 +34,7 @@ const lines: Lines<typeof story> = {
   "story.rule.noUltimate": "本关不能用大招。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
+  "story.result.kickerFinale": "剧情 · 终章 · {stage}",
   "story.stage.main": "第{n}关",
   "story.stage.side": "支线第{n}关",
   "story.stage.encore": "{stage} · Encore",

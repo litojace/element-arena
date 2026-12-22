@@ -34,6 +34,7 @@ const lines: Lines<typeof story> = {
   "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
+  "story.result.kickerFinale": "Cốt truyện · Phần kết · {stage}",
   "story.stage.main": "Màn {n}",
   "story.stage.side": "Màn phụ {n}",
   "story.stage.encore": "{stage} · Encore",

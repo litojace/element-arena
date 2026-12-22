@@ -34,6 +34,7 @@ const lines: Lines<typeof story> = {
   "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
+  "story.result.kickerFinale": "스토리 · 피날레 · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
   "story.stage.encore": "{stage} · Encore",
