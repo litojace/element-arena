@@ -190,30 +190,46 @@
    own pace, so no two of them ever move as one. Few on purpose: what each
    costs the Lobby is in docs/den-keepers.md. */
 :root[data-ui="poster"] .den-keepers .dk-doze {
-  animation: dk-doze 4.8s ease-in-out infinite;
+  animation: dk-doze 4.8s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-soak {
-  animation: dk-soak 4.6s ease-in-out infinite;
+  animation: dk-soak 4.6s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-rise {
-  animation: dk-rise 3.6s ease-in-out infinite;
+  animation: dk-rise 3.6s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-float {
-  animation: dk-float 4.8s ease-in-out infinite;
+  animation: dk-float 4.8s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-lantern {
-  animation: dk-lantern 5.2s ease-in-out infinite;
+  animation: dk-lantern 5.2s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-flame {
-  animation: dk-flame 2.6s ease-in-out infinite;
+  animation: dk-flame 2.6s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-bounce {
   transform-origin: 0 -44px;
-  animation: dk-bounce 1.6s ease-in-out infinite;
+  animation: dk-bounce 1.6s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-hover {
   transform-origin: 0 -44px;
-  animation: dk-hover 4.1s ease-in-out infinite;
+  animation: dk-hover 4.1s ease-in-out;
+}
+/* For as long as the den shows (the owner, 22 Dec: "sao ko cử động gì hết").
+   After the rules above, whose shorthand sets it back to once. */
+:root[data-ui="poster"]
+  .den-keepers
+  :is(
+    .dk-doze,
+    .dk-soak,
+    .dk-rise,
+    .dk-float,
+    .dk-lantern,
+    .dk-flame,
+    .dk-bounce,
+    .dk-hover
+  ) {
+  animation-iteration-count: infinite;
 }
 @keyframes dk-in {
   from {

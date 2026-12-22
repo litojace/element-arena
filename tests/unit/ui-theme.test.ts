@@ -120,8 +120,15 @@ describe("the look as shipped", () => {
         // the story trail's clouds, birds, token and next stop move while
         // it shows ("có hiệu ứng animation"), in one rule, stopped with
         // Reduce motion and Low graphics (.is-still).
-        const loops =
-          file.endsWith("lobby-dens.css") || file.endsWith("story-trail.css");
+        // A fourth, by the owner's ask (22 Dec 2026, docs/den-keepers.md):
+        // the small Keepers in the den breathe, hover and flicker while it
+        // shows ("sao ko cử động gì hết", why doesn't it move at all), in
+        // one rule: fewer of them on Low graphics, none with Reduce motion.
+        const loops = [
+          "lobby-dens.css",
+          "story-trail.css",
+          "den-keepers.css",
+        ].some((one) => file.endsWith(one));
         for (const rule of endless)
           expect(rule, file).toMatch(
             loops
