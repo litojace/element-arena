@@ -1,20 +1,23 @@
 # Chapter 6 as it is built: every page, every line
 
-Made by a script from the comics and words of `claude/story-chapter-6` at d06b9ba87, in play order. It replaces the page plan agreed on 22 Dec (still in this branch's history). English only: the other languages are retold from it.
+Made by a script from the comics and words of `claude/story-chapter-6` at 806aa7d2f, in play order. It replaces the page plan agreed on 22 Dec (still in this branch's history). English here; all six languages are in the game.
 
 | | Before | Now |
 | --- | --- | --- |
 | Comics | 11 | 15 |
-| Pages | 33 | 87 |
+| Pages | 33 | 93 |
 
-151 lines: 98 new, 11 changed. Longest line in the chapter's words: 77 characters (the limit is 80). A page with two answers to choose from lists both replies, then each one's page.
+155 lines: 102 new, 12 changed. Longest line in the chapter's words: 78 characters (the limit is 80). A page with two answers to choose from lists both replies, then each one's page.
 
-Not built yet: the two "Previously" pages. Page one comes from account 2 as a shared page; page two waits for chapter 5's comic.
+The first page is the shared "Previously" page. The second one waits for chapter 5's comic.
 
 ## opening · Come Down · before c6-t1
 
 | Page | Who | English | Key | Mark |
 | --- | --- | --- | --- | --- |
+| `hum-so-far` | Caption | Seven Keepers hold the Hum, the song under everything. | `story.ch6.before.hum` | new |
+| `hum-so-far` | Caption | Five are back in tune. | `story.ch6.before.count` | new |
+| `hum-so-far` | Caption | Somewhere, a wrong note is hiding. Everyone is hunting it. | `story.ch6.before.hunt` | new |
 | `road-in` | Caption | Candlewax Peaks. Every hearth is cold. Something up there is laughing. | `story.ch6.opening.place` | today |
 | `one-question` | Caption | You came to ask it one question: where is the wrong note? | `story.ch6.opening.oneQuestion` | new |
 | `soup-kitchen` | cindrake | Need your tea reheated? I got you. | `quips.cindrake.tea` | Lobby line |
@@ -44,7 +47,7 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | `twelve` | pyranda | Twelve. I counted. Sorry. | `story.ch6.canyon.twelve` | today |
 | `ember-rain` | cindrake | There you are! Lumiwick's dropping embers in the canyon again. Hot ones! | `story.ch6.canyon.droppingEmbers` | new |
 | `ember-rain` | lumiwick | OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS! | `story.ch6.canyon.butterfingers` | new |
-| `two-echoes` | cindrake | And two Echoes are playing in it. You know, the copies our tussles leave. | `story.ch6.canyon.twoEchoes` | new |
+| `two-echoes` | cindrake | And two Echoes are playing in it. You know, the ones our tussles leave behind. | `story.ch6.canyon.twoEchoes` | new |
 | `two-echoes` | cindrake | Help me clear them out. Then I'm yelling at the sky. | `story.ch6.canyon.clearThemOut` | new |
 
 ## wall · One Small Light · after c6-t2
@@ -66,7 +69,7 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | `it-knows` | cindrake | One spot? Then it knows where the wrong note is! | `story.ch6.wall.itKnows` | new |
 | `it-knows` | pyranda | Or it's worried about something. | `story.ch6.wall.orWorried` | new |
 | `five-embers` | cindrake | Either way, we're going up. We just need a warm hearth. | `story.ch6.wall.goingUp` | new |
-| `five-embers` | pyranda | A hearth takes five. There are more by the lava. I can c-carry them. | `story.ch6.wall.takesFive` | new |
+| `five-embers` | pyranda | A hearth takes five embers. There are more by the lava. I can c-carry them. | `story.ch6.wall.takesFive` | new |
 | `walk-with-me` | pyranda | But Echoes love anything that glows. Walk with me? | `story.ch6.wall.walkWithMe` | new |
 
 ## wishes · A Year of Wishes · before c6-s1
@@ -74,7 +77,7 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | Page | Who | English | Key | Mark |
 | --- | --- | --- | --- | --- |
 | `every-year` | maple | Every year, we fold our wishes into lanterns. | `story.ch6.wall.everyYear` | new |
-| `every-year` | maple | Lumiwick carries them up, higher than any lantern can fly. | `story.ch6.wall.carriesThemUp` | new |
+| `every-year` | maple | Lumiwick carries them up, and we hold the string till it comes back. | `story.ch6.wall.carriesThemUp` | new |
 | `granny-maple` | maple | Now there's a year of wishes here, and nobody to carry them up. | `story.ch6.wall.nobodyToCarry` | was: A year of wishes, and nobody to carry them up. |
 | `granny-maple` | maple | They'll spoil if they hang much longer. Help me take them down? | `story.ch6.wall.takeThemDown` | new |
 | `gently-now` | maple | Gently, now. They glow when they move, and the Echoes will come for that. | `story.ch6.wall.moveGently` | was: Move them gently. The Echoes like anything that glows. |
@@ -84,8 +87,8 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | Page | Who | English | Key | Mark |
 | --- | --- | --- | --- | --- |
 | `all-safe` | maple | All safe. Not one wish creased. Thank you, dear. | `story.ch6.wall.allSafe` | new |
-| `all-safe` | maple | This one's the oldest. Such small, careful letters. | `story.ch6.wall.theOldest` | new |
-| `all-safe` | maple | I know whose it is. I'm not telling. | `story.ch6.wall.notTelling` | new |
+| `all-safe` | maple | This one's years old. Somebody never let me send it up. | `story.ch6.wall.theOldest` | new |
+| `whose-it-is` | maple | I know whose it is. I'm not telling. | `story.ch6.wall.notTelling` | new |
 
 ## square · Tail-Carry · after c6-t4
 
@@ -127,6 +130,7 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | --- | --- | --- | --- | --- |
 | `festival-fire` | pyranda | We light the festival fire here. Lumiwick always came down for it. | `story.ch6.steps.festivalFire` | new |
 | `festival-fire` | pyranda | It sat with us kids and told us what the world looks like. | `story.ch6.steps.toldUs` | new |
+| `held-the-string` | pyranda | Then it carried our wishes up, and we all held the string. | `story.ch6.steps.heldTheString` | new |
 | `this-year` | cindrake | This year it just… didn't. | `story.ch6.steps.itJustDidnt` | new |
 | `one-warm-spot` | pyranda | There's still one warm spot. It moves when the wind does. | `story.ch6.steps.oneWarmSpot` | new |
 | `only-fits-one` | cindrake | Hold it long enough and the last of the wax melts. It only fits one. | `story.ch6.steps.onlyFitsOne` | new |
@@ -141,16 +145,16 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | `did-nine` | cindrake | But you did nine. | `story.ch6.steps.butNine` | today |
 | `did-nine` | pyranda | …Is nine brave? | `story.ch6.steps.isNineBrave` | new |
 | `nine-more` | cindrake | It's nine more than yesterday. | `story.ch6.steps.nineMore` | new |
-| `on-the-stair` | cindrake | Stair's open! …Who's that blocking it? Great hair. | `story.ch6.steps.greatHair` | new |
+| `on-the-stair` | cindrake | Stairs are open! …Who's that blocking them? Great hair. | `story.ch6.steps.greatHair` | new |
 | `on-the-stair` | pyranda | Cindrake. That's your Echo. | `story.ch6.steps.yourEcho` | new |
-| `on-the-stair` | pyranda | It stood under Lumiwick too long. It's got the dive. | `story.ch6.steps.gotTheDive` | new |
+| `got-the-dive` | pyranda | It stood under Lumiwick too long. It's got the dive. | `story.ch6.steps.gotTheDive` | new |
 | `you-take-this` | cindrake | …You take this one. I've always wondered what I look like. | `story.ch6.steps.youTakeThis` | new |
 
 ## steps · That Laugh · after c6-t7
 
 | Page | Who | English | Key | Mark |
 | --- | --- | --- | --- | --- |
-| `proper-tussle` | cindrake | Finally. A proper tussle. And I only got to watch. | `story.ch6.steps.properTussle` | was: Finally. A proper tussle. |
+| `proper-tussle` | cindrake | Finally. A real tussle. And I only got to watch. | `story.ch6.steps.properTussle` | was: Finally. A proper tussle. |
 | `proper-tussle` | cindrake | …I look really good, huh? | `story.ch6.steps.lookGood` | new |
 | `that-laugh` | cindrake | There it goes again. So smug. | `story.ch6.steps.soSmug` | new |
 | `that-laugh` | pyranda | It's not smug, you know. I know that laugh. | `story.ch6.steps.notSmug` | today |
@@ -174,7 +178,7 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | `hide-in-the-sky` | lumiwick | …HAH! | `story.ch6.terrace.lateLaugh` | today |
 | `your-flame` | pyranda | Your flame's shaking. Are you okay? | `story.ch6.terrace.areYouOkay` | new |
 | `your-flame` | lumiwick | …It flickered once. The night the Hum slipped. | `story.ch6.terrace.flickeredOnce` | new |
-| `your-flame` | lumiwick | …A lantern only comes down when it's gone out. | `story.ch6.terrace.goneOut` | new |
+| `your-flame` | lumiwick | …What if I come down, and it goes out? | `story.ch6.terrace.goneOut` | new |
 | `somewhere-warm` | pyranda | What if there was somewhere warm to land? | `story.ch6.terrace.somewhereWarm` | new |
 | `somewhere-warm` | lumiwick | HAH! It's all cold down there! And I'm not coming to check! | `story.ch6.terrace.allColdDownThere` | new |
 | `three-braziers` | cindrake | It won't hold still to be helped. So we tussle. | `story.ch6.terrace.wontHoldStill` | new |
@@ -198,15 +202,15 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | `up-again` | lumiwick | …And if it flickers again? | `story.ch6.landing.ifItFlickers` | new |
 | `warm-here-now` | pyranda | Then you come down. It's warm here now. | `story.ch6.landing.warmHereNow` | new |
 | `the-string` | cindrake | I couldn't leave my brazier. So I yelled for you two. | `story.ch6.landing.yelledForYou` | new |
-| `the-string` | cindrake | Cheering's a job too, huh. Who knew. | `story.ch6.landing.cheering` | today |
-| `the-string` | lumiwick | You were very loud. | `story.ch6.landing.veryLoud` | today |
+| `a-job-too` | cindrake | Cheering's a job too, huh. Who knew. | `story.ch6.landing.cheering` | today |
+| `a-job-too` | lumiwick | You were very loud. | `story.ch6.landing.veryLoud` | today |
 | `not-telling` | cindrake | Thanks. So where is it? The wrong note. | `story.ch6.landing.whereIsIt` | today |
 | `not-telling` | lumiwick | Not telling you. Mystowl won't, either. | `story.ch6.landing.neitherWillTheOwl` | was: Not telling you. Neither will the owl. |
 | `more-string` | cindrake | Then we'll find it ourselves. And we WILL snuff it! | `story.ch6.landing.findItOurselves` | new |
 | `more-string` | cindrake | …After I get more string. | `story.ch6.landing.moreString` | new |
-| `where-you-started` | lumiwick | You never said you'd snuff it. I noticed. | `story.ch6.landing.neverSaid` | new |
-| `where-you-started` | lumiwick | So this is only for you. | `story.ch6.landing.onlyForYou` | new |
-| `where-you-started` | lumiwick | …Under where you started. | `story.ch6.landing.whereYouStarted` | today |
+| `only-for-you` | lumiwick | You never said you'd snuff it. I noticed. | `story.ch6.landing.neverSaid` | new |
+| `only-for-you` | lumiwick | So this is only for you. | `story.ch6.landing.onlyForYou` | new |
+| `where-you-started` | lumiwick | …Right below where you started. | `story.ch6.landing.whereYouStarted` | was: …Under where you started. |
 
 ## festival · Back On · after c6-t8
 
@@ -220,7 +224,7 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 | `forty-eight` | maple | One chestnut for every brave day, little one. That makes forty-eight. | `story.ch6.festival.fortyEight` | new |
 | `forty-eight` | pyranda | I was brave. | `story.ch6.festival.iWasBrave` | new |
 | `forty-eight` | pyranda | …I didn't even have to ask! | `story.ch6.festival.didntAsk` | new |
-| `oldest-wish` | pyranda | That one's mine! From when I was little. “Wish I was brave.” | `story.ch6.festival.thatOnesMine` | new |
+| `oldest-wish` | pyranda | That one's mine! I was too scared to send it. “Wish I was brave.” | `story.ch6.festival.thatOnesMine` | new |
 | `done-with-it` | cindrake | Want it back? | `story.ch6.festival.wantItBack` | new |
 | `done-with-it` | pyranda | No. Let it go up. I'm done with it. | `story.ch6.festival.doneWithIt` | new |
 
@@ -228,7 +232,7 @@ Not built yet: the two "Previously" pages. Page one comes from account 2 as a sh
 
 | Page | Who | English | Key | Mark |
 | --- | --- | --- | --- | --- |
-| `ride-home` | Caption | That year, Lumiwick carried the wishes up itself. All the way up. | `story.ch6.festival.rideHome` | was: That year, the wishes went up with their own ride home. |
+| `ride-home` | Caption | Then Lumiwick carried every wish up. All the way up. | `story.ch6.festival.rideHome` | was: That year, the wishes went up with their own ride home. |
 | `in-the-dark` |  | (no words) |  |  |
 | `dont-let-them` | lumiwick | Cindrake and the others are going to find the wrong note, you know. | `story.ch6.festival.goingToFindIt` | new |
 | `dont-let-them` | lumiwick | Don't let them snuff it. | `story.ch6.festival.dontLetThem` | today |
