@@ -525,7 +525,12 @@ export function shadowProblems(page: Page) {
         : panel.classList.contains("is-sun-right")
           ? -0.22
           : 0;
-      const dx = s.x + s.width / 2 - body.middle - aside * s.width;
+      // (Where it comes to rest: a figure still walking in has its shadow
+      // with it, and `body` is its still, at the walk's end.)
+      const zoom = s.width / shade.offsetWidth;
+      const walked = new DOMMatrix(getComputedStyle(shade).transform).e * zoom;
+      const middle = s.x + s.width / 2 - walked;
+      const dx = middle - body.middle - aside * s.width;
       const dy = s.y + s.height / 2 - body.foot;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);

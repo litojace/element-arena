@@ -390,13 +390,19 @@ export class ComicRigGame {
     for (const c of p.cast) c.last = Infinity;
   }
 
-  /** Stop the playing panel: its rigs go, the loop sleeps. */
+  /**
+   * Stop the playing panel: its rigs go, the loop sleeps. Its stills show
+   * again, standing where they end, and so do their shadows.
+   */
   stop() {
     const p = this.playing;
     if (!p) return;
     this.playing = undefined;
     p.watch.disconnect();
-    for (const c of p.cast) c.rig.destroy();
+    for (const c of p.cast) {
+      c.rig.destroy();
+      c.shade?.style.removeProperty("transform");
+    }
     this.game.loop.sleep();
     this.parking.append(this.game.canvas);
   }

@@ -120,4 +120,14 @@ test("a figure's shadow walks in with it", async ({ page }) => {
   expect((await played(page, 10)).shade).toBeLessThan(-190);
   expect((await played(page, WALK_MS / 2)).shade).toBeCloseTo(-103.5, -1);
   expect((await played(page, WALK_MS + 100)).shade).toBe(0);
+  // Stepped on halfway: its still stands at the end, so its shadow does.
+  await played(page, WALK_MS / 2);
+  const left = await page.evaluate(() => {
+    const { stage, node } = (
+      window as unknown as { glassesTest: { stage: any; node: any } }
+    ).glassesTest;
+    stage.stop();
+    return getComputedStyle(node.querySelector(".sc-shade")).transform;
+  });
+  expect(left).toBe("none");
 });
