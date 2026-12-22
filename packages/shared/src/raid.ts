@@ -6,7 +6,7 @@ import { emberwingPattern } from "./raid-emberwing.js";
 export * from "./raid-emberwing.js";
 import { prismatailPattern } from "./raid-prismatail.js";
 export * from "./raid-prismatail.js";
-import { somnaraPattern, type DreamRune } from "./raid-somnara.js";
+import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
 import { inMeters } from "./units.js";
@@ -601,8 +601,7 @@ export const RAID_ATTACKS: Record<
     name: "Dream Sequence",
     view: "court",
     tip: "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
-    summary:
-      "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    summary: `Read your private sequence and step on the pads in order. Solo gives you ${SOMNARA.sequence.soloSeconds} seconds.`,
   },
   "twin-dream": {
     name: "Twin Dream",
@@ -825,6 +824,19 @@ export const TIDEWYRM = {
   /** Voltkit's Static Lance on a stranded Tidewyrm (water conducts). */
   lanceStagger: 15,
 } as const;
+/** How long High Tide lasts (s): longer for a Spring Tide Tidelotl. */
+export const highTideSeconds = (trait: RaidTrait | undefined) =>
+  trait === "spring-tide"
+    ? TIDEWYRM.highTide.springSeconds
+    : TIDEWYRM.highTide.seconds;
+/** How far High Tide's water is in at `time`: 0 as it starts to hurt, 1 (all in) 0.6 s later. */
+export const highTideRise = (
+  { floodUntil = 0, trait }: Pick<RaidState, "floodUntil" | "trait">,
+  time: number,
+) => {
+  const since = time - (floodUntil - highTideSeconds(trait));
+  return Math.min(1, Math.max(0, since / 0.6));
+};
 /**
  * Gloomshade's numbers (docs/raid-roster-design.md §5.2). Damage is before
  * the Peril multiplier.
@@ -1433,8 +1445,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     {
       name: "Deep Sleep",
       objective: "Remember the stars. Follow the Quiet Zone.",
-      detail:
-        "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+      detail: `Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you ${SOMNARA.sequence.soloSeconds} seconds.`,
     },
     {
       name: "Waking Dream",

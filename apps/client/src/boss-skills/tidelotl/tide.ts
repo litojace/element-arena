@@ -1,7 +1,10 @@
 // High Tide: the lagoon draws back and holds its breath, then comes in over
 // the whole floor, with light moving on it for as long as it stands.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
-import { TIDEWYRM } from "../../../../../packages/shared/src/raid";
+import {
+  highTideRise,
+  TIDEWYRM,
+} from "../../../../../packages/shared/src/raid";
 import { closeIn } from "../kit/edges";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Landing } from "../kit/landings";
@@ -44,7 +47,12 @@ export function tideWarning(stage: Stage, w: RaidWarning) {
 }
 /** As it lands: lines of foam run in from every edge. */
 export const drawFlood = (stage: Stage, hit: Landing) =>
-  incoming(stage, hit.age / FLOOD_LIFE);
+  incoming(
+    stage,
+    hit.age / FLOOD_LIFE,
+    // It keeps to the water it brings, all in as the server counts it.
+    highTideRise(stage.state.raid!, stage.time),
+  );
 /** Light moves on the water for as long as it stands. */
 export function drawTide(stage: Stage) {
   const { floodUntil } = stage.state.raid!;
@@ -72,8 +80,8 @@ export function drawTide(stage: Stage) {
 const SHORE = { long: 320, deep: 68 };
 
 /** The edge of the water as it closes in from all four sides. */
-function incoming(stage: Stage, u: number) {
-  const run = easeOut(clamp(u * 1.1));
+function incoming(stage: Stage, u: number, rise: number) {
+  const run = easeOut(clamp(rise));
   closeIn(
     stage,
     mix(COURT.left + 10, 560, run),

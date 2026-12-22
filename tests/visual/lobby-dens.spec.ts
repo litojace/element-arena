@@ -292,11 +292,15 @@ for (const size of SIZES) {
   });
 }
 
-test("every den draws behind the stage, and moves only while motion is on", async ({
-  browser,
-}, info) => {
-  const size = SIZES[1];
-  for (const den of DENS) {
+// One test per den, here and in the two "the <den> den keeps" checks below:
+// each opens the whole Lobby in its own context, and eight in one test took
+// 41 to 72 s of the suite's 90 s on CI, by the runner (main's full runs
+// 50899513916, 50992496545, 51025594854 and 51033624957, 21 to 22 Dec).
+for (const den of DENS)
+  test(`the ${den} den draws behind the stage, and moves only while motion is on`, async ({
+    browser,
+  }, info) => {
+    const size = SIZES[1];
     const { context, page, errors } = await openAt(browser, size, {
       den,
       owned: ["cabin", "roof", "space"],
@@ -317,8 +321,7 @@ test("every den draws behind the stage, and moves only while motion is on", asyn
     } finally {
       await context.close();
     }
-  }
-});
+  });
 
 // No band over the room (owner, 4 Dec: option E): the drawing runs up to
 // the screen's top edge and the top bar stands on it. So the strip the bar
@@ -326,11 +329,11 @@ test("every den draws behind the stage, and moves only while motion is on", asyn
 // ends) holds no detail: a piece of the drawing that lies wholly in it is
 // a wall, a beam, a ceiling or a sky, or a dot, a star or a cord too small
 // to miss. A lamp, a hatch or leaves there hid behind the card or the coins.
-test("every den keeps the strip behind the top bar plain, and runs up under it", async ({
-  browser,
-}) => {
-  const size = SIZES[0];
-  for (const den of DENS) {
+for (const den of DENS)
+  test(`the ${den} den keeps the strip behind the top bar plain, and runs up under it`, async ({
+    browser,
+  }) => {
+    const size = SIZES[0];
     const { context, page, errors } = await openAt(browser, size, {
       den,
       owned: ["cabin", "roof", "space"],
@@ -388,8 +391,7 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
     } finally {
       await context.close();
     }
-  }
-});
+  });
 
 // Nothing on the floor in front of the party (owner, 4 Dec: "hạn chế đặt
 // items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía sau lưng").
@@ -402,10 +404,10 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
 // The floor itself (planks, tiles, sand, a rug, a mat, light on it) is
 // kit.ts's ground(); a glow (a gradient with no outline) is light, not a
 // thing; a mark too thin or too small to stand (a scuff, a mote) is skipped.
-test("every den keeps the floor in front of the party clear: its props stand behind", async ({
-  browser,
-}) => {
-  for (const den of DENS) {
+for (const den of DENS)
+  test(`the ${den} den keeps the floor in front of the party clear: its props stand behind`, async ({
+    browser,
+  }) => {
     const { context, page, errors } = await openAt(browser, SIZES[3], {
       den,
       owned: ["cabin", "roof", "space"],
@@ -453,8 +455,7 @@ test("every den keeps the floor in front of the party clear: its props stand beh
     } finally {
       await context.close();
     }
-  }
-});
+  });
 
 test("Reduce motion and Low graphics keep the den still", async ({
   browser,

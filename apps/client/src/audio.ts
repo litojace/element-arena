@@ -1,7 +1,7 @@
 import {
   MUSIC_TRACKS,
   MusicLibrary,
-  WARM_ORDER,
+  warmOrder,
   isResultTheme,
   type MusicTheme,
 } from "./music-files";
@@ -13,6 +13,7 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
+import { PVP_SONGS, pvpSong, turnPvpSong } from "./music/pvp-song";
 import { cueSong, type CuedSong } from "./music/song-cue";
 import {
   CUE_SOUNDS,
@@ -42,6 +43,8 @@ const MIX = 1;
  * 100% full, as before; 50% is a quarter (-12 dB), 30% -21 dB, 10% -40 dB.
  */
 export const musicLevel = (slider: number) => slider * slider;
+const isPvpSong = (theme: MusicTheme) =>
+  (PVP_SONGS as readonly MusicTheme[]).includes(theme);
 /** A player who never moved the Music slider: 50%, a quarter's level. */
 export const MUSIC_DEFAULT = 0.5;
 /**
@@ -148,7 +151,7 @@ export class AudioManager {
       return;
     }
     if (!ctx) {
-      for (const theme of WARM_ORDER)
+      for (const theme of warmOrder())
         void this.tracks.fetch(theme).catch(() => {});
       return;
     }
@@ -160,7 +163,7 @@ export class AudioManager {
       .then(() => this.warmSounds(ctx))
       .then(() => {
         // (A Lobby's song that failed is asked for again by begin.)
-        for (const theme of WARM_ORDER)
+        for (const theme of warmOrder())
           if (theme !== "lobby") void this.tracks.load(ctx, theme);
       });
   }
@@ -252,13 +255,24 @@ export class AudioManager {
     this.cued?.end();
     this.cued = undefined;
   }
+  /** A PvP match reached its result: its song's turn is over. */
+  private pvpEnded = false;
   setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
     // Back in the hub: songs that failed to load may be tried again (never
     // in a fight: nothing is fetched there).
     if (theme === "lobby") this.tracks.retryFailed();
+    if (isResultTheme(theme) && isPvpSong(this.theme)) this.pvpEnded = true;
     this.theme = theme;
     this.begin();
+    // Back in the hub after a finished PvP match: the next plays the other
+    // song, decoded now so PLAY doesn't wait for it. (Not at the result:
+    // the match on screen still asks for the song it opened with.)
+    if (theme === "lobby" && this.pvpEnded) {
+      this.pvpEnded = false;
+      turnPvpSong();
+      this.prepare([pvpSong()]);
+    }
   }
   /**
    * Start the current theme: its recording when decoded, else quiet until

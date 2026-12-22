@@ -9,6 +9,8 @@ import {
   drawSweep,
   SWEEP_LIFE,
 } from "../../apps/client/src/boss-skills/tidelotl/sweep";
+import { drawFlood } from "../../apps/client/src/boss-skills/tidelotl/tide";
+import { highTideSeconds } from "../../packages/shared/src/raid";
 import { cast, type Flat, pictured } from "./boss-skills-stage";
 
 type Pt = { x: number; y: number };
@@ -97,5 +99,36 @@ describe("Tidelotl's rings of water", () => {
     expect(turned).toBeLessThan(3);
     expect(sweep(0.7).triangles).toEqual([]);
     expect(sweep(SWEEP_LIFE).circles).toEqual([]);
+  });
+});
+
+describe("High Tide's edge of foam", () => {
+  const edge = (trait: string | undefined, since: number) => {
+    const lasts = highTideSeconds(trait as never);
+    return pictured(
+      false,
+      {
+        boss: "tidewyrm",
+        time: 10 + since,
+        raid: { seed: 1, trait, floodUntil: 10 + lasts },
+      },
+      (stage) =>
+        drawFlood(stage, {
+          key: "7",
+          cast: cast("hightide"),
+          age: since,
+          kept: {},
+        }),
+    ).map(({ x, y }) => [Math.round(x), Math.round(y)]);
+  };
+  it("is where the server has the water, in a Spring Tide too", () => {
+    expect(highTideSeconds("spring-tide" as never)).toBeGreaterThan(
+      highTideSeconds(undefined),
+    );
+    for (const since of [0.1, 0.3, 0.6])
+      expect(edge("spring-tide", since)).toEqual(edge(undefined, since));
+    // All in when the server says so: it goes no further after.
+    expect(edge(undefined, 0.6)).toEqual(edge(undefined, 0.9));
+    expect(edge(undefined, 0.3)).not.toEqual(edge(undefined, 0.6));
   });
 });

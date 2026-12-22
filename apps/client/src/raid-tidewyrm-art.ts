@@ -7,7 +7,11 @@ import { groundHeight } from "../../../packages/shared/src/world-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
-import { TIDEWYRM, type RaidWarning } from "../../../packages/shared/src/raid";
+import {
+  highTideRise,
+  TIDEWYRM,
+  type RaidWarning,
+} from "../../../packages/shared/src/raid";
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
@@ -122,7 +126,7 @@ interface IslandMemory {
 }
 const lagoonMemory = new WeakMap<
   G,
-  { seed: number; islands: IslandMemory[]; floodAt?: number }
+  { seed: number; islands: IslandMemory[] }
 >();
 const ease = (p: number) => p * p * (3 - 2 * p);
 
@@ -154,19 +158,9 @@ export function drawLagoon(
     lagoonMemory.set(g, mem);
   }
   const flooded = (r.floodUntil ?? 0) > t;
-  if (!flooded) mem.floodAt = undefined;
-  else mem.floodAt ??= t;
-  // Today's counts back from its end, which is late on the longer spring tide
-  // (dry-looking water that hurts); drawn anew, it rises from when it came.
-  const riseOf = drawnAnew()
-    ? ease(Math.min(1, (t - mem.floodAt!) / 0.9))
-    : Math.min(
-        1,
-        (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
-      );
+  const rise = highTideRise(r, t);
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
-    const rise = riseOf;
     // A clearly visible tint: the flood piece three times over.
     L.put("flood", FLOOD.x, FLOOD.y, { a: Math.max(0.3, rise) });
     L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
@@ -242,7 +236,7 @@ export function drawLagoon(
     if (flooded)
       L.put(N.surf(R), x, y, {
         s: (R + 10 + m * Math.sin(t * 4 + i) * 2) / (R + 10),
-        a: Math.min(1, riseOf * 1.4) * dry,
+        a: Math.min(1, rise * 1.4) * dry,
       });
     L.put(N.body(R), x, y, { s: sb, a: dry });
     // Cracks from strands: one more and it sinks.
