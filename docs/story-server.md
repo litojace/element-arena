@@ -212,6 +212,9 @@ is what the phases of chapters 2–7 share. A chapter writes the go: what the
 player does, and what wins or loses it.
 
 ```ts
+- Its name over its health bar is `STORY_ESCORT_NAMES` (`story/names.ts`).
+  The finale's little one is a "?", and its star says "it": it has no name
+  until the comic after its fights gives it one.
 export const nobodyLeaves = (seats: KeeperSeats) =>
   phaseInGoes(seats, {
     at: 0.05, // the boss's health when it starts, and stays

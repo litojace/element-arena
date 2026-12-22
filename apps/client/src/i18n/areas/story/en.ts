@@ -140,7 +140,7 @@ export const story = {
   "story.goal.kosWithin": "KO {n} foes within {s}s of each other",
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
-  "story.goal.escortAbove.fawnfare": "Keep Fawnfare above {pct}% health",
+  "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };
