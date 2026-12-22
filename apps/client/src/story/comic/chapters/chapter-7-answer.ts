@@ -640,17 +640,17 @@ export const CHAPTER_7_ANSWER: Comic = {
             {
               who: "halcyra",
               pose: "idle",
-              spot: { x: 20.7, bottom: 20.5, height: 20 },
+              spot: { x: 20.4, bottom: 20.5, height: 20 },
             },
             {
               who: "lumoth",
               pose: "idle",
-              spot: { x: 28.6, bottom: 21, height: 19.5 },
+              spot: { x: 28.1, bottom: 21, height: 19.5 },
             },
             {
               who: "tidefin",
               pose: "idle",
-              spot: { x: 37, bottom: 20, height: 20.5 },
+              spot: { x: 37.4, bottom: 20, height: 20.5 },
             },
             {
               who: "you",
