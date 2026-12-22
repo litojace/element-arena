@@ -173,6 +173,27 @@ export function toBox(p: Point, box: FaceSpot) {
   );
 }
 
+/** Whether two tails run across each other. */
+export function tailsCross(one: TailCurve, other: TailCurve) {
+  const ways = [one, other].map((tail) => [tail.root, ...alongTail(tail)]);
+  const side = (a: Point, b: Point, p: Point) =>
+    Math.sign((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x));
+  return ways[0].some((b, i) => {
+    const a = ways[0][i - 1];
+    return (
+      a !== undefined &&
+      ways[1].some((d, j) => {
+        const c = ways[1][j - 1];
+        return (
+          c !== undefined &&
+          side(a, b, c) !== side(a, b, d) &&
+          side(c, d, a) !== side(c, d, b)
+        );
+      })
+    );
+  });
+}
+
 /** Points along a tail's middle, from its root to its tip. */
 export function alongTail({ root, bend, tip }: TailCurve, count = 8): Point[] {
   return Array.from({ length: count }, (_, i) => {

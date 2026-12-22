@@ -168,7 +168,7 @@ All of these are optional:
 | `voice`    | `shout` (a burst, heavier letters), `whisper` (a broken line), `small` (shy or shaky: a thinner line), `grand` (a Keeper's double line), `speech`. Without it: `grand` for a Keeper, `speech` for anyone else. No voice makes the letters smaller. |
 | `offstage` | The speaker is outside the panel, past this edge: the tail leaves by it and the name shows.                                                                                                                                                        |
 | `with`     | Who says it with them, in one breath: a tail toward each, and both names.                                                                                                                                                                          |
-| `from`     | Which of the panel's actors, by its place in their list, when several are the same one.                                                                                                                                                            |
+| `from`     | Which of the panel's actors, by its place in their list, when several are the same one. The real one is taken before an Echo (`echo: true`) without it.                                                                                            |
 | `until`    | When the bubble fades out again while its panel plays on, ms.                                                                                                                                                                                      |
 
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
@@ -183,9 +183,14 @@ slowest 172 ms, for a first page with four speakers), and about 125 ms with
 its processor slowed to a quarter (the slowest 496 ms). Not measured on a
 real phone.
 
+A page's replies come once its last bubble is up (or at a tap, which brings
+the whole page up at once), so nobody answers a line not said yet. Their
+room is kept till then. With Reduce motion, and on a page answered before,
+they are there at once.
+
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
-words whole and inside their paper, each tail at its own speaker, no face
+words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name, bubbles in reading order
 (`tests/visual/comic-bubble-problems.ts` measures them from what is drawn).
 A new comic needs no test of its own for that. Every kind of bubble, how it

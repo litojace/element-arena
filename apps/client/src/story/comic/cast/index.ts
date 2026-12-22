@@ -53,10 +53,7 @@ export function isFaceless(who: string): boolean {
 }
 
 /** Where someone's face is, seen this way, unless it is at their top. */
-export function faceOf(
-  who: string,
-  facing: Facing | undefined,
-): FaceSpot | undefined {
+export function faceOf(who: string, facing: Facing): FaceSpot | undefined {
   if (!isGuest(who) || facing === "up") return undefined;
   const { face }: Guest = GUESTS[who];
   if (!face || facing === "down") return face?.front;
