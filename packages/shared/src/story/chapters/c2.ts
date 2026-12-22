@@ -91,7 +91,7 @@ export const CHAPTER_2: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "no-down" },
-        { kind: "each-wave-under", seconds: 20 },
+        { kind: "each-wave-under", seconds: 32 },
       ],
       after: ["c2-t2"],
       encore: "hard",
@@ -106,7 +106,7 @@ export const CHAPTER_2: StoryChapter = {
       place: { court: "frostbite-lake" },
       foes: [
         { champion: "glacelle", level: "easy" },
-        { champion: "mossloth", level: "easy", echo: true },
+        { champion: "pangrove", level: "easy", echo: true },
       ],
       rounds: 2,
       goals: [
