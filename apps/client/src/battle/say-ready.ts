@@ -3,7 +3,7 @@
  * place that tells the room, whose clock waits for it. A story stage may
  * have an opening to say first (story/openings/).
  */
-import { state } from "../app/app-state";
+import { myId, state } from "../app/app-state";
 import { request } from "../net/request";
 import { openingDue, openingHeard } from "../story/openings/opening-heard";
 import {
@@ -15,7 +15,8 @@ import {
 export async function sayReady() {
   if (openingShown()) return;
   const stageId = state?.story?.stageId;
-  const opening = stageId ? openingDue(stageId) : undefined;
+  const you = state?.players.find((p) => p.id === myId)?.character;
+  const opening = stageId ? openingDue(stageId, you) : undefined;
   if (stageId && opening) {
     if (!(await sayOpening(opening))) return;
     openingHeard(stageId);

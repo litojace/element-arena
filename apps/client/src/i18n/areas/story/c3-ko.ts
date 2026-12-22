@@ -80,6 +80,8 @@ const lines: Lines<typeof storyC3> = {
   "story.keeper.light.hang": "저기! 때리지 마요. 기둥 옆에 가만히 서요.",
   "story.keeper.light.stay": "빛 안에 있어요. 그림자 있는 쪽은 때리지 마요.",
   "story.keeper.light.back": "다시 빛 안으로!",
+  "story.ch3.twin.duskveil": "왁. …어, 저네요.",
+  "story.ch3.twin.shadopus": "팔 여덟, 팔 열여섯. 목격자는 없음.",
   "story.rule.noUltimate.c3": "찻집 규칙: 궁극기 금지. 쉿!",
   "story.line.c3LanternUp": "Duskveil: 랜턴 걸었어요. 그림자를 찾아요.",
   "story.line.c3Gone": "Shadopus: 뿅.",

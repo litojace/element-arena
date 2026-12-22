@@ -104,6 +104,8 @@ export const storyC3 = {
     "Stay in the light, and don't hit the one with the shadow.",
   "story.keeper.light.back": "Back into the light!",
   // T5's card.
+  "story.ch3.twin.duskveil": "Boo. …Oh. It's me.",
+  "story.ch3.twin.shadopus": "Eight arms, sixteen arms. Zero witnesses.",
   "story.rule.noUltimate.c3": "Teahouse rules: no ultimates. Hush!",
   // What T8's fight says (packages/shared/src/story/lines/c3.ts).
   "story.line.c3LanternUp": "Duskveil: Lantern's up. Look for the shadow.",
