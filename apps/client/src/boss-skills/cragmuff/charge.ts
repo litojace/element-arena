@@ -9,6 +9,7 @@ import {
   type Fracture,
   type Point,
 } from "../kit/court";
+import { AFTERMATH, leftOf, clearsAt } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { hash, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -22,11 +23,11 @@ import {
   type Heaved,
 } from "./rock";
 
-export const CHARGE_LIFE = 4;
 /** It is stopped by now, whatever stopped it (s). */
 const LONGEST = 1.45;
 /** Between the crash and what it throws up: the held beat (s). */
 const BEAT = 0.07;
+export const CHARGE_LIFE = LONGEST + BEAT + AFTERMATH;
 interface Step extends Point {
   at: number;
 }
@@ -57,14 +58,19 @@ function follow(stage: Stage, { age, kept }: Landing<Run>) {
 }
 
 /** The furrow: a trench with a lit lip, its spoil heaped along both sides. */
-function furrow(stage: Stage, trail: readonly Step[], age: number) {
+function furrow(
+  stage: Stage,
+  trail: readonly Step[],
+  age: number,
+  left: number,
+) {
   const g = stage.fx.floorSolid,
     n = trail.length;
   if (n < 2) return;
   for (let i = 1; i < n; i++) {
     const a = trail[i - 1],
       b = trail[i],
-      seen = smooth((2.6 - (age - b.at)) / 0.9);
+      seen = smooth((AFTERMATH - (age - b.at)) / 0.6) * left;
     if (seen <= 0.01) continue;
     const l = Math.hypot(b.x - a.x, b.y - a.y) || 1,
       nx = -(b.y - a.y) / l,
@@ -83,13 +89,13 @@ function furrow(stage: Stage, trail: readonly Step[], age: number) {
     g.fillStyle(0x4a3120, 0.92 * seen).fillPoints(cut(1, 0), true);
     g.fillStyle(0x2b190f, 0.85 * seen).fillPoints(cut(0.6, -2), true);
     // From the second chapter on it cuts down to the heat.
-    const heat = stage.chapter > 1 ? smooth(1 - (age - b.at) / 0.9) : 0;
+    const heat = stage.chapter > 1 ? smooth(1 - (age - b.at) / 0.32) : 0;
     if (heat > 0.02)
       g.fillStyle(0xff8a24, heat * seen).fillPoints(cut(0.22, -1), true);
   }
   for (const [i, p] of trail.entries()) {
     if (stage.low && i % 2) continue;
-    const seen = smooth((2.6 - (age - p.at)) / 0.9),
+    const seen = smooth((AFTERMATH - (age - p.at)) / 0.6) * left,
       side = i % 2 ? 1 : -1,
       q = trail[Math.min(n - 1, i + 1)],
       o = trail[Math.max(0, i - 1)],
@@ -112,7 +118,9 @@ export function drawCharge(stage: Stage, hit: Landing<Run>) {
     seed = cast.id * 17,
     ux = Math.cos(cast.angle),
     uy = Math.sin(cast.angle);
-  furrow(stage, trail, age);
+  const struck = kept.stop ? kept.stop.at + BEAT : LONGEST,
+    clears = clearsAt(hit, stage.state, struck);
+  furrow(stage, trail, age, leftOf(age, clears));
   // A wall of dust behind it, rolling off to both sides.
   for (const [i, p] of trail.entries()) {
     if (i % (stage.low ? 4 : 2)) continue;
@@ -129,9 +137,9 @@ export function drawCharge(stage: Stage, hit: Landing<Run>) {
     );
   }
   if (!kept.stop) return;
-  const since = age - kept.stop.at - BEAT;
+  const since = age - struck;
   if (since < 0) return;
-  if (kept.crashed) crash(stage, hit, since, seed);
+  if (kept.crashed) crash(stage, hit, since, clears - struck, seed);
   // A miss: it skids to a stop and shoves up a heap of what it plowed.
   else
     for (let i = 0; i < 5; i++) {
@@ -153,6 +161,7 @@ function crash(
   stage: Stage,
   { kept, cast }: Landing<Run>,
   since: number,
+  clears: number,
   seed: number,
 ) {
   const stop = kept.stop!,
@@ -171,7 +180,7 @@ function crash(
         angle,
         scale: 0.62 + 0.3 * hash(seed + i * 5),
         rises: 0.015 * i,
-        sinks: 0.85 + 0.35 * hash(seed + i * 9),
+        sinks: 0.6 + 0.35 * hash(seed + i * 9),
         seed: seed + i * 7,
       };
     },
@@ -184,7 +193,7 @@ function crash(
     seed: seed + i * 13,
   }));
   const reach = smooth(since / 0.08),
-    fade = smooth((2.2 - since) / 0.7);
+    fade = leftOf(since, clears);
   drawPlates(fx.floorSolid, kept.floor.plates, reach, fade);
   drawCracks(
     fx.floorSolid,
@@ -193,9 +202,12 @@ function crash(
     breakLook(chapter, fade, since),
   );
   const light = breakLight(since, 0.35);
-  if (light > 0.02) stage.glow(x, y, 110, 0xffa040, 0.7 * light, true);
-  for (const rock of kept.rock) drawHeaved(stage, "slab", rock, since);
-  drawStones(stage, kept.stones, since, 1.6, 0.85);
+  if (light > 0.02 && !low) stage.glow(x, y, 110, 0xffa040, 0.7 * light, true);
+  for (const rock of kept.rock) {
+    rock.sinks = Math.min(rock.sinks, clears);
+    drawHeaved(stage, "slab", rock, since);
+  }
+  drawStones(stage, kept.stones, since, clears + 0.35, 0.85);
   for (let i = 0; i < (low ? 4 : 8); i++) {
     const a = cast.angle + ((i + 0.5) / (low ? 4 : 8)) * 6.28;
     drawBillow(

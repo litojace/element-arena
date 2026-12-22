@@ -20,6 +20,8 @@ PAGE = 844
 INK, CREAM, GOLD = "#17120f", "#fff4dc", "#ffc83d"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 LABEL, GAP = 30, 4
+# Wide enough for a desktop, light enough for a phone.
+CLIP = 1920
 
 
 def frames_of(folder: str, name: str) -> dict[int, Path]:
@@ -81,10 +83,10 @@ def clip(out: Path, looks, crop):
             for i, (label, frames) in enumerate(looks):
                 write(draw, i * (w + GAP) + 8, 5, label, 17, GOLD)
                 wide.paste(picture(frames[f], crop), (i * (w + GAP), LABEL))
-            wide.save(f"{folder}/{n:04d}.png", compress_level=1)
+            wide.save(f"{folder}/{n:04d}.bmp")
         subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS)]
-            + ["-i", f"{folder}/%04d.png", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2"]
+            + ["-i", f"{folder}/%04d.bmp", "-vf", f"scale={CLIP}:-2"]
             + ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19"]
             + ["-movflags", "+faststart", str(out.with_suffix(".mp4"))],
             check=True,
@@ -110,4 +112,5 @@ def main():
     clip(a.out, looks, crop)
 
 
-main()
+if __name__ == "__main__":
+    main()

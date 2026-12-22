@@ -79,7 +79,7 @@ export const throwPearls = (
   radius: number,
   count: number,
   seed: number,
-): Throw[] => thrownRound(x, y, radius, count, [40, 95], [430, 620], seed);
+): Throw[] => thrownRound(x, y, radius, count, [40, 95], [300, 450], seed);
 export function drawPearls(
   stage: Stage,
   pearls: readonly Throw[],
@@ -105,7 +105,7 @@ export function drawPearls(
     }
     // It sinks: a ring opens where it went in.
     const down = age - (2 * p.up) / 900,
-      u = down / 0.55;
+      u = down / 0.42;
     if (u < 1)
       floorSolid
         .lineStyle(2.4 * (1 - u) + 0.6, FOAM, 0.85 * (1 - u))

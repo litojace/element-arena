@@ -6,6 +6,8 @@ import type { BossCast } from "../../boss-performance";
 import { clamp } from "./motion";
 
 export interface Landing<Extra = object> {
+  /** Its age when the next warning came: kit/aftermath.ts. */
+  warned?: number;
   cast: BossCast;
   age: number;
   landed: number;

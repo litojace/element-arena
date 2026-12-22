@@ -2,13 +2,14 @@
 // will come up, then a great body leaves the water. Two designs to choose
 // from, both as wide at their foot as the circle that hits.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
 import { drawPearls, foamRing, shadowBelow, throwPearls } from "./water";
 
-export const SURFACE_LIFE = 2.4;
+export const SURFACE_LIFE = AFTERMATH;
 interface Risen {
   pearls: Throw[];
 }
@@ -79,10 +80,12 @@ const momentOf = (moments: readonly number[], u: number) => {
 
 export function drawSurfacing(
   stage: Stage,
-  { cast, age, kept }: Landing<Risen>,
+  hit: Landing<Risen>,
   design: SurfaceDesign,
 ) {
-  const { x, y, radius } = cast,
+  const { cast, age, kept } = hit,
+    { x, y, radius } = cast,
+    left = leftOf(age, clearsAt(hit, stage.state)),
     seed = cast.id * 17,
     { fx, low } = stage,
     dry = (stage.state.raid!.islands ?? []).some(
@@ -97,7 +100,7 @@ export function drawSurfacing(
       look = {
         scale: (radius / design.foot) * drift,
         tall: design.tall,
-        alpha: smooth((1 - u) / 0.16),
+        alpha: smooth((1 - u) / 0.16) * left,
       };
     // In two halves: the boss comes up between them.
     stage.put(`${design.piece}-${i}`, x, y, 0, {
@@ -111,7 +114,7 @@ export function drawSurfacing(
   }
   // Light through the water as it opens.
   const light = smooth(age / 0.05) * (1 - clamp(age / 0.4)) ** 2;
-  if (light > 0.02)
+  if (light > 0.02 && !low)
     stage.glow(x, y, radius * 0.8, 0x8ff0ff, 0.55 * light, true);
   if (!dry) {
     // Two rings of foam: one stays at the edge of the hit, one goes in.
@@ -122,7 +125,7 @@ export function drawSurfacing(
       y,
       radius - 5,
       10,
-      smooth(age / 0.1) * smooth((1 - gone) / 0.6),
+      smooth(age / 0.1) * smooth((1 - gone) / 0.6) * left,
       clamp(gone * 1.3),
       seed,
     );
@@ -133,7 +136,7 @@ export function drawSurfacing(
         y,
         radius * (0.45 + 0.2 * clamp(gone)),
         6,
-        smooth((age - 0.45) / 0.3) * smooth((1 - gone) / 0.5) * 0.8,
+        smooth((age - 0.45) / 0.3) * smooth((1 - gone) / 0.5) * 0.8 * left,
         clamp(gone * 1.5),
         seed + 50,
       );

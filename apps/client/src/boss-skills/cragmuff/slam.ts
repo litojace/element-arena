@@ -1,8 +1,8 @@
 // Ground Slam, Cragmuff's signature: the court itself breaks, out to exactly
 // the circle that hits. In two designs to choose from.
-import type { Snapshot } from "@arena/shared";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { drawCracks, drawPlates, fracture, type Fracture } from "../kit/court";
+import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -17,7 +17,7 @@ import {
   type Heaved,
 } from "./rock";
 
-export const SLAM_LIFE = 2.6;
+export const SLAM_LIFE = AFTERMATH;
 interface Broken {
   floor: Fracture;
   rock: Heaved[];
@@ -45,7 +45,7 @@ export const BROKEN_COURT: SlamDesign = {
   ],
   few: [[0.85, 11, 1.15]],
   delay: 0.045,
-  holds: 0.85,
+  holds: 0.56,
 };
 /** B: a crown of stone spires, amber in their breaks. */
 export const STONE_CROWN: SlamDesign = {
@@ -56,12 +56,8 @@ export const STONE_CROWN: SlamDesign = {
   ],
   few: [[0.86, 8, 1.05]],
   delay: 0.05,
-  holds: 0.8,
+  holds: 0.54,
 };
-
-/** Another slam on its way: the one landing now is still listed, and due. */
-export const slamComing = (state: Snapshot) =>
-  state.raid!.warnings.some((w) => w.kind === "slam" && w.at > state.time);
 
 /** Before it lands: the floor strains under it, then holds its breath. */
 export function slamWarning(stage: Stage, w: RaidWarning) {
@@ -119,8 +115,9 @@ export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
     [260, 470],
     seed + 7,
   );
-  const fade = smooth((SLAM_LIFE - age) / 0.7);
-  const reach = smooth(age / 0.09) * 1.02;
+  const clears = clearsAt(hit, stage.state),
+    fade = leftOf(age, clears),
+    reach = smooth(age / 0.09) * 1.02;
   drawPlates(fx.floorSolid, kept.floor.plates, reach, fade);
   drawCracks(
     fx.floorSolid,
@@ -131,12 +128,10 @@ export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
   shock(stage, x, y, radius, age);
   rim(stage, x, y, radius, age);
   const light = breakLight(age, 0.45);
-  if (light > 0.02)
+  if (light > 0.02 && !low)
     stage.glow(x, y, radius * 0.62, 0xffa040, 0.75 * light, true);
-  // A second slam coming: the rock goes down early, clear of its warning.
-  if (slamComing(stage.state))
-    for (const rock of kept.rock) rock.sinks = Math.min(rock.sinks, 0.38);
   for (const rock of kept.rock) {
+    rock.sinks = Math.min(rock.sinks, clears);
     drawHeaved(stage, design.piece, rock, age);
     // Where it breaks up again it goes in a puff of its own dust.
     if (fx.lavish && rock.seed % 2)
@@ -151,7 +146,7 @@ export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
         rock.seed,
       );
   }
-  drawStones(stage, kept.stones, age - 0.02, 1.7, 0.8);
+  drawStones(stage, kept.stones, age - 0.02, clears + 0.35, 0.8);
   // Dust thrown up along the edge of the break.
   const puffs = low ? 6 : 12;
   for (let i = 0; i < puffs; i++) {

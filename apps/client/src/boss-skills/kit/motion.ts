@@ -21,3 +21,13 @@ export const overshoot = (t: number) => {
 /** In over `rise`, whole, then out over `fall` before `life` ends. */
 export const swell = (age: number, life: number, rise: number, fall: number) =>
   smooth(age / rise) * smooth((life - age) / fall);
+/** A color between two others, k of the way (0 to 1). */
+export const blend = (from: number, to: number, k: number) => {
+  let color = 0;
+  for (const shift of [16, 8, 0]) {
+    const a = (from >> shift) & 255,
+      b = (to >> shift) & 255;
+    color |= Math.round(mix(a, b, k)) << shift;
+  }
+  return color;
+};

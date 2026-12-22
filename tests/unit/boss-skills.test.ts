@@ -6,7 +6,6 @@ import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
 import { heavedRings } from "../../apps/client/src/boss-skills/cragmuff/rock";
 import {
   BROKEN_COURT,
-  slamComing,
   STONE_CROWN,
 } from "../../apps/client/src/boss-skills/cragmuff/slam";
 import {
@@ -14,7 +13,16 @@ import {
   drawnAsToday,
 } from "../../apps/client/src/boss-skills/draw";
 import { fracture } from "../../apps/client/src/boss-skills/kit/court";
-import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
+import {
+  AFTERMATH,
+  clearsAt,
+  leftOf,
+  warned,
+} from "../../apps/client/src/boss-skills/kit/aftermath";
+import {
+  Landings,
+  type Landing,
+} from "../../apps/client/src/boss-skills/kit/landings";
 import { solidity } from "../../apps/client/src/boss-skills/kit/stage";
 import { cellOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import { flight } from "../../apps/client/src/boss-skills/kit/thrown";
@@ -148,15 +156,6 @@ describe("Ground Slam", () => {
       for (const h of heavedRings(0, 0, 240, rings, delay, holds, 5))
         expect(h.rises).toBeLessThan(0.1);
   });
-  it("clears its rock early for a second slam, not for the one landing", () => {
-    const at = (...times: number[]) =>
-      state(10, {
-        raid: { warnings: times.map((t) => ({ kind: "slam", at: t })) },
-      });
-    expect(slamComing(at(9.98))).toBe(false);
-    expect(slamComing(at(10))).toBe(false);
-    expect(slamComing(at(9.98, 12.27))).toBe(true);
-  });
   it("cracks the floor inside the circle", () => {
     const { cracks, plates } = fracture(0, 0, 240, 11, 12, 9);
     const corners = [
@@ -184,6 +183,31 @@ describe("raiders stay in sight", () => {
       expect(Math.abs(now - last)).toBeLessThan(0.25);
       last = now;
     }
+  });
+});
+
+describe("the aftermath", () => {
+  const warnings = (...times: number[]) =>
+    state(10, { raid: { warnings: times.map((at) => ({ at })) } });
+  const hit = (age: number) => ({ age, kept: {} }) as Landing;
+  it("is gone a second and a half after the strike", () => {
+    const clears = clearsAt(hit(0.1), warnings());
+    expect(leftOf(0.5, clears)).toBe(1);
+    expect(leftOf(AFTERMATH, clears)).toBe(0);
+    expect(leftOf(1.4 + AFTERMATH, clearsAt(hit(2), warnings(), 1.4))).toBe(0);
+  });
+  it("goes early for the next warning, not for the one landing now", () => {
+    expect(warned(warnings(9.98, 10))).toBe(false);
+    expect(warned(warnings(9.98, 12.27))).toBe(true);
+    const early = hit(0.05);
+    const clears = clearsAt(early, warnings(12));
+    expect(leftOf(0.25, clears)).toBe(1);
+    expect(leftOf(0.75, clears)).toBe(0);
+    // Once it starts to go it goes, though the warning is over.
+    early.age = 0.5;
+    expect(clearsAt(early, warnings())).toBe(clears);
+    // One that comes later starts it then: it never jumps.
+    expect(leftOf(0.8, clearsAt(hit(0.8), warnings(12)))).toBe(1);
   });
 });
 

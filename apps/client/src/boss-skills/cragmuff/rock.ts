@@ -1,7 +1,15 @@
 // Cragmuff's world, shared by its attacks: heaved rock, thrown stone, dust,
 // and the magma under the court that shows more with each chapter.
 import type { CrackLook } from "../kit/court";
-import { clamp, easeOut, hash, overshoot, smooth, TAU } from "../kit/motion";
+import {
+  blend,
+  clamp,
+  easeOut,
+  hash,
+  overshoot,
+  smooth,
+  TAU,
+} from "../kit/motion";
 import type { Put, Stage } from "../kit/stage";
 import { flight, type Throw } from "../kit/thrown";
 
@@ -10,11 +18,11 @@ export const leaning = (angle: number) =>
   ((Math.round((angle / TAU) * 8) % 8) + 8) % 8;
 
 /**
- * How the court's breaks look `age` seconds on: in the first chapter the
- * heat shows only as they open, in the last they stay molten.
+ * How the court's breaks look `age` seconds on: hot as they open, hotter with
+ * each chapter, then cold and dark at once, since the danger is over.
  */
 export function breakLook(chapter: number, alpha: number, age: number) {
-  const cools = [0.45, 1.6, 3][chapter - 1],
+  const cools = [0.24, 0.3, 0.36][chapter - 1],
     cold = smooth(age / cools);
   return {
     dark: 0x21130c,
@@ -64,6 +72,8 @@ export function heavedRings(
     }),
   );
 }
+/** The tint of rock whose heat has gone: dull, so it reads as harmless. */
+const COLD = 0xa39a98;
 /** One piece of heaved rock, up out of the floor and back into it. */
 export function drawHeaved(
   stage: Stage,
@@ -86,6 +96,7 @@ export function drawHeaved(
     scale: h.scale,
     tall: Math.max(0.05, overshoot(up)) * (1 - 0.8 * smooth(down)),
     alpha: 1 - smooth((down - 0.45) / 0.55),
+    tint: blend(0xffffff, COLD, smooth((age - h.rises - 0.25) / 0.3)),
     ...o,
   });
 }

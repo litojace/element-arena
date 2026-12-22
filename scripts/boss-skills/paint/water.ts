@@ -138,10 +138,47 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  return vec4(c,mix(1.,.84,k));}`,
 };
 
+/** The foam on its front edge and what trails off its back, both waves alike. */
+const FOAM_LINES = /* glsl */ `
+ float toe=length(vec2(p.y-29.,(z-1.)*1.1))-(3.+6.*noise(vec3(c*.17,uT*4.)));
+ float tail=length(vec2(p.y+36.+4.*noise(vec3(c*.1,1.)),z*1.6))-(1.+4.*noise(vec3(c*.14,uT*2.+9.)));`;
+/** The high wave: a wall that curls over, thrown forward and down. */
+const CURLS = /* glsl */ `float map(vec3 w){
+ vec3 p=local(w);vec2 c=turn(p.x);float h=H(c),u=p.y,z=p.z;
+ float rb=min(h*.34,24.),uc=2.+rb*.4,zc=h-rb*1.35;vec2 q=vec2(u-uc,z-zc);
+ float back=z-h*(.95*smoothstep(-40.,uc,u)+.03);
+ float ribs=noise(vec3(c*.16,u*.03))*2.4;
+ float d=smax(back*.6-ribs*.6,u-uc-rb*.1,5.);
+ d=smax(d,-(p.y+35.+3.*noise(vec3(c*.12,4.))),3.);
+ d=smax(d,-(length(q)-rb),4.);
+ // The lip, ragged where it breaks.
+ float rag=noise(vec3(c*.11,uT*3.)),reach=mix(.75,-.45,rag);
+ float a=atan(q.y,q.x),th=mix(4.,9.,clamp((a-reach)/1.6,0.,1.));
+ // From the lip over the top and down into the wall's back, with no gap.
+ if(a<-1.9)a+=TURN;
+ float arc=abs(length(q)-rb-th*.6)-th;
+ arc=smax(arc,(reach-a)*rb,4.);arc=smax(arc,(a-3.9)*rb,4.);
+ d=smin(d,arc,6.);gId=1.;
+ // What it draws up off the lagoon as it comes.
+ d=smin(d,max(z-2.-3.*clamp((20.-u)/40.,0.,1.),abs(u+3.)-31.),7.);
+ float bead=length(vec2(q.x-cos(reach)*(rb+th*.6),q.y-sin(reach)*(rb+th*.6)))-(3.+9.*noise(vec3(c*.22,uT*4.+3.)));${FOAM_LINES}
+ float s=min(min(bead,toe),tail);
+ if(s<d){d=s;gId=2.;}
+ return max(d,-z);}`;
+/** The low wave: a round swell that rolls under you, foam only at its feet. */
+const ROLLS = /* glsl */ `float map(vec3 w){
+ vec3 p=local(w);vec2 c=turn(p.x);float h=H(c),u=p.y,z=p.z;
+ float k=clamp((u+34.)/62.,0.,1.);
+ float d=(z-h*pow(sin(k*3.14159),.75)-1.)*.6-noise(vec3(c*.14,u*.05))*1.6;
+ d=smax(d,abs(u+3.)-32.,4.);gId=1.;${FOAM_LINES}
+ float s=min(toe,tail);
+ if(s<d){d=s;gId=2.;}
+ return max(d,-z);}`;
+
 /** The wave's length before it repeats. */
 export const WAVE_SPAN = 216;
 /**
- * A stretch of a curling wave: a dark back, light through the lip, foam on
+ * A stretch of a wave, a low swell or a high curling wall: a dark back, light through the lip, foam on
  * its toe, which stands exactly on the front edge of what it hits. uSeed: the
  * way it runs and its size (the tens), and its moment (the ones).
  */
@@ -165,30 +202,9 @@ vec3 local(vec3 p){return ${
         ? "vec3(p.x,-p.y,p.z)"
         : "vec3(p.y,p.x,p.z)"
   };}
-vec2 turn(float s){float a=s/SPAN*TURN;return vec2(cos(a),sin(a))*SPAN/TURN;}
+vec2 turn(float s){float a=s/SPAN*TURN;return vec2(cos(a),sin(a))*SPAN/TURN+131.7;}
 float H(vec2 c){return H0*(.86+.3*noise(vec3(c*.045,uT*1.)));}
-float map(vec3 w){
- vec3 p=local(w);vec2 c=turn(p.x);float h=H(c),u=p.y+${way === "side" ? "9." : "0."},z=p.z;
- float rb=h*.36,uc=9.+rb*.4,zc=h*.5;vec2 q=vec2(u-uc,z-zc);
- float back=z-h*(.95*smoothstep(-40.,uc,u)+.03);
- float ribs=noise(vec3(c*.16,u*.03))*2.4;
- float d=smax(back*.72-ribs*.6,u-uc-rb*.2,5.);
- d=smax(d,-(p.y+35.+3.*noise(vec3(c*.12,4.))),3.);
- d=smax(d,-(length(q)-rb),4.);
- // The lip, thrown forward and down, ragged where it breaks.
- float rag=noise(vec3(c*.11,uT*3.)),reach=mix(.75,-.35,rag);
- float a=atan(q.y,q.x),th=mix(3.,7.,clamp((a-reach)/1.6,0.,1.))*(h/50.+.35);
- float arc=abs(length(q)-rb-th*.6)-th;
- arc=smax(arc,(reach-a)*rb,4.);arc=smax(arc,-q.x-rb*.5,4.);
- if(q.y<-rb*.8||abs(a)>2.6)arc=max(arc,4.);
- d=smin(d,arc,6.);gId=1.;
- // Foam: beads off the lip, and the toe on the front edge.
- float bead=length(vec2(q.x-cos(reach)*(rb+th*.6),q.y-sin(reach)*(rb+th*.6)))-(2.+6.*noise(vec3(c*.22,uT*4.+3.)))*(h/60.+.4);
- float toe=length(vec2(p.y-29.,(z-1.)*1.1))-(3.+6.*noise(vec3(c*.17,uT*4.)));
- float tail=length(vec2(p.y+36.+4.*noise(vec3(c*.1,1.)),z*1.6))-(1.+4.*noise(vec3(c*.14,uT*2.+9.)));
- float s=min(min(bead,toe),tail);
- if(s<d){d=s;gId=2.;}
- return max(d,-z);}
+${height > 40 ? CURLS : ROLLS}
 vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  if(id>1.5)return vec4(foam(n),1.);
  vec3 p=local(w);vec2 c=turn(p.x);float k=clamp(p.z/H(c),0.,1.);
@@ -200,8 +216,8 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  return vec4(col,.97);}`,
 });
 export const waves = (["near", "far", "side"] as const).flatMap((way) => [
-  wave(way, 34),
-  wave(way, 58),
+  wave(way, 22),
+  wave(way, 88),
 ]);
 export const [
   waveNearLow,
