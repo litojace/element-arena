@@ -16,6 +16,7 @@ import { playRecipe } from "./sfx";
 import { cueSong, type CuedSong } from "./music/song-cue";
 import {
   CUE_SOUNDS,
+  LAUNCH_SOUNDS,
   SoundLibrary,
   SOUND_FILES,
   type SoundId,
@@ -118,6 +119,8 @@ export class AudioManager {
   tracks = new MusicLibrary();
   /** The recorded sound effects (the story's), decoded at launch. */
   sounds = new SoundLibrary();
+  /** The recorded sounds asked for so far: launch's, and each comic's. */
+  private readonly wantedSounds = new Set<SoundId>(LAUNCH_SOUNDS);
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -177,9 +180,20 @@ export class AudioManager {
           if (theme !== "lobby") void this.tracks.load(ctx, theme);
       });
   }
-  /** Fetch and decode the recorded sounds (once), unless the effects are off. */
+  /** Fetch and decode the wanted recorded sounds (once), unless the effects are off. */
   private warmSounds(ctx: AudioContext) {
-    return this.effects > 0 ? this.sounds.load(ctx) : Promise.resolve();
+    return this.effects > 0
+      ? this.sounds.load(ctx, this.wantedSounds)
+      : Promise.resolve();
+  }
+  /**
+   * Fetch and decode the recordings a comic is about to play: done when they
+   * are (or aren't coming). Without an audio context yet, or with the effects
+   * off, they come once there is one, or once the effects are up.
+   */
+  prepareSounds(ids: Iterable<SoundId>): Promise<void> {
+    for (const id of ids) this.wantedSounds.add(id);
+    return this.context ? this.warmSounds(this.context) : Promise.resolve();
   }
   /** The themes whose recordings are decoded (for the visual tests). */
   decoded() {

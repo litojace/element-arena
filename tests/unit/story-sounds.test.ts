@@ -109,7 +109,7 @@ describe("the story's recorded sounds", () => {
     expect(phone("story-sour")).toBeLessThanOrEqual(phone("story-burst") - 6);
   });
 
-  it("fetches and decodes each once, all at the load, none later", async () => {
+  it("fetches and decodes each once, none later", async () => {
     const fetched: string[] = [];
     const lib = new SoundLibrary(async (url) => {
       fetched.push(url);
@@ -121,17 +121,17 @@ describe("the story's recorded sounds", () => {
     } as unknown as BaseAudioContext;
     const ids = Object.keys(SOUND_FILES) as SoundId[];
     expect(ids.some((id) => lib.ready(id))).toBe(false);
-    await lib.load(ctx);
+    await lib.load(ctx, ids);
     expect(lib.decoded().sort()).toEqual([...ids].sort());
     expect(fetched.sort()).toEqual(ids.map((id) => SOUND_FILES[id].url).sort());
-    await lib.load(ctx);
+    await lib.load(ctx, ids);
     expect(fetched).toHaveLength(ids.length);
     // A file that can't be had: the others still decode, its recipe plays.
     const bad = new SoundLibrary(async (url) => {
       if (url === SOUND_FILES["story-hum"].url) throw new Error("offline");
       return new ArrayBuffer(8);
     });
-    await bad.load(ctx);
+    await bad.load(ctx, ids);
     expect(bad.ready("story-hum")).toBeUndefined();
     expect(bad.decoded()).toHaveLength(ids.length - 1);
   });

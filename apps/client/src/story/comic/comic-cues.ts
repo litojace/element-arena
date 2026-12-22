@@ -6,7 +6,8 @@
  * already playing ends on its own envelope, never cut off.
  * Reduce motion keeps the sounds (it is about motion, not sound).
  */
-import type { ComicPanel } from "./comic-types";
+import type { SoundId } from "../../sounds/sound-files";
+import type { Comic, ComicPanel } from "./comic-types";
 import { comicCall, type ComicAudio } from "./comic-sounds";
 import { COMIC_CUES, type ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
@@ -26,6 +27,26 @@ export function panelCues(panel: ComicPanel): PanelCue[] {
   for (const b of panel.bubbles ?? []) out.push([b.at ?? 0, "pop", 1]);
   return out.sort((a, b) => a[0] - b[0]);
 }
+
+/** Every recording a comic plays, once each. */
+export const recordingsOf = (comic: Comic): ReadonlySet<SoundId> =>
+  new Set(
+    comic.pages.flatMap((page) =>
+      page.panels.flatMap((panel) =>
+        panelCues(panel).map(([, cue]) => COMIC_CUES[cue].recording),
+      ),
+    ),
+  );
+
+/** Once its cast is painted, a comic waits this long at most, ms, for its
+ *  last recordings: a cue whose file is late plays its recipe. */
+const RECORDINGS_WAIT = 3000;
+/** Done when `loading` is, or after RECORDINGS_WAIT. */
+export const recordingsOrRecipes = (loading: Promise<void> | undefined) =>
+  Promise.race([
+    loading,
+    new Promise<void>((resolve) => setTimeout(resolve, RECORDINGS_WAIT)),
+  ]);
 
 export class ComicCues {
   private timers: ReturnType<typeof setTimeout>[] = [];
