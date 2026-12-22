@@ -1,3 +1,152 @@
+From c831f7b8a51c3592f507148eaeca5c2a9cde9788 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:26:24 +0000
+Subject: [PATCH 1/2] All 18 ultimates drawn again, each as a scene of its own
+ [skip ci]
+
+From claude/ultimates-upgrade 58af34d15 (with claude/ultimates-redraw and the
+Radiant Flare of claude/signature-effects), without the entrances and victories
+it also carried.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpegxkRV5Ykzc9GrCW
+---
+ README.md                                     |    2 +-
+ apps/client/src/battle-kit.ts                 |   12 +-
+ apps/client/src/battle/arena-scene.ts         |   92 +-
+ apps/client/src/fx-bits/charges.ts            |   79 +
+ apps/client/src/fx-bits/earth.ts              |   59 +
+ apps/client/src/fx-bits/light.ts              |   54 +
+ apps/client/src/fx-engine.ts                  |   66 +
+ apps/client/src/fx-kits.ts                    |   44 +
+ apps/client/src/fx-physics.ts                 |    2 +-
+ apps/client/src/skill-effects.ts              |   43 +-
+ apps/client/src/skill-fx-aura.ts              |  518 +-----
+ apps/client/src/skill-fx-earth.ts             |  544 +------
+ apps/client/src/skill-fx-electric.ts          |  235 +--
+ apps/client/src/skill-fx-fire.ts              |  432 +----
+ apps/client/src/skill-fx-light.ts             |  227 +--
+ apps/client/src/skill-fx-nature.ts            |  228 +--
+ apps/client/src/skill-fx-psychic.ts           |  479 +-----
+ apps/client/src/skill-fx-revolution.ts        | 1406 +----------------
+ apps/client/src/skill-fx-shadow.ts            |  318 +---
+ apps/client/src/skill-fx-ultimates.ts         |  640 --------
+ apps/client/src/skill-fx-water.ts             |  243 +--
+ apps/client/src/ultimate-fx/breaking-wave.ts  |  313 ++++
+ apps/client/src/ultimate-fx/broad-leaf.ts     |   75 +
+ apps/client/src/ultimate-fx/burr.ts           |  217 +++
+ apps/client/src/ultimate-fx/chestnut-storm.ts |  472 ++++++
+ apps/client/src/ultimate-fx/crystal-cage.ts   |  531 +++++++
+ apps/client/src/ultimate-fx/crystal.ts        |  156 ++
+ apps/client/src/ultimate-fx/cut-at-floor.ts   |   82 +
+ apps/client/src/ultimate-fx/drawn-memory.ts   |   67 +
+ apps/client/src/ultimate-fx/electromagnet.ts  |  431 +++++
+ apps/client/src/ultimate-fx/fighter-spots.ts  |   17 +
+ apps/client/src/ultimate-fx/fire-column.ts    |  163 ++
+ apps/client/src/ultimate-fx/fire-drake.ts     |  227 +++
+ apps/client/src/ultimate-fx/flames.ts         |   59 +
+ apps/client/src/ultimate-fx/flare-reach.ts    |   44 -
+ apps/client/src/ultimate-fx/floor-edge.ts     |   31 +
+ apps/client/src/ultimate-fx/full-moon.ts      |  346 ++++
+ apps/client/src/ultimate-fx/held.ts           |   60 +
+ apps/client/src/ultimate-fx/ink-pool.ts       |  135 ++
+ apps/client/src/ultimate-fx/kraken-arm.ts     |  172 ++
+ apps/client/src/ultimate-fx/kraken-grasp.ts   |  543 +++++++
+ apps/client/src/ultimate-fx/landslide.ts      |  530 +++++++
+ apps/client/src/ultimate-fx/leaf-storm.ts     |  479 ++++++
+ apps/client/src/ultimate-fx/lightning.ts      |  157 ++
+ apps/client/src/ultimate-fx/mind-maze.ts      |  492 ++++++
+ apps/client/src/ultimate-fx/moth-wings.ts     |  138 ++
+ apps/client/src/ultimate-fx/mountain-wake.ts  |  332 ++++
+ apps/client/src/ultimate-fx/overgrowth.ts     |  540 +++++++
+ apps/client/src/ultimate-fx/radiant-flare.ts  |  475 ++++++
+ apps/client/src/ultimate-fx/riptide-wave.ts   |  499 ++++++
+ apps/client/src/ultimate-fx/rounded.ts        |   15 +
+ apps/client/src/ultimate-fx/skyline-lance.ts  |  509 ++++++
+ apps/client/src/ultimate-fx/solids.ts         |  197 +++
+ apps/client/src/ultimate-fx/sunfire-pillar.ts |  515 ++++++
+ apps/client/src/ultimate-fx/sunlink.ts        |  317 ++++
+ apps/client/src/ultimate-fx/thundercloud.ts   |  129 ++
+ apps/client/src/ultimate-fx/thunderstorm.ts   |  490 ++++++
+ apps/client/src/ultimate-fx/whiteout.ts       |  466 ++++++
+ apps/client/src/ultimate-fx/wraith-bow.ts     |  110 ++
+ apps/client/src/ultimate-fx/wraith-figure.ts  |  276 ++++
+ apps/client/src/ultimate-fx/wraith-hunt.ts    |  438 +++++
+ docs/readme/teams.webp                        |  Bin 79044 -> 80768 bytes
+ docs/signature-effects.md                     |   57 +-
+ docs/ultimate-moment.md                       |   34 +-
+ scripts/app-store/scenes.ts                   |    3 +-
+ scripts/effect-sheets/README.md               |    9 +-
+ scripts/effect-sheets/clip.py                 |   59 +-
+ scripts/effect-sheets/clips.spec.ts           |   54 +-
+ scripts/effect-sheets/stage.ts                |   76 +-
+ scripts/effect-sheets/ultimates.spec.ts       |   39 +-
+ scripts/readme/readme-shots.spec.ts           |    9 +-
+ tests/unit/charges.test.ts                    |   36 +
+ tests/unit/cut-at-floor.test.ts               |   50 +
+ tests/unit/draw-each-frame.test.ts            |   84 +
+ tests/unit/effect-rules.test.ts               |   19 +-
+ tests/unit/fighter-spots.test.ts              |   16 +
+ tests/unit/fx-cover.test.ts                   |   57 +-
+ tests/unit/fx-recorder.ts                     |    4 +
+ tests/unit/radiant-flare.test.ts              |   87 +-
+ tests/unit/raised-ultimates.test.ts           |  361 +++++
+ tests/unit/redrawn-ultimates.test.ts          |  344 ++++
+ tests/unit/ultimate-scene.ts                  |   84 +
+ tests/visual/match-flow-budget.spec.ts        |   43 +-
+ 83 files changed, 12993 insertions(+), 5500 deletions(-)
+ create mode 100644 apps/client/src/fx-bits/charges.ts
+ create mode 100644 apps/client/src/fx-bits/earth.ts
+ create mode 100644 apps/client/src/fx-bits/light.ts
+ delete mode 100644 apps/client/src/skill-fx-ultimates.ts
+ create mode 100644 apps/client/src/ultimate-fx/breaking-wave.ts
+ create mode 100644 apps/client/src/ultimate-fx/broad-leaf.ts
+ create mode 100644 apps/client/src/ultimate-fx/burr.ts
+ create mode 100644 apps/client/src/ultimate-fx/chestnut-storm.ts
+ create mode 100644 apps/client/src/ultimate-fx/crystal-cage.ts
+ create mode 100644 apps/client/src/ultimate-fx/crystal.ts
+ create mode 100644 apps/client/src/ultimate-fx/cut-at-floor.ts
+ create mode 100644 apps/client/src/ultimate-fx/drawn-memory.ts
+ create mode 100644 apps/client/src/ultimate-fx/electromagnet.ts
+ create mode 100644 apps/client/src/ultimate-fx/fighter-spots.ts
+ create mode 100644 apps/client/src/ultimate-fx/fire-column.ts
+ create mode 100644 apps/client/src/ultimate-fx/fire-drake.ts
+ create mode 100644 apps/client/src/ultimate-fx/flames.ts
+ delete mode 100644 apps/client/src/ultimate-fx/flare-reach.ts
+ create mode 100644 apps/client/src/ultimate-fx/floor-edge.ts
+ create mode 100644 apps/client/src/ultimate-fx/full-moon.ts
+ create mode 100644 apps/client/src/ultimate-fx/held.ts
+ create mode 100644 apps/client/src/ultimate-fx/ink-pool.ts
+ create mode 100644 apps/client/src/ultimate-fx/kraken-arm.ts
+ create mode 100644 apps/client/src/ultimate-fx/kraken-grasp.ts
+ create mode 100644 apps/client/src/ultimate-fx/landslide.ts
+ create mode 100644 apps/client/src/ultimate-fx/leaf-storm.ts
+ create mode 100644 apps/client/src/ultimate-fx/lightning.ts
+ create mode 100644 apps/client/src/ultimate-fx/mind-maze.ts
+ create mode 100644 apps/client/src/ultimate-fx/moth-wings.ts
+ create mode 100644 apps/client/src/ultimate-fx/mountain-wake.ts
+ create mode 100644 apps/client/src/ultimate-fx/overgrowth.ts
+ create mode 100644 apps/client/src/ultimate-fx/radiant-flare.ts
+ create mode 100644 apps/client/src/ultimate-fx/riptide-wave.ts
+ create mode 100644 apps/client/src/ultimate-fx/rounded.ts
+ create mode 100644 apps/client/src/ultimate-fx/skyline-lance.ts
+ create mode 100644 apps/client/src/ultimate-fx/solids.ts
+ create mode 100644 apps/client/src/ultimate-fx/sunfire-pillar.ts
+ create mode 100644 apps/client/src/ultimate-fx/sunlink.ts
+ create mode 100644 apps/client/src/ultimate-fx/thundercloud.ts
+ create mode 100644 apps/client/src/ultimate-fx/thunderstorm.ts
+ create mode 100644 apps/client/src/ultimate-fx/whiteout.ts
+ create mode 100644 apps/client/src/ultimate-fx/wraith-bow.ts
+ create mode 100644 apps/client/src/ultimate-fx/wraith-figure.ts
+ create mode 100644 apps/client/src/ultimate-fx/wraith-hunt.ts
+ create mode 100644 tests/unit/charges.test.ts
+ create mode 100644 tests/unit/cut-at-floor.test.ts
+ create mode 100644 tests/unit/draw-each-frame.test.ts
+ create mode 100644 tests/unit/fighter-spots.test.ts
+ create mode 100644 tests/unit/raised-ultimates.test.ts
+ create mode 100644 tests/unit/redrawn-ultimates.test.ts
+ create mode 100644 tests/unit/ultimate-scene.ts
+
 diff --git a/README.md b/README.md
 index 1b465cf4f..89ec64fbc 100644
 --- a/README.md
@@ -37,10 +186,10 @@ index ebde63c0f..8e500e06c 100644
  export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";
  export { fxFor } from "./fx-engine";
 diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
-index c4f405451..3e3afa78c 100644
+index b0110c2c1..bd8242605 100644
 --- a/apps/client/src/battle/arena-scene.ts
 +++ b/apps/client/src/battle/arena-scene.ts
-@@ -1497,6 +1497,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -1499,6 +1499,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    create() {
      battleLoadMarks.create ||= performance.now();
      setScene(this);
@@ -48,7 +197,7 @@ index c4f405451..3e3afa78c 100644
      // A new renderer, often rebuilt mid-fight after a reconnect, and a
      // WebGL context given back: check the fighters' art (rig-health.ts).
      this.checkArtSoon("renderer");
-@@ -2813,6 +2814,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -2816,6 +2817,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
              (STATUS_RULES.giantSize - 1) *
                Math.min(1, (wake.until - serverTime) / 0.25)
            : 1);
@@ -58,7 +207,7 @@ index c4f405451..3e3afa78c 100644
        // The champion's ground point and footprint (ground.ts), as in the
        // menus: a rig unit is two art units.
        const wide = footprintScale(p.character);
-@@ -2836,12 +2840,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -2839,12 +2843,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
            serverPlayer.hp,
            fullHealth(state, serverPlayer),
          );
@@ -75,7 +224,7 @@ index c4f405451..3e3afa78c 100644
          );
        else
          g.lineStyle(
-@@ -2856,7 +2862,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -2859,7 +2865,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                    teamColor(teamOf(p))
                  : c.color,
            (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
@@ -84,7 +233,7 @@ index c4f405451..3e3afa78c 100644
        if (serverPlayer.echo && serverPlayer.hp > 0 && shown >= 1) {
          // An Echo: a violet ring (the captain's doubled) and a dark wisp
          // under it, through the effects engine (Low's budget sees it).
-@@ -3032,6 +3038,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -3035,6 +3041,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
            r * 2.2,
          );
        }
@@ -104,7 +253,7 @@ index c4f405451..3e3afa78c 100644
        // Its pet trots after it (hidden with it in stealth: never a tell).
        const pet = this.pets.get(p.id);
        if (pet && shown > 0) {
-@@ -3306,7 +3325,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -3309,7 +3328,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
          );
        }
        // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
@@ -113,7 +262,7 @@ index c4f405451..3e3afa78c 100644
        const linked =
          serverPlayer.tether &&
          CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
-@@ -3317,15 +3336,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -3320,15 +3339,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
              ? { x, y: y - jump }
              : this.positions.get(serverPlayer.tether.target);
          if (to)
@@ -134,7 +283,7 @@ index c4f405451..3e3afa78c 100644
        } else if (serverPlayer.tether && wire) {
          const to = this.positions.get(serverPlayer.tether.target);
          if (to)
-@@ -3429,47 +3445,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -3442,47 +3458,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
            );
          }
        }
@@ -192,9 +341,9 @@ index c4f405451..3e3afa78c 100644
        // Pinning Quill: a taut line back to the quill that pins it.
        const pin = serverPlayer.statuses.find(
          (s) => s.kind === "leash" && s.until > serverTime && s.tx !== undefined,
-@@ -3645,6 +3630,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
-         above,
-       });
+@@ -3647,6 +3632,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+         plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate)),
+       );
      }
 +    kit.drawLetGo(this);
      if (touch.enabled) return;
@@ -23074,3 +23223,6 @@ index bf5c6891a..f328d6592 100644
          expect(glow.minShrink, "the glow budget engaged").toBeLessThan(1);
          expect(glow.p90).toBeLessThanOrEqual(0.85);
        } else expect(glow.minShrink).toBe(1);
+-- 
+2.43.0
+
