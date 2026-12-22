@@ -174,6 +174,17 @@ joined in each language's own file as chapter 1's is (`c1-sofar.ts`). At most
 80 characters each. A chapter that has none, isn't finished or is locked isn't
 there, and with none to tell the Notebook has no such page.
 
+### What comes next
+
+A chapter's last comic page is the same in every chapter:
+`nextChapterPage(<the next chapter's number>, <its panel>)`
+(`apps/client/src/story/comic/comic-caption.ts`). The chapter paints the panel
+(backdrop, element, the next Keeper's shape as a prop); its caption is "Next:
+Chapter 3 · The One With the Shadow" when the player can open that chapter and
+"… · Coming soon" when not, in every language
+(`apps/client/src/story/next-chapter.ts`). A chapter this build doesn't have
+yet goes by its region's name. So no chapter writes a caption for it.
+
 `tests/integration/story-start-places.test.ts` opens every stage of the
 catalog and fails when a fighter first stands inside a stone: the player,
 the allies, each wave's Echoes, a captain's helpers. It doesn't look at

@@ -17,6 +17,7 @@ import type { StoryState } from "../../../../../packages/shared/src/story/progre
 import type { StoryCatalog } from "../../../../../packages/shared/src/story/types";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
+import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
 import {
@@ -371,6 +372,9 @@ export function openWorldMap(
     state = loaded.state;
     offline = loaded.offline;
     cards = regionCards(state, catalog);
+    setOpenChapters(
+      cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),
+    );
     view.region = firstRegion(cards);
     // Each open chapter's trail pictures, decoded while the world shows.
     for (const card of cards)
