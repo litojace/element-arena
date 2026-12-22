@@ -1,50 +1,82 @@
 /** The Space deck (lobby-dens/dens/space.ts): nothing weighs anything. */
 import { HANG } from "./hang";
-import type { DenPlaces } from "./types";
+import type { DenPlaces, KeeperPlace } from "./types";
+
+/** In a blob of its own bath water, in mid-air. */
+const blobAt = (x: number, y: number): KeeperPlace => ({
+  x,
+  y,
+  drift: true,
+  bare: true,
+  behind: ["space-water"],
+  front: ["space-water-front"],
+});
+/** Charging on their dock. */
+const dockAt = (x: number, y: number): KeeperPlace => ({
+  x,
+  y,
+  floats: true,
+  behind: ["space-dock"],
+});
+/** At the console. */
+const CONSOLE: KeeperPlace = { x: 458, y: 385, behind: ["contact"] };
+
+/** The right porthole's flange (dens/space.ts `port`): 102 to 122 out. */
+const RIM = { x: 1180, y: 262, sole: 103 };
+/**
+ * On the flange, `round` degrees from its top. Its sole curves up at both
+ * ends, the tail's more: its middle sits low on the flange's face and it
+ * leans back a little, so the whole sole stays on the flange.
+ */
+const onRim = (round: number): KeeperPlace => {
+  const a = (round * Math.PI) / 180;
+  return {
+    x: Math.round(RIM.x + Math.sin(a) * RIM.sole),
+    y: Math.round(RIM.y - Math.cos(a) * RIM.sole),
+    turn: round - 9,
+  };
+};
 
 export const SPACE: DenPlaces = {
-  alone: {
-    // At the console.
-    grumblecrag: { x: 458, y: 385, behind: ["contact"] },
-    // Plugged into the red cable.
-    emberwing: {
-      x: 620,
-      y: 139 + HANG["space-lamp-tether"],
-      hang: HANG["space-lamp-tether"],
-      behind: ["space-lamp-tether"],
+  every: {
+    1: {
+      grumblecrag: CONSOLE,
+      // Plugged into the red cable.
+      emberwing: {
+        x: 620,
+        y: 139 + HANG["space-lamp-tether"],
+        hang: HANG["space-lamp-tether"],
+        behind: ["space-lamp-tether"],
+      },
+      // Asleep in mid-air.
+      somnara: { x: 596, y: 384, drift: true },
+      tidewyrm: blobAt(1006, 350),
+      // Up is down: on the underside of the pipe.
+      gloomshade: { x: 906, y: 134, turn: 180 },
+      prismatail: onRim(-32),
+      "storm-twins": dockAt(1248, 520),
     },
-    // Asleep in mid-air.
-    somnara: { x: 596, y: 384, drift: true },
-    // In a blob of its own bath water.
-    tidewyrm: {
-      x: 1006,
-      y: 350,
-      drift: true,
-      bare: true,
-      behind: ["space-water"],
-      front: ["space-water-front"],
+    2: {
+      // Round the upright pipe, clear of the top bar and the fighters.
+      gloomshade: { x: 968, y: 216, turn: 90 },
+      "storm-twins": dockAt(1362, 536),
+      tidewyrm: blobAt(880, 345),
     },
-    // Up is down: on the underside of the pipe.
-    gloomshade: { x: 906, y: 134, turn: 180 },
-    // Round the porthole's rim.
-    prismatail: { x: 1106, y: 177, turn: -43 },
-    // Charging.
-    "storm-twins": { x: 1248, y: 520, floats: true, behind: ["space-dock"] },
+    3: { "storm-twins": dockAt(1410, 536) },
+    4: { "storm-twins": dockAt(1448, 536) },
   },
-  party: {
-    // Round the upright pipe, clear of the top bar.
-    gloomshade: { x: 968, y: 252, turn: 90 },
-    "storm-twins": { x: 1362, y: 536, floats: true, behind: ["space-dock"] },
-    tidewyrm: {
-      x: 880,
-      y: 345,
-      drift: true,
-      bare: true,
-      behind: ["space-water"],
-      front: ["space-water-front"],
-    },
+  long: {
+    3: { "storm-twins": dockAt(1464, 544) },
+    4: { "storm-twins": dockAt(1490, 544) },
   },
-  full: {
-    "storm-twins": { x: 1448, y: 536, floats: true, behind: ["space-dock"] },
+  tablet: {
+    1: {
+      // The menu covers the console: its hooves on the deck.
+      grumblecrag: { x: 556, y: 580, behind: ["contact"] },
+      "storm-twins": dockAt(1192, 524),
+    },
+    2: { grumblecrag: CONSOLE, "storm-twins": dockAt(1254, 530) },
+    3: { "storm-twins": dockAt(1298, 536) },
+    4: { "storm-twins": dockAt(1338, 540) },
   },
 };

@@ -5,10 +5,7 @@
  * lobby-screen.ts mounts it once and tells it the den, who lives there and
  * where the camera is.
  */
-import {
-  DEFAULT_DEN,
-  type DenId,
-} from "../../../../../packages/shared/src/lobby-dens";
+import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
 import { reducedMotion } from "../../reduced-motion";
@@ -19,7 +16,8 @@ import { sheetReady } from "./pictures";
 import { placeMarkup } from "./place";
 import { murmurs, type KeeperVoice } from "./sounds";
 import { speechBubble } from "./speech";
-import { placeOf } from "./spots";
+import { placeOf, stageShape } from "./spots";
+import type { StageShape } from "./spots/types";
 
 /** How long a line stays. */
 const LINE_MS = 2600;
@@ -34,7 +32,8 @@ export interface KeepersShown {
 }
 export interface KeepersLayer {
   show(shown: KeepersShown): void;
-  aim(camera: DenCamera): void;
+  /** Where the camera is, on a stage this big (px; unmeasured: hidden). */
+  aim(camera: DenCamera, stage?: { w: number; h: number }): void;
   dispose(): void;
 }
 
@@ -47,9 +46,11 @@ export function mountKeepers(
     room = box.querySelector<HTMLElement>(".dk-k")!,
     line = box.querySelector<HTMLOutputElement>(".dk-line")!;
   scaleWith(box);
-  let shown = "";
-  let den: DenId = DEFAULT_DEN,
-    fighters = 1;
+  /** What was asked for last, and the key of what is drawn (or on its way). */
+  let asked: KeepersShown | undefined,
+    drawn = "";
+  /** The stage's shape, once it has been measured. */
+  let shape: StageShape | undefined;
   let low = false;
   const still = () => low || reducedMotion();
   const speech = speechBubble(box, line);
@@ -63,52 +64,61 @@ export function mountKeepers(
 
   room.addEventListener("click", (event) => {
     const keeper = (event.target as Element).closest<HTMLElement>(".dk");
-    if (!keeper) return;
+    if (!keeper || !asked || !shape) return;
     const id = idOf(keeper);
     answer(keeper, still(), LINE_MS);
     voice(id);
     speech.say(
       keeper,
-      placeOf(den, id, fighters),
+      placeOf(asked.den, id, asked.fighters, shape),
       t(`keepers.say.${id}`),
       LINE_MS,
     );
   });
 
+  /** Draw what was asked for, in the places this stage's shape shows. */
+  const draw = () => {
+    if (!asked || !shape) return;
+    const { den, keepers, fighters } = asked,
+      at = shape,
+      key = `${den}:${at}:${fighters}:${keepers.join()}`;
+    if (key === drawn) return;
+    drawn = key;
+    if (!keepers.length) {
+      room.replaceChildren();
+      speech.hush();
+      return;
+    }
+    // Whole at once: shown when every sheet it needs is decoded.
+    void Promise.all((["perches", ...keepers] as const).map(sheetReady)).then(
+      () => {
+        if (drawn !== key || !box.isConnected) return;
+        speech.hush();
+        box.dataset.den = den;
+        room.innerHTML = keepers
+          .map((id) => placeMarkup(id, placeOf(den, id, fighters, at)))
+          .join("");
+      },
+      (error: unknown) => {
+        // Offline: the den stands without them, and the next update asks.
+        if (drawn === key) drawn = "";
+        console.warn(error);
+      },
+    );
+  };
+
   return {
     show(next) {
+      asked = next;
       low = next.still;
       box.classList.toggle("is-still", low);
-      const key = `${next.den}:${next.fighters}:${next.keepers.join()}`;
-      if (key === shown) return;
-      shown = key;
-      ({ den, fighters } = next);
-      if (!next.keepers.length) {
-        room.replaceChildren();
-        speech.hush();
-        return;
-      }
-      // Whole at once: shown when every sheet it needs is decoded.
-      void Promise.all(
-        (["perches", ...next.keepers] as const).map(sheetReady),
-      ).then(
-        () => {
-          if (shown !== key || !box.isConnected) return;
-          speech.hush();
-          box.dataset.den = next.den;
-          room.innerHTML = next.keepers
-            .map((id) => placeMarkup(id, placeOf(next.den, id, next.fighters)))
-            .join("");
-        },
-        (error: unknown) => {
-          // Offline: the den stands without them, and the next update asks.
-          if (shown === key) shown = "";
-          console.warn(error);
-        },
-      );
+      draw();
     },
-    aim(camera) {
+    aim(camera, stage) {
       plane.style.transform = cameraTransform(camera);
+      if (!stage) return;
+      shape = stageShape(stage.w, stage.h);
+      draw();
     },
     dispose() {
       for (const stop of stops) stop();

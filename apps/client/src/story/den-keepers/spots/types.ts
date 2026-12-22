@@ -58,11 +58,23 @@ export interface KeeperPlace {
 export type KeeperPlaces = Record<RaidBossId, KeeperPlace>;
 
 /**
- * A den's places, and the ones a Keeper moves to where friends would stand
- * in front of it: beside two or three fighters, and beside a full four.
+ * The stage's shape decides what of the room is in view: a long phone sees
+ * far to the sides, a tablet cuts them off and covers the left with its menu.
  */
+export type StageShape = "long" | "phone" | "tablet";
+
+/**
+ * Where Keepers live by how many fighters stand on the stage: a place holds
+ * from that many up, until a larger number gives another (friends would
+ * stand in front of it).
+ */
+export type PlacesFrom = Partial<
+  Record<1 | 2 | 3 | 4, Partial<Record<RaidBossId, KeeperPlace>>>
+>;
+
+/** A den's places, and the ones that differ on a long phone or a tablet. */
 export interface DenPlaces {
-  alone: KeeperPlaces;
-  party?: Partial<KeeperPlaces>;
-  full?: Partial<KeeperPlaces>;
+  every: PlacesFrom & { 1: KeeperPlaces };
+  long?: PlacesFrom;
+  tablet?: PlacesFrom;
 }

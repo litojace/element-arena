@@ -25,7 +25,7 @@ const rowOn = (seat: FurnitureId): KeeperPlaces => ({
   prismatail: { x: 1178, y: 262, behind: [seat] },
 });
 export const shelfRow = (seat: FurnitureId): DenPlaces => ({
-  alone: rowOn(seat),
+  every: { 1: rowOn(seat) },
 });
 
 const onSwing = (x: number, perch: keyof typeof SWING_ROPE): KeeperPlace => ({
@@ -34,11 +34,13 @@ const onSwing = (x: number, perch: keyof typeof SWING_ROPE): KeeperPlace => ({
   behind: [perch],
 });
 export const swingRow = (): DenPlaces => ({
-  alone: {
-    ...rowOn("swing"),
-    tidewyrm: onSwing(474, "longSwing"),
-    grumblecrag: onSwing(708, "swing"),
-    gloomshade: onSwing(943, "swing"),
-    prismatail: onSwing(1178, "longSwing"),
+  every: {
+    1: {
+      ...rowOn("swing"),
+      tidewyrm: onSwing(474, "longSwing"),
+      grumblecrag: onSwing(708, "swing"),
+      gloomshade: onSwing(943, "swing"),
+      prismatail: onSwing(1178, "longSwing"),
+    },
   },
 });

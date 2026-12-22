@@ -10,7 +10,12 @@ import { CABIN } from "./spots/cabin";
 import { CLUB } from "./spots/club";
 import { shelfRow, swingRow } from "./spots/row";
 import { SPACE } from "./spots/space";
-import type { DenPlaces, KeeperPlace } from "./spots/types";
+import type {
+  DenPlaces,
+  KeeperPlace,
+  PlacesFrom,
+  StageShape,
+} from "./spots/types";
 
 /**
  * What a finger takes round each Keeper (drawing units): 44 px on the
@@ -33,14 +38,33 @@ export const DEN_PLACES: Record<DenId, DenPlaces> = {
   space: SPACE,
 };
 
+/** The stage's shape from its size (px): 16:9 and 16:10 are "phone". */
+export const stageShape = (w: number, h: number): StageShape =>
+  w / h > 1.95 ? "long" : w / h < 1.55 ? "tablet" : "phone";
+
+/** The place for the most fighters up to `fighters`, if there is one. */
+const placeFrom = (
+  places: PlacesFrom | undefined,
+  id: RaidBossId,
+  fighters: number,
+) =>
+  ([4, 3, 2, 1] as const)
+    .filter((n) => n <= Math.max(1, fighters))
+    .map((n) => places?.[n]?.[id])
+    .find(Boolean);
+
+/** Where `id` lives: the stage's own shape first, then what suits every one. */
 export const placeOf = (
   den: DenId,
   id: RaidBossId,
   fighters: number,
+  shape: StageShape,
 ): KeeperPlace => {
-  const { alone, party, full } = DEN_PLACES[den];
+  const { every, ...own } = DEN_PLACES[den];
   return (
-    (fighters > 3 && full?.[id]) || (fighters > 1 && party?.[id]) || alone[id]
+    (shape !== "phone" && placeFrom(own[shape], id, fighters)) ||
+    placeFrom(every, id, fighters) ||
+    every[1][id]
   );
 };
 
