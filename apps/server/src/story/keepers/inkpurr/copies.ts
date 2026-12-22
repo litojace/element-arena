@@ -58,12 +58,15 @@ export class LightsOnCopies {
 
   /** What the players see: the raid's copies. */
   private publish() {
-    this.ctx.arena.raid.decoys = this.copies.map(({ id, x, y, fade }) => ({
-      id,
-      x: Math.round(x * 10) / 10,
-      y: Math.round(y * 10) / 10,
-      ...(fade < 1 ? { fade: Math.round(fade * 100) / 100 } : {}),
-    }));
+    this.ctx.arena.raid.decoys = this.copies.map(
+      ({ id, x, y, fade, called }) => ({
+        id,
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+        ...(fade < 1 ? { fade: Math.round(fade * 100) / 100 } : {}),
+        ...(called === undefined ? {} : { home: true as const }),
+      }),
+    );
   }
   private spot(): Point {
     // Of a few spots, the one farthest from every other copy: a yard full
@@ -178,6 +181,27 @@ export class LightsOnCopies {
     this.copies = this.copies.filter(
       (c) => c.called === undefined || c.fade > 0,
     );
+    this.spread(dt, free, prey);
+  }
+  /** They never stand in a heap, nor on top of the light's bearer. */
+  private spread(dt: number, free: Copy[], prey: Point | undefined) {
+    const push = (c: Copy, from: Point, room: number) => {
+      const dx = c.x - from.x,
+        dy = c.y - from.y,
+        far = Math.hypot(dx, dy);
+      if (far >= room) return;
+      const step = Math.min(room - far, n.hunt * dt);
+      // (Two on one spot part sideways.)
+      c.x += (far ? dx / far : 1) * step;
+      c.y += (far ? dy / far : 0) * step;
+    };
+    for (const c of free) {
+      for (const other of this.copies)
+        if (other !== c && other.called === undefined) push(c, other, n.apart);
+      if (prey) push(c, prey, n.clear);
+      c.x = Math.max(YARD.left, Math.min(YARD.right, c.x));
+      c.y = Math.max(YARD.top - 60, Math.min(YARD.bottom, c.y));
+    }
   }
   /** One step toward a spot; returns how far it still is. */
   private walk(c: Copy, to: Point, step: number) {

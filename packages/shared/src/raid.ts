@@ -2714,6 +2714,8 @@ export interface RaidState {
     y: number;
     /** A story phase's copy coming or going: how much of it shows (0–1). */
     fade?: number;
+    /** It is walking into the real one's shadow. */
+    home?: true;
   }[];
   /** Creeping Curse stacks per raider, and who is Haunted until when. */
   curses?: Record<string, { stacks: number; hauntedUntil: number }>;

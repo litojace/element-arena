@@ -18,8 +18,12 @@ import type { KeeperSeats } from "../keeper.js";
 import { LIGHTS_ON } from "./numbers.js";
 import type { LightsOnGo } from "./lights-on.js";
 
-/** Where the allies stand, beside whoever carries the light. */
-const BESIDE = 95;
+/**
+ * Where the allies stand by whoever carries the light: to each side and a
+ * step south, so neither they nor their name plates cover the player, or the
+ * one with the shadow by the north wall.
+ */
+const BESIDE = { x: 190, y: 90 };
 /** An ally stands this far from the bearer, toward a copy winding up. */
 const GUARD = 75;
 /** How long a person takes to read a swipe's lane before stepping out of it (s). */
@@ -66,7 +70,11 @@ function guard(
   }
   const side = allies.indexOf(bot.id) % 2 ? 1 : -1;
   const copy = copies?.windingUp(player);
-  if (copy) {
+  // One of them steps in: the nearer.
+  const other = arena
+    .heroes()
+    .find((p) => allies.includes(p.id) && p.id !== bot.id && p.hp > 0);
+  if (copy && !(other && far(other, copy) < far(bot, copy))) {
     const d = far(copy, player) || 1;
     const at = {
       x: player.x + ((copy.x - player.x) / d) * GUARD,
@@ -75,7 +83,10 @@ function guard(
     const basic = Math.floor(arena.time * SWINGS * 2) % 2 === 0;
     return walkTo(bot, { ...still, basic, aimX: copy.x, aimY: copy.y }, at);
   }
-  return walkTo(bot, still, { x: player.x + side * BESIDE, y: player.y + 20 });
+  return walkTo(bot, still, {
+    x: player.x + side * BESIDE.x,
+    y: player.y + BESIDE.y,
+  });
 }
 
 /** The bot in the player's seat: fetch the light, find the shadow, stand by it. */

@@ -118,7 +118,14 @@ function moss(
   }
   c.globalAlpha = 1;
 }
-function bronze(c: Ctx, x: number, y: number, w: number, h: number, r: number) {
+export function bronze(
+  c: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
   const g = c.createLinearGradient(0, y, 0, y + h);
   g.addColorStop(0, "#f0d08a");
   g.addColorStop(0.4, "#b08442");
@@ -154,7 +161,7 @@ function radial(c: Ctx, r: number, stops: [number, string][]) {
 }
 
 /** A carved stone block from above and in front: lit top, shaded front, chips, cracks, moss. */
-function stoneBlock(
+export function stoneBlock(
   c: Ctx,
   k: number,
   x: number,
@@ -881,7 +888,7 @@ const at =
     c.translate(ax, ay);
     draw(c, k);
   };
-const piece = (
+export const piece = (
   name: string,
   w: number,
   h: number,
