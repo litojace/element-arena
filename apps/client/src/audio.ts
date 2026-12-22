@@ -13,7 +13,7 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
-import { PVP_SONGS, pvpSong, turnPvpSong } from "./pvp-song";
+import { PVP_SONGS, pvpSong, turnPvpSong } from "./music/pvp-song";
 import { cueSong, type CuedSong } from "./music/song-cue";
 import {
   CUE_SOUNDS,

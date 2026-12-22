@@ -6,11 +6,11 @@ import spireUrl from "./music/spire.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
-import { pvpSong } from "./pvp-song";
+import { pvpSong } from "./music/pvp-song";
 
 /**
  * The soundtrack: eight recordings (owner, 8 Dec 2026), one file per theme
- * (PvP has two, taking turns: pvp-song.ts),
+ * (PvP has two, taking turns: music/pvp-song.ts),
  * played through Web Audio (audio.ts). There is no other music: until a
  * theme's recording is decoded, the music is quiet (owner, 9 Dec: the
  * synthesized tunes that stood in are gone). docs/music.md, "The

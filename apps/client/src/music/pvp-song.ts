@@ -1,4 +1,4 @@
-import type { BackgroundTheme } from "./music-files";
+import type { BackgroundTheme } from "../music-files";
 
 /**
  * PvP's songs take turns, one a match (owner, 22 Dec: "luân phiên thay đổi

@@ -1,6 +1,6 @@
 import type { Snapshot } from "@arena/shared";
 import type { BackgroundTheme, MusicTheme } from "./music-files";
-import { pvpSong } from "./pvp-song";
+import { pvpSong } from "./music/pvp-song";
 
 /** The Spire climbs to its own tune; raids (every boss) and PvP have theirs. */
 function battleTrack(state: Snapshot): BackgroundTheme {

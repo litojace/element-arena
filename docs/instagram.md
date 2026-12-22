@@ -78,9 +78,9 @@ The first command records, in Poster:
   frame by frame on the page's own clock
   (about 6 minutes): standing, then each one's Entrance, Victory and
   Ultimate with their effects as the game draws them;
-- `music.spec.ts` renders the game's Lobby music (the recording the Shop
-  plays, from its loudest stretch, at its level in the game) into
-  `instagram-clips/music.wav`; `report.spec.ts`
+- `music.spec.ts` renders one of the game's songs (`MUSIC_SONG`, "Music
+  takes turns" below), from its loudest stretch, at its level in the game,
+  into `instagram-clips/music.wav`; `report.spec.ts`
   captures the Menu for post 10.
 
 `make-reel.py`
@@ -195,6 +195,15 @@ target), no flash cuts. Look at the Reel at full speed before sending it.
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
 ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
+
+**Music takes turns** (owner, 22 Dec, of the second PvP song: "nhạc pvp này
+m có thể lấy làm nhạc nền cho reel luân phiên luôn nha"). A new Reel carries
+a song the Reel before it didn't: `MUSIC_SONG=pvp-alt` (the default), `pvp`
+or `lobby` for music.spec.ts. Reel 30 plays `pvp`, so the next new Reel
+starts with `pvp-alt`. A Reel already approved keeps the sound it was
+approved with. Reel 29 was cut to the Lobby's song before 22 Dec (Arena
+Stance): post the approved file, or take that song from the commit before
+the change; a new render would play another song.
 
 ## The posts
 

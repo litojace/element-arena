@@ -9,7 +9,7 @@ import {
 } from "../../apps/client/src/music-files";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchMusic } from "../../apps/client/src/battle-music";
-import { forgetPvpTurn, pvpSong } from "../../apps/client/src/pvp-song";
+import { forgetPvpTurn, pvpSong } from "../../apps/client/src/music/pvp-song";
 import type { MusicTheme } from "../../apps/client/src/music-files";
 import type { Snapshot } from "@arena/shared";
 
