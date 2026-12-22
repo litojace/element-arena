@@ -17,6 +17,7 @@ const LANDMARKS = {
     pawR: ["armR", 128, 136],
   },
   coilemur: { tail: ["tail", 165, 69] },
+  cindrake: { crest: ["flame", 104, 30] },
 } as const satisfies Record<string, Record<string, Landmark>>;
 type Landmarks = typeof LANDMARKS;
 

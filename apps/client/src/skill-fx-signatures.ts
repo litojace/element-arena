@@ -161,7 +161,6 @@ const shed =
       ),
     );
   };
-const LAVA = [0xff6a2a, 0xffb347, 0xffd76a];
 const WATER = [0x6fd3ff, 0xf2fdff, 0x3fa9e0];
 const ICE = [0xdff8ff, 0xb8ecff, 0x8fd8ff];
 const CHESTNUT = [0x7a4a24, 0x4a2c14, 0xc98b4a];
@@ -246,102 +245,6 @@ const hotCoals: ZoneFn = (g, z, progress) => {
   // Heat haze above.
   fx.glow(z.x, z.y - 40, r * 0.8, 0xffd76a, 0.08, false, 1.8);
 };
-const cinderSnap: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    reach = (a.range || 120) * 0.7;
-  // Each rake of the claws throws sparks off along the swing.
-  for (const off of [-0.35, 0, 0.35])
-    sparks(
-      fx,
-      x + Math.cos(angle + off) * reach,
-      y + Math.sin(angle + off) * reach,
-      3,
-      [0xffd76a, 0xff8a3d, WHITE],
-      0.8,
-      { angle: angle + off, spread: 0.5, z: 16 },
-    );
-  embers(fx, x + Math.cos(angle) * reach, y + Math.sin(angle) * reach, 4, 40);
-};
-const crestFlare: ChannelFn = (g, a, x, y, angle) => {
-  const fx = fxFor(g.scene),
-    reach = a.range || 200,
-    tx = x + Math.cos(angle) * reach,
-    ty = y + Math.sin(angle) * reach;
-  // Smoke rolls off the end of the flames, embers ride the heat.
-  // (One small puff every 0.2 s: at 0.06 s some 20 big puffs hung in the
-  // air at once, more soft cover than any other kit draws.)
-  fx.trail(`sig-crest-${Math.round(x)}-${Math.round(y)}`, 0.2, () => {
-    smoke(fx, tx, ty, 1, undefined, [8, 13]);
-    embers(
-      fx,
-      x + Math.cos(angle) * reach * Math.random(),
-      y + Math.sin(angle) * reach * Math.random(),
-      4,
-      40,
-    );
-  });
-  // Tongues of flame lick out along the crest, licking upward as they go.
-  fx.trail(`sig-crestf-${Math.round(x)}-${Math.round(y)}`, 0.05, () =>
-    fx.burst({
-      x: x + Math.cos(angle) * 20,
-      y: y + Math.sin(angle) * 20,
-      z: 14,
-      count: 2,
-      kind: "flame",
-      dotCore: true,
-      color: [0xffd76a, 0xff8a3d, 0xe0461f],
-      angle,
-      spread: 0.35,
-      speed: [reach * 1.1, reach * 1.6],
-      up: [10, 40],
-      life: [0.35, 0.55],
-      size: [5, 9],
-      grav: -60,
-      drag: 1.2,
-    }),
-  );
-  fx.glow(tx, ty, reach * 0.35, 0xff8a3d, 0.25, true);
-  fx.glow((x + tx) / 2, (y + ty) / 2, reach * 0.3, 0xffb054, 0.18, true);
-};
-const magmaSplat: ImpactFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.explosion ?? 110;
-  // Lava splatters and pools, rock chips fly, smoke rolls up.
-  fx.decal({ kind: "molten", x, y, r: r * 0.55, color: 0xff6a2a, life: 4 });
-  splash(fx, x, y, 22, LAVA, 1.2);
-  chunks(fx, x, y, 8, [0x4a2318, 0x6b5a48], [60, 200]);
-  smoke(fx, x, y, 3, undefined, [12, 18]);
-  embers(fx, x, y, 10, r);
-};
-const heatCracks: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene);
-  if (progress > 0.95) return;
-  // The ground cracks where Cindrake walks, glowing; embers and heat spit out.
-  fx.trail(`sig-hc${z.id}`, 0.28, () => {
-    fx.decal({
-      kind: "crack",
-      x: z.x,
-      y: z.y,
-      r: 26,
-      color: 0xff7a2a,
-      life: 2.2,
-    });
-    fx.decal({
-      kind: "molten",
-      x: z.x,
-      y: z.y,
-      r: 10,
-      color: 0xff6a2a,
-      life: 1.6,
-    });
-  });
-  fx.trail(`sig-hce${z.id}`, 0.08, () => {
-    const aa = Math.random() * TAU,
-      d = Math.random() * z.radius * 0.8;
-    embers(fx, z.x + Math.cos(aa) * d, z.y + Math.sin(aa) * d * SQ, 1, 25);
-  });
-};
-
 // ───────────── Water and ice ─────────────
 const needleTrail = shed(0.05, (fx, x, y, back) =>
   splash(fx, x, y, 1, WATER, 0.35, { angle: back, spread: 0.5, z: 14 }),
@@ -1248,10 +1151,6 @@ const SIGNATURES: Record<string, Sig> = {
   "ember-lob": { projectile: emberLobTrail, impact: emberLobHit },
   "chestnut-mortar": { zone: mortarLand },
   "hot-coals": { zone: hotCoals },
-  "cinder-snap": { cast: cinderSnap },
-  "crest-flare": { channel: crestFlare },
-  "magma-leap": { impact: magmaSplat },
-  "heat-cracks": { zone: heatCracks },
   // Water and ice
   "tide-needle": { projectile: needleTrail, impact: needleHit },
   "tide-double": { cast: tideDouble },

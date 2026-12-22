@@ -101,8 +101,8 @@ function carvedSun(
   });
 }
 
-/** The floor it stands on: melted inside, crusting toward the edge. */
-function lavaFloor(
+/** Floor that has melted: molten inside, crusting toward its edge. */
+export function lavaFloor(
   fx: Fx,
   x: number,
   y: number,

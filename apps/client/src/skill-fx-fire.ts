@@ -9,7 +9,6 @@ import {
   type FxKit,
   type G,
   type Shot,
-  type Follow,
 } from "./fx-kits";
 import { CHESTNUT_STORM } from "./ultimate-fx/chestnut-storm";
 import { SUNFIRE_PILLAR } from "./ultimate-fx/sunfire-pillar";
@@ -66,280 +65,6 @@ function smoke(
     size,
     grav: -10,
     drag: 1.2,
-  });
-}
-
-// ───────────── Cinder Snap: three flaming claw rakes ─────────────
-function cinderSnap(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  // Start where the caster is drawn (not the server position it was cast from).
-  const origin = at?.() ?? { x: x0, y: y0 },
-    { x, y } = origin;
-  const fx = fxFor(scene),
-    spread = Math.min(Math.PI * 0.95, Math.acos(a.arc ?? 0.35)),
-    range = a.range;
-  for (let i = 0; i < 3; i++) {
-    const off = (i - 1) * spread * 0.55;
-    fx.burst({
-      x: x + Math.cos(angle + off) * range * 0.75,
-      y: y + Math.sin(angle + off) * range * 0.75,
-      z: 10,
-      count: 4,
-      kind: "flame",
-      dotCore: true,
-      color,
-      angle: angle + off,
-      spread: 0.5,
-      speed: [40, 110],
-      up: [20, 80],
-      life: [0.25, 0.45],
-      size: [5, 9],
-      drag: 3,
-    });
-  }
-  embers(
-    fx,
-    x + Math.cos(angle) * range * 0.7,
-    y + Math.sin(angle) * range * 0.7,
-    8,
-    color,
-    90,
-  );
-  shot(fx.reduced ? 160 : 300, (k) => {
-    // The strike stays on the caster while it moves.
-    const { x, y } = at?.() ?? origin,
-      cy = y - 10;
-    const sweep = Math.min(1, k / 0.45),
-      fade = 1 - Math.max(0, (k - 0.35) / 0.65);
-    // True hit area, faint.
-    fx.floor
-      .fillStyle(color, 0.14 * (1 - k))
-      .slice(x, cy + 10, range, angle - spread, angle + spread);
-    fx.floor.fillPath();
-    fx.glow(
-      x + Math.cos(angle) * range * 0.6,
-      cy + Math.sin(angle) * range * 0.6,
-      range * 0.7,
-      color,
-      0.45 * fade,
-      true,
-    );
-    for (let i = 0; i < 3; i++) {
-      const rr = range * (0.58 + i * 0.16),
-        head = angle - spread + 2 * spread * sweep,
-        tail = head - spread * 0.9;
-      const pts: { x: number; y: number }[] = [];
-      for (let j = 0; j <= 14; j++) {
-        const t = j / 14,
-          a2 = Math.max(angle - spread, tail + (head - tail) * t);
-        pts.push({ x: x + Math.cos(a2) * rr, y: cy + Math.sin(a2) * rr });
-      }
-      fx.solid.lineStyle(9, 0x2a0d06, 0.25 * fade).strokePoints(pts, false);
-      fx.g.lineStyle(10, color, 0.45 * fade).strokePoints(pts, false);
-      fx.g.lineStyle(5, GOLD, 0.8 * fade).strokePoints(pts.slice(5), false);
-      fx.g.lineStyle(2, HOT, 0.95 * fade).strokePoints(pts.slice(9), false);
-    }
-  });
-}
-
-// ───────────── Crest Flare: the flame crest flares into a cone ─────────────
-function emberGust(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  color: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    spread = Math.acos(a.arc ?? 0.7),
-    mx = x + Math.cos(angle) * 22,
-    my = y + Math.sin(angle) * 22;
-  // True cone, very faint, so the reach is still readable.
-  fx.floor
-    .fillStyle(color, 0.1)
-    .slice(x, y, a.range, angle - spread, angle + spread);
-  fx.floor.fillPath();
-  fx.glow(
-    x + Math.cos(angle) * a.range * 0.5,
-    y + Math.sin(angle) * a.range * 0.5,
-    a.range * 0.65,
-    color,
-    0.45,
-    true,
-  );
-  fx.glow(mx, my - 12, 34, HOT, 0.7 + Math.sin(now / 40) * 0.15);
-  // Three flames every 0.06 s, not four every frame: at 60 fps the old
-  // stream kept some 100 flame bodies (and their glows) alive, more smoke
-  // cover than all of another kit's skills together on a fast phone (a slow
-  // one could not emit that often, so the budget test only saw it on CI).
-  // The smoke at the end of the cone is the signature layer's.
-  fx.trail(`gust${color}`, 0.06, () => {
-    const life = 0.42;
-    fx.burst({
-      x: mx,
-      y: my,
-      z: 12,
-      count: 3,
-      kind: "flame",
-      dotCore: true,
-      color,
-      angle,
-      spread: spread * 0.85,
-      speed: [(a.range / life) * 0.75, (a.range / life) * 1.05],
-      up: [0, 40],
-      life: [life * 0.8, life * 1.1],
-      size: [7, 11],
-      drag: 0.9,
-    });
-    embers(
-      fx,
-      mx + Math.cos(angle) * a.range * 0.8,
-      my + Math.sin(angle) * a.range * 0.8,
-      1,
-      color,
-      60,
-    );
-  });
-}
-
-// ───────────── Magma Leap: the eruption where it lands ─────────────
-function magmaImpact(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    blast = a.explosion ?? 110;
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 34,
-    kind: "flame",
-    dotCore: true,
-    shareGlow: 2,
-    color,
-    speed: [blast * 1.2, blast * 3.2],
-    up: [40, 220],
-    life: [0.3, 0.55],
-    size: [8, 15],
-    drag: 4,
-  });
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: 12,
-    kind: "debris",
-    color: [CRUST, 0x6b3220, 0x2b1a14],
-    speed: [120, 300],
-    up: [200, 420],
-    life: [0.8, 1.3],
-    size: [3, 6],
-    grav: 1100,
-    bounce: 0.3,
-  });
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: 16,
-    kind: "drop",
-    color: [GOLD, color],
-    speed: [80, 260],
-    up: [150, 380],
-    life: [0.5, 0.9],
-    size: [1.6, 2.6],
-    grav: 1100,
-    bounce: 0.15,
-  });
-  embers(fx, x, y, 18, color, 120);
-  smoke(fx, x, y, 5, [12, 20]);
-  fx.decal({ kind: "scorch", x, y, r: blast * 0.6, color, life: 5 });
-  fx.shake(150, 0.004);
-  shot(fx.reduced ? 220 : 520, (k) => {
-    fx.glow(x, y - 12, blast * 0.7, HOT, 0.6 * Math.max(0, 1 - k / 0.15));
-    fx.glow(x, y - 12, blast * 1.1, color, 0.55 * (1 - k));
-    fx.glow(x, y, blast * 1.3, color, 0.5 * (1 - k), true);
-    fx.shockwave(x, y, blast * ease(Math.min(1, k * 2.2)), k, GOLD, 9);
-  });
-}
-
-// ───────────── Heat Cracks: a ring of heat that follows Cindrake ─────────────
-function blazeWhirl(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    c = z.color,
-    fade =
-      progress > 0.85 ? (1 - progress) / 0.15 : Math.min(1, progress / 0.08),
-    spin = now / 260,
-    sq = 0.82;
-  fx.glow(z.x, z.y, r * 1.15, c, 0.4 * fade, true);
-  fx.floor
-    .lineStyle(10, c, 0.3 * fade)
-    .strokeEllipse(z.x, z.y, r * 2, r * 2 * sq);
-  fx.floor
-    .lineStyle(3, GOLD, 0.7 * fade)
-    .strokeEllipse(z.x, z.y, r * 2, r * 2 * sq);
-  // Flame tongues around the rim, leaning with the spin.
-  for (let i = 0; i < 14; i++) {
-    const a = spin + (i * TAU) / 14,
-      px = z.x + Math.cos(a) * r,
-      py = z.y + Math.sin(a) * r * sq,
-      h = (26 + hash(i + Math.floor(now / 80)) * 22) * fade,
-      lean = Math.cos(a) * 10;
-    fx.solid
-      .fillStyle(c, 0.9 * fade)
-      .fillTriangle(px - 10, py, px + 10, py, px + lean, py - h);
-    fx.solid
-      .fillStyle(0xffa53a, 0.95 * fade)
-      .fillTriangle(px - 6, py, px + 6, py, px + lean * 0.75, py - h * 0.66);
-    fx.g
-      .fillStyle(GOLD, 0.6 * fade)
-      .fillTriangle(px - 3, py, px + 3, py, px + lean * 0.5, py - h * 0.38);
-    fx.glow(px, py - h * 0.3, 18, c, 0.3 * fade);
-  }
-  fx.trail(`bw${z.id}`, 0.05, () => {
-    const a = Math.random() * TAU;
-    fx.burst({
-      x: z.x + Math.cos(a) * r,
-      y: z.y + Math.sin(a) * r * sq,
-      z: 6,
-      count: 2,
-      kind: "flame",
-      dotCore: true,
-      color: c,
-      angle: a + Math.PI / 2,
-      spread: 0.3,
-      speed: [80, 140],
-      up: [40, 120],
-      life: [0.3, 0.5],
-      size: [5, 9],
-      drag: 2,
-    });
-    embers(
-      fx,
-      z.x + Math.cos(a + 1) * r * 0.9,
-      z.y + Math.sin(a + 1) * r * sq * 0.9,
-      1,
-      c,
-      50,
-    );
-    if (Math.random() < 0.2)
-      smoke(fx, z.x + Math.cos(a) * r, z.y + Math.sin(a) * r * sq, 1);
   });
 }
 
@@ -949,7 +674,6 @@ function curtainCast(
 export const fireKit: FxKit = {
   projectile: { "ember-lob": emberLob },
   zone: {
-    "heat-cracks": blazeWhirl,
     "sunfire-pillar": SUNFIRE_PILLAR.zone,
     "chestnut-mortar": chestnutMortar,
     "hot-coals": hotCoals,
@@ -959,10 +683,7 @@ export const fireKit: FxKit = {
   windup: {
     "sunfire-pillar": SUNFIRE_PILLAR.windup,
   },
-  channel: { "crest-flare": emberGust },
   cast: {
-    "cinder-snap": cinderSnap,
-    "magma-leap": magmaCast,
     "ember-lob": magmaCast,
     "chestnut-mortar": chestnutLob,
     "hot-coals": chestnutLob,
@@ -970,6 +691,6 @@ export const fireKit: FxKit = {
     "ember-curtain": curtainCast,
     "sunfire-pillar": SUNFIRE_PILLAR.cast,
   },
-  impact: { "magma-leap": magmaImpact, "ember-lob": emberLobImpact },
+  impact: { "ember-lob": emberLobImpact },
   hit: { fire: fireHit },
 };

@@ -339,23 +339,6 @@ export function drawZone(
       }
       return;
     }
-    case "heat-cracks": {
-      g.fillStyle(c, 0.1 * fade).fillCircle(z.x, z.y, r);
-      for (let i = 0; i < 6; i++) {
-        const aa = t * 7 + (i * TAU) / 6;
-        g.fillStyle(i % 2 ? 0xffd34d : c, 0.75 * fade);
-        flame(
-          g,
-          z.x + Math.cos(aa) * r * 0.78,
-          z.y + Math.sin(aa) * r * 0.78,
-          9,
-          aa + Math.PI / 2,
-          0.4,
-        );
-      }
-      g.lineStyle(2, c, 0.6 * fade).strokeCircle(z.x, z.y, r);
-      return;
-    }
     case "sunfire-pillar": {
       // Telegraph before the first strike, then a column of fire.
       const strikeAt = (a.tickDelay ?? 0.35) / a.duration;
