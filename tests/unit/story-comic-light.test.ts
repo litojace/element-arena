@@ -41,19 +41,15 @@ describe("a panel in the dark", () => {
   it("never ends empty, as if its picture had failed to load", () => {
     expect(dark.length).toBeGreaterThan(0);
     for (const { at, panel } of dark)
-      expect(
-        (panel.sounds ?? []).filter((s) => s.dims !== undefined).length,
-        at,
-      ).toBe(1);
+      expect((panel.sounds ?? []).filter((s) => s.lingers).length, at).toBe(1);
   });
 
   it("dims its last sound before it is over", () => {
     for (const { at, panel } of dark)
       for (const s of panel.sounds ?? [])
-        if (s.dims !== undefined) {
-          expect(s.until, at).toBeUndefined();
-          expect(s.dims, at).toBeGreaterThan(s.at ?? 0);
-          expect(s.dims + 900, at).toBeLessThanOrEqual(panel.ms);
+        if (s.lingers) {
+          expect(s.until, at).toBeGreaterThan(s.at ?? 0);
+          expect((s.until ?? Infinity) + 700, at).toBeLessThanOrEqual(panel.ms);
         }
   });
 });

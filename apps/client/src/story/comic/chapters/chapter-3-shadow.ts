@@ -350,7 +350,8 @@ export const CHAPTER_3_SHADOW: Comic = {
               tilt: 9,
               size: "soft",
               at: 3000,
-              dims: 3700,
+              until: 3700,
+              lingers: true,
             },
           ],
           cues: [

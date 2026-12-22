@@ -196,9 +196,8 @@ export interface ComicSound {
   drift?: boolean;
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
-  /** When it fades to a faint trace of itself, which stays: the last thing
-   *  in a dark panel, so the panel never ends up empty. */
-  dims?: number;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
 }
 
 interface PropPlace {
