@@ -89,16 +89,17 @@ A chapter's stages are rows; the rooms and the counting are here already.
 What a row can ask for beyond chapter 1's (chapters 2–7 need them:
 docs/story/08-missing-rules.md on `claude/story-design`):
 
-| In the row                                | What the room does                                                                                                                                 |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own |
-| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                 |
-| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)        |
-| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                  |
-| `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                             |
-| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                |
-| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal    |
-| a foe's `encore: "normal"`                | Its own level in the stage's Encore, where every other foe is at Hard                                                                              |
+| In the row                                | What the room does                                                                                                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own   |
+| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                   |
+| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)          |
+| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                    |
+| `encore: null`                            | The stage has no Encore, and asking for one is refused                                                                                               |
+| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                  |
+| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal      |
+| a foe's `encore: "normal"`                | Its own level in the stage's Encore, where every other foe is at Hard                                                                                |
+| a foe's `health: 0.65`                    | Its full health in the stage, times its champion's own (0.4 to 2). Its bar, heals and every share of health read it; the Encore keeps the champion's |
 
 The star goals are in `star-goals.ts`, one doc line each. A goal the stage
 could never count (`answer-borrowed` with a captain whose move has no

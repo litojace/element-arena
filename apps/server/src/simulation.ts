@@ -1489,6 +1489,11 @@ export class Arena {
       move(target, dir.x * push, dir.y * push);
     }
   }
+  /** Give a fighter its own full health, times its champion's, and fill it. */
+  ownHealth(p: Fighter, scale: number) {
+    p.healthScale = scale;
+    p.hp = fullHealthOf(p, this.mode, this.players.length);
+  }
   /** Restore health (capped at full), counted in stats, shown as a heal event. */
   heal(p: Fighter, amount: number, abilityId?: string) {
     const before = p.hp;

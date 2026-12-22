@@ -599,6 +599,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         angle: Math.atan2(near.y - y, near.x - x),
         ...(echo.elite ? { elite: true } : {}),
       });
+      if (echo.health !== undefined) this.ownHealth(p, echo.health);
       this.bots.set(
         id,
         new BotBrain(

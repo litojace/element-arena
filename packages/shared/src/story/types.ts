@@ -66,6 +66,11 @@ export interface StoryFoe {
   level: StoryBotLevel;
   /** Its level in the stage's Encore, when that isn't the Encore's own. */
   encore?: StoryBotLevel;
+  /**
+   * Its full health in the stage, times its champion's own (0.4 to 2:
+   * STORY_FOE_HEALTH). The stage's Encore keeps the champion's.
+   */
+  health?: number;
   echo?: boolean;
   wave?: number;
   borrows?: SpireEliteMechanic;

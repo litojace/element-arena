@@ -50,6 +50,8 @@ export interface SpireEcho {
   role: SpireRole;
   /** Its bot level, when its floor sets one per Echo (a story stage's); else the floor's. */
   level?: "easy" | "normal" | "hard";
+  /** Its full health, times its champion's own (a story stage's); else the champion's. */
+  health?: number;
 }
 export interface SpireZone {
   id: number;
