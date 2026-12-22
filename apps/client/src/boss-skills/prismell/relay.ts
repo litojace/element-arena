@@ -202,6 +202,15 @@ export function drawRelay(stage: Stage, clock: number) {
   rays(stage, age);
   rainbow(stage, age);
   const flash = 1 - smooth(age / 0.45);
+  // The whole floor round it is lit as the heart opens.
+  stage.glow(
+    stage.boss.x,
+    stage.boss.y + FOOT,
+    stage.low ? 170 : 300,
+    GLASS.sun[1],
+    0.55 * smooth(age / 0.06) * (1 - smooth((age - 0.12) / 0.6)),
+    true,
+  );
   flare(
     stage.fx.solid,
     heart.x,
