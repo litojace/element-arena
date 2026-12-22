@@ -9,3 +9,6 @@ match by `scripts/effect-sheets/`:
 - [Victories](step1/VICTORIES.md)
 - [Ultimates](step1/ULTIMATES.md)
 - [What Legendary and Mythical skins add](step1/SKINS.md)
+
+`step2/`: one idea for each: [entrances](step2/ENTRANCES.md), [victories](step2/VICTORIES.md),
+[ultimates](step2/ULTIMATES.md).

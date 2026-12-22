@@ -60,6 +60,44 @@ the stars fall as spray, as coals, down a slide and on strings.
 | **Riptide** (Tidelotl) | You burst up out of a round pool: a crown of water stands up all round, its near side low, and its tips curl out and fall | 0.5 s: crown at its tallest | Rings on the pool, then it dries from the edge (2.2 s) | erupt upward; teal, foam | Splashdown victory: one long breaker from behind |
 | **Dreamdrift** (Snoozaku) | You come down sitting on a cloud, it lands, squashes and lets go of shimmering bubbles | 0.8 s: the squash, bubbles rising | The cloud thins under you, you are set down (2.4 s) | float down; lavender | Sweet Dreams victory: the baku beside you |
 
-"You arrive" is drawn by the effect round the fighter. The fighter itself keeps
-its own greeting move and its place: nothing here moves it (to be checked: the greeting's
-small hop is the champion's own).
+## Feet on the floor
+
+The effect never moves the fighter, and every champion has its own greeting move
+(some hop, some stand). So each piece must read true round standing feet:
+
+| Piece | How it stays true |
+| --- | --- |
+| Dreamdrift | The cloud slides in low along the floor, puffs up round your feet and squashes there: you stand in it, its near edge below your knees |
+| Bubble | The bubble rolls in from the side over the floor, closes round you where you stand, wobbles and pops outward |
+| Gift-box, Sandcastle | They stand behind you from the first frame; the near side falls forward flat on the floor before anything else, so you are never drawn inside something closed |
+| Bloom | The bud stands behind you; its near petals open first and lie down round your feet |
+| Riptide, Shadowstep | The pool lies at your feet; water or ink rises round you, you don't rise |
+| Smoke-bomb | The bank reaches your chest at most in front; the tall part is behind you |
+| Trail's End, Star-tunnel, Portal | They open behind you; you are already standing in front of the opening |
+| Player One | The frame and blocks build behind and beside you; your body is never drawn in blocks |
+
+**Bubble and Royal Bubble** (knockout): Royal Bubble closes round a fallen
+fighter, lifts them and wears a crown. Bubble rolls in sideways along the floor, is
+wider than tall as it squashes, rainbow-rimmed, with three small ones after it, and never lifts.
+
+## Several at once
+
+- **Largest footprint** (width × height over the floor): Rare 140 × 130, Epic 240 × 150,
+  Legendary 260 × 160, Mythical 340 × 190 units. In a free-for-all the closest
+  two fighters start 300 apart, 2v2 partners closer.
+- An effect's back layer is drawn under every fighter's body, and names and bars
+  are drawn over everything (`rig-depth.ts`), so nothing behind you can cover someone
+  else. Only the front layer could: it stays within 40 units of the floor line.
+- **Dusk and light over the court** (Skyfall, Nova, Meteor): one soft veil at most,
+  however many own it, never over 25% dark. Star-tunnel has none: its light stays on its own floor.
+- Tested with two Mythicals side by side, a full free-for-all, and at the court's edge.
+
+## Light and flashes
+
+One moving front at a time: a fuse, a wave, a sweep. No spot flashes more than twice a
+second and neighbours never flash together: crackers glow up and fade as the fuse passes, disco spots
+slide instead of blinking, cabins light once and stay lit.
+
+## At the name plate
+
+Astral Carnival's top stands beside you (its pole to your left), not over you.

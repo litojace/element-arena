@@ -56,3 +56,9 @@ with roses, blown-out candle, hair on end), which play over the loser.
 
 **Glass and bubbles round you** (Snow-globe here, Bubble among the entrances) keep
 only a rim and one highlight: nothing is painted over the face.
+
+**At the name plate:** the Ferris wheel (Astral Carnival finale) stands to your right, its
+hub at your shoulder; the mirror ball hangs at your left shoulder; the clock-tower stands to your left
+with its bell beside the plate, not under it. Each will be shown in a still with the plate on.
+
+**Several at once, and flashes:** the same limits as the entrances. A 2v2 win plays two victories side by side.
