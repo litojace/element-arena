@@ -311,12 +311,15 @@
   height: 12px;
 }
 
-/* While the fountain answers, the time to the next Orb Shower steps aside:
-   the jets stand where it is on a phone. (A live shower's pill stays.) */
+/* The time to the next Orb Shower steps aside while the fountain answers:
+   the jets stand where it is on a phone. So too on a phone while the keys
+   are up: what is said then takes its row (plaza/plaza.css, #toast). (A live
+   shower's pill stays.) */
 :root[data-ui="poster"] .plaza-layer .pz-event.soon {
   transition: opacity 0.4s;
 }
-:root[data-ui="poster"] .plaza-layer .is-fountain-playing .pz-event.soon {
+:root[data-ui="poster"] .plaza-layer .is-fountain-playing .pz-event.soon,
+:root[data-ui="poster"] .plaza-layer.phone .is-playing-notes .pz-event.soon {
   opacity: 0;
 }
 

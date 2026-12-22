@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { NOTE_FOOT } from "../../apps/client/src/plaza/notes/note-glyphs";
 import { notePlace, RIM } from "../../apps/client/src/plaza/notes/note-places";
 import {
@@ -62,6 +62,22 @@ const notes = (page: Page) =>
   page.evaluate(() => (window as any).__plaza.notes());
 const press = (page: Page, id: KeeperNoteId) =>
   page.locator(`[data-note="${id}"]`).dispatchEvent("pointerdown");
+/** Sounds one of yours, and waits until it rings: two presses a slow page
+ * takes at once are closer than the notes may be, and the second is dropped. */
+const sounds = async (page: Page, id: KeeperNoteId) => {
+  await page.waitForTimeout(350);
+  await press(page, id);
+  await expect
+    .poll(async () => (await notes(page)).ringing, { message: `${id} rings` })
+    .toContain(id);
+};
+/** Once the fountain answers, the whole scale or a part of it. Ask before the
+ * note that wakes it: a short answer can end between two looks. */
+const answered = (page: Page, whole: boolean) =>
+  page.waitForFunction(
+    (whole) => (window as any).__plaza.notes().show?.whole === whole,
+    whole,
+  );
 /** A friend beside the fountain sounds these, one after another. */
 const friendPlays = (page: Page, ids: readonly KeeperNoteId[]) =>
   page.evaluate(async (ids) => {
@@ -148,19 +164,13 @@ for (const size of SIZES)
       expect((await notes(page)).ringing).toEqual(["mi"]);
 
       // Three: a small answer. All eight, with a friend: the show.
-      for (const id of ["do", "re"] as const) {
-        await page.waitForTimeout(350);
-        await press(page, id);
-      }
-      await expect
-        .poll(async () => (await notes(page)).show)
-        .toMatchObject({ whole: false });
-      await page.waitForTimeout(350);
-      await press(page, "fa");
+      const part = answered(page, false);
+      for (const id of ["do", "re"] as const) await sounds(page, id);
+      await part;
+      const whole = answered(page, true);
+      await sounds(page, "fa");
       await friendPlays(page, NOTE_IDS.slice(4));
-      await expect
-        .poll(async () => (await notes(page)).show)
-        .toMatchObject({ whole: true });
+      await whole;
       // The time to the next Orb Shower steps aside for the jets.
       const hud = page.locator(".pz-hud");
       await expect(hud).toHaveClass(/is-fountain-playing/);
@@ -177,6 +187,8 @@ for (const size of SIZES)
       expect(
         said.y >= row.y + row.height || said.y + said.height <= row.y,
       ).toBe(true);
+      if (size.phone && (await soon.count()))
+        await expect(soon, "off the toast's row").toHaveCSS("opacity", "0");
       await snap(page, info, `notes-bravo-${label(size)}`);
       // Walking off puts the keys away.
       await page.evaluate(() => {
@@ -226,6 +238,79 @@ for (const size of SIZES.filter((s) => s.phone))
       await finger("touchEnd", []);
       expect((await notes(page)).ringing, "no note by mistake").toEqual([]);
       await expect(bar).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+/** The HUD's controls and counters under the toast, by id or class. */
+const underToast = (page: Page) =>
+  page.evaluate(() => {
+    const toast = document.getElementById("toast")!,
+      t = toast.getBoundingClientRect();
+    return {
+      box: { left: t.left, top: t.top, right: t.right, bottom: t.bottom },
+      clipped: toast.scrollWidth > toast.clientWidth + 1,
+      under: [
+        ...document.querySelectorAll<HTMLElement>(
+          "button, .pz-clock, .pz-notes",
+        ),
+      ]
+        .filter((el) => {
+          const b = el.getBoundingClientRect();
+          return (
+            el.checkVisibility({ visibilityProperty: true }) &&
+            b.width > 0 &&
+            b.left < t.right &&
+            b.right > t.left &&
+            b.top < t.bottom &&
+            b.bottom > t.top
+          );
+        })
+        .map((el) => el.id || el.className),
+    };
+  });
+
+const PHONE = { width: 667, height: 375, phone: true, island: false };
+for (const size of [
+  ...LOCALES.map(({ id }) => ({ ...PHONE, lang: id })),
+  { ...PHONE, width: 852, height: 393, island: true, lang: "es" as const },
+])
+  test(`what is said while the notes are played covers no control at ${size.width}x${size.height} (${size.lang})`, async ({
+    browser,
+  }, info) => {
+    const { context, page, errors } = await opened(browser, size, ["do"]);
+    try {
+      await page.locator('#pz-interact[data-id="notes"]').click();
+      await expect(page.locator(".pz-notes")).toBeVisible();
+      // A key not won yet says whose it is.
+      await press(page, "la");
+      const toast = page.locator("#toast.show");
+      await expect(toast).toBeVisible();
+      await settle(page);
+      expect(await underToast(page)).toMatchObject({
+        under: [],
+        clipped: false,
+      });
+      // The whole scale's, by three friends with the longest names.
+      const names = ["W".repeat(20), "Nguyễn Hoàng Phương", "M".repeat(20)];
+      await toast.evaluate(
+        (el, text) => (el.textContent = text),
+        MESSAGES[size.lang]["storynotes.whole"].replace(
+          "{names}",
+          names.join(", "),
+        ),
+      );
+      expect(await underToast(page)).toMatchObject({
+        under: [],
+        clipped: false,
+      });
+      await snap(
+        page,
+        info,
+        `notes-said-${size.width}x${size.height}-${size.lang}`,
+      );
       expect(errors).toEqual([]);
     } finally {
       await context.close();

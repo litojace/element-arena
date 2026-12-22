@@ -106,8 +106,10 @@ Each key is 44 px wide to a finger and 48 tall. A finger on a key plays it, so
 it can't also start to walk. The keys leave the left thumb its corner, at least
 150 px at the bottom left past the safe area, and Dash its room on the right.
 The stick works there, and anywhere above the keys, while they are open. A
-phone's toast moves to the header row meanwhile (`plaza-notes-open`,
-`plaza/plaza.css`): over the keys it would cover your fighter.
+phone's toast moves up meanwhile (`plaza-notes-open`, `plaza/plaza.css`), to
+the row of the time to the next Orb Shower: over the keys it would cover your
+fighter, on the header row the Lobby / Plaza switch. That time steps aside
+while the keys are up.
 
 ## The sound
 
