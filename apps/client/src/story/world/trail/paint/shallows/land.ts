@@ -83,12 +83,12 @@ const WET: Partial<Record<TrailSceneId, number>> = {
   marsh: 0.045,
 };
 
-/** What stands in water keeps a pool round its foot; a pot stands dry. */
+/** What stands in water keeps a pool round its foot. */
 const FOOTING: Partial<Record<PropKind, number>> = {
   reef: 0.42,
   reeds: 0.08,
   reedBed: 0.08,
-  seedling: -0.16,
+  seedling: 0.12,
 };
 
 /** The Flats' lie along this trail, for the comic's painter: `x`, `y` its. */

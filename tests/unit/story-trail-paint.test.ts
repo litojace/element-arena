@@ -17,6 +17,7 @@ import {
   placeScenes,
   sceneSpan,
 } from "../../apps/client/src/story/world/trail/paint/trail-placement";
+import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
 import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
 
@@ -185,6 +186,15 @@ describe("the story trails' painted pictures", () => {
       });
     },
   );
+
+  // The ice boulder stands on the frozen pool, farther back than its near
+  // bank: painted by distance alone the pool covered the boulder's foot.
+  it("paints what lies flat before what stands on it", () => {
+    const boulder = { kind: "iceBoulder", y: 100 } as const;
+    const pool = { kind: "frostPool", y: 120 } as const;
+    const reeds = { kind: "reeds", y: 60 } as const;
+    expect(paintOrder([boulder, pool, reeds])).toEqual([pool, reeds, boulder]);
+  });
 
   it("the game never paints a trail itself", () => {
     // Only the script loads the painters: nothing the game loads imports them.

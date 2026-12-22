@@ -68,24 +68,27 @@ export const SHALLOWS_SCENES = {
     sand("anchor", -160, 44, 1.1),
     sand("reef", 178, 30, 0.7),
   ],
-  // The Reed Marsh: reeds in rows back from the boardwalk, seedlings in
-  // their pots before it.
+  // The Reed Marsh: reeds in rows back from the boardwalk and, before it,
+  // the comic's seedlings (panel 7) in pots the tide is getting into, at
+  // the foot of the reeds they were raised for.
   marsh: [
     far("reeds", -168, 8, 0.9, "reeds"),
     far("reedBed", -170, 92, 0.72, "reeds"),
     far("reedBed", 184, 8, 1, "reeds"),
     far("reedBed", 184, 104, 0.8, "reeds"),
-    sand("seedling", -160, 36),
-    sand("seedling", 165, 38, 1.05),
-    sand("seedling", 205, 50, 0.95),
+    sand("reeds", -196, 30, 0.5),
+    sand("seedling", -152, 36, 0.95),
+    sand("reeds", 206, 26, 0.55),
+    sand("seedling", 146, 36, 0.95),
+    sand("seedling", 176, 48, 1.05),
   ],
-  // The frozen pool, the causeway's first ruins past it.
+  // The frozen pool with its boulder of ice standing on it, as in the comic
+  // (panel 9); the causeway's first ruins past it.
   frostPool: [
     far("frostPool", -180, 8, 1),
-    far("iceBoulder", -180, 60, 0.95),
+    far("iceBoulder", -176, 34, 0.8),
     far("ruinStump", 142, 4, 1, "ruins"),
     far("ruinColumn", 196, 16, 1, "ruins"),
-    sand("iceBoulder", -170, 28, 0.7),
     sand("reef", 180, 30, 0.7),
   ],
   // The Idol Steps at the Lagoon's rim: Tidelotl's stone idol behind the

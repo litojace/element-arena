@@ -52,8 +52,19 @@ export function contactShadows(c: Ctx, placements: readonly Placement[]) {
   });
 }
 
-/** Every prop, farthest first. */
+/**
+ * The order things are painted in: what lies flat on the ground first, so a
+ * thing can stand on it (the boulder on the frozen pool), then the rest,
+ * farthest first.
+ */
+export function paintOrder<T extends Pick<Placement, "kind" | "y">>(
+  placements: readonly T[],
+): T[] {
+  const standing = (p: T) => (PROP_SHAPES[p.kind].flat ? 0 : 1);
+  return [...placements].sort((a, b) => standing(a) - standing(b) || a.y - b.y);
+}
+
+/** Every prop, in that order. */
 export function paintProps(c: Ctx, placements: readonly Placement[]) {
-  for (const p of [...placements].sort((a, b) => a.y - b.y))
-    DRAW[p.kind](c, stand(p));
+  for (const p of paintOrder(placements)) DRAW[p.kind](c, stand(p));
 }

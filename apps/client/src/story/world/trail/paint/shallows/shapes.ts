@@ -16,7 +16,7 @@ export const ART_BOXES = {
   crabPot: { x: 10, y: 28, w: 180, h: 84 },
   reeds: { x: 10, y: 30, w: 220, h: 234 },
   reedBed: { x: 4, y: 4, w: 352, h: 282 },
-  seedling: { x: 18, y: 22, w: 110, h: 150 },
+  seedling: { x: 18, y: 2, w: 110, h: 158 },
   mooring: { x: 14, y: 26, w: 312, h: 68 },
   rowboat: { x: 14, y: 18, w: 232, h: 74 },
   wreck: { x: 70, y: 54, w: 650, h: 402 },

@@ -3,7 +3,7 @@
  * props (story/comic/scenery/paint/shallows-*.ts) brought down to the trail,
  * its small things at the trail's size, and the trail's own water and shore.
  */
-import type { Ctx } from "../../../../comic/scenery/paint/brush";
+import { css, pen, type Ctx } from "../../../../comic/scenery/paint/brush";
 import {
   crabPot,
   crate,
@@ -44,6 +44,29 @@ import {
 import { pearlClam, ruin } from "./shore";
 import { frostPool, lilyPan, tidePool } from "./water";
 
+/**
+ * The comic's potted seedling with the tide a quarter of the way up it: cut
+ * at the waterline (x, y), a ring of foam round it, so what shows below is
+ * the trail's own water.
+ */
+function wadingPot(c: Ctx, x: number, y: number, s: number, seed: number) {
+  const half = s * 0.4;
+  const round = (dy: number) =>
+    c.ellipse(x, y + dy, half, s * 0.09, 0, 0, Math.PI);
+  c.save();
+  c.beginPath();
+  c.rect(x - s, 0, s * 2, y);
+  round(0);
+  c.clip();
+  seedling(c, x, y + s * 0.22, s, seed, { under: 0, water: SHALLOWS.shoal });
+  c.restore();
+  c.beginPath();
+  round(1);
+  c.lineWidth = pen(6);
+  c.strokeStyle = css(SHALLOWS.foam, 0.9);
+  c.stroke();
+}
+
 /** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */
 const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
   house: (c) => stiltHouse(c, DRIFTDOCK[0]),
@@ -64,8 +87,7 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
     ] as const)
       reeds(c, x, foot, w, h, seed + x);
   },
-  seedling: (c, seed) =>
-    seedling(c, 72, 170, 90, seed, { under: 0, water: SHALLOWS.shoal }),
+  seedling: (c, seed) => wadingPot(c, 72, 150, 90, seed),
   mooring: (c) => {
     // The comic's moorings stand along its deck's far edge.
     c.translate(0, 90 - DECK_TOP);
