@@ -244,6 +244,8 @@ describe("Fawnfare", () => {
       expect(arena.time - bell).toBeLessThan(held + 2);
       // The scene alone moved it, and spoke in the snapshot.
       expect(steps.length).toBeGreaterThan(30);
+      // Its time runs from the bell: the countdown is in none of its steps.
+      expect(Math.max(...steps)).toBeLessThanOrEqual(1 / RULES.tick + 1e-6);
       expect(from - escort.x).toBeGreaterThan(held * 8);
       expect(arena.snapshot().story).toMatchObject({
         encore: true,
