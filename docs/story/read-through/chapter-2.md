@@ -4,6 +4,10 @@
 > decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
 > that street slang goes. The languages session retells every line from the
 > English (`vietnamese.md` on `claude/story-languages`).
+>
+> **The agreed English is in [chapter-2-english.md](chapter-2-english.md), every
+> line.** The tables below are the first proposal, kept for the pictures and the
+> reasons.
 
 Read on 22 Dec 2026 from `claude/story-chapter-2` (fbd5d3d), its pictures
 (`claude/story-chapter-2-pictures`, 7a2a0a6) and the script
