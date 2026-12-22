@@ -132,7 +132,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
     },
     {
       // Panel 13 · wide · 6 s: the quiet one. No joke, no lettered sound,
-      // no bubble, nothing shakes. One at a time they sit down by the wall.
+      // no bubble, nothing shakes. One at a time they sit, backs to the wall.
       id: "quiet",
       panels: [
         {
@@ -151,27 +151,27 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.2,
-              spot: { x: 60, bottom: 13, height: 56 },
+              spot: { x: 56, bottom: 23, height: 56 },
             },
             {
               who: "wombolder",
               pose: "idle",
               holds: [{ at: 500, pose: "sit" }],
-              spot: { x: 40, bottom: 12, height: 34 },
+              spot: { x: 38, bottom: 24, height: 34 },
             },
             {
               who: "terradon",
               pose: "idle",
               mood: "happy",
               holds: [{ at: 2000, pose: "sit" }],
-              spot: { x: 80, bottom: 12, height: 40 },
+              spot: { x: 72, bottom: 24, height: 40 },
             },
             {
               who: "you",
               pose: "idle",
               holds: [{ at: 3500, pose: "sit" }],
               tag: true,
-              spot: { x: 24, bottom: 12, height: 34 },
+              spot: { x: 25, bottom: 24, height: 34 },
             },
           ],
           caption: "story.ch1.goodWhile.while",

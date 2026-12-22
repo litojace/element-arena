@@ -12,7 +12,7 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
-import { speakerTag } from "./cast";
+import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
@@ -51,6 +51,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
         left: `${a.spot.x}%`,
         bottom: `${a.spot.bottom}%`,
         "--size": `${a.spot.height}%`,
+        "--girth": `${girthOf(a.who)}`,
       }),
     );
   const shade = out.at(-1);
@@ -215,13 +216,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const name of layers)
     if (name !== "near") shot.append(layer(name, panel, cast));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
-  if (panel.hole)
-    shot.append(
-      el("span", "sc-hole", {
-        left: `${panel.hole.x}%`,
-        width: `${panel.hole.width}%`,
-      }),
-    );
   const props = (panel.props ?? []).filter((p) => !layerOf(p));
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));

@@ -125,3 +125,39 @@ for (const [name, comic, before] of [
     for (const still of await stills.all()) await expect(still).toBeVisible();
     await context.close();
   });
+
+// Cragmuff stood in a soft dark glow, like a cut-out sticker (LEAD, 22 Dec):
+// the raid's own soft edge. In a comic its edge is a pen line: from clear to
+// solid in a pixel or two, all the way round.
+test("Cragmuff has no glow round it in a comic", async ({ browser }) => {
+  const { context, page } = await openComic(browser, SMALL, "en", {
+    width: 667,
+    height: 375,
+    phone: true,
+  });
+  const soft = await page
+    .locator('.sc-actor[data-who="cragmuff"]')
+    .evaluate((figure) => {
+      const { width, height } = figure as HTMLCanvasElement;
+      const px = (figure as HTMLCanvasElement)
+        .getContext("2d")!
+        .getImageData(0, 0, width, height).data;
+      const alpha = (x: number, y: number) => px[(y * width + x) * 4 + 3];
+      // How far in from each side its body turns solid, of its width, down
+      // the middle of its fleece.
+      const edges: number[] = [];
+      for (let share = 0.45; share <= 0.7; share += 0.05) {
+        const y = Math.round(height * share);
+        for (const step of [1, -1]) {
+          let x = step > 0 ? 0 : width - 1;
+          while (alpha(x, y) < 8) x += step;
+          const from = x;
+          while (alpha(x, y) < 245) x += step;
+          edges.push(Math.abs(x - from) / width);
+        }
+      }
+      return Math.max(...edges);
+    });
+  expect(soft).toBeLessThan(0.012);
+  await context.close();
+});

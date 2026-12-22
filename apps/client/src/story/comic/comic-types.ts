@@ -266,8 +266,6 @@ export interface ComicPanel {
   engulf?: { at: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
-  /** A hole in the ground (where Wombolder burst out), centred at x. */
-  hole?: { x: number; width: number };
   props?: ComicProp[];
   puffs?: ComicPuff[];
   actors: ComicActor[];
