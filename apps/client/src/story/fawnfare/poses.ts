@@ -108,6 +108,11 @@ export interface Pose {
   body: { dx: number; dy: number; rot: number; sx: number; sy: number };
   /** The head and all on it, about the top of the neck. */
   head: { dx: number; dy: number; rot: number };
+  /**
+   * The neck reaching out (side view), 0 to 1: it fills out as it goes, and
+   * the ruff sits round its middle instead of under the head.
+   */
+  reach: number;
   /** The fork's own bob on the head, and the tail's swing. */
   fork: number;
   tail: number;
@@ -164,6 +169,7 @@ function rest(expression: Expression, view: View): Pose {
     root: { dx: 0, dy: 0, rot: 0 },
     body: { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1 },
     head: { dx: 0, dy: 0, rot: 0 },
+    reach: 0,
     fork: 0,
     tail: 0,
     legs: planted(view),
@@ -347,8 +353,8 @@ function scoot(pose: Pose, view: View, t: number) {
  * on the ground, the forelegs a little ahead: it leans, it doesn't push.
  */
 const BUMP = {
-  head: { turn: 39, out: 4, down: 4 },
-  chest: 0,
+  head: { turn: 34, out: 21, down: 16 },
+  chest: 6,
   buds: 42,
   forelegs: 4,
 } as const;
@@ -361,6 +367,7 @@ function bump(pose: Pose, view: View) {
   pose.head.rot -= deg(BUMP.head.turn);
   pose.head.dx -= BUMP.head.out;
   pose.head.dy += BUMP.head.down;
+  pose.reach = 1;
   pose.fork += deg(BUMP.buds);
   for (const leg of ["legNearFore", "legFarFore"])
     pose.legs[leg] = { kind: "plant", dx: -BUMP.forelegs, lift: 0 };

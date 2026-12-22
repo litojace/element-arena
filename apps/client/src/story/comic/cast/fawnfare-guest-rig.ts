@@ -39,6 +39,8 @@ export async function prepareFawnfare(): Promise<RigMaker> {
   return (scene, depth): ComicRig => {
     for (const coat of coats) addAtlas(scene, coat);
     const layer = scene.add.graphics().setDepth(depth);
+    /** Behind everybody in the panel. */
+    const behind = scene.add.graphics().setDepth(-1);
     const move = new TriggeredMove();
     const note = new LastingNote();
     return {
@@ -49,7 +51,8 @@ export async function prepareFawnfare(): Promise<RigMaker> {
         const landed = held === "basic" && !doing.k;
         const own = landed ? "bump" : (MOVES[doing.move] ?? "stand");
         const time = now / 1000;
-        layer.setPosition(x, y).setScale(scale).setAlpha(alpha);
+        for (const g of [layer, behind])
+          g.setPosition(x, y).setScale(scale).setAlpha(alpha);
         const at = paintFawnfare(layer, {
           x: 0,
           y: 0,
@@ -64,9 +67,13 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           ...(mood && { expression: FACES[mood] }),
         });
         layer.clear();
-        if (landed && at) note.draw(layer, now, at);
+        behind.clear();
+        if (landed && at) note.draw(layer, behind, now, at);
       },
-      destroy: () => layer.destroy(),
+      destroy() {
+        layer.destroy();
+        behind.destroy();
+      },
     };
   };
 }

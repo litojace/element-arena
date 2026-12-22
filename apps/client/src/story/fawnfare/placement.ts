@@ -49,6 +49,11 @@ const length = (v: Pt) => Math.hypot(v[0], v[1]) || 1;
 
 /** Its brow, this far from the root of the buds to the mouth. */
 const BROW = 0.4;
+/**
+ * A neck reaching all the way out: this much thicker; the ruff this far up
+ * it, over its middle by this much (art units) and as much wider.
+ */
+const NECK = { thicker: 1.2, ruff: { along: 0.92, over: 5, wider: 1.25 } };
 /** How far a raised leg may stretch or shrink to reach. */
 const REACH: [number, number] = [0.8, 1.2];
 
@@ -83,6 +88,11 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     if (frame)
       list.push({ part, frame, pivot, x: at[0], y: at[1], rot, sx, sy });
   };
+  // The neck, from its root in the body to the head, wherever that has gone.
+  const neckFrom = B(j.neckRoot),
+    neckNow = sub(H(j.head), neckFrom),
+    neckWas = sub(j.head, j.neckRoot);
+  const neckTurn = angle(neckNow) - angle(neckWas);
   for (const part of art.order[view]) {
     switch (jointOf(part)) {
       case "ground":
@@ -97,27 +107,35 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
       case "fork":
         put(part, j.fork, H(j.fork), body.rot + headRot + pose.fork);
         break;
-      case "ruff":
-        // Between the body and the head: it follows the head half way.
+      case "ruff": {
+        // Between the body and the head: it follows the head half way, or
+        // sits round a neck that reaches out.
+        const under = B(add(j.head, [head.dx * 0.8, head.dy * 0.8]));
+        const up = length(neckNow);
+        const round = add(between(neckFrom, H(j.head), NECK.ruff.along), [
+          (-neckNow[1] / up) * NECK.ruff.over,
+          (neckNow[0] / up) * NECK.ruff.over,
+        ]);
+        const rot = body.rot + headRot * 0.5;
+        const wide = 1 + (NECK.ruff.wider - 1) * pose.reach;
         put(
           part,
           j.head,
-          B(add(j.head, [head.dx * 0.8, head.dy * 0.8])),
-          body.rot + headRot * 0.5,
+          between(under, round, pose.reach),
+          rot + (neckTurn - rot) * pose.reach,
+          wide,
+          wide,
         );
         break;
+      }
       case "tail":
         put(part, j.tail, B(j.tail), body.rot + pose.tail);
         break;
       case "neck": {
-        // From its root in the body to the top of the neck, wherever the
-        // head has gone.
-        const from = B(j.neckRoot),
-          to = H(j.head),
-          was = sub(j.head, j.neckRoot),
-          now = sub(to, from);
-        const s = length(now) / length(was);
-        put(part, j.neckRoot, from, angle(now) - angle(was), s, s);
+        const long = length(neckNow) / length(neckWas);
+        // (Its drawing leans: about square, so one scale fits both ways.)
+        const thick = 1 + (NECK.thicker - 1) * pose.reach;
+        put(part, j.neckRoot, neckFrom, neckTurn, long * thick, long * thick);
         break;
       }
       case "leg": {

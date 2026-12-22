@@ -13,7 +13,7 @@ import { ramp } from "../../fawnfare/step-line";
 const RISE = 0.2,
   DIES = 5.5;
 /** Its rings: one this often, each this long (s), from and to (rig units). */
-const RINGS = { every: 0.7, life: 1.2, from: 3, to: 17, width: 1 };
+const RINGS = { every: 0.7, life: 1.2, from: 6, to: 40, width: 1.2 };
 const RING_COLOUR = 0xfffbe0;
 
 /** A soft light: how far it reaches (rig units) and how strong its middle is. */
@@ -36,9 +36,14 @@ export class LastingNote {
   private start?: number;
   private age = 0;
 
-  /** All of it under Fawnfare for this frame (`now`, ms). */
+  /**
+   * All of it for this frame (`now`, ms): the lights on `g`, just under
+   * Fawnfare, and the rings on `behind`, under whoever it touches too, so
+   * none crosses a face.
+   */
   draw(
     g: Phaser.GameObjects.Graphics,
+    behind: Phaser.GameObjects.Graphics,
     now: number,
     at: { forkTip: Pt; brow: Pt },
   ) {
@@ -49,7 +54,7 @@ export class LastingNote {
       : ramp(this.age / RISE) * (1 - ramp(this.age / DIES));
     this.light(g, at.brow, TOUCH, hum);
     this.light(g, at.forkTip, BUDS, hum);
-    this.rings(g, at.forkTip, hum);
+    this.rings(behind, at.forkTip, hum);
   }
 
   private light(
