@@ -65,7 +65,7 @@ function newMoon(
       ...arc(r, deep * 0.45 - grow, grow).reverse(),
     ];
   g.fillStyle(MOONLIT.ink, alpha).fillPoints(moon(2, r * 0.62), true);
-  g.fillStyle(mixColour(MOONLIT.cream, color, 0.2), alpha).fillPoints(
+  g.fillStyle(mixColour(MOONLIT.cream, color, 0.1), alpha).fillPoints(
     moon(0, r * 0.62),
     true,
   );
@@ -97,8 +97,8 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
   const fx = fxFor(scene),
     r = a.radius,
     seed = hash(x * 3 + y) * 50,
-    ground = mixColour(MOONLIT.cream, color, 0.22),
-    shade = mixColour(MOONLIT.rose, color, 0.45);
+    ground = mixColour(MOONLIT.cream, color, 0.11),
+    shade = mixColour(MOONLIT.rose, color, 0.5);
   shot(LANDED * 1000, (k) => {
     const t = k * LANDED,
       out = fx.reduced ? 1 : ease(smoothstep(-0.03, 0.12, t)),
