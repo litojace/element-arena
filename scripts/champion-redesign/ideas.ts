@@ -17,4 +17,7 @@ export const IDEAS: Partial<Record<CharacterId, string>> = {
   lumoth: "A lampshade of wings, with the light inside.",
   mystowl: "An eclipse that looks back.",
   duskveil: "The lantern is the only thing that is really there.",
+  tidefin: "A river runs over it, crown to tail, and stands up as a wave.",
+  halcyra: "An arrow that grew wings.",
+  shadopus: "A drop of ink, at the moment it lands.",
 };

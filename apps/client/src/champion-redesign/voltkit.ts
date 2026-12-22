@@ -59,15 +59,15 @@ const bolt = (t: Tones, d: string, width = 3) =>
 // ----------------------------------------------------------------------- Kite
 /** One sail on the viewer's right: taut ribs, the edge drawn in between. */
 const SAIL =
-  "M110 116Q146 118 170 101Q176 102 175 109Q169 122 174 134Q167 145 166 158Q152 154 141 163Q127 157 110 162Z";
+  "M122 116Q146 118 170 101Q176 102 175 109Q169 122 174 134Q167 143 166 154Q152 150 141 159Q131 153 122 157Z";
 const HEM =
-  "M175 107Q169 122 174 134Q167 145 166 158Q152 154 141 163Q127 157 110 162";
+  "M175 107Q169 122 174 134Q167 143 166 154Q152 150 141 159Q131 153 122 157";
 /**
  * From behind it hangs from the flank, open along the spine: the back of a
  * garment shows between the two.
  */
 const SAIL_BEHIND =
-  "M121 117Q148 116 170 101Q176 102 175 109Q169 122 174 134Q167 145 166 158Q152 154 141 163Q133 159 122 161Q125 140 121 117Z";
+  "M121 117Q148 116 170 101Q176 102 175 109Q169 122 174 134Q167 143 166 154Q152 150 141 159Q133 155 122 157Q125 138 121 117Z";
 function sail(k: Kit, t: Tones, out: number, back = false) {
   const at = sided(out);
   const X = (x: number) => (out > 0 ? x : 200 - x);
@@ -84,7 +84,7 @@ function sail(k: Kit, t: Tones, out: number, back = false) {
       ],
     ),
     line(
-      at("M118 120Q148 130 174 134M116 124Q136 142 141 163"),
+      at("M118 120Q148 130 174 134M116 124Q136 140 141 159"),
       t.shade,
       1.6,
       0.4,
@@ -96,7 +96,7 @@ function sail(k: Kit, t: Tones, out: number, back = false) {
 /** The near sail from the side: both arms flung back, the skin trailing. */
 const sideSail = (k: Kit, t: Tones) =>
   k.form(
-    "M98 117Q134 120 162 101Q168 103 167 109Q161 123 166 136Q158 147 156 160Q142 156 131 165Q118 159 104 164Z",
+    "M109 117Q138 120 162 101Q168 103 167 109Q161 123 166 136Q158 145 156 156Q142 152 131 161Q120 155 109 159Z",
     k.linear(
       "sail",
       [100, 116, 164, 160],
@@ -107,13 +107,13 @@ const sideSail = (k: Kit, t: Tones) =>
       ],
     ),
     line(
-      "M108 122Q140 132 166 136M108 126Q126 144 131 165",
+      "M108 122Q140 132 166 136M108 126Q126 142 131 161",
       t.shade,
       1.6,
       0.4,
     ) +
       line(
-        "M167 107Q161 123 166 136Q158 147 156 160Q142 156 131 165Q118 159 104 164",
+        "M167 107Q161 123 166 136Q158 145 156 156Q142 152 131 161Q120 155 109 159",
         t.p.mid,
         9,
       ) +

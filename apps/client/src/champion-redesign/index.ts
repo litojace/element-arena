@@ -7,6 +7,12 @@ import { pyrandaRedesign } from "./pyranda";
 import { astrabunRedesign } from "./astrabun";
 import { mosslothRedesign } from "./mossloth";
 import { pangroveRedesign } from "./pangrove";
+import { duskveilRedesign } from "./duskveil";
+import { lumothRedesign } from "./lumoth";
+import { mystowlRedesign } from "./mystowl";
+import { halcyraRedesign } from "./halcyra";
+import { shadopusRedesign } from "./shadopus";
+import { tidefinRedesign } from "./tidefin";
 import type { Redesign } from "./registry";
 import { sunbaraRedesign } from "./sunbara";
 import { terradonRedesign } from "./terradon";
@@ -24,6 +30,12 @@ export const REDESIGNS: Partial<Record<CharacterId, Redesign>> = {
   glacelle: glacelleRedesign,
   sunbara: sunbaraRedesign,
   wombolder: wombolderRedesign,
+  halcyra: halcyraRedesign,
+  shadopus: shadopusRedesign,
+  tidefin: tidefinRedesign,
+  duskveil: duskveilRedesign,
+  lumoth: lumothRedesign,
+  mystowl: mystowlRedesign,
   astrabun: astrabunRedesign,
   mossloth: mosslothRedesign,
   pangrove: pangroveRedesign,
