@@ -37,7 +37,12 @@ const DO: Partial<Record<Locale, string>> = {
   ja: "ド",
 };
 
-async function openTussle(page: Page, size: (typeof SIZES)[number]) {
+/** `lastPage`: panel 17's page made ready behind it, as its stage will. */
+async function openTussle(
+  page: Page,
+  size: (typeof SIZES)[number],
+  lastPage = false,
+) {
   await page.addInitScript(
     (id) => localStorage.setItem("ea-locale", id),
     size.lang,
@@ -57,12 +62,13 @@ async function openTussle(page: Page, size: (typeof SIZES)[number]) {
   await createRoom(page);
   await pushUntilBattle(page);
   if ("island" in size) await setInsets(page, ISLAND);
-  await page.evaluate(async () => {
+  await page.evaluate(async (lastPage) => {
     const w = window as any;
-    const { createFloorDemo } = await import("/story-floor-demo.ts");
-    w.__floor = createFloorDemo((w.__raidArena?.serial ?? 0) + 1000);
+    const demo = await import("/story-floor-demo.ts");
+    if (lastPage) await demo.prepareLastPage("voltkit");
+    w.__floor = demo.createFloorDemo((w.__raidArena?.serial ?? 0) + 1000);
     w.__floor.snapshot();
-  });
+  }, lastPage);
   return errors;
 }
 const step = (page: Page) =>
@@ -85,6 +91,15 @@ async function runTo(page: Page, wanted: string, more = 0) {
   expect(await step(page)).toBe(wanted);
   await page.waitForTimeout(400);
 }
+/** Let the room run by itself, taking the game's own input. */
+const playLive = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as any;
+    w.__emit = (event: string, data: any) => {
+      if (event === "input") w.__floor.arena.submit(w.__floor.me, data);
+    };
+    w.__stopPlay = w.__floor.play();
+  });
 /** What the room has made and fetched so far: none of it in the fight. */
 const made = (page: Page) =>
   page.evaluate(() => ({
@@ -156,13 +171,7 @@ for (const size of SIZES)
       expect(lit[0].size).toBeGreaterThanOrEqual(44);
 
       // A real press, through the game's own input, sounds it.
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__emit = (event: string, data: any) => {
-          if (event === "input") w.__floor.arena.submit(w.__floor.me, data);
-        };
-        w.__stopPlay = w.__floor.play();
-      });
+      await playLive(page);
       if (size.phone)
         await page.locator(".touch-buttons button.touch-ultimate").tap();
       else await page.keyboard.press("f");
@@ -173,6 +182,44 @@ for (const size of SIZES)
       expect(await made(page)).toEqual(before);
       await page.evaluate(() => (window as any).__stopPlay());
       await expectMarksWhole(page, `First Tussle ${size.name}`);
+      expect(errors).toEqual([]);
+    });
+  });
+
+/*
+ * With panel 17's page ready, that press opens it: out of the light where
+ * the two touch, and never a page turned by the same finger.
+ */
+for (const reducedMotion of ["no-preference", "reduce"] as const)
+  test.describe(`into its page, motion ${reducedMotion}`, () => {
+    test.use({
+      viewport: { width: 844, height: 390 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    test("the press opens panel 17, once", async ({ page }, info) => {
+      await page.emulateMedia({ reducedMotion });
+      const size = { ...SIZES[0], width: 844, height: 390 } as never;
+      const errors = await openTussle(page, size, true);
+      const comic = page.locator(".story-comic");
+      await runTo(page, "bonk", 0.6);
+      await expect(comic).toHaveCount(0);
+      await playLive(page);
+      const button = page.locator(".touch-buttons button.touch-ultimate");
+      const box = (await button.boundingBox())!;
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.touchscreen.tap(x, y);
+      // The same finger, again: the light takes it.
+      await page.touchscreen.tap(x, y);
+      await expect(comic).toBeVisible();
+      await expect(page.locator(".touch-light")).toHaveCount(0);
+      // Its own lettering, in the player's language, and not the room's.
+      await expect(comic.locator(".sc-sound.is-sung")).toHaveText("ĐÔ!");
+      await expect(page.locator(".story-word.is-note")).toHaveCount(0);
+      await expect(comic.locator(".sc-panel.is-shown")).toHaveCount(1);
+      await page.waitForTimeout(600);
+      await snap(page, info, `tussle-page-${reducedMotion}`);
+      await expectMarksWhole(page, "the last note's page");
       expect(errors).toEqual([]);
     });
   });

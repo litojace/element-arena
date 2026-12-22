@@ -163,12 +163,21 @@ describe("Fawnfare's coat turning", () => {
       const tuned = placeFawn("tuned", facing, pose).pieces;
       const atlas = {} as FawnAtlas;
       const drawn: Drawn[] = old.map((piece) => ({ piece, atlas, alpha: 1 }));
-      layCoat(drawn, { pieces: tuned, atlas, alpha: 0.5 });
+      layCoat(drawn, { pieces: tuned, atlas, alpha: 0.5, mix: 0.4 });
       expect(drawn).toHaveLength(old.length + tuned.length);
       const parts = new Set(old.map((p) => p.part));
       drawn.forEach((d, i) => {
         if (d.alpha === 0.5 && parts.has(d.piece.part))
           expect(drawn[i - 1].piece.part, facing).toBe(d.piece.part);
+      });
+      // Each pair on one joint: a turning face never has two noses.
+      drawn.forEach(({ piece, alpha }, i) => {
+        if (alpha !== 0.5 || !parts.has(piece.part)) return;
+        const under = drawn[i - 1].piece;
+        const where = `${facing} ${piece.part}`;
+        expect(piece.x, where).toBeCloseTo(under.x);
+        expect(piece.y, where).toBeCloseTo(under.y);
+        expect(piece.rot, where).toBeCloseTo(under.rot);
       });
     }
   });

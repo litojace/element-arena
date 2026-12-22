@@ -8,9 +8,10 @@
 // Behaviour (the escort, the First Tussle) is the story's step c; this is
 // only the creature: its looks, its four poses, its three views.
 import type Phaser from "phaser";
-import type { Stage } from "./anatomy";
+import { HOOF_Y, type Stage } from "./anatomy";
 import { readyAtlas, type FawnAtlas } from "./atlas";
 import type { Expression } from "./face";
+import { jointOf } from "./joints";
 import { drawnView, placeFawn, type Facing, type Placement } from "./placement";
 import { mixPose } from "./pose-mix";
 import { fawnPose, type FawnMove } from "./poses";
@@ -32,7 +33,7 @@ export interface FawnLook {
   from?: { move: FawnMove; t: number; mix: number };
   /**
    * Its coat turning into another stage's, `mix` of the way (0–1): each
-   * new piece fades in on its own old one, under the pieces nearer you, and
+   * new piece fades in on its own old one, both on the same joints, under the pieces nearer you, and
    * the old ones go once they are covered, so nothing is seen through it.
    * Kept as it was if the other stage's atlas isn't painted.
    */
@@ -102,6 +103,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
       pieces: placeFawn(turning.to, o.facing, pose).pieces.filter(shown),
       atlas: next,
       alpha: incoming,
+      mix: turning.mix,
     });
   }
   const unit = ART_UNIT * (o.scale ?? 1);
@@ -163,22 +165,52 @@ export const coatLight = (mix: number) => ({
 });
 
 /**
- * Lay the next coat's pieces over the old ones, each right above its own;
- * a piece only the next coat has goes above the one before it.
+ * Lay the next coat's pieces over the old ones, each right above its own
+ * and on the same joints (`mix` of the way between the two coats'), so a
+ * turning face is one face; a piece only the next coat has goes above the
+ * one before it.
  */
 export function layCoat(
   drawn: Drawn[],
-  next: { pieces: Placement[]; atlas: FawnAtlas; alpha: number },
+  next: { pieces: Placement[]; atlas: FawnAtlas; alpha: number; mix: number },
 ) {
   let above = 0;
-  for (const piece of next.pieces) {
+  for (let piece of next.pieces) {
     const own = drawn.findIndex(
       (d, i) => i >= above && d.piece.part === piece.part,
     );
-    if (own >= 0) above = own + 1;
+    if (own >= 0) {
+      const old = drawn[own].piece;
+      drawn[own].piece = movedOnto(old, piece, next.mix);
+      piece = movedOnto(piece, old, 1 - next.mix);
+      above = own + 1;
+    }
     drawn.splice(above, 0, { piece, atlas: next.atlas, alpha: next.alpha });
     above++;
   }
+}
+
+/** Where a leg's hoof ends up. */
+const hoofAt = (p: Placement) =>
+  p.y + Math.cos(p.rot) * (HOOF_Y - p.pivot[1]) * p.sy;
+
+/**
+ * A piece moved `k` of the way onto the other coat's joint. A leg standing
+ * on the ground in both stretches instead, so its hoof stays there.
+ */
+function movedOnto(piece: Placement, other: Placement, k: number): Placement {
+  const lerp = (a: number, b: number) => a + (b - a) * k;
+  const moved = {
+    ...piece,
+    x: lerp(piece.x, other.x),
+    y: lerp(piece.y, other.y),
+    rot: lerp(piece.rot, other.rot),
+  };
+  const stands =
+    jointOf(piece.part) === "leg" &&
+    Math.abs(hoofAt(piece) - hoofAt(other)) < 0.5;
+  if (stands) moved.sy *= (hoofAt(piece) - moved.y) / (hoofAt(moved) - moved.y);
+  return moved;
 }
 
 function createRig(g: Phaser.GameObjects.Graphics): Rig {
