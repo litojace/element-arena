@@ -26,3 +26,8 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 
 - `16-pages-667/` and `17-pages-844/`: all 68 pictures of the 16 comics at 667x375 and 844x390. The name says the comic's place in the story, the comic and the page: `11-askWhy-2.webp`. A page with two panels is there once for each step.
 - `18-pages-sheets/`: the same pictures ten to a sheet, in story order (left to right, top to bottom), cut close to the panel: `667-1` to `667-7`, `844-1` to `844-7`. Quickest to read through.
+
+22 Dec, LEAD's fixes to the pages (branch claude/story-ch1-panels at 1e5b388d). The changed pages are replaced in `16-pages-667/` and `17-pages-844/`; the sheets in `18-pages-sheets/` still show the pages before.
+
+- `19-changed/`: each changed page at 667x375, before (left) and after (right). Acorn 1 and 2 are new scenes (on the road by the well; over the rim of the dry well). Sir Prickle stands on its feet, Mayor Plod's shadow reaches all four of its feet, "you" has a shadow on Plan B 2, and the rock stays on the road on the opening's page 2.
+- `19-changed/strips/`: five comics in motion, a frame every 0.2 s, left to right, top to bottom (844x390, English; Mayor Plod's shadow is the older one there).
