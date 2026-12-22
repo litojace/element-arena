@@ -198,6 +198,7 @@ export const CHAPTER_6_CANYON: Comic = {
               who: "lumiwick",
               pose: "idle",
               mood: "happy",
+              edged: true,
               noShadow: true,
               beats: [{ at: 2700, pose: "basic" }],
               spot: { x: 86, bottom: 53, height: 12 },

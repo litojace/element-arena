@@ -32,7 +32,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              has: { picture: "festival-bowl", x: -8, up: 64, width: 40 },
+              has: { picture: "festival-bowl", x: -8, up: 56, width: 40 },
               moods: [{ at: 3800, mood: "hurt" }],
               spot: { x: 32, bottom: 18, height: 27 },
             },

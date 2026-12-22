@@ -231,7 +231,18 @@ export class ComicRigGame {
   /** Every pose's still picture, by its key. */
   paintStills(): Map<string, PaintedPose> {
     const own = this.paint(this.ownLooks, OWN_LOOK_ZOOM);
-    const stills = this.paint(this.unique, this.zoom);
+    // One look's figures share its art, and an edge is in the art: those
+    // with one are painted after the rest, in frames of their own.
+    const stills = new Map([
+      ...this.paint(
+        this.unique.filter((o) => !o.edged),
+        this.zoom,
+      ),
+      ...this.paint(
+        this.unique.filter((o) => o.edged),
+        this.zoom,
+      ),
+    ]);
     for (const o of this.unique)
       if (o.skin)
         stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
@@ -257,6 +268,9 @@ export class ComicRigGame {
     game.scale.resize(width * zoom, height * zoom);
     scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     const rigs = unique.map((o, i) => this.rig(o, i));
+    unique.forEach((o, i) => {
+      if (o.edged) for (const part of rigs[i].parts ?? []) part.setShare(1);
+    });
     let last = 0;
     unique.forEach((o, i) => {
       const { x, y, left, top } = cells[i];

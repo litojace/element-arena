@@ -1,8 +1,8 @@
 /**
  * What people hand each other in chapter 6, seen from close by: Auntie
  * Ladle's first bowl of soup, a roasted chestnut, and the
- * oldest lantern on the Wish Wall. Held in a paw, so none throws a shade on
- * the ground.
+ * oldest lantern on the Wish Wall. The bowl and the stood lantern bring the
+ * shade where they touch what they stand on.
  */
 import {
   bloom,
@@ -26,10 +26,11 @@ import {
   PEAKS,
   ROOFS,
   aired,
+  peaksShade,
   type PeaksLight,
 } from "./peaks-light";
 import { flameWithin } from "./lantern-flame";
-import { paperLantern } from "./peaks-props";
+import { paperLantern, standingLantern } from "./peaks-props";
 import type { ScenerySet } from "./scene-picture";
 
 /** The light on a round thing, `u` across it (-1 west, 1 east). */
@@ -57,7 +58,7 @@ function glint(
 
 // ── the bowl ──
 
-const BOWL = { w: 300, h: 190 } as const;
+const BOWL = { w: 300, h: 200 } as const;
 const BROTH = hex("#c8742c");
 const BROTH_LIT = hex("#efb055");
 const HERB = hex("#6f8a3a");
@@ -130,6 +131,17 @@ function bowl(c: Ctx, light: PeaksLight) {
     for (let y = foot - 12; y >= rim; y -= 3) pts.push([x + half(y), y]);
     trace(c, pts);
   };
+  // Its shade on what it stands on, close in.
+  peaksShade(
+    c,
+    (g) => {
+      g.beginPath();
+      g.ellipse(x + 7, foot + 11, 62, 11, 0, 0, Math.PI * 2);
+      g.fill();
+    },
+    0.75,
+    4,
+  );
   // The ring it stands on.
   c.beginPath();
   c.moveTo(x - 50, foot - 14);
@@ -402,19 +414,11 @@ function roasted(c: Ctx, light: PeaksLight) {
 
 const OLD = { w: 220, h: 300 } as const;
 /**
- * The oldest on the wall, made by small paws: the others' shape, smaller,
- * a little crooked, its paper gone brown, patched, its cord mended.
+ * The oldest on the wall, made by small paws: the others' shape, smaller, its
+ * paper gone brown, and patched. Hung from (x, y), as paperLantern is.
  */
-function oldLantern(c: Ctx, light: PeaksLight, lit: boolean) {
-  const x = OLD.w / 2,
-    y = 26,
-    s = 222;
-  if (lit) bloom(c, x, 160, 106, 134, PEAKS.lava, 0.45);
-  c.save();
-  c.translate(x, y);
-  c.rotate(-0.045);
-  c.translate(-x, -y);
-  paperLantern(c, x, y, s, 901, { ...light, sun: PEAKS.paperShade });
+const oldPaper: typeof paperLantern = (c, x, y, s, seed, light) => {
+  paperLantern(c, x, y, s, seed, { ...light, sun: PEAKS.paperShade });
   // Years of weather: brown from the top and the foot in.
   c.save();
   c.globalCompositeOperation = "source-atop";
@@ -478,8 +482,11 @@ function oldLantern(c: Ctx, light: PeaksLight, lit: boolean) {
       ink(c, 2, 0.8);
     }
   });
-  // The cord broke once: a knot, its two ends sticking out.
-  const ky = y + s * 0.07;
+};
+const OLD_SEED = 901;
+
+/** Its cord broke once: a knot, its two ends sticking out. */
+function mendedCord(c: Ctx, x: number, ky: number, light: PeaksLight) {
   for (const e of [-1, 1]) {
     c.beginPath();
     c.moveTo(x, ky);
@@ -495,7 +502,44 @@ function oldLantern(c: Ctx, light: PeaksLight, lit: boolean) {
   c.fillStyle = css(aired(light, PEAKS.cord, 0.2));
   c.fill();
   ink(c, 1.8, 0.85);
-  if (lit) flameWithin(c, x);
+}
+
+/** Up in the night: lit, and a little crooked. */
+function oldLanternLit(c: Ctx, light: PeaksLight) {
+  const x = OLD.w / 2,
+    y = 26,
+    s = 222;
+  bloom(c, x, 160, 106, 134, PEAKS.lava, 0.45);
+  c.save();
+  c.translate(x, y);
+  c.rotate(-0.045);
+  c.translate(-x, -y);
+  oldPaper(c, x, y, s, OLD_SEED, light);
+  mendedCord(c, x, y + s * 0.07, light);
+  flameWithin(c, x);
+  c.restore();
+}
+
+/** Near the size it is shown: shrunk far, its thin outline would break up. */
+const OLD_STOOD = { w: 160, h: 204 } as const;
+/** Taken down: stood on the ground, its shade under it and to the east. */
+function oldLanternStood(c: Ctx, light: PeaksLight) {
+  const x = OLD_STOOD.w / 2,
+    foot = 170,
+    s = 150;
+  standingLantern(c, x, foot, s, OLD_SEED, light, oldPaper);
+  c.save();
+  c.globalCompositeOperation = "destination-over";
+  peaksShade(
+    c,
+    (g) => {
+      g.beginPath();
+      g.ellipse(x + 9, foot - 1, 45, 7, 0, 0, Math.PI * 2);
+      g.fill();
+    },
+    0.7,
+    3,
+  );
   c.restore();
 }
 
@@ -505,13 +549,13 @@ export const FESTIVAL_GIFTS_SET = {
     "festival-bowl": { ...BOWL, paint: (c) => bowl(c, DUSK) },
     "festival-chestnut": { ...NUT, paint: (c) => wholeNut(c, DUSK) },
     "festival-chestnut-roasted": { ...NUT, paint: (c) => roasted(c, DUSK) },
-    "festival-lantern-old": {
-      ...OLD,
-      paint: (c) => oldLantern(c, DAWN, false),
+    "festival-lantern-old-stood": {
+      ...OLD_STOOD,
+      paint: (c) => oldLanternStood(c, DAWN),
     },
     "festival-lantern-old-lit": {
       ...OLD,
-      paint: (c) => oldLantern(c, NIGHT, true),
+      paint: (c) => oldLanternLit(c, NIGHT),
     },
   },
 } satisfies ScenerySet;

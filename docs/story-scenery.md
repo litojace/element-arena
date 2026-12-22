@@ -107,7 +107,7 @@ the place when the story lights it (docs/scenery-style.md, 3).
 | `hearthhollow-storm`, `-fork-gold`, `-fork-blue`  | 2880 × 720            | the storm on the horizon; its two forks apart, each struck when the panel says                         |
 | `canyon-far`, `-mid`; `canyon-rock`               | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
 | `wish-wall-dawn`, `-night` (`-far` each)          | 2880 × 720            | the Wish Wall in two lights                                                                            |
-| `wish-wall-lantern`; `-chair`, `-chair-near`      | 340 × 620; 446 × 460  | a near lantern; Granny Maple's chair in two, so she sits between them                                  |
+| `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
 | `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
 | `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
 | `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |

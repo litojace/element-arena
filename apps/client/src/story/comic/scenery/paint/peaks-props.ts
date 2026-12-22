@@ -402,6 +402,45 @@ export function paperLantern(
   c.stroke();
 }
 
+/**
+ * One lantern stood on its foot, its cord slack over its shoulder; `paint`
+ * draws it as if it hung.
+ */
+export function standingLantern(
+  c: Ctx,
+  x: number,
+  foot: number,
+  s: number,
+  seed: number,
+  light: PeaksLight,
+  paint: typeof paperLantern = paperLantern,
+) {
+  // Its body's foot, less the tassel, which lies out on the board.
+  const y = foot - s * 0.915;
+  c.save();
+  c.beginPath();
+  c.rect(x - s, y + s * 0.12, s * 2, s * 0.8);
+  c.clip();
+  paint(c, x, y, s, seed, light);
+  c.restore();
+  const e = hash01(seed, 9) < 0.5 ? -1 : 1;
+  c.beginPath();
+  c.moveTo(x, y + s * 0.13);
+  c.bezierCurveTo(
+    x + e * s * 0.06,
+    y - s * 0.02,
+    x + e * s * 0.26,
+    y + s * 0.02,
+    x + e * s * 0.33,
+    y + s * 0.3,
+  );
+  c.lineCap = "round";
+  ink(c, 2.6, 0.8);
+  c.lineWidth = pen(1.5);
+  c.strokeStyle = css(aired(light, PEAKS.cord, 0.2));
+  c.stroke();
+}
+
 /** The cold offering urn by the road, a web across its mouth. */
 export const URN_SIZE = { w: 420, h: 900 } as const;
 /** The urn is drawn large and set down at this size, its post off the foot. */

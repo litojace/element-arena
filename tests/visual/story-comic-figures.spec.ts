@@ -129,10 +129,59 @@ for (const [name, comic, before] of [
     await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
     await expect(page.locator(".sc-live")).toHaveCount(0);
     const stills = page.locator(".sc-panel.is-playing .sc-actor");
-    await expect(stills).toHaveCount(4);
+    await expect(stills).toHaveCount(SMALL.pages[0].panels[0].actors.length);
     for (const still of await stills.all()) await expect(still).toBeVisible();
     await context.close();
   });
+
+// Far up in an orange sky its orange arms were lost (22 Dec): there it has a
+// dark edge, and phones that show only the stills have it too.
+const FAR_OFF: Comic = {
+  ...SMALL,
+  id: "test.far-off",
+  pages: [
+    {
+      id: "sky",
+      panels: [
+        {
+          ...SMALL.pages[0].panels[0],
+          actors: [undefined, true as const].map((edged, i) => ({
+            who: "lumiwick",
+            pose: "idle",
+            edged,
+            spot: { x: 30 + 40 * i, bottom: 50, height: 12 },
+          })),
+        },
+      ],
+    },
+  ],
+};
+test("a far Lumiwick's still has a dark edge if it asks for one", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    FAR_OFF,
+    "en",
+    { width: 667, height: 375, phone: true },
+    { before: () => localStorage.setItem("ea-graphics", "low") },
+  );
+  const stills = page.locator(".sc-panel.is-playing .sc-actor");
+  await expect(stills).toHaveCount(2);
+  const [plain, edged] = await stills.evaluateAll((all) =>
+    (all as HTMLCanvasElement[]).map((still) => {
+      const { data } = still
+        .getContext("2d")!
+        .getImageData(0, 0, still.width, still.height);
+      let dark = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i + 3] > 200 && data[i] < 110 && data[i + 1] < 60) dark++;
+      return dark;
+    }),
+  );
+  expect(edged).toBeGreaterThan(plain * 2);
+  await context.close();
+});
 
 // A canvas past 4096 × 4096 px draws nothing on an iPhone with an older iOS:
 // the chapter's biggest cast (nine poses) would open with nobody in it.

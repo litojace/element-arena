@@ -30,6 +30,8 @@ export interface PoseOrder {
   emptyHands?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
+  /** In a dark edge (ComicActor.edged). */
+  edged?: true;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** What it has with it (ComicActor.has). */
@@ -64,6 +66,7 @@ export const poseKey = (p: PoseOrder) =>
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
     p.light ?? "",
+    p.edged ? "edged" : "",
     p.crest ?? "",
     p.mood ?? "",
     p.has ? JSON.stringify(p.has) : "",

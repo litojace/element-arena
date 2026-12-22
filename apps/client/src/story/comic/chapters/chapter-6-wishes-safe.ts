@@ -2,7 +2,13 @@
  * Chapter 6 after its first side stage (S1): the lanterns are down and safe,
  * and Granny Maple finds the oldest wish. Its last comic says whose it is.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicProp } from "../comic-types";
+
+/** The oldest wish, stood on the ground before Granny Maple. */
+const THE_OLDEST: ComicProp = {
+  picture: "festival-lantern-old-stood",
+  spot: { x: 33, bottom: 11, height: 18 },
+};
 
 export const CHAPTER_6_WISHES_SAFE: Comic = {
   id: "ch6.wishesSafe",
@@ -24,6 +30,7 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
             to: { x: 3, y: -2, zoom: 1.1 },
             ms: 4600,
           },
+          props: [THE_OLDEST],
           actors: [
             {
               who: "maple",
@@ -31,12 +38,6 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
               facing: "left",
               mood: "happy",
               moods: [{ at: 2300, mood: "focus" }],
-              has: {
-                picture: "festival-lantern-old",
-                x: -34,
-                up: 34,
-                width: 34,
-              },
               spot: { x: 40, bottom: 15, height: 31 },
             },
             {
@@ -82,18 +83,13 @@ export const CHAPTER_6_WISHES_SAFE: Comic = {
             to: { x: 8, y: -5, zoom: 1.3 },
             ms: 3600,
           },
+          props: [THE_OLDEST],
           actors: [
             {
               who: "maple",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              has: {
-                picture: "festival-lantern-old",
-                x: -34,
-                up: 34,
-                width: 34,
-              },
               spot: { x: 40, bottom: 15, height: 31 },
             },
           ],

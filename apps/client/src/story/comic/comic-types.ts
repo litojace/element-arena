@@ -90,6 +90,11 @@ export interface ComicActor {
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /**
+   * Far off and small: a dark edge round it, so it isn't lost in a sky of
+   * its own colours. Lumiwick only (cast/lumiwick-rig.ts).
+   */
+  edged?: true;
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;

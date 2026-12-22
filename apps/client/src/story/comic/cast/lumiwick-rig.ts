@@ -5,7 +5,11 @@
  */
 import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
-import { drawFramesAtShare } from "../../../animation/shrunk-atlas";
+import { CHAMPION_OUTLINE } from "../../../art-outline";
+import {
+  drawFramesAtShare,
+  type FrameEdge,
+} from "../../../animation/shrunk-atlas";
 import { lumiwickPieces } from "../../../boss-lumiwick-paint";
 import {
   LUMI_ATLAS,
@@ -49,19 +53,34 @@ const piecesByDetail = () => {
   return names;
 };
 
+/** What has an edge when it is far off: its shape, not its face or its light. */
+const HAS_EDGE = /^(body|arm|curl)_/;
+/** Its paper's own brown, deepened: a champion's outline in width. */
+const edgeAt = (q: number): FrameEdge => ({
+  color: "#4a1608",
+  width: (CHAMPION_OUTLINE / SIZE) * q,
+});
+
 /** What it is drawn from: its atlas, in one part a level of detail. */
-const partsIn = (scene: Phaser.Scene): RigPart[] =>
-  [...piecesByDetail()].map(([q, names]) => ({
-    key: `${LUMI_ATLAS}@${q}`,
-    painted: q / SIZE,
-    setShare: (share) =>
-      drawFramesAtShare(scene.textures.get(LUMI_ATLAS), names, share),
-  }));
+const partsIn = (scene: Phaser.Scene, isEdged = false): RigPart[] =>
+  [...piecesByDetail()].map(([q, names]) => {
+    const edge = isEdged ? names.filter((n) => HAS_EDGE.test(n)) : [];
+    const plain = names.filter((n) => !edge.includes(n));
+    return {
+      key: `${LUMI_ATLAS}@${q}`,
+      painted: q / SIZE,
+      setShare(share) {
+        const atlas = scene.textures.get(LUMI_ATLAS);
+        drawFramesAtShare(atlas, plain, share);
+        drawFramesAtShare(atlas, edge, share, edgeAt(q));
+      },
+    };
+  });
 
 /** Paint its atlas, then make rigs of it. */
 export async function prepareLumiwick(): Promise<RigMaker> {
   prepaintLumiwick();
-  return (scene, depth): ComicRig => {
+  return (scene, depth, { edged }): ComicRig => {
     prewarmLumiwick(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const moves = new TriggeredMove();
@@ -70,7 +89,7 @@ export async function prepareLumiwick(): Promise<RigMaker> {
       before: AnimationState = "idle",
       since = 0;
     return {
-      parts: partsIn(scene),
+      parts: partsIn(scene, edged),
       trigger: (move, now, ms) => moves.play(move, now, ms),
       render({ order, held, mood }, x, y, now, scale, alpha) {
         if (held !== holds) {

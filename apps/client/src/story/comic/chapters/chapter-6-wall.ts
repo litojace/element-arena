@@ -14,6 +14,7 @@ const LUMIWICK_UP_THERE: ComicActor = {
   who: "lumiwick",
   pose: "idle",
   mood: "happy",
+  edged: true,
   noShadow: true,
   spot: { x: 87, bottom: 55, height: 14 },
 };
@@ -277,20 +278,13 @@ export const CHAPTER_6_WALL: Comic = {
             to: { x: 0, y: 9, zoom: 1.2 },
             ms: 4600,
           },
-          props: [
-            {
-              picture: "wish-wall-lantern",
-              spot: { x: 87, bottom: 14, height: 88 },
-              front: true,
-              motion: { kind: "swing", at: 1200 },
-            },
-          ],
           actors: [
             {
               who: "lumiwick",
               pose: "idle",
               mood: "focus",
               light: 0.4,
+              edged: true,
               noShadow: true,
               spot: { x: 71, bottom: 74, height: 9 },
             },
@@ -468,6 +462,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               mood: "focus",
               light: 0.4,
+              edged: true,
               noShadow: true,
               spot: { x: 94, bottom: 80, height: 8 },
             },

@@ -17,6 +17,7 @@ class FakeCanvas {
     return {
       drawImage: (image: unknown, ...at: number[]) =>
         this.drawn.push({ image, at }),
+      fillRect: () => {},
     };
   }
 }
@@ -35,6 +36,8 @@ const frame = (
   cutWidth: w,
   cutHeight: h,
   realWidth: w,
+  x: 0,
+  y: 0,
   canvasData: { x, y, width: w, height: h },
 });
 const atlas = () => {
@@ -101,6 +104,30 @@ describe("an atlas's frames drawn small", () => {
     drawFramesAtShare(texture, ["body"], 0.5);
     const copy = pictureOf(frames.body) as FakeCanvas;
     expect([copy.width, copy.height]).toEqual([200, 100]);
+    expect(drawnSize(frames.body)).toEqual([400, 200]);
+  });
+
+  // Lumiwick far up in an orange sky lost its orange arms (22 Dec 2026).
+  it("draws a dark edge all round, and the piece where it was", () => {
+    const { texture, frames } = atlas();
+    const edge = { color: "#000", width: 8 };
+    drawFramesAtShare(texture, ["body"], 0.25, edge);
+    const { x, y } = frames.body;
+    const [w, h] = drawnSize(frames.body);
+    expect(-x, "room for the edge").toBeGreaterThanOrEqual(edge.width);
+    expect([x + w, y + h]).toEqual([400 - x, 200 - y]);
+    const copy = pictureOf(frames.body) as FakeCanvas;
+    const last = copy.drawn.at(-1)!;
+    expect(last.at, "the piece lies over its edge").toEqual([
+      -x * 0.25,
+      -y * 0.25,
+    ]);
+    const reach = copy.drawn.slice(0, -1).map(({ at }) => at[0] - last.at[0]);
+    expect(Math.min(...reach)).toBeCloseTo(-2);
+    expect(Math.max(...reach)).toBeCloseTo(2);
+
+    drawFramesAtShare(texture, ["body"], 0.25);
+    expect([frames.body.x, frames.body.y]).toEqual([0, 0]);
     expect(drawnSize(frames.body)).toEqual([400, 200]);
   });
 

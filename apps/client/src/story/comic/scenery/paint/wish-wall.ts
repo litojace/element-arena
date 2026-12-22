@@ -2,8 +2,8 @@
  * The Wish Wall (chapter 6, panels 7 and 7a): a cliff of basalt columns on
  * the peaks' east side, hung with a year of paper lanterns nobody has sent
  * up. Painted twice, by night and at first light; the lanterns are unlit in
- * both. The near lantern and Granny Maple's rocking chair are pictures of
- * their own (props), the chair's near arm apart so she sits in it.
+ * both. Granny Maple's rocking chair is a picture of its own (a prop), its
+ * near arm apart so she sits in it.
  */
 import { FRAME, HORIZON } from "../vale-frame";
 import {
@@ -269,14 +269,6 @@ function wall(c: Ctx, light: PeaksLight, hung = true) {
 
 // ── props ──
 
-/** One lantern close to the eye, its cord off the top of the panel. */
-const NEAR = { w: 340, h: 620 } as const;
-function nearLantern(c: Ctx, light: PeaksLight) {
-  const s = 380;
-  cord(c, [NEAR.w / 2, -10], [NEAR.w / 2, 160 + s * 0.16], 0, light, { w: 5 });
-  paperLantern(c, NEAR.w / 2, 160, s, 903, light);
-}
-
 const CHAIR = { w: 446, h: 460 } as const;
 /** A turned bar from a to b. */
 function bar(
@@ -441,7 +433,6 @@ export const WISH_WALL_SET = {
     "wish-wall-dawn-far": big((c) => far(c, DAWN), true),
     "wish-wall-dawn": big((c) => wall(c, DAWN)),
     "wish-wall-bare": big((c) => wall(c, DAWN, false)),
-    "wish-wall-lantern": { ...NEAR, paint: (c) => nearLantern(c, NIGHT) },
     "wish-wall-chair": { ...CHAIR, paint: (c) => chair(c, DAWN) },
     "wish-wall-chair-near": {
       ...CHAIR,

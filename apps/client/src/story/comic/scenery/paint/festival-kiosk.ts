@@ -25,7 +25,7 @@ import {
   peaksShade,
   type PeaksLight,
 } from "./peaks-light";
-import { paperLantern } from "./peaks-props";
+import { standingLantern } from "./peaks-props";
 import type { ScenerySet } from "./scene-picture";
 
 const KIOSK = { w: 900, h: 760 } as const;
@@ -90,42 +90,7 @@ function row(
     0.7,
     3,
   );
-  for (const l of at) standing(c, l.x, y, l.s, seed * 9 + l.i, light);
-}
-
-/** One lantern stood on its foot, its cord slack over its shoulder. */
-function standing(
-  c: Ctx,
-  x: number,
-  foot: number,
-  s: number,
-  seed: number,
-  light: PeaksLight,
-) {
-  // Its body's foot, less the tassel, which lies out on the board.
-  const y = foot - s * 0.915;
-  c.save();
-  c.beginPath();
-  c.rect(x - s, y + s * 0.12, s * 2, s * 0.8);
-  c.clip();
-  paperLantern(c, x, y, s, seed, light);
-  c.restore();
-  const e = hash01(seed, 9) < 0.5 ? -1 : 1;
-  c.beginPath();
-  c.moveTo(x, y + s * 0.13);
-  c.bezierCurveTo(
-    x + e * s * 0.06,
-    y - s * 0.02,
-    x + e * s * 0.26,
-    y + s * 0.02,
-    x + e * s * 0.33,
-    y + s * 0.3,
-  );
-  c.lineCap = "round";
-  ink(c, 2.6, 0.8);
-  c.lineWidth = pen(1.5);
-  c.strokeStyle = css(aired(light, PEAKS.cord, 0.2));
-  c.stroke();
+  for (const l of at) standingLantern(c, l.x, y, l.s, seed * 9 + l.i, light);
 }
 
 /** The counter: a plank front, a thick top, its shade on the ground. */

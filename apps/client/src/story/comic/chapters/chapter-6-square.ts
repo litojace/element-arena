@@ -140,7 +140,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              has: { picture: "festival-bowl", x: -8, up: 64, width: 40 },
+              has: { picture: "festival-bowl", x: -8, up: 56, width: 40 },
               spot: { x: 32, bottom: 17, height: 27 },
             },
             {
