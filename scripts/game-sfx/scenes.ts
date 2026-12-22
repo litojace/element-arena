@@ -128,7 +128,17 @@ function whole(battle: Battle, seed: number, seconds: number) {
     arena.bots.set("me", new BotBrain("me", "easy", seed));
   }
   const snaps: unknown[] = [];
+  // A long one is for counting sounds: nobody falls, so it never ends early,
+  // and "me" stays by the boss, where the blows land.
+  const long = seconds > SECONDS;
+  const full = arena.players.map((p: Fighter) => p.hp);
+  const me = arena.players.find((p: Fighter) => p.id === "me");
   while (snaps.length < seconds * RULES.tick) {
+    if (long) {
+      arena.players.forEach((p: Fighter, i: number) => (p.hp = full[i]));
+      const { x, y } = arena.boss();
+      Object.assign(me, { x: x - 170, y: y + 90, jumpUntil: 0, dashUntil: 0 });
+    }
     tick();
     snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
   }
@@ -156,18 +166,25 @@ function teams() {
   );
   return { snaps, meta: { mode: "teams", arena: arena.arenaId } };
 }
-function raid() {
+function raid(seconds = SECONDS) {
   const { snaps } = whole(
     { kind: "raid", boss: "grumblecrag", fighters: FIGHTERS },
     SEED,
-    SECONDS,
+    seconds,
   );
   return { snaps, meta: { mode: "raid", boss: "grumblecrag" } };
 }
 
 const [which, out] = process.argv.slice(2);
 const SEED = Number(process.env.SEED) || 1;
-const scenes = { fight, teams, raid, ...BOSS_SCENES };
+const scenes = {
+  fight,
+  teams,
+  raid: () => raid(),
+  // Not filmed: enough hits on you to judge them by (moments.ts).
+  "raid-long": () => raid(150),
+  ...BOSS_SCENES,
+};
 const make = scenes[which as keyof typeof scenes];
 if (!make || !out)
   throw new Error(`scenes.ts <${Object.keys(scenes).join("|")}> <out.json>`);
