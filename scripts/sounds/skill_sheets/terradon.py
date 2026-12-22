@@ -104,8 +104,8 @@ def make(cut):
     t = np.arange(int(n * SR)) / SR
     shake = 0.6 + 0.4 * np.sin(2 * np.pi * 7 * t) * np.sin(2 * np.pi * 0.8 * t + 1)
     low = mix(
-        (even(highpass(np.tile(earth, 2)[: len(t)], 220), 0.15, 0.85), 0, 0.6),
-        (tone(131, 131, n, 0, 1e6, "reed", (7, 0.05)), 0, 0.4),
+        (even(highpass(np.tile(earth, 2)[: len(t)], 320), 0.15, 0.85), 0, 0.6),
+        (tone(196, 196, n, 0, 1e6, "reed", (7, 0.05)), 0, 0.3),
         (noise(260, 620, n, 0, 1e6), 0, 0.3),
     )[: len(t)] * shake
     sheet.bed("quake-grumble", loop(low, 2.4, 0.6))
@@ -117,7 +117,7 @@ def make(cut):
         ))
     # Pebbles settle.
     sheet.once("quake-settle", mix(
-        (cut.load(SFX_2 + "sfx100v2_stones_03.ogg"), 0, 0.5),
+        (lowpass(cut.load(SFX_2 + "sfx100v2_stones_03.ogg"), 5000), 0, 0.5),
         (pebbles[4], 0.04, 0.4),
     ))
 

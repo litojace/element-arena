@@ -54,7 +54,7 @@ what it is.
 | Pangrove  | Leafy rustle, wood-block scales, digging       | two wood-block knocks           |
 | Mossloth  | A lazy "ptoo", sprouts, a slowing tick-tock    | slow third down                 |
 
-## Sounds in parts (a pilot, 22 Dec)
+## Sounds in parts (22 Dec)
 
 Owner, 22 Dec: every skill's sound should fit it, "including how long the
 skill lasts and how many times it fires in one use". What each skill does,
@@ -338,7 +338,101 @@ In crowded rounds of Expert bots, with the room the skills now make:
 | 2v2: Wombolder, Sunbara against Shadopus, Astrabun   | −37.7 dB       | −38.0 dB   | −3.3 dBFS | 164    | 0               | 0             | 5.4 MB  |
 | Free-for-all: Shadopus, Tidefin, Wombolder, Astrabun | −40.8 dB       | −42.3 dB   | −3.3 dBFS | 254    | 0               | 0             | 6.1 MB  |
 
-Eleven champions' files are 1.6 MB, so all 18 should come to about 2.7 MB.
+### The last seven, measured
+
+Measured the same way, on 22 Dec, with the same two gaps (no ear here, no
+phone). Clips are scheduled at most 6 ms after their snapshot; beds start
+7 to 18 ms after their skill and end 12 to 30 ms before it.
+
+#### Auralynx
+
+| Skill        | Sounds, seconds after the press                                                | Bed: starts, ends against its skill |
+| ------------ | ------------------------------------------------------------------------------ | ----------------------------------- |
+| Prism Jab    | jab 0.00                                                                       | –                                   |
+| Prism Shot   | shard-fling 0.00                                                               | –                                   |
+| Shatter Paw  | paw-smash 0.00                                                                 | –                                   |
+| Facet Guard  | guard-shing 0.00; guard-hum (bed) 0.00; guard-ring 0.50, 1.13; guard-fold 1.63 | +10 ms, -28 ms                      |
+| Crystal Cage | cage-rise 0.00; cage-gong 0.40; cage-ring (bed) 0.40; cage-break 2.93          | +12 ms, -27 ms                      |
+
+#### Lumoth
+
+| Skill         | Sounds, seconds after the press                                             | Bed: starts, ends against its skill |
+| ------------- | --------------------------------------------------------------------------- | ----------------------------------- |
+| Glint         | glint 0.00                                                                  | –                                   |
+| Wing Dust     | dust-flap 0.00                                                              | –                                   |
+| Eyespot Flash | eye-pwing 0.00                                                              | –                                   |
+| Kindle        | kindle-light 0.00; kindle-flutter (bed) 0.00; kindle-dim 5.03               | +13 ms, -30 ms                      |
+| Radiant Flare | flare-flutter 0.00; flare-open 0.37; flare-hum (bed) 0.37; flare-bloom 2.40 | +10 ms, -28 ms                      |
+
+#### Mystowl
+
+| Skill         | Sounds, seconds after the press                                                    | Bed: starts, ends against its skill |
+| ------------- | ---------------------------------------------------------------------------------- | ----------------------------------- |
+| Mind Dart     | dart 0.00                                                                          | –                                   |
+| Third-Eye Ray | ray-stare 0.00                                                                     | –                                   |
+| Hush          | hush-shh 0.00                                                                      | –                                   |
+| Wing Cloak    | cloak-fold 0.00; cloak-hum (bed) 0.00; cloak-tap 0.73, 1.40, 1.97; cloak-open 3.03 | +13 ms, -25 ms                      |
+| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57                                  | –                                   |
+
+#### Terradon
+
+| Skill          | Sounds, seconds after the press                                                                               | Bed: starts, ends against its skill |
+| -------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Boulder Swipe  | swipe 0.00                                                                                                    | –                                   |
+| Shell Ricochet | shell-shoot 0.00; shell-spin (bed) 0.00; shell-knock 0.23                                                     | +8 ms, -12 ms                       |
+| Shell Up       | tuck-clunk 0.00; tuck-snore (bed) 0.00; shell-bounce 0.73, 1.37; tuck-burst 1.53                              | +10 ms, -28 ms                      |
+| Aftershock     | quake-crack 0.00; quake-grumble (bed) 0.00; quake-shock 0.53, 1.03, 1.53, 2.03, 2.53, 3.03; quake-settle 3.03 | +15 ms, -28 ms                      |
+| Mountain Wake  | wake-rise 0.00; wake-trample 0.00, 1.03; wake-breath (bed) 0.00; wake-sit 4.03                                | +13 ms, -30 ms                      |
+
+#### Duskveil
+
+| Skill           | Sounds, seconds after the press                                                                                   | Bed: starts, ends against its skill |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Lantern Wisp    | wisp 0.00                                                                                                         | –                                   |
+| Shade Crawl     | crawl-whisper 0.00                                                                                                | –                                   |
+| Ghostfire       | ghostfire 0.00                                                                                                    | –                                   |
+| Haunted Lantern | lantern-hang 0.00; lantern-flame (bed) 0.00; lantern-wisp 0.43, 1.73, 3.03; lantern-out 4.03                      | +13 ms, -30 ms                      |
+| Wraith Hunt     | wraith-cold 0.00; wraith-wail 0.33; wraith-moan (bed) 0.33; wraith-swipe 1.67, 2.17, 2.67, 3.17; wraith-sigh 3.37 | +18 ms, -30 ms                      |
+
+#### Halcyra
+
+| Skill          | Sounds, seconds after the press    | Bed: starts, ends against its skill |
+| -------------- | ---------------------------------- | ----------------------------------- |
+| Aura Quill     | quill 0.00                         | –                                   |
+| Pinning Quill  | pin-thwip 0.00; pin-thwack 0.20    | –                                   |
+| Focus Shot     | focus-aim 0.00; focus-crack 0.43   | –                                   |
+| Halcyon Rewind | rewind 0.00                        | –                                   |
+| Skyline Lance  | lance-draw 0.00; lance-pierce 0.63 | –                                   |
+
+#### Pangrove
+
+| Skill          | Sounds, seconds after the press                                                      | Bed: starts, ends against its skill |
+| -------------- | ------------------------------------------------------------------------------------ | ----------------------------------- |
+| Scale Swipe    | scale 0.00                                                                           | –                                   |
+| Tongue Grapple | tongue-thwip 0.00                                                                    | –                                   |
+| Scale Shrapnel | shrapnel 0.00                                                                        | –                                   |
+| Tunnel         | tunnel-dive 0.00; tunnel-shuffle (bed) 0.00; tunnel-burst 1.03                       | +7 ms, -27 ms                       |
+| Leaf Storm     | storm-go 0.00; storm-slice 0.00, 0.37, 0.77; storm-whirl (bed) 0.00; storm-gust 2.53 | +15 ms, -28 ms                      |
+
+Shell Ricochet's walls are out of reach on the measured court; in the 2v2 below
+it knocks on each one (`shell-bounce`).
+
+In crowded rounds of Expert bots, with the room the skills now make:
+
+| Round                                             | Today's median | New median | Jumps kept | New peak  | Sounds | Others' dropped | Yours dropped | Decoded |
+| ------------------------------------------------- | -------------- | ---------- | ---------- | --------- | ------ | --------------- | ------------- | ------- |
+| 2v2: Terradon, Auralynx against Lumoth, Mystowl   | −39.4 dB       | −38.5 dB   | 91%        | −2.7 dBFS | 266    | 0               | 2             | 5.7 MB  |
+| Free-for-all: the same four                       | −40.4 dB       | −37.4 dB   | 98%        | −3.3 dBFS | 280    | 3               | 0             | 5.7 MB  |
+| 2v2: Pangrove, Duskveil against Halcyra, Terradon | −53.4 dB       | −44.3 dB   | 90%        | −3.5 dBFS | 224    | 0               | 0             | 5.5 MB  |
+| Free-for-all: the same four                       | −47.7 dB       | −41.0 dB   | 86%        | −3.3 dBFS | 235    | 0               | 0             | 5.5 MB  |
+
+Three medians are over the 1.5 dB target: today those rounds are near
+silence between casts (−40 to −53 dB). The new ones, −37.4 to −44.3 dB, sit
+among the other groups' rounds (−30.0 to −42.3 dB). The two of yours dropped
+are Shell Ricochet turning back twice in one corner, a snapshot apart: it
+knocks once.
+
+All 18 champions' files are 2.3 MB.
 
 ## Loudness, measured
 
