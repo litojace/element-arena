@@ -25,6 +25,8 @@ import {
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
+import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
+import { recorder } from "./fx-recorder";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
@@ -344,7 +346,12 @@ describe("collection pieces", () => {
         expect(playCollectionEntrance(emit, item.id, 0, 0, 1), item.id).toBe(
           true,
         );
-        expect(emitted.length).toBeGreaterThan(0);
+        // Particles, or a scene that draws itself (docs/signature-effects.md).
+        const own = recorder(),
+          scene = SIGNATURE_ENTRANCES[item.id];
+        const sheet = own.g as unknown as Parameters<typeof scene.draw>[0];
+        scene?.draw(sheet, 0, 0, 1, scene.still);
+        expect(emitted.length + own.calls.length).toBeGreaterThan(0);
       }
       if (item.slot === "victory")
         expect(

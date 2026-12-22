@@ -35,6 +35,7 @@ import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
+import { watchCallout } from "./battle/callout-cover";
 import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
 import { storyLine } from "./story/story-lines";
 import { storyLineKey } from "../../../packages/shared/src/story/lines";
@@ -139,7 +140,7 @@ export function renderRaidUI(
   // sealed or down is told in the callout and on the court, so the HUD shows
   // the boss only.
   raidControls(state, me, request);
-  paintRaidHud(hud, raidHudView(state, me));
+  if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
   paintRaidParty(state, me);
   const overlay = document.getElementById("arena-overlay")!;
   // Fetch saved progress once per result: the caller refreshes frame stars
@@ -393,7 +394,7 @@ export function renderRaidWatchHud(state: Snapshot) {
     hud.id = "raid-hud";
     document.getElementById("battle")!.prepend(hud);
   }
-  paintRaidHud(hud, raidHudView(state, nobody));
+  if (paintRaidHud(hud, raidHudView(state, nobody))) watchCallout(hud);
   paintRaidParty(state, nobody);
 }
 /**
