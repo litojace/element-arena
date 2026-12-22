@@ -50,6 +50,7 @@ import {
 } from "./assets";
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
+import { redesignOf } from "../champion-redesign/registry";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import {
@@ -1042,6 +1043,13 @@ export class FighterRig {
           prop + UPRIGHT_PROP_ARM[this.character]!.swing,
           2 * inner - armR.rotation,
         );
+    }
+    // Demo: a redesigned champion's fins move as fins, not as arms.
+    const limbSwing = redesignOf(this.character)?.limbSwing;
+    if (limbSwing) {
+      const lateral = dir === "left" || dir === "right";
+      armL.rotation = limbSwing(armL.rotation, 1, attack);
+      armR.rotation = limbSwing(armR.rotation, lateral ? 1 : -1, attack);
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.

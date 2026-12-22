@@ -34,6 +34,13 @@ export interface Redesign {
   pivots?: Partial<
     Record<RedesignView, Partial<Record<CreaturePart, [number, number]>>>
   >;
+  /**
+   * Limbs that are not arms (a fin): the turn the rig gives one for an arm's
+   * pose, made its own. `up` is the sign that lifts it in this view.
+   */
+  limbSwing?: (turn: number, up: 1 | -1, casting: boolean) => number;
+  /** The body's own garment pattern, where the old cut no longer fits it. */
+  garmentCut?: Record<RedesignView, string>;
   /** How far the art reaches below the standard feet line (ground.ts). */
   groundDrop?: number;
 }

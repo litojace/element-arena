@@ -46,6 +46,16 @@ export const group = (art: string, transform: string) =>
 export const mirrored = (art: string) =>
   group(art, "translate(200 0) scale(-1 1)");
 
+/**
+ * A path mirrored about x = 100 in its own numbers (absolute M, L, Q, C, Z
+ * only), for a shape that other art measures where it is drawn.
+ */
+export const mirroredPath = (d: string) =>
+  d.replace(
+    /(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g,
+    (_, x, y) => `${f(200 - Number(x))} ${y}`,
+  );
+
 /** Collects the gradients and clips one view of a champion defines. */
 export function definitions(prefix: string) {
   let defs = "";

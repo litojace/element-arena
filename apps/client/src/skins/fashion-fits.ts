@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { FashionCollection } from "../../../../packages/shared/src/shop";
 import type { Facing } from "../animation/controller";
+import { redesignOf } from "../champion-redesign/registry";
 
 /** Authored garment cuts in torso-local coordinates. Front, side and rear
  * are separate patterns: a shell harness is not a scaled humanoid jacket. */
@@ -102,6 +103,8 @@ export function fashionCut(
   dir: Facing,
   collection: FashionCollection,
 ) {
+  const own = redesignOf(id)?.garmentCut;
+  if (own) return own[dir === "right" ? "left" : dir];
   const d = CUTS[id][dir === "up" ? 2 : dir === "down" ? 0 : 1];
   // Each collection supplies its own folds, lapels, obi or embroidery inside
   // this character's cut. Never append an unbounded cutout below a short hem.

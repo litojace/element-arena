@@ -57,6 +57,8 @@ const WALKS: Record<string, readonly [number, number]> = {
 };
 /** Where the filmed champion starts on the court: START=560,330. */
 const START = (process.env.START ?? "640,470").split(",").map(Number);
+/** The court to film on, by id (COURT=frostbite-lake); the game's own if unset. */
+const COURT = process.env.COURT;
 /** A kit to film in turn: "basic", a skill's index (0–2), "ult", a walk. */
 const SEQUENCE = (process.env.SEQUENCE ?? "").split(",").filter(Boolean);
 const GAP = Number(process.env.GAP) || 1.6;
@@ -109,7 +111,7 @@ test("ultimate clips", async ({ browser }) => {
   for (const champion of CHAMPIONS) {
     // The arena, driven by the frame steps below rather than a timer.
     await page.evaluate(
-      async ([champion, start]) => {
+      async ([champion, start, court]) => {
         const w = window as any;
         const m = await import("/rooms.ts");
         const a = new m.Arena("PVP123", "duel");
@@ -121,6 +123,7 @@ test("ultimate clips", async ({ browser }) => {
           "Dummy",
           champion === "voltkit" ? "cindrake" : "voltkit",
         );
+        if (court) a.fixedCourt = court;
         a.start();
         a.phase = "playing";
         a.deadline = a.time + 185;
@@ -176,7 +179,7 @@ test("ultimate clips", async ({ browser }) => {
           w.__push();
         };
       },
-      [champion, START] as const,
+      [champion, START, COURT] as const,
     );
     // The new fighter's art loads (real time: not filmed).
     for (let i = 0; i < 40; i++) {

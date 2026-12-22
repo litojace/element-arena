@@ -5,7 +5,7 @@ import {
   flat,
   group,
   line,
-  mirrored,
+  mirroredPath,
   path,
   ribbon,
   ribbonEdge,
@@ -269,14 +269,22 @@ function tail(
 }
 /**
  * One wing: a sea angel's swimming fin, a single smooth paddle of thin ice
- * (never lobes or feathers), clear at the root so it grows out of the body instead of sitting on
- * it. Drawn for the viewer's right; the other is its mirror.
+ * (never lobes or feathers), clear at the root so it grows out of the body
+ * instead of sitting on it. Drawn on the viewer's right, or on the left in
+ * its own numbers: a skin that swaps the fin measures where it is.
  */
-function wing(k: Kit, t: Tones, name: string, dim = false) {
+function wing(
+  k: Kit,
+  t: Tones,
+  name: string,
+  { dim = false, left = false } = {},
+) {
   const alpha = t.solid ? 1 : 0.93;
+  const at = left ? mirroredPath : (d: string) => d;
+  const X = (x: number) => (left ? 200 - x : x);
   const fill = k.linear(
     name,
-    [110, 129, 196, 92],
+    [X(110), 129, X(184), 97],
     [
       [0, dim ? t.blue : t.p.mid, t.solid ? 1 : 0],
       [0.16, dim ? t.blue : t.p.mid, t.solid ? 1 : 0.8],
@@ -284,30 +292,41 @@ function wing(k: Kit, t: Tones, name: string, dim = false) {
       [1, dim ? t.pale : "#ffffff", alpha],
     ],
   );
-  const d =
-    "M112 121Q134 106 160 92Q184 80 199 83Q210 87 205 101Q196 122 172 132Q144 142 112 134Q108 128 112 121Z";
-  const open =
-    "M121 114.8Q139 103 160 92Q184 80 199 83Q210 87 205 101Q196 122 172 132Q147 140.6 122 136.6";
   return k.form(
-    d,
+    at(
+      "M112 121Q131 107 153 95Q173 85 186 87Q196 91 191 104Q183 122 163 131Q139 141 112 134Q108 128 112 121Z",
+    ),
     fill,
     // The sheet of ice bends once along its length; rays run through it.
-    flat("M118 126Q160 116 204 92Q204 126 160 140L118 138Z", t.blue, 0.24) +
-      flat("M150 119L176 107L166 137L146 140Z", "#ffffff", 0.28) +
-      flat("M186 101L200 92L196 114L180 126Z", "#ffffff", 0.34) +
+    flat(at("M118 126Q153 116 191 95Q191 125 153 139L118 138Z"), t.blue, 0.24) +
+      flat(at("M145 119L167 108L158 136L141 139Z"), "#ffffff", 0.28) +
+      flat(at("M175 103L187 95L184 114L170 125Z"), "#ffffff", 0.34) +
       line(
-        "M126 125Q164 112 198 90M128 130Q158 126 186 116",
+        at("M126 125Q157 113 185 94M128 130Q152 126 175 117"),
         "#ffffff",
         1.6,
         0.75,
       ) +
-      line("M130 111Q160 93 194 88", "#ffffff", 3.4, 0.85),
-    { outline: open },
+      line(at("M129 111Q153 96 182 91.5"), "#ffffff", 3.4, 0.85),
+    {
+      outline: at(
+        "M121 114.5Q135 104.5 153 95Q173 85 186 87Q196 91 191 104Q183 122 163 131Q142 139.6 122 136.4",
+      ),
+    },
   );
 }
 
 /** The wings hang from the shoulders, clear of the cheeks. */
 const WING_AT = "translate(0 5) rotate(4 116 126)";
+const LEFT_WING_AT = "translate(0 5) rotate(-4 84 126)";
+/**
+ * How a fin moves: it paddles a little as the body walks, and a cast sweeps
+ * it up and back, where an arm would reach forward and cover the heart.
+ */
+const finSwing = (turn: number, up: 1 | -1, casting: boolean) =>
+  casting
+    ? up * 0.5 * Math.tanh(Math.abs(turn) * 1.4)
+    : 0.3 * Math.tanh(turn / 0.3);
 
 const BODY =
   "M80.5 106Q81 113.5 77 119Q70.5 128 72.5 141Q74.8 154 85.8 165Q94 172 99 180L112 172Q117 162 123 152Q129.5 142 128 132Q127 124 123 118.5Q119.5 113 119.5 106Z";
@@ -385,6 +404,7 @@ export const glacelleRedesign: Redesign = {
     left: { tail: [116, 158], armL: [104, 124], armR: [108, 126] },
   },
   groundDrop: 12.5,
+  limbSwing: finSwing,
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),
@@ -424,7 +444,7 @@ export const glacelleRedesign: Redesign = {
         ),
         // The far wing, a beat ahead of the near one: it shows above it.
         armL: group(
-          wing(k, t, "far", true),
+          wing(k, t, "far", { dim: true }),
           "translate(6 2) rotate(-27 104 126) scale(.9 .84)",
         ),
         body: k.form(
@@ -456,7 +476,7 @@ export const glacelleRedesign: Redesign = {
       layers = {
         tail: frontTail(k, t, back),
         body: torso(k, t, back),
-        armL: mirrored(group(wing(k, t, "wingL"), WING_AT)),
+        armL: group(wing(k, t, "wingL", { left: true }), LEFT_WING_AT),
         armR: group(wing(k, t, "wingR"), WING_AT),
         [back ? "ears" : "earFar"]: horn(k, t, 84, -1) + horn(k, t, 116, 1),
         head: back ? headBack(k, t) : headFront(k, t),
