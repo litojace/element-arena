@@ -2,7 +2,7 @@
 
 - **PR #1569** (`claude/game-sounds`, 4999c03): main with #1571, and #1576 (100262f), are in. Waits for the coordinator's word that #1576 is on main: merge main, then its full run.
 - **PR #1579** (`claude/court-hazard-sounds`, c0608c8): the approved hazards, stacked on #1569; retarget to main after it.
-- **`claude/match-moment-sounds`** (d771474), a PR on top of #1579: clips 30 to 33 approved by the owner. Clip 34 (a drawn round, a ping, the enrage horn, a puzzle's step, Orb Rush's gems) is not: those five don't merge before the owner's yes.
+- **`claude/match-moment-sounds`** (d771474), a PR on top of #1579: #1590: clips 30 to 34 all approved by the owner (a drawn round, a ping, the enrage horn, a puzzle's step, Orb Rush's gems included). Goes in after #1579.
 
 The scripts here are the ones used to bake, render, measure and film; they expect a scratch folder `S` with worktrees `pr-tree` (the PR) and `today-tree` (the game before), and are not part of the game.
 
