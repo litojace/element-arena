@@ -24,22 +24,6 @@ const WHITE = 0xffffff;
 const ring = (n: number, f: (a: number, i: number) => void) => {
   for (let i = 0; i < n; i++) f((i / n) * TAU, i);
 };
-/** Embers drifting up. */
-const embers = (fx: Fx, x: number, y: number, n: number, spread = 50) =>
-  fx.burst({
-    x,
-    y,
-    z: 8,
-    count: n,
-    kind: "ember",
-    color: [0xffb347, 0xffd76a, 0xff6a2a],
-    speed: [10, spread],
-    up: [60, 170],
-    life: [0.6, 1.2],
-    size: [0.9, 1.7],
-    grav: -50,
-    drag: 1.4,
-  });
 /** Smoke rising and drifting. */
 const smoke = (
   fx: Fx,
@@ -852,73 +836,6 @@ const focusShot: BeamFn = (scene, _a, x, y, tx, ty) => {
   fx.decal({ kind: "scorch", x: tx, y: ty, r: 10, color: 0xb89cff, life: 2 });
 };
 
-// ───────────── Light ─────────────
-const SUN = [0xfff2a8, 0xffd76a, 0xffb347];
-const daybreak: CastFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.radius || 150;
-  // Dawn breaks: warm air rolls out over the blast and lifts golden dust.
-  ring(12, (t) =>
-    fx.burst({
-      x: x + Math.cos(t) * 20,
-      y: y + Math.sin(t) * 12,
-      z: 4,
-      count: 1,
-      kind: "smoke",
-      color: [0xfff2c8, 0xffe7a0],
-      angle: t,
-      spread: 0.1,
-      speed: [r * 0.9, r * 1.3],
-      up: [5, 25],
-      life: [0.5, 0.8],
-      size: [12, 18],
-      drag: 2.2,
-    }),
-  );
-  glints(fx, x, y, 14, SUN, [r * 0.4, r * 1.1]);
-};
-const sunseedTrail = shed(0.06, (fx, x, y) => embers(fx, x, y, 1, 15));
-const sunseedPop: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // The seed cracks open in a puff of sunlit pollen.
-  chunks(fx, x, y, 4, [0xc9a46a, 0x8a6a3a], [40, 120], [1, 1.8]);
-  glints(fx, x, y, 8, SUN, [20, 70]);
-};
-const warmSpring: ZoneFn = (g, z) => {
-  const fx = fxFor(g.scene),
-    r = z.radius;
-  // A hot spring: steam curls up off it and bubbles pop at the surface.
-  fx.trail(`sig-spring-mark${z.id}`, 999, () =>
-    fx.decal({
-      kind: "wet",
-      x: z.x,
-      y: z.y,
-      r: r * 0.8,
-      color: 0x8fd0e0,
-      life: z.ability.duration + 1,
-    }),
-  );
-  fx.trail(`sig-spring${z.id}`, 0.16, () => {
-    const t = Math.random() * TAU,
-      d = Math.sqrt(Math.random()) * r * 0.8,
-      sx = z.x + Math.cos(t) * d,
-      sy = z.y + Math.sin(t) * d * SQ;
-    smoke(fx, sx, sy, 1, [0xffffff, 0xf2f8ff], [10, 16]);
-    if (Math.random() < 0.5)
-      splash(fx, sx, sy, 2, [0xdff6ff, WHITE], 0.25, { z: 1 });
-  });
-};
-const JUICE = [0xffd23a, 0xffb020, 0xfff2a8];
-const yuzuTrail = shed(0.09, (fx, x, y, back) =>
-  splash(fx, x, y, 1, JUICE, 0.2, { angle: back, spread: 0.6, z: 16 }),
-);
-const yuzuSplat: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // The fruit bursts: juice sprays, peel and pith go flying.
-  splash(fx, x, y, 12, JUICE, 0.8);
-  chunks(fx, x, y, 5, [0xffc21a, 0xf2e6b0], [50, 140], [1.4, 2.6]);
-};
-
 // ───────────── Psychic ─────────────
 const MIND = [0xff9fe0, 0xc59bff, 0xffd6f2];
 const MOON = [0xf2eedc, 0xd8d2bc, WHITE];
@@ -1067,10 +984,6 @@ const SIGNATURES: Record<string, Sig> = {
   "shatter-paw": { cast: shatterPaw },
   "aura-quill": { projectile: quillTrail, impact: quillHit },
   "focus-shot": { beam: focusShot },
-  daybreak: { cast: daybreak },
-  sunseed: { projectile: sunseedTrail, impact: sunseedPop },
-  "warm-spring": { zone: warmSpring },
-  "yuzu-toss": { projectile: yuzuTrail, impact: yuzuSplat },
   "mallet-bop": { cast: malletBop },
   "moon-hop": { cast: moonHopGo, impact: moonHopLand },
   hush: { cast: boomingHoot },
