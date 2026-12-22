@@ -31,6 +31,9 @@ const OVERLAP = { melted: 5.5, lapped: 5 };
 const CARRY_ON = [-10, 5, 20, 35, 50, 65, 80, 100, 115, 130, 145, 160, 172].map(
   (degrees) => (degrees * Math.PI) / 180,
 );
+/** Clear px round a shout's words under the bubble that laps over it, its
+ *  ink counted. */
+const WORDS_CLEAR = 7;
 /** Starts kept after each line; more where the next is joined to it. */
 const KEPT = { free: 128, carried: 200 };
 
@@ -109,7 +112,7 @@ function hidesWords(
             x: body.x + (side * width) / 2,
             y: middle + share * speech.lineHeight,
           },
-          4 * speech.unit,
+          WORDS_CLEAR * speech.unit,
         ),
       ),
     );

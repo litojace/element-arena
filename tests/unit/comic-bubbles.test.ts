@@ -83,6 +83,14 @@ describe("where a bubble's words break", () => {
     expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
   });
 
+  // Chapter 2's idol in Spanish, 22 Dec: ¡ALTO! ¡Por / orden real!
+  it("never leaves a sentence's first word behind at a line's end", () => {
+    expect(broken("¡ALTO! ¡Por orden real!", 2, "es")).toEqual([
+      "¡ALTO!",
+      "¡Por orden real!",
+    ]);
+  });
+
   it("never starts a Chinese or Japanese line with a closing mark", () => {
     for (const locale of ["ja", "zh-Hans"] as const)
       for (const comic of COMICS)
@@ -338,6 +346,29 @@ describe("where bubbles go", () => {
     const { bubbles, cost: after } = nudged(start, [said], map);
     expect(covers(bubbles[0])).toBe(false);
     expect(after).toBeLessThan(judge(start, [said], map).cost);
+  });
+
+  // Chapter 3's row, 22 Dec: the second line a few px too high to be second.
+  it("turns a joined bubble round the one before, into reading order", () => {
+    const two = [
+      speech(map, 2, LINES[0]),
+      speech(map, 2, LINES[2], { follows: true }),
+    ];
+    // (In three lines, and in one.)
+    const [first, second] = two.map((said, i) => trialsOf(said)[i ? 0 : 2]);
+    const above: Oval = { x: 430, y: 40, a: first.a, b: first.b };
+    const at = stepAt(above, second, (170 * Math.PI) / 180, -5.5);
+    const ways = [
+      { body: above, fit: first, cost: first.cost },
+      { body: { ...at, a: second.a, b: second.b }, fit: second, cost: 0 },
+    ];
+    const outOfOrder = (first: Oval, second: Oval) =>
+      Math.max(0, first.y + first.b * 0.6 - second.y);
+    expect(outOfOrder(ways[0].body, ways[1].body)).toBeGreaterThan(0);
+    const { bubbles } = nudged({ ways, cost: 0 }, two, map);
+    expect(outOfOrder(bubbles[0], bubbles[1])).toBe(0);
+    // Still joined, as deep as before.
+    expect(apart(bubbles[0], bubbles[1])).toBeCloseTo(-5.5, 1);
   });
 
   // Chapter 4's dreamer, 22 Dec: the tail stopped far above her head.

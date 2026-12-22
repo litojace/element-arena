@@ -71,7 +71,7 @@ const COST = {
   /** A line ending where a sentence does (welcome, so under 0). */
   atSentenceEnd: -0.06,
   /** A sentence's first word left hanging at a line's end. */
-  hanging: 0.12,
+  hanging: 0.22,
   /** A sentence's last word carried over alone ("Don't / chase."). */
   carried: 0.24,
   /** A lone short word in a line of its own, not a whole sentence. */

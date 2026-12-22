@@ -1,8 +1,10 @@
 /**
  * The last touch to a panel's bubbles: each, with the ones joined to it, is
- * moved a few px at a time while that makes the whole better. The search
- * (placement.ts) only knows the places it kept; this finds the ones between.
+ * moved a few px at a time while that makes the whole better, and one joined
+ * to another is turned a little round it. The search (placement.ts) only
+ * knows the places it kept; this finds the ones between.
  */
+import { apart, stepAt } from "./oval";
 import type { PanelMap } from "./panel-map";
 import {
   aloneCost,
@@ -13,9 +15,12 @@ import {
   type Way,
 } from "./place-costs";
 import type { Speech } from "./speech";
+import { melts } from "./voices";
 
 /** Px a move is, at 12 px letters: far first, then finely. */
 const STEPS = [14, 5];
+/** How far a joined bubble turns round the one before, radians, by step. */
+const TURNS = [0.16, 0.06];
 /** Most times each bubble is gone over at one step. */
 const ROUNDS = 4;
 const WAYS = [
@@ -66,23 +71,40 @@ export function nudged(
       const there = { ...way, body: { ...body, x: body.x + x, y: body.y + y } };
       return { ...there, cost: alone(there, i) + always[i] };
     });
+  /** The same ways with a joined line, and those joined on after it, turned
+   *  round the one before. (Over a shout it could come onto the words.) */
+  const turned = (ways: readonly Way[], lines: number[], by: number) => {
+    const { body } = ways[lines[0]];
+    const before = ways[lines[0] - 1].body;
+    const angle = Math.atan2(body.y - before.y, body.x - before.x) + by;
+    const at = stepAt(before, body, angle, apart(before, body));
+    return moved(ways, lines, at.x - body.x, at.y - body.y);
+  };
+  const turns = (i: number) =>
+    speeches[i].follows && melts(speeches[i - 1].voice, speeches[i].voice);
   const groups = groupsOf(speeches);
   let ways = start.ways;
   let best = weigh(ways);
-  for (const step of STEPS)
+  const keepBetter = (tried: Way[]) => {
+    const placed = weigh(tried);
+    if (placed.cost >= best.cost - 0.01) return;
+    best = placed;
+    ways = tried;
+  };
+  STEPS.forEach((step, fineness) => {
     for (let round = 0; round < ROUNDS; round++) {
       const before = best.cost;
       for (const lines of groups) {
         const by = step * speeches[lines[0]].unit;
-        for (const [x, y] of WAYS) {
-          const tried = moved(ways, lines, x * by, y * by);
-          const placed = weigh(tried);
-          if (placed.cost >= best.cost - 0.01) continue;
-          best = placed;
-          ways = tried;
-        }
+        for (const [x, y] of WAYS)
+          keepBetter(moved(ways, lines, x * by, y * by));
+        for (const [k, line] of lines.entries())
+          if (k && turns(line))
+            for (const turn of [TURNS[fineness], -TURNS[fineness]])
+              keepBetter(turned(ways, lines.slice(k), turn));
       }
       if (best.cost === before) break;
     }
+  });
   return best;
 }

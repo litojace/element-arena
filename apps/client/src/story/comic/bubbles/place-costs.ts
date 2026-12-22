@@ -258,7 +258,7 @@ export function judge(start: Start, speeches: Speech[], map: PanelMap) {
       );
       // (Two in one breath can't both have it near: their names say it.)
       cost += trouble.crossed;
-      if (bubble.tails.length === 1) cost += trouble.unsure * 4;
+      if (bubble.tails.length === 1) cost += trouble.unsure * 10;
       doubt = Math.max(doubt, trouble.unsure);
     });
     return doubt > 0;
