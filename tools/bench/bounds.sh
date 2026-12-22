@@ -1,0 +1,1 @@
+cd /home/user/element-arena; rm -f /tmp/b.txt; cp /tmp/b.test.ts tests/unit/zz-b.test.ts; npx vitest run tests/unit/zz-b.test.ts 2>&1 | grep -E "Error|FAIL" | head -4; rm tests/unit/zz-b.test.ts; cat /tmp/b.txt

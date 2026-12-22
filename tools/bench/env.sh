@@ -1,0 +1,1 @@
+export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome; S=/tmp/claude-0/s/215315732532/scratchpad; cd /home/user/element-arena; film(){ npx playwright test --config scripts/effect-sheets/playwright.config.ts --trace off "$@"; }
