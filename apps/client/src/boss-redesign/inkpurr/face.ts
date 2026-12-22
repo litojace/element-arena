@@ -246,6 +246,11 @@ export function paintGem(ctx: Ctx, at: Pt, narrow: number, m: Materials) {
     { x: at.x, y: at.y + h },
     { x: at.x - w, y: at.y - 1 },
   ];
+  const edge = new Path2D();
+  tips.forEach((p, i) => (i ? edge.lineTo(p.x, p.y) : edge.moveTo(p.x, p.y)));
+  edge.closePath();
+  // One line round it and one rim: finer ones break into dots at game size.
+  line(ctx, edge, m.dark, 6);
   const heart = { x: at.x - w * 0.12, y: at.y - 2.5 },
     lights = [0.62, 0.14, 0.42, 0.98];
   tips.forEach((p, i) => {
@@ -257,11 +262,7 @@ export function paintGem(ctx: Ctx, at: Pt, narrow: number, m: Materials) {
     ctx.lineTo(heart.x, heart.y);
     ctx.fill();
   });
-  const edge = new Path2D();
-  tips.forEach((p, i) => (i ? edge.lineTo(p.x, p.y) : edge.moveTo(p.x, p.y)));
-  edge.closePath();
-  line(ctx, edge, m.dark, 3.4);
-  line(ctx, edge, tone(m.gold, 0.72), 1.5);
+  line(ctx, edge, tone(m.gold, 0.74), 1.8 + 0.9 * narrow);
   dot(ctx, at.x - w * 0.32, at.y - h * 0.34, 1.3, 2, "#ffffff", 0.4);
 }
 

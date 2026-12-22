@@ -45,7 +45,7 @@ const inkRuns = (chapter: string, health: number): Scene => ({
   beats: [],
   copies: [],
   drifts: { to: [900, 430], leaves: 2.4, returns: 4.4 },
-  near: { x: 315, y: 35, width: 225, height: 160 },
+  near: { x: 315, y: 45, width: 225, height: 150 },
 });
 const CRAGMUFF = { boss: "grumblecrag", ...RUN_UP } as const;
 
