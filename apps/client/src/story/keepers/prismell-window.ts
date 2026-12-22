@@ -7,16 +7,21 @@
  * frame into the effects engine's floor layer: no picture to make or load.
  */
 import { GRAY_IS_A_COLOR as G } from "../../../../../packages/shared/src/story/gray-is-a-color";
+import {
+  type Facet,
+  GILT,
+  LEAD,
+  MARBLE,
+  type Material,
+  type Point,
+  type Quad,
+  facingSun,
+  fillFacet as fill,
+  mix,
+  tone,
+} from "../../cut-facets";
 import type { Fx } from "../../fx-engine";
 
-type Point = readonly [x: number, y: number];
-/** Four corners in order round the shape; drawn as two triangles. */
-type Quad = readonly [Point, Point, Point, Point];
-interface Facet {
-  at: Quad;
-  /** The two triangles' colors. */
-  tones: readonly [number, number];
-}
 /** A pane's facet: dark and lit, and how far from the hub it is (0–1). */
 interface GlassFacet extends Facet {
   lit: readonly [number, number];
@@ -24,26 +29,9 @@ interface GlassFacet extends Facet {
 }
 
 /** Radii of the half circle, and how much taller than wide it stands. */
-const FAN = { inner: 58, glass: 132, frame: 150, rise: 1.1 } as const;
-const SUN: Point = [-0.36, -0.93];
-const LEAD = 0x1d182b;
-const GILT = { shade: 0x6e4a1c, body: 0xd0a04a, shine: 0xffeeb4 } as const;
-const MARBLE = { shade: 0xa89a88, body: 0xe6dccb, shine: 0xfffaf0 } as const;
+const FAN = { inner: 50, glass: 123, frame: 140, rise: 1.1 } as const;
 const NIGHT = { shade: 0x1f1a35, body: 0x3f3866, shine: 0x8f88c4 } as const;
 const LIT = { shade: 0xc9c8d8, body: 0xfffaf0, shine: 0xffffff } as const;
-type Material = { shade: number; body: number; shine: number };
-
-const mix = (a: number, b: number, k: number) =>
-  [16, 8, 0].reduce((sum, s) => {
-    const from = (a >> s) & 255;
-    return sum + (Math.round(from + (((b >> s) & 255) - from) * k) << s);
-  }, 0);
-/** A material turned `facing` the light: -1 away, 0 flat on, 1 straight at it. */
-const tone = (m: Material, facing: number) =>
-  facing < 0
-    ? mix(m.body, m.shade, Math.min(1, -facing))
-    : mix(m.body, m.shine, Math.min(1, facing));
-const facingSun = (x: number, y: number) => x * SUN[0] + y * SUN[1];
 
 const onFan = (angle: number, r: number): Point => [
   G.glass.x + Math.cos(angle) * r,
@@ -196,7 +184,7 @@ const HUB: Facet[] = [
       to = from + Math.PI / 14;
     const color = tone(GILT, k % 2 ? 0.35 : -0.5);
     return {
-      at: [onFan(from, 0), onFan(to, 0), onFan(to, 49), onFan(from, 49)],
+      at: [onFan(from, 0), onFan(to, 0), onFan(to, 42), onFan(from, 42)],
       tones: [color, color],
     };
   }),
@@ -240,21 +228,9 @@ let cut: GlassFacet[][] | undefined;
 const glass = () =>
   (cut ??= Array.from({ length: G.panes }, (_, i) => paneFacets(i)));
 
-function fill(
-  g: Fx["floorSolid"],
-  at: Quad,
-  [one, two]: readonly [number, number],
-  alpha: number,
-) {
-  const [a, b, c, d] = at;
-  g.fillStyle(one, alpha).fillTriangle(a[0], a[1], b[0], b[1], c[0], c[1]);
-  if (c !== d)
-    g.fillStyle(two, alpha).fillTriangle(a[0], a[1], c[0], c[1], d[0], d[1]);
-}
-
 /** The window, each pane as far lit from the hub out as `panes` says (0–1). */
 export function drawWindow(fx: Fx, panes: readonly number[], alpha: number) {
-  // It stands on the floor behind Prismell: under every fighter.
+  // It stands on the floor: under every fighter.
   const g = fx.floorSolid;
   const all = (facets: readonly Facet[]) =>
     facets.forEach((f) => fill(g, f.at, f.tones, alpha));

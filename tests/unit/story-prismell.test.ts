@@ -394,18 +394,31 @@ describe('"Gray Is a Color"', () => {
     }
   });
 
-  it("Halcyra cuts every lane of the second fan, and only that one", () => {
-    const room = open();
-    carrying(room);
-    const { until, lances, arena, story } = room;
-    const landed = [1, 2].map(() => {
-      until(() => lances().length === 3, 12);
-      const { at } = lances()[0]!;
-      until(() => lances().length === 0, 2);
-      return arena.time >= at - 0.05;
-    });
-    expect(landed).toEqual([true, false]);
-    expect(story().tries).toBe(0);
+  it("Halcyra cuts every lane of the second fan, wherever you stand, and only that one", () => {
+    for (const [dx, dy] of [
+      [0, 0],
+      [-55, 0],
+      [0, -55],
+      [0, 55],
+      [55, 0],
+    ] as const) {
+      const room = open();
+      carrying(room);
+      const { until, lances, arena, story } = room;
+      room.play(() => {
+        const { at, aim } = room.asAsked();
+        const mine = { x: G.ring.x + dx, y: G.ring.y + dy };
+        return { at: lances().length ? at : mine, aim };
+      });
+      const landed = [1, 2].map(() => {
+        until(() => lances().length === 3, 12);
+        const { at } = lances()[0]!;
+        until(() => lances().length === 0, 2);
+        return arena.time >= at - 0.05;
+      });
+      expect(landed, `standing ${dx},${dy} off`).toEqual([true, false]);
+      expect(story().tries).toBe(0);
+    }
   });
 
   it("drops nobody: an ally hit by a lane stays up", () => {

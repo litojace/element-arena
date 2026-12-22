@@ -1,7 +1,7 @@
 /**
  * What "Gray Is a Color" paints on the Sun Atrium (docs/story/chapter-5.md
  * on claude/story-design, section 8): the court goes pale in Prismell's
- * light, the sunburst window stands dark behind it, the light you hold
+ * light, the sunburst window stands dark beside it, the light you hold
  * fills its seven panes one by one, and once the last is lit the window
  * throws its rainbow over the floor, in seven grays. Your ring glows on the
  * floor, and so do the two spots its allies hold the light at. Drawn every

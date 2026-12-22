@@ -155,7 +155,7 @@ const reads = (page: Page) =>
         cueCut: cue.scrollWidth > cue.clientWidth + 1,
         arrow: !!mark && !mark.hidden,
         // The top of the panes, and your ring, below the HUD and on screen.
-        paneUnder: Math.round(bottom - y(glass.y - 160)),
+        paneUnder: Math.round(bottom - y(glass.y - 162)),
         ringBelow: y(ring.y + ring.radius) < game.bottom,
       };
     },
@@ -202,8 +202,11 @@ for (const { lang, size, calm } of RUNS) {
       await snap(page, info, shot("waits"));
       // The light on the glass: panes fill.
       await play(page, "never", 1.9);
+      // The room holds still here; a slow renderer's HUD gets there later.
+      await expect
+        .poll(() => reads(page), { timeout: 15_000 })
+        .toMatchObject({ count: "1/7", arrow: false });
       r = await reads(page);
-      expect(r).toMatchObject({ count: "1/7", arrow: false });
       expect(r.paneUnder).toBeLessThanOrEqual(0);
       expect(r.ringBelow).toBe(true);
       await snap(page, info, shot("holds"));

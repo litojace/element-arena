@@ -3,6 +3,9 @@ import type { Fx } from "../../apps/client/src/fx-engine";
 import { drawWindow } from "../../apps/client/src/story/keepers/prismell-window";
 import { GRAY_IS_A_COLOR as G } from "../../packages/shared/src/story/gray-is-a-color";
 
+/** How tall the window may stand: what the visual spec keeps under the HUD. */
+const WINDOW_TALL = 162;
+
 /** One drawn triangle: its color and its corners. */
 interface Triangle {
   color: number;
@@ -85,6 +88,6 @@ describe("the sunburst window of Gray Is a Color", () => {
     const top = Math.min(
       ...dark.flatMap((t) => [t.points[1]!, t.points[3]!, t.points[5]!]),
     );
-    expect(G.glass.y - top).toBeLessThan(172);
+    expect(G.glass.y - top).toBeLessThan(WINDOW_TALL);
   });
 });

@@ -45,6 +45,8 @@ import { trickOnCue } from "./trick-on-cue.js";
 const AT_SPOT = 26;
 /** How near a lane's middle a raider is hit. */
 const LANE = PRISMATAIL.lance.width + RULES.radius;
+/** How near Prismell's middle a beam at it stops (px). */
+const BODY = 90;
 
 export function grayIsAColor(seats: KeeperSeats): RaidStoryPhase {
   const phase = phaseInGoes(seats, {
@@ -191,7 +193,7 @@ function carryTheLight(
       if (bot.character === "halcyra") {
         const looks = { ...still, ...looksOn(ctx, bot, boss) };
         return (
-          cut.act(ctx, bot, still, G.ring) ??
+          cut.act(ctx, bot, still, fanRoot(ctx, boss)) ??
           walkTo(bot, looks, G.links.halcyra)
         );
       }
@@ -269,6 +271,15 @@ const looksOn = (ctx: GoContext, bot: Fighter, boss: Fighter) =>
   ctx.arena.raid.warnings.some((w) => w.kind === "glare")
     ? awayFrom(bot, boss)
     : { aimX: G.links.lumoth.x, aimY: G.links.lumoth.y };
+
+/** Where a fan's lanes are nearest each other: down its middle one, at Prismell's side. */
+function fanRoot({ arena }: GoContext, boss: Fighter): Point {
+  const lanes = arena.raid.warnings.filter((w) => w.kind === "prism-lance");
+  const middle = lanes[lanes.length >> 1];
+  if (!middle) return boss;
+  const d = normalize(middle.tx - boss.x, middle.ty - boss.y);
+  return { x: boss.x + d.x * BODY, y: boss.y + d.y * BODY };
+}
 
 /** From a lane's middle to a spot. */
 const laneGap = (at: Point, w: RaidWarning) =>

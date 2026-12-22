@@ -13,15 +13,21 @@ export const GRAY_IS_A_COLOR = {
   /** The window's panes, and how long the beam fills each (s). */
   panes: 7,
   paneSeconds: 1.5,
-  /** The light's way: the skylight, Halcyra, Lumoth, then your ring. */
+  /**
+   * The light's way: the skylight, Halcyra, Lumoth, then your ring. Each
+   * stands where its name tag, above its head, covers no mirror's arrow.
+   */
   source: PRISMATAIL.source,
-  links: { halcyra: { x: 400, y: 450 }, lumoth: { x: 680, y: 450 } },
-  ring: { x: 945, y: 480, radius: 65 },
-  /** The sunburst window stands here, and Prismell right in front of it. */
-  glass: { x: 1045, y: 240 },
-  keeper: { x: 1018, y: 330 },
+  links: { halcyra: { x: 445, y: 470 }, lumoth: { x: 715, y: 550 } },
+  ring: { x: 950, y: 505, radius: 65 },
+  /**
+   * The sunburst window stands here on its own, every pane in sight, and
+   * Prismell below it to the right, clear of it and of a phone's buttons.
+   */
+  glass: { x: 1080, y: 304 },
+  keeper: { x: 1165, y: 474 },
   /** The Glare's eye opens beside the window, over neither it nor your ring. */
-  eye: { x: 760, y: 190 },
+  eye: { x: 742, y: 215 },
   /** How fast it walks there, its light turned all the way up (px/s). */
   walk: 220,
   /** Your aim is on the glass (and on the Glare) within this of it (radians). */
@@ -30,8 +36,12 @@ export const GRAY_IS_A_COLOR = {
   strayed: 1,
   /** The Glare flashes this often once you hold the light; its wind-up (s). */
   glare: { every: 4, encoreEvery: 3.5, windup: 1.8, easedWindup: 2.6 },
-  /** Three lances fan at you this often; radians between two of them. */
-  lances: { every: 6, count: 3, spread: 0.75 },
+  /**
+   * Three lances fan at you this often; radians between two of them: wide
+   * enough to stand between two in your ring, close enough that Halcyra's
+   * lance, which stops at Prismell's body, still reaches all three there.
+   */
+  lances: { every: 6, count: 3, spread: 0.52 },
   /** Halcyra cuts this fan of each go (the second). */
   cutFan: 2,
   /** The last pane lit, the gray rainbow spreads and holds this long (s). */
@@ -53,7 +63,7 @@ interface Spot {
 
 /**
  * Whether someone at `from`, facing `angle`, faces the glass: the window or
- * the Keeper in front of it. The same test fills the panes and blinds you
+ * the Keeper beside it. The same test fills the panes and blinds you
  * when the Glare flashes: "aiming at the window is aiming at Prismell".
  */
 export const facesGlass = (from: Spot, angle: number, keeper: Spot) =>
