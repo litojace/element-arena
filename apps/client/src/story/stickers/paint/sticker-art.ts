@@ -169,7 +169,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
         0,
         { x: 126, y: 222, scale: 0.77 },
       );
-      marks.star(c, 212, 40, 20, 0.2);
+      marks.star(c, 196, 62, 20, 0.2);
     },
   },
   "c2-oops": {
@@ -203,7 +203,12 @@ export const STICKER_ART: Record<string, StickerArt> = {
     draw(c) {
       const pose = { look: "idle", mouth: "grin" } as const;
       for (const x of [80, 184])
-        keeper(c, "gloomshade", pose, 0, { x, y: 172, scale: 0.72, alpha: 0.8 });
+        keeper(c, "gloomshade", pose, 0, {
+          x,
+          y: 172,
+          scale: 0.72,
+          alpha: 0.8,
+        });
       keeper(c, "gloomshade", pose, 0, { x: 132, y: 220, scale: 1.12 });
     },
   },
