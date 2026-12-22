@@ -132,7 +132,11 @@ Each PR brings its own color checks in `tests/visual` and its README pictures.
 Where the color goes, agreed with account 2 on the issue (#320): in `tokens.css`
 and `kit.css` as far as it can. `story*.css` comes last, since they are drawing
 the comic's bubbles there. The Plaza is theirs: they get the tokens and apply
-them.
+them, after `claude/plaza-controls-line` is on main.
+
+Their open branches (22 Dec) also change `theme.css`, `lobby.css`, `screens.css`,
+`spire.css` and `vietnamese.css`, so the Lobby and result PRs agree their merge
+order there first.
 
 ## Running it
 
