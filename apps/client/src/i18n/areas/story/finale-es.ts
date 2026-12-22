@@ -3,6 +3,13 @@ import type { Lines } from "../../define";
 import type { storyFinale } from "./finale-en";
 
 const lines: Lines<typeof storyFinale> = {
+  "story.line.finaleNoteDo": "Ponte justo debajo.",
+  "story.line.finaleNoteRe": "Reviéntala. Tres golpes.",
+  "story.line.finaleNoteMi": "Atrapa el farol que tiene sombra.",
+  "story.line.finaleNoteFa": "Pisa la runa que viste.",
+  "story.line.finaleNoteSol": "Toma la luz. Apúntala a Lumoth.",
+  "story.line.finaleNoteLa": "Aguanta en el círculo. Camina contra el viento.",
+  "story.line.finaleNoteTi": "Dale a Fizz cuando la cinta brille más.",
   "story.line.finaleAim": "Halcyra: Apunta, respira, espera… espera… ¡ya!",
   "story.line.finaleHoldStill":
     "Wombolder: Podrías quedarte quieto, ¿eh? Son modales.",
@@ -15,6 +22,14 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.sol": "SOL",
   "story.note.la": "LA",
   "story.note.ti": "SI",
+  "story.octave.bark.do": "Pesa. Bien.",
+  "story.octave.bark.re": "¡Me metí A PROPÓSITO!",
+  "story.octave.bark.mi": "Ese. …Bien hecho.",
+  "story.octave.bark.fa": "mm… y luego un snack…",
+  "story.octave.bark.sol": "No la acapares, cielo.",
+  "story.octave.bark.la": "¡JA! ¡Agárrate!",
+  "story.octave.bark.fizz": "¡YA!",
+  "story.octave.bark.crackle": "…Ya.",
   "story.notes.label": "Las ocho notas",
   "story.notes.sound": "Toca la última nota: {note}",
   "story.finale.kicker": "El final",

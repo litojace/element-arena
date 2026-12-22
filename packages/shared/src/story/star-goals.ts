@@ -73,6 +73,8 @@ export type StarGoal =
   | { kind: "dodge-borrowed" }
   /** Let Fawnfare's headbutt land within this many seconds (First Tussle). */
   | { kind: "lands-under"; seconds: number }
+  /** Miss no note (the Octave). */
+  | { kind: "no-note-missed" }
   /** Swing at Fawnfare within this many seconds of its headbutt (First Tussle). */
   | { kind: "bump-back"; seconds: number }
   /**

@@ -97,6 +97,7 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
   "story.goal.escortAbove.fawnfare": "FawnfareのHPをずっと{pct}%超に保つ",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
+  "story.goal.noNoteMissed": "音を一つも外さない",
   "story.goal.bumpBack": "0.5秒以内にこつんと返す",
   "story.goal.landsUnder": "{s}秒以内に当てさせてあげる",
   "story.goal.championOf": "{names}で勝つ",

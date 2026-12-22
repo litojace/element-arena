@@ -55,6 +55,7 @@ export const storymap = {
   "storymap.kind.waves": "Waves",
   "storymap.kind.elite": "Elite",
   "storymap.kind.keeper": "Keeper",
+  "storymap.kind.medley": "Seven notes",
   "storymap.kind.first-tussle": "First tussle",
   "storymap.play": "Play",
   "storymap.locked.stage": "Clear the stage before it first",

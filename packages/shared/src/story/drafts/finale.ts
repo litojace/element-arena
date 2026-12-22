@@ -99,6 +99,25 @@ export const FINALE_T3: StoryStage = {
   since: SINCE,
 };
 
+/** T4, The Octave: the seven Keepers' notes, one after another. */
+export const FINALE_T4: StoryStage = {
+  id: "finale-t4",
+  trail: "main",
+  follows: null,
+  kind: "medley",
+  place: { spireZone: 1 },
+  foes: [],
+  goals: [
+    { kind: "clear" },
+    { kind: "under", seconds: 70 },
+    { kind: "no-note-missed" },
+  ],
+  after: ["finale-t3"],
+  encore: null,
+  firstClear: { coins: 150, xp: 200, shards: 8 },
+  since: SINCE,
+};
+
 /**
  * T5, First Tussle: you and Fawnfare on the open floor. Its three items
  * join `firstClear` with the migration that makes them.

@@ -118,6 +118,7 @@ export const story = {
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
   "story.goal.escortAbove.fawnfare": "Keep Fawnfare above {pct}% health",
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
+  "story.goal.noNoteMissed": "Miss no note",
   "story.goal.bumpBack": "Bump back within half a second",
   "story.goal.landsUnder": "Let it land within {s} seconds",
   "story.goal.championOf": "Win as {names}",

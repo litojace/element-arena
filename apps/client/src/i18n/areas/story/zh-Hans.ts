@@ -94,6 +94,7 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
   "story.goal.escortAbove.fawnfare": "让 Fawnfare 的血量始终高于 {pct}%",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
+  "story.goal.noNoteMissed": "一个音都不漏",
   "story.goal.bumpBack": "半秒内撞回去",
   "story.goal.landsUnder": "{s} 秒内让它撞到你",
   "story.goal.championOf": "用{names}获胜",

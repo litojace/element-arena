@@ -9,7 +9,10 @@
 import type { CharacterId, Fighter } from "../index.js";
 import type { StoryLine } from "./lines.js";
 
-export type StoryEscortId = NonNullable<Fighter["body"]>;
+export type StoryEscortId = Extract<
+  NonNullable<Fighter["body"]>,
+  "fawnfare" | "mortar"
+>;
 
 /** How one that follows the player walks, and calms down (px, px/s, s). */
 export interface EscortWalk {

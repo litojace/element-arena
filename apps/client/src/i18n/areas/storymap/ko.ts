@@ -49,6 +49,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.kind.waves": "웨이브",
   "storymap.kind.elite": "엘리트",
   "storymap.kind.keeper": "키퍼",
+  "storymap.kind.medley": "일곱 음",
   "storymap.kind.first-tussle": "첫 한판",
   "storymap.play": "플레이",
   "storymap.locked.stage": "앞 스테이지부터 클리어해요",

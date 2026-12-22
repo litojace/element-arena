@@ -26,6 +26,7 @@ import {
 } from "../../../../../packages/shared/src/story/first-tussle.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
 import { BesideWalk } from "../walk-beside.js";
+import { BasicHits } from "./basic-hits.js";
 import type { FloorContext, FloorGame } from "./floor-game.js";
 
 /** Its coat's gold: the colour of its burst when it lands. */
@@ -69,11 +70,11 @@ class FirstTussle implements FloorGame {
   private reachedAt = -Infinity;
   /** One of your basics reached it after its own hit had landed. */
   private lateBolt = false;
-  private lastEvent = 0;
+  private readonly hits: BasicHits;
 
   constructor(private readonly c: FloorContext) {
     const { arena, player } = c;
-    this.fawn = c.seat(FAWNFARE_ID, FAWNFARE_NAME, "fawnfare");
+    this.fawn = c.seat(FAWNFARE_ID, FAWNFARE_NAME, "fawnfare", "theirs");
     this.at = { ...T.start };
     this.fawn.hp = T.health;
     this.settle();
@@ -82,7 +83,7 @@ class FirstTussle implements FloorGame {
       y: T.start.y + T.apart,
       angle: -Math.PI / 2,
     });
-    this.lastEvent = arena.events.at(-1)?.id ?? 0;
+    this.hits = new BasicHits(arena, player);
     this.swing.basicAt = player.basicAt;
   }
 
@@ -327,24 +328,14 @@ class FirstTussle implements FloorGame {
   // -------------------------------------------------------- Your bump back
 
   /**
-   * Your swings, and those that reached it, from the room's own events: the
-   * star goes by when you swung, so a bolt still in the air counts.
+   * Your swings, and those that reached it, from the room's own events
+   * (basic-hits.ts): the star goes by when you swung, so a bolt still in the air counts.
    */
   private readSwings() {
     const { arena, player } = this.c;
     if (player.basicAt !== this.swing.basicAt)
       this.swing = { at: arena.time, basicAt: player.basicAt };
-    const basic = arena.kit(player).basic.id;
-    for (const e of arena.events) {
-      if (e.id <= this.lastEvent) continue;
-      this.lastEvent = e.id;
-      if (
-        e.kind !== "hit" ||
-        e.source !== player.id ||
-        e.target !== this.fawn.id ||
-        e.abilityId !== basic
-      )
-        continue;
+    if (this.hits.read().includes(this.fawn.id)) {
       this.reachedAt = this.swing.at;
       if (this.landedAt !== undefined) this.lateBolt = true;
     }

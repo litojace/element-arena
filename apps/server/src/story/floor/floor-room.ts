@@ -47,7 +47,8 @@ export class FloorRoom extends storyRoom(SpireArena) {
       arena: this,
       run: this.story,
       player,
-      seat: (id, name, body) => this.seat(id, name, body),
+      seat: (id, name, body, side) => this.seat(id, name, body, side),
+      leave: (who) => this.unseat(who),
       say: (line) => (this.raid.message = line),
       finish: (line) => {
         this.endLine = line;
@@ -57,12 +58,24 @@ export class FloorRoom extends storyRoom(SpireArena) {
     this.story.view = () => this.game?.snapshot() ?? {};
   }
 
-  /** A body joins the other side; the fight doesn't wait for it to be ready. */
-  private seat(id: string, name: string, body: NonNullable<Fighter["body"]>) {
+  /** A body joins a side; the fight doesn't wait for it to be ready. */
+  private seat(
+    id: string,
+    name: string,
+    body: NonNullable<Fighter["body"]>,
+    side: "yours" | "theirs",
+  ) {
     const p = this.add(id, name, BODY_KIT);
-    Object.assign(p, { body, team: 1, ready: true, locked: true });
+    const team = side === "yours" ? 0 : 1;
+    Object.assign(p, { body, team, ready: true, locked: true });
     this.instructionsReady.push(id);
     return p;
+  }
+  private unseat(who: Fighter) {
+    this.players = this.players.filter((p) => p !== who);
+    this.instructionsReady = this.instructionsReady.filter(
+      (id) => id !== who.id,
+    );
   }
 
   override submit(p: Fighter, input: Input) {

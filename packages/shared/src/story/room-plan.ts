@@ -35,6 +35,7 @@ import {
 import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
 import type { TussleSnapshot } from "./first-tussle.js";
+import type { OctaveSnapshot } from "./octave-game.js";
 import type { ShySnapshot } from "./shy-start.js";
 import type { EscortSnapshot, StoryEscortId } from "./escort.js";
 import {
@@ -144,6 +145,7 @@ const MODE: Record<StoryStage["kind"], StoryRoomPlan["mode"]> = {
   waves: "raid",
   elite: "raid",
   keeper: "raid",
+  medley: "raid",
   "first-tussle": "raid",
 };
 
@@ -286,6 +288,8 @@ export interface StorySnapshot {
   encore: boolean;
   /** Played without ultimates (chapter 1's T2). */
   noUltimate?: true;
+  /** The Octave's note and step, while its room plays it (floor/octave/). */
+  octave?: OctaveSnapshot;
   /** First Tussle's step, while its room plays it (floor/first-tussle.ts). */
   tussle?: TussleSnapshot;
   /** The first seconds of "Shh" (shy/shy-start.ts). */

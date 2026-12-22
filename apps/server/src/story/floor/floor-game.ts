@@ -18,16 +18,19 @@ export interface FloorContext {
   arena: Arena;
   run: StoryRun;
   player: Fighter;
-  /** Seat someone who is no champion, against the player. */
+  /** Seat someone who is no champion, on the player's side or the other. */
   seat: (
     id: string,
     name: string,
     body: NonNullable<Fighter["body"]>,
+    side: "yours" | "theirs",
   ) => Fighter;
-  /** One of the story's lines, in the callout row. */
-  say: (line: StoryLine) => void;
-  /** The stage is won, with this line. */
-  finish: (line: StoryLine) => void;
+  /** Someone the game seated is gone from the floor. */
+  leave: (who: Fighter) => void;
+  /** One of the story's lines in the callout row, or none. */
+  say: (line: StoryLine | "") => void;
+  /** The stage is won, with this line or with none. */
+  finish: (line?: StoryLine) => void;
 }
 
 export interface FloorGame {

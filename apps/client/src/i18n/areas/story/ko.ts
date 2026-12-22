@@ -97,6 +97,7 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.fawnfare":
     "Fawnfare 체력을 계속 {pct}% 초과로 지키기",
   "story.goal.dodgeBorrowed": "엘리트의 빌린 기술에 안 맞기",
+  "story.goal.noNoteMissed": "음을 하나도 놓치지 않기",
   "story.goal.bumpBack": "0.5초 안에 콩 받아 주기",
   "story.goal.landsUnder": "{s}초 안에 맞아 주기",
   "story.goal.championOf": "{names}(으)로 승리",

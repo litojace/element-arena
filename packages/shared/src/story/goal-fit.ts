@@ -84,6 +84,11 @@ function misfit(goal: StarGoal, stage: StoryStage): string | undefined {
       return stage.rules?.some((r) => r.kind === "escort")
         ? undefined
         : "needs the escort rule";
+    case "no-note-missed":
+      return stage.kind === "medley" ? undefined : "needs the Octave";
+    case "lands-under":
+    case "bump-back":
+      return stage.kind === "first-tussle" ? undefined : "needs First Tussle";
     case "pillars":
     case "keeper-feat":
     case "first-try":

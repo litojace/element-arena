@@ -41,9 +41,9 @@ export type StoryStageKind =
 
 /**
  * A stage that is one game of its own, with nobody to beat: the finale's
- * First Tussle (first-tussle.ts).
+ * Octave (octave-game.ts) and First Tussle (first-tussle.ts).
  */
-export const STORY_FLOOR_GAMES = ["first-tussle"] as const;
+export const STORY_FLOOR_GAMES = ["medley", "first-tussle"] as const;
 export type StoryFloorGameId = (typeof STORY_FLOOR_GAMES)[number];
 /** The floor game a stage's kind is, if it is one. */
 export const floorGameOf = (kind: StoryStageKind) =>

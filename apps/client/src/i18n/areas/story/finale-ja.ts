@@ -3,6 +3,13 @@ import type { Lines } from "../../define";
 import type { storyFinale } from "./finale-en";
 
 const lines: Lines<typeof storyFinale> = {
+  "story.line.finaleNoteDo": "真下に立とう。",
+  "story.line.finaleNoteRe": "割ろう。3回ヒット。",
+  "story.line.finaleNoteMi": "影のあるランタンをキャッチ。",
+  "story.line.finaleNoteFa": "さっき見たルーンを踏もう。",
+  "story.line.finaleNoteSol": "光を受けて、Lumothに向けよう。",
+  "story.line.finaleNoteLa": "輪の中で耐えて。風に向かって歩こう。",
+  "story.line.finaleNoteTi": "リボンが一番光ったらFizzに当てよう。",
   "story.line.finaleAim": "Halcyra：狙って、息して、待って…待って…今！",
   "story.line.finaleHoldStill":
     "Wombolder：じっとしててもいいんだよ。礼儀だから。",
@@ -15,6 +22,14 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.sol": "ソ",
   "story.note.la": "ラ",
   "story.note.ti": "シ",
+  "story.octave.bark.do": "重い。よし。",
+  "story.octave.bark.re": "わざと入ったのだ！",
+  "story.octave.bark.mi": "それだ。……よくやった。",
+  "story.octave.bark.fa": "んー……終わったらおやつ……",
+  "story.octave.bark.sol": "独り占めはダメよ、ダーリン。",
+  "story.octave.bark.la": "ハッ！踏ん張れ！",
+  "story.octave.bark.fizz": "今だ！",
+  "story.octave.bark.crackle": "……今。",
   "story.notes.label": "8つの音",
   "story.notes.sound": "最後の音を鳴らす: {note}",
   "story.finale.kicker": "最終章",

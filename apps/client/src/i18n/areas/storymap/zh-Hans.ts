@@ -49,6 +49,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.kind.waves": "波次",
   "storymap.kind.elite": "精英",
   "storymap.kind.keeper": "守音兽",
+  "storymap.kind.medley": "七个音",
   "storymap.kind.first-tussle": "第一次过招",
   "storymap.play": "开打",
   "storymap.locked.stage": "先通关前一关",

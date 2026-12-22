@@ -151,6 +151,8 @@ export function goalText(goal: StarGoal, stage: GoalStage): string {
       return t("story.goal.dodgeBorrowed");
     case "lands-under":
       return t("story.goal.landsUnder", { s: goal.seconds });
+    case "no-note-missed":
+      return t("story.goal.noNoteMissed");
     case "bump-back":
       return t("story.goal.bumpBack");
     case "champion-of":

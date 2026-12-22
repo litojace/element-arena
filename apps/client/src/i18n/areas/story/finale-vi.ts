@@ -3,6 +3,13 @@ import type { Lines } from "../../define";
 import type { storyFinale } from "./finale-en";
 
 const lines: Lines<typeof storyFinale> = {
+  "story.line.finaleNoteDo": "Đứng ngay dưới nó.",
+  "story.line.finaleNoteRe": "Chọc bể nó. Ba cái.",
+  "story.line.finaleNoteMi": "Bắt cái đèn có bóng.",
+  "story.line.finaleNoteFa": "Bước lên ấn vừa thấy.",
+  "story.line.finaleNoteSol": "Nhận ánh sáng. Nhắm qua Lumoth.",
+  "story.line.finaleNoteLa": "Giữ vòng. Đi ngược gió.",
+  "story.line.finaleNoteTi": "Đánh Fizz lúc dải sét sáng nhất.",
   "story.line.finaleAim": "Halcyra: Ngắm, thở, chờ… chờ… bây giờ!",
   "story.line.finaleHoldStill":
     "Wombolder: Bạn đứng yên cũng được mà. Phép lịch sự đó.",
@@ -15,6 +22,14 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.sol": "SON",
   "story.note.la": "LA",
   "story.note.ti": "SI",
+  "story.octave.bark.do": "Nặng. Tốt.",
+  "story.octave.bark.re": "Trẫm CỐ TÌNH chui vô đó!",
+  "story.octave.bark.mi": "Cái đó. …Giỏi.",
+  "story.octave.bark.fa": "ưm… xong rồi ăn vặt nha…",
+  "story.octave.bark.sol": "Đừng giữ một mình nha cưng.",
+  "story.octave.bark.la": "HA! Bám chắc vô!",
+  "story.octave.bark.fizz": "BÂY GIỜ!",
+  "story.octave.bark.crackle": "…Bây giờ.",
   "story.notes.label": "Tám nốt nhạc",
   "story.notes.sound": "Gõ nốt cuối cùng: {note}",
   "story.finale.kicker": "Phần kết",
