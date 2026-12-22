@@ -20,6 +20,12 @@ import {
 } from "./brush";
 import type { HeightsLight } from "./heights-light";
 
+/** What a bank needs of a place's light: the sun's side, the air, the cloud. */
+export type CloudLight = Pick<
+  HeightsLight,
+  "side" | "haze" | "cloudLit" | "cloud" | "cloudShade"
+>;
+
 /** One bank of the sea. */
 export interface CloudBank {
   /** The line its foot lies along, and how far that line wanders. */
@@ -121,7 +127,7 @@ export function billowsOf(bank: CloudBank, x0: number, x1: number): Billow[] {
 export function cloudBank(
   c: Ctx,
   bank: CloudBank,
-  light: HeightsLight,
+  light: CloudLight,
   x0: number,
   x1: number,
 ) {
@@ -190,7 +196,7 @@ export function cloudBank(
 }
 
 /** Long soft veils of mist lying in the hollows, tying bank to bank. */
-function veils(c: Ctx, bank: CloudBank, light: HeightsLight, w: number) {
+function veils(c: Ctx, bank: CloudBank, light: CloudLight, w: number) {
   const r = rng(bank.seed + 41);
   const { s, near } = bank;
   const pale = mix(light.haze, light.cloudLit, 0.3 + near * 0.1);
@@ -240,7 +246,7 @@ export function cotton(
   cy: number,
   s: number,
   seed: number,
-  light: HeightsLight,
+  light: CloudLight,
   near = 0.5,
 ) {
   const half = s * 1.45;
@@ -269,7 +275,7 @@ export function wisp(
   cy: number,
   w: number,
   seed: number,
-  light: HeightsLight,
+  light: CloudLight,
 ) {
   const s = 22;
   const half = w * 0.56;
@@ -293,7 +299,7 @@ export function wisp(
 /** The whole sea across `w`, from the horizon at `hy` to `bottom`. */
 export function cloudSeaOf(
   c: Ctx,
-  light: HeightsLight,
+  light: CloudLight,
   {
     hy,
     bottom,
