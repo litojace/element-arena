@@ -17,3 +17,13 @@ From the skills session, measured on 57baa42; apply only on the owner's yes.
 - `levels.ts`: dealtHeavy -15 to -18. HEAVY_DAMAGE stays 15.
 - Known drawback: with the lows counted, "taken" (-16.5) is no longer ahead of land-light (-15.8) and land-heavy (-13.4); through a phone's range it is. Raising "taken" goes to the owner first.
 - Then send the skills session the commit: it measures it against approved and in 18 raids.
+
+## Merge order (told by the comics session, 22 Dec): #1571, #1576, then #1562 with #1569
+
+So #1569 merges main in after #1576 (the story's sounds load with their comic) and settles:
+
+- `battle-renderer.ts`: keep all four waits (`tuned && heard && roars && voiced`) and both sets of words.
+- `audio.ts`: `warmSounds` is gone; `this.game.want(ctx)`, only while `effects > 0`, is called in three places: after the Lobby's song in `warm()`, in `warm()` when the music is off (with a test), and where the effects are turned back on.
+- `sheet-library.ts`, `load`: `DECODES.run(() => decode(decoder(context), bytes))` (`tests/unit/decode-line-rules.test.ts` fails without it).
+- Measure a first match started right after launch: the sheets now wait behind the songs in that line. Run match-nothing-loads.spec.ts.
+- Then ask session_01DkYiJssAsxk7Q9wFahp9KZ to look it over.
