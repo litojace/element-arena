@@ -1,0 +1,268 @@
+# The finale, "The Eighth Note": the read-through
+
+Read on 22 Dec 2026 from `claude/story-finale` (0fda1af), its pictures in
+Vietnamese (`claude/story-finale-pictures`, de084eb) and the script
+(`docs/story/finale.md` on `claude/story-design`, c9e0fb8).
+
+**What is built, and what I judged from words only.** Of the script's 22 main
+panels, five are in the game's code: 1, 2, 3, 7 and 17. "Shh", the Octave and
+First Tussle play. Everything else (panels 4 to 6, 8 to 16, 18 to 22) I read in
+the script, so I can't say how it looks.
+
+**In one line:** the best-written chapter of the story, with a last button that
+will make people cry, but two answers don't add up yet: why the Hum went wrong
+now, and what the gardener "fixed" a hundred years ago.
+
+**Counts:** 5 stages. 3 findings break the story, 9 confuse, 4 could be better.
+
+The table names each problem, worst first, and points to a page below (F1 to
+F12) with the new lines in English and Vietnamese, each within 80 characters.
+
+## What must not be touched
+
+- "Same road. A lot more feet." and "EVERYBODY QUIET! WE'RE SNEAKING!"
+- "I like this spot. It's warm. It hums me to sleep." The answer to the season's
+  very first picture.
+- "I know I said don't mind it. …Maybe mind it."
+- Panel 5. No words. **Never add one.**
+- "…It's a baby." / "…I brought everybody."
+- "I didn't say." / "You wouldn't have listened." / "You're listening now."
+- One reply, no second choice: "I was wrong."
+- "Nobody snuffs anybody. I've got this side."
+- The first seconds of "Shh", where it backs away until you stand still. The
+  best teaching in the whole game, and it is wordless.
+- "Oh. That. Is it up already?" / "What year is it?" / "YOU planted it?!"
+- "I was going to water it. …Then I sat down."
+- "AND?!"
+- "NOBODY LOOK! By royal order!" and "…I've had it."
+- "Rule two: not today."
+- Wombolder says "…" and looks at you. The line is yours. **Best page of the
+  story.** And in First Tussle the last note waits for you with no timer.
+- "I've got dirt in my eye." / "…Hmph. So have I."
+- "So THAT'S whose chair that is." And nobody points at Acorn.
+- "And was I wrong?" and "It's manners."
+
+## The findings, worst first
+
+| #   | Page or stage       | Now                                                                              | What a reader doesn't get, or misses                                                                                                                                                                                                                                                                           | How bad                                 | The fix                                                                     |
+| --- | ------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| 1   | After T2 to the end | 5 of 22 main panels in the code; no words for the other 17 in the language files | After T2 the game today cuts straight to Mystowl next to a fawn. The shout, the light, "It's a baby." and "I was wrong." are missing. That is the turn of the whole story. This is work under way, so it is listed for one reason: **no panel here can be trimmed**                                            | Breaks the story if anything is dropped | Build all 22, then the pages below                                          |
+| 2   | Panel 12            | "It isn't broken. It's one note short."                                          | It always was one note short. So why did the world start to shake **this** season, and was it the baby or not? The caption says it only _thinks_ so. The truth (it tried to sing along in a wobbly new voice, then got scared and stopped, and everybody leaned towards a note that didn't come) is never told | Breaks the story                        | F6                                                                          |
+| 3   | Panel 11            | "You planted it the day we met."                                                 | The bottle said: "Last time the Hum slipped, the gardener **fixed** it." How can planting a seed that sprouts a hundred years later have fixed it then? A careful reader stops here                                                                                                                            | Breaks the story                        | F5: it is also the best joke Mossloth could have                            |
+| 4   | Before T1           | Panel 2, then a fight                                                            | We are sneaking and then we fight seven friends' Echoes. The script knows why (they don't like the noise); no page says it                                                                                                                                                                                     | Confusing                               | F2                                                                          |
+| 5   | Before T2           | "Old ones. Somebody tussled here, long before us."                               | Lovely, but why fight them? They only turned their heads                                                                                                                                                                                                                                                       | Confusing                               | F3                                                                          |
+| 6   | Panel 13 to T4      | "…HAH. Good.", then a music game                                                 | Nobody says why seven Keepers now play one note each. "It's never bumped into anybody" explains T5, not T4                                                                                                                                                                                                     | Confusing                               | F7                                                                          |
+| 7   | Panel 9             | "“See?” Tidelotl said. …Yeah. I see."                                            | See what? The first "See?" was one word on one bubble six chapters ago                                                                                                                                                                                                                                         | Confusing                               | F4: say the thing                                                           |
+| 8   | Everywhere          | The newborn is called Fawnfare                                                   | **Nobody ever names it.** The player meets its name as a label in a fight. A story about finding someone needs the moment they get a name                                                                                                                                                                      | Confusing                               | F9                                                                          |
+| 9   | Panel 1             | The dark crowd behind you is all the champions not in the light, Mossloth too    | So Mossloth walked here with a mob hunting "the wrong note", then strolls in at panel 10 asking what year it is                                                                                                                                                                                                | Confusing                               | Take it out of the crowd, and put it on Terradon's back, asleep, in panel 2 |
+| 10  | After T3            | "The Hall, quiet"                                                                | A hundred Echoes were coming down the roots. Where did they go?                                                                                                                                                                                                                                                | Confusing                               | F4b, F10                                                                    |
+| 11  | The start           | No "Previously" in the code or words                                             | The script has it ("the wrong note is hiding right where you started"). But a finale needs more than the last chapter                                                                                                                                                                                          | Confusing                               | F1                                                                          |
+| 12  | Panel 20            | "Eight notes. Nine elements. So who keeps Aura?" / "since the Plaza gate"        | A question no chapter asked, answered in the last minutes. And the story began on the Vale's road, not at a gate                                                                                                                                                                                               | Confusing                               | F11, and ask it once in chapter 5 or 7                                      |
+| 13  | Panel 16            | The first line of the story comes back                                           | It only works if you remember it. Months may have passed, and some skipped it                                                                                                                                                                                                                                  | Could be better                         | F2 plants it, as a joke                                                     |
+| 14  | Panel 6             | Duskveil takes its hood off, unspoken, in the back                               | It wanted all season to scare somebody, once. Now it has. This is the end of its story and it is background                                                                                                                                                                                                    | Could be better                         | F4a: one bubble                                                             |
+| 15  | Panel 20            | Astrabun doesn't move                                                            | Same: its whole arc is staying put                                                                                                                                                                                                                                                                             | Could be better                         | F11: one bubble                                                             |
+| 16  | Panel 18            | Pangrove's sprout pointed the way for the whole season                           | And then we never look at it again                                                                                                                                                                                                                                                                             | Could be better                         | F8: it stands up and opens one leaf. No words                               |
+
+## New pages, in play order
+
+### F1. Previously: the whole road in one look
+
+Seven small stills in a row, one Keeper each, in their colors, lighting up left
+to right; the last frame is a "?" in no color.
+
+| Who     | English                                                                 | Tiếng Việt                                            |
+| ------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| caption | Seven Keepers. Seven times, somebody said: it's not me.                 | Bảy Thú Giữ Nốt. Bảy lần nghe câu: không phải tại ta. |
+| caption | So something else is making the Hum wrong. We called it the wrong note. | Vậy là tại thứ khác. Tụi mình gọi nó là nốt sai.      |
+| caption | And it's hiding right where you started.                                | Và nó trốn ngay chỗ bạn bắt đầu.                      |
+
+### F2. Panel 2, then the reason for T1
+
+Before "Terradon. You're on the road. Again.":
+
+| Who       | English                                                     | Tiếng Việt                                              |
+| --------- | ----------------------------------------------------------- | ------------------------------------------------------- |
+| Wombolder | Right here's where I said hello to you. With my whole face. | Ngay chỗ này tui chào bạn nè. Chào bằng nguyên cái mặt. |
+
+After the lamps dip, a last panel: seven pale Echoes stand up out of the grass
+round the crowd, all wincing, all looking at Cindrake.
+
+| Who      | English                                                    | Tiếng Việt                                                       |
+| -------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| Shadopus | Echoes. They hate noise. We're eighteen people “sneaking”. | Echo đó. Tụi nó ghét ồn. Mà mình có mười tám người đi “rón rén”. |
+| Cindrake | I WAS WHISPERING!                                          | MÌNH NÓI NHỎ LẮM RỒI ĐÓ!                                         |
+
+### F3. Before T2: the two old ones stand up
+
+| Who      | English                                             | Tiếng Việt                                              |
+| -------- | --------------------------------------------------- | ------------------------------------------------------- |
+| Auralynx | They're guarding something. They've forgotten what. | Tụi nó đang canh cái gì đó. Mà quên mất là canh gì rồi. |
+| Cindrake | They're in the way. Politely.                       | Tụi nó chắn đường. Một cách lịch sự.                    |
+
+That line comes back after panel 11: they were guarding a seed.
+
+### F4a. Panel 6: Duskveil
+
+After "…I brought everybody.":
+
+| Who      | English                              | Tiếng Việt                                  |
+| -------- | ------------------------------------ | ------------------------------------------- |
+| Duskveil | …It's scared of me. I don't like it. | …Nó sợ mình thiệt kìa. Mình hổng thích vậy. |
+
+### F4. Panel 9: what Tidelotl was right about
+
+| Who       | English                                                           | Tiếng Việt                                                 |
+| --------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| Tidefin   | Tidelotl said our tussles shake things loose. …It was half right. | Tidelotl nói tụi mình vờn là rớt đồ. …Nó nói đúng một nửa. |
+| Wombolder | Every Echo we ever shook loose. They hear it too.                 | Mấy trận tụi mình vờn rớt ra Echo nào là nó tới hết.       |
+| Cindrake  | Nobody snuffs anybody. I've got this side.                        | Hổng ai được dập ai hết. Bên này để mình.                  |
+
+### F4b. After T3: the Echoes sit down
+
+One panel, before Terradon comes. Fawnfare hums, almost true. The last ring of
+Echoes stops, tilts its heads, and one after another sits down to listen.
+
+| Who      | English                                                | Tiếng Việt                                               |
+| -------- | ------------------------------------------------------ | -------------------------------------------------------- |
+| Voltkit  | …Mine sat down. Mine NEVER sits down.                  | …Echo của mình ngồi xuống kìa. Mình có BAO GIỜ ngồi đâu. |
+| Auralynx | They weren't angry. They wanted it to finish the song. | Tụi nó đâu có giận. Tụi nó muốn nghe cho hết bài thôi.   |
+
+### F5. Panel 11: what the gardener fixed
+
+The page as it is, with the hundred years explained:
+
+| Who      | English                                                            | Tiếng Việt                                                            |
+| -------- | ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| Terradon | You planted it the day we met. The Hum had a wobble that day, too. | Bạn già trồng nó đúng bữa mình gặp nhau. Bữa đó Tiếng Ngân cũng lệch. |
+| Mossloth | It wanted one more note. So I planted one.                         | Nó thèm thêm một nốt. Nên mình trồng cho nó một nốt.                  |
+| Terradon | And the wobble stopped! I thought you'd fixed it.                  | Rồi hết lệch luôn! Mình tưởng bạn già sửa xong rồi.                   |
+| Mossloth | I did fix it. I just didn't say how long it takes.                 | Thì sửa rồi mà. Có điều mình chưa nói là lâu cỡ nào.                  |
+| Mossloth | I was going to water it. …Then I sat down.                         | Mình định tưới cho nó. …Rồi mình ngồi xuống.                          |
+| Terradon | I left myself a note: ask the gardener.                            | Mình có ghi giấy để dành: hỏi người làm vườn.                         |
+| Terradon | I forgot to write who.                                             | Mà quên ghi là ai.                                                    |
+
+A promise was planted, and the song waited a hundred years for it. Nothing in
+the bottle needs to change.
+
+### F6. Panel 12: why now, and was it the baby?
+
+After "AND?!" and before "It isn't broken.":
+
+| Who      | English                                                               | Tiếng Việt                                                  |
+| -------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Pyranda  | So it WAS the baby?                                                   | Vậy là tại em bé thiệt hả?                                  |
+| Auralynx | It woke up and heard a song. So it sang along.                        | Nó thức dậy, nghe thấy bài hát. Nên nó hát theo.            |
+| Auralynx | New voice. Wobbly. And seven big ones wobbled with it.                | Giọng mới. Còn run. Bảy đứa lớn run theo luôn.              |
+| Auralynx | Then we came, shouting. It stopped. And everybody leaned in, waiting. | Rồi mình la hét kéo tới. Nó nín. Còn ai cũng chồm tới, chờ. |
+| Coilemur | You can't stand up straight when you're waiting for a note.           | Đang chờ một nốt thì ai mà đứng thẳng cho nổi.              |
+| Auralynx | It isn't broken. It's one note short.                                 | Có hư gì đâu. Chỉ thiếu một nốt thôi.                       |
+
+Coilemur's line picks up chapter 7: "We were both pulling toward the next note."
+
+### F7. Panel 13, end: why the Octave
+
+After "…HAH. Good.":
+
+| Who      | English                                             | Tiếng Việt                                               |
+| -------- | --------------------------------------------------- | -------------------------------------------------------- |
+| Cragmuff | It doesn't know where it goes. Show it.             | Nó chưa biết chỗ của nó ở đâu. Chỉ cho nó đi.            |
+| Fizz     | WE ALL PLAY! ONE EACH!                              | CHƠI HẾT ĐI! MỖI ĐỨA MỘT NỐT!                            |
+| Crackle  | …And we leave a gap.                                | …Và chừa một chỗ trống.                                  |
+| Cragmuff | You. You've danced with all of us. Walk it through. | Ngươi. Ngươi nhảy với cả bọn rồi. Dắt nó đi một vòng đi. |
+
+"You've danced with all of us" is why it has to be the player.
+
+### F8. Panel 18: the sprout
+
+No words. Behind Cragmuff, Pangrove, cross-eyed, looking up: its sprout has
+stopped pointing. It stands straight and opens one leaf.
+
+### F9. New page after "So have I.": the name
+
+Fawnfare sits, still dizzy, humming its own note to itself. The Keepers lean in.
+
+| Who       | English                                   | Tiếng Việt                                       |
+| --------- | ----------------------------------------- | ------------------------------------------------ |
+| Wombolder | So what do we call it?                    | Rồi đặt tên nó là gì?                            |
+| Cindrake  | Cindrake Two.                             | Cindrake Hai.                                    |
+| Prismell  | It needs an entrance, darling. A fanfare. | Phải có màn chào sân chứ cưng. Một khúc fanfare. |
+| Crackle   | …It's a fawn.                             | …Nó là nai con. Là fawn.                         |
+| Fizz      | FAN! FAWN! FAWNFARE!                      | FAN! FAWN! FAWNFARE!                             |
+| lettered  | HMMM!                                     | HMMM!                                            |
+
+The Twins make the name by not agreeing, which is the only way they make
+anything. If this page is used, the health bar in "Shh" should read "?" and the
+name appear only from here.
+
+### F10. Panel 19, a fourth strip: the two old Echoes
+
+The bottom of the tunnel. The old Terradon and Mossloth Echoes, moss and all.
+**DO~** reaches them. They look at each other, bump foreheads, gently, and fade.
+A hundred-year tussle, finished: a draw. No words.
+
+### F11. Panel 20: Aura, and staying
+
+| Who      | English                                               | Tiếng Việt                                                          |
+| -------- | ----------------------------------------------------- | ------------------------------------------------------------------- |
+| Astrabun | Nobody move. It's asleep on my foot. I live here now. | Đừng ai nhúc nhích. Nó ngủ trên chân mình rồi. Giờ mình ở đây luôn. |
+| Voltkit  | Eight notes. Nine elements. So who keeps Aura?        | Tám nốt. Chín hệ. Vậy ai giữ nốt Hào Quang?                         |
+| Auralynx | No one. Aura was never a note.                        | Không ai hết. Hào Quang đâu phải một nốt.                           |
+| Auralynx | It's what you hear when two notes meet.               | Nó là tiếng ngân khi hai nốt chạm nhau.                             |
+| Auralynx | You've been making it since your first hello.         | Bạn làm ra nó từ lần chào đầu tiên tới giờ.                         |
+
+"Your first hello" is Wombolder's headbutt, and Fawnfare's.
+
+### F12. The last page, one beat longer
+
+Between "It's manners." and the title: close on the newcomer, dizzy, a suitcase
+open on the cobbles, looking up at Fawnfare. A plain "hm?" comes from the
+newcomer this time. Then the page fades to cream. No words needed.
+
+## Why this fight
+
+| Stage | English                                              | Tiếng Việt                                          |
+| ----- | ---------------------------------------------------- | --------------------------------------------------- |
+| T1    | You sneaked. Loudly. Seven Echoes would like a word. | Bạn đi rón rén. Mà ồn. Bảy Echo muốn nói chuyện.    |
+| T2    | Two very old Echoes are guarding the way down.       | Hai Echo già lắm rồi đang canh đường xuống.         |
+| T3    | It's small and it's scared. Stand in front of it.    | Nó nhỏ xíu và đang sợ. Đứng chắn cho nó đi.         |
+| T4    | Seven notes, one gap. Show it where it goes.         | Bảy nốt, một chỗ trống. Chỉ cho nó biết chỗ của nó. |
+| T5    | It's new. You know what to do.                       | Nó là mặt mới. Bạn biết phải làm gì rồi.            |
+
+## Is it fun?
+
+**Lands:** the sneaking, the moss, Tidelotl's decree, Mossloth in every line,
+and Cindrake, who goes from the loudest to the first in front in four panels.
+
+**Doesn't land yet:** "See?" (finding 7).
+
+**Drags:** nowhere, if everything is built. The long stop after T2 is six panels
+and should stay six.
+
+**Best scene:** panel 16. A whole season's first line, handed to the player by
+someone who doesn't say it.
+
+**One more page would add:** F9, the name. It is funny, all the Keepers are in
+it, and the player will want to say that name.
+
+## Six languages
+
+Only the built words can be checked. In the ones there are:
+
+- **Vietnamese** "Cụ Terradon. Cụ lại chắn đường nữa kìa." is better than the
+  English. "Bạn già" for Mossloth is perfect.
+- **Vietnamese** "Ngứa vậy đó." for "That itch." (script): "ngứa" reads as an
+  itchy skin. "Bứt rứt vậy đó." is the feeling meant.
+- The key `story.ch1.opening.newOnes` has to work in the **player's** mouth too.
+  I read all six and each does. Two things to hold: a test that the first and
+  last pages use the same key, and the closing caption "It's manners." taking
+  the same word as that line in each language (Chinese says 规矩, "the rule",
+  there).
+- F9's joke needs "fawn" and "fanfare" to be heard. In Chinese, Japanese and
+  Korean, keep the two English words, with a small gloss as in the Vietnamese.
+
+## For the Notebook: "So far"
+
+| Who      | English                                                      | Tiếng Việt                                                 |
+| -------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| Notebook | We hunted the wrong note. It was a baby, holding its breath. | Tụi mình đi săn nốt sai. Hóa ra là một em bé đang nín thở. |
+| Notebook | It wasn't wrong. It was new. New ones get a tussle.          | Nó đâu có sai. Nó mới thôi. Mặt mới thì phải vờn một trận. |
