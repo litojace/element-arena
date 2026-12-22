@@ -18,6 +18,9 @@ const LASTS = 0.85,
   /** Seconds to the edge. */
   ROLLS = 0.26;
 
+/** The roll is uneven, as weather is: its tufts are one of these sizes. */
+const PUFFS = [0.62, 0.95, 1.3] as const;
+
 /** One tuft of the roll at `foot`: three soft heads, `high` px of them. */
 function tuft(
   fx: Fx,
@@ -49,7 +52,7 @@ function tuft(
 const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
   const fx = fxFor(scene),
     at = { x, y },
-    n = fx.lavish ? 40 : 24,
+    n = fx.lavish ? 38 : 24,
     seed = x + y;
   shot(LASTS * 1000, (k) => {
     const t = k * LASTS,
@@ -66,13 +69,18 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
       floorRing(fx.floorSolid, at, a.radius, 4.5, MIND.ink, 0.55 * alpha);
       floorRing(fx.floorSolid, at, a.radius, 2.2, MIND.pale, alpha);
     });
-    const size = 12.5 * (0.45 + 0.55 * out) * (1 - 0.75 * lies);
+    const size = 13 * (0.45 + 0.55 * out) * (1 - 0.75 * lies);
     for (let i = 0; i < n; i++)
       tuft(
         fx,
         // Its outer side ends on the ring.
-        onRing(x, y, (a.radius - 9) * out, (i / n) * TAU + hash(i) * 0.05),
-        size,
+        onRing(
+          x,
+          y,
+          (a.radius - 9) * out,
+          ((i + 0.75 * hash(i * 2.9)) / n) * TAU,
+        ),
+        size * PUFFS[Math.floor(hash(i * 5.3) * PUFFS.length)],
         color,
         i * 1.7,
         alpha,

@@ -34,6 +34,10 @@ const LANDMARKS = {
   auralynx: {
     paw: ["armR", 128, 148, { side: [109, 150], back: [123, 150] }],
   },
+  mystowl: {
+    /** The jewel on its forehead, its third eye. */
+    jewel: ["flame", 100, 58, { side: [74, 62] }],
+  },
   coilemur: { tail: ["tail", 165, 69] },
 } as const satisfies Record<string, Record<string, Landmark>>;
 type Landmarks = typeof LANDMARKS;
