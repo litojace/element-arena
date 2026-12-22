@@ -52,6 +52,12 @@ def falling(n, top, bottom, wobble=(9, 0.012)):
     return grow(tone(top, bottom, n, 0.05, 1e6, "sine", wobble), 0.5)
 
 
+def tolling(toll, n, apart=1.0):
+    """Together: a warm toll again and again, each fuller, the last at the blow."""
+    count = int(n / apart) + 1
+    return mix(*[(toll, n - apart * (count - 1 - i), 0.72 + 0.28 * i / max(1, count - 1)) for i in range(count)])[: int(n * SR)]
+
+
 def turning(y, first, last):
     """Room, from the middle: it goes round and round, faster (turns a second)."""
     t = np.arange(len(y)) / SR

@@ -106,6 +106,24 @@ def voices(sheet, lantern):
     ))
 
 
+def ascendant(sheet, lantern):
+    """Its Ascendant form's own; the rest is the raid's."""
+    # Lane, and cold: gusts in quicker and quicker puffs, with a whistle.
+    n = 1.52
+    puff = lambda k: fade(noise(800 + 500 * k, 2600 + 900 * k, 0.12, 0.02, 0.1), 0.004, 0.03)
+    whistle = lambda k: tone(620 + 330 * k, 700 + 420 * k, 0.09, 0.01, 0.08, "soft", (30, 0.02))
+    sheet.warning("gale", mix((pulses(puff, n, 0.3, 0.085), 0, 0.6), (pulses(whistle, n, 0.3, 0.085), 0, 0.7), (grow(noise(500, 1500, n, 0.05, 1e6, to=1.6), 0.15), 0, 0.15))[: int(n * SR)])
+    sheet.once("gale-hit", mix(
+        (fade(noise(900, 3600, 0.6, 0.01, 0.45, to=0.5), 0, 0.1), 0, 0.5), (tone(1050, 420, 0.4, 0.01, 0.38, "soft", (12, 0.03)), 0, 0.5), (speed(lantern.flap, 0.7), 0, 0.7),
+        (tone(400, 150, 0.18, 0.002, 0.15, "soft"), 0, 0.7),
+    ))
+    # Two rings bound by one fuse: a match struck, and a bell for each ring.
+    sheet.once("wicks", mix(
+        (fade(noise(1400, 4000, 0.22, 0.01, 0.16), 0, 0.05), 0, 0.35), (fade(speed(lantern.catch, 1.3), 0, 0.2), 0.1, 0.6),
+        (bell(523.3, 0.5, 0.3), 0.22, 0.8), (bell(784, 0.5, 0.3), 0.4, 0.8), (bell(523.3, 0.5, 0.3), 0.58, 0.55), (bell(784, 0.5, 0.3), 0.58, 0.55),
+    ))
+
+
 def make(cut):
     sheet, lantern = BossSheet("lumiwick"), Lantern(cut)
     captain(sheet, lantern)
@@ -113,4 +131,5 @@ def make(cut):
     blows(sheet, lantern)
     flight(sheet, lantern)
     voices(sheet, lantern)
+    ascendant(sheet, lantern)
     return sheet

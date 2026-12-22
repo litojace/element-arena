@@ -51,11 +51,11 @@ def captain(sheet, glass):
 
 def warnings(sheet, glass):
     sheet.warning("lance-short", lance(1.1))
-    # Room: its tail opens, feather by feather, each a chime of one chord.
+    # Room: a fan of light opens, ray by ray, each a chime of one chord.
     n = 1.45
     hum = sum(tone(hz, hz, n, 0.05, 1e6, "soft", (5, 0.008)) for hz in (293.7, 440, 587.3)) / 3
-    feathers = [(bell(hz, 0.3, 0.3), 0.15 * i, 0.3 + 0.05 * i) for i, hz in enumerate((440, 493.9, 587.3, 659.3, 740, 880, 987.8, 1108.7, 1174.7))]
-    sheet.warning("fan", mix((swelling(hum), 0, 0.75), *feathers)[: int(n * SR)])
+    rays = [(bell(hz, 0.3, 0.3), 0.15 * i, 0.3 + 0.05 * i) for i, hz in enumerate((440, 493.9, 587.3, 659.3, 740, 880, 987.8, 1108.7, 1174.7))]
+    sheet.warning("fan", mix((swelling(hum), 0, 0.75), *rays)[: int(n * SR)])
     # Its own: look away! Two notes back and forth, brighter and brighter.
     n = 1.58
     back_and_forth = [(tone(hz, hz, 0.15, 0.008, 0.2, "reed"), 0.158 * i, 0.5 + 0.05 * i) for i, hz in enumerate((440, 659.3) * 5)]
@@ -104,12 +104,37 @@ def light(sheet, glass):
 
 
 def voices(sheet, glass):
-    # A new chapter: it shakes its feathers out, every one of them glass.
+    # A new chapter: every facet of its shell rings.
     shake = [(bell(hz, 0.25, 0.4), 0.055 * i, 0.5) for i, hz in enumerate((880, 1174.7, 987.8, 1318.5, 880, 1174.7, 740, 987.8))]
     sheet.once("chapter", mix(*shake, (tone(440, 880, 0.4, 0.03, 1e6, "reed", (9, 0.02)), 0.1, 0.25), (tone(880, 587.3, 0.35, 0.005, 0.35, "reed", (9, 0.02)), 0.5, 0.35), (beam(1200, 0.35), 0.5, 0.6)))
     # Beaten: it cracks, falls down its own scale and settles in bits.
     down = [(bell(hz, 0.5, 0.35), 0.35 + 0.12 * i, 0.5) for i, hz in enumerate(reversed(SCALE))]
     sheet.once("beaten", mix((glass.clink, 0, 0.8), (glass.breaking, 0.12, 0.7), *down, (fade(speed(glass.boom, 1.3), 0, 0.5), 1.1, 0.7), (tone(380, 110, 0.2, 0.002, 0.18, "soft"), 1.1, 0.7), (glass.shards, 1.12, 0.5)))
+
+
+def ascendant(sheet, glass):
+    """Its Ascendant form's own; the rest is the raid's."""
+    # Circle, where the light falls: ting-ting, and the sun is covered up, a
+    # chord that darkens note by note.
+    n = 1.6
+    ting = fade(mix((bell(587.3, 0.16, 0.4), 0, 1.0), (tone(330, 260, 0.08, 0.002, 0.07, "soft"), 0, 0.7)), 0, 0.03)
+    dark = [(fade(grow(tone(hz, hz * 0.7, n - 0.36 - 0.28 * i, 0.04, 1e6, "reed", (4, 0.012)), 0.4), 0.01, 0.01), 0.36 + 0.28 * i, 0.17) for i, hz in enumerate((880, 698.5, 554.4, 440))]
+    sheet.warning("eclipse", mix((double(ting, 0.17), 0, 0.9), *dark)[: int(n * SR)])
+    # The sun falls on the old window, and opens at the new one.
+    sheet.once("eclipse-hit", mix(
+        (fade(speed(glass.boom, 1.4), 0, 0.5), 0, 0.7), (tone(500, 110, 0.24, 0.002, 0.2, "soft"), 0, 0.9), (fade(glass.shards, 0, 0.4), 0.02, 0.4),
+        *[(bell(hz, 0.5, 0.3), 0.3 + 0.07 * i, 0.5) for i, hz in enumerate((587.3, 880, 1174.7))],
+    ))
+    # A dark prism lodges on somebody: a clink the wrong way round.
+    sheet.once("umbral", mix(
+        (glass.clink, 0, 0.6), (tone(740, 311, 0.4, 0.004, 0.38, "reed", (6, 0.02)), 0.02, 0.45), (bell(311.1, 0.6, 0.4), 0.12, 0.6), (bell(293.7, 0.6, 0.4), 0.14, 0.45),
+    ))
+    # Its last two seconds: it cracks, crack by crack, higher.
+    n = 2.0
+    crack = lambda k: mix((speed(glass.clink, 1.0 + 0.5 * k)[: int(0.09 * SR)], 0, 0.7), (tone(311 + 311 * k, 233 + 200 * k, 0.07, 0.002, 0.06, "reed"), 0, 0.6))
+    sheet.warning("umbral-last", mix((pulses(crack, n, 0.36, 0.09), 0, 0.9), (grow(tone(155, 311, n, 0.03, 1e6, "reed", (8, 0.02)), 0.3), 0, 0.2))[: int(n * SR)])
+    # Handed the light: the dark goes out of it.
+    sheet.once("cleansed", mix(*[(bell(hz, 0.45, 0.3), 0.06 * i, 0.7) for i, hz in enumerate((440, 659.3, 880, 1318.5))], (glass.click, 0, 0.5)))
 
 
 def make(cut):
@@ -119,4 +144,5 @@ def make(cut):
     blows(sheet, glass)
     light(sheet, glass)
     voices(sheet, glass)
+    ascendant(sheet, glass)
     return sheet
