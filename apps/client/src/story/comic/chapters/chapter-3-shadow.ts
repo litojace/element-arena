@@ -100,8 +100,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            from: { x: 18, y: -3, zoom: 1.38 },
-            to: { x: 12, y: -4, zoom: 1.5 },
+            from: { x: 17, y: -6, zoom: 1.44 },
+            to: { x: 13, y: -7, zoom: 1.56 },
             ms: 5000,
           },
           actors: [
@@ -231,7 +231,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           props: [
             {
               picture: "gardens-eight-arms",
-              spot: { x: 62, bottom: 33, height: 30 },
+              spot: { x: 62, bottom: 30.5, height: 30 },
             },
             {
               picture: "gardens-rail",
@@ -245,7 +245,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               pose: "idle",
               facing: "down",
               mood: "happy",
-              spot: { x: 62, bottom: 33, height: 23 },
+              spot: { x: 62, bottom: 30.5, height: 23 },
             },
             {
               who: "inkpurr",
@@ -259,8 +259,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           sounds: [
             {
               text: { line: "story.ch3.note.mi" },
-              x: 34,
-              bottom: 48,
+              x: 31,
+              bottom: 45,
               tilt: -5,
               size: "loud",
               at: 2800,
