@@ -161,6 +161,15 @@ export function toHead(p: Point, { head }: Figure) {
   return Math.sqrt(least);
 }
 
+/** The same from the box its head is in: nearly as good, and quick enough for
+ *  every place that is tried. */
+export function toHeadBox(p: Point, { headBox: box }: Figure) {
+  return Math.hypot(
+    Math.max(0, box.left - p.x, p.x - box.right),
+    Math.max(0, box.top - p.y, p.y - box.bottom),
+  );
+}
+
 /** Points along a tail's middle, from its root to its tip. */
 export function alongTail({ root, bend, tip }: TailCurve, count = 8): Point[] {
   return Array.from({ length: count }, (_, i) => {

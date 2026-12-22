@@ -14,6 +14,7 @@ import {
   othersThan,
   tailTo,
   toHead,
+  toHeadBox,
   type Tail,
 } from "./tail";
 import { VOICE_LOOKS } from "./voices";
@@ -79,6 +80,10 @@ const tailsOf = (body: Oval, speech: Speech, map: PanelMap) =>
     ),
   );
 
+/** A tail's tip further from its speaker's head than this many px doesn't say
+ *  who speaks, and each px more costs this. */
+const UNSURE = { from: 22, cost: 10 };
+
 /** What a tail costs by its way: too short, too long, going up, across
  *  someone else. */
 function tailCost(
@@ -100,6 +105,8 @@ function tailCost(
       // (Across half the panel, nobody follows it.)
       Math.max(0, far - 75) * 2.5 +
       Math.max(0, shortest - far) * 9 +
+      Math.max(0, toHeadBox(tip, goal.figure) / unit - UNSURE.from) *
+        UNSURE.cost +
       (tip.y < body.y ? 40 : 0);
   } else cost = Math.max(0, length - 40) * 0.4;
   return cost + crossings(tail, goal, map) * 20;
@@ -217,7 +224,7 @@ function tailTrouble(
   }
   if (own) {
     const near = toHead(tail.tip, own);
-    unsure = Math.max(0, near / unit - 22);
+    unsure = Math.max(0, near / unit - UNSURE.from);
     for (const figure of rivals)
       unsure = Math.max(
         unsure,
@@ -231,7 +238,8 @@ export interface Placement {
   /** How bad the whole of it is: the least is taken. */
   cost: number;
   bubbles: Bubble[];
-  /** By line: its tail alone doesn't say who speaks. */
+  /** By line: its name must show, since its tail, or that of the ones
+   *  joined after it, doesn't say who speaks. */
   unsure: boolean[];
 }
 
@@ -267,10 +275,15 @@ export function judge(
       );
       // (Two in one breath can't both have it near: their names say it.)
       cost += trouble.crossed;
-      if (bubble.tails.length === 1) cost += trouble.unsure * 10;
+      if (bubble.tails.length === 1) cost += trouble.unsure * UNSURE.cost;
       doubt = Math.max(doubt, trouble.unsure);
     });
     return doubt > 0;
   });
+  // Of those joined, the first has the name: over a later one it would be in
+  // the seam.
+  for (let i = unsure.length - 1; i > 0; i--)
+    if (unsure[i] && speeches[i].follows)
+      [unsure[i - 1], unsure[i]] = [true, false];
   return { cost, bubbles, unsure };
 }

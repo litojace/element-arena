@@ -38,6 +38,8 @@ export interface Figure {
   faceless: boolean;
   /** Its head's squares, by their middles. */
   head: readonly Point[];
+  /** The box its head is in, px. */
+  headBox: FaceSpot;
   /** Whether a tail coming for it has reached it at a point. */
   covers(p: Point): boolean;
 }
@@ -197,14 +199,20 @@ function figureOf(
   const { first, last } = rowsOf(solid, grid);
   if (last <= first) return undefined;
   const filled: [number, number][] = [];
+  let [from, to] = [grid.across, 0];
   for (let y = first; y <= last; y++)
-    for (let x = 0; x < grid.across; x++) if (solid(x, y)) filled.push([x, y]);
+    for (let x = 0; x < grid.across; x++)
+      if (solid(x, y)) {
+        filled.push([x, y]);
+        from = Math.min(from, x);
+        to = Math.max(to, x);
+      }
   const faceless = canvas.dataset.faceless !== undefined;
   for (const [x, y] of filled)
     grid.mark(x, y, faceless ? WEIGHT.thing : WEIGHT.body);
   const box = headIn(canvas, {
-    left: Math.min(...filled.map(([x]) => x)),
-    right: Math.max(...filled.map(([x]) => x)),
+    left: from,
+    right: to,
     top: first,
     // One cut off by the panel's foot is taller than what shows.
     bottom: Math.max(last, (at.top + at.height * 0.97) / CELL),
@@ -236,6 +244,12 @@ function figureOf(
     mouth: middleOf(share(0.5), box.mouth),
     brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
     head: head.map(([x, y]) => middleOf(x, y)),
+    headBox: {
+      left: left * CELL,
+      right: (right + 1) * CELL,
+      top: box.top * CELL,
+      bottom: (box.bottom + 1) * CELL,
+    },
     covers: (p) => reached(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
   };
 }

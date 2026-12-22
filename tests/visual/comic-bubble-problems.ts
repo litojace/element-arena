@@ -64,8 +64,11 @@ export function bubbleProblems(page: Page) {
       const from = crown + (foot - crown) * spot.top;
       const to = crown + (foot - crown) * spot.bottom;
       const every = rows.flat();
-      const first = Math.min(...every),
-        wide = Math.max(...every) - first;
+      const [first, last] = every.reduce(
+        ([low, high], x) => [Math.min(low, x), Math.max(high, x)],
+        [Infinity, -Infinity],
+      );
+      const wide = last - first;
       const all = rows.flatMap((r, y) =>
         y >= from && y <= to
           ? r

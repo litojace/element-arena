@@ -289,6 +289,7 @@ function panelWith(
       mouth: { x, y: y + r * 0.4 },
       brow: { x, y: y - r * 0.5 },
       head,
+      headBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
       covers: (p) =>
         inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70),
     };
@@ -421,6 +422,40 @@ describe("where bubbles go", () => {
     ]);
     const { unsure } = place([speech(close, 1, LINES[2])], close);
     expect(unsure).toEqual([true]);
+  });
+
+  // Voltkit head down, chapter 7 on a desktop, 22 Dec: the name was drawn in
+  // the seam, and the tail stopped at the feet in the air.
+  it("names the first of two joined when their tail can't tell", () => {
+    const close = panelWith([
+      { who: "big", x: 300, y: 130, r: 44 },
+      { who: "small", x: 304, y: 140, r: 9 },
+    ]);
+    const { unsure } = place(
+      [
+        speech(close, 1, LINES[2]),
+        speech(close, 1, LINES[0], { follows: true }),
+      ],
+      close,
+    );
+    expect(unsure).toEqual([true, false]);
+  });
+  it("counts a tail that stops at the feet of someone head down", () => {
+    const map = panelWith([{ who: "a", x: 300, y: 190, r: 30 }]);
+    const [standing] = map.figures;
+    const figure: Figure = {
+      ...standing,
+      covers: (p) =>
+        standing.covers(p) || (Math.abs(p.x - 300) < 20 && p.y > 95),
+    };
+    const said = speech(map, 0, LINES[2], { goals: [{ figure }] });
+    const [fit] = trialsOf(said);
+    const costAt = (x: number, y: number) =>
+      aloneCost({ x, y, a: 60, b: 25 }, fit, said, true, {
+        ...map,
+        strip: () => 0,
+      });
+    expect(costAt(300, 50)).toBeGreaterThan(costAt(400, 150) + 100);
   });
 
   it("joins one speaker's two in a row, the tail on the last", () => {
