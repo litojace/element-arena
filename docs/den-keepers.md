@@ -96,7 +96,8 @@ judges places with it:
   less floor than four need, so one or two peep out from behind a friend.
 - They pass behind a fighter and never stop there. A turn round the room
   turns back in the open, nearby or in the next gap: not behind a fighter,
-  off the screen or behind the menu.
+  off the screen or behind the menu, nor behind a Keeper at rest where there
+  is room not to.
 - Nobody rests under a control. Walking past behind one is fine: the
   control takes the tap.
 - Fliers stay on the screen and 12 px from every control, on their way as
@@ -171,9 +172,21 @@ the one tapped, and the other sometimes has something to say about it
 `moves/ride.ts` turns a way into movement: it starts and stops gently, steps
 keep time with the ground covered so no foot slides, whoever walks stops to
 turn round, and a snail draws its horns in first. `puppet.ts` plays it with
-transform and opacity on painted views (`views.ts`): at rest, from the front
-as it turns, walking, crawling, melted, in the bubble, on a wall, looking
-out past a curtain.
+transform and opacity on painted views (`views.ts`): at rest, walking,
+crawling, melted, in the bubble, on a wall, looking out past a curtain.
+
+**One picture at a time.** To turn round or to be another picture it gathers
+itself up, narrow and a little off its feet, is the other in one frame, and
+opens out: about 0.2 s (`moves/swaps.ts`). Never a fade from one into the
+other: for a frame or two a ram had two heads. Ink takes longer, for it
+pours: the puddle draws together as tall and wide as the cat it becomes.
+
+**A place it keeps** (`seat` in `habits/kit.ts`): Tidelotl's tub and
+Snoozaku's cloud stay on the floor while their Keepers are out, and nobody
+takes the place. Snoozaku stretches with one eye half open, stands up in its
+cloud, hops off the back of it and walks in its sleep; the empty cloud rises
+and falls until it hops back on and lies down. Poked too often, or hidden
+behind a party, it drifts elsewhere on the cloud instead.
 
 Each has a shade on what it is on: under its feet, down and to the right on
 a wall (the dens' sun), only a thin one on glass, and on the floor under a
@@ -216,7 +229,7 @@ Keeper's.
 | Cragmuff | snorts, stamps, shakes its fleece, butts what makes a noise      | stamps                         |
 | Tidelotl | gives a royal order, dips under, rocks its tub                   | rises and points a royal order |
 | Inkpurr  | melts, swishes its moon tail, pounces; swells and peers as ink   | melts low and pops back        |
-| Snoozaku | snores, snuggles down                                            | one sleepy look                |
+| Snoozaku | snores, snuggles down; gets up and walks in its sleep            | one sleepy look                |
 | Prismell | poses, glistens, admires itself, feels about; hides in its shell | strikes a pose                 |
 | Lumiwick | loops, puffs up its flame, drifts, shows off, beams, dozes low   | bounces up out of reach        |
 | Fizz     | bounces, twirls, giggles, zips about, calls                      | jumps                          |
@@ -242,7 +255,10 @@ the effects volume, and is silent under a screen and in the Plaza.
 A Keeper is its raid boss, in the raid's own art (`paint/rigs.ts` takes the
 boss's rig), posed for the den (`paint/looks.ts`), on its way
 (`paint/going.ts`), on a wall (`paint/on-wall.ts`), with its own tub or cloud
-(`paint/seats.ts`). The game never draws one: a script paints each into a
+(`paint/seats.ts`). One thing isn't the raid's: from the side the raid's
+nightcap folds away from us, a stump, so the tiny one wears the cap as it is
+seen from half in front, tip and pompom hanging, swinging as it steps. The
+game never draws one: a script paints each into a
 sheet of parts, `story/den-keepers/painted/keeper-*.webp`, and the game
 shows the parts as pictures that turn by transform and opacity. After
 changing a pose, a Keeper's size (`size.ts`) or a boss's art:
@@ -285,7 +301,8 @@ when three are in (`story/den-keepers/prize.ts`).
 - `tests/integration/den-keepers.test.ts`, `den-keepers-routes.test.ts`:
   the migration and the routes.
 - `tests/visual/den-keepers.spec.ts`: the real page: clear of every control
-  at five sizes, alone and in parties; they get about; a tapped one keeps
+  at five sizes, alone and in parties; they get about, one picture each in
+  every frame; a tapped one keeps
   all its parts; lines in the longest languages, one bubble at a time; the
   leader's in a party; still when asked; no layout and no restyle added to
   the Lobby's frames.
