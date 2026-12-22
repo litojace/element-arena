@@ -105,7 +105,7 @@ A player reads only their own progress, through `arena_story_state`
 (`GET /api/story`); the tables are closed to players. Both tables cascade
 from `arena_profiles`, so deleting an account removes them.
 
-## Stamps on a card (migration `20261222060000_story_stamps.sql`)
+## Stamps on a card (migration `20261222133000_story_stamps.sql`)
 
 `GET /api/story/stamps` answers with your chapter stamps, and
 `?player=<account id>` with a friend's
