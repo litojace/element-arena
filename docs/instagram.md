@@ -84,6 +84,12 @@ The first command records, in Poster:
   plays, from its loudest stretch, at its level in the game) into
   `instagram-clips/music.wav`; `report.spec.ts`
   captures the Menu for post 10.
+- A Reel's sound needs the real songs. The visual harness answers every song
+  with two seconds of silence (`tests/visual/song-stand-in.ts`, since 20 Dec),
+  so a spec that renders sound calls `realSongs`
+  (`scripts/pvp-video/game-sound.ts`) before it opens the page, as
+  `music.spec.ts`, the match Reels' `audio.spec.ts` and the launch Reel's
+  `sound.spec.ts` do. A render whose song comes silent stops with an error.
 
 `make-reel.py`
 cuts the recordings into the skins Reel, puts the music under it (faded,
@@ -148,12 +154,10 @@ they merge.
 
 ## The profile
 
-- A Reel's sound needs the real songs. The visual harness answers every song
-  with two seconds of silence (`tests/visual/song-stand-in.ts`, since 20 Dec),
-  so a spec that renders sound calls `realSongs`
-  (`scripts/pvp-video/game-sound.ts`) before it opens the page, as
-  `music.spec.ts`, the match Reels' `audio.spec.ts` and the launch Reel's
-  `sound.spec.ts` do. A render whose song comes silent stops with an error.
+- **Handle**: `@tussletails` (the owner, 3 Dec 2026; before, `@elementarena.usa`).
+- **Name**: TussleTails
+- **Category** (professional account): Video Game
+- **Bio** (Instagram allows 150 characters; this is 102):
 
   ```
   Real-time creature battles ⚔️
