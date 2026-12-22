@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "@arena/shared";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { quipWidth } from "../../apps/client/src/lobby-quips";
 import {
@@ -162,6 +163,13 @@ describe("the comics' data", () => {
         }
       }
     }
+  });
+  it("each has its own id and a place on the trail: a stage in the catalog", () => {
+    const ids = COMICS.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const stages = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
+    for (const c of COMICS)
+      expect(stages, `${c.id}: place`).toContain(c.place.before);
   });
   it("chapter 1 opens on the road, with Wombolder's two Lobby lines word for word", () => {
     expect(comic.pages.map((p) => p.id)).toEqual([
@@ -368,11 +376,11 @@ describe("the story flag", () => {
 
 describe("the comic's sounds", () => {
   it("are the game's own recipes, within the effects' limits", async () => {
-    const { COMIC_SOUNDS } =
-      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { COMIC_CUES } =
+      await import("../../apps/client/src/story/comic/cues");
     const { SFX_MAX_GAIN, SFX_MAX_LAYERS, SFX_MAX_SECONDS, sfxLength } =
       await import("../../apps/client/src/sfx");
-    for (const [cue, recipe] of Object.entries(COMIC_SOUNDS)) {
+    for (const [cue, { recipe }] of Object.entries(COMIC_CUES)) {
       expect(recipe.layers.length, cue).toBeLessThanOrEqual(SFX_MAX_LAYERS);
       expect(sfxLength(recipe), cue).toBeLessThanOrEqual(SFX_MAX_SECONDS);
       expect(recipe.gain ?? 1, cue).toBeLessThanOrEqual(SFX_MAX_GAIN);
@@ -382,13 +390,13 @@ describe("the comic's sounds", () => {
     }
   });
   it("the Vale's hum sits under the KRUMP, never over it", async () => {
-    const { COMIC_SOUNDS } =
-      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { COMIC_CUES } =
+      await import("../../apps/client/src/story/comic/cues");
     // Rough energy: gain² × level² × length, summed over layers. A long low
     // hum carries far more than it sounds (at +8 dB it was 11 dB over the
     // burst in a recording, 18 Dec).
-    const energy = (cue: keyof typeof COMIC_SOUNDS) => {
-      const r = COMIC_SOUNDS[cue];
+    const energy = (cue: keyof typeof COMIC_CUES) => {
+      const r = COMIC_CUES[cue].recipe;
       const g = (r.gain ?? 1) ** 2;
       return r.layers.reduce(
         (sum, l) => sum + g * (l.level ?? 1) ** 2 * l.length,

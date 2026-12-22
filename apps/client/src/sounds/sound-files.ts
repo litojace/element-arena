@@ -1,16 +1,6 @@
-import burstUrl from "./story-burst.m4a";
-import breezeUrl from "./story-breeze.m4a";
-import humUrl from "./story-hum.m4a";
-import patterUrl from "./story-patter.m4a";
-import popUrl from "./story-pop.m4a";
-import snoreUrl from "./story-snore.m4a";
-import sourUrl from "./story-sour.m4a";
-import turnUrl from "./story-turn.m4a";
-import star1Url from "./star-1.m4a";
-import star2Url from "./star-2.m4a";
-import star3Url from "./star-3.m4a";
-import starFlyUrl from "./star-fly.m4a";
-import starsAllUrl from "./stars-all.m4a";
+import { STAR_SOUNDS } from "./files/stars";
+import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import type { SoundFile } from "./files/sound-file";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
 
@@ -21,48 +11,19 @@ import type { CueId } from "../sfx-recipes";
  * through the effects bus like the synthesized effects (audio.ts `sfx`),
  * so the Effects slider and mute apply. All are fetched and decoded at
  * launch, a few kilobytes each, so none loads when it is due; a sound
- * whose file can't be had plays its synthesized recipe instead.
+ * whose file can't be had plays its synthesized recipe instead. New ones
+ * are a set of their own in files/ and one line here.
  */
-export type SoundId =
-  | "story-hum"
-  | "story-sour"
-  | "story-breeze"
-  | "story-snore"
-  | "story-burst"
-  | "story-patter"
-  | "story-turn"
-  | "story-pop"
-  | "star-1"
-  | "star-2"
-  | "star-3"
-  | "star-fly"
-  | "stars-all";
+const ALL = {
+  ...STORY_COMIC_SOUNDS,
+  ...STAR_SOUNDS,
+} satisfies Record<string, SoundFile>;
 
-export interface SoundFile {
-  url: string;
-  /**
-   * Its level on the effects bus, against the recipe it stands in for:
-   * the files peak at -1 dBFS, and this brings each one's loudest 50 ms to
-   * its recipe's (measured as docs/music.md does; PR #1505).
-   */
-  gain: number;
-}
+/** The files, apart, so a test can see no two use one name. */
+export const SOUND_SETS = [STORY_COMIC_SOUNDS, STAR_SOUNDS] as const;
 
-export const SOUND_FILES: Record<SoundId, SoundFile> = {
-  "story-hum": { url: humUrl, gain: 0.1 },
-  "story-sour": { url: sourUrl, gain: 0.1 },
-  "story-breeze": { url: breezeUrl, gain: 0.059 },
-  "story-snore": { url: snoreUrl, gain: 0.126 },
-  "story-burst": { url: burstUrl, gain: 0.282 },
-  "story-patter": { url: patterUrl, gain: 0.082 },
-  "story-turn": { url: turnUrl, gain: 0.299 },
-  "story-pop": { url: popUrl, gain: 0.401 },
-  "star-1": { url: star1Url, gain: 0.653 },
-  "star-2": { url: star2Url, gain: 0.728 },
-  "star-3": { url: star3Url, gain: 0.94 },
-  "star-fly": { url: starFlyUrl, gain: 0.071 },
-  "stars-all": { url: starsAllUrl, gain: 1.246 },
-};
+export type SoundId = keyof typeof ALL;
+export const SOUND_FILES: Readonly<Record<SoundId, SoundFile>> = ALL;
 
 /** The game's cues that play a recording (story/star-reveal.ts's). */
 export const CUE_SOUNDS: Partial<Record<CueId, SoundId>> = {

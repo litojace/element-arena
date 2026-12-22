@@ -38,7 +38,10 @@ describe("a chapter's trail", () => {
     const stops = trailStops(chapter, stateOf(NO_STORY_PROGRESS).chapters[0]);
     const main = chapter.stages.filter((s) => s.trail === "main");
     // The comic first, then every stage once.
-    expect(stops[0]).toMatchObject({ kind: "comic", before: main[0].id });
+    expect(stops[0]).toMatchObject({
+      kind: "comic",
+      place: { before: main[0].id },
+    });
     expect(stops.filter((s) => s.kind === "stage")).toHaveLength(
       chapter.stages.length,
     );

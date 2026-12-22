@@ -20,7 +20,9 @@ import type {
   StoryChapter,
   StoryStage,
 } from "../../../../../packages/shared/src/story/types";
-import { COMIC_BEFORE, WORLD_REGIONS, type WorldRegion } from "./world-regions";
+import type { Comic, ComicPlace } from "../comic/comic-types";
+import { COMICS } from "../comic/comics";
+import { WORLD_REGIONS, type WorldRegion } from "./world-regions";
 
 /** Which page the screen shows. */
 export type WorldTab = "map" | "notebook";
@@ -105,7 +107,7 @@ export function allStars(cards: readonly RegionCard[]) {
 
 /** A stop on a chapter's trail: its comic, or one of its stages. */
 export type TrailStop =
-  | { kind: "comic"; id: string; before: string }
+  | { kind: "comic"; id: string; place: ComicPlace }
   | {
       kind: "stage";
       stage: StoryStage;
@@ -116,13 +118,13 @@ export type TrailStop =
 
 /**
  * A chapter's stops in the order they are played: each main stage, the
- * comic that comes before it, and after it the side stages that follow it
+ * comics whose place is before it, and after it the side stages that follow it
  * (StoryStage.follows). Only the stages this app was sent are listed.
  */
 export function trailStops(
   chapter: StoryChapter,
   state: StoryChapterState,
-  comics: Readonly<Record<string, string>> = COMIC_BEFORE,
+  comics: readonly Pick<Comic, "id" | "place">[] = COMICS,
 ): TrailStop[] {
   const sent = new Map(state.stages.map((s) => [s.id, s]));
   const known = chapter.stages.filter((s) => sent.has(s.id));
@@ -136,8 +138,8 @@ export function trailStops(
   });
   const out: TrailStop[] = [];
   for (const main of known.filter((s) => s.trail === "main")) {
-    for (const [id, before] of Object.entries(comics))
-      if (before === main.id) out.push({ kind: "comic", id, before });
+    for (const { id, place } of comics)
+      if (place.before === main.id) out.push({ kind: "comic", id, place });
     out.push(stop(main));
     for (const side of known.filter((s) => s.follows === main.id))
       out.push(stop(side));

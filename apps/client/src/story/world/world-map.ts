@@ -30,7 +30,7 @@ import {
   type WorldView,
 } from "./world-model";
 import { worldMarkup, type WorldLeave } from "./world-map-view";
-import { COMIC_BEFORE } from "./world-regions";
+import { comicById } from "../comic/comics";
 import { chestPick } from "./chest-bar";
 import { prizePreview, prizeSource } from "./reward-view";
 import { openItemPreview, openItemPreviewNow } from "../../item-preview";
@@ -239,7 +239,7 @@ export function openWorldMap(
   const read = async (comicId: string) => {
     await hooks.read(comicId);
     // The comic comes before a stage: that stage is next to pick.
-    const before = COMIC_BEFORE[comicId];
+    const before = comicById(comicId)?.place.before;
     if (before && view.tab === "map") {
       view.place = "trail";
       view.stop = before;
