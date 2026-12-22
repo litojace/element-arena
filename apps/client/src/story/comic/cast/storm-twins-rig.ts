@@ -11,7 +11,7 @@ import { tiltOf, type ComicRig, type RigMaker } from "./guest";
 
 /**
  * Where the floor under a twin is, below its anchor: its feet and its bell
- * stay in its cell, tilted too (tests/visual/story-comic-cells.spec.ts).
+ * stay in its cell, tilted too (tests/visual/story-comic-rig-game.spec.ts).
  */
 const FLOOR = 52;
 

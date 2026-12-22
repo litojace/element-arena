@@ -137,6 +137,16 @@ Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
 pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it.
 
+**A guest stays inside its cell.** Every pose is painted once in a square of
+200 rig units, eight to a sheet, and cut out from there: art over its cell's
+edge shows in the next figure's picture. Check all of a guest's poses, tilted
+too (`tests/visual/story-comic-rig-game.spec.ts`). A sheet holds eight because
+an iPhone's canvas stops at 4096 × 4096: one sheet for a long comic draws
+nothing there (`comic-actors.ts`, `SHEET`).
+
+**A champion loads only the sides its panels show** (`cast/champion.ts`,
+`championSets`), from the comic's own data. Nothing to list by hand.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
@@ -195,6 +205,13 @@ of **that layer's picture**:
 They keep their still, breathe slowly, and move with the layer. A painted thing that moves takes `layer` too
 (`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
 
+## Coming in from the side
+
+`walkIn: { from, ms, at, how }` brings an actor in from `from` percent of the
+panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
+the pose it holds (dragged by its tail). A thing that rolls in takes
+`motion: { kind: "arrive", at }` (the tram, from the right).
+
 ## Lying down, upside down, dropping in
 
 `tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
@@ -225,6 +242,12 @@ at every size: over one sleeper at a time.
 A place with a low sun says which side it is on (`sun: "left"` in its
 backdrop): the cast's shades then reach away from it, as the painted ones
 do.
+
+## Which bubble is read first
+
+Left to right, then down. An answer that stands left of the line it answers
+starts well below it (14% of the panel or more), or it is read first. Two
+bubbles in a row by one speaker are joined.
 
 ## Lettered sound
 

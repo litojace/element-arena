@@ -268,6 +268,27 @@ describe("a panel playing (motion comic)", () => {
     expect(actorFrame(you, 333, 300, heldMove).trigger).toBe("hurt");
     expect(actorFrame(you, 350, 333, heldMove).trigger).toBeUndefined();
   });
+  it("walks, runs or is pulled in from the side, waiting there until its time", () => {
+    const comingIn = (how?: "run" | "pulled"): ComicActor => ({
+      who: "you",
+      pose: "idle",
+      spot: { x: 50, bottom: 10, height: 30 },
+      walkIn: { from: -40, at: 500, ms: 1000, how },
+    });
+    const at = (ms: number, how?: "run" | "pulled") =>
+      actorFrame(comingIn(how), ms, ms - 16, heldMove);
+    for (const how of [undefined, "run", "pulled"] as const) {
+      expect(at(200, how).dx, `${how} before`).toBeCloseTo(-0.4);
+      expect(at(1000, how).dx, `${how} halfway`).toBeCloseTo(-0.2);
+      expect(at(1500, how).dx, `${how} there`).toBe(0);
+      expect(at(200, how).held, `${how} before`).toBe("idle");
+      expect(at(1500, how).held, `${how} there`).toBe("idle");
+    }
+    expect(at(1000).held).toBe("walk");
+    expect(at(1000, "run").held).toBe("run");
+    // Dragged along, it keeps the pose it holds.
+    expect(at(1000, "pulled").held).toBe("idle");
+  });
   it("a triggered pose with no beat plays from the start; a held one never triggers", () => {
     const flinch: ComicActor = {
       who: "you",
