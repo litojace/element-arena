@@ -86,7 +86,7 @@ export const SHALLOWS_SCENES = {
   // (panel 9); the causeway's first ruins past it.
   frostPool: [
     far("frostPool", -180, 8, 1),
-    far("iceBoulder", -176, 34, 0.8),
+    far("icePile", -178, 24, 0.86),
     far("ruinStump", 142, 4, 1, "ruins"),
     far("ruinColumn", 196, 16, 1, "ruins"),
     sand("reef", 180, 30, 0.7),

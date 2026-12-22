@@ -7,6 +7,7 @@ import {
   css,
   ink,
   mix,
+  pen,
   tone,
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
@@ -89,6 +90,48 @@ export function pearlClam(c: Ctx, s: Stand) {
   ink(c, 1.3, 0.7);
 }
 
-/** A column of the drowned colonnade, `drums` still standing. */
-export const ruin = (c: Ctx, s: Stand, drums: number) =>
-  brokenColumn(c, s.x, s.y - 2 * s.k, 34 * s.k, drums, s.seed);
+/** Foam round the near side of what stands in water, its foot at (x, y). */
+export function foamLine(
+  c: Ctx,
+  x: number,
+  y: number,
+  half: number,
+  deep: number,
+) {
+  c.beginPath();
+  c.ellipse(x, y, half, deep, 0, 0, Math.PI);
+  c.lineWidth = pen(6);
+  c.lineCap = "round";
+  c.strokeStyle = css(SHALLOWS.foam, 0.9);
+  c.stroke();
+}
+
+/** Ripples going out from it, fainter the farther. */
+function ripples(c: Ctx, x: number, y: number, half: number) {
+  for (const [out, alpha] of [
+    [1.28, 0.5],
+    [1.62, 0.28],
+  ] as const) {
+    c.beginPath();
+    c.ellipse(x, y, half * out, half * out * 0.2, 0, 0.12, Math.PI - 0.12);
+    c.lineWidth = pen(2.4);
+    c.strokeStyle = css(SHALLOWS.foam, alpha);
+    c.stroke();
+  }
+}
+
+/** A column of the drowned colonnade, `drums` still standing in the tide. */
+export function ruin(c: Ctx, s: Stand, drums: number) {
+  const size = 34 * s.k,
+    y = s.y - 2 * s.k;
+  brokenColumn(c, s.x, y, size, drums, s.seed);
+  // Still dark and wet as high as the last wave reached.
+  const wet = c.createLinearGradient(0, y - size * 0.42, 0, y);
+  wet.addColorStop(0, css(SHALLOWS.ruinDeep, 0));
+  wet.addColorStop(0.25, css(SHALLOWS.ruinDeep, 0.42));
+  wet.addColorStop(1, css(SHALLOWS.ruinDeep, 0.62));
+  c.fillStyle = wet;
+  c.fillRect(s.x - size * 0.49, y - size * 0.42, size * 0.98, size * 0.45);
+  foamLine(c, s.x, y + 1.4 * s.k, size * 0.5, size * 0.08);
+  ripples(c, s.x, y + 1.4 * s.k, size * 0.5);
+}

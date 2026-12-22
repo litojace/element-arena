@@ -3,7 +3,7 @@
  * props (story/comic/scenery/paint/shallows-*.ts) brought down to the trail,
  * its small things at the trail's size, and the trail's own water and shore.
  */
-import { css, pen, type Ctx } from "../../../../comic/scenery/paint/brush";
+import type { Ctx } from "../../../../comic/scenery/paint/brush";
 import {
   crabPot,
   crate,
@@ -41,7 +41,8 @@ import {
   type ArtKind,
   type ShallowsKind,
 } from "./shapes";
-import { pearlClam, ruin } from "./shore";
+import { foamLine, pearlClam, ruin } from "./shore";
+import { icePile } from "./ice";
 import { frostPool, lilyPan, tidePool } from "./water";
 
 /**
@@ -60,11 +61,7 @@ function wadingPot(c: Ctx, x: number, y: number, s: number, seed: number) {
   c.clip();
   seedling(c, x, y + s * 0.22, s, seed, { under: 0, water: SHALLOWS.shoal });
   c.restore();
-  c.beginPath();
-  round(1);
-  c.lineWidth = pen(6);
-  c.strokeStyle = css(SHALLOWS.foam, 0.9);
-  c.stroke();
+  foamLine(c, x, y + 1, half, s * 0.09);
 }
 
 /** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */
@@ -128,5 +125,6 @@ export const SHALLOWS_DRAW: Readonly<
   lilyPan,
   tidePool,
   frostPool,
+  icePile: (c, s) => icePile(c, s, BORROWED.iceBoulder),
   idolSteps: (c, s) => idol(c, s.x, s.y, 100 * s.k, s.haze * 0.5),
 };

@@ -83,28 +83,27 @@ const WET: Partial<Record<TrailSceneId, number>> = {
   marsh: 0.045,
 };
 
-/** What stands in water keeps a pool round its foot. */
-const FOOTING: Partial<Record<PropKind, number>> = {
-  reef: 0.42,
-  reeds: 0.08,
-  reedBed: 0.08,
-  seedling: 0.12,
+/**
+ * What stands in water keeps a pool round its foot: how wet, and how far it
+ * reaches to each side, in the thing's own widths.
+ */
+const FOOTING: Partial<Record<PropKind, { wet: number; reach: number }>> = {
+  reef: { wet: 0.42, reach: 0.62 },
+  reeds: { wet: 0.08, reach: 0.62 },
+  reedBed: { wet: 0.08, reach: 0.62 },
+  seedling: { wet: 0.12, reach: 0.62 },
+  ruinColumn: { wet: 0.42, reach: 1.2 },
+  ruinStump: { wet: 0.42, reach: 1.2 },
 };
 
 /** The Flats' lie along this trail, for the comic's painter: `x`, `y` its. */
 function layOf(frame: TrailFrame, placements: readonly Placement[]) {
   const footings = placements.flatMap(({ kind, x, y, k }) => {
-    const wet = FOOTING[kind];
-    return wet
-      ? [
-          {
-            wet,
-            x,
-            y,
-            half: SHALLOWS_SHAPES[kind as ShallowsKind].w * k * 0.62,
-          },
-        ]
-      : [];
+    const footing = FOOTING[kind];
+    if (!footing) return [];
+    const { wet, reach } = footing;
+    const half = SHALLOWS_SHAPES[kind as ShallowsKind].w * k * reach;
+    return [{ wet, x, y, half }];
   });
   const stretch = frame.w / FRAME.w;
   const spots = frame.layout.spots.map((at) => toUnits(at));

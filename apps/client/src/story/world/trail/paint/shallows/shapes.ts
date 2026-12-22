@@ -38,6 +38,7 @@ export type ShallowsKind =
   | "lilyPan"
   | "tidePool"
   | "frostPool"
+  | "icePile"
   | "idolSteps";
 
 const art = (
@@ -76,6 +77,7 @@ export const SHALLOWS_SHAPES: Readonly<Record<ShallowsKind, PropShape>> = {
   lilyPan: { w: 112, h: 44, flat: true },
   tidePool: { w: 112, h: 38, flat: true },
   frostPool: { w: 112, h: 44, flat: true },
+  icePile: { w: 100, h: 106 },
   // The lowest step's width; from its foot to the frills' tips.
   idolSteps: { w: 470, h: 300, landmark: true, backdrop: true, footDepth: 12 },
 };
