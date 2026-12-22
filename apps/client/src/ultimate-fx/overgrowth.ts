@@ -263,7 +263,12 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
   const plants = fx.lavish ? LUSH : SPARSE,
     size = ((r * TAU) / (fx.lavish ? 54 : 40)) * 0.66;
   for (const p of plants) {
-    const up = pop(clamp01((s.spread * 1.25 - p.d) / 0.25)) * alive;
+    // The hedge is up from its shoots as the turf comes out to it.
+    const grown =
+        p.kind === "hedge"
+          ? (s.spread - 0.4) / 0.6
+          : (s.spread * 1.25 - p.d) / 0.25,
+      up = pop(clamp01(grown)) * alive;
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
       foot = onRing(at.x, at.y, inset, p.a),
@@ -272,8 +277,10 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     if (p.kind === "tuft") tuft(g, foot, p.n, up, sway, alpha);
     else if (p.kind === "fern") fern(g, foot, p.n, up, sway, alpha);
     else if (p.kind === "hedge") {
-      hedgeEdge(fx, foot, size, up, alpha);
-      hedge(g, foot, p.n, size, up, alpha);
+      // Small, a clump is a small bush, not a big one pressed flat.
+      const wide = Math.min(1, 0.3 + 0.7 * up);
+      hedgeEdge(fx, foot, size * wide, up / wide, alpha);
+      hedge(g, foot, p.n, size * wide, up / wide, alpha);
     } else {
       const turn = p.n / BLOOMS,
         open = pop(clamp01((s.bloom - turn * 0.85) / 0.15));
@@ -298,9 +305,14 @@ export function gardenWindup(
     at = landingOf(a, x, y, angle, aimX, aimY),
     r = a.radius;
   fx.essential(() => edge(fx, at, r, color, 0.2 * k, 0));
+  shoots(fx, at, r, (i) => ease(clamp01(k * 1.6 - hash(i) * 0.6)));
+}
+
+/** Young shoots all along the edge: the hedge grows out of them. */
+function shoots(fx: Fx, at: Pt, r: number, up: (i: number) => number) {
   for (let i = 0; i < 40; i++) {
     const p = onRing(at.x, at.y, r - 4, (i * TAU) / 40);
-    tuft(fx.stand(p.y), p, i, 0.75 * ease(clamp01(k * 1.6 - hash(i) * 0.6)), 0);
+    tuft(fx.stand(p.y), p, i, 0.75 * up(i), 0);
   }
 }
 
@@ -338,9 +350,12 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
     k = lifeOf(z, progress),
     at = { x: z.x, y: z.y },
+    spread = ease(clamp01(k / 0.2)),
     closing = clamp01((k - 0.6) / 0.4);
+  if (spread < 1)
+    shoots(fx, at, z.radius, () => 1 - smoothstep(0.7, 1, spread));
   drawGarden(fx, at, z.radius, {
-    spread: ease(clamp01(k / 0.2)),
+    spread,
     bloom: clamp01((k - 0.14) / 0.8),
     wilt: 0,
     now,
