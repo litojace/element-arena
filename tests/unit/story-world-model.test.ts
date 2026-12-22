@@ -147,18 +147,57 @@ describe("Continue", () => {
     expect(next(upTo(keeper), new Set(["end"]), comics)).toBe("cliff");
     expect(next(upTo(keeper), new Set(["end", "cliff"]), comics)).toBe(side.id);
   });
+  /** A chapter whose one comic is its opening. */
+  const OPENING = [{ id: "ch1.opening", place: { before: main[0].id } }];
+  const nextStage = (progress: StoryProgress) =>
+    next(progress, NONE_READ, OPENING);
   it("goes on to the first main stage not won, past the comic", () => {
-    expect(next({ stages: [won(main[0].id)], claims: [] })).toBe(main[1].id);
+    expect(nextStage({ stages: [won(main[0].id)], claims: [] })).toBe(
+      main[1].id,
+    );
     expect(
-      next({ stages: [won(main[0].id), won(main[1].id)], claims: [] }),
+      nextStage({ stages: [won(main[0].id), won(main[1].id)], claims: [] }),
     ).toBe(main[2].id);
+  });
+  it("tells chapter 1 in order: each comic at its place, then the next stage", () => {
+    const read = new Set<string>();
+    const stages: ReturnType<typeof won>[] = [];
+    const told: string[] = [];
+    for (;;) {
+      const id = next({ stages, claims: [] }, read);
+      if (!id) break;
+      told.push(id);
+      if (id.startsWith("ch1.")) read.add(id);
+      else stages.push(won(id));
+      expect(told.length, `stuck at ${id}`).toBeLessThan(40);
+    }
+    expect(told).toEqual([
+      "ch1.opening",
+      "c1-t1",
+      "ch1.planA",
+      "c1-t2",
+      "ch1.sprout",
+      "c1-t3",
+      "ch1.acorn",
+      "c1-t4",
+      "ch1.coach",
+      "c1-t5",
+      "ch1.askWhy",
+      "c1-t7",
+      "ch1.goAway",
+      "c1-t8",
+      "ch1.goodWhile",
+      "ch1.oneNight",
+      // The side stage last: Continue leads down the main trail first.
+      "c1-s2",
+    ]);
   });
   it("turns to the side stages once the main trail is won, then is done", () => {
     const allMain = main.map((s) => won(s.id));
     const side = chapter.stages.filter((s) => s.trail === "side");
-    expect(next({ stages: allMain, claims: [] })).toBe(side[0].id);
+    expect(nextStage({ stages: allMain, claims: [] })).toBe(side[0].id);
     expect(
-      next({
+      nextStage({
         stages: [...allMain, ...side.map((s) => won(s.id))],
         claims: [],
       }),

@@ -7,19 +7,24 @@
  * opens). The panels show these canvases; a panel that plays shows its
  * live rigs instead (comic-live.ts).
  */
-import { CHARACTERS, type CharacterId } from "@arena/shared";
-import type { FighterRig } from "../../animation/rig";
+import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
+import { isGuest, type ComicSpeaker } from "./cast";
+import type { ComicRig } from "./cast/guest";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
-  champion: CharacterId;
+  who: ComicSpeaker;
   skin: SkinLook | null;
   pose: AnimationState;
   at: number;
   facing: "down" | "left" | "right" | "up";
   shell: boolean;
+  /** How brightly its lights burn (ComicActor.light). */
+  light?: number;
+  /** How far its crest leans at rest (ComicActor.crest). */
+  crest?: number;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -27,13 +32,15 @@ export interface PoseOrder {
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
   [
-    p.champion,
+    p.who,
     p.skin?.skin ?? "",
     p.skin?.stage ?? 0,
     p.pose,
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.light ?? "",
+    p.crest ?? "",
     p.mood ?? "",
   ].join("|");
 
@@ -50,9 +57,12 @@ const HELD: readonly AnimationState[] = [
   "idle",
   "wave",
   "victory",
+  "sit",
   "walk",
   "run",
 ];
+/** How long a triggered move plays, ms. */
+export const TRIGGER_MS = 700;
 /** Pixels of empty room kept round a trimmed figure. */
 const TRIM_ROOM = 6;
 
@@ -74,6 +84,45 @@ export function comicZoom(
   const page = Math.min(height, width / 2.4);
   return Math.min(MAX_ZOOM, Math.max(3, Math.ceil((dpr * page) / 100)));
 }
+
+/**
+ * Canvas px a CSS px, at most, for a panel that plays: as sharp as the
+ * stills. With each part drawn from a copy near its size, a frame costs
+ * what 1.5 did from the full parts (four figures, CPU slowed 4×: 29 ms
+ * against 28).
+ */
+const LIVE_DENSITY = 2;
+/** Most pixels the playing panel's canvas has: all are cleared and drawn
+ *  to the screen each frame. A 2× phone's panel is about 0.8 million. */
+const LIVE_PIXELS = 2_000_000;
+
+/**
+ * Canvas px a CSS px for a playing panel `width` by `height` CSS px whose
+ * camera comes as close as `zoom`: the camera scales the canvas (story.css),
+ * so a close-up is drawn that much bigger, within LIVE_PIXELS.
+ */
+export const liveDensity = (
+  width: number,
+  height: number,
+  zoom: number,
+  dpr: number,
+) =>
+  Math.min(
+    Math.max(1, Math.min(LIVE_DENSITY, dpr)) * Math.max(1, zoom),
+    Math.sqrt(LIVE_PIXELS / Math.max(1, width * height)),
+  );
+
+/** A part is drawn from this many times the pixels it fills: crisp as it
+ *  turns and stretches, and under the 2 past which a canvas skips pixels
+ *  (shrunk-texture.ts). */
+const PART_ROOM = 1.7;
+
+/**
+ * How much of its size a texture painted at `painted` px a rig unit is
+ * drawn from, for a figure `scale` canvas px a rig unit.
+ */
+export const partShare = (scale: number, painted: number) =>
+  Math.min(1, (scale * PART_ROOM) / painted);
 
 /**
  * Where a painted pose's picture lies round the rig's anchor (the point
@@ -169,9 +218,10 @@ export function poseFor(
   move: AnimationState,
   speed: number,
   mood: Mood | undefined,
+  crest: number | undefined,
 ): AnimationPose {
   return {
-    hp: CHARACTERS[order.champion].health,
+    hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
     speed,
     angle: ANGLE[order.facing],
     dash: false,
@@ -179,6 +229,8 @@ export function poseFor(
     skin: order.skin,
     greet: move === "wave",
     victory: move === "victory",
+    sit: move === "sit",
+    crest,
     shell: order.shell,
     mood,
     // No skin ring on the painted road: at the fight's perspective it sat
@@ -189,17 +241,29 @@ export function poseFor(
 
 /** Hold each rig still `at` seconds into its pose, as its own frames would. */
 export function holdStill(
-  rig: FighterRig,
+  rig: ComicRig,
   order: PoseOrder,
   x: number,
   y: number,
 ) {
   const start = 5000;
-  rig.controller.reset();
-  if (!heldMove(order.pose)) rig.trigger(order.pose, start, 700);
+  if (!heldMove(order.pose)) rig.trigger(order.pose, start, TRIGGER_MS);
   const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
-    rig.render(poseFor(order, order.pose, 0, order.mood), x, y, now, 1, false);
+    rig.render(
+      {
+        order,
+        held: order.pose,
+        speed: 0,
+        mood: order.mood,
+        crest: order.crest,
+      },
+      x,
+      y,
+      now,
+      1,
+      1,
+    );
     if (now >= end) return end;
   }
 }

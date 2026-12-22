@@ -12,19 +12,19 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
-import { CHARACTERS } from "@arena/shared";
+import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
-import { GFX } from "../../hub-art/gfx";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
+import { el, placed } from "./panel-nodes";
+import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
   ComicBubble,
   ComicPanel,
   ComicSound,
-  PanelSpot,
 } from "./comic-types";
 
 /** What a panel needs from the opened comic: each actor's painted pose. */
@@ -32,46 +32,10 @@ export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
   pose(actor: ComicActor): HTMLCanvasElement | undefined;
   /**
-   * A rock's picture painted in the scenery's look (scenery/props.ts), or
-   * undefined: the art kit's sprite stands instead.
+   * A prop's picture painted in the scenery's look, or undefined: a rock
+   * is the art kit's sprite instead, any other thing is left out.
    */
-  prop?(rock: number): HTMLCanvasElement | undefined;
-}
-
-/** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
-const ROCK_UNITS = 90;
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  style: Partial<Record<string, string>> = {},
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  for (const [name, value] of Object.entries(style))
-    if (value !== undefined) node.style.setProperty(name, value);
-  return node;
-}
-
-/** A painted picture placed by its spot: centred at x, standing at bottom. */
-function placed(
-  source: HTMLCanvasElement,
-  className: string,
-  spot: PanelSpot,
-  tilt = 0,
-) {
-  // A copy: the same pose may stand in two panels, and a node is in one place.
-  const copy = el("canvas", className, {
-    left: `${spot.x}%`,
-    bottom: `${spot.bottom}%`,
-    height: `${spot.height}%`,
-    "--tilt": `${tilt}deg`,
-  });
-  copy.width = source.width;
-  copy.height = source.height;
-  copy.getContext("2d")?.drawImage(source, 0, 0);
-  copy.setAttribute("aria-hidden", "true");
-  return copy;
+  prop?: PropPicture;
 }
 
 function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
@@ -85,6 +49,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
         left: `${a.spot.x}%`,
         bottom: `${a.spot.bottom}%`,
         "--size": `${a.spot.height}%`,
+        "--girth": `${girthOf(a.who)}`,
       }),
     );
   out.at(-1)?.setAttribute("data-who", a.who);
@@ -125,28 +90,44 @@ function sound(s: ComicSound) {
 /**
  * A bubble in the area its data gives it (left, right, top), pointing at
  * `to`, its speaker's x in percent of the panel. comic-bubbles.ts fits it
- * to its words once it is on the page.
+ * to its words once it is on the page. One that `follows` the bubble before
+ * it (the same speaker) leaves the name to the first; one that the next
+ * follows, at `nextAt` ms, gives up its tail to it then.
  */
-function bubble(b: ComicBubble, to: number, index: number, follows: boolean) {
+function bubble(
+  b: ComicBubble,
+  to: number,
+  index: number,
+  follows: boolean,
+  nextAt: number | undefined,
+) {
   const slot = el("div", "sc-bubble-slot", {
     left: `${b.left}%`,
     right: `${b.right}%`,
     top: `${b.top}%`,
   });
+  const tag = speakerTag(b.who);
   const node = el("p", "sc-bubble", {
     "--at": `${b.at ?? 0}ms`,
-    "--el": `var(--el-${CHARACTERS[b.who].element.toLowerCase()})`,
+    "--el": `var(--el-${tag.element})`,
   });
-  const who = el("b", "sc-who");
-  who.textContent = CHARACTERS[b.who].name;
+  if (!follows) {
+    const who = el("b", "sc-who");
+    who.textContent = tag.name;
+    node.append(who);
+  }
   const words = el("span", "sc-words");
   words.textContent = t(b.line);
-  node.append(who, words);
+  node.append(words);
   node.dataset.line = b.line;
   node.dataset.to = String(to);
   node.dataset.who = b.who;
   node.dataset.index = String(index);
   node.classList.toggle("is-follow", follows);
+  if (nextAt !== undefined) {
+    node.classList.add("is-followed");
+    node.style.setProperty("--next-at", `${nextAt}ms`);
+  }
   slot.append(node);
   return slot;
 }
@@ -167,9 +148,10 @@ const layer = (name: LayerName) =>
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground } = BACKDROPS[panel.backdrop];
+  const { ground, light } = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
+    "--el": panel.element && `var(--el-${panel.element})`,
     "--cam-ms": `${camera.ms}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,
@@ -181,6 +163,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
+  figure.classList.toggle("is-memory", !!panel.memory);
+  if (light) figure.classList.add(`is-light-${light}`);
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -198,26 +182,27 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
         width: `${panel.hole.width}%`,
       }),
     );
-  for (const p of panel.props ?? [])
-    shot.append(
-      placed(
-        cast.prop?.(p.rock) ?? GFX.rock(p.rock, ROCK_UNITS).c,
-        p.soft ? "sc-prop is-soft" : "sc-prop",
-        p.spot,
-        p.tilt,
-      ),
-    );
+  const props = panel.props ?? [];
+  for (const p of props)
+    if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
+  for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
   for (const a of panel.actors)
     shot.append(...actor(a, cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near"));
+  for (const p of props)
+    if (isFront(p)) shot.append(...propNodes(p, cast.prop));
+  for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
+  if (light && light !== "moon") shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) figure.append(sound(s));
   (panel.bubbles ?? []).forEach((b, i, all) => {
-    // A later bubble from the one who just spoke: no tail, a link back.
-    const follows = i > 0 && all[i - 1].who === b.who;
-    figure.append(bubble(b, speakerX(panel, b), i, follows));
+    // Two in a row by one speaker are joined (comic-bubbles.ts).
+    const follows = all[i - 1]?.who === b.who;
+    const next = all[i + 1]?.who === b.who ? all[i + 1] : undefined;
+    const nextAt = next && (next.at ?? 0);
+    figure.append(bubble(b, speakerX(panel, b), i, follows, nextAt));
     if (follows) {
       const link = el("span", "sc-bubble-link", { "--at": `${b.at ?? 0}ms` });
       link.dataset.join = `${i - 1},${i}`;

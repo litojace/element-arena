@@ -24,6 +24,7 @@ import {
   type MoveAccent,
   type MoveStage,
 } from "./champion-moves";
+import { SITS } from "./champion-sits";
 import {
   AnimationController,
   facing,
@@ -120,6 +121,15 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/**
+ * How far above its layer's pivot (assets.ts, "flame") a champion's crest
+ * grows from its head, art units: where a story comic bends it.
+ */
+const CREST_ROOT: Partial<Record<CharacterId, number>> = {
+  // (creature-design.ts: its sprout's stem starts at 100, 52.)
+  pangrove: 13,
+};
+
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
@@ -630,7 +640,10 @@ export class FighterRig {
     }
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
-    this.restLift = floats && !reduced && state !== "defeat" ? HOVER_LIFT : 0;
+    this.restLift =
+      floats && !reduced && state !== "defeat" && state !== "sit"
+        ? HOVER_LIFT
+        : 0;
     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
     if (moving && !reduced) {
       const stride =
@@ -912,7 +925,9 @@ export class FighterRig {
         ? ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
           ? VICTORIES[this.character]
-          : undefined;
+          : state === "sit"
+            ? SITS[this.character]
+            : undefined;
     const accents: [MoveAccent, number][] = [];
     if (ownMove) {
       const at = reduced ? SETTLED : t;
@@ -1082,6 +1097,8 @@ export class FighterRig {
       image.rotation = old + delta * blend;
     }
     // ---- Follow-through springs.
+    // What a story comic bends (its springs carry it there and settle).
+    if (pose.crest) flame.rotation += pose.crest;
     if (!reduced && dt > 0) {
       if (state !== this.lastState) {
         if (state === "land") this.kick(2.5);
@@ -1139,6 +1156,12 @@ export class FighterRig {
       .setRotation(ears.rotation)
       .setScale(ears.scaleX, ears.scaleY);
     flame.setPosition(ears.x, ears.y);
+    if (pose.crest) {
+      // Bent at its root, not at its layer's pivot under it.
+      const root = (CREST_ROOT[this.character] ?? 0) * flame.scaleY;
+      flame.x -= root * Math.sin(flame.rotation);
+      flame.y -= root * (1 - Math.cos(flame.rotation));
+    }
     flame.rotation = rigidHeadwear
       ? head.rotation
       : flame.rotation + head.rotation;

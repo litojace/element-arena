@@ -59,7 +59,9 @@ export function motionEnds(panel: ComicPanel) {
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
     if (a.rise) ends.push(a.rise.at + a.rise.ms);
-    for (const b of a.beats ?? []) ends.push(b.at + 700);
+    for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
+      ends.push(b.at + 700);
+    for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
   }
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
   for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
@@ -81,6 +83,22 @@ export interface ActorFrame {
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
+  /** How far its crest leans now, if the data bends it. */
+  crest?: number;
+}
+
+/** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
+const TUG_MS = 420;
+const TUG = 0.5;
+
+/** How far an actor's crest leans at `ms`: its lean, further in each tug. */
+export function crestAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.crest) return undefined;
+  let k = 1;
+  for (const at of a.crest.tugs ?? [])
+    if (ms > at && ms < at + TUG_MS)
+      k += TUG * Math.sin(((ms - at) / TUG_MS) * Math.PI);
+  return a.crest.lean * k;
 }
 
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
@@ -89,6 +107,16 @@ export function moodAt(a: ComicActor, ms: number): Mood | undefined {
   for (const m of a.moods ?? []) if (m.at <= ms) mood = m.mood;
   return mood;
 }
+
+/** The pose an actor holds at `ms`: its last change by then, or its first. */
+export function heldAt(a: ComicActor, ms: number): AnimationState {
+  let pose = a.pose;
+  for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
+  return pose;
+}
+
+/** An actor's pose once its panel has played (what its still shows). */
+export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
 
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
@@ -111,7 +139,8 @@ export function actorFrame(
   still = false,
 ): ActorFrame {
   const beats = a.beats ?? [];
-  const base: AnimationState = held(a.pose) ? a.pose : "idle";
+  const pose = heldAt(a, ms);
+  const base: AnimationState = held(pose) ? pose : "idle";
   const frame: ActorFrame = {
     held: base,
     dx: 0,
@@ -119,6 +148,7 @@ export function actorFrame(
     alpha: 1,
     speed: 0,
     mood: moodAt(a, ms),
+    crest: still ? a.crest?.lean : crestAt(a, ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
