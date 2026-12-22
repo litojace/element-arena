@@ -27,9 +27,9 @@ const lines: Lines<typeof raidData> = {
     "Vòng khép quanh điểm đánh dấu. Đi qua khe xanh ngọc hoặc lướt ra ngoài.",
   "raid.attack.light-relay": "Chuyền Sáng",
   "raid.attack.light-relay.summary":
-    "Nối giếng trời → người raid → gương → tim. Đánh gương để xoay mũi tên.",
+    "Nối giếng trời → người raid → gương → tim. Bấm Xoay gương để xoay mũi tên.",
   "raid.attack.light-relay.tip":
-    "Đứng giữa giếng trời và một tấm gương. Đánh gương để xoay 45°. Dẫn ánh sáng vào tim. Giữ chuỗi nối liền 1,2 giây (solo 1 giây, 2 giây ở giai đoạn cuối); ở giai đoạn cuối, đội cần nối cả hai đường trong 3 giây. Gương đã chuyền sáng sẽ nhấp nháy và xoay sau mỗi lần tim lộ.",
+    "Đứng giữa giếng trời và một tấm gương. Đứng cạnh gương, bấm Xoay gương để xoay 45°. Dẫn ánh sáng vào tim. Giữ chuỗi nối liền 1,2 giây (solo 1 giây, 2 giây ở giai đoạn cuối); ở giai đoạn cuối, đội cần nối cả hai đường trong 3 giây. Gương đã chuyền sáng sẽ nhấp nháy và xoay sau mỗi lần tim lộ.",
   "raid.attack.dive-bomb": "Bổ Nhào",
   "raid.attack.dive-bomb.summary":
     "Một làn đã khóa báo cú bổ nhào. Bước ngang ra; tránh vệt lửa.",
@@ -242,7 +242,7 @@ const lines: Lines<typeof raidData> = {
     "Ở trong Vùng Yên Lặng xanh ngọc đang di chuyển tới khi hết ngáy. Đủ chỗ cho mọi người, nhưng hơi chật.",
   "raid.attack.dream-sequence": "Chuỗi Giấc Mơ",
   "raid.attack.dream-sequence.summary":
-    "Đọc chuỗi riêng của bạn rồi bước lên các ô theo thứ tự. Solo có 14 giây.",
+    "Đọc chuỗi riêng của bạn rồi bước lên các ô theo thứ tự. Solo có 13 giây.",
   "raid.attack.dream-sequence.tip":
     "Chỉ Người Mơ thấy các rune. Báo bằng phím 1–4 hoặc nút rune, rồi bước lên ô tương ứng theo thứ tự. Rời một ô rồi mới bước lại vào nó. Mũi tên ngược nghĩa là đọc từ phải sang trái.",
   "raid.attack.twin-dream": "Mộng Đôi",
@@ -367,7 +367,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2": "Ngủ Say",
   "raid.chapter.somnara.2.objective": "Nhớ các vì sao. Theo Vùng Yên Lặng.",
   "raid.chapter.somnara.2.detail":
-    "Chuỗi dài hơn. Sao Rơi đáp xuống các điểm chòm sao, và Ngáy Sấm làm đau mọi người ở ngoài Vùng Yên Lặng xanh ngọc đang di chuyển. Chuỗi solo ngắn hơn và có 14 giây.",
+    "Chuỗi dài hơn. Sao Rơi đáp xuống các điểm chòm sao, và Ngáy Sấm làm đau mọi người ở ngoài Vùng Yên Lặng xanh ngọc đang di chuyển. Chuỗi solo ngắn hơn và có 13 giây.",
   "raid.chapter.somnara.3": "Mơ Tỉnh",
   "raid.chapter.somnara.3.objective": "Báo rõ ràng. Giải giấc mơ giữa mưa đòn.",
   "raid.chapter.somnara.3.detail":
@@ -376,7 +376,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.prismatail.1.objective":
     "Dẫn ánh giếng trời qua gương vào trái tim có khiên.",
   "raid.chapter.prismatail.1.detail":
-    "Đứng trong vòng giếng trời để nhận tia sáng. Ánh sáng đi tối đa 6 m giữa người raid và cột gương, và 5,2 m vào tim. Đánh gương để xoay mũi tên 45°. Giữ chuỗi 1,2 giây (solo 1 giây) là khiên vỡ 5 giây. Mang ánh sáng mất 6 máu mỗi giây, và giáo nhắm vào người đang mang nó. Khi tim khép lại, gương đã chuyền sáng nhấp nháy rồi xoay.",
+    "Đứng trong vòng giếng trời để nhận tia sáng. Ánh sáng đi tối đa 6 m giữa người raid và cột gương, và 5,2 m vào tim. Đứng cạnh gương, bấm Xoay gương để xoay mũi tên 45°. Giữ chuỗi 1,2 giây (solo 1 giây) là khiên vỡ 5 giây. Mang ánh sáng mất 6 máu mỗi giây, và giáo nhắm vào người đang mang nó. Khi tim khép lại, gương đã chuyền sáng nhấp nháy rồi xoay.",
   "raid.chapter.prismatail.2": "Chính Ngọ",
   "raid.chapter.prismatail.2.objective":
     "Theo làn phản chiếu. Thoát qua khe hào quang.",

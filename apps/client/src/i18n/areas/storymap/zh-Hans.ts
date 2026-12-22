@@ -10,7 +10,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.tabs": "地图或手账",
   "storymap.toMap": "回到地图",
 
-  "storymap.region.1": "石绒谷",
+  "storymap.region.1": "岩绒谷",
   "storymap.region.2": "珍珠浅滩",
   "storymap.region.3": "墨池花园",
   "storymap.region.4": "瞌睡高地",

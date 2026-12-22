@@ -78,6 +78,18 @@ describe("the Shop's preview camera", () => {
     );
   });
 
+  it("fits a scene taller than the usual finale (Skyfall's drapes)", () => {
+    const { h, feet } = DRAWN_ENTRANCES["borealis-entrance"].reach,
+      sceneTop = h * feet;
+    expect(sceneTop).toBeGreaterThan(PREVIEW_FX_TOP);
+    for (const height of [240, 320, 363, 600]) {
+      const cam = shopPreviewCamera("entrance", height, 0, Infinity, sceneTop),
+        at = (worldY: number) => height / 2 + (worldY - cam.centerY) * cam.zoom;
+      expect(at(y - sceneTop * scale), `${height}`).toBeGreaterThanOrEqual(0);
+      expect(at(y + WORLD_ART.fighterFeet * scale)).toBeLessThanOrEqual(height);
+    }
+  });
+
   it("fits a drawn entrance's width on a phone's narrow stage (Rainbow's arch)", () => {
     // 667×375 (measured 4 Dec 2026): 314 px of canvas in a 210 px stage,
     // the fighter at the stage's middle.

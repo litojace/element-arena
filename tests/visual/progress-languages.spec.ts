@@ -134,6 +134,30 @@ async function check(
   expect(await cut(page, root), `${what}: words cut`).toEqual([]);
 }
 
+/**
+ * How far the Missions title's lowest ink stays above the masthead's cream
+ * line (3 px, drawn inside its foot). The line once covered the dots under
+ * NHIỆM VỤ on a phone, which then read NHIÊM VU.
+ */
+const titleOverLine = (page: Page) =>
+  page.locator(".missions-sheet .ui-title").evaluate((title) => {
+    const head = title.closest(".ui-panel-head")!.getBoundingClientRect();
+    const s = getComputedStyle(title);
+    // An empty inline block's bottom sits on the words' baseline.
+    const probe = document.createElement("span");
+    probe.style.cssText = "display:inline-block;width:0;height:0";
+    title.append(probe);
+    const baseline = probe.getBoundingClientRect().bottom;
+    probe.remove();
+    // Measured ten times larger: the canvas answers in whole pixels.
+    const canvas = document.createElement("canvas").getContext("2d")!;
+    canvas.font = `${s.fontWeight} ${parseFloat(s.fontSize) * 10}px ${s.fontFamily}`;
+    const below =
+      canvas.measureText(title.textContent!.toUpperCase())
+        .actualBoundingBoxDescent / 10;
+    return head.bottom - 3 - (baseline + below);
+  });
+
 for (const lang of LANGS)
   for (const size of SIZES)
     test(`Missions, Journey and Pets in ${lang} fit at ${label(size)}`, async ({
@@ -221,6 +245,9 @@ for (const lang of LANGS)
           m["progress.mission.earth-water"],
         );
         await check(page, ".missions-sheet", o, "Missions");
+        expect
+          .soft(await titleOverLine(page), "the title clears the head's line")
+          .toBeGreaterThanOrEqual(1);
         await expectMarksWhole(page, name("missions"));
         await snap(page, info, name("missions"));
         await page.click('[data-mission-help="3"]');
