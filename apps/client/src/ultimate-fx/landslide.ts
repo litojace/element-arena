@@ -417,15 +417,18 @@ export function landslideBreaks(
       size: [11, 18],
     });
   }
-  const crest = fx.lavish ? 16 : 10,
+  const crest = fx.lavish ? 16 : 12,
     bowled = fx.lavish ? 11 : 6,
     heaps = Array.from({ length: crest }, (_, i) => ({
       a: ((i + 0.5 * hash(i * 3)) / crest) * TAU,
-      w: ((r * TAU) / crest) * (1.5 + 0.3 * hash(i * 7)),
+      // As wide at every level: a wider one would lie past the edge.
+      w: ((r * TAU) / 16) * (1.5 + 0.3 * hash(i * 7)),
       seed: i * 11,
     })),
     stones = Array.from({ length: bowled }, (_, i) => {
-      const angle = ((i + 0.6 * hash(i * 5)) / bowled) * TAU;
+      const round = ((i + 0.6 * hash(i * 5)) / bowled) * TAU,
+        // They go on ahead and to the sides: none lies where Wombolder stands.
+        angle = way === undefined ? round : way + (round - Math.PI) * 0.72;
       return {
         a: angle,
         far: r * (0.4 + 0.3 * hash(i * 9) + 0.2 * ahead(angle)),
