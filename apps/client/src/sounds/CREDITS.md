@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapters 2 and 4, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapters 2, 4 and 6, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -57,6 +57,24 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-muffled.m4a` | Voices, too muffled to be words | `crowd_shouting.ogg`, 1–3.2 s, 3 semitones down, only what is under about 400 Hz | StarNinjas | <https://opengameart.org/content/crowd-shoutingspeaking-ambience> | CC0 |
 | `story-gasp.m4a` | A breath, drawn in and held | `breath_02.ogg` (from `80-CC0-creature-sfx-2.zip`), 0–0.3 s | rubberduck | <https://opengameart.org/content/80-cc0-creture-sfx-2> | CC0 |
 | `story-fountain.m4a` | The Plaza's fountain (chapters 4, 5, 7 and the finale) | `sfx100v2_loop_water_02.ogg` (from `sfx_100_v2.zip`), 2.3–5 s | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-rock-wind.m4a` | Wind on bare rock (chapter 6) | `storm_arwen_2022.flac`, 64.4–67.6 s, without its lowest rumble | Tsorthan Grove | <https://opengameart.org/content/storm-arwen-2022> | CC0 |
+| `story-cackle.m4a` | Lumiwick laughing | `maniacal_laughter_pack_1.ogg`, 4.22–6.4 s, run 1.25 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/maniacal-laughter-pack-1> | CC0 |
+| `story-cackle-far.m4a` | The same, far up the mountain | The same laugh, without its lows and highs, with two quiet echoes of itself | Nocturnal_Vanguard | <https://opengameart.org/content/maniacal-laughter-pack-1> | CC0 |
+| `story-kettle-sings.m4a` | A kettle starting to sing | `boiling.wav`, 34–36.2 s, with `steam_whistle.wav`, 0.15–2 s, sped up from 1.7 to 2.6 times | liltechdude (water); bart (whistle; credit "appreciated") | <https://opengameart.org/content/teapot-sounds>, <https://opengameart.org/content/steam-whistle> | CC0 |
+| `story-pyranda-squeak.m4a` | Pyranda's squeak | `mouse-2.wav`, 0.3–0.52 s, run at 0.8 | AntumDeluge | <https://opengameart.org/content/mouse-imitation> | CC0 |
+| `story-logs.m4a` | Logs settling | `wood_falling_05.ogg` and `wood_falling_06.ogg` (from `100-CC0-wood-metal-SFX.zip`), run at 0.8 and 0.75 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
+| `story-paper.m4a` | Paper lanterns rustling | `Paper Sound - 4.wav` (from `sounds_6.zip`), 0.6–1.85 s | Luckius (credit "would be great", not required) | <https://opengameart.org/content/various-paper-sound-effects> | CC0 |
+| `story-chair.m4a` | A rocking chair | `floor-creak-01.wav` (from `tinysized.zip`), 0–0.3 s, twice, the second at 0.82 | Vehicle | <https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx> | CC0 |
+| `story-fire-catch.m4a` | A cold hearth catching | `dragonflap.wav`, 0.05–1.5 s, run 1.5 times as fast, then `fire-1.wav`, 0.3–2.5 s | VishwaJai (rush); AntumDeluge (crackle) | <https://opengameart.org/content/dragon-flap-0>, <https://opengameart.org/content/fire-crackling> | CC0 |
+| `story-door.m4a` | A door opening | `qubodup-DoorOpen03.flac` (from `qubodup-DoorSet.7z`), 0–0.85 s | qubodup | <https://opengameart.org/content/door-open-door-close-set> | CC0 |
+| `story-nut.m4a` | A chestnut rolling away | `qubodup-bowling_roll-nofadeout.ogg` (from `qubodup-bowling-roll.7z`), 0.3–3.9 s, run 2.6 times as fast, after `wood_hit_07.ogg` (from `100-CC0-wood-metal-SFX.zip`) at 1.8, twice | qubodup (roll); rubberduck (taps) | <https://opengameart.org/content/bowling-ball-rolling>, <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
+| `story-hot-air.m4a` | Lumiwick swinging low overhead | `dragonflap.wav`, 0–2.2 s, without its lowest rumble | VishwaJai | <https://opengameart.org/content/dragon-flap-0> | CC0 |
+| `story-flame-flutters.m4a` | Lumiwick's flame, close by | `fire.wav`, 1.4–3.6 s, rising and falling eight times a second | PagDev | <https://opengameart.org/content/fireplace-sound-loop> | CC0 |
+| `story-fires.m4a` | The Terrace's three braziers | `fire.wav`, 6–9.2 s, under `fire-1.wav` three times, at 1, 1.25 and 0.85 | PagDev (blaze); AntumDeluge (crackle) | <https://opengameart.org/content/fireplace-sound-loop>, <https://opengameart.org/content/fire-crackling> | CC0 |
+| `story-soft-landing.m4a` | Lumiwick setting itself down | `boots-leather-jump-02.wav` (from `weapons-apparel.zip`), 0.12–0.55 s, run at 0.8, with `steam hisses - Marker #1.wav` (from `steam_hisses.zip`) under it, both without their highs | Vehicle (touch); bart (puff; credit "appreciated") | <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library>, <https://opengameart.org/content/steam-release-sounds> | CC0 |
+| `story-knot.m4a` | A knot pulled tight | `quiver-leather-squeeze-03.wav` (from `weapons-apparel.zip`), 0–0.68 s, run 1.15 times as fast | Vehicle | <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library> | CC0 |
+| `story-string.m4a` | The kite's string, creaking | `quiver-leather-squeeze-06.wav` (from `weapons-apparel.zip`), 0.3–1.1 s, run at 0.85 | Vehicle | <https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library> | CC0 |
+| `story-soft-cheer.m4a` | The village cheering softly | `crowd_shouting.ogg`, 13–15.6 s, 3 semitones up, without its highs | StarNinjas | <https://opengameart.org/content/crowd-shoutingspeaking-ambience> | CC0 |
 
 ## How they were made
 
@@ -73,6 +91,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2), `cut-heights-sounds.py` (chapter 4) and `cut-shared-notes.py` (the notes every chapter tunes); all but the first share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2), `cut-heights-sounds.py` (chapter 4), `cut-peaks-sounds.py` (chapter 6) and `cut-shared-notes.py` (the notes every chapter tunes); all but the first share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.
