@@ -1,31 +1,48 @@
 # Bàn giao 1.1 cho owner
 
-Commit để build: nhánh `release/ios-1.1`, commit `cc2e1676` (main `f200e279` cộng #1572).
+**Build 578 chỉ để thử. ĐỪNG gắn 578 vào trang 1.1, đừng gửi nó cho Apple.** Sẽ có build mới, thêm nút Turn mirror / Look away mới của raid Prismell và chữ hướng dẫn xoay gương.
 
-**Đã xong bước 1 đến 4:** build 578 của commit này Archive xanh lúc 10:24 sáng 22/12 (giờ PT), sau 78 phút. Đừng hủy hay chạy build lại. Làm tiếp từ bước 5.
+- Nhánh build mới: `release/ios-1.1`
+- Commit mới: ____________ (LEAD điền)
+- Số build mới: ____________ (LEAD điền)
+
+**Làm được ngay hôm nay:** thử build 578 (bước 5, 6), điền trang 1.1 (phần B1: bước 7, 8, 9, 11, 12, 13), và mục "Kiểm một lần trước bước 17".
+**Phải chờ build mới:** bước 2, 3, 4 (chạy build mới), ảnh số 06, bước 10, và bước 14 đến 20. Chưa bật `FOUNDER_PACK_ENABLED`.
 
 ## A. Build
+
+Bước 1 đã xong. Bước 2 đến 4 làm lại khi LEAD báo commit mới đã kiểm tra xanh.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
-3. Mở build vừa chạy, mã commit phải bắt đầu bằng `cc2e1676`. Khác thì dừng, báo LEAD.
-4. Chờ **Archive** xanh (Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
+3. Mở build vừa chạy, mã commit phải khớp commit mới ở đầu trang. Khác thì dừng, báo LEAD.
+4. Chờ **Archive** xanh (build 578 mất 78 phút, nên lâu chưa chắc là kẹt; Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
 5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPad. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
    - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên cả iPhone luôn.
    - Chỉ có một iPhone và một iPad: khoan cài 1.1 lên iPhone, làm phần iPhone của "Thử trước" trên iPad. Xong kiểm tra bản 1.0 ở bước 18 thì cài 1.1 lên iPhone và thử, trước khi gửi.
    - Đừng trông vào việc cài 1.1 rồi quay lại 1.0: chưa tìm thấy trang Apple nào ghi rõ cách làm khi bản thử còn hạn.
-6. Thử phần "Thử trước" ở dưới. Có gì sai thì dừng, báo LEAD.
+6. Thử phần "Thử trước" ở dưới, trên build 578. Ghi lại mục nào đạt. Có gì sai thì báo LEAD. Khi có build mới, cài đè lên iPad rồi làm phần "Thử lại build mới".
 
-## B. Điền trang phiên bản 1.1
+## B1. Điền trang phiên bản 1.1 (làm được hôm nay, không cần build)
+
+Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **Add for Review**.
 
 7. Thanh bên trái, dưới **iOS**: mở trang **1.1** đã có sẵn.
-8. Tải lên 20 ảnh trong `app-store-screenshots-1.1.zip`, đúng thứ tự 01 đến 10: 10 ảnh thư mục `iphone` vào phần iPhone, 10 ảnh thư mục `ipad` vào phần iPad. Còn ảnh cũ thì xóa.
+8. Tải ảnh trong `app-store-screenshots-1.1.zip`, **trừ hai ảnh `06-spire.jpg`** (ảnh này còn hai nút Turn mirror / Look away cũ):
+   - Phần iPhone: thư mục `iphone`, các ảnh 01, 02, 03, 04, 05, 07, 08, 09, 10 theo thứ tự.
+   - Phần iPad: thư mục `ipad`, cũng 9 ảnh đó.
+   - Còn ảnh cũ thì xóa. Có ảnh 06 mới thì thêm sau, kéo vào giữa 05 và 07.
 9. **What's New in This Version**: dán nguyên `whats-new-1.1.txt`.
-10. Mục **Build** → **(+)** → chọn build 1.1 vừa thử (Xcode Cloud build 578, khi Archive đã xanh) → **Done**.
 11. **App Review Information**: bật Sign-in required, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder). Ô **Notes**: xóa chữ cũ, dán nguyên `reviewer-notes-1.1.txt`.
 12. **App Store Version Release**: nên chọn **Manually release this version**, để bạn tự bấm lúc phát hành.
 13. **Save** (góc trên bên phải).
+
+## B2. Chờ build mới
+
+- Thêm hai ảnh `06-spire.jpg` mới (iPhone và iPad), kéo vào giữa 05 và 07.
+
+10. Mục **Build** → **(+)** → chọn build mới, số ở đầu trang (KHÔNG phải 578) → **Done** → **Save**.
 
 ## C. Gộp 1.1 và gói Founder vào một lần nộp (chưa gửi)
 
@@ -54,7 +71,14 @@ Commit để build: nhánh `release/ios-1.1`, commit `cc2e1676` (main `f200e279`
 
 ## Thử trên TestFlight
 
-**Thử trước (bước 6)**
+**Thử lại build mới** (trên iPad, sau khi cài đè)
+- TestFlight ghi đúng số build mới, không phải 578.
+- Raid **Prismell**: có đủ hai nút Turn mirror và Look away, đúng hình và đúng chỗ như bản bạn đã duyệt, không đè nút nào.
+- Đứng cạnh gương, bấm Turn mirror: gương xoay. Giữ Look away: nút sáng lên lúc giữ, thả ra thì tắt.
+- Đánh 1 trận bình thường, rồi về Lobby: không báo lỗi.
+- Các mục khác của "Thử trước" chỉ được tính là xong nếu bạn đã báo đạt trên 578. Mục nào chưa thử thì thử trên build mới.
+
+**Thử trước (bước 6, trên build 578)**
 
 iPhone (nếu đang giữ iPhone ở bản 1.0: làm các mục này trên iPad trước, rồi làm lại trên iPhone ở bước 18)
 - Mở app, vào Lobby: vào bình thường, không báo lỗi.
@@ -63,7 +87,7 @@ iPhone (nếu đang giữ iPhone ở bản 1.0: làm các mục này trên iPad 
 
 iPad
 - Đánh 1 trận: joystick và nút skill to hơn, giãn ra hơn, ngón cái với tới hết, không nút nào đè nhau.
-- Raid **Prismell**: khi có Turn mirror và Look away, hai nút đứng quanh Dash, Look away bên trái, Turn mirror bên phải, tên nằm phía trên và đọc rõ.
+- Raid **Prismell**: khi có Turn mirror và Look away, hai nút đứng quanh Dash, Look away bên trái, Turn mirror bên phải, tên nằm phía trên và đọc rõ. (Trên 578 hai nút này còn hình cũ, đó là đúng.)
 - Đang giữ joystick thì xoay iPad từ ngang bên này sang ngang bên kia: nút về đúng chỗ, tướng không tự chạy mãi sau khi thả tay.
 
 Máy gập (nếu có)
