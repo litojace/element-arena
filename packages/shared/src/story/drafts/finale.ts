@@ -2,7 +2,9 @@
  * The finale, "The Eighth Note" (docs/story/finale.md on
  * claude/story-design), stage by stage as each is built. It isn't in the
  * catalog yet (catalog.ts): it comes after chapter 7, and the catalog holds
- * the chapters in order with none missing.
+ * the chapters in order with none missing. It moves to `chapters/` with
+ * that row: the files there are what the painted trails are made from
+ * (scripts/trail-paint/inputs.mjs).
  */
 import type { StoryStage } from "../types.js";
 
