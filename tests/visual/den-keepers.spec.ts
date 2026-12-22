@@ -282,6 +282,20 @@ for (const [size, seats, lang] of [
               // Over the party and the room: nothing shines through it.
               solid: getComputedStyle(el).backgroundColor,
               hides,
+              // A friend's fighter counts as yours does, tap box or none.
+              faces: Array.from(
+                document.querySelectorAll(
+                  ".lobby-fighter-art, .lobby-member-art",
+                ),
+                (art) => art.getBoundingClientRect(),
+              ).filter(
+                (a) =>
+                  a.width > 0 &&
+                  (a.left + a.right) / 2 > r.left &&
+                  (a.left + a.right) / 2 < r.right &&
+                  (a.top + a.bottom) / 2 > r.top &&
+                  (a.top + a.bottom) / 2 < r.bottom,
+              ).length,
             };
           });
           expect.soft(fit, `${den}, ${id}`).toEqual({
@@ -289,6 +303,7 @@ for (const [size, seats, lang] of [
             onScreen: true,
             solid: "rgb(13, 13, 15)",
             hides: [],
+            faces: 0,
           });
           await expectNoFontFallback(page, `den-keeper-line-${lang}-${id}`);
           if (process.env.VISUAL_SHOTS)
