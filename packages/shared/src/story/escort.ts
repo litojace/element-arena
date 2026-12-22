@@ -77,6 +77,9 @@ export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
   },
 };
 
+/** What it is doing: `calm`, it hums and mends (only one that follows). */
+export type EscortStep = "stand" | "follow" | "calm";
+
 /** What a snapshot says of the escort, beside its fighter's own health. */
 export interface EscortSnapshot {
   /** Its fighter's id. */
@@ -84,6 +87,9 @@ export interface EscortSnapshot {
   body: StoryEscortId;
   /** Its whole health: it isn't a champion's. */
   health: number;
-  /** It is calm: it hums and mends. */
-  calm?: true;
+  step: EscortStep;
+  /** The room's time the step began. */
+  since: number;
+  /** The room's time it was last hit (not before its first hit). */
+  hitAt?: number;
 }

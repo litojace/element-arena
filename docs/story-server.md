@@ -152,9 +152,13 @@ is `story-spire.ts` and `StoryEscort` (`apps/server/src/story/escort.ts`).
 - At no health the stage is lost, with its `lost` line if it has one. Once
   the floor is won nothing can hurt it any more.
 - `escort-above` is its star: it never drops to that share or below.
-- The snapshot's `story.escort` names it, its whole health and whether it
-  is calm (`EscortSnapshot`); where it stands and its health are its
-  fighter's.
+- The snapshot's `story.escort` (`EscortSnapshot`) names it, its whole
+  health, what it is doing (`step`: `stand`, `follow` or `calm`), the room's
+  time that began (`since`) and when it was last hit (`hitAt`); where it
+  stands and its health are its fighter's.
+- An escort with a scene of its own before the first wave has a row in
+  `ESCORT_OPENINGS` (`escort-openings.ts`). The scene moves it and adds to
+  the snapshot; no foe comes until it says `done`.
 
 ### A Keeper's phase that can be lost
 
@@ -191,6 +195,9 @@ export const nobodyLeaves = (seats: KeeperSeats) =>
 - `ctx.cast(attack, target)` starts one of the boss's own attacks, `land()`
   lands what is due and `clear()` stops them. The raid's own world (its
   braziers, mirrors, storm fields) stands still while a phase holds.
+- With bots of its own on the court, a plan may say who they go for
+  (`targetWeight`) and what a hit is worth (`hitWorth`, before the allies'
+  half). Both are asked only while the phase holds.
 - The boss bar fills with the count ("4/9") in place of its health. A phase
   without a count (chapter 1's) keeps the bar it had.
 
