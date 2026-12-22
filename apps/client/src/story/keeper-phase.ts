@@ -57,16 +57,16 @@ export const sharePipsLit = (raid: RaidState, w: RaidWarning) =>
 
 /**
  * The callout while the boss holds: the phase's line; for a Keeper with
- * cues of its own, those once the line has been read. None while it doesn't.
+ * cues of its own, those once the line has been read. None while it doesn't
+ * hold.
  */
 export function keeperCue(state: Snapshot, myId: string): string | undefined {
   const { raid } = state;
   if (!raid?.message || !keeperHolding(raid)) return undefined;
   const cue = viewOf(raid)?.cue;
-  return (
-    (cue && (recentStoryLine(raid.message, state.time) ?? cue(state, myId))) ??
-    storyLine(raid.message)
-  );
+  if (!cue) return storyLine(raid.message);
+  // Between its lines and its cues it says nothing: never the raid's own.
+  return recentStoryLine(raid.message, state.time) ?? cue(state, myId) ?? "";
 }
 
 /** Where the answer arrow points during the phase, or none. */

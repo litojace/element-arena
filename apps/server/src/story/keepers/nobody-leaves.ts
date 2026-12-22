@@ -49,8 +49,8 @@ const FOAM = 0xbff6ff;
 /** Where round the king each raider hits its bubble from, and stands at the end. */
 const BESIDE = [
   { x: 0, y: 105 },
-  { x: -100, y: 40 },
-  { x: 100, y: 40 },
+  { x: -112, y: 60 },
+  { x: 112, y: 60 },
 ];
 /** How far from a bubble's edge a bot swings: beside it, or an ally clear of the volleys. */
 const SWINGS_FROM = 55;
@@ -80,7 +80,10 @@ function rescue(
   raiders: readonly string[],
 ): PhaseGo {
   const startedAt = first.arena.time;
-  const state: NobodyLeavesState = { sea: { out: true, at: startedAt } };
+  const state: NobodyLeavesState = {
+    you: playerId,
+    sea: { out: true, at: startedAt },
+  };
   first.arena.raid.story!.rescue = state;
   first.arena.raid.submerged = true;
   /** Px/s to the reef line: the king's from the mosaic in N.drift seconds. */
@@ -98,7 +101,7 @@ function rescue(
   const comeHome: Beat = ({ arena, boss }, dt) => {
     if (!boss) return false;
     const home = stepTo(boss, N.mosaic, N.swim * dt);
-    if (!home || arena.time < startedAt + N.ebb) return false;
+    if (!home || arena.time < startedAt + N.leftAt) return false;
     arena.raid.submerged = false;
     arena.event("raid-impact", boss, FOAM, undefined, boss.id);
     return true;
@@ -182,9 +185,10 @@ function rescue(
       state.king = undefined;
       ctx.clear();
     }
-    if (!stepTo(boss, N.mosaic, N.hop * dt)) return false;
+    if (!stepTo(boss, N.sits, N.hop * dt)) return false;
     if (state.islandAt === undefined) {
       state.islandAt = arena.time;
+      arena.raid.message = STORY_LINES.c2TideBack;
       state.sea = { out: false, at: arena.time + N.island.grows };
     }
     const beat = arena.time - state.islandAt;
@@ -201,7 +205,7 @@ function rescue(
   const beats = [comeHome, sealEveryone, drift, comeBack];
   let beat = 0;
 
-  /** The friends' bubbles drift too, and wait at the line; three hits pop one. */
+  /** The friends' bubbles drift too, and wait short of the line; three hits pop one. */
   function driftFriends(ctx: GoContext, dt: number) {
     const { arena } = ctx;
     const lagoon = lagoonOf(ctx);
@@ -211,8 +215,8 @@ function rescue(
         lagoon.freeFromPrison(prison.playerId, false);
         continue;
       }
-      if (prison.y > N.reefY)
-        prison.y = Math.max(N.reefY, prison.y - speed * dt);
+      const left = N.friendsY - prison.y;
+      prison.y += Math.sign(left) * Math.min(Math.abs(left), speed * dt);
       p.x = prison.x;
       p.y = prison.y;
       for (const pop of lagoon.popsOn(

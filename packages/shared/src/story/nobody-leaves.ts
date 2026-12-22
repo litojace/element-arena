@@ -17,14 +17,20 @@ export const NOBODY_LEAVES = {
   flow: 1.4,
   /** How fast Tidelotl swims home under what is left of the sea (px/s). */
   swim: 420,
-  /** It lies there this long before it panics (s). */
-  flop: 0.9,
+  /**
+   * It is left behind halfway through the ebb, with the last of the sea
+   * still running off, and lies there this long before it panics (s).
+   */
+  leftAt: 1,
+  flop: 1.9,
   /** Between one friend's bubble and the next (s). */
   sealEvery: 0.4,
   /** The king's own bubble: twice a prison's size, three pips for each of you. */
   king: { radius: TIDEWYRM.prison.radius * 2, pipsEach: 3 },
-  /** The dashed line of foam all the bubbles drift to. */
-  reefY: 150,
+  /** The dashed line of foam the king's bubble must not cross. */
+  reefY: 200,
+  /** The friends' bubbles stop short of it, their name plates clear of a phone's HUD. */
+  friendsY: 265,
   /** How long the king's bubble takes to get there (s); an Encore's is faster. */
   drift: 25,
   encoreDrift: 1.2,
@@ -36,12 +42,16 @@ export const NOBODY_LEAVES = {
   hop: 300,
   /** The fifth island: how big it grows, and how long it takes (s). */
   island: { radius: 150, grows: 1.2 },
+  /** Where it sits on the island: up from the middle, clear of your plates. */
+  sits: { x: TIDEWYRM.home.x, y: TIDEWYRM.home.y - 45 },
   /** The last beat: at least this long on the island, at most `most` (s). */
   ending: { least: 2.6, most: 6 },
 } as const;
 
 /** What the screen needs of the phase, besides the raid's own state. */
 export interface NobodyLeavesState {
+  /** The player, whose three pips on the king's bubble only they can light. */
+  you: string;
   /** The sea is on its way out, or back in, since `at` (room time). */
   sea: { out: boolean; at: number };
   /** The king's bubble, while it is in it; its pips by fighter id. */
@@ -60,6 +70,6 @@ export function seaLevel(rescue: NobodyLeavesState | undefined, time: number) {
   return out ? 1 - eased : eased;
 }
 
-/** Tidelotl lies on dry sand: out of the water, not on any island. */
-export const onDrySand = (raid: RaidState) =>
-  !!raid.story?.rescue && !raid.submerged && raid.result === null;
+/** The sea has left Tidelotl lying: on the sand, in its bubble or on the fifth island. */
+export const highAndDry = (raid: RaidState) =>
+  !!raid.story?.rescue && !raid.submerged;

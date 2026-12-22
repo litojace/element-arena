@@ -217,9 +217,11 @@ describe("Nobody Leaves", () => {
     expect(arena.raid.message).toBe(STORY_LINES.c2TideOut);
     expect(arena.raid.islands!.some((i) => i.sunk)).toBe(false);
     expect(arena.raid.submerged).toBe(true);
+    // It is left behind with the last of the sea still running off.
     until(() => !arena.raid.submerged, 5);
-    expect(seaLevel(rescue(), arena.time)).toBe(0);
     expect(arena.boss()).toMatchObject(N.mosaic);
+    until(() => seaLevel(rescue(), arena.time) === 0, N.ebb);
+    expect(rescue().king).toBeUndefined();
   });
 
   it("seals both friends and then the king, never you, and all drift north", () => {
@@ -231,7 +233,9 @@ describe("Nobody Leaves", () => {
     wait(2);
     expect(rescue().king!.y).toBeLessThan(king - 10);
     expect(arena.boss()!.y).toBe(rescue().king!.y);
-    expect(prisonOf(tidefin)!.y).toBeLessThan(friend);
+    expect(Math.abs(prisonOf(tidefin)!.y - N.friendsY)).toBeLessThan(
+      Math.abs(friend - N.friendsY) || 1,
+    );
     expect(me.hp).toBeGreaterThan(0);
   });
 

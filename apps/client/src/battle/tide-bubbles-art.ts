@@ -4,8 +4,8 @@
  * story/keepers/tidelotl-fx.ts), and how one bursts.
  */
 import type Phaser from "phaser";
-import { fxFor } from "./fx-engine";
-import { lowGraphics } from "./graphics-quality";
+import { fxFor } from "../fx-engine";
+import { lowGraphics } from "../graphics-quality";
 
 type G = Phaser.GameObjects.Graphics;
 
