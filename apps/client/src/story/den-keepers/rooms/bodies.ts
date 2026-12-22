@@ -10,9 +10,11 @@ import type { SurfaceKind } from "./types";
 export interface KeeperBody {
   /** What touches the surface: width and depth. */
   foot: { w: number; d: number };
-  /** Its whole picture, for walls, air and headroom. */
+  /** Its whole picture, for air and headroom, up from its feet. */
   w: number;
   h: number;
+  /** On a wall or glass, seen from above: round its middle, head up. */
+  flat?: { w: number; h: number };
   /** What it can be on by nature. */
   on: readonly SurfaceKind[];
   /** The highest top it gets onto (units over the floor). */
@@ -43,6 +45,7 @@ export const BODIES: Record<RaidBossId, KeeperBody> = {
     foot: { w: 56, d: 44 },
     w: 76,
     h: 83,
+    flat: { w: 88, h: 92 },
     on: ["floor", "top", "wall", "glass", "inside"],
     climbs: ANY_HEIGHT,
   },
@@ -59,6 +62,7 @@ export const BODIES: Record<RaidBossId, KeeperBody> = {
     foot: { w: 80, d: 36 },
     w: 95,
     h: 95,
+    flat: { w: 59, h: 114 },
     on: ["floor", "top", "wall", "glass"],
     climbs: ANY_HEIGHT,
   },

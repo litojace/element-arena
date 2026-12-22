@@ -1,0 +1,56 @@
+/**
+ * What the Lobby's camera shows of the den, in the den's drawing units
+ * (docs/den-keepers.md, "Between the fighters"): the view, the fighters'
+ * bodies and everything pressed or read. Pure numbers; stage-boxes.ts
+ * measures them once the stage stands still.
+ */
+import type { Box } from "./rooms/types";
+
+export interface Sight {
+  view: Box;
+  /** Bodies, not their tap boxes: someone resting behind one isn't seen. */
+  fighters: readonly Box[];
+  /** Controls, cards and names. */
+  controls: readonly Box[];
+}
+
+const area = ([x0, y0, x1, y1]: Box) =>
+  Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+const shared = (a: Box, b: Box): Box => [
+  Math.max(a[0], b[0]),
+  Math.max(a[1], b[1]),
+  Math.min(a[2], b[2]),
+  Math.min(a[3], b[3]),
+];
+/** How much of `a` is under `b`, 0 to 1. */
+export const covered = (a: Box, b: Box) => area(shared(a, b)) / area(a);
+
+/** A fighter hides at most this much of someone resting. */
+const BEHIND_FIGHTER = 0.2;
+/** A control takes at most this much of its picture, and none of its middle. */
+const BEHIND_CONTROL = 0.08;
+
+/** The middle half of a box: what a finger aims at. */
+export const middleHalf = ([x0, y0, x1, y1]: Box): Box => {
+  const w = (x1 - x0) / 4,
+    h = (y1 - y0) / 4;
+  return [x0 + w, y0 + h, x1 - w, y1 - h];
+};
+
+/**
+ * How badly someone resting at `box` would be seen: 0 whole, 1 and more not
+ * to be chosen while there is anything better.
+ */
+export function hidden(sight: Sight, box: Box): number {
+  const out = 1 - covered(box, sight.view),
+    fighters = sight.fighters.reduce((sum, f) => sum + covered(box, f), 0),
+    controls = sight.controls.reduce((sum, c) => sum + covered(box, c), 0),
+    pressed = sight.controls.some((c) => covered(middleHalf(box), c) > 0);
+  return (
+    Math.max(out, controls) / BEHIND_CONTROL +
+    fighters / BEHIND_FIGHTER +
+    (pressed ? 10 : 0)
+  );
+}
+/** Whether one may rest there on this stage. */
+export const inSight = (sight: Sight, box: Box) => hidden(sight, box) < 1;

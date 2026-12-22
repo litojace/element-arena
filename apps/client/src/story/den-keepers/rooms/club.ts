@@ -52,6 +52,19 @@ export const CLUB: RoomMap = {
       box: [192, 114, 302, 358],
       layer: "hung",
       offers: ["hide"],
+      edge: {
+        side: 1,
+        points: [
+          [268, 114],
+          [268, 158],
+          [270, 191],
+          [273, 224],
+          [277, 257],
+          [284, 290],
+          [291, 323],
+          [300, 358],
+        ],
+      },
     },
     {
       id: "curtain-r",
@@ -59,6 +72,19 @@ export const CLUB: RoomMap = {
       box: [446, 114, 556, 358],
       layer: "hung",
       offers: ["hide"],
+      edge: {
+        side: -1,
+        points: [
+          [480, 114],
+          [480, 158],
+          [479, 191],
+          [476, 224],
+          [471, 257],
+          [465, 290],
+          [457, 323],
+          [448, 358],
+        ],
+      },
     },
     {
       id: "rod",
@@ -110,6 +136,7 @@ export const CLUB: RoomMap = {
       box: [1544, 219, 1674, 501],
       layer: "floor",
       not: "its flat top is 26 under the shelf; its panel slopes",
+      screen: [1564, 233, 1653, 290],
       offers: ["electric", "noise", "light"],
     },
     {

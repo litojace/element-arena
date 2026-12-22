@@ -119,6 +119,7 @@ export const SPACE: RoomMap = {
       box: [1322, 110, 1458, 274],
       layer: "hung",
       not: "it flies about: a neighbour, not a seat",
+      lives: true,
     },
     {
       id: "chart",
@@ -147,6 +148,7 @@ export const SPACE: RoomMap = {
       name: "Robot vacuum",
       box: [1462, 450, 1537, 499],
       layer: "floor",
+      lives: true,
       offers: ["noise"],
     },
     {

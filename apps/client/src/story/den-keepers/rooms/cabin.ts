@@ -146,6 +146,14 @@ export const CABIN: RoomMap = {
       offers: ["soft"],
     },
     {
+      id: "cat",
+      name: "The cat, asleep",
+      box: [1612, 400, 1690, 438],
+      layer: "set",
+      not: "a cat",
+      lives: true,
+    },
+    {
       id: "yarn",
       name: "Ball of yarn",
       box: [1768, 468, 1797, 496],

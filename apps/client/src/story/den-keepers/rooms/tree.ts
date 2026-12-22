@@ -108,6 +108,7 @@ export const TREE: RoomMap = {
       box: [1388, 251, 1464, 348],
       layer: "flat",
       not: "the owl lives there",
+      lives: true,
     },
     {
       id: "cushion",

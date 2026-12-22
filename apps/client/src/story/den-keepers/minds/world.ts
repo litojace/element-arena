@@ -1,0 +1,420 @@
+/**
+ * The small Keepers' lives in one den (docs/den-keepers.md, "A mind of
+ * their own"): who is where, what each needs, and who goes where next. No
+ * page and no clock of its own: the stage (../layer.ts) tells it the time
+ * and what it shows, and plays what it says happens. The same seed, sights
+ * and times replay the same lives.
+ */
+import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import { overlap } from "../rooms/fits";
+import { slotsOf, type AtHand, type Slot } from "../rooms/slots";
+import type { Box, RoomMap } from "../rooms/types";
+import { hidden, inSight, type Sight } from "../sight";
+import { UP } from "../moves/gaits";
+import { pathTo, type Leg, type Track } from "../moves/paths";
+import {
+  BARE,
+  FRIEND,
+  GIVES,
+  meetingOf,
+  NATURES,
+  NEEDS,
+  type Meeting,
+  type Need,
+  type Needs,
+} from "./natures";
+
+/** At most this many on the move, breathing with them counted (stirs.ts). */
+export const MOVE_AT_ONCE = 2;
+/** Taps further apart than this are forgotten, ms. */
+const REMEMBERS = 9000;
+/** Two this near each other meet, once in a while. */
+const NEAR = 190;
+const MEET_AGAIN = 150_000;
+/** A visit in the bubble, before it goes home to the tub, ms. */
+const VISIT = [7000, 12_000] as const;
+/** How far a stroll goes, with nowhere better to be. */
+const STROLL = 320;
+/** Between two bodies at rest. */
+const APART = 6;
+/** Arrangements tried at the opening: the one that hides least is kept. */
+const TRIES = 24;
+/** Who can go up a wall leaves the floor to those who can't. */
+const LEAVES_FLOOR = 0.3;
+/** The order they find their first places in: the hardest to place first. */
+const ORDER: readonly RaidBossId[] = [
+  "tidewyrm",
+  "somnara",
+  "grumblecrag",
+  "storm-twins",
+  "emberwing",
+  "prismatail",
+  "gloomshade",
+];
+
+export type Happening =
+  /** It sets out; the stage plays the legs and says when it is there. */
+  | {
+      kind: "go";
+      id: RaidBossId;
+      legs: readonly Leg[];
+      to: Slot;
+      scoots?: true;
+    }
+  /** It does something with what is at hand. */
+  | { kind: "do"; id: RaidBossId; what: AtHand }
+  | { kind: "meet"; meeting: Meeting }
+  /** It turns to look at the player's fighter, or another. */
+  | { kind: "look"; id: RaidBossId; x: number };
+
+interface Life {
+  id: RaidBossId;
+  slots: readonly Slot[];
+  needs: Needs;
+  /** Where it is, or where it is going. */
+  at: Slot;
+  going: boolean;
+  /** When it may choose again. */
+  due: number;
+  /** The last few things it went to: not again so soon. */
+  lately: string[];
+  /** Where its tub stands, if it has one to come home to. */
+  home?: Slot;
+  /** One tap too many: it goes far, and first. */
+  upset: boolean;
+  taps: number[];
+  track?: Track;
+}
+
+const grown = (box: Box, by: number): Box => [
+  box[0] - by,
+  box[1] - by,
+  box[2] + by,
+  box[3] + by,
+];
+const middle = (b: Box) => (b[0] + b[2]) / 2;
+
+export interface WorldAsked {
+  room: RoomMap;
+  ids: readonly RaidBossId[];
+  sight: Sight;
+  /** 0 to 1, seeded (lobby-dens/kit.ts rng). */
+  random: () => number;
+  now: number;
+}
+
+export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
+  let seen = sight,
+    grewAt = now;
+  const lives: Life[] = [];
+  const met = new Map<string, number>();
+  const between = ([least, most]: readonly [number, number]) =>
+    least + random() * (most - least);
+  const lifeOf = (id: RaidBossId) => {
+    const life = lives.find((l) => l.id === id);
+    if (!life) throw new Error(`den keepers: ${id} isn't in this den`);
+    return life;
+  };
+
+  /** What everyone but `me` takes up, where they are and where they go. */
+  const taken = (me: Life | undefined) =>
+    lives.flatMap((l) =>
+      l === me
+        ? l.home
+          ? [l.home.box]
+          : []
+        : [l.at.box, ...(l.home && l.home !== l.at ? [l.home.box] : [])],
+    );
+
+  /** What a place gives this one, the best of each need. */
+  function givesAt(id: RaidBossId, slot: Slot, others: readonly Box[]) {
+    const { likes } = NATURES[id];
+    const gives: Partial<Needs> = { ...BARE };
+    const add = (from: Partial<Needs>, k: number) => {
+      for (const need of NEEDS)
+        gives[need] = Math.max(gives[need] ?? 0, (from[need] ?? 0) * k);
+    };
+    for (const { offer } of slot.has) add(GIVES[offer], likes[offer] ?? 0);
+    const x = middle(slot.box);
+    if (
+      [...others, ...seen.fighters].some((b) => Math.abs(middle(b) - x) < NEAR)
+    )
+      add(FRIEND, 1);
+    return gives;
+  }
+
+  function score(life: Life, slot: Slot, others: readonly Box[], from?: Slot) {
+    const gives = givesAt(life.id, slot, others);
+    const need = NEEDS.reduce(
+      (sum, n) => sum + life.needs[n] * (gives[n] ?? 0),
+      0,
+    );
+    const x = middle(slot.box),
+      crowd = others.filter((b) => Math.abs(middle(b) - x) < 150).length,
+      away = from ? Math.abs(from.x - slot.x) : 0;
+    return (
+      need +
+      random() * 0.12 -
+      Math.max(0, crowd - 1) * 0.35 -
+      hidden(seen, slot.box) * 0.3 -
+      (UP[life.id] && slot.surface.kind === "floor" ? LEAVES_FLOOR : 0) -
+      (life.upset ? -away / 700 : away / 2600) -
+      (slot.has.some((h) => life.lately.includes(h.of)) ? 0.5 : 0)
+    );
+  }
+
+  /** The places nobody is at, or going to, a few steps from `from`. */
+  const freeFor = (
+    life: Life,
+    others: readonly Box[],
+    from?: Slot,
+    steps = 40,
+  ) =>
+    life.slots.filter(
+      (s) =>
+        !others.some((b) => overlap(grown(b, APART), s.box)) &&
+        (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps),
+    );
+
+  /** The best place for it now, other than where it is. */
+  function choose(life: Life, from?: Slot): Slot | undefined {
+    const others = taken(life),
+      free = freeFor(life, others, from);
+    const open = free.filter((s) => inSight(seen, s.box));
+    // Better half seen than nowhere: the least hidden, when nothing is free.
+    const from2 = open.length
+      ? open
+      : from
+        ? []
+        : [...free]
+            .sort((a, b) => hidden(seen, a.box) - hidden(seen, b.box))
+            .slice(0, 1);
+    let best: Slot | undefined,
+      most = -Infinity;
+    for (const slot of from2) {
+      const s = score(life, slot, others, from);
+      if (s > most) [best, most] = [slot, s];
+    }
+    return best;
+  }
+
+  const stay = (life: Life, now: number) => {
+    life.due = now + between(NATURES[life.id].stays) * 1000;
+  };
+
+  const newLife = (id: RaidBossId): Life => {
+    const slots = slotsOf(id, room),
+      { grows } = NATURES[id];
+    return {
+      id,
+      slots,
+      needs: Object.fromEntries(
+        NEEDS.map((n) => [n, grows[n] * (0.6 + random() * 0.4)]),
+      ) as Needs,
+      at: slots[0],
+      going: false,
+      due: 0,
+      lately: [],
+      upset: false,
+      taps: [],
+    };
+  };
+  const everyone = [...ids]
+    .sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
+    .map(newLife)
+    .filter((l) => l.slots.length);
+
+  /** Gives everyone a first place; how much of them is hidden in all. */
+  function arrange(): { at: Map<Life, Slot>; hides: number } {
+    lives.length = 0;
+    const at = new Map<Life, Slot>();
+    let hides = 0;
+    for (const life of everyone) {
+      const first = choose(life);
+      if (!first) {
+        // No place at all counts as worse than a hidden one.
+        hides += 100;
+        continue;
+      }
+      life.at = first;
+      at.set(life, first);
+      lives.push(life);
+      if (!inSight(seen, first.box)) hides += hidden(seen, first.box);
+    }
+    return { at, hides };
+  }
+  function settle(now: number) {
+    let best = arrange();
+    for (let i = 1; i < TRIES && best.hides; i++) {
+      const next = arrange();
+      if (next.hides < best.hides) best = next;
+    }
+    lives.length = 0;
+    for (const [life, slot] of best.at) {
+      life.at = slot;
+      if (life.id === "tidewyrm") life.home = slot;
+      stay(life, now);
+      // Not all at once: the first sets out after a few seconds.
+      life.due = now + 3000 + random() * (life.due - now);
+      lives.push(life);
+    }
+  }
+  settle(now);
+
+  const going = () => lives.filter((l) => l.going);
+
+  /** The way there, on the track the other one on the move isn't on. */
+  function wayTo(life: Life, to: Slot, scoots?: true) {
+    const busy = going().map((l) => l.track);
+    const track: Track = busy.includes("back") ? "front" : "back";
+    life.track = track;
+    return pathTo({ id: life.id, room, from: life.at, to, track, scoots });
+  }
+
+  function send(life: Life, to: Slot, scoots?: true): Happening {
+    const legs = wayTo(life, to, scoots);
+    Object.assign(life, { at: to, going: true, upset: false });
+    if (scoots) life.home = to;
+    return { kind: "go", id: life.id, legs, to, ...(scoots && { scoots }) };
+  }
+
+  /**
+   * Out and back, when every place in sight is taken: it turns round behind
+   * a fighter, where nobody stops (docs/den-keepers.md, "Between the
+   * fighters").
+   */
+  function stroll(life: Life): Happening | undefined {
+    const near = freeFor(life, taken(life), life.at, 15).filter(
+      (s) => Math.abs(s.x - life.at.x) < STROLL,
+    );
+    const turn = near[Math.floor(random() * near.length)];
+    if (!turn) return undefined;
+    const out = wayTo(life, turn),
+      back = [...out]
+        .reverse()
+        .map((l): Leg => ({ ...l, from: l.to, to: l.from }));
+    Object.assign(life, { going: true, upset: false });
+    return { kind: "go", id: life.id, legs: [...out, ...back], to: life.at };
+  }
+
+  /** Where this one goes, if anywhere is better than here. */
+  function setOut(life: Life, now: number): Happening | undefined {
+    if (life.home) {
+      // Its tub is behind a fighter: it moves house.
+      if (!inSight(seen, life.home.box) && life.at === life.home) {
+        const to = choose(life, life.home);
+        if (to) return send(life, to, true);
+      }
+      if (life.at !== life.home) return send(life, life.home);
+    }
+    const to = choose(life, life.at);
+    if (to) return send(life, to);
+    const out = stroll(life);
+    if (!out) stay(life, now);
+    return out;
+  }
+
+  /** Two at rest near each other who haven't met for a while. */
+  function meeting(now: number): Happening | undefined {
+    const idle = lives.filter((l) => !l.going);
+    for (const a of idle)
+      for (const b of idle) {
+        if (a.id >= b.id) continue;
+        const pair = `${a.id}+${b.id}`;
+        if (Math.abs(a.at.x - b.at.x) > NEAR) continue;
+        if (now - (met.get(pair) ?? -Infinity) < MEET_AGAIN) continue;
+        met.set(pair, now);
+        const m = meetingOf(a.id, b.id);
+        for (const l of [a, b]) l.needs.company = 0;
+        if (m.scatters) {
+          const first = lifeOf(m.first);
+          first.upset = true;
+          first.due = now + 2200;
+        }
+        return { kind: "meet", meeting: m };
+      }
+    return undefined;
+  }
+
+  return {
+    /** Where each is now. */
+    places: () =>
+      lives.map(({ id, at, home, going }) => ({ id, at, home, going })),
+    moving: () => going().length,
+
+    /** What happens now, if anything: call it a few times a second. */
+    next(now: number): Happening[] {
+      const minutes = Math.max(0, now - grewAt) / 60_000;
+      grewAt = now;
+      for (const l of lives)
+        for (const n of NEEDS)
+          l.needs[n] = Math.min(
+            1,
+            l.needs[n] + NATURES[l.id].grows[n] * minutes,
+          );
+      const happens: Happening[] = [];
+      const waiting = lives
+        .filter((l) => !l.going && now >= l.due)
+        .sort((a, b) => Number(b.upset) - Number(a.upset) || a.due - b.due);
+      for (const life of waiting) {
+        if (going().length >= MOVE_AT_ONCE) break;
+        const go = setOut(life, now);
+        if (go) happens.push(go);
+      }
+      if (!happens.length) {
+        const m = meeting(now);
+        if (m) happens.push(m);
+      }
+      return happens;
+    },
+
+    /** It has arrived: it settles, and turns to what is at hand. */
+    arrived(id: RaidBossId, now: number): Happening | undefined {
+      const life = lifeOf(id);
+      life.going = false;
+      life.track = undefined;
+      stay(life, now);
+      if (life.home && life.at !== life.home) life.due = now + between(VISIT);
+      const gives = givesAt(id, life.at, taken(life));
+      for (const n of NEEDS) life.needs[n] *= 1 - Math.min(1, gives[n] ?? 0);
+      const { likes } = NATURES[id];
+      const what = [...life.at.has].sort(
+        (a, b) => (likes[b.offer] ?? 0) - (likes[a.offer] ?? 0),
+      )[0];
+      if (!what || !likes[what.offer]) return undefined;
+      life.lately = [what.of, ...life.lately].slice(0, 2);
+      return { kind: "do", id, what };
+    },
+
+    /** The stage shows something else now: whoever is hidden moves first. */
+    sees(next: Sight, now: number) {
+      seen = next;
+      for (const l of lives)
+        if (!inSight(seen, (l.home ?? l.at).box)) l.due = Math.min(l.due, now);
+    },
+
+    /** The player's fighter changed, or a friend came in: the nearest look. */
+    noticed(x: number): Happening[] {
+      return lives
+        .filter((l) => !l.going)
+        .sort((a, b) => Math.abs(a.at.x - x) - Math.abs(b.at.x - x))
+        .slice(0, MOVE_AT_ONCE)
+        .map(({ id }) => ({ kind: "look", id, x }));
+    },
+
+    /** Tapped: whether that was one too many. Then it goes elsewhere. */
+    tapped(id: RaidBossId, now: number): "answers" | "enough" {
+      const life = lifeOf(id);
+      life.taps = [...life.taps.filter((t) => now - t < REMEMBERS), now];
+      if (life.taps.length < NATURES[id].patience) return "answers";
+      life.taps = [];
+      if (!life.going) {
+        life.upset = true;
+        life.due = now + 1200;
+      }
+      return "enough";
+    },
+  };
+}
+export type World = ReturnType<typeof createWorld>;
+export type { Need };

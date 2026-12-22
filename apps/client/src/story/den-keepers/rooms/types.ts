@@ -33,6 +33,12 @@ export interface RoomObject {
   not?: string;
   /** What a Keeper may come to it for. */
   offers?: readonly Offer[];
+  /** Someone lives there already: a cat, the owl, the robot. */
+  lives?: true;
+  /** The edge someone behind it looks out past, top to bottom, and to which side. */
+  edge?: { side: -1 | 1; points: readonly (readonly [x: number, y: number])[] };
+  /** The part of it that lights up when it is played with. */
+  screen?: Box;
 }
 
 export type Offer =

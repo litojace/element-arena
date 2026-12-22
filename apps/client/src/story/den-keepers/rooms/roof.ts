@@ -124,6 +124,14 @@ export const ROOF: RoomMap = {
       offers: ["soft"],
     },
     {
+      id: "cat",
+      name: "The cat, asleep",
+      box: [1612, 374, 1696, 433],
+      layer: "set",
+      not: "a cat",
+      lives: true,
+    },
+    {
       id: "balloon",
       name: "Balloon",
       box: [1672, 212, 1724, 362],

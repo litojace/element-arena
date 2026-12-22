@@ -24,8 +24,9 @@ export const overlap = (a: Box, b: Box) =>
 export const widest = (spans: readonly Span[]) =>
   Math.max(0, ...spans.map(([a, b]) => b - a));
 
-/** A band along the whole wall (a trim, a beam): the wall itself, to look at. */
-export const isBand = (o: RoomObject) => o.box[2] - o.box[0] > 1200;
+/** A band along the wall (a trim, a beam): the wall itself, to look at. */
+export const isBand = (o: RoomObject) =>
+  o.box[2] - o.box[0] > (o.layer === "flat" ? 500 : 1200);
 /** Things nobody may lie across, whatever they rest on. */
 const across = (o: RoomObject) =>
   !isBand(o) && (o.layer === "hung" || o.layer === "flat");
@@ -43,6 +44,19 @@ export function heightOf(room: RoomMap, s: Surface) {
   return Math.round(
     ((foot - s.box[3]) * (WALL_FOOT - room.eye)) / (foot - room.eye),
   );
+}
+
+const onWall = (s: Surface) => s.kind === "wall" || s.kind === "glass";
+
+/**
+ * What it covers in the picture with its feet at (x, y); on a wall, with
+ * its middle there.
+ */
+export function bodyBox(id: RaidBossId, s: Surface, x: number, y: number): Box {
+  const { w, h, flat } = BODIES[id];
+  return onWall(s) && flat
+    ? [x - flat.w / 2, y - flat.h / 2, x + flat.w / 2, y + flat.h / 2]
+    : [x - w / 2, y - h, x + w / 2, y];
 }
 
 /** Why this Keeper can't be on this surface; null when it can. */
@@ -69,8 +83,9 @@ export function refusal(
   // Ink takes the shape of what it is in, or lies flat.
   if (id === "gloomshade") return null;
   if (s.paper) return "too heavy for paper";
-  if (x1 - x0 < body.w || y1 - y0 < body.h)
-    return `too small: ${x1 - x0} by ${y1 - y0}, needs ${body.w} by ${body.h}`;
+  const { w, h } = (onWall(s) && body.flat) || body;
+  if (x1 - x0 < w || y1 - y0 < h)
+    return `too small: ${x1 - x0} by ${y1 - y0}, needs ${w} by ${h}`;
   return null;
 }
 
@@ -88,15 +103,21 @@ export function restRefusal(
 ): string | null {
   const whole = refusal(id, room, surface);
   if (whole) return whole;
-  const { foot, w, h } = BODIES[id];
+  const { foot } = BODIES[id];
   if (
     surface.free &&
     !surface.free.some(([a, b]) => x - foot.w / 2 >= a && x + foot.w / 2 <= b)
   )
     return `something stands at ${x}`;
-  const lies: Box = [x - w / 2, y - h, x + w / 2, y];
-  // On the floor it stands well out from the wall, in front of what hangs there.
-  if (surface.kind === "floor") return null;
+  const lies = bodyBox(id, surface, x, y);
+  // Someone lives there already.
+  const first = room.objects.find(
+    (o) => o.lives && o.id !== surface.on && overlap(lies, o.box),
+  );
+  if (first) return `someone is there: ${first.name}`;
+  // On the floor it stands well out from the wall, and in the air it floats
+  // out there, in front of what hangs; behind a curtain it is under it.
+  if (["floor", "air", "inside"].includes(surface.kind)) return null;
   // The one in front, where several are.
   const under = [...room.objects]
     .reverse()
