@@ -160,6 +160,19 @@ Measured with a heavy hit of yours at 18 damage and −18 dB. The owner then
 asked for Boulder Swipe's weight back ("Trả lại độ nặng"): a hit is heavy
 from 15 damage now, and 3 dB louder (`HEAVY_DAMAGE`, `GAME_LEVEL.dealtHeavy`).
 
+**The weight under your hits (option C, the owner's pick, 22 Dec).** Beside the
+old synthesized hits the recorded ones had lost their punch, so every hit you
+land has a thump under it: a short drop from 200 to 62 Hz (`THUMP` in
+`fight.py`, laid by `Sheet.weigh`), peaking at −5.8 dBFS under a light hit and
+−3.8 under a heavy one. It carries the weight, so a heavy hit's own part is
+back at −18 dB. From 200 Hz and not 300, because the higher one covered more of
+the bosses' warnings. A clip's `db` stays the one measured without the thump:
+measured with it, the hit itself would play quieter.
+
+One thing to know: with the lows counted (headphones, a tablet), a hit you land
+is now louder than one you take; through a phone's speaker the one you take
+stays ahead.
+
 | Three rounds of 2v2       | Today | New  |
 | ------------------------- | ----- | ---- |
 | A hit on you, by 6 dB     | 61%   | 76%  |
@@ -215,7 +228,7 @@ Skills keep the levels the owner approved.
 | 1    | A boss's or hazard's warning; a hit on you; you are down | −14 to −16                   | −17.8 (one roar); −19.8 to −22.9; KO −17.6 |
 | 2    | Your skills                                              | unchanged                    | about −16; ultimates about 4 dB over       |
 | 3    | A boss's impact; KOs; ult ready; "Fight"                 | −15 to −18                   | −24.2 (slam), most silent                  |
-| 4    | Hits you land                                            | −20, heavy −15               | −19.8 to −15.2                             |
+| 4    | Hits you land                                            | −20, heavy −18 and a thump   | −19.8 to −15.2                             |
 | 5    | Your dash, jump, land; pick-ups                          | −22 to −27                   | −20.8 to −25.9                             |
 | 6    | Others' skills                                           | unchanged                    | 42%, less with distance                    |
 | 7    | Others' hits                                             | PvP −30; in a raid silent    | −23.3                                      |

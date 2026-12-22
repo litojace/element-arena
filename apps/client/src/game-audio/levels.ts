@@ -13,9 +13,9 @@ export const GAME_LEVEL = {
   fallen: -14.5,
   /** Something of the fight's: a boss's blow, a knockout, "Fight!". */
   moment: -16,
-  /** A hit you land, a small one and a big one. */
+  /** A hit you land, a small one and a big one: over the thump under each. */
   dealt: -20.5,
-  dealtHeavy: -15,
+  dealtHeavy: -18,
   /** A knockout between others. */
   othersKo: -18,
   /** Your own moves. */
