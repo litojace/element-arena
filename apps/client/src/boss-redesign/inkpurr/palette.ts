@@ -8,6 +8,8 @@ export interface Materials {
   flow: string;
   /** Light deep in the belly. */
   deepGlow: string;
+  /** The heart of that light, once it is angry. */
+  hot: string;
   bright: string;
   /** Lantern light along the edge, and the cool light from above. */
   warm: string;
@@ -25,6 +27,7 @@ export const NIGHT: Materials = {
   ink: ["#170a3a", "#28125c", "#40208c", "#5f31b4", "#8450d8", "#ab7ef4"],
   flow: "#9a58ee",
   deepGlow: "#a63fd6",
+  hot: "#ff6fd2",
   bright: "#c39bff",
   warm: "#ffc070",
   cool: "#a9b6ff",

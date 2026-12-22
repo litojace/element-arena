@@ -3,7 +3,11 @@ import {
   cragmuffPlacements,
   cragmuffPose,
 } from "../../apps/client/src/boss-cragmuff";
-import { inkPlacements, inkPose } from "../../apps/client/src/boss-inkpurr";
+import {
+  inkPlacements,
+  inkPose,
+  type InkCue,
+} from "../../apps/client/src/boss-inkpurr";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
 import { risen } from "../../apps/client/src/boss-redesign/kit/riser";
@@ -16,24 +20,26 @@ import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/cragmuff-moves";
+import {
+  AT_REST as INK_AT_REST,
+  MOVES as INK_MOVES,
+} from "../../scripts/boss-redesign/page/inkpurr-moves";
 
 const FACINGS = [0, 1, 2, 3, 4, 5, 6, 7];
 /** From the front no horn is behind the head, from the back none before it. */
 const EMPTY = /^horns(Bd?_0|Fd?_4)_/;
-const inkCue = {
-  clock: 0.6,
-  phase: 1,
-  reduced: false,
-  windup: 0,
-  castAge: 99,
-  stagger: false,
-  exposed: false,
-  hurt: 0,
-  dead: false,
-  deadAge: 0,
-  roarAge: 99,
-  flicker: true,
-};
+/** Inkpurr as the redesign places him at a moment, his temper settled. */
+function inkFrame(asked: Partial<InkCue> & { cheap?: boolean }, facing = 1) {
+  const cue = { ...INK_AT_REST, lavish: true, ...asked },
+    pose = inkPose(cue);
+  INKPURR_A.build.temper?.settle(pose, cue);
+  const { placements } = inkPlacements(
+    pose,
+    { facing, phase: cue.phase, clock: cue.clock, cheap: asked.cheap },
+    INKPURR_A.build,
+  );
+  return { pose, placements };
+}
 
 describe("the bosses' redesign", () => {
   afterEach(() => useBossRedesign("gloomshade", null));
@@ -48,28 +54,18 @@ describe("the bosses' redesign", () => {
     expect(bossRedesignOf("gloomshade")).toBeUndefined();
   });
 
-  it("paints every piece Inkpurr is placed with, calm, casting or hurt", () => {
-    const design = INKPURR_A;
-    const painted = new Set(design.pieces().map((p) => p.name));
-    const cues = [
-      inkCue,
-      { ...inkCue, stagger: true },
-      { ...inkCue, exposed: true, phase: 2 },
-      { ...inkCue, hurt: 1, phase: 3 },
-      ...["lunge", "hands", "snuff", "curse", "split", "pulse"].map(
-        (windKind) => ({ ...inkCue, windKind, windup: 0.8 }),
-      ),
-    ];
+  it("paints every piece Inkpurr moves with, in every chapter", () => {
+    const painted = new Set(INKPURR_A.pieces().map((p) => p.name));
     const missing = new Set<string>();
-    for (const cue of cues)
-      for (const facing of FACINGS)
-        for (const p of inkPlacements(
-          inkPose(cue),
-          { facing, phase: cue.phase, clock: cue.clock },
-          design.build,
-        ).placements)
-          // Staggered stars come with its motion (step 3).
-          if (!painted.has(p.piece) && p.piece !== "star") missing.add(p.piece);
+    for (const [name, move] of Object.entries(INK_MOVES))
+      for (const phase of [1, 2, 3])
+        for (let t = 0; t < move.seconds; t += 0.1)
+          for (const facing of FACINGS)
+            for (const { piece } of inkFrame(
+              { ...move.cue(t), clock: 1 + t, phase },
+              facing,
+            ).placements)
+              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
     expect([...missing]).toEqual([]);
   });
 
@@ -171,6 +167,61 @@ describe("Cragmuff's anger", () => {
       settled = cragmuffPose(cue);
     temper!.settle(settled, cue);
     for (const key of ["head", "sx", "sy"] as const)
+      expect(settled[key]).toBeCloseTo(asDrawn[key], 6);
+  });
+});
+
+describe("Inkpurr's anger", () => {
+  /** Everything placed at rest over a few seconds. */
+  const atRest = (phase: number, asked: Partial<InkCue> = {}) =>
+    Array.from({ length: 60 }, (_, i) =>
+      inkFrame({ ...asked, phase, clock: i * 0.1 }),
+    );
+  const drawn = (frames: ReturnType<typeof atRest>) =>
+    [
+      ...new Set(frames.flatMap((f) => f.placements.map((p) => p.piece))),
+    ].sort();
+  const boils = (frames: ReturnType<typeof atRest>) =>
+    drawn(frames).filter((piece) => piece.startsWith("boil"));
+
+  it("shows in the face, the ears and the boiling ink, more in each chapter", () => {
+    const looks = [1, 2, 3].map((phase) => atRest(phase)[0].pose);
+    expect(looks.map((p) => p.look)).toEqual(["idle", "annoyed", "feral"]);
+    expect(looks.map((p) => p.mouth)).toEqual(["smirk", "sneer", "hiss"]);
+    expect(looks.map((p) => p.ears ?? 0)).toEqual([0, 0.5, 1]);
+    expect(boils(atRest(1))).toEqual([]);
+    expect(boils(atRest(2))).toEqual(["boil_1_2a", "boil_1_2b"]);
+    expect(boils(atRest(3))).toEqual(["boil_1_3a", "boil_1_3b"]);
+  });
+
+  it.each<[string, Partial<InkCue>]>([
+    ["Reduce motion", { reduced: true }],
+    ["Low", { lavish: false }],
+  ])("keeps the face and one still crest (%s)", (_, asked) => {
+    const frames = atRest(3, asked);
+    expect(frames[0].pose.look).toBe("feral");
+    expect(boils(frames)).toEqual(["boil_1_3a"]);
+    expect(drawn(frames)).not.toContain("bead");
+  });
+
+  it("is the same on every copy: only his shadow and his moon tell him", () => {
+    for (const phase of [2, 3])
+      expect(drawn(atRest(phase, { flicker: false }))).toEqual(
+        drawn(atRest(phase, { flicker: true })),
+      );
+    const crest = (cheap: boolean) =>
+      inkFrame({ phase: 3, clock: 1, cheap }).placements.filter((p) =>
+        /^(boil|bead|eyes|mouth|ear)/.test(p.piece),
+      ).length;
+    expect(crest(true)).toBe(crest(false));
+  });
+
+  it("leaves an attack's own pose alone once it winds up", () => {
+    const cue = { ...INK_AT_REST, phase: 3, windKind: "hands", windup: 0.7 },
+      asDrawn = inkPose(cue),
+      settled = inkPose(cue);
+    INKPURR_A.build.temper!.settle(settled, cue);
+    for (const key of ["sx", "sy", "tail", "h"] as const)
       expect(settled[key]).toBeCloseTo(asDrawn[key], 6);
   });
 });

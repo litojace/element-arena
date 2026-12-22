@@ -13,7 +13,9 @@ import {
   type Stops,
 } from "../kit/brush";
 import { outlineOf, rim, underside, type Mass } from "../kit/mass";
+import { paintStar } from "../kit/star";
 import { VIEWS, vec, type Pt, type Vec } from "../kit/view";
+import { paintBead, paintBoil, type Tongue } from "./boil";
 import {
   EXPRESSIONS,
   MOUTHS,
@@ -38,12 +40,12 @@ import {
   paintArm,
   paintEar,
   paintTail,
-  paintWisp,
-  type Curve,
   type TailShape,
 } from "./limbs";
+import { paintPool, paintSlump } from "./melt";
 import { crescent } from "./moon";
 import type { Materials } from "./palette";
+import { paintPuddle } from "./puddle";
 
 export interface EarShape {
   root: Vec;
@@ -62,8 +64,8 @@ export interface Measures {
   ear: EarShape;
   /** Drips under it per chapter: over which spot of the floor, and how long. */
   drips: [phase: number, over: Vec, length: number][];
-  /** Loose ink rising off its back: each a curve from a spot on the body. */
-  wisps?: { root: Vec; curve: Curve; width: number }[];
+  /** The ink that boils up off it in the later chapters. */
+  boil: Tongue[];
 }
 
 const LINE = 2.2;
@@ -128,8 +130,6 @@ function paintBody(ctx: Ctx, view: number, d: Measures) {
     b = boundsOf(edge),
     head = V.at(d.body[0].at),
     r = d.body[0].size.x;
-  for (const { root, curve, width } of d.wisps ?? [])
-    paintWisp(ctx, V, root, curve, width, m);
   pour(ctx, shape, b, m);
   inside(ctx, shape, () => {
     // The head catches the night sky, and its chin shades the belly.
@@ -163,21 +163,22 @@ function paintBody(ctx: Ctx, view: number, d: Measures) {
     gloss(ctx, { x: side.x - 9, y: side.y }, 7, 3, 1.75, m);
   });
 }
-/** The night deepening in it as the fight goes on. */
+/** The heat rising in it as the fight goes on: a dark rim, and light boiling in its middle. */
 function paintDeep(ctx: Ctx, view: number, d: Measures) {
   const V = VIEWS[view],
-    b = boundsOf(rim(d.body, V, -3));
-  inside(ctx, outlineOf(d.body, V, -3), () =>
-    wash(
-      ctx,
-      (b.x0 + b.x1) / 2,
-      b.y1 - 14,
-      (b.x1 - b.x0) * 0.62,
-      (b.y1 - b.y0) * 0.55,
-      alpha(d.materials.dark, 0.85),
-      alpha(d.materials.dark, 0),
-    ),
-  );
+    m = d.materials,
+    b = boundsOf(rim(d.body, V, -3)),
+    w = (b.x1 - b.x0) / 2,
+    h = (b.y1 - b.y0) / 2,
+    low = { x: (b.x0 + b.x1) / 2, y: b.y1 - h * 0.44 };
+  inside(ctx, outlineOf(d.body, V, -3), () => {
+    const glow = (rx: number, ry: number, color: string, strong: number) =>
+      wash(ctx, low.x, low.y, rx, ry, alpha(color, strong), alpha(color, 0));
+    glow(w * 1.05, h * 0.86, m.deepGlow, 0.85);
+    glow(w * 0.7, h * 0.42, m.hot, 0.8);
+    current(ctx, swirl(low, w * 0.8, h * 0.4, 3, -2.9, 0.78), 12, m);
+    current(ctx, swirl(low, w * 0.5, h * 0.24, 0.35, 3.4, 0.6), 9, m);
+  });
 }
 function paintDrips(ctx: Ctx, view: number, phase: number, d: Measures) {
   for (const { at, length } of dripsIn(view, phase, d))
@@ -208,51 +209,6 @@ function paintFalling(
     dot(ctx, x, 30 * t * t, r, r * 1.35, tone(m.ink, 0.6));
     dot(ctx, x - r * 0.3, 30 * t * t - r * 0.4, r * 0.34, r * 0.34, m.gloss);
   }
-}
-function paintPuddle(ctx: Ctx, m: Materials) {
-  const pool = new Path2D();
-  const lobes = 22;
-  for (let i = 0; i <= 88; i++) {
-    const a = (i / 88) * Math.PI * 2,
-      k =
-        1 +
-        0.05 * Math.sin(a * 3 + 1) +
-        0.045 * Math.sin(a * 5 + 0.4) +
-        0.02 * Math.sin(a * lobes * 0.5),
-      p = { x: Math.cos(a) * 56 * k, y: Math.sin(a) * 17 * k };
-    if (i) pool.lineTo(p.x, p.y);
-    else pool.moveTo(p.x, p.y);
-  }
-  pool.closePath();
-  const b = { x0: -56, y0: -17, x1: 56, y1: 17 };
-  ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 58, [
-    [0, tone(m.ink, 0.02)],
-    [0.55, tone(m.ink, 0.12)],
-    [1, tone(m.ink, 0.4)],
-  ]);
-  ctx.fill(pool);
-  inside(ctx, pool, () => {
-    ctx.lineCap = "round";
-    for (const [k, from, sweep, strong] of [
-      [0.82, 0.3, 2.3, 0.85],
-      [0.82, 3.6, 1.9, 0.6],
-      [0.58, 5.2, 2.6, 0.75],
-      [0.58, 2.1, 1.7, 0.5],
-      [0.34, 0.2, 4.4, 0.7],
-    ]) {
-      ctx.beginPath();
-      ctx.ellipse(0, 1, 60 * k, 17.5 * k, 0, from, from + sweep);
-      ctx.strokeStyle = alpha(m.flow, strong);
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(0, 0.2, 60 * k, 17.5 * k, 0, from + 0.2, from + sweep * 0.6);
-      ctx.strokeStyle = alpha(m.bright, strong * 0.8);
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-    }
-  });
-  lightEdges(ctx, pool, b, m, 1.3);
 }
 /** The real one's shadow in lantern light: itself, laid along the floor (+x). */
 function paintCastShadow(ctx: Ctx, d: Measures) {
@@ -301,8 +257,10 @@ const QUALITY = {
   arm: 0.95,
   tail: 1,
   ear: 1.3,
+  boil: 0.9,
   drip: 1.3,
   puddle: 1.1,
+  melt: 0.95,
   core: 1.5,
   glow: 0.75,
 };
@@ -318,7 +276,7 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
     q: number,
     paint: PieceSpec["paint"],
     lined = true,
-    joint: Pick<PieceSpec, "fades" | "keep" | "hangs"> = {},
+    joint: Pick<PieceSpec, "fades" | "keep" | "hangs" | "under"> = {},
   ) =>
     out.push({
       name,
@@ -415,6 +373,18 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
         false,
       );
   }
+  for (const v of [0, 1, 2, 3, 4])
+    for (const phase of [2, 3])
+      for (const set of ["a", "b"] as const)
+        add(
+          `boil_${v}_${phase}${set}`,
+          [-170, -200, 170, 60],
+          QUALITY.boil,
+          (c) => paintBoil(c, v, phase, set, d.body, d.boil, m),
+          true,
+          { under: [`body_${v}`] },
+        );
+  add("bead", [-9, -10, 9, 10], QUALITY.drip, (c) => paintBead(c, m));
   add(
     "moonHot",
     [-34, -48, 38, 14],
@@ -444,6 +414,18 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
         false,
       );
   add("puddle", [-74, -28, 74, 28], QUALITY.puddle, (c) => paintPuddle(c, m));
+  for (const step of [1, 2] as const)
+    add(`melt_${step}`, [-140, -130, 140, 30], QUALITY.melt, (c) =>
+      paintSlump(c, step, d),
+    );
+  add("melt", [-150, -52, 150, 52], QUALITY.melt, (c) => paintPool(c, d));
+  add(
+    "star",
+    [-13, -13, 13, 13],
+    QUALITY.core,
+    (c) => paintStar(c, m.gold),
+    false,
+  );
   add(
     "castShadow",
     [-40, -110, 240, 110],

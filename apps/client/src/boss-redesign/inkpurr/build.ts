@@ -1,16 +1,25 @@
 // A design's skeleton, worked out from its measures: where every piece hangs
 // in each drawn view.
 import type { InkBuild, InkPaw, InkSide } from "./skeleton";
-import { VIEWS, add } from "../kit/view";
-import { rim } from "../kit/mass";
+import { VIEWS, add, vec, type View } from "../kit/view";
+import { middleOf, rim } from "../kit/mass";
+import { beadsFrom } from "./boil";
 import { eyesAt, gemAt, mouthAt } from "./face";
 import { boundsOf } from "./liquid";
 import { along, ARMS, armCurve } from "./limbs";
 import { MOON_AT } from "./moon";
 import { mirrorX, type Measures } from "./pieces";
+import { temperOf } from "./temper";
 
 const SIDES: InkSide[] = ["L", "R"];
 const POSES = Object.keys(ARMS) as InkPaw[];
+
+/** An ear laid back: out to its own side, and away from where he looks. */
+function laidBack(V: View, side: InkSide) {
+  const out = V.turn(vec(side === "L" ? 1 : -1, 0, 0)).x,
+    ahead = V.turn(vec(0, 0, 1)).x;
+  return 0.62 * out - 0.55 * ahead;
+}
 
 export function buildOf(d: Measures): InkBuild {
   const shoulder = (side: InkSide) =>
@@ -76,6 +85,11 @@ export function buildOf(d: Measures): InkBuild {
       behind: [false, false, side === "L", false, false],
       sway: side === "L" ? 0.16 : -0.16,
       give: 0.25,
+      laid: VIEWS.map((V) => laidBack(V, side)),
     })),
+    temper: temperOf(
+      VIEWS.map((V) => middleOf(d.body, V)),
+      beadsFrom(d.body, d.boil),
+    ),
   };
 }

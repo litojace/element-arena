@@ -1,0 +1,59 @@
+// The bosses whose moves can be drawn as film strips: their moves, and how
+// the battle's own rig shows one at a moment.
+import type Phaser from "phaser";
+import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+import { paintCragmuff } from "../../../apps/client/src/boss-cragmuff-rig";
+import { paintInkpurr } from "../../../apps/client/src/boss-inkpurr-rig";
+import * as cragmuff from "./cragmuff-moves";
+import * as inkpurr from "./inkpurr-moves";
+import type { Move } from "./moves";
+
+/** Where it is and in what form, whatever its move. */
+export interface Stance {
+  x: number;
+  y: number;
+  angle: number;
+  /** Seconds on the battle's clock. */
+  time: number;
+  phase: 1 | 2 | 3;
+  gilded: boolean;
+  ascendant: boolean;
+}
+export interface Actor {
+  /** From its place on the battle's floor down to its feet. */
+  feet: number;
+  moves: Record<string, Move<unknown>>;
+  show(g: Phaser.GameObjects.Graphics, stance: Stance, cue: object): void;
+}
+export const ACTORS: Partial<Record<RaidBossId, Actor>> = {
+  grumblecrag: {
+    feet: 51,
+    moves: cragmuff.MOVES,
+    show: (g, { ascendant, ...stance }, cue) =>
+      paintCragmuff(g, {
+        ...cragmuff.AT_REST,
+        ...stance,
+        exposed: stance.phase === 3,
+        look: ascendant ? "ascendant" : "raid",
+        ...cue,
+      }),
+  },
+  gloomshade: {
+    feet: 0,
+    moves: inkpurr.MOVES,
+    show: (g, { time, ...stance }, cue) =>
+      paintInkpurr(g, "strip", {
+        ...inkpurr.AT_REST,
+        ...stance,
+        clock: time,
+        ...cue,
+      }),
+  },
+};
+/** A boss's actor, or an error that names those there are. */
+export function actorOf(boss: RaidBossId): Actor {
+  const actor = ACTORS[boss];
+  if (!actor)
+    throw Error(`no moves for "${boss}": one of ${Object.keys(ACTORS)}`);
+  return actor;
+}

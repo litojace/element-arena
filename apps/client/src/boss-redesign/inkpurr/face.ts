@@ -22,9 +22,19 @@ export const EXPRESSIONS = [
   "hurt",
   "dizzy",
   "closed",
+  "annoyed",
+  "feral",
 ] as const;
 export type Expression = (typeof EXPRESSIONS)[number];
-export const MOUTHS = ["smirk", "grin", "o", "wavy", "flat"] as const;
+export const MOUTHS = [
+  "smirk",
+  "grin",
+  "o",
+  "wavy",
+  "flat",
+  "sneer",
+  "hiss",
+] as const;
 export type Mouth = (typeof MOUTHS)[number];
 
 /** How a design's face is set on its head. */
@@ -85,17 +95,27 @@ interface Lid {
   in: number;
   /** How high each corner of the eye sits. */
   corners: [outer: number, inner: number];
+  /** The pupil's width against its height: a cat's narrows as it angers. */
+  slit: number;
+  /** The iris lit from behind. */
+  lit?: boolean;
 }
-const LIDS: Record<"idle" | "glare" | "wide", Lid> = {
+type OpenEye = "idle" | "glare" | "wide" | "annoyed" | "feral";
+const LIDS: Record<OpenEye, Lid> = {
   // Half shut and pleased with itself.
-  idle: { out: 0.42, in: 0.5, corners: [-0.4, 0.22] },
-  glare: { out: 0.52, in: 0.02, corners: [-0.56, 0.42] },
-  wide: { out: 1.2, in: 1.25, corners: [-0.3, 0.2] },
+  idle: { out: 0.42, in: 0.5, corners: [-0.4, 0.22], slit: 0.45 },
+  glare: { out: 0.52, in: 0.02, corners: [-0.56, 0.42], slit: 0.45 },
+  wide: { out: 1.2, in: 1.25, corners: [-0.3, 0.2], slit: 0.45 },
+  // The lids come down flat towards the nose.
+  annoyed: { out: 0.4, in: 0.12, corners: [-0.5, 0.36], slit: 0.27 },
+  // Wide open under a hard slant, the pupils only slits.
+  feral: { out: 0.86, in: 0.1, corners: [-0.72, 0.5], slit: 0.15, lit: true },
 };
+const isOpen = (expr: Expression): expr is OpenEye => expr in LIDS;
 function paintOpenEye(
   ctx: Ctx,
   e: Eye,
-  { out: lidOut, in: lidIn, corners }: Lid,
+  { out: lidOut, in: lidIn, corners, slit, lit }: Lid,
   m: Materials,
 ) {
   const out = -e.inner,
@@ -125,8 +145,8 @@ function paintOpenEye(
     alpha(m.warm, 0),
   );
   ctx.fillStyle = linear(ctx, P(0, -0.9), P(0, 0.9), [
-    [0, tone(m.gold, 0.2)],
-    [0.42, tone(m.gold, 0.6)],
+    [0, tone(m.gold, lit ? 0.45 : 0.2)],
+    [0.42, tone(m.gold, lit ? 0.85 : 0.6)],
     [1, tone(m.gold, 1)],
   ]);
   ctx.fill(opening);
@@ -144,11 +164,12 @@ function paintOpenEye(
       r - 1.6,
       radial(ctx, { x: ix, y: iy + r * 0.35 }, r * 1.2, [
         [0, tone(m.gold, 1)],
-        [0.5, tone(m.gold, 0.66)],
-        [1, tone(m.gold, 0.3)],
+        [0.5, tone(m.gold, lit ? 0.88 : 0.66)],
+        [1, tone(m.gold, lit ? 0.52 : 0.3)],
       ]),
     );
-    dot(ctx, ix, iy, r * 0.3 * k, r * 0.66, m.dark);
+    const tall = r * (lit ? 0.84 : 0.66);
+    dot(ctx, ix, iy, tall * slit * k, tall, m.dark);
     dot(ctx, ix - r * 0.38 * k, iy - r * 0.32, 3.1 * k, 3.1, "#ffffff");
     dot(
       ctx,
@@ -215,7 +236,7 @@ function paintShutEye(ctx: Ctx, e: Eye, expr: Expression, m: Materials) {
 }
 
 /** The brow gem: a long lozenge of gold in four cuts. */
-function paintGem(ctx: Ctx, at: Pt, narrow: number, m: Materials) {
+export function paintGem(ctx: Ctx, at: Pt, narrow: number, m: Materials) {
   const w = 8.4 * narrow,
     h = 13.5;
   wash(ctx, at.x, at.y, 20 * narrow, 21, alpha(m.warm, 0.42), alpha(m.warm, 0));
@@ -269,10 +290,78 @@ export function paintEyes(
       );
   }
   for (const e of eyes)
-    if (expr === "idle" || expr === "glare" || expr === "wide")
-      paintOpenEye(ctx, e, LIDS[expr], m);
+    if (isOpen(expr)) paintOpenEye(ctx, e, LIDS[expr], m);
     else paintShutEye(ctx, e, expr, m);
   paintGem(ctx, gemAt(f, view), [1, 0.86, 0.5][view], m);
+}
+
+/** Ink-dark lips with a lit edge, so a shut line reads on ink. */
+function lip(ctx: Ctx, points: Pt[], m: Materials, width = 2) {
+  const mark = through(points);
+  line(ctx, mark, m.dark, width + 3);
+  line(ctx, mark, alpha(m.bright, 0.95), width);
+}
+function paintFang(ctx: Ctx, at: Pt, half: number, long: number, m: Materials) {
+  const fang = new Path2D();
+  fang.moveTo(at.x - half, at.y);
+  fang.lineTo(at.x + half, at.y);
+  fang.lineTo(at.x, at.y + long);
+  fang.closePath();
+  ctx.fillStyle = "#fffaf0";
+  ctx.fill(fang);
+  line(ctx, fang, m.dark, 1.1);
+}
+/** Shut and turned down, but for the one corner lifted off its fang. */
+function paintSneer(
+  ctx: Ctx,
+  X: (u: number) => number,
+  y: number,
+  m: Materials,
+) {
+  paintFang(ctx, { x: X(-0.55), y: y + 0.6 }, 3.6, 10, m);
+  lip(
+    ctx,
+    [
+      { x: X(-1.05), y: y - 3.4 },
+      { x: X(-0.55), y: y + 0.4 },
+      { x: X(0), y: y - 0.2 },
+      { x: X(0.6), y: y + 1.2 },
+      { x: X(1.02), y: y + 6 },
+    ],
+    m,
+    2.7,
+  );
+}
+/** A cat's hiss: the lips drawn up in the middle, all four fangs out. */
+function paintHiss(
+  ctx: Ctx,
+  X: (u: number) => number,
+  y: number,
+  far: number,
+  profile: boolean,
+  m: Materials,
+) {
+  const deep = 19,
+    open = blob([
+      { x: X(-0.98), y: y + 1.5 },
+      { x: X(-0.55), y: y - 2.6 },
+      { x: X(0), y: y - 0.6 },
+      { x: X(0.55), y: y - 2.6 },
+      { x: X(0.98), y: y + 1.5 },
+      { x: X(0.78), y: y + deep * 0.78 },
+      { x: X(0), y: y + deep },
+      { x: X(-0.78), y: y + deep * 0.78 },
+    ]);
+  ctx.fillStyle = m.mouth;
+  ctx.fill(open);
+  inside(ctx, open, () => {
+    dot(ctx, X(0), y + deep * 0.86, 9 * (0.5 + 0.5 * far), 6.4, m.tongue);
+    for (const u of profile ? [-0.5] : [-0.52, 0.52]) {
+      paintFang(ctx, { x: X(u), y: y - 2.4 }, 3, 10.4, m);
+      paintFang(ctx, { x: X(u * 0.8), y: y + deep }, 2.2, -6, m);
+    }
+  });
+  line(ctx, open, m.dark, 2.6);
 }
 
 export function paintMouth(
@@ -305,6 +394,14 @@ export function paintMouth(
     alpha(m.bright, 0.9),
     1.4,
   );
+  if (mouth === "sneer") {
+    paintSneer(ctx, X, y, m);
+    return;
+  }
+  if (mouth === "hiss") {
+    paintHiss(ctx, X, y, far, view === 2, m);
+    return;
+  }
   if (mouth === "smirk" || mouth === "grin" || mouth === "o") {
     const deep = mouth === "o" ? 13 : 13.5 * Math.sqrt(size),
       open = new Path2D();
@@ -386,7 +483,8 @@ export function paintMouth(
     );
     return;
   }
-  const mark = through(
+  lip(
+    ctx,
     mouth === "wavy"
       ? [-1, -0.7, -0.35, 0, 0.35, 0.7, 1].map((u, i) => ({
           x: X(u * 0.8),
@@ -397,7 +495,6 @@ export function paintMouth(
           { x: X(0), y: y + 3.4 },
           { x: X(0.55), y: y + 2.5 },
         ],
+    m,
   );
-  line(ctx, mark, m.dark, 5);
-  line(ctx, mark, alpha(m.bright, 0.95), 2);
 }

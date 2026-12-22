@@ -14,6 +14,7 @@
  * and stretches, the face only moves with it, as one group.
  */
 import { nextFacing, turnToward } from "./boss-vector-grumble";
+import { risen } from "./boss-redesign/kit/riser";
 import {
   TODAY,
   type InkBuild,
@@ -62,11 +63,21 @@ export interface InkCue {
   roarAge: number;
   /** Only the real one's moon flickers. */
   flicker: boolean;
+  /** The quality level draws the extras (High and Medium). */
+  lavish?: boolean;
 }
 export type { InkPaw };
-export type InkLook = "idle" | "glare" | "wide" | "hurt" | "dizzy" | "closed";
-export type InkMouth = "smirk" | "grin" | "o" | "wavy" | "flat";
-export type InkPose = ReturnType<typeof inkPose>;
+/** "annoyed" and "feral", "sneer" and "hiss": only a design's temper asks for them. */
+export type InkLook =
+  "idle" | "glare" | "wide" | "hurt" | "dizzy" | "closed" | "annoyed" | "feral";
+export type InkMouth =
+  "smirk" | "grin" | "o" | "wavy" | "flat" | "sneer" | "hiss";
+export type InkPose = ReturnType<typeof inkPose> & {
+  /** Set by a design's temper: how far the new chapter's look has come in, whether anything moves off him, and how far his ears are laid back. */
+  turned?: number;
+  stir?: number;
+  ears?: number;
+};
 
 /** The hover (rig units from the floor to the blob's axis) when idle. */
 const HOVER = 94;
@@ -288,6 +299,36 @@ export function inkPose(c: InkCue) {
   if (P.shake) P.brot += Math.sin(t * 41) * 0.05 * P.shake;
   if (P.blink && (P.look === "idle" || P.look === "glare")) P.look = "closed";
   return P;
+}
+
+/** Seconds a set of tongues takes to climb, stand and sink again. */
+const BOIL = 2.8;
+/** A set waiting its turn has drawn in to this size, behind the body. */
+const SUNK = 0.5;
+/**
+ * The boiling ink that shows now: two sets by turns, each climbing out from
+ * behind him and sinking back; one set, still, when nothing is to move. A new
+ * chapter's rise as the last one's go down.
+ */
+function boiling(P: InkPose, clock: number, phase: number) {
+  const turned = P.turned ?? 1;
+  const chapters = [
+    { of: phase, part: turned },
+    ...(phase > 2 && turned < 0.99
+      ? [{ of: phase - 1, part: 1 - turned }]
+      : []),
+  ];
+  const up = (i: number) => {
+    const u = (clock / BOIL + i / 2) % 1;
+    return smooth(0, 0.3, u) * (1 - smooth(0.6, 0.95, u));
+  };
+  return chapters.flatMap(({ of, part }) =>
+    (P.stir ? (["a", "b"] as const) : (["a"] as const)).map((set, i) => ({
+      set,
+      of,
+      size: lerp(SUNK, 1, part * (P.stir ? up(i) : 1)),
+    })),
+  );
 }
 
 /** The facing shown (eight ways, with hysteresis) and the turn towards it. */
@@ -554,15 +595,53 @@ export function inkPlacements(
     const at = pt(S(sx, sy), j.at[v].x, j.at[v].y - baseY),
       twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14;
     put(j.key, piece, m, at.x, at.y + baseY, j.behind[v] ? -0.5 : 0.003, {
-      rot: j.sway * twitch - j.give * (P.brot + P.pitch * build.pitch[v]),
+      rot:
+        j.sway * twitch -
+        j.give * (P.brot + P.pitch * build.pitch[v]) +
+        (j.laid?.[v] ?? 0) * (P.ears ?? 0),
       alpha: solid,
     });
   }
-  const deep = DEEP_BY_PHASE[phase];
+  const turned = P.turned ?? 1,
+    deep = lerp(DEEP_BY_PHASE[phase - 1], DEEP_BY_PHASE[phase], turned);
   if (deep > 0.01)
     put("deep", `deep_${v}`, bm, 0, 0, 0.001, { alpha: deep * solid });
   if (!o.cheap)
     put("hangs", `hangs_${v}_${phase}`, bm, 0, 0, 0.002, { alpha: solid });
+  if (build.temper && phase >= 2) {
+    const well = build.temper.well[v];
+    boiling(P, o.clock, phase).forEach(({ set, of, size }) => {
+      if (size > SUNK + 0.01)
+        put(
+          `boil${of}${set}`,
+          `boil_${v}_${of}${set}`,
+          bm,
+          well.x * (1 - size),
+          well.y * (1 - size),
+          -0.6,
+          { sx: size, sy: size, alpha: solid },
+        );
+    });
+  }
+  if (build.temper && P.stir)
+    for (const r of build.temper.risers(v, phase)) {
+      const now = risen(r, o.clock);
+      if (!now) continue;
+      put(
+        r.key,
+        r.piece,
+        bm,
+        r.from.x + now.x,
+        r.from.y + now.y,
+        r.glow ? 2 : -0.55,
+        {
+          sx: now.size,
+          sy: now.size,
+          alpha: now.alpha * turned * solid,
+          glow: r.glow,
+        },
+      );
+    }
   out.base = pt(bm, A.base.x, A.base.y);
   out.body = pt(bm, 0, 0);
   out.head = pt(bm, 0, build.headY);

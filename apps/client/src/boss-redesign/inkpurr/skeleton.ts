@@ -24,6 +24,8 @@ import {
   yS,
 } from "../../boss-inkpurr-paint";
 
+import type { InkTemper } from "./temper";
+
 type Pt = { x: number; y: number };
 export type InkSide = "L" | "R";
 export type InkPaw = keyof typeof ARM_POSES;
@@ -38,6 +40,8 @@ export interface InkJoint {
   behind: boolean[];
   sway: number;
   give: number;
+  /** The turn that lays it back, per view. */
+  laid?: number[];
 }
 export interface InkBuild {
   /** Per view. */
@@ -76,6 +80,8 @@ export interface InkBuild {
   gem: Pt[];
   mouth: Pt[];
   joints: InkJoint[];
+  /** How it shows its anger; today's has only its darker belly and longer drips. */
+  temper?: InkTemper;
 }
 
 export const TODAY: InkBuild = {

@@ -178,24 +178,6 @@ export function paintTail(ctx: Ctx, view: View, t: TailShape, m: Materials) {
   paintMoon(ctx, m);
   ctx.restore();
 }
-/** A lock of loose ink, thinning to its tip. */
-export function paintWisp(
-  ctx: Ctx,
-  view: View,
-  root: Vec,
-  c: Curve,
-  width: number,
-  m: Materials,
-) {
-  const at = view.at(root),
-    nodes = tube(c, view, (t) => Math.max(0.6, width * (1 - t) ** 0.8)).map(
-      (n) => ({ x: n.x + at.x, y: n.y + at.y, w: n.w }),
-    ),
-    shape = ribbon(nodes),
-    b = boundsOf(nodes);
-  pour(ctx, shape, b, m);
-  lightEdges(ctx, shape, b, m, 1.6);
-}
 /** An ear, a tall soft triangle; (0, 0) is the middle of its root. */
 export function paintEar(
   ctx: Ctx,

@@ -12,6 +12,7 @@
  */
 import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
+import { fxFor } from "./fx-engine";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import {
   inkPlacements,
@@ -144,7 +145,10 @@ export function paintInkpurr(
   rig.facing = turn.facing;
   rig.yaw = turn.yaw;
   rig.clock = o.clock;
-  const P = inkPose(o);
+  const build = design()?.build,
+    cue: InkCue = { ...o, lavish: fxFor(scene).lavish },
+    P = inkPose(cue);
+  build?.temper?.settle(P, cue);
   let shadow: { dx: number; dy: number; alpha: number } | undefined;
   if (o.shadow) {
     const dx = o.x - o.shadow.x,
@@ -161,7 +165,7 @@ export function paintInkpurr(
       cheap: o.cheap,
       shadow,
     },
-    design()?.build,
+    build,
   );
 
   rig.frame = scene.game.loop.frame;

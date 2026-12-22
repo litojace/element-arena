@@ -1,6 +1,6 @@
-// Cragmuff's moves as the battle tells its rig about them (raid-boss-art.ts):
-// each a stretch of time and what the rig is told at a moment of it.
+// Cragmuff's moves as the battle tells its rig about them (raid-boss-art.ts).
 import type { CragmuffLook } from "../../../apps/client/src/boss-cragmuff-rig";
+import { share, windUp, type Move } from "./moves";
 
 /** Standing still, nothing going on. */
 export const AT_REST: CragmuffLook = {
@@ -29,22 +29,7 @@ export const AT_REST: CragmuffLook = {
   deathAge: 0,
 };
 
-export interface Move {
-  seconds: number;
-  /** Ground speed, px a second, the way it faces. */
-  speed?: number;
-  /** `t`: seconds since the move began. */
-  cue(t: number): Partial<CragmuffLook>;
-}
-const share = (t: number, from: number, to: number) =>
-  Math.max(0, Math.min(1, (t - from) / (to - from)));
-/** A wind-up of `long` seconds for an attack the server warns of. */
-const windUp = (windKind: string, t: number, long: number) =>
-  t < long
-    ? { windKind, windup: share(t, 0, long) }
-    : { castKind: windKind, castAge: t - long };
-
-export const MOVES: Record<string, Move> = {
+export const MOVES: Record<string, Move<CragmuffLook>> = {
   idle: { seconds: 3, cue: () => ({}) },
   walk: { seconds: 1.6, speed: 80, cue: () => ({}) },
   "charge wind-up": {

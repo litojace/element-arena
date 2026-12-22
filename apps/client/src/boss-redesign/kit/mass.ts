@@ -30,13 +30,18 @@ function shadowOf({ at, size }: Mass, view: View) {
   // The inverse form: p is inside when a·x² + 2b·xy + d·y² < 1.
   return { c, a: yy / det, b: -xy / det, d: xx / det };
 }
+/** The middle its outline is drawn round: anything drawn in towards it stays inside. */
+export function middleOf(masses: Mass[], view: View): Pt {
+  const at = masses.map((m) => view.at(m.at));
+  return {
+    x: at.reduce((s, p) => s + p.x, 0) / at.length,
+    y: at.reduce((s, p) => s + p.y, 0) / at.length,
+  };
+}
 /** The points of a body's outline, clockwise from the right. */
 export function rim(masses: Mass[], view: View, grow = 0): Pt[] {
   const shadows = masses.map((m) => shadowOf(m, view)),
-    middle = {
-      x: shadows.reduce((s, { c }) => s + c.x, 0) / shadows.length,
-      y: shadows.reduce((s, { c }) => s + c.y, 0) / shadows.length,
-    };
+    middle = middleOf(masses, view);
   return Array.from({ length: STEPS }, (_, i) => {
     const t = (i / STEPS) * Math.PI * 2,
       ux = Math.cos(t),
@@ -65,12 +70,15 @@ export function rim(masses: Mass[], view: View, grow = 0): Pt[] {
 /** That outline as one closed shape. */
 export const outlineOf = (masses: Mass[], view: View, grow = 0) =>
   blob(rim(masses, view, grow));
-/** The body's lower edge at x. */
-export function underside(edge: Pt[], x: number): Pt {
+/** The body's edge at x, on one side of its middle: 1 below it, −1 above. */
+function edgeAt(edge: Pt[], x: number, side: 1 | -1): Pt {
   const xs = edge.map((p) => p.x),
     at = Math.max(Math.min(...xs) + 6, Math.min(Math.max(...xs) - 6, x)),
     middle = edge.reduce((s, p) => s + p.y, 0) / edge.length;
   return edge
-    .filter((p) => p.y > middle)
+    .filter((p) => (p.y - middle) * side > 0)
     .reduce((a, b) => (Math.abs(b.x - at) < Math.abs(a.x - at) ? b : a));
 }
+/** The body's lower edge at x, and its upper one. */
+export const underside = (edge: Pt[], x: number) => edgeAt(edge, x, 1);
+export const topside = (edge: Pt[], x: number) => edgeAt(edge, x, -1);
