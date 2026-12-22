@@ -323,6 +323,7 @@ function windowBox(c: Ctx, x: number, y: number, w: number) {
   boxFront(c, x, y, w);
 }
 function boxFront(c: Ctx, x: number, y: number, w: number) {
+  for (const side of [-1, 1]) boxBracket(c, x + side * w * 0.32, y + 80);
   castShade(c, (g) => g.fillRect(x - w / 2 + 12, y + 74, w, 16), 8);
   boards(c, 1, {
     pts: [
@@ -340,6 +341,35 @@ function boxFront(c: Ctx, x: number, y: number, w: number) {
   c.rect(x - w / 2 - 5, y - 6, w + 10, 13);
   inkAt(c, 1, 1.8);
 }
+/** What holds a window's box up: a gilt bracket on the wall, seen from the front. */
+function boxBracket(c: Ctx, x: number, y: number) {
+  const outline = () => {
+    c.beginPath();
+    c.moveTo(x - 13, y);
+    c.lineTo(x + 13, y);
+    c.quadraticCurveTo(x + 11, y + 32, x + 6, y + 44);
+    c.arc(x, y + 49, 8, -0.6, Math.PI + 0.6);
+    c.quadraticCurveTo(x - 11, y + 32, x - 13, y);
+    c.closePath();
+  };
+  castShade(
+    c,
+    (g) => {
+      g.translate(9, 7);
+      g.fillRect(x - 9, y, 18, 50);
+    },
+    6,
+  );
+  const g = c.createLinearGradient(x - 13, 0, x + 13, 0);
+  g.addColorStop(0, css(tone(PROM.gold, 0.18)));
+  g.addColorStop(1, css(tone(PROM.gold, -0.22)));
+  c.fillStyle = g;
+  outline();
+  c.fill();
+  outline();
+  inkAt(c, 1, 1.8);
+}
+
 /** Trinket's shelf: jars, cups and crystal, each polished. */
 function shinyShelf(c: Ctx, x: number, y: number, w: number) {
   const n = Math.round(w / 64);
