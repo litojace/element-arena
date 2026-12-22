@@ -32,8 +32,7 @@ purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
   `bosses/index.ts`. A warning is played a little slower or faster (0.8 to
   1.25 times) so it ends on the blow, however long the raid gives.
 - **Ducking.** A warning holds small sounds 7 dB down for 0.7 s, and the
-  skills 8 dB down until its blow (else your own ultimate covers the hit); a
-  hit on you holds the skills 5 dB and
+  skills 5 dB down until its blow; a hit on you holds the skills 5 dB and
   small sounds 6 dB down for 0.15 s; an ultimate, small sounds 5 dB for
   0.9 s. Nothing is made louder. Each sound is ducked in one place: a skill
   under another skill in `skill-audio/make-room.ts`, all else in `mix-bus.ts`.
@@ -80,12 +79,15 @@ with all the new sounds (skills too). `scenes.ts` stages the fights,
 
 | Nine raids of 50 s, four raiders, 98 warnings | Today | New |
 | --------------------------------------------- | ----- | --- |
-| A boss's warning, by 6 dB                     | 68%   | 79% |
-| A hit on you, by 6 dB (19 of them)            | 87%   | 97% |
+| A boss's warning, by 6 dB                     | 68%   | 77% |
+| A hit on you, by 6 dB (19 of them)            | 87%   | 82% |
 | A hit you land, by 3 dB                       | 82%   | 73% |
 
-The last is on purpose: today a hit you land is 3 dB louder than one you
-take, now it is 4 dB quieter. The raid's median is 2 dB under today's.
+The last is on purpose, and accepted (22 Dec): a hit you take ranks above one
+you land. Today it is the other way round, a hit you land 3 dB louder; now it
+is 4 dB quieter. Don't raise your own hits to win that number back. A warning
+stands out at least as often as today; 9 in 10 is out of reach in today's mix
+too. The raid's median is 2 dB under today's.
 
 | Three rounds of 2v2       | Today | New  |
 | ------------------------- | ----- | ---- |

@@ -24,7 +24,7 @@ export const DUCKS = {
   /** While a boss warns: its first beats, over your own ultimate. */
   warning: { skills: 5, small: 7, hold: 0.7 },
   /** And the skills until its blow (at most this long), so you hear it land. */
-  untilBlow: { skills: 8, hold: 1.6 },
+  untilBlow: { skills: 5, hold: 1.6 },
   taken: { skills: 5, small: 6, hold: 0.15 },
   /** An ultimate goes off. */
   ultimate: { small: 5, hold: 0.9 },
