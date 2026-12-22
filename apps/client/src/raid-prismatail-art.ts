@@ -1,4 +1,5 @@
 import { paintPrismell } from "./boss-prismell-rig";
+import { bossSkillsOf } from "./boss-skills/switch";
 import { notePrismell } from "./prismell-attack-fx";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
@@ -29,7 +30,15 @@ export function drawSunAtrium(
 ) {
   paintAtriumRig(g, state, reduced, at, clock);
 }
-export function drawPrismatailWarning(g: G, state: Snapshot, w: RaidWarning) {
+/** Boss skills 2.0 (boss-skills/prismell) draws the attacks: never under Reduce motion. */
+const drawnAnew = (reduced: boolean) => bossSkillsOf("prismatail") && !reduced;
+
+export function drawPrismatailWarning(
+  g: G,
+  state: Snapshot,
+  w: RaidWarning,
+  reduced = false,
+) {
   const progress = Math.max(
     0,
     Math.min(
@@ -122,7 +131,7 @@ export function drawPrismatailWarning(g: G, state: Snapshot, w: RaidWarning) {
     return true;
   }
   if (w.kind === "eclipse" || w.kind === "umbral-prism")
-    return drawAscendantPrismellWarning(g, state, w);
+    return drawAscendantPrismellWarning(g, state, w, drawnAnew(reduced));
   return w.kind === "light-relay";
 }
 /**

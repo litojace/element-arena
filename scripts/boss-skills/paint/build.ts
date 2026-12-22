@@ -1,5 +1,5 @@
 // Sculpts every boss's effect pictures and writes the sheets the game loads:
-//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr|snoozaku]
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr|snoozaku|prismell]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +24,7 @@ import {
   wellFar,
   wellNear,
 } from "./ink-spills";
+import { cage, gem, moon, pane, plume, shard, teeth } from "./glass";
 import { block, cluster, fire, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
@@ -90,6 +91,15 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [dream, 1.7],
     [sheep, 1.8],
     [down, 1.7],
+  ],
+  prismell: [
+    [gem, 1.6],
+    [shard, 1.6],
+    [teeth, 1.3],
+    [plume, 1.4],
+    [pane, 1.6],
+    [moon, 1.5],
+    [cage, 1.5],
   ],
 };
 const asked = process.argv.slice(2);

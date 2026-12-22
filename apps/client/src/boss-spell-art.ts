@@ -502,6 +502,19 @@ export function drawBossBattleEffects(
           lowGraphics(),
         ),
       );
+    // Ascendant Prismell's too.
+    if (r.boss === "prismatail" && r.variant === "ascendant" && boss.hp > 0)
+      space(g, (fx) =>
+        paintAscendantPrismellAura(
+          fx,
+          boss.x,
+          boss.y,
+          state.time,
+          r.phase,
+          reduced,
+          lowGraphics(),
+        ),
+      );
     // Boss skills 2.0 (boss-skills/switch.ts): none of today's are drawn.
     if (anew) continue;
     // Grumblecrag has its own attack effects (the vector boss demo's), drawn
@@ -622,27 +635,17 @@ export function drawBossBattleEffects(
           lowGraphics(),
         ),
       );
-    // Ascendant Prismell: its aura, the Eclipse's windows and Umbral Prisms.
+    // Ascendant Prismell: the Eclipse's windows and Umbral Prisms.
     if (r.boss === "prismatail" && r.variant === "ascendant")
-      space(g, (fx, glow) => {
-        if (boss.hp > 0)
-          paintAscendantPrismellAura(
-            fx,
-            boss.x,
-            boss.y,
-            state.time,
-            r.phase,
-            reduced,
-            lowGraphics(),
-          );
+      space(g, (fx, glow) =>
         drawAscendantPrismellFx(
           fx,
           glow,
           state,
           life.action.casts,
           lowGraphics(),
-        );
-      });
+        ),
+      );
     // Ascendant Inkpurr's Nightfall and Shade Pounce draw their own.
     const ink = r.boss === "gloomshade" && r.variant === "ascendant";
     if (ink)

@@ -1,14 +1,11 @@
 // What Cragmuff brings down and drives up: a dressed block off the roof, a
 // cluster of amber, and the meteor, which is a geode once it cracks open.
+import { CRYSTAL } from "./crystal";
 import type { Sculpture } from "./sculptor";
 import { BROKEN, INK, STONE } from "./stone";
 
-const AMBER = /* glsl */ `
+const AMBER = /* glsl */ `${CRYSTAL}
 const vec3 HONEY=vec3(.62,.25,.05),AMBER=vec3(1.,.62,.14),GLINT=vec3(1.,.93,.62);
-/** A crystal: six sides and a point. */
-float crystal(vec3 q,float r,float h){vec2 a=abs(q.xy);
- float across=max(a.x*.866+a.y*.5,a.y);
- return max(max(across-r,(q.z-h)*.5+across*.82-r*.1),-q.z-4.);}
 /** Cut faces: honey in the shade, amber, and a glint where the light meets one. */
 vec3 amber(vec3 p,vec3 n,vec3 v){
  float l=dot(n,LIGHT)*.5+.5;

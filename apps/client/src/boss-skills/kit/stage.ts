@@ -123,6 +123,18 @@ export class Stage {
   beforeBoss() {
     return this.fx.depthAt(this.boss.y) + TICK;
   }
+  /** Draws something flat that stands up from the floor at `y`, among them all. */
+  stand(y: number, draw: (g: Phaser.GameObjects.Graphics) => void) {
+    const layer = this.fx.stand(y),
+      { tx, ty, rotation, scaleX, scaleY } = this.at;
+    layer
+      .save()
+      .translateCanvas(tx, ty)
+      .rotateCanvas(rotation)
+      .scaleCanvas(scaleX, scaleY);
+    draw(layer);
+    layer.restore();
+  }
   /** Stands a picture's ground point on (x, y), `up` px off the floor. */
   put(name: string, x: number, y: number, up: number, o: Put = {}) {
     const { texture, cell } = pictureOf(this.sheet, name),
