@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { SHOTS } from "./compose";
 import { seamMedallion } from "./figures";
+import { roadTone } from "./road";
 import { DEVICES } from "./scenes";
 import { seamProblems, type Picture } from "./seam-check";
 import { token } from "./tokens";
@@ -54,7 +55,7 @@ for (const device of DEVICES.filter((d) => !only || only.includes(d.name)))
       const left = pictures[k];
       const u = left.height / 100;
       return seamProblems(left, right, {
-        gold: rgb(token("gold")),
+        gold: roadTone(rgb(token("gold")), rgb(token("ink"))),
         medallion: seamMedallion(
           { width: left.width, height: left.height, u },
           k,

@@ -3,140 +3,136 @@
  * (docs/app-store-screenshots.md, "The road"): where it runs on each
  * device, its curve, and how it is drawn.
  *
- * The App Store shows the pictures with a gap between them, so the road
- * crosses every seam dead level, at one height on both sides: its two ends
- * line up whatever the gap is. It lies over every shot's backdrop and under
- * its figures, screens and stickers. It starts inside the first shot and
- * ends inside the last, and it ends or starts only behind something.
+ * It flows as one wave (owner, 22 Dec: the old curving road, not a straight
+ * one). The App Store shows the pictures with a gap between them, so every
+ * seam lies on a crest or a trough: a wave is level there by itself, and
+ * its two ends line up whatever the gap is. It lies over every shot's
+ * backdrop and under its figures, screens and stickers.
  */
 import type { Ctx } from "./compose";
 import { token } from "./tokens";
 
-/** A point of the road: in shot `shot` (from 1), x and y as shares of its canvas. */
-type Via = { shot: number; x: number; y: number };
-/** A seam the road crosses level: seam k joins shot k to shot k + 1. */
-type Crossing = { seam: number; y: number };
-type Waypoint = Via | Crossing;
+/** A crest or a trough inside shot `shot` (from 1); x and y are shares of its canvas. */
+type Inside = { shot: number; x: number; y: number };
+/** A crest or a trough on a seam: seam k joins shot k to shot k + 1. */
+type OnSeam = { seam: number; y: number };
+type Turn = Inside | OnSeam;
+/** A place along the strip: `x` (a share of the width) in shot `shot`. */
+type Place = { shot: number; x: number };
+/** A stretch of road: its crests and troughs in turn, drawn only between `from` and `to`. */
+type Stretch = { turns: Turn[]; from?: Place; to?: Place };
 
-const at = (shot: number, x: number, y: number): Via => ({ shot, x, y });
-const seam = (k: number, y: number): Crossing => ({ seam: k, y });
+const at = (shot: number, x: number, y: number): Inside => ({ shot, x, y });
+const seam = (k: number, y: number): OnSeam => ({ seam: k, y });
+
+/** How far the road is in plain sight on each side of a seam, in u. */
+export const SIGHT = 5;
 
 /**
- * How far the road runs level and in plain sight on each side of a seam, in
- * u: as far as the seam's medallion reaches (seamMedallion, r).
+ * The road's stretches on each device, left to right. It starts behind a
+ * sticker in shot 1 and ends loose in shot 10, a round tip among the
+ * champions.
  */
-export const LEVEL = 15;
-
-/**
- * The road's stretches on each device, left to right. Every end lies behind
- * something: a sticker, a bubble, a heart or a game screen.
- */
-export const ROAD: Record<"iphone" | "ipad", Waypoint[][]> = {
+export const ROAD: Record<"iphone" | "ipad", Stretch[]> = {
   iphone: [
-    [
-      at(1, 0.77, 0.635), // behind "Danger zone"
-      seam(1, 0.31),
-      seam(2, 0.38),
-      at(3, 0.36, 0.44),
-      seam(3, 0.39),
-      at(4, 0.7, 0.4),
-      at(4, 0.8, 0.25), // behind "Red team"
-      seam(4, 0.24),
-      at(5, 0.25, 0.36),
-      at(5, 0.5, 0.5),
-      at(5, 0.74, 0.36),
-      seam(5, 0.29),
-      at(6, 0.335, 0.28), // over Astrabun's ears
-      at(6, 0.42, 0.36),
-      seam(6, 0.345),
-      at(7, 0.16, 0.345), // behind "ur pet is so cute"
-    ],
-    [
-      at(7, 0.905, 0.465), // behind the heart
-      seam(7, 0.44),
-      at(8, 0.35, 0.41),
-      at(8, 0.62, 0.37),
-      seam(8, 0.64),
-      at(9, 0.3, 0.6),
-      at(9, 0.7, 0.4),
-      seam(9, 0.37),
-      at(10, 0.3, 0.45), // behind the PLAY screen
-    ],
+    {
+      turns: [
+        at(1, 0.72, 0.66), // behind "Danger zone"
+        seam(1, 0.37),
+        at(2, 0.55, 0.53),
+        seam(2, 0.38),
+        seam(3, 0.88),
+        at(4, 0.55, 0.38),
+        seam(4, 0.67),
+        at(5, 0.5, 0.44),
+        at(5, 0.6, 0.48),
+        seam(5, 0.31),
+        at(6, 0.36, 0.7),
+        seam(6, 0.345),
+        at(7, 0.4, 0.4),
+      ],
+      from: { shot: 1, x: 0.76 },
+      to: { shot: 7, x: 0.16 }, // behind "ur pet is so cute"
+    },
+    {
+      turns: [
+        at(7, 0.6, 0.4),
+        seam(7, 0.46),
+        at(8, 0.28, 0.28),
+        seam(8, 0.66),
+        at(9, 0.42, 0.4),
+        at(9, 0.6, 0.56),
+        seam(9, 0.37),
+        at(10, 0.72, 0.9),
+        at(10, 1.0, 0.46),
+      ],
+      from: { shot: 7, x: 0.905 }, // behind the heart
+      to: { shot: 10, x: 0.86 },
+    },
   ],
   ipad: [
-    [
-      at(1, 0.74, 0.515), // behind "7 giant bosses"
-      seam(1, 0.38),
-      seam(2, 0.34),
-      seam(3, 0.43),
-      at(4, 0.6, 0.42),
-      at(4, 0.73, 0.3), // behind "Red team"
-      seam(4, 0.26),
-      at(5, 0.3, 0.4),
-      at(5, 0.7, 0.46),
-      seam(5, 0.445),
-      at(6, 0.42, 0.445),
-      at(6, 0.78, 0.42),
-      seam(6, 0.3),
-      at(7, 0.3, 0.33),
-      at(7, 0.55, 0.55),
-      seam(7, 0.45),
-      at(8, 0.5, 0.43),
-      seam(8, 0.64),
-      at(9, 0.3, 0.6),
-      at(9, 0.7, 0.46),
-      seam(9, 0.42),
-      at(10, 0.35, 0.5), // behind the PLAY screen
-    ],
+    {
+      turns: [
+        at(1, 0.72, 0.55), // behind "7 giant bosses"
+        seam(1, 0.37),
+        at(2, 0.5, 0.6),
+        seam(2, 0.35),
+        seam(3, 0.64),
+        at(4, 0.5, 0.4),
+        seam(4, 0.66),
+        at(5, 0.4, 0.42),
+        at(5, 0.65, 0.6),
+        seam(5, 0.44),
+        at(6, 0.38, 0.74),
+        at(6, 0.7, 0.42),
+        seam(6, 0.55),
+        at(7, 0.4, 0.36),
+        seam(7, 0.48),
+        at(8, 0.3, 0.3),
+        seam(8, 0.64),
+        at(9, 0.42, 0.4),
+        at(9, 0.62, 0.58),
+        seam(9, 0.38),
+        at(10, 0.64, 0.8),
+        at(10, 1.1, 0.45),
+      ],
+      to: { shot: 10, x: 0.9 },
+    },
   ],
 };
 
 type Point = { x: number; y: number };
 type Size = Pick<Ctx, "width" | "height" | "u" | "ipad">;
 
-/** A stretch's waypoints in the strip's px, a crossing as its two level ends. */
-function points(c: Size, run: Waypoint[]): Point[] {
-  return run.flatMap((w) => {
-    const y = w.y * c.height;
-    if ("shot" in w) return [{ x: (w.shot - 1 + w.x) * c.width, y }];
-    return [-1, 1].map((s) => ({ x: w.seam * c.width + s * LEVEL * c.u, y }));
-  });
+const alongStrip = (c: Size, p: Place) => (p.shot - 1 + p.x) * c.width;
+
+function turnPoint(c: Size, t: Turn): Point {
+  const x = "shot" in t ? alongStrip(c, t) : t.seam * c.width;
+  return { x, y: t.y * c.height };
 }
 
 /**
- * The curve through the points: a monotone cubic (Fritsch and Carlson), so
- * it never swings past a waypoint and is flat between two at one height.
- * Returns its height at any x.
+ * The wave through its crests and troughs: half a cosine from each to the
+ * next, so it is level at every one. Returns its height at any x.
  */
-function curve(p: Point[]) {
-  const n = p.length;
-  const slope = p.slice(1).map((q, i) => (q.y - p[i].y) / (q.x - p[i].x));
-  const m = p.map((_, i) => {
-    if (i === 0) return slope[0];
-    if (i === n - 1) return slope[n - 2];
-    const [a, b] = [slope[i - 1], slope[i]];
-    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
-  });
+function wave(p: Point[]) {
   return (x: number) => {
     let i = 0;
-    while (i < n - 2 && x > p[i + 1].x) i++;
-    const h = p[i + 1].x - p[i].x;
-    const t = (x - p[i].x) / h;
-    const [t2, t3] = [t * t, t * t * t];
-    return (
-      (2 * t3 - 3 * t2 + 1) * p[i].y +
-      (t3 - 2 * t2 + t) * h * m[i] +
-      (3 * t2 - 2 * t3) * p[i + 1].y +
-      (t3 - t2) * h * m[i + 1]
-    );
+    while (i < p.length - 2 && x > p[i + 1].x) i++;
+    const t = (x - p[i].x) / (p[i + 1].x - p[i].x);
+    return p[i].y + ((p[i + 1].y - p[i].y) * (1 - Math.cos(Math.PI * t))) / 2;
   };
 }
 
 /** The road's stretches on this device: each one's ends and its height at x, in the strip's px. */
 export function roadRuns(c: Size) {
   return ROAD[c.ipad ? "ipad" : "iphone"].map((run) => {
-    const p = points(c, run);
-    return { x0: p[0].x, x1: p[p.length - 1].x, y: curve(p) };
+    const p = run.turns.map((t) => turnPoint(c, t));
+    return {
+      x0: run.from ? alongStrip(c, run.from) : p[0].x,
+      x1: run.to ? alongStrip(c, run.to) : p[p.length - 1].x,
+      y: wave(p),
+    };
   });
 }
 
@@ -148,6 +144,8 @@ export function roadY(c: Size, x: number) {
 
 /** Widths across the road, in u: its ink edge, its gold and its dashes. */
 export const ROAD_WIDTH = { ink: 4.2, gold: 2.4, dash: 0.7 };
+/** How strongly each part covers what is under it: soft, the road lies behind the show. */
+const OPACITY = { ink: 0.55, gold: 0.8, dash: 0.9 };
 const DASH = { mark: 3, gap: 4 };
 
 /** The curve from x0 to x1 as a path, and its length. */
@@ -166,11 +164,27 @@ function trace(y: (x: number) => number, x0: number, x1: number, step: number) {
   };
 }
 
+type Rgb = [number, number, number];
+
+/** The color its gold shows over its ink edge and a middling backdrop. */
+export function roadTone(gold: Rgb, ink: Rgb): Rgb {
+  const over = (top: Rgb, under: Rgb, a: number) =>
+    top.map((v, i) => v * a + under[i] * (1 - a)) as Rgb;
+  const edge = over(ink, [128, 128, 128], OPACITY.ink);
+  return over(gold, edge, OPACITY.gold);
+}
+
 /** The road, in a layer over this shot's backdrop. */
 export function road(c: Ctx) {
   const { u } = c;
-  const line = (d: string, w: number, color: string, extra = "") =>
-    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w * u}" stroke-linecap="round" ${extra}/>`;
+  const line = (
+    d: string,
+    w: number,
+    color: string,
+    opacity: number,
+    extra = "",
+  ) =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w * u}" stroke-linecap="round" opacity="${opacity}" ${extra}/>`;
   const body = roadRuns(c).map((run) => {
     const { d } = trace(run.y, run.x0, run.x1, u);
     // The dashes seam by seam, spaced so the middle of one lies on each
@@ -189,12 +203,13 @@ export function road(c: Ctx) {
         part.d,
         ROAD_WIDTH.dash,
         token("paper"),
+        OPACITY.dash,
         `stroke-dasharray="${mark} ${each - mark}" stroke-dashoffset="${mark / 2}"`,
       );
     });
     return (
-      line(d, ROAD_WIDTH.ink, token("ink"), 'opacity=".55"') +
-      line(d, ROAD_WIDTH.gold, token("gold")) +
+      line(d, ROAD_WIDTH.ink, token("ink"), OPACITY.ink) +
+      line(d, ROAD_WIDTH.gold, token("gold"), OPACITY.gold) +
       dashes.join("")
     );
   });
