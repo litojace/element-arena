@@ -141,7 +141,11 @@ the moves its panels play.
 
 A figure is as tall as its spot says and stands on its foot by its **body**,
 measured from its solid pieces (`figure-box.ts`): a skin's sparks and glow,
-which fly wider, change neither.
+which fly wider, change neither. "You" in a skin is sized and stood by the
+champion's own look in the same pose, so a tall hat or a halo rises over the
+spot instead of making the body smaller: leave a little room over "you".
+`tests/visual/story-comic-skins.spec.ts` holds every skin in the game to it,
+standing and sitting; a new skin is in it by itself.
 
 A guest whose art is one texture a part lists them in `parts`: the comic then
 draws each from a copy shrunk once to the size the figure stands at
