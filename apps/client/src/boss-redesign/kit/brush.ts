@@ -52,6 +52,8 @@ export function wash(
   color: string,
   clear: string,
   turn = 0,
+  /** How far out it is still whole. */
+  core = 0.45,
 ) {
   ctx.save();
   ctx.translate(x, y);
@@ -59,7 +61,7 @@ export function wash(
   ctx.scale(rx, ry);
   ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 1, [
     [0, color],
-    [0.45, color],
+    [core, color],
     [1, clear],
   ]);
   ctx.beginPath();

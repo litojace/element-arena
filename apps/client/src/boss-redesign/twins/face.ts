@@ -52,8 +52,8 @@ const EXPRESSIONS = {
   },
   ck: {
     idle: {
-      look: { lid: 0.52, tilt: 0.05, pupil: 0.95 },
-      brow: { up: -6, frown: 1 },
+      look: { lid: 0.54, tilt: 0.2, pupil: 0.95 },
+      brow: { up: -7, frown: 3.5 },
     },
     glare: {
       look: { lid: 0.32, tilt: 0.55, pupil: 0.84 },
@@ -177,7 +177,18 @@ function paintBlush(ctx: Ctx, pre: Pre, view: number, side: 1 | -1) {
     { blush } = COLORS[pre];
   if (p.facing < 0.2) return;
   const wide = 11 * p.wide;
-  wash(ctx, p.x, p.y, wide * 1.25, 8, alpha(blush, 0.5), alpha(blush, 0));
+  // Crackle would rather you didn't see.
+  const warm = pre === "fz" ? 1 : 0.45;
+  wash(
+    ctx,
+    p.x,
+    p.y,
+    wide * 1.25,
+    8,
+    alpha(blush, 0.5 * warm),
+    alpha(blush, 0),
+  );
+  if (pre === "ck") return;
   for (const i of [-1, 0, 1])
     line(
       ctx,

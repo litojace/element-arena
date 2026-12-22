@@ -18,6 +18,7 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { through } from "./boss-redesign/kit/tint";
 import { fxFor } from "./fx-engine";
 import type { Phase } from "./boss-vector-grumble";
 import type { FaceView } from "./boss-vector-face";
@@ -208,6 +209,11 @@ export function paintVectorTwin(
         : o.gilded
           ? 0xffe1ad
           : 0xffffff;
+  const temper = build?.temper,
+    tintOf = (piece: string) =>
+      temper
+        ? through(tint, temper.tint(piece, twin, phase, P.turned ?? 1))
+        : tint;
   const seen = new Set<string>();
   for (const p of withCells(placed.placements, sheet.splits)) {
     const piece = sheet.find(p.piece);
@@ -228,7 +234,7 @@ export function paintVectorTwin(
       .setRotation(p.rot)
       .setScale(p.sx / (piece?.q ?? Q), p.sy / (piece?.q ?? Q))
       .setAlpha(clamp(p.alpha))
-      .setTint(p.glow ? 0xffffff : tint);
+      .setTint(p.glow ? 0xffffff : tintOf(p.piece));
   }
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);

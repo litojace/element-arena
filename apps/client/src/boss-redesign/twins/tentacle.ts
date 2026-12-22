@@ -89,7 +89,7 @@ const RUNS: Record<Pre, Record<Reach, Run>> = {
 };
 /** How far along it its joint is, and how far each half laps the other. */
 const JOINT = 0.4,
-  LAP = 0.07,
+  LAP = 0.12,
   STEPS = 90;
 
 const curves = new Map<string, Ball[]>();
@@ -121,7 +121,8 @@ export function seamOf(pre: Pre, reach: Reach, half: Half) {
       reach,
       half === "root" ? JOINT + LAP : JOINT - LAP,
     );
-  return { x: x - from.x, y: y - from.y, r: r + 2.4 };
+  // Whole past its round end and the line round that.
+  return { x: x - from.x, y: y - from.y, r: r + 7, core: (r + 1.6) / (r + 7) };
 }
 export function paintTentacle(
   ctx: Ctx,

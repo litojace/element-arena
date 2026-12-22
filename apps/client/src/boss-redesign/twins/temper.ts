@@ -5,6 +5,7 @@
 // over as it winds up.
 import type {
   TwinCue,
+  TwinIndex,
   TwinLook,
   TwinMouth,
   TwinPose,
@@ -12,11 +13,14 @@ import type {
 import { clamp, smooth } from "../kit/color";
 import { grown } from "../kit/ladder";
 import type { Tuft } from "./knot";
-import type { Mood } from "./palette";
+import { mixed } from "../kit/tint";
+import { COLORS, type Mood } from "./palette";
 
 export interface TwinTemper {
   /** Brings a calm pose to the chapter's temper. */
   settle(pose: TwinPose, cue: TwinCue): void;
+  /** What a piece is seen through this far into a chapter. */
+  tint(piece: string, twin: TwinIndex, phase: number, turned: number): number;
 }
 export interface Chapter {
   mood: Mood;
@@ -27,8 +31,8 @@ export interface Chapter {
   arcs: number;
 }
 export const CHAPTERS: Chapter[] = [
-  { mood: "calm", tuft: "soft", veins: 0.6, arcs: 0 },
-  { mood: "charged", tuft: "wild", veins: 0.85, arcs: 0.65 },
+  { mood: "calm", tuft: "soft", veins: 0.75, arcs: 0 },
+  { mood: "calm", tuft: "soft", veins: 0.95, arcs: 0.65 },
   { mood: "storm", tuft: "wild", veins: 1, arcs: 1 },
 ];
 const LOOKS: Record<number, Partial<Record<TwinLook, TwinLook>>> = {
@@ -51,7 +55,18 @@ const POSTURE: Record<
 /** Seconds a roar's own sparks last. */
 const ROAR = 1.1;
 
+const WHITE = 0xffffff;
+const CALM_JELLY = /_(bell|frill|tent|knot)_.*calm/;
 export const TEMPER: TwinTemper = {
+  // The storm has its own drawing, laid over the charged one as it comes.
+  tint: (piece, twin, phase, turned) =>
+    phase > 1 && CALM_JELLY.test(piece)
+      ? mixed(
+          WHITE,
+          COLORS[twin ? "ck" : "fz"].charged,
+          phase === 2 ? turned : 1,
+        )
+      : WHITE,
   settle(q, c) {
     const phase = clamp(Math.round(c.phase), 1, 3);
     q.phase = phase;

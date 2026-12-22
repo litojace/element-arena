@@ -7,6 +7,9 @@ import type { Ctx } from "./brush";
 import type { Paint } from "./color";
 import { add, unit, vec, type Vec, type View } from "./view";
 
+/** Every pixel is the middle of this many each way: smooth edges. */
+const FINE = 2;
+
 export interface Ball {
   at: Vec;
   r: number;
@@ -92,8 +95,12 @@ export function paintTubes(
   view: View,
   hidden?: (x: number, y: number, z: number) => boolean,
 ) {
-  const { a, e, f } = ctx.getTransform(),
-    { width: w, height: h } = ctx.canvas,
+  const [a, e, f] = [
+      ctx.getTransform().a,
+      ctx.getTransform().e,
+      ctx.getTransform().f,
+    ].map((v) => v * FINE),
+    [w, h] = [ctx.canvas.width * FINE, ctx.canvas.height * FINE],
     depth = new Float32Array(w * h).fill(-Infinity),
     which = new Int32Array(w * h).fill(-1),
     all = tubes.flatMap(({ balls, material }) => {
@@ -160,7 +167,8 @@ export function paintTubes(
   own.putImageData(image, 0, 0);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(art, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(art, 0, 0, w / FINE, h / FINE);
   ctx.restore();
   return ({ x, y, z }: Vec) => {
     const [i, j] = [Math.floor(x * a + e), Math.floor(y * a + f)];

@@ -12,6 +12,8 @@ export interface Spot {
   x: number;
   y: number;
   r: number;
+  /** How far out it is whole, of its radius (a little under half). */
+  core?: number;
 }
 /** One piece to paint, in the boss's own units; (0, 0) is its joint. */
 export interface PieceSpec {
@@ -113,8 +115,8 @@ function melt(ctx: Ctx, fades: Spot[], keep?: Spot) {
     ctx.clip(rest, "evenodd");
   }
   ctx.globalCompositeOperation = "destination-out";
-  for (const { x, y, r } of fades)
-    wash(ctx, x, y, r, r, "rgba(0,0,0,1)", "rgba(0,0,0,0)");
+  for (const { x, y, r, core } of fades)
+    wash(ctx, x, y, r, r, "rgba(0,0,0,1)", "rgba(0,0,0,0)", 0, core);
 }
 
 const pixelsOf = (canvas: HTMLCanvasElement, why: string) =>

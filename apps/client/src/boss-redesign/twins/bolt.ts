@@ -13,7 +13,7 @@ export function jagged(
   to: Pt,
   random: () => number,
   bend = 0.26,
-  steps = 5,
+  steps = 7,
 ): Pt[] {
   const [dx, dy] = [to.x - from.x, to.y - from.y];
   return Array.from({ length: steps + 1 }, (_, i) => {
@@ -30,7 +30,7 @@ export function forked(from: Pt, to: Pt, seed: number, wide = 1): Bolt[] {
   const random = seeded(seed),
     trunk = jagged(from, to, random),
     long = Math.hypot(to.x - from.x, to.y - from.y);
-  const forks = [1, 2, 3].map((i, n) => {
+  const forks = [2, 3, 5].map((i, n) => {
     const a =
       Math.atan2(to.y - from.y, to.x - from.x) +
       (n % 2 ? 1 : -1) * lerp(0.6, 1.1, random());
@@ -56,9 +56,9 @@ export function paintBolts(
   core: string,
 ) {
   const layers: [string, number][] = [
-    [alpha(glow, 0.16), 6.5],
-    [alpha(glow, 0.38), 3.4],
-    [alpha(core, 0.95), 1.15],
+    [alpha(glow, 0.2), 6.5],
+    [alpha(glow, 0.75), 3.2],
+    [alpha(core, 1), 1.4],
   ];
   for (const [color, width] of layers)
     for (const { at, wide } of bolts) {

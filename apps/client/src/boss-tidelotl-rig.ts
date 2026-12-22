@@ -37,6 +37,7 @@ import {
   type LotlWater,
 } from "./boss-tidelotl";
 import type { Frame } from "./boss-redesign/kit/atlas";
+import { through } from "./boss-redesign/kit/tint";
 import {
   keepPage,
   pageTexture,
@@ -517,14 +518,6 @@ function todaysSheet(
   if (A.job && !o.windKind) stepRepaint(scene, A, o.reduced ? 12 : 4);
   return atlasSheet(A);
 }
-/** Two colors multiplied, as one tint over another. */
-const through = (a: number, b: number) =>
-  [16, 8, 0].reduce(
-    (sum, at) =>
-      sum | (Math.round((((a >> at) & 255) * ((b >> at) & 255)) / 255) << at),
-    0,
-  );
-
 /**
  * Show Tidelotl for this frame in the graphics layer `g`. Returns where its
  * head and pearl are in that layer, or false when the layer is not in a

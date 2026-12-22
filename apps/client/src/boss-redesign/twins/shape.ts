@@ -41,20 +41,20 @@ const BELLS: Record<Pre, BellShape> = {
     round: 2.25,
     lobes: 11,
     scallop: 8,
-    swell: 0.085,
-    hem: -25,
+    swell: 0.13,
+    hem: -26,
     drape: (u) => Math.sin((u * Math.PI) / 2) ** 0.75,
   },
   ck: {
-    wide: 40,
-    waist: -15,
-    crown: 36,
-    round: 1.72,
+    wide: 41,
+    waist: -14,
+    crown: 34,
+    round: 2,
     lobes: 9,
-    scallop: 11,
-    swell: 0.075,
-    hem: -29,
-    drape: (u) => u ** 1.25,
+    scallop: 10,
+    swell: 0.12,
+    hem: -28,
+    drape: (u) => Math.sin((u * Math.PI) / 2),
   },
 };
 export function bellOf(pre: Pre): Lathe {
@@ -71,7 +71,8 @@ export function bellOf(pre: Pre): Lathe {
     top: b.crown,
     bottom: b.hem,
     radius(y, around) {
-      const near = smooth(b.crown * 0.75, b.waist, y),
+      // Smooth over its crown, puffed out at its rim.
+      const near = smooth(b.crown * 0.7, b.hem + 6, y),
         u = Math.sin((lobeAt(around, b.lobes) * Math.PI) / 2);
       return dome(y) * (1 + near * b.swell * (u - 0.7));
     },
@@ -89,14 +90,17 @@ export function creaseAt(pre: Pre, { y }: Vec, around: number) {
 /** The second frill, under the bell's rim. */
 export function frillOf(pre: Pre): Lathe {
   const lobes = pre === "fz" ? 9 : 7,
-    low = pre === "fz" ? -36 : -40,
+    low = pre === "fz" ? -38 : -41,
     drape = BELLS[pre].drape;
   return {
     top: -10,
     bottom: low,
     radius: (y, around) =>
-      (25 + 5 * smooth(-12, low, y)) *
-      (1 + 0.13 * (Math.sin((lobeAt(around, lobes) * Math.PI) / 2) - 0.7)),
+      (24 + 11 * smooth(-16, low, y)) *
+      (1 +
+        0.24 *
+          smooth(-14, low, y) *
+          (Math.sin((lobeAt(around, lobes) * Math.PI) / 2) - 0.7)),
     hem: (around) => low + 8 * (1 - drape(lobeAt(around, lobes))),
   };
 }
@@ -125,3 +129,16 @@ export function onFace(
 /** How far the face slides across, turned this much from a view's own angle. */
 export const slideOf = (view: number, yaw: number) =>
   36 * (Math.sin(yaw) - Math.sin(view * 45 * DEG));
+/** The bell's outline as we see it, for what is painted within it. */
+export function bellPath(pre: Pre, inset = 1.5) {
+  const { top, bottom, radius } = bellOf(pre),
+    path = new Path2D();
+  for (const side of [1, -1])
+    for (let i = 0; i <= 24; i++) {
+      const t = side > 0 ? i / 24 : 1 - i / 24,
+        y = top - inset - (top - bottom - 7) * t;
+      path.lineTo(side * Math.max(0, radius(y, 1.5) - inset), -y + 1);
+    }
+  path.closePath();
+  return path;
+}

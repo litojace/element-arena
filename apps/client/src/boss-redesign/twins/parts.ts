@@ -18,8 +18,11 @@ function mooded(
 ) {
   const turned = q.turned ?? 1,
     phase = q.phase ?? 1;
-  if (phase > 1 && turned < 0.99) lay(CHAPTERS[phase - 2], 1, "Was");
-  lay(chapterOf(q), phase > 1 ? turned : 1, "");
+  const now = chapterOf(q),
+    was = CHAPTERS[Math.max(0, phase - 2)],
+    turning = turned < 0.99 && was.mood !== now.mood;
+  if (turning) lay(was, 1, "Was");
+  lay(now, turning ? turned : 1, "");
 }
 
 /** Its tentacles, back to front: where round the rim, which, and how it leans. */

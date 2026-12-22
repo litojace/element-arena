@@ -17,8 +17,8 @@ export interface Glass {
   /** How solid its middle is. */
   solid: number;
 }
-export type Mood = "calm" | "charged" | "storm";
-export const MOODS: Mood[] = ["calm", "charged", "storm"];
+export type Mood = "calm" | "storm";
+export const MOODS: Mood[] = ["calm", "storm"];
 
 export interface TwinColors extends EyeColors, MouthColors {
   glass: Record<Mood, Glass>;
@@ -29,8 +29,11 @@ export interface TwinColors extends EyeColors, MouthColors {
   blush: string;
   /** Its iris when it blazes. */
   blaze: EyeColors["iris"];
-  /** "#rrggbb" of its light. */
+  /** "#rrggbb" of its light, and of the lightning in its jelly. */
   glow: string;
+  spark: string;
+  /** Its jelly in the second chapter, as a tint over the calm one. */
+  charged: number;
 }
 
 export const COLORS: Record<"fz" | "ck", TwinColors> = {
@@ -43,14 +46,6 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         sheen: [255, 206, 178],
         edge: [255, 251, 226],
         solid: 0.86,
-      },
-      charged: {
-        deep: [214, 112, 18],
-        body: [255, 184, 58],
-        pale: [255, 232, 160],
-        sheen: [255, 186, 142],
-        edge: [255, 249, 214],
-        solid: 0.88,
       },
       storm: {
         deep: [168, 62, 14],
@@ -70,14 +65,6 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         edge: [255, 238, 170],
         solid: 0.9,
       },
-      charged: {
-        deep: [180, 80, 8],
-        body: [246, 148, 24],
-        pale: [255, 204, 76],
-        sheen: [255, 164, 80],
-        edge: [255, 236, 160],
-        solid: 0.9,
-      },
       storm: {
         deep: [136, 44, 8],
         body: [226, 106, 16],
@@ -87,10 +74,12 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         solid: 0.94,
       },
     },
-    line: { calm: "#a8620f", charged: "#94500c", storm: "#6d2a08" },
+    line: { calm: "#b9701a", storm: "#7a300a" },
     bolt: [255, 252, 226],
     blush: "#ff7f6a",
     glow: "#ffd660",
+    spark: "#ff8a10",
+    charged: 0xffdc9c,
     skin: ["#e08a1e", "#ffca58", "#fff0be"],
     iris: ["#5a2106", "#a8480c", "#f08a1c", "#ffd35c"],
     blaze: ["#d8480c", "#ff9a1c", "#ffe66a", "#fffbd8"],
@@ -112,14 +101,6 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         edge: [240, 252, 255],
         solid: 0.86,
       },
-      charged: {
-        deep: [34, 76, 194],
-        body: [82, 156, 248],
-        pale: [186, 226, 255],
-        sheen: [178, 150, 255],
-        edge: [236, 250, 255],
-        solid: 0.88,
-      },
       storm: {
         deep: [28, 34, 134],
         body: [62, 98, 222],
@@ -138,14 +119,6 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         edge: [206, 242, 255],
         solid: 0.9,
       },
-      charged: {
-        deep: [18, 52, 164],
-        body: [40, 112, 230],
-        pale: [106, 192, 255],
-        sheen: [122, 124, 246],
-        edge: [200, 238, 255],
-        solid: 0.9,
-      },
       storm: {
         deep: [16, 22, 104],
         body: [44, 66, 188],
@@ -155,10 +128,12 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         solid: 0.94,
       },
     },
-    line: { calm: "#234f9e", charged: "#1e3f92", storm: "#17205f" },
+    line: { calm: "#2c5cb0", storm: "#1a256c" },
     bolt: [236, 250, 255],
     blush: "#b48cf2",
     glow: "#78beff",
+    spark: "#2f74ff",
+    charged: 0xb4c6ff,
     skin: ["#2a60ce", "#6cb6fa", "#ceecff"],
     iris: ["#0c2a80", "#1c5ad0", "#3f9bf6", "#a8e6ff"],
     blaze: ["#3a5cf0", "#6cc4ff", "#cdf6ff", "#ffffff"],
