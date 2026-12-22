@@ -189,8 +189,8 @@ export const CHAPTER_6_OPENING: Comic = {
           sounds: [
             {
               text: "pff",
-              x: 52,
-              bottom: 31,
+              x: 44,
+              bottom: 30,
               tilt: -6,
               size: "soft",
               at: 3250,

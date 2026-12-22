@@ -184,7 +184,7 @@ export const CHAPTER_6_GROVE: Comic = {
           sounds: [
             {
               text: "pff",
-              x: 50,
+              x: 45,
               bottom: 36,
               tilt: -6,
               size: "soft",
