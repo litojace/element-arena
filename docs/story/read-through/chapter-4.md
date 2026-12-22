@@ -4,6 +4,10 @@
 > decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
 > that street slang goes. The languages session retells every line from the
 > English (`vietnamese.md` on `claude/story-languages`).
+>
+> **The agreed English is in [chapter-4-english.md](chapter-4-english.md), every
+> line.** The tables below are the first proposal, kept for the pictures and the
+> reasons.
 
 Read on 22 Dec 2026 from `claude/story-chapter-4` (3ffead7), its pictures in
 Vietnamese (`claude/story-ch4-pictures`, 6d8b6e6) and the script
@@ -150,17 +154,16 @@ somebody used to sit.
 
 After "Annoying. Wonderful.":
 
-| Who        | English                                                      | Tiếng Việt                                                          |
-| ---------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| your reply | Who's the gardener?                                          | Người làm vườn là ai?                                               |
-| your reply | What did you see in the tea?                                 | Bạn thấy gì trong ly trà vậy?                                       |
-| Mystowl    | …Zzz.                                                        | …Khò.                                                               |
-| your reply | You're not asleep.                                           | Bạn có ngủ đâu.                                                     |
-| Mystowl    | …If I told you now, you wouldn't listen. I've seen it.       | …Bây giờ mình nói thì bạn cũng không nghe đâu. Mình thấy trước rồi. |
-| Mystowl    | Go and ask that one why it hops away. That one, I can't see. | Đi hỏi đứa kia sao cứ nhảy đi hoài kìa. Cái đó mình hổng thấy được. |
+| Who        | English                                                                    | Tiếng Việt                                                          |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| your reply | Who's the gardener?                                                        | Người làm vườn là ai?                                               |
+| your reply | What did you see in the tea?                                               | Bạn thấy gì trong ly trà vậy?                                       |
+| Mystowl    | …Zzz.                                                                      | …Khò.                                                               |
+| your reply | You're not asleep.                                                         | Bạn có ngủ đâu.                                                     |
+| Mystowl    | …If I tell you, you'll do it wrong. I've seen it. **(changed: account 2)** | (retold from the English)                                           |
+| Mystowl    | Go and ask that one why it hops away. That one, I can't see.               | Đi hỏi đứa kia sao cứ nhảy đi hoài kìa. Cái đó mình hổng thấy được. |
 
-The finale answers this page word for word: "I didn't say." / "You wouldn't have
-listened." / "You're listening now."
+The finale answers this page: "I didn't say." / "You wouldn't have listened." / "You're listening now." The same thought, before and after.
 
 ### P4-9. The bridge: the promise kept
 
