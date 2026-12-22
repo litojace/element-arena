@@ -26,8 +26,9 @@ the Spire, Story stages in those rooms included.
   the footprint).
 
 It never slows, delays or moves anything: no camera, no timer, no input. The
-break between rounds and the results come in when they always did, and they
-cover the court, so in a duel the show plays behind them.
+break between rounds and the results come in when they always did, on the
+knockout itself: with upgrades to pick, the break dims the court and its cards
+cover the middle, and the results cover it whole.
 
 - **Low graphics:** fewer pieces (`rich` false).
 - **Reduce motion:** one held picture that fades in and out.
