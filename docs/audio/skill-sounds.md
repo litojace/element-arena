@@ -72,14 +72,14 @@ A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
 
 How it plays:
 
-| Job                                                                                                                 | File                             |
-| ------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                    | `skill-audio/skill-tracker.ts`   |
-| Which clips a skill plays, and how loud                                                                             | `skill-audio/kits/<champion>.ts` |
-| Your press heard once, others quieter, at most four beds (yours first, then the nearest)                            | `skill-audio/skill-audio.ts`     |
-| Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                            | `skill-audio/bed-voices.ts`      |
-| Decodes the match's champions behind the loading screen, lets the last match's go                                   | `skill-audio/sheet-library.ts`   |
-| The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md)) | `sounds/skills/`                 |
+| Job                                                                                                                   | File                             |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                      | `skill-audio/skill-tracker.ts`   |
+| Which clips a skill plays, and how loud                                                                               | `skill-audio/kits/<champion>.ts` |
+| Your press heard once, others quieter, at most four beds (yours first, one playing keeps its place, then the nearest) | `skill-audio/skill-audio.ts`     |
+| Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                              | `skill-audio/bed-voices.ts`      |
+| Decodes the match's champions behind the loading screen, lets the last match's go                                     | `skill-audio/sheet-library.ts`   |
+| The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md))   | `sounds/skills/`                 |
 
 The server and the snapshots are unchanged: everything needed was already
 sent. A bed starts only from the server's state, so a refused cast leaves
@@ -102,6 +102,55 @@ has no AAC decoder, so run it after a bake).
 `scripts/pvp-video/record.spec.ts` (the picture), `play-match.spec.ts` (the
 game's own audio code over it, and `timing.json`, the measurements) and
 `kit-clip.ts` (each skill with today's sound, then the new one).
+
+### The pilot, measured
+
+Measured in the sound the game's own `AudioManager` renders, against the
+snapshots, on 22 Dec (`timing.json` from `play-match.spec.ts`). Nobody has
+judged it by ear here, and it hasn't been played on a phone. Limits asked
+for: a sound within 50 ms of its event, a bed ended within 100 ms of its
+skill. Clips are scheduled at most 6 ms after their snapshot.
+
+#### Voltkit
+
+| Skill         | Sounds, seconds after the press                                                                       | Bed: starts, ends against its skill |
+| ------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Spark Dart    | dart 0.00                                                                                             | –                                   |
+| Static Lance  | lance 0.00; lance-hit 0.13                                                                            | –                                   |
+| Lightning Rod | rod-plant 0.00; rod-zap 0.00, 0.50, 1.00, 1.50, 2.00, 2.50, 3.00; rod-hum (bed) 0.00; rod-out 3.03    | +12 ms, -27 ms                      |
+| Static Glide  | glide-pop 0.00; glide-air (bed) 0.00; glide-fold 1.43                                                 | +10 ms, -28 ms                      |
+| Thunderstorm  | storm-call 0.00; storm-open 0.43; storm-roll (bed) 0.43; bolt 1.00, 1.67, 2.33, 2.97; storm-away 3.03 | +15 ms, -45 ms                      |
+
+#### Pyranda
+
+| Skill           | Sounds, seconds after the press                                                                                     | Bed: starts, ends against its skill |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Ember Lob       | lob 0.00                                                                                                            | –                                   |
+| Chestnut Mortar | mortar-launch 0.00; mortar-land 0.63                                                                                | –                                   |
+| Hot Coals       | coals-scatter 0.00; coals-glow (bed) 0.00; coals-pop 0.37, 0.87, 1.37, 1.87, 2.37, 2.87, 3.37, 3.87; coals-out 4.03 | +37 ms, -42 ms                      |
+| Ember Curtain   | curtain-rise 0.00; curtain-burn (bed) 0.00; curtain-eat 0.70, 1.33, 1.93; curtain-out 3.03                          | +10 ms, -33 ms                      |
+| Chestnut Storm  | storm-load 0.00; storm-volley 0.33; storm-blast 0.97, 1.10, 1.27, 1.40, 1.57; storm-embers 1.67                     | –                                   |
+
+#### Mossloth
+
+| Skill      | Sounds, seconds after the press                                                                                           | Bed: starts, ends against its skill |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Seed Spit  | spit 0.00                                                                                                                 | –                                   |
+| Seedling   | seed-plant 0.00; seed-grow 1.53, 3.03; seed-snap 3.83                                                                     | –                                   |
+| Sloth Time | time-slow 0.00; time-tick (bed) 0.00; time-pop 3.03                                                                       | +20 ms, -33 ms                      |
+| Lazy Swap  | swap-reach 0.00; swap-bloop 0.00                                                                                          | –                                   |
+| Overgrowth | garden-stir 0.00; garden-burst 0.33; garden-grow (bed) 0.33; garden-shoot 0.67, 1.17, 1.67, 2.17, 2.67; garden-roots 2.83 | +18 ms, +3 ms                       |
+
+In a real 2v2 round (29 s, all four fighters use their ultimate):
+
+- 493 sounds start; 21 of others' find no voice: basics, a few curtain
+  hits, swap bursts and single pulses or ends. Yours always play.
+  Others' skills may use 12 voices, their basics 9, yours 14.
+- Peak −3.2 dBFS, nothing clipped (today's sound: −3.7). Its loudest 50 ms
+  is 0.6 dB under today's, its median 2.5 dB over: the beds.
+- The three champions' sounds take 7.3 MB decoded. A fight of four
+  different champions is about 10 MB, by these three's average.
+- Download: 578 KB for three, so about 3.5 MB for all 18.
 
 ## Loudness, measured
 
