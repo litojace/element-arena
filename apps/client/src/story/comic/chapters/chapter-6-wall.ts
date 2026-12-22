@@ -139,6 +139,7 @@ export const CHAPTER_6_WALL: Comic = {
             {
               who: "cindrake",
               line: "story.ch6.canyon.sayThat",
+              voice: "shout",
               left: 3,
               right: 66,
               top: 4,
@@ -147,6 +148,7 @@ export const CHAPTER_6_WALL: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.canyon.noThankYou",
+              voice: "shout",
               left: 68,
               right: 4,
               top: 2,

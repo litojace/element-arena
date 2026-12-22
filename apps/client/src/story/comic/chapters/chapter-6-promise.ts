@@ -210,6 +210,7 @@ export const CHAPTER_6_PROMISE: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.festival.dontLetThem",
+              voice: "whisper",
               left: 60,
               right: 4,
               top: 26,

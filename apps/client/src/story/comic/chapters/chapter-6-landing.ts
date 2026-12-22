@@ -360,6 +360,7 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.landing.didntGoOut",
+              voice: "whisper",
               left: 62,
               right: 3,
               top: 14,
@@ -664,6 +665,7 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.landing.neitherWillTheOwl",
+              voice: "speech",
               left: 49,
               right: 2,
               top: 4,
@@ -822,6 +824,7 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.landing.whereYouStarted",
+              voice: "whisper",
               left: 48,
               right: 1,
               top: 5,

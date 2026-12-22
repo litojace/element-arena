@@ -291,6 +291,7 @@ export const CHAPTER_6_OPENING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.opening.youCant",
+              voice: "shout",
               left: 22,
               right: 6,
               top: 3,
@@ -575,6 +576,7 @@ export const CHAPTER_6_OPENING: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.opening.inAdvance",
+              voice: "small",
               left: 56,
               right: 3,
               top: 5,

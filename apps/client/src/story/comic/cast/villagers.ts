@@ -5,6 +5,7 @@
 import type { PetColors } from "../../../../../../packages/shared/src/pets";
 import type { Carried } from "./carried";
 import type { Guest } from "./guest";
+import { petFace } from "./pet-face";
 
 /**
  * A villager who wears the look `skin` (packages/shared pets.ts), with what
@@ -20,6 +21,7 @@ export const villager = (
 ): Guest => ({
   name,
   element,
+  face: petFace(skin),
   pictures: carries.map(({ picture }) => picture),
   carries,
   prepare: async () =>

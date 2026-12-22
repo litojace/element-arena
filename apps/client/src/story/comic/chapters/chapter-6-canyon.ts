@@ -164,6 +164,7 @@ export const CHAPTER_6_CANYON: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.canyon.twelve",
+              voice: "small",
               left: 4,
               right: 50,
               top: 7,

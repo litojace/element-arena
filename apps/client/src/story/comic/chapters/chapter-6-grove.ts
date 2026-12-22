@@ -128,6 +128,7 @@ export const CHAPTER_6_GROVE: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.square.onlyFortySix",
+              voice: "small",
               left: 3,
               right: 43,
               top: 24,

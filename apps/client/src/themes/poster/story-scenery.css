@@ -470,7 +470,7 @@
 }
 
 /* Words lettered on a thing, ink on its own paper, filling their box
-   (comic-bubbles.ts fitLettering sizes them). */
+   (comic-lettering.ts fitLettering sizes them). */
 :root[data-ui="poster"] .story-comic .sc-prop-art {
   display: block;
   width: 100%;
