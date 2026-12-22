@@ -3,6 +3,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeOut, hash, mix, span } from "../fx-timing";
 import {
+  contactShadow,
   cutStar,
   disc,
   softPool,
@@ -16,7 +17,7 @@ import type { DrawnVictory } from "./victory";
 
 /**
  * Disco (Party's dear finale): a dance floor of glass tiles lights up under
- * the winner row by row, a mirror ball comes down on its chain at the left
+ * the winner row by row, a mirror ball comes down on its chain at the right
  * shoulder and turns, and four coloured spots sweep the tiles.
  *
  * Seconds: the floor out by 0.4, the ball down at 0.5, the spots cross at
@@ -29,14 +30,17 @@ const LIGHTS = [0xff4fb8, 0x35c9ff, 0xffd23f, 0x6ee06a];
 /** Tiles across and deep, and the floor's corners. */
 const COLS = 7;
 const ROWS = 4;
-const BALL = { x: -90, y: -76, r: 22 };
+const BALL = { x: 92, y: -76, r: 22 };
 /** Where its chain goes out of the light. */
 const DARK = -124;
 
-/** The dance floor seen as the court is: far edge shorter than the near. */
+/**
+ * The dance floor seen as the court is: far edge shorter than the near, the
+ * winner in its middle.
+ */
 function floorAt(u: number, v: number, flat: number): Pt {
-  const half = mix(98, 126, v);
-  return { x: (u * 2 - 1) * half, y: mix(-34, 60, v) * flat + 5 };
+  const half = mix(96, 122, v);
+  return { x: (u * 2 - 1) * half, y: mix(-47, 47, v) * flat + 3 };
 }
 /** Where a spot of light is on the floor, 0 to 1 across and deep. */
 const spotAt = (i: number, t: number) => {
@@ -286,6 +290,13 @@ export const DISCO: DrawnVictory = {
       plain ? 3 : 8,
     );
     danceFloor(under, s, t, flat, plain);
+    // The floor hides the court's shadow under the winner: this is theirs on it.
+    contactShadow(
+      under,
+      s,
+      { x: 0, y: 3, w: 46 },
+      easeOut(span(t, 0, 0.3)) * (1 - smoothstep(2.6, 2.94, t)),
+    );
     if (!plain) beams(under, s, t, flat);
     mirrorBall(under, s, t, plain);
   },
