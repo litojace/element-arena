@@ -59,6 +59,8 @@ interface Show {
   /** How many of its notes have sounded. */
   played: number;
   endsAt: number;
+  /** What to say when it ends, to those who were near. */
+  bravo?: string;
 }
 
 /** Seconds, on the page's clock: a slow frame never slows the music. */
@@ -180,17 +182,22 @@ export function createFountainNotes(o: FountainNotesOptions) {
     if (loudness() < 0.3) return;
     // The Plaza's song steps back for it.
     o.audio.holdMusic(true);
+    show.bravo = bravo(crew);
+  }
+  /** Said once the show is over: who played it, or that you did alone. */
+  function bravo(crew: number[]) {
+    if (crew.length === 1 && crew[0] === o.me().id)
+      return t("storynotes.whole.solo");
     const names = crew
       .filter((id) => !o.blocked(id))
       .flatMap((id) => o.walker(id)?.name ?? []);
-    o.toast(
-      crew.length > 1 && names.length
-        ? t("storynotes.whole", { names: names.join(", ") })
-        : t("storynotes.whole.solo"),
-    );
+    return names.length
+      ? t("storynotes.whole", { names: names.join(", ") })
+      : undefined;
   }
   function endShow() {
     if (show?.whole) o.audio.holdMusic(false);
+    if (show?.bravo && o.onScreen()) o.toast(show.bravo);
     show = null;
   }
 
@@ -281,7 +288,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
     },
     close() {
       o.socket.off("plaza-note", onNote);
-      endShow();
+      if (show?.whole) o.audio.holdMusic(false);
+      show = null;
       closeBar();
     },
     /** For the tests: what rings now, and whether the fountain answers. */

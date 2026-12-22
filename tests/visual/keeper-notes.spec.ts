@@ -141,9 +141,17 @@ for (const size of SIZES)
       await expect
         .poll(async () => (await notes(page)).show)
         .toMatchObject({ whole: true });
-      await expect(page.locator("body")).toContainText("Nova");
       await page.waitForTimeout(1500);
       await snap(page, info, `notes-show-${label(size)}`);
+      // Once it is over, who played it, clear of the keys.
+      const bravo = page.locator("#toast", { hasText: "Nova" });
+      await expect(bravo).toBeVisible({ timeout: 30_000 });
+      await settle(page);
+      const said = (await bravo.boundingBox())!;
+      expect(
+        said.y >= row.y + row.height || said.y + said.height <= row.y,
+      ).toBe(true);
+      await snap(page, info, `notes-bravo-${label(size)}`);
       // Walking off puts the keys away.
       await page.evaluate(() => {
         const w = window as any,
@@ -187,6 +195,10 @@ test("Reduce motion: the show lights the marks, nothing leaps", async ({
       .toMatchObject({ whole: true });
     await page.waitForTimeout(1200);
     await snap(page, info, `notes-show-calm-${label(size)}`);
+    // Her solo is hers: an onlooker is told who, not "on your own".
+    await expect(page.locator("body")).toContainText("Bravo, Nova!", {
+      timeout: 30_000,
+    });
     expect(errors).toEqual([]);
   } finally {
     await context.close();
