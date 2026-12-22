@@ -403,26 +403,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       }
       return true;
     }
-    case "festival-entrance": {
-      // Firecrackers pop in a ring round the fighter, each a small flash
-      // with sparks; red paper scraps flutter down and a little smoke
-      // drifts off low at either side, clear of the face.
-      // Five pops of six particles and two puffs: 32, with the Epic
-      // flourish's 13 inside the entrance budget.
-      const spots = [[-42, -8], [42, -8], [-46, -44], [46, -44], [0, -82]] as const;
-      spots.forEach(([dx, dy], k) => {
-        const px = x + dx * sc,
-          py = y + dy * sc;
-        emit({ x: px, y: py, vx: 0, vy: 0, life: 0.3, size: 4 * sc, color: k % 2 ? 0xffd65b : 0xff4f4f, shape: "shock" });
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * TAU + k + 0.4;
-          emit({ x: px, y: py, vx: Math.cos(a) * rnd(110, 170), vy: Math.sin(a) * rnd(110, 170), life: 0.35, size: 4 * sc, color: i % 2 ? 0xffd65b : 0xff6a3a, shape: "spark" });
-        }
-        emit({ x: px, y: py, vx: rnd(-40, 40), vy: rnd(-90, -30), life: rnd(0.9, 1.3), size: 2.6 * sc, color: 0xd8262a, shape: "confetti", spin: rnd(-10, 10), glow: false });
-      });
-      burst(2, (i) => ({ x: x + (i % 2 ? 1 : -1) * rnd(40, 52) * sc, y: y + 2 * sc, vx: (i % 2 ? 1 : -1) * rnd(30, 60), vy: rnd(-30, -10), life: rnd(0.6, 0.8), size: 2.6 * sc, color: 0xd9d4cc, shape: "puff", grow: 1.3, fadeIn: 0.2, glow: false }));
-      return true;
-    }
     case "garden-entrance": {
       // A flower opens round the fighter's feet: two rings of big petals
       // spread out from under it and settle, a green ring of leaves lies
@@ -489,18 +469,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       burst(8, (i) => ({ x: x + (i - 3.5) * 9 * sc, y: y + 2 * sc, vx: (i - 3.5) * 16, vy: rnd(-70, -30), life: rnd(0.7, 1.1), size: 3 * sc, color: 0xffffff, shape: "bubble" }));
       floorShock(emit, x, y, sc, { life: 0.6, size: 13 * sc, color: 0xffffff });
       return true;
-    case "steamworks-entrance":
-      // A valve opens: steam billows up and out, cogs spin off, sparks
-      // fly and a brass ring rolls out over the ground.
-      // The steam leaves to either side, so the face stays clear.
-      burst(12, (i) => ({ x: x + (i % 2 ? 1 : -1) * rnd(34, 46) * sc, y: y - rnd(-2, 12) * sc, vx: (i % 2 ? 1 : -1) * rnd(80, 150), vy: rnd(-70, -20), life: rnd(0.7, 1), size: rnd(3.4, 5) * sc, color: i % 3 ? 0xf4f1e6 : 0xd8d2c0, shape: "puff", grow: 1.5, drag: 1.4, fadeIn: 0.15, glow: false }));
-      burst(10, (i) => {
-        const a = (i / 10) * TAU;
-        return { y: y - 18 * sc, vx: Math.cos(a) * 150, vy: Math.sin(a) * 110 - 40, life: 0.8, size: 3.4 * sc, color: i % 2 ? 0xe0a23a : 0xffe6a6, shape: "coin", spin: i % 2 ? 9 : -9 };
-      });
-      burst(8, () => ({ y: y - 10 * sc, vx: rnd(-170, 170), vy: rnd(-200, -60), life: rnd(0.4, 0.7), size: 2.4 * sc, color: 0xffe6a6, shape: "spark" }));
-      floorShock(emit, x, y, sc, { life: 0.55, size: 12 * sc, color: 0xe0a23a });
-      return true;
     case "bubble-entrance":
       // A big soap bubble bursts round the fighter: its skin flashes as two
       // rings, small bubbles scatter up and away and droplets fall.
@@ -511,17 +479,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
         return { x: x + Math.cos(a) * 26 * sc, y: y - 28 * sc + Math.sin(a) * 26 * sc, vx: Math.cos(a) * rnd(40, 90), vy: Math.sin(a) * rnd(30, 70) - 50, life: rnd(0.8, 1.3), size: rnd(2.4, 4.6) * sc, color: [0xffffff, 0xcff6ff, 0xffc8f0][i % 3], shape: "bubble" };
       });
       burst(10, () => ({ x: x + rnd(-24, 24) * sc, y: y - rnd(20, 50) * sc, vx: rnd(-30, 30), vy: rnd(20, 80), life: rnd(0.4, 0.7), size: 1.8 * sc, color: 0xcff6ff, shape: "dot" }));
-      return true;
-    case "portal-entrance":
-      // A portal swirls open on the ground and the fighter steps out: rings
-      // close in, sparks spiral out of its mouth, and a column of its light
-      // stands for a moment.
-      for (let k = 0; k < 3; k++) floorShock(emit, x, y, sc, { life: 0.45 + k * 0.15, size: (16 - k * 4) * sc, color: k % 2 ? 0x4de8d8 : 0x9a5cff });
-      emit({ x, y, vx: 0, vy: 0, life: 0.7, size: 12 * sc, color: 0x9a5cff, shape: "beam" });
-      burst(18, (i) => {
-        const a = (i / 18) * TAU;
-        return { x: x + Math.cos(a) * 30 * sc, y: y + Math.sin(a) * 10 * sc, vx: -Math.sin(a) * 150 + Math.cos(a) * 40, vy: (Math.cos(a) * 150 + Math.sin(a) * 40) * 0.35 - 90, life: rnd(0.5, 0.8), size: (i % 3 ? 2.6 : 3.6) * sc, color: [0x9a5cff, 0x4de8d8, 0xf0e6ff][i % 3], shape: i % 3 ? "spark" : "star", drag: 1.2 };
-      });
       return true;
     case "smoke-entrance":
       // A smoke bomb: a flash at the feet, a ring of smoke rolls out low
@@ -548,9 +505,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
           a = -Math.PI / 2 + side * (0.35 + (i >> 1) * 0.13);
         emit({ x: x + side * 14 * sc, y: y - 8 * sc, vx: Math.cos(a) * rnd(120, 170), vy: Math.sin(a) * rnd(150, 210), life: rnd(0.8, 1.05), size: (i % 3 ? 2.6 : 3.6) * sc, color: RAINBOW[i % 6], shape: "star", drag: 1.6, spin: side * 3 });
       }
-      return true;
-    case "winter-entrance":
-      burst(34, () => ({ x: x + rnd(-50, 50) * sc, y: y - rnd(10, 70) * sc, vx: rnd(-60, 60), vy: rnd(10, 60), life: rnd(0.8, 1.3), size: rnd(2, 3.5) * sc, color: 0xffffff, shape: "flake" }));
       return true;
   }
   return false;

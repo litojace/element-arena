@@ -66,6 +66,10 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it |
 | Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float     |
 | Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                |
+| Portal (`portal-entrance`)                       | entrance | an upright door of light screws open beside you                    |
+| Firecracker (`festival-entrance`)                | entrance | red cracker strings on bamboo poles pop from the bottom up         |
+| Flurry (`winter-entrance`)                       | entrance | a whirl of snow spins down into a drift round your feet            |
+| Wind-up (`steamworks-entrance`)                  | entrance | a toy key winds two brass cogs, click by click, till steam blows   |
 | Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails               |
 | Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                  |
 | Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool       |

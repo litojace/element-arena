@@ -44,9 +44,13 @@ const PAPER = {
   deep: 0x97a0b1,
   line: 0x7fb4e8,
 };
-/** Half the sea's width on the floor; the line it stands on, behind the feet. */
+/**
+ * Half the sea's width on the floor; the line the swell and boat stand on,
+ * behind the feet; the middle of the water on the floor round them.
+ */
 const WIDE = 112,
-  BACK = -20;
+  BACK = -14,
+  POOL = -6;
 
 /** How high the swell stands in its middle at `t`. */
 const swell = (t: number) =>
@@ -274,7 +278,7 @@ function wash(g: G, s: Stage, t: number, flat: number, plain: boolean) {
             1.7 * Math.sin(turn * 8 - t * 2);
         return s.at({
           x: Math.cos(turn) * r,
-          y: BACK + 14 + Math.sin(turn) * r * flat * 0.62,
+          y: POOL + Math.sin(turn) * r * flat * 0.62,
         });
       });
   g.fillStyle(SEA.ink, 0.32 * a).fillPoints(edge(1.04), true);
