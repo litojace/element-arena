@@ -1257,6 +1257,7 @@ export function creatureLayers(
     prefix,
     mood,
     eye,
+    brow,
     solid: !!art?.solid,
     skin: look?.skin ?? null,
     replaced: art?.replaces ?? [],

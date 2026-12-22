@@ -100,8 +100,23 @@ ms), on a machine that draws on its CPU, so only the two beside each other mean 
 No cost shows above the noise: one cast's own rounds differ by 6 to 20%. Not measured on a
 real phone.
 
+The same four with everyone in Goldmend at Stage III, the skin that draws the most
+(`-g "cost goldmend"`):
+
+| Fight                | Today | New   | Change | Draw calls, today → new |
+| -------------------- | ----- | ----- | ------ | ----------------------- |
+| Frostbite Lake, duel | 99.0  | 93.3  | −5.8%  | 17.0 → 16.9             |
+| Frostbite Lake, 2v2  | 117.4 | 119.1 | +1.5%  | 15.6 → 16.0             |
+| Lantern Yard, duel   | 103.2 | 101.9 | −1.2%  | 10.8 → 10.9             |
+| Lantern Yard, 2v2    | 113.7 | 109.4 | −3.8%  | 11.4 → 11.2             |
+
+Level with today: one cast's own rounds differ by 2 to 34%.
+
 ### Skins on the new bodies: what is shared
 
+- A champion that draws eyes of its own (Duskveil, Shadopus) adds the fighting brow itself,
+  `ctx.brow` in the mood "focus"; `ctx.eye` has it already
+  (`tests/unit/redesign-moods.test.ts`).
 - A hat's place follows the new skull: `head-shape.ts` (measured,
   `measure-heads.ts --redesign`) and `headSeat` (`skins/head-seat.ts`).
 - The mallet's emblem follows `propHead`.

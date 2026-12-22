@@ -23,6 +23,8 @@ export interface RedesignContext {
   mood: Mood;
   /** An eye in the champion's own style, centered on (x, 93). */
   eye: (x: number, ring: string, w: number, h: number) => string;
+  /** The brow of a fighting face (mood "focus"): `eye` draws its own. */
+  brow: (x: number, w: number, h: number, ink?: string) => string;
   /** The skin draws a see-through champion solid (SkinArt.solid). */
   solid: boolean;
   /** The skin worn, for a mark the skin has a version of its own of. */
