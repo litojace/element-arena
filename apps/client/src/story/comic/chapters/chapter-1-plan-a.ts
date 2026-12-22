@@ -236,7 +236,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
           props: [
             {
               picture: "square-pillar",
-              spot: { x: 70, bottom: 15, height: 50 },
+              spot: { x: 61, bottom: 15, height: 50 },
               motion: { kind: "shiver", at: 1800 },
             },
           ],
@@ -247,7 +247,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               facing: "right",
               light: 0.6,
               beats: [{ at: 1540, pose: "basic" }],
-              spot: { x: 57, bottom: 13, height: 40 },
+              spot: { x: 48, bottom: 13, height: 40 },
             },
             {
               who: "wombolder",
@@ -261,7 +261,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
           sounds: [
             {
               text: "BONK!",
-              x: 78,
+              x: 75,
               bottom: 34,
               tilt: -7,
               size: "loud",
@@ -303,18 +303,18 @@ export const CHAPTER_1_PLAN_A: Comic = {
           props: [
             {
               picture: "square-pillar",
-              spot: { x: 70, bottom: 15, height: 50 },
+              spot: { x: 61, bottom: 15, height: 50 },
             },
             {
               picture: "rubble-heap",
-              spot: { x: 57, bottom: 8, height: 17 },
+              spot: { x: 48, bottom: 8, height: 17 },
               at: 2850,
               over: 260,
             },
             {
               // Down past the houses, and on the ground in a heap of dust.
               picture: "rubble-fall",
-              spot: { x: 58, bottom: 16, height: 46 },
+              spot: { x: 49, bottom: 16, height: 46 },
               at: 2300,
               over: 120,
               until: 3150,
@@ -329,7 +329,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
           puffs: [
             {
               of: "dust",
-              x: 50,
+              x: 41,
               bottom: 10,
               size: 24,
               at: 2900,
@@ -338,7 +338,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
             },
             {
               of: "dust",
-              x: 64,
+              x: 55,
               bottom: 11,
               size: 22,
               at: 3000,

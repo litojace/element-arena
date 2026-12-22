@@ -178,7 +178,7 @@ export const CHAPTER_1_ACORN: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 62, bottom: 10, height: 42 },
+              spot: { x: 62, bottom: 17, height: 42 },
             },
             {
               who: "acorn",
@@ -186,7 +186,7 @@ export const CHAPTER_1_ACORN: Comic = {
               mood: "happy",
               facing: "right",
               has: { picture: "acorn-card", x: 0, up: 98, width: 74, tilt: 3 },
-              spot: { x: 38, bottom: 8, height: 28 },
+              spot: { x: 38, bottom: 16, height: 28 },
             },
           ],
           bubbles: [
@@ -239,7 +239,7 @@ export const CHAPTER_1_ACORN: Comic = {
               tag: true,
               facing: "right",
               walkIn: { from: -14, ms: 900 },
-              spot: { x: 27, bottom: 13, height: 37 },
+              spot: { x: 27, bottom: 15, height: 37 },
             },
           ],
           sounds: [

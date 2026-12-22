@@ -37,14 +37,14 @@ export const CHAPTER_1_KNOCK: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              spot: { x: 25, bottom: 13, height: 38 },
+              spot: { x: 27, bottom: 13, height: 38 },
             },
             {
               who: "you",
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 11, bottom: 15, height: 33 },
+              spot: { x: 13.5, bottom: 15, height: 33 },
             },
           ],
           bubbles: [
@@ -86,7 +86,7 @@ export const CHAPTER_1_KNOCK: Comic = {
               who: "prickle",
               pose: "idle",
               facing: "left",
-              spot: { x: 66, bottom: 15, height: 34 },
+              spot: { x: 64, bottom: 15, height: 34 },
             },
             {
               who: "terradon",
@@ -111,7 +111,7 @@ export const CHAPTER_1_KNOCK: Comic = {
               pose: "idle",
               tag: true,
               facing: "left",
-              spot: { x: 85, bottom: 15, height: 33 },
+              spot: { x: 82, bottom: 16, height: 33 },
             },
           ],
           bubbles: [

@@ -58,7 +58,7 @@ export const CHAPTER_1_KNOCK_WON: Comic = {
               facing: "left",
               mood: "happy",
               moods: [{ at: 3300, mood: "normal" }],
-              spot: { x: 87, bottom: 14, height: 34 },
+              spot: { x: 72, bottom: 14, height: 34 },
             },
             {
               who: "you",

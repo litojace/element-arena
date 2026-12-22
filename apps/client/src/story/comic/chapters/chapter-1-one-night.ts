@@ -219,7 +219,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 14, bottom: 15, height: 34 },
+              spot: { x: 14, bottom: 15.5, height: 34 },
             },
           ],
           bubbles: [
@@ -248,14 +248,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             { at: 3050, cue: "snort", volume: 0.5 },
           ],
           camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 1, zoom: 1.06 },
+            from: { x: 0, y: 3, zoom: 1.07 },
+            to: { x: 0, y: 4, zoom: 1.09 },
             ms: 4600,
           },
           props: [
             {
               picture: "camp-whistle",
-              spot: { x: 50, bottom: 17.2, height: 7.5 },
+              spot: { x: 50, bottom: 22.2, height: 7.5 },
               front: true,
             },
           ],
@@ -264,7 +264,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "cocoa",
               pose: "idle",
               mood: "happy",
-              spot: { x: 50, bottom: 14, height: 25 },
+              spot: { x: 50, bottom: 19, height: 25 },
             },
             {
               who: "wombolder",
@@ -274,7 +274,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
                 { at: 900, pose: "basic" },
                 { at: 3000, pose: "basic" },
               ],
-              spot: { x: 63, bottom: 13, height: 35 },
+              spot: { x: 63, bottom: 18, height: 35 },
             },
             {
               who: "you",
@@ -285,7 +285,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
                 { at: 1300, pose: "basic" },
                 { at: 3300, pose: "basic" },
               ],
-              spot: { x: 37, bottom: 13, height: 33 },
+              spot: { x: 37, bottom: 18, height: 33 },
             },
             {
               who: "cragmuff",
@@ -294,7 +294,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               light: 0.6,
               mood: "happy",
               beats: [{ at: 2100, pose: "basic" }],
-              spot: { x: 85, bottom: 12, height: 46 },
+              spot: { x: 83, bottom: 17, height: 46 },
             },
             {
               who: "pangrove",
@@ -302,7 +302,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               facing: "right",
               mood: "happy",
               crest: { lean: 0.4 },
-              spot: { x: 13, bottom: 14, height: 34 },
+              spot: { x: 13, bottom: 19, height: 34 },
             },
           ],
           caption: "story.ch1.oneNight.everybody",
@@ -482,7 +482,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 28, bottom: 14, height: 36 },
+              spot: { x: 28, bottom: 15, height: 36 },
             },
             {
               who: "terradon",
@@ -587,7 +587,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               pose: "idle",
               tag: true,
               facing: "left",
-              spot: { x: 30, bottom: 16, height: 37 },
+              spot: { x: 30, bottom: 16.5, height: 37 },
             },
           ],
           bubbles: [

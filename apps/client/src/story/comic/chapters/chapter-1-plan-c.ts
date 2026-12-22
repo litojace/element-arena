@@ -200,7 +200,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               tag: true,
               mood: "dizzy",
               moods: [{ at: 1800, mood: "normal" }],
-              spot: { x: 22, bottom: 14, height: 31 },
+              spot: { x: 22, bottom: 16, height: 31 },
             },
             {
               who: "wombolder",

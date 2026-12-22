@@ -79,7 +79,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 26, bottom: 15, height: 34 },
+              spot: { x: 26, bottom: 15.5, height: 34 },
             },
             {
               who: "terradon",
@@ -294,8 +294,8 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               who: "you",
               pose: "idle",
               tag: true,
-              facing: "left",
-              spot: { x: 84, bottom: 14, height: 34 },
+              facing: "right",
+              spot: { x: 14, bottom: 15.5, height: 34 },
             },
           ],
           sounds: [

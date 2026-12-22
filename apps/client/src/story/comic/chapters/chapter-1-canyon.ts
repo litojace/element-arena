@@ -55,7 +55,7 @@ export const CHAPTER_1_CANYON: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 15, bottom: 15, height: 36 },
+              spot: { x: 15, bottom: 16, height: 36 },
             },
           ],
           bubbles: [
@@ -129,7 +129,7 @@ export const CHAPTER_1_CANYON: Comic = {
               tag: true,
               facing: "right",
               moods: [{ at: 2600, mood: "focus" }],
-              spot: { x: 28, bottom: 16, height: 37 },
+              spot: { x: 28, bottom: 16.5, height: 37 },
             },
           ],
           bubbles: [

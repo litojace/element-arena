@@ -103,7 +103,7 @@ export const CHAPTER_1_COACH: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 13, bottom: 14, height: 33 },
+              spot: { x: 13, bottom: 15, height: 33 },
             },
             {
               who: "pyranda",
