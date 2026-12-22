@@ -261,7 +261,6 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.whoHolds": "でも、ひもは誰が持つの？",
   "story.ch6.festival.allOfUs":
     "わたしたちだよ、みんなでね。行っておいで、勇気を出して。",
-  "story.ch6.festival.next": "第7章 · ふたつの心臓、ひとつの嵐 · 近日公開",
   "story.keeper.flickering": "{title} · ゆらめき中",
   "story.line.c6Delivery": "Pyranda：特急便です！ごめんね！",
   "story.line.c6Lit": "Cindrake：かがり火？もう点いてる。当然。",

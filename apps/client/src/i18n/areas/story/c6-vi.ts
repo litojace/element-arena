@@ -260,8 +260,6 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.whoHolds": "Nhưng ai sẽ giữ dây?",
   "story.ch6.festival.allOfUs":
     "Cả làng giữ. Tất cả luôn. Đi đi con, gan dạ lên.",
-  "story.ch6.festival.next":
-    "Chương 7 · Hai Trái Tim, Một Cơn Bão · Sắp ra mắt",
   "story.keeper.flickering": "{title} · CHẬP CHỜN",
   "story.line.c6Delivery": "Pyranda: Giao hàng tận nơi! Xin lỗi nha!",
   "story.line.c6Lit": "Cindrake: Lư lửa hả? Thắp rồi. Dĩ nhiên.",

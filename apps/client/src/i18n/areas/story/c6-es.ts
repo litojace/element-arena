@@ -260,8 +260,6 @@ const lines: Lines<typeof storyC6> = {
     "¡Hay problemas al norte! Adelántense. ¡Yo voy detrás!",
   "story.ch6.festival.whoHolds": "¿Pero quién va a sujetar la cuerda?",
   "story.ch6.festival.allOfUs": "Nosotros. Todos. Ve a ser valiente, mi vida.",
-  "story.ch6.festival.next":
-    "Capítulo 7 · Dos corazones, una tormenta · Muy pronto",
   "story.keeper.flickering": "{title} · PARPADEA",
   "story.line.c6Delivery": "Pyranda: ¡Entrega especial! ¡Perdón!",
   "story.line.c6Lit": "Cindrake: ¿El brasero? Encendido. Obvio.",

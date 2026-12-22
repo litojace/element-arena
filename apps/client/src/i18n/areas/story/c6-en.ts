@@ -274,7 +274,6 @@ export const storyC6 = {
     "Trouble up north! Go on ahead. We'll catch up!",
   "story.ch6.festival.whoHolds": "But who'll hold the string?",
   "story.ch6.festival.allOfUs": "We will. All of us. Go be brave, little one.",
-  "story.ch6.festival.next": "Chapter 7 · Two Hearts, One Storm · Coming soon",
   // The Keeper's phase, "A Place to Land": its bar's title, and the lines the
   // room sends (packages/shared/src/story/lines/c6.ts).
   "story.keeper.flickering": "{title} · FLICKERING",

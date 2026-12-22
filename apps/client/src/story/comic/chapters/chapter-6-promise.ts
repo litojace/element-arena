@@ -5,6 +5,7 @@
  * sky to the north starts an argument.
  */
 import { KEEPER_NOTES } from "../cues/notes";
+import { nextChapterPage } from "../comic-caption";
 import type { Comic } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import { looksUp, wish } from "./chapter-6-night";
@@ -428,32 +429,25 @@ export const CHAPTER_6_PROMISE: Comic = {
         },
       ],
     },
-    {
-      // What comes next: chapter 7's Keepers, only their shape.
-      id: "next",
-      panels: [
+    // What comes next: chapter 7's Keepers, only their shape.
+    nextChapterPage(7, {
+      backdrop: "close",
+      element: "electric",
+      width: 1,
+      ms: 2500,
+      cues: [{ at: 200, cue: "grumble", volume: 0.6 }],
+      camera: {
+        from: { x: 0, y: 0, zoom: 1.02 },
+        to: { x: 0, y: 0, zoom: 1.08 },
+        ms: 2500,
+      },
+      props: [
         {
-          backdrop: "close",
-          element: "electric",
-          width: 1,
-          ms: 2500,
-          cues: [{ at: 200, cue: "grumble", volume: 0.6 }],
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 2500,
-          },
-          props: [
-            {
-              picture: "storm-twins-shape",
-              spot: { x: 50, bottom: 5, height: 76 },
-            },
-          ],
-          actors: [],
-          caption: "story.ch6.festival.next",
-          captionAt: 500,
+          picture: "storm-twins-shape",
+          spot: { x: 50, bottom: 5, height: 76 },
         },
       ],
-    },
+      actors: [],
+    }),
   ],
 };

@@ -251,7 +251,6 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.whoHolds": "그런데 줄은 누가 잡아요?",
   "story.ch6.festival.allOfUs":
     "우리가 잡지. 다 같이. 용감하게 다녀오렴, 아가.",
-  "story.ch6.festival.next": "7장 · 심장 둘, 폭풍 하나 · 곧 공개",
   "story.keeper.flickering": "{title} · 깜빡깜빡",
   "story.line.c6Delivery": "Pyranda: 특급 배송이에요! 미안해요!",
   "story.line.c6Lit": "Cindrake: 화로요? 불붙였죠. 당연하잖아요.",
