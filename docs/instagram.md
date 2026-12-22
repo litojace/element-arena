@@ -336,8 +336,9 @@ checked for font fallback.
 **Post 30, out now on the App Store** (owner, 22 Dec: the caption approved,
 then "Chọn bản A"): the launch Reel with version A of its sound, where the
 song leads and each scene keeps one or two hits. It goes out only once the
-website and the link in bio send iPhones to the App Store, and it has no
-story. Until then its caption's counts are checked against the game by
+website and the link in bio send iPhones to the App Store. Its cover is the
+story the next morning (owner: "Đăng thêm story"). Until the Reel is out,
+its caption's counts are checked against the game by
 `tests/unit/instagram-plan.test.ts`.
 
 **Post 28, the iPad preview as a Reel** (owner, 19 Dec: "Dựng bản Reel";
