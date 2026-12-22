@@ -75,6 +75,7 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6Lit": "Cindrake: 화로요? 켰죠. 당연하잖아요.",
   "story.line.c6NowhereToLand": "내려앉을 곳이 없으면 내려오지 않아.",
   "story.line.c6TailUp": "Cindrake: 꼬리 세워요! 할 수 있어요!",
+  "story.line.c6IntoTheWind": "Cindrake: 바람 쪽으로 걸어요! 저만 믿어요.",
   "story.line.c6Again": "Cindrake: 다시요. 아직 몸도 안 풀렸어요.",
   "story.line.c6Lands": "Lumiwick이 내려앉았다.",
 };

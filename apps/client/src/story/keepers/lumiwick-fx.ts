@@ -19,6 +19,7 @@ import {
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
 import { landingState, ringHolder } from "./lumiwick";
+import { flameHides, flameVeil } from "./lumiwick-fire";
 
 /** How long your ring's mark takes to come in and go (s). */
 const MARK_FADE = 0.3;
@@ -76,7 +77,14 @@ export function drawPlaceToLand(
   if (yours !== undefined && mark > 0)
     yourRing(fx, P.rings[yours]!, mark, clock, reduced);
   for (const [i, b] of (state.raid!.braziers ?? []).entries())
-    column(fx, b, columnRise(b.progress, reduced), clock + i, reduced);
+    column(
+      fx,
+      b,
+      columnRise(b.progress, reduced),
+      flameVeil(fx, i, flameHides(state, b), clock),
+      clock + i,
+      reduced,
+    );
   const shaker = ringHolder(state, "pyranda");
   if (shaker && wonAt === undefined && landingRingAt(shaker) === shaker.ring)
     shiver(fx, shaker, clock, reduced);
@@ -108,6 +116,7 @@ function column(
   fx: Fx,
   bowl: { x: number; y: number },
   rise: number,
+  veil: ReturnType<typeof flameVeil>,
   clock: number,
   reduced: boolean,
 ) {
@@ -117,13 +126,13 @@ function column(
   fx.at(bowl.y);
   for (const [wide, reach, color, light] of COLUMN.lights) {
     const half = wide * (0.6 + 0.4 * rise),
-      tall = COLUMN.tall * reach * rise * breath;
+      tall = COLUMN.tall * reach * rise * breath * veil.tall;
     fx.glow(
       bowl.x,
       foot - tall * 0.3,
       half,
       color,
-      light * Math.min(1, rise * 3),
+      light * Math.min(1, rise * 3) * veil.alpha,
       false,
       (tall * 0.7) / half,
     );

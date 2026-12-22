@@ -220,6 +220,11 @@ describe('"A Place to Land"', () => {
     expect(gap(pyranda, P.rings[RIGHT]!)).toBeGreaterThan(45);
     for (const ring of P.rings)
       expect(gap(boss, ring)).toBeGreaterThan(P.radius + 30);
+    // At 667x375 Pyranda's tag is 75 px wide and the lantern 62, at 0.43
+    // screen px to a court px: half of each apart, and they don't touch.
+    expect(Math.abs(boss.x - pyranda.x) * 0.43).toBeGreaterThan(
+      75 / 2 + 62 / 2,
+    );
     expect(boss.hp).toBeGreaterThan(0);
     // The landing is no quick grounding: the raid's own feat stays earned.
     expect(raid.quickGroundings).toBe(0);
@@ -227,6 +232,17 @@ describe('"A Place to Land"', () => {
 });
 
 describe("what pushes back", () => {
+  it("says how to stand the gale, as each go's first one gathers", () => {
+    const room = landing(LEFT);
+    const { raid, warned, until } = room;
+    until(() => warned("wing-gust").length > 0, 8);
+    expect(raid.message).toBe(STORY_LINES.c6IntoTheWind);
+    lose(room);
+    expect(raid.message).toBe(STORY_LINES.c6Again);
+    until(() => warned("wing-gust").length > 0, 8);
+    expect(raid.message).toBe(STORY_LINES.c6IntoTheWind);
+  });
+
   it("the gale comes every five seconds, one gust down each ring", () => {
     const room = landing(LEFT);
     const gales = made(room, "wing-gust", 11);

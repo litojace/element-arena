@@ -17,6 +17,10 @@ import {
 } from "../../apps/client/src/story/keeper-phase";
 import { lanternDescent } from "../../apps/client/src/story/keepers/lumiwick";
 import { columnRise } from "../../apps/client/src/story/keepers/lumiwick-fx";
+import {
+  flameHides,
+  flameVeil,
+} from "../../apps/client/src/story/keepers/lumiwick-fire";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { RaidState } from "../../packages/shared/src/raid";
 import {
@@ -72,6 +76,38 @@ describe("the columns of light", () => {
     expect(still[4]).toBe(still[5]);
     expect(new Set(still).size).toBe(3);
     expect(columnRise(0, true)).toBe(0);
+  });
+});
+
+describe("a brazier's fire", () => {
+  const bowl = { x: 600, y: 560 };
+  const by = (x: number, y: number, hp = 50) =>
+    flameHides({ players: [{ x, y, hp }] } as unknown as Snapshot, bowl);
+
+  it("hides who stands behind it, not who stands in front or beside", () => {
+    expect(by(600, 545)).toBe(true);
+    expect(by(615, 560)).toBe(true);
+    expect(by(600, 600)).toBe(false);
+    expect(by(660, 545)).toBe(false);
+    expect(by(600, 440)).toBe(false);
+  });
+
+  it("sinks to half and fades to about a third there, over a moment", () => {
+    const key = {};
+    const at = (clock: number, hidden: boolean) =>
+      flameVeil(key, 0, hidden, clock);
+    expect(at(0, false)).toEqual({ tall: 1, alpha: 1 });
+    let last = 1;
+    for (let clock = 0.02; clock < 0.5; clock += 0.02) {
+      const { alpha } = at(clock, true);
+      expect(last - alpha).toBeLessThan(0.12);
+      last = alpha;
+    }
+    expect(at(0.6, true).tall).toBeCloseTo(0.5);
+    expect(at(0.6, true).alpha).toBeCloseTo(0.35);
+    expect(at(0.62, false).alpha).toBeLessThan(0.5);
+    // Another brazier's fire is its own.
+    expect(flameVeil(key, 1, false, 0.62)).toEqual({ tall: 1, alpha: 1 });
   });
 });
 

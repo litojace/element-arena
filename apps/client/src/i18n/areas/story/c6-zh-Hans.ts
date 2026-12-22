@@ -62,6 +62,7 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6Lit": "Cindrake：火盆？点着了。还用说。",
   "story.line.c6NowhereToLand": "没有落脚的地方，它是不会落下来的。",
   "story.line.c6TailUp": "Cindrake：尾巴翘起来！你可以的！",
+  "story.line.c6IntoTheWind": "Cindrake：顶着风走！信我。",
   "story.line.c6Again": "Cindrake：再来。我还没热身呢。",
   "story.line.c6Lands": "Lumiwick落下来了。",
 };

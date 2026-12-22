@@ -153,6 +153,7 @@ function holdTheRings(
     const { arena } = ctx;
     if (arena.time >= nextGale - P.gale.windup) {
       gale(ctx, nextGale - arena.time);
+      say(ctx, `gale-${arena.raid.story!.tries}`, STORY_LINES.c6IntoTheWind);
       nextGale += galeEvery;
       nextEmbers = nextGale - galeEvery + P.embers.first;
     } else if (

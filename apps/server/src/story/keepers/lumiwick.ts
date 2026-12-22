@@ -178,7 +178,7 @@ function cast(
  * won). Measured with scripts/balance/story-stages.ts, 54 games a level (22
  * Dec), against the rule in packages/shared/src/story/allies.ts:
  *
- * | Trail ×2.4  | Easy 72% | Normal 83%, in 191 s | Human 83% |
+ * | Trail ×2.4  | Easy 72% | Normal 83%, in 191 s | Human 83% | Hard 93%, in 169 s |
  * | Encore ×1.4 |          |                      | Human 81% |
  * | Encore ×1.7 |          |                      | Human 61% |
  */

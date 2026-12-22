@@ -57,11 +57,12 @@ export const A_PLACE_TO_LAND = {
   /**
    * The count is full: Pyranda steps `step` px out of its ring's middle,
    * toward the middle of the three, and Lumiwick comes down (s) `beside`
-   * it (px), at its tail, and rests a breath.
+   * it (px), at its tail and clear of its name tag on a small phone, and
+   * rests a breath.
    */
   middle: { x: 800, y: 460 },
   step: 60,
-  beside: 98,
+  beside: 165,
   descent: 4,
   breath: 1,
 } as const;

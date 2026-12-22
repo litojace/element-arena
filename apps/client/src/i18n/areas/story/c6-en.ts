@@ -101,6 +101,7 @@ export const storyC6 = {
   "story.line.c6NowhereToLand":
     "It won't land unless there's somewhere to land.",
   "story.line.c6TailUp": "Cindrake: Tail up! You've got it!",
+  "story.line.c6IntoTheWind": "Cindrake: Walk INTO the wind! Trust me.",
   "story.line.c6Again": "Cindrake: Again. I'm not even warm yet.",
   "story.line.c6Lands": "Lumiwick lands.",
 };

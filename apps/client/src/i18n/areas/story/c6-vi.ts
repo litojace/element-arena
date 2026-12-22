@@ -78,6 +78,7 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6Lit": "Cindrake: Lư lửa hả? Thắp rồi. Dĩ nhiên.",
   "story.line.c6NowhereToLand": "Nó không đáp nếu chẳng có chỗ đáp.",
   "story.line.c6TailUp": "Cindrake: Dựng đuôi lên! Bạn làm được mà!",
+  "story.line.c6IntoTheWind": "Cindrake: Đi NGƯỢC gió! Tin mình đi.",
   "story.line.c6Again": "Cindrake: Lại nào. Mình còn chưa ấm người nữa.",
   "story.line.c6Lands": "Lumiwick đáp xuống.",
 };

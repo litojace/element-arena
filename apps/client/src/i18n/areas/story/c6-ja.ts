@@ -77,6 +77,7 @@ const lines: Lines<typeof storyC6> = {
   "story.line.c6Lit": "Cindrake：かがり火？もう点いてる。当然。",
   "story.line.c6NowhereToLand": "降りる場所がなければ、降りてこない。",
   "story.line.c6TailUp": "Cindrake：しっぽ上げて！いけるって！",
+  "story.line.c6IntoTheWind": "Cindrake：風に向かって歩いて！信じろって。",
   "story.line.c6Again": "Cindrake：もう一回。まだ体も温まってない。",
   "story.line.c6Lands": "Lumiwickが降りてきた。",
 };

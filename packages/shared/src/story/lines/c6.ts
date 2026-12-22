@@ -12,6 +12,8 @@ export const C6_LINES = {
   c6NowhereToLand: "It won't land unless there's somewhere to land.",
   /** Cindrake, from its own ring, as Pyranda's gets the most embers. */
   c6TailUp: "Cindrake: Tail up! You've got it!",
+  /** As each go's first gale gathers: walking into it keeps you in your ring. */
+  c6IntoTheWind: "Cindrake: Walk INTO the wind! Trust me.",
   /** Your ring stood empty: once more. */
   c6Again: "Cindrake: Again. I'm not even warm yet.",
   /** It came down of its own accord: the stage is won. */

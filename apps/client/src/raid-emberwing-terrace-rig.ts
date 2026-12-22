@@ -19,6 +19,8 @@ import { EMBERWING as E } from "../../../packages/shared/src/raid";
 import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import type { LayerAt } from "./raid-layers";
+import { landingState } from "./story/keepers/lumiwick";
+import { flameHides, flameVeil } from "./story/keepers/lumiwick-fire";
 import {
   RIM,
   SCORCH_R,
@@ -314,9 +316,16 @@ export function paintSkyTerrace(
     }
     // The brazier stands up and sorts with the raiders.
     const d = sortAt(b.y + 30);
-    put("body", b.x, b.y, { depth: d });
+    // The story's phase keeps its holders in sight behind their braziers.
+    const veil = landingState(r)
+      ? flameVeil(g, bi, flameHides(state, b), state.time)
+      : { tall: 1, alpha: 1 };
+    put("body", b.x, b.y, { alpha: veil.alpha, depth: d });
     if (L.heat > 0)
-      put("coals", b.x, b.y, { alpha: clamp(L.heat * 1.1), depth: d + 1e-6 });
+      put("coals", b.x, b.y, {
+        alpha: clamp(L.heat * 1.1) * veil.alpha,
+        depth: d + 1e-6,
+      });
     const fs = L.flame * (L.lit ? boost : 1);
     if (fs > 0) {
       const f1 = nz(t, bi * 5),
@@ -326,30 +335,31 @@ export function paintSkyTerrace(
       const fy = b.y + RIM.iy + 1;
       put("flame-o", b.x - 4 + f2 * 2, fy, {
         sx: fs * 0.7,
-        sy: fs * (0.62 + f2 * 0.1) * sput,
+        sy: fs * (0.62 + f2 * 0.1) * sput * veil.tall,
         rot: -0.28 + f2 * 0.08,
-        alpha: L.lit ? 0.9 : 0.75,
+        alpha: (L.lit ? 0.9 : 0.75) * veil.alpha,
         depth: d + 2e-6,
       });
       put("flame-o", b.x + f1 * 1.5, fy, {
         sx: fs * (1 + f1 * 0.06),
-        sy: fs * (1 + f1 * 0.14) * sput,
+        sy: fs * (1 + f1 * 0.14) * sput * veil.tall,
+        alpha: veil.alpha,
         rot: f1 * 0.05,
         depth: d + 3e-6,
       });
       put("flame-c", b.x + f1, fy + 1, {
         sx: fs * 1.05,
-        sy: fs * (1 + f2 * 0.12) * sput,
+        sy: fs * (1 + f2 * 0.12) * sput * veil.tall,
         add: true,
-        alpha: L.lit ? 1 : 0.8,
+        alpha: (L.lit ? 1 : 0.8) * veil.alpha,
         depth: d + 4e-6,
       });
-      put("rimfront", b.x, b.y, { depth: d + 5e-6 });
+      put("rimfront", b.x, b.y, { alpha: veil.alpha, depth: d + 5e-6 });
       if (!low) {
         put("glow", b.x, fy - 20 * fs, {
           s: 0.5 + 0.55 * fs,
           add: true,
-          alpha: (L.lit ? 0.7 : 0.45) * (0.88 + 0.12 * f1),
+          alpha: (L.lit ? 0.7 : 0.45) * (0.88 + 0.12 * f1) * veil.alpha,
           depth: d + 6e-6,
         });
         if (!reduced) {
