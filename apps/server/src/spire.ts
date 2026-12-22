@@ -855,8 +855,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         dealt > 0
       ) {
         // (A raid counts damage to its boss itself.)
-        const mine = this.raid.contributions?.[source.id];
-        if (mine && target.echo) mine.damage += dealt;
+        if (target.echo) this.creditDamage(source.id, dealt);
         const leech = blessing(this, source, "leech");
         if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
