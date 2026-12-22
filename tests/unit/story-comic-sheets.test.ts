@@ -15,7 +15,7 @@ describe("a comic's painting canvas", () => {
   it.each(COMICS.map((c) => [c.id, c] as const))(
     "%s fits what an iPhone's canvas holds",
     (_, comic) => {
-      const you = { champion: "nebula", skin: null } as const;
+      const you = { champion: "halcyra", skin: null } as const;
       const poses = new Set(ordersOf(comic, you).map(poseKey)).size;
       const { width, height } = sheetSize(poses, MAX_ZOOM);
       expect(width * height).toBeGreaterThan(0);

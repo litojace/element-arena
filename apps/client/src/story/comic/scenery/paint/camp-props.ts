@@ -99,13 +99,18 @@ export function tent(
   const canvasAt = (tx: number, ty: number, half: number, lit: number): RGB => {
     const u = (tx - x) / half;
     const turn = Math.asin(Math.max(-1, Math.min(1, u))) / Math.PI + 0.5;
-    const band = Math.floor(turn * 9 + 0.0);
-    let col = band % 2 ? stripe : VALE.wool;
+    const band = Math.floor(turn * 9);
+    const cloth = (n: number) => (n % 2 ? stripe : VALE.wool);
+    const fold = (turn * 9) % 1;
+    // Where two stripes meet, a texel holds some of both: a clean edge.
+    const texel =
+      13.5 /
+      (Math.PI * half * Math.max(0.12, Math.sqrt(1 - Math.min(1, u * u))));
+    let col = mix(cloth(band + 1), cloth(band), clamp01(fold / texel));
     // Lit west, shaded east; folds hang between the seams; woven cloth.
     col = tone(col, lit + 0.16 - (u + 1) * 0.24);
-    const fold = (turn * 9) % 1;
     col = tone(col, (Math.sin(fold * Math.PI) - 0.6) * 0.16);
-    if (fold < 0.05) col = tone(col, -0.22);
+    col = tone(col, -0.2 * clamp01(1 - Math.min(fold, 1 - fold) / 0.06));
     col = tone(col, (fbm(tx / 30, ty / 40, seed, 3) - 0.5) * 0.28);
     col = tone(col, (valueNoise(tx / 1.6, ty / 1.6, seed + 1) - 0.5) * 0.1);
     return air(col);
@@ -466,66 +471,86 @@ export function dummy(c: Ctx) {
   }
 }
 
-/** A rack of wooden practice swords. */
+/** A rack of wooden practice swords, stood on their points, hilts up. */
 export function swordRack(c: Ctx, x: number, y: number, s: number) {
   castShade(c, (g) => {
     g.beginPath();
     g.ellipse(x + s * 0.3, y, s * 0.75, s * 0.07, 0, 0, Math.PI * 2);
     g.fill();
   });
-  for (let i = 0; i < 4; i++) {
-    const sx = x - s * 0.33 + i * s * 0.22,
-      lean = s * 0.05,
-      top = y - s * (0.94 + (i % 2) * 0.08),
-      t = s * 0.034;
+  const rail = (at: number, seed: number) =>
     timber(
       c,
       [
-        [sx - t, y - s * 0.12],
-        [sx + lean - t, top + s * 0.06],
-        [sx + lean + t * 0.4, top],
-        [sx + lean + t * 1.6, top + s * 0.06],
-        [sx + t, y - s * 0.12],
+        [x - s * 0.54, y - s * at],
+        [x - s * 0.54, y - s * (at + 0.07)],
+        [x + s * 0.54, y - s * (at + 0.07)],
+        [x + s * 0.54, y - s * at],
       ],
-      40 + i,
-      [0, 1],
-    );
-    timber(
-      c,
-      [
-        [sx - s * 0.075, y - s * 0.3],
-        [sx - s * 0.075, y - s * 0.34],
-        [sx + s * 0.095, y - s * 0.34],
-        [sx + s * 0.095, y - s * 0.3],
-      ],
-      50 + i,
+      seed,
       [1, 0],
     );
-  }
+  // The back rail they lean on, the swords, then the rail before them.
+  rail(0.5, 75);
+  for (let i = 0; i < 4; i++)
+    practiceSword(c, x + (i - 1.5) * s * 0.23, y - s * 0.07, s, 40 + i);
+  rail(0.13, 71);
   for (const d of [-1, 1])
     timber(
       c,
       [
-        [x + d * s * 0.48 - s * 0.035, y],
-        [x + d * s * 0.46 - s * 0.03, y - s * 0.66],
-        [x + d * s * 0.46 + s * 0.03, y - s * 0.66],
-        [x + d * s * 0.48 + s * 0.035, y],
+        [x + d * s * 0.52 - s * 0.045, y],
+        [x + d * s * 0.5 - s * 0.04, y - s * 0.66],
+        [x + d * s * 0.5 + s * 0.04, y - s * 0.66],
+        [x + d * s * 0.52 + s * 0.045, y],
       ],
       60 + d,
       [0, 1],
     );
-  for (const at of [0.56, 0.14])
-    timber(
-      c,
-      [
-        [x - s * 0.52, y - s * at],
-        [x - s * 0.52, y - s * (at + 0.06)],
-        [x + s * 0.52, y - s * (at + 0.06)],
-        [x + s * 0.52, y - s * at],
-      ],
-      70 + at * 10,
-      [1, 0],
-    );
+}
+
+/** One of them, its point at (x, y): blade, guard, wrapped grip, pommel. */
+function practiceSword(c: Ctx, x: number, y: number, s: number, seed: number) {
+  const t = s * 0.045,
+    guard = y - s * 0.68;
+  trace(c, [
+    [x, y],
+    [x - t, y - s * 0.09],
+    [x - t, guard],
+    [x + t, guard],
+    [x + t, y - s * 0.09],
+  ]);
+  const blade = c.createLinearGradient(x - t, 0, x + t, 0);
+  blade.addColorStop(0, css(tone(VALE.woodLit, 0.42)));
+  blade.addColorStop(0.5, css(tone(VALE.woodLit, 0.2)));
+  blade.addColorStop(0.55, css(VALE.wood));
+  blade.addColorStop(1, css(tone(VALE.wood, -0.12)));
+  c.fillStyle = blade;
+  c.fill();
+  ink(c, 2, 0.85);
+  c.beginPath();
+  c.moveTo(x, guard);
+  c.lineTo(x, guard - s * 0.2);
+  ink(c, s * 0.1, 0.9);
+  c.lineWidth = pen(s * 0.066);
+  c.strokeStyle = css(VALE.rockShade);
+  c.stroke();
+  timber(
+    c,
+    [
+      [x - s * 0.1, guard + s * 0.025],
+      [x - s * 0.1, guard - s * 0.03],
+      [x + s * 0.1, guard - s * 0.03],
+      [x + s * 0.1, guard + s * 0.025],
+    ],
+    seed,
+    [1, 0],
+  );
+  c.beginPath();
+  c.arc(x, guard - s * 0.23, s * 0.045, 0, Math.PI * 2);
+  c.fillStyle = css(VALE.wood);
+  c.fill();
+  ink(c, 1.8, 0.85);
 }
 
 /** A water barrel: staves, two hoops, full to the brim. */

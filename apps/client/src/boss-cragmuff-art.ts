@@ -10,7 +10,6 @@
  * are mirrors of the five drawn views.
  */
 import { canvas2d } from "./app/canvas2d";
-import type { CragmuffLookId as LookId } from "./boss-cragmuff-look";
 /** A point or direction in body space (or a screen point with depth). */
 type Vec3 = { x: number; y: number; z: number };
 /** A 2D point (screen or rig px). */
@@ -758,7 +757,10 @@ const RAID_LOOK: Look = {
   ahead: 0,
   hornDim: 0.45,
 };
-const LOOKS: Record<LookId, Look> = {
+/** Which Cragmuff is painted: the raid's, the Spire's evolved form, or the
+ *  story comics' (types only: importing it brings no art along). */
+export type CragmuffLookId = "raid" | "ascendant" | "story";
+const LOOKS: Record<CragmuffLookId, Look> = {
   raid: RAID_LOOK,
   story: { ...RAID_LOOK, rim: "", pen: true, hornDim: 1.1 },
   ascendant: {
@@ -824,7 +826,7 @@ let R_WOOL = LOOK.wool,
   C_INK = LOOK.ink,
   MOSS = LOOK.moss;
 /** Paint with this look from now on (the atlas sets it, then puts the raid's back). */
-function useLook(name: LookId) {
+function useLook(name: CragmuffLookId) {
   LOOK = LOOKS[name] || LOOKS.raid;
   R_WOOL = LOOK.wool;
   R_SKIN = LOOK.skin;
@@ -2493,7 +2495,7 @@ const BODY_BOX = [-150, -200, 150, 40],
  * Ascendant Cragmuff: its palette, chapter 1's magma veins, and its crest of
  * crystals (`crest_<view>`); the raid's look is put back afterwards.
  */
-function buildAtlas(qScale = 1, look: LookId = "raid") {
+function buildAtlas(qScale = 1, look: CragmuffLookId = "raid") {
   useLook(look);
   try {
     return paintAtlasPieces(qScale, look === "ascendant");

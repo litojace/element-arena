@@ -135,9 +135,7 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 - **Playback:** they go through the effects bus like the synthesized effects (`audio.ts` `sfx`), so the Effects slider and mute apply.
 - **Loading:** all are fetched and decoded at launch, after the Lobby's song and before the others, one at a time. None loads when it is due.
 - **A missing file:** if a file can't be had, its synthesized recipe plays instead (CI's Chromium, which has no AAC decoder, hears the recipes).
-- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above. Two exceptions:
-  - The hum's recipe sits below what a phone speaker plays, so the hum is fitted on the full range.
-  - The hum and the sour note sit 6 dB under the KRUMP on a phone.
+- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above, but the hum and the sour note: they sit 6 dB under the KRUMP on a phone, far over their recipes, which are below what a phone speaker plays. How to measure, and what an unsettled limiter hides: [story-comics.md](story-comics.md), "A new sound".
 
   `tests/unit/story-sounds.test.ts` holds the measurements.
 

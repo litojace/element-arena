@@ -127,19 +127,58 @@ function shaft(c: Ctx, view: WellView, wet: boolean) {
       const a = Math.atan2((y - o.y) / o.ry, (x - CX) / o.rx);
       // Rings crowd together as they go down.
       const deep = (mouth.rx / o.rx - 1) * 620;
+      const course = wet ? 60 : 88,
+        base = mix(VALE.pebble, VALE.stone, 0.45);
       let col = masonryAt((a / Math.PI) * 1000 + 1000, deep, {
-        course: wet ? 60 : 88,
+        course,
         block: 150,
         seed: 66,
-        base: mix(VALE.pebble, VALE.stone, 0.45),
+        base,
         moss: 0.5,
       });
+      // The near wall is seen edge on: its courses, thinner than their own
+      // joints there, melt into plain stone.
+      const seen = Math.hypot(
+        (mouth.rx - bed.rx) * Math.cos(a),
+        mouth.y - bed.y + (mouth.ry - bed.ry) * Math.sin(a),
+      );
+      const each = (seen * course) / ((mouth.rx / bed.rx - 1) * 620);
+      col = mix(tone(base, -0.12), col, clamp01((each - 15) / 15));
       // The morning sun reaches down its east side; the west is in shade.
-      const lit = Math.cos(a) * 0.2 + Math.sin(a) * 0.1;
+      // So is the far wall, under its own rim (a caption lies on it).
+      const down = Math.sin(a);
+      const far = down < 0 && !wet ? -0.5 * Math.sqrt(-down) : down * 0.1;
+      const lit = Math.cos(a) * 0.2 + far;
       col = tone(col, lit * (1 - t * 0.6) - t * (wet ? 0.1 : 0.5));
       return [...col, 255];
     },
   );
+}
+
+/**
+ * Mud plates (Voronoi cells): how far a point is from the nearest split
+ * between two of them, and which plate it is on, 0 to 1.
+ */
+function plates(x: number, y: number, seed: number) {
+  const wx = x + (fbm(x * 1.7, y * 1.7, seed + 1, 2) - 0.5) * 0.35,
+    wy = y + (fbm(x * 1.7, y * 1.7, seed + 2, 2) - 0.5) * 0.35;
+  let near = 9,
+    next = 9,
+    plate = 0;
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const cx = Math.floor(wx) + i,
+        cy = Math.floor(wy) + j;
+      const px = cx + 0.12 + hash01(cx, cy * 1.31 + seed) * 0.76,
+        py = cy + 0.12 + hash01(cy, cx * 1.73 + seed + 9) * 0.76;
+      const d = Math.hypot(wx - px, wy - py);
+      if (d < near) {
+        next = near;
+        near = d;
+        plate = hash01(cx * 2.1, cy + seed);
+      } else if (d < next) next = d;
+    }
+  return { edge: next - near, plate };
 }
 
 /** The dry bed: cracked mud, pebbles, a few leaves, light falling on it. */
@@ -151,9 +190,14 @@ function dryBed(c: Ctx, o: Oval) {
     { x: CX - o.rx - 6, y: o.y - o.ry - 6, w: o.rx * 2 + 12, h: o.ry * 2 + 12 },
     1.5,
     (x, y) => {
-      const crack = 1 - Math.abs(2 * fbm(x / 58, y / 26, 68, 2) - 1);
+      // Dried mud splits into plates: dark between them, their rims curled
+      // up to the light, some split wider than others.
+      const { edge, plate } = plates(x / 74, y / 40, 68);
       let col = mix(VALE.soil, VALE.road, fbm(x / 70, y / 30, 69, 3));
-      if (crack > 0.965) col = tone(col, -0.4);
+      col = tone(col, (plate - 0.5) * 0.16);
+      const gap = 0.035 + fbm(x / 130, y / 60, 72, 2) * 0.07;
+      if (edge < gap) col = tone(col, -0.5 * clamp01((gap - edge) / 0.03));
+      else if (edge < gap + 0.07) col = tone(col, 0.1);
       col = tone(col, (valueNoise(x / 2, y / 2, 70) - 0.5) * 0.16);
       const d = reach(o, x, y);
       return [...tone(col, 0.08 - clamp01(d - 0.35) * 0.6), 255];

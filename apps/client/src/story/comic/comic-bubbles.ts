@@ -22,6 +22,7 @@
  */
 
 import { fitLettering } from "./comic-lettering";
+import { SOLID_ALPHA } from "./figure-box";
 
 /** A bubble never grows past this share of its panel's width. */
 export const BUBBLE_MAX_SHARE = 0.68;
@@ -57,8 +58,6 @@ const OVER_CHEEK = { down: 0.6, side: 0.38 };
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
-/** A pixel at least this opaque is the figure itself, not a soft edge. */
-const SOLID_ALPHA = 200;
 /** A row is the figure's when this share of its width is solid (a
  * sparkle beside the head is a few pixels across; an ear's top is not). */
 const SOLID_ROW = 0.04;

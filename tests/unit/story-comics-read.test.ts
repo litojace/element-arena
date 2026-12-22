@@ -32,7 +32,7 @@ describe("the comics read on this device", () => {
       expect([...comicsRead()], bad).toEqual([]);
     }
   });
-  it("don't stop the map when storage is blocked", () => {
+  it("are remembered until the game closes when storage is blocked", () => {
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("blocked");
@@ -42,6 +42,7 @@ describe("the comics read on this device", () => {
       },
     });
     expect(() => markComicRead("ch1.opening")).not.toThrow();
-    expect([...comicsRead()]).toEqual([]);
+    // Else the comic the trail leads to would open itself over and over.
+    expect([...comicsRead()]).toEqual(["ch1.opening"]);
   });
 });

@@ -11,7 +11,6 @@
  */
 import type PhaserLib from "phaser";
 import { loadPhaser } from "../../phaser-runtime";
-import type { RigAsset } from "../../animation/assets";
 import {
   loadRigTextures,
   setRigTextureScale,
@@ -31,6 +30,7 @@ import {
   cutOut,
   heldMove,
   holdStill,
+  inOwnLook,
   liveDensity,
   partShare,
   poseKey,
@@ -39,12 +39,12 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
-import { championRig, championSets, lookKey } from "./cast/champion";
+import { championAssets, championRig, facingAssets } from "./cast/champion";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { actorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 
-/** An actor of the playing panel, with its pose's still picture box. */
+/** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;
@@ -63,6 +63,9 @@ interface Playing {
   /** Reduce motion: poses change, nothing walks, slides or rises. */
   still: boolean;
 }
+
+/** Px a rig unit the own looks that skins are sized by are painted at. */
+const OWN_LOOK_ZOOM = 2;
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
 const CAST_DEPTH = 10;
@@ -86,27 +89,46 @@ export class ComicRigGame {
     private readonly game: PhaserLib.Game,
     private readonly scene: PhaserLib.Scene,
     private readonly unique: PoseOrder[],
+    /** The poses in a skin, in their champion's own look. */
+    private readonly ownLooks: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
-    private readonly looks: ReadonlyMap<string, RigAsset[]>,
-    private readonly pixels: RigPixels,
-    private readonly zoom: number,
+    readonly pixels: RigPixels,
+    readonly zoom: number,
     private readonly parking: HTMLElement,
   ) {}
 
   /** Boot, and load every order's rig parts (once, as pixels). */
   static async boot(orders: readonly PoseOrder[], zoom: number) {
     const Phaser: typeof PhaserLib = await loadPhaser();
-    const unique = [...new Map(orders.map((o) => [poseKey(o), o])).values()];
-    const looks = championSets(unique);
+    const each = (list: readonly PoseOrder[]) => [
+      ...new Map(list.map((o) => [poseKey(o), o])).values(),
+    ];
+    const unique = each(orders);
+    const ownLooks = each(unique.filter((o) => o.skin).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
     const loaded = new Promise<PhaserLib.Scene>((resolve) => (ready = resolve));
     class ComicRigs extends Phaser.Scene {
       preload() {
-        setRigTextureScale(this, zoom);
         pixels = keepRigPartsAsPixels(this);
-        for (const assets of looks.values()) loadRigTextures(this, assets);
+        const load = (list: readonly PoseOrder[], scale: number) => {
+          setRigTextureScale(this, scale);
+          for (const o of list)
+            if (!isGuest(o.who))
+              loadRigTextures(
+                this,
+                facingAssets(
+                  championAssets(o.who, o),
+                  o.who,
+                  new Set([o.facing]),
+                ),
+              );
+        };
+        // (The loader keeps the first of a key: a champion who is in the
+        // comic in its own look stays sharp.)
+        load(unique, zoom);
+        load(ownLooks, OWN_LOOK_ZOOM);
       }
       create() {
         ready(this);
@@ -139,8 +161,8 @@ export class ComicRigGame {
       phaserGame,
       scene,
       unique,
+      ownLooks,
       makers,
-      looks,
       pixels,
       zoom,
       parking,
@@ -150,31 +172,42 @@ export class ComicRigGame {
 
   /** A figure for `order`, drawn over the `index` before it. */
   private rig(order: PoseOrder, index: number): ComicRig {
-    const maker = this.maker(order);
+    const maker = isGuest(order.who)
+      ? this.makers.get(order.who)
+      : championRig(order.who, order, this);
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
     return maker(this.scene, index * CAST_DEPTH, order);
   }
 
-  private maker(order: PoseOrder): RigMaker | undefined {
-    if (isGuest(order.who)) return this.makers.get(order.who);
-    const assets = this.looks.get(lookKey(order));
-    const { pixels, zoom } = this;
-    return assets && championRig(order.who, { assets, pixels, zoom });
+  /** Every pose's still picture, by its key. */
+  paintStills(): Map<string, PaintedPose> {
+    const own = this.paint(this.ownLooks, OWN_LOOK_ZOOM);
+    const stills = this.paint(this.unique, this.zoom);
+    for (const o of this.unique)
+      if (o.skin)
+        stills.get(poseKey(o))!.figure = own.get(poseKey(inOwnLook(o)))!.figure;
+    return stills;
   }
 
-  /** Every pose's still picture, by its key, a sheet of them a frame. */
-  paintStills(): Map<string, PaintedPose> {
-    const { unique, zoom } = this;
+  /** Poses painted `zoom` px a rig unit, a sheet of them a frame, by their keys. */
+  private paint(
+    unique: readonly PoseOrder[],
+    zoom: number,
+  ): Map<string, PaintedPose> {
     this.scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     const out = new Map<string, PaintedPose>();
     for (let i = 0; i < unique.length; i += SHEET)
-      this.paintSheet(unique.slice(i, i + SHEET), out);
+      this.paintSheet(unique.slice(i, i + SHEET), zoom, out);
     return out;
   }
 
   /** Paint one canvas of poses and cut each out of it, into `out`. */
-  private paintSheet(poses: PoseOrder[], out: Map<string, PaintedPose>) {
-    const { game, zoom } = this;
+  private paintSheet(
+    poses: readonly PoseOrder[],
+    zoom: number,
+    out: Map<string, PaintedPose>,
+  ) {
+    const { game } = this;
     const rigs = poses.map((o, i) => this.rig(o, i));
     let last = 0;
     poses.forEach((o, i) => {
@@ -267,18 +300,20 @@ export class ComicRigGame {
   }
 
   /** How tall a figure stands in the playing panel, CSS px a rig unit. */
-  private scaleOf({ painted: { box }, actor }: LiveActor, height: number) {
-    return ((actor.spot.height / 100) * height) / (box.bottom - box.top);
+  private scaleOf({ painted: { figure }, actor }: LiveActor, height: number) {
+    return ((actor.spot.height / 100) * height) / (figure.bottom - figure.top);
   }
 
   /** How many times its own width it is drawn there (PanelSpot.width). */
   private wideOf(
-    { painted: { box }, actor: { spot } }: LiveActor,
+    { painted: { figure }, actor: { spot } }: LiveActor,
     scale: number,
     width: number,
   ) {
     if (spot.width === undefined) return 1;
-    return ((spot.width / 100) * width) / (scale * (box.right - box.left));
+    return (
+      ((spot.width / 100) * width) / (scale * (figure.right - figure.left))
+    );
   }
 
   /** Each part of the cast's art from as many pixels as it fills, once. */
@@ -304,17 +339,19 @@ export class ComicRigGame {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
       c.last = ms;
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
-      const { box } = c.painted;
+      const { figure } = c.painted;
       const { spot } = c.actor;
-      const figure = (spot.height / 100) * p.height;
+      const tall = (spot.height / 100) * p.height;
       const scale = this.scaleOf(c, p.height);
       const wide = this.wideOf(c, scale, p.width);
       const x =
         (spot.x / 100) * p.width -
-        (scale * wide * (box.left + box.right)) / 2 +
+        (scale * wide * (figure.left + figure.right)) / 2 +
         f.dx * p.width;
       const y =
-        p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
+        p.height * (1 - spot.bottom / 100) -
+        scale * figure.bottom +
+        f.dy * tall;
       c.rig.render(
         {
           order: c.order,

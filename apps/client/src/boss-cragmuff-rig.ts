@@ -24,7 +24,7 @@ import {
   type CragmuffPose,
   type Phase,
 } from "./boss-cragmuff";
-import type { CragmuffLookId } from "./boss-cragmuff-look";
+import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export const CRAGMUFF_ATLAS = "cragmuff-atlas";
 /** Each look's atlas texture. */

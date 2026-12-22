@@ -1,15 +1,11 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type { CharacterId } from "@arena/shared";
-import {
-  rigAssets,
-  skinSuffix,
-  type RigAsset,
-} from "../../../animation/assets";
+import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
+import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
-import type { Facing } from "../../../animation/controller";
 import { poseFor, type PoseOrder } from "../comic-actors";
-import { isGuest } from ".";
+import { emptyHandedAssets } from "./empty-hands";
 import { FIGURE_MIDDLE, tiltOf, type ComicRig, type RigMaker } from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
@@ -18,51 +14,57 @@ const SEATED_MS = 1000;
 /** The rig draws its art at half size (rig.ts): art units a rig unit. */
 const ART_PER_RIG_UNIT = 2;
 
-/** Its layers, their pixels, and how many of them an art unit is. */
+/** Its parts' pixels, and how many of them an art unit is. */
 export interface ChampionArt {
-  assets: RigAsset[];
   pixels: RigPixels;
   zoom: number;
 }
 
-/** One look of one champion: its art is shared by its poses. */
-export const lookKey = ({ who, skin }: PoseOrder) =>
-  who + skinSuffix(who as CharacterId, skin);
+/** The textures a pose's champion is drawn with. */
+export const championAssets = (
+  champion: CharacterId,
+  { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
+) => {
+  const own = emptyHands
+    ? emptyHandedAssets(champion)
+    : rigAssets(champion, skin);
+  return [...own, ...seatedAssets(own)];
+};
 
-/**
- * The layers of every champion look among `orders`, by lookKey: only the
- * sides it is seen from, and the front, which a rig is built from
- * (FighterRig). A comic's fighter mostly shows one side, and reading the
- * other sides' drawings was most of the wait for a comic to open.
- */
-export function championSets(orders: readonly PoseOrder[]) {
-  const sides = new Map<string, { order: PoseOrder; facings: Set<Facing> }>();
-  for (const order of orders) {
-    if (isGuest(order.who)) continue;
-    const key = lookKey(order);
-    const look = sides.get(key) ?? {
-      order,
-      facings: new Set<Facing>(["down"]),
-    };
-    look.facings.add(order.facing);
-    sides.set(key, look);
-  }
-  return new Map(
-    [...sides].map(([key, { order, facings }]) => [
-      key,
-      rigAssets(order.who as CharacterId, order.skin, [...facings]),
-    ]),
+/** Of a champion's textures, those the rig draws facing `facings`. (It is
+ *  made facing down, whatever way it then turns.) */
+export const facingAssets = (
+  assets: readonly RigAsset[],
+  champion: CharacterId,
+  facings: ReadonlySet<PoseOrder["facing"]>,
+) => {
+  const seen = [...new Set(["down", ...facings])].map((f) =>
+    facingKey(champion, f),
   );
+  return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
+};
+/** How its textures' keys start, facing one way (assets.ts, rigKey). */
+const facingKey = (champion: CharacterId, facing: string) =>
+  `rig-${champion}-${facing}-`;
+
+/** The rig keeps the look it was given: a pose has no skin for these hands. */
+class EmptyHandedRig extends FighterRig {
+  override wear() {}
 }
 
 export const championRig =
-  (champion: CharacterId, { assets, pixels, zoom }: ChampionArt): RigMaker =>
+  (
+    champion: CharacterId,
+    look: Pick<PoseOrder, "skin" | "emptyHands">,
+    { pixels, zoom }: ChampionArt,
+  ): RigMaker =>
   (scene, depth, order): ComicRig => {
-    const rig = new FighterRig(scene, champion, assets);
+    const assets = championAssets(champion, look);
+    const Rig = look.emptyHands ? EmptyHandedRig : FighterRig;
+    const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)
-    const seen = `rig-${champion}-${order.facing}-`;
+    const seen = facingKey(champion, order.facing);
     return {
       parts: assets
         .filter((a) => a.key.startsWith(seen))

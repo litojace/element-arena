@@ -198,23 +198,24 @@ export const CHAPTER_1_OPENING: Comic = {
             ms: 3500,
           },
           shake: { at: 300, strength: "strong", fly: true },
-          hole: { x: 32, width: 36 },
+          props: [
+            { picture: "vale-hole", spot: { x: 32, bottom: 4, height: 21 } },
+          ],
           actors: [
             {
               who: "wombolder",
               pose: "victory",
               at: 0.5,
-              spot: { x: 32, bottom: 12, height: 52 },
+              // Out of its hole, on the near lip.
+              spot: { x: 32, bottom: 5, height: 52 },
               rise: { at: 300, ms: 300 },
-              // It stands in its hole, which is its mark on the ground.
-              noShadow: true,
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 80, bottom: 12, height: 31 },
+              spot: { x: 80, bottom: 13, height: 31 },
               // Knocked a step back: surprised, not hurt (big eyes).
               beats: [{ at: 600, pose: "hurt" }],
               moods: [{ at: 600, mood: "focus" }],

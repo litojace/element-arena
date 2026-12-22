@@ -1,27 +1,30 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { ComicRigGame as RigGame } from "../../apps/client/src/story/comic/comic-rig-game";
+import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 // The comic's rig game (comic-rig-game.ts) on its own, with no comic open.
 const SRC = new URL("../../apps/client/src/story/comic/", import.meta.url)
   .pathname;
 
+/** The player's champion: the one whose art reaches furthest. */
+const YOU: ComicYou = { champion: "halcyra", skin: null };
+
 /** Load comic `id`'s cast into a rig game, left at `window.rigGame`. */
 async function bootRigs(page: Page, id: string) {
   await page.goto("/");
   await page.evaluate(
-    async ({ src, id }) => {
+    async ({ src, id, you }) => {
       const [{ COMICS }, { ordersOf }, { ComicRigGame }] = await Promise.all([
         import(/* @vite-ignore */ `/@fs${src}comics.ts`),
         import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
         import(/* @vite-ignore */ `/@fs${src}comic-rig-game.ts`),
       ]);
       const comic = COMICS.find((c: { id: string }) => c.id === id);
-      const you = { champion: "nebula", skin: null };
       (window as unknown as { rigGame: RigGame }).rigGame =
         await ComicRigGame.boot(ordersOf(comic, you), 3);
     },
-    { src: SRC, id },
+    { src: SRC, id, you: YOU },
   );
 }
 
@@ -41,13 +44,13 @@ for (const { id } of COMICS)
       const { rigGame } = window as unknown as { rigGame: RigGame };
       return [...rigGame.paintStills()]
         .filter(
-          ([, { box }]) =>
+          ([, { picture: box }]) =>
             box.left <= -ANCHOR_X * CELL ||
             box.right >= (1 - ANCHOR_X) * CELL ||
             box.top <= -ANCHOR_Y * CELL ||
             box.bottom >= (1 - ANCHOR_Y) * CELL,
         )
-        .map(([key, { box }]) => `${key} ${JSON.stringify(box)}`);
+        .map(([key, { picture: box }]) => `${key} ${JSON.stringify(box)}`);
     }, SRC);
     expect(reaching).toEqual([]);
   });
