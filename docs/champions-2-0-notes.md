@@ -3,10 +3,36 @@
 Where the work stands, for whoever picks it up. Rules:
 [champion-style-2-0.md](champion-style-2-0.md).
 
-- **Now:** sketches only, front, side and back, for one approval sheet. No skins,
-  no animation, no PR, nothing on main. Every push carries `[skip ci]`.
+- **Now:** the "cute first" round. The owner likes only the new Sunbara, so
+  Sunbara is **locked** and is the measure for the rest; the other 17 sketches
+  are shelved, kept but not extended. Pyranda and Coilemur are redrawn two ways
+  (`champion-redesign/plush/`): **A**, today polished, and **B**, cuter. Neither
+  is registered. No skins, no animation, no PR, nothing on main. Every push
+  carries `[skip ci]`.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
-- All 18 are drawn. Next is the owner's word on the sheet; nothing goes further before it.
+- Next is the owner's pick between A and B (`cute-first.png`); nothing goes
+  further before it.
+
+## What Sunbara does that the others didn't
+
+- It is still the same friend: same face, same calm, same fruit, only softer.
+- It is one big smooth shape. Its fur is a few large, rounded locks, never spikes
+  or plates.
+- Its face is small and simple with clear space round it, and its muzzle is blunt.
+- Its colors are warm and close together, creamy where the light lands, with no
+  dark patch cutting up the head.
+- Its one idea sits on top and leaves the body free to hug, paws on its belly.
+
+## The cute-first builds
+
+| Build      | Width | Area, today → new |
+| ---------- | ----- | ----------------- |
+| Pyranda A  | 47    | 111,321 → 121,330 |
+| Pyranda B  | 48    | 111,321 → 136,069 |
+| Coilemur A | 47    | 118,612 → 119,771 |
+| Coilemur B | 48    | 118,612 → 127,649 |
+
+Not looked at yet for these builds: skins, moving poses, the comic, a real court.
 
 ## The cast
 
@@ -76,6 +102,9 @@ What the story needs of each body, and the panels to look at again:
 [champions-2-0-comic.md](champions-2-0-comic.md). Read a champion's row before drawing it.
 
 ## Tools
+
+- `plush-sheet.ts` makes the cute-first sheet; `candidates.ts` lists every drawing
+  that `width.ts` and `cost.ts` measure.
 
 In `scripts/champion-redesign/`: `rough-sheet.ts` (directions), `look.ts` (one, large),
 `cast-sheet.ts` (all, and in black), `all-skins.ts`, `width.ts`, `cost.ts`,

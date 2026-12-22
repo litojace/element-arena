@@ -14,12 +14,17 @@ import { sided } from "../limbs";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
   ball,
+  backTicks,
   blush,
+  crownTicks,
   lowered,
   sheen,
   shift,
   stub,
   underHead,
+  PLUSH_FIGURE,
+  TODAY_FIGURE,
+  type Figure,
   type Fur,
   type Kit,
 } from "./soft";
@@ -47,7 +52,7 @@ function tonesOf({ palette: p }: RedesignContext) {
     fur,
     cream: mixHex(p.light, "#ffffff", 0.45),
     /** The lemur's eye patch: a soft plum, not a black hole. */
-    patch: mixHex(p.dark, p.mid, 0.34),
+    patch: mixHex(p.dark, p.mid, 0.62),
     copperLit: mixHex(p.accent, "#ffe9c4", 0.5),
     copperDeep: mixHex(p.accent, p.dark, 0.3),
   };
@@ -63,9 +68,7 @@ interface Build {
   /** The eye patch round an eye at (0, 0): how far it reaches. */
   patch: readonly [number, number];
   muzzle: number;
-  body: { front: string; side: string };
-  arm: { front: string; side: string };
-  foot: { out: number; half: number };
+  figure: Figure;
   tail: { front: Spine; side: Spine; turns: number };
   /** Where the toy magnet is clipped, front and side; none on the cuter. */
   clip?: { front: readonly [number, number]; side: readonly [number, number] };
@@ -76,24 +79,15 @@ const POLISHED: Build = {
     "M100 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q78 123 66 118.5Q52 116 49.5 108.5Q49 102 57 97Q56 82 65 70Q77 54 100 54Z",
   eye: { out: 21, side: 78, dy: 1, w: 8.8, h: 10.4 },
   ear: {
-    edge: "M119 70Q125 38 147 26.5Q152 25 152.5 31Q153 56 138 80",
+    edge: "M119 70Q125 38 147 26.5Q151.8 24 152.5 31Q153 56 138 80",
     inner: "M127 68Q132 46 145 36Q147.5 36 147.4 39Q146 58 135 73Z",
     far: -45,
     near: -16,
   },
   patch: [16, 15],
   muzzle: 109,
-  body: {
-    front:
-      "M100 112Q120 112 127 128Q132 141 128 154Q122 168 100 168Q78 168 72 154Q68 141 73 128Q80 112 100 112Z",
-    side: "M100 112Q117 112 125 127Q131 141 127 154Q121 168 101 168Q80 168 75 154Q72 141 76 128Q83 112 100 112Z",
-  },
-  arm: {
-    front: "M118 121Q133 124 138 138Q141 152 132 155Q123 156 118 146L114 133",
-    side: "M102 122Q89 126 84 141Q83 154 93 155Q102 155 107 144Q113 133 112 126Q108 119 102 122",
-  },
-  foot: { out: 17, half: 15 },
-  clip: { front: [130, 54], side: [116, 55] },
+  figure: TODAY_FIGURE,
+  clip: { front: [138, 49], side: [122, 49] },
   tail: {
     turns: 8,
     front: [
@@ -124,44 +118,35 @@ const CUTER: Build = {
     "M101 46Q126 46 138 64Q145 76 144.5 92Q144 108 131 118Q118 127 96 126.5Q76 126.5 63 120.5Q50 118.5 48 111Q47.5 104.5 54.5 101Q53 82 63 66Q77 46 101 46Z",
   eye: { out: 25, side: 77, dy: 7, w: 9.8, h: 11.2 },
   ear: {
-    edge: "M122 63Q129 38 148 34Q160 34 160 47Q159 68 143 82",
-    inner: "M131 64Q136 47 148 43Q153.5 43 153 50Q151 63 140 74Z",
-    far: -50,
-    near: -17,
+    edge: "M118 63Q125 38 144 34Q155.6 31.6 156.5 47Q156 68 141 82",
+    inner: "M127 64Q132 47 144 43Q149.4 41.2 149 50Q148 63 138 74Z",
+    far: -34,
+    near: -10,
   },
   patch: [17.5, 16.5],
   muzzle: 114,
-  body: {
-    front:
-      "M100 116Q124 116 132 132Q138 145 134 157Q127 169.5 100 169.5Q73 169.5 66 157Q62 145 68 132Q76 116 100 116Z",
-    side: "M100 116Q119 116 128 130Q135 144 131 157Q124 169.5 101 169.5Q77 169.5 71 157Q67 144 73 131Q82 116 100 116Z",
-  },
-  arm: {
-    front: "M122 124Q138 128 141 141Q142 153 132 154.5Q121 155 116 146L117 134",
-    side: "M103 125Q90 128 82 141Q78 152 88 155Q99 157 107 146Q114 136 113 129Q110 122 103 125",
-  },
-  foot: { out: 18, half: 17 },
+  figure: PLUSH_FIGURE,
   tail: {
     turns: 7,
     front: [
       [106, 157, 9],
       [126, 165, 10.4],
-      [142, 152, 11],
-      [142, 128, 11.2],
-      [147, 106, 11.4],
-      [163, 96, 11.6],
-      [179, 106, 11.4],
-      [182, 126, 11],
+      [140, 153, 10.6],
+      [135, 131, 10.6],
+      [139, 110, 10.8],
+      [154, 99, 11],
+      [169, 108, 10.8],
+      [172, 127, 10.4],
     ],
     side: [
       [112, 157, 9],
       [132, 165, 10.4],
-      [142, 152, 11],
-      [142, 128, 11.2],
-      [147, 106, 11.4],
-      [163, 96, 11.6],
-      [179, 106, 11.4],
-      [182, 126, 11],
+      [140, 153, 10.6],
+      [135, 131, 10.6],
+      [139, 110, 10.8],
+      [154, 99, 11],
+      [169, 108, 10.8],
+      [172, 127, 10.4],
     ],
   },
 };
@@ -195,16 +180,7 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
     dot(gap.x, gap.y, 24, 24, light) +
     k.form(
       ribbon(spine),
-      back
-        ? k.linear(
-            "tail",
-            [106, 150, 124, 168],
-            [
-              [0, t.cream, 0],
-              [0.7, t.cream, 1],
-            ],
-          )
-        : t.cream,
+      t.cream,
       line(rings, t.copperDeep, half * 1.02, 0.9) +
         line(rings, t.p.accent, half * 0.84) +
         line(
@@ -216,9 +192,9 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
           3.4,
           0.42,
         ),
-      { outline: ribbonEdge(spine, back ? [1, 1] : [0, 0]) },
+      { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
     ) +
-    spark(gap.x, gap.y, 9.5, t.p.glow) +
+    spark(gap.x, gap.y, 7.4, t.p.glow) +
     dot(gap.x, gap.y, 2.6, 2.6, "#fffdf0")
   );
 }
@@ -284,11 +260,11 @@ const grin = (t: Tones, x: number, y: number, tip = x) =>
     2.1,
   );
 /** One tuft that never lies flat. */
-const quiff = (t: Tones, x: number, y: number) =>
-  path(
+const quiff = (t: Tones, x: number, y: number, tilt = 0) =>
+  `<g transform="rotate(${tilt} ${x} ${y})">${path(
     `M${x - 9} ${y + 5}Q${x - 10} ${y - 6} ${x - 2} ${y - 9}Q${x - 4} ${y - 4} ${x} ${y - 3}Q${x + 1} ${y - 10} ${x + 9} ${y - 10}Q${x + 5} ${y - 5} ${x + 9} ${y + 5}Z`,
     t.cream,
-  );
+  )}</g>`;
 
 const headFront = (k: Kit, t: Tones, b: Build, top: number) => {
   const o = b.eye.out;
@@ -299,6 +275,7 @@ const headFront = (k: Kit, t: Tones, b: Build, top: number) => {
       ball(k, "head", t.fur, [100, 90, 46]),
       flat("M44 108Q100 142 156 108V134H44Z", t.fur.deep, 0.28) +
         flat(face(b), t.cream) +
+        crownTicks(t.fur.deep) +
         patchAt(t, b, 100 - o - 1, -24) +
         patchAt(t, b, 100 + o + 1, 24) +
         blush(
@@ -319,7 +296,7 @@ const headSide = (k: Kit, t: Tones, b: Build, top: number) => {
   const X = b.eye.side,
     Y = 93 + b.eye.dy;
   return (
-    quiff(t, 100, top) +
+    quiff(t, 78, top + 7, -28) +
     k.form(
       b.profile,
       ball(k, "head", t.fur, [96, 90, 46]),
@@ -332,7 +309,7 @@ const headSide = (k: Kit, t: Tones, b: Build, top: number) => {
         blush(k, [[X + 15, b.muzzle + 1]], BLUSH, [10, 6]) +
         sheen(k, "sheen", [86, top + 14, 18, 8]),
     ) +
-    grin(t, 62, b.muzzle, 53.4)
+    grin(t, 62, b.muzzle, 54.4)
   );
 };
 const headBack = (k: Kit, t: Tones, b: Build, top: number) =>
@@ -341,12 +318,6 @@ const headBack = (k: Kit, t: Tones, b: Build, top: number) =>
     b.head,
     ball(k, "head", t.fur, [100, 90, 46]),
     flat("M44 104Q100 142 156 104V134H44Z", t.fur.deep, 0.3) +
-      // The cap it wears in front comes down behind in two soft lobes.
-      flat(
-        "M52 40H148V84Q138 102 120 100Q106 98 100 88Q94 98 80 100Q62 102 52 84Z",
-        t.patch,
-        0.3,
-      ) +
       line(
         "M88 72q1 5 0 8M100 69v9M112 72q-1 5 0 8M94 88q.6 4 0 7M106 88q-.6 4 0 7",
         t.fur.deep,
@@ -375,23 +346,22 @@ const clip = (x: number, y: number) =>
   );
 
 // ----------------------------------------------------------------------- Body
-/** Two turns of copper round a wrist. */
-const cuff = (t: Tones, x: number, y: number, half: number, tilt: number) => {
-  const turn = (dy: number) =>
-    `M${x - half} ${y + dy - tilt}Q${x} ${y + dy + 2.6} ${x + half} ${y + dy + tilt}`;
+/** Two turns of copper round a wrist, lying at that angle. */
+const cuff = (t: Tones, x: number, y: number, half: number, angle: number) => {
+  const turn = (dy: number) => `M${-half} ${dy}Q0 ${dy + 2} ${half} ${dy}`;
   const both = turn(-2.6) + turn(2.6);
-  return (
-    line(both, t.copperDeep, 5.4) +
-    line(both, t.p.accent, 3.4) +
-    line(turn(-3.2), t.copperLit, 1.3, 0.9)
-  );
+  return `<g transform="translate(${x} ${y}) rotate(${angle})">${
+    line(both, t.p.dark, 7) +
+    line(both, t.p.accent, 4) +
+    line(turn(-3.2), t.copperLit, 1.4, 0.9)
+  }</g>`;
 };
 
 const coilemurIn = (b: Build, top: number): Redesign => ({
   palette: {
     light: "#fff6ea",
-    mid: "#a8a0bd",
-    dark: "#30283f",
+    mid: "#b3a1cc",
+    dark: "#352a4e",
     glow: "#ffd84a",
     accent: "#ef8a3c",
   },
@@ -400,7 +370,8 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     const k = definitions(prefix),
       t = tonesOf(ctx);
     const { fur } = t;
-    const { eye: e, foot } = b;
+    const { eye: e, figure } = b;
+    const { foot } = figure;
     const limb = (name: string, edge: string) =>
       k.form(
         `${edge}Z`,
@@ -424,11 +395,12 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         legL: stub(k, fur, 100 - foot.out + 5, foot.half),
         legR: stub(k, fur, 100 + foot.out - 5, foot.half),
         body: k.form(
-          b.body.side,
-          ball(k, "body", fur, [100, 142, 32]),
-          dot(80, 148, 16, 22, t.cream, 0.95) + underHead(fur.deep),
+          figure.body.side,
+          ball(k, "body", fur, [100, 152, 36]),
+          dot(80, 148, 16, 22, t.cream, 0.95) + underHead(k, fur.deep),
         ),
-        armR: limb("arm", b.arm.side) + cuff(t, 95, 142, 11, 5),
+        armR:
+          limb("arm", figure.arm.side) + cuff(t, ...figure.wrist.side, 7, 58),
         earFar:
           ear(k, t, b, "earFar", shift(b.ear.far)) +
           ear(k, t, b, "earNear", shift(b.ear.near)),
@@ -439,18 +411,23 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     } else {
       const back = dir === "up";
       const paw = (out: number) =>
-        limb(`arm${out}`, sided(out)(b.arm.front)) +
-        cuff(t, 100 + out * 28.5, 140, 11, out * -1);
+        limb(`arm${out}`, sided(out)(figure.arm.front)) +
+        cuff(
+          t,
+          100 + out * (figure.wrist.front[0] - 100),
+          figure.wrist.front[1],
+          6.4,
+          out * -82,
+        );
       layers = {
         tail: magnet(k, t, b.tail.front, b.tail.turns, back),
         legL: stub(k, fur, 100 - foot.out, foot.half),
         legR: stub(k, fur, 100 + foot.out, foot.half),
         body: k.form(
-          b.body.front,
-          ball(k, "body", fur, [100, 142, 34]),
-          (back
-            ? flat("M91 108H109Q113 134 100 158Q87 134 91 108Z", t.patch, 0.28)
-            : dot(100, 150, 21, 21, t.cream, 0.95)) + underHead(fur.deep),
+          figure.body.front,
+          ball(k, "body", fur, [100, 152, 38]),
+          (back ? backTicks(fur.deep) : dot(100, 150, 21, 21, t.cream, 0.95)) +
+            underHead(k, fur.deep),
         ),
         armL: paw(-1),
         armR: paw(1),

@@ -7,20 +7,26 @@ import {
   flat,
   line,
   path,
-  tufted,
+  ribbon,
+  ribbonEdge,
 } from "../kit";
 import { sided } from "../limbs";
 import { ember } from "../pyranda";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
   ball,
+  backTicks,
   blush,
+  crownTicks,
   lampLight,
   lowered,
   sheen,
   shift,
   stub,
   underHead,
+  PLUSH_FIGURE,
+  TODAY_FIGURE,
+  type Figure,
   type Fur,
   type Kit,
 } from "./soft";
@@ -33,6 +39,8 @@ import {
 type Spine = readonly (readonly [number, number, number])[];
 type Tones = ReturnType<typeof tonesOf>;
 const BLUSH = "#ff7f6e";
+/** Lamplight on fur: a warm gold, so it never dulls the orange. */
+const LAMP = "#ffc45c";
 const LEATHER = "#8f5a34";
 
 function tonesOf({ palette: p }: RedesignContext) {
@@ -44,13 +52,13 @@ function tonesOf({ palette: p }: RedesignContext) {
     ink: p.dark,
   };
   const sock: Fur = {
-    lit: mixHex(p.dark, p.mid, 0.72),
-    coat: mixHex(p.dark, p.mid, 0.56),
-    mid: mixHex(p.dark, p.mid, 0.4),
+    lit: mixHex(p.dark, p.mid, 0.74),
+    coat: mixHex(p.dark, p.mid, 0.5),
+    mid: mixHex(p.dark, p.mid, 0.36),
     deep: mixHex(p.dark, p.mid, 0.22),
     ink: p.dark,
   };
-  return { p, fur, sock, white: p.accent };
+  return { p, fur, sock, white: p.accent, belly: mixHex(p.light, p.mid, 0.12) };
 }
 
 /** How one build is put together. */
@@ -64,10 +72,10 @@ interface Build {
   ear: { edge: string; inner: string; far: number; near: number };
   /** Where the muzzle sits under the eyes, and its size. */
   muzzle: { y: number; rx: number; ry: number };
-  body: { front: string; side: string };
-  arm: { front: string; side: string };
-  foot: { out: number; half: number };
+  figure: Figure;
   tail: { front: Spine; side: Spine };
+  /** Today's bandolier, with more chestnuts on the back. */
+  strap?: true;
 }
 
 const POLISHED: Build = {
@@ -76,22 +84,14 @@ const POLISHED: Build = {
     "M100 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q78 123 66 118Q54 115 52 107Q51 101 57 97Q56 82 65 70Q77 54 100 54Z",
   eye: { out: 21, side: 78, dy: 1, w: 9.4, h: 11 },
   ear: {
-    edge: "M118 68Q123 38 143 29Q155 30 155 45Q154 66 138 80",
-    inner: "M127 66Q131 46 143 39Q148.5 41 148 49Q146 62 135 73Z",
+    edge: "M118 68Q123 38 143 29Q153 24.6 155 45Q154 66 138 80",
+    inner: "M127 66Q131 46 143 39Q147.6 36.6 148 49Q146 62 135 73Z",
     far: -45,
     near: -16,
   },
   muzzle: { y: 109, rx: 18, ry: 11 },
-  body: {
-    front:
-      "M100 112Q120 112 127 128Q132 141 128 154Q122 168 100 168Q78 168 72 154Q68 141 73 128Q80 112 100 112Z",
-    side: "M100 112Q117 112 125 127Q131 141 127 154Q121 168 101 168Q80 168 75 154Q72 141 76 128Q83 112 100 112Z",
-  },
-  arm: {
-    front: "M118 121Q133 124 138 138Q141 150 132 153Q123 155 118 145L114 133",
-    side: "M102 122Q89 126 84 141Q83 153 93 154Q102 154 107 143Q113 133 112 126Q108 119 102 122",
-  },
-  foot: { out: 17, half: 15 },
+  figure: TODAY_FIGURE,
+  strap: true,
   tail: {
     front: [
       [106, 158, 8],
@@ -117,38 +117,29 @@ const CUTER: Build = {
     "M101 47Q125 47 137.5 64Q144.5 75 144.5 88Q147 97 150.5 103Q153 109 147.5 111Q145 111.4 143 110.4Q144 116.4 137.5 118Q134.5 118.2 132 117Q118 127 93 126.5Q74 126 62 119.5Q52 117 50.5 110Q50 104.5 54.5 101Q53 82 63 66Q77 47 101 47Z",
   eye: { out: 26, side: 77, dy: 7, w: 10.4, h: 11.8 },
   ear: {
-    edge: "M117 64Q125 38 145 33Q159 32 160 46Q160 66 143 82",
-    inner: "M127 65Q133 48 146 43Q152.5 43 152 50Q151 62 140 73Z",
+    edge: "M115 64Q123 38 143 33Q155.6 29.9 157 46Q157 66 141 82",
+    inner: "M125 65Q131 48 143.5 43Q149.4 40.7 149 50Q148 62 138 73Z",
     far: -50,
     near: -17,
   },
   muzzle: { y: 114, rx: 17, ry: 9.5 },
-  body: {
-    front:
-      "M100 116Q124 116 132 132Q138 145 134 157Q127 169.5 100 169.5Q73 169.5 66 157Q62 145 68 132Q76 116 100 116Z",
-    side: "M100 116Q119 116 128 130Q135 144 131 157Q124 169.5 101 169.5Q77 169.5 71 157Q67 144 73 131Q82 116 100 116Z",
-  },
-  arm: {
-    front: "M122 124Q138 128 141 141Q142 153 132 154.5Q121 155 116 146L117 134",
-    side: "M103 125Q90 128 82 141Q78 152 88 155Q99 157 107 146Q114 136 113 129Q110 122 103 125",
-  },
-  foot: { out: 18, half: 17 },
+  figure: PLUSH_FIGURE,
   tail: {
     front: [
       [106, 158, 9],
       [130, 168, 17],
-      [154, 161, 22],
-      [169, 144, 19],
-      [174, 127, 11],
-      [176, 115, 4],
+      [153, 161, 21],
+      [165, 146, 19],
+      [170, 131, 13],
+      [172, 120, 6],
     ],
     side: [
       [112, 158, 9],
       [132, 167, 17],
-      [154, 160, 22],
-      [169, 143, 19],
-      [174, 126, 11],
-      [176, 114, 4],
+      [153, 160, 21],
+      [165, 145, 19],
+      [170, 130, 13],
+      [172, 119, 6],
     ],
   },
 };
@@ -156,7 +147,7 @@ const CUTER: Build = {
 // ----------------------------------------------------------------------- Tail
 /** A great soft brush, its rings faint, brighter toward the light in its tip. */
 function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
-  const { shape, edge } = tufted(spine, 5, 0.1, back ? 2 : 1);
+  const rings = bars(alongSpine(spine, 3, [0.34, 0.72]), 0.5);
   const [tip] = alongSpine(spine, 1, [1, 1]);
   const { fur } = t;
   return (
@@ -175,7 +166,7 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
       ),
     ) +
     k.form(
-      shape,
+      ribbon(spine),
       k.radial(
         "brush",
         [tip.x - 2, tip.y + 4, 94],
@@ -184,17 +175,12 @@ function brush(k: Kit, t: Tones, spine: Spine, back: boolean) {
           [0.16, t.p.glow],
           [0.4, fur.coat],
           [0.7, fur.mid],
-          // From behind it grows out of the back: its root starts clear.
-          ...((back
-            ? [
-                [0.82, fur.mid, 1],
-                [0.93, fur.mid, 0],
-              ]
-            : [[1, fur.deep]]) as [number, string, number?][]),
+          [1, fur.deep],
         ],
       ),
-      line(bars(alongSpine(spine, 3, [0.36, 0.72]), 0.5), fur.deep, 7, 0.26),
-      { outline: edge },
+      line(rings, fur.deep, 8, 0.3),
+      // From behind the whole tail shows, down to its round root on the rump.
+      { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
     ) +
     ember(k, t.p.glow, tip.x, tip.y)
   );
@@ -228,17 +214,17 @@ const mask = (t: Tones, b: Build, out: number) => {
     Y = 93 + b.eye.dy;
   return (
     browSpot(t, 100 + out * (b.eye.out - 1), Y - 20, out * 14) +
-    flat(
-      at(
-        `M${X + 10} ${Y - 5}Q${X + 22} ${Y - 8} ${X + 34} ${Y + 6}L${X + 22} ${Y + 34}Q${X + 4} ${Y + 34} ${X} ${Y + 21}Q${X + 12} ${Y + 14} ${X + 10} ${Y - 5}Z`,
-      ),
-      t.white,
-    ) +
     line(
       at(`M${X - 4} ${Y + 12}Q${X - 1} ${Y + 20} ${X - 5} ${Y + 27}`),
       t.sock.coat,
       6,
       0.5,
+    ) +
+    flat(
+      at(
+        `M${X + 10} ${Y - 5}Q${X + 22} ${Y - 8} ${X + 34} ${Y + 6}L${X + 22} ${Y + 34}Q${X + 4} ${Y + 34} ${X} ${Y + 21}Q${X + 12} ${Y + 14} ${X + 10} ${Y - 5}Z`,
+      ),
+      t.white,
     )
   );
 };
@@ -263,6 +249,7 @@ const headFront = (k: Kit, t: Tones, b: Build) => {
         mask(t, b, 1) +
         mask(t, b, -1) +
         dot(100, y, rx, ry, t.white) +
+        crownTicks(t.fur.deep) +
         blush(
           k,
           [
@@ -272,7 +259,7 @@ const headFront = (k: Kit, t: Tones, b: Build) => {
           BLUSH,
           [9, 6],
         ) +
-        lampLight(k, "lit", t.p.glow, [156, 118, 34], 0.55) +
+        lampLight(k, "lit", LAMP, [156, 118, 34], 0.3) +
         sheen(k, "sheen", [80, 63, 19, 10]),
     ) +
     nose(t, 100, y - 5) +
@@ -289,23 +276,23 @@ const headSide = (k: Kit, t: Tones, b: Build) => {
       ball(k, "head", t.fur, [96, 90, 46]),
       flat("M44 108Q92 140 152 104V134H44Z", t.fur.deep, 0.28) +
         browSpot(t, X + 2, Y - 20, 10) +
-        flat(
-          `M${X + 13} ${Y - 5}Q${X + 27} ${Y - 7} ${X + 34} ${Y + 7}Q${X + 28} ${Y + 28} ${X + 6} ${Y + 30}Q${X - 4} ${Y + 27} ${X + 4} ${Y + 20}Q${X + 15} ${Y + 12} ${X + 13} ${Y - 5}Z`,
-          t.white,
-        ) +
         line(
           `M${X - 1} ${Y + 12}Q${X + 3} ${Y + 19} ${X} ${Y + 27}`,
           t.sock.coat,
           6,
           0.5,
         ) +
+        flat(
+          `M${X + 13} ${Y - 5}Q${X + 27} ${Y - 7} ${X + 34} ${Y + 7}Q${X + 28} ${Y + 28} ${X + 6} ${Y + 30}Q${X - 4} ${Y + 27} ${X + 4} ${Y + 20}Q${X + 15} ${Y + 12} ${X + 13} ${Y - 5}Z`,
+          t.white,
+        ) +
         dot(60, y, 14, 11, t.white) +
         blush(k, [[X + 20, y - 1]], BLUSH, [9, 6]) +
-        lampLight(k, "lit", t.p.glow, [150, 118, 34], 0.55) +
+        lampLight(k, "lit", LAMP, [150, 118, 34], 0.3) +
         sheen(k, "sheen", [84, 63, 19, 10]),
     ) +
-    nose(t, 54, y - 6) +
-    mouth(t, 62, y + 2.6)
+    nose(t, 55.4, y - 6) +
+    mouth(t, 65, y + 1)
   );
 };
 const headBack = (k: Kit, t: Tones, b: Build) =>
@@ -319,7 +306,7 @@ const headBack = (k: Kit, t: Tones, b: Build) =>
         2,
         0.4,
       ) +
-      lampLight(k, "lit", t.p.glow, [156, 118, 46], 0.8) +
+      lampLight(k, "lit", LAMP, [156, 118, 42], 0.3) +
       sheen(k, "sheen", [80, 63, 19, 10], 0.6),
   );
 
@@ -360,7 +347,8 @@ const pyrandaIn = (b: Build): Redesign => ({
     const k = definitions(prefix),
       t = tonesOf(ctx);
     const { fur, sock } = t;
-    const { eye: e, foot } = b;
+    const { eye: e, figure } = b;
+    const { foot } = figure;
     const limb = (name: string, edge: string) =>
       k.form(
         `${edge}Z`,
@@ -385,13 +373,11 @@ const pyrandaIn = (b: Build): Redesign => ({
         legR: stub(k, sock, 100 + foot.out - 5, foot.half),
         body:
           k.form(
-            b.body.side,
-            ball(k, "body", fur, [100, 142, 32]),
-            dot(80, 148, 16, 22, sock.coat, 0.9) + underHead(fur.deep),
-          ) +
-          strap(t, "M80 124Q102 138 128 144") +
-          chestnut(t, 118, 146),
-        armR: limb("arm", b.arm.side),
+            figure.body.side,
+            ball(k, "body", fur, [100, 152, 36]),
+            dot(80, 149, 16, 22, t.belly, 0.95) + underHead(k, fur.deep),
+          ) + (b.strap ? strap(t, "M80 124Q102 136 128 143") : ""),
+        armR: chestnut(t, 74, 141) + limb("arm", figure.arm.side),
         earFar:
           ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
         head: headSide(k, t, b) + worry(119, 78),
@@ -401,7 +387,7 @@ const pyrandaIn = (b: Build): Redesign => ({
       const back = dir === "up";
       const paw = (out: number) => {
         const at = sided(out);
-        return limb(`arm${out}`, at(b.arm.front));
+        return limb(`arm${out}`, at(figure.arm.front));
       };
       layers = {
         tail: brush(k, t, b.tail.front, back),
@@ -409,18 +395,21 @@ const pyrandaIn = (b: Build): Redesign => ({
         legR: stub(k, sock, 100 + foot.out, foot.half),
         body:
           k.form(
-            b.body.front,
-            ball(k, "body", fur, [100, 142, 34]),
+            figure.body.front,
+            ball(k, "body", fur, [100, 152, 38]),
             (back
-              ? lampLight(k, "warmth", t.p.glow, [152, 150, 44], 0.6) +
-                strap(t, "M136 118Q106 140 62 148") +
-                chestnut(t, 116, 137) +
-                chestnut(t, 92, 146)
-              : dot(100, 150, 20, 21, sock.coat, 0.9)) + underHead(fur.deep),
+              ? lampLight(k, "warmth", LAMP, [152, 150, 44], 0.6) +
+                (b.strap
+                  ? strap(t, "M136 118Q106 140 62 148") +
+                    chestnut(t, 116, 137) +
+                    chestnut(t, 92, 146)
+                  : backTicks(fur.deep))
+              : dot(100, 151, 22, 21, t.belly, 0.95)) + underHead(k, fur.deep),
           ) +
           (back
             ? ""
-            : strap(t, "M76 124Q98 142 128 146") + chestnut(t, 121, 147)),
+            : (b.strap ? strap(t, "M76 124Q98 137 128 144") : "") +
+              chestnut(t, 100, 148)),
         armL: paw(-1),
         armR: paw(1),
         earFar: ear(k, t, b, sided(-1), back) + ear(k, t, b, sided(1), back),

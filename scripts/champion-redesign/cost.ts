@@ -5,13 +5,13 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { partsFor } from "../../apps/client/src/animation/assets";
-import { REDESIGNS } from "../../apps/client/src/champion-redesign/index";
 import {
   useRedesign,
   type Redesign,
 } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { withPage } from "./browser";
+import { candidates } from "./candidates";
 
 const [X, Y, W, H] = [-20, -40, 240, 250];
 const DIRS: Facing[] = ["down", "left", "right", "up"];
@@ -58,12 +58,7 @@ await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
       [svgs, W, H] as const,
     );
   for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
-    const design = REDESIGNS[id];
-    for (const [label, d] of [
-      ["today", null],
-      ["new", design],
-    ] as const) {
-      if (d === undefined) continue;
+    for (const [label, d] of candidates(id)) {
       const svgs = drawings(id, d);
       const kb = svgs.reduce((n, s) => n + s.length, 0) / 1024;
       console.log(id, label, await area(svgs), `${kb.toFixed(0)} KB of SVG`);
