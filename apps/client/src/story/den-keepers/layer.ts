@@ -8,7 +8,7 @@
 import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
-import { reducedMotion } from "../../reduced-motion";
+import { reducedMotion, reducedMotionQuery } from "../../reduced-motion";
 import { cameraTransform, type DenCamera } from "../../lobby-dens/camera";
 import { scaleWith } from "../../lobby-dens/index";
 import { answer, idOf, blinking } from "./acts";
@@ -172,6 +172,9 @@ export function mountKeepers(
     }, SETTLES_MS);
   };
 
+  // Asked to be still in the middle of things, each goes to a resting place.
+  reducedMotionQuery.addEventListener("change", draw);
+
   return {
     show(next) {
       asked = next;
@@ -194,6 +197,7 @@ export function mountKeepers(
       clearTimeout(settling);
       clearTimeout(aside);
       lives.dispose();
+      reducedMotionQuery.removeEventListener("change", draw);
       stage.removeEventListener("click", throughFighter, true);
       speech.hush();
       line.remove();

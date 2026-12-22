@@ -2,10 +2,11 @@
  * The Lobby with small Keepers in its den (docs/den-keepers.md), for the
  * specs that look at them: whose den, how many on the stage, how large.
  */
-import type { Browser, Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { bodiesOf } from "../../apps/client/src/story/den-keepers/who";
 import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
-import { openLobby, skipTour } from "./helpers";
+import { askReducedMotion, openLobby, skipTour } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 export const SIZES = [
@@ -65,13 +66,33 @@ export async function openAt(
   if (size.island) await setInsets(page, ISLAND);
   return { context, page, errors };
 }
+/** All who live there: the Storm Twins are two. */
+export const BODIES = DEN_KEEPER_IDS.flatMap((id) => bodiesOf(id));
 /** Who is in the den, in the roster's order: they come in as they find places. */
 export const inDen = async (page: Page) => {
   const there = await page
     .locator("#lobby-keepers .dk")
     .evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.keeper));
-  return DEN_KEEPER_IDS.filter((id) => there.includes(id));
+  return BODIES.filter((id) => there.includes(id));
 };
+/**
+ * Everyone at its resting place, still, for good: each is placed anew as
+ * motion stops, and again if the stage hadn't come to rest yet.
+ */
+export async function restAll(page: Page) {
+  await askReducedMotion(page, true);
+  const marked = page.locator("#lobby-keepers .dk.was-there");
+  await expect
+    .poll(async () => {
+      await page
+        .locator("#lobby-keepers .dk")
+        .evaluateAll((all) => all.forEach((k) => k.classList.add("was-there")));
+      // Longer than the stage takes to be looked at again (layer.ts).
+      await page.waitForTimeout(1000);
+      return marked.count();
+    })
+    .toBe(BODIES.length);
+}
 export const party = (
   page: Page,
   seats: number,

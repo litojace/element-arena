@@ -183,6 +183,15 @@ describe("a Keeper's line", () => {
     ).toBe("over");
   });
 
+  it("covers an ear rather than eyes, though more of it", () => {
+    const beside = { left: 130, top: 120, right: 250, bottom: 180 },
+      above = { left: -100, top: -200, right: 470, bottom: 125 },
+      under = { left: 0, top: 176, right: 300, bottom: 400 };
+    expect(
+      bubbleSpot(at(100, 150), size, stage, [under], [beside, above]).side,
+    ).toBe("over");
+  });
+
   it("stays on the stage, the tail clear of its corners", () => {
     const spot = bubbleSpot(at(300, 10), size, stage, [], []);
     expect(spot.top).toBe(0);

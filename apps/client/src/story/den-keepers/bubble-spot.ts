@@ -25,12 +25,26 @@ const GAP = 6;
 const CORNER = 16;
 /** A control hidden, or the one who talks, is worse than any face hidden. */
 const CONTROL_WEIGHT = 1000;
+/** Eyes and mouth are worth more than an ear or a wing's tip. */
+const MIDDLE_WEIGHT = 6;
 
 const clamp = (v: number, least: number, most: number) =>
   Math.max(least, Math.min(most, v));
 const overlap = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
   Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+/** The middle half of a face's box. */
+const middleOf = ({ left, top, right, bottom }: Box): Box => {
+  const x = (right - left) / 4,
+    y = (bottom - top) / 4;
+  return {
+    left: left + x,
+    top: top + y,
+    right: right - x,
+    bottom: bottom - y,
+  };
+};
 
 /**
  * The best spot for a `w`×`h` bubble of the Keeper at `keeper`, inside
@@ -46,6 +60,7 @@ export function bubbleSpot(
 ): BubbleSpot {
   const midX = (keeper.left + keeper.right) / 2,
     midY = (keeper.top + keeper.bottom) / 2;
+  const middles = faces.map(middleOf);
   let best: BubbleSpot | undefined,
     least = Infinity;
   // Its tail at its middle first, then at either end: it slides past a
@@ -71,7 +86,8 @@ export function bubbleSpot(
         boxes.reduce((sum, b) => sum + overlap(box, b), 0);
       const cost =
         CONTROL_WEIGHT * (hides(controls) + overlap(box, keeper)) +
-        hides(faces);
+        hides(faces) +
+        MIDDLE_WEIGHT * hides(middles);
       if (cost >= least) continue;
       least = cost;
       const off = beside ? midY - (top + h / 2) : midX - (left + w / 2);

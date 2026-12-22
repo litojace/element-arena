@@ -25,6 +25,20 @@ interface Seen {
   steps: { at: number; y: number; z: number; box: Box; flies: boolean }[];
 }
 
+/** How much of a box others cover, on a grid of 24 by 16. */
+function covered([l, t, r, b]: Box, by: readonly Box[]) {
+  let under = 0;
+  for (let i = 0; i < 24; i++)
+    for (let j = 0; j < 16; j++) {
+      const x = l + ((i + 0.5) * (r - l)) / 24,
+        y = t + ((j + 0.5) * (b - t)) / 16;
+      if (by.some((o) => x > o[0] && x < o[2] && y > o[1] && y < o[3])) under++;
+    }
+  return under / (24 * 16);
+}
+/** Hidden so far, only a hair of it shows. */
+const WHOLE = 0.88;
+
 describe.each(STAGES)("on the stage %s", (stage) => {
   it("draws whoever stands lower in front, and never two at one depth", () => {
     const world = worldOn(stage, 11);
@@ -60,6 +74,23 @@ describe.each(STAGES)("on the stage %s", (stage) => {
             expect(s.z, what).toBeLessThan(Math.round(rests.y));
             expect(rests.y - s.y, what).toBeGreaterThanOrEqual(CLEAR);
           }
+        }
+        // Never gone whole behind those at rest for more than a second: it
+        // would read as a pop (LEAD, 22 Dec).
+        const resting = world.places().flatMap((p) => {
+          const at = p.home ?? (p.going ? undefined : p.at);
+          return p.id !== trip.id && at?.surface.kind === "floor"
+            ? [at.box]
+            : [];
+        });
+        let gone: number | undefined;
+        for (const s of flies ? [] : steps) {
+          if (covered(s.box, resting) <= WHOLE) gone = undefined;
+          else
+            expect(
+              s.at - (gone ??= s.at),
+              `${trip.id} gone at ${Math.round(s.box[0])}, ms`,
+            ).toBeLessThan(1000);
         }
         // Another on its way: they never go through each other.
         for (const other of under)

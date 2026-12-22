@@ -2,7 +2,15 @@ import { expect, test, type Page } from "@playwright/test";
 import LINES_ES from "../../apps/client/src/i18n/areas/storykeepers/es";
 import LINES_VI from "../../apps/client/src/i18n/areas/storykeepers/vi";
 import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
-import { inDen, label, openAt, party, SIZES } from "./den-keepers-stage";
+import {
+  BODIES,
+  inDen,
+  label,
+  openAt,
+  party,
+  restAll,
+  SIZES,
+} from "./den-keepers-stage";
 import { expectNoFontFallback } from "./font-fallback";
 import { askReducedMotion, settle, snap } from "./helpers";
 
@@ -84,7 +92,7 @@ const row = (page: Page) =>
 
 for (const size of SIZES)
   for (const den of LIVED_IN)
-    test(`${den}: all seven rest clear of every control, one to four on the stage, at ${label(size)}`, async ({
+    test(`${den}: all of them rest clear of every control, one to four on the stage, at ${label(size)}`, async ({
       browser,
     }, info) => {
       const { context, page, errors } = await openAt(
@@ -98,7 +106,7 @@ for (const size of SIZES)
         await askReducedMotion(page, true);
         for (const seats of [1, 2, 3, 4]) {
           if (seats > 1) await party(page, seats, DEN_KEEPER_IDS, den);
-          await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+          await expect.poll(() => inDen(page)).toEqual([...BODIES]);
           // The camera glides to its place for this many, the stage is
           // measured once it stands still, and they find their places.
           await page.waitForTimeout(1800);
@@ -126,7 +134,7 @@ test("they get about, two at a time, and every one is always somewhere", async (
 }) => {
   const { context, page, errors } = await openAt(browser, SIZES[0], SEVEN);
   try {
-    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+    await expect.poll(() => inDen(page)).toEqual([...BODIES]);
     const seen = new Map<string, Set<string>>();
     for (let look = 0; look < 60; look++) {
       const now = await page.evaluate(() =>
@@ -162,7 +170,7 @@ test("a tapped Keeper keeps every part of itself, tap after tap", async ({
   // moving as their view came back hidden for good, a ram with no head.
   const { context, page } = await openAt(browser, SIZES[0], SEVEN);
   try {
-    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+    await expect.poll(() => inDen(page)).toEqual([...BODIES]);
     await page.waitForTimeout(1500);
     const lost = () =>
       page.evaluate(() =>
@@ -227,9 +235,9 @@ for (const [size, seats, lang] of [
         await page.waitForTimeout(900);
         await settle(page);
         // Each at its good place, not off on a walk.
-        await askReducedMotion(page, true);
+        await restAll(page);
         const line = page.locator(".dk-line");
-        for (const id of DEN_KEEPER_IDS) {
+        for (const id of BODIES) {
           // As a finger does it, whatever lies over its middle.
           const own = (await page
             .locator(`.dk[data-keeper="${id}"]`)
@@ -358,7 +366,7 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
     home: DEN_KEEPER_IDS,
   });
   try {
-    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+    await expect.poll(() => inDen(page)).toEqual([...BODIES]);
     const moving = () =>
       page.evaluate(
         () =>
@@ -370,12 +378,18 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
               ),
             ).length,
       );
-    // Two have their turn (stirs.ts), in its loops.
-    await expect.poll(moving).toBeGreaterThan(0);
-    expect(await page.locator(".dk.is-stirring").count()).toBeLessThanOrEqual(
-      2,
-    );
+    // Every one of them lives, all the time (the owner, 22 Dec).
+    await expect.poll(moving).toBeGreaterThan(BODIES.length);
+    // Caught on their way, they don't stay there: each is given a resting
+    // place anew.
+    const caught = page.locator("#lobby-keepers .dk.was-caught");
+    await page.evaluate(() => {
+      for (const k of document.querySelectorAll("#lobby-keepers .dk"))
+        k.classList.add("was-caught");
+    });
     await askReducedMotion(page, true);
+    await expect(caught).toHaveCount(0);
+    await expect.poll(() => inDen(page)).toEqual([...BODIES]);
     await expect.poll(moving).toBe(0);
     // Past every moment they would have had (acts.ts: one in 0.9 to 2.2 s).
     await page.waitForTimeout(2600);
@@ -408,7 +422,7 @@ test("seven Keepers add no layout and no restyle to the Lobby's frames", async (
     home: DEN_KEEPER_IDS,
   });
   try {
-    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+    await expect.poll(() => inDen(page)).toEqual([...BODIES]);
     await page.waitForTimeout(1500);
     const cdp = await context.newCDPSession(page);
     await cdp.send("Performance.enable");
