@@ -95,6 +95,7 @@ const terrace = (page: Page) =>
         sx: o.scaleX,
         sy: o.scaleY,
         depth: o.depth,
+        alpha: o.alpha,
       });
     }
     return { count, list, total };
@@ -151,6 +152,12 @@ test("Emberwing's terrace draws every brazier state, the burning ground, dive la
   // The progress arcs' heads (the arcs themselves are lines on their exact radius).
   expect(t.count).toMatchObject({ "arc-teal": 2, coals: 2, rimfront: 2 });
   expect(t.count["flame-o"]).toBe(4);
+  // The near side warms as far as the back has: a rim hot in front and still
+  // cold behind shows a line across the bowl.
+  const heatOf = (name: string) =>
+    t.list.filter((o) => o.name === name).map((o) => [o.x, o.y, o.alpha]);
+  expect(heatOf("coals").every(([, , alpha]) => alpha < 1)).toBe(true);
+  expect(heatOf("rimfront-hot")).toEqual(heatOf("coals"));
   counts.lighting = t.total;
   await snap(page, info, "terrace-lighting");
 

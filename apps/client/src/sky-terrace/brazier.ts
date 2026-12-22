@@ -1,9 +1,10 @@
 /**
  * The Sky Terrace's braziers as they stand on their daises: a stone plinth
  * and wrought iron holding coals. Drawn once into the terrace's atlas
- * (raid-emberwing-terrace.ts), in three pieces, back to front: the whole
- * brazier cold ("body"), the heat laid over it as it burns ("coals"), and
- * its near side, drawn again over the fire's foot ("rimfront").
+ * (raid-emberwing-terrace.ts), in pieces, back to front: the whole brazier
+ * cold ("body"), the heat laid over it as it burns ("coals"), then its near
+ * side again over the fire's foot, cold ("rimfront") and its heat
+ * ("rimfront-hot"). Both heats show at one alpha, so front and back match.
  */
 import { basketDepth, straps } from "./basket";
 import { bronzeCollar, ironBowl } from "./bowl";
@@ -27,7 +28,7 @@ const SEED = 33;
 interface Look {
   body: (ctx: Ctx) => void;
   heat: (ctx: Ctx) => void;
-  near: (ctx: Ctx) => void;
+  near: (ctx: Ctx, light: IronLight) => void;
 }
 /** A: a forged bowl, deep under a thick riveted rim. */
 const bowl: Look = {
@@ -48,9 +49,9 @@ const bowl: Look = {
     coalBed(ctx, MOUTH, SEED, true);
     ironRim(ctx, RIM, "whole", "fire");
   },
-  near(ctx) {
-    nearCoals(ctx, MOUTH, SEED);
-    ironRim(ctx, RIM, "front", "fire");
+  near(ctx, light) {
+    if (light === "fire") nearCoals(ctx, MOUTH, SEED);
+    ironRim(ctx, RIM, "front", light);
   },
 };
 /** B: a fire basket, its straps rising past the rim into claws. */
@@ -77,10 +78,10 @@ const basket: Look = {
     basketOf(ctx, "cold");
   },
   heat: (ctx) => basketOf(ctx, "fire"),
-  near(ctx) {
-    nearCoals(ctx, MOUTH, SEED);
-    ironRim(ctx, BASKET_RIM, "front", "fire");
-    straps(ctx, RIM, RING, "front", true);
+  near(ctx, light) {
+    if (light === "fire") nearCoals(ctx, MOUTH, SEED);
+    ironRim(ctx, BASKET_RIM, "front", light);
+    straps(ctx, RIM, RING, "front", light === "fire");
     bronzeCollar(ctx, RING.y + 0.6, RING.w + 1.5);
   },
 };
@@ -95,6 +96,7 @@ export function brazierPieces(piece: AddPiece) {
       draw(ctx);
     });
   standing("body", LOOK.body);
-  standing("rimfront", LOOK.near);
+  standing("rimfront", (ctx) => LOOK.near(ctx, "cold"));
+  standing("rimfront-hot", (ctx) => LOOK.near(ctx, "fire"));
   standing("coals", LOOK.heat);
 }

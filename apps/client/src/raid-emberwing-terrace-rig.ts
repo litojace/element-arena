@@ -376,8 +376,8 @@ export function paintSkyTerrace(
     // The brazier stands up and sorts with the raiders.
     const d = sortAt(b.y + 30);
     put("body", b.x, b.y, { depth: d });
-    if (L.heat > 0)
-      put("coals", b.x, b.y, { alpha: clamp(L.heat * 1.1), depth: d + 1e-6 });
+    const hot = clamp(L.heat * 1.1);
+    if (hot > 0) put("coals", b.x, b.y, { alpha: hot, depth: d + 1e-6 });
     const fs = L.flame * (L.lit ? boost : 1);
     if (fs > 0) {
       const f1 = nz(t, bi * 5),
@@ -419,6 +419,7 @@ export function paintSkyTerrace(
         depth: d + 4e-6,
       });
       put("rimfront", b.x, b.y, { depth: d + 5e-6 });
+      put("rimfront-hot", b.x, b.y, { alpha: hot, depth: d + 5.5e-6 });
       if (!low) {
         put("glow", b.x, fy - 20 * fs, {
           s: 0.5 + 0.55 * fs,
