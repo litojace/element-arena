@@ -35,7 +35,7 @@ const thePhoto: ComicPanel = {
   },
   actors: [
     // On the steps behind them all.
-    caught("prismell", 50, 30, 62),
+    caught("prismell", 50, 34, 58.5),
     caught("lumoth", 33, 25, 35),
     caught("madameSunny", 66.5, 25, 31),
     caught("waltz", 75.5, 21.5, 28),
@@ -49,7 +49,7 @@ const thePhoto: ComicPanel = {
     }),
     caught("sunbara", 39.5, 19, 28, { pose: "sit" }),
     caught("flash", 60, 19, 23),
-    caught("you", 50, 19, 30),
+    caught("you", 50, 18.5, 27),
   ],
   caption: "story.ch5.dusk.cameOut",
   captionAt: 1500,

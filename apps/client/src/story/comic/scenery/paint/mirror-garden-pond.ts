@@ -9,7 +9,6 @@ import {
   clamp01,
   css,
   fbm,
-  hash01,
   ink,
   mix,
   pen,
@@ -21,27 +20,21 @@ import {
   type RGB,
 } from "./brush";
 import { gravelAt, lilyFlower, lilyPad, petals } from "./mirror-garden-parts";
-import { marbleAt } from "./promenade-marble";
+import {
+  copingAt,
+  inPool,
+  poolOutline,
+  waterAt,
+  type Pool,
+} from "./mirror-garden-pool";
 import { PROM } from "./promenade-palette";
 import { flowerHeap, hedgeFill } from "./promenade-planting";
 import { TAU, glint } from "./promenade-props";
-import { inkAt } from "./promenade-view";
 import { longRoof } from "./promenade-terrace";
 
 const plain = (col: RGB) => col;
 /** The water's edge, an ellipse seen from high up. */
-const POND = { x: 1800, y: 640, rx: 1560, ry: 296, rim: 46 } as const;
-/** How far inside the pond a point is: 0 at its middle, 1 at its edge. */
-const inPond = (x: number, y: number, grow = 0) => {
-  const { x: cx, y: cy, rx, ry } = POND;
-  // A square-shouldered oval, as a garden's pool is cut.
-  return (
-    (Math.abs((x - cx) / (rx + grow)) ** 2.6 +
-      Math.abs((y - cy) / (ry + grow * 0.62)) ** 2.6) **
-    (1 / 2.6)
-  );
-};
-
+const POND: Pool = { x: 1800, y: 640, rx: 1560, ry: 296, rim: 46, slant: 1 };
 export function gardenPond(c: Ctx) {
   // The roofs of the boulevard along the top, then a hedge.
   c.fillStyle = css(PROM.glareSkyLow);
@@ -53,20 +46,20 @@ export function gardenPond(c: Ctx) {
   c.fillStyle = css(PROM.glareHaze, 0.4);
   c.fillRect(0, 0, FRAME.w, 130);
   texture(c, 0, 110, FRAME.w, FRAME.h - 110, 1.5, (x, y) => {
-    const at = inPond(x, y),
-      rim = inPond(x, y, POND.rim);
-    if (at < 1) return [...waterAt(x, y, at), 255];
-    if (rim < 1) return [...copingAt(x, y), 255];
+    const at = inPool(POND, x, y),
+      rim = inPool(POND, x, y, POND.rim);
+    if (at < 1) return [...waterAt(POND, x, y, at), 255];
+    if (rim < 1) return [...copingAt(POND, x, y), 255];
     // A gravel walk hugs the coping; lawn past it.
-    const walk = inPond(x, y, POND.rim + 96);
+    const walk = inPool(POND, x, y, POND.rim + 96);
     if (walk < 1) return [...gravelAt(x, y * 1.7, 1), 255];
     let col = mix(PROM.hedge, PROM.hedgeLit, 0.34);
     col = tone(col, (fbm(x / 130, y / 80, 81, 3) - 0.5) * 0.42);
     col = tone(col, (valueNoise(x / 2.6, y / 5, 83) - 0.5) * 0.36);
     return [...col, 255];
   });
-  outline(c, 0);
-  outline(c, POND.rim);
+  poolOutline(c, POND, 0);
+  poolOutline(c, POND, POND.rim);
   hedgeFill(c, 1, plain, {
     pts: [
       [-20, 178],
@@ -91,54 +84,6 @@ export function gardenPond(c: Ctx) {
   ])
     glint(c, x, y, r);
 }
-function outline(c: Ctx, grow: number) {
-  c.beginPath();
-  const n = 120;
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * TAU,
-      cs = Math.cos(a),
-      sn = Math.sin(a);
-    const x =
-        POND.x + Math.sign(cs) * Math.abs(cs) ** (2 / 2.6) * (POND.rx + grow),
-      y =
-        POND.y +
-        Math.sign(sn) * Math.abs(sn) ** (2 / 2.6) * (POND.ry + grow * 0.62);
-    if (i) c.lineTo(x, y);
-    else c.moveTo(x, y);
-  }
-  inkAt(c, 1, 2.6, 0.75);
-}
-
-/** Water by depth, the sky's glare on it, thin light nets under it. */
-function waterAt(x: number, y: number, at: number): RGB {
-  let col = mix(PROM.waterDeep, PROM.water, clamp01(0.3 + at * 0.45));
-  const net = Math.abs(
-    fbm(x / 64 + 0.4 * Math.sin(y / 40), y / 30, 91, 3) - 0.5,
-  );
-  col = mix(col, PROM.waterLit, clamp01(1 - net / 0.035) * 0.4);
-  // The Glare comes from the east: long bright lanes across the ripples.
-  const lane = fbm(x / 420, y / 13, 93, 3);
-  const east = clamp01((x - 900) / 2400);
-  col = mix(col, PROM.white, clamp01((lane - 0.52) * 5) * (0.22 + east * 0.5));
-  // The coping's shade on the water at the back, its light at the front.
-  if (y < POND.y)
-    col = tone(
-      col,
-      -0.42 * clamp01((at - 0.86) / 0.14) * clamp01((POND.y - y) / 190),
-    );
-  return col;
-}
-/** The marble lip, in long blocks cut to the curve. */
-function copingAt(x: number, y: number): RGB {
-  const a = Math.atan2((y - POND.y) / POND.ry, (x - POND.x) / POND.rx);
-  const block = (a / TAU) * 44,
-    n = Math.floor(block),
-    f = block - n;
-  let col = tone(marbleAt(x, y, 95, hash01(n, 2)), 0.14);
-  if (f < 0.03) col = mix(col, PROM.marbleDeep, 0.6);
-  return y > POND.y ? tone(col, -0.05) : col;
-}
-
 function lilies(c: Ctx) {
   const r = rng(470);
   const pads: { x: number; y: number; r: number; k: number }[] = [];
@@ -154,7 +99,7 @@ function lilies(c: Ctx) {
       const x = cx + (r() - 0.5) * wide * 2,
         y = cy + (r() - 0.5) * wide * 0.62,
         size = 34 + r() * 40;
-      if (inPond(x, y) > 0.86) continue;
+      if (inPool(POND, x, y) > 0.86) continue;
       if (pads.some((p) => Math.hypot(p.x - x, (p.y - y) * 2) < p.r + size))
         continue;
       pads.push({ x, y, r: size, k: r() });
@@ -247,7 +192,10 @@ export function floatLap(c: Ctx) {
       wy = y + box.y;
     const clear = clamp01(deep / 2) * (0.5 + 0.38 * clamp01(deep / 22));
     const foot = clamp01((box.h - 6 - y) / 26);
-    return [...waterAt(wx, wy, inPond(wx, wy)), 255 * clear * foot * side(x)];
+    return [
+      ...waterAt(POND, wx, wy, inPool(POND, wx, wy)),
+      255 * clear * foot * side(x),
+    ];
   });
   // The bright edge where it meets them, thinning out to both sides.
   for (let x = cx - 160; x < cx + 160; x += 4) {

@@ -39,6 +39,12 @@ export const SUN_ATRIUM_BACKDROPS = {
     ground: "painted",
     darkSky: true,
   },
+  /** The gray stripe in its white arch, once it is there. */
+  "sun-atrium-gray": {
+    layers: { mid: [HALL, WHITE_WINDOW, ARCH] },
+    ground: "painted",
+    darkSky: true,
+  },
   /** The other colors bloom back round the gray stripe, and stay. */
   "sun-atrium-bloom": {
     layers: {
@@ -49,6 +55,12 @@ export const SUN_ATRIUM_BACKDROPS = {
         { picture: "sun-atrium-colors", at: 2600, over: 2400, always: true },
       ],
     },
+    ground: "painted",
+    darkSky: true,
+  },
+  /** The rainbow whole, its gray stripe in it. */
+  "sun-atrium-rainbow": {
+    layers: { mid: [HALL, ARCH, { picture: "sun-atrium-colors" }] },
     ground: "painted",
     darkSky: true,
   },

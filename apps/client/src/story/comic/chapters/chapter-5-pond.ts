@@ -1,8 +1,8 @@
 /**
- * Chapter 5, after its second stage (T2): panel 6 of docs/story/chapter-5.md
- * on claude/story-design, in two pages. From above, Sunbara lies on its back
- * in a lily pond in the full Glare: the only creature in town without
- * sunglasses.
+ * Chapter 5, after its second stage (T2): the page plan's `ch5.pond`
+ * (docs/story/read-through/chapter-5-english.md). From above, Sunbara lies
+ * on its back in a lily pond in the full Glare: the only creature in town
+ * without sunglasses. Then on, to the wall of light at the garden's gate.
  */
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "../comic-types";
 
@@ -64,6 +64,260 @@ const ring = (x: number, bottom: number, at: number): ComicProp => ({
   motion: { kind: "fade", at },
 });
 
+const friend: ComicPanel = {
+  ...pond,
+  ms: 4600,
+  props: [...WATER, ring(25, 30, 300), ring(75, 24, 900)],
+  cues: [{ at: 1000, cue: "frog", volume: 0.6 }],
+  bubbles: [
+    {
+      who: "sunbara",
+      line: "quips.sunbara.friend",
+      left: 28,
+      right: 28,
+      top: 4,
+      at: 800,
+    },
+    {
+      who: "sunbara",
+      line: "story.ch5.pond.almostGotUp",
+      left: 28,
+      right: 28,
+      top: 22,
+      at: 2800,
+    },
+  ],
+};
+
+const lonely: ComicPanel = {
+  ...pond,
+  ms: 5600,
+  camera: {
+    from: { x: 0, y: -1, zoom: 1.06 },
+    to: { x: 0, y: 0, zoom: 1.01 },
+    ms: 5200,
+  },
+  actors: [
+    // Out over the water to see.
+    {
+      ...LUMOTH,
+      facing: "right",
+      afloat: true,
+      noShadow: true,
+      spot: { x: 23, bottom: 30, height: 29 },
+    },
+    YOU,
+    SUNBARA,
+  ],
+  cues: [{ at: 4600, cue: "sigh" }],
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.pond.whereAreYours",
+      left: 5,
+      right: 61,
+      top: 2,
+      at: 400,
+    },
+    {
+      who: "sunbara",
+      line: "story.ch5.pond.hiding",
+      left: 44,
+      right: 24,
+      top: 8,
+      at: 2000,
+    },
+    {
+      who: "sunbara",
+      line: "story.ch5.pond.lonely",
+      left: 44,
+      right: 24,
+      top: 21,
+      at: 3500,
+    },
+  ],
+};
+
+/** It has stood up. It drips. The yuzu is still on its head. */
+const thePlan: ComicPanel = {
+  backdrop: "mirror-garden-bank",
+  width: 1,
+  ms: 5600,
+  camera: {
+    from: { x: 0, y: -4, zoom: 1.1 },
+    to: { x: 0, y: 0, zoom: 1.04 },
+    ms: 5200,
+  },
+  actors: [
+    {
+      who: "sunbara",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      rise: { at: 200, ms: 900 },
+      spot: { x: 37, bottom: 8, height: 38 },
+    },
+    {
+      who: "lumoth",
+      pose: "idle",
+      facing: "left",
+      glasses: { pair: "gold" },
+      spot: { x: 61, bottom: 8, height: 37 },
+    },
+    { ...YOU, facing: "left", spot: { x: 84, bottom: 14, height: 42 } },
+  ],
+  props: [
+    // The puddle it stands in.
+    {
+      picture: "mirror-garden-echo-ring",
+      spot: { x: 37, bottom: 4, height: 9 },
+    },
+  ],
+  cues: [
+    { at: 200, cue: "trickle", volume: 0.7 },
+    { at: 1300, cue: "drip" },
+    { at: 3000, cue: "drip", volume: 0.6 },
+  ],
+  bubbles: [
+    {
+      who: "sunbara",
+      line: "story.ch5.pond.sitNextToIt",
+      left: 4,
+      right: 40,
+      top: 1,
+      at: 1100,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.pond.wholePlan",
+      left: 62,
+      right: 3,
+      top: 10,
+      at: 2700,
+    },
+    {
+      who: "sunbara",
+      line: "story.ch5.pond.goodPlan",
+      left: 4,
+      right: 42,
+      top: 23,
+      at: 4000,
+    },
+  ],
+};
+
+/** Before the garden's gate, everyone turned to what stands behind it. */
+const wallOfLight: ComicPanel = {
+  backdrop: "mirror-garden-gate",
+  width: 1,
+  ms: 5600,
+  camera: {
+    from: { x: -7, y: -7, zoom: 1.18 },
+    to: { x: 0, y: 0, zoom: 1.02 },
+    at: 400,
+    ms: 2200,
+  },
+  actors: [
+    {
+      who: "sunbara",
+      pose: "sit",
+      facing: "right",
+      mood: "happy",
+      spot: { x: 11, bottom: 11, height: 31 },
+    },
+    {
+      who: "lumoth",
+      pose: "idle",
+      facing: "right",
+      turns: [{ at: 2900, facing: "down" }],
+      moods: [{ at: 2900, mood: "hurt" }],
+      glasses: { pair: "gold" },
+      spot: { x: 30, bottom: 9, height: 35 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      tag: true,
+      glasses: { pair: "coral" },
+      spot: { x: 47, bottom: 14, height: 37 },
+    },
+  ],
+  cues: [{ at: 300, cue: "shimmer" }],
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.pond.bendIt",
+      left: 3,
+      right: 12,
+      top: 2,
+      at: 700,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.pond.oneProblem",
+      left: 3,
+      right: 12,
+      top: 16,
+      at: 2900,
+    },
+  ],
+};
+
+/** Over your shoulder: it has seen itself in one already. */
+const canYou: ComicPanel = {
+  backdrop: "mirror-garden-soft",
+  width: 1,
+  ms: 1800,
+  camera: {
+    from: { x: -3, y: 0, zoom: 1.08 },
+    to: { x: -3, y: 0, zoom: 1.08 },
+    ms: 1,
+  },
+  actors: [
+    {
+      who: "lumoth",
+      pose: "idle",
+      facing: "down",
+      glasses: { pair: "gold", slipped: 0.5 },
+      spot: { x: 46, bottom: 15, height: 40 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "up",
+      tag: true,
+      glasses: { pair: "coral" },
+      spot: { x: 24, bottom: 14, height: 52 },
+    },
+  ],
+};
+const oohAMirror: ComicPanel = {
+  ...canYou,
+  ms: 3000,
+  actors: canYou.actors.map((a) =>
+    a.who === "lumoth"
+      ? {
+          ...a,
+          turns: [{ at: 500, facing: "right" }],
+          legs: [{ at: 700, ms: 1000, to: { x: 7 }, gait: "walk" }],
+          mood: "happy",
+        }
+      : a,
+  ),
+  cues: [{ at: 500, cue: "glassTink", volume: 0.7 }],
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.pond.oohAMirror",
+      left: 30,
+      right: 20,
+      top: 8,
+      at: 1500,
+    },
+  ],
+};
+
 export const CHAPTER_5_POND: Comic = {
   id: "ch5.pond",
   place: { after: "c5-t2" },
@@ -71,58 +325,18 @@ export const CHAPTER_5_POND: Comic = {
   kicker: "story.ch5.kicker",
   title: "story.ch5.title",
   pages: [
+    { id: "friend", panels: [friend] },
+    { id: "lonely", panels: [lonely] },
+    { id: "the-plan", panels: [thePlan] },
+    { id: "wall-of-light", panels: [wallOfLight] },
     {
-      id: "friend",
-      panels: [
-        {
-          ...pond,
-          props: [...WATER, ring(25, 30, 300), ring(75, 24, 900)],
-          cues: [{ at: 1000, cue: "frog", volume: 0.6 }],
-          bubbles: [
-            {
-              who: "sunbara",
-              line: "quips.sunbara.friend",
-              left: 30,
-              right: 30,
-              top: 4,
-              at: 800,
-            },
-          ],
-        },
+      id: "your-question",
+      panels: [canYou],
+      replies: [
+        { id: "can-you", line: "story.ch5.pond.canYou" },
+        { id: "how-many", line: "story.ch5.pond.howMany" },
       ],
     },
-    {
-      id: "lonely",
-      panels: [
-        {
-          ...pond,
-          ms: 4600,
-          camera: {
-            from: { x: 0, y: -1, zoom: 1.06 },
-            to: { x: 0, y: 0, zoom: 1.01 },
-            ms: 4200,
-          },
-          cues: [{ at: 3400, cue: "sigh" }],
-          bubbles: [
-            {
-              who: "sunbara",
-              line: "story.ch5.pond.hiding",
-              left: 30,
-              right: 32,
-              top: 3,
-              at: 400,
-            },
-            {
-              who: "sunbara",
-              line: "story.ch5.pond.lonely",
-              left: 34,
-              right: 30,
-              top: 24,
-              at: 2000,
-            },
-          ],
-        },
-      ],
-    },
+    { id: "ooh-a-mirror", panels: [oohAMirror] },
   ],
 };

@@ -49,4 +49,14 @@ export const MIRROR_GARDEN_BACKDROPS = {
     },
     ground: "painted",
   },
+  /** The same pond from its near bank, where the cast stands. */
+  "mirror-garden-bank": {
+    layers: { far: FAR, mid: [{ picture: "mirror-garden-bank" }] },
+    ground: "painted",
+  },
+  /** The garden's gate, and the wall of light behind it. */
+  "mirror-garden-gate": {
+    layers: { far: FAR, mid: [{ picture: "mirror-garden-gate" }] },
+    ground: "painted",
+  },
 } satisfies Record<string, Backdrop>;

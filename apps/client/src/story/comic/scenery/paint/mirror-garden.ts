@@ -10,6 +10,8 @@
  * - `mirror-garden-lantern`: a stone lantern, near;
  * - `mirror-garden-pond`, `-lilies`: the lily pond from above, opaque, and
  *   the pads nearest the eye;
+ * - `mirror-garden-bank`: the same pond from its near bank;
+ * - `mirror-garden-gate`: the garden's gate, the Glare a wall behind it;
  * - `mirror-garden-float-rings`, `-float-lap`: the shade and rings under whoever
  *   floats in its middle, and the clear water over their edge;
  * - `mirror-garden-echo-ring`: the soap-bubble ring a popped Echo leaves;
@@ -17,6 +19,8 @@
  */
 import { GARDEN_BOXES } from "../mirror-garden-places";
 import { FRAME } from "../vale-frame";
+import { gardenBank } from "./mirror-garden-bank";
+import { gardenGate } from "./mirror-garden-gate";
 import {
   echoRing,
   floatLap,
@@ -47,6 +51,8 @@ export const MIRROR_GARDEN_SET = {
     "mirror-garden-rainbow": picture(GARDEN_BOXES.rainbow, hedgeRainbow),
     "mirror-garden-lantern": picture(GARDEN_BOXES.lantern, nearLantern),
     "mirror-garden-pond": { ...picture(FRAME, gardenPond), opaque: true },
+    "mirror-garden-bank": picture(FRAME, gardenBank),
+    "mirror-garden-gate": picture(FRAME, gardenGate),
     "mirror-garden-float-rings": picture(GARDEN_BOXES.floatRings, floatRings),
     "mirror-garden-float-lap": picture(GARDEN_BOXES.floatLap, floatLap),
     "mirror-garden-echo-ring": picture(GARDEN_BOXES.echoRing, echoRing),

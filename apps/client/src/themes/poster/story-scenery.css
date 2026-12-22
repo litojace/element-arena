@@ -270,6 +270,16 @@
   filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
     saturate(1.4);
 }
+/* The Plaza at night: its paving is so dark that a shade must be darker
+   still to hold whoever stands there to the ground, a pale Echo too. */
+:root[data-ui="poster"] .story-comic .is-plaza-night .sc-shade {
+  background: radial-gradient(
+    closest-side,
+    rgba(4, 4, 14, 1),
+    rgba(4, 4, 14, 0.8) 55%,
+    rgba(4, 4, 14, 0)
+  );
+}
 /* A still of an earlier panel (previously.ts): cooler, a little darker, and
    it comes up slowly out of the dark. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-memory {

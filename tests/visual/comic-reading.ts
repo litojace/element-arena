@@ -611,8 +611,9 @@ export const pageProblems = async (page: Page, size: Size) => [
 ];
 
 /**
- * Every page of the comic, whole, checked; `reply` is picked where it asks
- * (its first when not named). Returns the pages read.
+ * Every page of the comic, whole, checked. A page that asks is answered with
+ * `reply` where it is one of its own, else with its first. Returns the pages
+ * read.
  */
 export async function checkEveryPage(
   page: Page,
@@ -628,12 +629,13 @@ export async function checkEveryPage(
     expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
-    const replies = page.locator(
-      `.story-comic .sc-reply${reply ? `[data-reply="${reply}"]` : ""}`,
-    );
-    if (await replies.count()) await replies.first().click();
+    const replies = page.locator(".story-comic .sc-reply");
+    const named = page.locator(`.story-comic .sc-reply[data-reply="${reply}"]`);
+    if (await replies.count())
+      await ((await named.count()) ? named : replies.first()).click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    else throw new Error(`${name}: page ${id} has no way on`);
     if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;

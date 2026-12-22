@@ -62,7 +62,7 @@ function rayAt(r: number, angle: number) {
   return { k, inside: clamp01((half - off) / 5) };
 }
 
-function squareAt(x: number, z: number, s: number): RGB {
+function squareAt(x: number, z: number, s: number, star: boolean): RGB {
   const r = Math.hypot(x, z),
     angle = Math.atan2(z, x);
   // Far off the joints are thinner than a texel: let them pale away.
@@ -84,7 +84,7 @@ function squareAt(x: number, z: number, s: number): RGB {
   col = mix(col, GROUT, 0.16 * fbm(x / 60, z / 60, 3, 3));
   col = mix(col, [104, 88, 60], clamp01(fbm(x / 210, z / 170, 9, 3) - 0.5));
   const ray = rayAt(r, angle);
-  if (ray.inside > 0) col = mix(col, RAYS[ray.k], 0.46 * ray.inside);
+  if (star && ray.inside > 0) col = mix(col, RAYS[ray.k], 0.46 * ray.inside);
   return mix(col, GROUT, (1 - j) * (0.25 + 0.55 * crisp));
 }
 
@@ -95,8 +95,12 @@ function squareAt(x: number, z: number, s: number): RGB {
 const meadowGround = (x: number, py: number, s: number): RGB =>
   meadowAt(x / PLAZA_UNIT, (py * 0.8) / Math.max(0.5, s));
 
-/** Everything underfoot, from the horizon to the picture's foot. */
-export function plazaGround(c: Ctx) {
+/**
+ * Everything underfoot, from the horizon to the picture's foot. `star`: with
+ * the elements' star in the paving. By night its colours are lost, and what
+ * is left of them reads as stains.
+ */
+export function plazaGround(c: Ctx, { star = true } = {}) {
   texture(c, 0, HY + 26, W, H - HY - 26, 1.25, (px, py) => {
     const { x, z, s } = floorAt(px, py);
     const r = Math.hypot(x, z);
@@ -104,7 +108,7 @@ export function plazaGround(c: Ctx) {
     const onPath = Math.abs(x) < 150 && Math.abs(z) > SQUARE.r - 40;
     const col =
       inSquare || onPath
-        ? squareAt(x, inSquare ? z : z % 900, s)
+        ? squareAt(x, inSquare ? z : z % 900, s, star)
         : meadowGround(x, py, s);
     return [...col, 255] as [number, number, number, number];
   });

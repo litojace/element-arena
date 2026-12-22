@@ -1,17 +1,17 @@
 /**
- * Chapter 5, after its first stage (T1): panel 5 of docs/story/chapter-5.md
- * on claude/story-design. Two pages, a line each: Lumoth sits on the Dojo's
- * mats seeing stars, then looks east, past you, at the light it can't leave
- * alone.
+ * Chapter 5, after its first stage (T1): the page plan's `ch5.dojo`
+ * (docs/story/read-through/chapter-5-english.md). On the Dojo's mats Lumoth
+ * sees stars, and tells you what it is for; then the pond, where somebody
+ * floats between two Echoes.
  */
-import type { Comic, ComicActor } from "../comic-types";
+import type { Comic, ComicActor, ComicPanel, ComicProp } from "../comic-types";
 
 /** On the mats, its sunglasses knocked askew. */
 const LUMOTH: ComicActor = {
   who: "lumoth",
   pose: "sit",
   glasses: { pair: "gold", slipped: 0.3, crooked: -12 },
-  spot: { x: 46, bottom: 15, height: 40 },
+  spot: { x: 46, bottom: 7, height: 35 },
 };
 
 const YOU: ComicActor = {
@@ -20,7 +20,263 @@ const YOU: ComicActor = {
   facing: "left",
   tag: true,
   glasses: { pair: "coral" },
-  spot: { x: 71, bottom: 15, height: 43 },
+  spot: { x: 76, bottom: 14, height: 38 },
+};
+
+const flyWithMe: ComicPanel = {
+  backdrop: "dojo",
+  width: 1,
+  ms: 6200,
+  camera: {
+    from: { x: 0, y: 0, zoom: 1.02 },
+    to: { x: 2, y: 0, zoom: 1.08 },
+    ms: 6000,
+  },
+  actors: [{ ...LUMOTH, mood: "dizzy", stars: true }, YOU],
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.flyWithMe",
+      left: 36,
+      right: 8,
+      top: 3,
+      at: 700,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.wontTurnDown",
+      left: 38,
+      right: 8,
+      top: 17,
+      at: 2700,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.palms",
+      left: 40,
+      right: 20,
+      top: 31,
+      at: 4400,
+    },
+  ],
+};
+
+/** Closer: the grin goes, and it looks down at its own glow. */
+const nightLight: ComicPanel = {
+  backdrop: "dojo",
+  width: 1,
+  ms: 5600,
+  camera: {
+    from: { x: 5, y: -2, zoom: 1.4 },
+    to: { x: 6, y: -4, zoom: 1.5 },
+    ms: 5400,
+  },
+  actors: [
+    {
+      ...LUMOTH,
+      glasses: undefined,
+      facing: "down",
+      mood: "happy",
+      moods: [{ at: 2700, mood: "normal" }],
+      spot: { x: 45, bottom: 18, height: 36 },
+    },
+  ],
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.nightLight",
+      left: 6,
+      right: 20,
+      top: 4,
+      at: 500,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.noDark",
+      left: 6,
+      right: 20,
+      top: 21,
+      at: 2900,
+    },
+  ],
+};
+
+/** On toward the glow over the roofs. */
+const soPretty: ComicPanel = {
+  backdrop: "dojo",
+  width: 1,
+  ms: 4000,
+  camera: {
+    from: { x: 0, y: 0, zoom: 1.04 },
+    to: { x: -4, y: 0, zoom: 1.08 },
+    ms: 4000,
+  },
+  actors: [
+    {
+      ...LUMOTH,
+      facing: "down",
+      turns: [{ at: 500, facing: "right" }],
+      mood: "normal",
+    },
+    YOU,
+  ],
+  cues: [{ at: 300, cue: "shimmer", volume: 0.5 }],
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.soPretty",
+      left: 30,
+      right: 20,
+      top: 6,
+      at: 900,
+    },
+  ],
+};
+
+/** Clear water over the feet of whoever wades there, or lies on it. */
+const lap = (x: number, bottom: number, height: number): ComicProp => ({
+  picture: "mirror-garden-float-lap",
+  front: true,
+  spot: { x, bottom, height },
+});
+const rings = (x: number, bottom: number, height: number): ComicProp => ({
+  picture: "mirror-garden-float-rings",
+  spot: { x, bottom, height },
+});
+
+/** Afloat, eyes shut, its head to the left. */
+const SUNBARA: ComicActor = {
+  who: "sunbara",
+  pose: "idle",
+  mood: "happy",
+  tilt: -82,
+  afloat: true,
+  noShadow: true,
+  spot: { x: 50, bottom: 24, height: 18 },
+};
+
+/** From the bank: somebody afloat, an Echo wading in from each side. */
+const someoneInThePond: ComicPanel = {
+  backdrop: "mirror-garden-bank",
+  width: 1,
+  ms: 5400,
+  camera: {
+    from: { x: 0, y: -5, zoom: 1.12 },
+    to: { x: 0, y: 0, zoom: 1.02 },
+    ms: 2600,
+  },
+  actors: [
+    // First: the bubbles are its own, not its Echo's.
+    {
+      who: "lumoth",
+      pose: "idle",
+      facing: "up",
+      glasses: { pair: "gold" },
+      spot: { x: 14, bottom: 5, height: 40 },
+    },
+    SUNBARA,
+    {
+      who: "halcyra",
+      echo: true,
+      pose: "idle",
+      facing: "right",
+      noShadow: true,
+      begins: { x: -5 },
+      legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      spot: { x: 31, bottom: 24, height: 24 },
+    },
+    {
+      who: "lumoth",
+      echo: true,
+      pose: "idle",
+      facing: "left",
+      noShadow: true,
+      begins: { x: 5 },
+      legs: [{ at: 1200, ms: 3000, to: { x: 0 }, gait: "walk" }],
+      spot: { x: 69, bottom: 24, height: 24 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "up",
+      tag: true,
+      glasses: { pair: "coral" },
+      spot: { x: 87, bottom: 14, height: 40 },
+    },
+  ],
+  props: [
+    rings(50, 16.9, 29.6),
+    lap(50, 20.5, 5.9),
+    lap(31, 21.5, 5.5),
+    lap(69, 21.5, 5.5),
+  ],
+  cues: [{ at: 1300, cue: "wetSteps", volume: 0.4 }],
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.echoes",
+      left: 3,
+      right: 34,
+      top: 3,
+      at: 800,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.wakeItUp",
+      left: 3,
+      right: 34,
+      top: 20,
+      at: 3000,
+    },
+  ],
+};
+
+/** Close over the water: Lumoth hovers; nobody has opened an eye. */
+const notWorried: ComicPanel = {
+  backdrop: "mirror-garden-pond",
+  width: 1,
+  ms: 4800,
+  camera: {
+    from: { x: 4, y: 6, zoom: 1.3 },
+    to: { x: 4, y: 7, zoom: 1.36 },
+    ms: 4600,
+  },
+  actors: [
+    {
+      ...SUNBARA,
+      spot: { x: 58, bottom: 19, height: 27 },
+    },
+    {
+      who: "lumoth",
+      pose: "idle",
+      facing: "right",
+      afloat: true,
+      noShadow: true,
+      mood: "hurt",
+      glasses: { pair: "gold" },
+      spot: { x: 28, bottom: 26, height: 29 },
+    },
+  ],
+  props: [rings(58, 8.3, 44.4), lap(58, 13.8, 8.9)],
+  cues: [{ at: 300, cue: "flutter", volume: 0.5 }],
+  bubbles: [
+    {
+      who: "sunbara",
+      line: "story.ch5.dojo.notWorried",
+      left: 34,
+      right: 14,
+      top: 2,
+      at: 500,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.dojo.aBitWorried",
+      left: 3,
+      right: 57,
+      top: 21,
+      at: 2200,
+    },
+  ],
 };
 
 export const CHAPTER_5_DOJO: Comic = {
@@ -30,59 +286,10 @@ export const CHAPTER_5_DOJO: Comic = {
   kicker: "story.ch5.kicker",
   title: "story.ch5.title",
   pages: [
-    {
-      id: "wont-turn-down",
-      panels: [
-        {
-          backdrop: "dojo",
-          width: 1,
-          ms: 4000,
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 2, y: 0, zoom: 1.1 },
-            ms: 4000,
-          },
-          actors: [{ ...LUMOTH, mood: "dizzy", stars: true }, YOU],
-          bubbles: [
-            {
-              who: "lumoth",
-              line: "story.ch5.dojo.wontTurnDown",
-              left: 40,
-              right: 12,
-              top: 4,
-              at: 800,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "so-pretty",
-      panels: [
-        {
-          backdrop: "dojo",
-          width: 1,
-          ms: 4000,
-          // On toward the glow it is looking at.
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.04 },
-            to: { x: -4, y: 0, zoom: 1.1 },
-            ms: 4000,
-          },
-          actors: [{ ...LUMOTH, facing: "right", mood: "normal" }, YOU],
-          cues: [{ at: 300, cue: "shimmer", volume: 0.5 }],
-          bubbles: [
-            {
-              who: "lumoth",
-              line: "story.ch5.dojo.soPretty",
-              left: 40,
-              right: 12,
-              top: 4,
-              at: 600,
-            },
-          ],
-        },
-      ],
-    },
+    { id: "fly-with-me", panels: [flyWithMe] },
+    { id: "night-light", panels: [nightLight] },
+    { id: "so-pretty", panels: [soPretty] },
+    { id: "someone-in-the-pond", panels: [someoneInThePond] },
+    { id: "not-worried", panels: [notWorried] },
   ],
 };

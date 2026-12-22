@@ -287,4 +287,14 @@ export const storyC5 = {
   "story.line.c5NotLooking": "Lumoth: Not looking. Not looking. Holding.",
   "story.line.c5Again": "Halcyra: Missed. Aim, breathe, again.",
   "story.line.c5Dims": "Prismell dims.",
+
+  // Why each fight happens, on its stage card (story/stage-why.ts).
+  "story.why.c5-t1": "Lumoth thinks you're a lamp. Say hi the usual way.",
+  "story.why.c5-t2": "Two Echoes want Sunbara's pond. Sunbara isn't worried.",
+  "story.why.c5-t3": "Turn the mirrors. Mind the Echoes who love them.",
+  "story.why.c5-t4": "One photo left. Last one standing gets the picture.",
+  "story.why.c5-t5": "An Echo took Halcyra's look and Prismell's lances.",
+  "story.why.c5-t6": "Halcyra wants to know who it's walking in with.",
+  "story.why.c5-s2": "Win Trinket's parade, and Halcyra's lens goes home.",
+  "story.why.c5-t8": "It won't turn down, and it won't say why.",
 };

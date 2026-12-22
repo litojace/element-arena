@@ -1,14 +1,14 @@
 /**
- * Chapter 5's opening comic, before its first stage (T1): panels 0 to 4a of
- * docs/story/chapter-5.md on claude/story-design (section 10, "Opening").
- * Panel 2 is two pages, a phone's width each: the sunglasses, and the way
- * home. Everyone on the Promenade wears them until the light comes down.
+ * Chapter 5's opening comic, before its first stage (T1): the page plan's
+ * `ch5.opening` (docs/story/read-through/chapter-5-english.md). Everyone on
+ * the Promenade wears sunglasses until the light comes down.
  */
 import type { Comic, ComicActor, ComicPanel, ComicSound } from "../comic-types";
+import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import { CHAPTER_4_EVENING } from "./chapter-4-evening";
 
-/** Panel 1 · establishing · eye level · 4.5 s: midnight, bright as noon. */
+/** Midnight, bright as noon. */
 const arrival: ComicPanel = {
   backdrop: "promenade-arrival",
   width: 1,
@@ -28,6 +28,77 @@ const arrival: ComicPanel = {
   captionAt: 1000,
 };
 
+/** Fresh out of the arch, and Flash with a pair for each. Nobody can look. */
+const welcome: ComicPanel = {
+  backdrop: "promenade-arch",
+  width: 1,
+  ms: 5200,
+  camera: {
+    from: { x: 8, y: -6, zoom: 1.18 },
+    to: { x: 0, y: 0, zoom: 1.02 },
+    at: 500,
+    ms: 2200,
+  },
+  actors: [
+    {
+      who: "flash",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      glasses: { pair: "mint" },
+      beats: [
+        { at: 300, pose: "wave" },
+        { at: 1900, pose: "jump" },
+      ],
+      spot: { x: 27.5, bottom: 11, height: 27 },
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "left",
+      mood: "hurt",
+      walkIn: { from: 10, ms: 1500 },
+      spot: { x: 46, bottom: 14, height: 42 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "left",
+      mood: "hurt",
+      tag: true,
+      walkIn: { from: 12, ms: 1700 },
+      spot: { x: 64, bottom: 14, height: 42 },
+    },
+    {
+      who: "tidefin",
+      pose: "idle",
+      facing: "left",
+      mood: "hurt",
+      walkIn: { from: 14, ms: 1900 },
+      spot: { x: 83, bottom: 14, height: 40 },
+    },
+  ],
+  cues: [{ at: 200, cue: "shimmer", volume: 0.6 }],
+  bubbles: [
+    {
+      who: "flash",
+      line: "story.ch5.opening.welcome",
+      left: 20,
+      right: 44,
+      top: 4,
+      at: 700,
+    },
+    {
+      who: "tidefin",
+      line: "story.ch5.opening.astrabun",
+      left: 58,
+      right: 2,
+      top: 4,
+      at: 2900,
+    },
+  ],
+};
+
 /** A pair going on: small, beside its head or over it, and gone as the next
  * one speaks. */
 const clik = (
@@ -45,7 +116,7 @@ const clik = (
   until: at + 900,
 });
 
-/** Panel 2 · medium · eye level: Flash lends everyone a pair. */
+/** A pair for everyone. */
 const sunglasses: ComicPanel = {
   backdrop: "promenade-arch",
   width: 1,
@@ -113,6 +184,63 @@ const sunglasses: ComicPanel = {
   ],
 };
 
+/** From behind the three of you, up the road: the blade of light. */
+const askTheLight: ComicPanel = {
+  backdrop: "promenade-wide",
+  width: 1,
+  ms: 5200,
+  camera: {
+    from: { x: 0, y: 0, zoom: 1 },
+    to: { x: 0, y: -3, zoom: 1.12 },
+    ms: 4800,
+  },
+  actors: [
+    {
+      who: "tidefin",
+      pose: "idle",
+      facing: "up",
+      glasses: { pair: "lilac" },
+      spot: { x: 26, bottom: 11, height: 42 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "up",
+      tag: true,
+      glasses: { pair: "coral" },
+      spot: { x: 49, bottom: 15, height: 43 },
+    },
+    {
+      // It turns to you: this one is yours to do.
+      who: "wombolder",
+      pose: "idle",
+      facing: "up",
+      turns: [{ at: 2600, facing: "left" }],
+      glasses: { pair: "gold" },
+      spot: { x: 72, bottom: 11, height: 44 },
+    },
+  ],
+  cues: [{ at: 200, cue: "shimmer" }],
+  bubbles: [
+    {
+      who: "tidefin",
+      line: "story.ch5.opening.seesEverything",
+      left: 3,
+      right: 55,
+      top: 4,
+      at: 600,
+    },
+    {
+      who: "wombolder",
+      line: "story.ch5.opening.tooBright",
+      left: 55,
+      right: 3,
+      top: 4,
+      at: 2900,
+    },
+  ],
+};
+
 /** …and two of them go home, side by side, at Wombolder's speed. */
 const atYourSpeed: ComicPanel = {
   backdrop: "promenade-arch",
@@ -153,7 +281,7 @@ const atYourSpeed: ComicPanel = {
   bubbles: [
     {
       who: "wombolder",
-      line: "story.ch5.opening.tooBright",
+      line: "story.ch5.opening.stillSkipping",
       left: 21,
       right: 47,
       top: 4,
@@ -170,54 +298,109 @@ const atYourSpeed: ComicPanel = {
   ],
 };
 
-/**
- * Panel 3 · close · slightly low · 4 s: a flower stuck facing the light. You
- * stand between it and the light, so it faces you both.
- */
+/** A flower stuck facing the light. You stand between the two. */
+const MADAME_SUNNY: ComicActor = {
+  who: "madameSunny",
+  pose: "idle",
+  facing: "right",
+  tilt: 7,
+  glasses: { pair: "lilac" },
+  spot: { x: 38, bottom: 6, height: 32 },
+};
+const YOU_BY_THE_DOOR: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "left",
+  tag: true,
+  glasses: { pair: "coral" },
+  spot: { x: 84, bottom: 14, height: 44 },
+};
+
 const madameSunny: ComicPanel = {
   backdrop: "promenade-door",
   width: 1,
-  ms: 4200,
+  ms: 6400,
   camera: {
     from: { x: 0, y: 0, zoom: 1.04 },
-    to: { x: -1, y: 0, zoom: 1.08 },
-    ms: 4000,
+    to: { x: -1, y: 0, zoom: 1.06 },
+    ms: 6000,
   },
-  actors: [
+  actors: [YOU_BY_THE_DOOR, MADAME_SUNNY],
+  cues: [{ at: 300, cue: "creak" }],
+  bubbles: [
     {
-      who: "you",
-      pose: "idle",
-      facing: "left",
-      tag: true,
-      glasses: { pair: "coral" },
-      spot: { x: 84, bottom: 14, height: 44 },
+      who: "madameSunny",
+      line: "story.ch5.opening.goodNoon",
+      left: 4,
+      right: 18,
+      top: 2,
+      at: 600,
     },
     {
       who: "madameSunny",
-      pose: "idle",
-      facing: "right",
-      tilt: 7,
-      glasses: { pair: "lilac" },
-      spot: { x: 38, bottom: 14, height: 38 },
+      line: "story.ch5.opening.ourKeeper",
+      left: 4,
+      right: 18,
+      top: 16,
+      at: 2500,
+    },
+    {
+      who: "madameSunny",
+      line: "story.ch5.opening.noteOfLight",
+      left: 4,
+      right: 18,
+      top: 29,
+      at: 4300,
     },
   ],
-  cues: [{ at: 600, cue: "creak" }],
+};
+
+/** Closer. On "why" its eyes slide off, away from you both. */
+const nobodyKnowsWhy: ComicPanel = {
+  backdrop: "promenade-door",
+  width: 1,
+  ms: 6600,
+  camera: {
+    from: { x: 5, y: 0, zoom: 1.16 },
+    to: { x: 6, y: 0, zoom: 1.2 },
+    ms: 6200,
+  },
+  actors: [
+    { ...YOU_BY_THE_DOOR, spot: { x: 78, bottom: 20, height: 38 } },
+    {
+      ...MADAME_SUNNY,
+      turns: [
+        { at: 1900, facing: "down" },
+        { at: 3000, facing: "right" },
+      ],
+      spot: { x: 34, bottom: 11, height: 30 },
+    },
+  ],
+  cues: [{ at: 1800, cue: "creak", volume: 0.6 }],
   bubbles: [
     {
       who: "madameSunny",
       line: "story.ch5.opening.allTheWayUp",
-      left: 22,
+      left: 4,
       right: 24,
-      top: 3,
-      at: 900,
+      top: 2,
+      at: 500,
     },
     {
       who: "madameSunny",
       line: "story.ch5.opening.hasntBlinked",
-      left: 22,
+      left: 4,
       right: 24,
-      top: 26,
-      at: 2600,
+      top: 16,
+      at: 2700,
+    },
+    {
+      who: "madameSunny",
+      line: "story.ch5.opening.goAndAsk",
+      left: 4,
+      right: 24,
+      top: 29,
+      at: 4500,
     },
   ],
 };
@@ -231,7 +414,7 @@ const LUMOTH_IN_THE_AIR: ComicActor = {
   spot: { x: 46, bottom: 26, height: 38 },
 };
 
-/** Panel 4 · medium · eye level · 3.5 s: a lamp. */
+/** A lamp. */
 const aLamp: ComicPanel = {
   backdrop: "promenade-lamp",
   width: 1,
@@ -285,7 +468,7 @@ const aLamp: ComicPanel = {
   ],
 };
 
-/** Panel 4a, over your shoulder: what you say, and what Lumoth makes of it. */
+/** Over your shoulder: what you say. */
 const overYourShoulder: ComicPanel = {
   backdrop: "promenade-lamp",
   width: 1,
@@ -313,6 +496,69 @@ const overYourShoulder: ComicPanel = {
   ],
 };
 
+/** It leans in, delighted. */
+const shinyToo: ComicPanel = {
+  ...overYourShoulder,
+  ms: 3600,
+  camera: {
+    from: { x: 0, y: 0, zoom: 1.08 },
+    to: { x: 2, y: 0, zoom: 1.12 },
+    ms: 3600,
+  },
+  actors: overYourShoulder.actors.map((a) =>
+    a.who === "lumoth"
+      ? {
+          ...a,
+          legs: [{ at: 100, ms: 700, to: { x: 0, up: -9 } }],
+          spot: { x: 43, bottom: 23, height: 36 },
+        }
+      : { ...a, spot: { x: 80, bottom: 17, height: 50 } },
+  ),
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.opening.shinyToo",
+      left: 3,
+      right: 28,
+      top: 5,
+      at: 500,
+    },
+  ],
+};
+/** Closer: it means it. */
+const aTussleFirst: ComicPanel = {
+  ...shinyToo,
+  ms: 4800,
+  camera: {
+    from: { x: 2, y: 0, zoom: 1.12 },
+    to: { x: 3, y: -2, zoom: 1.17 },
+    ms: 4600,
+  },
+  actors: shinyToo.actors.map((a) =>
+    a.who === "lumoth"
+      ? { ...a, legs: undefined, spot: { x: 43, bottom: 14, height: 36 } }
+      : a,
+  ),
+  bubbles: [
+    {
+      who: "lumoth",
+      line: "story.ch5.opening.newOnes",
+      left: 3,
+      right: 30,
+      top: 4,
+      at: 400,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.opening.whoImFlyingWith",
+      left: 3,
+      right: 30,
+      top: 18,
+      at: 2300,
+    },
+  ],
+};
+
 export const CHAPTER_5_OPENING: Comic = {
   id: "ch5.opening",
   place: { before: "c5-t1" },
@@ -320,41 +566,35 @@ export const CHAPTER_5_OPENING: Comic = {
   kicker: "story.ch5.kicker",
   title: "story.ch5.title",
   pages: [
+    humSoFar({
+      tuned: 4,
+      lines: [
+        "story.ch5.before.hum",
+        "story.ch5.before.count",
+        "story.ch5.before.hunt",
+      ],
+    }),
     previously(CHAPTER_4_EVENING, "missed-a-beat", {
       caption: "story.ch5.previously",
       cue: "fountain",
     }),
-    { id: "arrival", panels: [arrival] },
+    { id: "midnight", panels: [arrival] },
+    { id: "welcome", panels: [welcome] },
     { id: "sunglasses", panels: [sunglasses] },
+    { id: "ask-the-light", panels: [askTheLight] },
     { id: "at-your-speed", panels: [atYourSpeed] },
     { id: "madame-sunny", panels: [madameSunny] },
+    { id: "nobody-knows-why", panels: [nobodyKnowsWhy] },
     { id: "a-lamp", panels: [aLamp] },
     {
-      id: "hi",
+      id: "your-reply",
       panels: [overYourShoulder],
       replies: [
         { id: "hi", line: "story.ch5.opening.hi" },
         { id: "thats-a-lamp", line: "story.ch5.opening.thatsALamp" },
       ],
     },
-    {
-      id: "shiny-too",
-      panels: [
-        {
-          ...overYourShoulder,
-          ms: 3400,
-          bubbles: [
-            {
-              who: "lumoth",
-              line: "story.ch5.opening.shinyToo",
-              left: 3,
-              right: 50,
-              top: 4,
-              at: 300,
-            },
-          ],
-        },
-      ],
-    },
+    { id: "shiny-too", panels: [shinyToo] },
+    { id: "a-tussle-first", panels: [aTussleFirst] },
   ],
 };

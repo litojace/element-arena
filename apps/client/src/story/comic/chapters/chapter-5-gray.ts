@@ -22,7 +22,7 @@ const prismell: ComicActor = {
 const dontLook: ComicPanel = {
   backdrop: "sun-atrium-quiet",
   width: 1,
-  ms: 7600,
+  ms: 8400,
   cues: [
     { at: 0, cue: "shimmer", cutAfter: 900 },
     { at: 700, cue: "breathOut" },
@@ -68,7 +68,9 @@ const dontLook: ComicPanel = {
       begins: { x: -29 },
       legs: [{ at: 2250, ms: 1600, to: { x: 0 }, gait: "walk" }],
       mood: "normal",
-      moods: [{ at: 5200, mood: "happy" }],
+      // Leaning back, eyes on the arch as it says so; then the smile.
+      tilt: -9,
+      moods: [{ at: 7500, mood: "happy" }],
       spot: { x: 50, bottom: 11, height: 34 },
     },
   ],
