@@ -286,7 +286,8 @@ the dark"**: one black frame after the Keeper's note, with nothing in it
 but a small cream **mm~** and no words, so it costs no art and no
 translation. It tries the note it has just heard, and gets it a little
 wrong. In chapters 2 and 3 it is only curious; from chapter 4, when the
-party has said "we find it", it breaks off, holds its breath, and by
+party has said "we find it" (there the frame comes right after the
+naming, not after the note), it breaks off, holds its breath, and by
 chapter 6 it only listens. In chapter 7 it answers, and that is the
 cliffhanger.
 
