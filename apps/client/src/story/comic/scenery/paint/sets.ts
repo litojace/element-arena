@@ -4,6 +4,7 @@
  * game: it shows the pictures.
  */
 import type { ScenerySet } from "./scene-picture";
+import { ARENA_PILLAR_SET } from "./arena-pillar";
 import { ARENA_SET } from "./arena";
 import { BELONGINGS_SET } from "./belongings";
 import { BOARD_SET } from "./board";
@@ -36,6 +37,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   ARENA_SET,
   SQUARE_SET,
   TIDELOTL_SHAPE_SET,
+  ARENA_PILLAR_SET,
   BELONGINGS_SET,
   BOARD_SET,
   CANYON_SET,

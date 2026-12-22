@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { storyC1 } from "../../apps/client/src/i18n/areas/story/c1-en";
+import esWords from "../../apps/client/src/i18n/areas/story/c1-es";
+import viWords from "../../apps/client/src/i18n/areas/story/c1-vi";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import {
@@ -30,31 +33,19 @@ const SIZES = [
 ];
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
+/** The bar's title while it holds, by language. */
+const HOLDING = { en: "HOLDING", es: "SOSTENIENDO", vi: "ĐANG GẮNG ĐỠ" };
+/** The story's own words, by language: a new wording needs no change here. */
+const WORDS = { en: storyC1, es: esWords, vi: viWords };
 /**
- * What each language's bar and callout read (i18n/areas/story): the
- * allies' nudge after one go without you (Terradon), then after two
- * (Wombolder).
+ * What each language's bar and callout read: the allies' nudge after one go
+ * without you (Terradon), then after two (Wombolder).
  */
-const READS: Record<
-  string,
-  { holding: string; again: string; againTwice: string }
-> = {
-  es: {
-    holding: "SOSTENIENDO",
-    again: "Terradon: …Cabe alguien más.",
-    againTwice: "Wombolder: ¿Vienes o qué?",
-  },
-  vi: {
-    holding: "ĐANG GẮNG ĐỠ",
-    again: "Terradon: …Còn chỗ cho một đứa nữa đó.",
-    againTwice: "Wombolder: Bạn có vào không đây?",
-  },
-  en: {
-    holding: "HOLDING",
-    again: "Terradon: …Room for one more.",
-    againTwice: "Wombolder: You coming or what?",
-  },
-};
+const wordsFor = (lang: keyof typeof WORDS) => ({
+  holding: HOLDING[lang],
+  again: WORDS[lang]["story.line.roomForOne"],
+  againTwice: WORDS[lang]["story.line.comingOrWhat"],
+});
 
 /** The raid scene, then the Keeper's story room in its place. */
 async function openKeeper(
@@ -244,8 +235,8 @@ for (const lang of ["es", "vi"] as const)
         // One go without you: no arrow yet (the allies look at you).
         await toGoes(page, 1);
         let r = await reads(page);
-        expect(r.title).toContain(READS[lang].holding);
-        expect(r.cue).toBe(READS[lang].again);
+        expect(r.title).toContain(wordsFor(lang).holding);
+        expect(r.cue).toBe(wordsFor(lang).again);
         expect(r.arrow?.shown ?? false).toBe(false);
         await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
         // Two goes: the green arrow points at the circle, on every screen.
@@ -254,7 +245,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
-        expect(r.cue).toBe(READS[lang].againTwice);
+        expect(r.cue).toBe(wordsFor(lang).againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",
