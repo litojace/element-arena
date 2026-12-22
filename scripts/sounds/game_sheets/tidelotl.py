@@ -134,6 +134,26 @@ def voices(sheet, water):
     ))
 
 
+def ascendant(sheet, water):
+    """Its Ascendant form's own; the rest is the raid's."""
+    # Room, and no jump clears it: a wall climbs in steps, and two calm
+    # notes over it say there is a way through.
+    n = 1.6
+    steps = [(fade(swelling(noise(300 + 90 * i, 1200 + 260 * i, 0.4, 0.05, 1e6, to=1.5)), 0.02, 0.05), 0.4 * i, 0.6 + 0.13 * i) for i in range(4)]
+    calm = [(bell(hz, 0.45, 0.3), 0.4 * i, 0.4) for i, hz in enumerate((587.3, 440, 587.3, 440))]
+    sheet.warning("breaker", mix(*steps, *calm, (swelling(tone(130, 260, n, 0.04, 1e6, "reed", (3, 0.02))), 0, 0.3))[: int(n * SR)])
+    # Circle, from below, in a row: gurgle-gurgle, and a kettle under you.
+    n = 1.2
+    gurgle = mix((speed(water.gurgle, 1.5)[: int(0.12 * SR)], 0, 0.8), (tone(330, 500, 0.1, 0.004, 0.09, "soft"), 0, 0.9))
+    kettle = trembling(tone(420, 980, n - 0.34, 0.04, 1e6, "soft", (14, 0.02)) * 0.5 + noise(700, 2000, n - 0.34, 0.03, 1e6, to=1.6) * 0.4, 20)
+    sheet.warning("geyser", mix((double(gurgle), 0, 0.95), (grow(kettle, 0.35), 0.34, 0.5)))
+    for i, rate in enumerate((0.85, 1.0, 1.18)):
+        sheet.once(f"geyser-hit-{i + 1}", mix(
+            (speed(water.splash, rate), 0, 0.7), (tone(330 * rate, 900 * rate, 0.22, 0.003, 0.2, "soft"), 0, 0.6), (tone(420 * rate, 140, 0.14, 0.002, 0.12, "soft"), 0, 0.8),
+            (fade(noise(700, 2600, 0.3, 0.01, 0.25), 0, 0.1), 0.02, 0.3),
+        ))
+
+
 def make(cut):
     sheet, water = BossSheet("tidelotl"), Water(cut)
     captain(sheet, water)
@@ -141,4 +161,5 @@ def make(cut):
     blows(sheet, water)
     rescue(sheet, water)
     voices(sheet, water)
+    ascendant(sheet, water)
     return sheet

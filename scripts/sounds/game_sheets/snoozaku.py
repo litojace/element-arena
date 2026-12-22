@@ -112,10 +112,31 @@ def voices(sheet, sleep):
     ))
 
 
+def ascendant(sheet, sleep):
+    """Its Ascendant form's own; the rest is the raid's."""
+    # Room: sleep floods in, breath by breath, each higher; one raider knows
+    # the way, so there is room between them to hear a call.
+    n = 3.4
+    breaths = []
+    for i in range(4):
+        at, hz = 0.85 * i, 262 * 1.122**(2 * i)
+        breaths += [
+            (fade(tone(hz, hz * 1.5, 0.5, 0.06, 1e6, "soft", (5, 0.015)), 0.02, 0.1), at, 0.42 + 0.06 * i),
+            (fade(noise(400, 1300, 0.55, 0.08, 1e6, to=1.7), 0.02, 0.1), at, 0.3 + 0.07 * i),
+            (chime(hz * 2, 0.3), at + 0.45, 0.4 + 0.05 * i),
+        ]
+    sheet.warning("tide", mix(*breaths, (tone(393, 1100, 0.3, 0.02, 1e6, "soft"), n - 0.3, 0.3))[: int(n * SR)])
+    sheet.once("tide-hit", mix(
+        (fade(noise(300, 1500, 0.9, 0.03, 0.7, to=0.5), 0, 0.2), 0, 0.5), (tone(523, 131, 0.6, 0.004, 0.55, "soft", (4, 0.02)), 0, 0.7),
+        (speed(sleep.sigh, 0.7), 0.02, 0.6), (chime(784, 0.7), 0.2, 0.5),
+    ))
+
+
 def make(cut):
     sheet, sleep = BossSheet("snoozaku"), Sleep(cut)
     warnings(sheet, sleep)
     blows(sheet, sleep)
     dreams(sheet, sleep)
     voices(sheet, sleep)
+    ascendant(sheet, sleep)
     return sheet

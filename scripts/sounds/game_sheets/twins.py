@@ -8,7 +8,7 @@ from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
 from .boss_sheet import BossSheet
 from .recordings import BOOM, SHORTS
-from .warning_shapes import double, falling, grow, pulses, snap_up, trembling
+from .warning_shapes import double, falling, grow, pulses, snap_up, tolling, trembling
 
 FIZZ, CRACKLE = 660.0, 440.0
 
@@ -124,10 +124,32 @@ def voices(sheet, static):
     ))
 
 
+def ascendant(sheet, static):
+    """Their Ascendant form's own; the rest is the raid's."""
+    # The last seconds of a Mirror Charge: both notes in turn, quicker.
+    n = 2.0
+    note = lambda k: mix((tone(FIZZ * (0.8 + 0.4 * k), FIZZ * (0.7 + 0.4 * k), 0.07, 0.003, 0.06, "square"), 0, 0.4), (static.tick(1 + 0.4 * k), 0, 0.6), (tone(CRACKLE, CRACKLE * 0.8, 0.07, 0.003, 0.06, "soft"), 0.045, 0.7))
+    sheet.warning("mirror", mix((pulses(note, n, 0.36, 0.1), 0, 0.9))[: int(n * SR)])
+    # Circle, from below: a twin about to burst, get away from it.
+    n = 1.47
+    whine = trembling(tone(330, 990, n - 0.36, 0.03, 1e6, "square") * 0.4 + noise(700, 2400, n - 0.36, 0.03, 1e6, to=1.5) * 0.35, 24)
+    knock = mix((static.tick(0.6, 420), 0, 1.0), (tone(420, 300, 0.09, 0.002, 0.08, "square"), 0, 0.5))
+    sheet.warning("overload", mix((double(knock, 0.17), 0, 0.95), (grow(whine, 0.3), 0.36, 0.5)))
+    # Together: a warm toll, closer and closer to a chord, over a thick hum.
+    n = 2.9
+    toll = mix((bell(293.7, 0.85, 0.4), 0, 1.0), (bell(440, 0.7, 0.3), 0.004, 0.6), (static.tick(0.7, 500), 0, 0.5))
+    sheet.warning("short", mix((tolling(toll, n, 0.725), 0, 0.8), (grow(tone(147, 220, n, 0.05, 1e6, "square"), 0.2), 0, 0.12))[: int(n * SR)])
+    # Shared or not, it goes off: a thick "ZZZAP".
+    sheet.once("short-hit", mix(
+        (fade(static.crackle[: int(0.5 * SR)], 0, 0.3), 0, 0.8), (tone(760, 120, 0.34, 0.002, 0.3, "square"), 0, 0.45), (fade(speed(static.boom, 1.5), 0, 0.5), 0, 0.7), (bell(440, 0.6, 0.3), 0.05, 0.4),
+    ))
+
+
 def make(cut):
     sheet, static = BossSheet("twins"), Static(cut)
     warnings(sheet, static)
     blows(sheet, static)
     marks(sheet, static)
     voices(sheet, static)
+    ascendant(sheet, static)
     return sheet
