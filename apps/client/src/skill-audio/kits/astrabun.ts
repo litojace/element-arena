@@ -7,10 +7,9 @@ export const ASTRABUN_SOUNDS: ChampionSounds = {
   champion: "astrabun",
   sheet: ASTRABUN_SHEET,
   skills: {
-    // "Bonk"; its weight as it lands on somebody.
+    // "Bonk."
     "mallet-bop": {
       cast: { clips: ["bonk-1", "bonk-2", "bonk-3"], db: LEVEL.basic },
-      shots: { hit: { clips: ["bonk-body"], db: -15.5, yoursOnly: true } },
     },
     // "Boing", a sparkle, soft feet down.
     "moon-hop": { cast: { clips: ["hop"], db: LEVEL.skill } },

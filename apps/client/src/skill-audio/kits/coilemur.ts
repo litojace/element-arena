@@ -7,10 +7,9 @@ export const COILEMUR_SOUNDS: ChampionSounds = {
   champion: "coilemur",
   sheet: COILEMUR_SHEET,
   skills: {
-    // A buzzy swipe; its weight as it lands on somebody.
+    // A buzzy swipe.
     "coil-swipe": {
       cast: { clips: ["swipe-1", "swipe-2", "swipe-3"], db: LEVEL.basic },
-      shots: { hit: { clips: ["swipe-body"], db: -16, yoursOnly: true } },
     },
     // The coil winds; the tail cracks; "zhoop" for whoever it drags back.
     "magnet-lash": {

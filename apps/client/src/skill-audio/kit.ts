@@ -23,10 +23,7 @@ export interface SoundPart {
    * strikes of a chain).
    */
   pick?: "any" | "nth";
-  /**
-   * Its own player hears it and nobody else: the screen hides it from them,
-   * or it is the feel of a hit you land.
-   */
+  /** Its own player hears it and nobody else: the screen hides it from them. */
   yoursOnly?: true;
 }
 

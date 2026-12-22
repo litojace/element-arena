@@ -97,15 +97,6 @@ How it plays:
 player only (`yoursOnly`): the water of Ink Cloud, its end, a wind-up begun
 inside it. A clamp on somebody hidden is heard at its caster.
 
-**A light hit's body.** The fight's own sound for a light hit of yours has
-almost no thump under 300 Hz, and the hit these kits were approved with had
-one. Mallet Bop and Coil Swipe lost 4.4 to 4.9 dB by it (6.1 and 5.5 at the
-peak), so each has the thump back as a part of its own (`bonk-body`,
-`swipe-body`, `body()` in `scripts/sounds/skill_sheet.py`). It plays only as
-your own swing lands on somebody. Six hits each, against the approved sound:
-peak 0.0 and -0.2 dB, loudest 50 ms +0.3 and +0.4 dB, through a phone's range
-+0.7 and +1.0 dB.
-
 **Room in a crowded fight** (`skill-audio/make-room.ts`). Every skill having
 its real sounds filled the gaps that make a hit stand out. So:
 
@@ -271,7 +262,7 @@ see-through for everybody.
 
 | Skill         | Sounds, seconds after the press                                                                                     | Bed: starts, ends against its skill |
 | ------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Coil Swipe    | swipe 0.00; swipe-body as it hits                                                                                   | –                                   |
+| Coil Swipe    | swipe 0.00                                                                                                          | –                                   |
 | Magnet Lash   | lash-wind 0.00; lash 0.27; lash-pull 0.50                                                                           | –                                   |
 | Static Clamp  | clamp-on 0.00; clamp-fuse (bed) 0.00; clamp-blow 0.90                                                               | +15 ms, +5 ms                       |
 | Live Wire     | wire-hook 0.00; wire-on 0.27; wire-taut (bed) 0.27; wire-jolt 0.80, 1.30, 1.80, 1.87; wire-yank 1.87; wire-off 1.87 | +10 ms, +70 ms                      |
@@ -323,7 +314,7 @@ to 15 ms after their skill and end between 70 ms before it and 68 ms after it
 
 | Skill        | Sounds, seconds after the press    | Bed: starts, ends against its skill |
 | ------------ | ---------------------------------- | ----------------------------------- |
-| Mallet Bop   | bonk 0.00; bonk-body as it hits    | –                                   |
+| Mallet Bop   | bonk 0.00                          | –                                   |
 | Moon Hop     | hop 0.00                           | –                                   |
 | Mochi Pound  | pound 0.00, 0.50, 1.03             | –                                   |
 | Sticky Mochi | mochi-throw 0.00; mochi-splat 0.27 | –                                   |

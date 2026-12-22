@@ -11,11 +11,7 @@ import {
   WATCHING_BEDS,
   type ClipCall,
 } from "../../apps/client/src/skill-audio/skill-audio";
-import {
-  runSkill,
-  type Press,
-  type Scene,
-} from "../../scripts/skill-sfx/skill-timing";
+import { runSkill, type Press } from "../../scripts/skill-sfx/skill-timing";
 
 /** A gain that remembers its schedule and can be read at any time. */
 class FakeParam {
@@ -193,13 +189,9 @@ const parts = (played: ClipCall[], ability: string) =>
     .filter((c) => c.key.includes(`:${ability}:`))
     .map((c) => c.key.split(":").at(-1));
 /** A real cast's snapshots. */
-function snapshots(
-  champion: CharacterId,
-  press: Press,
-  scene: Scene = "alone",
-) {
+function snapshots(champion: CharacterId, press: Press) {
   const all: { s: Snapshot; at: number }[] = [];
-  runSkill(champion, press, scene, undefined, (s, at) => all.push({ s, at }));
+  runSkill(champion, press, "alone", undefined, (s, at) => all.push({ s, at }));
   return all;
 }
 
@@ -316,28 +308,6 @@ describe("your own cast", () => {
     const { audio } = await skillAudio(["voltkit"]);
     expect(audio.press("hot-coals", "me", "cast")).toBe(false);
     expect(audio.press("tide-needle", "me", "cast")).toBe(false);
-  });
-});
-
-describe("a light hit's body", () => {
-  it("sounds as your basic lands: not on a miss, and to nobody else", async () => {
-    for (const [champion, basic] of [
-      ["astrabun", "mallet-bop"],
-      ["coilemur", "coil-swipe"],
-    ] as const)
-      for (const [scene, listener, heard] of [
-        ["hits", "me", ["cast", "hit"]],
-        ["alone", "me", ["cast"]],
-        ["hits", "foe", ["cast"]],
-        ["hits", "ally", ["cast"]],
-      ] as const) {
-        const { audio, played } = await skillAudio([champion]);
-        for (const { s } of snapshots(champion, "basic", scene))
-          audio.observe(s, listener);
-        expect(parts(played, basic), `${basic} ${scene}, ${listener}`).toEqual(
-          heard,
-        );
-      }
   });
 });
 

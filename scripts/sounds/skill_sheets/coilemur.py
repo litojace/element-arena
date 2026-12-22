@@ -3,7 +3,7 @@ heavier than Voltkit's chirps: a magnetic hum, metal clanks, a "zhoop"
 pulling back. Its motif is a falling fourth, A5 then E5, buzzed."""
 import numpy as np
 
-from skill_sheet import Sheet, body, even, loop, tone
+from skill_sheet import Sheet, even, loop, tone
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
 from .recordings import BREAKING, BUZZ, ELECTRICITY, POPS, SPARKS, SWISHES, WOOD_METAL
@@ -151,6 +151,4 @@ def make(cut):
         (tone(330, 90, 0.6, 0.01, 0.55, "reed"), 0, 0.5),
         (speed(clank, 0.8), 0.32, 0.3),
     ))
-    # The swipe lands: its weight (last, so no clip before it moves).
-    sheet.once("swipe-body", body())
     return sheet
