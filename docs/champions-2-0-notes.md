@@ -26,7 +26,7 @@ the first six are a starting point, to be tried against others.
 | Auralynx  | lynx         | A monk at rest, its fists the only stones          | Tufts, wide ruff, two big paws   |
 | Lumoth    | moth         | A lampshade of wings with the light inside         | A bell with feathered antennae   |
 | Mystowl   | owl          | An eclipse that looks back                         | A disk with a crown of plumes    |
-| Duskveil  | wisp         | The lantern is the only thing that is really there | A crooked hood over nothing      |
+| Duskveil  | wisp         | The lantern is the only thing that is really there | A crooked hood, two eyes in it   |
 | Coilemur  | ring-tail    | Its tail is the magnet                             | A horseshoe standing over it     |
 | Pyranda   | red panda    | Hides in its own tail                              | A small face in a big brush      |
 | Halcyra   | kingfisher   | An arrow that grew wings                           | One long point                   |
@@ -60,7 +60,13 @@ the first six are a starting point, to be tried against others.
 - A tail seen from behind grows out of the back: `tailOf` with a root color.
 - Wombolder's eye style already draws its brows.
 
+## The story comic
+
+What the story needs of each body, and the panels to look at again:
+[champions-2-0-comic.md](champions-2-0-comic.md). Read a champion's row before drawing it.
+
 ## Tools
 
 In `scripts/champion-redesign/`: `rough-sheet.ts` (directions), `look.ts` (one, large),
-`cast-sheet.ts` (all, and in black), `all-skins.ts`, `width.ts`, `cost.ts`.
+`cast-sheet.ts` (all, and in black), `all-skins.ts`, `width.ts`, `cost.ts`,
+`comic-poses.ts` (the comic's poses, and the room left in its cell).
