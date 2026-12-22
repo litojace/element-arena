@@ -318,7 +318,7 @@ export const CHAPTER_3_OPENING: Comic = {
                 up: 2,
                 width: 34,
               },
-              begins: { up: -40 },
+              begins: { up: -35 },
               legs: [{ at: 800, ms: 600, to: { up: 0 } }],
               beats: [{ at: 1400, pose: "skill0" }],
               moods: [{ at: 2300, mood: "happy" }],
