@@ -1,7 +1,7 @@
 import type { CharacterId, Snapshot, WireSnapshot } from "@arena/shared";
 import { RULES, unpackSnapshot } from "@arena/shared";
 import { AudioManager } from "../../apps/client/src/audio";
-import { matchSounds } from "../../apps/client/src/battle-music";
+import { battleMusic, matchSounds } from "../../apps/client/src/battle-music";
 import type {
   ClipCall,
   ClipVoice,
@@ -9,6 +9,7 @@ import type {
 import { roundOutcome } from "../../apps/client/src/battle/round-outcome";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
 import { isHeldBy } from "../../apps/client/src/skill-audio/held";
+import type { MusicTheme } from "../../apps/client/src/music-files";
 import { RaidBossMotion } from "../../apps/client/src/raid-boss-motion";
 
 /**
@@ -30,6 +31,13 @@ export interface OfflineOptions {
   bedsOnly?: boolean;
   /** Try the beds at other levels than the game's (dB up or down). */
   bedLevels?: { yours: number; others: number };
+  /** What the menus play on the way in (game-sfx/intro.spec.ts). */
+  before?: Before;
+}
+/** The seconds before the first snapshot, and each sound asked for in them. */
+export interface Before {
+  seconds: number;
+  sounds: { at: number; how: "cue" | "menu" | "setTheme"; id: string }[];
 }
 /** One source the game started: which clip, when, and when it was cut. */
 export interface Started {
@@ -58,9 +66,10 @@ function runningContext(seconds: number) {
 
 export async function playMatch(
   snaps: WireSnapshot[],
-  { sounds, music, bedsOnly = false, bedLevels }: OfflineOptions,
+  { sounds, music, bedsOnly = false, bedLevels, before }: OfflineOptions,
 ) {
-  const seconds = LEAD + snaps.length / RULES.tick + 1;
+  const start = LEAD + (before?.seconds ?? 0);
+  const seconds = start + snaps.length / RULES.tick + 1;
   const ctx = runningContext(seconds);
   localStorage.setItem("arena-music", music ? "0.5" : "0");
   localStorage.setItem("arena-effects", "0.6");
@@ -84,8 +93,9 @@ export async function playMatch(
   }
   let snapshotAt = 0;
   if (music) {
-    audio.setTheme("pvp");
-    await audio.tracks.load(live, "pvp");
+    const songs = songsOf(snaps, before);
+    audio.setTheme(songs[0]);
+    for (const song of songs) await audio.tracks.load(live, song);
   }
   // A story stage's own; any other round has none.
   await audio.sounds.load(live, matchSounds(unpackSnapshot(snaps[0])));
@@ -113,6 +123,8 @@ export async function playMatch(
       ? yoursAlone(unpackSnapshot(wire))
       : unpackSnapshot(wire);
     const me = s.players.find((p) => p.id === "me");
+    // As renderBattle does, up to the result's own song.
+    if (music) audio.setTheme(battleMusic(s, "me"));
     audio.countdown(s.phase, s.remaining);
     audio.observe(s, "me");
     for (const e of s.events)
@@ -133,9 +145,15 @@ export async function playMatch(
     if (full && !ultReady && s.phase === "playing") audio.cue("ult-ready");
     ultReady = full;
   };
+  for (const { at, how, id } of before?.sounds ?? [])
+    void ctx.suspend(LEAD + at).then(async () => {
+      const ask = audio as unknown as Record<string, (id: string) => void>;
+      if (how !== "setTheme" || music) ask[how](id);
+      await ctx.resume();
+    });
   snaps.forEach((snap, i) => {
     const at = i / RULES.tick;
-    void ctx.suspend(LEAD + at).then(async () => {
+    void ctx.suspend(start + at).then(async () => {
       // Sounds that ended meanwhile say so (audio.ts counts its voices).
       await new Promise((done) => setTimeout(done));
       snapshotAt = at;
@@ -176,6 +194,16 @@ async function until(ready: () => boolean, what: string) {
     await new Promise((done) => setTimeout(done, 50));
   }
   throw new Error(`offline-game: ${what} not ready after 10 s`);
+}
+
+/** Every song these play, the first one first. */
+function songsOf(snaps: WireSnapshot[], before?: Before): MusicTheme[] {
+  const asked = (before?.sounds ?? [])
+    .filter(({ how }) => how === "setTheme")
+    .map(({ id }) => id as MusicTheme);
+  const ends = [snaps[0], snaps[snaps.length - 1]];
+  const match = ends.map((snap) => battleMusic(unpackSnapshot(snap), "me"));
+  return [...new Set([...asked, ...match])];
 }
 
 /** The snapshot with nothing in it that anybody else's bed holds on to. */

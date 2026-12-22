@@ -55,6 +55,10 @@ To hear and measure it (each needs `PW_CHROMIUM`):
 - `scripts/skill-sfx/kit-clip.ts` cuts today and new one after the other;
   `scripts/game-sfx/warning-row.ts` puts a boss's warnings in a row;
   `scripts/game-sfx/compare.py` measures one against the other.
+- `scripts/game-sfx/intro.spec.ts` films the way into a match (Lobby, PLAY, 2v2,
+  pick room, loading screen) and writes down each sound the menus ask for.
+  `play-match.spec.ts` with `BEFORE=<its intro.json> MUSIC=1` then plays menus,
+  songs and the match as one.
 
 ## The silent attacks (step 3, first group)
 
