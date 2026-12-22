@@ -15,6 +15,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { aboveFloor } from "./pens";
 
 /**
  * Firecracker: a bent bamboo pole at each side of the fighter with a string
@@ -50,7 +51,7 @@ const CLIMB = 0.93;
 /** When pair `i` (0 at the bottom) pops. */
 const popsAt = (o: Pole, i: number) => o.lit + (CLIMB * i) / PAIRS;
 
-/** Up with a spring, down into the floor at the end. */
+/** How far out of the floor the poles stand, up with a spring. */
 const upAt = (t: number) => {
   const k = span(t, 0, 0.25);
   return (
@@ -59,17 +60,20 @@ const upAt = (t: number) => {
   );
 };
 const FOOT = 108;
+/** How far under the floor a pole waits; it goes on that little below it. */
+const DEEP = 124,
+  ROOT = 14;
 /** The pole's line: straight up, then bent over inward by its load. */
-const poleLine = (o: Pole, up: number, load: number): Pt[] => [
-  { x: o.way * FOOT, y: 3 },
-  { x: o.way * (FOOT + 3), y: -44 * up },
-  { x: o.way * (FOOT - 1), y: -88 * up },
-  { x: o.way * (FOOT - 12), y: (-112 + 3 * load) * up },
-  { x: o.way * (FOOT - 28), y: (-116 + 8 * load) * up },
-];
+const poleLine = (o: Pole, up: number, load: number): Pt[] =>
+  [
+    { x: FOOT, y: 3 + ROOT },
+    { x: FOOT + 3, y: -44 },
+    { x: FOOT - 1, y: -88 },
+    { x: FOOT - 12, y: -112 + 3 * load },
+    { x: FOOT - 28, y: -116 + 8 * load },
+  ].map((p) => ({ x: o.way * p.x, y: p.y + (1 - up) * DEEP }));
 
-function pole(g: G, s: Stage, o: Pole, line: Pt[], up: number, plain: boolean) {
-  contactShadow(g, s, { x: o.way * FOOT, y: 3, w: 15 }, Math.min(1, up * 2));
+function pole(g: G, s: Stage, line: Pt[], plain: boolean) {
   const pts = line.map(s.at),
     half = (k: number) => mix(3.4, 1.9, k) * s.u;
   solidShape(
@@ -104,12 +108,12 @@ function pole(g: G, s: Stage, o: Pole, line: Pt[], up: number, plain: boolean) {
   }
 }
 
-/** Where pair `i` hangs, `up` from the lowest, swinging a little. */
-function hangAt(o: Pole, tip: Pt, i: number, up: number, t: number): Pt {
+/** Where pair `i` (0 at the bottom) hangs, swinging a little. */
+function hangAt(o: Pole, tip: Pt, i: number, t: number): Pt {
   const down = ((PAIRS - i) / PAIRS) * 88 + 3;
   return {
     x: tip.x + Math.sin(t * 5 + o.way) * 0.045 * down,
-    y: tip.y + down * up,
+    y: tip.y + down,
   };
 }
 
@@ -134,32 +138,24 @@ function cracker(g: G, s: Stage, at: Pt, way: number, plain: boolean) {
     g.fillStyle(GOLD.base).fillPoints(box(-3.5, 3.5, v, v + 2), true);
 }
 
-function cord(
-  g: G,
-  s: Stage,
-  o: Pole,
-  tip: Pt,
-  up: number,
-  t: number,
-  plain: boolean,
-) {
+function cord(g: G, s: Stage, o: Pole, tip: Pt, t: number, plain: boolean) {
   // What is left of it hangs down to the fire.
   const burnt = span(t, o.lit, o.lit + CLIMB) * PAIRS,
     left = Array.from({ length: PAIRS }, (_, i) => i).filter(
       (i) => t < popsAt(o, i),
     ),
-    line = [...left.map((i) => hangAt(o, tip, i, up, t)), tip];
+    line = [...left.map((i) => hangAt(o, tip, i, t)), tip];
   if (line.length > 1) {
     g.lineStyle(3 * s.u, PAPER.ink).strokePoints(line.map(s.at));
     g.lineStyle(1.3 * s.u, GOLD.base).strokePoints(line.map(s.at));
   }
   for (const i of left) {
-    const p = hangAt(o, tip, i, up, t);
+    const p = hangAt(o, tip, i, t);
     for (const way of [-1, 1]) cracker(g, s, p, way, plain);
   }
   // The fuse, spitting at the lowest one left.
   if (burnt > 0 && burnt < PAIRS && left.length) {
-    const p = s.at(hangAt(o, tip, burnt, up, t));
+    const p = s.at(hangAt(o, tip, burnt, t));
     cutStar(
       g,
       p.x,
@@ -173,20 +169,12 @@ function cord(
 }
 
 /** One pop: a ragged flash, a puff, and four scraps of paper. */
-function pops(
-  g: G,
-  s: Stage,
-  o: Pole,
-  tip: Pt,
-  up: number,
-  t: number,
-  plain: boolean,
-) {
+function pops(g: G, s: Stage, o: Pole, tip: Pt, t: number, plain: boolean) {
   for (let i = 0; i < PAIRS; i++) {
     const from = popsAt(o, i),
       k = span(t, from - 0.03, from + 0.26);
     if (k <= 0 || k >= 1) continue;
-    const c = hangAt(o, tip, i, up, from),
+    const c = hangAt(o, tip, i, from),
       at = { x: c.x + o.way * (i % 2 ? 7 : -5), y: c.y + 9 },
       // It swells and thins, never a hard blink.
       a = Math.sin(Math.PI * Math.min(1, k * 1.15)) ** 0.8,
@@ -292,14 +280,22 @@ export const CRACKER_STRINGS: DrawnEntrance = {
         plain ? 3 : 6,
       );
     scraps(under, s, t, plain, flat);
-    if (up > 0.02)
+    if (up > 0.02) {
+      const pen = aboveFloor(under, s.at({ x: 0, y: 4 }).y);
       for (const o of POLES) {
         const load = 1 - span(t, o.lit, o.lit + CLIMB),
           line = poleLine(o, up, load),
           tip = line[4];
-        pole(under, s, o, line, up, plain);
-        cord(under, s, o, tip, up, t, plain);
-        pops(under, s, o, tip, up, t, plain);
+        contactShadow(
+          under,
+          s,
+          { x: o.way * FOOT, y: 3, w: 15 },
+          Math.min(1, up * 2),
+        );
+        pole(pen, s, line, plain);
+        cord(pen, s, o, tip, t, plain);
+        pops(under, s, o, tip, t, plain);
       }
+    }
   },
 };

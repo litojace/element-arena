@@ -191,7 +191,7 @@ export const disc = (g: G, x: number, y: number, r: number) =>
   );
 
 /** The part of a closed shape above the level line at `y` on the screen. */
-function above(pts: Pt[], y: number): Pt[] {
+export function above(pts: Pt[], y: number): Pt[] {
   return pts.flatMap((p, i) => {
     const q = pts[(i + 1) % pts.length],
       cross = { x: p.x + ((q.x - p.x) * (y - p.y)) / (q.y - p.y || 1), y };

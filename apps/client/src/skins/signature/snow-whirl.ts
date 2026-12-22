@@ -12,6 +12,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 
 /**
  * Flurry: a whirl of snow stands round the fighter, wide at the top: its far
@@ -205,10 +206,12 @@ function flakes(g: G, s: Stage, t: number, plain: boolean) {
  * which lies over the feet; both share one foot on the floor, so it is one
  * heap and not a lid on a dish.
  */
-function drift(g: G, s: Stage, k: number, near: boolean, plain: boolean) {
+function drift(canvas: G, s: Stage, k: number, near: boolean, plain: boolean) {
   if (k <= 0.02) return;
   const n = plain ? 22 : 40,
-    wide = 80 * Math.sqrt(k),
+    // It melts flat and thin where it lies, not down to a crumb.
+    g = faded(canvas, smoothstep(0, 0.45, k)),
+    wide = 80 * mix(0.72, 1, k),
     round = (v: number) => Math.sqrt(Math.max(0, 1 - v * v)),
     // Rounded lumps with dips between, none like the next.
     lumps = (v: number, often: number, from: number) =>

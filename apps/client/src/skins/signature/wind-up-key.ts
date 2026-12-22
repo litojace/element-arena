@@ -14,6 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { aboveFloor } from "./pens";
 
 /**
  * Wind-up: a little brass machine stands behind the fighter: a big cog with
@@ -89,13 +90,11 @@ function turnAt(t: number) {
 }
 /** How the key lies when wound: one loop up over the shoulder, one low. */
 const REST = -0.7;
-const upAt = (t: number) => {
-  const k = span(t, 0, 0.25);
-  return (
-    (easeOut(k) + 0.07 * Math.sin(k * Math.PI * 2) * (1 - k)) *
-    (1 - easeIn(span(t, 1.98, 2.45)))
-  );
-};
+/** How far out of the floor it all stands, 0 to 1. */
+const upAt = (t: number) =>
+  easeOut(span(t, 0, 0.25)) * (1 - easeIn(span(t, 1.98, 2.45)));
+/** How far under the floor it waits. */
+const DEEP = 112;
 
 /** A ring of points round a cog's middle. */
 const ringOf = (
@@ -262,8 +261,8 @@ function key(g: G, s: Stage, at: (p: Pt) => Pt, turn: number, plain: boolean) {
 }
 
 /** The iron-shod plank the cogs turn in, over their lowest teeth. */
-function stand(g: G, s: Stage, up: number, plain: boolean) {
-  const at = (x: number, y: number) => s.at({ x, y: 7 - y * up }),
+function stand(g: G, s: Stage, plain: boolean) {
+  const at = (x: number, y: number) => s.at({ x, y: 7 - y }),
     box = (x0: number, x1: number, y0: number, y1: number) => [
       at(x0, y0),
       at(x1, y0),
@@ -282,9 +281,9 @@ function stand(g: G, s: Stage, up: number, plain: boolean) {
 }
 
 /** The pipe at the right end of the stand, its mouth outward. */
-function pipe(g: G, s: Stage, up: number, puff: number, plain: boolean) {
+function pipe(g: G, s: Stage, puff: number, plain: boolean) {
   const fat = 1 + 0.14 * puff,
-    at = (x: number, y: number) => s.at({ x, y: -y * up }),
+    at = (x: number, y: number) => s.at({ x, y: -y }),
     line = [at(83, 2), at(83, 22), at(89, 31), at(101, 32)],
     n = plain ? 8 : 14,
     end = (y: number) => 32 + y * fat;
@@ -369,26 +368,27 @@ export const WIND_UP_KEY: DrawnEntrance = {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x - ASIDE * sc, y, sc, SIZE),
       up = upAt(t),
-      there = Math.min(1, up),
       turn = REST + turnAt(t);
     if (up > 0.02) {
-      // It grows up from the floor it stands on.
-      const at = (p: Pt) => s.at({ x: p.x, y: p.y * up });
+      // It rises out of the floor whole, and sinks back into it.
+      const at = (p: Pt) => s.at({ x: p.x, y: p.y + (1 - up) * DEEP }),
+        low: Stage = { ...s, at },
+        pen = up < 1 ? aboveFloor(under, s.at({ x: 0, y: 8 }).y) : under;
       softPool(
         under,
         s,
         { x: -14, y: 7, w: 228, flat },
         BRASS.base,
-        0.5 * there,
+        0.5 * up,
         plain ? 3 : 7,
       );
-      contactShadow(under, s, { x: -14, y: 5, w: 178 }, there);
-      wheel(under, s, at, SMALL, meshed(turn), plain);
-      wheel(under, s, at, BIG, turn, plain);
-      key(under, s, at, turn, plain);
+      contactShadow(under, s, { x: -14, y: 5, w: 178 }, up);
+      wheel(pen, s, at, SMALL, meshed(turn), plain);
+      wheel(pen, s, at, BIG, turn, plain);
+      key(pen, s, at, turn, plain);
       const puff = Math.sin(Math.PI * span(t, BLOWS - 0.05, BLOWS + 0.3));
-      pipe(under, s, there, puff, plain);
-      stand(under, s, there, plain);
+      pipe(pen, low, puff, plain);
+      stand(pen, low, plain);
     }
     steam(under, s, t, plain);
   },
