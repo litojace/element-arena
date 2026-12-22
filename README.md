@@ -85,3 +85,13 @@ the same loudness. All CC0, from packs already credited
 in the real fight. A, cut crystal in a gilt frame, is built on
 `claude/story-chapter-5-stages` and is what `phase/` now shows. B, petal
 panes in carved marble, is a prototype (`b-prototype.ts.txt`).
+
+### After LEAD's review
+
+`phase/*.webp` are new: Prismell stands clear of the window, no name tag
+covers a prism or its arrow, the Glare's eye is a pearl in dark glass with a
+gilt rim, and the panes fill with Prismell's own seven colors, then drain to
+the seven grays as the rainbow spreads. `phase/after-review/`: before (left)
+and after at 667; plain white panes (left) against color, then gray; the eye
+before, after and at desktop, enlarged with nearest neighbor. The two action
+labels are still the old ones here: #1563 changes them.
