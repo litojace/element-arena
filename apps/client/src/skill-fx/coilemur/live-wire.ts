@@ -9,12 +9,12 @@ import {
   currentLine,
   drawCurrent,
 } from "../../fx-bits/current";
+import { landmark } from "../../fx-bits/landmarks";
 import { hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
 import type { MoveFx } from "../move";
 import { COPPER, RED, RUBBER, drawCable } from "./hardware";
-import { tailTip } from "./landmarks";
 import { lashLane } from "./lash-lane";
 import { looped } from "./looped";
 
@@ -65,7 +65,10 @@ export function holdLiveWire(scene: Phaser.Scene, wire: LiveWire) {
     // Let go, it stays on both ends as they move.
     const w = { ...m.held, ...ends(fx, m.held) },
       k = Math.max(0, Math.min(1, w.strain)),
-      from = tailTip(fx.follow(w.owner)) ?? { x: w.x, y: w.y - 16 },
+      from = landmark(fx.follow(w.owner), "coilemur", "tail") ?? {
+        x: w.x,
+        y: w.y - 16,
+      },
       side = from.x < w.tx ? -1 : 1,
       waist = { x: w.tx + side * 23, y: w.ty + WAIST },
       out = smoothstep(0, 0.1, m.age),
@@ -156,7 +159,7 @@ function windup(
   const fx = fxFor(g.scene);
   fx.essential(() => lashLane(fx, a, x, y, angle, color, k));
   // The loose end rears up off the tail like a snake.
-  const tip = tailTip(at) ?? { x, y: y - 20 },
+  const tip = landmark(at, "coilemur", "tail") ?? { x, y: y - 20 },
     show = smoothstep(0, 0.3, k),
     sway = fx.reduced ? 0 : Math.sin(now / 60) * 3 * k,
     line = Array.from({ length: 9 }, (_, i) => {
@@ -184,7 +187,7 @@ function thrown(
   const fx = fxFor(scene),
     tones = boltTones(color);
   shot(220, (k) => {
-    const from = tailTip(at) ?? { x, y: y - 16 };
+    const from = landmark(at, "coilemur", "tail") ?? { x, y: y - 16 };
     for (const turn of [-1.3, 0, 1.3]) {
       const way = angle + Math.PI + turn;
       drawCurrent(

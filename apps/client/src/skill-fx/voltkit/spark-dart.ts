@@ -2,12 +2,12 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { landmark } from "../../fx-bits/landmarks";
 import { hash, TAU, type Follow, type G, type Shot } from "../../fx-kits";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { boltTones, currentLine, drawCurrent } from "../../fx-bits/current";
 import type { MoveFx } from "../move";
 import { cutBolt } from "./bolt";
-import { tailTip } from "./landmarks";
 
 /**
  * Voltkit · Spark Dart: a small cut bolt flicked off the tail, turning over as
@@ -31,7 +31,7 @@ export function flick(
     tones = boltTones(color);
   shot(130, (k) => {
     const me = at?.() ?? { x, y },
-      tip = tailTip(at) ?? me,
+      tip = landmark(at, "voltkit", "tail") ?? me,
       away = tip.x < me.x ? -1 : 1,
       out = 5 + 9 * k;
     cutBolt(

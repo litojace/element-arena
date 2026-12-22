@@ -3,6 +3,7 @@ import type { Ability, Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
+import { pawToward } from "../../fx-bits/landmarks";
 import { flightInto, noteFlight } from "../../fx-bits/flight";
 import { ease, type Follow, type G, type Shot } from "../../fx-kits";
 import { burnFigure, strokePieces, type Pt } from "../../ultimate-fx/lightning";
@@ -11,7 +12,6 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { ARC, INK, boltTones, type BoltTones } from "../../fx-bits/current";
 import type { MoveFx } from "../move";
 import { cutBolt } from "./bolt";
-import { paw } from "./landmarks";
 import { paralysed } from "./paralysed";
 
 /**
@@ -139,7 +139,7 @@ function thrown(
   shot(190, (k) => {
     const me = at?.() ?? { x, y },
       // Just past the paw, clear of the face.
-      hand = paw(at, angle) ?? me,
+      hand = pawToward(at, "voltkit", angle) ?? me,
       from = {
         x: hand.x + Math.cos(angle) * 12,
         y: hand.y + Math.sin(angle) * 12,

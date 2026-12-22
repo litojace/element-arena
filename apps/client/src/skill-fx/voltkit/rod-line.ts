@@ -2,9 +2,9 @@ import type Phaser from "phaser";
 import type { Zone } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
+import { pawToward } from "../../fx-bits/landmarks";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
-import { paw } from "./landmarks";
 import {
   ARC,
   INK,
@@ -58,8 +58,9 @@ export function holdRodLine(scene: Phaser.Scene, line: RodLine) {
   hold(scene, key, line, GOES, (fx, { held, age, gone }) => {
     const shows = smoothstep(0, 0.12, age) * (1 - smoothstep(0, 1, gone)),
       // From the paw on the rod's side, so it never crosses the face.
-      from = paw(
+      from = pawToward(
         fx.follow(held.owner),
+        "voltkit",
         Math.atan2(held.rod.y - held.y, held.rod.x - held.x),
       ) ?? { x: held.x, y: held.y },
       to = { x: held.rod.x, y: held.rod.y - ROD_TOP };

@@ -11,6 +11,7 @@ import {
   drawSpurs,
 } from "../../fx-bits/current";
 import type { Follow, Shot } from "../../fx-kits";
+import { landmark } from "../../fx-bits/landmarks";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
 import { SQ, footShade } from "../../ultimate-fx/solids";
@@ -24,7 +25,6 @@ import {
   drawClip,
   type Clip,
 } from "./jumper-clip";
-import { tailTip } from "./landmarks";
 import { looped } from "./looped";
 
 /**
@@ -52,7 +52,7 @@ function snap(
       // The clank is at the very start: they are shut within 60 ms.
       shut = fx.reduced ? 1 : smoothstep(0, 0.2, k),
       alpha = smoothstep(0, 0.08, k) * (1 - smoothstep(0.4, 1, k)),
-      from = tailTip(at) ?? me,
+      from = landmark(at, "coilemur", "tail") ?? me,
       far = a.range * 0.68;
     fx.floorSolid
       .fillStyle(color, 0.16 * (1 - smoothstep(0.3, 1, k)))

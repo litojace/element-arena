@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
+import { landmark } from "../../fx-bits/landmarks";
 import { INK } from "../../fx-bits/current";
 import { flightTo, noteFlight } from "../../fx-bits/flight";
 import type { Follow, G, Shot } from "../../fx-kits";
@@ -10,7 +11,6 @@ import { footShade } from "../../ultimate-fx/solids";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { HitFx, MoveFx } from "../move";
 import { COPPER, STEEL, WHITE, drawCable, drawMagnet } from "./hardware";
-import { tailTip } from "./landmarks";
 import { lashLane } from "./lash-lane";
 
 /**
@@ -60,7 +60,7 @@ function windup(
   const fx = fxFor(g.scene);
   fx.essential(() => lashLane(fx, a, x, y, angle, color, k));
   // Swung back over the tail, then round to the aim.
-  const tip = tailTip(at) ?? { x, y: y - 20 },
+  const tip = landmark(at, "coilemur", "tail") ?? { x, y: y - 20 },
     turn = angle + Math.PI + (fx.reduced ? 0 : k * k * 2.6),
     hangs = 14 + 12 * k,
     way = turn,
@@ -77,7 +77,7 @@ function flying(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
     angle = Math.atan2(pr.vy, pr.vx),
     flown = pr.ability.range - pr.remaining,
-    from = tailTip(fx.follow(pr.owner)) ?? {
+    from = landmark(fx.follow(pr.owner), "coilemur", "tail") ?? {
       x: pr.x - Math.cos(angle) * flown,
       y: pr.y - Math.sin(angle) * flown,
     },
@@ -112,7 +112,7 @@ function reeledIn(
   if (!flight) return;
   const { angle, owner } = flight;
   shot(REELS, (k) => {
-    const home = tailTip(fx.follow(owner));
+    const home = landmark(fx.follow(owner), "coilemur", "tail");
     if (!home) return;
     const far = Math.hypot(home.x - x, home.y - y),
       // As quick as the pull itself.
