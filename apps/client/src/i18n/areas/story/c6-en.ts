@@ -102,7 +102,7 @@ export const storyC6 = {
   "story.ch6.landing.whereIsIt": "Thanks. So where is it? The wrong note.",
   "story.ch6.landing.neitherWillTheOwl":
     "Not telling you. Mystowl won't, either.",
-  "story.ch6.landing.whereYouStarted": "…Under where you started.",
+  "story.ch6.landing.whereYouStarted": "…Right below where you started.",
   // Closing (panel 17): the note it sings, and the wishes.
   "story.ch6.festival.note": "LA~",
   "story.ch6.festival.rideHome":

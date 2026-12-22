@@ -79,7 +79,7 @@ describe("chapter 6's words", () => {
 
   it("the two lines chapter 7 quotes stay word for word", () => {
     expect(MESSAGES.en["story.ch6.landing.whereYouStarted"]).toBe(
-      "…Under where you started.",
+      "…Right below where you started.",
     );
     expect(MESSAGES.en["story.ch6.festival.dontLetThem"]).toBe(
       "Don't let them snuff it.",

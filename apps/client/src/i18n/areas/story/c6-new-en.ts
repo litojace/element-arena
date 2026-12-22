@@ -136,7 +136,7 @@ export const storyC6New = {
   "story.ch6.terrace.areYouOkay": "Your flame's shaking. Are you okay?",
   "story.ch6.terrace.flickeredOnce":
     "…It flickered once. The night the Hum slipped.",
-  "story.ch6.terrace.goneOut": "…A lantern only comes down when it's gone out.",
+  "story.ch6.terrace.goneOut": "…What if I come down, and it goes out?",
   "story.ch6.terrace.somewhereWarm":
     "What if there was somewhere warm to land?",
   "story.ch6.terrace.allColdDownThere":
