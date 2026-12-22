@@ -2,7 +2,9 @@
  * The Founder pack's card at the top of the Shop's Today tab
  * (docs/founder-pack.md), drawn from the purchase state (founder-purchase.ts)
  * read live. Shown only where the pack is on sale: the server's switch is
- * on and this is the app, with a store to buy from.
+ * on and this is the app, with a store to buy from. While that store gives
+ * no price there is nothing to sell, so there is no card: only a quiet
+ * Restore Purchases row at the tab's foot (founderRestoreRow).
  *
  * Layout: "A · Spotlight" (owner's pick, 15 Dec 2026,
  * docs/founder/card-redesign/). On the left, your fighter as the pack
@@ -29,7 +31,7 @@ import { coins } from "../shop-ui";
 import { button, esc } from "../ui/components";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
-import { founderOnSale, founderState } from "./founder-purchase";
+import { founderOffer, founderState } from "./founder-purchase";
 import { founderPieceDrawn, type FounderPiece } from "./founder-preview";
 
 /** A piece's name, as the list and its preview button say it. */
@@ -88,6 +90,23 @@ function inside() {
   return `<ul class="founder-items" aria-label="${esc(t("shop.founder.inside"))}">${coinLine}${pieces}</ul>`;
 }
 
+/** Restore Purchases, on the card and on the row without one. */
+function restoreButton() {
+  return button(t("shop.founder.restore"), {
+    icon: "again",
+    disabled: !!founderState().busy,
+    attrs: { "data-founder-restore": true },
+  });
+}
+
+/** What the last tap came to, if there is something to say. */
+function noteLine() {
+  const { note } = founderState();
+  return note
+    ? `<p class="ui-note founder-note" role="status">${esc(note)}</p>`
+    : "";
+}
+
 /** Buy (or "Yours!", or why a guest can't yet) and Restore Purchases. */
 function actions() {
   const s = founderState();
@@ -97,37 +116,37 @@ function actions() {
     ? `<p class="founder-owned" role="status">${menuIcon("check")}<span>${esc(t("shop.founder.owned"))}</span></p>`
     : canBuy
       ? button(
-          s.price
-            ? t("shop.founder.buy", { price: s.price })
-            : t("shop.founder.noPrice"),
+          // The card without a pack always has a price (founderOffer).
+          t("shop.founder.buy", { price: s.price! }),
           {
             kind: "primary",
             icon: "cart",
-            disabled: busy || !s.price,
+            disabled: busy,
             attrs: { "data-founder-buy": true },
           },
         )
       : `<p class="ui-note founder-guest">${esc(t("shop.founder.guest"))}</p>`;
   // Restore Purchases is for a pack bought but not here; once it is yours,
   // "Yours!" says it all (one button fewer).
-  const restore = owned
-    ? ""
-    : button(t("shop.founder.restore"), {
-        icon: "again",
-        disabled: busy,
-        attrs: { "data-founder-restore": true },
-      });
+  const restore = owned ? "" : restoreButton();
   return `<div class="founder-actions">${restore}${buy}</div>`;
 }
 
 export function founderCard(champion: CharacterId) {
   const s = founderState();
-  if (!founderOnSale(s) || !s.status) return "";
+  if (founderOffer(s) !== "card" || !s.status) return "";
   const { owned } = s.status;
   const head = `<p class="founder-tagline"><span class="founder-ribbon">${esc(t("shop.founder.ribbon"))}</span><span class="founder-once">${esc(t("shop.founder.once"))}</span></p><h3 class="founder-title">${esc(t("shop.founder.title"))}</h3>`;
   const text = `<div class="founder-text">${head}${inside()}<p class="founder-blurb">${esc(t("shop.founder.blurb"))}</p></div>`;
-  const note = s.note
-    ? `<p class="ui-note founder-note" role="status">${esc(s.note)}</p>`
-    : "";
-  return `<section class="founder-card" data-founder${owned ? " data-owned" : ""} aria-busy="${!!s.busy}"><div class="founder-layout">${stage(champion)}${text}${actions()}${note}</div></section>`;
+  return `<section class="founder-card" data-founder${owned ? " data-owned" : ""} aria-busy="${!!s.busy}"><div class="founder-layout">${stage(champion)}${text}${actions()}${noteLine()}</div></section>`;
+}
+
+/**
+ * The Today tab's last row while the store gives no price: a pack bought
+ * before can still be restored, and nothing is offered that can't be sold.
+ */
+export function founderRestoreRow() {
+  const s = founderState();
+  if (founderOffer(s) !== "restore") return "";
+  return `<section class="founder-restore" aria-busy="${!!s.busy}"><p>${esc(t("shop.founder.already"))}</p>${restoreButton()}${noteLine()}</section>`;
 }
