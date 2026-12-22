@@ -5,7 +5,8 @@
  *
  * - names.ts: which bubbles show their speaker's name;
  * - panel-bubbles.ts: the markup, built with the panel;
- * - panel-map.ts: what the panel shows, so nothing that matters is covered;
+ * - panel-map.ts, figure-body.ts: what the panel shows, so nothing that
+ *   matters is covered, and which of it is a figure;
  * - line-breaks.ts, body-fit.ts: the words' lines and the oval round them;
  * - placement.ts, place-costs.ts, nudge.ts: where each goes;
  * - tail.ts: how its tail reaches who speaks;

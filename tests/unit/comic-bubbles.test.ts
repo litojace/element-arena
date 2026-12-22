@@ -4,6 +4,7 @@ import {
   breakInto,
   piecesOf,
 } from "../../apps/client/src/story/comic/bubbles/line-breaks";
+import { bodyOf } from "../../apps/client/src/story/comic/bubbles/figure-body";
 import { firstLines } from "../../apps/client/src/story/comic/bubbles/names";
 import {
   apart,
@@ -330,6 +331,47 @@ const speech = (
   name: 60,
   named: false,
   ...more,
+});
+
+describe("what of a figure's picture is the figure", () => {
+  const read = (picture: string[]) => {
+    const body = bodyOf((x, y) => picture[y]?.[x] === "#", {
+      across: picture[0].length,
+      down: picture.length,
+    });
+    return picture.map((row, y) =>
+      [...row].map((_, x) => (body(x, y) ? "#" : ".")).join(""),
+    );
+  };
+
+  it("leaves its loose sparks out, and keeps a whisker's tip", () => {
+    expect(
+      read([
+        "#........#",
+        "..######..",
+        "..#######.",
+        ".#######..",
+        "#.######..",
+        "..######..",
+      ]),
+    ).toEqual([
+      "..........",
+      "..######..",
+      "..#######.",
+      ".#######..",
+      "#.######..",
+      "..######..",
+    ]);
+  });
+
+  it("keeps a part held up apart from the rest", () => {
+    const lantern = ["######..##", "######..##", "######....", "######...."];
+    expect(read(lantern)).toEqual(lantern);
+  });
+
+  it("is empty where nothing is painted", () => {
+    expect(read(["....", "...."])).toEqual(["....", "...."]);
+  });
 });
 
 describe("where bubbles go", () => {

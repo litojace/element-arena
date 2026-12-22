@@ -6,6 +6,7 @@
  */
 import type { FaceSpot } from "../cast/guest";
 import { SOLID_ALPHA } from "../figure-box";
+import { bodyOf, type Solid } from "./figure-body";
 import type { Point } from "./oval";
 
 /** The grid's squares, px. */
@@ -101,8 +102,6 @@ class Grid {
     };
   }
 }
-
-type Solid = (column: number, row: number) => boolean;
 
 /**
  * Which squares each picture fills, standing at its place in the panel. All
@@ -217,9 +216,10 @@ function boxRound(solid: Solid, { across, down }: Grid): FaceSpot {
 function figureOf(
   canvas: HTMLCanvasElement,
   at: Rect,
-  solid: Solid,
+  painted: Solid,
   grid: Grid,
 ): Figure | undefined {
+  const solid = bodyOf(painted, grid);
   const { first, last } = rowsOf(solid, grid);
   if (last <= first) return undefined;
   const filled: [number, number][] = [];
@@ -304,14 +304,12 @@ export function mapPanel(panel: HTMLElement): PanelMap {
   const figures: Figure[] = [];
   solidsOf(pictures, grid).forEach((solid, i) => {
     const { canvas, at } = pictures[i];
-    if (canvas.classList.contains("sc-actor")) {
-      const figure = figureOf(canvas, at, solid, grid);
-      if (figure) figures.push(figure);
-      return;
-    }
     for (let y = 0; y < grid.down; y++)
       for (let x = 0; x < grid.across; x++)
         if (solid(x, y)) grid.mark(x, y, WEIGHT.thing);
+    if (!canvas.classList.contains("sc-actor")) return;
+    const figure = figureOf(canvas, at, solid, grid);
+    if (figure) figures.push(figure);
   });
   // Sounds that go again leave room for the words that follow them.
   const lettering =
