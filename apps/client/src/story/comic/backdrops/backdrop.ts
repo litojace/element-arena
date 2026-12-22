@@ -24,14 +24,32 @@ export interface ScenePiece {
    * rises and falls (story-scenery.css).
    */
   motion?: "drift" | "glide" | "sway" | "breathe";
+  /**
+   * Where the picture lies in the frame, in its units (scenery/vale-frame.ts
+   * FRAME), if it is smaller than the whole frame: something small in the
+   * scene, or a light cut to what it lights. It stays on its place in the
+   * scene at every panel size, which a prop (placed by the panel) can't.
+   */
+  box?: SceneBox;
+  /** It fades in at this ms of the panel (a lantern catches). Still: it's there. */
+  at?: number;
+}
+
+/** A place in the frame: its left and top, its size, in the frame's units. */
+export interface SceneBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 /**
  * The light a place stands in, if not plain day: laid thinly over its cast
- * too, so a figure is lit as its scene is (story-scenery.css). In "dim" and
- * "night" a caption is cream, not ink.
+ * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
+ * scene is painted at night already, so only its cast is dimmed. In "dim",
+ * "night" and "moon" a caption is cream, not ink.
  */
-export type SceneLight = "late" | "dim" | "night";
+export type SceneLight = "late" | "dim" | "night" | "moon";
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */

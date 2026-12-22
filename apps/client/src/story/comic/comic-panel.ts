@@ -246,7 +246,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     shot.append(...actor(a, cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near"));
   for (const p of props) if (isFront(p)) shot.append(...prop(p, cast));
-  if (light) shot.append(el("div", "sc-light"));
+  if (light && light !== "moon") shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
