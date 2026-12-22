@@ -149,7 +149,7 @@ that are in the game now, old beside new.
 - **Astrabun:** Nhưng muốn làm mochi thì phải có người chịu ngồi yên.
 - **Astrabun:** Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha.
 - **Snoozaku:** …không dậy được… ta mà dậy… là chúng thoát ra hết…
-- **Mystowl:** Không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng.
+- **Mystowl:** Chỗ nào không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng.
 - **Mystowl:** Còn bạn thì cứ thế mà đi tới. Phiền ghê. Mà vậy mới hay.
 - **Snoozaku:** Ác mộng thoát ra hết rồi. Mà chúng nhỏ xíu. Tại ta sợ nên chúng mới to.
 - **Wombolder:** Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên.

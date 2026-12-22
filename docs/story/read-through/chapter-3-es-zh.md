@@ -15,7 +15,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | La vez pasada: la marea volvió a casa. Y un jardín entero se apagó. | La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”. | 上回：潮水回家了。然后，整座花园都黑了。 | 上回：潮水回家了。旧字条上说，曾有位园丁修好过共鸣。 |
-| caption | _(new)_ | Los jardines de enfrente quedaron a oscuras. Remaste a buscar al jardinero. | _(new)_ | 对岸的花园暗了下来。你划船过去，找那位园丁。 |
+| caption | _(new)_ | Los jardines de enfrente quedaron a oscuras. Cruzaste a buscar al jardinero. | _(new)_ | 对岸的花园暗了下来。你划船过去，找那位园丁。 |
 
 ### Opening · the jetty
 

@@ -1,5 +1,49 @@
 # Chapter 6's words, one block a line. words.py turns this into the tables.
 # "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== Opening · Previously, page 1
+= +story.ch6.before.hum | caption
+en: Seven Keepers hold the Hum, the song under everything.
+vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
+es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
+zh: 共鸣是藏在万物里的一首歌，由七只守音兽守着。
+ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
+ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
+= +story.ch6.before.count | caption
+en: Five are back in tune.
+vi: Năm Thú Giữ Nốt đã đúng nốt trở lại.
+es: Cinco Guardianes ya volvieron a afinar.
+zh: 五只守音兽已经找回了音。
+ja: 五人は、元の音に戻った。
+ko: 키퍼 다섯이 자기 음을 찾았어요.
+= +story.ch6.before.hunt | caption
+en: Somewhere, a wrong note is hiding. Everyone is hunting it.
+vi: Có một nốt sai đang trốn ở đâu đó. Ai cũng đang đi săn nó.
+es: En algún lugar se esconde una nota equivocada. Todos la andan cazando.
+zh: 有个错音躲在某个地方。大家都在追它。
+ja: どこかに、まちがった音が隠れている。みんなで追っている。
+ko: 어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요.
+== Opening · Previously, page 2
+= story.ch6.previously | caption
+en: Last time: the wrong note hid from Prismell's light. Who saw where it went?
+vi: Lần trước: nốt sai trốn khỏi ánh sáng của Prismell. Ai thấy nó chạy đi đâu?
+es: La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue?
+zh: 上回：错音躲开了Prismell的光。谁看见它去哪儿了？
+ja: 前回：まちがった音が、Prismellの光から逃げた。行き先を見たのは誰？
+ko: 지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누가 봤을까요?
+= +story.ch6.before.yourFace | caption
+en: Also, you met an Echo with your face. It popped. It's fine.
+vi: À, bạn còn gặp một Echo có gương mặt y hệt bạn. Nó nổ bụp rồi. Không sao đâu.
+es: Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada.
+zh: 对了，你还遇见一个跟你长得一样的回响。它“啵”地没了。没事的。
+ja: あと、自分そっくりのエコーにも会った。ぱちんと消えた。大丈夫。
+ko: 아, 당신 얼굴을 한 에코도 만났어요. 뽁 터졌고요. 괜찮아요.
+= +story.ch6.before.askIt | caption
+en: Prismell said to ask the one who sees everything from up there.
+vi: Prismell bảo đi hỏi ai đó ở trên cao, nơi nhìn thấy hết mọi thứ.
+es: Prismell dijo: pregúntale a quien lo ve todo desde allá arriba.
+zh: Prismell说，去问那个在高处什么都看得见的家伙。
+ja: Prismellは言った。空の上から何でも見てる子に聞いて、と。
+ko: Prismell이 그랬어요. 저 위에서 다 내려다보는 이에게 물어보라고.
 == Before stage T1 · Come Down · the road in, and up
 = story.ch6.title | title
 en: Come Down
@@ -198,9 +242,9 @@ ja: おっと！手がすべった！あ、そっか！手、ないんだった�
 ko: 앗! 손이 미끄러졌네요! 아 참! 손이 없죠!
 == After stage T1 · Eleven Sorries · and who is at play in it: two Echoes, see-through, behind
 = +story.ch6.canyon.twoEchoes | Cindrake
-en: And two Echoes are playing in it. You know, the copies our tussles leave.
-vi: Có hai Echo đang nghịch trong đó. Là thứ mà mấy trận giao lưu để lại đó.
-es: Y ahí juegan dos Ecos. Ya sabes, las copias que dejan los amistosos.
+en: And two Echoes are playing in it. You know, the ones our tussles leave behind.
+vi: Có hai Echo đang nghịch trong đó. Mấy trận giao lưu hay để lại Echo mà.
+es: Y ahí juegan dos Ecos. Ya sabes, los que dejan nuestros amistosos.
 zh: 里面还有两个回响在玩。就是切磋完会留下来的那种。
 ja: しかもエコーがふたり遊んでる。ほら、手合わせのあとに残るやつ。
 ko: 게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 애들 있잖아요.
@@ -333,7 +377,7 @@ zh: 不管是哪样，我们都要上去。先得有一个热炉子。
 ja: どっちにしても、上に行こう。それには、あったかい炉がひとつ要る。
 ko: 어느 쪽이든 올라가야죠. 따뜻한 화덕 하나만 있으면 돼요.
 = +story.ch6.wall.takesFive | Pyranda
-en: A hearth takes five. There are more by the lava. I can c-carry them.
+en: A hearth takes five embers. There are more by the lava. I can c-carry them.
 vi: Một bếp cần năm tàn lửa. Gần dung nham còn nhiều. Để mình m-mang cho.
 es: Un fogón pide cinco brasas. Hay más junto a la lava. Yo las l-llevo.
 zh: 一个炉子要五颗火星。熔岩那边还有。我、我来搬。
@@ -363,12 +407,12 @@ zh: 每年，我们都把愿望折成天灯。
 ja: 毎年ね、みんなの願いごとを、折ってランタンにするんだよ。
 ko: 해마다 우리는 소원을 접어서 등을 만든단다.
 = +story.ch6.wall.carriesThemUp | Granny Maple
-en: Lumiwick carries them up, higher than any lantern can fly.
-vi: Lumiwick mang chúng lên, cao hơn mọi chiếc đèn tự bay được.
-es: Lumiwick los sube, más alto de lo que vuela cualquier farol.
-zh: Lumiwick带着它们飞上去，飞得比哪盏灯都高。
-ja: それをLumiwickが空へ運ぶの。どんなランタンよりも高くね。
-ko: 그러면 Lumiwick이 그걸 갖고 올라가지. 어떤 등보다도 높이.
+en: Lumiwick carries them up, and we hold the string till it comes back.
+vi: Lumiwick mang lên trời, còn cả làng giữ dây cho tới lúc nó về.
+es: Lumiwick los sube, y nosotros sujetamos la cuerda hasta que vuelve.
+zh: Lumiwick带它们飞上去，我们拉着绳子，等它回来。
+ja: Lumiwickが空へ運んで、帰ってくるまで、みんなでひもを持ってるの。
+ko: Lumiwick이 갖고 올라가면, 우린 돌아올 때까지 줄을 잡고 있지.
 == Before side stage S1 · A Year of Wishes · granny maple
 = story.ch6.wall.nobodyToCarry | Granny Maple
 en: Now there's a year of wishes here, and nobody to carry them up.
@@ -408,12 +452,12 @@ zh: 都好好的，一个愿望也没弄皱。谢谢你，孩子。
 ja: みんな無事だよ。しわになった願いごとは、ひとつもない。ありがとうね。
 ko: 다 무사하구나. 구겨진 소원이 하나도 없어. 고맙다, 얘야.
 = +story.ch6.wall.theOldest | Granny Maple
-en: This one's the oldest. Such small, careful letters.
-vi: Cái này lâu nhất nè. Chữ nhỏ xíu, nắn nót từng nét.
-es: Este es el más viejo. Qué letras tan chiquitas, tan cuidadas.
-zh: 这一盏最旧了。字写得小小的，一笔一画。
-ja: これがいちばん古いね。小さな字で、ていねいに書いてある。
-ko: 이게 제일 오래된 거란다. 글씨가 조그맣고 또박또박하지.
+en: This one's years old. Somebody never let me send it up.
+vi: Cái này để nhiều năm rồi. Có người không chịu cho bà gửi lên.
+es: Este lleva años aquí. Alguien nunca me dejó mandarlo.
+zh: 这一盏放了好多年了。有人一直不让我送上去。
+ja: これは、もう何年も前のだよ。飛ばさないでって言う子がいてね。
+ko: 이건 몇 해나 묵은 거란다. 누가 한사코 못 올리게 했거든.
 = +story.ch6.wall.notTelling | Granny Maple
 en: I know whose it is. I'm not telling.
 vi: Bà biết là của ai. Mà bà không nói đâu.
@@ -607,6 +651,14 @@ es: Se sentaba con los niños del pueblo y nos contaba cómo es el mundo.
 zh: 它跟我们这些小孩坐在一起，给我们讲世界是什么样子。
 ja: 小さかったわたしたちの隣に座って、世界の話をしてくれたの。
 ko: 꼬마였던 우리 옆에 앉아서 세상 얘기를 들려줬어요.
+== Before stage T5 · The Old Fire Ring · The string: how they kept hold of it
+= +story.ch6.steps.heldTheString | Pyranda
+en: Then it carried our wishes up, and we all held the string.
+vi: Rồi Lumiwick mang điều ước của tụi mình lên, còn cả làng cùng giữ dây.
+es: Luego subía nuestros deseos, y entre todos sujetábamos la cuerda.
+zh: 然后它带着我们的愿望飞上去，大家一起拉着绳子。
+ja: そのあと願いを空へ運んでくれて、みんなで、ひもを持ってたの。
+ko: 그다음엔 소원을 갖고 올라갔고, 우린 다 같이 줄을 잡았어요.
 == Before stage T5 · The Old Fire Ring · What didn't happen this year
 = +story.ch6.steps.itJustDidnt | Cindrake
 en: This year it just… didn't.
@@ -686,7 +738,7 @@ ja: 昨日より、9秒も多いよ。
 ko: 어제보다 아홉이나 많죠.
 == After stage T5 · Nine Seconds · The stair is open; somebody big stands across it
 = +story.ch6.steps.greatHair | Cindrake
-en: Stair's open! …Who's that blocking it? Great hair.
+en: Stairs are open! …Who's that blocking them? Great hair.
 vi: Cầu thang mở rồi! …Ai chắn ngay đó vậy? Tóc đẹp ghê.
 es: ¡La escalera está libre! …¿Quién la está tapando? Qué buen pelo.
 zh: 台阶通了！……谁挡在那儿？发型真不错。
@@ -723,7 +775,7 @@ zh: 那种笑声
 ja: あの笑い声
 ko: 그 웃음
 = story.ch6.steps.properTussle | Cindrake
-en: Finally. A proper tussle. And I only got to watch.
+en: Finally. A real tussle. And I only got to watch.
 vi: Cuối cùng cũng có một trận giao lưu ra trò. Mà mình chỉ được đứng xem.
 es: Por fin, un amistoso de verdad. Y a mí solo me tocó mirar.
 zh: 总算有一场像样的切磋了。可我只能在旁边看。
@@ -951,7 +1003,7 @@ en: Its heart's wide open. One hit and I win.
 vi: Tim Lumiwick lộ ra rồi. Đánh một cú nữa là mình thắng.
 es: Tiene el corazón al descubierto. Un golpe y gano.
 zh: 它现在一点防备都没有。再来一下，我就赢了。
-ja: 心臓ががら空きだ。あと一発で、オレの勝ち。
+ja: 心臓が丸見えだ。あと一発で、オレの勝ち。
 ko: 심장이 다 드러났어요. 한 방이면 제가 이겨요.
 == After stage T8 · Hold the String · It looks again, and lets the fight go
 = +story.ch6.landing.itsShaking | Cindrake
@@ -1049,7 +1101,7 @@ ko: 안 알려 줘요. Mystowl도 말 안 할걸요.
 en: Then we'll find it ourselves. And we WILL snuff it!
 vi: Vậy thì tụi mình tự tìm. Rồi tụi mình SẼ dập tắt nó!
 es: Entonces la buscamos por nuestra cuenta. ¡Y SÍ la vamos a apagar!
-zh: 那我们自己去找。而且，一定把它弄灭！
+zh: 那我们自己去找。一定要把它弄灭！
 ja: なら、自分たちで見つける。そして、ぜったい消してやる！
 ko: 그럼 우리가 직접 찾을게요. 그리고 꼭 꺼 버릴 거예요!
 = +story.ch6.landing.moreString | Cindrake
@@ -1077,10 +1129,10 @@ ko: 그러니까 이건 그쪽한테만 말할게요.
 = story.ch6.landing.whereYouStarted | Lumiwick
 en: …Under where you started.
 vi: …Ngay bên dưới nơi ngươi bắt đầu chuyến đi.
-es: …Debajo de donde empezaste.
-zh: ……就在你出发的地方，下面。
-ja: …きみが旅を始めた場所の、下。
-ko: …그쪽이 처음 출발한 곳, 그 아래예요.
+es: …Justo debajo de donde empezaste.
+zh: ……就在你出发的地方，正下方。
+ja: …きみが旅を始めた場所の、すぐ下。
+ko: …그쪽이 처음 출발한 곳, 바로 그 아래예요.
 == After stage T8 · Back On · Every window lit. The soup joke lands last
 = story.ch6.festival.title | title
 en: Back On
@@ -1150,12 +1202,12 @@ ja: …今日は、聞かなくてもわかった！
 ko: …이번엔 안 물어봐도 알겠어요!
 == After stage T8 · Back On · The lanterns leave the ground; one is older, and small
 = +story.ch6.festival.thatOnesMine | Pyranda
-en: That one's mine! From when I was little. “Wish I was brave.”
-vi: Cái đó của mình! Từ hồi còn nhỏ. “Ước gì mình gan dạ.”
-es: ¡Ese es mío! De cuando era pequeñez. “Ojalá tuviera valor”.
-zh: 那盏是我的！我小时候写的。“希望我能勇敢。”
-ja: あれ、わたしの！小さいころの。「勇気が出せますように」って。
-ko: 저거 제 거예요! 어릴 때 쓴 거. “용감해지고 싶어요.”
+en: That one's mine! I was too scared to send it. “Wish I was brave.”
+vi: Cái đó của mình! Hồi đó mình sợ, không dám gửi. “Ước gì mình gan dạ.”
+es: ¡Ese es mío! Me daba miedo mandarlo. “Ojalá tuviera valor”.
+zh: 那盏是我的！那时候我不敢送上去。“希望我能勇敢。”
+ja: あれ、わたしの！怖くて、飛ばせなかったの。「勇気が出せますように」って。
+ko: 저거 제 거예요! 무서워서 못 올렸어요. “용감해지고 싶어요.”
 == After stage T8 · Back On · It lets its wish go
 = +story.ch6.festival.wantItBack | Cindrake
 en: Want it back?
@@ -1187,12 +1239,12 @@ zh: 一直飞到最高处
 ja: 空のてっぺんまで
 ko: 하늘 끝까지
 = story.ch6.festival.rideHome | caption
-en: That year, Lumiwick carried the wishes up itself. All the way up.
-vi: Năm đó, chính Lumiwick mang mọi điều ước lên. Lên tới tận trời.
-es: Ese año, fue Lumiwick quien subió los deseos. Hasta lo más alto.
-zh: 那一年，Lumiwick亲自把愿望送上了天。一直送到最高处。
-ja: その年の願いは、Lumiwickが自分で運んだ。空のてっぺんまで。
-ko: 그해 소원은 Lumiwick이 직접 가지고 올라갔어요. 하늘 끝까지.
+en: Then Lumiwick carried every wish up. All the way up.
+vi: Rồi Lumiwick mang mọi điều ước lên. Lên tới tận trời.
+es: Y Lumiwick subió todos los deseos. Hasta lo más alto.
+zh: 然后，Lumiwick带着所有的愿望飞了上去。一直飞到最高处。
+ja: それからLumiwickは、みんなの願いを運んだ。空のてっぺんまで。
+ko: 그리고 Lumiwick은 모든 소원을 갖고 올라갔어요. 하늘 끝까지.
 == After stage T8 · All the Way Up · level with Pyranda, half as loud
 = +story.ch6.festival.goingToFindIt | Lumiwick
 en: Cindrake and the others are going to find the wrong note, you know.

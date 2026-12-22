@@ -3,6 +3,22 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _(new)_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
+| caption | _(new)_ | 五人は、元の音に戻った。 | _(new)_ | 키퍼 다섯이 자기 음을 찾았어요. |
+| caption | _(new)_ | どこかに、まちがった音が隠れている。みんなで追っている。 | _(new)_ | 어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요. |
+
+### Opening · Previously, page 2
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| caption | 前回：Prismellが灰色を見せた。そして自分に会って、ぱちん。 | 前回：まちがった音が、Prismellの光から逃げた。行き先を見たのは誰？ | 지난 이야기: Prismell이 회색을 보여 줬어요. 그리고 나를 만났는데, 뽁. | 지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누가 봤을까요? |
+| caption | _(new)_ | あと、自分そっくりのエコーにも会った。ぱちんと消えた。大丈夫。 | _(new)_ | 아, 당신 얼굴을 한 에코도 만났어요. 뽁 터졌고요. 괜찮아요. |
+| caption | _(new)_ | Prismellは言った。空の上から何でも見てる子に聞いて、と。 | _(new)_ | Prismell이 그랬어요. 저 위에서 다 내려다보는 이에게 물어보라고. |
+
 ### Before stage T1 · Come Down · the road in, and up
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
@@ -180,7 +196,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _same_ | 一年ぶんの願い | _same_ | 일 년 치 소원 |
 | Granny Maple | _(new)_ | 毎年ね、みんなの願いごとを、折ってランタンにするんだよ。 | _(new)_ | 해마다 우리는 소원을 접어서 등을 만든단다. |
-| Granny Maple | _(new)_ | それをLumiwickが空へ運ぶの。どんなランタンよりも高くね。 | _(new)_ | 그러면 Lumiwick이 그걸 갖고 올라가지. 어떤 등보다도 높이. |
+| Granny Maple | _(new)_ | Lumiwickが空へ運んで、帰ってくるまで、みんなでひもを持ってるの。 | _(new)_ | Lumiwick이 갖고 올라가면, 우린 돌아올 때까지 줄을 잡고 있지. |
 
 ### Before side stage S1 · A Year of Wishes · granny maple
 
@@ -201,7 +217,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _(new)_ | しわひとつない | _(new)_ | 구김 하나 없이 |
 | Granny Maple | _(new)_ | みんな無事だよ。しわになった願いごとは、ひとつもない。ありがとうね。 | _(new)_ | 다 무사하구나. 구겨진 소원이 하나도 없어. 고맙다, 얘야. |
-| Granny Maple | _(new)_ | これがいちばん古いね。小さな字で、ていねいに書いてある。 | _(new)_ | 이게 제일 오래된 거란다. 글씨가 조그맣고 또박또박하지. |
+| Granny Maple | _(new)_ | これは、もう何年も前のだよ。飛ばさないでって言う子がいてね。 | _(new)_ | 이건 몇 해나 묵은 거란다. 누가 한사코 못 올리게 했거든. |
 | Granny Maple | _(new)_ | 誰のかは知ってるよ。でも、ないしょ。 | _(new)_ | 누구 건지 난 알지. 하지만 말 안 할 거란다. |
 
 ### After stage T4 · Tail-Carry · first hearth
@@ -283,6 +299,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _(new)_ | 古い火の輪 | _(new)_ | 옛 모닥불 터 |
 | Pyranda | _(new)_ | お祭りの火は、ここで灯すの。Lumiwickは、いつも下りてきてくれた。 | _(new)_ | 축제 불은 여기서 피워요. 그때마다 Lumiwick이 꼭 내려왔어요. |
 | Pyranda | _(new)_ | 小さかったわたしたちの隣に座って、世界の話をしてくれたの。 | _(new)_ | 꼬마였던 우리 옆에 앉아서 세상 얘기를 들려줬어요. |
+
+### Before stage T5 · The Old Fire Ring · The string: how they kept hold of it
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| Pyranda | _(new)_ | そのあと願いを空へ運んでくれて、みんなで、ひもを持ってたの。 | _(new)_ | 그다음엔 소원을 갖고 올라갔고, 우린 다 같이 줄을 잡았어요. |
 
 ### Before stage T5 · The Old Fire Ring · What didn't happen this year
 
@@ -448,7 +470,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _(new)_ | 心臓ががら空きだ。あと一発で、オレの勝ち。 | _(new)_ | 심장이 다 드러났어요. 한 방이면 제가 이겨요. |
+| Cindrake | _(new)_ | 心臓が丸見えだ。あと一発で、オレの勝ち。 | _(new)_ | 심장이 다 드러났어요. 한 방이면 제가 이겨요. |
 
 ### After stage T8 · Hold the String · It looks again, and lets the fight go
 
@@ -510,7 +532,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Lumiwick | _(new)_ | きみは一度も「消す」って言わなかった。ちゃんと気づいてたよ。 | _(new)_ | 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요. |
 | Lumiwick | _(new)_ | だから、これはきみにだけ教える。 | _(new)_ | 그러니까 이건 그쪽한테만 말할게요. |
-| Lumiwick | …きみが旅をはじめた場所の、下。 | …きみが旅を始めた場所の、下。 | …당신이 출발한 곳, 그 아래요. | …그쪽이 처음 출발한 곳, 그 아래예요. |
+| Lumiwick | …きみが旅をはじめた場所の、下。 | …きみが旅を始めた場所の、すぐ下。 | …당신이 출발한 곳, 그 아래요. | …그쪽이 처음 출발한 곳, 바로 그 아래예요. |
 
 ### After stage T8 · Back On · Every window lit. The soup joke lands last
 
@@ -545,7 +567,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Pyranda | _(new)_ | あれ、わたしの！小さいころの。「勇気が出せますように」って。 | _(new)_ | 저거 제 거예요! 어릴 때 쓴 거. “용감해지고 싶어요.” |
+| Pyranda | _(new)_ | あれ、わたしの！怖くて、飛ばせなかったの。「勇気が出せますように」って。 | _(new)_ | 저거 제 거예요! 무서워서 못 올렸어요. “용감해지고 싶어요.” |
 
 ### After stage T8 · Back On · It lets its wish go
 
@@ -560,7 +582,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | lettering | ラ～ | ラ〜 | _same_ | 라~ |
 | title | _(new)_ | 空のてっぺんまで | _(new)_ | 하늘 끝까지 |
-| caption | その年の願いごとは、お迎えつきで空へのぼった。 | その年の願いは、Lumiwickが自分で運んだ。空のてっぺんまで。 | 그해 소원들은 전용차를 타고 하늘로 올라갔어요. | 그해 소원은 Lumiwick이 직접 가지고 올라갔어요. 하늘 끝까지. |
+| caption | その年の願いごとは、お迎えつきで空へのぼった。 | それからLumiwickは、みんなの願いを運んだ。空のてっぺんまで。 | 그해 소원들은 전용차를 타고 하늘로 올라갔어요. | 그리고 Lumiwick은 모든 소원을 갖고 올라갔어요. 하늘 끝까지. |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 

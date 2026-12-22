@@ -26,7 +26,7 @@ ko: 지난 이야기: 바닷물이 돌아왔어요. 옛날에 한 정원사가 �
 = +story.ch3.before.rowed | caption
 en: The gardens across the water went dark. You rowed over to find the gardener.
 vi: Khu vườn bên kia bờ tối sầm lại. Bạn chèo thuyền qua tìm người làm vườn.
-es: Los jardines de enfrente quedaron a oscuras. Remaste a buscar al jardinero.
+es: Los jardines de enfrente quedaron a oscuras. Cruzaste a buscar al jardinero.
 zh: 对岸的花园暗了下来。你划船过去，找那位园丁。
 ja: 向こう岸のガーデンが暗くなった。庭師を探しに、舟をこぎ出した。
 ko: 물 건너 정원이 깜깜해졌어요. 정원사를 찾으러 노를 저어 갔어요.

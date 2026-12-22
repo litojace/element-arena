@@ -39,7 +39,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _(new)_ | Auralynxだよ。寝てない、瞑想中。瞑想って、思ったよりうるさいんだよ。 | _(new)_ | 저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 생각보다 시끄러워요. |
 | Auralynx | _same_ | Snoozakuがあくびした。みんなの悪い夢を、ずっと食べてるんだ。 | _same_ | Snoozaku가 하품했어요. 모두의 악몽을 먹고 있거든요. |
 | Auralynx | 「ひびき」がずれてから、悪夢だらけ。満腹で起きられない。 | ひびきがずれてから、悪い夢だらけ。おなかいっぱいで起きられないの。 | 울림이 어긋난 뒤로 악몽이 너무 많아요. 배불러서 못 일어나요. | 울림이 어긋난 뒤로 악몽이 너무 많아요. 너무 배불러서 못 일어나요. |
-| Auralynx | _(new)_ | ここのキーパーだよ。あの子が起きるまで、みんなすぐ寝ちゃう。起こしてきて。 | _(new)_ | 우리 키퍼예요. 걔가 깰 때까진 다들 금방 잠들어요. 가서 깨워 줘요. |
+| Auralynx | _(new)_ | ここのキーパーだよ。あの子が起きるまで、みんなすぐ寝ちゃう。起こしてきて。 | _(new)_ | 우리 키퍼예요. 걔가 자는 동안엔 다들 자꾸 잠들어요. 가서 깨워 줘요. |
 | Auralynx | 「ひびき」は、最後のひとことが抜けた文みたいに聞こえる。 | ひびきは、最後のひとことが抜けた文みたいに聞こえる。 | _same_ | 울림이 꼭 마지막 단어가 빠진 문장처럼 들려요. |
 
 ### Opening · catch me
@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | おもち、持ってくね！ | _same_ | 떡은 제가 들고 갈게요! |
 | your reply | _same_ | 先頭はまかせて。 | _same_ | 제가 앞장설게요. |
 | your reply | _same_ | なんで自分が？ | _same_ | 왜 저예요? |
-| Mystowl | _(new)_ | ネタバレなしだと、迷子になる。Astrabunは、まっすぐ歩けないし。 | _(new)_ | 미리 못 보면 저는 길을 잃어요. Astrabun은 똑바로 못 걷고요. |
+| Mystowl | _(new)_ | わたしは、先が見えないと迷子になる。Astrabunは、まっすぐ歩けないし。 | _(new)_ | 미리 못 보면 저는 길을 잃어요. Astrabun은 똑바로 못 걷고요. |
 | Mystowl | _(new)_ | きみは、ただ進みつづける。くやしいけど、完璧だよ。 | _(new)_ | 그쪽은 그냥 계속 가잖아요. 얄미워요. 완벽해요. |
 
 ### After stage T8 · Anyone Else Hungry?
@@ -256,7 +256,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | 何ひとつ狂ったことのない、わが家の広場で、噴水が一拍とばした。 | いつも何ごともないプラザで、噴水が一拍とばした。 | 아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요. | 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
+| caption | 何ひとつ狂ったことのない、わが家の広場で、噴水が一拍とばした。 | いつもは平和なプラザで、噴水が一拍とばした。 | 아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요. | 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요. |
 | caption | _same_ | 第5章 · 主役オーラ全開 · 近日公開 | _same_ | 5장 · 주인공은 나야 나 · 곧 공개 |
 
 ### The Keeper fight (stage T8), read while dodging

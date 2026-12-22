@@ -166,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Astrabun | _same_ | Mình mang mochi theo! |
 | your reply | _same_ | Để mình dẫn. |
 | your reply | _same_ | Sao lại là mình? |
-| Mystowl | _(new)_ | Không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng. |
+| Mystowl | _(new)_ | Chỗ nào không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng. |
 | Mystowl | _(new)_ | Còn bạn thì cứ thế mà đi tới. Phiền ghê. Mà vậy mới hay. |
 
 ### After stage T8 · Anyone Else Hungry?

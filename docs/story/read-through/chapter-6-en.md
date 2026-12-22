@@ -3,6 +3,22 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _(new)_ | Seven Keepers hold the Hum, the song under everything. |
+| caption | _(new)_ | Five are back in tune. |
+| caption | _(new)_ | Somewhere, a wrong note is hiding. Everyone is hunting it. |
+
+### Opening · Previously, page 2
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| caption | _same_ | Last time: the wrong note hid from Prismell's light. Who saw where it went? |
+| caption | _(new)_ | Also, you met an Echo with your face. It popped. It's fine. |
+| caption | _(new)_ | Prismell said to ask the one who sees everything from up there. |
+
 ### Before stage T1 · Come Down · the road in, and up
 
 | Who | English, today | English, new |
@@ -103,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | And two Echoes are playing in it. You know, the copies our tussles leave. |
+| Cindrake | _(new)_ | And two Echoes are playing in it. You know, the ones our tussles leave behind. |
 | Cindrake | _(new)_ | Help me clear them out. Then I'm yelling at the sky. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -166,7 +182,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Cindrake | _(new)_ | Either way, we're going up. We just need a warm hearth. |
-| Pyranda | _(new)_ | A hearth takes five. There are more by the lava. I can c-carry them. |
+| Pyranda | _(new)_ | A hearth takes five embers. There are more by the lava. I can c-carry them. |
 
 ### After stage T2 · One Small Light · and two who want them too
 
@@ -180,7 +196,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | A Year of Wishes |
 | Granny Maple | _(new)_ | Every year, we fold our wishes into lanterns. |
-| Granny Maple | _(new)_ | Lumiwick carries them up, higher than any lantern can fly. |
+| Granny Maple | _(new)_ | Lumiwick carries them up, and we hold the string till it comes back. |
 
 ### Before side stage S1 · A Year of Wishes · granny maple
 
@@ -201,7 +217,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _(new)_ | Not One Crease |
 | Granny Maple | _(new)_ | All safe. Not one wish creased. Thank you, dear. |
-| Granny Maple | _(new)_ | This one's the oldest. Such small, careful letters. |
+| Granny Maple | _(new)_ | This one's years old. Somebody never let me send it up. |
 | Granny Maple | _(new)_ | I know whose it is. I'm not telling. |
 
 ### After stage T4 · Tail-Carry · first hearth
@@ -284,6 +300,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Pyranda | _(new)_ | We light the festival fire here. Lumiwick always came down for it. |
 | Pyranda | _(new)_ | It sat with us kids and told us what the world looks like. |
 
+### Before stage T5 · The Old Fire Ring · The string: how they kept hold of it
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| Pyranda | _(new)_ | Then it carried our wishes up, and we all held the string. |
+
 ### Before stage T5 · The Old Fire Ring · What didn't happen this year
 
 | Who | English, today | English, new |
@@ -333,7 +355,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Stair's open! …Who's that blocking it? Great hair. |
+| Cindrake | _(new)_ | Stairs are open! …Who's that blocking them? Great hair. |
 | Pyranda | _(new)_ | Cindrake. That's your Echo. |
 | Pyranda | _(new)_ | It stood under Lumiwick too long. It's got the dive. |
 
@@ -348,7 +370,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | title | _same_ | That Laugh |
-| Cindrake | _same_ | Finally. A proper tussle. And I only got to watch. |
+| Cindrake | _same_ | Finally. A real tussle. And I only got to watch. |
 | Cindrake | _same_ | …I look really good, huh? |
 
 ### After stage T7 · That Laugh · then on Pyranda, looking up at the small light
@@ -545,7 +567,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | That one's mine! From when I was little. “Wish I was brave.” |
+| Pyranda | _(new)_ | That one's mine! I was too scared to send it. “Wish I was brave.” |
 
 ### After stage T8 · Back On · It lets its wish go
 
@@ -560,7 +582,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | lettering | _same_ | LA~ |
 | title | _(new)_ | All the Way Up |
-| caption | _same_ | That year, Lumiwick carried the wishes up itself. All the way up. |
+| caption | _same_ | Then Lumiwick carried every wish up. All the way up. |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 

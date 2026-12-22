@@ -3,6 +3,22 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | _(new)_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _(new)_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
+| caption | _(new)_ | Cinco Guardianes ya volvieron a afinar. | _(new)_ | 五只守音兽已经找回了音。 |
+| caption | _(new)_ | En algún lugar se esconde una nota equivocada. Todos la andan cazando. | _(new)_ | 有个错音躲在某个地方。大家都在追它。 |
+
+### Opening · Previously, page 2
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| caption | La vez pasada: Prismell mostró su gris. Luego te viste a ti, y ¡plop! | La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue? | 上回：Prismell露出了灰色。然后你遇见了你自己，啵的一声。 | 上回：错音躲开了Prismell的光。谁看见它去哪儿了？ |
+| caption | _(new)_ | Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada. | _(new)_ | 对了，你还遇见一个跟你长得一样的回响。它“啵”地没了。没事的。 |
+| caption | _(new)_ | Prismell dijo: pregúntale a quien lo ve todo desde allá arriba. | _(new)_ | Prismell说，去问那个在高处什么都看得见的家伙。 |
+
 ### Before stage T1 · Come Down · the road in, and up
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
@@ -103,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _(new)_ | Y ahí juegan dos Ecos. Ya sabes, las copias que dejan los amistosos. | _(new)_ | 里面还有两个回响在玩。就是切磋完会留下来的那种。 |
+| Cindrake | _(new)_ | Y ahí juegan dos Ecos. Ya sabes, los que dejan nuestros amistosos. | _(new)_ | 里面还有两个回响在玩。就是切磋完会留下来的那种。 |
 | Cindrake | _(new)_ | Ayúdame a sacarlos. Después le voy a gritar al cielo. | _(new)_ | 帮我把它们赶走。然后我要冲着天空大吼。 |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -180,7 +196,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _same_ | Un año de deseos | _same_ | 一整年的愿望 |
 | Granny Maple | _(new)_ | Cada año doblamos nuestros deseos y los volvemos faroles. | _(new)_ | 每年，我们都把愿望折成天灯。 |
-| Granny Maple | _(new)_ | Lumiwick los sube, más alto de lo que vuela cualquier farol. | _(new)_ | Lumiwick带着它们飞上去，飞得比哪盏灯都高。 |
+| Granny Maple | _(new)_ | Lumiwick los sube, y nosotros sujetamos la cuerda hasta que vuelve. | _(new)_ | Lumiwick带它们飞上去，我们拉着绳子，等它回来。 |
 
 ### Before side stage S1 · A Year of Wishes · granny maple
 
@@ -201,7 +217,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _(new)_ | Ni una arruga | _(new)_ | 一点都没皱 |
 | Granny Maple | _(new)_ | Todos a salvo. Ni un deseo arrugado. Gracias, mi vida. | _(new)_ | 都好好的，一个愿望也没弄皱。谢谢你，孩子。 |
-| Granny Maple | _(new)_ | Este es el más viejo. Qué letras tan chiquitas, tan cuidadas. | _(new)_ | 这一盏最旧了。字写得小小的，一笔一画。 |
+| Granny Maple | _(new)_ | Este lleva años aquí. Alguien nunca me dejó mandarlo. | _(new)_ | 这一盏放了好多年了。有人一直不让我送上去。 |
 | Granny Maple | _(new)_ | Yo sé de quién es. Pero no lo voy a decir. | _(new)_ | 我知道是谁的。我可不说。 |
 
 ### After stage T4 · Tail-Carry · first hearth
@@ -283,6 +299,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _(new)_ | El viejo círculo de fuego | _(new)_ | 旧火圈 |
 | Pyranda | _(new)_ | Aquí prendemos el fuego del festival. Lumiwick siempre bajaba a verlo. | _(new)_ | 庆典的篝火就是在这儿点的。Lumiwick每次都会下来。 |
 | Pyranda | _(new)_ | Se sentaba con los niños del pueblo y nos contaba cómo es el mundo. | _(new)_ | 它跟我们这些小孩坐在一起，给我们讲世界是什么样子。 |
+
+### Before stage T5 · The Old Fire Ring · The string: how they kept hold of it
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| Pyranda | _(new)_ | Luego subía nuestros deseos, y entre todos sujetábamos la cuerda. | _(new)_ | 然后它带着我们的愿望飞上去，大家一起拉着绳子。 |
 
 ### Before stage T5 · The Old Fire Ring · What didn't happen this year
 
@@ -501,7 +523,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _(new)_ | Entonces la buscamos por nuestra cuenta. ¡Y SÍ la vamos a apagar! | _(new)_ | 那我们自己去找。而且，一定把它弄灭！ |
+| Cindrake | _(new)_ | Entonces la buscamos por nuestra cuenta. ¡Y SÍ la vamos a apagar! | _(new)_ | 那我们自己去找。一定要把它弄灭！ |
 | Cindrake | _(new)_ | …Después de conseguir más cuerda. | _(new)_ | ……先等我再去找点绳子。 |
 
 ### After stage T8 · Hold the String · to you alone
@@ -510,7 +532,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Lumiwick | _(new)_ | Tú nunca dijiste que la apagarías. Me di cuenta. | _(new)_ | 你从来没说过要把它弄灭。我都听着呢。 |
 | Lumiwick | _(new)_ | Así que esto es solo para ti. | _(new)_ | 所以，这个只告诉你。 |
-| Lumiwick | _same_ | …Debajo de donde empezaste. | ……在你出发的地方，下面。 | ……就在你出发的地方，下面。 |
+| Lumiwick | …Debajo de donde empezaste. | …Justo debajo de donde empezaste. | ……在你出发的地方，下面。 | ……就在你出发的地方，正下方。 |
 
 ### After stage T8 · Back On · Every window lit. The soup joke lands last
 
@@ -545,7 +567,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Pyranda | _(new)_ | ¡Ese es mío! De cuando era pequeñez. “Ojalá tuviera valor”. | _(new)_ | 那盏是我的！我小时候写的。“希望我能勇敢。” |
+| Pyranda | _(new)_ | ¡Ese es mío! Me daba miedo mandarlo. “Ojalá tuviera valor”. | _(new)_ | 那盏是我的！那时候我不敢送上去。“希望我能勇敢。” |
 
 ### After stage T8 · Back On · It lets its wish go
 
@@ -560,7 +582,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | lettering | _same_ | LA~ | LA~ | 拉~ |
 | title | _(new)_ | Hasta lo más alto | _(new)_ | 一直飞到最高处 |
-| caption | Ese año, los deseos subieron con transporte incluido. | Ese año, fue Lumiwick quien subió los deseos. Hasta lo más alto. | 那一年，愿望们坐着专车飞上了天。 | 那一年，Lumiwick亲自把愿望送上了天。一直送到最高处。 |
+| caption | Ese año, los deseos subieron con transporte incluido. | Y Lumiwick subió todos los deseos. Hasta lo más alto. | 那一年，愿望们坐着专车飞上了天。 | 然后，Lumiwick带着所有的愿望飞了上去。一直飞到最高处。 |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 

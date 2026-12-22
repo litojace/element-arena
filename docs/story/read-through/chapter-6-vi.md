@@ -3,6 +3,22 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Opening · Previously, page 1
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | _(new)_ | Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ. |
+| caption | _(new)_ | Năm Thú Giữ Nốt đã đúng nốt trở lại. |
+| caption | _(new)_ | Có một nốt sai đang trốn ở đâu đó. Ai cũng đang đi săn nó. |
+
+### Opening · Previously, page 2
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| caption | Lần trước: Prismell khoe màu xám. Rồi bạn gặp chính bạn, cái bụp. | Lần trước: nốt sai trốn khỏi ánh sáng của Prismell. Ai thấy nó chạy đi đâu? |
+| caption | _(new)_ | À, bạn còn gặp một Echo có gương mặt y hệt bạn. Nó nổ bụp rồi. Không sao đâu. |
+| caption | _(new)_ | Prismell bảo đi hỏi ai đó ở trên cao, nơi nhìn thấy hết mọi thứ. |
+
 ### Before stage T1 · Come Down · the road in, and up
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
@@ -103,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Có hai Echo đang nghịch trong đó. Là thứ mà mấy trận giao lưu để lại đó. |
+| Cindrake | _(new)_ | Có hai Echo đang nghịch trong đó. Mấy trận giao lưu hay để lại Echo mà. |
 | Cindrake | _(new)_ | Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
@@ -180,7 +196,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Điều Ước Cả Năm |
 | Granny Maple | _(new)_ | Năm nào cả làng cũng gấp điều ước của mình vào đèn trời. |
-| Granny Maple | _(new)_ | Lumiwick mang chúng lên, cao hơn mọi chiếc đèn tự bay được. |
+| Granny Maple | _(new)_ | Lumiwick mang lên trời, còn cả làng giữ dây cho tới lúc nó về. |
 
 ### Before side stage S1 · A Year of Wishes · granny maple
 
@@ -201,7 +217,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _(new)_ | Không Một Nếp Nhăn |
 | Granny Maple | _(new)_ | An toàn hết rồi. Không điều ước nào bị nhăn. Cảm ơn con. |
-| Granny Maple | _(new)_ | Cái này lâu nhất nè. Chữ nhỏ xíu, nắn nót từng nét. |
+| Granny Maple | _(new)_ | Cái này để nhiều năm rồi. Có người không chịu cho bà gửi lên. |
 | Granny Maple | _(new)_ | Bà biết là của ai. Mà bà không nói đâu. |
 
 ### After stage T4 · Tail-Carry · first hearth
@@ -283,6 +299,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _(new)_ | Vòng Lửa Cũ |
 | Pyranda | _(new)_ | Lửa lễ hội được đốt ở đây. Lần nào Lumiwick cũng xuống xem. |
 | Pyranda | _(new)_ | Lumiwick ngồi với đám con nít tụi mình, kể thế giới trông ra sao. |
+
+### Before stage T5 · The Old Fire Ring · The string: how they kept hold of it
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| Pyranda | _(new)_ | Rồi Lumiwick mang điều ước của tụi mình lên, còn cả làng cùng giữ dây. |
 
 ### Before stage T5 · The Old Fire Ring · What didn't happen this year
 
@@ -545,7 +567,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | Cái đó của mình! Từ hồi còn nhỏ. “Ước gì mình gan dạ.” |
+| Pyranda | _(new)_ | Cái đó của mình! Hồi đó mình sợ, không dám gửi. “Ước gì mình gan dạ.” |
 
 ### After stage T8 · Back On · It lets its wish go
 
@@ -560,7 +582,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | lettering | _same_ | LA~ |
 | title | _(new)_ | Lên Tới Tận Trời |
-| caption | Năm đó, điều ước bay lên trời mà có xe đưa rước hẳn hoi. | Năm đó, chính Lumiwick mang mọi điều ước lên. Lên tới tận trời. |
+| caption | Năm đó, điều ước bay lên trời mà có xe đưa rước hẳn hoi. | Rồi Lumiwick mang mọi điều ước lên. Lên tới tận trời. |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 

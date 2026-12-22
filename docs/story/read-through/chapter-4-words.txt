@@ -95,7 +95,7 @@ vi: Đó là Thú Giữ Nốt ở đây. Bạn ấy còn ngủ thì ai cũng ng�
 es: Es nuestro Guardián. Mientras duerma, el sueño nos gana. Ve a despertarlo.
 zh: 它是我们的守音兽。它不醒，谁都清醒不了多久。上去叫醒它吧。
 ja: ここのキーパーだよ。あの子が起きるまで、みんなすぐ寝ちゃう。起こしてきて。
-ko: 우리 키퍼예요. 걔가 깰 때까진 다들 금방 잠들어요. 가서 깨워 줘요.
+ko: 우리 키퍼예요. 걔가 자는 동안엔 다들 자꾸 잠들어요. 가서 깨워 줘요.
 = story.ch4.opening.lastWord | Auralynx
 en: The Hum sounds like a sentence missing its last word.
 vi: Tiếng Ngân nghe như một câu nói bị thiếu chữ cuối.
@@ -504,10 +504,10 @@ ja: なんで自分が？
 ko: 왜 저예요?
 = +story.ch4.nest.spoilTheEnding | Mystowl
 en: I'm lost without spoilers. And Astrabun can't walk in a straight line.
-vi: Không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng.
+vi: Chỗ nào không thấy trước là mình lạc ngay. Còn Astrabun đâu biết đi thẳng.
 es: Sin saber el final, me pierdo. Y Astrabun no sabe caminar derecho.
 zh: 看不到剧透，我就会迷路。Astrabun呢，又走不了直线。
-ja: ネタバレなしだと、迷子になる。Astrabunは、まっすぐ歩けないし。
+ja: わたしは、先が見えないと迷子になる。Astrabunは、まっすぐ歩けないし。
 ko: 미리 못 보면 저는 길을 잃어요. Astrabun은 똑바로 못 걷고요.
 = +story.ch4.nest.keepGoing | Mystowl
 en: You just keep going. It's annoying. It's perfect.
@@ -763,7 +763,7 @@ en: Back at the Plaza, where nothing ever goes wrong, the fountain missed a beat
 vi: Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp.
 es: Y en la Plaza, donde nunca falla nada, la fuente perdió un compás.
 zh: 而在广场，那个从不出岔子的地方，喷泉漏了一拍。
-ja: いつも何ごともないプラザで、噴水が一拍とばした。
+ja: いつもは平和なプラザで、噴水が一拍とばした。
 ko: 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.
 = story.ch4.evening.next | caption
 en: Chapter 5 · Main Character · Coming soon
