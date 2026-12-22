@@ -3,7 +3,11 @@
  * A skill's first and last moment come from the snapshots alone, not from
  * the game's own reading of them (skill-tracker.ts).
  */
-import { RULES, type WireSnapshot } from "../../packages/shared/src/index";
+import {
+  CHARACTERS,
+  RULES,
+  type WireSnapshot,
+} from "../../packages/shared/src/index";
 import { kitOf } from "../../apps/client/src/skill-audio/skill-audio";
 import type { Started } from "./offline-game";
 
@@ -27,6 +31,20 @@ interface Stretch {
   from: number;
   /** The first snapshot without it. */
   to: number;
+}
+/** Which of your slots holds what in the snapshot (as the server set it). */
+function heldSlots(snapshot: WireSnapshot): Partial<Record<string, number>> {
+  const me = snapshot.players.find((p) => p.id === "me")!;
+  const kinds = CHARACTERS[me.character].skills.map((a) => a.kind);
+  const clamped = snapshot.players.some((p) =>
+    p.statuses.some((s) => s.kind === "clamp" && s.by === "me"),
+  );
+  return {
+    breath: me.channel?.skill,
+    link: me.tether?.skill,
+    double: me.clone ? kinds.indexOf("clone") : undefined,
+    clamp: clamped ? kinds.indexOf("clamp") : undefined,
+  };
 }
 /** When each of your skills with a bed was there, in the snapshots. */
 export function bedStretches(snaps: WireSnapshot[]): Stretch[] {
@@ -60,6 +78,10 @@ export function bedStretches(snaps: WireSnapshot[]): Stretch[] {
         glide.until > s.time
       )
         here.add(glide.ability);
+      for (const [by, slot] of Object.entries(heldSlots(s))) {
+        const id = CHARACTERS[me.character].skills[slot ?? -1]?.id;
+        if (id && kitOf(id)?.bed?.while === by) here.add(id);
+      }
     }
     for (const id of here)
       if (!open.has(id)) open.set(id, { ability: id, from: t, to: t });

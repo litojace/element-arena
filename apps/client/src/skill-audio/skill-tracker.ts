@@ -6,6 +6,7 @@ import {
   type Snapshot,
   type Zone,
 } from "@arena/shared";
+import { heldNow, isHeldBy, LETS_GO } from "./held";
 import type { ShotTrigger, SkillKit } from "./kit";
 
 /**
@@ -13,7 +14,8 @@ import type { ShotTrigger, SkillKit } from "./kit";
  * which skill sounds now, and which beds hold. It plays nothing itself
  * (skill-audio.ts does) and keeps no timer: a landing or a pulse is a
  * zone's `nextTick` moving on, a wind-up is the fighter's `charge`, a glide
- * its `jumpUntil`, and a skill lasts until its zones' `until`.
+ * its `jumpUntil`, a breath, a link, a double or a clamp what the fighters'
+ * state says (held.ts), and a skill lasts until its zones' `until`.
  */
 
 /** One part of a skill to play now, where it happens. */
@@ -49,7 +51,7 @@ interface ZoneSeen {
   x: number;
   y: number;
 }
-/** One use of a skill: its zones together, or one glide. */
+/** One use of a skill: its zones together, one glide, or what it holds. */
 interface Use {
   ability: string;
   owner: string;
@@ -110,6 +112,7 @@ export class SkillTracker {
   private room = "";
   private uses = new Map<string, Use>();
   private glides = new Map<string, Use>();
+  private held = new Map<string, Use>();
   /** Who is winding up what. */
   private windUps = new Map<string, string>();
   /** `kitOf`: an ability's sound parts, or nothing if it has none. */
@@ -118,6 +121,7 @@ export class SkillTracker {
   reset() {
     this.uses.clear();
     this.glides.clear();
+    this.held.clear();
     this.windUps.clear();
   }
 
@@ -146,6 +150,7 @@ export class SkillTracker {
     this.followWindUps(next, fresh, moment);
     this.followZones(next, fighters, moment);
     this.followGlides(next, fighters, moment);
+    this.followHeld(next, moment);
     return moment;
   }
 
@@ -194,9 +199,12 @@ export class SkillTracker {
           strikes: 0,
           zones: new Map(),
         });
-    } else if (event.kind === "hit" && kit.shots?.hit && !event.miss)
+    } else if (event.kind === "hit" && kit.shots?.hit && !event.miss) {
       cue("hit");
-    else if (event.kind === "burst" && kit.shots?.burst) {
+      // A link's drains are counted, so each can step up from the last.
+      const held = this.held.get(keyOf(owner, ability));
+      if (held) moment.cues.at(-1)!.nth = held.strikes++;
+    } else if (event.kind === "burst" && kit.shots?.burst) {
       cue("burst");
       // A seed bursts at the stage it had grown to.
       moment.cues.at(-1)!.nth = this.stageAt(owner, ability, event);
@@ -340,6 +348,28 @@ export class SkillTracker {
       this.glides.delete(key);
       if (aloft) this.end(glide, moment);
     }
+  }
+  private followHeld(next: Snapshot, moment: SkillMoment) {
+    for (const p of next.players)
+      CHARACTERS[p.character].skills.forEach(({ id: ability }, slot) => {
+        const by = this.kitOf(ability)?.bed?.while;
+        if (!isHeldBy(by)) return;
+        const key = keyOf(p.id, ability);
+        const hold = heldNow(by, p, slot, next.players);
+        const use = this.held.get(key);
+        if (hold) {
+          const now = use
+            ? Object.assign(use, hold)
+            : { ability, owner: p.id, strikes: 0, zones: new Map(), ...hold };
+          this.held.set(key, now);
+          moment.beds.push(bedOf(key, now));
+        } else if (use) {
+          this.held.delete(key);
+          const standing = by === "double" || (p.hp > 0 && !p.out);
+          if (standing && (LETS_GO.has(by) || use.until <= next.time + ON_TIME))
+            this.end(use, moment);
+        }
+      });
   }
   private end(use: Use, moment: SkillMoment) {
     if (!this.kitOf(use.ability)?.end) return;

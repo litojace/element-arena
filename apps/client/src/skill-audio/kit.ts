@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import type { HeldBy } from "./held";
 
 /**
  * What a skill sounds like, in the parts it really has
@@ -41,8 +42,11 @@ export interface SoundBed {
   /** A looping clip of the champion's sheet. */
   clip: string;
   db: number;
-  /** What it lasts as long as: the skill's zones, or the caster's glide. */
-  while: "zone" | "glide";
+  /**
+   * What it lasts as long as: the skill's zones, the caster's glide, or
+   * something it holds in a fighter's state (held.ts).
+   */
+  while: "zone" | "glide" | HeldBy;
   /** Fades in and out over these (s); the fade out ends with the skill. */
   rise: number;
   fall: number;
