@@ -256,7 +256,6 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.gettingWorse":
     "噴水が何度も止まるんだ。だんだんひどくなってる。",
   "story.ch5.night.next": "第6章 · おりておいで · 近日公開",
-  "story.ch5.mirrors.didItGo": "今、虹がひとすじ…？",
   "story.keeper.shining": "{title} · 輝き中",
   "story.line.c5Sharing": "Lumoth：分け合うって、いいよね！",
   "story.line.c5LanesCut": "Halcyra：光の筋？切ったよ。お礼はいらない。",

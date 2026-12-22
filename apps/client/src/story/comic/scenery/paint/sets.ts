@@ -31,6 +31,8 @@ import { LANCERS_COURT_SET } from "./lancers-court";
 import { LENS_CUSHION_SET } from "./lens-cushion";
 import { MIRROR_GARDEN_SET } from "./mirror-garden";
 import { PLAZA_NIGHT_SET } from "./plaza-night";
+import { PHOTO_SHOOT_SET } from "./photo-shoot";
+import { PRISM_LANCES_SET } from "./prism-lances";
 import { PROMENADE_SET } from "./promenade";
 import { SHADE_SET } from "./shade";
 import { SUN_ATRIUM_SET } from "./sun-atrium";
@@ -70,6 +72,8 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   PLAZA_NIGHT_SET,
   LANCERS_COURT_SET,
   LENS_CUSHION_SET,
+  PHOTO_SHOOT_SET,
+  PRISM_LANCES_SET,
   WORN_GLASSES_SET,
   HUM_SET,
 ];

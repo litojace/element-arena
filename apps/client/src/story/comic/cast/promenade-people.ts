@@ -12,4 +12,9 @@ export const PROMENADE_PEOPLE = {
   trinket: villager("Trinket", "light", "pet-shellkin-treasure"),
   // Lends out the sunglasses, at the stall under the west arch.
   flash: villager("Flash", "light", "pet-quillpup-party"),
+  // The crowd at the photo spot.
+  honey: villager("Honey", "light", "pet-sproutling-honeybee"),
+  basil: villager("Basil", "light", "pet-sproutling-tea"),
+  posy: villager("Posy", "light", "pet-sproutling-festival"),
+  pearl: villager("Pearl", "light", "pet-shellkin-pearl"),
 } satisfies Record<string, Guest>;

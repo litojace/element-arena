@@ -1,25 +1,26 @@
 /**
- * Chapter 5, after its third stage (T3): panel 7 of docs/story/chapter-5.md
- * on claude/story-design, in two pages. The last mirror throws a rainbow on
- * the hedge, one of its bands gray; then the Glare swells, and it is gone
- * between the pages, so a still reader sees it come and go too.
+ * Chapter 5, after its third stage (T3): the page plan's `ch5.mirrors`
+ * (docs/story/read-through/chapter-5-english.md). The last mirror throws a
+ * rainbow on the hedge, one of its bands gray; the Glare swells and takes
+ * it between the pages, so a still reader sees it come and go too. Madame
+ * Sunny tells what everybody saw. Then through, to a street that is full.
  */
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 
+/** By the hedge, looking up at what lies on it. */
 const WALTZ: ComicActor = {
   who: "waltz",
   pose: "idle",
+  facing: "left",
   glasses: { pair: "mint" },
-  spot: { x: 13, bottom: 13, height: 25 },
+  spot: { x: 47, bottom: 12, height: 27 },
 };
-/** Turned to the Atrium, as she always is now. */
 const MADAME_SUNNY: ComicActor = {
   who: "madameSunny",
   pose: "idle",
-  facing: "right",
-  tilt: 7,
+  facing: "left",
   glasses: { pair: "lilac" },
-  spot: { x: 43, bottom: 13, height: 27 },
+  spot: { x: 67, bottom: 12, height: 29 },
 };
 const YOU: ComicActor = {
   who: "you",
@@ -27,53 +28,217 @@ const YOU: ComicActor = {
   facing: "left",
   tag: true,
   glasses: { pair: "coral" },
-  spot: { x: 67.5, bottom: 14, height: 34 },
+  spot: { x: 87, bottom: 14, height: 37 },
 };
 
-/** Where the camera comes to rest: on the hedge, everyone still in the shot. */
-const ON_THE_HEDGE = { x: 13, y: -11, zoom: 1.28 } as const;
+/** The hedge and everyone before it, the whole garden wide. */
+const HEDGE = { x: 0, y: 0, zoom: 1.02 } as const;
 
 const rainbow: ComicPanel = {
   backdrop: "mirror-garden-rainbow",
   width: 1,
-  ms: 4000,
+  ms: 6400,
   camera: {
-    from: { x: -1, y: 0, zoom: 1.03 },
-    to: ON_THE_HEDGE,
-    at: 500,
+    from: { x: 9, y: -7, zoom: 1.22 },
+    to: HEDGE,
+    at: 1500,
     ms: 1900,
   },
   actors: [
-    { ...WALTZ, beats: [{ at: 2500, pose: "wave" }] },
+    { ...WALTZ, beats: [{ at: 2500, pose: "jump" }] },
     MADAME_SUNNY,
     YOU,
   ],
   cues: [{ at: 1900, cue: "glassChime" }],
-};
-
-const gone: ComicPanel = {
-  backdrop: "mirror-garden",
-  width: 1,
-  ms: 3800,
-  camera: { from: ON_THE_HEDGE, to: { ...ON_THE_HEDGE, zoom: 1.31 }, ms: 3600 },
-  actors: [WALTZ, MADAME_SUNNY, YOU],
-  cues: [{ at: 0, cue: "shimmer" }],
   bubbles: [
     {
       who: "waltz",
-      line: "story.ch5.mirrors.didItGo",
-      left: 5,
-      right: 62,
+      line: "story.ch5.mirrors.aRainbow",
+      left: 36,
+      right: 5,
       top: 4,
-      at: 700,
+      at: 2900,
     },
+    {
+      who: "waltz",
+      line: "story.ch5.mirrors.oneGrayStripe",
+      left: 38,
+      right: 12,
+      top: 20,
+      at: 4900,
+    },
+  ],
+};
+
+/** The light swells, the hedge is only a hedge, and nobody looks at it. */
+const hush: ComicPanel = {
+  backdrop: "mirror-garden",
+  width: 1,
+  ms: 6400,
+  camera: { from: HEDGE, to: { x: -2, y: -1, zoom: 1.1 }, ms: 6000 },
+  actors: [
+    { ...WALTZ, turns: [{ at: 500, facing: "right" }] },
+    // To the Atrium, away from the hedge.
+    { ...MADAME_SUNNY, turns: [{ at: 900, facing: "right" }], tilt: 5 },
+    YOU,
+  ],
+  cues: [{ at: 0, cue: "shimmer" }],
+  bubbles: [
     {
       who: "madameSunny",
       line: "story.ch5.mirrors.hush",
-      left: 46,
+      left: 52,
+      right: 3,
+      top: 3,
+      at: 900,
+    },
+    {
+      who: "waltz",
+      line: "story.ch5.mirrors.youSaid",
+      left: 4,
+      right: 47,
+      top: 12,
+      at: 2700,
+    },
+    {
+      who: "madameSunny",
+      line: "story.ch5.mirrors.nobodyAsked",
+      left: 56,
+      right: 6,
+      top: 24,
+      at: 4800,
+    },
+  ],
+};
+
+/** Alone, and small under the tall hedge. She takes a while to say it. */
+const beingKind: ComicPanel = {
+  backdrop: "mirror-garden",
+  width: 1,
+  ms: 7600,
+  camera: {
+    from: { x: 14, y: -9, zoom: 1.42 },
+    to: { x: 5, y: -3, zoom: 1.12 },
+    at: 600,
+    ms: 6600,
+  },
+  actors: [
+    {
+      ...MADAME_SUNNY,
+      tilt: 5,
+      facing: "down",
+      glasses: { pair: "lilac", slipped: 0.35 },
+      spot: { x: 37, bottom: 10, height: 27 },
+    },
+  ],
+  cues: [{ at: 6600, cue: "sigh", volume: 0.7 }],
+  bubbles: [
+    {
+      who: "madameSunny",
+      line: "story.ch5.mirrors.thatNight",
+      left: 12,
+      right: 12,
+      top: 3,
+      at: 1000,
+    },
+    {
+      who: "madameSunny",
+      line: "story.ch5.mirrors.beingKind",
+      left: 14,
       right: 14,
-      top: 4,
-      at: 2000,
+      top: 19,
+      at: 4400,
+    },
+  ],
+};
+
+/** Everyone in town, it seems, with their backs to you. */
+const streetIsFull: ComicPanel = {
+  backdrop: "promenade-photo",
+  width: 1,
+  ms: 5600,
+  camera: {
+    from: { x: 0, y: 0, zoom: 1.02 },
+    to: { x: 2, y: -2, zoom: 1.07 },
+    at: 1800,
+    ms: 3000,
+  },
+  actors: [
+    {
+      who: "honey",
+      pose: "idle",
+      facing: "up",
+      spot: { x: 47.5, bottom: 12, height: 26 },
+    },
+    {
+      who: "pearl",
+      pose: "idle",
+      facing: "up",
+      spot: { x: 70, bottom: 12, height: 25 },
+    },
+    {
+      who: "basil",
+      pose: "idle",
+      facing: "up",
+      beats: [{ at: 1500, pose: "jump" }],
+      spot: { x: 58.5, bottom: 9, height: 27 },
+    },
+    {
+      who: "trinket",
+      pose: "idle",
+      facing: "up",
+      spot: { x: 81, bottom: 8, height: 28 },
+    },
+    {
+      who: "posy",
+      pose: "idle",
+      facing: "up",
+      beats: [{ at: 2600, pose: "jump" }],
+      spot: { x: 69, bottom: 2, height: 30 },
+    },
+    {
+      who: "sunbara",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      walkIn: { from: -16, ms: 1200 },
+      spot: { x: 9, bottom: 11, height: 34 },
+    },
+    {
+      who: "lumoth",
+      pose: "idle",
+      facing: "right",
+      glasses: { pair: "gold" },
+      walkIn: { from: -16, ms: 1200 },
+      spot: { x: 22, bottom: 8, height: 35 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      tag: true,
+      glasses: { pair: "coral" },
+      walkIn: { from: -16, ms: 1200 },
+      spot: { x: 36, bottom: 13, height: 37 },
+    },
+  ],
+  cues: [{ at: 1400, cue: "crowdGasp", volume: 0.5 }],
+  bubbles: [
+    {
+      who: "sunbara",
+      line: "story.ch5.mirrors.walkThrough",
+      left: 3,
+      right: 48,
+      top: 3,
+      at: 1300,
+    },
+    {
+      who: "lumoth",
+      line: "story.ch5.mirrors.photoBooth",
+      left: 14,
+      right: 34,
+      top: 20,
+      at: 3100,
     },
   ],
 };
@@ -86,6 +251,8 @@ export const CHAPTER_5_MIRRORS: Comic = {
   title: "story.ch5.title",
   pages: [
     { id: "rainbow", panels: [rainbow] },
-    { id: "gone", panels: [gone] },
+    { id: "hush", panels: [hush] },
+    { id: "being-kind", panels: [beingKind] },
+    { id: "street-is-full", panels: [streetIsFull] },
   ],
 };

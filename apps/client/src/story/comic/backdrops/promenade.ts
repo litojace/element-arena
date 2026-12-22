@@ -10,12 +10,19 @@
  * lamps catch group by group. The night is seen from the Atrium's terrace,
  * over the glass roof, to the peaks and one small light.
  */
+import { LANCE_BOX } from "../scenery/prism-lances-places";
 import { PROMENADE_BOXES } from "../scenery/promenade-places";
 import type { Backdrop, ScenePiece } from "./backdrop";
 
 const FAR: ScenePiece[] = [{ picture: "promenade-far" }];
 const FAR_SOFT: ScenePiece[] = [{ picture: "promenade-far-soft" }];
 const WIDE_SOFT: ScenePiece = { picture: "promenade-wide-soft" };
+
+const LANCES: ScenePiece[] = [
+  { picture: "prism-lance-first", box: LANCE_BOX, at: 500 },
+  { picture: "prism-lance-second", box: LANCE_BOX, at: 900 },
+  { picture: "prism-lance-third", box: LANCE_BOX, at: 1300 },
+];
 
 export const PROMENADE_BACKDROPS = {
   "promenade-wide": {
@@ -49,6 +56,19 @@ export const PROMENADE_BACKDROPS = {
       far: FAR_SOFT,
       mid: [WIDE_SOFT],
       near: [{ picture: "promenade-counter", box: PROMENADE_BOXES.counter }],
+    },
+    ground: "painted",
+  },
+  /** Out of focus, behind a close shot. */
+  "promenade-soft": {
+    layers: { far: FAR_SOFT, mid: [WIDE_SOFT] },
+    ground: "painted",
+  },
+  /** Prism lances over the east roofs, one after another. */
+  "promenade-lances": {
+    layers: {
+      far: [...FAR, ...LANCES],
+      mid: [{ picture: "promenade-wide" }],
     },
     ground: "painted",
   },

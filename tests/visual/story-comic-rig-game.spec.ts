@@ -203,7 +203,10 @@ test("a frame stamped before the last one leaves every figure whole", async ({
       const node = document.createElement("div");
       node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
       document.body.append(node);
-      stage.play(CHAPTER_5_PHOTO.pages[0].panels[0], node, false);
+      const cheer = CHAPTER_5_PHOTO.pages.find(
+        (p: { id: string }) => p.id === "ta-daa",
+      );
+      stage.play(cheer.panels[0], node, false);
       const { start } = rigs.playing;
       for (const ms of [10, -60, 20, 40]) rigs.game.step(start + ms, 16);
       const drawn = [...rigs.scene.children.list];

@@ -277,7 +277,6 @@ export const storyC5 = {
   "story.ch5.night.gettingWorse": "It keeps stopping. It's getting worse.",
   "story.ch5.night.next": "Chapter 6 · Come Down · Coming soon",
   // Until its page is redrawn (chapter-5-mirrors.ts).
-  "story.ch5.mirrors.didItGo": "Did the rainbow just go…?",
   // Its Keeper: the boss bar in the phase, and the lines the server sends.
   "story.keeper.shining": "{title} · SHINING",
   "story.line.c5Sharing": "Lumoth: Sharing is caring!",

@@ -268,7 +268,6 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.gettingWorse":
     "La fuente se detiene a cada rato. Va de mal en peor.",
   "story.ch5.night.next": "Capítulo 6 · Ven, baja · Muy pronto",
-  "story.ch5.mirrors.didItGo": "¿El arcoíris se acaba de poner…?",
   "story.keeper.shining": "{title} · BRILLANDO",
   "story.line.c5Sharing": "Lumoth: ¡Compartir es querer!",
   "story.line.c5LanesCut": "Halcyra: ¿Rayos? Cortados. De nada.",

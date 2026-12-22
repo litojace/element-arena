@@ -200,7 +200,6 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.lookedSad": "……不知道。喷泉一停，它就一脸难过。",
   "story.ch5.night.gettingWorse": "喷泉老是停。越来越严重了。",
   "story.ch5.night.next": "第6章 · 下来吧 · 敬请期待",
-  "story.ch5.mirrors.didItGo": "彩虹刚才是不是变……？",
   "story.keeper.shining": "{title} · 闪耀中",
   "story.line.c5Sharing": "Lumoth：分享就是爱！",
   "story.line.c5LanesCut": "Halcyra：光线？切断了。不用谢。",

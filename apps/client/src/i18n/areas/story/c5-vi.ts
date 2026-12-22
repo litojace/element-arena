@@ -268,7 +268,6 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.gettingWorse":
     "Đài phun nước cứ ngừng hoài. Càng ngày càng nặng.",
   "story.ch5.night.next": "Chương 6 · Xuống Đây Đi · Sắp ra mắt",
-  "story.ch5.mirrors.didItGo": "Ủa cái cầu vồng vừa bị…?",
   "story.keeper.shining": "{title} · ĐANG CHÓI",
   "story.line.c5Sharing": "Lumoth: Chia sẻ là yêu thương!",
   "story.line.c5LanesCut": "Halcyra: Làn? Cắt rồi. Khỏi cảm ơn.",
