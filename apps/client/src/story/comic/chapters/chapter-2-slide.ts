@@ -1,0 +1,213 @@
+/** Chapter 2 after its third stage (T3): panel 6, the tea-time flood. */
+import { chapter2 } from "./chapter-2";
+
+/** Where the wave stands when Glacelle stops it, and the slide it leaves. */
+const WAVE_AT = { x: 73, bottom: 8, height: 64 } as const;
+const FREEZES_AT = 1100;
+
+export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
+  {
+    // Panel 6 · wide · low angle · 4.5 s.
+    id: "again",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 6200,
+        cues: [
+          { at: 100, cue: "wave" },
+          { at: FREEZES_AT, cue: "iceCrack" },
+          { at: 3500, cue: "cheer" },
+        ],
+        // Up along the slide.
+        camera: {
+          from: { x: 0, y: -4, zoom: 1.1 },
+          to: { x: -3, y: 1, zoom: 1.08 },
+          ms: 3000,
+        },
+        shake: { at: FREEZES_AT, strength: "light" },
+        props: [
+          {
+            picture: "shallows-wave",
+            spot: WAVE_AT,
+            slide: { from: { x: 60, y: 0 }, at: 0, ms: FREEZES_AT },
+            until: FREEZES_AT + 500,
+            over: 500,
+          },
+          // The same wave, gone to ice where it stands.
+          {
+            picture: "shallows-slide",
+            spot: WAVE_AT,
+            at: FREEZES_AT,
+            over: 800,
+          },
+        ],
+        actors: [
+          {
+            who: "puddle",
+            pose: "idle",
+            facing: "right",
+            spot: { x: 12, bottom: 19, height: 19 },
+          },
+          {
+            who: "snowball",
+            pose: "idle",
+            facing: "right",
+            spot: { x: 21, bottom: 14, height: 19 },
+          },
+          {
+            who: "flurry",
+            pose: "idle",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 3300, mood: "happy" }],
+            holds: [{ at: 3300, pose: "victory" }],
+            spot: { x: 28, bottom: 11, height: 23 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "right",
+            mood: "focus",
+            moods: [{ at: 2200, mood: "happy" }],
+            beats: [{ at: 700, pose: "skill1" }],
+            turns: [{ at: 2300, facing: "left" }],
+            spot: { x: 43, bottom: 14, height: 40 },
+          },
+        ],
+        sounds: [
+          {
+            text: "KRRRIK",
+            x: 72,
+            bottom: 62,
+            tilt: -7,
+            size: "loud",
+            at: FREEZES_AT,
+          },
+          {
+            text: "mm~",
+            // From Flurry's mouth, off every face.
+            x: 28.5,
+            bottom: 13,
+            tilt: -6,
+            size: "soft",
+            at: 4300,
+            drift: true,
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.slide.madeASlide",
+            left: 34,
+            right: 30,
+            top: 14,
+            at: 2300,
+          },
+          {
+            who: "flurry",
+            line: "story.ch2.slide.again",
+            left: 6,
+            right: 62,
+            top: 34,
+            at: 3400,
+          },
+          {
+            who: "glacelle",
+            line: "quips.glacelle.summerRumor",
+            left: 34,
+            right: 22,
+            top: 27,
+            at: 4500,
+          },
+        ],
+      },
+    ],
+  },
+]);
+
+/** Before T4: who goes down it first. */
+export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
+  {
+    // T4, a match everybody is in on.
+    id: "the-rules",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 6000,
+        cues: [{ at: 300, cue: "iceSettle", volume: 0.6 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.04 },
+          to: { x: -3, y: 0, zoom: 1.08 },
+          ms: 4000,
+        },
+        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        actors: [
+          {
+            who: "flurry",
+            pose: "idle",
+            facing: "right",
+            mood: "happy",
+            spot: { x: 10, bottom: 18, height: 22 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 22, bottom: 14, height: 33 },
+          },
+          {
+            // The referee: small, crowned, and not to be argued with.
+            who: "puddle",
+            pose: "idle",
+            facing: "right",
+            holds: [
+              { at: 2300, pose: "wave" },
+              { at: 4300, pose: "idle" },
+            ],
+            spot: { x: 40, bottom: 12, height: 23 },
+          },
+          {
+            // In front of its slide, arms out: nobody past.
+            who: "glacelle",
+            pose: "victory",
+            facing: "left",
+            mood: "focus",
+            holds: [{ at: 4400, pose: "idle" }],
+            moods: [{ at: 4400, mood: "normal" }],
+            beats: [{ at: 4500, pose: "blink" }],
+            spot: { x: 60, bottom: 13, height: 40 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.slide.iGoFirst",
+            left: 40,
+            right: 4,
+            top: 4,
+            at: 500,
+          },
+          {
+            who: "puddle",
+            line: "story.ch2.slide.rules",
+            left: 3,
+            right: 47,
+            top: 23,
+            at: 2200,
+          },
+          {
+            who: "glacelle",
+            line: "story.ch2.slide.acceptable",
+            left: 56,
+            right: 4,
+            top: 26,
+            at: 4600,
+          },
+        ],
+      },
+    ],
+  },
+]);

@@ -10,6 +10,7 @@
 import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
+import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { CrownPlace } from "./seeing-stars";
 import type { GlassesPlace } from "./sunglasses";
@@ -29,6 +30,8 @@ export interface RigFrame {
   reach?: number;
   /** How far the sunglasses it wears have come into view, 0 to 1 (all). */
   worn?: number;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
@@ -59,6 +62,12 @@ export interface ComicRig {
   glassesOn?(): readonly GlassesPlace[];
   /** The top of its head, just rendered, in the container it draws in. */
   crownOn?(): CrownPlace | undefined;
+  /**
+   * Puts `image` under its near arm, over its body, and returns true (a
+   * figure with no such arm: false). An image under the arm is placed from
+   * its anchor, in rig units, and goes where the body goes.
+   */
+  underArm?(image: Phaser.GameObjects.Image): boolean;
   destroy(): void;
 }
 
@@ -83,12 +92,15 @@ export type RigMaker = (
 ) => ComicRig;
 
 export interface Guest {
-  /** Its name on its bubbles (a proper name: the same in every language). */
-  name: string;
+  /** Its name on its bubbles: a proper name, the same in every language, or
+   *  `{ line }` for one with a title in it. */
+  name: string | { line: MessageKey };
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
+  /** The painted pictures it always has with it (carried.ts). */
+  pictures?: readonly string[];
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

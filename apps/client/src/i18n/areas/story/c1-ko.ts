@@ -15,7 +15,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.opening.rockOkay": "…저 바위, 괜찮아요?",
   "story.ch1.opening.itsFine":
     "저건 Terradon이에요. 괜찮아요. 이백 년째 괜찮아요.",
-
+  // Panels 4 to 17, a comic each (comic/chapters/chapter-1-*.ts).
   "story.ch1.planA.title": "플랜 A",
   "story.ch1.planA.feelThat": "잘 놀았어요. 자, 이제 가만히. 느껴져요?",
   "story.ch1.planA.wonky":

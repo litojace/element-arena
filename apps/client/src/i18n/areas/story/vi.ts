@@ -2,6 +2,8 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
 import c2 from "./c2-vi";
+import { storyC1Why } from "./c1-why";
+import { storyC2Why } from "./c2-why";
 import c4 from "./c4-vi";
 import c3 from "./c3-vi";
 import c5 from "./c5-vi";
@@ -10,6 +12,8 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
+  ...storyC1Why,
+  ...storyC2Why,
   ...c4,
   ...c3,
   ...c5,
@@ -121,7 +125,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ Fawnfare luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ nó luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.championOf": "Thắng bằng {names}",
 };

@@ -263,7 +263,7 @@ const aLamp: ComicPanel = {
       facing: "left",
       tag: true,
       glasses: { pair: "coral" },
-      spot: { x: 82, bottom: 14, height: 44 },
+      spot: { x: 81, bottom: 14, height: 44 },
     },
   ],
   sounds: [

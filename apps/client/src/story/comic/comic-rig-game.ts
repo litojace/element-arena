@@ -25,6 +25,7 @@ import {
   cutOut,
   heldMove,
   holdStill,
+  facingsOf,
   hasMoreOn,
   inOwnLook,
   liveDensity,
@@ -38,8 +39,12 @@ import { championAssets, championRig, facingAssets } from "./cast/champion";
 import { withStars } from "./cast/seeing-stars";
 import { glassesPictures, withGlasses } from "./cast/sunglasses";
 import { loadPictures } from "./scenery/pictures";
+import { withThing } from "./cast/thing-in-hand";
+import { canvasOf } from "./scenery/picture-canvas";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
-import { actorFrame, type ActorFrame } from "./comic-timing";
+import { WholeFigure } from "./whole-figure";
+import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
+import { restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { ROOM, layOutStills, splitSheets } from "./still-sheet";
 
@@ -52,9 +57,17 @@ export interface LiveActor {
   shade?: HTMLElement;
 }
 
+/** A figure being played. */
+interface Performer extends LiveActor {
+  rig: ComicRig;
+  /** What makes it fade as one, if it ever isn't whole. */
+  whole?: WholeFigure;
+  last: number;
+}
+
 interface Playing {
   host: HTMLElement;
-  cast: (LiveActor & { rig: ComicRig; last: number })[];
+  cast: Performer[];
   start: number;
   /** Its last frame's time: a frame stamped before it is passed over. */
   now: number;
@@ -73,11 +86,6 @@ const OWN_LOOK_ZOOM = 2;
 /** Depth between two figures: more than a champion rig's own tiers span. */
 const CAST_DEPTH = 10;
 
-/** Its shadow stays under a figure as it walks in. */
-function followShade(shade: HTMLElement, { dx }: ActorFrame, width: number) {
-  shade.style.transform = `translateX(${(dx * width).toFixed(1)}px)`;
-}
-
 /** The guests among `orders`, their art painted, by who they are. */
 async function rigMakers(orders: readonly PoseOrder[]) {
   const guests = [...new Set(orders.map((o) => o.who))].filter(isGuest);
@@ -86,6 +94,22 @@ async function rigMakers(orders: readonly PoseOrder[]) {
       guests.map(async (id) => [id, await GUESTS[id].prepare()] as const),
     ),
   );
+}
+
+/** Its shadow stays under it, paler and smaller as it leaves the ground. */
+function followShade(shade: HTMLElement, f: ActorFrame, width: number) {
+  const near = shadeNear(f.aloft);
+  shade.style.transform = `translateX(${(f.dx * width).toFixed(1)}px)`;
+  shade.style.scale = near.toFixed(3);
+  shade.style.opacity = (f.alpha * near).toFixed(3);
+}
+
+/** The pictures of what they have in hand, by name. */
+async function thingsInHand(orders: readonly PoseOrder[]) {
+  const pictures = await loadPictures(
+    orders.flatMap((o) => o.has?.picture ?? []),
+  );
+  return new Map([...pictures].map(([name, p]) => [name, canvasOf(p)]));
 }
 
 export class ComicRigGame {
@@ -102,6 +126,7 @@ export class ComicRigGame {
     private readonly makers: ReadonlyMap<string, RigMaker>,
     /** What they wear, by its picture's name. */
     private readonly worn: ReadonlyMap<string, HTMLImageElement>,
+    private readonly things: ReadonlyMap<string, HTMLCanvasElement>,
     readonly pixels: RigPixels,
     readonly zoom: number,
     private readonly parking: HTMLElement,
@@ -131,7 +156,7 @@ export class ComicRigGame {
                 facingAssets(
                   championAssets(o.who, o),
                   o.who,
-                  new Set([o.facing]),
+                  new Set(facingsOf(o)),
                 ),
               );
         };
@@ -166,12 +191,13 @@ export class ComicRigGame {
       scene: [ComicRigs],
       callbacks: { postBoot: (booted) => capGameFrames(booted) },
     });
-    const [scene, makers, worn] = await Promise.all([
+    const [scene, makers, worn, things] = await Promise.all([
       loaded,
       rigMakers(unique),
       loadPictures(
         unique.flatMap((o) => (o.glasses ? glassesPictures(o.glasses) : [])),
       ),
+      thingsInHand(unique),
     ]);
     phaserGame.loop.sleep();
     game = new ComicRigGame(
@@ -182,6 +208,7 @@ export class ComicRigGame {
       ownLooks,
       makers,
       worn,
+      things,
       pixels,
       zoom,
       parking,
@@ -195,11 +222,21 @@ export class ComicRigGame {
       ? this.makers.get(order.who)
       : championRig(order.who, order, this);
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
+    const thing = order.has && this.things.get(order.has.picture);
+    const holding = thing ? withThing(maker, order.has!, thing) : maker;
     const dressed = order.glasses
-      ? withGlasses(maker, order.glasses, this.worn)
-      : maker;
+      ? withGlasses(holding, order.glasses, this.worn)
+      : holding;
     const whole = order.stars ? withStars(dressed) : dressed;
     return whole(this.scene, index * CAST_DEPTH, order);
+  }
+
+  /** Lets the figure at `index` fade or turn over as one, if it ever does. */
+  private whole({ echo, comes, leaves, turned }: ComicActor, index: number) {
+    if (!echo && !comes && !leaves && !turned) return undefined;
+    const middle = index * CAST_DEPTH,
+      half = CAST_DEPTH / 2 - 0.01;
+    return new WholeFigure(this.scene, middle - half, middle + half);
   }
 
   /** Every pose's still picture, by its key. */
@@ -270,7 +307,12 @@ export class ComicRigGame {
     const playing: Playing = {
       host,
       // Each in front of the one listed before it.
-      cast: cast.map((c, i) => ({ ...c, rig: this.rig(c.order, i), last: -1 })),
+      cast: cast.map((c, i) => ({
+        ...c,
+        rig: this.rig(c.order, i),
+        whole: this.whole(c.actor, i),
+        last: -1,
+      })),
       start,
       now: start,
       width: rect.width,
@@ -357,7 +399,6 @@ export class ComicRigGame {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
       c.last = ms;
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
-      if (c.shade) followShade(c.shade, f, p.width);
       const { figure } = c.painted;
       const { spot } = c.actor;
       const tall = (spot.height / 100) * p.height;
@@ -372,20 +413,36 @@ export class ComicRigGame {
         f.dy * tall;
       c.rig.render(
         {
-          order: c.order,
+          order:
+            f.facing === c.order.facing
+              ? c.order
+              : { ...c.order, facing: f.facing },
           held: f.held,
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
           reach: f.reach,
           worn: f.worn,
+          ms,
         },
         x,
         y,
         now,
         scale,
-        f.alpha,
+        c.whole ? 1 : f.alpha,
       );
+      if (c.whole) {
+        c.whole.alpha = f.alpha;
+        const { turned } = c.actor;
+        if (turned)
+          c.whole.turned = {
+            by: (turned * Math.PI) / 180,
+            // Its middle: where its still turns too (panel-nodes.ts).
+            x: (x + (scale * (figure.left + figure.right)) / 2) * this.density,
+            y: (y + (scale * (figure.top + figure.bottom)) / 2) * this.density,
+          };
+      }
+      if (c.shade) followShade(c.shade, f, p.width);
     }
   }
 
@@ -411,7 +468,8 @@ export class ComicRigGame {
     p.watch.disconnect();
     for (const c of p.cast) {
       c.rig.destroy();
-      c.shade?.style.removeProperty("transform");
+      if (c.shade) restShade(c.shade, c.actor);
+      c.whole?.destroy();
     }
     this.game.loop.sleep();
     this.parking.append(this.game.canvas);

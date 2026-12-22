@@ -168,6 +168,39 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       }
       return 0;
     };
+    /** A figure's face: the middle of its top, from its crown down. */
+    const faceOf = (f: HTMLCanvasElement) => {
+      const at = R(f);
+      const top = at.top + at.height * crownShare(f);
+      return new DOMRect(
+        at.left + at.width * 0.2,
+        top,
+        at.width * 0.6,
+        (at.bottom - top) * 0.4,
+      );
+    };
+    /** All a drifting sound passes over, from its animation's own frames. */
+    const driftOf = (sfx: HTMLElement) => {
+      const drift = sfx
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === "sc-drift");
+      if (!drift) return R(sfx);
+      const { delay = 0, duration = 0 } = drift.effect!.getTiming();
+      const was = drift.currentTime;
+      const boxes = [0.16, 0.6, 0.9].map((share) => {
+        drift.currentTime = delay + Number(duration) * share;
+        return R(sfx);
+      });
+      drift.currentTime = was;
+      const left = Math.min(...boxes.map((b) => b.left));
+      const top = Math.min(...boxes.map((b) => b.top));
+      return new DOMRect(
+        left,
+        top,
+        Math.max(...boxes.map((b) => b.right)) - left,
+        Math.max(...boxes.map((b) => b.bottom)) - top,
+      );
+    };
     for (const panel of root.querySelectorAll(
       ".sc-page.is-current .sc-panel",
     )) {
@@ -238,9 +271,14 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               : Math.abs(R(before).bottom - r.top - 3) < 1);
           if (!joined) out.push(`follow-on bubble not joined: ${words(text)}`);
         }
+        // Said on under it by its speaker after an answer, it gave its tail
+        // to those words (comic-bubbles.ts, clearEarlier).
+        const handedOn =
+          bubble.classList.contains("is-followed") ||
+          bubble.classList.contains("is-resumed");
         const tailShows =
           Number(getComputedStyle(bubble, "::before").opacity) > 0.05;
-        if (tailShows === bubble.classList.contains("is-followed"))
+        if (tailShows === handedOn)
           out.push(
             `${tailShows ? "a tail too many" : "no tail"}: ${words(text)}`,
           );
@@ -267,19 +305,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             .map((e) => ({ name: words(e), at: R(e) })),
           ...[...panel.querySelectorAll<HTMLCanvasElement>(".sc-actor")]
             .filter((f) => f.dataset.who !== bubble.dataset.who)
-            .map((f) => {
-              const at = R(f);
-              const top = at.top + at.height * crownShare(f);
-              return {
-                name: `${f.dataset.who}'s face`,
-                at: new DOMRect(
-                  at.left + at.width * 0.2,
-                  top,
-                  at.width * 0.6,
-                  (at.bottom - top) * 0.4,
-                ),
-              };
-            }),
+            .map((f) => ({ name: `${f.dataset.who}'s face`, at: faceOf(f) })),
         ];
         for (const { name, at } of inTheWay)
           for (let d = 1; d <= length; d++) {
@@ -355,6 +381,22 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
             );
         }
+      // They read in the order they are said: the next speaker's is lower,
+      // or to the right at about the same height (chapter 2's marsh had the
+      // answer first, 22 Dec).
+      for (let i = 1; i < bubbles.length; i++) {
+        const [said, next] = [bubbles[i - 1], bubbles[i]] as HTMLElement[];
+        if (said.dataset.who === next.dataset.who) continue;
+        const a = R(said),
+          c = R(next);
+        const lower = c.top - a.top;
+        const inOrder =
+          lower >= a.height / 2 || (lower > -a.height / 2 && c.left >= a.right);
+        if (!inOrder)
+          out.push(
+            `read before what it answers: ${words(next)} / ${words(said)}`,
+          );
+      }
       // A bubble never covers anyone's head: the middle of the figure, from
       // its crown down.
       for (const fig of panel.querySelectorAll<HTMLCanvasElement>(".sc-actor"))
@@ -395,6 +437,26 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
+      // A soft one never drifts over a face, from where it starts to where
+      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      for (const sfx of panel.querySelectorAll<HTMLElement>(
+        ".sc-sound.is-drift",
+      )) {
+        const path = driftOf(sfx);
+        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
+          ".sc-actor",
+        )) {
+          const at = faceOf(fig);
+          const w =
+            Math.min(path.right, at.right) - Math.max(path.left, at.left);
+          const h =
+            Math.min(path.bottom, at.bottom) - Math.max(path.top, at.top);
+          if (w > 4 && h > 4)
+            out.push(
+              `sound drifts over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
+            );
+        }
+      }
       // Lettered sound (KRUMP!) is never under a bubble.
       for (const sfx of panel.querySelectorAll(".sc-sound"))
         for (const b of bubbles) {

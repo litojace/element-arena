@@ -1,4 +1,5 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
+import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import {
   partLayout,
@@ -8,7 +9,7 @@ import {
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
-import { poseFor, type PoseOrder } from "../comic-actors";
+import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
 import { glassesOnChampion } from "./champion-glasses";
 import { emptyHandedAssets } from "./empty-hands";
 import { singedAssets } from "./singed-yuzu";
@@ -22,6 +23,9 @@ import {
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
 const SEATED_MS = 1000;
+
+/** The arm nearest the reader, in its parts' keys (rigKey in assets.ts). */
+const NEAR_ARM = /^rig-[a-z]+-(down|left|right|up)-armR\b/;
 
 /** Its parts' pixels, and how many of them an art unit is. */
 export interface ChampionArt {
@@ -77,14 +81,14 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    const seen = facingKey(champion, order.facing);
+    const seen = facingsOf(order).map((f) => facingKey(champion, f));
     const worn = glassesOnChampion(champion, order.facing, look.skin);
     const head = partLayout(champion, "head", order.facing, look.skin);
     /** From the joint its head turns on up to its top, rig units. */
     const crown = (head.originY * head.box[3]) / ART_PER_RIG_UNIT;
     return {
       parts: assets
-        .filter((a) => a.key.startsWith(seen))
+        .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
         .map(({ key }) => ({
           key,
           painted: zoom * ART_PER_RIG_UNIT,
@@ -140,6 +144,19 @@ export const championRig =
           x: head.x + Math.sin(turn) * crown,
           y: head.y - Math.cos(turn) * crown,
         };
+      },
+      underArm(image) {
+        const { list } = rig.root;
+        const arm = list.findIndex((part) =>
+          NEAR_ARM.test((part as Phaser.GameObjects.Image).texture?.key),
+        );
+        if (arm < 0) return false;
+        // (Turning puts its parts in another order: each frame.)
+        const at = list.indexOf(image);
+        if (at < 0) rig.root.addAt(image, arm);
+        else if (at !== arm - 1)
+          rig.root.moveTo(image, at < arm ? arm - 1 : arm);
+        return true;
       },
       destroy: () => rig.destroy(),
     };

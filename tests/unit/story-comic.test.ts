@@ -219,9 +219,11 @@ describe("a panel playing (motion comic)", () => {
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
         if (!("layer" in it) || !it.layer) continue;
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
-        expect(BACKDROPS[panel.backdrop].layers[it.layer]?.length, where).toBe(
-          1,
+        // (A piece in front, a boat's side, is over them: nobody stands in it.)
+        const stoodIn = BACKDROPS[panel.backdrop].layers[it.layer]?.filter(
+          (piece) => !piece.front,
         );
+        expect(stoodIn?.length, where).toBe(1);
         const { x, bottom, height } = it.spot;
         expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
         expect(bottom + height, where).toBeLessThan(100);

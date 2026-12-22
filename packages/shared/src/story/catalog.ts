@@ -7,6 +7,7 @@
 import { FIGHTER_IDS, ARENAS, MUTATORS } from "../index.js";
 import { RAID_BOSSES } from "../raid-roster.js";
 import { CHAPTER_1 } from "./chapters/c1.js";
+import { CHAPTER_2 } from "./chapters/c2.js";
 import { CHAPTER_4 } from "./chapters/c4.js";
 import { CHAPTER_5 } from "./chapters/c5.js";
 import { goalProblems } from "./goal-fit.js";
@@ -19,7 +20,12 @@ import {
   type StoryStageId,
 } from "./types.js";
 
-export const STORY_CHAPTERS: StoryCatalog = [CHAPTER_1, CHAPTER_4, CHAPTER_5];
+export const STORY_CHAPTERS: StoryCatalog = [
+  CHAPTER_1,
+  CHAPTER_2,
+  CHAPTER_4,
+  CHAPTER_5,
+];
 
 /** A chapter by id, or undefined. */
 export const storyChapter = (

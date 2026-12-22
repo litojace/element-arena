@@ -14,14 +14,14 @@
  */
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
-import { cameraOf } from "./comic-timing";
+import { alphaAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import type { Backdrop } from "./backdrops/backdrop";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import type { PaintedPose } from "./comic-actors";
 import { blink, leaveAt } from "./panel-blink";
-import { el, placedFigure, setAfloat } from "./panel-nodes";
+import { el, placedFigure, restShade, setAfloat } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
@@ -51,23 +51,24 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     out.push(
       el("span", "sc-shade", {
         left: `${a.spot.x}%`,
-        bottom: `${a.spot.bottom}%`,
+        bottom: `${a.spot.bottom - (a.floats ?? 0)}%`,
         "--size": `${a.spot.height}%`,
         "--girth": `${girthOf(a.who)}`,
       }),
     );
-  const shade = out.at(-1);
-  if (shade) {
+  for (const shade of out) {
     shade.dataset.who = a.who;
-    // Its live rig moves it (comic-rig-game.ts).
+    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
     shade.dataset.actor = String(index);
+    restShade(shade, a);
+    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
   }
-  if (shade && a.blinkOff) leaveAt(shade, a.blinkOff.at);
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     figure.dataset.pose = a.pose;
+    figure.style.opacity = String(alphaAt(a, Infinity));
     if (a.noShadow) figure.dataset.noShadow = "";
     if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
@@ -99,6 +100,8 @@ function sound(s: ComicSound) {
     "--tilt": `${s.tilt}deg`,
     "--at": `${s.at ?? 0}ms`,
   });
+  // A translated one may take two lines, marks over its capitals.
+  if (typeof s.text !== "string") node.style.setProperty("--sound-line", "1.4");
   if (s.drift) node.classList.add("is-drift");
   if (s.tinted) node.classList.add("is-tinted");
   if (s.until !== undefined) {
@@ -193,7 +196,7 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground, light, sun }: Backdrop = BACKDROPS[panel.backdrop];
+  const { ground, light, sun, darkSky }: Backdrop = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--el": panel.element && `var(--el-${panel.element})`,
@@ -212,6 +215,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.classList.toggle("is-memory", !!panel.memory);
   if (light) figure.classList.add(`is-light-${light}`);
   if (sun) figure.classList.add(`is-sun-${sun}`);
+  if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -227,8 +231,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
-  for (const a of panel.actors.filter((a) => !a.layer))
-    shot.append(...actor(a, panel.actors.indexOf(a), cast, ground !== "none"));
+  panel.actors.forEach((a, i) => {
+    if (!a.layer) shot.append(...actor(a, i, cast, ground !== "none"));
+  });
   if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
@@ -259,6 +264,12 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     });
     caption.textContent = t(panel.caption);
     caption.dataset.line = panel.caption;
+    for (const { line, at } of panel.captionThen ?? []) {
+      const then = el("span", "sc-caption-then", { "--at": `${at}ms` });
+      then.textContent = t(line);
+      then.dataset.line = line;
+      caption.append(" ", then);
+    }
     figure.append(caption);
   }
   return figure;

@@ -1,8 +1,8 @@
 /**
  * What lies far off from Pearlwater Shallows (docs/story/chapter-2.md,
  * panel 1): the afternoon sky, a bank of cloud, the open sea with the
- * Lagoon's reef turning it turquoise, and, on a rock out in it, Tidelotl's
- * stone idol on its steps with the pearl at its brow.
+ * Lagoon's reef turning it turquoise, and the reef's rocks. The idol on
+ * them is shallows-idol.ts.
  */
 import { cumulus } from "../../../../lobby-dens/scenery";
 import { FRAME, HORIZON } from "../vale-frame";
@@ -24,7 +24,6 @@ import {
   type RGB,
 } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
-import type { Pts } from "./shallows-wood";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -229,168 +228,18 @@ export function reefRock(
 }
 
 /**
- * Tidelotl's idol (world-art/lagoon-parts.ts `idol`, seen from the shore):
- * a carved axolotl head on a stepped plinth, frills like a crown, moss on
- * its crown, the pearl set in its brow. `s` is half the head's width.
+ * The reef the idol stands on, seen from afar: `w` wide at the water, not
+ * one slab but a ledge with rocks tumbled along it and past its ends.
  */
-export function idol(c: Ctx, x: number, y: number, s: number, far: number) {
-  const stone = (pts: Pts, light: number, seed: number) => {
-    trace(c, pts);
-    c.fillStyle = css(far$(SHALLOWS.ruin, far));
-    c.fill();
-    trace(c, pts);
-    const xs = pts.map(([px]) => px),
-      ys = pts.map(([, py]) => py);
-    const x0 = Math.min(...xs),
-      y0 = Math.min(...ys);
-    grain(
-      c,
-      { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 },
-      1,
-      (tx, ty) => {
-        let col = tone(
-          SHALLOWS.ruin,
-          light + (fbm(tx / 9, ty / 6, seed, 3) - 0.5) * 0.5,
-        );
-        if (fbm(tx / 18, ty / 9, seed + 3, 2) > 0.6)
-          col = mix(col, SHALLOWS.moss, 0.4);
-        return opaque(far$(col, far));
-      },
-    );
-    trace(c, pts);
-    ink(c, 1.6, 0.6 * (1 - far));
-  };
-  // The steps: five broad treads up out of the water, lit tops, dark risers.
-  const tread = s * 0.2;
-  for (let i = 0; i < 5; i++) {
-    const hw = s * (2.35 - i * 0.28),
-      top = y - tread * (i + 1);
-    stone(
-      [
-        [x - hw, top + tread + 1],
-        [x - hw, top],
-        [x + hw, top],
-        [x + hw, top + tread + 1],
-      ],
-      -0.16,
-      30 + i,
-    );
-    stone(
-      [
-        [x - hw, top],
-        [x - hw + s * 0.14, top - tread * 0.34],
-        [x + hw - s * 0.14, top - tread * 0.34],
-        [x + hw, top],
-      ],
-      0.3,
-      40 + i,
-    );
-  }
-  const by = y - tread * 5.2;
-  // The frills: three carved plumes a side, spread like a crown: each a
-  // leaf of stone, broad in the middle, its barbs cut in along both edges.
-  for (const side of [-1, 1] as const)
-    for (let i = 2; i >= 0; i--) {
-      const a = -0.02 - i * 0.52;
-      const bx = x + side * s * (0.82 - i * 0.12),
-        fy = by - s * (0.5 + i * 0.2);
-      const len = s * (1.02 - i * 0.04),
-        wide = s * 0.2;
-      const dx = side * Math.cos(a),
-        dy = Math.sin(a);
-      const at = (t: number, off: number): [number, number] => [
-        bx + dx * len * t - dy * off * side,
-        fy + dy * len * t + dx * off * side - s * 0.16 * t * t,
-      ];
-      const leaf: [number, number][] = [];
-      const teeth = 5;
-      for (const edge of [-1, 1])
-        for (let k = 0; k <= teeth; k++) {
-          const t = edge < 0 ? k / teeth : 1 - k / teeth;
-          const half = wide * Math.sin(Math.PI * (0.14 + t * 0.8)) ** 0.7;
-          leaf.push(at(t, edge * half));
-          if (k < teeth)
-            leaf.push(at(t + (edge < 0 ? 0.13 : -0.05), edge * half * 0.62));
-        }
-      stone(leaf, side < 0 ? 0.2 - i * 0.04 : -0.16 + i * 0.05, 60 + i);
-      c.beginPath();
-      c.moveTo(...at(0.05, 0));
-      c.lineTo(...at(0.86, 0));
-      ink(c, 1.4, 0.5 * (1 - far));
-    }
-  // The head: a broad dome, lit from the upper left.
-  const head = () => {
-    c.beginPath();
-    c.moveTo(x - s * 0.98, by - s * 0.42);
-    c.bezierCurveTo(
-      x - s * 0.98,
-      by - s * 1.3,
-      x + s * 0.98,
-      by - s * 1.3,
-      x + s * 0.98,
-      by - s * 0.42,
-    );
-    c.bezierCurveTo(
-      x + s * 0.98,
-      by + s * 0.1,
-      x - s * 0.98,
-      by + s * 0.1,
-      x - s * 0.98,
-      by - s * 0.42,
-    );
-    c.closePath();
-  };
-  head();
-  c.fillStyle = css(far$(SHALLOWS.ruin, far));
-  c.fill();
-  head();
-  grain(c, { x: x - s, y: by - s * 1.2, w: s * 2, h: s * 1.3 }, 1, (tx, ty) => {
-    const u = (tx - x) / s,
-      v = (ty - (by - s * 0.5)) / (s * 0.6);
-    const lit = 0.24 - u * 0.36 - v * 0.34;
-    let col = tone(
-      SHALLOWS.ruin,
-      lit + (fbm(tx / 8, ty / 7, 71, 3) - 0.5) * 0.36,
-    );
-    if (v < -0.55 + (fbm(tx / 12, 0, 72, 2) - 0.5) * 0.8)
-      col = mix(col, SHALLOWS.moss, 0.55);
-    if (v > 0.6) col = mix(col, SHALLOWS.weed, 0.35);
-    return opaque(far$(col, far));
-  });
-  head();
-  ink(c, 2, 0.7 * (1 - far));
-  // Carved eyes and the smug little smile.
-  const carve = css(far$(SHALLOWS.ruinDeep, far));
-  for (const side of [-1, 1]) {
-    c.beginPath();
-    c.ellipse(
-      x + side * s * 0.46,
-      by - s * 0.42,
-      s * 0.12,
-      s * 0.14,
-      0,
-      0,
-      Math.PI * 2,
-    );
-    c.fillStyle = carve;
-    c.fill();
-  }
-  c.beginPath();
-  c.moveTo(x - s * 0.34, by - s * 0.2);
-  c.quadraticCurveTo(x, by + s * 0.02, x + s * 0.34, by - s * 0.2);
-  ink(c, 1.8, 0.7 * (1 - far));
-  // The pearl, in its socket.
-  const py = by - s * 0.8;
-  c.beginPath();
-  c.arc(x, py, s * 0.2, 0, Math.PI * 2);
-  c.fillStyle = carve;
-  c.fill();
-  c.beginPath();
-  c.arc(x, py, s * 0.155, 0, Math.PI * 2);
-  c.fillStyle = css(mix(SHALLOWS.pearl, SHALLOWS.shoal, 0.25));
-  c.fill();
-  c.beginPath();
-  c.arc(x - s * 0.05, py - s * 0.05, s * 0.07, 0, Math.PI * 2);
-  c.fillStyle = css(SHALLOWS.pearl);
-  c.fill();
+export function idolReef(c: Ctx, x: number, y: number, w: number, far: number) {
+  for (const [at, wide, tall, seed] of [
+    [-0.02, 0.94, 0.09, 18],
+    [-0.43, 0.2, 0.07, 21],
+    [0.4, 0.26, 0.085, 22],
+    [-0.57, 0.07, 0.024, 23],
+    [0.6, 0.11, 0.034, 24],
+    [0.16, 0.15, 0.045, 25],
+    [-0.21, 0.1, 0.035, 26],
+  ] as const)
+    reefRock(c, x + at * w, y, wide * w, tall * w, seed, far);
 }

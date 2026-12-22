@@ -274,6 +274,41 @@ for (const size of SIZES)
       );
     });
 
+    // Whole marks: the ring round a stop, picked or not, stays off the tips
+    // of the stars under it.
+    test("a stop's ring clears its stars", async ({ page }) => {
+      await openTrail(page, { inset: size.inset });
+      const clear = (id: string) =>
+        page.locator(`.wt-view [data-wm-stop="${id}"]`).evaluate((stop) => {
+          const dot = stop.querySelector(".wm-dot")!;
+          // Each solid ring is a shadow with no offset or blur: its spread.
+          const rings = [
+            ...getComputedStyle(dot).boxShadow.matchAll(
+              /(?<![\d.])0px 0px 0px ([\d.]+)px/g,
+            ),
+          ].map((m) => Number(m[1]));
+          const star = stop.querySelector(".wm-pips .wm-star")!;
+          return {
+            ring: Math.max(...rings),
+            room:
+              star.getBoundingClientRect().top -
+              dot.getBoundingClientRect().bottom -
+              Math.max(...rings),
+          };
+        });
+      for (const { id } of STORY_CHAPTERS[0].stages) {
+        const stop = page.locator(`.wt-view [data-wm-stop="${id}"]`);
+        await stop.evaluate((e: HTMLElement) => e.click());
+        await expect(stop).toHaveClass(/is-picked/);
+        await settle(page);
+        const picked = await clear(id);
+        expect(picked.ring, `${id}: the picked ring`).toBeGreaterThan(5);
+        expect(picked.room, `${id} picked`).toBeGreaterThanOrEqual(1.5);
+      }
+      const other = STORY_CHAPTERS[0].stages[0]!.id;
+      expect((await clear(other)).room).toBeGreaterThanOrEqual(1.5);
+    });
+
     // A stage's rule stands in words over its goals (story-rules.ts), the
     // longest languages included, and the card still shows all it holds.
     for (const lang of ["en", "es", "vi"])

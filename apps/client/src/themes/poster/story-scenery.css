@@ -131,6 +131,35 @@
     transform: skewX(-2.4deg);
   }
 }
+/* A bell is rung: it swings from its hook, wide, then less and less. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-ringing {
+  transform-origin: var(--hook);
+  animation: sc-scene-ring 3.4s ease-in-out var(--ring-at) both;
+}
+@keyframes sc-scene-ring {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(9deg);
+  }
+  30% {
+    transform: rotate(-7deg);
+  }
+  48% {
+    transform: rotate(4.6deg);
+  }
+  66% {
+    transform: rotate(-2.6deg);
+  }
+  84% {
+    transform: rotate(1.1deg);
+  }
+}
 /* Still (Reduce motion): the birds stay where they are, at rest. */
 :root[data-ui="poster"] .story-comic:not(.is-moving) .sc-scene.is-glide {
   opacity: 0.9;
@@ -152,13 +181,67 @@
   }
 }
 
-/* A picture that comes in at its moment (backdrop.ts `at`): a lantern
-   catches, a grin shows in the dark. */
+/* ── a picture that comes, slides in or goes at its moment
+   (story/comic/timed-picture.ts): its wrapper, the size of its layer or of
+   the camera, does it. Still (Reduce motion): what goes is gone, unless its
+   going is the story (is-always), which is then a slower fade. ── */
+:root[data-ui="poster"] .story-comic .sc-timed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 :root[data-ui="poster"]
-  .story-comic.is-moving
+  .story-comic:not(.is-moving)
+  .sc-timed.is-going:not(.is-always) {
+  opacity: 0;
+}
+/* What a picture doesn't do is "none" in its list. */
+:root[data-ui="poster"] .story-comic .sc-timed.is-coming {
+  --does-come: sc-fade var(--fade) ease-in-out var(--come) both;
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-going {
+  --does-go: sc-fade-out var(--fade) ease-in-out var(--go) forwards;
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-sliding {
+  --does-slide: sc-slide-in var(--slide-ms)
+    var(--slide-ease, cubic-bezier(0.25, 0.6, 0.35, 1)) var(--slide-at) both;
+}
+/* Exactly k * k * (3 - 2 * k), the way an actor's leg goes (comic-timing.ts). */
+:root[data-ui="poster"] .story-comic .sc-timed.is-leg {
+  --slide-ease: cubic-bezier(0.3333, 0, 0.6667, 1);
+}
+:root[data-ui="poster"] .story-comic .sc-timed.is-growing {
+  transform-origin: var(--grow-about);
+  --does-grow: sc-grow-in var(--grow-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
+    var(--grow-at) both;
+}
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-timed {
+  --fade: var(--over, 600ms);
+  animation:
+    var(--does-come, none), var(--does-go, none), var(--does-slide, none),
+    var(--does-grow, none);
+}
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
   .sc-panel.is-shown
-  .sc-scene.is-catching {
-  animation: sc-fade var(--over, 600ms) ease-in-out var(--at) both;
+  .sc-timed.is-always {
+  --fade: calc(var(--over, 600ms) * 1.6);
+  animation: var(--does-come, none), var(--does-go, none);
+}
+@keyframes sc-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sc-grow-in {
+  from {
+    scale: var(--grow-from);
+  }
+}
+@keyframes sc-slide-in {
+  from {
+    translate: var(--slide-x) var(--slide-y);
+  }
 }
 
 /* ── the light a place stands in (backdrops/ `light`), thin over its cast
@@ -209,6 +292,7 @@
     .is-light-dim,
     .is-light-night,
     .is-light-moon,
+    .is-dark-sky,
     .is-black,
     .is-memory
   )
@@ -675,6 +759,8 @@
   text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
+  /* A line may say where it breaks ("\n"), as lettered sound may. */
+  white-space: pre-line;
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-lettered {
   animation: sc-fade 500ms ease-out var(--at) both;

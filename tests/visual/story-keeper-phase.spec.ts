@@ -61,29 +61,33 @@ async function openKeeper(
   page: Page,
   size: (typeof SIZES)[number],
   lang: Locale,
+  { boss, stage } = { boss: "grumblecrag", stage: "c1-t8" },
 ) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__keeperGame");
   const errors = await openHub(page);
-  await page.evaluate(() => {
+  await page.evaluate((boss) => {
     const w = window as any;
-    w.__room("raid", { boss: "grumblecrag" });
+    w.__room("raid", { boss });
     // The harness starts the raid already in play, where the server
     // refuses the Lobby fighter the client sends on entering ("browse").
     const reply = w.__reply;
     w.__reply = (ev: string, data: unknown) =>
       ev === "browse" ? { ok: true } : reply(ev, data);
-  });
+  }, boss);
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
   if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(async () => {
+  await page.evaluate(async (stage) => {
     const w = window as any;
     const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
-    w.__keeper = createStoryKeeperDemo((w.__raidArena?.serial ?? 0) + 1000);
+    w.__keeper = createStoryKeeperDemo(
+      (w.__raidArena?.serial ?? 0) + 1000,
+      stage,
+    );
     w.__keeper.snapshot();
-  });
+  }, stage);
   return errors;
 }
 
@@ -689,6 +693,121 @@ for (const lang of ["es", "vi"] as const)
         expect(r.cueCut).toBe(false);
         await expectMarksWhole(page, `story-keeper-scoot-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-scoot-${lang}-${size.name}`);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+/*
+ * Chapter 2's phase, "Nobody Leaves" (story/keepers/tidelotl*.ts): the sea
+ * goes out, the bar reads PANICKING, both friends' plates and the king's
+ * nine pips stay clear of the raid HUD even at the reef line, the callout
+ * says whom to pop, and it ends on the fifth island with nobody beaten.
+ */
+const RESCUE = {
+  es: { panicking: "EN PÁNICO", king: "La burbuja del rey: ¡tres golpes" },
+  vi: { panicking: "HOẢNG LOẠN", king: "Bong bóng của vua: mỗi đứa ba đòn!" },
+} as const;
+
+/** The king's pips and the friends' plates that sit under the raid HUD's words. */
+function rescueUnderHud(page: Page) {
+  return page.evaluate(() => {
+    const w = window as any,
+      a = w.__keeper.arena,
+      v = w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
+      game = document.getElementById("game")!.getBoundingClientRect(),
+      cue = document
+        .querySelector<HTMLElement>('[data-hud="cue"]')!
+        .getBoundingClientRect();
+    const king = a.raid.story.rescue.king;
+    // The top of the pips' arc (tidelotl-fx.ts KING_BUBBLE: 26 up, 68 + 18 out).
+    const pips =
+      game.top + ((king.y - 26 - 68 - 18 - 9 - v.y) / v.height) * game.height;
+    const plates = Array.from(
+      document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+    ).filter(
+      (e) =>
+        !e.hidden &&
+        e.dataset.fighter !== "me" &&
+        e.getBoundingClientRect().top < cue.bottom,
+    ).length;
+    return { pipsClear: pips >= cue.bottom - 2, plates };
+  });
+}
+
+for (const lang of ["es", "vi"] as const)
+  for (const size of SIZES)
+    test(`Nobody Leaves: the bubbles stay clear of the HUD (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openKeeper(page, size, lang, {
+          boss: "tidewyrm",
+          stage: "c2-t8",
+        });
+        const at = { x: 800, y: 640 };
+        const name = (step: string) => `rescue-${step}-${lang}-${size.name}`;
+        await page.evaluate(() => (window as any).__keeper.hold());
+        await run(page, 0.8, at);
+        expect((await reads(page)).title).toContain(RESCUE[lang].panicking);
+        await snap(page, info, name("ebb"));
+        await run(page, 5, at);
+        const sealed = () =>
+          page.evaluate(() => {
+            const { raid } = (window as any).__keeper.arena;
+            return {
+              king: !!raid.story.rescue.king,
+              friends: raid.prisons.length,
+            };
+          });
+        expect(await sealed()).toEqual({ king: true, friends: 2 });
+        await snap(page, info, name("sealed"));
+        // Drifted nearly to the line, both friends waiting short of it.
+        await page.evaluate(() => {
+          const { raid } = (window as any).__keeper.arena;
+          raid.story.rescue.king.y = 215;
+          for (const [i, q] of raid.prisons.entries())
+            Object.assign(q, { x: 540 + 520 * i, y: 330 });
+        });
+        await run(page, 0.2, at);
+        // The camera eases there.
+        await page.waitForTimeout(1200);
+        expect(await rescueUnderHud(page)).toEqual({
+          pipsClear: true,
+          plates: 0,
+        });
+        await snap(page, info, name("line"));
+        // The friends out: the callout turns to the king.
+        await page.evaluate(() => {
+          const a = (window as any).__keeper.arena;
+          a.raid.story.rescue.king.y = 420;
+          for (const q of [...a.raid.prisons])
+            a.freeFromPrison(q.playerId, true);
+        });
+        await run(page, 3.3, at);
+        const r = await reads(page);
+        expect(r.cue).toContain(RESCUE[lang].king);
+        expect(r.cueCut).toBe(false);
+        expect((await rescueUnderHud(page)).plates).toBe(0);
+        await expectMarksWhole(page, name("king"));
+        await expectNoFontFallback(page, name("king"), { root: "#raid-hud" });
+        await snap(page, info, name("king"));
+        // Out: home, on the fifth island, with the tide coming back.
+        await page.evaluate(() => {
+          const { raid, players } = (window as any).__keeper.arena;
+          for (const p of players)
+            if (!p.raidBoss) raid.story.rescue.king.pips[p.id] = 3;
+        });
+        await run(page, 1.6, at);
+        await snap(page, info, name("island"));
         expect(errors).toEqual([]);
       } finally {
         await context.close();

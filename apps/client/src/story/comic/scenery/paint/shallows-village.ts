@@ -22,6 +22,7 @@ import {
   type RGB,
 } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
+import { lapping } from "./shallows-tide";
 import { contact, flat } from "./shallows-flats";
 import {
   boards,
@@ -121,6 +122,8 @@ export interface House {
   ridge: number;
   /** Where its stilts stand on the sand. */
   sand: number;
+  /** The tide is in round its stilts. */
+  flooded?: boolean;
   /** How deep it runs, as a part of the way to the vanishing point. */
   deep: number;
   paint: RGB;
@@ -337,6 +340,9 @@ function stoop(
   }
 }
 
+/** The awning on a wall `wall` tall: its size, its cloth, its scalloped hem. */
+const AWNING = { size: 0.42, cloth: 0.56, hem: 0.16, under: 6 } as const;
+
 /** A striped cloth awning with a scalloped hem over the bakery's front. */
 function awning(
   c: Ctx,
@@ -347,7 +353,7 @@ function awning(
   col: RGB,
 ) {
   const n = 11,
-    drop = s * 0.56;
+    drop = s * AWNING.cloth;
   const at = (u: number, v: number): Pt => [
     x0 + (x1 - x0) * u + (u - 0.5) * v * s * 0.3,
     y + v * drop,
@@ -374,13 +380,13 @@ function awning(
     c.lineTo(dx, dy);
     c.quadraticCurveTo(
       (dx + ex) / 2 + s * 0.05,
-      dy + s * 0.16,
+      dy + s * AWNING.hem,
       (dx + ex) / 2,
-      dy + s * 0.16,
+      dy + s * AWNING.hem,
     );
-    c.quadraticCurveTo((dx + ex) / 2 - s * 0.05, ey + s * 0.16, ex, ey);
+    c.quadraticCurveTo((dx + ex) / 2 - s * 0.05, ey + s * AWNING.hem, ex, ey);
     c.closePath();
-    const g = c.createLinearGradient(0, ay, 0, dy + s * 0.16);
+    const g = c.createLinearGradient(0, ay, 0, dy + s * AWNING.hem);
     g.addColorStop(0, css(tone(base, 0.18)));
     g.addColorStop(0.75, css(base));
     g.addColorStop(1, css(tone(base, -0.2)));
@@ -480,6 +486,45 @@ export function lantern(c: Ctx, x: number, y: number, s: number) {
   ink(c, 1.8, 0.85);
 }
 
+/** Where a house's lamp and windows are, and how big: what an evening lights. */
+export function lightsOf(o: House) {
+  const w = o.x1 - o.x0,
+    wall = o.floor - o.eave;
+  return {
+    /** Where an awning's hem ends: it hides the windows' tops above it. */
+    hem: o.awning
+      ? o.eave + AWNING.under + wall * AWNING.size * (AWNING.cloth + AWNING.hem)
+      : o.eave,
+    windows: (o.windows ?? []).map((u) => ({
+      x: o.x0 + w * u,
+      y: o.eave + wall * 0.45,
+      s: wall * 0.36,
+    })),
+    lamp:
+      o.lamp === undefined
+        ? undefined
+        : { x: o.x0 + w * o.lamp, y: o.eave + 16 + wall * 0.2, s: wall * 0.24 },
+  };
+}
+
+/** Its ridge, end to end: over the middle of the house's depth. */
+const ridgeOf = ({ x0, x1, ridge, deep }: House) =>
+  [back([x0, ridge], deep / 2), back([x1, ridge], deep / 2)] as const;
+
+/** Where the boat on its ridge has its keel, if there is one. */
+const keelOf = (o: House, at: number): readonly [number, number] => {
+  const [x, y] = lerp(...ridgeOf(o), at);
+  return [x, y - 6];
+};
+
+/** The boat on a house's roof alone, just as `stiltHouse` leaves it there:
+ *  to lay over who sits in it. */
+export function boatOnRoof(c: Ctx, o: House) {
+  if (!o.boat) return;
+  const [x, y] = keelOf(o, o.boat.at);
+  rowboat(c, x, y - 1, o.boat.size, o.boat);
+}
+
 /** One house on its stilts, whole: legs, end wall, front, roof, fittings. */
 export function stiltHouse(c: Ctx, o: House) {
   const { x0, x1, floor, eave, ridge, sand, deep } = o;
@@ -489,21 +534,24 @@ export function stiltHouse(c: Ctx, o: House) {
     away = right ? x1 : x0;
   const w = x1 - x0;
   // Shade on the sand under and beside it.
-  castShade(c, (s) => {
-    s.beginPath();
-    s.ellipse((x0 + x1) / 2 + 34, sand + 1, w * 0.62, 15, 0, 0, Math.PI * 2);
-    s.fill();
-  });
+  if (!o.flooded)
+    castShade(c, (s) => {
+      s.beginPath();
+      s.ellipse((x0 + x1) / 2 + 34, sand + 1, w * 0.62, 15, 0, 0, Math.PI * 2);
+      s.fill();
+    });
   // Stilts: the far row first, then cross-braces, then the near row.
   const legs = [0.03, 0.36, 0.67, 0.97];
   for (const u of legs) {
     const [bx, by] = back([x0 + w * u, sand], deep);
+    if (!o.flooded) contact(c, bx + 3, by, 15, 4);
     post(c, bx, floor + 2, by, 13, {
       seed: o.seed + 20,
       wet: 26,
       far: 0.12,
       cap: false,
     });
+    if (o.flooded) lapping(c, bx, by - 2, 24, SHALLOWS.foam);
   }
   const under = back([near, floor], deep);
   trace(c, [
@@ -635,16 +683,15 @@ export function stiltHouse(c: Ctx, o: House) {
       c,
       x0 + w * 0.03,
       x0 + w * 0.72,
-      eave + 6,
-      wall * 0.42,
+      eave + AWNING.under,
+      wall * AWNING.size,
       SHALLOWS.paintCoral,
     );
   // The roof: the slope we face, over the eave; then the verge board.
   const over = 20;
   const ox0 = x0 - (right ? 12 : over),
     ox1 = x1 + (right ? over : 12);
-  const r0 = back([x0, ridge], deep / 2),
-    r1 = back([x1, ridge], deep / 2);
+  const [r0, r1] = ridgeOf(o);
   const drop = 15;
   shingles(c, r0, r1, [ox0, eave + drop], [ox1, eave + drop], {
     col: o.roof,
@@ -678,9 +725,8 @@ export function stiltHouse(c: Ctx, o: House) {
     { seed: o.seed + 14, width: 11, line: 2 },
   );
   if (o.boat) {
-    const at = lerp(r0, r1, o.boat.at);
     const slope: Pts = [r0, r1, [ox1, eave + drop], [ox0, eave + drop]];
-    parkedBoat(c, at[0], at[1] - 6, o.boat, slope);
+    parkedBoat(c, ...keelOf(o, o.boat.at), o.boat, slope);
   }
   // The sign on its bracket, over the end wall, clear of the door.
   if (o.sign) hangingSign(c, near + (right ? -46 : 46), eave + 34, wall * 0.29);

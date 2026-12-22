@@ -5,6 +5,7 @@
  * mixed as the game plays them.
  */
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { callPitch } from "../../apps/client/src/audio";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SOUND_FILES,
@@ -24,6 +25,8 @@ interface Heard {
   at: number;
   sound: SoundId;
   volume: number;
+  pitch: number;
+  cut?: number;
 }
 const heard: Heard[] = [];
 const last = new Map<string, number>();
@@ -42,7 +45,13 @@ const recorder: ComicAudio = {
     // The game's own rule: one sound isn't repeated within its gap.
     if (now - (last.get(call.key) ?? -1e9) < call.gap * 1000) return;
     last.set(call.key, now);
-    heard.push({ at: now, sound, volume: call.volume ?? 1 });
+    heard.push({
+      at: now,
+      sound,
+      volume: call.volume ?? 1,
+      pitch: callPitch(call),
+      cut: call.cut,
+    });
   },
 };
 
@@ -71,6 +80,8 @@ export async function soundtrack(from: number) {
     heard.map(async (h) => ({
       at: Math.max(0, h.at - from) / 1000,
       level: SOUND_FILES[h.sound].gain * h.volume,
+      pitch: h.pitch,
+      cut: h.cut,
       recording: await decoder.decodeAudioData(
         await (await fetch(SOUND_FILES[h.sound].url)).arrayBuffer(),
       ),

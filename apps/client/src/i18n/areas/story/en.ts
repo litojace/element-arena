@@ -15,14 +15,18 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
+import { storyC1Why } from "./c1-why";
 import { storyC2 } from "./c2-en";
+import { storyC2Why } from "./c2-why";
 import { storyC3 } from "./c3-en";
 import { storyC4 } from "./c4-en";
 import { storyC5 } from "./c5-en";
 
 export const story = {
   ...storyC1,
+  ...storyC1Why,
   ...storyC2,
+  ...storyC2Why,
   ...storyC3,
   ...storyC4,
   ...storyC5,
@@ -142,7 +146,7 @@ export const story = {
   "story.goal.kosWithin": "KO {n} foes within {s}s of each other",
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
-  "story.goal.escortAbove.fawnfare": "Keep Fawnfare above {pct}% health",
+  "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };

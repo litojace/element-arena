@@ -1,0 +1,370 @@
+/** Chapter 2 after its second stage (T2): panel 5, Tidefin comes back. */
+import type { ComicActor } from "../comic-types";
+import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
+
+/** Far out on the Flats: Tidefin's run, and what stands up behind it. */
+const FAR_OUT = 27;
+const SPLASH_AT = 3100;
+/** The two who watched it come back (5). */
+const WATCHING: ComicActor[] = [
+  {
+    who: "you",
+    pose: "idle",
+    facing: "left",
+    tag: true,
+    spot: { x: 60, bottom: 15, height: 32 },
+  },
+  {
+    who: "glacelle",
+    pose: "idle",
+    facing: "left",
+    beats: [{ at: 2900, pose: "blink" }],
+    spot: { x: 80, bottom: 14, height: 38 },
+  },
+];
+
+/** Echoes on the next wave, coming in with it from this far off (T3). */
+const RIDE_IN = 26;
+const RIDERS: ComicActor[] = (
+  [
+    ["tidefin", 78.5, 55],
+    ["mossloth", 86, 43],
+  ] as const
+).map(([who, x, bottom]) => ({
+  who,
+  pose: "idle",
+  facing: "left",
+  echo: true,
+  noShadow: true,
+  comes: { at: 2000, ms: 500 },
+  begins: { x: RIDE_IN },
+  legs: [{ at: 2000, ms: 3000, to: { x: 0 } }],
+  spot: { x, bottom, height: 17 },
+}));
+
+export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
+  {
+    // The pearls are home, in Coral's apron. Somebody is already running.
+    id: "all-of-them",
+    panels: [
+      {
+        backdrop: "shallows-dock-end",
+        width: 1,
+        ms: 4600,
+        cues: [
+          { at: 200, cue: "wetSteps" },
+          { at: 700, cue: "chime" },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.1 },
+          to: { x: 0, y: 0, zoom: 1.05 },
+          ms: 2400,
+        },
+        actors: [
+          {
+            // Off over the Flats, before anyone can thank it.
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "happy",
+            legs: [{ at: 100, ms: 2900, to: { x: 52, up: 6 }, gait: "run" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 68, bottom: 19, height: 26 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 15, bottom: 15, height: 33 },
+          },
+          {
+            who: "coral",
+            pose: "idle",
+            facing: "down",
+            mood: "happy",
+            has: { picture: "shallows-apron", x: 0, up: 5, width: 48 },
+            spot: { x: 33, bottom: 9, height: 31 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "left",
+            mood: "happy",
+            turns: [{ at: 2900, facing: "right" }],
+            spot: { x: 50, bottom: 16, height: 36 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "coral",
+            line: "story.ch2.pearls.allOfThem",
+            left: 6,
+            right: 20,
+            top: 8,
+            at: 900,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // What it will not say: it ran ahead, alone, and the sea stood up. No
+    // words.
+    id: "the-wave",
+    panels: [
+      {
+        backdrop: "shallows-flats",
+        width: 1,
+        ms: 4000,
+        cues: [
+          { at: 200, cue: "wetSteps" },
+          { at: 1100, cue: "wave" },
+          { at: SPLASH_AT, cue: "greatSplash" },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.28 },
+          to: { x: 0, y: 0, zoom: 1.12 },
+          ms: 2600,
+        },
+        shake: { at: SPLASH_AT, strength: "strong" },
+        props: [
+          {
+            picture: "shallows-wave",
+            spot: { x: 62, bottom: FAR_OUT - 3, height: 44 },
+            at: 900,
+            over: 300,
+            slide: { from: { x: 24, y: 0 }, at: 900, ms: 2300 },
+            grow: {
+              from: { x: 0.75, y: 0.12 },
+              about: { x: 62, y: 100 - FAR_OUT + 3 },
+              at: 900,
+              ms: 1700,
+            },
+          },
+          {
+            picture: "shallows-spray",
+            front: true,
+            spot: { x: 43, bottom: FAR_OUT - 5, height: 44 },
+            at: SPLASH_AT,
+            over: 160,
+            grow: {
+              from: { x: 0.5, y: 0.2 },
+              about: { x: 43, y: 100 - FAR_OUT + 5 },
+              at: SPLASH_AT,
+              ms: 380,
+            },
+          },
+        ],
+        actors: [
+          {
+            // Chin up; it never looks round until it is too late.
+            who: "tidefin",
+            pose: "idle",
+            facing: "left",
+            mood: "happy",
+            moods: [{ at: 2700, mood: "hurt" }],
+            begins: { x: 34 },
+            legs: [{ at: 0, ms: 2700, to: { x: 0 }, gait: "run" }],
+            turns: [{ at: 2750, facing: "right" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 41, bottom: FAR_OUT, height: 19 },
+          },
+        ],
+        sounds: [
+          {
+            text: "SPLOOSH",
+            x: 24,
+            bottom: 66,
+            tilt: -7,
+            size: "loud",
+            at: SPLASH_AT,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // …and gave it back, at our feet, the wrong way up. No words either.
+    id: "washed-up",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 2600,
+        cues: [
+          { at: 0, cue: "wave", volume: 0.6 },
+          { at: 1500, cue: "drip" },
+        ],
+        camera: {
+          from: { x: 4, y: 0, zoom: 1.1 },
+          to: { x: 4, y: 0, zoom: 1.1 },
+          ms: 1000,
+        },
+        props: [
+          {
+            picture: "shallows-pearls",
+            spot: { x: 69, bottom: 14, height: 14 },
+          },
+        ],
+        actors: [
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "dizzy",
+            turned: 180,
+            begins: { x: -34 },
+            legs: [{ at: 100, ms: 1200, to: { x: 0 } }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 38, bottom: 9, height: 34 },
+          },
+          ...WATCHING,
+        ],
+      },
+    ],
+  },
+  {
+    // Panel 5 · medium · eye level · 3.5 s: at the Wreck's anchor.
+    id: "obviously",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 4600,
+        cues: [{ at: 100, cue: "trickle", volume: 0.8 }],
+        camera: {
+          from: { x: 4, y: 0, zoom: 1.1 },
+          to: { x: 4, y: 0, zoom: 1.1 },
+          ms: 1000,
+        },
+        props: [
+          {
+            picture: "shallows-pearls",
+            spot: { x: 69, bottom: 14, height: 14 },
+          },
+        ],
+        actors: [
+          {
+            // Out of breath, and not quite looking at you.
+            who: "tidefin",
+            pose: "idle",
+            facing: "left",
+            mood: "hurt",
+            moods: [{ at: 3300, mood: "focus" }],
+            turns: [
+              { at: 900, facing: "right" },
+              { at: 3200, facing: "left" },
+            ],
+            has: ORDER_ON_CHEST,
+            spot: { x: 34, bottom: 11, height: 34 },
+          },
+          ...WATCHING,
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.wreck.theScroll",
+            left: 5,
+            right: 34,
+            top: 3,
+            at: 400,
+          },
+          {
+            who: "glacelle",
+            line: "story.ch2.wreck.youHaveIt",
+            left: 68,
+            right: 4,
+            top: 12,
+            at: 2100,
+          },
+          {
+            who: "tidefin",
+            line: "story.ch2.wreck.forNothing",
+            left: 5,
+            right: 34,
+            top: 25,
+            at: 3300,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Its own account of it, and what comes in behind: T3.
+    id: "riding-it",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 5600,
+        cues: [{ at: 2200, cue: "wave", volume: 0.7 }],
+        camera: {
+          from: { x: 2, y: 0, zoom: 1.06 },
+          to: { x: -2, y: 0, zoom: 1.06 },
+          ms: 3600,
+        },
+        props: [
+          {
+            picture: "shallows-wave",
+            front: true,
+            spot: { x: 83, bottom: 34, height: 27 },
+            at: 2000,
+            over: 500,
+            slide: {
+              from: { x: RIDE_IN, y: 0 },
+              at: 2000,
+              ms: 3000,
+              asLeg: true,
+            },
+          },
+        ],
+        actors: [
+          ...RIDERS,
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "focus",
+            beats: [{ at: 1500, pose: "blink" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 30, bottom: 11, height: 34 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "left",
+            tag: true,
+            turns: [{ at: 2900, facing: "right" }],
+            spot: { x: 45, bottom: 13, height: 32 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "left",
+            turns: [{ at: 2300, facing: "right" }],
+            spot: { x: 60, bottom: 14, height: 38 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.wreck.letItWin",
+            left: 5,
+            right: 40,
+            top: 4,
+            at: 500,
+          },
+          {
+            who: "glacelle",
+            line: "story.ch2.wreck.riding",
+            left: 8,
+            right: 33,
+            top: 25,
+            at: 3000,
+          },
+        ],
+      },
+    ],
+  },
+]);

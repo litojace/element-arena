@@ -12,6 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
+import type { Facing, ThingInHand } from "./comic-types";
 import type { SheetCell } from "./still-sheet";
 import { figureBox, type PixelBox } from "./figure-box";
 import type { WornGlasses } from "./comic-types";
@@ -22,7 +23,9 @@ export interface PoseOrder {
   skin: SkinLook | null;
   pose: AnimationState;
   at: number;
-  facing: "down" | "left" | "right" | "up";
+  facing: Facing;
+  /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
+  turnsFrom?: readonly Facing[];
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
@@ -42,6 +45,8 @@ export interface PoseOrder {
   glasses?: WornGlasses;
   /** Stars go round over its head (ComicActor.stars). */
   stars?: boolean;
+  /** What it has with it (ComicActor.has). */
+  has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -54,6 +59,12 @@ export const inOwnLook = (order: PoseOrder): PoseOrder => ({
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) => !!order.skin || !!order.stars;
+
+/** Every way it looks in its panel: at the end, and before each turn. */
+export const facingsOf = (order: PoseOrder): readonly Facing[] => [
+  order.facing,
+  ...(order.turnsFrom ?? []),
+];
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -77,6 +88,7 @@ export const poseKey = (p: PoseOrder) =>
       : "",
     p.stars ? "stars" : "",
     p.mood ?? "",
+    p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 
 export const ANGLE = {

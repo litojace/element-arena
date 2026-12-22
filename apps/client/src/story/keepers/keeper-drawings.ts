@@ -9,6 +9,7 @@ import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster"
 import type { Fx } from "../../fx-engine";
 import { drawKeeperDust } from "./cragmuff-dust-fx";
 import { drawGrayIsAColor } from "./prismell-fx";
+import { drawRescue } from "./tidelotl-fx";
 
 /**
  * The phase's drawing this frame. `clock` is the scene's time (s); `low`:
@@ -24,6 +25,7 @@ export type KeeperDrawing = (
 
 const KEEPER_DRAWINGS: Partial<Record<RaidBossId, KeeperDrawing>> = {
   grumblecrag: drawKeeperDust,
+  tidewyrm: drawRescue,
   prismatail: drawGrayIsAColor,
 };
 

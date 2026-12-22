@@ -13,7 +13,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.opening.bringIt": "来就来。",
   "story.ch1.opening.rockOkay": "……那块石头没事吧？",
   "story.ch1.opening.itsFine": "那是Terradon。它没事，两百年来一直没事。",
-
+  // Panels 4 to 17, a comic each (comic/chapters/chapter-1-*.ts).
   "story.ch1.planA.title": "A计划",
   "story.ch1.planA.feelThat": "打得过瘾。好，先别动。感觉到没？",
   "story.ch1.planA.wonky": "大地的共鸣跑调了。老Cragmuff把自己关进了斗技场。",

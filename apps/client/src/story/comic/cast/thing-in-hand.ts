@@ -1,0 +1,76 @@
+/**
+ * Something a figure has with it in a panel (a scroll under its arm, a
+ * bottle it holds up): a painted picture drawn with its rig, so it goes
+ * where the figure goes and stands in its still picture too.
+ */
+import type Phaser from "phaser";
+import { addCanvasTexture } from "../../../canvas-texture";
+import { drawAtShare } from "../../../animation/shrunk-texture";
+import { inHand } from "../comic-timing";
+import type { ThingInHand } from "../comic-types";
+import type { ComicRig, RigMaker } from "./guest";
+
+/** Over all of its own figure or behind it, and under the next one (comic-rig-game.ts). */
+const OVER_FIGURE = 4;
+const BEHIND_FIGURE = -0.5;
+
+const keyOf = (thing: ThingInHand) => `comic-thing-${thing.picture}`;
+
+function thingTexture(
+  scene: Phaser.Scene,
+  thing: ThingInHand,
+  picture: HTMLCanvasElement,
+) {
+  const key = keyOf(thing);
+  if (!scene.textures.exists(key))
+    addCanvasTexture(scene.textures, key, picture);
+  return key;
+}
+
+/** `make`'s figure with `thing` in hand, `picture` its painted picture. */
+export const withThing =
+  (make: RigMaker, thing: ThingInHand, picture: HTMLCanvasElement): RigMaker =>
+  (scene, depth, order): ComicRig => {
+    const rig = make(scene, depth, order);
+    const key = thingTexture(scene, thing, picture);
+    const image = scene.add
+      .image(0, 0, key)
+      .setOrigin(0.5, 0.5)
+      .setDepth(depth + (thing.tucked ? BEHIND_FIGURE : OVER_FIGURE));
+    const full = {
+      image: picture,
+      width: picture.width,
+      height: picture.height,
+    };
+    return {
+      parts: [
+        ...(rig.parts ?? []),
+        {
+          key,
+          painted: picture.width / thing.width,
+          setShare: (share) =>
+            drawAtShare(scene.textures.get(key), full, share),
+        },
+      ],
+      trigger: (move, now, ms) => rig.trigger(move, now, ms),
+      render(frame, x, y, now, scale, alpha) {
+        rig.render(frame, x, y, now, scale, alpha);
+        // It changes sides with the figure, never mirrored itself.
+        const side = frame.order.facing === "left" ? -1 : 1;
+        image.setRotation((side * (thing.tilt ?? 0) * Math.PI) / 180);
+        image.setVisible(inHand(thing, frame.ms));
+        const size = thing.width / picture.width;
+        if (thing.tucked && rig.underArm?.(image))
+          image.setPosition(side * thing.x, -thing.up).setScale(size);
+        else
+          image
+            .setPosition(x + side * thing.x * scale, y - thing.up * scale)
+            .setScale(size * scale)
+            .setAlpha(alpha);
+      },
+      destroy() {
+        rig.destroy();
+        image.destroy();
+      },
+    };
+  };

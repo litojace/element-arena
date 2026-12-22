@@ -2,6 +2,8 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ko";
 import c2 from "./c2-ko";
+import { storyC1Why } from "./c1-why";
+import { storyC2Why } from "./c2-why";
 import c4 from "./c4-ko";
 import c3 from "./c3-ko";
 import c5 from "./c5-ko";
@@ -10,6 +12,8 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
+  ...storyC1Why,
+  ...storyC2Why,
   ...c4,
   ...c3,
   ...c5,
@@ -51,7 +55,7 @@ const lines: Lines<typeof story> = {
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
-  "story.stage.encore": "{stage} · Encore",
+  "story.stage.encore": "{stage} · 앙코르",
   "story.result.cleared": "스테이지 클리어!",
   "story.result.lost": "이번엔 아쉽네.",
   "story.result.saving": "별 저장 중…",
@@ -119,8 +123,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "적 {n}명을 {s}초 안에 연달아 쓰러뜨리기",
   "story.goal.roundElements": "서로 다른 속성 {n}개로 라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 계속 {pct}% 초과로 지키기",
-  "story.goal.escortAbove.fawnfare":
-    "Fawnfare 체력을 계속 {pct}% 초과로 지키기",
+  "story.goal.escortAbove.fawnfare": "그 아이 체력을 계속 {pct}% 초과로 지키기",
   "story.goal.dodgeBorrowed": "엘리트의 빌린 기술에 안 맞기",
   "story.goal.championOf": "{names}(으)로 승리",
 };

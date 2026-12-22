@@ -36,13 +36,13 @@ const ALL = {
 /** The files, apart, so a test can see no two use one name. */
 export const SOUND_SETS = [
   STORY_COMIC_SOUNDS,
-  STORY_CHAPTER_1_SOUNDS,
   STAR_SOUNDS,
   STORY_SHALLOWS_SOUNDS,
   STORY_NOTE_SOUNDS,
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
   STORY_PROMENADE_SOUNDS,
+  STORY_CHAPTER_1_SOUNDS,
 ] as const;
 
 export type SoundId = keyof typeof ALL;

@@ -13,19 +13,25 @@ import type {
   ComicProp,
 } from "./comic-types";
 import type { ComicCue } from "./cues";
-import { cameraOf, finalMood, finalPose } from "./comic-timing";
+import { cameraOf, finalMood, finalPose, inHand } from "./comic-timing";
 
 export interface Recap {
   /** What happened and what is open, in the narrator's voice. */
   caption: MessageKey;
+  /** More lines under it, two at most, each once the last is read. */
+  then?: readonly MessageKey[];
   /** One quiet sound under it, if any. */
   cue?: ComicCue;
   /** Which panel of the page, if it has more than one. */
   panel?: number;
+  /** The words written on a thing in it stay (the royal order's). */
+  written?: true;
 }
 
 const MS = 3000;
 const CAPTION_AT = 800;
+/** From one line of the narrator's to the next. */
+const LINE_MS = 1800;
 
 /**
  * A figure as its panel left it: its last pose and face, at its place. All
@@ -33,24 +39,28 @@ const CAPTION_AT = 800;
  * and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, tag, crest, ...stays } = actor;
+  const { beats, holds, moods, walkIn, rise, tag, crest, has, ...stays } =
+    actor;
   return {
     ...stays,
+    has: has && inHand(has) ? { ...has, from: undefined } : undefined,
     pose: finalPose(actor),
     mood: finalMood(actor),
     crest: crest && { lean: crest.lean },
   };
 }
 
-/** A thing in the panel at rest, with nothing written on it. */
-function atRest(prop: ComicProp): ComicProp {
+/** A thing in the panel at rest; what is written on it goes, or was there
+ *  all along. */
+function atRest(prop: ComicProp, written: boolean): ComicProp {
   if (!("picture" in prop)) return prop;
   const { picture, spot, tilt, soft, front } = prop;
-  return { picture, spot, tilt, soft, front };
+  const words = written && prop.words && { ...prop.words, at: 0 };
+  return { picture, spot, tilt, soft, front, ...(words && { words }) };
 }
 
-/** `panel` as it ended: no words, no lettering, no sound, nothing moving. */
-function memoryOf(panel: ComicPanel): ComicPanel {
+/** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
+function memoryOf(panel: ComicPanel, written = false): ComicPanel {
   const { backdrop, element } = panel;
   const { to } = cameraOf(panel);
   return {
@@ -60,7 +70,7 @@ function memoryOf(panel: ComicPanel): ComicPanel {
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },
-    props: panel.props?.map(atRest),
+    props: panel.props?.map((prop) => atRest(prop, written)),
     actors: panel.actors.map(ended),
   };
 }
@@ -81,9 +91,13 @@ export function previously(
     id: "previously",
     panels: [
       {
-        ...memoryOf(panel),
+        ...memoryOf(panel, recap.written),
         caption: recap.caption,
         captionAt: CAPTION_AT,
+        captionThen: recap.then?.map((line, i) => ({
+          line,
+          at: CAPTION_AT + (i + 1) * LINE_MS,
+        })),
         cues: recap.cue && [{ at: CAPTION_AT, cue: recap.cue }],
       },
     ],

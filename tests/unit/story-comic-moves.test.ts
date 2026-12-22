@@ -1,0 +1,211 @@
+// What goes about a comic's panel: figures that walk off, leap in, turn or
+// fade, and pictures that come, slide in and go (docs/story-comics.md).
+import { describe, expect, it } from "vitest";
+import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  ECHO_ALPHA,
+  actorFrame,
+  alphaAt,
+  facingAt,
+  finalFacing,
+  inHand,
+  motionEnds,
+  wayAt,
+} from "../../apps/client/src/story/comic/comic-timing";
+import type {
+  ComicActor,
+  ComicPanel,
+} from "../../apps/client/src/story/comic/comic-types";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { timingEnds } from "../../apps/client/src/story/comic/timed-picture";
+
+const SPOT = { x: 40, bottom: 14, height: 40 };
+const frames = (a: ComicActor, still = false) => {
+  const out = [];
+  for (let ms = 0; ms < 6000; ms += 16)
+    out.push({ ms, ...actorFrame(a, ms, ms - 16, heldMove, still) });
+  return out;
+};
+
+describe("a figure's legs", () => {
+  // Panel 12: it walks two steps away, stops, comes back and sits.
+  const leaver: ComicActor = {
+    who: "tidefin",
+    pose: "idle",
+    facing: "left",
+    turns: [
+      { at: 2400, facing: "right" },
+      { at: 3000, facing: "down" },
+    ],
+    holds: [{ at: 3000, pose: "sit" }],
+    legs: [
+      { at: 500, ms: 1100, to: { x: -14 }, gait: "walk" },
+      { at: 2400, ms: 600, to: { x: 0 }, gait: "walk" },
+    ],
+    spot: SPOT,
+  };
+
+  it("take it there and back with no jump, walking only on the way", () => {
+    const all = frames(leaver);
+    all.slice(1).forEach((f, i) => {
+      expect(Math.abs(f.dx - all[i].dx), `${f.ms} ms`).toBeLessThan(0.006);
+    });
+    const at = (ms: number) => all.find((f) => f.ms >= ms)!;
+    expect(at(300)).toMatchObject({ dx: 0, held: "idle", speed: 0 });
+    expect(at(1000).held).toBe("walk");
+    expect(at(2000)).toMatchObject({ held: "idle", facing: "left" });
+    expect(at(2000).dx).toBeCloseTo(-0.14);
+    expect(at(3500)).toMatchObject({ held: "sit", facing: "down" });
+    expect(at(3500).dx).toBeCloseTo(0);
+  });
+
+  it("stay at its spot with Reduce motion, its turns and poses kept", () => {
+    for (const f of frames(leaver, true)) {
+      expect(f.dx).toBe(0);
+      expect(f.speed).toBe(0);
+    }
+    expect(actorFrame(leaver, 3500, 3484, heldMove, true)).toMatchObject({
+      held: "sit",
+      facing: "down",
+    });
+  });
+
+  it("leap up and land on the ground, in from where it begins", () => {
+    const diver: ComicActor = {
+      who: "tidefin",
+      pose: "idle",
+      begins: { x: 20, up: -30 },
+      legs: [{ at: 0, ms: 400, to: {}, leap: 24 }],
+      spot: SPOT,
+    };
+    expect(wayAt(diver, -1)).toMatchObject({ x: 20, up: -30 });
+    expect(wayAt(diver, 200).up).toBeCloseTo(9);
+    expect(wayAt(diver, 400)).toMatchObject({ x: 0, up: 0 });
+    // Up is off the ground: its shadow is told, its feet go by its height.
+    const mid = actorFrame(diver, 200, 184, heldMove);
+    expect(mid.aloft).toBeCloseTo(9);
+    expect(mid.dy).toBeCloseTo(-9 / SPOT.height);
+  });
+
+  it("begin after the leg before them has ended, in every comic", () => {
+    for (const comic of COMICS)
+      for (const page of comic.pages)
+        for (const panel of page.panels)
+          for (const a of panel.actors)
+            (a.legs ?? []).forEach((leg, i, all) => {
+              const before = all[i - 1];
+              if (before)
+                expect(
+                  leg.at,
+                  `${comic.id}/${page.id}: ${a.who}'s leg ${i}`,
+                ).toBeGreaterThanOrEqual(before.at + before.ms);
+            });
+  });
+});
+
+describe("how a figure shows and looks", () => {
+  const echo: ComicActor = {
+    who: "tidefin",
+    pose: "idle",
+    echo: true,
+    comes: { at: 1400, ms: 800 },
+    spot: SPOT,
+  };
+
+  it("an Echo fades in and is never whole", () => {
+    expect(alphaAt(echo, 1400)).toBe(0);
+    expect(alphaAt(echo, 1800)).toBeCloseTo(ECHO_ALPHA / 2);
+    expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
+  });
+
+  it("one that leaves is gone from its still", () => {
+    const popped = { ...echo, comes: undefined, leaves: { at: 400, ms: 200 } };
+    expect(alphaAt(popped, 0)).toBe(ECHO_ALPHA);
+    expect(alphaAt(popped, Infinity)).toBe(0);
+  });
+
+  it("looks its first way until it turns, and its still the last", () => {
+    const a: ComicActor = {
+      ...echo,
+      facing: "left",
+      turns: [{ at: 900, facing: "right" }],
+    };
+    expect(facingAt(a, 899)).toBe("left");
+    expect(facingAt(a, 900)).toBe("right");
+    expect(finalFacing(a)).toBe("right");
+    expect(finalFacing(echo)).toBe("down");
+  });
+});
+
+describe("a picture that comes, slides and goes", () => {
+  it("ends when the last of it does", () => {
+    expect(timingEnds({})).toBe(0);
+    expect(timingEnds({ at: 500 })).toBe(1100);
+    expect(timingEnds({ at: 500, until: 2000, over: 400 })).toBe(2400);
+    expect(
+      timingEnds({
+        until: 100,
+        slide: { from: { x: 9, y: 0 }, at: 0, ms: 900 },
+      }),
+    ).toBe(900);
+    expect(
+      timingEnds({
+        until: 100,
+        grow: {
+          from: { x: 0.2, y: 1 },
+          about: { x: 50, y: 90 },
+          at: 400,
+          ms: 1200,
+        },
+      }),
+    ).toBe(1600);
+  });
+
+  it("keeps its panel playing until then", () => {
+    const panel: ComicPanel = {
+      backdrop: "black",
+      width: 1,
+      ms: 100,
+      actors: [],
+      props: [{ picture: "shallows-lantern", spot: SPOT, until: 3000 }],
+    };
+    expect(motionEnds(panel)).toBe(3600);
+  });
+});
+
+describe("a thing handed over in a panel", () => {
+  const PANEL: ComicPanel = {
+    backdrop: "arena-day",
+    width: 1,
+    ms: 2000,
+    actors: [],
+  };
+  const thing = { picture: "shallows-order", x: 0, up: 20, width: 20 } as const;
+
+  it("is in one pair of hands at a time, in a still in the last", () => {
+    const gave = { ...thing, until: 900 },
+      took = { ...thing, from: 900 };
+    for (const ms of [0, 899, 900, 5000])
+      expect([ms, inHand(gave, ms), inHand(took, ms)]).toEqual([
+        ms,
+        ms < 900,
+        ms >= 900,
+      ]);
+    expect([inHand(gave), inHand(took), inHand(thing)]).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("keeps its panel playing until it is", () => {
+    const late = (has: ComicActor["has"]) =>
+      motionEnds({
+        ...PANEL,
+        actors: [{ who: "tidefin", pose: "idle", spot: SPOT, has }],
+      });
+    expect(late(thing)).toBe(2000);
+    expect(late({ ...thing, until: 2600 })).toBe(2600);
+    expect(late({ ...thing, from: 2700 })).toBe(2700);
+  });
+});

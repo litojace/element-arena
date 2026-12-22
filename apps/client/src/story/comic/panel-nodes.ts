@@ -1,6 +1,7 @@
 /** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
-import type { PanelSpot } from "./comic-types";
+import { alphaAt, shadeNear } from "./comic-timing";
+import type { ComicActor, PanelSpot } from "./comic-types";
 
 /** An element with a class and its style, custom properties included. */
 export function el<K extends keyof HTMLElementTagNameMap>(
@@ -44,6 +45,14 @@ export function setAfloat(node: HTMLElement, { height }: PanelSpot) {
   node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
 }
 
+/** A figure's shadow as its still has it: where it stands in the end. */
+export function restShade(shade: HTMLElement, a: ComicActor) {
+  const near = shadeNear(a.floats ?? 0);
+  shade.style.removeProperty("transform");
+  shade.style.scale = String(near);
+  shade.style.opacity = String(alphaAt(a, Infinity) * near);
+}
+
 /**
  * A painted pose placed by its figure: the body is `spot.height` tall and
  * stands at `spot.bottom`, its sparks and glow round it wherever they fall
@@ -53,6 +62,8 @@ export function placedFigure(
   { canvas, picture, figure }: PaintedPose,
   className: string,
   spot: PanelSpot,
+  /** Degrees, about the figure's own middle. */
+  turned = 0,
 ) {
   const perUnit = spot.height / (figure.bottom - figure.top);
   const node = placed(canvas, className, {
@@ -62,5 +73,11 @@ export function placedFigure(
   });
   const middle = (figure.left + figure.right) / 2 - picture.left;
   node.style.translate = `${(-100 * middle) / (picture.right - picture.left)}% 0`;
+  if (turned) {
+    const down = (figure.top + figure.bottom) / 2 - picture.top;
+    const share = (part: number, whole: number) => `${(100 * part) / whole}%`;
+    node.style.transformOrigin = `${share(middle, picture.right - picture.left)} ${share(down, picture.bottom - picture.top)}`;
+    node.style.rotate = `${turned}deg`;
+  }
   return node;
 }
