@@ -1,0 +1,7 @@
+goals {"kind": "clear"} / {"kind": "under", "seconds": 50} / {"kind": "under", "seconds": 45} | c3-t7 (elite) as normal · wins 37/72 (51%) · win time 63 s · stars 51% / 10% / 10%
+goals {"kind": "clear"} / {"kind": "under", "seconds": 50} / {"kind": "under", "seconds": 45} | c3-t7 (elite) as human · wins 72/72 (100%) · win time 29 s · stars 100% / 100% / 93%
+goals {"kind": "clear"} / {"kind": "round-above", "health": 0.7} / {"kind": "under", "seconds": 75} | c3-t5 (teams) as human · wins 72/72 (100%) · win time 57 s · stars 100% / 43% / 89% · foes after an ally 4% of the time (ally:player 0.05), damage ally:player 0.15
+goals {"kind": "clear"} / {"kind": "under", "seconds": 50} / {"kind": "under", "seconds": 45} | c3-t7 (elite) as easy · wins 32/72 (44%) · win time 79 s · stars 44% / 8% / 6%
+goals {"kind": "clear"} / {"kind": "round-above", "health": 0.7} / {"kind": "under", "seconds": 75} | c3-t5 (teams) as normal · wins 66/72 (92%) · win time 123 s · stars 92% / 15% / 21% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.13
+goals {"kind": "clear"} / {"kind": "round-above", "health": 0.7} / {"kind": "under", "seconds": 75} | c3-t5 (teams) as easy · wins 50/72 (69%) · win time 175 s · stars 69% / 0% / 3% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.09
+done
