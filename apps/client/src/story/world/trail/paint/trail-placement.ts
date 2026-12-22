@@ -12,7 +12,8 @@ import { sceneOf, type TrailSceneId } from "../trail-scenes";
 import { ROAD_W_NEAR, depthScale } from "./trail-camera";
 import { SHOWN_H, TRAIL_H, toUnits, type TrailFrame } from "./trail-frame";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
-import { SCENE_SPECS, type SceneItem } from "./scene-specs";
+import type { SceneItem } from "./scene-item";
+import { SCENE_SPECS } from "./scene-specs";
 
 export interface Box {
   x0: number;
