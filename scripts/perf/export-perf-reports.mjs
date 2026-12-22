@@ -126,6 +126,9 @@ export const KEEP = {
     "phases",
     "attacksSlow",
     "longFrames",
+    "near",
+    "workSlow",
+    "reducedMotion",
     "sessionMatch",
   ],
   "arena-disconnect": [

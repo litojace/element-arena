@@ -280,6 +280,46 @@ describe("the longest frames in the report", () => {
     play(m, 0, 20_000);
     expect(m.detail().longFrames).toBeUndefined();
   });
+  it("counts slow frames near your skill, near a hit on you and near neither", () => {
+    const m = new BattlePerfMeter();
+    let t = play(m, 1000, 5000);
+    m.moment("skill", t);
+    m.moment(undefined, t); // an event that is neither
+    t += 60 - 16;
+    m.frame(t, true, { work: 5 }); // a slow frame as the skill goes off
+    t = play(m, t + 16, 1000);
+    m.moment("hit", t);
+    t += 80 - 16;
+    m.frame(t, true, { work: 5 });
+    t = play(m, t + 16, 1000);
+    t += 120 - 16;
+    m.frame(t, true, { work: 5 }); // long after either
+    const d = m.detail();
+    expect(d.near!.skill.slow).toBe(1);
+    expect(d.near!.hit.slow).toBe(1);
+    expect(d.near!.neither.slow).toBe(1);
+    expect(d.near!.skill.seconds).toBeCloseTo(0.3, 1);
+    expect(d.near!.hit.seconds).toBeCloseTo(0.3, 1);
+    const { skill, hit, neither } = d.near!;
+    expect(skill.seconds + hit.seconds + neither.seconds).toBeCloseTo(
+      m.summary().seconds,
+      0,
+    );
+    expect(d.longFrames!.map((f) => f.near)).toEqual([
+      "neither",
+      "hit",
+      "skill",
+    ]);
+    m.reset();
+    expect(m.detail().near).toBeUndefined();
+  });
+  it("says how much of the slowest frames was our own step", () => {
+    const m = new BattlePerfMeter();
+    let t = play(m, 0, 3000);
+    for (let i = 0; i < 12; i++) m.frame((t += 40), true, { work: 31 });
+    expect(m.detail().workSlow).toBe(31);
+    expect(m.detail().workP50).toBe(4);
+  });
   it("numbers the matches since the game was opened, a paused one once", () => {
     const m = new BattlePerfMeter();
     m.reset(); // the scene is made
@@ -305,6 +345,13 @@ describe("the longest frames in the report", () => {
         battlePerfSchema.safeParse({
           ...base(),
           sessionMatch: 1,
+          reducedMotion: false,
+          workSlow: 4.2,
+          near: {
+            skill: { seconds: 12.5, slow: 9 },
+            hit: { seconds: 6, slow: 0 },
+            neither: { seconds: 80, slow: 12 },
+          },
           longFrames: [
             {
               at: 3.2,

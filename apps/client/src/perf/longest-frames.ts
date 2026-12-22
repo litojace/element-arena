@@ -9,6 +9,7 @@
  * did, or the page was free and the graphics side was busy. Only a frame
  * over LONG_FRAME costs anything here.
  */
+import type { NearMoment } from "./fight-moments";
 import { observeLongFrames, type LongFrame } from "./long-frames";
 
 /** Shorter frames are never looked at (ms; Chrome's own limit as well). */
@@ -34,6 +35,8 @@ export interface LongestFrame {
   at: number;
   /** From one drawn frame to the next (ms). */
   ms: number;
+  /** What it came within 250 ms of (fight-moments.ts). */
+  near: NearMoment;
   /** Our own step in it, game logic and draw calls (ms). */
   work?: number;
   /**
@@ -54,6 +57,7 @@ interface Gap {
   from: number;
   to: number;
   at: number;
+  near: NearMoment;
   work?: number;
 }
 
@@ -104,7 +108,7 @@ export class LongestFrames {
     });
   }
   /** A frame over LONG_FRAME ended at `now`, `at` seconds into live play. */
-  add(now: number, ms: number, at: number, work?: number) {
+  add(now: number, ms: number, at: number, near: NearMoment, work?: number) {
     const shortest = this.gaps.at(-1);
     if (
       this.gaps.length >= LONGEST_FRAMES &&
@@ -112,7 +116,7 @@ export class LongestFrames {
       ms <= shortest.to - shortest.from
     )
       return;
-    this.gaps.push({ from: now - ms, to: now, at, work });
+    this.gaps.push({ from: now - ms, to: now, at, near, work });
     this.gaps.sort((a, b) => b.to - b.from - (a.to - a.from));
     this.gaps.length = Math.min(this.gaps.length, LONGEST_FRAMES);
   }
@@ -120,11 +124,12 @@ export class LongestFrames {
   report(): LongestFrame[] | undefined {
     if (!this.gaps.length) return undefined;
     this.watch?.flush();
-    return this.gaps.map(({ from, to, at, work }) => {
+    return this.gaps.map(({ from, to, at, near, work }) => {
       const split = this.watch && frameSplit(this.entries, from, to);
       return {
         at: Math.round(at * 10) / 10,
         ms: Math.round(to - from),
+        near,
         ...(work !== undefined ? { work: Math.round(work) } : {}),
         ...(split
           ? {

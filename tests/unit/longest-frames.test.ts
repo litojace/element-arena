@@ -90,12 +90,13 @@ describe("listening to the browser", () => {
     const { state, observe } = fakeBrowser();
     const longest = new LongestFrames(observe);
     longest.start();
-    longest.add(1405, 415, 2.04, 390);
+    longest.add(1405, 415, 2.04, "hit", 390);
     state.pending = [entry(1000, 400, [[1005, 380]])];
     expect(longest.report()).toEqual([
       {
         at: 2,
         ms: 415,
+        near: "hit",
         work: 390,
         main: 400,
         script: 380,
@@ -108,7 +109,7 @@ describe("listening to the browser", () => {
     const { observe, send } = fakeBrowser();
     const longest = new LongestFrames(observe);
     longest.start();
-    longest.add(1400, 400, 1);
+    longest.add(1400, 400, 1, "neither");
     send([entry(1000, 400, [[1000, 390]])]);
     for (let i = 0; i < 5000; i++) send([entry(2000 + i * 60, 55, [[0, 0]])]);
     expect(longest.report()![0]).toMatchObject({ main: 400, script: 390 });

@@ -90,6 +90,14 @@ export const battleArtSchema = z
   })
   .strict();
 
+/** Seconds of live play, and the frames in them that missed 30 fps. */
+const momentShare = z
+  .object({
+    seconds: z.number().min(0).max(36_000),
+    slow: z.number().int().min(0).max(10_000_000),
+  })
+  .strict();
+
 /**
  * How smoothly a match ran on a player's device, sent once at its end as
  * "battle-perf" and logged by the server as "arena-perf"
@@ -320,6 +328,8 @@ export const battlePerfSchema = z
           .object({
             at: z.number().min(0).max(36_000),
             ms: z.number().min(0).max(10_000),
+            /** What it came within 250 ms of (as `near` below). */
+            near: z.enum(["skill", "hit", "neither"]).optional(),
             work: z.number().min(0).max(10_000).optional(),
             main: z.number().min(0).max(10_000).optional(),
             script: z.number().min(0).max(10_000).optional(),
@@ -341,6 +351,23 @@ export const battlePerfSchema = z
       )
       .max(3)
       .optional(),
+    /**
+     * Live play within 250 ms of a skill of yours going off or landing, of
+     * a hit on you, and of neither: seconds, and frames that missed 30 fps
+     * (client perf/fight-moments.ts).
+     */
+    near: z
+      .object({
+        skill: momentShare,
+        hit: momentShare,
+        neither: momentShare,
+      })
+      .strict()
+      .optional(),
+    /** Our step's median over the slowest 5% of frames (ms). */
+    workSlow: z.number().min(0).max(10_000).optional(),
+    /** Settings → Reduce motion was on at the match's end. */
+    reducedMotion: z.boolean().optional(),
     /** Which match since the game was opened (1 is the first). */
     sessionMatch: z.number().int().min(1).max(100_000).optional(),
   })

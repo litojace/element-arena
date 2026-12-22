@@ -1,5 +1,5 @@
 import type { Snapshot } from "../../../../packages/shared/src/index";
-import { connected, myId, state } from "../app/app-state";
+import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
 import { matchMusic } from "../battle-music";
 import {
@@ -287,6 +287,8 @@ export function reportBattlePerf() {
     setting: graphicsSetting(),
     ...autoStartFields(),
     density: renderScale(),
+    // Settings → Reduce motion: no shake, fewer particles.
+    reducedMotion,
     ...(typeof nav.deviceMemory === "number"
       ? { memory: nav.deviceMemory }
       : {}),

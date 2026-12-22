@@ -505,6 +505,17 @@ what was on screen. Each report now also carries:
   (`user-callback` is our drawing loop or a timer, `module-script` is code
   loading). A long frame with a small `main` was waiting on the graphics
   side.
+- `near` (22 Dec 2026): the seconds of live play, and the frames that missed
+  30 fps (`slow`), within 250 ms of a skill of yours going off or landing
+  (`skill`; basics are not counted), of a hit on you (`hit`, which wins
+  where the two overlap) and of neither. Compare `slow` per second across
+  the three (`perf/fight-moments.ts`); each of `longFrames` carries the
+  same tag. `workSlow` is our step's median over the slowest 5% of frames:
+  as short as `workP50`, those frames waited on something else.
+- `reducedMotion`: Settings → Reduce motion was on. It turns off the camera
+  shake, which moves the picture to a new random place every frame and can
+  be felt as a stutter at a full frame rate, but also cuts particles and
+  our work per frame, so on against off is not a test of the shake alone.
 - `sessionMatch`: which match this is since the game was opened. On the
   owner's Moto the first match of each of three sessions froze once for over
   250 ms, and none of the eleven after it did.

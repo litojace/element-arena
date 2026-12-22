@@ -14,6 +14,11 @@
  */
 import { buildId } from "./build-id";
 import {
+  FightMoments,
+  type FightMoment,
+  type MomentShares,
+} from "./perf/fight-moments";
+import {
   LONG_FRAME,
   LongestFrames,
   type LongestFrame,
@@ -82,6 +87,8 @@ export interface PerfDetail {
   /** Our work per frame (ms), median and 95th percentile. */
   workP50?: number;
   workP95?: number;
+  /** And over the slowest 5% of frames: short work, the wait was elsewhere. */
+  workSlow?: number;
   /** Frames per second and stutter share per 15 s of live play, in order. */
   sliceFps: number[];
   sliceJank: number[];
@@ -101,6 +108,11 @@ export interface PerfDetail {
   phases?: { phase: number; seconds: number; fps: number; jank: number }[];
   /** The boss attacks most often warned of in the slowest 5% of frames. */
   attacksSlow?: string[];
+  /**
+   * The frames near your own skills, near hits on you and near neither:
+   * seconds of each and the frames that missed 30 fps (fight-moments.ts).
+   */
+  near?: MomentShares;
   /** The longest frames, and what the page did in them (longest-frames.ts). */
   longFrames?: LongestFrame[];
   /**
@@ -118,9 +130,14 @@ export class BattlePerfMeter {
   /** Live play dropped from the kept frames (ms; MAX_FRAMES). */
   private dropped = 0;
   private longest = new LongestFrames();
+  private moments = new FightMoments();
   /** Matches measured since the page opened; `measuring` one now. */
   private matches = 0;
   private measuring = false;
+  /** Your skill went off or landed, or a hit on you did (fight-moments.ts). */
+  moment(moment: FightMoment | undefined, now = performance.now()) {
+    if (moment) this.moments.mark(moment, now);
+  }
   /** Feed every rendered frame; `live` is false outside live play. */
   frame(now: number, live: boolean, sample?: FrameSample) {
     if (!live) {
@@ -151,11 +168,13 @@ export class BattlePerfMeter {
     this.steps.push(step);
     this.samples.push(sample);
     this.total += step;
+    const near = this.moments.frame(last, step, step > PERF_JANK);
     if (step > LONG_FRAME)
       this.longest.add(
         now,
         step,
         (this.dropped + this.total) / 1000,
+        near,
         sample?.work,
       );
   }
@@ -235,6 +254,8 @@ export class BattlePerfMeter {
     }
     if (start < steps.length) close(steps.length);
     const out: PerfDetail = { sliceFps, sliceJank };
+    const near = this.moments.report();
+    if (near) out.near = near;
     const longFrames = this.longest.report();
     if (longFrames) out.longFrames = longFrames;
     if (this.matches) out.sessionMatch = this.matches;
@@ -249,6 +270,11 @@ export class BattlePerfMeter {
     // The scene: at the median frame, and over the slowest 5%.
     const order = steps.map((_, i) => i).sort((a, b) => steps[b] - steps[a]);
     const slow = order.slice(0, Math.max(1, Math.ceil(steps.length * 0.05)));
+    const slowWork = pick(
+      slow.flatMap((i) => samples[i]?.work ?? []),
+      0.5,
+    );
+    if (slowWork !== undefined) out.workSlow = round(slowWork);
     const scene = (
       key: "glow" | "soft" | "particles" | "objects",
       digits: number,
@@ -329,6 +355,7 @@ export class BattlePerfMeter {
     this.total = 0;
     this.dropped = 0;
     this.longest.reset();
+    this.moments.reset();
     this.measuring = false;
   }
 }
