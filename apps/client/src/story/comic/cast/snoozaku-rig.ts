@@ -64,11 +64,11 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
       sx: 1 - 0.03 * swell,
       capGlow: swell,
     };
-  // It leans right down, stays there while its trunk takes what it is given,
-  // and comes back up with it.
+  // It leans right down until its trunk is on what it is given, and comes
+  // back up with it.
   if (move === "basic") {
-    const down = easeInOut(k / 0.34) - easeInOut((k - 0.72) / 0.28);
-    return { nod: 0.55 * down, headUp: -13 * down };
+    const down = easeInOut(k / 0.34) - easeInOut((k - 0.37) / 0.4);
+    return { nod: 0.42 * down, headUp: -26 * down };
   }
   // Chewing: slow, its cheeks working.
   if (move === "skill1")

@@ -204,8 +204,8 @@ const justNice: ComicPanel = {
       motion: {
         kind: "eaten",
         at: 820,
-        via: { x: 0.45, y: -0.45 },
-        to: { x: 1.45, y: -1.25 },
+        via: { x: 0.55, y: -1.2 },
+        to: { x: 1.15, y: -3.2 },
       },
     },
   ],
