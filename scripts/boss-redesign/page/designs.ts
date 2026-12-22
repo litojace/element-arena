@@ -5,6 +5,7 @@ import {
 } from "../../../apps/client/src/boss-redesign/registry";
 import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
 import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
+import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/design-a";
 import { INKPURR_A } from "../../../apps/client/src/boss-redesign/inkpurr/design-a";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
@@ -13,6 +14,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
     grumblecrag: CRAGMUFF_A,
     tidewyrm: TIDELOTL_A,
     gloomshade: INKPURR_A,
+    somnara: SNOOZAKU_A,
   },
 };
 /**
@@ -22,7 +24,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
 export function showDesign(look = "", shipped = false) {
   const designs = DESIGNS[look];
   if (!designs) throw Error(`no boss redesign "${look}"`);
-  const { grumblecrag, tidewyrm, gloomshade } = designs;
+  const { grumblecrag, tidewyrm, gloomshade, somnara } = designs;
   useBossRedesign(
     "grumblecrag",
     grumblecrag
@@ -39,6 +41,12 @@ export function showDesign(look = "", shipped = false) {
     "gloomshade",
     gloomshade
       ? { ...gloomshade, picture: shipped ? gloomshade.picture : undefined }
+      : null,
+  );
+  useBossRedesign(
+    "somnara",
+    somnara
+      ? { ...somnara, picture: shipped ? somnara.picture : undefined }
       : null,
   );
 }

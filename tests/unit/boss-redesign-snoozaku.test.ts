@@ -1,0 +1,131 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  snoozakuPlacements,
+  snoozakuPose,
+  type Phase,
+  type SnoozakuCue,
+} from "../../apps/client/src/boss-snoozaku";
+import {
+  bossRedesignOf,
+  useBossRedesign,
+} from "../../apps/client/src/boss-redesign/registry";
+import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
+import {
+  AT_REST,
+  MOVES,
+} from "../../scripts/boss-redesign/page/snoozaku-moves";
+
+const STILL = { ...AT_REST, stride: 0, speed: 0, time: 1 };
+/** Snoozaku as the redesign places it at a moment, its temper settled. */
+function frame(asked: Partial<SnoozakuCue>, facing = 1) {
+  const cue: SnoozakuCue = { ...STILL, lavish: true, ...asked },
+    pose = snoozakuPose(cue);
+  SNOOZAKU_A.build.temper?.settle(pose, cue);
+  const layout = snoozakuPlacements(
+    pose,
+    facing,
+    cue.phase as Phase,
+    cue.time,
+    cue.reduced,
+    SNOOZAKU_A.build,
+  );
+  return { pose, ...layout };
+}
+const pieces = ({ images }: ReturnType<typeof frame>) =>
+  images.map((p) => p.piece);
+
+describe("Snoozaku's redesign", () => {
+  afterEach(() => useBossRedesign("somnara", null));
+
+  it("is off until it is chosen", () => {
+    expect(bossRedesignOf("somnara")).toBeUndefined();
+    useBossRedesign("somnara", SNOOZAKU_A);
+    expect(bossRedesignOf("somnara")).toBe(SNOOZAKU_A);
+  });
+
+  it("paints every piece it moves with", () => {
+    const painted = new Set(SNOOZAKU_A.pieces().map((p) => p.name)),
+      missing = new Set<string>();
+    for (const [name, move] of Object.entries(MOVES))
+      for (const phase of [1, 2, 3])
+        for (let facing = 0; facing < 8; facing++)
+          for (let t = 0; t < move.seconds; t += 0.17) {
+            const speed = move.speed ?? 0,
+              cue = { ...move.cue(t), time: t, phase, speed, stride: t * 6 },
+              { images, glows } = frame(cue, facing);
+            for (const { piece } of [...images, ...glows])
+              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+          }
+    expect([...missing]).toEqual([]);
+  });
+
+  it("opens its star-heart where it opens today", () => {
+    for (let facing = 0; facing < 8; facing++) {
+      const cue = { ...STILL, exposed: true },
+        today = snoozakuPlacements(snoozakuPose(cue), facing, 1, 1).heart,
+        now = frame({ exposed: true }, facing).heart;
+      expect(Math.hypot(now.x - today.x, now.y - today.y)).toBeLessThan(1);
+    }
+  });
+});
+
+describe("Snoozaku's anger", () => {
+  it("wakes one eye, then both, and turns its clouds to storm", () => {
+    const [calm, annoyed, furious] = [1, 2, 3].map((phase) => frame({ phase }));
+    const storms = (of: string[]) =>
+      of.filter((p) => p.startsWith("storm_")).length;
+    expect(pieces(calm)).toContain("eyes_1_idle");
+    expect(storms(pieces(calm))).toBe(0);
+    expect(pieces(annoyed)).toEqual(
+      expect.arrayContaining(["eyes_1_annoyed", "mouth_1_pout"]),
+    );
+    expect(storms(pieces(annoyed))).toBe(1);
+    expect(pieces(annoyed)).not.toContain("bristle_1");
+    expect(pieces(furious)).toEqual(
+      expect.arrayContaining(["eyes_1_furious", "mouth_1_snarl", "bristle_1"]),
+    );
+    expect(storms(pieces(furious))).toBe(5);
+    expect(furious.pose.ears).toBeGreaterThan(annoyed.pose.ears!);
+  });
+
+  it("comes on as it yawns awake, without a jump", () => {
+    const shown = (roarAge: number) =>
+      frame({ phase: 3, roarAge }).images.find((p) => p.piece === "bristle_1")
+        ?.alpha ?? 0;
+    expect(shown(0)).toBe(0);
+    expect(shown(3)).toBeCloseTo(1);
+    for (let t = 0; t < 1; t += 1 / 60)
+      expect(Math.abs(shown(t + 1 / 60) - shown(t))).toBeLessThan(0.1);
+  });
+
+  it("lets a spark in a cloud fade in and out", () => {
+    const charge = SNOOZAKU_A.build.temper!.charge,
+      at = (t: number) => charge(1, 3, t)?.alpha ?? 0;
+    let lit = 0;
+    for (let t = 0; t < 6; t += 1 / 60) {
+      expect(Math.abs(at(t + 1 / 60) - at(t))).toBeLessThan(0.2);
+      if (!at(t) && at(t + 1 / 60)) lit++;
+    }
+    expect(lit).toBeGreaterThan(0);
+    expect(lit).toBeLessThan(6);
+  });
+
+  it("keeps the face and the stars, not the sparks, under Reduce motion and on Low", () => {
+    for (const cue of [{ reduced: true }, { lavish: false }])
+      for (let time = 0; time < 4; time += 0.2) {
+        const now = pieces(frame({ phase: 3, time, ...cue }));
+        expect(now).not.toContain("spark");
+        expect(now).toContain("stars_1_3");
+        if (time % 4.3 < 4.1) expect(now).toContain("eyes_1_furious");
+      }
+  });
+
+  it("leaves an attack's own pose alone once it winds up", () => {
+    const cue = { phase: 3, windKind: "lullaby", windup: 1 } as const,
+      today = snoozakuPose({ ...STILL, ...cue }),
+      { pose } = frame(cue);
+    expect(pose.expr).toBe(today.expr);
+    expect(pose.trunk).toBe(today.trunk);
+    expect(pose.headUp).toBeCloseTo(today.headUp);
+  });
+});

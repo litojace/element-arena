@@ -40,6 +40,13 @@ export interface Look {
   crease?: number;
 }
 const TAU = Math.PI * 2;
+/** A lash: how many steps in from the outer corner, its reach out and up, its width. */
+export type Lash = [back: number, out: number, up: number, thick: number];
+const LASHES: Lash[] = [
+  [0, 0.42, -0.24, 2.3],
+  [2, 0.36, -0.44, 2],
+  [4, 0.22, -0.52, 1.6],
+];
 
 export interface Eye {
   at: Pt;
@@ -48,14 +55,17 @@ export interface Eye {
   h: number;
   /** 1 when its outer corner is on the right. */
   out: 1 | -1;
+  /** A round iris this big, white beside it (else it all but fills the eye). */
+  iris?: number;
+  /** A plump lid, lit from above. */
+  plump?: boolean;
+  /** Its long lashes (else the usual three), and how fine its lash line is. */
+  lashes?: Lash[];
+  fine?: number;
 }
-export function openEye(
-  ctx: Ctx,
-  { at, w, h, out }: Eye,
-  look: Look,
-  m: EyeColors,
-) {
-  const { lid, tilt, lower = 0, glance = 0, drop = 0, pupil = 1 } = look;
+export function openEye(ctx: Ctx, eye: Eye, look: Look, m: EyeColors) {
+  const { at, w, h, out, iris, plump } = eye,
+    { lid, tilt, lower = 0, glance = 0, drop = 0, pupil = 1 } = look;
   /** The lids' heights at u, −1 the nose side, 1 the outer corner. */
   const upper = (u: number) =>
       at.y -
@@ -87,15 +97,28 @@ export function openEye(
   );
   const fold = steps.map((u, i) => ({
     x: at.x + u * w * 1.16 * out,
-    y: top[i].y - h * (0.3 + 0.16 * (1 - u * u)) + Math.abs(u) ** 3 * h * 0.2,
+    y: plump
+      ? // Over the whole ball of the eye, however far the lid is down.
+        Math.min(
+          at.y - h * (1.12 * Math.sqrt(1 - Math.min(1, u * u) * 0.9) + 0.12),
+          top[i].y - h * 0.26,
+        ) +
+        lid * h * 0.24
+      : top[i].y - h * (0.3 + 0.16 * (1 - u * u)) + Math.abs(u) ** 3 * h * 0.2,
   }));
+  if (plump) plumpLid(ctx, fold, top, m);
   line(
     ctx,
     through(fold.map((p) => ({ x: p.x, y: p.y - 1.8 }))),
-    tone(m.skin, 1, 0.75),
+    tone(m.skin, plump ? 0.86 : 1, plump ? 0.5 : 0.75),
     2.4,
   );
-  line(ctx, through(fold), tone(m.skin, 0.1, 0.85), 1.7);
+  line(
+    ctx,
+    through(fold),
+    tone(m.skin, 0.1, plump ? 0.6 : 0.85),
+    plump ? 1.2 : 1.7,
+  );
   if (look.crease)
     // A pressed brow: the skin bunches over the eye's inner end.
     line(
@@ -110,7 +133,7 @@ export function openEye(
     );
 
   inside(ctx, shape, () => {
-    ctx.fillStyle = tone(m.iris, 0);
+    ctx.fillStyle = iris ? alpha(m.gleam, 1) : tone(m.iris, 0);
     ctx.fillRect(at.x - w * 2, at.y - h * 2, w * 4, h * 4);
     // A sliver of white in the corners.
     for (const u of [-1, 1])
@@ -124,8 +147,8 @@ export function openEye(
         alpha(m.gleam, 0),
       );
     const c = { x: at.x - glance * w * out, y: at.y + (0.04 + drop) * h },
-      rx = w * 0.9,
-      ry = h * 0.94;
+      rx = iris ? iris * Math.min(1, w / h) : w * 0.9,
+      ry = iris ?? h * 0.94;
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.scale(rx, ry);
@@ -180,7 +203,16 @@ export function openEye(
     );
     ctx.fillRect(at.x - w * 2, at.y - h * 2, w * 4, h * 2.2);
     const shine = Math.max(at.y - h * 0.36, upper(-0.2 * out) + h * 0.34);
-    dot(ctx, c.x - rx * 0.3, shine, w * 0.25, h * 0.25, m.gleam, -0.3);
+    const spot = (iris ?? w) * (iris ? 0.27 : 0.25);
+    dot(
+      ctx,
+      c.x - rx * 0.3,
+      shine,
+      spot,
+      iris ? spot : h * 0.25,
+      m.gleam,
+      -0.3,
+    );
     dot(
       ctx,
       c.x + rx * 0.34,
@@ -202,22 +234,38 @@ export function openEye(
   line(
     ctx,
     through(low.map((p) => ({ x: p.x, y: p.y + 1.5 }))),
-    tone(m.skin, 1, 0.75),
+    tone(m.skin, plump ? 0.8 : 1, plump ? 0.5 : 0.75),
     1.7,
   );
   line(ctx, through(low), alpha(m.dark, 0.8), 1.4);
-  lashes(ctx, top, { w, h, out }, m);
+  lashes(ctx, top, eye, m);
   if (look.tear) {
     const t = { x: x(0.35), y: under(0.35) + 1 };
     dot(ctx, t.x, t.y + 4, 3.8, 5.4, alpha(m.sky, 0.95));
     dot(ctx, t.x - 1.2, t.y + 2.4, 1.2, 1.7, m.gleam);
   }
 }
+/** The lid itself, from its fold to the lashes: a soft mound with the light on it. */
+function plumpLid(ctx: Ctx, fold: Pt[], lash: Pt[], m: EyeColors) {
+  const lid = new Path2D();
+  [...fold, ...[...lash].reverse()].forEach((p, i) =>
+    i ? lid.lineTo(p.x, p.y) : lid.moveTo(p.x, p.y),
+  );
+  lid.closePath();
+  const y0 = Math.min(...fold.map((p) => p.y)),
+    y1 = Math.max(...lash.map((p) => p.y));
+  ctx.fillStyle = linear(ctx, { x: 0, y: y0 }, { x: 0, y: y1 }, [
+    [0, tone(m.skin, 0.7)],
+    [0.4, tone(m.skin, 0.86)],
+    [1, tone(m.skin, 0.62)],
+  ]);
+  ctx.fill(lid);
+}
 /** The thick upper line, thickest past the middle, flicking up at the end. */
 function lashes(
   ctx: Ctx,
   top: Pt[],
-  { w, h, out }: Pick<Eye, "w" | "h" | "out">,
+  { w, h, out, lashes: own = LASHES, fine = 1 }: Eye,
   m: EyeColors,
 ) {
   const end = top[top.length - 1];
@@ -229,14 +277,10 @@ function lashes(
       ctx,
       part,
       m.dark,
-      1.8 + 2.6 * Math.sin((i / top.length) * Math.PI * 0.86),
+      fine * (1.8 + 2.6 * Math.sin((i / top.length) * Math.PI * 0.86)),
     );
   }
-  for (const [back, dx, dy, thick] of [
-    [0, 0.42, -0.24, 2.3],
-    [2, 0.36, -0.44, 2],
-    [4, 0.22, -0.52, 1.6],
-  ]) {
+  for (const [back, dx, dy, thick] of own) {
     const p = back ? top[top.length - 1 - back] : end;
     line(
       ctx,

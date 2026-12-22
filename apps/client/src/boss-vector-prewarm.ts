@@ -22,7 +22,11 @@ import {
   queueAtlas as queueInkpurr,
   prepaintAtlas as prepaintInkpurr,
 } from "./boss-inkpurr-rig";
-import { prewarmAtlas as snoozaku } from "./boss-snoozaku-rig";
+import {
+  prewarmAtlas as snoozaku,
+  queueAtlas as queueSnoozaku,
+  prepaintAtlas as prepaintSnoozaku,
+} from "./boss-snoozaku-rig";
 import {
   prewarmAtlas as prismell,
   prepaintAtlas as prepaintPrismell,
@@ -91,12 +95,14 @@ export function queueBossPage(
   if (boss === "tidewyrm")
     queueTidelotl(scene, variant === "ascendant" ? "ascendant" : "raid");
   if (boss === "gloomshade") queueInkpurr(scene);
+  if (boss === "somnara") queueSnoozaku(scene);
 }
 
 /**
  * The bosses whose atlas takes long enough to paint ahead, in the raid room
- * (boss-prepaint.ts). Snoozaku's and the Storm Twins' paint in a few
- * milliseconds, and Prismell's atrium pieces too: they stay as they were.
+ * (boss-prepaint.ts). The Storm Twins' paints in a few milliseconds, and
+ * Prismell's atrium pieces and today's Snoozaku too: they stay as they were
+ * (a redesigned Snoozaku has a page to fetch).
  */
 const PREPAINT: Partial<Record<RaidBossId, (variant?: RaidVariant) => void>> = {
   grumblecrag: (variant) =>
@@ -104,6 +110,7 @@ const PREPAINT: Partial<Record<RaidBossId, (variant?: RaidVariant) => void>> = {
   tidewyrm: (variant) =>
     prepaintTidelotl(1, variant === "ascendant" ? "ascendant" : "raid"),
   gloomshade: prepaintInkpurr,
+  somnara: prepaintSnoozaku,
   prismatail: prepaintPrismell,
   emberwing: prepaintLumiwick,
 };

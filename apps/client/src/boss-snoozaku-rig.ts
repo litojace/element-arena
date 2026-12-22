@@ -9,6 +9,15 @@
 import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
 import { buildAtlas } from "./boss-snoozaku-art";
+import {
+  keepPage,
+  pageTexture,
+  queuePage,
+  type DesignPage,
+} from "./boss-redesign/kit/page";
+import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { bossRedesignOf } from "./boss-redesign/registry";
+import { fxFor } from "./fx-engine";
 import { nextFacing } from "./boss-vector-grumble";
 import {
   SNOOZAKU_FEET,
@@ -54,8 +63,43 @@ const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const prewarmAtlas = (scene: Phaser.Scene, _phase?: Phase) => {
   atlas(scene);
 };
-function atlas(scene: Phaser.Scene) {
-  if (scene.textures.exists(SNOOZAKU_ATLAS)) return SNOOZAKU_ATLAS;
+/** The design it is drawn in, if not today's (boss-redesign/). */
+const design = () => bossRedesignOf("somnara");
+const designPage = (): DesignPage | undefined => {
+  const drawn = design();
+  return (
+    drawn && {
+      boss: "somnara",
+      key: `${SNOOZAKU_ATLAS}-${drawn.name}`,
+      pieces: drawn.pieces,
+      picture: drawn.picture,
+    }
+  );
+};
+/** Ask the battle's loader for its page, if it ships as a picture. */
+export const queueAtlas = (scene: Phaser.Scene) => {
+  const page = designPage();
+  if (page) queuePage(scene, page);
+};
+/** Have a redesign's page at hand in the raid room; today's paints at once. */
+export const prepaintAtlas = () => {
+  const page = designPage();
+  if (page) keepPage(page);
+};
+interface Sheet {
+  key: string;
+  find(piece: string): Frame | undefined;
+  /** Pieces in more than one cell (a redesign's page only). */
+  splits?: Splits;
+}
+const todays: Sheet = { key: SNOOZAKU_ATLAS, find: (name) => frames.get(name) };
+function atlas(scene: Phaser.Scene): Sheet {
+  const page = designPage();
+  if (page) {
+    const { frames: found, splits } = pageTexture(scene, page);
+    return { key: page.key, find: (name) => found[name], splits };
+  }
+  if (scene.textures.exists(SNOOZAKU_ATLAS)) return todays;
   const A = buildAtlas(1) as {
     pages: HTMLCanvasElement[];
     pieces: Record<string, Frame & { sx: number; sy: number }>;
@@ -67,7 +111,7 @@ function atlas(scene: Phaser.Scene) {
     texture?.add(name, 0, p.sx, p.sy, p.w, p.h);
     frames.set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
   }
-  return SNOOZAKU_ATLAS;
+  return todays;
 }
 
 /**
@@ -91,8 +135,11 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   rig.x = o.x;
   rig.y = o.y;
   rig.clock = o.time;
-  const P = snoozakuPose({ ...o, stride: rig.stride, speed: rig.speed });
-  const placed = snoozakuPlacements(P, facing, phase, o.time, o.reduced);
+  const cue: SnoozakuCue = { ...o, stride: rig.stride, speed: rig.speed };
+  const P = snoozakuPose(cue);
+  const build = design()?.build;
+  build?.temper?.settle(P, { ...cue, lavish: fxFor(scene).lavish });
+  const placed = snoozakuPlacements(P, facing, phase, o.time, o.reduced, build);
   const sheet = atlas(scene);
   const SC = SNOOZAKU_SCALE;
   rig.frame = scene.game.loop.frame;
@@ -118,16 +165,17 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     list: typeof placed.images,
     layer: Phaser.GameObjects.Container,
   ) => {
-    for (const p of list) {
-      const f = frames.get(p.piece);
+    for (const p of withCells(list, sheet.splits)) {
+      const f = sheet.find(p.piece);
       if (!f) continue;
       let img = rig.images.get(p.key);
       if (!img) {
-        img = scene.add.image(0, 0, sheet, p.piece) as Sorted;
+        img = scene.add.image(0, 0, sheet.key, p.piece) as Sorted;
         img.setName(`snoozaku-${p.key}`);
         layer.add(img);
         rig.images.set(p.key, img);
-      } else if (img.frame.name !== p.piece) img.setTexture(sheet, p.piece);
+      } else if (img.texture.key !== sheet.key || img.frame.name !== p.piece)
+        img.setTexture(sheet.key, p.piece);
       seen.add(p.key);
       img.vz = z++;
       img

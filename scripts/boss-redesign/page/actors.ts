@@ -5,8 +5,10 @@ import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { paintCragmuff } from "../../../apps/client/src/boss-cragmuff-rig";
 import { paintInkpurr } from "../../../apps/client/src/boss-inkpurr-rig";
 import { paintTidelotl } from "../../../apps/client/src/boss-tidelotl-rig";
+import { paintSnoozaku } from "../../../apps/client/src/boss-snoozaku-rig";
 import * as cragmuff from "./cragmuff-moves";
 import * as inkpurr from "./inkpurr-moves";
+import * as snoozaku from "./snoozaku-moves";
 import * as tidelotl from "./tidelotl-moves";
 import type { Move } from "./moves";
 
@@ -62,6 +64,12 @@ export const ACTORS: Partial<Record<RaidBossId, Actor>> = {
         clock: time,
         ...cue,
       }),
+  },
+  somnara: {
+    feet: 26,
+    moves: snoozaku.MOVES,
+    show: (g, stance, cue) =>
+      paintSnoozaku(g, { ...snoozaku.AT_REST, ...stance, ...cue }),
   },
 };
 /** A boss's actor, or an error that names those there are. */
