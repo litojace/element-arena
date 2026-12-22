@@ -110,6 +110,8 @@ function chapter(stage: Stage, m: Moment, splits: boolean) {
     out,
   );
 }
+/** When the cat is low enough for the moon to show (s). */
+const MOONRISE = 0.85;
 /** Beaten: it is a pool again, with the whole moon in it, and then the floor. */
 function beaten(stage: Stage, m: Moment) {
   const y = m.y + FOOT,
@@ -121,14 +123,10 @@ function beaten(stage: Stage, m: Moment) {
     mix(0.6, 1.7, easeOut(m.age / 0.9)),
     smooth(m.age / 0.2) * left,
   );
-  drawMoon(
-    stage,
-    m.x,
-    y + 4,
-    1.7,
-    m.age / 1.2,
-    smooth((m.age - 0.3) / 0.4) * left,
-  );
+  // The moon off its tail comes to rest in the ink before it, clear of what
+  // is still going under.
+  const rises = (m.age - MOONRISE) / 0.7;
+  drawMoon(stage, m.x, y + 58, 0.95, rises, smooth(rises / 0.6) * left);
   for (let i = 0; i < 6; i++) {
     const a = ((i + 0.5) / 6) * TAU;
     drawLick(

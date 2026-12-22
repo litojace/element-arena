@@ -80,12 +80,15 @@ export const moon: Sculpture = {
   frames: [0, 0.5, 1].map((t) => ({ t, seed: 1 })),
   form: `${FLAT}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- p.x+=sin(p.y*.55+uT*3.)*7.*uT;p.y*=1.3;
- float r=length(p.xy)/31.,gap=smoothstep(.35,.6,sin(p.y*.62+1.)*.5+.5)+1.-uT;
+ p.y*=1.3;
+ // Ripples cross it in bows, no two alike, and leave it in floating pieces.
+ float wild=noise(vec3(p.xy*vec2(.05,.08),3.)),bow=length(vec2(p.x*.62,p.y+44.));
+ float crest=smoothstep(-.25,.45,sin(bow*.42+wild*5.));
+ float pieces=smoothstep(.34,.56,noise(vec3(p.x*.075,p.y*.13,9.)));
+ p.x+=sin(bow*.42+wild*4.)*5.*uT;
+ float r=length(p.xy)/31.,gap=mix(1.,crest*pieces*smoothstep(1.1,.55,r),smoothstep(0.,.8,uT));
  float seas=smoothstep(.55,.66,noise(vec3(p.xy*.075,4.)));
- // Two ears stand up from it: whose moon it is.
- float ears=min(length((p.xy-vec2(-17.,-29.))/vec2(8.,11.)),length((p.xy-vec2(17.,-29.))/vec2(8.,11.)));
- float disc=max(smoothstep(1.,.95,r),smoothstep(1.,.86,ears)*step(-34.,p.y)*0.);
+ float disc=smoothstep(1.,.95,r);
  vec3 c=mix(mix(GLOSS,MOON,smoothstep(.2,.9,r)),mix(MOON,LILAC,.45),seas*.7);
  float halo=smoothstep(1.45,1.,r)*.3*(1.-uT*.6);
  return vec4(mix(LILAC,c,disc),max(disc*clamp(gap,0.,1.),halo));}`,

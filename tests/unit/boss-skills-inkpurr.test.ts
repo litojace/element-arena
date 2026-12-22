@@ -7,6 +7,7 @@ import {
 import { Bodies } from "../../apps/client/src/boss-skills/inkpurr/bodies";
 import { drawHands } from "../../apps/client/src/boss-skills/inkpurr/hands";
 import { drawLunge } from "../../apps/client/src/boss-skills/inkpurr/lunge";
+import { drawMoment } from "../../apps/client/src/boss-skills/inkpurr/moments";
 import {
   drawNight,
   nightWarning,
@@ -148,6 +149,38 @@ describe("each attack fills the area that hits", () => {
         expect(Math.abs(h - deep)).toBeLessThan(10);
       }
     }
+  });
+  it("a hand spreads toward its tile's edges as it slaps, except on Low", () => {
+    const size = (low: boolean, age: number) => {
+      const [first] = named(
+        pictured(low, { boss }, (stage) =>
+          drawHands(stage, landing("hands", age, {}, { parity: 0 })),
+        ),
+        "mitt",
+      );
+      return first.scaleX;
+    };
+    expect(Math.abs(size(false, 0.12) / size(false, 0))).toBeCloseTo(1.4, 2);
+    expect(size(true, 0.12)).toBeCloseTo(size(true, 0), 5);
+  });
+  it("beaten, its moon shows whole and clear of what still sinks", () => {
+    const moonAt = (age: number) =>
+      named(
+        pictured(false, { boss }, (stage) =>
+          drawMoment(
+            stage,
+            { kind: "beaten", age, landed: 10, x: 700, y: 400, seed: 3 },
+            new Bodies(),
+          ),
+        ),
+        "moon",
+      );
+    // Not while the cat still stands over it.
+    expect(moonAt(0.6)).toHaveLength(0);
+    const [moon] = moonAt(1.6);
+    expect(moon.frame).toBe("moon-0");
+    // The top of its round is below the puddle the cat ends as.
+    expect(moon.y - (31 / 1.3) * moon.scaleY).toBeGreaterThan(400 + 21 + 25);
   });
   it("the snuff darkens the lantern's whole round, and no more", () => {
     const flat = nothing();

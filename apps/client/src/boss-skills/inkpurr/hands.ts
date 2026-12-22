@@ -6,7 +6,7 @@ import {
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
-import { clamp, hash, smooth } from "../kit/motion";
+import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { INK } from "./palette";
 
@@ -17,6 +17,8 @@ const RISING = 4;
 const SLAPS = [0, 0.05, 0.24, 0.46];
 /** How far below the middle of its tile a mitt stands (px). */
 const DOWN = 30;
+/** How far a slapped mitt spreads, toward the edges of the tile it hits. */
+const SPREADS = 1.4;
 /** How fast mitts go down and up when the board turns over (s). */
 const TURNS = 0.22;
 
@@ -45,11 +47,11 @@ function mitt(
   tile: { x: number; y: number; seed: number },
   picture: number,
   alpha: number,
-  tall = 1,
+  { tall = 1, wide = 1 } = {},
 ) {
   if (alpha > 0.01)
     stage.put(`mitt-${picture}`, tile.x, tile.y + DOWN, 0, {
-      scale: (stage.low ? 0.6 : 0.8) + 0.08 * hash(tile.seed),
+      scale: ((stage.low ? 0.6 : 0.8) + 0.08 * hash(tile.seed)) * wide,
       tall,
       flip: hash(tile.seed + 1) > 0.5,
       alpha,
@@ -70,7 +72,7 @@ export function handsWarning(stage: Stage, w: RaidWarning) {
           tile,
           Math.min(RISING - 1, Math.floor(own * RISING)),
           smooth(own * 7) * left,
-          sway,
+          { tall: sway },
         );
       }
     };
@@ -87,6 +89,8 @@ export function drawHands(stage: Stage, { age, warning }: Landing) {
   let picture = SLAPS.length - 1;
   while (picture > 0 && age < SLAPS[picture]) picture--;
   const left = 1 - smooth((age - 0.55) / 0.36),
+    // (Low keeps them small: they are its whole cost.)
+    wide = stage.low ? 1 : mix(1, SPREADS, easeOut(age / 0.1)),
     flash = smooth(age / 0.04) * (1 - smooth((age - 0.06) / 0.55));
   for (const tile of darkTiles(stage, grabs(warning))) {
     // The whole tile goes dark under the slap: that is what it hits, and it
@@ -100,6 +104,6 @@ export function drawHands(stage: Stage, { age, warning }: Landing) {
           WIDE - 6,
           DEEP - 6,
         );
-    mitt(stage, tile, RISING + picture, left);
+    mitt(stage, tile, RISING + picture, left, { wide });
   }
 }
