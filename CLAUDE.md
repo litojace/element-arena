@@ -74,6 +74,18 @@ call it done:
     nothing touching its border. Name the crops you looked at in the
     report. A coordinator does the same on every picture it passes on
     ([docs/ui-themes.md](docs/ui-themes.md), "Whole marks").
+12. **Beautiful and detailed, from the first draft** (owner, 22 Dec, on
+    the story's four reward chests: "từ giờ thiết kế bất kì cái gì cũng
+    phải đẹp và chi tiết như vậy"). This goes for everything drawn: icons,
+    items, chests, badges, scenery, champions, screens. No flat shape with
+    an outline as a stand-in for a drawing. Give it real form and material
+    (planks, metal, cloth, gems), light from above, a shaded side and a
+    contact shadow; let things of different worth differ in shape and
+    material, not only in size or colour; make each state (closed, ready,
+    done) clear without colour alone. The detail must still read at the
+    size players see: judge at real size first, then at 4×. For a new
+    piece of art, show two directions beside today's, in the real screen.
+    Cute comes first for champions, and the frame budgets still hold.
 
 Every PR that changes UI has a **Design check** section: how its buttons
 and colours map to rules 2 and 3, which ink boxes it dropped, and which
