@@ -60,7 +60,7 @@ export const FINALE_BUMP: Comic = {
           sounds: [
             {
               text: "bonk.",
-              x: 48.5,
+              x: 47,
               bottom: 62,
               tilt: -4,
               size: "soft",
