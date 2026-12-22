@@ -20,6 +20,7 @@ import {
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
@@ -109,6 +110,12 @@ describe("the story comic's painted scenery", () => {
         ),
       ),
       ...COMICS.flatMap(propPicturesFor),
+      // Sunglasses on a face (ComicActor.glasses).
+      ...COMICS.flatMap(({ pages }) =>
+        pages
+          .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
+          .flatMap(({ glasses }) => (glasses ? glassesPictures(glasses) : [])),
+      ),
     ]);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });
