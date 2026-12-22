@@ -8,29 +8,41 @@ camera is not zoomed. "Side" is facing left or right; they match within 2 px.
 
 ## Moved 10 px or more
 
-| Champion | View | What | Moved (px) | Where it is now |
+"Where now" is `x, y` from the fighter's middle, `+x` toward the target from
+the side, `+x` to the right of the picture from the front and back, y down.
+
+From the side the near paw used to swing back in many skills. In 2.0 every
+strike reaches toward the target, so most of these moved for the better.
+
+| Champion | View | What | Moved (px) | Where now |
 | --- | --- | --- | --- | --- |
-| Astrabun | side | mallet's head | 39 to 47 | in front of the body; it was behind |
-| Tidefin | side | near arm | 15 to 31 | the fin blade points forward, its tip about 18 ahead of the middle; measured from today's paw |
-| Tidefin | back | right arm | 21 to 23 | blade's tip on the left of the picture; measured from today's paw |
-| Shadopus | side | near arm | 22 to 23 | in front of the body; it was behind |
+| Astrabun | side | mallet's head, every move | 41 to 47 | 26 to 33, -2 to 3: in front; it was behind |
+| Tidefin | side | fin blade's tip, every move | 14 to 34, from today's paw | 18 to 24, -5 (ultimate -9) |
+| Tidefin | back | fin blade's tip, every move | 21 to 23, from today's paw | -17 to -21, -8 to -16 |
+| Mossloth | side | near claws, all skills | 27 | 12, 9 (ultimate 5) |
+| Pangrove | side | near paw, all skills | 23 | 10, 3 (ultimate -1) |
+| Shadopus | side | near arm, every move | 22 to 23 | 6 to 13, 7 to 8 (ultimate 3): in front; it was behind |
+| Wombolder | side | near paw, skills 1, 3, ultimate | 22 | 10, 3 (ultimate -1) |
+| Duskveil | side | near hand, ultimate | 22 | 11, -6 |
+| Cindrake | side | near paw, skills 1, 2, ultimate | 19 to 21 | 8, 3 / 1 / -2 |
+| Voltkit | side | near paw, ultimate | 20 | 9, 0 |
+| Auralynx | side | near paw, skill 3, ultimate | 20 | 9, 1 and 5, -5 |
+| Lumoth | side | near paw, skills 2, 3, ultimate | 20 | 9, 1 (ultimate -3) |
+| Pyranda | side | near paw, skill 3, ultimate | 20 | 8, 2 (ultimate -2) |
+| Coilemur | side | near paw, skills 2, 3 | 20 | 8, 2 |
+| Terradon | side | near paw, skills 1, 2, ultimate | 18 to 19 | 8, 2 (ultimate -2) |
 | Coilemur | all | tail's end | 15 to 19 | lower: the tail curls over. Its spark hangs in the curl, about 7 in and 20 down from today's light (read off the picture) |
 | Glacelle | side | both fins | up to 17 | spread behind the body |
-| Voltkit | side | near paw, ultimate | 15 | stays low, in front of the chest |
-| Auralynx | side | near paw, skill 3 and ultimate | 15 | the same |
-| Lumoth | side | near paw, skills 2, 3 and ultimate | 15 | the same |
-| Sunbara | side | near paw in the ultimate, far paw in skills 2 and 3 | 10 to 16 | the same |
-| Cindrake | side | near paw, skills 1, 2 and ultimate | 10 to 16 | the same |
-| Duskveil | side, back | paws, ultimate | 11 to 14 | the near paw is forward |
-| Pangrove, Wombolder, Terradon | side | near paw, most skills | 10 to 13 | lower |
-| Coilemur, Pyranda | side | near paw, two moves each | 12 | lower |
-| Mossloth | side, back | claws, all skills | 10 to 14 | lower |
-| Halcyra | front, side | wing tips, some moves | 10 to 11 | |
-| Glacelle | back | fins, some skills | 10 | |
+| Sunbara | side | near paw in the ultimate, far paw in skills 2 and 3 | 10 to 16 | -1, 7; 7, 12 |
+| Mossloth | back | claws, all skills | 10 to 14 | 2 and -5, 16 |
+| Duskveil | back | hands, ultimate | 10 to 12 | 6 and -8, 2 |
+| Halcyra | front, side | wing tips, some moves | 9 to 11 | see the full table |
+| Glacelle | back | fins, all skills | 10 | see the full table |
 
-Everything else moved less than 10 px; most moved 2 to 6. Every number is in
-[full-table.md](full-table.md), every position in `cast-points.json`
-(`[x, y]` from the fighter's middle, y down).
+Everything else moved less than 10 px, apart from Cindrake's tail tip from the
+front in the ultimate (10). Every number is in [full-table.md](full-table.md),
+every position in `cast-points.json` (`[x, y]` from the fighter's middle in the
+picture, y down).
 
 ## Mouths and beaks
 

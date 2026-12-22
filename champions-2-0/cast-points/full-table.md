@@ -3,10 +3,10 @@
 | Voltkit | front | right arm | 19, 5 | 15, 5 | 4 / 3 / 3 / 7 / 3 |
 | Voltkit | front | left arm | -15, 7 | -10, 5 | 5 / 5 / 3 / 5 / 4 |
 | Voltkit | front | tail | 23, -14 | 21, -11 | 4 / 4 / 3 / 4 / 4 |
-| Voltkit | facing left | right arm | -3, 5 | -6, 6 | 3 / 3 / 7 / 8 / 16 |
+| Voltkit | facing left | right arm | -3, 5 | -7, 5 | 3 / 3 / 7 / 8 / 20 |
 | Voltkit | facing left | left arm | -1, 11 | hidden | – / – / – / – / – |
 | Voltkit | facing left | tail | 20, -10 | 19, -14 | 4 / 4 / 4 / 4 / 4 |
-| Voltkit | facing right | right arm | 3, 6 | 6, 6 | 3 / 3 / 7 / 8 / 15 |
+| Voltkit | facing right | right arm | 3, 6 | 6, 5 | 3 / 2 / 7 / 8 / 20 |
 | Voltkit | facing right | left arm | 0, 11 | hidden | – / – / – / – / – |
 | Voltkit | facing right | tail | -20, -10 | -20, -13 | 3 / 3 / 3 / 3 / 3 |
 | Voltkit | back | right arm | 17, 7 | 14, 8 | 3 / 2 / 3 / 6 / 2 |
@@ -15,10 +15,10 @@
 | Cindrake | front | right arm | 19, 9 | 15, 10 | 4 / 3 / 8 / 3 / 3 |
 | Cindrake | front | left arm | -15, 12 | -11, 11 | 5 / 4 / 9 / 3 / 5 |
 | Cindrake | front | tail | 26, -10 | 23, -1 | 9 / 9 / 9 / 9 / 10 |
-| Cindrake | facing left | right arm | -10, 6 | -14, 4 | 5 / 11 / 15 / 5 / 11 |
+| Cindrake | facing left | right arm | -10, 6 | -13, 4 | 3 / 19 / 21 / 5 / 20 |
 | Cindrake | facing left | left arm | -7, 11 | hidden | – / – / – / – / – |
 | Cindrake | facing left | tail | 16, -17 | 14, -10 | 7 / 7 / 8 / 7 / 8 |
-| Cindrake | facing right | right arm | 10, 6 | 14, 4 | 4 / 11 / 15 / 4 / 11 |
+| Cindrake | facing right | right arm | 10, 6 | 13, 4 | 3 / 19 / 21 / 4 / 20 |
 | Cindrake | facing right | left arm | 7, 11 | hidden | – / – / – / – / – |
 | Cindrake | facing right | tail | -16, -17 | -15, -10 | 8 / 8 / 8 / 7 / 8 |
 | Cindrake | back | right arm | 17, 1 | 15, 3 | 3 / 1 / 6 / 3 / 2 |
@@ -27,10 +27,10 @@
 | Tidefin | front | right arm | 19, -7 | 20, -8 | 1 / 7 / 1 / 1 / 2 |
 | Tidefin | front | left arm | -15, 8 | -10, 5 | 5 / 4 / 4 / 4 / 4 |
 | Tidefin | front | tail | 25, -8 | 20, -3 | 7 / 7 / 7 / 7 / 7 |
-| Tidefin | facing left | right arm | -3, 5 | -18, 7 | 15 / 18 / 32 / 32 / 16 |
+| Tidefin | facing left | right arm | -3, 5 | -19, -5 | 18 / 15 / 34 / 34 / 20 |
 | Tidefin | facing left | left arm | -1, 11 | hidden | – / – / – / – / – |
 | Tidefin | facing left | tail | 24, -10 | 19, -6 | 6 / 6 / 6 / 6 / 6 |
-| Tidefin | facing right | right arm | 3, 6 | 18, 7 | 15 / 18 / 31 / 31 / 16 |
+| Tidefin | facing right | right arm | 3, 6 | 18, -5 | 18 / 14 / 33 / 33 / 20 |
 | Tidefin | facing right | left arm | 0, 11 | hidden | – / – / – / – / – |
 | Tidefin | facing right | tail | -24, -10 | -20, -5 | 6 / 6 / 6 / 6 / 6 |
 | Tidefin | back | right arm | -9, 11 | -18, -8 | 21 / 23 / 22 / 22 / 22 |
@@ -39,10 +39,10 @@
 | Auralynx | front | right arm | 23, 6 | 19, 6 | 4 / 3 / 3 / 7 / 7 |
 | Auralynx | front | left arm | -15, 9 | -14, 4 | 5 / 6 / 6 / 7 / 7 |
 | Auralynx | front | tail | 13, 5 | 18, 6 | 5 / 5 / 5 / 5 / 5 |
-| Auralynx | facing left | right arm | -15, 2 | -18, 3 | 3 / 3 / 3 / 15 / 15 |
+| Auralynx | facing left | right arm | -15, 2 | -18, 2 | 3 / 3 / 3 / 20 / 20 |
 | Auralynx | facing left | left arm | -7, 7 | hidden | – / – / – / – / – |
 | Auralynx | facing left | tail | 9, -1 | 12, -2 | 3 / 3 / 3 / 3 / 3 |
-| Auralynx | facing right | right arm | 14, 3 | 17, 3 | 3 / 3 / 3 / 15 / 15 |
+| Auralynx | facing right | right arm | 14, 3 | 18, 2 | 3 / 2 / 2 / 20 / 20 |
 | Auralynx | facing right | left arm | 7, 7 | hidden | – / – / – / – / – |
 | Auralynx | facing right | tail | -9, -1 | -13, -1 | 3 / 3 / 3 / 3 / 3 |
 | Auralynx | back | right arm | 22, -2 | 19, -1 | 3 / 2 / 2 / 8 / 8 |
@@ -50,9 +50,9 @@
 | Auralynx | back | tail | -12, 0 | -18, -3 | 6 / 6 / 6 / 6 / 6 |
 | Lumoth | front | right arm | 19, 1 | 15, 1 | 4 / 3 / 3 / 3 / 3 |
 | Lumoth | front | left arm | -15, 4 | -10, 2 | 5 / 5 / 4 / 4 / 4 |
-| Lumoth | facing left | right arm | -3, 2 | -6, 2 | 3 / 3 / 16 / 16 / 16 |
+| Lumoth | facing left | right arm | -3, 2 | -7, 2 | 3 / 3 / 20 / 20 / 20 |
 | Lumoth | facing left | left arm | -1, 7 | hidden | – / – / – / – / – |
-| Lumoth | facing right | right arm | 3, 2 | 6, 2 | 3 / 3 / 15 / 15 / 15 |
+| Lumoth | facing right | right arm | 3, 2 | 6, 2 | 3 / 2 / 20 / 20 / 20 |
 | Lumoth | facing right | left arm | 0, 7 | hidden | – / – / – / – / – |
 | Lumoth | back | right arm | 17, 4 | 14, 5 | 3 / 2 / 2 / 2 / 2 |
 | Lumoth | back | left arm | -15, 5 | -11, 4 | 4 / 5 / 4 / 4 / 4 |
@@ -60,25 +60,25 @@
 | Mystowl | facing left | tail | 19, 6 | 16, 8 | 3 / 3 / 3 / 3 / 3 |
 | Mystowl | facing right | tail | -19, 6 | -17, 8 | 3 / 3 / 3 / 3 / 3 |
 | Mystowl | back | tail | -9, 10 | -4, 13 | 6 / 6 / 6 / 6 / 6 |
-| Terradon | front | right arm | 17, 10 | 15, 10 | 2 / 4 / 4 / 3 / 4 |
-| Terradon | front | left arm | -15, 12 | -10, 10 | 5 / 5 / 5 / 3 / 5 |
-| Terradon | front | tail | 13, 16 | 13, 17 | 1 / 1 / 1 / 1 / 1 |
-| Terradon | facing left | right arm | -11, 5 | -14, 4 | 3 / 10 / 11 / 5 / 10 |
+| Terradon | front | right arm | 18, 10 | 14, 10 | 4 / 4 / 4 / 4 / 4 |
+| Terradon | front | left arm | -14, 12 | -11, 10 | 4 / 5 / 5 / 2 / 5 |
+| Terradon | front | tail | 14, 16 | 12, 17 | 2 / 1 / 1 / 2 / 1 |
+| Terradon | facing left | right arm | -11, 5 | -14, 4 | 3 / 20 / 19 / 6 / 19 |
 | Terradon | facing left | left arm | -7, 10 | hidden | – / – / – / – / – |
-| Terradon | facing left | tail | 12, 10 | 10, 10 | 2 / 3 / 4 / 2 / 2 |
-| Terradon | facing right | right arm | 11, 5 | 14, 4 | 4 / 11 / 11 / 6 / 10 |
-| Terradon | facing right | left arm | 6, 10 | hidden | – / – / – / – / – |
-| Terradon | facing right | tail | -13, 10 | -10, 10 | 3 / 3 / 3 / 3 / 2 |
-| Terradon | back | right arm | hidden | 14, 3 | – / – / – / – / – |
-| Terradon | back | left arm | hidden | -11, 3 | – / – / – / – / – |
+| Terradon | facing left | tail | 12, 10 | 10, 10 | 3 / 3 / 2 / 3 / 2 |
+| Terradon | facing right | right arm | 11, 5 | 13, 4 | 2 / 19 / 19 / 5 / 19 |
+| Terradon | facing right | left arm | 7, 10 | hidden | – / – / – / – / – |
+| Terradon | facing right | tail | -13, 10 | -10, 10 | 3 / 3 / 2 / 2 / 2 |
+| Terradon | back | right arm | hidden | 15, 3 | – / – / – / – / – |
+| Terradon | back | left arm | hidden | -10, 3 | – / – / – / – / – |
 | Terradon | back | tail | -3, 10 | hidden | – / – / – / – / – |
 | Duskveil | front | right arm | 20, -4 | 22, -6 | 2 / 4 / 4 / 4 / 8 |
 | Duskveil | front | left arm | -18, 0 | -18, -2 | 2 / 2 / 2 / 4 / 7 |
 | Duskveil | front | tail | 27, -10 | 24, -15 | 6 / 6 / 6 / 6 / 6 |
-| Duskveil | facing left | right arm | -3, -1 | -8, 0 | 5 / 6 / 6 / 9 / 12 |
+| Duskveil | facing left | right arm | -3, -1 | -9, 0 | 6 / 6 / 6 / 9 / 22 |
 | Duskveil | facing left | left arm | 0, 5 | hidden | – / – / – / – / – |
 | Duskveil | facing left | tail | 23, -17 | 22, -18 | 1 / 1 / 1 / 1 / 1 |
-| Duskveil | facing right | right arm | 2, 0 | 8, 1 | 6 / 5 / 5 / 8 / 13 |
+| Duskveil | facing right | right arm | 2, 0 | 9, 0 | 6 / 6 / 6 / 8 / 23 |
 | Duskveil | facing right | left arm | 0, 5 | hidden | – / – / – / – / – |
 | Duskveil | facing right | tail | -23, -17 | -23, -17 | 0 / 0 / 0 / 0 / 1 |
 | Duskveil | back | right arm | 16, 2 | 22, -2 | 7 / 8 / 8 / 7 / 12 |
@@ -87,10 +87,10 @@
 | Coilemur | front | right arm | 19, 10 | 15, 10 | 4 / 3 / 5 / 5 / 3 |
 | Coilemur | front | left arm | -15, 12 | -11, 10 | 4 / 5 / 5 / 5 / 3 |
 | Coilemur | front | tail | 24, -21 | 25, -2 | 19 / 19 / 19 / 19 / 17 |
-| Coilemur | facing left | right arm | -10, 6 | -14, 4 | 5 / 2 / 11 / 11 / 5 |
+| Coilemur | facing left | right arm | -10, 6 | -13, 4 | 3 / 2 / 20 / 20 / 5 |
 | Coilemur | facing left | left arm | -7, 11 | hidden | – / – / – / – / – |
 | Coilemur | facing left | tail | 12, -28 | 16, -12 | 16 / 16 / 17 / 17 / 15 |
-| Coilemur | facing right | right arm | 10, 6 | 14, 4 | 4 / 2 / 11 / 11 / 4 |
+| Coilemur | facing right | right arm | 10, 6 | 13, 4 | 3 / 2 / 20 / 20 / 4 |
 | Coilemur | facing right | left arm | 7, 11 | hidden | – / – / – / – / – |
 | Coilemur | facing right | tail | -13, -28 | -17, -11 | 17 / 17 / 18 / 18 / 15 |
 | Coilemur | back | right arm | 17, 1 | 15, 3 | 3 / 2 / 5 / 5 / 3 |
@@ -99,10 +99,10 @@
 | Pyranda | front | right arm | 19, 5 | 15, 5 | 4 / 3 / 3 / 3 / 3 |
 | Pyranda | front | left arm | -15, 7 | -10, 5 | 5 / 3 / 3 / 4 / 4 |
 | Pyranda | front | tail | 19, -15 | 23, -13 | 4 / 4 / 4 / 4 / 5 |
-| Pyranda | facing left | right arm | -3, 5 | -9, 0 | 8 / 5 / 5 / 11 / 11 |
+| Pyranda | facing left | right arm | -3, 5 | -6, 3 | 3 / 5 / 5 / 20 / 20 |
 | Pyranda | facing left | left arm | -1, 11 | hidden | – / – / – / – / – |
 | Pyranda | facing left | tail | 15, -17 | 20, -16 | 4 / 4 / 4 / 4 / 5 |
-| Pyranda | facing right | right arm | 3, 6 | 9, 0 | 8 / 4 / 4 / 11 / 11 |
+| Pyranda | facing right | right arm | 3, 6 | 6, 4 | 3 / 4 / 4 / 20 / 20 |
 | Pyranda | facing right | left arm | 0, 11 | hidden | – / – / – / – / – |
 | Pyranda | facing right | tail | -16, -17 | -21, -16 | 5 / 5 / 5 / 5 / 5 |
 | Pyranda | back | right arm | 17, 7 | 14, 8 | 3 / 3 / 3 / 2 / 2 |
@@ -137,10 +137,10 @@
 | Astrabun | front | right arm | 25, -6 | 24, -4 | 2 / 3 / 3 / 2 / 3 |
 | Astrabun | front | left arm | -15, 12 | -10, 10 | 5 / 4 / 4 / 5 / 4 |
 | Astrabun | front | tail | 7, 16 | 12, 13 | 6 / 6 / 6 / 6 / 5 |
-| Astrabun | facing left | right arm | 13, 11 | -30, 15 | 43 / 47 / 47 / 39 / 47 |
+| Astrabun | facing left | right arm | 13, 11 | -33, 3 | 47 / 41 / 41 / 45 / 41 |
 | Astrabun | facing left | left arm | -7, 11 | hidden | – / – / – / – / – |
 | Astrabun | facing left | tail | 7, 8 | 7, 6 | 2 / 2 / 2 / 2 / 2 |
-| Astrabun | facing right | right arm | -13, 11 | 29, 15 | 43 / 47 / 47 / 39 / 47 |
+| Astrabun | facing right | right arm | -13, 11 | 33, 3 | 47 / 41 / 41 / 45 / 41 |
 | Astrabun | facing right | left arm | 7, 11 | hidden | – / – / – / – / – |
 | Astrabun | facing right | tail | -7, 7 | -8, 6 | 0 / 0 / 0 / 0 / 0 |
 | Astrabun | back | right arm | -18, -17 | -24, -12 | 8 / 6 / 6 / 6 / 6 |
@@ -148,9 +148,9 @@
 | Astrabun | back | tail | hidden | -3, 8 | – / – / – / – / – |
 | Wombolder | front | right arm | 21, 6 | 16, 10 | 7 / 3 / 6 / 3 / 3 |
 | Wombolder | front | left arm | -19, 10 | -11, 12 | 8 / 3 / 8 / 3 / 3 |
-| Wombolder | facing left | right arm | -11, 6 | -15, 4 | 5 / 13 / 3 / 13 / 13 |
+| Wombolder | facing left | right arm | -11, 6 | -15, 4 | 4 / 22 / 3 / 22 / 22 |
 | Wombolder | facing left | left arm | -7, 12 | hidden | – / – / – / – / – |
-| Wombolder | facing right | right arm | 10, 6 | 15, 6 | 4 / 13 / 3 / 13 / 13 |
+| Wombolder | facing right | right arm | 10, 6 | 14, 4 | 4 / 22 / 3 / 22 / 22 |
 | Wombolder | facing right | left arm | 7, 11 | hidden | – / – / – / – / – |
 | Wombolder | back | right arm | 18, 2 | 16, 3 | 2 / 5 / 2 / 5 / 5 |
 | Wombolder | back | left arm | -15, 5 | -11, 5 | 3 / 4 / 4 / 4 / 4 |
@@ -169,10 +169,10 @@
 | Pangrove | front | right arm | 21, 9 | 16, 10 | 5 / 3 / 3 / 3 / 3 |
 | Pangrove | front | left arm | -17, 13 | -11, 12 | 5 / 4 / 4 / 4 / 4 |
 | Pangrove | front | tail | 20, -8 | 20, -4 | 4 / 4 / 4 / 4 / 4 |
-| Pangrove | facing left | right arm | -11, 7 | -16, 4 | 5 / 13 / 13 / 13 / 13 |
+| Pangrove | facing left | right arm | -11, 7 | -15, 4 | 4 / 23 / 23 / 23 / 23 |
 | Pangrove | facing left | left arm | -7, 12 | hidden | – / – / – / – / – |
 | Pangrove | facing left | tail | 11, -14 | 10, -12 | 3 / 3 / 3 / 3 / 3 |
-| Pangrove | facing right | right arm | 11, 7 | 15, 6 | 4 / 13 / 13 / 13 / 13 |
+| Pangrove | facing right | right arm | 11, 7 | 14, 4 | 4 / 23 / 23 / 23 / 23 |
 | Pangrove | facing right | left arm | 6, 12 | hidden | – / – / – / – / – |
 | Pangrove | facing right | tail | -11, -15 | -11, -12 | 3 / 3 / 3 / 3 / 3 |
 | Pangrove | back | right arm | 19, 2 | 16, 3 | 3 / 2 / 2 / 2 / 2 |
@@ -180,9 +180,9 @@
 | Pangrove | back | tail | hidden | -17, -14 | – / – / – / – / – |
 | Mossloth | front | right arm | 25, 3 | 23, 3 | 2 / 8 / 8 / 8 / 8 |
 | Mossloth | front | left arm | -20, 10 | -18, 9 | 2 / 9 / 9 / 9 / 9 |
-| Mossloth | facing left | right arm | -8, 7 | -9, 11 | 4 / 11 / 11 / 11 / 11 |
+| Mossloth | facing left | right arm | -8, 7 | -10, 10 | 4 / 27 / 27 / 27 / 27 |
 | Mossloth | facing left | left arm | 4, 14 | hidden | – / – / – / – / – |
-| Mossloth | facing right | right arm | 8, 7 | 9, 11 | 4 / 11 / 11 / 11 / 11 |
+| Mossloth | facing right | right arm | 8, 7 | 10, 10 | 4 / 27 / 27 / 27 / 27 |
 | Mossloth | facing right | left arm | -4, 13 | hidden | – / – / – / – / – |
 | Mossloth | back | right arm | 22, 8 | 23, 7 | 1 / 10 / 10 / 10 / 10 |
 | Mossloth | back | left arm | -16, 13 | -19, 10 | 5 / 14 / 14 / 14 / 14 |
