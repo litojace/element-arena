@@ -1,4 +1,4 @@
-From b76e08b63b1c89c4d64cc7f7f45f07c6a687b46b Mon Sep 17 00:00:00 2001
+From 7afc35ed79f9df89b92765ab009323e662959363 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:52:01 +0000
 Subject: [PATCH] Mind Maze: its walls slide back into the floor
@@ -10,12 +10,13 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DkYiJp7soHLLACFSsPyYSe
 ---
  apps/client/src/skill-audio/kits/mystowl.ts |   3 ++-
- apps/client/src/sounds/skills/CREDITS.md    |   6 +++---
+ apps/client/src/sounds/skills/CREDITS.md    |   6 ++---
  apps/client/src/sounds/skills/mystowl.m4a   | Bin 64845 -> 69515 bytes
  apps/client/src/sounds/skills/mystowl.ts    |   1 +
  docs/audio/skill-sounds.md                  |   2 +-
- scripts/sounds/skill_sheets/mystowl.py      |  18 ++++++++++++++++--
- 6 files changed, 23 insertions(+), 7 deletions(-)
+ scripts/sounds/skill_sheets/mystowl.py      |  18 ++++++++++++--
+ tests/unit/skill-audio.test.ts              |  26 ++++++++++++++++++++
+ 7 files changed, 49 insertions(+), 7 deletions(-)
 
 diff --git a/apps/client/src/skill-audio/kits/mystowl.ts b/apps/client/src/skill-audio/kits/mystowl.ts
 index 4f88a28..12ddf21 100644
@@ -226,6 +227,43 @@ index fe6ae27..dc295a3 100644
 +        (noise(250, 800, 0.05, 0.003, 0.04), slide, 0.12),
 +    ))
      return sheet
+diff --git a/tests/unit/skill-audio.test.ts b/tests/unit/skill-audio.test.ts
+index 77302fa..1d4d7ff 100644
+--- a/tests/unit/skill-audio.test.ts
++++ b/tests/unit/skill-audio.test.ts
+@@ -195,6 +195,32 @@ function snapshots(champion: CharacterId, press: Press) {
+   return all;
+ }
+ 
++describe("Mind Maze's walls", () => {
++  it("slide back once, as soon as the maze is gone", async () => {
++    const { audio, played } = await skillAudio(["mystowl"]);
++    const standing = (s: Snapshot) =>
++      s.zones.some((z) => z.ability.id === "mind-maze");
++    let stood = false,
++      gone = false;
++    for (const { s, at } of snapshots("mystowl", 3)) {
++      ctx.currentTime = at;
++      audio.observe(s, "me");
++      stood ||= standing(s);
++      gone = stood && !standing(s);
++      expect(parts(played, "mind-maze").includes("end"), `at ${at} s`).toBe(
++        gone,
++      );
++    }
++    expect(gone).toBe(true);
++    expect(parts(played, "mind-maze")).toEqual([
++      "windUp",
++      "cast",
++      "tick",
++      "end",
++    ]);
++  });
++});
++
+ describe("your own cast", () => {
+   it("sounds once: on the press, not again when the server confirms", async () => {
+     const { audio, played } = await skillAudio(["pyranda"]);
 -- 
 2.43.0
 
