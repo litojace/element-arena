@@ -174,6 +174,7 @@ it("shows nothing released, and an old app nothing it can't draw", async () => {
   expect((await json(await none.get("/api/story?content=1"))).body).toEqual({
     content: 1,
     chapters: [],
+    friends: [],
     needsUpdate: [],
     upcoming: [],
   });
@@ -189,6 +190,7 @@ it("shows nothing released, and an old app nothing it can't draw", async () => {
     expect((await json(await s.get(path))).body, path).toEqual({
       content: 0,
       chapters: [],
+      friends: [],
       needsUpdate: [{ order: 1 }],
       upcoming: [],
     });
@@ -333,12 +335,57 @@ it("announces a chapter not out yet by its number and day", async () => {
   expect(await r.json()).toEqual({
     content: 1,
     chapters: [],
+    friends: [],
     needsUpdate: [],
     upcoming: [{ order: 1, date: "2027-01-15" }],
   });
   await expect(
     server.story.stageToStart(account.id, "c1-t1", 1),
   ).rejects.toThrow(/That story stage isn't out yet/);
+});
+
+it("sends the friendship levels a win reaches, worked out from saved progress", async () => {
+  const at = (id: string, wonAs: string[]) => ({
+    id,
+    stars: 1,
+    bestSeconds: 60,
+    clears: 1,
+    encore: false,
+    wonAs,
+  });
+  const before = CHAPTER_1.stages
+    .filter((s) => s.id !== "c1-t8")
+    .map((s) => at(s.id, ["tidefin"]));
+  const keeperWin = { ...won("", "c1-t8"), champion: "terradon" as const };
+  const s = await start(
+    { enabled: true, released: ["c1"] },
+    { stages: before, claims: ["friend:wombolder:1"] },
+  );
+  // Told to the app as hearts.
+  const { friends } = (await json(await s.get("/api/story?content=1")))
+    .body as StoryState;
+  expect(friends).toEqual([
+    { champion: "wombolder", hearts: 0b010 },
+    { champion: "terradon", hearts: 0b010 },
+    { champion: "pangrove", hearts: 0b001 },
+  ]);
+  // The Keeper won: what it reaches, and what was reached and never paid.
+  await s.server.story.recordStage({ ...keeperWin, accountId: s.account.id });
+  const due = s.receipts[0].friends;
+  expect(due.map((f) => f.ref)).toEqual([
+    "friend:wombolder:2",
+    "friend:terradon:1",
+    "friend:terradon:2",
+    "friend:terradon:3",
+    "friend:pangrove:1",
+  ]);
+  expect(due.map((f) => [f.champion, f.shards])).toEqual([
+    ["wombolder", 0],
+    ["terradon", 0],
+    ["terradon", 0],
+    ["terradon", 30],
+    ["pangrove", 0],
+  ]);
 });
 
 it("opens a stage's Encore only after its three stars", async () => {

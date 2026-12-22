@@ -52,8 +52,8 @@ export const payoutOf = (ref: string, reward: StoryReward): StoryPayout => ({
  * A won stage, as the game server sends it to the database (service role
  * only): who, which stage, the star bits the fight earned, the seconds it
  * took, the champion it was won with (who the shards go to), the first
- * clear's reward, and every chest of the chapter (the database pays those
- * the chapter's stars now reach, each once).
+ * clear's reward, every chest of the chapter (the database pays those the
+ * chapter's stars now reach) and the friendship levels due, each once.
  */
 export interface StoryStageReceipt {
   accountId: string;
@@ -62,10 +62,12 @@ export interface StoryStageReceipt {
   stars: number;
   seconds: number;
   champion: CharacterId;
-  /** The stage's Encore: saved, and pays nothing (its rewards are sets, later). */
+  /** The stage's Encore: saved, and pays nothing of its own (its rewards are sets, later). */
   encore: boolean;
   firstClear: StoryPayout;
   chests: (StoryPayout & { stars: number })[];
+  /** The friendship levels due with this win (friendship.ts friendPayoutsDue). */
+  friends: (StoryPayout & { champion: CharacterId })[];
 }
 
 /**
@@ -94,6 +96,7 @@ export function storyStageReceipt(
     champion: CharacterId;
     encore: boolean;
   },
+  friends: StoryStageReceipt["friends"] = [],
 ): StoryStageReceipt {
   const stage = chapter.stages.find((s) => s.id === won.stageId);
   if (!stage)
@@ -108,6 +111,7 @@ export function storyStageReceipt(
       ...payoutOf(chestRef(chapter.id, c.stars), c.reward),
       stars: c.stars,
     })),
+    friends,
   };
 }
 
