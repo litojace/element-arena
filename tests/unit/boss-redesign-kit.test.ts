@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pack } from "../../apps/client/src/boss-redesign/kit/pack";
 import {
   cellsOf,
   type AlphaMap,
@@ -54,6 +55,34 @@ describe("a ring-shaped piece", () => {
       art.at.filter((a) => a).length,
     );
     expect(cells).toHaveLength(4);
+  });
+});
+
+describe("a boss's page", () => {
+  const cells = Array.from({ length: 160 }, (_, i) => ({
+    w: 12 + ((i * 37) % 90),
+    h: 8 + ((i * 61) % 110),
+  }));
+  const { spots, width, height } = pack(cells, [512, 384]);
+  it("takes every cell whole, none over another", () => {
+    cells.forEach((a, i) => {
+      const p = spots[i];
+      expect(p.x >= 0 && p.y >= 0 && p.x + a.w <= width).toBe(true);
+      expect(p.y + a.h).toBeLessThanOrEqual(height);
+      cells.slice(i + 1).forEach((b, n) => {
+        const o = spots[i + 1 + n];
+        expect(
+          p.x + a.w <= o.x ||
+            o.x + b.w <= p.x ||
+            p.y + a.h <= o.y ||
+            o.y + b.h <= p.y,
+        ).toBe(true);
+      });
+    });
+  });
+  it("leaves little of itself empty: a page's size is a phone's memory", () => {
+    const used = cells.reduce((sum, { w, h }) => sum + w * h, 0);
+    expect(used / (width * height)).toBeGreaterThan(0.93);
   });
 });
 

@@ -223,7 +223,7 @@ const QUALITY = {
   boil: 0.9,
   drip: 1.3,
   puddle: 1.1,
-  melt: 0.95,
+  melt: 0.88,
   core: 1.5,
   glow: 0.75,
 };

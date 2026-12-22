@@ -26,9 +26,9 @@ const QUALITY = {
   knot: 1.5,
   tentacle: 1.4,
   face: 1.9,
-  veins: 1.15,
+  veins: 1.05,
   arc: 1.2,
-  gilt: 1.15,
+  gilt: 1.05,
   glow: 0.8,
   star: 2,
 };

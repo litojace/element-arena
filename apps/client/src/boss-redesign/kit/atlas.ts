@@ -6,6 +6,7 @@ import { wash, type Ctx } from "./brush";
 import { cellsOf, type AlphaMap } from "./cells";
 import { hiddenBy, reachRound } from "./hidden";
 import { cellName, type Splits } from "./split";
+import { pack } from "./pack";
 
 /** A round place on a piece, in its units. */
 export interface Spot {
@@ -58,7 +59,8 @@ export interface Atlas {
   splits: Splits;
 }
 
-const PAGE_WIDTH = 2048;
+/** The widths a page may have: whichever leaves the least of it empty. */
+const PAGE_WIDTHS = [2048, 1792, 1536, 1280, 1024];
 const PAD = 8;
 /** The piece's own pixels kept round each cell, for its edges to filter into. */
 const RIM = 1;
@@ -237,30 +239,6 @@ function cut({ spec: { name, box, q, whole }, art }: Painted) {
   }));
 }
 
-/** Where each cell goes: tallest first, each at the lowest free spot. */
-function pack(cells: { w: number; h: number }[]) {
-  const COLUMN = 4,
-    columns = PAGE_WIDTH / COLUMN,
-    skyline = new Int32Array(columns);
-  const spots = cells.map(() => ({ x: 0, y: 0 }));
-  const order = cells
-    .map((_, i) => i)
-    .sort((a, b) => cells[b].h - cells[a].h || cells[b].w - cells[a].w);
-  for (const i of order) {
-    const span = Math.ceil((cells[i].w + RIM * 2) / COLUMN);
-    if (span > columns)
-      throw Error(`boss piece ${cells[i].w} px wide is wider than the page`);
-    let best = { x: 0, y: Infinity };
-    for (let c = 0; c + span <= columns; c++) {
-      const y = Math.max(...skyline.subarray(c, c + span));
-      if (y < best.y) best = { x: c, y };
-    }
-    skyline.fill(best.y + cells[i].h + RIM * 2, best.x, best.x + span);
-    spots[i] = { x: best.x * COLUMN + RIM, y: best.y + RIM };
-  }
-  return { spots, height: Math.max(...skyline) };
-}
-
 export function paintAtlas(specs: PieceSpec[]): Atlas {
   const painted = new Map<string, Painted>();
   for (const spec of specs) {
@@ -275,25 +253,18 @@ export function paintAtlas(specs: PieceSpec[]): Atlas {
   }
   const cells = [...painted.values()].map(cut);
   const all = cells.flat(),
-    { spots, height } = pack(all.map((c) => c.cell));
-  const { canvas, ctx } = surface(PAGE_WIDTH, height, "a boss's atlas page");
+    { spots, width, height } = pack(
+      all.map(({ cell }) => ({ w: cell.w + RIM * 2, h: cell.h + RIM * 2 })),
+      PAGE_WIDTHS,
+    );
+  const { canvas, ctx } = surface(width, height, "a boss's atlas page");
   const frames: Atlas["frames"] = {};
   all.forEach(({ name, art, cell, q, ox, oy }, i) => {
     const { x, y } = spots[i],
       w = cell.w + RIM * 2,
       h = cell.h + RIM * 2;
-    ctx.drawImage(
-      art,
-      cell.x - RIM,
-      cell.y - RIM,
-      w,
-      h,
-      x - RIM,
-      y - RIM,
-      w,
-      h,
-    );
-    frames[name] = { x, y, w: cell.w, h: cell.h, q, ox, oy };
+    ctx.drawImage(art, cell.x - RIM, cell.y - RIM, w, h, x, y, w, h);
+    frames[name] = { x: x + RIM, y: y + RIM, w: cell.w, h: cell.h, q, ox, oy };
   });
   const splits: Splits = {};
   for (const [first, ...rest] of cells)
