@@ -25,7 +25,7 @@ Story mode off nobody has one, and the Lobby looks as it did.
 
 The database keeps only who was sent out:
 `arena_preferences.den_keepers_away`, written by `arena_den_keeper_home`
-(migration `20261222120000_den_keepers.sql`; the server alone may call it).
+(migration `20261222190000_den_keepers.sql`; the server alone may call it).
 `GET` and `POST /api/account/den-keepers`
 (`apps/server/src/den-keepers.ts`) read and change it; sending out one you
 haven't befriended is refused.
