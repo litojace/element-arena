@@ -307,11 +307,16 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         const f = R(figure);
         const canvas = figure as unknown as HTMLCanvasElement;
         const crown = f.top + f.height * crownShare(canvas);
+        // Upside down, its face is the lower half of its picture, over the
+        // ears it stands on.
+        const over = figure.dataset.over !== undefined;
         const head = {
           left: f.left,
           right: f.right,
-          top: crown,
-          bottom: crown + (f.bottom - crown) * 0.4,
+          top: over ? f.top + f.height * 0.45 : crown,
+          bottom: over
+            ? f.top + f.height * 0.75
+            : crown + (f.bottom - crown) * 0.4,
         };
         const away = (x: number, y: number) =>
           Math.hypot(
@@ -332,7 +337,8 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
           x: r.left + tail + length * Math.tan(lean),
           y: r.bottom + length,
         };
-        if (away(tip.x, tip.y) === 0 && tip.y > head.top + 4)
+        // (Upside down, it is reached from the side.)
+        if (!over && away(tip.x, tip.y) === 0 && tip.y > head.top + 4)
           out.push(
             `bubble tail stabs into its speaker (tip ${Math.round(tip.y - head.top)} px past the crown, bubble bottom ${Math.round(r.bottom - head.top)}, length ${Math.round(length)}): ${words(text)}`,
           );
@@ -341,8 +347,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
         for (let j = i + 1; j < bubbles.length; j++) {
           const a = R(bubbles[i]),
             c = R(bubbles[j]);
-          // (A joined one under the other shares its 3 px edge.)
-          const edge = bubbles[j].classList.contains("is-follow") ? 3.5 : 0;
+          // (A joined one under the other shares its 3 px edge, to the
+          // pixel it is laid out at.)
+          const edge = bubbles[j].classList.contains("is-follow") ? 4 : 0;
           if (meet(a, new DOMRect(c.x, c.y + edge, c.width, c.height - edge)))
             out.push(
               `bubbles overlap: ${words(bubbles[i])} / ${words(bubbles[j])}`,
@@ -469,7 +476,8 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
 /**
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
- * fighter, no skin ring). The picture's foot is its lowest painted row.
+ * fighter, no skin ring), unless the panel says it has none (lying down,
+ * afloat). The picture's foot is its lowest painted row.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
@@ -480,7 +488,7 @@ export function shadowProblems(page: Page) {
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
       const you = panel.querySelector<HTMLElement>('.sc-actor[data-who="you"]');
-      if (!you) return;
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = you.getBoundingClientRect();
       if (body.bottom > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
@@ -488,7 +496,14 @@ export function shadowProblems(page: Page) {
       );
       if (!shade) return out.push(`panel ${i}: no shadow under you`);
       const s = shade.getBoundingClientRect();
-      const dx = s.x + s.width / 2 - (body.x + body.width / 2);
+      // A low sun throws it a little to the far side (story-scenery.css).
+      const aside = panel.classList.contains("is-sun-left")
+        ? 0.22
+        : panel.classList.contains("is-sun-right")
+          ? -0.22
+          : 0;
+      const dx =
+        s.x + s.width / 2 - (body.x + body.width / 2) - aside * s.width;
       const dy = s.y + s.height / 2 - body.bottom;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
