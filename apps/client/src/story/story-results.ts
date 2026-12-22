@@ -49,7 +49,7 @@ import {
   starRevealPlan,
 } from "./star-reveal";
 import { storyLine } from "./story-lines";
-import { stageLabel } from "./stage-label";
+import { stageKicker } from "./stage-label";
 
 /* ------------------------------------------------------------ the result */
 
@@ -209,10 +209,7 @@ export function storyResultsMarkup(
     won && raid && keeperHolding(raid) && storyLineKey(raid.message ?? "")
       ? storyLine(raid.message ?? "")
       : esc(t(won ? "story.result.cleared" : "story.result.lost"));
-  const kicker = t("story.result.kicker", {
-    chapter: found?.chapter.order ?? 1,
-    stage: stageLabel(story.stageId, story.encore),
-  });
+  const kicker = stageKicker(story.stageId, story.encore);
   const held = heldStars(won, result);
   const added = result?.recorded?.added ?? 0;
   const lit = (i: number) => ((held >> i) & 1) === 1;

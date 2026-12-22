@@ -40,6 +40,15 @@
   > .ui-kicker {
   color: var(--ink);
 }
+/* A story stage's name stands under its chapter's line: room for the marks
+   on its capitals (Vietnamese Ế, Spanish Á). */
+:root[data-ui="poster"]
+  #arena-overlay
+  .rc-card.is-briefing.is-story
+  .rc-head
+  > .ui-title {
+  margin-top: 5px;
+}
 /* Results: the first-clear coins and blessings as an ink strip. */
 :root[data-ui="poster"] #arena-overlay .spire-rewards {
   border: 0;

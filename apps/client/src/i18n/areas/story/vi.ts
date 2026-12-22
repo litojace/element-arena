@@ -17,6 +17,16 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "Cối",
   "story.echo.name": "Echo {name}",
   "story.keeper.count": "Tiến độ giai đoạn",
+  "story.hud.wave.one": "Đợt {wave}/{waves} · {n} Echo",
+  "story.hud.wave.other": "Đợt {wave}/{waves} · {n} Echo",
+  "story.hud.echoes.one": "Còn {n} Echo",
+  "story.hud.echoes.other": "Còn {n} Echo",
+  "story.hud.beat": "Hạ hết Echo!",
+  "story.brief.label": "Giới thiệu màn",
+  "story.brief.waves.one":
+    "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
+  "story.brief.waves.other":
+    "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
 
   "story.result.kicker": "Cốt truyện · Chương {chapter} · {stage}",
