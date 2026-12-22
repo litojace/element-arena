@@ -1,0 +1,348 @@
+# Every other sound: the audit
+
+Owner, 22 Dec: "còn âm thanh nào trong game cần làm lại thì làm nha". This is
+step 1: every moment outside the champions' skills that has, or should have, a
+sound; what plays today; and what to do with it. No sound has been made yet.
+Skills are in [skill-sounds.md](skill-sounds.md).
+
+Verdicts: **KEEP** as it is. **REDO** as a recording. **ADD** where there is
+none. **SILENT**: stays quiet, or goes quiet.
+
+## How it was measured (22 Dec)
+
+- `scripts/game-sfx/measure.spec.ts` plays each of today's sounds through the
+  game's own `AudioManager`, Effects slider full; `spectrum.py` measures it.
+  **Level** is the loudest 50 ms through a phone's range (300 Hz to 9 kHz),
+  dBFS, after the effects bus. For scale, one skill (Static Lance) is −16.3.
+  **Lost** is how much louder the sound is in full than on a phone: the part
+  a phone speaker can't play. **Length** is until 30 dB under its loudest.
+- `scripts/game-sfx/density.ts` counts what a minute of a real fight asks to
+  play (four Hard bots, one run each, the client's own rules and gaps, before the cap on
+  voices).
+- Timings and code places were read in the code. Counts "a session" are
+  estimates, there are no analytics behind them. Nobody has judged any of
+  this by ear, and nothing was played on a phone.
+
+## What stands out
+
+1. **The rank is upside down.** A hit you take is 3 to 5 dB quieter on a phone
+   than the same hit you deal (−21.5 against −17.7 at 15 damage).
+2. **Raids are crowded by things you don't need.** A four-player raid asks for
+   21 to 31 sounds a second (a 2v2: 13). About half are other raiders' basics
+   (5 to 8 a second) and hits (5 to 9). Another 4 a second are the boss being
+   hurt, on top of the hits that hurt it. `core` (an open boss being hurt) is
+   the loudest of all, −12.3, louder than any boss attack.
+3. **Boss warnings can't be told apart, or aren't there.** Five bosses play
+   one same roar for every attack. **Snoozaku's and the Storm Twins' attacks
+   have no sound at all**, wind-up or impact. A captain's borrowed attack on
+   a Spire elite floor is silent too. Most impacts are silent for every boss.
+4. **Boss lows are lost on a phone.** Slam, charge and fall are 14 to 15 dB
+   louder in full than on a phone, where a slam is −24.2, 8 dB under a skill.
+5. **Court hazards never warn.** They sound as they strike, never in the 1 to
+   1.2 s before. Neon Rooftop's electric rail plays the kitchen's steam vent.
+6. **Outside a fight there is one sound, the tap**, besides the songs and the
+   story. Match found, an invite, a purchase, the daily gift, a level up, a
+   goal and a fish biting are all silent.
+7. **The tap plays on the press**, so a scroll that starts on a button taps.
+
+## The mix, by rank
+
+Proposed, to be fitted by ear and measured against today and the skill pilot.
+Skills keep the levels the owner approved.
+
+| Rank | What                                                     | Proposed level               | Today                                      |
+| ---- | -------------------------------------------------------- | ---------------------------- | ------------------------------------------ |
+| 1    | A boss's or hazard's warning; a hit on you; you are down | −14 to −16                   | −17.8 (one roar); −19.8 to −22.9; KO −17.6 |
+| 2    | Your skills                                              | unchanged                    | about −16; ultimates about 4 dB over       |
+| 3    | A boss's impact; KOs; ult ready; "Fight"                 | −15 to −18                   | −24.2 (slam), most silent                  |
+| 4    | Hits you land                                            | −20, heavy −18               | −19.8 to −15.2                             |
+| 5    | Your dash, jump, land; pick-ups                          | −22 to −27                   | −20.8 to −25.9                             |
+| 6    | Others' skills                                           | unchanged                    | 42%, less with distance                    |
+| 7    | Others' hits                                             | PvP −30; in a raid silent    | −23.3                                      |
+| –    | Boss `chip` and `core`                                   | silent: your own hit says it | −28.0, −12.3                               |
+
+- Taking out others' hits and `chip`/`core` in a raid removes 9 to 13 sounds
+  a second, 38 to 45% of them.
+- An ultimate and a boss's warning duck ranks 4 to 7 by a few dB, never the
+  skills: a separate change, so it can be reverted alone.
+- Rank 1 always has a voice free.
+
+## 1. Fights: hits and moves
+
+Code: `battle-sounds.ts` `eventSound`, `sfx-recipes.ts` `hitRecipe` and `CUES`.
+
+| Moment                             | Today                                                  | How often, how long                                       | Level                 | Verdict                                                                              |
+| ---------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------ |
+| Hit you land: light, medium, heavy | recipe, grows with damage                              | 52 a minute in a 2v2, 55 to 204 in a raid; 0.06 to 0.09 s | −19.8 / −17.7 / −15.2 | **REDO** 4 light, 4 heavy variations; quieter, a dry "pap", as it repeats most       |
+| Hit you take                       | recipe, dull                                           | 35 a minute in a 2v2; 0.07 s                              | −22.9 / −21.5 / −19.8 | **REDO** 4 variations, louder than yours, with mids a phone plays                    |
+| Others' hits                       | recipe at half                                         | 90 a minute in a 2v2, 300 to 560 in a raid                | −23.3                 | **REDO** quieter in PvP; **SILENT** in raids                                         |
+| Burn or field tick                 | tiny tick                                              | 25 to 170 a minute                                        | −30.2                 | **KEEP** on you; **SILENT** on others: the field's own bed says it                   |
+| Miss (blinded)                     | swish                                                  | rare                                                      | −29.7                 | **REDO** a clear "whiff": it tells you why nothing landed                            |
+| Combo, ambush                      | bells; a low buzz on the hit                           | a few a match                                             | −16.4, −16.3          | **REDO** one short accent each over the new hit                                      |
+| Wall slam                          | nothing of its own; only text and a push of the camera | Shadopus, Tidefin, Wombolder                              | –                     | **ADD** a thud: victim and attacker both hear it                                     |
+| KO by you, on you, between others  | hit + bells; hit + falling note                        | 1 to 3 a round; 0.3 s                                     | −16.0 / −17.6 / −18.5 | **REDO** three, told apart. Finishes are elsewhere                                   |
+| A shot ends on nothing (`impact`)  | nothing                                                | about 460 a minute                                        | –                     | **SILENT**: the biggest count in the game                                            |
+| Pet power (`pet`)                  | nothing                                                | a few a match                                             | –                     | **ADD** a soft chirp for yours only                                                  |
+| Dash                               | whoosh                                                 | your own, 3 a minute for the bot, more for people; 0.09 s | −20.8                 | **REDO** 3 variations                                                                |
+| Jump, land                         | blip; thud                                             | your own; 0.05 s                                          | −23.7, −25.9          | **REDO** 3 variations each, light and soft                                           |
+| Others' dash, jump, land           | nothing                                                | about 60 a minute                                         | –                     | **SILENT**                                                                           |
+| Healing orb appears                | chime                                                  | a few a minute                                            | −21.9                 | **KEEP** level, **REDO** as a recording                                              |
+| You pick up health                 | rising chord                                           | up to 8 a minute; 0.29 s                                  | −18.9                 | **REDO** softer: it now also stands for eight other raid moments (below)             |
+| Ultimate ready                     | four notes up                                          | 1 to 3 a round; 0.39 s                                    | −16.8                 | **REDO**: it should stand out from the other chimes                                  |
+| EX armed                           | two notes                                              | your press                                                | −22.1                 | **REDO** to match                                                                    |
+| Countdown; "Fight"                 | tick; chord                                            | 3 + 1 every round                                         | −22.2, −16.5          | **REDO** wood-block 3-2-1 and a bright hit                                           |
+| Round ends                         | bell and gong, one for all                             | 2 to 5 a match; 0.48 s                                    | −14.7                 | **REDO** three: won, lost, drawn; quieter on the last round, where the song comes in |
+| Skill off cooldown                 | 12 ms buzz                                             | many                                                      | –                     | **SILENT**: the buzz is enough                                                       |
+| Quick chat or emote in a match     | nothing                                                | 0 to 20                                                   | –                     | **ADD** one tiny pop, others' only, with a long gap                                  |
+| Touch buttons in a fight           | nothing, by rule                                       | –                                                         | –                     | **SILENT**, stays so                                                                 |
+| Court background                   | nothing, by the owner's ban                            | –                                                         | –                     | **SILENT**, stays so                                                                 |
+
+## 2. Court hazards (PvP)
+
+The server sends an event only at the strike. The warning can be read from the
+court's clock, as its drawing does (client only). Strikes play at 0.8 and fall
+with distance. A warning should sound only near you.
+
+| Hazard, court          | Warning, then what                             | Today                | Level                        | Verdict                                                                   |
+| ---------------------- | ---------------------------------------------- | -------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| Burners, Sweet Kitchen | 1.1 s, then an instant burst; a pair every 4 s | steam at the strike  | −21.6, 83% over 3 kHz: hissy | **REDO** gas "click-fwoomp"; **ADD** ticking before                       |
+| Ponds, Lily Marsh      | 1.2 s, instant surge; one every 3.5 s          | bubbles              | −23.0                        | **REDO** a splash; **ADD** gurgle before                                  |
+| Block, Toy Box         | 1 s, up 7 s, down 5 s                          | rumble as it rises   | −24.3, 8.6 lost              | **REDO** toy-wood clack; **ADD** a rattle before, a soft drop as it sinks |
+| Wind, Sandstorm Canyon | 1.2 s, blows 3 s; every 5 s                    | 0.7 s whoosh         | −27.1                        | **REDO** a gust as it starts, about 1 s; **ADD** a rising breath before   |
+| Rails, Neon Rooftop    | 1.2 s, instant zap; one every 4 s              | **the steam vent's** | −21.6                        | **ADD** its own hum before and zap                                        |
+| Ice, Frostbite Lake    | always there                                   | nothing              | –                            | **SILENT**                                                                |
+
+None of these is a background: each is one short sound for one danger, and
+the wind stops at its start, not held for the 3 s it blows (the owner's ban on
+court ambience).
+
+## 3. Raids: what every boss shares
+
+Code: `audio.ts` `playRaid`; cues from `raid-boss-motion.ts` and `raid-*-art.ts`.
+
+| Moment                                                    | Today                                                                                                                                         | Lasts                  | Verdict                                                                  |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------ |
+| Boss is hurt (`chip`) / while open (`core`)               | about 4 a second, −28.0 / −12.3                                                                                                               | –                      | **SILENT**                                                               |
+| Boss opens: stagger, core, found, grounded, shield broken | `crash` or `awaken` on some; **nothing** on Cragmuff's, Tidelotl's, Lumiwick's and the Twins' stagger, Lumiwick grounded or Prismell's shield | 3.6 to 8 s             | **ADD** one shared "OPEN!" for all: hit it now                           |
+| It closes again                                           | nothing                                                                                                                                       | –                      | **ADD** a quiet one                                                      |
+| New chapter (67%, 33%)                                    | `awaken`, −14.5; **nothing** for Snoozaku and the Twins                                                                                       | twice a raid           | **REDO** each boss's own voice                                           |
+| Boss beaten                                               | `fall`, −24.8, 15 lost. On a Spire boss floor six of seven get **none at the kill**                                                           | once                   | **REDO**, and at the kill in the Spire too                               |
+| Enrage                                                    | nothing                                                                                                                                       | up to 4 times          | **ADD** a low horn                                                       |
+| Raider down                                               | only the hit's KO                                                                                                                             | –                      | **ADD** for you, and a softer one for a party member: someone needs help |
+| Revive: start, filling, done                              | nothing, nothing, `heal` for the revived raider only                                                                                          | 3.5 to 4.5 s (alone 8) | **ADD** a rising loop for both raiders, and a done for the party         |
+| Ping                                                      | nothing                                                                                                                                       | 0 to 10                | **ADD** one short ping, others' only                                     |
+| Rite cards                                                | tap                                                                                                                                           | 20 s                   | **ADD** a soft choose, as in PvP                                         |
+
+`heal` also stands for: freed from a bubble, a lantern relit, a correct dream
+step, woken, a brazier lit, a polarity cancelled, a mark cleansed and a
+polarity discharged. It is heard by one raider only; three boss-owned ones are
+heard by nobody. **ADD** one shared "puzzle step done" for the whole party.
+
+## 4. Raids: each boss
+
+**The plan for warnings.** The _shape_ of a warning says what to do, the same
+on every boss; the _material_ says who is coming (Cragmuff stone, Tidelotl
+water, Inkpurr ink and paper, Snoozaku breath and chimes, Prismell glass,
+Lumiwick fire and cloth, the Twins static).
+
+| Shape    | Do this                | Sound                                  |
+| -------- | ---------------------- | -------------------------------------- |
+| Jump     | jump as the ring lands | one deep rise that snaps up at its end |
+| Lane     | step aside             | a scrape or growl rising, fast pulses  |
+| Circle   | get out of it          | two short knocks, then the drop        |
+| Together | stand together         | a slow warm toll, one a second         |
+| Room     | find the safe place    | a wide swell, as long as the wind-up   |
+
+A warning starts with its wind-up and lasts as long: from the warning itself
+(`startedAt`, `at`), never a timer. A cancelled one stops. Warnings that come
+together sound once. A feint cuts the first and plays the second.
+
+Wind-ups are a live raid's (Peril 3). "Impact" is a sound of its own as it
+lands; today it is silent unless it says otherwise.
+
+| Boss, attack                                  | Wind-up                   | Impacts                                | Today                                                               | Verdict                                                                          |
+| --------------------------------------------- | ------------------------- | -------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Cragmuff** (stone): Mountain Charge         | 1.52 s, back in 0.9       | runs up to 1.3 s                       | roar + charge; steps −42.1 (not heard on a phone)                   | **REDO** Lane; a gallop as long as the run                                       |
+| into a pillar                                 | –                         | 1                                      | crash −20.3                                                         | **REDO** rock breaking, then "OPEN!"                                             |
+| Ground Slam                                   | 1.25 s                    | 1, from chapter 2 a second 2.3 s later | roar; slam −24.2                                                    | **REDO** Jump + KRUMP a phone can play                                           |
+| Rock Volley                                   | 1.33 s                    | 1 cone                                 | roar                                                                | **REDO** Lane; **ADD** impact                                                    |
+| Falling Debris                                | 1.38 s                    | one a raider, together; centre 1.81 s  | roar + debris; hit −22.8                                            | **REDO** Circle + rocks landing                                                  |
+| Chasing Eruption                              | 1.25 s, then 0.75 apart   | 3                                      | roar three times                                                    | **REDO** Circle; **ADD** 3 climbing bursts                                       |
+| Shared Meteor                                 | 3.04 s                    | 1                                      | roar                                                                | **REDO** Together; **ADD** impact                                                |
+| Closing ring                                  | none                      | holds, chapter 3                       | nothing                                                             | **ADD** a stone grind once, as it starts                                         |
+| **Tidelotl** (water): Dive                    | 1.93 s                    | 1; may strand it 3.4 s                 | roar; slam. Slam also plays when it only swims home, with no danger | **REDO** Circle, "bloop" down, splash up; home **SILENT**                        |
+| Tail sweep                                    | 1.0 s                     | 1                                      | roar                                                                | **REDO** Jump; **ADD**                                                           |
+| Tidal Wave                                    | 1.4 s                     | crosses in 1.6 to 4 s                  | roar                                                                | **REDO** Room; **ADD** the wave going by                                         |
+| Bubble Barrage                                | 0.9 s                     | 7 to 11 bubbles, 5 s                   | roar                                                                | **REDO** short; pops with a cap                                                  |
+| High Tide                                     | 1.84 s                    | floods 5 s                             | roar                                                                | **REDO** Room; **ADD** water in and out                                          |
+| Undertow                                      | 1.2 s                     | pulls 3 s                              | roar                                                                | **REDO** Room; **ADD** a pull as long as it lasts                                |
+| Bubble Prison                                 | 1.0 s                     | 5.5 s, deadly at the end               | roar                                                                | **REDO** Circle; **ADD** sealing, and hurry in the last 2 s                      |
+| An island sinks                               | none                      | 1                                      | nothing                                                             | **ADD**                                                                          |
+| **Inkpurr** (ink, paper): Shadow Lunge        | 1.2 to 1.93 s             | 1 to 4 lanes                           | roar                                                                | **REDO** Lane, one each; **ADD** swipe                                           |
+| Grasping Hands                                | 1.33 s, tiles flip at 0.7 | 1                                      | roar                                                                | **REDO** Room; **ADD** the flip and the grab                                     |
+| Lantern Snuff                                 | 1.38 s                    | 1                                      | roar                                                                | **REDO** Circle; **ADD** a puff out, a "fwip" relit                              |
+| Creeping Curse                                | 1.0 s                     | 3 stacks, then 6 s                     | roar                                                                | **REDO** Circle; **ADD** only as you become Haunted                              |
+| Mirror Split                                  | 1.2 s                     | 1                                      | roar, slam                                                          | **REDO** paper tearing; copies pop alike, so sound never gives the real one away |
+| Nightmare Pulse                               | 1.4 s                     | 1, or 2                                | roar                                                                | **REDO** Jump; **ADD**                                                           |
+| **Snoozaku** (breath, chimes): Lullaby Rings  | 1.1 s                     | 3, 2.3 s apart                         | **nothing**                                                         | **ADD** Jump, one chime a ring                                                   |
+| Trunk Slam                                    | 1.25 s                    | 1                                      | **nothing**                                                         | **ADD** Circle + soft whump                                                      |
+| Dream Bubbles                                 | 0.9 s                     | 3 to 4, 8 s                            | **nothing**                                                         | **ADD** short, pops                                                              |
+| Falling Stars                                 | 1.38 s                    | 5 to 7 together                        | **nothing**                                                         | **ADD** Circle; one twinkling crash                                              |
+| Thunder Snore                                 | 4 s, dangerous all along  | 1 long                                 | **nothing**                                                         | **ADD** Room, a huge breath in and a snore as long as it lasts                   |
+| Dream sequence                                | none                      | 9 s, 3 to 5 runes                      | **nothing**                                                         | **ADD** its start, a note a right step, a sour one for a wrong                   |
+| Nightmare / solved                            | –                         | 1                                      | nothing / awaken                                                    | **ADD** / "OPEN!"                                                                |
+| **Prismell** (glass): Prism Lance, Refraction | 1.1 s                     | 1; 2, 0.18 s apart                     | roar                                                                | **REDO** Lane; **ADD** a glass beam each                                         |
+| Fan Display                                   | 1.45 s                    | 1 slice                                | roar                                                                | **REDO** Room; **ADD**                                                           |
+| Glare                                         | 1.58 s                    | blinds 1.5 s                           | roar                                                                | **REDO** its own: look away; **ADD**                                             |
+| Halo Crush                                    | 1.54 s                    | 1                                      | roar                                                                | **REDO** Circle; **ADD**                                                         |
+| Light relay, shield, mirrors                  | hold 1 to 2 s             | –                                      | nothing                                                             | **ADD** a note a link, glass breaking, a click a turn                            |
+| **Lumiwick** (fire, cloth): Dive              | 1.15 s, back 0.95         | up to 0.4 s                            | roar                                                                | **REDO** Lane; **ADD** fwoosh                                                    |
+| Ember Rain                                    | 1.2 s, then 0.18 apart    | 8 to 9                                 | one roar                                                            | **REDO** Circle; **ADD** soft landings, 4 at most                                |
+| Hot Gust                                      | 1.1 s                     | 1                                      | roar                                                                | **REDO** Room; **ADD**                                                           |
+| Flame Ring                                    | 1.0 s                     | spreads 3.85 s                         | roar                                                                | **REDO** Jump; **ADD**                                                           |
+| Scorched Earth                                | 1.23 s                    | burns 30 s                             | roar                                                                | **REDO** Circle; the burning itself **SILENT**                                   |
+| Heat Mark                                     | 2.64 s                    | 2 to 3 raiders                         | roar                                                                | **REDO** a fuse, heard by the marked; **ADD** burst                              |
+| Braziers, grounded, aloft                     | 2 s to light              | –                                      | `heal` for the lighter; nothing                                     | **ADD** lit for all, out, "OPEN!", takeoff                                       |
+| **Storm Twins** (static): Link Beam           | 1.15 s                    | 2.4 s                                  | **nothing**                                                         | **ADD** Lane, a buzz as long as the beam                                         |
+| Chain Lightning                               | 1.3 s                     | 3 at once                              | **nothing**                                                         | **ADD** Circle, zap                                                              |
+| Static Field                                  | 1.2 s                     | 6 s                                    | **nothing**                                                         | **ADD** Circle; the field itself quiet                                           |
+| Twin Rush                                     | 1.35 s                    | 2 lanes, 0.6 s                         | **nothing**                                                         | **ADD** Lane                                                                     |
+| Polarity                                      | none                      | 4 s                                    | **nothing**                                                         | **ADD** + and − as two notes, heard by the marked                                |
+| Thunderclap                                   | 1.2 s                     | 1                                      | **nothing**                                                         | **ADD** Jump, clap                                                               |
+| One twin falls / gets up                      | –                         | 7 s between                            | fall, awaken                                                        | **REDO** two voices; a clock in the last 3 s                                     |
+
+**Ascendant bosses** (Spire floors 10 to 70) add 15 attacks and feints:
+avalanche, fissure, twin slam; breaker wall, geysers; nightfall, pounce; twin
+dream, dream tide; eclipse, umbral prism; snuff gale, bound wicks; mirror
+charge with its overload, short circuit. Today they play the roar too, except
+Snoozaku's and the Twins', which are silent. **REDO / ADD** with the shapes
+above and mostly the same boss's clips, so few new files.
+
+The story's Cragmuff phase ("Hold the Mountain") is the story's: elsewhere.
+
+## 5. The Spire
+
+No boss cue plays on a wave or elite floor.
+
+| Moment                          | Lasts, how often   | Today        | Verdict                                                 |
+| ------------------------------- | ------------------ | ------------ | ------------------------------------------------------- |
+| Echo about to appear            | 0.8 s              | nothing      | **ADD** one soft swell a group: something is behind you |
+| Echo beaten                     | many a floor       | KO of others | **REDO** a light puff, not a full KO                    |
+| Wave cleared                    | 1.6 s              | nothing      | **ADD** a short up                                      |
+| Captain's borrowed attack       | every 6.5 s        | **nothing**  | **ADD** that boss's own warning and impact              |
+| Captain calls escorts, staggers | once; 2.5 s        | nothing      | **ADD** a horn; "OPEN!"                                 |
+| Floor cleared, stairs open      | 2.5 s, every floor | nothing      | **ADD** a small fanfare under 1.5 s                     |
+| Blessing chosen                 | every floor        | tap          | **ADD** the rite's                                      |
+| Countdown, music, end           | –                  | as in raids  | with section 1                                          |
+
+## 6. Buttons and the Lobby
+
+Code: the tap, `main.ts:725`; toasts, `app/toast.ts:27`.
+
+| Moment                                  | Today                            | Often a session | Verdict                                                                 |
+| --------------------------------------- | -------------------------------- | --------------- | ----------------------------------------------------------------------- |
+| Any button                              | tap, −27.1, 0.02 s, on the press | 100s            | **REDO** 4 soft variations, on the tap itself, not when a scroll starts |
+| Main gold button (PLAY, Join, READY)    | the same tap                     | 5 to 20         | **ADD** a rounder one                                                   |
+| Back, close, leave                      | the same tap                     | 10 to 30        | **ADD** the tap, a step lower                                           |
+| Tabs, toggles, sheets opening           | tap                              | 10 to 40        | **SILENT** beyond the tap                                               |
+| Champion steps by                       | tap                              | 0 to 15         | **SILENT** beyond the tap: a voice each would tire                      |
+| Champion or pet poked                   | tap; pet nothing                 | 0 to 10         | **ADD** a small boing; a chirp for the pet                              |
+| Toast: done / note                      | nothing                          | 2 to 15         | **SILENT**: the thing it reports sounds                                 |
+| Toast: error, refused, not enough coins | nothing                          | 0 to 5          | **ADD** one soft "nuh-uh", never a buzzer                               |
+| Loading, curtain, tour, coach           | nothing                          | –               | **SILENT**                                                              |
+| Effects slider let go                   | nothing                          | rare            | **ADD** one sound at the new level                                      |
+| Disconnected / back                     | nothing                          | rare            | **ADD** two notes down / up                                             |
+
+## 7. Finding a match, rooms, party
+
+| Moment                               | Code                                        | Today   | Verdict                                                                         |
+| ------------------------------------ | ------------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| Search starts, waits (up to 20 s)    | `lobby/menu.ts:264`                         | tap     | **SILENT**: a loop would nag                                                    |
+| **Match found**                      | `lobby/menu.ts:263`, `:305`                 | nothing | **ADD** first of all: people look away while they wait                          |
+| "Fight a bot?" (6 s)                 | `quick-match.ts:182`                        | nothing | **ADD** a question note                                                         |
+| Lock in                              | `room/pick-room.ts:308`                     | tap     | **ADD** a stamp, once the server agrees                                         |
+| Last 5 s to pick                     | `room/pick-room.ts:105`                     | nothing | **ADD** the countdown's tick, quieter                                           |
+| Roulette reel                        | `pick-room.css:1247`                        | nothing | **ADD** clicks slowing down (2.6 to 2.8 s)                                      |
+| Someone joins, leaves, is ready      | `net/snapshot-intake.ts`                    | nothing | **ADD** join and ready; a leave **SILENT**                                      |
+| Versus cards                         | `battle/vs-reveal.ts:29`                    | song    | **ADD** a card flip each (0.38 s apart, 4 at most)                              |
+| **Invite, ask to join, ready check** | `room-invites.ts:74`, `:88`, `:105`         | nothing | **ADD** one knock-knock; it expires, so it must be heard                        |
+| Friend joins your party              | `party/party.ts:504`                        | nothing | **ADD** the join                                                                |
+| Friend request, GG received          | `main.ts:1263`, `net/session-events.ts:319` | nothing | **ADD** one soft note                                                           |
+| Chat message                         | `chat/chat-ui.ts:876`                       | nothing | **ADD** a tiny pop for party and whispers, chat closed; **SILENT** for the rest |
+
+## 8. Results, rewards, progress
+
+| Moment                                        | Code                                     | Today               | Verdict                                               |
+| --------------------------------------------- | ---------------------------------------- | ------------------- | ----------------------------------------------------- |
+| Victory, defeat, draw                         | `battle-music.ts`                        | songs, 5.4 to 9.6 s | **KEEP** (owner: songs stay)                          |
+| Reward tiles land (from 0.25 s, 0.16 apart)   | `result-rewards.ts:442`                  | song                | **ADD** soft ticks climbing, under the song           |
+| XP, rank and season bars fill (0.8 s)         | same                                     | song                | **SILENT**: too much with the tiles                   |
+| **Level up**, tier up, rank up (at 1.5 s)     | `result-rewards.ts:136`, `:189`          | song                | **ADD** one fanfare, once however many                |
+| Rank down                                     | `:140`                                   | song                | **SILENT**: don't rub it in                           |
+| Cards turn over (0.7 s)                       | `reward-reveal.ts:203`                   | song                | **ADD** flip, and a sparkle by rarity                 |
+| **Daily gift** opens; is claimed              | `lobby/hub.ts:1062`, `daily-gift.ts:213` | nothing; tap        | opens **SILENT**; claimed **ADD** a box pop and coins |
+| Mission paid, achievement, shards             | `accounts.ts:1874`                       | nothing             | **ADD** one small chime for all, never stacked        |
+| Feature unlocked                              | `lobby/hub.ts:958`                       | nothing             | **ADD** the level-up's little brother                 |
+| Spire floor, raid clear                       | –                                        | song                | with sections 3 and 5                                 |
+| Rolling counters, raid chest, weekly missions | not in the game                          | –                   | –                                                     |
+
+## 9. Shop and Wardrobe
+
+| Moment                               | Code                                               | Today    | Verdict                                                         |
+| ------------------------------------ | -------------------------------------------------- | -------- | --------------------------------------------------------------- |
+| Try something on                     | `screens/fitting-room.ts:561`                      | tap      | **ADD** a cloth rustle, 3 variations                            |
+| **Bought** (coins, shards, pet, den) | `:726`, `:821`, `:1053`, `lobby-den-picker.ts:182` | tap only | **ADD** coins and a ribbon, about 0.7 s, once the server agrees |
+| Equipped, saved                      | `:1084`, `:902`                                    | tap      | **ADD** a snap                                                  |
+| Taken off                            | `:1205`                                            | tap      | **SILENT** beyond the tap                                       |
+| Not enough, failed                   | `:977`, `:514`                                     | tap      | the soft "nuh-uh"                                               |
+| **Founder pack**                     | `iap/founder-celebration.ts:85`                    | tap      | **ADD** its own, about 1.5 s: once a player                     |
+
+## 10. The Plaza
+
+All of it is silent but the Lobby's song and button taps. Many people stand
+there at once, so others' sounds play only near you, quieter, a few at most.
+
+| Moment                              | Code (`plaza/`)                         | How long, how often            | Verdict                                                                     |
+| ----------------------------------- | --------------------------------------- | ------------------------------ | --------------------------------------------------------------------------- |
+| Your steps                          | `plaza-gait.ts`                         | one each 0.26 s, all the time  | **SILENT**: the most tiring sound a game can have                           |
+| Your jump, landing, dash            | `plaza-scene.ts:1889`, `:6264`, `:1894` | 5 to 100                       | **ADD** the fight's, quieter                                                |
+| Bounce pad                          | `:6255`                                 | 1.15 s                         | **ADD** boing                                                               |
+| Emote, dance, pair emote            | `:1924`, `:1942`, `:1977`               | 2.6 s                          | **ADD** one pop; an ask is the knock                                        |
+| Pet trick, pets meet                | `:1521`, `:6399`                        | 0 to 10                        | **ADD** the chirp; meeting **SILENT**                                       |
+| Ball kicked                         | `plaza-net.ts:182`                      | 0 to 100                       | **ADD** a soft bap, 3 variations                                            |
+| **Goal**                            | `plaza-scene.ts:1099`                   | 1.5 s                          | **ADD** a whistle and a small cheer                                         |
+| Track: start, trip, **lap, record** | `:3197`, `:6265`, `:1120`               | 0 to 20                        | **ADD** beep, bonk, ding, ding-ding                                         |
+| Orb Shower starts, ends             | `:3270`, `:3267`                        | 60 s every 15 minutes          | **ADD** a call; the end quiet                                               |
+| Orb lands / you catch one           | `:3286` / `:897`                        | up to 3 a second / 10 a shower | **SILENT** / **ADD** a note                                                 |
+| Runway cheers                       | `:3077`                                 | every 0.6 s                    | **ADD** once as you step on; the rest **SILENT**                            |
+| Quest done                          | `:1018`                                 | up to 6 a day                  | the mission's chime                                                         |
+| Fishing: cast, plop, nibble         | `plaza-fishing.ts:227`, `:441`, `:449`  | 0.7 s; every 0.9 to 3.1 s      | **ADD** swish, plop, a tiny tick                                            |
+| **Bite**                            | `:406`                                  | 1 s to react                   | **ADD**, loud and clear: a warning, only a buzz today                       |
+| Reel, thrash, line straining        | `:373`, `:426`, `:434`                  | up to 25 s                     | **ADD** a ratchet while held, a splash, a creak                             |
+| Landed, catch card by rarity, lost  | `:279`, `plaza-scene.ts:2140`, `:207`   | 0.45 s                         | **ADD** splash; card in 3 sizes; a sad "bloop"                              |
+| Gift thrown, lands, **bursts open** | `plaza-gifts.ts:334`, `:342`            | 0.75 s, 0.3 s                  | **ADD** whoosh, thud, pop; bigger for golden and rainbow                    |
+| Gift orb, lucky coin                | `plaza-scene.ts:2449`                   | 0 to 20                        | the orb's note; a coin                                                      |
+| Volt Boba drunk / wears off         | `:2522`, `:3130`                        | 30 s                           | **ADD** a slurp / **SILENT**                                                |
+| Photo                               | `:2547`                                 | 0 to 2                         | **ADD** a shutter                                                           |
+| Corgi, cat, ducks, pigeons, fish    | `:4875` to `:5019`                      | now and then                   | **ADD** the corgi's bark and pigeons' wings, near only; the rest **SILENT** |
+| Feed line, cards, map, books        | –                                       | 5 to 50                        | **SILENT** beyond the tap                                                   |
+| Seats, fireworks, doors, other food | not in the game                         | –                              | –                                                                           |
+
+## 11. Elsewhere, not this work
+
+Champions' skills (`claude/skill-sounds-v2`); knockout finishes
+(`claude/knockout-finishes`); the pause after a knockout (#1558), which moves
+the moment the round's end sounds; the story: comics, stars, its star chest,
+its map and its Cragmuff phase; Den Keepers; every song.
+
+## Size of it, estimated
+
+- **Fight set** (hits, moves, cues, "OPEN!", revive, hazards): about 45 clips,
+  about 12 s. Decoded once at launch: about 1.5 MB; download about 100 KB.
+- **A boss**: about 14 to 18 clips, about 15 to 18 s. Only the match's boss,
+  behind its loading screen: about 2.3 MB; about 150 KB each, 1 MB for seven.
+- **Menus and Plaza**: about 60 clips, about 25 s: 3.2 MB, 200 KB.
+
+Mono, decoded at 32 kHz (128 KB a second), 64 kbps, as the skill sheets are.
+With the skills' roughly 10 MB, a raid holds about 17 MB. The menus' set can
+be let go in a raid if that is too much.
