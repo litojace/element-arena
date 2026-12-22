@@ -1,6 +1,6 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
-import { easeIn, easeOut, hash, life, mix, pop, span } from "../fx-timing";
+import { easeOut, hash, life, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
   softPool,
@@ -18,8 +18,8 @@ import {
  * along a line of amber light, and falls open in two thick shells round a
  * heap of the ram's own wool. Amber and tufts scatter over the floor.
  *
- * Seconds: lands at 0.3, cracks 0.42–0.6, open by 0.85; the wool sinks away
- * 1.7–2.3 and the shells fade last, by 2.45.
+ * Seconds: lands at 0.3, cracks 0.42–0.6, open by 0.85; the wool goes down
+ * 1.6–2.2 and the shells fade last, by 2.45.
  */
 const LENGTH = 2.45;
 const LANDS = 0.3,
@@ -259,8 +259,9 @@ function fleece(
   a: number,
   plain: boolean,
 ) {
-  const all = (k: number, colour: number, corners: number) => {
-    g.fillStyle(colour, a);
+  const all = (k: number, colour: number, corners: number, alpha = a) => {
+    if (alpha <= 0) return;
+    g.fillStyle(colour, alpha);
     for (const b of lobes) {
       const off = (1 - Math.min(1, k)) * 0.62,
         p = s.at({ x: b.x - off * b.r * 0.7, y: b.y - off * b.r }),
@@ -268,7 +269,8 @@ function fleece(
       g.fillEllipse(p.x, p.y, w * 1.06, w, corners);
     }
   };
-  if (a > 0.85) all(1.1, WOOL.ink, 20);
+  // The edge goes first: ink seen through fading wool would read as grey.
+  all(1.1, WOOL.ink, 20, smoothstep(0.7, 1, a));
   all(1, WOOL.shade, 20);
   all(0.8, WOOL.base, 18);
   if (!plain) all(0.44, WOOL.lit, 14);
@@ -385,7 +387,7 @@ export const TRAILS_END: DrawnEntrance = {
       stay = 1 - smoothstep(2.05, LENGTH, t),
       a = Math.min(1, t * 10) * stay,
       open = pop(span(t, OPENS, OPENS + 0.26)),
-      sink = smoothstep(1.7, 2.32, t);
+      sink = smoothstep(1.6, 2.2, t);
     if (a <= 0) return;
     const steps = plain ? 4 : 9;
     softPool(
@@ -411,16 +413,17 @@ export const TRAILS_END: DrawnEntrance = {
       const k = pop(
           span(t, OPENS + 0.02 + i * 0.012, OPENS + 0.26 + i * 0.012),
         ),
-        settle = 1 - 0.8 * easeIn(sink);
+        left = 1 - sink;
       return {
-        x: b.x * mix(0.35, 1, k) + 1.4 * Math.sin(t * 2.4 + i),
-        y: BACK + (b.y - BACK + 14) * mix(0.4, 1, k) * settle,
-        r: b.r * k * mix(1, 0.55, sink),
+        x: (b.x * mix(0.35, 1, k) + 1.4 * Math.sin(t * 2.4 + i)) * left,
+        y: BACK + (b.y - BACK + 14) * mix(0.4, 1, k) * left,
+        r: b.r * k * left,
         seed: i,
       };
     }).filter((b) => b.r > 0.5);
-    if (puffed.length)
-      fleece(under, s, puffed, a * (1 - smoothstep(0.55, 1, sink)), plain);
+    // The heap goes down whole behind the fighter: lobes shrinking each in
+    // its place would hang in the air, and see-through ones show their seams.
+    if (puffed.length) fleece(under, s, puffed, a, plain);
     thrown(under, s, t, a, plain);
   },
 };
