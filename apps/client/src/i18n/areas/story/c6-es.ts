@@ -72,5 +72,12 @@ const lines: Lines<typeof storyC6> = {
     "Ese año, los deseos subieron con transporte incluido.",
   "story.ch6.festival.dontLetThem": "No dejes que la apaguen.",
   "story.ch6.festival.argument": "Al norte, el cielo empezó a discutir.",
+  "story.keeper.flickering": "{title} · PARPADEA",
+  "story.line.c6Delivery": "Pyranda: ¡Entrega especial! ¡Perdón!",
+  "story.line.c6Lit": "Cindrake: ¿El brasero? Encendido. Obvio.",
+  "story.line.c6NowhereToLand": "No aterriza si no hay dónde aterrizar.",
+  "story.line.c6TailUp": "Cindrake: ¡Arriba esa cola! ¡Tú puedes!",
+  "story.line.c6Again": "Cindrake: Otra vez. Ni he entrado en calor.",
+  "story.line.c6Lands": "Lumiwick aterriza.",
 };
 export default lines;

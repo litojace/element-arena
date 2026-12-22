@@ -70,5 +70,12 @@ const lines: Lines<typeof storyC6> = {
     "그해 소원들은 전용차를 타고 하늘로 올라갔어요.",
   "story.ch6.festival.dontLetThem": "그거, 끄지 못하게 해 줘요.",
   "story.ch6.festival.argument": "북쪽에서, 하늘이 말다툼을 시작했어요.",
+  "story.keeper.flickering": "{title} · 깜빡깜빡",
+  "story.line.c6Delivery": "Pyranda: 특급 배송이에요! 미안해요!",
+  "story.line.c6Lit": "Cindrake: 화로요? 켰죠. 당연하잖아요.",
+  "story.line.c6NowhereToLand": "내려앉을 곳이 없으면 내려오지 않아.",
+  "story.line.c6TailUp": "Cindrake: 꼬리 세워요! 할 수 있어요!",
+  "story.line.c6Again": "Cindrake: 다시요. 아직 몸도 안 풀렸어요.",
+  "story.line.c6Lands": "Lumiwick이 내려앉았다.",
 };
 export default lines;

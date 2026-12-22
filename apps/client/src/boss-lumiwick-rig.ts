@@ -36,6 +36,8 @@ export interface LumiwickLook extends Omit<LumiCue, "clock"> {
   angle: number;
   clock: number;
   gilded: boolean;
+  /** How much of it shows (1 unless it fades). */
+  alpha?: number;
 }
 type Img = Phaser.GameObjects.Image;
 interface Rig {
@@ -87,7 +89,7 @@ export function paintLumiwick(
   const placed = lumiwickPlacements(P, facing, dir);
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", facing).setData("action", P.action);
-  rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha);
+  rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * (o.alpha ?? 1));
   rig.actor.setPosition(o.x, o.y);
   const tint = o.dead
     ? 0xb8b0a8

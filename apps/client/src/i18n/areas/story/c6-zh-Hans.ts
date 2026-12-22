@@ -57,5 +57,12 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.rideHome": "那一年，愿望们坐着专车飞上了天。",
   "story.ch6.festival.dontLetThem": "别让他们把它弄灭。",
   "story.ch6.festival.argument": "在北边，天空吵起架来了。",
+  "story.keeper.flickering": "{title} · 忽明忽暗",
+  "story.line.c6Delivery": "Pyranda：特快专递！对不起！",
+  "story.line.c6Lit": "Cindrake：火盆？点着了。还用说。",
+  "story.line.c6NowhereToLand": "没有落脚的地方，它是不会落下来的。",
+  "story.line.c6TailUp": "Cindrake：尾巴翘起来！你可以的！",
+  "story.line.c6Again": "Cindrake：再来。我还没热身呢。",
+  "story.line.c6Lands": "Lumiwick落下来了。",
 };
 export default lines;

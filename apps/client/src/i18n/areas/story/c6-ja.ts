@@ -72,5 +72,12 @@ const lines: Lines<typeof storyC6> = {
     "その年の願いごとは、お迎えつきで空へのぼった。",
   "story.ch6.festival.dontLetThem": "あれを、消させないで。",
   "story.ch6.festival.argument": "北のほうで、空が口げんかを始めた。",
+  "story.keeper.flickering": "{title} · ゆらめき中",
+  "story.line.c6Delivery": "Pyranda：特急便です！ごめんね！",
+  "story.line.c6Lit": "Cindrake：かがり火？もう点いてる。当然。",
+  "story.line.c6NowhereToLand": "降りる場所がなければ、降りてこない。",
+  "story.line.c6TailUp": "Cindrake：しっぽ上げて！いけるって！",
+  "story.line.c6Again": "Cindrake：もう一回。まだ体も温まってない。",
+  "story.line.c6Lands": "Lumiwickが降りてきた。",
 };
 export default lines;

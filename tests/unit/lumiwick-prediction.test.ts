@@ -149,6 +149,26 @@ describe("the phone lands Lumiwick's blows when the server does", () => {
     expect(away).toBeLessThan(0);
     expect(Math.max(...gaps)).toBeLessThan(0.01);
   });
+  it("the story's gale holds you when you only walk into it, on both sides", () => {
+    for (const walkInto of [true, undefined]) {
+      const { a, me, boss, warn } = raid();
+      const w = warn(
+        "wing-gust",
+        boss.x,
+        boss.y,
+        me.x,
+        me.y,
+        EMBERWING.gust.radius,
+        3 / RULES.tick,
+      );
+      Object.assign(w, { spread: EMBERWING.gust.spread, walkInto });
+      const { gaps, away } = follow(a, me, true);
+      if (walkInto) expect(away).toBeLessThan(0);
+      // A raid's own Wing Gust still asks for a dash.
+      else expect(away).toBeGreaterThan(100);
+      expect(Math.max(...gaps)).toBeLessThan(0.01);
+    }
+  });
   it("outside the cone nothing happens on either side", () => {
     const { a, me, boss, warn } = raid();
     const w = warn(

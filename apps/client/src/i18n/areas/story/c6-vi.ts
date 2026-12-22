@@ -73,5 +73,12 @@ const lines: Lines<typeof storyC6> = {
     "Năm đó, điều ước bay lên trời mà có xe đưa rước hẳn hoi.",
   "story.ch6.festival.dontLetThem": "Đừng để tụi nó dập tắt cái đó.",
   "story.ch6.festival.argument": "Phía bắc, bầu trời bắt đầu cãi nhau.",
+  "story.keeper.flickering": "{title} · CHẬP CHỜN",
+  "story.line.c6Delivery": "Pyranda: Giao hàng tận nơi! Xin lỗi nha!",
+  "story.line.c6Lit": "Cindrake: Lư lửa hả? Thắp rồi. Dĩ nhiên.",
+  "story.line.c6NowhereToLand": "Nó không đáp nếu chẳng có chỗ đáp.",
+  "story.line.c6TailUp": "Cindrake: Dựng đuôi lên! Bạn làm được mà!",
+  "story.line.c6Again": "Cindrake: Lại nào. Mình còn chưa ấm người nữa.",
+  "story.line.c6Lands": "Lumiwick đáp xuống.",
 };
 export default lines;

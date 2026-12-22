@@ -93,4 +93,14 @@ export const storyC6 = {
   // The cliffhanger (panel 18).
   "story.ch6.festival.dontLetThem": "Don't let them snuff it.",
   "story.ch6.festival.argument": "To the north, the sky started an argument.",
+  // The Keeper's phase, "A Place to Land": its bar's title, and the lines the
+  // room sends (packages/shared/src/story/lines/c6.ts).
+  "story.keeper.flickering": "{title} · FLICKERING",
+  "story.line.c6Delivery": "Pyranda: Special delivery! Sorry!",
+  "story.line.c6Lit": "Cindrake: Brazier? Lit. Obviously.",
+  "story.line.c6NowhereToLand":
+    "It won't land unless there's somewhere to land.",
+  "story.line.c6TailUp": "Cindrake: Tail up! You've got it!",
+  "story.line.c6Again": "Cindrake: Again. I'm not even warm yet.",
+  "story.line.c6Lands": "Lumiwick lands.",
 };
