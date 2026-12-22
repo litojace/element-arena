@@ -8,7 +8,8 @@
  * - `vale-night-far`: the sky, the range, the mesas, the Coliseum, opaque;
  * - `vale-night-mid`: the hills, the road, the pines, where the cast stands;
  * - `vale-night-near`: the opening's tuft of grass, bottom left;
- * - `vale-night-boulder`: the boulder across the road, a prop;
+ * - `vale-night-hole`, `vale-night-earth`: the hole the hunt goes down by, and
+ *   the earth out of it, props (hole.ts, dug-earth.ts);
  * - `vale-night-lamps`: the lamps the hunt carries (hand-lamps.ts);
  * - `…-soft`: far, middle and lamps out of focus, for a close panel.
  */
@@ -34,7 +35,8 @@ import { lit, onLayer, relight, rimLight } from "./shallows-light";
 import { NEAR_SIZE } from "./vale-ground";
 import { coliseum, farPlain, farRange, mesa } from "./vale-land";
 import { VALE_SET } from "./vale";
-import { BOULDER_SIZE } from "./vale-boulder";
+import { DUG_EARTH_SIZE, dugEarth } from "./dug-earth";
+import { HOLE_SIZE, hole } from "./hole";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -180,13 +182,17 @@ function far(c: Ctx) {
   lit(c, COLISEUM_X * W, HY - 14, 13);
 }
 
-/** A picture of the day's Vale, by moonlight. */
-const byMoon = (name: keyof typeof VALE_SET.pictures) => (c: Ctx) =>
+/** Something drawn by day, by moonlight. */
+const moonlit = (paint: (c: Ctx) => void) => (c: Ctx) =>
   onLayer(c, (s) => {
-    VALE_SET.pictures[name].paint(s);
+    paint(s);
     relight(s, HY, H, NIGHT.ground, NIGHT.foot);
     rimLight(s, { dx: 2.5, dy: 1.5, col: NIGHT.moon, a: 0.1 });
   });
+
+/** A picture of the day's Vale, by moonlight. */
+const byMoon = (name: keyof typeof VALE_SET.pictures) =>
+  moonlit(VALE_SET.pictures[name].paint);
 
 function mid(c: Ctx) {
   byMoon("vale-mid")(c);
@@ -214,7 +220,16 @@ export const VALE_NIGHT_SET = {
       scale: DEN_SCALE,
       paint: byMoon("vale-near"),
     },
-    "vale-night-boulder": { ...BOULDER_SIZE, paint: byMoon("vale-boulder") },
+    "vale-night-hole": {
+      ...HOLE_SIZE,
+      scale: DEN_SCALE,
+      paint: moonlit(hole),
+    },
+    "vale-night-earth": {
+      ...DUG_EARTH_SIZE,
+      scale: DEN_SCALE,
+      paint: moonlit(dugEarth),
+    },
     "vale-night-lamps": { w: W, h: H, scale: DEN_SCALE, paint: crowdLamps },
   },
   soft: {

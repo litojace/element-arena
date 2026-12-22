@@ -4,6 +4,8 @@
  * audio, its CSS animations moved with the stepped clock, and its sounds
  * mixed as the game plays them.
  */
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { setSelected } from "../../apps/client/src/app/app-state";
 import {
   readAsYou,
   readComic,
@@ -49,7 +51,12 @@ const recorder: ComicAudio = {
   },
 };
 
-export function openFilmed(id: string) {
+export function openFilmed({ id, you }: { id: string; you?: string }) {
+  if (you !== undefined) {
+    if (!(you in CHARACTERS))
+      throw new Error(`comic-clip: YOU=${you} is no champion's id`);
+    setSelected(you as CharacterId);
+  }
   // The finale's aren't in the catalog yet.
   const draft = FINALE_COMICS.find((c) => c.id === id);
   (draft ? readAsYou(draft, recorder) : readComic(id, recorder)).catch(

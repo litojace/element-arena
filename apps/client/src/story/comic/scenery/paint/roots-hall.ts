@@ -5,6 +5,7 @@
  */
 import { FRAME } from "../vale-frame";
 import { HALL, wallFoot, wallTop } from "../roots-frame";
+import { amberLump } from "./roots-amber";
 import { ROOTS } from "./roots-palette";
 import { lit } from "./roots-light";
 import {
@@ -167,6 +168,7 @@ export function bedded(
   seed: number,
   amber: boolean,
 ) {
+  if (amber) return amberLump(c, x, y, s, seed);
   const r = rng(seed * 13 + 5);
   const n = 8;
   const pts = Array.from({ length: n }, (_, i) => {
@@ -175,8 +177,7 @@ export function bedded(
     return [x + Math.cos(a) * d * 1.25, y + Math.sin(a) * d * 0.8] as const;
   });
   trace(c, pts);
-  const col = amber ? ROOTS.amber : mix(ROOTS.sand, ROOTS.slate, r() * 0.6);
-  const bright = amber ? ROOTS.amberLit : ROOTS.barkLit;
+  const col = mix(ROOTS.sand, ROOTS.slate, r() * 0.6);
   const way = Math.sign(HALL.light.x - x) || 1;
   grain(
     c,
@@ -188,8 +189,8 @@ export function bedded(
       return solid(
         lit(
           col,
-          bright,
-          amber ? ROOTS.rust : ROOTS.sandDeep,
+          ROOTS.barkLit,
+          ROOTS.sandDeep,
           Math.max(-1, Math.min(1, k)),
           px,
           py,

@@ -5,15 +5,17 @@
  * moss two old Echoes have sat on for a very long time. Lit from where the
  * live light stands, as the hall is (roots.ts).
  */
+import { OLD_MOSS_SIZE, oldMoss } from "./old-moss";
+import { OLD_SEATS } from "./roots-tunnel-seats";
 import { FRAME } from "../vale-frame";
 import { wallFoot } from "../roots-frame";
 import { type Ctx } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { bedded, floor, wall, type Seam } from "./roots-hall";
-import { amberGlow, freshHeap, mossBed, roofEdge, vault } from "./roots-burrow";
+import { freshHeap, mossBed, roofEdge, vault } from "./roots-burrow";
 import { fern } from "./roots-props";
 import { footShade, thrownShades, type Caster } from "./roots-shadows";
-import { bore } from "./roots-tunnel-mouth";
+import { dug, type Dug } from "./roots-dug";
 import {
   drawLimbs,
   limb,
@@ -40,6 +42,26 @@ const AMBER: readonly (readonly [number, number, number])[] = [
   [0.627, 392, 24],
   [0.701, 322, 20],
 ];
+
+/** The hole they came down by: it comes from above, out over its own heap. */
+const CAME_DOWN: Dug = {
+  x: W * 0.322,
+  y: 424,
+  rx: 158,
+  ry: 148,
+  back: [-0.2, -0.38],
+  seed: 851,
+};
+/** The way on, to the Long Root: high enough to walk through. */
+const WAY_ON: Dug = {
+  x: W * 0.856,
+  y: 508,
+  rx: 128,
+  ry: 190,
+  back: [0.2, 0.1],
+  foot: wallFoot(W * 0.856) + 10,
+  seed: 857,
+};
 
 /** The two trunks they sit between, thick as doors: across, foot, lean. */
 const TRUNKS = [
@@ -142,8 +164,6 @@ const ROOF_STONES: readonly (readonly [number, number, number])[] = [
   [0.85, 104, 22],
 ];
 
-/** Where the two of them sit. */
-export const OLD_SEATS = [0.643 * W, 0.703 * W] as const;
 const BED = { x: 0.673 * W, y: 706, w: 560, h: 92 };
 
 interface Standing {
@@ -188,12 +208,10 @@ const STANDING: readonly Standing[] = [
 
 function tunnel(c: Ctx) {
   wall(c, SEAMS);
-  for (const [x, y, s] of AMBER) amberGlow(c, x * W, y, s);
   AMBER.forEach(([x, y, s], i) => bedded(c, x * W, y, s, 61 + i, true));
-  // The hole they came down by, and the way on, to the Long Root.
-  bore(c, W * 0.318, 372, 128);
-  bore(c, W * 0.868, wallFoot(W * 0.868) - 106, 140);
+  dug(c, CAME_DOWN);
   floor(c);
+  dug(c, WAY_ON);
   for (const { shade, paint } of STANDING) {
     footShade(c, ...shade);
     paint(c);
@@ -224,5 +242,7 @@ export const ROOTS_TUNNEL_SET = {
       paint: tunnel,
     },
     "roots-tunnel-shade": { w: W, h: H, scale: DEN_SCALE / 2, paint: shade },
+    "old-moss-shoulder": { ...OLD_MOSS_SIZE, paint: oldMoss("shoulder") },
+    "old-moss-crown": { ...OLD_MOSS_SIZE, paint: oldMoss("crown") },
   },
 } satisfies ScenerySet;

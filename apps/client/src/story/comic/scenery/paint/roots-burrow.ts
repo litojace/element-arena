@@ -177,7 +177,8 @@ export function mossBed(
     cushion(c, t.x - t.s * 0.1, t.y - t.s * 0.24, t.s * 0.55);
   }
 }
-const moss = (k: number, x: number, y: number): RGB =>
+/** Moss `k` lit (-1 to 1), at (x, y) in the hall's light. */
+export const moss = (k: number, x: number, y: number): RGB =>
   lit(
     mix(ROOTS.moss, ROOTS.bark, 0.28),
     mix(ROOTS.mossLit, ROOTS.barkLit, 0.25),
@@ -186,13 +187,9 @@ const moss = (k: number, x: number, y: number): RGB =>
     x,
     y,
   );
-function cushion(c: Ctx, x: number, y: number, s: number) {
+/** One tuft, `s` round. */
+export function cushion(c: Ctx, x: number, y: number, s: number) {
   c.beginPath();
   c.ellipse(x, y - s * 0.3, s, s * 0.62, 0, 0, Math.PI * 2);
   c.fill();
-}
-
-/** A lump of amber as big as a head, its own light in it. */
-export function amberGlow(c: Ctx, x: number, y: number, s: number) {
-  bloom(c, x, y, s * 2.6, s * 2, ROOTS.amber, 0.3);
 }

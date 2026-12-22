@@ -44,6 +44,12 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.pointsDown": "わたしの芽、今は真下を指してる。",
   "story.finale.maybeMind":
     "気にしないでって言ったけど……気にしたほうがいいかも。",
+  "story.finale.meFirst": "わたしが先！小さくて、ピリ辛で、一番乗り！",
+  "story.finale.whoAreThey": "だれ、あのふたり？コケまで生えてる！",
+  "story.finale.oldOnes":
+    "昔のエコーよ。ずっと前に、だれかがここで一勝負したの。",
+  "story.finale.comeOut": "はずれた音！出てこい！こわくないぞ！",
+  "story.finale.comeOutEcho": "…ないぞ！ …いぞ！ …ぞ！",
   "story.finale.breath":
     "世界がゆれるのは自分のせいだと思ってる。だから、ずっと息を止めてる。",
   "story.finale.didntSay": "言わなかったよ。",

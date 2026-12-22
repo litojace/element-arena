@@ -44,6 +44,12 @@ const lines: Lines<typeof storyFinale> = {
     "Me gusta este sitio. Calentito. El Son me arrulla.",
   "story.finale.pointsDown": "Mi brote ahora apunta hacia abajo.",
   "story.finale.maybeMind": "Sé que dije: ni caso. …Quizá sí háganle caso.",
+  "story.finale.meFirst": "¡Yo primero! ¡Chiquito, picante y primero!",
+  "story.finale.whoAreThey": "¿Quiénes son ESOS? ¡Hasta musgo tienen!",
+  "story.finale.oldOnes":
+    "Son antiguos. Alguien ya se midió aquí, mucho antes que nosotros.",
+  "story.finale.comeOut": "¡NOTA FALSA! ¡SAL DE AHÍ! ¡NO TENEMOS MIEDO!",
+  "story.finale.comeOutEcho": "…¡MIEDO! …¡edo! …¡do!",
   "story.finale.breath":
     "Cree que el mundo tiembla por su culpa. Así que aguanta la respiración.",
   "story.finale.didntSay": "Yo no dije nada.",

@@ -429,6 +429,9 @@
 :root[data-ui="poster"] .story-comic .sc-puff.is-dust {
   --puff: rgba(222, 200, 158, 0.72);
 }
+:root[data-ui="poster"] .story-comic .is-light-lanterns .sc-puff.is-dust {
+  --puff: rgba(128, 116, 128, 0.78);
+}
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-puff {
   animation: sc-puff var(--ms) ease-out var(--at) both;
 }

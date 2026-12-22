@@ -44,6 +44,12 @@ const lines: Lines<typeof storyFinale> = {
     "Mình khoái chỗ này. Ấm. Lại có tiếng ngân ru ngủ nữa.",
   "story.finale.pointsDown": "Cái mầm của mình giờ chỉ thẳng xuống đất nè.",
   "story.finale.maybeMind": "Mình từng nói kệ nó đi. …Thôi, chắc đừng kệ.",
+  "story.finale.meFirst": "Mình xuống trước! Nhỏ, cay, và xuống trước!",
+  "story.finale.whoAreThey": "Hai đứa này là ai vậy? Mọc rêu luôn rồi!",
+  "story.finale.oldOnes":
+    "Echo xưa lắm rồi. Có ai từng vờn nhau ở đây, trước tụi mình lâu lắm.",
+  "story.finale.comeOut": "NỐT SAI! RA ĐÂY COI! TỤI NÀY HỔNG SỢ ĐÂU!",
+  "story.finale.comeOutEcho": "…SỢ ĐÂU! …ợ đâu! …đâu!",
   "story.finale.breath":
     "Nó tưởng tại nó mà cả thế giới rung. Nên nó nín thở nãy giờ.",
   "story.finale.didntSay": "Mình đâu có nói.",

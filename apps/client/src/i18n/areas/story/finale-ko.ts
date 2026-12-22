@@ -42,6 +42,12 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.likeThisSpot": "이 자리가 좋다. 따뜻하고. 울림이 재워 준다.",
   "story.finale.pointsDown": "제 새싹이 이제 땅을 가리켜요.",
   "story.finale.maybeMind": "신경 쓰지 말라고 했지만… 신경 써야 할지도요.",
+  "story.finale.meFirst": "제가 먼저예요! 작고, 맵고, 첫 번째!",
+  "story.finale.whoAreThey": "쟤네는 누구예요? 이끼까지 꼈어요!",
+  "story.finale.oldOnes":
+    "옛날 에코야. 우리보다 훨씬 전에, 여기서 누가 한판 했던 거지.",
+  "story.finale.comeOut": "틀린 음! 나와요! 우린 하나도 안 무서워요!",
+  "story.finale.comeOutEcho": "…서워요! …워요! …요!",
   "story.finale.breath":
     "세상이 흔들리는 게 자기 탓인 줄 알아. 그래서 숨을 참고 있어.",
   "story.finale.didntSay": "난 말 안 했어.",
