@@ -3,6 +3,7 @@ import type { Snapshot, Fighter } from "@arena/shared";
 import { prismMirrorNear } from "../../../packages/shared/src/raid-prismatail";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
+import { TurnMirrorPress } from "./turn-mirror-press";
 
 /**
  * Phones (owner, 24 Nov 2026): the pair sits side by side in the touch
@@ -26,15 +27,13 @@ const ICON = {
 export const prismCourt = (state: Snapshot) =>
   state.raid?.boss === "prismatail" &&
   (!state.raid.spire || state.raid.spire.kind === "boss");
-let lookingAway = false,
-  turningUntil = 0;
-let turningBasicAt: number | undefined;
+let lookingAway = false;
+const turning = new TurnMirrorPress();
 /** Input assistance stays local; the server still resolves the real aim and attack. */
 export function prismatailAim(state: Snapshot, me: Fighter) {
   if (state.phase !== "playing" || !prismCourt(state) || me.hp <= 0) {
     lookingAway = false;
-    turningUntil = 0;
-    turningBasicAt = undefined;
+    turning.stop();
     return;
   }
   if (lookingAway) {
@@ -46,13 +45,7 @@ export function prismatailAim(state: Snapshot, me: Fighter) {
         basic: false,
       };
   }
-  if (performance.now() < turningUntil) {
-    turningBasicAt ??= me.basicAt;
-    if (me.basicAt > turningBasicAt && me.basicAt > state.time) {
-      turningUntil = 0;
-      turningBasicAt = undefined;
-      return;
-    }
+  if (turning.step(performance.now(), me, state.time)) {
     const mirror = [...(state.raid?.mirrors ?? [])].sort(
       (a, b) =>
         Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y),
@@ -89,18 +82,15 @@ export function renderPrismatailControls(
       .querySelector("[data-prism-away]")
       ?.setAttribute("aria-pressed", "false");
     lookingAway = false;
-    turningUntil = 0;
+    turning.stop();
     return;
   }
   if (!panel.childElementCount) {
     panel.innerHTML =
       `<button type="button" data-prism-turn aria-label="${t("battle.prism.turn")}" title="${t("battle.prism.turn.title")}"><span class="prism-icon">${ICON.turn}</span> ${t("battle.prism.turn")}</button>` +
       `<button type="button" data-prism-away aria-label="${t("battle.prism.away")}" aria-pressed="false" title="${t("battle.prism.away.title")}"><span class="prism-icon">${ICON.away}</span> ${t("battle.prism.away")}</button>`;
-    panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!.onclick =
-      () => {
-        turningBasicAt = undefined;
-        turningUntil = performance.now() + 1400;
-      };
+    panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!.onclick = () =>
+      turning.tap();
     const away = panel.querySelector<HTMLButtonElement>("[data-prism-away]")!;
     let hold: AbortController | undefined;
     const release = () => {

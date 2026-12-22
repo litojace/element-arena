@@ -129,6 +129,18 @@ it.each(PRISMATAIL.mirrors.map((_, i) => i))(
   },
 );
 
+it("a quick double tap on 1.0 turns two steps", async () => {
+  const raider = await standBy(0);
+  const aim = turnMirrorIn10(seen!, raider)!;
+  const before = angles()[0];
+  // The first tap, until the app sees its attack; then the second, 0.17 s in.
+  for (let i = 0; i < 4; i++) await send(aim, { basic: true });
+  await send({ x: 1300, y: 450 }, {});
+  for (let i = 0; i < 4; i++) await send(aim, { basic: true });
+  for (let i = 0; i < 15; i++) await send({ x: 1300, y: 450 }, {});
+  expect(angles()[0] - before).toBeCloseTo(Math.PI / 2);
+});
+
 it("an ordinary basic attack sent the same way turns none", async () => {
   await standBy(0);
   const before = angles(),

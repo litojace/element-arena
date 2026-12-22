@@ -478,6 +478,43 @@ describe("Prismatail attack fairness and champion tricks", () => {
       send(0.4, () => press(m));
       expect(m.angle - before).toBeCloseTo(Math.PI / 2);
     });
+    it("a quick second tap turns a second step once the first is done, and a third a third", () => {
+      for (const taps of [2, 3]) {
+        const { a, m, p } = beside("voltkit"),
+          before = m.angle;
+        for (let tap = 0; tap < taps; tap++) {
+          a.submit(p, press(m));
+          a.tick();
+          a.submit(p, { ...press(m), aimX: 1200, basic: false });
+          a.tick();
+        }
+        expect(m.angle - before, "one step at a time").toBeCloseTo(Math.PI / 4);
+        run(a, 1.2);
+        expect(m.angle - before).toBeCloseTo((taps * Math.PI) / 4);
+      }
+    });
+    it("two taps that arrive in one burst are still two steps", () => {
+      const { a, m, p } = beside("voltkit"),
+        before = m.angle;
+      a.submit(p, press(m));
+      a.submit(p, { ...press(m), aimX: 1200, basic: false });
+      a.submit(p, press(m));
+      run(a, 1);
+      expect(m.angle - before).toBeCloseTo(Math.PI / 2);
+    });
+    it("a tap is forgotten when its raider goes down", () => {
+      const { a, m, p } = beside("voltkit");
+      a.submit(p, press(m));
+      a.tick();
+      a.submit(p, { ...press(m), aimX: 1200, basic: false });
+      a.submit(p, press(m));
+      const before = m.angle;
+      p.hp = 0;
+      a.tick();
+      p.hp = CHARACTERS.voltkit.health;
+      run(a, 1);
+      expect(m.angle).toBe(before);
+    });
     it("a shot flies on past a mirror", () => {
       const { a, m } = beside("voltkit"),
         shot = CHARACTERS.voltkit.basic;
