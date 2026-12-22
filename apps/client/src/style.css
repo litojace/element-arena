@@ -14121,8 +14121,22 @@ body.battle-active #arena-overlay#arena-overlay.is-countdown:not(:empty) {
 }
 #raid-prism-controls .prism-icon svg {
   display: block;
-  width: 1.15em;
-  height: 1.15em;
+  width: 1.6em;
+  height: 1.6em;
+}
+/* Each shape's ink edge, and the marks cut into its light shapes. */
+#raid-prism-controls .prism-edge {
+  fill: none;
+  stroke: var(--prism-ink, #14223b);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#raid-prism-controls .prism-pupil {
+  fill: var(--prism-ink, #14223b);
+}
+#raid-prism-controls .prism-tint {
+  fill: var(--prism-act, #14223b);
+  opacity: 0.55;
 }
 
 /* ── Contextual boss actions on phones (owner, 20 Nov 2026; moved and
@@ -14245,8 +14259,8 @@ body.battle-active.touch-mode.battle-raid
   #raid-prism-controls.is-context
   .prism-icon
   svg {
-  width: 48%;
-  height: 48%;
+  width: 68%;
+  height: 68%;
 }
 body.battle-active.touch-mode.battle-raid
   .touch-context

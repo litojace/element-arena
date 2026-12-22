@@ -52,6 +52,8 @@ export const prismRelayHold = (phase: number, partySize: number) =>
     : phase >= 3
       ? PRISMATAIL.hold.soloFinal
       : PRISMATAIL.hold.solo;
+/** How far Glare has wound up (0 to 1) when its eye and Look away turn red. */
+export const GLARE_LATE = 0.66;
 export const PRISM_COLORS = [
   0xff899e, 0xffd778, 0x9aefb5, 0x80e1ff, 0xa5adff, 0xe5a0ff, 0xffb784,
   0xc4f8ef,

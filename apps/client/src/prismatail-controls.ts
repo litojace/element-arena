@@ -1,5 +1,6 @@
 import { onPageHide, onVisibilityChange, onWindowBlur } from "./app/lifecycle";
 import type { Snapshot, Fighter } from "@arena/shared";
+import { GLARE_LATE } from "../../../packages/shared/src/raid-prismatail";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
 
@@ -11,12 +12,12 @@ import { t } from "./i18n";
  * up while Glare winds up, with the wind-up as a ring. Desktop keeps both as
  * labelled buttons.
  *
- * The icons are drawn (SVG on a 24-unit box, centred), not text glyphs:
- * a font's ↻ sits off-centre in a round button.
+ * The icons are drawn (SVG on a 32-unit box, centred) and say what each does:
+ * the court's own crystal with arrows round it, and Glare's eye struck out.
  */
 const ICON = {
-  turn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  away: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>',
+  turn: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="prism-edge" d="M21.7 4.3A13 13 0 0 1 27.9 21.3M10.3 27.7A13 13 0 0 1 4.1 10.7" stroke-width="5.8"/><path class="prism-edge" d="M24.2 26.2L31.3 22.8L24.4 19.7ZM7.8 5.8L0.7 9.2L7.6 12.3Z" stroke-width="2.6"/><path d="M21.7 4.3A13 13 0 0 1 27.9 21.3M10.3 27.7A13 13 0 0 1 4.1 10.7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24.2 26.2L31.3 22.8L24.4 19.7ZM7.8 5.8L0.7 9.2L7.6 12.3Z" fill="currentColor"/><path class="prism-edge" d="M16 6 22 16 16 26 10 16Z" stroke-width="2.6"/><path d="M16 6 22 16 16 26 10 16Z" fill="currentColor"/><path class="prism-tint" d="M16 6 22 16H16ZM16 26 10 16H16Z"/></svg>',
+  away: '<svg viewBox="0 0 32 32" aria-hidden="true"><path class="prism-edge" d="M2 16Q16-1 30 16 16 33 2 16Z" stroke-width="2.6"/><path d="M2 16Q16-1 30 16 16 33 2 16Z" fill="currentColor"/><circle class="prism-pupil" cx="16" cy="16" r="6.4"/><circle cx="19.2" cy="16.6" r="1.6" fill="currentColor"/><path class="prism-edge" d="M6.5 26.5 25.5 5.5" stroke-width="5.8"/><path d="M6.5 26.5 25.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>',
 };
 /**
  * Prismell's atrium is on the court: its raid, or the Spire's boss floor in
@@ -178,4 +179,6 @@ export function renderPrismatailControls(
       ? Math.min(1, Math.max(0, (state.time - start) / (glare.at - start)))
       : 0;
   setHudStyle(away, "--charge", charge.toFixed(2));
+  // Red with the boss's own eye, for the last of it.
+  away.toggleAttribute("data-late", charge > GLARE_LATE);
 }

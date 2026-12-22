@@ -9,6 +9,7 @@ import {
   PRISM_COLORS,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
+import { GLARE_LATE } from "../../../packages/shared/src/raid-prismatail";
 import { RaidBossMotion, type RaidBossCue } from "./raid-boss-motion";
 import { paintAtriumRig } from "./raid-prismatail-atrium-rig";
 import { drawAscendantPrismellWarning } from "./ascendant-prismell-art";
@@ -135,7 +136,7 @@ export function drawPrismatailWarning(g: G, state: Snapshot, w: RaidWarning) {
 function drawGlareEye(g: G, w: RaidWarning, progress: number, time: number) {
   const x = w.x,
     y = w.y - 250 >= 70 ? w.y - 250 : w.y + 115;
-  const late = progress > 0.66;
+  const late = progress > GLARE_LATE;
   const pulse = late ? 0.5 + 0.5 * Math.sin(time * 22) : 0;
   const W = 150,
     open = 0.3 + 0.7 * progress,
