@@ -1,5 +1,6 @@
 import { onPageHide, onVisibilityChange, onWindowBlur } from "./app/lifecycle";
 import type { Snapshot, Fighter } from "@arena/shared";
+import { prismMirrorNear } from "../../../packages/shared/src/raid-prismatail";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
 
@@ -56,7 +57,7 @@ export function prismatailAim(state: Snapshot, me: Fighter) {
       (a, b) =>
         Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y),
     )[0];
-    if (mirror && Math.hypot(mirror.x - me.x, mirror.y - me.y) <= 145)
+    if (mirror && prismMirrorNear(mirror, me))
       return { ...mirror, basic: true };
   }
 }
@@ -159,9 +160,7 @@ export function renderPrismatailControls(
     };
     away.onkeyup = release;
   }
-  const nearby = state.raid!.mirrors?.some(
-    (m) => Math.hypot(m.x - me.x, m.y - me.y) <= 145,
-  );
+  const nearby = state.raid!.mirrors?.some((m) => prismMirrorNear(m, me));
   const turn = panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!;
   const away = panel.querySelector<HTMLButtonElement>("[data-prism-away]")!;
   turn.disabled = !nearby;
