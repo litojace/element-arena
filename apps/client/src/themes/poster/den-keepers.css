@@ -40,25 +40,25 @@
   -webkit-tap-highlight-color: transparent;
   animation: dk-in 0.4s ease-out;
 }
-:root[data-ui="poster"] .den-keepers .dk-feet {
+:root[data-ui="poster"] .dk-feet {
   position: absolute;
   left: 50%;
   bottom: 0;
   width: 0;
   height: 0;
 }
-:root[data-ui="poster"] .den-keepers :is(.dk-group, .dk-part) {
+:root[data-ui="poster"] :is(.dk-group, .dk-part) {
   position: absolute;
   display: block;
 }
-:root[data-ui="poster"] .den-keepers .dk-group {
+:root[data-ui="poster"] .dk-group {
   left: 0;
   top: 0;
   width: 0;
   height: 0;
 }
 /* Closed eyes and the face for a tap wait over the one at rest. */
-:root[data-ui="poster"] .den-keepers .dk-face {
+:root[data-ui="poster"] .dk-face {
   opacity: 0;
 }
 
@@ -157,4 +157,93 @@
   left: 0;
   margin-left: -6px;
   transform: rotate(135deg);
+}
+
+/* One standing still in a small box (figure.ts keeperStill): the den
+   sheet's buttons and the story's prize. */
+:root[data-ui="poster"] .dk-still {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .dk-still > .dk-feet {
+  bottom: 4px;
+  transform: scale(0.36);
+}
+
+/* The Keepers' row in the Your den sheet (picker.ts): cream is chosen (at
+   home), ink is out, a silhouette is one to befriend. */
+:root[data-ui="poster"] .dk-picks-title {
+  margin: 0;
+  font: 400 calc(16px * var(--text-scale, 1)) / 1.35 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .dk-picks-note {
+  margin: 0 0 8px;
+  color: var(--ui-dim);
+  font: 600 calc(12px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .dk-picks-row {
+  display: grid;
+  /* All seven in one row: 47 px each on the smallest phone. */
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: 5px;
+  max-width: 460px;
+}
+:root[data-ui="poster"] .dk-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--paper);
+  cursor: pointer;
+}
+:root[data-ui="poster"] .dk-pick:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+:root[data-ui="poster"] .dk-pick:not(.is-home) {
+  border-color: color-mix(in srgb, var(--paper) 35%, transparent);
+  background: var(--ink-2);
+}
+:root[data-ui="poster"] .dk-pick.is-away .dk-still {
+  opacity: 0.45;
+}
+:root[data-ui="poster"] .dk-pick.is-locked .dk-still {
+  filter: brightness(0) invert(1);
+  opacity: 0.22;
+}
+:root[data-ui="poster"] .dk-pick-lock {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: none;
+}
+:root[data-ui="poster"] .dk-pick.is-locked .dk-pick-lock {
+  display: block;
+}
+:root[data-ui="poster"] .dk-pick-lock .menu-option-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* The prize for a chapter's Keeper stage (prize.ts): the small Keeper and
+   what it does, on the stage's card and on its results. */
+:root[data-ui="poster"] .dk-prize {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.25 var(--font-body);
+  text-align: left;
 }

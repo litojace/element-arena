@@ -11,7 +11,8 @@ const parts = (keeper: HTMLElement, names: readonly string[]) =>
   Array.from(keeper.querySelectorAll<HTMLElement>(".dk-part")).filter((el) =>
     names.includes(el.dataset.part!),
   );
-const idOf = (keeper: HTMLElement) => keeper.dataset.keeper as RaidBossId;
+export const idOf = (keeper: HTMLElement) =>
+  keeper.dataset.keeper as RaidBossId;
 
 /** Lay a face over the one at rest for `ms`, fading in and out. */
 function face(keeper: HTMLElement, names: readonly string[], ms: number) {

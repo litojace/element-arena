@@ -540,7 +540,7 @@ bindStoryResults({
   askStage: askStoryStage,
   chime: (id) => audio.cue(id),
 });
-listenStoryResults(socket, renderBattle);
+listenStoryResults(socket, renderBattle, () => void accountsUI?.loadKeepers());
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
 // update is on its way"): once, in the Lobby or the Plaza (app-outdated.ts).

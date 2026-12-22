@@ -19,20 +19,28 @@ let owner: string | undefined;
 /** Choices reach the server in the order they were made. */
 let asks: Promise<unknown> = Promise.resolve();
 
-export const myKeepers = () => mine;
+/** As the server has them: what your party is told follows this one. */
+let saved: DenKeepers = NO_KEEPERS;
 
-/** Read them for a login (`undefined`: signed out). */
+export const myKeepers = () => mine;
+export const savedKeepers = () => saved;
+
+/** Signed out, or another login: nobody's until they are read. */
+export function forgetKeepers() {
+  owner = undefined;
+  mine = saved = NO_KEEPERS;
+}
+
+/** Read them for a login. */
 export async function loadKeepers(
-  account: string | undefined,
+  account: string,
   api: Api,
   changed: () => void,
 ) {
   owner = account;
-  mine = NO_KEEPERS;
-  if (!account) return;
   const told = denKeepersOf(await api(PATH));
   if (owner !== account) return;
-  mine = told;
+  mine = saved = told;
   changed();
 }
 
@@ -46,8 +54,7 @@ export async function setKeeperHome(
   api: Api,
   changed: () => void,
 ) {
-  const account = owner,
-    before = mine;
+  const account = owner;
   mine = {
     ...mine,
     away: home ? mine.away.filter((k) => k !== id) : [...mine.away, id],
@@ -59,11 +66,13 @@ export async function setKeeperHome(
   try {
     const told = denKeepersOf(await sent);
     // A newer choice is on its way: its answer is the one that counts.
-    if (owner === account && mine === shown) mine = told;
+    if (owner !== account) return;
+    saved = told;
+    if (mine === shown) mine = told;
     changed();
   } catch (error) {
     if (owner === account && mine === shown) {
-      mine = before;
+      mine = saved;
       changed();
     }
     throw error;

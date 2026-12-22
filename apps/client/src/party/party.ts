@@ -1,3 +1,4 @@
+import { savedKeepers } from "../lobby-dens/keepers/mine";
 import {
   partyStateSchema,
   type PartyState,
@@ -442,6 +443,7 @@ export function syncParty() {
     // The den the server has, not one just tapped and still on its way
     // (accounts.ts chooseDen): the server reads it from your account.
     accountsUI().denSaved ?? null,
+    savedKeepers(),
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");

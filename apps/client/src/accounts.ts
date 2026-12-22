@@ -135,8 +135,16 @@ import { noteServerTime } from "./server-clock";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
+import { preloadKeepers } from "./lobby-dens/keepers/pictures";
+import { storyScreensAllowed } from "./story/story-flag";
+import { DEN_KEEPER_IDS } from "../../../packages/shared/src/den-keepers";
 import { preloadDens } from "./lobby-dens";
-import { loadKeepers } from "./lobby-dens/keepers/mine";
+import {
+  forgetKeepers,
+  loadKeepers,
+  myKeepers,
+  setKeeperHome,
+} from "./lobby-dens/keepers/mine";
 import { warmFonts } from "./font-warm";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
@@ -659,6 +667,7 @@ export class AccountUI {
       this.savedFighter = undefined;
       this.dens = undefined;
       this.denSaved = undefined;
+      forgetKeepers();
       this.avatar = null;
       this.blocked = [];
       this.fromCopy = false;
@@ -879,6 +888,9 @@ export class AccountUI {
       // Every den's drawing: the Lobby stands in one, and a den chosen in
       // the picker shows and moves at once.
       preloadDens(this.dens?.den),
+      preloadKeepers(
+        storyScreensAllowed() ? DEN_KEEPER_IDS : myKeepers().friends,
+      ),
       // Every font, so no screen draws its words in a stand-in first.
       warmFonts(),
       // The screens whose code loads on demand.
@@ -1048,8 +1060,9 @@ export class AccountUI {
       // Before the dens' migration: the default den.
     }
   }
-  /** The Keepers living in your den (lobby-dens/keepers/mine.ts). */
-  private async loadKeepers(accountId: string) {
+  /** The Keepers living in your den (lobby-dens/keepers/mine.ts): at sign-in, and as a story win brings one home. */
+  async loadKeepers(accountId = this.account?.id) {
+    if (!accountId) return;
     try {
       await loadKeepers(
         accountId,
@@ -1059,6 +1072,15 @@ export class AccountUI {
     } catch {
       // Before their migration, or offline: a den without Keepers.
     }
+  }
+  /** Call one of your Keepers home, or send it out of the den. */
+  setKeeperHome(id: RaidBossId, home: boolean) {
+    return setKeeperHome(
+      id,
+      home,
+      (path, body) => this.api(path, body),
+      () => this.hooks.onChange(),
+    );
   }
   /**
    * Stand in a den you may use. It shows at once (owner, 9 Dec: switching

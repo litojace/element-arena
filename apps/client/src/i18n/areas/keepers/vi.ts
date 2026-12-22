@@ -10,5 +10,15 @@ const lines: Lines<typeof keepers> = {
   "keepers.say.prismatail": "Đừng chụp nha cưng. Thôi, một tấm.",
   "keepers.say.emberwing": "Với hông tới đâu! Há há!",
   "keepers.say.storm-twins": "“HÊ LÔ!!” “…lô.”",
+
+  "keepers.pick.title": "Thú Giữ Nốt",
+  "keepers.pick.note": "Chạm để cho ra ngoài hoặc gọi về ổ",
+  "keepers.pick.home": "{name}, đang ở trong ổ",
+  "keepers.pick.away": "{name}, đang đi dạo",
+  "keepers.pick.locked": "{name}, chưa kết bạn",
+  "keepers.pick.how": "Thắng {name} trong Cốt truyện là bé dọn về ở luôn!",
+  "keepers.pick.failed": "{name} chưa nghe thấy. Thử lại nha?",
+  "keepers.prize.card": "{name} dọn về ổ của bạn",
+  "keepers.prize.won": "{name} vừa dọn về ổ của bạn nè!",
 };
 export default lines;

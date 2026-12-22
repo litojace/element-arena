@@ -10,5 +10,15 @@ const lines: Lines<typeof keepers> = {
   "keepers.say.prismatail": "Sin fotos, cariño. Bueno, una.",
   "keepers.say.emberwing": "¡No me alcanzas! ¡Ñaca, ñaca!",
   "keepers.say.storm-twins": "«¡¡HOLA!!» «…hola.»",
+
+  "keepers.pick.title": "Guardianes",
+  "keepers.pick.note": "Toca uno para que salga o vuelva a casa",
+  "keepers.pick.home": "{name}, en tu guarida",
+  "keepers.pick.away": "{name}, de paseo",
+  "keepers.pick.locked": "{name}, aún no es tu amigo",
+  "keepers.pick.how": "¡Gana a {name} en la Historia y se muda contigo!",
+  "keepers.pick.failed": "{name} no te oyó. ¿Otra vez?",
+  "keepers.prize.card": "{name} se muda a tu guarida",
+  "keepers.prize.won": "¡{name} se acaba de mudar a tu guarida!",
 };
 export default lines;

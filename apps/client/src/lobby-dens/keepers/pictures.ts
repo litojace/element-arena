@@ -5,6 +5,7 @@
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import type { KeeperSheet, PaintedPart } from "./parts";
+import { KEEPER_SIZE } from "./spots";
 import { SHEETS } from "./painted/sheets";
 
 export type SheetId = RaidBossId | "perches";
@@ -35,6 +36,12 @@ export function sheetReady(id: SheetId): Promise<unknown> {
   return ready;
 }
 
+/** The sheets these Keepers need, ahead of the Lobby (accounts.ts warmLobby). */
+export const preloadKeepers = (ids: readonly RaidBossId[]) =>
+  Promise.allSettled(
+    ids.length ? (["perches", ...ids] as const).map(sheetReady) : [],
+  );
+
 function partOf(id: SheetId, name: string): PaintedPart {
   const part = sheets[id].parts.find((p) => p.name === name);
   if (!part) throw new Error(`den keepers: sheet ${id} has no part ${name}`);
@@ -54,7 +61,7 @@ export function partMarkup(
   const p = partOf(id, name),
     { w, h } = sheets[id];
   const origin = pivot
-    ? `transform-origin:${pivot[0] - p.x}px ${pivot[1] - p.y}px;`
+    ? `transform-origin:${pivot[0] * KEEPER_SIZE - p.x}px ${pivot[1] * KEEPER_SIZE - p.y}px;`
     : "";
   return `<i class="dk-part ${cls}" data-part="${name}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;${origin}background:url(${urlOf(id)}) ${-p.u}px ${-p.v}px/${w}px ${h}px no-repeat"></i>`;
 }

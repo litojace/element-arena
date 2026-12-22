@@ -10,5 +10,15 @@ const lines: Lines<typeof keepers> = {
   "keepers.say.prismatail": "别拍啦，亲爱的。好吧，就一张。",
   "keepers.say.emberwing": "够不着我吧！嘿嘿！",
   "keepers.say.storm-twins": "“嗨！！”“…嗨。”",
+
+  "keepers.pick.title": "守音兽",
+  "keepers.pick.note": "点一下，让它出门或回家",
+  "keepers.pick.home": "{name}，在你的小窝里",
+  "keepers.pick.away": "{name}，出门溜达了",
+  "keepers.pick.locked": "{name}，还没成为朋友",
+  "keepers.pick.how": "在剧情模式打败{name}，它就搬来住！",
+  "keepers.pick.failed": "{name}没听见，再试一次？",
+  "keepers.prize.card": "{name}会搬进你的小窝",
+  "keepers.prize.won": "{name}刚搬进你的小窝啦！",
 };
 export default lines;

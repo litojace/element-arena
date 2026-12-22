@@ -10,5 +10,15 @@ const lines: Lines<typeof keepers> = {
   "keepers.say.prismatail": "撮影はダメよ、ダーリン。…一枚だけね。",
   "keepers.say.emberwing": "とどかないよーだ！ケケッ！",
   "keepers.say.storm-twins": "「やっほー！！」「…やほ。」",
+
+  "keepers.pick.title": "キーパー",
+  "keepers.pick.note": "タップでおでかけ・ただいまを切りかえ",
+  "keepers.pick.home": "{name}：アジトにいるよ",
+  "keepers.pick.away": "{name}：おさんぽ中",
+  "keepers.pick.locked": "{name}：まだ友だちじゃない",
+  "keepers.pick.how": "ストーリーで{name}に勝つと、引っこしてくるよ！",
+  "keepers.pick.failed": "{name}に聞こえなかったみたい。もう一回？",
+  "keepers.prize.card": "{name}がアジトに引っこしてくる",
+  "keepers.prize.won": "{name}がアジトに引っこしてきた！",
 };
 export default lines;

@@ -16,9 +16,10 @@ import {
 import { t } from "../../i18n";
 import { cameraTransform, type DenCamera } from "../camera";
 import { scaleWith } from "../index";
-import { answer, liveliness } from "./acts";
-import { HABITS } from "./habits";
+import { answer, idOf, liveliness } from "./acts";
+import { figureMarkup } from "./figure";
 import { partMarkup, sheetReady } from "./pictures";
+import { murmurs, type KeeperVoice } from "./sounds";
 import { speechBubble } from "./speech";
 import { DEN_SPOTS, FLOATERS, HIT, type PerchId } from "./spots";
 
@@ -39,31 +40,17 @@ export interface KeepersLayer {
 
 function keeperMarkup(id: RaidBossId, den: DenId) {
   const { perch, at } = DEN_SPOTS[den],
-    { x, y } = at[id],
-    habit = HABITS[id];
-  const part = (name: string) => {
-    const loop = habit.loops?.[name];
-    const face = habit.blinks.includes(name) || habit.faces.includes(name);
-    return partMarkup(
-      id,
-      name,
-      `${loop ? `dk-${loop}` : ""}${face ? " dk-face" : ""}`,
-      habit.pivots?.[name],
-    );
-  };
+    { x, y } = at[id];
   const seat = FLOATERS.has(id)
     ? ""
     : partMarkup("perches", perch satisfies PerchId, "dk-perch");
-  const body = habit.groups
-    .map(
-      (g, i) =>
-        `<span class="dk-group${g.loop ? ` dk-${g.loop}` : ""}" style="--i:${i}">${g.parts.map(part).join("")}</span>`,
-    )
-    .join("");
-  return `<button type="button" class="dk" data-keeper="${id}" aria-label="${RAID_BOSSES[id].name}" style="left:${x - HIT.w / 2}px;top:${y - HIT.h}px;width:${HIT.w}px;height:${HIT.h}px"><span class="dk-feet">${seat}${body}</span></button>`;
+  return `<button type="button" class="dk" data-keeper="${id}" aria-label="${RAID_BOSSES[id].name}" style="left:${x - HIT.w / 2}px;top:${y - HIT.h}px;width:${HIT.w}px;height:${HIT.h}px"><span class="dk-feet">${seat}${figureMarkup(id)}</span></button>`;
 }
 
-export function mountKeepers(box: HTMLElement): KeepersLayer {
+export function mountKeepers(
+  box: HTMLElement,
+  voice: KeeperVoice,
+): KeepersLayer {
   box.innerHTML = `<div class="dk-plane"><div class="dk-k"></div></div><output class="lobby-emote-bubble is-line dk-line" hidden></output>`;
   const plane = box.querySelector<HTMLElement>(".dk-plane")!,
     room = box.querySelector<HTMLElement>(".dk-k")!,
@@ -73,23 +60,21 @@ export function mountKeepers(box: HTMLElement): KeepersLayer {
   let den: DenId = DEFAULT_DEN;
   let still = false;
   const speech = speechBubble(box, line);
-  const resting = () =>
-    still || document.hidden || !!box.closest(".is-away, .is-covered");
-  const stop = liveliness(
-    () => Array.from(room.querySelectorAll<HTMLElement>(".dk")),
-    resting,
-  );
+  const unseen = () =>
+    document.hidden || !!box.closest(".is-away, .is-covered");
+  const present = () => Array.from(room.querySelectorAll<HTMLElement>(".dk"));
+  const stops = [
+    liveliness(present, () => still || unseen()),
+    murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
+  ];
 
   room.addEventListener("click", (event) => {
     const keeper = (event.target as Element).closest<HTMLElement>(".dk");
     if (!keeper) return;
+    const id = idOf(keeper);
     answer(keeper, still, LINE_MS);
-    speech.say(
-      keeper,
-      den,
-      t(`keepers.say.${keeper.dataset.keeper as RaidBossId}`),
-      LINE_MS,
-    );
+    voice(id);
+    speech.say(keeper, den, t(`keepers.say.${id}`), LINE_MS);
   });
 
   return {
@@ -127,7 +112,7 @@ export function mountKeepers(box: HTMLElement): KeepersLayer {
       plane.style.transform = cameraTransform(camera);
     },
     dispose() {
-      stop();
+      for (const stop of stops) stop();
       speech.hush();
     },
   };

@@ -10,5 +10,15 @@ const lines: Lines<typeof keepers> = {
   "keepers.say.prismatail": "사진은 안 돼, 달링. 그래, 한 장만.",
   "keepers.say.emberwing": "나 못 잡겠지롱! 깔깔!",
   "keepers.say.storm-twins": "“안녕!!” “…안녕.”",
+
+  "keepers.pick.title": "키퍼",
+  "keepers.pick.note": "탭해서 내보내거나 다시 불러와요",
+  "keepers.pick.home": "{name}, 내 아지트에 있음",
+  "keepers.pick.away": "{name}, 산책 중",
+  "keepers.pick.locked": "{name}, 아직 친구 아님",
+  "keepers.pick.how": "스토리에서 {name}에게 이기면 바로 이사 와요!",
+  "keepers.pick.failed": "{name}에게 안 들렸나 봐요. 다시 해볼까요?",
+  "keepers.prize.card": "{name} 내 아지트로 이사",
+  "keepers.prize.won": "{name}, 내 아지트로 이사 완료!",
 };
 export default lines;

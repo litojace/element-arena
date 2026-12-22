@@ -11,4 +11,17 @@ export const keepers = {
   "keepers.say.prismatail": "No photos, darling. Okay, one.",
   "keepers.say.emberwing": "Can't reach me! Nyeh-heh!",
   "keepers.say.storm-twins": "“HI!!” “…hi.”",
+
+  // The Keepers' row in the Your den sheet (keepers/picker.ts).
+  "keepers.pick.title": "Keepers",
+  "keepers.pick.note": "Tap one to send it out or call it home",
+  "keepers.pick.home": "{name}, at home in your den",
+  "keepers.pick.away": "{name}, out for a walk",
+  "keepers.pick.locked": "{name}, not befriended yet",
+  "keepers.pick.how": "Beat {name} in Story mode and it moves right in!",
+  "keepers.pick.failed": "{name} didn't hear you. Try again?",
+
+  // The prize on the Keeper stage's card, and on its results.
+  "keepers.prize.card": "{name} moves into your den",
+  "keepers.prize.won": "{name} just moved into your den!",
 };

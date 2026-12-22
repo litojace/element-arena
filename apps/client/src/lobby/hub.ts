@@ -18,6 +18,7 @@ import { playerLevel } from "../../../../packages/shared/src/journey";
 import { DEFAULT_DEN } from "../../../../packages/shared/src/lobby-dens";
 import { keepersHome } from "../../../../packages/shared/src/den-keepers";
 import { myKeepers } from "../lobby-dens/keepers/mine";
+import { keeperVoice } from "../lobby-dens/keepers/sounds";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import {
   pacificDate,
@@ -895,6 +896,12 @@ export const denHooks: DenPickerHooks = {
   }),
   choose: (id) => accountsUI().chooseDen(id),
   buy: (id) => accountsUI().buyDen(id),
+  keepers: () => {
+    const mine = myKeepers();
+    // Hidden until this player can see the story, or has a friend in it.
+    return { ...mine, shown: storyShown() || mine.friends.length > 0 };
+  },
+  setKeeperHome: (id, home) => accountsUI().setKeeperHome(id, home),
   toast: (message, kind) => toast(message, kind),
 };
 /** Your level, or undefined while the account loads. */
@@ -1128,6 +1135,7 @@ export function syncLobby(want: boolean, park = false) {
       onAction: lobbyAction,
       onPlay: (mode) => playModes(mode),
       onStep: stepHomeFighter,
+      keeperVoice: keeperVoice(audio),
       onKick: (id) => void kickFromParty(id),
       onPromote: (id) => void promoteInParty(id),
       onLocked: (feature) => void tellLocked(feature),

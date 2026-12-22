@@ -16,6 +16,7 @@
  * --gold, --tx-ok, the roster's colours). Styles:
  * themes/poster/story-map.css. Behaviour: world-map.ts.
  */
+import { keeperPrize } from "../../lobby-dens/keepers/prize";
 import {
   CHARACTERS,
   type CharacterId,
@@ -241,7 +242,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
   const act = state?.open
     ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-play="${esc(stage.id)}"><span>${esc(t("storymap.play"))}</span></button></div>`
     : `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.locked.stage"))}</span></p>`;
-  return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3><div class="wm-goals"><span class="wm-sub">${esc(t("storymap.goals"))}</span><ul>${goals}</ul></div>${rewardBlock(t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"), stage.firstClear, !!state?.claimed)}${act}</aside>`;
+  return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3><div class="wm-goals"><span class="wm-sub">${esc(t("storymap.goals"))}</span><ul>${goals}</ul></div>${rewardBlock(t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"), stage.firstClear, !!state?.claimed, keeperPrize(stage.id))}${act}</aside>`;
 }
 
 /* ------------------------------------------------------------ the Notebook */

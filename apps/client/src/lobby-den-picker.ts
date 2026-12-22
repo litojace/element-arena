@@ -17,10 +17,17 @@ import {
 import { esc, panel, price } from "./ui/components";
 import { askConfirm, openHubPanel, type HubPanel } from "./ui/hub-panel";
 import { denInk, denThumb, ownIds } from "./lobby-dens";
+import {
+  keeperRowMarkup,
+  pressKeeper,
+  syncKeeperRow,
+  type KeeperPickerHooks,
+} from "./lobby-dens/keepers/picker";
+import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { menuIcon } from "./menu-icons";
 import { t } from "./i18n";
 
-export interface DenPickerHooks {
+export interface DenPickerHooks extends KeeperPickerHooks {
   /** What the sheet shows: your dens, your level and coins (undefined: still loading). */
   state(): {
     dens: DenState;
@@ -57,12 +64,13 @@ function tileTag(id: DenId, state: TileState) {
 function tile(id: DenId, state: TileState) {
   return `<button type="button" class="den-tile is-${state}" data-den="${id}" data-ui-item="den-${id}" aria-pressed="${state === "use"}"><span class="den-art is-still den-thumb" data-den-thumb="${id}" aria-hidden="true">${denThumb(id)}</span><span class="den-tile-foot"><b>${esc(denName(id))}</b><span class="den-tile-tag">${tileTag(id, state)}</span></span></button>`;
 }
-export function denPickerMarkup(s: ReturnType<DenPickerHooks["state"]>) {
+export function denPickerMarkup(hooks: DenPickerHooks) {
+  const s = hooks.state();
   return panel({
     kind: "sheet",
     title: t("hub.den.title"),
     attrs: { id: "den-picker", class: "den-picker" },
-    body: `<p class="den-picker-note">${esc(t("hub.den.note"))}</p><div class="den-grid">${DEN_IDS.map((id) => tile(id, tileState(id, s))).join("")}</div>`,
+    body: `<p class="den-picker-note">${esc(t("hub.den.note"))}</p>${keeperRowMarkup(hooks)}<div class="den-grid">${DEN_IDS.map((id) => tile(id, tileState(id, s))).join("")}</div>`,
   });
 }
 
@@ -95,7 +103,7 @@ let open: HubPanel | undefined;
 /** Open the sheet (or bring it up to date if it is open). */
 export function openDenPicker(hooks: DenPickerHooks) {
   let busy = false;
-  const draw = () => denPickerMarkup(hooks.state());
+  const draw = () => denPickerMarkup(hooks);
   const refresh = () => {
     if (!open) return;
     // Only the tiles' states change: each tile's class and tag in place,
@@ -103,6 +111,7 @@ export function openDenPicker(hooks: DenPickerHooks) {
     // picture out of the page and put it back, which the browser styled
     // and laid out again: most of the wait between a tap and the den
     // (owner, 9 Dec: switching dens had a delay).
+    syncKeeperRow(open.root, hooks);
     const s = hooks.state();
     const tiles = DEN_IDS.map((id) =>
       open!.root.querySelector<HTMLElement>(`.den-tile[data-den="${id}"]`),
@@ -210,6 +219,11 @@ export function openDenPicker(hooks: DenPickerHooks) {
   watchThumbs(open.root);
   // On the panel's frame: update() swaps the sheet inside it.
   open.root.parentElement!.addEventListener("click", (event) => {
+    const keeper = (event.target as Element).closest<HTMLElement>(
+      "[data-den-keeper]",
+    );
+    if (keeper)
+      return pressKeeper(keeper.dataset.denKeeper as RaidBossId, hooks);
     const pressed = (event.target as Element).closest<HTMLButtonElement>(
       "[data-den]",
     );
