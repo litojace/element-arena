@@ -44,18 +44,24 @@ export type StoryStageKind =
 export type StoryPlace =
   { court: ArenaId } | { spireZone: number } | { raid: RaidBossId };
 
+/** A foe who is whichever champion the player picked (an Echo of you). */
+export const STORY_YOU = "you";
+
 /**
- * One opponent. A named champion (an Echo of it when `echo`), or an Echo in
- * one of the Spire's roles; on a wave stage, which wave it comes in (0 the
- * first). An elite's captain borrows a raid boss's move.
+ * One opponent. A named champion (an Echo of it when `echo`), the player's
+ * own (`STORY_YOU`), or an Echo in one of the Spire's roles; on a wave
+ * stage, which wave it comes in (0 the first). An elite's captain borrows a
+ * raid boss's move; in a team fight, `captain` gives a foe a Spire
+ * captain's strength and size with no borrowed move.
  */
 export interface StoryFoe {
-  champion?: CharacterId;
+  champion?: CharacterId | typeof STORY_YOU;
   role?: SpireRole;
   level: StoryBotLevel;
   echo?: boolean;
   wave?: number;
   borrows?: SpireEliteMechanic;
+  captain?: true;
 }
 
 /**

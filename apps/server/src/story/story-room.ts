@@ -6,9 +6,9 @@
  * as bots. Nothing here names a stage: the row decides.
  *
  * Built so far: duels, team fights and free-for-alls, an arcade rule on
- * the stage's court, and wave and elite stages (a Spire room playing the
- * stage as its one floor; with allies, not yet), and a Keeper whose story
- * phase is built (story-keeper.ts).
+ * the stage's court, wave and elite stages (a Spire room playing the
+ * stage as its one floor), and a Keeper whose story phase is built
+ * (story-keeper.ts). A stage with an escort isn't yet.
  */
 import { BotBrain, botTitle } from "../bot.js";
 import type {
@@ -19,14 +19,13 @@ import { STORY_ALLY_TITLE } from "../../../../packages/shared/src/story/names.js
 import { storySpireFloor } from "../../../../packages/shared/src/story/spire-floor.js";
 import { StoryArcadeArena, StoryArena, storySpireRoom } from "./story-arena.js";
 import { RaidArena } from "../raid.js";
+import { isSpireArena } from "../spire.js";
 import { keeperBuilt, keeperRules, storyKeeperRoom } from "./story-keeper.js";
 import { StoryRun, storyFighterName, type StoryRunStart } from "./story-run.js";
 
 /** Whether this server can build the room a plan names yet. */
 export const storyRoomBuilt = (plan: StoryRoomPlan) =>
-  plan.room === "raid"
-    ? keeperBuilt(plan)
-    : !(plan.room === "spire" && plan.allies.length);
+  !plan.escort && (plan.room !== "raid" || keeperBuilt(plan));
 
 /** A story room of any kind built so far. */
 export type StoryRoom =
@@ -54,6 +53,7 @@ export function createStoryRoom(code: string, plan: StoryRoomPlan): StoryRoom {
     const arena = new (storySpireRoom(zone))(code);
     const { floor, def } = storySpireFloor(plan);
     arena.playOwnFloor(floor, def);
+    arena.mutators = new Set(plan.mutators);
     return arena;
   }
   if (plan.room === "raid" && plan.boss && storyRoomBuilt(plan))
@@ -88,7 +88,8 @@ export function seatStory(
       champion,
       level,
       echo,
-    }: Pick<StoryRoomFoe, "champion" | "level" | "echo">,
+      captain,
+    }: Pick<StoryRoomFoe, "champion" | "level" | "echo" | "captain">,
   ) => {
     const id = `story-${kind}-${index}-${arena.code}`;
     const bot = arena.add(id, storyFighterName(champion, echo), champion);
@@ -97,6 +98,8 @@ export function seatStory(
       ready: true,
       locked: true,
       ...(echo ? { echo: true } : {}),
+      // Drawn as a Spire captain; its strength is the room's (story-arena.ts).
+      ...(captain ? { elite: true } : {}),
       ...(arena.mode === "teams" ? { team: kind === "ally" ? 0 : 1 } : {}),
     });
     const dice =
@@ -104,12 +107,27 @@ export function seatStory(
     arena.bots.set(id, new BotBrain(id, level, dice));
     return id;
   };
-  // A Spire room brings its own Echoes, wave by wave.
-  if (plan.room === "spire") return run;
   plan.allies.forEach((a, i) =>
     run.allyIds.push(seat("ally", i, { ...a, echo: false })),
   );
-  plan.foes.forEach((f, i) => run.foeIds.add(seat("foe", i, f)));
+  if (isSpireArena(arena)) {
+    // It brings its own Echoes, wave by wave, for one person: allies are
+    // company, never a bigger party (tougher Echoes, a shared revive).
+    if (run.allyIds.length)
+      arena.partyRule = {
+        people: 1,
+        selfRevive: true,
+        health: 1,
+        rites: false,
+        companions: run.allyIds,
+      };
+    return run;
+  }
+  plan.foes.forEach((f, i) => {
+    const id = seat("foe", i, f);
+    run.foeIds.add(id);
+    if (f.captain) run.captainIds.push(id);
+  });
   // A Keeper: the party rule and its phase, now the allies have seats.
   if (arena instanceof RaidArena) keeperRules(arena, run);
   return run;

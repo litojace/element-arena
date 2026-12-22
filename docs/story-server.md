@@ -65,6 +65,12 @@ Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
 ([story-trail.md](story-trail.md)). Regions, Keepers and notes on the world
 map are there for every chapter already.
+The trail's pictures are painted by a script
+(`npx playwright test --config scripts/trail-paint/playwright.config.ts`,
+about 12 s); one hash over every chapter's rows guards them
+(`painted/inputs.json`). Two chapters built side by side conflict there:
+after merging main in, run the script again and commit what it writes,
+never pick a side by hand.
 
 What a Keeper's file may use: the raid's own moves (`RaidStoryContext`,
 `apps/server/src/raid-story.ts`) and the allies' walking and speaking
@@ -76,6 +82,45 @@ two chapters share a key or words, or a line isn't used.
 `createStoryKeeperDemo(serial, "c<n>-t8")`
 (`tests/visual/harness/story-keeper-demo.ts`) plays its stage in a visual
 spec.
+
+## Rules and star goals a row can use
+
+A chapter's stages are rows; the rooms and the counting are here already.
+What a row can ask for beyond chapter 1's (chapters 2–7 need them:
+docs/story/08-missing-rules.md on `claude/story-design`):
+
+| In the row                                | What the room does                                                                                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `allies` on a `waves` or `elite` stage    | The ally fights the Spire's floor beside you. The floor stays a solo player's: its Echoes, clock and strength; the ally stands up again on its own |
+| a `mutator` on a `waves` or `elite` stage | `turbo`, `glass`, `orbs` and `speed` (`SPIRE_ROOM_MUTATORS`). Any other does nothing there, so the plan refuses it                                 |
+| `rush` on a match stage                   | The bots play Orb Rush: they split the loose gems, leave you the ones you are nearer to, and carry home at two (`story/objective-hints.ts`)        |
+| `crown-chase` on `sky-terrace`            | The Conductor Ring's hill path (`RING_HILL_PATH`)                                                                                                  |
+| a foe's `champion: "you"`                 | The champion the player picked, in its default look                                                                                                |
+| a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal    |
+
+The star goals are in `star-goals.ts`, one doc line each. A goal the stage
+could never count (`answer-borrowed` with a captain whose move has no
+answer, `bank-gems` without Orb Rush, a misspelt skill) is refused by the
+catalog's check (`goal-fit.ts`). Things to know when choosing one:
+
+- `hazard-hits` and `hazard-on-enemy` count the court's own hazards
+  (Lily Marsh's ponds, rails, burners) as well as an arcade event's.
+- `inRound` goals are met in a round you **win**; `bank-gems` in any one
+  round.
+- `kos-within` counts foes knocked out by anyone on your side.
+- `pillars`, `keeper-feat` and `answer-borrowed` say themselves in the
+  Keeper's or the move's own words, in all six languages: no line to add.
+- A chapter's no-ultimate stage can have its own line on the hushed
+  button: `story.rule.noUltimate.c<n>` in its language files.
+
+Try a stage before writing its art:
+`npx tsx scripts/balance/story-stages.ts` plays the catalog's rows with a
+bot in the player's seat and prints wins, time and stars
+(`STORY_STAGE_OVERRIDE` to try other numbers). Tests of a rule open a room
+from a row with `openStage` (`tests/helpers/story-room.ts`).
+
+Not built yet: `escort`, a Keeper's phase that can be lost, and the
+finale's own rooms.
 
 ## Progress and rewards (migration `20261218120000_story_progress.sql`)
 

@@ -23,5 +23,7 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuffは座りこんだ。",
   "story.line.terradonBlocks": "Terradon：うむ。任せよ。",
   "story.line.wombolderRams": "Wombolder：柱！もらった！",
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
+  "story.rule.noUltimate.c1": "ここでは必殺技なし。しーっ、山を起こさないで。",
 };
 export default lines;
