@@ -1,10 +1,12 @@
 /** Korean: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-ko";
+import c6 from "./c6-ko";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...c6,
 
   "story.comic.label": "스토리",
   "story.comic.skip": "건너뛰기",
