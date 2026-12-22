@@ -422,16 +422,19 @@ export class Fx {
       n = full ? MAX_STANDS - 1 : this.standing.size,
       layer = this.stands[n];
     this.standing.set(step, layer);
-    if (full) return layer;
+    return full ? layer : layer.setDepth(this.standDepth(y));
+  }
+
+  /** The depth of something that stands on the ground at `y` (see stand). */
+  standDepth(y: number): number {
     // A fighter sorts by its middle, `fighterFeet` above its own ground. In
     // front of a block's front edge is in front of the block all the same.
-    const depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
+    const step = Math.round(y / STAND_STEP),
+      depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
       passed = this.edges.filter((edge) => edge <= y);
-    return layer.setDepth(
-      passed.length
-        ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
-        : depth,
-    );
+    return passed.length
+      ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
+      : depth;
   }
 
   private end() {
