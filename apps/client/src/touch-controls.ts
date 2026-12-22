@@ -13,7 +13,7 @@ import { t } from "./i18n";
 import { shownSkillName } from "./skill-words";
 import { rumble } from "./game-feel";
 import { TouchClock } from "./touch-stamp";
-import { controlGrowth } from "./control-growth";
+import { controlGrowth } from "./input/control-growth";
 import {
   TouchInputState,
   controlExtent,
@@ -63,6 +63,8 @@ export class TouchControls {
    * second).
    */
   downed = false;
+  /** A boss's own two buttons are on the pad (setPair). */
+  private pair = false;
   /** The target button (by Dash): steps through the enemies on screen. */
   private aim: HTMLButtonElement;
   /** Called on a tap of the target button (main.ts cycles the lock). */
@@ -374,6 +376,15 @@ export class TouchControls {
     );
   }
   /**
+   * Let go of every finger the browser no longer has on its control: one
+   * lifted while the screen changed may never say so, and a stuck stick is
+   * worse than a dropped one.
+   */
+  private dropLostFingers() {
+    for (const id of [...this.captures.keys()])
+      if (!this.hasCapture(id)) this.release(id);
+  }
+  /**
    * The controls were laid out again with a thumb on the stick: the stick
    * stays under it at its new size, pushed as far as it was (the same
    * direction and speed), instead of dropping the run.
@@ -489,6 +500,15 @@ export class TouchControls {
     this.reset();
     this.layOut();
   }
+  /**
+   * Whether a boss's own two buttons are on the pad this fight: on a bigger
+   * screen the rest makes room for them. Laid out again only on a change.
+   */
+  setPair(on: boolean) {
+    if (this.pair === on) return;
+    this.pair = on;
+    this.layOut();
+  }
   /** Lay the controls out for the screen as it is now; fingers keep their hold. */
   private layOut() {
     // Size the controls from the screen the game fills, not the visual
@@ -507,13 +527,14 @@ export class TouchControls {
       ]),
     ) as { top: number; right: number; bottom: number; left: number };
     const viewport = safeViewport(width, height, insets);
-    const growth = controlGrowth(width, height);
+    const growth = controlGrowth(width, height, this.pair);
     const layout = mobileLayout(
       viewport.width,
       width > height ? Math.max(180, viewport.height - 64) : viewport.height,
       this.preferences,
       COMBAT_LAYOUT,
       growth,
+      this.pair,
     );
     this.root.style.setProperty("--joystick-size", layout.joystick + "px");
     // What is drawn on the buttons grows with them; the whole pad stands
@@ -562,6 +583,7 @@ export class TouchControls {
       width: layout.context.width + "px",
       height: layout.context.height + "px",
     });
+    context.classList.toggle("is-arc", layout.context.shape === "arc");
     context.style.setProperty("--ctx-size", layout.context.size + "px");
     Object.assign(this.aim.style, {
       left: layout.aim.x - layout.aim.size / 2 + "px",
@@ -588,6 +610,7 @@ export class TouchControls {
         height: target.size + "px",
       });
     }
+    this.dropLostFingers();
     this.keepHeldStick();
     this.onLayout();
   }

@@ -1,4 +1,4 @@
-import { PHONE_CONTROLS, type ControlGrowth } from "./control-growth";
+import { PHONE_CONTROLS, type ControlGrowth } from "./input/control-growth";
 export interface ControlPreferences {
   joystickSize: number;
   buttonSize: number;
@@ -192,7 +192,8 @@ function cornerOf(sizes: number[], gap: number): Placed {
 /**
  * The joystick's size and every button's place in the cluster's box, for the
  * room left inside the safe areas. `growth` (control-growth.ts) enlarges
- * them on a screen bigger than a phone's.
+ * them on a screen bigger than a phone's; `pair`: a boss's two buttons are on
+ * the pad (there, they stand round Dash: pairArc).
  */
 export function mobileLayout(
   width: number,
@@ -200,6 +201,7 @@ export function mobileLayout(
   prefs: ControlPreferences = DEFAULT_CONTROLS,
   style: CombatLayoutStyle = COMBAT_LAYOUT,
   growth: Pick<ControlGrowth, "size" | "gap"> = PHONE_CONTROLS,
+  pair = false,
 ) {
   const available = Math.max(280, width);
   const joystick = Math.max(
@@ -403,19 +405,76 @@ export function mobileLayout(
     height: ring.height + 2 * margin,
     targets: order.map((action) => targets.find((t) => t.action === action)!),
     aim,
-    context: contextPair(
-      aim,
-      targets,
-      Math.max(44, 52 * scale),
-      gap,
-      clusterHeight - height,
-      grown,
-    ),
+    context:
+      pair && grown > 1 && style === "corner"
+        ? pairArc(
+            targets,
+            aim,
+            // A phone's size: what grows here is the room round them.
+            Math.max(44, 52 * PHONE_SCALE * prefs.buttonSize),
+            gap,
+          )
+        : contextPair(
+            aim,
+            targets,
+            Math.max(44, 52 * scale),
+            gap,
+            clusterHeight - height,
+          ),
   };
 }
 
 /** Room under a contextual button for its name (CSS px). */
 const CONTEXT_LABEL = 12;
+/** Where a boss's two contextual buttons go: their box, and one's size. */
+interface ContextSlot {
+  /** The box's centre. */
+  x: number;
+  y: number;
+  size: number;
+  width: number;
+  height: number;
+  /**
+   * How they fill it: "row", Turn mirror then Look away; or "arc", Look away
+   * in the bottom-left corner and Turn mirror in the top-right one.
+   */
+  shape: "row" | "arc";
+}
+/**
+ * The two on a screen bigger than a phone's, where a row left of the target
+ * button is past a thumb's reach (docs/mobile-combat-layout.md, "Bigger
+ * screens"): each in a gap outside Dash. Look away, the urgent one, is the
+ * nearer, between Dash and the ultimate; Turn mirror is between Dash and the
+ * target button. They keep the pad's gap to the buttons beside them, and wear
+ * their names on top, where the court is free (style.css, `.is-arc`).
+ */
+function pairArc(
+  targets: readonly TouchTarget[],
+  aim: { x: number; y: number; size: number },
+  size: number,
+  gap: number,
+): ContextSlot {
+  const basic = targets.find((t) => t.action === "attack")!;
+  // `nestle` works round the basic attack at (0, 0).
+  const round = (t: { x: number; y: number; size: number }) => ({
+    x: t.x - basic.x,
+    y: t.y - basic.y,
+    size: t.size,
+  });
+  const dash = round(targets.find((t) => t.action === "dash")!),
+    ultimate = round(targets.find((t) => t.action === "3")!);
+  const away = nestle(dash, ultimate, size, gap),
+    turn = nestle(dash, round(aim), size, gap);
+  const box = boxOf([away, turn]);
+  return {
+    x: basic.x + box.left + box.width / 2,
+    y: basic.y + box.top + box.height / 2,
+    size,
+    width: box.width,
+    height: box.height,
+    shape: "arc",
+  };
+}
 /**
  * A boss's two contextual actions (Turn mirror, Look away), side by side in
  * the court's free top-right corner: left of the target button, level with
@@ -432,28 +491,26 @@ function contextPair(
   size: number,
   gap: number,
   minTop: number,
-  grown = 1,
-) {
-  const label = CONTEXT_LABEL * grown;
+): ContextSlot {
   // Between the two: room for their names (about 50 px at 9 px type).
-  const between = Math.max(gap, 18 * grown);
+  const between = Math.max(gap, 18);
   const width = 2 * size + between;
   const clearAt = (x: number, y: number) =>
     targets.every(
       (t) =>
         Math.abs(t.x - x) >= width / 2 + t.size / 2 + gap ||
-        y + size / 2 + label + gap <= t.y - t.size / 2,
+        y + size / 2 + CONTEXT_LABEL + gap <= t.y - t.size / 2,
     );
   let x = aim.x - aim.size / 2 - gap - width / 2;
   let y = aim.y;
   for (const t of targets)
     if (Math.abs(t.x - x) < width / 2 + t.size / 2 + gap)
-      y = Math.min(y, t.y - t.size / 2 - gap - label - size / 2);
+      y = Math.min(y, t.y - t.size / 2 - gap - CONTEXT_LABEL - size / 2);
   if (y - size / 2 < minTop) {
     y = Math.max(aim.y, minTop + size / 2);
     while (!clearAt(x, y) && x > -2 * width) x -= 4;
   }
-  return { x, y, size, width, height: size };
+  return { x, y, size, width, height: size, shape: "row" };
 }
 
 /**

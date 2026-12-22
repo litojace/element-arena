@@ -14180,6 +14180,24 @@ body.battle-active.touch-mode.battle-raid
     opacity 0.15s ease-out,
     box-shadow 0.15s ease-out;
 }
+/* A bigger screen (mobile-input.ts pairArc): round Dash, Look away in the
+   box's bottom-left corner and Turn mirror in its top-right one. */
+body.battle-active.touch-mode.battle-raid
+  .touch-context.is-arc
+  #raid-prism-controls.is-context
+  [data-prism-away] {
+  order: -1;
+  align-self: flex-end;
+}
+/* Their names on top, clear of Dash in every language: below, they would run
+   over Dash and the ultimate. */
+body.battle-active.touch-mode.battle-raid
+  .touch-context.is-arc
+  #raid-prism-controls.is-context
+  button::after {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
 /* Not a skill: no cooldown ring (.touch-buttons button::before). */
 body.battle-active.touch-mode.battle-raid
   .touch-context

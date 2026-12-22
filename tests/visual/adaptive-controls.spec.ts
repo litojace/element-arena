@@ -1,4 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { battle as en } from "../../apps/client/src/i18n/areas/battle/en";
+import es from "../../apps/client/src/i18n/areas/battle/es";
+import ja from "../../apps/client/src/i18n/areas/battle/ja";
+import ko from "../../apps/client/src/i18n/areas/battle/ko";
+import vi from "../../apps/client/src/i18n/areas/battle/vi";
+import zh from "../../apps/client/src/i18n/areas/battle/zh-Hans";
 import {
   createRoom,
   openHub,
@@ -10,12 +16,14 @@ import {
 
 /**
  * The touch controls on screens bigger than a phone's (owner, 22 Dec 2026;
- * control-growth.ts): bigger, spread, and clear of everything else in a real
+ * input/control-growth.ts): bigger, spread, and clear of everything else in a real
  * fight, and laid out again when the screen changes in the middle of one.
  * The geometry itself, and that phones stay as they were:
  * tests/unit/control-growth.test.ts.
  */
 const PHONE = { width: 844, height: 390 };
+/** The smallest that gets bigger controls: a short window, not a device. */
+const SMALLEST = { width: 1024, height: 500 };
 const SCREENS = [
   { name: "a Pixel Fold", width: 841, height: 701 },
   { name: "a Galaxy Fold", width: 829, height: 690 },
@@ -23,6 +31,71 @@ const SCREENS = [
   { name: "an iPad 11", width: 1210, height: 834 },
   { name: "an iPad 13", width: 1376, height: 1032 },
 ];
+
+const LANGUAGES = { en, vi, es, zh, ja, ko };
+/**
+ * The boss's two buttons with each language's names on: how close each name
+ * comes to any other button's circle, and to the other name (CSS px).
+ */
+const nameRoom = (page: Page, names: { turn: string; away: string }) =>
+  page.evaluate((names) => {
+    const pen = document.createElement("canvas").getContext("2d")!;
+    const circle = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 };
+    };
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".touch-buttons > button, #raid-prism-controls button",
+      ),
+    );
+    const labels = (["turn", "away"] as const).map((key) => {
+      const button = document.querySelector<HTMLElement>(
+          `[data-prism-${key}]`,
+        )!,
+        style = getComputedStyle(button, "::after"),
+        at = circle(button);
+      pen.font = style.font;
+      const width = pen.measureText(names[key]).width,
+        height = parseFloat(style.height),
+        top =
+          button.getBoundingClientRect().top +
+          button.clientTop +
+          parseFloat(style.top);
+      return {
+        button,
+        left: at.x - width / 2,
+        right: at.x + width / 2,
+        top,
+        bottom: top + height,
+      };
+    });
+    const clamp = (v: number, a: number, b: number) =>
+      Math.max(a, Math.min(b, v));
+    const toCircles = labels.flatMap((l) =>
+      buttons
+        .filter((b) => b !== l.button)
+        .map((b) => {
+          const c = circle(b);
+          return (
+            Math.hypot(
+              c.x - clamp(c.x, l.left, l.right),
+              c.y - clamp(c.y, l.top, l.bottom),
+            ) - c.r
+          );
+        }),
+    );
+    const [a, b] = labels;
+    return {
+      buttons: Math.min(...toCircles),
+      names: Math.max(
+        a.left - b.right,
+        b.left - a.right,
+        a.top - b.bottom,
+        b.top - a.bottom,
+      ),
+    };
+  }, names);
 
 /** Everything measured in one go: the controls, and what they must clear. */
 const measure = (page: Page) =>
@@ -88,6 +161,18 @@ async function settled(page: Page): Promise<Measured> {
 }
 
 function expectClear(at: Measured, screen: { width: number; height: number }) {
+  // Round, and clear of each other.
+  at.controls.forEach((a, i) => {
+    for (const b of at.controls.slice(i + 1))
+      expect(
+        Math.hypot(
+          a.x + a.width / 2 - b.x - b.width / 2,
+          a.y + a.height / 2 - b.y - b.height / 2,
+        ) -
+          (a.width + b.width) / 2,
+        `${a.name} by ${b.name}`,
+      ).toBeGreaterThan(8);
+  });
   for (const c of at.controls) {
     expect(Math.min(c.width, c.height), c.name).toBeGreaterThanOrEqual(44);
     expect(c.x, c.name).toBeGreaterThanOrEqual(0);
@@ -152,9 +237,27 @@ for (const kind of ["duel", "prismatail"] as const)
             width(last, name),
           );
         expect(now.word.height).toBeGreaterThan(phone.word.height);
+        if (kind === "prismatail")
+          for (const [language, words] of Object.entries(LANGUAGES)) {
+            const room = await nameRoom(page, {
+              turn: words["battle.prism.turn"],
+              away: words["battle.prism.away"],
+            });
+            expect(
+              room.buttons,
+              `${language} name over a button`,
+            ).toBeGreaterThan(0);
+            expect(room.names, `${language} names`).toBeGreaterThan(4);
+          }
         await snap(page, info, `adaptive-${kind}-${screen.width}`);
         last = now;
       }
+      await page.setViewportSize(SMALLEST);
+      await expect
+        .poll(async () => width(await measure(page), "attack"))
+        .toBeLessThan(width(last, "attack"));
+      expectClear(await settled(page), SMALLEST);
+      await snap(page, info, `adaptive-${kind}-${SMALLEST.width}`);
       await page.setViewportSize(PHONE);
       await expect
         .poll(async () => width(await measure(page), "attack"))

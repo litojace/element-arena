@@ -26,7 +26,7 @@ and covers about the same share of the screen.
 
 The owner asked for controls that fit the screen by themselves: phones stay
 as they are; on a fold's inner screen or an iPad the joystick and the skills
-spread out and get a little bigger. `apps/client/src/control-growth.ts` says
+spread out and get a little bigger. `apps/client/src/input/control-growth.ts` says
 how much, from the screen's short side alone: nothing up to 480 CSS px (over
 every phone's), then a straight line to 900 px, where it stops. There is no
 jump at any size and no device name. A narrow Split View has a phone's short
@@ -58,14 +58,25 @@ The bound is 60 mm, an estimate and not a measured limit: a thumb of about
 about 83 mm, with its base some 20–25 mm outside the glass. A fold's px per
 inch are its panel's divided by its usual pixel ratio.
 
-The boss's two buttons (Turn mirror, Look away) sit outside the cluster, so
-they move out with it: Look away goes from 51 to 58 mm on a Pixel Fold and
-from 45 to 53 on an iPad mini, but from 56 to 68 on an iPad 11 and from 56 to
-71 on an iPad 13, past the 60 mm above.
+**A boss's own two buttons** (Prismell's Turn mirror and Look away) stand
+outside every other, so in a fight that has them (`touch.setPair`) the pad
+takes half the growth and they keep a phone's size, each in a gap outside
+Dash: Look away, the urgent one, nearer, by the ultimate; Turn mirror by the
+target button (`pairArc` in `mobile-input.ts`). Their names are above them,
+where the court is free. On a phone they stay in a row left of the target
+button. Distances as above, in mm, before → now:
+
+| Screen     | Look away | Turn mirror |
+| ---------- | --------- | ----------- |
+| Pixel Fold | 51 → 46   | 56 → 50     |
+| iPad mini  | 45 → 42   | 50 → 45     |
+| iPad 11    | 56 → 53   | 62 → 57     |
+| iPad 13    | 56 → 53   | 62 → 58     |
 
 **The screen can change mid-fight** (a fold opened, an iPad turned, a Split
-View dragged): the controls are laid out again once, and fingers keep what
-they hold. The stick stays under the thumb at its new size with the same push.
+View dragged): the controls are laid out again once. A finger the browser
+still has on its control keeps it, and the stick stays under the thumb at its
+new size with the same push; any other is let go, so nothing can stick.
 
 ## Skills cast on the press
 

@@ -41,18 +41,31 @@ const LARGE_CONTROLS: ControlGrowth = {
   inset: 4,
 };
 /**
+ * How much of the growth is left where a boss puts its own two buttons on the
+ * pad: they stand outside every other, so a pad grown in full would push them
+ * past a thumb's reach.
+ */
+const PAIR_SHARE = 0.5;
+/**
  * The growth for a screen `width` by `height` (CSS px): a straight line in
  * its short side, so there is no jump at any size and no device to name. A
  * narrow Split View has a phone's short side, and gets a phone's controls.
+ * `pair`: a boss's two buttons are on the pad.
  */
-export function controlGrowth(width: number, height: number): ControlGrowth {
-  const share = Math.max(
-    0,
-    Math.min(
-      1,
-      (Math.min(width, height) - PHONE_SHORT) / (LARGE_SHORT - PHONE_SHORT),
-    ),
-  );
+export function controlGrowth(
+  width: number,
+  height: number,
+  pair = false,
+): ControlGrowth {
+  const share =
+    (pair ? PAIR_SHARE : 1) *
+    Math.max(
+      0,
+      Math.min(
+        1,
+        (Math.min(width, height) - PHONE_SHORT) / (LARGE_SHORT - PHONE_SHORT),
+      ),
+    );
   const at = (key: keyof ControlGrowth) =>
     PHONE_CONTROLS[key] + (LARGE_CONTROLS[key] - PHONE_CONTROLS[key]) * share;
   return {
