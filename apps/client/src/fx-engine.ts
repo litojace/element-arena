@@ -2,7 +2,7 @@ import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
-import { FxPictures, type PicturePlace } from "./fx-pictures";
+import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
 import type Phaser from "phaser";

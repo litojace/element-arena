@@ -34,7 +34,7 @@ import {
   useBossSkills,
 } from "../../apps/client/src/boss-skills/switch";
 import { roundIslands } from "../../apps/client/src/boss-skills/tidelotl/wave";
-import { FxPictures } from "../../apps/client/src/fx-pictures";
+import { FxPictures } from "../../apps/client/src/battle/fx-pictures";
 
 /*
  * Boss skills 2.0 (apps/client/src/boss-skills): off until its version
