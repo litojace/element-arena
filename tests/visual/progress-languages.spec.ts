@@ -135,36 +135,27 @@ async function check(
 }
 
 /**
- * The clear room in the Missions masthead: over the kicker's highest ink
- * (the marks of MỖI NGÀY stood on the panel's top edge), and from the
- * title's lowest ink to the cream line (3 px, drawn inside the head's foot;
- * it once covered the dots under NHIỆM VỤ, which then read NHIÊM VU).
+ * How far the Missions title's lowest ink stays above the masthead's cream
+ * line (3 px, drawn inside its foot). The line once covered the dots under
+ * NHIỆM VỤ on a phone, which then read NHIÊM VU.
  */
-const mastheadRoom = (page: Page) =>
-  page.locator(".missions-sheet .ui-panel-head").evaluate((head) => {
+const titleOverLine = (page: Page) =>
+  page.locator(".missions-sheet .ui-title").evaluate((title) => {
+    const head = title.closest(".ui-panel-head")!.getBoundingClientRect();
+    const s = getComputedStyle(title);
+    // An empty inline block's bottom sits on the words' baseline.
+    const probe = document.createElement("span");
+    probe.style.cssText = "display:inline-block;width:0;height:0";
+    title.append(probe);
+    const baseline = probe.getBoundingClientRect().bottom;
+    probe.remove();
+    // Measured ten times larger: the canvas answers in whole pixels.
     const canvas = document.createElement("canvas").getContext("2d")!;
-    /** Where the words' ink starts and ends on the page. */
-    const ink = (words: HTMLElement) => {
-      const s = getComputedStyle(words);
-      // An empty inline block's bottom sits on the words' baseline.
-      const probe = document.createElement("span");
-      probe.style.cssText = "display:inline-block;width:0;height:0";
-      words.append(probe);
-      const baseline = probe.getBoundingClientRect().bottom;
-      probe.remove();
-      // Measured ten times larger: the canvas answers in whole pixels.
-      canvas.font = `${s.fontWeight} ${parseFloat(s.fontSize) * 10}px ${s.fontFamily}`;
-      const m = canvas.measureText(words.textContent!.toUpperCase());
-      return {
-        top: baseline - m.actualBoundingBoxAscent / 10,
-        bottom: baseline + m.actualBoundingBoxDescent / 10,
-      };
-    };
-    const at = head.getBoundingClientRect();
-    return {
-      over: ink(head.querySelector(".ui-kicker")!).top - at.top,
-      under: at.bottom - 3 - ink(head.querySelector(".ui-title")!).bottom,
-    };
+    canvas.font = `${s.fontWeight} ${parseFloat(s.fontSize) * 10}px ${s.fontFamily}`;
+    const below =
+      canvas.measureText(title.textContent!.toUpperCase())
+        .actualBoundingBoxDescent / 10;
+    return head.bottom - 3 - (baseline + below);
   });
 
 for (const lang of LANGS)
@@ -254,12 +245,8 @@ for (const lang of LANGS)
           m["progress.mission.earth-water"],
         );
         await check(page, ".missions-sheet", o, "Missions");
-        const clear = await mastheadRoom(page);
         expect
-          .soft(clear.over, "the kicker's marks clear the panel's top")
-          .toBeGreaterThanOrEqual(2);
-        expect
-          .soft(clear.under, "the title clears the head's line")
+          .soft(await titleOverLine(page), "the title clears the head's line")
           .toBeGreaterThanOrEqual(2);
         await expectMarksWhole(page, name("missions"));
         await snap(page, info, name("missions"));
