@@ -1,4 +1,6 @@
 import type { GameEvent } from "@arena/shared";
+import type { FightSoundId } from "./game-audio/fight-sounds";
+import type { RecordedSound } from "./game-audio/game-audio";
 import type { SfxRecipe } from "./sfx";
 import {
   castRecipe,
@@ -11,6 +13,13 @@ import {
   type HitRole,
 } from "./sfx-recipes";
 
+/**
+ * Who gives way when many sound at once: 1, other players' (dropped first);
+ * 2, yours, or about you; 3, what you must hear (a hit on you, a boss's
+ * warning), which always finds a voice free.
+ */
+export type SoundPriority = 1 | 2 | 3;
+
 /** One sound to play: what, how loud, where, and how often at most. */
 export interface SoundCall {
   recipe: SfxRecipe;
@@ -19,8 +28,12 @@ export interface SoundCall {
   gap: number;
   volume: number;
   pan: number;
-  /** 2: yours, or about you (always heard); 1: other players' (dropped first). */
-  priority: 1 | 2;
+  priority: SoundPriority;
+  /**
+   * Its recordings, played together instead of the recipe once they are
+   * decoded, `volume` times their own level.
+   */
+  recorded?: { sounds: readonly RecordedSound[]; volume: number };
   /** A little random pitch, so repeated casts and hits don't sound stamped. */
   vary: boolean;
 }
@@ -31,17 +44,36 @@ export interface SoundView {
   y?: number;
   /** This cast or dash was played on the press (cast-prediction.ts). */
   echo?: boolean;
+  /** In a raid: the party's hits on the boss are not yours to hear. */
+  raid?: boolean;
 }
 /** Other players' casts sit under yours, and fade a little with distance. */
 export const OTHERS_VOLUME = 0.42;
 /** The arena's middle, for a spectator (the round event's spot). */
 const MIDDLE = { x: 800, y: 450 };
+/** Others' hits, against yours. */
+const OTHERS_HIT = 0.5;
+/** A hit this big is a heavy one: another sound, not a louder one. */
+export const HEAVY_DAMAGE = 18;
+/** The cues with a recording, and which. */
+const RECORDED_CUES: Partial<Record<CueId, RecordedSound>> = {
+  dash: { sheet: "fight", part: "dash" },
+  jump: { sheet: "fight", part: "jump" },
+  land: { sheet: "fight", part: "land" },
+  count: { sheet: "fight", part: "count" },
+  go: { sheet: "fight", part: "go" },
+  "ult-ready": { sheet: "fight", part: "ult-ready" },
+  "ex-armed": { sheet: "fight", part: "ex-armed" },
+  ui: { sheet: "menus", part: "tap" },
+};
 /** A skill's later pulses: a short shot of its element, made once per skill. */
 const bursts = new Map<string, SfxRecipe>();
 
 export function cueCall(id: CueId, volume = 1): SoundCall {
+  const recorded = RECORDED_CUES[id];
   return {
     recipe: CUES[id],
+    recorded: recorded && { sounds: [recorded], volume },
     key: `cue:${id}`,
     gap: id === "ui" ? 0.04 : 0.08,
     volume,
@@ -108,33 +140,8 @@ export function eventSound(
         ? call(recipe, `cast:${event.owner}`, gap, 1, 2)
         : call(recipe, `cast:${event.owner}`, gap, OTHERS_VOLUME * near, 1);
     }
-    case "hit": {
-      const role: HitRole =
-        view.me && event.target === view.me
-          ? "taken"
-          : view.me && event.source === view.me
-            ? "dealt"
-            : "other";
-      const damage = event.value ?? 0;
-      const recipe = hitRecipe({
-        role,
-        damage,
-        element: skillSound(event.abilityId)?.ability.element,
-        ko: !!event.ko,
-        miss: !!event.miss,
-        combo: !!event.combo,
-        ambush: !!event.ambush,
-      });
-      // Burns and other ticks repeat: at most one tick a beat per target.
-      const chip = damage < CHIP_DAMAGE && !event.ko && !event.miss;
-      return call(
-        recipe,
-        `hit:${event.target ?? ""}${chip ? ":chip" : ""}`,
-        chip ? 0.12 : 0.03,
-        role === "other" ? 0.5 * near : 1,
-        role === "other" && !event.ko ? 1 : 2,
-      );
-    }
+    case "hit":
+      return hitCall(event, view, { pan, near });
     case "burst": {
       // Your skill going off again (a field's pulse, a landing, a pound).
       if (!mine) return null;
@@ -177,4 +184,76 @@ export function eventSound(
       // Projectile ends and raid impacts sound through hits and the boss's cues.
       return null;
   }
+}
+
+/** A hit's sound for this player: who is hit, by whom, and how hard. */
+function hitCall(
+  event: GameEvent,
+  view: SoundView,
+  { pan, near }: { pan: number; near: number },
+): SoundCall | null {
+  const role: HitRole =
+    view.me && event.target === view.me
+      ? "taken"
+      : view.me && event.source === view.me
+        ? "dealt"
+        : "other";
+  const damage = event.value ?? 0,
+    miss = !!event.miss;
+  // In a raid a fall and a win have sounds of their own (raid-audio.ts).
+  const ko = !!event.ko && !view.raid;
+  // Burns and other ticks repeat: you hear those on you, at most one a beat
+  // (a field's own sound says the rest).
+  const chip = damage < CHIP_DAMAGE && !event.ko && !miss;
+  if (chip && role !== "taken") return null;
+  if (role === "other" && view.raid) return null;
+  const parts = [hitPart(role, { damage, ko, miss })];
+  if (role !== "other" && !miss && !ko) {
+    if (event.combo) parts.push("combo");
+    if (event.ambush) parts.push("ambush");
+  }
+  return {
+    recipe: hitRecipe({
+      role,
+      damage,
+      element: skillSound(event.abilityId)?.ability.element,
+      ko: !!event.ko,
+      miss,
+      combo: !!event.combo,
+      ambush: !!event.ambush,
+    }),
+    // A tick stays a tiny synthesized one.
+    recorded: chip
+      ? undefined
+      : {
+          sounds: parts.map((part) => ({ sheet: "fight", part })),
+          volume:
+            role === "other" ? near : role === "taken" ? weight(damage) : 1,
+        },
+    key: `hit:${event.target ?? ""}${chip ? ":chip" : ""}`,
+    gap: chip ? 0.12 : 0.03,
+    volume: role === "other" ? OTHERS_HIT * near : 1,
+    pan,
+    priority:
+      role === "taken" && !chip ? 3 : role === "other" && !event.ko ? 1 : 2,
+    vary: true,
+  };
+}
+/** A hit on you: a poke 2.5 dB under the usual, a big one 1 dB over. */
+const weight = (damage: number) =>
+  0.6 + 0.4 * Math.max(0.35, Math.min(1.3, damage / 22));
+function hitPart(
+  role: HitRole,
+  hit: { damage: number; ko: boolean; miss: boolean },
+): FightSoundId {
+  if (hit.miss) return "miss";
+  if (hit.ko)
+    return role === "dealt"
+      ? "ko-yours"
+      : role === "taken"
+        ? "ko-you"
+        : "ko-other";
+  if (role === "taken") return "taken";
+  if (role === "other") return "others";
+  return hit.damage >= HEAVY_DAMAGE ? "land-heavy" : "land-light";
 }

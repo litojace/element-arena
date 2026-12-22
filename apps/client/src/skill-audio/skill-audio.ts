@@ -4,7 +4,7 @@ import {
   type GameEvent,
   type Snapshot,
 } from "@arena/shared";
-import { heardAt, OTHERS_VOLUME } from "../battle-sounds";
+import { heardAt, OTHERS_VOLUME, type SoundPriority } from "../battle-sounds";
 import { BedVoices, type BedWanted } from "./bed-voices";
 import { ClipPicker, gainFor } from "./clip-picker";
 import type { Clip, SkillKit, SoundPart } from "./kit";
@@ -30,7 +30,7 @@ export interface ClipCall {
   /** As a SoundCall's (battle-sounds.ts). */
   key: string;
   gap: number;
-  priority: 1 | 2;
+  priority: SoundPriority;
   /** A basic attack: others' give way before their skills do. */
   basic: boolean;
 }

@@ -201,7 +201,7 @@ export function arenaLoading(s: Snapshot) {
     ? gameInstance
       ? "engine"
       : "kit"
-    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle} ${audio.skillsPrepared(matchChampions(s))}`;
+    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle} ${audio.bossPrepared(s.raid?.boss)} ${audio.skillsPrepared(matchChampions(s))}`;
   const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
   return loading;
@@ -224,8 +224,12 @@ function matchWarm(s: Snapshot) {
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
-  // Then its champions' skill sounds, one decode after another.
-  const champions = matchChampions(s);
+  // Then its boss's sounds and its champions' skills', one decode after
+  // another.
+  const champions = matchChampions(s),
+    boss = s.raid?.boss;
+  const roars = audio.bossPrepared(boss);
+  if (!roars) audio.prepareBoss(boss);
   const voiced = audio.skillsPrepared(champions);
   if (!voiced) audio.prepareSkills(champions);
   if (!scene.petsReady()) return false;
@@ -234,7 +238,7 @@ function matchWarm(s: Snapshot) {
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
   // failed to load counts as ready (that fight is quiet, as on a browser
   // that can't decode AAC).
-  return tuned && voiced;
+  return tuned && roars && voiced;
 }
 /** The champions in the match, each once (a raid boss has its own cues). */
 const matchChampions = (s: Snapshot) => [

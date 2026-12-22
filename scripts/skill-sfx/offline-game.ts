@@ -6,6 +6,7 @@ import type {
   ClipVoice,
 } from "../../apps/client/src/skill-audio/skill-audio";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
+import { RaidBossMotion } from "../../apps/client/src/raid-boss-motion";
 
 /**
  * The game's own sound of a dumped round, played by the real AudioManager
@@ -38,6 +39,13 @@ export interface Started {
   stop?: number;
 }
 
+/**
+ * What runs before the first snapshot (s): the effects' limiter holds a
+ * fresh bus down for its first moments (tests/visual/sfx-measure.ts LEAD),
+ * and a game's has run all session.
+ */
+const LEAD = 1;
+
 /** An OfflineAudioContext the game takes for a running AudioContext. */
 function runningContext(seconds: number) {
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
@@ -49,7 +57,7 @@ export async function playMatch(
   snaps: WireSnapshot[],
   { sounds, music, bedsOnly = false, bedLevels }: OfflineOptions,
 ) {
-  const seconds = snaps.length / RULES.tick + 1;
+  const seconds = LEAD + snaps.length / RULES.tick + 1;
   const ctx = runningContext(seconds);
   localStorage.setItem("arena-music", music ? "0.5" : "0");
   localStorage.setItem("arena-effects", "0.6");
@@ -64,6 +72,9 @@ export async function playMatch(
     for (const c of champions)
       if (!audio.skills.sheets.ready(c))
         console.warn(`no recorded skills: ${c}`);
+    const boss = unpackSnapshot(snaps[0]).raid?.boss;
+    await audio.game.want(live, boss);
+    if (!audio.game.settled(boss)) throw new Error("offline-game: no sheets");
   }
   let snapshotAt = 0;
   if (music) {
@@ -81,6 +92,7 @@ export async function playMatch(
   } as unknown as typeof AudioContext;
   audio.unlock();
   window.AudioContext = Real;
+  (audio as unknown as { effectsBus: () => void }).effectsBus();
   if (bedsOnly) audio.sfx = () => {};
   if (bedsOnly)
     (audio as unknown as { playClip: () => undefined }).playClip = () =>
@@ -88,6 +100,7 @@ export async function playMatch(
 
   let seen = 0,
     ultReady = true;
+  const boss = new RaidBossMotion();
   const hear = (wire: WireSnapshot) => {
     const s = bedsOnly
       ? yoursAlone(unpackSnapshot(wire))
@@ -98,16 +111,18 @@ export async function playMatch(
     for (const e of s.events)
       if (e.id > seen) {
         seen = e.id;
-        audio.event(e, { me: "me", x: me?.x, y: me?.y });
+        audio.event(e, { me: "me", x: me?.x, y: me?.y, raid: !!s.raid });
       }
+    if (!bedsOnly && s.raid)
+      for (const cue of boss.sample(s, snapshotAt)?.cues ?? [])
+        audio.playRaid(cue);
     const full = (me?.ult ?? 0) >= RULES.ultMax;
     if (full && !ultReady && s.phase === "playing") audio.cue("ult-ready");
     ultReady = full;
   };
-  hear(snaps[0]);
-  snaps.slice(1).forEach((snap, i) => {
-    const at = (i + 1) / RULES.tick;
-    void ctx.suspend(at).then(async () => {
+  snaps.forEach((snap, i) => {
+    const at = i / RULES.tick;
+    void ctx.suspend(LEAD + at).then(async () => {
       // Sounds that ended meanwhile say so (audio.ts counts its voices).
       await new Promise((done) => setTimeout(done));
       snapshotAt = at;
@@ -115,14 +130,31 @@ export async function playMatch(
       await ctx.resume();
     });
   });
-  const buffer = await ctx.startRendering();
+  const buffer = withoutLead(await ctx.startRendering());
+  for (const entry of started) {
+    entry.at -= LEAD;
+    if (entry.stop !== undefined) entry.stop -= LEAD;
+  }
   return {
     rate: RATE,
     started,
     dropped,
     sheetBytes: audio.skills.sheets.bytes,
+    /** The game's other recorded sounds (game-audio/). */
+    gameBytes: audio.game?.sheets.bytes ?? 0,
     buffer,
   };
+}
+function withoutLead(buffer: AudioBuffer) {
+  const from = LEAD * buffer.sampleRate;
+  const cut = new AudioBuffer({
+    length: buffer.length - from,
+    numberOfChannels: buffer.numberOfChannels,
+    sampleRate: buffer.sampleRate,
+  });
+  for (let c = 0; c < cut.numberOfChannels; c++)
+    cut.copyToChannel(buffer.getChannelData(c).subarray(from), c);
+  return cut;
 }
 
 async function until(ready: () => boolean, what: string) {
