@@ -2,7 +2,7 @@
 
 Commit để build: nhánh `release/ios-1.1`, commit `cc2e1676` (main `f200e279` cộng #1572).
 
-Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này đã xanh (run 51086474390).
+**Đã xong bước 1 đến 4:** build 578 của commit này Archive xanh lúc 10:24 sáng 22/12 (giờ PT), sau 78 phút. Đừng hủy hay chạy build lại. Làm tiếp từ bước 5.
 
 ## A. Build
 
