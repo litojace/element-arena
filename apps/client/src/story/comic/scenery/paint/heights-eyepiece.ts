@@ -12,6 +12,7 @@ import {
   fbm,
   ink,
   mix,
+  pen,
   rng,
   texture,
   tone,
@@ -78,7 +79,7 @@ export function eyepiece(c: Ctx) {
   // Brass, just catching the light round it.
   c.beginPath();
   c.arc(VIEW.x, VIEW.y, VIEW.r + 3, 0, TAU);
-  c.lineWidth = 7;
+  c.lineWidth = pen(11.6);
   const brass = c.createLinearGradient(VIEW.x - VIEW.r, 0, VIEW.x + VIEW.r, H);
   brass.addColorStop(0, css(HEIGHTS.gold, 0.8));
   brass.addColorStop(0.5, css(HEIGHTS.goldDeep, 0.55));

@@ -3,7 +3,33 @@
  * docs/story/chapter-4.md on claude/story-design (section 10, "Opening",
  * with its drawing and motion notes).
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor, PictureProp } from "../comic-types";
+import { DOCK_PAGES } from "./chapter-4-dock";
+
+/** Asleep at the wheel, steering perfectly. */
+const SKYE: ComicActor = {
+  who: "skye",
+  pose: "idle",
+  asleep: true,
+  facing: "right",
+  layer: "mid",
+  tilt: 11,
+  spot: { x: 31.4, bottom: 18.6, height: 21 },
+};
+/** Its logbook, open on the barrel behind it, and a pencil at work. */
+const WRITING_ITSELF: PictureProp[] = [
+  {
+    picture: "heights-logbook",
+    layer: "mid",
+    spot: { x: 25, bottom: 35.2, height: 7.6 },
+  },
+  {
+    picture: "heights-pencil",
+    layer: "mid",
+    spot: { x: 26.7, bottom: 38.4, height: 7 },
+    motion: { kind: "write", at: 300 },
+  },
+];
 
 export const CHAPTER_4_OPENING: Comic = {
   id: "ch4.opening",
@@ -155,16 +181,7 @@ export const CHAPTER_4_OPENING: Comic = {
             ms: 1500,
           },
           actors: [
-            {
-              // Asleep at the wheel, steering perfectly.
-              who: "skye",
-              pose: "idle",
-              asleep: true,
-              facing: "right",
-              layer: "mid",
-              tilt: 11,
-              spot: { x: 31.4, bottom: 18.6, height: 21 },
-            },
+            SKYE,
             {
               // Asleep on the mast's yard, upside down, holding on by its feet.
               who: "mystowl",
@@ -224,7 +241,7 @@ export const CHAPTER_4_OPENING: Comic = {
               who: "astrabun",
               line: "story.ch4.opening.onTop",
               left: 2,
-              right: 63,
+              right: 65.5,
               top: 9,
               at: 2600,
             },
@@ -232,7 +249,7 @@ export const CHAPTER_4_OPENING: Comic = {
               who: "astrabun",
               line: "story.ch4.opening.awake",
               left: 2,
-              right: 63,
+              right: 65.5,
               top: 36,
               at: 4000,
             },
@@ -241,155 +258,87 @@ export const CHAPTER_4_OPENING: Comic = {
       ],
     },
     {
-      // Panel 3 · wide · 5 s: the only other one awake, across the gap.
-      id: "awake",
+      // Round to the wheel: who flies this, and how you got aboard.
+      id: "thats-skye",
       panels: [
         {
-          backdrop: "heights-dock",
+          backdrop: "heights-deck",
           width: 1,
-          ms: 5000,
-          // "A soft breath; wind."
+          ms: 4600,
           cues: [
-            { at: 100, cue: "breeze", volume: 0.7 },
-            { at: 700, cue: "gasp", volume: 0.35 },
+            { at: 200, cue: "snore", volume: 0.45 },
+            { at: 100, cue: "breeze", volume: 0.5 },
           ],
-          // From you, slowly over to Auralynx.
           camera: {
-            from: { x: 14, y: 0, zoom: 1.3 },
-            to: { x: -13, y: 3, zoom: 1.3 },
-            at: 300,
-            ms: 2000,
+            from: { x: 14, y: -6, zoom: 1.5 },
+            to: { x: 28, y: -11, zoom: 1.75 },
+            at: 400,
+            ms: 2200,
           },
           actors: [
+            SKYE,
             {
               who: "astrabun",
               pose: "idle",
-              facing: "right",
+              facing: "left",
               mood: "normal",
               layer: "mid",
-              spot: { x: 38.2, bottom: 18.4, height: 27 },
-            },
-            {
-              who: "you",
-              pose: "idle",
-              facing: "right",
-              mood: "normal",
-              layer: "mid",
-              spot: { x: 43, bottom: 16.2, height: 27 },
-            },
-            {
-              // Eyes shut, perfectly still.
-              who: "auralynx",
-              pose: "sit",
-              mood: "happy",
-              layer: "mid",
-              noShadow: true,
-              afloat: true,
-              spot: { x: 61, bottom: 24.4, height: 25.5 },
+              reach: { by: -1.2, at: 900 },
+              spot: { x: 41.5, bottom: 15.5, height: 22 },
             },
           ],
-          props: [
-            {
-              picture: "heights-perch",
-              layer: "mid",
-              afloat: true,
-              spot: { x: 61, bottom: 0.2, height: 33.33 },
-            },
-          ],
+          props: WRITING_ITSELF,
           bubbles: [
             {
-              who: "auralynx",
-              line: "story.ch4.opening.yawned",
-              left: 4,
-              right: 44,
-              top: 5,
-              at: 2300,
-            },
-            {
-              who: "auralynx",
-              line: "story.ch4.opening.tooFull",
-              left: 4,
-              right: 44,
-              top: 32,
-              at: 3500,
-            },
-            {
-              who: "auralynx",
-              line: "story.ch4.opening.lastWord",
-              left: 60.5,
+              who: "astrabun",
+              line: "story.ch4.opening.skye",
+              left: 40,
               right: 3,
-              top: 52,
-              at: 4900,
+              top: 5,
+              at: 900,
             },
           ],
         },
       ],
     },
     {
-      // Panel 4 · medium · 3.5 s: something crosses Astrabun's face; then it
-      // grins too wide and is gone.
-      id: "catch-me",
+      // What the pencil wrote, on its right page.
+      id: "logbook",
       panels: [
         {
-          backdrop: "heights-dock",
+          backdrop: "close",
           width: 1,
-          ms: 5200,
-          // "A hop, then nothing."
-          cues: [{ at: 4500, cue: "hop" }],
+          ms: 4600,
+          cues: [{ at: 400, cue: "snore", volume: 0.3 }],
           camera: {
-            from: { x: 9, y: -3, zoom: 1.4 },
-            to: { x: 9, y: -3, zoom: 1.4 },
-            ms: 1000,
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: -1, zoom: 1.1 },
+            ms: 4400,
           },
-          actors: [
+          actors: [],
+          props: [
             {
-              who: "you",
-              pose: "idle",
-              facing: "right",
-              mood: "normal",
-              spot: { x: 27.5, bottom: 17.4, height: 27 },
+              picture: "heights-logbook-close",
+              spot: { x: 50, bottom: 4, height: 92 },
+              words: {
+                line: "story.ch4.opening.logbook",
+                at: 900,
+                left: 53,
+                top: 25,
+                width: 28,
+                height: 36,
+              },
             },
             {
-              who: "astrabun",
-              pose: "idle",
-              facing: "left",
-              mood: "focus",
-              moods: [{ at: 1400, mood: "happy" }],
-              blinkOff: { at: 4500 },
-              spot: { x: 38, bottom: 16.8, height: 27 },
-            },
-          ],
-          sounds: [
-            {
-              text: "fwip",
-              // Beside where it stood (with Reduce motion, stands).
-              x: 48.5,
-              bottom: 17,
-              tilt: -9,
-              size: "loud",
-              at: 4600,
-            },
-          ],
-          bubbles: [
-            {
-              who: "astrabun",
-              line: "story.ch4.opening.anyway",
-              left: 56,
-              right: 4,
-              top: 12,
-              at: 1800,
-            },
-            {
-              who: "astrabun",
-              line: "story.ch4.opening.catchMe",
-              left: 56,
-              right: 4,
-              top: 40,
-              at: 3100,
+              picture: "heights-pencil",
+              front: true,
+              spot: { x: 74.5, bottom: 36, height: 26 },
+              motion: { kind: "write", at: 300 },
             },
           ],
         },
       ],
     },
+    ...DOCK_PAGES,
   ],
 };

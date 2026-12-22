@@ -19,6 +19,7 @@ const NEW = [
   "story.ch4.field.popped",
   "story.ch4.field.taller",
   "story.ch4.field.beBig",
+  "story.ch4.captain.title",
   "story.ch4.field.smallAgain",
   "story.ch4.edge.echoesToo",
   "story.ch4.edge.allFive",

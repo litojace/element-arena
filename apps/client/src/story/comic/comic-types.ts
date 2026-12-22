@@ -285,7 +285,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * stirs, a sleep bubble at a nose swells and shrinks with its breath,
    * a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
    * out, a far light brightens and stays, a jet of water dips low and rises again,
-   * falling water thins out and runs again (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
+   * falling water thins out and runs again, a pencil writes by itself
+   * (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
    * its own widths and heights from where it lies, `via` the trunk (or paw)
    * that takes it.
    */
@@ -305,7 +306,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "eaten"
       | "brighten"
       | "dip"
-      | "falter";
+      | "falter"
+      | "write";
     at: number;
     to?: { x: number; y: number };
     via?: { x: number; y: number };

@@ -36,7 +36,11 @@ import { CHAPTER_4_NEST } from "./chapters/chapter-4-nest";
 import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
 import { CHAPTER_4_BRIDGE } from "./chapters/chapter-4-bridge";
 import { CHAPTER_4_DOME } from "./chapters/chapter-4-dome";
-import { CHAPTER_4_EDGE } from "./chapters/chapter-4-edge";
+import { CHAPTER_4_CAPTAIN } from "./chapters/chapter-4-captain";
+import {
+  CHAPTER_4_BACK_AGAIN,
+  CHAPTER_4_EDGE,
+} from "./chapters/chapter-4-edge";
 import { CHAPTER_4_FIELD } from "./chapters/chapter-4-field";
 import { CHAPTER_4_ROOF } from "./chapters/chapter-4-roof";
 
@@ -73,7 +77,9 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_4_OPENING,
   CHAPTER_4_ROOF,
   CHAPTER_4_FIELD,
+  CHAPTER_4_CAPTAIN,
   CHAPTER_4_EDGE,
+  CHAPTER_4_BACK_AGAIN,
   CHAPTER_4_DOME,
   CHAPTER_4_BRIDGE,
   CHAPTER_4_NEST,

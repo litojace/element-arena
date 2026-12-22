@@ -438,6 +438,40 @@
   }
 }
 
+/* A pencil writes by itself: small loops up to the
+   end of its line, where it rests. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-write {
+  transform-origin: 14% 96%;
+  animation: sc-prop-write 2.4s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-write {
+  0% {
+    transform: translate(-60%, 0);
+  }
+  12% {
+    transform: translate(-51%, -5%) rotate(5deg);
+  }
+  24% {
+    transform: translate(-42%, 1%) rotate(-3deg);
+  }
+  36% {
+    transform: translate(-33%, -5%) rotate(5deg);
+  }
+  48% {
+    transform: translate(-24%, 1%) rotate(-3deg);
+  }
+  60% {
+    transform: translate(-14%, -5%) rotate(5deg);
+  }
+  74%,
+  100% {
+    transform: none;
+  }
+}
+
 /* Afloat: a stone in the air and who sits on it, up and down as one. */
 :root[data-ui="poster"]
   .story-comic.is-moving

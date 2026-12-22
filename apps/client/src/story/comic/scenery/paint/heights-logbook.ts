@@ -28,7 +28,58 @@ const onPage = (side: -1 | 1, u: number, v: number): Pt => {
 };
 const across = Array.from({ length: 13 }, (_, i) => i / 12);
 
-export function logbook(c: Ctx, light: HeightsLight) {
+/**
+ * The same book from right over it, on the barrel's lid: its right page
+ * blank, for the comic to letter what Skye writes in its sleep.
+ */
+export const CLOSE_BOX = { w: 430, h: 246 } as const;
+export function logbookClose(c: Ctx, light: HeightsLight) {
+  const LID = { x: CLOSE_BOX.w / 2, y: 144, rx: 212, ry: 88 };
+  const rim = (p: Ctx, dy: number) => {
+    p.beginPath();
+    p.ellipse(LID.x, LID.y + dy, LID.rx, LID.ry, 0, 0, Math.PI * 2);
+  };
+  const box = {
+    x: LID.x - LID.rx,
+    y: LID.y - LID.ry,
+    w: LID.rx * 2,
+    h: LID.ry * 2 + 12,
+  };
+  // The hoop round it, then the lid's planks.
+  form(c, (p) => rim(p, 11), box, HEIGHTS.gold, light, {
+    line: 3,
+    grain: 0.3,
+    seed: 77,
+  });
+  form(c, (p) => rim(p, 0), box, HEIGHTS.wood, light, {
+    line: 3,
+    wood: 0,
+    grain: 1,
+    round: 0.3,
+    seed: 78,
+  });
+  c.save();
+  rim(c, 0);
+  c.clip();
+  for (const dy of [-44, -14, 18, 50]) {
+    c.beginPath();
+    c.moveTo(LID.x - LID.rx, LID.y + dy);
+    c.lineTo(LID.x + LID.rx, LID.y + dy);
+    ink(c, 2.2, 0.4);
+  }
+  c.restore();
+  c.save();
+  c.translate(LID.x - LOGBOOK_BOX.w * 0.9, 6);
+  c.scale(1.8, 1.9);
+  logbook(c, light, { blank: true });
+  c.restore();
+}
+
+export function logbook(
+  c: Ctx,
+  light: HeightsLight,
+  { blank = false }: { blank?: boolean } = {},
+) {
   const cover: Pt[] = [
     [MID - HALF.far - 6, FAR + 2],
     [MID + HALF.far + 6, FAR + 2],
@@ -65,7 +116,7 @@ export function logbook(c: Ctx, light: HeightsLight) {
         { line: k ? 1.1 : 1.8, grain: 0.25, round: 0.55, seed: 72 + side },
       );
     }
-    writing(c, side);
+    if (side < 0 || !blank) writing(c, side);
   }
   // The gutter's shade, and a ribbon out over the near edge.
   c.beginPath();

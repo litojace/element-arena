@@ -1,11 +1,15 @@
 /**
  * Chapter 4, panel 5: a pillow roof, after the first stage. You caught
- * Astrabun, and Zest's dream has leaked.
+ * Astrabun, and Zest's dream has leaked: it comes down on the only bridge.
  */
 import type { Comic } from "../comic-types";
+import { atTheCrossing, zestAsleep } from "./chapter-4-crossing";
 
 /** The dream: its two pictures and who is dreamt of rise and sink as one. */
 const DREAM = { x: 48.8, bottom: 47.2, height: 52.2 } as const;
+
+/** … and where it comes down: over the middle of the rope bridge. */
+const ON_THE_BRIDGE = { x: 51.3, bottom: 14, height: 56 } as const;
 
 export const CHAPTER_4_ROOF: Comic = {
   id: "ch4.roof",
@@ -23,12 +27,11 @@ export const CHAPTER_4_ROOF: Comic = {
           // nearly there when Mystowl speaks, so its bubble points at it.
           backdrop: "heights-roof",
           width: 1,
-          ms: 6500,
+          ms: 5200,
           // "A laugh; a snore, mid-word; a soft wobble."
           cues: [
             { at: 200, cue: "giggle" },
             { at: 3700, cue: "snore", volume: 0.5 },
-            { at: 4400, cue: "wobble", volume: 0.6 },
           ],
           camera: {
             from: { x: 4, y: -24, zoom: 1.6 },
@@ -72,14 +75,13 @@ export const CHAPTER_4_ROOF: Comic = {
               spot: { x: 51, bottom: 13.8, height: 21 },
             },
             {
-              // Asleep on the ridge beside you; awake for a word; asleep; awake again.
+              // Asleep on the ridge beside you; awake for a word; asleep.
               who: "mystowl",
               pose: "sit",
               mood: "happy",
               moods: [
                 { at: 2000, mood: "normal" },
                 { at: 3500, mood: "happy" },
-                { at: 4400, mood: "normal" },
               ],
               spot: { x: 57.2, bottom: 12.8, height: 20 },
             },
@@ -137,13 +139,102 @@ export const CHAPTER_4_ROOF: Comic = {
               top: 24,
               at: 3200,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // It comes down across the way on, with Zest in it, flexing.
+      id: "on-the-bridge",
+      panels: [
+        {
+          ...atTheCrossing,
+          ms: 7200,
+          cues: [
+            { at: 300, cue: "wobble", volume: 0.6 },
+            { at: 100, cue: "breeze", volume: 0.5 },
+          ],
+          camera: {
+            from: { x: 2, y: 3, zoom: 1.12 },
+            to: { x: 5, y: 1, zoom: 1.22 },
+            ms: 6000,
+          },
+          actors: [
+            zestAsleep,
+            {
+              who: "zest",
+              pose: "wave",
+              at: 0.35,
+              layer: "mid",
+              noShadow: true,
+              afloat: true,
+              spot: { x: 51.3, bottom: 21, height: 34 },
+            },
+            {
+              who: "astrabun",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              layer: "mid",
+              spot: { x: 36.6, bottom: 17.4, height: 21 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              mood: "normal",
+              layer: "mid",
+              spot: { x: 33, bottom: 16.2, height: 21 },
+            },
+            {
+              who: "mystowl",
+              pose: "idle",
+              facing: "right",
+              mood: "normal",
+              layer: "mid",
+              spot: { x: 40.2, bottom: 17.8, height: 21 },
+            },
+          ],
+          props: [
+            {
+              picture: "heights-dream-in",
+              layer: "mid",
+              afloat: true,
+              spot: ON_THE_BRIDGE,
+            },
+            {
+              picture: "heights-dream",
+              layer: "mid",
+              afloat: true,
+              front: true,
+              spot: ON_THE_BRIDGE,
+            },
+          ],
+          bubbles: [
+            {
+              who: "zest",
+              from: 1,
+              line: "story.ch4.roof.strongest",
+              left: 60,
+              right: 3,
+              top: 8,
+              at: 500,
+            },
             {
               who: "mystowl",
               line: "story.ch4.roof.itLeaked",
-              left: 57.5,
-              right: 2,
-              top: 34,
-              at: 4600,
+              left: 3,
+              right: 58,
+              top: 6,
+              at: 2000,
+            },
+            {
+              who: "mystowl",
+              line: "story.ch4.roof.onTheBridge",
+              left: 3,
+              right: 58,
+              top: 30,
+              at: 4400,
             },
           ],
         },

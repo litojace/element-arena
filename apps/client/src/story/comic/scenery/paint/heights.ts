@@ -35,7 +35,14 @@ import {
 } from "./heights-edge";
 import { eyepiece } from "./heights-eyepiece";
 import { DAWN, DUSK, NIGHT, type HeightsLight } from "./heights-light";
-import { LOGBOOK_BOX, PENCIL_BOX, logbook, pencil } from "./heights-logbook";
+import {
+  CLOSE_BOX,
+  LOGBOOK_BOX,
+  PENCIL_BOX,
+  logbook,
+  logbookClose,
+  pencil,
+} from "./heights-logbook";
 import { LOG_BOX, MORTAR_BOX, log, mochiHeap, mortar } from "./heights-mortar";
 import { BOWL_BOX, MOCHI_BOX, mochiBowl, oneMochi } from "./heights-mochi";
 import { nest } from "./heights-nest";
@@ -102,6 +109,11 @@ export const HEIGHTS_SET = {
       ...LOGBOOK_BOX,
       scale: 2.4,
       paint: (c) => logbook(c, DUSK),
+    },
+    "heights-logbook-close": {
+      ...CLOSE_BOX,
+      scale: 2.4,
+      paint: (c) => logbookClose(c, DUSK),
     },
     "heights-pencil": {
       ...PENCIL_BOX,

@@ -58,6 +58,8 @@ export const storyC4 = {
   "story.ch4.field.taller": "…look… I'm taller than the tower…",
   "story.ch4.field.beBig":
     "It's a kid's dream. Everyone's huge in there. In we go!",
+  // After T4: small again, and up in the dome. Its title is a proposal.
+  "story.ch4.captain.title": "Wide Awake",
   "story.ch4.field.smallAgain":
     "Phew. Small again. I couldn't hop. I just… thudded.",
   // S1's own stop (panel 6a): the lost dreams.

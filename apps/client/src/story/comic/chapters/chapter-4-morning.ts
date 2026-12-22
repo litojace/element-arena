@@ -106,6 +106,53 @@ const firstLight: ComicPanel = {
   ],
 };
 
+/** The bad dreams it held, let out: how small they were all along. */
+const LET_OUT: readonly [number, number, number][] = [
+  [39, 45, 9],
+  [43.5, 58, 7.5],
+  [57, 60, 8.5],
+  [61.5, 47, 9.5],
+  [37, 38, 8],
+];
+/** Panel 11a · they go one by one, in the light. */
+const gotOut: ComicPanel = {
+  backdrop: "heights-nest-dawn",
+  width: 1,
+  ms: 5600,
+  cues: LET_OUT.map((_, i) => ({
+    at: 2600 + i * 420,
+    cue: "pop" as const,
+    volume: 0.3,
+  })),
+  camera: {
+    from: { x: 0, y: 6, zoom: 1.34 },
+    to: { x: 4, y: 8, zoom: 1.44 },
+    ms: 5000,
+  },
+  actors: [{ ...awake, moods: [{ at: 1200, mood: "happy" }] }],
+  props: [
+    ...LET_OUT.map(([x, bottom, height], i): PictureProp => ({
+      picture: "heights-nightmare-small",
+      front: true,
+      afloat: true,
+      spot: { x, bottom, height },
+      // The last two are still here when the page rests, for who reads slowly.
+      ...(i < 3 ? { until: 2600 + i * 420, over: 700 } : {}),
+    })),
+    mortar,
+  ],
+  bubbles: [
+    {
+      who: "snoozaku",
+      line: "story.ch4.morning.gotOut",
+      left: 3,
+      right: 58,
+      top: 4,
+      at: 700,
+    },
+  ],
+};
+
 /** The bed again, close, turned to who feeds it. */
 const eating: ComicActor = {
   who: "snoozaku",
@@ -295,6 +342,8 @@ const itHid: ComicPanel = {
   ],
 };
 
+/** Still on the airship, by its bow. */
+const aboard = { x: 27.5, bottom: 18.6, height: 24 };
 /** On the balcony, its foot in the painting (heights-balcony.ts). */
 const landed = { wombolder: { x: 38, bottom: 9, height: 25 } };
 
@@ -314,7 +363,7 @@ const skye: ComicActor = {
 const smelledMochi: ComicPanel = {
   backdrop: "heights-balcony",
   width: 1,
-  ms: 4200,
+  ms: 3600,
   cues: [
     { at: 300, cue: "bump" },
     { at: 800, cue: "sniff" },
@@ -333,7 +382,7 @@ const smelledMochi: ComicPanel = {
       pose: "idle",
       facing: "right",
       noShadow: true,
-      spot: { x: 27.5, bottom: 18.6, height: 24 },
+      spot: aboard,
     },
     {
       who: "wombolder",
@@ -365,13 +414,53 @@ const smelledMochi: ComicPanel = {
       top: 5,
       at: 1000,
     },
+  ],
+};
+/** … who minds the wobbly bit; and who came along. */
+const inShifts: ComicPanel = {
+  backdrop: "heights-balcony",
+  width: 1,
+  ms: 5600,
+  camera: {
+    from: { x: 10, y: -4, zoom: 1.25 },
+    to: { x: 22, y: -13, zoom: 1.45 },
+    ms: 2600,
+  },
+  actors: [
+    skye,
+    {
+      who: "tidefin",
+      pose: "idle",
+      facing: "right",
+      mood: "normal",
+      moods: [{ at: 2900, mood: "happy" }],
+      noShadow: true,
+      spot: aboard,
+    },
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "right",
+      mood: "happy",
+      spot: landed.wombolder,
+    },
+  ],
+  bubbles: [
+    {
+      who: "wombolder",
+      line: "story.ch4.morning.inShifts",
+      left: 28,
+      right: 12,
+      top: 3,
+      at: 400,
+    },
     {
       who: "tidefin",
       line: "story.ch4.morning.gotHungry",
-      left: 3,
-      right: 58,
-      top: 27,
-      at: 2400,
+      left: 2,
+      right: 66,
+      top: 26,
+      at: 2900,
     },
   ],
 };
@@ -477,6 +566,34 @@ const theNote: ComicPanel = {
   captionAt: 3000,
 };
 
+/**
+ * Panel 14a · chapter 3's cut word, finished: Teahouse Row (its
+ * chapter-3-yawn.ts), and everyone else gone in to bed.
+ */
+const finishedBoo: ComicPanel = {
+  backdrop: "gardens-row-dusk",
+  width: 1,
+  ms: 4600,
+  camera: {
+    from: { x: -8, y: -4, zoom: 1.3 },
+    to: { x: -12, y: -6, zoom: 1.42 },
+    ms: 4000,
+  },
+  actors: [
+    {
+      who: "duskveil",
+      pose: "idle",
+      facing: "right",
+      mood: "normal",
+      turns: [{ at: 2200, facing: "left" }],
+      beats: [{ at: 500, pose: "basic" }],
+      spot: { x: 62, bottom: 14, height: 36 },
+    },
+  ],
+  caption: "story.ch4.morning.finishedBoo",
+  captionAt: 1000,
+};
+
 export const CHAPTER_4_MORNING: Comic = {
   id: "ch4.morning",
   place: { after: "c4-t8" },
@@ -485,11 +602,14 @@ export const CHAPTER_4_MORNING: Comic = {
   title: "story.ch4.morning.title",
   pages: [
     { id: "first-light", panels: [firstLight] },
+    { id: "got-out", panels: [gotOut] },
     { id: "try-this", panels: [tryThis] },
     { id: "just-nice", panels: [justNice] },
     { id: "cant-shake", panels: [cantShake] },
     { id: "it-hid", panels: [itHid] },
     { id: "smelled-mochi", panels: [smelledMochi] },
+    { id: "in-shifts", panels: [inShifts] },
     { id: "the-note", panels: [theNote] },
+    { id: "finished-boo", panels: [finishedBoo] },
   ],
 };
