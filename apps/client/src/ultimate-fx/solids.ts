@@ -170,6 +170,8 @@ export function leaf(
   half: number,
   color: number,
   alpha: number,
+  /** Its width where it grows from, against `half`: 0 is a point. */
+  stem = 0.7,
 ) {
   const dx = tip.x - base.x,
     dy = tip.y - base.y,
@@ -180,13 +182,15 @@ export function leaf(
     });
   g.fillStyle(color, alpha).fillPoints(
     [
-      at(0, -0.7),
+      at(0, -stem),
+      at(0.18, -0.82),
       at(0.45, -1),
       at(0.8, -0.6),
       tip,
       at(0.8, 0.6),
       at(0.45, 1),
-      at(0, 0.7),
+      at(0.18, 0.82),
+      at(0, stem),
     ],
     true,
   );

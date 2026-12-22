@@ -5,8 +5,15 @@ import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
 import { cutAtFloor, type Pen } from "./cut-at-floor";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
+import { edgeLeft, floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
+import {
+  bowing,
+  hoodLight,
+  noticeReap,
+  tookSomebody,
+  type Taking,
+} from "./wraith-bow";
 import { WRAITH, scythe, wraithFigure, type WraithPose } from "./wraith-figure";
 
 /**
@@ -14,7 +21,8 @@ import { WRAITH, scythe, wraithFigure, type WraithPose } from "./wraith-figure";
  * light opens in the floor and a wraith climbs out of it, flies after its
  * prey leaning into its flight, and stands over them: each time its touch
  * hurts, its scythe sweeps round. At the end the slit opens under it and it
- * goes back down, whole. A knock-out draws a pale soul out and up.
+ * goes back down, whole. When it takes somebody it bows over them
+ * (wraith-bow.ts).
  *
  * What players must read is in `fx.essential`: how far it touches. It stands
  * behind that circle, so whoever is in it stays in sight.
@@ -34,7 +42,7 @@ const DEEP = 182;
 /** The sweep starts this long before its touch hurts. */
 const BEFORE = 0.15;
 
-interface Hunt {
+interface Hunt extends Taking {
   /** Where it came out of the floor. */
   from: Pt;
   at: Pt;
@@ -145,6 +153,24 @@ function windup(
     );
 }
 
+/** Its reach on the floor: what touches it is hit. */
+function reach(fx: Fx, z: Zone, shown: number) {
+  const r = z.radius;
+  fx.essential(() => {
+    fx.floorSolid
+      .fillStyle(WRAITH.hollow, 0.36 * shown)
+      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 32);
+    floorEdge(
+      fx,
+      z.x,
+      z.y,
+      r,
+      { width: 3, color: WRAITH.rim, ink: WRAITH.ink },
+      shown,
+    );
+  });
+}
+
 /** The figure over the spot `at`, `up` of it out of the floor. */
 function pose(
   at: Pt,
@@ -153,6 +179,7 @@ function pose(
   face: number,
   time: number,
   seed: number,
+  bow = 0,
 ): WraithPose {
   const bob = 4 * Math.sin(time * 4 + seed) * up;
   return {
@@ -162,6 +189,7 @@ function pose(
     long: LONG * smoothstep(0.1, 1, up),
     drag: { x: -fly.x * 0.21, y: -Math.abs(fly.x) * 0.06 - fly.y * 0.08 },
     face: face < 0 ? -1 : 1,
+    bow,
     time,
     seed,
   };
@@ -176,6 +204,8 @@ function sweeping(z: Zone, serverTime: number) {
 }
 
 function zone(g: G, z: Zone, progress: number, now: number) {
+  // Its time is up: it goes, though a round that ended keeps its zones.
+  if (progress >= 1) return;
   const scene = g.scene,
     fx = fxFor(scene),
     kept = hunts.of(scene, z),
@@ -183,10 +213,10 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     life = Math.max(0.1, z.until - born),
     t = lifeOf(z, progress) * life,
     time = now / 1000,
-    r = z.radius,
     up = fx.reduced ? 1 : 0.42 + 0.58 * ease(Math.min(1, t / CLIMB)),
     shown = smoothstep(0, 0.12, t);
   follow(kept, z, fx.time);
+  noticeReap(scene, kept, z, fx.time);
   slit(
     fx,
     kept.from.x,
@@ -194,26 +224,15 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     46,
     1 - smoothstep(CLIMB * 0.6, CLIMB * 1.4, t),
   );
-  fx.essential(() => {
-    // Its reach on the floor: what touches it is hit.
-    fx.floorSolid
-      .fillStyle(WRAITH.hollow, 0.36 * shown)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 32);
-    floorEdge(
-      fx,
-      z.x,
-      z.y,
-      r,
-      { width: 3, color: WRAITH.rim, ink: WRAITH.ink },
-      shown,
-    );
-  });
+  reach(fx, z, shown);
   const fly = fx.reduced ? { x: 0, y: 0 } : kept.fly,
-    p = pose(z, up, fly, kept.face, time, z.id % 9),
-    s = fx.reduced ? undefined : sweeping(z, born + t);
-  if (s === undefined) carried(fx.stand(z.y - 17), p);
-  else sweep(fx, z, p, s);
-  fx.glow(p.x + 4 * p.face, p.y, 15, WRAITH.cold, 0.45);
+    bow = bowing(kept, fx.time),
+    p = pose(z, up, fly, kept.face, time, z.id % 9, bow.down),
+    // No blow at someone who is down already.
+    s = fx.reduced || bow.down > 0.2 ? undefined : sweeping(z, born + t);
+  if (s === undefined) carried(fx.stand(z.y - 17), p, bow.light);
+  else sweep(fx, z, p, s, bow.light);
+  hoodLight(fx, z.y - 17, p, bow);
   if (fx.lavish)
     fx.trail(`wr${z.id}`, 0.09, () =>
       fx.burst({
@@ -258,14 +277,14 @@ const between = (a: Pt, b: Pt, k: number): Pt => ({
   y: a.y + (b.y - a.y) * k,
 });
 /** The scythe grows with the cloak, and goes with it. */
-function carried(g: Pen, p: WraithPose, alpha = 1) {
+function carried(g: Pen, p: WraithPose, light: number, alpha = 1) {
   const at = shoulder(p);
   if (p.long > 6) scythe(g, at.foot, at.head, at.hook, alpha);
-  wraithFigure(g, p, at.grips, 1, alpha);
+  wraithFigure(g, p, at.grips, light, alpha);
 }
 
 /** The scythe goes right round whoever is in its circle. */
-function sweep(fx: Fx, z: Zone, p: WraithPose, s: number) {
+function sweep(fx: Fx, z: Zone, p: WraithPose, s: number, light: number) {
   const r = z.radius - 4,
     f = p.face,
     go = s * s * (3 - 2 * s),
@@ -292,7 +311,7 @@ function sweep(fx: Fx, z: Zone, p: WraithPose, s: number) {
         down,
       ),
     ) as [Pt, Pt];
-  wraithFigure(fx.stand(z.y - 17), p, grips, 1, 1);
+  wraithFigure(fx.stand(z.y - 17), p, grips, light, 1);
   // The cut left in the air: thin where it began, broad at the blade.
   const n = 16,
     back = Math.max(0, go - 0.62),
@@ -349,9 +368,11 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       fly = fx.reduced
         ? { x: 0, y: 0 }
         : { x: kept.fly.x * calm, y: kept.fly.y * calm },
-      p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9);
+      bow = bowing(kept, fx.time),
+      p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9, bow.down);
+    reach(fx, z, edgeLeft(k * seconds));
     if (fx.reduced) {
-      wraithFigure(g, p, [p, p], 1, 1 - k);
+      carried(g, p, bow.light, 1 - k);
       return;
     }
     slit(
@@ -364,7 +385,7 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
     // Its hem reaches for the slit first: it never hangs loose over it.
     p.long += 26 * smoothstep(0.02, 0.18, k);
     p.y += DEEP * smoothstep(0.12, 0.88, k) ** 1.5;
-    carried(cutAtFloor(g, floor), p);
+    carried(cutAtFloor(g, floor), p, bow.light);
     fx.glow(z.x, floor - 6, 26, WRAITH.cold, 0.3 * Math.sin(Math.PI * k));
   });
 }
@@ -407,52 +428,11 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   });
 };
 
-/** Reaped: their soul is drawn out and up into the hood. */
-const impact: NonNullable<FxKit["impact"]>[string] = (
-  scene,
-  _a,
-  x,
-  y,
-  _color,
-  shot,
-) => {
+/** It takes somebody: `zone` draws it bowing over them. */
+const impact: NonNullable<FxKit["impact"]>[string] = (scene, _a, x, y) => {
   const fx = fxFor(scene);
   fx.shake(200, 0.005);
-  shot(fx.reduced ? 260 : 760, (k) => {
-    const up = smoothstep(0, 0.85, k),
-      fade = Math.min(smoothstep(0, 0.1, k), 1 - smoothstep(0.85, 1, k)),
-      sx = x + 12 * Math.sin(k * 8) * (1 - up),
-      sy = y - 14 - (TALL - 20) * up,
-      size = 13 * (1 - 0.6 * up),
-      g = fx.stand(y + 34);
-    // A pale drop with a tail still holding on below.
-    const tail = Array.from({ length: 7 }, (_, i) => {
-        const u = i / 6;
-        return {
-          x: sx + 7 * Math.sin(k * 12 - u * 4) * u,
-          y: sy + u * (30 + 34 * (1 - up)),
-          w: size * (1 - u) ** 0.8,
-        };
-      }),
-      shape = (grow: number): Pt[] => [
-        ...Array.from({ length: 9 }, (_, i) => {
-          const a = Math.PI * (1 + i / 8);
-          return {
-            x: sx + Math.cos(a) * (size + grow),
-            y: sy + Math.sin(a) * (size + grow),
-          };
-        }),
-        ...tail.map((p) => ({ x: p.x + p.w + grow * 0.7, y: p.y })),
-        ...tail.map((p) => ({ x: p.x - p.w - grow * 0.7, y: p.y })).reverse(),
-      ];
-    g.fillStyle(WRAITH.cold, 0.45 * fade).fillPoints(shape(4), true);
-    g.fillStyle(0xf4fffc, 0.95 * fade).fillPoints(shape(0), true);
-    g.fillStyle(WRAITH.shade, fade)
-      .fillCircle(sx - size * 0.35, sy - 1, size * 0.16)
-      .fillCircle(sx + size * 0.35, sy - 1, size * 0.16)
-      .fillEllipse(sx, sy + size * 0.45, size * 0.3, size * 0.4, 10);
-    fx.glow(sx, sy, 24, WRAITH.cold, 0.35 * fade);
-  });
+  tookSomebody(scene, { x, y, time: fx.time });
 };
 
 export const WRAITH_HUNT = { windup, cast, zone, impact };

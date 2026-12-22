@@ -11,6 +11,12 @@ import {
   type Follow,
 } from "./fx-kits";
 import { SAND, DUST, DARK, ROCK, dust, rocks } from "./fx-bits/earth";
+import { startCharge, stopCharge } from "./fx-bits/charges";
+import {
+  landslideBreaks,
+  landslideRuns,
+  landslideWindup,
+} from "./ultimate-fx/landslide";
 import { mountainRises } from "./ultimate-fx/mountain-wake";
 /**
  * Terradon's kit: weight. Rock chips with shadows that bounce and settle,
@@ -18,50 +24,6 @@ import { mountainRises } from "./ultimate-fx/mountain-wake";
  * abilities (range, arc, radius).
  */
 const LEAF = 0x9be07a;
-
-/** A rock spire at (x, y), `up` 0 → 1 of its height, with its shadow. */
-function spire(fx: Fx, x: number, y: number, h: number, w: number, up: number) {
-  if (up <= 0) return;
-  const top = h * up;
-  fx.solid.fillStyle(0x000000, 0.22).fillEllipse(x, y + 2, w * 2.4, w);
-  fx.solid
-    .fillStyle(ROCK[1], 1)
-    .fillTriangle(x - w, y, x + w, y, x + w * 0.15, y - top);
-  fx.solid
-    .fillStyle(ROCK[2], 1)
-    .fillTriangle(x - w, y, x + w * 0.15, y - top, x - w * 0.1, y);
-}
-/** Cracks running out from (x, y) over the floor, `k` 0 → 1 of their reach. */
-function fissures(
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  reach: number,
-  k: number,
-  alpha: number,
-  seed: number,
-) {
-  for (let i = 0; i < n; i++) {
-    const a0 = (i * TAU) / n + hash(seed + i) * 0.5,
-      len = reach * (0.7 + hash(seed * 3 + i) * 0.4) * ease(Math.min(1, k));
-    let px = x,
-      py = y;
-    for (let d = 18; d <= len; d += 18) {
-      const j = (hash(seed + i * 7 + d) - 0.5) * 14,
-        qx = x + Math.cos(a0) * d - Math.sin(a0) * j,
-        qy = y + (Math.sin(a0) * d + Math.cos(a0) * j) * 0.82;
-      fx.floorSolid
-        .lineStyle(4, 0x2a2016, 0.55 * alpha)
-        .lineBetween(px, py, qx, qy);
-      fx.floorSolid
-        .lineStyle(1.5, SAND, 0.5 * alpha)
-        .lineBetween(px, py - 1, qx, qy - 1);
-      px = qx;
-      py = qy;
-    }
-  }
-}
 
 /** A heavy arc swing: a solid sweep with a dusty trailing edge. */
 function sweep(
@@ -172,42 +134,11 @@ function rumpBump(
   });
 }
 
-// ───────────── Rushes (Burrow Rush, Landslide) ─────────────
-/**
- * Charges in flight, so the contact (playImpact) can stop the trail where
- * the fighter actually stopped. Cosmetic bookkeeping only.
- */
-interface Charge {
-  scene: Phaser.Scene;
-  id: string;
-  x: number;
-  y: number;
-  angle: number;
-  stop: number;
-  born: number;
-}
-const charges: Charge[] = [];
-function stopCharge(scene: Phaser.Scene, a: Ability, x: number, y: number) {
-  const now = Date.now();
-  for (let i = charges.length - 1; i >= 0; i--) {
-    const c = charges[i];
-    if (now - c.born > 4000) {
-      charges.splice(i, 1);
-      continue;
-    }
-    if (c.scene !== scene || c.id !== a.id) continue;
-    const dx = x - c.x,
-      dy = y - c.y,
-      along = dx * Math.cos(c.angle) + dy * Math.sin(c.angle),
-      across = Math.abs(-dx * Math.sin(c.angle) + dy * Math.cos(c.angle));
-    if (across < 120 && along > -40 && along < (a.range || 0) + 80)
-      c.stop = Math.max(0, Math.min(c.stop, along - 34));
-  }
-}
+// ───────────── Burrow Rush ─────────────
 /**
  * The charge: Wombolder digs in and tears across the floor at the rush's
  * speed for its range, leaving a ploughed furrow with dirt thrown up at the
- * front. `big` (Landslide) also heaves rock spikes up along the furrow.
+ * front.
  */
 function burrowCharge(
   scene: Phaser.Scene,
@@ -217,49 +148,26 @@ function burrowCharge(
   angle: number,
   color: number,
   shot: Shot,
-  big: boolean,
 ) {
   const fx = fxFor(scene),
     range = a.range || 300,
     speed = Math.max(1, a.speed || 1000),
     travel = (range / speed) * 1000,
-    fadeMs = big ? 900 : 650,
+    fadeMs = 650,
     ms = travel + fadeMs,
     cos = Math.cos(angle),
     sin = Math.sin(angle),
-    w = big ? 30 : 22,
-    charge: Charge = {
-      scene,
-      id: a.id,
-      x,
-      y,
-      angle,
-      stop: range,
-      born: Date.now(),
-    };
-  charges.push(charge);
-  if (charges.length > 16) charges.shift();
+    w = 22,
+    charge = startCharge(scene, a, x, y, angle);
   // Digging in: dirt thrown back behind the start.
-  rocks(fx, x, y, big ? 14 : 8, [120, 280], [120, 280], {
+  rocks(fx, x, y, 8, [120, 280], [120, 280], {
     angle: angle + Math.PI,
     spread: 0.7,
   });
-  dust(fx, x, y, big ? 12 : 7, [60, 180], {
+  dust(fx, x, y, 7, [60, 180], {
     angle: angle + Math.PI,
     spread: 0.9,
   });
-  if (big) {
-    fx.ultimate(color, 800);
-    fx.shake(220, 0.006);
-  }
-  const spikes = big
-    ? Array.from({ length: Math.max(4, Math.round(range / 70)) }, (_, i) => ({
-        d: (i + 0.6) * 70,
-        side: i % 2 ? 1 : -1,
-        h: 22 + hash(i * 5) * 20,
-        w: 8 + hash(i * 3) * 5,
-      }))
-    : [];
   let emitted = 0;
   shot(fx.reduced ? Math.min(ms, 500) : ms, (k) => {
     const t = k * (fx.reduced ? Math.min(ms, 500) : ms),
@@ -310,33 +218,6 @@ function burrowCharge(
         .fillStyle(ROCK[((d / 26) % 3) | 0], 0.85 * fade)
         .fillEllipse(px, py, 7 + j * 6, 4 + j * 3);
     }
-    for (const s of spikes) {
-      if (s.d > head) continue;
-      // Each spike heaves up as the front passes, then sinks back.
-      const age = (t - (s.d / range) * travel) / 1000,
-        up =
-          age < 0.08
-            ? ease(age / 0.08)
-            : Math.max(0, Math.min(1, 1 - (age - 0.3) / 0.5)),
-        h = s.h * up;
-      if (h <= 1) continue;
-      const px = x + cos * s.d + nx * s.side * 1.6,
-        py = y + sin * s.d + ny * s.side * 1.6;
-      fx.solid.fillStyle(0x000000, 0.2).fillEllipse(px, py + 2, s.w * 2.4, s.w);
-      fx.solid
-        .fillStyle(ROCK[1], 1)
-        .fillTriangle(px - s.w, py, px + s.w, py, px + s.w * 0.15, py - h);
-      fx.solid
-        .fillStyle(ROCK[2], 1)
-        .fillTriangle(
-          px - s.w,
-          py,
-          px + s.w * 0.15,
-          py - h,
-          px - s.w * 0.1,
-          py,
-        );
-    }
     if (moving) {
       // The burrowing front: a heaving mound and a plume of dirt.
       fx.solid.fillStyle(DARK, 0.5).fillEllipse(hx, hy + 2, w * 2.2, w * 1.1);
@@ -344,7 +225,7 @@ function burrowCharge(
       fx.soft(hx, hy - 10, w * 1.6, DUST, 0.45);
       fx.trail(`br${charge.born}`, 0.03, () => {
         emitted++;
-        rocks(fx, hx, hy, big ? 3 : 2, [40, 160], [120, 280], {
+        rocks(fx, hx, hy, 2, [40, 160], [120, 280], {
           angle: angle + Math.PI,
           spread: 1.2,
           size: [2, 4],
@@ -392,261 +273,6 @@ function rushContact(
         );
     }
     fx.glow(x, y - 18, 30 * (1 - k), SAND, 0.6 * (1 - k));
-  });
-}
-
-// ───────────── Landslide ─────────────
-/**
- * Wind-up: Wombolder paws the ground and the lane it will plough (the
- * rush's range, toward the aim) cracks and rumbles.
- */
-function landslideWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  _ax: number,
-  _ay: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    len = a.range * Math.min(1, 0.25 + k),
-    cos = Math.cos(angle),
-    sin = Math.sin(angle),
-    w = 30;
-  g.lineStyle(w * 2, DARK, 0.08 + k * 0.1).lineBetween(
-    x,
-    y,
-    x + cos * a.range,
-    y + sin * a.range,
-  );
-  fx.floorSolid
-    .lineStyle(2, DARK, 0.45)
-    .lineBetween(
-      x - sin * w,
-      y + cos * w * SQ,
-      x + cos * a.range - sin * w,
-      y + sin * a.range + cos * w * SQ,
-    )
-    .lineBetween(
-      x + sin * w,
-      y - cos * w * SQ,
-      x + cos * a.range + sin * w,
-      y + sin * a.range - cos * w * SQ,
-    );
-  // A crack running down the middle of the lane.
-  fx.floorSolid.lineStyle(2.5, 0x2a2016, 0.6);
-  let px = x,
-    py = y;
-  for (let d = 24; d <= len; d += 24) {
-    const j = (hash(d) - 0.5) * 16,
-      qx = x + cos * d - sin * j,
-      qy = y + sin * d + cos * j * SQ;
-    fx.floorSolid.lineBetween(px, py, qx, qy);
-    px = qx;
-    py = qy;
-  }
-  fx.trail(`lw${Math.round(x)}`, 0.05, () => {
-    const d = Math.random() * len;
-    rocks(fx, x + cos * d, y + sin * d, 1, [0, 30], [80, 160], {
-      size: [1.5, 3],
-    });
-  });
-  // Chevrons running down the lane: the way the charge will go.
-  for (let i = 0; i < 5; i++) {
-    const d = (((now / 900 + i / 5) % 1) * 0.9 + 0.08) * a.range,
-      cx = x + cos * d,
-      cy = y + sin * d,
-      s = 14,
-      al = 0.25 + 0.45 * k;
-    fx.floorSolid
-      .lineStyle(5, DARK, al)
-      .beginPath()
-      .moveTo(cx - cos * s - sin * s, cy - sin * s + cos * s * SQ)
-      .lineTo(cx, cy)
-      .lineTo(cx - cos * s + sin * s, cy - sin * s - cos * s * SQ)
-      .strokePath();
-  }
-  // Dirt kicked back by the pawing feet.
-  fx.trail(`lk${Math.round(x)}`, 0.09, () =>
-    dust(fx, x - cos * 14, y - sin * 14, 1, [40, 110], {
-      angle: angle + Math.PI,
-      spread: 0.6,
-      size: [8, 13],
-    }),
-  );
-  fx.glow(x, y, 40 + k * 30, color, 0.2 + k * 0.25, true);
-  // Where the lane ends: a ring that tightens as the charge gathers.
-  const ex = x + cos * a.range,
-    ey = y + sin * a.range,
-    er = 26 + (1 - k) * 22;
-  fx.floorSolid
-    .lineStyle(5, DARK, 0.25 + k * 0.3)
-    .strokeEllipse(ex, ey, er * 2, er * 2 * SQ);
-  fx.floor
-    .lineStyle(2.5, color, 0.45 + k * 0.5)
-    .strokeEllipse(ex, ey, er * 2, er * 2 * SQ);
-  // The ground along the lane's edges buckles up in small ridges.
-  if (fx.lavish)
-    for (let d = 40; d < len; d += 46) {
-      const lift = 4 + 6 * k * (0.5 + 0.5 * Math.sin(now / 90 + d)),
-        bx = x + cos * d,
-        by = y + sin * d;
-      for (const side of [-1, 1]) {
-        const sx = bx - sin * w * side * 1.15,
-          sy = by + cos * w * SQ * side * 1.15;
-        fx.floorSolid
-          .fillStyle(ROCK[0], 0.85)
-          .fillTriangle(sx - 7, sy, sx + 7, sy, sx, sy - lift);
-      }
-    }
-  if (Math.floor(now / 60) % 2 === 0) fx.shake(60, 0.001 * k);
-}
-/**
- * Landslide's dig-in (High and Medium): the ground at the start heaves, a
- * ring of earth bursts out and boulders fly up behind the charge.
- */
-function landslideDigIn(
-  scene: Phaser.Scene,
-  x: number,
-  y: number,
-  angle: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  shot(fx.reduced ? 160 : 420, (k) => {
-    if (k < 0.2) fx.glow(x, y - 12, 60, 0xfff1d6, 0.6 * (1 - k / 0.2));
-    if (!fx.lavish) return;
-    fx.shockwave(x, y, 30 + 110 * ease(k), k, SAND, 10);
-    fissures(fx, x, y, 5, 90, k * 2.2, 1 - k, 17);
-  });
-  if (fx.lavish)
-    rocks(fx, x, y, 8, [60, 160], [420, 640], {
-      angle: angle + Math.PI,
-      spread: 1.1,
-      size: [4, 7],
-    });
-}
-/** The eruption at contact: the ground heaves up around the target, out to the real explosion radius. */
-function landslideEruption(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  stopCharge(scene, a, x, y);
-  const fx = fxFor(scene),
-    r = a.explosion ?? 130;
-  fx.decal({ kind: "crack", x, y, r: r * 0.95, color, life: 4.5 });
-  fx.decal({ kind: "scorch", x, y, r: r * 0.35, color: DARK, life: 3.5 });
-  rocks(fx, x, y, 30, [r * 1.2, r * 3.6], [240, 560], { size: [3, 6.5] });
-  dust(fx, x, y, 20, [r * 1.6, r * 3], { size: [14, 26] });
-  fx.shake(300, 0.009);
-  const spikes = Array.from({ length: 14 }, (_, i) => {
-    const ang = (i * TAU) / 14 + hash(i * 5 + 2) * 0.3,
-      d = r * (0.35 + hash(i + 4) * 0.6);
-    return {
-      x: x + Math.cos(ang) * d,
-      y: y + Math.sin(ang) * d * SQ,
-      h: 30 + hash(i * 3 + 1) * 30,
-      w: 10 + hash(i * 7 + 1) * 7,
-      delay: (d / r) * 0.22,
-    };
-  });
-  // Boulders thrown high off the heave (High and Medium).
-  if (fx.lavish)
-    rocks(fx, x, y - 10, 10, [r * 0.4, r * 1.4], [560, 860], { size: [5, 9] });
-  const outer = Array.from({ length: 10 }, (_, i) => {
-    const ang = (i * TAU) / 10 + 0.3 + hash(i * 9 + 4) * 0.25,
-      d = r * (1.05 + hash(i + 11) * 0.2);
-    return {
-      x: x + Math.cos(ang) * d,
-      y: y + Math.sin(ang) * d * SQ,
-      h: 24 + hash(i * 5 + 7) * 22,
-      w: 8 + hash(i * 13) * 5,
-      delay: 0.18 + hash(i + 3) * 0.08,
-    };
-  }).sort((p, q) => p.y - q.y);
-  shot(fx.reduced ? 300 : 900, (k) => {
-    const wave = r * ease(Math.min(1, k * 1.8));
-    fx.floorSolid
-      .fillStyle(SOIL, 0.25 * (1 - k))
-      .fillEllipse(x, y, wave * 2, wave * 2 * SQ);
-    fx.floorSolid
-      .lineStyle(18 * (1 - k), DARK, 0.3 * (1 - k))
-      .strokeEllipse(x, y, wave * 2, wave * 2 * SQ);
-    fx.floorSolid
-      .lineStyle(9 * (1 - k), SAND, 0.8 * (1 - k))
-      .strokeEllipse(x, y, wave * 2, wave * 2 * SQ);
-    for (const s of [...spikes].sort((p, q) => p.y - q.y)) {
-      const kk = Math.max(0, Math.min(1, (k - s.delay) / 0.55));
-      if (kk <= 0 || kk >= 1) continue;
-      const up = kk < 0.2 ? ease(kk / 0.2) : 1 - (kk - 0.2) / 0.8,
-        h = s.h * up;
-      fx.solid
-        .fillStyle(0x000000, 0.22)
-        .fillEllipse(s.x, s.y + 2, s.w * 2.4, s.w);
-      fx.solid
-        .fillStyle(ROCK[1], 1)
-        .fillTriangle(
-          s.x - s.w,
-          s.y,
-          s.x + s.w,
-          s.y,
-          s.x + s.w * 0.15,
-          s.y - h,
-        );
-      fx.solid
-        .fillStyle(ROCK[2], 1)
-        .fillTriangle(
-          s.x - s.w,
-          s.y,
-          s.x + s.w * 0.15,
-          s.y - h,
-          s.x - s.w * 0.1,
-          s.y,
-        );
-    }
-    fx.soft(x, y - 20, r * 0.7 * (1 - k * 0.5), DUST, 0.5 * (1 - k));
-    if (k < 0.12) fx.glow(x, y - 16, r * 0.5, 0xfff1d6, 0.7 * (1 - k / 0.12));
-    if (!fx.lavish) return;
-    // Cracks race out past the blast, and a second ring of spires heaves
-    // up beyond the first, a beat later.
-    fissures(fx, x, y, 9, r * 1.5, k * 2, 1 - k, 73);
-    if (k > 0.12) {
-      const kk = (k - 0.12) / 0.88;
-      fx.shockwave(
-        x,
-        y,
-        r * (0.9 + 0.7 * ease(kk)),
-        kk,
-        SAND,
-        8,
-        0.82,
-        true,
-        0.12,
-      );
-    }
-    for (const s of outer) {
-      const kk = Math.max(0, Math.min(1, (k - s.delay) / 0.6));
-      if (kk <= 0 || kk >= 1) continue;
-      spire(
-        fx,
-        s.x,
-        s.y,
-        s.h,
-        s.w,
-        kk < 0.2 ? ease(kk / 0.2) : 1 - (kk - 0.2) / 0.8,
-      );
-    }
-    // A column of dust rising off the heave.
-    if (k < 0.7)
-      fx.soft(x, y - 50 - k * 70, r * 0.45, DUST, 0.35 * (1 - k / 0.7), 1.5);
   });
 }
 
@@ -852,20 +478,16 @@ export const earthKit: FxKit = {
   projectile: { "bush-boomerang": boomerang },
   cast: {
     "rump-bump": rumpBump,
-    "burrow-rush": (scene, a, x, y, angle, color, shot) =>
-      burrowCharge(scene, a, x, y, angle, color, shot, false),
+    "burrow-rush": burrowCharge,
     "bush-boomerang": boomerangThrow,
     "grudge-thump": grudgeThump,
-    landslide: (scene, a, x, y, angle, color, shot) => {
-      burrowCharge(scene, a, x, y, angle, color, shot, true);
-      landslideDigIn(scene, x, y, angle, shot);
-    },
+    landslide: landslideRuns,
     "mountain-wake": mountainRises,
   },
   windup: { landslide: landslideWindup },
   impact: {
     "burrow-rush": rushContact,
-    landslide: landslideEruption,
+    landslide: landslideBreaks,
     "bush-boomerang": pebbleImpact,
   },
   hit: { earth: earthHit },

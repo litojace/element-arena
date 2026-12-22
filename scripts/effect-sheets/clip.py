@@ -8,7 +8,7 @@ Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
 scripts/skill-sfx/play-match.spec.ts). --slow then plays a pair at a third of the
 speed, closer and without sound (once for each time it is given). A part may
-name one film only: it plays as the newer one, under AFTER. "@20-45" at the
+name one film only: it plays as the newer one, alone across the whole page. "@20-45" at the
 end plays those frames alone, for one moment of a long film.
 """
 import argparse, json, subprocess, tempfile
@@ -17,6 +17,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 FPS = 30
 PANEL = (844, 700)  # one side, in the film's own pixels (a phone at 2x)
+GAP = 8  # between the two sides
+ALONE = (PANEL[0] * 2, PANEL[1])  # a film with nothing to stand beside
 BAR = 56
 SLOW = 3
 INK, CREAM, GOLD = (24, 18, 16), (255, 246, 226), (255, 194, 61)
@@ -29,32 +31,36 @@ def font(size):
     return ImageFont.load_default()
 
 
-def panel(film, i, zoom, shift):
+def panel(film, i, zoom, shift, size=PANEL):
     """Frame i of a film, cropped round its fighter and scaled by zoom."""
     frames = sorted((film / "frames").glob("*.png"))
     i = min(i, len(frames) - 1)
     im = Image.open(frames[i]).convert("RGB")
     at = json.loads((film / "places.json").read_text())[i]
-    w, h = PANEL[0] / zoom, PANEL[1] / zoom
+    w, h = size[0] / zoom, size[1] / zoom
     x = at["x"] * 2 + shift[0] - w / 2
     y = at["y"] * 2 + shift[1] - h * 0.6
     x = max(0, min(im.width - w, x))
     y = max(0, min(im.height - h, y))
     box = tuple(round(v) for v in (x, y, x + w, y + h))
     out = im.crop(box)
-    return out if zoom == 1 else out.resize(PANEL, Image.LANCZOS)
+    return out if zoom == 1 else out.resize(size, Image.LANCZOS)
 
 
 def write(out_dir, n, films, i, title, zoom, shift):
-    page = Image.new("RGB", (PANEL[0] * 2 + 8, PANEL[1] + BAR), INK)
+    page = Image.new("RGB", (PANEL[0] * 2 + GAP, PANEL[1] + BAR), INK)
     draw = ImageDraw.Draw(page)
-    for side, (film, word) in enumerate(zip(films, ("BEFORE", "AFTER"))):
-        x = side * (PANEL[0] + 8)
-        if film is None:
-            continue
-        page.paste(panel(film, i, zoom, shift), (x, BAR))
-        draw.text((x + 16, 12), word, font=font(28), fill=(CREAM, GOLD)[side])
-        draw.text((x + PANEL[0] - 16, 16), title, font=font(22), fill=CREAM, anchor="ra")
+    before, after = films
+    sides = [(after, "AFTER", GOLD, GAP // 2, ALONE)]
+    if before:
+        sides = [
+            (before, "BEFORE", CREAM, 0, PANEL),
+            (after, "AFTER", GOLD, PANEL[0] + GAP, PANEL),
+        ]
+    for film, word, colour, x, size in sides:
+        page.paste(panel(film, i, zoom, shift, size), (x, BAR))
+        draw.text((x + 16, 12), word, font=font(28), fill=colour)
+        draw.text((x + size[0] - 16, 16), title, font=font(22), fill=CREAM, anchor="ra")
     page.save(out_dir / f"{n:05d}.png", compress_level=1)
 
 

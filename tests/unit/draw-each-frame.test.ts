@@ -42,14 +42,19 @@ it("draws on every frame, the one its tween starts on included", () => {
   expect(done).toHaveBeenCalledTimes(1);
 });
 
-it("draws once a frame when it begins inside another tween", () => {
+/** Phaser's own tween manager, and a scene with nothing else in it. */
+function managedScene() {
   const tweens = new TweenManager({
-      sys: { events: { once: () => undefined, on: () => undefined } },
-    }),
-    scene = { tweens } as any,
+    sys: { events: { once: () => undefined, on: () => undefined } },
+  });
+  tweens.getDelta = () => 20;
+  return { tweens, scene: { tweens } as any };
+}
+
+it("draws once a frame when it begins inside another tween", () => {
+  const { tweens, scene } = managedScene(),
     after = vi.fn(),
     drawn: number[] = [];
-  tweens.getDelta = () => 20;
   // Ends on its third frame, and leaves something behind that fades.
   drawEachFrame(
     scene,
@@ -63,4 +68,17 @@ it("draws once a frame when it begins inside another tween", () => {
     drawn.push(after.mock.calls.length);
   }
   expect(drawn).toEqual([0, 0, 1, 1, 1, 1, 0]);
+});
+
+it("draws at once when it begins between two frames, as the server's events do", () => {
+  const { tweens, scene } = managedScene(),
+    draw = vi.fn();
+  // Phaser counts a frame up as its step ends: between two steps the count
+  // is the next one's, so it can't say whether this frame was drawn yet.
+  scene.game = { loop: { frame: 1 } };
+  drawEachFrame(scene, 60, draw);
+  expect(draw).toHaveBeenCalledTimes(1);
+  // The engine has wiped its layers: the next step draws it again.
+  tweens.step();
+  expect(draw).toHaveBeenCalledTimes(2);
 });

@@ -21,26 +21,23 @@ import { psychicKit } from "./skill-fx-psychic";
 import { earthKit } from "./skill-fx-earth";
 import { shadowKit } from "./skill-fx-shadow";
 import { natureKit } from "./skill-fx-nature";
-import { withUltimates } from "./skill-fx-ultimates";
 import { withSignatures } from "./skill-fx-signatures";
 import { revolutionKit } from "./skill-fx-revolution";
 import { moveHits, skillFxKit } from "./skill-fx";
 /** The drawings by element, for the moves not redrawn yet (skill-fx/). */
 export const elementKit = withSignatures(
-  withUltimates(
-    mergeKits([
-      electricKit,
-      fireKit,
-      waterKit,
-      auraKit,
-      lightKit,
-      psychicKit,
-      earthKit,
-      shadowKit,
-      natureKit,
-      revolutionKit,
-    ]),
-  ),
+  mergeKits([
+    electricKit,
+    fireKit,
+    waterKit,
+    auraKit,
+    lightKit,
+    psychicKit,
+    earthKit,
+    shadowKit,
+    natureKit,
+    revolutionKit,
+  ]),
 );
 /** New-style effects by move; anything not listed keeps its classic drawing. */
 const KIT = mergeKits([elementKit, skillFxKit]);

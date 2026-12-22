@@ -35,7 +35,7 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
   };
 
   it("breaks the floor to Aftershock's edge and not past it", () => {
-    const { graphics, widths, strengths, lines } = stage(),
+    const { graphics, widths, rings, lines } = stage(),
       a = move("aftershock"),
       zone = {
         id: 7,
@@ -50,7 +50,7 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
     expect(widths).toContain(a.radius * 2);
     // Its last beat hurts as it ends: its edge (its ink, then
     // its line, each time) is as strong then as before.
-    expect(strengths.slice(-2)).toEqual(strengths.slice(0, 2));
+    expect(rings.slice(-2)).toEqual(rings.slice(0, 2));
     const far = lines.map(([x1, y1, x2, y2]) =>
       Math.max(away({ x: x1, y: y1 }), away({ x: x2, y: y2 })),
     );
