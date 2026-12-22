@@ -16,7 +16,6 @@ import { playRecipe } from "./sfx";
 import { cueSong, type CuedSong } from "./music/song-cue";
 import {
   CUE_SOUNDS,
-  LAUNCH_SOUNDS,
   SoundLibrary,
   SOUND_FILES,
   type SoundId,
@@ -117,10 +116,10 @@ export class AudioManager {
   private recording?: AudioBufferSourceNode;
   /** The recordings, fetched and decoded as they are about to play. */
   tracks = new MusicLibrary();
-  /** The recorded sound effects (the story's), decoded at launch. */
+  /** The recorded sound effects (the story's), as screens ask for them. */
   sounds = new SoundLibrary();
-  /** The recorded sounds asked for so far: launch's, and each comic's. */
-  private readonly wantedSounds = new Set<SoundId>(LAUNCH_SOUNDS);
+  /** Those asked for so far (prepareSounds). */
+  private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -159,41 +158,35 @@ export class AudioManager {
    */
   private warm() {
     const ctx = this.context;
-    if (this.music <= 0) {
-      if (ctx) void this.warmSounds(ctx);
-      return;
-    }
+    if (this.music <= 0) return;
     if (!ctx) {
       for (const theme of WARM_ORDER)
         void this.tracks.fetch(theme).catch(() => {});
       return;
     }
-    // The recorded sounds come after the Lobby's song, before the others:
-    // one decode at a time (iOS's WebKit has crashed decoding several at
-    // once, music-files.ts).
-    void this.tracks
-      .load(ctx, "lobby")
-      .then(() => this.warmSounds(ctx))
-      .then(() => {
-        // (A Lobby's song that failed is asked for again by begin.)
-        for (const theme of WARM_ORDER)
-          if (theme !== "lobby") void this.tracks.load(ctx, theme);
-      });
-  }
-  /** Fetch and decode the wanted recorded sounds (once), unless the effects are off. */
-  private warmSounds(ctx: AudioContext) {
-    return this.effects > 0
-      ? this.sounds.load(ctx, this.wantedSounds)
-      : Promise.resolve();
+    void this.tracks.load(ctx, "lobby").then(() => {
+      // (A Lobby's song that failed is asked for again by begin.)
+      for (const theme of WARM_ORDER)
+        if (theme !== "lobby") void this.tracks.load(ctx, theme);
+    });
   }
   /**
-   * Fetch and decode the recordings a comic is about to play: done when they
-   * are (or aren't coming). Without an audio context yet, or with the effects
-   * off, they come once there is one, or once the effects are up.
+   * Fetch and decode the recorded sounds a screen is about to play, before
+   * it shows; resolves once each is decoded or isn't coming. With the
+   * effects off, or no audio context yet, they load when that changes.
    */
-  prepareSounds(ids: Iterable<SoundId>): Promise<void> {
+  prepareSounds(ids: readonly SoundId[]) {
     for (const id of ids) this.wantedSounds.add(id);
-    return this.context ? this.warmSounds(this.context) : Promise.resolve();
+    return this.loadSounds(ids);
+  }
+  /** Those sounds are decoded, or not coming (nothing to wait for). */
+  soundsPrepared(ids: readonly SoundId[]) {
+    return this.effects <= 0 || !this.context || this.sounds.settled(ids);
+  }
+  private loadSounds(ids: Iterable<SoundId> = this.wantedSounds) {
+    return this.context && this.effects > 0
+      ? this.sounds.load(this.context, [...ids])
+      : Promise.resolve();
   }
   /** The themes whose recordings are decoded (for the visual tests). */
   decoded() {
@@ -531,6 +524,7 @@ export class AudioManager {
       const data = this.noise.getChannelData(0);
       for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
       this.begin();
+      void this.loadSounds();
     }
     this.updateMusicGain();
   }
@@ -731,7 +725,7 @@ export class AudioManager {
         this.resumeMusic();
       }
     } else {
-      if (value > 0 && this.context) void this.warmSounds(this.context);
+      void this.loadSounds();
       if (this.sfxBus && this.context)
         this.sfxBus.gain.setTargetAtTime(
           value * SFX_GAIN,

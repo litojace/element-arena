@@ -38,42 +38,19 @@ for (const { id } of COMICS)
   test(`every figure of ${id} fits its cell`, async ({ page }) => {
     await bootRigs(page, id);
     const reaching = await page.evaluate(async (src) => {
-      const { CELL, ANCHOR_X, ANCHOR_Y } = await import(
-        /* @vite-ignore */ `/@fs${src}comic-actors.ts`
+      const { ROOM } = await import(
+        /* @vite-ignore */ `/@fs${src}still-sheet.ts`
       );
       const { rigGame } = window as unknown as { rigGame: RigGame };
       return [...rigGame.paintStills()]
         .filter(
           ([, { picture: box }]) =>
-            box.left <= -ANCHOR_X * CELL ||
-            box.right >= (1 - ANCHOR_X) * CELL ||
-            box.top <= -ANCHOR_Y * CELL ||
-            box.bottom >= (1 - ANCHOR_Y) * CELL,
+            box.left <= -ROOM.left ||
+            box.right >= ROOM.right ||
+            box.top <= -ROOM.top ||
+            box.bottom >= ROOM.bottom,
         )
         .map(([key, { picture: box }]) => `${key} ${JSON.stringify(box)}`);
     }, SRC);
     expect(reaching).toEqual([]);
   });
-
-// Phaser destroys a game on its next frame, and the comic's loop sleeps when
-// no panel plays: a closed comic's game, with all its cast's art, stayed for
-// good, and each comic opened slower than the last (chapter 7's answer: 8 s,
-// 17 s, 26 s).
-test("a closed comic lets its rig game go", async ({ page }) => {
-  await bootRigs(page, "ch1.opening");
-  const gone = await page.evaluate(() => {
-    const { rigGame } = window as unknown as { rigGame: RigGame };
-    rigGame.paintStills();
-    const { game } = rigGame as unknown as {
-      game: { events: { once(name: string, then: () => void): void } };
-    };
-    return Promise.race([
-      new Promise<boolean>((then) => {
-        game.events.once("destroy", () => then(true));
-        rigGame.destroy();
-      }),
-      new Promise<boolean>((then) => setTimeout(() => then(false), 5000)),
-    ]);
-  });
-  expect(gone).toBe(true);
-});

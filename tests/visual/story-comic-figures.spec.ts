@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { previously } from "../../apps/client/src/story/comic/previously";
+import { MAX_SHEET_PIXELS } from "../../apps/client/src/story/comic/still-sheet";
 import { openComic } from "./comic-reading";
 
 // The figures of a panel that plays, on a phone: smooth outlines (LEAD,
@@ -125,6 +126,39 @@ for (const [name, comic, before] of [
     for (const still of await stills.all()) await expect(still).toBeVisible();
     await context.close();
   });
+
+// A canvas past 4096 × 4096 px draws nothing on an iPhone with an older iOS:
+// the chapter's biggest cast (nine poses) would open with nobody in it.
+const biggestCanvas = () => {
+  let biggest = 0;
+  const draw = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (
+    this: CanvasRenderingContext2D,
+    ...a: any[]
+  ) {
+    biggest = Math.max(biggest, this.canvas.width * this.canvas.height);
+    return (draw as (...a: any[]) => void).apply(this, a);
+  } as typeof draw;
+  Object.assign(window, { __biggestCanvas: () => biggest });
+};
+test("no canvas a comic paints is bigger than an iPhone's may be", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    "ch1.goodWhile",
+    "en",
+    { width: 667, height: 375, phone: true },
+    { before: biggestCanvas },
+  );
+  const biggest = await page.evaluate(() =>
+    (window as unknown as { __biggestCanvas(): number }).__biggestCanvas(),
+  );
+  // Its poses were painted at a phone's sharpness, or nothing was measured.
+  expect(biggest).toBeGreaterThan(8_000_000);
+  expect(biggest).toBeLessThanOrEqual(MAX_SHEET_PIXELS);
+  await context.close();
+});
 
 // Cragmuff stood in a soft dark glow, like a cut-out sticker (LEAD, 22 Dec):
 // the raid's own soft edge. In a comic its edge is a pen line: from clear to

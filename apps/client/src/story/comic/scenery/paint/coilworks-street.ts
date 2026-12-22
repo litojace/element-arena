@@ -26,7 +26,7 @@ import {
   underfoot,
 } from "./coilworks-form";
 import { laundryBasket } from "./coilworks-basket";
-import { layer, leftPiece, piece } from "./coilworks-frame";
+import { layer, leftPiece } from "./coilworks-frame";
 import { accent, house, streetLamp, type House } from "./coilworks-houses";
 import { sock } from "./coilworks-sock";
 import { insulators, onWire, pole, wire } from "./coilworks-machines";
@@ -505,7 +505,6 @@ export const COILWORKS_STREET_SET = {
     "coilworks-street": layer(mid),
     "coilworks-rooftops": layer(rooftops),
     "coilworks-basket": leftPiece(430, 300, laundryBasket),
-    "coilworks-sock": piece(90, 100, (c) => sock(c, 30, 8, 80, COIL.west)),
   },
   soft: { "coilworks-street-soft": { from: "coilworks-street", blur: 9 } },
 } satisfies ScenerySet;

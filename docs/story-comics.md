@@ -166,7 +166,7 @@ lantern hangs on a post).
 edge shows in the next figure's picture. Check all of a guest's poses, tilted
 too (`tests/visual/story-comic-rig-game.spec.ts`). A sheet holds eight because
 an iPhone's canvas stops at 4096 × 4096: one sheet for a long comic draws
-nothing there (`comic-actors.ts`, `SHEET`).
+nothing there (`still-sheet.ts`, `splitSheets`).
 
 **A champion loads only the sides its panels show** (`cast/champion.ts`,
 `facingAssets`), from the comic's own data. Nothing to list by hand.
@@ -212,6 +212,9 @@ cues: [
   { at: 600, cue: "mm", semitones: 5, cutAfter: 300 },
 ];
 ```
+
+A comic's recordings load when it opens, all its panels' cues name and no
+others (`comicRecordings`): nothing to list by hand.
 
 ## Someone in the scenery
 

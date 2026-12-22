@@ -1,15 +1,17 @@
 /**
- * The sea of cloud Dozy Heights floats on, as the trail shows it (owner, 22
- * Dec: "đỡ bị thành từng cục rời rạc"): banks that run the whole width
- * unbroken, each one swelling surface of cotton billows lit by the low sun,
- * each foot melting into mist the next bank rises from. Never a cloud on
- * its own with a dark gap round it.
+ * Dozy Heights' cloud, in the comics and on the trail alike. The sea the town
+ * floats on is banks that run the whole width unbroken (owner, 22 Dec: "đỡ bị
+ * thành từng cục rời rạc"), each one swelling surface of cotton billows lit
+ * by the low sun, each foot melting into mist the next bank rises from: never
+ * a heap with a dark gap round it. `cotton` and `wisp` are the same cloud
+ * where something stands in it or floats over it.
  */
 import {
   blob,
   clamp01,
   css,
   fbm,
+  hash01,
   mix,
   rng,
   texture,
@@ -34,6 +36,14 @@ export interface CloudBank {
   /** 0 at the horizon, 1 at our feet. */
   near: number;
   seed: number;
+  /** How uneven its crest is, 0..1: seen large, an even one is a string of beads. */
+  loose?: number;
+  /**
+   * A heap round `x` instead of a run: how far it reaches to each side, and
+   * how high. `thins`: its ends melt into the air (a long low one, whose end
+   * would else be a wall of cloud).
+   */
+  heap?: { x: number; half: number; high: number; thins?: boolean };
 }
 
 interface Billow {
@@ -53,10 +63,23 @@ const smooth = (t: number) => {
 };
 
 /** Where a bank's foot is at `x`, and how high it swells there. */
-export function bankAt({ y, wander, s, seed }: CloudBank, x: number) {
+export function bankAt({ y, wander, s, seed, heap }: CloudBank, x: number) {
   const swell = smooth((fbm(x / (s * 9), 0.5, seed, 3) - 0.3) / 0.42);
+  const foot = y + (fbm(x / (s * 16), 7.5, seed + 3, 2) - 0.5) * 2 * wander;
+  if (heap) {
+    const out = clamp01(Math.abs(x - heap.x) / heap.half);
+    // A heap is domed; a long low one is level, and slopes off at its ends.
+    const dome = 0.8 * clamp01((heap.high / heap.half) * 1.8);
+    const uneven =
+      0.35 + 1.3 * smooth((fbm(x / (s * 4), 3.5, seed + 5, 2) - 0.25) / 0.5);
+    return {
+      foot,
+      rise:
+        s * 0.3 + heap.high * Math.cos((out * Math.PI) / 2) ** dome * uneven,
+    };
+  }
   return {
-    foot: y + (fbm(x / (s * 16), 7.5, seed + 3, 2) - 0.5) * 2 * wander,
+    foot,
     // Never flat: the lowest stretch is still a billow high.
     rise: s * (0.9 + 1.7 * swell),
   };
@@ -64,17 +87,20 @@ export function bankAt({ y, wander, s, seed }: CloudBank, x: number) {
 
 /** The bank's billows from `x0` to `x1`, so close that none stands alone. */
 export function billowsOf(bank: CloudBank, x0: number, x1: number): Billow[] {
-  const { s, seed } = bank;
+  const { s, seed, loose = 0 } = bank;
   const out: Billow[] = [];
-  const from = Math.floor(x0 / (s * 0.5)) - 3,
-    to = Math.ceil(x1 / (s * 0.5)) + 3;
+  const past = bank.heap ? 0 : 3; // a run goes on past the picture
+  const from = Math.floor(x0 / (s * 0.5)) - past,
+    to = Math.ceil(x1 / (s * 0.5)) + past;
   for (let i = from; i <= to; i++) {
     const r = rng(seed * 131 + i * 7 + 1e6);
     const x = (i + (r() - 0.5) * 0.7) * s * 0.5;
+    if (bank.heap && Math.abs(x - bank.heap.x) > bank.heap.half) continue;
     const { foot, rise } = bankAt(bank, x);
     // Mostly middling billows, now and then a great one.
-    const crown = s * (0.34 + 0.62 * r() ** 2);
-    let y = foot - rise + crown;
+    const crown =
+      s * (0.34 + 0.62 * r() ** 2) * (1 + loose * 0.7 * hash01(seed + i * 3));
+    let y = foot - rise + crown + loose * s * (hash01(seed + i * 5 + 1) - 0.4);
     const add = (dx: number, at: number, size: number) =>
       out.push({ x: x + dx, y: at, r: size, z: (at - foot + rise) * 0.55 });
     add(0, y, crown);
@@ -105,7 +131,7 @@ export function cloudBank(
   x0: number,
   x1: number,
 ) {
-  const { s, near, seed, y, wander } = bank;
+  const { s, near, seed, y, wander, heap } = bank;
   const billows = billowsOf(bank, x0, x1);
   // Each billow in every column it reaches, so a texel asks only a few.
   const wide = s;
@@ -125,7 +151,7 @@ export function cloudBank(
     mist = mix(shade, body, 0.55);
   // Low sun: from its side, a little up and a little toward us.
   const [lx, ly, lz] = [light.side * 0.66, -0.62, 0.42];
-  const top = y - wander - s * 3.2;
+  const top = y - wander - s * 3.2 - (heap?.high ?? 0);
   const bottom = y + wander + s * 1.6;
   texture(c, x0, top, x1 - x0, bottom - top, CELL, (px, py) => {
     let sum = 0,
@@ -158,12 +184,14 @@ export function cloudBank(
     let col = mix(shade, body, smooth(light01 / 0.55));
     col = mix(col, sunny, smooth((light01 - 0.5) / 0.48) * 0.92);
     col = mix(col, mist, smooth(below * 1.25) * 0.9);
-    return [...col, 255 * cover * (1 - smooth((below - 0.55) / 0.45))] as [
-      number,
-      number,
-      number,
-      number,
-    ];
+    // A run's foot melts late, over the next bank; a heap's at once: it
+    // lies in the air, on nothing.
+    const [melts, over] = heap ? [0.05, 0.75] : [0.55, 0.45];
+    const end = heap?.thins
+      ? 1 - smooth((Math.abs(px - heap.x) / heap.half - 0.7) / 0.36)
+      : 1;
+    const solid = cover * end * (1 - smooth((below - melts) / over));
+    return [...col, 255 * solid] as [number, number, number, number];
   });
 }
 
@@ -208,11 +236,76 @@ export const frontBank = (y: number): CloudBank => ({
   seed: 1723,
 });
 
+/**
+ * One heap of cloud on a foot at `cy`, about `3 * s` wide and `s` tall: round
+ * the foot of what stands in the sea, or alone in the sky. `near` as a bank's.
+ */
+export function cotton(
+  c: Ctx,
+  cx: number,
+  cy: number,
+  s: number,
+  seed: number,
+  light: CloudLight,
+  near = 0.5,
+) {
+  const half = s * 1.45;
+  const billow = s * 0.42;
+  cloudBank(
+    c,
+    {
+      y: cy - billow * 0.4,
+      wander: 0,
+      s: billow,
+      near,
+      seed,
+      loose: 1,
+      heap: { x: cx, half, high: s * 0.8 },
+    },
+    light,
+    cx - half - billow * 2,
+    cx + half + billow * 2,
+  );
+}
+
+/** One long low run of cloud, `w` wide, that a stone's hanging foot sinks in. */
+export function wisp(
+  c: Ctx,
+  cx: number,
+  cy: number,
+  w: number,
+  seed: number,
+  light: CloudLight,
+) {
+  const s = 22;
+  const half = w * 0.56;
+  cloudBank(
+    c,
+    {
+      y: cy + 4,
+      wander: 12,
+      s,
+      near: 0.5,
+      seed,
+      loose: 1,
+      heap: { x: cx, half, high: 46, thins: true },
+    },
+    light,
+    cx - half - s * 2,
+    cx + half + s * 2,
+  );
+}
+
 /** The whole sea across `w`, from the horizon at `hy` to `bottom`. */
 export function cloudSeaOf(
   c: Ctx,
   light: CloudLight,
-  { hy, bottom, w }: { hy: number; bottom: number; w: number },
+  {
+    hy,
+    bottom,
+    w,
+    loose = 0,
+  }: { hy: number; bottom: number; w: number; loose?: number },
 ) {
   const g = c.createLinearGradient(0, hy - 6, 0, bottom);
   const lie = (deep: number) =>
@@ -222,7 +315,8 @@ export function cloudSeaOf(
   g.addColorStop(1, css(lie(0.85)));
   c.fillStyle = g;
   c.fillRect(0, hy - 6, w, bottom - hy + 6);
-  for (const bank of banksOf(hy, bottom)) {
+  for (const row of banksOf(hy, bottom)) {
+    const bank = { ...row, loose };
     cloudBank(c, bank, light, 0, w);
     veils(c, bank, light, w);
   }

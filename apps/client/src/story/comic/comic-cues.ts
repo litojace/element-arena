@@ -28,25 +28,38 @@ export function panelCues(panel: ComicPanel): PanelCue[] {
   return out.sort((a, b) => a[0] - b[0]);
 }
 
-/** Every recording a comic plays, once each. */
-export const recordingsOf = (comic: Comic): ReadonlySet<SoundId> =>
-  new Set(
-    comic.pages.flatMap((page) =>
-      page.panels.flatMap((panel) =>
-        panelCues(panel).map(([, cue]) => COMIC_CUES[cue].recording),
-      ),
-    ),
-  );
+/** The recordings a comic plays, each once: all it needs, and only those. */
+export function comicRecordings(comic: Comic): SoundId[] {
+  const cues = comic.pages.flatMap((page) => page.panels.flatMap(panelCues));
+  return [...new Set(cues.map(([, cue]) => COMIC_CUES[cue].recording))];
+}
 
-/** Once its cast is painted, a comic waits this long at most, ms, for its
- *  last recordings: a cue whose file is late plays its recipe. */
-const RECORDINGS_WAIT = 3000;
-/** Done when `loading` is, or after RECORDINGS_WAIT. */
-export const recordingsOrRecipes = (loading: Promise<void> | undefined) =>
-  Promise.race([
-    loading,
-    new Promise<void>((resolve) => setTimeout(resolve, RECORDINGS_WAIT)),
-  ]);
+/** Once a comic's pictures are in, longest it still waits for its recordings
+ *  (ms); after it, their recipes play until they are in. */
+export const SOUND_WAIT_MS = 3000;
+
+/**
+ * Open a comic's pictures (`stage`) with its recordings loading alongside,
+ * so its first sound is neither late nor missing: it shows once both are
+ * in. The sounds are asked for first and are far the smaller, so on a slow
+ * network they have all the time the pictures take, and SOUND_WAIT_MS more.
+ */
+export async function withRecordings<T>(
+  comic: Comic,
+  audio: ComicAudio | undefined,
+  stage: () => Promise<T>,
+): Promise<T> {
+  const sounds = audio?.prepareSounds(comicRecordings(comic));
+  const opened = await stage();
+  if (!sounds) return opened;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const longest = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, SOUND_WAIT_MS);
+  });
+  await Promise.race([sounds, longest]);
+  clearTimeout(timer);
+  return opened;
+}
 
 export class ComicCues {
   private timers: ReturnType<typeof setTimeout>[] = [];

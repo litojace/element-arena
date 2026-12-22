@@ -20,7 +20,7 @@ import type { Comic } from "./comic-types";
 import { buildPanel } from "./comic-panel";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import { motionEnds, panelMs } from "./comic-timing";
-import { ComicCues, recordingsOf, recordingsOrRecipes } from "./comic-cues";
+import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicMusic } from "./comic-music";
 import type { ComicAudio } from "./comic-sounds";
 import {
@@ -93,17 +93,16 @@ function buildLayer(comic: Comic, stage: ComicStage) {
 
 /**
  * Open a comic and resolve once it is read or skipped. The cast is painted
- * and the comic's recordings load first (comic-stage.ts, comic-cues.ts); the
- * screen shows once they are ready.
+ * first (comic-stage.ts); the screen shows once it is.
  */
 export async function openComic(
   comic: Comic,
   you: ComicYou,
   audio?: ComicAudio,
 ): Promise<ComicResult> {
-  const recordings = audio?.prepareSounds(recordingsOf(comic));
-  const stage = await ComicStage.open(comic, you);
-  await recordingsOrRecipes(recordings);
+  const stage = await withRecordings(comic, audio, () =>
+    ComicStage.open(comic, you),
+  );
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
   const { layer, pages } = buildLayer(comic, stage);
