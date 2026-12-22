@@ -33,3 +33,16 @@ laid out again from the same captures with `claude/app-store-road` 48043a9b6:
 the road starts further up behind the sign. The other 38 files are unchanged.
 The road's other hidden ends (iPhone 1 behind "Danger zone", iPhone 7 behind
 the bubble and behind the heart) were checked in the pictures and do not show.
+
+## The set for 1.1: `app-store-screenshots-1.1.zip`
+
+#1563 merged unchanged (f4e3d67a, in main 195e8855a), so 1.1 takes
+`grown-controls`. The zip holds its 20 files, byte for byte, as
+`iphone/01-raid.jpg` to `iphone/10-roulette.jpg` and `ipad/01-raid.jpg` to
+`ipad/10-roulette.jpg`: upload each folder in that order.
+sha256 214613db29d170ef81b10752e81b9b6a52e3353fdda607035b7bc69b3e114061
+
+Checked against main 195e8855a: ten screens taken again (iPhone 2, 3, 6, 8, 10;
+iPad 1, 3, 6, 8, 10) show the same game. They differ only in the moment caught
+(effects, idle motion, which player the raid boss breathes at, the capture
+mouse resting on another roster card, the connection dot's color).
