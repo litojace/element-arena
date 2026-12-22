@@ -19,7 +19,7 @@ export const CHAPTER_7_YARD: Comic = {
         {
           backdrop: "magnet-yard",
           width: 1,
-          ms: 5400,
+          ms: 3800,
           cues: [
             { at: 500, cue: "whoosh", volume: 0.7 },
             { at: 1200, cue: "clang" },
@@ -75,30 +75,22 @@ export const CHAPTER_7_YARD: Comic = {
               top: 8,
               at: 1900,
             },
-            {
-              who: "coilemur",
-              line: "story.ch7.yard.likeIt",
-              left: 10,
-              right: 58,
-              top: 29,
-              at: 4100,
-            },
           ],
         },
       ],
     },
     {
-      // Its answer.
+      // The question, and its answer.
       id: "shush",
       panels: [
         {
           backdrop: "magnet-yard",
           width: 1,
-          ms: 2000,
+          ms: 3400,
           camera: {
             from: { x: -14, y: 4, zoom: 1.5 },
             to: { x: -15, y: 4, zoom: 1.54 },
-            ms: 2000,
+            ms: 3400,
           },
           actors: [
             {
@@ -111,18 +103,27 @@ export const CHAPTER_7_YARD: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "left",
-              mood: "happy",
+              mood: "normal",
+              moods: [{ at: 1900, mood: "happy" }],
               spot: { x: 64, bottom: 14, height: 30 },
             },
           ],
           bubbles: [
             {
+              who: "coilemur",
+              line: "story.ch7.yard.likeIt",
+              left: 12,
+              right: 52,
+              top: 8,
+              at: 500,
+            },
+            {
               who: "voltkit",
               line: "story.ch7.yard.shush",
-              left: 50,
+              left: 54,
               right: 6,
-              top: 10,
-              at: 500,
+              top: 14,
+              at: 2000,
             },
           ],
         },

@@ -3,7 +3,7 @@
  * road out to the hills, and the stair that goes down to it.
  */
 import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
-import { bloom, hex, ink, mix, type Ctx } from "./brush";
+import { bloom, css, hex, ink, mix, type Ctx } from "./brush";
 import { plate, slab, stormShade, underfoot } from "./coilworks-form";
 import { copperBarrier, hazardBand } from "./coilworks-machines";
 import { COIL, type StormLight } from "./coilworks-palette";
@@ -35,9 +35,24 @@ function dawnBanks(c: Ctx) {
     cloudBank(c, { y, wander: 20, s, near, seed }, DAWN_CLOUD, 0, W);
 }
 
+/**
+ * Day comes up the sky behind the words at the panel's top: ink reads on it
+ * (tests/visual/story-captions.spec.ts), and the night is over.
+ */
+function firstLight(c: Ctx) {
+  const g = c.createLinearGradient(0, 0, 0, HY);
+  g.addColorStop(0, css(hex("#cdbfe6"), 0.78));
+  g.addColorStop(0.45, css(hex("#f0cbd4"), 0.72));
+  g.addColorStop(0.8, css(hex("#ffd9b8"), 0.35));
+  g.addColorStop(1, css(hex("#ffd9b8"), 0));
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, HY);
+}
+
 /** Dawn to the south: the long road they all came by, out to the hills. */
 export function south(c: Ctx) {
   skyDome(c, HY, "dawn");
+  firstLight(c);
   dawnBanks(c);
   southLand(c);
 }

@@ -115,7 +115,7 @@ export const CHAPTER_7_LISTEN: Comic = {
         {
           backdrop: "coilworks-street-close",
           width: 1,
-          ms: 6200,
+          ms: 4600,
           camera: {
             from: { x: 0, y: 4, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.04 },
@@ -134,7 +134,6 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              moods: [{ at: 4600, mood: "normal" }],
               noShadow: true,
               spot: { x: 41, bottom: -9, height: 58 },
             },
@@ -156,13 +155,48 @@ export const CHAPTER_7_LISTEN: Comic = {
               top: 8,
               at: 2700,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // A moment later. Nobody lets go of anybody.
+      id: "no-idea",
+      panels: [
+        {
+          backdrop: "coilworks-street-close",
+          width: 1,
+          ms: 2800,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 3, y: 2, zoom: 1.2 },
+            ms: 2600,
+          },
+          actors: [
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 55, bottom: -9, height: 52 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              noShadow: true,
+              spot: { x: 41, bottom: -9, height: 58 },
+            },
+          ],
+          bubbles: [
             {
               who: "coilemur",
               line: "story.ch7.listen.noIdea",
               left: 3,
-              right: 70,
-              top: 38,
-              at: 4800,
+              right: 56,
+              top: 14,
+              at: 1100,
             },
           ],
         },

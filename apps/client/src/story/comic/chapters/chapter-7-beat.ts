@@ -171,10 +171,10 @@ export const CHAPTER_7_BEAT: Comic = {
               echo: true,
               noShadow: true,
               fall: { at: 2300, ms: 500 },
-              spot: { x: 46, bottom: 37, height: 17 },
+              spot: { x: 41, bottom: 37, height: 17 },
             },
             {
-              who: "coilemur",
+              who: "tidefin",
               pose: "idle",
               facing: "down",
               mood: "focus",
@@ -207,9 +207,9 @@ export const CHAPTER_7_BEAT: Comic = {
             {
               who: "coilemur",
               line: "story.ch7.beat.moreFall",
-              left: 3,
-              right: 54,
-              top: 8,
+              left: 14,
+              right: 48,
+              top: 16,
               at: 3000,
             },
             {

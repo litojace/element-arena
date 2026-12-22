@@ -14,7 +14,7 @@ export const CHAPTER_7_TRAM: Comic = {
   pages: [
     {
       // Its pole snaps onto the wire; its lamps come up under Old Ampere, who
-      // is held to the roof by the crown.
+      // is held by the crown to the iron foot of the pole.
       id: "back-on-the-wire",
       panels: [
         {
@@ -31,7 +31,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "crown-grip",
-              spot: { x: 66.6, bottom: 11.5, height: 13 },
+              spot: { x: 64.6, bottom: 19.2, height: 12 },
               front: true,
             },
           ],
@@ -62,8 +62,7 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               tilt: 180,
-              noShadow: true,
-              spot: { x: 62, bottom: 17, height: 26 },
+              spot: { x: 60, bottom: 22, height: 26 },
             },
           ],
           bubbles: [
@@ -99,7 +98,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "crown-grip",
-              spot: { x: 66.6, bottom: 11.5, height: 13 },
+              spot: { x: 64.6, bottom: 19.2, height: 12 },
               front: true,
             },
           ],
@@ -128,8 +127,7 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               tilt: 180,
-              noShadow: true,
-              spot: { x: 62, bottom: 17, height: 26 },
+              spot: { x: 60, bottom: 22, height: 26 },
             },
           ],
           bubbles: [

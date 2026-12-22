@@ -251,7 +251,7 @@ export const CHAPTER_7_BAND: Comic = {
               pose: "idle",
               facing: "down",
               mood: "happy",
-              spot: { x: 60, bottom: 20, height: 52 },
+              spot: { x: 64, bottom: 20, height: 52 },
             },
             {
               who: "spike",
@@ -268,7 +268,7 @@ export const CHAPTER_7_BAND: Comic = {
               who: "spike",
               line: "story.ch7.band.lookHuge",
               left: 3,
-              right: 50,
+              right: 56,
               top: 4,
               at: 600,
             },
