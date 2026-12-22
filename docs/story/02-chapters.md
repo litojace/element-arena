@@ -844,8 +844,10 @@ The chapter has one duel (T1): its partner stage is a pair (T6).
   together, once.
 - **Rise:** seven notes back, and the scale still doesn't finish.
 - **Cliffhanger.** TI rings and hangs. Silence where the next note should
-  be. Then an answer, off. Crackle, who remembers
-  Lumiwick's words: "…Then we go back." Cindrake is already walking. The world map's Spire
+  be. Then, in the dark, the frightened thing that knows how the scale goes
+  finishes it: an answer, off, and brave. The Twins, who share a sky with
+  Lumiwick, ask the player what it told them, and the player looks back down
+  the road. Crackle: "…Then we go back." Cindrake is already walking. The world map's Spire
   flickers, and the Vale's medallion lights in no Keeper's color. What is
   down there is the finale.
 - **Side quests** (sketch): find the tram driver (stuck to the tram);

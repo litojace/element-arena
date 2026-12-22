@@ -95,16 +95,16 @@ Shared by all six, and best built once, before chapter 2:
 Read in `apps/client/src/story/comic/` (`comic-types.ts`,
 `comic-backdrops.ts`, `comic-sounds.ts`) and `animation/controller.ts`.
 
-| #   | Missing                                                                                    | Used by                                                                                                |
-| --- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| C1  | **A Keeper in a panel** (`ComicCast` is a champion or "you")                               | Every chapter's T8, ending and cliffhanger. Chapter 1's closing pages need Cragmuff too                |
-| C2  | **The small residents** (pets in Shop looks) in a panel, and as speakers                   | Every chapter                                                                                          |
-| C3  | **Fawnfare in a panel**                                                                    | The finale. Its rig is on main (`story/fawnfare/`), the comic doesn't draw it                          |
-| C4  | **`sit`**, a champion sitting on the ground                                                | Every chapter's quiet beat (`AnimationState` has none)                                                 |
-| C5  | **Backdrops**: only the Vale and two plain ones exist                                      | Each chapter's build list names its own, three or four each                                            |
-| C6  | **Translated lettering**: `ComicSound.text` is the same in every language                  | Words drawn in the scene: Tidelotl's decrees (ch2), the Twins' board (ch7), **DO!** / **ĐÔ!** (finale) |
-| C7  | **A still from another chapter's comic** as a panel, with a caption                        | The "Previously" panel that opens chapters 2–7 and the finale                                          |
-| C8  | **Sound cues** past the eight on main (hum, sour, breeze, snore, burst, patter, pop, turn) | Each chapter's build list names its own. All need the hunted **mm~**, from chapter 4 on                |
+| #   | Missing                                                                                    | Used by                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| C1  | **A Keeper in a panel** (`ComicCast` is a champion or "you")                               | Every chapter's T8, ending and cliffhanger. Chapter 1's closing pages need Cragmuff too                                      |
+| C2  | **The small residents** (pets in Shop looks) in a panel, and as speakers                   | Every chapter                                                                                                                |
+| C3  | **Fawnfare in a panel**                                                                    | The finale. Its rig is on main (`story/fawnfare/`), the comic doesn't draw it                                                |
+| C4  | **`sit`**, a champion sitting on the ground                                                | Every chapter's quiet beat (`AnimationState` has none)                                                                       |
+| C5  | **Backdrops**: only the Vale and two plain ones exist                                      | Each chapter's build list names its own, three or four each                                                                  |
+| C6  | **Translated lettering**: `ComicSound.text` is the same in every language                  | The Keepers' notes (**DO**/**ĐÔ**, **RE**/**RÊ**, **SOL**/**SON**, **TI**/**SI**) in every chapter; Tidelotl's decrees (ch2) |
+| C7  | **A still from another chapter's comic** as a panel, with a caption                        | The "Previously" panel that opens chapters 2–7 and the finale                                                                |
+| C8  | **Sound cues** past the eight on main (hum, sour, breeze, snore, burst, patter, pop, turn) | Each chapter's build list names its own. All need the hunted **mm~**, from chapter 4 on                                      |
 
 ## Order
 
