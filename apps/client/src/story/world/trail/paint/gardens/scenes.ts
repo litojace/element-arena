@@ -83,8 +83,7 @@ export const GARDENS_SCENES = {
   // The Lantern Workshop, its lanterns out to dry.
   workshop: [
     far("workshop", -182, 12, 1.02, "houses"),
-    far("lanternLine", 181, 8, 1, "lines"),
-    far("lanternLine", 182, 116, 0.95, "lines"),
+    far("lanternLine", 181, 8, 1),
     tree("cherry", -178, 130, 1.05),
     tree("evergreen", 200, 180, 0.95),
     before("shrub", -170),
