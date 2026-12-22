@@ -4,6 +4,7 @@
  * game: it shows the pictures.
  */
 import type { ScenerySet } from "./scene-picture";
+import { SHALLOWS_SET } from "./shallows";
 import { VALE_SET } from "./vale";
 
-export const SCENERY_SETS: readonly ScenerySet[] = [VALE_SET];
+export const SCENERY_SETS: readonly ScenerySet[] = [VALE_SET, SHALLOWS_SET];

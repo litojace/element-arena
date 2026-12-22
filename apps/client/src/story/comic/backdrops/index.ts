@@ -4,14 +4,20 @@
  */
 import type { Backdrop } from "./backdrop";
 import { PLAIN_BACKDROPS } from "./plain";
+import { SHALLOWS_BACKDROPS } from "./shallows";
 import { VALE_BACKDROPS } from "./vale";
 
 /** The files, apart, so a test can see no two use one name. */
-export const BACKDROP_FILES = [PLAIN_BACKDROPS, VALE_BACKDROPS] as const;
+export const BACKDROP_FILES = [
+  PLAIN_BACKDROPS,
+  VALE_BACKDROPS,
+  SHALLOWS_BACKDROPS,
+] as const;
 
 const ALL = {
   ...PLAIN_BACKDROPS,
   ...VALE_BACKDROPS,
+  ...SHALLOWS_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;
