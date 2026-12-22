@@ -562,7 +562,7 @@ export class RaidArena extends Arena {
       return;
     const r = this.raid;
     if (source?.raidBoss) {
-      amount *= this.bossDamage();
+      amount *= this.bossDamage() * (this.partyRule?.damage ?? 1);
     }
     if (target.raidBoss) {
       const exposed = this.bossExposed(target);

@@ -17,6 +17,7 @@ export const villager = (
 ): Guest => ({
   name,
   element,
+  pictures: carries.map(({ picture }) => picture),
   prepare: async () =>
     (await import("./pet-guest-rig")).preparePet(skin, carries),
 });

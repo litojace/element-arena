@@ -77,6 +77,8 @@ export interface Guest {
   element: string;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
+  /** The painted pictures it always has with it (carried.ts). */
+  pictures?: readonly string[];
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

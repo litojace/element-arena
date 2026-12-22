@@ -23,7 +23,7 @@ this chapter alone.
 
 Share of games won, `scripts/balance/story-stages.ts`, 22 Dec, with bots in
 the player's seat turning through every champion: 36 games a cell (72 for
-T3 and T4). Easy and Normal stand for a newer player, the human-like bot
+T3, T4 and T8). Easy and Normal stand for a newer player, the human-like bot
 and Hard for a skilled one.
 
 | Stage                    | Easy | Normal | Human-like | Hard | Encore: human-like | Encore: Hard |
@@ -31,9 +31,9 @@ and Hard for a skilled one.
 | T1 Tidefin               |  42% |   100% |       100% | 100% |                46% |          46% |
 | T2 with Glacelle         |  50% |    67% |        97% |  97% |                 8% |          25% |
 | T3 the slide, waves      |  43% |    68% |       100% | 100% |                83% |          83% |
-| T4 on the ice, three-way |  53% |    79% |       100% | 100% |                81% |          75% |
+| T4 on the ice, three-way |  53% |    79% |       100% |  99% |                60% |          67% |
 | T5 the marsh, a captain  |  78% |    78% |       100% | 100% |                92% |         100% |
-| T8 the Keeper            | 100% |   100% |       100% | 100% |                85% |          83% |
+| T8 the Keeper            |  99% |    99% |       100% | 100% |                64% |          64% |
 | S1 with Mossloth         |  28% |    64% |        92% |  86% |                46% |          17% |
 | S2 orbs, waves           |  56% |    81% |       100% | 100% |                88% |          88% |
 
@@ -41,10 +41,17 @@ and Hard for a skilled one.
   53%: a goal for later, not for a first clear.
 - **T4's third fighter** is Pangrove: with the earlier one the stage was
   far harder for a new player.
-- **T8** lasts from 138 s (human-like) to 176 s (Easy). The phase can be
+- **T8** lasts from 136 s (human-like) to 177 s (Easy). The phase can be
   lost and starts again, and eases after three lost goes, so nobody is
   stuck on it.
-- **Watch once people play:** T8 (every bot wins it) and the Encores.
+- **Two Encores have a number of their own**, for the human-like bot to win
+  55–70% (the lead, 22 Dec); before, it won 85% (T8) and 81% (T4). In T8's
+  Tidelotl hits 1.5 times as hard (`ENCORE_DAMAGE`), and a win still takes
+  288 s: at ×3 health in place of ×2 it won half too, but in 419 s, and
+  attacks a fifth sooner changed nothing (22 of 24). In T4's both foes have
+  1.1 times their health (`encoreHealth`). Easy and Normal win 33% and 38%
+  of T8's, 6% and 12% of T4's.
+- **Watch once people play:** T8 (nearly every bot wins it) and the Encores.
 
 ## Champions painted into its pictures
 

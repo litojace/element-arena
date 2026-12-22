@@ -20,6 +20,8 @@ import {
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
@@ -101,10 +103,15 @@ describe("the story comic's painted scenery", () => {
 
   it("shows every picture that is painted", () => {
     // The well's bucket was painted, shipped and never hung (22 Dec): each
-    // picture is in a backdrop, in a panel of some comic, or in a hand.
+    // picture is in a backdrop, in a panel of some comic, in a hand, or
+    // always with someone who is in one (the Captain's teacup).
     const held = COMICS.flatMap(({ pages }) => pages)
       .flatMap(({ panels }) => panels)
-      .flatMap(({ actors }) => actors.flatMap((a) => a.has?.picture ?? []));
+      .flatMap(({ actors }) => actors)
+      .flatMap(({ who, has }) => [
+        ...(has ? [has.picture] : []),
+        ...(isGuest(who) ? ((GUESTS[who] as Guest).pictures ?? []) : []),
+      ]);
     const shown = new Set([
       ...Object.values(BACKDROPS).flatMap(({ layers }) =>
         Object.values(layers).flatMap((pieces) =>

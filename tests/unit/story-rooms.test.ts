@@ -18,6 +18,7 @@ import {
 import { SPIRE_PARTY } from "../../packages/shared/src/spire";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
 import { STORY_CAPTAIN } from "../../packages/shared/src/story/captain";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryStage } from "../../packages/shared/src/story/types";
 import { openStage } from "../helpers/story-room";
 
@@ -28,6 +29,29 @@ const put = (p: Fighter, x: number, y: number) =>
   Object.assign(p, { x, y, vx: 0, vy: 0 });
 const byId = (arena: StoryRoom, id: string) =>
   arena.players.find((p) => p.id === id)!;
+
+// The client loads a Spire room's roster behind the loading screen; one it
+// doesn't name has its art made in the fight.
+describe("who a Spire room says is coming", () => {
+  const stages = STORY_CHAPTERS.flatMap((c) => c.stages).filter(
+    (s) => s.kind === "waves" || s.kind === "elite",
+  );
+  it.each(stages.map((s) => [s.id, s.kind, s] as const))(
+    "%s (%s): exactly the foes it brings, a captain and its escorts too",
+    (_id, _kind, stage) => {
+      let briefed: string[] = [];
+      const { arena, plan } = openStage(stage, {
+        atBriefing: (room) => {
+          if (isSpireArena(room)) briefed = [...room.spire.state.roster];
+        },
+      });
+      if (!isSpireArena(arena)) throw new Error("not a Spire room");
+      const foes = [...new Set(plan.foes.map((f) => f.champion))].sort();
+      expect(briefed.sort()).toEqual(foes);
+      expect([...arena.spire.state.roster].sort()).toEqual(foes);
+    },
+  );
+});
 
 const RUSH_TEAMS: Partial<StoryStage> = {
   kind: "teams",
@@ -62,6 +86,14 @@ describe("a champion beside you in a Spire room", () => {
     expect(arena.spire.state.waves).toBe(2);
     expect(arena.rule("speed")).toBe(true);
     expect(alone.partyRule).toBeUndefined();
+  });
+
+  it("tells the client the Echoes it brings, to load before the fight", () => {
+    const { arena, stand } = openStage(stage);
+    if (!isSpireArena(arena)) throw new Error("not a Spire room");
+    expect(arena.spire.state.roster).toEqual(["glacelle", "mossloth"]);
+    stand();
+    expect(arena.spire.state.roster).toEqual(["glacelle", "mossloth"]);
   });
 
   it("stands up again on its own, and its fall never ends the stage", () => {
