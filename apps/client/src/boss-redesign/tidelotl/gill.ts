@@ -23,14 +23,13 @@ const FRONDS = [
 ];
 export type Frond = 0 | 1 | 2;
 const CURLS = 34;
-/** Its root spreads out where it grows from the skin, and melts into it. */
+/** Its root is no wider than its stem, and melts slowly into the skin: one that flared and stopped short looked like a knob laid on it. */
 const ROOT = [
-  { x: -9, y: 0.6, w: 10.5 },
-  { x: -5, y: 0.6, w: 10.5 },
-  { x: 0, y: 0.5, w: 9.6 },
-  { x: 5, y: 0.4, w: 8.4 },
+  { x: -9, y: 0.6, w: 7 },
+  { x: -4, y: 0.6, w: 7.6 },
+  { x: 2, y: 0.5, w: 7.8 },
 ];
-export const FROND_ROOT = { x: -12, y: 0, r: 23, core: 0.52 };
+export const FROND_ROOT = { x: -12, y: 0, r: 26, core: 0.42 };
 export const FROND_BOX: [number, number, number, number] = [-18, -56, 104, 48];
 /** Where a frond's tip is from its root. */
 export const frondTip = (i: Frond): Pt => ({

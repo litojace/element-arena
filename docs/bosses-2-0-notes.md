@@ -200,7 +200,8 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   taller one ran into the raid's hint line on a phone.
 - Snoozaku's storm clouds are gray and white and stand clear of its body; in
   its own violet they looked like paws.
-- A gill's root has a soft collar on the skin (`byGill`).
+- A gill narrows and melts into the skin, with no ring or knob at its root; the
+  skin round it stays free of freckles (`byGill`).
 - In profile the twins' faces are drawn as if turned 64 degrees, so the eye and
   the mouth stay on the bell.
 - What dries on the floor under Inkpurr lies under everything of his.
