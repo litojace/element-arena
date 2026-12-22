@@ -375,6 +375,8 @@ export interface ComicPanel {
   caption?: MessageKey;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
+  /** More lines under it, two at most, and when each fades in. */
+  captionThen?: readonly { line: MessageKey; at: number }[];
 }
 
 export interface ComicReply {

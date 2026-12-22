@@ -3,10 +3,11 @@
  * argument, who asks you to settle it, and two friends who can't let go of
  * each other.
  *
- * (Its two "Previously" pages show chapter 6's last picture and come with that
- * chapter's comics: previously.ts, story.ch7.previously.)
+ * (The second "Previously" page shows chapter 6's last picture and comes with
+ * that chapter's comics: previously.ts, story.ch7.previously.)
  */
 import type { Comic } from "../comic-types";
+import { humSoFar } from "../hum-so-far";
 import { overTheTown } from "./chapter-7-twins";
 
 export const CHAPTER_7_OPENING: Comic = {
@@ -16,6 +17,15 @@ export const CHAPTER_7_OPENING: Comic = {
   kicker: "story.ch7.kicker",
   title: "story.ch7.title",
   pages: [
+    // Previously: the Hum, and six lights of seven.
+    humSoFar({
+      tuned: 6,
+      lines: [
+        "story.ch7.previously.hum",
+        "story.ch7.previously.count",
+        "story.ch7.previously.hunting",
+      ],
+    }),
     {
       // From above: the power is in the west; a surge, and it is in the east.
       id: "town",

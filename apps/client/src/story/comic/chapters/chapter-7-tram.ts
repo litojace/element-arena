@@ -245,6 +245,136 @@ export const CHAPTER_7_TRAM: Comic = {
       ],
     },
     {
+      // Why they are here, and whom they asked.
+      id: "why-they-came",
+      panels: [
+        {
+          backdrop: "coilworks-stop",
+          width: 1,
+          ms: 5600,
+          cues: [{ at: 200, cue: "rain", volume: 0.35 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: 0, y: 0, zoom: 1.06 },
+            ms: 5600,
+          },
+          props: [
+            {
+              picture: "coilworks-tram",
+              spot: { x: 60, bottom: 17, height: 52 },
+            },
+          ],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 24, bottom: 14, height: 34 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "left",
+              mood: "hurt",
+              spot: { x: 52, bottom: 14, height: 34 },
+            },
+            {
+              who: "tidefin",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              spot: { x: 72, bottom: 15, height: 34 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch7.tram.gettingWorse",
+              left: 8,
+              right: 46,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "tidefin",
+              line: "story.ch7.tram.everyGardener",
+              left: 57,
+              right: 3,
+              top: 8,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The gardener they didn't wake: chapter 7 never says which one.
+      id: "asleep",
+      panels: [
+        {
+          backdrop: "coilworks-stop",
+          width: 1,
+          ms: 6400,
+          cues: [{ at: 200, cue: "rain", volume: 0.35 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.09 },
+            ms: 6400,
+          },
+          props: [
+            {
+              picture: "coilworks-tram",
+              spot: { x: 60, bottom: 17, height: 52 },
+            },
+          ],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 24, bottom: 14, height: 34 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              moods: [{ at: 500, mood: "happy" }],
+              spot: { x: 52, bottom: 14, height: 34 },
+            },
+            {
+              who: "tidefin",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              moods: [{ at: 2700, mood: "happy" }],
+              spot: { x: 72, bottom: 15, height: 34 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch7.tram.oneAsleep",
+              left: 8,
+              right: 46,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "tidefin",
+              line: "story.ch7.tram.lastKeeper",
+              left: 57,
+              right: 3,
+              top: 8,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // The rail again, and it is cut off. Nobody looks down.
       id: "find-it",
       panels: [

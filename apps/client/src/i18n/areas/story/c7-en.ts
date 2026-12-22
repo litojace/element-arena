@@ -15,8 +15,9 @@ export const storyC7 = {
   "story.ch7.kicker": "Chapter 7",
   "story.ch7.title": "Two Hearts, One Storm",
   // Before T1: last time, the town split in two, what you are here for.
-  "story.ch7.previously.sixInTune":
-    "Seven Keepers hold the Hum, the song under everything. Six are back in tune.",
+  "story.ch7.previously.hum":
+    "Seven Keepers hold the Hum, the song under everything.",
+  "story.ch7.previously.count": "Six are back in tune.",
   "story.ch7.previously.hunting":
     "Somewhere, a wrong note is hiding. Everyone is hunting it.",
   "story.ch7.previously.onlyYou":
@@ -103,6 +104,13 @@ export const storyC7 = {
   "story.ch7.tram.neverLate": "I am never late. I'm early for the next one.",
   "story.ch7.tram.fastest": "That's the fastest I've ever gone.",
   "story.ch7.tram.aSnail": "It was one stop. A snail passed us.",
+  "story.ch7.tram.gettingWorse":
+    "The fountain at home keeps skipping. It's getting worse.",
+  "story.ch7.tram.everyGardener":
+    "And we asked every gardener on the way. Nobody fixed any Hum.",
+  "story.ch7.tram.oneAsleep": "One was asleep. We didn't want to be rude.",
+  "story.ch7.tram.lastKeeper":
+    "So we came to help. This is the last Keeper. Then it's just the wrong note.",
   "story.ch7.tram.findIt":
     "The wrong note. We find it, we stop it, and I'm walking home.",
   "story.ch7.tram.nobodyKnows": "Nobody knows where it hides, though. …Right?",
@@ -223,7 +231,7 @@ export const storyC7 = {
     "It knows where the wrong note hides. And it told one person.",
   "story.ch7.lastNote.you": "…You.",
   "story.ch7.lastNote.whispered":
-    "Lumiwick had whispered it: “…Under where you started.”",
+    "Lumiwick had whispered it: “…Right below where you started.”",
   "story.ch7.lastNote.itDid": "It did.",
   "story.ch7.lastNote.ratherNot": "…I'd rather not say.",
   "story.ch7.lastNote.lookedBack":

@@ -7,7 +7,8 @@
 import { storyC7 } from "./c7-en";
 
 const WAITING = [
-  "story.ch7.previously.sixInTune",
+  "story.ch7.previously.hum",
+  "story.ch7.previously.count",
   "story.ch7.previously.hunting",
   "story.ch7.previously.onlyYou",
   "story.ch7.previously.skyFight",
@@ -51,6 +52,10 @@ const WAITING = [
   "story.ch7.tram.weeksLate",
   "story.ch7.tram.neverLate",
   "story.ch7.tram.aSnail",
+  "story.ch7.tram.gettingWorse",
+  "story.ch7.tram.everyGardener",
+  "story.ch7.tram.oneAsleep",
+  "story.ch7.tram.lastKeeper",
   "story.ch7.tram.findIt",
   "story.ch7.tram.nobodyKnows",
   "story.ch7.tram.twinsFirst",

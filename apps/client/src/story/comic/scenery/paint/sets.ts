@@ -17,14 +17,15 @@ import { POLARITY_MARKS_SET } from "./polarity-marks";
 import { RAIL_CLOSE_SET } from "./rail-close";
 import { RING_CLIMB_SET } from "./ring-climb";
 import { SWITCHYARD_SET } from "./switchyard";
+import { HUM_SET } from "./hum-lights";
 import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
 import { HEIGHTS_SET } from "./heights";
 import { HOLLOW_SET } from "./hollow";
-import { SHALLOWS_SET } from "./shallows";
 import { MAP_NIGHT_SET } from "./map-night";
+import { SHALLOWS_SET } from "./shallows";
 import { SPLIT_GUTTER_SET } from "./split-gutter";
 import { SQUARE_SET } from "./square";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
@@ -62,4 +63,5 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   GARDENS_SET,
   HEIGHTS_SET,
   TIDELOTL_SHAPE_SET,
+  HUM_SET,
 ];
