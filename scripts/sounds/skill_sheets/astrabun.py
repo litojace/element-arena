@@ -1,6 +1,6 @@
 """Astrabun, a moon rabbit with a mochi mallet: bouncy, hollow wood and
 squishy mochi. Its motif is an octave "boing", C5 up to C6."""
-from skill_sheet import Sheet, bell, noise, tone
+from skill_sheet import Sheet, bell, body, noise, tone
 from sound_cut import SR, fade, lowpass, mix, speed
 
 from .recordings import BREAKING, SFX, SPELLS, SWISHES, WATER, WOOD_METAL
@@ -82,4 +82,6 @@ def make(cut):
         (noise(900, 4200, 0.5, 0.004, 0.4, to=0.5), 0, 0.3),
         *rain,
     ))
+    # The "bonk" lands: its weight (last, so no clip before it moves).
+    sheet.once("bonk-body", body())
     return sheet

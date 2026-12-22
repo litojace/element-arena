@@ -51,6 +51,13 @@ def tone(start, end, n, rise=0.004, fall=None, shape="sine", wobble=(0, 0)):
     return y * swell(n, rise, fall if fall is not None else n)
 
 
+def body():
+    """The weight of a small hit that lands, laid under the fight's own light
+    hit: a drum's thump, from where a phone still plays down to headphones
+    (docs/audio/skill-sounds.md, "A light hit's body")."""
+    return tone(300, 62, 0.155, 0.002, 0.05)
+
+
 def bell(hz, n=0.5, bright=0.35):
     """A small struck bell: the motifs' notes."""
     parts = [(1, 1, n), (2.0, bright, n * 0.6), (3.01, bright * 0.5, n * 0.35)]

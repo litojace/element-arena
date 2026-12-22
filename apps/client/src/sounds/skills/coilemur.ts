@@ -28,5 +28,6 @@ export const COILEMUR_SHEET = {
     "magnet-pull-2": { at: 12.799, length: 0.4105, db: -6.0 },
     "magnet-pull-3": { at: 13.2995, length: 0.4973, db: -5.8 },
     "magnet-off": { at: 13.8868, length: 0.7474, db: -5.8 },
+    "swipe-body": { at: 14.7242, length: 0.0593, db: -12.5 },
   },
 } satisfies SoundSheet;

@@ -17,5 +17,6 @@ export const ASTRABUN_SHEET = {
     "mochi-splat-2": { at: 3.7521, length: 0.3376, db: -7.5 },
     "moon-wind": { at: 4.1798, length: 0.3696, db: -4.2 },
     "moon-crash": { at: 4.6394, length: 1.2476, db: -5.8 },
+    "bonk-body": { at: 5.977, length: 0.0593, db: -12.5 },
   },
 } satisfies SoundSheet;
