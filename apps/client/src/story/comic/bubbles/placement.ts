@@ -26,8 +26,9 @@ import {
 import type { Speech } from "./speech";
 import { melts } from "./voices";
 
-/** How far one speaker's two bubbles overlap. */
-const OVERLAP = { melted: 4, lapped: 5 };
+/** How far one speaker's two bubbles overlap (barely: only its spikes are
+ *  under the next, for a shout whose middle line is as wide as it is). */
+const OVERLAP = { melted: 4, lapped: 5, barely: 1 };
 /** The directions a bubble may carry on in, degrees (90: straight down). */
 const CARRY_ON = [-10, 5, 20, 35, 50, 65, 80, 100, 115, 130, 145, 160, 172].map(
   (degrees) => (degrees * Math.PI) / 180,
@@ -153,7 +154,11 @@ function jointsTo(
   const overlaps =
     join === "melted"
       ? [OVERLAP.melted]
-      : [OVERLAP.lapped + Math.max(0, reachOf(before) - 5), OVERLAP.lapped];
+      : [
+          OVERLAP.lapped + Math.max(0, reachOf(before) - 5),
+          OVERLAP.lapped,
+          OVERLAP.barely,
+        ];
   const from: Oval = { x: 0, y: 0, a: held.a, b: held.b };
   return fits.flatMap((fit) =>
     CARRY_ON.flatMap((angle) =>

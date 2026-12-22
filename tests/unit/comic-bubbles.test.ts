@@ -25,6 +25,7 @@ import type {
 import { nudged } from "../../apps/client/src/story/comic/bubbles/nudge";
 import {
   aloneCost,
+  amongCost,
   judge,
   trialsOf,
 } from "../../apps/client/src/story/comic/bubbles/place-costs";
@@ -370,6 +371,19 @@ describe("where bubbles go", () => {
   });
 
   // Chapter 3's row, 22 Dec: the second line a few px too high to be second.
+  // Astrabun and Dew, chapter 4's edge in Japanese, 22 Dec.
+  it("counts a tall second bubble that starts above the first beside it", () => {
+    const map = panelWith([]);
+    const said = speech(map, 0, "First.", { goals: [] });
+    const first = { x: 300, y: 100, a: 50, b: 20 };
+    const [fit] = trialsOf(said);
+    const start = { ways: [{ body: first, fit, cost: 0 }], cost: 0 };
+    const costAt = (y: number) =>
+      amongCost({ x: 180, y, a: 60, b: 60 }, said, start, [said, said]);
+    expect(costAt(155)).toBe(0);
+    expect(costAt(125)).toBeGreaterThan(80);
+  });
+
   it("turns a joined bubble round the one before, into reading order", () => {
     const two = [
       speech(map, 2, LINES[0]),
@@ -438,6 +452,34 @@ describe("where bubbles go", () => {
         });
       });
     }
+  });
+
+  // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line
+  // stayed clear of the bubble over it.
+  it("laps over a shout without squeezing it into a column", () => {
+    const map = panelWith([
+      { who: "a", x: 345, y: 160, r: 74 },
+      { who: "b", x: 200, y: 190 },
+      { who: "c", x: 75, y: 200 },
+    ]);
+    const wide = (line: string) => [...line].length * 10;
+    const { bubbles } = place(
+      [
+        speech(map, 0, "¡ALTO! ¡Por orden real!", {
+          voice: "shout",
+          measure: wide,
+          wish: { left: 25, right: 550, top: 10 },
+          named: true,
+        }),
+        speech(map, 0, "Tanto pelear hizo temblar mi mar. Así que: FUERA.", {
+          voice: "grand",
+          follows: true,
+        }),
+      ],
+      map,
+    );
+    expect(bubbles[0].words.lines).toEqual(["¡ALTO!", "¡Por orden", "real!"]);
+    expect(bubbles[1].words.lines.length).toBeGreaterThan(1);
   });
 
   it("sends a voice from outside out over its edge", () => {
