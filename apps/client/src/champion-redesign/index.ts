@@ -1,12 +1,18 @@
 import type { CharacterId } from "@arena/shared";
+import { cindrakeRedesign } from "./cindrake";
 import { glacelleRedesign } from "./glacelle";
 import type { Redesign } from "./registry";
 import { sunbaraRedesign } from "./sunbara";
 import { terradonRedesign } from "./terradon";
+import { voltkitRedesign } from "./voltkit";
+import { wombolderRedesign } from "./wombolder";
 
-/** The finished redesigns of the demo, off until `useRedesign` is given one. */
+/** The redesigns drawn so far, off until `useRedesign` is given one. */
 export const REDESIGNS: Partial<Record<CharacterId, Redesign>> = {
+  voltkit: voltkitRedesign,
+  cindrake: cindrakeRedesign,
   terradon: terradonRedesign,
-  sunbara: sunbaraRedesign,
   glacelle: glacelleRedesign,
+  sunbara: sunbaraRedesign,
+  wombolder: wombolderRedesign,
 };

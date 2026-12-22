@@ -317,8 +317,10 @@ function wing(
 }
 
 /** The wings hang from the shoulders, clear of the cheeks. */
-const WING_AT = "translate(0 5) rotate(4 116 126)";
-const LEFT_WING_AT = "translate(0 5) rotate(-4 84 126)";
+const WING_AT =
+  "translate(-2 7) rotate(-9 116 126) translate(116 126) scale(.9) translate(-116 -126)";
+const LEFT_WING_AT =
+  "translate(2 7) rotate(9 84 126) translate(84 126) scale(.9) translate(-84 -126)";
 /**
  * How a fin moves: it paddles a little as the body walks, and a cast sweeps
  * it up and back, where an arm would reach forward and cover the heart.
@@ -392,9 +394,9 @@ const frontTail = (k: Kit, t: Tones, over: boolean) =>
 
 export const glacelleRedesign: Redesign = {
   palette: {
-    light: "#f4feff",
-    mid: "#a2e2fd",
-    dark: "#1c4a78",
+    light: "#e4f7ff",
+    mid: "#7fcdf5",
+    dark: "#163f6c",
     glow: "#ff9a6b",
     accent: "#d9f6ff",
   },

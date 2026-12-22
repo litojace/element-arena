@@ -2,7 +2,7 @@
 // textures cover (art units², all parts, four views) and the size of the
 // SVG behind them.
 //   npx tsx scripts/champion-redesign/cost.ts
-import type { CharacterId } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { partsFor } from "../../apps/client/src/animation/assets";
 import { REDESIGNS } from "../../apps/client/src/champion-redesign/index";
@@ -57,12 +57,13 @@ await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
       },
       [svgs, W, H] as const,
     );
-  for (const [name, design] of Object.entries(REDESIGNS)) {
-    const id = name as CharacterId;
+  for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
+    const design = REDESIGNS[id];
     for (const [label, d] of [
       ["today", null],
       ["new", design],
     ] as const) {
+      if (d === undefined) continue;
       const svgs = drawings(id, d);
       const kb = svgs.reduce((n, s) => n + s.length, 0) / 1024;
       console.log(id, label, await area(svgs), `${kb.toFixed(0)} KB of SVG`);
