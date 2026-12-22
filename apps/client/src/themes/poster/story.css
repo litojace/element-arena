@@ -207,9 +207,7 @@
 }
 /* The Vale's panels: their sky, horizon and road are painted layers
    (comic-backdrops.ts); paper shows only until they are painted. */
-:root[data-ui="poster"]
-  .story-comic
-  .sc-panel:is(.is-vale-wide, .is-vale-medium, .is-vale-close) {
+:root[data-ui="poster"] .story-comic .sc-panel.is-scenery {
   background: var(--paper);
 }
 /* A figure's long morning shadow on the road, pointing east (the sun is

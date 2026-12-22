@@ -44,6 +44,15 @@ export const isIapLedgerReason = (reason: string) => reason.startsWith("iap-");
 export const IAP_STORES = ["apple", "google"] as const;
 export type IapStore = (typeof IAP_STORES)[number];
 
+/**
+ * What an app adds to GET /api/founder to say it shows no card while the
+ * store gives no price. App Store version 1.0 doesn't send it: it would show
+ * a Buy that can't be pressed, so the server tells it the pack isn't on sale.
+ */
+export const FOUNDER_HIDES_UNPRICED = { unpriced: "hidden" } as const;
+/** The path the app asks, with the above. */
+export const FOUNDER_STATUS_PATH = `/api/founder?${new URLSearchParams(FOUNDER_HIDES_UNPRICED)}`;
+
 /** GET /api/founder: whether the pack is on sale and whether you own it. */
 export const founderStatusSchema = z
   .object({

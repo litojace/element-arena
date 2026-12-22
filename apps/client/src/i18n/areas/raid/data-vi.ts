@@ -242,7 +242,7 @@ const lines: Lines<typeof raidData> = {
     "Ở trong Vùng Yên Lặng xanh ngọc đang di chuyển tới khi hết ngáy. Đủ chỗ cho mọi người, nhưng hơi chật.",
   "raid.attack.dream-sequence": "Chuỗi Giấc Mơ",
   "raid.attack.dream-sequence.summary":
-    "Đọc chuỗi riêng của bạn rồi bước lên các ô theo thứ tự. Solo có 14 giây.",
+    "Đọc chuỗi riêng của bạn rồi bước lên các ô theo thứ tự. Solo có 13 giây.",
   "raid.attack.dream-sequence.tip":
     "Chỉ Người Mơ thấy các rune. Báo bằng phím 1–4 hoặc nút rune, rồi bước lên ô tương ứng theo thứ tự. Rời một ô rồi mới bước lại vào nó. Mũi tên ngược nghĩa là đọc từ phải sang trái.",
   "raid.attack.twin-dream": "Mộng Đôi",
@@ -367,7 +367,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.somnara.2": "Ngủ Say",
   "raid.chapter.somnara.2.objective": "Nhớ các vì sao. Theo Vùng Yên Lặng.",
   "raid.chapter.somnara.2.detail":
-    "Chuỗi dài hơn. Sao Rơi đáp xuống các điểm chòm sao, và Ngáy Sấm làm đau mọi người ở ngoài Vùng Yên Lặng xanh ngọc đang di chuyển. Chuỗi solo ngắn hơn và có 14 giây.",
+    "Chuỗi dài hơn. Sao Rơi đáp xuống các điểm chòm sao, và Ngáy Sấm làm đau mọi người ở ngoài Vùng Yên Lặng xanh ngọc đang di chuyển. Chuỗi solo ngắn hơn và có 13 giây.",
   "raid.chapter.somnara.3": "Mơ Tỉnh",
   "raid.chapter.somnara.3.objective": "Báo rõ ràng. Giải giấc mơ giữa mưa đòn.",
   "raid.chapter.somnara.3.detail":

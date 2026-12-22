@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
+import {
+  FOUNDER_PACK,
+  FOUNDER_STATUS_PATH,
+} from "../../packages/shared/src/founder-pack";
 import type {
   StorePlugin,
   StoreReceipt,
@@ -35,7 +38,7 @@ function deps(duplicate: boolean) {
   const celebrate = vi.fn();
   const granted = vi.fn();
   const api = vi.fn(async (path: string) =>
-    path === "/api/founder"
+    path === FOUNDER_STATUS_PATH
       ? { enabled: true, owned: false, canBuy: true, accountToken: token }
       : { owned: true, duplicate, balance: 6000 },
   );
@@ -108,7 +111,7 @@ describe("the Founder pack's thank-you", () => {
     expect(d.celebrate).not.toHaveBeenCalled();
     const failing = { ...deps(false) };
     failing.api.mockImplementation(async (path: string) => {
-      if (path === "/api/founder")
+      if (path === FOUNDER_STATUS_PATH)
         return {
           enabled: true,
           owned: false,
@@ -140,7 +143,7 @@ describe("a purchase that belongs to another game account", () => {
   function elsewhere() {
     const d = deps(false);
     d.api.mockImplementation(async (path: string) => {
-      if (path === "/api/founder")
+      if (path === FOUNDER_STATUS_PATH)
         return {
           enabled: true,
           owned: false,

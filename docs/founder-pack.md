@@ -46,6 +46,12 @@ once that PR registers their art in `REWARD_ITEMS`.
    the card comes by itself with the price (`founderOffer`,
    `watchFounderPrice` in `iap/founder-purchase.ts`). An owner sees "Yours!"
    either way.
+   **App Store version 1.0** shows a dead "Price unavailable" button instead,
+   so the server never tells it the pack is on sale: an app that hides the
+   card without a price says so when it asks (`FOUNDER_STATUS_PATH`,
+   `GET /api/founder?unpriced=hidden`), 1.0 asks the bare path and gets
+   `enabled: false`. Its players see the pack once they update. The app and
+   the server must both have this: build 1.1 from a commit that contains it.
 2. **Buy** asks the server for the player's purchase token (a random UUID
    in `arena_iap_accounts`) and passes it to the store: Apple's
    `appAccountToken`, Google's `obfuscatedAccountId`. The store's receipt
@@ -114,7 +120,8 @@ outside the repo. Nothing here was done by a session.
 
 ### Apple (App Store Connect)
 
-1. **Paid Apps Agreement**: Business › Agreements, signed by the Account
+1. ✅ **Paid Apps Agreement** (Active, as the owner reported on 21 Dec 2026):
+   Business › Agreements, signed by the Account
    Holder, with **tax forms** and a **bank account**. Without it no In-App
    Purchase can be created or tested.
 2. **Small Business Program**: apply at
@@ -136,9 +143,35 @@ outside the repo. Nothing here was done by a session.
      (the pack on in the visual harness only, the price faked).
    - Review notes: where the card is (Lobby › Shop › Today) and a demo
      account that is signed in (not a guest).
-4. **Submit it with an app version**: the first In-App Purchase goes to
-   review together with a new build (Distribution › the version ›
-   In-App Purchases).
+4. **Submit it with a new app version (1.1).** Apple: the first
+   non-consumable "must be submitted with a new app version". Until it is
+   approved its status is **Prepare for Submission** ("created, but you
+   haven't yet submitted it for review") and the App Store gives players no
+   price. Someone with the Account Holder, Admin or App Manager role:
+   1. Apps › TussleTails. Prepare version 1.1 and choose its build.
+   2. In the sidebar under **Monetization**, click **In-App Purchases**,
+      then **Founder Pack**.
+   3. Click **Add for Review**. If asked, click **Create New Submission** or
+      pick the draft that already holds version 1.1.
+   4. Select the platform (**iOS**) and the app version (**1.1**) to
+      include. The pack and the version must be in the **same draft
+      submission**.
+   5. Set `FOUNDER_PACK_ENABLED=on` on Render, or the reviewer finds no card.
+      The owner turned it off on 21 Dec 2026 until this moment. Leave it on
+      while Apple reviews.
+   6. In the submission, check that both are listed, then click **Submit for
+      Review**. The statuses go from Prepare for Submission to **Ready for
+      Review** (added, not sent yet), then **Waiting for Review**.
+
+   If Add for Review isn't offered, fill in the product's missing details
+   first. If Apple accepts the pack but rejects the version, the pack stays
+   **Accepted**, not Approved, until the whole submission passes.
+   The reviewer's notes: app-store-listing.md, section 3b.
+   Button and status names read on 22 Dec 2026 in Apple's help pages "Submit
+   an In-App Purchase" and "In-App Purchase statuses"
+   (developer.apple.com/help/app-store-connect); not tried in App Store
+   Connect.
+
 5. **App Store Server Notifications V2**: App Information › App Store
    Server Notifications, Version 2, both Production and Sandbox URLs:
    `https://<the game server's Render address>/api/founder/apple/notifications`.
@@ -197,7 +230,8 @@ be made (`npx cap add android`) before any of this is used.
 | `GOOGLE_PLAY_SERVICE_ACCOUNT` | the service account's JSON key (or base64 of it) |
 | `SUPABASE_SERVICE_ROLE_KEY`   | already set                                      |
 
-Turn `FOUNDER_PACK_ENABLED` on **last**: after the Founder design PR has
+Turn `FOUNDER_PACK_ENABLED` on **last**, right before 1.1 is submitted to
+Apple (step 4 of "Apple", above): after the Founder design PR has
 merged, and once a sandbox purchase has gone through end to end. Receipts are honoured while it is off (a player who
 paid always gets the pack), so it can be turned off again at any time.
 
