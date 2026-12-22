@@ -76,10 +76,10 @@ function part(bubble: Bubble, body: string, layer: Layer, timing: Timing) {
   for (const tail of bubble.tails) {
     const path = svg("path", {
       class: timing.handsOver === undefined ? "sc-tail" : "sc-tail is-handed",
-      d: tailPath({
-        ...longer(tail, long * unit),
-        half: tail.half + wide * unit,
-      }),
+      d: tailPath(
+        { ...longer(tail, long * unit), half: tail.half + wide * unit },
+        bubble,
+      ),
       "stroke-width": 2 * grow * unit,
     });
     if (timing.handsOver !== undefined)

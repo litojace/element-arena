@@ -3,7 +3,7 @@
  * uneven the way a hand draws it (from a seed, so a bubble looks the same
  * every time), and the slim curved tail that grows out of it.
  */
-import { outAt, rimAt, type Oval, type Point } from "./oval";
+import { outAt, rimAt, tuckedIn, type Oval, type Point } from "./oval";
 
 const TURN = 2 * Math.PI;
 
@@ -124,17 +124,19 @@ export function longer(tail: TailCurve, by: number): TailCurve {
   };
 }
 
-/** The tail's shape; its root reaches into the body, so no seam shows. */
-export function tailPath({ root, tip, bend, half }: TailCurve) {
+/** The tail's shape; its root reaches into the body, so no seam shows, and
+ *  stays inside it: at a narrow end its corners came out as a notch. */
+export function tailPath({ root, tip, bend, half }: TailCurve, body: Oval) {
   const l = Math.hypot(bend.x - root.x, bend.y - root.y) || 1;
   const along = { x: (bend.x - root.x) / l, y: (bend.y - root.y) / l };
   const across = { x: -along.y, y: along.x };
   const inside = moved(root, along, -half);
   const side = (p: Point, by: number) => at(moved(p, across, by));
+  const corner = (by: number) => at(tuckedIn(body, moved(inside, across, by)));
   return (
-    `M${side(inside, half * 1.5)}L${side(root, half)}` +
+    `M${corner(half * 1.5)}L${side(root, half)}` +
     `Q${side(bend, half * 0.42)} ${at(tip)}` +
     `Q${side(bend, -half * 0.42)} ${side(root, -half)}` +
-    `L${side(inside, -half * 1.5)}Z`
+    `L${corner(-half * 1.5)}Z`
   );
 }

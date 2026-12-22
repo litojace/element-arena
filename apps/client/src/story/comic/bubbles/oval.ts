@@ -85,6 +85,13 @@ export function stepAt(
   return { x: p.x + c * d, y: p.y + s * d };
 }
 
+/** `p`, brought straight toward the middle if it is not well inside. */
+export function tuckedIn(o: Oval, p: Point): Point {
+  const { size } = against(p.x - o.x, p.y - o.y, o.a, o.b);
+  const share = Math.min(1, 0.8 / (size || 1));
+  return { x: o.x + (p.x - o.x) * share, y: o.y + (p.y - o.y) * share };
+}
+
 /** Whether a point is inside the oval grown by `more` px. */
 export const holds = (o: Oval, p: Point, more = 0) =>
   against(p.x - o.x, p.y - o.y, o.a + more, o.b + more).size < 1;

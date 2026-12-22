@@ -16,6 +16,7 @@ import {
 import {
   burstPath,
   ovalPath,
+  tailPath,
 } from "../../apps/client/src/story/comic/bubbles/outline";
 import type {
   Figure,
@@ -151,6 +152,21 @@ describe("a bubble's oval", () => {
       expect(draw("a line")).toBe(draw("a line"));
       expect(draw("a line")).not.toBe(draw("another"));
       expect(draw("a line")).not.toMatch(/NaN|Infinity/);
+    }
+  });
+
+  it("keeps the corners of a tail's root inside it, at its narrow end too", () => {
+    const body: Oval = { x: 100, y: 60, a: 52, b: 17 };
+    for (let angle = 0; angle < 6.2; angle += 0.3) {
+      const root = rimAt(body, angle);
+      const tip = { x: root.x + 40 * Math.cos(angle), y: root.y + 24 };
+      const bend = { x: (root.x + tip.x) / 2, y: root.y };
+      const path = tailPath({ root, bend, tip, half: 6 }, body);
+      const ends = path.slice(1, -1).split("L");
+      for (const corner of [ends[0], ends.at(-1)!]) {
+        const [x, y] = corner.split(" ").map(Number);
+        expect(holds(body, { x, y }), `${corner} at ${angle}`).toBe(true);
+      }
     }
   });
 });
