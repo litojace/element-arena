@@ -1,0 +1,19 @@
+# Group 4: the raid keepers' seven victories (Legendary), one line each
+
+Written before drawing. Names, feats and words stay. Each is a small scene, 260 × 160 at
+most, best by 0.9 s, gone by 3.0 s, all of it behind you. The keepers' own shapes are
+drawn small from what the raids show; no `boss-*` file changes.
+
+| Piece | Idea | Silhouette | Motion | What sets it apart |
+| --- | --- | --- | --- | --- |
+| **Rainbow Fan** (Prismell) "A fan of rainbow crystal shards blooms behind you" | Seven cut crystals, red to violet, stand up out of one broken stone foot and spread like a hand of cards; light runs across them from the first to the last | upright: tall crystals leaning out at both sides, the middle ones short, under the plate | **click open one by one**, a glint runs across; they slide back into the foot | hard, cut, standing on the floor. Feather Fall: soft, low, comes loose |
+| **Sweet Dreams** (Snoozaku) "A little dream baku drifts through a starry cloud behind you" | A plump cloud with stars in it drifts in behind you with a baku asleep on it at your left: striped nightcap, curled trunk, a bubble at its nose that swells and shrinks with each breath | a round sleeper on a long low cloud | **drift in, breathe**, drift on and thin away | the only sleeper. Dreamdrift entrance: you on a cloud, no baku. Knockout's pillow cloud: falls on the loser |
+| **Rockslide Flex** (Cragmuff) "Leap onto a rising pile of rocks and flex as pebbles bounce away" | The pile you leap on becomes real rock: slabs shove up under you and at both sides, tilted outward, and amber crystals grow in the cracks between them | a heap of slabs, widest at the floor, you on top | **shove up, flex, pebbles bounce**; the slabs sink back | the only one that lifts you. Mountainborn entrance: one slab behind you |
+| **Twin Spark** (Storm Twins) "Two little thunder-jellies meet in a shower of sparks" | The gold jelly comes from the left, the blue one from behind you; they bump heads at your left shoulder, one fat spark jumps out, small ones rain; they bounce apart, one to each side, dizzy, a slack thread of lightning between them behind your back | two round bells with trailing arms, one each side | **meet, bump, bounce apart**, bob | the only pair. Lightning-strike entrance: bolts from above |
+| **Feather Fall** (Lumiwick) "Fiery feathers fan out and drift gently around you" | Long glowing feathers snap out from behind you to both sides, low and nearly flat, like a skirt; they come loose one by one and rock down as feathers do, and lie glowing on the floor until they go out | low and very wide, ends curling up | **snap out, rock down** | no bird, no wings: the Ember finale has a body, a head and wings held up |
+| **Splashdown** (Tidelotl) "A wave rises and crashes in a burst of spray behind you" | One breaker rears up at your left with a real curl, foam fingers on its lip and light through its thin top; it folds over behind you and crashes, spray flies up on the other side, and the wash runs off over the floor | a hook: tall at the left, the lip hanging over toward the middle | **rear, fold, crash**, wash runs off | one-sided and it breaks. Tidal Voyage entrance: a round swell with a boat |
+| **Crescent Bow** (Inkpurr) "A crescent moon rises behind you as you take a bow" | A big crescent comes up out of a pool of ink at your left, dripping; Inkpurr's shadow lies curled in it, two gold eyes; it tips forward as you bow, and three paper lanterns hung from its horn swing and light one after another | a big hook of moon with a cat in it, a string of three lanterns | **rise, bow**, lanterns swing | the only moon. Eclipse finale: a full black disc with a crown |
+
+**Side by side:** Sweet Dreams, Splashdown and Crescent Bow all stand at your left (a phone's
+Wardrobe has its buttons at the right): one lies low, one hooks over and breaks, one is a
+moon that rises. No two share shape, motion and colour.
