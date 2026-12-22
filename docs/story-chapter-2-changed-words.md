@@ -86,3 +86,20 @@ The other five languages still say the old line.
 | `story.line.c2Pretty`            | Glacelle: Pretty. Then very still.                                        | Glacelle: Pretty. And now, very still.                                   |
 | `story.line.c2TidefinOut`        | Tidefin: Out! Thanks.                                                     | Tidefin: I'm out! Thanks!                                                |
 | `story.line.c2GlacelleOut`       | Glacelle: Cold in there. Thanks.                                          | Glacelle: It's cold in there. Thanks.                                    |
+
+## Why this fight: 8 keys, in English in every language
+
+One file, `apps/client/src/i18n/areas/story/c2-why.ts`, joined in each
+language's own file. When a language's lines are approved, they move into its
+`c2` file.
+
+| Key               | English                                                           |
+| ----------------- | ----------------------------------------------------------------- |
+| `story.why.c2-t1` | Keep up with Tidefin, or it goes alone.                           |
+| `story.why.c2-t2` | Grab Coral's pearls before the tide does. Or the Echoes.          |
+| `story.why.c2-s2` | Two Echoes in Captain Barnacle's boat, on a roof. Clear them off. |
+| `story.why.c2-t3` | Echoes are riding the tide in. Everything's faster.               |
+| `story.why.c2-t4` | The winner slides first. Glacelle wants to slide first.           |
+| `story.why.c2-s1` | Mossloth is late for a tussle. Very late. Help it show up.        |
+| `story.why.c2-t5` | Tidefin's stuck. Pop the bubbles aimed at it.                     |
+| `story.why.c2-t8` | The king wants everybody out. Go and ask why.                     |
