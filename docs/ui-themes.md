@@ -277,7 +277,9 @@ game was yellow):
     The 1 px edge of `--bare-word-edge` is not enough for this: keep cream
     or gold words on a light scene to that 2 px outline
     (`--bare-word-halo`: the names of Prismell's Turn mirror and Look away
-    on her pale marble). And the
+    on her pale marble, and the gold line under every boss bar, which
+    `raid-callout-edge.spec.ts` measures on all seven floors). Give such a
+    word 2 px of room in any box that cuts its overflow. And the
     title cover's server line is ink words with no chip (on the gold
     rays). On a dark scene the cream recipe holds: the Shop stage's Hold
     to compare is a bare icon and word.

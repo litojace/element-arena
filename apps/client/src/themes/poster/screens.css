@@ -314,6 +314,20 @@
   font-variant-numeric: tabular-nums;
   text-shadow: var(--bare-word-edge);
 }
+/* What to do now, under the boss bar: gold words straight on the court,
+   which is pale marble in Prismell's Sun Atrium, so they take the 2 px ink
+   outline. Up and down it may leave the line's own box (12 px high on a
+   phone), which would cut it; at the sides, where a long line still ends
+   in "…", the box makes room for it. */
+:root[data-ui="poster"]
+  body.battle-raid
+  #battle
+  #raid-hud#raid-hud
+  .raid-callout {
+  padding-inline: 2px;
+  overflow: clip visible;
+  text-shadow: var(--bare-word-halo);
+}
 /* The narrowest phones: the name and its labels as one centred row. In
    the old look's grid the name sits on the bar's middle and the phase
    hangs off its right; at 11 px a Spire floor's wave line ("Floor 2 ·
