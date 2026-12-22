@@ -57,6 +57,7 @@ import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
+import { knockoutPaused } from "./knockout-pause";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
@@ -159,6 +160,14 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
   // the same .countdown-card, so the full-screen rules apply to both. The
   // Reveal is the players' briefing; watchers have their own.
   const player = !!myId || !watching;
+  // A knockout ended play: the court stays in view first (knockout-pause.ts).
+  if (knockoutPaused()) {
+    setHudHidden($("spectate"), true);
+    setOverlayMarks(overlay, {});
+    setOverlayMarkup(overlay, "");
+    overlay.style.pointerEvents = "none";
+    return;
+  }
   // Solo test mode starts straight away, with no briefing to load behind:
   // its own cover until this device has the arena, so the court and the
   // fighters never pop in (arenaLoading gives up after its cap).
