@@ -40,5 +40,5 @@ bubble (44 characters).
 | Shadopus  | You found me hiding. Only friends can.       | Trốn mà bạn cũng thấy. Bạn thân có khác.     |
 | Pangrove  | I kept you my shiniest leaf. Mind the edge.  | Để dành bạn chiếc lá bóng nhất. Bén đó nha.  |
 | Pangrove  | I unroll for you. Not for everyone, okay?    | Gặp bạn mình mới chịu duỗi ra á. Ưu tiên đó. |
-| Mossloth  | You're… my friend… I decided… last… week…    | Mình là… bạn nha… quyết… từ tuần trước… rồi… |
+| Mossloth  | You're… my friend… I decided… last… week…    | Tụi mình… là bạn… quyết… tuần trước… rồi…    |
 | Mossloth  | Planted you something. Come back in spring.  | Trồng cho bạn cái cây rồi. Mùa xuân ghé nha. |
