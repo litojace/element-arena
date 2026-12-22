@@ -52,7 +52,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
       {
         backdrop: "shallows-seedlings",
         width: 1,
-        ms: 4800,
+        ms: 5200,
         cues: [
           { at: 100, cue: "reeds" },
           { at: 1500, cue: "snore", volume: 0.35 },
@@ -76,20 +76,20 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         ],
         bubbles: [
           {
-            who: "mossloth",
-            line: "quips.mossloth.wakeMe",
-            left: 50,
-            right: 3,
-            top: 13,
-            at: 500,
-          },
-          {
             who: "tidefin",
             line: "story.ch2.reeds.theNote",
             left: 3,
             right: 47,
-            top: 19,
-            at: 2100,
+            top: 6,
+            at: 500,
+          },
+          {
+            who: "mossloth",
+            line: "quips.mossloth.wakeMe",
+            left: 50,
+            right: 3,
+            top: 27,
+            at: 2700,
           },
         ],
       },

@@ -263,7 +263,8 @@ export const TIDE_BACK: ComicPage[] = [
             who: "tidelotl",
             pose: "sit",
             facing: "down",
-            mood: "focus",
+            // Still sorry, and worried now.
+            mood: "hurt",
             light: 0.8,
             spot: { x: 50, bottom: 11, height: 45 },
           },

@@ -92,7 +92,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         cues: [
           { at: 900, cue: "blip", volume: 0.5 },
           { at: 2300, cue: "blip", volume: 0.5 },
-          { at: 5700, cue: "wetSteps" },
+          { at: 6100, cue: "wetSteps" },
         ],
         camera: {
           from: { x: -3, y: 0, zoom: 1.08 },
@@ -102,7 +102,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         props: [
           {
             picture: "shallows-pearls",
-            spot: { x: 86.5, bottom: SAND + 4, height: 9 },
+            spot: { x: 88, bottom: SAND + 4, height: 9 },
           },
           // Two on the roll, one each way, and one to be shot next.
           {
@@ -128,7 +128,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             echo: true,
             mood: "happy",
             beats: [{ at: 400, pose: "basic" }],
-            spot: { x: 78, bottom: SAND, height: 25 },
+            spot: { x: 81, bottom: SAND, height: 25 },
           },
           {
             who: "mossloth",
@@ -161,20 +161,21 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             spot: { x: 12, bottom: 15, height: 33 },
           },
           {
-            // Off the end before anyone else, and the last word from there.
+            // Off the end before anyone else and out over the sand, straight
+            // for the pearls.
             who: "tidefin",
             pose: "idle",
             facing: "right",
             mood: "focus",
             moods: [{ at: 6500, mood: "happy" }],
-            begins: { x: -40, up: 7 },
+            begins: { x: -47, up: 8 },
             legs: [
-              { at: 5500, ms: 700, to: { x: -7 }, gait: "run" },
-              { at: 6200, ms: 320, to: { x: 0, up: 0 }, leap: 5 },
+              { at: 5400, ms: 700, to: { x: -14 }, gait: "run" },
+              { at: 6100, ms: 320, to: { x: -7, up: 0 }, leap: 5 },
+              { at: 6420, ms: 260, to: { x: 0 }, gait: "run" },
             ],
-            turns: [{ at: 6600, facing: "left" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 62, bottom: 7, height: 35 },
+            spot: { x: 69, bottom: 5, height: 35 },
           },
         ],
         bubbles: [
