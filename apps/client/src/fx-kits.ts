@@ -125,6 +125,8 @@ export interface FxKit {
       y: number,
       color: number,
       shot: Shot,
+      /** Where the caster is drawn now, for a landing of its own (a blink). */
+      at?: Follow,
     ) => void
   >;
   beam?: Record<
@@ -138,6 +140,8 @@ export interface FxKit {
       ty: number,
       color: number,
       shot: Shot,
+      /** Where the caster is drawn now. */
+      at?: Follow,
     ) => void
   >;
   /** Keyed by lower-case element name. */
