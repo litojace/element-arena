@@ -76,7 +76,7 @@ const lines: Lines<typeof story> = {
   "story.goal.firstTry": "Supera el último truco del Guardián a la primera",
   "story.goal.answer.bubbles": "Revienta burbujas del capitán ×{n}",
   "story.goal.answer.polarity": "Anula la polaridad junto a un aliado ×{n}",
-  "story.goal.answer.dive": "Dale al capitán justo después de su picado ×{n}",
+  "story.goal.answer.dive": "Dale al capitán justo tras su picado ×{n}",
   "story.goal.skillHits.none": "Que {skill} no te dé nunca",
   "story.goal.skillHits.one": "Que {skill} te dé una vez como mucho",
   "story.goal.skillHits.other": "Que {skill} te dé {n} veces como mucho",
