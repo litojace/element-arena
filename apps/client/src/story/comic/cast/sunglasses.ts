@@ -7,7 +7,7 @@
  */
 import type Phaser from "phaser";
 import { drawAtShare } from "../../../animation/shrunk-texture";
-import type { PoseOrder } from "../comic-actors";
+import { facingsOf, type PoseOrder } from "../comic-actors";
 import type { WornGlasses } from "../comic-types";
 import {
   GLASSES_BOX,
@@ -16,7 +16,7 @@ import {
   glassesViews,
   type GlassesView,
 } from "../scenery/worn-glasses-places";
-import type { ComicRig, RigMaker } from "./guest";
+import type { ComicRig, RigMaker, RigPart } from "./guest";
 
 /** A place on a figure this frame, in the container its rig draws in. */
 export interface GlassesPlace {
@@ -68,7 +68,71 @@ export function placeGlasses(
   };
 }
 
-/** `make`'s figure wearing `glasses`, painted in `pictures`. */
+/** A pair as it is seen from one side, on the figure that wears it. */
+interface PairInView extends RigPart {
+  /** Lay it on its places, `worn` of the way in; with none, away. */
+  lay(places: readonly GlassesPlace[], worn?: number): void;
+  destroy(): void;
+}
+
+function pairInView(
+  scene: Phaser.Scene,
+  view: GlassesView,
+  glasses: WornGlasses,
+  picture: HTMLImageElement,
+): PairInView {
+  const key = `comic-${glassesPicture(glasses.pair, view)}`;
+  if (!scene.textures.exists(key)) scene.textures.addImage(key, picture);
+  const { w, h, on } = GLASSES_BOX[view];
+  const full = {
+    image: picture,
+    width: picture.naturalWidth,
+    height: picture.naturalHeight,
+  };
+  // Its full size, said here: a pair worn in an earlier panel was shrunk
+  // for it (drawAtShare), and an image takes its size, and so where its
+  // origin lies, from the texture as it is now.
+  const images = Array.from({ length: COUNT[view] }, () =>
+    scene.add
+      .image(0, 0, key)
+      .setSize(full.width, full.height)
+      .setOrigin(on.x / w, on.y / h),
+  );
+  const layOne = (
+    image: Phaser.GameObjects.Image,
+    place: GlassesPlace | undefined,
+    worn: number,
+  ) => {
+    image.setVisible(!!place);
+    if (!place) return;
+    const at = placeGlasses(place, view === "back" ? {} : glasses);
+    const px = (at.scale * w) / full.width;
+    // (Over the part, under what is in front of it: a fringe, a brim.)
+    const root = place.over.parentContainer;
+    root.add(image);
+    root.moveTo(image, root.getIndex(place.over) + 1);
+    image
+      .setPosition(at.x, at.y)
+      .setRotation(at.rotation)
+      // Turned over by its scale: setFlipX turns it about the texture's
+      // width, which is smaller once it is shrunk.
+      .setScale(place.flip ? -px : px, px)
+      .setAlpha(worn);
+  };
+  return {
+    key,
+    painted: (picture.naturalWidth / w) * PAINTED_PER_RIG_UNIT,
+    setShare: (share) => drawAtShare(scene.textures.get(key), full, share),
+    lay: (places, worn = 1) =>
+      images.forEach((image, i) => layOne(image, places[i], worn)),
+    destroy: () => images.forEach((image) => image.destroy()),
+  };
+}
+
+/**
+ * `make`'s figure wearing `glasses`, painted in `pictures`: seen from the
+ * front, the side or behind, whichever way it looks this moment.
+ */
 export const withGlasses =
   (
     make: RigMaker,
@@ -77,69 +141,24 @@ export const withGlasses =
   ): RigMaker =>
   (scene, depth, order): ComicRig => {
     const rig = make(scene, depth, order);
-    const view = VIEW[order.facing];
-    const name = glassesPicture(glasses.pair, view);
-    const picture = pictures.get(name);
-    // (One that failed is named by its loader, scenery/pictures.ts.)
-    if (!picture) return rig;
-    const key = `comic-${name}`;
-    if (!scene.textures.exists(key)) scene.textures.addImage(key, picture);
-    const { w, h, on } = GLASSES_BOX[view];
-    const full = {
-      image: picture,
-      width: picture.naturalWidth,
-      height: picture.naturalHeight,
-    };
-    // Its full size, said here: a pair worn in an earlier panel was shrunk
-    // for it (drawAtShare), and an image takes its size, and so where its
-    // origin lies, from the texture as it is now.
-    const images = Array.from({ length: COUNT[view] }, () =>
-      scene.add
-        .image(0, 0, key)
-        .setSize(full.width, full.height)
-        .setOrigin(on.x / w, on.y / h),
-    );
-    /** Lay `image` on its place, or away if this figure has none. */
-    const lay = (
-      image: Phaser.GameObjects.Image,
-      place: GlassesPlace | undefined,
-      worn = 1,
-    ) => {
-      image.setVisible(!!place);
-      if (!place) return;
-      const at = placeGlasses(place, view === "back" ? {} : glasses);
-      const px = (at.scale * w) / full.width;
-      // (Over the part, under what is in front of it: a fringe, a brim.)
-      const root = place.over.parentContainer;
-      root.add(image);
-      root.moveTo(image, root.getIndex(place.over) + 1);
-      image
-        .setPosition(at.x, at.y)
-        .setRotation(at.rotation)
-        // Turned over by its scale: setFlipX turns it about the texture's
-        // width, which is smaller once it is shrunk.
-        .setScale(place.flip ? -px : px, px)
-        .setAlpha(worn);
-    };
+    const pairs = new Map<GlassesView, PairInView>();
+    for (const view of new Set(facingsOf(order).map((f) => VIEW[f]))) {
+      const picture = pictures.get(glassesPicture(glasses.pair, view));
+      // (One that failed is named by its loader, scenery/pictures.ts.)
+      if (picture) pairs.set(view, pairInView(scene, view, glasses, picture));
+    }
     return {
       ...rig,
-      parts: [
-        ...(rig.parts ?? []),
-        {
-          key,
-          painted: (picture.naturalWidth / w) * PAINTED_PER_RIG_UNIT,
-          setShare: (share) =>
-            drawAtShare(scene.textures.get(key), full, share),
-        },
-      ],
+      parts: [...(rig.parts ?? []), ...pairs.values()],
       trigger: (move, now, ms) => rig.trigger(move, now, ms),
       render(frame, x, y, now, scale, alpha) {
         rig.render(frame, x, y, now, scale, alpha);
-        const places = rig.glassesOn?.() ?? [];
-        images.forEach((image, i) => lay(image, places[i], frame.worn));
+        const seen = VIEW[frame.order.facing];
+        for (const [view, pair] of pairs)
+          pair.lay(view === seen ? (rig.glassesOn?.() ?? []) : [], frame.worn);
       },
       destroy() {
-        for (const image of images) image.destroy();
+        for (const pair of pairs.values()) pair.destroy();
         rig.destroy();
       },
     };

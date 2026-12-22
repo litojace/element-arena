@@ -82,7 +82,14 @@ export const championRig =
     rig.setDepth(depth);
     let drawn = false;
     const seen = facingsOf(order).map((f) => facingKey(champion, f));
-    const worn = glassesOnChampion(champion, order.facing, look.skin);
+    /** Where glasses lie on it, whichever way it looks. */
+    const worn = new Map(
+      facingsOf(order).map((f) => [
+        f,
+        glassesOnChampion(champion, f, look.skin),
+      ]),
+    );
+    let { facing } = order;
     const head = partLayout(champion, "head", order.facing, look.skin);
     /** From the joint its head turns on up to its top, rig units. */
     const crown = (head.originY * head.box[3]) / ART_PER_RIG_UNIT;
@@ -109,6 +116,7 @@ export const championRig =
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
+        ({ facing } = order);
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(
           poseFor(order, held, speed, mood, crest, reach),
@@ -122,16 +130,17 @@ export const championRig =
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },
       glassesOn() {
-        const over = worn && rig.picture(worn.part);
+        const on = worn.get(facing);
+        const over = on && rig.picture(on.part);
         if (!over) return [];
         const c = Math.cos(over.rotation),
           s = Math.sin(over.rotation);
-        return worn.at.map(({ x, y, flip, turn }) => ({
+        return on.at.map(({ x, y, flip, turn }) => ({
           over,
           x: over.x + c * x - s * y,
           y: over.y + s * x + c * y,
           rotation: over.rotation + turn,
-          width: worn.width,
+          width: on.width,
           flip,
         }));
       },

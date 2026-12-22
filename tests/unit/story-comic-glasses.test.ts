@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { RIG_BOUNDS } from "../../apps/client/src/animation/rig-bounds.data";
 import { glassesOnChampion } from "../../apps/client/src/story/comic/cast/champion-glasses";
-import { placeGlasses } from "../../apps/client/src/story/comic/cast/sunglasses";
+import {
+  placeGlasses,
+  withGlasses,
+} from "../../apps/client/src/story/comic/cast/sunglasses";
+import type { ComicRig } from "../../apps/client/src/story/comic/cast/guest";
+import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
 import {
   motionEnds,
   wornAt,
@@ -97,5 +102,64 @@ describe("sunglasses in a comic", () => {
       .flatMap((pair) => glassesViews.map((view) => glassesPicture(pair, view)))
       .filter((name) => !PICTURE_NAMES.includes(name));
     expect(missing).toEqual([]);
+  });
+
+  // Before c5-t1, 22 Dec: Wombolder turned from the light to you, and wore
+  // the pair as seen from its side on the back of its head until it did.
+  it("are seen from the side their wearer is seen from, all through its turns", () => {
+    const images: { key: string; shown: boolean }[] = [];
+    /** A picture that only remembers whether it is shown. */
+    const image = (key: string) => {
+      const seen = { key, shown: true };
+      images.push(seen);
+      const fake: unknown = new Proxy(
+        {},
+        {
+          get: (_, name) => (value: unknown) => {
+            if (name === "setVisible") seen.shown = !!value;
+            return fake;
+          },
+        },
+      );
+      return fake;
+    };
+    const scene = {
+      textures: { exists: () => true },
+      add: { image: (_x: number, _y: number, key: string) => image(key) },
+    };
+    const root = { add() {}, moveTo() {}, getIndex: () => 0 };
+    const rig = {
+      render() {},
+      trigger() {},
+      destroy() {},
+      glassesOn: () => [
+        { over: { parentContainer: root }, x: 0, y: 0, rotation: 0, width: 40 },
+      ],
+    } as unknown as ComicRig;
+    const pictures = new Map(
+      glassesViews.map((view) => [
+        glassesPicture("gold", view),
+        { naturalWidth: 100, naturalHeight: 50 } as HTMLImageElement,
+      ]),
+    );
+    const order = {
+      who: "wombolder",
+      facing: "left",
+      turnsFrom: ["up", "down"],
+    } as unknown as PoseOrder;
+    const worn = withGlasses(() => rig, { pair: "gold" }, pictures)(
+      scene as never,
+      0,
+      order,
+    );
+    for (const [facing, view] of [
+      ["up", "back"],
+      ["down", "front"],
+      ["left", "side"],
+    ] as const) {
+      worn.render({ order: { ...order, facing } } as never, 0, 0, 0, 1, 1);
+      const seen = images.filter((i) => i.shown).map((i) => i.key);
+      expect(seen, facing).toEqual([`comic-${glassesPicture("gold", view)}`]);
+    }
   });
 });
