@@ -240,10 +240,71 @@ describe("your own cast", () => {
     // Only that one's.
     expect(played[1].faded).toBeUndefined();
   });
+  it("a chain's strikes each have their own sound, on the press", async () => {
+    const { audio, played } = await skillAudio(["astrabun"]);
+    const { clips } = CHAMPION_SOUNDS.astrabun!.sheet;
+    const chain = snapshots("astrabun", 1);
+    let strikes = 0;
+    for (const { s, at } of chain) {
+      ctx.currentTime = at;
+      // Each press is heard 50 ms before the server's word for it.
+      if (strikes < 3 && at >= strikes * 0.4 - 0.05) {
+        audio.press("mochi-pound", "me");
+        strikes++;
+      }
+      audio.observe(s, "me");
+    }
+    expect(played.map((c) => c.span!.at)).toEqual(
+      ["pound-1", "pound-2", "pound-3"].map(
+        (clip) => clips[clip as keyof typeof clips].at,
+      ),
+    );
+  });
   it("without its recording leaves the cast to the synthesized one", async () => {
     const { audio } = await skillAudio(["voltkit"]);
     expect(audio.press("hot-coals", "me")).toBe(false);
     expect(audio.press("tide-needle", "me")).toBe(false);
+  });
+});
+
+describe("a hidden fighter", () => {
+  const cloud = () => snapshots("shadopus", 2);
+  it("hears its own ink; nobody else hears more than the cast", async () => {
+    const heard: Record<string, unknown[]> = {};
+    for (const listener of ["me", "foe", "ally"]) {
+      const { audio, played } = await skillAudio(["shadopus"]);
+      let beds = 0;
+      for (const { s } of cloud()) {
+        audio.observe(s, listener);
+        beds = Math.max(beds, audio.beds.playing.length);
+      }
+      heard[listener] = [parts(played, "ink-cloud"), beds];
+    }
+    expect(heard).toEqual({
+      me: [["cast", "end"], 1],
+      foe: [["cast"], 0],
+      ally: [["cast"], 0],
+    });
+  });
+  it("winds up in silence for its foes until the cast shows it", async () => {
+    const stealth = { kind: "stealth" as const, until: 1e9, nextTick: 1e9 };
+    for (const [listener, first] of [
+      ["me", "windUp"],
+      ["foe", "cast"],
+    ]) {
+      const { audio, played } = await skillAudio(["shadopus"]);
+      for (const { s } of snapshots("shadopus", 3))
+        audio.observe(
+          {
+            ...s,
+            players: s.players.map((p) =>
+              p.id === "me" && p.charge ? { ...p, statuses: [stealth] } : p,
+            ),
+          },
+          listener,
+        );
+      expect(parts(played, "kraken-grasp")[0]).toBe(first);
+    }
   });
 });
 

@@ -49,6 +49,8 @@ interface RivalMove {
   walkTo?: { x: number; y: number };
   shoots?: boolean;
 }
+/** Seconds between a chain's strikes (Mochi Pound), as a player presses. */
+const CHAIN = 0.5;
 /** What the two do during a skill, by the skill's own data. */
 function movesFor(a: Ability): {
   stands?: { x: number; y: number };
@@ -133,9 +135,10 @@ const wait = (s: number) => {
 const underWay = () =>
   arena.zones.length > 0 ||
   arena.projectiles.length > 0 ||
-  !!(me.charge || me.channel || me.tether || me.clone) ||
+  !!(me.charge || me.channel || me.tether || me.clone || me.grab) ||
+  me.statuses.some((s) => s.kind === "brace" || s.kind === "stealth") ||
   rival.statuses.some((s) => s.kind === "clamp") ||
-  me.jumpUntil > arena.time;
+  Math.max(me.jumpUntil, me.dashUntil) > arena.time;
 
 for (const slot of ["basic", 0, 1, 2, ULT_SLOT] as const) {
   const ability = slot === "basic" ? kit.basic : kit.skills[slot];
@@ -151,14 +154,19 @@ for (const slot of ["basic", 0, 1, 2, ULT_SLOT] as const) {
   tick(slot);
   let walk: { x: number; y: number } | undefined;
   const left = [...moves];
+  let strikes = (ability.strikes?.length ?? 1) - 1;
   while (seconds() - pressed < LONGEST) {
     const due =
       left[0] && seconds() - pressed >= left[0].at ? left.shift() : undefined;
     walk = due?.walkTo ?? walk;
     if (walk) stepTo(rival, walk);
     if (casterTo) stepTo(me, casterTo);
-    tick(undefined, due?.shoots);
-    if (!left.length && !underWay()) break;
+    const again =
+      strikes > 0 &&
+      seconds() - pressed >= CHAIN * (ability.strikes!.length - strikes);
+    if (again) strikes--;
+    tick(again ? slot : undefined, due?.shoots);
+    if (!left.length && !strikes && !underWay()) break;
   }
   wait(AFTER);
   skills.push({ id: ability.id, name: ability.name, from, to: seconds() });
