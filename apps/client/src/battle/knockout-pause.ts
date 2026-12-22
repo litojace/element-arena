@@ -1,5 +1,6 @@
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import { onStateChange, state } from "../app/app-state";
+import { keeperEnding } from "../story/keeper-phase";
 
 /**
  * A round or a match that ends on a knockout stays on the court for a
@@ -10,7 +11,8 @@ import { onStateChange, state } from "../app/app-state";
  * Presentation only, on this device: the server's clock runs on, so the
  * time to pick a rite shows about a second less. The same for everybody in
  * the match, watchers included. Time running out, a forfeit, a disconnect,
- * a story stage, a raid and the Spire keep their timing.
+ * a story stage, a raid and the Spire keep their timing, but for a story
+ * Keeper whose phase has a last moment to see (keeper-view.ts, `ending`).
  */
 export const KNOCKOUT_PAUSE_MS = 1100;
 /** The screen's fade in (match-sheet.css, `rites-in`): no pick counts until it is over. */
@@ -49,6 +51,19 @@ export function endedByKnockout(
   return sides.size <= 1;
 }
 
+/** How long the court stays once play ends between these two (ms); 0: not at all. */
+export function endingPause(
+  previous: Snapshot | undefined,
+  next: Snapshot | undefined,
+) {
+  if (endedByKnockout(previous, next)) return KNOCKOUT_PAUSE_MS;
+  return previous?.phase === "playing" &&
+    next?.phase === "finished" &&
+    previous.code === next.code
+    ? keeperEnding(next.raid)
+    : 0;
+}
+
 /** The pause under way or just over: for one room, round and phase. */
 let pause: { key: string; until: number } | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -72,11 +87,12 @@ function follow(
   next: Snapshot | undefined,
   redraw: () => void,
 ) {
-  if (next && endedByKnockout(previous, next)) {
+  const stays = endingPause(previous, next);
+  if (next && stays) {
     clearTimeout(timer);
     pause = {
       key: keyOf(next),
-      until: performance.now() + KNOCKOUT_PAUSE_MS,
+      until: performance.now() + stays,
     };
     document.body.classList.add(FALLEN_MARK);
     // A finished match may send no more snapshots: bring its results in.
@@ -84,7 +100,7 @@ function follow(
       // A timer may run a hair early by the clock knockoutPaused reads.
       if (pause) pause.until = Math.min(pause.until, performance.now());
       redraw();
-    }, KNOCKOUT_PAUSE_MS);
+    }, stays);
     return;
   }
   if (!pause || (next && pause.key === keyOf(next))) return;

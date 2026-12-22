@@ -25,6 +25,9 @@ export const LANTERN_ARROW_AFTER = 1;
 /** The real one's shadow comes up from the light's edge to this far inside (px). */
 export const TELL_IN = 28;
 
+/** Once it is found: its copies melt, it wakes and takes a step (inkpurr-ending.ts). */
+const ENDING_MS = 1400;
+
 type Point = { x: number; y: number };
 
 /** Whether the lantern lights them, at least `inside` px from its light's edge. */
@@ -100,10 +103,38 @@ function plate(
   );
 }
 
+/** The real one curled up, over its feet (px), with a little room round it. */
+const FACE = { half: 60, up: 96, down: 14 };
+
+/**
+ * Your own plate goes under your feet while the lantern hangs, and whenever
+ * it would lie on the real one in the lantern's light: its sleeping face is
+ * what you came to see.
+ */
+function plateBelow(
+  { raid, players }: Snapshot,
+  _id: string,
+  { fighter, me, px }: PlateSpot,
+) {
+  const lantern = raid?.story?.lantern;
+  if (me || !lantern) return false;
+  if (lantern.hung) return true;
+  const real = players.find((p) => p.id === raid.bossId);
+  if (!real || !lights(lantern, real)) return false;
+  const bottom = fighter.y - PLATE.over;
+  return (
+    Math.abs(fighter.x - real.x) < FACE.half + PLATE.x * px &&
+    bottom > real.y - FACE.up &&
+    bottom - 2 * PLATE.y * px < real.y + FACE.down
+  );
+}
+
 export const INKPURR_VIEW: KeeperView = {
   holding: "story.keeper.hiding",
   cue,
   plate,
+  plateBelow,
+  ending: ENDING_MS,
   answer: ({ story }, from) => {
     const lantern = story?.lantern;
     if (!lantern || lantern.hung || lantern.held === from.id) return undefined;

@@ -22,6 +22,7 @@ import type { LayerAt } from "../../raid-layers";
 import { pieceAtlas, stageOn } from "../../raid-piece-stage";
 import { poolFlicker } from "../../raid-yard-pieces";
 import { keeperHolding } from "../keeper-phase";
+import { sinceWon, stepped, steppedTo } from "./inkpurr-ending";
 import { FLOOR, SHADOW, TELL_IN, shadowFall } from "./inkpurr";
 import { HOOK, LAMP_HEIGHT, lanternPieces } from "./inkpurr-lantern-pieces";
 
@@ -170,7 +171,9 @@ export function drawStoryLantern(
     sx: size,
   });
   const real = state.players.find((p) => p.id === raid.bossId);
-  if (floor && real) drawTell(floor, light, real, glow);
+  const won = sinceWon(g, state, clock) ?? 0;
+  if (floor && real)
+    drawTell(floor, light, steppedTo(real, stepped(won, reduced)), glow);
 
   const lamp = stageOn(
     at ? at("story-lantern", ground) : g,

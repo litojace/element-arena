@@ -55,7 +55,11 @@ import {
 } from "./raid-yard-pieces";
 import { keeperHolding } from "./story/keeper-phase";
 import { drawStoryLantern } from "./story/keepers/inkpurr-lantern-art";
-import { hidingLooks, type HidingBody } from "./story/keepers/inkpurr-bodies";
+import {
+  hidingLooks,
+  meltingCopies,
+  type HidingBody,
+} from "./story/keepers/inkpurr-bodies";
 import {
   drawAscendantInkWarning,
   drawMoonPools,
@@ -857,6 +861,7 @@ export function drawGloomshade(
   // Copies first, so the real one draws on top where they overlap.
   const bodies: HidingBody[] = [
     ...(r.decoys ?? []).map((d) => ({ ...d, real: false })),
+    ...meltingCopies(g, state, clock),
     { x: boss.x, y: boss.y, real: true, id: 0 },
   ];
   const hiding = hidingLooks(g, state, bodies, clock, reduced, me);

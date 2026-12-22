@@ -48,6 +48,13 @@ export interface KeeperView {
   headroom?: (raid: RaidState) => number | undefined;
   /** How much of a fighter's name plate shows (0 to 1; none: all of it). */
   plate?: (state: Snapshot, id: string, on: PlateSpot) => number | undefined;
+  /** Whether a fighter's name plate shows under their feet, not over their head. */
+  plateBelow?: (state: Snapshot, id: string, on: PlateSpot) => boolean;
+  /**
+   * How long the court stays in view once the phase is won, before the
+   * results (ms), for a last moment worth seeing (battle/knockout-pause.ts).
+   */
+  ending?: number;
   /** Where the answer arrow points from `from` (you), or none. */
   answer?: (
     raid: RaidState,

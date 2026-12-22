@@ -77,6 +77,14 @@ export const keeperHeadroom = (raid: RaidState) =>
 export const keeperPlate = (state: Snapshot, id: string, on: PlateSpot) =>
   (state.raid && viewOf(state.raid)?.plate?.(state, id, on)) ?? 1;
 
+/** Whether the phase wants a raider's name plate under their feet. */
+export const keeperPlateBelow = (state: Snapshot, id: string, on: PlateSpot) =>
+  (state.raid && viewOf(state.raid)?.plateBelow?.(state, id, on)) ?? false;
+
+/** How long the court stays in view once the phase is won (ms). */
+export const keeperEnding = (raid: RaidState | undefined) =>
+  (raid?.result === "victory" && viewOf(raid)?.ending) || 0;
+
 /** Where the answer arrow points during the phase, or none. */
 export const keeperAnswer = (
   raid: RaidState,
