@@ -13,7 +13,11 @@ import {
 } from "./skins/collection-fx";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
-import { KNOCKOUT_FINISHES, finishLoop } from "./skins/knockout-fx";
+import {
+  KNOCKOUT_FINISHES,
+  drawThumbnail,
+  finishLoop,
+} from "./skins/knockout-fx";
 import { reducedMotionQuery } from "./reduced-motion";
 import "./cosmetic-fx.css";
 import {
@@ -212,7 +216,7 @@ function draw(live: Live, now: number, paint = true) {
       : live.frozen
         ? (now - live.start) / 1000
         : finishLoop(finish, (now - live.start) / 1000);
-    finish.full(gb, gf, t, true);
+    drawThumbnail(finish, gb, gf, t);
   } else {
     const period = 3.6;
     const t = still ? 1 : ((now - live.start) / 1000) % period;

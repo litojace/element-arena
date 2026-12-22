@@ -24,6 +24,7 @@ import {
   type Ball,
   type Tone,
 } from "./shapes";
+import { LYING } from "./stand-in";
 
 const FIZZ: Tone = {
   ink: 0x5d3208,
@@ -286,7 +287,8 @@ const IN = [0, 0.18] as const,
 export const badHairDay: KnockoutFinish = {
   length: 1.1,
   still: 0.56,
-  reach: { w: 220, h: 116, feet: 0.88 },
+  reach: { w: 216, h: 116, feet: 0.84 },
+  over: LYING,
   hold: (t) => ({ solid: 1 - smooth(span(t, ...OVER)) }),
   cues: [{ at: CROSS[0], sound: "story-finish-zap" }],
   full(behind, front, t, rich, body = USUAL) {

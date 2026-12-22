@@ -13,6 +13,7 @@ import {
   type Ball,
   type Tone,
 } from "./shapes";
+import { LYING } from "./stand-in";
 
 const INK = 0x40170f;
 const PAPER: Tone = {
@@ -206,7 +207,8 @@ const PUFF: readonly Ball[] = [
 export const lightsOut: KnockoutFinish = {
   length: 1.1,
   still: 0.82,
-  reach: { w: 200, h: 116, feet: 0.88 },
+  reach: { w: 224, h: 116, feet: 0.84 },
+  over: LYING,
   hold: (t) => ({ solid: 1 - smooth(span(t, ...OVER)) }),
   cues: [{ at: BLOW[0], sound: "story-finish-blow" }],
   /** Their own light goes out, a warm dark, and softly comes back. */

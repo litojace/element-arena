@@ -13,6 +13,7 @@ import {
   type Ball,
   type Tone,
 } from "./shapes";
+import { LYING } from "./stand-in";
 
 const INK = 0x3d2440;
 const RAINBOW = [0xff9dba, 0xffc88c, 0xfff0ac, 0xabe6bf, 0xa6d8fb, 0xcfbaff];
@@ -130,7 +131,8 @@ function lamp(g: G, x: number) {
 export const curtainCall: KnockoutFinish = {
   length: 1.1,
   still: 0.8,
-  reach: { w: 190, h: 120, feet: 0.86 },
+  reach: { w: 166, h: 142, feet: 0.7 },
+  over: LYING,
   hold: (t) => ({ solid: 1 - smooth(span(t, ...OVER)) }),
   cues: [
     { at: 0.1, sound: "story-finish-curtain" },

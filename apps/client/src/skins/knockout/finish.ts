@@ -46,12 +46,14 @@ export interface KnockoutFinish {
   rest?: number;
   /** The room a thumbnail gives it, in units; `feet`: how far down. */
   reach: { w: number; h: number; feet: number };
+  /** Who a thumbnail shows it over (stand-in.ts); left out: nobody. */
+  over?: Fallen;
   /**
    * The full show `t` seconds in, for a knockout that ended the round.
    * `behind` and `front`: layers just behind and just in front of the
    * fallen fighter. `rich`: the extra pieces of High and Medium graphics.
    * `body`: the circle that holds the fallen fighter as it lies, before any
-   * lift (left out on a thumbnail, which has no fighter).
+   * lift (on a thumbnail, `over`).
    *
    * The next screen starts to come in 1.1 s after the knockout
    * (battle/knockout-pause.ts): what matters is over by then.

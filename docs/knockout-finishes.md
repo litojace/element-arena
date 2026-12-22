@@ -72,6 +72,9 @@ it once you own a finish, and to everyone once Story mode is out
    `skins/knockout-fx.ts`: a pure function of time, plain
    Graphics calls only (no texture, no glow sprite), so a fight makes nothing
    and the Wardrobe and the tiles draw the same picture.
+   Its tile has no fighter: `over` puts a cloth doll there, lying or sat up
+   (`skins/knockout/stand-in.ts`), and `reach` frames all it draws (the unit
+   test fails on anything cut).
 4. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, and a
    recipe in `knockout-sounds.ts`. `tests/visual/finish-sounds.spec.ts` holds
    them at their recipe's level and under the knockout's own hit.

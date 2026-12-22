@@ -99,7 +99,7 @@ const CROWN_DROPS: [number, number][] = [
 export const royalBubble: KnockoutFinish = {
   length: 1.1,
   still: 0.75,
-  reach: { w: 126, h: 146, feet: 0.94 },
+  reach: { w: 132, h: 146, feet: 0.94 },
   lift: bubbleLift,
   cues: [
     { at: 0.02, sound: "story-finish-bubble" },

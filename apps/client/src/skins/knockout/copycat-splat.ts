@@ -5,13 +5,14 @@ import { STREWN, USUAL, type G, type KnockoutFinish, type Pt } from "./finish";
 import { posed } from "./posed";
 import {
   arcOf,
-  crescent,
   form,
   groundShadow,
   limb,
+  moon,
   smoothLine,
   type Tone,
 } from "./shapes";
+import { LYING } from "./stand-in";
 
 const INKPURR: Tone = {
   ink: 0x1a0c33,
@@ -109,8 +110,8 @@ function copycat(g: G, { x, y, s, look, tail, low, pose, paws }: Copy) {
         p(tail * 27, -29),
       ];
   limb(g, smoothLine(curl, 6), (k) => (9 - 4 * k) * s, INKPURR, 1.8);
-  const moon = low ? p(tail * 47, -7) : p(tail * 25, -34);
-  form(g, crescent(moon.x, moon.y, 7 * s, tail > 0 ? -0.3 : 2.6), GOLD, 1.6);
+  const tip = low ? p(tail * 47, -7) : p(tail * 25, -34);
+  moon(g, tip.x, tip.y, 7 * s, GOLD, 1.6, tail > 0 ? -0.3 : 2.6);
   /** A paw on its way from where it rests to where the pose has it. */
   const up = (rest: Pt, to: Pt): Pt => ({
     x: rest.x + (to.x - rest.x) * paws,
@@ -211,7 +212,8 @@ const MELT = [0.8, 0.94] as const,
 export const copycatSplat: KnockoutFinish = {
   length: 1.1,
   still: 0.66,
-  reach: { w: 220, h: 110, feet: 0.72 },
+  reach: { w: 222, h: 142, feet: 0.42 },
+  over: LYING,
   hold: (t) => ({ solid: 1 - smooth(span(t, ...DRY)) }),
   cues: [
     { at: 0.02, sound: "story-finish-splat" },

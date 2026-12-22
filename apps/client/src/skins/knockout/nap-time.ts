@@ -24,10 +24,12 @@ import {
   crescent,
   form,
   groundShadow,
+  moon,
   smoothLine,
   star,
   type Tone,
 } from "./shapes";
+import { SEATED } from "./stand-in";
 
 /* Snoozaku's knockout finish: Nap Time. They sink onto his moon cushion, a
  * quilt settles round them, and they nod off sitting up. */
@@ -128,9 +130,9 @@ function cushion(g: G, x: number, y: number, half: number, sunk: number) {
     round(0).map((p) => ({ x: p.x, y: p.y - 0.7 })),
   );
   // Snoozaku's moon, sewn on under the seam.
-  const moon = crescent(x, y + low * 0.76, half * 0.095, -0.4);
-  g.fillStyle(GOLD.base, 1).fillPoints(moon, true);
-  g.lineStyle(1, GOLD.ink, 0.8).strokePoints(moon, true, true);
+  const sewn = crescent(x, y + low * 0.76, half * 0.095, -0.4);
+  g.fillStyle(GOLD.base, 1).fillPoints(sewn, true);
+  g.lineStyle(1, GOLD.ink, 0.8).strokePoints(sewn, true, true);
   // Lit where it swells on the left; pressed in where they sit.
   g.fillStyle(CUSHION.light, 0.55).fillPoints(
     smoothLine(
@@ -380,7 +382,8 @@ function zed(g: G, x: number, y: number, s: number, a: number) {
 export const napTime: KnockoutFinish = {
   length: 1.1,
   still: 0.7,
-  reach: { w: 150, h: 124, feet: 0.82 },
+  reach: { w: 126, h: 126, feet: 0.67 },
+  over: SEATED,
   lift: (t) => (t < OVER[1] ? seat(t) : 0),
   hold: (t) => ({
     asleep: smooth(span(t, ...SHUT)),
@@ -454,11 +457,12 @@ export const napTime: KnockoutFinish = {
     if (night <= 0) return;
     const my = Math.max(-78, head.y - head.r * 0.72 - up),
       mx = clearOf(body, my + up);
-    form(
+    moon(
       posed(front, { about: { x: mx, y: my }, a: night }),
-      crescent(mx, my, 8.4),
+      mx,
+      my,
+      8.4,
       GOLD,
-      1.8,
     );
     if (rich) {
       const rise = span(t, 0.5, 0.86);
@@ -487,12 +491,9 @@ export const napTime: KnockoutFinish = {
         turn: (hash(i) - 0.5) * 0.8,
         a,
       });
-      form(
-        pen,
-        i % 2 ? star(x, y, size, 0.46) : crescent(x, y, size * 0.85),
-        i % 3 ? GOLD : LINING,
-        1.2,
-      );
+      const tone = i % 3 ? GOLD : LINING;
+      if (i % 2) form(pen, star(x, y, size, 0.46), tone, 1.2);
+      else moon(pen, x, y, size * 0.85, tone, 1.2);
     });
   },
 };

@@ -26,8 +26,10 @@ import {
   GROUND_REACH,
   USUAL,
 } from "../../apps/client/src/skins/knockout/finish";
+import { moon } from "../../apps/client/src/skins/knockout/shapes";
 import {
   KNOCKOUT_FINISHES,
+  drawThumbnail,
   finishLoop,
   heldPictures,
   knockoutPreview,
@@ -357,6 +359,18 @@ describe.each(FINISHES)("%s", (id, finish) => {
       }
     }
   });
+  it("fits its tile whole, with nothing cut", () => {
+    const { g, drawn } = recorder();
+    drawThumbnail(finish, g, g, finish.still);
+    const seen = drawn.filter((d) => d.alpha > 0.05),
+      { w, h, feet } = finish.reach;
+    expect(Math.min(...seen.map((d) => d.x - d.rx))).toBeGreaterThan(-w / 2);
+    expect(Math.max(...seen.map((d) => d.x + d.rx))).toBeLessThan(w / 2);
+    expect(Math.min(...seen.map((d) => d.y - d.ry))).toBeGreaterThan(-h * feet);
+    expect(Math.max(...seen.map((d) => d.y + d.ry))).toBeLessThan(
+      h * (1 - feet),
+    );
+  });
   it("shows on the Wardrobe's stage, held still when paused", () => {
     expect(knockoutPreview(id, 0, false)).toMatchObject({
       down: false,
@@ -452,6 +466,31 @@ describe("a finish's show", () => {
   });
 });
 
+describe("a finish's moon", () => {
+  it.each([-0.4, 0, 2.6])(
+    "is shaded inside its crescent only (turn %s)",
+    (turn) => {
+      const shapes: { x: number; y: number }[][] = [];
+      const g: any = {
+        fillStyle: () => g,
+        lineStyle: () => g,
+        strokePoints: () => g,
+        fillPoints: (p: { x: number; y: number }[]) => (shapes.push(p), g),
+      };
+      moon(g, 0, 0, 10, { ink: 0, dark: 0, base: 0, light: 0 }, 1.8, turn);
+      expect(shapes).toHaveLength(4);
+      // All but its outline: inside its own round, outside the one cut from it.
+      const cut = {
+        x: Math.cos(turn - 0.35) * 4.2,
+        y: Math.sin(turn - 0.35) * 4.2,
+      };
+      for (const p of shapes.slice(1).flat()) {
+        expect(Math.hypot(p.x, p.y)).toBeLessThan(10.01);
+        expect(Math.hypot(p.x - cut.x, p.y - cut.y)).toBeGreaterThan(7.79);
+      }
+    },
+  );
+});
 describe("the circle round a posed fighter", () => {
   it("holds its parts, turned as they are", () => {
     const box = {

@@ -1,11 +1,12 @@
 import { smooth, span } from "./fx-timing";
-import type { KnockoutFinish } from "./knockout/finish";
+import type { G, KnockoutFinish } from "./knockout/finish";
 import { royalBubble } from "./knockout/royal-bubble";
 import { badHairDay } from "./knockout/bad-hair-day";
 import { copycatSplat } from "./knockout/copycat-splat";
 import { curtainCall } from "./knockout/curtain-call";
 import { lightsOut } from "./knockout/lights-out";
 import { napTime } from "./knockout/nap-time";
+import { standIn } from "./knockout/stand-in";
 import { woollyBoulder } from "./knockout/woolly-boulder";
 
 /** Each finish by its item's id (packages/shared journey.ts STORY_KNOCKOUTS). */
@@ -31,6 +32,23 @@ export function heldPictures(
     { at: finish.still, alpha: 1 - k },
     { at: finish.rest, alpha: k },
   ].filter((p) => p.alpha > 0);
+}
+
+/** A thumbnail's picture `t` seconds in, over its stand-in if it has one. */
+export function drawThumbnail(
+  finish: KnockoutFinish,
+  behind: G,
+  front: G,
+  t: number,
+) {
+  const { over } = finish;
+  finish.full(behind, front, t, true, over);
+  if (over)
+    standIn(behind, over, {
+      held: finish.hold?.(t),
+      dim: finish.dim?.(t),
+      lift: finish.lift?.(t),
+    });
 }
 
 /** A thumbnail's loop: it opens on the held picture, which says what the

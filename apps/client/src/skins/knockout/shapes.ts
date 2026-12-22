@@ -168,16 +168,73 @@ export function star(
   });
 }
 
+/** A crescent moon's two edges from its lower tip to its upper one, open to
+ * the upper right: outside, and inside. */
+function crescentEdges(x: number, y: number, r: number, turn: number) {
+  const cut = turn - 0.35;
+  return {
+    outer: arcOf(x, y, r, r, 0.55 + turn, 5.05 + turn, 18),
+    inner: arcOf(
+      x + Math.cos(cut) * r * 0.42,
+      y + Math.sin(cut) * r * 0.42,
+      r * 0.78,
+      r * 0.78,
+      0.85 + turn,
+      4.75 + turn,
+      18,
+    ),
+  };
+}
 /** A crescent moon, open to the upper right. */
-export const crescent = (x: number, y: number, r: number, turn = 0): Pt[] => [
-  ...arcOf(x, y, r, r, 0.55 + turn, 5.05 + turn, 18),
-  ...arcOf(
-    x + Math.cos(turn - 0.35) * r * 0.42,
-    y + Math.sin(turn - 0.35) * r * 0.42,
-    r * 0.78,
-    r * 0.78,
-    4.75 + turn,
-    0.85 + turn,
-    14,
-  ),
-];
+export function crescent(x: number, y: number, r: number, turn = 0): Pt[] {
+  const { outer, inner } = crescentEdges(x, y, r, turn);
+  return [...outer, ...inner.reverse()];
+}
+/** A crescent as a solid form. `form` would shade it past its inner edge:
+ * a shape shrunk about its middle leaves one that is hollow there. */
+export function moon(
+  g: G,
+  x: number,
+  y: number,
+  r: number,
+  tone: Tone,
+  line = 1.8,
+  turn = 0,
+) {
+  const { outer, inner } = crescentEdges(x, y, r, turn),
+    whole = [...outer, ...[...inner].reverse()];
+  /** How far each point of its back faces the light, up and to the left. */
+  const lit = outer.map((p) => ((x - p.x) * 0.6 + (y - p.y) * 0.8) / r);
+  /** The part of it that is at least `least` lit, from `near` to `far` of
+   * the way in (0..1), clear of its tips. */
+  const part = (near: (lit: number) => number, far: number, least: number) => {
+    const along = outer
+      .map((_, i) => i)
+      .slice(1, -1)
+      .filter((i) => lit[i] >= least);
+    const across = (i: number, k: number): Pt => ({
+      x: outer[i].x + (inner[i].x - outer[i].x) * k,
+      y: outer[i].y + (inner[i].y - outer[i].y) * k,
+    });
+    return [
+      ...along.map((i) => across(i, near(lit[i]))),
+      ...along.reverse().map((i) => across(i, far)),
+    ];
+  };
+  g.fillStyle(tone.dark, 1).fillPoints(whole, true);
+  g.fillStyle(tone.base, 1);
+  g.fillPoints(
+    part((k) => 0.4 * Math.max(0, -k), 1, -1),
+    true,
+  );
+  g.fillStyle(tone.light, 0.35);
+  g.fillPoints(
+    part(() => 0.12, 0.72, 0.35),
+    true,
+  );
+  g.fillPoints(
+    part(() => 0.2, 0.52, 0.7),
+    true,
+  );
+  if (line > 0) g.lineStyle(line, tone.ink, 1).strokePoints(whole, true, true);
+}

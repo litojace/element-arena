@@ -266,7 +266,7 @@ export const woollyBoulder: KnockoutFinish = {
   length: 1.35,
   still: 0.4,
   rest: 1.1,
-  reach: { w: 152, h: 98, feet: 0.84 },
+  reach: { w: 152, h: 114, feet: 0.79 },
   cues: [{ at: LAND, sound: "story-finish-boulder" }],
   full(behind, front, t, rich, fallen) {
     // A thumbnail's frame is close round the boulder: less room for dust.
