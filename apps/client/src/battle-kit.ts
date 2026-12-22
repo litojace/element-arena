@@ -54,13 +54,14 @@ export { installGraphicsRenderer } from "./graphics-render";
 export { plateFx } from "./skill-fx-nature";
 export { drawLeafStorm } from "./ultimate-fx/leaf-storm";
 export { krakenHold } from "./ultimate-fx/kraken-grasp";
-export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
+export { holdClampFuse } from "./skill-fx/coilemur/static-clamp";
+export { holdLiveWire } from "./skill-fx/coilemur/live-wire";
+export { holdRodLine } from "./skill-fx/voltkit/rod-line";
 export {
   MOUNTAIN_RING,
   drawMountain,
   giantLasts,
 } from "./ultimate-fx/mountain-wake";
-export { knowFighters } from "./ultimate-fx/fighter-spots";
 export { drawLetGo } from "./ultimate-fx/held";
 export { drawLasting } from "./skill-fx";
 export { holdPin } from "./skill-fx/halcyra/pinning-quill";

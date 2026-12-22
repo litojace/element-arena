@@ -27,7 +27,6 @@ export const BESPOKE: ReadonlySet<string> = new Set([
   "radiant-flare",
   "wraith-hunt",
   "thunderstorm",
-  "static-clamp",
   "kraken-grasp",
   "crystal-cage",
   // Terradon's rework (30 Nov 2026) draws its own rock and dust.

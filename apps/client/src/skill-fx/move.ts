@@ -9,6 +9,8 @@ export type HitFx = (
   y: number,
   color: number,
   shot: Shot,
+  /** Whoever is hit, to stay on them as the blow throws them back. */
+  at?: Follow,
 ) => void;
 /**
  * A shot's hit: nothing more. The server tells of the blow twice, as the

@@ -18,6 +18,7 @@ import {
 import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { solidAt } from "../../apps/client/src/ultimate-fx/sunlink";
+import { SNOW } from "../../apps/client/src/ultimate-fx/whiteout";
 
 /*
  * What an ultimate redrawn as a scene (ultimate-fx/) may never lose: the edge
@@ -36,6 +37,8 @@ interface Drawn {
   walls: number[];
   /** Straight lines drawn: a lane's edges. */
   lines: { from: Pt; to: Pt }[];
+  /** Whiteout's snow lying or blown over the floor, each piece's outline. */
+  snow: Pt[][];
 }
 /** Anything callable, chainable and readable: a stand-in for Phaser objects. */
 function deep(own: Record<string | symbol, unknown> = {}): any {
@@ -46,7 +49,7 @@ function deep(own: Record<string | symbol, unknown> = {}): any {
   });
 }
 function fakeScene() {
-  const drawn: Drawn = { edges: [], white: [], walls: [], lines: [] };
+  const drawn: Drawn = { edges: [], white: [], walls: [], lines: [], snow: [] };
   const graphics = () => {
     let fill = { color: 0, alpha: 0 },
       line = 0;
@@ -68,7 +71,9 @@ function fakeScene() {
                   for (const angle of ALL_ROUND)
                     drawn.edges.push({ r: a[2] / 2, angle });
                 if (key === "fillPoints") {
-                  const [, b, top] = a[0] as unknown as Pt[];
+                  const outline = a[0] as unknown as Pt[],
+                    [, b, top] = outline;
+                  if (fill.color === SNOW) drawn.snow.push(outline);
                   if (b.x === top.x) drawn.walls.push(b.y - top.y);
                 }
                 if (key === "strokePoints" && line >= 0.5)
@@ -297,3 +302,43 @@ it("Mind Maze's walls stand as long as its zone, and are flush 0.32 s after it, 
     expect(at(ends + 0.65)).toBe(0);
   }
 });
+
+it.each(Object.entries(LOOKS))(
+  "Whiteout's gusts thin to a thread over a fighter, with %s",
+  (_look, settings) => {
+    const move = CHARACTERS.glacelle.skills[ULT_SLOT],
+      { color } = CHARACTERS.glacelle;
+    /** How thick the snow is, at its thickest, within `reach` of AT. */
+    const thickest = (reach: number, fighters: Pt[]) => {
+      const { scene, graphics, drawn } = fakeScene(),
+        fx = fxFor(scene),
+        began = fx.time;
+      Object.assign(fx, { reduced: false, density: 1 }, settings);
+      fx.setFighters(new Map(fighters.map((at, i) => [String(i), at])));
+      for (let s = 0; s < move.duration; s += 0.05) {
+        fx.time = began + s * 1000;
+        drawZone(
+          graphics(),
+          zoneOf(move, color),
+          s / move.duration,
+          fx.time,
+          !!fx.reduced,
+        );
+        drawLetGo(scene);
+      }
+      // An outline runs along one side and back along the other.
+      return Math.max(
+        0,
+        ...drawn.snow.flatMap((o) =>
+          o
+            .slice(0, o.length / 2)
+            .map((p, i) => ({ p, q: o[o.length - 1 - i] }))
+            .filter(({ p }) => Math.hypot(p.x - AT.x, p.y - AT.y) < reach)
+            .map(({ p, q }) => Math.hypot(p.x - q.x, p.y - q.y)),
+        ),
+      );
+    };
+    expect(thickest(30, [AT])).toBeLessThan(2);
+    expect(thickest(120, [])).toBeGreaterThan(4);
+  },
+);

@@ -1550,7 +1550,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Effect sprites are painted now, not when they first appear mid-fight
     // (the first hit, the first skill, the first pillar to crumble).
     kit.fxFor(this);
-    kit.knowFighters(this, this.positions);
     kit.prepareSurfaceTextures(this);
     // The floor picture: showArena has the room's court painted across
     // frames (once per arena, at floorBake's density, court-paint/) and
@@ -3317,16 +3316,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const live =
           Math.hypot(z.x - x, z.y - y) <= rod.reach &&
           segmentClear({ x, y }, z);
-        kit.drawRodLine(
-          this,
+        kit.holdRodLine(this, {
+          owner: p.id,
           x,
-          y - jump,
-          z.x,
-          z.y,
-          reducedMotion ? 0 : _time,
-          CHARACTERS[p.character].color,
+          y: y - jump,
+          rod: z,
+          color: CHARACTERS[p.character].color,
           live,
-        );
+        });
       }
       if (serverPlayer.clone)
         lasts(skillOfKind(serverPlayer, "clone"), serverPlayer.clone);
@@ -3351,16 +3348,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       } else if (serverPlayer.tether && wire) {
         const to = this.positions.get(serverPlayer.tether.target);
         if (to)
-          kit.drawLiveWire(
-            this,
+          kit.holdLiveWire(this, {
+            owner: p.id,
             x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-            Math.hypot(to.x - x, to.y - y) / wire.at,
-          );
+            y: y - jump,
+            target: serverPlayer.tether.target,
+            tx: to.x,
+            ty: to.y,
+            color: CHARACTERS[p.character].color,
+            strain: Math.hypot(to.x - x, to.y - y) / wire.at,
+          });
       } else if (serverPlayer.tether) {
         const to = this.positions.get(serverPlayer.tether.target);
         if (to) lasts(skillInSlot(serverPlayer, serverPlayer.tether.skill), to);
@@ -3394,54 +3391,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         g.lineStyle(2, 0xd8f4ff, 0.75).strokeEllipse(x + skid, y + 14, 52, 16);
         g.fillStyle(0xd8f4ff, 0.15).fillEllipse(x, y + 14, 44, 12);
       }
-      // Static Clamp: a crackling ring that tightens as the charge runs out.
+      // Static Clamp: the clips and the coil that burns down between them.
       const clamp = serverPlayer.statuses.find(
         (s) => s.kind === "clamp" && s.until > serverTime,
       );
-      if (clamp) {
-        const left = Math.max(0, clamp.until - serverTime),
-          flick = reducedMotion ? 1 : 0.7 + 0.3 * Math.sin(_time / 30);
-        const r = 22 + 16 * Math.min(1, left / 1.5);
-        // The charge sizzles, faster as it runs out.
-        if (!reducedMotion)
-          kit
-            .fxFor(this)
-            .trail(`clamp-${p.id}`, 0.05 + 0.1 * Math.min(1, left), () =>
-              kit.fxFor(this).burst({
-                x,
-                y,
-                z: 30,
-                count: 1,
-                kind: "spark",
-                color: [0xffffff, 0x9fe8ff],
-                speed: [60, 160],
-                up: [60, 180],
-                life: [0.2, 0.4],
-                size: [0.8, 1.4],
-                grav: 1000,
-                bounce: 0.4,
-              }),
-            );
-        g.lineStyle(7, 0x2b6f8f, 0.35 * flick).strokeCircle(
+      if (clamp)
+        kit.holdClampFuse(this, {
+          id: p.id,
           x,
-          y - 18 - jump,
-          r,
-        );
-        g.lineStyle(3.5, 0x9fe8ff, 0.95 * flick).strokeCircle(
-          x,
-          y - 18 - jump,
-          r,
-        );
-        for (let k = 0; k < 4; k++) {
-          const a0 = (reducedMotion ? 0 : _time / 160) + (k * Math.PI) / 2;
-          g.lineStyle(2, 0xffffff, 0.8 * flick).lineBetween(
-            x + Math.cos(a0) * r,
-            y - 18 - jump + Math.sin(a0) * r,
-            x + Math.cos(a0 + 0.35) * (r - 7),
-            y - 18 - jump + Math.sin(a0 + 0.35) * (r - 7),
-          );
-        }
-      }
+          y: y - jump,
+          left: clamp.until - serverTime,
+        });
       // Kraken Grasp: a great arm round the enemy it holds.
       const held =
         serverPlayer.grab && this.positions.get(serverPlayer.grab.target);
