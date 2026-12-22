@@ -227,7 +227,10 @@ harness (`tests/visual`), signed in as "Blaze". Battles are the real server
 simulation running in the page, stepped one tick at a time with scripted
 inputs, so a run draws the same frames; the store set swaps in other
 champions and holds the raid boss clear of the squad (`MOMENTS`), which the
-README's pictures never see. The browser emulates each device: its size in
+README's pictures never see. No server answers the ping, so a fight's
+connection dot used to time the capture machine (red in heavy scenes); the
+script answers it at once and stops if the dot isn't green
+(`scripts/app-store/connection.ts`). The browser emulates each device: its size in
 points at its scale, touch, and the safe-area insets. Each capture is then
 laid out by `scripts/app-store/compose.ts` with Poster's faces (Anton
 headlines, kickers, tags and stickers; Archivo in the speech bubbles; the

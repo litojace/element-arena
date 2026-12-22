@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import { SHOTS, page } from "./compose";
 import { decodePng } from "../../tests/visual/png";
+import { answerPingAtOnce, checkConnectionDot } from "./connection";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import {
   DEVICES,
@@ -216,6 +217,7 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
         }),
       );
     await player(page);
+    await answerPingAtOnce(page);
     await page.addInitScript((moment) => Object.assign(window, moment), {
       ...MOMENTS[scene.name],
       __device: device.name,
@@ -280,6 +282,7 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
       await page.waitForTimeout(60);
       frames.push((await page.screenshot()) as Buffer);
     }
+    await checkConnectionDot(page, `${device.name} ${scene.name}`);
     const dir = `${OUT}/raw/${device.name}/burst`;
     mkdirSync(dir, { recursive: true });
     frames.forEach((f, k) => writeFileSync(`${dir}/${scene.name}-${k}.png`, f));
