@@ -129,6 +129,11 @@ restyled.
 
 Each PR brings its own color checks in `tests/visual` and its README pictures.
 
+Where the color goes, agreed with account 2 on the issue (#320): in `tokens.css`
+and `kit.css` as far as it can. `story*.css` comes last, since they are drawing
+the comic's bubbles there. The Plaza is theirs: they get the tokens and apply
+them.
+
 ## Running it
 
     LOOKS=today,a,b SIZES=phone SCREENS=shop OUT=<folder> npx playwright test --config scripts/color-study/playwright.config.ts
