@@ -38,7 +38,7 @@ export const CHAPTER_6_GROVE: Comic = {
               facing: "left",
               mood: "focus",
               moods: [{ at: 1700, mood: "hurt" }],
-              spot: { x: 50, bottom: 13, height: 44 },
+              spot: { x: 48, bottom: 13, height: 41 },
             },
             {
               // Looking anywhere else, a little warm.
@@ -66,23 +66,23 @@ export const CHAPTER_6_GROVE: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.square.fortySix",
-              left: 6,
-              right: 50,
+              left: 3,
+              right: 43,
               top: 3,
               at: 400,
             },
             {
               who: "pyranda",
               line: "story.ch6.square.onlyFortySix",
-              left: 14,
-              right: 50,
+              left: 3,
+              right: 43,
               top: 24,
               at: 1800,
             },
             {
               who: "puff",
               line: "story.ch6.square.roastIt",
-              left: 58,
+              left: 60,
               right: 3,
               top: 20,
               at: 3100,

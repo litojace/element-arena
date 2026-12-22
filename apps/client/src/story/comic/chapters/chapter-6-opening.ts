@@ -2,7 +2,28 @@
  * Chapter 6's opening comic, before its first stage (T1): panels 1 to 4 of
  * docs/story/chapter-6.md on claude/story-design (section 10, "Opening").
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor, ComicProp } from "../comic-types";
+
+/** The woodpile's two pages share the heap Pyranda hides behind and the two
+ * who find it. */
+const LOGS: ComicProp = {
+  picture: "hearthhollow-logs",
+  spot: { x: 67, bottom: 8, height: 21 },
+  front: true,
+};
+const CINDRAKE_BY_THE_LOGS: ComicActor = {
+  who: "cindrake",
+  pose: "idle",
+  facing: "right",
+  spot: { x: 19, bottom: 22, height: 34 },
+};
+const YOU_BY_THE_LOGS: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "right",
+  tag: true,
+  spot: { x: 41, bottom: 13, height: 46 },
+};
 
 export const CHAPTER_6_OPENING: Comic = {
   id: "ch6.opening",
@@ -168,7 +189,7 @@ export const CHAPTER_6_OPENING: Comic = {
               mood: "happy",
               noShadow: true,
               beats: [{ at: 300, pose: "basic" }],
-              spot: { x: 58, bottom: 52, height: 27 },
+              spot: { x: 58, bottom: 43, height: 27 },
             },
           ],
           cues: [{ at: 200, cue: "cackle" }],
@@ -176,9 +197,9 @@ export const CHAPTER_6_OPENING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.opening.youCant",
-              left: 8,
-              right: 48,
-              top: 10,
+              left: 22,
+              right: 6,
+              top: 3,
               at: 400,
             },
           ],
@@ -203,7 +224,7 @@ export const CHAPTER_6_OPENING: Comic = {
               who: "ladle",
               pose: "idle",
               facing: "right",
-              spot: { x: 21, bottom: 20, height: 28 },
+              spot: { x: 21, bottom: 18, height: 26 },
             },
             {
               who: "cindrake",
@@ -227,7 +248,7 @@ export const CHAPTER_6_OPENING: Comic = {
               line: "story.ch6.opening.seesAll",
               left: 5,
               right: 58,
-              top: 5,
+              top: 3,
               at: 700,
             },
             {
@@ -257,26 +278,15 @@ export const CHAPTER_6_OPENING: Comic = {
         {
           backdrop: "hearthhollow-woodpile",
           width: 1,
-          ms: 4600,
+          ms: 3200,
           camera: {
             from: { x: -3, y: 0, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.04 },
             ms: 3000,
           },
-          props: [
-            {
-              picture: "hearthhollow-logs",
-              spot: { x: 67, bottom: 8, height: 21 },
-              front: true,
-            },
-          ],
+          props: [LOGS],
           actors: [
-            {
-              who: "cindrake",
-              pose: "idle",
-              facing: "right",
-              spot: { x: 19, bottom: 22, height: 34 },
-            },
+            CINDRAKE_BY_THE_LOGS,
             {
               // Turned away it is all tail; poked, it peeks out of it.
               who: "pyranda",
@@ -285,16 +295,9 @@ export const CHAPTER_6_OPENING: Comic = {
               turns: [{ at: 1500, facing: "left" }],
               mood: "hurt",
               beats: [{ at: 1500, pose: "blink" }],
-              spot: { x: 66, bottom: 14, height: 52 },
+              spot: { x: 66, bottom: 14, height: 48 },
             },
-            {
-              who: "you",
-              pose: "idle",
-              facing: "right",
-              tag: true,
-              beats: [{ at: 1200, pose: "basic" }],
-              spot: { x: 41, bottom: 13, height: 46 },
-            },
+            { ...YOU_BY_THE_LOGS, beats: [{ at: 1200, pose: "basic" }] },
           ],
           cues: [
             { at: 900, cue: "logs" },
@@ -304,26 +307,56 @@ export const CHAPTER_6_OPENING: Comic = {
             {
               who: "pyranda",
               line: "quips.pyranda.hide",
-              left: 60,
+              left: 42,
               right: 3,
-              top: 3,
+              top: 5,
               at: 1800,
             },
+          ],
+        },
+      ],
+    },
+    {
+      id: "it-loves-that",
+      panels: [
+        {
+          backdrop: "hearthhollow-woodpile",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 3000,
+          },
+          props: [LOGS],
+          actors: [
+            CINDRAKE_BY_THE_LOGS,
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "hurt",
+              beats: [{ at: 1900, pose: "blink" }],
+              spot: { x: 66, bottom: 14, height: 48 },
+            },
+            YOU_BY_THE_LOGS,
+          ],
+          bubbles: [
             {
               who: "cindrake",
               line: "story.ch6.opening.itLovesThat",
               left: 3,
-              right: 62,
-              top: 19,
-              at: 2800,
+              right: 56,
+              top: 8,
+              at: 500,
             },
             {
               who: "pyranda",
               line: "story.ch6.opening.inAdvance",
-              left: 72,
-              right: 2,
-              top: 35,
-              at: 3800,
+              left: 47,
+              right: 3,
+              top: 5,
+              at: 1900,
             },
           ],
         },

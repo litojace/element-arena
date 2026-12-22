@@ -18,10 +18,10 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { teapot } from "./hearthhollow-kitchen";
 import { DUSK, NIGHT, PEAKS, ROOFS, aired } from "./peaks-light";
 import { paperLantern } from "./peaks-props";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { teapot } from "./teapot";
 
 type Pt = readonly [number, number];
 

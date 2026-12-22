@@ -112,7 +112,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 66, bottom: 12, height: 34 },
+              spot: { x: 66, bottom: 13.5, height: 32 },
             },
           ],
           sounds: [

@@ -3,7 +3,34 @@
  * on claude/story-design. Lumiwick won't come down; and Lumoth, who flew up
  * to it every night, says what it does up there.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor, ComicProp } from "../comic-types";
+
+/** Who stands where in the canyon, on both of its pages. */
+const ROCK: ComicProp = {
+  picture: "canyon-rock",
+  spot: { x: 30, bottom: 12, height: 20 },
+};
+const LUMIWICK_UP_THERE: ComicActor = {
+  who: "lumiwick",
+  pose: "idle",
+  mood: "happy",
+  noShadow: true,
+  spot: { x: 87, bottom: 55, height: 14 },
+};
+const CINDRAKE_ON_THE_ROCK: ComicActor = {
+  who: "cindrake",
+  pose: "idle",
+  facing: "right",
+  mood: "focus",
+  spot: { x: 30, bottom: 29, height: 36 },
+};
+const YOU_BY_THE_ROCK: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "left",
+  tag: true,
+  spot: { x: 80, bottom: 14, height: 34 },
+};
 
 export const CHAPTER_6_WALL: Comic = {
   id: "ch6.wall",
@@ -19,17 +46,14 @@ export const CHAPTER_6_WALL: Comic = {
         {
           backdrop: "canyon",
           width: 1,
-          ms: 4600,
+          ms: 3600,
           camera: {
             from: { x: 0, y: 1, zoom: 1.03 },
             to: { x: 1, y: 1, zoom: 1.08 },
-            ms: 4600,
+            ms: 3600,
           },
           props: [
-            {
-              picture: "canyon-rock",
-              spot: { x: 30, bottom: 12, height: 20 },
-            },
+            ROCK,
             {
               picture: "festival-ember",
               spot: { x: 9, bottom: 9, height: 15 },
@@ -48,14 +72,7 @@ export const CHAPTER_6_WALL: Comic = {
             },
           ],
           actors: [
-            {
-              who: "lumiwick",
-              pose: "idle",
-              mood: "happy",
-              noShadow: true,
-              beats: [{ at: 1500, pose: "basic" }],
-              spot: { x: 87, bottom: 55, height: 14 },
-            },
+            { ...LUMIWICK_UP_THERE, beats: [{ at: 1500, pose: "basic" }] },
             {
               who: "pyranda",
               pose: "idle",
@@ -63,21 +80,8 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "focus",
               spot: { x: 53, bottom: 12, height: 34 },
             },
-            {
-              who: "cindrake",
-              pose: "idle",
-              facing: "right",
-              mood: "focus",
-              beats: [{ at: 500, pose: "basic" }],
-              spot: { x: 30, bottom: 29, height: 36 },
-            },
-            {
-              who: "you",
-              pose: "idle",
-              facing: "left",
-              tag: true,
-              spot: { x: 80, bottom: 14, height: 34 },
-            },
+            { ...CINDRAKE_ON_THE_ROCK, beats: [{ at: 500, pose: "basic" }] },
+            YOU_BY_THE_ROCK,
           ],
           cues: [
             { at: 2400, cue: "sizzle" },
@@ -100,21 +104,52 @@ export const CHAPTER_6_WALL: Comic = {
               top: 2,
               at: 1400,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // …and what it looks at, over their heads.
+      id: "past-us",
+      panels: [
+        {
+          backdrop: "canyon",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 1, y: 1, zoom: 1.08 },
+            to: { x: 2, y: 0, zoom: 1.12 },
+            ms: 3600,
+          },
+          props: [ROCK],
+          actors: [
+            LUMIWICK_UP_THERE,
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 53, bottom: 12, height: 34 },
+            },
+            CINDRAKE_ON_THE_ROCK,
+            YOU_BY_THE_ROCK,
+          ],
+          bubbles: [
             {
               who: "cindrake",
               line: "story.ch6.canyon.rude",
               left: 3,
-              right: 76,
-              top: 34,
-              at: 2200,
+              right: 62,
+              top: 4,
+              at: 300,
             },
             {
               who: "pyranda",
               line: "story.ch6.canyon.pastUs",
               left: 40,
-              right: 36,
-              top: 24,
-              at: 3200,
+              right: 24,
+              top: 18,
+              at: 1300,
             },
           ],
         },
@@ -209,14 +244,14 @@ export const CHAPTER_6_WALL: Comic = {
               facing: "right",
               mood: "dizzy",
               moods: [{ at: 1500, mood: "normal" }],
-              spot: { x: 34, bottom: 14, height: 38 },
+              spot: { x: 34, bottom: 14, height: 34 },
               comes: { at: 200, ms: 900 },
             },
             {
               who: "pyranda",
               pose: "sit",
               facing: "left",
-              spot: { x: 60, bottom: 14, height: 40 },
+              spot: { x: 62, bottom: 14, height: 35 },
               comes: { at: 200, ms: 900 },
             },
             {
@@ -224,7 +259,7 @@ export const CHAPTER_6_WALL: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 80, bottom: 14, height: 40 },
+              spot: { x: 81, bottom: 14, height: 36 },
               comes: { at: 200, ms: 900 },
             },
           ],
@@ -233,16 +268,16 @@ export const CHAPTER_6_WALL: Comic = {
             {
               who: "lumoth",
               line: "story.ch6.wall.oneSpot",
-              left: 5,
-              right: 46,
-              top: 5,
+              left: 3,
+              right: 32,
+              top: 3,
               at: 1600,
             },
             {
               who: "lumoth",
               line: "story.ch6.wall.hummedAtMe",
-              left: 5,
-              right: 46,
+              left: 3,
+              right: 32,
               top: 28,
               at: 3200,
             },

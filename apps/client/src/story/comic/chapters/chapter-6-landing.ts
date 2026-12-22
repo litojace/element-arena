@@ -236,7 +236,7 @@ export const CHAPTER_6_LANDING: Comic = {
           ms: 4000,
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
-            to: { x: -2, y: 1, zoom: 1.22 },
+            to: { x: -2, y: 6, zoom: 1.18 },
             ms: 3600,
           },
           props: [
@@ -266,8 +266,8 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.landing.neitherWillTheOwl",
-              left: 52,
-              right: 6,
+              left: 49,
+              right: 2,
               top: 4,
               at: 2300,
             },

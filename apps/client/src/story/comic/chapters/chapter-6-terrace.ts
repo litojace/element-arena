@@ -47,7 +47,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               begins: { x: -46, up: 30 },
               legs: [{ at: 100, ms: 1100, to: { x: 0, up: 0 } }],
               noShadow: true,
-              spot: { x: 58, bottom: 24, height: 60 },
+              spot: { x: 55, bottom: 13, height: 47 },
             },
             {
               who: "cindrake",
@@ -74,8 +74,8 @@ export const CHAPTER_6_TERRACE: Comic = {
           sounds: [
             {
               text: "WHOOSH",
-              x: 14,
-              bottom: 66,
+              x: 15,
+              bottom: 58,
               tilt: -9,
               size: "loud",
               at: 500,
@@ -90,16 +90,16 @@ export const CHAPTER_6_TERRACE: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.terrace.allTheWayUp",
-              left: 13,
-              right: 58,
-              top: 5,
+              left: 24,
+              right: 12,
+              top: 3,
               at: 1800,
             },
             {
               who: "lumiwick",
               line: "story.ch6.terrace.soup",
-              left: 13,
-              right: 58,
+              left: 24,
+              right: 12,
               top: 26,
               at: 3000,
             },
@@ -166,7 +166,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               line: "story.ch6.terrace.snuffIt",
               left: 46,
               right: 4,
-              top: 20,
+              top: 21,
               at: 1700,
             },
             {

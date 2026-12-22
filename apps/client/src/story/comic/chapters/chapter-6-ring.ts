@@ -16,7 +16,7 @@ const YOU: ComicActor = {
   pose: "idle",
   facing: "left",
   tag: true,
-  spot: { x: 77, bottom: 12, height: 40 },
+  spot: { x: 77, bottom: 13.5, height: 37 },
 };
 
 export const CHAPTER_6_RING: Comic = {
@@ -45,7 +45,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 46, bottom: 20, height: 34 },
+              spot: { x: 46, bottom: 19, height: 32 },
             },
             CINDRAKE,
             YOU,
@@ -55,15 +55,15 @@ export const CHAPTER_6_RING: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.steps.letMeTry",
-              left: 48,
+              left: 28,
               right: 5,
-              top: 4,
+              top: 3,
               at: 400,
             },
             {
               who: "pyranda",
               line: "story.ch6.steps.didNine",
-              left: 48,
+              left: 28,
               right: 5,
               top: 24,
               at: 2400,

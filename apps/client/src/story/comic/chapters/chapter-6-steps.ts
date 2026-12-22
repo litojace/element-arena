@@ -11,21 +11,21 @@ const CINDRAKE: ComicActor = {
   pose: "sit",
   facing: "right",
   mood: "happy",
-  spot: { x: 26, bottom: 13, height: 42 },
+  spot: { x: 26, bottom: 13, height: 36 },
 };
 const YOU: ComicActor = {
   who: "you",
   pose: "idle",
   facing: "right",
   tag: true,
-  spot: { x: 48, bottom: 13, height: 42 },
+  spot: { x: 48, bottom: 13, height: 36 },
 };
 const PYRANDA: ComicActor = {
   who: "pyranda",
   pose: "sit",
   facing: "right",
   mood: "focus",
-  spot: { x: 70, bottom: 13, height: 42 },
+  spot: { x: 70, bottom: 13, height: 36 },
 };
 
 export const CHAPTER_6_STEPS: Comic = {
@@ -113,7 +113,7 @@ export const CHAPTER_6_STEPS: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.steps.notSmug",
-              left: 38,
+              left: 24,
               right: 20,
               top: 5,
               at: 700,
@@ -121,7 +121,7 @@ export const CHAPTER_6_STEPS: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.steps.nobodyAsks",
-              left: 38,
+              left: 24,
               right: 20,
               top: 26,
               at: 2300,
