@@ -18,6 +18,7 @@ import type { ArcadeId } from "../arcade.js";
 import type { ArenaId, CharacterId, MutatorId } from "../index.js";
 import type { RaidBossId } from "../raid-roster.js";
 import type { SpireEliteMechanic, SpireRole } from "../spire.js";
+import type { StoryEscortId } from "./escort.js";
 import type { StarGoal } from "./star-goals.js";
 
 /** A chapter's id: "c1" … "c7", "finale". */
@@ -67,13 +68,13 @@ export interface StoryFoe {
 /**
  * A rule a stage adds: one of the game's room rules (`MUTATORS`), an
  * arcade event's rule on the stage's court, no ultimates, or a body to
- * keep alive (`escort`).
+ * keep alive (`escort`: escort.ts, in a wave or elite stage).
  */
 export type StoryRule =
   | { kind: "mutator"; id: MutatorId }
   | { kind: "arcade"; event: ArcadeId }
   | { kind: "no-ultimate" }
-  | { kind: "escort" };
+  | { kind: "escort"; body: StoryEscortId };
 
 /**
  * A reward: coins, XP, Void Shards (to the champion the stage was won

@@ -24,7 +24,10 @@ import {
 import { storyEchoName } from "../../../../packages/shared/src/story/names.js";
 import type { StoryRunStatus } from "../../../../packages/shared/src/story/result.js";
 import type { StoryStageRecorded } from "../../../../packages/shared/src/story/rewards.js";
-import type { StoryRoomPlan } from "../../../../packages/shared/src/story/room-plan.js";
+import type {
+  StoryRoomPlan,
+  StorySnapshot,
+} from "../../../../packages/shared/src/story/room-plan.js";
 import type {
   StoryChapter,
   StoryStage,
@@ -61,6 +64,8 @@ export class StoryRun {
   readonly captainIds: string[] = [];
   /** What the player themselves did (the room's own hooks count here too). */
   readonly deeds = new DeedCounter();
+  /** What the room adds to the story's part of a snapshot (an escort). */
+  view?: () => Partial<StorySnapshot>;
   private lastEvent = 0;
   private lastPhase = "";
   private round: StoryRoundFacts | null = null;

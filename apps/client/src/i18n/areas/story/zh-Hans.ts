@@ -14,6 +14,7 @@ const lines: Lines<typeof story> = {
   "story.comic.you": "你",
 
   "story.title.ally": "盟友",
+  "story.escort.mortar": "石臼",
   "story.echo.name": "{name}的回响",
   "story.keeper.count": "阶段进度",
   "story.rule.noUltimate": "本关不能用大招。",
@@ -86,6 +87,8 @@ const lines: Lines<typeof story> = {
   "story.goal.noDashRound": "不冲刺赢下一局",
   "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
   "story.goal.roundElements": "用 {n} 种不同元素赢下一局",
+  "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
+  "story.goal.escortAbove.fawnfare": "让 Fawnfare 的血量始终高于 {pct}%",
   "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
   "story.goal.championOf": "用{names}获胜",
 };

@@ -14,6 +14,7 @@ const lines: Lines<typeof story> = {
   "story.comic.you": "Bạn",
 
   "story.title.ally": "Đồng minh",
+  "story.escort.mortar": "Cối",
   "story.echo.name": "Echo {name}",
   "story.keeper.count": "Tiến độ giai đoạn",
   "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
@@ -90,6 +91,8 @@ const lines: Lines<typeof story> = {
   "story.goal.noDashRound": "Thắng một hiệp mà không lướt",
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
+  "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ Fawnfare luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.championOf": "Thắng bằng {names}",
 };

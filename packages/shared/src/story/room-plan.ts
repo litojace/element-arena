@@ -31,6 +31,7 @@ import {
 } from "../spire.js";
 import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
+import type { EscortSnapshot, StoryEscortId } from "./escort.js";
 import {
   STORY_YOU,
   type StoryBotLevel,
@@ -75,8 +76,8 @@ export interface StoryRoomPlan {
   rounds: number | null;
   /** The ultimate can't be cast and its meter doesn't fill. */
   noUltimate: boolean;
-  /** A body on the player's side to keep alive (not built yet: 04-systems.md). */
-  escort: boolean;
+  /** Who or what the player keeps alive beside them (escort.ts), or nobody. */
+  escort: StoryEscortId | null;
   foes: StoryRoomFoe[];
   /** Champions beside the player, each at the ally rule (allies.ts). */
   allies: { champion: CharacterId; level: StoryBotLevel }[];
@@ -167,7 +168,7 @@ export function storyRoomPlan(
     mutators,
     rounds: stage.rounds ?? null,
     noUltimate: rules.some((r) => r.kind === "no-ultimate"),
-    escort: rules.some((r) => r.kind === "escort"),
+    escort: rules.find((r) => r.kind === "escort")?.body ?? null,
     foes: stage.foes.map((foe, i) => ({
       champion: echoChampion(foe, zone, i, seed, stage.allies ?? [], you),
       level: level(foe.level),
@@ -187,6 +188,8 @@ export function storyRoomPlan(
     throw new Error(
       `${where}: a \`captain\` is a match room's (an elite stage's borrows a move)`,
     );
+  if (plan.escort && kind !== "waves" && kind !== "elite")
+    throw new Error(`${where}: an escort is kept alive in a Spire room`);
   if (kind === "keeper") {
     if (!("raid" in place))
       throw new Error(`${where}: a Keeper stage is fought in its raid`);
@@ -255,6 +258,8 @@ export interface StorySnapshot {
   encore: boolean;
   /** Played without ultimates (chapter 1's T2). */
   noUltimate?: true;
+  /** Who the player keeps alive (escort.ts). */
+  escort?: EscortSnapshot;
 }
 
 /** A story room's snapshot block, from its plan. */

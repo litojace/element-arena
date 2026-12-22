@@ -836,7 +836,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         this.spire.state.floor,
         Math.max(1, this.raid.partySize),
       );
-      if (source?.echo && isRaider(target))
+      if (source?.echo && (isRaider(target) || target.body))
         amount *= scale.power * (1 - blessing(this, target, "stoneskin"));
       if (target.echo && source && isRaider(source))
         amount *= scale.armour * (1 + blessing(this, source, "keen"));

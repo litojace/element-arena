@@ -191,7 +191,7 @@ export function renderBattle() {
       ? [me, ...state.players.filter((p) => p !== me)]
       : state.raid?.spire
         ? // A climb's Echoes come and go: the names are the climbers'.
-          state.players.filter((p) => !p.echo)
+          state.players.filter((p) => !p.echo && !p.body)
         : state.players;
   // One score badge (names, rounds, the clock) for PvP and Practice alike:
   // health is over each fighter, and no one sees an opponent's ultimate

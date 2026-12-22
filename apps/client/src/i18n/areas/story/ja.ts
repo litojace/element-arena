@@ -14,6 +14,7 @@ const lines: Lines<typeof story> = {
   "story.comic.you": "あなた",
 
   "story.title.ally": "味方",
+  "story.escort.mortar": "臼",
   "story.echo.name": "{name}のエコー",
   "story.keeper.count": "フェーズの進み具合",
   "story.rule.noUltimate": "ここでは必殺技なし。",
@@ -89,6 +90,8 @@ const lines: Lines<typeof story> = {
   "story.goal.noDashRound": "ダッシュなしで1ラウンド勝つ",
   "story.goal.kosWithin": "敵{n}人を{s}秒以内に続けて倒す",
   "story.goal.roundElements": "{n}種類の属性でラウンドに勝つ",
+  "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
+  "story.goal.escortAbove.fawnfare": "FawnfareのHPをずっと{pct}%超に保つ",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
   "story.goal.championOf": "{names}で勝つ",
 };

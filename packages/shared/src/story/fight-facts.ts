@@ -88,6 +88,8 @@ export interface StoryFightFacts {
   keeperFeat: boolean;
   /** Goes of the Keeper's story phase that were lost. */
   phaseMisses: number;
+  /** The escort's lowest share of health (1 when the stage has none). */
+  escortLowest: number;
   /** The whole stage's count of the player's own play. */
   deeds: StoryDeeds;
 }
@@ -111,6 +113,7 @@ export const freshFightFacts = (champion: CharacterId): StoryFightFacts => ({
   foeDowns: [],
   keeperFeat: false,
   phaseMisses: 0,
+  escortLowest: 1,
   deeds: freshDeeds(),
 });
 
@@ -201,6 +204,8 @@ export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
       return f.keeperFeat;
     case "first-try":
       return f.phaseMisses === 0;
+    case "escort-above":
+      return f.escortLowest > goal.health;
     case "dodge-borrowed":
       return f.borrowedHits === 0;
     case "champion-of":
