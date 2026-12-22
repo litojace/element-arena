@@ -4686,6 +4686,7 @@ export class Arena {
             Math.hypot(b.x - orb.x, b.y - orb.y),
         )[0];
       if (!taker) return true;
+      this.orbTaken(taker);
       if (orb.kind === "energy") {
         const before = taker.ult ?? 0;
         this.chargeUlt(taker, RULES.orbEnergy);
@@ -4711,6 +4712,8 @@ export class Arena {
       return false;
     });
   }
+  /** A fighter has just picked up an orb (a story room counts them). */
+  orbTaken(_p: Fighter) {}
   /** A team (or nobody, on a double knockout) takes the round. */
   endRound(team: Team | null) {
     const members =

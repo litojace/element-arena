@@ -9,15 +9,19 @@
  * - no ultimate charge on a "no ultimate" stage (the meter never fills);
  * - the ally rule (allies.ts): an ally deals part of its damage, bots
  *   pick it less, and a dizzy ally stands up (story-run.ts);
+ * - a captain's toughness and size (captain.ts);
  * - its bots play the objective (objective-hints.ts; no bot does on main);
  * - after each tick the run counts what happened (story-run.ts).
  */
 import { STORY_ALLY } from "../../../../packages/shared/src/story/allies.js";
 import { storySnapshot } from "../../../../packages/shared/src/story/room-plan.js";
-import type {
-  Ability,
-  Fighter,
-  Input,
+import { STORY_CAPTAIN } from "../../../../packages/shared/src/story/captain.js";
+import { SPIRE_PARTY } from "../../../../packages/shared/src/spire.js";
+import {
+  RULES,
+  type Ability,
+  type Fighter,
+  type Input,
 } from "../../../../packages/shared/src/index.js";
 import { ArcadeArena } from "../arcade.js";
 import { Arena } from "../simulation.js";
@@ -61,14 +65,34 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
       owner: string,
       ability?: Ability,
     ) {
-      const fromAlly =
-        owner !== target.id && this.story.allyIds.includes(owner);
-      super.damage(
-        target,
-        fromAlly ? amount * STORY_ALLY.damage : amount,
-        owner,
-        ability,
-      );
+      const { allyIds, captainIds } = this.story;
+      let dealt = amount;
+      if (owner !== target.id && allyIds.includes(owner))
+        dealt *= STORY_ALLY.damage;
+      if (captainIds.includes(target.id)) dealt *= STORY_CAPTAIN.takes;
+      super.damage(target, dealt, owner, ability);
+    }
+    /** A captain's hit area grows with its size, as in the Spire. */
+    override hitRadius(p: Fighter) {
+      return p.elite
+        ? RULES.radius * SPIRE_PARTY.eliteScale
+        : super.hitRadius(p);
+    }
+    override orbTaken(p: Fighter) {
+      super.orbTaken(p);
+      this.countFor(p)?.orb();
+    }
+    override dropGems(p: Fighter, count: number) {
+      this.countFor(p)?.gemsLost(Math.min(count, p.gems ?? 0));
+      super.dropGems(p, count);
+    }
+    /**
+     * The player's deeds, when `p` is the player. A bot's look-ahead plays
+     * a copy of the room whose run is plain data: nothing counts there.
+     */
+    countFor(p: Fighter) {
+      const run = storyRunOf(this);
+      return p.id === run?.start.playerId ? run?.deeds : undefined;
     }
     override botTargetWeight(p: Fighter) {
       return this.story.allyIds.includes(p.id) ? STORY_ALLY.targetWeight : 1;
@@ -80,7 +104,7 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
       super.tick(dt);
       // Only the room's own run counts: a bot's look-ahead plays a copy of
       // the room (bot-lookahead.ts, cloneArena) with a plain copy of it.
-      if (this.story instanceof StoryRun) this.story.observe(this);
+      storyRunOf(this)?.observe(this);
     }
   };
 }
