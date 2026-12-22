@@ -44,7 +44,8 @@ const FACES = {
     brow: { up: -4, frown: 7 },
   },
   dizzy: { look: "dizzy", brow: { up: 1, frown: -5 } },
-  closed: { look: "closed", brow: { up: 1, frown: -1 } },
+  // Asleep or beaten, at peace: with the inner ends any lower it scowls.
+  closed: { look: "closed", brow: { up: 1, frown: -5 } },
   // Woken: one eye opens, and then both.
   annoyed: {
     look: { lid: 0.12, tilt: 0.16, pupil: 0.8, crease: 0.3 },
