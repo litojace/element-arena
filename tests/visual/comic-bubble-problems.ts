@@ -277,12 +277,12 @@ export function bubbleProblems(page: Page) {
           )
             problem(`overlaps "${other.text}"`);
           // Read across, then down: a later one is to the right at about
-          // the same height, or lower.
+          // the same height, or clearly lower, joined to it or not.
           const later = other.middle!;
           const from =
             later.x > b.middle.x
               ? b.middle.y - b.box.height * 0.5
-              : b.middle.y + (joined ? 0 : b.box.height * 0.4);
+              : b.middle.y + b.box.height * (joined ? 0.3 : 0.4);
           if (j > i && later.y < from)
             problem(
               `is followed by "${other.text}" ${Math.round(from - later.y)} px too high to be read after it`,

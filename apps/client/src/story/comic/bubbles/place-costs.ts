@@ -97,7 +97,7 @@ function tailCost(
       Math.max(0, far - 27) * 0.4 +
       // (Across half the panel, nobody follows it.)
       Math.max(0, far - 75) * 2.5 +
-      Math.max(0, 13 - far) * 12 +
+      Math.max(0, 13 - far) * 9 +
       (tip.y < body.y ? 40 : 0);
   } else cost = Math.max(0, length - 40) * 0.4;
   return cost + crossings(tail, goal, map) * 20;
@@ -185,7 +185,7 @@ export function amongCost(
       body.x > other.x + other.a * 0.3
         ? other.y - other.b * 0.6
         : other.y + other.b;
-    if (body.y < from) cost += 40 + ((from - body.y) * 4) / unit;
+    if (body.y < from) cost += 80 + ((from - body.y) * 5) / unit;
   });
   return cost;
 }
