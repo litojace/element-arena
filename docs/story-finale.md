@@ -79,11 +79,53 @@ atlases when enlarged (WebP is lossy), and how a real older phone takes it
   `story/octave/note-colours.ts`) on the HUD, on the floor and in panel 17's
   rings, as it does in the Plaza; the eighth is `--el-nature`. Its picture is
   the Plaza's note (`plaza/notes/note-mark.ts`).
+- **The camera** (`octave-camera.ts`) keeps you and the Keeper whose note it
+  is in view, with the line over its head clear of the HUD and the touch
+  controls, as it does a raid's boss. A line stands over the highest head
+  its Keeper has (the Storm Twins are two) and is never under 12 px or more
+  than two rows. Where the view is the whole court (a computer, Reduce
+  motion, the whole-court setting), it takes in the heads over the court's
+  edge; on a phone in that view some Keepers still stand under the buttons.
+- **What the note asks** has a whole edge of ink, since the notes that hold
+  pass under it as the view turns.
+- **Rings on the floor** (`story/floor/inked-ring.ts`) are a colour between
+  two lines of ink: on the painted earth a bare colour was 1.5 to 3.5 : 1.
 - **Sound** (`octave-sounds.ts`): Fawnfare hums each note flat, a little less
   each time; the Keeper's clean note answers and is held from then on. The
   Keepers' own moves (`move-sounds.ts`) use recordings the story already
   has, none of them a tone, so nothing but the notes is heard as a note.
   SOL's light and TI's ribbon have no sound of their own.
+
+## The root court, and its eight lights
+
+The Octave and First Tussle are played on `roots-court`
+(`story/comic/scenery/paint/roots-court*.ts`): a floor, what stands round it,
+the seven stones the notes rise from in "Shh", and the light sheet. Each held
+note lights one part of the hall in its Keeper's colour
+(`scenery/roots-court-lights-frame.ts`), and the eighth lights what the seven
+leave dark. The sheet is painted from the picture's own bark, paving and moss,
+so the light lies on what is there and not on the air. In the fight a light is
+one additive picture, up over 1.4 s (`story/octave/hall-light.ts`,
+`story/court/court-lights.ts`).
+
+## DO!: the touch, the hall, the page
+
+You press, and the note is there at once. The room answers it, in seconds from
+the press (`story/finale/hall-awakes.ts`):
+
+| From | What is seen                                                       |
+| ---- | ------------------------------------------------------------------ |
+| 0    | The touch, close; DO!; the rings start; the touch controls fade    |
+| 0.6  | The shot goes out with the rings (`story-shot.ts`), 1.2 s, no jump |
+| 1.8  | The whole hall, all eight lights in the view, the green ring home  |
+| 2.25 | The light opens where the two touch, and panel 17 is under it      |
+
+With Reduce motion the view cross-fades to the whole hall at 0.6 s
+(`story/finale/cross-fade.ts`). The room rings on for 3 s
+(`FIRST_TUSSLE.note`), so its results never show before the page;
+`story-shot.test.ts` holds the two together. Opened out of the fight, the page
+leaves out "bonk.", which the fight has lettered (`ComicSound.carried`), as it
+leaves out the note's sound; opened from the map it has both.
 
 ## Panel 17: the note
 
