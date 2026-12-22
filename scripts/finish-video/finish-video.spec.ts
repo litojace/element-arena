@@ -25,6 +25,8 @@ const REDUCED = process.env.MOTION === "reduced";
 const FPS = 30;
 /** Frames before the knockout, and seconds filmed after it. */
 const BEFORE = 6;
+/** Frames stepped but not filmed first. */
+const SETTLE = 60;
 const SECONDS = Number(process.env.SECONDS) || 2.6;
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
@@ -145,6 +147,9 @@ for (const scene of SCENES)
       await page.waitForTimeout(1000);
     }
     await holdClock(page);
+    // The waits above ran the page's clock but not the arena's: let the
+    // drawing catch up with the arena before the first filmed frame.
+    for (let i = 0; i < SETTLE; i++) await stepFrame(page, FPS);
     const name = `${FINISH}-${scene}${suffix}`;
     const dir = join(OUT, `${name}-all`);
     const stills = join(OUT, `${name}-frames`);
