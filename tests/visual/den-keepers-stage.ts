@@ -46,6 +46,8 @@ export async function openAt(
   },
   lang: Locale = "en",
   den = "club",
+  /** Before the page opens. */
+  first: (page: Page) => Promise<void> = async () => {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -53,6 +55,7 @@ export async function openAt(
     hasTouch: size.phone,
   });
   const page = await context.newPage();
+  await first(page);
   await skipTour(page);
   await page.addInitScript(
     ({ keepers, lang, den }) => {

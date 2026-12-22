@@ -99,6 +99,8 @@ export function doing(
   others: () => readonly Box[],
   random: Random,
   full: boolean,
+  /** It waits till the others are done, however long that is. */
+  strict: boolean,
 ): Doing | undefined {
   life.cues = life.cues.filter((c) => now - c.at < TOO_LATE);
   if (!isFree(life, now)) return undefined;
@@ -109,6 +111,6 @@ export function doing(
   }
   // One that is coming up isn't spoilt by a whim.
   if (now < life.stirs || cueSoon(life, now)) return undefined;
-  if (full && now < life.stirs + PATIENT) return undefined;
+  if (full && (strict || now < life.stirs + PATIENT)) return undefined;
   return begin(life, whim(life, sight, others(), random), now, random);
 }

@@ -49,6 +49,8 @@ export interface Nature {
   shy?: true;
   /** It goes out and back; elsewhere only with the place it keeps. */
   homely?: true;
+  /** Between two places it is itself for so long, in sight (./stops.ts). */
+  sits?: Seconds;
   /** Whom it likes to be near. */
   fond?: BodyId;
 }
@@ -76,7 +78,8 @@ export const NATURES: Record<BodyId, Nature> = {
   gloomshade: {
     grows: { rest: 0.3, play: 0.9, curiosity: 0.9, company: 0.3 },
     likes: { hide: 1.3, noise: 1.1, warm: 0.7, soft: 0.8, light: 0.3 },
-    stays: [12, 24],
+    stays: [10, 20],
+    sits: [14, 20],
     quiet: [2, 4.6],
     patience: 2,
   },

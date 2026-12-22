@@ -43,8 +43,10 @@ import {
   REACTIONS,
 } from "./natures";
 import { firstPlaces, floorOnly, onTheFloor } from "./opening";
+import { PACES, type Pace } from "./paces";
+import { sittingPlace } from "./stops";
 import { newBond, passes as passesBetween } from "./twins";
-import { inTheWay, passes, strollOf, sweepOf, wayTo } from "./ways";
+import { inTheWay, onTrack, passes, strollOf, sweepOf, wayTo } from "./ways";
 import {
   begin,
   can,
@@ -55,10 +57,6 @@ import {
   type Doing,
 } from "./whims";
 
-/** At most this many go somewhere at once. */
-export const MOVE_AT_ONCE = 2;
-/** With so many on the move or in the middle of something, a whim waits. */
-const BUSY_AT_ONCE = 3;
 /** Taps further apart than this are forgotten, ms. */
 const REMEMBERS = 9000;
 /** The same two don't meet again for so long, ms. */
@@ -109,9 +107,21 @@ export interface WorldAsked {
   /** 0 to 1, seeded (lobby-dens/kit.ts rng). */
   random: Random;
   now: number;
+  /** How much goes on at once. */
+  pace?: Pace;
 }
+/** Those the player's fighter turns the heads of. */
+const LOOKERS = 2;
 
-export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
+export function createWorld({
+  room,
+  ids,
+  sight,
+  random,
+  now,
+  pace = "lively",
+}: WorldAsked) {
+  const { moves, acts, strict } = PACES[pace];
   let grewAt = now,
     meetsAt = now + MEETS_APART;
   const lives: Life[] = [];
@@ -126,6 +136,13 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     return life;
   };
   const going = () => lives.filter((l) => l.going);
+  /** On the move, in the middle of something, or about to be. */
+  const active = (now: number, but?: Life) =>
+    lives.filter(
+      (l) => l !== but && (!isFree(l, now) || (strict && cueSoon(l, now))),
+    ).length;
+  const full = (now: number, but?: Life) =>
+    going().length >= moves || (strict && active(now, but) >= acts);
 
   const stay = (life: Life, now: number) => {
     life.due = now + between(NATURES[life.id].stays, random) * 1000;
@@ -216,7 +233,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
 
   /** Where this one goes, if anywhere is better than here. */
   function setOut(life: Life, now: number): Happening | undefined {
-    const { fond, homely } = NATURES[life.id];
+    const { fond, homely, sits } = NATURES[life.id];
     // The Twins never set out together, like one.
     if (fond && find(fond)?.going) {
       life.waits = now + WAITS;
@@ -246,6 +263,10 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       }
       if (life.at !== life.home) return goes(life.home);
     }
+    // Whoever melts to get about is itself for a while in between.
+    const sitting = sits && !life.upset && !onTrack(life.at);
+    const seat = sitting ? sittingPlace(asked, life) : undefined;
+    if (seat) return goes(seat);
     // Whoever keeps to its place goes out and back; elsewhere, once it has
     // been poked too often, with the place itself.
     const stays = homely && !life.upset;
@@ -262,7 +283,8 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
    * something to each other first. The Twins have their own (./twins.ts).
    */
   function meeting(now: number): Happening | undefined {
-    if (now < meetsAt || going().length >= MOVE_AT_ONCE) return undefined;
+    if (now < meetsAt || full(now) || (strict && active(now) + 2 > acts))
+      return undefined;
     const idle = lives.filter((l) => isFree(l, now) && !cueSoon(l, now));
     const near = idle.flatMap((a) =>
       idle
@@ -367,7 +389,8 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       asked.sight,
       () => taken(lives, life),
       random,
-      lives.filter((l) => !isFree(l, now)).length >= BUSY_AT_ONCE,
+      active(now, life) >= acts,
+      strict,
     );
     if (act) minded(act, now);
     return act;
@@ -395,7 +418,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
         )
         .sort((a, b) => Number(b.upset) - Number(a.upset) || a.due - b.due);
       for (const life of waiting) {
-        if (going().length >= MOVE_AT_ONCE) break;
+        if (full(now, life)) break;
         const go = setOut(life, now);
         if (go) happens.push(go);
       }
@@ -417,6 +440,9 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       Object.assign(life, { going: false, sweep: [], busy: now });
       life.stirs = now + 500 + random() * 1500;
       stay(life, now);
+      const { sits } = NATURES[id];
+      if (sits && onTrack(life.at))
+        life.due = now + between(sits, random) * 1000;
       if (life.home && life.at !== life.home)
         life.due = now + between(VISIT, random) * 1000;
       // Chased off: it is gone as soon as it is back.
@@ -458,7 +484,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       return lives
         .filter((l) => isFree(l, now))
         .sort((a, b) => Math.abs(a.at.x - x) - Math.abs(b.at.x - x))
-        .slice(0, MOVE_AT_ONCE)
+        .slice(0, LOOKERS)
         .map(({ id }) => ({ kind: "look", id, x }));
     },
 

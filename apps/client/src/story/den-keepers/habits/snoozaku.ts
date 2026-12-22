@@ -17,6 +17,7 @@ export const snoozaku: KeeperHabit = {
     rises: ["body", ...HEAD],
     loop: "float",
     top: 13,
+    hop: { long: 46, high: 15 },
     up: "wakes",
   },
   over: { head: ["tap"] },

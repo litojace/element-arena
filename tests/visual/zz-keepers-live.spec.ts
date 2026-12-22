@@ -3,6 +3,7 @@ import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { openLobby, skipTour } from "./helpers";
+import { holdMotion, step as stepBy, stepMotion } from "./stepped-motion";
 import { ISLAND, setInsets } from "./ui-measure";
 const LEAD = "44444444-4444-4444-8444-444444444444", ME = "11111111-1111-4111-8111-111111111111";
 const SEATS = [{ id: LEAD, name: "Leader", character: "tidefin", den: "club", keepers: DEN_KEEPER_IDS }, { id: ME, name: "tester", character: "voltkit" }, { id: "33333333-3333-4333-8333-333333333333", name: "Pal", character: "pyranda" }, { id: "66666666-6666-4666-8666-666666666666", name: "Bo", character: "lumoth" }];
@@ -12,16 +13,10 @@ const seats = Number(env("SEATS", "1")), secs = Number(env("SECS", "0")), step =
 test("live", async ({ browser }) => {
   test.setTimeout(1_500_000);
   const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: w < 1400, hasTouch: w < 1400 });
-  const page = await c.newPage(); await skipTour(page);
+  const page = await c.newPage(); await skipTour(page); await stepMotion(page);
   await page.addInitScript(([ids, lang, seed]) => {
     (window as any).__dens = { den: "club", owned: [] }; (window as any).__keepers = { friends: ids, home: ids, waiting: [] };
     localStorage.setItem("ea-locale", lang as string);
-    // What the game itself pauses stays paused as the clip is stepped.
-    const { pause, play } = Animation.prototype, asleep = new WeakSet<Animation>(), at = new WeakMap<Animation, number>();
-    Animation.prototype.pause = function () { asleep.add(this); pause.call(this); }; Animation.prototype.play = function () { asleep.delete(this); play.call(this); };
-    const state = Object.getOwnPropertyDescriptor(Animation.prototype, "playState")!;
-    Object.defineProperty(Animation.prototype, "playState", { configurable: true, get() { const is = state.get!.call(this); return is === "paused" && at.has(this) && !asleep.has(this) ? "running" : is; } });
-    (window as any).__step = (ms: number) => { for (const a of document.getAnimations()) { if (asleep.has(a)) continue; const next = (at.get(a) ?? 0) + ms; if (next >= Number(a.effect!.getComputedTiming().endTime)) { a.finish(); continue; } pause.call(a); a.currentTime = next; at.set(a, next); } };
     let a = (seed as number) >>> 0; Math.random = () => { if (new Error().stack!.includes("den-keepers/lives")) return (seed as number) / 2 ** 32; a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }, [DEN_KEEPER_IDS, lang, seed] as const);
   if (process.env.CAST) await page.clock.install();
@@ -46,10 +41,9 @@ test("live", async ({ browser }) => {
   if (process.env.CAST) {
     // Every frame drawn at 2x: the page's clock and its animations stepped together.
     const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });
-    const dry = !!process.env.DRY, fps = dry ? 10 : 25, dt = 1000 / fps, log: string[] = [];
+    const dry = !!process.env.DRY, fps = dry ? 10 : Number(env("FPS", "25")), dt = 1000 / fps, log: string[] = [];
     const taps = env("TAPS", "").split(",").filter(Boolean).map((t) => t.split(":")).map(([s, id]) => ({ frame: Math.round(Number(s) * fps), id }));
-    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 60));
-    const stepAll = (ms: number) => page.evaluate((ms) => (window as any).__step(ms), ms);
+    await holdMotion(page);
     const seen: unknown[] = []; const did = () => page.evaluate(() => { const w = window as any, d = w.__did ?? []; w.__did = []; return d as string[][]; }); await did();
     // Each part's corners, as drawn: what of it moved, and how far.
     const parts = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((k) => [k.dataset.keeper!, { view: k.dataset.view, at: (() => { const r = k.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); })(), parts: Object.fromEntries([...k.querySelectorAll<HTMLElement>(".dk-view.is-on .dk-part")].map((p) => { const r = p.getBoundingClientRect(); return [p.dataset.part!, [r.left, r.top, r.right, r.bottom, Number(getComputedStyle(p).opacity) * 10].map((v) => Math.round(v * 10) / 10)]; })) }])));
@@ -58,10 +52,10 @@ test("live", async ({ browser }) => {
       if (tap) {
         const at = await page.evaluate((id) => { const r = document.querySelector(`#lobby-keepers .dk[data-keeper="${id}"]`)!.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }, tap.id);
         await page.evaluate(({ x, y }) => { const f = document.createElement("div"); f.style.cssText = `position:fixed;left:${x - 17}px;top:${y - 17}px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,12,16,.75);z-index:99999;pointer-events:none;opacity:0`; document.body.append(f); f.animate([{ opacity: 0, transform: "scale(1.5)" }, { opacity: 1, transform: "scale(1)", offset: 0.25 }, { opacity: 1, transform: "scale(.86)", offset: 0.6 }, { opacity: 0, transform: "scale(1.25)" }], { duration: 760 }); }, at);
-        for (let k = 0; k < 5; k++) { await stepAll(dt); await page.clock.runFor(dt); await page.screenshot({ path: `${dir}/${String(i++).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 }); }
+        for (let k = 0; k < 5; k++) { await stepBy(page, dt); await page.screenshot({ path: `${dir}/${String(i++).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 }); }
         await page.touchscreen.tap(at.x, at.y); log.push(`${i} TAP ${tap.id} says ${await page.evaluate(() => document.querySelector(".dk-line")?.textContent)}`);
       }
-      await stepAll(dt); await page.clock.runFor(dt);
+      await stepBy(page, dt);
       if (!dry) await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 });
       if (i % (dry ? 2 : 5) === 0) { log.push(`${i} ${await where()}`); seen.push({ s: i / fps, did: await did(), bodies: await parts() }); }
     }

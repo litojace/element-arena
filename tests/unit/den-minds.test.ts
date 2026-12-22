@@ -2,10 +2,17 @@
 // replayed for ten minutes on every stage the Lobby has shown.
 import { describe, expect, it } from "vitest";
 import {
-  MOVE_AT_ONCE,
+  createWorld,
   type Happening,
 } from "../../apps/client/src/story/den-keepers/minds/world";
+import { PACES } from "../../apps/client/src/story/den-keepers/minds/paces";
 import { NATURES } from "../../apps/client/src/story/den-keepers/minds/natures";
+import { SEEN_SITTING } from "../../apps/client/src/story/den-keepers/minds/stops";
+import {
+  onTrack,
+  stoodBefore,
+  TURNS_CLEAR,
+} from "../../apps/client/src/story/den-keepers/minds/ways";
 import { pathTo } from "../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
@@ -55,11 +62,13 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
   // leave gaps narrower than a Keeper: then about half of it at worst, and
   // on a 4:3 screen with two one of the four who can only be on the floor
   // is mostly behind them (docs/den-keepers.md, "Between the fighters").
-  const most = (kind: string) =>
+  const most = (at: Slot) =>
     stage.endsWith("/1")
-      ? kind === "floor"
-        ? 0
-        : 0.6
+      ? onTrack(at)
+        ? SEEN_SITTING
+        : at.surface.kind === "floor"
+          ? 0
+          : 0.6
       : stage === "1024x768/2"
         ? 0.92
         : 0.67;
@@ -68,7 +77,7 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
     expect(
       behindFighters(SIGHTS[stage], at.box),
       `${id} at ${at.id}`,
-    ).toBeLessThanOrEqual(most(at.surface.kind));
+    ).toBeLessThanOrEqual(most(at));
   };
   it("all find a place, under no control, none on another", () => {
     for (let seed = 1; seed <= 12; seed++) {
@@ -89,7 +98,7 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
     const world = worldOn(stage);
     const trips = new Map<string, number>();
     live(world, 600, (_, happened) => {
-      expect(world.moving()).toBeLessThanOrEqual(MOVE_AT_ONCE);
+      expect(world.moving()).toBeLessThanOrEqual(PACES.lively.moves);
       for (const h of happened)
         if (h.kind === "go") {
           trips.set(h.id, (trips.get(h.id) ?? 0) + 1);
@@ -106,9 +115,20 @@ describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
             ).toBeLessThanOrEqual(0.51);
           }
         }
-      const at = world.places().map((p) => p.at.box);
+      const at = world.places();
       for (const [i, a] of at.entries())
-        for (const b of at.slice(i + 1)) expect(overlap(a, b)).toBe(false);
+        for (const b of at.slice(i + 1)) {
+          const both = `${a.id} at ${a.at.id}, ${b.id} at ${b.at.id}`,
+            behind = [a, b].find((p) => onTrack(p.at));
+          if (!behind) expect(overlap(a.at.box, b.at.box), both).toBe(false);
+          // Whoever sits on the track is behind the row, and seen.
+          else
+            expect(
+              stoodBefore(behind.at.box, [(behind === a ? b : a).at.box]) *
+                Number(overlap(a.at.box, b.at.box)),
+              both,
+            ).toBeLessThanOrEqual(TURNS_CLEAR);
+        }
     });
     // Each has a life, and none is forever on the move.
     for (const id of BODY_IDS)

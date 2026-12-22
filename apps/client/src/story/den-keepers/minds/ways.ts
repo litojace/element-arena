@@ -68,7 +68,17 @@ export const sweepOf = (id: BodyId, legs: readonly Leg[], on: Slot): Box[] =>
   passes(id, legs, on).map((p) => grown(p.box, ROOM));
 
 const flies = (life: Life) => life.at.surface.kind === "air";
-/** Whether someone else on the move goes where this one would. */
+/** On the walkers' track itself, behind the row of those at rest (./stops.ts). */
+export const onTrack = ({ surface, y }: Slot) =>
+  surface.kind === "floor" && y === TRACK_Y;
+/** The boxes of those at rest in that row, and of the places they keep. */
+export const inTheRow = (lives: readonly Life[], but: Life): Box[] =>
+  lives
+    .filter((l) => l !== but)
+    .flatMap(({ at, home }) => (home && home !== at ? [at, home] : [at]))
+    .filter((s) => s.surface.kind === "floor" && !onTrack(s))
+    .map((s) => s.box);
+/** Whether someone else on the move goes where this one would, or sits there. */
 export const inTheWay = (
   lives: readonly Life[],
   life: Life,
@@ -77,9 +87,11 @@ export const inTheWay = (
   lives.some(
     (l) =>
       l !== life &&
-      l.going &&
+      (l.going || onTrack(l.at)) &&
       flies(l) === flies(life) &&
-      l.sweep.some((a) => sweep.some((b) => overlap(a, b))),
+      (l.going ? l.sweep : [l.at.box]).some((a) =>
+        sweep.some((b) => overlap(a, b)),
+      ),
   );
 
 const backAgain = (out: readonly Leg[]) =>
@@ -132,9 +144,7 @@ function inFrontOfNone(
   places: readonly Slot[],
 ) {
   const reach = sight.fighters.length > 1 ? WORTH_IT.party : WORTH_IT.alone;
-  const resting = lives
-      .filter((l) => l !== life && l.at.surface.kind === "floor")
-      .map((l) => (l.home ?? l.at).box),
+  const resting = inTheRow(lives, life),
     clear = places.filter(
       (s) =>
         Math.abs(s.x - life.at.x) < reach &&

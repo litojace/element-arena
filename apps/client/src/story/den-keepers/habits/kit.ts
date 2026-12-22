@@ -55,8 +55,12 @@ export interface KeeperSeat {
   rises: readonly string[];
   /** What the empty one does. */
   loop?: KeeperLoop;
-  /** What one stands on in it, over the floor: it hops off, and on again. */
-  top?: number;
+  /** Which of those lie over its rim, in front of it. */
+  overRim?: readonly string[];
+  /** How high over the floor one is on it, or comes up out of it. */
+  top: number;
+  /** Off it, and on again: so far along the floor, so high over its top. */
+  hop: { long: number; high: number };
   /** The act it gets up with. */
   up?: string;
 }

@@ -7,9 +7,10 @@
  */
 import type { BodyId } from "./who";
 import { figureMarkup, partOfHabit } from "./figure";
-import type { KeeperSeat } from "./habits";
+import { HABITS, type KeeperSeat } from "./habits";
+import type { KeeperHabit } from "./habits/kit";
 import type { Way } from "./moves/gaits";
-import { partMarkup } from "./pictures";
+import { boxOf, partMarkup } from "./pictures";
 import type { RestingView } from "./rooms/slots";
 
 /** At rest (rooms/slots.ts), or on its way. */
@@ -50,6 +51,39 @@ const VIEWS: Record<BodyId, Partial<Record<View, (part: Draw) => string>>> = {
   fizz: {},
   crackle: {},
 };
+
+const partsIn = (id: BodyId, view: View): readonly string[] => {
+  const habit: KeeperHabit = HABITS[id];
+  if (view === "rest")
+    return habit.seat
+      ? habit.seat.rises.flatMap(
+          (name) => habit.groups.find((g) => g.name === name)?.parts ?? [name],
+        )
+      : habit.groups.flatMap((g) => g.parts);
+  const draw = VIEWS[id][view],
+    names: string[] = [];
+  if (!draw) throw new Error(`den keepers: ${id} has no view ${view}`);
+  draw((name) => {
+    names.push(name);
+    return "";
+  });
+  return names;
+};
+/**
+ * How large it is painted in a view, units: across, up from its feet (or its
+ * middle, on a wall) and down. In the place it keeps, only itself.
+ */
+export function sizeIn(id: BodyId, view: View) {
+  const boxes = partsIn(id, view).map((name) => boxOf(id, name)),
+    least = (of: (b: Painted) => number) => Math.min(...boxes.map(of)),
+    most = (of: (b: Painted) => number) => Math.max(...boxes.map(of));
+  return {
+    w: most((b) => b.x + b.w) - least((b) => b.x),
+    h: -least((b) => b.y),
+    bottom: most((b) => b.y + b.h),
+  };
+}
+type Painted = ReturnType<typeof boxOf>;
 
 const view = (name: View, inner: string) =>
   `<span class="dk-view" data-view="${name}"><span class="dk-in"><span class="dk-do">${inner}</span></span></span>`;

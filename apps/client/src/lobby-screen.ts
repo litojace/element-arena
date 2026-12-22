@@ -1684,7 +1684,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         den: view.den ?? DEFAULT_DEN,
         keepers: view.keepers ?? [],
         fighters: count,
-        still: lowGraphics(),
+        low: lowGraphics(),
       });
       // A den drawn while hidden learns where its pieces stand once seen.
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);

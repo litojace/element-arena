@@ -18,7 +18,14 @@ export const tidelotl: KeeperHabit = {
     { parts: ["front"] },
     { parts: ["paw"] },
   ],
-  seat: { stays: ["back", "front"], rises: [...LOTL, "paw"] },
+  seat: {
+    stays: ["back", "front"],
+    rises: [...LOTL, "paw"],
+    overRim: ["paw"],
+    // Its bubble leaves the foam, and is clear of the tub before it sinks.
+    top: 32,
+    hop: { long: 124, high: 38 },
+  },
   over: { body: ["blink", "tap"], bubble: ["bubble-blink", "bubble-tap"] },
   pivots: { lotl: [0, -30], paw: [26, -26] },
   blinks: ["blink"],

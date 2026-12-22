@@ -2,13 +2,14 @@
  * The den's small Keepers living their lives (docs/den-keepers.md, "A mind
  * of their own"): asks the world (minds/world.ts) a few times a second what
  * happens, and has the puppets play it. Its clock stands still while the
- * Lobby is covered. Calm (Low graphics, Reduce motion): each stays at one
- * good place.
+ * Lobby is covered. Calm (Reduce motion): the same lives as still pictures,
+ * each fading into the next.
  */
 import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
 import type { BodyId } from "./who";
 import { rng } from "../../lobby-dens/kit";
-import { act } from "./acts";
+import { act, look } from "./acts";
+import type { Pace } from "./minds/paces";
 import { createWorld, type Happening, type World } from "./minds/world";
 import type { Doing } from "./minds/whims";
 import type { Leg } from "./moves/paths";
@@ -21,6 +22,8 @@ import type { Sight } from "./sight";
 const TICK = 400;
 /** How long a flier stays with a friend it calls on. */
 const HELLO_MS = 2200;
+/** How long one keeps a face where nothing moves, ms. */
+const POSES_MS = 3600;
 
 type Met = Extract<Happening, { kind: "meet" }>;
 const failed = (what: string) => (error: unknown) =>
@@ -35,14 +38,14 @@ export interface LivesOf {
 export function createLives(
   box: HTMLElement,
   when: {
-    /** Nothing moves at all. */
-    calm: () => boolean;
+    pace: () => Pace;
     /** Nobody sees the Lobby. */
     unseen: () => boolean;
   },
 ) {
   let world: World | undefined,
     puppets: Puppet[] = [],
+    pace: Pace = "lively",
     room = ROOMS.club,
     now = 0;
   const puppetOf = (id: BodyId) => {
@@ -79,7 +82,6 @@ export function createLives(
   async function does({ id, does, x, with: of }: Doing) {
     const puppet = puppetOf(id);
     if (x !== undefined) await puppet.face(x, placeOf(id).x);
-    if (when.calm()) return;
     act(puppet.el, does);
     if (of) lightUp(of);
   }
@@ -105,8 +107,22 @@ export function createLives(
     if (await goes(call.back)) mine.arrived(call.id, now);
   }
 
+  /** Still pictures: at another place, or with another face, by a fade. */
+  async function fades(h: Happening, mine: World) {
+    if (h.kind === "act") return look(puppetOf(h.id).el, h.does, POSES_MS);
+    if (h.kind === "look")
+      return puppetOf(h.id).fadeTo(undefined, h.x < placeOf(h.id).x ? -1 : 1);
+    if (h.kind === "meet") return undefined;
+    // Out and back is only to look the other way.
+    const { from } = h.legs[0],
+      stays = from[0] === h.to.x && from[1] === h.to.y;
+    await puppetOf(h.id).fadeTo(stays ? undefined : h.to);
+    if (world === mine) mine.arrived(h.id, now);
+  }
+
   function happens(h: Happening, mine: World) {
-    if (h.kind === "act") does(h).catch(failed(`${h.id} ${h.does}`));
+    if (pace === "calm") fades(h, mine).catch(failed(`a fade: ${h.kind}`));
+    else if (h.kind === "act") does(h).catch(failed(`${h.id} ${h.does}`));
     else if (h.kind === "meet") meets(h, mine).catch(failed("a meeting"));
     else if (h.kind === "look") void puppetOf(h.id).face(h.x, placeOf(h.id).x);
     else
@@ -125,7 +141,7 @@ export function createLives(
     if (!world) return;
     const unseen = when.unseen();
     for (const p of puppets) unseen ? p.hold(covered) : p.release(covered);
-    if (unseen || when.calm()) return;
+    if (unseen) return;
     now += TICK;
     const mine = world;
     for (const h of mine.next(now)) happens(h, mine);
@@ -142,12 +158,14 @@ export function createLives(
     open({ den, ids, sight }: LivesOf) {
       clear();
       room = ROOMS[den];
+      pace = when.pace();
       world = createWorld({
         room,
         ids,
         sight,
         random: rng(Math.floor(Math.random() * 2 ** 32)),
         now,
+        pace,
       });
       puppets = world.places().map(({ id, at }) => {
         const p = createPuppet(id, room, box);
@@ -162,13 +180,13 @@ export function createLives(
     },
     /** Someone new to look at, at `x`. */
     noticed(x: number) {
-      if (!world || when.calm()) return;
+      if (!world) return;
       for (const h of world.noticed(x, now)) happens(h, world);
     },
     /** Tapped: it stops on its way for as long as it talks. */
     tapped(id: BodyId, ms: number) {
       const p = puppetOf(id);
-      if (!when.calm()) world!.tapped(id, now, ms);
+      world!.tapped(id, now, ms);
       p.hold("talks");
       setTimeout(() => p.release("talks"), ms);
     },

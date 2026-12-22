@@ -46,6 +46,12 @@ function partOf(id: BodyId, name: string): PaintedPart {
   return part;
 }
 
+/** Where a part is painted, from the feet, units. */
+export const boxOf = (id: BodyId, name: string) => {
+  const { x, y, w, h } = partOf(id, name);
+  return { x, y, w, h };
+};
+
 /** How many pictures a strip has, and how far apart. */
 export const stripFrames = (id: BodyId, name: string) => {
   const { frames = 1, w } = partOf(id, name);

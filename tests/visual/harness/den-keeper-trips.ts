@@ -1,0 +1,116 @@
+/**
+ * One small Keeper in the Lobby's den, sent where a test says, and how it is
+ * drawn at any moment (../den-keeper-swaps.spec.ts). The puppet, its paths
+ * and pictures are the game's own; only the mind that sends it is not here.
+ */
+import { HABITS } from "../../../apps/client/src/story/den-keepers/habits";
+import type { KeeperHabit } from "../../../apps/client/src/story/den-keepers/habits/kit";
+import { TRACK_Y } from "../../../apps/client/src/story/den-keepers/moves/depth";
+import { pathTo } from "../../../apps/client/src/story/den-keepers/moves/paths";
+import { rideOf } from "../../../apps/client/src/story/den-keepers/moves/ride";
+import { sheetReady } from "../../../apps/client/src/story/den-keepers/pictures";
+import {
+  createPuppet,
+  type Puppet,
+} from "../../../apps/client/src/story/den-keepers/puppet";
+import { ROOMS } from "../../../apps/client/src/story/den-keepers/rooms";
+import { bodyBox } from "../../../apps/client/src/story/den-keepers/rooms/fits";
+import {
+  slotsOf,
+  type Slot,
+} from "../../../apps/client/src/story/den-keepers/rooms/slots";
+import type { BodyId } from "../../../apps/client/src/story/den-keepers/who";
+
+/** A place at x on a surface; `track`: on the floor, but behind the row. */
+export interface Place {
+  on: string;
+  x: number;
+  track?: true;
+}
+/** How it is drawn now, in the page's px. */
+export interface Drawn {
+  view: string;
+  /** Pictures of it on show at once. */
+  pictures: number;
+  box: [left: number, top: number, right: number, bottom: number];
+  /** The front of the tub or the cloud it keeps, wherever it is itself. */
+  seat?: [left: number, top: number, right: number, bottom: number];
+}
+
+const room = ROOMS.club;
+let puppet: Puppet | undefined,
+  at: Slot | undefined,
+  arrived = true;
+
+function slotAt(id: BodyId, { on, x, track }: Place): Slot {
+  const slots = slotsOf(id, room).filter((s) => s.surface.id === on);
+  if (!slots.length) throw new Error(`${id} has no place on ${on}`);
+  const near = slots.reduce((a, b) =>
+    Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a,
+  );
+  return track
+    ? { ...near, x, y: TRACK_Y, box: bodyBox(id, near.surface, x, TRACK_Y) }
+    : near;
+}
+
+/** Alone in the den, at a place. */
+export async function put(id: BodyId, place: Place) {
+  await sheetReady(id);
+  puppet?.remove();
+  const plane = document.querySelector<HTMLElement>("#lobby-keepers .dk-k")!;
+  plane.parentElement!.parentElement!.dataset.den = "club";
+  puppet = createPuppet(id, room, plane);
+  at = slotAt(id, place);
+  puppet.rest(at);
+}
+/** Off through these places; the last is where it stays. */
+export function send(places: readonly Place[]) {
+  const { id } = puppet!,
+    slots = places.map((p) => slotAt(id, p)),
+    legs = slots.flatMap((to, i) =>
+      pathTo({ id, room, from: slots[i - 1] ?? at!, to }),
+    );
+  at = slots[slots.length - 1];
+  arrived = false;
+  void puppet!.travel(rideOf(id, legs), at).then((there) => {
+    if (!there) throw new Error(`${id} never got there`);
+    arrived = true;
+  });
+}
+export const isThere = () => arrived;
+
+const boxOf = (parts: readonly Element[]): Drawn["box"] => {
+  const rects = parts
+    .filter((p) => Number(getComputedStyle(p).opacity) > 0.5)
+    .map((p) => p.getBoundingClientRect())
+    .filter((r) => r.width > 0);
+  return [
+    Math.min(...rects.map((r) => r.left)),
+    Math.min(...rects.map((r) => r.top)),
+    Math.max(...rects.map((r) => r.right)),
+    Math.max(...rects.map((r) => r.bottom)),
+  ];
+};
+export function drawn(): Drawn {
+  const { el, id } = puppet!,
+    { seat } = HABITS[id] as KeeperHabit,
+    on = Array.from(el.querySelectorAll<HTMLElement>(".dk-view.is-on")),
+    view = on[0]?.dataset.view ?? "none",
+    parts = on.flatMap((v) =>
+      Array.from(v.querySelectorAll<HTMLElement>(".dk-part")),
+    ),
+    // In the place it keeps, only what is itself.
+    itself =
+      seat && view === "rest"
+        ? parts.filter((p) => !seat.stays.includes(p.dataset.part!))
+        : parts,
+    front = document.querySelector(
+      '#lobby-keepers :is(.dk-view, .dk-seat).is-on [data-part="front"]',
+    );
+  return {
+    view,
+    pictures: on.length,
+    box: boxOf(itself),
+    ...(front && { seat: boxOf([front]) }),
+  };
+}

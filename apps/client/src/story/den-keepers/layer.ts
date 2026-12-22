@@ -15,6 +15,7 @@ import { answer, idOf, blinking } from "./acts";
 import { createLives } from "./lives";
 import { sheetReady } from "./pictures";
 import type { Sight } from "./sight";
+import type { Pace } from "./minds/paces";
 import { murmurs, type KeeperVoice } from "./sounds";
 import { speechBubble } from "./speech";
 import { measureSight, sameSight } from "./stage-boxes";
@@ -38,8 +39,8 @@ export interface KeepersShown {
   keepers: readonly RaidBossId[];
   /** How many stand on the stage. */
   fighters: number;
-  /** Low graphics: nothing moves (nor with Reduce motion, read live). */
-  still: boolean;
+  /** Low graphics: less at once (Reduce motion is read live). */
+  low: boolean;
 }
 export interface KeepersLayer {
   show(shown: KeepersShown): void;
@@ -75,14 +76,15 @@ export function mountKeepers(
     settling: ReturnType<typeof setTimeout> | undefined,
     aside: ReturnType<typeof setTimeout> | undefined;
   let low = false;
-  const still = () => low || reducedMotion();
+  const calm = () => reducedMotion(),
+    pace = (): Pace => (calm() ? "calm" : low ? "light" : "lively");
   const speech = speechBubble(box, line);
   const unseen = () =>
     document.hidden || !!box.closest(".is-away, .is-covered");
-  const lives = createLives(room, { calm: still, unseen });
+  const lives = createLives(room, { pace, unseen });
   const present = () => Array.from(room.querySelectorAll<HTMLElement>(".dk"));
   const stops = [
-    blinking(present, () => still() || unseen()),
+    blinking(present, () => calm() || unseen()),
     murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
   ];
 
@@ -90,7 +92,7 @@ export function mountKeepers(
     const id = idOf(keeper);
     clearTimeout(aside);
     lives.tapped(id, LINE_MS);
-    answer(keeper, still(), LINE_MS);
+    answer(keeper, calm(), LINE_MS);
     voice(id);
     talks();
     speech.say(keeper, t(`keepers.say.${id}`), LINE_MS);
@@ -104,7 +106,7 @@ export function mountKeepers(
     const keeper = present().find((k) => idOf(k) === id);
     if (!keeper || unseen()) return;
     lives.tapped(id, LINE_MS);
-    answer(keeper, still(), LINE_MS);
+    answer(keeper, calm(), LINE_MS);
     speech.say(keeper, t(`keepers.aside.${id}`), LINE_MS);
   };
   room.addEventListener("click", (event) => {
@@ -129,8 +131,8 @@ export function mountKeepers(
   const draw = () => {
     if (!asked || !sight) return;
     const { den, keepers } = asked,
-      // Still, they don't walk to a new place: they are there.
-      key = `${den}:${keepers.join()}${still() ? `:${JSON.stringify(sight)}` : ""}`;
+      // Calm, they don't walk to a new place: they are there.
+      key = `${den}:${keepers.join()}:${pace()}${calm() ? `:${JSON.stringify(sight)}` : ""}`;
     if (key === drawn) return;
     drawn = key;
     speech.hush();
@@ -172,14 +174,14 @@ export function mountKeepers(
     }, SETTLES_MS);
   };
 
-  // Asked to be still in the middle of things, each goes to a resting place.
+  // Asked for less motion in the middle of things, each is at a resting place.
   reducedMotionQuery.addEventListener("change", draw);
 
   return {
     show(next) {
       asked = next;
-      low = next.still;
-      box.classList.toggle("is-still", low);
+      low = next.low;
+      box.classList.toggle("is-light", low);
       draw();
       lookAgain();
     },

@@ -3,7 +3,8 @@
    den's and lies under the party; the plane and its scale are the den's own
    (.den-plane, .den-k in lobby-dens.css), so a spot is a place in the room.
    Every move is transform or opacity on painted parts: the compositor runs
-   it. None for Reduce motion or Low graphics (.is-still). */
+   it. Fewer loops on Low graphics (.is-light); with Reduce motion only
+   fades. */
 :root[data-ui="poster"] .lobby-layer .den-keepers {
   position: absolute;
   inset: 0;
@@ -38,6 +39,9 @@
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  /* Every button glides to a new transform (style.css); a body put somewhere
+     is there at once, or its next picture slides in from the last place. */
+  transition: none;
   animation: dk-in 0.4s ease-out;
 }
 /* Boxes round a point: its feet, or its middle on a wall (puppet.ts). */
@@ -313,10 +317,17 @@
   :is(.dk-lantern, .dk-bounce, .dk-hover) {
   animation-play-state: paused;
 }
-:root[data-ui="poster"] .den-keepers.is-still :is(.dk, .dk-plane, .dk-group),
+/* Low graphics: whoever is in the air floats and the sleeper breathes; the
+   flame, the Zs, the bath water and the empty cloud wait. */
+:root[data-ui="poster"]
+  .den-keepers.is-light
+  :is(.dk-flame, .dk-rise, .dk-soak, .dk-float) {
+  animation: none;
+}
+/* Less motion: nothing loops and nothing glides; they still fade in. */
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .den-keepers
-  :is(.dk, .dk-plane, .dk-group) {
+  :is(.dk-plane, .dk-group) {
   animation: none;
   transition: none;
 }
