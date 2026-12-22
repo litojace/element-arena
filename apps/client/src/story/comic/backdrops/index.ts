@@ -14,6 +14,7 @@ import { PEAKS_BACKDROPS } from "./peaks";
 import { PLAIN_BACKDROPS } from "./plain";
 import { SKY_TERRACE_BACKDROPS } from "./sky-terrace";
 import { SQUARE_BACKDROPS } from "./square";
+import { SHALLOWS_BACKDROPS } from "./shallows";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
 import { WISH_WALL_BACKDROPS } from "./wish-wall";
@@ -34,6 +35,7 @@ export const BACKDROP_FILES = [
   VALE_BACKDROPS,
   WELL_BACKDROPS,
   WISH_WALL_BACKDROPS,
+  SHALLOWS_BACKDROPS,
 ] as const;
 
 const ALL = {
@@ -51,6 +53,7 @@ const ALL = {
   ...VALE_BACKDROPS,
   ...WELL_BACKDROPS,
   ...WISH_WALL_BACKDROPS,
+  ...SHALLOWS_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;

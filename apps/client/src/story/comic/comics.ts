@@ -10,6 +10,7 @@ import { CHAPTER_1_ASK_WHY } from "./chapters/chapter-1-ask-why";
 import { CHAPTER_1_GO_AWAY } from "./chapters/chapter-1-go-away";
 import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
+import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 
 export const COMICS: readonly Comic[] = [
   CHAPTER_1_OPENING,
@@ -21,6 +22,7 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_1_GO_AWAY,
   CHAPTER_1_GOOD_WHILE,
   CHAPTER_1_ONE_NIGHT,
+  CHAPTER_2_OPENING,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

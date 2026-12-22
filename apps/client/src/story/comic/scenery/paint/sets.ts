@@ -18,6 +18,7 @@ import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
 import { SQUARE_SET } from "./square";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
+import { SHALLOWS_SET } from "./shallows";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 import { WISH_WALL_SET } from "./wish-wall";
@@ -40,4 +41,5 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SKY_TERRACE_SET,
   WISH_WALL_SET,
   TIDELOTL_SHAPE_SET,
+  SHALLOWS_SET,
 ];

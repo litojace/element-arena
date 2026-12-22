@@ -1,0 +1,134 @@
+{
+  "story-blip": {
+    "phone": -14.7,
+    "full": -16.1,
+    "recipePhone": -39.6,
+    "recipeFull": -40.5
+  },
+  "story-cheer": {
+    "phone": -12.6,
+    "full": -15.5,
+    "recipePhone": -39.4,
+    "recipeFull": -41.3
+  },
+  "story-chime": {
+    "phone": -21.1,
+    "full": -22.2,
+    "recipePhone": -43.1,
+    "recipeFull": -43.8
+  },
+  "story-cork": {
+    "phone": -17.7,
+    "full": -18.4,
+    "recipePhone": -39.4,
+    "recipeFull": -41.4
+  },
+  "story-cork-pop": {
+    "phone": -11.4,
+    "full": -14.5,
+    "recipePhone": -37.3,
+    "recipeFull": -40.5
+  },
+  "story-creak": {
+    "phone": -24.3,
+    "full": -24.8,
+    "recipePhone": -45.5,
+    "recipeFull": -46.6
+  },
+  "story-drip": {
+    "phone": -17.6,
+    "full": -18.3,
+    "recipePhone": -43,
+    "recipeFull": -43.7
+  },
+  "story-fanfare": {
+    "phone": -13.5,
+    "full": -15.5,
+    "recipePhone": -35.2,
+    "recipeFull": -37.3
+  },
+  "story-glass-drip": {
+    "phone": -19.3,
+    "full": -20,
+    "recipePhone": -42.7,
+    "recipeFull": -43.4
+  },
+  "story-great-splash": {
+    "phone": -18.6,
+    "full": -19.5,
+    "recipePhone": -33.9,
+    "recipeFull": -24.6
+  },
+  "story-gull": {
+    "phone": -15.2,
+    "full": -16,
+    "recipePhone": -42.3,
+    "recipeFull": -42.9
+  },
+  "story-ice-crack": {
+    "phone": -15.9,
+    "full": -17.1,
+    "recipePhone": -35,
+    "recipeFull": -36.8
+  },
+  "story-ice-settle": {
+    "phone": -24.7,
+    "full": -23,
+    "recipePhone": -45.6,
+    "recipeFull": -47
+  },
+  "story-lap": {
+    "phone": -20.6,
+    "full": -20.3,
+    "recipePhone": -45.1,
+    "recipeFull": -46.6
+  },
+  "story-reeds": {
+    "phone": -22.6,
+    "full": -23.2,
+    "recipePhone": -43.5,
+    "recipeFull": -45.1
+  },
+  "story-slide": {
+    "phone": -16.7,
+    "full": -18.2,
+    "recipePhone": -40.8,
+    "recipeFull": -42.1
+  },
+  "story-splash": {
+    "phone": -21.8,
+    "full": -18.4,
+    "recipePhone": -36,
+    "recipeFull": -36.1
+  },
+  "story-tea-bell": {
+    "phone": -19,
+    "full": -20.2,
+    "recipePhone": -37.9,
+    "recipeFull": -38.7
+  },
+  "story-trickle": {
+    "phone": -18.1,
+    "full": -16.6,
+    "recipePhone": -46.7,
+    "recipeFull": -47.9
+  },
+  "story-wave": {
+    "phone": -16.1,
+    "full": -17.4,
+    "recipePhone": -38.3,
+    "recipeFull": -39.7
+  },
+  "story-wet-steps": {
+    "phone": -19.5,
+    "full": -21.3,
+    "recipePhone": -43.3,
+    "recipeFull": -44.5
+  },
+  "story-wobble": {
+    "phone": -12.8,
+    "full": -15.5,
+    "recipePhone": -41.1,
+    "recipeFull": -44.7
+  }
+}
