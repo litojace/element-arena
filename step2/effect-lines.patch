@@ -1,0 +1,631 @@
+From e708117af5473a01f7df587883f28ebadcb789a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:33:31 +0000
+Subject: [PATCH 1/2] Season entrances and finales each say what they show, in
+ six languages
+
+Refs the issue (#320) for the five languages. [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJrTx6ipmT1HiR87vtB
+---
+ apps/client/src/cosmetic-names.ts          | 12 +++++------
+ apps/client/src/i18n/areas/shop/en.ts      | 22 +++++++++++++++++----
+ apps/client/src/i18n/areas/shop/es.ts      | 23 +++++++++++++++++-----
+ apps/client/src/i18n/areas/shop/ja.ts      | 22 +++++++++++++++++----
+ apps/client/src/i18n/areas/shop/ko.ts      | 23 ++++++++++++++++++----
+ apps/client/src/i18n/areas/shop/vi.ts      | 22 +++++++++++++++++----
+ apps/client/src/i18n/areas/shop/zh-Hans.ts | 16 +++++++++++----
+ packages/shared/src/journey.ts             | 16 +++++++++++----
+ tests/unit/i18n-shop.test.ts               | 22 +++++++++++++++++++++
+ 9 files changed, 143 insertions(+), 35 deletions(-)
+
+diff --git a/apps/client/src/cosmetic-names.ts b/apps/client/src/cosmetic-names.ts
+index 7a0614bcd..64158170e 100644
+--- a/apps/client/src/cosmetic-names.ts
++++ b/apps/client/src/cosmetic-names.ts
+@@ -73,14 +73,14 @@ export const lookText = (i: LookItem) =>
+   translated(`shop.look.${i.id}.text`, i.description);
+ 
+ /**
+- * A Journey or collection reward's line: a season's four pieces share one
+- * line per kind ("season-aurora-frame" → "season-frame").
++ * A Journey or collection reward's line: its own, or the one all four
++ * seasons' pieces of its kind share ("season-aurora-frame" →
++ * "season-frame"), as skins share their collection's.
+  */
+ export const rewardTextKey = (id: string) => {
+-  const season = /^season-[a-z]+-([a-z]+)$/.exec(id);
+-  return season
+-    ? `shop.reward.season-${season[1]}.text`
+-    : `shop.reward.${id}.text`;
++  const own = `shop.reward.${id}.text`,
++    kind = /^season-[a-z]+-([a-z]+)$/.exec(id)?.[1];
++  return kind && !has(own) ? `shop.reward.season-${kind}.text` : own;
+ };
+ export const rewardName = (i: JourneyItem) =>
+   translated(`shop.reward.${i.id}`, i.name);
+diff --git a/apps/client/src/i18n/areas/shop/en.ts b/apps/client/src/i18n/areas/shop/en.ts
+index 4795a10a0..fcc96cd17 100644
+--- a/apps/client/src/i18n/areas/shop/en.ts
++++ b/apps/client/src/i18n/areas/shop/en.ts
+@@ -984,7 +984,7 @@ export const shop = {
+   "shop.reward.trailblazer-aura.text": "Compass sparks orbit your feet",
+   "shop.reward.meteor-finale": "Meteor finale",
+   "shop.reward.meteor-finale.text":
+-    "Three falling stars burst around your celebration",
++    "Three falling stars hit the floor and shoot up sparks",
+   "shop.reward.champion-laurel": "Champion laurel",
+   "shop.reward.champion-laurel.text":
+     "Golden laurels around a royal blue crest",
+@@ -1015,21 +1015,35 @@ export const shop = {
+   "shop.reward.season-aurora-aura": "Aurora Trails aura",
+   "shop.reward.season-aura.text": "Orbiting diamonds and a two-tone halo",
+   "shop.reward.season-aurora-entrance": "Aurora Trails entrance",
+-  "shop.reward.season-entrance.text": "Arrive in a fall of this season’s stars",
++  "shop.reward.season-aurora-entrance.text":
++    "Stars roll down snowy trails and stop at your feet",
+   "shop.reward.season-aurora-victory": "Aurora Trails finale",
+-  "shop.reward.season-victory.text": "A constellation of falling stars",
++  "shop.reward.season-aurora-victory.text":
++    "Stars turn into a fox with a northern-lights tail",
+   "shop.reward.season-ember-frame": "Ember Festival frame",
+   "shop.reward.season-ember-aura": "Ember Festival aura",
+   "shop.reward.season-ember-entrance": "Ember Festival entrance",
++  "shop.reward.season-ember-entrance.text":
++    "Falling stars feed a festival bonfire behind you",
+   "shop.reward.season-ember-victory": "Ember Festival finale",
++  "shop.reward.season-ember-victory.text":
++    "A firebird rises from the coals and spreads its wings",
+   "shop.reward.season-tide-frame": "Tidal Voyage frame",
+   "shop.reward.season-tide-aura": "Tidal Voyage aura",
+   "shop.reward.season-tide-entrance": "Tidal Voyage entrance",
++  "shop.reward.season-tide-entrance.text":
++    "A wave lifts a paper boat up behind you",
+   "shop.reward.season-tide-victory": "Tidal Voyage finale",
++  "shop.reward.season-tide-victory.text":
++    "A whale made of stars leaps right behind you",
+   "shop.reward.season-astral-frame": "Astral Carnival frame",
+   "shop.reward.season-astral-aura": "Astral Carnival aura",
+   "shop.reward.season-astral-entrance": "Astral Carnival entrance",
++  "shop.reward.season-astral-entrance.text":
++    "A popcorn cart pops you a whole tub of stars",
+   "shop.reward.season-astral-victory": "Astral Carnival finale",
++  "shop.reward.season-astral-victory.text":
++    "A Ferris wheel lights up beside you, star by star",
+   "shop.reward.void-frame": "Void Knight frame",
+   "shop.reward.void-frame.text":
+     "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
+@@ -1244,7 +1258,7 @@ export const shop = {
+     "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
+   "shop.reward.trails-end-entrance": "Trail's End entrance",
+   "shop.reward.trails-end-entrance.text":
+-    "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
++    "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+   "shop.title.weekend-champion": "Weekend Champion",
+   "shop.title.newbie": "Newbie",
+   "shop.title.pupil": "Pupil",
+diff --git a/apps/client/src/i18n/areas/shop/es.ts b/apps/client/src/i18n/areas/shop/es.ts
+index 3259a9e33..67bf469ff 100644
+--- a/apps/client/src/i18n/areas/shop/es.ts
++++ b/apps/client/src/i18n/areas/shop/es.ts
+@@ -978,7 +978,7 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.trailblazer-aura.text": "Chispas de brújula orbitan tus pies",
+   "shop.reward.meteor-finale": "Final Meteoro",
+   "shop.reward.meteor-finale.text":
+-    "Tres estrellas fugaces estallan en tu celebración",
++    "Tres estrellas fugaces caen al suelo y levantan chispas",
+   "shop.reward.champion-laurel": "Laurel de Campeón",
+   "shop.reward.champion-laurel.text":
+     "Laureles dorados alrededor de un escudo azul real",
+@@ -1009,22 +1009,35 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.season-aurora-aura": "Aura Senderos Aurora",
+   "shop.reward.season-aura.text": "Diamantes en órbita y un halo de dos tonos",
+   "shop.reward.season-aurora-entrance": "Entrada Senderos Aurora",
+-  "shop.reward.season-entrance.text":
+-    "Llega entre una lluvia de estrellas de esta temporada",
++  "shop.reward.season-aurora-entrance.text":
++    "Unas estrellas ruedan por senderos nevados y se detienen a tus pies",
+   "shop.reward.season-aurora-victory": "Final Senderos Aurora",
+-  "shop.reward.season-victory.text": "Una constelación de estrellas fugaces",
++  "shop.reward.season-aurora-victory.text":
++    "Las estrellas forman un zorro con cola de aurora boreal",
+   "shop.reward.season-ember-frame": "Marco Feria de Brasas",
+   "shop.reward.season-ember-aura": "Aura Feria de Brasas",
+   "shop.reward.season-ember-entrance": "Entrada Feria de Brasas",
++  "shop.reward.season-ember-entrance.text":
++    "Estrellas fugaces avivan una hoguera de feria detrás de ti",
+   "shop.reward.season-ember-victory": "Final Feria de Brasas",
++  "shop.reward.season-ember-victory.text":
++    "Un ave de fuego surge de las brasas y abre las alas",
+   "shop.reward.season-tide-frame": "Marco Viaje de Mareas",
+   "shop.reward.season-tide-aura": "Aura Viaje de Mareas",
+   "shop.reward.season-tide-entrance": "Entrada Viaje de Mareas",
++  "shop.reward.season-tide-entrance.text":
++    "Una ola levanta un barco de papel detrás de ti",
+   "shop.reward.season-tide-victory": "Final Viaje de Mareas",
++  "shop.reward.season-tide-victory.text":
++    "Una ballena de estrellas salta justo detrás de ti",
+   "shop.reward.season-astral-frame": "Marco Carnaval Astral",
+   "shop.reward.season-astral-aura": "Aura Carnaval Astral",
+   "shop.reward.season-astral-entrance": "Entrada Carnaval Astral",
++  "shop.reward.season-astral-entrance.text":
++    "Un carrito de palomitas te prepara un balde entero de estrellas",
+   "shop.reward.season-astral-victory": "Final Carnaval Astral",
++  "shop.reward.season-astral-victory.text":
++    "Una rueda de la fortuna se enciende a tu lado, estrella por estrella",
+   "shop.reward.void-frame": "Marco Caballero del Vacío",
+   "shop.reward.void-frame.text":
+     "Acero negro, runas violeta y espadas cruzadas: consigue los dieciséis Caballeros del Vacío",
+@@ -1248,7 +1261,7 @@ const lines: Lines<typeof shop> = {
+     "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",
+   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
+   "shop.reward.trails-end-entrance.text":
+-    "Una roca cae de golpe, estalla en lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
++    "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
+   "shop.title.weekend-champion": "Campeón del Finde",
+   "shop.title.newbie": "Novato",
+   "shop.title.pupil": "Aprendiz",
+diff --git a/apps/client/src/i18n/areas/shop/ja.ts b/apps/client/src/i18n/areas/shop/ja.ts
+index 11c781fbe..205dc5d55 100644
+--- a/apps/client/src/i18n/areas/shop/ja.ts
++++ b/apps/client/src/i18n/areas/shop/ja.ts
+@@ -942,7 +942,8 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.trailblazer-aura": "開拓者のオーラ",
+   "shop.reward.trailblazer-aura.text": "コンパスの火花が足元を回る",
+   "shop.reward.meteor-finale": "流星のフィナーレ",
+-  "shop.reward.meteor-finale.text": "三つの流れ星がお祝いのまわりではじける",
++  "shop.reward.meteor-finale.text":
++    "三つの流れ星が床に落ちて、火花が舞いあがる",
+   "shop.reward.champion-laurel": "王者の月桂冠",
+   "shop.reward.champion-laurel.text": "ロイヤルブルーの紋章を囲む金の月桂樹",
+   "shop.reward.astral-aura": "星のオーラ",
+@@ -968,21 +969,34 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.season-aurora-aura": "極光の道オーラ",
+   "shop.reward.season-aura.text": "周回するダイヤと二色の光輪",
+   "shop.reward.season-aurora-entrance": "極光の道・登場",
+-  "shop.reward.season-entrance.text": "今シーズンの星が降るなかで登場",
++  "shop.reward.season-aurora-entrance.text":
++    "星が雪の小道を転がってきて、足もとで止まる",
+   "shop.reward.season-aurora-victory": "極光の道・フィナーレ",
+-  "shop.reward.season-victory.text": "流れ星の星座",
++  "shop.reward.season-aurora-victory.text":
++    "星が、オーロラのしっぽのキツネになる",
+   "shop.reward.season-ember-frame": "残り火祭り・フレーム",
+   "shop.reward.season-ember-aura": "残り火祭り・オーラ",
+   "shop.reward.season-ember-entrance": "残り火祭り・登場",
++  "shop.reward.season-ember-entrance.text":
++    "流れ星が飛びこんで、うしろの祭りのかがり火が燃えあがる",
+   "shop.reward.season-ember-victory": "残り火祭り・フィナーレ",
++  "shop.reward.season-ember-victory.text":
++    "残り火から火の鳥が舞いあがり、翼を広げる",
+   "shop.reward.season-tide-frame": "潮の航海・フレーム",
+   "shop.reward.season-tide-aura": "潮の航海オーラ",
+   "shop.reward.season-tide-entrance": "潮の航海・登場",
++  "shop.reward.season-tide-entrance.text": "波が、うしろで紙の舟を持ちあげる",
+   "shop.reward.season-tide-victory": "潮の航海・フィナーレ",
++  "shop.reward.season-tide-victory.text":
++    "星でできたクジラが、すぐうしろで跳ねる",
+   "shop.reward.season-astral-frame": "星の祭典・フレーム",
+   "shop.reward.season-astral-aura": "星の祭典オーラ",
+   "shop.reward.season-astral-entrance": "星の祭典・登場",
++  "shop.reward.season-astral-entrance.text":
++    "ポップコーンのワゴンが、カップいっぱいの星をはじけさせてくれる",
+   "shop.reward.season-astral-victory": "星の祭典・フィナーレ",
++  "shop.reward.season-astral-victory.text":
++    "となりの観覧車に、星がひとつずつ灯っていく",
+   "shop.reward.void-frame": "虚無の騎士・フレーム",
+   "shop.reward.void-frame.text":
+     "黒鋼、紫のルーン、交差する剣。虚無の騎士16体をコンプしよう",
+@@ -1184,7 +1198,7 @@ const lines: Lines<typeof shop> = {
+     "ぴったり組んだ石、もこもこの羊毛、そして三つの琥珀の結晶。ストーンウール谷から。ストーリーモードでしかもらえない",
+   "shop.reward.trails-end-entrance": "小道の果て登場",
+   "shop.reward.trails-end-entrance.text":
+-    "岩がドスンと落ちて、もふもふの羊毛に弾け、琥珀の火花が散る。ストーンウール谷の星を全部集めた証",
++    "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷の星を全部集めた証",
+   "shop.title.weekend-champion": "週末チャンピオン",
+   "shop.title.newbie": "ルーキー",
+   "shop.title.pupil": "見習い",
+diff --git a/apps/client/src/i18n/areas/shop/ko.ts b/apps/client/src/i18n/areas/shop/ko.ts
+index b3d7d3cb3..d73d03c76 100644
+--- a/apps/client/src/i18n/areas/shop/ko.ts
++++ b/apps/client/src/i18n/areas/shop/ko.ts
+@@ -924,7 +924,8 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.trailblazer-aura": "개척자 오라",
+   "shop.reward.trailblazer-aura.text": "나침반 불꽃이 발밑을 돌아요",
+   "shop.reward.meteor-finale": "유성 피날레",
+-  "shop.reward.meteor-finale.text": "별똥별 세 개가 축하 주변에서 팡",
++  "shop.reward.meteor-finale.text":
++    "별똥별 세 개가 바닥에 떨어져 불꽃이 튀어요",
+   "shop.reward.champion-laurel": "챔피언 월계관",
+   "shop.reward.champion-laurel.text": "로열 블루 문장을 감싼 금빛 월계수",
+   "shop.reward.astral-aura": "별의 오라",
+@@ -951,21 +952,35 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.season-aurora-aura": "오로라 오솔길 오라",
+   "shop.reward.season-aura.text": "도는 다이아와 두 색의 빛 고리",
+   "shop.reward.season-aurora-entrance": "오로라 오솔길 등장",
+-  "shop.reward.season-entrance.text": "이번 시즌의 별이 쏟아지는 가운데 등장",
++  "shop.reward.season-aurora-entrance.text":
++    "별들이 눈 덮인 오솔길을 굴러 내려와 발밑에 멈춰요",
+   "shop.reward.season-aurora-victory": "오로라 오솔길 피날레",
+-  "shop.reward.season-victory.text": "별똥별 별자리",
++  "shop.reward.season-aurora-victory.text":
++    "별들이 오로라 꼬리를 가진 여우로 변해요",
+   "shop.reward.season-ember-frame": "불씨 축제 프레임",
+   "shop.reward.season-ember-aura": "불씨 축제 오라",
+   "shop.reward.season-ember-entrance": "불씨 축제 등장",
++  "shop.reward.season-ember-entrance.text":
++    "별똥별이 날아들어 등 뒤의 축제 모닥불이 활활 타올라요",
+   "shop.reward.season-ember-victory": "불씨 축제 피날레",
++  "shop.reward.season-ember-victory.text":
++    "불새가 숯불에서 날아올라 날개를 활짝 펴요",
+   "shop.reward.season-tide-frame": "조수 항해 프레임",
+   "shop.reward.season-tide-aura": "조수 항해 오라",
+   "shop.reward.season-tide-entrance": "조수 항해 등장",
++  "shop.reward.season-tide-entrance.text":
++    "파도가 등 뒤에서 종이배를 들어 올려요",
+   "shop.reward.season-tide-victory": "조수 항해 피날레",
++  "shop.reward.season-tide-victory.text":
++    "별로 이루어진 고래가 바로 뒤에서 뛰어올라요",
+   "shop.reward.season-astral-frame": "별빛 카니발 프레임",
+   "shop.reward.season-astral-aura": "별빛 카니발 오라",
+   "shop.reward.season-astral-entrance": "별빛 카니발 등장",
++  "shop.reward.season-astral-entrance.text":
++    "팝콘 수레가 별을 한 통 가득 튀겨 줘요",
+   "shop.reward.season-astral-victory": "별빛 카니발 피날레",
++  "shop.reward.season-astral-victory.text":
++    "옆에 있는 대관람차에 별이 하나씩 켜져요",
+   "shop.reward.void-frame": "공허의 기사 프레임",
+   "shop.reward.void-frame.text":
+     "흑강철, 보라 룬, 교차한 검. 공허의 기사 16개를 모두 모아요",
+@@ -1163,7 +1178,7 @@ const lines: Lines<typeof shop> = {
+     "꼭 맞게 쌓은 돌, 복슬복슬한 양털 뭉치, 호박 결정 세 개. 돌양털 골짜기에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+   "shop.reward.trails-end-entrance": "오솔길 끝 등장",
+   "shop.reward.trails-end-entrance.text":
+-    "바위가 쿵 떨어져 복슬복슬한 양털로 터지고 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
++    "바위가 쿵 떨어져 쩍 갈라지면 복슬복슬한 양털이 가득, 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
+   "shop.title.weekend-champion": "주말 챔피언",
+   "shop.title.newbie": "뉴비",
+   "shop.title.pupil": "견습생",
+diff --git a/apps/client/src/i18n/areas/shop/vi.ts b/apps/client/src/i18n/areas/shop/vi.ts
+index 5c79e5eb6..5b5bcd302 100644
+--- a/apps/client/src/i18n/areas/shop/vi.ts
++++ b/apps/client/src/i18n/areas/shop/vi.ts
+@@ -955,7 +955,7 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.trailblazer-aura.text": "Tia la bàn xoay quanh chân bạn",
+   "shop.reward.meteor-finale": "Kết màn Sao Băng",
+   "shop.reward.meteor-finale.text":
+-    "Ba ngôi sao băng bùng nổ quanh màn ăn mừng",
++    "Ba ngôi sao băng rơi xuống sàn, bắn tia lửa tung tóe",
+   "shop.reward.champion-laurel": "Nguyệt Quế Nhà Vô Địch",
+   "shop.reward.champion-laurel.text":
+     "Nguyệt quế vàng quanh huy hiệu xanh hoàng gia",
+@@ -986,21 +986,35 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.season-aura.text":
+     "Kim cương xoay quanh và vầng hào quang hai màu",
+   "shop.reward.season-aurora-entrance": "Màn ra sân Lối Cực Quang",
+-  "shop.reward.season-entrance.text": "Đáp xuống giữa cơn mưa sao của mùa này",
++  "shop.reward.season-aurora-entrance.text":
++    "Những ngôi sao lăn xuống đường mòn phủ tuyết rồi dừng ngay chân bạn",
+   "shop.reward.season-aurora-victory": "Kết màn Lối Cực Quang",
+-  "shop.reward.season-victory.text": "Chòm sao rơi lấp lánh",
++  "shop.reward.season-aurora-victory.text":
++    "Những ngôi sao hóa thành chú cáo có chiếc đuôi cực quang",
+   "shop.reward.season-ember-frame": "Khung Hội Than Hồng",
+   "shop.reward.season-ember-aura": "Hào quang Hội Than Hồng",
+   "shop.reward.season-ember-entrance": "Màn ra sân Hội Than Hồng",
++  "shop.reward.season-ember-entrance.text":
++    "Sao băng rơi vào, đống lửa hội sau lưng bạn cháy bừng lên",
+   "shop.reward.season-ember-victory": "Kết màn Hội Than Hồng",
++  "shop.reward.season-ember-victory.text":
++    "Chim lửa bay lên từ than hồng và dang rộng đôi cánh",
+   "shop.reward.season-tide-frame": "Khung Hải Trình",
+   "shop.reward.season-tide-aura": "Hào quang Hải Trình",
+   "shop.reward.season-tide-entrance": "Màn ra sân Hải Trình",
++  "shop.reward.season-tide-entrance.text":
++    "Một con sóng nâng chiếc thuyền giấy lên phía sau bạn",
+   "shop.reward.season-tide-victory": "Kết màn Hải Trình",
++  "shop.reward.season-tide-victory.text":
++    "Một chú cá voi kết từ những ngôi sao tung mình ngay sau lưng bạn",
+   "shop.reward.season-astral-frame": "Khung Hội Tinh Tú",
+   "shop.reward.season-astral-aura": "Hào quang Hội Tinh Tú",
+   "shop.reward.season-astral-entrance": "Màn ra sân Hội Tinh Tú",
++  "shop.reward.season-astral-entrance.text":
++    "Xe bắp rang nổ cho bạn nguyên một xô đầy sao",
+   "shop.reward.season-astral-victory": "Kết màn Hội Tinh Tú",
++  "shop.reward.season-astral-victory.text":
++    "Vòng đu quay sáng lên bên cạnh bạn, từng ngôi sao một",
+   "shop.reward.void-frame": "Khung Hiệp Sĩ Hư Không",
+   "shop.reward.void-frame.text":
+     "Thép đen, cổ tự tím và song kiếm bắt chéo: sưu tầm đủ mười sáu Hiệp Sĩ Hư Không",
+@@ -1211,7 +1225,7 @@ const lines: Lines<typeof shop> = {
+     "Đá ghép khít, cuộn len xù và ba viên hổ phách từ Thung Lũng Len Đá. Chỉ Cốt truyện mới tặng thôi nha",
+   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
+   "shop.reward.trails-end-entrance.text":
+-    "Một tảng đá rơi bịch xuống, bung ra thành len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
++    "Một tảng đá rơi bịch xuống, nứt ra đầy len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
+   "shop.title.weekend-champion": "Vua Cuối Tuần",
+   "shop.title.newbie": "Tân Binh",
+   "shop.title.pupil": "Học Trò",
+diff --git a/apps/client/src/i18n/areas/shop/zh-Hans.ts b/apps/client/src/i18n/areas/shop/zh-Hans.ts
+index f8e5252bf..197378860 100644
+--- a/apps/client/src/i18n/areas/shop/zh-Hans.ts
++++ b/apps/client/src/i18n/areas/shop/zh-Hans.ts
+@@ -886,7 +886,7 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.trailblazer-aura": "开拓者光环",
+   "shop.reward.trailblazer-aura.text": "罗盘火花绕着你的脚转",
+   "shop.reward.meteor-finale": "流星终结",
+-  "shop.reward.meteor-finale.text": "三颗流星在你的庆祝中炸开",
++  "shop.reward.meteor-finale.text": "三颗流星砸在地上，溅起火花",
+   "shop.reward.champion-laurel": "冠军月桂",
+   "shop.reward.champion-laurel.text": "皇家蓝徽章周围的金色月桂",
+   "shop.reward.astral-aura": "星辰光环",
+@@ -908,21 +908,29 @@ const lines: Lines<typeof shop> = {
+   "shop.reward.season-aurora-aura": "极光之径光环",
+   "shop.reward.season-aura.text": "环绕的钻石和双色光晕",
+   "shop.reward.season-aurora-entrance": "极光之径登场",
+-  "shop.reward.season-entrance.text": "在本赛季的星雨中登场",
++  "shop.reward.season-aurora-entrance.text": "星星沿着雪径滚下来，停在你脚边",
+   "shop.reward.season-aurora-victory": "极光之径终结",
+-  "shop.reward.season-victory.text": "星座般的流星雨",
++  "shop.reward.season-aurora-victory.text": "星星化作一只拖着极光尾巴的狐狸",
+   "shop.reward.season-ember-frame": "余烬节头像框",
+   "shop.reward.season-ember-aura": "余烬节光环",
+   "shop.reward.season-ember-entrance": "余烬节登场",
++  "shop.reward.season-ember-entrance.text":
++    "流星落进你身后的节日篝火，火越烧越旺",
+   "shop.reward.season-ember-victory": "余烬节终结",
++  "shop.reward.season-ember-victory.text": "火鸟从炭火中升起，展开双翼",
+   "shop.reward.season-tide-frame": "潮汐航程头像框",
+   "shop.reward.season-tide-aura": "潮汐航程光环",
+   "shop.reward.season-tide-entrance": "潮汐航程登场",
++  "shop.reward.season-tide-entrance.text": "一道浪在你身后托起一只纸船",
+   "shop.reward.season-tide-victory": "潮汐航程终结",
++  "shop.reward.season-tide-victory.text": "一头由星星组成的鲸鱼在你身后跃起",
+   "shop.reward.season-astral-frame": "星辰嘉年华头像框",
+   "shop.reward.season-astral-aura": "星辰嘉年华光环",
+   "shop.reward.season-astral-entrance": "星辰嘉年华登场",
++  "shop.reward.season-astral-entrance.text": "爆米花车给你爆出满满一桶星星",
+   "shop.reward.season-astral-victory": "星辰嘉年华终结",
++  "shop.reward.season-astral-victory.text":
++    "摩天轮在你身旁亮起，一颗星接一颗星",
+   "shop.reward.void-frame": "虚空骑士头像框",
+   "shop.reward.void-frame.text":
+     "黑钢、紫色符文和交叉双剑：集齐全部十六款虚空骑士",
+@@ -1110,7 +1118,7 @@ const lines: Lines<typeof shop> = {
+     "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自石绒谷。只有剧情模式才送",
+   "shop.reward.trails-end-entrance": "小径尽头登场",
+   "shop.reward.trails-end-entrance.text":
+-    "一块巨石“咚”地落下，炸成蓬松羊毛，溅出琥珀火花。石绒谷的星星全拿满，一看就懂",
++    "一块巨石“咚”地落下，裂开露出一堆蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",
+   "shop.title.weekend-champion": "周末冠军",
+   "shop.title.newbie": "新手",
+   "shop.title.pupil": "学徒",
+diff --git a/packages/shared/src/journey.ts b/packages/shared/src/journey.ts
+index 720e88117..3c1ffbebf 100644
+--- a/packages/shared/src/journey.ts
++++ b/packages/shared/src/journey.ts
+@@ -124,6 +124,8 @@ export const SEASON_THEMES = {
+     dark: "#25364d",
+     entrance: "#9ff3d8",
+     entranceCore: "#f2fff9",
++    entranceText: "Stars roll down snowy trails and stop at your feet",
++    victoryText: "Stars turn into a fox with a northern-lights tail",
+   },
+   ember: {
+     name: "Ember Festival",
+@@ -135,6 +137,8 @@ export const SEASON_THEMES = {
+     // peach, then a plain orange, melted into the wood).
+     entrance: "#ff6a1f",
+     entranceCore: "#ffd23f",
++    entranceText: "Falling stars feed a festival bonfire behind you",
++    victoryText: "A firebird rises from the coals and spreads its wings",
+   },
+   tide: {
+     name: "Tidal Voyage",
+@@ -143,6 +147,8 @@ export const SEASON_THEMES = {
+     dark: "#20354d",
+     entrance: "#86deff",
+     entranceCore: "#f0fbff",
++    entranceText: "A wave lifts a paper boat up behind you",
++    victoryText: "A whale made of stars leaps right behind you",
+   },
+   astral: {
+     name: "Astral Carnival",
+@@ -151,6 +157,8 @@ export const SEASON_THEMES = {
+     dark: "#302a50",
+     entrance: "#d2b0ff",
+     entranceCore: "#fff3fd",
++    entranceText: "A popcorn cart pops you a whole tub of stars",
++    victoryText: "A Ferris wheel lights up beside you, star by star",
+   },
+ } as const;
+ export type SeasonTheme = keyof typeof SEASON_THEMES;
+@@ -201,7 +209,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
+     "meteor-finale",
+     "Meteor finale",
+     "victory",
+-    "Three falling stars burst around your celebration",
++    "Three falling stars hit the floor and shoot up sparks",
+   ),
+   rewardItem(
+     "champion-laurel",
+@@ -296,7 +304,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
+     `season-${theme}-entrance`,
+     `${p.name} entrance`,
+     "entrance",
+-    "Arrive in a fall of this season’s stars",
++    p.entranceText,
+     p.entrance,
+     p.accent,
+   ),
+@@ -304,7 +312,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
+     `season-${theme}-victory`,
+     `${p.name} finale`,
+     "victory",
+-    "A constellation of falling stars",
++    p.victoryText,
+     p.color,
+     p.accent,
+   ),
+@@ -407,7 +415,7 @@ export const STORY_ENTRANCE = rewardItem(
+   "trails-end-entrance",
+   "Trail's End entrance",
+   "entrance",
+-  "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
++  "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+   "#f6eedb",
+   "#ffb43a",
+ );
+diff --git a/tests/unit/i18n-shop.test.ts b/tests/unit/i18n-shop.test.ts
+index 04a185b83..8b08dda9c 100644
+--- a/tests/unit/i18n-shop.test.ts
++++ b/tests/unit/i18n-shop.test.ts
+@@ -72,6 +72,28 @@ describe("shop lines follow the shared data", () => {
+       expect(en[`shop.season.${id}`], id).toBe(s.name);
+   });
+ 
++  it("tells each season's entrance and finale apart in every language", () => {
++    const ids = Object.keys(SEASON_THEMES).flatMap((theme) => [
++      `season-${theme}-entrance`,
++      `season-${theme}-victory`,
++    ]);
++    for (const [lang, lines] of Object.entries(MESSAGES)) {
++      const texts = ids.map(
++        (id) => (lines as Record<string, string>)[rewardTextKey(id)],
++      );
++      expect(new Set(texts).size, `${lang}: ${texts}`).toBe(ids.length);
++    }
++  });
++
++  it("gives a season's piece with no line of its own its kind's", () => {
++    expect(rewardTextKey("season-aurora-frame")).toBe(
++      "shop.reward.season-frame.text",
++    );
++    expect(rewardTextKey("season-aurora-entrance")).toBe(
++      "shop.reward.season-aurora-entrance.text",
++    );
++  });
++
+   it("names every weekly arcade", () => {
+     for (const [id, a] of Object.entries(ARCADE_EVENTS))
+       expect(en[`shop.arcade.${id}`], id).toBe(a.name);
+-- 
+2.43.0
+
+
+From cb3289bf45392f5004f40c77c7b4cb30e639684c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:39:07 +0000
+Subject: [PATCH 2/2] A visual check that each season's line reads whole at
+ 667x375 in six languages [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJrTx6ipmT1HiR87vtB
+---
+ tests/visual/season-lines.spec.ts | 93 +++++++++++++++++++++++++++++++
+ 1 file changed, 93 insertions(+)
+ create mode 100644 tests/visual/season-lines.spec.ts
+
+diff --git a/tests/visual/season-lines.spec.ts b/tests/visual/season-lines.spec.ts
+new file mode 100644
+index 000000000..4065ed384
+--- /dev/null
++++ b/tests/visual/season-lines.spec.ts
+@@ -0,0 +1,93 @@
++import { expect, test } from "@playwright/test";
++import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
++import {
++  SEASON_THEMES,
++  seasonTheme,
++  type SeasonTheme,
++} from "../../packages/shared/src/journey";
++import { expectMarksWhole } from "./marks-cut";
++import { openLobby, settle, skipTour, snap } from "./helpers";
++import { layoutProblems } from "./ui-measure";
++
++// Each season's entrance and finale says what it shows (SEASON_THEMES'
++// entranceText and victoryText). Its preview reads that line whole in every
++// language on the smallest phone held sideways.
++const SEASONS = ["2026-11", "2026-12", "2027-01", "2027-02"];
++
++test("the four seasons below are the four themes", () => {
++  expect(new Set(SEASONS.map(seasonTheme))).toEqual(
++    new Set(Object.keys(SEASON_THEMES) as SeasonTheme[]),
++  );
++});
++
++for (const lang of Object.keys(MESSAGES) as Locale[])
++  test(`a season's entrance and finale read whole in ${lang} at 667x375`, async ({
++    browser,
++  }, info) => {
++    test.setTimeout(180_000);
++    const context = await browser.newContext({
++      viewport: { width: 667, height: 375 },
++      isMobile: true,
++      hasTouch: true,
++    });
++    try {
++      for (const season of SEASONS) {
++        const theme = seasonTheme(season),
++          page = await context.newPage();
++        await skipTour(page);
++        await page.addInitScript(
++          ({ lang, season }) => {
++            localStorage.setItem("ea-locale", lang);
++            (window as any).__economyPatch = {
++              journey: {
++                xp: 62_000,
++                recent: [],
++                season: {
++                  id: season,
++                  xp: 14_600,
++                  week: `${season}-02`,
++                  goals: { play: 3, skills: 50, raids: 1, arcade: 0 },
++                  completed: ["skills"],
++                  tiers: 30,
++                  tierXp: 1200,
++                  itemTiers: [5, 12, 20, 30],
++                },
++                spark: { day: `${season}-04`, used: 0, limit: 500 },
++                unlocked: [],
++              },
++            };
++          },
++          { lang, season },
++        );
++        const errors = await openLobby(page);
++        await page.click("#lobby-journey");
++        for (const kind of ["entrance", "victory"] as const) {
++          const id = `season-${theme}-${kind}`,
++            words = (MESSAGES[lang] as Record<string, string>)[
++              `shop.reward.${id}.text`
++            ];
++          await page.locator(`[data-journey-item="${id}"]`).first().click();
++          const preview = page.locator("[data-item-preview] .item-preview"),
++            line = preview.getByText(words, { exact: true });
++          await expect(line).toBeVisible();
++          await settle(page);
++          expect(
++            await line.evaluate((e) => ({
++              wide: e.scrollWidth - e.clientWidth,
++              tall: e.scrollHeight - e.clientHeight,
++            })),
++            `${id}: cut`,
++          ).toEqual({ wide: 0, tall: 0 });
++          expect(await layoutProblems(page, { phone: true }), id).toEqual([]);
++          await expectMarksWhole(page, `${id}-${lang}`);
++          await snap(page, info, `${id}-${lang}`);
++          await page.locator("[data-ip-close]").click();
++          await expect(preview).toHaveCount(0);
++        }
++        expect(errors).toEqual([]);
++        await page.close();
++      }
++    } finally {
++      await context.close();
++    }
++  });
+-- 
+2.43.0
+
