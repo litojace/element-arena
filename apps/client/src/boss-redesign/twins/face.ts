@@ -46,14 +46,14 @@ const EXPRESSIONS = {
       brow: { up: -5, frown: 5 },
     },
     furious: {
-      look: { lid: 0.18, tilt: 0.5, lit: true, big: 1.08 },
-      brow: { up: -6, frown: 8 },
+      look: { lid: 0.3, tilt: 0.66, lit: true, big: 1.14 },
+      brow: { up: -7, frown: 10 },
     },
   },
   ck: {
     idle: {
-      look: { lid: 0.54, tilt: 0.2, pupil: 0.95 },
-      brow: { up: -7, frown: 3.5 },
+      look: { lid: 0.52, tilt: 0.42, pupil: 0.95 },
+      brow: { up: -8, frown: 6 },
     },
     glare: {
       look: { lid: 0.32, tilt: 0.55, pupil: 0.84 },
@@ -67,12 +67,12 @@ const EXPRESSIONS = {
     dizzy: { look: "dizzy", brow: { up: 0, frown: -3 } },
     closed: { look: "closed", brow: { up: -5, frown: 0 } },
     annoyed: {
-      look: { lid: 0.46, tilt: 0.36, glance: 0.12, pupil: 0.85 },
-      brow: { up: -8, frown: 6.5 },
+      look: { lid: 0.46, tilt: 0.55, glance: 0.12, pupil: 0.85 },
+      brow: { up: -8, frown: 8.5 },
     },
     furious: {
-      look: { lid: 0.2, tilt: 0.56, lit: true, big: 1.08 },
-      brow: { up: -7, frown: 9 },
+      look: { lid: 0.36, tilt: 0.7, lit: true, big: 1.14 },
+      brow: { up: -8, frown: 11 },
     },
   },
 } satisfies Record<Pre, Record<string, Expression>>;
@@ -215,9 +215,9 @@ const SHARED = {
     teeth: true,
   },
   snarl: {
-    half: 0.95,
-    line: (u) => 5 - 8 * u * u,
-    gape: (u) => 11.5 * bow(u, 0.6),
+    half: 1.15,
+    line: (u) => 6 - 9 * u * u,
+    gape: (u) => 14 * bow(u, 0.6),
     teeth: true,
   },
 } satisfies Partial<Mouths>;

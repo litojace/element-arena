@@ -41,11 +41,11 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
     glass: {
       calm: {
         deep: [226, 138, 30],
-        body: [255, 202, 88],
-        pale: [255, 240, 190],
+        body: [255, 206, 74],
+        pale: [255, 242, 172],
         sheen: [255, 206, 178],
         edge: [255, 251, 226],
-        solid: 0.86,
+        solid: 0.95,
       },
       storm: {
         deep: [168, 62, 14],
@@ -53,7 +53,7 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         pale: [255, 212, 106],
         sheen: [255, 128, 84],
         edge: [255, 246, 196],
-        solid: 0.92,
+        solid: 0.96,
       },
     },
     under: {
@@ -63,7 +63,7 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         pale: [255, 214, 92],
         sheen: [255, 184, 96],
         edge: [255, 238, 170],
-        solid: 0.9,
+        solid: 0.96,
       },
       storm: {
         deep: [136, 44, 8],
@@ -99,7 +99,7 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         pale: [206, 236, 255],
         sheen: [198, 178, 255],
         edge: [240, 252, 255],
-        solid: 0.86,
+        solid: 0.95,
       },
       storm: {
         deep: [28, 34, 134],
@@ -107,7 +107,7 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         pale: [142, 190, 255],
         sheen: [156, 104, 246],
         edge: [226, 244, 255],
-        solid: 0.92,
+        solid: 0.96,
       },
     },
     under: {
@@ -117,7 +117,7 @@ export const COLORS: Record<"fz" | "ck", TwinColors> = {
         pale: [122, 206, 255],
         sheen: [130, 150, 250],
         edge: [206, 242, 255],
-        solid: 0.9,
+        solid: 0.96,
       },
       storm: {
         deep: [16, 22, 104],
