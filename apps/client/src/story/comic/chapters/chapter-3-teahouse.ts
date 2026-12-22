@@ -280,7 +280,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           sounds: [
             {
               text: "LA LAAA",
-              x: 75,
+              x: 76,
               bottom: 60,
               tilt: 5,
               size: "loud",

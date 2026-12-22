@@ -154,7 +154,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               facing: "down",
               mood: "hurt",
               beats: [{ at: 3400, pose: "blink" }],
-              spot: { x: 42, bottom: 18, height: 24 },
+              spot: { x: 42, bottom: 14.5, height: 23 },
             },
           ],
           cues: [{ at: 0, cue: "flame", volume: 0.5 }],
