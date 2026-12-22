@@ -3,8 +3,9 @@
  * films (scripts/pvp-video/record.spec.ts) and offline-game.ts plays the
  * sound of: the real simulation, one moment at a time.
  *
- *   npx tsx scripts/game-sfx/scenes.ts <fight|cragmuff|teams|raid> <out.json>
+ *   npx tsx scripts/game-sfx/scenes.ts <scene> <out.json>
  *
+ * Scenes: fight, teams, raid (whole fights) and boss-scenes.ts's bosses.
  * `skills` in the dump names each scene with its start and end (s), as
  * kit-dump.ts does, so kit-clip.ts cuts and captions them. The warnings
  * (`warnings`) also say when each one starts and lands (warning-row.ts).
@@ -12,87 +13,15 @@
 import { writeFileSync } from "node:fs";
 import {
   RULES,
-  blankInput,
   packSnapshot,
   type CharacterId,
   type Fighter,
 } from "../../packages/shared/src/index";
-import type { RaidAttack } from "../../packages/shared/src/raid";
-import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { BotBrain } from "../../apps/server/src/bot";
 import { Arena } from "../../apps/server/src/simulation";
 import { buildBattle, type Battle } from "../app-store/preview/battle-sim";
-import type { FilmedSkill } from "../skill-sfx/kit-dump";
-
-const DT = 1 / RULES.tick;
-const LEAD_IN = 0.5,
-  TAIL = 0.9;
-type Point = { x: number; y: number };
-interface Press {
-  aim?: Point;
-  basic?: boolean;
-  dash?: boolean;
-  jump?: boolean;
-  moveX?: number;
-}
-
-/** An arena played by hand, every tick kept. */
-class Stage {
-  snaps: unknown[] = [];
-  scenes: FilmedSkill[] = [];
-  /** Their health is held full, so nobody falls out of turn. */
-  held = new Map<Fighter, number>();
-  presses = new Map<Fighter, Press>();
-  // The arena's own protected parts are used: a stage, not a player.
-  constructor(public arena: any) {}
-
-  tick() {
-    for (const [p, hp] of this.held) p.hp = hp;
-    for (const p of this.arena.players as Fighter[]) {
-      if (p.raidBoss) continue;
-      const press = this.presses.get(p) ?? {};
-      const aim = press.aim ?? { x: p.x + 100, y: p.y };
-      this.arena.submit(p, {
-        ...blankInput(),
-        seq: p.ack + 1,
-        aimX: aim.x,
-        aimY: aim.y,
-        ...(({ aim: _, ...rest }) => rest)(press),
-      });
-    }
-    this.presses.clear();
-    this.arena.tick(DT);
-    this.snaps.push(
-      JSON.parse(JSON.stringify(packSnapshot(this.arena.snapshot()))),
-    );
-  }
-  get now() {
-    return this.snaps.length * DT;
-  }
-  wait(seconds: number) {
-    for (let i = 0; i < Math.round(seconds * RULES.tick); i++) this.tick();
-  }
-  until(done: () => boolean, longest = 10) {
-    const from = this.now;
-    while (!done()) {
-      if (this.now - from > longest)
-        throw new Error(`scenes.ts: a scene never ended (${longest} s)`);
-      this.tick();
-    }
-  }
-  scene(id: string, name: string, act: () => void) {
-    const from = this.now;
-    this.wait(LEAD_IN);
-    act();
-    this.wait(TAIL);
-    this.scenes.push({ id, name, from, to: this.now });
-  }
-}
-const put = (p: Fighter, at: Point) => {
-  Object.assign(p, { x: at.x, y: at.y, vx: 0, vy: 0 });
-};
-const add = (stage: Stage, id: string, champion: CharacterId): Fighter =>
-  stage.arena.add(id, id, champion);
+import { BOSS_SCENES } from "./boss-scenes";
+import { DT, Stage, add, put, seeded } from "./stage";
 
 function fight() {
   const arena = new Arena("SOUND-FIGHT", "duel") as any;
@@ -186,96 +115,6 @@ function fight() {
   };
 }
 
-function cragmuff() {
-  const arena = createRaidArena("SOUND1", "grumblecrag") as any;
-  arena.serial = 100_000;
-  const stage = new Stage(arena);
-  const me = add(stage, "me", "pyranda"),
-    mate = add(stage, "p2", "voltkit");
-  arena.configure(1);
-  arena.start();
-  arena.phase = "playing";
-  arena.raid.gilded = false;
-  arena.nextAttack = Infinity;
-  const boss: Fighter = arena.boss();
-  const home = { x: boss.x, y: boss.y };
-  const full = [me.hp, mate.hp];
-  const warnings: { attack: RaidAttack; from: number; at: number }[] = [];
-  const hold = () => {
-    stage.held.set(me, full[0]);
-    stage.held.set(mate, full[1]);
-    arena.nextAttack = Infinity;
-    arena.raid.stagger = 0;
-    arena.raid.staggerUntil = arena.raid.exposedUntil = 0;
-    put(boss, home);
-    put(me, { x: home.x - 330, y: home.y + 170 });
-    put(mate, { x: home.x + 330, y: home.y + 170 });
-  };
-  const attack = (kind: RaidAttack) => {
-    arena.startAttack(kind, me);
-    const lands = Math.min(...arena.raid.warnings.map((w: any) => w.at));
-    warnings.push({
-      attack: kind,
-      from: stage.now,
-      at: stage.now + lands - arena.time,
-    });
-    stage.until(() => !arena.raid.warnings.length && !arena.charging);
-  };
-  const blow = (kind: RaidAttack, name: string, place?: () => void) => {
-    hold();
-    place?.();
-    stage.scene(kind, name, () => attack(kind));
-  };
-  blow("charge", "Charge, into a pillar", () => {
-    const pillar = arena.raid.pillars[0];
-    const far = Math.hypot(pillar.x - home.x, pillar.y - home.y);
-    put(me, {
-      x: pillar.x + ((pillar.x - home.x) / far) * 110,
-      y: pillar.y + ((pillar.y - home.y) / far) * 110,
-    });
-  });
-  blow("slam", "Slam: jump");
-  blow("volley", "Rock volley");
-  blow("debris", "Falling rocks");
-  blow("eruption", "Eruptions");
-  blow("share", "Share it");
-  hold();
-  stage.scene("chapter", "The next chapter", () => {
-    boss.hp = Math.round(boss.maxHp! * 0.6);
-    stage.wait(1.4);
-  });
-  hold();
-  stage.scene("down", "You are down, and helped up", () => {
-    stage.held.delete(me);
-    me.hp = 1;
-    put(me, { x: home.x - 60, y: home.y + 90 });
-    arena.startAttack("slam", me);
-    stage.until(() => !!arena.raid.downed.me, 4);
-    stage.wait(0.6);
-    stage.until(() => {
-      put(mate, { x: me.x + 45, y: me.y + 10 });
-      return !arena.raid.downed.me;
-    }, 9);
-  });
-  hold();
-  stage.scene("beaten", "Boss beaten", () => {
-    boss.hp = 1;
-    put(me, { x: home.x - 200, y: home.y + 40 });
-    for (let i = 0; i < 60 && !arena.raid.result; i++) {
-      boss.hp = Math.min(boss.hp, 1);
-      stage.presses.set(me, { basic: i % 20 === 0, aim: boss });
-      stage.tick();
-    }
-    stage.wait(1.5);
-  });
-  return {
-    snaps: stage.snaps,
-    skills: stage.scenes,
-    warnings,
-    meta: { mode: "raid", boss: "grumblecrag" },
-  };
-}
-
 /**
  * A stretch of a whole fight played by the game's own bots, everyone's
  * skills recorded: what the mix is judged by.
@@ -328,10 +167,11 @@ function raid() {
 
 const [which, out] = process.argv.slice(2);
 const SEED = Number(process.env.SEED) || 1;
-const make = ({ fight, cragmuff, teams, raid } as const)[which as "fight"];
+const scenes = { fight, teams, raid, ...BOSS_SCENES };
+const make = scenes[which as keyof typeof scenes];
 if (!make || !out)
-  throw new Error("scenes.ts <fight|cragmuff|teams|raid> <out.json>");
-const { meta, ...made } = make();
+  throw new Error(`scenes.ts <${Object.keys(scenes).join("|")}> <out.json>`);
+const { meta, ...made } = seeded<ReturnType<typeof make>>(make);
 const round = {
   seed: 1,
   match: 0,

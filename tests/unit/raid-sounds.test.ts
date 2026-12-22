@@ -49,7 +49,11 @@ const listen = (...snapshots: Snapshot[]) => {
 };
 const said = (cues: RaidCue[]) =>
   cues.map((c) =>
-    [c.what, "attack" in c ? c.attack : "", "nth" in c ? c.nth : ""]
+    [
+      c.what,
+      "attack" in c ? c.attack : "prop" in c ? c.prop : "",
+      "nth" in c ? c.nth : "",
+    ]
       .filter((v) => v !== "")
       .join(" "),
   );
@@ -126,4 +130,82 @@ it("sounds nothing for what stood when you came in, or on another try", () => {
   const under = { raid: { phase: 2, exposedUntil: 9, downed: { me: {} } } };
   expect(said(listen(raid(3, under)))).toEqual([]);
   expect(said(listen(raid(3), raid(0, { raid: { seed: 2 } })))).toEqual([]);
+});
+
+it("sounds each lullaby ring as it leaves, not as it is planned", () => {
+  const ring = (id: number, startedAt: number) => ({
+    id,
+    startedAt,
+    x: 1,
+    y: 1,
+  });
+  const out = { raid: { dreamRings: [ring(1, 1), ring(2, 3.3)] } };
+  expect(said(listen(raid(0), raid(1, out), raid(1.1, out)))).toEqual([
+    "prop ring 0",
+  ]);
+  expect(said(listen(raid(3.2, out), raid(3.3, out), raid(3.4, out)))).toEqual([
+    "prop ring 0",
+  ]);
+});
+it("tells how far a dream has come, that it is solved, or lost", () => {
+  const dream = (id: number, step: number, more = {}) => ({
+    raid: { dream: { id, step, length: 2 }, ...more },
+  });
+  const begin = [raid(0), raid(1, dream(1, 0)), raid(2, dream(1, 1))];
+  expect(
+    said(listen(...begin, raid(3, { raid: { dreamsSolved: 1 } }))),
+  ).toEqual(["prop dream 0", "prop dream-step 0", "prop dream-step 1"]);
+  expect(
+    said(listen(...begin, raid(3, dream(2, 0, { dreamMistakes: 1 })))).at(-1),
+  ).toBe("prop nightmare 0");
+});
+it("pops a bubble that goes early, and lets one that is over go", () => {
+  const bubble = { raid: { dreamBubbles: [{ id: 1, until: 5, x: 1, y: 1 }] } };
+  expect(said(listen(raid(1, bubble), raid(2)))).toEqual(["prop pop 0"]);
+  expect(said(listen(raid(4.9, bubble), raid(5)))).toEqual([]);
+});
+it("marks each raider for their own ears", () => {
+  const marked = (cancelled: boolean) => ({
+    raid: { polarities: [{ playerId: "me", sign: -1, until: 9, cancelled }] },
+  });
+  const cues = listen(raid(0), raid(1, marked(false)), raid(2, marked(true)));
+  expect(said(cues)).toEqual(["prop minus 0", "prop settled 0"]);
+  expect(cues.every((c) => "who" in c && c.who === "me")).toBe(true);
+});
+it("a twin's fall is not the end: it counts down and gets up", () => {
+  const twins = (reviveAt?: number) => ({
+    boss: { hp: reviveAt ? 0 : 900 },
+    raid: {
+      twins: [
+        { id: "boss", exposedUntil: 0, reviveAt, fallenAt: reviveAt && 1 },
+        { id: "p2", exposedUntil: 0 },
+      ],
+    },
+  });
+  const cues = listen(
+    raid(0, twins()),
+    ...[1, 5, 5.1, 6, 7].map((t) => raid(t, twins(8))),
+    raid(8, twins()),
+  );
+  expect(said(cues)).toEqual([
+    "prop twin-falls 0",
+    "prop twin-clock 0",
+    "prop twin-clock 1",
+    "prop twin-clock 2",
+    "prop twin-up 0",
+  ]);
+});
+it("hears the beam as long as it burns", () => {
+  const on = { raid: { stormBeam: { points: [], until: 9 } } };
+  expect(said(listen(raid(0), raid(1, on), raid(2, on), raid(3)))).toEqual([
+    "run link-beam",
+    "stopped",
+  ]);
+});
+it("hears the party on a Spire wave, where there is no boss", () => {
+  const wave = (more: object = {}) =>
+    ({ raid: { bossId: "nobody", ...more } }) as object;
+  expect(
+    said(listen(raid(0, wave()), raid(1, wave({ downed: { me: {} } })))),
+  ).toEqual(["down"]);
 });

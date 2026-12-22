@@ -3,7 +3,8 @@ import type {
   RaidAttack,
   RaidState,
 } from "../../../../packages/shared/src/raid";
-import type { BossMoment } from "./boss-kit";
+import type { BossMoment, BossProp } from "./boss-kit";
+import { propCues } from "./raid-props";
 
 /**
  * What happens in a raid, read from its snapshots: which warnings start,
@@ -27,6 +28,8 @@ export type RaidCue =
   | ({ what: "run"; attack: RaidAttack } & Place)
   | { what: "stopped" }
   | ({ what: "moment"; moment: BossMoment } & Place)
+  /** Something it left behind comes, goes or takes a step; `who`: only theirs. */
+  | ({ what: "prop"; prop: BossProp; nth: number; who?: string } & Place)
   /** The boss can be hurt now: hit it. */
   | ({ what: "open" } & Place)
   | ({ what: "down"; who: string } & Place)
@@ -76,8 +79,7 @@ export class RaidTracker {
 
   observe(next: Snapshot): RaidCue[] {
     const raid = next.raid;
-    const boss = raid && next.players.find((p) => p.id === raid.bossId);
-    if (!raid || !boss) {
+    if (!raid) {
       this.reset();
       return [];
     }
@@ -94,10 +96,15 @@ export class RaidTracker {
       this.last = { snapshot: next, raid };
       return this.warnings(next, raid);
     }
-    const cues: RaidCue[] = [];
-    cues.push(...this.warnings(next, raid));
-    cues.push(...this.running(next, last.snapshot, boss));
-    cues.push(...bossMoments(next, last, raid, boss));
+    const cues = this.warnings(next, raid);
+    // The Spire's waves have no boss, but a party.
+    const boss = next.players.find((p) => p.id === raid.bossId);
+    if (boss) {
+      const was = last.snapshot.time;
+      cues.push(...this.running(next, last.snapshot, boss));
+      cues.push(...propCues({ next, was, last: last.raid, raid, boss }));
+      cues.push(...bossMoments(next, last, raid, boss));
+    }
     cues.push(...partyMoments(next, last.raid, raid));
     return cues;
   }
@@ -186,7 +193,11 @@ export class RaidTracker {
 
 /** Until when the boss can be hurt for more. */
 const openUntil = (raid: RaidState) =>
-  Math.max(raid.exposedUntil, raid.staggerUntil);
+  Math.max(
+    raid.exposedUntil,
+    raid.staggerUntil,
+    ...(raid.twins ?? []).map((t) => t.exposedUntil),
+  );
 
 function bossMoments(
   next: Snapshot,
@@ -200,7 +211,8 @@ function bossMoments(
   const before = last.snapshot.players.find((p) => p.id === raid.bossId);
   const beaten =
     (raid.result === "victory" && last.raid.result !== "victory") ||
-    (boss.hp <= 0 && !!before && before.hp > 0);
+    // One twin down is not the end of them.
+    (!raid.twins && boss.hp <= 0 && !!before && before.hp > 0);
   if (beaten) {
     moment("beaten");
     return cues;
