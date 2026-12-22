@@ -1,0 +1,116 @@
+/**
+ * A bubble's tail: slim and curved, from the rim toward its speaker's
+ * mouth, stopping just short of them. It is as short as the bubble's place
+ * allows, and long enough to always end beside its speaker. A voice from
+ * outside the panel has its tail out over the panel's edge.
+ */
+import type { PanelEdge } from "../comic-types";
+import { rimAt, spanAt, type Oval, type Point } from "./oval";
+import type { TailCurve } from "./outline";
+import type { Figure, PanelMap } from "./panel-map";
+
+/** Px at 12 px letters: clear room between the tip and the speaker, */
+const GAP = 5;
+/** the shortest tail, */
+const SHORTEST = 8;
+/** and how far from its speaker one may stop before it grows longer. */
+const NEAR = 10;
+/** How far past the panel's edge one from outside goes. */
+const PAST_EDGE = 8;
+
+/** Where a bubble's tail goes: a figure, or out over an edge. */
+export type TailGoal = { figure: Figure } | { edge: PanelEdge };
+
+export interface Tail extends TailCurve {
+  /** Clear px between the bubble and its speaker on the tail's way. */
+  clear: number;
+}
+
+const goesOut = (body: Oval, edge: PanelEdge, { width, height }: PanelMap) => {
+  // A little aside, so it bends rather than spikes.
+  const aside = body.a * 0.45 * (body.x < width / 2 ? 1 : -1);
+  if (edge === "top") return { x: body.x + aside, y: -PAST_EDGE };
+  if (edge === "bottom") return { x: body.x + aside, y: height + PAST_EDGE };
+  const y = body.y + body.b * 0.5;
+  return { x: edge === "left" ? -PAST_EDGE : width + PAST_EDGE, y };
+};
+
+/** Where on the rim a tail to `goal` starts. */
+function rootOf(body: Oval, goal: Point): Point {
+  const over = goal.x - body.x;
+  if (goal.y <= body.y + body.b * 0.6)
+    return rimAt(body, Math.atan2(goal.y - body.y, over));
+  // From its foot, a little nearer its middle than the speaker is, and off
+  // the very middle: a curve swinging over to them, never a spike.
+  const aside = Math.max(-0.6, Math.min(0.6, (over * 0.8) / body.a));
+  const share = aside + (Math.abs(over) < body.a * 0.15 ? -0.14 : 0);
+  return {
+    x: body.x + share * body.a,
+    y: body.y + body.b * spanAt(share, 1),
+  };
+}
+
+/** How far from `root` toward `goal`, `far` px off, the figure begins. */
+function clearWay(root: Point, way: Point, far: number, figure: Figure) {
+  for (let d = 0; d < far; d += 2)
+    if (figure.covers({ x: root.x + way.x * d, y: root.y + way.y * d }))
+      return d;
+  return far;
+}
+
+export function tailTo(
+  body: Oval,
+  to: TailGoal,
+  { half, longest }: { half: number; longest: number },
+  unit: number,
+  map: PanelMap,
+): Tail {
+  const goal = "figure" in to ? to.figure.mouth : goesOut(body, to.edge, map);
+  const root = rootOf(body, goal);
+  const far = Math.hypot(goal.x - root.x, goal.y - root.y) || 1;
+  const way = { x: (goal.x - root.x) / far, y: (goal.y - root.y) / far };
+  let length = far;
+  let clear = far;
+  if ("figure" in to) {
+    clear = clearWay(root, way, far, to.figure);
+    const room = clear - GAP * unit;
+    length = Math.max(
+      SHORTEST * unit,
+      Math.min(room, Math.max(longest * unit, room - NEAR * unit)),
+    );
+  }
+  const tip = { x: root.x + way.x * length, y: root.y + way.y * length };
+  // It leaves the rim straight out and turns toward the speaker.
+  const out = Math.atan2(
+    (root.y - body.y) / body.b ** 2,
+    (root.x - body.x) / body.a ** 2,
+  );
+  const straight = 0.05 * length,
+    leaving = 0.54 * length;
+  const bend = {
+    x: root.x + way.x * straight + Math.cos(out) * leaving,
+    y: root.y + way.y * straight + Math.sin(out) * leaving,
+  };
+  const slim = length < 11 * unit ? 0.9 : 1;
+  return { root, bend, tip, half: half * unit * slim, clear };
+}
+
+/** How far a point is from a figure's head, px (0: on it). */
+export function toHead(p: Point, { head }: Figure) {
+  let least = Infinity;
+  for (const h of head)
+    least = Math.min(least, (h.x - p.x) ** 2 + (h.y - p.y) ** 2);
+  return Math.sqrt(least);
+}
+
+/** Points along a tail's middle, from its root to its tip. */
+export function alongTail({ root, bend, tip }: TailCurve, count = 8): Point[] {
+  return Array.from({ length: count }, (_, i) => {
+    const t = (i + 1) / count,
+      u = 1 - t;
+    return {
+      x: u * u * root.x + 2 * u * t * bend.x + t * t * tip.x,
+      y: u * u * root.y + 2 * u * t * bend.y + t * t * tip.y,
+    };
+  });
+}

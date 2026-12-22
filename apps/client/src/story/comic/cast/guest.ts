@@ -67,6 +67,8 @@ export interface Guest {
   name: string;
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
+  /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
+  keeper?: true;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
   /** Fetch and paint its art, before the comic opens. */

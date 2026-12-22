@@ -1,0 +1,348 @@
+import { describe, expect, it } from "vitest";
+import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
+import {
+  breakInto,
+  piecesOf,
+} from "../../apps/client/src/story/comic/bubbles/line-breaks";
+import { firstLines } from "../../apps/client/src/story/comic/bubbles/names";
+import {
+  apart,
+  holds,
+  rimAt,
+  stepAt,
+  type Oval,
+  type Point,
+} from "../../apps/client/src/story/comic/bubbles/oval";
+import {
+  burstPath,
+  ovalPath,
+} from "../../apps/client/src/story/comic/bubbles/outline";
+import type {
+  Figure,
+  PanelMap,
+} from "../../apps/client/src/story/comic/bubbles/panel-map";
+import { place } from "../../apps/client/src/story/comic/bubbles/placement";
+import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
+import { toHead } from "../../apps/client/src/story/comic/bubbles/tail";
+import {
+  melts,
+  VOICE_LOOKS,
+} from "../../apps/client/src/story/comic/bubbles/voices";
+import { GUESTS, isKeeper } from "../../apps/client/src/story/comic/cast";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import type {
+  Comic,
+  ComicBubble,
+} from "../../apps/client/src/story/comic/comic-types";
+
+// The story comic's bubbles (story/comic/bubbles/): the parts that need no
+// page. How they look in every panel: tests/visual/comic-bubble-problems.ts.
+
+/** Letters all one width: enough to compare breaks by. */
+const measure = (line: string) =>
+  [...line].reduce((sum, c) => sum + (c.charCodeAt(0) >= 0x2e80 ? 12 : 6.6), 0);
+
+describe("where a bubble's words break", () => {
+  const broken = (text: string, count: number, locale = "en") =>
+    breakInto(piecesOf(text, locale), count, measure)!.lines;
+
+  it("makes a letterer's diamond, with no word left alone", () => {
+    expect(broken("I dug the whole tunnel just to say hi.", 3)).toEqual([
+      "I dug the",
+      "whole tunnel just",
+      "to say hi.",
+    ]);
+  });
+
+  it("starts a line with a new sentence where that costs little", () => {
+    expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
+  });
+
+  it("never starts a Chinese or Japanese line with a closing mark", () => {
+    for (const locale of ["ja", "zh-Hans"] as const)
+      for (const comic of COMICS)
+        for (const b of comic.pages.flatMap((p) =>
+          p.panels.flatMap((q) => q.bubbles ?? []),
+        )) {
+          const pieces = piecesOf(MESSAGES[locale][b.line], locale);
+          for (let count = 2; count <= 4; count++)
+            for (const line of breakInto(pieces, count, measure)?.lines ?? []) {
+              expect(line, `${locale} ${b.line}`).not.toMatch(
+                /^[、。，．！？!?」』）】]/u,
+              );
+              expect(line, `${locale} ${b.line}`).not.toMatch(/[「『（【]$/u);
+            }
+        }
+  });
+
+  it("keeps every letter of every line, in every language", () => {
+    const bare = (s: string) => s.replace(/\s/g, "");
+    for (const { id: locale } of LOCALES)
+      for (const b of COMICS.flatMap((c) =>
+        c.pages.flatMap((p) => p.panels.flatMap((q) => q.bubbles ?? [])),
+      )) {
+        const text = MESSAGES[locale][b.line];
+        const pieces = piecesOf(text, locale);
+        for (let count = 1; count <= 4; count++) {
+          const words = breakInto(pieces, count, measure);
+          if (!words) break;
+          expect(bare(words.lines.join("")), `${locale} ${b.line}`).toBe(
+            bare(text),
+          );
+        }
+      }
+  });
+});
+
+describe("a bubble's oval", () => {
+  const rim = (o: Oval) =>
+    Array.from({ length: 180 }, (_, i) => rimAt(o, (i * Math.PI) / 90));
+
+  it("is as far from another as its rim is, within a few px", () => {
+    const p: Oval = { x: 0, y: 0, a: 80, b: 34 };
+    for (const [a, b] of [
+      [60, 40],
+      [30, 18],
+      [95, 30],
+    ])
+      for (let angle = 0; angle < 6.2; angle += 0.4)
+        for (const gap of [0, 7, 20]) {
+          const q: Oval = { ...stepAt(p, { a, b }, angle, gap), a, b };
+          expect(apart(p, q)).toBeCloseTo(gap, 5);
+          const real = Math.min(
+            ...rim(p).flatMap((s) =>
+              rim(q).map((t) => Math.hypot(s.x - t.x, s.y - t.y)),
+            ),
+          );
+          expect(Math.abs(real - gap), `${a}x${b} at ${angle}`).toBeLessThan(4);
+        }
+  });
+
+  it("is drawn the same way every time, and each line in its own hand", () => {
+    const oval: Oval = { x: 100, y: 60, a: 70, b: 30 };
+    for (const draw of [
+      (seed: string) => ovalPath(oval, seed, 0.5),
+      (seed: string) => burstPath(oval, seed, 1),
+    ]) {
+      expect(draw("a line")).toBe(draw("a line"));
+      expect(draw("a line")).not.toBe(draw("another"));
+      expect(draw("a line")).not.toMatch(/NaN|Infinity/);
+    }
+  });
+});
+
+describe("a bubble's voice", () => {
+  it("runs two bubbles into one outline only where both are one kind of oval", () => {
+    expect(melts("speech", "speech")).toBe(true);
+    expect(melts("grand", "grand")).toBe(true);
+    // A burst's spikes beside a curve left a ragged notch (22 Dec).
+    expect(melts("shout", "speech")).toBe(false);
+    expect(melts("shout", "shout")).toBe(false);
+    expect(melts("grand", "speech")).toBe(false);
+  });
+
+  it("is grand for every Keeper, and for nobody else", () => {
+    const KEEPERS = [
+      "Cragmuff",
+      "Tidelotl",
+      "Inkpurr",
+      "Snoozaku",
+      "Prismell",
+      "Lumiwick",
+    ];
+    for (const [id, { name }] of Object.entries(GUESTS))
+      expect(isKeeper(id), id).toBe(KEEPERS.includes(name));
+    expect(isKeeper("wombolder")).toBe(false);
+  });
+});
+
+const line = "story.ch1.goodWhile.everyone" as const;
+const said = (who: ComicBubble["who"], more: Partial<ComicBubble> = {}) => ({
+  who,
+  line,
+  left: 5,
+  right: 40,
+  top: 8,
+  ...more,
+});
+
+describe("whose name is lettered", () => {
+  const page = (
+    id: string,
+    bubbles: ComicBubble[],
+    after?: string,
+  ): Comic["pages"][number] => ({
+    id,
+    after,
+    panels: [
+      { backdrop: "arena-day", width: 1, ms: 1000, actors: [], bubbles },
+    ],
+  });
+
+  it("is a speaker's at their first line, on every way through the comic", () => {
+    const [first, again, other, aside, later, both] = [
+      said("wombolder"),
+      said("wombolder"),
+      said("terradon"),
+      said("pangrove"),
+      said("pangrove"),
+      said("wombolder", { with: "shellphie" }),
+    ];
+    const names = firstLines({
+      ...COMICS[0],
+      pages: [
+        page("a", [first, again, other]),
+        // Read only after one reply: the next page can't count on it.
+        page("b", [aside], "a.one"),
+        page("c", [later]),
+        page("d", [both]),
+      ],
+    });
+    expect([...names]).toEqual([first, other, aside, later, both]);
+  });
+});
+
+/** A panel 640 by 250 px with heads in it, discs `r` px round. */
+function panelWith(
+  heads: readonly (Point & { who: string; r?: number })[],
+): PanelMap {
+  const figures = heads.map(({ who, x, y, r = 34 }, actor): Figure => {
+    const inHead = (p: Point) => Math.hypot(p.x - x, p.y - y) < r;
+    const head: Point[] = [];
+    for (let py = y - r; py < y + r; py += 4)
+      for (let px = x - r; px < x + r; px += 4)
+        if (inHead({ x: px, y: py })) head.push({ x: px, y: py });
+    return {
+      who,
+      actor,
+      mouth: { x, y: y + r * 0.4 },
+      head,
+      covers: (p) =>
+        inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70),
+    };
+  });
+  return {
+    width: 640,
+    height: 250,
+    figures,
+    strip(y, x0, x1) {
+      let sum = 0;
+      for (let x = x0; x < x1; x += 4)
+        if (figures.some((f) => f.covers({ x, y }))) sum += 16;
+      return sum;
+    },
+  };
+}
+const speech = (
+  map: PanelMap,
+  who: number,
+  text: string,
+  more: Partial<Speech> = {},
+): Speech => ({
+  line: text,
+  voice: "speech",
+  pieces: piecesOf(text, "en"),
+  measure,
+  lineHeight: 15.6,
+  unit: 1,
+  wish: { left: 20, right: 400, top: 20 },
+  follows: false,
+  goals: [{ figure: map.figures[who] }],
+  name: 60,
+  named: false,
+  ...more,
+});
+
+describe("where bubbles go", () => {
+  const LINES = [
+    "Fresh face. Fresh faces get a match. It's only manners.",
+    "…That has always been your plan.",
+    "Everyone.",
+  ];
+  const map = panelWith([
+    { who: "a", x: 180, y: 150 },
+    { who: "b", x: 330, y: 160 },
+    { who: "c", x: 520, y: 150 },
+  ]);
+
+  it("keeps off every head, each tail by its own speaker, in reading order", () => {
+    const { bubbles, unsure } = place(
+      LINES.map((text, i) => speech(map, i, text)),
+      map,
+    );
+    bubbles.forEach((bubble, i) => {
+      for (const figure of map.figures)
+        expect(figure.head.some((p) => holds(bubble, p))).toBe(false);
+      expect(toHead(bubble.tails[0].tip, map.figures[i])).toBeLessThan(18);
+      expect(unsure[i]).toBe(false);
+      const next = bubbles[i + 1];
+      if (next) {
+        expect(apart(bubble, next)).toBeGreaterThan(4);
+        expect(next.x).toBeGreaterThan(bubble.x);
+      }
+    });
+  });
+
+  // Chapter 4's dreamer, 22 Dec: the tail stopped far above her head.
+  it("grows a tail long enough to reach a speaker far below", () => {
+    const far = panelWith([{ who: "a", x: 320, y: 215, r: 24 }]);
+    const { bubbles } = place([speech(far, 0, LINES[2])], far);
+    expect(toHead(bubbles[0].tails[0].tip, far.figures[0])).toBeLessThan(18);
+  });
+
+  // Little Wick by the turtle's lantern, chapter 3, 22 Dec.
+  it("says so when a tail alone can't tell who speaks", () => {
+    const close = panelWith([
+      { who: "big", x: 300, y: 130, r: 44 },
+      { who: "small", x: 304, y: 140, r: 9 },
+    ]);
+    const { unsure } = place([speech(close, 1, LINES[2])], close);
+    expect(unsure).toEqual([true]);
+  });
+
+  it("joins one speaker's two in a row, the tail on the last", () => {
+    for (const [voice, melted] of [
+      ["speech", true],
+      ["shout", false],
+    ] as const) {
+      const { bubbles } = place(
+        [
+          speech(map, 1, LINES[0], { voice }),
+          speech(map, 1, LINES[2], { follows: true }),
+        ],
+        map,
+      );
+      const overlap = -apart(bubbles[0], bubbles[1]);
+      expect(overlap, voice).toBeGreaterThan(melted ? 5 : 0);
+      expect(overlap, voice).toBeLessThan(VOICE_LOOKS[voice].reach + 6);
+    }
+  });
+
+  it("sends a voice from outside out over its edge", () => {
+    for (const [edge, out] of [
+      ["top", (p: Point) => p.y < 0],
+      ["left", (p: Point) => p.x < 0],
+      ["right", (p: Point) => p.x > 640],
+    ] as const) {
+      const { bubbles } = place(
+        [speech(map, 0, LINES[2], { goals: [{ edge }], named: true })],
+        map,
+      );
+      expect(out(bubbles[0].tails[0].tip), edge).toBe(true);
+    }
+  });
+
+  it("gives two who speak in one breath a tail each", () => {
+    const goals = [{ figure: map.figures[0] }, { figure: map.figures[1] }];
+    const { bubbles } = place([speech(map, 0, LINES[2], { goals })], map);
+    bubbles[0].tails.forEach((tail, i) =>
+      expect(toHead(tail.tip, map.figures[i])).toBeLessThan(26),
+    );
+  });
+
+  it("finds a place even where there is no room", () => {
+    const tiny: PanelMap = { ...map, width: 90, height: 60 };
+    const { bubbles } = place([speech(tiny, 0, LINES[0])], tiny);
+    expect(bubbles).toHaveLength(1);
+  });
+});

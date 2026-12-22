@@ -25,6 +25,13 @@ export function girthOf(who: string): number {
   return girth;
 }
 
+/** Whether someone is a Keeper (cast/guest.ts). */
+export function isKeeper(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { keeper }: Guest = GUESTS[who];
+  return keeper === true;
+}
+
 /** A speaker's name and element (lowercase), for its name tag. */
 export function speakerTag(who: ComicSpeaker): {
   name: string;
