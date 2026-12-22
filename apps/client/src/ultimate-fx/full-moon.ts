@@ -17,9 +17,13 @@ import { SQ, floorRing, landingOf, type Pt } from "./solids";
  * they stand on it, shadows and rings and all: it never hides anyone. The
  * edge of what it hits is in `fx.essential`.
  */
-const CREAM = 0xfff3cf;
-const ROSE = 0x9a5f8f;
-const INK = 0x3c2350;
+/** Astrabun's own tones, whatever the skin: its colour only tints them. */
+export const MOONLIT = {
+  cream: 0xfff3cf,
+  rose: 0x9a5f8f,
+  ink: 0x3c2350,
+} as const;
+const { cream: CREAM, rose: ROSE, ink: INK } = MOONLIT;
 /** Its colour as it lands, so the blow's flash never makes it a white sheet. */
 const DUSK = 0xa98a78;
 /** The moon's own radius, as a share of the ground it hits. */

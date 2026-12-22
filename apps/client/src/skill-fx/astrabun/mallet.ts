@@ -1,0 +1,92 @@
+import { mixColour } from "../../animation/colour-cycle";
+import type { G } from "../../fx-kits";
+import { MOONLIT } from "../../ultimate-fx/full-moon";
+import type { Pt } from "../../ultimate-fx/solids";
+
+/**
+ * Astrabun's mochi mallet, the one in its paws grown for a blow: a barrel of
+ * pale wood on a long handle, a cloth band at each end.
+ */
+const WOOD = 0xc48a58,
+  LIT = 0xe9bd88,
+  DARK = 0x8a5638;
+
+/** Half of the barrel's length, and of its width (px). */
+export const BARREL = { long: 19, wide: 12 };
+
+/** The mallet, held at `hand`, its barrel round `head` and along `axis`. */
+export function mallet(
+  g: G,
+  hand: Pt,
+  head: Pt,
+  axis: number,
+  color: number,
+  alpha: number,
+) {
+  if (alpha <= 0) return;
+  const [ux, uy] = [Math.cos(axis), Math.sin(axis)],
+    /** Across the barrel, turned so that `side` -1 faces the light. */
+    turn = ux * 0.6 - uy * 0.8 < 0 ? -1 : 1,
+    at = (along: number, side: number): Pt => ({
+      x: head.x + ux * along - uy * side * turn,
+      y: head.y + uy * along + ux * side * turn,
+    }),
+    { long, wide } = BARREL,
+    slab = (from: number, to: number, a: number, b: number) => [
+      at(from, a),
+      at(to, a),
+      at(to, b),
+      at(from, b),
+    ],
+    cut = 3.5,
+    barrel = (grow: number) => {
+      const [l, w] = [long + grow, wide + grow];
+      return [
+        at(-l + cut, -w),
+        at(l - cut, -w),
+        at(l, -w + cut),
+        at(l, w - cut),
+        at(l - cut, w),
+        at(-l + cut, w),
+        at(-l, w - cut),
+        at(-l, -w + cut),
+      ];
+    };
+  g.lineStyle(8.4, MOONLIT.ink, alpha).lineBetween(
+    hand.x,
+    hand.y,
+    head.x,
+    head.y,
+  );
+  g.lineStyle(4.8, WOOD, alpha).lineBetween(hand.x, hand.y, head.x, head.y);
+  g.lineStyle(1.6, LIT, alpha).lineBetween(
+    hand.x - 0.8,
+    hand.y - 1.2,
+    head.x - 0.8,
+    head.y - 1.2,
+  );
+  g.fillStyle(MOONLIT.ink, alpha).fillPoints(barrel(2), true);
+  g.fillStyle(WOOD, alpha).fillPoints(barrel(0), true);
+  g.fillStyle(LIT, alpha).fillPoints(
+    slab(-long + 1.5, long - 1.5, -wide + 1, -wide * 0.25),
+    true,
+  );
+  g.fillStyle(DARK, alpha).fillPoints(
+    slab(-long + 1.5, long - 1.5, wide * 0.5, wide - 1),
+    true,
+  );
+  // Its cloth bands, in its own colour.
+  for (const end of [-1, 1]) {
+    const [from, to] = [end * long * 0.52, end * long * 0.8];
+    g.fillStyle(color, alpha).fillPoints(slab(from, to, -wide, wide), true);
+    g.fillStyle(mixColour(color, 0xffffff, 0.55), alpha).fillPoints(
+      slab(from, to, -wide, -wide * 0.35),
+      true,
+    );
+    g.lineStyle(1.3, MOONLIT.ink, 0.8 * alpha);
+    for (const u of [from, to]) {
+      const [a, b] = [at(u, -wide), at(u, wide)];
+      g.lineBetween(a.x, a.y, b.x, b.y);
+    }
+  }
+}

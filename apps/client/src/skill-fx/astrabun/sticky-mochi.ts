@@ -1,0 +1,123 @@
+import type { Projectile } from "@arena/shared";
+import { smoothstep } from "../../animation/fade-curves";
+import { fxFor } from "../../fx-engine";
+import { hash, type G } from "../../fx-kits";
+import type { MoveFx } from "../move";
+import { FEET, flour, lump, splat, stretch } from "./dough";
+
+/**
+ * Sticky Mochi: "The first enemy hit is Grounded (no dash or jump)." A soft
+ * rice cake that wobbles as it flies, trailing a string of itself. It lands
+ * round their feet and holds them down by strings that stretch and give.
+ */
+function cake(g: G, pr: Projectile, now: number) {
+  const fx = fxFor(g.scene),
+    r = pr.ability.radius - 2,
+    a = Math.atan2(pr.vy, pr.vx),
+    flown = Math.max(0, pr.ability.range - pr.remaining),
+    wobble = fx.reduced ? 0 : 0.13 * Math.sin(now / 55 + pr.id),
+    tail = 26 * smoothstep(0, 60, flown);
+  fx.floorSolid
+    .fillStyle(0x17132b, 0.24)
+    .fillEllipse(pr.x, pr.y + 20, r * 2, r * 0.65);
+  if (tail > 4)
+    stretch(
+      fx.solid,
+      { x: pr.x - Math.cos(a) * r * 0.6, y: pr.y - Math.sin(a) * r * 0.6 + 2 },
+      {
+        x: pr.x - Math.cos(a) * (r + tail),
+        y: pr.y - Math.sin(a) * (r + tail) + 5 + 20 * wobble,
+      },
+      4.4,
+      pr.color,
+      1,
+    );
+  lump(
+    fx.solid,
+    { x: pr.x, y: pr.y + r * 0.42 },
+    r * (1 + wobble),
+    r * 1.25 * (1 - wobble),
+    pr.color,
+    1,
+  );
+}
+
+/** It leaves the mallet in a puff of flour. */
+const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot) => {
+  const fx = fxFor(scene);
+  shot(260, (k) =>
+    flour(
+      fx,
+      { x: x + Math.cos(angle) * 24, y: y + Math.sin(angle) * 24 + 10 },
+      12,
+      4.5,
+      3,
+      k,
+      color,
+      x,
+    ),
+  );
+};
+
+/** A splat round the feet, a skirt of dough and the strings between. */
+const LASTS = 0.6;
+const hit: MoveFx["hit"] = (scene, x, y, color, shot) => {
+  const fx = fxFor(scene),
+    foot = { x, y: y + FEET + 2 },
+    seed = hash(x + y) * 30;
+  shot(LASTS * 1000, (k) => {
+    const g = fx.stand(y + FEET + 5),
+      lands = smoothstep(-0.1, 0.12, k),
+      wobble = fx.reduced ? 0 : Math.sin(k * 26) * (1 - k) * 0.14,
+      alpha = 1 - smoothstep(0.6, 1, k);
+    splat(fx.ground, foot, 37 * lands, color, alpha, seed);
+    // Strings from the splat up to them, thinner as they give.
+    for (const side of [-1, 1, 0.2])
+      stretch(
+        g,
+        { x: x + side * 25 * lands, y: foot.y + (side === 0.2 ? 11 : 1) },
+        { x: x + side * 11, y: foot.y - 12 },
+        4.4 * (1 - 0.55 * k) * lands,
+        color,
+        alpha,
+      );
+    lump(
+      g,
+      foot,
+      17 * lands * (1 + wobble),
+      8 * (1 - wobble) * lands,
+      color,
+      alpha,
+    );
+  });
+};
+
+/** Where it bursts, on a body or a wall: bits of dough thrown off. */
+const impact: MoveFx["impact"] = (scene, _a, x, y, color, shot) => {
+  const fx = fxFor(scene),
+    n = fx.lavish ? 5 : 3,
+    seed = hash(x * 3 + y) * 40,
+    lasts = 0.34;
+  shot(lasts * 1000, (k) => {
+    const t = k * lasts;
+    for (let i = 0; i < n; i++) {
+      const way = Math.PI * (1.08 + (0.84 * (i + hash(seed + i) * 0.6)) / n),
+        far = fx.reduced ? 14 : 10 + 120 * t,
+        size = 3.6 * (0.8 + 0.6 * hash(seed + i * 3));
+      lump(
+        fx.stand(y + FEET + 4),
+        {
+          x: x + Math.cos(way) * far,
+          y:
+            y + 10 + Math.sin(way) * far * 0.5 + (fx.reduced ? 0 : 330 * t * t),
+        },
+        size,
+        size,
+        color,
+        1 - smoothstep(0.6, 1, k),
+      );
+    }
+  });
+};
+
+export const stickyMochi: MoveFx = { projectile: cake, cast, impact, hit };

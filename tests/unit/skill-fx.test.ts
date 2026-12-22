@@ -54,10 +54,13 @@ describe("moves redrawn one by one", () => {
   it("draws a shot's blow once: the impact, not again on the hit", () => {
     // The server sends both when a shot strikes someone (simulation.ts). A
     // blast's hits are on others than the one it burst on.
+    // Sticky Mochi's impact is the bits thrown off, and its hit the dough
+    // that holds the feet of whoever it caught: two things, each drawn once.
+    const APART = ["sticky-mochi"];
     const twice = Object.keys(CHARACTERS)
       .flatMap((id) => movesOf(id as CharacterId))
       .filter((a) => a.kind === "projectile" && !a.explosion)
-      .filter((a) => skillFxKit.impact[a.id])
+      .filter((a) => skillFxKit.impact[a.id] && !APART.includes(a.id))
       .filter((a) => moveHits[a.id] !== drawnByImpact)
       .map((a) => a.id);
     expect(twice).toEqual([]);

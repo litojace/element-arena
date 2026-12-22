@@ -1007,64 +1007,6 @@ const yuzuSplat: ImpactFn = (scene, _a, x, y) => {
   chunks(fx, x, y, 5, [0xffc21a, 0xf2e6b0], [50, 140], [1.4, 2.6]);
 };
 
-// ───────────── Psychic ─────────────
-const MOON = [0xf2eedc, 0xd8d2bc, WHITE];
-const malletBop: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 145) * 0.7);
-  // The mallet thumps the ground: a ring of moon dust and pebbles hop.
-  ring(8, (t) =>
-    fx.burst({
-      x: tx + Math.cos(t) * 8,
-      y: ty + Math.sin(t) * 5,
-      z: 2,
-      count: 1,
-      kind: "smoke",
-      color: MOON,
-      angle: t,
-      spread: 0.2,
-      speed: [40, 80],
-      up: [5, 25],
-      life: [0.5, 0.8],
-      size: [8, 12],
-      drag: 2.2,
-    }),
-  );
-  chunks(fx, tx, ty, 3, STONE, [30, 80], [1.2, 2], { z: 2 });
-};
-/** Pale moon dust that drifts as if gravity were weak. */
-const moonDust = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  speed: [number, number],
-) =>
-  fx.burst({
-    x,
-    y,
-    z: 4,
-    count: n,
-    kind: "mote",
-    color: MOON,
-    speed,
-    up: [30, 90],
-    life: [1, 1.6],
-    size: [1, 2],
-    grav: 40,
-    drag: 1.2,
-    bounce: 0.2,
-  });
-const moonHopGo: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  moonDust(fx, x, y, 8, [20, 60]);
-};
-const moonHopLand: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // A light landing: dust puffs out and hangs, slow to settle.
-  moonDust(fx, x, y, 10, [40, 100]);
-};
-
 const SIGNATURES: Record<string, Sig> = {
   // Fire
   "ember-lob": { projectile: emberLobTrail, impact: emberLobHit },
@@ -1109,8 +1051,6 @@ const SIGNATURES: Record<string, Sig> = {
   sunseed: { projectile: sunseedTrail, impact: sunseedPop },
   "warm-spring": { zone: warmSpring },
   "yuzu-toss": { projectile: yuzuTrail, impact: yuzuSplat },
-  "mallet-bop": { cast: malletBop },
-  "moon-hop": { cast: moonHopGo, impact: moonHopLand },
 };
 /** The moves drawn with a signature here (the shared physics layer skips them). */
 export const SIGNED = new Set(Object.keys(SIGNATURES));

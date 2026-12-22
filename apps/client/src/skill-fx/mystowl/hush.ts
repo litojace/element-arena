@@ -58,7 +58,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
       lies = smoothstep(ROLLS, LASTS, t),
       alpha =
         smoothstep(-0.03, fx.reduced ? 0.12 : 0.03, t) *
-        (1 - smoothstep(0.55, 1, k));
+        (1 - smoothstep(0.7, 1, k));
     fx.essential(() => {
       fx.ground
         .fillStyle(MIND.violet, 0.16 * alpha)
@@ -66,7 +66,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
       floorRing(fx.floorSolid, at, a.radius, 4.5, MIND.ink, 0.55 * alpha);
       floorRing(fx.floorSolid, at, a.radius, 2.2, MIND.pale, alpha);
     });
-    const size = 12.5 * (0.45 + 0.55 * out) * (1 - 0.45 * lies);
+    const size = 12.5 * (0.45 + 0.55 * out) * (1 - 0.75 * lies);
     for (let i = 0; i < n; i++)
       tuft(
         fx,

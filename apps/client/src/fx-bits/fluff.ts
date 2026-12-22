@@ -10,6 +10,7 @@ export interface FluffTones {
 /**
  * Round heads in one soft heap (foam, down, flour): the ink and the shade of
  * them all first, then their lit tops, so they are one thing and not balls.
+ * Fading, the ink goes first, or it would show through and turn it grey.
  */
 export function fluff(
   g: G,
@@ -19,7 +20,7 @@ export function fluff(
 ) {
   if (alpha <= 0) return;
   for (const h of heads)
-    g.fillStyle(tones.ink, alpha).fillCircle(h.x, h.y, h.r + 1.4);
+    g.fillStyle(tones.ink, alpha ** 2).fillCircle(h.x, h.y, h.r + 1.4);
   for (const h of heads)
     g.fillStyle(tones.shade, alpha).fillCircle(h.x, h.y, h.r);
   for (const h of heads)
