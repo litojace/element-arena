@@ -61,16 +61,14 @@
   height: 0;
 }
 /* One view at a time (views.ts); the others wait unpainted. */
+/* Off the page, never only `visibility: hidden`: Chromium left the parts
+   that were moving as their view came on hidden for good (a tapped ram that
+   was nothing but its shade; tests/visual/den-keepers.spec.ts). */
 :root[data-ui="poster"] :is(.dk-view, .dk-seat) {
-  visibility: hidden;
+  display: none;
 }
 :root[data-ui="poster"] :is(.dk-view, .dk-seat).is-on {
-  visibility: visible;
-}
-/* A layer before it moves: without it Chromium left a view that opened and
-   moved at once unpainted (a puddle's shade with no puddle). */
-:root[data-ui="poster"] .dk-view.is-on .dk-in {
-  will-change: transform;
+  display: block;
 }
 /* Its shade on the floor, where it touches it; a flier's lies under it on
    the lane and shrinks as it rises. */

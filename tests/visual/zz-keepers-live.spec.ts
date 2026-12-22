@@ -55,6 +55,16 @@ test("live", async ({ browser }) => {
       await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 });
       if (i % 5 === 0) log.push(`${i} ${await where()}`);
     }
+    if (process.env.DUMP) {
+      const cdp = await c.newCDPSession(page), layers: any[] = [];
+      cdp.on("LayerTree.layerTreeDidChange", (e: any) => { if (e.layers) layers.splice(0, 1e9, ...e.layers); });
+      await cdp.send("DOM.enable"); await cdp.send("LayerTree.enable"); await page.waitForTimeout(500);
+      log.push(`layers ${layers.length} drawn ${layers.filter((l) => l.drawsContent).length} area ${Math.round(layers.filter((l) => l.drawsContent).reduce((s, l) => s + l.width * l.height, 0) / 1000)}k`);
+      for (const l of layers.filter((l) => l.drawsContent && l.backendNodeId)) { const { node } = await cdp.send("DOM.describeNode", { backendNodeId: l.backendNodeId }) as any; log.push(`  ${l.width}x${l.height} paints ${l.paintCount} ${node.nodeName} ${(node.attributes ?? []).join(" ").slice(0, 90)}`); }
+      log.push(await page.evaluate((id) => [...document.querySelectorAll<HTMLElement>(`#lobby-keepers .dk[data-keeper="${id}"] *`)].map((e) => { const s = getComputedStyle(e); return `${e.className}|${e.dataset.part ?? e.dataset.view ?? ""}|op ${s.opacity}|${s.visibility}|${s.transform}|${e.getAnimations().map((a) => `${a.playState}@${a.currentTime}/${a.effect!.getComputedTiming().endTime} ${JSON.stringify((a.effect as KeyframeEffect).getKeyframes().map((k) => k.transform ?? k.opacity))}`).join(";")}`; }).join("\n"), process.env.DUMP));
+      await page.evaluate((id) => { const e = document.querySelector<HTMLElement>(`#lobby-keepers .dk[data-keeper="${id}"]`)!; e.style.display = "none"; void e.offsetWidth; e.style.display = ""; }, process.env.DUMP);
+      await page.screenshot({ path: `${dir}/after.png` });
+    }
     writeFileSync(`${dir}/log.txt`, log.join("\n"));
   }
   if (secs) {
