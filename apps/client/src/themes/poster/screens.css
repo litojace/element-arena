@@ -1280,6 +1280,15 @@
   display: block;
   white-space: nowrap;
 }
+/* Its English title's line as tall, and lifted as much, as the other
+   languages' (kit.css): at 1.35 the two lines were taller than a phone's
+   44 px masthead, so the kicker rose past the panel's top edge and the
+   title sat on the cream rule. */
+:root[data-ui="poster"]:lang(en) .missions-sheet .ui-panel-head .ui-title {
+  position: relative;
+  top: -0.05em;
+  line-height: 1.15;
+}
 
 /* ==========================================================================
    The title screen, the countdown and the round break: the UI-overhaul
