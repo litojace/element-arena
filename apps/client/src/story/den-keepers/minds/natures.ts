@@ -94,13 +94,15 @@ export interface Meeting {
   second: RaidBossId;
   /** The second has had enough: the first goes off. */
   scatters?: true;
+  /** The first's light plays in the second. */
+  lights?: true;
 }
 export const MEETINGS: readonly Meeting[] = [
   // They buzz the ram; it snorts, and they are gone.
   { first: "storm-twins", second: "grumblecrag", scatters: true },
   { first: "gloomshade", second: "somnara" },
   // Its light in the snail's shell.
-  { first: "emberwing", second: "prismatail" },
+  { first: "emberwing", second: "prismatail", lights: true },
 ];
 const ownMeeting = (a: RaidBossId, b: RaidBossId) =>
   MEETINGS.find(

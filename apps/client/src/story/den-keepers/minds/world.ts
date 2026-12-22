@@ -10,7 +10,7 @@ import { overlap } from "../rooms/fits";
 import { slotsOf, type AtHand, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import {
-  awayFromControls,
+  openAir,
   badlySeen,
   behindFighters,
   grown,
@@ -187,15 +187,15 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
         (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps) &&
         (ALONG[life.id] !== "fly" || flightTo(s, from) !== undefined),
     );
-  /** The arc that keeps a flier well away from every control, if one does. */
+  /** The arc that keeps a flier in the open air all the way, if one does. */
   function flightTo(to: Slot, from?: Slot): number | undefined {
-    if (!awayFromControls(seen, to.box)) return undefined;
-    // Whoever is too near one already gets away from it.
-    if (!from || !awayFromControls(seen, from.box)) return BOWS[0];
+    if (!openAir(seen, to.box)) return undefined;
+    // Whoever isn't in it already may get back to it.
+    if (!from || !openAir(seen, from.box)) return BOWS[0];
     return BOWS.find((bow) =>
       arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP, bow).every(
         ({ at: [x, y] }) =>
-          awayFromControls(seen, moved(from.box, x - from.x, y - from.y)),
+          openAir(seen, moved(from.box, x - from.x, y - from.y)),
       ),
     );
   }

@@ -8,7 +8,7 @@
 import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { rng } from "../../lobby-dens/kit";
-import { act, answer } from "./acts";
+import { act, answer, light } from "./acts";
 import { createWorld, type Happening, type World } from "./minds/world";
 import type { Meeting } from "./minds/natures";
 import { rideOf } from "./moves/ride";
@@ -80,7 +80,7 @@ export function createLives(
     act(puppet.el);
     if (offer === "electric" || offer === "noise") lightUp(of);
   }
-  async function meets({ first, second, scatters }: Meeting) {
+  async function meets({ first, second, scatters, lights }: Meeting) {
     const a = puppetOf(first),
       b = puppetOf(second),
       ax = placeOf(first).x,
@@ -89,6 +89,7 @@ export function createLives(
     act(a.el);
     if (scatters) answer(b.el, false, FACE_MS);
     else act(b.el);
+    if (lights) light(b.el);
   }
 
   function happens(h: Happening, mine: World) {

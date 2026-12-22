@@ -43,7 +43,7 @@ const snailOnWall = (part: Draw) =>
       part("wall-fore") +
       part("wall-fore-ripple", "dk-ripple"),
   ) +
-  turning("is-shell", part("wall-shell"));
+  turning("is-shell", part("wall-shell") + part("wall-rainbow", "dk-face"));
 const inkOnWall = (part: Draw) =>
   part("wall-stain") +
   `<span class="dk-late">${part("wall-eyes")}${part("wall-blink", "dk-face")}</span>`;

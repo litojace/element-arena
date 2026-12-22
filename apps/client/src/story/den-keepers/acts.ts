@@ -49,6 +49,10 @@ export function answer(keeper: HTMLElement, still: boolean, ms: number) {
 export const act = (keeper: HTMLElement) =>
   play(keeper, momentsNow(keeper).habit);
 
+/** A friend's light in it. */
+export const light = (keeper: HTMLElement) =>
+  play(keeper, momentsNow(keeper).lit ?? []);
+
 const pick = <T>(list: readonly T[]) =>
   list[Math.floor(Math.random() * list.length)];
 

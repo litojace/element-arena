@@ -23,7 +23,10 @@ export function figureMarkup(
     loop === "float" && !floats ? "breathe" : loop;
   const part = (name: string) => {
     const loop = habit.loops?.[name];
-    const face = habit.blinks.includes(name) || habit.faces.includes(name);
+    const face =
+      habit.blinks.includes(name) ||
+      habit.faces.includes(name) ||
+      habit.lit?.some((act) => act.parts.includes(name));
     return partMarkup(
       id,
       name,

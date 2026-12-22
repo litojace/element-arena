@@ -26,6 +26,8 @@ export interface KeeperMoments {
   /** The face it answers a tap with, and its move. */
   faces: readonly string[];
   tap: readonly KeeperAct[];
+  /** With a friend's light in it. */
+  lit?: readonly KeeperAct[];
 }
 export interface KeeperHabit extends KeeperMoments {
   /** Its painted parts, back to front; a group moves as one. */
@@ -79,6 +81,19 @@ const RAM_HEAD = ["head", "blink", "tap"],
 /** One point for several parts that turn together. */
 const pivot = (parts: readonly string[], x: number, y: number) =>
   Object.fromEntries(parts.map((p) => [p, [x, y] as const]));
+
+/** Colours come up in a shell and go, slowly. */
+const rainbow = (part: string): KeeperAct => ({
+  parts: [part],
+  ms: 4200,
+  frames: [
+    { opacity: 0 },
+    { opacity: 0.95, offset: 0.25 },
+    { opacity: 0.6, offset: 0.5 },
+    { opacity: 0.95, offset: 0.72 },
+    { opacity: 0 },
+  ],
+});
 
 export const HABITS: Record<RaidBossId, KeeperHabit> = {
   // Snorts and shakes its horns; tapped, it stamps.
@@ -144,13 +159,16 @@ export const HABITS: Record<RaidBossId, KeeperHabit> = {
   },
   // Sparkles; tapped, it strikes a pose.
   prismatail: {
-    groups: [{ parts: ["body", "glints", ...SNAIL_HEAD], loop: "breathe" }],
+    groups: [
+      { parts: ["body", "rainbow", "glints", ...SNAIL_HEAD], loop: "breathe" },
+    ],
     loops: { glints: "twinkle" },
     pivots: pivot(SNAIL_HEAD, 26, -20),
     blinks: ["blink"],
     habit: [wag(SNAIL_HEAD, -6, 1400)],
     faces: ["tap"],
     tap: [wag(SNAIL_HEAD, -10, 1000), hop(["body"], 0, 520)],
+    lit: [rainbow("rainbow")],
   },
   // Floats, its ribbons waving; tapped, it bounces up out of reach.
   emberwing: {
@@ -240,6 +258,7 @@ const ELSEWHERE: Partial<
     wall: {
       blinks: [],
       habit: about(14, 1600),
+      lit: [rainbow("wall-rainbow")],
       faces: [],
       tap: [
         ...["wall-stalk-l", "wall-stalk-r"].map((part) => ({

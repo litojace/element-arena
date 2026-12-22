@@ -94,9 +94,14 @@ export const mayRest = onceAStage((sight, box) => {
     !sight.controls.some((c) => covered(middleHalf(box), c) > 0)
   );
 });
-/** Whether someone in the air at `box` is well away from every control. */
-export const awayFromControls = ({ controls, berth }: Sight, box: Box) =>
-  controls.every((c) => covered(grown(box, berth), c) === 0);
+/** Room to fly at `box`: on the screen, well away from every control. */
+export const openAir = ({ view, controls, berth }: Sight, box: Box) => {
+  const room = grown(box, berth);
+  return (
+    covered(grown(box, berth / 2), view) > 1 - 1e-6 &&
+    controls.every((c) => covered(room, c) === 0)
+  );
+};
 
 /** With no more than this behind a fighter it is well seen. */
 export const WELL_SEEN = 0.2;

@@ -9,7 +9,9 @@
  */
 import type { Ctx } from "../../../lobby-dens/paint-kit";
 import type { KeeperPart } from "./looks";
+import { rainbowIn } from "./rainbow";
 import { drawPieces, RIGS, type KeeperRig, type RigPiece } from "./rigs";
+import { sheetLike, wholeSheet } from "./scratch";
 
 const PEN = "rgba(74,52,110,.8)";
 const PEN_W = 1.3;
@@ -206,6 +208,7 @@ export const snailOnWall = (): KeeperPart[] => [
   ...footParts("tail"),
   ...footParts("fore"),
   { name: "wall-shell", paint: shell },
+  { name: "wall-rainbow", paint: rainbowIn(shell, SHELL.x, SHELL.y) },
 ];
 
 /* ---- Inkpurr ---- */
@@ -237,22 +240,6 @@ const THROWN: readonly (readonly [x: number, y: number, r: number])[] = [
   [-41, -29, 1.5],
   [4, 58, 1.8],
 ];
-
-/** A picture as large as the part's, in its units. */
-function sheetLike(c: Ctx) {
-  const canvas = document.createElement("canvas");
-  canvas.width = c.canvas.width;
-  canvas.height = c.canvas.height;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  ctx.setTransform(c.getTransform());
-  return ctx;
-}
-const wholeSheet = (ctx: Ctx, paint: () => void) => {
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  paint();
-  ctx.restore();
-};
 
 /** The spill and its creep run together, as wet ink does. */
 function pooled(c: Ctx) {

@@ -15,6 +15,7 @@ import type { SnoozakuPose } from "../../../boss-snoozaku";
 import type { LotlPose } from "../../../boss-tidelotl";
 import type { TwinPose } from "../../../boss-vector-twins";
 import type { Ctx } from "../../../lobby-dens/paint-kit";
+import { rainbowIn } from "./rainbow";
 import { cloud, tubBack, tubFront } from "./seats";
 import { drawPieces, RIGS, type KeeperRig } from "./rigs";
 
@@ -166,8 +167,10 @@ function snoozaku() {
 function prismell() {
   const part = partsOf<PrismellPose>(RIGS.prismell, { k: 0.62, facing: 1 }, {});
   const head = only("neck", "head", "eyes", "mouth", "ant*");
+  const shell = part("shell", only("shell", "heart", "shield", "coreGlow"));
   return [
     part("body", only("body", "shell", "heart", "shield", "coreGlow")),
+    { name: "rainbow", paint: rainbowIn(shell.paint, -14, -56) },
     part("glints", only("glint*")),
     part("head", head),
     part("blink", head, { look: "closed" }),

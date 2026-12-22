@@ -33,7 +33,7 @@ import {
 } from "../../apps/client/src/story/den-keepers/rooms/slots";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
 import {
-  awayFromControls,
+  openAir,
   badlySeen,
   behindFighters,
   mayRest,
@@ -138,13 +138,13 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
       expect(trips.get(id) ?? 0, id).toBeGreaterThan(1);
   });
 
-  it("fly well away from every control, there and all the way", () => {
+  it("fly inside the screen and well away from every control, there and all the way", () => {
     const world = worldOn(stage, 5),
       sight = SIGHTS[stage];
     let flights = 0;
     for (const p of world.places())
       if (p.at.surface.kind === "air")
-        expect(awayFromControls(sight, p.at.box), p.at.id).toBe(true);
+        expect(openAir(sight, p.at.box), p.at.id).toBe(true);
     live(world, 600, (_, happened) => {
       for (const h of happened) {
         if (h.kind !== "go" || h.legs[0].way !== "fly") continue;
@@ -152,7 +152,7 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
         const { w, h: tall } = BODIES[h.id];
         for (const { x, y } of rideOf(h.id, h.legs).flatMap((s) => s.samples))
           expect(
-            awayFromControls(sight, [x - w / 2, y - tall, x + w / 2, y]),
+            openAir(sight, [x - w / 2, y - tall, x + w / 2, y]),
             `${h.id} to ${h.to.id} at ${x},${y}`,
           ).toBe(true);
       }
