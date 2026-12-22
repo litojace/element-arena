@@ -47,11 +47,12 @@ export type Framing = {
   widest: number;
   /** A spot on the court kept in view too, as a fighter's is (world units). */
   landmark?: { x: number; y: number };
-  /** Ultimates' names this much higher, clear of a combo's word (world units). */
+  /** Ultimates' names this much higher, or lower below 0 (world units). */
   liftNames?: number;
 };
 export const FRAMING: Record<FightName, Framing> = {
-  hook: { closest: 640, widest: 880 },
+  // Lower, so Sunfire Pillar's name never slides under the news.
+  hook: { closest: 640, widest: 880, liftNames: -32 },
   // Kraken Grasp's name would run into WALL SLAM! beside it.
   duel: { closest: 510, widest: 820, liftNames: 36 },
   raid: { closest: 760, widest: 980 },

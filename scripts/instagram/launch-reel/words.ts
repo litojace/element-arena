@@ -15,9 +15,10 @@ import { PICTURE, type ShotName } from "./plan";
 export const INK = token("--ink");
 export const PAPER = token("--paper");
 const FIRE = token("--el-fire");
+// Its tag's corner reaches past the file's box, which would cut it flat.
 const WORDMARK = readFileSync("scripts/app-store/wordmark.svg", "utf8").replace(
   "<svg ",
-  '<svg width="100%" height="100%" ',
+  '<svg width="100%" height="100%" overflow="visible" ',
 );
 
 /** The nine elements, as the game's --el-* tokens. */
@@ -183,12 +184,12 @@ export function endPage() {
  */
 export function coverPage(picture: string) {
   const mark = 290;
-  // Solid ink at the very edge, where Instagram's own bars sit.
-  const shade = (from: string, to: string) =>
-    `linear-gradient(${from}, ${INK} 0, ${INK} 6%, ${INK}00 ${to})`;
+  // Solid ink at the very edges, where Instagram's own bars sit.
+  const shade = (from: string, solid: string, to: string) =>
+    `linear-gradient(${from}, ${INK} 0, ${INK} ${solid}, ${INK}00 ${to})`;
   return shell(
     `<img src="file://${picture}" style="position:absolute;inset:0;width:100%;height:100%">
-     <div style="position:absolute;inset:0;background:${shade("180deg", "32%")}, ${shade("0deg", "42%")}"></div>
+     <div style="position:absolute;inset:0;background:${shade("180deg", "6%", "32%")}, ${shade("0deg", "13%", "36%")}"></div>
      <div style="position:absolute;left:0;right:0;top:${KEEP.top + 6}px;display:flex;justify-content:center">
        <div data-keep="wordmark" style="height:${mark}px;width:${(mark * 640) / 380}px;filter:drop-shadow(9px 11px 0 ${INK}99)">${WORDMARK}</div>
      </div>

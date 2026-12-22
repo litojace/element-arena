@@ -7,14 +7,14 @@ export const COVER_SHOT = {
   dump: PICKED.raid,
   /** The filmed frame (30 a second) and the world height it shows. */
   frame: 42,
-  height: 520,
+  height: 590,
   /** Whom it frames (ids in the dump: the first fighter is "me"). */
   on: ["me", "raid-boss"],
   /**
    * The camera's step from the middle of them, in world units: a boss is
    * drawn wide and high above the spot it stands on.
    */
-  shift: { x: 25, y: -78 },
+  shift: { x: 7, y: -80 },
 };
 export const coverFile = (dump: string, frame: number, height: number) =>
   `${OUT}/cover/${dump}-${frame}-${height}.png`;
