@@ -208,7 +208,7 @@ it("makes way when friends come in: whoever is hidden moves first", () => {
 
 it("meets one friend at a time, those who mean something first", () => {
   // How often is partly luck in a full room, so three lives are judged as one.
-  const SEEDS = [8, 9, 10];
+  const SEEDS = [8, 9, 10, 11, 12, 13];
   for (const stage of STAGES) {
     let meetings = 0;
     for (const seed of SEEDS) {

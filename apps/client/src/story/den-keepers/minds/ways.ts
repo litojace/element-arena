@@ -24,6 +24,12 @@ import type { Life } from "./life";
 
 /** How far a stroll goes, with nowhere better to be, if it can turn there. */
 const STROLL = 320;
+/**
+ * It goes so far to turn round in the open: further with one fighter on the
+ * stage, never across the whole room. A party hides the rest of the way, and
+ * leaves no room to keep the others waiting.
+ */
+const WORTH_IT = { alone: 700, party: STROLL };
 /** Nearer than this it would only shuffle: it is back on its track by then. */
 const TURNS_AT = 110;
 /** A stroll turns round with at least so much of it in sight. */
@@ -119,16 +125,21 @@ export const stoodBefore = (box: Box, resting: readonly Box[]) =>
         (Math.min(b[2], box[2]) - Math.max(b[0], box[0])) / (box[2] - box[0]),
     ),
   );
-/** Where nobody at rest is before it as it turns, if there is such a place. */
+/** Where nobody at rest is before it as it turns, if such a place is not too far. */
 function inFrontOfNone(
-  { lives }: Choices,
+  { lives, sight }: Choices,
   life: Life,
   places: readonly Slot[],
 ) {
+  const reach = sight.fighters.length > 1 ? WORTH_IT.party : WORTH_IT.alone;
   const resting = lives
       .filter((l) => l !== life && l.at.surface.kind === "floor")
       .map((l) => (l.home ?? l.at).box),
-    clear = places.filter((s) => stoodBefore(s.box, resting) <= TURNS_CLEAR);
+    clear = places.filter(
+      (s) =>
+        Math.abs(s.x - life.at.x) < reach &&
+        stoodBefore(s.box, resting) <= TURNS_CLEAR,
+    );
   return clear.length ? clear : places;
 }
 /** Those no further than `reach`, or else the nearest beyond it. */
