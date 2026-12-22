@@ -107,7 +107,12 @@ export function promenadeCrest() {
     );
     b += `<path d='M${P([0, 13], inset(left), inset(tip))}Z' fill='${i % 2 ? C.goldLit : "#fff"}' opacity='.6'/>`;
   }
-  b += inked("M-10.5 14A10.5 10.5 0 0 1 10.5 14Q0 11.6 -10.5 14Z", C.gold, 1.6);
+  // The half sun: its foot follows the ring and covers where the panes meet.
+  b += inked(
+    "M-10.5 15.4A10.5 11.9 0 0 1 10.5 15.4Q0 13.9 -10.5 15.4Z",
+    C.gold,
+    1.6,
+  );
   b += line("M-7 9.6A8.6 8.6 0 0 1 -1 5.6", C.goldLit, 1.4);
   return svg(b, "-30 -30 60 52");
 }

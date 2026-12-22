@@ -30,17 +30,23 @@ const C = {
   paperLit: "#fff0b4",
 };
 
-/** The tail: thick at the foot of the ring, thin where it curls out. */
+/**
+ * The tail: out from behind the portrait (drawn over anything inside
+ * r = 50), thick along the ring's foot, thin where it curls out.
+ */
 function tail() {
   const spine = [];
   for (let i = 0; i <= 60; i++) {
     const t = i / 60;
     const a = 166 - 158 * t;
+    const root = Math.max(0, 1 - t / 0.2);
     // The last fifth lifts off the ring and curls outward.
     const lift = Math.max(0, (t - 0.74) / 0.26);
     const w =
-      1.6 + 4.6 * Math.sin(Math.PI * Math.min(1, t * 0.92 + 0.06)) ** 0.8;
-    spine.push({ a, r: 56.4 + 7.6 * lift ** 1.6, w });
+      1.6 +
+      4.6 *
+        Math.sin(Math.PI * Math.min(1, Math.max(t, 0.2) * 0.92 + 0.06)) ** 0.8;
+    spine.push({ a, r: 56.4 - 12.5 * root ** 1.7 + 7.6 * lift ** 1.6, w });
   }
   const out = spine.map(({ a, r, w }) => pt(r + w, a));
   const inside = spine.map(({ a, r, w }) => pt(r - w, a)).reverse();
@@ -66,7 +72,7 @@ function tail() {
         .reverse(),
     )}Z' fill='${C.tailLit}'/>` +
     line(
-      `M${P(...spine.slice(8, 46).map(({ a, r, w }) => pt(r - w * 0.45, a)))}`,
+      `M${P(...spine.slice(13, 46).map(({ a, r, w }) => pt(r - w * 0.45, a)))}`,
       C.tailLit,
       1.1,
       "opacity='.8'",
@@ -95,6 +101,17 @@ function copy() {
   );
 }
 
+/** The bracket the lantern hangs from: a clasp on the ring, an arm, a hook. */
+function bracket() {
+  const arm =
+    "M26.6 -54.4C27.6 -61.6 33 -65.6 38 -64.6C42.2 -63.8 43 -59.4 42 -54.4";
+  return (
+    inked(arcBlock(-68, -60, 51.6, 60.8), C.gold, 1.1) +
+    line(arm, INK, 3.6) +
+    line(arm, C.gold, 1.7)
+  );
+}
+
 export function inkwellRing() {
   let b = bandBase(C.lacquerDeep);
   b += `<circle r='55' fill='none' stroke='${C.lacquer}' stroke-width='6'/>`;
@@ -109,9 +126,7 @@ export function inkwellRing() {
     b += `<g transform='translate(${x} ${y}) rotate(${a + 90})'>${line("M-4.6 1.4H4.2M-2.6 -1H2.4", C.gold, 1.2)}<circle cx='-4.4' cy='-.2' r='1.2' fill='${C.gold}'/></g>`;
   }
   b += copy() + tail();
-  // The lantern's hook at the corner.
-  b += inked(arcBlock(-51, -39, 53.6, 60.8), C.gold, 1.1);
-  return svg(b);
+  return svg(b + bracket());
 }
 
 /** The paper lantern, lit: hung at the ring's upper right. */
@@ -120,7 +135,12 @@ export function inkwellCrest() {
     `<defs><radialGradient id='g' cy='.55'><stop offset='0' stop-color='${C.paperLit}'/><stop offset='.55' stop-color='${C.paper}'/><stop offset='1' stop-color='${C.paperDeep}'/></radialGradient>` +
     `<radialGradient id='h'><stop offset='.35' stop-color='${C.paper}' stop-opacity='.55'/><stop offset='1' stop-color='${C.paper}' stop-opacity='0'/></radialGradient></defs>` +
     `<circle cy='1' r='22' fill='url(#h)'/>`;
-  b += line("M0 -17V-10", INK, 3) + line("M0 -17V-10", C.gold, 1.2);
+  // Its loop, over the bracket's hook (`bracket`, in the ring's picture).
+  for (const [colour, width] of [
+    [INK, 3.4],
+    [C.gold, 1.5],
+  ])
+    b += `<circle cy='-14.4' r='2.7' fill='none' stroke='${colour}' stroke-width='${width}'/>`;
   b += inked(
     "M-6 -9.4H6C14 -5 14 7 6 11.4H-6C-14 7 -14 -5 -6 -9.4Z",
     "url(#g)",
