@@ -1,5 +1,11 @@
 # Chapter 1, "A Mountain Doesn't Ask": the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+> The agreed English of this chapter is in [chapter-1-english.md](chapter-1-english.md).
+
 Read on 22 Dec 2026 from `claude/story-ch1-panels` (2ddac4a), its pictures
 (`claude/story-ch1-pictures`, eedcb79) and the script
 (`docs/story/03-chapter-1.md` on `claude/story-design`, c9e0fb8). First as a

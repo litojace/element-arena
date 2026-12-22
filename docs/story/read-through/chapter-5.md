@@ -1,5 +1,10 @@
 # Chapter 5, "Main Character": the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+
 Read on 22 Dec 2026 from `claude/story-chapter-5-comic` (7d9d692a), the
 opening's pictures in Vietnamese (`claude/story-chapter-5-pictures`, 4350941)
 and the script (`docs/story/chapter-5.md` on `claude/story-design`, c9e0fb8).

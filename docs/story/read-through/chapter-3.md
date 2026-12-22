@@ -1,5 +1,10 @@
 # Chapter 3, "The One With the Shadow": the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+
 Read on 22 Dec 2026 from `claude/story-chapter-3` (849de09), its clips in
 Vietnamese (`claude/story-chapter-3-shots`, a0f2d27) and the script
 (`docs/story/chapter-3.md` on `claude/story-design`, c9e0fb8). First as a
@@ -109,12 +114,13 @@ has something to answer:
 | Bramble  | A gardener? That's me! I do hedges. Mostly cats.                    | Người làm vườn hả? Tôi nè! Chuyên cắt hàng rào. Đa số là hình mèo.        |
 | Shadopus | Did you fix the Hum? A long time ago?                               | Hồi xưa bạn sửa Tiếng Ngân đó hả?                                         |
 | Bramble  | Me? I can't fix a wheelbarrow. You want the old one.                | Tôi hả? Xe đẩy tôi còn sửa hổng xong. Chắc bạn kiếm người già kia.        |
-| Bramble  | Plants things, then forgets where. I've never met it awake.         | Trồng cây xong quên mất chỗ. Tôi chưa gặp lúc nó thức bao giờ.            |
+| Bramble  | Plants things, then forgets where.                                  | Trồng cây xong quên mất chỗ.                                              |
 | Bramble  | I made these cats for Inkpurr. It can't tell its favorite any more. | Mấy con mèo này tôi cắt tặng Inkpurr. Giờ nó hổng nhớ thích con nào nhất. |
 
 This keeps the promise of chapter 2, gives a real answer that isn't the answer,
-and lets a careful reader think of a sloth asleep in the reeds. If that is too
-much, drop Bramble's fifth bubble: the page still works.
+and lets a careful reader think of a sloth asleep in the reeds. (The lead cut
+"I've never met it awake": one chapter after a sloth asleep in the reeds, it
+gives the answer away.)
 
 Then the "Smudged" page as it is, with one line added so the roofs are a plan:
 
@@ -242,7 +248,9 @@ The question stays open, on the page, on purpose.
 
 ### R12. The cup
 
-One bubble before "…Not yet.", while its three eyes open:
+Mystowl is alone, and the picture shows it: an empty tearoom, everybody else
+asleep outside. Nobody hears this. One bubble before "…Not yet.", while its
+three eyes open:
 
 | Who     | English                   | Tiếng Việt                         |
 | ------- | ------------------------- | ---------------------------------- |

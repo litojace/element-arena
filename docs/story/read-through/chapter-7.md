@@ -1,5 +1,10 @@
 # Chapter 7, "Two Hearts, One Storm": the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+
 Read on 22 Dec 2026 from `claude/story-chapter-7` (60159ef5), its pictures in
 Vietnamese and the script. Then I read the chapter session's own list
 (`read-through/README.md` on `claude/story-ch7-pictures`, c7fa0c62), whose page
@@ -54,28 +59,23 @@ From the plan, already as good:
 
 ## The findings, worst first
 
-| #   | Page                   | In the plan                                                           | What a reader doesn't get, or misses                                                                                                                                                                                                            | How bad         | The fix                                                                      |
-| --- | ---------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------- |
-| 1   | Vietnamese, four lines | "giao lưu một trận" for a tussle                                      | Every other chapter that names it, and this one today, says **"vờn"**. The world bible fixes it as the story's word, and the finale's last line is "Mặt mới là phải vờn một trận". A new word here breaks the thread one chapter before the end | Confusing       | X1                                                                           |
-| 2   | `why-they-came`        | Wombolder and Tidefin have been home                                  | The gardener, chapter 2's big question, hasn't been mentioned since. The finale answers it a few pages from now                                                                                                                                 | Confusing       | X2                                                                           |
-| 3   | `the-hunt`             | Eleven of you at the Ring                                             | The finale opens with eighteen on the road                                                                                                                                                                                                      | Confusing       | The finale's F1 has the line                                                 |
-| 4   | `rinse-hello`          | "Cả tháng nay" in Vietnamese, "in weeks" in English                   | A month or weeks? Same slip as chapters 4 and 5                                                                                                                                                                                                 | Confusing       | "Mấy tuần nay"                                                               |
-| 5   | `a-beat`               | "The Twins don't need one of them to win. They need a beat to share." | Clearer, but the best line got longer and softer                                                                                                                                                                                                | Could be better | X3                                                                           |
-| 6   | `good-here`            | "The storm's over. My tail let go. You're free." / "…I'm good here."  | Three facts, then the joke. The old "You can go now." is what "I'm good here" answers                                                                                                                                                           | Could be better | X4                                                                           |
-| 7   | `opening`              | Auntie Rinse has four pages in a row                                  | She is great, and it is a lot of one voice before we meet Voltkit                                                                                                                                                                               | Could be better | X5                                                                           |
-| 8   | `captain`              | "And the Twins' trick."                                               | How did an Echo get it?                                                                                                                                                                                                                         | Could be better | "It stood under the Twins too long." (chapter 5, V8)                         |
-| 9   | `last-note`            | 14 pages, after 8 more                                                | Each earns its place. The peak is the fourth (the hum), so the rest must keep moving                                                                                                                                                            | Could be better | Hold nothing longer than today; let the player stop between comics 11 and 12 |
+| #   | Page            | In the plan                                                           | What a reader doesn't get, or misses                                                                                                                                                   | How bad         | The fix                                                                      |
+| --- | --------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------- |
+| 1   | Other languages | A tussle has several words across the chapters                        | The story hangs on that one verb. **This plan's "giao lưu một trận" is right**: the owner chose it on 22 Dec, so chapters 1 to 6 and the finale's last line change to it, not this one | Confusing       | The languages session's word list                                            |
+| 2   | `why-they-came` | Wombolder and Tidefin have been home                                  | The gardener, chapter 2's big question, hasn't been mentioned since. The finale answers it a few pages from now                                                                        | Confusing       | X2                                                                           |
+| 3   | `the-hunt`      | Eleven of you at the Ring                                             | The finale opens with eighteen on the road                                                                                                                                             | Confusing       | The finale's F1 has the line                                                 |
+| 4   | `rinse-hello`   | "Cả tháng nay" in Vietnamese, "in weeks" in English                   | A month or weeks? Same slip as chapters 4 and 5                                                                                                                                        | Confusing       | "Mấy tuần nay"                                                               |
+| 5   | `a-beat`        | "The Twins don't need one of them to win. They need a beat to share." | Clearer, but the best line got longer and softer                                                                                                                                       | Could be better | X3                                                                           |
+| 6   | `good-here`     | "The storm's over. My tail let go. You're free." / "…I'm good here."  | Three facts, then the joke. The old "You can go now." is what "I'm good here" answers                                                                                                  | Could be better | X4                                                                           |
+| 7   | `opening`       | Auntie Rinse has four pages in a row                                  | She is great, and it is a lot of one voice before we meet Voltkit                                                                                                                      | Could be better | X5                                                                           |
+| 8   | `captain`       | "And the Twins' trick."                                               | How did an Echo get it?                                                                                                                                                                | Could be better | "It stood under the Twins too long." (chapter 5, V8)                         |
+| 9   | `last-note`     | 14 pages, after 8 more                                                | Each earns its place. The peak is the fourth (the hum), so the rest must keep moving                                                                                                   | Could be better | Hold nothing longer than today; let the player stop between comics 11 and 12 |
 
 ## New lines, in play order
 
-### X1. One word for a tussle, in Vietnamese
+### X1. Withdrawn
 
-| Who      | English                                                             | Tiếng Việt                                                          |
-| -------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Voltkit  | Winner leads the way. Tussle me! Even stuck, I'm still fast.        | Ai thắng dẫn đường! Vờn một trận đi! Dính vầy mình vẫn nhanh nha.   |
-| Coilemur | A surge! It wakes the Echoes: the copies our tussles leave behind.  | Sóng điện! Nó đánh thức đám Echo: bản sao còn lại sau mấy trận vờn. |
-| Voltkit  | So we tussle them both, on the very same beat?                      | Vậy là tụi mình vờn với cả hai, đúng cùng một nhịp hả?              |
-| Coilemur | Talking won't do it. We tussle. That's how you hear someone's note. | Nói không ăn thua. Phải vờn một trận mới nghe được nốt của nhau.    |
+I had asked for "vờn" here. The plan's own "giao lưu" stays.
 
 ### X2. `why-they-came`: they did ask
 
@@ -119,6 +119,18 @@ a speech:
 
 After the second reply she goes straight to "That's not weather, hon."
 
+### X6. `last-of-seven`: plant the question of Aura
+
+The finale answers "So who keeps Aura?", and nobody has ever asked. Here
+Auralynx has just said "Theirs is the last of the seven notes.":
+
+| Who      | English                                 |
+| -------- | --------------------------------------- |
+| Voltkit  | Seven? Then where's yours?              |
+| Auralynx | …Good question. Ask me when it's quiet. |
+
+In the finale it is quiet, and Voltkit asks.
+
 ## Is it fun?
 
 **Lands:** Voltkit and Coilemur, start to finish, the best double act of the
@@ -134,7 +146,7 @@ season. The Twins shouting "WE KNOW." together, the first thing they agree on.
 
 ## Six languages
 
-- **Vietnamese:** finding 1 and finding 4.
+- **Vietnamese:** finding 4.
 - **The Twins' "off":** Spanish "desafinas", Chinese "跑调", Japanese "ずれてる",
   Korean "음 틀린" all already say "off-key". Only the English was clipped, and
   the plan fixes it.

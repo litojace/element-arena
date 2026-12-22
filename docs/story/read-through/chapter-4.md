@@ -1,5 +1,10 @@
 # Chapter 4, "What the Dream-Eater Dreams": the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+
 Read on 22 Dec 2026 from `claude/story-chapter-4` (3ffead7), its pictures in
 Vietnamese (`claude/story-ch4-pictures`, 6d8b6e6) and the script
 (`docs/story/chapter-4.md` on `claude/story-design`, c9e0fb8). First as a
@@ -151,10 +156,11 @@ After "Annoying. Wonderful.":
 | your reply | What did you see in the tea?                                 | Bạn thấy gì trong ly trà vậy?                                       |
 | Mystowl    | …Zzz.                                                        | …Khò.                                                               |
 | your reply | You're not asleep.                                           | Bạn có ngủ đâu.                                                     |
-| Mystowl    | …If I tell you, you'll do it wrong. I've seen it.            | …Mình mà nói là bạn làm hỏng liền. Mình thấy trước rồi.             |
+| Mystowl    | …If I told you now, you wouldn't listen. I've seen it.       | …Bây giờ mình nói thì bạn cũng không nghe đâu. Mình thấy trước rồi. |
 | Mystowl    | Go and ask that one why it hops away. That one, I can't see. | Đi hỏi đứa kia sao cứ nhảy đi hoài kìa. Cái đó mình hổng thấy được. |
 
-"I've seen it" is a promise the finale keeps: they do get it wrong, together.
+The finale answers this page word for word: "I didn't say." / "You wouldn't have
+listened." / "You're listening now."
 
 ### P4-9. The bridge: the promise kept
 
@@ -230,6 +236,15 @@ And at the lookout, so the light is seen on a small phone:
 | -------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
 | Snoozaku | They got out. And they were small. I made them big.            | Tụi nó xổng ra rồi. Mà nhỏ xíu hà. Tại ta giữ nên mới to.   |
 | caption  | In the gardens, Duskveil finished its “Boo”. Nobody was there. | Trong vườn, Duskveil hù xong chữ “Hù”. Mà hổng còn ai ở đó. |
+
+### P4-12c. The morning: who is on the wobbly bit?
+
+Chapter 1 now ends with Wombolder staying behind to sit on it (P17). So when it
+turns up here, one of its first bubbles has to say who is sitting there now:
+
+| Who       | English                                                             |
+| --------- | ------------------------------------------------------------------- |
+| Wombolder | Don't worry about the wobbly bit. The village sits on it in shifts. |
 
 ## Why this fight
 

@@ -1,5 +1,10 @@
 # The finale, "The Eighth Note": the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+
 Read on 22 Dec 2026 from `claude/story-finale` (0fda1af), its pictures in
 Vietnamese (`claude/story-finale-pictures`, de084eb) and the script
 (`docs/story/finale.md` on `claude/story-design`, c9e0fb8).
@@ -16,7 +21,7 @@ now, and what the gardener "fixed" a hundred years ago.
 **Counts:** 5 stages. 3 findings break the story, 9 confuse, 4 could be better.
 
 The table names each problem, worst first, and points to a page below (F1 to
-F12) with the new lines in English and Vietnamese, each within 80 characters.
+F14) with the new lines in English and Vietnamese, each within 80 characters.
 
 ## What must not be touched
 
@@ -145,24 +150,46 @@ The page as it is, with the hundred years explained:
 | Terradon | I left myself a note: ask the gardener.                            | Mình có ghi giấy để dành: hỏi người làm vườn.                         |
 | Terradon | I forgot to write who.                                             | Mà quên ghi là ai.                                                    |
 
+Then, for chapter 2's "What gardener?" and chapter 7's X2 ("One was asleep. We
+didn't want to be rude."):
+
+| Who      | English                                                         |
+| -------- | --------------------------------------------------------------- |
+| Tidefin  | We asked every gardener in the world. We walked right PAST you! |
+| Mossloth | I know. You were very polite.                                   |
+
 A promise was planted, and the song waited a hundred years for it. Nothing in
 the bottle needs to change.
 
-### F6. Panel 12: why now, and was it the baby?
+### F6. Panel 12, now three pages: why this season, and was it the baby?
 
-After "AND?!" and before "It isn't broken.":
+The lead's cut: what the baby did; why everybody leaned; then the big line on
+its own.
 
-| Who      | English                                                               | Tiếng Việt                                                        |
-| -------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Pyranda  | So it WAS the baby?                                                   | Vậy là tại em bé thiệt hả?                                        |
-| Auralynx | It woke up and heard a song. So it sang along.                        | Nó thức dậy, nghe thấy bài hát. Nên nó hát theo.                  |
-| Auralynx | New voice. Wobbly. And seven big ones wobbled with it.                | Giọng mới. Còn run. Bảy đứa lớn run theo luôn.                    |
-| Auralynx | Then we came, shouting. It tried to hush. You can't, when you're new. | Rồi mình la hét kéo tới. Nó ráng nín. Mà còn nhỏ thì sao nín nổi. |
-| Auralynx | And when it did, everybody leaned in, waiting.                        | Còn lúc nó nín được thì ai cũng chồm tới, chờ.                    |
-| Coilemur | You can't stand up straight when you're waiting for a note.           | Đang chờ một nốt thì ai mà đứng thẳng cho nổi.                    |
-| Auralynx | It isn't broken. It's one note short.                                 | Có hư gì đâu. Chỉ thiếu một nốt thôi.                             |
+**Page one, after "AND?!".** Everyone looks at the small one behind your leg.
+
+| Who      | English                                                                  |
+| -------- | ------------------------------------------------------------------------ |
+| Pyranda  | So it WAS the baby?                                                      |
+| Auralynx | It slept for a hundred years. This season it woke up, and heard a song.  |
+| Auralynx | So it sang along. New voice. Wobbly. And seven big ones wobbled with it. |
+
+**Page two.** Seven small pictures, one Keeper each, all leaning the same way.
+
+| Who      | English                                                               |
+| -------- | --------------------------------------------------------------------- |
+| Auralynx | Then we came, shouting. It tried to hush. You can't, when you're new. |
+| Auralynx | And every time it did hush, everybody leaned in, waiting.             |
+| Coilemur | You can't stand up straight when you're waiting for a note.           |
+
+**Page three.** Auralynx alone, eyes open for once. Nothing else on the page.
+
+| Who      | English                               |
+| -------- | ------------------------------------- |
+| Auralynx | It isn't broken. It's one note short. |
 
 Coilemur's line picks up chapter 7: "We were both pulling toward the next note."
+Page one is the only place in the season that says why the world shook.
 
 ### F7. Panel 13, end: why the Octave
 
@@ -222,6 +249,22 @@ A hundred-year tussle, finished: a draw. No words.
 Between "It's manners." and the title: close on the newcomer, dizzy, a suitcase
 open on the cobbles, looking up at Fawnfare. A plain "hm?" comes from the
 newcomer this time. Then the page fades to cream. No words needed.
+
+### F13. Panel 13: the wobbly bit
+
+After Cragmuff's "I was holding its roof.":
+
+| Who       | English                          |
+| --------- | -------------------------------- |
+| Wombolder | So the wobbly bit we all sat on… |
+| Cragmuff  | …Was kicking.                    |
+
+It pays for the best page of chapter 1, where everybody sits down on it.
+
+### F14. Panel 21: a longer slide
+
+Picture only: an ice slide runs from the roofs down into the pond where Tidelotl
+sits. Glacelle promised it in chapter 2 (Q14).
 
 ## Why this fight
 

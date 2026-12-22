@@ -1,5 +1,10 @@
 # Chapter 6, "Come Down": the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+
 Read on 22 Dec 2026 from `claude/story-chapter-6` (673af011), its pictures in
 Vietnamese and the script. Then I read the chapter session's own list
 (`read-through/README.md` on `claude/story-ch6-pictures`, bf2a67db), whose page
@@ -52,7 +57,7 @@ From the plan, already as good:
 | 3   | `nobody-move`                    | "One hit and it's over." / "…Nobody hit it."                         | Cindrake wanted this all chapter. What changes its mind?                                                                                                                                                            | Confusing        | W4                                                                 |
 | 4   | `previously-2`                   | The Echo with your face is gone                                      | It was chapter 5's last picture, and today's line has it ("Then you met yourself, and popped"). A player who saw it will wait for a word                                                                            | Confusing        | W1                                                                 |
 | 5   | `one-spot`                       | Lumoth: "I follow every light."                                      | At the end of chapter 5 Lumoth stops chasing lamps and sits with whoever is scared of the dark. This line sends it back to the start                                                                                | Confusing        | W2                                                                 |
-| 6   | Spanish, Japanese                | "Échense un duelo", "Un duelo de verdad"; "じゃれ合い"               | Every other chapter says "una ronda" and "一勝負" for a tussle. The story hangs on that one verb                                                                                                                    | Confusing        | Same word as chapter 1                                             |
+| 6   | Spanish, Japanese                | "Échense un duelo", "Un duelo de verdad"; "じゃれ合い"               | Every other chapter says "una ronda" and "一勝負" for a tussle. The story hangs on that one verb                                                                                                                    | Confusing        | One word per language: the languages session's word list           |
 | 7   | `opening`                        | 12 pages before the first fight                                      | All good, but it is a long wait, one page more than chapter 7's. One page isn't needed yet                                                                                                                          | Could be better  | W6: move `a-dragon` to the grove                                   |
 | 8   | `on-the-stair`                   | "And it's got Lumiwick's dive."                                      | How?                                                                                                                                                                                                                | Could be better  | "It stood under Lumiwick too long." (chapter 5, V8)                |
 | 9   | `landing`, `festival`, `promise` | 19 pages in a row after the Keeper                                   | Worth every page. But a player on a phone needs a place to stop                                                                                                                                                     | Could be better  | Let the player leave between comics, and come back to the next one |

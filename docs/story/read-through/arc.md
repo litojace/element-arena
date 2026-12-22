@@ -1,5 +1,10 @@
 # The whole arc: the read-through
 
+> **The Vietnamese here is a draft. Don't copy it into the game.** The owner
+> decided on 22 Dec 2026 that a tussle is "giao lưu một trận", never "vờn", and
+> that street slang goes. The languages session retells every line from the
+> English (`vietnamese.md` on `claude/story-languages`).
+
 Read on 22 Dec 2026, after all seven chapters and the finale. The branches and
 commits are at the top of each chapter's own file in this folder. Page ids (P1,
 Q13, V3…) point into those files.
@@ -23,21 +28,21 @@ last three sentences only if they read the script.
 
 ## The findings, worst first
 
-| #   | Where                               | Now                                                                                              | What a reader doesn't get, or misses                                                                                                                                                | How bad          | The fix                                                                            |
-| --- | ----------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
-| 1   | Chapters 1 to 7                     | The Hum is wrong                                                                                 | **What happens if nobody fixes it?** No line in any chapter says. A mountain is grumpy, a town is wet, nobody sleeps: each is a local bother. The hunt needs one sentence of danger | Breaks the story | A1                                                                                 |
-| 2   | Chapter 4 to the finale             | "I was wrong." is your only reply                                                                | You never said anything you could be wrong about. Others say "We find it", "we stop it", "snuff it". You stand there                                                                | Breaks the story | A2, and chapter 6's W5                                                             |
-| 3   | Chapters 3 to 7                     | "The gardener fixed it. Ask the—"                                                                | Asked at the end of chapter 2, then not one word for five chapters                                                                                                                  | Breaks the story | Q13, R3, R12, P4-8, X2: one touch in each of chapters 2, 3, 4 and 7                |
-| 4   | Finale                              | "It's one note short."                                                                           | Why now, and how the gardener "fixed" it a hundred years ago                                                                                                                        | Breaks the story | F5, F6                                                                             |
-| 5   | Chapters 1 to 4                     | The clues                                                                                        | "It's not me.", "It's not from the sea.", "it hides better than us": three clues, and no "it" has a noun                                                                            | Confusing        | P14, chapter 2's finding 1, R10, then P4-11 lays all four side by side             |
-| 6   | All chapters                        | Most fights just begin                                                                           | The story explains the Keepers, and the stages between read as unrelated matches                                                                                                    | Confusing        | One "Why this fight" line on each stage card: all of them are in the chapter files |
-| 7   | Vietnamese, Spanish, Japanese       | "tussle" changes word                                                                            | Vietnamese "vờn" becomes "giao lưu" in chapter 7's plan; Spanish "ronda" becomes "duelo" and Japanese "一勝負" becomes "じゃれ合い" in chapter 6                                    | Confusing        | One word per language, from chapter 1's first line to the finale's last            |
-| 8   | Vietnamese                          | "cả tháng nay" and "mấy tuần nay"                                                                | How long has this been going on? English always says weeks                                                                                                                          | Confusing        | "mấy tuần nay" in chapters 4, 5 and 7                                              |
-| 9   | Between chapters                    | People vanish                                                                                    | Wombolder's village, Glacelle, Duskveil, Shadopus and Sunbara just aren't there next time                                                                                           | Confusing        | A3                                                                                 |
-| 10  | "Previously"                        | Built in chapters 2, 3 and 5 only                                                                | Chapters 4, 6 and 7 have words and no page, the finale has neither                                                                                                                  | Confusing        | A4: two pages each, on the lead's model                                            |
-| 11  | Echoes that borrow a Keeper's trick | Chapters 5, 6 and 7                                                                              | Lances, a dive, marks: how?                                                                                                                                                         | Could be better  | One rule, said once a chapter: it stood near a Keeper too long (V8)                |
-| 12  | You                                 | Seven Keepers later                                                                              | Nobody seems to know who you are until chapter 7's "You're the one who gets Keepers back in tune!"                                                                                  | Could be better  | A5                                                                                 |
-| 13  | The Hum's own words                 | My P2 first said "bài hát nằm dưới mọi thứ"; the "Previously" model says "khúc hát dưới vạn vật" | Two Vietnamese lines for one definition                                                                                                                                             | Could be better  | The model's words everywhere. P2 now uses them                                     |
+| #   | Where                               | Now                                                                | What a reader doesn't get, or misses                                                                                                                                                | How bad          | The fix                                                                            |
+| --- | ----------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| 1   | Chapters 1 to 7                     | The Hum is wrong                                                   | **What happens if nobody fixes it?** No line in any chapter says. A mountain is grumpy, a town is wet, nobody sleeps: each is a local bother. The hunt needs one sentence of danger | Breaks the story | A1                                                                                 |
+| 2   | Chapter 4 to the finale             | "I was wrong." is your only reply                                  | You never said anything you could be wrong about. Others say "We find it", "we stop it", "snuff it". You stand there                                                                | Breaks the story | A2, and chapter 6's W5                                                             |
+| 3   | Chapters 3 to 7                     | "The gardener fixed it. Ask the—"                                  | Asked at the end of chapter 2, then not one word for five chapters                                                                                                                  | Breaks the story | Q13, R3, R12, P4-8, X2: one touch in each of chapters 2, 3, 4 and 7                |
+| 4   | Finale                              | "It's one note short."                                             | Why now, and how the gardener "fixed" it a hundred years ago                                                                                                                        | Breaks the story | F5, F6                                                                             |
+| 5   | Chapters 1 to 4                     | The clues                                                          | "It's not me.", "It's not from the sea.", "it hides better than us": three clues, and no "it" has a noun                                                                            | Confusing        | P14, chapter 2's finding 1, R10, then P4-11 lays all four side by side             |
+| 6   | All chapters                        | Most fights just begin                                             | The story explains the Keepers, and the stages between read as unrelated matches                                                                                                    | Confusing        | One "Why this fight" line on each stage card: all of them are in the chapter files |
+| 7   | Every language                      | "tussle" changes word                                              | The whole story hangs on one verb, from its first line to its last. In Vietnamese the owner chose "giao lưu một trận" (22 Dec)                                                      | Confusing        | One word per language: the list in `vietnamese.md` on `claude/story-languages`     |
+| 8   | Vietnamese                          | "cả tháng nay" and "mấy tuần nay"                                  | How long has this been going on? English always says weeks                                                                                                                          | Confusing        | "mấy tuần nay" in chapters 4, 5 and 7                                              |
+| 9   | Between chapters                    | People vanish                                                      | Wombolder's village, Glacelle, Duskveil, Shadopus and Sunbara just aren't there next time                                                                                           | Confusing        | A3                                                                                 |
+| 10  | "Previously"                        | Chapters 4, 6 and 7 have words and no page; the finale has neither | A player who comes back after a week is lost                                                                                                                                        | Confusing        | A4: two pages for every chapter from 2 on                                          |
+| 11  | Echoes that borrow a Keeper's trick | Chapters 5, 6 and 7                                                | Lances, a dive, marks: how?                                                                                                                                                         | Could be better  | One rule, said once a chapter: it stood near a Keeper too long (V8)                |
+| 12  | You                                 | Seven Keepers later                                                | Nobody seems to know who you are until chapter 7's "You're the one who gets Keepers back in tune!"                                                                                  | Could be better  | A5                                                                                 |
+| 13  | The Hum's own words                 | Chapter 1's English explained it in other words than "Previously"  | One definition, one wording                                                                                                                                                         | Could be better  | "The song under everything", everywhere. Settled in chapter-1-english.md           |
 
 ## New lines for the arc
 
@@ -81,22 +86,27 @@ One line or one figure is enough. Those marked "new" have no line yet.
 | Cindrake, Pyranda        | Chapter 6                       | Chapter 7                                    | the plan's `go-be-brave`     |
 | Everyone                 |                                 | Finale's road                                | F1: "we picked up everybody" |
 
-### A4. "Previously", page one, for every chapter
+### A4. "Previously", two pages for every chapter
 
-Same first sentence each time. The number climbs, and that is a story of its own.
+Page one is the Hum, with the same first sentence each time, and the count
+climbs. Chapters 2 to 4 tell only the Hum. The hunt starts in P4-11, so it is
+on the page from chapter 5. Page two is last time.
 
-| Chapter | English                                                         | Tiếng Việt                                                 |
-| ------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
-| all     | Seven Keepers hold the Hum, the song under everything.          | Bảy Thú Giữ Nốt giữ Tiếng Ngân, khúc hát dưới vạn vật.     |
-| 2       | It's gone wrong. One Keeper is back in tune. Six to go.         | Giờ nó lệch tông rồi. Một con đã đúng tông lại. Còn sáu.   |
-| 3       | It's gone wrong. Two are back in tune. Five to go.              | Giờ nó lệch tông rồi. Hai con đã đúng tông lại. Còn năm.   |
-| 4       | It's gone wrong. Three are back in tune. It isn't helping much. | Giờ nó lệch tông rồi. Ba con đã đúng tông. Mà hổng đỡ mấy. |
-| 5       | Four are back in tune. But somewhere, a wrong note is hiding.   | Bốn con đã đúng tông. Mà đâu đó có một nốt sai đang trốn.  |
-| 6       | Five are back in tune. Everyone is hunting the wrong note.      | Năm con đã đúng tông. Ai cũng đang săn nốt sai.            |
-| 7       | Six are back in tune. Everyone is hunting the wrong note.       | Sáu con đã đúng tông. Ai cũng đang săn nốt sai.            |
-| finale  | All seven are in tune. And it still sounds wrong.               | Cả bảy đã đúng tông. Vậy mà nghe vẫn sai.                  |
+Every page one opens with: **Seven Keepers hold the Hum, the song under
+everything.**
 
-Page two is each chapter's own "Last time", in the chapter files.
+| Chapter | Page one, then                                                                          | Page two: last time                                                                                                                                                                                         |
+| ------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2       | It's gone wrong. One Keeper is back in tune. Six to go.                                 | Last time: a mountain sat down. Then a royal order came up the well. / You followed the salt water to find out who sent it.                                                                                 |
+| 3       | It's gone wrong. Two are back in tune. Five to go.                                      | Last time: the tide came home. An old note said: ask the gardener. / We rowed to the gardens. And the gardens went dark.                                                                                    |
+| 4       | It's gone wrong. Three are back in tune. It isn't helping much.                         | Last time: the lanterns came back on. Then everyone dozed off. / And Mystowl saw something in its tea. It won't say what.                                                                                   |
+| 5       | Four are back in tune. / But somewhere, a wrong note is hiding. We're going to find it. | Last time: Snoozaku woke up. And at home, the fountain skipped a beat.                                                                                                                                      |
+| 6       | Five are back in tune. / Somewhere, a wrong note is hiding. Everyone is hunting it.     | Last time: the wrong note hid from Prismell's light. Who saw where it went? / Prismell said to ask the one who sees everything from up there. / Also, you met an Echo with your face. It popped. It's fine. |
+| 7       | Six are back in tune. / Somewhere, a wrong note is hiding. Everyone is hunting it.      | Last time: Lumiwick told you, and only you, where it hides. / Then, to the north, the sky picked a fight.                                                                                                   |
+| finale  | All seven are in tune. / And it still sounds wrong.                                     | Last time: something answered. The wrong note is right where you started. / On the way back, we picked up everybody.                                                                                        |
+
+A slash is a new bubble. Chapter 4's "Mystowl saw something" is told to the
+reader, not to the party: in the picture it is alone with its cup.
 
 ### A5. They have heard of you
 
@@ -122,6 +132,43 @@ Chapter 7 already has it. It makes "And was I wrong?" at the end feel earned.
 
 The last black pages (the small hum that tries each new note) are the finest
 thing in the arc. Nobody explains them, and nobody should.
+
+## Every promise: where it is made, where it is kept
+
+The finale was read for what the chapters' **new** pages promise as well.
+
+| The promise                                      | Made                | Kept                                                                   | Verdict                                    |
+| ------------------------------------------------ | ------------------- | ---------------------------------------------------------------------- | ------------------------------------------ |
+| "New ones get a tussle. It's manners."           | Chapter 1, page 3   | Finale, panels 16 and 22                                               | Kept, word for word. Never change the line |
+| You came for the Coliseum                        | Chapter 1, page 2   | P15                                                                    | Kept                                       |
+| "The well has never hummed back."                | P7                  | Chapter 1's last caption; finale, panel 19, the chord crosses the well | Kept                                       |
+| The get-well card                                | P7                  | P13b                                                                   | Kept                                       |
+| "Somebody planted something…"                    | P10                 | Finale, panel 11, F5                                                   | Kept                                       |
+| The pointing sprout                              | P5                  | Finale, panel 2; F8                                                    | Kept                                       |
+| "I'll catch up. …Don't wait for me."             | P17                 | Finale, panel 2: Terradon, asleep on the road                          | Kept                                       |
+| **Wombolder stays on the wobbly bit**            | P17                 | It turns up in chapter 4 with no word about it                         | **Broken: P4-12c, then F13**               |
+| "What gardener?"                                 | Q13                 | R3, R11, P4-8, X2; finale F5                                           | Kept, with F5's new end                    |
+| **"One was asleep. We didn't want to be rude."** | X2                  | Nowhere                                                                | **Open: F5, "You were very polite."**      |
+| "Tell Terradon I came. Eventually."              | Chapter 2, S1       | Finale, panel 10                                                       | Kept                                       |
+| "SEE?" on the bubble                             | Chapter 2           | Finale, panel 9, F4                                                    | Kept                                       |
+| **A longer slide; "COME BACK. …Please."**        | Q14                 | Nowhere                                                                | **Open: F14, picture only**                |
+| "…Not yet."                                      | Chapter 3           | P4-8, chapter 7's `the-owl`; finale, panel 7                           | Kept                                       |
+| Duskveil wants to scare somebody, once           | Chapter 3           | F4a                                                                    | Kept                                       |
+| "I'll explain later. Promise."                   | Chapter 4           | P4-9                                                                   | Kept                                       |
+| Astrabun, far from home                          | P4-9                | F11, "I live here now."                                                | Kept                                       |
+| "A sentence missing its last word"               | Chapters 4 and 7    | Finale, panel 12                                                       | Kept                                       |
+| The fountain that skips                          | Chapters 4, 5 and 7 | Finale, panel 21, eight jets                                           | Kept                                       |
+| You join the hunt                                | A2                  | Finale, panel 8, "I was wrong."                                        | Kept                                       |
+| "You tussle somebody, and hear nothing."         | A1                  | Finale, panel 17: a first bump, and **DO!**                            | Kept                                       |
+| "Every tussle leaves one."                       | Chapter 5           | F4b, F10                                                               | Kept                                       |
+| "Don't let them snuff it."                       | Chapter 6           | Chapter 7's `promise`; finale, panel 13                                | Kept                                       |
+| "This is only for you."                          | W5                  | Chapter 7's `secret`                                                   | Kept                                       |
+| The eighth chair                                 | Chapter 7           | Finale, panel 19                                                       | Kept                                       |
+| "Nobody runs ahead. We all go."                  | Chapter 7           | Finale, panel 8: Tidefin stands last                                   | Kept                                       |
+| **Who keeps Aura?**                              | Nowhere             | Finale, panel 20                                                       | **An answer with no question: X6**         |
+| Acorn's one note                                 | Chapter 1           | Finale, panel 19, unspoken                                             | Leave it alone                             |
+
+Four gaps in twenty-eight. Each takes one or two bubbles, or a picture.
 
 ## Who wants something, and changes
 
@@ -189,7 +236,7 @@ someone ("Bestie?", "No refunds.") and fall flat when they open a scene
 3. A1 and A2, with P4-11: the danger, the vote, the four clues side by side.
 4. The gardener's thread: Q13, R3, R12, P4-8, X2.
 5. P1 and P2: why you came, and what the Hum is.
-6. V3 and V11: Prismell's secret kept, then answered.
+6. The four open promises: P4-12c and F13, F5, F14, X6.
 7. W5: Lumiwick trusts you without clearing you.
 8. The "Why this fight" lines, all chapters at once.
 9. Two "Previously" pages, all chapters at once.
