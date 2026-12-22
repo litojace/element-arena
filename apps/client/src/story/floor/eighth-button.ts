@@ -7,7 +7,7 @@ import type { Snapshot } from "@arena/shared";
 import { setHudAttribute } from "../../hud-dom";
 import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 import { noteName } from "../octave/note-words";
-import { eighthButton } from "./floor-rules";
+import { eighthButton, nobodyIsHurt } from "./floor-rules";
 
 export function showEighthButton(state: Snapshot) {
   const eighth = eighthButton(state);
@@ -17,6 +17,7 @@ export function showEighthButton(state: Snapshot) {
   };
   mark("story-floor", !!eighth);
   mark("story-holds", eighth === "asks" || eighth === "sounds");
+  mark("story-unhurt", nobodyIsHurt(state));
   if (eighth) {
     const word = eighth === "rests" ? "?" : noteName(OCTAVE_NOTES.length);
     document

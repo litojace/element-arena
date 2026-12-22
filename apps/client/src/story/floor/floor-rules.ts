@@ -25,6 +25,9 @@ export function eighthButton(state: Told): EighthButton | undefined {
   return tussle.step === "note" ? "sounds" : "rests";
 }
 
+/** Nothing in this room hurts anyone: no health is shown, nor who is off screen. */
+export const nobodyIsHurt = (state: Told) => !!state?.story?.octave;
+
 /** Which of the eight notes a room holds, and the one it is playing now. */
 export interface FloorNotes {
   held: number;

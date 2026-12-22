@@ -60,6 +60,11 @@
     no-repeat var(--paper);
 }
 
+/* Nobody is hurt here: names only. */
+:root[data-ui="poster"] body.story-unhurt .battle-nameplate .fighter-health {
+  visibility: hidden;
+}
+
 /* The skills rest: only what works stays. */
 :root[data-ui="poster"]
   body.battle-active.story-floor

@@ -45,8 +45,8 @@ export const OCTAVE = {
     radius: 65,
     within: (20 * Math.PI) / 180,
     seconds: 1,
-    /** Where Lumoth stands: on the open side, by the wall. */
-    lumoth: { x: 470, y: 760 },
+    /** Where Lumoth stands: on the open side, clear of the last pads. */
+    lumoth: { x: 790, y: 815 },
   },
   /** LA, Lumiwick: hold the ring through one gale (px, s, px/s). */
   gale: { radius: 65, hold: 2, from: 0.9, seconds: 1, push: 220 },

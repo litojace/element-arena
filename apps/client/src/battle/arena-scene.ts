@@ -96,7 +96,11 @@ import {
   setRaidControlSides,
   usingPad,
 } from "./battle-state";
-import { eighthButton, floorInput } from "../story/floor/floor-rules";
+import {
+  eighthButton,
+  floorInput,
+  nobodyIsHurt,
+} from "../story/floor/floor-rules";
 import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
 import {
@@ -2196,7 +2200,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.answerBearing.update({ ...spot, angle: at.angle }, feelNow);
     } else this.answerBearing.update(undefined, feelNow);
     this.allyBearings.update(
-      raidFollow && me && state?.phase === "playing"
+      raidFollow && me && state?.phase === "playing" && !nobodyIsHurt(state)
         ? state.players
             .filter(
               (p) =>
