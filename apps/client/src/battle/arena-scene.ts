@@ -1674,6 +1674,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.predictCastEffect(local, c.skills[input.skill], input);
         }
         castPredictor.predict(action, now);
+        battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
           optimisticCooldowns.set(input.skill, {
             until:
