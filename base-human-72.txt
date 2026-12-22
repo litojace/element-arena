@@ -1,0 +1,9 @@
+c1-t1 encore (duel) as human · wins 44/72 (61%) · win time 33 s · stars 61% / 15% / 56%
+c1-t2 encore (ffa) as human · wins 12/72 (17%) · win time 46 s · stars 17% / 6% / 1%
+c1-t3 encore (waves) as human · wins 46/72 (64%) · win time 52 s · stars 64% / 35% / 35%
+c1-t4 encore (teams) as human · wins 10/72 (14%) · win time 43 s · stars 14% / 1% / 13% · foes after an ally 5% of the time (ally:player 0.06), damage ally:player 0.62
+c1-t5 encore (teams) as human · wins 17/72 (24%) · win time 40 s · stars 24% / 24% / 1% · foes after an ally 3% of the time (ally:player 0.03), damage ally:player 0.41
+c1-t7 encore (ffa) as human · wins 70/72 (97%) · win time 53 s · stars 97% / 3% / 89%
+c1-t8 encore (keeper) as human · wins 39/72 (54%) · win time 126 s · stars 54% / 8% / 8%
+c1-s2 encore (elite) as human · wins 64/72 (89%) · win time 29 s · stars 89% / 26% / 0%
+DONE
