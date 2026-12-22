@@ -9,6 +9,7 @@ import { drawCragmuffSkills } from "./cragmuff";
 import { followOf } from "./kit/follow";
 import { drawInkpurrSkills } from "./inkpurr";
 import { Stage } from "./kit/stage";
+import { drawSnoozakuSkills } from "./snoozaku";
 import { bossSkillsOf } from "./switch";
 import { drawTidelotlSkills } from "./tidelotl";
 
@@ -16,6 +17,7 @@ const DRAWN = {
   grumblecrag: drawCragmuffSkills,
   tidewyrm: drawTidelotlSkills,
   gloomshade: drawInkpurrSkills,
+  somnara: drawSnoozakuSkills,
 };
 
 /** The most pictures one frame of a fight shows at once. */

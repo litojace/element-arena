@@ -3,6 +3,7 @@
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { TIDEWYRM } from "../../../../../packages/shared/src/raid";
 import { tidelotlPoints } from "../../tidelotl-attack-fx";
+import { drawTornFilm } from "../kit/film";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -179,27 +180,18 @@ export function prisonWarning(stage: Stage, w: RaidWarning) {
 export function drawPop(stage: Stage, g: Gone) {
   const { solid } = stage.fx,
     cell = g.kind === "cell",
-    y = g.y - (cell ? CELL.up : 0),
-    u = clamp(g.age / 0.34);
-  if (u < 1) {
-    const r = g.radius * (1 + 0.55 * easeOut(u)),
-      arcs = cell ? 9 : 6;
-    for (let i = 0; i < arcs; i++) {
-      const s = g.seed + i * 3,
-        a = ((i + hash(s) * 0.7) / arcs) * TAU,
-        long = (TAU / arcs) * (0.62 - 0.55 * u);
-      if (long <= 0) continue;
-      solid
-        .lineStyle(
-          (cell ? 4.5 : 3.2) * (1 - 0.6 * u),
-          i % 3 ? FILM : PINK,
-          0.95 * (1 - u ** 2),
-        )
-        .beginPath()
-        .arc(g.x, y, r, a, a + long, false)
-        .strokePath();
-    }
-  }
+    y = g.y - (cell ? CELL.up : 0);
+  drawTornFilm(
+    stage,
+    g.x,
+    y,
+    g.radius,
+    g.age,
+    cell
+      ? { arcs: 9, width: 4.5, colors: [FILM, PINK] }
+      : { arcs: 6, width: 3.2, colors: [FILM, PINK] },
+    g.seed,
+  );
   const drops = (cell ? 12 : 7) >> (stage.low ? 1 : 0);
   const v = clamp(g.age / 0.5);
   for (let i = 0; v < 1 && i < drops; i++) {

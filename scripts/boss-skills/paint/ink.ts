@@ -1,15 +1,8 @@
 // Inkpurr's ink: what every one of its sculptures is made of.
 import { INK as COLORS } from "../../../apps/client/src/boss-skills/inkpurr/palette";
-import type { Sculpture } from "./sculptor";
+import { color, outline } from "./color";
 
-const parts = (hex: number) =>
-  [16, 8, 0].map((shift) => ((hex >> shift) & 255) / 255);
-const color = (hex: number) =>
-  `vec3(${parts(hex)
-    .map((v) => v.toFixed(3))
-    .join(",")})`;
-const [r, g, b] = parts(COLORS.line);
-export const LINE: Sculpture["ink"] = [r, g, b, 0.95];
+export const LINE = outline(COLORS.line, 0.95);
 
 export const INK = /* glsl */ `
 const float TURN=6.28318;

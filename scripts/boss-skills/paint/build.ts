@@ -1,5 +1,5 @@
 // Sculpts every boss's effect pictures and writes the sheets the game loads:
-//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr]
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr|snoozaku]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,8 @@ import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
 import { bubble, cell } from "./bubbles";
 import { geyser, shore, swash, whirl, wisp } from "./lagoon";
+import { bank, head, poof, puff } from "./dream-clouds";
+import { down, dream, note, sheep, star, zee } from "./dream-things";
 import { ghost, kitten, mitt, reach } from "./ink-paws";
 import {
   climb,
@@ -76,6 +78,18 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [print, 2.6],
     [climb, 1.4],
     [night, 1.2],
+  ],
+  snoozaku: [
+    [puff, 1.4],
+    [poof, 1.1],
+    [head, 1.2],
+    [bank, 1.2],
+    [note, 1.6],
+    [zee, 1.3],
+    [star, 1.5],
+    [dream, 1.7],
+    [sheep, 1.8],
+    [down, 1.7],
   ],
 };
 const asked = process.argv.slice(2);

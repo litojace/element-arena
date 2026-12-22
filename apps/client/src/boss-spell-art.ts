@@ -489,6 +489,19 @@ export function drawBossBattleEffects(
     space(g, (fx, glow) =>
       drawBossSkills(g, fx, glow, state, boss, casts, clock, lowGraphics()),
     );
+    // Ascendant Snoozaku's aura, whichever attacks are drawn.
+    if (r.boss === "somnara" && r.variant === "ascendant" && boss.hp > 0)
+      space(g, (fx) =>
+        paintAscendantSnoozeAura(
+          fx,
+          boss.x,
+          boss.y,
+          state.time,
+          r.phase,
+          reduced,
+          lowGraphics(),
+        ),
+      );
     // Boss skills 2.0 (boss-skills/switch.ts): none of today's are drawn.
     if (anew) continue;
     // Grumblecrag has its own attack effects (the vector boss demo's), drawn
@@ -502,27 +515,11 @@ export function drawBossBattleEffects(
     // Snoozaku has its own attack effects (the baku demo's): the dream-trunk
     // over its lane, shooting stars, the snore's waves, drawn every frame.
     if (r.boss === "somnara") {
-      // Ascendant Snoozaku: its aura, the Dream Tide's mist and awake pad.
+      // Ascendant Snoozaku: the Dream Tide's mist and awake pad.
       if (r.variant === "ascendant")
-        space(g, (fx, glow) => {
-          if (boss.hp > 0)
-            paintAscendantSnoozeAura(
-              fx,
-              boss.x,
-              boss.y,
-              state.time,
-              r.phase,
-              reduced,
-              lowGraphics(),
-            );
-          drawAscendantSnoozeFx(
-            fx,
-            glow,
-            state,
-            life.action.casts,
-            lowGraphics(),
-          );
-        });
+        space(g, (fx, glow) =>
+          drawAscendantSnoozeFx(fx, glow, state, casts, lowGraphics()),
+        );
       space(g, (fx, glow) =>
         drawSnoozakuAttacks(
           fx,

@@ -6,6 +6,8 @@ import cragmuffCells from "../sheets/cragmuff.json";
 import cragmuff from "../sheets/cragmuff.webp";
 import inkpurrCells from "../sheets/inkpurr.json";
 import inkpurr from "../sheets/inkpurr.webp";
+import snoozakuCells from "../sheets/snoozaku.json";
+import snoozaku from "../sheets/snoozaku.webp";
 import tidelotlCells from "../sheets/tidelotl.json";
 import tidelotl from "../sheets/tidelotl.webp";
 import lagoonCells from "../sheets/tidelotl-lagoon.json";
@@ -31,6 +33,7 @@ const SHEETS: Record<RedrawnBoss, readonly Sheet[]> = {
     sheet("tidelotl", tidelotl, tidelotlCells),
     sheet("tidelotl-lagoon", lagoon, lagoonCells),
   ],
+  somnara: [sheet("snoozaku", snoozaku, snoozakuCells)],
   gloomshade: [sheet("inkpurr", inkpurr, inkpurrCells)],
 };
 /** A picture by its name: the texture it is on, and where. */

@@ -1,5 +1,6 @@
 import { paintSnoozaku } from "./boss-snoozaku-rig";
 import { bossLife } from "./raid-boss-life";
+import { bossSkillsOf } from "./boss-skills/switch";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import {
@@ -143,6 +144,9 @@ export function noteCloudDeckEvent(event: Event, state: Snapshot | undefined) {
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
+/** Boss skills 2.0 (boss-skills/snoozaku) draws the attacks: never under Reduce motion. */
+const drawnAnew = (reduced: boolean) => bossSkillsOf("somnara") && !reduced;
+
 /**
  * The Cloud Deck's live floor and markers as painted pieces
  * (raid-cloud-deck-pieces.ts): rune pads (idle, called, a correct or wrong
@@ -162,7 +166,8 @@ export function drawCloudDeck(
   const layers = beginMapFrame(g, deckAtlas(scene, quietRadiusFor(state)));
   if (!layers) return;
   const { under: U, over: O, top: T, lines } = layers;
-  const low = raidMapLow();
+  const low = raidMapLow(),
+    anew = drawnAnew(reduced);
   // Effects begin on the first frame that shows them, and end on their own.
   for (const f of [...deckFx.pads, ...deckFx.night]) f.at ??= clock;
   deckFx.pads = deckFx.pads.filter((f) => clock - f.at! < 1.6);
@@ -190,7 +195,8 @@ export function drawCloudDeck(
     const q = quietZoneAt(r.quietZone, state.time),
       R = r.quietZone.radius;
     // The song's hush over the deck: one image (it replaces the old flat tint).
-    U.stretch("hush", 0, 0, 1600, 900);
+    // (The storm's own shade takes its place: boss-skills/snoozaku/snore.ts.)
+    if (!anew) U.stretch("hush", 0, 0, 1600, 900);
     if (!low)
       U.put(`quietGlow-${R}`, q.x, q.y, { a: 0.75 + 0.2 * Math.sin(t * 3) });
     U.put(`quiet-${R}`, q.x, q.y);
@@ -290,7 +296,7 @@ export function drawCloudDeck(
   // Lullaby rings: the band and its two edges stay exactly where the server
   // hits (radius ± width), as cheap lines; notes ride on the ring.
   const W = SOMNARA.lullaby.width;
-  for (const ring of r.dreamRings ?? [])
+  for (const ring of anew ? [] : (r.dreamRings ?? []))
     if (ring.startedAt <= state.time) {
       const R = ring.radius;
       lines
@@ -326,7 +332,7 @@ export function drawCloudDeck(
     }
   // Above the fighters: dream bubbles (rim at exactly their radius).
   const BR = SOMNARA.bubbles.radius;
-  const bubbles = r.dreamBubbles ?? [];
+  const bubbles = anew ? [] : (r.dreamBubbles ?? []);
   for (const b of bubbles)
     T.put("bubbleShadow", b.x + 4, b.y + BR + 14, { a: 0.9 });
   for (const [i, b] of bubbles.entries()) {
@@ -397,7 +403,7 @@ export function drawCloudDeck(
     }
   }
   // The Nightmare's shockwave: radius 500 at the baku, growing to 625 in 0.4 s.
-  for (const n of deckFx.night) {
+  for (const n of anew ? [] : deckFx.night) {
     const k = clamp01((clock - n.at!) / 0.4);
     T.put("nightRing", n.x, n.y, {
       s: (NIGHTMARE.radius / NIGHT_RING_RADIUS) * (reduced ? 1 : 1 + 0.25 * k),
@@ -409,7 +415,7 @@ export function drawSomnaraWarning(
   g: G,
   state: Snapshot,
   w: RaidWarning,
-  _reduced: boolean,
+  reduced: boolean,
 ) {
   const p = Math.max(
     0,
@@ -447,7 +453,8 @@ export function drawSomnaraWarning(
   if (w.kind === "falling-stars") {
     g.fillStyle(danger, 0.1 + p * 0.2).fillCircle(w.x, w.y, w.radius);
     g.lineStyle(3, edge, 1).strokeCircle(w.x, w.y, w.radius);
-    star(g, w.x, w.y - 65 * (1 - p), 16, 0xffdf8d, p < 0.5 ? 1 : 0.5);
+    if (!drawnAnew(reduced))
+      star(g, w.x, w.y - 65 * (1 - p), 16, 0xffdf8d, p < 0.5 ? 1 : 0.5);
     return true;
   }
   if (w.kind === "lullaby" || w.kind === "dream-bubbles") {
@@ -456,7 +463,7 @@ export function drawSomnaraWarning(
     return true;
   }
   if (w.kind === "dream-tide")
-    return drawAscendantSnoozeWarning(g, state, w, _reduced);
+    return drawAscendantSnoozeWarning(g, state, w, reduced);
   return w.kind === "whale-song";
 }
 interface BakuMemory {

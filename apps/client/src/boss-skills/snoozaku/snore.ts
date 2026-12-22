@@ -1,0 +1,185 @@
+// Thunder Snore: with every breath a thunderhead rolls out over the court,
+// and the Quiet Zone is the eye of it. It hurts all four seconds, so the
+// storm stands all four seconds.
+import {
+  quietZoneAt,
+  SOMNARA,
+  type RaidWarning,
+} from "../../../../../packages/shared/src/raid";
+import type { Landing } from "../kit/landings";
+import { easeOut, hash, smooth, TAU } from "../kit/motion";
+import { LYING, type Stage } from "../kit/stage";
+import {
+  drawPoof,
+  drawPuff,
+  drawRising,
+  drawRollOut,
+  type Round,
+  shade,
+  trunkOf,
+} from "./clouds";
+import { DREAM } from "./palette";
+
+export const CLEARS_LIFE = 0.8;
+/** One snore, in and out (s), and how long its cloud rolls. */
+const BREATH = 1,
+  ROLLS = 1.25;
+/** How long a bolt is seen (s): one or two to a breath, never quicker. */
+const BOLT = 0.34;
+/** Where the heads of the storm stand: round the court, clear of its middle. */
+const HEADS = [
+  [190, 170],
+  [560, 120],
+  [1030, 125],
+  [1410, 180],
+  [1470, 520],
+  [1330, 800],
+  [800, 850],
+  [270, 810],
+  [110, 500],
+] as const;
+
+const eyeOf = (w: RaidWarning, time: number): Round => ({
+  ...quietZoneAt(
+    { x: w.x, y: w.y, startedAt: w.startedAt ?? w.at - SOMNARA.song.seconds },
+    time,
+  ),
+  radius: w.radius,
+});
+const inside = (eye: Round, x: number, y: number, room: number) =>
+  Math.hypot(x - eye.x, y - eye.y) < eye.radius + room;
+
+/** The wall of cloud that turns about the eye, just outside its edge. */
+function wall(stage: Stage, eye: Round, show: number, surge: number) {
+  const count = Math.round((eye.radius * TAU) / (stage.low ? 96 : 60));
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU + stage.time * 0.3,
+      s = i * 5,
+      // Two rows, one behind the other, so no gap shows.
+      far = eye.radius + (i % 2 ? 54 : 36) + 8 * surge,
+      x = eye.x + Math.cos(a) * far,
+      y = eye.y + Math.sin(a) * far;
+    if (stage.sees(x, y, 60, 80))
+      drawPuff(stage, x, y + 14, 0, s, {
+        scale:
+          ((i % 2 ? 1.12 : 0.76) + 0.2 * hash(s + 2)) *
+          (1 + 0.1 * surge) *
+          show,
+        alpha: show,
+        tint: DREAM.storm,
+      });
+  }
+}
+/** How hard it is blowing, `t` seconds in (0 to 1): each breath swells and sinks. */
+const blowing = (t: number) => {
+  const u = (t % BREATH) / BREATH;
+  return smooth(u / 0.22) * (1 - smooth((u - 0.3) / 0.6));
+};
+/** A little bolt out of one of the heads: up and gone in a third of a second. */
+function bolt(
+  { fx }: Stage,
+  x: number,
+  ground: number,
+  age: number,
+  seed: number,
+) {
+  const show = smooth(age / 0.08) * smooth((BOLT - age) / 0.2);
+  if (show <= 0.01) return;
+  const down = [0, 26, 22, 56],
+    side = [6, -10, 4, -8].map((s) => (hash(seed) > 0.5 ? s : -s)),
+    top = ground - 30;
+  for (const [wide, color] of [
+    [9, DREAM.gold[0]],
+    [4.5, DREAM.gold[3]],
+  ]) {
+    fx.solid.lineStyle(wide, color, show).beginPath();
+    down.forEach((d, i) =>
+      i
+        ? fx.solid.lineTo(x + side[i], top + d)
+        : fx.solid.moveTo(x + side[i], top + d),
+    );
+    fx.solid.strokePath();
+  }
+}
+export function snoreWarning(stage: Stage, w: RaidWarning) {
+  const start = w.startedAt ?? w.at - SOMNARA.song.seconds,
+    t = stage.time - start,
+    eye = eyeOf(w, stage.time),
+    show = smooth(t / 0.3),
+    surge = blowing(t);
+  shade(stage, eye, DREAM.night[0], (0.46 + 0.14 * surge) * show);
+  for (const [i, [x, y]] of HEADS.entries()) {
+    if (stage.low && i % 2) continue;
+    if (inside(eye, x, y - 50, 120) || !stage.sees(x, y, 130, 160)) continue;
+    const grown = easeOut((t - 0.05 * i) / 0.45);
+    if (grown > 0.02)
+      stage.put(`head-${i % 3}`, x, y, 0, {
+        scale: 1.15 * (1 + 0.05 * surge),
+        tall: grown,
+        flip: i % 2 > 0,
+        alpha: smooth(grown * 2),
+        tint: DREAM.storm,
+      });
+    // They thunder in turn, on the breath.
+    if ((i + Math.floor(t / BREATH)) % 4 === 0)
+      bolt(stage, x, y + 6, (t % BREATH) - 0.12, i + t / BREATH);
+  }
+  const now = Math.floor(t / BREATH),
+    breaths = [now - 1, now].filter((n) => n >= 0);
+  for (const n of breaths)
+    drawRollOut(
+      stage,
+      stage.boss.x,
+      stage.boss.y + 20,
+      [70, 700],
+      (t - n * BREATH) / ROLLS,
+      {
+        count: stage.low ? 7 : 13,
+        size: [0.8, 1.7],
+        tint: DREAM.storm,
+        seed: n * 40 + 1,
+        skip: (x, y) => inside(eye, x, y, 70),
+      },
+    );
+  wall(stage, eye, show, surge);
+  // The snore itself.
+  const toEye = Math.atan2(eye.y - stage.boss.y, eye.x - stage.boss.x);
+  for (const n of breaths)
+    drawRising(stage, trunkOf(stage), t - n * BREATH, {
+      picture: (i) => `zee-${(i + n) % 2}`,
+      count: stage.low ? 2 : 3,
+      high: 120,
+      out: 150,
+      life: 1.3,
+      scale: 1.15,
+      way: toEye + Math.PI + (n % 2 ? 0.7 : -0.7),
+    });
+}
+/** Woken by its own snore: the storm tears open from the eye and is gone. */
+export function drawClears(stage: Stage, { age, warning }: Landing) {
+  if (!warning) return;
+  const eye = eyeOf(warning, Infinity),
+    u = age / CLEARS_LIFE,
+    out = 260 * easeOut(u);
+  shade(
+    stage,
+    { ...eye, radius: eye.radius + out * 0.25 },
+    DREAM.night[0],
+    0.4 * (1 - smooth(u * 1.8)),
+  );
+  const count = stage.low ? 6 : 12;
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU + warning.id,
+      r = eye.radius + 30 + out * 0.6,
+      x = eye.x + Math.cos(a) * r,
+      y = eye.y + Math.sin(a) * r;
+    if (stage.sees(x, y, 60, 60))
+      drawPuff(stage, x, y + 12, 18 * u, i * 5, {
+        scale: 0.8 * (1 - 0.75 * u),
+        alpha: 1 - smooth(u * 1.2),
+      });
+  }
+  for (const [i, [x, y]] of HEADS.entries())
+    if (!(stage.low && i % 2) && stage.sees(x, y, 110, 110))
+      drawPoof(stage, x, y - 20, 92, age / 0.6, { depth: LYING + 0.004 });
+}

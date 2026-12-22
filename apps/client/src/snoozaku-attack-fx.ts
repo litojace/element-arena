@@ -191,7 +191,7 @@ function cloud(
   }
 }
 /** Where the trunk's tip is (world), for the boss facing `angle`. */
-function trunkTip(boss: Fighter) {
+export function trunkTip(boss: Fighter) {
   const a = boss.angle ?? Math.PI / 2;
   return {
     x: boss.x + Math.cos(a) * 52,

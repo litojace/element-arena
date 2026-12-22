@@ -4,6 +4,7 @@ import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
 import type { Fx } from "../../fx-engine";
 import type { RedrawnBoss } from "../switch";
+import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { clamp, smooth } from "./motion";
 import { pictureOf } from "./sheets";
@@ -110,6 +111,11 @@ export class Stage {
         y > view.y - down &&
         y < view.y + view.height + down)
     );
+  }
+  /** How far along a warning is, from the moment it shows (0) to its hit (1). */
+  progress(w: RaidWarning) {
+    const start = w.startedAt ?? w.at - 1.2;
+    return clamp((this.time - start) / Math.max(0.1, w.at - start));
   }
   behindBoss() {
     return this.fx.depthAt(this.boss.y) - TICK;
