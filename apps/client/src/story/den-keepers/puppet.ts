@@ -4,80 +4,40 @@
  * travels. Every move is a transform or an opacity the compositor runs,
  * worked out before it starts (moves/ride.ts); nothing is done each frame.
  */
-import {
-  RAID_BOSSES,
-  type RaidBossId,
-} from "../../../../../packages/shared/src/raid-roster";
-import { ALONG, STRIDE } from "./moves/gaits";
+import { nameOf, type BodyId } from "./who";
+import { playGait, within } from "./gait-play";
+import { AIR_Y, depthOf } from "./moves/depth";
+import { ALONG } from "./moves/gaits";
 import { sizeAt } from "./moves/paths";
-import type { Sample, Stretch } from "./moves/ride";
+import type { Stretch } from "./moves/ride";
 import { BODIES } from "./rooms/bodies";
-import type { Slot } from "./rooms/slots";
+import { restingView, type Slot } from "./rooms/slots";
 import type { RoomMap } from "./rooms/types";
-import { stripFrames } from "./pictures";
 import { HIT } from "./size";
 import { seatMarkup, VIEW_OF, viewsMarkup, type View } from "./views";
 
 /** From its feet up to the middle of its body; on a wall it is the middle. */
 const MIDDLE = 44;
 const FADE = 190;
-/** Where a flier's shadow falls on the lane. */
-const SHADOW_Y = 479;
-/** Over the walls' things, under those who walk nearer. */
-const AIR_Z = 474;
-/** How far behind its head the shell and the tail turn, units. */
-const TRAILS = { "is-fore": 0, "is-shell": 8, "is-tail": 30 } as const;
+/** A snail's horns, in before it turns and out after, ms. */
+const HORNS = 260;
 
 const px = (v: number) => Math.round(v * 100) / 100;
-const flies = (id: RaidBossId) => ALONG[id] === "fly";
+const flies = (id: BodyId) => ALONG[id] === "fly";
 
-type Frame = Keyframe & { offset: number };
-const at = (t: number) => Math.max(0, Math.min(1, t));
-
-/** The strip's picture for each step, changed at the very place it is due. */
-function stepFrames(
-  { samples, length }: Stretch,
-  stride: number,
-  frames: number,
-  w: number,
-): Frame[] {
-  const steps = Math.floor((length / stride) * frames),
-    list: Frame[] = [];
-  let i = 0;
-  for (let k = 0; k <= steps; k++) {
-    const gone = (k * stride) / frames;
-    while (i < samples.length - 2 && samples[i + 1].gone < gone) i++;
-    const a = samples[i],
-      b = samples[i + 1] ?? a,
-      part = b.gone > a.gone ? (gone - a.gone) / (b.gone - a.gone) : 0;
-    list.push({
-      offset: at(a.t + (b.t - a.t) * part),
-      transform: `translateX(${-(k % frames) * w}px)`,
-      easing: "step-end",
-    });
-  }
-  list.push({ ...list[list.length - 1], offset: 1 });
-  return list;
-}
-/** The heading `back` units ago. */
-const headingAgo = (samples: readonly Sample[], i: number, back: number) => {
-  let k = i;
-  while (k > 0 && samples[i].gone - samples[k].gone < back) k--;
-  return samples[k].heading;
-};
-
-export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
+export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   const el = document.createElement("button");
   el.type = "button";
   el.className = "dk";
   el.dataset.keeper = id;
-  el.setAttribute("aria-label", RAID_BOSSES[id].name);
+  el.setAttribute("aria-label", nameOf(id));
   el.innerHTML = `<span class="dk-at"><span class="dk-ground"></span><span class="dk-hop">${viewsMarkup(id)}</span></span>`;
   el.style.width = `${HIT.w}px`;
   el.style.height = `${HIT.h}px`;
   el.style.left = `${-HIT.w / 2}px`;
   const feet = el.querySelector<HTMLElement>(".dk-at")!,
-    hop = el.querySelector<HTMLElement>(".dk-hop")!;
+    hop = el.querySelector<HTMLElement>(".dk-hop")!,
+    ground = feet.querySelector<HTMLElement>(".dk-ground")!;
   feet.style.left = `${HIT.w / 2}px`;
   /** What stays on the floor without it: a flier's shadow, the empty tub. */
   const left = document.createElement("span");
@@ -109,13 +69,6 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
 
   /** Where its tub stands: elsewhere it stays in its bubble. */
   let home: string | undefined;
-  const restingView = (slot: Slot): View => {
-    const { kind } = slot.surface;
-    if (kind === "wall" || kind === "glass") return "wall";
-    if (kind === "inside") return "peek";
-    return home && home !== slot.id ? "bubble" : "rest";
-  };
-
   /** Its button and drawing round its feet, or round its middle on a wall. */
   const stand = (onWall: boolean) => {
     const up = onWall ? 0 : MIDDLE;
@@ -128,7 +81,7 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
   const placed = (x: number, y: number) =>
     `translate(${px(x)}px, ${px(y)}px) scale(${px(sizeAt(y))})`;
   const shadow = (x: number, y: number) =>
-    `translate(${px(x)}px, ${SHADOW_Y}px) scale(${px(1 - (SHADOW_Y - y) / 620)})`;
+    `translate(${px(x)}px, ${AIR_Y}px) scale(${px(1 - (AIR_Y - y) / 620)})`;
   const put = (x: number, y: number) => {
     el.style.transform = placed(x, y);
     if (flies(id)) left.style.transform = shadow(x, y);
@@ -187,17 +140,34 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
 
   /** To a view, looking one way: round by the front when it turns. */
   async function turn(to: View, way: 1 | -1) {
-    // The Twins look every way at once: nothing to turn.
-    if (id === "storm-twins") way = 1;
     if (to === shown && way === dir) return;
     const sided = shown && !flat(shown) && shown !== "flow" && !flat(to);
-    if (way !== dir && sided && to !== "flow" && views.has("front")) {
+    const round = way !== dir && sided && to !== "flow" && views.has("front"),
+      horned = round && hornsOf(shown!).length > 0;
+    if (horned) await horns(shown!, "in");
+    if (round) {
       change("front", way, 130);
-      await wait(150);
+      await wait(horned ? 260 : 150);
     }
     if (id === "gloomshade") melt(shown, to);
     change(to, way);
-    await wait(FADE);
+    await (horned ? horns(to, "out") : wait(FADE));
+  }
+  const hornsOf = (view: View) =>
+    Array.from(
+      viewOf(view).querySelectorAll<HTMLElement>('[data-part$="horns"]'),
+    );
+  /** Behind its head, and they stay in while the view fades; or out again. */
+  async function horns(view: View, way: "in" | "out") {
+    const out = { transform: "none", easing: "ease-in-out" },
+      inside = { transform: "scale(0.35, 0.25)", easing: "ease-in-out" },
+      ms = HORNS + FADE,
+      frames =
+        way === "in"
+          ? [out, { ...inside, offset: HORNS / ms }, inside]
+          : [inside, { ...inside, offset: FADE / ms }, out];
+    for (const el of hornsOf(view)) animate(el, frames, ms);
+    await wait(way === "in" ? HORNS : ms);
   }
   /** Ink runs down into its puddle, and comes up whole out of it. */
   function melt(from: View | null, to: View) {
@@ -263,155 +233,23 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
     put(foot.x, foot.y);
   }
 
-  /** What moves with the way gone: legs, foot, hops, the tail behind. */
-  function gait(stretch: Stretch) {
-    const { way, samples, ms, length } = stretch;
-    const q = (s: string) =>
-      Array.from((shown ? viewOf(shown) : el).querySelectorAll<HTMLElement>(s));
-    const wave = (
-      target: HTMLElement,
-      each: (s: Sample, i: number) => string,
-    ) =>
-      ride(
-        target,
-        samples.map((s, i) => ({ offset: at(s.t), transform: each(s, i) })),
-        ms,
-      );
-    if (way === "walk" || way === "step")
-      for (const strip of q(".dk-strip")) {
-        const { frames, w } = stripFrames(id, strip.dataset.strip!);
-        ride(strip, stepFrames(stretch, STRIDE.walk[id]!, frames, w), ms);
-      }
-    if (way === "climb") {
-      for (const strip of q(".dk-strip")) {
-        const { frames, w } = stripFrames(id, strip.dataset.strip!);
-        ride(strip, stepFrames(stretch, STRIDE.climb, frames, w), ms);
-        ride(
-          strip.parentElement,
-          [
-            { opacity: 0 },
-            { opacity: 1, offset: at(400 / ms) },
-            { opacity: 1, offset: at(1 - 400 / ms) },
-            { opacity: 0 },
-          ],
-          ms,
-        );
-      }
-      for (const [cls, back] of Object.entries(TRAILS))
-        for (const part of q(`.${cls}`))
-          wave(
-            part,
-            (_, i) => `rotate(${px(headingAgo(samples, i, back))}deg)`,
-          );
-    }
-    if (way === "crawl")
-      for (const body of q(".dk-in"))
-        wave(body, (s) => {
-          const k = Math.sin((s.gone / STRIDE.crawl) * Math.PI) ** 2;
-          return `scale(${px(1 + 0.05 * k)}, ${px(1 - 0.025 * k)})`;
-        });
-    if (way === "flow")
-      for (const body of q(".dk-in"))
-        wave(body, (s) => {
-          const speed = Math.sin(Math.PI * at(s.gone / length)) ** 0.5,
-            k = Math.sin((s.gone / 26) * Math.PI) * speed;
-          return `skewX(${px(-9 * speed)}deg) scale(${px(1 + 0.12 * speed + 0.07 * k)}, ${px(1 - 0.05 * k)})`;
-        });
-    if (way === "seep") {
-      const pull = (s: Sample) => {
-        const a = (s.heading * Math.PI) / 180,
-          speed = Math.sin(Math.PI * at(s.gone / length)) ** 0.5;
-        return { x: Math.sin(a) * speed, y: -Math.cos(a) * speed };
-      };
-      // Longer the way it runs; its face comes last. Its drips stay down.
-      for (const stain of q("[data-part=wall-stain]"))
-        wave(stain, (s) => {
-          const p = pull(s),
-            k = Math.sin((s.gone / 22) * Math.PI) * 0.04;
-          return `translate(${px(p.x * 5)}px, ${px(p.y * 5)}px) scale(${px(1 + 0.16 * Math.abs(p.x) - 0.09 * Math.abs(p.y) + k)}, ${px(1 + 0.16 * Math.abs(p.y) - 0.09 * Math.abs(p.x) - k)})`;
-        });
-      for (const late of q(".dk-late"))
-        wave(late, (s) => {
-          const p = pull(s);
-          return `translate(${px(-p.x * 9)}px, ${px(-p.y * 9)}px)`;
-        });
-    }
-    if (way === "bounce") {
-      const hops = Math.max(1, Math.round(length / STRIDE.bounce)),
-        up = (s: Sample) =>
-          Math.abs(Math.sin((s.gone / length) * hops * Math.PI));
-      wave(hop, (s) => `translateY(${px(-24 * up(s))}px)`);
-      for (const body of q(".dk-in"))
-        wave(body, (s) => {
-          const low = (1 - up(s)) ** 3;
-          return `rotate(${px(5 * Math.sin((s.gone / length) * hops * Math.PI))}deg) scale(${px(1 + 0.09 * low)}, ${px(1 - 0.11 * low)})`;
-        });
-      wave(
-        feet.querySelector<HTMLElement>(".dk-ground")!,
-        (s) => `scale(${px(1 - 0.35 * up(s))})`,
-      );
-    }
-    if (way === "fly")
-      for (const body of q(".dk-in"))
-        wave(body, (s) => {
-          const lean = Math.sin(Math.PI * at(s.t)) ** 0.7;
-          return `rotate(${px(7 * lean)}deg)`;
-        });
-    if (way === "scoot")
-      wave(
-        hop,
-        (s) => `rotate(${px(1.6 * Math.sin((s.gone / 11) * Math.PI))}deg)`,
-      );
-  }
-
   /** Along one stretch, in the view that goes that way. */
   async function along(stretch: Stretch) {
     const { samples, ms, way } = stretch,
       last = samples[samples.length - 1],
       free = way === "fly";
-    el.style.zIndex = String(
-      // On the lane its track says who is nearer, not where it turned in.
-      free ? AIR_Z : Math.round(samples[samples.length >> 1].y),
-    );
+    el.style.zIndex = String(depthOf(stretch));
     put(last.x, last.y);
     const frames = (where: (x: number, y: number) => string) =>
-      samples.map((s) => ({ offset: at(s.t), transform: where(s.x, s.y) }));
+      samples.map((s) => ({ offset: within(s.t), transform: where(s.x, s.y) }));
     const move = ride(el, frames(placed), ms)!;
     if (free) ride(left, frames(shadow), ms);
-    gait(stretch);
+    if (shown)
+      playGait({ id, stretch, view: viewOf(shown), hop, ground, ride });
+    else if (way !== "hide")
+      throw new Error(`den keepers: ${id} goes ${way} unseen`);
     await move.finished;
-    if (way === "climb") await straighten(last.heading);
   }
-  /** Head up again, its tail last. */
-  async function straighten(heading: number) {
-    const from = ((((heading % 360) + 540) % 360) - 180) as number;
-    if (Math.abs(from) < 3) return;
-    const ms = 300 + Math.abs(from) * 9;
-    for (const [cls, back] of Object.entries(TRAILS))
-      for (const part of Array.from(
-        viewOf("wall").querySelectorAll<HTMLElement>(`.${cls}`),
-      ))
-        ride(
-          part,
-          [
-            { transform: `rotate(${px(from)}deg)`, easing: "ease-in-out" },
-            {
-              transform: `rotate(${px(from)}deg)`,
-              offset: back / 120,
-              easing: "ease-in-out",
-            },
-            {
-              transform: "rotate(0deg)",
-              offset: 0.72 + back / 120,
-              easing: "linear",
-            },
-            { transform: "rotate(0deg)" },
-          ],
-          ms,
-        );
-    await wait(ms);
-  }
-
   const facing = (s: Stretch): 1 | -1 => {
     const dx = s.samples[s.samples.length - 1].x - s.samples[0].x;
     return Math.abs(dx) < 2 ? dir : dx < 0 ? -1 : 1;
@@ -441,7 +279,7 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
     for (const a of going) a.cancel();
     going = [];
     if (id === "tidewyrm") home = slot.id;
-    const view = restingView(slot);
+    const view = restingView(slot, home);
     stand(flat(view));
     if (view === "peek") peekAt(slot);
     for (const v of views.values()) v.classList.remove("is-on");
@@ -450,8 +288,7 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
     el.dataset.view = view;
     looks(viewOf(view), way);
     viewOf(view).classList.add("is-on");
-    el.classList.toggle("is-on-glass", slot.surface.kind === "glass");
-    el.style.zIndex = String(flies(id) ? AIR_Z : Math.round(slot.y));
+    el.style.zIndex = String(flies(id) ? AIR_Y : Math.round(slot.y));
     put(slot.x, slot.y);
   }
 
@@ -469,7 +306,7 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
           const after = next && next.way !== "mount" ? VIEW_OF[next.way] : null;
           await mount(
             stretch,
-            after ?? restingView(to),
+            after ?? restingView(to, home),
             next ? facing(next) : dir,
           );
         } else if (stretch.way === "hide") {
@@ -481,7 +318,6 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
         } else {
           const view = VIEW_OF[stretch.way]!;
           if (view === "bubble" && shown === "rest") leaveSeat();
-          el.classList.remove("is-on-glass");
           if (!(id === "tidewyrm" && view === "rest"))
             await turn(view, flat(view) ? dir : facing(stretch));
           if (off()) return false;
@@ -490,12 +326,11 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
         if (off()) return false;
       }
       going = [];
-      const view = restingView(to);
+      const view = restingView(to, home);
       if (shown !== view) await turn(view, view === "rest" && home ? 1 : dir);
       if (off()) return false;
       if (id === "tidewyrm" && view === "rest") left.classList.remove("is-on");
-      el.classList.toggle("is-on-glass", to.surface.kind === "glass");
-      el.style.zIndex = String(flies(id) ? AIR_Z : Math.round(to.y));
+      el.style.zIndex = String(flies(id) ? AIR_Y : Math.round(to.y));
       going = [];
       return true;
     } catch (error) {

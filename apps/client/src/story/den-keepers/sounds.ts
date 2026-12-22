@@ -4,7 +4,7 @@
  * sounds/CREDITS.md), well under its level in the comic. Rare: once in one
  * and a half to three minutes on the Lobby, and when it is tapped.
  */
-import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "./who";
 import {
   comicCall,
   COMIC_RECORDINGS,
@@ -12,12 +12,12 @@ import {
   type ComicCue,
 } from "../comic/comic-sounds";
 
-const SOUNDS: Partial<Record<RaidBossId, ComicCue>> = { somnara: "snore" };
+const SOUNDS: Partial<Record<BodyId, ComicCue>> = { somnara: "snore" };
 /** Its level against the comic's. */
 const QUIET = 0.4;
 const APART_MS = { least: 90_000, most: 180_000 };
 
-export type KeeperVoice = (id: RaidBossId) => void;
+export type KeeperVoice = (id: BodyId) => void;
 
 /** Plays a Keeper's sound through the game's effects bus, if it has one. */
 export const keeperVoice =
@@ -28,10 +28,7 @@ export const keeperVoice =
   };
 
 /** Now and then, one heard from whoever `present()` lists. Returns how to stop. */
-export function murmurs(
-  present: () => readonly RaidBossId[],
-  voice: KeeperVoice,
-) {
+export function murmurs(present: () => readonly BodyId[], voice: KeeperVoice) {
   let timer: ReturnType<typeof setTimeout>;
   const next = () => {
     timer = setTimeout(

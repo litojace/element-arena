@@ -9,7 +9,11 @@ const lines: Lines<typeof storykeepers> = {
   "keepers.say.somnara": "唔…有零食吗？…呼噜",
   "keepers.say.prismatail": "别拍啦，亲爱的。好吧，就一张。",
   "keepers.say.emberwing": "够不着我吧！嘿嘿！",
-  "keepers.say.storm-twins": "“嗨！！”“…嗨。”",
+  "keepers.say.fizz": "嗨！！嗨嗨嗨！",
+  "keepers.say.crackle": "……嗨。就这样。",
+  // What a twin says when it was the other that was tapped.
+  "keepers.aside.fizz": "下一个点我！我我我！",
+  "keepers.aside.crackle": "对，去烦 Fizz 吧。",
 
   "keepers.pick.title": "守音兽",
   "keepers.pick.note": "点一下，让它出门或回家",

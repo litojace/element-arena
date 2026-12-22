@@ -5,7 +5,7 @@
  * what is over it, a flier through the air. Crossing a trim is fine;
  * crossing a picture, a clock, a curtain or a neighbour is not.
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { BODIES } from "./bodies";
 import { isBand, overlap, refusal, WALL_FOOT } from "./fits";
 import type { Box, RoomMap, RoomObject, Span, Surface } from "./types";
@@ -51,7 +51,7 @@ function holesOf(room: RoomMap, o: RoomObject): Span[] {
 }
 
 /** How wide a Keeper is on its way up. */
-const breadth = (id: RaidBossId) => {
+const breadth = (id: BodyId) => {
   const { flat, foot } = BODIES[id];
   // Ink runs up as a stream, half as wide as its stain.
   return id === "gloomshade" ? foot.w / 2 : (flat ?? foot).w;
@@ -61,11 +61,7 @@ const breadth = (id: RaidBossId) => {
  * Where, along the wall's foot, this Keeper can start up to `surface` and
  * get there in sight: the stretches its middle may be at. Empty: no way.
  */
-export function waysUp(
-  id: RaidBossId,
-  room: RoomMap,
-  surface: Surface,
-): Span[] {
+export function waysUp(id: BodyId, room: RoomMap, surface: Surface): Span[] {
   const on = room.objects.find((o) => o.id === surface.on),
     [x0, , x1, y1] = surface.box,
     // Behind a curtain it is out of sight from the cloth's hem up.
@@ -100,7 +96,7 @@ export const clearAcross = (
 
 /** Why this Keeper never gets to this surface; null when it can. */
 export function reachRefusal(
-  id: RaidBossId,
+  id: BodyId,
   room: RoomMap,
   surface: Surface,
 ): string | null {

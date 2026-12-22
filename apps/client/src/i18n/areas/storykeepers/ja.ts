@@ -9,7 +9,11 @@ const lines: Lines<typeof storykeepers> = {
   "keepers.say.somnara": "むにゃ…おやつある？…すぴー",
   "keepers.say.prismatail": "撮影はダメよ、ダーリン。…一枚だけね。",
   "keepers.say.emberwing": "とどかないよーだ！ケケッ！",
-  "keepers.say.storm-twins": "「やっほー！！」「…やほ。」",
+  "keepers.say.fizz": "やっほー！！ねえねえ！",
+  "keepers.say.crackle": "…やほ。以上。",
+  // What a twin says when it was the other that was tapped.
+  "keepers.aside.fizz": "つぎこっち！こっちこっち！",
+  "keepers.aside.crackle": "そうそう、Fizzと遊んでて。",
 
   "keepers.pick.title": "キーパー",
   "keepers.pick.note": "タップでおでかけ・ただいまを切りかえ",

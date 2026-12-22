@@ -11,14 +11,14 @@ import { t } from "../../i18n";
 import { reducedMotion } from "../../reduced-motion";
 import { cameraTransform, type DenCamera } from "../../lobby-dens/camera";
 import { scaleWith } from "../../lobby-dens/index";
-import { answer, idOf, liveliness } from "./acts";
+import { answer, idOf, blinking } from "./acts";
 import { createLives } from "./lives";
 import { sheetReady } from "./pictures";
 import type { Sight } from "./sight";
 import { murmurs, type KeeperVoice } from "./sounds";
 import { speechBubble } from "./speech";
 import { measureSight, sameSight } from "./stage-boxes";
-import { stirring } from "./stirs";
+import { bodiesOf, twinOf, type Twin } from "./who";
 
 const FIGHTER_TAPS = ".lobby-fighter-tap, .lobby-member-tap";
 /** Whether a point is in the middle half of a box. */
@@ -28,6 +28,8 @@ const inMiddle = (r: DOMRect, x: number, y: number) =>
 
 /** How long a line stays. */
 const LINE_MS = 2600;
+/** How often a twin has something to say when the other is tapped. */
+const SAYS_TOO = 0.5;
 /** The stage is measured once its camera and fighters stand still. */
 const SETTLES_MS = 780;
 
@@ -70,7 +72,8 @@ export function mountKeepers(
   /** The camera, and what the stage shows of the den with it, once measured. */
   let camera: DenCamera | undefined,
     sight: Sight | undefined,
-    settling: ReturnType<typeof setTimeout> | undefined;
+    settling: ReturnType<typeof setTimeout> | undefined,
+    aside: ReturnType<typeof setTimeout> | undefined;
   let low = false;
   const still = () => low || reducedMotion();
   const speech = speechBubble(box, line);
@@ -79,18 +82,30 @@ export function mountKeepers(
   const lives = createLives(room, { calm: still, unseen });
   const present = () => Array.from(room.querySelectorAll<HTMLElement>(".dk"));
   const stops = [
-    liveliness(present, () => still() || unseen()),
-    stirring(present, () => still() || unseen(), lives.moving),
+    blinking(present, () => still() || unseen()),
     murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
   ];
 
   const tapped = (keeper: HTMLElement) => {
     const id = idOf(keeper);
+    clearTimeout(aside);
     lives.tapped(id, LINE_MS);
     answer(keeper, still(), LINE_MS);
     voice(id);
     talks();
     speech.say(keeper, t(`keepers.say.${id}`), LINE_MS);
+    // Whoever has a twin is talked about, now and then.
+    const twin = twinOf(id);
+    if (twin && Math.random() < SAYS_TOO)
+      aside = setTimeout(() => comments(twin), LINE_MS + 250);
+  };
+  /** The other twin has something to say about that. */
+  const comments = (id: Twin) => {
+    const keeper = present().find((k) => idOf(k) === id);
+    if (!keeper || unseen()) return;
+    lives.tapped(id, LINE_MS);
+    answer(keeper, still(), LINE_MS);
+    speech.say(keeper, t(`keepers.aside.${id}`), LINE_MS);
   };
   room.addEventListener("click", (event) => {
     const keeper = (event.target as Element).closest<HTMLElement>(".dk");
@@ -124,11 +139,12 @@ export function mountKeepers(
       return lives.clear();
     }
     // Whole at once: shown when every sheet it needs is decoded.
-    void Promise.all(keepers.map(sheetReady)).then(
+    const ids = keepers.flatMap(bodiesOf);
+    void Promise.all(ids.map(sheetReady)).then(
       () => {
         if (drawn !== key || !box.isConnected || !sight) return;
         box.dataset.den = den;
-        lives.open({ den, ids: keepers, sight });
+        lives.open({ den, ids, sight });
       },
       (error: unknown) => {
         // Offline: the den stands without them, and the next update asks.
@@ -169,10 +185,14 @@ export function mountKeepers(
       plane.style.transform = cameraTransform(next);
       lookAgain();
     },
-    hush: speech.hush,
+    hush() {
+      clearTimeout(aside);
+      speech.hush();
+    },
     dispose() {
       for (const stop of stops) stop();
       clearTimeout(settling);
+      clearTimeout(aside);
       lives.dispose();
       stage.removeEventListener("click", throughFighter, true);
       speech.hush();

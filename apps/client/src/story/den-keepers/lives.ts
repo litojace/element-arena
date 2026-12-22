@@ -6,23 +6,21 @@
  * good place.
  */
 import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
-import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "./who";
 import { rng } from "../../lobby-dens/kit";
-import { act, answer, light } from "./acts";
+import { act } from "./acts";
 import { createWorld, type Happening, type World } from "./minds/world";
+import type { Doing } from "./minds/whims";
 import type { Leg } from "./moves/paths";
 import { rideOf } from "./moves/ride";
 import { createPuppet, type Puppet } from "./puppet";
 import { ROOMS } from "./rooms";
-import type { AtHand } from "./rooms/slots";
 import type { Sight } from "./sight";
 
 /** Between two looks at the world, ms. */
 const TICK = 400;
-/** How long a face stays that isn't an answer to you. */
-const FACE_MS = 1500;
-/** How long a lantern stays by the shell it lights (habits.ts). */
-const LIT_MS = 3600;
+/** How long a flier stays with a friend it calls on. */
+const HELLO_MS = 2200;
 
 type Met = Extract<Happening, { kind: "meet" }>;
 const failed = (what: string) => (error: unknown) =>
@@ -30,7 +28,7 @@ const failed = (what: string) => (error: unknown) =>
 
 export interface LivesOf {
   den: DenId;
-  ids: readonly RaidBossId[];
+  ids: readonly BodyId[];
   sight: Sight;
 }
 
@@ -47,13 +45,12 @@ export function createLives(
     puppets: Puppet[] = [],
     room = ROOMS.club,
     now = 0;
-  const puppetOf = (id: RaidBossId) => {
+  const puppetOf = (id: BodyId) => {
     const found = puppets.find((p) => p.id === id);
     if (!found) throw new Error(`den keepers: ${id} isn't on the stage`);
     return found;
   };
-  const placeOf = (id: RaidBossId) =>
-    world!.places().find((p) => p.id === id)!.at;
+  const placeOf = (id: BodyId) => world!.places().find((p) => p.id === id)!.at;
 
   /** A machine's screen plays along: slow pulses, never a flash. */
   function lightUp(of: string) {
@@ -79,20 +76,19 @@ export function createLives(
       .finally(() => light.remove());
   }
 
-  async function uses(id: RaidBossId, { of, x, offer }: AtHand) {
+  async function does({ id, does, x, with: of }: Doing) {
     const puppet = puppetOf(id);
-    await puppet.face(x, placeOf(id).x);
+    if (x !== undefined) await puppet.face(x, placeOf(id).x);
     if (when.calm()) return;
-    act(puppet.el);
-    if (offer === "electric" || offer === "noise") lightUp(of);
+    act(puppet.el, does);
+    if (of) lightUp(of);
   }
   /** Whoever flies goes up to the other first, and back when it is over. */
-  async function meets({ meeting, call }: Met, mine: World) {
-    const { first, second, scatters, lights } = meeting,
-      a = puppetOf(first),
+  async function meets({ first, second, does, stays, call }: Met, mine: World) {
+    const a = puppetOf(first),
       b = puppetOf(second),
       caller = call && puppetOf(call.id),
-      whereIs = (id: RaidBossId) =>
+      whereIs = (id: BodyId) =>
         id === call?.id ? call.there.to[0] : placeOf(id).x;
     const goes = async (leg: Leg) =>
       (await caller!.travel(rideOf(call!.id, [leg]), placeOf(call!.id))) &&
@@ -102,17 +98,15 @@ export function createLives(
       a.face(whereIs(second), whereIs(first)),
       b.face(whereIs(first), whereIs(second)),
     ]);
-    act(a.el);
-    if (scatters) answer(b.el, false, FACE_MS);
-    else act(b.el);
-    if (lights) light(b.el);
+    if (call?.id !== second) act(a.el, does[0]);
+    if (call?.id !== first) act(b.el, does[1]);
     if (!call) return;
-    if (!(await caller!.stays(lights ? LIT_MS : FACE_MS))) return;
+    if (!(await caller!.stays(stays ?? HELLO_MS))) return;
     if (await goes(call.back)) mine.arrived(call.id, now);
   }
 
   function happens(h: Happening, mine: World) {
-    if (h.kind === "do") void uses(h.id, h.what);
+    if (h.kind === "act") does(h).catch(failed(`${h.id} ${h.does}`));
     else if (h.kind === "meet") meets(h, mine).catch(failed("a meeting"));
     else if (h.kind === "look") void puppetOf(h.id).face(h.x, placeOf(h.id).x);
     else
@@ -120,8 +114,8 @@ export function createLives(
         .travel(rideOf(h.id, h.legs), h.to)
         .then((there) => {
           if (!there || world !== mine) return;
-          const does = mine.arrived(h.id, now);
-          if (does) happens(does, mine);
+          const next = mine.arrived(h.id, now);
+          if (next) happens(next, mine);
         })
         .catch(failed(`${h.id}'s trip to ${h.to.id}`));
   }
@@ -169,12 +163,12 @@ export function createLives(
     /** Someone new to look at, at `x`. */
     noticed(x: number) {
       if (!world || when.calm()) return;
-      for (const h of world.noticed(x)) happens(h, world);
+      for (const h of world.noticed(x, now)) happens(h, world);
     },
     /** Tapped: it stops on its way for as long as it talks. */
-    tapped(id: RaidBossId, ms: number) {
+    tapped(id: BodyId, ms: number) {
       const p = puppetOf(id);
-      if (!when.calm()) world!.tapped(id, now);
+      if (!when.calm()) world!.tapped(id, now, ms);
       p.hold("talks");
       setTimeout(() => p.release("talks"), ms);
     },

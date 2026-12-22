@@ -3,7 +3,7 @@
  * (docs/den-keepers.md, "The room map"). Pure: the maps' own test and the
  * places a Keeper may choose both ask here.
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { BODIES } from "./bodies";
 import type { Box, RoomMap, RoomObject, Span, Surface } from "./types";
 
@@ -52,7 +52,7 @@ const onWall = (s: Surface) => s.kind === "wall" || s.kind === "glass";
  * What it covers in the picture with its feet at (x, y); on a wall, with
  * its middle there.
  */
-export function bodyBox(id: RaidBossId, s: Surface, x: number, y: number): Box {
+export function bodyBox(id: BodyId, s: Surface, x: number, y: number): Box {
   const { w, h, flat } = BODIES[id];
   return onWall(s) && flat
     ? [x - flat.w / 2, y - flat.h / 2, x + flat.w / 2, y + flat.h / 2]
@@ -60,11 +60,7 @@ export function bodyBox(id: RaidBossId, s: Surface, x: number, y: number): Box {
 }
 
 /** Why this Keeper can't be on this surface; null when it can. */
-export function refusal(
-  id: RaidBossId,
-  room: RoomMap,
-  s: Surface,
-): string | null {
+export function refusal(id: BodyId, room: RoomMap, s: Surface): string | null {
   const body = BODIES[id];
   if (!body.on.includes(s.kind)) return `not by nature (${s.kind})`;
   const [x0, y0, x1, y1] = s.box;
@@ -95,7 +91,7 @@ export function refusal(
  * and that nothing on the wall or hanging before it is lain across.
  */
 export function restRefusal(
-  id: RaidBossId,
+  id: BodyId,
   room: RoomMap,
   surface: Surface,
   x: number,

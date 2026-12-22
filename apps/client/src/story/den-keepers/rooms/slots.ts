@@ -4,7 +4,7 @@
  * in sight, and what is within reach from it. Worked out once a room from
  * its map; which of them the stage shows free is sight.ts's.
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { bodyBox, restRefusal } from "./fits";
 import { reachRefusal } from "./reach";
 import type { Box, Offer, RoomMap, Span, Surface } from "./types";
@@ -28,12 +28,22 @@ export interface Slot {
   has: readonly AtHand[];
 }
 
-/** Where on the lane one rests: walkers pass behind and in front (moves/paths.ts). */
-export const REST_Y = 484;
+/** Where on the lane one rests: whoever walks passes behind (moves/paths.ts). */
+export const REST_Y = 488;
 /** Between two places tried on a surface. */
 const STEP = { x: 20, y: 18 };
 /** Between a body and a thing it can still reach. */
 const REACH = 46;
+
+/** How a Keeper at rest looks: whole, flat on a wall, past a curtain, in its bubble. */
+export type RestingView = "rest" | "wall" | "peek" | "bubble";
+/** `home`: the place its tub stands at, if it has one. */
+export function restingView(slot: Slot, home?: string): RestingView {
+  const { kind } = slot.surface;
+  if (kind === "wall" || kind === "glass") return "wall";
+  if (kind === "inside") return "peek";
+  return home && home !== slot.id ? "bubble" : "rest";
+}
 
 const range = (a: number, b: number, step: number) =>
   a > b
@@ -51,7 +61,7 @@ const longest = (spans: readonly Span[]) =>
   spans.reduce((best, s) => (s[1] - s[0] > best[1] - best[0] ? s : best));
 
 /** The points of a surface worth trying, for a body this wide and tall. */
-function points(id: RaidBossId, s: Surface): [number, number][] {
+function points(id: BodyId, s: Surface): [number, number][] {
   const [x0, y0, x1, y1] = s.box;
   if (s.kind === "floor") {
     const [a, b] = longest(s.free ?? [[x0, x1]]);
@@ -108,7 +118,7 @@ function peeks(room: RoomMap, s: Surface): [number, number][] {
 }
 
 /** Every place in `room` this Keeper could rest at. */
-export function slotsOf(id: RaidBossId, room: RoomMap): Slot[] {
+export function slotsOf(id: BodyId, room: RoomMap): Slot[] {
   return room.surfaces
     .filter((s) => (s.kind === "floor" ? s.id === "lane" : true))
     .filter((s) => reachRefusal(id, room, s) === null)

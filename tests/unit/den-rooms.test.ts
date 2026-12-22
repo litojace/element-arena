@@ -2,7 +2,6 @@
 // with themselves, and nobody rests on a line in the picture.
 import { describe, expect, it } from "vitest";
 import { DEN_IDS } from "../../packages/shared/src/lobby-dens";
-import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import {
   floorDepth,
@@ -16,6 +15,7 @@ import type {
   RoomMap,
   Surface,
 } from "../../apps/client/src/story/den-keepers/rooms/types";
+import { BODY_IDS } from "./helpers/den-lives";
 
 const surface = (room: RoomMap, id: string) => {
   const s = room.surfaces.find((s) => s.id === id);
@@ -74,9 +74,9 @@ describe.each(DEN_IDS)("the %s map", (den) => {
   });
 
   it("has a floor for all who walk, and air for all who fly", () => {
-    const homes = (id: (typeof DEN_KEEPER_IDS)[number]) =>
+    const homes = (id: (typeof BODY_IDS)[number]) =>
       room.surfaces.filter((s) => refusal(id, room, s) === null).length;
-    for (const id of DEN_KEEPER_IDS) expect(homes(id), id).toBeGreaterThan(0);
+    for (const id of BODY_IDS) expect(homes(id), id).toBeGreaterThan(0);
   });
 });
 
@@ -124,9 +124,9 @@ describe("nobody rests on a line in the picture", () => {
     expect(heightOf(ROOMS.cabin, surface(ROOMS.cabin, "hearth-top"))).toBe(19);
     expect(heightOf(ROOMS.roof, surface(ROOMS.roof, "cap"))).toBe(57);
   });
-  it("keeps weight off paper", () => {
+  it("lets only ink up a paper wall", () => {
     const paper = surface(ROOMS.dojo, "paper");
-    expect(refusal("prismatail", ROOMS.dojo, paper)).toMatch(/paper/);
+    expect(refusal("prismatail", ROOMS.dojo, paper)).not.toBeNull();
     expect(refusal("gloomshade", ROOMS.dojo, paper)).toBeNull();
   });
   it("finds a full top full", () => {

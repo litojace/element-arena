@@ -4,7 +4,7 @@
  * foot, from its painted sheet: `w` and `h` as painted, `d` the depth of
  * what it stands on.
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import type { SurfaceKind } from "./types";
 
 export interface KeeperBody {
@@ -23,7 +23,7 @@ export interface KeeperBody {
 
 const ANY_HEIGHT = Infinity;
 
-export const BODIES: Record<RaidBossId, KeeperBody> = {
+export const BODIES: Record<BodyId, KeeperBody> = {
   // Heavy, on four hooves: the floor and deep low tops.
   grumblecrag: {
     foot: { w: 76, d: 50 },
@@ -57,14 +57,13 @@ export const BODIES: Record<RaidBossId, KeeperBody> = {
     on: ["floor", "top"],
     climbs: 90,
   },
-  // A snail: its whole foot on whatever it is on.
+  // A snail on its foot, on the floor and nowhere else (owner, 22 Dec).
   prismatail: {
     foot: { w: 80, d: 36 },
-    w: 95,
-    h: 95,
-    flat: { w: 59, h: 114 },
-    on: ["floor", "top", "wall", "glass"],
-    climbs: ANY_HEIGHT,
+    w: 104,
+    h: 97,
+    on: ["floor"],
+    climbs: 0,
   },
   // Its ribbon streams out behind it, whichever way it looks.
   emberwing: {
@@ -74,10 +73,18 @@ export const BODIES: Record<RaidBossId, KeeperBody> = {
     on: ["air"],
     climbs: ANY_HEIGHT,
   },
-  "storm-twins": {
-    foot: { w: 112, d: 50 },
-    w: 112,
-    h: 94,
+  // Each a little wider than it is drawn, so a finger finds the one it means.
+  fizz: {
+    foot: { w: 60, d: 50 },
+    w: 76,
+    h: 81,
+    on: ["air"],
+    climbs: ANY_HEIGHT,
+  },
+  crackle: {
+    foot: { w: 60, d: 50 },
+    w: 76,
+    h: 81,
     on: ["air"],
     climbs: ANY_HEIGHT,
   },

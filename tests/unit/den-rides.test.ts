@@ -1,7 +1,6 @@
 // How the small Keepers travel (docs/den-keepers.md, "How they get about"):
 // every trip of ten minutes' lives, looked at step by step.
 import { describe, expect, it } from "vitest";
-import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { SPEED } from "../../apps/client/src/story/den-keepers/moves/gaits";
 import {
   pathTo,
@@ -11,18 +10,17 @@ import {
   rideOf,
   type Stretch,
 } from "../../apps/client/src/story/den-keepers/moves/ride";
-import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import { slotsOf } from "../../apps/client/src/story/den-keepers/rooms/slots";
+import { BODY_IDS, room } from "./helpers/den-lives";
 
-const room = ROOMS.club;
 /** From each fifth place to a few others, and one stroll out and back. */
-const trips = DEN_KEEPER_IDS.flatMap((id) => {
+const trips = BODY_IDS.flatMap((id) => {
   const slots = slotsOf(id, room).filter((_, i) => i % 5 === 0);
   return slots.flatMap((from, i) =>
     [slots[(i * 7 + 3) % slots.length], slots[(i * 11 + 5) % slots.length]]
       .filter((to) => to !== from)
       .map((to) => {
-        const out = pathTo({ id, room, from, to, track: "back" }),
+        const out = pathTo({ id, room, from, to }),
           back = [...out]
             .reverse()
             .map((l): Leg => ({ ...l, from: l.to, to: l.from }));
@@ -38,8 +36,8 @@ const trips = DEN_KEEPER_IDS.flatMap((id) => {
 const ends = (s: Stretch) => [s.samples[0], s.samples.at(-1)!] as const;
 
 describe("every trip in the Clubhouse", () => {
-  it("has trips of all seven to look at", () => {
-    expect(new Set(trips.map((t) => t.id)).size).toBe(7);
+  it("has trips of all eight to look at", () => {
+    expect(new Set(trips.map((t) => t.id)).size).toBe(8);
   });
   it("goes on from where it was, never faster than its pace", () => {
     for (const { id, name, thereAndBack } of trips)
@@ -75,8 +73,7 @@ describe("every trip in the Clubhouse", () => {
   it("looks where it goes: it stops to turn, and never walks backwards", () => {
     for (const { name, thereAndBack } of trips)
       for (const s of thereAndBack) {
-        if (s.way === "climb" || s.way === "seep" || s.way === "mount")
-          continue;
+        if (s.way === "seep" || s.way === "mount") continue;
         const steps = s.samples
           .slice(1)
           .map((b, k) => b.x - s.samples[k].x)
@@ -84,13 +81,5 @@ describe("every trip in the Clubhouse", () => {
           .map(Math.sign);
         expect(new Set(steps).size, `${name}, ${s.way}`).toBeLessThan(2);
       }
-  });
-  it("bends a snail round, never turns it like a compass", () => {
-    for (const { name, ride } of trips.filter((t) => t.id === "prismatail"))
-      for (const s of ride.filter((s) => s.way === "climb"))
-        s.samples.slice(1).forEach((b, k) => {
-          const turned = Math.abs(b.heading - s.samples[k].heading);
-          expect(turned, `${name} at ${b.x},${b.y}`).toBeLessThan(35);
-        });
   });
 });

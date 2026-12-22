@@ -110,6 +110,10 @@ export const openAir = ({ view, controls, berth }: Sight, box: Box) => {
   );
 };
 
+/** Room to be at `box` for a moment, in the middle of something. */
+export const roomFor = ({ view, controls }: Sight, box: Box) =>
+  covered(box, view) > 1 - 1e-6 && !controls.some((c) => covered(box, c) > 0);
+
 /** With no more than this behind a fighter it is well seen. */
 export const WELL_SEEN = 0.2;
 export const badlySeen = (sight: Sight, box: Box) =>

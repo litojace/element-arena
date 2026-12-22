@@ -4,47 +4,53 @@
  * show it standing still (`keeperStill`).
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
-import { HABITS, type KeeperLoop } from "./habits";
-import { partMarkup } from "./pictures";
+import { HABITS } from "./habits";
+import type { KeeperHabit } from "./habits/kit";
+import { originOf, partMarkup } from "./pictures";
+import { bodiesOf, type BodyId } from "./who";
 
-/** The seats a Keeper brings itself: Tidelotl's tub, Snoozaku's cloud. */
-const OWN_SEAT = ["back", "front", "paw"];
+/** What waits unseen over it: closed eyes, other faces, a light. */
+const waits = ({ blinks, tap, acts }: KeeperHabit, name: string) =>
+  blinks.includes(name) ||
+  tap.face.includes(name) ||
+  Object.values(acts).some(
+    ({ face, moves }) =>
+      face?.parts.includes(name) ||
+      moves.some((m) => m.parts.includes(name) && m.frames[0].opacity === 0),
+  );
 
-/**
- * `floats`: it keeps bobbing by itself, else it settles and only breathes;
- * `bare`: without the seat it brings.
- */
-export function figureMarkup(
-  id: RaidBossId,
-  { floats, bare }: { floats?: boolean; bare?: boolean } = {},
-) {
-  const habit = HABITS[id];
-  const settled = (loop?: KeeperLoop) =>
-    loop === "float" && !floats ? "breathe" : loop;
+/** One body at rest. A loop has a box of its own, so no act fights it. */
+export function figureMarkup(id: BodyId) {
+  const habit: KeeperHabit = HABITS[id];
   const part = (name: string) => {
-    const loop = habit.loops?.[name];
-    const face =
-      habit.blinks.includes(name) ||
-      habit.faces.includes(name) ||
-      habit.lit?.some((act) => act.parts.includes(name));
-    return partMarkup(
-      id,
-      name,
-      `${loop ? `dk-${loop}` : ""}${face ? " dk-face" : ""}`,
-      habit.pivots?.[name],
-    );
+    const loop = habit.loops?.[name],
+      pivot = habit.pivots?.[name],
+      markup = partMarkup(id, name, waits(habit, name) ? "dk-face" : "", pivot);
+    return loop
+      ? `<span class="dk-group dk-${loop}" style="transform-origin:${originOf(id, name, pivot)}">${markup}</span>`
+      : markup;
   };
   return habit.groups
     .map(
-      (g, i) =>
-        `<span class="dk-group${g.loop ? ` dk-${settled(g.loop)}` : ""}" style="--i:${i}">${g.parts
-          .filter((name) => !bare || !OWN_SEAT.includes(name))
-          .map(part)
-          .join("")}</span>`,
+      ({ parts, loop }) =>
+        `<span class="dk-group${loop ? ` dk-${loop}` : ""}">${parts.map(part).join("")}</span>`,
     )
     .join("");
 }
 
+/** Where each stands when a Keeper is more than one, units. */
+const SIDE_BY_SIDE: Partial<Record<BodyId, string>> = {
+  crackle: "translate(27px, -13px)",
+  fizz: "translate(-27px, 0)",
+};
 /** Still, in a small box of its own (den-keepers.css .dk-still). */
 export const keeperStill = (id: RaidBossId) =>
-  `<span class="dk-still" data-still="${id}" aria-hidden="true"><span class="dk-feet">${figureMarkup(id)}</span></span>`;
+  `<span class="dk-still" data-still="${id}" aria-hidden="true"><span class="dk-feet">${[
+    ...bodiesOf(id),
+  ]
+    .reverse()
+    .map(
+      (body) =>
+        `<span class="dk-group"${SIDE_BY_SIDE[body] ? ` style="transform:${SIDE_BY_SIDE[body]}"` : ""}>${figureMarkup(body)}</span>`,
+    )
+    .join("")}</span></span>`;

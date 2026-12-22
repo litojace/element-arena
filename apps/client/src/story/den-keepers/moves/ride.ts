@@ -1,11 +1,10 @@
 /**
  * A trip's legs as movement (docs/den-keepers.md, "How they get about"):
  * where its body is, which way it faces and how far it has gone, moment by
- * moment. It starts and stops gently, a climber bends round its corners
- * instead of turning like a compass, and steps keep time with the way gone,
+ * moment. It starts and stops gently, and steps keep time with the way gone,
  * so no foot slides. Pure numbers; ../puppet.ts plays them.
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { SPEED, type Way } from "./gaits";
 import type { Leg, Point } from "./paths";
 
@@ -29,10 +28,8 @@ export interface Stretch {
 
 /** It takes this far to be at full speed, and to stop. */
 const RAMP = 24;
-/** A climber's tightest bend. */
-const BEND = 24;
 /** Between two samples, units. */
-const STEP: Partial<Record<Way, number>> = { climb: 5, bounce: 6 };
+const STEP: Partial<Record<Way, number>> = { bounce: 6 };
 const DEG = 180 / Math.PI;
 
 const far = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -57,38 +54,6 @@ function straight(points: readonly Point[], step: number): Trace {
         heading,
       });
   });
-  return trace;
-}
-
-/** Along the points in bends no tighter than BEND, from `heading` on. */
-function bending(
-  points: readonly Point[],
-  step: number,
-  heading: number,
-): Trace {
-  const end = points[points.length - 1];
-  let at = points[0],
-    next = 1;
-  const trace: Trace = [{ at, heading }];
-  // Longer than any wall: a bend that never closes stops at its end point.
-  for (let i = 0; i < 400 && far(at, end) > step; i++) {
-    while (next < points.length - 1 && far(at, points[next]) < BEND) next++;
-    const off = turnTo(heading, headingOf(at, points[next])),
-      most = (step / BEND) * DEG;
-    // The last steps go straight in: nothing left to bend for.
-    heading +=
-      far(at, end) < BEND ? off * 0.5 : Math.max(-most, Math.min(most, off));
-    const a = heading / DEG,
-      towards = far(at, end) < BEND && Math.abs(off) > 60;
-    at = towards
-      ? [
-          at[0] + ((end[0] - at[0]) * step) / far(at, end),
-          at[1] + ((end[1] - at[1]) * step) / far(at, end),
-        ]
-      : [at[0] + Math.sin(a) * step, at[1] - Math.cos(a) * step];
-    trace.push({ at, heading });
-  }
-  trace.push({ at: end, heading });
   return trace;
 }
 
@@ -134,15 +99,15 @@ function stretchOf(way: Way, trace: Trace, speed: number): Stretch {
   };
 }
 
-/** Whoever looks where it goes stops to turn; on a wall it bends round. */
+/** Whoever looks where it goes stops to turn; a stain has no way it looks. */
 const turnsBack = (way: Way, points: readonly Point[], to: Point) => {
-  if (way === "climb" || way === "seep") return false;
+  if (way === "seep") return false;
   const [a, b] = points.slice(-2);
   return (b[0] - a[0]) * (to[0] - b[0]) < 0;
 };
 
-/** The whole trip; a climber heads up when it is at rest. */
-export function rideOf(id: RaidBossId, legs: readonly Leg[]): Stretch[] {
+/** The whole trip. */
+export function rideOf(id: BodyId, legs: readonly Leg[]): Stretch[] {
   const runs: { way: Way; ms: number; points: Point[]; bow?: number }[] = [];
   for (const { way, from, to, ms, bow } of legs) {
     const last = runs[runs.length - 1];
@@ -161,11 +126,12 @@ export function rideOf(id: RaidBossId, legs: readonly Leg[]): Stretch[] {
       return { way, ms, length, samples };
     }
     const trace =
-      way === "climb"
-        ? bending(points, step, 0)
-        : way === "fly" && points.length === 2
-          ? arc(points[0], points[1], step, bow)
-          : straight(points, step);
+      way === "fly" && points.length === 2
+        ? arc(points[0], points[1], step, bow)
+        : straight(points, step);
     return stretchOf(way, trace, SPEED[id][way]!);
   });
 }
+/** How long a trip takes, ms. */
+export const rideMs = (id: BodyId, legs: readonly Leg[]) =>
+  rideOf(id, legs).reduce((sum, s) => sum + s.ms, 0);

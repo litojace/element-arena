@@ -7,7 +7,7 @@
  */
 import type { PaintedPart } from "../parts";
 import { KEEPER_SIZE } from "../size";
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { LOOKS } from "./looks";
 import type { KeeperPart } from "./looks";
 import { GOING } from "./going";
@@ -126,5 +126,5 @@ function sheetOf(id: string, parts: readonly KeeperPart[]): PaintedSheet {
 /** One sheet a Keeper: at rest (looks.ts), and everything it goes about in. */
 export const paintKeepers = (): PaintedSheet[] =>
   Object.entries(LOOKS).map(([id, look]) =>
-    sheetOf(id, [...look(), ...GOING[id as RaidBossId]()]),
+    sheetOf(id, [...look(), ...GOING[id as BodyId]()]),
   );

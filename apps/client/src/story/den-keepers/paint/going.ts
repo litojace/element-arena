@@ -5,7 +5,7 @@
  *
  * Never loaded by the game (tests/unit/den-keepers.test.ts).
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import type { CragmuffPose } from "../../../boss-cragmuff";
 import type { InkPose } from "../../../boss-inkpurr";
 import type { LumiPose } from "../../../boss-lumiwick";
@@ -15,7 +15,8 @@ import type { LotlPose } from "../../../boss-tidelotl";
 import type { TwinPose } from "../../../boss-vector-twins";
 import type { Ctx } from "../../../lobby-dens/paint-kit";
 import { but, only, partsOf, type KeeperPart } from "./looks";
-import { inkOnWall, snailOnWall } from "./on-wall";
+import { inkOnWall } from "./on-wall";
+import { RIPPLE, rippleOn } from "./ripple";
 import { bubbleBack, bubbleFront } from "./seats";
 import { drawPieces, RIGS, type KeeperRig } from "./rigs";
 
@@ -166,13 +167,21 @@ const inkpurr = () => [
   ...inkOnWall(),
 ];
 
+/** Side on, as in its raid: its horns apart, for it turns with them in. */
 const prismell = () => {
   const snail = (facing: number) =>
     partsOf<PrismellPose>(RIGS.prismell, { k: 0.62, facing }, {});
+  const whole = but("glint*", "ant*"),
+    gliding = snail(2)("crawl", whole);
   return [
-    snail(0)("turning", but("glint*")),
-    snail(2)("crawl", but("glint*")),
-    ...snailOnWall(),
+    snail(0)("turning", whole),
+    gliding,
+    snail(2)("crawl-horns", only("ant*")),
+    {
+      name: "crawl-ripple",
+      paint: rippleOn(gliding.paint),
+      frames: RIPPLE.frames,
+    },
   ];
 };
 
@@ -183,25 +192,21 @@ const lumiwick = () => [
     { h: 118 },
   )("turning", but("halo")),
 ];
-const twins = () => {
-  const twin = (rig: "fizz" | "crackle", x: number, y: number) =>
-    partsOf<TwinPose>(
-      RIGS[rig],
-      { x, y, k: 0.56, facing: 0 },
-      {},
-    )("turning", but("aura"));
-  const pair = [twin("crackle", 29, -14), twin("fizz", -29, 0)];
-  return [
-    { name: "turning", paint: (c: Ctx) => pair.forEach((p) => p.paint(c)) },
-  ];
-};
+const twin = (rig: "fizz" | "crackle") => () => [
+  partsOf<TwinPose>(
+    RIGS[rig],
+    { k: 0.56, facing: 0 },
+    {},
+  )("turning", but("aura")),
+];
 
-export const GOING: Record<RaidBossId, () => KeeperPart[]> = {
+export const GOING: Record<BodyId, () => KeeperPart[]> = {
   grumblecrag: cragmuff,
   tidewyrm: tidelotl,
   gloomshade: inkpurr,
   somnara: snoozaku,
   prismatail: prismell,
   emberwing: lumiwick,
-  "storm-twins": twins,
+  fizz: twin("fizz"),
+  crackle: twin("crackle"),
 };

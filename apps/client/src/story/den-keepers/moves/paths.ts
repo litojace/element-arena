@@ -1,15 +1,16 @@
 /**
  * The way from one place to another (docs/den-keepers.md, "Reach"), as legs
- * a player can follow with their eyes: along the lane behind or in front of
- * whoever rests on it, up a wall where nothing hangs, never through
+ * a player can follow with their eyes: along the lane behind whoever rests
+ * on it, up a wall where nothing hangs, never through
  * anything and never from nowhere. Pure numbers.
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { BODIES } from "../rooms/bodies";
 import { WALL_FOOT } from "../rooms/fits";
 import { clearAcross, waysUp } from "../rooms/reach";
 import type { Slot } from "../rooms/slots";
 import type { RoomMap, Span } from "../rooms/types";
+import { TRACK_Y } from "./depth";
 import { ALONG, SPEED, UP, type Way } from "./gaits";
 
 export type Point = readonly [x: number, y: number];
@@ -21,10 +22,6 @@ export interface Leg {
   /** A flight's arc: 1 over the line, less than 0 under it (ride.ts). */
   bow?: number;
 }
-
-/** The lane's two tracks: behind those who rest (slots.ts REST_Y), and before them. */
-export const TRACKS = { back: 467, front: 499 } as const;
-export type Track = keyof typeof TRACKS;
 
 /** How much larger a body is drawn at the lane's front than at the wall. */
 const NEARER = 0.1;
@@ -45,18 +42,18 @@ const far = ([xa, ya]: Point, [xb, yb]: Point) => Math.hypot(xb - xa, yb - ya);
 /** Onto a wall, or off it: long enough to see it turn. */
 const MOUNT_MS = 480;
 
-export function legOf(id: RaidBossId, way: Way, from: Point, to: Point): Leg {
+export function legOf(id: BodyId, way: Way, from: Point, to: Point): Leg {
   if (way === "mount") return { way, from, to, ms: MOUNT_MS };
   const speed = SPEED[id][way];
   if (!speed) throw new Error(`den keepers: ${id} doesn't ${way}`);
   return { way, from, to, ms: Math.round((far(from, to) / speed) * 1000) };
 }
 
-/** Along the lane: out to a track, along it, and in to the place. */
-function lanePoints(from: Point, to: Point, track: Track): Point[] {
+/** Along the lane: back to its track, along it, and out to the place. */
+function lanePoints(from: Point, to: Point): Point[] {
   const dx = to[0] - from[0],
     way = Math.sign(dx),
-    y = TRACKS[track];
+    y = TRACK_Y;
   if (Math.abs(dx) < 90) return [from, to];
   const turn = 40;
   return [from, [from[0] + way * turn, y], [to[0] - way * turn, y], to];
@@ -66,7 +63,7 @@ const onFloor = (s: Slot) => s.surface.kind === "floor";
 const inAir = (s: Slot) => s.surface.kind === "air";
 
 /** Where on the wall it comes up to a slot, and the foot of that way. */
-function wayUp(id: RaidBossId, room: RoomMap, slot: Slot) {
+function wayUp(id: BodyId, room: RoomMap, slot: Slot) {
   const ways = waysUp(id, room, slot.surface);
   if (!ways.length)
     throw new Error(`den keepers: ${id} has no way to ${slot.id}`);
@@ -87,7 +84,7 @@ function wayUp(id: RaidBossId, room: RoomMap, slot: Slot) {
 /** The points a trip goes through, each with the way it is come to. */
 type Stop = readonly [way: Way, at: Point];
 
-function upTo(id: RaidBossId, room: RoomMap, slot: Slot): Stop[] {
+function upTo(id: BodyId, room: RoomMap, slot: Slot): Stop[] {
   const way = UP[id]!,
     { foot, at } = wayUp(id, room, slot);
   if (slot.surface.kind === "inside") {
@@ -110,7 +107,7 @@ function upTo(id: RaidBossId, room: RoomMap, slot: Slot): Stop[] {
   ];
 }
 /** The same way, back down to the lane. */
-function downFrom(id: RaidBossId, room: RoomMap, slot: Slot): Stop[] {
+function downFrom(id: BodyId, room: RoomMap, slot: Slot): Stop[] {
   const up = upTo(id, room, slot).reverse(),
     { floor } = wayUp(id, room, slot);
   return up.map(([way], i): Stop => [way, up[i + 1]?.[1] ?? floor]);
@@ -118,7 +115,7 @@ function downFrom(id: RaidBossId, room: RoomMap, slot: Slot): Stop[] {
 
 /** From one wall to another without going down to the floor, if it is bare. */
 function overPanels(
-  id: RaidBossId,
+  id: BodyId,
   room: RoomMap,
   from: Slot,
   to: Slot,
@@ -143,12 +140,10 @@ function overPanels(
 }
 
 export interface TripAsked {
-  id: RaidBossId;
+  id: BodyId;
   room: RoomMap;
   from: Slot;
   to: Slot;
-  /** The lane track nobody else is on. */
-  track: Track;
   /** The tub itself moves, not its bather's bubble. */
   scoots?: boolean;
   /** Which arc a flier takes. */
@@ -156,15 +151,7 @@ export interface TripAsked {
 }
 
 /** The legs of a trip; two in one way and one line become one. */
-export function pathTo({
-  id,
-  room,
-  from,
-  to,
-  track,
-  scoots,
-  bow,
-}: TripAsked): Leg[] {
+export function pathTo({ id, room, from, to, scoots, bow }: TripAsked): Leg[] {
   const start: Point = [from.x, from.y],
     end: Point = [to.x, to.y],
     along: Way = scoots ? "scoot" : ALONG[id];
@@ -198,7 +185,7 @@ export function pathTo({
           : UP[id]
             ? wayUp(id, room, s).floor
             : [s.x, WALL_FOOT + 20];
-      const lane = lanePoints(footOf(from), footOf(to), track).map(
+      const lane = lanePoints(footOf(from), footOf(to)).map(
         (p) => [along, p] as Stop,
       );
       stops = [...down, ...lane, ...up];
@@ -208,7 +195,10 @@ export function pathTo({
   let at = start;
   for (const [way, point] of stops) {
     if (far(at, point) > 1)
-      legs.push({ ...legOf(id, way, at, point), ...(way === "fly" && { bow }) });
+      legs.push({
+        ...legOf(id, way, at, point),
+        ...(way === "fly" && { bow }),
+      });
     at = point;
   }
   return legs;

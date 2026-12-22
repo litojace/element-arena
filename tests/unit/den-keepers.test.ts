@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { partyStateSchema } from "../../packages/shared/src/accounts";
 import {
   DEN_KEEPER_IDS,
@@ -14,20 +14,19 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
   HABITS,
   momentsOf,
+  WHOLE,
 } from "../../apps/client/src/story/den-keepers/habits";
 import { SHEETS } from "../../apps/client/src/story/den-keepers/painted/sheets";
 import { bubbleSpot } from "../../apps/client/src/story/den-keepers/bubble-spot";
-import {
-  STIR_AT_ONCE,
-  stirring,
-} from "../../apps/client/src/story/den-keepers/stirs";
 import { viewsMarkup } from "../../apps/client/src/story/den-keepers/views";
+import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 import { bringsKeeper } from "../../apps/client/src/story/story-result-events";
 import {
   KEEPERS_DIR,
   PAINTED_DIR,
   inputsHash,
 } from "../../scripts/keeper-paint/inputs.mjs";
+import { BODY_IDS } from "./helpers/den-lives";
 
 // The small Keepers in the Lobby's den (docs/den-keepers.md).
 describe("who lives in a den", () => {
@@ -146,46 +145,6 @@ describe("who is in the den", () => {
   });
 });
 
-describe("who stirs", () => {
-  afterEach(() => vi.useRealTimers());
-
-  it("is two at a time, each in its turn, and none while resting", async () => {
-    vi.useFakeTimers();
-    const now = new Set<string>(),
-      had = new Set<string>();
-    let most = 0,
-      resting = false;
-    const den = DEN_KEEPER_IDS.map((id) => ({
-      classList: {
-        contains: () => now.has(id),
-        remove: () => now.delete(id),
-        add: () => {
-          now.add(id);
-          had.add(id);
-          most = Math.max(most, now.size);
-        },
-      },
-      // A turn: 5 s of its loops.
-      getAnimations: () => [
-        { finished: new Promise((done) => setTimeout(done, 5000)) },
-      ],
-    })) as unknown as HTMLElement[];
-    const stop = stirring(
-      () => den,
-      () => resting,
-    );
-    await vi.advanceTimersByTimeAsync(24_000);
-    expect(most).toBe(STIR_AT_ONCE);
-    expect([...had].sort()).toEqual([...DEN_KEEPER_IDS].sort());
-    resting = true;
-    await vi.advanceTimersByTimeAsync(6_000);
-    had.clear();
-    await vi.advanceTimersByTimeAsync(20_000);
-    expect([...now, ...had]).toEqual([]);
-    stop();
-  });
-});
-
 describe("a Keeper's line", () => {
   const stage = { left: 0, top: 0, right: 600, bottom: 300 },
     at = (x: number, y: number) => ({
@@ -243,45 +202,65 @@ describe("the painted Keepers", () => {
     ).toBe(inputsHash());
   });
 
-  it.each(DEN_KEEPER_IDS)(
-    "%s has every part its views and moves name",
-    (id) => {
-      expect(existsSync(`${PAINTED_DIR}keeper-${id}.webp`)).toBe(true);
-      const painted = SHEETS[id].parts.map((p) => p.name),
-        h = HABITS[id];
-      // Each once: a part is found by its name.
-      expect(new Set(painted).size).toBe(painted.length);
-      expect(painted).toEqual(
-        expect.arrayContaining(h.groups.flatMap((g) => [...g.parts])),
-      );
-      const shown = [...viewsMarkup(id).matchAll(/data-view="(\w+)"/g)].map(
-        ([, view]) => view,
-      );
-      for (const view of shown) {
-        const m = momentsOf(id, view);
+  const VIEWS = ["rest", "wall", "peek", "bubble"] as const;
+  /** The ways it looks at rest somewhere. */
+  const restsAs = (id: BodyId) =>
+    VIEWS.filter((v) => viewsMarkup(id).includes(`data-view="${v}"`));
+
+  it.each(BODY_IDS)("%s has every part its views and moves name", (id) => {
+    expect(existsSync(`${PAINTED_DIR}keeper-${id}.webp`)).toBe(true);
+    const painted = SHEETS[id].parts.map((p) => p.name),
+      h = HABITS[id];
+    // Each once: a part is found by its name.
+    expect(new Set(painted).size).toBe(painted.length);
+    expect(painted).toEqual(
+      expect.arrayContaining(h.groups.flatMap((g) => [...g.parts])),
+    );
+    for (const view of restsAs(id)) {
+      const { blinks, tap, acts } = momentsOf(id, view);
+      for (const { face, moves } of [
+        { face: { parts: tap.face }, moves: tap.moves },
+        ...Object.values(acts),
+      ])
         for (const name of [
-          ...m.blinks,
-          ...m.faces,
-          ...[...m.habit, ...m.tap].flatMap((act) => act.parts),
+          ...blinks,
+          ...(face?.parts ?? []),
+          ...moves.flatMap((m) => (m.parts === WHOLE ? [] : [...m.parts])),
         ])
           expect(painted, `${view}: ${name}`).toContain(name);
-      }
-      for (const name of [
-        ...Object.keys(h.loops ?? {}),
-        ...Object.keys(h.pivots ?? {}),
-      ])
-        expect(painted).toContain(name);
-    },
-  );
+    }
+    for (const name of [
+      ...Object.keys(h.loops ?? {}),
+      ...Object.keys(h.pivots ?? {}),
+    ])
+      expect(painted).toContain(name);
+  });
 
-  it("each answers a tap with a move wherever it rests", () => {
-    for (const id of DEN_KEEPER_IDS)
-      for (const view of ["rest", "wall", "peek", "bubble"])
-        if (viewsMarkup(id).includes(`data-view="${view}"`))
-          expect(
-            momentsOf(id, view).tap.length,
-            `${id}, ${view}`,
-          ).toBeGreaterThan(0);
+  it("each answers a tap with a move wherever it rests, and has a few things to do", () => {
+    for (const id of BODY_IDS)
+      for (const view of restsAs(id)) {
+        const { tap, acts, greets } = momentsOf(id, view),
+          own = Object.values(acts).filter((a) => !a.cue);
+        expect(tap.moves.length, `${id}, ${view}`).toBeGreaterThan(0);
+        expect(own.length, `${id}, ${view}`).toBeGreaterThan(1);
+        expect(Object.keys(acts)).toContain(greets);
+      }
+  });
+
+  it("each move starts and ends as it stood, in order", () => {
+    for (const id of BODY_IDS)
+      for (const view of restsAs(id)) {
+        const { tap, acts } = momentsOf(id, view);
+        for (const { frames } of [
+          ...tap.moves,
+          ...Object.values(acts).flatMap((a) => [...a.moves]),
+        ]) {
+          const at = frames.map((f) => f.offset as number);
+          expect(at, id).toEqual([...at].sort((a, b) => a - b));
+          expect([at[0], at.at(-1)]).toEqual([0, 1]);
+          expect(frames[0].opacity).toBe(frames.at(-1)!.opacity);
+        }
+      }
   });
 
   it("the game never paints one itself: the painter stays with the script", () => {

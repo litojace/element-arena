@@ -1,14 +1,14 @@
 /**
- * The seven Keepers' own battle rigs, behind one shape, for the script that
+ * The small Keepers' own battle rigs, behind one shape, for the script that
  * paints the small Keepers (scripts/keeper-paint, docs/den-keepers.md).
  * Each raid boss's rig answers a pose with named placements (which piece,
  * where, how turned) and its painter draws the pieces: this only turns
- * those seven answers into one list and one way to draw it, so a Keeper in
+ * those answers into one list and one way to draw it, so a Keeper in
  * a den is the boss as the raid draws it, never a second drawing of it.
  *
- * Never loaded by the game (tests/unit/den-keepers-painted.test.ts).
+ * Never loaded by the game (tests/unit/den-keepers.test.ts).
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { buildAtlas as cragmuffAtlas } from "../../../boss-cragmuff-art";
 import {
   cragmuffPlacements,
@@ -371,14 +371,15 @@ export const RIGS = {
   crackle: twin(1),
 };
 /** Which rigs a Keeper is drawn from. */
-export const KEEPER_RIGS: Record<RaidBossId, (keyof typeof RIGS)[]> = {
+export const KEEPER_RIGS: Record<BodyId, (keyof typeof RIGS)[]> = {
   grumblecrag: ["cragmuff"],
   tidewyrm: ["tidelotl"],
   gloomshade: ["inkpurr"],
   somnara: ["snoozaku"],
   prismatail: ["prismell"],
   emberwing: ["lumiwick"],
-  "storm-twins": ["fizz", "crackle"],
+  fizz: ["fizz"],
+  crackle: ["crackle"],
 };
 
 /** Draw pieces with the rig's floor point at (x, y), `k` canvas px a rig px. */

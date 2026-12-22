@@ -3,7 +3,7 @@
  * does"): the same shell, its glass thrown into colours round its middle.
  * Laid over the plain one, so the game only fades it in.
  *
- * Never loaded by the game (tests/unit/den-keepers-painted.test.ts).
+ * Never loaded by the game (tests/unit/den-keepers.test.ts).
  */
 import type { Ctx } from "../../../lobby-dens/paint-kit";
 import { sheetLike, wholeSheet } from "./scratch";

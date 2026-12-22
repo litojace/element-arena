@@ -4,9 +4,9 @@
  * `blink` or `tap` is a face laid over the one at rest (it covers the same
  * outline), so the game only fades it in.
  *
- * Never loaded by the game (tests/unit/den-keepers-painted.test.ts).
+ * Never loaded by the game (tests/unit/den-keepers.test.ts).
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import type { CragmuffPose } from "../../../boss-cragmuff";
 import type { InkPose } from "../../../boss-inkpurr";
 import type { LumiPose } from "../../../boss-lumiwick";
@@ -164,62 +164,68 @@ function snoozaku() {
   ];
 }
 
+/** Its neck, shell, horns and head apart: it pulls them all in. */
 function prismell() {
   const part = partsOf<PrismellPose>(RIGS.prismell, { k: 0.62, facing: 1 }, {});
-  const head = only("neck", "head", "eyes", "mouth", "ant*");
+  const head = only("neck", "head", "eyes", "mouth");
   const shell = part("shell", only("shell", "heart", "shield", "coreGlow"));
   return [
-    part("body", only("body", "shell", "heart", "shield", "coreGlow")),
+    part("body", only("body")),
+    shell,
     { name: "rainbow", paint: rainbowIn(shell.paint, -14, -56) },
     part("glints", only("glint*")),
+    part("horns", only("ant*")),
     part("head", head),
     part("blink", head, { look: "closed" }),
     part("tap", head, { look: "closed", mouth: "open" }),
   ];
 }
 
+/** `warm` is its paper with the flame high, `sleepy` with it low. */
 function lumiwick() {
   const part = partsOf<LumiPose>(
     RIGS.lumiwick,
     { k: 0.46, facing: 1 },
-    { h: 118 },
+    { h: 118, fl: 1.9 },
   );
   const body = but("halo", "wick*", "arm*");
   return [
     part("halo", only("halo")),
     part("wick", only("wick*")),
-    part("arms", only("arm*")),
+    part("ribbon-far", only("armL*")),
+    part("ribbon-near", only("armR*")),
     part("body", body),
+    part("warm", body, { heat: 1, flare: 1 }),
     part("blink", body, { expr: "closed" }),
     part("tap", body, { mouth: "grin" }),
+    part("sleepy", body, { expr: "closed", dim: 0.6 }),
   ];
 }
 
+/** Its legs apart from its bell: they paddle as it floats. */
 const twin =
-  (rig: "fizz" | "crackle", x: number, y: number) => (): KeeperPart[] => {
-    const part = partsOf<TwinPose>(RIGS[rig], { x, y, k: 0.56, facing: 1 }, {});
-    const whole = but("aura");
-    const tap: Partial<TwinPose> =
-      rig === "fizz"
-        ? { mouth: "open", look: "wide" as TwinPose["look"] }
-        : { mouth: "o" };
+  (rig: "fizz" | "crackle", tap: Partial<TwinPose>) => (): KeeperPart[] => {
+    const part = partsOf<TwinPose>(RIGS[rig], { k: 0.56, facing: 1 }, {});
+    const bell = but("aura", "tent*");
     return [
-      part(`${rig}-body`, whole),
-      part(`${rig}-blink`, whole, { blink: true }),
-      part(`${rig}-tap`, whole, tap),
+      part("legs", only("tent*")),
+      part("body", bell),
+      part("blink", bell, { blink: true }),
+      part("tap", bell, tap),
     ];
   };
 
 /** Each at rest: on the floor, or in the air. */
-export const LOOKS: Record<RaidBossId, () => KeeperPart[]> = {
+export const LOOKS: Record<BodyId, () => KeeperPart[]> = {
   grumblecrag: cragmuff,
   tidewyrm: tidelotl,
   gloomshade: inkpurr,
   somnara: snoozaku,
   prismatail: prismell,
   emberwing: lumiwick,
-  "storm-twins": () => [
-    ...twin("crackle", 29, -14)(),
-    ...twin("fizz", -29, 0)(),
-  ],
+  fizz: twin("fizz", { mouth: "open", look: "wide" as TwinPose["look"] }),
+  crackle: twin("crackle", {
+    mouth: "grit",
+    look: "glare" as TwinPose["look"],
+  }),
 };

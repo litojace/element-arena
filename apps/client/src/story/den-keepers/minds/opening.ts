@@ -1,48 +1,75 @@
 /**
  * Who stands where as a den opens (docs/den-keepers.md, "Between the
- * fighters"): places are tried a few times over, and the arrangement that
- * hides least of them is kept. Those who can only be on the floor first,
- * then those in the air and on the walls round them.
+ * fighters"). Those who can only be on the floor first, side by side as
+ * well as they fit (./packing.ts); then those in the air and on the walls
+ * round them: places are tried a few times over, and the arrangement that
+ * hides least of them is kept.
  */
+import { behindFighters, mayRest, type Sight } from "../sight";
+import type { Slot } from "../rooms/slots";
+import { UP } from "../moves/gaits";
+import { APART, choose, score, type Choices } from "./choices";
+import type { Life } from "./life";
+import { packed } from "./packing";
 
-/** Arrangements tried for each group. */
-const TRIES = { first: 90, then: 30 };
+const TRIES = 30;
 /** No place at all counts as worse than any hidden one. */
 const NO_PLACE = 100;
+/** Two a little hidden rather than one out of sight. */
+const HIDDEN = { atAll: 1, whole: 10 };
+/** The same on the floor while arrangements are tried, to try more. */
+const LOOSE = 0.3;
 
-export interface OpeningAsked<Who, Place> {
-  /** The hardest to place first. */
-  groups: readonly (readonly Who[])[];
-  /** A place for `who` with those before it where they are. */
-  choose: (who: Who, placed: ReadonlyMap<Who, Place>) => Place | undefined;
-  /** How much of someone there a fighter hides, 0 to 1. */
-  hides: (place: Place) => number;
+type Places = Map<Life, Slot>;
+/** Those with nowhere to be but the floor. */
+export const floorOnly = (l: Life) =>
+  !UP[l.id] && l.slots.every((s) => s.surface.kind !== "air");
+const hidden = (sight: Sight, { box }: Slot) => {
+  const hides = behindFighters(sight, box);
+  return hides && HIDDEN.atAll + HIDDEN.whole * hides ** 4;
+};
+
+/** Everyone on the floor; where there is no room at all, all but the last. */
+export function onTheFloor(asked: Choices, lives: readonly Life[]): Places {
+  if (!lives.length) return new Map();
+  const { sight } = asked;
+  const row = lives.map((who) => ({
+    who,
+    fits: who.slots
+      .filter((s) => mayRest(sight, s.box))
+      .map((place) => ({
+        place,
+        left: place.box[0],
+        right: place.box[2],
+        cost: hidden(sight, place) - 0.3 * score(asked, who, place, [], who.at),
+      })),
+  }));
+  return packed(row, APART) ?? onTheFloor(asked, lives.slice(0, -1));
 }
 
-export function firstPlaces<Who, Place>({
-  groups,
-  choose,
-  hides,
-}: OpeningAsked<Who, Place>): Map<Who, Place> {
-  let settled = new Map<Who, Place>();
-  groups.forEach((group, g) => {
-    let best: Map<Who, Place> | undefined,
-      least = Infinity;
-    const tries = g ? TRIES.then : TRIES.first;
-    for (let i = 0; i < tries && least > 0; i++) {
-      const at = new Map(settled),
-        // Whoever chooses first has the best of it: each in its turn.
-        turn = i % Math.max(1, group.length);
-      let bad = 0;
-      for (const who of [...group.slice(turn), ...group.slice(0, turn)]) {
-        const place = choose(who, at);
-        if (place) at.set(who, place);
-        // Two a little hidden rather than one out of sight.
-        bad += place ? hides(place) ** 2 : NO_PLACE;
-      }
-      if (bad < least) [best, least] = [at, bad];
+export function firstPlaces(
+  { sight, random }: Omit<Choices, "lives">,
+  everyone: readonly Life[],
+): Places {
+  const floor = onTheFloor(
+    { sight, random, lives: [] },
+    everyone.filter(floorOnly),
+  );
+  const others = everyone.filter((l) => !floorOnly(l));
+  let kept = floor,
+    least = Infinity;
+  for (let i = 0; i < TRIES && least > 0; i++) {
+    const at: Places = new Map(floor),
+      // Whoever chooses first has the best of it: each in its turn.
+      turn = i % Math.max(1, others.length);
+    let bad = 0;
+    for (const who of [...others.slice(turn), ...others.slice(0, turn)]) {
+      const lives = [...at].map(([l, slot]) => Object.assign(l, { at: slot }));
+      const place = choose({ sight, random, lives }, who, undefined, LOOSE);
+      if (place) at.set(who, place);
+      bad += place ? hidden(sight, place) : NO_PLACE;
     }
-    settled = best ?? settled;
-  });
-  return settled;
+    if (bad < least) [kept, least] = [at, bad];
+  }
+  return kept;
 }

@@ -42,7 +42,7 @@ test("paint the Keepers", async ({ page }) => {
     },
     { src: KEEPERS_DIR, quality: QUALITY },
   );
-  expect(sheets).toHaveLength(7);
+  expect(sheets).toHaveLength(8);
   rmSync(PAINTED_DIR, { recursive: true, force: true });
   mkdirSync(PAINTED_DIR, { recursive: true });
   for (const { id, webp } of sheets)

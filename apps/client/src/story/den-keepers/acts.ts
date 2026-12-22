@@ -1,84 +1,140 @@
 /**
- * The Keepers' moments (docs/den-keepers.md, "What each one does"): a
- * blink, a habit, the answer to a tap. Each is one short composited
- * animation (transform or opacity) on a few parts. Now and then one Keeper
- * at a time has a moment; what they do at rest is stirs.ts.
+ * The Keepers' moments (docs/den-keepers.md, "What each one does"): an act,
+ * a blink, the answer to a tap. Each is a few short composited animations
+ * (transform or opacity) of painted parts; what they are is habits/, when
+ * they happen is minds/.
  */
-import { momentsOf, type KeeperAct } from "./habits";
-import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
+import { momentsOf, WHOLE, type KeeperAct, type KeeperMove } from "./habits";
+import type { BodyId } from "./who";
+import type { RestingView } from "./rooms/slots";
 
-const parts = (keeper: HTMLElement, names: readonly string[]) =>
-  Array.from(
-    keeper.querySelectorAll<HTMLElement>(".dk-view.is-on .dk-part"),
-  ).filter((el) => names.includes(el.dataset.part!));
-export const idOf = (keeper: HTMLElement) =>
-  keeper.dataset.keeper as RaidBossId;
-const momentsNow = (keeper: HTMLElement) =>
-  momentsOf(idOf(keeper), keeper.dataset.view ?? "");
+const VIEW = ".dk-view.is-on";
+const parts = (keeper: HTMLElement, names: KeeperMove["parts"]) =>
+  names === WHOLE
+    ? Array.from(keeper.querySelectorAll<HTMLElement>(`${VIEW} .dk-do`))
+    : Array.from(
+        keeper.querySelectorAll<HTMLElement>(`${VIEW} .dk-part`),
+      ).filter((el) => names.includes(el.dataset.part!));
+export const idOf = (keeper: HTMLElement) => keeper.dataset.keeper as BodyId;
+/** Its moments as it looks now; none on its way somewhere. */
+function momentsNow(keeper: HTMLElement) {
+  const view = keeper.dataset.view as string | undefined;
+  return view && ["rest", "wall", "peek", "bubble"].includes(view)
+    ? momentsOf(idOf(keeper), view as RestingView)
+    : undefined;
+}
+
+/** What each does now, to stop it for a tap; and until when it has a face on. */
+const playing = new WeakMap<HTMLElement, Map<Animation, HTMLElement>>();
+const faceUntil = new WeakMap<HTMLElement, number>();
+
+function run(
+  keeper: HTMLElement,
+  el: HTMLElement,
+  frames: Keyframe[],
+  timing: KeyframeAnimationOptions,
+) {
+  const now = playing.get(keeper) ?? new Map<Animation, HTMLElement>();
+  playing.set(keeper, now);
+  const a = el.animate(frames, timing);
+  now.set(a, el);
+  a.finished.catch(() => {}).finally(() => now.delete(a));
+}
 
 /** Lay a face over the one at rest for `ms`, fading in and out. */
-function face(keeper: HTMLElement, names: readonly string[], ms: number) {
-  const fade = Math.min(0.4, 70 / ms);
+function face(
+  keeper: HTMLElement,
+  { parts: names, ms, at = 0 }: NonNullable<KeeperAct["face"]>,
+) {
+  const fade = Math.min(0.4, 90 / ms);
+  faceUntil.set(keeper, performance.now() + at + ms);
   for (const el of parts(keeper, names))
-    el.animate(
+    run(
+      keeper,
+      el,
       [
         { opacity: 0 },
         { opacity: 1, offset: fade },
         { opacity: 1, offset: 1 - fade },
         { opacity: 0 },
       ],
-      { duration: ms },
+      { duration: ms, delay: at },
     );
 }
-function play(keeper: HTMLElement, acts: readonly KeeperAct[]) {
-  for (const act of acts)
-    for (const el of parts(keeper, act.parts))
-      el.animate(act.frames, { duration: act.ms, easing: "ease-in-out" });
+const play = (keeper: HTMLElement, moves: readonly KeeperMove[]) => {
+  for (const { parts: names, frames, ms, at = 0 } of moves)
+    for (const el of parts(keeper, names))
+      run(keeper, el, frames, { duration: ms, delay: at });
+};
+
+/** Whatever it was doing ends, gently: each part goes back to rest. */
+function stop(keeper: HTMLElement) {
+  const was = [...(playing.get(keeper) ?? [])].map(([a, el]) => {
+    const { transform, opacity } = getComputedStyle(el);
+    return { a, el, from: { transform, opacity } };
+  });
+  for (const { a } of was) a.cancel();
+  for (const [el, from] of new Map(was.map((w) => [w.el, w.from])))
+    el.animate([from, {}], { duration: 200, easing: "ease-out" });
+}
+
+/** It does something (habits/), now. */
+export function act(keeper: HTMLElement, does: string) {
+  const found = momentsNow(keeper)?.acts[does];
+  // Off again already, or not where that can be done.
+  if (!found) return;
+  if (found.face) face(keeper, found.face);
+  play(keeper, found.moves);
 }
 
 /** The answer to a tap; `still` keeps only the face. */
 export function answer(keeper: HTMLElement, still: boolean, ms: number) {
-  const habit = momentsNow(keeper);
-  for (const el of parts(keeper, habit.faces))
-    for (const a of el.getAnimations()) a.cancel();
-  face(keeper, habit.faces, ms);
-  if (!still) play(keeper, habit.tap);
+  const tap = momentsNow(keeper)?.tap;
+  if (!tap) return;
+  stop(keeper);
+  face(keeper, { parts: tap.face, ms });
+  if (still) return;
+  // From where it was stopped, not from rest.
+  play(
+    keeper,
+    tap.moves.map((m) => ({ ...m, frames: m.frames.slice(1) })),
+  );
 }
-
-/** Its habit, now: it does something with what is before it. */
-export const act = (keeper: HTMLElement) =>
-  play(keeper, momentsNow(keeper).habit);
-
-/** A friend's light in it. */
-export const light = (keeper: HTMLElement) =>
-  play(keeper, momentsNow(keeper).lit ?? []);
 
 const pick = <T>(list: readonly T[]) =>
   list[Math.floor(Math.random() * list.length)];
+const BLINK_MS = 220;
 
 /**
- * Give one of `keepers()` a moment every second or two (none while
- * `resting()`): mostly a blink, sometimes its habit. Returns how to stop.
+ * One of `keepers()` blinks every now and then, none while `resting()`.
+ * Returns how to stop.
  */
-export function liveliness(
+export function blinking(
   keepers: () => readonly HTMLElement[],
   resting: () => boolean,
 ) {
-  let turn = 0;
   let timer: ReturnType<typeof setTimeout>;
   const next = () => {
     timer = setTimeout(
       () => {
-        const list = resting() ? [] : keepers();
-        if (list.length) {
-          const keeper = pick(list),
-            habit = momentsNow(keeper);
-          if (++turn % 3 === 0) play(keeper, habit.habit);
-          else face(keeper, habit.blinks, 210);
+        const now = performance.now(),
+          awake = resting()
+            ? []
+            : keepers().filter(
+                (k) =>
+                  momentsNow(k)?.blinks.length &&
+                  now >= (faceUntil.get(k) ?? 0),
+              );
+        if (awake.length) {
+          const keeper = pick(awake);
+          face(keeper, {
+            parts: momentsNow(keeper)!.blinks,
+            ms: BLINK_MS,
+          });
         }
         next();
       },
-      900 + Math.random() * 1300,
+      450 + Math.random() * 700,
     );
   };
   next();

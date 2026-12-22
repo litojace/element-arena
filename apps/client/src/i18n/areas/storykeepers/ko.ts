@@ -9,7 +9,11 @@ const lines: Lines<typeof storykeepers> = {
   "keepers.say.somnara": "음냐… 간식 있어? …쿨쿨",
   "keepers.say.prismatail": "사진은 안 돼, 달링. 그래, 한 장만.",
   "keepers.say.emberwing": "나 못 잡겠지롱! 깔깔!",
-  "keepers.say.storm-twins": "“안녕!!” “…안녕.”",
+  "keepers.say.fizz": "안녕!! 안녕안녕!",
+  "keepers.say.crackle": "…안녕. 끝.",
+  // What a twin says when it was the other that was tapped.
+  "keepers.aside.fizz": "다음은 나! 나나나!",
+  "keepers.aside.crackle": "그래, Fizz랑 놀아.",
 
   "keepers.pick.title": "키퍼",
   "keepers.pick.note": "탭해서 내보내거나 다시 불러와요",

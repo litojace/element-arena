@@ -3,7 +3,7 @@
  * open air all the way, on the screen and well away from every control; and
  * where one hovers when it calls on a friend. Pure numbers.
  */
-import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { BodyId } from "../who";
 import { legOf, type Leg, type Point } from "../moves/paths";
 import { arc } from "../moves/ride";
 import { bodyBox, overlap } from "../rooms/fits";
@@ -20,7 +20,7 @@ import {
 /** Between two looks along a flight, units. */
 const FLIGHT_STEP = 12;
 /** The arcs a flier may take, the nicest first (moves/ride.ts). */
-const BOWS = [1, 0, -1, -3] as const;
+const BOWS = [1, 0, -1, 3, -3, 5, -5] as const;
 type Place = Pick<Slot, "x" | "y" | "box">;
 
 const moved = ([x0, y0, x1, y1]: Box, dx: number, dy: number): Box => [
@@ -30,39 +30,50 @@ const moved = ([x0, y0, x1, y1]: Box, dx: number, dy: number): Box => [
   y1 + dy,
 ];
 
-/** The arc that keeps a flier in the open air all the way, if one does. */
+/**
+ * The arc that keeps a flier in the open air all the way and out of the
+ * `others` there, if one does.
+ */
 export function flightTo(
   sight: Sight,
   to: Place,
   from?: Place,
+  others: readonly Box[] = [],
 ): number | undefined {
   if (!openAir(sight, to.box)) return undefined;
   // Whoever isn't in it already may get back to it.
   if (!from || !openAir(sight, from.box)) return BOWS[0];
   return BOWS.find((bow) =>
     arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP, bow).every(
-      ({ at: [x, y] }) =>
-        openAir(sight, moved(from.box, x - from.x, y - from.y)),
+      ({ at: [x, y] }) => {
+        const box = moved(from.box, x - from.x, y - from.y);
+        return openAir(sight, box) && !others.some((o) => overlap(o, box));
+      },
     ),
   );
 }
 
 /** A flier's call on a friend: up to it, and back where it came from. */
 export interface Call {
-  id: RaidBossId;
+  id: BodyId;
   there: Leg;
   back: Leg;
 }
 /** How far two pictures reach into each other when they meet. */
 const CLOSE = 14;
 
-/** `friend` and `others`: what they take up. */
+/** What a call goes round. */
+export interface CallAsked {
+  id: BodyId;
+  from: Slot;
+  /** What the friend takes up, what all the others do, and those in the air. */
+  friend: Box;
+  others: readonly Box[];
+  fliers: readonly Box[];
+}
 export function callOn(
   sight: Sight,
-  id: RaidBossId,
-  from: Slot,
-  friend: Box,
-  others: readonly Box[],
+  { id, from, friend, others, fliers }: CallAsked,
 ): Call | undefined {
   const [x0, y0, x1, y1] = friend,
     w = from.box[2] - from.box[0],
@@ -82,7 +93,12 @@ export function callOn(
       others.some((o) => overlap(grown(o, -CLOSE), box))
     )
       continue;
-    const bow = flightTo(sight, { x: to[0], y: to[1], box }, from);
+    const bow = flightTo(
+      sight,
+      { x: to[0], y: to[1], box },
+      from,
+      fliers.map((o) => grown(o, -CLOSE)),
+    );
     if (bow === undefined) continue;
     const here: Point = [from.x, from.y];
     return {

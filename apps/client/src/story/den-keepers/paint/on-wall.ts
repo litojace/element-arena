@@ -1,20 +1,14 @@
 /**
- * The two who go up a wall or a window, as the room sees them there
- * (docs/den-keepers.md, "Who can be where"). A wall faces us, so what is on
- * it is seen from above: Prismell its shell's back, its whole foot and its
- * stalks, head up; Inkpurr a flat stain with its eyes in it. The shell, the
- * heart, the stalks and the eyes are the raid's own pieces.
+ * Inkpurr on a wall or a window, as the room sees it there
+ * (docs/den-keepers.md, "Who can be where"): a flat stain with its eyes in
+ * it, the raid's own.
  *
  * Drawn round the middle of what touches the wall (0, 0).
  */
 import type { Ctx } from "../../../lobby-dens/paint-kit";
 import type { KeeperPart } from "./looks";
-import { rainbowIn } from "./rainbow";
 import { drawPieces, RIGS, type KeeperRig, type RigPiece } from "./rigs";
 import { sheetLike, wholeSheet } from "./scratch";
-
-const PEN = "rgba(74,52,110,.8)";
-const PEN_W = 1.3;
 
 const piece = (
   name: string,
@@ -38,180 +32,6 @@ const place = (
   y: number,
   pieces: readonly RigPiece[],
 ) => drawPieces(c, rig, pieces, x, y, 1);
-
-/* ---- Prismell ---- */
-
-/** The foot's sole, all of it on the wall: broad under the shell, a tail behind. */
-const SOLE = new Path2D(
-  "M0 -48C8 -48 13 -42 13 -34C13 -28 20 -27 26 -19C31 -12 29 -6 31 -1C34 6 30 10 30 16C30 23 24 25 22 31C20 38 14 39 12 46C10 53 5 60 0 61C-5 60 -10 53 -12 46C-14 39 -20 38 -22 31C-24 25 -30 23 -30 16C-30 10 -34 6 -31 -1C-29 -6 -31 -12 -26 -19C-20 -27 -13 -28 -13 -34C-13 -42 -8 -48 0 -48Z",
-);
-/** The shell's middle, over the foot's broadest part. */
-const SHELL = { x: 0, y: 3, k: 0.375 };
-
-function sole(c: Ctx) {
-  const flesh = c.createLinearGradient(-26, -40, 26, 60);
-  flesh.addColorStop(0, "#fffbff");
-  flesh.addColorStop(0.45, "#e8def7");
-  flesh.addColorStop(1, "#b3a2da");
-  c.fillStyle = flesh;
-  c.fill(SOLE);
-  c.save();
-  c.clip(SOLE);
-  // the skirt's soft folds, and the sole's rim pressed to the wall
-  c.lineCap = "round";
-  c.strokeStyle = "rgba(152,134,196,.38)";
-  c.lineWidth = 1;
-  for (let i = 0; i < 12; i++) {
-    const y = -14 + i * 5.6,
-      out = i < 7 ? 34 : 34 - (i - 6) * 4;
-    for (const s of [-1, 1]) {
-      c.beginPath();
-      c.moveTo(s * out, y + 4);
-      c.quadraticCurveTo(s * (out - 7), y + 2, s * (out - 13), y - 3);
-      c.stroke();
-    }
-  }
-  c.strokeStyle = "rgba(255,255,255,.85)";
-  c.lineWidth = 4.2;
-  c.stroke(SOLE);
-  // the shell's own shade on its back
-  const under = c.createRadialGradient(3, 9, 16, 3, 9, 32);
-  under.addColorStop(0, "rgba(84,62,130,.5)");
-  under.addColorStop(1, "rgba(84,62,130,0)");
-  c.fillStyle = under;
-  c.fillRect(-40, -40, 90, 100);
-  c.restore();
-  c.strokeStyle = PEN;
-  c.lineWidth = PEN_W;
-  c.lineJoin = "round";
-  c.stroke(SOLE);
-  // two short feelers at its chin
-  for (const s of [-1, 1]) {
-    c.beginPath();
-    c.moveTo(s * 4, -45);
-    c.quadraticCurveTo(s * 6, -50, s * 9, -51);
-    c.lineCap = "round";
-    c.strokeStyle = PEN;
-    c.lineWidth = 4.4;
-    c.stroke();
-    c.strokeStyle = "#efe6fb";
-    c.lineWidth = 2.4;
-    c.stroke();
-  }
-  // the light on its forehead
-  c.fillStyle = "rgba(255,255,255,.9)";
-  c.beginPath();
-  c.ellipse(-4.5, -38, 3.4, 2.2, -0.6, 0, 7);
-  c.fill();
-}
-
-const stalk =
-  (side: -1 | 1) =>
-  (c: Ctx): void =>
-    place(c, RIGS.prismell, side * 7, -40, [
-      piece("ant", { rot: side * 0.42 }, 0.62),
-    ]);
-
-function shell(c: Ctx) {
-  const k = SHELL.k;
-  place(c, RIGS.prismell, SHELL.x, SHELL.y, [
-    piece("shell_4_1", {}, k),
-    piece("heart_shut", { y: -2, alpha: 0.85 }, k),
-    piece("shield", { y: -2, alpha: 0.9 }, k),
-  ]);
-}
-
-/**
- * The foot in two, joined under the shell: its tail follows its head round a
- * bend. Together they are the sole, unchanged.
- */
-const HALVES = { fore: [-60, 10], tail: [-4, 70] } as const;
-type Half = keyof typeof HALVES;
-const halfOf =
-  (half: Half, paint: (c: Ctx, frame: number) => void) =>
-  (c: Ctx, frame = 0) => {
-    const [y0, y1] = HALVES[half];
-    c.save();
-    c.beginPath();
-    c.rect(-60, y0, 120, y1 - y0);
-    c.clip();
-    paint(c, frame);
-    c.restore();
-  };
-/** A slow ripple along the foot, from its tail to its head: light bands. */
-export const RIPPLE = { frames: 6, apart: 15 };
-function ripple(c: Ctx, frame: number) {
-  const { frames, apart } = RIPPLE;
-  c.clip(SOLE);
-  c.lineCap = "round";
-  for (let y = 75; y > -60; y -= apart) {
-    const at = y - (frame / frames) * apart;
-    for (const [dy, colour] of [
-      [0, "rgba(255,255,255,.42)"],
-      [4.5, "rgba(120,98,178,.2)"],
-    ] as const) {
-      c.strokeStyle = colour;
-      c.lineWidth = 4;
-      c.beginPath();
-      c.moveTo(-40, at + dy + 5);
-      c.quadraticCurveTo(0, at + dy - 7, 40, at + dy + 5);
-      c.stroke();
-    }
-  }
-}
-const footParts = (half: Half): KeeperPart[] => [
-  { name: `wall-${half}`, paint: halfOf(half, sole) },
-  {
-    name: `wall-${half}-ripple`,
-    paint: halfOf(half, ripple),
-    frames: RIPPLE.frames,
-  },
-];
-/**
- * Its shade on what it is on, soft: set off by the game (den-keepers.css).
- * In two, one melting into the other, so the tail's turns with the tail.
- */
-const SHADE_MELTS = [14, 32] as const;
-const shadeOf = (half: Half) => (c: Ctx) => {
-  shade(c);
-  const [y0, y1] = SHADE_MELTS,
-    keep = c.createLinearGradient(0, y0, 0, y1);
-  keep.addColorStop(half === "fore" ? 0 : 1, "#000");
-  keep.addColorStop(half === "fore" ? 1 : 0, "transparent");
-  c.save();
-  c.globalCompositeOperation = "destination-in";
-  c.fillStyle = keep;
-  c.fillRect(-100, -100, 200, 200);
-  c.restore();
-};
-function shade(c: Ctx) {
-  const all = sheetLike(c);
-  sole(all);
-  shell(all);
-  wholeSheet(all, () => {
-    all.globalCompositeOperation = "source-in";
-    all.fillStyle = "rgba(24,12,20,.34)";
-    all.fillRect(0, 0, c.canvas.width, c.canvas.height);
-  });
-  wholeSheet(c, () => {
-    c.filter = `blur(${1.7 * c.getTransform().a}px)`;
-    c.drawImage(all.canvas, 0, 0);
-  });
-}
-
-/** Prismell on a wall, head up. */
-export const snailOnWall = (): KeeperPart[] => [
-  { name: "wall-shade", paint: shadeOf("fore") },
-  { name: "wall-tail-shade", paint: shadeOf("tail") },
-  { name: "wall-stalk-l", paint: stalk(-1) },
-  { name: "wall-stalk-r", paint: stalk(1) },
-  ...footParts("tail"),
-  ...footParts("fore"),
-  { name: "wall-shell", paint: shell },
-  { name: "wall-rainbow", paint: rainbowIn(shell, SHELL.x, SHELL.y) },
-];
-
-/* ---- Inkpurr ---- */
 
 /** A cat-shaped spill: two ears, and drops that ran before it dried. */
 const SPILL = new Path2D(

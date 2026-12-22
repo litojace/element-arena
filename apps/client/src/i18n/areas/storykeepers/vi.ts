@@ -9,7 +9,11 @@ const lines: Lines<typeof storykeepers> = {
   "keepers.say.somnara": "Ưm… có đồ ăn vặt hông? …khò",
   "keepers.say.prismatail": "Đừng chụp nha cưng. Thôi, một tấm.",
   "keepers.say.emberwing": "Với hông tới đâu! Há há!",
-  "keepers.say.storm-twins": "“HÊ LÔ!!” “…lô.”",
+  "keepers.say.fizz": "HÊ LÔ! LÔ LÔ LÔ!",
+  "keepers.say.crackle": "…lô. Vậy thôi nha.",
+  // What a twin says when it was the other that was tapped.
+  "keepers.aside.fizz": "Tới lượt tui đi! Tui nè!",
+  "keepers.aside.crackle": "Đó, chọc Fizz đi. Tha tui.",
 
   "keepers.pick.title": "Thú Giữ Nốt",
   "keepers.pick.note": "Chạm để cho ra ngoài hoặc gọi về ổ",

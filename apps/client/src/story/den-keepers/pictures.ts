@@ -4,6 +4,7 @@
  * the sheet. A picture is downloaded and decoded once, then kept.
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
+import { bodiesOf, type BodyId } from "./who";
 import type { KeeperSheet, PaintedPart } from "./parts";
 import { KEEPER_SIZE } from "./size";
 import { SHEETS } from "./painted/sheets";
@@ -13,12 +14,12 @@ const urls = import.meta.glob<string>("./painted/keeper-*.webp", {
   query: "?url",
   import: "default",
 });
-const urlOf = (id: RaidBossId) => urls[`./painted/keeper-${id}.webp`];
-const sheets: Record<RaidBossId, KeeperSheet> = SHEETS;
+const urlOf = (id: BodyId) => urls[`./painted/keeper-${id}.webp`];
+const sheets: Record<BodyId, KeeperSheet> = SHEETS;
 
-const held = new Map<RaidBossId, Promise<unknown>>();
+const held = new Map<BodyId, Promise<unknown>>();
 /** A sheet downloaded and decoded; one that failed is asked for again. */
-export function sheetReady(id: RaidBossId): Promise<unknown> {
+export function sheetReady(id: BodyId): Promise<unknown> {
   let ready = held.get(id);
   if (!ready) {
     const picture = new Image();
@@ -36,20 +37,29 @@ export function sheetReady(id: RaidBossId): Promise<unknown> {
 }
 
 /** The sheets these Keepers need, ahead of the Lobby (accounts.ts warmLobby). */
-export const preloadKeepers = (ids: readonly RaidBossId[]) =>
-  Promise.allSettled(ids.map(sheetReady));
+export const preloadKeepers = (keepers: readonly RaidBossId[]) =>
+  Promise.allSettled(keepers.flatMap(bodiesOf).map(sheetReady));
 
-function partOf(id: RaidBossId, name: string): PaintedPart {
+function partOf(id: BodyId, name: string): PaintedPart {
   const part = sheets[id].parts.find((p) => p.name === name);
   if (!part) throw new Error(`den keepers: sheet ${id} has no part ${name}`);
   return part;
 }
 
 /** How many pictures a strip has, and how far apart. */
-export const stripFrames = (id: RaidBossId, name: string) => {
+export const stripFrames = (id: BodyId, name: string) => {
   const { frames = 1, w } = partOf(id, name);
   return { frames, w };
 };
+
+type Pivot = readonly [number, number];
+/** Where a part turns, from the feet: its pivot, or its own middle. */
+export function originOf(id: BodyId, name: string, pivot?: Pivot) {
+  const { x, y, w, h } = partOf(id, name);
+  return pivot
+    ? `${pivot[0] * KEEPER_SIZE}px ${pivot[1] * KEEPER_SIZE}px`
+    : `${x + w / 2}px ${y + h / 2}px`;
+}
 
 /**
  * One part as markup, in drawing units round the feet; it turns about
@@ -57,10 +67,10 @@ export const stripFrames = (id: RaidBossId, name: string) => {
  * picture through a window of its size; `.dk-strip` slides under it.
  */
 export function partMarkup(
-  id: RaidBossId,
+  id: BodyId,
   name: string,
   cls: string,
-  pivot?: readonly [number, number],
+  pivot?: Pivot,
 ) {
   const p = partOf(id, name),
     { w, h } = sheets[id];

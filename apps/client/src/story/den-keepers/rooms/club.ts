@@ -226,7 +226,7 @@ export const CLUB: RoomMap = {
       box: [302, 144, 446, 260],
       depth: 0,
       known: "drawn",
-      why: "The panes between the curtains, above the cactus: a snail crawls across, over the thin bar, and looks out.",
+      why: "The panes between the curtains, above the cactus: ink runs over them, the thin bar and all.",
     },
     {
       id: "behind-curtain-l",
@@ -252,7 +252,7 @@ export const CLUB: RoomMap = {
       box: [574, 160, 752, 336],
       depth: 0,
       known: "drawn",
-      why: "Bare paper between the window and the clock: a snail crawls, ink climbs as a stain.",
+      why: "Bare paper between the window and the clock: ink climbs as a stain.",
     },
     {
       id: "wall-mid",
@@ -277,6 +277,30 @@ export const CLUB: RoomMap = {
       depth: 0,
       known: "drawn",
       why: "Beside the lamp: room for one lantern, a visit to a friend.",
+    },
+    {
+      id: "air-left",
+      kind: "air",
+      box: [562, 160, 752, 440],
+      depth: 0,
+      known: "drawn",
+      why: "Free air between the curtain and the clock, before bare paper.",
+    },
+    {
+      id: "air-clock",
+      kind: "air",
+      box: [730, 276, 870, 440],
+      depth: 0,
+      known: "drawn",
+      why: "Under the clock, over the lane: its face stays free.",
+    },
+    {
+      id: "air-board",
+      kind: "air",
+      box: [1016, 338, 1330, 440],
+      depth: 0,
+      known: "drawn",
+      why: "Under the board, before the panelling: just high enough for one.",
     },
     {
       id: "air-mid",

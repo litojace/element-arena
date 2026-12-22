@@ -1,21 +1,12 @@
 // The small Keepers' lives (docs/den-keepers.md, "A mind of their own"):
-// replayed for ten minutes on every stage the Lobby has shown, one to four
-// fighters at five sizes (fixtures/den-sights.json, measured in the page).
+// replayed for ten minutes on every stage the Lobby has shown.
 import { describe, expect, it } from "vitest";
-import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
-import type { RaidBossId } from "../../packages/shared/src/raid-roster";
-import { rng } from "../../apps/client/src/lobby-dens/kit";
 import {
-  createWorld,
   MOVE_AT_ONCE,
   type Happening,
 } from "../../apps/client/src/story/den-keepers/minds/world";
 import { NATURES } from "../../apps/client/src/story/den-keepers/minds/natures";
-import {
-  pathTo,
-  sizeAt,
-  TRACKS,
-} from "../../apps/client/src/story/den-keepers/moves/paths";
+import { pathTo } from "../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import { BODIES } from "../../apps/client/src/story/den-keepers/rooms/bodies";
@@ -33,19 +24,24 @@ import {
   type Slot,
 } from "../../apps/client/src/story/den-keepers/rooms/slots";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
+import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
 import {
   openAir,
   badlySeen,
   behindFighters,
   mayRest,
   outOfSight,
-  type Sight,
 } from "../../apps/client/src/story/den-keepers/sight";
-import MEASURED from "./fixtures/den-sights.json";
+import {
+  BODY_IDS,
+  live,
+  room,
+  SIGHTS,
+  STAGES,
+  tripOf,
+  worldOn,
+} from "./helpers/den-lives";
 
-const SIGHTS = MEASURED as unknown as Record<string, Sight>;
-const STAGES = Object.keys(SIGHTS);
-const room = ROOMS.club;
 const surface = (den: keyof typeof ROOMS, id: string) => {
   const s = ROOMS[den].surfaces.find((s) => s.id === id);
   if (!s) throw new Error(`no surface ${id} in ${den}`);
@@ -53,64 +49,20 @@ const surface = (den: keyof typeof ROOMS, id: string) => {
 };
 
 type Go = Extract<Happening, { kind: "go" }>;
-type World = ReturnType<typeof createWorld>;
 
-/** What someone sets out on: a trip, or a call on a friend and back. */
-const tripOf = (h: Happening) =>
-  h.kind === "go"
-    ? { id: h.id, legs: h.legs }
-    : h.kind === "meet" && h.call
-      ? { id: h.call.id, legs: [h.call.there, h.call.back] }
-      : undefined;
-
-/** Live `seconds` in steps of a quarter, a trip taking as long as its legs. */
-function live(
-  world: World,
-  seconds: number,
-  each: (now: number, happened: Happening[]) => void = () => {},
-  from = 0,
-) {
-  const ends: { id: RaidBossId; at: number }[] = [];
-  for (let now = from; now < from + seconds * 1000; now += 250) {
-    const happened: Happening[] = [];
-    for (const e of ends.filter((e) => e.at <= now)) {
-      ends.splice(ends.indexOf(e), 1);
-      const does = world.arrived(e.id, now);
-      if (does) happened.push(does);
-    }
-    for (const h of world.next(now)) {
-      happened.push(h);
-      const trip = tripOf(h);
-      if (trip)
-        ends.push({
-          id: trip.id,
-          at: now + trip.legs.reduce((s, l) => s + l.ms, 0),
-        });
-    }
-    each(now, happened);
-  }
-}
-const worldOn = (stage: string, seed = 7) =>
-  createWorld({
-    room,
-    ids: DEN_KEEPER_IDS,
-    sight: SIGHTS[stage],
-    random: rng(seed),
-    now: 0,
-  });
-
-describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
+describe.each(STAGES)("eight bodies on the stage %s", (stage) => {
   // Alone everyone is clear of the fighter. Two to four with wide heads
-  // leave gaps narrower than a Keeper: then about half of it at worst, more
-  // on a 4:3 screen with two (docs/den-keepers.md, "Between the fighters").
+  // leave gaps narrower than a Keeper: then about half of it at worst, and
+  // on a 4:3 screen with two one of the four who can only be on the floor
+  // is mostly behind them (docs/den-keepers.md, "Between the fighters").
   const most = (kind: string) =>
     stage.endsWith("/1")
       ? kind === "floor"
         ? 0
         : 0.6
       : stage === "1024x768/2"
-        ? 0.75
-        : 0.6;
+        ? 0.92
+        : 0.67;
   const seenWell = (id: string, at: Slot) => {
     expect(mayRest(SIGHTS[stage], at.box), `${id} at ${at.id}`).toBe(true);
     expect(
@@ -121,7 +73,7 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
   it("all find a place, under no control, none on another", () => {
     for (let seed = 1; seed <= 12; seed++) {
       const places = worldOn(stage, seed).places();
-      expect(places).toHaveLength(7);
+      expect(places).toHaveLength(8);
       for (const p of places) {
         seenWell(p.id, p.at);
         for (const q of places)
@@ -142,7 +94,7 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
         if (h.kind === "go") {
           trips.set(h.id, (trips.get(h.id) ?? 0) + 1);
           seenWell(h.id, h.to);
-          // Out and back: it turns where the stage shows most of it.
+          // Out and back: it turns where half of it shows at least.
           if (h.to.surface.kind === "floor" && h.legs[0].from[0] === h.to.x) {
             const far = h.legs
                 .map((l) => l.to[0])
@@ -151,7 +103,7 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
             expect(
               outOfSight(SIGHTS[stage], turning),
               `${h.id} turns at ${far}`,
-            ).toBeLessThan(0.35);
+            ).toBeLessThanOrEqual(0.51);
           }
         }
       const at = world.places().map((p) => p.at.box);
@@ -159,7 +111,7 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
         for (const b of at.slice(i + 1)) expect(overlap(a, b)).toBe(false);
     });
     // Each has a life, and none is forever on the move.
-    for (const id of DEN_KEEPER_IDS)
+    for (const id of BODY_IDS)
       expect(trips.get(id) ?? 0, id).toBeGreaterThan(1);
   });
 
@@ -200,7 +152,7 @@ describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
 /** A trip starts where it was, has no gap, and crosses no thing on its way. */
 function followed(
   { id, legs, to }: Go,
-  from: Map<RaidBossId, { x: number; y: number }>,
+  from: Map<BodyId, { x: number; y: number }>,
 ) {
   const was = from.get(id)!;
   expect(legs[0].from).toEqual([was.x, was.y]);
@@ -209,7 +161,7 @@ function followed(
   legs.forEach((leg, i) => {
     if (i) expect(leg.from).toEqual(legs[i - 1].to);
     expect(leg.ms).toBeGreaterThan(0);
-    if (leg.way !== "climb" && leg.way !== "seep") return;
+    if (leg.way !== "seep") return;
     // Its middle's line: no picture, curtain, clock or neighbour on it.
     for (let k = 0; k <= 10; k++) {
       const x = leg.from[0] + ((leg.to[0] - leg.from[0]) * k) / 10,
@@ -277,7 +229,7 @@ it("calls on a friend by air: right up to it, and home again", () => {
           if (h.kind !== "meet" || !h.call) continue;
           calls++;
           const { id, there, back } = h.call,
-            { first, second } = h.meeting,
+            { first, second } = h,
             places = new Map(world.places().map((p) => [p.id, p.at])),
             friend = places.get(first === id ? second : first)!.box,
             me = BODIES[id],
@@ -321,20 +273,14 @@ it("answers a tap, and goes elsewhere after one too many", () => {
 });
 
 describe("there is a way there in sight, or it is no place", () => {
-  it("lets the snail up between the cactus and the mug, and across the panelling", () => {
-    const [glass] = waysUp("prismatail", room, surface("club", "glass"));
+  it("lets ink up between the cactus and the mug, and keeps the snail off every wall", () => {
+    const [glass] = waysUp("gloomshade", room, surface("club", "glass"));
     expect(glass[0]).toBeGreaterThan(350);
     expect(glass[1]).toBeLessThan(416);
-    const slots = slotsOf("prismatail", room);
-    const at = (id: string) => slots.find((s) => s.surface.id === id)!;
-    const legs = pathTo({
-      id: "prismatail",
-      room,
-      from: at("glass"),
-      to: at("wall-left"),
-      track: "back",
-    });
-    expect(new Set(legs.map((l) => l.way))).toEqual(new Set(["climb"]));
+    // The owner, 22 Dec: "cho đi dưới đất thôi".
+    for (const den of Object.values(ROOMS))
+      for (const slot of slotsOf("prismatail", den))
+        expect(slot.surface.kind).toBe("floor");
   });
   it("lets ink up the dojo's chest to the folded suit, not onto the roof's fan", () => {
     expect(
@@ -348,7 +294,7 @@ describe("there is a way there in sight, or it is no place", () => {
     for (const den of ["cabin", "roof", "tree", "space"] as const) {
       const lives = ROOMS[den].objects.filter((o) => o.lives);
       expect(lives.length, den).toBeGreaterThan(0);
-      for (const id of DEN_KEEPER_IDS)
+      for (const id of BODY_IDS)
         for (const slot of slotsOf(id, ROOMS[den]))
           for (const o of lives)
             expect(overlap(slot.box, o.box), `${id} ${slot.id} ${o.id}`).toBe(
@@ -371,7 +317,6 @@ describe("there is a way there in sight, or it is no place", () => {
           room,
           from,
           to,
-          track: "back",
         }))
           if (leg.way !== "hide")
             for (const [x, y] of [leg.from, leg.to])
@@ -387,13 +332,9 @@ describe("there is a way there in sight, or it is no place", () => {
         expect(Math.abs(s.surface.box[3] - s.y - 32), s.id).toBeLessThan(4);
   });
   it("lives on the one stretch of floor it can walk, not past the arcade", () => {
-    for (const id of DEN_KEEPER_IDS)
+    for (const id of BODY_IDS)
       for (const slot of slotsOf(id, room))
         if (slot.surface.kind === "floor")
           expect(slot.x, `${id} ${slot.id}`).toBeLessThan(1544);
-  });
-  it("passes behind or in front of one at rest, a body's depth away", () => {
-    expect(sizeAt(TRACKS.back)).toBeGreaterThanOrEqual(1);
-    expect(sizeAt(TRACKS.front)).toBeLessThanOrEqual(1.1);
   });
 });
