@@ -1,6 +1,7 @@
 import { STAR_SOUNDS } from "./files/stars";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import { STORY_SHALLOWS_SOUNDS } from "./files/story-shallows";
+import { STORY_GARDENS_SOUNDS } from "./files/story-gardens";
 import { STORY_HEIGHTS_SOUNDS } from "./files/story-heights";
 import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
@@ -23,6 +24,7 @@ const ALL = {
   ...STAR_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
   ...STORY_NOTE_SOUNDS,
+  ...STORY_GARDENS_SOUNDS,
   ...STORY_HEIGHTS_SOUNDS,
   ...STORY_PLAZA_SOUNDS,
 } satisfies Record<string, SoundFile>;
@@ -33,6 +35,7 @@ export const SOUND_SETS = [
   STAR_SOUNDS,
   STORY_SHALLOWS_SOUNDS,
   STORY_NOTE_SOUNDS,
+  STORY_GARDENS_SOUNDS,
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
 ] as const;

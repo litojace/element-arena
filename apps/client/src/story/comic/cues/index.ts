@@ -3,6 +3,7 @@
  * their own beside this one and one line here (docs/story-comics.md).
  */
 import type { CueSpec } from "./cue";
+import { GARDENS_CUES } from "./gardens";
 import { HEIGHTS_CUES } from "./heights";
 import { NOTE_CUES } from "./notes";
 import { PLAZA_CUES } from "./plaza";
@@ -16,6 +17,7 @@ export const CUE_FILES = [
   NOTE_CUES,
   VALE_CUES,
   SHALLOWS_CUES,
+  GARDENS_CUES,
   HEIGHTS_CUES,
   PLAZA_CUES,
 ] as const;
@@ -25,6 +27,7 @@ const ALL = {
   ...NOTE_CUES,
   ...VALE_CUES,
   ...SHALLOWS_CUES,
+  ...GARDENS_CUES,
   ...HEIGHTS_CUES,
   ...PLAZA_CUES,
 } satisfies Record<string, CueSpec>;
