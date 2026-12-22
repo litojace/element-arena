@@ -270,7 +270,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.looked",
               left: 44,
               right: 22,
-              top: 27.5,
+              top: 30,
               at: 3000,
             },
           ],
