@@ -1,5 +1,6 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
+import { stickerPack } from "../../../packages/shared/src/stickers";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import {
@@ -140,7 +141,9 @@ export function itemFacts(id: string, stars = 0) {
   const kind = skin ? "skin" : (SLOT_KIND[slot ?? ""] ?? "item");
   return {
     name: cosmeticName(id) ?? item?.name ?? id,
-    kind: t(`shop.preview.kind.${kind}` as "shop.preview.kind.item"),
+    kind: stickerPack(id)
+      ? t("storystickers.kind")
+      : t(`shop.preview.kind.${kind}` as "shop.preview.kind.item"),
     description:
       cosmeticText(id) ||
       (item && "description" in item ? item.description : "") ||

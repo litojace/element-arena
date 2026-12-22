@@ -1,6 +1,6 @@
 /**
  * The comic's marks, drawn big enough to read at a chat bubble's size: a
- * sleeper's Zs, a sweat drop, steam, tears, dizzy stars, a snowflake, a
+ * sleeper's Zs, a sweat drop, steam, tears, dizzy stars, a
  * startled bang. Marks, not words, so a sticker needs no translation.
  */
 type Ctx = CanvasRenderingContext2D;
@@ -53,7 +53,14 @@ export const drop = (c: Ctx, x: number, y: number, s: number, rot = 0) =>
   at(c, x, y, rot, () => {
     c.beginPath();
     c.moveTo(0, -s);
-    c.bezierCurveTo(s * 0.25, -s * 0.4, s * 0.62, -s * 0.05, s * 0.62, s * 0.35);
+    c.bezierCurveTo(
+      s * 0.25,
+      -s * 0.4,
+      s * 0.62,
+      -s * 0.05,
+      s * 0.62,
+      s * 0.35,
+    );
     c.arc(0, s * 0.35, s * 0.62, 0, Math.PI);
     c.bezierCurveTo(-s * 0.62, -s * 0.05, -s * 0.25, -s * 0.4, 0, -s);
     inked(c, "#7fd4ff");
@@ -91,27 +98,6 @@ export const star = (c: Ctx, x: number, y: number, s: number, rot = 0) =>
     }
     c.closePath();
     inked(c, "#ffd84a");
-  });
-
-export const snowflake = (c: Ctx, x: number, y: number, s: number, rot = 0) =>
-  at(c, x, y, rot, () => {
-    c.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3,
-        cos = Math.cos(a),
-        sin = Math.sin(a);
-      c.moveTo(0, 0);
-      c.lineTo(cos * s, sin * s);
-      for (const side of [-1, 1]) {
-        const b = a + side * 0.62;
-        c.moveTo(cos * s * 0.55, sin * s * 0.55);
-        c.lineTo(
-          cos * s * 0.55 + Math.cos(b) * s * 0.36,
-          sin * s * 0.55 + Math.sin(b) * s * 0.36,
-        );
-      }
-    }
-    inkedLine(c, "#e4fbff", s * 0.17);
   });
 
 /** A startled "!", as the comic draws it over a head. */
@@ -180,9 +166,23 @@ export const dugEarth = (c: Ctx, x: number, y: number, w: number) => {
   c.translate(x, y);
   c.beginPath();
   c.moveTo(-w / 2, 0);
-  c.bezierCurveTo(-w * 0.52, -w * 0.2, -w * 0.3, -w * 0.24, -w * 0.24, -w * 0.15);
+  c.bezierCurveTo(
+    -w * 0.52,
+    -w * 0.2,
+    -w * 0.3,
+    -w * 0.24,
+    -w * 0.24,
+    -w * 0.15,
+  );
   c.bezierCurveTo(-w * 0.16, -w * 0.29, 0, -w * 0.25, w * 0.04, -w * 0.15);
-  c.bezierCurveTo(w * 0.12, -w * 0.28, w * 0.27, -w * 0.27, w * 0.28, -w * 0.13);
+  c.bezierCurveTo(
+    w * 0.12,
+    -w * 0.28,
+    w * 0.27,
+    -w * 0.27,
+    w * 0.28,
+    -w * 0.13,
+  );
   c.bezierCurveTo(w * 0.4, -w * 0.22, w * 0.53, -w * 0.14, w / 2, 0);
   c.quadraticCurveTo(0, w * 0.13, -w / 2, 0);
   c.closePath();

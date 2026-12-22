@@ -29,6 +29,10 @@ import {
   type ChatMode,
   type ChatQuick,
 } from "../../../../packages/shared/src/chat";
+import type {
+  QuickSaid,
+  Sticker,
+} from "../../../../packages/shared/src/stickers";
 import { filterChat } from "../../../../packages/shared/src/chat-filter";
 import { iconLabel, menuIcon } from "../menu-icons";
 import { serverText } from "../i18n/server-text";
@@ -39,6 +43,8 @@ import type { MailboxStore } from "./mailbox";
 import type { Mail, MailGiven } from "../../../../packages/shared/src/mail";
 import { mailRows } from "./mailbox-view";
 import { quickLine, refusalLine } from "./quick-line";
+import { stickerTray } from "./sticker-tray";
+import { stickerElement } from "../story/stickers/sticker-view";
 import { locale, t } from "../i18n";
 
 export type ChatPlace = "hub" | "room" | "none";
@@ -56,7 +62,7 @@ export interface ChatHooks {
   /** `to`: the friend, on the Friends tab. */
   send(
     channel: ChatChannel,
-    body: { text: string } | { quick: ChatQuick },
+    body: { text: string } | QuickSaid,
     to?: string,
   ): Promise<Reply & { kept?: boolean }>;
   history(channel: ChatChannel, to?: string): Promise<ChatLine[]>;
@@ -64,6 +70,8 @@ export interface ChatHooks {
   friends(): Promise<ChatFriend[] | null>;
   /** You read everything this friend sent so far. */
   read(friendId: string): void;
+  /** The comic stickers this player owns (docs/story-stickers.md). */
+  stickers(): Sticker[];
   /** The signed-in player, or null. */
   me(): { id: string; guest: boolean } | null;
   /** Block a player (it asks first); resolves true once blocked. */
@@ -185,6 +193,13 @@ export function mountChat(hooks: ChatHooks): ChatView {
   const prefs = drawer.querySelector<HTMLElement>(".chat-prefs")!;
   const mailList = drawer.querySelector<HTMLOListElement>(".chat-mail")!;
 
+  // Comic stickers: their chip leads the quick row, their tray opens under it.
+  const stickers = stickerTray(
+    (s) => void sendQuick({ quick: s.standIn, sticker: s.id }),
+  );
+  quick.prepend(stickers.chip);
+  quick.after(stickers.element);
+
   const lines: Record<ChatChannel, ChatLine[]> = {
     party: [],
     team: [],
@@ -272,7 +287,9 @@ export function mountChat(hooks: ChatHooks): ChatView {
       eye.setAttribute("aria-label", t("chat.watching"));
     }
     const what = document.createElement("span");
-    what.textContent = l.quick ? quickLine(l.quick) : (l.text ?? "");
+    const sticker = l.sticker ? stickerElement(l.sticker) : null;
+    if (sticker) what.append(sticker);
+    else what.textContent = l.quick ? quickLine(l.quick) : (l.text ?? "");
     body.append(who, what);
     li.append(body);
     return li;
@@ -476,11 +493,13 @@ export function mountChat(hooks: ChatHooks): ChatView {
     input.disabled = !!refusal;
     input.placeholder = refusal || t("chat.input");
     form.querySelector<HTMLButtonElement>(".chat-send")!.disabled = !!refusal;
+    const usable =
+      !!active && mode !== "off" && !(active === "friend" && !friendTo);
     for (const b of Array.from(
       quick.querySelectorAll<HTMLButtonElement>("button"),
     ))
-      b.disabled =
-        !active || mode === "off" || (active === "friend" && !friendTo);
+      b.disabled = !usable;
+    stickers.sync(hooks.stickers(), usable);
   }
 
   function renderBadge() {
@@ -619,6 +638,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
       fitKeyboard();
     } else {
       input.blur();
+      stickers.close();
       drawer.style.removeProperty("--chat-keyboard");
       drawer.classList.remove("is-typing");
     }
@@ -767,20 +787,20 @@ export function mountChat(hooks: ChatHooks): ChatView {
     if (mailActive) renderMail();
     renderBadge();
   });
-  quick.addEventListener("click", async (e) => {
+  /** Send a preset line or a sticker where the drawer is. */
+  async function sendQuick(said: QuickSaid) {
+    if (!active) return;
+    const to = active === "friend" ? friendTo : null;
+    if (active === "friend" && !to) return;
+    const reply = await hooks.send(active, said, to?.id);
+    if (!reply.ok) say(refusalLine(reply.error ?? t("chat.sendFailed")));
+    else offlineNote(to, reply.kept);
+  }
+  quick.addEventListener("click", (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLElement>(
       "[data-chat-quick]",
     );
-    if (!chip || !active) return;
-    const to = active === "friend" ? friendTo : null;
-    if (active === "friend" && !to) return;
-    const reply = await hooks.send(
-      active,
-      { quick: chip.dataset.chatQuick as ChatQuick },
-      to?.id,
-    );
-    if (!reply.ok) say(refusalLine(reply.error ?? t("chat.sendFailed")));
-    else offlineNote(to, reply.kept);
+    if (chip) void sendQuick({ quick: chip.dataset.chatQuick as ChatQuick });
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

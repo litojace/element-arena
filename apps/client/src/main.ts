@@ -395,6 +395,7 @@ import { leaveButton } from "./settings/leave-button";
 import {
   bindChat,
   chatHooks,
+  stickersAtHand,
   chatMode,
   onChatConfig,
   onChatLine,
@@ -631,7 +632,8 @@ socket.on("connect", () => {
 });
 /** Quick chat in a battle (chat/battle-chat.ts). */
 const battleChat = mountBattleChat({
-  send: (quick) => request("chat-send", { channel: "room", quick }),
+  send: (said) => request("chat-send", { channel: "room", ...said }),
+  stickers: stickersAtHand,
   ping: (kind) => void request("raid-ping", { kind }),
   pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });

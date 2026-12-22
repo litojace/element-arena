@@ -1,0 +1,164 @@
+/* Comic stickers (docs/story-stickers.md): die-cut pictures with a cream rim
+   of their own, so none sits on a white bubble. In the battle's quick chat, the
+   chat drawer's tray, the Plaza's wheel, over a nameplate, in the feed, and
+   a chapter's pack as a prize. Cream is what is chosen (the picks). */
+:root[data-ui="poster"] .sticker {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── the battle: a row of their own over the calls ── */
+:root[data-ui="poster"] .battle-chat-stickers {
+  grid-column: 1 / -1;
+  display: grid;
+  /* The calls' own columns, so the rows line up. */
+  grid-template-columns: subgrid;
+}
+:root[data-ui="poster"] .battle-chat-grid button.is-sticker {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  padding: 2px;
+}
+:root[data-ui="poster"] .battle-chat-grid button.is-sticker .sticker {
+  width: 48px;
+  height: 48px;
+}
+:root[data-ui="poster"] .battle-nameplate > .chat-bubble.is-sticker {
+  /* No bigger: a sticker must not hide a fighter who stands above. */
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-ui="poster"] .battle-chat-say .sticker {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+}
+
+/* ── the chat drawer: the chip, the tray, a line ── */
+:root[data-ui="poster"] .chat-chip.is-stickers {
+  width: 44px;
+  padding: 1px;
+}
+:root[data-ui="poster"] .chat-chip.is-stickers[aria-expanded="true"] {
+  border-color: var(--paper);
+}
+:root[data-ui="poster"] .chat-stickers {
+  flex: none;
+  margin: 0 0 6px;
+  background: var(--ink-1);
+}
+:root[data-ui="poster"] .chat-stickers[hidden],
+:root[data-ui="poster"]
+  .chat-drawer:is(.is-typing, .is-listing)
+  .chat-stickers {
+  display: none;
+}
+:root[data-ui="poster"] .chat-stickers header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding-left: 8px;
+}
+:root[data-ui="poster"] .chat-stickers header b {
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+}
+:root[data-ui="poster"] .chat-sticker-pick {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .chat-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  /* Two rows and the top of a third: there is more to scroll to. */
+  max-height: 144px;
+  padding: 0 4px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root[data-ui="poster"] .chat-sticker-grid button {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  padding: 2px;
+  border: 2px solid transparent;
+  background: var(--ink-2);
+  cursor: pointer;
+}
+:root[data-ui="poster"] .chat-sticker-grid button:is(:hover, :focus-visible) {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .chat-sticker-grid button[aria-pressed="true"] {
+  border-color: var(--paper);
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .chat-sticker-grid .sticker {
+  width: 52px;
+  height: 52px;
+}
+:root[data-ui="poster"] .chat-line .sticker {
+  display: inline-block;
+  width: 56px;
+  height: 56px;
+  vertical-align: middle;
+}
+/* On a phone the open tray takes the typing box's place, as a keyboard
+   would, so the last line still shows whole over it. */
+@media (max-height: 480px) {
+  :root[data-ui="poster"] .chat-stickers:not([hidden]) + .chat-form {
+    display: none;
+  }
+}
+
+/* ── the Plaza: a row under the emote wheel ── */
+:root[data-ui="poster"] .plaza-layer .pz-wheel-stickers {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+:root[data-ui="poster"] .plaza-layer .pz-wheel-stickers[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-wheel .pz-wheel-stickers button {
+  position: static;
+  /* Four and their gaps: the wheel's own width, clear of Dash. */
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 2px;
+  transform: none;
+}
+
+/* ── a chapter's pack as a prize: its four faces ── */
+:root[data-ui="poster"] .sticker-pack {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .item-preview .ip-art > .sticker-pack {
+  width: 86%;
+  height: 86%;
+}

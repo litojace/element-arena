@@ -1,4 +1,7 @@
-import type { ChatQuick } from "../../../../packages/shared/src/chat";
+import type {
+  QuickSaid,
+  Sticker,
+} from "../../../../packages/shared/src/stickers";
 import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
@@ -63,8 +66,10 @@ export interface PlazaScreenOptions {
   ): Promise<boolean | void>;
   /** Players you blocked aren't shown on the Plaza (migration 110). */
   isBlocked?(accountId: string): boolean;
-  /** Send an emote as quick chat in chat's Nearby channel (chat.ts id). */
-  quickChat?(quick: ChatQuick): void;
+  /** Send an emote or a sticker as quick chat in the Nearby channel. */
+  quickChat?(said: QuickSaid): void;
+  /** The comic stickers for the wheel (docs/story-stickers.md). */
+  stickers?(): Sticker[];
   /** Your account, to find your own fighter for a Nearby bubble. */
   myAccountId?(): string | undefined;
   /** The server closed the Plaza (a room opened) or refused the join. */
@@ -88,7 +93,7 @@ export interface PlazaScreen {
   ): void;
   close(): void;
   /** A Nearby chat line: a bubble over the speaker's head. */
-  say(accountId: string, text: string): void;
+  say(accountId: string, text: string, sticker?: string): void;
   /** `cb` once the Plaza is whole on screen: a frame drawn since it opened
    *  or came back, its ground painted, your fighter in it (hub-cover.ts). */
   whenWhole(cb: () => void): void;
@@ -105,7 +110,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
       entrance?: string | null,
       victory?: string | null,
     ): void;
-    say(accountId: string, text: string): void;
+    say(accountId: string, text: string, sticker?: string): void;
     hide(): void;
     show(): void;
     close(): void;
@@ -156,7 +161,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   options.socket.on("connect", rejoin);
   join();
   return {
-    say: (accountId, text) => scene.say(accountId, text),
+    say: (accountId, text, sticker) => scene.say(accountId, text, sticker),
     look(next, skin, aura, entrance, victory) {
       scene.look(next, skin, aura ?? null, entrance ?? null, victory ?? null);
       character = next;

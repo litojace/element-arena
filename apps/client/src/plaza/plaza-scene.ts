@@ -140,7 +140,7 @@ import {
 } from "../../../../packages/shared/src/play-of-day";
 import "./plaza.css";
 import { t } from "../i18n";
-import { EMOTE_KEYS, PLAZA_HTML } from "./plaza-markup";
+import { EMOTE_KEYS, PLAZA_HTML, wheelStickers } from "./plaza-markup";
 import {
   fishTitle,
   fishName,
@@ -1409,7 +1409,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!(e.target instanceof Element)) return;
     const b = e.target.closest<HTMLElement>("[data-emote]");
     if (b) {
-      emote(b.dataset.emote as string);
+      emote(b.dataset.emote as string, b.dataset.sticker);
       toggleWheel(false);
       screen.focus({ preventScroll: true });
     }
@@ -1428,6 +1428,12 @@ export function openPlaza(options: PlazaScreenOptions) {
       // read while it is closed: its opening animation scales it.
       ws = getComputedStyle(w),
       rad = (parseFloat(ws.width) / 2) * (parseFloat(ws.scale) || 1);
+    const mine = show ? (options.stickers?.() ?? []) : [],
+      row = need("pz-wheel-stickers");
+    row.innerHTML = wheelStickers(mine);
+    row.hidden = !mine.length;
+    // The stickers' row hangs under the wheel: room for it there.
+    const under = mine.length ? 56 * (parseFloat(ws.scale) || 1) : 0;
     w.hidden = !show;
     // The Emote button lights up while its wheel is open (plaza.css).
     need("pz-emote-btn").setAttribute("aria-expanded", String(show));
@@ -1452,9 +1458,9 @@ export function openPlaza(options: PlazaScreenOptions) {
         row = (from.parentElement as HTMLElement).getBoundingClientRect(),
         rowTop = row.top - sr.top,
         across = row.width > row.height;
-      if (across && rowTop - 2 * rad - 8 >= top) {
+      if (across && rowTop - 2 * rad - under - 8 >= top) {
         x = r.left + r.width / 2 - sr.left;
-        y = rowTop - rad - 8;
+        y = rowTop - rad - under - 8;
       } else {
         const right = row.left + row.width / 2 - sr.left > sr.width / 2;
         x = right
@@ -1464,7 +1470,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     w.style.left = `${clamp(x, rad + 8, sr.width - rad - 8)}px`;
-    w.style.top = `${clamp(y, top + rad, sr.height - rad - 8)}px`;
+    w.style.top = `${clamp(y, top + rad, sr.height - rad - under - 8)}px`;
   }
   // A press anywhere outside the emote wheel or a player's card closes it
   // (the Emote button toggles its own wheel). On the Plaza itself that press
@@ -1895,15 +1901,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     asked.jump = asked.dash = false;
   }
   let emoteAt = 0;
-  function emote(e: string) {
+  function emote(e: string, sticker?: string) {
     const now = performance.now();
     if (now - emoteAt < 1000) return;
     emoteAt = now;
-    showEmote(P, e);
+    showEmote(P, e, sticker);
     // Through chat (Nearby): the server pops it over your head for everyone
     // in the Plaza, as before, and it shows in the chat's Nearby tab.
     const quick = e === "GG" ? "gg" : CHAT_EMOTE_OF[e];
-    if (options.quickChat && quick) options.quickChat(quick);
+    if (options.quickChat && quick) options.quickChat({ quick, sticker });
     else socket.emit("plaza-emote", { emote: e });
   }
   /**
@@ -1911,16 +1917,22 @@ export function openPlaza(options: PlazaScreenOptions) {
    * comes back from the server after the Emote button has already shown it
    * (emote()): the same bubble, still fresh, isn't started again.
    */
-  function say(accountId: string, text: string) {
-    if (accountId === options.myAccountId?.()) {
-      if (P.emote === text && P.emoteT > PLAZA.emoteSeconds - 1.5) return;
-      return showEmote(P, text);
-    }
-    for (const [id, b] of others)
-      if (profiles.get(id)?.accountId === accountId) return showEmote(b, text);
+  function say(accountId: string, text: string, sticker?: string) {
+    const me = accountId === options.myAccountId?.();
+    const id = [...others.keys()].find(
+      (id) => profiles.get(id)?.accountId === accountId,
+    );
+    const b = me ? P : id !== undefined && others.get(id);
+    if (!b) return;
+    // A sticker's stand-in, popped by the server a moment before its line.
+    if ((me || sticker) && freshEmote(b, text)) b.sticker = sticker ?? null;
+    else showEmote(b, text, sticker);
   }
-  function showEmote(b: Figure, e: string) {
+  const freshEmote = (b: Figure, e: string) =>
+    b.emote === e && b.emoteT > PLAZA.emoteSeconds - 1.5;
+  function showEmote(b: Figure, e: string, sticker?: string) {
     b.emote = e;
+    b.sticker = sticker ?? null;
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
     // painted the first time this look emotes.
@@ -1945,6 +1957,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (EMOTE_MOVES[pair.id])
       b.rig = plazaRig(b.character, b.skin, "down", true);
     b.emote = pair.icon;
+    b.sticker = null;
     b.emoteT = PLAZA_PAIR.playSeconds;
     b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
     b.pet?.play(
@@ -3178,7 +3191,12 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (ek !== b.emoteIdx) {
         b.emoteIdx = ek;
         if (pair) startPair(b, pair);
-        else if (emoteIdx) showEmote(b, EMOTE_KEYS[emoteIdx - 1]);
+        // (Its line came first with a sticker: that stays over the head.)
+        else if (
+          emoteIdx &&
+          !(b.sticker && freshEmote(b, EMOTE_KEYS[emoteIdx - 1]))
+        )
+          showEmote(b, EMOTE_KEYS[emoteIdx - 1]);
       }
     }
     for (const id of others.keys())

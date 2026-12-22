@@ -1,0 +1,280 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import type { Locale } from "../../apps/client/src/i18n/all";
+import {
+  createRoom,
+  openHub,
+  openPlaza,
+  openPlayPanel,
+  pickRoomMode,
+  pushUntilBattle,
+  settle,
+  skipTour,
+  snap,
+} from "./helpers";
+import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+
+// Story mode's comic stickers (docs/story-stickers.md): the row in a
+// battle's quick chat, the tray in the chat drawer, the row under the
+// Plaza's wheel, and a sticker over a head. A player without a pack sees
+// exactly what they saw before.
+const SIZES = [
+  { width: 667, height: 375, phone: true, island: false, lang: "en" },
+  { width: 667, height: 375, phone: true, island: false, lang: "vi" },
+  { width: 667, height: 375, phone: true, island: false, lang: "es" },
+  { width: 852, height: 393, phone: true, island: true, lang: "en" },
+  { width: 1440, height: 900, phone: false, island: false, lang: "en" },
+] as const;
+type Size = (typeof SIZES)[number];
+const label = (s: Size) =>
+  `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
+const ALL = ["stickers-c1", "stickers-c2", "stickers-c3", "stickers-c4"];
+
+async function opened(
+  browser: Browser,
+  size: Omit<Size, "lang"> & { lang: Locale },
+  owned: string[],
+) {
+  const context = await browser.newContext({
+    viewport: { width: size.width, height: size.height },
+    isMobile: size.phone,
+    hasTouch: size.phone,
+    deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
+  });
+  const page = await context.newPage();
+  await skipTour(page);
+  await page.addInitScript(
+    ({ owned, lang }) => {
+      (window as any).__economyPatch = { owned };
+      localStorage.setItem("ea-locale", lang);
+    },
+    { owned, lang: size.lang },
+  );
+  return { context, page };
+}
+/** Every sent chat line, as the page put it on the wire. */
+const listen = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as any;
+    w.__sent = [];
+    const before = w.__emit;
+    w.__emit = (ev: string, data: unknown) => {
+      if (ev === "chat-send") w.__sent.push(data);
+      before?.(ev, data);
+    };
+  });
+const sent = (page: Page) => page.evaluate(() => (window as any).__sent);
+async function battle(page: Page, size: Size) {
+  const errors = await openHub(page);
+  if (size.island) await setInsets(page, ISLAND);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "teams", phase: "playing" }),
+  );
+  await listen(page);
+  await openPlayPanel(page);
+  await pickRoomMode(page, "teams");
+  await createRoom(page);
+  await pushUntilBattle(page);
+  return errors;
+}
+const said = (page: Page, line: Record<string, unknown>) =>
+  page.evaluate(
+    (line) =>
+      (window as any).__sock.fire("chat", {
+        at: Date.now(),
+        channel: "room",
+        ...line,
+      }),
+    line,
+  );
+/** Whether every sticker shown in `selector` has its picture. */
+const painted = (page: Page, selector: string) =>
+  expect
+    .poll(() =>
+      page
+        .locator(`${selector} img.sticker`)
+        .evaluateAll(
+          (all) =>
+            all.length > 0 &&
+            (all as HTMLImageElement[]).every(
+              (i) => i.complete && i.naturalWidth > 0,
+            ),
+        ),
+    )
+    .toBe(true);
+
+for (const size of SIZES) {
+  test(`stickers in a battle at ${label(size)}`, async ({ browser }, info) => {
+    const { context, page } = await opened(browser, size, ALL);
+    try {
+      const errors = await battle(page, size);
+      await page.click("#battle-chat");
+      const grid = page.locator("#battle-chat-grid");
+      await settle(page);
+      // The newest pack until you pick.
+      await expect(grid.locator(".is-sticker")).toHaveCount(4);
+      await painted(page, "#battle-chat-grid");
+      expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
+      await snap(page, info, `sticker-battle-menu-${label(size)}`);
+      await grid.locator('[data-battle-sticker="c4-mochi"]').click();
+      await expect(grid).toBeHidden();
+      // An older game reads the heart; a newer one, the sticker.
+      expect(await sent(page)).toEqual([
+        { channel: "room", quick: "heart", sticker: "c4-mochi" },
+      ]);
+      // A teammate's and a rival's: over their names and in the feed.
+      await page.evaluate(() => {
+        const w = window as any;
+        const at = (id: string) =>
+          w.__snap.players.find((p: any) => p.id === id);
+        at("p2").x = at("p3").x + 190;
+        at("p2").y = at("p3").y - 60;
+        w.__push();
+      });
+      await said(page, {
+        id: 1,
+        from: { id: "acct-p3", name: "Rae" },
+        fighter: "p3",
+        quick: "wave",
+        sticker: "c1-hello",
+      });
+      await said(page, {
+        id: 2,
+        from: { id: "acct-p2", name: "Kai" },
+        fighter: "p2",
+        quick: "cool",
+        sticker: "c2-royal",
+      });
+      // (Held open: a screenshot jumps every animation to its end.)
+      await page.evaluate(() => {
+        for (const b of document.querySelectorAll<HTMLElement>(
+          ".battle-nameplate > .chat-bubble",
+        )) {
+          b.getAnimations().forEach((a) => a.cancel());
+          b.style.opacity = "1";
+          b.style.transform = "translate(-50%, 0)";
+        }
+        for (const li of document.querySelectorAll<HTMLElement>(
+          ".battle-chat-feed li",
+        ))
+          li.style.animation = "none";
+      });
+      for (const who of ["p3", "p2"])
+        await painted(page, `.battle-nameplate[data-fighter="${who}"]`);
+      await painted(page, ".battle-chat-feed");
+      await snap(page, info, `sticker-battle-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`stickers in the chat drawer and on the Plaza at ${label(size)}`, async ({
+    browser,
+  }, info) => {
+    const { context, page } = await opened(browser, size, ALL);
+    try {
+      const errors = await openPlaza(page);
+      if (size.island) await setInsets(page, ISLAND);
+      await listen(page);
+      // The wheel: the picks in a row under it, one tap sends.
+      await page.click("#pz-emote-btn");
+      await settle(page);
+      await painted(page, "#pz-wheel-stickers");
+      const row = (await page.locator("#pz-wheel-stickers").boundingBox())!;
+      expect(row.y + row.height).toBeLessThanOrEqual(size.height);
+      for (const id of [
+        "pz-dash",
+        "pz-jump",
+        "pz-emote-btn",
+        "pz-treat",
+        "pz-album-btn",
+      ]) {
+        const button = await page.locator(`#${id}`).boundingBox();
+        if (!button) continue;
+        const clear =
+          row.x + row.width <= button.x ||
+          button.x + button.width <= row.x ||
+          row.y + row.height <= button.y ||
+          button.y + button.height <= row.y;
+        expect(clear, `the stickers under the wheel, clear of ${id}`).toBe(
+          true,
+        );
+      }
+      await snap(page, info, `sticker-plaza-wheel-${label(size)}`);
+      await page.click('#pz-wheel-stickers [data-sticker="c4-surprise"]');
+      expect(await sent(page)).toEqual([
+        { channel: "place", quick: "laugh", sticker: "c4-surprise" },
+      ]);
+      const mine = () =>
+        page.evaluate(() => {
+          const { emote, sticker } = (window as any).__plaza.P;
+          return [emote, sticker];
+        });
+      expect(await mine()).toEqual(["😂", "c4-surprise"]);
+      await page.waitForTimeout(400);
+      await snap(page, info, `sticker-plaza-${label(size)}`);
+
+      // The drawer: the tray sends, or picks the four at hand.
+      await page.click("#chat-button");
+      await page.click(".chat-chip.is-stickers");
+      const tray = page.locator(".chat-stickers");
+      await expect(tray).toBeVisible();
+      await settle(page);
+      await expect(tray.locator("[data-sticker]")).toHaveCount(16);
+      await painted(page, ".chat-stickers");
+      expect(await layoutProblems(page, ".chat-stickers")).toEqual([]);
+      await tray.locator('[data-sticker="c1-hmph"]').click();
+      await painted(page, ".chat-lines");
+      await snap(page, info, `sticker-tray-${label(size)}`);
+      await tray.locator(".chat-sticker-pick").click();
+      await tray.locator('[data-sticker="c1-hmph"]').click();
+      await expect(
+        tray.locator('[aria-pressed="true"][data-sticker]'),
+      ).toHaveCount(4);
+      await snap(page, info, `sticker-pick-${label(size)}`);
+      expect(
+        await page.evaluate(() =>
+          JSON.parse(localStorage.getItem("ea-sticker-picks")!),
+        ),
+      ).toEqual(["c4-mochi", "c4-surprise", "c4-help", "c1-hmph"]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("without a pack, quick chat and the wheel are as they were", async ({
+  browser,
+}) => {
+  const size = SIZES[0];
+  const { context, page } = await opened(browser, size, []);
+  try {
+    const errors = await openPlaza(page);
+    await page.click("#pz-emote-btn");
+    await expect(page.locator("#pz-wheel")).toBeVisible();
+    await expect(page.locator("#pz-wheel-stickers")).toBeHidden();
+    await page.click("#chat-button");
+    await expect(page.locator(".chat-quick")).toBeVisible();
+    await expect(page.locator(".chat-chip.is-stickers")).toBeHidden();
+    await expect(page.locator(".chat-stickers")).toBeHidden();
+    // Someone else's sticker still shows; one this build doesn't know shows
+    // its stand-in, never a gap.
+    for (const [id, sticker] of [
+      [91, "c1-nap"],
+      [92, "c99-unknown"],
+    ])
+      await said(page, {
+        id,
+        channel: "place",
+        from: { id: "acct-x", name: "Kai" },
+        quick: "laugh",
+        sticker,
+      });
+    await expect(page.locator('[data-line="91"] img.sticker')).toBeVisible();
+    await expect(page.locator('[data-line="92"]')).toContainText("😂");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
