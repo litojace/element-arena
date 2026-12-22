@@ -88,7 +88,7 @@ export const GARDENS_SCENES = {
   // The teahouse, the bridge over its lily pond, cherries in flower.
   teahouse: [
     far("teahouse", -250, 12, 1),
-    far("bridge", 226, 6, 1.05),
+    far("bridge", 226, 32, 1.05),
     tree("maple", -186, 96, 1.05),
     tree("cherry", 172, 78, 1.1),
     tree("evergreen", 200, 160, 0.95),
@@ -98,8 +98,8 @@ export const GARDENS_SCENES = {
   ],
   // Under the Yard's wall: more of them, watching.
   yardWall: [
-    far("hedgeCopy", -176, 106, 0.95),
-    tree("maple", -172, 178, 1),
+    far("hedgeCopy", -170, 134, 0.95),
+    tree("maple", -160, 196, 1),
     far("yardPost", 142, 6, 1),
     far("yardWall", 184, 40, 0.95, "yard"),
     tree("cherry", 178, 96, 1.1),

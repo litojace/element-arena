@@ -187,8 +187,8 @@ function ways(c: Ctx, s: Stand) {
   });
 }
 
-/** The maze's corner; turned round with `s.flip`. */
-export function hedgeMaze(c: Ctx, s: Stand) {
+/** The maze's corner, a green cat in it or not; turned round with `s.flip`. */
+export function hedgeMaze(c: Ctx, s: Stand, { cat = true } = {}) {
   const side = s.flip ? -1 : 1;
   const [bx, by] = [s.x, s.y];
   ways(c, s);
@@ -209,13 +209,14 @@ export function hedgeMaze(c: Ctx, s: Stand) {
     );
   };
   MAZE.slice(0, -1).forEach(piece);
-  topiaryCat(
-    c,
-    bx + MAZE_CAT.x * side * s.k,
-    by - MAZE_CAT.up * s.k,
-    MAZE_CAT.h * s.k,
-    s.seed,
-    side,
-  );
+  if (cat)
+    topiaryCat(
+      c,
+      bx + MAZE_CAT.x * side * s.k,
+      by - MAZE_CAT.up * s.k,
+      MAZE_CAT.h * s.k,
+      s.seed,
+      side,
+    );
   piece(MAZE[MAZE.length - 1], MAZE.length - 1);
 }

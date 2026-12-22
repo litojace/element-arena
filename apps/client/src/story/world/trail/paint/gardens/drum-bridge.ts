@@ -1,10 +1,11 @@
 /**
- * The Gardens' arched bridge over its lily pond, whole, as the trail sees
+ * The Gardens' arched bridge over its brook, whole, as the trail sees
  * it from a little above: the near face and its arch, the walk over it, a
  * rail each side, and the water dark under it. (The comic's own bridge
  * shows its far side only: people stand on it there.)
  */
 import {
+  castShade,
   css,
   ink,
   trace,
@@ -13,7 +14,7 @@ import {
 import { stoneBlock } from "../../../../comic/scenery/paint/gardens-build";
 import { GARDEN } from "../../../../comic/scenery/paint/gardens-palette";
 import type { Stand } from "../stand";
-import { pond } from "./water";
+import { brook } from "./brook";
 
 type P = [number, number];
 
@@ -25,6 +26,8 @@ const FOOT = 13;
 /** How deep the walk is, seen from here. */
 const DEEP = 13;
 const RAIL = 15;
+/** How tall it stands upside down in the water, seen from so high. */
+const MIRROR = 0.5;
 /** Where the arch opens and closes along it, and how high it is. */
 const ARCH = { from: 0.17, to: 0.83, high: 31 } as const;
 
@@ -43,16 +46,35 @@ export function drumBridge(c: Ctx, s: Stand) {
   const along = (edge: (t: number) => P, a: number, b: number, n = 24) =>
     Array.from({ length: n + 1 }, (_, i) => edge(a + ((b - a) * i) / n));
 
-  pond(c, at(0, 17), 70 * s.k, 16 * s.k, s);
-  // The arch's own shade on the water under it.
-  c.save();
-  trace(c, [
-    ...along(under, ARCH.from, ARCH.to),
-    ...along((t) => at(-HALF + 2 * HALF * t, 7), ARCH.to, ARCH.from),
-  ]);
-  c.fillStyle = css(GARDEN.waterDeep, 0.62);
-  c.fill();
-  c.restore();
+  // Its shade on the grass, east of each foot as every other thing's.
+  castShade(c, (g) => {
+    for (const foot of [-HALF, HALF]) {
+      const [x, y] = at(foot + 9, FOOT - 4);
+      g.beginPath();
+      g.ellipse(x, y, 22 * s.k, 6 * s.k, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+  brook(c, s, () => {
+    // The arch's own shade on the water under it, and the bridge upside
+    // down in the pool before it.
+    trace(c, [
+      ...along(under, ARCH.from, ARCH.to),
+      ...along((t) => at(-HALF + 2 * HALF * t, FOOT - 9), ARCH.to, ARCH.from),
+    ]);
+    c.fillStyle = css(GARDEN.waterDeep, 0.7);
+    c.fill();
+    const mirrored = ([x, y]: P): P => {
+      const line = s.y - (FOOT - 7) * s.k;
+      return [x, line + (line - y) * MIRROR];
+    };
+    trace(c, [
+      ...along(near, 0, 1).map(mirrored),
+      ...along(under, 1, 0).map(mirrored),
+    ]);
+    c.fillStyle = css(GARDEN.stoneShade, 0.42);
+    c.fill();
+  });
 
   const rail = (edge: (t: number, up?: number) => P, seed: number) => {
     const posts = 7;

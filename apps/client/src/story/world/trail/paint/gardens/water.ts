@@ -47,7 +47,35 @@ function oval(
   });
 }
 
-/** Stones set round an oval, the far ones first; `near` picks a half. */
+/** Stones set along a bank, the far ones first. */
+export function bankStones(
+  c: Ctx,
+  spots: readonly { x: number; y: number; size: number }[],
+  seed: number,
+) {
+  const set = spots.map((at, i) => ({ ...at, i })).sort((a, b) => a.y - b.y);
+  for (const { x, y, size, i } of set) {
+    const w = size * (0.8 + hash01(i, seed) * 0.5),
+      h = w * 0.42;
+    stoneBlock(
+      c,
+      [
+        [x - w * 0.72, y - h * 0.5],
+        [x - w * 0.3, y - h],
+        [x + w * 0.45, y - h * 0.9],
+        [x + w * 0.8, y - h * 0.2],
+        [x + w * 0.5, y + h * 0.5],
+        [x - w * 0.6, y + h * 0.45],
+      ],
+      seed + i,
+      0.02,
+      0.16,
+      1.2,
+    );
+  }
+}
+
+/** Stones set round an oval. */
 function rim(
   c: Ctx,
   x: number,
@@ -58,46 +86,22 @@ function rim(
   seed: number,
 ) {
   const n = Math.round((Math.PI * (rx + ry)) / (size * 1.7));
-  const stones = Array.from({ length: n }, (_, i) => {
+  const spots = Array.from({ length: n }, (_, i) => {
     const a = (i / n) * Math.PI * 2;
-    return { sx: x + Math.cos(a) * rx, sy: y + Math.sin(a) * ry, i };
-  }).sort((a, b) => a.sy - b.sy);
-  for (const { sx, sy, i } of stones) {
-    const w = size * (0.8 + hash01(i, seed) * 0.5),
-      h = w * 0.42;
-    stoneBlock(
-      c,
-      [
-        [sx - w * 0.72, sy - h * 0.5],
-        [sx - w * 0.3, sy - h],
-        [sx + w * 0.45, sy - h * 0.9],
-        [sx + w * 0.8, sy - h * 0.2],
-        [sx + w * 0.5, sy + h * 0.5],
-        [sx - w * 0.6, sy + h * 0.45],
-      ],
-      seed + i,
-      0.02,
-      0.16,
-      1.2,
-    );
-  }
+    return { x: x + Math.cos(a) * rx, y: y + Math.sin(a) * ry, size };
+  });
+  bankStones(c, spots, seed);
 }
 
-/** A lily pond at (x, y), `rx` by `ry`, set in stones. */
-export function pond(
-  c: Ctx,
-  [x, y]: readonly [number, number],
-  rx: number,
-  ry: number,
-  { k, seed }: Pick<Stand, "k" | "seed">,
-) {
-  oval(c, x, y, rx, ry, seed, 1);
-  lilies(c, x + 4 * k, y + 1, rx * 0.7, ry * 0.6, 7, seed, 11 * k);
-  rim(c, x, y, rx, ry, 9 * k, seed);
+/** A lily pond set in stones. */
+export function lilyPond(c: Ctx, s: Stand) {
+  const rx = 41 * s.k,
+    ry = 14 * s.k,
+    y = s.y - 18 * s.k;
+  oval(c, s.x, y, rx, ry, s.seed, 1);
+  lilies(c, s.x + 4 * s.k, y + 1, rx * 0.7, ry * 0.6, 7, s.seed, 11 * s.k);
+  rim(c, s.x, y, rx, ry, 9 * s.k, s.seed);
 }
-
-export const lilyPond = (c: Ctx, s: Stand) =>
-  pond(c, [s.x, s.y - 18 * s.k], 41 * s.k, 14 * s.k, s);
 
 /**
  * Sinks what is on this sheet to its waterline at `y`: what lies under it is

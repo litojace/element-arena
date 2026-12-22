@@ -205,9 +205,10 @@ export const GARDENS_DRAW: Readonly<
   lanternLine,
   topiaryCat: (c, s) =>
     topiaryCat(c, s.x, s.y, 72 * s.k, s.seed, s.flip ? -1 : 1),
-  hedgeMaze,
+  hedgeMaze: (c, s) => hedgeMaze(c, s),
+  // No green cat behind Inkpurr's copy: two dark cats would read as one.
   mazeCopy: (c, s) => {
-    hedgeMaze(c, s);
+    hedgeMaze(c, s, { cat: false });
     const side = s.flip ? -1 : 1;
     inkCopy(
       c,

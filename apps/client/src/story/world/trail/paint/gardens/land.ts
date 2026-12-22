@@ -34,7 +34,6 @@ import {
   crescentMoon,
   farHills,
   mist,
-  moonClouds,
   nightSky,
 } from "../../../../comic/scenery/paint/gardens-sky";
 import {
@@ -57,28 +56,34 @@ import {
 } from "../trail-frame";
 import { placeScenes } from "../trail-placement";
 import { road } from "../trail-road";
+import { nightClouds, type Band } from "./night-cloud";
 import { gardensRoad } from "./road-look";
 import { GARDENS_SHAPES } from "./shapes";
 import { stillWater } from "./water";
 
 const HY = TRAIL_H * TRAIL_HORIZON;
 
+/** The night's cloud: long bands low in the sky, a few threads above. */
+const CLOUDS: readonly Band[] = [
+  { x: 0.17, y: 0.62, long: 0.32, thick: 30, dense: 0.8 },
+  { x: 0.34, y: 0.4, long: 0.26, thick: 19, dense: 0.6 },
+  { x: 0.52, y: 0.68, long: 0.44, thick: 34, dense: 0.8 },
+  { x: 0.66, y: 0.36, long: 0.3, thick: 21, dense: 0.6 },
+  { x: 0.83, y: 0.56, long: 0.32, thick: 28, dense: 0.75 },
+].map((b) => ({
+  ...b,
+  x: b.x * FAR_W,
+  y: b.y * HY,
+  long: b.long * FAR_W,
+}));
+
 function far(c: Ctx) {
   c.fillStyle = css(GARDEN.skyLow);
   c.fillRect(0, 0, FAR_W, TRAIL_H);
   nightSky(c, HY, 5);
-  moonClouds(
-    c,
-    [
-      [FAR_W * 0.09, HY * 0.52, 30],
-      [FAR_W * 0.3, HY * 0.36, 40],
-      [FAR_W * 0.47, HY * 0.58, 30],
-      [FAR_W * 0.66, HY * 0.4, 42],
-      [FAR_W * 0.88, HY * 0.55, 34],
-    ],
-    44,
-  );
-  crescentMoon(c, FAR_W * 0.2, HY * 0.4, 30);
+  const moonAt = { x: FAR_W * 0.2, y: HY * 0.4, reach: FAR_W * 0.3 };
+  crescentMoon(c, moonAt.x, moonAt.y, 30);
+  nightClouds(c, CLOUDS, moonAt, 44);
   farHills(c, HY + 6, 9);
   mist(c, HY + 8, 46, 0.5, 13);
 }
