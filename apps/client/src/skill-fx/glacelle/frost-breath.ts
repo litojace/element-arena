@@ -75,9 +75,16 @@ function teeth(fx: Fx, cone: Breath, grown: number, alpha: number) {
     }
 }
 
+/** Its back, the faintest first: [how far back it reaches, how strong]. */
+const MELTS = [
+  [1, 0.26],
+  [0.62, 0.36],
+  [0.24, 0.6],
+] as const;
+
 /**
  * One front of fog at `k` of the way: a crescent, its leading edge rolling
- * in round heads and its back drawn out thin.
+ * in round heads, crisp, and its back melting into the air behind it.
  */
 function front(g: G, cone: Breath, k: number, seed: number, alpha: number) {
   const shown = smoothstep(0, 0.12, k) * (1 - smoothstep(0.76, 1, k)) * alpha,
@@ -85,32 +92,31 @@ function front(g: G, cone: Breath, k: number, seed: number, alpha: number) {
     r = 20 + (cone.range - 26 - deep) * k,
     n = 40,
     heads = 3 + Math.round(3 * k + hash(seed)),
-    /** The crescent, its front pulled in to `share` of its depth. */
-    body = (share: number, lift: number) => {
-      const row = (lead: boolean) =>
-        Array.from({ length: n + 1 }, (_, i) => {
-          const u = (i / n) * 2 - 1,
-            full = Math.sqrt(Math.max(0, 1 - u * u)),
-            head = Math.abs(Math.sin((u * 0.5 + 0.5) * heads * Math.PI)) ** 0.6,
-            out = lead
-              ? full * (0.45 + 0.5 * head) * share
-              : -full * (0.35 + 0.12 * Math.sin(u * 9 + seed)) * share,
-            at = spot(cone, r + deep * out, u * cone.half * 0.9);
-          return { x: at.x - lift * 0.6, y: at.y - lift };
-        });
-      return [...row(true), ...row(false).reverse()];
-    };
+    /** A line across it, `out` in depths from its middle at `u`, -1 to 1. */
+    row = (out: (u: number) => number, lift = 0) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const u = (i / n) * 2 - 1,
+          full = Math.sqrt(Math.max(0, 1 - u * u)),
+          at = spot(cone, r + deep * full * out(u), u * cone.half * 0.9);
+        return { x: at.x - lift * 0.6, y: at.y - lift };
+      }),
+    lead = (u: number) =>
+      0.45 + 0.5 * Math.abs(Math.sin((u * 0.5 + 0.5) * heads * Math.PI)) ** 0.6,
+    back = (u: number) => -0.55 - 0.14 * Math.sin(u * 9 + seed);
   if (shown <= 0.02) return;
-  g.lineStyle(3.4, cone.ice.ink, 0.85 * shown).strokePoints(
-    body(1, 0),
-    true,
-    true,
-  );
-  g.fillStyle(cone.ice.shade, 0.95 * shown).fillPoints(body(1, 0), true);
-  g.fillStyle(cone.ice.core, 0.95 * shown).fillPoints(
-    body(0.66, deep * 0.08),
-    true,
-  );
+  g.lineStyle(3.4, cone.ice.ink, 0.85 * shown).strokePoints(row(lead));
+  const front = row(lead),
+    lit = row((u) => 0.66 * lead(u), deep * 0.08);
+  for (const [far, strong] of MELTS)
+    g.fillStyle(cone.ice.shade, strong * shown).fillPoints(
+      [...front, ...row((u) => far * back(u)).reverse()],
+      true,
+    );
+  for (const [far, strong] of MELTS)
+    g.fillStyle(cone.ice.core, strong * shown).fillPoints(
+      [...lit, ...row((u) => 0.66 * far * back(u), deep * 0.08).reverse()],
+      true,
+    );
 }
 
 /** Threads of cold blown straight out between the fronts. */
