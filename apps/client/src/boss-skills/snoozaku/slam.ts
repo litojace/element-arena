@@ -35,7 +35,7 @@ function trunk(
   const count = stage.low ? 7 : 11,
     long = Math.hypot(lane.tx - lane.x, lane.ty - lane.y),
     lean =
-      REARED * (1 - fallen) + 0.05 * Math.sin(stage.time * 9) * (1 - fallen),
+      REARED * (1 - fallen) + 0.05 * Math.sin(stage.sway * 9) * (1 - fallen),
     reach = mix(SHORT, 1, fallen) * grown;
   for (let i = 0; i < count; i++) {
     const s = i / (count - 1),

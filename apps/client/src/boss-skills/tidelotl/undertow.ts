@@ -25,7 +25,7 @@ function whirlpool(
   const reach = radius * (stage.low ? 1.9 : WINDS) * mix(0.55, 1, strength);
   stage.put("whirl-0", x, y, 0, {
     scale: reach / PAINTED,
-    turn: -stage.time * SPIN,
+    turn: -stage.sway * SPIN,
     alpha: strength,
     depth: UNDER_PIECES,
     clear: true,

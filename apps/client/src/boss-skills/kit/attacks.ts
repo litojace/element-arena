@@ -2,12 +2,16 @@
 // it has landed.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { BossCast } from "../../boss-performance";
+import { clearsAt, goneBy } from "./aftermath";
+import { play, playWarning, STILL, type Still } from "./calm";
 import type { Landing, Landings } from "./landings";
 import type { Stage } from "./stage";
 
 export interface Attack {
   /** How long what it leaves is seen (s). */
   life: number;
+  /** The moments of it that Reduce motion holds. */
+  still?: Still;
   warning?: (stage: Stage, w: RaidWarning) => void;
   hit: (stage: Stage, hit: Landing) => void;
 }
@@ -20,13 +24,29 @@ export function drawAttacks(
   casts: readonly BossCast[],
   clock: number,
 ) {
-  for (const w of stage.state.raid!.warnings)
-    attacks[w.kind]?.warning?.(stage, w);
+  for (const w of stage.state.raid!.warnings) {
+    const attack = attacks[w.kind];
+    if (attack?.warning)
+      playWarning(
+        stage,
+        w,
+        attack.still?.warning ?? STILL.warning,
+        attack.warning,
+      );
+  }
   for (const hit of landings.follow(
     stage.state,
     casts,
     clock,
     (kind) => attacks[kind]?.life,
-  ))
-    attacks[hit.cast.kind]!.hit(stage, hit);
+  )) {
+    const { life, still, hit: draw } = attacks[hit.cast.kind]!;
+    play(
+      stage,
+      hit,
+      stage.calm ? Math.min(life, goneBy(clearsAt(hit, stage.state))) : life,
+      still?.hit ?? STILL.hit,
+      draw,
+    );
+  }
 }

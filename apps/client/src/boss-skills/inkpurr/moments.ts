@@ -1,5 +1,6 @@
 // Inkpurr's own moments: ink knocked off it, a copy that bursts, the moon
 // that shows the real one, the anger of a new chapter, and its last pool.
+import { play } from "../kit/calm";
 import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -55,8 +56,7 @@ function drawPop(stage: Stage, p: Popped) {
   );
 }
 /** The real one, found: the moon comes up in the ink under it. */
-function drawFound(stage: Stage, { found }: Bodies) {
-  if (!found) return;
+function drawFound(stage: Stage, found: NonNullable<Bodies["found"]>) {
   const { age, x } = found,
     y = found.y + FOOT,
     left = 1 - smooth((age - 0.9) / 0.6);
@@ -175,6 +175,6 @@ export function drawMoment(stage: Stage, m: Moment, bodies: Bodies) {
   }
 }
 export function drawBodies(stage: Stage, bodies: Bodies) {
-  for (const p of bodies.popped) drawPop(stage, p);
-  drawFound(stage, bodies);
+  for (const p of bodies.popped) play(stage, p, 1, 0.2, drawPop);
+  if (bodies.found) play(stage, bodies.found, 1.5, 0.5, drawFound);
 }

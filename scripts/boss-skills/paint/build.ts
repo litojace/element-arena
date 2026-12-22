@@ -13,6 +13,7 @@ import { down, dream, note, sheep, star, zee } from "./dream-things";
 import { ghost, kitten, mitt, reach } from "./ink-paws";
 import {
   climb,
+  glade,
   lick,
   moon,
   night,
@@ -24,7 +25,15 @@ import {
   wellFar,
   wellNear,
 } from "./ink-spills";
-import { cage, gem, moon, pane, plume, shard, teeth } from "./glass";
+import {
+  cage,
+  gem,
+  moon as blackMoon,
+  pane,
+  plume,
+  shard,
+  teeth,
+} from "./glass";
 import { block, cluster, fire, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
@@ -79,6 +88,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [print, 2.6],
     [climb, 1.4],
     [night, 1.2],
+    [glade, 1.1],
   ],
   snoozaku: [
     [puff, 1.4],
@@ -97,7 +107,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [teeth, 1.3],
     [plume, 1.4],
     [pane, 1.6],
-    [moon, 1.5],
+    [blackMoon, 1.5],
     [cage, 1.5],
   ],
 };

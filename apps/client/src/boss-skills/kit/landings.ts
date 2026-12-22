@@ -57,6 +57,10 @@ export class Landings {
       if (hit.age > (life(hit.cast.kind) ?? 0)) this.all.delete(id);
     return this.all.values();
   }
+  /** Whether this warning struck, and what it left is still seen. */
+  has(id: number) {
+    return this.all.has(id);
+  }
   private latest() {
     let at = -Infinity;
     for (const hit of this.all.values()) at = Math.max(at, hit.landed);

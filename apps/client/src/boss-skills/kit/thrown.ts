@@ -12,6 +12,8 @@ export interface Throw {
 }
 const GRAVITY = 900;
 
+/** Long after: where it lies when it is drawn still (kit/calm.ts). */
+export const REST = 9;
 /** Where it is `age` seconds on: it lands, hops once lower, and lies still. */
 export function flight(t: Throw, age: number) {
   const air = (2 * t.up) / GRAVITY,

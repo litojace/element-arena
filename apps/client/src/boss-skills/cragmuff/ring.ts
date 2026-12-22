@@ -8,7 +8,7 @@ const MIDDLE = { x: 800, y: 450 };
 
 export function drawRing(stage: Stage, radius: number) {
   const teeth = stage.low ? 9 : 18,
-    turn = stage.time * 0.9;
+    turn = stage.sway * 0.9;
   for (let i = 0; i < teeth; i++) {
     const a = ((i + 0.5) / teeth) * TAU,
       x = MIDDLE.x + Math.cos(a) * (radius + 12),

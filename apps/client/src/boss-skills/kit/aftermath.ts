@@ -23,6 +23,8 @@ export function clearsAt(hit: Landing, state: Snapshot, from = 0) {
   if (warned(state)) hit.warned ??= Math.max(hit.age, STRIKE);
   return Math.min(from + AFTERMATH - GOES, hit.warned ?? Infinity);
 }
+/** The age at which nothing of it is left. */
+export const goneBy = (clears: number) => clears + GOES;
 /** How much of it is left (1 to 0). */
 export const leftOf = (age: number, clears: number) =>
   1 - smooth((age - clears) / GOES);

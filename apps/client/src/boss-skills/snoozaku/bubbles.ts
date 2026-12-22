@@ -28,10 +28,10 @@ function bubble(
   alpha: number,
   seed: number,
 ) {
-  const swing = stage.time * 3.6 + seed,
+  const swing = stage.sway * 3.6 + seed,
     size = radius / PAINTED;
   stage.put(
-    `dream-${Math.floor(stage.time * 4 + hash(seed) * 3) % 3}`,
+    `dream-${Math.floor(stage.sway * 4 + hash(seed) * 3) % 3}`,
     x,
     ground,
     up,
@@ -43,7 +43,7 @@ function bubble(
     },
   );
   // It leaps from one side of its bubble to the other, and back.
-  const leap = (stage.time * 0.9 + hash(seed + 2)) % 2,
+  const leap = (stage.sway * 0.9 + hash(seed + 2)) % 2,
     u = leap % 1,
     back = leap >= 1;
   stage.put(

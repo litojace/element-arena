@@ -43,7 +43,7 @@ export function starWarning(stage: Stage, w: RaidWarning) {
       ],
       true,
     );
-  stage.put(turning(stage.time, w.id), w.x + at.x, w.y, at.up, {
+  stage.put(turning(stage.sway, w.id), w.x + at.x, w.y, at.up, {
     scale: mix(0.7, 0.95, u),
     alpha: show,
     clear: true,

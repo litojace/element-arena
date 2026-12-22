@@ -64,7 +64,7 @@ export function drawPearls(
   pearls: readonly Throw[],
   age: number,
 ) {
-  if (age < 0) return;
+  if (stage.calm || age < 0) return;
   const { solid, floorSolid } = stage.fx;
   for (const p of pearls) {
     const at = flight(p, age),
@@ -169,7 +169,7 @@ export function streaks(
 ) {
   if (alpha <= 0.01) return;
   for (let i = 0; i < count; i++) {
-    const at = stage.time / every + hash(i * 3 + 1),
+    const at = stage.sway / every + hash(i * 3 + 1),
       life = at % 1,
       p = place(i, life, Math.floor(at)),
       show = alpha * Math.sin(life * Math.PI);

@@ -35,7 +35,7 @@ export function curseWarning(
         y = mix(b.y, to.y, k) + 21;
       if (stage.sees(x, y, 60, 160))
         stage.put(
-          ghost(stage.time, i),
+          ghost(stage.sway, i),
           x,
           y,
           mix(46, OVER, k) + 34 * Math.sin(k * Math.PI),
@@ -52,10 +52,10 @@ export function curseWarning(
     const v = (u - FLIES) / (1 - FLIES),
       fall = smooth((v - 0.72) / 0.28);
     stage.put(
-      ghost(stage.time),
+      ghost(stage.sway),
       to.x + BESIDE * (1 - fall),
       to.y + 22,
-      mix(OVER, 26, fall ** 2) + 4 * Math.sin(stage.time * 7) * (1 - fall),
+      mix(OVER, 26, fall ** 2) + 4 * Math.sin(stage.sway * 7) * (1 - fall),
       {
         scale: mix(0.95, 1.3, overshoot(v / 0.4)),
         tall: 1 + 0.25 * fall,

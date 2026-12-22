@@ -48,13 +48,13 @@ export function meteorWarning(stage: Stage, w: RaidWarning) {
   );
   // Fire drawn out behind it as it drops.
   if (fall > 0)
-    stage.put(`fire-${Math.floor(stage.time * 14) % 3}`, w.x, w.y, up, {
+    stage.put(`fire-${Math.floor(stage.sway * 14) % 3}`, w.x, w.y, up, {
       scale: 0.86,
       tall: mix(0.5, 1.1, near),
       alpha: smooth(fall / 0.25),
       under: true,
     });
-  stage.put(`meteor-${Math.floor(stage.time * 7 + w.id) % 6}`, w.x, w.y, up, {
+  stage.put(`meteor-${Math.floor(stage.sway * 7 + w.id) % 6}`, w.x, w.y, up, {
     scale: 0.92 * (0.4 + 0.6 * formed),
     alpha: formed,
   });

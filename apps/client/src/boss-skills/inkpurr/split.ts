@@ -4,6 +4,7 @@
 // every frame.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { BLOB_SECONDS } from "../../raid-inkpurr-fx";
+import { play } from "../kit/calm";
 import { clamp, easeOut, hash, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { before, behind, type Bodies } from "./bodies";
@@ -23,6 +24,8 @@ const WELL = { count: 6, gathers: 2 };
 /** How long the pool it left leaps, and how long a body takes to rise (s). */
 const LEAPS = 0.62,
   RISES = 0.55;
+/** When the last kitten has dived in and its body is rising (s). */
+const HOME = BLOB_SECONDS + 0.4;
 
 /** The well round a body at (x, y), its far half behind it. */
 function well(
@@ -72,9 +75,13 @@ export function splitWarning(stage: Stage, w: RaidWarning) {
       smooth((u - 0.78) / 0.06),
     );
 }
-export function drawSplit(stage: Stage, { split }: Bodies) {
-  if (!split) return;
-  const { age, paths, from } = split;
+/** Calm: the pools they all rise from, once every kitten is home. */
+export const drawSplit = (stage: Stage, { split }: Bodies) =>
+  split && play(stage, split, 1.4, HOME, drawParting);
+function drawParting(
+  stage: Stage,
+  { age, paths, from }: NonNullable<Bodies["split"]>,
+) {
   for (const b of from) {
     const y = b.y + FOOT,
       u = age / LEAPS;

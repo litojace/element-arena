@@ -1,0 +1,101 @@
+// Reduce motion: every attack keeps its new picture, held still. It fades in
+// where it strikes, stays a moment and fades out; nothing leaps, turns or
+// spreads. What the fight itself moves (a wave, a bubble) moves as it does.
+import type Phaser from "phaser";
+import type { Fx } from "../../fx-engine";
+import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import { clamp, smooth, swell } from "./motion";
+import type { Moment, MomentKind } from "./moments";
+import type { Stage } from "./stage";
+
+/**
+ * The one moment of an attack that tells it best, held for Reduce motion.
+ * `false`: nothing is drawn (what falls or flies would hang in the air).
+ */
+export interface Still {
+  /** Of its wind-up: the share of the way to the hit (0 to 1). */
+  warning?: number | false;
+  /** Of what it leaves: its age (s). `true`: it follows the fight as it goes. */
+  hit?: number | boolean;
+}
+export const STILL = { warning: 0.7, hit: 0.3 } as const;
+/** A boss's own moments. Hurt comes many times a second: never held. */
+export const STILL_MOMENT: Record<MomentKind, number | false> = {
+  chapter: 0.75,
+  hurt: false,
+  stagger: 0.35,
+  beaten: 0.9,
+};
+/** How long a held picture takes to come, and to go (s). */
+const COMES = 0.12,
+  GOES = 0.42;
+/** A wind-up's picture gives way to its strike over this long (s). */
+const HANDS_OVER = 0.1;
+
+/**
+ * Draws something that happened at its age now or, under Reduce motion, held
+ * at one age and faded in and out over its `life`.
+ */
+export function play<T extends { age: number }>(
+  stage: Stage,
+  it: T,
+  life: number,
+  held: number | boolean,
+  draw: (stage: Stage, it: T) => void,
+) {
+  if (!stage.calm || held === true) return draw(stage, it);
+  const show = swell(it.age, life, COMES, GOES);
+  if (held !== false && it.age < life && show > 0.01)
+    draw(stage.still(show), { ...it, age: held });
+}
+/** One of a boss's own moments. */
+export const playMoment = (
+  stage: Stage,
+  m: Moment,
+  life: Record<MomentKind, number>,
+  draw: (stage: Stage, m: Moment) => void,
+) => play(stage, m, life[m.kind], STILL_MOMENT[m.kind], draw);
+/** A warning's own picture: growing or, under Reduce motion, held. */
+export function playWarning(
+  stage: Stage,
+  w: RaidWarning,
+  held: number | false,
+  draw: (stage: Stage, w: RaidWarning) => void,
+) {
+  if (!stage.calm) return draw(stage, w);
+  if (held === false) return;
+  const start = w.startedAt ?? w.at - 1.2,
+    show =
+      smooth((stage.time - start) / (COMES * 2)) *
+      smooth((w.at - stage.time) / HANDS_OVER);
+  if (show > 0.01)
+    draw(stage.still(show, start + clamp(held) * (w.at - start)), w);
+}
+
+type Pen = Phaser.GameObjects.Graphics;
+const PENS = ["g", "solid", "floor", "floorSolid", "ground"];
+/** Everything drawn with it is that much fainter. */
+const fainter = (pen: Pen, show: number): Pen =>
+  new Proxy(pen, {
+    get(target, key, self) {
+      const own = Reflect.get(target, key) as unknown;
+      if (typeof own !== "function") return own;
+      return (...args: unknown[]) => {
+        // A color is always followed by how solid it is.
+        const at = key === "fillStyle" ? 1 : key === "lineStyle" ? 2 : 0;
+        if (at) args[at] = ((args[at] as number | undefined) ?? 1) * show;
+        const out = own.apply(target, args) as unknown;
+        return out === target ? self : out;
+      };
+    },
+  });
+/** The effects engine as ever, with fainter pens. */
+export const faded = (fx: Fx, show: number): Fx =>
+  new Proxy(fx, {
+    get(target, key) {
+      const own = Reflect.get(target, key) as unknown;
+      if (PENS.includes(key as string)) return fainter(own as Pen, show);
+      if (key === "stand") return (y: number) => fainter(target.stand(y), show);
+      return typeof own === "function" ? own.bind(target) : own;
+    },
+  });

@@ -35,9 +35,9 @@ function float(
   alpha: number,
   seed: number,
 ) {
-  const swing = stage.time * 5 + seed;
+  const swing = stage.sway * 5 + seed;
   stage.put(
-    `${name}-${Math.floor(stage.time * 5 + hash(seed) * 3) % 3}`,
+    `${name}-${Math.floor(stage.sway * 5 + hash(seed) * 3) % 3}`,
     x,
     y,
     up,
@@ -142,9 +142,9 @@ export function drawBubbles(stage: Stage, now: readonly Thing[]) {
     const age = stage.time - p.startedAt,
       // Each blow leaves its skin shaking harder; it closes with a wobble.
       shake = 0.02 + 0.03 * p.hits + 0.09 * Math.exp(-age * 5),
-      swing = Math.sin(stage.time * (9 + 3 * p.hits));
+      swing = Math.sin(stage.sway * (9 + 3 * p.hits));
     stage.put(
-      `cell-${Math.floor(stage.time * 5) % 3}`,
+      `cell-${Math.floor(stage.sway * 5) % 3}`,
       p.x,
       p.y + 1,
       CELL.up + 1,

@@ -16,7 +16,7 @@ import {
   TAU,
 } from "../kit/motion";
 import type { Put, Stage } from "../kit/stage";
-import { flight, type Throw } from "../kit/thrown";
+import { flight, REST, type Throw } from "../kit/thrown";
 
 /** Which of eight pictures leans this way. */
 export const leaning = (angle: number) =>
@@ -136,7 +136,7 @@ export function drawStones(
   if (age < 0 || age > life) return;
   const fade = smooth((life - age) / 0.35);
   for (const s of stones) {
-    const at = flight(s, age),
+    const at = flight(s, stage.calm ? REST : age),
       scale = size * (0.6 + 0.6 * hash(s.seed + 5));
     stage.fx.floorSolid
       .fillStyle(0x2a1a10, 0.3 * fade)
@@ -167,7 +167,7 @@ export function drawBillow(
   o: Put = {},
 ) {
   const u = age / life;
-  if (u <= 0 || u >= 1) return;
+  if (stage.calm || u <= 0 || u >= 1) return;
   const far = easeOut(u) * 34 * scale;
   stage.put(
     `billow-${(seed % 2) * 5 + Math.min(4, Math.floor(u * 5))}`,
@@ -232,7 +232,7 @@ export function drawShock(
   age: number,
 ) {
   const u = age / 0.22;
-  if (u >= 1) return;
+  if (stage.calm || u >= 1) return;
   const r = radius * (0.25 + 0.72 * smooth(u * 1.6)),
     fade = 1 - smooth((u - 0.4) / 0.6);
   for (const [wide, alpha] of [

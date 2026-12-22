@@ -16,7 +16,10 @@ import {
   drawCleared,
   umbralWarning,
 } from "../../apps/client/src/boss-skills/prismell/umbral";
-import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
+import type {
+  Landing,
+  Landings,
+} from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
@@ -185,11 +188,17 @@ describe("The Umbral Prism", () => {
   });
   it("falls away in gold only when it was cleared, not when it burst", () => {
     const gone = { key: "cage-7", kind: "cage", x: 700, y: 400, age: 0.1 },
-      falls = (casts: ReturnType<typeof cast>[]) =>
+      falls = (struck: number[]) =>
         pictured(false, { boss }, (stage) =>
-          drawCleared(stage, { ...gone, radius: 70, seed: 1 } as never, casts),
+          drawCleared(
+            stage,
+            { ...gone, radius: 70, seed: 1 } as never,
+            {
+              has: (id: number) => struck.includes(id),
+            } as Landings,
+          ),
         ).length;
     expect(falls([])).toBeGreaterThan(5);
-    expect(falls([cast("umbral-prism")])).toBe(0);
+    expect(falls([7])).toBe(0);
   });
 });

@@ -21,7 +21,7 @@ export function sweepWarning(stage: Stage, w: RaidWarning) {
     stage.low ? 6 : 14,
     0.8 * smooth(u),
     (i, life) => {
-      const a = i * 2.4 + stage.time * (1 + 3 * u) + life,
+      const a = i * 2.4 + stage.sway * (1 + 3 * u) + life,
         r = w.radius * (0.72 + 0.2 * ((i * 0.37) % 1));
       return {
         x: w.x + Math.cos(a) * r,

@@ -490,7 +490,7 @@ function paintYard(
 }
 
 /** Boss skills 2.0 draws the ink itself; Reduce motion keeps this one. */
-const drawnAnew = (reduced: boolean) => bossSkillsOf("gloomshade") && !reduced;
+const drawnAnew = () => bossSkillsOf("gloomshade");
 
 /** Every Gloomshade warning. Returns false for kinds it doesn't draw. */
 export function drawGloomshadeWarning(
@@ -605,7 +605,7 @@ export function drawGloomshadeWarning(
           h - 6,
         );
         // Ink hands rising out of the stone (raid-inkpurr-fx.ts).
-        if (!drawnAnew(reduced))
+        if (!drawnAnew())
           handsOnTile(
             g,
             (c + 0.5) * tw,
@@ -660,7 +660,7 @@ export function drawGloomshadeWarning(
       )
       .strokePath();
     // the little ink ghost coming down on them (beside the name tag)
-    if (!drawnAnew(reduced))
+    if (!drawnAnew())
       inkGhost(
         g,
         x + 52,
@@ -673,7 +673,7 @@ export function drawGloomshadeWarning(
     return true;
   }
   if (w.kind === "split") {
-    if (drawnAnew(reduced)) return true;
+    if (drawnAnew()) return true;
     // It shivers apart: rings spinning out from it.
     for (let k = 0; k < 3; k++) {
       const a = (reduced ? 0 : t * 4) + (k * Math.PI * 2) / 3;
@@ -759,7 +759,7 @@ export function drawGloomshade(
     }
   if (m.seen.size > 200) m.seen = new Set(r.warnings.map((w) => w.id));
   const low = fxFor(g.scene).density < 0.5,
-    anew = drawnAnew(reduced);
+    anew = drawnAnew();
   // New copies: a split. The ink of every body before it (all alike)
   // divides into glossy blobs that arc out to every spot, the real one's
   // included, and each body pops up where its blob lands. Blobs leave in

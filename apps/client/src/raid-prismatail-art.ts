@@ -30,8 +30,8 @@ export function drawSunAtrium(
 ) {
   paintAtriumRig(g, state, reduced, at, clock);
 }
-/** Boss skills 2.0 (boss-skills/prismell) draws the attacks: never under Reduce motion. */
-const drawnAnew = (reduced: boolean) => bossSkillsOf("prismatail") && !reduced;
+/** Boss skills 2.0 (boss-skills/prismell) draws the attacks. */
+const drawnAnew = () => bossSkillsOf("prismatail");
 
 export function drawPrismatailWarning(
   g: G,
@@ -131,7 +131,7 @@ export function drawPrismatailWarning(
     return true;
   }
   if (w.kind === "eclipse" || w.kind === "umbral-prism")
-    return drawAscendantPrismellWarning(g, state, w, drawnAnew(reduced));
+    return drawAscendantPrismellWarning(g, state, w, drawnAnew());
   return w.kind === "light-relay";
 }
 /**

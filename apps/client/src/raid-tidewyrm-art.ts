@@ -158,7 +158,7 @@ export function drawLagoon(
   else mem.floodAt ??= t;
   // Today's counts back from its end, which is late on the longer spring tide
   // (dry-looking water that hurts); drawn anew, it rises from when it came.
-  const riseOf = drawnAnew(reduced)
+  const riseOf = drawnAnew()
     ? ease(Math.min(1, (t - mem.floodAt!) / 0.9))
     : Math.min(
         1,
@@ -481,7 +481,7 @@ export function drawTidewyrmWarning(
     return true;
   }
   if (w.kind === "undertow") {
-    if (!drawnAnew(reduced))
+    if (!drawnAnew())
       whirlpool(g, w.x, w.y, w.radius, 0.35 + progress * 0.5, t, reduced);
     g.lineStyle(4, DANGER, 1).strokeCircle(w.x, w.y, w.radius);
     g.lineStyle(5, 0xffd1d6, 0.95)
@@ -718,13 +718,13 @@ function drawPops(g: G, mem: { pops: Pop[] }, t: number) {
 }
 
 /** Boss skills 2.0 draws the water itself; Reduce motion keeps this one. */
-const drawnAnew = (reduced: boolean) => bossSkillsOf("tidewyrm") && !reduced;
+const drawnAnew = () => bossSkillsOf("tidewyrm");
 
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */
 export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   const r = state.raid!;
   const t = state.time;
-  const anew = drawnAnew(reduced);
+  const anew = drawnAnew();
   for (const wave of r.waves ?? []) {
     if (wave.gaps) {
       drawBreakerWall(g, wave, t, reduced, !anew);

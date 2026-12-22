@@ -29,7 +29,7 @@ function corona(stage: Stage, x: number, y: number, k: number) {
     ] as const)
       g.fillStyle(color, 0.95).fillPoints(
         Array.from({ length: n * 2 }, (_, i) => {
-          const a = (i / (n * 2)) * TAU + stage.time * 0.35,
+          const a = (i / (n * 2)) * TAU + stage.sway * 0.35,
             r = i % 2 ? SUN : SUN + (5 + 15 * k) * grow * (i % 4 ? 0.62 : 1);
           return { x: x + Math.cos(a) * r, y: sky + Math.sin(a) * r };
         }),

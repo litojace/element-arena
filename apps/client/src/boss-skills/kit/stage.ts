@@ -6,6 +6,7 @@ import type { Fx } from "../../fx-engine";
 import type { RedrawnBoss } from "../switch";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { faded } from "./calm";
 import { clamp, smooth } from "./motion";
 import { pictureOf } from "./sheets";
 
@@ -76,6 +77,10 @@ export function solidity(
 
 export class Stage {
   private readonly raiders: Fighter[];
+  /** The moment a still stage is held at (kit/calm.ts). */
+  private readonly heldAt?: number;
+  /** How much of everything it draws shows. */
+  private readonly show: number = 1;
   constructor(
     readonly fx: Fx,
     readonly glow: (
@@ -94,8 +99,31 @@ export class Stage {
   ) {
     this.raiders = state.players.filter((p) => p.hp > 0 && !p.raidBoss);
   }
+  /**
+   * The moment the picture shows: the fight's own, or the one it is held at.
+   * Where the fight has things now, ask `state`.
+   */
   get time() {
-    return this.state.time;
+    return this.heldAt ?? this.state.time;
+  }
+  /** Reduce motion: still pictures that fade in and out (kit/calm.ts). */
+  get calm() {
+    return this.fx.reduced;
+  }
+  /** What only sways, turns or flickers follows this: it stops when calm. */
+  get sway() {
+    return this.calm ? 0 : this.time;
+  }
+  /** The same stage, drawing at `show` and held at a moment. */
+  still(show: number, heldAt = this.time): Stage {
+    const held: Stage = Object.create(Stage.prototype);
+    return Object.assign(held, this, {
+      fx: faded(this.fx, show),
+      glow: ((x, y, r, color, alpha, floor) =>
+        this.glow(x, y, r, color, alpha * show, floor)) as Stage["glow"],
+      show: this.show * show,
+      heldAt,
+    });
   }
   /** Which chapter of the fight, 1 to 3: how angry the boss is. */
   get chapter() {
@@ -171,7 +199,7 @@ export class Stage {
       scaleX: scale * this.at.scaleX * (o.flip ? -1 : 1),
       scaleY: tall * this.at.scaleY,
       rotation: o.turn,
-      alpha: (o.alpha ?? 1) * seen,
+      alpha: (o.alpha ?? 1) * seen * this.show,
       tint: o.tint,
       depth,
     });

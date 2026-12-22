@@ -15,18 +15,19 @@ import { INK } from "./palette";
 export const NIGHT_LIFE = 1.1;
 /** A stretch of the night's edge as painted (px). */
 const EDGE = { long: 320, deep: 60 };
-/** Over the dark it lights (fx.floorSolid). */
+/** How dark the night is: the paving still shows through it. */
+const DARK = 0.74;
+/** Over the stars and the dark (fx.ground). */
 const ON_TOP = 0.281;
+/** How far the light of a moonlit pool reaches in its picture (px). */
+const GLADE = 100;
 /** The moon's own size in its picture (px across half). */
 const MOON = 31;
 
+/** A round that is safe. */
+type Lit = { x: number; y: number; radius: number };
 /** The night's ragged edge, `inset` px in: it parts round whatever is lit. */
-function edge(
-  stage: Stage,
-  inset: number,
-  alpha: number,
-  lit: readonly { x: number; y: number; radius: number }[],
-) {
+function edge(stage: Stage, inset: number, alpha: number, lit: readonly Lit[]) {
   if (alpha > 0.01)
     closeIn(stage, inset, inset, {
       ...EDGE,
@@ -62,14 +63,16 @@ export function nightWarning(stage: Stage, w: RaidWarning) {
     );
 }
 /** The stars in it, the same ones every time, each with its own twinkle. */
-function stars(stage: Stage, alpha: number) {
+function stars(stage: Stage, alpha: number, lit: readonly Lit[]) {
   const g = stage.fx.floorSolid,
     count = stage.low ? 40 : 110;
   for (let i = 0; i < count; i++) {
-    const x = 50 + 1500 * hash(i * 3 + 1),
-      y = 50 + 800 * hash(i * 3 + 2);
+    const x = 20 + 1560 * hash(i * 3 + 1),
+      y = 20 + 860 * hash(i * 3 + 2);
     if (!stage.sees(x, y, 4)) continue;
-    const shine = 0.6 + 0.4 * Math.sin(stage.time * 5 + i * 1.7),
+    // None where it is light.
+    if (lit.some((l) => Math.hypot(l.x - x, l.y - y) < l.radius)) continue;
+    const shine = 0.6 + 0.4 * Math.sin(stage.sway * 5 + i * 1.7),
       size = 1.6 + 3 * hash(i * 3) ** 3;
     g.fillStyle(i % 4 ? INK.gloss : INK.moon, alpha * shine).fillCircle(
       x,
@@ -78,38 +81,30 @@ function stars(stage: Stage, alpha: number) {
     );
   }
 }
-/** Light on the floor to the edge of where one is safe, brighter inward. */
-function light(
-  g: Stage["fx"]["floorSolid"],
-  { x, y, radius }: { x: number; y: number; radius: number },
-  color: number,
-  dark: number,
-) {
-  for (const [size, alpha] of [
-    [1, 0.2],
-    [0.86, 0.18],
-    [0.7, 0.2],
-  ])
-    g.fillStyle(color, alpha * dark).fillCircle(x, y, radius * size);
-}
 /** Falls on the whole yard at once, holds a beat, then lifts. */
 export function drawNight(stage: Stage, { age, warning }: Landing) {
   const { lanterns = [], trait } = stage.state.raid!,
     radius = lanternRadius(trait),
-    lamps = lanterns.filter((l) => l.lit).map(({ x, y }) => ({ x, y, radius }));
-  const dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
+    lamps = lanterns.filter((l) => l.lit).map(({ x, y }) => ({ x, y, radius })),
     pools = warning?.pools ?? [],
-    g = stage.fx.floorSolid;
-  edge(stage, 170 + 120 * easeOut(age / 0.2), 1 - smooth(age / 0.16), [
-    ...pools,
-    ...lamps,
-  ]);
-  g.fillStyle(INK.body[0], 0.8 * dark).fillRect(36, 36, 1600 - 72, 900 - 72);
-  stars(stage, 0.95 * dark);
-  // What was safe is light: round each lantern, and where the moon lies whole.
-  for (const lamp of lamps) light(g, lamp, INK.lamplight, dark);
+    lit = [...pools, ...lamps],
+    dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
+    { ground, floorSolid } = stage.fx;
+  edge(stage, 170 + 120 * easeOut(age / 0.2), 1 - smooth(age / 0.07), lit);
+  // It lies on the paving, wall to wall, under the lanterns' own light: that
+  // shines on in it, to the edge the yard draws for it.
+  ground.fillStyle(INK.body[0], DARK * dark).fillRect(0, 0, 1600, 900);
+  stars(stage, 0.95 * dark, lit);
   for (const p of pools) {
-    light(g, p, INK.moonlight, dark);
-    drawMoon(stage, p.x, p.y, (p.radius * 0.6) / MOON, 1, dark, ON_TOP);
+    if (!stage.sees(p.x, p.y, p.radius)) continue;
+    stage.put("glade-0", p.x, p.y, 0, {
+      scale: p.radius / GLADE,
+      alpha: dark,
+      depth: ON_TOP,
+    });
+    // One thin line at the exact reach of what was safe.
+    floorSolid
+      .lineStyle(2.5, INK.moonlight, 0.9 * dark)
+      .strokeCircle(p.x, p.y, p.radius);
   }
 }

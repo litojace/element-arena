@@ -5,9 +5,8 @@ import {
   ASCENDANT_PRISMELL,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
-import type { BossCast } from "../../boss-performance";
 import { clearsAt, leftOf } from "../kit/aftermath";
-import type { Landing } from "../kit/landings";
+import type { Landing, Landings } from "../kit/landings";
 import { clamp, easeOut, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
@@ -27,7 +26,7 @@ export function umbralWarning(stage: Stage, w: RaidWarning) {
     late = smooth((stage.time - w.at + 1) / 0.8);
   stage.put(
     `cage-${Math.min(3, Math.floor(light * 4))}`,
-    w.x + late * 1.3 * Math.sin(stage.time * 34),
+    w.x + late * 1.3 * Math.sin(stage.sway * 34),
     w.y + FOOT + 14,
     0,
     {
@@ -87,9 +86,9 @@ export function drawBurst(stage: Stage, hit: Landing<{ glass: Throw[] }>) {
 export function drawCleared(
   stage: Stage,
   { key, x, y, age, seed }: Gone,
-  casts: readonly BossCast[],
+  landings: Landings,
 ) {
-  if (casts.some((c) => `cage-${c.id}` === key)) return;
+  if (landings.has(Number(key.slice("cage-".length)))) return;
   drawSplinters(stage, panesOf(stage, x, y, 0.8, seed), age, {
     colors: [GLASS.sun[1], GLASS.sun[2]],
     up: 40,

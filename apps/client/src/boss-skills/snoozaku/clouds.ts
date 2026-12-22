@@ -100,8 +100,8 @@ export function drawRollOut(
     size: readonly [number, number];
     tint?: number;
     seed: number;
-    /** Leaves one out. */
-    skip?: (x: number, y: number) => boolean;
+    /** How much of one is seen where it is (0 to 1). */
+    seen?: (x: number, y: number) => number;
   },
 ) {
   if (u <= 0 || u >= 1) return;
@@ -112,10 +112,10 @@ export function drawRollOut(
       far = r * (0.93 + 0.14 * hash(s + 4)),
       px = x + Math.cos(a) * far,
       py = y + Math.sin(a) * far;
-    if (o.skip?.(px, py) || !stage.sees(px, py, 80, 100)) continue;
+    if (!stage.sees(px, py, 80, 100)) continue;
     drawPuff(stage, px, py, 5 * Math.sin(u * 9 + s), s, {
       scale: mix(...o.size, u) * (0.8 + 0.4 * hash(s + 3)),
-      alpha: smooth(u / 0.1) * smooth((1 - u) / 0.4),
+      alpha: smooth(u / 0.1) * smooth((1 - u) / 0.4) * (o.seen?.(px, py) ?? 1),
       tint: o.tint,
     });
   }
@@ -167,7 +167,7 @@ export function drawDown(
   life = 1.2,
 ) {
   const u = age / life;
-  if (u <= 0 || u >= 1) return;
+  if (stage.calm || u <= 0 || u >= 1) return;
   for (let i = 0; i < count; i++) {
     const s = seed + i * 11,
       a = ((i + hash(s)) / count) * TAU,
@@ -196,7 +196,7 @@ export function drawSparks(
   life = 0.8,
 ) {
   const u = clamp(age / life);
-  if (age < 0 || u >= 1) return;
+  if (stage.calm || age < 0 || u >= 1) return;
   const { solid } = stage.fx;
   for (const t of thrown) {
     const at = flight(t, age),

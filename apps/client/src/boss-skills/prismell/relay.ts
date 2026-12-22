@@ -6,9 +6,10 @@ import {
   prismRelayHold,
 } from "../../../../../packages/shared/src/raid-prismatail";
 import type { Fx } from "../../fx-engine";
+import { play } from "../kit/calm";
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { flight, type Throw, thrownRound } from "../kit/thrown";
+import { flight, REST, type Throw, thrownRound } from "../kit/thrown";
 import { drawSplinters, flare, FOOT, lit, shellOf, star } from "./glass";
 import { deep, GLASS, SPECTRUM } from "./palette";
 
@@ -20,12 +21,17 @@ const STANDS = 2.6,
 /** How long the panes are seen (s). */
 const PANES = 1.1;
 
+interface Broken {
+  age: number;
+  panes: Throw[];
+  glass: Throw[];
+}
 /** When the heart was last laid open: it is only told as a time it ends. */
 export class Opening {
   private until = 0;
   private raid = -1;
   private last = -1;
-  private broken?: { age: number; panes: Throw[]; glass: Throw[] };
+  private broken?: Broken;
 
   follow(stage: Stage, clock: number) {
     const { state, boss } = stage,
@@ -85,7 +91,7 @@ function threads(stage: Stage) {
           side =
             8 *
             Math.sin(
-              (u * long) / 26 - stage.time * 7 + (i / colors.length) * TAU,
+              (u * long) / 26 - stage.sway * 7 + (i / colors.length) * TAU,
             ) *
             smooth(u * 5) *
             smooth((1 - u) * 5),
@@ -196,8 +202,10 @@ export function drawRelay(stage: Stage, clock: number) {
   filling(stage);
   const broken = openingOf(stage.fx).follow(stage, clock);
   if (!broken) return;
-  const { age, panes, glass } = broken,
-    { heart } = shellOf(stage),
+  play(stage, broken, STANDS, 0.8, drawOpened);
+}
+function drawOpened(stage: Stage, { age, panes, glass }: Broken) {
+  const { heart } = shellOf(stage),
     left = 1 - smooth((age - PANES + 0.35) / 0.35);
   rays(stage, age);
   rainbow(stage, age);
@@ -222,7 +230,7 @@ export function drawRelay(stage: Stage, clock: number) {
   );
   if (left < 0.01) return;
   for (const [i, t] of panes.entries()) {
-    const at = flight(t, age);
+    const at = flight(t, stage.calm ? REST : age);
     stage.put(
       `pane-${(i + Math.floor(age * 9)) % 3}`,
       at.x,

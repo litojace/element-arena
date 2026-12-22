@@ -93,7 +93,7 @@ export function drawDrops(
   age: number,
   color: number = INK.body[2],
 ) {
-  if (age < 0) return;
+  if (stage.calm || age < 0) return;
   const { solid, floorSolid } = stage.fx;
   for (const d of drops) {
     const at = flight(d, age),
@@ -195,7 +195,7 @@ export function drawGather(
   const count = stage.low ? 5 : 12;
   for (let i = 0; i < count; i++) {
     const s = seed + i * 7,
-      at = stage.time * 1.6 + hash(s),
+      at = stage.sway * 1.6 + hash(s),
       life = at % 1,
       a = ((i + hash(s + Math.floor(at))) / count) * TAU,
       far = 26 + (radius - 26) * (1 - easeOut(life) * 0.98),

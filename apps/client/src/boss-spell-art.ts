@@ -479,16 +479,19 @@ export function drawBossBattleEffects(
   // A story Keeper's phase: its dust, a still frame under Reduce motion.
   if (r.story)
     space(g, (fx) => drawKeeperDust(fx, state, clock, lowGraphics(), reduced));
-  if (reduced) return;
+  const anew: boolean = bossSkillsOf(r.boss);
+  // Today's effects are all motion; the redrawn ones have a still version.
+  if (reduced && !anew) return;
   for (const [index, boss] of state.players
     .filter((p) => p.raidBoss)
     .entries()) {
     const life = bossLife(g, state, boss, clock, reduced),
-      { casts } = life.action,
-      anew: boolean = bossSkillsOf(r.boss);
-    space(g, (fx, glow) =>
-      drawBossSkills(g, fx, glow, state, boss, casts, clock, lowGraphics()),
-    );
+      { casts, landed } = life.action;
+    if (anew)
+      space(g, (fx, glow) =>
+        drawBossSkills(g, fx, glow, state, boss, landed, clock, lowGraphics()),
+      );
+    if (reduced) continue;
     // Ascendant Snoozaku's aura, whichever attacks are drawn.
     if (r.boss === "somnara" && r.variant === "ascendant" && boss.hp > 0)
       space(g, (fx) =>

@@ -48,7 +48,7 @@ function bank(
     if (awake && nearPad(awake, inset + x, inset + y, 45)) continue;
     if (stage.sees(inset + x, inset + y, 60, 60))
       drawPuff(stage, inset + x, inset + y + 22, 0, s, {
-        scale: size * (1 + 0.05 * Math.sin(stage.time * 2.4 + i)),
+        scale: size * (1 + 0.05 * Math.sin(stage.sway * 2.4 + i)),
         alpha,
         depth: LYING + 0.003,
         clear: true,

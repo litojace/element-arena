@@ -7,6 +7,8 @@ import { shellOf } from "./glass";
 
 const ROSE = 0xff8fc8;
 export function drawScramble(stage: Stage) {
+  // The mirrors flash all the same.
+  if (stage.calm) return;
   const { top } = shellOf(stage),
     { boss, low } = stage;
   for (const m of stage.state.raid!.mirrors ?? []) {

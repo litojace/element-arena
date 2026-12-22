@@ -134,10 +134,14 @@ export class RaidPlayer {
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
       const player = new RaidPlayer(page, recording);
       await player.timeSteps();
-      // The read-outs that measure it stay out of the pictures.
+      // The read-outs that measure it stay out of the pictures, and so does
+      // the harness's own toast ("Character selection is unavailable").
       await page.addStyleTag({
         content:
-          ".perf-overlay, .perf-panel, [class*=perf-] { display: none !important }",
+          // A won raid's results wait 2.4 s (style.css, raid-victory-reveal), but
+          // in real time, which a paused clock lets run out in a few frames.
+          "#arena-overlay.raid-victory-reveal { animation: none !important; visibility: hidden !important } " +
+          "#toast, .perf-overlay, .perf-panel, [class*=perf-] { display: none !important }",
       });
       await work(player);
     } finally {

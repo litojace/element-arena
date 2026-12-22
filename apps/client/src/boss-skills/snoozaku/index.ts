@@ -2,6 +2,7 @@
 // thing out of its dreams has.
 import type { BossCast } from "../../boss-performance";
 import { type Attacks, drawAttacks } from "../kit/attacks";
+import { play, playMoment } from "../kit/calm";
 import type { Follow } from "../kit/follow";
 import type { Stage } from "../kit/stage";
 import {
@@ -28,13 +29,43 @@ import { drawTide, TIDE_LIFE, tideWarning } from "./tide";
 
 /** Its attacks go by the names of the boss it was before (raid-roster.ts). */
 const ATTACKS: Attacks = {
-  lullaby: { life: LULLABY_LIFE, warning: lullabyWarning, hit: drawLullaby },
-  "tail-splash": { life: SLAM_LIFE, warning: slamWarning, hit: drawSlam },
-  "dream-bubbles": { life: BLOW_LIFE, warning: blowWarning, hit: drawBlow },
-  "falling-stars": { life: STARS_LIFE, warning: starWarning, hit: drawStar },
-  "whale-song": { life: CLEARS_LIFE, warning: snoreWarning, hit: drawClears },
+  lullaby: {
+    life: LULLABY_LIFE,
+    still: { hit: false },
+    warning: lullabyWarning,
+    hit: drawLullaby,
+  },
+  "tail-splash": {
+    life: SLAM_LIFE,
+    still: { hit: 0.1 },
+    warning: slamWarning,
+    hit: drawSlam,
+  },
+  "dream-bubbles": {
+    life: BLOW_LIFE,
+    still: { warning: 0.9, hit: false },
+    warning: blowWarning,
+    hit: drawBlow,
+  },
+  "falling-stars": {
+    life: STARS_LIFE,
+    still: { warning: false, hit: 0.12 },
+    warning: starWarning,
+    hit: drawStar,
+  },
+  "whale-song": {
+    life: CLEARS_LIFE,
+    still: { warning: 0.35 },
+    warning: snoreWarning,
+    hit: drawClears,
+  },
   // The Ascendant's.
-  "dream-tide": { life: TIDE_LIFE, warning: tideWarning, hit: drawTide },
+  "dream-tide": {
+    life: TIDE_LIFE,
+    still: { warning: 0.95 },
+    warning: tideWarning,
+    hit: drawTide,
+  },
 };
 
 export function drawSnoozakuSkills(
@@ -49,7 +80,7 @@ export function drawSnoozakuSkills(
   drawAttacks(stage, ATTACKS, landings, casts, clock);
   drawDreams(stage, now);
   for (const g of vanished.follow(stage.state, now, clock, POP_LIFE))
-    drawPop(stage, g);
+    play(stage, g, POP_LIFE, 0.15, drawPop);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
-    drawMoment(stage, m);
+    playMoment(stage, m, MOMENT_LIFE, drawMoment);
 }

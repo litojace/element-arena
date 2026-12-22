@@ -68,6 +68,7 @@ it("has every picture its attacks ask for, each in its own place", () => {
     print: 1,
     climb: 5,
     night: 2,
+    glade: 1,
   };
   for (const [name, count] of Object.entries(names))
     for (let i = 0; i < count; i++)
@@ -159,18 +160,7 @@ describe("each attack fills the area that hits", () => {
     );
     expect(Math.max(...flat.circles.map((c) => c.r))).toBeCloseTo(110, 0);
   });
-  it("nightfall falls on the whole yard and spares every pool", () => {
-    const flat = nothing(),
-      pools = [{ x: 400, y: 600, radius: 105 }];
-    pictured(false, { boss, flat }, (stage) =>
-      drawNight(stage, landing("nightfall", 0.2, {}, { pools } as never)),
-    );
-    expect(flat.boxes).toEqual([{ x: 36, y: 36, w: 1528, h: 828 }]);
-    expect(
-      flat.circles.filter((c) => c.x === 400 && c.y === 600 && c.r === 105),
-    ).toHaveLength(1);
-  });
-  it("nightfall leaves the reach of a lit lantern light, and only a lit one's", () => {
+  it("nightfall falls on the yard from wall to wall, under the lanterns' light", () => {
     const flat = nothing(),
       lanterns = [
         { x: 330, y: 210, lit: true, hits: 0 },
@@ -179,9 +169,31 @@ describe("each attack fills the area that hits", () => {
     pictured(false, { boss, flat, raid: { lanterns, trait: "" } }, (stage) =>
       drawNight(stage, landing("nightfall", 0.2, {}, { pools: [] } as never)),
     );
-    const over = (x: number) => flat.circles.filter((c) => c.x === x);
-    expect(Math.max(...over(330).map((c) => c.r))).toBe(lanternRadius(""));
-    expect(over(1270)).toEqual([]);
+    expect(flat.boxes).toEqual([{ x: 0, y: 0, w: 1600, h: 900 }]);
+    // Stars stand in the dark only, never in what a lit lantern keeps light.
+    const starred = (x: number) =>
+      flat.circles.filter(
+        (c) => Math.hypot(c.x - x, c.y - 210) < lanternRadius(""),
+      ).length;
+    expect(starred(330)).toBe(0);
+    expect(starred(1270)).toBeGreaterThan(0);
+  });
+  it("nightfall leaves each pool its moonlight, with a line at its very edge", () => {
+    const flat = { ...nothing(), rings: [] },
+      pools = [{ x: 400, y: 600, radius: 105 }],
+      light = named(
+        pictured(false, { boss, flat }, (stage) =>
+          drawNight(stage, landing("nightfall", 0.2, {}, { pools } as never)),
+        ),
+        "glade",
+      ),
+      { cell } = pictureOf(boss, "glade-0");
+    expect(flat.rings).toEqual([{ x: 400, y: 600, r: 105 }]);
+    expect(light).toHaveLength(1);
+    // It has thinned to nothing before the line.
+    const reach = (light[0].scaleX * cell[2]) / 2;
+    expect(reach).toBeGreaterThan(95);
+    expect(reach).toBeLessThanOrEqual(105);
   });
   it("the pulse ends as one closed ring at its edge", () => {
     const hit = landing("pulse", 0.33, { radius: 250 }),
@@ -194,8 +206,10 @@ describe("each attack fills the area that hits", () => {
     expect(arcs).toHaveLength(16);
     for (const [i, { x, y }] of arcs.entries()) {
       const out = Math.hypot(x - 800, y - 450);
-      expect(out).toBeGreaterThan(235);
-      expect(out).toBeLessThanOrEqual(250);
+      // Its lip leans out past where it stands, and never past the hit.
+      const lip = out * (1 + 17 / 230);
+      expect(lip).toBeGreaterThan(240);
+      expect(lip).toBeLessThanOrEqual(250);
       const angle = (i / 16) * Math.PI * 2 - Math.PI / 2;
       expect(x).toBeCloseTo(800 + Math.cos(angle) * out);
       expect(y).toBeCloseTo(450 + Math.sin(angle) * out);

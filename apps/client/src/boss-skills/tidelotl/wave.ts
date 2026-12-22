@@ -62,7 +62,7 @@ export function drawWave(stage: Stage, wave: RaidWave) {
     step = (to - from) / n,
     height = !wave.high ? "low" : stage.low && !across ? "short" : "high",
     // One moment for the whole wave, or its stretches would not meet.
-    piece = `wave-${way}-${height}-${Math.floor(stage.time * 9) % 3}`,
+    piece = `wave-${way}-${height}-${Math.floor(stage.sway * 9) % 3}`,
     [first, last] = seen(stage, across),
     islands = wave.high ? (stage.state.raid!.islands ?? []) : [],
     // High Tide's water lies over the islands' floor: the wave runs on top of

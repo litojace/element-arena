@@ -4,7 +4,7 @@ import type Phaser from "phaser";
 import { prismellPoints } from "../../prismell-attack-fx";
 import { blend, clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { flight, type Throw, thrownRound } from "../kit/thrown";
+import { flight, REST, type Throw, thrownRound } from "../kit/thrown";
 import { GLASS } from "./palette";
 
 type G = Phaser.GameObjects.Graphics;
@@ -164,7 +164,7 @@ export function drawSplinters(
 ) {
   if (age < 0 || o.left <= 0.01) return;
   for (const [i, t] of thrown.entries()) {
-    const at = flight(t, age);
+    const at = flight(t, stage.calm ? REST : age);
     if (stage.sees(at.x, at.y - at.up, 40))
       stage.put(
         `shard-${i % 4}`,

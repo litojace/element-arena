@@ -5,6 +5,7 @@ import type { Fx } from "../../fx-engine";
 import { CONSTELLATION } from "../../raid-cloud-deck-pieces";
 import { correctStepPad } from "../../raid-somnara-art";
 import { SNOOZAKU_FEET } from "../../boss-snoozaku";
+import { play } from "../kit/calm";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
@@ -13,7 +14,9 @@ import { DREAM } from "./palette";
 
 /** How long a star takes to its place, and what comes after a dream (s). */
 const FLIES = 0.55,
-  ENDS = { solved: 1.3, nightmare: 1.4 };
+  ENDS = { solved: 1.3, nightmare: 1.4 },
+  /** The moment of each that Reduce motion holds. */
+  HELD = { solved: 0.95, nightmare: 0.3 };
 /** How far out the Nightmare breaks (px): the server's own ring. */
 const NIGHTMARE = 500;
 
@@ -101,8 +104,8 @@ const placeOf = (i: number, length: number) => {
   };
 };
 /** Where a star is on its way: it leaps from its pad and drops into place. */
-function flightOf(s: Star, length: number) {
-  const u = clamp(s.age / FLIES),
+function flightOf(stage: Stage, s: Star, length: number) {
+  const u = stage.calm ? 1 : clamp(s.age / FLIES),
     to = placeOf(s.place, length),
     k = smooth(u);
   return {
@@ -110,7 +113,7 @@ function flightOf(s: Star, length: number) {
     y: mix(s.y, to.y, k),
     up: 16 + 120 * 4 * u * (1 - u) + 3 * Math.sin(s.age * 3) * k,
     there: u >= 1,
-    seen: smooth(u / 0.12),
+    seen: smooth(s.age / 0.07),
   };
 }
 /** The line of light between the stars that are in their places. */
@@ -144,17 +147,17 @@ function sofar(stage: Stage, { stars, length }: Dreams) {
   }
   thread(stage, stars, length, 0.9);
   for (const s of stars) {
-    const at = flightOf(s, length),
+    const at = flightOf(stage, s, length),
       landed = s.age - FLIES;
     stage.put(
-      at.there ? "star-2" : turning(stage.time, s.place),
+      at.there ? "star-2" : turning(stage.sway, s.place),
       at.x,
       at.y,
       at.up,
       {
         scale:
           0.72 * (1 + 0.35 * Math.exp(-Math.max(0, landed) * 8) * +at.there),
-        turn: at.there ? 0.12 * Math.sin(stage.time * 2 + s.place) : 0,
+        turn: at.there ? 0.12 * Math.sin(stage.sway * 2 + s.place) : 0,
         alpha: at.seen,
         clear: true,
       },
@@ -188,12 +191,12 @@ function solved(
   thread(stage, stars, length, 0.9 * (1 - smooth(age / first)));
   for (const s of stars) {
     // The last one is still on its way: it goes straight there.
-    const at = flightOf(s, length),
+    const at = flightOf(stage, s, length),
       from = s.age - age < FLIES ? { x: s.x, y: s.y } : at,
       u = clamp((age - 0.03 * s.place) / first) ** 2;
     if (u >= 1) continue;
     stage.put(
-      turning(stage.time, s.place),
+      turning(stage.sway, s.place),
       mix(from.x, x, u),
       mix(from.y, ground, u),
       mix(at.up, 46, u) + 60 * Math.sin(u * Math.PI),
@@ -245,7 +248,10 @@ function nightmare(
     );
   }
   if (u >= 1) return;
-  const r = mix(50, NIGHTMARE, easeOut(u) * 0.6 + u * 0.4),
+  // Held still, it is out at its edge.
+  const r = stage.calm
+      ? NIGHTMARE
+      : mix(50, NIGHTMARE, easeOut(u) * 0.6 + u * 0.4),
     left = 1 - smooth((u - 0.35) / 0.65);
   g.fillStyle(DREAM.night[0], 0.5 * left)
     .fillCircle(x, y, r)
@@ -260,6 +266,13 @@ function nightmare(
 }
 export function drawDream(stage: Stage, dreams: Dreams) {
   if (stage.state.raid!.dream) sofar(stage, dreams);
-  if (dreams.ending?.how === "solved") solved(stage, dreams.ending);
-  else if (dreams.ending) nightmare(stage, dreams.ending);
+  const { ending } = dreams;
+  if (ending)
+    play(
+      stage,
+      ending,
+      ENDS[ending.how],
+      HELD[ending.how],
+      ending.how === "solved" ? solved : nightmare,
+    );
 }

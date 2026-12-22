@@ -2,6 +2,7 @@
 // thing still in the water has.
 import type { BossCast } from "../../boss-performance";
 import { type Attack, type Attacks, drawAttacks } from "../kit/attacks";
+import { play, playMoment, type Still } from "../kit/calm";
 import type { Follow } from "../kit/follow";
 import type { Stage } from "../kit/stage";
 import { drawBreaker } from "./breaker";
@@ -31,16 +32,48 @@ import { drawWave } from "./wave";
 
 /** It is drawn as it runs, not when it is cast: its cast shows nothing. */
 const RUNS: Attack["hit"] = () => {};
+/** The bubble at its mouth; its spray is all motion. */
+const BLOWN: Still = { warning: 0.9, hit: false };
 const ATTACKS: Attacks = {
-  dive: { life: SURFACE_LIFE, warning: surfaceWarning, hit: drawSurfacing },
-  bubbles: { life: BLOW_LIFE, warning: gatherWarning, hit: drawBlow },
-  prison: { life: BLOW_LIFE, warning: prisonWarning, hit: drawBlow },
-  hightide: { life: FLOOD_LIFE, warning: tideWarning, hit: drawFlood },
-  undertow: { life: 0, warning: undertowWarning, hit: RUNS },
+  dive: {
+    life: SURFACE_LIFE,
+    still: { warning: 0.92, hit: 0.26 },
+    warning: surfaceWarning,
+    hit: drawSurfacing,
+  },
+  bubbles: {
+    life: BLOW_LIFE,
+    still: BLOWN,
+    warning: gatherWarning,
+    hit: drawBlow,
+  },
+  prison: {
+    life: BLOW_LIFE,
+    still: BLOWN,
+    warning: prisonWarning,
+    hit: drawBlow,
+  },
+  hightide: {
+    life: FLOOD_LIFE,
+    still: { hit: false },
+    warning: tideWarning,
+    hit: drawFlood,
+  },
+  undertow: {
+    life: 0,
+    still: { warning: 0.95 },
+    warning: undertowWarning,
+    hit: RUNS,
+  },
   // Its tail sweep comes as a slam.
   slam: { life: SWEEP_LIFE, warning: sweepWarning, hit: drawSweep },
   // The Ascendant's.
   geyser: { life: GEYSER_LIFE, warning: geyserWarning, hit: drawGeyser },
+};
+
+const WENT: Record<string, typeof drawPop | undefined> = {
+  whirl: drawStill,
+  isle: drawIsleGone,
 };
 
 export function drawTidelotlSkills(
@@ -63,9 +96,7 @@ export function drawTidelotlSkills(
     clock,
     POP_LIFE,
   ))
-    if (g.kind === "whirl") drawStill(stage, g);
-    else if (g.kind === "isle") drawIsleGone(stage, g);
-    else drawPop(stage, g);
+    play(stage, g, POP_LIFE, 0.2, WENT[g.kind] ?? drawPop);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
-    drawMoment(stage, m);
+    playMoment(stage, m, MOMENT_LIFE, drawMoment);
 }

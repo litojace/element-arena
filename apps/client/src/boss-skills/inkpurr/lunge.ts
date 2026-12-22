@@ -1,5 +1,5 @@
-// The Ink Lunge: one stroke of a wet brush down the lane, led by a paw with
-// its claws out, that dries and is gone.
+// The Ink Lunge: one stroke of a wet brush down the lane, led by a
+// cat of ink with its claws out, that dries and is gone.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
@@ -8,12 +8,12 @@ import { LYING, type Stage } from "../kit/stage";
 import { drawLick, drawPool } from "./ink";
 
 export const LUNGE_LIFE = 1.5;
-/** How long the paw takes to run the lane (s). */
+/** How long the cat takes to run the lane (s). */
 const RACE = 0.2;
 /** A stretch of the stroke as painted (px), and how many there are. */
 const STROKE = { long: 190, count: 4 };
-/** From the paw's heel to the tips of its claws (px). */
-const CLAWS = 62;
+/** From its chest to the tips of its claws (px). */
+const CLAWS = 60;
 
 /** Ink wells up under whoever will lunge. */
 export function lungeWarning(stage: Stage, w: RaidWarning) {

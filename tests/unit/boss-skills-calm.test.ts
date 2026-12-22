@@ -1,0 +1,168 @@
+import { describe, expect, it } from "vitest";
+import type { RaidWarning } from "../../packages/shared/src/raid";
+import type { BossCast } from "../../apps/client/src/boss-performance";
+import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
+import { drawCragmuffSkills } from "../../apps/client/src/boss-skills/cragmuff";
+import { drawInkpurrSkills } from "../../apps/client/src/boss-skills/inkpurr";
+import { faded } from "../../apps/client/src/boss-skills/kit/calm";
+import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
+import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
+import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
+import { drawPrismellSkills } from "../../apps/client/src/boss-skills/prismell";
+import { drawSnoozakuSkills } from "../../apps/client/src/boss-skills/snoozaku";
+import type { RedrawnBoss } from "../../apps/client/src/boss-skills/switch";
+import { drawTidelotlSkills } from "../../apps/client/src/boss-skills/tidelotl";
+import { cast, pictured } from "./boss-skills-stage";
+
+/*
+ * Reduce motion (apps/client/src/boss-skills/kit/calm.ts): every attack shows
+ * its new picture, held still, that fades in and out. Nothing leaps, turns,
+ * grows or blinks.
+ */
+type Kind = BossCast["kind"];
+const BOSSES: [RedrawnBoss, typeof drawCragmuffSkills, Kind[]][] = [
+  [
+    "grumblecrag",
+    drawCragmuffSkills,
+    ["slam", "volley", "debris", "eruption", "share", "fissure", "twin-slam"],
+  ],
+  ["tidewyrm", drawTidelotlSkills, ["dive", "slam", "geyser"]],
+  [
+    "gloomshade",
+    drawInkpurrSkills,
+    ["lunge", "hands", "snuff", "curse", "pulse", "nightfall", "pounce"],
+  ],
+  [
+    "somnara",
+    drawSnoozakuSkills,
+    ["tail-splash", "falling-stars", "whale-song", "dream-tide"],
+  ],
+  [
+    "prismatail",
+    drawPrismellSkills,
+    [
+      "prism-lance",
+      "fan-display",
+      "halo-crush",
+      "eclipse",
+      "umbral-prism",
+      "refraction",
+    ],
+  ],
+];
+const LANDS = 10,
+  STEP = 1 / 30;
+
+/** What an attack puts up in each frame from its warning to its end. */
+function played(
+  boss: RedrawnBoss,
+  draw: typeof drawCragmuffSkills,
+  kind: Kind,
+  calm: boolean,
+) {
+  const follow = {
+      landings: new Landings(),
+      moments: new Moments(),
+      vanished: new Vanished(),
+    },
+    warning: Partial<RaidWarning> = {
+      ...cast(kind, { x: 500, tx: 900, radius: 120 }),
+      at: LANDS,
+      startedAt: LANDS - 1.4,
+      pools: [{ x: 300, y: 300, radius: 90 }],
+    },
+    frames: { time: number; placed: PicturePlace[] }[] = [];
+  let engine: object | undefined;
+  for (let time = LANDS - 1.4; time < LANDS + 2; time += STEP) {
+    const age = time - LANDS,
+      casts = age >= 0 && age < 0.85 ? [{ ...warning, age } as BossCast] : [];
+    const placed = pictured(
+      false,
+      {
+        boss,
+        calm,
+        time,
+        warnings: age < 0 ? [warning] : [],
+        me: { x: 1500, y: 860 },
+        raid: { revealUntil: 99, floodUntil: 0 },
+      },
+      (stage) => {
+        // One engine for the whole fight, as in the game.
+        engine ??= stage.fx;
+        draw(stage, follow, casts, time);
+      },
+    );
+    frames.push({ time, placed });
+  }
+  return frames;
+}
+/** What the fight itself moves: the clouds about the storm's quiet eye. */
+const TRAVELS = /^(puff|zee)/;
+/** Where the pictures of a frame are and how they lie, whatever their strength. */
+const posed = (placed: PicturePlace[], kind: Kind) =>
+  placed
+    .filter((p) => kind !== "whale-song" || !TRAVELS.test(p.frame))
+    .map((p) =>
+      [p.frame, p.x, p.y, p.scaleX, p.scaleY, p.rotation ?? 0]
+        .map((v) => (typeof v === "number" ? v.toFixed(3) : v))
+        .join(" "),
+    )
+    .join("|");
+
+for (const [boss, draw, kinds] of BOSSES)
+  describe(`${boss} with Reduce motion`, () => {
+    it.each(kinds)(
+      "%s holds one picture before the hit and one after",
+      (kind) => {
+        const calm = played(boss, draw, kind, true);
+        for (const part of [
+          calm.filter((f) => f.time < LANDS),
+          calm.filter((f) => f.time >= LANDS),
+        ]) {
+          const seen = new Set(
+              part.map((f) => posed(f.placed, kind)).filter(Boolean),
+            ),
+            strength = part.map((f) =>
+              Math.max(0, ...f.placed.map((p) => p.alpha ?? 1)),
+            );
+          expect(
+            seen.size,
+            [...seen].slice(0, 2).join("\n"),
+          ).toBeLessThanOrEqual(1);
+          // It comes and goes over a few frames.
+          for (const [i, now] of strength.entries())
+            if (i) expect(Math.abs(now - strength[i - 1])).toBeLessThan(0.55);
+          if (part[0].time >= LANDS) {
+            expect(Math.max(...strength)).toBeGreaterThan(0.3);
+            expect(strength.at(-1)).toBe(0);
+          }
+        }
+      },
+    );
+    it("moves without it", () => {
+      const seen = new Set(
+        played(boss, draw, kinds[0], false)
+          .filter((f) => f.time >= LANDS && f.placed.length)
+          .map((f) => posed(f.placed, kinds[0])),
+      );
+      expect(seen.size).toBeGreaterThan(5);
+    });
+  });
+
+it("fades every pen of the engine, and nothing else about it", () => {
+  const used: unknown[][] = [],
+    pen = {
+      fillStyle: (...o: unknown[]) => (used.push(o), pen),
+      lineStyle: (...o: unknown[]) => (used.push(o), pen),
+      fillCircle: (...o: unknown[]) => (used.push(o), pen),
+    },
+    fx = faded({ solid: pen, stand: () => pen, reduced: true } as never, 0.5);
+  (fx.solid as unknown as typeof pen).fillStyle(0xff, 0.8).fillCircle(1, 2, 3);
+  (fx.stand(4) as unknown as typeof pen).lineStyle(6, 0xff);
+  expect(used).toEqual([
+    [0xff, 0.4],
+    [1, 2, 3],
+    [6, 0xff, 0.5],
+  ]);
+  expect(fx.reduced).toBe(true);
+});

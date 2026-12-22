@@ -2,6 +2,7 @@
 // step of the light has.
 import type { BossCast } from "../../boss-performance";
 import { type Attacks, drawAttacks } from "../kit/attacks";
+import { play, playMoment } from "../kit/calm";
 import type { Follow } from "../kit/follow";
 import type { Stage } from "../kit/stage";
 import { drawEclipse, ECLIPSE_LIFE, eclipseWarning } from "./eclipse";
@@ -21,17 +22,43 @@ import {
   umbralWarning,
 } from "./umbral";
 
-const LANCE = { life: LANCE_LIFE, warning: lanceWarning, hit: drawLance };
+const LANCE = {
+  still: { warning: 0.9, hit: 0.1 },
+  life: LANCE_LIFE,
+  warning: lanceWarning,
+  hit: drawLance,
+};
 const ATTACKS: Attacks = {
   "prism-lance": LANCE,
   refraction: LANCE,
-  "fan-display": { life: FAN_LIFE, warning: fanWarning, hit: drawFan },
-  glare: { life: GLARE_LIFE, warning: glareWarning, hit: drawGlare },
-  "halo-crush": { life: HALO_LIFE, warning: haloWarning, hit: drawHalo },
+  "fan-display": {
+    life: FAN_LIFE,
+    still: { warning: 0.95, hit: 0.2 },
+    warning: fanWarning,
+    hit: drawFan,
+  },
+  glare: {
+    life: GLARE_LIFE,
+    still: { warning: 0.95, hit: 0.12 },
+    warning: glareWarning,
+    hit: drawGlare,
+  },
+  "halo-crush": {
+    life: HALO_LIFE,
+    still: { warning: 0.92, hit: 0.2 },
+    warning: haloWarning,
+    hit: drawHalo,
+  },
   // The Ascendant's.
-  eclipse: { life: ECLIPSE_LIFE, warning: eclipseWarning, hit: drawEclipse },
+  eclipse: {
+    life: ECLIPSE_LIFE,
+    still: { warning: 0.85, hit: 0.2 },
+    warning: eclipseWarning,
+    hit: drawEclipse,
+  },
   "umbral-prism": {
     life: UMBRAL_LIFE,
+    still: { warning: 0.5, hit: 0.2 },
     warning: umbralWarning,
     hit: drawBurst,
   },
@@ -52,7 +79,7 @@ export function drawPrismellSkills(
     clock,
     CLEARED_LIFE,
   ))
-    drawCleared(stage, g, casts);
+    play(stage, g, CLEARED_LIFE, 0.25, (s, it) => drawCleared(s, it, landings));
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
-    drawMoment(stage, m);
+    playMoment(stage, m, MOMENT_LIFE, drawMoment);
 }

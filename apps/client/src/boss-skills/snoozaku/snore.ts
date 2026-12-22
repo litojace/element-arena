@@ -46,14 +46,15 @@ const eyeOf = (w: RaidWarning, time: number): Round => ({
   ),
   radius: w.radius,
 });
-const inside = (eye: Round, x: number, y: number, room: number) =>
-  Math.hypot(x - eye.x, y - eye.y) < eye.radius + room;
+/** How much of a cloud is left as the eye comes near: it parts, over 40 px. */
+const clearOf = (eye: Round, x: number, y: number, room: number) =>
+  smooth((Math.hypot(x - eye.x, y - eye.y) - eye.radius - room) / 40);
 
 /** The wall of cloud that turns about the eye, just outside its edge. */
 function wall(stage: Stage, eye: Round, show: number, surge: number) {
   const count = Math.round((eye.radius * TAU) / (stage.low ? 128 : 72));
   for (let i = 0; i < count; i++) {
-    const a = (i / count) * TAU + stage.time * 0.3,
+    const a = (i / count) * TAU + stage.sway * 0.3,
       s = i * 5,
       // Two rows, one behind the other, so no gap shows.
       far = eye.radius + (i % 2 ? 54 : 36) + 8 * surge,
@@ -104,24 +105,25 @@ function bolt(
 export function snoreWarning(stage: Stage, w: RaidWarning) {
   const start = w.startedAt ?? w.at - SOMNARA.song.seconds,
     t = stage.time - start,
-    eye = eyeOf(w, stage.time),
+    eye = eyeOf(w, stage.state.time),
     show = smooth(t / 0.3),
     surge = blowing(t);
   shade(stage, eye, DREAM.night[0], (0.46 + 0.14 * surge) * show);
   for (const [i, [x, y]] of HEADS.entries()) {
     if (stage.low && i % 2) continue;
-    if (inside(eye, x, y - 50, 120) || !stage.sees(x, y, 130, 160)) continue;
+    const parted = clearOf(eye, x, y - 50, 100);
+    if (!parted || !stage.sees(x, y, 130, 160)) continue;
     const grown = easeOut((t - 0.05 * i) / 0.45);
     if (grown > 0.02)
       stage.put(`head-${i % 3}`, x, y, 0, {
         scale: (stage.low ? 0.84 : 0.94) * (1 + 0.05 * surge),
         tall: grown,
         flip: i % 2 > 0,
-        alpha: smooth(grown * 2),
+        alpha: smooth(grown * 2) * parted,
         tint: DREAM.storm,
       });
     // They thunder in turn, on the breath.
-    if ((i + Math.floor(t / BREATH)) % 4 === 0)
+    if (!stage.calm && (i + Math.floor(t / BREATH)) % 4 === 0)
       bolt(stage, x, y + 6, (t % BREATH) - 0.12, i + t / BREATH);
   }
   const now = Math.floor(t / BREATH),
@@ -138,7 +140,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
         size: [0.7, 1.25],
         tint: DREAM.storm,
         seed: n * 40 + 1,
-        skip: (x, y) => inside(eye, x, y, 70),
+        seen: (x, y) => clearOf(eye, x, y, 50),
       },
     );
   wall(stage, eye, show, surge);

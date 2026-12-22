@@ -73,17 +73,17 @@ export function drawRings(stage: Stage) {
         Math.max(4, Math.round((r * TAU) / APART)),
       ),
       // They keep their places as the ring grows: more come in between.
-      spin = hash(ring.id) * TAU + stage.time * 0.12;
+      spin = hash(ring.id) * TAU + stage.sway * 0.12;
     for (let i = 0; i < count; i++) {
       const a = spin + (i / count) * TAU,
         nx = x + Math.cos(a) * r,
         ny = y + Math.sin(a) * r;
       if (!stage.sees(nx, ny, 40, 60)) continue;
-      const beat = Math.abs(Math.sin(stage.time * 5.2 + i * 1.3));
+      const beat = Math.abs(Math.sin(stage.sway * 5.2 + i * 1.3));
       stage.put(`note-${i % 2}`, nx, ny + 4, 4 + 9 * beat, {
         scale: 0.72,
         tall: 0.94 + 0.12 * beat,
-        turn: 0.16 * Math.sin(stage.time * 5.2 + i * 2),
+        turn: 0.16 * Math.sin(stage.sway * 5.2 + i * 2),
         alpha: show,
       });
     }
@@ -92,7 +92,7 @@ export function drawRings(stage: Stage) {
     for (let i = 0; i < count; i++) {
       const s = ring.id + i * 5,
         a = spin + ((i + 0.5) / count) * TAU,
-        life = (stage.time * 1.5 + hash(s)) % 1,
+        life = (stage.sway * 1.5 + hash(s)) % 1,
         far = r - WIDE - 8 - 44 * life;
       if (far > 30)
         drawPuff(stage, x + Math.cos(a) * far, y + Math.sin(a) * far, 0, s, {

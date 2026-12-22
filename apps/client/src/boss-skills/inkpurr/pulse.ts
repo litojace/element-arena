@@ -29,15 +29,19 @@ export function pulseWarning(
 }
 /** The rolling wave as painted: how far out it is, and in how many arcs. */
 const RING = { radius: 230, arcs: 16 };
-/** The wave, whole, `r` px out: its left side mirrors its right. */
+/** How far its lip leans out past where it stands, as a share of `r`. */
+const LEANS = 17 / RING.radius;
+/** The wave, whole, its lip `edge` px out: its left side mirrors its right. */
 function wave(
   stage: Stage,
   x: number,
   y: number,
-  r: number,
+  edge: number,
   look: { tall: number; alpha: number },
 ) {
-  const scale = r / RING.radius;
+  // What it reaches on the floor never passes the pulse's own edge.
+  const r = edge / (1 + LEANS),
+    scale = r / RING.radius;
   for (let i = 0; i < RING.arcs; i++) {
     const a = (i / RING.arcs) * TAU - Math.PI / 2,
       flip = i > RING.arcs / 2,

@@ -64,7 +64,7 @@ export function handsWarning(stage: Stage, w: RaidWarning) {
       for (const tile of darkTiles(stage, parity)) {
         // Never quite together, and never quite still.
         const own = clamp(u * 1.15 - 0.15 * hash(tile.seed + 2)),
-          sway = 1 + 0.03 * Math.sin(stage.time * 5 + tile.seed);
+          sway = 1 + 0.03 * Math.sin(stage.sway * 5 + tile.seed);
         mitt(
           stage,
           tile,
@@ -74,9 +74,11 @@ export function handsWarning(stage: Stage, w: RaidWarning) {
         );
       }
     };
-  if (stage.time < shift) return rise(w.parity ?? 0, up(start), 1);
+  // (The board turns over when the fight says so, held still or not.)
+  const now = stage.state.time;
+  if (now < shift) return rise(w.parity ?? 0, up(start), 1);
   // The old ones sink away as the new ones come up.
-  const gone = (stage.time - shift) / TURNS;
+  const gone = (now - shift) / TURNS;
   if (gone < 1) rise(w.parity ?? 0, up(start) * (1 - gone), 1 - smooth(gone));
   rise(grabs(w), up(shift), 1);
 }
@@ -85,24 +87,18 @@ export function drawHands(stage: Stage, { age, warning }: Landing) {
   let picture = SLAPS.length - 1;
   while (picture > 0 && age < SLAPS[picture]) picture--;
   const left = 1 - smooth((age - 0.55) / 0.36),
-    flash = smooth(age / 0.04) * (1 - smooth((age - 0.06) / 0.4));
+    flash = smooth(age / 0.04) * (1 - smooth((age - 0.06) / 0.55));
   for (const tile of darkTiles(stage, grabs(warning))) {
-    // The whole tile goes dark under the slap: that is what it hits.
+    // The whole tile goes dark under the slap: that is what it hits, and it
+    // lifts from there.
     if (flash > 0.01)
       stage.fx.floorSolid
-        .fillStyle(INK.body[0], 0.55 * flash)
+        .fillStyle(INK.body[0], 0.6 * flash)
         .fillRect(
           tile.x - WIDE / 2 + 3,
           tile.y - DEEP / 2 + 3,
           WIDE - 6,
           DEEP - 6,
-        )
-        .lineStyle(4, INK.lilac, 0.8 * flash)
-        .strokeRect(
-          tile.x - WIDE / 2 + 5,
-          tile.y - DEEP / 2 + 5,
-          WIDE - 10,
-          DEEP - 10,
         );
     mitt(stage, tile, RISING + picture, left);
   }

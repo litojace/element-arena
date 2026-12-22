@@ -2,6 +2,7 @@
 // its bodies has.
 import type { BossCast } from "../../boss-performance";
 import { type Attacks, drawAttacks } from "../kit/attacks";
+import { play, playMoment } from "../kit/calm";
 import type { Follow } from "../kit/follow";
 import type { Stage } from "../kit/stage";
 import { bodiesOf } from "./bodies";
@@ -29,31 +30,64 @@ export function drawInkpurrSkills(
 ) {
   const bodies = bodiesOf(stage.fx).follow(stage, clock),
     attacks: Attacks = {
-      lunge: { life: LUNGE_LIFE, warning: lungeWarning, hit: drawLunge },
-      hands: { life: HANDS_LIFE, warning: handsWarning, hit: drawHands },
-      snuff: { life: SNUFF_LIFE, warning: snuffWarning, hit: drawSnuff },
+      lunge: {
+        life: LUNGE_LIFE,
+        still: { warning: 0.9 },
+        warning: lungeWarning,
+        hit: drawLunge,
+      },
+      hands: {
+        life: HANDS_LIFE,
+        still: { warning: 0.9, hit: 0.15 },
+        warning: handsWarning,
+        hit: drawHands,
+      },
+      snuff: {
+        life: SNUFF_LIFE,
+        still: { warning: 0.95, hit: 0.2 },
+        warning: snuffWarning,
+        hit: drawSnuff,
+      },
       curse: {
         life: CURSE_LIFE,
+        still: { warning: 0.8 },
         warning: (s, w) => curseWarning(s, w, bodies.now),
         hit: drawCurse,
       },
       // It is drawn from where the bodies went, not from its cast.
-      split: { life: 0, warning: splitWarning, hit: () => {} },
+      split: {
+        life: 0,
+        still: { warning: 0.95 },
+        warning: splitWarning,
+        hit: () => {},
+      },
       pulse: {
         life: PULSE_LIFE,
+        // Out at its edge.
+        still: { hit: 0.42 },
         warning: (s, w) => pulseWarning(s, w, bodies.now),
         hit: (s, hit) => drawPulse(s, hit, bodies.now),
       },
       // The Ascendant's.
-      nightfall: { life: NIGHT_LIFE, warning: nightWarning, hit: drawNight },
-      pounce: { life: POUNCE_LIFE, warning: pounceWarning, hit: drawPounce },
+      nightfall: {
+        life: NIGHT_LIFE,
+        still: { warning: 0.95, hit: 0.25 },
+        warning: nightWarning,
+        hit: drawNight,
+      },
+      pounce: {
+        life: POUNCE_LIFE,
+        still: { warning: 0.9, hit: 0.2 },
+        warning: pounceWarning,
+        hit: drawPounce,
+      },
     };
   // What lies on the floor first, then what stands on it.
   drawSplit(stage, bodies);
   drawBodies(stage, bodies);
   drawAttacks(stage, attacks, landings, casts, clock);
   for (const g of vanished.follow(stage.state, snuffsNow(stage), clock, 0.5))
-    drawLetGo(stage, g);
+    play(stage, g, 0.4, 0.1, drawLetGo);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
-    drawMoment(stage, m, bodies);
+    playMoment(stage, m, MOMENT_LIFE, (s, it) => drawMoment(s, it, bodies));
 }

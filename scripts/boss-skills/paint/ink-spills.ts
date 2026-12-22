@@ -91,6 +91,36 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  return vec4(mix(LILAC,c,disc),max(disc*clamp(gap,0.,1.),halo));}`,
 };
 
+/** How far the light of a moonlit pool reaches, as painted (px). */
+export const GLADE = 100;
+/**
+ * A pool of moonlight at night, from above: the whole moon in its middle, and
+ * its light, that ripples and thins away to nothing at the edge.
+ */
+export const glade: Sculpture = {
+  name: "glade",
+  width: GLADE * 2,
+  height: GLADE * 2,
+  ax: GLADE,
+  ay: GLADE,
+  ink: LINE,
+  inkWidth: 0,
+  frames: [{ t: 0, seed: 1 }],
+  form: `${FLAT}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ float r=length(p.xy)/${GLADE}.,soft=pow(clamp(1.-r,0.,1.),1.15);
+ // Ripples run round it, broken here and there as on water.
+ float ring=sin(r*34.+2.*noise(vec3(p.xy*.03,2.)))*.5+.5;
+ float broken=smoothstep(.42,.62,noise(vec3(p.xy*.035,8.)));
+ vec3 c=mix(vec3(.62,.7,.98),vec3(.9,.94,1.),smoothstep(.9,.35,r));
+ float a=soft*(.62+.34*smoothstep(.72,.95,ring)*broken);
+ vec2 q=p.xy/vec2(41.,34.);vec2 w=rot(.7)*p.xy*.055;w+=1.6*vec2(noise(vec3(w,1.)),noise(vec3(w,6.)));
+ float m=length(q),seas=smoothstep(.5,.6,noise(vec3(w,4.)));
+ float halo=smoothstep(1.7,1.,m)*.35,disc=smoothstep(1.02,.97,m);
+ vec3 face=mix(mix(GLOSS,MOON,smoothstep(.2,.9,m)),mix(MOON,LILAC,.45),seas*.7);
+ return vec4(mix(mix(c,MOON,halo),face,disc),max(disc,clamp(a+halo*.5,0.,1.)));}`,
+};
+
 /**
  * Ink that wells up out of a pool as something stands up in it: a round
  * swell, that opens into petals, that fall back. In two halves, for what

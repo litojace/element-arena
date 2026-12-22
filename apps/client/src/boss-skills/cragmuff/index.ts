@@ -4,6 +4,7 @@ import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { type Attack, type Attacks, drawAttacks } from "../kit/attacks";
 import type { Landing } from "../kit/landings";
 import { clamp } from "../kit/motion";
+import { playMoment } from "../kit/calm";
 import type { Follow } from "../kit/follow";
 import type { Stage } from "../kit/stage";
 import { CHARGE_LIFE, drawCharge } from "./charge";
@@ -21,14 +22,31 @@ import { drawRing } from "./ring";
 import { drawSlam, SLAM_LIFE, slamWarning } from "./slam";
 import { drawVolley, VOLLEY_LIFE, volleyWarning } from "./volley";
 
-const SLAM: Attack = { life: SLAM_LIFE, warning: slamWarning, hit: drawSlam };
+const SLAM: Attack = {
+  life: SLAM_LIFE,
+  still: { warning: 0.9 },
+  warning: slamWarning,
+  hit: drawSlam,
+};
 const ATTACKS: Attacks = {
   slam: SLAM,
-  charge: { life: CHARGE_LIFE, hit: drawCharge },
-  volley: { life: VOLLEY_LIFE, warning: volleyWarning, hit: drawVolley },
-  debris: { life: DEBRIS_LIFE, warning: debrisWarning, hit: drawDebris },
+  // It follows the ram down its lane.
+  charge: { life: CHARGE_LIFE, still: { hit: true }, hit: drawCharge },
+  volley: {
+    life: VOLLEY_LIFE,
+    still: { warning: false },
+    warning: volleyWarning,
+    hit: drawVolley,
+  },
+  debris: {
+    life: DEBRIS_LIFE,
+    still: { warning: 0.6 },
+    warning: debrisWarning,
+    hit: drawDebris,
+  },
   eruption: {
     life: ERUPTION_LIFE,
+    still: { warning: 0.95 },
     warning: eruptionWarning,
     hit: drawEruption,
   },
@@ -36,10 +54,16 @@ const ATTACKS: Attacks = {
   // The Ascendant's.
   avalanche: {
     life: CHARGE_LIFE,
+    still: { warning: 0.9, hit: true },
     warning: avalancheWarning,
     hit: drawCharge,
   },
-  fissure: { life: FISSURE_LIFE, warning: fissureWarning, hit: drawFissure },
+  fissure: {
+    life: FISSURE_LIFE,
+    still: { warning: 0.9 },
+    warning: fissureWarning,
+    hit: drawFissure,
+  },
   "twin-slam": { ...SLAM, hit: twinSlam },
 };
 
@@ -85,5 +109,5 @@ export function drawCragmuffSkills(
   if (raid.closingRadius) drawRing(stage, raid.closingRadius);
   drawAttacks(stage, ATTACKS, landings, casts, clock);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
-    drawMoment(stage, m);
+    playMoment(stage, m, MOMENT_LIFE, drawMoment);
 }

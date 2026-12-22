@@ -27,6 +27,8 @@ export const depthAt = (y: number) => 2 + y / 10000;
 export interface Flat {
   circles: { x: number; y: number; r: number }[];
   boxes: { x: number; y: number; w: number; h: number }[];
+  /** Lines round, if asked for. */
+  rings?: { x: number; y: number; r: number }[];
   triangles?: { x: number; y: number }[][];
 }
 /** The pictures `draw` puts up, with a raider (`me`) and warnings about. */
@@ -39,6 +41,9 @@ export function pictured(
     boss: sheet = "grumblecrag" as RedrawnBoss,
     flat = { circles: [], boxes: [] } as Flat,
     raid = {} as object,
+    /** Reduce motion. */
+    calm = false,
+    time = 10,
   },
   draw: (stage: Stage) => void,
 ) {
@@ -46,6 +51,7 @@ export function pictured(
     boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450 },
     marks: Record<string, (...at: number[]) => void> = {
       fillCircle: (x, y, r) => flat.circles.push({ x, y, r }),
+      strokeCircle: (x, y, r) => flat.rings?.push({ x, y, r }),
       fillRect: (x, y, w, h) => flat.boxes.push({ x, y, w, h }),
       fillTriangle: (ax, ay, bx, by, cx, cy) =>
         flat.triangles?.push([
@@ -67,8 +73,10 @@ export function pictured(
     ),
     fx = {
       scene: { cameras: { main: { worldView: undefined } } },
-      lavish: !low,
+      lavish: !low && !calm,
+      reduced: calm,
       floorSolid: ink,
+      ground: ink,
       solid: ink,
       stand: () => ink,
       essential: (warn: () => void) => warn(),
@@ -80,7 +88,8 @@ export function pictured(
     new Stage(
       fx as never,
       () => {},
-      state(10, {
+      state(time, {
+        events: [],
         raid: { seed: 1, phase: 3, pillars, warnings, ...raid },
         players: [boss, { id: "me", hp: 100, ...me }],
       }),
