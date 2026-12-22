@@ -270,8 +270,8 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           sounds: [
             {
               text: "LA LAAA",
-              x: 80,
-              bottom: 57,
+              x: 78,
+              bottom: 56,
               tilt: 7,
               size: "loud",
               tinted: true,
@@ -287,7 +287,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             {
               // The real one, not the singer.
               who: "duskveil",
-              from: 1,
+              from: 4,
               line: "story.ch3.teahouse.which",
               left: 8,
               right: 72,
@@ -298,15 +298,15 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               who: "mystowl",
               line: "story.ch3.teahouse.hush",
               left: 29,
-              right: 44,
+              right: 49,
               top: 10,
               at: 1700,
             },
             {
               who: "oldPlum",
               line: "story.ch3.teahouse.nineDays",
-              left: 57,
-              right: 21,
+              left: 52,
+              right: 22,
               top: 5,
               at: 3000,
             },
@@ -363,8 +363,8 @@ export const CHAPTER_3_HINT: Comic = {
           width: 1,
           ms: 4600,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 2, y: -2, zoom: 1.1 },
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: 2, y: -2, zoom: 1.05 },
             ms: 4000,
           },
           props: tables(),
