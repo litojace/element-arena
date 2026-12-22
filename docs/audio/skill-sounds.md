@@ -421,9 +421,9 @@ In crowded rounds of Expert bots, with the room the skills now make:
 
 | Round                                             | Today's median | New median | Jumps kept | New peak  | Sounds | Others' dropped | Yours dropped | Decoded |
 | ------------------------------------------------- | -------------- | ---------- | ---------- | --------- | ------ | --------------- | ------------- | ------- |
-| 2v2: Terradon, Auralynx against Lumoth, Mystowl   | −39.4 dB       | −38.5 dB   | 91%        | −2.7 dBFS | 266    | 0               | 2             | 5.7 MB  |
+| 2v2: Terradon, Lumoth against Auralynx, Mystowl   | −39.4 dB       | −38.5 dB   | 91%        | −2.7 dBFS | 266    | 0               | 2             | 5.7 MB  |
 | Free-for-all: the same four                       | −40.4 dB       | −37.4 dB   | 98%        | −3.3 dBFS | 280    | 3               | 0             | 5.7 MB  |
-| 2v2: Pangrove, Duskveil against Halcyra, Terradon | −53.4 dB       | −44.3 dB   | 90%        | −3.5 dBFS | 224    | 0               | 0             | 5.5 MB  |
+| 2v2: Pangrove, Halcyra against Duskveil, Terradon | −53.4 dB       | −44.3 dB   | 90%        | −3.5 dBFS | 224    | 0               | 0             | 5.5 MB  |
 | Free-for-all: the same four                       | −47.7 dB       | −41.0 dB   | 86%        | −3.3 dBFS | 235    | 0               | 0             | 5.5 MB  |
 
 Three medians are over the 1.5 dB target: today those rounds are near
