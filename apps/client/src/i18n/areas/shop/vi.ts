@@ -1149,7 +1149,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-plum": "Mận",
   "shop.pet.pet-shellkin-plum.text": "Chín mọng, tròn trịa và chẳng vội gì.",
   "shop.pet.pet-shellkin-pebble": "Sỏi",
-  "shop.pet.pet-shellkin-pebble.text": "Nhìn như hòn đá. Mà hổng phải.",
+  "shop.pet.pet-shellkin-pebble.text": "Nhìn như hòn đá. Mà không phải đâu.",
   "shop.pet.pet-shellkin-sailor": "Thủy Thủ",
   "shop.pet.pet-shellkin-sailor.text": "Ahoy. Chưa từng thấy biển.",
   "shop.pet.pet-shellkin-gentleman": "Quý Ông",

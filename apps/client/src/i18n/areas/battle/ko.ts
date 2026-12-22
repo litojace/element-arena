@@ -45,7 +45,7 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "고르면 바로 재대결이 시작돼요.",
 
   "battle.prism.turn": "거울 돌리기",
-  "battle.prism.turn.title": "가까운 거울을 공격하면 45° 돌아가요",
+  "battle.prism.turn.title": "가까운 거울을 45° 돌려요. 공격으로는 안 돌아가요",
   "battle.prism.away": "눈 돌리기",
   "battle.prism.away.title": "꾹 누르면 섬광 동안 Prismell에게서 조준을 돌려요",
 

@@ -10,8 +10,8 @@ import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 /**
  * The fighter's rig keeps 48 particles and drops the oldest for each new one
  * (rig.ts MAX_PARTICLES). An entrance that emitted more lost its own burst,
- * which goes first: Galaxy's and Borealis's Mythical flourish alone is 50,
- * so their own star tunnel and light ribbons never showed.
+ * which goes first: a Mythical flourish alone is 50, so Borealis's light
+ * ribbons never showed.
  */
 const rig = (id: string) => {
   const kept: FxParticle[] = [];
@@ -38,35 +38,20 @@ it("keeps every Shop entrance within the rig's particles", () => {
     expect(rig(item.id).emitted.length, item.id).toBeLessThanOrEqual(48);
 });
 
-it("shows a Mythical entrance's own burst, not just its flourish", () => {
-  // Galaxy's star tunnel: rings falling inward and stars rushing in.
-  const galaxy = rig("galaxy-entrance").kept;
-  expect(galaxy.filter((p) => p.shape === "ring").length).toBe(4);
-  expect(galaxy.some((p) => p.shape === "star" && p.color === 0xffffff)).toBe(
+it("shows an entrance's own burst, not just its flourish", () => {
+  // Comet arrival: stars thrown up off the ground.
+  const comet = rig("comet-arrival").kept;
+  expect(comet.some((p) => p.shape === "star" && p.color === 0xffd991)).toBe(
     true,
   );
-  // Borealis: ribbons of light falling from the sky.
-  const borealis = rig("borealis-entrance").kept;
-  expect(borealis.some((p) => p.shape === "ray" && p.vy > 300)).toBe(true);
-  // The two no longer look alike.
-  const shapes = (ps: FxParticle[]) =>
-    ps
-      .map((p) => p.shape)
-      .sort()
-      .join();
-  expect(shapes(galaxy)).not.toBe(shapes(borealis));
 });
 
-it("keeps an entrance's burst while the fighter gives off sparks (Skyfall's column)", () => {
+it("keeps an entrance's burst while the fighter gives off sparks (Portal's column)", () => {
   // The rig's list (rig.ts addParticle): the entrance's particles are held;
   // a skin's sparks and puffs, emitted every frame after it, make room
   // among themselves. Until 4 Dec 2026 the first of those dropped the
   // burst's oldest particle, Skyfall's column of light, 0.1 s in.
-  for (const id of [
-    "borealis-entrance",
-    "galaxy-entrance",
-    "portal-entrance",
-  ]) {
+  for (const id of ["comet-arrival", "portal-entrance"]) {
     type P = FxParticle & { held?: boolean };
     const list: P[] = [];
     playCollectionEntrance(

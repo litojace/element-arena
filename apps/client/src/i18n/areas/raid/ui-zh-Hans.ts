@@ -373,7 +373,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.splitLight": "分光 · {n}/2 条路线 · {s} 秒内配对！",
   "raid.cue.holdLight": "保持光路：{n}/2 秒",
   "raid.cue.splitLightAll": "分光！3 秒内连通两条路线！",
-  "raid.cue.relay": "接力：天窗 → 队员 → 镜子 → 心脏。打镜子就能转动。",
+  "raid.cue.relay": "接力：天窗 → 队员 → 镜子 → 心脏。按「转动镜子」来转动。",
   "raid.cue.chargeLocked": "冲锋已锁定，离开路线！",
   "raid.cue.chargeYouTeach": "你被盯上了，把冲锋引向石柱！",
   "raid.cue.chargeYou": "你被盯上了，引开冲锋！",
@@ -585,7 +585,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.tip.emberwing":
     "同时点燃三个火盆，把 Lumiwick 拉下来。单人时火焰烧得更久。热能标记时散开，把大招留给暴露的心脏。",
   "raid.tip.prismatail":
-    "站在天窗光圈里，连上镜柱，打镜子来转动箭头。把大招留给打开的心脏。",
+    "站在天窗光圈里，连上镜柱，按「转动镜子」来转动箭头。把大招留给打开的心脏。",
   "raid.tip.somnara":
     "喊出符文，然后按顺序踩对应踏板。跳过光环，戳破梦泡泡，别让三层瞌睡把你哄睡。",
   "raid.tip.gloomshade.later":
