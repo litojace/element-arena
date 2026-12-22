@@ -1,10 +1,10 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
-import { rigAssets } from "../../../animation/assets";
+import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import type { RigPixels } from "../../../animation/rig-raster";
-import { poseFor, type PoseOrder } from "../comic-actors";
+import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
 import { emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
@@ -29,6 +29,22 @@ export const championAssets = (
   { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
 ) => (emptyHands ? emptyHandedAssets(champion) : rigAssets(champion, skin));
 
+/** Of a champion's textures, those the rig draws facing `facings`. (It is
+ *  made facing down, whatever way it then turns.) */
+export const facingAssets = (
+  assets: readonly RigAsset[],
+  champion: CharacterId,
+  facings: ReadonlySet<PoseOrder["facing"]>,
+) => {
+  const seen = [...new Set(["down", ...facings])].map((f) =>
+    facingKey(champion, f),
+  );
+  return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
+};
+/** How its textures' keys start, facing one way (assets.ts, rigKey). */
+const facingKey = (champion: CharacterId, facing: string) =>
+  `rig-${champion}-${facing}-`;
+
 /** The rig keeps the look it was given: a pose has no skin for these hands. */
 class EmptyHandedRig extends FighterRig {
   override wear() {}
@@ -46,10 +62,7 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)
-    const seen = [order.facing, ...(order.turnsFrom ?? [])].map(
-      (facing) => `rig-${champion}-${facing}-`,
-    );
+    const seen = facingsOf(order).map((f) => facingKey(champion, f));
     return {
       parts: assets
         .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))

@@ -64,6 +64,15 @@ describe("a comic's figures", () => {
       }
   });
 
+  // The coach's first panel, 22 Dec: the name's 4.5% floor (story.css)
+  // pushed it up to 3 px from the feet of a fighter standing at 12%.
+  it("stands a fighter with its name high enough for the name to fit", () => {
+    for (const { at, panel } of panels)
+      for (const a of panel.actors)
+        if (a.tag)
+          expect(a.spot.bottom, `${at}: ${a.who}'s foot`).toBeGreaterThan(12.9);
+  });
+
   // Plan A, 22 Dec: "you" waved, and a gate opened under a Mythical skin.
   // The rig's wave and victory are a champion's whole arena entrance and
   // finale, with its skin's own: one hides, one flies, one brings a gate.

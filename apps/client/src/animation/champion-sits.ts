@@ -19,6 +19,8 @@ export interface Seat {
   reach?: number;
   /** Radians the paws turn outward to rest. */
   arms?: number;
+  /** Radians the far paw turns forward, onto its thigh (profile). */
+  farArm?: number;
 }
 type View = "front" | "side" | "back";
 const VIEW: Record<Facing, View> = {
@@ -53,6 +55,9 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
     side: { drop: -5, legs: 0 },
     back: { drop: -5, legs: 0 },
   },
+  // A sloth's arms are long: the far one lies along its leg, or its claws
+  // come out under the foot.
+  mossloth: { side: { ...COMMON.side, farArm: 0.95 } },
   // Tentacles fan out round it; in profile they spread, not fold up.
   shadopus: {
     front: { drop: -2, legs: 0.7 },
@@ -61,6 +66,8 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
   },
 };
 
+/** The far paw's turn (Seat.farArm) for most champions. */
+const FAR_ARM = 0.35;
 /** Seconds from standing to seated. */
 const SIT_DOWN = 0.45;
 /** How the body settles once seated: wider and lower (the head keeps its shape). */
@@ -83,12 +90,16 @@ const sit =
       const reach = (seat.reach ?? 0) * s.side * k;
       legL.x += reach;
       legR.x += reach;
+      // Both paws too, onto the thighs: turned back, the far one hid
+      // behind the body and its claws showed alone under the leg.
+      armL.rotation -= (seat.farArm ?? FAR_ARM) * k;
+      armR.rotation -= (seat.arms ?? 0) * k;
     } else {
       legL.rotation = seat.legs * k;
       legR.rotation = -seat.legs * k;
+      armL.rotation += (seat.arms ?? 0) * k;
+      armR.rotation -= (seat.arms ?? 0) * k;
     }
-    armL.rotation += (seat.arms ?? 0) * k;
-    armR.rotation -= (seat.arms ?? 0) * k;
     // The tail lies still; the body breathes slowly.
     tail.rotation *= 1 - 0.6 * k;
     const breath = s.sway(1.6) * 0.008;

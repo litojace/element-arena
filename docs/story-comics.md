@@ -141,7 +141,11 @@ the moves its panels play.
 
 A figure is as tall as its spot says and stands on its foot by its **body**,
 measured from its solid pieces (`figure-box.ts`): a skin's sparks and glow,
-which fly wider, change neither.
+which fly wider, change neither. "You" in a skin is sized and stood by the
+champion's own look in the same pose, so a tall hat or a halo rises over the
+spot instead of making the body smaller: leave a little room over "you".
+`tests/visual/story-comic-skins.spec.ts` holds every skin in the game to it,
+standing and sitting; a new skin is in it by itself.
 
 A guest whose art is one texture a part lists them in `parts`: the comic then
 draws each from a copy shrunk once to the size the figure stands at
@@ -171,8 +175,8 @@ lantern hangs on a post).
   are whole arena entrances and finales. A mood on `idle` says it.
 - **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
   stays where it stood, so its place comes nearer with it.
-- **"You" with its name** needs room under its feet where the camera comes
-  to rest (`story-comic-cast.test.ts`).
+- **"You" with its name** stands at `bottom: 13` or higher, and needs room
+  under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 
 ## Filming a comic
 
