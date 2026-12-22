@@ -273,11 +273,21 @@ export const SCREENS: Screen[] = [
   {
     name: "mail",
     async open(page) {
-      await page.route("**/api/mail", (route) =>
-        route.fulfill({ json: MAIL() }),
-      );
       await lobby(page);
-      await page.evaluate(() => (window as any).__sock.fire("mail"));
+      // The harness answers the page's own fetch, so the mail goes there too.
+      await page.evaluate((mail) => {
+        const asked = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const url = new URL(
+            String(input instanceof Request ? input.url : input),
+            location.href,
+          );
+          return url.pathname === "/api/mail"
+            ? Response.json(mail)
+            : asked(input, init);
+        };
+        (window as any).__sock.fire("mail");
+      }, MAIL());
       await page.locator("#chat-button").click();
       await settle(page);
       const system = page.locator('[data-chat-tab="system"]');
@@ -344,7 +354,17 @@ export const SCREENS: Screen[] = [
     },
   },
   {
-    name: "dialog",
+    name: "confirm",
+    async open(page) {
+      await lobby(page);
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
+      await page.click(".fit-deal");
+      await page.click("[data-fit-buy]");
+      await settle(page);
+    },
+  },
+  {
+    name: "sign-in",
     async open(page) {
       await lobby(page);
       await page.click("#home-settings");

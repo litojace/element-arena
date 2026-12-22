@@ -87,6 +87,7 @@
     padding: 5px;
     background: var(--place);
     color: var(--paper);
+    opacity: 1;
   }
   .lobby-layer .lobby-rail button[aria-current="page"] .lobby-rail-icon > svg {
     color: var(--paper);
@@ -139,6 +140,11 @@
   .ui-tile:is([data-rarity="mythical"], [data-rarity="mythic"])
     > .ui-rarity:not(.is-none) {
     background: var(--r-foil);
+  }
+
+  /* A finished mission says so in green; its words no longer fade. */
+  .missions-row.is-done .missions-main {
+    opacity: 1;
   }
 
   /* A result's rewards: each in its own color, its icon and its bar. */

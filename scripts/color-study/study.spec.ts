@@ -1,6 +1,7 @@
 /** Shoots screens.ts in each look, size and language (playwright.config.ts). */
-import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { animationsDone, measureContrast } from "../../tests/visual/contrast";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import { skipTour } from "../../tests/visual/helpers";
 import { middayZone, player } from "../app-store/scenes";
@@ -21,19 +22,6 @@ const screens = list(
   "SCREENS",
   SCREENS.map((s) => s.name),
 );
-/** Every opening animation has ended (the dens' own loops never do): a slow
- * machine is otherwise shot halfway through a fade. */
-const entrancesDone = (page: Page) =>
-  page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (a) =>
-          a.playState !== "running" ||
-          a.effect?.getComputedTiming().endTime === Infinity,
-      ),
-  );
-
 for (const look of list("LOOKS", ["today"]))
   for (const size of list("SIZES", ["phone"]) as Size[])
     for (const lang of list("LANGS", ["en"]))
@@ -62,7 +50,7 @@ for (const look of list("LOOKS", ["today"]))
             await screen.open(page);
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(1000);
-            await entrancesDone(page);
+            await animationsDone(page);
             expect(
               await page.evaluate(
                 () => document.documentElement.dataset.color ?? "today",
@@ -71,6 +59,15 @@ for (const look of list("LOOKS", ["today"]))
             await assertNoFontFallback(page, name);
             mkdirSync(out, { recursive: true });
             await page.screenshot({ path: `${out}/${name}.png` });
+            // CONTRAST=1: its words under AA, on the darker and the lighter
+            // part of what is behind them.
+            if (process.env.CONTRAST)
+              for (const line of await measureContrast(
+                page,
+                name,
+                [0.15, 0.5, 0.85],
+              ))
+                appendFileSync(`${out}/contrast.txt`, `${line}\n`);
             // DOM=1: the page's markup beside it, to write a look against.
             if (process.env.DOM)
               writeFileSync(`${out}/${name}.html`, await page.content());
