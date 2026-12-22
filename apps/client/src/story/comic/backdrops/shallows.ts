@@ -111,6 +111,21 @@ export const SHALLOWS_BACKDROPS = {
     [...DAY, { picture: "shallows-ebb" }],
     "shallows-dock",
   ),
+  // Two Echoes in the bakery's boat, its side over them (4b).
+  "shallows-stowaways": {
+    layers: {
+      far: [...DAY, { picture: "shallows-ebb" }],
+      mid: [
+        { picture: "shallows-dock" },
+        {
+          picture: "shallows-roof-boat",
+          box: { x: 2244, y: 70, w: 400, h: 160 },
+          front: true,
+        },
+      ],
+    },
+    ground: "painted",
+  },
   "shallows-surging": place(
     [...DAY, { picture: "shallows-ebb" }, KINGS_COLUMN, ...TIDE_ROLLS_IN],
     "shallows-dock",

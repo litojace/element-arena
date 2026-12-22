@@ -32,7 +32,12 @@ import {
 } from "./shallows-flats";
 import { SHALLOWS } from "./shallows-palette";
 import { SPRAY_SIZE, flood, spray } from "./shallows-tide";
-import { hangingWeed, stiltHouse, type House } from "./shallows-village";
+import {
+  boatOnRoof,
+  hangingWeed,
+  stiltHouse,
+  type House,
+} from "./shallows-village";
 import { post } from "./shallows-wood";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
@@ -138,6 +143,14 @@ function dockEnd(c: Ctx) {
   ropeCoil(c, W * 0.262, DECK_TOP + 52, 92);
 }
 
+/** Where the bakery's boat lies in the frame (backdrops/shallows.ts too). */
+const ROOF_BOAT = { x: 2244, y: 70, w: 400, h: 160 } as const;
+/** It alone, to lay over the Echoes that sit in it. */
+function roofBoat(c: Ctx) {
+  c.translate(-ROOF_BOAT.x, -ROOF_BOAT.y);
+  boatOnRoof(c, BAKERY);
+}
+
 export const SHALLOWS_DOCK_SET = {
   id: "shallows-dock",
   pictures: {
@@ -146,6 +159,12 @@ export const SHALLOWS_DOCK_SET = {
     "shallows-dock": { w: W, h: H, scale: DEN_SCALE, paint: dock },
     "shallows-dock-end": { w: W, h: H, scale: DEN_SCALE, paint: dockEnd },
     "shallows-spray": { ...SPRAY_SIZE, scale: DEN_SCALE, paint: spray },
+    "shallows-roof-boat": {
+      w: ROOF_BOAT.w,
+      h: ROOF_BOAT.h,
+      scale: DEN_SCALE,
+      paint: roofBoat,
+    },
     "shallows-sill": { ...SILL_SIZE, scale: DEN_SCALE, paint: bunSill },
   },
   soft: {

@@ -28,7 +28,7 @@ const RIDE_IN = 26;
 const RIDERS: ComicActor[] = (
   [
     ["tidefin", 78.5, 55],
-    ["mossloth", 87, 45],
+    ["mossloth", 86, 43],
   ] as const
 ).map(([who, x, bottom]) => ({
   who,

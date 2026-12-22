@@ -6,8 +6,8 @@ import { chapter2 } from "./chapter-2";
  *  spots are the scene's. */
 const STOWAWAYS: ComicActor[] = (
   [
-    [63.2, 77, "right", 700],
-    [67.8, 76.5, "left", 1500],
+    [64.3, 79.4, "right", 700],
+    [67.8, 79, "left", 1500],
   ] as const
 ).map(([x, bottom, facing, at]) => ({
   who: "tidefin",
@@ -85,7 +85,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
     id: "stowaways",
     panels: [
       {
-        backdrop: "shallows-low-tide",
+        backdrop: "shallows-stowaways",
         width: 1,
         ms: 3000,
         cues: [
@@ -106,7 +106,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
     id: "crew-list",
     panels: [
       {
-        backdrop: "shallows-low-tide",
+        backdrop: "shallows-stowaways",
         width: 1,
         ms: 4000,
         camera: {

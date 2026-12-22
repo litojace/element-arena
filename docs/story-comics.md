@@ -168,6 +168,8 @@ lantern hangs on a post).
   times (`wobble`, `shiver`, `bob`, `swing`); `words` letters a line on it
   in the player's language, never in the picture.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
+- **`front`** on a piece of a layer puts it before who stands in that layer
+  (`layer: "mid"`): the side of the boat they sit in.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
 - **`light: "dim"`** on a backdrop makes the caption cream.
