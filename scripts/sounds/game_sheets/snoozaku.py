@@ -8,7 +8,7 @@ from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
 from .boss_sheet import BossSheet
 from .recordings import BOOM
-from .warning_shapes import double, falling, grow, pulses, snap_up, swelling, trembling
+from .warning_shapes import double, falling, grow, pulses, snap_up, trembling
 
 # G major pentatonic, from G4.
 SCALE = [392.0, 440.0, 493.9, 587.3, 659.3, 784.0]
@@ -118,8 +118,8 @@ def ascendant(sheet, sleep):
     # bells, far apart: one raider knows the way, and has room to call it.
     n = 3.4
     sheet.warning("tide", mix(
-        (swelling(noise(250, 900, n, 0.05, 1e6, to=2.4)), 0, 0.6),
-        (swelling(tone(147, 440, n, 0.05, 1e6, "soft", (1.6, 0.03))), 0, 0.6),
+        (grow(noise(250, 900, n, 0.05, 1e6, to=2.4), 0.4), 0, 0.12),
+        (grow(tone(196, 494, n, 0.05, 1e6, "soft", (1.6, 0.03))), 0, 0.8),
         *[(chime(hz, 0.7), 1.1 * i, 0.5) for i, hz in enumerate((587, 740, 880))],
     )[: int(n * SR)])
     sheet.once("tide-hit", mix(
