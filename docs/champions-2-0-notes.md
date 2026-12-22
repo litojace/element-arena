@@ -190,6 +190,13 @@ None reads as a copy. The nearest, all from what the champion already is today:
 What the story needs of each body, and the panels to look at again:
 [champions-2-0-comic.md](champions-2-0-comic.md). Read a champion's row before drawing it.
 
+## On the day 2.0 is adopted
+
+- `tests/unit/plaza-painted.test.ts` is red on this branch, and only that one: the Plaza's
+  pictures must be painted again
+  (`npx playwright test --config scripts/plaza-paint/playwright.config.ts`). That is
+  the Plaza's lane; leave it red until then.
+
 ## Tools
 
 - `motion-strips.ts` films every move from the rig, today above and new below;

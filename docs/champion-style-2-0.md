@@ -137,6 +137,22 @@ on the back lies over the body and is seen from the side and the front as well.
 - Nothing on the back rises past the middle of the head.
 - Every color comes from the palette, so a recolor reaches all of it.
 
+### Dressing the new bodies
+
+Every skin of all 18 is worn on the new body, so each part says where it goes:
+
+- **Garments** follow `garmentCut`, and long ones (áo dài, kimono, robes) `longCut`, down
+  to where only the feet show (`plush/garment-cut.ts`). A short top may show the belly.
+- **Sleeves** belong to the arm. A plush paw takes them from `sleeve` in `draw`; an arm of
+  its own shape (Sunbara, Shadopus, Mossloth, Duskveil) has a `*-dress.ts` with its cuts.
+- **Headwear** is measured: `fullHeadwear` for helmets and hoods, wrapped in all four
+  views, `tiedRound` for bands, `haloHeight` for halos. A halo rings a sprout or a hood's
+  tip whole, drawn over it.
+- **Things on the back** lie against it in profile (`hero-cape.ts`), and a number stays off
+  what lives there (`aside-on-back.ts`: Wombolder's fossil, Mossloth's snail).
+- Look at the profile first. Nearly every misfit was there: a cape or far sleeve in front
+  of the chest, a hat like half a shell, a pack standing clear of the fur.
+
 ## Never
 
 Another game's character; a black blob for a silhouette; a part that floats, or
