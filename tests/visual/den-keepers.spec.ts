@@ -336,6 +336,12 @@ test("in a friend's party the den holds the leader's Keepers, and yours are back
     // A leader who has none: an empty wall, not yours.
     await party(page, 2, []);
     await expect.poll(() => inDen(page)).toEqual([]);
+    // Nobody home: nothing of theirs is drawn over the Lobby.
+    expect(
+      await page
+        .locator("#lobby-keepers")
+        .evaluate((e) => getComputedStyle(e, "::after").content),
+    ).toBe("none");
     await page.evaluate(() => (window as any).__sock.fire("party", null));
     await expect.poll(() => inDen(page)).toEqual(["grumblecrag"]);
     expect(errors).toEqual([]);

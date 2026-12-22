@@ -119,7 +119,10 @@ export function mountKeepers(
     if (key === drawn) return;
     drawn = key;
     speech.hush();
-    if (!keepers.length) return lives.clear();
+    if (!keepers.length) {
+      delete box.dataset.den;
+      return lives.clear();
+    }
     // Whole at once: shown when every sheet it needs is decoded.
     void Promise.all(keepers.map(sheetReady)).then(
       () => {
