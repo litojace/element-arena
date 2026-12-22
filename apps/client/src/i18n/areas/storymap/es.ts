@@ -53,6 +53,12 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "Jugar",
   "storymap.locked.stage": "Supera antes la etapa anterior",
   "storymap.goals": "Tres estrellas",
+  "storymap.encore": "Encore",
+  "storymap.encore.play": "Encore",
+  "storymap.encore.opens": "Encore con 3 estrellas",
+  "storymap.encore.won": "Encore · superado",
+  "storymap.encore.line":
+    "La misma fase, mucho más difícil. Sin monedas, pura gloria.",
   "storymap.reward": "Primera vez",
   "storymap.reward.paid": "Primera vez · cobrado",
 

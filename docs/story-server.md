@@ -55,7 +55,7 @@ chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 | -------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                             |
 | `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured health     | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers    | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
 | `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
 | `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
 | `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
@@ -100,6 +100,7 @@ docs/story/08-missing-rules.md on `claude/story-design`):
 | a foe's `captain: true` on a match stage  | A Spire captain's size, and it takes ×0.85 (`story/captain.ts`, with what was measured). No borrowed move. Two at Hard are too much: use Normal      |
 | a foe's `encore: "normal"`                | Its own level in the stage's Encore, where every other foe is at Hard                                                                                |
 | a foe's `health: 0.65`                    | Its full health in the stage, times its champion's own (0.4 to 2). Its bar, heals and every share of health read it; the Encore keeps the champion's |
+| a foe's `encoreHealth: 1.1`               | The same in the stage's Encore, which never reads `health`                                                                                           |
 
 The star goals are in `star-goals.ts`, one doc line each. A goal the stage
 could never count (`answer-borrowed` with a captain whose move has no
@@ -139,6 +140,9 @@ briefing (`stageRuleLines`, `apps/client/src/story/story-rules.ts`): the
 plain line `story.rule.<rule>`, or the chapter's own where it has
 `story.rule.<rule>.c<n>` in its six files. A match's length (`quick`), a
 calm court and an escort say nothing there.
+Keep a rule to one line where you can: on the smallest phone (667×375) a card
+with a two-line rule has no room for two goals of two lines each, and the
+reward goes under PLAY. Look in Spanish and Vietnamese, the longest.
 
 `tests/integration/story-start-places.test.ts` opens every stage of the
 catalog and fails when a fighter first stands inside a stone: the player,
@@ -214,6 +218,9 @@ export const nobodyLeaves = (seats: KeeperSeats) =>
   at 0. The goes lost are the stage's `first-try` goal.
 - `ctx.eased` is true after three lost goes (`easesAfter`, or `"never"`):
   play the easier numbers. `seats.encore` is the Encore: play the harder.
+- A Keeper's own measured numbers sit beside its phase: `health` (trail and
+  Encore) and `encoreDamage`, which makes every hit of the boss in the Encore
+  take that much more, the phase's own hits included.
 - The player's health stops at 1 while the phase holds (`keepsUp`).
 - `ctx.cast(attack, target)` starts one of the boss's own attacks, `land()`
   lands what is due and `clear()` stops them. The raid's own world (its
@@ -232,7 +239,9 @@ lantern to carry) keeps it in its own file.
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
 - a won Encore is kept on the stage's row (`encore_at`), only once the
-  stage has three stars, and pays nothing;
+  stage has three stars, and pays nothing. The map offers it then, beside
+  Play (`story/world/encore.ts` in the client), with the plain line or the
+  chapter's own: `story.encore.<stage id>` in its area files, six languages;
 - `arena_story_claims` (player, ref): one row per reward ever paid.
 
 A won stage is saved by `arena_story_record_stage` (service role only),

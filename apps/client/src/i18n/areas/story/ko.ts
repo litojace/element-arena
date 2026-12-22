@@ -51,7 +51,7 @@ const lines: Lines<typeof story> = {
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
   "story.stage.main": "스테이지 {n}",
   "story.stage.side": "서브 스테이지 {n}",
-  "story.stage.encore": "{stage} · Encore",
+  "story.stage.encore": "{stage} · 앙코르",
   "story.result.cleared": "스테이지 클리어!",
   "story.result.lost": "이번엔 아쉽네.",
   "story.result.saving": "별 저장 중…",

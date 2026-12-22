@@ -59,6 +59,13 @@ export const storymap = {
   "storymap.play": "Play",
   "storymap.locked.stage": "Clear the stage before it first",
   "storymap.goals": "Three stars",
+  // The Encore: the same stage again, harder, once its three stars are won.
+  "storymap.encore": "Encore",
+  // Its button: half a small phone's card wide, so a short word.
+  "storymap.encore.play": "Encore",
+  "storymap.encore.opens": "3 stars open the Encore",
+  "storymap.encore.won": "Encore · cleared",
+  "storymap.encore.line": "Same stage, way harder. No coins, just glory.",
   "storymap.reward": "First clear",
   "storymap.reward.paid": "First clear · paid",
 

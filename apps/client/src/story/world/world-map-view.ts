@@ -42,6 +42,15 @@ import {
   startsChapter,
 } from "./world-model";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
+import {
+  encoreBlock,
+  encoreMark,
+  encorePlayable,
+  encoreStatus,
+  goalsHeading,
+  stageButtons,
+  withEncore,
+} from "./encore";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
 import { rewardBits, rewardBlock } from "./reward-view";
 import { stopSpot, trailMarkup } from "./trail/trail-view";
@@ -53,9 +62,9 @@ export type WorldLeave = "play" | "lobby";
 
 const star = (lit: boolean) =>
   `<i class="wm-star${lit ? " is-lit" : ""}" aria-hidden="true"></i>`;
-/** Three star pips: each goal met lit. */
-const pips = (bits: number) =>
-  `<span class="wm-pips">${[1, 2, 4].map((b) => star((bits & b) !== 0)).join("")}</span>`;
+/** Three star pips: each goal met lit; `after` them, the Encore's mark. */
+const pips = (bits: number, after = "") =>
+  `<span class="wm-pips">${[1, 2, 4].map((b) => star((bits & b) !== 0)).join("")}${after}</span>`;
 const count = (n: number, of: number) =>
   `<span class="wm-count">${star(true)}<span>${n} / ${of}</span></span>`;
 
@@ -218,11 +227,12 @@ function stopMarkup(
   const face = keeper
     ? `<img src="${RAID_SPLASH[keeper].thumb}" alt="" decoding="async">`
     : `<b>${stop.stage.trail === "side" ? "S" : ""}${stop.n}</b>`;
-  const label = stageLabel(stop.stage.id, false);
+  const encore = encoreStatus(stop.stage, stop.state);
+  const label = withEncore(stageLabel(stop.stage.id, false), encore);
   // The Keeper's stop wears its boss's own colour (one thing, one colour:
   // its region's medallion wears it too).
   const boss = keeper ? `;--k:${RAID_BOSSES[keeper].color}` : "";
-  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : lock}</span>${pips(stop.state?.stars ?? 0)}</button>`;
+  return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : lock}</span>${pips(stop.state?.stars ?? 0, encoreMark(encore))}</button>`;
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */
@@ -246,6 +256,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
   }
   const { stage, state } = stop;
   const bits = state?.stars ?? 0;
+  const encore = encoreStatus(stage, state);
   const goals = stage.goals
     .map(
       (g, i) =>
@@ -255,10 +266,17 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
   const rules = stageRuleLines(stage)
     .map((line) => `<p class="wm-line">${esc(line)}</p>`)
     .join("");
-  const act = state?.open
-    ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-play="${esc(stage.id)}"><span>${esc(t("storymap.play"))}</span></button></div>`
-    : locked;
-  return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3>${rules}<div class="wm-goals"><span class="wm-sub">${esc(t("storymap.goals"))}</span><ul>${goals}</ul></div>${rewardBlock(t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"), stage.firstClear, !!state?.claimed)}${act}</aside>`;
+  // Once it is paid and the Encore can be played, the Encore stands there.
+  const reward =
+    state?.claimed && encorePlayable(encore)
+      ? ""
+      : rewardBlock(
+          t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"),
+          stage.firstClear,
+          !!state?.claimed,
+        );
+  const act = state?.open ? stageButtons(stage.id, encore) : locked;
+  return `<aside class="wm-card" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3>${rules}<div class="wm-goals">${goalsHeading(encore)}<ul>${goals}</ul></div>${encoreBlock(stage.id, encore)}${reward}${act}</aside>`;
 }
 
 /* ------------------------------------------------------------ the Notebook */

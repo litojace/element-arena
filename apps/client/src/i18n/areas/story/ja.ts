@@ -51,7 +51,7 @@ const lines: Lines<typeof story> = {
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
   "story.stage.main": "ステージ{n}",
   "story.stage.side": "サブステージ{n}",
-  "story.stage.encore": "{stage} · Encore",
+  "story.stage.encore": "{stage} · アンコール",
   "story.result.cleared": "ステージクリア！",
   "story.result.lost": "今回はダメだった。",
   "story.result.saving": "星を保存中…",
