@@ -13,7 +13,7 @@
  * Reduce motion turns it off in one place.
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, girthOf, isFaceless } from "./cast";
+import { faceOf, girthOf, isFaceless, shadowAside } from "./cast";
 import { t } from "../../i18n";
 import { alphaAt, arrivesAt, cameraOf, shadeNear } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
@@ -48,6 +48,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
         bottom: `${a.spot.bottom - (a.floats ?? 0)}%`,
         "--size": `${a.spot.height}%`,
         "--girth": `${girthOf(a.who)}`,
+        "--aside": `${shadowAside(a.who, a.facing) * 100}%`,
       }),
     );
   for (const shade of out) {
@@ -95,6 +96,7 @@ function sound(s: ComicSound) {
   // A translated one may take two lines, marks over its capitals.
   if (typeof s.text !== "string") node.style.setProperty("--sound-line", "1.4");
   if (s.drift) node.classList.add("is-drift");
+  node.classList.toggle("is-sinking", s.drift === "down");
   if (s.tinted) node.classList.add("is-tinted");
   if (s.until !== undefined) {
     node.classList.add(s.lingers ? "is-lingering" : "is-brief");

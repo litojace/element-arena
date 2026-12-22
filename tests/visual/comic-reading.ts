@@ -286,7 +286,12 @@ export function shadowProblems(page: Page) {
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
-      if (!shade) return out.push(`panel ${i}: no shadow under you`);
+      if (!shade) {
+        // A panel with no shadow at all means it: its ground tips.
+        if (panel.querySelector(".sc-shade"))
+          out.push(`panel ${i}: no shadow under you`);
+        return;
+      }
       const s = shade.getBoundingClientRect();
       const dx = s.x + s.width / 2 - body.middle;
       const dy = s.y + s.height / 2 - body.foot;
@@ -299,11 +304,25 @@ export function shadowProblems(page: Page) {
   });
 }
 
+/**
+ * The same once the live cast is where it stays: `settle` ends the CSS, not
+ * a rig still on its way (a leap onto a jetty), and its shadow goes with it.
+ */
+async function restingShadows(page: Page) {
+  const until = Date.now() + 10_000;
+  let found = await shadowProblems(page);
+  while (found.length && Date.now() < until) {
+    await page.waitForTimeout(250);
+    found = await shadowProblems(page);
+  }
+  return found;
+}
+
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
   ...(await bubbleProblems(page)),
-  ...(await shadowProblems(page)),
+  ...(await restingShadows(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];
 

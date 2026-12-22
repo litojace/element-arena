@@ -81,7 +81,7 @@ square's houses) is in a plan of its own they both read (`arena-plan.ts`,
 | `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow: rock, crystals, their light                                     |
 | `square-far`, `square-mid`       | 2880 × 720             | Pillarfoot's square with the Coliseum's gate open behind                            |
 | `square-door`, `square-pillar`   | 416 × 720, 240×608     | the door it is seen from; the Humming Pillar                                        |
-| `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; its near rim apart, over who leans on it     |
+| `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; the well apart, over who leans on its rim    |
 | `well-bubble`, `well-bucket`     | 512 × 448, 240×496     | the bubble with its blank scroll; the dripping bucket                               |
 | `arena-crowd`                    | 2880 × 720             | the village in the seats, over `arena-day` or `-late`                               |
 | `camp-board`, `acorn-card`       | 496 × 688, 640 × 520   | the camp's board of champions; the children's get-well card                         |

@@ -33,7 +33,6 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              noShadow: true,
               spot: { x: 15, bottom: 24, height: 31 },
             },
             {
@@ -41,7 +40,6 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "victory",
               mood: "happy",
               facing: "right",
-              noShadow: true,
               spot: { x: 29, bottom: 23, height: 37 },
             },
             {
@@ -49,7 +47,6 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "idle",
               mood: "happy",
               facing: "right",
-              noShadow: true,
               crest: { lean: 0.8 },
               spot: { x: 42, bottom: 24, height: 36 },
             },
@@ -103,6 +100,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               blow: -20,
             },
           ],
+          // (No shadows: they lie flat, and this ground tips.)
           actors: [
             {
               who: "you",

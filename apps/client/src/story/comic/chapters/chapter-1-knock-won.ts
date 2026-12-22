@@ -76,7 +76,7 @@ export const CHAPTER_1_KNOCK_WON: Comic = {
               tilt: -5,
               size: "loud",
               at: 1400,
-              until: 3300,
+              until: 2900,
             },
           ],
           bubbles: [

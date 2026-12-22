@@ -344,7 +344,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     // Still: panel 1's tuft stays; the burst's clods aren't drawn.
     expect((await nearLayer(page, "road")).opacity).toBe("1");
     expect((await nearLayer(page, "burst")).opacity).toBe("0");
-    for (let i = 0; i < 2; i++)
+    for (let i = 0; i < PAGES.indexOf("burst"); i++)
       await stepOnce(page, () => page.locator(".sc-pages").click());
     await expect(comic).toHaveAttribute("data-page", "burst");
     await page.waitForTimeout(1500);

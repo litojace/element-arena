@@ -1,7 +1,7 @@
 /**
  * Chapter 1, panel 8 and the pages the read-through put after it (P7, P8):
- * the dry well behind Pillarfoot, before the fourth stage. Something small
- * hums at the bottom of it, and has a card for the one everybody misses.
+ * Little Acorn by the dry well, before the fourth stage. It hums one note,
+ * even down the well, and has a card for the one everybody misses.
  * Then the canyon's mouth, where Coach Cocoa lets nobody in alone.
  */
 import type { Comic } from "../comic-types";
@@ -14,38 +14,60 @@ export const CHAPTER_1_ACORN: Comic = {
   title: "story.ch1.acorn.title",
   pages: [
     {
+      // On the road by the dry well. Mayor Plod comes by, stops, and
+      // listens: it doesn't know the note either.
       id: "one-note",
       panels: [
         {
-          // Panel 8 · close, high angle, down the well · 3 s.
-          backdrop: "well-dry",
+          // Panel 8 · medium · 4.2 s.
+          backdrop: "vale-medium",
           width: 1,
-          ms: 3000,
-          cues: [{ at: 1000, cue: "mm", volume: 1.8 }],
-          // Close enough that the caption lies inside the shaft, not over
-          // its pale rim.
+          ms: 4200,
+          cues: [
+            { at: 700, cue: "mm", volume: 1.8 },
+            { at: 2700, cue: "mm", volume: 1.8 },
+          ],
+          // To the well's side of the road.
           camera: {
-            from: { x: 0, y: 0, zoom: 1.3 },
-            to: { x: 0, y: 2, zoom: 1.46 },
-            ms: 3000,
+            from: { x: -11, y: 0, zoom: 1.3 },
+            to: { x: -13, y: 0, zoom: 1.36 },
+            ms: 4200,
           },
           actors: [
+            {
+              who: "plod",
+              pose: "idle",
+              facing: "right",
+              walkIn: { from: -20, ms: 2200 },
+              moods: [{ at: 2300, mood: "focus" }],
+              beats: [{ at: 3300, pose: "blink" }],
+              spot: { x: 53, bottom: 17, height: 27 },
+            },
             {
               who: "acorn",
               pose: "idle",
               mood: "happy",
-              spot: { x: 50, bottom: 26, height: 26 },
+              spot: { x: 75, bottom: 15, height: 23 },
             },
           ],
           // Up past the camera, and gone.
           sounds: [
             {
               text: "mm~",
-              x: 55,
-              bottom: 48,
+              x: 81,
+              bottom: 44,
               tilt: -6,
               size: "soft",
-              at: 1200,
+              at: 800,
+              drift: true,
+            },
+            {
+              text: "mm~",
+              x: 83,
+              bottom: 48,
+              tilt: 5,
+              size: "soft",
+              at: 2800,
               drift: true,
             },
           ],
@@ -55,40 +77,40 @@ export const CHAPTER_1_ACORN: Comic = {
       ],
     },
     {
-      // Nothing hums back. It listens; it tries again.
+      // Leaning over the rim, into the dark. Its note goes down; it listens;
+      // nothing comes back. (The sea will, up the same well: one-night.)
       id: "dry-well",
       panels: [
         {
           backdrop: "well-dry",
           width: 1,
-          ms: 3400,
-          cues: [{ at: 2300, cue: "mm", volume: 1.8 }],
+          ms: 4200,
+          cues: [{ at: 600, cue: "mm", volume: 1.8 }],
           camera: {
-            from: { x: 0, y: 2, zoom: 1.46 },
-            to: { x: 0, y: 2.5, zoom: 1.52 },
-            ms: 3400,
+            from: { x: 0, y: 6, zoom: 1.14 },
+            to: { x: 0, y: 4, zoom: 1.2 },
+            ms: 4200,
           },
           actors: [
             {
               who: "acorn",
               pose: "idle",
               mood: "happy",
-              moods: [
-                { at: 500, mood: "normal" },
-                { at: 2300, mood: "happy" },
-              ],
-              spot: { x: 50, bottom: 26, height: 26 },
+              moods: [{ at: 1500, mood: "normal" }],
+              beats: [{ at: 3000, pose: "blink" }],
+              noShadow: true,
+              spot: { x: 50, bottom: 53, height: 25 },
             },
           ],
           sounds: [
             {
               text: "mm~",
-              x: 55,
-              bottom: 48,
+              x: 47,
+              bottom: 34,
               tilt: -6,
               size: "soft",
-              at: 2400,
-              drift: true,
+              at: 700,
+              drift: "down",
             },
           ],
           caption: "story.ch1.acorn.dryWell",

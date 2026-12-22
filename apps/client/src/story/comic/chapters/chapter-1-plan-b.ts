@@ -39,15 +39,17 @@ export const CHAPTER_1_PLAN_B: Comic = {
               over: 500,
             },
             {
+              // Past the eye and out of the frame: rocks never stop in the air.
               picture: "rubble-fall",
-              spot: { x: 47, bottom: 20, height: 74 },
+              spot: { x: 47, bottom: -80, height: 74 },
               front: true,
               at: 1350,
               over: 120,
+              until: 2500,
               slide: {
-                from: { x: 0, y: -105 },
+                from: { x: 0, y: -190 },
                 at: 1350,
-                ms: 720,
+                ms: 1000,
                 falls: true,
               },
             },
@@ -108,7 +110,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
           sounds: [
             {
               text: "KRUMP!",
-              x: 56,
+              x: 64,
               bottom: 42,
               tilt: -8,
               size: "loud",
@@ -164,7 +166,6 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "you",
               pose: "idle",
-              noShadow: true,
               rise: { at: 300, ms: 340 },
               beats: [{ at: 900, pose: "blink" }],
               spot: { x: 22, bottom: 12, height: 34 },
