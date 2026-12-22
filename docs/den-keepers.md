@@ -233,15 +233,23 @@ when three are in (`story/den-keepers/prize.ts`).
 
 ## Tests
 
+- `tests/unit/den-rooms.test.ts`: every surface and object in the maps, who
+  fits where and why not.
+- `tests/unit/den-minds.test.ts`: seven lives on twenty measured stages: in
+  sight, under no control, two at a time, never two in one place, no way
+  through anything, no flight near a control.
 - `tests/unit/den-keepers.test.ts`: who is befriended, who is in or waits,
-  room for a finger in every den, shape and party size, where a line goes,
-  whose turn it is to stir, painted sheets against the drawings.
+  where a line goes, whose turn it is to stir, painted sheets against the
+  drawings.
 - `tests/integration/den-keepers.test.ts`, `den-keepers-routes.test.ts`:
   the migration and the routes.
-- `tests/visual/den-keepers.spec.ts`: the lived-in dens clear of every
-  control at five sizes, alone and in parties; lines, sheet and prize in the
-  longest languages; one bubble at a time; still when asked; no layout and
-  no restyle added to the Lobby's frames.
+- `tests/visual/den-keepers.spec.ts`: the real page: clear of every control
+  at five sizes, alone and in parties; they get about; a tapped one keeps
+  all its parts; lines in the longest languages, one bubble at a time; the
+  leader's in a party; still when asked; no layout and no restyle added to
+  the Lobby's frames.
+- `tests/visual/den-keepers-prize.spec.ts`: the den sheet's row and the
+  Keeper stage's card.
 - `tests/visual/story-results.spec.ts`: who moved in, on the results.
 
 ## What they cost the Lobby

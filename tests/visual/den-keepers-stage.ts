@@ -1,0 +1,85 @@
+/**
+ * The Lobby with small Keepers in its den (docs/den-keepers.md), for the
+ * specs that look at them: whose den, how many on the stage, how large.
+ */
+import type { Browser, Page } from "@playwright/test";
+import type { Locale } from "../../apps/client/src/i18n/all";
+import { openLobby, skipTour } from "./helpers";
+import { ISLAND, setInsets } from "./ui-measure";
+
+export const SIZES = [
+  { width: 667, height: 375, phone: true, island: false },
+  { width: 844, height: 390, phone: true, island: false },
+  { width: 852, height: 393, phone: true, island: true },
+  { width: 1024, height: 768, phone: true, island: false },
+  { width: 1440, height: 900, phone: false, island: false },
+];
+export type Size = (typeof SIZES)[number];
+export const label = (s: Size) =>
+  `${s.width}x${s.height}${s.island ? "-island" : ""}`;
+const ME = "11111111-1111-4111-8111-111111111111";
+const LEAD = "44444444-4444-4444-8444-444444444444";
+const SEATS = [
+  { id: LEAD, name: "Leader", character: "tidefin" },
+  { id: ME, name: "tester", character: "voltkit" },
+  {
+    id: "33333333-3333-4333-8333-333333333333",
+    name: "Pal",
+    character: "pyranda",
+  },
+  {
+    id: "66666666-6666-4666-8666-666666666666",
+    name: "Bo",
+    character: "lumoth",
+  },
+];
+
+export async function openAt(
+  browser: Browser,
+  size: Size,
+  keepers: {
+    friends: readonly string[];
+    home: readonly string[];
+    waiting?: readonly string[];
+  },
+  lang: Locale = "en",
+  den = "club",
+) {
+  const context = await browser.newContext({
+    viewport: { width: size.width, height: size.height },
+    isMobile: size.phone,
+    hasTouch: size.phone,
+  });
+  const page = await context.newPage();
+  await skipTour(page);
+  await page.addInitScript(
+    ({ keepers, lang, den }) => {
+      (window as any).__dens = { den, owned: ["cabin", "roof", "space"] };
+      (window as any).__keepers = { waiting: [], ...keepers };
+      localStorage.setItem("ea-locale", lang);
+    },
+    { keepers, lang, den },
+  );
+  const errors = await openLobby(page);
+  if (size.island) await setInsets(page, ISLAND);
+  return { context, page, errors };
+}
+export const inDen = (page: Page) =>
+  page
+    .locator("#lobby-keepers .dk")
+    .evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.keeper));
+export const party = (
+  page: Page,
+  seats: number,
+  keepers: readonly string[],
+  den = "roof",
+) =>
+  page.evaluate((p) => (window as any).__sock.fire("party", p), {
+    code: "PARTY9",
+    leader: LEAD,
+    members: SEATS.slice(0, seats).map((m) =>
+      m.id === LEAD ? { ...m, den, keepers } : m,
+    ),
+    room: null,
+    invites: [],
+  });

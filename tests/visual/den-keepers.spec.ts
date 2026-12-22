@@ -1,103 +1,19 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { expect, test, type Page } from "@playwright/test";
 import LINES_ES from "../../apps/client/src/i18n/areas/storykeepers/es";
 import LINES_VI from "../../apps/client/src/i18n/areas/storykeepers/vi";
 import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
-import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { buildStoryState } from "../../packages/shared/src/story/progress";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { inDen, label, openAt, party, SIZES } from "./den-keepers-stage";
 import { expectNoFontFallback } from "./font-fallback";
-import {
-  askReducedMotion,
-  openHub,
-  openLobby,
-  openPlayModes,
-  settle,
-  skipTour,
-  snap,
-} from "./helpers";
-import { expectMarksWhole } from "./marks-cut";
-import { ISLAND, setInsets } from "./ui-measure";
+import { askReducedMotion, settle, snap } from "./helpers";
 
-// The small Keepers in the Lobby's den (docs/den-keepers.md): where they
-// stand among the stage's controls and the party, what a tap does, the den
-// sheet's row, whose they are in a party, and that they rest when asked to.
+// The small Keepers living in the Lobby's den (docs/den-keepers.md): where
+// they rest among the stage's controls and the party, that they get about,
+// what a tap does, whose they are in a party, that they rest when asked to
+// and what they cost. How they choose is tests/unit/den-minds.test.ts.
 const LINES = { vi: LINES_VI, es: LINES_ES };
-const SIZES = [
-  { width: 667, height: 375, phone: true, island: false },
-  { width: 844, height: 390, phone: true, island: false },
-  { width: 852, height: 393, phone: true, island: true },
-  { width: 1024, height: 768, phone: true, island: false },
-  { width: 1440, height: 900, phone: false, island: false },
-];
-type Size = (typeof SIZES)[number];
-const label = (s: Size) => `${s.width}x${s.height}${s.island ? "-island" : ""}`;
-const ME = "11111111-1111-4111-8111-111111111111";
-const LEAD = "44444444-4444-4444-8444-444444444444";
-const SEATS = [
-  { id: LEAD, name: "Leader", character: "tidefin" },
-  { id: ME, name: "tester", character: "voltkit" },
-  {
-    id: "33333333-3333-4333-8333-333333333333",
-    name: "Pal",
-    character: "pyranda",
-  },
-  {
-    id: "66666666-6666-4666-8666-666666666666",
-    name: "Bo",
-    character: "lumoth",
-  },
-];
-
-async function openAt(
-  browser: Browser,
-  size: Size,
-  keepers: {
-    friends: readonly string[];
-    home: readonly string[];
-    waiting?: readonly string[];
-  },
-  lang: Locale = "en",
-  den = "club",
-) {
-  const context = await browser.newContext({
-    viewport: { width: size.width, height: size.height },
-    isMobile: size.phone,
-    hasTouch: size.phone,
-  });
-  const page = await context.newPage();
-  await skipTour(page);
-  await page.addInitScript(
-    ({ keepers, lang, den }) => {
-      (window as any).__dens = { den, owned: ["cabin", "roof", "space"] };
-      (window as any).__keepers = { waiting: [], ...keepers };
-      localStorage.setItem("ea-locale", lang);
-    },
-    { keepers, lang, den },
-  );
-  const errors = await openLobby(page);
-  if (size.island) await setInsets(page, ISLAND);
-  return { context, page, errors };
-}
-const inDen = (page: Page) =>
-  page
-    .locator("#lobby-keepers .dk")
-    .evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.keeper));
-const party = (
-  page: Page,
-  seats: number,
-  keepers: readonly string[],
-  den = "roof",
-) =>
-  page.evaluate((p) => (window as any).__sock.fire("party", p), {
-    code: "PARTY9",
-    leader: LEAD,
-    members: SEATS.slice(0, seats).map((m) =>
-      m.id === LEAD ? { ...m, den, keepers } : m,
-    ),
-    room: null,
-    invites: [],
-  });
+/** The dens they live in so far; the others keep their map for later. */
+const LIVED_IN = ["club"] as const;
+const SEVEN = { friends: DEN_KEEPER_IDS, home: DEN_KEEPER_IDS };
 
 /** Each Keeper's box, and what a finger on its middle and its line hit. */
 const row = (page: Page) =>
@@ -166,26 +82,28 @@ const row = (page: Page) =>
     });
   });
 
-/** The dens whose Keepers live in the room itself (spots/<den>.ts). */
-const LIVED_IN = ["club", "cabin", "space"] as const;
 for (const size of SIZES)
   for (const den of LIVED_IN)
-    test(`${den}: all seven live clear of every control, one to four on the stage, at ${label(size)}`, async ({
+    test(`${den}: all seven rest clear of every control, one to four on the stage, at ${label(size)}`, async ({
       browser,
     }, info) => {
       const { context, page, errors } = await openAt(
         browser,
         size,
-        { friends: DEN_KEEPER_IDS, home: DEN_KEEPER_IDS },
+        SEVEN,
         "en",
         den,
       );
       try {
+        await askReducedMotion(page, true);
         for (const seats of [1, 2, 3, 4]) {
           if (seats > 1) await party(page, seats, DEN_KEEPER_IDS, den);
-          await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
-          // The camera glides to its place for this many (620 ms).
-          await page.waitForTimeout(900);
+          await expect
+            .poll(async () => (await inDen(page)).sort())
+            .toEqual([...DEN_KEEPER_IDS].sort());
+          // The camera glides to its place for this many, the stage is
+          // measured once it stands still, and they find their places.
+          await page.waitForTimeout(1800);
           await settle(page);
           await snap(page, info, `den-keepers-${den}-${seats}-${label(size)}`);
           for (const k of await row(page)) {
@@ -204,6 +122,79 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+test("they get about, two at a time, and every one is always somewhere", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await openAt(browser, SIZES[0], SEVEN);
+  try {
+    await expect.poll(async () => (await inDen(page)).length).toBe(7);
+    const seen = new Map<string, Set<string>>();
+    for (let look = 0; look < 60; look++) {
+      const now = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map(
+          (el) => {
+            const m = new DOMMatrix(getComputedStyle(el).transform);
+            return {
+              id: el.dataset.keeper!,
+              at: `${Math.round(m.e)},${Math.round(m.f)}`,
+              shows: el.querySelectorAll(".dk-view.is-on").length,
+            };
+          },
+        ),
+      );
+      for (const k of now) {
+        expect(k.shows, `${k.id}'s views`).toBeGreaterThan(0);
+        seen.set(k.id, (seen.get(k.id) ?? new Set()).add(k.at));
+      }
+      await page.waitForTimeout(400);
+    }
+    const went = [...seen].filter(([, at]) => at.size > 2).map(([id]) => id);
+    expect(went.length, `went: ${went}`).toBeGreaterThan(1);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("a tapped Keeper keeps every part of itself, tap after tap", async ({
+  browser,
+}) => {
+  // Views once hid with `visibility`: Chromium left the parts that were
+  // moving as their view came back hidden for good, a ram with no head.
+  const { context, page } = await openAt(browser, SIZES[0], SEVEN);
+  try {
+    await expect.poll(async () => (await inDen(page)).length).toBe(7);
+    await page.waitForTimeout(1500);
+    const lost = () =>
+      page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            "#lobby-keepers .dk-view.is-on, #lobby-keepers .dk-view.is-on *",
+          ),
+        ]
+          .filter((e) => getComputedStyle(e).visibility !== "visible")
+          .map(
+            (e) =>
+              `${e.closest<HTMLElement>(".dk")!.dataset.keeper} .${e.className}`,
+          ),
+      );
+    for (let round = 0; round < 14; round++) {
+      await page.evaluate(() => {
+        for (const id of ["grumblecrag", "tidewyrm", "gloomshade"])
+          document
+            .querySelector<HTMLElement>(`#lobby-keepers [data-keeper="${id}"]`)!
+            .click();
+      });
+      for (const wait of [160, 900, 900]) {
+        await page.waitForTimeout(wait);
+        expect(await lost(), `round ${round}`).toEqual([]);
+      }
+    }
+  } finally {
+    await context.close();
+  }
+});
 
 for (const [size, seats, lang] of [
   [SIZES[0], 1, "vi"],
@@ -230,6 +221,8 @@ for (const [size, seats, lang] of [
         );
         await page.waitForTimeout(900);
         await settle(page);
+        // Each at its good place, not off on a walk.
+        await askReducedMotion(page, true);
         const line = page.locator(".dk-line");
         for (const id of DEN_KEEPER_IDS) {
           // As a finger does it, whatever lies over its middle.
@@ -324,72 +317,6 @@ for (const [size, seats, lang] of [
     }
   });
 
-for (const [size, lang] of [
-  [SIZES[0], "vi"],
-  [SIZES[0], "es"],
-  [SIZES[2], "en"],
-  [SIZES[3], "en"],
-] as const)
-  test(`the den sheet sends one out and calls it home (${lang}, ${label(size)})`, async ({
-    browser,
-  }, info) => {
-    const { context, page, errors } = await openAt(
-      browser,
-      size,
-      {
-        friends: ["grumblecrag", "tidewyrm", "prismatail"],
-        home: ["grumblecrag"],
-        waiting: ["prismatail"],
-      },
-      lang,
-    );
-    try {
-      await expect.poll(() => inDen(page)).toEqual(["grumblecrag"]);
-      await page.locator("#hub-den").click();
-      const chips = page.locator("#den-picker [data-den-keeper]");
-      await expect(chips).toHaveCount(7);
-      await settle(page);
-      const boxes = await chips.evaluateAll((all) =>
-        all.map((e) => {
-          const r = e.getBoundingClientRect();
-          return {
-            top: Math.round(r.top),
-            w: Math.round(r.width),
-            h: r.height,
-          };
-        }),
-      );
-      expect(new Set(boxes.map((b) => b.top)).size, "one row").toBe(1);
-      expect(new Set(boxes.map((b) => b.w)).size, "one width").toBe(1);
-      expect(boxes[0].w).toBeGreaterThanOrEqual(44);
-      expect(boxes[0].h).toBeGreaterThanOrEqual(44);
-      await expectMarksWhole(page, `den-keepers-sheet-${lang}`);
-      await snap(page, info, `den-keepers-sheet-${lang}-${label(size)}`);
-      const chip = (id: string) => page.locator(`[data-den-keeper="${id}"]`);
-      // The game's news badge is on the one who waits, until a choice.
-      const fresh = page.locator("#den-picker .dk-pick .lobby-badge:visible");
-      await expect(fresh).toHaveCount(1);
-      await expect(chip("prismatail").locator(".lobby-badge")).toBeVisible();
-      await expect(chip("tidewyrm")).toHaveAttribute("aria-pressed", "false");
-      await chip("tidewyrm").click();
-      await expect(chip("tidewyrm")).toHaveAttribute("aria-pressed", "true");
-      await expect.poll(() => inDen(page)).toEqual(["grumblecrag", "tidewyrm"]);
-      await expect(fresh).toHaveCount(0);
-      await chip("grumblecrag").click();
-      await expect.poll(() => inDen(page)).toEqual(["tidewyrm"]);
-      // One you haven't befriended says how, and asks the server nothing.
-      await chip("somnara").click();
-      await expect(page.locator("#toast")).toContainText("Snoozaku");
-      expect(await page.evaluate(() => (window as any).__keeperCalls)).toEqual([
-        "tidewyrm:home",
-        "grumblecrag:out",
-      ]);
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
-
 test("in a friend's party the den holds the leader's Keepers, and yours are back when you leave", async ({
   browser,
 }) => {
@@ -459,36 +386,6 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
   }
 });
 
-test("PLAY's top edge under the cabin's tub is PLAY's", async ({ browser }) => {
-  const { context, page } = await openAt(
-    browser,
-    SIZES[0],
-    { friends: DEN_KEEPER_IDS, home: DEN_KEEPER_IDS },
-    "en",
-    "cabin",
-  );
-  try {
-    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
-    await settle(page);
-    const [play, tub] = await Promise.all(
-      ["#lobby-play", '.dk[data-keeper="tidewyrm"]'].map(
-        async (s) => (await page.locator(s).boundingBox())!,
-      ),
-    );
-    // The part of the edge the tub stands over, a finger's slip inside it.
-    const x = Math.min(tub.x + tub.width / 2, play.x + play.width - 12);
-    const hit = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.id,
-      [x, play.y + 3],
-    );
-    expect(hit).toBe("lobby-play");
-    await page.touchscreen.tap(x, play.y + 3);
-    await expect(page.locator(".dk-line")).toBeHidden();
-  } finally {
-    await context.close();
-  }
-});
-
 test("seven Keepers add no layout and no restyle to the Lobby's frames", async ({
   browser,
 }) => {
@@ -551,89 +448,3 @@ test("seven Keepers add no layout and no restyle to the Lobby's frames", async (
     await context.close();
   }
 });
-
-// The Keeper stage's card on the trail: the Keeper it brings to your den
-// sits beside its title, and PLAY stays on the screen.
-const AT_THE_KEEPER = buildStoryState(
-  {
-    stages: STORY_CHAPTERS[0].stages
-      .filter((s) => s.id !== STORY_CHAPTERS[0].finale)
-      .map((s) => ({
-        id: s.id,
-        stars: 7,
-        bestSeconds: 61,
-        clears: 1,
-        encore: false,
-      })),
-    claims: [],
-  },
-  [{ chapter: "c1", released: true }],
-  STORY_CONTENT,
-  STORY_CHAPTERS,
-);
-for (const lang of ["vi", "es"] as const)
-  test(`the Keeper stage's card shows who moves in, with PLAY in sight (${lang}, 667x375)`, async ({
-    browser,
-  }, info) => {
-    const context = await browser.newContext({
-      viewport: { width: 667, height: 375 },
-      isMobile: true,
-      hasTouch: true,
-    });
-    try {
-      const page = await context.newPage();
-      await skipTour(page);
-      await page.addInitScript(
-        ({ state, lang }) => {
-          (window as any).__story = state;
-          localStorage.setItem("ea-locale", lang);
-        },
-        { state: AT_THE_KEEPER, lang },
-      );
-      const errors = await openHub(page);
-      await openPlayModes(page);
-      await page.locator('.play-modes [data-play="story"]').click();
-      await page.click("[data-wm-trail]");
-      await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
-        timeout: 15000,
-      });
-      await page
-        .locator('.wt-view [data-wm-stop="c1-t8"]')
-        .evaluate((e) => (e as HTMLElement).click());
-      const prize = page.locator('.wm-card [data-wm-keeper="grumblecrag"]');
-      await expect(prize).toBeVisible();
-      await settle(page);
-      const fit = await page.evaluate(() => {
-        const r = (s: string) =>
-          document.querySelector(`.wm-card ${s}`)!.getBoundingClientRect();
-        const play = r("[data-wm-play]"),
-          keeper = r("[data-wm-keeper]"),
-          title = r(".wm-prize.is-title");
-        return {
-          play: play.bottom <= innerHeight,
-          beside: keeper.left >= title.right && keeper.top < title.bottom,
-          inCard:
-            keeper.right <=
-            document.querySelector(".wm-card")!.getBoundingClientRect().right,
-          finger: Math.min(keeper.width, keeper.height) >= 44,
-        };
-      });
-      await expectMarksWhole(page, `den-keeper-card-${lang}`);
-      await snap(page, info, `den-keeper-card-${lang}-667x375`);
-      expect(fit).toEqual({
-        play: true,
-        beside: true,
-        inCard: true,
-        finger: true,
-      });
-      await prize.click();
-      await expect(page.locator(".item-preview .ip-name")).toHaveText(
-        "Cragmuff",
-      );
-      await settle(page);
-      await snap(page, info, `den-keeper-preview-${lang}-667x375`);
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
