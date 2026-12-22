@@ -66,13 +66,13 @@ export const CHAPTER_3_ROOF: Comic = {
           },
           props: ROOF,
           actors: [
-            { ...DUSKVEIL, spot: { x: 40, bottom: 17, height: 35 } },
+            { ...DUSKVEIL, spot: { x: 40, bottom: 17, height: 33 } },
             {
               who: "you",
               pose: "sit",
               facing: "down",
               tag: true,
-              spot: { x: 60, bottom: 17, height: 35 },
+              spot: { x: 60, bottom: 17, height: 33 },
             },
           ],
           cues: [

@@ -102,7 +102,7 @@ export const CHAPTER_3_YARD: Comic = {
               from: 1,
               line: "story.ch3.yard.toThe",
               left: 26,
-              right: 57,
+              right: 53,
               top: 27,
               at: 3200,
             },

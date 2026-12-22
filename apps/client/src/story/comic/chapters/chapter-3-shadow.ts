@@ -100,8 +100,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            from: { x: 20, y: -8, zoom: 1.5 },
-            to: { x: 14, y: -10, zoom: 1.65 },
+            from: { x: 18, y: -3, zoom: 1.38 },
+            to: { x: 12, y: -4, zoom: 1.5 },
             ms: 5000,
           },
           actors: [
@@ -126,16 +126,16 @@ export const CHAPTER_3_SHADOW: Comic = {
               who: "duskveil",
               line: "story.ch3.shadow.copiesDont",
               left: 4,
-              right: 58,
-              top: 18,
+              right: 50,
+              top: 22,
               at: 800,
             },
             {
               who: "duskveil",
               line: "story.ch3.shadow.thatsYou",
               left: 4,
-              right: 58,
-              top: 32,
+              right: 50,
+              top: 36,
               at: 2200,
             },
           ],
@@ -224,14 +224,14 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6500,
           camera: {
-            from: { x: -4, y: 22, zoom: 1.55 },
+            from: { x: -12, y: -4, zoom: 1.55 },
             to: { x: 0, y: 6, zoom: 1.12 },
             ms: 3000,
           },
           props: [
             {
               picture: "gardens-eight-arms",
-              spot: { x: 62, bottom: 41, height: 26 },
+              spot: { x: 62, bottom: 33, height: 30 },
             },
             {
               picture: "gardens-rail",
@@ -245,8 +245,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               pose: "idle",
               facing: "down",
               mood: "happy",
-              noShadow: true,
-              spot: { x: 62, bottom: 41, height: 20 },
+              spot: { x: 62, bottom: 33, height: 23 },
             },
             {
               who: "inkpurr",
@@ -279,7 +278,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.note.witnesses",
               left: 36,
               right: 4,
-              top: 20,
+              top: 23,
               at: 1400,
             },
           ],

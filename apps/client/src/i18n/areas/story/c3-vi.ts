@@ -44,7 +44,7 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.roof.never": "Chưa ai sợ mình hết. Chưa lần nào.",
   "story.ch3.roof.lost":
     "Mình muốn làm thứ trong bóng tối. Chứ hổng phải đứa bị lạc.",
-  "story.ch3.roof.foundMe": "Đèn của bạn tìm thấy mình trước mà.",
+  "story.ch3.roof.foundMe": "Đèn bạn tìm thấy mình trước.",
   "story.ch3.roof.bitScary": "Bạn cũng hơi đáng sợ.",
   "story.ch3.roof.oh": "…Ờ ha.",
   "story.ch3.roof.aBit": "Hơi thôi hả?!",

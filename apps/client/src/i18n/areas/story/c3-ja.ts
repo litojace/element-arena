@@ -42,7 +42,7 @@ const lines: Lines<typeof storyC3> = {
   "story.ch3.roof.title": "まいごのほう",
   "story.ch3.roof.never": "だれもこわがってくれたことないの。一度も。",
   "story.ch3.roof.lost": "闇にひそむアレになりたかった。迷子じゃなくて。",
-  "story.ch3.roof.foundMe": "先に見つけてくれたのは、きみのランタンだよ。",
+  "story.ch3.roof.foundMe": "先に見つけたのはきみ。",
   "story.ch3.roof.bitScary": "ちょっとこわかったよ。",
   "story.ch3.roof.oh": "…あ。",
   "story.ch3.roof.aBit": "ちょっとだけ？！",
