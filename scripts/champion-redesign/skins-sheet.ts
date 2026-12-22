@@ -8,6 +8,15 @@ import { picture, saveSheet } from "./sheet";
 
 const [, , out, id, list] = process.argv;
 const champion = id as CharacterId;
+/** What the pictures show, said plainly. */
+const NOTES: Record<string, string> = {
+  terradon:
+    "Recolors and the front hold. Breaks: hats and helmets vanish behind the mountain from the back; back pieces (bow, wheel, cape) are tiny or tucked under it; Mended Mountain's plate stretches over the rock; snow and grass ignore most themes.",
+  sunbara:
+    "Hats, crowns and recolors hold. Breaks: garments and capes are cut for a narrower body and leave bare sides; paws cover the front of a garment; the bigger muzzle takes odd tones (Sunset Skipper's mint).",
+  glacelle:
+    "Hats, crowns and recolors hold. Breaks: Frostglaze's angel wings both land on one side; the tail crosses Frost Sentinel's cape from the back; garments stop short of the longer body; the wings lose their orange.",
+};
 const block = (skin: string) => {
   const item = CHAMPION_SKINS.find((s) => s.id === skin);
   const look = { skin, stage: 3 };
@@ -15,7 +24,7 @@ const block = (skin: string) => {
     `<div class="row">${(["down", "left", "up"] as const)
       .map(
         (dir) =>
-          `<figure class="${now ? "old" : ""}" style="width:250px">${picture(
+          `<figure style="width:250px">${picture(
             champion,
             now ? null : REDESIGNS[champion]!,
             { dir, look, viewBox: "-20 -40 240 246" },
@@ -26,6 +35,6 @@ const block = (skin: string) => {
 };
 await saveSheet(
   out,
-  `<h1>${id[0].toUpperCase() + id.slice(1)}: today's skins on the new body, unchanged</h1><div class="grid">${list.split(",").map(block).join("")}</div>`,
+  `<h1>${id[0].toUpperCase() + id.slice(1)}: today's skins on the new body, unchanged</h1><p>${NOTES[id]}</p><div class="grid">${list.split(",").map(block).join("")}</div>`,
   ".grid{display:grid;grid-template-columns:auto auto;gap:0 34px}",
 );

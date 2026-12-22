@@ -25,15 +25,18 @@ async function comparison(id: CharacterId, design: Redesign, idea: string) {
         picture(id, now ? null : design, { dir, viewBox: VIEW }),
         `${now ? "Today (main)" : "New (demo)"}, ${view}`,
         520,
-        now ? "old" : "",
       ),
     ).join("")}</div>`;
-  const faces = MOODS.map((mood) =>
-    cell(picture(id, design, { mood, viewBox: "40 0 120 120" }), mood, 188),
-  ).join("");
+  const faces = (["normal", ...MOODS] as const)
+    .map(
+      (mood) =>
+        `<div class="mood">${cell(picture(id, design, { mood, viewBox: "30 -14 140 150" }), "", 250)}${mood}</div>`,
+    )
+    .join("");
   await saveSheet(
     `${out}/compare-${id}.png`,
     `<h1>${name(id)}</h1><p>${idea}</p>${row(true)}${row(false)}<h2>New, every expression the game uses</h2><div class="row">${faces}</div>`,
+    ".mood{text-align:center}",
   );
 }
 

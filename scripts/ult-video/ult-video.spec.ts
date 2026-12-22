@@ -45,17 +45,16 @@ const GRAPHICS = process.env.GRAPHICS ?? "high";
 const REDUCED = process.env.MOTION === "reduced";
 const FPS = 30;
 /**
- * The walks a sequence can hold: an input's direction for the arena, and the
- * key held for the client, which turns its own fighter by the player's hands.
+ * The walks a sequence can hold, as an input's direction. On a phone a
+ * fighter faces its nearest opponent, so the dummy keeps ahead of it.
  */
-const WALKS: Record<string, { way: readonly [number, number]; key?: string }> =
-  {
-    idle: { way: [0, 0] },
-    left: { way: [-1, 0], key: "KeyA" },
-    right: { way: [1, 0], key: "KeyD" },
-    up: { way: [0, -1], key: "KeyW" },
-    down: { way: [0, 1], key: "KeyS" },
-  };
+const WALKS: Record<string, readonly [number, number]> = {
+  idle: [0, 0],
+  left: [-1, 0],
+  right: [1, 0],
+  up: [0, -1],
+  down: [0, 1],
+};
 /** Where the filmed champion starts on the court: START=560,330. */
 const START = (process.env.START ?? "640,470").split(",").map(Number);
 /** A kit to film in turn: "basic", a skill's index (0–2), "ult", a walk. */
@@ -135,6 +134,10 @@ test("ultimate clips", async ({ browser }) => {
         w.__casts = [];
         w.__frame = 0;
         w.__tick = () => {
+          if (w.__walk.some(Boolean)) {
+            dummy.x = me.x + w.__walk[0] * 260;
+            dummy.y = me.y + w.__walk[1] * 260;
+          }
           for (const [p, other, key] of [
             [me, dummy, "me"],
             [dummy, me, "dummy"],
@@ -146,15 +149,9 @@ test("ultimate clips", async ({ browser }) => {
             a.submit(p, {
               ...m.blankInput(),
               seq: p.ack + 1,
-              // Walking, it looks where it goes.
-              ...(key === "me" && w.__walk.some(Boolean)
-                ? {
-                    dx: w.__walk[0],
-                    dy: w.__walk[1],
-                    aimX: p.x + w.__walk[0] * 300,
-                    aimY: p.y + w.__walk[1] * 300,
-                  }
-                : { aimX: other.x, aimY: other.y }),
+              ...(key === "me" ? { dx: w.__walk[0], dy: w.__walk[1] } : {}),
+              aimX: other.x,
+              aimY: other.y,
               basic: cast === "basic",
               skill:
                 cast === -1 ? m.ULT_SLOT : typeof cast === "number" ? cast : -1,
@@ -221,11 +218,10 @@ test("ultimate clips", async ({ browser }) => {
         );
         if (i >= 0) {
           const token = SEQUENCE[i];
-          const walk = WALKS[token] ?? WALKS.idle;
-          await page.evaluate((w) => ((window as any).__walk = w), walk.way);
-          const before = WALKS[SEQUENCE[i - 1]]?.key;
-          if (before) await page.keyboard.up(before);
-          if (walk.key) await page.keyboard.down(walk.key);
+          await page.evaluate(
+            (walk) => ((window as any).__walk = walk),
+            WALKS[token] ?? WALKS.idle,
+          );
           const cast =
             token === "ult" ? -1 : token === "basic" ? "basic" : Number(token);
           if (!WALKS[token])

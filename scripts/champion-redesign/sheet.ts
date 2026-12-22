@@ -22,7 +22,7 @@ const CSS = `${face("Archivo", "archivo-latin-wght-normal.woff2", "100 900")}${f
 main{padding:28px;width:max-content}h1{font:400 40px/1.25 Anton;margin:0 0 4px}
 h2{font:400 26px/1.3 Anton;margin:22px 0 8px}p{margin:0 0 14px;max-width:1500px;font-weight:500}
 .row{display:flex;gap:10px;margin-bottom:10px}figure{margin:0;position:relative;background:#a9bacb}
-figure.old{background:#cbbfa4}figcaption{position:absolute;left:10px;bottom:7px;right:10px}
+figcaption{position:absolute;left:10px;bottom:7px;right:10px}
 svg{display:block}.ink svg{filter:brightness(0)}`;
 
 let drawn = 0;
@@ -60,18 +60,22 @@ export function picture(
     : named.replace(/<ellipse class="fighter-shadow"[^>]*>/, "");
 }
 
-/** Saves a labeled sheet, sized to what it holds. */
+/**
+ * Saves a labeled sheet, sized to what it holds; `clear` leaves out the
+ * paper, for a label laid over a clip.
+ */
 export async function saveSheet(
   out: string,
   body: string,
   css = "",
   scale = 1,
+  clear = false,
 ) {
   await withPage({ width: 1700, height: 900, scale }, async (page) => {
     await page.setContent(
       `<!doctype html><meta charset="utf-8"><style>${CSS}${css}</style><main>${body}</main>`,
     );
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    await page.locator("main").screenshot({ path: out });
+    await page.locator("main").screenshot({ path: out, omitBackground: clear });
   });
 }
