@@ -14,7 +14,10 @@ import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/lumiwick-moves";
-import { CHAPTERS } from "../../apps/client/src/boss-redesign/lumiwick/temper";
+import {
+  CHAPTERS,
+  LOWER,
+} from "../../apps/client/src/boss-redesign/lumiwick/temper";
 
 const STILL: LumiCue = { ...AT_REST, clock: 1 };
 /** Lumiwick as the redesign places it at a moment, its temper settled. */
@@ -61,17 +64,21 @@ describe("Lumiwick's redesign", () => {
     expect([...missing]).toEqual([]);
   });
 
-  it("keeps its head, crest, hem and heart where they are today", () => {
+  it("keeps its head, crest, hem and heart where they are today, only hovering lower", () => {
     for (const flight of [0, 1])
       for (let facing = 0; facing < 8; facing++) {
         const today = lumiwickPlacements(
             lumiwickPose({ ...STILL, flight }),
             facing,
           ),
-          now = frame({ flight }, facing);
+          now = frame({ flight }, facing),
+          lower = flight * LOWER * LUMI_SCALE;
         for (const at of ["head", "hem", "heart", "crest"] as const)
           expect(
-            Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
+            Math.hypot(
+              now[at].x - today[at].x,
+              now[at].y - lower - today[at].y,
+            ),
             `${at}, facing ${facing}, flight ${flight}`,
           ).toBeLessThan(ANCHORS[at]);
         expect(now.eyes.length, `eyes, facing ${facing}`).toBe(
@@ -86,6 +93,21 @@ describe("Lumiwick's redesign", () => {
       expect(tall, mood).toBeLessThan(calm.tall);
       expect(wide, mood).toBeGreaterThan(calm.wide);
     }
+  });
+
+  it("keeps its fire low in the air, in its merry chapter too", () => {
+    const flameAt = (cue: Partial<LumiCue>) =>
+        frame(cue).placements.find((p) => p.key === "flame")!,
+      low = flameAt({ phase: 1, flight: 0 }),
+      high = flameAt({ phase: 1, flight: 1 });
+    expect(high.sy).toBeLessThan(low.sy * 0.65);
+    expect(high.sx).toBeGreaterThan(low.sx);
+    for (const phase of [1, 2, 3])
+      expect(
+        lumiwickPose({ ...STILL, phase, flight: 1 }).h -
+          frame({ phase, flight: 1 }).pose.h,
+        `phase ${phase}`,
+      ).toBeCloseTo(LOWER);
   });
 
   it("singes, then burns through, each chapter in its own paper", () => {

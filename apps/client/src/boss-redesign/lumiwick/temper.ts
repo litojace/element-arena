@@ -31,8 +31,14 @@ export const CHAPTERS: Chapter[] = [
   { mood: "singed", tall: 0.4, wide: 1.1, beside: 0.42 },
   { mood: "burning", tall: 0.42, wide: 1.4, beside: 0.6 },
 ];
-/** How high it hovers at rest. */
+/** Its merry flame while it flies, as an Ascendant one does from the start. */
+export const CALM_ALOFT = { tall: 0.44, wide: 0.92 };
+/**
+ * How high it hovers at rest, and how much lower than today's a redesigned one
+ * does: its fire clear of the hint line on a phone.
+ */
 const HOVER = 150;
+export const LOWER = 28;
 /** Its resting faces in each chapter, by the calm one they replace. */
 const FACES: Record<number, Partial<Record<string, ExprName>>> = {
   2: { idle: "annoyed" },
@@ -45,10 +51,7 @@ const MOUTHS: Record<number, Partial<Record<string, MouthName>>> = {
 /** Its eyes as it roars into each chapter, and how long that takes. */
 const ROARS: Record<number, ExprName> = { 2: "annoyed", 3: "furious" };
 const ROAR = 2.3;
-/**
- * Drawn up tall, leaning at you, its ribbons lifted and how they lash; and how
- * much lower than today it hovers at rest, its fire clear of the hint line.
- */
+/** Drawn up tall, leaning at you, its ribbons lifted and how they lash. */
 const POSTURE: Record<
   number,
   {
@@ -57,17 +60,26 @@ const POSTURE: Record<
     lift: number;
     lash: number;
     speed: number;
-    low: number;
   }
 > = {
-  2: { tall: 0.02, lean: 0.03, lift: 0.22, lash: 0.05, speed: 4, low: 16 },
-  3: { tall: 0.04, lean: 0.06, lift: 0.5, lash: 0.1, speed: 6.5, low: 16 },
+  2: { tall: 0.02, lean: 0.03, lift: 0.22, lash: 0.05, speed: 4 },
+  3: { tall: 0.04, lean: 0.06, lift: 0.5, lash: 0.1, speed: 6.5 },
 };
+
+/** 0-1: how far it is at rest: no attack, no hurt, nothing just cast. */
+const resting = (c: LumiCue) =>
+  c.stagger || c.exposed || c.dead
+    ? 0
+    : (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
+      smooth(0.5, 0.9, c.castAge);
 
 export const TEMPER: LumiTemper = {
   gilt: giltTint,
   settle(P, c) {
     P.gilt = c.gilded;
+    const rest = resting(c);
+    P.aloft = rest * clamp((P.h - (HOVER - 30)) / 30);
+    P.h -= LOWER * P.aloft;
     const at = POSTURE[P.phase];
     if (!at || c.dead) return;
     P.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);
@@ -77,16 +89,12 @@ export const TEMPER: LumiTemper = {
     if (c.stagger || c.exposed) return;
     const roar = roaring(ROARS, P.phase, c.roarAge, P.mouth === "grin", ROAR);
     if (roar) [P.expr, P.mouth] = [roar, "roar"];
-    const rest =
-        (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
-        smooth(0.5, 0.9, c.castAge),
-      has = (of: (rung: typeof at) => number) =>
+    const has = (of: (rung: typeof at) => number) =>
         grown(POSTURE, P.phase, P.turned!, of),
       lash = P.stir ? has((at) => at.lash * Math.sin(P.clock * at.speed)) : 0;
     P.sy *= 1 + has((at) => at.tall) * rest;
     P.sx *= 1 - has((at) => at.tall) * 0.7 * rest;
     P.pitch += has((at) => at.lean) * rest;
-    P.h -= has((at) => at.low) * rest * clamp((P.h - (HOVER - 30)) / 30);
     P.liftL += (has((at) => at.lift) + lash) * rest;
     P.liftR += (has((at) => at.lift) - lash) * rest;
   },

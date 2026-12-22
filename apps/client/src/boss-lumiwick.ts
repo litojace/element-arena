@@ -674,6 +674,8 @@ export interface LumiPose extends Keys {
   /** A redesign's temper: how far its new chapter shows, and whether its extras move. */
   turned?: number;
   stir?: boolean;
+  /** 0-1: at rest high in the air, where a redesigned one hovers lower. */
+  aloft?: number;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
 }

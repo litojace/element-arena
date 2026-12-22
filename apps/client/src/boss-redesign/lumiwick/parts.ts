@@ -7,7 +7,7 @@ import { GILT_GLOW } from "./gilt";
 import { jointAt } from "./ribbon";
 import { TASSEL_LONG } from "./shape";
 import { TODAY, type LumiParts, type LumiStage } from "./skeleton";
-import { CHAPTERS, EMBERS, type Chapter } from "./temper";
+import { CALM_ALOFT, CHAPTERS, EMBERS, type Chapter } from "./temper";
 
 type Spot = { x: number; y: number };
 /** From its crown to the tip its effects are drawn from: today's. */
@@ -47,10 +47,20 @@ function flame(
 }
 /** How far out the two beside it lean: along its shoulders. */
 const SPREAD = 1.12;
+/** A chapter's flame: the merry one burns lower and wider while it flies. */
+function flameOf(phase: number, aloft = 0): Omit<Chapter, "mood"> {
+  const calm = CHAPTERS[0];
+  if (phase > 1) return CHAPTERS[phase - 1];
+  return {
+    tall: lerp(calm.tall, CALM_ALOFT.tall, aloft),
+    wide: lerp(calm.wide, CALM_ALOFT.wide, aloft),
+    beside: calm.beside,
+  };
+}
 function crownFlame(stage: LumiStage) {
   const { P, view, phase, live, sy, hemY } = stage,
-    now = CHAPTERS[phase - 1],
-    was = CHAPTERS[Math.max(0, phase - 2)],
+    now = flameOf(phase, P.aloft),
+    was = flameOf(phase - 1, P.aloft),
     turned = P.turned ?? 1,
     alight = (1 - P.dim) * live,
     grown = clamp(P.fl * (1 + 0.5 * P.flare), 0.35, 1.9) ** 0.6,
