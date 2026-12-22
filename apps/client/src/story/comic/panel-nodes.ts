@@ -26,6 +26,7 @@ export function placed(
     left: `${spot.x}%`,
     bottom: `${spot.bottom}%`,
     height: `${spot.height}%`,
+    width: spot.width === undefined ? undefined : `${spot.width}%`,
     "--tilt": `${tilt}deg`,
   });
   copy.width = source.width;

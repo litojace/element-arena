@@ -38,7 +38,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.4,
               noShadow: true,
-              spot: { x: 52, bottom: 44, height: 12 },
+              spot: { x: 52, bottom: 44, height: 12, width: 44 },
             },
             {
               who: "fizz",
@@ -134,7 +134,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.5,
               noShadow: true,
-              spot: { x: 50, bottom: 22, height: 21 },
+              spot: { x: 50, bottom: 25, height: 21, width: 66 },
             },
             {
               who: "fizz",

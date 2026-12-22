@@ -12,7 +12,7 @@ const TOGETHER: ComicActor[] = [
     pose: "idle",
     mood: "happy",
     noShadow: true,
-    spot: { x: 50, bottom: 40, height: 11 },
+    spot: { x: 50, bottom: 40, height: 11, width: 15 },
   },
   {
     who: "fizz",
@@ -113,7 +113,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               light: 1,
               noShadow: true,
-              spot: { x: 84, bottom: 46, height: 13 },
+              spot: { x: 84.4, bottom: 46, height: 13, width: 34 },
             },
           ],
           sounds: [
@@ -204,7 +204,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 52, bottom: 10, height: 24 },
+              spot: { x: 52, bottom: 10, height: 24, width: 22 },
             },
             {
               who: "fizz",

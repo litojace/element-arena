@@ -9,7 +9,8 @@ import type { Mood } from "../../../creature-design";
 import { RIBBON_COLORS } from "../../keepers/storm-twins-fx";
 import type { ComicRig, RigMaker } from "./guest";
 
-/** Half its length, rig units: its cell holds it with its light. */
+/** Half its length, rig units: its cell holds it with its light. A panel
+ *  draws it as wide as its twins stand apart (PanelSpot.width). */
 const HALF = 92;
 const POINTS = 32;
 /** How low a slack ribbon hangs, and how far a taut one trembles. */
@@ -97,8 +98,11 @@ export const makeRibbon: RigMaker = (scene, depth): ComicRig => {
   const layer = scene.add.graphics().setDepth(depth);
   return {
     trigger: () => {},
-    render({ order, mood }, x, y, now, scale, alpha) {
-      layer.setPosition(x, y).setScale(scale).setAlpha(alpha);
+    render({ order, mood, wide = 1 }, x, y, now, scale, alpha) {
+      layer
+        .setPosition(x, y)
+        .setScale(scale * wide, scale)
+        .setAlpha(alpha);
       paintRibbon(layer, mood, order.light ?? 0, now / 1000);
     },
     destroy: () => layer.destroy(),

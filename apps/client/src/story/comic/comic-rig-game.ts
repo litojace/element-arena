@@ -271,6 +271,16 @@ export class ComicRigGame {
     return ((actor.spot.height / 100) * height) / (box.bottom - box.top);
   }
 
+  /** How many times its own width it is drawn there (PanelSpot.width). */
+  private wideOf(
+    { painted: { box }, actor: { spot } }: LiveActor,
+    scale: number,
+    width: number,
+  ) {
+    if (spot.width === undefined) return 1;
+    return ((spot.width / 100) * width) / (scale * (box.right - box.left));
+  }
+
   /** Each part of the cast's art from as many pixels as it fills, once. */
   private fitParts(p: Playing) {
     const shares = new Map<string, { share: number; part: RigPart }>();
@@ -298,9 +308,10 @@ export class ComicRigGame {
       const { spot } = c.actor;
       const figure = (spot.height / 100) * p.height;
       const scale = this.scaleOf(c, p.height);
+      const wide = this.wideOf(c, scale, p.width);
       const x =
         (spot.x / 100) * p.width -
-        (scale * (box.left + box.right)) / 2 +
+        (scale * wide * (box.left + box.right)) / 2 +
         f.dx * p.width;
       const y =
         p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
@@ -311,6 +322,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
+          wide,
         },
         x,
         y,

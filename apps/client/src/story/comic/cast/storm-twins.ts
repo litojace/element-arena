@@ -4,7 +4,8 @@
  * they hold between them, which speaks when they do it together.
  *
  * The ribbon stands behind them, its ends tucked under their bells: list it
- * first, halfway between the two.
+ * first, halfway between the two, its spot's `width` how far apart they
+ * stand (in a scenery layer, whose shape never changes, it needs none).
  */
 import type { Guest } from "./guest";
 

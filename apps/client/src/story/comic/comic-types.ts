@@ -33,6 +33,12 @@ export interface PanelSpot {
   bottom: number;
   /** Height, of the panel's height. */
   height: number;
+  /**
+   * How wide it is drawn, in percent of the panel's width, if not as wide
+   * as its picture's shape makes it: a thing held between two figures
+   * reaches both at every panel shape (the Storm Twins' ribbon).
+   */
+  width?: number;
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */

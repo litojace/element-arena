@@ -42,6 +42,48 @@ describe("the Storm Twins' ribbon in a comic", () => {
   });
 });
 
+/** Every panel of every comic, with where it is. */
+const panels = COMICS.flatMap((comic) =>
+  comic.pages.flatMap((page) =>
+    page.panels.map((panel, i) => ({
+      panel,
+      where: `${comic.id}/${page.id}/${i}`,
+    })),
+  ),
+);
+
+describe("where a comic's panels lay the ribbon", () => {
+  // Its length follows the panel's height, how far apart the twins stand its
+  // width: without a width of its own it stopped in mid-air beside them.
+  it("reaches both twins at every panel shape", () => {
+    let held = 0;
+    for (const { panel, where } of panels) {
+      const spot = (who: string) =>
+        panel.actors.find((a) => a.who === who && !a.layer)?.spot;
+      const ribbon = spot("ribbon");
+      if (!ribbon) continue;
+      expect(ribbon.width, `${where}: its spot's width`).toBeDefined();
+      const half = ribbon.width! / 2;
+      const fizz = spot("fizz");
+      const crackle = spot("crackle");
+      // A half bell, of the panel's width: under it, never past its middle.
+      const bell = 4;
+      if (panel.props?.length) {
+        // Alone in a split panel's last part: from under the gutter's bar,
+        // never past it, out through the frame.
+        const gutter = Math.max(...panel.props.map((p) => p.spot.x));
+        expect(Math.abs(ribbon.x - half - gutter), where).toBeLessThan(0.7);
+        expect(ribbon.x + half, where).toBeGreaterThan(100);
+        continue;
+      }
+      held++;
+      expect(Math.abs(ribbon.x - half - fizz!.x), where).toBeLessThan(bell);
+      expect(Math.abs(ribbon.x + half - crackle!.x), where).toBeLessThan(bell);
+    }
+    expect(held).toBeGreaterThan(3);
+  });
+});
+
 describe("the Storm Twins in a comic", () => {
   it("each has a different face for every mood", () => {
     for (const faces of Object.values(TWIN_MOODS)) {

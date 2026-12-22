@@ -212,6 +212,13 @@ panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
 the pose it holds (dragged by its tail). A thing that rolls in takes
 `motion: { kind: "arrive", at }` (the tram, from the right).
 
+## Held between two figures
+
+A figure's size follows the panel's height, but two figures stand apart by its
+width, so a thing held between them fits one panel shape only. Give its spot a
+`width`, in percent of the panel's width: how far apart they stand (the Storm
+Twins' ribbon). List it before them, so they stand over its ends.
+
 ## Lying down, upside down, dropping in
 
 `tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
