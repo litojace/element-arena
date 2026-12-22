@@ -64,5 +64,12 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "从好几个星期没人睡着的地方开始。",
   "story.ch4.evening.missedABeat":
     "在家里，在从没出过岔子的地方，喷泉漏了一拍。",
+  "story.keeper.dreaming": "{title} · 梦中",
+  "story.line.c4TooMany": "Snoozaku：唔……太多了……噩梦……",
+  "story.line.c4CantSeeIn": "Mystowl：那是它自己的梦。我看不进去。",
+  "story.line.c4Again": "Astrabun：再来！我捣得更响。",
+  "story.line.c4WakesUp": "Snoozaku 醒了。",
+  "story.line.c4MindMaze": "Mystowl：看到了。左是右。右是……对。",
+  "story.line.c4MoonHop": "Astrabun：这儿。那儿。你身后。",
 };
 export default lines;

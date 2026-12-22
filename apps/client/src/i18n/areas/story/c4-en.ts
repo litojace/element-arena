@@ -1,7 +1,8 @@
 /**
  * Chapter 4's words (docs/story/chapter-4.md on claude/story-design): its
- * comics, panel by panel. A bubble or caption is at most 80 characters
- * (en.ts).
+ * comics, panel by panel, its Keeper's phase ("Its Dream") and the lines its
+ * fights send (packages/shared/src/story/lines/c4.ts). A bubble or caption
+ * is at most 80 characters (en.ts).
  *
  * Residents and Snoozaku talk in halves: keep each break where the language
  * would break off. "The wrong note" is one term from here to the finale, and
@@ -94,4 +95,13 @@ export const storyC4 = {
   "story.ch4.evening.nobodysSlept": "Start where nobody's slept in weeks.",
   "story.ch4.evening.missedABeat":
     "At home, where nothing had ever gone wrong, the fountain missed a beat.",
+  // Its Keeper: the boss bar in the phase, and the lines the server sends.
+  "story.keeper.dreaming": "{title} · DREAMING",
+  "story.line.c4TooMany": "Snoozaku: mm… too many… bad ones…",
+  "story.line.c4CantSeeIn":
+    "Mystowl: That dream's all its own. I can't see in.",
+  "story.line.c4Again": "Astrabun: Again! I'll pound louder.",
+  "story.line.c4WakesUp": "Snoozaku wakes up.",
+  "story.line.c4MindMaze": "Mystowl: Saw it. Left is right. Right is… yes.",
+  "story.line.c4MoonHop": "Astrabun: Here. There. Behind you.",
 };

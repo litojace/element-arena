@@ -77,5 +77,12 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "何週間も、だれも眠れてないところから。",
   "story.ch4.evening.missedABeat":
     "何ひとつ狂ったことのない、わが家の広場で、噴水が一拍とばした。",
+  "story.keeper.dreaming": "{title} · 夢の中",
+  "story.line.c4TooMany": "Snoozaku：んむ… 多すぎる… 悪い夢が…",
+  "story.line.c4CantSeeIn": "Mystowl：あれは、あの子だけの夢。中は見えない。",
+  "story.line.c4Again": "Astrabun：もう一回！もっと大きな音でつくよ。",
+  "story.line.c4WakesUp": "Snoozakuが目を覚ました。",
+  "story.line.c4MindMaze": "Mystowl：見えた。右は左。左は…うん。",
+  "story.line.c4MoonHop": "Astrabun：ここ。そこ。きみのうしろ。",
 };
 export default lines;

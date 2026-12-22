@@ -76,5 +76,12 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "몇 주째 아무도 못 잔 곳부터요.",
   "story.ch4.evening.missedABeat":
     "아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요.",
+  "story.keeper.dreaming": "{title} · 꿈꾸는 중",
+  "story.line.c4TooMany": "Snoozaku: 음… 너무 많아… 악몽이…",
+  "story.line.c4CantSeeIn": "Mystowl: 저건 혼자만의 꿈이에요. 안이 안 보여요.",
+  "story.line.c4Again": "Astrabun: 다시! 더 크게 찧을게요.",
+  "story.line.c4WakesUp": "Snoozaku가 눈을 뜬다.",
+  "story.line.c4MindMaze": "Mystowl: 봤어요. 왼쪽이 오른쪽, 오른쪽은… 네.",
+  "story.line.c4MoonHop": "Astrabun: 여기. 저기. 뒤에요.",
 };
 export default lines;
