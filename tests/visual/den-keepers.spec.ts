@@ -368,6 +368,69 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
   }
 });
 
+test("seven Keepers add no layout and no restyle to the Lobby's frames", async ({
+  browser,
+}) => {
+  // Counted, not timed, as the den's own motion is (lobby-dens.spec.ts):
+  // their loops are transform and opacity, which join the den's one restyle
+  // a frame; their moments (a blink, a hop) are Web Animations of the same.
+  const { context, page } = await openAt(browser, SIZES[1], {
+    friends: DEN_KEEPER_IDS,
+    away: [],
+  });
+  try {
+    await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+    await page.waitForTimeout(1500);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Performance.enable");
+    const read = async () => {
+      const { metrics } = await cdp.send("Performance.getMetrics");
+      const of = (name: string) => metrics.find((m) => m.name === name)!.value;
+      return {
+        frames: await page.evaluate(() => (window as any).__frames as number),
+        layouts: of("LayoutCount"),
+        restyles: of("RecalcStyleCount"),
+        ms: of("TaskDuration") * 1000,
+      };
+    };
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__frames = 0;
+      const tick = () => {
+        w.__frames++;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    /** A frame's layouts, restyles and main-thread time over three seconds. */
+    const each = async () => {
+      const a = await read();
+      await page.waitForTimeout(3000);
+      const b = await read();
+      const frames = b.frames - a.frames;
+      return {
+        frames,
+        layouts: (b.layouts - a.layouts) / frames,
+        restyles: (b.restyles - a.restyles) / frames,
+        ms: (b.ms - a.ms) / frames,
+      };
+    };
+    const withThem = await each();
+    await page.addStyleTag({
+      content: "#lobby-keepers { display: none !important; }",
+    });
+    await page.waitForTimeout(300);
+    const without = await each();
+    const said = JSON.stringify({ withThem, without });
+    if (process.env.KEEPERS_MEASURE) console.log(said);
+    expect(withThem.frames, said).toBeGreaterThan(10);
+    expect(withThem.layouts, said).toBeLessThanOrEqual(without.layouts + 0.2);
+    expect(withThem.restyles, said).toBeLessThanOrEqual(without.restyles + 0.2);
+  } finally {
+    await context.close();
+  }
+});
+
 // The Keeper stage's card on the trail: the Keeper it brings to your den
 // sits beside its title, and PLAY stays on the screen.
 const AT_THE_KEEPER = buildStoryState(

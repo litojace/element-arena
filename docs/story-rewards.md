@@ -36,6 +36,10 @@ never sells, so players see it on others and want it:
 | The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top               |
 | The **Trail's End entrance**    | 24-star chest | Legendary | A boulder thuds down round your feet, tufts of fleece bounce out, stone chips hop and amber sparks rise, under a column of light |
 
+The Keeper stage also brings **the Keeper itself**, small, to live in your
+Lobby den. It is no item: winning the stage is having it
+([den-keepers.md](den-keepers.md)).
+
 They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `arena_shop_items` at price 0, inactive and in no collection (migration
 `20261221120000_story_items.sql`), so the Shop never lists them and only

@@ -30,6 +30,8 @@ private match room (`party.room`, the `party-room` event).
   leader's.
 - **In a party everyone stands in the leader's den** (`lobbyView` in
   `main.ts`: `den` is the leader's when you're in someone else's party).
+- With Story mode, the Keepers they befriended live there too, small, on
+  the wall ([den-keepers.md](den-keepers.md)).
 
 ## The dens
 
