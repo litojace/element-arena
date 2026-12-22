@@ -10,7 +10,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.before.count":
     "Giờ nó bị lệch. Một Thú Giữ Nốt đã đúng nốt trở lại. Còn sáu.",
   "story.ch2.before.last":
-    "Lần trước: một ngọn núi ngồi xuống. Rồi một lệnh hoàng gia trồi lên từ giếng.",
+    "Lần trước: Cragmuff chịu ngồi nghỉ. Rồi một lệnh hoàng gia trồi lên từ giếng.",
   "story.ch2.before.follow":
     "Bạn lần theo dòng nước mặn để tìm xem ai đã gửi lệnh đó.",
   "story.ch2.captainBarnacle": "Thuyền trưởng Barnacle",
@@ -22,6 +22,8 @@ const lines: Lines<typeof storyC2> = {
     "Ta rung chuông giờ trà là nước lên. Cả trăm năm nay chưa trễ lần nào.",
   "story.ch2.opening.cross":
     "Nhưng tuần này, thủy triều cứ cáu là lên. Mà nó thì cáu suốt.",
+  "story.ch2.opening.wobbling":
+    "Biển lại cứ rung hoài. Sánh hết cả trà của ta.",
   "story.ch2.opening.decree": "LỆNH HOÀNG GIA:\nNƯỚC LÊN. NGAY LẬP TỨC.",
   "story.ch2.opening.sameSeal":
     "Con dấu này là của Tidelotl đó. Giếng nào bạn ấy cũng thả một cuộn y vậy.",
@@ -33,24 +35,29 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.keepUpWithMe":
     "Bạn muốn đi cùng hả? Vậy phải theo kịp mình đã.",
   "story.ch2.opening.related": "Bạn với Tidelotl là họ hàng hả?",
-  "story.ch2.opening.fast": "Tốc độ mình thích nhất là “nhanh”.",
+  "story.ch2.opening.fast": "Mình cũng mê tốc độ lắm.",
   "story.ch2.opening.notRelated": "Không có họ hàng gì hết.",
   "story.ch2.opening.mightBe": "…Ờ, chắc cũng có họ hàng.",
   "story.ch2.pearls.landCreature": "Được. Bạn nhanh đó. So với dân trên cạn.",
   "story.ch2.pearls.hello":
     "Chào bạn. Mình là Glacelle. Kia là Tidefin. Lúc nào cũng vậy đó.",
+  "story.ch2.pearls.echoes":
+    "Đó là Echo. Tụi nó bắt chước tụi mình: khuôn mặt, cả lời nói luôn.",
+  "story.ch2.pearls.myLine": "Ê! Câu đó của MÌNH mà!",
   "story.ch2.pearls.marbles":
     "Ngọc của cô! Cô đem phơi, vậy mà tụi Echo lấy ra chơi bắn bi!",
   "story.ch2.pearls.stillOut":
     "Nước có thể lên bất cứ lúc nào. Bạn giúp tụi mình gom ngọc lại nha?",
   "story.ch2.pearls.keepUp": "Theo kịp mình đi! Không thì thôi! Mình ổn mà!",
   "story.ch2.pearls.allOfThem":
-    "Đủ hết, không thiếu viên nào! Con đúng là báu vật. Ở lại uống trà với cô.",
+    "Đủ hết, không thiếu viên nào! Con giỏi quá. Ở lại uống trà với cô nha.",
+  "story.ch2.pearls.offAlone":
+    "Ngọc xong rồi. Giờ mình đi gặp Tidelotl đây. Một mình!",
   "story.ch2.wreck.theScroll":
     "Ngoài kia nước xiết quá. Mình quay lại là để lấy… ờ… cuộn giấy.",
   "story.ch2.wreck.youHaveIt": "Cuộn giấy bạn đang cầm mà.",
   "story.ch2.wreck.forNothing":
-    "…Vậy thì mình quay lại chẳng vì gì cả. Rõ ràng là vậy.",
+    "…Vậy thì mình quay lại chơi thôi. Chứ có gì đâu.",
   "story.ch2.wreck.letItWin":
     "Với lại mình đâu có té. Mình nhường con sóng thôi.",
   "story.ch2.wreck.riding":
@@ -64,17 +71,22 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.roof.ringTheBell":
     "Cứ để đó. Khi nào thủy triều vui lại, nó sẽ đưa tàu xuống.",
   "story.ch2.slide.madeASlide": "Ui. Mình lỡ làm ra cái cầu trượt rồi.",
-  "story.ch2.slide.again": "CHƠI NỮA!",
+  "story.ch2.slide.again": "TRƯỢT NỮA ĐI!",
   "story.ch2.slide.iGoFirst": "Mình làm ra nó, nên mình trượt trước.",
   "story.ch2.slide.rules":
     "Không được! Ai thắng trận giao lưu thì được trượt trước! Luật là vậy!",
   "story.ch2.slide.acceptable": "…Chấp nhận được.",
+  "story.ch2.slide.pangroveToo":
+    "Với lại Echo của Pangrove cũng đòi trượt kìa!",
   "story.ch2.ice.together":
     "Trận hay đó. Mình trượt chung đi. Đừng nói Puddle nha.",
+  "story.ch2.ice.theWayDown":
+    "Cầu trượt dài tới tận bãi sậy, gần đền của Tidelotl.",
   "story.ch2.ice.notMean": "Thật ra Tidelotl không xấu tính đâu.",
-  "story.ch2.ice.floods": "Bạn ấy cho nước ngập bãi để không ai ở lại được.",
+  "story.ch2.ice.floods": "Bạn ấy cho nước ngập bãi, nên chẳng ai ở lại được.",
   "story.ch2.ice.alone":
     "Thế là ai cũng đi thật. Còn lại mỗi bạn ấy. Vậy đâu có vui.",
+  "story.ch2.reeds.snoring": "Khoan. Đám rêu này… đang ngáy hả?",
   "story.ch2.reeds.theNote":
     "Có mẩu giấy ghim trên rêu: “Bạn già nợ mình một trận giao lưu. Terradon.”",
   "story.ch2.reeds.seedlings":
@@ -82,9 +94,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.reeds.thingsGrow":
     "Rồi nó tự ổn thôi. Cái gì rồi cũng lớn lên mà.",
   "story.ch2.reeds.collect":
-    "Có hai đứa Echo trong bụi sậy. Chắc trận giao lưu tự tìm tới rồi.",
+    "Echo của Terradon với Wombolder kìa! Trận giao lưu tự tìm tới rồi.",
   "story.ch2.reeds.tellTerradon":
-    "Nhắn với Terradon là mình có tới… Cuối cùng cũng tới.",
+    "Nhắn với Terradon là mình có tới nha… Tuy hơi trễ.",
   "story.ch2.bubbles.myFace":
     "Đó là mặt mình. Gắn trên một đứa rất bất lịch sự.",
   "story.ch2.bubbles.learned":
@@ -93,15 +105,19 @@ const lines: Lines<typeof storyC2> = {
     "Còn đứa kia là mình. Nhưng mình nhanh hơn. Coi nè.",
   "story.ch2.bubbles.littleHelp": "…Rồi. Giúp mình một tay được không?",
   "story.ch2.marsh.poppedThose":
-    "Bạn chọc vỡ hết mấy bong bóng bay về phía mình rồi.",
+    "Mấy bong bóng bay về phía mình, bạn chọc vỡ hết rồi.",
   "story.ch2.marsh.thanks":
     "…Cảm ơn. Bình thường mình nhanh quá nên chẳng ai kịp giúp.",
   "story.ch2.marsh.anytime": "Có gì đâu.",
   "story.ch2.marsh.sayThatSlower": "Nói lại chậm hơn chút đi.",
   "story.ch2.marsh.no": "Không.",
-  "story.ch2.marsh.gotOne": "Xong một đứa.",
-  "story.ch2.marsh.nowTwo": "…Giờ thành hai đứa.",
+  "story.ch2.marsh.gotOne": "Hạ được một đứa Echo rồi.",
+  "story.ch2.marsh.nowTwo": "…Ủa, sao giờ thành hai đứa?",
   "story.ch2.marsh.see": "THẤY CHƯA?\nCÁC NGƯƠI CHỈ LÀM MỌI CHUYỆN TỆ HƠN.",
+  "story.ch2.marsh.leftTwo":
+    "Mỗi trận giao lưu đều để lại Echo. Trận này để lại hai. Tidelotl đúng một nửa.",
+  "story.ch2.practice.iceRoad":
+    "Glacelle đóng băng một con đường trên mặt nước, tới đền của Tidelotl.",
   "story.ch2.practice.halt":
     "ĐỨNG LẠI! …Chưa được. ĐỨNG LẠI! …Trầm hơn. ĐỨNG LẠI.",
   "story.ch2.practice.itsPracticing": "…Bạn ấy đang tập kìa.",
@@ -110,8 +126,14 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.out":
     "Các ngươi giao lưu làm rung cả biển của trẫm! Vậy nên tất cả: ĐI RA!",
   "story.ch2.idol.familiar": "…Nhìn ngươi quen quen.",
+  "story.ch2.idol.tellUs":
+    "Tụi mình không đi đâu. Có chuyện gì, nói tụi mình nghe đi.",
+  "story.ch2.idol.myWaves":
+    "Các ngươi không đi? Vậy để sóng của trẫm tiễn các ngươi ra!",
   "story.ch2.tide.whenOut": "nước rút rồi…",
   "story.ch2.tide.everybodyLeaves": "…là ai cũng bỏ em đi hết.",
+  "story.ch2.tide.sendAway":
+    "nên em đuổi đi trước. vậy thì đâu còn ai bỏ em được nữa.",
   "story.ch2.tide.soDoWe": "Nước rút rồi lại lên. Tụi mình cũng sẽ quay lại.",
   "story.ch2.tide.nobodyLeft":
     "Không ai bỏ đi. Nước lên lại thật chậm, như đang xin phép.",
@@ -119,25 +141,30 @@ const lines: Lines<typeof storyC2> = {
     "Giờ không ai giao lưu nữa. Vậy mà biển của trẫm vẫn rung.",
   "story.ch2.tide.sorry":
     "Vậy là không phải tại các ngươi. …Lệnh hoàng gia: xin lỗi.",
-  "story.ch2.tide.whatIsIt": "Vậy cái gì làm Tiếng Ngân rung lên?",
+  "story.ch2.tide.whatIsIt":
+    "Vậy là Tiếng Ngân làm biển rung. Mà cái gì làm Tiếng Ngân rung?",
   "story.ch2.tide.notTheSea":
     "Không phải từ biển. Nếu từ biển thì biển đã mách trẫm rồi.",
   "story.ch2.tide.everyWave":
     "Trẫm đã hỏi từng con sóng. Con nào cũng nói không phải.",
   "story.ch2.tide.oneMoreGo": "Lệnh hoàng gia: trượt thêm một lượt nữa.",
   "story.ch2.tide.note": "RÊ~",
+  "story.ch2.noteBack":
+    "Thú Giữ Nốt RÊ đã đúng nốt trở lại. Được hai rồi. Còn năm.",
   "story.ch2.tide.rightOnTime": "Hôm đó nước lên đúng giờ. Và ai cũng có mặt.",
+  "story.ch2.night.washedIn":
+    "Một cái chai trôi vào bờ. Trong chai có tờ giấy.",
   "story.ch2.night.noteToSelf":
     "Tự nhắc mình: lần trước Tiếng Ngân lệch, người làm vườn đã sửa. Nhớ hỏi—",
   "story.ch2.night.likeItNaps":
     "Đây là chữ cụ Terradon. Viết chữ mà như đang ngủ gật.",
   "story.ch2.night.bothWays":
-    "Giếng thông hai chiều. Cái chai này trôi từ tận Thung Lũng tới đây.",
+    "Mấy cái giếng thông với nhau. Chai này trôi từ tận Thung Lũng tới đây.",
   "story.ch2.night.whatGardener": "Người làm vườn nào?",
   "story.ch2.night.overThere": "Ngay bên kia có mấy khu vườn mà.",
   "story.ch2.night.easy": "Có vườn thì có người làm vườn. Dễ mà. Mình qua hỏi.",
   "story.ch2.night.wentDark":
-    "Bên kia mặt nước, Vườn Nghiên Mực tối dần. Từng chiếc đèn một.",
+    "Bên kia mặt nước, Vườn Nghiên Mực tối dần. Đèn tắt từng chiếc một.",
   "story.ch2.night.longerSlide":
     "Hai bạn đi đi. Phải có người ở lại làm cho Tidelotl cái cầu trượt dài hơn.",
   "story.ch2.night.comeBack": "Lệnh hoàng gia: PHẢI QUAY LẠI! …Làm ơn đi mà.",
@@ -157,19 +184,27 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2GlacelleOut": "Glacelle: Trong đó lạnh lắm. Cảm ơn.",
   "story.line.c2Again": "Tidefin: Lần nữa. Nhanh hơn.",
   "story.line.c2TideBack": "Tidelotl cho thủy triều quay về.",
+  "story.name.c2-t1": "Chào, Nhanh Ghê",
+  "story.name.c2-t2": "Gom Ngọc Trước Khi Nước Lên",
+  "story.name.c2-t3": "Dòng Nước Xiết",
+  "story.name.c2-t4": "Cầu Trượt",
+  "story.name.c2-t5": "Bụp!",
+  "story.name.c2-t8": "Lúc Triều Rút",
+  "story.name.c2-s1": "Trễ Hẹn",
+  "story.name.c2-s2": "Con Tàu Trên Nóc Tiệm Bánh",
   "story.why.c2-t1": "Theo kịp Tidefin, không thì bạn ấy đi một mình.",
   "story.why.c2-t2":
-    "Gom ngọc cho cô Coral trước khi nước cuốn đi. Và trước tụi Echo.",
+    "Gom ngọc cho cô Coral, trước khi nước hay tụi Echo lấy mất.",
   "story.why.c2-s2":
-    "Tàu của thuyền trưởng Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.",
+    "Tàu của Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.",
   "story.why.c2-t3": "Tụi Echo cưỡi sóng ập tới. Mọi thứ đều nhanh hơn.",
   "story.why.c2-t4":
-    "Ai thắng thì được trượt trước. Mà Glacelle cũng muốn trượt trước.",
+    "Ai thắng thì được trượt trước. Glacelle cũng muốn trượt trước.",
   "story.why.c2-s1":
-    "Mossloth trễ hẹn một trận giao lưu. Trễ lắm rồi. Giúp bạn ấy có mặt đi.",
+    "Mossloth trễ hẹn lắm rồi. Giúp bạn ấy giao lưu trận này đi.",
   "story.why.c2-t5":
-    "Tidefin bị kẹt rồi. Chọc vỡ mấy bong bóng đang nhắm vào bạn ấy.",
-  "story.why.c2-t8": "Nhà vua muốn mọi người đi hết. Vào hỏi xem vì sao.",
+    "Tidefin bị kẹt rồi. Chọc vỡ bong bóng nhắm vào bạn ấy đi.",
+  "story.why.c2-t8": "Nhà vua đuổi ai cũng đi. Ở lại hỏi xem có chuyện gì.",
   "story.sofar.c2.one":
     "Tidelotl dâng nước đuổi mọi người, vì ai rồi cũng bỏ đi. Cả nhóm đã ở lại.",
   "story.sofar.c2.two":

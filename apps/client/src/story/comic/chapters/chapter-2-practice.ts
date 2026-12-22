@@ -121,6 +121,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             at: 1500,
           },
         ],
+        caption: "story.ch2.practice.iceRoad",
+        captionAt: 1800,
       },
     ],
   },

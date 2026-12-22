@@ -177,6 +177,7 @@ export const SHALLOWS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    darkSky: true,
   },
   // Straight down into it from the top of its wall; and near.
   "shallows-below": {

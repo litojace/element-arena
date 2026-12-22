@@ -20,6 +20,8 @@ const lines: Lines<typeof storyC2> = {
     "お茶の鐘を鳴らすと、潮が満ちる。百年間、一度も遅れたことがない。",
   "story.ch2.opening.cross":
     "ところが今週は、機嫌をそこねると満ちてくる。それがまた、しょっちゅうでね。",
+  "story.ch2.opening.wobbling":
+    "And the sea keeps wobbling. It's spilling my tea.",
   "story.ch2.opening.decree": "王家のおふれ：\n満潮にせよ。いますぐ。",
   "story.ch2.opening.sameSeal":
     "きみの巻物と同じ印だ。Tidelotlのだよ。どの井戸にも流してるんだ。",
@@ -37,6 +39,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.landCreature": "うん。速いね。陸の生き物にしては。",
   "story.ch2.pearls.hello":
     "はじめまして、Glacelleだよ。あっちはTidefin。いつもあんな感じ。",
+  "story.ch2.pearls.echoes":
+    "Those are Echoes. They copy us. Our faces, even our words.",
+  "story.ch2.pearls.myLine": "Hey! That's MY line!",
   "story.ch2.pearls.marbles":
     "わたしの真珠！干しておいたら、エコーがビー玉遊びしてるの！",
   "story.ch2.pearls.stillOut":
@@ -44,6 +49,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.keepUp": "ついてきて！来なくてもいいけど！平気だし！",
   "story.ch2.pearls.allOfThem":
     "ひとつ残らずあるわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。",
+  "story.ch2.pearls.offAlone": "Pearls: done. I'm off to see Tidelotl. Alone!",
   "story.ch2.wreck.theScroll":
     "沖は流れが強くてね。戻ってきたのは、えっと…巻物を取りに。",
   "story.ch2.wreck.youHaveIt": "巻物なら、ずっと手に持ってるよ。",
@@ -64,12 +70,16 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.slide.iGoFirst": "作ったのはわたし。だから、いちばんにすべるよ。",
   "story.ch2.slide.rules": "だめ！手合わせに勝ったほうが先！それがルールなの！",
   "story.ch2.slide.acceptable": "…妥当だね。",
+  "story.ch2.slide.pangroveToo": "And that Echo of Pangrove wants a go too!",
   "story.ch2.ice.together":
     "いい手合わせだった。いっしょにすべろう。Puddleには内緒ね。",
+  "story.ch2.ice.theWayDown":
+    "The slide went all the way to the reeds, near Tidelotl's temple.",
   "story.ch2.ice.notMean": "Tidelotlはね、意地悪なんじゃないんだよ。",
   "story.ch2.ice.floods": "浜を水でいっぱいにして、誰も立てなくするの。",
   "story.ch2.ice.alone":
     "それで本当に誰も来ない。ひとりぼっち。クールじゃないよね。",
+  "story.ch2.reeds.snoring": "Wait. Is this moss… snoring?",
   "story.ch2.reeds.theNote":
     "メモが留めてある。「手合わせの約束、まだじゃぞ。Terradon」",
   "story.ch2.reeds.seedlings": "あと、潮が苗をのみこんでるよ。",
@@ -95,6 +105,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.gotOne": "よし、ひとり。",
   "story.ch2.marsh.nowTwo": "…ふたりに増えた。",
   "story.ch2.marsh.see": "ほらみろ。\nよけいひどくなったぞ。",
+  "story.ch2.marsh.leftTwo":
+    "Tussles leave Echoes behind. That one left two. Tidelotl's half right.",
+  "story.ch2.practice.iceRoad":
+    "Glacelle froze a road across the water, to Tidelotl's temple.",
   "story.ch2.practice.halt": "止まれ！…ちがう。止まれ！…もっと低く。止まれ。",
   "story.ch2.practice.itsPracticing": "…練習してる。",
   "story.ch2.practice.nobodyLaugh": "笑っちゃだめだよ。",
@@ -102,8 +116,12 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.out":
     "そなたらの手合わせで、朕の海がまるごと揺れた！よって全員、出ていけ！",
   "story.ch2.idol.familiar": "…そなた、どこかで見た顔だな。",
+  "story.ch2.idol.tellUs": "We're not leaving. Tell us what's wrong.",
+  "story.ch2.idol.myWaves": "You won't leave? Then my waves will see you out!",
   "story.ch2.tide.whenOut": "潮が引いたら…",
   "story.ch2.tide.everybodyLeaves": "…みんな、いなくなっちゃう。",
+  "story.ch2.tide.sendAway":
+    "so i send them away first. then nobody gets to leave me.",
   "story.ch2.tide.soDoWe": "潮は戻ってくる。みんなも、戻ってくるよ。",
   "story.ch2.tide.nobodyLeft":
     "誰も帰らなかった。水はゆっくり戻ってきた。おうかがいを立てるみたいに。",
@@ -117,8 +135,11 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.everyWave": "波のひとつひとつに聞いた。どれも違うと言った。",
   "story.ch2.tide.oneMoreGo": "王の命令である：もう一回すべる。",
   "story.ch2.tide.note": "レ〜",
+  "story.ch2.noteBack":
+    "「レ」のキーパーが元の音に戻った。これで二人。残りは五人。",
   "story.ch2.tide.rightOnTime":
     "その日、潮は時間ぴったりだった。ほかのみんなも。",
+  "story.ch2.night.washedIn": "A bottle washed in. There's a note inside.",
   "story.ch2.night.noteToSelf":
     "自分へのメモ。前にひびきがずれたとき、直したのは庭師。聞く相手は—",
   "story.ch2.night.likeItNaps":
@@ -147,6 +168,14 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2GlacelleOut": "Glacelle：中、寒かった。ありがとう。",
   "story.line.c2Again": "Tidefin：もう一回。もっと速く。",
   "story.line.c2TideBack": "Tidelotlは、潮が戻るのを許した。",
+  "story.name.c2-t1": "Hello, Fast",
+  "story.name.c2-t2": "Pearls Before the Tide",
+  "story.name.c2-t3": "The Current",
+  "story.name.c2-t4": "The Slide",
+  "story.name.c2-t5": "Pop!",
+  "story.name.c2-t8": "Tide's Out",
+  "story.name.c2-s1": "Running Late",
+  "story.name.c2-s2": "The Boat on the Bakery Roof",
   "story.why.c2-t1": "Tidefinについていこう。でないと、ひとりで行っちゃう。",
   "story.why.c2-t2": "潮より先に、Coralの真珠を集めよう。エコーよりも先に。",
   "story.why.c2-s2":

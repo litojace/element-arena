@@ -18,7 +18,7 @@ export const storyC2 = {
   "story.ch2.before.count":
     "It's gone wrong. One Keeper is back in tune. Six to go.",
   "story.ch2.before.last":
-    "Last time: a mountain sat down. Then a royal order came up the well.",
+    "Last time: Cragmuff finally sat down. Then a royal order came up the well.",
   "story.ch2.before.follow":
     "You followed the salt water to find out who sent it.",
   // Before T1 (panels 1 to 3b).
@@ -30,9 +30,11 @@ export const storyC2 = {
     "I ring the tea bell, and the tide comes in. A hundred years, never late.",
   "story.ch2.opening.cross":
     "But this week it comes in when it's grumpy. And it's grumpy a lot.",
+  "story.ch2.opening.wobbling":
+    "And the sea keeps wobbling. It's spilling my tea.",
   "story.ch2.opening.decree": "BY ROYAL ORDER:\nHIGH TIDE. NOW.",
   "story.ch2.opening.sameSeal":
-    "Same seal as yours. That's Tidelotl's. It sends these down every well.",
+    "That's Tidelotl's seal. It sends these down every well.",
   "story.ch2.opening.keeper":
     "Tidelotl is our Keeper. It looks after our note, RE.",
   "story.ch2.opening.sulks":
@@ -48,6 +50,9 @@ export const storyC2 = {
   "story.ch2.pearls.landCreature": "Okay. You're fast. For a land creature.",
   "story.ch2.pearls.hello":
     "Hi. I'm Glacelle. That's Tidefin. It's always like this.",
+  "story.ch2.pearls.echoes":
+    "Those are Echoes. They copy us. Our faces, even our words.",
+  "story.ch2.pearls.myLine": "Hey! That's MY line!",
   "story.ch2.pearls.marbles":
     "My pearls! I put them out to dry, and the Echoes are playing marbles!",
   "story.ch2.pearls.stillOut":
@@ -55,6 +60,7 @@ export const storyC2 = {
   "story.ch2.pearls.keepUp": "Keep up! Or don't! I'm fine!",
   "story.ch2.pearls.allOfThem":
     "Every single one! You're a treasure. You're staying for tea.",
+  "story.ch2.pearls.offAlone": "Pearls: done. I'm off to see Tidelotl. Alone!",
   // After T2 (panel 5, then S2's own stop, 4a).
   "story.ch2.wreck.theScroll":
     "The current's strong out there. I came back for, um… the scroll.",
@@ -77,18 +83,23 @@ export const storyC2 = {
   "story.ch2.slide.rules":
     "No! Whoever wins the tussle goes first! That's the rules!",
   "story.ch2.slide.acceptable": "…Acceptable.",
+  "story.ch2.slide.pangroveToo": "And that Echo of Pangrove wants a go too!",
   // After T4 (panel 7, then S1's own stop, 7a).
   "story.ch2.ice.together":
     "Good tussle. We go down together. Don't tell Puddle.",
+  "story.ch2.ice.theWayDown":
+    "The slide went all the way to the reeds, near Tidelotl's temple.",
   "story.ch2.ice.notMean": "Tidelotl isn't mean, you know.",
-  "story.ch2.ice.floods": "It floods its beach so nobody can stand on it.",
-  "story.ch2.ice.alone": "Then nobody does. And it's alone. Not so cool.",
+  "story.ch2.ice.floods": "It keeps flooding the beach, so nobody can stay.",
+  "story.ch2.ice.alone":
+    "So everybody left. Now Tidelotl's all alone. Not so cool.",
+  "story.ch2.reeds.snoring": "Wait. Is this moss… snoring?",
   "story.ch2.reeds.theNote":
-    "There's a note on it. “You owe me a tussle. Terradon.”",
+    "There's a note pinned to the moss. “You owe me a tussle. Terradon.”",
   "story.ch2.reeds.seedlings": "Also, the tide's eating your seedlings.",
   "story.ch2.reeds.thingsGrow": "It'll sort itself out. Things grow.",
   "story.ch2.reeds.collect":
-    "Two Echoes in the reeds. I think that tussle came by itself.",
+    "Echoes of Terradon and Wombolder! That tussle came by itself.",
   "story.ch2.reeds.tellTerradon": "Tell Terradon I came. Eventually.",
   // Before T5: the two on the marsh path.
   "story.ch2.bubbles.myFace": "That's my face. On somebody very rude.",
@@ -104,34 +115,45 @@ export const storyC2 = {
   "story.ch2.marsh.anytime": "Anytime.",
   "story.ch2.marsh.sayThatSlower": "Say that slower.",
   "story.ch2.marsh.no": "No.",
-  "story.ch2.marsh.gotOne": "Got one.",
-  "story.ch2.marsh.nowTwo": "…Now there are two.",
+  "story.ch2.marsh.gotOne": "Got one Echo!",
+  "story.ch2.marsh.nowTwo": "…Wait. Why are there two now?",
   "story.ch2.marsh.see": "SEE?\nYOU'RE MAKING IT WORSE.",
+  "story.ch2.marsh.leftTwo":
+    "Tussles leave Echoes behind. That one left two. Tidelotl's half right.",
   // Before T8 (panel 10).
+  "story.ch2.practice.iceRoad":
+    "Glacelle froze a road across the water, to Tidelotl's temple.",
   "story.ch2.practice.halt": "HALT! …No. HALT! …Deeper. HALT.",
   "story.ch2.practice.itsPracticing": "…It's practicing.",
   "story.ch2.practice.nobodyLaugh": "Nobody laugh.",
   "story.ch2.idol.halt": "HALT! By royal order!",
   "story.ch2.idol.out": "Your tussling shook my whole sea! So everybody: OUT!",
   "story.ch2.idol.familiar": "…You look familiar.",
+  "story.ch2.idol.tellUs": "We're not leaving. Tell us what's wrong.",
+  "story.ch2.idol.myWaves": "You won't leave? Then my waves will see you out!",
   // After T8 (panels 11 to 14).
   "story.ch2.tide.whenOut": "when the tide's out…",
   "story.ch2.tide.everybodyLeaves": "…everybody leaves.",
+  "story.ch2.tide.sendAway":
+    "so i send them away first. then nobody gets to leave me.",
   "story.ch2.tide.soDoWe": "The tide comes back. So do we.",
   "story.ch2.tide.nobodyLeft":
     "Nobody left. The water came back slowly, as if it was asking.",
   "story.ch2.tide.stillWobbling":
     "Nobody's tussling now. And my sea is still wobbling.",
   "story.ch2.tide.sorry": "So it wasn't you. …By royal order: sorry.",
-  "story.ch2.tide.whatIsIt": "Then what's making the Hum wobble?",
+  "story.ch2.tide.whatIsIt":
+    "So the Hum is wobbling the sea. Then what's wobbling the Hum?",
   "story.ch2.tide.notTheSea":
     "It's not from the sea. The sea would've told me.",
   "story.ch2.tide.everyWave": "I asked every wave. Every one said no.",
   "story.ch2.tide.oneMoreGo": "By royal order: one more go.",
   "story.ch2.tide.note": "RE~",
+  "story.ch2.noteBack": "RE's Keeper is back in tune. Two so far. Five to go.",
   "story.ch2.tide.rightOnTime":
     "That day the tide was right on time. So was everybody else.",
   // The cliffhanger (panels 15 and 16).
+  "story.ch2.night.washedIn": "A bottle washed in. There's a note inside.",
   "story.ch2.night.noteToSelf":
     "Note to self. Last time the Hum slipped, the gardener fixed it. Ask the—",
   "story.ch2.night.likeItNaps":
@@ -161,17 +183,27 @@ export const storyC2 = {
   "story.line.c2GlacelleOut": "Glacelle: It's cold in there. Thanks.",
   "story.line.c2Again": "Tidefin: Again. Faster.",
   "story.line.c2TideBack": "Tidelotl lets the tide come back.",
+  // The stages' names, at the end of a briefing's first line (stage-label.ts).
+  "story.name.c2-t1": "Hello, Fast",
+  "story.name.c2-t2": "Pearls Before the Tide",
+  "story.name.c2-t3": "The Current",
+  "story.name.c2-t4": "The Slide",
+  "story.name.c2-t5": "Pop!",
+  "story.name.c2-t8": "Tide's Out",
+  "story.name.c2-s1": "Running Late",
+  "story.name.c2-s2": "The Boat on the Bakery Roof",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c2-t1": "Keep up with Tidefin, or it goes alone.",
   "story.why.c2-t2": "Grab Coral's pearls before the tide does. Or the Echoes.",
   "story.why.c2-s2":
-    "Two Echoes in Captain Barnacle's boat, on a roof. Clear them off.",
+    "Two Echoes in the Captain's boat, on a roof. Clear them off.",
   "story.why.c2-t3": "Echoes are riding the tide in. Everything's faster.",
   "story.why.c2-t4": "The winner slides first. Glacelle wants to slide first.",
   "story.why.c2-s1":
     "Mossloth is late for a tussle. Very late. Help it show up.",
   "story.why.c2-t5": "Tidefin's stuck. Pop the bubbles aimed at it.",
-  "story.why.c2-t8": "The king wants everybody out. Go and ask why.",
+  "story.why.c2-t8":
+    "The king wants everybody out. Stay, and find out what's wrong.",
   // Once it is finished, in the Notebook's "So far" (story/world/so-far.ts).
   "story.sofar.c2.one":
     "Tidelotl flooded everyone out, because everyone leaves. We stayed.",

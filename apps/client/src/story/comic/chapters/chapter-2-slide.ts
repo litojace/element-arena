@@ -2,7 +2,7 @@
 import { chapter2 } from "./chapter-2";
 
 /** Where the wave stands when Glacelle stops it, and the slide it leaves. */
-const WAVE_AT = { x: 73, bottom: 8, height: 64 } as const;
+export const WAVE_AT = { x: 73, bottom: 8, height: 64 } as const;
 const FREEZES_AT = 1100;
 
 export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
@@ -206,6 +206,72 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
             right: 4,
             top: 26,
             at: 4600,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // One more in the queue, and nobody asked it: the fight's third.
+    id: "one-more-in-line",
+    panels: [
+      {
+        backdrop: "shallows-wreck",
+        width: 1,
+        ms: 5000,
+        cues: [
+          { at: 300, cue: "chime", volume: 0.6 },
+          { at: 500, cue: "wetSteps", volume: 0.6 },
+        ],
+        camera: {
+          from: { x: 4, y: 0, zoom: 1.08 },
+          to: { x: 4, y: 0, zoom: 1.1 },
+          ms: 3600,
+        },
+        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
+        actors: [
+          {
+            who: "pangrove",
+            pose: "idle",
+            facing: "right",
+            echo: true,
+            mood: "happy",
+            begins: { x: -30 },
+            legs: [{ at: 300, ms: 1700, to: { x: 0 }, gait: "walk" }],
+            spot: { x: 11, bottom: 15, height: 32 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            turns: [{ at: 1900, facing: "left" }],
+            spot: { x: 27, bottom: 16, height: 33 },
+          },
+          {
+            who: "puddle",
+            pose: "idle",
+            facing: "left",
+            holds: [{ at: 2100, pose: "wave" }],
+            spot: { x: 44, bottom: 12, height: 23 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "left",
+            mood: "normal",
+            beats: [{ at: 3600, pose: "blink" }],
+            spot: { x: 60, bottom: 13, height: 40 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "puddle",
+            line: "story.ch2.slide.pangroveToo",
+            left: 26,
+            right: 34,
+            top: 10,
+            at: 2000,
           },
         ],
       },

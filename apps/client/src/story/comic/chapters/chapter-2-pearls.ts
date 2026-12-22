@@ -1,8 +1,14 @@
 /** Chapter 2 after its first stage (T1): panel 4, Glacelle and the pearls. */
+import type { PictureProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** On the sand past the boardwalk's end, where the Echoes play. */
 const SAND = 22;
+/** What they play with. */
+const PEARLS: PictureProp = {
+  picture: "shallows-pearls",
+  spot: { x: 88, bottom: SAND + 4, height: 9 },
+};
 
 export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
   {
@@ -82,6 +88,89 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
     ],
   },
   {
+    // Before anybody goes near them: what an Echo is. One proves it, with
+    // what Tidefin said a page ago.
+    id: "echoes",
+    panels: [
+      {
+        backdrop: "shallows-dock-end",
+        width: 1,
+        ms: 7400,
+        cues: [{ at: 3000, cue: "chime", volume: 0.6 }],
+        camera: {
+          from: { x: -10, y: 0, zoom: 1.24 },
+          to: { x: -13, y: 0, zoom: 1.3 },
+          ms: 4000,
+        },
+        props: [PEARLS],
+        actors: [
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            echo: true,
+            mood: "happy",
+            turns: [{ at: 2500, facing: "left" }],
+            beats: [{ at: 700, pose: "basic" }],
+            spot: { x: 77, bottom: SAND - 3, height: 31 },
+          },
+          {
+            who: "mossloth",
+            pose: "idle",
+            facing: "left",
+            echo: true,
+            mood: "happy",
+            spot: { x: 95, bottom: SAND - 1, height: 28 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "right",
+            spot: { x: 36, bottom: 16, height: 36 },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 4600, mood: "focus" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 52, bottom: 12, height: 36 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.pearls.echoes",
+            left: 18,
+            right: 48,
+            top: 4,
+            at: 500,
+          },
+          {
+            who: "tidefin",
+            line: "story.ch2.pearls.landCreature",
+            from: 0,
+            left: 62,
+            right: 4,
+            top: 10,
+            at: 2900,
+          },
+          {
+            who: "tidefin",
+            line: "story.ch2.pearls.myLine",
+            from: 3,
+            voice: "shout",
+            left: 40,
+            right: 36,
+            top: 28,
+            at: 4900,
+          },
+        ],
+      },
+    ],
+  },
+  {
     // Along at the boardwalk's end: whose pearls, and who has them.
     id: "marbles",
     panels: [
@@ -100,10 +189,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
           ms: 2600,
         },
         props: [
-          {
-            picture: "shallows-pearls",
-            spot: { x: 88, bottom: SAND + 4, height: 9 },
-          },
+          PEARLS,
           // Two on the roll, one each way, and one to be shot next.
           {
             picture: "shallows-pearl",
@@ -144,14 +230,14 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             pose: "idle",
             facing: "right",
             turns: [{ at: 3900, facing: "left" }],
-            spot: { x: 33, bottom: 16, height: 35 },
+            spot: { x: 48, bottom: 16, height: 35 },
           },
           {
-            // At the end of the boardwalk, flapping.
+            // Between you, flapping.
             who: "coral",
             pose: "wave",
             facing: "down",
-            spot: { x: 47, bottom: 15, height: 22 },
+            spot: { x: 31, bottom: 13, height: 22 },
           },
           {
             who: "you",
@@ -183,16 +269,16 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             who: "coral",
             line: "story.ch2.pearls.marbles",
             left: 12,
-            right: 4,
+            right: 50,
             top: 3,
             at: 700,
           },
           {
             who: "glacelle",
             line: "story.ch2.pearls.stillOut",
-            left: 3,
-            right: 61,
-            top: 21,
+            left: 38,
+            right: 32,
+            top: 14,
             at: 4000,
           },
           {

@@ -46,6 +46,66 @@ const MOSSLOTH: ComicActor = {
 
 export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
   {
+    // A heap of moss, its back to us, and not only a heap.
+    id: "snoring",
+    panels: [
+      {
+        backdrop: "shallows-seedlings",
+        width: 1,
+        ms: 4200,
+        cues: [
+          { at: 100, cue: "reeds" },
+          { at: 800, cue: "snore", volume: 0.45 },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.08 },
+          to: { x: -4, y: 0, zoom: 1.2 },
+          ms: 3400,
+        },
+        actors: [
+          { ...YOU, spot: { ...YOU.spot, bottom: 20 } },
+          {
+            ...MOSSLOTH,
+            facing: "up",
+            mood: undefined,
+            asleep: true,
+            has: undefined,
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 1700, mood: "focus" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 43, bottom: 14, height: 34 },
+          },
+        ],
+        sounds: [
+          {
+            text: "zzz",
+            x: 66,
+            bottom: 46,
+            tilt: 8,
+            size: "soft",
+            at: 900,
+            tinted: true,
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.reeds.snoring",
+            left: 12,
+            right: 50,
+            top: 8,
+            at: 1700,
+          },
+        ],
+      },
+    ],
+  },
+  {
     // Why anyone would wake it: a note pinned on, in a slow hand.
     id: "the-note",
     panels: [

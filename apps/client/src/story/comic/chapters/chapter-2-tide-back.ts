@@ -83,6 +83,49 @@ export const TIDE_BACK: ComicPage[] = [
     ],
   },
   {
+    // Nearer: why it chased everybody off. The heart of the chapter.
+    id: "send-them-away",
+    panels: [
+      {
+        backdrop: "shallows-court",
+        width: 1,
+        ms: 4800,
+        cues: [{ at: 300, cue: "drip", volume: 0.5 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.14 },
+          to: { x: 0, y: 0, zoom: 1.22 },
+          ms: 4600,
+        },
+        actors: [
+          {
+            // It can't look at anybody.
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "hurt",
+            light: 0.05,
+            turns: [
+              { at: 700, facing: "left" },
+              { at: 3300, facing: "down" },
+            ],
+            spot: { x: 50, bottom: 16, height: 38 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.sendAway",
+            voice: "whisper",
+            left: 26,
+            right: 26,
+            top: 8,
+            at: 1000,
+          },
+        ],
+      },
+    ],
+  },
+  {
     // Panel 12 · wide · eye level · 7 s: the quiet panel. No joke here, and
     // no lettered sound.
     id: "nobody-left",

@@ -145,6 +145,61 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
     ],
   },
   {
+    // What the ending rests on: the sea is trembling, too.
+    id: "wobbling",
+    panels: [
+      {
+        backdrop: "shallows-low-tide",
+        width: 1,
+        ms: 4200,
+        cues: [
+          { at: 300, cue: "wobble", volume: 0.8 },
+          { at: 1500, cue: "drip" },
+        ],
+        camera: {
+          from: { x: 6, y: 0, zoom: 1.3 },
+          to: { x: 6, y: 0, zoom: 1.34 },
+          ms: 4000,
+        },
+        actors: [
+          {
+            who: "you",
+            pose: "idle",
+            facing: "left",
+            beats: [{ at: 1900, pose: "blink" }],
+            has: ORDER_UNDER_ARM,
+            spot: { x: 60, bottom: 14, height: 38 },
+          },
+          {
+            // Its bubble shivers, and the tea with it.
+            who: "barnacleAdrift",
+            pose: "sit",
+            facing: "down",
+            legs: [
+              { at: 400, ms: 160, to: { x: 1.2, up: 1 } },
+              { at: 560, ms: 200, to: { x: -1.2, up: -0.5 } },
+              { at: 760, ms: 200, to: { x: 0.9, up: 0.8 } },
+              { at: 960, ms: 200, to: { x: -0.6, up: 0 } },
+              { at: 1160, ms: 200, to: { x: 0 } },
+            ],
+            spot: { x: 33, bottom: 19, height: 42 },
+            floats: 5,
+          },
+        ],
+        bubbles: [
+          {
+            who: "barnacleAdrift",
+            line: "story.ch2.opening.wobbling",
+            left: 38,
+            right: 10,
+            top: 6,
+            at: 1500,
+          },
+        ],
+      },
+    ],
+  },
+  {
     // Panel 2 · wide · low angle · 4 s: the tide comes in at once.
     id: "decree",
     panels: [

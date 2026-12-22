@@ -15,6 +15,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.teaTime":
     "我一敲下午茶的钟，潮水就涨上来。一百年了，从没迟到过。",
   "story.ch2.opening.cross": "可这个星期，它一生气就涨。偏偏它老在生气。",
+  "story.ch2.opening.wobbling":
+    "And the sea keeps wobbling. It's spilling my tea.",
   "story.ch2.opening.decree": "王室有令：\n涨潮。马上。",
   "story.ch2.opening.sameSeal":
     "跟你这卷上的印章一样，是Tidelotl的。这种令，它往每口井里都送。",
@@ -30,11 +32,15 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.mightBe": "……可能是亲戚。",
   "story.ch2.pearls.landCreature": "行吧，你挺快的。在陆地生物里算。",
   "story.ch2.pearls.hello": "嗨，我是Glacelle。那是Tidefin。它一直都这样。",
+  "story.ch2.pearls.echoes":
+    "Those are Echoes. They copy us. Our faces, even our words.",
+  "story.ch2.pearls.myLine": "Hey! That's MY line!",
   "story.ch2.pearls.marbles": "我的珍珠！我拿出来晒干，回响却拿它们打弹珠！",
   "story.ch2.pearls.stillOut": "潮水随时会涨。能帮Coral把珍珠收回来吗？",
   "story.ch2.pearls.keepUp": "跟上！不跟也行！我没事！",
   "story.ch2.pearls.allOfThem":
     "一颗都没少！你真是个宝贝。留下来喝茶，说定了。",
+  "story.ch2.pearls.offAlone": "Pearls: done. I'm off to see Tidelotl. Alone!",
   "story.ch2.wreck.theScroll": "外面水流太急了。我回来是为了，呃……拿卷轴。",
   "story.ch2.wreck.youHaveIt": "卷轴就在你手上呀。",
   "story.ch2.wreck.forNothing": "……那我就是没事回来一趟。当然啦。",
@@ -50,10 +56,14 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.slide.iGoFirst": "是我做的，所以我先滑。",
   "story.ch2.slide.rules": "不行！切磋赢了的才能先滑！这是规矩！",
   "story.ch2.slide.acceptable": "……可以接受。",
+  "story.ch2.slide.pangroveToo": "And that Echo of Pangrove wants a go too!",
   "story.ch2.ice.together": "切磋得不错。我们一起滑吧。别告诉Puddle。",
+  "story.ch2.ice.theWayDown":
+    "The slide went all the way to the reeds, near Tidelotl's temple.",
   "story.ch2.ice.notMean": "其实Tidelotl并不坏。",
   "story.ch2.ice.floods": "它把海滩淹掉，好让谁都没法站在上面。",
   "story.ch2.ice.alone": "然后真的没人来了。只剩它自己。一点都不酷。",
+  "story.ch2.reeds.snoring": "Wait. Is this moss… snoring?",
   "story.ch2.reeds.theNote": "上面别着张纸条：“你还欠我一场切磋。Terradon”",
   "story.ch2.reeds.seedlings": "还有，潮水要把你的小苗吞掉啦。",
   "story.ch2.reeds.thingsGrow": "会自己好起来的……该长的总会长……",
@@ -71,6 +81,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.gotOne": "搞定一个。",
   "story.ch2.marsh.nowTwo": "……变成两个了。",
   "story.ch2.marsh.see": "看吧？\n你们越弄越糟。",
+  "story.ch2.marsh.leftTwo":
+    "Tussles leave Echoes behind. That one left two. Tidelotl's half right.",
+  "story.ch2.practice.iceRoad":
+    "Glacelle froze a road across the water, to Tidelotl's temple.",
   "story.ch2.practice.halt": "站住！……不对。站住！……再低沉点。站住。",
   "story.ch2.practice.itsPracticing": "……它在练习。",
   "story.ch2.practice.nobodyLaugh": "谁都不许笑。",
@@ -78,8 +92,12 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.out":
     "你们切磋来切磋去，把朕的整片大海都晃起来了！所以，全都出去！",
   "story.ch2.idol.familiar": "……你看着有点眼熟。",
+  "story.ch2.idol.tellUs": "We're not leaving. Tell us what's wrong.",
+  "story.ch2.idol.myWaves": "You won't leave? Then my waves will see you out!",
   "story.ch2.tide.whenOut": "潮水退了……",
   "story.ch2.tide.everybodyLeaves": "……大家就都走了。",
+  "story.ch2.tide.sendAway":
+    "so i send them away first. then nobody gets to leave me.",
   "story.ch2.tide.soDoWe": "潮水会回来的。我们也是。",
   "story.ch2.tide.nobodyLeft": "谁都没走。水慢慢地回来了，像是在问可不可以。",
   "story.ch2.tide.stillWobbling": "现在没人切磋了。可朕的海还在晃。",
@@ -89,7 +107,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.everyWave": "朕问过每一朵浪花。每一朵都说不是。",
   "story.ch2.tide.oneMoreGo": "王室有令：再滑一次。",
   "story.ch2.tide.note": "来~",
+  "story.ch2.noteBack": "“来”的守音兽找回了音。这是第二只，还有五只。",
   "story.ch2.tide.rightOnTime": "那天潮水准时来了。大家也是。",
+  "story.ch2.night.washedIn": "A bottle washed in. There's a note inside.",
   "story.ch2.night.noteToSelf": "写给自己：上次共鸣跑调，是园丁修好的。去问——",
   "story.ch2.night.likeItNaps": "这是Terradon的字。写得跟打盹似的。",
   "story.ch2.night.bothWays": "井是两头通的。这瓶子是从山谷那边一路漂来的。",
@@ -115,6 +135,14 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2GlacelleOut": "Glacelle：里面好冷。谢谢。",
   "story.line.c2Again": "Tidefin：再来。快一点。",
   "story.line.c2TideBack": "Tidelotl 让潮水回来了。",
+  "story.name.c2-t1": "Hello, Fast",
+  "story.name.c2-t2": "Pearls Before the Tide",
+  "story.name.c2-t3": "The Current",
+  "story.name.c2-t4": "The Slide",
+  "story.name.c2-t5": "Pop!",
+  "story.name.c2-t8": "Tide's Out",
+  "story.name.c2-s1": "Running Late",
+  "story.name.c2-s2": "The Boat on the Bakery Roof",
   "story.why.c2-t1": "跟上Tidefin，不然它就一个人走了。",
   "story.why.c2-t2": "抢在潮水前面收好Coral的珍珠。也要抢在回响前面。",
   "story.why.c2-s2": "Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。",

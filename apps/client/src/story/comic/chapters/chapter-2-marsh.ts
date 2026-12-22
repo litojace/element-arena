@@ -226,7 +226,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
               { at: 3500, facing: "right" },
             ],
             legs: [{ at: 3700, ms: 2200, to: { x: 5 }, gait: "walk" }],
-            spot: { x: 70, bottom: 20, height: 31 },
+            spot: { x: 69, bottom: 19, height: 35 },
           },
           {
             who: "tidefin",
@@ -238,8 +238,8 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
               { at: 3200, facing: "right" },
               { at: 5100, facing: "right" },
             ],
-            legs: [{ at: 4200, ms: 1700, to: { x: 5 }, gait: "walk" }],
-            spot: { x: 88, bottom: 10, height: 34 },
+            legs: [{ at: 4200, ms: 1700, to: { x: 3 }, gait: "walk" }],
+            spot: { x: 88, bottom: 11, height: 36 },
           },
         ],
         sounds: [
@@ -271,6 +271,76 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             right: 62,
             top: 22,
             at: 2900,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Why the king is half right, as far as anybody here can tell.
+    id: "left-two",
+    panels: [
+      {
+        backdrop: "shallows-marsh",
+        width: 1,
+        ms: 4800,
+        cues: [{ at: 300, cue: "chime", volume: 0.5 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 0, zoom: 1.08 },
+          ms: 4400,
+        },
+        actors: [
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "focus",
+            has: ORDER_ON_CHEST,
+            spot: { x: 18, bottom: 14, height: 35 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 33, bottom: 14, height: 33 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "right",
+            turns: [{ at: 700, facing: "left" }],
+            spot: { x: 50, bottom: 17, height: 36 },
+          },
+          // The two of them, squabbling over who is real.
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            echo: true,
+            mood: "happy",
+            beats: [{ at: 1600, pose: "basic" }],
+            spot: { x: 73, bottom: 18, height: 34 },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "left",
+            echo: true,
+            mood: "focus",
+            beats: [{ at: 2600, pose: "basic" }],
+            spot: { x: 90, bottom: 14, height: 35 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.marsh.leftTwo",
+            left: 20,
+            right: 34,
+            top: 6,
+            at: 900,
           },
         ],
       },

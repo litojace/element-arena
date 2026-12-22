@@ -1,5 +1,5 @@
 /** Chapter 2 before its Keeper (T8): panel 10, Tidelotl in full. */
-import type { ComicActor } from "../comic-types";
+import type { ComicActor, PictureProp } from "../comic-types";
 import { chapter2 } from "./chapter-2";
 
 /** On its idol's steps, the idol's frills behind its own. */
@@ -26,6 +26,20 @@ const TINY: ComicActor[] = [
     spot: { x: 32, bottom: 11, height: 26 },
   },
 ];
+
+/** A wave that rises behind the king, `height` tall. */
+const wave = (x: number, height: number): PictureProp => ({
+  picture: "shallows-wave",
+  spot: { x, bottom: 10, height },
+  at: 2900,
+  over: 300,
+  grow: {
+    from: { x: 0.9, y: 0.1 },
+    about: { x, y: 90 },
+    at: 2900,
+    ms: 1300,
+  },
+});
 
 export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
   {
@@ -157,6 +171,59 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
             right: 58,
             top: 41,
             at: 2000,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Nobody leaves; so it is the king's waves, one up on either side of it.
+    id: "my-waves",
+    panels: [
+      {
+        backdrop: "shallows-throne",
+        width: 1,
+        ms: 6000,
+        cues: [
+          { at: 2900, cue: "wave" },
+          { at: 3300, cue: "fanfare" },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 0, zoom: 1.05 },
+          ms: 5000,
+        },
+        shake: { at: 3400, strength: "light" },
+        props: [wave(27, 66), wave(84, 74)],
+        actors: [
+          {
+            who: "tidelotl",
+            pose: "idle",
+            facing: "down",
+            light: 1,
+            mood: "focus",
+            holds: [{ at: 2800, pose: "victory" }],
+            noShadow: true,
+            spot: TIDELOTL_AT,
+          },
+          ...TINY,
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.idol.tellUs",
+            left: 6,
+            right: 58,
+            top: 34,
+            at: 500,
+          },
+          {
+            who: "tidelotl",
+            line: "story.ch2.idol.myWaves",
+            left: 40,
+            right: 4,
+            top: 6,
+            at: 3000,
           },
         ],
       },

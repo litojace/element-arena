@@ -3,7 +3,9 @@
  * dark, and the cliffhanger; then what comes next (chapter-2-ending.ts).
  */
 import { nextChapterPage } from "../comic-caption";
-import type { ComicActor, ComicPage } from "../comic-types";
+import type { ComicActor, ComicPage, PictureProp } from "../comic-types";
+import { noteBack } from "../hum-so-far";
+import type { PictureTiming } from "../timed-picture";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
 /** The three of them on the idol's crown, looking over the water (16). */
@@ -29,6 +31,35 @@ const LOOKING_EAST: ComicActor[] = [
   },
 ];
 
+/** On the boardwalk at tea time, looking out at the tide (14). */
+const EVERYBODY: ComicActor[] = [
+  { who: "coral", pose: "idle", facing: "down", x: 76, height: 19 },
+  { who: "snowball", pose: "idle", facing: "left", x: 84.5, height: 14 },
+  { who: "bosun", pose: "idle", facing: "left", x: 92, height: 17 },
+  { who: "puddle", pose: "victory", facing: "right", x: 17, height: 16 },
+  { who: "flurry", pose: "victory", facing: "right", x: 25, height: 18 },
+  { who: "glacelle", pose: "idle", facing: "right", x: 34, height: 29 },
+  { who: "you", pose: "idle", facing: "right", x: 44, height: 27, tag: true },
+  { who: "tidelotl", pose: "idle", facing: "down", x: 54.5, height: 27 },
+  { who: "tidefin", pose: "idle", facing: "left", x: 65, height: 29 },
+].map(({ x, height, ...who }) => ({
+  ...(who as Pick<ComicActor, "who" | "pose" | "facing" | "tag">),
+  mood: "happy",
+  spot: { x, bottom: 15, height },
+}));
+
+/** Somebody's, in the dark: soft, and no more to be seen of them. */
+const faintLight = ({
+  height,
+  ...when
+}: { height: number } & PictureTiming): PictureProp => ({
+  picture: "shallows-glow",
+  soft: true,
+  spot: { x: 50, bottom: 42 - height / 2, height },
+  over: 700,
+  ...when,
+});
+
 export const NIGHT: ComicPage[] = [
   {
     // Panel 14 · establishing · eye level · 5 s: tea time, on time.
@@ -47,7 +78,7 @@ export const NIGHT: ComicPage[] = [
           },
         ],
         camera: {
-          from: { x: 0, y: 4, zoom: 1.24 },
+          from: { x: 0, y: 1, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.02 },
           ms: 3000,
         },
@@ -67,6 +98,7 @@ export const NIGHT: ComicPage[] = [
             noShadow: true,
             spot: { x: 40, bottom: 34, height: 17 },
           },
+          ...EVERYBODY,
         ],
         sounds: [
           { text: "DING", x: 20, bottom: 52, tilt: -8, size: "soft", at: 520 },
@@ -84,8 +116,10 @@ export const NIGHT: ComicPage[] = [
       },
     ],
   },
+  noteBack({ tuned: 2, line: "story.ch2.noteBack" }),
   {
-    // Panel 14a · in the dark · 5 s: something tries the note.
+    // Panel 14a · in the dark · 5 s: something tries the note, and a small
+    // light, as weak as its hum, comes up with it.
     id: "in-the-dark",
     panels: [
       {
@@ -118,6 +152,10 @@ export const NIGHT: ComicPage[] = [
           to: { x: 0, y: 0, zoom: 1 },
           ms: 1000,
         },
+        props: [
+          faintLight({ at: 1500, until: 2300, height: 26 }),
+          faintLight({ at: 3300, height: 40 }),
+        ],
         actors: [],
         sounds: [
           {
@@ -198,6 +236,8 @@ export const NIGHT: ComicPage[] = [
             spot: { x: 38, bottom: 13, height: 38 },
           },
         ],
+        caption: "story.ch2.night.washedIn",
+        captionAt: 900,
       },
     ],
   },

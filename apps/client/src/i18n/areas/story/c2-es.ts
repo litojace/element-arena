@@ -21,6 +21,8 @@ const lines: Lines<typeof storyC2> = {
     "Toco la campana del té y sube la marea. En cien años, ni un retraso.",
   "story.ch2.opening.cross":
     "Pero esta semana sube cuando se enoja. Y se enoja bastante seguido.",
+  "story.ch2.opening.wobbling":
+    "And the sea keeps wobbling. It's spilling my tea.",
   "story.ch2.opening.decree": "POR ORDEN DE LA CORONA:\nMAREA ALTA. YA.",
   "story.ch2.opening.sameSeal":
     "El mismo sello que el tuyo. Es de Tidelotl. Manda órdenes por todos los pozos.",
@@ -39,6 +41,9 @@ const lines: Lines<typeof storyC2> = {
     "Bueno. Eres veloz. Para ser de tierra firme.",
   "story.ch2.pearls.hello":
     "Hola. Soy Glacelle. Eso que pasó corriendo es Tidefin. Siempre es así.",
+  "story.ch2.pearls.echoes":
+    "Those are Echoes. They copy us. Our faces, even our words.",
+  "story.ch2.pearls.myLine": "Hey! That's MY line!",
   "story.ch2.pearls.marbles":
     "¡Mis perlas! ¡Las puse a secar y los Ecos están jugando a las canicas!",
   "story.ch2.pearls.stillOut":
@@ -46,6 +51,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.pearls.keepUp": "¡Sígueme! ¡O no! ¡Yo estoy bien!",
   "story.ch2.pearls.allOfThem":
     "¡Están todas! Eres un tesoro. Te quedas a tomar el té.",
+  "story.ch2.pearls.offAlone": "Pearls: done. I'm off to see Tidelotl. Alone!",
   "story.ch2.wreck.theScroll":
     "Allá la corriente está fuerte. Volví por, este… el pergamino.",
   "story.ch2.wreck.youHaveIt": "El pergamino lo tienes tú.",
@@ -67,12 +73,16 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.slide.rules":
     "¡No! ¡Quien gane el amistoso baja primero! ¡Son las reglas!",
   "story.ch2.slide.acceptable": "…Aceptable.",
+  "story.ch2.slide.pangroveToo": "And that Echo of Pangrove wants a go too!",
   "story.ch2.ice.together":
     "Buen amistoso. Bajemos a la vez. No le digas a Puddle.",
+  "story.ch2.ice.theWayDown":
+    "The slide went all the way to the reeds, near Tidelotl's temple.",
   "story.ch2.ice.notMean": "Tidelotl no tiene mal corazón, ¿sabes?",
   "story.ch2.ice.floods": "Inunda su playa para que nadie pueda quedarse.",
   "story.ch2.ice.alone":
     "Y funciona: nadie se queda. Tampoco con Tidelotl. No es tan buen plan.",
+  "story.ch2.reeds.snoring": "Wait. Is this moss… snoring?",
   "story.ch2.reeds.theNote":
     "Trae un papelito: “Me debes un amistoso. Terradon”.",
   "story.ch2.reeds.seedlings":
@@ -96,6 +106,10 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.marsh.gotOne": "Uno menos.",
   "story.ch2.marsh.nowTwo": "…Ahora hay dos.",
   "story.ch2.marsh.see": "¿VEN?\nLO ESTÁN EMPEORANDO.",
+  "story.ch2.marsh.leftTwo":
+    "Tussles leave Echoes behind. That one left two. Tidelotl's half right.",
+  "story.ch2.practice.iceRoad":
+    "Glacelle froze a road across the water, to Tidelotl's temple.",
   "story.ch2.practice.halt": "¡ALTO! …No. ¡ALTO! …Más grave. ALTO.",
   "story.ch2.practice.itsPracticing": "…Está practicando.",
   "story.ch2.practice.nobodyLaugh": "Que nadie se ría.",
@@ -103,8 +117,12 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.idol.out":
     "¡Sus amistosos hicieron temblar todo mi mar! Así que todos: ¡FUERA!",
   "story.ch2.idol.familiar": "…Tu cara me suena.",
+  "story.ch2.idol.tellUs": "We're not leaving. Tell us what's wrong.",
+  "story.ch2.idol.myWaves": "You won't leave? Then my waves will see you out!",
   "story.ch2.tide.whenOut": "cuando baja la marea…",
   "story.ch2.tide.everybodyLeaves": "…se van todos.",
+  "story.ch2.tide.sendAway":
+    "so i send them away first. then nobody gets to leave me.",
   "story.ch2.tide.soDoWe": "La marea vuelve. Nosotros también.",
   "story.ch2.tide.nobodyLeft":
     "Nadie se fue. El agua volvió despacito, como pidiendo permiso.",
@@ -117,8 +135,11 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.everyWave": "Le pregunté a cada ola. Todas dijeron que no.",
   "story.ch2.tide.oneMoreGo": "Por orden de la Corona: otra bajada más.",
   "story.ch2.tide.note": "RE~",
+  "story.ch2.noteBack":
+    "El Guardián del RE volvió a afinar. Van dos. Faltan cinco.",
   "story.ch2.tide.rightOnTime":
     "Ese día la marea llegó puntual. Y todos los demás también.",
+  "story.ch2.night.washedIn": "A bottle washed in. There's a note inside.",
   "story.ch2.night.noteToSelf":
     "Para no olvidar: la otra vez que falló el Son, lo arregló el jardinero. Ver a—",
   "story.ch2.night.likeItNaps":
@@ -150,11 +171,19 @@ const lines: Lines<typeof storyC2> = {
   "story.line.c2GlacelleOut": "Glacelle: Hace frío ahí adentro. Gracias.",
   "story.line.c2Again": "Tidefin: Otra vez. Más rápido.",
   "story.line.c2TideBack": "Tidelotl deja volver la marea.",
+  "story.name.c2-t1": "Hello, Fast",
+  "story.name.c2-t2": "Pearls Before the Tide",
+  "story.name.c2-t3": "The Current",
+  "story.name.c2-t4": "The Slide",
+  "story.name.c2-t5": "Pop!",
+  "story.name.c2-t8": "Tide's Out",
+  "story.name.c2-s1": "Running Late",
+  "story.name.c2-s2": "The Boat on the Bakery Roof",
   "story.why.c2-t1": "Síguele el paso a Tidefin, o se irá por su cuenta.",
   "story.why.c2-t2":
     "Recoge las perlas de Coral antes que la marea. O que los Ecos.",
   "story.why.c2-s2":
-    "El barco del capitán Barnacle está en un techo, con dos Ecos. Sácalos de ahí.",
+    "El barco del capitán está en un techo, con dos Ecos. Sácalos.",
   "story.why.c2-t3":
     "Los Ecos llegan montados en la marea. Todo va más rápido.",
   "story.why.c2-t4": "Quien gane baja primero. Glacelle quiere bajar primero.",

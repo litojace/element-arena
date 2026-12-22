@@ -27,8 +27,8 @@ const WATCHING: ComicActor[] = [
 const RIDE_IN = 26;
 const RIDERS: ComicActor[] = (
   [
-    ["tidefin", 78.5, 55],
-    ["mossloth", 86, 43],
+    ["tidefin", 77, 58],
+    ["mossloth", 87, 43],
   ] as const
 ).map(([who, x, bottom]) => ({
   who,
@@ -39,7 +39,7 @@ const RIDERS: ComicActor[] = (
   comes: { at: 2000, ms: 500 },
   begins: { x: RIDE_IN },
   legs: [{ at: 2000, ms: 3000, to: { x: 0 } }],
-  spot: { x, bottom, height: 17 },
+  spot: { x, bottom, height: 24 },
 }));
 
 export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
@@ -50,10 +50,10 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
       {
         backdrop: "shallows-dock-end",
         width: 1,
-        ms: 4600,
+        ms: 6000,
         cues: [
-          { at: 200, cue: "wetSteps" },
           { at: 700, cue: "chime" },
+          { at: 1100, cue: "wetSteps" },
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.1 },
@@ -62,14 +62,17 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         },
         actors: [
           {
-            // Off over the Flats, before anyone can thank it.
+            // Off over the Flats before anyone can thank it, with one word
+            // over its shoulder.
             who: "tidefin",
             pose: "idle",
             facing: "right",
             mood: "happy",
-            legs: [{ at: 100, ms: 2900, to: { x: 52, up: 6 }, gait: "run" }],
+            turns: [{ at: 2300, facing: "left" }],
+            begins: { x: -14, up: -3 },
+            legs: [{ at: 1100, ms: 1100, to: { x: 0, up: 0 }, gait: "run" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 68, bottom: 19, height: 26 },
+            spot: { x: 82, bottom: 22, height: 26 },
           },
           {
             who: "you",
@@ -91,7 +94,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "left",
             mood: "happy",
-            turns: [{ at: 2900, facing: "right" }],
+            turns: [{ at: 1500, facing: "right" }],
             spot: { x: 50, bottom: 16, height: 36 },
           },
         ],
@@ -100,9 +103,17 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             who: "coral",
             line: "story.ch2.pearls.allOfThem",
             left: 6,
-            right: 20,
-            top: 8,
-            at: 900,
+            right: 44,
+            top: 6,
+            at: 500,
+          },
+          {
+            who: "tidefin",
+            line: "story.ch2.pearls.offAlone",
+            left: 56,
+            right: 4,
+            top: 12,
+            at: 2700,
           },
         ],
       },
@@ -308,7 +319,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           {
             picture: "shallows-wave",
             front: true,
-            spot: { x: 83, bottom: 34, height: 27 },
+            spot: { x: 83, bottom: 32, height: 34 },
             at: 2000,
             over: 500,
             slide: {
