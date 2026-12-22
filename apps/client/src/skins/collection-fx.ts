@@ -10,7 +10,6 @@ import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
-import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 
 /**
@@ -676,16 +675,6 @@ function baseVictory(
       if (chance(26, dt))
         emit({ x: x + rnd(-80, 80) * sc, y: y - rnd(80, 120) * sc, vx: rnd(-20, 20), vy: rnd(40, 80), life: rnd(1.2, 1.8), size: 3 * sc, color: [0xffb3cf, 0xff6fa0, 0xfff0f5, 0xffd65b][Math.floor(rnd(0, 4))], shape: "leaf", spin: rnd(-6, 6) });
       return true;
-    case "rainbow-fan": {
-      const spread=Math.min(1,t/.7), colors=[0xff899e,0xffd778,0x9aefb5,0x80e1ff,0xa5adff,0xe5a0ff];
-      for(let i=0;i<9;i++){
-        const a=-Math.PI+(i/8)*Math.PI,reach=100*sc*spread,px=x+Math.cos(a)*reach,py=y-25*sc+Math.sin(a)*reach;
-        under.lineStyle(5*sc,colors[i%6],.6*fade).lineBetween(x,y,px,py);
-        under.fillStyle(colors[i%6],.8*fade).fillTriangle(px,py-18*sc,px-12*sc,py,px,py+18*sc).fillTriangle(px,py-18*sc,px+12*sc,py,px,py+18*sc);
-        under.fillStyle(0xfff9ed,fade).fillCircle(px,py,3*sc);
-      }
-      return true;
-    }
     case "seaside-victory": {
       // The sun sinks behind the fighter, rays fanned over it, and three
       // lines of waves roll under it.
@@ -1112,14 +1101,7 @@ export function drawCollectionVictory(
   }
   const emit0 = emit;
   emit = (p) => emit0({ ...p, glow: true, behind: true });
-  // The raid bosses' finales (raid-victory-fx.ts), then the rest.
-  const known =
-    drawRaidVictory(under, emit, chance, id, x, y, sc, t, dt) ||
-    baseVictory(under, emit, chance, id, x, y, sc, t, dt, first);
-  // Rig-drawn pieces (Rockslide Flex) still get their flourish, and its
-  // crystals behind the pile the rig (or rigVictory) draws.
-  if (known || id === "rockslide-flex")
-    victoryFlourish(under, emit, chance, id, x, y, sc, t, dt);
-  drawRaidVictoryBackdrop(under, id, x, y, sc, t);
+  const known = baseVictory(under, emit, chance, id, x, y, sc, t, dt, first);
+  if (known) victoryFlourish(under, emit, chance, id, x, y, sc, t, dt);
   return known;
 }

@@ -35,6 +35,10 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
 | Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
 
+Rockslide Flex is the one scene that moves the fighter: the rig lifts the body
+by the pile's own height (`pileHeight` in `signature/rockslide.ts`), so the feet
+stay on its top slab.
+
 Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
@@ -70,4 +74,11 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps        |
 | Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater       |
 | Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor    |
+| Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot           |
+| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk           |
+| Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks     |
+| Twin Spark (`twin-spark`)                        | victory  | two thunder-jellies bump heads, spark, and bounce apart, dizzy     |
+| Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away   |
+| Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl   |
+| Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings |

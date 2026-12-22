@@ -6,6 +6,7 @@ import { seasonLook } from "./season";
 import {
   cutStar,
   contactShadow,
+  curveAt,
   softPool,
   solidShape,
   stageAt,
@@ -110,24 +111,13 @@ const TAIL: Pt[] = [
   { x: 93, y: -110 },
   { x: 108, y: -142 },
 ];
-/** A point `k` of the way along it (Catmull-Rom through its points). */
+/** A point `k` of the way along it, as it sways. */
 function tailAt(k: number, t: number): Pt {
-  const n = TAIL.length - 1,
-    f = Math.min(n - 1e-6, Math.max(0, k) * n),
-    i = Math.floor(f),
-    u = f - i,
-    p = (j: number) => TAIL[Math.max(0, Math.min(n, j))],
-    [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)],
-    axis = (q: "x" | "y") =>
-      0.5 *
-      (2 * b[q] +
-        (c[q] - a[q]) * u +
-        (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u +
-        (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3),
+  const p = curveAt(TAIL, k),
     sway = Math.max(0, k - 0.45) * 13;
   return {
-    x: axis("x") + sway * Math.sin(t * 2.6 - k * 3),
-    y: axis("y") + 0.4 * sway * Math.cos(t * 2.1 - k * 4),
+    x: p.x + sway * Math.sin(t * 2.6 - k * 3),
+    y: p.y + 0.4 * sway * Math.cos(t * 2.1 - k * 4),
   };
 }
 /** Its half width there: slim at the root, full, then drawn out to a point. */

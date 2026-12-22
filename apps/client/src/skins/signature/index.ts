@@ -1,21 +1,28 @@
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import { AURORA_FOX } from "./aurora-fox";
+import { CRESCENT_BOW } from "./crescent-bow";
 import { ECLIPSE } from "./eclipse";
 import { EMBER_BONFIRE } from "./ember-bonfire";
+import { FEATHER_FALL } from "./feather-fall";
 import { FIREBIRD } from "./firebird";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
 import { PAPER_BOAT } from "./paper-boat";
+import { RAINBOW_FAN } from "./rainbow-fan";
+import { ROCKSLIDE } from "./rockslide";
 import { SKY_CURTAIN } from "./sky-curtain";
 import { SKYFALL } from "./skyfall";
+import { SPLASHDOWN } from "./splashdown";
 import { STAR_POPCORN } from "./star-popcorn";
 import { STAR_TRAIL } from "./star-trail";
 import { STAR_TUNNEL } from "./star-tunnel";
 import { STAR_WHEEL } from "./star-wheel";
 import { SUPERNOVA } from "./supernova";
+import { SWEET_DREAMS } from "./sweet-dreams";
 import { THREE_FALLS } from "./three-falls";
 import { TIDAL_WHALE } from "./tidal-whale";
 import { TRAILS_END } from "./trails-end";
+import { TWIN_SPARK } from "./twin-spark";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -43,4 +50,11 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "galaxy-victory": SUPERNOVA,
   "meteor-victory": METEOR,
   "borealis-victory": SKY_CURTAIN,
+  "crescent-bow": CRESCENT_BOW,
+  "feather-fall": FEATHER_FALL,
+  "rainbow-fan": RAINBOW_FAN,
+  "rockslide-flex": ROCKSLIDE,
+  splashdown: SPLASHDOWN,
+  "sweet-dreams": SWEET_DREAMS,
+  "twin-spark": TWIN_SPARK,
 };
