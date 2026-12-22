@@ -12,4 +12,7 @@ export const INK = {
   pad: 0xd3a2f6,
   moon: 0xfff3b4,
   gold: 0xffd95e,
+  /** What a lantern and a pool of the moon throw on the floor at night. */
+  lamplight: 0xffcf9a,
+  moonlight: 0xd9e4ff,
 } as const;

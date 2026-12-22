@@ -1,7 +1,10 @@
 // The Ascendant's Nightfall: the night itself, ragged and full of stars,
 // closes in from the edges and falls on the whole yard at once. Only the
-// pools that hold the moon stay light.
-import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+// pools that hold the moon, and the reach of a lit lantern, stay light.
+import {
+  lanternRadius,
+  type RaidWarning,
+} from "../../../../../packages/shared/src/raid";
 import { closeIn } from "../kit/edges";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, smooth } from "../kit/motion";
@@ -75,22 +78,38 @@ function stars(stage: Stage, alpha: number) {
     );
   }
 }
+/** Light on the floor to the edge of where one is safe, brighter inward. */
+function light(
+  g: Stage["fx"]["floorSolid"],
+  { x, y, radius }: { x: number; y: number; radius: number },
+  color: number,
+  dark: number,
+) {
+  for (const [size, alpha] of [
+    [1, 0.2],
+    [0.86, 0.18],
+    [0.7, 0.2],
+  ])
+    g.fillStyle(color, alpha * dark).fillCircle(x, y, radius * size);
+}
 /** Falls on the whole yard at once, holds a beat, then lifts. */
 export function drawNight(stage: Stage, { age, warning }: Landing) {
+  const { lanterns = [], trait } = stage.state.raid!,
+    radius = lanternRadius(trait),
+    lamps = lanterns.filter((l) => l.lit).map(({ x, y }) => ({ x, y, radius }));
   const dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
     pools = warning?.pools ?? [],
     g = stage.fx.floorSolid;
-  edge(stage, 170 + 120 * easeOut(age / 0.2), 1 - smooth(age / 0.16), pools);
+  edge(stage, 170 + 120 * easeOut(age / 0.2), 1 - smooth(age / 0.16), [
+    ...pools,
+    ...lamps,
+  ]);
   g.fillStyle(INK.body[0], 0.8 * dark).fillRect(36, 36, 1600 - 72, 900 - 72);
   stars(stage, 0.95 * dark);
-  // What was safe holds the moon, whole, with its light round it.
+  // What was safe is light: round each lantern, and where the moon lies whole.
+  for (const lamp of lamps) light(g, lamp, INK.lamplight, dark);
   for (const p of pools) {
-    for (const [size, alpha] of [
-      [1, 0.2],
-      [0.86, 0.18],
-      [0.7, 0.2],
-    ])
-      g.fillStyle(0xd9e4ff, alpha * dark).fillCircle(p.x, p.y, p.radius * size);
+    light(g, p, INK.moonlight, dark);
     drawMoon(stage, p.x, p.y, (p.radius * 0.6) / MOON, 1, dark, ON_TOP);
   }
 }

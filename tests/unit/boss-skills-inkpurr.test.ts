@@ -20,6 +20,7 @@ import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import inkpurr from "../../apps/client/src/boss-skills/sheets/inkpurr.json";
 import { bossSkillsOf } from "../../apps/client/src/boss-skills/switch";
+import { lanternRadius } from "../../packages/shared/src/raid";
 import { splitPaths } from "../../apps/client/src/raid-inkpurr-fx";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import { cast, type Flat, pictured, state } from "./boss-skills-stage";
@@ -168,6 +169,19 @@ describe("each attack fills the area that hits", () => {
     expect(
       flat.circles.filter((c) => c.x === 400 && c.y === 600 && c.r === 105),
     ).toHaveLength(1);
+  });
+  it("nightfall leaves the reach of a lit lantern light, and only a lit one's", () => {
+    const flat = nothing(),
+      lanterns = [
+        { x: 330, y: 210, lit: true, hits: 0 },
+        { x: 1270, y: 210, lit: false, hits: 0 },
+      ];
+    pictured(false, { boss, flat, raid: { lanterns, trait: "" } }, (stage) =>
+      drawNight(stage, landing("nightfall", 0.2, {}, { pools: [] } as never)),
+    );
+    const over = (x: number) => flat.circles.filter((c) => c.x === x);
+    expect(Math.max(...over(330).map((c) => c.r))).toBe(lanternRadius(""));
+    expect(over(1270)).toEqual([]);
   });
   it("the pulse ends as one closed ring at its edge", () => {
     const hit = landing("pulse", 0.33, { radius: 250 }),
