@@ -10,6 +10,12 @@ is excellent, but the page that would make it land is missing: nobody ever says
 why Lumiwick won't come down, so "It didn't go out" answers a question no
 player has asked.
 
+> **Account 1's list for this chapter is the agreed one**
+> ([README.md on `claude/story-ch6-pictures`](https://github.com/litojace/element-arena/blob/claude/story-ch6-pictures/read-through/README.md)).
+> It was written the same hour, and it is fuller. This page stays as the second
+> reading behind it. What to take from here is in
+> [checks-by-account-2.md](checks-by-account-2.md).
+
 ## What works, and must stay
 
 - "HAH! Come up and get me! Oh wait. You can't!"
