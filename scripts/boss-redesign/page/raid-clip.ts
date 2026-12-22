@@ -32,8 +32,11 @@ export interface Scene {
   beats: Beat[];
   /** Snoozaku's: no dream comes over it, so its temper shows. */
   awake?: boolean;
-  /** It keeps its place, facing the first raider, so its face shows. */
-  stays?: boolean;
+  /**
+   * It keeps its place, in the picture; where it never attacks it faces the
+   * first raider, so its face shows. A number: only until this many seconds in.
+   */
+  stays?: boolean | number;
   /** With `stays`, the Storm Twins': where the other twin keeps its place. */
   partner?: [number, number];
   /** With `copies`: it drifts there and back between these seconds. */
@@ -74,6 +77,7 @@ export function playRaid(scene: Scene) {
     other = arena.players.find((p: any) => p.raidBoss && p !== boss);
   [boss.x, boss.y] = scene.from;
   const left = [...scene.beats].sort((a, b) => a.at - b.at);
+  const attacks = left.some(({ attack }) => attack);
   let health = scene.health,
     seconds = -Infinity;
   /** Sets the bar: the Storm Twins' is one half each. */
@@ -84,7 +88,7 @@ export function playRaid(scene: Scene) {
   };
   /** Where the script has them, wherever their own drifting took them. */
   const holdBodies = () => {
-    if (scene.stays) {
+    if (scene.stays && (scene.stays === true || seconds < scene.stays)) {
       const [x, y] = scene.raiders[0];
       for (const [body, at] of [
         [boss, scene.from],
@@ -92,7 +96,7 @@ export function playRaid(scene: Scene) {
       ]) {
         if (!body || !at) continue;
         [body.x, body.y] = at;
-        body.angle = Math.atan2(y - body.y, x - body.x);
+        if (!attacks) body.angle = Math.atan2(y - body.y, x - body.x);
       }
     }
     if (!scene.copies) return;

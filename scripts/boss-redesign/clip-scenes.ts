@@ -68,7 +68,17 @@ const SNOOZAKU = { boss: "somnara", ...MIDDLE_FLOOR } as const;
 const PRISMELL = { boss: "prismatail", ...MIDDLE_FLOOR } as const;
 const CRAGMUFF = { boss: "grumblecrag", ...RUN_UP } as const;
 const LUMIWICK = { boss: "emberwing", ...MIDDLE_FLOOR } as const;
-const TWINS = { boss: "storm-twins", ...MIDDLE_FLOOR } as const;
+const TWINS = {
+  boss: "storm-twins",
+  from: [735, 510] as [number, number],
+  partner: [925, 510] as [number, number],
+  // Below them, so both faces are seen.
+  raiders: [
+    [830, 690],
+    [930, 700],
+  ] as [number, number][],
+  stays: true,
+} as const;
 
 export const SCENES: Record<string, Scene> = {
   "cragmuff-pillar": {
@@ -258,19 +268,22 @@ export const SCENES: Record<string, Scene> = {
   },
   "lumiwick-attacks": {
     ...LUMIWICK,
-    words: "A dive, embers falling, a gust, a ring of flame",
+    words: "Embers falling, a gust, a ring of flame, a dive",
     seconds: 12.5,
     health: 1,
+    // The dive carries it off, so it comes last.
+    stays: 9.6,
     beats: [
-      { at: 0.4, attack: "dive-bomb" },
-      { at: 3.8, attack: "ember-rain" },
-      { at: 6.8, attack: "wing-gust" },
-      { at: 9.6, attack: "flame-ring" },
+      { at: 0.4, attack: "ember-rain" },
+      { at: 3.4, attack: "wing-gust" },
+      { at: 6.2, attack: "flame-ring" },
+      { at: 9.4, attack: "dive-bomb" },
     ],
   },
   "lumiwick-last-chapter": {
     ...LUMIWICK,
     words: "The last chapter: the floor scorched, a ring, and its defeat",
+    stays: true,
     seconds: 11,
     health: 0.3,
     beats: [
@@ -282,18 +295,11 @@ export const SCENES: Record<string, Scene> = {
   "twins-anger": {
     ...TWINS,
     ...ANGER,
-    ...FACE_TO_FACE,
-    from: [735, 510],
-    partner: [925, 510],
-    // Straight below them, so both faces are seen.
-    raiders: [
-      [830, 690],
-      [930, 700],
-    ],
   },
   "twins-attacks": {
     ...TWINS,
     words: "The beam between them, chain lightning, a static field, a rush",
+    stays: 12,
     seconds: 15,
     health: 1,
     beats: [
