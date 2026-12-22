@@ -1,0 +1,7 @@
+c7-t1 (duel) as human · wins 51/54 (94%) · win time 40 s · stars 94% / 57% / 87%
+c7-t2 (ffa) as human · wins 44/54 (81%) · win time 62 s · stars 81% / 43% / 67%
+c7-t4 (teams) as human · wins 53/54 (98%) · win time 29 s · stars 98% / 80% / 0% · foes after an ally 7% of the time (ally:player 0.07), damage ally:player 0.70
+c7-t5 (elite) as human · wins 53/54 (98%) · win time 25 s · stars 98% / 98% / 2%
+c7-t6 (teams) as human · wins 44/54 (81%) · win time 36 s · stars 81% / 46% / 43% · foes after an ally 3% of the time (ally:player 0.03), damage ally:player 0.58
+c7-t7 (waves) as human · wins 37/54 (69%) · win time 30 s · stars 69% / 69% / 57%
+c7-s2 (ffa) as human · wins 54/54 (100%) · win time 35 s · stars 100% / 81% / 44%

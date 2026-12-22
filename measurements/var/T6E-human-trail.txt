@@ -1,0 +1,1 @@
+c7-t6 (teams) as human · wins 15/54 (28%) · win time 45 s · stars 28% / 4% / 7% · foes after an ally 3% of the time (ally:player 0.03), damage ally:player 0.52

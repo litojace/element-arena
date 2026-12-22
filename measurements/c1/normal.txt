@@ -1,0 +1,6 @@
+c1-t1 (duel) as normal · wins 34/36 (94%) · win time 55 s · stars 94% / 58% / 64%
+c1-t2 (ffa) as normal · wins 22/36 (61%) · win time 79 s · stars 61% / 36% / 14%
+c1-t3 (waves) as normal · wins 24/36 (67%) · win time 79 s · stars 67% / 44% / 8%
+c1-t4 (teams) as normal · wins 36/36 (100%) · win time 42 s · stars 100% / 72% / 53% · foes after an ally 10% of the time (ally:player 0.11), damage ally:player 0.73
+c1-t5 (teams) as normal · wins 23/36 (64%) · win time 46 s · stars 64% / 61% / 14% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.36
+c1-t7 (ffa) as normal · wins 28/36 (78%) · win time 82 s · stars 78% / 3% / 44%

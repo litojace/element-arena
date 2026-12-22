@@ -1,0 +1,5 @@
+c1-t1 encore (duel) as human · wins 19/36 (53%) · win time 31 s · stars 53% / 11% / 50%
+c1-t2 encore (ffa) as human · wins 5/36 (14%) · win time 38 s · stars 14% / 6% / 0%
+c1-t3 encore (waves) as human · wins 25/36 (69%) · win time 51 s · stars 69% / 42% / 50%
+c1-t4 encore (teams) as human · wins 3/36 (8%) · win time 44 s · stars 8% / 0% / 8% · foes after an ally 6% of the time (ally:player 0.06), damage ally:player 0.66
+c1-t5 encore (teams) as human · wins 9/36 (25%) · win time 38 s · stars 25% / 25% / 3% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.43

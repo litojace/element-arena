@@ -1,0 +1,1 @@
+c7-t6 (teams) as hard · wins 21/54 (39%) · win time 46 s · stars 39% / 13% / 6% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.55

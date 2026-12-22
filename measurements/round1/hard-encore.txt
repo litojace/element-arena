@@ -1,0 +1,7 @@
+c7-t1 encore (duel) as hard · wins 32/54 (59%) · win time 58 s · stars 59% / 15% / 46%
+c7-t2 encore (ffa) as hard · wins 7/54 (13%) · win time 63 s · stars 13% / 2% / 13%
+c7-t4 encore (teams) as hard · wins 30/54 (56%) · win time 45 s · stars 56% / 9% / 0% · foes after an ally 6% of the time (ally:player 0.06), damage ally:player 0.72
+c7-t5 encore (elite) as hard · wins 26/54 (48%) · win time 33 s · stars 48% / 46% / 0%
+c7-t6 encore (teams) as hard · wins 10/54 (19%) · win time 45 s · stars 19% / 2% / 7% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.51
+c7-t7 encore (waves) as hard · wins 13/54 (24%) · win time 33 s · stars 24% / 24% / 20%
+c7-s2 encore (ffa) as hard · wins 11/54 (20%) · win time 38 s · stars 20% / 6% / 4%

@@ -1,0 +1,7 @@
+c7-t1 (duel) as hard · wins 53/54 (98%) · win time 41 s · stars 98% / 76% / 89%
+c7-t2 (ffa) as hard · wins 42/54 (78%) · win time 66 s · stars 78% / 44% / 61%
+c7-t4 (teams) as hard · wins 54/54 (100%) · win time 27 s · stars 100% / 91% / 0% · foes after an ally 6% of the time (ally:player 0.06), damage ally:player 0.70
+c7-t5 (elite) as hard · wins 54/54 (100%) · win time 28 s · stars 100% / 100% / 4%
+c7-t6 (teams) as hard · wins 42/54 (78%) · win time 36 s · stars 78% / 48% / 30% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.70
+c7-t7 (waves) as hard · wins 27/54 (50%) · win time 31 s · stars 50% / 50% / 48%
+c7-s2 (ffa) as hard · wins 54/54 (100%) · win time 36 s · stars 100% / 78% / 44%
