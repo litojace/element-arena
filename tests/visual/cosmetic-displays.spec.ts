@@ -8,6 +8,10 @@ for (const size of [
   test(`cosmetic items and skin stages show the actual item at ${size.width}x${size.height}`, async ({
     browser,
   }, info) => {
+    // At 1440x900, 48 to 66 s on CI, by the runner (main's full runs
+    // 50899513916, 50992496545 and 51025594854, 21 to 22 Dec): the suite's
+    // 90 s left a slow runner no room.
+    test.setTimeout(180_000);
     const context = await browser.newContext({
       viewport: size,
       isMobile: size.width < 1000,
