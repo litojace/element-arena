@@ -55,7 +55,7 @@ export const CHAPTER_4_EDGE: Comic = {
               asleep: true,
               layer: "mid",
               tilt: 7,
-              spot: { x: 35, bottom: 33.2, height: 17.5 },
+              spot: { x: 35, bottom: 31.2, height: 17.5 },
             },
             {
               // On the very edge, leaning out.
@@ -74,7 +74,7 @@ export const CHAPTER_4_EDGE: Comic = {
             {
               picture: "heights-whirl",
               layer: "mid",
-              spot: { x: 64.7, bottom: -19, height: 91 },
+              spot: { x: 64.7, bottom: 7.4, height: 91 },
               motion: { kind: "whirl", at: 0 },
             },
             ...lost,
@@ -82,7 +82,7 @@ export const CHAPTER_4_EDGE: Comic = {
               picture: "heights-hand-bell",
               layer: "mid",
               front: true,
-              spot: { x: 33.45, bottom: 35.2, height: 6.4 },
+              spot: { x: 33.45, bottom: 33.2, height: 6.4 },
             },
           ],
           bubbles: [
@@ -91,7 +91,7 @@ export const CHAPTER_4_EDGE: Comic = {
               line: "story.ch4.edge.goodDreams",
               left: 3,
               right: 62,
-              top: 8,
+              top: 4,
               at: 600,
             },
             {
@@ -99,7 +99,7 @@ export const CHAPTER_4_EDGE: Comic = {
               line: "story.ch4.edge.gettingAway",
               left: 3,
               right: 62,
-              top: 20,
+              top: 16,
               at: 1600,
             },
             {

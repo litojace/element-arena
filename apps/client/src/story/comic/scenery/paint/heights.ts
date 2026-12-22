@@ -5,6 +5,7 @@
  */
 import { FRAME } from "../vale-frame";
 import type { Ctx } from "./brush";
+import { nightBridge, nightSky } from "./heights-bridge";
 import { sleepBubble } from "./heights-bubble";
 import { shipDeck } from "./heights-deck";
 import { PERCH_BOX, perch, portDock } from "./heights-dock";
@@ -24,11 +25,14 @@ import {
   handBell,
   portEdge,
 } from "./heights-edge";
-import { DUSK } from "./heights-light";
+import { DUSK, NIGHT } from "./heights-light";
+import { MORTAR_BOX, mortar } from "./heights-mortar";
+import { observatoryRoom, slitSky } from "./heights-observatory";
 import { POND_BOX, dreamtPond, pasture } from "./heights-pasture";
 import { roofTops } from "./heights-roof";
 import { RAIL_SIZE, shipRail } from "./heights-ship";
 import { MOON } from "./heights-sky";
+import { SPARKS_BOX, starSparks } from "./heights-sparks";
 import {
   STIR_BOX,
   openSky,
@@ -107,6 +111,16 @@ export const HEIGHTS_SET = {
       ...WHIRL_BOX,
       scale: 0.6,
       paint: (c) => cloudWhirl(c, DUSK),
+    },
+    "heights-slit-sky": big((c) => slitSky(c, DUSK), true),
+    "heights-observatory": big((c) => observatoryRoom(c, DUSK)),
+    "heights-sparks": { ...SPARKS_BOX, scale: 1.4, paint: starSparks },
+    "heights-night": big((c) => nightSky(c, NIGHT), true),
+    "heights-bridge": big((c) => nightBridge(c, NIGHT)),
+    "heights-mortar": {
+      ...MORTAR_BOX,
+      scale: 1.6,
+      paint: (c) => mortar(c, NIGHT),
     },
     "heights-hand-bell": {
       ...BELL_BOX,

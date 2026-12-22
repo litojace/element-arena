@@ -16,6 +16,9 @@
  * the Deck (so its sky is its own, heights-sky), with room above for a
  * dream to drift by (the props heights-dream-in and heights-dream).
  * heights-field is the Sheep Field up close under the same sky.
+ * heights-observatory is the inside of the dome, its slit open on a sky of
+ * its own (heights-slit-sky).
+ * heights-bridge is the bridge to the Nest at night, under the moon.
  * heights-edge is the end of the port's turf from above, nothing past it but
  * the sea of cloud (the whirl in it is a prop, heights-whirl: it turns).
  */
@@ -58,6 +61,24 @@ export const HEIGHTS_BACKDROPS = {
     ground: "painted",
     light: "dusk",
     sun: "left",
+  },
+  "heights-observatory": {
+    layers: {
+      far: [{ picture: "heights-slit-sky" }],
+      mid: [{ picture: "heights-observatory" }],
+    },
+    ground: "painted",
+    light: "dusk",
+    sun: "left",
+  },
+  "heights-bridge": {
+    layers: {
+      far: [{ picture: "heights-night" }],
+      mid: [{ picture: "heights-bridge" }],
+    },
+    ground: "painted",
+    light: "moon",
+    sun: "right",
   },
   "heights-edge": {
     layers: {

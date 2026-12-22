@@ -257,7 +257,7 @@ export const CHAPTER_4_OPENING: Comic = {
           // From you, slowly over to Auralynx.
           camera: {
             from: { x: 14, y: 0, zoom: 1.3 },
-            to: { x: -13, y: 2, zoom: 1.3 },
+            to: { x: -13, y: 3, zoom: 1.3 },
             at: 300,
             ms: 2000,
           },
@@ -286,7 +286,7 @@ export const CHAPTER_4_OPENING: Comic = {
               layer: "mid",
               noShadow: true,
               afloat: true,
-              spot: { x: 61, bottom: 27.2, height: 27 },
+              spot: { x: 61, bottom: 24.4, height: 27 },
             },
           ],
           props: [
@@ -294,7 +294,7 @@ export const CHAPTER_4_OPENING: Comic = {
               picture: "heights-perch",
               layer: "mid",
               afloat: true,
-              spot: { x: 61, bottom: 3, height: 33.33 },
+              spot: { x: 61, bottom: 0.2, height: 33.33 },
             },
           ],
           bubbles: [
@@ -303,7 +303,7 @@ export const CHAPTER_4_OPENING: Comic = {
               line: "story.ch4.opening.yawned",
               left: 4,
               right: 44,
-              top: 7.5,
+              top: 5,
               at: 2300,
             },
             {

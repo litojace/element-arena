@@ -3,8 +3,8 @@
  * Deck's marble with gold courses, under a plum dome that stands open to
  * the stars, its great telescope turned on the moon.
  */
-import { css, hash01, ink, mix, pen, trace, type Ctx } from "./brush";
-import { form, groundShade, lampLight } from "./heights-form";
+import { css, hash01, ink, mix, pen, type Ctx } from "./brush";
+import { form, groundShade, lampLight, solid } from "./heights-form";
 import { HEIGHTS, type HeightsLight } from "./heights-light";
 
 export function observatoryShade(
@@ -51,7 +51,15 @@ export function observatory(
     },
   );
   slit(c, x, dcy, R, w * 0.105, angle, domePath);
-  telescope(c, x, dcy, w, angle, light);
+  for (const { from, to, r0, r1, gold } of OUTSIDE)
+    telescopeTube(
+      c,
+      x,
+      dcy,
+      angle,
+      { from: from * w, to: to * w, r0: r0 * w, r1: r1 * w, gold },
+      light,
+    );
   // The tower.
   form(
     c,
@@ -174,48 +182,46 @@ function slit(
   ink(c, 2.4, 0.7);
 }
 
-function telescope(
+/** One length of a telescope's tube: from `from` to `to` along it. */
+export interface TubePart {
+  from: number;
+  to: number;
+  /** Its radius at each end. */
+  r0: number;
+  r1: number;
+  /** A gold band, or the marble-white tube. */
+  gold?: boolean;
+}
+
+export function telescopeTube(
   c: Ctx,
   x: number,
   y: number,
-  w: number,
   angle: number,
+  { from, to, r0, r1, gold }: TubePart,
   light: HeightsLight,
 ) {
   const at = (d: number, side: number): [number, number] => [
     x + Math.cos(angle) * d - Math.sin(angle) * side,
     y + Math.sin(angle) * d + Math.cos(angle) * side,
   ];
-  const tube = (
-    d0: number,
-    d1: number,
-    r0: number,
-    r1: number,
-    gold: boolean,
-  ) => {
-    const pts = [at(d0, -r0), at(d1, -r1), at(d1, r1), at(d0, r0)];
-    const xs = pts.map((p) => p[0]),
-      ys = pts.map((p) => p[1]);
-    form(
-      c,
-      (p) => trace(p, pts),
-      {
-        x: Math.min(...xs),
-        y: Math.min(...ys),
-        w: Math.max(...xs) - Math.min(...xs),
-        h: Math.max(...ys) - Math.min(...ys),
-      },
-      gold ? HEIGHTS.gold : HEIGHTS.marble,
-      light,
-      { line: 2, grain: 0.2, round: 0.7 },
-    );
-  };
-  tube(w * 0.27, w * 0.5, w * 0.055, w * 0.065, false);
-  tube(w * 0.24, w * 0.285, w * 0.07, w * 0.07, true);
-  tube(w * 0.48, w * 0.86, w * 0.075, w * 0.085, false);
-  tube(w * 0.46, w * 0.51, w * 0.083, w * 0.083, true);
-  tube(w * 0.84, w * 0.9, w * 0.1, w * 0.1, true);
+  solid(
+    c,
+    [at(from, -r0), at(to, -r1), at(to, r1), at(from, r0)],
+    gold ? HEIGHTS.gold : HEIGHTS.marble,
+    light,
+    { line: 2, grain: 0.2, round: 0.7 },
+  );
 }
+
+/** The telescope outside, in parts of the tower's width. */
+const OUTSIDE: readonly TubePart[] = [
+  { from: 0.27, to: 0.5, r0: 0.055, r1: 0.065 },
+  { from: 0.24, to: 0.285, r0: 0.07, r1: 0.07, gold: true },
+  { from: 0.48, to: 0.86, r0: 0.075, r1: 0.085 },
+  { from: 0.46, to: 0.51, r0: 0.083, r1: 0.083, gold: true },
+  { from: 0.84, to: 0.9, r0: 0.1, r1: 0.1, gold: true },
+];
 
 function door(c: Ctx, x: number, y: number, w: number, light: HeightsLight) {
   const h = w * 1.6;
@@ -250,7 +256,13 @@ function door(c: Ctx, x: number, y: number, w: number, light: HeightsLight) {
 }
 
 /** A tall narrow window with a round head, lit at dusk. */
-function lancet(c: Ctx, x: number, y: number, w: number, light: HeightsLight) {
+export function lancet(
+  c: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  light: HeightsLight,
+) {
   const shape = (p: Ctx, k: number) => {
     p.beginPath();
     p.roundRect(x - (w / 2) * k, y - w * k, w * k, w * 2.1 * k, [

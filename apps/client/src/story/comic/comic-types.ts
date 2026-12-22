@@ -187,7 +187,7 @@ export interface PictureProp extends PropPlace {
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, a sleeper
    * stirs, a sleep bubble at a nose swells and shrinks with its breath,
-   * a whirl lying flat turns, a lost dream sinks (and one pops)
+   * a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade out
    * (story-scenery.css).
    */
   motion?: {
@@ -200,7 +200,8 @@ export interface PictureProp extends PropPlace {
       | "snooze"
       | "whirl"
       | "sink"
-      | "pop";
+      | "pop"
+      | "fade";
     at: number;
   };
   /**

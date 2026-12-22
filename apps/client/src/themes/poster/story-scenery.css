@@ -374,9 +374,10 @@
 }
 
 /* A whirl painted from straight above, laid down flat, turning slowly to
-   rest: turned first, then flattened, so it turns as a flat thing does. */
+   rest: turned first, then flattened, so it turns as a flat thing does.
+   (Its spot's bottom is its near rim, lying flat.) */
 :root[data-ui="poster"] .story-comic .sc-prop.is-whirl {
-  transform: scaleY(0.42);
+  transform: translateY(29%) scaleY(0.42);
 }
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -386,10 +387,10 @@
 }
 @keyframes sc-prop-whirl {
   from {
-    transform: scaleY(0.42) rotate(-110deg);
+    transform: translateY(29%) scaleY(0.42) rotate(-110deg);
   }
   to {
-    transform: scaleY(0.42) rotate(0deg);
+    transform: translateY(29%) scaleY(0.42) rotate(0deg);
   }
 }
 
@@ -421,6 +422,26 @@
   to {
     opacity: 0;
     scale: 1.45;
+  }
+}
+
+/* Sparks going out: a slow fade, drifting up a little. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-prop.is-fade {
+  opacity: 0;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-fade {
+  animation: sc-prop-fade 2.2s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-5%) scale(1.06);
   }
 }
 
