@@ -3,7 +3,7 @@
  * docs/den-keepers.md): what each says when it is tapped, in its voice
  * (docs/story/01-world-bible.md). One line beside its head: keep it short.
  */
-export const keepers = {
+export const storykeepers = {
   "keepers.say.grumblecrag": "Hmph. This spot's mine.",
   "keepers.say.tidewyrm": "By royal order: more bubbles!",
   "keepers.say.gloomshade": "You rang? …rang? …ang?",

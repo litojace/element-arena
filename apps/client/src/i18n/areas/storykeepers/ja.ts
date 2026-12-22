@@ -1,8 +1,8 @@
 /** Japanese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
-import type { keepers } from "./en";
+import type { storykeepers } from "./en";
 
-const lines: Lines<typeof keepers> = {
+const lines: Lines<typeof storykeepers> = {
   "keepers.say.grumblecrag": "フン。ここはワシの場所だ。",
   "keepers.say.tidewyrm": "王の命令：あわをもっと！",
   "keepers.say.gloomshade": "呼んだ？…んだ？…だ？",

@@ -126,6 +126,11 @@ mode's first drafts:
   room's own furniture, at its own height and depth. It never floats in a
   row over windows, clocks and pictures (the first small Keepers in the
   dens).
+- **Is that a surface, or only a line?** A line in the picture is not a
+  surface: a trim, a frame, a rod or a board's edge has no depth to stand
+  on, and a curtain hangs in front of the wall. Put a thing only where its
+  whole foot fits. (A small ram stood on the wainscot's moulding, a strip a
+  finger deep.)
 - **Do poses and faces say it?** Someone asleep leans on something, with
   soft closed eyes; the eyes match.
 

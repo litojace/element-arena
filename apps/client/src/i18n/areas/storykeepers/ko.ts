@@ -1,8 +1,8 @@
 /** Korean: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
-import type { keepers } from "./en";
+import type { storykeepers } from "./en";
 
-const lines: Lines<typeof keepers> = {
+const lines: Lines<typeof storykeepers> = {
   "keepers.say.grumblecrag": "흥. 여긴 내 자리다.",
   "keepers.say.tidewyrm": "어명이다: 거품 더!",
   "keepers.say.gloomshade": "불렀어? …렀어? …어?",

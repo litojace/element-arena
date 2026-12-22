@@ -79,7 +79,7 @@ describe("story mode's content stays out of the iPhone app", () => {
     expect(storyLeftIn(whole.assets)).not.toEqual([]);
     expect(whole.code).toContain('"storymap.title"');
     expect(storyLeftIn(cut.assets)).toEqual([]);
-    expect(cut.code).not.toMatch(/"storymap\.|"story\.\w/);
+    expect(cut.code).not.toMatch(/"storymap\.|"story\.\w|"keepers\./);
     // Small sounds are written into the script: none of those either.
     const inScript = readFileSync(`${CLIENT}/src/sounds/story-turn.m4a`)
       .toString("base64")

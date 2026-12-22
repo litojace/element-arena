@@ -1,8 +1,8 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
-import type { keepers } from "./en";
+import type { storykeepers } from "./en";
 
-const lines: Lines<typeof keepers> = {
+const lines: Lines<typeof storykeepers> = {
   "keepers.say.grumblecrag": "哼。这地方归我了。",
   "keepers.say.tidewyrm": "朕有旨：多来点泡泡！",
   "keepers.say.gloomshade": "你叫我？…叫我？…我？",

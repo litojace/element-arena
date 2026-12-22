@@ -1,8 +1,8 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
-import type { keepers } from "./en";
+import type { storykeepers } from "./en";
 
-const lines: Lines<typeof keepers> = {
+const lines: Lines<typeof storykeepers> = {
   "keepers.say.grumblecrag": "Hmpf. Este sitio es mío.",
   "keepers.say.tidewyrm": "Por orden real: ¡más burbujas!",
   "keepers.say.gloomshade": "¿Llamabas? …¿abas? …¿bas?",

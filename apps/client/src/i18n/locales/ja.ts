@@ -26,7 +26,7 @@ import raid from "../areas/raid/ja";
 import spire from "../areas/spire/ja";
 import story from "../areas/story/ja";
 import storymap from "../areas/storymap/ja";
-import keepers from "../areas/storykeepers/ja";
+import storykeepers from "../areas/storykeepers/ja";
 
 const lines: Messages = {
   ...settings,
@@ -51,6 +51,6 @@ const lines: Messages = {
   ...spire,
   ...story,
   ...storymap,
-  ...keepers,
+  ...storykeepers,
 };
 export default lines;
