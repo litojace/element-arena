@@ -21,18 +21,43 @@ champion's drawing changes.
 
 Drawn live from the rig, so a new drawing shows by itself: every champion in
 every panel, "you", the shadow of you on the Workshop's wall, Inkpurr and its
-copies in the comic, and Inkpurr, its shadow and the sixteen copies in
+copies in the comic, Bramble the gardener (the Blueberry Quillpup pet, with
+leaves in its quills and shears in its lap), and Inkpurr, its shadow and the sixteen copies in
 "Lights On".
 
 Painted into a picture by hand, so a new drawing needs the picture painted
 again (`scenery/painted/`):
 
-| Picture                                                                 | What of whom                                                                                                     | Panel             |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `gardens-eight-arms`                                                    | Shadopus's eight arms, spread, a lantern in each                                                                 | 13                |
-| `gardens-held-lantern`, `gardens-row-lamp-own`, `gardens-yard-hung-own` | Duskveil's lantern, off its hand                                                                                 | 3, 4, 7, 10 to 12 |
-| `gardens-copy-1` to `-13`, `gardens-yard-crowd`                         | Inkpurr's copies, from the raid's own pieces (`boss-inkpurr-paint.ts`): run the painter again, nothing to redraw | 1, 2, 8, 9        |
-| `gardens-smudge`                                                        | a copy's edge running like wet ink, in its colours                                                               | 5                 |
-| `snoozaku-shape`                                                        | Snoozaku's outline, on the card that says what is next                                                           | the last          |
+| Picture                                                                 | What of whom                                                                                                     | Panel               |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `gardens-eight-arms`                                                    | Shadopus's eight arms, spread, a lantern in each                                                                 | 13                  |
+| `gardens-held-lantern`, `gardens-row-lamp-own`, `gardens-yard-hung-own` | Duskveil's lantern, off its hand                                                                                 | 3, 4, 7, 10 to 12   |
+| `gardens-copy-1` to `-13`, `gardens-yard-crowd`                         | Inkpurr's copies, from the raid's own pieces (`boss-inkpurr-paint.ts`): run the painter again, nothing to redraw | 1, 2, 8, 9          |
+| `gardens-gate-dark`, `gardens-gate-hands`                               | the ink squares and hands of Inkpurr's raid attack (`raid-gloomshade-art.ts`)                                    | the gate, before T7 |
+| `gardens-smudge`                                                        | a copy's edge running like wet ink, in its colours                                                               | 5                   |
+| `snoozaku-shape`                                                        | Snoozaku's outline, on the card that says what is next                                                           | the last            |
 
 Run it with `npx playwright test --config scripts/story-paint/playwright.config.ts`.
+
+## Balance
+
+Bot runs, 72 fights a cell, 22 Dec: how often a bot wins, then the third
+star. Raw output: branch `claude/story-chapter-3-balance`. Run one again with
+`scripts/balance/story-stages.ts`.
+
+| Stage          | Easy wins | Normal wins | Human-like wins | Third star                    | Normal gets it |
+| -------------- | --------- | ----------- | --------------- | ----------------------------- | -------------- |
+| T1             | 50%       | 89%         | 100%            | hit by Ghostfire once at most | 24%            |
+| T2             | 53%       | 90%         | 100%            | win a round above 80% health  | 18%            |
+| T4             | 82%       | 92%         | 100%            | under 35 s                    | 10%            |
+| T5             | 69%       | 92%         | 100%            | win a round above 70% health  | 15%            |
+| T7             | 40–49%    | 43–64%      | 100%            | under 50 s                    | 10–24%         |
+| S1             | 58%       | 69%         | 100%            | unchanged                     | 10%            |
+| S2             | 78%       | 86%         | 100%            | unchanged                     | 11%            |
+| T8, the Keeper | 99%       | 99%         | 100%            | unchanged                     | 21%            |
+
+T7 moves the most from run to run. If real players get stuck, ease it first.
+
+The Encores aim at 55–70% for the human-like bot: T1 66, T2 64, T4 57, T5 54,
+T7 69, S1 64, S2 63, T8 71. Nobody at full health falls to one hit in them;
+the hardest is T8's lunge, 115 of 132 health.

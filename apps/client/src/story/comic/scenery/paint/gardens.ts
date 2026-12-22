@@ -21,6 +21,9 @@
  * - `gardens-copy-1` to `-13`: Inkpurr's copies on the roofs and hedges;
  * - `gardens-boat-far`, `-near`, `-wake`: Tidefin's rowboat, its two sides
  *   and the rings it makes as it stops;
+ * - `gardens-lane`: down in the maze (gardens-maze-lane.ts);
+ * - `gardens-gate`, `-dark`, `-hands`: the Yard's gate (gardens-gate.ts);
+ * - `gardens-row-window`, `gardens-doorway-lit`: Wick's lamp, lit;
  * - what stands near the eye in a close shot (gardens-close.ts);
  * - `-soft`: out of focus, behind a close shot.
  */
