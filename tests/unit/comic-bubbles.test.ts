@@ -96,6 +96,14 @@ describe("where a bubble's words break", () => {
     ]);
   });
 
+  it("counts a word to a line as awkward, sentences whole or not", () => {
+    const awkward = (text: string, count: number) =>
+      breakInto(piecesOf(text, "en"), count, measure)!.awkward;
+    // Each line ends a sentence, which is welcome where it isn't a column.
+    expect(awkward("Up. Now. Run.", 3)).toBeGreaterThan(0);
+    expect(awkward("Up now. Go on. Run fast.", 3)).toBeLessThan(0);
+  });
+
   it("never starts a Chinese or Japanese line with a closing mark", () => {
     for (const locale of ["ja", "zh-Hans"] as const)
       for (const comic of COMICS)

@@ -76,6 +76,8 @@ const COST = {
   carried: 0.24,
   /** A lone short word in a line of its own, not a whole sentence. */
   alone: 0.36,
+  /** A word to a line, three lines or more: a column, not a bubble. */
+  column: 0.3,
 };
 
 /**
@@ -141,7 +143,8 @@ export function breakInto(
       cuts.pop();
     }
   };
-  walk(0, 0, 0);
+  const column = count > 2 && count === pieces.length;
+  walk(0, column ? COST.column * total : 0, 0);
   if (!best) return undefined;
   const { cuts: at, sum, reach } = best;
   const lines = at.slice(1).map((to, i) => line(at[i], to));
