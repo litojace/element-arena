@@ -272,6 +272,11 @@ export const duskveilPolished: Redesign = {
     tail: [140, 157],
     side: { tail: [120, 158] },
   }),
+  castHand: {
+    down: { part: "armR", at: [140, 157] },
+    left: { part: "armR", at: [82, 157] },
+    up: { part: "armR", at: [140, 157] },
+  },
   draw(ctx: RedesignContext) {
     const { dir, prefix, palette } = ctx;
     const k = definitions(prefix),

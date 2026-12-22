@@ -2,6 +2,15 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  castingHand,
+  drawCastLight,
+} from "../../apps/client/src/champion-redesign/cast-light";
+import {
+  creatureSvgRenderer,
+  proportioned,
+} from "../../apps/client/src/creature-design";
+import { drawnShapes } from "../../apps/client/src/skins/svg-points";
 import { fakeRig, type Drawn } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -40,7 +49,46 @@ function light(frame: Drawn[], color: number) {
   );
 }
 
+/** The furthest a hand's light may start from a drawn edge of its part. */
+const NEAR = 8;
+
+describe("where a redesigned champion casts from", () => {
+  it.each(IDS)("%s: is on its hand, fin, wing or grip in every view", (id) => {
+    const design = POLISHED[id]!;
+    useRedesign(id, design);
+    for (const dir of ["down", "left", "up"] as const) {
+      const { part, at } = castingHand(design, dir),
+        [x, y] = proportioned(part, ...at),
+        reach = [...drawnShapes(creatureSvgRenderer(id, dir)(part))].flat();
+      const nearest = Math.min(
+        ...reach.map(([px, py]) => Math.hypot(px - x, py - y)),
+      );
+      expect(nearest, `${dir}: from its ${part}`).toBeLessThan(NEAR);
+    }
+  });
+});
+
 describe("a redesigned champion's cast", () => {
+  it.each([6, 9, 12])(
+    "radius %i: is one soft light, with no bands",
+    (radius) => {
+      const sizes: number[] = [],
+        alphas: number[] = [];
+      const brush = {
+        fillStyle: (_: number, alpha: number) => (alphas.push(alpha), brush),
+        fillCircle: (_x: number, _y: number, r: number) => (
+          sizes.push(r),
+          brush
+        ),
+      };
+      drawCastLight(brush, [0, 0], { color: 0xff6633, radius, lit: 1 });
+      // Each step is under a pixel wide; the edge starts from almost nothing.
+      for (let i = 1; i < sizes.length; i++)
+        expect(sizes[i - 1] - sizes[i]).toBeLessThan(1);
+      expect(alphas[0]).toBeLessThan(0.03);
+    },
+  );
+
   it.each(IDS)("%s: has a light at the hand in place of the ring", (id) => {
     const today = basic(id);
     useRedesign(id, POLISHED[id]!);

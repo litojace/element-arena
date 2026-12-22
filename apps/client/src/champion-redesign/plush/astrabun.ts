@@ -237,6 +237,11 @@ export const astrabunPolished: Redesign = {
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
+  castHand: {
+    down: { part: "armR", at: [140, 148] },
+    left: { part: "armR", at: [82, 147] },
+    up: { part: "armR", at: [60, 148] },
+  },
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

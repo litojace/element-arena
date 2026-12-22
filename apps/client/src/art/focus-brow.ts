@@ -26,13 +26,13 @@ const PLUSH_BROW: BrowCut = {
   out: 0.42,
   inward: 0.72,
   rise: 2,
-  down: 1.4,
+  down: 0.2,
   weight: 3.4,
 };
 /** In profile a gem or a moon hangs nearer to it. */
 const PLUSH_BROW_SIDE: BrowCut = { ...PLUSH_BROW, out: 0.3, down: 3.2 };
 /** How far under the brow's middle the bare lid shows, and how thick. */
-const LID = { under: 2.7, weight: 3 };
+const LID = { under: 2.9, weight: 3.8 };
 
 const stroke = (
   { x, w, h, toNose }: BrowedEye,

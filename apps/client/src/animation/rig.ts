@@ -1993,8 +1993,9 @@ export class FighterRig {
     this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
     const redesign = redesignOf(this.character);
     if (this.castLit > 0 && redesign) {
-      const [hx, hy] = castingHand(redesign, dir === "right" ? "left" : dir),
-        hand = at("armR", dir === "right" ? 200 - hx : hx, hy);
+      const from = castingHand(redesign, dir === "right" ? "left" : dir),
+        [hx, hy] = from.at,
+        hand = at(from.part, dir === "right" ? 200 - hx : hx, hy);
       drawCastLight(g, [hand.x, hand.y], {
         color,
         radius: this.castRadius * sc,

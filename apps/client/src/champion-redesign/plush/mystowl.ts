@@ -272,6 +272,11 @@ export const mystowlPolished: Redesign = {
     side: { tail: [128, 157] },
     backTail: [100, 157],
   }),
+  castHand: {
+    down: { part: "wings", at: [150, 160] },
+    left: { part: "wings", at: [97, 142] },
+    up: { part: "wings", at: [134, 160] },
+  },
   draw({ dir, eye, prefix, palette, replaced, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

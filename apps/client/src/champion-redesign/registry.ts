@@ -10,6 +10,11 @@ import type { Palette } from "../creature-palette";
  * harness (tests/visual/harness/redesign.ts) switch a design on with `useRedesign`.
  */
 export type RedesignView = "down" | "left" | "up";
+/** A point a cast's light starts from (art units), on the part that carries it. */
+export interface CastHand {
+  part: CreaturePart;
+  at: readonly [x: number, y: number];
+}
 /** Arms are drawn as they rest, or straight with the paw open to be raised. */
 export type ArmPose = "rest" | "raised";
 
@@ -90,8 +95,8 @@ export interface Redesign {
   tailDrop?: number;
   /** How much lower its fighting brow sits (art units): under a band, or (less than 0) over small eyes. */
   lowBrow?: number;
-  /** Where its hand casts from on the `armR` part, if not a soft build's paw. */
-  castHand?: Record<RedesignView, readonly [number, number]>;
+  /** Where it casts from, if not a soft build's paw: its fin, wing or grip. */
+  castHand?: Record<RedesignView, CastHand>;
   /** The most it swings up (radians), for one whose end would hide behind the wings. */
   tailLift?: number;
   /** The widest its wings open in a move (1: as at rest), short of the tail's end. */

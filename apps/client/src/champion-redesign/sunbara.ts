@@ -350,6 +350,11 @@ export const sunbaraRedesign: Redesign = {
       ],
     },
   }),
+  castHand: {
+    down: { part: "armR", at: [116, 150] },
+    left: { part: "armR", at: [88, 152] },
+    up: { part: "armR", at: [140, 148] },
+  },
   draw(ctx) {
     const { dir, eye, prefix, leftNear, sleeve } = ctx;
     const k = definitions(prefix),

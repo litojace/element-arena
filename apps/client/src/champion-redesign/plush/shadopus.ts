@@ -336,6 +336,11 @@ export const shadopusPolished: Redesign = {
     tail: [114, 146],
     side: { arm: [108, 126], farArm: [94, 126] },
   }),
+  castHand: {
+    down: { part: "armR", at: [151, 126] },
+    left: { part: "armR", at: [78, 134] },
+    up: { part: "armR", at: [151, 126] },
+  },
   draw(ctx) {
     const { dir, prefix, palette, sleeve } = ctx,
       k = definitions(prefix),

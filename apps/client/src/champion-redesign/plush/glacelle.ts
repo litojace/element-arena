@@ -210,6 +210,11 @@ export const glacellePolished: Redesign = {
     arm: [122, 135],
     side: { arm: [107, 137], farArm: [109, 125] },
   }),
+  castHand: {
+    down: { part: "armR", at: [160, 128] },
+    left: { part: "armR", at: [106, 134] },
+    up: { part: "armR", at: [160, 128] },
+  },
   draw(ctx) {
     const { dir, eye, prefix, replaced } = ctx;
     const k = definitions(prefix),

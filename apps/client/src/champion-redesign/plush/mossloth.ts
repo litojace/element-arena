@@ -281,6 +281,11 @@ export const mosslothPolished: Redesign = {
   // A sloth's arms are long already.
   armReach: { slide: 4, length: 1.1 },
   pivots: jointsOf({ arm: [118, 128] }),
+  castHand: {
+    down: { part: "armR", at: [135, 168] },
+    left: { part: "armR", at: [94, 168] },
+    up: { part: "armR", at: [135, 168] },
+  },
   draw({ dir, eye, prefix, palette, replaced, skin, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

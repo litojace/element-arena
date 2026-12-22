@@ -27,7 +27,9 @@ const brows = (id: CharacterId, dir: "down" | "left", weight: number) =>
     .filter((m) => Number(m[6]) === weight)
     .map((m) => ({ ends: m.slice(1, 5).map(Number), ink: m[5] }));
 /** Today's brow, the new one, and the line of coat under the new one. */
-const [TODAY, NEW, COAT] = [4.4, 3.4, 2.4];
+const [TODAY, NEW, COAT] = [4.4, 3.4, 3.8];
+/** The strip of coat today's Cindrake shows between brow and eye, at least. */
+const STRIP = 3;
 /** Eyes that glow, in a dark hood or mask: their brows glow too. */
 const GLOWS: readonly CharacterId[] = ["duskveil", "shadopus"];
 
@@ -59,11 +61,11 @@ describe("a redesigned champion's fighting brows", () => {
       expect(coat).toHaveLength(dark.length);
       for (const [i, { ends, ink }] of coat.entries()) {
         expect(ink).not.toBe(dark[i].ink);
-        // It starts at the brow's own edge and shows a good stroke of itself.
+        // It starts at the brow's own edge, and the strip shows at battle size.
         for (const end of [1, 3]) {
           const under = ends[end] - dark[i].ends[end];
           expect(under - (NEW + COAT) / 2).toBeLessThanOrEqual(0);
-          expect(under + (COAT - NEW) / 2).toBeGreaterThan(1.8);
+          expect(under + (COAT - NEW) / 2).toBeGreaterThanOrEqual(STRIP);
         }
       }
     }

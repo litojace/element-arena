@@ -312,6 +312,11 @@ export const halcyraPolished: Redesign = {
     side: { arm: [106, 126], tail: [124, 157] },
     backTail: [100, 157],
   }),
+  castHand: {
+    down: { part: "armR", at: [138, 160] },
+    left: { part: "armR", at: [98, 148] },
+    up: { part: "wings", at: [131, 163] },
+  },
   draw({ dir, eye, prefix, palette, replaced, leftNear }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
