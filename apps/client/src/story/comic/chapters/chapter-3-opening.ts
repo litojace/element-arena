@@ -330,7 +330,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "left",
               mood: "happy",
               noShadow: true,
-              spot: { x: 49, bottom: 53, height: 17 },
+              spot: { x: 47.5, bottom: 53, height: 17 },
             },
             {
               who: "you",
