@@ -1,9 +1,10 @@
 /** Vietnamese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
-const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
+const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.title": "Người Làm Vườn",
   "story.ch3.teahouse.hintTitle": "Một Gợi Ý",
   "story.ch3.workshop.backOnTitle": "Gắn Lại Rồi",
@@ -169,8 +170,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.ch3.yawn.tea": "Trà xong rồi n—",
   "story.ch3.yawn.sentence":
     "Từ đám mây phía bắc, một cái ngáp tràn tới. Không ai nói hết câu được.",
-  "story.ch3.yawn.next":
-    "Chương 4 · Kẻ Ăn Giấc Mơ Thì Mơ Thấy Gì? · Sắp ra mắt",
   "story.keeper.hiding": "{title} · ĐANG TRỐN",
   "story.keeper.light.fetch": "Nhặt đèn lên trước khi nó tắt!",
   "story.keeper.light.carry": "Cầm đèn đi tìm. Chỉ một đứa có bóng.",
@@ -202,6 +201,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.why.c3-s2": "Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi.",
   "story.why.c3-t7": "Đứa Echo này giống hệt Duskveil. Mà nó đáng sợ thật.",
   "story.why.c3-t8": "Mấy chục con mèo. Một cái bóng. Nhớ đem đèn.",
+  "story.sofar.c3.one":
+    "Inkpurr trốn giữa đám bản sao tới mức lạc mất chính mình. Giờ đã tìm lại được.",
+  "story.sofar.c3.two":
+    "Có thứ còn trốn giỏi hơn nữa. Và Mystowl biết nhiều hơn những gì đã nói.",
 };
 
 export default lines;

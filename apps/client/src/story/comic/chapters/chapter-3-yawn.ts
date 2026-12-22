@@ -5,6 +5,7 @@
  * next. (What Mystowl sees is never drawn, and its light is the lamp's
  * amber, never green.)
  */
+import { nextChapterPage } from "../comic-caption";
 import type { Comic, ComicActor } from "../comic-types";
 
 const mystowl: ComicActor = {
@@ -237,32 +238,25 @@ export const CHAPTER_3_YAWN: Comic = {
         },
       ],
     },
-    {
-      // What comes next: chapter 4's Keeper, only its shape.
-      id: "next",
-      panels: [
+    // What comes next: chapter 4's Keeper, only its shape.
+    nextChapterPage(4, {
+      backdrop: "close",
+      element: "psychic",
+      width: 1,
+      ms: 2500,
+      cues: [{ at: 200, cue: "snore", volume: 0.7 }],
+      camera: {
+        from: { x: 0, y: 0, zoom: 1.02 },
+        to: { x: 0, y: 0, zoom: 1.08 },
+        ms: 2500,
+      },
+      props: [
         {
-          backdrop: "close",
-          element: "psychic",
-          width: 1,
-          ms: 2500,
-          cues: [{ at: 200, cue: "snore", volume: 0.7 }],
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 2500,
-          },
-          props: [
-            {
-              picture: "snoozaku-shape",
-              spot: { x: 50, bottom: 6, height: 72 },
-            },
-          ],
-          actors: [],
-          caption: "story.ch3.yawn.next",
-          captionAt: 500,
+          picture: "snoozaku-shape",
+          spot: { x: 50, bottom: 6, height: 72 },
         },
       ],
-    },
+      actors: [],
+    }),
   ],
 };

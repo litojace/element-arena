@@ -1,9 +1,10 @@
 /** Japanese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
-const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
+const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.title": "庭師",
   "story.ch3.teahouse.hintTitle": "ヒントをひとつ",
   "story.ch3.workshop.backOnTitle": "元どおり",
@@ -159,7 +160,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.ch3.yawn.tea": "お茶が入ったよ、お客さ—",
   "story.ch3.yawn.sentence":
     "北の雲からあくびが流れてきた。誰も最後まで言えなかった。",
-  "story.ch3.yawn.next": "第4章 · 夢食いは、なんの夢を見る？ · 近日公開",
   "story.keeper.hiding": "{title} · 隠れ中",
   "story.keeper.light.fetch": "消える前にランタンを拾って！",
   "story.keeper.light.carry": "灯りを持って探そう。影があるのは一つだけ。",
@@ -191,6 +191,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.why.c3-t7": "Duskveilの顔をしたエコー。こっちは、ほんとにこわい。",
   "story.why.c3-t8": "猫が何十匹。影はひとつ。灯りを持って行こう。",
   "story.encore.c3-t8": "Inkpurrの攻撃が60%増しで痛い。",
+  "story.sofar.c3.one":
+    "Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、見つけた。",
+  "story.sofar.c3.two":
+    "もっとうまく隠れている何かがある。そしてMystowlは、まだ何か知っている。",
 };
 
 export default lines;

@@ -193,8 +193,6 @@ export const storyC3 = {
   "story.ch3.yawn.sentence":
     "A yawn rolled in from the clouds to the north. Nobody finished a sentence.",
   // What comes next: chapter 4's Keeper, only its shape.
-  "story.ch3.yawn.next":
-    "Chapter 4 · What the Dream-Eater Dreams · Coming soon",
   // The Keeper's phase, "Lights On" (keepers/inkpurr.ts).
   "story.keeper.hiding": "{title} · HIDING",
   // What to do with its lantern, once the phase's line has been read.

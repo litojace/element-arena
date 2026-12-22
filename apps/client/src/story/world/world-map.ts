@@ -17,6 +17,7 @@ import type { StoryState } from "../../../../../packages/shared/src/story/progre
 import type { StoryCatalog } from "../../../../../packages/shared/src/story/types";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
+import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
 import {
@@ -63,6 +64,7 @@ export interface WorldMapHandle {
 const FOCUS_KEYS = [
   "data-wm-tab",
   "data-wm-region",
+  "data-wm-sofar",
   "data-wm-stop",
   "data-wm-chest",
   "data-wm-item",
@@ -127,6 +129,7 @@ export function openWorldMap(
     tab: o.tab ?? "map",
     region: 1,
     place: "world",
+    book: "sofar",
     stop: null,
   };
   let state: StoryState | undefined;
@@ -337,6 +340,10 @@ export function openWorldMap(
       view.tab = tab as WorldTab;
       return render();
     }
+    if (hit("data-wm-sofar") !== null) {
+      view.book = "sofar";
+      return render();
+    }
     const region = hit("data-wm-region");
     if (region) {
       const order = Number(region);
@@ -346,6 +353,7 @@ export function openWorldMap(
         order === view.region &&
         picked()?.status.kind === "open";
       view.region = order;
+      if (view.tab === "notebook") view.book = "region";
       if (again) {
         view.place = "trail";
         view.stop = null;
@@ -391,6 +399,9 @@ export function openWorldMap(
     state = loaded.state;
     offline = loaded.offline;
     cards = regionCards(state, catalog);
+    setOpenChapters(
+      cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),
+    );
     view.region = firstRegion(cards);
     // Each open chapter's trail pictures, decoded while the world shows.
     for (const card of cards)

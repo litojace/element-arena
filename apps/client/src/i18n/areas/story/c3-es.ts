@@ -1,9 +1,10 @@
 /** Spanish: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
-const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
+const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.title": "El jardinero",
   "story.ch3.teahouse.hintTitle": "Una pista",
   "story.ch3.workshop.backOnTitle": "En su lugar",
@@ -162,8 +163,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.ch3.yawn.tea": "Tu té está listo, cari—",
   "story.ch3.yawn.sentence":
     "Un bostezo llegó desde las nubes del norte. Nadie terminó su frase.",
-  "story.ch3.yawn.next":
-    "Capítulo 4 · Con qué sueña el comesueños · Muy pronto",
   "story.keeper.hiding": "{title} · SE ESCONDE",
   "story.keeper.light.fetch": "¡Recoge el farol antes de que se apague!",
   "story.keeper.light.carry": "Lleva la luz. Solo uno tiene sombra.",
@@ -198,6 +197,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.why.c3-t7": "Un Eco con la cara de Duskveil. Y este sí da miedo.",
   "story.why.c3-t8": "Decenas de gatos. Una sola sombra. Lleva la luz.",
   "story.encore.c3-t8": "Inkpurr pega un 60% más fuerte.",
+  "story.sofar.c3.one":
+    "Inkpurr se escondió entre sus copias hasta perderse. Lo encontramos.",
+  "story.sofar.c3.two":
+    "Algo se esconde todavía mejor. Y Mystowl sabe más de lo que dice.",
 };
 
 export default lines;

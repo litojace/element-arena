@@ -1,9 +1,10 @@
 /** Simplified Chinese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
-const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
+const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.title": "园丁",
   "story.ch3.teahouse.hintTitle": "一个提示",
   "story.ch3.workshop.backOnTitle": "装回去了",
@@ -133,7 +134,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.ch3.yawn.bo": "哇——",
   "story.ch3.yawn.tea": "茶泡好了，快来喝——",
   "story.ch3.yawn.sentence": "北边的云里滚来一个哈欠。谁都没能把话说完。",
-  "story.ch3.yawn.next": "第4章 · 食梦兽会做什么梦 · 敬请期待",
   "story.keeper.hiding": "{title} · 躲藏中",
   "story.keeper.light.fetch": "灯笼快灭了，快捡起来！",
   "story.keeper.light.carry": "提着灯找。只有一个有影子。",
@@ -162,6 +162,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.why.c3-t7": "这个回响长着Duskveil的脸，而且是真的吓人。",
   "story.why.c3-t8": "几十只猫，一个影子。带上灯。",
   "story.encore.c3-t8": "Inkpurr 的每一击伤害都多 60%。",
+  "story.sofar.c3.one":
+    "Inkpurr躲在自己的分身里，把自己也弄丢了。我们找到了它。",
+  "story.sofar.c3.two": "有个东西比它还会躲。而且，Mystowl知道的比说的多。",
 };
 
 export default lines;

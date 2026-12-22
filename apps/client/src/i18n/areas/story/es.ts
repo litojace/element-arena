@@ -1,6 +1,7 @@
 /** Spanish: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-es";
+import { storyC1SoFar } from "./c1-sofar";
 import { storyC1Why } from "./c1-why";
 import c2 from "./c2-es";
 import c3 from "./c3-es";
@@ -9,6 +10,7 @@ import type { story } from "./en";
 const lines: Lines<typeof story> = {
   ...c1,
   ...storyC1Why,
+  ...storyC1SoFar,
   ...c2,
   ...c3,
 

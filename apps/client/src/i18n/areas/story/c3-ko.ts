@@ -1,9 +1,10 @@
 /** Korean: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
-const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
+const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.title": "정원사",
   "story.ch3.teahouse.hintTitle": "힌트 하나",
   "story.ch3.workshop.backOnTitle": "다시 붙었다",
@@ -155,7 +156,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.ch3.yawn.tea": "차 다 됐어요, 손니—",
   "story.ch3.yawn.sentence":
     "북쪽 구름에서 하품이 밀려왔어요. 아무도 말을 못 끝냈어요.",
-  "story.ch3.yawn.next": "4장 · 꿈 먹는 맥은 무슨 꿈을 꿀까요 · 곧 공개",
   "story.keeper.hiding": "{title} · 숨는 중",
   "story.keeper.light.fetch": "꺼지기 전에 랜턴을 주워요!",
   "story.keeper.light.carry": "빛을 들고 찾아요. 그림자는 하나뿐이에요.",
@@ -184,6 +184,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.why.c3-t7": "Duskveil의 얼굴을 한 에코. 이쪽은 진짜 무서워요.",
   "story.why.c3-t8": "고양이 수십 마리. 그림자는 하나. 빛을 가져가요.",
   "story.encore.c3-t8": "Inkpurr의 공격이 60% 더 아파요.",
+  "story.sofar.c3.one":
+    "Inkpurr는 분신 속에 숨다가 자기를 잃어버렸어요. 우리가 찾아냈어요.",
+  "story.sofar.c3.two":
+    "더 잘 숨는 무언가가 있어요. 그리고 Mystowl은 뭔가 더 알고 있어요.",
 };
 
 export default lines;

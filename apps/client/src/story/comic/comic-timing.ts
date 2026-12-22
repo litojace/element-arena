@@ -7,6 +7,7 @@
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import { BACKDROPS } from "./backdrops";
+import { panelCaption } from "./comic-caption";
 import type {
   ActorLeg,
   CameraShot,
@@ -70,8 +71,8 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
   const ends = [panel.ms];
   for (const b of panel.bubbles ?? [])
     ends.push((b.at ?? 0) + readingMs(words(b.line)));
-  if (panel.caption)
-    ends.push((panel.captionAt ?? 0) + readingMs(words(panel.caption)));
+  const caption = panelCaption(panel, words);
+  if (caption) ends.push((panel.captionAt ?? 0) + readingMs(caption.text));
   for (const { line, at } of panel.captionThen ?? [])
     ends.push(at + readingMs(words(line)));
   return Math.max(...ends);
@@ -99,7 +100,8 @@ export function motionEnds(panel: ComicPanel) {
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
   for (const b of panel.bubbles ?? []) ends.push((b.until ?? b.at ?? 0) + 340);
-  if (panel.caption) ends.push((panel.captionAt ?? 0) + 300);
+  if (panel.caption || panel.nextChapter)
+    ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
 }
