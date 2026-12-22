@@ -118,14 +118,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             { at: 1300, cue: "bubble" },
           ],
           camera: {
-            from: { x: 0, y: 3, zoom: 1.12 },
-            to: { x: 0, y: 0, zoom: 1.03 },
+            from: { x: 0, y: 8, zoom: 1.24 },
+            to: { x: 0, y: 8, zoom: 1.16 },
             ms: 1500,
           },
           props: [
             {
               picture: "well-bubble",
-              spot: { x: 50, bottom: 3, height: 54 },
+              spot: { x: 50, bottom: 13, height: 47 },
               front: true,
               motion: { kind: "bob", at: 0 },
               words: {
@@ -143,14 +143,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "plod",
               pose: "idle",
               noShadow: true,
-              spot: { x: 27, bottom: 40, height: 32 },
+              spot: { x: 27, bottom: 41, height: 29 },
             },
             {
               who: "wombolder",
               pose: "idle",
               noShadow: true,
               moods: [{ at: 1600, mood: "focus" }],
-              spot: { x: 73, bottom: 32, height: 42 },
+              spot: { x: 73, bottom: 34, height: 38 },
             },
           ],
           bubbles: [

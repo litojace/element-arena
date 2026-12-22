@@ -269,8 +269,9 @@ export function tailToward(
     MAX_LEAN,
   );
   const reach = Math.hypot(dx, Math.max(dy, 0)) - TAIL_GAP;
+  // At the lean's limit it no longer aims at the head: never past its top.
   const length = clamp(
-    reach * Math.cos((lean * Math.PI) / 180),
+    Math.min(reach * Math.cos((lean * Math.PI) / 180), dy - TAIL_GAP / 2),
     TAIL_MIN,
     TAIL_MAX,
   );

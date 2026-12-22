@@ -51,7 +51,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             {
               of: "steam",
               x: 60,
-              bottom: 36,
+              bottom: 32,
               size: 13,
               at: 1500,
               ms: 1100,
@@ -61,7 +61,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             {
               of: "steam",
               x: 66,
-              bottom: 36,
+              bottom: 32,
               size: 13,
               at: 2300,
               ms: 1100,
@@ -75,7 +75,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               mood: "focus",
               light: 1,
-              spot: { x: 63, bottom: 9, height: 66 },
+              spot: { x: 63, bottom: 7, height: 61 },
             },
             {
               who: "wombolder",
@@ -98,8 +98,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
             {
               who: "cragmuff",
               line: "story.ch1.goAway.goAway",
-              left: 40,
-              right: 38,
+              left: 34,
+              right: 37,
               top: 10,
               at: 2200,
             },

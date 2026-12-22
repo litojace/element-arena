@@ -33,7 +33,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               mood: "happy",
               // Hard east, whatever it says; it twitches at 2 s.
               crest: { lean: 0.8, tugs: [2000, 2380] },
-              spot: { x: 50, bottom: 16, height: 54 },
+              spot: { x: 50, bottom: 14, height: 50 },
             },
             {
               who: "you",

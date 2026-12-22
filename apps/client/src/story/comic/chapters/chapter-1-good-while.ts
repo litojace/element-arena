@@ -52,7 +52,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "dizzy",
               light: 0.3,
-              spot: { x: 62, bottom: 12, height: 60 },
+              spot: { x: 62, bottom: 9, height: 55 },
             },
             {
               who: "wombolder",
@@ -100,7 +100,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.3,
-              spot: { x: 62, bottom: 12, height: 60 },
+              spot: { x: 62, bottom: 9, height: 55 },
             },
             {
               who: "wombolder",
@@ -200,7 +200,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.1,
-              spot: { x: 56, bottom: -6, height: 78 },
+              spot: { x: 56, bottom: -8, height: 74 },
             },
             {
               who: "wombolder",
@@ -215,8 +215,8 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
             {
               who: "cragmuff",
               line: "story.ch1.goodWhile.neverMe",
-              left: 20,
-              right: 42,
+              left: 12,
+              right: 41,
               top: 9,
               at: 500,
             },
