@@ -7,6 +7,7 @@ import { FINALE_BUMP } from "../../apps/client/src/story/comic/chapters/finale-b
 import { FINALE_OPENING } from "../../apps/client/src/story/comic/chapters/finale-opening";
 import { FINALE_REVEAL } from "../../apps/client/src/story/comic/chapters/finale-reveal";
 import { FINALE_SEED } from "../../apps/client/src/story/comic/chapters/finale-seed";
+import { FINALE_SHY } from "../../apps/client/src/story/comic/chapters/finale-shy";
 import { FINALE_TUNNEL } from "../../apps/client/src/story/comic/chapters/finale-tunnel";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 
@@ -15,5 +16,6 @@ export const FINALE_COMICS: readonly Comic[] = [
   FINALE_TUNNEL,
   FINALE_REVEAL,
   FINALE_SEED,
+  FINALE_SHY,
   FINALE_BUMP,
 ];

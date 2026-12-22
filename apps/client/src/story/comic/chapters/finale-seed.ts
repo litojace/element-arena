@@ -72,11 +72,12 @@ const flatOutOn = (on: PanelSpot): PanelSpot => ({
   height: on.height * 0.6,
 });
 /** At its own pace, and nobody helps. */
-const WALKS_IN = { from: 46, ms: 4000 };
-const RIDER_STOPS: PanelSpot = { x: 72, bottom: 8, height: 43 };
+const WALKS_IN = { from: 55, ms: 4000 };
+const RIDER_STOPS: PanelSpot = { x: 63, bottom: 8, height: 43 };
 
-/** The two of them by the watering can, the same way round as ever. */
-const SIDE_BY_SIDE = { terradon: 28, mossloth: 68 } as const;
+/** The two of them by the nest and the watering can, the same way round as
+ *  ever. (Nobody sits in the nest: it is the baby's.) */
+const SIDE_BY_SIDE = { terradon: 20, mossloth: 54 } as const;
 const seated = (
   who: keyof typeof SIDE_BY_SIDE,
   more: Partial<ComicActor> = {},
@@ -128,6 +129,7 @@ const FAR_HALF: readonly (readonly [CharacterId, number, number])[] = [
   ["tidefin", 37.5, 33],
   ["halcyra", 57, 35],
   ["shadopus", 62, 33],
+  ["pyranda", 67, 30],
 ];
 const farHalf = (): ComicActor[] =>
   FAR_HALF.map(([who, x, bottom]) => ({
@@ -307,16 +309,16 @@ export const FINALE_SEED: Comic = {
             {
               who: "mossloth",
               line: "story.finale.upAlready",
-              left: 58,
-              right: 3,
+              left: 52,
+              right: 9,
               top: 6,
               at: 4400,
             },
             {
               who: "mossloth",
               line: "story.finale.whatYear",
-              left: 58,
-              right: 3,
+              left: 52,
+              right: 9,
               top: 21,
               at: 5800,
             },
@@ -343,8 +345,8 @@ export const FINALE_SEED: Comic = {
           ms: 8600,
           lamp: { from: 1, to: 0.85, ...{ at: BACK_TO_NOW.at, ms: 1500 } },
           actors: [
-            longAgo("terradon", 62.5),
-            longAgo("mossloth", 90.5),
+            longAgo("terradon", 36.5),
+            longAgo("mossloth", 61),
             seated("terradon", {
               comes: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over },
             }),
@@ -364,8 +366,8 @@ export const FINALE_SEED: Comic = {
             {
               who: "mossloth",
               line: "story.finale.oneMoreNote",
-              left: 56,
-              right: 4,
+              left: 47,
+              right: 10,
               top: 6,
               at: 3600,
             },
@@ -398,16 +400,16 @@ export const FINALE_SEED: Comic = {
             {
               who: "mossloth",
               line: "story.finale.didFixIt",
-              left: 52,
-              right: 4,
+              left: 47,
+              right: 7,
               top: 8,
               at: 3200,
             },
             {
               who: "mossloth",
               line: "story.finale.thenISat",
-              left: 52,
-              right: 4,
+              left: 47,
+              right: 7,
               top: 23,
               at: 6000,
             },
@@ -467,7 +469,7 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               mood: "hurt",
               beats: [{ at: 700, pose: "basic" }],
-              spot: { x: 26, bottom: 10, height: 48 },
+              spot: { x: 20, bottom: 10, height: 48 },
             },
             seated("mossloth", { mood: "happy" }),
           ],
@@ -483,8 +485,8 @@ export const FINALE_SEED: Comic = {
             {
               who: "mossloth",
               line: "story.finale.veryPolite",
-              left: 58,
-              right: 4,
+              left: 46,
+              right: 6,
               top: 14,
               at: 3400,
             },
@@ -527,12 +529,14 @@ export const FINALE_SEED: Comic = {
               spot: { x: 50, bottom: 30, height: 36 },
             },
             {
-              who: "pyranda",
-              pose: "sit",
+              // It can't stand it.
+              who: "voltkit",
+              pose: "idle",
               facing: "right",
-              lean: 9,
+              lean: 10,
               leans: LEANS_IN,
-              spot: { x: 12, bottom: 10, height: 37 },
+              legs: [{ at: 5100, ms: 420, to: { up: 7 }, gait: "run" }],
+              spot: { x: 10, bottom: 6, height: 36 },
             },
             {
               who: "wombolder",
@@ -564,17 +568,7 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               lean: 7,
               leans: LEANS_IN,
-              spot: { x: 71, bottom: 5, height: 38 },
-            },
-            {
-              // It can't stand it.
-              who: "voltkit",
-              pose: "idle",
-              facing: "left",
-              lean: -10,
-              leans: LEANS_IN,
-              legs: [{ at: 5100, ms: 420, to: { up: 7 }, gait: "run" }],
-              spot: { x: 83.5, bottom: 7, height: 40 },
+              spot: { x: 66, bottom: 5, height: 38 },
             },
           ],
           sounds: names(),
@@ -582,9 +576,9 @@ export const FINALE_SEED: Comic = {
             {
               who: "voltkit",
               line: "story.finale.and",
-              left: 72,
-              right: 2,
-              top: 23,
+              left: 4,
+              right: 76,
+              top: 30,
               at: 5400,
               loud: true,
             },
@@ -626,7 +620,7 @@ export const FINALE_SEED: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 76, bottom: 9, height: 45 },
+              spot: { x: 63, bottom: 9, height: 45 },
             },
           ],
           bubbles: [
@@ -641,16 +635,16 @@ export const FINALE_SEED: Comic = {
             {
               who: "auralynx",
               line: "story.finale.wokeUp",
-              left: 54,
-              right: 3,
+              left: 47,
+              right: 9,
               top: 6,
               at: 2600,
             },
             {
               who: "auralynx",
               line: "story.finale.sangAlong",
-              left: 54,
-              right: 3,
+              left: 47,
+              right: 9,
               top: 28,
               at: 6200,
             },
@@ -677,14 +671,14 @@ export const FINALE_SEED: Comic = {
               who: "auralynx",
               pose: "idle",
               facing: "right",
-              spot: { x: 22, bottom: 10, height: 52 },
+              spot: { x: 18, bottom: 10, height: 52 },
             },
             {
               who: "fawnfare",
               pose: "idle",
               facing: "right",
               mood: "dizzy",
-              spot: { x: 56, bottom: 11, height: 36 },
+              spot: { x: 40, bottom: 11, height: 36 },
             },
             {
               who: "wombolder",
@@ -693,7 +687,7 @@ export const FINALE_SEED: Comic = {
               // Down, at the small one.
               lean: -5,
               leans: { at: 3200, ms: 600 },
-              spot: { x: 78, bottom: 8, height: 54 },
+              spot: { x: 64, bottom: 8, height: 54 },
             },
           ],
           bubbles: [
@@ -708,8 +702,8 @@ export const FINALE_SEED: Comic = {
             {
               who: "wombolder",
               line: "story.finale.justNew",
-              left: 55,
-              right: 4,
+              left: 52,
+              right: 7,
               top: 12,
               at: 4000,
             },

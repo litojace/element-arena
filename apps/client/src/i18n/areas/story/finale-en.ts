@@ -106,4 +106,11 @@ export const storyFinale = {
   "story.finale.sangAlong": "So it sang along.",
   "story.finale.oneNoteShort": "It isn't broken. It's one note short.",
   "story.finale.justNew": "So it isn't wrong. It's just new.",
+  "story.finale.scaredToSing":
+    "So how do you find your note if you're scared to sing?",
+  "story.finale.sameAsIDid":
+    "Same as I did. S-somebody bumps into you, and there it is.",
+  "story.finale.neverBumped": "It's never bumped into anybody.",
+  "story.finale.notToday": "Rule two: not today.",
+  "story.finale.noWords": "…",
 };

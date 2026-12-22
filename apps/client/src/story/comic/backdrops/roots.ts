@@ -19,11 +19,15 @@
  */
 import type { Backdrop } from "./backdrop";
 
-const hall = (across: number, carried?: true): Backdrop => ({
+const hall = (
+  across: number,
+  { carried, sevenLit }: { carried?: true; sevenLit?: true } = {},
+): Backdrop => ({
   layers: {
     mid: [
       { picture: "roots-hall", across },
       { picture: "roots-shade", across, lamplit: true },
+      ...(sevenLit ? [{ picture: "roots-seven-lights", across }] : []),
     ],
   },
   ground: "painted",
@@ -35,7 +39,9 @@ export const BACK_TO_NOW = { at: 6200, over: 1500 };
 
 export const ROOTS_BACKDROPS = {
   "root-cavern": hall(50),
-  "root-cavern-lamps": hall(50, true),
+  "root-cavern-lamps": hall(50, { carried: true }),
+  // The seven notes held on its floor (after the Octave).
+  "root-seven": hall(50, { sevenLit: true }),
   "root-west": hall(22),
   "root-east": hall(78),
   // A hundred years ago, then now, from the same spot (c8.seed, panel 11).

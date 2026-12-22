@@ -19,6 +19,7 @@ import {
   poseKey,
 } from "../../apps/client/src/story/comic/comic-actors";
 import { championRig } from "../../apps/client/src/story/comic/cast/champion";
+import { bareHeadedAssets } from "../../apps/client/src/story/comic/cast/bare-head";
 import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
 import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
 import { rigAssets } from "../../apps/client/src/animation/assets";
@@ -137,6 +138,23 @@ describe("Cragmuff in a comic", () => {
     const hit = cragmuffBody("basic", 0.46);
     expect(hit.head).toBeGreaterThan(0.5);
     expect(cragmuffBody("basic", 1).head).toBeCloseTo(0);
+  });
+});
+
+describe("a champion with nothing on its head", () => {
+  const drawing = (url: string) => atob(url.split(",")[1]);
+
+  it("leaves Sunbara's yuzu out of every view, and nothing else", () => {
+    const own = rigAssets("sunbara"),
+      bare = bareHeadedAssets("sunbara");
+    const changed = own.flatMap((a, i) =>
+      drawing(bare[i].url) === drawing(a.url) ? [] : [i],
+    );
+    expect(changed.map((i) => own[i].key).sort()).toEqual(
+      ["down", "left", "right", "up"].map((d) => `rig-sunbara-${d}-flame`),
+    );
+    for (const i of changed)
+      expect(drawing(bare[i].url)).toMatch(/^<svg\b[^>]*><\/svg>$/);
   });
 });
 

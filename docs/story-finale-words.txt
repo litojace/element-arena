@@ -1,0 +1,158 @@
+# The finale's words, one block a line, English only (the approved comics).
+# "== comic · page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== c8.opening · road
+= story.finale.sameRoad | caption
+en: Stonewool Vale. Same road. A lot more feet.
+= story.finale.sneaking | Cindrake
+en: EVERYBODY QUIET! WE'RE SNEAKING!
+= story.finale.quietest | Voltkit
+en: I'm the quietest one here! Ask anyone!
+== c8.opening · hello
+= +story.finale.saidHello | Wombolder
+en: Right here's where I said hello to you. With my whole face.
+== c8.opening · boulder
+= story.finale.roadAgain | Wombolder
+en: Terradon. You're on the road. Again.
+= story.finale.likeThisSpot | Terradon
+en: I like this spot. It's warm. It hums me to sleep.
+= story.finale.pointsDown | Pangrove
+en: My sprout's pointing down now.
+= story.finale.maybeMind | Pangrove
+en: I know I said don't mind it. …Maybe mind it.
+== c8.opening · echoes
+= +story.finale.hateNoise | Shadopus
+en: Echoes. They hate noise. We're eighteen people “sneaking”.
+= +story.finale.wasWhispering | Cindrake
+en: I WAS WHISPERING!
+== c8.tunnel · whispering
+= +story.finale.nowWhispering | Cindrake
+en: …Okay. NOW I'm whispering.
+== c8.tunnel · dig
+= quips.pangrove.seeMeDig | Pangrove
+en: Want to see me dig? I'm very good at it.
+= story.finale.meFirst | Cindrake
+en: Me first! Small, spicy, first!
+== c8.tunnel · old-ones
+= story.finale.whoAreThey | Cindrake
+en: Who are THEY? They've got moss on!
+= story.finale.oldOnes | Auralynx
+en: Old ones. Somebody tussled here, long before us.
+== c8.tunnel · guarding
+= +story.finale.guarding | Auralynx
+en: They're guarding something. They've forgotten what.
+= +story.finale.politely | Cindrake
+en: They're in the way. Politely.
+== c8.reveal · first-tussle
+= +story.finale.helpingUp | Cindrake
+en: Did you see that? They were helping each other up.
+= +story.finale.firstTussle | Auralynx
+en: That was a first tussle. You can always tell.
+== c8.reveal · come-out
+= story.finale.comeOutEcho | lettered sound
+en: …SCARED!\n…ared!\n…red!
+= story.finale.comeOut | Cindrake
+en: WRONG NOTE! COME OUT! WE'RE NOT SCARED!
+== c8.reveal · baby
+== c8.reveal · everybody
+= +story.finale.aBaby | Pyranda
+en: …It's a baby.
+= +story.finale.broughtEverybody | Cindrake
+en: …I brought everybody.
+== c8.reveal · scared-of-me
+= +story.finale.scaredOfMe | Duskveil
+en: …It's scared of me. I don't like it.
+== c8.reveal · wrong-note
+= +story.finale.thatsIt | Auralynx
+en: That's it. That's the wrong note. That's all it ever was.
+== c8.reveal · dont-snuff
+= +story.finale.lumiwickTold | Pyranda
+en: Lumiwick told me: don't let them snuff it. I didn't know what it meant.
+= +story.finale.nobodysSnuffing | Cindrake
+en: …Nobody's snuffing anything.
+== c8.reveal · mystowl
+= story.finale.breath | caption
+en: It thinks the world shakes because of it. So it holds its breath.
+= story.finale.didntSay | Mystowl
+en: I didn't say.
+= story.finale.wouldnt | Mystowl
+en: You wouldn't have listened.
+= story.finale.listening | Mystowl
+en: You're listening now.
+== c8.reveal · i-was-wrong
+= +story.finale.wereWrong | Wombolder
+en: …We were wrong. Loudly, too.
+= +story.finale.allOfUs | Tidefin
+en: All of us.
+= +story.finale.iWasWrong | the player's reply
+en: I was wrong.
+== c8.reveal · one-hoof
+== c8.reveal · this-side
+= +story.finale.halfRight | Tidefin
+en: Tidelotl said our tussles shake things loose. …It was half right.
+= +story.finale.everyEcho | Wombolder
+en: Every Echo we ever shook loose. They hear it too.
+= +story.finale.thisSide | Cindrake
+en: Nobody snuffs anybody. I've got this side.
+== c8.seed · sat-down
+= +story.finale.satDown | Voltkit
+en: …Mine sat down. Mine NEVER sits down.
+= +story.finale.notAngry | Auralynx
+en: They weren't angry. They wanted it to finish the song.
+== c8.seed · up-already
+= +story.finale.upAlready | Mossloth
+en: Oh. That. Is it up already?
+= +story.finale.whatYear | Mossloth
+en: What year is it?
+= +story.finale.youPlanted | Wombolder
+en: YOU planted it?!
+== c8.seed · day-we-met
+= +story.finale.dayWeMet | Terradon
+en: You planted it the day we met. The Hum had a wobble that day, too.
+= +story.finale.oneMoreNote | Mossloth
+en: It wanted one more note. So I planted one.
+== c8.seed · wobble-stopped
+= +story.finale.wobbleStopped | Terradon
+en: And the wobble stopped! I thought you'd fixed it.
+= +story.finale.didFixIt | Mossloth
+en: I did fix it. I just didn't say how long it takes.
+= +story.finale.thenISat | Mossloth
+en: I was going to water it. …Then I sat down.
+== c8.seed · ask-the-gardener
+= +story.finale.askGardener | Terradon
+en: I left myself a note: ask the gardener.
+= +story.finale.forgotWho | Terradon
+en: I forgot to write who.
+== c8.seed · very-polite
+= +story.finale.rightPastYou | Tidefin
+en: We asked every gardener in the world. We walked right PAST you!
+= +story.finale.veryPolite | Mossloth
+en: I know. You were very polite.
+== c8.seed · seven-names
+= story.note.do | lettered sound
+en: DO
+= story.note.re | lettered sound
+en: RE
+= story.note.mi | lettered sound
+en: MI
+= story.note.fa | lettered sound
+en: FA
+= story.note.sol | lettered sound
+en: SOL
+= story.note.la | lettered sound
+en: LA
+= story.note.ti | lettered sound
+en: TI
+= +story.finale.and | Voltkit
+en: AND?!
+== c8.seed · sang-along
+= +story.finale.wasTheBaby | Pyranda
+en: So it WAS the baby?
+= +story.finale.wokeUp | Auralynx
+en: It slept for a hundred years. This season it woke up, and heard a song.
+= +story.finale.sangAlong | Auralynx
+en: So it sang along.
+== c8.seed · just-new
+= +story.finale.oneNoteShort | Auralynx
+en: It isn't broken. It's one note short.
+= +story.finale.justNew | Wombolder
+en: So it isn't wrong. It's just new.
