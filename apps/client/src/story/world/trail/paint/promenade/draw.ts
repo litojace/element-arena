@@ -4,10 +4,11 @@
  * the road and the planters are the trail's (gate.ts, built.ts).
  */
 import {
-  ATRIUM,
-  atriumFront,
-} from "../../../../comic/scenery/paint/promenade-ends";
-import type { Ctx, RGB } from "../../../../comic/scenery/paint/brush";
+  css,
+  tone,
+  type Ctx,
+  type RGB,
+} from "../../../../comic/scenery/paint/brush";
 import { glasshouse } from "../../../../comic/scenery/paint/promenade-glass";
 import {
   ionicColumn,
@@ -17,7 +18,6 @@ import { PROM } from "../../../../comic/scenery/paint/promenade-palette";
 import {
   cypress,
   flowerHeap,
-  pottedPalm,
 } from "../../../../comic/scenery/paint/promenade-planting";
 import {
   crystalStatue,
@@ -31,11 +31,19 @@ import {
   NEAR,
   type View,
 } from "../../../../comic/scenery/paint/promenade-view";
+import {
+  gardenMirror,
+  topiary,
+} from "../../../../comic/scenery/paint/mirror-garden-parts";
 import { drawComic } from "../comic-prop";
 import type { Stand } from "../stand";
+import { lancersCourt } from "./court";
 import { westGate } from "./gate";
+import { hallFront } from "./hall";
+import { trailPalm } from "./palm";
 import {
   ART_BOXES,
+  COLONNADE,
   PROMENADE_SHAPES,
   type ArtKind,
   type PromenadeKind,
@@ -76,25 +84,38 @@ const house = (curtain: RGB, seed: number) => (c: Ctx, s: Stand) => {
   });
 };
 
-/** Three columns of the long colonnade, the beam and its glass over them. */
+/** A stretch of the long colonnade: columns, the beam and its gilt. */
 function colonnade(c: Ctx, s: Stand) {
-  const tall = 860;
-  for (const x of [-330, 0, 330]) {
+  const tall = 860,
+    { w } = ART_BOXES.colonnade;
+  const { columns, gap, r } = COLONNADE;
+  for (let i = 0; i < columns; i++) {
     c.save();
-    c.translate(x, 0);
-    ionicColumn(c, 1, clear, { h: tall, r: 62, side: 1, seed: s.seed + x });
+    c.translate((i - (columns - 1) / 2) * gap, 0);
+    ionicColumn(c, 1, clear, { h: tall, r, side: 1, seed: s.seed + i });
     c.restore();
   }
   marbleBlock(c, 1, clear, {
     x: 0,
     y: -tall,
-    w: 840,
+    w: w - 20,
     h: 92,
-    top: 26,
-    seed: s.seed + 1,
+    top: 0,
+    seed: s.seed + 9,
   });
-  c.fillStyle = "#d9ab4f";
-  c.fillRect(-420, -tall - 26, 840, 16);
+  c.fillStyle = css(tone(PROM.marbleShade, -0.08));
+  for (let x = -w / 2 + 26; x < w / 2 - 40; x += 46)
+    c.fillRect(x, -tall - 84, 24, 22);
+  c.fillStyle = css(PROM.gold);
+  c.fillRect(-w / 2 + 4, -tall - 112, w - 8, 20);
+  marbleBlock(c, 1, clear, {
+    x: 0,
+    y: -tall - 112,
+    w: w - 8,
+    h: 30,
+    top: 16,
+    seed: s.seed + 10,
+  });
 }
 
 /** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */
@@ -104,8 +125,7 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
   lilacGlasshouse: house(PROM.curtains[3], 3),
   giltLamp: (c, s) =>
     lampPost(c, 1, clear, { side: 1, on: true, seed: s.seed }),
-  palm: (c, s) =>
-    pottedPalm(c, 1, clear, { h: 560, side: 1, tan: true, seed: s.seed }),
+  palm: (c, s) => trailPalm(c, { side: s.flip ? -1 : 1, seed: s.seed }),
   cypress: (c, s) =>
     cypress(c, 1, clear, { h: 630, side: 1, tan: true, seed: s.seed }),
   sunStall: (c) => stall(c, 1),
@@ -118,6 +138,12 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, s: Stand) => void>> = {
     }),
   photoSpot: (c) => photoFrame(c, 1, clear),
   colonnade,
+  mirror: (c, s) =>
+    gardenMirror(c, 1, clear, { turn: s.flip ? -1 : 1, seed: s.seed }),
+  topiary: (c, s) =>
+    topiary(c, 1, clear, { shape: "balls", h: 400, side: 1, seed: s.seed }),
+  lancersCourt: (c) => lancersCourt(c),
+  sunAtrium: (c) => hallFront(c),
 };
 
 /** Lamps whose light reaches past the room comic-prop.ts leaves. */
@@ -162,7 +188,7 @@ function planter(c: Ctx, s: Stand) {
           top: 8,
           seed: s.seed,
         });
-        own.fillStyle = "#d9ab4f";
+        own.fillStyle = css(PROM.gold);
         own.fillRect(-124, -66, 248, 9);
       },
     },
@@ -172,34 +198,6 @@ function planter(c: Ctx, s: Stand) {
   );
 }
 
-/** The Atrium's front, from the lowest step to the ball on its dome. */
-function sunAtrium(c: Ctx, s: Stand) {
-  const foot = 66,
-    top = ATRIUM.h * 0.82 + 210 + 32;
-  drawComic(
-    c,
-    {
-      box: { x: -600, y: -top, w: 1200, h: top + foot },
-      paint: (own) => {
-        // On the trail its wings stand on the paving, as low as its steps.
-        for (const side of [-1, 1])
-          marbleBlock(own, 1, clear, {
-            x: side * (ATRIUM.w / 2 + 96),
-            y: foot - 4,
-            w: 236,
-            h: foot - 4,
-            top: 0,
-            seed: 91 + side,
-          });
-        atriumFront(own, 0, 0, 1, clear);
-      },
-    },
-    s,
-    PROMENADE_SHAPES.sunAtrium.w * s.k,
-    AIR,
-  );
-}
-
 export const PROMENADE_DRAW: Readonly<
   Record<PromenadeKind, (c: Ctx, s: Stand) => void>
-> = { ...BORROWED, westGate, planter, sunAtrium };
+> = { ...BORROWED, westGate, planter };

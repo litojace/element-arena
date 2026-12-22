@@ -9,21 +9,21 @@ import {
   css,
   grain,
   mix,
-  trace,
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
 import { PROM } from "../../../../comic/scenery/paint/promenade-palette";
 import { SHOWN_H, toUnits, type TrailFrame } from "../trail-frame";
 import { type TrailLand } from "../land";
-import { placeScenes, roadHalf, type Placement } from "../trail-placement";
-import { contactShadows, footShades, paintProps } from "../prop-paint";
+import { placeScenes, roadHalf } from "../trail-placement";
+import { paintProps } from "../prop-paint";
 import { terrace } from "../terrace";
 import { road } from "../trail-road";
 import { GATE } from "./gate";
-import { GLARE, INTO_THE_GLARE, type Hour, type Lit } from "./hour";
+import { PROMENADE_HOUR } from "./hour";
+import { doorLight, lampGlows, lampsOf, windowsOf } from "./light";
 import { pavingAt, RUNWAY } from "./road-look";
-import { footprintShades } from "./shades";
-import { ART_BOXES, PROMENADE_SHAPES } from "./shapes";
+import { promenadeShades } from "./shades";
+import { PROMENADE_SHAPES } from "./shapes";
 import { canal, hedge, kerb, lawn, townRow } from "./town";
 import { edgesAt, LEAN, middleAt } from "./way";
 
@@ -54,76 +54,10 @@ function paving(c: Ctx, frame: TrailFrame, from: number) {
   );
 }
 
-/** Shade falls west here: the light stands in the east. */
-const mirrored = (placements: readonly Placement[]) =>
-  placements.map((p) => ({ ...p, x: p.x - (p.box.x1 - p.box.x0) * 0.32 }));
-
-/** The light between the doors: down the steps, to the Keeper's stop. */
-function doorLight(c: Ctx, lair: Placement, stop: readonly [number, number]) {
-  const k = (PROMENADE_SHAPES.sunAtrium.w * lair.k) / 1200;
-  const y = lair.y - 66 * k,
-    top = y - 172 * k;
-  c.save();
-  c.globalCompositeOperation = "lighter";
-  // A blade that widens and fades toward us, its edges soft.
-  const layers = 9;
-  for (let i = 1; i <= layers; i++) {
-    const wide = i / layers;
-    const g = c.createLinearGradient(0, y, 0, stop[1] + 40);
-    g.addColorStop(0, css(PROM.goldLit, 0.15));
-    g.addColorStop(1, css(PROM.goldLit, 0));
-    trace(c, [
-      [lair.x - 26 * k * wide, y],
-      [lair.x + 26 * k * wide, y],
-      [stop[0] + 92 * wide, stop[1] + 40],
-      [stop[0] - 92 * wide, stop[1] + 40],
-    ]);
-    c.fillStyle = g;
-    c.fill();
-  }
-  blob(c, lair.x, top + 70 * k, 150 * k, 170 * k, PROM.goldLit, 0.5);
-  blob(c, lair.x, top + 80 * k, 40 * k, 150 * k, PROM.white, 0.9);
-  c.restore();
-}
-
-const lampsOf = (placements: readonly Placement[]): Lit[] =>
-  placements
-    .filter((p) => p.kind === "giltLamp")
-    .map((p) => {
-      const { h } = PROMENADE_SHAPES.giltLamp;
-      return {
-        x: p.x,
-        y: p.y - (506 / ART_BOXES.giltLamp.h) * h * p.k,
-        reach: 330,
-        power: 0.72,
-      };
-    });
-
-/** Somebody is home behind every shut curtain. */
-const windowsOf = (placements: readonly Placement[]): Lit[] =>
-  placements
-    .filter((p) => p.kind.endsWith("Glasshouse"))
-    .map((p) => ({
-      x: p.x + 16,
-      y: p.y - 34 * p.k,
-      reach: 118,
-      power: 0.8,
-    }));
-
-/** Each lamp's glow in the air round its globe. */
-function glows(c: Ctx, lamps: readonly Lit[], much: number) {
-  c.save();
-  c.globalCompositeOperation = "lighter";
-  for (const { x, y } of lamps) {
-    blob(c, x, y, 62, 62, PROM.duskSun, 0.34 * much);
-    blob(c, x, y, 20, 20, PROM.goldLit, 0.6 * much);
-  }
-  c.restore();
-}
-
-const promenade = (hour: Hour): TrailLand => ({
-  far: (c) => hour.sky(c),
+export const PROMENADE_LAND: TrailLand = {
+  far: (c) => PROMENADE_HOUR.sky(c),
   ground(c, frame) {
+    const hour = PROMENADE_HOUR;
     const { layout, w } = frame;
     const { bends } = layout;
     const { placements } = placeScenes(frame);
@@ -162,21 +96,13 @@ const promenade = (hour: Hour): TrailLand => ({
           seed: 872,
         },
       );
-    footprintShades(c, placements, hour.shade);
-    contactShadows(c, mirrored(placements), hour.shade);
-    footShades(c, placements, hour.shade);
+    promenadeShades(c, placements, last[0], hour.shade);
     paintProps(c, placements);
     const lamps = lampsOf(placements);
-    hour.relight?.(c, w, last[0], [...lamps, ...windowsOf(placements)]);
-    glows(c, lamps, hour.relight ? 1 : 0.5);
+    hour.relight(c, w, [...lamps, ...windowsOf(placements)]);
+    lampGlows(c, lamps);
     if (lair) doorLight(c, lair, last);
     // The cut's edge at the picture's foot stays clean.
     c.clearRect(0, SHOWN_H + 8, w, 20);
   },
-});
-
-export const PROMENADE_BY_HOUR = {
-  glare: promenade(GLARE),
-  into: promenade(INTO_THE_GLARE),
 };
-export const PROMENADE_LAND = PROMENADE_BY_HOUR.glare;

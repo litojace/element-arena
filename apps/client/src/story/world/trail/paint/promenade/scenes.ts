@@ -30,21 +30,24 @@ export const PROMENADE_SCENES = {
     turned(far("butterGlasshouse", 214, 30)),
     near("planter", -160, 14),
   ],
+  // Gilt mirrors on posts among clipped trees.
   mirrorGarden: [
-    far("cypress", -143, 20, 1, "trees"),
-    far("cypress", -170, 26, 1.1, "trees"),
-    far("crystalBird", 160, 8),
+    far("mirror", -164, 12),
+    far("topiary", 150, 12, 1, "mirrors"),
+    turned(far("mirror", 182, 20, 1, "mirrors")),
+    near("planter", -160, 14),
   ],
-  // Everyone here walks to be seen: fountains, crystal, the photo spot.
+  // Everyone here walks to be seen: the photo spot, a fountain.
   runway: [
-    far("fountain", -182, 12),
-    far("photoSpot", 182, 10),
+    far("photoSpot", -181, 10),
+    far("fountain", 181, 12),
     near("planter", 160, 14),
   ],
-  lancersCourt: [far("palm", -176, 20), far("crystalBird", 160, 8)],
+  // The marble floor under the lawn, a lance at each corner of its rail.
+  lancersCourt: [far("lancersCourt", -181, 12), near("planter", -160, 14)],
   // The long way to the doors.
   longColonnade: [
-    far("colonnade", -184, 14),
+    far("colonnade", -251, 14),
     far("giltLamp", 144, 6),
     near("planter", 160, 14),
   ],
@@ -58,7 +61,8 @@ export const PROMENADE_SCENES = {
     far("sunAtrium", 0, 34),
     near("planter", -176, 18),
     near("planter", 176, 18),
-    far("palm", 352, 14),
-    far("giltLamp", 420, 6),
+    turned(far("crystalBird", 318, 12)),
+    turned(far("palm", 408, 20)),
+    far("giltLamp", 470, 6),
   ],
 } satisfies Record<string, readonly SceneItem[]>;

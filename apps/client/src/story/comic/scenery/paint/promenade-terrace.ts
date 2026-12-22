@@ -32,15 +32,26 @@ import { LAMP_GLOBE, TAU, lampGlobe, lampPost } from "./promenade-props";
 const plain = (col: RGB) => col;
 
 /** A summit: where it stands, how high over the range's foot, how wide. */
-type Summit = readonly [x: number, high: number, wide: number];
+export type Summit = readonly [x: number, high: number, wide: number];
+/** Night air: a peak's foot sinks into it. */
+const nightAir = (col: RGB, height: number) =>
+  mix(col, PROM.nightLow, clamp01(0.62 - height) * 0.9);
 /**
  * A range of dark peaks: sharp summits, one flank each to the starlight,
  * a little snow caught in the high gullies, mist at their feet.
  */
 export function peaks(
   c: Ctx,
-  o: { base: number; range: readonly Summit[]; seed: number; col: RGB },
+  o: {
+    base: number;
+    range: readonly Summit[];
+    seed: number;
+    col: RGB;
+    /** What the air makes of a color, `height` (0 foot, 1 summit) up. */
+    air?: (col: RGB, height: number, x: number) => RGB;
+  },
 ) {
+  const air = o.air ?? nightAir;
   const { base, range, seed, col } = o;
   const tall = Math.max(...range.map(([, high]) => high)) + 30;
   const crag = (x: number) =>
@@ -73,7 +84,7 @@ export function peaks(
     const line = 0.42 + (fbm(x / 17, 9, seed + 7, 2) - 0.5) * 0.36;
     const kept = snow * clamp01((height - line) * 5);
     shown = mix(shown, mix(PROM.white, col, lit ? 0.38 : 0.68), kept * 0.75);
-    shown = mix(shown, PROM.nightLow, clamp01(0.62 - height) * 0.9);
+    shown = air(shown, height, x);
     return [...shown, 255 * clamp01(deep / 1.6)] as [
       number,
       number,

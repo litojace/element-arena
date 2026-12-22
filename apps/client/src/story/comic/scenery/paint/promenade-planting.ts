@@ -110,6 +110,40 @@ function frond(
   inkAt(c, s, 1.8, 0.6);
 }
 
+/** A palm's marble tub, `tub` high and `wide` across its half. */
+export function palmTub(
+  c: Ctx,
+  s: number,
+  haze: Haze,
+  o: { tub: number; wide: number; side: number; seed: number },
+) {
+  const { tub, wide, side, seed } = o;
+  // The tub, its gilt rim, dark soil within.
+  turned(c, s, {
+    side,
+    haze,
+    seed: seed + 4,
+    y0: 0,
+    y1: -tub,
+    half: (t) => wide * (0.62 + t * 0.34 - (t > 0.86 ? 0 : 0.04)),
+  });
+  turned(c, s, {
+    side,
+    haze,
+    seed: seed + 5,
+    y0: -tub * 0.84,
+    y1: -tub,
+    half: () => wide * 1.02,
+    base: PROM.gold,
+    line: 1.8,
+  });
+  c.beginPath();
+  c.ellipse(0, -tub, wide * 0.94, wide * 0.13, 0, 0, Math.PI * 2);
+  c.fillStyle = css(haze(PROM.soil));
+  c.fill();
+  inkAt(c, s, 1.6);
+}
+
 /** A palm in its marble tub at the context's origin. */
 export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
   const { h, side, tan, seed } = p;
@@ -182,30 +216,7 @@ export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
   c.arc(cx, cy + h * 0.012, h * 0.022, 0, Math.PI * 2);
   c.fillStyle = css(haze(PROM.barkDeep));
   c.fill();
-  // The tub, its gilt rim, dark soil within.
-  turned(c, s, {
-    side,
-    haze,
-    seed: seed + 4,
-    y0: 0,
-    y1: -tub,
-    half: (t) => wide * (0.62 + t * 0.34 - (t > 0.86 ? 0 : 0.04)),
-  });
-  turned(c, s, {
-    side,
-    haze,
-    seed: seed + 5,
-    y0: -tub * 0.84,
-    y1: -tub,
-    half: () => wide * 1.02,
-    base: PROM.gold,
-    line: 1.8,
-  });
-  c.beginPath();
-  c.ellipse(0, -tub, wide * 0.94, wide * 0.13, 0, 0, Math.PI * 2);
-  c.fillStyle = css(haze(PROM.soil));
-  c.fill();
-  inkAt(c, s, 1.6);
+  palmTub(c, s, haze, { tub, wide, side, seed });
 }
 
 /**

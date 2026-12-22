@@ -19,8 +19,11 @@ import {
   type Ctx,
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
-import { brass } from "../../../../comic/scenery/paint/brass";
-import { marbleAt } from "../../../../comic/scenery/paint/promenade-marble";
+import { brass, sunRelief } from "../../../../comic/scenery/paint/brass";
+import {
+  marbleAt,
+  marbleBlock,
+} from "../../../../comic/scenery/paint/promenade-marble";
 import { PROM } from "../../../../comic/scenery/paint/promenade-palette";
 import type { Stand } from "../stand";
 import { LEAN } from "./way";
@@ -34,8 +37,8 @@ const THICK = 28,
   OPEN = 96;
 const DEEP = PIER * 2 + OPEN;
 /** Where the arch springs, how high it rises, and the whole gate's top. */
-const SPRING = 118,
-  RISE = 60,
+const SPRING = 100,
+  RISE = 50,
   TOP = 208;
 
 /** One stone face: marble in courses, `light` more or less of it. */
@@ -122,6 +125,16 @@ function band(
     [at(-out, v, h), at(u, v, h), at(u, v, h + tall), at(-out, v, h + tall)],
     -0.45,
   );
+}
+
+/** The hall's own sun over the arch, laid on the leaning east face. */
+function carvedSun(c: Ctx) {
+  c.save();
+  // The face's own axes: across it is v, up is up.
+  c.transform(LEAN, -1, 0, 1, THICK - GATE.w / 2, 0);
+  const o = { x: PIER + OPEN / 2, y: -(SPRING + RISE + 14), r: 37 };
+  sunRelief(c, 1, (col) => col, { ...o, shade: 2 });
+  c.restore();
 }
 
 /** How high the coping's ridge stands over its eaves. */
@@ -241,6 +254,7 @@ export function westGate(c: Ctx, s: Stand) {
     c.fill();
     ink(c, 1.2, 0.6);
   }
+  carvedSun(c);
   // The near pier's front, turned from the light.
   face(
     c,
@@ -252,17 +266,19 @@ export function westGate(c: Ctx, s: Stand) {
   trace(c, [
     at(8, 0, 34),
     at(THICK - 8, 0, 34),
-    at(THICK - 8, 0, 176),
-    at(8, 0, 176),
+    at(THICK - 8, 0, 166),
+    at(8, 0, 166),
   ]);
   c.fillStyle = css(PROM.marbleShade, 0.4);
   c.fill();
   ink(c, 1.2, 0.5);
   c.beginPath();
-  c.moveTo(...at(THICK - 8, 0, 176));
-  c.lineTo(...at(8, 0, 176));
+  c.moveTo(...at(THICK - 8, 0, 166));
+  c.lineTo(...at(8, 0, 166));
   c.lineTo(...at(8, 0, 34));
   ink(c, 1.8, 0.45);
+  const [px, py] = at(THICK / 2, 0, 178);
+  sunRelief(c, 1, (col) => tone(col, -0.12), { x: px, y: py, r: 11 });
   band(c, at, {
     h: SPRING - 3,
     tall: 6,
@@ -305,15 +321,24 @@ export function westGate(c: Ctx, s: Stand) {
   // The cornice, and the coping's bright top.
   band(c, at, { h: TOP, tall: 7, out: 4, runs: [[-4, DEEP + 4]] });
   coping(c, at);
-  // A gilt ball on each near and far corner.
-  for (const v of [DEEP - 8, 8]) {
-    const [x, y] = at(THICK / 2, v, TOP + 7 + RIDGE);
-    const g = c.createRadialGradient(x + 2.5, y - 11, 0.5, x, y - 8, 9);
+  // A gilt ball at each end of the ridge, on its own small block.
+  for (const v of [DEEP, 0]) {
+    const [x, y] = at(THICK / 2, v, TOP + 7 + RIDGE - 2);
+    marbleBlock(c, 1, (col) => col, {
+      x,
+      y,
+      w: 11,
+      h: 5,
+      top: 0,
+      seed: 75,
+    });
+    const cy = y - 12;
+    const g = c.createRadialGradient(x + 2.5, cy - 3, 0.5, x, cy, 9);
     g.addColorStop(0, css(mix(PROM.goldLit, PROM.white, 0.5)));
     g.addColorStop(0.5, css(PROM.gold));
     g.addColorStop(1, css(PROM.goldShade));
     c.beginPath();
-    c.arc(x, y - 8, 8, 0, Math.PI * 2);
+    c.arc(x, cy, 8, 0, Math.PI * 2);
     c.fillStyle = g;
     c.fill();
     ink(c, 1.5, 0.75);
