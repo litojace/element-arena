@@ -177,6 +177,56 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
+## 3b. Version 1.1 (DRAFT, not submitted)
+
+**OWNER: approve both texts before anyone pastes them.** Drafted 21 Dec 2026
+from what changed for iPhone and iPad players between 1.0's build
+(`1957671`) and `main` at `3637f73`. If more reaches `main` before the 1.1
+build, check this section again against that build's commit. The rest of the
+version page (promotional text, description, keywords, URLs) stays as in
+section 3.
+
+### What's New, 1.1
+
+```whatsnew
+The Plaza got a glow-up! The meadow, the trees, the square and the dock all have a fresh coat of paint. Come take a photo.
+
+Also new:
+- Smoother hits: when you take a hit in a match, your fighter slides back instead of jumping.
+- Easy to spot: everything you can use in the Plaza, from fishing to the Photo Spot, now has a bright blue button.
+- Bigger fighters: on larger iPhones, the Fighters screen gives your main a lot more room.
+- A new look for the Spire's icon, and bigger icons on the PLAY screen.
+- On Low graphics, the Plaza moves more smoothly and menus have less work to do.
+
+See you on the court!
+```
+
+Where each line comes from, checked in the code at `3637f73`:
+
+| Line           | Change                                                                                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plaza repaint  | #1525: `plaza/plaza-painted.ts` loads the painted pictures                                                                                                          |
+| Smoother hits  | #1534: `battle/knockback-shove.ts`, eased over 100 ms; plain knockback on your own fighter in matches (pulls, combos and raids are drawn as before)                 |
+| Blue buttons   | #1509: `--pz-act` in `themes/poster/plaza-album.css`                                                                                                                |
+| Bigger fighter | #1524: `themes/poster/roster-stage.css`, phones only; 932 × 430 (Pro Max) goes from 192 to 276 px wide, while 667 × 375 and 852 × 393 with the island barely change |
+| Spire and PLAY | #1510: `menu-icons.ts`, `themes/poster/play-modes.css`                                                                                                              |
+| Low graphics   | Plaza: `plaza/plaza-low-pace.ts` (the 30 frames a second cap is gone); menus: #1521 `ui/hub-panel.ts`, #1535 the portraits                                          |
+
+Left out on purpose: what only Android or Chrome gets (#1512, #1523, the
+still-fighter pictures of #1527, off on iPhone and iPad), the pacing for
+screens near 90 Hz (#1518: no iPhone has one), measurements, and work that
+is switched off in the app.
+
+### Notes for the reviewer, 1.1
+
+Paste above the notes in section 6, which still hold.
+
+```notes
+What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. Accounts, chat, moderation and the in-app purchase work as in version 1.0, and the app collects the same types of data.
+
+To see the Plaza: in the Lobby, tap PLAZA at the top.
+```
+
 ## 4. Age rating
 
 Apple's questionnaire (the version with 4+, 9+, 13+, 16+ and 18+), answered
