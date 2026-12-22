@@ -1,0 +1,12 @@
+T4 all x0.7                        seed 9000 c1-t4 encore (teams) as human · wins 40/72 (56%) · win time 31 s · stars 56% / 18% / 39% · foes after an ally 5% of the time (ally:player 0.06), damage ally:player 0.60 
+T4 all x0.7                        seed 70000 c1-t4 encore (teams) as human · wins 40/72 (56%) · win time 32 s · stars 56% / 21% / 39% · foes after an ally 6% of the time (ally:player 0.07), damage ally:player 0.69 
+T4 skirmisher normal, all x0.9     seed 9000 c1-t4 encore (teams) as human · wins 42/72 (58%) · win time 34 s · stars 58% / 35% / 29% · foes after an ally 5% of the time (ally:player 0.05), damage ally:player 0.53 
+T4 skirmisher normal, all x0.9     seed 70000 c1-t4 encore (teams) as human · wins 44/72 (61%) · win time 36 s · stars 61% / 24% / 42% · foes after an ally 5% of the time (ally:player 0.05), damage ally:player 0.54 
+T5 all x0.7                        seed 9000 c1-t5 encore (teams) as human · wins 50/72 (69%) · win time 27 s · stars 69% / 68% / 3% · foes after an ally 3% of the time (ally:player 0.03), damage ally:player 0.36 
+T5 all x0.7                        seed 70000 c1-t5 encore (teams) as human · wins 55/72 (76%) · win time 28 s · stars 76% / 74% / 4% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.40 
+T5 all x0.75                       seed 9000 c1-t5 encore (teams) as human · wins 45/72 (63%) · win time 29 s · stars 63% / 60% / 3% · foes after an ally 3% of the time (ally:player 0.04), damage ally:player 0.36 
+T5 all x0.75                       seed 70000 c1-t5 encore (teams) as human · wins 48/72 (67%) · win time 32 s · stars 67% / 67% / 6% · foes after an ally 3% of the time (ally:player 0.04), damage ally:player 0.40 
+T8 as it is (x1)                   seed 70000 c1-t8 encore (keeper) as human · wins 41/72 (57%) · win time 134 s · stars 57% / 6% / 8% 
+T8 as it is (x1)                   seed 110000 c1-t8 encore (keeper) as human · wins 42/72 (58%) · win time 121 s · stars 58% / 15% / 11% 
+T8 x0.95                           seed 110000 c1-t8 encore (keeper) as human · wins 48/72 (67%) · win time 123 s · stars 67% / 8% / 13% 
+T8 x0.9                            seed 110000 c1-t8 encore (keeper) as human · wins 41/72 (57%) · win time 115 s · stars 57% / 8% / 4% 
