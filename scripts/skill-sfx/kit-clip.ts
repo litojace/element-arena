@@ -10,23 +10,16 @@
  * WHOLE=1 (a match): the whole film once, with the new sounds.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { drawCaptions } from "./captions";
 import type { FilmedSkill } from "./kit-dump";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const FONT = join(
-  ROOT,
-  "apps/client/public/assets/fonts/anton-latin-400-normal.woff2",
-);
-/** Poster's cream and gold on its ink (docs/ui-themes.md). */
-const INK = "0x0d0b0a",
-  CREAM = "0xf6ead0",
-  GOLD = "0xffc629";
+/** Poster's cream and gold (docs/ui-themes.md). */
 const VERSIONS = [
-  { file: "today.wav", label: "TODAY", colour: CREAM },
-  { file: "new.wav", label: "NEW", colour: GOLD },
+  { file: "today.wav", label: "TODAY", colour: "#f6ead0" },
+  { file: "new.wav", label: "NEW", colour: "#ffc629" },
 ];
 
 const [dumpFile, film, sounds, out] = process.argv.slice(2);
@@ -42,9 +35,21 @@ const ENCODE = [
   ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21"],
   ...["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
 ];
-/** A line of words on its own ink block. */
-const words = (text: string, y: number, size: number, colour: string) =>
-  `drawtext=fontfile=${FONT}:text='${text.replace(/'/g, "\u2019")}':fontsize=${size}:fontcolor=${colour}:x=56:y=${y}:box=1:boxcolor=${INK}:boxborderw=14|22`;
+/** The film's size in pixels. */
+const filmSize = () => {
+  const [width, height] = execFileSync(
+    "ffprobe",
+    [
+      ...["-v", "error", "-select_streams", "v:0"],
+      ...["-show_entries", "stream=width,height", "-of", "csv=p=0", film],
+    ],
+    { encoding: "utf8" },
+  )
+    .trim()
+    .split(",")
+    .map(Number);
+  return { width, height };
+};
 
 if (process.env.WHOLE)
   ffmpeg([
@@ -55,23 +60,34 @@ else {
   const skills: FilmedSkill[] = JSON.parse(
     readFileSync(dumpFile, "utf8"),
   ).skills;
-  const chains: string[] = [],
-    joins: string[] = [];
-  for (const { name, from, to } of skills)
-    VERSIONS.forEach(({ label, colour }, v) => {
-      const i = joins.length;
-      chains.push(
-        `[0:v]trim=${from}:${to},setpts=PTS-STARTPTS,${words(name.toUpperCase(), 700, 64, CREAM)},${words(label, 800, 40, colour)}[v${i}]`,
-        `[${v + 1}:a]atrim=${from}:${to},asetpts=PTS-STARTPTS[a${i}]`,
-      );
-      joins.push(`[v${i}][a${i}]`);
-    });
-  ffmpeg([
-    ...["-i", film],
-    ...VERSIONS.flatMap(({ file }) => ["-i", join(sounds, file)]),
-    "-filter_complex",
-    `${chains.join(";")};${joins.join("")}concat=n=${joins.length}:v=1:a=1[v][a]`,
-    ...["-map", "[v]", "-map", "[a]", ...ENCODE, out],
-  ]);
+  const parts = skills.flatMap((skill) =>
+    VERSIONS.map((version, v) => ({ ...skill, ...version, sound: v + 1 })),
+  );
+  const folder = mkdtempSync(join(tmpdir(), "kit-clip-"));
+  try {
+    const captions = await drawCaptions(
+      parts.map(({ name, label, colour }) => ({ title: name, label, colour })),
+      filmSize(),
+      folder,
+    );
+    const firstCaption = 1 + VERSIONS.length;
+    const chains = parts.map(
+      ({ from, to, sound }, i) =>
+        `[0:v]trim=${from}:${to},setpts=PTS-STARTPTS[f${i}];` +
+        `[f${i}][${firstCaption + i}:v]overlay[v${i}];` +
+        `[${sound}:a]atrim=${from}:${to},asetpts=PTS-STARTPTS[a${i}]`,
+    );
+    const joins = parts.map((_, i) => `[v${i}][a${i}]`).join("");
+    ffmpeg([
+      ...["-i", film],
+      ...VERSIONS.flatMap(({ file }) => ["-i", join(sounds, file)]),
+      ...captions.flatMap((path) => ["-i", path]),
+      "-filter_complex",
+      `${chains.join(";")};${joins}concat=n=${parts.length}:v=1:a=1[v][a]`,
+      ...["-map", "[v]", "-map", "[a]", ...ENCODE, out],
+    ]);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 }
 console.log(out);
