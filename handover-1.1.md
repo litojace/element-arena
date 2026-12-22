@@ -1,13 +1,15 @@
 # Bàn giao 1.1 cho owner
 
-Commit để build: đầu nhánh `release/ios-1.1` (LEAD điền mã: ________). Commit đó phải có #1572, nếu không 1.1 sẽ không hiện thẻ Founder.
+Commit để build: nhánh `release/ios-1.1`, commit `cc2e1676` (main `f200e279` cộng #1572).
+
+Chỉ bấm build khi LEAD báo bản kiểm tra đầy đủ của commit này đã xanh (run 51086474390).
 
 ## A. Build
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
-3. Mở build vừa chạy, so mã commit với mã ở trên. Khác thì dừng, báo LEAD.
+3. Mở build vừa chạy, mã commit phải bắt đầu bằng `cc2e1676`. Khác thì dừng, báo LEAD.
 4. Chờ **Archive** xanh (Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
 5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPhone và iPad.
 6. Thử phần "Thử trước" ở dưới. Có gì sai thì dừng, báo LEAD.
@@ -37,7 +39,9 @@ Commit để build: đầu nhánh `release/ios-1.1` (LEAD điền mã: ________)
 
 ## D. Bật gói, thử, rồi gửi ngay trong giờ đó
 
-17. Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu, chờ deploy xong. Người chơi bản 1.0 không thấy thẻ nào.
+17. **Trước khi bật gói:** #1572 phải đã vào main và server đã deploy xong (LEAD xác nhận). Chưa thì đừng bật: người chơi bản 1.0 sẽ thấy nút chết "Price unavailable".
+
+    Rồi mới vào Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu, chờ deploy xong. Người chơi bản 1.0 không thấy thẻ nào.
 18. Thử phần "Thử Founder" ở dưới.
 19. Không có giá, hoặc mua thử hỏng: KHÔNG gửi, đặt lại `FOUNDER_PACK_ENABLED` = `off`, báo LEAD.
 20. Đạt hết: vào lại bản nháp → **Submit for Review**. Trạng thái chuyển sang **Waiting for Review**. Giữ gói bật suốt lúc Apple duyệt.
