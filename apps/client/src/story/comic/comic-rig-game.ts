@@ -11,7 +11,6 @@
  */
 import type PhaserLib from "phaser";
 import { loadPhaser } from "../../phaser-runtime";
-import { rigAssets } from "../../animation/assets";
 import {
   loadRigTextures,
   setRigTextureScale,
@@ -37,7 +36,7 @@ import {
   type PoseOrder,
 } from "./comic-actors";
 import { GUESTS, isGuest } from "./cast";
-import { championRig } from "./cast/champion";
+import { championAssets, championRig } from "./cast/champion";
 import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
@@ -46,7 +45,7 @@ import { WholeFigure } from "./whole-figure";
 import { actorFrame, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 
-/** An actor of the playing panel, with its pose's still picture box. */
+/** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
   actor: ComicActor;
   order: PoseOrder;
@@ -136,7 +135,7 @@ export class ComicRigGame {
         setRigTextureScale(this, zoom);
         pixels = keepRigPartsAsPixels(this);
         for (const o of unique)
-          if (!isGuest(o.who)) loadRigTextures(this, rigAssets(o.who, o.skin));
+          if (!isGuest(o.who)) loadRigTextures(this, championAssets(o.who, o));
       }
       create() {
         ready(this);
@@ -188,7 +187,7 @@ export class ComicRigGame {
   private rig(order: PoseOrder, index: number): ComicRig {
     const maker = isGuest(order.who)
       ? this.makers.get(order.who)
-      : championRig(order.who, order.skin, this);
+      : championRig(order.who, order, this);
     if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
     const thing = order.has && this.things.get(order.has.picture);
     const whole = thing ? withThing(maker, order.has!, thing) : maker;
@@ -307,8 +306,8 @@ export class ComicRigGame {
   }
 
   /** How tall a figure stands in the playing panel, CSS px a rig unit. */
-  private scaleOf({ painted: { box }, actor }: LiveActor, height: number) {
-    return ((actor.spot.height / 100) * height) / (box.bottom - box.top);
+  private scaleOf({ painted: { figure }, actor }: LiveActor, height: number) {
+    return ((actor.spot.height / 100) * height) / (figure.bottom - figure.top);
   }
 
   /** Each part of the cast's art from as many pixels as it fills, once. */
@@ -334,16 +333,18 @@ export class ComicRigGame {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);
       c.last = ms;
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
-      const { box } = c.painted;
+      const { figure } = c.painted;
       const { spot } = c.actor;
-      const figure = (spot.height / 100) * p.height;
+      const tall = (spot.height / 100) * p.height;
       const scale = this.scaleOf(c, p.height);
       const x =
         (spot.x / 100) * p.width -
-        (scale * (box.left + box.right)) / 2 +
+        (scale * (figure.left + figure.right)) / 2 +
         f.dx * p.width;
       const y =
-        p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
+        p.height * (1 - spot.bottom / 100) -
+        scale * figure.bottom +
+        f.dy * tall;
       c.rig.render(
         {
           order:

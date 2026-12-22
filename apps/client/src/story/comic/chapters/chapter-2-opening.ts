@@ -164,7 +164,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: -2, y: 0, zoom: 1.1 },
+          to: { x: -2, y: 0, zoom: 1.08 },
           ms: 1900,
         },
         shake: { at: 620, strength: "light" },

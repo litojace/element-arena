@@ -57,6 +57,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
       ...a.turns.map((turn) => turn.facing),
     ],
     shell: a.shell ?? false,
+    emptyHands: a.emptyHands,
     light: a.light,
     has: a.has,
     crest: a.crest?.lean,
@@ -115,7 +116,7 @@ export class ComicStage {
 
   /** An actor's still picture, if it painted. */
   still(a: ComicActor) {
-    return this.stills.get(poseKey(orderFor(a, this.you)))?.canvas;
+    return this.stills.get(poseKey(orderFor(a, this.you)));
   }
 
   /**

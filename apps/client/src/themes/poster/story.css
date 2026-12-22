@@ -250,15 +250,6 @@
   background: color-mix(in oklab, var(--el) 70%, var(--ink));
   border-top: 3px solid var(--ink);
 }
-:root[data-ui="poster"] .story-comic .sc-hole {
-  position: absolute;
-  bottom: 9%;
-  aspect-ratio: 4 / 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--el) 30%, var(--ink));
-  border: 3px solid var(--ink);
-}
 /* Painted figures and props: centred on their x, standing on their foot. */
 :root[data-ui="poster"] .story-comic :is(.sc-actor, .sc-prop) {
   position: absolute;
@@ -287,6 +278,12 @@
 :root[data-ui="poster"] .story-comic .sc-sound.is-soft {
   font-size: clamp(16px, 2.4vw, 22px);
   -webkit-text-stroke-width: 5px;
+}
+
+/* On black its ink edge can't be seen, and the shadow past it read as a
+   stray stroke: the words alone. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-black .sc-sound {
+  filter: none;
 }
 
 /* ── bubbles: cream, ink words, the speaker's name in its element ── */

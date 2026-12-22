@@ -18,7 +18,8 @@ import { alphaAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
-import { el, placed } from "./panel-nodes";
+import type { PaintedPose } from "./comic-actors";
+import { el, placedFigure } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
@@ -30,7 +31,7 @@ import type {
 /** What a panel needs from the opened comic: each actor's painted pose. */
 export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
-  pose(actor: ComicActor): HTMLCanvasElement | undefined;
+  pose(actor: ComicActor): PaintedPose | undefined;
   /**
    * A prop's picture painted in the scenery's look, or undefined: a rock
    * is the art kit's sprite instead, any other thing is left out.
@@ -59,7 +60,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     shade.style.opacity = String(alphaAt(a, Infinity));
   }
   if (painted) {
-    const figure = placed(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
     figure.style.opacity = String(alphaAt(a, Infinity));
@@ -182,13 +183,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const layers = layersOf(panel.backdrop);
   for (const name of layers) if (name !== "near") shot.append(layer(name));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
-  if (panel.hole)
-    shot.append(
-      el("span", "sc-hole", {
-        left: `${panel.hole.x}%`,
-        width: `${panel.hole.width}%`,
-      }),
-    );
   const props = panel.props ?? [];
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));

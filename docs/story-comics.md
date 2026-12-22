@@ -92,9 +92,29 @@ lettering and motion gone, cooler and a little darker, fading in.
 
 Recordings are CC0, as close to life as can be found, each with its page,
 author and licence in the credits. Use a cue another chapter already has
-before adding one: `VALE_CUES` (hum, sour note, breeze, snore, burst, dirt)
-and `CHAPTER_1_CUES` (rumble, a hum in tune, whistle, crystals, snort, stone
-settling, pebbles, bonk, a bell's C, water, a bubble).
+before adding one: `NOTE_CUES` (the hidden "mm~" and a Keeper's clean note,
+which every chapter plays), `VALE_CUES` (hum, sour note, breeze, snore,
+burst, dirt) and `CHAPTER_1_CUES` (rumble, whistle, crystals, snort, stone
+settling, pebbles, bonk, water, a bubble).
+
+Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
+tools are in `sound_cut.py`), then measure the set and copy the gains it
+prints into `files/<set>.ts`:
+
+```bash
+SET=<set> npx playwright test --config scripts/sounds/playwright.config.ts
+```
+
+**Measure with that script, not by hand.** It plays each sound through the
+game's own effects bus after a second of silence. A limiter that has just
+started holds the first moments down: without that second, a short sound can
+read up to 16 dB quieter than it plays. The levels first saved for the opening's sounds
+and the stars (#1505) read low, the hum by 4.5 dB and the stars by 6 to 11.
+The cold limiter explains part of that, not all: it doesn't change the
+hum's. The comic's are measured again; the stars' saved ones
+(`files/stars.levels.json`) are not.
+
+## Bubbles, and what reads every comic
 
 **Two bubbles in a row by one speaker** in a panel are drawn as one: the
 first has the name tag, the last has the tail, and the first gives its tail
@@ -109,14 +129,6 @@ and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`)
 words whole, tails at their speakers' heads and across nothing, no head
 under a bubble. A new comic needs no test of its own for that.
 
-Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
-helpers are in `cutting.py`), then measure the set and copy the gains it
-prints into `files/<set>.ts`:
-
-```bash
-SET=<set> npx playwright test --config scripts/sounds/playwright.config.ts
-```
-
 ## Someone who isn't a champion
 
 Cragmuff, Mayor Plod, Acorn and Coach Cocoa stand and speak in chapter 1.
@@ -127,6 +139,10 @@ needs only its row in `villagers.ts`; a Keeper needs a rig of its own
 (`cragmuff-rig.ts`), with a face for every `Mood`, lying down for `sit` and
 the moves its panels play.
 
+A figure is as tall as its spot says and stands on its foot by its **body**,
+measured from its solid pieces (`figure-box.ts`): a skin's sparks and glow,
+which fly wider, change neither.
+
 A guest whose art is one texture a part lists them in `parts`: the comic then
 draws each from a copy shrunk once to the size the figure stands at
 (`animation/shrunk-texture.ts`). A canvas skips pixels of a picture it draws
@@ -136,6 +152,8 @@ under half its size, and a small figure's outlines come out in steps
 Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
 pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it.
+`emptyHands` draws a champion without the piece it holds (Duskveil while its
+lantern hangs on a post).
 
 ## Things in a panel
 
