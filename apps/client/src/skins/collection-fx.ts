@@ -339,8 +339,6 @@ export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, n
 }
 
 type Emit = (p: FxParticle) => void;
-/** Eclipse finale: when the moon covers the sun (seconds into the finale). */
-export const ECLIPSE_TOTALITY = 1.3;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 /** A rainbow's bands, outside in. */
 const RAINBOW = [0xff4f5a, 0xff9f43, 0xffe066, 0x5fdc7a, 0x4fb6ff, 0xa77bff];
@@ -605,78 +603,6 @@ function baseVictory(
 ) {
   if (t > 3) return false;
   const fade = t > 2.4 ? Math.max(0, 1 - (t - 2.4) / 0.6) : 1;
-  if (id === "eclipse-finale") {
-    // Lv 85: a sun rises behind you, a dark moon slides across it, and at
-    // totality its corona flares round you with a diamond-ring flash.
-    const R = 38 * sc,
-      rise = Math.min(1, t / 0.5),
-      cx = x,
-      cy = y - (20 + 36 * rise) * sc;
-    const cover = Math.max(0, Math.min(1, (t - 0.45) / 0.85)),
-      ease = 1 - (1 - cover) ** 3,
-      total = t >= ECLIPSE_TOTALITY;
-    under.fillStyle(0xffc85a, (total ? 0.12 : 0.28) * fade).fillCircle(cx, cy, R * 1.55);
-    under.fillStyle(0xffe9a8, fade).fillCircle(cx, cy, R);
-    under.fillStyle(0x161a30, fade).fillCircle(cx + (1 - ease) * R * 2.3, cy, R * 0.98);
-    if (total) {
-      const k = Math.min(1, (t - ECLIPSE_TOTALITY) / 0.3) * fade,
-        turn = t * 0.35;
-      for (const gold of [true, false]) {
-        under.fillStyle(gold ? 0xffd27a : 0xb6a0ff, (gold ? 0.75 : 0.6) * k);
-        for (let i = gold ? 0 : 1; i < 16; i += 2) {
-          const a = turn + (i / 16) * TAU,
-            w = 0.07,
-            r1 = R * (gold ? 1.9 : 1.5);
-          under.fillTriangle(
-            cx + Math.cos(a - w) * R,
-            cy + Math.sin(a - w) * R,
-            cx + Math.cos(a + w) * R,
-            cy + Math.sin(a + w) * R,
-            cx + Math.cos(a) * r1,
-            cy + Math.sin(a) * r1,
-          );
-        }
-      }
-      under.lineStyle(2.4 * sc, 0xfff1c4, 0.9 * k).strokeCircle(cx, cy, R * 1.02);
-      // Stars come out in the darkened sky.
-      under.fillStyle(0xfff1c4, 0.85 * k);
-      for (let i = 0; i < 7; i++) {
-        const a = -2.9 + i * 0.97;
-        under.fillCircle(cx + Math.cos(a) * R * 2.25, cy + Math.sin(a) * R * 1.6, (1.2 + (i % 3) * 0.5) * sc);
-      }
-    }
-    // The diamond ring: one bead of sunlight on the rim, just at totality.
-    const flash = t > ECLIPSE_TOTALITY - 0.08 && t < ECLIPSE_TOTALITY + 0.5 ? Math.sin(((t - ECLIPSE_TOTALITY + 0.08) / 0.58) * Math.PI) : 0;
-    if (flash > 0) {
-      const fx = cx + Math.cos(-2.3) * R,
-        fy = cy + Math.sin(-2.3) * R;
-      under.fillStyle(0xfff1c4, 0.35 * flash * fade).fillCircle(fx, fy, 9 * sc * flash);
-      sparkle(under, fx, fy, 11 * sc * flash, 0xffffff, flash * fade);
-    }
-    if (first)
-      for (let i = 0; i < 12; i++)
-        emit({ x, y: y - 40 * sc, vx: (i - 5.5) * 16, vy: -60 - Math.random() * 40, life: 1, size: 2.4 * sc, color: i % 2 ? 0xffd27a : 0xb6a0ff, shape: "star" });
-    if (t >= ECLIPSE_TOTALITY && t - dt < ECLIPSE_TOTALITY)
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * TAU;
-        emit({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.8, size: (i % 2 ? 2.4 : 3.4) * sc, color: i % 2 ? 0xb6a0ff : 0xfff1c4, shape: "star" });
-      }
-    return true;
-  }
-  const journey=JOURNEY_ITEM_BY_ID[id];
-  if (journey?.slot==='victory') {
-    const color=parseInt(journey.color.slice(1),16), accent=parseInt(journey.accent.slice(1),16);
-    for(let i=0;i<3;i++) {
-      const k=Math.max(0,Math.min(1,(t-i*.25)/.65));
-      if(t<i*.25)continue;
-      const sx=x+(i-1)*48*sc, sy=y-100*sc+k*82*sc;
-      under.lineStyle(3*sc,i%2?color:accent,.55*fade).lineBetween(sx+24*sc,sy-50*sc,sx,sy);
-      sparkle(under,sx,sy,5*sc,i%2?color:accent,fade);
-      if(k===1)under.lineStyle(2*sc,color,(1-Math.min(1,(t-i*.25-.65)/1.2))*fade).strokeEllipse(sx,y+8*sc,42*sc,16*sc);
-    }
-    if(first)for(let i=0;i<12;i++)emit({x,y:y-40*sc,vx:(i-5.5)*18,vy:-70-Math.random()*40,life:1,size:2.5*sc,color:i%2?color:accent,shape:'star'});
-    return true;
-  }
   switch (id) {
     case "candy-victory": {
       // A three-tier party cake rises up behind the fighter, its base
