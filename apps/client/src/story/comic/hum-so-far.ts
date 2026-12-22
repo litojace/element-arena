@@ -12,39 +12,48 @@ import { KEEPER_NOTES } from "./cues/notes";
 
 /** The notes the Keepers give back, in order, for the light that catches. */
 const NOTES = Object.values(KEEPER_NOTES);
+const MS = 4600;
 
 export interface HumSoFar {
-  /** How many Keepers are back in tune as the chapter opens. */
+  /** How many Keepers are back in tune as the chapter opens (7: the finale). */
   tuned: 1 | 2 | 3 | 4 | 5 | 6 | 7;
-  /** "Seven Keepers hold the Hum…", then the count. */
-  hum: MessageKey;
-  count: MessageKey;
+  /**
+   * "Seven Keepers hold the Hum…"; the count, as the newest light catches;
+   * and, once the hunt is on, a line about the wrong note.
+   */
+  lines: readonly [MessageKey, MessageKey, MessageKey?];
 }
 
-export const humSoFar = ({ tuned, hum, count }: HumSoFar): ComicPage => ({
-  id: "hum-so-far",
-  panels: [
-    {
-      backdrop: `hum-${tuned}`,
-      width: 1,
-      ms: 4600,
-      camera: {
-        from: { x: 0, y: 0, zoom: 1 },
-        to: { x: 0, y: 0, zoom: 1.05 },
-        ms: 4600,
-      },
-      actors: [],
-      cues: [
-        {
-          at: CATCH.at,
-          cue: "keeperNote",
-          semitones: NOTES[tuned - 1],
-          volume: 0.35,
+export const humSoFar = ({ tuned, lines }: HumSoFar): ComicPage => {
+  const [hum, count, hunt] = lines;
+  return {
+    id: "hum-so-far",
+    panels: [
+      {
+        backdrop: `hum-${tuned}`,
+        width: 1,
+        ms: MS,
+        camera: {
+          from: { x: 0, y: 0, zoom: 1 },
+          to: { x: 0, y: 0, zoom: 1.05 },
+          ms: MS,
         },
-      ],
-      caption: hum,
-      captionAt: 300,
-      captionThen: { line: count, at: CATCH.at + 300 },
-    },
-  ],
-});
+        actors: [],
+        cues: [
+          {
+            at: CATCH.at,
+            cue: "keeperNote",
+            semitones: NOTES[tuned - 1],
+            volume: 0.35,
+          },
+        ],
+        caption: hum,
+        captionAt: 300,
+        captionThen: [
+          { line: count, at: CATCH.at + 300 },
+          ...(hunt ? [{ line: hunt, at: CATCH.at + 2300 }] : []),
+        ],
+      },
+    ],
+  };
+};

@@ -58,8 +58,8 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
     ends.push((b.at ?? 0) + readingMs(words(b.line)));
   if (panel.caption)
     ends.push((panel.captionAt ?? 0) + readingMs(words(panel.caption)));
-  if (panel.captionThen)
-    ends.push(panel.captionThen.at + readingMs(words(panel.captionThen.line)));
+  for (const { line, at } of panel.captionThen ?? [])
+    ends.push(at + readingMs(words(line)));
   return Math.max(...ends);
 }
 
@@ -85,7 +85,7 @@ export function motionEnds(panel: ComicPanel) {
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
   for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
   if (panel.caption) ends.push((panel.captionAt ?? 0) + 300);
-  if (panel.captionThen) ends.push(panel.captionThen.at + 300);
+  for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
 }
 

@@ -21,18 +21,18 @@ import {
   bloom,
   clamp01,
   css,
+  fbm,
   hash01,
   hex,
   ink,
   mix,
+  pen,
   rng,
+  texture,
   tone,
   type Ctx,
   type RGB,
 } from "./brush";
-import { rod } from "./gardens-build";
-import { GARDEN } from "./gardens-palette";
-import { nightSky } from "./gardens-sky";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
 /**
@@ -49,11 +49,20 @@ export const LIGHT_COLOURS: readonly (readonly [string, string])[] = [
   ["electric", "#ffd84a"],
 ];
 
+/** The night, from overhead down; the mist the thread runs through. */
+const NIGHT = ["#171443", "#231d55", "#33264f"].map(hex),
+  MIST: RGB = hex("#5a4a92"),
+  STAR: RGB = hex("#efe9ff");
+/** A bead with nobody singing in it; its shine; the caps of a tuned one. */
 const DULL: RGB = hex("#5d5786"),
   DUST: RGB = hex("#2c284e"),
-  SILK: RGB = hex("#f6eeda");
+  SHINE: RGB = hex("#c9c2ee"),
+  SILK: RGB = hex("#f6eeda"),
+  BRASS: RGB = hex("#c58f45");
 /** A bead's radius. */
 const R = 47;
+/** The thread, in pen widths (brush.ts pen()). */
+const LINE = 5;
 /** How much larger the finished lights are than they are drawn here. */
 const LARGER = 1.22;
 
@@ -91,15 +100,33 @@ function thread(
   c.lineJoin = "round";
 }
 
+/** Strokes the path `w` pen widths wide: the thread, a wick, a crack. */
+function line(c: Ctx, w: number, colour: string) {
+  c.lineWidth = pen(w);
+  c.strokeStyle = colour;
+  c.stroke();
+}
+
 function sky(c: Ctx) {
   const { w, h } = FRAME;
-  nightSky(c, 1050, 44);
-  // Deeper toward the foot, so the lights stand clear.
-  const deep = c.createLinearGradient(0, 0, 0, h);
-  deep.addColorStop(0, css(GARDEN.zenith, 0.15));
-  deep.addColorStop(1, css(tone(GARDEN.zenith, -0.5), 0.72));
-  c.fillStyle = deep;
+  const night = c.createLinearGradient(0, 0, 0, h);
+  NIGHT.forEach((col, i) =>
+    night.addColorStop(i / (NIGHT.length - 1), css(col)),
+  );
+  c.fillStyle = night;
   c.fillRect(0, 0, w, h);
+  // Mist along the thread, thinning away from it.
+  texture(c, 0, 0, w, h, 5, (x, y) => {
+    const near = clamp01(1 - Math.abs(y - threadAt(x)) / 330);
+    return [...MIST, clamp01(fbm(x / 520, y / 120, 44, 4) - 0.36) * near * 210];
+  });
+  const r = rng(309);
+  for (let i = 0; i < 210; i++) {
+    const x = r() * w,
+      y = r() * h * 0.9,
+      size = r() ** 5;
+    bloom(c, x, y, 2.2 + size * 7, 2.2 + size * 7, STAR, 0.45 + r() * 0.5);
+  }
   const first = lightBox(0).x,
     last = lightBox(KEEPER_LIGHTS - 1);
   for (const [x0, x1] of [
@@ -107,7 +134,7 @@ function sky(c: Ctx) {
     [last.x + last.w, w],
   ]) {
     thread(c, x0, x1, () => 0);
-    rod(c, 6, css(DULL, 0.75));
+    line(c, LINE, css(DULL, 0.75));
   }
 }
 
@@ -139,14 +166,14 @@ function dull(c: Ctx, i: number) {
     },
     14,
   );
-  rod(c, 6, css(DULL, 0.85));
+  line(c, LINE, css(DULL, 0.85));
   bead(c, i, dullGlass);
 }
 
 /** Nobody home: a wick with no flame, a crack across the glass. */
 function dullGlass(c: Ctx, x: number, y: number, i: number) {
   const glass = c.createRadialGradient(x - 16, y - 18, 4, x, y, R);
-  glass.addColorStop(0, css(mix(DULL, GARDEN.cloudLit, 0.35)));
+  glass.addColorStop(0, css(mix(DULL, SHINE, 0.35)));
   glass.addColorStop(0.55, css(DULL));
   glass.addColorStop(1, css(DUST));
   c.beginPath();
@@ -157,7 +184,7 @@ function dullGlass(c: Ctx, x: number, y: number, i: number) {
   c.beginPath();
   c.moveTo(x, y + 26);
   c.quadraticCurveTo(x + 5, y + 14, x - 2, y + 5);
-  rod(c, 4, css(DUST));
+  line(c, 3.4, css(DUST));
   c.save();
   c.translate(x, y);
   c.rotate(hash01(i, 8) * 1.5 - 0.5);
@@ -168,9 +195,9 @@ function dullGlass(c: Ctx, x: number, y: number, i: number) {
   c.lineTo(7, 4);
   c.moveTo(17, -17);
   c.lineTo(3, -22);
-  rod(c, 2.4, css(GARDEN.cloudLit, 0.85));
+  line(c, 2, css(SHINE, 0.85));
   c.restore();
-  bloom(c, x - 19, y - 22, 11, 8, GARDEN.cloudLit, 0.55);
+  bloom(c, x - 19, y - 22, 11, 8, SHINE, 0.55);
   caps(c, x, y, DULL);
 }
 
@@ -199,9 +226,9 @@ function tuned(c: Ctx, i: number) {
   const wave = (t: number) =>
     Math.sin(t * Math.PI * 4) * 11 * Math.sin(t * Math.PI);
   thread(c, x0, x0 + w, wave);
-  rod(c, 11, css(col, 0.45));
+  line(c, LINE * 2, css(col, 0.45));
   thread(c, x0, x0 + w, wave);
-  rod(c, 6, css(mix(col, SILK, 0.78)));
+  line(c, LINE, css(mix(col, SILK, 0.78)));
   bead(c, i, burning);
 }
 
@@ -241,7 +268,7 @@ function burning(c: Ctx, x: number, y: number, i: number) {
   c.ellipse(x - 23, y - 22, 9, 5.5, -0.75, 0, Math.PI * 2);
   c.fillStyle = css([255, 255, 255], 0.85);
   c.fill();
-  caps(c, x, y, GARDEN.bronze);
+  caps(c, x, y, BRASS);
   const r = rng(i + 90);
   for (let k = 0; k < 7; k++) {
     const a = r() * Math.PI * 2,

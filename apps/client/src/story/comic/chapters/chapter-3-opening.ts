@@ -76,12 +76,11 @@ export const CHAPTER_3_OPENING: Comic = {
     // garden across the water, gone dark.
     humSoFar({
       tuned: 2,
-      hum: "story.ch3.before.hum",
-      count: "story.ch3.before.count",
+      lines: ["story.ch3.before.hum", "story.ch3.before.count"],
     }),
     previously(CHAPTER_2_ENDING, "went-dark", {
       caption: "story.ch3.previously",
-      then: "story.ch3.before.rowed",
+      then: ["story.ch3.before.rowed"],
     }),
     {
       // Panel 1 · establishing · high angle, down to the boat · 6 s.
