@@ -276,6 +276,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   /** At a place, at once: how the den opens. */
   function rest(slot: Slot, way: 1 | -1 = 1) {
     trip++;
+    el.classList.remove("is-going");
     for (const a of going) a.cancel();
     going = [];
     if (id === "tidewyrm") home = slot.id;
@@ -295,6 +296,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   /** The whole trip; true once it is there, false when it was called off. */
   async function travel(stretches: readonly Stretch[], to: Slot) {
     const mine = ++trip;
+    el.classList.add("is-going");
     const off = () => gone || mine !== trip;
     going = [];
     if (stretches.some((s) => s.way === "scoot")) home = to.id;
@@ -337,6 +339,8 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       // Called off: rest() or remove() cancelled what was playing.
       if (off()) return false;
       throw error;
+    } finally {
+      if (!off()) el.classList.remove("is-going");
     }
   }
   /** Out from behind the curtain, or back. */

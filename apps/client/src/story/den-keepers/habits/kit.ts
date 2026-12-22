@@ -9,7 +9,6 @@
 export type KeeperLoop =
   | "doze"
   | "soak"
-  | "sway"
   | "rise"
   | "lantern" // Lumiwick on the air
   | "flame"

@@ -14,7 +14,6 @@ export const inkpurr: KeeperHabit = {
     { parts: ["tail"] },
   ],
   over: { body: ["blink", "tap"], "wall-eyes": ["wall-blink"] },
-  loops: { tail: "sway" },
   pivots: { cat: [0, 0], body: [0, 0], tail: [-28, -14] },
   blinks: ["blink"],
   tap: { face: ["tap"], moves: [hop(SELF, 14)] },

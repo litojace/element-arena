@@ -5,6 +5,8 @@ import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 const ALL: Record<string, string> = {
   none: "#lobby-keepers{display:none!important}",
   all: "",
+  wc: ".dk-view.is-on :is(.dk-group,.dk-part:not(.dk-face)),.dk-do,.dk-in,.dk,.dk-hop,.dk-ground,.dk-at{will-change:transform}.dk-face{will-change:opacity}",
+  wcout: ".dk,.dk-do{will-change:transform}",
   notrans: ".dk-face{transition:none!important}",
   noface: ".dk-face{display:none!important}",
 

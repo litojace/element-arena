@@ -120,7 +120,7 @@ export const NATURES: Record<BodyId, Nature> = {
     grows: { rest: 0.8, play: 0.4, curiosity: 0.2, company: 0.2 },
     likes: { electric: 1.2, soft: 0.6, light: 0.3 },
     stays: [16, 32],
-    quiet: [2.4, 5],
+    quiet: [2.2, 4.4],
     patience: 2,
     uses: { electric: "checks" },
     shy: true,

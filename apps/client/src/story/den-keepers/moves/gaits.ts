@@ -60,7 +60,6 @@ export const TRAILS: Partial<
 > = {
   emberwing: [
     { part: "ribbon-near", deg: 16 },
-    { part: "ribbon-far", deg: 60 },
     { part: "wick", deg: 30 },
   ],
   fizz: [{ part: "legs", deg: 24 }],

@@ -177,17 +177,15 @@
 :root[data-ui="poster"] .dk-part[data-part="glints"] {
   opacity: 1;
 }
-/* What each runs all the time, wherever it rests: they breathe, and those in
-   the air bob, sway and flicker, softly, each at its own pace, so no two of
-   them ever move as one. */
+/* What some run all the time, wherever they rest: the sleeper breathes, the
+   bather bobs, and those in the air float and flicker, softly, each at its
+   own pace, so no two of them ever move as one. Few on purpose: what each
+   costs the Lobby is in docs/den-keepers.md. */
 :root[data-ui="poster"] .den-keepers .dk-doze {
   animation: dk-doze 4.8s ease-in-out infinite;
 }
 :root[data-ui="poster"] .den-keepers .dk-soak {
   animation: dk-soak 4.6s ease-in-out infinite;
-}
-:root[data-ui="poster"] .den-keepers .dk-sway {
-  animation: dk-sway 3.2s ease-in-out infinite;
 }
 :root[data-ui="poster"] .den-keepers .dk-rise {
   animation: dk-rise 3.6s ease-in-out infinite;
@@ -221,11 +219,6 @@
 @keyframes dk-soak {
   50% {
     transform: translateY(3px) rotate(-1.8deg);
-  }
-}
-@keyframes dk-sway {
-  50% {
-    transform: rotate(11deg);
   }
 }
 /* A paper lantern on the air: up on a breath, over, and down. */
@@ -297,9 +290,13 @@
   }
 }
 /* Paused while the Lobby is hidden whole, as the den is; one's own while it
-   does something else (acts.ts). */
+   does something else (acts.ts) or flies (puppet.ts). */
 :root[data-ui="poster"] .lobby-layer.is-away .den-keepers .dk-group,
-:root[data-ui="poster"] .den-keepers .dk.is-busy .dk-group {
+:root[data-ui="poster"] .den-keepers .dk.is-busy .dk-group,
+:root[data-ui="poster"]
+  .den-keepers
+  .dk.is-going
+  :is(.dk-lantern, .dk-bounce, .dk-hover) {
   animation-play-state: paused;
 }
 :root[data-ui="poster"] .den-keepers.is-still :is(.dk, .dk-plane, .dk-group),
