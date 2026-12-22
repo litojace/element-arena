@@ -4,6 +4,7 @@ import { WATER, foamBank } from "../../fx-bits/water";
 import { fxFor } from "../../fx-engine";
 import { hash, type G, type Shot } from "../../fx-kits";
 import type { Pt } from "../../ultimate-fx/solids";
+import type { HitFx } from "../move";
 import type Phaser from "phaser";
 
 /** The ways water leaves what it hit: a low fan, the long ones to the sides. */
@@ -49,7 +50,7 @@ function drop(
 
 /**
  * One splash, `t` seconds in: drops thrown from (x, y) in a low fan, each on
- * its own arc, and for a moment the lump they came from.
+ * its own arc.
  */
 export function splat(
   g: G,
@@ -61,8 +62,7 @@ export function splat(
   life: number,
   seed: number,
 ) {
-  const alpha = 1 - smoothstep(0.7, 1, t / life),
-    lump = r * (0.32 - 0.9 * t) * smoothstep(-0.02, 0.03, t);
+  const alpha = 1 - smoothstep(0.7, 1, t / life);
   WAYS.forEach((base, i) => {
     const own = hash(seed + i * 3),
       way = base + 0.35 * (own - 0.5),
@@ -81,22 +81,33 @@ export function splat(
       fat = (1.4 + r * 0.085) * (0.7 + 0.6 * own);
     drop(g, at, heads, fat * (5.6 - 9 * Math.min(0.3, t)), fat, color, alpha);
   });
-  // The lump they left: foam, breaking up at once.
-  if (lump > 1)
-    foamBank(
-      g,
-      [-0.9, 0.95, 0.1].map((off, i) => ({
-        x: x + off * lump * (1 + 5 * t),
-        y: y - (i === 2 ? lump * 0.5 : 0),
-        r: lump * (0.8 + 0.3 * hash(seed + i)),
-      })),
-      smoothstep(1, 2.4, lump),
-    );
+}
+
+/** The lump of foam a splash leaves on what it hit, breaking up at once. */
+export function lather(
+  g: G,
+  x: number,
+  y: number,
+  r: number,
+  t: number,
+  seed: number,
+) {
+  const lump = r * (0.32 - 0.9 * t) * smoothstep(-0.02, 0.03, t);
+  if (lump <= 1) return;
+  foamBank(
+    g,
+    [-0.9, 0.95, 0.1].map((off, i) => ({
+      x: x + off * lump * (1 + 5 * t),
+      y: y - (i === 2 ? lump * 0.5 : 0),
+      r: lump * (0.8 + 0.3 * hash(seed + i)),
+    })),
+    smoothstep(1, 2.4, lump),
+  );
 }
 
 /**
  * Tidefin's water breaking on a body or a wall, `r` px wide: what each of
- * its moves throws off, sized by the move.
+ * its moves throws off, sized by the move. The drops fall where it broke.
  */
 export function splash(
   scene: Phaser.Scene,
@@ -114,3 +125,26 @@ export function splash(
     splat(fx.solid, x, y + 9, r, color, k * life, life, seed),
   );
 }
+
+/**
+ * The foam it leaves on whoever it hit, `r` px wide: it goes with them when
+ * the blow throws them back.
+ */
+export const foamOn =
+  (r: number): HitFx =>
+  (scene, x, y, _color, shot, at) => {
+    const fx = fxFor(scene),
+      seed = hash(x + y * 3) * 50;
+    shot(360, (k) => {
+      const here = at?.() ?? { x, y };
+      lather(fx.solid, here.x, here.y + 9, r, k * 0.36, seed);
+    });
+  };
+
+/** A blow with no shot of its own: drops thrown where it hit, foam on whom. */
+export const soaked =
+  (r: number): HitFx =>
+  (scene, x, y, color, shot, at) => {
+    splash(scene, x, y, r, color, shot);
+    foamOn(r)(scene, x, y, color, shot, at);
+  };

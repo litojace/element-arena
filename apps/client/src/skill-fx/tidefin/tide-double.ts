@@ -6,7 +6,7 @@ import { TAU, hash, type G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/solids";
 import type { LastingFx, MoveFx } from "../move";
-import { splat } from "./splat";
+import { lather, splat } from "./splat";
 
 /**
  * Tide Double: "Leave a double that blocks one shot." Water stands up out of
@@ -199,8 +199,11 @@ function drawDouble(fx: Fx, { held, age, gone }: Moment<Double>) {
     fx.reduced ? 0 : fx.time / 1000,
   );
   const thrown = (gone - 0.3) * GOES;
-  if (thrown > 0 && !fx.reduced)
-    splat(fx.stand(at.y + 6), at.x, at.y - 2, 20, color, thrown, 0.42, at.x);
+  if (thrown > 0 && !fx.reduced) {
+    const g = fx.stand(at.y + 6);
+    splat(g, at.x, at.y - 2, 20, color, thrown, 0.42, at.x);
+    lather(g, at.x, at.y - 2, 20, thrown, at.x);
+  }
 }
 
 const lasting: LastingFx = (scene, { id, other, color }) => {

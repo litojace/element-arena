@@ -12,7 +12,7 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { hash, type G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import type { LastingFx, MoveFx } from "../move";
-import { splash } from "./splat";
+import { soaked } from "./splat";
 
 /**
  * Gill Siphon: "Tether the enemy nearest your aim, draining it." A hose of
@@ -242,5 +242,5 @@ export const gillSiphon: MoveFx = {
   cast,
   lasting,
   // One a tick: a little water out of its mouth, nothing more.
-  hit: (scene, x, y, color, shot) => splash(scene, x, y + 4, 9, color, shot),
+  hit: soaked(9),
 };

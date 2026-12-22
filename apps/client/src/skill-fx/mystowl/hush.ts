@@ -93,13 +93,17 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
 };
 
 /** Down settles round whoever it hushed. */
-const hit: MoveFx["hit"] = (scene, x, y, color, shot) => {
+const hit: MoveFx["hit"] = (scene, x, y, color, shot, at) => {
   const fx = fxFor(scene);
   shot(420, (k) => {
+    const here = at?.() ?? { x, y };
     for (const [i, side] of [-1, 1, 0].entries())
       tuft(
         fx,
-        { x: x + side * (17 + 9 * ease(k)), y: y + 18 + (side ? 0 : 5) },
+        {
+          x: here.x + side * (17 + 9 * ease(k)),
+          y: here.y + 18 + (side ? 0 : 5),
+        },
         (side ? 7 : 6) * smoothstep(-0.2, 0.15, k),
         color,
         i + x,

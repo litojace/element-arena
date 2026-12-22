@@ -4,8 +4,8 @@ import { landmark } from "../../fx-bits/landmarks";
 import { WATER, bead, waterRope } from "../../fx-bits/water";
 import { fxFor } from "../../fx-engine";
 import type { G } from "../../fx-kits";
-import { drawnByImpact, type MoveFx } from "../move";
-import { splash } from "./splat";
+import type { MoveFx } from "../move";
+import { foamOn, splash } from "./splat";
 
 /**
  * Tide Needle: a squirt of real water off the tip of the fin-blade. A heavy
@@ -106,5 +106,6 @@ export const tideNeedle: MoveFx = {
   cast,
   impact: (scene, _a, x, y, color, shot) =>
     splash(scene, x, y, 14, color, shot),
-  hit: drawnByImpact,
+  // The drops are the impact's; the foam goes with whoever it hit.
+  hit: foamOn(14),
 };

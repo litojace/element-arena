@@ -5,7 +5,7 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { hash, type G } from "../../fx-kits";
 import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
-import { splash } from "./splat";
+import { soaked } from "./splat";
 
 /**
  * River Dash: "Dash along your aim, straight through enemies." He goes as a
@@ -227,5 +227,5 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
 
 export const riverDash: MoveFx = {
   cast,
-  hit: (scene, x, y, color, shot) => splash(scene, x, y, 24, color, shot),
+  hit: soaked(24),
 };

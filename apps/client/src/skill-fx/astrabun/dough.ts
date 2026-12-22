@@ -145,20 +145,21 @@ export function flour(
 }
 
 /** A bonk: flour knocked off whoever it hits. */
-export const flourKnocked: HitFx = (scene, x, y, color, shot) => {
+export const flourKnocked: HitFx = (scene, x, y, color, shot, at) => {
   const fx = fxFor(scene);
-  shot(300, (k) =>
+  shot(300, (k) => {
+    const here = at?.() ?? { x, y };
     flour(
       fx,
-      { x, y: y + FEET - 3 },
+      { x: here.x, y: here.y + FEET - 3 },
       26,
       5.5,
       fx.lavish ? 5 : 3,
       k,
       color,
       hash(x + y) * 40,
-    ),
-  );
+    );
+  });
 };
 
 /** Flour on the floor over what a swing reaches: a fan with a clear edge. */

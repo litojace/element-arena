@@ -61,12 +61,14 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot) => {
 
 /** A splat round the feet, a skirt of dough and the strings between. */
 const LASTS = 0.6;
-const hit: MoveFx["hit"] = (scene, x, y, color, shot) => {
+const hit: MoveFx["hit"] = (scene, x, y, color, shot, at) => {
   const fx = fxFor(scene),
-    foot = { x, y: y + FEET + 2 },
     seed = hash(x + y) * 30;
   shot(LASTS * 1000, (k) => {
-    const g = fx.stand(y + FEET + 5),
+    // It is stuck to them: it goes where they go.
+    const here = at?.() ?? { x, y },
+      foot = { x: here.x, y: here.y + FEET + 2 },
+      g = fx.stand(foot.y + 3),
       lands = smoothstep(-0.1, 0.12, k),
       wobble = fx.reduced ? 0 : Math.sin(k * 26) * (1 - k) * 0.14,
       alpha = 1 - smoothstep(0.6, 1, k);
@@ -75,8 +77,8 @@ const hit: MoveFx["hit"] = (scene, x, y, color, shot) => {
     for (const side of [-1, 1, 0.2])
       stretch(
         g,
-        { x: x + side * 25 * lands, y: foot.y + (side === 0.2 ? 11 : 1) },
-        { x: x + side * 11, y: foot.y - 12 },
+        { x: foot.x + side * 25 * lands, y: foot.y + (side === 0.2 ? 11 : 1) },
+        { x: foot.x + side * 11, y: foot.y - 12 },
         4.4 * (1 - 0.55 * k) * lands,
         color,
         alpha,

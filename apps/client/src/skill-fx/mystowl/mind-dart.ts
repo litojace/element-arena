@@ -148,14 +148,15 @@ function dart(g: G, pr: Projectile, now: number) {
 
 export const mindDart: MoveFx = {
   projectile: dart,
-  // It falls asleep: the lid shuts, it sinks flat and is gone.
+  // It falls asleep: the lid shuts, it drops to the floor and is gone. On
+  // the floor, or it would hang in the air once its target is thrown back.
   impact: (scene, a, x, y, color, shot) => {
     const fx = fxFor(scene),
       r = a.radius - 1;
     shot(280, (k) =>
       sleepyEye(
         fx.solid,
-        { x, y: y + 8 + 6 * k * k },
+        { x, y: y + 3 + 13 * smoothstep(0, 0.45, k) },
         r * (0.8 + 0.2 * k),
         0,
         Math.min(0.84, NODDING + 1.6 * k),
