@@ -107,7 +107,7 @@ title **Lumiwick's Bestie**. A note at a row's end names what it waits for:
       { kind: "skill-hits", skill: "chestnut-mortar", most: 9, inRound: true }],
     after: ["c6-t4"], encore: "hard", firstClear: STAGE, since: SINCE }, // G2
 ], chests: [
-  { stars: 6, reward: { coins: 60, items: [{ id: "c6-stickers", since: SINCE }] } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c6", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "candlewax-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
   { stars: 24, reward: { coins: 200, items: [{ id: "lumiwick-knockout", since: SINCE }] } },
@@ -119,8 +119,9 @@ title **Lumiwick's Bestie**. A note at a row's end names what it waits for:
 ] }
 ```
 
-**Placeholder ids:** `c6-stickers` and `lumiwick-knockout` stand in until the
-sessions building those prizes name them (issue #320). `KEEPER` also gives
+**Ids:** `stickers-c6` is the id its session has named (22 Dec); the pack follows on `claude/story-stickers`.
+`lumiwick-knockout` still stands in until its session names it (issue #320). The
+frame is `STORY_FRAMES.c6` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note LA, whose row is the note session's. The small Lumiwick in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
 

@@ -87,7 +87,7 @@ title **Snoozaku's Bestie**. A note at a row's end names what it waits for:
       { role: "caster", level: "normal", echo: true, wave: 3 },
       { role: "skirmisher", level: "normal", echo: true, wave: 3 },
     ],
-    rules: [{ kind: "escort" }],
+    rules: [{ kind: "escort", body: "mortar" }],
     goals: [{ kind: "clear" }, { kind: "escort-above", health: 0.5 },
       { kind: "last-wave-under", seconds: 30 }],
     after: ["c4-t6"], encore: "hard", firstClear: STAGE, since: SINCE }, // R4, G9
@@ -115,7 +115,7 @@ title **Snoozaku's Bestie**. A note at a row's end names what it waits for:
       { kind: "ultimate", times: 3 }],
     after: ["c4-t4"], encore: "hard", firstClear: STAGE, since: SINCE }, // R2
 ], chests: [
-  { stars: 6, reward: { coins: 60, items: [{ id: "c4-stickers", since: SINCE }] } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c4", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "dozy-heights-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
   { stars: 24, reward: { coins: 200, items: [{ id: "snoozaku-knockout", since: SINCE }] } },
@@ -128,8 +128,9 @@ title **Snoozaku's Bestie**. A note at a row's end names what it waits for:
 ] }
 ```
 
-**Placeholder ids:** `c4-stickers` and `snoozaku-knockout` stand in until the
-sessions building those prizes name them (issue #320). `KEEPER` also gives
+**Ids:** `stickers-c4` is the pack on `claude/story-stickers` (22 Dec).
+`snoozaku-knockout` still stands in until its session names it (issue #320). The
+frame is `STORY_FRAMES.c4` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note FA, whose row is the note session's. The small Snoozaku in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
 
@@ -159,7 +160,9 @@ The trail: t1 → t2 → t4 → t5 → t6 → t7 → t8.
 | T8    | the raid, the party rule, `pillars` (runes you step right)        | the phase, hints and lines below; `keeper-feat` (G10); `pillars`' words for Snoozaku |
 | S1    | waves, both goals                                                 | `turbo` in a Spire room (R2)                                                         |
 
-**The mortar** (T7): 300 health; one foe in two targets it; it never moves
+**The mortar** (T7): 600 health (300 was too little: the kit's session
+measured the human-like bot winning 7 of 24 at 300 and 24 of 36 at 600,
+`STORY_ESCORTS` on `claude/story-kit-phase`); one foe in two targets it; it never moves
 and can't be pushed; at 0 the stage is lost. Astrabun sits at it and pounds,
 drawn as scenery: it doesn't fight and can't be hit.
 

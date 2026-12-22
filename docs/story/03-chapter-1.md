@@ -852,7 +852,7 @@ fight times); this table is main's (`chapters/c1.ts`, checked at `3637f73`,
 22 Dec).
 
 **The new prizes** (chosen by the owner on 21 Dec, as LEAD relayed on issue
-#320): the stickers, the note, the small Cragmuff and its knockout finish
+#320): the stickers (`stickers-c1`), the note, the small Cragmuff and its knockout finish
 are not in main's `c1.ts` yet; each comes with the session that builds it.
 Coins, XP and shards don't change.
 

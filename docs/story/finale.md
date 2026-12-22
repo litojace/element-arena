@@ -71,7 +71,7 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
       { champion: "voltkit", level: "normal", echo: true, wave: 2 },
       { champion: "you", level: "hard", echo: true, wave: 2 },
     ],
-    allies: ["cindrake", "auralynx"], rules: [{ kind: "escort" }],
+    allies: ["cindrake", "auralynx"], rules: [{ kind: "escort", body: "fawnfare" }],
     goals: [{ kind: "clear" }, { kind: "escort-above", health: 0.5 },
       { kind: "no-ultimate" }],
     after: ["finale-t2"], encore: null, firstClear: STAGE, since: SINCE }, // R1, R4, R6, G9
@@ -88,7 +88,7 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
       { kind: "bump-back", seconds: 0.5 }],
     after: ["finale-t4"], encore: null, firstClear: TUSSLE, since: SINCE }, // R9, G13
 ], chests: [
-  { stars: 5, reward: { coins: 80, items: [{ id: "finale-stickers", since: SINCE }] } },
+  { stars: 5, reward: { coins: 80, items: [{ id: "stickers-finale", since: SINCE }] } },
   { stars: 10, reward: { coins: 120 } },
   { stars: 15, reward: { coins: 200 } },
 ], friends: [
@@ -98,7 +98,8 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
 ] }
 ```
 
-`finale-stickers` is a placeholder id until the sticker session names it.
+`stickers-finale` is the id its session has named (22 Dec); the pack follows on
+`claude/story-stickers`.
 
 **Friendship** (`StoryChapter.friends`, in #1552, not on main yet). These
 three close the list: with them all eighteen champions have both deeds.
@@ -372,7 +373,8 @@ whole of T5's lesson: be still.
 
 ### Fawnfare in "Shh" (the escort)
 
-- **Health 300**, the same bar chapter 4's mortar has, drawn small under it.
+- **Health 300**, drawn small under it (`STORY_ESCORTS.fawnfare` on
+  `claude/story-kit-phase`). To be measured: chapter 4's mortar needed 600.
   Two foes in three go for it and one for you or your allies, so a player who
   only looks after themselves loses it.
 - **It follows you**, 90 px behind, on the side away from the nearest foe.
@@ -1123,7 +1125,9 @@ which others who finished see too.
 **No knockout finish.** Nobody is knocked out here, and the finale's last
 blow is the one the story asks you not to throw.
 
-**The high DO, and what it does with the other seven.** Each Keeper's note
+**The high DO, and what it does with the other seven.** In First Tussle, the
+comic and the Plaza it is one recording: the cue `keeperNote` at
+`semitones: 12` (`claude/story-shared-notes`). Each Keeper's note
 comes with its chapter; this one closes the scale. LEAD took all three on
 22 Dec as a **second step**, after the first version of the notes and the
 dens; none may hold up a chapter. The first two are the notes session's, the

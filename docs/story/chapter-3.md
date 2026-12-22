@@ -107,7 +107,7 @@ title **Inkpurr's Bestie**. A note at a row's end names what it waits for:
       { kind: "all-kos-in-round" }],
     after: ["c3-t4"], encore: "hard", firstClear: STAGE, since: SINCE }, // R6
 ], chests: [
-  { stars: 6, reward: { coins: 60, items: [{ id: "c3-stickers", since: SINCE }] } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c3", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "inkwell-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
   { stars: 24, reward: { coins: 200, items: [{ id: "inkpurr-knockout", since: SINCE }] } },
@@ -119,8 +119,9 @@ title **Inkpurr's Bestie**. A note at a row's end names what it waits for:
 ] }
 ```
 
-**Placeholder ids:** `c3-stickers` and `inkpurr-knockout` stand in until the
-sessions building those prizes name them (issue #320). `KEEPER` also gives
+**Ids:** `stickers-c3` is the pack on `claude/story-stickers` (22 Dec).
+`inkpurr-knockout` still stands in until its session names it (issue #320). The
+frame is `STORY_FRAMES.c3` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note MI, whose row is the note session's. The small Inkpurr in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
 

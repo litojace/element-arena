@@ -114,7 +114,7 @@ title **Tidelotl's Bestie**. A note at a row's end names what it waits for:
       { kind: "orbs-taken", times: 10 }],
     after: ["c2-t2"], encore: "hard", firstClear: STAGE, since: SINCE }, // R2, G4
 ], chests: [
-  { stars: 6, reward: { coins: 60, items: [{ id: "c2-stickers", since: SINCE }] } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c2", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "pearlwater-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
   { stars: 24, reward: { coins: 200, items: [{ id: "tidelotl-knockout", since: SINCE }] } },
@@ -127,8 +127,9 @@ title **Tidelotl's Bestie**. A note at a row's end names what it waits for:
 ] }
 ```
 
-**Placeholder ids:** `c2-stickers` and `tidelotl-knockout` stand in until the
-sessions building those prizes name them (issue #320). `KEEPER` also gives
+**Ids:** `stickers-c2` is the pack on `claude/story-stickers` (22 Dec).
+`tidelotl-knockout` still stands in until its session names it (issue #320). The
+frame is `STORY_FRAMES.c2` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note RE, whose row is the note session's. The small Tidelotl in your den
 needs no row: it is read from the chapter's `keeper` and `finale`.
 

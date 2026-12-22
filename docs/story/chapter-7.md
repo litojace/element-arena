@@ -74,8 +74,8 @@ title **The Twins' Bestie**. A note at a row's end names what it waits for:
   { id: "c7-t6", trail: "main", follows: null, kind: "teams",
     place: { court: "conductor-ring" },
     foes: [
-      { champion: "auralynx", level: "hard", echo: true, captain: true },
-      { champion: "voltkit", level: "hard", echo: true, captain: true },
+      { champion: "auralynx", level: "normal", echo: true, captain: true },
+      { champion: "voltkit", level: "normal", echo: true, captain: true },
     ],
     allies: ["coilemur"], rounds: 2,
     goals: [{ kind: "clear" },
@@ -115,7 +115,7 @@ title **The Twins' Bestie**. A note at a row's end names what it waits for:
       { kind: "kos-within", kos: 2, seconds: 3 }],
     after: ["c7-t4"], encore: "hard", firstClear: STAGE, since: SINCE }, // G7
 ], chests: [
-  { stars: 6, reward: { coins: 60, items: [{ id: "c7-stickers", since: SINCE }] } },
+  { stars: 6, reward: { coins: 60, items: [{ id: "stickers-c7", since: SINCE }] } },
   { stars: 12, reward: { coins: 100, items: [{ id: "coilworks-frame", since: SINCE }] } },
   { stars: 18, reward: { coins: 140, shards: 10 } },
   { stars: 24, reward: { coins: 200, items: [{ id: "storm-twins-knockout", since: SINCE }] } },
@@ -127,8 +127,9 @@ title **The Twins' Bestie**. A note at a row's end names what it waits for:
 ] }
 ```
 
-**Placeholder ids:** `c7-stickers` and `storm-twins-knockout` stand in until the
-sessions building those prizes name them (issue #320). `KEEPER` also gives
+**Ids:** `stickers-c7` is the id its session has named (22 Dec); the pack follows on `claude/story-stickers`.
+`storm-twins-knockout` still stands in until its session names it (issue #320). The
+frame is `STORY_FRAMES.c7` on `claude/story-frames-2-7`. None is on main yet. `KEEPER` also gives
 the note TI, whose row is the note session's. The small Storm Twins, tied by their ribbon in your den
 need no row: it is read from the chapter's `keeper` and `finale`.
 
@@ -146,16 +147,16 @@ The trail: t1 → t2 → t4 → t5 → t6 → t7 → t8.
 
 **What each stage needs**
 
-| Stage | On main                                                            | Missing                                                                                             |
-| ----- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| T1    | everything                                                         | nothing                                                                                             |
-| T2    | everything (Overload's ×4 charge beside Double time)               | nothing                                                                                             |
-| T4    | `turbo` in teams, `ally-no-down`                                   | a rail's zap counted for `hazard-on-enemy` (G1)                                                     |
-| T5    | the captain, its polarity, `dodge-borrowed`                        | Voltkit beside you in a Spire room (R1); `answer-borrowed` (G6)                                     |
-| T6    | teams at Hard, `ally-no-down`                                      | two Echo Captains in a team fight (R7; the rows' `captain` is a suggested field); `kos-within` (G7) |
-| T7    | waves, `no-down`                                                   | `kos-within` (G7)                                                                                   |
-| T8    | the raid, the party rule, `pillars` (polarity marks you cancelled) | the phase, hints and lines below; `first-try` (G11); `pillars`' words for the Twins                 |
-| S2    | `giants` in a free-for-all                                         | `kos-within` (G7)                                                                                   |
+| Stage | On main                                                            | Missing                                                                             |
+| ----- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| T1    | everything                                                         | nothing                                                                             |
+| T2    | everything (Overload's ×4 charge beside Double time)               | nothing                                                                             |
+| T4    | `turbo` in teams, `ally-no-down`                                   | a rail's zap counted for `hazard-on-enemy` (G1)                                     |
+| T5    | the captain, its polarity, `dodge-borrowed`                        | Voltkit beside you in a Spire room (R1); `answer-borrowed` (G6)                     |
+| T6    | teams, `ally-no-down`                                              | two Echo Captains in a team fight (R7; `captain: true`); `kos-within` (G7)          |
+| T7    | waves, `no-down`                                                   | `kos-within` (G7)                                                                   |
+| T8    | the raid, the party rule, `pillars` (polarity marks you cancelled) | the phase, hints and lines below; `first-try` (G11); `pillars`' words for the Twins |
+| S2    | `giants` in a free-for-all                                         | `kos-within` (G7)                                                                   |
 
 **The phase, "One Beat"** (section 8 has the why): starts when both twins
 are at 5% health; neither can be hurt but on the beat. The ribbon brightens
@@ -416,7 +417,7 @@ pair (T6). Rules are this chapter's share of the budget in
 | T2    | The Surge             | ffa    | Conductor Ring           | Four-way, each for itself: you and Echoes of Voltkit, Coilemur and Auralynx (Normal), first to two rounds                                                           | **Ultimates 4×** ("Ultimates charge four times faster") and **Double time** ("Everyone runs 60% faster.") | Win both rounds                      | Land four ultimates                                    |
 | T4    | Power's Back          | teams  | Neon Rooftop             | You and Coilemur against Echoes of Auralynx and Tidefin (Normal), first to two rounds                                                                               | **Turbo** ("Skills recharge twice as fast; ultimates charge 50% faster.")                                 | Coilemur never goes down             | Let the rails zap the Echoes three times               |
 | T5    | Polarity              | elite  | the Spire's zone 7 court | You and Voltkit against Echo Captain Coilemur, who borrows the Twins' polarity, and its escort, an Echo of Voltkit (Normal): the Spire's floor 65, "The Polar Ring" | the captain's **polarity**                                                                                | Never take Polarity damage           | Cancel three marks beside Voltkit, not on the pad      |
-| T6    | Two Captains (lesson) | teams  | Conductor Ring           | You and Coilemur against Echo Captains of Auralynx and Voltkit (Hard), first to two rounds                                                                          | two captains, no borrowed move                                                                            | Coilemur never goes down             | Finish both captains within five seconds of each other |
+| T6    | Two Captains (lesson) | teams  | Conductor Ring           | You and Coilemur against Echo Captains of Auralynx and Voltkit (Normal), first to two rounds                                                                        | two captains, no borrowed move                                                                            | Coilemur never goes down             | Finish both captains within five seconds of each other |
 | T7    | The Ring              | waves  | the Spire's zone 7 court | Three waves: two, two, then three (the last at Hard)                                                                                                                | none                                                                                                      | Never go down                        | Knock out two Echoes within two seconds                |
 | T8    | Two Hearts, One Storm | keeper | Conductor Ring           | Fizz and Crackle, with Coilemur and Voltkit beside you, then "One Beat" (section 8)                                                                                 | the raid, `story` variant                                                                                 | Cancel three polarity marks yourself | Get "One Beat" at the first try                        |
 | S2    | Sound Check           | ffa    | Conductor Ring           | Four-way: you and Echoes of Coilemur, Cindrake and Wombolder (Normal), first to two rounds, all of you on the big screen                                            | **Giants** ("Fighters look huge (looks only: hits are unchanged).")                                       | Win both rounds                      | Knock out two Echoes within three seconds (a chord)    |
@@ -439,7 +440,11 @@ Notes:
   (`SPIRE_ELITE_MECHANICS.polarity`). The real Voltkit is your opposite
   sign, which is the third star.
 - **T6's captains** have a captain's strength and size and no borrowed move:
-  R7. They are at Hard: the partner stages are, from chapter 5.
+  R7. They are at Normal, though the partner stages are at Hard from chapter
+  5: two captains at Hard left a Hard bot 13% of its games, at Normal 81%
+  (measured by the kit's session, `story/captain.ts` on
+  `claude/story-kit-phase`). The Encore puts both at Hard, so its number has
+  to be measured, and perhaps eased, before the chapter ships.
 - **S2 pays off later.** Its set-up counts the band's chairs, once.
 - **Mirror matches.** Walking in as Voltkit into T1 gets the twin line:
   "Nice antennae. Familiar. I'm faster."
