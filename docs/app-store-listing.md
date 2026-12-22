@@ -177,9 +177,12 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
-## 3b. Version 1.1 (DRAFT, not submitted)
+## 3b. Version 1.1 (texts approved 21 Dec 2026, not submitted)
 
-**OWNER: approve both texts before anyone pastes them.** Drafted 21 Dec 2026
+**The owner approved both texts on 21 Dec 2026** (PT), with one line to be
+added about the camera push and the taunt fix ("Steadier fights", and the same
+point in the notes' first sentence). A change of meaning in either text goes
+back to the owner first. Drafted 21 Dec 2026
 from what changed for iPhone and iPad players between 1.0's build
 (`1957671`) and `main` at `3637f73`. If more reaches `main` before the 1.1
 build, check this section again against that build's commit. The camera and
@@ -439,7 +442,8 @@ the Advertising Identifier (IDFA)?" **No.**
   earned in the game, and nothing else is sold.
 - **Off until the owner's sandbox test**: the server switch
   `FOUNDER_PACK_ENABLED` is off in production. App Review tests it on.
-- **OWNER:** the Paid Apps Agreement, tax and banking forms, the product in
+- **OWNER:** the Paid Apps Agreement (Active, as the owner reported on 21 Dec
+  2026), tax and banking forms, the product in
   App Store Connect, its review screenshot and the new app version it goes
   with: founder-pack.md, "What the owner must do" (Guideline 3.1.1).
 

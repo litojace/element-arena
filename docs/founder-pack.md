@@ -106,7 +106,8 @@ outside the repo. Nothing here was done by a session.
 
 ### Apple (App Store Connect)
 
-1. **Paid Apps Agreement**: Business › Agreements, signed by the Account
+1. ✅ **Paid Apps Agreement** (Active, as the owner reported on 21 Dec 2026):
+   Business › Agreements, signed by the Account
    Holder, with **tax forms** and a **bank account**. Without it no In-App
    Purchase can be created or tested.
 2. **Small Business Program**: apply at
