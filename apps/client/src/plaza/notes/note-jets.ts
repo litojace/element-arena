@@ -294,7 +294,6 @@ function drawRider(g: G, { id, seed, x, y, h }: Spout, time: number) {
     x + waver(1, time, seed),
     y + 20 - h - 34 * smoothstep(0, 40, h) + Math.sin(time * 8) * 1.4,
     1,
-    1,
   );
   g.restore();
   g.save();
@@ -307,7 +306,7 @@ function drawRider(g: G, { id, seed, x, y, h }: Spout, time: number) {
 function drawCalm(g: G, { id, color, x, y, ages }: Spout, low: boolean) {
   const seen = Math.max(...ages.map((a) => fadeInOut(a / LEAP_S, 0.2, 0.4)));
   if (!low) GFX.blit(g, noteGlow(color), x, y, 0.9, false, seen * 0.8);
-  drawMark(g, id, x, y - 26, 1, seen);
+  drawMark(g, id, x, y - 26, seen);
 }
 
 /**

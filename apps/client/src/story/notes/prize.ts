@@ -10,7 +10,7 @@ import {
 import { STORY_CHAPTERS } from "../../../../../packages/shared/src/story/catalog";
 import { t } from "../../i18n";
 import { noteMarkSvg } from "../../plaza/notes/note-mark";
-import { noteName } from "../../plaza/notes/notes-bar";
+import { noteName } from "../../plaza/notes/note-names";
 import { esc } from "../../ui/components";
 
 /** The notes a stage's first clear gives, each through `draw`. */

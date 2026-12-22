@@ -876,9 +876,12 @@ body.hub-plaza.plaza-shop-open #toast {
   top: calc(var(--safe-top) + 18px);
   bottom: auto;
 }
+/* So too on a phone while the Keepers' notes are played (plaza/notes/ sets
+   the class): over the keys it would cover your fighter. */
 @media (max-height: 500px) {
-  body.hub-plaza.plaza-shop-open #toast {
+  body.hub-plaza:is(.plaza-shop-open, .plaza-notes-open) #toast {
     top: calc(var(--safe-top) + 10px);
+    bottom: auto;
   }
 }
 /* The update ask (pwa.ts: Update now, Later) heads the row under the

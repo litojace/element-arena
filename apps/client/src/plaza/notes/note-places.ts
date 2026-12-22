@@ -47,25 +47,54 @@ export function evenAngles(rx: number, ry: number, n: number): number[] {
   });
 }
 
+/** What the camera keeps in view while the notes are played (px of the
+ * Plaza, down it). */
+export interface NotesView {
+  you: { head: number; feet: number };
+  /** Under the names on the rim's nearest notes; none: not asked for. */
+  rim?: number;
+  /** The top of the highest jet; none: the fountain isn't answering. */
+  jets?: number;
+}
+/** The part of the screen that nothing covers, down it, and its height; in
+ * its own pixels for `notesZoom`, in the Plaza's for `notesLift`. */
+export interface OpenAir {
+  height: number;
+  from: number;
+  to: number;
+}
+
+/** The furthest the camera steps back: fighters still read. */
+const LEAST_ZOOM = 0.7;
+/** How far back (1: not at all) all of it fits in the open air at `zoom`. */
+export function notesZoom(
+  { you, rim, jets }: NotesView,
+  air: OpenAir,
+  zoom: number,
+) {
+  const top = Math.min(you.head, jets ?? Infinity),
+    bottom = Math.max(you.feet, rim ?? -Infinity),
+    fits = (air.to - air.from) / (bottom - top) / zoom;
+  return Math.min(1, Math.max(LEAST_ZOOM, fits));
+}
+
 /**
- * How far (px of the Plaza) the camera looks up so that `top`, the highest
- * thing in a show, clears what covers the screen's top, without putting your
- * `feet` behind what covers its bottom: that comes first. `camera` is where
- * it would look, `view` how much of the Plaza the screen is tall.
+ * How far the camera, looking at `camera`, looks up (below 0: down) so that
+ * what matters is in the open air. Where not all of it fits, your feet come
+ * first, then your head, then the names on the rim, then the jets.
  */
-export function showLift(o: {
-  camera: number;
-  view: number;
-  top: number;
-  feet: number;
-  /** Covered at the screen's top and bottom. */
-  header: number;
-  keys: number;
-}): number {
-  const edge = o.camera - o.view / 2,
-    need = edge + o.header - o.top,
-    room = edge + o.view - o.keys - o.feet;
-  return Math.max(0, Math.min(need, room));
+export function notesLift(
+  { you, rim, jets }: NotesView,
+  air: OpenAir,
+  camera: number,
+) {
+  const top = camera - air.height / 2 + air.from,
+    bottom = camera - air.height / 2 + air.to;
+  let up = 0;
+  if (jets !== undefined) up = Math.max(up, top - jets);
+  if (rim !== undefined) up = Math.min(up, bottom - rim);
+  up = Math.max(up, top - you.head);
+  return Math.min(up, bottom - you.feet);
 }
 
 const angles = new Map<string, number[]>();
@@ -82,6 +111,12 @@ export function notePlace(F: Basin, id: KeeperNoteId, out: number) {
     y: F.y + w.dy + Math.sin(a) * w.ry * out,
   };
 }
+
+/** How far out the notes stand on the rim: the middle of its stone. */
+export const RIM = 1.13;
+/** The ground line of the rim's nearest notes. */
+export const rimFront = (F: Basin) =>
+  Math.max(...NOTE_IDS.map((id) => notePlace(F, id, RIM).y));
 
 /** How far across the water the jets spread, and how near its front they
  * stand (1: the water's edge). */

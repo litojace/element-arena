@@ -22,9 +22,17 @@ import type { Spot } from "../plaza-scene-types";
 import { FOUNT } from "../plaza-scene-layout";
 import { drawNoteOver, drawNoteRing, drawRinging, LASTS } from "./notes-art";
 import { drawJets, drawSplash, jetsTop, SPLASH_S } from "./note-jets";
-import { showLift } from "./note-places";
+import { NOTE_FOOT } from "./note-glyphs";
+import {
+  notesLift,
+  notesZoom,
+  rimFront,
+  type NotesView,
+  type OpenAir,
+} from "./note-places";
 import { heardAt, playNote, type NotesAudio } from "./note-sounds";
-import { notesBar, noteWonBy } from "./notes-bar";
+import { noteWonBy } from "./note-names";
+import { notesBar } from "./notes-bar";
 
 type At = { x: number; y: number };
 
@@ -54,8 +62,6 @@ interface Show {
   /** How many of its notes have sounded. */
   played: number;
   endsAt: number;
-  /** How much of the screen's bottom the keys cover (measured once). */
-  keysPx: number;
   /** What to say when it ends, to those who were near. */
   bravo?: string;
 }
@@ -65,6 +71,8 @@ const JET_TALL = 105,
   JET_SHORT = 72;
 /** How much of the way to the fountain the camera leans while notes ring. */
 const LEAN = 0.6;
+/** Your fighter, from the ground they stand on to their name (px). */
+const YOU = { head: 78, feet: 12 };
 /** The LOBBY and PLAZA tabs along a phone's top, and a little air. */
 const TABS_PX = 54;
 
@@ -80,6 +88,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
   let show: Show | null = null;
   let lastPress = -1;
   let airClear = false;
+  /** Where the open keys start, down the screen (px; read as they open). */
+  let keysTop: number | undefined;
   /** The empty marks' strength: they fade in and out with the first note. */
   let marks = 0;
   let steppedAt = clock();
@@ -101,16 +111,24 @@ export function createFountainNotes(o: FountainNotesOptions) {
     act: () => (bar.open ? closeBar() : openBar()),
   };
   const bar = notesBar(o.hud, { press, close: closeBar });
+  /** Marks the page while the keys are up: what stands there makes room
+   * (themes/poster/keeper-notes.css; the toast, plaza.css). */
+  function playing(on: boolean) {
+    o.hud.classList.toggle("is-playing-notes", on);
+    document.body.classList.toggle("plaza-notes-open", on);
+  }
   function openBar() {
     // Asked again: a note won since the Plaza opened is there.
     askMine();
     bar.show(mine);
     bar.ringing(new Set(ringing.keys()));
-    o.hud.classList.add("is-playing-notes");
+    playing(true);
+    keysTop = bar.top();
   }
   function closeBar() {
     bar.hide();
-    o.hud.classList.remove("is-playing-notes");
+    playing(false);
+    keysTop = undefined;
   }
 
   /** (A server from before the notes never answers: none, then.) */
@@ -179,7 +197,6 @@ export function createFountainNotes(o: FountainNotesOptions) {
       whole,
       startedAt: now,
       played: 0,
-      keysPx: bar.covers(),
       endsAt: now + score.at(-1)!.at + SPLASH_S,
     };
     if (!whole) return;
@@ -209,6 +226,23 @@ export function createFountainNotes(o: FountainNotesOptions) {
     o.hud.classList.toggle("is-fountain-playing", clear);
   }
   const jetHeight = () => (show?.whole ? JET_TALL : JET_SHORT);
+  /** What the camera keeps in view now; none: it follows you as ever. */
+  function inView(): NotesView | undefined {
+    const answers = !!show && !o.reduced && loudness() >= 0.95;
+    if (!bar.open && !answers) return;
+    const { y } = o.me();
+    return {
+      you: { head: y - YOU.head, feet: y + YOU.feet },
+      rim: bar.open ? rimFront(FOUNT) + NOTE_FOOT : undefined,
+      jets: answers ? jetsTop(FOUNT, jetHeight()) : undefined,
+    };
+  }
+  /** The screen between a phone's tabs and the keys. */
+  const openAir = (height: number, zoom: number): OpenAir => ({
+    height: height / zoom,
+    from: TABS_PX / zoom,
+    to: (keysTop ?? height) / zoom,
+  });
   function endShow() {
     if (show?.whole) o.audio.holdMusic(false);
     if (show?.bravo && o.onScreen()) o.toast(show.bravo);
@@ -273,20 +307,19 @@ export function createFountainNotes(o: FountainNotesOptions) {
     lean: (camera: number) =>
       o.reduced ? 0 : (FOUNT.x - camera) * LEAN * marks * loudness(),
     /**
-     * How far the camera looks up from you while the fountain answers, so
-     * its jets clear a phone's tabs. `camera`: where it would look; `height`
-     * and `zoom`: the screen's, in its own pixels. The camera eases there.
+     * How far back the camera steps (1: not at all) and how far it looks up
+     * from you (below 0: down), so the open keys cover neither you nor the
+     * notes on the rim, and the fountain's jets clear a phone's tabs.
+     * `height` and `zoom`: the screen's, in its own pixels; `camera`: where
+     * it would look. The camera eases to both.
      */
+    zoom(height: number, zoom: number) {
+      const view = inView();
+      return view ? notesZoom(view, openAir(height, 1), zoom) : 1;
+    },
     lift(camera: number, height: number, zoom: number) {
-      if (!show || o.reduced || loudness() < 0.95) return 0;
-      return showLift({
-        camera,
-        view: height / zoom,
-        top: jetsTop(FOUNT, jetHeight()),
-        feet: o.me().y + 12,
-        header: TABS_PX / zoom,
-        keys: show.keysPx / zoom,
-      });
+      const view = inView();
+      return view ? notesLift(view, openAir(height, zoom), camera) : 0;
     },
     /** How far (0..1) ringing notes lift the night round the fountain, so
      * their colours read after dark; it comes and goes as the marks do. */

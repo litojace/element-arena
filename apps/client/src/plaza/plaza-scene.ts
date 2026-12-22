@@ -1143,7 +1143,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /* ---------- zoom: pinch (tablets), the wheel, + and − ---------- */
   /** The player's zoom against the usual one (kept on this device). */
   let zoomF = 1;
-  /** The zoom the player chose, and fishing mode's extra on top of it. */
+  /** The zoom the player chose, and fishing's or the notes' on top of it. */
   let zBase = 1,
     fz = 1;
   try {
@@ -6481,7 +6481,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Fishing: the angler and the whole pond, centred, as big as fits
       // between fishing's buttons (fishingFrame).
       const frame = fishing.active ? fishingFrame(NW, NH) : null;
-      const fzWant = frame ? frame.z / zBase : 1;
+      const fzWant = frame ? frame.z / zBase : notes.zoom(NH, zBase);
       // The camera and the zoom ease by the time that really passed (up to
       // a second, as you move), not the frame's capped 0.05 s: under 20 fps
       // they fell behind in real time, so after a teleport, a correction

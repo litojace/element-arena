@@ -7,9 +7,20 @@ import {
 import {
   jetPlace,
   notePlace,
-  showLift,
+  notesLift,
+  notesZoom,
+  RIM,
+  type NotesView,
 } from "../../apps/client/src/plaza/notes/note-places";
-import { NOTE_IDS } from "../../packages/shared/src/keeper-notes";
+import {
+  glassSvg,
+  traySvg,
+} from "../../apps/client/src/plaza/notes/glass-harp";
+import {
+  NOTE_MARK,
+  noteMarkSvg,
+} from "../../apps/client/src/plaza/notes/note-mark";
+import { KEEPER_NOTES, NOTE_IDS } from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 
 // The fountain's answer (docs/keeper-notes.md): water that leaps and falls
@@ -44,10 +55,10 @@ describe("the notes' jets", () => {
 
 describe("the marks round the rim", () => {
   it("run DO to DO, left to right, none on another", () => {
-    const at = NOTE_IDS.map((id) => notePlace(PLAZA_FOUNTAIN, id, 1.13));
+    const at = NOTE_IDS.map((id) => notePlace(PLAZA_FOUNTAIN, id, RIM));
     for (let i = 1; i < at.length; i++) {
       expect(at[i]!.x).toBeGreaterThan(at[i - 1]!.x);
-      // A mark's head is 31 px across, 33.4 with its edge.
+      // A name's room: the head over it is narrower (26 px with its edge).
       expect(
         Math.hypot(at[i]!.x - at[i - 1]!.x, at[i]!.y - at[i - 1]!.y),
         `${NOTE_IDS[i - 1]} to ${NOTE_IDS[i]}`,
@@ -60,7 +71,7 @@ describe("the jets in the basin", () => {
   it("rise clear of one another's names, whatever their heights", () => {
     const at = NOTE_IDS.map((id) => jetPlace(PLAZA_FOUNTAIN, id));
     for (let i = 1; i < at.length; i++)
-      // Half a neighbour's head with its edge (16.7) and half a name (11).
+      // Half a neighbour's head with its edge (13.3), half a name (11), and air.
       expect(
         at[i]!.x - at[i - 1]!.x,
         `${NOTE_IDS[i - 1]} to ${NOTE_IDS[i]}`,
@@ -78,16 +89,70 @@ describe("the jets in the basin", () => {
   });
 });
 
-describe("the camera during a show", () => {
-  const phone = { camera: 1000, view: 436, header: 60, keys: 130 };
+describe("the camera while the notes are played", () => {
+  // Looking at 1000 it sees 780 to 1220, of it 840 to 1090 clear of the tabs
+  // and the keys.
+  const air = { height: 440, from: 60, to: 310 },
+    lift = (view: NotesView) => notesLift(view, air, 1000);
 
-  it("looks up just enough for the jets to clear the tabs", () => {
-    expect(showLift({ ...phone, top: 820, feet: 900 })).toBe(22);
-    expect(showLift({ ...phone, top: 900, feet: 900 })).toBe(0);
+  it("stays where it is when all of it is in view", () => {
+    const view = { you: { head: 900, feet: 980 }, rim: 1090 };
+    expect(lift(view)).toBe(0);
+    expect(notesZoom(view, air, 1)).toBe(1);
   });
 
-  it("never puts you behind the keys for it", () => {
-    expect(showLift({ ...phone, top: 740, feet: 1050 })).toBe(38);
-    expect(showLift({ ...phone, top: 740, feet: 1200 })).toBe(0);
+  it("looks down for the names on the rim, up for the jets", () => {
+    const you = { head: 930, feet: 1010 };
+    expect(lift({ you, rim: 1120 })).toBe(-30);
+    expect(lift({ you, rim: 1050, jets: 815 })).toBe(25);
+  });
+
+  it("gives up the jets for the rim, the rim for your head", () => {
+    const you = { head: 860, feet: 940 };
+    expect(lift({ you, rim: 1080, jets: 740 })).toBe(10);
+    expect(lift({ you, rim: 1200 })).toBe(-20);
+  });
+
+  it("never puts your feet behind the keys", () => {
+    expect(lift({ you: { head: 1000, feet: 1100 }, jets: 700 })).toBe(-10);
+  });
+
+  it("steps back just as far as you and the rim need, and no further", () => {
+    // Behind the fountain: 312.5 px of the Plaza in 250 px of screen.
+    const view = { you: { head: 760, feet: 850 }, rim: 1072.5 };
+    expect(notesZoom(view, air, 1)).toBeCloseTo(0.8);
+    expect(notesZoom({ ...view, jets: 200 }, air, 1)).toBe(0.7);
+  });
+});
+
+describe("the glass harp", () => {
+  const waterTop = (svg: string) =>
+    Number(/class="gl-top" cx="22" cy="([\d.]+)"/.exec(svg)?.[1]);
+
+  it("holds less water the higher the note, room for its name in each", () => {
+    const tops = KEEPER_NOTES.map((_, step) => waterTop(glassSvg(step, true)));
+    for (let i = 1; i < tops.length; i++)
+      expect(tops[i], NOTE_IDS[i]).toBeGreaterThan(tops[i - 1]!);
+    // The names' capitals start at 32 (keeper-notes.css, .pz-note b).
+    expect(tops.at(-1)).toBeLessThan(31);
+  });
+
+  it("is dry until its note is won, and throws no light", () => {
+    expect(glassSvg(3, false)).not.toMatch(/gl-water|gl-ripple/);
+    const lights = (mine: string[]) =>
+      traySvg(KEEPER_NOTES, new Set(mine)).match(/fill="#/g)?.length ?? 0;
+    expect(lights([])).toBe(0);
+    expect(lights(["do", "sol"])).toBe(2);
+  });
+});
+
+describe("the note's mark", () => {
+  it("is one drawing, on the canvas and on a page", () => {
+    const svg = noteMarkSvg("#d9a35b");
+    for (const line of [NOTE_MARK.head, NOTE_MARK.stem, NOTE_MARK.shine])
+      expect(svg).toContain(line);
+    // Two on one page never share a color: each has its own enamel.
+    const id = (s: string) => /id="([^"]+)"/.exec(s)?.[1];
+    expect(id(noteMarkSvg("#4fd6c8"))).not.toBe(id(svg));
   });
 });

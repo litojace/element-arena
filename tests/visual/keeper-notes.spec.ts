@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
-import { notePlace } from "../../apps/client/src/plaza/notes/note-places";
+import { NOTE_FOOT } from "../../apps/client/src/plaza/notes/note-glyphs";
+import { notePlace, RIM } from "../../apps/client/src/plaza/notes/note-places";
 import {
   NOTE_IDS,
   type KeeperNoteId,
@@ -230,58 +231,84 @@ for (const size of SIZES.filter((s) => s.phone))
     }
   });
 
-test("no button covers a missing mark, standing left of the fountain", async ({
-  browser,
-}) => {
-  const small = SIZES.find((s) => s.width === 667)!;
-  const { context, page, errors } = await opened(browser, small, NOTE_IDS);
-  try {
-    // As far left of the basin as the notes still open.
-    await page.evaluate(() => {
+/** The marks on the rim (head and name) and you (`me`), where a button, the
+ * keys' tray or the screen's edge covers any of them. */
+const covered = (page: Page) =>
+  page.evaluate(
+    ({ marks, foot }) => {
       const w = window as any,
-        at = { x: 1185, y: 985 };
-      Object.assign(w.__plazaWorld.bodyOf("local"), at);
-      w.__plaza.place(at);
-    });
-    await page.locator('#pz-interact[data-id="notes"]').click();
-    await expect(page.locator(".pz-notes")).toBeVisible();
-    // Each mark's head, and the buttons that lie over it.
-    const marks = NOTE_IDS.map((id) => ({
-      id,
-      ...notePlace(PLAZA_FOUNTAIN, id, 1.13),
-    }));
-    const covered = () =>
-      page.evaluate((marks) => {
-        const v = (window as any).__plaza.view(),
-          buttons = [...document.querySelectorAll(".pz-hud button")].map((b) =>
-            b.getBoundingClientRect(),
+        v = w.__plaza.view(),
+        me = w.__plazaWorld.bodyOf("local"),
+        over = [...document.querySelectorAll(".pz-hud button, .pz-notes")]
+          .map((b) => b.getBoundingClientRect())
+          .filter((b) => b.width > 0);
+      const things = [
+        ...marks.map((m) => ({ ...m, half: 17, up: 12, down: foot })),
+        // From the feet to the name over the head (YOU, fountain-notes.ts).
+        { id: "me", x: me.x, y: me.y, half: 24, up: 76, down: 10 },
+      ];
+      return things
+        .filter((m) => {
+          const x0 = (m.x - m.half - v.x0) * v.z,
+            x1 = (m.x + m.half - v.x0) * v.z,
+            y0 = (m.y - m.up - v.y0) * v.z,
+            y1 = (m.y + m.down - v.y0) * v.z;
+          return (
+            x0 < 0 ||
+            y0 < 0 ||
+            over.some(
+              (b) => x1 > b.left && x0 < b.right && y1 > b.top && y0 < b.bottom,
+            )
           );
-        return marks
-          .filter((m) => {
-            const x = (m.x - v.x0) * v.z,
-              y = (m.y - v.y0) * v.z,
-              r = 15 * v.z;
-            return buttons.some(
-              (b) =>
-                b.width > 0 &&
-                x + r > b.left &&
-                x - r < b.right &&
-                y + r > b.top &&
-                y - r < b.bottom,
-            );
-          })
-          .map((m) => m.id);
-      }, marks);
-    await expect
-      .poll(covered, { message: "before a note, from here" })
-      .not.toEqual([]);
-    await press(page, NOTE_IDS[0]!);
-    await expect.poll(covered).toEqual([]);
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
+        })
+        .map((m) => m.id);
+    },
+    {
+      marks: NOTE_IDS.map((id) => ({
+        id: id as string,
+        ...notePlace(PLAZA_FOUNTAIN, id, RIM),
+      })),
+      foot: NOTE_FOOT,
+    },
+  );
+
+const F = PLAZA_FOUNTAIN;
+/** All round the basin, as near as you can stand; and as far to the left as
+ * the notes still open. */
+const ROUND = {
+  front: { x: F.x, y: F.y + F.ry + 60 },
+  left: { x: F.x - F.rx - 45, y: F.y + 20 },
+  right: { x: F.x + F.rx + 45, y: F.y + 20 },
+  behind: { x: F.x, y: F.y - F.ry - 60 },
+  "far left": { x: 1185, y: 985 },
+};
+for (const size of SIZES.filter((s) => s.lang !== "es"))
+  test(`you and every note on the rim stay clear of the keys at ${label(size)}`, async ({
+    browser,
+  }, info) => {
+    const { context, page, errors } = await opened(browser, size, NOTE_IDS);
+    try {
+      for (const [side, at] of Object.entries(ROUND)) {
+        await page.evaluate((at) => {
+          const w = window as any;
+          Object.assign(w.__plazaWorld.bodyOf("local"), at);
+          w.__plaza.place(at);
+        }, at);
+        const bar = page.locator(".pz-notes");
+        if (!(await bar.isVisible()))
+          await page.locator('#pz-interact[data-id="notes"]').click();
+        await expect(bar).toBeVisible();
+        await press(page, NOTE_IDS[0]!);
+        await expect
+          .poll(() => covered(page), { message: `covered, from the ${side}` })
+          .toEqual([]);
+        await snap(page, info, `notes-${side}-${label(size)}`);
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 test("without a note there is no button, and others' notes still ring", async ({
   browser,

@@ -1,33 +1,24 @@
 /**
- * The eight keys you play your notes on by the Plaza's fountain, a little
- * xylophone along the bottom (docs/keeper-notes.md, "The keys"). A note you
- * haven't won is a locked key; a tap on it says whose it is.
+ * The eight keys you play your notes on by the Plaza's fountain: a harp of
+ * water glasses along the bottom (glass-harp.ts; docs/keeper-notes.md, "The
+ * keys"). A note you haven't won is a dry, locked glass; a tap on it says
+ * whose it is.
  */
 import {
   KEEPER_NOTES,
   type KeeperNote,
   type KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
-import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { esc, iconButton } from "../../ui/components";
+import { glassSvg, traySvg } from "./glass-harp";
+import { noteName, noteWonBy, spokenName } from "./note-names";
 
-export const noteName = (id: KeeperNoteId) => t(`storynotes.name.${id}`);
-
-/** Whose a note is, and what wins it. */
-export function noteWonBy({ id, keeper }: KeeperNote) {
-  if (!keeper) return t("storynotes.locked.finale", { note: noteName(id) });
-  return t("storynotes.locked", {
-    note: noteName(id),
-    name: RAID_BOSSES[keeper].name,
-  });
-}
-
-function keyMarkup(note: KeeperNote, mine: boolean) {
+function keyMarkup(note: KeeperNote, step: number, mine: boolean) {
   const octave = note.semitone === 12 ? ' class="is-high"' : "";
   const label = mine ? noteName(note.id) : noteWonBy(note);
-  return `<button type="button" class="pz-note${mine ? "" : " is-locked"}" data-note="${note.id}" style="--note:${note.color}" aria-label="${esc(label)}">${mine ? "" : menuIcon("lock")}<b${octave}>${esc(noteName(note.id))}</b></button>`;
+  return `<button type="button" class="pz-note${mine ? "" : " is-locked"}" data-note="${note.id}" style="--note:${note.color}" aria-label="${esc(label)}">${glassSvg(step, mine)}${mine ? "" : menuIcon("lock")}<b${octave}>${esc(spokenName(note.id))}</b></button>`;
 }
 
 /** Left between the keys and whoever stands over them (px). */
@@ -37,8 +28,8 @@ export interface NotesBar {
   readonly open: boolean;
   show(mine: ReadonlySet<KeeperNoteId>): void;
   hide(): void;
-  /** How much of the screen's bottom the open keys cover (px). */
-  covers(): number;
+  /** Where the open keys start, down the screen, less a little air (px). */
+  top(): number;
   /** Its key moves, as a struck bar does. */
   strike(note: KeeperNoteId): void;
   /** Marks the notes that ring at the fountain now. */
@@ -78,25 +69,27 @@ export function notesBar(
     },
     show(mine) {
       bar.innerHTML =
-        KEEPER_NOTES.map((n) => keyMarkup(n, mine.has(n.id))).join("") +
+        KEEPER_NOTES.map((n, step) => keyMarkup(n, step, mine.has(n.id))).join(
+          "",
+        ) +
         iconButton("cancel", t("storynotes.close"), {
           class: "pz-notes-close",
           "data-notes-close": "",
-        });
+        }) +
+        traySvg(KEEPER_NOTES, mine);
       bar.hidden = false;
     },
     hide() {
       bar.hidden = true;
     },
-    covers: () =>
-      bar.hidden ? 0 : host.clientHeight - bar.offsetTop + KEY_AIR,
+    top: () => bar.offsetTop - KEY_AIR,
     strike(id) {
       keyOf(id)?.animate(
         [
-          { transform: "translateY(4px)", filter: "brightness(1.25)" },
+          { transform: "translateY(3px)", filter: "brightness(1.18)" },
           { transform: "none", filter: "none" },
         ],
-        { duration: 260, easing: "ease-out" },
+        { duration: 420, easing: "ease-out" },
       );
     },
     ringing(notes) {
