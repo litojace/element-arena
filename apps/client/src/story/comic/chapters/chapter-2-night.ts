@@ -3,7 +3,7 @@
  * dark, and the cliffhanger; then what comes next (chapter-2-ending.ts).
  */
 import type { ComicPage } from "../comic-types";
-import { KEEPER_NOTES } from "../cues/notes";
+import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
 export const NIGHT: ComicPage[] = [
   {
@@ -75,8 +75,19 @@ export const NIGHT: ComicPage[] = [
             semitones: KEEPER_NOTES.re,
             volume: 0.3,
           },
-          { at: 1600, cue: "mm", semitones: -0.5, cutAfter: 300 },
-          { at: 3400, cue: "mm", semitones: -0.15 },
+          {
+            at: 1600,
+            cue: "mm",
+            semitones: -0.5,
+            cutAfter: 300,
+            volume: HUM_IN_THE_DARK,
+          },
+          {
+            at: 3400,
+            cue: "mm",
+            semitones: -0.15,
+            volume: HUM_IN_THE_DARK,
+          },
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1 },
