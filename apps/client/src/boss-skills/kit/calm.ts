@@ -48,13 +48,14 @@ export function play<T extends { age: number }>(
   if (held !== false && it.age < life && show > 0.01)
     draw(stage.still(show), { ...it, age: held });
 }
-/** One of a boss's own moments. */
+/** One of a boss's own moments; `held` where another age tells its own best. */
 export const playMoment = (
   stage: Stage,
   m: Moment,
   life: Record<MomentKind, number>,
   draw: (stage: Stage, m: Moment) => void,
-) => play(stage, m, life[m.kind], STILL_MOMENT[m.kind], draw);
+  held: Partial<typeof STILL_MOMENT> = {},
+) => play(stage, m, life[m.kind], held[m.kind] ?? STILL_MOMENT[m.kind], draw);
 /** A warning's own picture: growing or, under Reduce motion, held. */
 export function playWarning(
   stage: Stage,

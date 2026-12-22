@@ -4,7 +4,11 @@ import type { BossCast } from "../../apps/client/src/boss-performance";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import { drawCragmuffSkills } from "../../apps/client/src/boss-skills/cragmuff";
 import { drawInkpurrSkills } from "../../apps/client/src/boss-skills/inkpurr";
-import { faded } from "../../apps/client/src/boss-skills/kit/calm";
+import {
+  faded,
+  playMoment,
+  STILL_MOMENT,
+} from "../../apps/client/src/boss-skills/kit/calm";
 import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
 import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
 import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
@@ -166,4 +170,21 @@ it("fades every pen of the engine, and nothing else about it", () => {
     [6, 0xff, 0.5],
   ]);
   expect(fx.reduced).toBe(true);
+});
+
+it("holds a boss's own moment at its own best age", () => {
+  const ages: number[] = [];
+  const hold = (own?: object) =>
+    pictured(false, { calm: true }, (stage) =>
+      playMoment(
+        stage,
+        { kind: "beaten", age: 0.5, landed: 10, x: 0, y: 0, seed: 1 },
+        { chapter: 2, hurt: 1, stagger: 1, beaten: 2 },
+        (_, m) => ages.push(m.age),
+        own,
+      ),
+    );
+  hold();
+  hold({ beaten: 1.25 });
+  expect(ages).toEqual([STILL_MOMENT.beaten, 1.25]);
 });

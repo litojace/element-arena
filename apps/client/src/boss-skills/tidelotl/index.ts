@@ -98,5 +98,6 @@ export function drawTidelotlSkills(
   ))
     play(stage, g, POP_LIFE, 0.2, WENT[g.kind] ?? drawPop);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
-    playMoment(stage, m, MOMENT_LIFE, drawMoment);
+    // Still, its ring of water is at its height.
+    playMoment(stage, m, MOMENT_LIFE, drawMoment, { beaten: 0.4 });
 }

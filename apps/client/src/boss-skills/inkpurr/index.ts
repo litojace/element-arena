@@ -89,5 +89,8 @@ export function drawInkpurrSkills(
   for (const g of vanished.follow(stage.state, snuffsNow(stage), clock, 0.5))
     play(stage, g, 0.4, 0.1, drawLetGo);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
-    playMoment(stage, m, MOMENT_LIFE, (s, it) => drawMoment(s, it, bodies));
+    playMoment(stage, m, MOMENT_LIFE, (s, it) => drawMoment(s, it, bodies), {
+      // Still, the puddle has its moon whole again.
+      beaten: 1.25,
+    });
 }
