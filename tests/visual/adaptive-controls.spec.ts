@@ -5,6 +5,7 @@ import ja from "../../apps/client/src/i18n/areas/battle/ja";
 import ko from "../../apps/client/src/i18n/areas/battle/ko";
 import vi from "../../apps/client/src/i18n/areas/battle/vi";
 import zh from "../../apps/client/src/i18n/areas/battle/zh-Hans";
+import { prismNameContrast } from "./prism-names";
 import {
   createRoom,
   openHub,
@@ -237,7 +238,10 @@ for (const kind of ["duel", "prismatail"] as const)
             width(last, name),
           );
         expect(now.word.height).toBeGreaterThan(phone.word.height);
-        if (kind === "prismatail")
+        if (kind === "prismatail") {
+          const contrast = await prismNameContrast(page);
+          expect(contrast).toHaveLength(2);
+          expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
           for (const [language, words] of Object.entries(LANGUAGES)) {
             const room = await nameRoom(page, {
               turn: words["battle.prism.turn"],
@@ -249,6 +253,7 @@ for (const kind of ["duel", "prismatail"] as const)
             ).toBeGreaterThan(0);
             expect(room.names, `${language} names`).toBeGreaterThan(4);
           }
+        }
         await snap(page, info, `adaptive-${kind}-${screen.width}`);
         last = now;
       }

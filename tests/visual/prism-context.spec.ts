@@ -7,6 +7,7 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { prismNameContrast } from "./prism-names";
 
 /**
  * Prismatail's Turn mirror / Look away on phones (owner, 24 Nov 2026): two
@@ -181,6 +182,9 @@ for (const size of SIZES)
         )
         .toEqual(["turn:false", "away:false"]);
       await expect.poll(() => offSlot(page)).toBeLessThanOrEqual(1);
+      // Their names read in full there too: only the discs dim.
+      for (const contrast of await prismNameContrast(page))
+        expect(contrast).toBeGreaterThanOrEqual(4.5);
 
       // By a mirror: Turn mirror lights up; round, its icon centred.
       const mirror = await page.evaluate(

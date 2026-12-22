@@ -14177,7 +14177,8 @@ body.battle-active.touch-mode.battle-raid
   font-size: 0;
   pointer-events: auto;
   transition:
-    opacity 0.15s ease-out,
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
     box-shadow 0.15s ease-out;
 }
 /* A bigger screen (mobile-input.ts pairArc): round Dash, Look away in the
@@ -14205,18 +14206,30 @@ body.battle-active.touch-mode.battle-raid
   button::before {
   content: none;
 }
-/* Turn mirror with no mirror in reach: still there, dimmed. */
+/* Turn mirror with no mirror in reach: still there, dimmed. The disc, rim and
+   icon dim (--shown), not the name, which has to read on a pale floor. */
 body.battle-active.touch-mode.battle-raid
   .touch-context
   #raid-prism-controls.is-context
   button:not([data-ready]) {
-  opacity: 0.5;
+  --shown: 50%;
+  opacity: 1;
+  border-color: color-mix(in srgb, #e5cc89 var(--shown), transparent);
+  background: color-mix(in srgb, #14223bf0 var(--shown), transparent)
+    padding-box;
 }
 body.battle-active.touch-mode.battle-raid
   .touch-context
   #raid-prism-controls.is-context
   [data-prism-away]:not([data-ready]) {
-  opacity: 0.8;
+  --shown: 80%;
+}
+body.battle-active.touch-mode.battle-raid
+  .touch-context
+  #raid-prism-controls.is-context
+  button:not([data-ready])
+  .prism-icon {
+  opacity: var(--shown);
 }
 body.battle-active.touch-mode.battle-raid
   .touch-context
