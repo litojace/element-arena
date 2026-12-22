@@ -8,3 +8,5 @@ Rows: stack, revive (the raider is down), bait, pair (two raiders side by side),
 
 `line-under-bar-667` (2x crops): the line under the boss bar on Prismell, Lumiwick and Storm Twins. Rows: the hint (English), then a teammate's signal in English, Vietnamese, Spanish.
 `nightfall-667` (2x): Ascendant Inkpurr's Nightfall as it closes in, at its darkest (its own warning keeps the line), and landed (the signal takes it).
+
+`line-edge-before-after` (another PR, branch claude/raid-line-edge): the line under the boss bar on all seven floors, main and the PR, 2x crops at 667x375 and 844x390; last row Prismell at real size.
