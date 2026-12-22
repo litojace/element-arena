@@ -151,13 +151,9 @@ they merge.
 - A Reel's sound needs the real songs. The visual harness answers every song
   with two seconds of silence (`tests/visual/song-stand-in.ts`, since 20 Dec),
   so a spec that renders sound calls `realSongs`
-  (`scripts/pvp-video/game-sound.ts`) before it opens the page:
+  (`scripts/pvp-video/game-sound.ts`) before it opens the page, as
   `music.spec.ts`, the match Reels' `audio.spec.ts` and the launch Reel's
-  `sound.spec.ts` do. Without it the music is missing and nothing fails.
-- **Handle**: `@tussletails` (the owner, 3 Dec 2026; before, `@elementarena.usa`).
-- **Name**: TussleTails
-- **Category** (professional account): Video Game
-- **Bio** (Instagram allows 150 characters; this is 102):
+  `sound.spec.ts` do. A render whose song comes silent stops with an error.
 
   ```
   Real-time creature battles ⚔️
