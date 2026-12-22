@@ -35,7 +35,7 @@ it blind, without the English, and their notes are in it.
 | --- | --- | --- |
 | Say who and what. A reader of one bubble knows who does it | "Đất ngân sai. Nó rung hoài." | "Tiếng Ngân lệch rồi. Nó làm cả ngọn núi rung lên." |
 | Whole sentences. A two-word sentence only when the pause is the joke | "Ai bén mảng tới là nó húc. Nên. Kế A. Tui ủi." | "Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào." |
-| Explain a story word the first time, on the page, in a character's mouth | "Phải đụng nhau mới nghe được nốt của nhau. Vậy đó." | "Ai cũng có một nốt nhạc trong người, như cái chuông." and one bubble more |
+| Explain a story word the first time, on the page, in a character's mouth | "Phải đụng nhau mới nghe được nốt của nhau. Vậy đó." | "Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu." and one bubble more |
 | A pun that dies is replaced: a new joke, or the plain feeling | "Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu." | "Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng." |
 | No English idiom word for word | "Nãy mình bận đỉnh ở chỗ khác." (c5) | "Xin lỗi tới trễ. Mình mắc tỏa sáng ở chỗ khác." |
 | | "Trừ khi có diễn." (c5) | "Ai nhặt được thì của người đó. Trừ khi tối nay có buổi diễn." |
@@ -76,9 +76,9 @@ pick another.
 
 **A note** (what everybody has inside)
 
-1. nốt nhạc: "Ai cũng có một nốt nhạc trong người, như cái chuông."
-2. nốt riêng: "Ai cũng có một nốt riêng, giống như cái chuông vậy."
-3. âm riêng: "Ai cũng có một âm riêng trong người, giống như cái chuông vậy."
+1. nốt nhạc: "Ai cũng có một nốt nhạc trong người."
+2. nốt riêng: "Ai cũng có một nốt riêng."
+3. âm riêng: "Ai cũng có một âm riêng trong người."
    Weaker: ĐÔ, RÊ, MI are nốt, never âm.
 
 **The Hum** (the song under everything; never "under the ground", in any

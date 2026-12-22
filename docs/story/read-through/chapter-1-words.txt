@@ -111,22 +111,22 @@ ja: 新顔だね。新顔とは、まず手合わせ。それが礼儀だよ。
 ko: 새로 왔구나. 새로 오면 대련 한판. 그게 예의야.
 == Opening · page 3a, your reply
 = story.ch1.opening.premise | Wombolder
-en: A tussle's how we say hello. Everybody has a note inside, like a bell.
-vi: Giao lưu là để chào nhau. Ai cũng có một nốt nhạc trong người, như cái chuông.
-es: Un amistoso es nuestro saludo. Todos llevamos una nota adentro, como campanas.
-zh: 切磋就是我们打招呼的方式。每个人身体里都有一个音，像一口钟。
-ja: 手合わせは、ここのあいさつ。誰でも体の中に音をひとつ持ってる。鐘みたいにね。
-ko: 대련은 여기 인사야. 누구나 몸속에 음이 하나 있어. 종처럼 말이야.
+en: Everybody's got a note in them. You can't hear it from outside.
+vi: Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu.
+es: Todos llevamos una nota adentro. Desde afuera no se oye.
+zh: 每个人身体里都有一个音。光从外面是听不见的。
+ja: 誰でも、体の中に音をひとつ持ってる。外からは聞こえないんだ。
+ko: 누구나 몸속에 음이 하나 있어. 밖에서는 안 들려.
 = +story.ch1.opening.premiseBump | Wombolder
-en: But you can't hear somebody's note until you bump. So we bump! Ready?
-vi: Mà phải đụng nhau mới nghe được nốt của nhau. Vậy thì đụng thôi! Sẵn sàng chưa?
-es: Pero nadie oye tu nota hasta que chocamos. ¡Así que a chocar! ¿Empezamos?
-zh: 可是不碰一碰，就听不见对方的音。所以，来碰一碰吧！准备好没？
-ja: でも、ぶつからないと相手の音は聞こえない。だから、ぶつかろう！準備はいい？
-ko: 그런데 부딪혀야 상대의 음이 들려. 그러니까 부딪혀 보자! 준비됐어?
+en: So we tussle. Bump into me, and I'll hear yours. Nobody gets hurt.
+vi: Nên mình mới giao lưu. Đụng tui đi, tui sẽ nghe được nốt của bạn. Không đau đâu.
+es: Para eso es el amistoso: choca conmigo y oiré la tuya. Nadie sale lastimado.
+zh: 所以才要切磋。你来撞我一下，我就能听见你的音。放心，不会受伤的。
+ja: だから手合わせするのさ。オレにぶつかれば、きみの音が聞こえる。ケガはしないよ。
+ko: 그래서 대련하는 거야. 나한테 부딪히면 네 음이 들려. 아무도 안 다쳐.
 = story.ch1.opening.bringIt | your reply
-en: Bring it on.
-vi: Sẵn sàng. Vào đi!
+en: Bring it.
+vi: Vào đi!
 es: ¡Dale!
 zh: 来吧！
 ja: よし、いこう！
@@ -177,12 +177,12 @@ ja: 土地は七つ、音も七つ。ここが守るのは最初の音、「ド�
 ko: 일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.
 == Plan A · new page, the memory (P2)
 = +story.ch1.planA.theKeeper | Wombolder
-en: Cragmuff is our Keeper. One headbutt a morning tunes the mountain and wakes us.
-vi: Thú Giữ Nốt ở đây là bác Cragmuff. Sáng nào bác cũng húc cột để chỉnh tông.
-es: Cragmuff es el Guardián. Su cabezazo de cada mañana afina todo y nos despierta.
-zh: Cragmuff是这儿的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。
-ja: Cragmuffは谷を守るキーパー。毎朝の頭突きで、山の音が合って、村も目を覚ます。
-ko: Cragmuff가 우리 키퍼야. 아침마다 기둥을 들이받아 음을 맞추고 마을을 깨워.
+en: Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.
+vi: Bác Cragmuff là Thú Giữ Nốt ĐÔ. Sáng bác húc cột: núi đúng tông, cả làng dậy.
+es: Cragmuff es el Guardián del DO. Con un cabezazo al día, afina y nos despierta.
+zh: Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。
+ja: Cragmuffは「ド」を守るキーパー。毎朝の頭突きで山の音が合って、村も目を覚ます。
+ko: Cragmuff가 “도”의 키퍼야. 아침마다 박치기로 산의 음을 맞추고 마을을 깨워.
 = +story.ch1.planA.thisWeek | Wombolder
 en: But this week, no headbutt. The whole village overslept. Then rocks fell.
 vi: Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống.

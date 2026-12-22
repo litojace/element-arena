@@ -42,9 +42,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Wombolder | Can't hear your note till we bump. So. | A tussle's how we say hello. Everybody has a note inside, like a bell. |
-| Wombolder | _(new)_ | But you can't hear somebody's note until you bump. So we bump! Ready? |
-| your reply | Bring it. | Bring it on. |
+| Wombolder | Can't hear your note till we bump. So. | Everybody's got a note in them. You can't hear it from outside. |
+| Wombolder | _(new)_ | So we tussle. Bump into me, and I'll hear yours. Nobody gets hurt. |
+| your reply | _same_ | Bring it. |
 | your reply | _same_ | …Is the rock okay? |
 | Wombolder | _same_ | That's Terradon. It's fine. It's been fine for two hundred years. |
 
@@ -66,7 +66,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Cragmuff is our Keeper. One headbutt a morning tunes the mountain and wakes us. |
+| Wombolder | _(new)_ | Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us. |
 | Wombolder | _(new)_ | But this week, no headbutt. The whole village overslept. Then rocks fell. |
 
 ### Plan A · page 2

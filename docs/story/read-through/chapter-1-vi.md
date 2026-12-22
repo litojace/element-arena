@@ -42,9 +42,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | Phải đụng nhau mới nghe được nốt của nhau. Vậy đó. | Giao lưu là để chào nhau. Ai cũng có một nốt nhạc trong người, như cái chuông. |
-| Wombolder | _(new)_ | Mà phải đụng nhau mới nghe được nốt của nhau. Vậy thì đụng thôi! Sẵn sàng chưa? |
-| your reply | Chơi luôn. | Sẵn sàng. Vào đi! |
+| Wombolder | Phải đụng nhau mới nghe được nốt của nhau. Vậy đó. | Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu. |
+| Wombolder | _(new)_ | Nên mình mới giao lưu. Đụng tui đi, tui sẽ nghe được nốt của bạn. Không đau đâu. |
+| your reply | Chơi luôn. | Vào đi! |
 | your reply | …Cục đá đó có sao hông? | …Tảng đá kia có sao không? |
 | Wombolder | Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi. | Cụ Terradon đó. Cụ khỏe lắm. Khỏe suốt hai trăm năm nay rồi. |
 
@@ -66,7 +66,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Thú Giữ Nốt ở đây là bác Cragmuff. Sáng nào bác cũng húc cột để chỉnh tông. |
+| Wombolder | _(new)_ | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Sáng bác húc cột: núi đúng tông, cả làng dậy. |
 | Wombolder | _(new)_ | Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống. |
 
 ### Plan A · page 2

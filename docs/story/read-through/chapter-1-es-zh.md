@@ -42,8 +42,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | No se oye tu nota hasta que chocamos. Así es. | Un amistoso es nuestro saludo. Todos llevamos una nota adentro, como campanas. | 不碰一下，就听不到你的音。就这样。 | 切磋就是我们打招呼的方式。每个人身体里都有一个音，像一口钟。 |
-| Wombolder | _(new)_ | Pero nadie oye tu nota hasta que chocamos. ¡Así que a chocar! ¿Empezamos? | _(new)_ | 可是不碰一碰，就听不见对方的音。所以，来碰一碰吧！准备好没？ |
+| Wombolder | No se oye tu nota hasta que chocamos. Así es. | Todos llevamos una nota adentro. Desde afuera no se oye. | 不碰一下，就听不到你的音。就这样。 | 每个人身体里都有一个音。光从外面是听不见的。 |
+| Wombolder | _(new)_ | Para eso es el amistoso: choca conmigo y oiré la tuya. Nadie sale lastimado. | _(new)_ | 所以才要切磋。你来撞我一下，我就能听见你的音。放心，不会受伤的。 |
 | your reply | _same_ | ¡Dale! | 来就来。 | 来吧！ |
 | your reply | _same_ | …¿La roca está bien? | _same_ | ……那块石头没事吧？ |
 | Wombolder | Es Terradon. Está bien. Lleva doscientos años bien. | Es Terradon. Está bien. Lleva doscientos años así de bien. | 那是Terradon。它没事，两百年来一直没事。 | 那是Terradon。它好着呢，都好了两百年了。 |
@@ -66,7 +66,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _(new)_ | Cragmuff es el Guardián. Su cabezazo de cada mañana afina todo y nos despierta. | _(new)_ | Cragmuff是这儿的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。 |
+| Wombolder | _(new)_ | Cragmuff es el Guardián del DO. Con un cabezazo al día, afina y nos despierta. | _(new)_ | Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。 |
 | Wombolder | _(new)_ | Pero esta semana, nada. Toda la aldea se quedó dormida. Y luego cayeron rocas. | _(new)_ | 可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。 |
 
 ### Plan A · page 2
