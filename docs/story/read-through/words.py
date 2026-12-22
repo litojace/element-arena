@@ -24,6 +24,8 @@ In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 """
 MAX = 80  # COMIC_LINE_MAX
+# A Keeper stage's goal has a row of its own in the briefing, wider than a bubble.
+MAX_GOAL = 90
 I18N = "apps/client/src/i18n/areas"
 LINE = re.compile(r'"([\w.-]+)":\s*(?:"((?:[^"\\]|\\.)*)"|\'((?:[^\'\\]|\\.)*)\')')
 
@@ -66,7 +68,8 @@ def problems(pages, today):
                 if not text:
                     yield f"{where}: no {lang}"
                     continue
-                if width(text, lang) > MAX:
+                most = MAX_GOAL if line["key"].startswith("story.win.") else MAX
+                if width(text, lang) > most:
                     yield f"{where} {lang}: {width(text, lang)} wide: {text}"
                 if re.search(r'[<>"&]', text):
                     yield f"{where} {lang}: a character the game can't show: {text}"

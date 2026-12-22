@@ -642,3 +642,29 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _(new)_ | Come Down |
 | name | _(new)_ | Unsent Wishes |
 | name | _(new)_ | Forty-Seven Chestnuts |
+
+### Why this fight, one line on each stage card
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| card | _(new)_ | Say hi to Pyranda with a tussle. It's already sorry. |
+| card | _(new)_ | Two Echoes are playing in the ember rain. Clear them out. |
+| card | _(new)_ | Carry five embers to a cold hearth. Echoes want them too. |
+| card | _(new)_ | Hold the one warm spot till the wax melts. It only fits one. |
+| card | _(new)_ | Cindrake's own Echo blocks the stairs. It learned to dive. |
+| card | _(new)_ | Light the braziers, so Lumiwick has somewhere warm to land. |
+| card | _(new)_ | Take the wishes down for Granny Maple. Echoes love the glow. |
+| card | _(new)_ | Get the forty-seventh chestnut back from three Pyranda Echoes. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| goal | _(new)_ | Wear Lumiwick down. When it flies up out of reach, hold one brazier's ring till it lands. |
+
+### The Notebook, "So far"
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| Notebook | _(new)_ | Lumiwick hid in the sky so it wouldn't go out. Now it has somewhere to land. |
+| Notebook | _(new)_ | The wrong note hides right below where you started. Lumiwick told only you. |

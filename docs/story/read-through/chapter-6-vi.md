@@ -642,3 +642,29 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _(new)_ | Xuống Đây Đi |
 | name | _(new)_ | Điều Ước Chưa Gửi |
 | name | _(new)_ | Bốn Mươi Bảy Hạt Dẻ |
+
+### Why this fight, one line on each stage card
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| card | _(new)_ | Chào Pyranda bằng một trận giao lưu. Bạn ấy xin lỗi sẵn rồi. |
+| card | _(new)_ | Hai Echo đang giỡn trong mưa than. Mời tụi nó đi chỗ khác. |
+| card | _(new)_ | Mang năm tàn lửa về cái bếp lạnh. Tụi Echo cũng muốn lấy. |
+| card | _(new)_ | Giữ chỗ ấm duy nhất cho tới khi sáp tan. Chỉ vừa một người. |
+| card | _(new)_ | Echo của Cindrake chặn cầu thang. Nó học được cú bổ nhào rồi. |
+| card | _(new)_ | Thắp các lư lửa lên, để Lumiwick có chỗ ấm mà đáp xuống. |
+| card | _(new)_ | Gỡ điều ước xuống giúp bà Maple. Tụi Echo mê ánh sáng lắm. |
+| card | _(new)_ | Lấy lại hạt dẻ thứ bốn mươi bảy từ ba Echo của Pyranda. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| goal | _(new)_ | Làm Lumiwick đuối sức. Khi bạn ấy bay lên cao, giữ vòng một lư lửa tới khi bạn ấy đáp. |
+
+### The Notebook, "So far"
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| Notebook | _(new)_ | Lumiwick trốn trên trời vì sợ tắt lửa. Giờ thì đã có chỗ để đáp xuống rồi. |
+| Notebook | _(new)_ | Nốt sai trốn ngay bên dưới nơi bạn bắt đầu chuyến đi. Chỉ mình bạn biết. |
