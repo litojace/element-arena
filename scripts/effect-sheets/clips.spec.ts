@@ -2,10 +2,11 @@
  * One effect filmed frame by frame in a match (README.md, "Clips"), for
  * clip.py to join: PIECE=entrance:<id>, victory:<id> or ultimate:<champion>.
  * Writes OUT/frames/0000.png on, OUT/round.json (its snapshots, for
- * scripts/pvp-video/audio.spec.ts to render the game's sound from) and
+ * scripts/skill-sfx/play-match.spec.ts to render the game's sound from) and
  * OUT/places.json (where the fighter stands on the page, frame by frame: the
  * camera glides as a round starts and ends).
  */
+import { packSnapshot, type Snapshot } from "@arena/shared";
 import { test } from "@playwright/test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -90,7 +91,15 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
         ? castUltimate(page)
         : startPhase(page, KIND === "entrance" ? "countdown" : "intermission"));
     await step(page);
-    snaps.push(await page.evaluate(() => (window as any).__arena.snapshot()));
+    // As the wire sends it: a full snapshot's zones and shots don't name
+    // their ability, and the game leaves out the sound of what it can't name.
+    snaps.push(
+      packSnapshot(
+        await page.evaluate(
+          () => (window as any).__arena.snapshot() as Snapshot,
+        ),
+      ),
+    );
     places.push(await onPage(page, "me"));
     await page.screenshot({
       path: join(frames, `${String(f).padStart(4, "0")}.png`),
