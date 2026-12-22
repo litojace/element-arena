@@ -20,7 +20,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn. | Lần trước: biển về nhà. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân. |
+| caption | Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn. | Lần trước: nước biển đã về. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân. |
 | caption | _(new)_ | Khu vườn bên kia bờ tối sầm lại. Bạn chèo thuyền qua tìm người làm vườn. |
 
 ### Opening · the jetty
@@ -49,7 +49,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _same_ | Dễ thương ghê. |
 | Duskveil | Thiệt hông? …Bạn nói cho vui thôi. | Thật không? …Bạn nói cho mình vui thôi. |
 | Duskveil | Không phải “dễ thương”! Mình là thứ trong bóng tối! | “Dễ thương” gì chứ! Ta là thứ nấp trong bóng tối! |
-| Duskveil | Vờn đi. Cho biết sợ là gì. | Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ. |
+| Duskveil | Vờn đi. Cho biết sợ là gì. | Hừm! Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ. |
 
 ### After stage T1 · who all these cats are
 
@@ -64,9 +64,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Nhầm Cửa |
-| Duskveil | Bọn bản sao dời hết rồi. Không ai tìm ra cửa nhà mình. | Tụi bản sao dời hết mọi thứ. Giờ không ai tìm ra cửa nhà mình. |
+| Duskveil | Bọn bản sao dời hết rồi. Không ai tìm ra cửa nhà mình. | Tụi bản sao dời cửa lung tung hết. Giờ không ai tìm được nhà của mình. |
 | Ash, to a hedge | Cái này nè. Chắc gần chắc luôn. | Là cửa này. Gần như chắc chắn luôn. |
-| Shadopus | _same_ | Cục đá nãy giờ là mình đó? Có thể lắm. |
+| Shadopus | Cục đá nãy giờ là mình đó? Có thể lắm. | Cục đá hồi nãy hả? Chắc là mình đó. |
 | Shadopus | _(new)_ | Mình là Shadopus. Tám tay, không nhân chứng. |
 | Shadopus | _(new)_ | Còn bạn là người làm cả ngọn núi chịu ngồi xuống. |
 | Shadopus | Bọn bản sao muốn chơi. Đoán coi bạn là đứa nào. | Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào. |
@@ -80,7 +80,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _(new)_ | Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân? |
 | Bramble | _(new)_ | Mình cũng là người làm vườn mà! Mình tỉa bụi cây. Đa số là hình mèo. |
 | Bramble | _(new)_ | Sửa Tiếng Ngân? Xe cút kít mình còn sửa không xong. Chắc là người làm vườn già. |
-| Bramble | _(new)_ | Người đó trồng cây xong là quên mất mình trồng ở đâu. |
+| Bramble | _(new)_ | Người làm vườn già đó trồng cây xong là quên mất mình trồng ở đâu. |
 | Bramble | _(new)_ | Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy hết nhớ con nào là con cưng. |
 
 ### After stage T2 · Smudged
@@ -100,7 +100,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Người Thắp Đèn |
 | Wick | _same_ | Mình là người thắp đèn. Mình sợ bóng tối. |
 | Wick | Vì vậy mình mới đi thắp đèn đó. | Vì vậy mình mới làm người thắp đèn. |
-| Wick | _(new)_ | Mình mồi đèn từ bếp lửa được. Mà tụi Echo mê cửa sổ sáng đèn lắm. |
+| Wick | _(new)_ | Mình lấy lửa từ bếp để thắp đèn được. Mà tụi Echo mê cửa sổ sáng đèn lắm. |
 
 ### After side stage S1
 
@@ -122,11 +122,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Suỵt |
 | Duskveil | _(new)_ | Mystowl! Inkpurr thật là đứa nào? Với lại, người làm vườn là ai? |
-| Mystowl | _same_ | Không spoil đâu, nhưng trận này kết đẹp. |
+| Mystowl | Không spoil đâu, nhưng trận này kết đẹp. | Không nói trước đâu, mà trận này kết đẹp. |
 | Duskveil | _same_ | Trận nào? |
-| Mystowl | Đúng rồi. Với lại, suỵt. Luật quán trà. | Đúng vậy. Với lại, suỵt. Luật của quán trà. |
+| Mystowl | Đúng rồi. Với lại, suỵt. Luật quán trà. | Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà. |
 | Old Plum | _(new)_ | Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa. |
-| Mystowl | _(new)_ | Mình mời hai bạn đó ra ngoài đi. Nhẹ nhàng thôi. Không dùng tuyệt chiêu. |
+| Mystowl | _(new)_ | Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu. |
 
 ### After stage T5 · one hint
 
@@ -249,7 +249,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Nói Giữa Chừng |
-| Mystowl | _(new)_ | …À. Bạn đây rồi. |
+| Mystowl | _(new)_ | …À. Ra là trốn ở đây. |
 | Mystowl | _same_ | …Chưa phải lúc. |
 
 ### The yawn
@@ -276,11 +276,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | rule | Mỗi hiệp một tướng, hên xui! | Tụi bản sao chọn tướng cho bạn. Mỗi hiệp một tướng mới! |
 | rule | Luật quán trà: cấm tuyệt chiêu. Suỵt! | Luật của quán trà: cấm tuyệt chiêu. Suỵt! |
 | Duskveil | _same_ | Duskveil: Đèn treo rồi. Tìm cái bóng đi. |
-| Shadopus | Shadopus: Biến. | Shadopus: Biến mất. |
+| Shadopus | Shadopus: Biến. | Shadopus: Mình biến mất đây. |
 | Inkpurr | _same_ | Inkpurr: Đứa nào— |
 | Inkpurr | _same_ | Inkpurr: —đứa nào mới— |
 | Inkpurr | _same_ | Inkpurr: —là ta? |
-| Duskveil | Duskveil: Bạn cầm đi. Phần hù để mình. | Duskveil: Bạn cầm đi. Phần hù dọa để mình. |
+| Duskveil | Duskveil: Bạn cầm đi. Phần hù để mình. | Duskveil: Bạn cầm đèn đi. Phần hù dọa để mình. |
 | Shadopus | _same_ | Shadopus: Suỵt. Đứa thật đó. |
 | Duskveil | Duskveil: Mình còn cái khác. Lúc nào cũng còn cái khác. | Duskveil: Mình còn cây đèn khác. Lúc nào cũng còn. |
 | caption | _same_ | Inkpurr bước vào vùng sáng. |
@@ -290,9 +290,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | card | _(new)_ | Duskveil muốn hù bạn. Cho bạn ấy thử đi. |
-| card | _(new)_ | Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi. |
+| card | _(new)_ | Tụi bản sao tráo mặt mọi người. Mang mặt ai cũng cứ thắng đi. |
 | card | _(new)_ | Canh cửa sổ trong lúc Wick thắp đèn. |
-| card | _(new)_ | Trốn trên mái nhà cùng Shadopus. Tìm đứa không cười. |
+| card | _(new)_ | Trốn trên mái với Shadopus. Coi chừng Echo. Tìm đứa không cười. |
 | card | _(new)_ | Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi. |
 | card | _(new)_ | Hai đứa Echo ồn ào. Một quán trà yên tĩnh. Không tuyệt chiêu. |
 | card | _(new)_ | Đứa Echo này giống hệt Duskveil. Mà nó đáng sợ thật. |

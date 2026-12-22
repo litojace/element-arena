@@ -282,7 +282,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | El sueño de Zest está sobre el puente. Crúzalo por dentro. | _(new)_ | Zest的梦堵在桥上。从里面穿过去。 |
 | card | _(new)_ | Alguien pequeño sueña en grande. El camino pasa justo por ahí. | _(new)_ | 一个小不点做着大大的梦。路正好从里面穿过。 |
 | card | _(new)_ | Cinco sueños bonitos se cayeron por la borda. Tráelos de vuelta. | _(new)_ | 五个好梦掉下云去了。把它们带回来。 |
-| card | _(new)_ | Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas. | _(new)_ | 这个Mystowl清醒得很，还往你头上扔星星。 |
+| card | _(new)_ | Este Eco de Mystowl no tiene sueño y te lanza estrellas. | _(new)_ | 这个Mystowl清醒得很，还往你头上扔星星。 |
 | card | _(new)_ | Mystowl sabe lo que harás. Haz otra cosa. | _(new)_ | Mystowl知道你会怎么做。那就换个做法。 |
 | card | _(new)_ | Que las pesadillas no toquen el mochi. En toda la noche. | _(new)_ | 别让噩梦碰到麻糬。守一整晚。 |
 | card | _(new)_ | Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi. | _(new)_ | 穿过它的梦。带好同伴，看好点心。 |

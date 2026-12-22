@@ -26,7 +26,7 @@ ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다
 == Opening · Previously, page 2
 = story.ch3.previously | caption
 en: Last time: the tide came home. An old note said a gardener once fixed the Hum.
-vi: Lần trước: biển về nhà. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân.
+vi: Lần trước: nước biển đã về. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân.
 es: La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”.
 zh: 上回：潮水回家了。旧字条上说，曾有位园丁修好过共鸣。
 ja: 前回：潮が帰ってきた。古いメモには、昔、庭師が「ひびき」を直したとあった。
@@ -127,7 +127,7 @@ ja: かわいくない！闇にひそむアレなんだから！
 ko: 귀엽다니요! 저는 어둠 속의 그것이라고요!
 = story.ch3.opening.tussle | Duskveil
 en: Tussle me. I'll show you scary.
-vi: Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ.
+vi: Hừm! Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ.
 es: Un amistoso conmigo. Ya verás lo que es miedo.
 zh: 来跟我切磋一场。让你见识见识什么叫吓人。
 ja: 手合わせしよう。こわいってどういうことか、見せてあげる。
@@ -164,7 +164,7 @@ ja: ドアちがい
 ko: 문을 잘못 찾았다
 = story.ch3.row.moved | Duskveil
 en: The copies moved everything. Nobody can find their own door.
-vi: Tụi bản sao dời hết mọi thứ. Giờ không ai tìm ra cửa nhà mình.
+vi: Tụi bản sao dời cửa lung tung hết. Giờ không ai tìm được nhà của mình.
 es: Las copias movieron todo. Nadie encuentra su propia puerta.
 zh: 分身把东西全挪了。谁都找不到自家的门。
 ja: 分身が全部動かしちゃった。誰も自分の家のドアが見つからないの。
@@ -178,7 +178,7 @@ ja: これだよ。ほぼ、間違いない。
 ko: 이 문이에요. 거의 확실해요.
 = quips.shadopus.rock | Shadopus
 en: Was I that rock? Maybe. Maybe not.
-vi: Cục đá nãy giờ là mình đó? Có thể lắm.
+vi: Cục đá hồi nãy hả? Chắc là mình đó.
 es: ¿Esa roca era yo? Quizás. Quizás no.
 zh: 刚才那块石头是我吗？也许哦。
 ja: さっきの岩、わたしだった？かもね。
@@ -242,7 +242,7 @@ ja: ひびきを直す？手押し車も直せないのに。それ、年寄り�
 ko: 울림을 고쳐요? 전 손수레도 못 고쳐요. 찾는 건 그 나이 많은 정원사겠네요.
 = +story.ch3.gardener.forgets | Bramble
 en: It plants things, then forgets where.
-vi: Người đó trồng cây xong là quên mất mình trồng ở đâu.
+vi: Người làm vườn già đó trồng cây xong là quên mất mình trồng ở đâu.
 es: Planta cosas y luego olvida dónde.
 zh: 它种完东西，就忘了种在哪儿。
 ja: 何か植えては、どこに植えたか忘れちゃうんだよ。
@@ -314,7 +314,7 @@ ja: だから、この係になったの。
 ko: 그래서 등불지기가 됐어요.
 = +story.ch3.wick.kettle | Wick
 en: I can light my lamp from the kettle. But Echoes love a lit window.
-vi: Mình mồi đèn từ bếp lửa được. Mà tụi Echo mê cửa sổ sáng đèn lắm.
+vi: Mình lấy lửa từ bếp để thắp đèn được. Mà tụi Echo mê cửa sổ sáng đèn lắm.
 es: Prendo mi lámpara en el fogón. Pero a los Ecos les encanta una ventana con luz.
 zh: 我可以借烧水的火点灯。可回响最喜欢亮着的窗户了。
 ja: 火は、やかんのところでもらえるの。でも窓が明るいと、エコーが寄ってきちゃう。
@@ -366,7 +366,7 @@ ja: Mystowl！本物のInkpurrはどれ？それと、庭師って誰？
 ko: Mystowl! 진짜 Inkpurr는 어느 쪽이에요? 그리고 정원사는 누구예요?
 = quips.mystowl.spoilers | Mystowl
 en: No spoilers, but this match ends well.
-vi: Không spoil đâu, nhưng trận này kết đẹp.
+vi: Không nói trước đâu, mà trận này kết đẹp.
 es: Sin spoilers, pero esta partida acaba bien.
 zh: 不剧透，但这局结局很好。
 ja: ネタバレなしで言うと、いい結末だよ。
@@ -380,7 +380,7 @@ ja: 結末って、なんの？
 ko: 무슨 결말이요?
 = story.ch3.teahouse.hush | Mystowl
 en: Yes. Also, hush. Teahouse rules.
-vi: Đúng vậy. Với lại, suỵt. Luật của quán trà.
+vi: Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà.
 es: Sí. Y silencio. Reglas de la casa de té.
 zh: 对。还有，嘘。茶馆规矩。
 ja: うん。あと、しーっ。茶屋のルール。
@@ -394,7 +394,7 @@ ja: お茶を待って、もう九日。おまけに今度は、歌まで聞こ�
 ko: 차를 아흐레나 기다렸는데. 이젠 노래까지 들리는구먼.
 = +story.ch3.teahouse.askThem | Mystowl
 en: Let's ask those two to leave. Quietly. No ultimates.
-vi: Mình mời hai bạn đó ra ngoài đi. Nhẹ nhàng thôi. Không dùng tuyệt chiêu.
+vi: Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu.
 es: Pidámosles a esos dos que se vayan. En silencio. Sin definitivas.
 zh: 我们请那两位出去吧。轻一点。不许放大招。
 ja: あの二人に出てもらおう。静かにね。必殺技はなしで。
@@ -779,7 +779,7 @@ ja: 言いかけのまま
 ko: 말하다 말고
 = +story.ch3.yawn.thereYouAre | Mystowl
 en: …Oh. There you are.
-vi: …À. Bạn đây rồi.
+vi: …À. Ra là trốn ở đây.
 es: …Oh. Ahí estás.
 zh: ……啊。原来你在这儿。
 ja: …ああ。そこにいたんだね。
@@ -900,7 +900,7 @@ ja: Duskveil：ランタン、吊るしたよ。影を探して。
 ko: Duskveil: 랜턴 걸었어요. 그림자를 찾아요.
 = story.line.c3Gone | Shadopus
 en: Shadopus: Gone.
-vi: Shadopus: Biến mất.
+vi: Shadopus: Mình biến mất đây.
 es: Shadopus: Me esfumé.
 zh: Shadopus：不见咯。
 ja: Shadopus：ドロン。
@@ -928,7 +928,7 @@ ja: Inkpurr：—ぼく？
 ko: Inkpurr: —나야?
 = story.line.c3YouCarry | Duskveil
 en: Duskveil: You carry it. I'll do the scary part.
-vi: Duskveil: Bạn cầm đi. Phần hù dọa để mình.
+vi: Duskveil: Bạn cầm đèn đi. Phần hù dọa để mình.
 es: Duskveil: Llévalo tú. De asustar me encargo yo.
 zh: Duskveil：灯你来拿。吓人的事交给我。
 ja: Duskveil：きみが持って。こわがらせる係は、わたしがやるから。
@@ -964,7 +964,7 @@ ja: Duskveilがこわがらせたいみたい。つきあってあげよう。
 ko: Duskveil이 겁주고 싶대요. 한번 해 보게 해 줘요.
 = +story.why.c3.t2 | card
 en: The copies swap everybody's faces. Win as whoever you are.
-vi: Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.
+vi: Tụi bản sao tráo mặt mọi người. Mang mặt ai cũng cứ thắng đi.
 es: Las copias cambian las caras de todos. Gana, seas quien seas.
 zh: 分身把大家的脸换来换去。不管你是谁，赢就对了。
 ja: 分身がみんなの顔を入れかえる。誰になっても、勝とう。
@@ -978,7 +978,7 @@ ja: Wickが灯りをともす間、窓を守ろう。
 ko: Wick이 등을 켜는 동안 창문을 지켜요.
 = +story.why.c3.t4 | card
 en: Hide on the roofs with Shadopus. Look for the one not grinning.
-vi: Trốn trên mái nhà cùng Shadopus. Tìm đứa không cười.
+vi: Trốn trên mái với Shadopus. Coi chừng Echo. Tìm đứa không cười.
 es: Escóndete en los techos con Shadopus. Busca al que no sonríe.
 zh: 和Shadopus一起躲上屋顶。找那只不笑的。
 ja: Shadopusと屋根に隠れよう。笑っていない子を探して。

@@ -875,7 +875,7 @@ ko: 좋은 꿈 다섯 개가 떨어졌어요. 데려와요.
 = +story.why.c4.t5 | card
 en: This Mystowl is wide awake, and it's dropping stars on you.
 vi: Mystowl này tỉnh như sáo, và đang thả sao xuống đầu bạn.
-es: Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas.
+es: Este Eco de Mystowl no tiene sueño y te lanza estrellas.
 zh: 这个Mystowl清醒得很，还往你头上扔星星。
 ja: このMystowlは、ぱっちり起きてる。しかも、星を落としてくる。
 ko: 이 Mystowl은 말똥말똥 깨어 있어요. 게다가 별까지 떨어뜨려요.
