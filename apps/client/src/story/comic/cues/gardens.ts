@@ -135,7 +135,7 @@ export const GARDENS_CUES = {
   flame: {
     recording: "story-flame",
     recipe: recipe(
-      3,
+      2.4,
       rush(1.5, 500, 650, 0.08, { flutter: { rate: 7, depth: 0.7 } }),
     ),
   },
