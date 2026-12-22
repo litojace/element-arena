@@ -187,14 +187,6 @@ export const pinningQuill: MoveFx = {
       seed = x * 3 + y,
       lasts = 0.6,
       tones = beakTones(color);
-    fx.decal({
-      kind: "crack",
-      x,
-      y: y + FEET,
-      r: 15,
-      color: PLUME.ink,
-      life: 2,
-    });
     shot(lasts * 1000, (k) => {
       const t = k * lasts;
       flutter(
