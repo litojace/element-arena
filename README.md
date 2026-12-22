@@ -11,7 +11,26 @@ The code and the attack table are on `claude/boss-skills-2-0`
   moves, in the order Cragmuff, Tidelotl, Inkpurr, Snoozaku, Prismell,
   Lumiwick, the twins.
 
-## Pilot: two directions for a signature attack
+## Pilot, finished: `pilot-final/`
+
+The two directions chosen on 22 Dec: Cragmuff's Broken Court and Tidelotl's
+Breaching Column. Today on the left, the new one on the right, the same
+recorded fight and instants, High, 844×390. The bosses' bodies are today's.
+
+- `chapter-1`, `chapter-3`, `low`, `high`: six moments and a clip at real speed.
+- `cragmuff-ground-slam/four-raiders`: chapter 3's second slam with four
+  raiders casting everything they have.
+- `cragmuff-ground-slam/spire-floor-10.webp`: the same slam on its other
+  ground, the Spire's boss floor.
+- `close-strike`, `close-warning` (in color and in gray), `close-low-and-high`:
+  3×.
+- `low-medium-reduced.webp`, `on-low.webp`: the other graphics levels, and
+  Reduce motion, which keeps today's quiet drawing.
+- `small-phone-667x375.webp`: both signatures on the smallest phone.
+
+The charge is as in `pilot/cragmuff-mountain-charge/`.
+
+## Pilot, first round: two directions for a signature attack
 
 Left to right: today, A, B. The same recorded fight and the same instants, in
 the real raid at 844×390 on High, cut to the fight. The bosses' bodies are
