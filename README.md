@@ -78,3 +78,10 @@ the same loudness. All CC0, from packs already credited
   7.5 s  story-polish, first choice (A), peak 0.04, 2.11 s
  10.4 s  story-polish, second choice (B), peak 0.03, 2.32 s
 ```
+
+## The window, redrawn (rule 12)
+
+`phase/window-directions/today-a-b.png`: the flat window beside two new ones,
+in the real fight. A, cut crystal in a gilt frame, is built on
+`claude/story-chapter-5-stages` and is what `phase/` now shows. B, petal
+panes in carved marble, is a prototype (`b-prototype.ts.txt`).
