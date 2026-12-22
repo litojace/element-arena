@@ -130,3 +130,21 @@ changes too. When either merges, these need care:
 - **Painted garden copies of Inkpurr** read today's pieces straight from
   `boss-inkpurr-paint.ts` (`buildInkPieces`, `MOUTHP`), at build time. They
   keep today's look until they are painted again.
+
+## Design A for Cragmuff in motion
+
+Made ahead of the owner's choice between A and B. The switch is off: the game
+draws today's Cragmuff.
+
+- **Where the moves come from.** `boss-cragmuff.ts` moves both drawings from
+  the same cues. A design only brings its joints (`boss-redesign/cragmuff/skeleton.ts`)
+  and its pieces (`pieces.ts`), so timings can't drift apart.
+- **What a move needs of the drawing** is tested in
+  `tests/unit/boss-redesign.test.ts`: every move, chapter and facing asks only
+  for pieces the design has.
+- **Between attacks Cragmuff stands still.** Only a charge moves it in the
+  raid, so the walk is on the film strip and not in a clip.
+- **Look at it:** `scripts/boss-redesign/strips.ts` (a move, frame by frame),
+  `strip-sheet.ts` (the strips, named, for the owner), `clip.ts` (a real raid
+  on a stepped clock, today's beside the design's; scenes in `clip-scenes.ts`).
+  What was made is on `claude/bosses-2-0-pictures`, in `step-3-cragmuff/`.

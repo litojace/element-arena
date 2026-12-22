@@ -1,28 +1,20 @@
 // What every picture for the owner shares: its fonts, its look, how it is saved.
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { assertNoFontFallback } from "../../tests/visual/font-fallback";
+import { POSTER_FONTS } from "../shared/poster-fonts.mjs";
 import { withPage } from "./browser";
-
-const FONTS = {
-  Anton: "apps/client/public/assets/fonts/anton-latin-400-normal.woff2",
-  Archivo: "apps/client/public/assets/fonts/archivo-latin-wght-normal.woff2",
-};
 
 const MIME: Record<string, string> = {
   png: "image/png",
   webp: "image/webp",
-  woff2: "font/woff2",
 };
 /** A file, inside the page itself. */
 export const data = (file: string) =>
   `data:${MIME[file.split(".").pop()!]};base64,${readFileSync(resolve(file)).toString("base64")}`;
 const STYLE = `
-${Object.entries(FONTS)
-  .map(
-    ([name, file]) =>
-      `@font-face{font-family:${name};src:url(${data(file)});font-weight:100 900}`,
-  )
-  .join("")}
+${POSTER_FONTS}
 *{box-sizing:border-box;margin:0}
 body{background:#191521;color:#fdf3dc;font:500 21px/1.35 Archivo;padding:36px}
 h1{font:400 50px/1.15 Anton;text-transform:uppercase}
@@ -44,9 +36,16 @@ export async function saveSheet(
   body: string,
   more = "",
 ) {
+  // Opened as a file, so it may load the repo's fonts.
+  const html = join(mkdtempSync(join(tmpdir(), "boss-sheet-")), "sheet.html");
+  writeFileSync(
+    html,
+    `<!doctype html><meta charset="utf-8"><style>${STYLE}${more}</style>${body}`,
+  );
   await withPage({ width, height: 900 }, async (page) => {
-    await page.setContent(`<style>${STYLE}${more}</style>${body}`);
+    await page.goto(`file://${html}`);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await assertNoFontFallback(page, file);
     await page.screenshot({ path: file, fullPage: true });
   });
 }
