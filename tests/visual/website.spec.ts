@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createRequire } from "node:module";
+import { APP_QR_LINK } from "../../apps/site/tools/app-qr";
 import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
 import { HOME, openSite, siteErrors } from "./site-open";
+import { pauseClock } from "./paused-clock";
+
+const JSQR = createRequire(import.meta.url).resolve("jsqr/dist/jsQR.js");
 
 type Word = {
   name: string;
@@ -629,7 +634,7 @@ test.describe("website", () => {
     [844, 390, 9.6],
     [1440, 900, 5.5],
   ])
-    test(`the first screen has Play now and what's new; the page is at most ${most} screens, ${w}x${h}`, async ({
+    test(`the first screen has Play now, the App Store and what's new; the page is at most ${most} screens, ${w}x${h}`, async ({
       page,
     }) => {
       // Motion paused: the hero's gallery never stops turning otherwise.
@@ -641,6 +646,7 @@ test.describe("website", () => {
       for (const sel of [
         ".hero h1",
         ".hero-in .btn-play",
+        ".hero .store-badge",
         ".hero .new-tag",
         ".new-list li:first-child",
         ".new-list li:last-child",
@@ -1190,6 +1196,7 @@ test.describe("website", () => {
     // The reader picks: it stays there.
     await picks.nth(4).click();
     await expect(show).not.toHaveClass(/turning/);
+    await pauseClock(page);
     await page.clock.runFor(15_000);
     await expect(picks.nth(4)).toHaveAttribute("aria-selected", "true");
   });
@@ -1475,77 +1482,137 @@ test.describe("website", () => {
   // leaving, titles and cards in and out, the boss faces and the phone.
   // CSS timelines only; none of it where they are missing or motion is
   // paused.
-  // Apple's marketing guidelines: the badge at least 40 px tall, never
-  // stretched, a quarter of its height clear on every side. Korean's is the
-  // widest: at 48 px it was squeezed into its card at 844 px (22 Dec).
-  test("the App Store badge is whole, with its clear space, in every language", async ({
-    page,
-  }) => {
-    for (const lang of ["", "es/", "vi/", "ja/", "ko/", "zh-Hans/"]) {
-      await openSite(page, lang);
-      const badge = page.locator(".store-badge img");
-      for (const [w, h] of [
-        [320, 568],
-        [390, 844],
-        [667, 375],
-        [768, 1024],
-        [844, 390],
-        [852, 393],
-        [1440, 900],
-      ]) {
-        await page.setViewportSize({ width: w, height: h });
-        await badge.scrollIntoViewIfNeeded();
-        await expect
-          .poll(() => badge.evaluate((i: HTMLImageElement) => i.naturalWidth))
-          .toBeGreaterThan(0);
-        const m = await badge.evaluate((i: HTMLImageElement) => {
-          const r = i.getBoundingClientRect();
-          const card = i.closest(".store")!;
-          const c = card.getBoundingClientRect();
-          const icon = card.querySelector(".store-icon")!;
-          const shadow = 4; // .store-icon's falls this far below it
-          return {
-            height: r.height,
-            stretch: r.width / r.height / (i.naturalWidth / i.naturalHeight),
-            clear: Math.min(
-              r.left - c.left - card.clientLeft,
-              c.right - r.right,
-              c.bottom - r.bottom,
-              r.top - icon.getBoundingClientRect().bottom - shadow,
-            ),
-          };
-        });
-        const at = `${lang || "en"} at ${w}x${h}`;
-        expect(m.height, at).toBeGreaterThanOrEqual(40);
-        // naturalWidth is whole pixels: 119.66 reads 120.
-        expect(Math.abs(m.stretch - 1), at).toBeLessThan(0.02);
-        expect(m.clear, at).toBeGreaterThanOrEqual(m.height / 4 - 0.1);
-      }
-    }
-  });
-
-  // Each phone gets its own way in (site.js): the App Store app on an iPhone
-  // or iPad, the steps to install from Chrome on Android (owner, 21 Dec
-  // 2026), each in place of the hero's Champions; other devices keep the
-  // page as it was. Android's card is on every device, and no store is
-  // named for it (its Play listing isn't live).
   const ANDROID_UA =
     "Mozilla/5.0 (Linux; Android 15; Pixel 8a) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
   const IPHONE_UA =
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
-  /** Which of the device-only buttons show. */
+  // An iPad asks for desktop pages as a Mac; its touch points give it away.
+  const IPAD_UA =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
+  const LANGS = ["", "es/", "vi/", "ja/", "ko/", "zh-Hans/"];
+
+  // The App Store badge leads the first screen on every device, in every
+  // language (owner, 22 Dec 2026), by Apple's marketing guidelines: at least
+  // 40 px tall, never stretched, a quarter of its height clear on every
+  // side. Korean's is the widest. The badge's row is one height.
+  for (const [device, userAgent, sizes] of [
+    [
+      "an iPhone",
+      IPHONE_UA,
+      [
+        [390, 844],
+        [667, 375],
+        [844, 390],
+        [852, 393],
+      ],
+    ],
+    [
+      "an Android phone",
+      ANDROID_UA,
+      [
+        [360, 740],
+        [412, 915],
+        [667, 375],
+        [844, 390],
+      ],
+    ],
+    [
+      "a computer",
+      undefined,
+      [
+        [1024, 768],
+        [1366, 650],
+        [1440, 900],
+        [1920, 1080],
+      ],
+    ],
+  ] as const)
+    test.describe(`the App Store badge on ${device}`, () => {
+      if (userAgent) test.use({ userAgent });
+      test("whole, clear and in the first screen, in every language", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        for (const lang of LANGS) {
+          await openSite(page, lang);
+          await page.evaluate(() => document.fonts.ready);
+          const badge = page.locator(".store-badge img");
+          await expect(badge).toHaveCount(1);
+          for (const [w, h] of sizes) {
+            await page.setViewportSize({ width: w, height: h });
+            await settle(page);
+            const m = await badge.evaluate(async (i: HTMLImageElement) => {
+              await i.decode();
+              const r = i.getBoundingClientRect();
+              const GOLD_EDGE = 5; // the gold button's hard edge falls this far
+              /** How far `el` stays from the badge, on its nearer axis. */
+              const gap = (el: Element) => {
+                const o = el.getBoundingClientRect();
+                const edge = el.matches(".btn-play") ? GOLD_EDGE : 0;
+                return Math.max(
+                  o.left - r.right,
+                  r.left - o.right - edge,
+                  o.top - r.bottom,
+                  r.top - o.bottom - edge,
+                );
+              };
+              const shown = (el: Element) => el.getClientRects().length > 0;
+              const row = [...i.closest(".cta")!.children].filter(shown);
+              const around = [
+                ...row.filter((el) => !el.contains(i)),
+                ...document.querySelectorAll(
+                  ".hero h1, .hero .lede, .hero .new-tag, .hero .new-list a, .hero-nav",
+                ),
+              ].filter(shown);
+              return {
+                height: r.height,
+                stretch:
+                  r.width / r.height / (i.naturalWidth / i.naturalHeight),
+                clear: Math.min(...around.map(gap)),
+                bottom: r.bottom,
+                right: r.right,
+                buttons: row
+                  .filter((el) => el.matches("a"))
+                  .map((el) => Math.round(el.getBoundingClientRect().height)),
+              };
+            });
+            const at = `${lang || "en"} at ${w}x${h}`;
+            expect(m.height, at).toBeGreaterThanOrEqual(40);
+            // naturalWidth is whole pixels: 119.66 reads 120.
+            expect(Math.abs(m.stretch - 1), at).toBeLessThan(0.02);
+            expect(m.clear, at).toBeGreaterThanOrEqual(m.height / 4 - 0.1);
+            expect(m.bottom, at).toBeLessThanOrEqual(h);
+            expect(m.right, at).toBeLessThanOrEqual(w);
+            expect(new Set(m.buttons).size, `${at}: ${m.buttons}`).toBe(1);
+            expect(m.buttons[0], at).toBeGreaterThanOrEqual(44);
+          }
+        }
+      });
+    });
+
+  // Each device gets its own way in (device.js): the App Store first on an
+  // iPhone or iPad, with the browser second; Play now first elsewhere, with
+  // the badge beside it and, on Android, the steps to install from Chrome
+  // (owner, 21 and 22 Dec 2026). No store is named for Android (its Play
+  // listing isn't live).
+  /** The hero's ways in and the bar's button, in order, as shown. */
   const wayIn = (page: Page) =>
     page.evaluate(() => {
       const shown = (sel: string) =>
-        [...document.querySelectorAll<HTMLElement>(sel)].map(
-          (el) => el.getClientRects().length > 0,
-        );
+        [...document.querySelectorAll<HTMLElement>(sel)]
+          .filter((el) => el.getClientRects().length > 0)
+          .map(
+            (el) =>
+              `${el.classList.contains("btn-play") ? "gold " : ""}${el.getAttribute("href")}`,
+          );
       return {
-        champions: shown('.hero .cta a[href="#champions"]'),
-        iphone: shown('a[href="/iphone/"].btn'),
-        android: shown('a[href="#android-install"]'),
+        bar: shown(".bar .btn"),
+        hero: shown(".hero .cta a"),
+        mobile: shown("#mobile .cta a"),
       };
     });
+  const GAME = "https://play.tussletails.com/";
+  const STORE = "https://apps.apple.com/app/id6834571864";
   const noStoreNamed = async (page: Page) => {
     expect(await page.locator("body").innerText()).not.toMatch(
       /Google Play|Play Store/i,
@@ -1559,63 +1626,108 @@ test.describe("website", () => {
       [390, 844],
       [667, 375],
     ])
-      test(`Install on Android, in the hero and Mobile, ${w}x${h}`, async ({
+      test(`Play now, the badge and Android's own button, ${w}x${h}`, async ({
         page,
       }) => {
         await page.setViewportSize({ width: w, height: h });
         await openSite(page);
         expect(await wayIn(page)).toEqual({
-          champions: [false],
-          iphone: [false],
-          android: [true, true],
+          bar: [`gold ${GAME}`],
+          hero: [`gold ${GAME}`, STORE, "#android-install"],
+          mobile: [`gold ${GAME}`, "#android-install"],
         });
         await noStoreNamed(page);
-        // Each sits in its row as its neighbours do: one height, a
-        // thumb's size.
-        for (const row of await page
-          .locator(".cta:has(a[href='#android-install'])")
-          .all()) {
-          const heights = await row
-            .locator("a:visible")
-            .evaluateAll((as) =>
-              as.map((a) => Math.round(a.getBoundingClientRect().height)),
-            );
-          expect(heights.length).toBe(2);
-          expect(heights[0]).toBe(heights[1]);
-          expect(heights[0]).toBeGreaterThanOrEqual(44);
-        }
+        await expect(page.locator(".app-qr")).toBeHidden();
         // The hero's button leads to the steps.
         await page.locator('.hero a[href="#android-install"]').click();
         await expect(page.locator("#android-install")).toBeInViewport();
       });
   });
 
+  const APPLE_WAYS = {
+    bar: [`gold ${STORE}`],
+    hero: [STORE, GAME],
+    mobile: [`gold ${STORE}`, GAME],
+  };
   test.describe("on an iPhone", () => {
     test.use({ userAgent: IPHONE_UA });
-    test("Get the app, no Android button", async ({ page }) => {
+    test("the App Store first, then the browser", async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openSite(page);
-      expect(await wayIn(page)).toEqual({
-        champions: [false],
-        iphone: [true],
-        android: [false, false],
-      });
+      expect(await wayIn(page)).toEqual(APPLE_WAYS);
       await noStoreNamed(page);
     });
   });
+  test.describe("on an iPad", () => {
+    test.use({ userAgent: IPAD_UA });
+    test("the App Store first, no QR code", async ({ page }) => {
+      await page.addInitScript(() =>
+        Object.defineProperty(Navigator.prototype, "maxTouchPoints", {
+          get: () => 5,
+        }),
+      );
+      await page.setViewportSize({ width: 1180, height: 820 });
+      await openSite(page);
+      expect(await wayIn(page)).toEqual(APPLE_WAYS);
+      await expect(page.locator(".app-qr")).toBeHidden();
+    });
+  });
 
-  test("on a desktop, the page as it was, with the Android steps", async ({
+  test("on a computer, Play now first and the badge beside it", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openSite(page);
     expect(await wayIn(page)).toEqual({
-      champions: [true],
-      iphone: [false],
-      android: [false, false],
+      bar: [`gold ${GAME}`],
+      hero: [`gold ${GAME}`, STORE],
+      mobile: [`gold ${GAME}`],
     });
     await noStoreNamed(page);
   });
+
+  // The QR code is read off the drawn page by a decoder that has nothing to
+  // do with its encoder, on a 1x screen and a 2x one, and stands exactly as
+  // tall as Play now over the badge.
+  for (const dpr of [1, 2])
+    test.describe(`the QR code at ${dpr}x`, () => {
+      test.use({ deviceScaleFactor: dpr });
+      test("scans to the app's short link", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await openSite(page);
+        const card = page.locator(".app-qr");
+        await expect(card).toBeVisible();
+        const png = await card.screenshot();
+        // A blank page of its own: the site's CSP refuses other scripts.
+        const reader = await page.context().newPage();
+        await reader.addScriptTag({ path: JSQR });
+        const read = await reader.evaluate(
+          async (src) => {
+            const img = new Image();
+            img.src = src;
+            await img.decode();
+            const g = Object.assign(document.createElement("canvas"), {
+              width: img.width,
+              height: img.height,
+            }).getContext("2d")!;
+            g.drawImage(img, 0, 0);
+            const { data } = g.getImageData(0, 0, img.width, img.height);
+            return (window as any).jsQR(data, img.width, img.height)?.data;
+          },
+          `data:image/png;base64,${png.toString("base64")}`,
+        );
+        expect(read).toBe(APP_QR_LINK);
+        const [qr, play, badge] = await Promise.all(
+          [".app-qr", ".hero .cta .btn-play", ".store-badge"].map((sel) =>
+            page.locator(sel).boundingBox(),
+          ),
+        );
+        expect(Math.abs(qr!.y - play!.y)).toBeLessThanOrEqual(0.5);
+        expect(
+          Math.abs(qr!.y + qr!.height - badge!.y - badge!.height),
+        ).toBeLessThanOrEqual(0.5);
+      });
+    });
 
   test.describe("scroll-driven motion", () => {
     /** The animations that follow the scroll, by name, and their progress. */

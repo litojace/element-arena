@@ -443,6 +443,46 @@ const ALLY: Record<string, { title: string; line: string }> = {
   es: { title: "Aliado", line: "Wombolder: ¡Pilar! ¡Mío!" },
   vi: { title: "Đồng minh", line: "Wombolder: Cột! Của tui!" },
 };
+/**
+ * Waits until the name plates stand still: moved fighters take the camera
+ * about a second to frame, more on a busy machine, and on the way there a
+ * plate passes over others. Still: none moved for ten drawn frames in a row,
+ * over 300 ms or more.
+ */
+const platesStill = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const began = performance.now();
+        let last: number[] = [],
+          frames = 0,
+          since = began;
+        const look = () => {
+          const now = performance.now(),
+            at = Array.from(
+              document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+            ).flatMap((e) => {
+              const r = e.getBoundingClientRect();
+              return [r.left, r.top, r.width];
+            });
+          if (
+            at.length === last.length &&
+            at.every((v, i) => Math.abs(v - last[i]!) < 0.25)
+          )
+            frames++;
+          else {
+            frames = 0;
+            since = now;
+          }
+          last = at;
+          if (frames >= 10 && now - since >= 300) return done();
+          if (now - began > 20_000)
+            return fail(new Error("the name plates never stood still in 20 s"));
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`the allies' title and lines (${lang} at ${size.name})`, async ({
@@ -470,7 +510,7 @@ for (const lang of ["es", "vi"] as const)
           Object.assign(b, { x: 940, y: 720, vx: 0, vy: 0 });
           k.snapshot();
         });
-        await page.waitForTimeout(600);
+        await platesStill(page);
         // No plate touches another, or a touch control.
         expect(
           await page.evaluate(() => {
