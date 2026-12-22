@@ -63,7 +63,19 @@ T2's Encore, 72 games each, is steep only while both Echoes are Hard. With
 Auralynx's Echo at Hard and Astrabun's at Normal a Hard bot wins 36% (third
 star 32%) and the human-like bot 36%; the other way round 42% and 29%. Both at
 Normal, 94%. The row takes the first of these (`encore` on a foe) once the kit
-that reads it is on main.
+that reads it is on main. That is above the 20 to 25% an Encore aims at, on
+purpose: a foe's bot level is the only thing an Encore may change, and there is
+nothing between this and both at Hard (8%, the human-like bot none of 36).
+
+## The clouds
+
+Every cloud of the Heights comes from `scenery/paint/cloud-sea.ts`, which the
+trail paints with too: `cloudSeaOf` (the sea under a sky), `cloudBank` (one run
+of it), `cotton` (one heap: at a post's foot, in a dream, seen from above) and
+`wisp` (the run a stone's foot sinks in). The comic asks for `loose: 1`, which
+makes crests uneven: a panel shows them larger than the trail does, where an
+even crest reads as a string of beads. After a change, look at dusk
+(`heights-far`), night (`heights-night`) and dawn (`heights-dawn`).
 
 ## The fountain
 

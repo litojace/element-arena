@@ -8,7 +8,8 @@ import { css, hex, mix, pen, trace, type Ctx } from "./brush";
 import { observatory } from "./heights-dome";
 import { sheepCloud } from "./heights-field";
 import { HEIGHTS, type HeightsLight } from "./heights-light";
-import { cotton, crescentMoon } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+import { crescentMoon } from "./heights-sky";
 import { house, puffTree } from "./heights-town";
 
 export const DREAM_BOX = { w: 480, h: 480 } as const;

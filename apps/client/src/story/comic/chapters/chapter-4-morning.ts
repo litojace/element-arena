@@ -123,12 +123,12 @@ const giving: ComicActor = {
   pose: "idle",
   facing: "down",
   mirrored: true,
-  spot: { x: 42.8, bottom: 34.2, height: 27 },
+  spot: { x: 44.2, bottom: 34.2, height: 27 },
 };
 /** One mochi in the paw held out: behind it, so that the paw is round it. */
 const offered: PictureProp = {
   picture: "heights-mochi-dawn",
-  spot: { x: 46.1, bottom: 39.4, height: 5 },
+  spot: { x: 47.4, bottom: 40.25, height: 3.6 },
 };
 
 /** Panel 12 · close · eye level · 6 s · the quiet panel: the offer. */
@@ -203,9 +203,9 @@ const justNice: ComicPanel = {
       ...offered,
       motion: {
         kind: "eaten",
-        at: 800,
-        via: { x: 0.6, y: -0.45 },
-        to: { x: 1.5, y: -1.15 },
+        at: 820,
+        via: { x: 0.45, y: -0.45 },
+        to: { x: 1.45, y: -1.25 },
       },
     },
   ],

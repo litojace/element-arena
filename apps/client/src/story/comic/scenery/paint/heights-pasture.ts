@@ -10,7 +10,8 @@ import { css, ink, pen, type Ctx } from "./brush";
 import { fence, sheepCloud } from "./heights-field";
 import { duskShade, groundShade } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
-import { cotton } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+
 import {
   flagPath,
   floatingStone,

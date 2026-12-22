@@ -128,7 +128,7 @@ export const NIGHT: HeightsLight = {
   stars: 1,
   moon: 1,
   haze: hex("#5a5296"),
-  cloudLit: hex("#d3cdf4"),
+  cloudLit: hex("#bdb6ea"),
   cloud: hex("#8b82c0"),
   cloudShade: hex("#5b5298"),
   cloudDeep: hex("#393270"),

@@ -30,7 +30,7 @@ export const shotCovers = (s: CameraShot) =>
   s.zoom >= 1 + (2 * Math.max(Math.abs(s.x), Math.abs(s.y))) / 100 - 1e-9;
 
 /** Ease in and out: gentle at both ends. */
-const easeInOut = (k: number) => {
+export const easeInOut = (k: number) => {
   const t = Math.min(1, Math.max(0, k));
   return t * t * (3 - 2 * t);
 };

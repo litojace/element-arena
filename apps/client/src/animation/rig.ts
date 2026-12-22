@@ -1074,7 +1074,14 @@ export class FighterRig {
         );
     }
     if (pose.reach) armR.rotation += pose.reach;
-    if (pose.offer) armL.rotation += pose.offer;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
+    }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {

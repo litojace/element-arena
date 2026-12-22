@@ -10,7 +10,8 @@ import { balloon, onBalloon, rope, type Balloon } from "./heights-balloon";
 import { duskShade, form, nightfall, solid } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
 import { baluster, newel } from "./heights-nest";
-import { cotton } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+
 import { wheel } from "./heights-wheel";
 import { wideMid } from "./heights-wide";
 
@@ -224,7 +225,7 @@ function ship(c: Ctx, light: HeightsLight) {
     [stern + 480, 80],
     [stern + 680, 66],
   ])
-    cotton(c, x, keel + 34, s, x, light, 0.5);
+    cotton(c, x, keel + 62, s * 1.25, x, light, 0.9);
   bloom(c, stern + 380, keel, 420, 40, light.haze, 0.25);
 }
 

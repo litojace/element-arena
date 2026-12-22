@@ -7,6 +7,7 @@ import type { Mood } from "../../../creature-design";
 import { SNOOZAKU_FEET, type SnoozakuPose } from "../../../boss-snoozaku";
 import { paintSnoozaku, prewarmCloseAtlas } from "../../../boss-snoozaku-rig";
 import { ANGLE } from "../comic-actors";
+import { easeInOut } from "../comic-timing";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
@@ -63,8 +64,12 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
       sx: 1 - 0.03 * swell,
       capGlow: swell,
     };
-  // It leans right down, and its trunk takes what it is given.
-  if (move === "basic") return { nod: 0.55 * swell, headUp: -13 * swell };
+  // It leans right down, stays there while its trunk takes what it is given,
+  // and comes back up with it.
+  if (move === "basic") {
+    const down = easeInOut(k / 0.34) - easeInOut((k - 0.72) / 0.28);
+    return { nod: 0.55 * down, headUp: -13 * down };
+  }
   // Chewing: slow, its cheeks working.
   if (move === "skill1")
     return {
