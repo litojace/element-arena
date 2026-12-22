@@ -1,32 +1,167 @@
 /**
- * Chapter 5, before its second side stop (S2): panel 10a of
- * docs/story/chapter-5.md on claude/story-design. Trinket has found
- * Halcyra's polishing lens, and wants a show for it. Two pages: a question of
- * its own.
+ * Chapter 5, before its second side stop (S2): the page plan's
+ * `ch5.doorstep` (docs/story/read-through/chapter-5-english.md). Trinket has
+ * found Halcyra's polishing lens, and wants a show for it.
  */
-import type { Comic, ComicPanel } from "../comic-types";
+import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 
-const doorstep: ComicPanel = {
+const TRINKET: ComicActor = {
+  who: "trinket",
+  pose: "idle",
+  facing: "left",
+  glasses: { pair: "lilac" },
+  spot: { x: 54, bottom: 15.5, height: 29 },
+};
+const HALCYRA: ComicActor = {
+  who: "halcyra",
+  pose: "idle",
+  facing: "right",
+  spot: { x: 27, bottom: 9, height: 42 },
+};
+const YOU: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "right",
+  tag: true,
+  glasses: { pair: "coral" },
+  spot: { x: 10, bottom: 13, height: 42 },
+};
+/** An off-key Echo in its costume already: a skin of the Shop's. */
+const dressed = (
+  who: "shadopus" | "glacelle" | "auralynx",
+  wears: string,
+  x: number,
+  at: number,
+): ComicActor => ({
+  who,
+  wears: `${who}-${wears}`,
+  echo: true,
+  pose: "idle",
+  facing: "down",
+  beats: [{ at, pose: "jump" }],
+  spot: { x, bottom: 8, height: 38 },
+});
+
+const myLens: ComicPanel = {
   backdrop: "promenade-door-trinket",
   width: 1,
-  ms: 4200,
-  actors: [
-    {
-      who: "trinket",
-      pose: "idle",
-      facing: "right",
-      glasses: { pair: "lilac" },
-      spot: { x: 40.5, bottom: 15.5, height: 29 },
-    },
+  ms: 5600,
+  camera: {
+    from: { x: 0, y: 0, zoom: 1 },
+    to: { x: 0, y: 0.5, zoom: 1.03 },
+    ms: 5400,
+  },
+  actors: [TRINKET, HALCYRA, YOU],
+  props: [
+    { picture: "lens-cushion", spot: { x: 42.5, bottom: 13, height: 12 } },
+  ],
+  bubbles: [
     {
       who: "halcyra",
-      pose: "idle",
-      facing: "left",
-      spot: { x: 69, bottom: 9, height: 44 },
+      line: "story.ch5.doorstep.thatsMine",
+      left: 4,
+      right: 52,
+      top: 3,
+      at: 400,
+    },
+    {
+      who: "trinket",
+      line: "story.ch5.doorstep.findersKeepers",
+      left: 49,
+      right: 6,
+      top: 12,
+      at: 2100,
     },
   ],
-  props: [
-    { picture: "lens-cushion", spot: { x: 51.5, bottom: 13, height: 12 } },
+};
+
+/** Its window, and everything it has been saving for a night like this. */
+const aShow: ComicPanel = {
+  backdrop: "promenade-door-trinket",
+  width: 1,
+  ms: 6600,
+  camera: {
+    from: { x: -20, y: -8, zoom: 1.4 },
+    to: { x: -20, y: -4, zoom: 1.4 },
+    ms: 6000,
+  },
+  actors: [
+    {
+      ...TRINKET,
+      moods: [{ at: 2900, mood: "happy" }],
+      facing: "left",
+      turns: [{ at: 2900, facing: "down" }],
+      beats: [
+        { at: 3000, pose: "jump" },
+        { at: 3900, pose: "jump" },
+      ],
+      spot: { x: 62, bottom: 12, height: 29 },
+    },
+  ],
+  cues: [
+    { at: 2900, cue: "chime" },
+    { at: 3000, cue: "hop", volume: 0.7 },
+  ],
+  bubbles: [
+    {
+      who: "trinket",
+      line: "story.ch5.doorstep.unless",
+      left: 8,
+      right: 8,
+      top: 2,
+      at: 500,
+    },
+    {
+      who: "trinket",
+      line: "story.ch5.doorstep.parade",
+      left: 10,
+      right: 10,
+      top: 19,
+      at: 3000,
+    },
+  ],
+};
+
+/** Three of them have dressed up already. */
+const howMany: ComicPanel = {
+  backdrop: "promenade-door-trinket",
+  width: 1,
+  ms: 5200,
+  camera: {
+    from: { x: -13, y: -9, zoom: 1.28 },
+    to: { x: 0, y: 0, zoom: 1.02 },
+    at: 900,
+    ms: 1500,
+  },
+  actors: [
+    dressed("shadopus", "sky-pirates", 62, 500),
+    dressed("glacelle", "rainy-day", 76, 800),
+    dressed("auralynx", "stars-stripes", 90, 1100),
+    {
+      ...TRINKET,
+      beats: [{ at: 3500, pose: "jump" }],
+      spot: { x: 43, bottom: 15.5, height: 29 },
+    },
+    { ...HALCYRA, spot: { ...HALCYRA.spot, x: 24 } },
+    { ...YOU, spot: { ...YOU.spot, x: 9 } },
+  ],
+  bubbles: [
+    {
+      who: "halcyra",
+      line: "story.ch5.doorstep.howMany",
+      left: 8,
+      right: 50,
+      top: 5,
+      at: 2100,
+    },
+    {
+      who: "trinket",
+      line: "story.ch5.doorstep.allOfThem",
+      left: 38,
+      right: 30,
+      top: 24,
+      at: 3500,
+    },
   ],
 };
 
@@ -37,55 +172,8 @@ export const CHAPTER_5_DOORSTEP: Comic = {
   kicker: "story.ch5.kicker",
   title: "story.ch5.title",
   pages: [
-    {
-      id: "finders-keepers",
-      panels: [
-        {
-          ...doorstep,
-          bubbles: [
-            {
-              who: "halcyra",
-              line: "story.ch5.doorstep.thatsMine",
-              left: 54,
-              right: 4,
-              top: 4,
-              at: 400,
-            },
-            {
-              who: "trinket",
-              line: "story.ch5.doorstep.findersKeepers",
-              left: 10,
-              right: 48,
-              top: 14,
-              at: 1700,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "how-many",
-      panels: [
-        {
-          ...doorstep,
-          ms: 2600,
-          camera: {
-            from: { x: 0, y: 0, zoom: 1 },
-            to: { x: -6, y: 0, zoom: 1.14 },
-            ms: 2400,
-          },
-          bubbles: [
-            {
-              who: "halcyra",
-              line: "story.ch5.doorstep.howMany",
-              left: 50,
-              right: 6,
-              top: 6,
-              at: 700,
-            },
-          ],
-        },
-      ],
-    },
+    { id: "my-lens", panels: [myLens] },
+    { id: "a-show", panels: [aShow] },
+    { id: "how-many", panels: [howMany] },
   ],
 };

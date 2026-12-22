@@ -55,7 +55,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
   const mine = a.who === "you";
   return {
     who: a.who === "you" ? you.champion : a.who,
-    skin: mine ? you.skin : null,
+    skin: mine ? you.skin : a.wears ? { skin: a.wears } : null,
     pose: finalPose(a),
     at: a.at ?? 0.3,
     facing: finalFacing(a),

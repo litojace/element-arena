@@ -1,6 +1,9 @@
 /**
- * Halcyra's little polishing lens on Trinket's velvet cushion (chapter 5,
- * panel 10a): a prop of its own, so it lies on any doorstep.
+ * What Halcyra polishes its beak with (chapter 5's Shade and doorstep):
+ * pictures of their own, so they lie, or are held, anywhere.
+ *
+ * - `lens-cushion`: its little lens on Trinket's velvet cushion;
+ * - `polish-lens`: the lens by itself; `polish-cloth`: the cloth.
  */
 import {
   bloom,
@@ -22,7 +25,10 @@ import { TAU, glint } from "./promenade-props";
 import type { ScenerySet } from "./scene-picture";
 
 const BOX = { w: 220, h: 140 } as const;
+const LENS_BOX = { w: 116, h: 84 } as const;
+const CLOTH_BOX = { w: 110, h: 96 } as const;
 const VELVET: RGB = hex("#8d3f63");
+const CLOTH: RGB = hex("#a9c4e6");
 
 /** A bright line along the current path, in the pen's own thinness. */
 function shine(c: Ctx, w: number, col: string) {
@@ -93,12 +99,10 @@ function tassel(c: Ctx, x: number, y: number, lean: number) {
   ink(c, 1.6);
 }
 
-/** The lens: thick crystal in a gold ring, leaning in its dent, handle and all. */
-function lens(c: Ctx) {
-  // The dent it lies in.
-  bloom(c, 112, 72, 50, 12, tone(VELVET, -0.6), 0.75);
+/** The lens: thick crystal in a gold ring, its middle at `(x, y)`, handle and all. */
+function lens(c: Ctx, x: number, y: number) {
   c.save();
-  c.translate(104, 44);
+  c.translate(x, y);
   c.rotate(-0.12);
   // Handle, turned gold, to the right.
   trace(c, [
@@ -147,7 +151,45 @@ function lens(c: Ctx) {
   c.arc(0, 0, 18, Math.PI * 1.08, Math.PI * 1.42);
   shine(c, 4, css(PROM.white, 0.95));
   c.restore();
-  glint(c, 124, 26, 11);
+  glint(c, x + 20, y - 18, 11);
+}
+
+/** The cloth: held by its middle, so it falls in soft folds. */
+function cloth(c: Ctx) {
+  const outline = () => {
+    c.beginPath();
+    c.moveTo(48, 6);
+    c.quadraticCurveTo(66, 2, 72, 12);
+    c.quadraticCurveTo(84, 40, 104, 66);
+    c.quadraticCurveTo(92, 68, 86, 80);
+    c.quadraticCurveTo(74, 74, 64, 90);
+    c.quadraticCurveTo(52, 78, 40, 88);
+    c.quadraticCurveTo(32, 74, 7, 74);
+    c.quadraticCurveTo(34, 44, 48, 6);
+    c.closePath();
+  };
+  outline();
+  grain(c, { x: 0, y: 0, w: CLOTH_BOX.w, h: CLOTH_BOX.h }, 1, (x, y) => {
+    // Folds run out from where it is pinched.
+    const turn = Math.atan2(x - 59, y + 6);
+    const fold = Math.sin(turn * 15) * 0.17;
+    const weave = (fbm(x / 3, y / 3, 61, 2) - 0.5) * 0.12;
+    return tone(CLOTH, 0.12 + fold + weave - y / 620);
+  });
+  c.save();
+  outline();
+  c.clip();
+  // A gold line woven in along its edge.
+  c.beginPath();
+  c.moveTo(12, 67);
+  c.quadraticCurveTo(36, 66, 43, 79);
+  c.quadraticCurveTo(53, 71, 64, 81);
+  c.quadraticCurveTo(73, 67, 84, 71);
+  c.quadraticCurveTo(88, 62, 98, 60);
+  shine(c, 4, css(PROM.gold));
+  c.restore();
+  outline();
+  ink(c, 2);
 }
 
 export const LENS_CUSHION_SET: ScenerySet = {
@@ -162,8 +204,16 @@ export const LENS_CUSHION_SET: ScenerySet = {
         tassel(c, 208, 77, 3);
         tassel(c, 10, 121, -2);
         tassel(c, 210, 121, 2);
-        lens(c);
+        // The dent the lens lies in.
+        bloom(c, 112, 72, 50, 12, tone(VELVET, -0.6), 0.75);
+        lens(c, 104, 44);
       },
     },
+    "polish-lens": {
+      ...LENS_BOX,
+      scale: 2,
+      paint: (c) => lens(c, 38, 42),
+    },
+    "polish-cloth": { ...CLOTH_BOX, scale: 2, paint: cloth },
   },
 };

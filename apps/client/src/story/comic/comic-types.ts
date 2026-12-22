@@ -120,6 +120,8 @@ export interface ComicActor {
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /** A skin of the Shop's it wears (a costume parade). Never "you". */
+  wears?: string;
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;

@@ -142,7 +142,7 @@ const lines: Lines<typeof storyC5> = {
     "Prismell đó. Prismell đánh bóng nguyên cái vỏ. Không sót ngày nào.",
   "story.ch5.shade.scaredOfASmudge":
     "Không ai làm tới mức đó, trừ khi sợ người ta thấy một vết bẩn.",
-  "story.ch5.shade.grayStripe": "Mình thấy cầu vồng có một sọc xám.",
+  "story.ch5.shade.grayStripe": "Mình thấy rồi. Một sọc xám.",
   "story.ch5.shade.whatKind": "Vết bẩn gì vậy?",
   "story.ch5.shade.aGrayOne":
     "Vết màu xám! Cái sọc trên hàng rào cây đó! Vết bẩn là NÓ!",

@@ -28,6 +28,7 @@ import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { GARDENS_SET } from "./gardens";
 import { DOJO_SET } from "./dojo";
 import { LANCERS_COURT_SET } from "./lancers-court";
+import { KINGFISHER_LENS_SET } from "./kingfisher-lens";
 import { LENS_CUSHION_SET } from "./lens-cushion";
 import { MIRROR_GARDEN_SET } from "./mirror-garden";
 import { PLAZA_NIGHT_SET } from "./plaza-night";
@@ -72,6 +73,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   PLAZA_NIGHT_SET,
   LANCERS_COURT_SET,
   LENS_CUSHION_SET,
+  KINGFISHER_LENS_SET,
   PHOTO_SHOOT_SET,
   PRISM_LANCES_SET,
   WORN_GLASSES_SET,

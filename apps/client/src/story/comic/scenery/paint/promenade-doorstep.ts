@@ -21,6 +21,7 @@ import { flowerHeap, pottedPalm } from "./promenade-planting";
 import { TAU, glint } from "./promenade-props";
 import { archHides, glasshouseDoor } from "./promenade-door";
 import { boards } from "./promenade-stall";
+import { costumeRack } from "./costume-rack";
 import { inkAt } from "./promenade-view";
 
 const plain = (col: RGB) => col;
@@ -57,7 +58,7 @@ export const doorstep = (whose: Doorstep) => (c: Ctx) => {
     c.strokeStyle = css(PROM.gold);
     goldLine(c);
   }
-  front(c, curtain, w);
+  front(c, curtain, w, whose === "trinket" ? SHOW_WINDOW : undefined);
   door(c, curtain, whose);
   if (whose === "sunny") {
     windowBox(c, 2230, 560, 420);
@@ -76,18 +77,34 @@ const goldLine = (c: Ctx) => {
   c.stroke();
 };
 
-/** The wall of panes either side of the door: dwarf wall, glass, curtains. */
-function front(c: Ctx, curtain: RGB, w: number) {
-  const sill = 566,
-    foot = 746,
-    head = 150,
-    pane = 214;
+/** The panes Trinket keeps open on its costumes, right of the door. */
+const SHOW_WINDOW = { from: 9, to: 13 } as const;
+const PANE = { wide: 214, first: 34, bar: 13, head: 150, sill: 566 } as const;
+const paneSides = (i: number) =>
+  [
+    i * PANE.wide + PANE.first + PANE.bar,
+    (i + 1) * PANE.wide + PANE.first - PANE.bar,
+  ] as const;
+
+/**
+ * The wall of panes either side of the door: dwarf wall, glass, curtains;
+ * behind the panes of `open`, a rack of costumes.
+ */
+function front(
+  c: Ctx,
+  curtain: RGB,
+  w: number,
+  open?: { from: number; to: number },
+) {
+  const { wide: pane, head, sill } = PANE,
+    foot = 746;
   c.fillStyle = css(PROM.marble);
   c.fillRect(0, 0, w, foot);
+  if (open) showWindow(c, curtain, open);
   for (let i = -1; i * pane < w; i++) {
-    const x0 = i * pane + 34 + 13,
-      x1 = (i + 1) * pane + 34 - 13;
-    closedCurtain(c, x0, head, x1 - x0, sill - head, curtain, i);
+    const [x0, x1] = paneSides(i);
+    if (!open || i < open.from || i > open.to)
+      closedCurtain(c, x0, head, x1 - x0, sill - head, curtain, i);
     // The light over each pane: clear glass, a corner of sky in it.
     c.beginPath();
     c.rect(x0, 26, x1 - x0, 98);
@@ -123,6 +140,95 @@ function front(c: Ctx, curtain: RGB, w: number) {
     top: 0,
     seed: 33,
   });
+}
+
+/** The costumes behind their panes, a curtain drawn aside at either end. */
+function showWindow(
+  c: Ctx,
+  curtain: RGB,
+  { from, to }: { from: number; to: number },
+) {
+  const { head: y, sill } = PANE,
+    h = sill - y;
+  const [left] = paneSides(from),
+    [, right] = paneSides(to);
+  c.save();
+  c.beginPath();
+  for (let i = from; i <= to; i++) {
+    const [x0, x1] = paneSides(i);
+    c.rect(x0, y, x1 - x0, h);
+  }
+  c.clip();
+  const panes = Array.from({ length: to - from + 1 }, (_, i) => {
+    const [x0, x1] = paneSides(from + i);
+    return (x0 + x1) / 2;
+  });
+  costumeRack(c, { x: left, y, w: right - left, h, panes });
+  for (const [x, k] of [
+    [left, 1],
+    [right, -1],
+  ] as const)
+    drawnAside(c, { x, y, h }, k, curtain);
+  c.restore();
+  for (let i = from; i <= to; i++) {
+    const [x0, x1] = paneSides(i);
+    paneShine(c, x0, y, x1 - x0, h);
+  }
+}
+
+/** A curtain tied back at a window's side: wide at the top, nipped, loose. */
+function drawnAside(
+  c: Ctx,
+  { x, y, h }: { x: number; y: number; h: number },
+  k: -1 | 1,
+  col: RGB,
+) {
+  const tie = y + h * 0.62;
+  const outline = () => {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x + k * 118, y);
+    c.quadraticCurveTo(x + k * 96, y + h * 0.42, x + k * 26, tie);
+    c.quadraticCurveTo(x + k * 62, y + h * 0.8, x + k * 56, y + h);
+    c.lineTo(x, y + h);
+    c.closePath();
+  };
+  castShade(
+    c,
+    (g) => {
+      g.translate(k * 10, 6);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + k * 118, y);
+      g.quadraticCurveTo(x + k * 96, y + h * 0.42, x + k * 26, tie);
+      g.lineTo(x + k * 56, y + h);
+      g.lineTo(x, y + h);
+      g.fill();
+    },
+    10,
+  );
+  outline();
+  c.fillStyle = css(col);
+  c.fill();
+  c.save();
+  outline();
+  c.clip();
+  // Folds, all gathered at the tie.
+  for (let i = 0; i < 7; i++) {
+    const top = x + k * (8 + i * 18),
+      foot = x + k * (4 + i * 9);
+    c.beginPath();
+    c.moveTo(top, y);
+    c.quadraticCurveTo(x + k * (6 + i * 12), y + h * 0.42, x + k * 14, tie);
+    c.quadraticCurveTo(x + k * (8 + i * 6), y + h * 0.8, foot, y + h);
+    c.lineWidth = 8;
+    c.strokeStyle = css(tone(col, i % 2 ? 0.26 : -0.26), 0.7);
+    c.stroke();
+  }
+  c.restore();
+  outline();
+  inkAt(c, 1, 2);
+  brassRail(c, { x: Math.min(x, x + k * 32), y: tie - 5, w: 32, h: 11 }, 1.6);
 }
 
 /** Cloth drawn shut behind a pane, its folds, the pane's shine over it. */
@@ -172,6 +278,16 @@ function closedCurtain(
   shade.addColorStop(1, "rgba(70,40,24,0)");
   c.fillStyle = shade;
   c.fillRect(x, y, w, 70);
+  c.restore();
+  paneShine(c, x, y, w, h);
+}
+
+/** Light slanting across a pane of glass, and its edge. */
+function paneShine(c: Ctx, x: number, y: number, w: number, h: number) {
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
   for (const [a, b] of [
     [0.16, 0.24],
     [0.48, 0.09],

@@ -64,6 +64,15 @@ export const PROMENADE_BACKDROPS = {
     layers: { far: FAR_SOFT, mid: [WIDE_SOFT] },
     ground: "painted",
   },
+  /** Through Halcyra's lens, at one pane of the Atrium's window. */
+  "promenade-lens": {
+    layers: {
+      far: FAR_SOFT,
+      mid: [WIDE_SOFT],
+      near: [{ picture: "kingfisher-lens" }],
+    },
+    ground: "painted",
+  },
   /** Prism lances over the east roofs, one after another. */
   "promenade-lances": {
     layers: {
