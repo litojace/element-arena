@@ -146,12 +146,12 @@ const lines: Lines<typeof misc> = {
   "misc.app.comingTitle": "アップデート準備中",
   "misc.app.comingText":
     "このバージョンのアプリがまだ知らない新スキルがゲームに入ったよ。遊び続けられるけど、バトルでは見えないんだ。新しいアプリはもうすぐ届くよ。",
-  "misc.beta.kicker": "iPhoneベータ",
-  "misc.beta.title": "アプリで遊ぼう",
-  "misc.beta.text":
-    "iPhone版TussleTailsはTestFlight（新しいアプリを試すためのAppleのアプリ）でベータ中、枠は{places}人。同じアカウント、同じ進行状況：App StoreからTestFlightを入れて参加してね。",
-  "misc.beta.join": "ベータに参加",
-  "misc.beta.notNow": "今はいい",
+  "misc.iphoneApp.kicker": "配信中",
+  "misc.iphoneApp.title": "アプリ版、登場！",
+  "misc.iphoneApp.text":
+    "iPhoneとiPad用のTussleTailsがApp Storeで無料配信中。いつものアカウントでログインすれば、進行状況もそのまま。ゲストの人は、先にアカウントを保存してね。",
+  "misc.iphoneApp.get": "アプリを入手",
+  "misc.iphoneApp.notNow": "今はいい",
 
   "misc.appIcon.failed": "アプリアイコンが変わらなかったよ：{reason}。",
   "misc.appIcon.tryAgain": "もう一度試してね",
