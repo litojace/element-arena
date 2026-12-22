@@ -37,13 +37,13 @@ export const CHAPTER_2: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "tide-pools" },
-      foes: [{ champion: "tidefin", level: "normal" }],
+      foes: [{ champion: "tidefin", level: "easy" }],
       rounds: 2,
       rules: [{ kind: "mutator", id: "quick" }],
       goals: [
         { kind: "clear" },
         { kind: "under", seconds: 100 },
-        { kind: "hazard-on-enemy", times: 2 },
+        { kind: "hazard-on-enemy", times: 1 },
       ],
       after: [],
       encore: "hard",
@@ -58,7 +58,7 @@ export const CHAPTER_2: StoryChapter = {
       place: { court: "tide-pools" },
       foes: [
         { champion: "tidefin", level: "normal", echo: true },
-        { champion: "mossloth", level: "normal", echo: true },
+        { champion: "mossloth", level: "easy", echo: true },
       ],
       allies: ["glacelle"],
       rounds: 2,
@@ -105,8 +105,7 @@ export const CHAPTER_2: StoryChapter = {
       kind: "ffa",
       place: { court: "frostbite-lake" },
       foes: [
-        { champion: "glacelle", level: "normal" },
-        { champion: "tidefin", level: "easy", echo: true },
+        { champion: "glacelle", level: "easy" },
         { champion: "mossloth", level: "easy", echo: true },
       ],
       rounds: 2,
@@ -129,7 +128,7 @@ export const CHAPTER_2: StoryChapter = {
       foes: [
         {
           champion: "glacelle",
-          level: "normal",
+          level: "hard",
           echo: true,
           borrows: "bubbles",
         },
@@ -199,13 +198,12 @@ export const CHAPTER_2: StoryChapter = {
         { role: "skirmisher", level: "easy", echo: true, wave: 2 },
         { role: "front", level: "easy", echo: true, wave: 3 },
         { role: "caster", level: "easy", echo: true, wave: 3 },
-        { role: "skirmisher", level: "easy", echo: true, wave: 3 },
       ],
       rules: [{ kind: "mutator", id: "orbs" }],
       goals: [
         { kind: "clear" },
         { kind: "no-down" },
-        { kind: "orbs-taken", times: 10 },
+        { kind: "orbs-taken", times: 5 },
       ],
       after: ["c2-t2"],
       encore: "hard",
