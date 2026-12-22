@@ -35,6 +35,15 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "El final",
   "story.finale.title": "La octava nota",
   "story.finale.sung": "¡DO!",
+  "story.finale.sameRoad":
+    "Valle Lanapiedra. El mismo camino. Muchos más pies.",
+  "story.finale.sneaking": "¡SILENCIO TODOS! ¡QUE VAMOS EN SECRETO!",
+  "story.finale.quietest": "¡Yo soy quien menos ruido hace! ¡Pregunten!",
+  "story.finale.roadAgain": "Terradon. Estás en medio del camino. Otra vez.",
+  "story.finale.likeThisSpot":
+    "Me gusta este sitio. Calentito. El Son me arrulla.",
+  "story.finale.pointsDown": "Mi brote ahora apunta hacia abajo.",
+  "story.finale.maybeMind": "Sé que dije: ni caso. …Quizá sí háganle caso.",
   "story.finale.breath":
     "Cree que el mundo tiembla por su culpa. Así que aguanta la respiración.",
   "story.finale.didntSay": "Yo no dije nada.",

@@ -22,10 +22,12 @@ import { SQUARE_SET } from "./square";
 import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
+import { VALE_NIGHT_SET } from "./vale-night";
 import { WELL_SET } from "./well";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
+  VALE_NIGHT_SET,
   SHALLOWS_SET,
   SHALLOWS_DOCK_SET,
   SHALLOWS_WRECK_SET,

@@ -11,6 +11,8 @@
  *   swaying).
  *
  * A close shot shows far and middle out of focus (painted so).
+ *
+ * The finale stands on the same road at night (scenery/paint/vale-night.ts).
  */
 import type { Backdrop, ScenePiece } from "./backdrop";
 
@@ -39,5 +41,28 @@ export const VALE_BACKDROPS = {
       mid: [{ picture: "vale-mid-soft" }],
     },
     ground: "painted",
+  },
+  "vale-night": {
+    layers: {
+      far: [{ picture: "vale-night-far" }],
+      // Everybody's lamps, behind everybody.
+      mid: [{ picture: "vale-night-mid" }, { picture: "vale-night-lamps" }],
+      near: [{ picture: "vale-night-near", anchor: "left", motion: "sway" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  "vale-night-close": {
+    layers: {
+      far: [{ picture: "vale-night-far-soft" }],
+      mid: [
+        { picture: "vale-night-mid-soft" },
+        // They dip at the hum (the opening's panel 2), and come back.
+        { picture: "vale-night-lamps-soft", until: 7800, over: 200 },
+        { picture: "vale-night-lamps-soft", at: 8250, over: 500 },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
   },
 } satisfies Record<string, Backdrop>;

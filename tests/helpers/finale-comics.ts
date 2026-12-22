@@ -4,7 +4,12 @@
  * rules. They move to comics.ts with the finale's chapter, and this file goes.
  */
 import { FINALE_BUMP } from "../../apps/client/src/story/comic/chapters/finale-bump";
+import { FINALE_OPENING } from "../../apps/client/src/story/comic/chapters/finale-opening";
 import { FINALE_REVEAL } from "../../apps/client/src/story/comic/chapters/finale-reveal";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 
-export const FINALE_COMICS: readonly Comic[] = [FINALE_REVEAL, FINALE_BUMP];
+export const FINALE_COMICS: readonly Comic[] = [
+  FINALE_OPENING,
+  FINALE_REVEAL,
+  FINALE_BUMP,
+];

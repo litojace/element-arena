@@ -31,6 +31,8 @@ export interface PoseOrder {
   light?: number;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** Its crest is bent over double (ComicActor.crest). */
+  crestBent?: boolean;
   /** Leaning, in degrees (ComicActor.lean). */
   lean?: number;
   /** Changed into its next look (ComicActor.changes), as the still shows it. */
@@ -54,6 +56,7 @@ export const poseKey = (p: PoseOrder) =>
     p.emptyHands ? "empty-handed" : "",
     p.light ?? "",
     p.crest ?? "",
+    p.crestBent ? "bent" : "",
     p.lean ?? "",
     p.changed ? "changed" : "",
     p.mood ?? "",

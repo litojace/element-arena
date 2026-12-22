@@ -35,6 +35,15 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "最終章",
   "story.finale.title": "八つ目の音",
   "story.finale.sung": "ド！",
+  "story.finale.sameRoad":
+    "ストーンウール谷。同じ道。足音だけ、ずいぶん増えた。",
+  "story.finale.sneaking": "みんな静かに！忍び足の最中だぞ！",
+  "story.finale.quietest": "ここで一番静かなの、わたしだよ！聞いてみて！",
+  "story.finale.roadAgain": "Terradon。道の真ん中だよ。また。",
+  "story.finale.likeThisSpot": "ここ、好きなんだ。あったかい。ひびきが子守唄。",
+  "story.finale.pointsDown": "わたしの芽、今は真下を指してる。",
+  "story.finale.maybeMind":
+    "気にしないでって言ったけど……気にしたほうがいいかも。",
   "story.finale.breath":
     "世界がゆれるのは自分のせいだと思ってる。だから、ずっと息を止めてる。",
   "story.finale.didntSay": "言わなかったよ。",

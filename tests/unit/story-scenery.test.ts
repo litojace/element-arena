@@ -37,6 +37,9 @@ const made = SCENERY_SETS.flatMap((s) => [
   ...Object.keys(s.soft ?? {}),
 ]);
 
+/** A place that is another one at another hour: it follows its painter. */
+const SAME_ROAD: Partial<Record<string, string>> = { "vale-night": "vale" };
+
 describe("the story comic's painted scenery", () => {
   it.each(SCENERY_SETS.map((s) => s.id))(
     "%s is of its painters as they are now",
@@ -63,7 +66,8 @@ describe("the story comic's painted scenery", () => {
       );
       expect(files.filter((f: string) => f.endsWith("/sets.ts"))).toEqual([]);
       for (const other of SCENERY_SETS)
-        if (other.id !== id) expect(files).not.toContain(painterOf(other.id));
+        if (other.id !== id && other.id !== SAME_ROAD[id])
+          expect(files).not.toContain(painterOf(other.id));
     }
     // The Vale's parts are followed through its imports.
     expect(inputFiles("vale")).toContain(

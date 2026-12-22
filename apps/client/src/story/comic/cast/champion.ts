@@ -5,6 +5,7 @@ import { rigAssets } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { poseFor, type PoseOrder } from "../comic-actors";
+import { bentSproutAssets } from "./bent-sprout";
 import { emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
@@ -23,26 +24,32 @@ export interface ChampionArt {
   zoom: number;
 }
 
-/** The textures a pose's champion is drawn with. */
-export const championAssets = (
-  champion: CharacterId,
-  { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
-) => (emptyHands ? emptyHandedAssets(champion) : rigAssets(champion, skin));
+/** What of a pose decides which textures its champion is drawn with. */
+type Look = Pick<PoseOrder, "skin" | "emptyHands" | "crestBent">;
 
-/** The rig keeps the look it was given: a pose has no skin for these hands. */
-class EmptyHandedRig extends FighterRig {
+/** The textures a pose's champion is drawn with. */
+export function championAssets(
+  champion: CharacterId,
+  { skin, emptyHands, crestBent }: Look,
+) {
+  if (emptyHands) return emptyHandedAssets(champion);
+  return crestBent ? bentSproutAssets() : rigAssets(champion, skin);
+}
+
+/** The rig keeps the look it was given: no skin has these parts. */
+class AlteredRig extends FighterRig {
   override wear() {}
 }
 
 export const championRig =
   (
     champion: CharacterId,
-    look: Pick<PoseOrder, "skin" | "emptyHands">,
+    look: Look,
     { pixels, zoom }: ChampionArt,
   ): RigMaker =>
   (scene, depth, order): ComicRig => {
     const assets = championAssets(champion, look);
-    const Rig = look.emptyHands ? EmptyHandedRig : FighterRig;
+    const Rig = look.emptyHands || look.crestBent ? AlteredRig : FighterRig;
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;

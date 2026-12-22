@@ -35,6 +35,13 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "마지막 장",
   "story.finale.title": "여덟 번째 음",
   "story.finale.sung": "도!",
+  "story.finale.sameRoad": "돌양털 골짜기. 같은 길. 발은 훨씬 많아졌다.",
+  "story.finale.sneaking": "다들 조용! 우리 몰래 가는 중이에요!",
+  "story.finale.quietest": "여기서 제일 조용한 건 저예요! 아무나한테 물어봐요!",
+  "story.finale.roadAgain": "Terradon. 또 길 한가운데예요.",
+  "story.finale.likeThisSpot": "이 자리가 좋다. 따뜻하고. 울림이 재워 준다.",
+  "story.finale.pointsDown": "제 새싹이 이제 땅을 가리켜요.",
+  "story.finale.maybeMind": "신경 쓰지 말라고 했지만… 신경 써야 할지도요.",
   "story.finale.breath":
     "세상이 흔들리는 게 자기 탓인 줄 알아. 그래서 숨을 참고 있어.",
   "story.finale.didntSay": "난 말 안 했어.",

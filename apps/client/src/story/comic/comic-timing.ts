@@ -27,7 +27,9 @@ export const DEFAULT_CAMERA: {
   ms: 5000,
 };
 
-export const cameraOf = (panel: ComicPanel) => panel.camera ?? DEFAULT_CAMERA;
+export const cameraOf = (
+  panel: ComicPanel,
+): NonNullable<ComicPanel["camera"]> => panel.camera ?? DEFAULT_CAMERA;
 
 /**
  * Whether a shot keeps the panel covered: a pan of x percent needs a zoom

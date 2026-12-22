@@ -93,6 +93,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
+    figure.classList.toggle("is-silhouette", !!a.silhouette);
+    figure.style.setProperty("--haze", String(a.haze ?? 0));
     figure.style.opacity = String(alphaAt(a, Infinity));
     out.push(figure);
   }
@@ -165,6 +167,7 @@ function bubble(
   node.dataset.who = b.who;
   node.dataset.index = String(index);
   node.classList.toggle("is-follow", follows);
+  node.classList.toggle("is-loud", !!b.loud);
   if (nextAt !== undefined) {
     node.classList.add("is-followed");
     node.style.setProperty("--next-at", `${nextAt}ms`);
@@ -216,6 +219,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     "--w": String(panel.width),
     "--el": panel.element && `var(--el-${panel.element})`,
     "--cam-ms": `${camera.ms}ms`,
+    "--cam-at": `${camera.at ?? 0}ms`,
     "--touch-at": `${panel.touch?.at ?? 0}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,

@@ -35,6 +35,15 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "Phần kết",
   "story.finale.title": "Nốt Thứ Tám",
   "story.finale.sung": "ĐÔ!",
+  "story.finale.sameRoad":
+    "Thung Lũng Len Đá. Vẫn con đường đó. Mà đông chân hơn hẳn.",
+  "story.finale.sneaking": "IM LẶNG HẾT COI! ĐANG ĐI RÓN RÉN MÀ!",
+  "story.finale.quietest": "Ở đây mình im nhất rồi đó! Hỏi ai cũng vậy!",
+  "story.finale.roadAgain": "Cụ Terradon. Cụ lại nằm chắn đường nữa kìa.",
+  "story.finale.likeThisSpot":
+    "Mình khoái chỗ này. Ấm. Lại có tiếng ngân ru ngủ nữa.",
+  "story.finale.pointsDown": "Cái mầm của mình giờ chỉ thẳng xuống đất nè.",
+  "story.finale.maybeMind": "Mình từng nói kệ nó đi. …Thôi, chắc đừng kệ.",
   "story.finale.breath":
     "Nó tưởng tại nó mà cả thế giới rung. Nên nó nín thở nãy giờ.",
   "story.finale.didntSay": "Mình đâu có nói.",

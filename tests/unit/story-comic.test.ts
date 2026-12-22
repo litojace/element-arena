@@ -328,8 +328,17 @@ describe("a panel playing (motion comic)", () => {
       for (const page of c.pages)
         for (const panel of page.panels) {
           if (!panel.cues?.some((q) => q.cue === "snore")) continue;
+          // Till it stirs, if it does: its snore is cut short, then it talks.
+          const stirs = panel.bubbles?.some((b) => b.who === "terradon");
+          const till = stirs
+            ? Math.max(
+                ...panel.cues.map((q) =>
+                  q.cue === "snore" ? q.at + (q.cutAfter ?? Infinity) : 0,
+                ),
+              )
+            : Infinity;
           for (const a of panel.actors.filter((x) => x.who === "terradon")) {
-            for (let t = 0; t <= panel.ms + 2000; t += 100)
+            for (let t = 0; t < Math.min(till, panel.ms + 2000); t += 100)
               expect(moodAt(a, t), `${c.id} ${page.id} at ${t} ms`).toBeOneOf(
                 SHUT,
               );

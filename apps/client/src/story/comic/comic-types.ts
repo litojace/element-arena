@@ -97,6 +97,10 @@ export interface ComicActor {
    * skin may hold anything).
    */
   emptyHands?: true;
+  /** Only its shape, dark: a crowd in the night (ComicActor.layer's). */
+  silhouette?: boolean;
+  /** How much night air lies before a silhouette: 0 (dark, none) to 1. */
+  haze?: number;
   /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
@@ -138,9 +142,10 @@ export interface ComicActor {
   /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's
-   * sprout, pointing). Champions only.
+   * sprout, pointing). Champions only. `bent`: over double, pointing
+   * straight down (Pangrove's, seen from the front).
    */
-  crest?: { lean: number; tugs?: number[] };
+  crest?: { lean: number; tugs?: number[]; bent?: true };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   /**
@@ -203,6 +208,8 @@ export interface ComicBubble {
   top: number;
   /** When it pops in, ms from the panel's start (with motion). */
   at?: number;
+  /** Shouted: larger letters. */
+  loud?: true;
 }
 
 /**
@@ -309,10 +316,10 @@ export interface ComicPanel {
   element?: string;
   /**
    * The camera's slow move while the panel plays: from one shot to another
-   * over `ms` (a push in, a drift). The farther layers of the backdrop move
+   * over `ms` (a push in, a drift), from `at` ms on (0: at once). The farther layers of the backdrop move
    * less (parallax). Still with Reduce motion.
    */
-  camera?: { from: CameraShot; to: CameraShot; ms: number };
+  camera?: { from: CameraShot; to: CameraShot; ms: number; at?: number };
   /**
    * A still of a panel read before (previously.ts): cooler and a little
    * darker than it was, fading in, its figures standing as they ended.

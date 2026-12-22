@@ -36,6 +36,14 @@ export const storyFinale = {
   "story.finale.kicker": "The finale",
   "story.finale.title": "The Eighth Note",
   "story.finale.sung": "DO!",
+  "story.finale.sameRoad": "Stonewool Vale. Same road. A lot more feet.",
+  "story.finale.sneaking": "EVERYBODY QUIET! WE'RE SNEAKING!",
+  "story.finale.quietest": "I'm the quietest one here! Ask anyone!",
+  "story.finale.roadAgain": "Terradon. You're on the road. Again.",
+  "story.finale.likeThisSpot":
+    "I like this spot. It's warm. It hums me to sleep.",
+  "story.finale.pointsDown": "My sprout's pointing down now.",
+  "story.finale.maybeMind": "I know I said don't mind it. …Maybe mind it.",
   "story.finale.breath":
     "It thinks the world shakes because of it. So it holds its breath.",
   "story.finale.didntSay": "I didn't say.",
