@@ -79,6 +79,13 @@ describe("where a bubble's words break", () => {
     expect(piecesOf("还没有。……", "zh-Hans").at(-1)).not.toMatch(/^…/u);
   });
 
+  // Chapter 4's field and deck in Japanese, 22 Dec: 三百十二 / 匹.
+  it("keeps a number with what it counts", () => {
+    expect(piecesOf("三百十二匹、三百—", "ja")).toContain("三百十二匹、");
+    expect(piecesOf("ここ何日も", "ja").join("|")).not.toMatch(/何\|日/u);
+    expect(piecesOf("我有三个梦", "zh-Hans").join("|")).not.toMatch(/三\|个/u);
+  });
+
   it("starts a line with a new sentence where that costs little", () => {
     expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
   });

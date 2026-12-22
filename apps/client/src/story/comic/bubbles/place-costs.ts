@@ -182,11 +182,12 @@ export function amongCost(
       if (clear < BETWEEN) cost += (BETWEEN - clear) * 12;
     }
     // Read across, then down: the next is to the right at about the same
-    // height, or lower by half a bubble at least.
+    // height, or lower by half a bubble at least, and its top too: of two
+    // side by side, the one that starts higher is read first.
     const from =
       body.x > other.x + other.a * 0.3
         ? other.y - other.b * 0.6
-        : other.y + other.b;
+        : other.y + Math.max(other.b, body.b - other.b * 0.5);
     if (body.y < from) cost += 80 + ((from - body.y) * 5) / unit;
   });
   return cost;

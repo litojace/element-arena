@@ -287,6 +287,14 @@ export function bubbleProblems(page: Page) {
             problem(
               `is followed by "${other.text}" ${Math.round(from - later.y)} px too high to be read after it`,
             );
+          // Of two side by side, the one that starts higher is read first.
+          if (
+            j > i &&
+            later.x < b.middle.x &&
+            other.box.y < b.box.y &&
+            other.box.y + other.box.height > b.box.y
+          )
+            problem(`starts lower than "${other.text}", said after it`);
         }
 
         // Its tail: on the last of a speaker's joined bubbles alone.

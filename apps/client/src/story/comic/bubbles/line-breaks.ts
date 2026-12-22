@@ -30,6 +30,10 @@ const LEANS_ON: Record<string, RegExp> = {
   "zh-Hans": /[这那哪][个只]?$/u,
 };
 
+/** A number, and the rest of it or the one sign it counts (三百十二匹, 何日). */
+const NUMBER = /[\d一二三四五六七八九十百千万何几两数]$/u;
+const COUNTED = /^(?:\p{Script=Han}|[一二三四五六七八九十百千万]+)$/u;
+
 /** The smallest runs of text a line may start or end with. */
 export function piecesOf(text: string, locale: string): string[] {
   const back = LEANS_BACK[locale];
@@ -52,6 +56,7 @@ export function piecesOf(text: string, locale: string): string[] {
         OPENING.test(last) ||
         ONLY_MARKS.test(last) ||
         LEANS_ON[locale].test(last) ||
+        (NUMBER.test(last) && COUNTED.test(segment)) ||
         (back.test(segment) && !SENTENCE_END.test(last)));
     if (joins) out[out.length - 1] = last + segment;
     else out.push(segment);
