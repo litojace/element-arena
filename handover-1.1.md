@@ -1,0 +1,64 @@
+# Bàn giao 1.1 cho owner
+
+Commit để build: đầu nhánh `release/ios-1.1` (LEAD điền mã: ________). Commit đó phải có #1572, nếu không 1.1 sẽ không hiện thẻ Founder.
+
+## A. Build
+
+1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
+2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
+3. Mở build vừa chạy, so mã commit với mã ở trên. Khác thì dừng, báo LEAD.
+4. Chờ **Archive** xanh (Xcode Cloud archives cleanly on the 1.1 commit). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
+5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPhone và iPad.
+6. Thử phần "Thử trước" ở dưới. Có gì sai thì dừng, báo LEAD.
+
+## B. Điền trang phiên bản 1.1
+
+7. Thanh bên trái, dưới **iOS**: mở trang **1.1** đã có sẵn.
+8. Tải lên 20 ảnh trong `app-store-screenshots-1.1.zip`, đúng thứ tự 01 đến 10: 10 ảnh thư mục `iphone` vào phần iPhone, 10 ảnh thư mục `ipad` vào phần iPad. Còn ảnh cũ thì xóa.
+9. **What's New in This Version**: dán nguyên `whats-new-1.1.txt`.
+10. Mục **Build** → **(+)** → chọn build 1.1 vừa thử → **Done**.
+11. **App Review Information**: bật Sign-in required, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder). Ô **Notes**: xóa chữ cũ, dán nguyên `reviewer-notes-1.1.txt`.
+12. **App Store Version Release**: nên chọn **Manually release this version**, để bạn tự bấm lúc phát hành.
+13. **Save** (góc trên bên phải).
+
+## C. Gộp 1.1 và gói Founder vào một lần nộp (chưa gửi)
+
+14. Trang 1.1 → **Add for Review** → **Create New Submission**.
+15. Thanh bên trái, dưới **Monetization** → **In-App Purchases** → **Founder Pack** → **Add for Review** → chọn đúng bản nháp đang có 1.1. Nếu hỏi thì chọn **iOS**, phiên bản **1.1**.
+16. **Draft Submissions** (góc dưới bên phải): phải thấy đủ HAI mục, iOS 1.1 và Founder Pack. Thiếu một mục thì đừng gửi.
+
+## D. Bật gói, thử, rồi gửi ngay trong giờ đó
+
+17. Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu, chờ deploy xong. Người chơi bản 1.0 không thấy thẻ nào.
+18. Thử phần "Thử Founder" ở dưới.
+19. Không có giá, hoặc mua thử hỏng: KHÔNG gửi, đặt lại `FOUNDER_PACK_ENABLED` = `off`, báo LEAD.
+20. Đạt hết: vào lại bản nháp → **Submit for Review**. Trạng thái chuyển sang **Waiting for Review**. Giữ gói bật suốt lúc Apple duyệt.
+
+## Thử trên TestFlight
+
+**Thử trước (bước 6)**
+
+iPhone
+- Mở app, vào Lobby: vào bình thường, không báo lỗi.
+- PLAY → **Vs AI**, đánh 1 trận: trúng đòn thì tướng trượt lùi mượt, không giật nhảy; camera đẩy nhẹ một cái, không rung lắc; nút bấm y như cũ.
+- Lobby → **PLAZA**: đồng cỏ, cây, quảng trường, bến tàu có tranh mới; chỗ nào dùng được (câu cá, Photo Spot…) có nút xanh dương sáng.
+
+iPad
+- Đánh 1 trận: joystick và nút skill to hơn, giãn ra hơn, ngón cái với tới hết, không nút nào đè nhau.
+- Raid **Prismell**: khi có Turn mirror và Look away, hai nút đứng quanh Dash, Look away bên trái, Turn mirror bên phải, tên nằm phía trên và đọc rõ.
+- Đang giữ joystick thì xoay iPad từ ngang bên này sang ngang bên kia: nút về đúng chỗ, tướng không tự chạy mãi sau khi thả tay.
+
+Máy gập (nếu có)
+- Máy gập Android không cài được TestFlight: mở play.tussletails.com trên màn hình trong, đánh 1 trận, gập/mở máy giữa trận. Mở ra nút to và giãn hơn, gập lại về cỡ điện thoại, không nút nào bị kẹt.
+
+**Thử Founder (bước 18)**, Shop → Today
+- Tài khoản demo: thẻ Founder ở trên cùng, có nút **Buy** kèm giá và nút **Restore purchases**. Chỉ nhìn, ĐỪNG mua bằng tài khoản này.
+- Khách (guest): thẻ nhắc lưu tài khoản trước, không mua được.
+- Một tài khoản game khác, đã lưu: bấm **Buy**. TestFlight chạy sandbox, Apple không trừ tiền. Nhận 6,000 coins, khung, hào quang và danh hiệu Founder; thẻ đổi thành "Yours!".
+- Nếu Apple Account trên máy đã từng mua thử gói này cho tài khoản game khác, game sẽ báo gói thuộc tài khoản kia. Đó là đúng, không phải lỗi: thử bằng Apple Account khác.
+- Nếu chỉ thấy dòng **Restore purchases** ở cuối tab, nghĩa là Apple chưa trả giá: làm bước 19.
+
+## Độ chắc chắn
+
+(1) Trang Apple có ghi Manual Start áp dụng cho nhánh bạn chọn, một workflow được có nhiều start condition, và sửa được trong tab Xcode Cloud. Tên "Custom Branches" chỉ thấy ghi ở phần Branch Changes; "Manage Workflows" và "Save" không thấy ghi ở trang đó.
+(2) Không thấy trang Apple nào ghi cách bấm Start Build trên web. Trong Xcode thì có: Report navigator → Control-click workflow → Start Build → chọn nhánh.
