@@ -1,7 +1,7 @@
 /**
  * The Storm Twins' ribbon drawn in a comic, in the fight's own colors
- * (story/keepers/storm-twins-fx.ts): blue from Crackle's side, gold from
- * Fizz's. Taut as a rope; fraying, strands snapping and knitting again
+ * (story/keepers/storm-twins-fx.ts): gold from Fizz's side, on the left in
+ * every panel, blue from Crackle's. Taut as a rope; fraying, strands snapping and knitting again
  * (`focus`); or slack in a loose loop (`happy`). `light` brightens it.
  */
 import type Phaser from "phaser";
@@ -54,7 +54,7 @@ function strands(
     const { x, y } = line[at];
     const up = i % 2 ? 1 : -1;
     const off = 5 + 11 * strandAt(i, time);
-    const color = x < 0 ? RIBBON_COLORS.crackle : RIBBON_COLORS.fizz;
+    const color = x < 0 ? RIBBON_COLORS.fizz : RIBBON_COLORS.crackle;
     const curl = [
       { x: x - 9, y },
       { x: x - 3, y: y + up * off * 0.55 },
@@ -74,8 +74,8 @@ function paintRibbon(
   const line = ribbonLine(mood === "happy" ? 1 : 0, time);
   const middle = POINTS / 2;
   const halves = [
-    { part: line.slice(0, middle + 1), color: RIBBON_COLORS.crackle },
-    { part: line.slice(middle), color: RIBBON_COLORS.fizz },
+    { part: line.slice(0, middle + 1), color: RIBBON_COLORS.fizz },
+    { part: line.slice(middle), color: RIBBON_COLORS.crackle },
   ];
   g.clear();
   // Its light: wide and soft first, so it fades out toward its edge.

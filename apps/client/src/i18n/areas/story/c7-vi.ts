@@ -16,7 +16,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.tussleMe":
     "…Mà cứ vờn với mình đi. Dính vầy mình vẫn nhanh nha.",
   "story.ch7.opening.letGo": "Bạn buông ra được hông?",
-  "story.ch7.opening.kindOfCute": "Hai bạn nhìn cũng dễ thương ghê.",
+  "story.ch7.opening.kindOfCute": "Hai bạn dễ thương ghê.",
   "story.ch7.roof.title": "Dính Chặt",
   "story.ch7.roof.notMe":
     "Hổng phải tại mình. Bão sạc điện cái đuôi rồi. Hổng buông được.",

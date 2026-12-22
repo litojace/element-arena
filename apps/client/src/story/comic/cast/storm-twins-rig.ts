@@ -9,8 +9,11 @@ import { paintVectorTwin, prewarmAtlas } from "../../../boss-vector-twins-rig";
 import { ANGLE } from "../comic-actors";
 import { tiltOf, type ComicRig, type RigMaker } from "./guest";
 
-/** Where the floor under a twin is, below its anchor: a whole twin in a cell. */
-const FLOOR = 70;
+/**
+ * Where the floor under a twin is, below its anchor: its feet and its bell
+ * stay in its cell, tilted too (tests/visual/story-comic-cells.spec.ts).
+ */
+const FLOOR = 52;
 
 type Face = Pick<TwinPose, "look" | "mouth" | "droop">;
 /** Each twin's faces: Fizz is quick to shout, Crackle to sulk. */

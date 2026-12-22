@@ -46,14 +46,20 @@ export const CONDUCTOR_RING_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
-  /** Close on a face or the ribbon: only its sky, out of focus. */
+  /** Close on a face or the ribbon: the Ring and its sky, out of focus. */
   "ring-storm-close": {
-    layers: { far: [{ picture: "coilworks-far-soft" }] },
+    layers: {
+      far: [{ picture: "coilworks-far-soft" }],
+      mid: [{ picture: "ring-top-soft" }],
+    },
     ground: "none",
     light: "moon",
   },
   "ring-clear-close": {
-    layers: { far: [{ picture: "coilworks-far-clear-soft" }] },
+    layers: {
+      far: [{ picture: "coilworks-far-clear-soft" }],
+      mid: [{ picture: "ring-top-soft" }],
+    },
     ground: "none",
     light: "moon",
   },

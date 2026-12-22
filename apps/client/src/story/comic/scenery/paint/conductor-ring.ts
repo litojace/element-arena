@@ -284,6 +284,7 @@ const leverPiece = (c: Ctx) => {
 
 export const CONDUCTOR_RING_SET = {
   id: "conductor-ring",
+  soft: { "ring-top-soft": { from: "ring-top", blur: 9 } },
   pictures: {
     "ring-top": layer(top),
     "ring-top-live": layer(topLive),

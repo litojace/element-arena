@@ -38,6 +38,7 @@ import {
 } from "../../apps/client/src/story/comic/comic-timing";
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
+import type { ScenePiece } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type {
   ComicActor,
@@ -219,9 +220,17 @@ describe("a panel playing (motion comic)", () => {
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
         if (!("layer" in it) || !it.layer) continue;
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
-        expect(BACKDROPS[panel.backdrop].layers[it.layer]?.length, where).toBe(
-          1,
-        );
+        // (Two in a layer lie on each other, as a town that changes does, so
+        // a spot in one is the same spot in the other, unless one is
+        // placed on its own.)
+        const pictures: readonly ScenePiece[] =
+          BACKDROPS[panel.backdrop].layers[it.layer] ?? [];
+        expect(pictures.length, where).toBeGreaterThan(0);
+        if (pictures.length > 1)
+          expect(
+            pictures.filter((p) => p.anchor || p.box),
+            where,
+          ).toEqual([]);
         const { x, bottom, height } = it.spot;
         expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
         expect(bottom + height, where).toBeLessThan(100);

@@ -37,7 +37,7 @@ const { w: W, h: H } = FRAME;
 type XY = readonly [number, number];
 
 /** The map's box in the frame: whole in the narrowest panel, over the caption. */
-const MAP = { x: W / 2 - 960, y: 96, w: 1920, h: 630 };
+const MAP = { x: W / 2 - 960, y: 212, w: 1920, h: 570 };
 const at = ([x, y]: XY): XY => [
   MAP.x + (x / 100) * MAP.w,
   MAP.y + (y / 100) * MAP.h,
