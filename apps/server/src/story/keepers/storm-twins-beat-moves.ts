@@ -18,8 +18,8 @@ import type { OneBeatState } from "../../../../../packages/shared/src/story/one-
 import type { StormTwinsArena } from "../../raid-storm-twins.js";
 import { walkTo } from "./ally-moves.js";
 
-/** From a twin's middle: Coilemur's place, and Voltkit's on its tail (px). */
-const PLACE = { striker: 108, tail: 62 };
+/** From a twin's middle: Coilemur's place, and Voltkit's behind it, their names clear of each other (px). */
+const PLACE = { striker: 108, tail: 125 };
 /** Coilemur's swipe lands on the tick after it is asked for (s). */
 const SWIPE_LEAD = 0.05;
 

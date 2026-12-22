@@ -12,4 +12,11 @@ import { oneBeat } from "./storm-twins-beat.js";
 export const STORM_TWINS_KEEPER: StoryKeeper = {
   phase: oneBeat,
   hint: stormTwinsAllies,
+  // Measured on 22 Dec 2026, a bot in the player's seat (the whole roster in
+  // turn, 36 games each, scripts/balance/story-stages.ts). Bots answer
+  // Polarity right and win nearly always, so its length decides (the design:
+  // three to four minutes): at x2.1 a Normal bot wins 94% in 197 s, Easy 100%
+  // in 205 s, a human-like one 100% in 173 s; the Encore at x1.7, a
+  // human-like one 94% in 247 s.
+  health: { trail: 2.1, encore: 1.7 },
 };

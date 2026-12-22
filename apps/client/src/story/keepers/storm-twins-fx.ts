@@ -9,7 +9,9 @@
  * - a ring that closes on Fizz as the ribbon brightens, and meets it on the
  *   beat; and Coilemur gathering its strike on Crackle;
  * - the band the ribbon is about to sweep;
- * - three pips over the ribbon, one lit for each strike in sync;
+ * - three pips over Fizz, one lit for each strike in sync (the design has
+ *   them over the ribbon, which on a phone lay under the touch controls
+ *   whenever Crackle was to the right; Fizz is always beside the player);
  * - the snap when a go is lost, and both twins' ring when it is won.
  *
  * Everything ramps in and out (CLAUDE.md, "Effects fade in and out"). Reduce
@@ -30,13 +32,14 @@ import type { Fx } from "../../fx-engine";
 
 /** The drawing's numbers (world px, s). */
 export const RIBBON_ART = {
-  /** The ribbon is tied at the twins' chests. */
-  lift: 30,
+  /** The twins' chests, above where they stand: the ribbon's ends, every ring's middle. */
+  lift: 64,
   /** How low it hangs once it is slack. */
   slack: 90,
   /** The ring round Fizz: where it starts, and its body's edge, where it lands. */
-  closes: { from: 190, to: 66 },
-  pips: { lift: 78, r: 10, apart: 32, pops: 0.25 },
+  closes: { from: 230, to: 92 },
+  /** Clear above Fizz's bow. */
+  pips: { lift: 205, r: 15, apart: 48, pops: 0.25 },
   /** The snapped halves spring back over this long. */
   snap: 0.7,
   /** Both twins' ring at the end: how far out, and how long. */
@@ -53,10 +56,7 @@ const WARNING = 0xff7799;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
-const lifted = (p: StormPoint, by = RIBBON_ART.lift) => ({
-  x: p.x,
-  y: p.y - by,
-});
+const lifted = (p: StormPoint) => ({ x: p.x, y: p.y - RIBBON_ART.lift });
 
 export function drawOneBeat(
   fx: Fx,
@@ -90,7 +90,7 @@ export function drawOneBeat(
         fx.glow(coilemur.x, coilemur.y - 26, 26 + 34 * glow, CRACKLE, glow);
     }
   }
-  pips(fx, points, beat, now);
+  pips(fx, fizz, beat, now);
   if (beat.rangAt !== undefined)
     ring(fx, fizz, crackle, now - beat.rangAt, low, reduced);
 }
@@ -157,7 +157,7 @@ function closingRing(
   const { from, to } = RIBBON_ART.closes;
   const left = clamp((beat.at - now) / (beat.at - beat.from));
   const inTime = Math.abs(now - beat.at) <= beat.window;
-  const at = lifted(fizz, 10);
+  const at = lifted(fizz);
   const r = to + (from - to) * left;
   fx.essential(() => {
     fx.solid.lineStyle(9, INK, 0.5 * glow).strokeCircle(at.x, at.y, r);
@@ -191,10 +191,9 @@ function sweepBand(
   });
 }
 
-/** Three pips over the ribbon's middle; a lit one pops in. */
-function pips(fx: Fx, points: StormPoint[], beat: OneBeatState, now: number) {
+/** Three pips over Fizz's head; a lit one pops in. */
+function pips(fx: Fx, fizz: StormPoint, beat: OneBeatState, now: number) {
   const { lift, r, apart, pops } = RIBBON_ART.pips;
-  const middle = points[Math.floor(points.length / 2)];
   const shown =
     beat.snappedAt === undefined
       ? 1
@@ -202,8 +201,8 @@ function pips(fx: Fx, points: StormPoint[], beat: OneBeatState, now: number) {
   if (shown <= 0) return;
   const g = fx.solid;
   for (let i = 0; i < ONE_BEAT.beats; i++) {
-    const x = middle.x + (i - (ONE_BEAT.beats - 1) / 2) * apart,
-      y = middle.y - lift;
+    const x = fizz.x + (i - (ONE_BEAT.beats - 1) / 2) * apart,
+      y = fizz.y - lift;
     const lit =
       beat.lit[i] === undefined ? 0 : smooth((now - beat.lit[i]) / pops);
     g.fillStyle(CREAM, shown).fillCircle(x, y, r + 4);
