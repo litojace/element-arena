@@ -68,7 +68,11 @@ const SKIN = process.env.EFFECT_BUDGET_SKIN ?? null;
 const CHAMPIONS = Object.keys(CHARACTERS) as CharacterId[];
 /** Three groups, so CI shards can run them side by side. */
 const GROUPS = [0, 1, 2].map((g) => CHAMPIONS.filter((_, i) => i % 3 === g));
-const CASTS = ["skill 1", "skill 2", "skill 3", "skill 4", "ultimate"];
+/** The three skills, basic attacks held down, then the ultimate. */
+const CASTS = ["skill 1", "skill 2", "skill 3", "basic", "ultimate"] as const;
+/** The skill slot a cast presses: -1 for the ultimate, -2 for none. */
+const slotOf = (cast: (typeof CASTS)[number]) =>
+  cast === "ultimate" ? -1 : cast === "basic" ? -2 : CASTS.indexOf(cast);
 const CAST_GAP = 1800;
 /** After the last cast, until its effects have played out. */
 const TAIL = 2500;
@@ -228,6 +232,7 @@ for (const [g, group] of GROUPS.entries())
                 aimX: dummy.x,
                 aimY: dummy.y,
                 skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
+                basic: !!w.__basic,
               });
               // The dummy stands still and casts nothing.
               a.submit(dummy, { ...m.blankInput(), seq: dummy.ack + 1 });
@@ -246,15 +251,16 @@ for (const [g, group] of GROUPS.entries())
         // The new fighter's art loads first (not measured), and the arena
         // runs its first ticks.
         await effectWait(page, 2500);
-        for (const [i, cast] of CASTS.entries()) {
+        for (const cast of CASTS) {
           await page.evaluate(
             ([champion, label, slot]) => {
               const w = window as any;
               w.__cast = champion;
               w.__skill = label;
               w.__pending = slot;
+              w.__basic = label.endsWith("basic");
             },
-            [champion, `${champion} ${cast}`, i < 4 ? i : -1] as const,
+            [champion, `${champion} ${cast}`, slotOf(cast)] as const,
           );
           await effectWait(page, CAST_GAP);
         }
@@ -264,14 +270,15 @@ for (const [g, group] of GROUPS.entries())
         const castCoverage = await page.evaluate(async (champion) => {
           const m = await import("/rooms.ts"),
             w = window as any;
-          return m.CHARACTERS[champion].skills.map((a: any) => ({
+          const { basic, skills } = m.CHARACTERS[champion];
+          return [basic, ...skills].map((a: any) => ({
             id: a.id,
             seen: w.__seenCasts.includes(a.id),
           }));
         }, champion);
         expect(
           castCoverage.filter((a: any) => !a.seen),
-          `${champion}: every skill was actually cast`,
+          `${champion}: every move was actually cast`,
         ).toEqual([]);
         Object.assign(
           results,
@@ -447,6 +454,7 @@ test("four heavy kits at once stay within the free-for-all budget", async ({
               aimX: x,
               aimY: y,
               skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
+              basic: !!w.__basic,
             });
           });
           const serial = a.serial;
@@ -463,14 +471,15 @@ test("four heavy kits at once stay within the free-for-all budget", async ({
     // The four fighters' art loads first (not measured), and the arena runs
     // its first ticks.
     await effectWait(page, 4000);
-    for (const [i, cast] of CASTS.entries()) {
+    for (const cast of CASTS) {
       await page.evaluate(
         ([label, slot]) => {
           const w = window as any;
           w.__cast = label;
           w.__pending = slot;
+          w.__basic = label === "basic";
         },
-        [cast, i < 4 ? i : -1] as const,
+        [cast, slotOf(cast)] as const,
       );
       await effectWait(page, CAST_GAP);
     }
@@ -479,12 +488,12 @@ test("four heavy kits at once stay within the free-for-all budget", async ({
       const m = await import("/rooms.ts"),
         w = window as any;
       return w.__arena.players.flatMap((p: any) =>
-        m.CHARACTERS[p.character].skills
+        [m.CHARACTERS[p.character].basic, ...m.CHARACTERS[p.character].skills]
           .map((a: any) => `${p.id}:${a.id}`)
           .filter((id: string) => !w.__seenCasts.includes(id)),
       );
     });
-    expect(castCoverage, "all four fighters actually cast every skill").toEqual(
+    expect(castCoverage, "all four fighters actually cast every move").toEqual(
       [],
     );
     const { peak, peaks } = await page.evaluate(() => {
