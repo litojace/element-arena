@@ -23,6 +23,8 @@ export const MOUTH_BOX: Box = [-84, 0, 84, 58];
 interface Expression {
   look: Look | "closed" | "dizzy" | "squeezed";
   brow: Brow;
+  /** How heavy its brow is drawn: heavier in a temper, to read from afar. */
+  heavy?: number;
 }
 const EXPRESSIONS = {
   idle: { look: { lid: 0.1, tilt: -0.04 }, brow: { up: 1, frown: 0 } },
@@ -39,12 +41,14 @@ const EXPRESSIONS = {
   closed: { look: "closed", brow: { up: 0, frown: 0 } },
   // Its temper: a narrow, sidelong look, then eyes like coals.
   annoyed: {
-    look: { lid: 0.42, tilt: 0.26, glance: 0.1, pupil: 0.9 },
-    brow: { up: -3.5, frown: 5.5 },
+    look: { lid: 0.42, tilt: 0.34, glance: 0.1, pupil: 0.9 },
+    brow: { up: -1.5, frown: 9.5, arch: 1.2 },
+    heavy: 1.4,
   },
   furious: {
-    look: { lid: 0.22, tilt: 0.52, lit: true, big: 1.08 },
-    brow: { up: -4, frown: 8.5 },
+    look: { lid: 0.24, tilt: 0.6, lit: true, big: 1.08 },
+    brow: { up: 0, frown: 14, arch: 0.4 },
+    heavy: 1.8,
   },
 } satisfies Record<string, Expression>;
 export type ExprName = keyof typeof EXPRESSIONS;
@@ -87,7 +91,7 @@ export function paintEyes(
   name: ExprName,
   m: Materials,
 ) {
-  const { look, brow }: Expression = EXPRESSIONS[name],
+  const { look, brow, heavy }: Expression = EXPRESSIONS[name],
     open = typeof look === "string" ? undefined : look;
   const colors = { ...m, iris: open?.lit ? m.blaze : m.iris };
   for (const eye of eyesOf(view, open?.big)) {
@@ -100,6 +104,7 @@ export function paintEyes(
       (u, up) => onFace(view, (EYE.x + u * 14) * eye.side, EYE.y + 23 + up),
       brow,
       m.brow,
+      heavy,
     );
   }
 }
@@ -123,9 +128,9 @@ const MOUTHS = {
     teeth: true,
   },
   roar: {
-    half: 1.05,
+    half: 1.4,
     line: (u) => 6.5 - 10 * u * u,
-    gape: (u) => 17 * bow(u, 0.46),
+    gape: (u) => 19 * bow(u, 0.46),
     teeth: true,
   },
 } satisfies Record<string, MouthShape>;

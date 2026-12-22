@@ -34,6 +34,8 @@ export interface Scene {
   awake?: boolean;
   /** It keeps its place, facing the first raider, so its face shows. */
   stays?: boolean;
+  /** With `stays`, the Storm Twins': where the other twin keeps its place. */
+  partner?: [number, number];
   /** With `copies`: it drifts there and back between these seconds. */
   drifts?: { to: [number, number]; leaves: number; returns: number };
   /** Inkpurr's: these all through, and it stands where it's told too. */
@@ -68,7 +70,8 @@ export function playRaid(scene: Scene) {
   sameRaid(arena);
   arena.phase = "playing";
   arena.raid.gilded = !!scene.gilded;
-  const boss = arena.boss();
+  const boss = arena.boss(),
+    other = arena.players.find((p: any) => p.raidBoss && p !== boss);
   [boss.x, boss.y] = scene.from;
   const left = [...scene.beats].sort((a, b) => a.at - b.at);
   let health = scene.health,
@@ -83,8 +86,14 @@ export function playRaid(scene: Scene) {
   const holdBodies = () => {
     if (scene.stays) {
       const [x, y] = scene.raiders[0];
-      [boss.x, boss.y] = scene.from;
-      boss.angle = Math.atan2(y - boss.y, x - boss.x);
+      for (const [body, at] of [
+        [boss, scene.from],
+        [other, scene.partner],
+      ]) {
+        if (!body || !at) continue;
+        [body.x, body.y] = at;
+        body.angle = Math.atan2(y - body.y, x - body.x);
+      }
     }
     if (!scene.copies) return;
     [boss.x, boss.y] = drifted(scene, seconds);

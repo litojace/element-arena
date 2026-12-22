@@ -179,10 +179,10 @@ export const PARTS: LumiParts = {
       pulse * lerp(0.5, 0.8, P.heart),
     );
   },
-  // The tassel swings after it, and lies over where the floor is near.
+  // The tassel swings after it; near the floor it is drawn up, a little askew.
   below({ P, live, upright, place }, at) {
     const room = clamp((P.h - GROUND_H) / TASSEL_LONG),
-      lies = Math.acos(room) * 0.92,
+      lies = Math.acos(room) * 0.3,
       swing = (P.wickRot * 1.6 - P.brot * 0.8 - P.lean * 0.6) * room;
     place(
       "tassel",
@@ -193,7 +193,7 @@ export const PARTS: LumiParts = {
       swing + lies,
       live,
       1,
-      lerp(0.8, 1, room),
+      lerp(0.55, 1, room),
     );
   },
 };

@@ -246,7 +246,16 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
-  "lumiwick-anger": { ...LUMIWICK, ...ANGER, ...FACE_TO_FACE },
+  "lumiwick-anger": {
+    ...LUMIWICK,
+    ...ANGER,
+    ...FACE_TO_FACE,
+    // Lower on the screen: it climbs as it roars, its flame with it.
+    raiders: [
+      [960, 560],
+      [800, 650],
+    ],
+  },
   "lumiwick-attacks": {
     ...LUMIWICK,
     words: "A dive, embers falling, a gust, a ring of flame",
@@ -270,7 +279,18 @@ export const SCENES: Record<string, Scene> = {
       { at: 6.6, health: 0 },
     ],
   },
-  "twins-anger": { ...TWINS, ...ANGER },
+  "twins-anger": {
+    ...TWINS,
+    ...ANGER,
+    ...FACE_TO_FACE,
+    from: [735, 510],
+    partner: [925, 510],
+    // Straight below them, so both faces are seen.
+    raiders: [
+      [830, 690],
+      [930, 700],
+    ],
+  },
   "twins-attacks": {
     ...TWINS,
     words: "The beam between them, chain lightning, a static field, a rush",
