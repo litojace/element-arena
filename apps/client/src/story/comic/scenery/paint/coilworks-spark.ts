@@ -3,14 +3,14 @@
  * two away, bent as little as so short a way allows. The storm's own bolts
  * are coilworks-sky.ts's `lightning`.
  */
-import { css, rng, type Ctx, type RGB } from "./brush";
+import { css, pen, rng, type Ctx, type RGB } from "./brush";
 
 type Pt = readonly [number, number];
 
 export interface SparkLook {
   col: RGB;
   core: RGB;
-  /** The core's width where it starts; it thins to its tip. */
+  /** The core's width where it starts, for pen(); it thins to its tip. */
   w: number;
   /** Side arms. */
   forks?: number;
@@ -45,7 +45,7 @@ export function spark(
     c.filter = blur ? `blur(${blur}px)` : "none";
     c.strokeStyle = stroke;
     for (let i = 1; i < pts.length; i++) {
-      c.lineWidth = w * k * (1.1 - (0.75 * i) / n);
+      c.lineWidth = pen(w * k * (1.1 - (0.75 * i) / n));
       c.beginPath();
       c.moveTo(...pts[i - 1]);
       c.lineTo(...pts[i]);

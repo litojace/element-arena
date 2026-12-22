@@ -3,7 +3,7 @@
  * ball of lightning, in two directions, and the pair of socks that hold on
  * to each other because one is plus and the other minus.
  */
-import { bloom, css, mix, rng, type Ctx, type RGB } from "./brush";
+import { bloom, css, mix, pen, rng, type Ctx, type RGB } from "./brush";
 import { piece } from "./coilworks-frame";
 import { COIL } from "./coilworks-palette";
 import { sock } from "./coilworks-sock";
@@ -68,7 +68,7 @@ function orb(c: Ctx) {
   lit.addColorStop(1, css(WHITE, 0));
   c.fillStyle = lit;
   c.fillRect(m - r, m - r, r * 2, r * 2);
-  arcs(c, m, r * 0.2, r * 0.93, 9, 41, 3.4);
+  arcs(c, m, r * 0.2, r * 0.93, 9, 41, 4.5);
   // Over the arcs' own light, or their glow would dull it.
   bloom(c, m, m, r * 0.62, r * 0.62, WHITE, 0.9);
   bloom(c, m, m, r * 0.36, r * 0.36, WHITE, 1);
@@ -80,7 +80,7 @@ function orb(c: Ctx) {
   ] as const) {
     c.beginPath();
     c.arc(m, m, r - 1, from, to);
-    c.lineWidth = 3.4;
+    c.lineWidth = pen(4.5);
     c.strokeStyle = css(col, 0.92);
     c.stroke();
   }
@@ -89,7 +89,7 @@ function orb(c: Ctx) {
   c.rotate(0.55);
   bloom(c, 0, 0, r * 0.3, r * 0.13, WHITE, 0.95);
   c.restore();
-  arcs(c, m, r * 0.98, r * 1.42, 7, 87, 2.4);
+  arcs(c, m, r * 0.98, r * 1.42, 7, 87, 3.2);
 }
 
 /** Forks from `r0` out to `r1` round the middle, each in its half's light. */
@@ -142,11 +142,11 @@ function knot(c: Ctx) {
       ] as const;
     });
     for (const [w, blur, a] of [
-      [9, 6, 0.5],
-      [2.4, 0, 0.95],
+      [12, 6, 0.5],
+      [3.2, 0, 0.95],
     ]) {
       c.filter = blur ? `blur(${blur}px)` : "none";
-      c.lineWidth = w;
+      c.lineWidth = pen(w);
       for (let i = 1; i < pts.length; i++) {
         const east = pts[i][0] > m;
         const col = blur
@@ -167,7 +167,7 @@ function knot(c: Ctx) {
   c.restore();
   bloom(c, m, m, r * 0.86, r * 0.84, WHITE, 0.85);
   bloom(c, m, m, r * 0.44, r * 0.44, WHITE, 1);
-  arcs(c, m, r * 0.9, r * 1.42, 8, 61, 2.6);
+  arcs(c, m, r * 0.9, r * 1.42, 8, 61, 3.5);
 }
 
 const SOCKS = { w: 330, h: 330 } as const;
@@ -193,7 +193,7 @@ function sockPair(c: Ctx) {
     spark(c, seed, [x0, y0], [x1, y1], {
       col: COIL.eastCore,
       core: WHITE,
-      w: 2.2,
+      w: 2.9,
     });
 }
 

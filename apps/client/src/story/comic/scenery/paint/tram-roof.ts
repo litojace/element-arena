@@ -342,7 +342,7 @@ function power(c: Ctx) {
     spark(c, seed, [x, y], [x + dx, y + dy], {
       col: COIL.west,
       core: COIL.westCore,
-      w: 4,
+      w: 5.3,
       forks: 2,
     });
 }
