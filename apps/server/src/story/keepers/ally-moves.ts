@@ -49,7 +49,7 @@ export function walkRound() {
 }
 
 /** Move a fighter caught in a wall to the nearest open spot. */
-export function unstick(p: Fighter) {
+function unstick(p: Fighter) {
   for (let reach = 8; reach <= 240; reach += 8)
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
@@ -61,6 +61,24 @@ export function unstick(p: Fighter) {
         return;
       }
     }
+}
+
+/**
+ * The fighting stops for a phase: whoever is down gets up (nobody kneels to
+ * revive in one, and it waits for the player on their feet).
+ */
+export function standEveryone(arena: RaidStoryContext["arena"], share: number) {
+  for (const p of arena.heroes()) if (p.hp <= 0) arena.standUp(p, share);
+}
+
+/**
+ * A raider caught inside a pillar (one that stood again at a chapter
+ * change) can't walk out on its own: step it to the nearest open spot, or a
+ * phase would wait for it forever.
+ */
+export function freeFromWalls(arena: RaidStoryContext["arena"]) {
+  arena.walls();
+  for (const p of arena.heroes()) if (blocked(p.x, p.y)) unstick(p);
 }
 
 /** A warning about to land on or near a fighter. */

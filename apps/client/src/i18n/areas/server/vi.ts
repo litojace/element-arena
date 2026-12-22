@@ -146,6 +146,7 @@ const lines: Lines<typeof server> = {
   "server.story.notOut": "Màn cốt truyện này chưa ra mắt đâu.",
   "server.story.locked": "Qua các màn trước đã rồi mới tới màn này nha.",
   "server.story.update": "Cập nhật app để chơi màn cốt truyện này nha.",
+  "server.story.noEncore": "Màn này không có Encore.",
   "server.story.encore": "Lấy đủ ba sao trước rồi mới chơi Encore nha.",
   "server.story.again": "Muốn chơi lại thì vào màn đó từ cốt truyện nha.",
   "server.story.choose": "Chọn màn cốt truyện, tướng và tên hiển thị nha.",

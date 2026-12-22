@@ -81,6 +81,8 @@ export type StarGoal =
   | { kind: "keeper-feat" }
   /** Win the Keeper's story phase at the first go. */
   | { kind: "first-try" }
+  /** The escort never drops to this share of its health or below (0.5: half). */
+  | { kind: "escort-above"; health: number }
   /** Win as one of these champions. */
   | { kind: "champion-of"; ids: readonly CharacterId[] };
 
