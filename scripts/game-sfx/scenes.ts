@@ -6,7 +6,7 @@
  *   npx tsx scripts/game-sfx/scenes.ts <scene> <out.json>
  *
  * Scenes: fight, teams, raid, raid-ultimate (whole fights) and
- * boss-scenes.ts's bosses.
+ * boss-scenes.ts's bosses and scenes-courts.ts's hazards.
  * `skills` in the dump names each scene with its start and end (s), as
  * kit-dump.ts does, so kit-clip.ts cuts and captions them. The warnings
  * (`warnings`) also say when each one starts and lands (warning-row.ts).
@@ -22,6 +22,7 @@ import { BotBrain } from "../../apps/server/src/bot";
 import { Arena } from "../../apps/server/src/simulation";
 import { buildBattle, type Battle } from "../app-store/preview/battle-sim";
 import { BOSS_SCENES } from "./boss-scenes";
+import { COURT_SCENES } from "./scenes-courts";
 import { DT, Stage, add, put, seeded } from "./stage";
 
 function fight() {
@@ -227,6 +228,7 @@ const scenes = {
   "raid-long": () => raid(50),
   "raid-ultimate": raidUltimate,
   ...BOSS_SCENES,
+  ...COURT_SCENES,
 };
 const make = scenes[which as keyof typeof scenes];
 if (!make || !out)

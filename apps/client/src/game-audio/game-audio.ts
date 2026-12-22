@@ -4,30 +4,34 @@ import type { Clip, SoundPart, SoundSheet } from "../skill-audio/kit";
 import { SheetLibrary, type SheetFetcher } from "../skill-audio/sheet-library";
 import type { ClipCall, ClipVoice } from "../skill-audio/skill-audio";
 import { BOSS_SOUNDS } from "./bosses";
+import { COURT_SOUNDS, type CourtSoundId } from "./court-sounds";
 import { FIGHT_SOUNDS, type FightSoundId } from "./fight-sounds";
 import { MENU_SOUNDS, type MenuSoundId } from "./menu-sounds";
 
 /**
  * The game's recorded sounds that are not a champion's skills: a sheet for
- * every fight, one for the menus, one for each raid boss. The first two stay
- * decoded from launch; a boss's comes with its raid. While a sheet isn't
+ * every fight, one for the courts' hazards, one for the menus, one for each
+ * raid boss. All but the last stay decoded from launch; a boss's comes with its raid. While a sheet isn't
  * there, its sounds are synthesized as before (battle-sounds.ts, playRaid).
  */
 
 /** One recorded sound: which sheet, which of its parts. */
 export type RecordedSound =
   | { sheet: "fight"; part: FightSoundId }
+  | { sheet: "courts"; part: CourtSoundId }
   | { sheet: "menus"; part: MenuSoundId };
 type GameSheet = RecordedSound["sheet"] | RaidBossId;
 
 /** The sheets every player has from launch. */
-const ALWAYS: readonly GameSheet[] = ["fight", "menus"];
+const LISTS: Record<
+  RecordedSound["sheet"],
+  { sheet: SoundSheet; parts: Readonly<Record<string, SoundPart>> }
+> = { fight: FIGHT_SOUNDS, courts: COURT_SOUNDS, menus: MENU_SOUNDS };
+const ALWAYS = Object.keys(LISTS) as RecordedSound["sheet"][];
+const isList = (name: GameSheet): name is RecordedSound["sheet"] =>
+  name in LISTS;
 const sheetOf = (name: GameSheet): { sheet: SoundSheet } | undefined =>
-  name === "fight"
-    ? FIGHT_SOUNDS
-    : name === "menus"
-      ? MENU_SOUNDS
-      : BOSS_SOUNDS[name];
+  isList(name) ? LISTS[name] : BOSS_SOUNDS[name];
 
 /** How this one is played: the rest of a ClipCall. */
 export type PlayHow = Pick<ClipCall, "key" | "gap" | "priority" | "pan"> & {
@@ -73,10 +77,7 @@ export class GameAudio {
     return !!this.sheets.ready(sound.sheet);
   }
   play(sound: RecordedSound, how: PlayHow) {
-    const part =
-      sound.sheet === "fight"
-        ? FIGHT_SOUNDS.parts[sound.part]
-        : MENU_SOUNDS.parts[sound.part];
+    const part = LISTS[sound.sheet].parts[sound.part];
     return this.playPart(sound.sheet, sound.part, part, how);
   }
   /** A boss's part, which has its own list (bosses/). */
@@ -102,7 +103,7 @@ export class GameAudio {
       basic: false,
     });
   }
-  private names(boss?: RaidBossId) {
+  private names(boss?: RaidBossId): readonly GameSheet[] {
     return boss && BOSS_SOUNDS[boss] ? [...ALWAYS, boss] : ALWAYS;
   }
 }

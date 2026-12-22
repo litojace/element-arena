@@ -1,4 +1,5 @@
 import type { GameEvent } from "@arena/shared";
+import type { HazardId } from "./game-audio/court-sounds";
 import type { FightSoundId } from "./game-audio/fight-sounds";
 import type { RecordedSound } from "./game-audio/game-audio";
 import type { Lane } from "./game-audio/mix-bus";
@@ -174,21 +175,40 @@ export function eventSound(
       return { ...cueCall("orb", 0.6 * near), pan };
     case "round":
       return cueCall("round");
-    case "hazard": {
-      const id: CueId =
-        event.abilityId === "hazard-wall"
-          ? "hazard-wall"
-          : event.abilityId === "hazard-pool"
-            ? "hazard-pool"
-            : event.abilityId === "hazard-wind"
-              ? "hazard-wind"
-              : "hazard-vent";
-      return call(CUES[id], `cue:${id}`, 0.2, 0.8 * near, 1, false);
-    }
+    case "hazard":
+      return hazardCall(event.abilityId, { pan, near });
     default:
       // Projectile ends and raid impacts sound through hits and the boss's cues.
       return null;
   }
+}
+
+/** A court's hazard goes off (its warning: game-audio/hazard-audio.ts). */
+const HAZARDS: Record<HazardId, CueId> = {
+  vent: "hazard-vent",
+  pool: "hazard-pool",
+  // Synthesized, a rail borrows the burner's.
+  rail: "hazard-vent",
+  wind: "hazard-wind",
+  wall: "hazard-wall",
+};
+function hazardCall(
+  abilityId = "",
+  { pan, near }: { pan: number; near: number },
+): SoundCall {
+  const id = abilityId.replace("hazard-", "");
+  const hazard = Object.hasOwn(HAZARDS, id) ? (id as HazardId) : "vent";
+  const volume = 0.8 * near;
+  return {
+    recipe: CUES[HAZARDS[hazard]],
+    recorded: { sounds: [{ sheet: "courts", part: hazard }], volume },
+    key: `hazard:${hazard}`,
+    gap: 0.2,
+    volume,
+    pan,
+    priority: 1,
+    vary: false,
+  };
 }
 
 /** A hit's sound for this player: who is hit, by whom, and how hard. */

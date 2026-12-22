@@ -7,6 +7,8 @@
 export const GAME_LEVEL = {
   /** A boss's warning. */
   warning: -14,
+  /** A court's hazard about to go off under you; less from beside it. */
+  hazard: -17,
   /** A hit on you, a big one (battle-sounds.ts `weight`). */
   taken: -14.5,
   /** You are down. */

@@ -8,6 +8,7 @@ import {
 } from "../../packages/shared/src/spire";
 import { eventSound } from "../../apps/client/src/battle-sounds";
 import { BOSS_SOUNDS } from "../../apps/client/src/game-audio/bosses";
+import { COURT_SOUNDS } from "../../apps/client/src/game-audio/court-sounds";
 import { FIGHT_SOUNDS } from "../../apps/client/src/game-audio/fight-sounds";
 import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
 import { GAME_LEVEL } from "../../apps/client/src/game-audio/levels";
@@ -33,7 +34,12 @@ it("every part names clips its sheet has", () => {
       ...Object.values(b.props ?? {}),
     ],
   }));
-  for (const { sheet, parts } of [FIGHT_SOUNDS, MENU_SOUNDS, ...bosses])
+  for (const { sheet, parts } of [
+    FIGHT_SOUNDS,
+    COURT_SOUNDS,
+    MENU_SOUNDS,
+    ...bosses,
+  ])
     for (const part of Object.values(parts))
       for (const id of part.clips) expect(sheet.clips).toHaveProperty(id);
 });
