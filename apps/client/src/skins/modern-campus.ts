@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, headStrap, onPole, torso, type Design, type Kit } from "./modern-designs";
 import { hatOn } from "./head-fit";
+import { tiedBand } from "./tied-band";
 
 /**
  * Neon Campus for the rest of the roster: every champion belongs to its own
@@ -9,10 +10,8 @@ import { hatOn } from "./head-fit";
  * badge, Pangrove's marching drum...).
  */
 const cx = (k: Kit) => k.C + k.side * 3;
-const band = (k: Kit, y: number, w: number, fill: string, h = 7) => {
-  const x = k.hx + k.side * 2;
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
+const band = (k: Kit, y: number, w: number, fill: string, h = 7) =>
+  tiedBand(k, k.hx + k.side * 2, y, w, fill, h);
 /** A school shirt collar with a tie or bow in the club's colour. */
 const collar = (k: Kit, c: number, tie: string, bow = false) =>
   k.path(`M${c - 10} ${k.T - 1}L${c} ${k.T + 8}L${c + 10} ${k.T - 1}Z`, "#f7f4ee", k.ink, 0.8) +

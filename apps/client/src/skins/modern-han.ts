@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { tiedRound } from "./head-stretch";
 import {
   DESIGNS,
   backUnder,
@@ -504,14 +505,17 @@ export const HAN: Record<CharacterId, Design> = {
       y = k.ht + 20,
       w = k.side ? 34 : 40;
     const s = k.side ? -k.side : 1,
-      kx = k.back ? x : k.side ? x - k.side * w * 0.9 : x + w - 4;
+      tied = tiedRound(k, y + 4, [x - w, x + w]),
+      kx = tied.at(k.back ? x : k.side ? x - k.side * w * 0.9 : x + w - 4);
     k.put(
       "flame",
-      k.path(
-        `M${x - w} ${y + 2}Q${x} ${y - 7} ${x + w} ${y + 2}L${x + w - 1} ${y + 7}Q${x} ${y - 2} ${x - w + 1} ${y + 7}Z`,
-        RED,
-        k.ink,
-        0.8,
+      tied.fit(
+        k.path(
+          `M${x - w} ${y + 2}Q${x} ${y - 7} ${x + w} ${y + 2}L${x + w - 1} ${y + 7}Q${x} ${y - 2} ${x - w + 1} ${y + 7}Z`,
+          RED,
+          k.ink,
+          0.8,
+        ),
       ) +
         k.path(
           `M${kx} ${y + 3}q${s * 10} 2 ${s * 18} 12q${-s * 8} -4 ${-s * 18} -12Z`,

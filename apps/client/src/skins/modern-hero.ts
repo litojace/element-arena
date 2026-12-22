@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, headStrap, putUnder, torso, type Design, type Kit } from "./modern-designs";
+import { tiedBand } from "./tied-band";
 
 /**
  * Hero Squad for the rest of the roster. The squad shares one language: a
@@ -36,10 +37,8 @@ function cape(k: Kit, color: string, edge?: string) {
   k.put("body", k.path(`M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 9} ${k.B + 10}L${k.C - k.W + 2} ${k.B + 2}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 9} ${k.B + 10}L${k.C + k.W - 2} ${k.B + 2}Z`, color, k.ink, 0.9), true);
 }
 /** A band across the brow, front or profile. */
-const band = (k: Kit, y: number, w: number, fill: string, h = 7) => {
-  const x = k.hx + k.side * 2;
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
+const band = (k: Kit, y: number, w: number, fill: string, h = 7) =>
+  tiedBand(k, k.hx + k.side * 2, y, w, fill, h);
 /** A crescent moon of radius r, opening to the right. */
 function crescentD(x: number, y: number, r: number) {
   const px = x + r * 0.5,

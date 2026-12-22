@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
+import { tiedBand } from "./tied-band";
 
 /**
  * Starlight Idol for the rest of the roster: one show, and a stage act of
@@ -17,10 +18,8 @@ const PINK = "#ff6fae",
 /** A four-point glint that twinkles. */
 const glint = (k: Kit, x: number, y: number, r: number, i: number, color = WHITE) => k.lume("twinkle", k.path(k.star(x, y, r, 4, 0.32), color, "none", 0), i, color);
 /** A band round the brow, curving with the head. */
-const band = (k: Kit, y: number, w: number, fill: string, h = 6) => {
-  const x = hx(k);
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
+const band = (k: Kit, y: number, w: number, fill: string, h = 6) =>
+  tiedBand(k, hx(k), y, w, fill, h);
 /** A ribbon bow, w across. */
 const bow = (k: Kit, x: number, y: number, w: number, fill: string, knot: string) =>
   k.path(`M${x} ${y}C${x - w * 0.35} ${y - w * 0.6} ${x - w} ${y - w * 0.6} ${x - w} ${y - w * 0.1}C${x - w} ${y + w * 0.4} ${x - w * 0.35} ${y + w * 0.4} ${x} ${y}Z`, fill) +
