@@ -9,7 +9,7 @@ import type {
   Snapshot,
 } from "../../../../packages/shared/src/index";
 import { fadeInOut } from "../animation/fade-curves";
-import { GROUND_DEPTH, type Fx } from "../fx-engine";
+import type { Fx } from "../fx-engine";
 import type { FinishSoundId } from "../sounds/sound-files";
 import {
   KNOCKOUT_FINISHES,
@@ -19,6 +19,12 @@ import {
 
 /** Just behind or in front of a fighter: a tenth of a ground pixel. */
 const HAIR = 1e-5;
+/**
+ * The small version's depth, under everything a fight draws on the ground:
+ * ArenaScene's danger zones, shadows and rings are at 0, the floor's picture
+ * at -10.
+ */
+export const GROUND_DEPTH = -1;
 /** Reduce motion: the held picture's fades, as shares of its time. */
 const STILL_FADE = 0.2;
 

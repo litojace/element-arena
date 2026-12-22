@@ -108,11 +108,6 @@ export interface BurstOptions {
 const MAX_PARTICLES = 700;
 /** Layers kept ready for Fx.layer (a finish draws on two at most). */
 const READY_LAYERS = 4;
-/**
- * Under everything a fight draws on the ground: ArenaScene's danger zones,
- * shadows and rings are at 0, the floor's picture at -10.
- */
-export const GROUND_DEPTH = -1;
 /** Frames the warm-up dot is drawn in (Fx.prewarm). */
 export const FX_WARM_FRAMES = 3;
 const TAU = Math.PI * 2;
@@ -404,7 +399,7 @@ export class Fx {
   /**
    * A normal-blend layer of its own at `depth` for this frame, everything on
    * it at `alpha`: for a drawing that sorts with the fighters, or lies under
-   * the danger zones (GROUND_DEPTH). Its origin is (x, y), one unit `scale`.
+   * the danger zones. Its origin is (x, y), one unit `scale`.
    */
   layer(depth: number, x: number, y: number, scale: number, alpha = 1) {
     const g = this.layers[this.usedLayers] ?? this.addLayer();

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, RULES } from "../../packages/shared/src/index";
+import { STORY_KNOCKOUTS } from "../../packages/shared/src/journey";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
   openHub,
@@ -117,7 +118,7 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
  */
 async function openMatch(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ mode, pets, legend, oldColors }) => {
+    async ({ mode, pets, legend, oldColors, finishes }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -156,7 +157,10 @@ async function openMatch(page: Page, mode: Mode) {
         p.championLooks = legend
           ? { [p.character]: { skin: `${p.character}-${legend}`, stage: 3 } }
           : {};
-        p.raidLook = { skin: oldColors[i % oldColors.length] };
+        p.raidLook = {
+          skin: oldColors[i % oldColors.length],
+          knockout: finishes[i % finishes.length],
+        };
         p.pet = pets[i % pets.length];
       });
       if (champions.length) a.start();
@@ -168,7 +172,13 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, pets: PETS, legend: LEGEND, oldColors: OLD_COLORS },
+    {
+      mode,
+      pets: PETS,
+      legend: LEGEND,
+      oldColors: OLD_COLORS,
+      finishes: STORY_KNOCKOUTS.map((i) => i.id),
+    },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);
@@ -358,6 +368,14 @@ async function fight(page: Page, mode: Mode) {
           for (const h of a.heroes())
             if (spire.offers[h.id]?.[0])
               a.pickRite(h.id, spire.offers[h.id][0]);
+        // Knockout finishes (docs/knockout-finishes.md): one fighter, then
+        // another, falls to the next one, and is up again a tick later.
+        if (mode === "ffa" && tick % 60 === 30) {
+          const n = ((tick / 60) | 0) % a.players.length,
+            by = a.players[(n + 1) % a.players.length];
+          a.players[n].hp = 1;
+          a.damage(a.players[n], 100, by.id);
+        }
         const cleared = spire?.clearedAt;
         a.tick();
         if (spire) {

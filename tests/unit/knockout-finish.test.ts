@@ -12,10 +12,11 @@ import { RAID_SLOTS, WORN_SLOTS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { CHAPTER_1 } from "../../packages/shared/src/story/chapters/c1";
 import {
+  GROUND_DEPTH,
   KnockoutFinishes,
   finishFor,
 } from "../../apps/client/src/battle/knockout-finish";
-import { GROUND_DEPTH, type Fx } from "../../apps/client/src/fx-engine";
+import type { Fx } from "../../apps/client/src/fx-engine";
 import {
   FINISH_RECIPES,
   finishCall,

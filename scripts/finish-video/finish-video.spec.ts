@@ -16,6 +16,8 @@ import {
 } from "../ult-video/stepped-clip";
 
 const FINISH = process.env.FINISH ?? "woolly-boulder-finish";
+/** The champion knocked out. */
+const FOE = process.env.FOE ?? "cindrake";
 const SCENES = (process.env.SCENE ?? "round").split(",");
 const OUT = resolve(process.env.OUT ?? "finish-video");
 const GRAPHICS = process.env.GRAPHICS ?? "high";
@@ -30,7 +32,7 @@ const VIEW = {
 };
 /** Without the break screen or the results over it: to judge the art only. */
 const BARE = !!process.env.BARE;
-const suffix = `${BARE ? "-bare" : ""}${GRAPHICS === "high" ? "" : `-${GRAPHICS}`}${REDUCED ? "-reduced" : ""}`;
+const suffix = `${FOE === "cindrake" ? "" : `-${FOE}`}${BARE ? "-bare" : ""}${GRAPHICS === "high" ? "" : `-${GRAPHICS}`}${REDUCED ? "-reduced" : ""}`;
 
 for (const scene of SCENES)
   test(`finish clip: ${scene}`, async ({ browser }) => {
@@ -61,14 +63,14 @@ for (const scene of SCENES)
     await createRoom(page);
     await pushUntilBattle(page);
     await page.evaluate(
-      async ({ scene, mode, finish }) => {
+      async ({ scene, mode, finish, foe }) => {
         const w = window as any;
         const m = await import("/rooms.ts" as string);
         const a = new m.Arena("PVP123", mode);
         // Carry on the event numbering (the client skips events it has passed).
         a.serial = w.__arena?.serial ?? 0;
         a.add("me", "Player 1", "voltkit");
-        a.add("foe", "Dummy", "cindrake");
+        a.add("foe", "Dummy", foe);
         if (mode === "ffa") {
           a.add("p3", "Kai", "tidefin");
           a.add("p4", "Lua", "auralynx");
@@ -79,11 +81,11 @@ for (const scene of SCENES)
         // Open floor for all four: nothing solid near where they stand.
         const solid = m.ARENAS[a.arenaId].obstacles;
         const open = (x: number, y: number) =>
-          !solid.some((o: any) => {
-            const [hw, hh] = o.r ? [o.r, o.r] : [o.w / 2, o.h / 2];
-            const [cx, cy] = o.r ? [o.x, o.y] : [o.x + hw, o.y + hh];
-            return Math.abs(cx - x) < hw + 60 && Math.abs(cy - y) < hh + 70;
-          });
+          !solid.some(
+            (o: any) =>
+              Math.abs(o.x + o.w / 2 - x) < o.w / 2 + 60 &&
+              Math.abs(o.y + o.h / 2 - y) < o.h / 2 + 70,
+          );
         const offsets = [
           [0, 0],
           [130, 0],
@@ -128,18 +130,20 @@ for (const scene of SCENES)
           a.damage(down, 30, by.id);
         };
       },
-      { scene, mode, finish: FINISH },
+      { scene, mode, finish: FINISH, foe: FOE },
     );
     if (BARE)
       await page.addStyleTag({
         content: "#arena-overlay { visibility: hidden !important; }",
       });
     // The fighters' art loads (real time: not filmed).
-    for (let i = 0; i < 40; i++) {
-      await page.evaluate(() => (window as any).__tick());
-      await page.clock.runFor(1000 / FPS);
+    for (let round = 0; round < 3; round++) {
+      for (let i = 0; i < 30; i++) {
+        await page.evaluate(() => (window as any).__tick());
+        await page.clock.runFor(1000 / FPS);
+      }
+      await page.waitForTimeout(1000);
     }
-    await page.waitForTimeout(1500);
     await holdClock(page);
     const name = `${FINISH}-${scene}${suffix}`;
     const dir = join(OUT, `${name}-all`);

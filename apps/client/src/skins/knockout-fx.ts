@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import type { FinishSoundId } from "../sounds/sound-files";
-import { clamp01, easeIn, easeOut, hash, life, pop, span } from "./fx-timing";
+import { clamp01, easeIn, easeOut, hash, pop, span } from "./fx-timing";
 
 /**
  * Knockout finishes: about a second played over an opponent you knock out,
@@ -51,10 +51,26 @@ export interface KnockoutFinish {
   ground(g: G, t: number, rich: boolean): void;
   groundCues: readonly KnockoutCue[];
 }
-/** The small version's half width: the ring under a fighter is 36. */
-export const GROUND_REACH = 36;
+/** The small version's half width: inside the ring under a fighter (36 px). */
+export const GROUND_REACH = 51;
 /** The ground plane's flatness, as the fighters' shadows. */
 const FLAT = 0.5;
+
+/**
+ * Where the small versions' pieces lie: x, y, size. Between the fallen
+ * fighter's shadow (which would grey them: it is drawn over this layer) and
+ * its ring, in two uneven clumps, so they never read as a ring of their own.
+ */
+const STREWN: readonly [number, number, number][] = [
+  [-39, 9, 6.6],
+  [30, 18, 7],
+  [-28, 19, 5],
+  [43, 9, 5.2],
+  [-44, -2, 4],
+  [20, 25, 4],
+  [-31, 28, 3.4],
+  [38, -10, 3.6],
+];
 
 /* ------------------------------------------- Cragmuff: Woolly Boulder */
 
@@ -170,17 +186,6 @@ const HEAP: [number, number, number][] = [
   [-15, 11, 8.5],
   [16, 11, 8],
 ];
-/** The small version's tufts, strewn unevenly: x, y, size. */
-const SCATTER: [number, number, number][] = [
-  [-25, 4, 5.4],
-  [16, 9, 6],
-  [24, -6, 4.6],
-  [-13, -10, 4.4],
-  [-7, 12, 5],
-  [7, -12, 5.2],
-  [31, 4, 3.4],
-  [-30, -5, 3.4],
-];
 const woollyBoulder: KnockoutFinish = {
   length: 1.5,
   still: 0.4,
@@ -273,7 +278,7 @@ const woollyBoulder: KnockoutFinish = {
   ground(g, t, rich) {
     // Tufts of wool puff out from under them and lie scattered.
     const end = 1 - easeIn(span(t, 0.75, 1.1));
-    SCATTER.forEach(([x, y, r], i) => {
+    STREWN.forEach(([x, y, r], i) => {
       if (!rich && i > 4) return;
       const k = easeOut(span(t, 0.02 * i, 0.3 + 0.02 * i));
       tuft(g, x * k, y * k, r * k * end, i, solidUntilSmall(k * end));
@@ -341,6 +346,10 @@ function crown(g: G, x: number, y: number, s: number, turn: number, a: number) {
 /** It has closed round them here (s), and pops here. */
 const CLOSED = 0.24,
   POP = 1.02;
+/** The bubble: its radius, and its middle over the ground. It holds a
+ * toppled fighter, who lies wider than one stands. */
+const BUBBLE = 56,
+  MIDDLE = 46;
 /** How high the royal order lifts them, in units: a hand. */
 const HAND = 17;
 const bubbleLift = (t: number) =>
@@ -361,7 +370,7 @@ const CROWN_DROPS: [number, number][] = [
 const royalBubble: KnockoutFinish = {
   length: 1.55,
   still: 0.8,
-  reach: { w: 108, h: 128, feet: 0.86 },
+  reach: { w: 128, h: 146, feet: 0.94 },
   lift: bubbleLift,
   cues: [
     { at: 0.02, sound: "finish-bubble" },
@@ -369,16 +378,12 @@ const royalBubble: KnockoutFinish = {
   ],
   full(behind, front, t, rich) {
     const up = bubbleLift(t);
-    // The shadow stays on the ground and shrinks as they rise.
-    behind
-      .fillStyle(0x0b2a3a, 0.24 * life(t, 0, 0.2, POP, POP + 0.25))
-      .fillEllipse(0, 0, 62 - up * 0.8, (62 - up * 0.8) * FLAT * 0.7);
-    const cy = -37 - up;
+    const cy = -MIDDLE - up;
     if (t < POP) {
       const k = pop(span(t, 0, CLOSED));
       const wob = Math.sin(t * 13) * 0.045 * span(t, CLOSED, CLOSED + 0.1);
-      const rx = 45 * k * (1 + wob),
-        ry = 45 * k * (1 - wob);
+      const rx = BUBBLE * k * (1 + wob),
+        ry = BUBBLE * k * (1 - wob);
       behind.fillStyle(WATER, 0.2).fillEllipse(0, cy, rx * 2, ry * 2);
       front.fillStyle(WATER, 0.2).fillEllipse(0, cy, rx * 2, ry * 2);
       // Its skin: a dark edge, the water, a light inside line.
@@ -415,7 +420,7 @@ const royalBubble: KnockoutFinish = {
           const b = span(t, 0.1 + i * 0.16, 0.7 + i * 0.12),
             a = Math.sin(b * Math.PI);
           if (a <= 0) continue;
-          const bx = (i % 2 ? 1 : -1) * (47 + (i % 3) * 3),
+          const bx = (i % 2 ? 1 : -1) * (BUBBLE + 2 + (i % 3) * 3),
             by = -6 - 62 * b;
           front.lineStyle(1.5, DEEP, 0.7 * a).strokeCircle(bx, by, 3 + (i % 3));
           front.fillStyle(PALE, 0.55 * a).fillCircle(bx, by, 2.4 + (i % 3));
@@ -435,11 +440,11 @@ const royalBubble: KnockoutFinish = {
     }
     // Pop: the skin breaks into short arcs that fly out and thin away.
     const burst = span(t, POP, POP + 0.22);
-    const top = -37 - HAND;
+    const top = -MIDDLE - HAND;
     if (burst < 1)
       for (let i = 0; i < (rich ? 9 : 6); i++) {
         const w = (i / (rich ? 9 : 6)) * TAU + 0.3,
-          d = 45 + 13 * easeOut(burst);
+          d = BUBBLE + 13 * easeOut(burst);
         front
           .lineStyle(3 * (1 - burst) + 0.5, i % 2 ? PALE : WATER, 1 - burst)
           .lineBetween(
@@ -469,7 +474,7 @@ const royalBubble: KnockoutFinish = {
     crown(
       front,
       34 * easeOut(off),
-      -84 - 14 * Math.sin(off * Math.PI) + 66 * off * off,
+      top - BUBBLE - 2 - 14 * Math.sin(off * Math.PI) + 96 * off * off,
       1,
       off * 2.4,
       a,
@@ -481,18 +486,14 @@ const royalBubble: KnockoutFinish = {
     // A few little bubbles come up beside them, one after another, and pop
     // into drops. Small and uneven on purpose: one big round bubble on the
     // ground would read as a danger zone or a safe spot.
-    const n = rich ? 7 : 4;
-    for (let i = 0; i < n; i++) {
-      const w = (i / n) * TAU + hash(i + 2) * 0.8,
-        d = 20 + hash(i + 7) * 9,
-        x = Math.cos(w) * d,
-        y = Math.sin(w) * d * FLAT,
-        r = 3.2 + hash(i + 4) * 2.6,
+    STREWN.forEach(([x, y, size], i) => {
+      if (!rich && i > 3) return;
+      const r = size * 0.9,
         born = i * 0.06,
         ends = 0.5 + i * 0.05,
         k = pop(span(t, born, born + 0.2));
       if (t < ends) {
-        if (k <= 0) continue;
+        if (k <= 0) return;
         g.fillStyle(WATER, 0.5 * clamp01(k)).fillCircle(x, y, r * k);
         g.lineStyle(1.4, DEEP, 0.8 * clamp01(k)).strokeCircle(x, y, r * k);
         g.fillStyle(0xffffff, 0.9 * clamp01(k)).fillCircle(
@@ -512,7 +513,7 @@ const royalBubble: KnockoutFinish = {
             1 - easeIn(p),
           );
       }
-    }
+    });
   },
 };
 
