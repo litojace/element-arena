@@ -309,6 +309,22 @@ function snapped(fx: Fx, points: StormPoint[], u: number) {
   }
 }
 
+/**
+ * The twins' ring, this long after it began: its light, how far out its
+ * rings are (0 to 1), and how big its glow is (world px). The glow stops
+ * growing as it begins to fade: a phone pays for its whole size, seen or not.
+ */
+export function ringLight(since: number, reduced: boolean) {
+  const fades = 0.45;
+  const u = clamp(since / RIBBON_ART.ring.lasts);
+  const outAt = (v: number) => (reduced ? 0.6 : smooth(v));
+  return {
+    light: smooth(u / 0.2) * (1 - smooth((u - fades) / (1 - fades))),
+    out: outAt(u),
+    glow: 120 + 150 * outAt(Math.min(u, fades)),
+  };
+}
+
 /** Both twins ring: one note, a wash of both colours that spreads and fades. */
 function ring(
   fx: Fx,
@@ -318,19 +334,16 @@ function ring(
   low: boolean,
   reduced: boolean,
 ) {
-  const { reach, lasts } = RIBBON_ART.ring;
-  const u = clamp(since / lasts);
-  const light = smooth(u / 0.2) * (1 - smooth((u - 0.45) / 0.55));
+  const { light, out, glow } = ringLight(since, reduced);
   if (light <= 0) return;
-  const out = reduced ? 0.6 : smooth(u);
   for (const [at, color] of [
     [lifted(fizz), FIZZ],
     [lifted(crackle), CRACKLE],
   ] as const) {
-    fx.glow(at.x, at.y, 120 + 150 * out, color, 0.55 * light);
+    fx.glow(at.x, at.y, glow, color, 0.55 * light);
     const rings = low ? 1 : 3;
     for (let i = 0; i < rings; i++) {
-      const r = 60 + reach * out * (1 - i * 0.26);
+      const r = 60 + RIBBON_ART.ring.reach * out * (1 - i * 0.26);
       fx.g.lineStyle(7 - i * 2, color, light * (1 - i * 0.25));
       fx.g.strokeCircle(at.x, at.y, r);
     }

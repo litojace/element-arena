@@ -22,6 +22,7 @@ import { STORM_TWINS_VIEW } from "../../apps/client/src/story/keepers/storm-twin
 import {
   RIBBON_ART,
   beatRing,
+  ringLight,
 } from "../../apps/client/src/story/keepers/storm-twins-fx";
 import { openStage } from "../helpers/story-room";
 
@@ -409,5 +410,31 @@ describe("Coilemur and Voltkit before the phase", () => {
     expect(hint(volt)!.dx).toBeLessThan(-0.5);
     put(volt, 560, 450);
     expect(hint(volt)).toBeUndefined();
+  });
+});
+
+// The glow once grew to the ring's end, biggest when it no longer showed:
+// 0.46 screens of light in a phone's frame, more than any champion's kit
+// draws (effect-budget.spec.ts), where the beats themselves draw 0.16.
+describe("the twins' ring at the end", () => {
+  const { lasts } = RIBBON_ART.ring;
+  // (Fortieths, so one step falls just where the fade begins.)
+  const steps = Array.from({ length: 41 }, (_, i) => (i / 40) * lasts);
+
+  it("spreads, but its glow never grows while it fades", () => {
+    for (const [i, t] of steps.slice(1).entries()) {
+      const before = ringLight(steps[i], false),
+        now = ringLight(t, false);
+      expect(now.out, `${t} s`).toBeGreaterThanOrEqual(before.out);
+      if (now.light < before.light)
+        expect(now.glow, `${t} s`).toBeCloseTo(before.glow, 5);
+    }
+  });
+
+  it("starts and ends at nothing, and stays its size with Reduce motion", () => {
+    expect(ringLight(0, false).light).toBe(0);
+    expect(ringLight(lasts, false).light).toBe(0);
+    const sizes = steps.map((t) => ringLight(t, true).glow);
+    expect(new Set(sizes).size).toBe(1);
   });
 });
