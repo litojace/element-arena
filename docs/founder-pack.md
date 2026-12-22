@@ -128,9 +128,33 @@ outside the repo. Nothing here was done by a session.
      (the pack on in the visual harness only, the price faked).
    - Review notes: where the card is (Lobby › Shop › Today) and a demo
      account that is signed in (not a guest).
-4. **Submit it with an app version**: the first In-App Purchase goes to
-   review together with a new build (Distribution › the version ›
-   In-App Purchases).
+4. **Submit it with a new app version (1.1).** Apple: the first
+   non-consumable "must be submitted with a new app version". Until it is
+   approved its status is **Prepare for Submission** ("created, but you
+   haven't yet submitted it for review") and the App Store gives players no
+   price. Someone with the Account Holder, Admin or App Manager role:
+   1. Apps › TussleTails. Prepare version 1.1 and choose its build.
+   2. In the sidebar under **Monetization**, click **In-App Purchases**,
+      then **Founder Pack**.
+   3. Click **Add for Review**. If asked, click **Create New Submission** or
+      pick the draft that already holds version 1.1.
+   4. Select the platform (**iOS**) and the app version (**1.1**) to
+      include. The pack and the version must be in the **same draft
+      submission**.
+   5. In the submission, check that both are listed, then click **Submit for
+      Review**. The statuses go from Prepare for Submission to **Ready for
+      Review** (added, not sent yet), then **Waiting for Review**.
+
+   If Add for Review isn't offered, fill in the product's missing details
+   first. If Apple accepts the pack but rejects the version, the pack stays
+   **Accepted**, not Approved, until the whole submission passes.
+   `FOUNDER_PACK_ENABLED` must be `on` while Apple reviews, or the reviewer
+   finds no card. The reviewer's notes: app-store-listing.md, section 3b.
+   Button and status names read on 22 Dec 2026 in Apple's help pages "Submit
+   an In-App Purchase" and "In-App Purchase statuses"
+   (developer.apple.com/help/app-store-connect); not tried in App Store
+   Connect.
+
 5. **App Store Server Notifications V2**: App Information › App Store
    Server Notifications, Version 2, both Production and Sandbox URLs:
    `https://<the game server's Render address>/api/founder/apple/notifications`.

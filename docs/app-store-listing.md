@@ -222,10 +222,22 @@ is switched off in the app.
 Paste above the notes in section 6, which still hold.
 
 ```notes
-What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. Accounts, chat, moderation and the in-app purchase work as in version 1.0, and the app collects the same types of data.
+What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. Accounts, chat and moderation work as in version 1.0, and the app collects the same types of data.
 
 To see the Plaza: in the Lobby, tap PLAZA at the top.
+
+In-app purchase, submitted with this version: the Founder Pack (Non-Consumable, com.litojace.elementarena.founder).
+- Where: log in with the demo account, then in the Lobby tap Shop > Today. The Founder Pack card is at the top, with "Buy" and the App Store's price.
+- It needs a saved account (email and password, or Sign in with Apple). A guest sees a note to save the account first, so a purchase is never lost.
+- What it gives, once per account: 6,000 in-game coins, the Founder frame, the Founder aura and the "Founder" title. They arrive right after the purchase.
+- Restore purchases: the button beside "Buy". It asks the App Store what this Apple Account owns and brings the pack back to the game account that bought it. It never adds the coins twice. Once the pack is owned, the card says "Yours!" instead of both buttons.
+- If the App Store returns no price, the card is hidden and only "Restore purchases" shows, at the bottom of the Today tab.
 ```
+
+The last line describes the build with "Founder pack: no dead card while the
+store gives no price" in it: drop it if 1.1 is built without that change.
+**OWNER:** the demo account's login goes only in App Store Connect (section
+6), never here.
 
 ## 4. Age rating
 
