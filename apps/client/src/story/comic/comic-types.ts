@@ -135,6 +135,8 @@ export interface ComicSound {
   at?: number;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
+  /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
+  until?: number;
   /**
    * It belongs to the scenery: placed in percent of this layer's picture
    * (its first one), so it stays by whoever sleeps there at every size.

@@ -63,6 +63,8 @@ const PORT: Stone = {
     { at: 0.7, down: 0.3, shards: 4, size: 1.15, lean: 0.25 },
     { at: 0.84, down: 0.18, shards: 2, size: 0.7, lean: -0.3 },
   ],
+  // Under Zest's broom.
+  bare: { at: 0.77, wide: 0.09 },
 };
 const TERRACE: Stone = {
   x: W * 0.32,
@@ -208,7 +210,7 @@ function port(c: Ctx, light: HeightsLight) {
   streetLamp(c, 1350, 664, 100, light, -1);
   // Zest's, mid-sweep: planted and leaning back on Zest, who leans on it
   // (the comic stands Zest in front of it).
-  broom(c, 1552, 676, 112, -34, light);
+  broom(c, 1552, 662, 112, -34, light);
   dock(c, [886, 676], [646, 742], 46, light);
   // Cloud round the feet of its posts.
   for (const [x, y, s] of [

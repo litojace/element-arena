@@ -35,6 +35,8 @@ export interface Stone {
   depth: number;
   seed: number;
   crystals?: readonly Crystal[];
+  /** A stretch of the front edge (0..1, and how far to each side) no root goes over: one right under a thing standing there reads as its tail. */
+  bare?: { at: number; wide: number };
 }
 /** A cluster of amethysts in a stone's rock. */
 export interface Crystal {
@@ -134,7 +136,7 @@ export function floatingStone(c: Ctx, s: Stone, light: HeightsLight) {
   const roots = Math.max(2, Math.round(s.rx / 75));
   for (let i = 0; i < roots; i++) {
     const t = 0.16 + ((i + r() * 0.7) / roots) * 0.7;
-    const [x, y] = along(t);
+    const [x, y] = along(rootAt(s, t));
     root(
       c,
       x,
@@ -144,6 +146,13 @@ export function floatingStone(c: Ctx, s: Stone, light: HeightsLight) {
       light,
     );
   }
+}
+
+/** Where a root goes over the edge: `t` along it, or well to the side of what stands there. */
+function rootAt(s: Stone, t: number) {
+  const { bare } = s;
+  if (!bare || Math.abs(t - bare.at) >= bare.wide) return t;
+  return bare.at + (t < bare.at ? -bare.wide : bare.wide);
 }
 
 /**

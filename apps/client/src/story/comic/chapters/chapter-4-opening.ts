@@ -52,7 +52,7 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               layer: "mid",
               tilt: 17,
-              spot: { x: 41.8, bottom: 24.9, height: 11 },
+              spot: { x: 41.8, bottom: 26.4, height: 11 },
             },
             {
               // On the way home from the Observatory.
@@ -113,9 +113,11 @@ export const CHAPTER_4_OPENING: Comic = {
               drift: true,
             },
             {
+              // From the small one, just over its leaves.
               text: "mm~",
-              x: 9,
-              bottom: 27,
+              layer: "near",
+              x: 33.5,
+              bottom: 31,
               tilt: -4,
               size: "soft",
               at: 3200,
@@ -143,11 +145,12 @@ export const CHAPTER_4_OPENING: Comic = {
             { at: 1600, cue: "boing" },
           ],
           shake: { at: 1600, strength: "light" },
-          // Wide until it has landed, then into its grin; it speaks once the
-          // camera is most of the way there, so its bubble points at it.
+          // Wide until it has landed, then closer, all of it still in view (a
+          // bunny standing on its ears); it speaks once the camera is most of
+          // the way there, so its bubble points at it.
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 6, y: -9, zoom: 2.2 },
+            to: { x: -2, y: 1, zoom: 1.36 },
             at: 2000,
             ms: 1500,
           },
@@ -163,14 +166,14 @@ export const CHAPTER_4_OPENING: Comic = {
               spot: { x: 31.4, bottom: 18.6, height: 21 },
             },
             {
-              // Asleep over the mast, upside down.
+              // Asleep on the mast's yard, upside down, holding on by its feet.
               who: "mystowl",
               pose: "idle",
               mood: "happy",
               layer: "mid",
               tilt: 180,
               noShadow: true,
-              spot: { x: 65.6, bottom: 67, height: 21 },
+              spot: { x: 68.7, bottom: 54.9, height: 21 },
             },
             {
               // On the coil of rope; awake, once someone lands on it.
@@ -196,8 +199,9 @@ export const CHAPTER_4_OPENING: Comic = {
           sounds: [
             {
               text: "Zzz",
-              x: 80,
-              bottom: 74,
+              layer: "mid",
+              x: 69.8,
+              bottom: 65,
               tilt: -8,
               size: "soft",
               at: 800,
@@ -210,23 +214,25 @@ export const CHAPTER_4_OPENING: Comic = {
               tilt: -7,
               size: "loud",
               at: 1600,
+              // Gone before Astrabun speaks.
+              until: 2250,
             },
           ],
           bubbles: [
             {
               who: "astrabun",
               line: "quips.astrabun.land",
-              left: 61,
-              right: 3,
+              left: 3,
+              right: 62,
               top: 9,
               at: 2600,
             },
             {
               who: "astrabun",
               line: "story.ch4.opening.awake",
-              left: 61,
-              right: 3,
-              top: 44,
+              left: 3,
+              right: 62,
+              top: 36,
               at: 4000,
             },
           ],

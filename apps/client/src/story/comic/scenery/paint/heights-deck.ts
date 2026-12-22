@@ -47,7 +47,9 @@ const RAIL: Rail = {
 };
 
 const BALLOON: Balloon = { x: W * 0.5, y: -330, rx: 1320, ry: 462 };
-const MAST = { across: 2.95, away: 6.3, up: 1.86, r: 0.07 };
+const MAST = { across: 2.95, away: 6.3, up: 2.62, r: 0.07 };
+/** The mast's yard: how high, and how far out it reaches on each side (m). A sleeper hangs from it by its feet (the comic puts it there). */
+const YARD = { up: 2.4, port: 0.42, bow: 1.02, thick: 0.075 };
 const WHEEL = { across: -2.52, away: 5.1 };
 /** The coil you sleep on: its foot, and how wide it is. */
 export const COIL = { x: W * 0.478, y: 770, w: 330 } as const;
@@ -87,7 +89,7 @@ export function shipDeck(c: Ctx, light: HeightsLight) {
   coil(c, COIL.x, COIL.y, COIL.w, light);
 }
 
-/** A short mast: a pole, gold bands, a lamp on an arm, ropes to the belly. */
+/** A mast: a pole, gold bands, a yard near its top, a lamp on an arm. */
 function mast(c: Ctx, light: HeightsLight) {
   const m = scaleAt(VIEW, MAST.away);
   const [x, foot] = seen(VIEW, [MAST.across, 0, MAST.away]),
@@ -123,7 +125,46 @@ function mast(c: Ctx, light: HeightsLight) {
       { line: 2, grain: 0.2 },
     );
   band(foot - r * 1.4, r * 1.3, r * 0.9);
-  band(top + r * 3.2, r, r * 0.7);
+  const spar = seen(VIEW, [MAST.across, YARD.up, MAST.away])[1],
+    half = (YARD.thick * m) / 2;
+  const from = x - YARD.port * m,
+    to = x + YARD.bow * m;
+  form(
+    c,
+    (p) => {
+      p.beginPath();
+      p.roundRect(from, spar - half, to - from, half * 2, half);
+    },
+    { x: from, y: spar - half, w: to - from, h: half * 2 },
+    HEIGHTS.wood,
+    light,
+    { line: 2.4, wood: 0, grain: 0.8, seed: 62 },
+  );
+  // Its gold caps, and the turns of rope that hold it to the mast.
+  for (const end of [from - 3, to - 9])
+    form(
+      c,
+      (p) => {
+        p.beginPath();
+        p.roundRect(end, spar - half - 2, 12, half * 2 + 4, 4);
+      },
+      { x: end, y: spar - half - 2, w: 12, h: half * 2 + 4 },
+      HEIGHTS.gold,
+      light,
+      { line: 2, grain: 0.15 },
+    );
+  for (const k of [-1, 0, 1])
+    form(
+      c,
+      (p) => {
+        p.beginPath();
+        p.roundRect(x + k * 6 - 3, spar - half - 4, 6, half * 2 + 8, 3);
+      },
+      { x: x + k * 6 - 3, y: spar - half - 4, w: 6, h: half * 2 + 8 },
+      HEIGHTS.rope,
+      light,
+      { line: 1.8, grain: 0.2 },
+    );
   form(
     c,
     (p) => {
@@ -135,16 +176,16 @@ function mast(c: Ctx, light: HeightsLight) {
     light,
     { line: 2.4, grain: 0.15 },
   );
-  // The lamp, hung from an arm on the bow's side.
-  const arm = top + r * 4.4,
-    lx = x + 58;
+  // The lamp, hung from an arm away from the bow, clear of the yard's sleeper.
+  const arm = foot - 1.55 * m,
+    lx = x - 58;
   form(
     c,
     (p) => {
       p.beginPath();
-      p.roundRect(x, arm, 64, 8, 3);
+      p.roundRect(x - 64, arm, 64, 8, 3);
     },
-    { x, y: arm, w: 64, h: 8 },
+    { x: x - 64, y: arm, w: 64, h: 8 },
     HEIGHTS.goldDeep,
     light,
     { line: 2 },
