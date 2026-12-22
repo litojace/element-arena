@@ -29,16 +29,19 @@ describe('"Previously"', () => {
     // Where the camera came to rest, and it stays there.
     expect(still.camera!.from).toEqual(read.camera!.to);
     expect(still.camera!.to).toEqual(read.camera!.to);
-    // The bubble is there, its letter isn't.
-    expect(still.props).toEqual([
-      expect.objectContaining({ picture: "well-bubble", front: true }),
+    // The bucket hangs still; the bubble is there, its letter isn't.
+    expect(still.props!.map((p) => [p.picture, p.front])).toEqual([
+      ["well-bucket", true],
+      ["well-bubble", true],
     ]);
-    expect(still.props![0]).not.toHaveProperty("words");
-    expect(still.props![0]).not.toHaveProperty("motion");
+    for (const prop of still.props!) {
+      expect(prop).not.toHaveProperty("words");
+      expect(prop).not.toHaveProperty("motion");
+    }
     // Each figure with its last face, at its place.
     expect(still.actors.map((a) => [a.who, a.mood, a.spot])).toEqual([
       ["plod", undefined, read.actors[0].spot],
-      ["wombolder", "focus", read.actors[1].spot],
+      ["wombolder", undefined, read.actors[1].spot],
     ]);
   });
 

@@ -1,9 +1,9 @@
 // The story's recorded sounds (sounds/sound-files.ts; owner, 21 Dec: the
 // story's sounds more real): every story cue names a recording that is
 // in the game, CC0 and credited, short, levelled to the recipe it stands in
-// for, and decoded at launch, so none is fetched when it is due.
+// for, and decoded before the screen that plays them shows.
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CUE_SOUNDS,
   SOUND_FILES,
@@ -11,6 +11,8 @@ import {
   SoundLibrary,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
+import { DecodeLine } from "../../apps/client/src/music/decode-line";
+import { MusicLibrary } from "../../apps/client/src/music-files";
 import { COMIC_CUES, CUE_FILES } from "../../apps/client/src/story/comic/cues";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
@@ -109,7 +111,7 @@ describe("the story's recorded sounds", () => {
     expect(phone("story-sour")).toBeLessThanOrEqual(phone("story-burst") - 6);
   });
 
-  it("fetches and decodes each once, all at the load, none later", async () => {
+  it("fetches and decodes each once, and only those asked for", async () => {
     const fetched: string[] = [];
     const lib = new SoundLibrary(async (url) => {
       fetched.push(url);
@@ -121,18 +123,68 @@ describe("the story's recorded sounds", () => {
     } as unknown as BaseAudioContext;
     const ids = Object.keys(SOUND_FILES) as SoundId[];
     expect(ids.some((id) => lib.ready(id))).toBe(false);
-    await lib.load(ctx);
+    await lib.load(ctx, ["star-1"]);
+    expect(lib.decoded()).toEqual(["star-1"]);
+    expect(lib.settled(["star-1"])).toBe(true);
+    expect(lib.settled(["star-1", "star-2"])).toBe(false);
+    await lib.load(ctx, ids);
     expect(lib.decoded().sort()).toEqual([...ids].sort());
     expect(fetched.sort()).toEqual(ids.map((id) => SOUND_FILES[id].url).sort());
-    await lib.load(ctx);
+    await lib.load(ctx, ids);
     expect(fetched).toHaveLength(ids.length);
     // A file that can't be had: the others still decode, its recipe plays.
+    let offline = true;
     const bad = new SoundLibrary(async (url) => {
-      if (url === SOUND_FILES["story-hum"].url) throw new Error("offline");
+      if (offline && url === SOUND_FILES["story-hum"].url)
+        throw new Error("offline");
       return new ArrayBuffer(8);
     });
-    await bad.load(ctx);
+    await bad.load(ctx, ids);
     expect(bad.ready("story-hum")).toBeUndefined();
     expect(bad.decoded()).toHaveLength(ids.length - 1);
+    // Nothing waits for it, and the next screen that asks tries it again.
+    expect(bad.settled(ids)).toBe(true);
+    offline = false;
+    await bad.load(ctx, ["story-hum"]);
+    expect(bad.ready("story-hum")).toBeDefined();
+  });
+
+  // The iPhone app has no story files while story mode is off
+  // (build-tools/story-cut.ts): each address is empty there.
+  it("never asks for a sound its build left out, nor waits for it", async () => {
+    const hum = SOUND_FILES["story-hum"] as { url: string };
+    const { url } = hum;
+    hum.url = "";
+    try {
+      const fetcher = vi.fn(async () => new ArrayBuffer(8));
+      const lib = new SoundLibrary(fetcher);
+      await lib.load({} as BaseAudioContext, ["story-hum"]);
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(lib.settled(["story-hum"])).toBe(true);
+      expect(lib.ready("story-hum")).toBeUndefined();
+    } finally {
+      hum.url = url;
+    }
+  });
+
+  it("decodes one at a time, songs in the same line", async () => {
+    const line = new DecodeLine();
+    let atOnce = 0,
+      most = 0;
+    const ctx = {
+      decodeAudioData: (_: ArrayBuffer, ok: (b: unknown) => void) => {
+        most = Math.max(most, ++atOnce);
+        setTimeout(() => {
+          atOnce--;
+          ok({});
+        }, 1);
+      },
+    } as unknown as BaseAudioContext;
+    const bytes = async () => new ArrayBuffer(8);
+    await Promise.all([
+      new SoundLibrary(bytes, line).load(ctx, ["star-1", "star-2", "star-3"]),
+      new MusicLibrary(bytes, line).load(ctx, "lobby"),
+    ]);
+    expect(most).toBe(1);
   });
 });

@@ -1,11 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
-import {
-  ANCHOR_X,
-  ANCHOR_Y,
-  CELL,
-} from "../../apps/client/src/story/comic/comic-actors";
+import { ROOM } from "../../apps/client/src/story/comic/still-sheet";
 import type { FigureAsk } from "./harness/comic-figures";
 
 /**
@@ -31,8 +27,8 @@ const NOT_CLOTH: Record<string, string> = {
   "halcyra-sky-pirates": "its toes",
 };
 /** The edges of the cell a pose is painted in, rig units from its anchor. */
-const TOP = -ANCHOR_Y * CELL,
-  SIDE = ANCHOR_X * CELL;
+const TOP = -ROOM.top,
+  SIDE = ROOM.left;
 /** Looks painted at once: a comic's worth. */
 const BATCH = 6;
 
