@@ -20,6 +20,15 @@ export const WELL_BACKDROPS = {
       near: [{ picture: "well-full-lip" }],
     },
     ground: "painted",
+    light: "late",
+  },
+  "well-night": {
+    layers: {
+      mid: [{ picture: "well-full" }],
+      near: [{ picture: "well-full-lip" }],
+    },
+    ground: "painted",
+    light: "night",
   },
   "dusk-well": {
     layers: { mid: [{ picture: "dusk-well" }] },

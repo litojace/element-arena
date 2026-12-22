@@ -241,5 +241,58 @@ export const CHAPTER_1_PLAN_C: Comic = {
         },
       ],
     },
+    {
+      // Off it goes, so the next road is yours alone.
+      id: "scout",
+      panels: [
+        {
+          backdrop: "columns-dug",
+          width: 1,
+          ms: 3000,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.08 },
+            to: { x: -3, y: 0, zoom: 1.12 },
+            ms: 3000,
+          },
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 20, bottom: 16, height: 33 },
+            },
+            {
+              who: "pangrove",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              crest: { lean: 0.8 },
+              spot: { x: 40, bottom: 13, height: 36 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              begins: { x: -14 },
+              legs: [{ at: 200, ms: 900, to: { x: 0 }, gait: "walk" }],
+              beats: [{ at: 1500, pose: "basic" }],
+              spot: { x: 72, bottom: 14, height: 40 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "wombolder",
+              line: "story.ch1.planC.scout",
+              left: 40,
+              right: 8,
+              top: 9,
+              at: 900,
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

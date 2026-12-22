@@ -225,6 +225,58 @@ export const CHAPTER_1_ACORN: Comic = {
       ],
     },
     {
+      // Whatever you said, it is yours to carry now.
+      id: "for-them",
+      panels: [
+        {
+          backdrop: "vale-medium",
+          width: 1,
+          ms: 3400,
+          cues: [{ at: 500, cue: "mm" }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.08 },
+            to: { x: 1, y: 0, zoom: 1.13 },
+            ms: 3400,
+          },
+          actors: [
+            {
+              who: "plod",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 76, bottom: 14, height: 30 },
+            },
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              facing: "left",
+              beats: [{ at: 600, pose: "victory" }],
+              spot: { x: 55, bottom: 12, height: 21 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              has: { picture: "acorn-card", x: 54, up: 10, width: 56, tilt: 4 },
+              spot: { x: 25, bottom: 16.5, height: 40 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "plod",
+              line: "story.ch1.acorn.forThem",
+              left: 46,
+              right: 4,
+              top: 8,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // The canyon mouth: a whistle, a paw up.
       id: "stop",
       panels: [

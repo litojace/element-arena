@@ -5,6 +5,7 @@
  * night the ground answers. Then what comes next.
  */
 import type { Comic } from "../comic-types";
+import { noteBack } from "../hum-so-far";
 import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_ONE_NIGHT: Comic = {
@@ -379,7 +380,96 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
       ],
     },
     {
-      // Panel 16 · medium, high angle · 4.5 s, the same morning.
+      // The last light of the party, and it all slips again: the horns go
+      // dim, the wall lets a few stones go, nobody cheers.
+      id: "slipped",
+      panels: [
+        {
+          backdrop: "arena-full-late",
+          width: 1,
+          ms: 4600,
+          cues: [
+            { at: 300, cue: "hum", volume: 1.4 },
+            { at: 1100, cue: "rumble" },
+            { at: 1750, cue: "patter" },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 4600,
+          },
+          shake: { at: 1700, strength: "strong" },
+          puffs: [
+            {
+              of: "dust",
+              x: 13,
+              bottom: 14,
+              size: 22,
+              at: 1740,
+              ms: 2200,
+              blow: -10,
+            },
+            {
+              of: "dust",
+              x: 87,
+              bottom: 14,
+              size: 22,
+              at: 1820,
+              ms: 2200,
+              blow: 10,
+            },
+          ],
+          props: [
+            {
+              picture: "rubble-fall",
+              spot: { x: 12, bottom: 18, height: 34 },
+              at: 1130,
+              over: 120,
+              until: 1880,
+              slide: { from: { x: 0, y: -80 }, at: 1130, ms: 640, falls: true },
+            },
+            {
+              picture: "rubble-fall",
+              spot: { x: 88, bottom: 18, height: 34 },
+              at: 1210,
+              over: 120,
+              until: 1960,
+              slide: { from: { x: 0, y: -80 }, at: 1210, ms: 640, falls: true },
+            },
+          ],
+          actors: [
+            {
+              who: "cragmuff",
+              pose: "idle",
+              light: 0.1,
+              mood: "happy",
+              moods: [{ at: 700, mood: "focus" }],
+              spot: { x: 62, bottom: 12, height: 50 },
+            },
+            {
+              who: "wombolder",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              moods: [{ at: 1300, mood: "focus" }],
+              spot: { x: 39, bottom: 13, height: 38 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              moods: [{ at: 1500, mood: "focus" }],
+              spot: { x: 24, bottom: 15, height: 34 },
+            },
+          ],
+          caption: "story.ch1.oneNight.slipped",
+          captionAt: 700,
+        },
+      ],
+    },
+    {
+      // Panel 16 · medium, high angle · 4.5 s, the same evening.
       id: "royal-order",
       panels: [
         {
@@ -557,6 +647,50 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
       ],
     },
     {
+      // Pangrove stays too. Its sprout leans back east, over its shoulder,
+      // at the Coliseum; nobody says so.
+      id: "still-pointing",
+      panels: [
+        {
+          backdrop: "dusk-well",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.08 },
+            to: { x: -2, y: 0, zoom: 1.13 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "pangrove",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              crest: { lean: 0.8, tugs: [900, 1320, 2700] },
+              spot: { x: 58, bottom: 12, height: 45 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 28, bottom: 16, height: 36 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "pangrove",
+              line: "story.ch1.goodbye.sprout",
+              left: 44,
+              right: 4,
+              top: 7,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // The way west, and who will be a little late on it.
       id: "follow-the-water",
       replies: [
@@ -603,8 +737,69 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
         },
       ],
     },
+    // One of the seven lights catches, and how many are to go.
+    noteBack({ tuned: 1, line: "story.ch1.noteBack" }),
     {
-      // Panel 17 · wide, then its ear · 5 s: night in the Coliseum.
+      // Over the same rim as in chapter 1's first days (chapter-1-acorn.ts,
+      // dry-well), by night, and the sea is in it now. Its note goes down;
+      // it listens; and one comes up.
+      id: "down-the-well",
+      panels: [
+        {
+          backdrop: "well-night",
+          width: 1,
+          ms: 6000,
+          cues: [
+            { at: 700, cue: "mm", volume: 1.8 },
+            { at: 2900, cue: "hum", volume: 1.6 },
+          ],
+          camera: {
+            from: { x: 0, y: 6, zoom: 1.14 },
+            to: { x: 0, y: 4, zoom: 1.2 },
+            ms: 6000,
+          },
+          actors: [
+            {
+              who: "acorn",
+              pose: "idle",
+              mood: "happy",
+              moods: [
+                { at: 1600, mood: "normal" },
+                { at: 3400, mood: "happy" },
+              ],
+              noShadow: true,
+              spot: { x: 50, bottom: 53, height: 25 },
+            },
+          ],
+          sounds: [
+            {
+              text: "mm~",
+              x: 47,
+              bottom: 34,
+              tilt: -6,
+              size: "soft",
+              at: 800,
+              drift: "down",
+            },
+            {
+              text: "hmmm…",
+              x: 52,
+              bottom: 14,
+              tilt: 4,
+              size: "soft",
+              at: 3000,
+              drift: true,
+            },
+          ],
+          caption: "story.ch1.oneNight.downAgain",
+          captionAt: 300,
+          captionThen: [{ line: "story.ch1.oneNight.hummedBack", at: 3500 }],
+        },
+      ],
+    },
+    {
+      // Panel 17 · wide, then its ear · 5 s: night in the Coliseum. No words:
+      // the same hum comes up under it, asleep.
       id: "hummed-back",
       panels: [
         {
@@ -646,8 +841,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               drift: true,
             },
           ],
-          caption: "story.ch1.oneNight.hummedBack",
-          captionAt: 600,
         },
       ],
     },

@@ -17,10 +17,10 @@ const { w: W, h: H } = FRAME;
 
 /** The great gate's part of the frame (backdrops/square.ts boxes it there). */
 export const GATE_BOX = {
-  x: SQUARE_COLISEUM.x - 116,
-  y: H * HORIZON - 142,
-  w: 232,
-  h: 146,
+  x: SQUARE_COLISEUM.x - 51,
+  y: H * HORIZON - 62,
+  w: 102,
+  h: 64,
 } as const;
 
 const shutters = (c: Ctx) => {

@@ -12,7 +12,7 @@ export const CHAPTER_1_GO_AWAY: Comic = {
   title: "story.ch1.goAway.title",
   pages: [
     {
-      // No words. From the gate: Cragmuff, small, its forehead to the ground,
+      // From the gate: Cragmuff, small, its forehead to the ground,
       // shaking. It looks up; rocks fall; it pushes down again.
       id: "alone",
       panels: [
@@ -81,6 +81,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               spot: { x: 50, bottom: 17, height: 34 },
             },
           ],
+          caption: "story.ch1.goAway.holding",
+          captionAt: 700,
         },
       ],
     },

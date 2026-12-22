@@ -430,6 +430,49 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
       ],
     },
     {
+      // Why it told nobody. The card stays beside it.
+      id: "bonked-it-wrong",
+      panels: [
+        {
+          backdrop: "arena-late",
+          width: 1,
+          ms: 3800,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 3800,
+          },
+          props: [
+            {
+              picture: "acorn-card",
+              spot: { x: 30, bottom: 14, height: 24 },
+              tilt: -6,
+            },
+          ],
+          actors: [
+            {
+              who: "cragmuff",
+              pose: "sit",
+              mood: "normal",
+              light: 0.15,
+              beats: [{ at: 2400, pose: "blink" }],
+              spot: { x: 60, bottom: -10, height: 73 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "cragmuff",
+              line: "story.ch1.goodWhile.bonkedWrong",
+              left: 4,
+              right: 50,
+              top: 8,
+              at: 700,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // Panel 14 · close · 4 s, by the same wall in the same late light: its
       // horns dim. What it was not, by itself.
       id: "never-me",
@@ -494,31 +537,31 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.1,
-              spot: { x: 56, bottom: -10, height: 73 },
+              spot: { x: 46, bottom: -10, height: 73 },
             },
             {
               who: "wombolder",
               pose: "idle",
               mood: "happy",
-              facing: "right",
+              facing: "left",
               noShadow: true,
-              spot: { x: 7, bottom: -34, height: 82 },
+              spot: { x: 93, bottom: -34, height: 82 },
             },
           ],
           bubbles: [
             {
               who: "cragmuff",
               line: "story.ch1.goodWhile.tellNoOne",
-              left: 62,
-              right: 2,
-              top: 9,
+              left: 3,
+              right: 62,
+              top: 8,
               at: 500,
             },
             {
               who: "wombolder",
               line: "story.ch1.goodWhile.everyone",
-              left: 2,
-              right: 72,
+              left: 72,
+              right: 2,
               top: 28,
               at: 1900,
             },

@@ -32,6 +32,8 @@ const lines: Lines<typeof storyC1> = {
     "Es el Son, la canción de fondo del mundo. Todo sigue su ritmo.",
   "story.ch1.planA.ourNote":
     "Siete regiones, siete notas. La nuestra es la primera: DO.",
+  "story.ch1.planA.itNaps":
+    "The rock from before? That's Terradon. It naps a lot.",
   "story.ch1.planA.theKeeper":
     "Cragmuff es el Guardián del DO. Con un cabezazo diario lo afina y nos despierta.",
   "story.ch1.planA.thisWeek":
@@ -41,6 +43,10 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.bulldoze":
     "Embiste a cualquiera que se acerque. Así que plan A: entro con todo.",
   "story.ch1.planA.everyPlan": "…Ese ha sido siempre tu plan…",
+  "story.ch1.planA.goal":
+    "We need Cragmuff to bonk that pillar again. You coming with me?",
+  "story.ch1.planA.imIn": "I'm in. Let's go!",
+  "story.ch1.planA.isThereB": "Sure. …Is there a Plan B?",
   "story.ch1.shh.softly":
     "Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas.",
   "story.ch1.shh.underground":
@@ -55,7 +61,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planB.fell":
     "El plan A iba genial. Hasta que el túnel me cayó en la cabeza.",
   "story.ch1.planB.quietWay": "…¿Y ese era el plan silencioso?",
-  "story.ch1.planB.over": "Plan B: pasamos por arriba.",
+  "story.ch1.planB.over":
+    "Plan B: trepamos por las columnas y pasamos por arriba.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "El brote",
@@ -67,11 +74,12 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.sprout.probably": "Seguro que no es nada.",
 
   // After stage 3.
-  "story.ch1.planC.title": "Four Seconds",
+  "story.ch1.planC.title": "Cuatro segundos",
   "story.ch1.planC.see": "¿Ves? ¡El Coliseo, ahí mismo! ¡El plan B funciona!",
   "story.ch1.planC.fourSeconds":
     "Subir tomó toda la mañana. Bajar tomó cuatro segundos.",
   "story.ch1.planC.planC": "…Bueno. Plan C.",
+  "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
 
   // Before stage 4.
   "story.ch1.acorn.title": "Una sola nota",
@@ -85,6 +93,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.takeIt": "Yo se la llevo.",
   "story.ch1.acorn.bite": "…¿Muerde?",
   "story.ch1.acorn.headbutts": "No, no. Solo da cabezazos.",
+  "story.ch1.acorn.forThem":
+    "Take it for them, please. Right into Cragmuff's hooves.",
   "story.ch1.rule.stop":
     "¡Alto! Ese cañón se come a los presumidos. Nadie entra sin compañía.",
   "story.ch1.rule.show":
@@ -100,12 +110,12 @@ const lines: Lines<typeof storyC1> = {
     "Eso es un Eco: un amistoso tan bueno que todavía sigue sonando.",
 
   // The side stage's page before, and after.
-  "story.ch1.rump.title": "The Other Me",
+  "story.ch1.rump.title": "Mi otro yo",
   "story.ch1.rump.champion":
     "El Eco de Wombolder tiene el título del campamento. Nunca ha perdido.",
   "story.ch1.rump.charm": "Esa cosa tiene mi trasero, pero nada de mi encanto.",
   "story.ch1.rump.beatMe": "Vamos, gáname. …A mi otro yo, digo.",
-  "story.ch1.rumpWon.title": "New Champion",
+  "story.ch1.rumpWon.title": "Hay nuevo título",
   "story.ch1.rump.newChampion":
     "¡El título cambia de manos! ¿Unas palabras para el Eco?",
   "story.ch1.rump.nearlyWon": "Peleó como yo. Por eso casi gana.",
@@ -120,6 +130,8 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 5.
   "story.ch1.askWhy.title": "Pregunta por qué",
+  "story.ch1.askWhy.hereIGo": "Here I go!",
+  "story.ch1.askWhy.gateWins": "…Ow. The gate wins.",
   "story.ch1.askWhy.threePlans":
     "¡Ya van tres planes! ¿Cómo pasamos a Cragmuff?",
   "story.ch1.askWhy.ask":
@@ -132,19 +144,21 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.askWhy.plantedWhat": "¿Plantó QUÉ?",
 
   // Before stage 7.
-  "story.ch1.knock.title": "The Old Knock",
+  "story.ch1.knock.title": "A la antigua",
   "story.ch1.knock.halt":
     "¿Quién vive? Nadie entra. Aunque tampoco ha salido nadie. Ya me preocupa.",
   "story.ch1.knock.oldKnock":
     "El portón se abre a la antigua: defiende el círculo hasta que cante el pilar.",
   "story.ch1.knock.turns":
     "Esos dos Ecos también quieren entrar. Y no saben hacer fila.",
-  "story.ch1.knockWon.title": "Still Warm",
+  "story.ch1.knockWon.title": "Sigue calientito",
   "story.ch1.knock.breakfast":
     "¡Así se toca la puerta! …Dile a Cragmuff que su desayuno sigue calientito.",
 
   // Before the Keeper.
   "story.ch1.goAway.title": "Largo de aquí",
+  "story.ch1.goAway.holding":
+    "Cragmuff, horns down, holding the mountain still. Alone.",
   "story.ch1.goAway.goAway": "Hmpf. Largo de aquí.",
   "story.ch1.goAway.no": "No.",
   "story.ch1.hmph": "…Hmpf.",
@@ -167,6 +181,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodWhile.while":
     "Nadie dijo nada por un buen rato. Y fue un rato muy bueno.",
   "story.ch1.goodWhile.horns": "…Me dibujaron los cuernos muy chiquitos.",
+  "story.ch1.goodWhile.bonkedWrong":
+    "I thought I'd bonked it wrong. So I hid in here and told nobody.",
   "story.ch1.goodWhile.stillWrong":
     "Solté la montaña. Me senté con ustedes. Y el Son sigue desafinado.",
   "story.ch1.goodWhile.neverMe":
@@ -179,29 +195,35 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.do": "DO~",
   "story.ch1.oneNight.onTime":
     "¡Toda la aldea despertó a tiempo! ¡Por fin desayuné en la mañana!",
-  "story.ch1.oneNight.rangTrue":
-    "Todo el valle volvió a sonar afinado. Pero solo hasta la hora de dormir.",
+  "story.ch1.oneNight.rangTrue": "Todo el valle volvió a sonar afinado.",
   "story.ch1.oneNight.gateOpen":
     "Viniste por un amistoso. El portón está abierto. …Solo uno.",
   "story.ch1.oneNight.everybody":
     "Dijo que solo uno. Jugó toda la aldea, todo el día.",
+  "story.ch1.oneNight.slipped":
+    "By bedtime, the Hum slipped again. The mountain shook.",
   "story.ch1.oneNight.order":
     "Por orden de la Corona: prohibidos los amistosos.",
   "story.ch1.oneNight.hundredYears":
     "Este pozo llevaba cien años seco. ¿Por qué tiene agua de mar?",
   "story.ch1.oneNight.whosRoyal": "…¿Qué corona?",
-  "story.ch1.oneNight.hummedBack":
-    "Esa noche, por primera vez, la tierra respondió tarareando.",
+  "story.ch1.oneNight.downAgain":
+    "That night, Acorn hummed down the well again.",
+  "story.ch1.oneNight.hummedBack": "Esta vez, el pozo respondió tarareando.",
   "story.ch1.oneNight.next": "Capítulo 2 · Marea baja · Muy pronto",
   "story.ch1.goodbye.notOnlyOurs":
     "Aquí caen rocas y del pozo sale agua de mar. No es solo nuestra nota.",
   "story.ch1.goodbye.staying":
     "Yo me quedo. Alguien tiene que sentarse con Cragmuff donde tiembla.",
   "story.ch1.goodbye.popUp": "Luego me aparezco por allá. Siempre aparezco.",
+  "story.ch1.goodbye.sprout":
+    "I'll stay too. My sprout still points the same way. Probably nothing.",
   "story.ch1.goodbye.followWater":
     "Tú sigue el agua. Luego te alcanzo. …No me esperes.",
   "story.ch1.goodbye.askWhy": "Alguien tiene que preguntar por qué.",
   "story.ch1.goodbye.beachTrip": "Entonces… ¿viaje gratis a la playa?",
+  "story.ch1.noteBack":
+    "El Guardián del DO volvió a afinar. Va uno. Faltan seis.",
 
   "story.keeper.holding": "{title} · SOSTENIENDO",
   "story.line.notLooking": "Cragmuff ya no te está mirando.",

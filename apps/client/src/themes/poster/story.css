@@ -397,6 +397,9 @@
   letter-spacing: 0.03em;
   text-align: center;
 }
+:root[data-ui="poster"] .story-comic .sc-caption-then {
+  display: block;
+}
 :root[data-ui="poster"] .story-comic .sc-you {
   /* Its line box (1.3em) ends 8px under its fighter's feet, and at least
      4.5% off the panel's foot (a camera's 1.08 zoom pushes the foot ~4%
@@ -658,7 +661,10 @@
   }
 }
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-you,
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-caption {
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  :is(.sc-caption, .sc-caption-then) {
   animation: sc-fade 300ms ease-out var(--at) both;
 }
 @keyframes sc-fade {

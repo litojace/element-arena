@@ -17,6 +17,7 @@ import { GATE_SET } from "./gate";
 import { HEIGHTS_SET } from "./heights";
 import { HOLES_SET } from "./holes";
 import { HOLLOW_SET } from "./hollow";
+import { HUM_SET } from "./hum-lights";
 import { PEBBLES_SET } from "./pebbles";
 import { RUBBLE_SET } from "./rubble";
 import { SHUTTERS_SET } from "./shutters";
@@ -44,6 +45,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   GATE_SET,
   HEIGHTS_SET,
   HOLES_SET,
+  HUM_SET,
   PEBBLES_SET,
   RUBBLE_SET,
   SHUTTERS_SET,

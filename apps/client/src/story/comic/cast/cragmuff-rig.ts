@@ -42,14 +42,18 @@ export const hornLight = (light: number) => ({
 });
 
 /**
- * Lying down as a sheep does, its legs folded under it: `down` 0 standing
- * to 1 down.
+ * Lying down as a sheep does, its legs folded under it, its belly on the
+ * floor and spread by its weight, so only the tips of its hooves show:
+ * `down` 0 standing to 1 down.
  */
 const lying = (down: number): Partial<CragmuffPose> => ({
-  flop: 0.85 * down,
+  flop: 1.5 * down,
+  tuck: down,
+  sx: 1 + 0.06 * down,
+  sy: 1 - 0.05 * down,
   foldF: down,
   foldB: down,
-  head: 0.12 * down,
+  head: 0.2 * down,
 });
 
 /**
