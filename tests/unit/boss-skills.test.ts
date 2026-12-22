@@ -6,6 +6,7 @@ import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
 import { heavedRings } from "../../apps/client/src/boss-skills/cragmuff/rock";
 import {
   BROKEN_COURT,
+  slamComing,
   STONE_CROWN,
 } from "../../apps/client/src/boss-skills/cragmuff/slam";
 import {
@@ -146,6 +147,15 @@ describe("Ground Slam", () => {
     for (const { rings, delay, holds } of [BROKEN_COURT, STONE_CROWN])
       for (const h of heavedRings(0, 0, 240, rings, delay, holds, 5))
         expect(h.rises).toBeLessThan(0.1);
+  });
+  it("clears its rock early for a second slam, not for the one landing", () => {
+    const at = (...times: number[]) =>
+      state(10, {
+        raid: { warnings: times.map((t) => ({ kind: "slam", at: t })) },
+      });
+    expect(slamComing(at(9.98))).toBe(false);
+    expect(slamComing(at(10))).toBe(false);
+    expect(slamComing(at(9.98, 12.27))).toBe(true);
   });
   it("cracks the floor inside the circle", () => {
     const { cracks, plates } = fracture(0, 0, 240, 11, 12, 9);

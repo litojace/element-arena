@@ -1,5 +1,6 @@
 // Ground Slam, Cragmuff's signature: the court itself breaks, out to exactly
 // the circle that hits. In two designs to choose from.
+import type { Snapshot } from "@arena/shared";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { drawCracks, drawPlates, fracture, type Fracture } from "../kit/court";
 import type { Landing } from "../kit/landings";
@@ -57,6 +58,10 @@ export const STONE_CROWN: SlamDesign = {
   delay: 0.05,
   holds: 0.8,
 };
+
+/** Another slam on its way: the one landing now is still listed, and due. */
+export const slamComing = (state: Snapshot) =>
+  state.raid!.warnings.some((w) => w.kind === "slam" && w.at > state.time);
 
 /** Before it lands: the floor strains under it, then holds its breath. */
 export function slamWarning(stage: Stage, w: RaidWarning) {
@@ -129,7 +134,7 @@ export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
   if (light > 0.02)
     stage.glow(x, y, radius * 0.62, 0xffa040, 0.75 * light, true);
   // A second slam coming: the rock goes down early, clear of its warning.
-  if (stage.state.raid!.warnings.some((w) => w.kind === "slam"))
+  if (slamComing(stage.state))
     for (const rock of kept.rock) rock.sinks = Math.min(rock.sinks, 0.38);
   for (const rock of kept.rock) {
     drawHeaved(stage, design.piece, rock, age);
