@@ -41,7 +41,10 @@ export const COILWORKS_BACKDROPS = {
     ground: "painted",
   },
   /** Up from the street: the rooftops, the Ring and the storm over them. */
-  "coilworks-sky": { layers: { far: STORM }, ground: "none" },
+  "coilworks-sky": {
+    layers: { far: STORM, mid: [{ picture: "coilworks-rooftops" }] },
+    ground: "none",
+  },
   /** The tram stop, its near rail across the foot of the frame. */
   "coilworks-stop": {
     layers: {

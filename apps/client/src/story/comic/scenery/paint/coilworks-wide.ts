@@ -37,6 +37,7 @@ import { house, streetLamp, type House } from "./coilworks-houses";
 import {
   catenaryPole,
   machine,
+  onWire,
   ringFromAfar,
   wire,
 } from "./coilworks-machines";
@@ -206,6 +207,19 @@ function row(i: number): House[] {
   return out;
 }
 
+const TRAM_WIRE_SAG = 4;
+/** The tram's wire over its track; returns the span the tram stands under. */
+function tramWire(
+  c: Ctx,
+): [readonly [number, number], readonly [number, number]] {
+  const fixings = [-40, 940, 1530, 2120, 3010, 3600].map((x) =>
+    catenaryPole(c, x, RAIL_Y - 14, 178, 58),
+  );
+  for (let k = 1; k < fixings.length; k++)
+    wire(c, fixings[k - 1], fixings[k], TRAM_WIRE_SAG, 2, COIL.copper);
+  return [fixings[1], fixings[2]];
+}
+
 export function wideTown(c: Ctx, power: Power) {
   ringFromAfar(c, WIDE_RING.x, WIDE_RING.y, WIDE_RING.w, 0.16);
   ground(c);
@@ -224,13 +238,16 @@ export function wideTown(c: Ctx, power: Power) {
   yard(c);
   rails(c);
   const lit = power === "both";
-  stormShade(c, (s) => underfoot(s, 1190, RAIL_Y + 4, 330));
+  const spans = tramWire(c);
+  // Its pole runs on the wire while there's power, and has sprung off without.
+  const [wireX, wireY] = onWire(...spans, TRAM_WIRE_SAG, 0.5);
+  stormShade(c, (s) => underfoot(s, wireX - 90, RAIL_Y + 4, 330));
   tram(c, {
-    x: 1190,
+    x: wireX - 90,
     y: RAIL_Y,
     h: 112,
     lit,
-    pole: lit ? [1300, 662] : [1392, 690],
+    pole: lit ? [wireX, wireY] : [wireX + 78, wireY + 26],
   });
 }
 

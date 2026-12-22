@@ -29,6 +29,68 @@ export function machine(
   c.restore();
 }
 
+/** The raid coil's own measures: its plinth's back edge and its lowest discs. */
+const RAID_COIL = { plinthBack: -76, discs: [-53, -68], disc: 20.4 } as const;
+
+/**
+ * The raid's tesla coil at eye level, its foot at (x, y). The raid looks down
+ * on its plinth; from here only a sliver of the plinth's top shows, so the
+ * coil keeps the raid's column and stands on a plinth painted for this view.
+ */
+export function standingCoil(
+  c: Ctx,
+  x: number,
+  y: number,
+  k: number,
+  seed: number,
+  { glow = true } = {},
+) {
+  const half = 48 * k,
+    front = 42 * k,
+    deep = 15 * k;
+  plate(
+    c,
+    [
+      [x - half * 0.9, y - front - deep],
+      [x + half * 0.9, y - front - deep],
+      [x + half, y - front],
+      [x - half, y - front],
+    ],
+    COIL.steelLit,
+    { line: 2.2, brushed: "along", foot: 0.15 },
+  );
+  slab(c, x - half, y - front, half * 2, front, COIL.steel, {
+    line: 2.4,
+    brushed: "along",
+    foot: 0.4,
+  });
+  hazardBand(c, x - half, y - 13 * k, half * 2, 10 * k);
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.arc(x + side * half * 0.86, y - front + 7 * k, 1.9 * k, 0, Math.PI * 2);
+    c.fillStyle = css(COIL.steelLit);
+    c.fill();
+    ink(c, 1.4);
+  }
+  const coil = teslaCoil(0, 0, seed);
+  c.save();
+  c.translate(x, y);
+  c.scale(k, k);
+  c.save();
+  c.beginPath();
+  c.rect(-400, -900, 800, 900 + RAID_COIL.plinthBack);
+  c.rect(-8, RAID_COIL.plinthBack - 1, 16, 24);
+  for (const at of RAID_COIL.discs) {
+    c.moveTo(RAID_COIL.disc, at);
+    c.ellipse(0, at + 0.6, RAID_COIL.disc, 8.2, 0, 0, Math.PI * 2);
+  }
+  c.clip();
+  coil.draw(c);
+  c.restore();
+  if (glow) coil.glow?.(c);
+  c.restore();
+}
+
 /** A wire hung between two fixings, `sag` low in its middle. */
 export function wire(
   c: Ctx,

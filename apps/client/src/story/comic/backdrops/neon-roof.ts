@@ -9,7 +9,7 @@ export const NEON_ROOF_BACKDROPS = {
     layers: {
       far: [{ picture: "coilworks-sky" }],
       mid: [{ picture: "neon-roof" }],
-      near: [{ picture: "coilworks-rain" }, { picture: "neon-roof-sign" }],
+      near: [{ picture: "coilworks-rain" }],
     },
     ground: "painted",
   },

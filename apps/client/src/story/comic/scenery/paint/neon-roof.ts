@@ -120,7 +120,7 @@ function tube(c: Ctx, path: (p: Ctx) => void, col: RGB, w: number, on = true) {
   c.stroke();
 }
 
-type Mark = "bolt" | "cup" | "star" | "tram" | "gear" | "arrow";
+type Mark = "bolt" | "cup" | "star" | "tram" | "gear";
 const MARKS: Record<Mark, (p: Ctx, s: number) => void> = {
   bolt: (p, s) => {
     p.moveTo(s * 0.16, -s * 0.5);
@@ -181,16 +181,6 @@ const MARKS: Record<Mark, (p: Ctx, s: number) => void> = {
     p.closePath();
     p.moveTo(s * 0.15, 0);
     p.arc(0, 0, s * 0.15, 0, Math.PI * 2);
-  },
-  arrow: (p, s) => {
-    p.moveTo(-s * 0.5, -s * 0.1);
-    p.lineTo(s * 0.1, -s * 0.1);
-    p.lineTo(s * 0.1, -s * 0.3);
-    p.lineTo(s * 0.5, 0);
-    p.lineTo(s * 0.1, s * 0.3);
-    p.lineTo(s * 0.1, s * 0.1);
-    p.lineTo(-s * 0.5, s * 0.1);
-    p.closePath();
   },
 };
 
@@ -537,39 +527,10 @@ function roof(c: Ctx) {
   hatch(c, 660, H * ROAD_TOP + 10);
 }
 
-/** A sign's edge close to the eye, top right: the shot looks past it. */
-function nearSign(c: Ctx) {
-  const x = 3080,
-    y = -60;
-  slab(c, x, y, 700, 330, COIL.night, { line: 4, r: 26, grain: 0.3, foot: 0 });
-  tube(
-    c,
-    (p) => {
-      p.beginPath();
-      p.roundRect(x + 26, y - 40, 720, 342, 18);
-    },
-    NEON.pink,
-    12,
-  );
-  c.save();
-  c.translate(x + 330, y + 170);
-  tube(
-    c,
-    (p) => {
-      p.beginPath();
-      MARKS.arrow(p, -240);
-    },
-    NEON.cyan,
-    12,
-  );
-  c.restore();
-}
-
 export const NEON_ROOF_SET = {
   id: "neon-roof",
   pictures: {
     "neon-roof": layer(roof),
-    "neon-roof-sign": layer(nearSign),
   },
   soft: { "neon-roof-soft": { from: "neon-roof", blur: 9 } },
 } satisfies ScenerySet;

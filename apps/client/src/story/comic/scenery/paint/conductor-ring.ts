@@ -31,15 +31,18 @@ import {
   copperBarrier,
   hazardBand,
   machine,
+  standingCoil,
   switchLever,
 } from "./coilworks-machines";
-import { COIL } from "./coilworks-palette";
+import { COIL, type StormLight } from "./coilworks-palette";
 import { skyDome, stormClouds } from "./coilworks-sky";
 import type { ScenerySet } from "./scene-picture";
 import { chair } from "./coilworks-stage";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
+/** Dawn's light on the steel: warm from the east, little from the west. */
+const DAWN: StormLight = { west: 0.25, east: 0.8 };
 /** The land to the south, before the sun is on it. */
 const DUSK = hex("#4b4a72");
 /** Where the deck meets the barrier. */
@@ -111,7 +114,24 @@ const coilAt = (
   { x, k, seed }: (typeof COILS)[number],
   y: number,
   glow: boolean,
-) => machine(c, teslaCoil(0, 0, seed), x, y, k, { glow });
+) => standingCoil(c, x, y, k, seed, { glow });
+
+/** A coil's copper strap, from its plinth's foot down to the deck's ring. */
+function strap(c: Ctx, x: number) {
+  const inward = x < W / 2 ? 1 : -1;
+  const ends = [x + inward * 74, DECK + 56, x + inward * 128, DECK + 122];
+  for (const [w, col] of [
+    [13, COIL.copperDeep],
+    [8, COIL.copperLit],
+  ] as const) {
+    c.beginPath();
+    c.moveTo(ends[0], ends[1]);
+    c.quadraticCurveTo(ends[0] + inward * 10, ends[1] + 42, ends[2], ends[3]);
+    c.lineWidth = pen(w);
+    c.strokeStyle = css(col);
+    c.stroke();
+  }
+}
 
 function top(c: Ctx) {
   townBelow(c, DECK - 66);
@@ -122,7 +142,10 @@ function top(c: Ctx) {
   stormShade(c, (s) => {
     for (const { x } of COILS) underfoot(s, x, DECK + 64, 210);
   });
-  for (const at of COILS) coilAt(c, at, DECK + 60, false);
+  for (const at of COILS) {
+    strap(c, at.x);
+    coilAt(c, at, DECK + 60, false);
+  }
 }
 
 /** Only the light at the two back coils: over the top while they're live. */
@@ -140,7 +163,7 @@ function topLive(c: Ctx) {
 const NEAR_COIL = { w: 900, h: 900, x: 270, k: 3.1 } as const;
 const nearCoil = (glow: boolean) => (c: Ctx) => {
   const { w, h, x, k } = NEAR_COIL;
-  machine(c, teslaCoil(0, 0, 5), x, h - 18, k, { glow });
+  standingCoil(c, x, h - 18, k, 5, { glow });
   if (!glow) return;
   // Its light thins out before the picture's edge.
   const g = c.createLinearGradient(w - 260, 0, w, 0);
@@ -187,11 +210,12 @@ function lower(c: Ctx) {
     [980, 4],
     [2620, 9],
   ] as const)
-    machine(c, teslaCoil(0, 0, seed), x, cap - 4, 1.05);
+    standingCoil(c, x, cap - 4, 1.05, seed);
   copperBarrier(c, -20, cap + 6, W + 40, 76, 21);
   slab(c, -10, cap, W + 20, wall, mix(COIL.steelDeep, COIL.steel, 0.35), {
     line: 0,
-    grain: 0.8,
+    grain: 0.6,
+    brushed: "upright",
     foot: 0.5,
     round: 0.3,
     pattern: (p) => {
@@ -420,7 +444,9 @@ function stair(c: Ctx) {
   slab(c, -20, y + 30, x + 60, H - y, mix(COIL.steel, DUSK, 0.5), {
     line: 2.6,
     foot: 0.4,
-    grain: 0.8,
+    grain: 0.6,
+    brushed: "along",
+    storm: DAWN,
   });
   // The stair's side, one steel sheet cut to its steps; then each tread, as
   // deep as the deck, with a striped nosing.
@@ -438,7 +464,9 @@ function stair(c: Ctx) {
     {
       line: 2.4,
       foot: 0.3,
-      grain: 0.8,
+      grain: 0.6,
+      brushed: "along",
+      storm: DAWN,
     },
   );
   for (let i = 0; i < steps; i++) {
@@ -458,9 +486,9 @@ function stair(c: Ctx) {
   }
   handrail(c);
   stormShade(c, (s) => {
-    underfoot(s, 330, back + 58, 110);
+    underfoot(s, 1090, back + 58, 110);
   });
-  chair(c, 330, back + 56, 122, true);
+  chair(c, 1090, back + 56, 122, true);
   bloom(c, W * 0.72, y - 60, 900, 260, hex("#ffdca0"), 0.2);
 }
 

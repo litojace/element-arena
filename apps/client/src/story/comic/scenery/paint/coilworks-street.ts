@@ -469,6 +469,50 @@ function mid(c: Ctx) {
   bloom(c, W * 0.5, H * (ROAD_TOP + 0.08), W * 0.3, 60, COIL.streetLit, 0.16);
 }
 
+/** Rooftops round the sky, seen from the street: dark, tall at each side. */
+const ROOFTOPS: House[] = [
+  [1010, 800, 220, "flat", "slate"],
+  [1240, 800, 220, "vault", "teal"],
+  [1470, 800, 220, "gable", "plum"],
+  [1700, 800, 220, "vault", "rust"],
+  [1930, 800, 220, "gable", "slate"],
+  [2160, 800, 220, "flat", "teal"],
+  [2390, 800, 220, "vault", "plum"],
+  [2620, 800, 220, "gable", "rust"],
+  [1120, 930, 300, "gable", "teal"],
+  [1450, 960, 290, "vault", "plum"],
+  [1790, 975, 290, "gable", "slate"],
+  [2130, 960, 290, "vault", "rust"],
+  [2470, 930, 300, "gable", "slate"],
+  [740, 940, 430, "vault", "rust"],
+  [2870, 940, 430, "gable", "plum"],
+  [260, 980, 560, "gable", "slate"],
+  [3350, 980, 560, "vault", "teal"],
+].map(([x, y, s, roof, wall], k) => ({
+  x,
+  y,
+  s,
+  floors: 1,
+  roof,
+  wall,
+  side: (x as number) < W / 2 ? "west" : "east",
+  seed: 480 + k,
+  far: k < 8 ? 0.26 : k < 13 ? 0.1 : 0,
+})) as House[];
+
+function rooftops(c: Ctx) {
+  for (const h of ROOFTOPS) house(c, h, false);
+  // The street's dark comes up over their walls.
+  const g = c.createLinearGradient(0, H * 0.62, 0, H);
+  g.addColorStop(0, css(COIL.night, 0));
+  g.addColorStop(1, css(COIL.night, 0.72));
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+  c.restore();
+}
+
 /** A laundry basket, heaped, close to the eye. */
 function basket(c: Ctx) {
   const x = 210,
@@ -536,6 +580,7 @@ export const COILWORKS_STREET_SET = {
   id: "coilworks-street",
   pictures: {
     "coilworks-street": layer(mid),
+    "coilworks-rooftops": layer(rooftops),
     "coilworks-basket": leftPiece(430, 300, basket),
     "coilworks-sock": piece(90, 100, (c) => sock(c, 30, 8, 80, COIL.west)),
   },

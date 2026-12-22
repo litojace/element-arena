@@ -277,7 +277,7 @@ function switchyard(c: Ctx) {
   }
 }
 
-/** A horseshoe magnet standing on its bend, `h` high: a gatepost. */
+/** A horseshoe magnet on its cradle, `h` high: a gatepost. */
 function horseshoe(c: Ctx, x: number, foot: number, h: number, col: RGB) {
   const w = h * 0.56,
     t = w * 0.29;
@@ -304,6 +304,20 @@ function horseshoe(c: Ctx, x: number, foot: number, h: number, col: RGB) {
       p.fillRect(x - w / 2, foot - h * 0.83, w, 4);
     },
   });
+  // The concrete cradle its bend stands in, bolted down.
+  plate(
+    c,
+    [
+      [x - w * 0.5, foot - w * 0.2],
+      [x + w * 0.5, foot - w * 0.2],
+      [x + w * 0.62, foot + 10],
+      [x - w * 0.62, foot + 10],
+    ],
+    COIL.slate,
+    { line: 2.6, grain: 0.8, foot: 0.4 },
+  );
+  for (const d of [-0.42, 0.42])
+    slab(c, x + d * w - 9, foot - 14, 18, 12, COIL.steelLit, { line: 2, r: 4 });
 }
 
 /** A handcart, tipped `turn`, stuck by its iron. */
