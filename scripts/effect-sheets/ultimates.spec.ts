@@ -9,12 +9,24 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { castUltimate, FPS, openMatch, seat, step } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "effect-sheets");
-const COURT = process.env.COURT ?? "classic";
+/** Where nothing solid stands within about 150 units of the two (measured
+ * from each court's obstacles): a planter in the lane hides the caster and
+ * stops a throw. */
+const CLEAR_LANES: Record<string, [number, number]> = {
+  "tide-pools": [280, 320],
+  "ember-forge": [270, 440],
+};
+const COURT = process.env.COURT ?? "tide-pools";
+const CLEAR_LANE = CLEAR_LANES[COURT];
+if (!CLEAR_LANE)
+  throw new Error(
+    `ultimates.spec: no clear lane known on "${COURT}" (known: ${Object.keys(CLEAR_LANES).join(", ")})`,
+  );
 const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 /** A collection's skin on every caster, for what it adds to an ultimate. */
 const SKIN = process.env.SKIN ?? "";
 const EVERY = 0.2;
-const SECONDS = Number(process.env.SECONDS) || 3.8;
+const FILMED = Number(process.env.FILM_SECONDS) || 3.8;
 /** How far the target stands, by how the ultimate reaches (world units). */
 const NEAR: Partial<Record<CharacterId, number>> = {
   auralynx: 120,
@@ -24,14 +36,11 @@ const NEAR: Partial<Record<CharacterId, number>> = {
   terradon: 170,
 };
 
-/** Nothing stands between the two here, on Bamboo Dojo. */
-const CLEAR_LANE = [620, 610];
-
 for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
   if (ONLY.length && !ONLY.includes(id)) continue;
   test(`ultimate: ${id}`, async ({ browser }) => {
     const page = await openMatch(browser);
-    const dx = NEAR[id] ?? 280;
+    const dx = NEAR[id] ?? 215;
     await seat(
       page,
       [
@@ -55,7 +64,7 @@ for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
     );
     await castUltimate(page);
     mkdirSync(OUT, { recursive: true });
-    for (let k = 1; k * EVERY <= SECONDS + 1e-6; k++) {
+    for (let k = 1; k * EVERY <= FILMED + 1e-6; k++) {
       await step(page, Math.round(EVERY * FPS));
       await page.screenshot({
         path: join(OUT, `ultimate__${id}__${(k * EVERY).toFixed(2)}.png`),
