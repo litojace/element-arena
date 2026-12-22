@@ -2,7 +2,7 @@
 
 Pictures and clips for branch `claude/signature-effects`. Never merged.
 
-`step1/`: what the game shows today (main at c5ad5f8eb), filmed in a real
+`step1/`: what the game shows today (main at 868c69a15), filmed in a real
 match by `scripts/effect-sheets/`:
 
 - [Entrances](step1/ENTRANCES.md)
