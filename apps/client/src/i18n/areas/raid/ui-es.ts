@@ -542,7 +542,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.dreamerFaded":
     "Eres el Soñador: el sueño se ha borrado, recuérdalo. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.dreamerBackwardsFaded":
-    "Eres el Soñador: lee DE DERECHA A IZQUIERDA y el sueño se ha borrado, recuérdalo. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Eres el Soñador: lee DE DERECHA A IZQUIERDA, de memoria. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.revealed":
     "Sueño revelado. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.revealedBackwards":
@@ -550,7 +550,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.revealedFaded":
     "Sueño revelado: se ha borrado, recuérdalo. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.revealedBackwardsFaded":
-    "Sueño revelado: lee DE DERECHA A IZQUIERDA y se ha borrado, recuérdalo. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
+    "Sueño revelado: lee DE DERECHA A IZQUIERDA, de memoria. Avisa 1–4 y pisa las plataformas ({step}/{length}).",
   "raid.cue.runeCalled":
     "¡{rune} avisada: pisa esa plataforma de runa ({step}/{length})!",
   "raid.cue.listen":

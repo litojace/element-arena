@@ -96,6 +96,7 @@ import {
   setRaidControlSides,
   usingPad,
 } from "./battle-state";
+import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
 import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
 import {
@@ -3635,14 +3636,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       );
       label.style.transform = `translate3d(${labelX}px, ${plateBottom}px, 0) translate(-50%, -100%)`;
       const plateSize = nameplateSize(label, p.title ?? "");
-      setHudStyle(label, "opacity", p.hp > 0 ? "1" : "0.4");
-      this.plates.set(p.id, {
+      const plate = {
         x: labelX,
         bottom: plateBottom,
         w: plateSize.w,
         h: plateSize.h,
         above,
-      });
+      };
+      this.plates.set(p.id, plate);
+      setHudStyle(
+        label,
+        "opacity",
+        plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate)),
+      );
     }
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);

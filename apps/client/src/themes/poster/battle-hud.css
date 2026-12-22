@@ -82,6 +82,24 @@
   color: var(--bare-ink);
   text-shadow: var(--bare-word-halo);
 }
+/* A raid's callout, the line under the boss bar that says what to do now:
+   bare cream words with an ink rim, so it reads on Prismell's pale marble as
+   on a night court. The room at its ends is the ink's: the line cuts its
+   overflow. A fighter's plate that passes behind it fades out of its way
+   (battle/callout-cover.ts). */
+:root[data-ui="poster"]
+  body.battle-raid
+  #battle
+  #raid-hud#raid-hud
+  .raid-callout {
+  padding-inline: 3px;
+  color: var(--bare-ink);
+  letter-spacing: 0.02em;
+  text-shadow: var(--bare-word-rim);
+}
+:root[data-ui="poster"] .battle-nameplate {
+  transition: opacity 0.16s linear;
+}
 /* The joystick's knob keeps its gold (the thing under your thumb) with an
    ink rim and a hard drop in place of the glow. */
 :root[data-ui="poster"] body.battle-active .joystick-knob {
