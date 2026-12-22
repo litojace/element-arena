@@ -1490,6 +1490,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
+    kit.fxFor(this).setFighters(this.positions);
     // A new renderer, often rebuilt mid-fight after a reconnect, and a
     // WebGL context given back: check the fighters' art (rig-health.ts).
     this.checkArtSoon("renderer");

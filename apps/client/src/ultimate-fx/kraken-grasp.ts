@@ -138,12 +138,41 @@ function windup(
   fx.glow(x, y - 30, 30 + k * 26, color, 0.3 + k * 0.35);
 }
 
+/** How near its caster it holds whoever it caught: clear of the arms as is. */
+const HELD = 75;
+/**
+ * How far an arm keeps down (0 to 1) so as not to come over a fighter who
+ * stands behind it: it would hide their face for as long as it is shut.
+ */
+export function keepsDown(
+  root: { x: number; y: number },
+  caster: { x: number; y: number },
+  fighters: Iterable<{ x: number; y: number }>,
+) {
+  // It bends over toward the caster's side, about this far as seen.
+  const over = Math.sign(caster.x - root.x) * 42;
+  let down = 0;
+  for (const f of fighters) {
+    if (Math.hypot(f.x - caster.x, f.y - caster.y) < HELD) continue;
+    const behind = root.y - f.y,
+      aside = Math.abs(f.x - (root.x + over));
+    down = Math.max(
+      down,
+      smoothstep(-6, 8, behind) *
+        (1 - smoothstep(95, 130, behind)) *
+        (1 - smoothstep(60, 90, aside)),
+    );
+  }
+  return down;
+}
+
 /** One arm at `t` seconds into the grasp. */
 function gripping(
   r: ReturnType<typeof roots>[number],
   t: number,
   range: number,
   time: number,
+  down: number,
 ): ArmPose {
   const late = 0.035 * hash(r.i * 5),
     up = ease(smoothstep(0, UP, t - late)),
@@ -152,7 +181,11 @@ function gripping(
     under = smoothstep(FLUNG, UNDER, t - late),
     // The near ones are shorter: they never reach over whoever is held.
     near = Math.max(0, Math.sin(r.ang)),
-    size = (range / 200) * (0.88 + 0.24 * hash(r.i * 3)) * (1 - 0.36 * near),
+    size =
+      (range / 200) *
+      (0.88 + 0.24 * hash(r.i * 3)) *
+      (1 - 0.36 * near) *
+      (1 - 0.62 * down),
     // It rears back, comes over like a finger, and is thrown open again.
     fist = shut * (1 - flung);
   return {
@@ -160,7 +193,7 @@ function gripping(
     y: r.y,
     toward: r.ang + Math.PI,
     long: 158 * size,
-    wide: 17 * size,
+    wide: 17 * size * (1 + 0.5 * down),
     rise: Math.PI / 2 + 0.42 * (1 - fist) - 0.12 * fist,
     bend: -0.7 * (1 - fist) + 3.05 * fist,
     sway:
@@ -185,7 +218,9 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   const fx = fxFor(scene),
     // A copy: `at` may hand out the one point its caster is moved by.
     begun = { x: x0, y: y0, ...at?.() },
-    arms = roots(a, begun.x, begun.y, angle).sort((p, q) => p.y - q.y),
+    arms = roots(a, begun.x, begun.y, angle)
+      .sort((p, q) => p.y - q.y)
+      .map((root) => ({ ...root, down: 0 })),
     seconds = fx.reduced ? 0.6 : UNDER + 0.1;
   fx.ultimate(color, 800, true);
   fx.shake(260, 0.008);
@@ -215,9 +250,11 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     catching(fx, a, x, y, angle, color, t);
     for (const arm of arms) {
       const r = { ...arm, x: arm.x + x - begun.x, y: arm.y + y - begun.y };
+      // Not once they open: whoever is thrown flies past them.
+      if (t < OPEN) arm.down = keepsDown(r, origin, fx.fighters);
       const pose = fx.reduced
-        ? { ...gripping(r, SHUT, a.range, 0), sunk: 0 }
-        : gripping(r, t, a.range, time);
+        ? { ...gripping(r, SHUT, a.range, 0, arm.down), sunk: 0 }
+        : gripping(r, t, a.range, time, arm.down);
       const above = 1 - smoothstep(0.75, 0.97, pose.sunk / pose.long);
       surface(fx, r.x, r.y, pose.wide * 0.9 * above, stay);
       krakenArm(fx.stand(r.y), pose, color, fx.reduced ? stay : 1, fx.lavish);

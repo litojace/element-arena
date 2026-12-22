@@ -12,7 +12,9 @@ import {
   playCast,
   playImpact,
 } from "../../apps/client/src/skill-effects";
+import { fxFor } from "../../apps/client/src/fx-engine";
 import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
+import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { drawnMemory } from "../../apps/client/src/ultimate-fx/drawn-memory";
 import { deep, fakeScene } from "./ultimate-scene";
@@ -104,6 +106,35 @@ describe("the raised ultimates draw the true edge", () => {
         // A flat side would keep its back edge on one line.
         expect(Math.max(...ahead) - Math.min(...ahead)).toBeGreaterThan(9);
       }
+  });
+
+  it("shadopus: an arm keeps down before a fighter behind it", () => {
+    const caster = { x: 500, y: 400 },
+      root = { x: 655, y: 430 },
+      down = (x: number, y: number) =>
+        keepsDown(root, caster, [caster, { x, y }]);
+    // Right behind it, where it would come over their face.
+    expect(down(630, 400)).toBe(1);
+    // In front of it, well behind it, or off to its side: it stands tall.
+    expect(down(630, 445)).toBe(0);
+    expect(down(630, 290)).toBe(0);
+    expect(down(760, 400)).toBe(0);
+    // Whoever is held is close by, clear of the arms as they are.
+    expect(down(555, 400)).toBe(0);
+  });
+
+  it("shadopus: its arms are shorter where a fighter stands behind them", () => {
+    /** How tall all it draws in outline is, taken together. */
+    const tall = (fighters: [string, { x: number; y: number }][]) => {
+      const { scene, outlines } = fakeScene();
+      fxFor(scene).setFighters(new Map(fighters));
+      playCast(scene, ultimate("shadopus"), 500, 400, 0, 0x7b5be0, false);
+      return outlines.reduce((sum, line) => {
+        const ys = line.map((p) => p.y);
+        return sum + Math.max(...ys) - Math.min(...ys);
+      }, 0);
+    };
+    expect(tall([["foe", { x: 630, y: 400 }]])).toBeLessThan(tall([]) - 50);
   });
 
   it("shadopus: its arms walk with the ink and the caster", () => {
