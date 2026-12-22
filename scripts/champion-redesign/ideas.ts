@@ -4,6 +4,9 @@ import type { CharacterId } from "@arena/shared";
 export const IDEAS: Partial<Record<CharacterId, string>> = {
   voltkit: "A kite with a storm in it.",
   cindrake: "A banked ember: a dark crust over live fire.",
+  auralynx: "A monk at rest, fists of crystal laid on its knees.",
+  coilemur: "Its tail is the magnet: the rings are turns of copper wire.",
+  pyranda: "Hides in its own tail, with the night-light on.",
   terradon: "Carries a mountain.",
   glacelle: "One line of ice around a warm heart.",
   sunbara: "Lit by its own sun.",

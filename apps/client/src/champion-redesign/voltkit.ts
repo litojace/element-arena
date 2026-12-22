@@ -62,11 +62,17 @@ const SAIL =
   "M110 116Q146 118 170 101Q176 102 175 109Q169 122 174 134Q167 145 166 158Q152 154 141 163Q127 157 110 162Z";
 const HEM =
   "M175 107Q169 122 174 134Q167 145 166 158Q152 154 141 163Q127 157 110 162";
-function sail(k: Kit, t: Tones, out: number) {
+/**
+ * From behind it hangs from the flank, open along the spine: the back of a
+ * garment shows between the two.
+ */
+const SAIL_BEHIND =
+  "M121 117Q148 116 170 101Q176 102 175 109Q169 122 174 134Q167 145 166 158Q152 154 141 163Q133 159 122 161Q125 140 121 117Z";
+function sail(k: Kit, t: Tones, out: number, back = false) {
   const at = sided(out);
   const X = (x: number) => (out > 0 ? x : 200 - x);
   return k.form(
-    at(SAIL),
+    at(back ? SAIL_BEHIND : SAIL),
     k.linear(
       `sail${out}`,
       [X(112), 112, X(172), 162],
@@ -234,7 +240,7 @@ function ear(k: Kit, t: Tones, out: number, { dx = 0, back = false } = {}) {
   );
 }
 const HEAD =
-  "M100 54Q123 53 136 67Q146 79 147 91L152 97L146 101L148 107L139 110Q130 119 116 122Q108 125.5 100 125.5Q92 125.5 84 122Q70 119 61 110L52 107L54 101L48 97L53 91Q54 79 64 67Q77 53 100 54Z";
+  "M100 54Q123 54 136 67Q146 79 147 91L152 97L146 101L148 107L139 110Q130 119 116 122Q108 125.5 100 125.5Q92 125.5 84 122Q70 119 61 110L52 107L54 101L48 97L53 91Q54 79 64 67Q77 54 100 54Z";
 function headFront(k: Kit, t: Tones) {
   return (
     k.form(
@@ -411,7 +417,7 @@ export const voltkitRedesign: Redesign = {
           "M158 138H190V186H160Q164 170 158 160Z",
           back,
         ),
-        wings: sail(k, t, -1) + sail(k, t, 1),
+        wings: sail(k, t, -1, back) + sail(k, t, 1, back),
         legL: foot(k, t.limb, 83, 14),
         legR: foot(k, t.limb, 117, 14),
         body: k.form(

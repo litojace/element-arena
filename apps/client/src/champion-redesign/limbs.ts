@@ -65,7 +65,8 @@ export const arm = (
 /**
  * A tail along a spine of [x, y, half width], with no line across its root:
  * from behind it lies on the body, and grows out of it. `root` is the color it
- * grows out of there: a cap of it closes the seam.
+ * grows out of there: a cap of it closes the seam. A back that is not one flat
+ * color needs no cap, but a `fill` that starts clear and lets the back through.
  */
 export const tailOf = (
   k: Kit,
@@ -77,7 +78,7 @@ export const tailOf = (
   const [x, y, half] = spine[0];
   return (
     k.form(ribbon(spine), fill, inner, {
-      outline: ribbonEdge(spine, [0, 1]),
+      outline: ribbonEdge(spine, root ? [0, 1] : [0, 0]),
     }) + (root ? dot(x, y, half + 0.8, half + 0.8, root) : "")
   );
 };

@@ -164,3 +164,104 @@ export function ribbonEdge(spine: Spine, [left, right] = [1, 1]) {
   const sides = ribbonSides(spine);
   return smooth(sides.slice(left, sides.length - right), false);
 }
+
+/** One place on a spine: where it is, how wide, which way it runs. */
+export interface SpinePoint {
+  x: number;
+  y: number;
+  half: number;
+  /** The unit direction toward the tip. */
+  dx: number;
+  dy: number;
+}
+/** `count` places evenly spread from `from` to `to` (0 the root, 1 the tip). */
+export function alongSpine(
+  spine: Spine,
+  count: number,
+  [from, to] = [0, 1],
+): SpinePoint[] {
+  const last = spine.length - 1;
+  const at = (i: number) => spine[Math.max(0, Math.min(last, i))];
+  const place = (u: number) => {
+    const i = Math.min(last - 1, Math.floor(u)),
+      s = u - i;
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    return [0, 1, 2].map(
+      (axis) =>
+        p1[axis] +
+        0.5 *
+          s *
+          (p2[axis] -
+            p0[axis] +
+            s *
+              (2 * p0[axis] -
+                5 * p1[axis] +
+                4 * p2[axis] -
+                p3[axis] +
+                s * (3 * (p1[axis] - p2[axis]) + p3[axis] - p0[axis]))),
+    );
+  };
+  return Array.from({ length: count }, (_, i) => {
+    const u = last * (from + ((to - from) * i) / Math.max(1, count - 1));
+    const [x, y, half] = place(u),
+      [ax, ay] = place(Math.max(0, u - 0.05)),
+      [bx, by] = place(Math.min(last, u + 0.05)),
+      len = Math.hypot(bx - ax, by - ay) || 1;
+    return { x, y, half, dx: (bx - ax) / len, dy: (by - ay) / len };
+  });
+}
+/** Bars across a spine at those places, bowed as they go round it. */
+export const bars = (places: readonly SpinePoint[], bow = 0.35) =>
+  places
+    .map(({ x, y, half, dx, dy }) => {
+      const reach = half + 1;
+      return `M${f(x - dy * reach)} ${f(y + dx * reach)}Q${f(x + dx * half * bow)} ${f(y + dy * half * bow)} ${f(x + dy * reach)} ${f(y - dx * reach)}`;
+    })
+    .join("");
+/**
+ * A bushy shape along a spine: locks of fur overlap toward the tip on both
+ * sides. `edge` is its line from the second lock on, open across the root.
+ */
+export function tufted(spine: Spine, locks: number, depth = 0.22) {
+  const places = alongSpine(spine, locks + 1);
+  const side = (sign: 1 | -1) =>
+    places.slice(1).map((p, i) => {
+      const a = places[i],
+        out = (q: SpinePoint, half: number, ahead = 0): Pt => [
+          q.x - q.dy * sign * half + q.dx * ahead,
+          q.y + q.dx * sign * half + q.dy * ahead,
+        ];
+      return {
+        from: out(a, a.half * (1 - depth)),
+        belly: out(a, a.half * 1.12, Math.hypot(p.x - a.x, p.y - a.y) * 0.55),
+        to: out(p, p.half, p.half * 0.18),
+        root: out(p, p.half * (1 - depth)),
+      };
+    });
+  const pt = ([x, y]: Pt) => `${f(x)} ${f(y)}`;
+  const left = side(1),
+    right = side(-1).reverse();
+  /** The line up one side, round the tip and back down the other. */
+  const outline = (skip: number) => {
+    const up = left.slice(skip),
+      down = right.slice(0, right.length - skip);
+    const [{ from }] = up,
+      tip = up[up.length - 1].to;
+    return (
+      `M${pt(from)}` +
+      up
+        .map(
+          ({ belly, to, root }, i) =>
+            `Q${pt(belly)} ${pt(to)}${i < up.length - 1 ? `L${pt(root)}` : ""}`,
+        )
+        .join("") +
+      down
+        .map(
+          ({ belly, to, from: foot }, i) =>
+            `${i ? `L${pt(to)}` : `Q${pt(tip)} ${pt(to)}`}Q${pt(belly)} ${pt(foot)}`,
+        )
+        .join("")
+    );
+  };
+  return { edge: outline(1), shape: `${outline(0)}Z` };
+}

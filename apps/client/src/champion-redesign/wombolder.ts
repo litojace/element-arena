@@ -71,14 +71,14 @@ const moss = (t: Tones, d: string, blades: string) =>
   path(d, t.moss, ' stroke-width="1.7"') +
   line(blades, mixHex(t.moss, "#ffffff", 0.4), 2, 0.8);
 const FRONT_SLAB: Pt[] = [
-  [30, 104],
-  [44, 88],
-  [156, 88],
-  [170, 104],
-  [174, 138],
-  [170, 172],
-  [30, 172],
-  [26, 138],
+  [24, 106],
+  [38, 89],
+  [162, 89],
+  [176, 106],
+  [180, 138],
+  [176, 172],
+  [24, 172],
+  [20, 138],
 ];
 const slabFront = (k: Kit, t: Tones) =>
   k.form(
@@ -90,7 +90,7 @@ const slabFront = (k: Kit, t: Tones) =>
   ) +
   moss(
     t,
-    "M173 122Q175 100 158 87.5Q148 85 142 92Q147 98 152 97Q153 107 160 106Q164 120 173 122Z",
+    "M179 122Q181 100 164 87.5Q154 85 148 92Q153 98 158 97Q159 107 166 106Q170 120 179 122Z",
     "M164 103l-3 -5",
   );
 /** From behind: the door itself, chipped at the corners, with its tally. */
@@ -106,7 +106,7 @@ const slabBack = (k: Kit, t: Tones) =>
   tally(t, [68, 78, 88, 98, 112, 122], 122) +
   moss(
     t,
-    "M25 122Q25 101 43 87.5Q64 83 90 87Q96 92 89 96.5Q80 94 75 101Q67 95 60 104Q52 101 48 112Q41 114 39 122Q31 132 25 122Z",
+    "M20 122Q20 101 38 87.5Q59 83 85 87Q91 92 84 96.5Q75 94 70 101Q62 95 55 104Q47 101 43 112Q36 114 34 122Q26 132 20 122Z",
     "M36 105l3 -5M52 94l4 -2M74 91l5 0",
   );
 /** One scratch for each visitor: a deep cut, with its lit edge. */
@@ -142,15 +142,15 @@ const slabSide = (k: Kit, t: Tones) =>
   );
 
 // ----------------------------------------------------------------------- Head
-/** A short round ear, low on the side of the block, held flat. */
+/** A small stiff ear on the corner of the block, pointed: a wombat's. */
 const ear = (k: Kit, t: Tones, out: number, { dx = 0, back = false } = {}) => {
   const at = sided(out);
-  const edge = `M${128 + dx} 61Q${134 + dx} 50 ${147 + dx} 51Q${160 + dx} 53 ${160 + dx} 63Q${159 + dx} 73 ${148 + dx} 80`;
+  const edge = `M${129 + dx} 64Q${133 + dx} 54 ${146 + dx} 50.5Q${152 + dx} 50 ${153 + dx} 55.5Q${154 + dx} 66 ${147 + dx} 76`;
   return k.form(
     at(`${edge}Z`),
     k.linear(
       `ear${out}${dx}`,
-      [100, 50, 100, 80],
+      [100, 44, 100, 76],
       [
         [0, t.coat],
         [1, t.p.mid],
@@ -160,7 +160,7 @@ const ear = (k: Kit, t: Tones, out: number, { dx = 0, back = false } = {}) => {
       ? ""
       : flat(
           at(
-            `M${135 + dx} 64Q${139 + dx} 56.5 ${147 + dx} 57Q${154 + dx} 58.5 ${153.5 + dx} 64L${146 + dx} 73Z`,
+            `M${136 + dx} 64Q${139 + dx} 57.5 ${147.5 + dx} 55.5Q${149 + dx} 63 ${144 + dx} 71Z`,
           ),
           t.nose,
           0.55,
@@ -168,16 +168,12 @@ const ear = (k: Kit, t: Tones, out: number, { dx = 0, back = false } = {}) => {
     { outline: at(edge) },
   );
 };
-/** As wide at the brow as at the jaw: a block with its corners worn off. */
+/**
+ * As wide at the brow as at the jaw: a block with its corners worn off,
+ * narrower than the slab behind it, so the two still part in solid black.
+ */
 const HEAD =
-  "M66 58Q100 53.5 134 58Q151 61 153 78Q156 92 155 106Q153 120 138 123Q100 128.5 62 123Q47 120 45 106Q44 92 47 78Q49 61 66 58Z";
-/** Two digger's teeth, always showing. */
-const teeth = (x: number, y: number) =>
-  path(
-    `M${x - 5} ${y}H${x + 5}L${x + 4.4} ${y + 6.4}Q${x + 2} ${y + 7.4} ${x} ${y + 6}Q${x - 2} ${y + 7.4} ${x - 4.4} ${y + 6.4}Z`,
-    "#fffaf0",
-    ' stroke-width="1.5"',
-  ) + `<path d="M${x} ${y}V${y + 6}" stroke-width="1.3" fill="none"/>`;
+  "M68.9 58Q100 53.5 131.1 58Q146.7 61 148.5 78Q151.2 92 150.3 106Q148.5 120 134.8 123Q100 128.5 65.2 123Q51.5 120 49.7 106Q48.8 92 51.5 78Q53.3 61 68.9 58Z";
 const headFront = (k: Kit, t: Tones) =>
   k.form(
     HEAD,
@@ -189,14 +185,13 @@ const headFront = (k: Kit, t: Tones) =>
         t.muzzle,
         0.85,
       ) +
-      dot(60, 109, 7, 4.4, BLUSH, 0.55) +
-      dot(140, 109, 7, 4.4, BLUSH, 0.55),
+      dot(63, 109, 7, 4.4, BLUSH, 0.55) +
+      dot(137, 109, 7, 4.4, BLUSH, 0.55),
   ) +
   ticks(
     t,
     "M80 63l.5 6M93 61l.5 6M107 61l-.5 6M120 63l-.5 6M87 72l.5 5M100 71v5M113 72l-.5 5",
   ) +
-  teeth(100, 114.6) +
   line(
     "M100 108V113M86 117Q92 113.6 100 114Q108 113.6 114 117",
     t.p.dark,
@@ -223,7 +218,6 @@ const headSide = (k: Kit, t: Tones) =>
       dot(102, 110, 7.5, 4.6, BLUSH, 0.55),
   ) +
   ticks(t, "M86 63l.5 6M100 61l0 6M114 65l-1 5M93 72l.5 5M107 72l-.5 5") +
-  teeth(56, 112.4) +
   line("M51 108L52 112Q60 115 72 113", t.p.dark, 2.2) +
   path(
     "M44 95Q44 85 53 82.5Q63 83 64.5 92Q64 103 54 107.5Q45.5 107 44 95Z",
@@ -334,12 +328,12 @@ export const wombolderRedesign: Redesign = {
         armL: paw(-1),
         armR: paw(1),
         earFar:
-          ear(k, t, -1, { dx: -2, back }) + ear(k, t, 1, { dx: -2, back }),
+          ear(k, t, -1, { back, dx: -3 }) + ear(k, t, 1, { back, dx: -3 }),
         head: back ? headBack(k, t) : headFront(k, t),
         eyes: back
           ? ""
-          : eye(67, ctx.palette.glow, 7.4, 8.6) +
-            eye(133, ctx.palette.glow, 7.4, 8.6),
+          : eye(69, ctx.palette.glow, 7.4, 8.6) +
+            eye(131, ctx.palette.glow, 7.4, 8.6),
       };
     }
     return { layers, defs: k.take() };

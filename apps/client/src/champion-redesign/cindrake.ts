@@ -1,5 +1,14 @@
 import { mixHex } from "../champion-markings";
-import { definitions, dot, flat, line, path, stone, type Pt } from "./kit";
+import {
+  definitions,
+  dot,
+  flat,
+  line,
+  path,
+  ribbon,
+  stone,
+  type Pt,
+} from "./kit";
 import { arm, foot, sided, tailOf, type LimbTones } from "./limbs";
 import type { Layers, Redesign, RedesignContext } from "./registry";
 
@@ -88,30 +97,63 @@ function crest(k: Kit, t: Tones, lean: number) {
   );
 }
 /**
- * A blunt stub of crust swept back from the temple, still hot along its crack.
- * One low pair: a fan of three is Tidefin's.
+ * A horn of hard crust, ridged at its root and drawn out to a point, swept
+ * back from the temple. One low pair: a fan of three is Tidefin's.
  */
-function templeStub(k: Kit, t: Tones, out: number, dx = 0) {
+function horn(
+  k: Kit,
+  t: Tones,
+  spine: readonly (readonly [number, number, number])[],
+  out = 1,
+) {
   const at = sided(out);
+  const [[ax, ay], [bx, by]] = spine;
+  const ridge = (along: number, half: number) => {
+    const x = ax + (bx - ax) * along,
+      y = ay + (by - ay) * along,
+      len = Math.hypot(bx - ax, by - ay);
+    const nx = (-(by - ay) / len) * half,
+      ny = ((bx - ax) / len) * half;
+    return `M${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)}L${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)}`;
+  };
   return k.form(
-    at(
-      `M${132 + dx} 68Q${148 + dx} 66 ${160 + dx} 56Q${166 + dx} 54 ${166 + dx} 60Q${165 + dx} 78 ${148 + dx} 92Z`,
-    ),
+    at(ribbon(spine)),
     t.crust,
-    line(at(`M${146 + dx} 80Q${156 + dx} 73 ${161 + dx} 64`), t.p.glow, 2.8) +
-      line(
-        at(`M${142 + dx} 69Q${153 + dx} 66 ${162 + dx} 58`),
-        t.crustLit,
-        2.4,
-        0.7,
-      ),
+    line(at(ridge(0.35, 12)), t.p.glow, 3) +
+      line(at(ridge(0.8, 12) + ridge(1.2, 12)), t.crustLit, 2.2, 0.75),
   );
 }
+const HORN_FRONT = [
+  [131, 73, 8.4],
+  [142, 69.5, 6.8],
+  [151.5, 62, 4.4],
+  [156.5, 50, 0.8],
+] as const;
+/** From the side it runs back over the neck and tips up. */
+const HORN_SIDE = [
+  [113, 68, 8.6],
+  [128, 65, 7.2],
+  [142, 60.5, 4.8],
+  [154, 50, 0.8],
+] as const;
+/** The brow: two plates of crust that come down hard toward the nose. */
+const brow = (t: Tones, out: number, dx = 0) => {
+  const at = sided(out);
+  return (
+    path(
+      at(
+        `M${112 + dx} 86.5Q${114 + dx} 80.5 ${122 + dx} 78L${138 + dx} 73.5Q${141.5 + dx} 75 ${139 + dx} 78.5L${124 + dx} 82.5Z`,
+      ),
+      t.crust,
+      ' stroke-width="1.6"',
+    ) + line(at(`M${120 + dx} 80.2L${135 + dx} 75.8`), t.crustLit, 1.5, 0.6)
+  );
+};
 
 // ----------------------------------------------------------------------- Head
 /** A newt's head: far wider than tall, flat on top, all mouth. */
 const HEAD =
-  "M100 55Q124 54 139 65Q155 77 156 95Q155 109 138 116Q120 123 100 123Q80 123 62 116Q45 109 44 95Q45 77 61 65Q76 54 100 55Z";
+  "M100 55Q124 55 139 65Q155 77 156 95Q155 109 138 116Q120 123 100 123Q80 123 62 116Q45 109 44 95Q45 77 61 65Q76 55 100 55Z";
 const headFront = (k: Kit, t: Tones) =>
   k.form(
     HEAD,
@@ -228,13 +270,15 @@ const headBack = (k: Kit, t: Tones) =>
   );
 
 // ----------------------------------------------------------------------- Body
-/** A thick swimmer's tail, crusted over and cold at its blunt end. */
+/**
+ * A thick swimmer's tail. Its far end has gone cold: one lump of crust, split
+ * by cracks that branch. Never bands: a ringed tail is Coilemur's.
+ */
 const tail = (
   k: Kit,
   t: Tones,
   spine: readonly (readonly [number, number, number])[],
-  crust: readonly (readonly Pt[])[],
-  back = false,
+  { back = false } = {},
 ) =>
   tailOf(
     k,
@@ -251,9 +295,16 @@ const tail = (
           ],
         )
       : hide(k, t, "tail", 110, 176),
-    plates(t, crust),
+    line(COLD_EDGE, t.p.glow, 5, 0.9) +
+      flat(`${COLD_EDGE}L140 104H192V190Z`, t.crust) +
+      line("M156 122L162 131L158 140", t.p.glow, 2.6) +
+      line("M162 131L172 134M166 157L159 151L164 144", t.p.glow, 2) +
+      line("M170 128Q175 136 174 146", t.crustLit, 2.6, 0.6) +
+      (back ? plates(t, [TAIL_ROOT]) : ""),
     back ? t.crust : undefined,
   );
+/** Where the live hide goes under the crust: a broken edge, not a ring. */
+const COLD_EDGE = "M147 186L150 171L143 165L152 158L149 149L158 146L146 138";
 /** The plate that lies over the root of the tail, seen from behind. */
 const TAIL_ROOT: readonly Pt[] = [
   [88, 142],
@@ -303,32 +354,14 @@ export const cindrakeRedesign: Redesign = {
     let layers: Layers;
     if (dir === "left") {
       layers = {
-        tail: tail(
-          k,
-          t,
-          [
-            [108, 150, 14],
-            [126, 166, 12],
-            [146, 170, 10],
-            [163, 160, 9],
-            [170, 142, 9],
-            [166, 126, 8],
-          ],
-          [
-            [
-              [150, 112],
-              [186, 112],
-              [186, 138],
-              [160, 141],
-            ],
-            [
-              [160, 147],
-              [186, 144],
-              [182, 168],
-              [168, 176],
-            ],
-          ],
-        ),
+        tail: tail(k, t, [
+          [108, 150, 14],
+          [126, 166, 12],
+          [146, 170, 10],
+          [163, 160, 9],
+          [170, 142, 9],
+          [166, 126, 8],
+        ]),
         armL: arm(
           k,
           t.limb,
@@ -365,9 +398,14 @@ export const cindrakeRedesign: Redesign = {
           "M98 122Q96 138 84 146Q78 152 83 158Q91 162 99 155Q110 146 113 130",
         ),
         flame: crest(k, t, 16),
-        earFar: templeStub(k, t, 1, -24),
+        earFar: horn(
+          k,
+          t,
+          HORN_SIDE.map(([x, y, half]) => [x - 7, y - 3, half * 0.9]),
+        ),
+        ears: horn(k, t, HORN_SIDE),
         head: headSide(k, t),
-        eyes: eye(82, ctx.palette.glow, 9, 10.4),
+        eyes: eye(82, ctx.palette.glow, 9, 10.4) + brow(t, 1, -43),
       };
     } else {
       const back = dir === "up";
@@ -394,22 +432,7 @@ export const cindrakeRedesign: Redesign = {
             [169, 139, 8.6],
             [164, 124, 7.6],
           ],
-          [
-            [
-              [150, 110],
-              [184, 110],
-              [184, 136],
-              [158, 139],
-            ],
-            ...(back ? [TAIL_ROOT] : []),
-            [
-              [158, 145],
-              [184, 142],
-              [182, 166],
-              [166, 174],
-            ],
-          ],
-          back,
+          { back },
         ),
         legL: foot(k, t.limb, 81, 17, 3),
         legR: foot(k, t.limb, 119, 17, 3),
@@ -446,12 +469,14 @@ export const cindrakeRedesign: Redesign = {
                 flat("M66 106H134V121Q100 136 66 121Z", t.shade, 0.4),
         ),
         flame: crest(k, t, 6),
-        earFar: templeStub(k, t, -1, -7) + templeStub(k, t, 1, -7),
+        earFar: horn(k, t, HORN_FRONT, -1) + horn(k, t, HORN_FRONT, 1),
         head: back ? headBack(k, t) : headFront(k, t),
         eyes: back
           ? ""
           : eye(74, ctx.palette.glow, 9, 10.4) +
-            eye(126, ctx.palette.glow, 9, 10.4),
+            eye(126, ctx.palette.glow, 9, 10.4) +
+            brow(t, -1) +
+            brow(t, 1),
       };
     }
     return { layers, defs: k.take() };
