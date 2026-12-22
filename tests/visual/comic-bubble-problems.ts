@@ -92,6 +92,8 @@ export function bubbleProblems(page: Page) {
         who: figure.dataset.who!,
         actor: figure.dataset.actor,
         points,
+        // What stands over its face: a turtle's shell.
+        above: from - crown,
         // Its eyes and mouth are here, whatever it wears on top.
         face: points.filter(
           (p) =>
@@ -337,7 +339,8 @@ export function bubbleProblems(page: Page) {
             continue;
           }
           const near = awayFrom(tip, own.points);
-          const reach = length / 2 / b.unit;
+          // How far off it speaks from, its tail's way over itself left out.
+          const reach = (length / 2 - own.above) / b.unit;
           if (reach > 95) problem(`has a tail ${Math.round(reach)} px long`);
           for (const h of heads) {
             if (h === own) continue;
