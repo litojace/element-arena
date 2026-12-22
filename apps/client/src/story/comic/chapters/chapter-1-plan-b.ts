@@ -110,7 +110,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
           sounds: [
             {
               text: "KRUMP!",
-              x: 56,
+              x: 64,
               bottom: 42,
               tilt: -8,
               size: "loud",
