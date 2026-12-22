@@ -206,13 +206,7 @@ Recorded: `apps/client/src/skill-audio/kits/glacelle.ts`.
 | Daybreak<br>`daybreak`       | nova       | 0    | 1 × at 0                                        | instant     | –                                      | cast 0–0.65, burst 0–0.15 | fits                                                                                         |
 | Sunlink<br>`sunlink`         | tether     | 0    | –                                               | link 0–4.03 | knocked out: ends it; stunned: ends it | cast 0–1.3                | lasts to 4.03, its sound ends at 1.3                                                         |
 
-| Skill       | Sound idea                                                                                                                                          | Recordings       |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Sunseed     | Warm pop, like a cork. Three takes.                                                                                                                 | pops             |
-| Yuzu Toss   | Fruit: a juicy "boing" on the throw, a splash of yuzu where it lands.                                                                               | water, sfx       |
-| Warm Spring | A hot spring: a plop and the motif; cosy bubbling holds as long as the spring; one round bubble on each heal; a last sigh of steam.                 | water, creatures |
-| Daybreak    | Dawn: a warm chord swells quickly into a bright, soft burst.                                                                                        | bells, bangs     |
-| Sunlink     | Sunlight: the motif as the link catches; a warm chord holds with it, glitter drifting; it lets go with a falling third, or at once if it is broken. | bells, theremin  |
+Recorded: `apps/client/src/skill-audio/kits/sunbara.ts`.
 
 ## Astrabun
 
@@ -224,13 +218,7 @@ Recorded: `apps/client/src/skill-audio/kits/glacelle.ts`.
 | Sticky Mochi<br>`sticky-mochi` | projectile | 0    | 1 shot, there 0.27 (300 px) to 0.67 (full range) | shot 0–0.67    | –         | cast 0–0.15                                                                             | fits                                                   |
 | Full Moon<br>`full-moon`       | blink      | 0.37 | 1 × at 0.37                                      | wind-up 0–0.37 | –         | cast 0.37–1.52, burst 0.37–0.52                                                         | wind-up silent 0–0.37                                  |
 
-| Skill        | Sound idea                                                                                               | Recordings         |
-| ------------ | -------------------------------------------------------------------------------------------------------- | ------------------ |
-| Mallet Bop   | Mallet: a hollow "bonk". Three takes.                                                                    | woodMetal          |
-| Moon Hop     | Spring: "boing" up, a sparkle, soft feet down.                                                           | sfx, bells         |
-| Mochi Pound  | Mochi: a squishy pound for each of the three hits, the last one the biggest.                             | water, woodMetal   |
-| Sticky Mochi | Mochi: a gloopy throw, and a splat with a stretch where it sticks.                                       | water              |
-| Full Moon    | The moon: a spring coils while it winds up; the octave "boing" and a giant soft crash, sparkles raining. | sfx, rumble, bells |
+Recorded: `apps/client/src/skill-audio/kits/astrabun.ts`.
 
 ## Wombolder
 
@@ -242,13 +230,7 @@ Recorded: `apps/client/src/skill-audio/kits/glacelle.ts`.
 | Grudge Thump<br>`grudge-thump`     | taunt      | 0    | 1 × on an enemy in it: 0           | brace 0–1.5                    | knocked out: goes on; stunned: goes on | cast 0–0.6           | lasts to 1.5, its sound ends at 0.6                                          |
 | Landslide<br>`landslide`           | rush       | 0.27 | 1 × on an enemy in it: 0.47        | wind-up 0–0.27; dash 0.27–0.77 | –                                      | cast 0.27–1.72       | wind-up silent 0–0.27; 1 of 1 later strikes have no sound of the skill's own |
 
-| Skill          | Sound idea                                                                                                                           | Recordings              |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| Rump Bump      | A fluffy "bwump". Three takes.                                                                                                       | breaking, sfx           |
-| Burrow Rush    | Dirt: digging for as long as the charge, then a solid bump on whoever it meets.                                                      | rpg, breaking           |
-| Bush Boomerang | A bush: leaves whir out, louder again on the way back, and a rustly catch; the whir follows the shot.                                | rustles, swishes        |
-| Grudge Thump   | A stomp: "dun-dun" and a "hmph"; a low grumble holds while it braces; a snort as it lets go.                                         | breaking, creatures     |
-| Landslide      | Rockfall: the ground grumbles while it winds up; "dun-dun" and boulders rolling for the whole rush; a crash on a hit; stones settle. | breaking, earth, rumble |
+Recorded: `apps/client/src/skill-audio/kits/wombolder.ts`.
 
 ## Shadopus
 
@@ -260,13 +242,7 @@ Recorded: `apps/client/src/skill-audio/kits/glacelle.ts`.
 | Ink Cloud<br>`ink-cloud`         | veil       | 0    | –                                                | stealth 0–2.53; haste 0–1.5    | knocked out: goes on; stunned: goes on | cast 0–0.4                      | lasts to 2.53, its sound ends at 0.4                                          |
 | Kraken Grasp<br>`kraken-grasp`   | throw      | 0.27 | 1 × on an enemy in it: 0.77                      | wind-up 0–0.27; hold 0.27–0.77 | –                                      | cast 0.27–1.37, burst 0.77–0.92 | wind-up silent 0–0.27; 1 play the element's generic burst; others' are silent |
 
-| Skill         | Sound idea                                                                                                                                           | Recordings             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| Tentacle Lash | A wet "thwap". Three takes.                                                                                                                          | water, swishes         |
-| Ink Jet       | Ink: a squirt with a gloop behind it.                                                                                                                | water                  |
-| Ink Strike    | A swish and a sneaky, wet stab.                                                                                                                      | swishes, water         |
-| Ink Cloud     | Ink: "poof", the motif sliding away; a quiet underwater hush holds for you alone while hidden, so it never gives you away; a drip as you show again. | water, swishes         |
-| Kraken Grasp  | Tentacles: a squelch gathers while it winds up; a grab; a stretch holds while they are held; a hurl and a slam where they land.                      | water, swishes, rumble |
+Recorded: `apps/client/src/skill-audio/kits/shadopus.ts`.
 
 ## Pangrove
 
@@ -313,7 +289,6 @@ OpenGameArt pages whose only licence is CC0 1.0, read on 22 Dec 2026.
 | fire        | <https://opengameart.org/content/fire-crackling>                  | AntumDeluge       |
 | flame       | <https://opengameart.org/content/catching-fire>                   | themightyglider   |
 | ghostBreath | <https://opengameart.org/content/ghost-breath>                    | qubodup           |
-| pops        | <https://opengameart.org/content/pop-sounds>                      | cogitollc         |
 | rpg         | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | rubberduck        |
 | rumble      | <https://opengameart.org/content/muffled-distant-explosion>       | NenadSimic        |
 | rustles     | <https://opengameart.org/content/20-rustles-dry-leaves>           | qubodup           |

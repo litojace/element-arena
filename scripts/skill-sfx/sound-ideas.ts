@@ -19,7 +19,6 @@ export const RECORDING_PAGES = {
   fire: { page: "fire-crackling", author: "AntumDeluge" },
   flame: { page: "catching-fire", author: "themightyglider" },
   ghostBreath: { page: "ghost-breath", author: "qubodup" },
-  pops: { page: "pop-sounds", author: "cogitollc" },
   rpg: { page: "80-cc0-rpg-sfx", author: "rubberduck" },
   rumble: { page: "muffled-distant-explosion", author: "NenadSimic" },
   rustles: { page: "20-rustles-dry-leaves", author: "qubodup" },
@@ -209,92 +208,6 @@ export const SOUND_IDEAS: Partial<
       "birds",
       "bangs",
       "sfx",
-    ),
-  },
-  sunbara: {
-    sunseed: idea("Warm pop, like a cork. Three takes.", "pops"),
-    "yuzu-toss": idea(
-      'Fruit: a juicy "boing" on the throw, a splash of yuzu where it lands.',
-      "water",
-      "sfx",
-    ),
-    "warm-spring": idea(
-      "A hot spring: a plop and the motif; cosy bubbling holds as long as the spring; one round bubble on each heal; a last sigh of steam.",
-      "water",
-      "creatures",
-    ),
-    daybreak: idea(
-      "Dawn: a warm chord swells quickly into a bright, soft burst.",
-      "bells",
-      "bangs",
-    ),
-    sunlink: idea(
-      "Sunlight: the motif as the link catches; a warm chord holds with it, glitter drifting; it lets go with a falling third, or at once if it is broken.",
-      "bells",
-      "theremin",
-    ),
-  },
-  astrabun: {
-    "mallet-bop": idea('Mallet: a hollow "bonk". Three takes.', "woodMetal"),
-    "moon-hop": idea(
-      'Spring: "boing" up, a sparkle, soft feet down.',
-      "sfx",
-      "bells",
-    ),
-    "mochi-pound": idea(
-      "Mochi: a squishy pound for each of the three hits, the last one the biggest.",
-      "water",
-      "woodMetal",
-    ),
-    "sticky-mochi": idea(
-      "Mochi: a gloopy throw, and a splat with a stretch where it sticks.",
-      "water",
-    ),
-    "full-moon": idea(
-      'The moon: a spring coils while it winds up; the octave "boing" and a giant soft crash, sparkles raining.',
-      "sfx",
-      "rumble",
-      "bells",
-    ),
-  },
-  wombolder: {
-    "rump-bump": idea('A fluffy "bwump". Three takes.', "breaking", "sfx"),
-    "burrow-rush": idea(
-      "Dirt: digging for as long as the charge, then a solid bump on whoever it meets.",
-      "rpg",
-      "breaking",
-    ),
-    "bush-boomerang": idea(
-      "A bush: leaves whir out, louder again on the way back, and a rustly catch; the whir follows the shot.",
-      "rustles",
-      "swishes",
-    ),
-    "grudge-thump": idea(
-      'A stomp: "dun-dun" and a "hmph"; a low grumble holds while it braces; a snort as it lets go.',
-      "breaking",
-      "creatures",
-    ),
-    landslide: idea(
-      'Rockfall: the ground grumbles while it winds up; "dun-dun" and boulders rolling for the whole rush; a crash on a hit; stones settle.',
-      "breaking",
-      "earth",
-      "rumble",
-    ),
-  },
-  shadopus: {
-    "tentacle-lash": idea('A wet "thwap". Three takes.', "water", "swishes"),
-    "ink-jet": idea("Ink: a squirt with a gloop behind it.", "water"),
-    "ink-strike": idea("A swish and a sneaky, wet stab.", "swishes", "water"),
-    "ink-cloud": idea(
-      'Ink: "poof", the motif sliding away; a quiet underwater hush holds for you alone while hidden, so it never gives you away; a drip as you show again.',
-      "water",
-      "swishes",
-    ),
-    "kraken-grasp": idea(
-      "Tentacles: a squelch gathers while it winds up; a grab; a stretch holds while they are held; a hurl and a slam where they land.",
-      "water",
-      "swishes",
-      "rumble",
     ),
   },
   pangrove: {

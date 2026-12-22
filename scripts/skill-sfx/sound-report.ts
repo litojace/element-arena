@@ -9,6 +9,11 @@ import {
   type WireSnapshot,
 } from "../../packages/shared/src/index";
 import { kitOf } from "../../apps/client/src/skill-audio/skill-audio";
+import {
+  isMovedBy,
+  MOVES,
+  type MovedBy,
+} from "../../apps/client/src/skill-audio/held";
 import type { Started } from "./offline-game";
 
 /** The envelope's step (offline-game.ts). */
@@ -39,18 +44,33 @@ function heldSlots(snapshot: WireSnapshot): Partial<Record<string, number>> {
   const clamped = snapshot.players.some((p) =>
     p.statuses.some((s) => s.kind === "clamp" && s.by === "me"),
   );
+  const wearing = (kind: string) =>
+    me.hp > 0 && me.statuses.some((s) => s.kind === kind);
+  const thrown = snapshot.projectiles.some(
+    (p) =>
+      p.owner === "me" &&
+      CHARACTERS[me.character].skills.some(
+        (a) => a.boomerang && a.id === p.abilityId,
+      ),
+  );
   return {
     breath: me.channel?.skill,
     link: me.tether?.skill,
     double: me.clone ? kinds.indexOf("clone") : undefined,
     clamp: clamped ? kinds.indexOf("clamp") : undefined,
+    grab: me.grab?.skill,
+    brace: wearing("brace") ? kinds.indexOf("taunt") : undefined,
+    stealth: wearing("stealth") ? kinds.indexOf("veil") : undefined,
+    boomerang: thrown
+      ? CHARACTERS[me.character].skills.findIndex((a) => a.boomerang)
+      : undefined,
   };
 }
 /** When each of your skills with a bed was there, in the snapshots. */
 export function bedStretches(snaps: WireSnapshot[]): Stretch[] {
   const open = new Map<string, Stretch>(),
     done: Stretch[] = [];
-  let glide: { ability: string; until: number } | undefined;
+  let move: { ability: string; until: number; by: MovedBy } | undefined;
   let seen = 0;
   snaps.forEach((s, i) => {
     const t = i / RULES.tick;
@@ -59,25 +79,24 @@ export function bedStretches(snaps: WireSnapshot[]): Stretch[] {
     for (const e of s.events) {
       if (e.id <= seen) continue;
       seen = e.id;
-      // A plain jump is airborne too: only the skill's own cast glides.
-      if (
-        e.kind === "cast" &&
-        e.owner === "me" &&
-        kitOf(e.abilityId ?? "")?.bed?.while === "glide"
-      )
-        glide = { ability: e.abilityId!, until: me.jumpUntil };
+      // A plain jump is airborne too, a plain dash dashes: only the skill's
+      // own cast starts its move.
+      const by = kitOf(e.abilityId ?? "")?.bed?.while;
+      if (e.kind === "cast" && e.owner === "me" && isMovedBy(by))
+        move = { ability: e.abilityId!, until: MOVES[by](me), by };
     }
     if (s.phase === "playing") {
       for (const z of s.zones)
         if (z.owner === "me" && kitOf(z.abilityId)?.bed?.while === "zone")
           here.add(z.abilityId);
+      // (A rush stops short on whoever it meets, never later.)
       if (
-        glide &&
+        move &&
         me.hp > 0 &&
-        me.jumpUntil === glide.until &&
-        glide.until > s.time
+        MOVES[move.by](me) <= move.until + 0.01 &&
+        MOVES[move.by](me) > s.time
       )
-        here.add(glide.ability);
+        here.add(move.ability);
       for (const [by, slot] of Object.entries(heldSlots(s))) {
         const id = CHARACTERS[me.character].skills[slot ?? -1]?.id;
         if (id && kitOf(id)?.bed?.while === by) here.add(id);

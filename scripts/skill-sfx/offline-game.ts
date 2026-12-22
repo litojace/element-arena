@@ -172,13 +172,25 @@ async function until(ready: () => boolean, what: string) {
 const yoursAlone = (s: Snapshot): Snapshot => ({
   ...s,
   zones: s.zones.filter((z) => z.owner === "me"),
+  projectiles: s.projectiles.filter((p) => p.owner === "me"),
   players: s.players.map((p) => {
     const statuses = p.statuses.filter(
       (held) => held.kind !== "clamp" || held.by === "me",
     );
     if (p.id === "me") return { ...p, statuses };
-    const nothing = { channel: undefined, tether: undefined, clone: undefined };
-    return { ...p, statuses, jumpUntil: 0, ...nothing };
+    const nothing = {
+      channel: undefined,
+      tether: undefined,
+      clone: undefined,
+      grab: undefined,
+    };
+    const still = { jumpUntil: 0, dashUntil: 0 };
+    return {
+      ...p,
+      ...nothing,
+      ...still,
+      statuses: statuses.filter((held) => held.kind !== "brace"),
+    };
   }),
 });
 

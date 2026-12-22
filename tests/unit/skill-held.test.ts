@@ -54,6 +54,10 @@ const BREATH: [CharacterId, Press, HeldBy] = ["glacelle", 2, "breath"];
 const LINK: [CharacterId, Press, HeldBy] = ["tidefin", 0, "link"];
 const DOUBLE: [CharacterId, Press, HeldBy] = ["tidefin", 2, "double"];
 const CLAMP: [CharacterId, Press, HeldBy] = ["coilemur", 1, "clamp"];
+const GRAB: [CharacterId, Press, HeldBy] = ["shadopus", 3, "grab"];
+const BRACE: [CharacterId, Press, HeldBy] = ["wombolder", 2, "brace"];
+const STEALTH: [CharacterId, Press, HeldBy] = ["shadopus", 2, "stealth"];
+const BOOMERANG: [CharacterId, Press, HeldBy] = ["wombolder", 1, "boomerang"];
 
 describe("a skill held in a fighter's state", () => {
   it.each([
@@ -61,6 +65,8 @@ describe("a skill held in a fighter's state", () => {
     ["link", LINK],
     ["double", DOUBLE],
     ["clamp", CLAMP],
+    ["brace", BRACE],
+    ["stealth", STEALTH],
   ] as const)("%s: one bed to its real end, then its close", (_, skill) => {
     const { beds, ends, from, to } = follow(skill, "hits");
     expect(from).toBe(0);
@@ -101,6 +107,49 @@ describe("a skill held in a fighter's state", () => {
     expect(to).toBeLessThan(1);
     expect(ends).toHaveLength(1);
     expect(ends[0]).toBeCloseTo(1, 1);
+  });
+  it("a grab holds from the seizing to the throw", () => {
+    const { beds, from, to } = follow(GRAB, "hits");
+    const hold = CHARACTERS.shadopus.skills[3].hold!;
+    expect(to! - from!).toBeCloseTo(hold - TICK, 1);
+    expect(beds[0].left).toBeCloseTo(hold, 1);
+    expect(follow(GRAB, "alone").beds).toEqual([]);
+  });
+  it("a boomerang is followed out and home, its end told ahead", () => {
+    const { beds, to } = follow(BOOMERANG, "alone");
+    const xs = beds.map((b) => b.x);
+    expect(xs.indexOf(Math.max(...xs))).toBeGreaterThan(5);
+    expect(xs.at(-1)).toBeLessThan(Math.max(...xs) - 200);
+    for (const bed of beds)
+      expect(Math.abs(bed.at + bed.left - to!)).toBeLessThan(0.1);
+  });
+  it("knocked out, nobody stays braced or hidden", () => {
+    for (const skill of [BRACE, STEALTH]) {
+      const { to, ends } = follow(skill, "alone", "death");
+      expect(to).toBeLessThan(CUT_AT + 2 * TICK);
+      expect(ends).toEqual([]);
+    }
+  });
+  it("a clamp on somebody hidden never says where they are", () => {
+    const hidden = follow(CLAMP, "hits", undefined, (s) => ({
+      ...s,
+      players: s.players.map((p) =>
+        p.id === "foe"
+          ? {
+              ...p,
+              statuses: [
+                ...p.statuses,
+                { kind: "stealth" as const, until: 1e9, nextTick: 1e9 },
+              ],
+            }
+          : p,
+      ),
+    }));
+    expect(hidden.beds.length).toBeGreaterThan(0);
+    for (const { x, y, s } of hidden.beds) {
+      const me = s.players.find((p) => p.id === "me")!;
+      expect([x, y]).toEqual([me.x, me.y]);
+    }
   });
   it("a clamp hums on whoever wears it", () => {
     for (const { x, y, s } of follow(CLAMP, "hits").beds) {

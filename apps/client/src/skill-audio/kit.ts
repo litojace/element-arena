@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import type { HeldBy } from "./held";
+import type { HeldBy, MovedBy } from "./held";
 
 /**
  * What a skill sounds like, in the parts it really has
@@ -19,9 +19,12 @@ export interface SoundPart {
   db: number;
   /**
    * "any" (the usual): one at random, never the same twice running.
-   * "nth": the first, second, third time in one use (or a seed's stage).
+   * "nth": the first, second, third time in one use (a seed's stage, the
+   * strikes of a chain).
    */
   pick?: "any" | "nth";
+  /** Its own player hears it and nobody else: the screen hides it from them. */
+  yoursOnly?: true;
 }
 
 /** When a skill sounds again after its cast. */
@@ -35,7 +38,11 @@ export type ShotTrigger =
   /** A seedling reaches its next stage. */
   | "grow"
   /** A curtain burns up a rival's shot. */
-  | "eat";
+  | "eat"
+  /** A shot of it lands: on somebody, on a wall, at the end of its range. */
+  | "land"
+  /** A boomerang turns round. */
+  | "turn";
 
 /** A loop held for as long as the skill lasts. */
 export interface SoundBed {
@@ -43,13 +50,15 @@ export interface SoundBed {
   clip: string;
   db: number;
   /**
-   * What it lasts as long as: the skill's zones, the caster's glide, or
-   * something it holds in a fighter's state (held.ts).
+   * What it lasts as long as: the skill's zones, the caster's own move, or
+   * something the skill holds (held.ts).
    */
-  while: "zone" | "glide" | HeldBy;
+  while: "zone" | MovedBy | HeldBy;
   /** Fades in and out over these (s); the fade out ends with the skill. */
   rise: number;
   fall: number;
+  /** As a part's. */
+  yoursOnly?: true;
 }
 
 export interface SkillKit {

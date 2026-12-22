@@ -17,6 +17,7 @@ OUT = os.path.join(HERE, "../../apps/client/src/sounds/skills")
 CHAMPIONS = [
     "voltkit", "pyranda", "mossloth",
     "cindrake", "tidefin", "coilemur", "glacelle",
+    "sunbara", "astrabun", "wombolder", "shadopus",
 ]
 
 if __name__ == "__main__":

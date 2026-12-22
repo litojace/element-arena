@@ -1,6 +1,7 @@
 import {
   CHARACTERS,
   type CharacterId,
+  type Fighter,
   type GameEvent,
   type Snapshot,
 } from "@arena/shared";
@@ -8,10 +9,17 @@ import type { Lane } from "../game-audio/mix-bus";
 import { heardAt, OTHERS_VOLUME, type SoundPriority } from "../battle-sounds";
 import { BedVoices, type BedWanted } from "./bed-voices";
 import { ClipPicker, gainFor } from "./clip-picker";
+import { isHidden } from "./held";
 import type { Clip, SkillKit, SoundPart } from "./kit";
 import { CHAMPION_SOUNDS } from "./kits";
+import { Crowd, OTHERS_TAIL, OwnRings, type Weight } from "./make-room";
 import { SheetLibrary, type SheetFetcher } from "./sheet-library";
-import { SkillTracker, type SkillBed, type SkillCue } from "./skill-tracker";
+import {
+  keyOf,
+  SkillTracker,
+  type SkillBed,
+  type SkillCue,
+} from "./skill-tracker";
 
 /**
  * The champions' recorded skill sounds in a match: what the tracker reads
@@ -36,10 +44,12 @@ export interface ClipCall {
   lane?: Lane;
   /** A basic attack: others' give way before their skills do. */
   basic: boolean;
+  /** Only this much of it (s), then a fade. The whole of it without one. */
+  tail?: { keep: number; fade: number };
 }
-/** A sound under way, to end before its time. */
+/** A sound under way: to end before its time, or to drop to `to` of itself. */
 export interface ClipVoice {
-  fade(seconds: number): void;
+  fade(seconds: number, to?: number): void;
 }
 /** What this needs of the audio manager: its effects bus and voices. */
 export interface SkillOutput {
@@ -53,7 +63,13 @@ export interface SkillOutput {
  * playing keeps its place (else two as far away would take turns, each
  * chopped up), and a free place goes to the nearest.
  */
-export const MAX_BEDS = 4;
+export const MAX_BEDS = 3;
+/**
+ * Others' beds while you only watch (knocked out, or a spectator): 5 dB
+ * lower. None of your own sounds stand out of them then, so at full level
+ * they run together into one carpet over the others' hits.
+ */
+export const WATCHING_BEDS = 10 ** (-5 / 20);
 /** A press waits this long for the server's cast before it is forgotten. */
 const PRESS_WAITS = 2.5;
 /** A refused cast's sound, or a wind-up broken off, is gone in this long. */
@@ -68,6 +84,16 @@ const HOME = new Map<string, CharacterId>(
   ),
 );
 const BASICS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
+const ULTIMATES = new Set(
+  Object.values(CHARACTERS).map((c) => c.skills.at(-1)!.id),
+);
+/** What a part of a skill is worth when there isn't room for everything. */
+const weightOf = (ability: string, part: string): Weight => {
+  if (part === "windUp") return "warning";
+  if (BASICS.has(ability) || (part !== "cast" && part !== "end"))
+    return "small";
+  return ULTIMATES.has(ability) ? "warning" : "skill";
+};
 /** An ability's sound parts, if its champion has recorded ones. */
 export const kitOf = (ability: string): SkillKit | undefined =>
   CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
@@ -86,6 +112,10 @@ export class SkillAudio {
   /** Wind-ups under way, by who is winding up. */
   private windUps = new Map<string, ClipVoice>();
   private picker = new ClipPicker();
+  /** Your chain under way (Mochi Pound), as the last snapshot had it. */
+  private chain?: Fighter["pound"];
+  private crowd = new Crowd();
+  private rings = new OwnRings();
 
   constructor(
     private out: SkillOutput,
@@ -120,10 +150,17 @@ export class SkillAudio {
       volume: 1,
       pan: 0,
       priority: 2,
-      nth: 0,
+      nth: this.strikeOf(ability),
     });
     this.presses.set(pressKey(name, ability), { at: this.now(), voice });
     return true;
+  }
+  /** Which strike of its chain your press of this ability is (0 first). */
+  private strikeOf(ability: string) {
+    const skills = CHARACTERS[HOME.get(ability)!].skills;
+    return this.chain && skills[this.chain.skill]?.id === ability
+      ? this.chain.step
+      : 0;
   }
   /**
    * The server never took your press of this ability: its sound ends early.
@@ -141,9 +178,15 @@ export class SkillAudio {
     const { cues, beds, brokenOff } = this.tracker.observe(next);
     for (const owner of brokenOff) this.windUps.get(owner)?.fade(BREAK_FADE);
     const listener = next.players.find((p) => p.id === me);
+    this.chain = listener?.pound;
     const ear = { x: listener?.x, y: listener?.y };
-    for (const cue of cues) this.cue(cue, me, ear);
-    this.hold(beds, next.time, me, ear);
+    // Winding up doesn't show a hidden fighter yet (the cast does).
+    const hidden = new Set(next.players.filter(isHidden).map((p) => p.id));
+    for (const cue of cues)
+      if (cue.part !== "windUp" || cue.owner === me || !hidden.has(cue.owner))
+        this.cue(cue, me, ear);
+    const watching = !listener || listener.hp <= 0 || !!listener.out;
+    this.hold(beds, next.time, me, ear, watching ? WATCHING_BEDS : 1);
   }
   /** Out of the match, or a new audio context: nothing goes on. */
   quiet() {
@@ -151,6 +194,9 @@ export class SkillAudio {
     this.tracker.reset();
     this.presses.clear();
     this.windUps.clear();
+    this.crowd.clear();
+    this.rings.clear();
+    this.chain = undefined;
   }
 
   private now() {
@@ -179,7 +225,7 @@ export class SkillAudio {
       cue.part === "windUp" || cue.part === "cast" || cue.part === "end"
         ? kit[cue.part]
         : kit.shots?.[cue.part];
-    if (!part) return;
+    if (!part || (part.yoursOnly && !mine)) return;
     const { pan, near } = heardAt(cue, ear);
     const voice = this.play(part, cue.part, cue.ability, cue.owner, {
       volume: mine ? 1 : OTHERS_VOLUME * near,
@@ -198,10 +244,16 @@ export class SkillAudio {
   ) {
     const { buffer, clips } = this.sheetOf(ability)!;
     const clip = clips[this.picker.pick(part, `${ability}:${name}`, how.nth)];
-    return this.out.playClip({
+    const mine = how.priority === 2,
+      now = this.now(),
+      room = this.crowd.join(now, weightOf(ability, name));
+    if (mine) this.rings.yieldTo(ability, now);
+    const ctx = this.out.effects()?.ctx;
+    if (ctx) this.beds.dip(ctx, keyOf(owner, ability));
+    const voice = this.out.playClip({
       buffer,
       span: { at: clip.at, length: clip.length },
-      gain: gainFor(part.db, clip) * how.volume,
+      gain: gainFor(part.db, clip) * how.volume * (mine ? 1 : room),
       rate: 1 + (Math.random() * 2 - 1) * VARY,
       pan: how.pan,
       key: `skill:${owner}:${ability}:${name}`,
@@ -209,7 +261,13 @@ export class SkillAudio {
       priority: how.priority,
       lane: "skills",
       basic: BASICS.has(ability),
+      // (A wind-up lasts as long as what it warns of.)
+      tail: mine || name === "windUp" ? undefined : OTHERS_TAIL,
     });
+    // An ultimate rings out, whatever comes after it.
+    if (mine && voice && !ULTIMATES.has(ability))
+      this.rings.add(ability, now, voice);
+    return voice;
   }
   private sheetOf(ability: string) {
     const champion = HOME.get(ability);
@@ -224,15 +282,19 @@ export class SkillAudio {
     time: number,
     me: string | null | undefined,
     ear: { x?: number; y?: number },
+    /** On others' beds, over their usual place under yours. */
+    others: number,
   ) {
     const effects = this.out.effects();
     if (!effects) return;
     const playing = this.beds.playing;
     const heard = beds
       .filter((bed) => this.plays(bed.ability))
-      .map((bed) => ({
+      .map((bed) => ({ bed, mine: bed.owner === me }))
+      .filter((h) => h.mine || !kitOf(h.bed.ability)!.bed!.yoursOnly)
+      .map(({ bed, mine }) => ({
         bed,
-        mine: bed.owner === me,
+        mine,
         playing: playing.includes(bed.key),
         ...heardAt(bed, ear),
       }))
@@ -252,7 +314,8 @@ export class SkillAudio {
         buffer,
         from: clip.at,
         to: clip.at + clip.length,
-        gain: gainFor(part.db, clip) * (mine ? 1 : OTHERS_VOLUME * near),
+        gain:
+          gainFor(part.db, clip) * (mine ? 1 : OTHERS_VOLUME * near * others),
         pan: mine ? pan * 0.5 : pan,
         left: bed.until - time,
         rise: part.rise,

@@ -709,7 +709,7 @@ export class AudioManager {
   private startClip(
     ctx: AudioContext,
     bus: AudioNode,
-    clip: Pick<ClipCall, "buffer" | "span" | "gain" | "rate" | "pan">,
+    clip: Pick<ClipCall, "buffer" | "span" | "gain" | "rate" | "pan" | "tail">,
   ): ClipVoice {
     const source = ctx.createBufferSource(),
       level = ctx.createGain(),
@@ -731,11 +731,19 @@ export class AudioManager {
     const soon = ctx.currentTime + 0.005;
     if (clip.span) source.start(soon, clip.span.at, clip.span.length);
     else source.start(soon);
+    if (clip.tail) {
+      const gone = soon + clip.tail.keep + clip.tail.fade;
+      level.gain.setValueAtTime(clip.gain, soon + clip.tail.keep);
+      level.gain.linearRampToValueAtTime(0, gone);
+      source.stop(gone);
+    }
+    let gain = clip.gain;
     return {
-      fade: (seconds) => {
+      fade: (seconds, to = 0) => {
         const t = ctx.currentTime;
-        level.gain.setValueAtTime(clip.gain, t);
-        level.gain.linearRampToValueAtTime(0, t + seconds);
+        level.gain.setValueAtTime(gain, t);
+        gain = clip.gain * to;
+        level.gain.linearRampToValueAtTime(gain, t + seconds);
       },
     };
   }

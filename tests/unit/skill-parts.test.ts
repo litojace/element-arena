@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS, type CharacterId, type Snapshot } from "@arena/shared";
+import {
+  CHARACTERS,
+  type Ability,
+  type CharacterId,
+  type Snapshot,
+} from "@arena/shared";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
 import { kitOf } from "../../apps/client/src/skill-audio/skill-audio";
 import {
@@ -28,12 +33,25 @@ const PRESSES: Press[] = ["basic", 0, 1, 2, 3];
 const CHAMPIONS = Object.keys(CHAMPION_SOUNDS) as CharacterId[];
 
 /** What a bed can last as long as (skill-timing.ts's names). */
-const LASTS = ["zone", "storm", "airborne", "breath", "link", "decoy", "clamp"];
-/** Shorter than this (s: Magma Leap's hop), the cast's own sound covers it. */
+const LASTS = [
+  ...["zone", "storm", "airborne", "breath", "link", "decoy", "clamp"],
+  ...["hold", "brace", "stealth"],
+];
+/** A rush lasts as long as its dash, a boomerang until it is home. */
+const lasts = (a: Ability, what: string) =>
+  LASTS.includes(what) ||
+  (what === "dash" && a.kind === "rush") ||
+  (what === "shot" && !!a.boomerang);
+/** What ends with its caster, whatever the simulation still keeps of it. */
+const ENDS_WITH_CASTER = ["storm", "brace", "stealth"];
+/**
+ * Shorter than this (s: Magma Leap's hop), the cast's own sound covers it. A
+ * rush never is: it stops short on whoever it meets.
+ */
 const BRIEF = 0.4;
-/** A link and a clamp need somebody to hold on to. */
-const sceneOf = (a: { tether?: unknown; kind: string }): Scene =>
-  a.tether || a.kind === "clamp" ? "hits" : "alone";
+/** A link, a clamp and a grab need somebody to hold on to. */
+const sceneOf = (a: Ability): Scene =>
+  a.tether || a.kind === "clamp" || a.kind === "throw" ? "hits" : "alone";
 
 /** Run a skill and note each cue, and the bed as it comes and goes. */
 function heard(
@@ -101,8 +119,19 @@ for (const id of CHAMPIONS)
       const kit = sounds.skills[ability.id];
       it(`${ability.name}: every part when it happens, as often as it does`, () => {
         const { run, cues, beds } = heard(id, press, sceneOf(ability));
-        const cast = run.events.find((e) => e.kind === "cast")!.at;
-        near(times(cues, "cast"), [cast], START);
+        const casts = run.events
+          .filter((e) => e.kind === "cast")
+          .map((e) => e.at);
+        const [cast] = casts;
+        near(times(cues, "cast"), casts, START);
+        // A chain's strikes each have their own sound, in order.
+        expect(kit.cast.pick === "nth").toBe(!!ability.strikes);
+        if (ability.strikes) {
+          expect(kit.cast.clips).toHaveLength(ability.strikes.length);
+          expect(
+            cues.filter((c) => c.part === "cast").map((c) => c.nth),
+          ).toEqual(ability.strikes.map((_, i) => i));
+        }
         // A wind-up has its own sound, from the press.
         expect(!!kit.windUp).toBe(cast > 0);
         near(times(cues, "windUp"), cast > 0 ? [0] : [], START);
@@ -118,10 +147,12 @@ for (const id of CHAMPIONS)
         }
 
         // What lasts is held to its end; a trap waits in silence.
-        const lasting = run.spans.filter((s) => LASTS.includes(s.what));
+        const lasting = run.spans.filter((s) => lasts(ability, s.what));
         const end = Math.max(0, ...lasting.map((s) => s.to));
         const holds =
-          !ability.seed && pulses.length !== 1 && end > cast + BRIEF;
+          !ability.seed &&
+          pulses.length !== 1 &&
+          (end > cast + BRIEF || ability.kind === "rush");
         const blasts = kit.shots?.tick?.pick === "nth" && !kit.bed;
         expect(!!kit.bed).toBe(holds && !blasts);
         if (kit.bed) {
@@ -164,6 +195,17 @@ for (const id of CHAMPIONS)
           near(times(cues, "burst"), bursts, START);
         });
 
+      if (kit.shots?.land)
+        it.each(["alone", "hits"] as const)(
+          `${ability.name}: a sound where it lands (%s)`,
+          (scene) => {
+            const { run, cues } = heard(id, press, scene);
+            const lands = run.events.filter((e) => e.kind === "impact");
+            expect(lands).toHaveLength(1);
+            near(times(cues, "land"), [lands[0].at], START);
+          },
+        );
+
       if (kit.bed)
         it(`${ability.name}: cut short, its bed goes at once and quietly`, () => {
           const scene = sceneOf(ability);
@@ -177,15 +219,15 @@ for (const id of CHAMPIONS)
           expect(times(roundEnd.cues, "end")).toEqual([]);
           // Knocked out: it lasts as long as the simulation keeps it.
           const { run, beds, cues } = heard(id, press, scene, "death");
-          const pieces = run.spans.filter((s) =>
-            LASTS.filter((what) => what !== "storm").includes(s.what),
+          const pieces = run.spans.filter(
+            (s) => lasts(ability, s.what) && !ENDS_WITH_CASTER.includes(s.what),
           );
           const over = Math.max(
             Math.min(CUT_AT, bed.to),
             ...pieces.map((s) => s.to),
           );
           near([beds.at(-1)!.to], [over], STOP);
-          if (bed.to > CUT_AT && over <= CUT_AT + TICK)
+          if (bed.to > CUT_AT + TICK && over <= CUT_AT + TICK)
             expect(times(cues, "end")).toEqual([]);
         });
     }
@@ -213,6 +255,41 @@ describe("a skill's parts", () => {
     const { clips } = CHAMPION_SOUNDS.glacelle!.sheet;
     const opens = times(cues, "tick")[0] - times(cues, "cast")[0];
     expect(Math.abs(clips["bloom-open"].length - opens)).toBeLessThan(0.05);
+  });
+  it.each(["Burrow Rush", "Landslide"])(
+    "%s: stops rolling on whoever it meets, with a bump",
+    (name) => {
+      const press = CHARACTERS.wombolder.skills.findIndex(
+        (a) => a.name === name,
+      ) as Press;
+      const alone = heard("wombolder", press, "alone"),
+        hits = heard("wombolder", press, "hits");
+      expect(times(alone.cues, "burst")).toEqual([]);
+      const [bump] = times(hits.cues, "burst");
+      expect(hits.beds[0].to).toBeLessThan(alone.beds[0].to - 0.05);
+      near([hits.beds[0].to], [bump], START);
+    },
+  );
+  it("Bush Boomerang whooshes as it turns and is caught as it comes home", () => {
+    const { run, cues, beds } = heard("wombolder", 1, "alone");
+    // The simulation marks the turn with an impact.
+    const turn = run.events.find((e) => e.kind === "impact")!.at;
+    near(times(cues, "turn"), [turn], START);
+    near(times(cues, "end"), [beds[0].to], START);
+    // Its thrower down, nobody is there to catch it.
+    const lost = heard("wombolder", 1, "alone", "death");
+    expect(times(lost.cues, "end")).toEqual([]);
+  });
+  it("Full Moon and Kraken Grasp gather until they strike", () => {
+    for (const [id, clip] of [
+      ["astrabun", "moon-wind"],
+      ["shadopus", "kraken-coil"],
+    ] as const) {
+      const { cues } = heard(id, 3, "hits");
+      const gathers = times(cues, "cast")[0] - times(cues, "windUp")[0];
+      const { length } = CHAMPION_SOUNDS[id]!.sheet.clips[clip];
+      expect(Math.abs(length - gathers)).toBeLessThan(0.05);
+    }
   });
   it("Lazy Swap with nobody in reach only reaches", () => {
     const alone = heard("mossloth", 2, "alone"),
