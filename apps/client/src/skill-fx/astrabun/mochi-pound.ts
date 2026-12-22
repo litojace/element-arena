@@ -1,8 +1,9 @@
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
+import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
-import { ease, hash } from "../../fx-kits";
+import { ease, hash, type G } from "../../fx-kits";
 import type { MoveFx } from "../move";
 import { FEET, flour, flouredFan, lump, stretch } from "./dough";
 import { BARREL, mallet } from "./mallet";
@@ -16,6 +17,10 @@ import { BARREL, mallet } from "./mallet";
 const LANDS = 0.07,
   LIFTS = 0.17,
   LASTS = 0.62;
+/** How far above the dough the mallet starts its fall (px). */
+const RAISED = 78;
+/** The streaks' dark edge. */
+const STREAK = 0x4a2f55;
 /** The dough's half width at each pound (px). */
 const DOUGH = [23, 30, 39];
 
@@ -38,6 +43,35 @@ function nextPound(scene: Phaser.Scene, who: string, a: Ability, now: number) {
     step = goesOn ? was.step + 1 : 1;
   chains.set(scene, all.set(who, { step, at: now }));
   return step;
+}
+
+/** Three streaks where the barrel fell, from `top`, thicker nearer to it. */
+function fallen(
+  g: G,
+  x: number,
+  top: number,
+  bottom: number,
+  color: number,
+  alpha: number,
+) {
+  if (alpha <= 0.02 || bottom - top < 6) return;
+  [-0.62, 0, 0.62].forEach((side, i) => {
+    const at = x + side * BARREL.wide,
+      from = top + (i === 1 ? 0 : 14);
+    if (from > bottom) return;
+    for (const [half, tone, strength] of [
+      [4.4, STREAK, 0.7],
+      [2.8, mixColour(color, 0xffffff, 0.72), 1],
+    ])
+      g.fillStyle(tone, strength * alpha).fillPoints(
+        [
+          { x: at, y: from },
+          { x: at + half, y: bottom },
+          { x: at - half, y: bottom },
+        ],
+        true,
+      );
+  });
 }
 
 const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
@@ -72,7 +106,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       high = half * (0.62 - 0.44 * flat),
       wide = half * (1 + 0.3 * flat),
       wood = 1 - smoothstep(0.26, 0.38, t),
-      bottom = foot.y - half * 0.2 - 62 * (1 - down) - 30 * ease(up),
+      bottom = foot.y - half * 0.2 - RAISED * (1 - down) - 30 * ease(up),
       head = { x: foot.x, y: bottom - BARREL.long };
     if (!once.landed && t >= LANDS) {
       once.landed = true;
@@ -111,11 +145,21 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
           wood * (1 - smoothstep(0.75, 1, up)),
         );
       }
+    // The way it came down, a moment longer than the fall: it is a quick one.
+    if (!fx.reduced)
+      fallen(
+        fx.stand(behind),
+        head.x,
+        foot.y - half * 0.2 - RAISED - 2 * BARREL.long,
+        head.y - BARREL.long,
+        color,
+        smoothstep(0, 0.03, t) * (1 - smoothstep(LANDS, LIFTS, t)),
+      );
     mallet(
       fx.stand(behind),
       {
         x: now.x + Math.cos(angle) * 22,
-        y: now.y + Math.sin(angle) * 22 + 4 - 26 * (1 - down) - 10 * up,
+        y: now.y + Math.sin(angle) * 22 + 6 - 12 * (1 - down) - 10 * up,
       },
       head,
       Math.PI / 2,

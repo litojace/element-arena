@@ -39,6 +39,8 @@ const SECONDS = Number(process.env.FILM_SECONDS) || 3.6;
 const LEAD_IN = 0.5;
 /** For a quick look: only every so many frames are kept (clip.py needs all). */
 const EVERY = Number(process.env.EVERY) || 1;
+/** Slow motion: this many pictures of each frame's time. */
+const SLOW = Number(process.env.SLOW) || 1;
 /** A skill cast just before the ultimate (Lumoth's Kindle is 2). */
 const PRIME = process.env.PRIME ? Number(process.env.PRIME) : undefined;
 /** Others beside the first, each wearing the piece: "dx,dy;dx,dy". */
@@ -126,16 +128,20 @@ test(`clip: ${KIND} ${ID} ${MOVE ?? ""} on ${COURT}`, async ({ browser }) => {
       await (SLOT === undefined
         ? startPhase(page, KIND === "entrance" ? "countdown" : "intermission")
         : cast(page, SLOT));
-    await step(page);
-    if (f % EVERY) continue;
-    snaps.push(await page.evaluate(wireSnapshot));
-    places.push(await onPage(page, "me"));
-    await page.screenshot({
-      path: join(frames, `${String(f).padStart(4, "0")}.png`),
-      animations: "allow",
+    await step(page, 1, SLOW, async (part) => {
+      if (f % EVERY) return;
+      snaps.push(await page.evaluate(wireSnapshot));
+      places.push(await onPage(page, "me"));
+      await page.screenshot({
+        path: join(frames, `${String(f * SLOW + part).padStart(4, "0")}.png`),
+        animations: "allow",
+      });
     });
   }
   writeFileSync(join(OUT, "places.json"), JSON.stringify(places));
-  writeFileSync(join(OUT, "round.json"), JSON.stringify({ tick: FPS, snaps }));
+  writeFileSync(
+    join(OUT, "round.json"),
+    JSON.stringify({ tick: FPS * SLOW, snaps }),
+  );
   await page.context().close();
 });

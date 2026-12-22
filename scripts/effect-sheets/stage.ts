@@ -125,11 +125,23 @@ export async function openMatch(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** One frame: the arena's tick, then the game's. */
-export async function step(page: Page, frames = 1) {
+/**
+ * One frame: the arena's tick, then the game's. With `parts`, the game's
+ * time moves on in that many smaller steps, `each` called after every one:
+ * slow motion, for what is over in a frame or two.
+ */
+export async function step(
+  page: Page,
+  frames = 1,
+  parts = 1,
+  each?: (part: number) => Promise<void>,
+) {
   for (let i = 0; i < frames; i++) {
     await page.evaluate(() => (window as any).__tick());
-    await page.clock.runFor(1000 / FPS);
+    for (let part = 0; part < parts; part++) {
+      await page.clock.runFor(1000 / FPS / parts);
+      await each?.(part);
+    }
   }
 }
 
