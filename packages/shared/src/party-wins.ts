@@ -60,7 +60,7 @@ export const tookPart = (
 
 /**
  * What happened to one player's win with their party, so the results can say
- * it plainly (arena_record_party_win decides it):
+ * it plainly (arena_record_party_win decides it), the best first:
  *   paid            their first win with a friend today
  *   already         a win with a friend; today's coins are already theirs
  *   guest           they play as a guest
@@ -95,6 +95,28 @@ export interface PartyWinAward {
   titles: string[];
   items: string[];
 }
+
+/**
+ * A climb's floors add up to one answer: the coins and prizes of all of
+ * them, and the best outcome ("paid" stays when the next floor says
+ * "already").
+ */
+export const addPartyAward = (
+  before: PartyWinAward | undefined,
+  next: PartyWinAward,
+): PartyWinAward =>
+  before
+    ? {
+        outcome:
+          PARTY_WIN_OUTCOMES.indexOf(before.outcome) <
+          PARTY_WIN_OUTCOMES.indexOf(next.outcome)
+            ? before.outcome
+            : next.outcome,
+        coins: before.coins + next.coins,
+        titles: [...before.titles, ...next.titles],
+        items: [...before.items, ...next.items],
+      }
+    : next;
 
 /** A player's progress towards the party rewards (arena_party_progress_of). */
 export interface PartyProgress {

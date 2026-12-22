@@ -317,6 +317,7 @@ export class RaidArena extends Arena {
     r.result = null;
     r.resultId = undefined;
     r.rewardStatus = undefined;
+    r.partyWin = undefined;
     r.elapsed = 0;
     r.partySize = this.partyRule?.people ?? this.players.length;
     r.day = pacificDate();

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { tookPart } from "../../packages/shared/src/party-wins";
+import { addPartyAward, tookPart } from "../../packages/shared/src/party-wins";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { SpireArena } from "../../apps/server/src/spire";
-import { raidersWhoTookPart } from "../../apps/server/src/party-wins";
+import {
+  raidersWhoTookPart,
+  savePartyWin,
+} from "../../apps/server/src/party-wins";
 import type { RaidArena } from "../../apps/server/src/raid";
 
 /** Two raiders in a live fight: the countdown is over and the boss is out. */
@@ -114,5 +117,51 @@ describe("who took part in a Spire floor", () => {
     expect(raidersWhoTookPart(a)).toEqual(["p1"]);
     (a as unknown as { setupFloor(n: number): void }).setupFloor(2);
     expect(own(a, "p1").damage).toBe(0);
+  });
+});
+
+describe("saving a climb's floors", () => {
+  it("adds them up: the first floor's coins stay when the next says already", async () => {
+    const a = fight(new SpireArena("SPARTY"));
+    const answers = [
+      { outcome: "paid", coins: 60, titles: ["Better Together"], items: [] },
+      { outcome: "already", coins: 0, titles: [], items: ["besties-frame"] },
+    ] as const;
+    for (const [i, award] of answers.entries())
+      await savePartyWin(
+        a,
+        { kind: "spire", runId: "run", floor: i + 1 },
+        {
+          accountOf: (id) => `account-${id}`,
+          record: async (r) =>
+            r.players.map(({ accountId }) => ({
+              accountId,
+              ...award,
+              titles: [...award.titles],
+              items: [...award.items],
+            })),
+          saved: () => {},
+          failed: (_win, error) => {
+            throw error;
+          },
+        },
+      );
+    expect(a.raid.partyWin!.p1).toEqual({
+      outcome: "paid",
+      coins: 60,
+      titles: ["Better Together"],
+      items: ["besties-frame"],
+    });
+    a.start();
+    expect(a.raid.partyWin).toBeUndefined();
+  });
+  it("takes the better outcome whichever floor it came from", () => {
+    const none = { coins: 0, titles: [], items: [] };
+    expect(
+      addPartyAward(
+        { outcome: "friend-sat-out", ...none },
+        { ...none, outcome: "paid", coins: 60 },
+      ).outcome,
+    ).toBe("paid");
   });
 });
