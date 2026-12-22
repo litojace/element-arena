@@ -1,7 +1,7 @@
 /**
  * What a story Keeper's phase shows in its raid room (docs/story/
  * 03-chapter-1.md on claude/story-design, "T8"; the server's
- * `raid.story`, apps/server/src/raid-story-cragmuff.ts): the boss holds,
+ * `raid.story`, apps/server/src/story/keepers/cragmuff.ts): the boss holds,
  * a Shared Meteor forms on it, and the beat waits for the player to walk
  * in. Read live from the snapshot, never stored.
  *

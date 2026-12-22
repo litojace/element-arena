@@ -12,9 +12,9 @@
  * it would be partway, only its light ramping in and out).
  */
 import type { Snapshot } from "@arena/shared";
-import type { Fx } from "../fx-engine";
-import { cloud } from "../grumble-attack-fx";
-import { keeperCircle, keeperHolding } from "./keeper-phase";
+import type { Fx } from "../../fx-engine";
+import { cloud } from "../../grumble-attack-fx";
+import { keeperCircle, keeperHolding } from "../keeper-phase";
 
 /** The dust's numbers. */
 export const KEEPER_DUST = {

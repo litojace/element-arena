@@ -1,5 +1,5 @@
 // A story Keeper's phase on screen (story/keeper-phase.ts, story-lines.ts,
-// keeper-dust-fx.ts; docs/story/03-chapter-1.md on claude/story-design,
+// keepers/cragmuff-dust-fx.ts; docs/story/03-chapter-1.md on claude/story-design,
 // "T8"): the boss bar reads Holding, the circle lights the boss's own pip,
 // the green arrow points at the circle after two goes without you, the
 // phase's lines are in your language, and the dust fades, never pops.
@@ -14,7 +14,7 @@ import {
   sharePipsLit,
 } from "../../apps/client/src/story/keeper-phase";
 import { storyLine } from "../../apps/client/src/story/story-lines";
-import { dustFade } from "../../apps/client/src/story/keeper-dust-fx";
+import { dustFade } from "../../apps/client/src/story/keepers/cragmuff-dust-fx";
 import { setLocale } from "../../apps/client/src/i18n";
 import {
   STORY_LINES,

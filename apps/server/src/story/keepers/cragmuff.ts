@@ -22,17 +22,17 @@ import {
   normalize,
   type Fighter,
   type Input,
-} from "../../../packages/shared/src/index.js";
-import { GRUMBLECRAG } from "../../../packages/shared/src/raid.js";
-import { STORY_LINES } from "../../../packages/shared/src/story/lines.js";
-import { clearWalk, route, type Point } from "./court-route.js";
-import { raidChargeKind } from "./raid-ai.js";
+} from "../../../../../packages/shared/src/index.js";
+import { GRUMBLECRAG } from "../../../../../packages/shared/src/raid.js";
+import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
+import { clearWalk, route, type Point } from "../../court-route.js";
+import { raidChargeKind } from "../../raid-ai.js";
 import type {
   RaidStoryContext,
   RaidStoryCues,
   RaidStoryHint,
   RaidStoryPhase,
-} from "./raid-story.js";
+} from "../../raid-story.js";
 
 /** The phase's numbers, from the design (03-chapter-1.md, "T8"). */
 export const HOLD_THE_MOUNTAIN = {

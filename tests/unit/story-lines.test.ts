@@ -41,7 +41,7 @@ describe("the story's lines", () => {
 
   it("are the words the server sends (no line written out by hand)", () => {
     const server = readFileSync(
-      join(__dirname, "../../apps/server/src/raid-story-cragmuff.ts"),
+      join(__dirname, "../../apps/server/src/story/keepers/cragmuff.ts"),
       "utf8",
     );
     // Every message the phase and the allies send comes from STORY_LINES.

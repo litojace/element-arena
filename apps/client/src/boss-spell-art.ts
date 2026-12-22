@@ -1,6 +1,6 @@
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
-import { drawKeeperDust } from "./story/keeper-dust-fx";
+import { drawKeeperDust } from "./story/keepers/cragmuff-dust-fx";
 import { drawLumiwickAttacks } from "./lumiwick-attack-fx";
 import { drawTidelotlAttacks } from "./tidelotl-attack-fx";
 import {

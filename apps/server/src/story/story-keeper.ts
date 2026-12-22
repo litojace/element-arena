@@ -22,7 +22,7 @@ import {
   cragmuffAllies,
   cragmuffCues,
   holdTheMountain,
-} from "../raid-story-cragmuff.js";
+} from "./keepers/cragmuff.js";
 import type {
   RaidStoryCues,
   RaidStoryHint,
