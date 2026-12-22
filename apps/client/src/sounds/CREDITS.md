@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapter 2, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapters 2 and 4, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -41,6 +41,22 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 2 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-great-snore.m4a` | Snoozaku's enormous snore (chapter 4) | `Actions/Snorf.wav`, 0.08–0.95 s, run at 0.55, then `Actions/Sleep Snorf.wav`, 1.35–2.1 s, at 0.6 (both from `actions.7z`) | pauliuw | <https://opengameart.org/content/action-sounds> | CC0 |
+| `story-yawn.m4a` | Snoozaku waking | `sound/as_d_yawn.wav` (from `sound.zip`), 0.05–2.5 s, 3 semitones up | Roars Games | <https://opengameart.org/content/nhfea-sound> | CC0 |
+| `story-smack.m4a` | A pleased smack of the lips | `eat_03.ogg` (from `80-CC0-creature-SFX_0.zip`), twice | rubberduck | <https://opengameart.org/content/80-cc0-creature-sfx> | CC0 |
+| `story-chew.m4a` | Soft chewing | `eat_02.ogg` and `eat_04.ogg` (from `80-CC0-creature-SFX_0.zip`), without their highs | rubberduck | <https://opengameart.org/content/80-cc0-creature-sfx> | CC0 |
+| `story-boing.m4a` | Astrabun landing on you | `boing.flac`, 0–1.3 s, with `wood_hit_09.ogg` (from `100-CC0-wood-metal-SFX.zip`) under it | Aeva (spring); rubberduck (thump) | <https://opengameart.org/content/boing>, <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
+| `story-hop.m4a` | Astrabun hopping off | `swishes/swish-7.wav` (from `swishes.zip`), twice, the second 1.6 times as fast | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
+| `story-giggle.m4a` | Astrabun laughing | `laugh.ogg`, 0.15–1.6 s | fvcalderan | <https://opengameart.org/content/tiny-creatures-sounds> | CC0 |
+| `story-bleat.m4a` | A sleepy sheep cloud | `sheep_baa.flac`, run at 0.85 | AntumDeluge, from a recording by mikewest | <https://opengameart.org/content/sheep-baa> | CC0 |
+| `story-pound.m4a` | The mallet in the mortar | `wood_hit_07.ogg` (from `100-CC0-wood-metal-SFX.zip`), run at 0.85 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
+| `story-hand-bell.m4a` | Dew's hand bell | `bell_ding3.wav`, run 2.6 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
+| `story-bump.m4a` | The airship bumping the balcony | `wood_hit_04.ogg` (from `100-CC0-wood-metal-SFX.zip`), run at 0.6 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
+| `story-sniff.m4a` | Wombolder sniffing | `nose.ogg` (from `80-CC0-creature-SFX_0.zip`), three times, 1.15 to 1.4 times as fast | rubberduck | <https://opengameart.org/content/80-cc0-creature-sfx> | CC0 |
+| `story-cup.m4a` | A cup of tea, set down | `cup_on_table_01.ogg` | TinyWorlds | <https://opengameart.org/content/cutlery-sounds> | CC0 |
+| `story-muffled.m4a` | Voices, too muffled to be words | `crowd_shouting.ogg`, 1–3.2 s, 3 semitones down, only what is under about 400 Hz | StarNinjas | <https://opengameart.org/content/crowd-shoutingspeaking-ambience> | CC0 |
+| `story-gasp.m4a` | A breath, drawn in and held | `breath_02.ogg` (from `80-CC0-creature-sfx-2.zip`), 0–0.3 s | rubberduck | <https://opengameart.org/content/80-cc0-creture-sfx-2> | CC0 |
+| `story-fountain.m4a` | The Plaza's fountain (chapters 4, 5, 7 and the finale) | `sfx100v2_loop_water_02.ogg` (from `sfx_100_v2.zip`), 2.3–5 s | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
 
 ## How they were made
 
@@ -57,6 +73,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2) and `cut-shared-notes.py` (the notes every chapter tunes); the last two share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2), `cut-heights-sounds.py` (chapter 4) and `cut-shared-notes.py` (the notes every chapter tunes); all but the first share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.
