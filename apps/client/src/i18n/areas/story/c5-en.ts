@@ -95,4 +95,12 @@ export const storyC5 = {
   "story.ch5.night.walkedIn": "It walked in from the edge of town.",
   "story.ch5.night.yourFace": "…It had your face.",
   "story.ch5.night.leavesOne": "Every tussle leaves one. We've had a lot.",
+  // Its Keeper: the boss bar in the phase, and the lines the server sends.
+  "story.keeper.shining": "{title} · SHINING",
+  "story.line.c5Sharing": "Lumoth: Sharing is caring!",
+  "story.line.c5LanesCut": "Halcyra: Lanes? Cut. You're welcome.",
+  "story.line.c5WontDim": "It won't dim. Carry its light to the glass.",
+  "story.line.c5NotLooking": "Lumoth: Not looking. Not looking. Holding.",
+  "story.line.c5Again": "Halcyra: Missed. Aim, breathe, again.",
+  "story.line.c5Dims": "Prismell dims.",
 };

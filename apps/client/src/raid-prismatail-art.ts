@@ -13,6 +13,7 @@ import { RaidBossMotion, type RaidBossCue } from "./raid-boss-motion";
 import { paintAtriumRig } from "./raid-prismatail-atrium-rig";
 import { drawAscendantPrismellWarning } from "./ascendant-prismell-art";
 import type { LayerAt } from "./raid-layers";
+import { storyShine } from "./story/keepers/prismell";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 /**
@@ -195,6 +196,24 @@ const steps = new WeakMap<
   G,
   { x: number; y: number; time: number; walk: number }
 >();
+/** Its story phase: how far it is curled up, and its light, each eased (0-1). */
+const curls = new WeakMap<G, { clock: number; curl: number; light: number }>();
+function curlOf(g: G, state: Snapshot, clock: number) {
+  const shine = storyShine(state.raid!);
+  if (!shine) {
+    curls.delete(g);
+    return {};
+  }
+  const last = curls.get(g) ?? { clock, curl: 0, light: 1 };
+  const step = Math.min(0.1, Math.max(0, clock - last.clock)) / 0.8;
+  const now = {
+    clock,
+    curl: Math.min(1, last.curl + step),
+    light: shine === "dimmed" ? Math.max(0, last.light - step) : 1,
+  };
+  curls.set(g, now);
+  return { curl: now.curl, light: now.light };
+}
 /**
  * Prismell (the "prismatail" raid): the prism-shelled snail (boss-prismell.ts)
  * posed from the battle's own state. The attack being wound up (its warning)
@@ -260,6 +279,7 @@ export function drawPrismatail(
     walk: pose.dead || exposed || stagger ? 0 : walk,
     prismHot: wind?.kind === "fan-display" ? (wind.prismIndex ?? 0) : undefined,
     scramble: !!r.mirrors?.some((m) => (m.scrambleAt ?? 0) > state.time),
+    ...curlOf(g, state, clock),
   });
   if (at) {
     // where the shell and its heart are, for the attack effects (prismell-attack-fx.ts)

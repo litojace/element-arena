@@ -75,5 +75,13 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.yourFace": "…Nó mang mặt bạn đó.",
   "story.ch5.night.leavesOne":
     "Vờn trận nào cũng để lại một con. Tụi mình vờn nhiều lắm rồi.",
+  "story.keeper.shining": "{title} · ĐANG CHÓI",
+  "story.line.c5Sharing": "Lumoth: Chia sẻ là yêu thương!",
+  "story.line.c5LanesCut": "Halcyra: Làn? Cắt rồi. Khỏi cảm ơn.",
+  "story.line.c5WontDim":
+    "Nó không chịu dịu. Mang ánh sáng của nó tới tấm kính.",
+  "story.line.c5NotLooking": "Lumoth: Không nhìn. Không nhìn. Giữ đây.",
+  "story.line.c5Again": "Halcyra: Trượt rồi. Ngắm, hít thở, lại nào.",
+  "story.line.c5Dims": "Prismell dịu lại.",
 };
 export default lines;

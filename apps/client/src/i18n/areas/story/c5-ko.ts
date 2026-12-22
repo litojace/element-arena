@@ -74,5 +74,12 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.yourFace": "…그쪽이랑 얼굴이 똑같았어요.",
   "story.ch5.night.leavesOne":
     "한판 할 때마다 하나씩 남아요. 우린 많이 했고요.",
+  "story.keeper.shining": "{title} · 빛나는 중",
+  "story.line.c5Sharing": "Lumoth: 나누면 사랑이지!",
+  "story.line.c5LanesCut": "Halcyra: 빛줄기? 잘랐어. 고맙단 말은 됐어.",
+  "story.line.c5WontDim": "빛이 약해지지 않아. 그 빛을 유리창까지 옮겨 줘.",
+  "story.line.c5NotLooking": "Lumoth: 안 본다. 안 본다. 버틴다.",
+  "story.line.c5Again": "Halcyra: 빗나갔네. 조준하고, 숨 쉬고, 다시.",
+  "story.line.c5Dims": "Prismell의 빛이 잦아든다.",
 };
 export default lines;
