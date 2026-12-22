@@ -28,12 +28,18 @@ const STEP = 32;
 /** The part of the 2000 x 2500 window kept: the fighter, its circle and
  * what rises above it, clear of the Lobby bar at the top (CSS pixels). */
 const CLIP = { x: 400, y: 200, width: 1200, height: 1500 };
-/** The skins on the Reel: [skin, its fighter], as on post 8. */
-export const SKINS: [skin: string, champion: string][] = [
-  ["pyranda-harvest-moon", "pyranda"],
-  ["tidefin-moontide", "tidefin"],
-  ["cindrake-sunforged", "cindrake"],
-];
+/** The skins on the Reel: [skin, its fighter], as on post 8. REEL_SKINS
+ * ("skin:fighter,skin:fighter") records another set for another Reel
+ * (make-reel.py's REEL presets). */
+export const SKINS: [skin: string, champion: string][] = process.env.REEL_SKINS
+  ? process.env.REEL_SKINS.split(",").map(
+      (pair) => pair.split(":") as [string, string],
+    )
+  : [
+      ["pyranda-harvest-moon", "pyranda"],
+      ["tidefin-moontide", "tidefin"],
+      ["cindrake-sunforged", "cindrake"],
+    ];
 /** What the stage plays, and how long each is recorded (ms). */
 const PLAYS: [play: string | null, ms: number][] = [
   [null, 1800],

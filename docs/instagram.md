@@ -169,6 +169,35 @@ account, free; category Video Game). Business, not Creator: only a Business
 account can publish Stories through the API (below). It also unlocks
 insights and scheduling.
 
+## Reels first (owner, 21 Dec)
+
+Reels reach far more people than pictures: on 21 Dec the four Reels had
+133–175 views each (reach 112–159), the 18 picture and carousel posts
+5–48 (reach 3–20), from each post's insights. So the plan from 28 Dec is
+Reels, about three a week, with stills used only as Stories (owner: "Ok").
+Earlier picture posts are remade as Reels one at a time, most useful first
+(how to play, the roster, raids, the Spire, the Plaza, friends). An old
+picture is archived by the owner, by hand, only when its Reel is approved
+and scheduled: tell the owner which post to archive and when (as the
+reposts did, `replacedBy`).
+
+**Champion Reels show each skill, one at a time** (owner, 21 Dec: "showcase
+từng skill 1 của tướng, cho bot thông minh dùng skill 1 cách chính xác
+nhất"): the basic attack, the three skills and the ultimate in turn, each
+cast by the Expert bot as a player should use it, in a real fight
+(`scripts/pvp-video`), with the skill's name and what it does from the
+game's own text (`packages/shared/src/characters.ts`).
+
+**Slow pacing** (owner, 21 Dec: "Nhịp độ reel m làm từ từ thôi chứ đừng cắt
+cảnh nhanh quá"): hold each shot long enough to follow, about 4–6 seconds
+a skill (its name on screen first, then the cast and what it does to the
+target), no flash cuts. Look at the Reel at full speed before sending it.
+
+**Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
+(make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
+(skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
+ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
+
 ## The posts
 
 Their captions are in `scripts/instagram/plan.json`, which is what goes out
