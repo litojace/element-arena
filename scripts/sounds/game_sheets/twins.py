@@ -2,10 +2,11 @@
 
 Their warnings have the shapes every boss's share (warning_shapes.py). What
 is Fizz's sits a fifth over what is Crackle's."""
-from skill_sheet import Sheet, bell, noise, tone
+from skill_sheet import bell, noise, tone
 from skill_sheets.recordings import BANGS, SPARKS, SWISHES
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
+from .boss_sheet import BossSheet
 from .recordings import BOOM, SHORTS
 from .warning_shapes import double, falling, grow, pulses, snap_up, trembling
 
@@ -35,7 +36,7 @@ def warnings(sheet, static):
     # Lane: a wire between them, buzzing in quicker and quicker strokes.
     n = 1.15
     stroke = lambda k: tone(190 + 150 * k, 210 + 170 * k, 0.075, 0.006, 0.07, "square")
-    sheet.once("beam-warn", mix(
+    sheet.warning("beam", mix(
         (pulses(stroke, n, 0.2, 0.06), 0, 0.5), (pulses(lambda k: static.tick(1 + 0.5 * k), n, 0.2, 0.06), 0, 0.4),
         (grow(tone(230, 480, n, 0.03, 1e6, "reed"), 0.3), 0, 0.1),
     ))
@@ -48,20 +49,20 @@ def warnings(sheet, static):
             (fade(tone(hz * 0.8, hz * 1.7, long, 0.02, 1e6, "reed", (31, 0.05)), 0.01, 0.04), at, 0.45 + 0.13 * i),
             (fade(noise(600, 1800, long, 0.03, 1e6, to=1.6), 0.02, 0.04), at, 0.16 + 0.04 * i),
         ]
-    sheet.once("rush-warn", mix(*revs))
+    sheet.warning("rush", mix(*revs))
     # Circle, from above: tsk-tsk, and it sings louder over your head.
     n = 1.3
     knock = mix((static.tick(0.8, 520), 0, 1.0), (tone(520, 330, 0.08, 0.002, 0.07, "soft"), 0, 0.7))
-    sheet.once("chain-warn", mix(
+    sheet.warning("chain", mix(
         (double(knock), 0, 0.9), (falling(n - 0.36, 1900, 760, (22, 0.03)), 0.36, 0.26),
         (pulses(lambda k: static.tick(1.3), n - 0.42, 0.2, 0.09, 0.3), 0.42, 0.3),
     ))
     # Circle, from below: tsk-tsk, and the floor hums and shakes.
     n = 1.2
     hum = trembling(tone(240, 300, n - 0.34, 0.03, 1e6, "square") * 0.5 + noise(500, 1600, n - 0.34, 0.03, 1e6) * 0.35, 13)
-    sheet.once("field-warn", mix((double(speed(knock, 0.75)), 0, 0.9), (grow(hum, 0.45), 0.34, 0.5)))
+    sheet.warning("field", mix((double(speed(knock, 0.75)), 0, 0.9), (grow(hum, 0.45), 0.34, 0.5)))
     # Jump: the air charges up and snaps.
-    sheet.once("clap-warn", mix(
+    sheet.warning("clap", mix(
         (snap_up(n, 220, 520, 700, (1, 0, 0.33, 0, 0.15)), 0, 0.42), (grow(noise(900, 2600, n, 0.05, 1e6, to=1.7), 0.15), 0, 0.22),
     ))
 
@@ -124,7 +125,7 @@ def voices(sheet, static):
 
 
 def make(cut):
-    sheet, static = Sheet("twins"), Static(cut)
+    sheet, static = BossSheet("twins"), Static(cut)
     warnings(sheet, static)
     blows(sheet, static)
     marks(sheet, static)

@@ -2,10 +2,11 @@
 
 Its warnings have the shapes every boss's share (warning_shapes.py). Its
 dream climbs one scale, a note a right step, so a wrong one sounds sour."""
-from skill_sheet import Sheet, bell, noise, tone
+from skill_sheet import bell, noise, tone
 from skill_sheets.recordings import CREATURES, POPS
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
+from .boss_sheet import BossSheet
 from .recordings import BOOM
 from .warning_shapes import double, falling, grow, pulses, snap_up, trembling
 
@@ -35,25 +36,25 @@ def chime(hz, n=0.5):
 def warnings(sheet, sleep):
     # Jump: one long breath in, and a chime glides up with it.
     n = 1.1
-    sheet.once("lullaby-warn", mix(
+    sheet.warning("lullaby", mix(
         (snap_up(n, 330, 554, 560, (1, 0.2, 0.05)), 0, 0.5), (chime(659.3, 0.6), 0, 0.35), (sleep.inhale(n), 0, 0.18),
     ))
     # Lane: it snuffles nearer and nearer, faster and faster.
     n = 1.25
     snuffle = lambda k: fade(speed(sleep.nose, 0.9 + 0.5 * k)[: int(0.13 * SR)], 0.004, 0.05)
-    sheet.once("trunk-warn", mix(
+    sheet.warning("trunk", mix(
         (pulses(snuffle, n, 0.3, 0.075), 0, 0.9),
         (grow(tone(175, 360, n, 0.03, 1e6, "reed", (13, 0.03)), 0.35), 0, 0.22),
     ))
     # A short one: a breath blown into bubbles, "bloop-bloop-bloop".
     n = 0.9
     blow = [(tone(300 + 90 * i, 560 + 150 * i, 0.12, 0.01, 0.1, "soft"), 0.14 + 0.22 * i, 0.6 + 0.13 * i) for i in range(4)]
-    sheet.once("bubbles-warn", fade(mix(*blow, (sleep.inhale(n, 500, 1800, 1.2), 0, 0.22)), 0.01, 0.05))
+    sheet.warning("bubbles", fade(mix(*blow, (sleep.inhale(n, 500, 1800, 1.2), 0, 0.22)), 0.01, 0.05))
     # Circle, from above: ting-ting, and stars whistle down.
     n = 1.4
     ting = fade(mix((chime(784, 0.2), 0, 1.0), (tone(420, 300, 0.08, 0.002, 0.07, "soft"), 0, 0.7)), 0, 0.04)
     twinkles = [(bell(1568 * 0.89**i, 0.14, 0.2), 0.42 + 0.115 * i, 0.16 + 0.02 * i) for i in range(8)]
-    sheet.once("stars-warn", mix((double(ting), 0, 0.9), (falling(n - 0.36, 1650, 560, (7, 0.02)), 0.36, 0.3), *twinkles))
+    sheet.warning("stars", mix((double(ting), 0, 0.9), (falling(n - 0.36, 1650, 560, (7, 0.02)), 0.36, 0.3), *twinkles))
     # Room, and it hurts from the first moment: two huge snores, each loud at
     # once and rattling ("KHRRRR... shoooo"), with a rest between them and an
     # end to hear coming. Nothing in it rises, as what you jump does.
@@ -66,7 +67,7 @@ def warnings(sheet, sleep):
             (tone(430, 200, 0.7, 0.05, 0.65, "soft", (6, 0.03)), start + 1.05, 0.35 * level),
             (noise(500, 1700, 0.7, 0.05, 0.6, to=0.55), start + 1.05, 0.22 * level),
         ]
-    sheet.once("snore-warn", mix(*snores))
+    sheet.warning("snore", mix(*snores))
 
 
 def blows(sheet, sleep):
@@ -112,7 +113,7 @@ def voices(sheet, sleep):
 
 
 def make(cut):
-    sheet, sleep = Sheet("snoozaku"), Sleep(cut)
+    sheet, sleep = BossSheet("snoozaku"), Sleep(cut)
     warnings(sheet, sleep)
     blows(sheet, sleep)
     dreams(sheet, sleep)
