@@ -150,8 +150,8 @@ function lip(g: G, outer: Pt[], inner: Pt[], tones: Tones) {
  * enough that a warning under it still shows.
  */
 function sheet(g: G, outline: Pt[], at: Pt, tones: Tones, alpha: number) {
-  g.fillStyle(tones.deep, 0.74 * alpha).fillPoints(outline, true);
-  g.fillStyle(tones.face, 0.6 * alpha).fillPoints(
+  g.fillStyle(tones.deep, 0.66 * alpha).fillPoints(outline, true);
+  g.fillStyle(tones.face, 0.34 * alpha).fillPoints(
     outline.map((p) => ({
       x: at.x + (p.x - at.x) * 0.8 - 2,
       y: at.y + (p.y - at.y) * 0.8 - 2,
