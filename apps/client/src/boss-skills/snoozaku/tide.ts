@@ -86,7 +86,7 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
   banks(
     stage,
     mix(148, 300, easeOut(age / 0.3)),
-    1 - smooth((age - 0.1) / 0.3),
+    1 - smooth(age / 0.2),
     awake,
   );
   shade(

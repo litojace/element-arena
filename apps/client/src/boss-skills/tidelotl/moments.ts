@@ -62,7 +62,7 @@ function chapter(stage: Stage, m: Moment, y: number) {
   );
   if (age < held) return;
   const out = age - held;
-  drawSwash(stage, m.x, y, 210, out / 0.75, 1);
+  drawSwash(stage, m.x, y, stage.low ? 145 : 195, out / 0.75, 1);
   for (const [k, reach] of [
     [0, 330],
     [0.12, 240],
@@ -98,7 +98,7 @@ export function drawMoment(stage: Stage, m: Moment) {
       m.seed,
     );
   } else {
-    drawSwash(stage, m.x, y, 165, m.age / 0.9, 1);
+    drawSwash(stage, m.x, y, low ? 130 : 165, m.age / 0.9, 1);
     for (const k of [0, 0.3, 0.6])
       foamRing(
         stage,

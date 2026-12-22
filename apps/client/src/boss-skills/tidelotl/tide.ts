@@ -79,7 +79,7 @@ function incoming(stage: Stage, u: number) {
       ...SHORE,
       name: (side) => `shore-${side % 3}`,
       look: {
-        tall: stage.low ? 0.75 : 1,
+        tall: stage.low ? 0.54 : 0.9,
         alpha: smooth(u / 0.06) * smooth((1 - u) / 0.5),
         depth: UNDER_PIECES,
         clear: true,
