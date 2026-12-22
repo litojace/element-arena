@@ -5,7 +5,7 @@ import type { Pt } from "./solids";
 const BODY = 34;
 
 /**
- * How clear (x, y) is of every fighter (`fx.fighters`): 0 on one, 1 from two
+ * How clear (x, y) is of every fighter (`fx.fighters()`): 0 on one, 1 from two
  * bodies off. Snow, smoke and the like thin out by it instead of running over
  * a face.
  */

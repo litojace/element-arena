@@ -45,7 +45,7 @@ const along = (z: Zone, t: number): Pt => ({
 /** How much of the cloth shows at `p`: little of it before a fighter. */
 function clearOf(fx: Fx, p: Pt) {
   let shows = 1;
-  for (const f of fx.fighters) {
+  for (const f of fx.fighters()) {
     const beside = Math.abs(f.x - p.x) / 44,
       behind = p.y - FLOOR - f.y;
     if (behind < -6 || behind > ROD) continue;

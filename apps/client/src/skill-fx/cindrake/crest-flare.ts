@@ -41,7 +41,7 @@ interface Breath extends Pt {
  * and so does the head it leaves (`from`). */
 function behindWhoItBurns(fx: Fx, p: Pt, from?: Pt) {
   let row = from ? Math.min(p.y, from.y - 2) : p.y;
-  for (const f of fx.fighters)
+  for (const f of fx.fighters())
     if (Math.abs(f.x - p.x) < 44 && p.y > f.y && p.y < f.y + 62)
       row = Math.min(row, f.y - 2);
   return row;
