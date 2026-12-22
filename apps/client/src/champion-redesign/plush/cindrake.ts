@@ -282,7 +282,11 @@ export const cindrakePolished: Redesign = {
         tail: tail(k, t, back),
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
-          ? group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)")
+          ? // The far horn grows from behind the flames.
+            k.tucked(
+              group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)"),
+              { bottom: 66 },
+            )
           : horn(k, t, shift(0), "hornR") +
             mirrored(horn(k, t, shift(0), "hornL")),
         ears: side

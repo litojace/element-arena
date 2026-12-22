@@ -26,6 +26,11 @@ export interface FilmLook {
 const POSES = new Set<FilmStep["move"]>(["idle", "walk", "wave", "victory"]);
 const WALK_SPEED = 190;
 const START = 5000;
+/** The same luck in every film, so two drawings compare frame by frame. */
+function seedRandom() {
+  let seed = 1;
+  Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+}
 
 export function rigFilm(
   id: CharacterId,
@@ -48,6 +53,10 @@ export function rigFilm(
       this.add
         .rectangle(0, floor, cell.width * dirs.length, 3, ground)
         .setOrigin(0, 0.5);
+      seedRandom();
+      // A rig plans its first blink from the scene's clock: start that here
+      // too, however long the art took to load.
+      this.time.now = START;
       for (const _ of dirs)
         rigs.push(new FighterRig(this, id, rigAssets(id, null)));
       ready();
@@ -66,7 +75,10 @@ export function rigFilm(
   let at = 0,
     current = -1;
   return {
-    loaded: loaded.then(() => game.loop.sleep()),
+    loaded: loaded.then(() => {
+      game.loop.sleep();
+      seedRandom();
+    }),
     /** Moves the film on by one frame and returns it as a PNG. */
     next(fps: number) {
       let from = 0;

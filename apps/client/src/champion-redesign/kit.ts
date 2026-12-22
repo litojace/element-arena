@@ -74,7 +74,8 @@ export const mirroredStrokes = (d: string) =>
 /** Collects the gradients and clips one view of a champion defines. */
 export function definitions(prefix: string) {
   let defs = "";
-  let clips = 0;
+  let clips = 0,
+    tucks = 0;
   const url = (name: string) => `url(#${prefix}-${name})`;
   const stops = (list: readonly (readonly [number, string, number?])[]) =>
     list
@@ -117,6 +118,23 @@ export function definitions(prefix: string) {
       const id = `${prefix}-clip${clips++}`;
       defs += `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
       return `<path d="${d}" fill="${fill}" stroke="none"${extra}/><g clip-path="url(#${id})" stroke="none">${inner}</g>${outline ? `<path d="${outline}" fill="none"/>` : ""}`;
+    },
+    /**
+     * Art that runs on under another part, stopped a few units inside what
+     * covers it: nobody sees the rest, and its texture is smaller. `keep` is
+     * the box it stays in; leave room for the parts to move against each other.
+     */
+    tucked(
+      art: string,
+      {
+        left = -100,
+        top = -100,
+        bottom = 300,
+      }: Partial<Record<"left" | "top" | "bottom", number>>,
+    ) {
+      const id = `${prefix}-tuck${tucks++}`;
+      defs += `<clipPath id="${id}"><path d="M${left} ${top}H300V${bottom}H${left}Z"/></clipPath>`;
+      return `<g clip-path="url(#${id})">${art}</g>`;
     },
     take: () => `<defs>${defs}</defs>`,
   };

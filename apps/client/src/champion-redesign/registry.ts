@@ -98,13 +98,44 @@ export function raisedArmsOf(id: CharacterId): ("armL" | "armR")[] {
   if (!design?.raisedArms) return [];
   return design.propArm ? ["armL"] : ["armL", "armR"];
 }
+/**
+ * The raised drawings its own look needs in one view: the left arm is the
+ * right one mirrored, and in profile only the near arm, the right, is raised.
+ */
+export function raisedDrawingsOf(id: CharacterId, dir: Facing) {
+  const arms = raisedArmsOf(id);
+  const lateral = dir === "left" || dir === "right";
+  return arms.filter(
+    (arm) => arm === "armR" || (!lateral && !arms.includes("armR")),
+  );
+}
 
+type Box = readonly [x: number, y: number, w: number, h: number];
 /**
  * Every part of a redesigned champion is cropped to the whole canvas. A
  * design that is adopted gets measured crops like every other champion
- * (scripts/rig-bounds); a demo needs none.
+ * (scripts/rig-bounds); a demo needs none, except to compare its frame cost.
  */
-export const REDESIGN_BOX = [-14, -30, 228, 236] as const;
+const REDESIGN_BOX: Box = [-14, -30, 228, 236];
+/** View → part → where its drawings reach, or null where it draws nothing. */
+export type Crops = Partial<
+  Record<Facing, Partial<Record<CreaturePart, Box | null>>>
+>;
+const measured = new Map<CharacterId, Crops>();
+/** Crop a redesigned champion's own look to these measured boxes. */
+export function useRedesignCrops(id: CharacterId, crops: Crops) {
+  measured.set(id, crops);
+}
+/** A redesigned champion's crop for a part (`skinned`: a skin's was not measured). */
+export function redesignBox(
+  id: CharacterId,
+  dir: Facing,
+  part: CreaturePart,
+  skinned: boolean,
+): Box | null {
+  const own = skinned ? undefined : measured.get(id)?.[dir]?.[part];
+  return own === undefined ? REDESIGN_BOX : own;
+}
 
 /** A redesigned champion's own joint for a part, if it moved. */
 export function redesignPivot(

@@ -223,16 +223,20 @@ export const lumothPolished: Redesign = {
             group(upper(k, t, "n"), "translate(-4 2) rotate(17 112 130)")
           : wings(k, t, "r") + mirrored(wings(k, t, "l")),
         scarf: collar(k, dir, t.fluff),
-        earFar: side
-          ? group(
-              antenna(k, t, "f"),
-              "translate(-13 10) scale(.86) rotate(-13 112 62)",
-            ) +
-            group(
-              antenna(k, t, "n"),
-              "translate(14 9) scale(.86) rotate(6 112 62)",
-            )
-          : antenna(k, t, "r") + mirrored(antenna(k, t, "l")),
+        // Rooted under its fluff and its head.
+        earFar: k.tucked(
+          side
+            ? group(
+                antenna(k, t, "f"),
+                "translate(-13 10) scale(.86) rotate(-13 112 62)",
+              ) +
+                group(
+                  antenna(k, t, "n"),
+                  "translate(14 9) scale(.86) rotate(6 112 62)",
+                )
+            : antenna(k, t, "r") + mirrored(antenna(k, t, "l")),
+          { bottom: 58 },
+        ),
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame: replaced.includes("flame")

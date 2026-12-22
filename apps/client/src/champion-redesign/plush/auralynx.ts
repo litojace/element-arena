@@ -231,38 +231,40 @@ export const auralynxPolished: Redesign = {
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 9, 10.8);
     const cuff = gauntlet(t, [131, 142], -14);
+    const build = bodyOf(k, dir, {
+      fur: t.fur,
+      belly: t.white,
+      onArm: {
+        left: mirrored(cuff),
+        right: cuff,
+        side: gauntlet(t, [96, 142], 34),
+      },
+      marks: {
+        up:
+          line("M78 122Q88 132 100 134Q112 132 122 122", t.p.accent, 2, 0.8) +
+          lampLight(k, "keystone", t.p.glow, [100, 146, 22], 0.85) +
+          crystal([100, 146], [9, 15], t.gem),
+      },
+    });
+    // Under the mane, unless a skin wears something else there.
+    if (!replaced.includes("scarf"))
+      build.body = k.tucked(build.body!, { top: 120.8 });
     return {
       layers: {
-        ...bodyOf(k, dir, {
-          fur: t.fur,
-          belly: t.white,
-          onArm: {
-            left: mirrored(cuff),
-            right: cuff,
-            side: gauntlet(t, [96, 142], 34),
-          },
-          marks: {
-            up:
-              line(
-                "M78 122Q88 132 100 134Q112 132 122 122",
-                t.p.accent,
-                2,
-                0.8,
-              ) +
-              lampLight(k, "keystone", t.p.glow, [100, 146, 22], 0.85) +
-              crystal([100, 146], [9, 15], t.gem),
-          },
-        }),
+        ...build,
         ...(arms === "raised" &&
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.white,
             worn: gauntlet(t, [0, 13], 0),
           })),
-        tail: tail(k, t),
+        // It starts under the body; from behind it lies over it, whole.
+        tail: back
+          ? tail(k, t)
+          : k.tucked(tail(k, t), { left: side ? 118 : 124.5 }),
         wings: ring(t),
         scarf: mane(k, t, dir),
-        earFar: ears(k, t, dir),
+        earFar: k.tucked(ears(k, t, dir), { bottom: 67.5 }),
         ears: "",
         head: ruff(k, t, dir) + head(k, t, dir),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),

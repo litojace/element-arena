@@ -7,7 +7,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { partsFor } from "../../apps/client/src/animation/assets";
 import {
-  raisedArmsOf,
+  raisedDrawingsOf,
   useRedesign,
   type Redesign,
 } from "../../apps/client/src/champion-redesign/registry";
@@ -36,7 +36,7 @@ function drawings(id: CharacterId, design: Redesign | null) {
         name: `${dir}.${part}`,
         svg: render(part, view),
       })),
-      ...raisedArmsOf(id).map((arm) => ({
+      ...raisedDrawingsOf(id, dir).map((arm) => ({
         name: `${dir}.${arm} raised`,
         svg: raised(arm, view),
       })),

@@ -35,6 +35,7 @@ import { loadRigTextures, textureResolution } from "./rig-textures";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
+  raisedArt,
   raisedKey,
   parts,
   partsFor,
@@ -352,24 +353,25 @@ export class FighterRig {
     this.raised = raised;
     for (const arm of ["armL", "armR"] as const) {
       const image = this.images.get(arm)!;
-      const key = (raised[arm] ? raisedKey : rigKey)(
-        this.character,
-        dir,
-        arm,
-        this.suffix,
-      );
-      if (image.texture.key === key) continue;
-      const [ox, oy] = artOrigins.get(key) ?? [image.originX, image.originY];
-      image.setTexture(key).setOrigin(ox, oy);
+      const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
+      const key = art?.key ?? rigKey(this.character, dir, arm, this.suffix);
+      const flipX = !!art?.flipX;
+      if (image.texture.key === key && image.flipX === flipX) continue;
+      const [ox, oy] = art?.origin ??
+        artOrigins.get(key) ?? [image.originX, image.originY];
+      image.setTexture(key).setOrigin(ox, oy).setFlipX(flipX);
     }
   }
   /** Which arms have a raised drawing in this view, as this look wears them. */
   private raisedDrawn(dir: Facing): RaisedArms {
-    const has = (arm: "armL" | "armR") =>
-      this.scene.textures.exists(
-        raisedKey(this.character, dir, arm, this.suffix),
-      );
+    const has = (arm: "armL" | "armR") => {
+      const art = this.raisedArt(dir, arm);
+      return !!art && this.scene.textures.exists(art.key);
+    };
     return { armL: has("armL"), armR: has("armR") };
+  }
+  private raisedArt(dir: Facing, arm: "armL" | "armR") {
+    return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
   private layer(dir: Facing, part: Part) {
     return this.layers.get(

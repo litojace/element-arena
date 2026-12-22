@@ -9,7 +9,10 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "../../../tests/visual/helpers";
-import type { RedesignCast } from "../../../tests/visual/harness/redesign";
+import type {
+  RedesignCast,
+  RedesignCrops,
+} from "../../../tests/visual/harness/redesign";
 import type { Fight } from "./fights";
 
 const PHONE = {
@@ -27,23 +30,29 @@ export async function withFight(
   fight: Fight,
   cast: RedesignCast | null,
   work: (page: Page) => Promise<void>,
-  prepare: (page: Page) => Promise<void> = async () => {},
+  {
+    crops = {},
+    prepare,
+  }: { crops?: RedesignCrops; prepare?: (page: Page) => Promise<void> } = {},
 ) {
   const context = await browser.newContext(PHONE);
   try {
     const page = await context.newPage();
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
-    await page.addInitScript((cast) => {
-      (window as any).__redesign = cast;
-      localStorage.setItem("ea-graphics", "high");
-      let seed = 0x5eed;
-      Math.random = () => {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        return seed / 4294967296;
-      };
-    }, cast);
+    await page.addInitScript(
+      ({ cast, crops }) => {
+        Object.assign(window, { __redesign: cast, __redesignCrops: crops });
+        localStorage.setItem("ea-graphics", "high");
+        let seed = 0x5eed;
+        Math.random = () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+      },
+      { cast, crops },
+    );
     await exposeBattleGame(page, "__game");
-    await prepare(page);
+    await prepare?.(page);
     await openHub(page);
     await page.evaluate(
       (mode) => (window as any).__room("pvp", { mode, phase: "playing" }),

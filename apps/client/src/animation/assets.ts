@@ -15,8 +15,8 @@ import { SKIN_ART, isMythicArt } from "../skins/skin-art";
 import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
 import {
-  REDESIGN_BOX,
   raisedArmsOf,
+  redesignBox,
   redesignOf,
   redesignPivot,
 } from "../champion-redesign/registry";
@@ -111,9 +111,10 @@ function box(
   look: SkinLook | null,
   joint: readonly number[],
 ) {
-  if (redesignOf(id)) return [...REDESIGN_BOX];
   const key = id + skinSuffix(id, look);
-  let drawn = measuredBox(key, dir, part);
+  let drawn = redesignOf(id)
+    ? redesignBox(id, dir, part, !!look)
+    : measuredBox(key, dir, part);
   if (drawn === undefined) {
     if (!unmeasured.has(key)) {
       unmeasured.add(key);
@@ -468,12 +469,24 @@ function makeRigAssets(
     ...raisedArmAssets(id, look, directions),
   ];
 }
+/** The texture that shows an arm raised, and how the rig places it. */
+export interface RaisedArt {
+  key: string;
+  flipX: boolean;
+  origin: readonly [number, number];
+}
+/** Each arm that can be raised, by its `raisedKey`. */
+export const raisedArt = new Map<string, RaisedArt>();
 /** A piece a skin puts on a part, as creature-design.ts marks it. */
 const WORN = /class="skin-(accessory|awakening)/;
+/** In profile the arm toward the viewer: the other keeps its resting drawing. */
+const NEAR_ARM = "armR";
 /**
  * Demo: a redesigned champion's arms as they look raised. An arm on which a
  * skin wears or holds something keeps its resting drawing, which that piece
- * was fitted to; every other skin only recolors the arm.
+ * was fitted to; every other skin only recolors the arm. From the front and
+ * the back the left arm is the right one mirrored, so they share a texture; in
+ * profile only the near arm is raised.
  */
 function raisedArmAssets(
   id: CharacterId,
@@ -492,13 +505,32 @@ function raisedArmAssets(
       false,
       "raised",
     );
-    return arms.flatMap((arm) => {
-      const drawn = asset(id, dir, arm, "normal", look, render);
-      if (WORN.test(lastSvg)) return [];
-      const key = raisedKey(id, dir, arm, suffix);
-      artWidths.set(key, drawn.width);
-      artOrigins.set(key, [drawn.originX, drawn.originY]);
-      return { ...drawn, key };
+    const lateral = dir === "left" || dir === "right";
+    const free = arms
+      .filter((arm) => !lateral || arm === NEAR_ARM)
+      .flatMap((arm) => {
+        const drawn = asset(id, dir, arm, "normal", look, render);
+        return WORN.test(lastSvg) ? [] : [{ arm, drawn }];
+      });
+    // Both free: one drawing serves both.
+    const shared = free.find(({ arm }) => arm === "armR");
+    return free.flatMap(({ arm, drawn }) => {
+      const own = raisedKey(id, dir, arm, suffix);
+      if (shared && arm === "armL") {
+        const { box: b } = partLayout(id, "armR", dir, look);
+        const pivotX = drawn.x * 2 + 100;
+        raisedArt.set(own, {
+          key: raisedKey(id, dir, "armR", suffix),
+          flipX: true,
+          origin: [(pivotX - (200 - b[0] - b[2])) / b[2], drawn.originY],
+        });
+        return [];
+      }
+      const origin = [drawn.originX, drawn.originY] as const;
+      artWidths.set(own, drawn.width);
+      artOrigins.set(own, origin);
+      raisedArt.set(own, { key: own, flipX: false, origin });
+      return { ...drawn, key: own };
     });
   });
 }
