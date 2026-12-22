@@ -14,7 +14,7 @@ export const SPACE: DenPlaces = {
       behind: ["space-lamp-tether"],
     },
     // Asleep in mid-air.
-    somnara: { x: 604, y: 372, drift: true },
+    somnara: { x: 596, y: 384, drift: true },
     // In a blob of its own bath water.
     tidewyrm: {
       x: 1006,
@@ -45,6 +45,6 @@ export const SPACE: DenPlaces = {
     },
   },
   full: {
-    "storm-twins": { x: 1470, y: 536, floats: true, behind: ["space-dock"] },
+    "storm-twins": { x: 1448, y: 536, floats: true, behind: ["space-dock"] },
   },
 };

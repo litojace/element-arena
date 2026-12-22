@@ -2,27 +2,31 @@
 import type { Ctx } from "../../../lobby-dens/paint-kit";
 import { HANG } from "../spots/hang";
 import {
-  cord,
+  chain,
   grain,
   inked,
-  lit,
-  PEN,
   handle,
+  lit,
+  meltLeft,
+  PEN,
   softShadow,
   strokes,
   sunlit,
+  wallHook,
 } from "./furniture-kit";
 
-const BRASS = "#e2b04a",
+const IRON = "#5a5560",
+  BRASS = "#e2b04a",
   CREAM = "#f6ecd6",
   RED = "#d4213f",
   PINE = "#3b8259",
-  ROPE = "#d8a666",
   PLANK = "#a5683c",
   DARK = "#6b3f24";
 
 export function lampCord(c: Ctx) {
-  cord(c, 0, -HANG["cabin-lamp-cord"], -104, ROPE);
+  const top = -HANG["cabin-lamp-cord"];
+  wallHook(c, 0, top, BRASS);
+  chain(c, top, -105, BRASS);
   handle(c, BRASS);
 }
 
@@ -110,14 +114,15 @@ export function stockings(c: Ctx) {
   }
 }
 
-/** Half a log on two iron hooks, its cut face up. */
+/** Half a log, its cut face up, on two iron straps screwed to the wall. */
 export function halfLog(c: Ctx) {
   softShadow(c, 8, 28, 72, 14, 0.42);
   for (const x of [-38, 38]) {
-    const hook = new Path2D(
-      `M${x - 3.5} -4H${x + 3.5}V26Q${x + 3.5} 32 ${x} 32Q${x - 3.5} 32 ${x - 3.5} 26Z`,
+    const strap = new Path2D(
+      `M${x - 5} -34Q${x - 5} -39 ${x} -39Q${x + 5} -39 ${x + 5} -34V41Q${x + 5} 46 ${x} 46Q${x - 5} 46 ${x - 5} 41Z`,
     );
-    inked(c, hook, "#4b4650", 1.2);
+    inked(c, strap, sunlit(c, IRON, [x - 5, -36, x + 9, 44]), 1.2);
+    screws(c, x, [-32, 39]);
   }
   const bark = new Path2D(
     "M-60 1H60Q63 10 52 18Q30 26 0 25Q-34 26 -52 18Q-63 10 -60 1Z",
@@ -143,6 +148,22 @@ export function halfLog(c: Ctx) {
     "rgba(80,40,14,.6)",
     1,
   );
+  // the straps' feet, round under the log and up its front
+  for (const x of [-38, 38]) {
+    const foot = new Path2D(
+      `M${x - 5} 4Q${x} 1 ${x + 5} 4V24Q${x} 28 ${x - 5} 24Z`,
+    );
+    inked(c, foot, sunlit(c, IRON, [x - 5, 2, x + 9, 28]), 1.2);
+    screws(c, x, [10]);
+  }
+}
+
+function screws(c: Ctx, x: number, ys: readonly number[]) {
+  for (const y of ys) {
+    const head = new Path2D();
+    head.arc(x, y, 2, 0, 7);
+    inked(c, head, lit(IRON, 0.5), 0.8);
+  }
 }
 
 const WICKER = "#c98f4e";
@@ -207,13 +228,14 @@ export function blanket(c: Ctx) {
 
 /** The window sill's end, drawn again over the curtain: it hangs behind. */
 export function sill(c: Ctx) {
-  c.fillStyle = "#70492f";
+  c.fillStyle = "#744d33";
   c.fill(new Path2D("M-10 14H45V28H-10Z"));
   strokes(c, null, "M-10 28H45V14", PEN, 1.3);
   const edge = "M-10 -2H58Q61 -2 61 1V11Q61 14 58 14H-10";
-  c.fillStyle = "#a66d46";
+  c.fillStyle = "#a66f45";
   c.fill(new Path2D(edge));
   strokes(c, null, "M-10 10.6H59", "rgba(60,26,10,.18)", 3);
   strokes(c, null, edge, PEN, 1.3);
   strokes(c, null, "M-10 2.8H58", "rgba(255,236,214,.4)", 2.2);
+  meltLeft(c, [-12, -4, 2, 31]);
 }

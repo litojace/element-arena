@@ -2,16 +2,19 @@
 import type { Ctx } from "../../../lobby-dens/paint-kit";
 import { HANG } from "../spots/hang";
 import {
+  chain,
   cord,
   grain,
   inked,
   lit,
   PEN,
   handle,
+  meltLeft,
   ring,
   softShadow,
   strokes,
   sunlit,
+  wallHook,
 } from "./furniture-kit";
 
 const TWINE = "#f1e3c4",
@@ -19,17 +22,20 @@ const TWINE = "#f1e3c4",
   GOLD = "#e9b53f",
   RED = "#d4213f";
 
-/** Twine from the bunting's string to the lantern's ring. */
+/** A chain from a hook by the bunting to the lantern's handle. */
 export function lampCord(c: Ctx) {
-  cord(c, 0, -HANG["club-lamp-cord"], -104, TWINE);
+  const top = -HANG["club-lamp-cord"];
+  wallHook(c, 0, top, BRASS);
+  chain(c, top, -105, BRASS);
   handle(c, BRASS);
 }
-/** One twine each: Fizz lower, Crackle higher. */
+/** A hook and a twine each: Fizz lower, Crackle higher. */
 export function twinsCords(c: Ctx) {
   for (const [x, y] of [
     [-22, -82],
     [32, -95],
   ] as const) {
+    wallHook(c, x, -HANG["club-twins-cords"], BRASS);
     cord(c, x, -HANG["club-twins-cords"], y - 3, TWINE);
     ring(c, x, y, BRASS, 4);
   }
@@ -43,6 +49,7 @@ export function sill(c: Ctx) {
   strokes(c, null, d, PEN, 1.3);
   strokes(c, null, "M-64 8H67", "rgba(255,255,255,.9)", 2);
   strokes(c, null, "M-64 17H68", "rgba(90,60,40,.2)", 2.4);
+  meltLeft(c, [-66, 0, -36, 24]);
 }
 
 /** A plump gold cushion on the ledge, dented by the sleeper. */

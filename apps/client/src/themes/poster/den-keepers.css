@@ -45,8 +45,11 @@
   width: 0;
   height: 0;
 }
-/* The room's light on it: the cabin's firelight, the ship's dusk. */
-:root[data-ui="poster"] .den-keepers[data-den="cabin"] .dk-part {
+/* The room's light on it: the cabin's firelight, the ship's dusk. The sill
+   is the room's own, drawn again in its own colours. */
+:root[data-ui="poster"]
+  .den-keepers[data-den="cabin"]
+  .dk-part:not(.dk-piece-cabin-sill) {
   filter: brightness(0.94) sepia(0.14) saturate(1.08);
 }
 :root[data-ui="poster"] .den-keepers[data-den="space"] .dk-part {

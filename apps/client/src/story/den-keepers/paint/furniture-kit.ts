@@ -100,7 +100,17 @@ export function grain(
   }
   strokes(c, inside, d, "rgba(50,24,10,.3)", 0.9);
 }
-/** A twisted cord hanging straight down, tied round the string on top. */
+/** A brass hook screwed into the wall: it, not a string, bears the weight. */
+export function wallHook(c: Ctx, x: number, y: number, metal: string) {
+  softShadow(c, x + 3, y - 4, 9, 9, 0.4);
+  const plate = new Path2D();
+  plate.arc(x, y - 7, 5.4, 0, 7);
+  inked(c, plate, sunlit(c, metal, [x - 5, y - 13, x + 6, y]), 1.2);
+  const hook = `M${x} ${y - 6}V${y}Q${x} ${y + 4} ${x + 4} ${y + 3}Q${x + 7} ${y + 1} ${x + 6} ${y - 3}`;
+  strokes(c, null, hook, PEN, 4.4);
+  strokes(c, null, hook, metal, 2.6);
+}
+/** A twisted cord, looped over its hook at `top`. */
 export function cord(
   c: Ctx,
   x: number,
@@ -109,25 +119,51 @@ export function cord(
   col: string,
   width = 3,
 ) {
-  c.lineCap = "round";
-  const line = (w: number, s: string) => {
-    c.strokeStyle = s;
-    c.lineWidth = w;
-    c.beginPath();
-    c.moveTo(x, top);
-    c.lineTo(x, bottom);
-    c.stroke();
-  };
-  line(width + 1.8, PEN);
-  line(width, col);
+  const line = `M${x} ${top + 2}V${bottom}`;
+  strokes(c, null, line, PEN, width + 1.8);
+  strokes(c, null, line, col, width);
   let twist = "";
-  for (let y = top + 3; y < bottom - 1; y += 4.4)
+  for (let y = top + 6; y < bottom - 1; y += 4.4)
     twist += `M${x - width * 0.42} ${y + 1.4}L${x + width * 0.42} ${y - 1.4}`;
   strokes(c, null, twist, lit(col, -0.45), 0.9);
-  // the knot round the string
-  const knot = new Path2D();
-  knot.ellipse(x, top, width * 1.35, width * 1.7, 0, 0, 7);
-  inked(c, knot, lit(col, 0.12), 1.5);
+}
+/** A chain down from its hook: nothing over a flame may burn. */
+export function chain(c: Ctx, top: number, bottom: number, metal: string) {
+  const links = Math.max(2, Math.round((bottom - top) / 6.4)),
+    step = (bottom - top) / links;
+  for (let i = 0; i < links; i++) {
+    const link = new Path2D();
+    // seen flat, then edge on
+    link.ellipse(
+      0,
+      top + step * (i + 0.5),
+      i % 2 ? 0.7 : 2.5,
+      step * 0.66,
+      0,
+      0,
+      7,
+    );
+    c.strokeStyle = PEN;
+    c.lineWidth = 3;
+    c.stroke(link);
+    c.strokeStyle = metal;
+    c.lineWidth = 1.5;
+    c.stroke(link);
+  }
+}
+/** Lets a piece of the room drawn again run into the room's own, unseen. */
+export function meltLeft(
+  c: Ctx,
+  [x0, y0, x1, y1]: readonly [number, number, number, number],
+) {
+  const g = c.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, "#000");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  c.save();
+  c.globalCompositeOperation = "destination-out";
+  c.fillStyle = g;
+  c.fillRect(x0 - 3, y0, x1 - x0 + 3, y1 - y0);
+  c.restore();
 }
 /** A lantern's wire handle, its flame inside, up to a brass ring. */
 export function handle(c: Ctx, wire: string) {

@@ -48,6 +48,8 @@ export interface KeeperPlace {
   floats?: true;
   /** Without the tub or the cloud it brings: the room gives it a seat. */
   bare?: true;
+  /** The CSS shape it is seen through, round its feet: what it is in hides the rest. */
+  cutBelow?: string;
   /** What it sits on or hangs from, back to front, drawn behind it. */
   behind?: readonly FurnitureId[];
   /** What covers a part of it. */

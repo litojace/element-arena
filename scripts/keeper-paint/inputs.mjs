@@ -18,6 +18,8 @@ export function inputFiles() {
     /^boss-(cragmuff|tidelotl|inkpurr|snoozaku|prismell|lumiwick|vector-twins)(-(art|paint|shape))?\.ts$/;
   return [
     "story/den-keepers/spots.ts",
+    "story/den-keepers/spots/hang.ts",
+    "story/den-keepers/spots/row.ts",
     ...readdirSync(KEEPERS_DIR + "paint").map(
       (f) => `story/den-keepers/paint/${f}`,
     ),

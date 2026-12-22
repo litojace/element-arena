@@ -11,19 +11,22 @@ const BASKET = {
 export const CABIN: DenPlaces = {
   alone: {
     // Warm by the fire, on the hearth's stone.
-    grumblecrag: { x: 497, y: 474, behind: ["contact"] },
+    grumblecrag: { x: 497, y: 457, behind: ["contact"] },
     // One in each stocking, by the chimney.
     "storm-twins": {
       x: 614,
       y: 302,
       floats: true,
+      // Nothing below the cuffs shows: Fizz's on the left hangs lower.
+      cutBelow:
+        "polygon(-80px -160px, 80px -160px, 80px -34px, 5px -34px, 5px -52px, -4px -52px, -4px -22px, -80px -22px)",
       behind: ["cabin-pegs"],
       front: ["cabin-stockings"],
     },
-    // A lantern on the mittens' last nail.
+    // A lantern on its own hook, clear of the mitten and the curtain.
     emberwing: {
-      x: 1000,
-      y: 112 + HANG["cabin-lamp-cord"],
+      x: 984,
+      y: 205 + HANG["cabin-lamp-cord"],
       hang: HANG["cabin-lamp-cord"],
       behind: ["cabin-lamp-cord"],
     },
@@ -40,7 +43,7 @@ export const CABIN: DenPlaces = {
     // Leaning, so its moon stays under the screen's top edge.
     gloomshade: { x: 1072, y: 120, turn: -9 },
     // The fighters stand before the hearth: a half log on the wall.
-    grumblecrag: { x: 880, y: 326, behind: ["cabin-log", "contact"] },
+    grumblecrag: { x: 868, y: 326, behind: ["cabin-log", "contact"] },
     // Clear of the fighters and the invite: by the side table.
     somnara: { x: 1372, y: 494, ...BASKET },
     tidewyrm: { x: 1372, y: 608, behind: ["contact"] },
