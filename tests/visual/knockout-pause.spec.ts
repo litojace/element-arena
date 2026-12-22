@@ -8,7 +8,6 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { holdClock } from "./canvas-on-top";
 
 /*
  * A round or match that ends on a knockout stays on the court for 1.1 s,
@@ -21,6 +20,8 @@ const SIZES = [
   { name: "852x393", width: 852, height: 393, phone: true, island: true },
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
+/** Where your fighter stands, mid-court. */
+const STAND = { x: 700, y: 520 };
 const RITES = ["voltkit-quick-lance", "voltkit-tailwind"];
 
 /** Let the game run on by `ms`, a frame at a time. */
@@ -29,6 +30,9 @@ async function run(page: Page, ms: number) {
 }
 
 async function openDuel(page: Page, size: (typeof SIZES)[number]) {
+  // Before the page opens: put in later, the clock starts the page's time
+  // over, and your fighter is drawn where it stood in the time before.
+  await page.clock.install();
   await exposeBattleGame(page, "__pauseGame");
   await openHub(page);
   await page.evaluate(() =>
@@ -42,7 +46,7 @@ async function openDuel(page: Page, size: (typeof SIZES)[number]) {
   await createRoom(page);
   await pushUntilBattle(page);
   if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(() => {
+  await page.evaluate((stand) => {
     const w = window as any,
       send = w.__emit;
     w.__rites = [];
@@ -50,15 +54,31 @@ async function openDuel(page: Page, size: (typeof SIZES)[number]) {
       if (event === "rite") w.__rites.push(data.id);
       send?.(event, data);
     };
-    const s = w.__snap;
+    const s = (w.__snap = structuredClone(w.__snap));
     s.phase = "playing";
     s.remaining = 60;
     const [me, foe] = s.players;
-    Object.assign(me, { x: 700, y: 520, vx: 0, vy: 0, hp: 100 });
+    Object.assign(me, { ...stand, vx: 0, vy: 0, hp: 100 });
     Object.assign(foe, { x: 860, y: 500, vx: 0, vy: 0, hp: 20 });
     w.__push();
-  });
-  await holdClock(page);
+  }, STAND);
+  // Your fighter walks its steps on the input clock, which a held page clock
+  // doesn't run: let it arrive, and the camera with it, before the hold.
+  await expect
+    .poll(
+      () =>
+        page.evaluate((x) => {
+          const w = window as any;
+          w.__snap = structuredClone(w.__snap);
+          w.__snap.time += 0.2;
+          w.__push();
+          const scene = w.__pauseGame.scene.getScene("arena");
+          return Math.abs(scene.positions.get("me").x - x) < 1;
+        }, STAND.x),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   await run(page, 1500);
 }
 
@@ -144,7 +164,11 @@ for (const size of SIZES)
       // The camera's own framing (its view, without the knockout's punch).
       for (const [i, v] of before.camera.entries())
         expect(Math.abs(held.camera[i] - v)).toBeLessThan(0.5);
-      if (size.phone) expect(held.controls).toBe("hidden");
+      if (size.phone) {
+        expect(held.controls).toBe("hidden");
+        // The camera is on your fighter, not merely still.
+        expect(Math.abs(held.camera[0] - STAND.x)).toBeLessThan(60);
+      }
       await run(page, 380);
       expect((await shown(page)).screen, "still held at 1.08 s").toBe("");
       await run(page, 60);
@@ -162,6 +186,44 @@ for (const size of SIZES)
       await context.close();
     }
   });
+
+/*
+ * The break's camera used to pick your fighter's place at the zoom of the
+ * moment: under the cards at first, then, as the win's push-in grew and that
+ * no longer fitted, above them. The court went one way and all the way back.
+ */
+test("the camera goes to the break's place in one move", async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await openDuel(page, SIZES[1]);
+    await end(page, "intermission");
+    await run(page, 1150);
+    const feet: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      feet.push(
+        await page.evaluate((y) => {
+          const v = (window as any).__pauseGame.scene.getScene("arena").aimView;
+          return (y - v.y) * v.zoomY;
+        }, STAND.y),
+      );
+      await run(page, 100);
+    }
+    const way = Math.sign(feet[feet.length - 1] - feet[0]);
+    const back = feet.map((y, i) => (i ? way * (feet[i - 1] - y) : 0));
+    expect(Math.abs(feet[feet.length - 1] - feet[0])).toBeGreaterThan(30);
+    expect(Math.max(...back), `feet: ${feet.map(Math.round)}`).toBeLessThan(6);
+  } finally {
+    await context.close();
+  }
+});
 
 test("the results wait for a match's last knockout, and need no new snapshot", async ({
   browser,
