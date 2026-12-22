@@ -8,6 +8,7 @@ import type {
   GameEvent,
   Snapshot,
 } from "../../../../packages/shared/src/index";
+import type { HeldFallen } from "../animation/controller";
 import { fadeInOut } from "../animation/fade-curves";
 import type { SkinLook } from "../creature-design";
 import type { Fx } from "../fx-engine";
@@ -111,6 +112,23 @@ export class KnockoutFinishes {
     if (!reduced) return show.finish.lift(t);
     return show.finish.lift(show.finish.still) * stillAlpha(t, show.finish);
   }
+  /** How a show holds this fighter now, if it does (the rig's pose). */
+  hold(id: string, now: number, reduced: boolean): HeldFallen | undefined {
+    const show = this.shows.get(id);
+    const hold = show?.full ? show.finish.hold : undefined;
+    if (!show || !hold) return undefined;
+    const { finish } = show,
+      t = Math.min((now - show.start) / 1000, finish.length);
+    if (!reduced || t === finish.length) return hold(t);
+    // The held picture's: it comes and goes as the picture does.
+    const held = hold(finish.still),
+      whole = stillAlpha(t, finish);
+    return {
+      ...held,
+      solid: (held.solid ?? 0) * whole,
+      shown: finish.leaves && t > finish.length / 2 ? whole : 1,
+    };
+  }
   /** This frame of the show over fighter `id`, if there is one. */
   draw(fx: Fx, id: string, at: FallenView, now: number) {
     const show = this.shows.get(id);
@@ -119,10 +137,10 @@ export class KnockoutFinishes {
     const t = (now - show.start) / 1000;
     // Up again (a new round): what is left of a full show has no one to
     // play over.
-    if (
-      t >= (full ? finish.length : finish.groundLength) ||
-      (full && at.hp > 0)
-    ) {
+    const over = t >= (full ? finish.length : finish.groundLength);
+    // One who leaves with the finish stays gone until then.
+    if (over && full && finish.leaves && at.hp <= 0) return;
+    if (over || (full && at.hp > 0)) {
       this.shows.delete(id);
       return;
     }

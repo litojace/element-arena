@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { HeldFallen } from "../../animation/controller";
 import type { InkCircle, PosedHead } from "../../animation/ink-circle";
 import type { FinishSoundId } from "../../sounds/sound-files";
 
@@ -66,6 +67,10 @@ export interface KnockoutFinish {
   lift?(t: number): number;
   /** How dark the fallen fighter is drawn (0..1), their light blown out. */
   dim?(t: number): number;
+  /** How the fallen fighter is held (left out: they lie there as usual). */
+  hold?(t: number): HeldFallen;
+  /** They are gone when it ends, until the next round. */
+  leaves?: boolean;
   cues: readonly KnockoutCue[];
   /** Seconds the small version takes. */
   groundLength: number;

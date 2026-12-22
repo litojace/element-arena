@@ -287,6 +287,7 @@ export const badHairDay: KnockoutFinish = {
   length: 1.1,
   still: 0.56,
   reach: { w: 220, h: 116, feet: 0.88 },
+  hold: (t) => ({ solid: 1 - smooth(span(t, ...OVER)) }),
   cues: [{ at: CROSS[0], sound: "story-finish-zap" }],
   full(behind, front, t, rich, body = USUAL) {
     const x = body.x,

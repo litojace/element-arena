@@ -8,6 +8,7 @@ import finishMewUrl from "./story-finish-mew.m4a";
 import finishCurtainUrl from "./story-finish-curtain.m4a";
 import finishRosesUrl from "./story-finish-roses.m4a";
 import finishBlowUrl from "./story-finish-blow.m4a";
+import finishSnoreUrl from "./story-finish-snore.m4a";
 import finishZapUrl from "./story-finish-zap.m4a";
 import humUrl from "./story-hum.m4a";
 import patterUrl from "./story-patter.m4a";
@@ -57,6 +58,7 @@ export type FinishSoundId =
   | "story-finish-curtain"
   | "story-finish-roses"
   | "story-finish-blow"
+  | "story-finish-snore"
   | "story-finish-zap";
 
 export interface SoundFile {
@@ -91,6 +93,7 @@ export const SOUND_FILES: Record<SoundId, SoundFile> = {
   "story-finish-curtain": { url: finishCurtainUrl, gain: 0.351 },
   "story-finish-roses": { url: finishRosesUrl, gain: 0.282 },
   "story-finish-blow": { url: finishBlowUrl, gain: 0.263 },
+  "story-finish-snore": { url: finishSnoreUrl, gain: 0.269 },
   "story-finish-zap": { url: finishZapUrl, gain: 0.733 },
 };
 

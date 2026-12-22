@@ -124,6 +124,19 @@ export const FINISH_RECIPES: Record<FinishSoundId, SfxRecipe> = {
       },
     ],
   },
+  // One small snore.
+  "story-finish-snore": {
+    gain: fromDb(9.7),
+    layers: [
+      {
+        noise: true,
+        length: 0.32,
+        attack: 0.12,
+        level: 0.24,
+        filter: { type: "bandpass", from: 500, to: 900, q: 1.4 },
+      },
+    ],
+  },
   // One crackle.
   "story-finish-zap": {
     gain: fromDb(8.3),

@@ -131,6 +131,7 @@ export const curtainCall: KnockoutFinish = {
   length: 1.1,
   still: 0.8,
   reach: { w: 190, h: 120, feet: 0.86 },
+  hold: (t) => ({ solid: 1 - smooth(span(t, ...OVER)) }),
   cues: [
     { at: 0.1, sound: "story-finish-curtain" },
     { at: THROWN + ROSES[0][4], sound: "story-finish-roses" },

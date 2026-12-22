@@ -25,6 +25,7 @@ Each licence was read on the file's own OpenGameArt page on 21 Dec 2026 (the `st
 | `story-finish-splat.m4a` | Inkpurr's knockout finish: the copies come out of the ink | `slime_05.ogg` (from `water-splash-slime-sfx.zip`), 0–0.44 s | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
 | `story-finish-mew.m4a` | They blame each other | `kitten_mew-1.wav`, 0.05–0.42 s, twice: a little lower, then a little higher and quieter 0.2 s later | AntumDeluge | <https://opengameart.org/content/kitten-mew> | CC0 |
 | `story-finish-blow.m4a` | Lumiwick's knockout finish: her breath | `whoosh2_0.wav`, 0.2–0.66 s | pyranostudios | <https://opengameart.org/content/air-whoosh> | CC0 |
+| `story-finish-snore.m4a` | Snoozaku's knockout finish: one small snore | `Actions/Sleep Snorf.wav` (from `actions.7z`), 0.25–0.72 s | pauliuw | <https://opengameart.org/content/action-sounds> | CC0 |
 | `story-finish-zap.m4a` | The Storm Twins' knockout finish: the spark crosses | `spark.wav`, 0.08–0.33 s | BMacZero | <https://opengameart.org/content/electricity-sound-effects-0> | CC0 |
 
 ## How they were made

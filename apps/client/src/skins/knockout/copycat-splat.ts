@@ -170,6 +170,7 @@ export const copycatSplat: KnockoutFinish = {
   length: 1.1,
   still: 0.66,
   reach: { w: 220, h: 110, feet: 0.72 },
+  hold: (t) => ({ solid: 1 - smooth(span(t, ...DRY)) }),
   cues: [
     { at: 0.02, sound: "story-finish-splat" },
     { at: 0.36, sound: "story-finish-mew" },

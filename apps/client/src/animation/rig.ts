@@ -131,6 +131,14 @@ const FEET = WORLD_ART.fighterFeet;
 const MOUTH = { front: [100, 106], side: [62, 104] } as const;
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
+/** Champions whose eyes are lights in the dark of a hood or a mask. */
+const GLOWING_EYES: readonly CharacterId[] = ["duskveil", "shadopus"];
+/** How tall the eyes are drawn as they fall asleep, `k` 0..1: down to a
+ * blink's line, then (below 0) the happy arcs upside down; a glow, a slit. */
+function sleepingEyes(k: number, glow: boolean) {
+  if (glow) return 0.5 - 0.41 * k;
+  return k <= 0.5 ? 0.5 - 0.89 * k : -(0.055 + 0.89 * (k - 0.5));
+}
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
 const HOVER_LIFT = 6;
 /** How much higher Auralynx floats as it meditates, idle, rig units. */
@@ -563,7 +571,11 @@ export class FighterRig {
     this.lastY = y;
     const speed = CHARACTERS[this.character].speed;
     const state = this.controller.update(pose, now, speed * 0.65);
-    const dir = facing(pose.angle);
+    // Held by a knockout finish: sitting up asleep, not fallen over.
+    const held = state === "defeat" ? pose.fallen : undefined,
+      asleep = held?.asleep;
+    alpha *= held?.shown ?? 1;
+    const dir = asleep === undefined ? facing(pose.angle) : "down";
     if (dir !== this.dir) {
       this.dir = dir;
       const order = (
@@ -666,7 +678,18 @@ export class FighterRig {
     flame.rotation = 0;
     scarf.rotation = reduced ? 0 : Math.sin(now / 200) * 0.06;
     // ---- Expression.
-    const mood = expressionFor(dir, state, pose);
+    // Asleep: the eyes shut as in a blink, then lie as the happy arcs do,
+    // the other way up. Eyes that glow in a hood shut to a slit of light.
+    const shut =
+      asleep !== undefined &&
+      asleep > 0.5 &&
+      !GLOWING_EYES.includes(this.character);
+    const mood =
+      asleep === undefined
+        ? expressionFor(dir, state, pose)
+        : shut
+          ? "happy"
+          : "normal";
     const eyesKey = moodKey(this.character, dir, mood, this.suffix);
     if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
       eyes.setTexture(eyesKey);
@@ -677,7 +700,11 @@ export class FighterRig {
     const canBlink = mood === "normal" || mood === "focus";
     eyes.setScale(
       0.5,
-      canBlink && (state === "blink" || now < this.blinkUntil) ? 0.055 : 0.5,
+      asleep !== undefined
+        ? sleepingEyes(asleep, GLOWING_EYES.includes(this.character))
+        : canBlink && (state === "blink" || now < this.blinkUntil)
+          ? 0.055
+          : 0.5,
     );
     eyes.y = head.y - rigAnchors.eyesLift;
     const armL = this.images.get("armL")!,
@@ -961,14 +988,21 @@ export class FighterRig {
       armR.rotation = -0.5;
       head.rotation = -0.12;
     }
-    if (state === "defeat") {
+    if (asleep !== undefined) {
+      const nod = held?.nod ?? 0;
+      head.rotation = nod * 0.15;
+      head.y += nod * 5;
+    } else if (state === "defeat") {
       const faint = Math.min(1, t / 0.45);
       body.rotation = faint * 0.75;
       head.rotation = faint * 0.7;
       head.y += faint * 14;
       armL.rotation = 0.8;
       armR.rotation = -0.7;
-      this.root.setAlpha(alpha * 0.65);
+    }
+    if (state === "defeat") {
+      const solid = asleep === undefined ? (held?.solid ?? 0) : 1;
+      this.root.setAlpha(alpha * (0.65 + 0.35 * solid));
     }
     // ---- Entrances (the round's greeting) and victories, one for each
     // champion (champion-moves.ts). An equipped Victory reward that brings
@@ -1959,7 +1993,7 @@ export class FighterRig {
           .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near))
           .fillCircle(wx, wy, 1.8 * sc * d);
       }
-    if (state === "defeat") {
+    if (state === "defeat" && pose.fallen?.asleep === undefined) {
       const top = at("head", 100, 46);
       for (let i = 0; i < 3; i++) {
         const a = now / 260 + (i * Math.PI * 2) / 3;

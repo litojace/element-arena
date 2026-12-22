@@ -2959,6 +2959,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ...pose,
             angle:
               pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
+            fallen: this.finishes.hold(p.id, this.feelClock, reducedMotion),
           },
           x,
           y -

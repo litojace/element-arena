@@ -35,3 +35,5 @@ save("story-finish-mew", mix((resample_pitch(mew,0.94),0,1),(resample_pitch(mew,
 save("story-finish-blow", fade(load("x-air/whoosh2_0.wav",0.2,0.66),0.12,0.26))
 # The twins' spark crosses: one crackle.
 save("story-finish-zap", fade(load("x-spark/spark.wav",0.08,0.33),0.0,0.08))
+# Snoozaku's nap: one small snore.
+save("story-finish-snore", fade(load("x-snore/Actions/Sleep Snorf.wav",0.25,0.72),0.06,0.14))

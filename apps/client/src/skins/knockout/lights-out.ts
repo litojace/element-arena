@@ -207,6 +207,7 @@ export const lightsOut: KnockoutFinish = {
   length: 1.1,
   still: 0.82,
   reach: { w: 200, h: 116, feet: 0.88 },
+  hold: (t) => ({ solid: 1 - smooth(span(t, ...OVER)) }),
   cues: [{ at: BLOW[0], sound: "story-finish-blow" }],
   /** Their own light goes out, a warm dark, and softly comes back. */
   dim: (t) => 0.72 * smooth(span(t, ...DARK)) * (1 - smooth(span(t, ...OVER))),

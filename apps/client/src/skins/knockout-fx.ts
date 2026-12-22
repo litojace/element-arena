@@ -44,6 +44,17 @@ export function finishLoop({ still, length }: KnockoutFinish, seconds: number) {
   return (still + t - HOLD) % length;
 }
 
+const heldAt = (finish: KnockoutFinish, at: number) =>
+  at >= 0 && at < finish.length ? finish.hold?.(at) : undefined;
+/** One who leaves with the finish: up until it starts, and back after it. */
+const satOn = (finish: KnockoutFinish, at: number) =>
+  at < finish.length
+    ? finish.hold?.(Math.max(0, at))
+    : {
+        asleep: 0,
+        shown: smooth(span(at, finish.length + 0.15, finish.length + 0.45)),
+      };
+
 /** The Wardrobe stage's loop: down, the show over them, up again. */
 const FALL = 0.35,
   SHOW = 0.5,
@@ -61,11 +72,14 @@ export function knockoutPreview(id: string, t: number, paused: boolean) {
       finish,
       down: true,
       at: (finish.rest ?? finish.still) as number | null,
+      held: finish.hold?.(finish.rest ?? finish.still),
     };
-  const at = t - SHOW;
+  const at = t - SHOW,
+    playing = at >= 0 && at < finish.length;
   return {
     finish,
     down: t >= FALL && t < UP,
-    at: at >= 0 && at < finish.length ? at : null,
+    at: playing ? at : null,
+    held: finish.leaves ? satOn(finish, at) : heldAt(finish, at),
   };
 }
