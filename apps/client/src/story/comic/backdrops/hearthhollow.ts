@@ -4,6 +4,8 @@
  * every hearth cold; the first hearth lit (panel 8); the festival, with
  * every window and lantern alight, by night. Then its close places: the
  * soup kitchen, the woodpile by the first house, the Chestnut Grove above.
+ * And its sky: up between the chimneys (panel 3), and the festival with a
+ * storm on the northern horizon (panel 18), whose two forks are props.
  */
 import type { Backdrop } from "./backdrop";
 
@@ -38,6 +40,29 @@ export const HEARTHHOLLOW_BACKDROPS = {
     },
     ground: "painted",
     light: "dim",
+  },
+  "hearthhollow-storm": {
+    layers: {
+      far: [
+        { picture: "hearthhollow-night-far" },
+        { picture: "hearthhollow-storm" },
+      ],
+      mid: [
+        { picture: "hearthhollow-night-mid" },
+        { picture: "hearthhollow-lanterns" },
+        { picture: "hearthhollow-lights", motion: "breathe" },
+      ],
+    },
+    ground: "painted",
+    light: "dim",
+  },
+  "hearthhollow-chimneys": {
+    layers: {
+      far: [{ picture: "hearthhollow-sky-up" }],
+      mid: [{ picture: "hearthhollow-sky-roofs" }],
+    },
+    ground: "painted",
+    light: "late",
   },
   "hearthhollow-kitchen": {
     layers: {

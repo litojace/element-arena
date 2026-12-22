@@ -5,40 +5,52 @@
 import type { Backdrop } from "./backdrop";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
+import { CANYON_BACKDROPS } from "./canyon";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { HEARTHHOLLOW_BACKDROPS } from "./hearthhollow";
+import { HIGH_STEPS_BACKDROPS } from "./high-steps";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { PEAKS_BACKDROPS } from "./peaks";
 import { PLAIN_BACKDROPS } from "./plain";
+import { SKY_TERRACE_BACKDROPS } from "./sky-terrace";
 import { SQUARE_BACKDROPS } from "./square";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
+import { WISH_WALL_BACKDROPS } from "./wish-wall";
 
 /** The files, apart, so a test can see no two use one name. */
 export const BACKDROP_FILES = [
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
+  CANYON_BACKDROPS,
   COLUMNS_BACKDROPS,
   HEARTHHOLLOW_BACKDROPS,
+  HIGH_STEPS_BACKDROPS,
   HOLLOW_BACKDROPS,
   PEAKS_BACKDROPS,
   PLAIN_BACKDROPS,
+  SKY_TERRACE_BACKDROPS,
   SQUARE_BACKDROPS,
   VALE_BACKDROPS,
   WELL_BACKDROPS,
+  WISH_WALL_BACKDROPS,
 ] as const;
 
 const ALL = {
   ...ARENA_BACKDROPS,
   ...CAMP_BACKDROPS,
+  ...CANYON_BACKDROPS,
   ...COLUMNS_BACKDROPS,
   ...HEARTHHOLLOW_BACKDROPS,
+  ...HIGH_STEPS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
   ...PEAKS_BACKDROPS,
   ...PLAIN_BACKDROPS,
+  ...SKY_TERRACE_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,
   ...WELL_BACKDROPS,
+  ...WISH_WALL_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;

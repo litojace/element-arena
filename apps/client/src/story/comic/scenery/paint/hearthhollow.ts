@@ -36,6 +36,7 @@ import {
   chestnutTree,
   cord,
   cordAt,
+  HOOP,
   festivalPole,
   paperLantern,
 } from "./peaks-props";
@@ -222,8 +223,8 @@ const POLES = [
   { x: 2262, y: 668, h: 452 },
 ] as const;
 const arm = (p: (typeof POLES)[number], side: 1 | -1): [number, number] => [
-  p.x + side * p.h * 0.14,
-  p.y - p.h * 0.86,
+  p.x + side * p.h * HOOP.out,
+  p.y - p.h * HOOP.up,
 ];
 const ACROSS = { a: arm(POLES[0], 1), b: arm(POLES[1], -1), sag: 74, n: 6 };
 /** A short tie at each outer arm, for one lantern. */

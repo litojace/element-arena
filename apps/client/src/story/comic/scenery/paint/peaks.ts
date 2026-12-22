@@ -24,6 +24,7 @@ import {
   chestnutTree,
   cord,
   cordAt,
+  HOOP,
   festivalPole,
   offeringUrn,
   paperLantern,
@@ -465,8 +466,8 @@ function mid(c: Ctx, light: PeaksLight) {
     const [ax, ay, ah] = poles[i];
     cord(
       c,
-      [ax + ah * 0.14, ay - ah * 0.86],
-      [x - h * 0.14, y - h * 0.86],
+      [ax + ah * HOOP.out, ay - ah * HOOP.up],
+      [x - h * HOOP.out, y - h * HOOP.up],
       34,
       light,
       { hooks: 5 },

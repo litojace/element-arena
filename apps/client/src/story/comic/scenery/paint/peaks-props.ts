@@ -225,7 +225,10 @@ export function cord(
   }
 }
 
-/** A festival pole: a tall bare mast, two arms, bronze cap. Its top's y. */
+/** A festival pole's hoop: how far out and up its sides are, of its height. */
+export const HOOP = { out: 0.13, up: 0.84 } as const;
+
+/** A festival pole: a tall bare mast, a hoop hung round it, bronze cap. */
 export function festivalPole(
   c: Ctx,
   x: number,
@@ -256,9 +259,36 @@ export function festivalPole(
     c.fill();
     ink(c, line, 0.8 * (1 - far));
   };
-  bar(x - h * 0.15, y - h * 0.87, h * 0.3, w * 0.8, PEAKS.wood);
+  // A hoop hung round it from its head, as on a maypole: its far half
+  // passes behind the pole, its near half in front.
+  const hoopY = y - h * HOOP.up,
+    hoopW = h * HOOP.out;
+  const hoop = (from: number, to: number) => {
+    const arc = () => {
+      c.beginPath();
+      c.ellipse(x, hoopY, hoopW, hoopW * 0.24, 0, from, to);
+    };
+    arc();
+    ink(c, w * 0.62 + 4, 0.8 * (1 - far));
+    arc();
+    c.lineWidth = pen(w * 0.62 + 1);
+    c.strokeStyle = css(aired(light, PEAKS.leafLit, from ? -0.24 : 0.06, far));
+    c.stroke();
+  };
+  const cords = (sides: readonly number[], dy: number) => {
+    for (const e of sides) {
+      c.beginPath();
+      c.moveTo(x, y - h * 0.955);
+      c.lineTo(x + e * hoopW, hoopY + dy);
+      ink(c, Math.max(1.2, w * 0.14), 0.75 * (1 - far));
+    }
+  };
+  hoop(Math.PI, Math.PI * 2);
   bar(x - w / 2, y - h * 0.97, w, h * 0.97, PEAKS.woodLit);
-  for (const v of [0.3, 0.6, 0.84])
+  cords([-0.98, 0.98], 0);
+  cords([-0.42, 0.42], hoopW * 0.2);
+  hoop(0, Math.PI);
+  for (const v of [0.3, 0.6])
     bar(x - w * 0.68, y - h * v, w * 1.36, w * 0.6, PEAKS.cord);
   bar(x - w * 1.3, y - w * 1.1, w * 2.6, w * 1.1, PEAKS.stone);
   c.beginPath();
@@ -325,13 +355,13 @@ export function paperLantern(
       const k =
         0.2 -
         u * 0.36 -
-        (rib > 0.86 ? 0.2 : 0) +
+        clamp01((rib - 0.8) * 12) * clamp01((1 - rib) * 14) * 0.2 +
         (0.5 - Math.abs(rib - 0.4)) * 0.16 +
         (fbm(tx / (s * 0.09), ty / (s * 0.12), seed, 3) - 0.5) * 0.24;
       return [
         ...aired(
           light,
-          k < -0.1 ? mix(tint, PEAKS.paperShade, 0.5) : tint,
+          mix(tint, PEAKS.paperShade, clamp01(0.1 - k * 1.6) * 0.8),
           k,
           far,
         ),
