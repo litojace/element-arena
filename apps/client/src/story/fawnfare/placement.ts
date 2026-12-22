@@ -92,7 +92,7 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
         put(part, j.head, H(j.head), body.rot + headRot);
         break;
       case "fork":
-        put(part, j.fork, H(j.fork), body.rot + headRot + pose.fork);
+        putFork(part);
         break;
       case "ruff":
         // Between the body and the head: it follows the head half way.
@@ -127,6 +127,19 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
         break;
       }
     }
+  }
+  function putFork(part: string) {
+    const { length, whole } = pose.forkReach;
+    const seen = whole ? "down" : view;
+    put(
+      part,
+      joints(stage, seen).fork,
+      H(j.fork),
+      body.rot + headRot + pose.fork,
+      1,
+      length,
+      art.frameOf(seen, part, pose.expression),
+    );
   }
   function placeLeg(part: string, l: LegPose) {
     const spec = j.legs[part];
@@ -172,6 +185,7 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
         raisedLast,
       );
   }
+  if (pose.forkReach.whole) bringForward(placements, "antlers", "head");
   // Raised legs are in front of everything, the far one first.
   const mirror = facing === "right";
   const all = [...placements, ...raisedLast];
@@ -179,7 +193,8 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     const a = rooted({ ...ANCHOR, x: p[0], y: p[1] }, j, root, mirror);
     return { x: a.x, y: a.y };
   };
-  const tip = turn(j.forkTip, j.fork, pose.fork);
+  const long = j.fork[1] + (j.forkTip[1] - j.fork[1]) * pose.forkReach.length;
+  const tip = turn([j.forkTip[0], long], j.fork, pose.fork);
   return {
     pieces: all.map((p) => rooted(p, j, root, mirror)),
     /** Where its rings and notes start, and its head and mouth. */
@@ -190,6 +205,15 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     },
   };
 }
+/** Draw `part` right over `over` instead of where the drawing has it. */
+function bringForward(all: Placement[], part: string, over: string) {
+  const [from, to] = [part, over].map((p) =>
+    all.findIndex((x) => x.part === p),
+  );
+  if (from < 0 || to < from) return;
+  all.splice(to, 0, ...all.splice(from, 1));
+}
+
 const ANCHOR: Placement = {
   part: "anchor",
   frame: "",

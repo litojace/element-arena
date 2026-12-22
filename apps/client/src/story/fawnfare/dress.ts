@@ -86,8 +86,14 @@ const CHIME: FawnPalette = {
 };
 
 /** The tuning fork: a stem from the brow and two parallel tines. */
-function fork(c: Ctx, x: number, y: number, len: number, gap: number) {
-  const fill = c.f.creamSolid;
+function fork(
+  c: Ctx,
+  x: number,
+  y: number,
+  len: number,
+  gap: number,
+  fill = c.f.creamSolid,
+) {
   const stem = y - len * 0.3;
   const d = `M${n(x - gap)} ${n(y - len)}L${n(x - gap)} ${n(stem - gap * 0.6)}Q${n(x - gap)} ${n(stem + gap * 0.5)} ${n(x)} ${n(stem + gap * 0.5)}Q${n(x + gap)} ${n(stem + gap * 0.5)} ${n(x + gap)} ${n(stem - gap * 0.6)}L${n(x + gap)} ${n(y - len)}`;
   return (
@@ -119,6 +125,32 @@ function fork(c: Ctx, x: number, y: number, len: number, gap: number) {
 export const forkLength = (stage: Stage, u: number) =>
   (stage === "newborn" ? 17 : 22) * u;
 
+/** Where the fork's tines stand, off its middle, in a view. */
+const forkGap = (view: Ctx["view"], u: number) =>
+  (view === "left" ? 2.6 : 5.4) * u;
+
+/** The fork's gold while it sounds, and the light along its tines. */
+const SOUNDING = { fill: "#f7c948", glint: "#fff6c9" };
+/**
+ * The fork as it sounds the last note, seen whole (the front view): the
+ * same fork, lit gold like the bell it is. It is laid over the cream one.
+ */
+export function soundingFork(c: Ctx, [x, y]: readonly [number, number]) {
+  const len = forkLength(c.stage, c.u),
+    gap = forkGap(c.view, c.u);
+  const glint = [-gap, gap]
+    .map((side) =>
+      line(
+        `M${n(x + side - 1.1)} ${n(y - len + 3)}L${n(x + side - 1.1)} ${n(y - len * 0.5)}`,
+        SOUNDING.glint,
+        1.3,
+        0.95,
+      ),
+    )
+    .join("");
+  return fork(c, x, y, len, gap, SOUNDING.fill) + glint;
+}
+
 export const chime: Dress = {
   palette: CHIME,
   faceMark: (c) => forkMark(c, "#fff6e6"),
@@ -126,7 +158,7 @@ export const chime: Dress = {
   antler(c, x, y) {
     const { stage, u, view } = c;
     const len = forkLength(stage, u);
-    const gap = view === "left" ? 2.6 * u : 5.4 * u;
+    const gap = forkGap(view, u);
     return (
       fork(c, x, y, len, gap) +
       (stage === "tuned"

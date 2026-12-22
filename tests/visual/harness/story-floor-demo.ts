@@ -21,6 +21,7 @@ import {
   seatStory,
 } from "../../../apps/server/src/story/story-room";
 import { audio } from "../../../apps/client/src/battle/scene-deps";
+import type { SkinLook } from "../../../apps/client/src/creature-design";
 import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/finale-bump";
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
@@ -33,8 +34,11 @@ export const prepareLastPage = (champion: CharacterId) =>
   lastNote.preparePage(FINALE_BUMP, { champion, skin: null }, audio);
 
 /** That page on its own, as the map opens it again. */
-export async function showLastPage(champion: CharacterId) {
-  const page = await prepareComic(FINALE_BUMP, { champion, skin: null });
+export async function showLastPage(
+  champion: CharacterId,
+  skin: SkinLook | null = null,
+) {
+  const page = await prepareComic(FINALE_BUMP, { champion, skin });
   void page.show();
 }
 

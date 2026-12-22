@@ -105,11 +105,12 @@ export interface PreparedComic {
 
 /** Paint a comic's cast (comic-stage.ts) and build its pages, ahead. */
 export async function prepareComic(
-  comic: Comic,
+  script: Comic,
   you: ComicYou,
   audio?: ComicAudio,
 ): Promise<PreparedComic> {
-  const stage = await ComicStage.open(comic, you);
+  const stage = await ComicStage.open(script, you);
+  const { comic } = stage;
   const built = buildLayer(comic, stage);
   return {
     show: ({ carried = false } = {}) =>

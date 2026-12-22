@@ -28,6 +28,7 @@ import {
   paintedRock,
 } from "./comic-backdrops";
 import { finalMood, finalPose } from "./comic-timing";
+import { settleTouch } from "./comic-touch";
 import type { Comic, ComicActor, ComicPanel } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -54,12 +55,25 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
 }
 
 export class ComicStage {
+  /** The comic, those who touch standing where they meet (comic-touch.ts). */
+  readonly comic: Comic;
+
   private constructor(
+    comic: Comic,
     private readonly you: ComicYou,
     private readonly stills: Map<string, PaintedPose>,
     private readonly rigs: ComicRigGame | undefined,
     private readonly scenery: ReadonlyMap<string, HTMLImageElement>,
-  ) {}
+  ) {
+    const settled = (panel: ComicPanel) => ({
+      ...panel,
+      actors: settleTouch(panel, (a) => this.still(a)),
+    });
+    this.comic = {
+      ...comic,
+      pages: comic.pages.map((p) => ({ ...p, panels: p.panels.map(settled) })),
+    };
+  }
 
   /** Painted rocks drawn as canvases for the panels, by rock (prop()). */
   private readonly props = new Map<number, HTMLCanvasElement>();
@@ -104,7 +118,7 @@ export class ComicStage {
         `comic ${comic.id}: the cast didn't paint (${you.champion}, ${you.skin?.skin ?? "own look"}): ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    return new ComicStage(you, stills, rigs, await scenery);
+    return new ComicStage(comic, you, stills, rigs, await scenery);
   }
 
   /** An actor's still picture, if it painted. */

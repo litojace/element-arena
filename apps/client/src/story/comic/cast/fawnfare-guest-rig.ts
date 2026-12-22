@@ -9,6 +9,7 @@ import type { Expression } from "../../fawnfare/face";
 import { paintFawnfare } from "../../fawnfare/fawnfare-rig";
 import { HEADBUTT_SECONDS, type FawnMove } from "../../fawnfare/poses";
 import type { ComicRig, RigMaker } from "./guest";
+import { LastingNote } from "./lasting-note";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: it stands large in its panels. */
@@ -38,6 +39,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
     for (const coat of coats) addAtlas(scene, coat);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
+    const note = new LastingNote();
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
       render({ order, held, mood, turned }, x, y, now, scale, alpha) {
@@ -47,7 +49,8 @@ export async function prepareFawnfare(): Promise<RigMaker> {
         const own = landed ? "bump" : (MOVES[doing.move] ?? "stand");
         const time = now / 1000;
         layer.setPosition(x, y).setScale(scale).setAlpha(alpha);
-        paintFawnfare(layer, {
+        const sounds = landed ? note.at(now) : undefined;
+        const at = paintFawnfare(layer, {
           x: 0,
           y: 0,
           q: PAINT,
@@ -58,8 +61,11 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           time,
           facing: order.facing,
           noShadow: true,
+          ...(sounds && { sounds }),
           ...(mood && { expression: FACES[mood] }),
         });
+        layer.clear();
+        if (sounds && at) note.drawRings(layer, at.forkTip, sounds.hum);
       },
       destroy: () => layer.destroy(),
     };

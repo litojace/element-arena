@@ -32,7 +32,8 @@ export const FINALE_BUMP: Comic = {
             ms: 6000,
           },
           shake: { at: 0, strength: "light" },
-          rings: { x: 50, bottom: 33 },
+          rings: { x: 40, bottom: 28 },
+          touch: { from: "fawnfare", on: "you", deep: 2 },
           actors: [
             {
               // You, leaning into it, eyes shut.
@@ -40,8 +41,8 @@ export const FINALE_BUMP: Comic = {
               pose: "idle",
               mood: "happy",
               facing: "right",
-              lean: 5,
-              spot: { x: 47, bottom: 7, height: 60, aside: -0.2 },
+              lean: 1,
+              spot: { x: 40, bottom: 13, height: 84 },
             },
             {
               // Its fork against your middle, its coat turning as we watch.
@@ -52,16 +53,24 @@ export const FINALE_BUMP: Comic = {
               mood: "happy",
               facing: "left",
               turns: { at: 300, ms: 1600 },
-              shade: { aside: 0.12, width: 1.15 },
-              spot: { x: 47, bottom: 6, height: 36, aside: 0.56 },
+              shade: { aside: 0.16, width: 0.9 },
+              spot: { x: 40, bottom: 5, height: 46 },
             },
           ],
           sounds: [
-            { text: "bonk.", x: 66, bottom: 33, tilt: -4, size: "soft" },
+            {
+              text: "bonk.",
+              x: 44,
+              bottom: 62,
+              tilt: -4,
+              size: "soft",
+              // It goes first: DO! is the last word of the panel.
+              drift: true,
+            },
             {
               text: { line: "story.finale.sung" },
-              x: 64,
-              bottom: 51,
+              x: 77,
+              bottom: 43,
               tilt: -5,
               size: "sung",
             },

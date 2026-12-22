@@ -28,7 +28,7 @@
     radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.4px, transparent 1.9px) 0
       0 / 8px 8px,
     repeating-conic-gradient(
-      from -8deg at 50% 67%,
+      from -8deg at 40% 72%,
       color-mix(in oklab, var(--el) 62%, var(--paper)) 0 11deg,
       color-mix(in oklab, var(--el) 28%, var(--paper)) 11deg 22deg
     );
@@ -136,10 +136,10 @@
 :root[data-ui="poster"] .story-comic .sc-sound.is-sung {
   translate: -50% 0;
   padding: 0.12em 0.3em;
-  font-size: clamp(60px, 20vh, 200px);
+  font-size: clamp(70px, 25vh, 250px);
   line-height: 1.25;
   color: var(--el-nature);
-  -webkit-text-stroke-width: clamp(9px, 2.8vh, 24px);
+  -webkit-text-stroke-width: clamp(10px, 3.4vh, 30px);
   filter: drop-shadow(6px 6px 0 rgba(13, 13, 15, 0.35));
 }
 :root[data-ui="poster"]
@@ -153,6 +153,24 @@
   .sc-panel.is-shown
   .sc-sound.is-sung.is-sung {
   animation: sc-sung 5600ms linear both;
+}
+/* "bonk." goes before the note does, with Reduce motion too (it only
+   fades there). */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.has-rings.is-shown
+  .sc-sound.is-drift {
+  animation: sc-bonk-still 1900ms linear both;
+}
+@keyframes sc-bonk-still {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  60% {
+    opacity: 1;
+  }
 }
 @keyframes sc-sung {
   0% {

@@ -85,6 +85,11 @@ export interface ComicActor {
    */
   shade?: { aside: number; width: number };
   /**
+   * Where its ground is, and its height for its shadow, when its picture
+   * reaches below its feet (comic-touch.ts works it out; never data).
+   */
+  ground?: { bottom: number; height: number };
+  /**
    * It holds its move all through the panel (a headbutt that landed)
    * instead of playing it once. Only guests with one to hold.
    */
@@ -193,6 +198,13 @@ export interface ComicPanel {
    * green; the panel's frame turns the same green (story-last-note.css).
    */
   rings?: { x: number; bottom: number };
+  /**
+   * Two of its cast touch: `from`, facing left, reaches `on`, facing right,
+   * `deep` into its outline (percent of the panel's height). Both name the
+   * same `spot.x`: they meet there, measured from how each is painted
+   * (comic-touch.ts), so no champion's shape needs a number here.
+   */
+  touch?: { from: ComicCast; on: ComicCast; deep: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */

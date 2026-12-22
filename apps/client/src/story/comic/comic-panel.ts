@@ -91,13 +91,16 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   // foot is at spot.bottom), on every panel that shows the ground.
   if (ground && !a.noShadow) {
     const { aside, width } = a.shade ?? { aside: 0, width: SHADE_WIDTH };
+    const { bottom, height } = a.ground ?? a.spot;
+    // Its place in shares of the shadow's own height, which is `height`'s.
+    const under = ((a.spot.aside ?? 0) * a.spot.height) / height;
     out.push(
       el("span", "sc-shade", {
         left: `${a.spot.x}%`,
-        bottom: `${a.spot.bottom}%`,
-        "--size": `${a.spot.height}%`,
+        bottom: `${bottom}%`,
+        "--size": `${height}%`,
         "--wide": `${width / SHADE_HEIGHT}`,
-        "--aside": `${(100 * ((a.spot.aside ?? 0) + aside)) / width}%`,
+        "--aside": `${(100 * (under + aside)) / width}%`,
       }),
     );
   }
