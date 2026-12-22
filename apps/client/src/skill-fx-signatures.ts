@@ -478,76 +478,7 @@ const frostBreath: ChannelFn = (g, a, x, y, angle) => {
 };
 
 // ───────────── Electric ─────────────
-const sparkTrail = shed(0.04, (fx, x, y, back) =>
-  sparks(fx, x, y, 1, SPARK, 0.4, { angle: back, spread: 0.8, z: 14 }),
-);
-const zap: ImpactFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    lance = a.id === "static-lance";
-  sparks(fx, x, y, lance ? 10 : 5, SPARK, lance ? 1.1 : 0.8);
-  if (lance)
-    fx.burst({
-      x,
-      y,
-      z: 16,
-      count: 3,
-      kind: "smoke",
-      color: [0x6a7488, 0x9aa4b8],
-      speed: [10, 40],
-      up: [30, 60],
-      life: [0.7, 1.1],
-      size: [9, 14],
-      grav: -18,
-      drag: 1.4,
-    });
-  fx.decal({
-    kind: "scorch",
-    x,
-    y,
-    r: lance ? 20 : 12,
-    color: 0x9fe8ff,
-    life: 2.2,
-  });
-};
-const staticGlide: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Charged up: static crackles off the fur and stands motes on end.
-  sparks(fx, x, y, 10, SPARK, 0.7, { z: 24 });
-  // Short arcs crackle off the body to the ground for a moment. A bolt lasts
-  // one frame, so it is drawn again a few times.
-  for (let k = 0; k < 5; k++)
-    scene.time.delayedCall(k * 55, () => {
-      const t = Math.random() * Math.PI * 2,
-        d = 26 + Math.random() * 18;
-      fx.bolt(
-        x,
-        y - 14,
-        x + Math.cos(t) * d,
-        y + Math.sin(t) * d * 0.6,
-        0xfff6c2,
-        {
-          width: 1.5,
-          jag: 0.3,
-          alpha: 0.9,
-        },
-      );
-      fx.glow(x, y, 46, 0x9fe8ff, 0.35, true);
-    });
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 8,
-    kind: "mote",
-    color: [0xfff6c2, 0x9fe8ff],
-    speed: [10, 50],
-    up: [40, 110],
-    life: [0.6, 1],
-    size: [1, 2],
-    grav: -30,
-    drag: 1.6,
-  });
-};
+
 const coilSwipe: CastFn = (scene, a, x, y, angle) => {
   const fx = fxFor(scene),
     reach = (a.range || 120) * 0.7;
@@ -1365,9 +1296,6 @@ const SIGNATURES: Record<string, Sig> = {
   "frost-bloom": { zone: frostBloomBurst },
   "frost-breath": { channel: frostBreath },
   // Electric
-  "spark-dart": { projectile: sparkTrail, impact: zap },
-  "static-lance": { projectile: sparkTrail, impact: zap },
-  "static-glide": { cast: staticGlide },
   "coil-swipe": { cast: coilSwipe },
   "magnet-lash": { projectile: magnetTrail, impact: magnetHit },
   "boulder-swipe": { cast: boulderSwipe },

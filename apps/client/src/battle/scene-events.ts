@@ -311,6 +311,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
       reducedMotion,
       ability?.id,
+      event.target ? kit.fxFor(this).follow(event.target) : undefined,
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
   if (event.kind === "hit" && !reducedMotion)

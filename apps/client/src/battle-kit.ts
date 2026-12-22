@@ -55,8 +55,13 @@ export { plateFx } from "./skill-fx-nature";
 export { drawLeafStorm } from "./ultimate-fx/leaf-storm";
 export { drawSiphon } from "./skill-fx-water";
 export { krakenHold } from "./ultimate-fx/kraken-grasp";
-export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
-export { MOUNTAIN_RING, drawMountain, giantLasts } from "./ultimate-fx/mountain-wake";
+export { drawLiveWire } from "./skill-fx-electric";
+export { holdRodLine } from "./skill-fx/voltkit/rod-line";
+export {
+  MOUNTAIN_RING,
+  drawMountain,
+  giantLasts,
+} from "./ultimate-fx/mountain-wake";
 export { drawLetGo } from "./ultimate-fx/held";
 export { holdSunlink } from "./ultimate-fx/sunlink";
 export { drawPreview, previewShape } from "./skill-preview";

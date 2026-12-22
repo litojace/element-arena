@@ -200,28 +200,6 @@ export function drawProjectile(
     g.fillStyle(WHITE, 0.8).fillCircle(pr.x - r * 0.3, pr.y - r * 0.3, r * 0.4);
   };
   switch (a.id) {
-    case "spark-dart":
-    case "static-lance": {
-      const len = a.id === "static-lance" ? 70 : 34;
-      const bx = pr.x - Math.cos(angle) * len,
-        by = pr.y - Math.sin(angle) * len;
-      g.lineStyle(r * 2.4, c, 0.18).lineBetween(bx, by, pr.x, pr.y);
-      g.lineStyle(3, c, 0.95);
-      zigzag(
-        g,
-        bx,
-        by,
-        pr.x,
-        pr.y,
-        a.id === "static-lance" ? 7 : 4,
-        r * 0.9,
-        seed,
-      );
-      g.lineStyle(1.5, WHITE, 0.9);
-      zigzag(g, bx, by, pr.x, pr.y, 4, r * 0.4, seed + 3);
-      g.fillStyle(WHITE).fillCircle(pr.x, pr.y, r * 0.55);
-      return;
-    }
     case "tide-needle": {
       const len = 30;
       const bx = pr.x - Math.cos(angle) * len,
@@ -699,9 +677,10 @@ export function playHit(
   color: number,
   reduced: boolean,
   move?: string,
+  at?: Follow,
 ) {
   const own = move === undefined ? undefined : moveHits[move];
-  if (own) return own(scene, x, y, color, shotIn(scene));
+  if (own) return own(scene, x, y, color, shotIn(scene), at);
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
     kit(scene, x, y, color, shotIn(scene));

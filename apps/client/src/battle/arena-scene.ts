@@ -3298,16 +3298,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const live =
           Math.hypot(z.x - x, z.y - y) <= rod.reach &&
           segmentClear({ x, y }, z);
-        kit.drawRodLine(
-          this,
+        kit.holdRodLine(this, {
+          owner: p.id,
           x,
-          y - jump,
-          z.x,
-          z.y,
-          reducedMotion ? 0 : _time,
-          CHARACTERS[p.character].color,
+          y: y - jump,
+          rod: z,
+          color: CHARACTERS[p.character].color,
           live,
-        );
+        });
       }
       // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
       // Sunlink: the ribbon to the ally it heals (held.ts).
