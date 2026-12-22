@@ -45,3 +45,9 @@ Cut by measurement (spectrogram, level): nobody has listened to them yet.
  43.3 s  story-breeze  (panel 16, shared)
  45.9 s  story-blip  (panel 17, shared: the soft pop)
 ```
+
+## Fixes after the first look
+
+`fixes/`: palms, dusk gate, bench, pond, cut from the comic reader at
+1440 x 900 (2x), some enlarged 2 or 3 times. The matching pictures in
+`backdrops/667-en` and `1440-en` are new; `667-vi` still has the old ones.
