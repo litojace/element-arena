@@ -30,7 +30,14 @@ import {
 import { litPaper, stoneBlock, tileRoof, type Pt, rod } from "./gardens-build";
 import { glowPoint } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
-import { CHERRY, EVERGREEN, MAPLE, cloudTree, petals } from "./gardens-plants";
+import {
+  CHERRY,
+  EVERGREEN,
+  MAPLE,
+  cloudTree,
+  ivy,
+  petals,
+} from "./gardens-plants";
 import {
   crescentMoon,
   farHills,
@@ -163,26 +170,18 @@ function wall(c: Ctx) {
     pillar(c, x, top);
     niche(c, x, FOOT - 74, 17);
   }
-  // Ivy over the coping, in hanging swags.
-  const r = rng(23);
-  for (const x of [330, 1000, 1210, 1700, 2180, 2560, 2930, 3330])
-    for (let k = 0; k < 90; k++) {
-      const t = r();
-      c.fillStyle = css(
-        mix(GARDEN.hedgeDeep, GARDEN.hedgeLit, r() * 0.75 * (1 - t * 0.5)),
-      );
-      c.beginPath();
-      c.ellipse(
-        x + (r() - 0.5) * 130 * (1 - t * 0.75) + Math.sin(t * 5 + x) * 12,
-        WALL_TOP + 24 + t * 112,
-        4 + r() * 4,
-        3 + r() * 3,
-        r() * 3,
-        0,
-        Math.PI * 2,
-      );
-      c.fill();
-    }
+  // Ivy grown over the coping from the garden behind.
+  [330, 1000, 1210, 1700, 2180, 2560, 2930, 3330].forEach((x, i) =>
+    ivy(
+      c,
+      x,
+      WALL_TOP + 8,
+      84 + ((i * 37) % 60),
+      130 + ((i * 29) % 40),
+      7,
+      230 + i,
+    ),
+  );
 }
 
 function pillar(c: Ctx, x: number, top: number) {
@@ -205,11 +204,12 @@ function pillar(c: Ctx, x: number, top: number) {
     [x + half + 12, top - 12],
   ];
   stoneBlock(c, cap, 77, 0.12, 0.03);
-  // Its far slope turns from the moon.
+  // The slope away from the moon, which stands over the yard's middle.
+  const away = x < W / 2 ? -1 : 1;
   trace(c, [
     [x, top - 62],
-    [x + half + 12, top - 12],
-    [x + 10, top - 12],
+    [x + away * (half + 12), top - 12],
+    [x + away * 10, top - 12],
   ]);
   c.fillStyle = css(GARDEN.stoneDeep, 0.4);
   c.fill();
@@ -250,7 +250,17 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
     c,
     (g) => {
       g.beginPath();
-      g.ellipse(x + 5 * s, y, 21 * s, 4.6 * s, 0, 0, Math.PI * 2);
+      // Away from the moon in the middle, and from Duskveil's lantern.
+      const away = Math.sign(x - W / 2);
+      g.ellipse(
+        x + away * 8 * s,
+        y + 2 * s,
+        24 * s,
+        4.4 * s,
+        away * 0.08,
+        0,
+        Math.PI * 2,
+      );
       g.fill();
     },
     6,
@@ -314,7 +324,9 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
  * warm, as it has been all night; its flame is the champion's own teal, and
  * turns amber once it hangs there (`hungWarm`, faded in by the comic).
  */
-const HUNG = { x: POSTS[0].x + 40, y: POSTS[0].y - 100, s: 1.5 };
+const HUNG = { x: POSTS[0].x + 64, y: POSTS[0].y - 100, s: 1.5 };
+/** The post's lower rim (lanternPost), where the arm is clamped on. */
+const RIM = { x: POSTS[0].x + 27, y: POSTS[0].y - 114 };
 const OWN = creaturePalette.duskveil;
 
 function hungLantern(g: Ctx, flame: { glow: RGB; heart: RGB; air: number }) {
@@ -323,10 +335,16 @@ function hungLantern(g: Ctx, flame: { glow: RGB; heart: RGB; air: number }) {
   const frame = css(hex(OWN.dark));
   g.lineCap = "round";
   g.beginPath();
-  g.moveTo(POSTS[0].x + 5, y - 12 * s);
-  g.quadraticCurveTo(x - 4 * s, y - 20 * s, x, y - 8 * s);
-  g.lineTo(...at(0, -2));
-  rod(g, 3 * s, frame);
+  g.moveTo(RIM.x, RIM.y);
+  g.lineTo(RIM.x + 10, RIM.y);
+  g.quadraticCurveTo(x, RIM.y - 1, x, RIM.y + 9);
+  rod(g, 2.4 * s, frame);
+  // The clamp round the rim; the ring the lantern hangs by.
+  g.fillStyle = frame;
+  g.fillRect(RIM.x - 5, RIM.y - 7, 9, 14);
+  g.beginPath();
+  g.arc(x, RIM.y + 11, 2.6 * s, 0, Math.PI * 2);
+  rod(g, 1.3 * s, frame);
   bloom(g, ...at(0, 10), 19 * s, 19 * s, flame.glow, flame.air);
   trace(g, [at(-7, 0), at(7, 0), at(5, 20), at(-5, 20)]);
   g.fillStyle = css(hex(OWN.accent));
@@ -352,7 +370,7 @@ const hung: Lamp = {
   x: HUNG.x,
   y: HUNG.y + 15,
   reach: 720,
-  pool: { x: HUNG.x + 170, y: POSTS[0].y + 74, rx: 620, ry: 132 },
+  pool: { x: HUNG.x + 24, y: POSTS[0].y + 40, rx: 640, ry: 128 },
   power: 1.05,
   halo: 230,
   // The lantern itself is a picture over its light (`hungOwn`), so the glow

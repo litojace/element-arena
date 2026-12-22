@@ -21,7 +21,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { stoneBlock, type Pt } from "./gardens-build";
+import { rod, stoneBlock, type Pt } from "./gardens-build";
 import { GARDEN } from "./gardens-palette";
 import type { Lamp } from "./night";
 
@@ -242,6 +242,194 @@ export const MAPLE: Crown = {
 
 export const EVERGREEN: Crown = HEDGE;
 
+/** Where a curve from `a` to `b`, drawn toward `bend`, runs at t. */
+const along = (a: Pt, bend: Pt, b: Pt, t: number): Pt => [
+  a[0] * (1 - t) ** 2 + bend[0] * 2 * t * (1 - t) + b[0] * t * t,
+  a[1] * (1 - t) ** 2 + bend[1] * 2 * t * (1 - t) + b[1] * t * t,
+];
+
+/** The outline of a limb on that curve, `half(t)` thick to each side. */
+function limb(a: Pt, bend: Pt, b: Pt, half: (t: number) => number): Pt[] {
+  const left: Pt[] = [],
+    right: Pt[] = [];
+  const n = 14;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n,
+      [x, y] = along(a, bend, b, t),
+      [px, py] = along(a, bend, b, Math.max(0, t - 0.02)),
+      [qx, qy] = along(a, bend, b, Math.min(1, t + 0.02));
+    const L = Math.hypot(qx - px, qy - py) || 1,
+      nx = (-(qy - py) / L) * half(t),
+      ny = ((qx - px) / L) * half(t);
+    left.push([x + nx, y + ny]);
+    right.unshift([x - nx, y - ny]);
+  }
+  return [...left, ...right];
+}
+
+/** Where each crown cloud's branch leaves the trunk: lowest first. */
+const FORKS = [0.66, 0.8, 0.95, 0.98, 1] as const;
+
+/**
+ * A tree's wood: the trunk widens into roots that go into the ground at
+ * (x, y), and splits into branches that thin out to each crown cloud. One
+ * outline goes round all of it, so no joint shows.
+ */
+function wood(
+  c: Ctx,
+  x: number,
+  y: number,
+  h: number,
+  lean: 1 | -1,
+  clouds: readonly { x: number; y: number; w: number }[],
+) {
+  const foot: Pt = [x, y],
+    bend: Pt = [x - lean * h * 0.025, y - h * 0.17],
+    top: Pt = [x + lean * h * 0.05, y - h * 0.36];
+  const limbs = [
+    limb(foot, bend, top, (t) => h * (0.034 - 0.018 * t + 0.03 * (1 - t) ** 9)),
+    ...[-1, 1].map((side) =>
+      limb(
+        [x + side * h * 0.012, y - h * 0.05],
+        [x + side * h * 0.035, y - h * 0.006],
+        [x + side * h * 0.075, y + h * 0.016],
+        (t) => h * (0.02 - 0.017 * t),
+      ),
+    ),
+    ...clouds.map((cl, i) => {
+      const from = along(foot, bend, top, FORKS[i]);
+      const to: Pt = [cl.x, cl.y + cl.w * 0.05];
+      return limb(
+        from,
+        [from[0] + (to[0] - from[0]) * 0.3, from[1] + (to[1] - from[1]) * 0.62],
+        to,
+        (t) => h * (0.0165 - 0.0105 * t),
+      );
+    }),
+  ];
+  for (const pts of limbs) {
+    trace(c, pts);
+    ink(c, h > 200 ? 3.4 : 2.6, 0.7);
+  }
+  const bark = c.createLinearGradient(x - h * 0.06, 0, x + h * 0.08, 0);
+  bark.addColorStop(0, css(GARDEN.barkLit));
+  bark.addColorStop(1, css(GARDEN.bark));
+  c.fillStyle = bark;
+  for (const pts of limbs) {
+    trace(c, pts);
+    c.fill();
+  }
+}
+
+/** A strip of rough grass from x0 to x1, its foot at y, `h` tall. */
+export function verge(
+  c: Ctx,
+  x0: number,
+  x1: number,
+  y: number,
+  h: number,
+  seed: number,
+) {
+  const crest = (x: number) =>
+    y - h * (0.72 + fbm(x / 70, seed, seed, 2) * 0.5);
+  const pts: Pt[] = [
+    [x1, y],
+    [x0, y],
+  ];
+  for (let x = x0; x <= x1; x += 12) pts.push([x, crest(x)]);
+  pts.push([x1, crest(x1)]);
+  trace(c, pts);
+  c.fillStyle = css(GARDEN.hedge);
+  c.fill();
+  trace(c, pts);
+  leafage(
+    c,
+    { x: x0, y: y - h * 1.3, w: x1 - x0, h: h * 1.3 },
+    seed,
+    7,
+    (_, py) => 0.2 + ((y - py) / h) * 0.42,
+  );
+  for (let x = x0 + 8, i = 0; x < x1; x += 22, i++)
+    tuft(c, x, crest(x) + 7, 15 + ((i * 5) % 4) * 3, seed + i);
+}
+
+/**
+ * Ivy grown over a wall's top at (x, y) and hanging down its face: stems
+ * from the coping, each with its leaves in pairs along it, small at the tip.
+ */
+export function ivy(
+  c: Ctx,
+  x: number,
+  y: number,
+  wide: number,
+  drop: number,
+  leaf: number,
+  seed: number,
+) {
+  const r = rng(seed);
+  const stems = Math.max(3, Math.round(wide / (leaf * 4)));
+  const leaves: {
+    x: number;
+    y: number;
+    s: number;
+    turn: number;
+    lit: number;
+  }[] = [];
+  for (let i = 0; i < stems; i++) {
+    const from = x + ((i + 0.5) / stems - 0.5) * wide;
+    const reach =
+      drop * (0.45 + r() * 0.55) * (1 - Math.abs(i / (stems - 1) - 0.5));
+    const sway = (r() - 0.5) * leaf * 5,
+      beat = 1.5 + r();
+    const at = (t: number): Pt => [
+      from + sway * Math.sin(t * beat * 2),
+      y - leaf + t * (reach + leaf),
+    ];
+    c.beginPath();
+    c.moveTo(...at(0));
+    for (let k = 1; k <= 12; k++) c.lineTo(...at(k / 12));
+    c.lineCap = "round";
+    rod(c, leaf * 0.34, css(GARDEN.bark));
+    const n = Math.max(3, Math.round(reach / (leaf * 1.15)));
+    for (let k = 0; k <= n; k++) {
+      const t = k / n,
+        [lx, ly] = at(t),
+        s = leaf * (1.1 - t * 0.45);
+      for (const side of k === n ? [0] : [-1, 1])
+        leaves.push({
+          x: lx + side * s * 0.85,
+          y: ly + (r() - 0.5) * leaf * 0.5,
+          s,
+          turn: side * 0.7 + (r() - 0.5) * 0.4,
+          lit: 0.75 - t * 0.35 - side * 0.12 + (r() - 0.5) * 0.3,
+        });
+    }
+  }
+  // Where it comes over the top, thick.
+  for (let i = 0; i < stems * 5; i++)
+    leaves.push({
+      x: x + (r() - 0.5) * (wide + leaf * 2),
+      y: y - leaf * (0.2 + r() * 0.9),
+      s: leaf * (0.9 + r() * 0.3),
+      turn: (r() - 0.5) * 1.4,
+      lit: 0.6 + r() * 0.4,
+    });
+  for (const { x: lx, y: ly, s, turn, lit } of leaves) {
+    c.save();
+    c.translate(lx, ly);
+    c.rotate(-turn);
+    // A heart, its point down.
+    c.beginPath();
+    c.moveTo(0, -s * 0.45);
+    c.bezierCurveTo(s * 0.5, -s, s * 1.1, -s * 0.1, 0, s);
+    c.bezierCurveTo(-s * 1.1, -s * 0.1, -s * 0.5, -s, 0, -s * 0.45);
+    c.fillStyle = css(mix(GARDEN.hedgeDeep, GARDEN.hedgeLit, clamp01(lit)));
+    c.fill();
+    if (leaf > 4) ink(c, 0.8, 0.45);
+    c.restore();
+  }
+}
+
 /**
  * A garden tree with a leaning trunk and its crown in flat clouds of leaf,
  * as a gardener has pruned it: each cloud lit on top, deep underneath.
@@ -270,31 +458,10 @@ export function cloudTree(
     y: y - (up + (r() - 0.5) * 0.04) * h,
     w: w * h * (0.9 + r() * 0.25),
   }));
-  const knee: Pt = [x + lean * h * 0.05, y - h * 0.3];
-  const limb = (a: Pt, b: Pt, w0: number, w1: number) => {
-    const dx = b[0] - a[0],
-      dy = b[1] - a[1],
-      L = Math.hypot(dx, dy) || 1,
-      nx = -dy / L,
-      ny = dx / L;
-    const pts: Pt[] = [
-      [a[0] + nx * w0, a[1] + ny * w0],
-      [b[0] + nx * w1, b[1] + ny * w1],
-      [b[0] - nx * w1, b[1] - ny * w1],
-      [a[0] - nx * w0, a[1] - ny * w0],
-    ];
-    const g = c.createLinearGradient(a[0] - w0, 0, a[0] + w0, 0);
-    g.addColorStop(0, css(GARDEN.barkLit));
-    g.addColorStop(1, css(GARDEN.bark));
-    trace(c, pts);
-    c.fillStyle = g;
-    c.fill();
-    trace(c, pts);
-    ink(c, 1.6, 0.6);
-  };
-  for (const cl of clouds)
-    limb(knee, [cl.x, cl.y + cl.w * 0.1], h * 0.024, h * 0.01);
-  limb([x, y + 2], knee, h * 0.04, h * 0.028);
+  wood(c, x, y, h, lean, clouds);
+  // Grass over the roots' ends.
+  for (const side of [-1, 1])
+    tuft(c, x + side * h * 0.07, y + h * 0.024, h * 0.055, seed + side);
   clouds.forEach((cl, i) => {
     const discs: [number, number, number][] = [];
     const n = 9;

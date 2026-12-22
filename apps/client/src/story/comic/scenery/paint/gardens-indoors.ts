@@ -4,6 +4,7 @@
  * things. By daylight colours, like everything night.ts lights.
  */
 import {
+  bloom,
   castShade,
   css,
   grain,
@@ -221,6 +222,22 @@ export function teapot(c: Ctx, x: number, y: number, s: number, col: RGB) {
   fill(0.2);
 }
 
+/** Steam from a spout at (x, y): a wisp that winds up, widens and thins. */
+function steam(c: Ctx, x: number, y: number, s: number) {
+  for (let i = 0; i < 26; i++) {
+    const t = i / 25;
+    bloom(
+      c,
+      x + s * (0.12 + t * 0.35 + Math.sin(t * 6.5) * 0.16 * (0.3 + t)),
+      y - t * s * 2.4,
+      s * (0.1 + t * 0.26),
+      s * (0.14 + t * 0.24),
+      GARDEN.paper,
+      0.26 * (1 - t) ** 0.8,
+    );
+  }
+}
+
 /** A standing lamp: a tall paper box in a timber frame, its foot at (x, y). */
 export function standingLamp(c: Ctx, x: number, y: number, h: number): Lamp {
   const w = h * 0.42;
@@ -323,19 +340,24 @@ export function hearth(c: Ctx, x: number, y: number, w: number): Lamp {
     }
   };
   coals(c, false);
-  // Hook and kettle.
-  const ky = y - w * 0.34,
-    s = w * 0.2;
+  // The kettle on its hook, low over the coals.
+  const ky = y - w * 0.13,
+    s = w * 0.21,
+    grip = ky - s * 1.97;
   timber(c, [
     [x - 5, -4],
     [x + 5, -4],
-    [x + 5, ky - s * 2.1],
-    [x - 5, ky - s * 2.1],
+    [x + 5, grip - s * 0.5],
+    [x - 5, grip - s * 0.5],
   ]);
   c.beginPath();
-  c.arc(x, ky - s * 2, s * 0.22, -Math.PI * 0.5, Math.PI * 0.9);
-  rod(c, 6, css(GARDEN.stoneDeep));
+  c.moveTo(x, grip - s * 0.55);
+  c.lineTo(x, grip - s * 0.2);
+  c.arc(x + s * 0.16, grip, s * 0.2, Math.PI * 1.1, Math.PI * 0.05, true);
+  c.lineCap = "round";
+  rod(c, 6, css(GARDEN.iron));
   teapot(c, x, ky, s, mix(GARDEN.stoneDeep, GARDEN.tileDeep, 0.5));
+  steam(c, x + s * 1.56, ky - s * 1.32, s);
   return {
     x,
     y,

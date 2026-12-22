@@ -32,7 +32,7 @@ import {
 } from "./gardens-indoors";
 import { cobbleAt } from "./gardens-hill";
 import { GARDEN } from "./gardens-palette";
-import { cloudTree, CHERRY } from "./gardens-plants";
+import { CHERRY, cloudTree, verge } from "./gardens-plants";
 import { crescentMoon, farHills, nightSky } from "./gardens-sky";
 import { paintMoonlit, type Lamps, type NightScene } from "./night";
 
@@ -164,9 +164,10 @@ const outside = (x: number, w: number) => (c: Ctx) => {
   crescentMoon(c, 900 + w * 0.7, 150, 22);
   farHills(c, 330, 8);
   c.restore();
-  cloudTree(c, x + w * 0.24, FLOOR - 40, 250, 5, CHERRY, 1);
-  // The street's paving, up to the step.
+  // The street's paving, up to the step; the grass across it.
   const kerb = FLOOR - 66;
+  verge(c, x, x + w, kerb + 4, 34, 61);
+  cloudTree(c, x + w * 0.24, kerb - 8, 230, 5, CHERRY, 1);
   texture(c, x, kerb, w, FLOOR - kerb, 1, (px, py) => {
     const z = 60 / (py - kerb + 34);
     const { edge, id } = cobbleAt((px - x - w / 2) * z, z * 190, 24);

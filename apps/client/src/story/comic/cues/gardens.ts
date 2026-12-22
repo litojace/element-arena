@@ -33,8 +33,8 @@ export const GARDENS_CUES = {
     recording: "story-oars",
     recipe: recipe(
       0,
-      rush(0.7, 700, 1500, 0.12, { at: 0.1 }),
-      rush(0.9, 600, 1300, 0.12, { at: 1.2 }),
+      rush(0.55, 700, 1500, 0.12),
+      rush(0.65, 600, 1300, 0.12, { at: 0.9 }),
     ),
   },
   // A copy of Inkpurr, giggling; `semitones` for another copy's voice.
@@ -105,7 +105,7 @@ export const GARDENS_CUES = {
     recording: "story-kettle",
     recipe: recipe(
       2,
-      rush(2.4, 700, 760, 0.1, { flutter: { rate: 13, depth: 0.5 } }),
+      rush(1.5, 700, 760, 0.1, { flutter: { rate: 13, depth: 0.5 } }),
     ),
   },
   // All of Inkpurr, purring.
@@ -113,7 +113,7 @@ export const GARDENS_CUES = {
     recording: "story-purrs",
     recipe: recipe(
       2,
-      rush(2.6, 380, 460, 0.3, { flutter: { rate: 24, depth: 0.8 } }),
+      rush(1.5, 380, 460, 0.3, { flutter: { rate: 24, depth: 0.8 } }),
     ),
   },
   // "Aww", from every copy at once.
@@ -136,7 +136,7 @@ export const GARDENS_CUES = {
     recording: "story-flame",
     recipe: recipe(
       3,
-      rush(2.1, 500, 650, 0.08, { flutter: { rate: 7, depth: 0.7 } }),
+      rush(1.5, 500, 650, 0.08, { flutter: { rate: 7, depth: 0.7 } }),
     ),
   },
   // Three copies, gone.

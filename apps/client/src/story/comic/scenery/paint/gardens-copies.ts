@@ -13,8 +13,9 @@ import {
 } from "../../../../boss-inkpurr";
 import { MOUTHP, buildInkPieces } from "../../../../boss-inkpurr-paint";
 import { copyBox, type CopyPlace } from "../gardens-copies";
-import { css, type Ctx } from "./brush";
+import { css, ink, mix, rng, type Ctx } from "./brush";
 import { GARDEN } from "./gardens-palette";
+import { moonlit } from "./night";
 
 /** Standing still in the raid's first phase. */
 const CALM: InkCue = {
@@ -59,8 +60,8 @@ function pieces(place: CopyPlace) {
   const pose = {
     ...inkPose(CALM),
     h: PERCHED,
-    look: place.asleep ? ("closed" as const) : ("idle" as const),
-    mouth: place.asleep ? ("flat" as const) : ("grin" as const),
+    look: "idle" as const,
+    mouth: "grin" as const,
     al: place.paws,
     ar: place.paws,
   };
@@ -69,9 +70,7 @@ function pieces(place: CopyPlace) {
     phase: 1,
     clock: 0,
     cheap: true,
-  }).placements.map((p) =>
-    p.piece.startsWith("mouth_") && !place.asleep ? widened(p) : p,
-  );
+  }).placements.map((p) => (p.piece.startsWith("mouth_") ? widened(p) : p));
 }
 
 /** A canvas of the painter's size and scale, drawn on by `draw`. */
@@ -172,4 +171,33 @@ function inked(
     draw(g, placed.filter(isFace));
   });
   c.drawImage(whole, 0, 0, w, h);
+  if (place.nest) nest(c, place.x - x, place.y - y, place.size);
+}
+
+/** Hedge leaves pushed up round one's foot at (x, y), by moonlight. */
+function nest(c: Ctx, x: number, y: number, size: number) {
+  const r = rng(Math.round(size * 1000));
+  const half = 62 * size,
+    n = 22;
+  for (let i = 0; i < n * 2; i++) {
+    const front = i >= n,
+      t = ((i % n) / (n - 1)) * 2 - 1;
+    // Lowest in the middle, where it sits: the hedge's top is dented.
+    const ly = y + (1 - t * t) * 7 * size + (front ? 5 * size : 0);
+    const lit = (front ? 0.62 : 0.85) + (r() - 0.5) * 0.3 - t * 0.12;
+    const leaf = mix(GARDEN.hedgeDeep, GARDEN.hedgeLit, lit);
+    c.beginPath();
+    c.ellipse(
+      x + t * half + (r() - 0.5) * 4,
+      ly + (r() - 0.5) * 4 * size,
+      (6 + r() * 3) * size,
+      (4 + r() * 2) * size,
+      t * 0.5 + (r() - 0.5),
+      0,
+      Math.PI * 2,
+    );
+    c.fillStyle = css(moonlit(leaf));
+    c.fill();
+    ink(c, 0.9, 0.4);
+  }
 }

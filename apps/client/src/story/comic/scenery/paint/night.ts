@@ -7,7 +7,7 @@
  * Opacity 1 of the overlay is the lit scene, to the pixel; anything between
  * is an honest mix of the two. Build-time only.
  */
-import { clamp01, css, type Ctx } from "./brush";
+import { clamp01, css, type Ctx, type RGB } from "./brush";
 import { GARDEN } from "./gardens-palette";
 
 /** A flame: where it burns and what it throws light on. */
@@ -30,6 +30,12 @@ export interface Lamp {
 type Light = readonly [number, number, number];
 /** What the moon leaves of a colour: cool and violet, never black. */
 const MOON: Light = [0.5, 0.5, 0.84];
+/** A colour by the moon alone, for what is painted straight to a picture. */
+export const moonlit = (col: RGB): RGB => [
+  col[0] * MOON[0],
+  col[1] * MOON[1],
+  col[2] * MOON[2],
+];
 /** What a lantern adds, times how near it is: amber. */
 const LAMP: Light = [1.2, 0.86, 0.36];
 /**

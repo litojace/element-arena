@@ -16,11 +16,11 @@ export const WIDE_LIGHTS = {
 export const ROW_LIGHTS: SceneBox = { x: 0, y: 180, w: FRAME.w, h: 664 };
 
 /** What the copies have moved in Teahouse Row. */
-export const ROW_STRAYS: SceneBox = { x: 985, y: 285, w: 1100, h: 485 };
+export const ROW_STRAYS: SceneBox = { x: 985, y: 320, w: 1140, h: 460 };
 
 /** The Lantern Yard's: its four posts; Duskveil's lantern hung on one. */
 export const YARD_LIGHTS = {
   posts: { x: 0, y: 160, w: FRAME.w, h: 740 },
-  hung: { x: 640, y: 180, w: 1545, h: 720 },
-  lantern: { x: 1325, y: 515, w: 95, h: 110 },
+  hung: { x: 640, y: 180, w: 1580, h: 720 },
+  lantern: { x: 1345, y: 525, w: 90, h: 100 },
 } satisfies Record<string, SceneBox>;

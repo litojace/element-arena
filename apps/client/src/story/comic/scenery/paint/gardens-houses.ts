@@ -9,7 +9,7 @@ import { paperScreen, stoneBlock, tileRoof, timber } from "./gardens-build";
 import { CREST, POND, across, at, type Bend } from "./gardens-hill";
 import type { Garden } from "./gardens-lamps";
 import { glowPoint, paperLantern, stoneLantern } from "./gardens-lanterns";
-import { CHERRY, EVERGREEN, cloudTree } from "./gardens-plants";
+import { CHERRY, EVERGREEN, cloudTree, ivy } from "./gardens-plants";
 import type { Lamp } from "./night";
 
 const { w: W } = FRAME;
@@ -206,21 +206,10 @@ export function yardWall(c: Ctx, lamps: Garden) {
   }
   // Ivy falling over it here and there.
   const r = rng(77);
-  for (let i = 0; i < 16; i++) {
-    const ix = x0 + r() * (x1 - x0);
-    if (Math.abs(ix - gate) < 60) continue;
-    for (let k = 0; k < 14; k++) {
-      c.fillStyle = css(mix(GARDEN.hedgeDeep, GARDEN.hedgeLit, r() * 0.8));
-      c.beginPath();
-      c.arc(
-        ix + (r() - 0.5) * 34,
-        y - h + r() * h * 0.6,
-        2.6 + r() * 2.4,
-        0,
-        Math.PI * 2,
-      );
-      c.fill();
-    }
+  for (let i = 0; i < 12; i++) {
+    const ix = x0 + ((i + 0.25 + r() * 0.5) / 12) * (x1 - x0);
+    if (Math.abs(ix - gate) < 80) continue;
+    ivy(c, ix, y - h + 3, 34 + r() * 26, h * (0.5 + r() * 0.35), 3.2, 700 + i);
   }
   // The gate: two posts, a round-topped timber door, its own small roof.
   for (const s of [-1, 1])
