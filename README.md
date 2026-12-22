@@ -7,3 +7,19 @@ Chapter 3, panel 1 as it ends, in the game's comic screen: `<language>-<size>.we
 ## 03-places
 
 Chapter 3, the other three places in the game's comic screen, with champions standing in for the panels' casts: Teahouse Row dark and lit, the teahouse, the Lantern Yard with its crowd, and with only Duskveil's lantern.
+
+## 07-comics
+
+All ten of chapter 3's comics, played with their sound in the game's comic screen, Vietnamese and English, 667x375: `ch3.<comic>-<language>-667x375.mp4`. The sound is raised 9 dB over the game, as chapter 4's clips are. The speech bubbles are today's; the manga ones come later. No "previously" still yet: it needs chapter 2's ending.
+
+## 08-phase-ends
+
+The end of "Lights On" (T8) at 844x390: the sixth lantern, Inkpurr stepping into the light, and the hold before the results. No sound in these two.
+
+## 09-stage-cards
+
+Every stage's card on the map, and T7's results, at 667x375, on a trial merge of this chapter with claude/story-kit-2, which draws the rule line. `cards-<language>.png` is enlarged 2x.
+
+## 10-desktop
+
+The comics' pages at 1440x900 in Vietnamese, and panel 1 with Reduce motion on (667x375). The opening's "Boo!" page, the maze and "hides better" are left out: a still catches them mid-move, so see their clips.
