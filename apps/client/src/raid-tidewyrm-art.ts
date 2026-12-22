@@ -6,7 +6,11 @@ import { groundHeight } from "../../../packages/shared/src/world-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
-import { TIDEWYRM, type RaidWarning } from "../../../packages/shared/src/raid";
+import {
+  highTideRise,
+  TIDEWYRM,
+  type RaidWarning,
+} from "../../../packages/shared/src/raid";
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
@@ -153,12 +157,9 @@ export function drawLagoon(
     lagoonMemory.set(g, mem);
   }
   const flooded = (r.floodUntil ?? 0) > t;
+  const rise = highTideRise(r, t);
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
-    const rise = Math.min(
-      1,
-      (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
-    );
     // A clearly visible tint: the flood piece three times over.
     L.put("flood", FLOOD.x, FLOOD.y, { a: Math.max(0.3, rise) });
     L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
@@ -168,10 +169,6 @@ export function drawLagoon(
     for (let j = 0; j < 7; j++)
       L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
   }
-  const riseOf = Math.min(
-    1,
-    (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
-  );
   const N = lagoonName;
   for (const [i, isl] of islands.entries()) {
     const { x, y } = isl;
@@ -238,7 +235,7 @@ export function drawLagoon(
     if (flooded)
       L.put(N.surf(R), x, y, {
         s: (R + 10 + m * Math.sin(t * 4 + i) * 2) / (R + 10),
-        a: Math.min(1, riseOf * 1.4) * dry,
+        a: Math.min(1, rise * 1.4) * dry,
       });
     L.put(N.body(R), x, y, { s: sb, a: dry });
     // Cracks from strands: one more and it sinks.

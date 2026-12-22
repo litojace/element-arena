@@ -105,7 +105,7 @@ const lines: Lines<typeof match> = {
   "match.result.again": "Jugar otra vez",
   "match.result.rematch": "Revancha",
   "match.result.changeFighter": "Cambiar luchador",
-  "match.result.share": "Compartir resultado",
+  "match.result.share": "Compartir",
   "match.result.backMenu": "Volver al menú",
   "match.result.backLobby": "Volver a la sala",
   "match.result.shareFailed":

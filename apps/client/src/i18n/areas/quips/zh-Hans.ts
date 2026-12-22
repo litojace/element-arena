@@ -289,7 +289,7 @@ const lines: Lines<typeof quips> = {
   "quips.wombolder.armoured": "敲我后背，是装甲。手指疼不疼？",
   "quips.wombolder.rump": "全场最硬的屁屁，从没输过。",
   "quips.wombolder.bulldoze": "A计划：推平。B计划：使劲推平。",
-  "quips.wombolder.tunnel": "挖了条隧道来打招呼。嗨。",
+  "quips.wombolder.tunnel": "我专门挖了条地道来跟你打招呼。嗨！",
   "quips.wombolder.boomerang": "灌木回旋镖！会回来的，跟我一样。",
   "quips.wombolder.cantJump": "刚才那是跳。袋熊说算就算。",
   "quips.wombolder.landslide": "山崩！我没有刹车。",
