@@ -1185,9 +1185,17 @@ function oneBoss(
       const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
       // Ascendant: the crown's far half under the head, its near half over it
       if (crown) put("crownB", `crownB_${hv}`, mul(hm, puff), headCut);
-      put("head", `head_${hv}`, mul(hm, puff), headCut);
-      if (phase > 2 && build.temper)
-        put("aglow", build.temper.aglow(hv), mul(hm, puff), headCut, came);
+      // furious, its lit head comes up through the calm one, then stands alone
+      const litUp = phase > 2 && build.temper ? came : 0;
+      if (litUp < 1) put("head", `head_${hv}`, mul(hm, puff), headCut);
+      if (litUp > 0)
+        put(
+          litUp < 1 ? "headLit" : "head",
+          build.temper!.litHead(hv),
+          mul(hm, puff),
+          headCut,
+          litUp,
+        );
       for (const { key, piece, m } of build.face(hv, P))
         put(key, piece, mul(hm, mul(m, puff)), headCut);
       if (crown) put("crownF", `crownF_${hv}`, mul(hm, puff), headCut);

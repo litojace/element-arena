@@ -303,9 +303,19 @@ interface Sea {
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 /** The water's pieces keep their own colours whatever tints the body. */
-const UNTINTED = /^(swirl|foam|lace|ripple|veil|wake|drop|aglow)/;
+const UNTINTED = /^(swirl|foam|lace|ripple|veil|wake|drop)/;
 const RING_LIFE = 1.9,
+  /** The redesign leaves out a ring fainter than this: nobody sees it go. */
+  FAINT = 0.05,
+  /** …and keeps this many at full strength, the older ones fading out for the new. */
+  CROWD = 3,
+  CROWDED_OUT = 0.3,
   PUFF_LIFE = 1.3;
+/** How much of a ring is left once newer ones crowd it out, 0–1. */
+function roomFor(rings: Sea["rings"], i: number, t: number) {
+  const newer = rings[i + CROWD];
+  return newer ? 1 - clamp((t - newer.at) / CROWDED_OUT) : 1;
+}
 /**
  * The living water round it, beyond what the pose places: ripple rings that
  * spread from where it floats (more often while it swims or attacks), a
@@ -321,6 +331,7 @@ function seaPlacements(
   water: LotlWater | undefined,
   dt: number,
   turned: boolean,
+  spare: boolean,
 ) {
   const S = rig.sea,
     back: LotlPlacement[] = [],
@@ -410,7 +421,16 @@ function seaPlacements(
         Math.pow(1 - q, 1.4) *
         Math.min(1, q * 8 + 0.15) *
         (0.75 + 0.25 * r.big);
-    ring(`rg${i}`, r.x - o.x + water.cx, r.y - o.y + water.cy, q, r.big, a);
+    const left = spare ? a * roomFor(S.rings, i, t) : a;
+    if (!spare || left >= FAINT)
+      ring(
+        `rg${i}`,
+        r.x - o.x + water.cx,
+        r.y - o.y + water.cy,
+        q,
+        r.big,
+        left,
+      );
   });
   // swimming: a wake opening behind it, and a trail of foam left on the water
   const dir = Math.atan2(S.vy, S.vx);
@@ -565,7 +585,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       !spinning &&
       !sweep;
   rig.sea.facing = shown;
-  const sea = seaPlacements(scene, rig, o, layout.water, dt, turned);
+  const sea = seaPlacements(scene, rig, o, layout.water, dt, turned, !!build);
   // the far halves of rings and the trail lie under it (after its shadow)
   const all = [
     ...layout.placements.slice(0, 1),
@@ -634,7 +654,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   }
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
-  rig.actor.sort("vz");
+  if (!inOrder(rig.actor.list as Sorted[])) rig.actor.sort("vz");
   const pearl = { x: o.x + layout.pearl.x, y: o.y + layout.pearl.y };
   // the pearl's glow and, in the last phase, the top gills' (the effects engine's light)
   if (!o.dead && P.h > -40 && (layout.pearlVisible || P.exposed > 0.05))
@@ -671,6 +691,16 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   };
 }
 
+/** Are the images shown already back to front? Most frames they are. */
+function inOrder(images: Sorted[]) {
+  let last = -1;
+  for (const img of images) {
+    if (!img.visible) continue;
+    if (img.vz < last) return false;
+    last = img.vz;
+  }
+  return true;
+}
 function createRig(g: Phaser.GameObjects.Graphics, look: LotlLookId): Rig {
   const scene = g.scene;
   const actor = scene.add.container(0, 0);

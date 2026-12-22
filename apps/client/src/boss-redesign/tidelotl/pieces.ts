@@ -3,6 +3,7 @@
 import { tidelotlPieces } from "../../boss-tidelotl";
 import { paintingDensity } from "../../boss-tidelotl-paint";
 import type { PieceSpec } from "../kit/atlas";
+import { stain, stained } from "../kit/stain";
 import { mix } from "../kit/color";
 import { VIEWS } from "../kit/view";
 import { paintAglow } from "./aglow";
@@ -17,6 +18,7 @@ import { ABYSS, LAGOON, type LotlLook } from "./palette";
 import { PEARL_BOX, paintPearl } from "./pearl";
 import { onHead } from "./place";
 import { PEARL } from "./shape";
+import { FURY, litHead } from "./temper";
 import { LEAF_BOX, STALK_BOX, STALK_ROOT, paintLeaf, paintStalk } from "./tail";
 
 /** Page pixels per unit: the face sharpest, what moves or lies in water less. */
@@ -29,7 +31,6 @@ const QUALITY = {
   gill: 1.5,
   tail: 1.3,
   leg: 1.3,
-  light: 1.1,
 };
 const LINE = 1.9;
 const HEAD_BOX: PieceSpec["box"] = [-108, -96, 108, 96];
@@ -69,11 +70,17 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       outline,
       paint: (c) => paintBody(c, v, m),
     });
+    // The furious head carries its lights: one image, not two.
     add({
-      name: `aglow_${v}`,
+      name: litHead(v),
       box: HEAD_BOX,
-      q: QUALITY.light,
-      paint: (c) => paintAglow(c, v, m),
+      q: QUALITY.head,
+      outline: { color: stained(m.line, FURY), width: LINE },
+      paint(c) {
+        paintHead(c, v, m);
+        stain(c, FURY);
+        paintAglow(c, v, m);
+      },
     });
     if (look === "ascendant")
       for (const front of [false, true])
@@ -81,6 +88,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
           name: `crown${front ? "F" : "B"}_${v}`,
           box: [-110, -130, 110, 30],
           q: QUALITY.head,
+          under: front ? undefined : [`head_${v}`],
           paint: (c) => paintCrown(c, v, front, m),
         });
     if (v > 2) continue;

@@ -3,23 +3,14 @@
 //   npx tsx scripts/boss-redesign/cost.ts <boss,boss,…> [rounds] [phase[:ascendant][:low][:4copies][:wind-up]]
 // e.g. "3" for the last chapter, "2:slam" winding up a slam in the second.
 import { openBlank, withPage } from "./browser";
-import type { Cost, Moment } from "./page/cost";
+import { momentOf } from "./moment";
+import type { Cost } from "./page/cost";
 
 const [, , bosses, rounds = "3", when = "1"] = process.argv;
-const [phase, ...rest] = when.split(":");
-const moment: Moment = {
-  phase: Number(phase) as Moment["phase"],
-  variant: rest.includes("ascendant") ? "ascendant" : undefined,
-  low: rest.includes("low"),
-  copies: Number(rest.find((word) => word.endsWith("copies"))?.[0] ?? 0),
-  windUp: rest.find(
-    (word) => !/^(ascendant|low|\dcopies)$/.test(word),
-  ) as Moment["windUp"],
-};
-/** Each way of drawing it: today's, a design painted on the spot, or loaded. */
+const moment = momentOf(when);
+/** Each way of drawing it: today's, or the design from the picture it ships as. */
 const WAYS = [
   { name: "today", look: "" },
-  { name: "a, painted", look: "a" },
   { name: "a, as a picture", look: "a", shipped: true },
 ];
 const middle = (values: number[]) =>
@@ -28,7 +19,10 @@ const middle = (values: number[]) =>
 for (const boss of bosses.split(",")) {
   const seen: Record<string, Cost[]> = {};
   for (let round = 0; round < Number(rounds); round++)
-    for (const { name, look, shipped } of WAYS)
+    // Turn about who goes first: what runs second can find the machine warm.
+    for (const { name, look, shipped } of round % 2
+      ? [...WAYS].reverse()
+      : WAYS)
       // A page of its own, so nothing painted before is reused.
       await withPage({ width: 1688, height: 780 }, async (page) => {
         await openBlank(page);
@@ -48,7 +42,7 @@ for (const boss of bosses.split(",")) {
       middle(seen[name].map((c) => c[key]));
     console.log(
       `${boss} ${name}: page ${of("pageMb").toFixed(2)} MB, first frame ${of("paintMs").toFixed(0)} ms, ` +
-        `${of("images")} images in ${of("drawCalls")} draw calls, ${(of("coveredPx") / 1000).toFixed(0)}k px, frame ${of("frameMs").toFixed(2)} ms ` +
+        `${of("images")} images in ${of("drawCalls")} draw calls, ${(of("coveredPx") / 1000).toFixed(0)}k px, frame ${of("frameMs").toFixed(2)} ms, at best ${Math.min(...seen[name].map((c) => c.frameMs)).toFixed(2)} ` +
         `(${seen[name].map((c) => c.frameMs.toFixed(2)).join(" ")}), ` +
         `placing it ${of("placeMs").toFixed(3)} ms`,
     );

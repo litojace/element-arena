@@ -12,8 +12,8 @@ export interface LotlTemper {
   tint(phase: number, turned: number): number;
   /** Is this piece skin? Gills, eyes and pearl keep their colors. */
   skin(piece: string): boolean;
-  /** The piece that lights its spots in a view, in the last chapter. */
-  aglow(view: number): string;
+  /** Its head with its spots alight, in a view: the last chapter's. */
+  litHead(view: number): string;
   /** What leaves it, by chapter, from the middle of its waterline. */
   risers(phase: number): Riser[];
 }
@@ -40,6 +40,9 @@ const TINTS: Record<number, [number, number, number]> = {
   2: [205, 232, 246],
   3: [158, 190, 255],
 };
+/** The last chapter's water, which its lit head is painted in already. */
+export const FURY = TINTS[3];
+export const litHead = (view: number) => `lit_${view}`;
 
 function settle(P: LotlPose, c: LotlCue) {
   P.turned = c.reduced ? 1 : smooth(0.05, 0.6, c.roarAge);
@@ -72,7 +75,7 @@ export const TEMPER: LotlTemper = {
     (channel(phase, turned, 1) << 8) |
     channel(phase, turned, 2),
   skin: (piece) => /^(head|body|leg|stalk)/.test(piece),
-  aglow: (view) => `aglow_${view}`,
+  litHead,
   risers: (phase) =>
     [-74, 66, -30, 88, 20]
       .slice(0, phase === 3 ? 5 : phase === 2 ? 2 : 0)

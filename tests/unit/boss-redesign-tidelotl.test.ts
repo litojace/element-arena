@@ -89,9 +89,9 @@ describe("Tidelotl's anger", () => {
     expect(pieces(annoyed.placements)).toEqual(
       expect.arrayContaining(["eyes_1_annoyed", "mouth_1_pout", "gill_0_hot"]),
     );
-    expect(pieces(annoyed.placements)).not.toContain("aglow_1");
+    expect(pieces(annoyed.placements)).not.toContain("lit_1");
     expect(pieces(furious.placements)).toEqual(
-      expect.arrayContaining(["eyes_1_furious", "mouth_1_snarl", "aglow_1"]),
+      expect.arrayContaining(["eyes_1_furious", "mouth_1_snarl", "lit_1"]),
     );
     expect(furious.pose.flare).toBeGreaterThan(annoyed.pose.flare);
     expect(annoyed.pose.flare).toBeGreaterThan(calm.pose.flare);
@@ -99,7 +99,7 @@ describe("Tidelotl's anger", () => {
 
   it("comes on as it roars, without a jump", () => {
     const shown = (roarAge: number) =>
-      frame({ phase: 3, roarAge }).placements.find((p) => p.piece === "aglow_1")
+      frame({ phase: 3, roarAge }).placements.find((p) => p.piece === "lit_1")
         ?.alpha ?? 0;
     expect(shown(0)).toBe(0);
     expect(shown(3)).toBeCloseTo(1);
@@ -112,7 +112,7 @@ describe("Tidelotl's anger", () => {
       for (let clock = 0; clock < 4; clock += 0.2) {
         const now = pieces(frame({ phase: 3, clock, ...cue }).placements);
         expect(now).not.toContain("drop");
-        expect(now).toContain("aglow_1");
+        expect(now).toContain("lit_1");
         expect(now).toContain("eyes_1_furious");
       }
   });

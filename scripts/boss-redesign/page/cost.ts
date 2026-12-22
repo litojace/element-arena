@@ -27,7 +27,7 @@ export interface Cost {
   /** The part of it the boss's own code takes: posing and placing him. */
   placeMs: number;
 }
-const SCREEN = { width: 1688, height: 780, zoom: 1.32 };
+export const SCREEN = { width: 1688, height: 780, zoom: 1.32 };
 const FRAMES = 160;
 /** The bosses' own pages, by their textures' names. */
 const ATLAS =
@@ -56,6 +56,24 @@ const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
   startedAt: time - 0.7,
   at: time + 0.7,
 });
+/** Puts a boss at rest in the moment it is measured at. */
+export function dress(
+  scene: Phaser.Scene,
+  state: ReturnType<typeof atRest>,
+  { variant, windUp, copies, low }: Moment,
+  clock: number,
+) {
+  state.time = clock;
+  if (variant) state.raid!.variant = variant;
+  if (low) fxFor(scene).density = 0.35;
+  if (copies)
+    state.raid!.decoys = Array.from({ length: copies }, (_, i) => ({
+      id: i + 1,
+      x: Math.cos(i * 2.4) * 230,
+      y: Math.sin(i * 2.4) * 110,
+    }));
+  if (windUp) state.raid!.warnings = [halfway(windUp, clock)];
+}
 /** Counts the calls that draw; returns how many since it was last asked. */
 function countDraws(gl: WebGLRenderingContext) {
   let drawn = 0;
@@ -83,7 +101,7 @@ export async function measure(
   boss: RaidBossId,
   look: string,
   shipped = false,
-  { phase, variant, windUp, copies, low }: Moment = { phase: 1 },
+  moment: Moment = { phase: 1 },
 ): Promise<Cost> {
   showDesign(look, shipped);
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
@@ -98,7 +116,7 @@ export async function measure(
     scene: {
       preload(this: Phaser.Scene) {
         queueBossSpellArt(this);
-        queueBossPage(this, boss, variant);
+        queueBossPage(this, boss, moment.variant);
       },
       create(this: Phaser.Scene) {
         scene = this;
@@ -109,20 +127,12 @@ export async function measure(
   });
   await loaded;
   game.loop.sleep();
-  const state = atRest({ boss, turn: 0, phase }),
+  const state = atRest({ boss, turn: 0, phase: moment.phase }),
     self = state.players.find((p) => p.raidBoss)!,
     g = scene.add
       .graphics()
       .setPosition(SCREEN.width / 2, SCREEN.height * 0.6)
       .setScale(SCREEN.zoom);
-  if (variant) state.raid!.variant = variant;
-  if (low) fxFor(scene).density = 0.35;
-  if (copies)
-    state.raid!.decoys = Array.from({ length: copies }, (_, i) => ({
-      id: i + 1,
-      x: Math.cos(i * 2.4) * 230,
-      y: Math.sin(i * 2.4) * 110,
-    }));
   const gl = (game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl,
     pixel = new Uint8Array(4),
     times: number[] = [],
@@ -141,8 +151,7 @@ export async function measure(
     };
   paint = () => {
     g.clear();
-    state.time = clock;
-    if (windUp) state.raid!.warnings = [halfway(windUp, clock)];
+    dress(scene, state, moment, clock);
     const from = performance.now();
     painters[boss](g, state, false, clock);
     placing.push(performance.now() - from);

@@ -84,6 +84,8 @@ export function prismellPieces(): PieceSpec[] {
       box: CREST_BOX,
       q: QUALITY.crest,
       outline: { ...outline, width: 1.2 },
+      // Both turn and grow round the shell's middle: what it hides stays hidden.
+      under: [`shell_${v}_calm`],
       paint: (c) => paintCrest(c, v, m),
     });
     if (v > 2) continue;

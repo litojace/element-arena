@@ -128,7 +128,8 @@ export function seamLight(m: Materials): Material {
       small = smooth(0, 0.7, at.round) * 0.6 + 0.4,
       far = Math.min(at.toSeam, Math.abs(p.x), at.toRib + 1.5) / (6.5 * small),
       round = Math.pow(Math.max(0, 1 - far), 2.2) * 0.5,
-      k = clamp(seen.z * 3);
+      // None in the shade underneath: the neck hides most of it there.
+      k = clamp(seen.z * 3) * smooth(-56, -26, p.y);
     return blend(
       [halo[0] * round * k, halo[1] * round * k, halo[2] * round * k],
       core,
