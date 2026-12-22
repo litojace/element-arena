@@ -73,6 +73,8 @@ const SLOT: Slot | undefined =
       : MOVE === "basic"
         ? MOVE
         : Number(MOVE);
+/** How far down the screen the target stands (0: level with the caster). */
+const TARGET_DY = Number(process.env.TARGET_DY) || 0;
 /** How far the target stands; TWO=1 has it cast the same move back. */
 const TARGET_DX =
   Number(process.env.TARGET_DX) ||
@@ -88,6 +90,7 @@ function seats(): Seat[] {
       rites: RITES,
     });
     pair[1].walk = TARGET_WALK;
+    if (TARGET_DY) pair[1].dy = TARGET_DY;
     if (process.env.TWO) Object.assign(pair[1], { champion: ID, casts: true });
     return [...pair, ...MORE];
   }

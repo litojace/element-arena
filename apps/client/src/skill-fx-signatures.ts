@@ -163,88 +163,7 @@ const shed =
   };
 const WATER = [0x6fd3ff, 0xf2fdff, 0x3fa9e0];
 const ICE = [0xdff8ff, 0xb8ecff, 0x8fd8ff];
-const CHESTNUT = [0x7a4a24, 0x4a2c14, 0xc98b4a];
 
-// ───────────── Fire ─────────────
-const emberLobTrail = shed(0.05, (fx, x, y, back) => {
-  embers(fx, x, y, 1, 20);
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: 1,
-    kind: "smoke",
-    color: [0x5e5450],
-    angle: back,
-    spread: 0.3,
-    speed: [10, 30],
-    up: [10, 30],
-    life: [0.4, 0.7],
-    size: [5, 8],
-    grav: -10,
-    drag: 1.4,
-  });
-});
-const emberLobHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  embers(fx, x, y, 6, 70);
-  sparks(fx, x, y, 4, [0xffd76a, WHITE], 0.7);
-  fx.decal({ kind: "scorch", x, y, r: 14, color: 0xff7a2a, life: 2 });
-};
-const mortarLand: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    a = z.ability;
-  if (progress < (a.tickDelay ?? 0.35) / a.duration) return;
-  fx.trail(`sig-mortar${z.id}`, 999, () => {
-    // The chestnut bursts: shell shards bounce, a lick of flame, a puff of smoke.
-    chunks(fx, z.x, z.y, 10, CHESTNUT, [80, 220], [2, 3.6]);
-    fx.burst({
-      x: z.x,
-      y: z.y,
-      z: 10,
-      count: 10,
-      kind: "flame",
-      dotCore: true,
-      color: [0xff8a3d, 0xffd76a],
-      speed: [30, z.radius],
-      up: [40, 120],
-      life: [0.25, 0.5],
-      size: [8, 13],
-      drag: 3,
-    });
-    smoke(fx, z.x, z.y, 5, undefined, [14, 22]);
-    embers(fx, z.x, z.y, 10, z.radius);
-  });
-};
-const hotCoals: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    r = z.radius;
-  if (progress > 0.96) return;
-  // Glowing coals on the floor that pop, throwing sparks and embers.
-  fx.trail(`sig-coals${z.id}`, 0.07, () => {
-    const aa = Math.random() * TAU,
-      d = Math.sqrt(Math.random()) * r * 0.85,
-      x = z.x + Math.cos(aa) * d,
-      y = z.y + Math.sin(aa) * d * SQ;
-    if (Math.random() < 0.3)
-      sparks(fx, x, y, 2, [0xffd76a, 0xff8a3d, WHITE], 0.6, { z: 2 });
-    else embers(fx, x, y, 1, 15);
-  });
-  for (let i = 0; i < 4; i++) {
-    const aa = i * 1.7 + z.id,
-      d = r * (0.25 + (i % 2) * 0.35);
-    fx.glow(
-      z.x + Math.cos(aa) * d,
-      z.y + Math.sin(aa) * d * SQ,
-      22,
-      0xff7a2a,
-      0.35 + 0.15 * Math.sin(progress * 40 + i),
-      true,
-    );
-  }
-  // Heat haze above.
-  fx.glow(z.x, z.y - 40, r * 0.8, 0xffd76a, 0.08, false, 1.8);
-};
 // ───────────── Water and ice ─────────────
 const needleTrail = shed(0.05, (fx, x, y, back) =>
   splash(fx, x, y, 1, WATER, 0.35, { angle: back, spread: 0.5, z: 14 }),
@@ -1148,9 +1067,6 @@ const wingCloak: CastFn = (scene, _a, x, y) => {
 
 const SIGNATURES: Record<string, Sig> = {
   // Fire
-  "ember-lob": { projectile: emberLobTrail, impact: emberLobHit },
-  "chestnut-mortar": { zone: mortarLand },
-  "hot-coals": { zone: hotCoals },
   // Water and ice
   "tide-needle": { projectile: needleTrail, impact: needleHit },
   "tide-double": { cast: tideDouble },

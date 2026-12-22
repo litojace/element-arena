@@ -20,7 +20,6 @@ import { SIGNED } from "./skill-fx-signatures";
 /** Moves drawn by element that throw off their own matter. */
 export const BESPOKE: ReadonlySet<string> = new Set([
   "gill-siphon",
-  "ember-curtain",
   "halcyon-rewind",
   "pinning-quill",
   "bush-boomerang",
