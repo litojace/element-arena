@@ -56,14 +56,14 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               pose: "victory",
               facing: "left",
               echo: true,
-              spot: { x: 81, bottom: 26, height: 25 },
+              spot: { x: 79.5, bottom: 26, height: 25 },
             },
             {
               who: "tidefin",
               pose: "victory",
               facing: "left",
               echo: true,
-              spot: { x: 86, bottom: 26, height: 23 },
+              spot: { x: 83.5, bottom: 26, height: 23 },
             },
             {
               who: "mystowl",
