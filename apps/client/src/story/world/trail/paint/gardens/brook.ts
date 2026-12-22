@@ -1,8 +1,9 @@
 /**
- * The brook the arched bridge crosses: it comes down from a spring among
- * the trees, runs under the arch and widens into a lily pool before it.
+ * The brook the arched bridge crosses: it wells up between mossy rocks,
+ * widens as it comes nearer, runs under the arch and widens into a lily pool before it.
  */
 import {
+  castShade,
   clamp01,
   css,
   fbm,
@@ -14,6 +15,7 @@ import {
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
 import { GARDEN } from "../../../../comic/scenery/paint/gardens-palette";
+import { stoneBlock } from "../../../../comic/scenery/paint/gardens-build";
 import { lilies } from "../../../../comic/scenery/paint/gardens-plants";
 import type { Stand } from "../stand";
 import { bankStones, stillWater } from "./water";
@@ -30,11 +32,11 @@ const COURSE: readonly (readonly [up: number, mid: number, half: number])[] = [
   [12, 0, 52],
   [28, 0, 46],
   [58, 4, 37],
-  [78, 14, 26],
-  [96, 25, 18],
-  [112, 30, 13],
-  [124, 30, 9],
-  [130, 29, 0],
+  [78, 14, 27],
+  [96, 25, 19],
+  [112, 32, 12],
+  [124, 35, 7],
+  [130, 35, 5],
 ];
 const [FRONT, BACK] = [COURSE[0][0], COURSE[COURSE.length - 1][0]];
 
@@ -61,6 +63,78 @@ function banks(s: Stand): P[] {
       return [s.x + (mid + way * half * worn) * s.k, s.y - up * s.k];
     });
   return [...side(-1), ...side(1).reverse()];
+}
+
+/** A rock of the spring: from its middle, `w` wide and `h` high. */
+interface Rock {
+  dx: number;
+  up: number;
+  w: number;
+  h: number;
+  light: number;
+}
+/** Behind the water's mouth, then at its sides, the nearest last. */
+const SPRING: readonly Rock[] = [
+  { dx: 1, up: 7, w: 25, h: 17, light: -0.06 },
+  { dx: -12, up: 2, w: 19, h: 15, light: 0.04 },
+  { dx: 13, up: 1, w: 21, h: 18, light: -0.02 },
+  { dx: -16, up: -5, w: 11, h: 7, light: 0.06 },
+  { dx: 17, up: -6, w: 12, h: 7, light: 0.02 },
+];
+
+/** Where the brook begins: water out of the dark between mossy rocks. */
+function spring(c: Ctx, s: Stand) {
+  const { mid } = courseAt(BACK - 1);
+  const [x, y] = [s.x + mid * s.k, s.y - (BACK - 6) * s.k];
+  castShade(c, (g) => {
+    g.beginPath();
+    g.ellipse(x + 9 * s.k, y, 27 * s.k, 6 * s.k, 0, 0, Math.PI * 2);
+    g.fill();
+  });
+  const rock = ({ dx, up, w, h, light }: Rock, i: number) => {
+    const at = (u: number, v: number): P => [
+      x + (dx + u * w) * s.k,
+      y - (up + v * h) * s.k,
+    ];
+    const lean = (hash01(i, s.seed + 3) - 0.5) * 0.2;
+    stoneBlock(
+      c,
+      [
+        at(-0.5, 0.08),
+        at(-0.46, 0.5),
+        at(-0.24 + lean, 0.92),
+        at(0.16 + lean, 1),
+        at(0.42, 0.62),
+        at(0.5, 0.1),
+        at(0.2, -0.06),
+        at(-0.25, -0.05),
+      ],
+      s.seed + 60 + i,
+      light,
+      0.34,
+      1.5,
+    );
+  };
+  rock(SPRING[0], 0);
+  // The mouth, and the water sliding out of it over a lip.
+  c.beginPath();
+  c.ellipse(x, y + 1 * s.k, 7 * s.k, 9 * s.k, 0, Math.PI, 0);
+  c.fillStyle = css(GARDEN.waterDeep);
+  c.fill();
+  c.lineCap = "round";
+  for (const [dx, long] of [
+    [-3, 7],
+    [0.5, 10],
+    [3.5, 6],
+  ] as const) {
+    c.beginPath();
+    c.moveTo(x + dx * s.k, y - 2 * s.k);
+    c.lineTo(x + dx * 1.3 * s.k, y + long * s.k);
+    c.lineWidth = pen(1.8);
+    c.strokeStyle = css(GARDEN.moonGlow, 0.5);
+    c.stroke();
+  }
+  SPRING.slice(1).forEach((r, i) => rock(r, i + 1));
 }
 
 /** The brook; `over` paints on its water, before its lilies and stones. */
@@ -99,7 +173,7 @@ export function brook(c: Ctx, s: Stand, over: () => void) {
   // Stones along both banks, smaller up the way; none where the bridge is.
   const set = edge.flatMap(([x, y], i) => {
     const up = (s.y - y) / s.k;
-    if (up > -2 && up < 62) return [];
+    if ((up > -2 && up < 62) || up > BACK - 14) return [];
     const near = up < 0,
       far = clamp01((up - 40) / 110);
     // Set close round the pool; up the brook only here and there.
@@ -108,4 +182,5 @@ export function brook(c: Ctx, s: Stand, over: () => void) {
     return [{ x: x + stray, y, size: (9 - far * 4) * s.k }];
   });
   bankStones(c, set, s.seed);
+  spring(c, s);
 }
