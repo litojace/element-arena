@@ -17,11 +17,10 @@ Not final in these pictures, because the panels themselves wait for #1548:
 ## Round 6: the fuller comics, all twelve, in English
 
 `round-6/` has one sheet a comic, in story order, at 667x375 and 844x390
-(`claude/story-chapter-7` at 1fce16dd): 79 pages, each as it stands once its
+(`claude/story-chapter-7` at 2f23c6ae): 82 pages, each as it stands once its
 motion is over. A page with replies shows both; the page a reply opens is
 next to it. Checked at 852x393 (Dynamic Island inset) and 1440x900 too.
 
 Not final: "remember" (last comic) is black until chapter 6's panel is there;
-the two "Previously" pages and the gardener who was asleep are not built; the
-bubbles are today's, not the manga ones; the last card's "Coming soon" is the
+the second "Previously" page is not built, for the same reason; the bubbles are today's, not the manga ones; the last card's "Coming soon" is the
 player's own.
