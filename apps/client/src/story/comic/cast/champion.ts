@@ -31,10 +31,12 @@ export const championRig =
     rig.setDepth(depth);
     let drawn = false;
     // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)
-    const seen = `rig-${champion}-${order.facing}-`;
+    const seen = [order.facing, ...(order.turnsFrom ?? [])].map(
+      (facing) => `rig-${champion}-${facing}-`,
+    );
     return {
       parts: assets
-        .filter((a) => a.key.startsWith(seen))
+        .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
         .map(({ key }) => ({
           key,
           painted: zoom * ART_PER_RIG_UNIT,

@@ -12,6 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
+import type { Facing, ThingInHand } from "./comic-types";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -19,12 +20,16 @@ export interface PoseOrder {
   skin: SkinLook | null;
   pose: AnimationState;
   at: number;
-  facing: "down" | "left" | "right" | "up";
+  facing: Facing;
+  /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
+  turnsFrom?: readonly Facing[];
   shell: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** What it has with it (ComicActor.has). */
+  has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -42,6 +47,7 @@ export const poseKey = (p: PoseOrder) =>
     p.light ?? "",
     p.crest ?? "",
     p.mood ?? "",
+    p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 
 export const ANGLE = {

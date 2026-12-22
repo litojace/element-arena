@@ -14,7 +14,7 @@
  */
 import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
-import { cameraOf } from "./comic-timing";
+import { alphaAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
@@ -38,7 +38,7 @@ export interface PanelCast {
   prop?: PropPicture;
 }
 
-function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
+function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
@@ -52,11 +52,17 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
         "--girth": `${girthOf(a.who)}`,
       }),
     );
-  out.at(-1)?.setAttribute("data-who", a.who);
+  for (const shade of out) {
+    shade.dataset.who = a.who;
+    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
+    shade.dataset.actor = String(index);
+    shade.style.opacity = String(alphaAt(a, Infinity));
+  }
   if (painted) {
     const figure = placed(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
+    figure.style.opacity = String(alphaAt(a, Infinity));
     out.push(figure);
   }
   if (a.tag) {
@@ -186,8 +192,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
-  for (const a of panel.actors)
-    shot.append(...actor(a, cast, ground !== "none"));
+  panel.actors.forEach((a, i) =>
+    shot.append(...actor(a, i, cast, ground !== "none")),
+  );
   if (layers.includes("near")) shot.append(layer("near"));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));

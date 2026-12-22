@@ -17,6 +17,7 @@ import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import type { BackgroundTheme } from "../../music-files";
+import type { PictureTiming } from "./timed-picture";
 
 /**
  * Who stands in a panel: a champion or a guest (cast/), or "you" (your
@@ -34,6 +35,38 @@ export interface PanelSpot {
   height: number;
 }
 
+/** Which way a figure looks (ComicActor.facing). */
+export type Facing = "down" | "left" | "right" | "up";
+
+/**
+ * A stretch a figure goes while its panel plays, from wherever it was. It
+ * stays where the last one takes it.
+ */
+export interface ActorLeg {
+  /** When it sets off and how long it takes, ms from the panel's start. */
+  at: number;
+  ms: number;
+  /** Where it gets to, from its spot, in percent of the panel (`up`: off
+   *  the ground, its shadow staying on it). */
+  to: { x?: number; up?: number };
+  /** How it goes; none: in the pose it holds (it floats, it slides). */
+  gait?: "walk" | "run";
+  /** How high it leaps on the way, in percent of the panel. */
+  leap?: number;
+}
+
+/** A painted picture a figure has with it (cast/thing-in-hand.ts). */
+export interface ThingInHand {
+  picture: string;
+  /** Its middle, from the figure's feet, and its width, in rig units: a
+   *  champion is about 100 tall. */
+  x: number;
+  up: number;
+  width: number;
+  /** Degrees. */
+  tilt?: number;
+}
+
 export interface ComicActor {
   who: ComicCast;
   /** The rig's own move (rig.ts), held still `at` seconds into it. */
@@ -41,7 +74,9 @@ export interface ComicActor {
   at?: number;
   /** Which way it looks: at the camera ("down"), to a side, or away ("up":
    *  seen from behind, over its shoulder). */
-  facing?: "down" | "left" | "right" | "up";
+  facing?: Facing;
+  /** It turns, each from `at` ms on. The still looks the last way. */
+  turns?: { at: number; facing: Facing }[];
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
   /**
@@ -49,6 +84,8 @@ export interface ComicActor {
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
   light?: number;
+  /** What it holds or has under its arm. */
+  has?: ThingInHand;
   spot: PanelSpot;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
@@ -82,6 +119,18 @@ export interface ComicActor {
   noShadow?: boolean;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
+  /**
+   * It goes about the panel: off its spot to begin with, if `begins` says
+   * so, then each leg in turn (it leaps in; it walks off and comes back).
+   * With Reduce motion it stands at its spot throughout.
+   */
+  begins?: { x?: number; up?: number };
+  legs?: ActorLeg[];
+  /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
+  comes?: { at: number; ms: number };
+  leaves?: { at: number; ms: number };
+  /** An off-key Echo: see-through, as one figure. */
+  echo?: boolean;
 }
 
 export interface ComicBubble {
@@ -134,7 +183,7 @@ export interface RockProp extends PropPlace {
 }
 
 /** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
-export interface PictureProp extends PropPlace {
+export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
   /** In front of the cast (a bucket hanging near the eye). */
   front?: boolean;

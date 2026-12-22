@@ -20,6 +20,7 @@ import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
 import { FRAME } from "./scenery/vale-frame";
+import { timed } from "./timed-picture";
 
 /** The layers a backdrop has pictures in, far to near. */
 export const layersOf = (backdrop: ComicBackdrop): LayerName[] =>
@@ -92,7 +93,7 @@ export function layerPieces(
   backdrop: ComicBackdrop,
   layer: LayerName,
   pictures: ReadonlyMap<string, HTMLImageElement>,
-): HTMLImageElement[] {
+): HTMLElement[] {
   return (BACKDROPS[backdrop].layers[layer] ?? []).flatMap((piece) => {
     const source = pictures.get(piece.picture);
     if (!source) return [];
@@ -105,15 +106,11 @@ export function layerPieces(
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
       piece.box ? "is-boxed" : "",
-      piece.at === undefined ? "" : "is-catching",
     ]
       .filter(Boolean)
       .join(" ");
     img.dataset.picture = piece.picture;
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
-    if (piece.at !== undefined) img.style.setProperty("--at", `${piece.at}ms`);
-    if (piece.over !== undefined)
-      img.style.setProperty("--over", `${piece.over}ms`);
-    return [img];
+    return timed(piece, [img]);
   });
 }
