@@ -74,7 +74,7 @@
   font: 600 calc(11px * var(--text-scale, 1)) / 1.35 var(--font-body);
 }
 :root[data-ui="poster"] .friend-pays .ui-price {
-  color: var(--paper);
+  color: var(--tx-coin);
   font-size: calc(12px * var(--text-scale, 1));
 }
 
