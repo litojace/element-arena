@@ -194,6 +194,9 @@
       0 / 8px 8px,
     color-mix(in oklab, var(--el) 42%, var(--paper));
 }
+:root[data-ui="poster"] .story-comic .sc-panel.is-black {
+  background: var(--ink);
+}
 :root[data-ui="poster"] .story-comic :is(.sc-shake, .sc-shot, .sc-layer) {
   position: absolute;
   inset: 0;
@@ -233,7 +236,7 @@
 /* A playing panel's live rigs stand where its stills stood: its stills
    go from the start (the panel is still fading in), so no figure shows
    twice or jumps for a frame. */
-:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-playing .sc-actor {
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-rigged .sc-actor {
   visibility: hidden;
 }
 :root[data-ui="poster"] .story-comic .sc-ground {
@@ -308,8 +311,9 @@
   content: "";
   position: absolute;
   left: var(--tail, 30%);
-  border-style: solid;
-  border-color: transparent;
+  /* A triangle, root up. Not one of borders: Chrome rounds their widths
+     down to whole pixels, and one ink edge came out thicker. */
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   /* Slants toward a speaker past the bubble's end, from its root. */
   transform: skewX(var(--tail-slant, 0deg));
   transform-origin: 50% 0;
@@ -317,22 +321,37 @@
 :root[data-ui="poster"] .story-comic .sc-bubble::before {
   top: 100%;
   margin-left: calc(-1 * var(--tail-w, 12px));
-  border-width: var(--tail-len, 14px) var(--tail-w, 12px) 0;
-  border-top-color: var(--ink);
+  width: calc(2 * var(--tail-w, 12px));
+  height: var(--tail-len, 14px);
+  background: var(--ink);
 }
 :root[data-ui="poster"] .story-comic .sc-bubble::after {
-  /* Over the bubble's bottom border, so the tail opens into the bubble. */
-  top: calc(100% - 3px);
-  margin-left: calc(4px - var(--tail-w, 12px));
-  border-width: calc(var(--tail-len, 14px) - 3px)
-    calc(var(--tail-w, 12px) - 4px) 0;
-  border-top-color: var(--paper);
+  /* From inside the bubble (TAIL_OVERLAP), over its bottom border, so the
+     tail opens into it (tailPaper, comic-bubbles.ts). */
+  top: calc(100% - 2px);
+  margin-left: calc(var(--tail-paper, 0px) - var(--tail-paper-w, 8px));
+  width: calc(2 * var(--tail-paper-w, 8px));
+  height: var(--tail-paper-len, 9px);
+  background: var(--paper);
 }
-/* A later bubble from the same speaker: no tail, a link to the one before. */
-:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::before,
-:root[data-ui="poster"] .story-comic .sc-bubble.is-follow::after {
-  content: none;
+/* One speaker's next bubble takes the tail over as it comes in, still or
+   moving. */
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  .sc-bubble.is-followed::before,
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-shown
+  .sc-bubble.is-followed::after {
+  animation: sc-tail-out 160ms ease-out var(--next-at) both;
 }
+@keyframes sc-tail-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Two joined bubbles beside each other. */
 :root[data-ui="poster"] .story-comic .sc-bubble-link {
   position: absolute;
   height: 12px;
@@ -340,13 +359,6 @@
   background: var(--paper);
   border-block: 3px solid var(--ink);
   pointer-events: none;
-}
-:root[data-ui="poster"] .story-comic .sc-bubble-link.is-down {
-  width: 12px;
-  height: auto;
-  translate: -50% 0;
-  border-block: 0;
-  border-inline: 3px solid var(--ink);
 }
 :root[data-ui="poster"] .story-comic .sc-who {
   position: absolute;
@@ -361,8 +373,12 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* In the middle where the bubble is wider than its words (a "No." under a
+   long name). */
 :root[data-ui="poster"] .story-comic .sc-words {
   display: block;
+  width: fit-content;
+  margin-inline: auto;
 }
 
 /* ── bare words on the panel ──

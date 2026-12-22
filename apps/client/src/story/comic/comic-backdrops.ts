@@ -11,10 +11,15 @@
  * every panel size (scenery/vale-frame.ts).
  */
 import { BACKDROPS, type ComicBackdrop } from "./backdrops";
-import { LAYER_ORDER, type LayerName } from "./backdrops/backdrop";
+import {
+  LAYER_ORDER,
+  type LayerName,
+  type SceneBox,
+} from "./backdrops/backdrop";
 import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
+import { FRAME } from "./scenery/vale-frame";
 
 /** The layers a backdrop has pictures in, far to near. */
 export const layersOf = (backdrop: ComicBackdrop): LayerName[] =>
@@ -64,6 +69,21 @@ export function paintedProp(
 }
 
 /**
+ * CSS for a picture lying at `box` in the frame. The frame is fitted to the
+ * panel's height and centred, so heights are shares of the panel's and the
+ * way across is a share of the picture's own width, from the middle.
+ */
+export function boxStyle({ x, y, w, h }: SceneBox): Record<string, string> {
+  const share = (v: number) => `${((100 * v) / FRAME.h).toFixed(4)}%`;
+  const across = (100 * (x - FRAME.w / 2)) / w;
+  return {
+    height: share(h),
+    bottom: share(FRAME.h - y - h),
+    translate: `${across.toFixed(4)}% 0`,
+  };
+}
+
+/**
  * The elements a layer of `backdrop` holds: a copy of each of its decoded
  * pictures (one picture may stand in several panels), placed and set to
  * move by class. A picture that didn't load is left out.
@@ -84,10 +104,16 @@ export function layerPieces(
       "sc-scene",
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
+      piece.box ? "is-boxed" : "",
+      piece.at === undefined ? "" : "is-catching",
     ]
       .filter(Boolean)
       .join(" ");
     img.dataset.picture = piece.picture;
+    if (piece.box) Object.assign(img.style, boxStyle(piece.box));
+    if (piece.at !== undefined) img.style.setProperty("--at", `${piece.at}ms`);
+    if (piece.over !== undefined)
+      img.style.setProperty("--over", `${piece.over}ms`);
     return [img];
   });
 }

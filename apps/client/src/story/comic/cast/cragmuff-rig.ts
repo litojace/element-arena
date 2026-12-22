@@ -60,6 +60,11 @@ export function cragmuffBody(
     const hit = k < HIT_AT ? 0 : 1 - (k - HIT_AT) / (1 - HIT_AT);
     return { head: 0.2 * back + 0.62 * hit, pitch: 0.14 * hit - 0.08 * back };
   }
+  // Asleep, it hears something: its head lifts, twice, and settles.
+  if (move === "blink")
+    return {
+      head: -0.16 * Math.abs(Math.sin(k * Math.PI * 2)) * (1 - 0.4 * k),
+    };
   return {};
 }
 

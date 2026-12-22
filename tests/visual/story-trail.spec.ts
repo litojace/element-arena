@@ -149,9 +149,10 @@ for (const size of SIZES)
       const world = await page.locator(".wt-world").boundingBox();
       // Two to three screens of trail and more.
       expect(world!.width / view!.width).toBeGreaterThan(1.8);
-      // The next stop (T4) is picked and sits in the middle of the view.
+      // The next stop (T4's comic, not read yet) is picked and sits in the
+      // middle of the view.
       const next = page.locator(".wm-stop.is-picked");
-      await expect(next).toHaveAttribute("data-wm-stop", "c1-t4");
+      await expect(next).toHaveAttribute("data-wm-stop", "ch1.acorn");
       // The middle of what shows: left of the card floating over the trail.
       const card = await page.locator(".wm-card").boundingBox();
       const seen = card!.x - 12 - view!.x;
@@ -196,7 +197,7 @@ for (const size of SIZES)
       await page.mouse.up();
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
-        "c1-t4",
+        "ch1.acorn",
       );
       // A tap does (back at the start: the drag may have flung the view).
       await page.locator(".wt-view").focus();
@@ -212,15 +213,19 @@ for (const size of SIZES)
       await page.locator(".wt-view").focus();
       await page.keyboard.press("End");
       await page.waitForTimeout(700);
-      // The end is the Keeper in the middle of what shows, not the empty
-      // land past it.
-      const keeper = await page
+      // The end is the Keeper and the last comics after it, whole, not the
+      // empty land past them.
+      const keeper = (await page
         .locator(".wt-view .wm-stop.is-keeper .wm-dot")
-        .boundingBox();
+        .boundingBox())!;
+      const lastStop = page.locator(".wt-view .wm-stop").last();
+      await expect(lastStop, "the last stop hides").toHaveCSS("opacity", "1");
+      const last = (await lastStop.locator(".wm-dot").boundingBox())!;
       const shows = (await page.locator(".wm-card").boundingBox())!.x - 12;
-      expect(
-        Math.abs(keeper!.x + keeper!.width / 2 - view!.x - shows / 2),
-      ).toBeLessThan(shows * 0.12);
+      expect(keeper.x, "Keeper cut at the left").toBeGreaterThan(view!.x);
+      const land = view!.x + shows - (last.x + last.width);
+      expect(land, "last comic cut at the right").toBeGreaterThan(0);
+      expect(land, "empty land past the last comic").toBeLessThan(shows * 0.45);
       expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-end-${size.name}`);
     });

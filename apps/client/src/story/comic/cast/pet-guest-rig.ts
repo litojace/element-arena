@@ -29,8 +29,15 @@ import {
   type PetTrick,
 } from "../../../pets/pet-rig";
 import type { PoseOrder } from "../comic-actors";
+import { drawAtShare } from "../../../animation/shrunk-texture";
 import { closedEyes } from "./closed-eyes";
-import { FIGURE_MIDDLE, tiltOf, type ComicRig, type RigMaker } from "./guest";
+import {
+  FIGURE_MIDDLE,
+  tiltOf,
+  type ComicRig,
+  type RigMaker,
+  type RigPart,
+} from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -56,6 +63,7 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
 };
 
 class PetGuest implements ComicRig {
+  readonly parts: RigPart[] = [];
   private readonly images = new Map<PetPart, Phaser.GameObjects.Image>();
   private readonly root: Phaser.GameObjects.Container;
   private readonly anim: PetAnimator;
@@ -72,21 +80,32 @@ class PetGuest implements ComicRig {
     private readonly scene: Phaser.Scene,
     depth: number,
     private readonly skin: PetSkin,
-    private readonly parts: PetParts,
+    private readonly painted: PetParts,
   ) {
     this.anim = new PetAnimator(skin);
     this.root = scene.add.container(0, 0).setDepth(depth);
     for (const view of PET_VIEWS)
-      for (const part of parts[view])
+      for (const part of painted[view])
         this.images.set(part, this.image(part, `${view}-${part.layer}`));
   }
   /** A part's image, its texture made once however many panels show it. */
   private image(part: PetPart, name: string) {
     const { textures, add } = this.scene;
     const key = `comic-pet-${this.skin.id}-${name}`;
-    if (!textures.exists(key)) addCanvasTexture(textures, key, part.image);
+    const { image: full } = part;
+    if (!textures.exists(key)) addCanvasTexture(textures, key, full);
     const image = add.image(0, 0, key).setOrigin(0, 0);
     this.root.add(image);
+    this.parts.push({
+      key,
+      painted: full.width / part.w,
+      setShare: (share) =>
+        drawAtShare(
+          textures.get(key),
+          { image: full, width: full.width, height: full.height },
+          share,
+        ),
+    });
     return image;
   }
   /** What shows of a part: itself, or for a sleeper's eyes, their lids. */
@@ -171,7 +190,7 @@ class PetGuest implements ComicRig {
       for (const image of images.values()) image.setVisible(false);
     let index = 0;
     for (const part of partsInOrder(
-      this.parts[this.anim.view],
+      this.painted[this.anim.view],
       this.anim,
       this.order,
     )) {

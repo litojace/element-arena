@@ -95,6 +95,12 @@ export interface ComicActor {
   moods?: { at: number; mood: Mood }[];
   /** It rises and sinks slowly, as PropPlace.afloat does: who sits on a floating thing. */
   afloat?: boolean;
+  /**
+   * What grows on its head leans `lean` radians (over 0: to the viewer's
+   * right), and tugs further that way at each of `tugs` ms (Pangrove's
+   * sprout, pointing). Champions only.
+   */
+  crest?: { lean: number; tugs?: number[] };
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
   walkIn?: { from: number; ms: number };
@@ -117,7 +123,8 @@ export interface ComicBubble {
   /**
    * The area it may take: left and right edges and top, in percent of the
    * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts).
+   * its tail pointing at the speaker (comic-bubbles.ts). Two in a row by
+   * one speaker are joined: the second's `top` then follows the first's.
    */
   left: number;
   right: number;
@@ -200,6 +207,23 @@ export interface PictureProp extends PropPlace {
 
 export type ComicProp = RockProp | PictureProp;
 
+/** A soft puff of steam or dust, there and gone. */
+export interface ComicPuff {
+  of: "steam" | "dust";
+  /** Its middle, percent of the panel's width; its foot, of its height. */
+  x: number;
+  bottom: number;
+  /** Its height at its fullest, percent of the panel's. */
+  size: number;
+  /** When it starts and how long it lives, ms. */
+  at: number;
+  ms: number;
+  /** How far it blows sideways, in percent of its own width (left: under 0). */
+  blow?: number;
+  /** In front of the cast. */
+  front?: boolean;
+}
+
 /** Where the camera looks: a pan in percent of the panel, and a zoom. */
 export interface CameraShot {
   x: number;
@@ -210,6 +234,8 @@ export interface CameraShot {
 export interface ComicPanel {
   /** What is drawn behind its cast (backdrops/), tinted by the comic's element. */
   backdrop: ComicBackdrop;
+  /** The element that tints it instead (the card for the next chapter). */
+  element?: string;
   /**
    * The camera's slow move while the panel plays: from one shot to another
    * over `ms` (a push in, a drift). The farther layers of the backdrop move
@@ -217,6 +243,11 @@ export interface ComicPanel {
    * motion.
    */
   camera?: { from: CameraShot; to: CameraShot; ms: number; at?: number };
+  /**
+   * A still of a panel read before (previously.ts): cooler and a little
+   * darker than it was, fading in, its figures standing as they ended.
+   */
+  memory?: boolean;
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**
@@ -236,6 +267,7 @@ export interface ComicPanel {
   /** A hole in the ground (where Wombolder burst out), centred at x. */
   hole?: { x: number; width: number };
   props?: ComicProp[];
+  puffs?: ComicPuff[];
   actors: ComicActor[];
   sounds?: ComicSound[];
   bubbles?: ComicBubble[];

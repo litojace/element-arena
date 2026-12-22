@@ -26,6 +26,7 @@ import {
   swordRack,
   tent,
 } from "./camp-props";
+import { WHISTLE_SIZE, whistle } from "./camp-whistle";
 import { VALE } from "./palette";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { hillRow, hillsOf, plain, tufts, verge } from "./vale-ground";
@@ -141,5 +142,6 @@ export const CAMP_SET = {
     "camp-far": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: far },
     "camp-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
     "camp-dummy": { ...DUMMY_SIZE, scale: DEN_SCALE, paint: dummy },
+    "camp-whistle": { ...WHISTLE_SIZE, scale: DEN_SCALE, paint: whistle },
   },
 } satisfies ScenerySet;

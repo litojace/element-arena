@@ -1,0 +1,127 @@
+import { expect, test } from "@playwright/test";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { previously } from "../../apps/client/src/story/comic/previously";
+import { openComic } from "./comic-reading";
+
+// The figures of a panel that plays, on a phone: smooth outlines (LEAD,
+// 22 Dec: the champion's were in steps). A canvas skips pixels of a picture
+// it draws under half its size, so no figure's art may be drawn that small:
+// it is shrunk once to the size it stands at (animation/shrunk-texture.ts).
+/** Cragmuff's one sheet, for the raid's sizes, is drawn just under half. */
+const LEAST = 0.44;
+
+const SMALL: Comic = {
+  id: "test.small",
+  place: { before: "t1" },
+  element: "earth",
+  kicker: "story.ch1.kicker",
+  title: "story.ch1.goodWhile.title",
+  pages: [
+    {
+      id: "cast",
+      panels: [
+        {
+          backdrop: "arena-day",
+          width: 1,
+          ms: 4000,
+          actors: (["you", "wombolder", "acorn", "cragmuff"] as const).map(
+            (who, i) => ({
+              who,
+              pose: "idle" as const,
+              facing: "right" as const,
+              spot: {
+                x: 15 + 22 * i,
+                bottom: 8,
+                height: who === "cragmuff" ? 60 : 24,
+              },
+            }),
+          ),
+          bubbles: [],
+        },
+      ],
+    },
+  ],
+};
+
+/** The biggest each picture was drawn on the playing panel's canvas, canvas
+ *  px a picture px (an eye that blinks is drawn flat for a moment). */
+const drawnSizes = () => {
+  const sizes = new Map<unknown, { name: string; size: number }>();
+  const draw = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (
+    this: CanvasRenderingContext2D,
+    ...a: any[]
+  ) {
+    if (a.length === 9 && this.canvas.classList.contains("sc-live")) {
+      const m = this.getTransform();
+      const size = Math.min(
+        (Math.hypot(m.a, m.b) * a[7]) / a[3],
+        (Math.hypot(m.c, m.d) * a[8]) / a[4],
+      );
+      const known = sizes.get(a[0]);
+      if (!known || size > known.size)
+        sizes.set(a[0], { name: `${a[0].width}×${a[0].height}`, size });
+    }
+    return (draw as (...a: any[]) => void).apply(this, a);
+  } as typeof draw;
+  Object.assign(window, { __drawnSizes: () => [...sizes.values()] });
+};
+
+for (const [width, height] of [
+  [667, 375],
+  [844, 390],
+] as const)
+  test(`a panel's figures are drawn from art near their size (${width}×${height})`, async ({
+    browser,
+  }) => {
+    const { context, page } = await openComic(
+      browser,
+      SMALL,
+      "en",
+      { width, height, phone: true },
+      { before: drawnSizes },
+    );
+    await expect(page.locator(".sc-panel.is-live")).toHaveCount(1);
+    await page.waitForTimeout(600);
+    const drawn = await page.evaluate(() =>
+      (
+        window as unknown as {
+          __drawnSizes(): { name: string; size: number }[];
+        }
+      ).__drawnSizes(),
+    );
+    // Two champions, a pet and a Keeper: many parts, or nothing was read.
+    expect(drawn.length).toBeGreaterThan(20);
+    expect(drawn.filter((d) => d.size < LEAST)).toEqual([]);
+    await context.close();
+  });
+
+// Their stills were hidden for live figures that never came: on Low
+// graphics no panel had anyone in it, only their shadows (22 Dec).
+const MEMORY: Comic = {
+  ...SMALL,
+  id: "test.memory",
+  pages: [
+    previously(SMALL, "cast", { caption: "story.ch1.oneNight.hummedBack" }),
+  ],
+};
+for (const [name, comic, before] of [
+  ["on Low graphics", SMALL, () => localStorage.setItem("ea-graphics", "low")],
+  ["in a still of an earlier panel", MEMORY, undefined],
+] as const)
+  test(`${name} a panel's figures are its stills`, async ({ browser }) => {
+    const { context, page } = await openComic(
+      browser,
+      comic,
+      "en",
+      { width: 667, height: 375, phone: true },
+      { before },
+    );
+    await page.waitForTimeout(800);
+    await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
+    await expect(page.locator(".sc-live")).toHaveCount(0);
+    const stills = page.locator(".sc-panel.is-playing .sc-actor");
+    await expect(stills).toHaveCount(4);
+    for (const still of await stills.all()) await expect(still).toBeVisible();
+    await context.close();
+  });

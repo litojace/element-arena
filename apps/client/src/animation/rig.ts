@@ -122,6 +122,15 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/**
+ * How far above its layer's pivot (assets.ts, "flame") a champion's crest
+ * grows from its head, art units: where a story comic bends it.
+ */
+const CREST_ROOT: Partial<Record<CharacterId, number>> = {
+  // (creature-design.ts: its sprout's stem starts at 100, 52.)
+  pangrove: 13,
+};
+
 /** The head top in art units, where skin effects take the head's place. */
 const HEAD_TOP_ART = 55;
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
@@ -1103,6 +1112,8 @@ export class FighterRig {
       image.rotation = old + delta * blend;
     }
     // ---- Follow-through springs.
+    // What a story comic bends (its springs carry it there and settle).
+    if (pose.crest) flame.rotation += pose.crest;
     if (!reduced && dt > 0) {
       if (state !== this.lastState) {
         if (state === "land") this.kick(2.5);
@@ -1160,6 +1171,12 @@ export class FighterRig {
       .setRotation(ears.rotation)
       .setScale(ears.scaleX, ears.scaleY);
     flame.setPosition(ears.x, ears.y);
+    if (pose.crest) {
+      // Bent at its root, not at its layer's pivot under it.
+      const root = (CREST_ROOT[this.character] ?? 0) * flame.scaleY;
+      flame.x -= root * Math.sin(flame.rotation);
+      flame.y -= root * (1 - Math.cos(flame.rotation));
+    }
     flame.rotation = rigidHeadwear
       ? head.rotation
       : flame.rotation + head.rotation;

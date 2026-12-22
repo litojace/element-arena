@@ -2,11 +2,27 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
+import { CHAPTER_1_PLAN_A } from "./chapters/chapter-1-plan-a";
+import { CHAPTER_1_SPROUT } from "./chapters/chapter-1-sprout";
+import { CHAPTER_1_ACORN } from "./chapters/chapter-1-acorn";
+import { CHAPTER_1_COACH } from "./chapters/chapter-1-coach";
+import { CHAPTER_1_ASK_WHY } from "./chapters/chapter-1-ask-why";
+import { CHAPTER_1_GO_AWAY } from "./chapters/chapter-1-go-away";
+import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
+import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
 import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
 
 export const COMICS: readonly Comic[] = [
   CHAPTER_1_OPENING,
+  CHAPTER_1_PLAN_A,
+  CHAPTER_1_SPROUT,
+  CHAPTER_1_ACORN,
+  CHAPTER_1_COACH,
+  CHAPTER_1_ASK_WHY,
+  CHAPTER_1_GO_AWAY,
+  CHAPTER_1_GOOD_WHILE,
+  CHAPTER_1_ONE_NIGHT,
   CHAPTER_2_OPENING,
   CHAPTER_4_OPENING,
 ];

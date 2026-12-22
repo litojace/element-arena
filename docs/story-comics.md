@@ -21,20 +21,21 @@ chapter's document on `claude/story-design` (`docs/story/`).
    it opens. Two comics at one place play in `comics.ts`'s order. The map
    takes it from there: it locks the comic until its place is reached,
    Continue plays it once, and the Notebook keeps it to read again.
-3. **Its stop on the map:** a row in `TRAIL_SCENES`
-   (`story/world/trail/trail-scenes.ts`) for the comic's id, then paint the
-   trail ([story-trail.md](story-trail.md)). Changing a comic's words or
-   panels never needs the trail painted; adding or moving one does.
+3. **Its stop on the map:** the comic that opens the chapter has a scene of
+   its own: a row in `TRAIL_SCENES` (`story/world/trail/trail-scenes.ts`)
+   for its id, then paint the trail ([story-trail.md](story-trail.md)).
+   Every other comic finds its own place, a small book on the road between
+   the two stages it plays between: nothing to add or paint.
 4. **Its words:** keys in `i18n/areas/story/`, all six languages. A line is
    at most `COMIC_LINE_MAX` characters (a Chinese, Japanese or Korean one
    counts two).
 5. **Its places:** see "A new place".
 6. **Its sounds:** see "A new sound".
 7. **Look at it:** `?story-comic=<id>` on a development build, or
-   `window.__storyComic.open(id)` in a visual test. Film it and check the
-   frames 0.2 s apart, in English and Vietnamese: nothing appears, vanishes
-   or jumps that the script doesn't ask for, and each face agrees with its
-   words and its sound.
+   `window.__storyComic.open(id)` in a visual test. Film it ("Filming a
+   comic") and check the frames 0.2 s apart, in English and Vietnamese:
+   nothing appears, vanishes or jumps that the script doesn't ask for, and
+   each face agrees with its words and its sound.
 
 `tests/unit/story-comic.test.ts`, `story-scenery.test.ts` and
 `story-sounds.test.ts` check every comic, place and sound in the indexes:
@@ -60,8 +61,25 @@ Take brushes, pen and props from `brush.ts`, `palette.ts` and the Vale's
 parts (`vale-props.ts`, `vale-land.ts`, `vale-sky.ts`) by importing them.
 Changing one of those shared files changes every place that imports it, and
 the trails: they must all be painted again, so add a new function to a file
-of your own rather than an option to a shared one. `burst` and `close`
-(`backdrops/plain.ts`) are no place: any comic can use them.
+of your own rather than an option to a shared one. `burst`, `close`
+and `black` (`backdrops/plain.ts`) are no place: any comic can use them, and
+`black` has a cream caption.
+
+## "Previously"
+
+A chapter after the first opens on a still from the one before. Name the
+panel, as it stands in its own file, and give the caption and at most one
+sound:
+
+```ts
+previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+  caption: "story.ch2.previously",
+  cue: "water",
+}),
+```
+
+It is a page (`comic/previously.ts`): the panel as it ended, its bubbles,
+lettering and motion gone, cooler and a little darker, fading in.
 
 ## A new sound
 
@@ -74,7 +92,81 @@ of your own rather than an option to a shared one. `burst` and `close`
 
 Recordings are CC0, as close to life as can be found, each with its page,
 author and licence in the credits. Use a cue another chapter already has
-(`VALE_CUES`: hum, sour note, breeze, snore, burst, dirt) before adding one.
+before adding one: `VALE_CUES` (hum, sour note, breeze, snore, burst, dirt)
+and `CHAPTER_1_CUES` (rumble, a hum in tune, whistle, crystals, snort, stone
+settling, pebbles, bonk, a bell's C, water, a bubble).
+
+**Two bubbles in a row by one speaker** in a panel are drawn as one: the
+first has the name tag, the last has the tail, and the first gives its tail
+up as the next comes in. Put the second's area beside the first's and a link
+joins them, tops in line; put it under (their areas overlap across) and it
+sits against the first's bottom edge. Either way its own `top` is only a
+hint, so a line that wraps in one language never opens a gap or covers the
+next (`comic-bubbles.ts`; `tests/visual/story-comic-joined.spec.ts`).
+
+**Every comic in the list is read by a test**, in six languages at 667×375
+and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
+words whole, tails at their speakers' heads and across nothing, no head
+under a bubble. A new comic needs no test of its own for that.
+
+Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
+helpers are in `cutting.py`), then measure the set and copy the gains it
+prints into `files/<set>.ts`:
+
+```bash
+SET=<set> npx playwright test --config scripts/sounds/playwright.config.ts
+```
+
+## Someone who isn't a champion
+
+Cragmuff, Mayor Plod, Acorn and Coach Cocoa stand and speak in chapter 1.
+Each is a **guest** (`comic/cast/guest.ts`): a file in `comic/cast/` and a
+line in `cast/index.ts`, drawn with the art the game already has for it (a
+raid boss's rig, a pet's), and posed by the same data as a champion. A pet
+needs only its row in `villagers.ts`; a Keeper needs a rig of its own
+(`cragmuff-rig.ts`), with a face for every `Mood`, lying down for `sit` and
+the moves its panels play.
+
+A guest whose art is one texture a part lists them in `parts`: the comic then
+draws each from a copy shrunk once to the size the figure stands at
+(`animation/shrunk-texture.ts`). A canvas skips pixels of a picture it draws
+under half its size, and a small figure's outlines come out in steps
+(`tests/visual/story-comic-figures.spec.ts`).
+
+Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
+pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
+`crest` bends a champion's crest and tugs it.
+
+## Things in a panel
+
+- **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
+  place. `front` puts it over the cast; `motion` moves it once or a few
+  times (`wobble`, `shiver`, `bob`, `swing`); `words` letters a line on it
+  in the player's language, never in the picture.
+- **`puffs`**: a puff of steam or dust that swells, drifts and fades.
+- **A near piece** of a backdrop stands over the cast: a well's rim they
+  lean on, a door they are seen through.
+- **`light: "dim"`** on a backdrop makes the caption cream.
+- **`element`** on a panel gives it another chapter's colour (the card that
+  says what comes next).
+- **"You"** is any champion in any skin: never its `wave` or `victory`, which
+  are whole arena entrances and finales. A mood on `idle` says it.
+- **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
+  stays where it stood, so its place comes nearer with it.
+- **"You" with its name** needs room under its feet where the camera comes
+  to rest (`story-comic-cast.test.ts`).
+
+## Filming a comic
+
+```bash
+COMICS=ch1.planA LANGS=en,vi STRIP=1 OUT=<folder> npx playwright test \
+  --config scripts/comic-clip/playwright.config.ts --trace off
+```
+
+writes sheets of frames 0.2 s apart. Without `STRIP` it writes a clip with
+its sounds (not its song), for LEAD. Time is stepped a frame at a time, so a
+slow machine films what a phone shows. Look at the sheets whole, then crop
+the small marks from the clip at 3 to 4×.
 
 Two sounds are the same in every chapter and only change pitch (`NOTE_CUES`):
 `mm`, the small hidden hum, and `keeperNote`, the clean note a Keeper gives
@@ -137,7 +229,7 @@ do.
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may
-drift up and fade. The letters are the same in every language:
+drift up and fade. One that doesn't drift stays: keep two apart. The letters are the same in every language:
 `text: "KRUMP!"`. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
 

@@ -84,6 +84,11 @@ export interface AnimationPose {
   greet?: boolean;
   /** Sitting on the ground (a story comic; champion-sits.ts). */
   sit?: boolean;
+  /**
+   * How far what grows on its head leans (Pangrove's sprout), radians, to
+   * the viewer's right over 0 (a story comic).
+   */
+  crest?: number;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
