@@ -93,6 +93,7 @@ export function wayLayout(
   return {
     width: road.width,
     spots: bends.slice(0, -1).map((b) => b[3]),
+    keeper: painted.lastIndexOf(true),
     bends,
   };
 }

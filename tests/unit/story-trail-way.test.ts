@@ -3,6 +3,8 @@
 // chapter finds its place on the road the picture already shows.
 import { describe, expect, it } from "vitest";
 import {
+  END_ROOM,
+  panReach,
   pointOn,
   roadYAt,
   trailLayout,
@@ -56,6 +58,26 @@ describe("the stops between a trail's scenes", () => {
       expect(way.bends[i][3]).toEqual(spot);
       expect(way.bends[i + 1][0]).toEqual(spot);
     });
+  });
+
+  // The view centred on the last stop: with two small comics after the
+  // Keeper, a desktop's end of the trail had the Keeper off its left edge.
+  it("ends the pan with the Keeper and the comics after it in view", () => {
+    for (const [height, seen, full] of [
+      [449, 431, 667],
+      // The Dynamic Island's inset, and the same phone with less height.
+      [475, 557, 852],
+      [411, 557, 852],
+      [1189, 1076, 1440],
+    ]) {
+      const least = full - panReach(way, height, seen, full);
+      const x = (i: number) => way.spots[i][0] * height + least;
+      expect(way.keeper).toBe(5);
+      expect(x(way.keeper), `Keeper at ${full}`).toBeGreaterThan(0.12 * height);
+      expect(x(stops.length - 1), `last at ${full}`).toBeLessThan(
+        seen - END_ROOM * height + 0.01,
+      );
+    }
   });
 
   it("is the plain layout for a chapter with no comic on the way", () => {
