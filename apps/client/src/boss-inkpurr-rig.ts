@@ -22,6 +22,8 @@ import {
   type InkFrame,
 } from "./boss-inkpurr";
 import { paintedInkAtlas } from "./boss-inkpurr-paint";
+import { paintAtlas as paintPieces } from "./boss-redesign/kit/atlas";
+import { bossRedesignOf } from "./boss-redesign/registry";
 
 export interface InkpurrLook extends Omit<InkCue, "clock"> {
   /** The floor under the body. */
@@ -57,29 +59,45 @@ interface Rig {
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const INK_ATLAS = "inkpurr-atlas";
-const frames = new WeakMap<Phaser.Scene, Record<string, InkFrame>>();
+/** Each scene's pieces, by their texture. */
+const frames = new WeakMap<
+  Phaser.Scene,
+  Map<string, Record<string, InkFrame>>
+>();
 
 /** Draw the atlas now (when the battle scene is created), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene) => {
   atlas(scene);
 };
+/** The design it is drawn in, if not today's (boss-redesign/). */
+const design = () => bossRedesignOf("gloomshade");
+const prepaintKey = () =>
+  ["gloomshade", design()?.name].filter(Boolean).join(":");
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = () => keepPrepainted("gloomshade", inkAtlas);
-/** The last battle's atlas if it's still in memory (a rematch), else a new one. */
-const inkAtlas = () =>
-  (paintedInkAtlas() as ReturnType<typeof paintInkAtlas> | undefined) ??
-  paintInkAtlas();
+export const prepaintAtlas = () => keepPrepainted(prepaintKey(), inkAtlas);
+/** A redesign's page; else the last battle's if it's still in memory (a rematch), or a new one. */
+const inkAtlas = (): Pick<
+  ReturnType<typeof paintInkAtlas>,
+  "canvas" | "frames"
+> => {
+  const drawn = design();
+  return drawn
+    ? paintPieces(drawn.pieces())
+    : (paintedInkAtlas() ?? paintInkAtlas());
+};
 function atlas(scene: Phaser.Scene) {
-  const known = frames.get(scene);
-  if (known && scene.textures.exists(INK_ATLAS)) return known;
-  if (scene.textures.exists(INK_ATLAS)) scene.textures.remove(INK_ATLAS);
-  const built = takePrepainted("gloomshade", inkAtlas);
+  const key = [INK_ATLAS, design()?.name].filter(Boolean).join("-");
+  const known = frames.get(scene)?.get(key);
+  if (known && scene.textures.exists(key)) return { key, frames: known };
+  if (scene.textures.exists(key)) scene.textures.remove(key);
+  const built = takePrepainted(prepaintKey(), inkAtlas);
   // A plain image source (canvas-texture.ts): no pixel read-back each frame.
-  const texture = addCanvasTexture(scene.textures, INK_ATLAS, built.canvas);
+  const texture = addCanvasTexture(scene.textures, key, built.canvas);
   for (const [name, f] of Object.entries(built.frames))
     texture?.add(name, 0, f.x, f.y, f.w, f.h);
-  frames.set(scene, built.frames);
-  return built.frames;
+  const sheets = frames.get(scene) ?? new Map();
+  frames.set(scene, sheets.set(key, built.frames));
+  return { key, frames: built.frames };
 }
 
 /**
@@ -95,7 +113,7 @@ export function paintInkpurr(
 ) {
   const scene = g.scene;
   if (!scene?.sys?.isActive?.()) return false;
-  const F = atlas(scene);
+  const { key: sheet, frames: F } = atlas(scene);
   let group = rigs.get(g);
   if (!group) {
     group = new Map();
@@ -116,13 +134,17 @@ export function paintInkpurr(
       d = Math.hypot(dx, dy) || 1;
     shadow = { dx: dx / d, dy: dy / d, alpha: (o.shadowAlpha ?? 0.4) * 1.6 };
   }
-  const placed = inkPlacements(P, {
-    facing: turn.facing,
-    phase: o.phase,
-    clock: o.clock,
-    cheap: o.cheap,
-    shadow,
-  });
+  const placed = inkPlacements(
+    P,
+    {
+      facing: turn.facing,
+      phase: o.phase,
+      clock: o.clock,
+      cheap: o.cheap,
+      shadow,
+    },
+    design()?.build,
+  );
 
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", turn.facing);
@@ -145,11 +167,12 @@ export function paintInkpurr(
     if (!f) continue;
     let img = rig.images.get(p.key);
     if (!img) {
-      img = scene.add.image(0, 0, INK_ATLAS, p.piece) as Sorted;
+      img = scene.add.image(0, 0, sheet, p.piece) as Sorted;
       img.setName(`vector-part-${p.key}`);
       (p.glow ? rig.glows : rig.actor).add(img);
       rig.images.set(p.key, img);
-    } else if (img.frame.name !== p.piece) img.setFrame(p.piece);
+    } else if (img.texture.key !== sheet) img.setTexture(sheet, p.piece);
+    else if (img.frame.name !== p.piece) img.setFrame(p.piece);
     seen.add(p.key);
     img.vz = p.z;
     img

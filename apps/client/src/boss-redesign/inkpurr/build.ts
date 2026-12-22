@@ -1,0 +1,81 @@
+// A design's skeleton, worked out from its measures: where every piece hangs
+// in each drawn view.
+import type { InkBuild, InkPaw, InkSide } from "./skeleton";
+import { VIEWS, add } from "../kit/view";
+import { rim } from "../kit/mass";
+import { eyesAt, gemAt, mouthAt } from "./face";
+import { boundsOf } from "./liquid";
+import { along, ARMS, armCurve } from "./limbs";
+import { MOON_AT } from "./moon";
+import { mirrorX, type Measures } from "./pieces";
+
+const SIDES: InkSide[] = ["L", "R"];
+const POSES = Object.keys(ARMS) as InkPaw[];
+
+export function buildOf(d: Measures): InkBuild {
+  const shoulder = (side: InkSide) =>
+    side === "L" ? d.shoulder : mirrorX(d.shoulder);
+  const { root, curve } = d.tail;
+  const front = boundsOf(rim(d.body, VIEWS[0]));
+  return {
+    anchors: VIEWS.map((V) => {
+      const b = boundsOf(rim(d.body, V));
+      return {
+        shL: V.at(shoulder("L")),
+        shR: V.at(shoulder("R")),
+        tail: V.at(root),
+        tailEnd: V.at(add(root, curve[3])),
+        tailZ: V.at(add(root, along(curve, 0.6))).z,
+        moonZ: V.at(add(root, curve[3])).z,
+        base: { x: (b.x0 + b.x1) / 2, y: b.y1 },
+        core: {
+          x: (b.x0 + b.x1) / 2 + Math.sin(V.yaw) * (b.x1 - b.x0) * 0.12,
+          y: b.y1 - (b.y1 - b.y0) * 0.24,
+        },
+      };
+    }),
+    pitch: [0, 0.72, 1, 0.72, 0],
+    baseY: front.y1,
+    headY: front.y0 * 0.6,
+    armSign: VIEWS.map((V) =>
+      Object.fromEntries(
+        SIDES.map((side) => [
+          side,
+          V.at(armCurve("rest", side, 0)[3]).x < 0 ? 1 : -1,
+        ]),
+      ),
+    ),
+    armDepth: VIEWS.map((V) =>
+      Object.fromEntries(
+        SIDES.flatMap((side) =>
+          POSES.map((pose) => [
+            side + pose,
+            V.at(add(shoulder(side), along(armCurve(pose, side, 0), 0.7))).z,
+          ]),
+        ),
+      ),
+    ),
+    armStates: (pose) => ARMS[pose].length,
+    reach: (view, side, pose) => VIEWS[view].at(armCurve(pose, side, 0)[3]),
+    tuckedPaw: false,
+    tailSign: VIEWS.map((V) => (V.at(curve[3]).x < 0 ? 1 : -1)),
+    tailBehind: [true, true, true, false, false],
+    moonScale: d.tail.moon,
+    moonJoin: { x: -MOON_AT.x, y: -MOON_AT.y },
+    eyeLine: d.face.eyes,
+    eyes: [0, 1, 2].map((v) => eyesAt(d.face, v)),
+    gem: [0, 1, 2].map((v) => gemAt(d.face, v)),
+    mouth: [0, 1, 2].map((v) => mouthAt(d.face, v)),
+    joints: SIDES.map((side) => ({
+      key: `ear${side}`,
+      piece: (v: number) => `ear_${v}_${side}`,
+      at: VIEWS.map((V) =>
+        V.at(side === "L" ? d.ear.root : mirrorX(d.ear.root)),
+      ),
+      // In profile the far ear is behind the head.
+      behind: [false, false, side === "L", false, false],
+      sway: side === "L" ? 0.16 : -0.16,
+      give: 0.25,
+    })),
+  };
+}

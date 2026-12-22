@@ -1,0 +1,107 @@
+/**
+ * Inkpurr's skeleton: where each painted piece hangs in each of the five
+ * drawn views. boss-inkpurr.ts poses any build; today's comes from the art it
+ * was measured with, a redesign brings its own (boss-redesign/).
+ */
+import {
+  ARM_POSES,
+  ASIGN,
+  ATT,
+  AZ,
+  B_BOT,
+  EYE_LINE,
+  EYEP,
+  GEMP,
+  MOON_JOIN,
+  MOON_S,
+  MOUTHP,
+  PITCH_SCREEN,
+  SH,
+  TSIGN,
+  VIEWS,
+  armStates,
+  makeView,
+  yS,
+} from "../../boss-inkpurr-paint";
+
+type Pt = { x: number; y: number };
+export type InkSide = "L" | "R";
+export type InkPaw = keyof typeof ARM_POSES;
+
+/** A loose piece (an ear) that twitches and trails the body. */
+export interface InkJoint {
+  key: string;
+  piece(view: number): string | null;
+  /** From the body's middle, in each view. */
+  at: Pt[];
+  /** Drawn before the body in these views, else after it. */
+  behind: boolean[];
+  sway: number;
+  give: number;
+}
+export interface InkBuild {
+  /** Per view. */
+  anchors: {
+    shL: Pt;
+    shR: Pt;
+    tail: Pt;
+    tailEnd: Pt;
+    tailZ: number;
+    moonZ: number;
+    base: Pt;
+    core: Pt;
+  }[];
+  /** How much a forward tip shows as a turn in each view. */
+  pitch: number[];
+  /** The height the body squashes down to, and the middle of its head. */
+  baseY: number;
+  headY: number;
+  /** Which way a paw turns to lift, and how near us it is, per view. */
+  armSign: Record<string, number>[];
+  armDepth: Record<string, number>[];
+  armStates(pose: InkPaw): number;
+  /** From a paw's shoulder to its tip on screen. */
+  reach(view: number, side: InkSide, pose: InkPaw): Pt;
+  /** In profile the near paw at rest is tucked behind the body. */
+  tuckedPaw: boolean;
+  tailSign: number[];
+  /** The tail always leaves from behind the body in these views. */
+  tailBehind: boolean[];
+  /** The crescent: its size, and where the tail joins it. */
+  moonScale: number;
+  moonJoin: Pt;
+  eyeLine: number;
+  /** Front, ¾ and side. */
+  eyes: Pt[][];
+  gem: Pt[];
+  mouth: Pt[];
+  joints: InkJoint[];
+}
+
+export const TODAY: InkBuild = {
+  anchors: ATT,
+  pitch: PITCH_SCREEN,
+  baseY: yS(B_BOT),
+  headY: yS(40),
+  armSign: ASIGN,
+  armDepth: AZ,
+  armStates,
+  reach(view, side, pose) {
+    const e = ARM_POSES[pose].s[0][3],
+      s0 = SH(side),
+      V = makeView(VIEWS[view].yaw);
+    const tip = V.P({ x: s0.x + e[0], y: s0.y + e[1], z: s0.z + e[2] }),
+      root = V.P(s0);
+    return { x: tip.x - root.x, y: tip.y - root.y };
+  },
+  tuckedPaw: true,
+  tailSign: TSIGN,
+  tailBehind: [false, false, true, true, false],
+  moonScale: MOON_S,
+  moonJoin: MOON_JOIN,
+  eyeLine: EYE_LINE,
+  eyes: EYEP,
+  gem: GEMP,
+  mouth: MOUTHP,
+  joints: [],
+};

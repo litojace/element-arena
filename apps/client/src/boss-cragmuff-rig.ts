@@ -14,6 +14,7 @@ import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { buildAtlas } from "./boss-cragmuff-art";
+import { paintAtlas as paintPieces } from "./boss-redesign/kit/atlas";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { nextFacing } from "./boss-vector-grumble";
 import {
@@ -90,7 +91,7 @@ interface Sheet {
 const paintAtlas = (look: CragmuffLookId) => (): Sheet => {
   const design = bossRedesignOf("grumblecrag");
   if (design) {
-    const { canvas, frames: pieces } = design.paint();
+    const { canvas, frames: pieces } = paintPieces(design.pieces());
     return { canvas, pieces };
   }
   const { pages, pieces } = buildAtlas(1, look);

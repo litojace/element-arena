@@ -1,6 +1,5 @@
 // Direction A: today's ram, on today's skeleton, brought up to its painting.
 import { DEG, vec } from "../kit/view";
-import { paintAtlas } from "../kit/atlas";
 import { buildOf } from "./build";
 import type { CragmuffDesign } from "./design";
 import { RAID } from "./palette";
@@ -32,7 +31,7 @@ const MEASURES: Measures = {
       front: [{ x: -54, y: -12, away: -1, open: 1 }],
     },
     {
-      back: [{ x: -20, y: -17, away: -1, open: 0.95 }],
+      back: [{ x: -34, y: -18, away: -1, open: 0.95 }],
       front: [{ x: -28, y: -10, away: -1, open: 1 }],
     },
     {
@@ -63,5 +62,5 @@ const MEASURES: Measures = {
 export const CRAGMUFF_A: CragmuffDesign = {
   name: "a",
   build: buildOf(MEASURES, vec(0, 128, 88), vec(0, 102, -98)),
-  paint: () => paintAtlas(cragmuffPieces(MEASURES)),
+  pieces: () => cragmuffPieces(MEASURES),
 };

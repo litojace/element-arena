@@ -2,9 +2,11 @@
 // game draws today's bosses; a boss drawn anew is put here by its id (the
 // ids are the old names: packages/shared/src/raid-roster.ts).
 import type { CragmuffDesign } from "./cragmuff/design";
+import type { InkpurrDesign } from "./inkpurr/design";
 
 export interface BossDesigns {
   grumblecrag: CragmuffDesign;
+  gloomshade: InkpurrDesign;
 }
 const active: Partial<BossDesigns> = {};
 

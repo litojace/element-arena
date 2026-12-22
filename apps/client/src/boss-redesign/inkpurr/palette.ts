@@ -1,0 +1,39 @@
+// Inkpurr's materials, taken from its painting: deep violet ink with lilac
+// currents in it, warm lantern gold on its edges, gold eyes, moon and gem.
+import type { Ramp } from "../kit/color";
+
+export interface Materials {
+  ink: Ramp;
+  /** Currents in the ink. */
+  flow: string;
+  /** Light deep in the belly. */
+  deepGlow: string;
+  bright: string;
+  /** Lantern light along the edge, and the cool light from above. */
+  warm: string;
+  cool: string;
+  gloss: string;
+  gold: Ramp;
+  ear: Ramp;
+  blush: string;
+  mouth: string;
+  tongue: string;
+  dark: string;
+  line: string;
+}
+export const NIGHT: Materials = {
+  ink: ["#170a3a", "#28125c", "#40208c", "#5f31b4", "#8450d8", "#ab7ef4"],
+  flow: "#9a58ee",
+  deepGlow: "#a63fd6",
+  bright: "#c39bff",
+  warm: "#ffc070",
+  cool: "#a9b6ff",
+  gloss: "#f6efff",
+  gold: ["#8a4a08", "#cf8212", "#f7b52c", "#ffd95e", "#fff3b4"],
+  ear: ["#6d3aa8", "#a468dc", "#d3a2f6", "#f0d3ff"],
+  blush: "#ff5f93",
+  mouth: "#6a1030",
+  tongue: "#ff8a90",
+  dark: "#0a0418",
+  line: "#0c051f",
+};

@@ -2,8 +2,14 @@
 // its own box, gets the shared dark outline, is trimmed to its pixels and
 // laid on the page. A frame of the fight only places images from it.
 import { canvas2d } from "../../app/canvas2d";
-import type { Ctx } from "./brush";
+import { wash, type Ctx } from "./brush";
 
+/** A round place on a piece, in its units. */
+export interface Spot {
+  x: number;
+  y: number;
+  r: number;
+}
 /** One piece to paint, in the boss's own units; (0, 0) is its joint. */
 export interface PieceSpec {
   name: string;
@@ -14,6 +20,10 @@ export interface PieceSpec {
   paint(ctx: Ctx): void;
   /** The outline round its silhouette (none: a glow, or a mark on a piece). */
   outline?: { color: string; width: number };
+  /** Where it melts into the piece it grows from, outline and all. */
+  fades?: Spot[];
+  /** Never melted, though a fade reaches it: a paw held close to its joint. */
+  keep?: Spot;
 }
 /** A piece on the page: its cell in pixels and its joint in units. */
 export interface Frame {
@@ -69,6 +79,19 @@ function outlined(
   return out.canvas;
 }
 
+/** Clear a piece softly round the places where it joins another. */
+function melt(ctx: Ctx, fades: Spot[], keep?: Spot) {
+  if (keep) {
+    const rest = new Path2D();
+    rest.rect(-1e4, -1e4, 2e4, 2e4);
+    rest.arc(keep.x, keep.y, keep.r, 0, Math.PI * 2);
+    ctx.clip(rest, "evenodd");
+  }
+  ctx.globalCompositeOperation = "destination-out";
+  for (const { x, y, r } of fades)
+    wash(ctx, x, y, r, r, "rgba(0,0,0,1)", "rgba(0,0,0,0)");
+}
+
 /** The smallest cell that holds every painted pixel. */
 function trim(canvas: HTMLCanvasElement, name: string) {
   const { width: w, height: h } = canvas;
@@ -102,6 +125,11 @@ function paintPiece(spec: PieceSpec) {
   ctx.scale(q, q);
   spec.paint(ctx);
   const art = spec.outline ? outlined(canvas, spec.outline, q, name) : canvas;
+  if (spec.fades) {
+    const over = canvas2d(art, `${name}: its joints`);
+    over.setTransform(q, 0, 0, q, PAD - box[0] * q, PAD - box[1] * q);
+    melt(over, spec.fades, spec.keep);
+  }
   const cell = trim(art, name);
   return {
     name,

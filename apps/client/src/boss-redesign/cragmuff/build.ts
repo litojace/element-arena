@@ -1,6 +1,6 @@
 // A design's skeleton, worked out from its measures: where every piece hangs
 // in each drawn view.
-import type { CragmuffAnchor, CragmuffBuild } from "../../boss-cragmuff-build";
+import type { CragmuffAnchor, CragmuffBuild } from "./skeleton";
 import { faceViewAt, unit, vec, VIEWS, type Vec } from "../kit/view";
 import { eyesAt } from "./face";
 import type { Measures } from "./pieces";

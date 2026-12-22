@@ -14,7 +14,7 @@ import {
   TODAY,
   type CragmuffAnchor,
   type CragmuffBuild,
-} from "./boss-cragmuff-build";
+} from "./boss-redesign/cragmuff/skeleton";
 
 export type Phase = 1 | 2 | 3;
 /** The raid's Cragmuff, or its evolved form (the Spire's Ascendant Cragmuff). */

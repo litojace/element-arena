@@ -1,0 +1,112 @@
+// In the harness page: what one boss costs a frame, and its painted page,
+// drawn by the battle's own painter at a phone's size.
+import Phaser from "phaser";
+import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
+import { painters } from "../../../tests/visual/harness/boss-review";
+import { showDesign } from "./designs";
+import { atRest } from "./stand";
+
+export interface Cost {
+  /** Painting its page, once, behind the loading screen. */
+  paintMs: number;
+  pageMb: number;
+  /** Images shown, the most in any facing, and the pixels they cover. */
+  images: number;
+  coveredPx: number;
+  /** Each piece's pixels from the front. */
+  parts: Record<string, number>;
+  /** The middle frame's time, drawing included. */
+  frameMs: number;
+}
+const SCREEN = { width: 1688, height: 780, zoom: 1.32 };
+const FRAMES = 160;
+const ATLAS = /^(cragmuff|inkpurr)-atlas/;
+
+/** The boss's own images that are shown (its arena's effects left out). */
+function shownParts(o: any): Phaser.GameObjects.Image[] {
+  if (!o.visible) return [];
+  if (o.list) return o.list.flatMap(shownParts);
+  return o.type === "Image" && ATLAS.test(o.texture.key) ? [o] : [];
+}
+export async function measure(boss: RaidBossId, look: string): Promise<Cost> {
+  showDesign(look);
+  let scene!: Phaser.Scene, paint: (() => void) | undefined;
+  let ready!: () => void;
+  const loaded = new Promise<void>((done) => (ready = done));
+  const game = new Phaser.Game({
+    type: Phaser.WEBGL,
+    ...SCREEN,
+    banner: false,
+    audio: { noAudio: true },
+    render: { antialias: true, preserveDrawingBuffer: true },
+    scene: {
+      preload(this: Phaser.Scene) {
+        queueBossSpellArt(this);
+      },
+      create(this: Phaser.Scene) {
+        scene = this;
+        ready();
+      },
+      update: () => paint?.(),
+    },
+  });
+  await loaded;
+  game.loop.sleep();
+  const state = atRest({ boss, turn: 0 }),
+    self = state.players.find((p) => p.raidBoss)!,
+    g = scene.add
+      .graphics()
+      .setPosition(SCREEN.width / 2, SCREEN.height * 0.6)
+      .setScale(SCREEN.zoom);
+  const gl = (game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl,
+    pixel = new Uint8Array(4),
+    times: number[] = [];
+  let clock = 0.6,
+    images = 0,
+    coveredPx = 0,
+    paintMs = 0;
+  const parts: Cost["parts"] = {},
+    pixels = (i: Phaser.GameObjects.Image) =>
+      Math.abs(i.displayWidth * i.displayHeight) * SCREEN.zoom ** 2;
+  paint = () => {
+    g.clear();
+    state.time = clock;
+    painters[boss](g, state, false, clock);
+  };
+  for (let n = 0; n < FRAMES; n++) {
+    clock += 1 / 60;
+    self.angle = (Math.floor(n / 20) * Math.PI) / 4;
+    game.loop.frame++;
+    const from = performance.now();
+    game.step(clock * 1000, 1000 / 60);
+    // Wait for the drawing itself, not only for its commands.
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    const took = performance.now() - from;
+    if (n === 0) paintMs = took;
+    else times.push(took);
+    const shown = scene.children.list.flatMap(shownParts);
+    images = Math.max(images, shown.length);
+    coveredPx = Math.max(
+      coveredPx,
+      shown.reduce((sum, i) => sum + pixels(i), 0),
+    );
+    if (n === 0)
+      for (const i of shown) parts[i.frame.name] = Math.round(pixels(i));
+  }
+  const pageMb = scene.textures
+    .getTextureKeys()
+    .filter((key) => ATLAS.test(key))
+    .map((key) => scene.textures.get(key).getSourceImage())
+    .reduce((sum, page) => sum + (page.width * page.height * 4) / 2 ** 20, 0);
+  times.sort((a, b) => a - b);
+  game.destroy(true);
+  return {
+    paintMs,
+    pageMb,
+    images,
+    coveredPx,
+    parts,
+    frameMs: times[times.length >> 1],
+  };
+}

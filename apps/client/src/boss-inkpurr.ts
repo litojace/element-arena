@@ -15,30 +15,19 @@
  */
 import { nextFacing, turnToward } from "./boss-vector-grumble";
 import {
-  ARM_POSES,
-  ASIGN,
-  ATT,
-  AZ,
-  B_BOT,
+  TODAY,
+  type InkBuild,
+  type InkPaw,
+} from "./boss-redesign/inkpurr/skeleton";
+import {
   DRIP_FRAMES,
   DRIP_L,
-  EYE_LINE,
-  EYEP,
   FACING,
-  GEMP,
-  MOON_JOIN,
-  MOON_S,
-  MOUTHP,
-  PITCH_SCREEN,
   SH,
-  TSIGN,
-  armStates,
   buildInkAtlas,
   buildInkPieces,
   makeView,
   paintedInkAtlas,
-  VIEWS,
-  yS,
 } from "./boss-inkpurr-paint";
 
 const TAU = Math.PI * 2;
@@ -74,7 +63,7 @@ export interface InkCue {
   /** Only the real one's moon flickers. */
   flicker: boolean;
 }
-export type InkPaw = keyof typeof ARM_POSES;
+export type { InkPaw };
 export type InkLook = "idle" | "glare" | "wide" | "hurt" | "dizzy" | "closed";
 export type InkMouth = "smirk" | "grin" | "o" | "wavy" | "flat";
 export type InkPose = ReturnType<typeof inkPose>;
@@ -365,11 +354,15 @@ export interface InkLookOpts {
  * Pose → every image's placement (world px, from the floor under the body),
  * and where its head, gem, eyes, mouth, moon and core are.
  */
-export function inkPlacements(P: InkPose, o: InkLookOpts) {
+export function inkPlacements(
+  P: InkPose,
+  o: InkLookOpts,
+  build: InkBuild = TODAY,
+) {
   const list: Placement[] = [];
   const F = FACING[o.facing] as { v: number; m: boolean },
     v = F.v,
-    A = ATT[v];
+    A = build.anchors[v];
   const phase = clamp(Math.round(o.phase), 1, 3);
   let order = 0;
   /** Place piece `name` with the matrix m, then translate/rotate/scale it. */
@@ -451,11 +444,11 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
   m = mul(m, S(INK_SCALE));
   if (F.m) m = mul(m, S(-1, 1));
   m = mul(m, T(0, P.bdy));
-  m = mul(m, R(P.pitch * PITCH_SCREEN[v] + P.brot));
-  const fwd = P.pitch * (1 - PITCH_SCREEN[v]);
+  m = mul(m, R(P.pitch * build.pitch[v] + P.brot));
+  const fwd = P.pitch * (1 - build.pitch[v]);
   const melt = P.melt,
     sm = Math.min(melt, 0.45);
-  const baseY = yS(B_BOT);
+  const baseY = build.baseY;
   const sx = P.sx * (1 + 0.5 * sm),
     sy = P.sy * (1 - Math.abs(fwd) * 0.14) * (1 - 0.6 * sm);
   const sq = (q: { x: number; y: number }) => ({
@@ -475,7 +468,7 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     moonGlow: number;
     paw: { x: number; y: number };
   } = {
-    head: pt(m, 0, yS(40)),
+    head: pt(m, 0, build.headY),
     body: pt(m, 0, 0),
     base: pt(m, A.base.x, A.base.y),
     core: pt(m, 0, 0),
@@ -489,7 +482,7 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     (P.tail * 0.42 +
       Math.sin(P.t * 1.6) * 0.07 * (P.melt ? 0 : 1) -
       0.95 * melt) *
-    TSIGN[v];
+    build.tailSign[v];
   const tp = sq(A.tail),
     te = { x: A.tailEnd.x - A.tail.x, y: A.tailEnd.y - A.tail.y };
   const ca = Math.cos(tr),
@@ -499,17 +492,20 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     y: tp.y + te.x * sa + te.y * ca,
   };
   // from the side and from ¾ behind, the tail reads best leaving from behind the body: only its swing and crescent show past the outline
-  const tz = v === 2 || v === 3 ? -999 : Math.min(A.tailZ, A.moonZ);
+  const tz = build.tailBehind[v] ? -999 : Math.min(A.tailZ, A.moonZ);
   put("tail", `tail_${v}`, m, tp.x, tp.y, tz, { rot: tr, alpha: solid });
   const hot = (MOON_BY_PHASE[phase] + 0.4 * P.moon) * P.moonFlick * solid;
   put("moon", "moonHot", m, moonAt.x, moonAt.y, tz + 0.01, {
     rot: tr,
-    sx: MOON_S,
-    sy: MOON_S,
+    sx: build.moonScale,
+    sy: build.moonScale,
     alpha: Math.min(1, hot),
     glow: true,
   });
-  const cj = { x: -MOON_JOIN.x * MOON_S, y: -MOON_JOIN.y * MOON_S };
+  const cj = {
+    x: -build.moonJoin.x * build.moonScale,
+    y: -build.moonJoin.y * build.moonScale,
+  };
   out.moon = pt(
     m,
     moonAt.x + cj.x * ca - cj.y * sa,
@@ -525,9 +521,9 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     const rot =
       ((P.lift + (side === "L" ? P.liftL : P.liftR)) * (v === 2 ? 0.1 : 0.6) +
         (side === "L" ? P.floatL : P.floatR)) *
-      (ASIGN[v] as Record<string, number>)[side];
+      build.armSign[v][side];
     const st =
-      armStates(pose) > 1 && (side === "L" ? P.flutL : P.flutR) ? 1 : 0;
+      build.armStates(pose) > 1 && (side === "L" ? P.flutL : P.flutR) ? 1 : 0;
     put(
       "paw" + side,
       `arm_${v}_${mirror ? "L" : side}_${pose}_${st}`,
@@ -535,20 +531,14 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
       sh.x,
       sh.y,
       // in profile the near paw at rest tucks against the body (a stub otherwise)
-      v === 2 && side === "R" && pose === "rest"
+      build.tuckedPaw && v === 2 && side === "R" && pose === "rest"
         ? -500
-        : (AZ[v] as Record<string, number>)[side + pose],
+        : build.armDepth[v][side + pose],
       { rot, flip: mirror, alpha: solid },
     );
     // where its left paw's tip is (the snuff's tendril grows out of it)
     if (side === "L") {
-      const e = ARM_POSES[pose].s[0][3],
-        s0 = SH(side),
-        Vv = makeView(VIEWS[v].yaw);
-      const tip = Vv.P({ x: s0.x + e[0], y: s0.y + e[1], z: s0.z + e[2] }),
-        root = Vv.P(s0);
-      const dx = tip.x - root.x,
-        dy = tip.y - root.y,
+      const { x: dx, y: dy } = build.reach(v, side, pose),
         c = Math.cos(rot),
         s = Math.sin(rot);
       out.paw = pt(m, sh.x + dx * c - dy * s, sh.y + dx * s + dy * c);
@@ -557,6 +547,17 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
   // the body (ears, gloss and rim baked in), the phase's dark, the hanging drips as one strip
   const bm = mul(mul(mul(m, T(0, baseY)), S(sx, sy)), T(0, -baseY));
   put("body", `body_${v}`, bm, 0, 0, 0, { alpha: solid });
+  // the loose pieces (ears): each turns on its own joint, a moment behind the body
+  for (const [i, j] of build.joints.entries()) {
+    const piece = j.piece(v);
+    if (!piece) continue;
+    const at = pt(S(sx, sy), j.at[v].x, j.at[v].y - baseY),
+      twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14;
+    put(j.key, piece, m, at.x, at.y + baseY, j.behind[v] ? -0.5 : 0.003, {
+      rot: j.sway * twitch - j.give * (P.brot + P.pitch * build.pitch[v]),
+      alpha: solid,
+    });
+  }
   const deep = DEEP_BY_PHASE[phase];
   if (deep > 0.01)
     put("deep", `deep_${v}`, bm, 0, 0, 0.001, { alpha: deep * solid });
@@ -564,17 +565,15 @@ export function inkPlacements(P: InkPose, o: InkLookOpts) {
     put("hangs", `hangs_${v}_${phase}`, bm, 0, 0, 0.002, { alpha: solid });
   out.base = pt(bm, A.base.x, A.base.y);
   out.body = pt(bm, 0, 0);
-  out.head = pt(bm, 0, yS(40));
+  out.head = pt(bm, 0, build.headY);
   // the face: one rigid group (eyes with blush and gem, and the mouth), moved with the squash, never squashed
   if (v <= 2 && solid > 0.05) {
-    const dy = sq({ x: 0, y: EYE_LINE }).y - EYE_LINE;
+    const dy = sq({ x: 0, y: build.eyeLine }).y - build.eyeLine;
     put("eyes", `eyes_${v}_${P.look}`, m, 0, dy, 1, { alpha: solid });
     put("mouth", `mouth_${v}_${P.mouth}`, m, 0, dy, 1.01, { alpha: solid });
-    out.eyes = EYEP[v].map((e: { x: number; y: number }) =>
-      pt(m, e.x, e.y + dy),
-    );
-    out.gem = pt(m, GEMP[v].x, GEMP[v].y + dy);
-    out.mouth = pt(m, MOUTHP[v].x, MOUTHP[v].y + 4 + dy);
+    out.eyes = build.eyes[v].map((e) => pt(m, e.x, e.y + dy));
+    out.gem = pt(m, build.gem[v].x, build.gem[v].y + dy);
+    out.mouth = pt(m, build.mouth[v].x, build.mouth[v].y + 4 + dy);
   }
   // the core, found or staggered: a gleam low on the belly
   const cc = sq(A.core);

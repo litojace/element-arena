@@ -31,6 +31,34 @@ export interface Stand {
   clock?: number;
 }
 
+/** A server snapshot of one boss at rest, its floor spot at the origin. */
+export function atRest(cell: Cell, i = 0) {
+  const arena = createRaidArena(`STAND${i}`, cell.boss);
+  arena.add("hero", "Hero");
+  arena.start();
+  arena.phase = "playing";
+  arena.raid.gilded = false;
+  const state = arena.snapshot();
+  state.raid!.phase = cell.phase ?? 1;
+  state.raid!.warnings = [];
+  state.raid!.airborne = false;
+  // No lantern near: a shadow cast by one stays in its yard, not on a stand.
+  state.raid!.lanterns = [];
+  state.raid!.lights = [];
+  const bosses = state.players.filter((p) => p.raidBoss);
+  const shown = cell.twin === undefined ? bosses : [bosses[cell.twin]];
+  const x = shown.reduce((sum, p) => sum + p.x, 0) / shown.length;
+  const y = shown.reduce((sum, p) => sum + p.y, 0) / shown.length;
+  for (const p of state.players) {
+    p.x -= x;
+    p.y -= y;
+    if (!p.raidBoss) continue;
+    p.angle = Math.PI / 2 - (cell.turn * Math.PI) / 180;
+    if (!shown.includes(p)) p.x = 1e5;
+  }
+  return state;
+}
+
 /** Draws the stand and resolves once its picture is on the canvas. */
 export async function drawStand(o: Stand) {
   showDesign(o.look);
@@ -39,7 +67,7 @@ export async function drawStand(o: Stand) {
   const drawn: {
     cell: Cell;
     g: Phaser.GameObjects.Graphics;
-    state: ReturnType<ReturnType<typeof createRaidArena>["snapshot"]>;
+    state: ReturnType<typeof atRest>;
   }[] = [];
   let paint: (() => void) | undefined;
   class Board extends Phaser.Scene {
@@ -51,26 +79,7 @@ export async function drawStand(o: Stand) {
     }
     create() {
       o.cells.forEach((cell, i) => {
-        const arena = createRaidArena(`STAND${i}`, cell.boss);
-        arena.add("hero", "Hero");
-        arena.start();
-        arena.phase = "playing";
-        arena.raid.gilded = false;
-        const state = arena.snapshot();
-        state.raid!.phase = cell.phase ?? 1;
-        state.raid!.warnings = [];
-        state.raid!.airborne = false;
-        const bosses = state.players.filter((p) => p.raidBoss);
-        const shown = cell.twin === undefined ? bosses : [bosses[cell.twin]];
-        const x = shown.reduce((sum, p) => sum + p.x, 0) / shown.length;
-        const y = shown.reduce((sum, p) => sum + p.y, 0) / shown.length;
-        for (const p of state.players) {
-          p.x -= x;
-          p.y -= y;
-          if (!p.raidBoss) continue;
-          p.angle = Math.PI / 2 - (cell.turn * Math.PI) / 180;
-          if (!shown.includes(p)) p.x = 1e5;
-        }
+        const state = atRest(cell, i);
         const g = this.add
           .graphics()
           .setPosition(

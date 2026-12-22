@@ -11,6 +11,7 @@ import {
   wash,
   type Ctx,
 } from "../kit/brush";
+import { paintCrystal } from "../kit/crystal";
 import { paintLock } from "../kit/lock";
 import { faceViewAt, vec, VIEWS, type Vec } from "../kit/view";
 import { paintCoat, type Coat } from "./coat";
@@ -21,6 +22,13 @@ import { paintLeg, type LegShape } from "./legs";
 import { paintTuft } from "./tuft";
 import type { Materials } from "./palette";
 
+/** A crystal on the back: its root, which way it leans, its size. */
+export interface Shard {
+  root: Vec;
+  grows: Vec;
+  length: number;
+  width: number;
+}
 /** What makes one design: its proportions. */
 export interface Measures {
   materials: Materials;
@@ -39,8 +47,8 @@ export interface Measures {
   tuft: number;
   /** Locks round the tail's root. */
   tail: number;
-  /** Painted on the bare coat in a view (a ridge of crystal). */
-  onCoat?(ctx: Ctx, view: number): void;
+  /** Crystals along the back, growing out through the wool. */
+  ridge?: Shard[];
 }
 
 const LINE = 2.3;
@@ -141,11 +149,46 @@ function paintCore(ctx: Ctx, m: Materials) {
   );
 }
 
+function paintRidge(ctx: Ctx, view: number, d: Measures) {
+  const V = VIEWS[view],
+    m = d.materials;
+  (d.ridge ?? [])
+    .map((s) => ({ s, at: V.at(s.root), way: V.turn(s.grows) }))
+    .sort((a, b) => a.at.z - b.at.z)
+    .forEach(({ s, at, way }) => {
+      const angle = Math.atan2(-way.y, way.x),
+        wool = d.coat.wool?.(s.root) ?? m.fleece;
+      paintCrystal(
+        ctx,
+        { root: at, angle, length: s.length, width: s.width },
+        m.amber,
+        m.line,
+      );
+      if (view >= 2)
+        for (const side of [-1, 1])
+          paintLock(
+            ctx,
+            {
+              at: { x: at.x + side * s.width * 0.1, y: at.y - 9 },
+              angle: Math.PI / 2 + side * -0.75,
+              length: s.width * 1.25,
+              width: s.width * 0.95,
+              curl: side * -0.6,
+              light: 0.62 - side * 0.06,
+            },
+            wool,
+            m.shade,
+          );
+    });
+}
+
 function paintBody(ctx: Ctx, view: number, d: Measures) {
   const V = VIEWS[view],
     m = d.materials;
+  // The wool closes over the crystals' roots: from behind, a collar of it.
+  if (view < 2) paintRidge(ctx, view, d);
   paintCoat(ctx, V, d.coat, m);
-  d.onCoat?.(ctx, view);
+  if (view >= 2) paintRidge(ctx, view, d);
   if (view > 2) return;
   const at = V.at(d.core);
   paintSeam(ctx, at.x, at.y, view === 2 ? 0.6 : 1, m);
@@ -196,12 +239,12 @@ function paintGlow(ctx: Ctx, stops: [number, string][]) {
 
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
-  body: 0.95,
+  body: 0.85,
   legs: 1.05,
   leg: 1.2,
-  head: 1.35,
+  head: 1.2,
   face: 1.7,
-  horn: 1.15,
+  horn: 1,
   hornDim: 0.45,
   loose: 1.25,
   core: 1.8,

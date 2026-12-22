@@ -12,7 +12,7 @@ import {
   LODGEDP,
   PITCH_SCREEN,
   REAR_A,
-} from "./boss-cragmuff-art";
+} from "../../boss-cragmuff-art";
 
 type Pt = { x: number; y: number };
 type Hung = Pt & { z: number };

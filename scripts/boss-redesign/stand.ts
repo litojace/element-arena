@@ -9,11 +9,15 @@ const [, , out, bosses, zoom = "1.4", turns = "0,45,90,135,180", look = ""] =
 const facing = turns.split(",").map(Number);
 const cell = 300 * Number(zoom);
 const stand: Stand = {
-  cells: bosses
-    .split(",")
-    .flatMap((boss) =>
-      facing.map((turn) => ({ boss: boss as RaidBossId, turn })),
-    ),
+  cells: bosses.split(",").flatMap((name) => {
+    // "storm-twins:0" and ":1" show one twin.
+    const [boss, twin] = name.split(":");
+    return facing.map((turn) => ({
+      boss: boss as RaidBossId,
+      turn,
+      twin: twin === undefined ? undefined : (Number(twin) as 0 | 1),
+    }));
+  }),
   columns: facing.length,
   width: cell,
   height: cell,
