@@ -16,7 +16,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | 前回：Prismellが灰色を見せた。そして自分に会って、ぱちん。 | 前回：まちがった音が、Prismellの光から逃げた。行き先を見たのは誰？ | 지난 이야기: Prismell이 회색을 보여 줬어요. 그리고 나를 만났는데, 뽁. | 지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누가 봤을까요? |
-| caption | _(new)_ | あと、自分そっくりのエコーにも会った。ぱちんと消えた。大丈夫。 | _(new)_ | 아, 당신 얼굴을 한 에코도 만났어요. 뽁 터졌고요. 괜찮아요. |
+| caption | _(new)_ | あと、自分そっくりのエコーにも会った。ぱちんと消えた。たぶん、大丈夫。 | _(new)_ | 아, 나랑 똑같이 생긴 에코도 만났어요. 뽁 터졌고요. 괜찮아요. |
 | caption | _(new)_ | Prismellは言った。空の上から何でも見てる子に聞いて、と。 | _(new)_ | Prismell이 그랬어요. 저 위에서 다 내려다보는 이에게 물어보라고. |
 
 ### Before stage T1 · Come Down · the road in, and up
@@ -196,7 +196,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _same_ | 一年ぶんの願い | _same_ | 일 년 치 소원 |
 | Granny Maple | _(new)_ | 毎年ね、みんなの願いごとを、折ってランタンにするんだよ。 | _(new)_ | 해마다 우리는 소원을 접어서 등을 만든단다. |
-| Granny Maple | _(new)_ | Lumiwickが空へ運んで、帰ってくるまで、みんなでひもを持ってるの。 | _(new)_ | Lumiwick이 갖고 올라가면, 우린 돌아올 때까지 줄을 잡고 있지. |
+| Granny Maple | _(new)_ | Lumiwickが空へ運んで、帰ってくるまで、みんなでひもを持ってるんだよ。 | _(new)_ | Lumiwick이 갖고 올라가면, 우린 돌아올 때까지 줄을 잡고 있지. |
 
 ### Before side stage S1 · A Year of Wishes · granny maple
 
@@ -370,7 +370,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | title | _same_ | あの笑い声 | _same_ | 그 웃음 |
-| Cindrake | やっとだ。本気のじゃれ合い。 | やっと本気の手合わせだ。なのにオレ、見てるだけだった。 | 드디어. 제대로 한판 했네요. | 드디어 제대로 된 대련이네요. 저는 구경만 했지만요. |
+| Cindrake | やっとだ。本気のじゃれ合い。 | やっと本気の手合わせだったのに。オレ、見てるだけだった。 | 드디어. 제대로 한판 했네요. | 드디어 제대로 된 대련이네요. 저는 구경만 했지만요. |
 | Cindrake | …相手、自分だったけど。 | …オレ、めちゃくちゃかっこいいな？ | …상대가 저였지만요. | …저 진짜 멋있네요, 그렇죠? |
 
 ### After stage T7 · That Laugh · then on Pyranda, looking up at the small light

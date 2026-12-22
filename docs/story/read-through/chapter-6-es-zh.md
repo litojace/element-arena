@@ -16,7 +16,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | La vez pasada: Prismell mostró su gris. Luego te viste a ti, y ¡plop! | La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue? | 上回：Prismell露出了灰色。然后你遇见了你自己，啵的一声。 | 上回：错音躲开了Prismell的光。谁看见它去哪儿了？ |
-| caption | _(new)_ | Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada. | _(new)_ | 对了，你还遇见一个跟你长得一样的回响。它“啵”地没了。没事的。 |
+| caption | _(new)_ | Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada. | _(new)_ | 对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。 |
 | caption | _(new)_ | Prismell dijo: pregúntale a quien lo ve todo desde allá arriba. | _(new)_ | Prismell说，去问那个在高处什么都看得见的家伙。 |
 
 ### Before stage T1 · Come Down · the road in, and up
@@ -217,7 +217,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _(new)_ | Ni una arruga | _(new)_ | 一点都没皱 |
 | Granny Maple | _(new)_ | Todos a salvo. Ni un deseo arrugado. Gracias, mi vida. | _(new)_ | 都好好的，一个愿望也没弄皱。谢谢你，孩子。 |
-| Granny Maple | _(new)_ | Este lleva años aquí. Alguien nunca me dejó mandarlo. | _(new)_ | 这一盏放了好多年了。有人一直不让我送上去。 |
+| Granny Maple | _(new)_ | Este lleva años aquí. Hay alguien que nunca me deja mandarlo. | _(new)_ | 这一盏放了好多年了。有人一直不让我送上去。 |
 | Granny Maple | _(new)_ | Yo sé de quién es. Pero no lo voy a decir. | _(new)_ | 我知道是谁的。我可不说。 |
 
 ### After stage T4 · Tail-Carry · first hearth

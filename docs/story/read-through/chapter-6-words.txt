@@ -34,9 +34,9 @@ ko: 지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누�
 en: Also, you met an Echo with your face. It popped. It's fine.
 vi: À, bạn còn gặp một Echo có gương mặt y hệt bạn. Nó nổ bụp rồi. Không sao đâu.
 es: Ah, y conociste a un Eco con tu cara. Hizo plop. No pasa nada.
-zh: 对了，你还遇见一个跟你长得一样的回响。它“啵”地没了。没事的。
-ja: あと、自分そっくりのエコーにも会った。ぱちんと消えた。大丈夫。
-ko: 아, 당신 얼굴을 한 에코도 만났어요. 뽁 터졌고요. 괜찮아요.
+zh: 对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。
+ja: あと、自分そっくりのエコーにも会った。ぱちんと消えた。たぶん、大丈夫。
+ko: 아, 나랑 똑같이 생긴 에코도 만났어요. 뽁 터졌고요. 괜찮아요.
 = +story.ch6.before.askIt | caption
 en: Prismell said to ask the one who sees everything from up there.
 vi: Prismell bảo đi hỏi ai đó ở trên cao, nơi nhìn thấy hết mọi thứ.
@@ -411,7 +411,7 @@ en: Lumiwick carries them up, and we hold the string till it comes back.
 vi: Lumiwick mang lên trời, còn cả làng giữ dây cho tới lúc nó về.
 es: Lumiwick los sube, y nosotros sujetamos la cuerda hasta que vuelve.
 zh: Lumiwick带它们飞上去，我们拉着绳子，等它回来。
-ja: Lumiwickが空へ運んで、帰ってくるまで、みんなでひもを持ってるの。
+ja: Lumiwickが空へ運んで、帰ってくるまで、みんなでひもを持ってるんだよ。
 ko: Lumiwick이 갖고 올라가면, 우린 돌아올 때까지 줄을 잡고 있지.
 == Before side stage S1 · A Year of Wishes · granny maple
 = story.ch6.wall.nobodyToCarry | Granny Maple
@@ -454,7 +454,7 @@ ko: 다 무사하구나. 구겨진 소원이 하나도 없어. 고맙다, 얘야
 = +story.ch6.wall.theOldest | Granny Maple
 en: This one's years old. Somebody never let me send it up.
 vi: Cái này để nhiều năm rồi. Có người không chịu cho bà gửi lên.
-es: Este lleva años aquí. Alguien nunca me dejó mandarlo.
+es: Este lleva años aquí. Hay alguien que nunca me deja mandarlo.
 zh: 这一盏放了好多年了。有人一直不让我送上去。
 ja: これは、もう何年も前のだよ。飛ばさないでって言う子がいてね。
 ko: 이건 몇 해나 묵은 거란다. 누가 한사코 못 올리게 했거든.
@@ -779,7 +779,7 @@ en: Finally. A real tussle. And I only got to watch.
 vi: Cuối cùng cũng có một trận giao lưu ra trò. Mà mình chỉ được đứng xem.
 es: Por fin, un amistoso de verdad. Y a mí solo me tocó mirar.
 zh: 总算有一场像样的切磋了。可我只能在旁边看。
-ja: やっと本気の手合わせだ。なのにオレ、見てるだけだった。
+ja: やっと本気の手合わせだったのに。オレ、見てるだけだった。
 ko: 드디어 제대로 된 대련이네요. 저는 구경만 했지만요.
 = story.ch6.steps.lookGood | Cindrake
 en: …I look really good, huh?
