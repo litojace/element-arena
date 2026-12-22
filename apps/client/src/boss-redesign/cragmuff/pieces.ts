@@ -210,8 +210,8 @@ const paintTail = (ctx: Ctx, view: number, d: Measures) =>
  * side) brings them in to where the chest really ends.
  */
 function paintFlap(ctx: Ctx, side: -1 | 1, turn: number, m: Materials) {
-  const narrow = 1 - 0.4 * turn,
-    inward = side > 0 ? -5 * turn : 0;
+  const narrow = 1 - 0.52 * turn,
+    inward = side > 0 ? -2.5 * turn : -2 * turn;
   for (const [x, y, lean, light] of [
     [5, -15, 0.75, 0.66],
     [2, -9, 0.35, 0.56],
