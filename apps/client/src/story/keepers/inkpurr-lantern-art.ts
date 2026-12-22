@@ -45,6 +45,11 @@ const NIGHT = 0x04061a;
 const DARK = 0.58;
 const DARK_IN = 1.2;
 const darkSince = new WeakMap<G, number>();
+/** How much of that night is over the yard `g` draws (0 to 1). */
+export function nightOver(g: G, clock: number) {
+  const since = darkSince.get(g);
+  return since === undefined ? 0 : smoothstep(0, DARK_IN, clock - since);
+}
 
 const ATLAS = "yard-lantern-atlas";
 const atlas = (scene: Phaser.Scene) => pieceAtlas(scene, ATLAS, lanternPieces);
@@ -240,10 +245,9 @@ function drawNight(g: G, holding: boolean, clock: number) {
     darkSince.delete(g);
     return;
   }
-  const since = darkSince.get(g) ?? clock;
-  darkSince.set(g, since);
+  if (!darkSince.has(g)) darkSince.set(g, clock);
   stageOn(g, "arena-pieces:story-night", g.depth - 0.0008)
-    ?.lines.fillStyle(NIGHT, DARK * smoothstep(0, DARK_IN, clock - since))
+    ?.lines.fillStyle(NIGHT, DARK * nightOver(g, clock))
     .fillRect(0, 0, 1600, 900);
 }
 

@@ -54,7 +54,10 @@ import {
   yardPieces,
 } from "./raid-yard-pieces";
 import { keeperHolding } from "./story/keeper-phase";
-import { drawStoryLantern } from "./story/keepers/inkpurr-lantern-art";
+import {
+  drawStoryLantern,
+  nightOver,
+} from "./story/keepers/inkpurr-lantern-art";
 import {
   hidingLooks,
   meltingCopies,
@@ -356,11 +359,17 @@ function paintYard(
   const na = nightAlpha(out, lanterns.length);
   const flickerT = reduced ? 0 : clock;
 
-  // Out lanterns leave a pool of dark where their light was.
-  for (const l of lanterns)
-    if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 });
-  // The night at the edges: eight frames of one texture, the middle empty.
-  for (const s of nightSlices()) floor.slice(A, s.name, s.x, s.y, s.w, s.h, na);
+  // A story's own night covers the whole yard: on Low it is the only one, a
+  // flat layer in place of this one's (docs/network-performance.md).
+  const own = low ? 1 - nightOver(g, clock) : 1;
+  if (own > 0) {
+    // Out lanterns leave a pool of dark where their light was.
+    for (const l of lanterns)
+      if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 * own });
+    // The night at the edges: eight frames of one texture, the middle empty.
+    for (const s of nightSlices())
+      floor.slice(A, s.name, s.x, s.y, s.w, s.h, na * own);
+  }
   // Mist drifting along the hedges, thicker as lanterns go out.
   if (!low)
     for (const b of mistBanks(clock, reduced))

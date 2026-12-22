@@ -71,7 +71,7 @@ const lines: Lines<typeof story> = {
   "story.goal.feat.grumblecrag":
     "Todas las embestidas chocan con un pilar (3 o más)",
   "story.goal.feat.tidewyrm": "Deja varado a Tidelotl 4 veces",
-  "story.goal.feat.gloomshade": "Que nadie golpee una copia",
+  "story.goal.feat.gloomshade": "No golpees tú ninguna copia",
   "story.goal.feat.somnara":
     "Resuelve un sueño sin runas equivocadas ni tiempos agotados",
   "story.goal.feat.prismatail": "Rompe el escudo en menos de 8 s, 3 veces",

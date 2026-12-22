@@ -69,7 +69,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "自分の極性の印を{n}回打ち消す",
   "story.goal.feat.grumblecrag": "突進を全部柱にぶつける（3回以上）",
   "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
-  "story.goal.feat.gloomshade": "誰も分身を叩かない",
+  "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
   "story.goal.feat.prismatail": "8秒以内にシールドを砕くのを3回",
   "story.goal.feat.emberwing": "離陸から20秒以内にLumiwickを落とすのを3回",

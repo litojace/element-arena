@@ -69,7 +69,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "Hóa giải dấu phân cực của bạn ×{n}",
   "story.goal.feat.grumblecrag": "Mọi cú húc đều trúng cột (3+ cú)",
   "story.goal.feat.tidewyrm": "Cho Tidelotl mắc cạn 4 lần",
-  "story.goal.feat.gloomshade": "Không ai đánh trúng bản sao",
+  "story.goal.feat.gloomshade": "Không tự tay đánh trúng bản sao",
   "story.goal.feat.somnara": "Giải một giấc mơ, không sai rune hay hết giờ",
   "story.goal.feat.prismatail": "Phá khiên trong 8 giây, 3 lần",
   "story.goal.feat.emberwing":

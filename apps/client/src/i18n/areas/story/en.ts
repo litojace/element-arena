@@ -89,7 +89,7 @@ export const story = {
   "story.goal.pillars.storm-twins": "Cancel your polarity mark ×{n}",
   "story.goal.feat.grumblecrag": "Every charge hits a pillar (3+ charges)",
   "story.goal.feat.tidewyrm": "Strand Tidelotl 4 times",
-  "story.goal.feat.gloomshade": "Nobody hits a copy",
+  "story.goal.feat.gloomshade": "Never hit a copy yourself",
   "story.goal.feat.somnara": "Solve a dream with no wrong runes or timeouts",
   "story.goal.feat.prismatail": "Shatter the shield within 8s, 3 times",
   "story.goal.feat.emberwing": "Ground Lumiwick within 20s of takeoff, 3 times",
