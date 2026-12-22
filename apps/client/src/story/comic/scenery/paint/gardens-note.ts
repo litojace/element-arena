@@ -5,7 +5,7 @@
  * beside them. No words: a picture has none. Lit as whoever holds it is, not
  * by the moon.
  */
-import { bloom, css, mix, rng, type Ctx } from "./brush";
+import { bloom, css, mix, pen, rng, type Ctx } from "./brush";
 import { GARDEN } from "./gardens-palette";
 
 export const NOTE = { w: 320, h: 380 } as const;
@@ -19,6 +19,8 @@ const LEFT = 24,
 /** Where it was folded in three. */
 const FOLDS = [132, 246];
 
+/** Its pen, thick here: the note is drawn at a quarter of this size. */
+const LINE = 8;
 const INK = mix(GARDEN.timber, [20, 14, 44], 0.7);
 
 function outline(c: Ctx) {
@@ -88,7 +90,7 @@ export function note(c: Ctx) {
   const r = rng(31);
   c.lineCap = c.lineJoin = "round";
   c.strokeStyle = css(INK, 0.9);
-  c.lineWidth = 7;
+  c.lineWidth = pen(LINE);
   for (const [x1, y] of [
     [262, 66],
     [236, 104],
@@ -107,6 +109,6 @@ export function note(c: Ctx) {
   c.fill();
   outline(c);
   c.strokeStyle = css(INK);
-  c.lineWidth = 6;
+  c.lineWidth = pen(LINE);
   c.stroke();
 }

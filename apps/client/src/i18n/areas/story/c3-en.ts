@@ -255,4 +255,7 @@ export const storyC3 = {
   "story.name.c3-t8": "The One With the Shadow",
   "story.name.c3-s1": "The Lamplighter",
   "story.name.c3-s2": "Left Behind",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c3-t8":
+    "When it goes dark, find the one with a shadow. Don't hit it. Stand by it in the light.",
 };

@@ -324,7 +324,7 @@ function notebook(
   if (telling) {
     const page = soFarPage(told, {
       kick: (c) => chapterLine(c.element, c.order),
-      color: (c) => elementToken(c.element),
+      color: keeperColor,
     });
     return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page">${page}</div></div>`;
   }
