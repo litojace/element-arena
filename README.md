@@ -10,3 +10,25 @@ The code and the attack table are on `claude/boss-skills-2-0`
   0.25, 0.6 and 1.2 s after. `ascendant-1` … `-7` are the Ascendant forms' new
   moves, in the order Cragmuff, Tidelotl, Inkpurr, Snoozaku, Prismell,
   Lumiwick, the twins.
+
+## Pilot: two directions for a signature attack
+
+Left to right: today, A, B. The same recorded fight and the same instants, in
+the real raid at 844×390 on High, cut to the fight. The bosses' bodies are
+today's; Bosses 2.0 redraws those separately.
+
+`pilot/cragmuff-ground-slam/`
+
+- `chapter-1.webp`, `chapter-3.webp`: the whole attack in six moments, the
+  time from the strike on the left. In chapter 3 a second slam follows, so its
+  warning is on the floor from the first strike on.
+- `chapter-1.mp4`, `chapter-3.mp4`: the same at real speed, without sound.
+- `close-strike.webp`: just after the strike in chapter 3, 3×.
+- `close-warning.webp`: just before it, 3×, in color and in gray.
+
+**A · Broken Court**: the court's own paving heaves up into a crater's rim.
+**B · Stone Crown**: a ring of rock spires, amber in their breaks.
+
+Both reach exactly the circle that hits, show no glow or heat after the first
+moment, and are gone within 1.5 seconds. Rock in front of a raider turns
+see-through.
