@@ -68,7 +68,48 @@ describe("where a redesigned champion casts from", () => {
   });
 });
 
+/** From behind, their hand or wing is out past the body, light and all. */
+const HAND_OUT: CharacterId[] = ["mossloth", "duskveil", "coilemur"];
+type Move = "basic" | "skill1" | "skill3";
+/** Facing away, up the court. */
+const BACK = -Math.PI / 2;
+
 describe("a redesigned champion's cast", () => {
+  /** Whether its light lies over the body, under it or both, mid-cast. */
+  const over = (id: CharacterId, angle: number, move: Move = "basic") => {
+    const { frame, start, depth } = fakeRig(id);
+    frame(START - 16, { angle });
+    start(move, START);
+    frame(START + 90, { angle });
+    const drawn = frame(START + 110, { angle });
+    return [true, false].filter((front) =>
+      light(
+        drawn.filter(([, , at]) => at > depth() === front),
+        CHARACTERS[id].color,
+      ),
+    );
+  };
+
+  it.each(IDS)("%s: shines from in front of its body, in every view", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    // Facing you or side on, the light is before the body; from behind the
+    // body, shell and tail are before the light, so it shows past the outline.
+    expect(over(id, Math.PI / 2), "front").toEqual([true]);
+    expect(over(id, 0), "side").toEqual([true]);
+    expect(over(id, BACK), "back").toEqual([HAND_OUT.includes(id)]);
+  });
+  it.each([
+    ["mossloth", "skill1"],
+    ["coilemur", "skill1"],
+    ["duskveil", "skill3"],
+  ] as const)(
+    "%s: %s holds the hand in, so its light is behind",
+    (id, move) => {
+      useRedesign(id, POLISHED[id]!);
+      expect(over(id, BACK, move)).toEqual([false]);
+    },
+  );
+
   it.each([6, 9, 12])(
     "radius %i: is one soft light, with no bands",
     (radius) => {

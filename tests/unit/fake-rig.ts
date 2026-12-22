@@ -6,8 +6,11 @@ import type {
   AnimationState,
 } from "../../apps/client/src/animation/controller";
 
-/** A call a rig made on a graphics object: its name and what it passed. */
-export type Drawn = readonly [name: string, args: number[]];
+/**
+ * A call a rig made on a graphics object: its name, what it passed and the
+ * depth of the layer it drew on.
+ */
+export type Drawn = readonly [name: string, args: number[], depth: number];
 
 /** Just enough of a Phaser object for a rig to pose it or draw with it. */
 function fakeObject(calls?: Drawn[]) {
@@ -18,7 +21,9 @@ function fakeObject(calls?: Drawn[]) {
     scaleX: 1,
     scaleY: 1,
     alpha: 1,
+    depth: 0,
     texture: { key: "" },
+    frame: { source: { resolution: 1 } },
   };
   const object: any = new Proxy(own, {
     set: (_, name: string, value) => {
@@ -29,10 +34,11 @@ function fakeObject(calls?: Drawn[]) {
       if (name in own) return own[name];
       if (name === "setFrame" || name === "then") return undefined;
       return (...args: any[]) => {
-        calls?.push([name, args]);
+        calls?.push([name, args, own.depth as number]);
         if (name === "setPosition") [own.x, own.y] = args;
         if (name === "setRotation") own.rotation = args[0];
         if (name === "setAlpha") own.alpha = args[0];
+        if (name === "setDepth") own.depth = args[0];
         if (name === "setTexture") own.texture = { key: args[0] };
         if (name === "setScale")
           [own.scaleX, own.scaleY] = [args[0], args[1] ?? args[0]];
@@ -53,12 +59,13 @@ const REST: AnimationPose = {
 /** A champion's rig without Phaser, standing at (200, 174). */
 export function fakeRig(id: CharacterId) {
   const images: any[] = [],
-    drawn: Drawn[] = [];
+    drawn: Drawn[] = [],
+    body = fakeObject();
   const scene = {
     time: { now: 0 },
     textures: { exists: () => true },
     add: {
-      container: () => fakeObject(),
+      container: () => body,
       graphics: () => fakeObject(drawn),
       image: (x: number, y: number, key: string) => {
         const image = fakeObject().setPosition(x, y).setTexture(key);
@@ -70,6 +77,8 @@ export function fakeRig(id: CharacterId) {
   const rig = new FighterRig(scene as any, id, rigAssets(id));
   return {
     rig,
+    /** The depth its body is drawn at: effects under it are behind it. */
+    depth: () => body.depth as number,
     /** The part whose texture's name holds this. */
     part: (name: RegExp) => images.find((i) => name.test(i.texture.key))!,
     /** What it drew, live, in the frame rendered at `now` (ms). */

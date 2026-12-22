@@ -56,7 +56,11 @@ import {
 } from "./assets";
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
-import { castingHand, drawCastLight } from "../champion-redesign/cast-light";
+import {
+  castingHand,
+  drawCastLight,
+  lightOver,
+} from "../champion-redesign/cast-light";
 import { redesignOf } from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
@@ -1993,14 +1997,23 @@ export class FighterRig {
     this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
     const redesign = redesignOf(this.character);
     if (this.castLit > 0 && redesign) {
-      const from = castingHand(redesign, dir === "right" ? "left" : dir),
+      const view = dir === "right" ? "left" : dir,
+        from = castingHand(redesign, view),
         [hx, hy] = from.at,
         hand = at(from.part, dir === "right" ? 200 - hx : hx, hy);
-      drawCastLight(g, [hand.x, hand.y], {
-        color,
-        radius: this.castRadius * sc,
-        lit: eased(this.castLit),
-      });
+      const over = lightOver(from, view, (hand.x - x) / sc),
+        lit = eased(this.castLit),
+        radius = this.castRadius * sc;
+      for (const [layer, share] of [
+        [under, 1 - over],
+        [g, over],
+      ] as const)
+        if (share > 0)
+          drawCastLight(layer, [hand.x, hand.y], {
+            color,
+            radius,
+            lit: lit * share,
+          });
     } else if (this.castLit > 0) {
       const lit = eased(this.castLit);
       const radius = this.castRadius;

@@ -8,14 +8,28 @@ interface Brush {
 type Point = readonly [x: number, y: number];
 
 /** The near paw of the soft build at rest. */
-const PAW: Record<RedesignView, CastHand> = {
+export const SOFT_PAW: Record<RedesignView, CastHand> = {
   down: { part: "armR", at: [112, 148] },
   left: { part: "armR", at: [81, 147] },
   up: { part: "armR", at: [112, 148] },
 };
 /** Where a redesigned champion casts from in a view. */
 export const castingHand = (design: Redesign, view: RedesignView): CastHand =>
-  design.castHand?.[view] ?? PAW[view];
+  design.castHand?.[view] ?? SOFT_PAW[view];
+/** A hand coming out from behind the body takes its light over in this far. */
+const COMING_OUT = 3;
+/**
+ * How much of a cast's light lies over the body (0..1), the rest behind it,
+ * with the hand `off` the midline (rig units).
+ */
+export function lightOver(
+  { out = Infinity }: CastHand,
+  view: RedesignView,
+  off: number,
+) {
+  if (view !== "up") return 1;
+  return Math.min(1, Math.max(0, (Math.abs(off) - out) / COMING_OUT));
+}
 
 /** The light falls off in steps this wide (game units), too fine to see. */
 const STEP = 0.75;

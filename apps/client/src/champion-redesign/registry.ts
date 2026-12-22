@@ -14,6 +14,12 @@ export type RedesignView = "down" | "left" | "up";
 export interface CastHand {
   part: CreaturePart;
   at: readonly [x: number, y: number];
+  /**
+   * From behind, the body, shell and tail are in front of the light, and only
+   * what reaches past their outline shows. `out`: how far from the midline
+   * (rig units) the hand is clear of them, and its light lies over it.
+   */
+  out?: number;
 }
 /** Arms are drawn as they rest, or straight with the paw open to be raised. */
 export type ArmPose = "rest" | "raised";

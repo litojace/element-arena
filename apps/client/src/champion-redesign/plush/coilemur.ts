@@ -14,6 +14,7 @@ import {
   ribbonEdge,
 } from "../kit";
 import { sided } from "../limbs";
+import { SOFT_PAW } from "../cast-light";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import { metal, rounded, type Spine } from "./materials";
 import {
@@ -374,6 +375,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
+  castHand: { ...SOFT_PAW, up: { ...SOFT_PAW.up, out: 12.5 } },
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),
