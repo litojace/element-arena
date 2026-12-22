@@ -1,41 +1,24 @@
-From f2b52e7269a8dc313adc0b3194cafcc24315a8d8 Mon Sep 17 00:00:00 2001
+From b76e08b63b1c89c4d64cc7f7f45f07c6a687b46b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 17:04:36 +0000
+Date: Tue, 22 Dec 2026 17:52:01 +0000
 Subject: [PATCH] Mind Maze: its walls slide back into the floor
 
 The sound of the redrawn picture's sinking walls: stone on stone from the
-maze's end, shut flush 0.32 s later. Not under Reduce motion, which has no
-slide to hear.
+maze's end, shut flush 0.32 s later.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DkYiJp7soHLLACFSsPyYSe
 ---
- apps/client/src/skill-audio/kit.ts          |   2 ++
  apps/client/src/skill-audio/kits/mystowl.ts |   3 ++-
- apps/client/src/skill-audio/skill-audio.ts  |   2 ++
  apps/client/src/sounds/skills/CREDITS.md    |   6 +++---
  apps/client/src/sounds/skills/mystowl.m4a   | Bin 64845 -> 69515 bytes
  apps/client/src/sounds/skills/mystowl.ts    |   1 +
- docs/audio/skill-sounds.md                  |   6 +++++-
- scripts/sounds/skill_sheets/mystowl.py      |  17 +++++++++++++++--
- tests/unit/skill-audio.test.ts              |  18 ++++++++++++++++++
- 9 files changed, 48 insertions(+), 7 deletions(-)
+ docs/audio/skill-sounds.md                  |   2 +-
+ scripts/sounds/skill_sheets/mystowl.py      |  18 ++++++++++++++++--
+ 6 files changed, 23 insertions(+), 7 deletions(-)
 
-diff --git a/apps/client/src/skill-audio/kit.ts b/apps/client/src/skill-audio/kit.ts
-index 3d6ff4b..d3fbc8b 100644
---- a/apps/client/src/skill-audio/kit.ts
-+++ b/apps/client/src/skill-audio/kit.ts
-@@ -25,6 +25,8 @@ export interface SoundPart {
-   pick?: "any" | "nth";
-   /** Its own player hears it and nobody else: the screen hides it from them. */
-   yoursOnly?: true;
-+  /** What it is the sound of isn't shown under Settings → Reduce motion. */
-+  fullMotionOnly?: true;
- }
- 
- /** When a skill sounds again after its cast. */
 diff --git a/apps/client/src/skill-audio/kits/mystowl.ts b/apps/client/src/skill-audio/kits/mystowl.ts
-index 4f88a28..1e8de80 100644
+index 4f88a28..12ddf21 100644
 --- a/apps/client/src/skill-audio/kits/mystowl.ts
 +++ b/apps/client/src/skill-audio/kits/mystowl.ts
 @@ -36,11 +36,12 @@ export const MYSTOWL_SOUNDS: ChampionSounds = {
@@ -48,30 +31,10 @@ index 4f88a28..1e8de80 100644
        windUp: { clips: ["maze-breath"], db: LEVEL.windUp },
        cast: { clips: ["maze-hoots"], db: LEVEL.ultimate },
        shots: { tick: { clips: ["maze-snap"], db: LEVEL.ultimate - 1 } },
-+      end: { clips: ["maze-walls"], db: LEVEL.end, fullMotionOnly: true },
++      end: { clips: ["maze-walls"], db: LEVEL.end },
      },
    },
  };
-diff --git a/apps/client/src/skill-audio/skill-audio.ts b/apps/client/src/skill-audio/skill-audio.ts
-index c13785f..fd29945 100644
---- a/apps/client/src/skill-audio/skill-audio.ts
-+++ b/apps/client/src/skill-audio/skill-audio.ts
-@@ -7,6 +7,7 @@ import {
- } from "@arena/shared";
- import type { Lane } from "../game-audio/mix-bus";
- import { heardAt, OTHERS_VOLUME, type SoundPriority } from "../battle-sounds";
-+import { reducedMotion } from "../reduced-motion";
- import { BedVoices, type BedWanted } from "./bed-voices";
- import { ClipPicker, gainFor } from "./clip-picker";
- import { isHidden } from "./held";
-@@ -227,6 +228,7 @@ export class SkillAudio {
-         ? kit[cue.part]
-         : kit.shots?.[cue.part];
-     if (!part || (part.yoursOnly && !mine)) return;
-+    if (part.fullMotionOnly && reducedMotion()) return;
-     const { pan, near } = heardAt(cue, ear);
-     const voice = this.play(part, cue.part, cue.ability, cue.owner, {
-       volume: mine ? 1 : OTHERS_VOLUME * near,
 diff --git a/apps/client/src/sounds/skills/CREDITS.md b/apps/client/src/sounds/skills/CREDITS.md
 index eb6a4ce..e22ffad 100644
 --- a/apps/client/src/sounds/skills/CREDITS.md
@@ -216,31 +179,20 @@ index 5a17d68..a01b122 100644
    },
  } satisfies SoundSheet;
 diff --git a/docs/audio/skill-sounds.md b/docs/audio/skill-sounds.md
-index 32aab61..0b70381 100644
+index 32aab61..459e72b 100644
 --- a/docs/audio/skill-sounds.md
 +++ b/docs/audio/skill-sounds.md
-@@ -97,6 +97,10 @@ How it plays:
- player only (`yoursOnly`): the water of Ink Cloud, its end, a wind-up begun
- inside it. A clamp on somebody hidden is heard at its caster.
- 
-+**Not shown, not heard.** A sound of something Settings → Reduce motion
-+leaves out isn't played there (`fullMotionOnly`): Mind Maze's walls sliding
-+back into the floor.
-+
- **Room in a crowded fight** (`skill-audio/make-room.ts`). Every skill having
- its real sounds filled the gaps that make a hit stand out. So:
- 
-@@ -381,7 +385,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
+@@ -381,7 +381,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
  | Third-Eye Ray | ray-stare 0.00                                                                     | –                                   |
  | Hush          | hush-shh 0.00                                                                      | –                                   |
  | Wing Cloak    | cloak-fold 0.00; cloak-hum (bed) 0.00; cloak-tap 0.73, 1.40, 1.97; cloak-open 3.03 | +13 ms, -25 ms                      |
 -| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57                                  | –                                   |
-+| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57; maze-walls 0.90                 | –                                   |
++| Mind Maze     | maze-breath 0.00; maze-hoots 0.20; maze-snap 0.57; maze-walls 0.93                 | –                                   |
  
  #### Terradon
  
 diff --git a/scripts/sounds/skill_sheets/mystowl.py b/scripts/sounds/skill_sheets/mystowl.py
-index fe6ae27..bcceb63 100644
+index fe6ae27..dc295a3 100644
 --- a/scripts/sounds/skill_sheets/mystowl.py
 +++ b/scripts/sounds/skill_sheets/mystowl.py
 @@ -3,9 +3,9 @@
@@ -255,12 +207,13 @@ index fe6ae27..bcceb63 100644
  
  LOW, HIGH = 466.2, 523.3
  
-@@ -110,4 +110,17 @@ def make(cut):
+@@ -110,4 +110,18 @@ def make(cut):
          (tone(988, 622, 0.55, 0.004, 0.48, "soft", (7, 0.09)), 0.02, 0.5),
          (tone(622, 740, 0.5, 0.004, 0.42, "soft", (6, 0.08)), 0.02, 0.4),
      ))
 +    # The walls slide back into the floor, stone on stone, and shut flush with
-+    # it 0.32 s after the maze ends.
++    # it 0.32 s after the maze ends, as they do in the picture (FLUSH in
++    # ultimate-fx/mind-maze.ts).
 +    slide = 0.32
 +    n = slide + 0.02
 +    rub = speed(cut.load(SFX + "door_01.ogg", 1.08, 1.4), 0.8)
@@ -273,42 +226,6 @@ index fe6ae27..bcceb63 100644
 +        (noise(250, 800, 0.05, 0.003, 0.04), slide, 0.12),
 +    ))
      return sheet
-diff --git a/tests/unit/skill-audio.test.ts b/tests/unit/skill-audio.test.ts
-index 77302fa..3f8cfcb 100644
---- a/tests/unit/skill-audio.test.ts
-+++ b/tests/unit/skill-audio.test.ts
-@@ -5,6 +5,7 @@ import { BedVoices } from "../../apps/client/src/skill-audio/bed-voices";
- import { CROWD, OWN_RING } from "../../apps/client/src/skill-audio/make-room";
- import { SheetLibrary } from "../../apps/client/src/skill-audio/sheet-library";
- import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
-+import { setReducedMotion } from "../../apps/client/src/reduced-motion";
- import {
-   MAX_BEDS,
-   SkillAudio,
-@@ -195,6 +196,23 @@ function snapshots(champion: CharacterId, press: Press) {
-   return all;
- }
- 
-+describe("what Reduce motion doesn't show", () => {
-+  afterEach(() => setReducedMotion(false, false));
-+  // The maze's walls stand still there, then are gone: nothing slides.
-+  it.each([
-+    [false, ["windUp", "cast", "tick", "end"]],
-+    [true, ["windUp", "cast", "tick"]],
-+  ])("reduced %s: Mind Maze sounds %j", async (reduced, heard) => {
-+    setReducedMotion(reduced, false);
-+    const { audio, played } = await skillAudio(["mystowl"]);
-+    for (const { s, at } of snapshots("mystowl", 3)) {
-+      ctx.currentTime = at;
-+      audio.observe(s, "me");
-+    }
-+    expect(parts(played, "mind-maze")).toEqual(heard);
-+  });
-+});
-+
- describe("your own cast", () => {
-   it("sounds once: on the press, not again when the server confirms", async () => {
-     const { audio, played } = await skillAudio(["pyranda"]);
 -- 
 2.43.0
 
