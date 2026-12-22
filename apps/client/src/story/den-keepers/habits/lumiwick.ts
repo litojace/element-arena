@@ -1,7 +1,6 @@
 /** Lumiwick: a paper lantern on the air, and a show-off. */
 import {
   move,
-  pivot,
   shine,
   wag,
   WHOLE,
@@ -9,8 +8,7 @@ import {
   type KeeperMove,
 } from "./kit";
 
-const PAPER = ["body", "warm", "blink", "tap", "sleepy"],
-  RIBBONS = ["ribbon-far", "ribbon-near"],
+const RIBBONS = ["ribbon-far", "ribbon-near"],
   MIDDLE = [0, -46] as const;
 /** How lit its paper is at rest (den-keepers.css). */
 const LIT = 0.4;
@@ -78,15 +76,14 @@ const loop: KeeperMove = {
 };
 
 export const lumiwick: KeeperHabit = {
-  groups: [{ parts: ["halo", "wick", ...RIBBONS, ...PAPER], loop: "lantern" }],
+  groups: [{ parts: ["halo", "wick", ...RIBBONS, "body"], loop: "lantern" }],
+  over: { body: ["warm", "blink", "tap", "sleepy"] },
   loops: {
-    halo: "glow",
     wick: "flame",
-    warm: "warmth",
     "ribbon-near": "ribbon",
   },
   pivots: {
-    ...pivot(PAPER, 0, -20),
+    body: [0, -20],
     wick: [0, -18],
     halo: [0, -46],
     // At their roots, under the paper.

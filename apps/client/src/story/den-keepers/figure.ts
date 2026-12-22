@@ -9,25 +9,22 @@ import type { KeeperHabit } from "./habits/kit";
 import { originOf, partMarkup } from "./pictures";
 import { bodiesOf, type BodyId } from "./who";
 
-/** What waits unseen over it: closed eyes, other faces, a light. */
-const waits = ({ blinks, tap, acts }: KeeperHabit, name: string) =>
-  blinks.includes(name) ||
-  tap.face.includes(name) ||
-  Object.values(acts).some(
-    ({ face, moves }) =>
-      face?.parts.includes(name) ||
-      moves.some((m) => m.parts.includes(name) && m.frames[0].opacity === 0),
-  );
+/** A part as its habit has it: where it turns, and what lies over it. */
+export const partOfHabit = (id: BodyId, name: string, cls = "") =>
+  partMarkup(id, name, {
+    cls,
+    pivot: HABITS[id].pivots?.[name],
+    over: HABITS[id].over?.[name],
+  });
 
 /** One body at rest. A loop has a box of its own, so no act fights it. */
 export function figureMarkup(id: BodyId) {
   const habit: KeeperHabit = HABITS[id];
   const part = (name: string) => {
     const loop = habit.loops?.[name],
-      pivot = habit.pivots?.[name],
-      markup = partMarkup(id, name, waits(habit, name) ? "dk-face" : "", pivot);
+      markup = partOfHabit(id, name);
     return loop
-      ? `<span class="dk-group dk-${loop}" style="transform-origin:${originOf(id, name, pivot)}">${markup}</span>`
+      ? `<span class="dk-group dk-${loop}" style="transform-origin:${originOf(id, name, habit.pivots?.[name])}">${markup}</span>`
       : markup;
   };
   return habit.groups

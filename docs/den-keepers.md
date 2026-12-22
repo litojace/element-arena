@@ -1,10 +1,10 @@
 # Keepers in your den
 
 Befriend a chapter's Keeper in Story mode and a small one moves into your
-Lobby den and lives there: Prismell crawls up the wall, Inkpurr peeks out from
+Lobby den and lives there: Lumiwick shows off its loops, Inkpurr peeks out from
 behind the curtain, Snoozaku sleepwalks into the sun. Finish the story and
-the whole bunch is home. Friends in
-your party stand in your den, so they see them too. No other mode gives
+the whole bunch is home. Friends in your party stand in your den, so they see
+them too. No other mode gives
 one and the Shop doesn't sell them.
 
 It is behind the story switches ([story-server.md](story-server.md)): with
@@ -56,17 +56,25 @@ draws the maps over the dens to look at.
 
 ## Who can be where
 
+Seven Keepers, **eight bodies** (`who.ts`): the Storm Twins are one friend,
+one prize and one square in the sheet, and two in the den, each with its own
+mind, place and voice (the owner, 22 Dec).
+
 By nature (`rooms/bodies.ts`):
 
-| Keeper      | Where                                    | Gets about                                   |
-| ----------- | ---------------------------------------- | -------------------------------------------- |
-| Cragmuff    | floor, deep low tops                     | walks; heavy, never jumps high               |
-| Tidelotl    | its tub, on the floor                    | bounces off in a water bubble, and home      |
-| Inkpurr     | anywhere ink can lie, or a top holds it  | melts, flows, climbs as a flat stain         |
-| Snoozaku    | floor, cushions; brings its own cloud    | sleepwalks                                   |
-| Prismell    | floor, wall, glass, its whole foot on it | crawls, bending round, tail after head       |
-| Lumiwick    | air                                      | flies, its shade on the floor under it       |
-| Storm Twins | air                                      | fly together, their shade on the floor below |
+| Body           | Where                                   | Gets about                              |
+| -------------- | --------------------------------------- | --------------------------------------- |
+| Cragmuff       | floor, deep low tops                    | walks; heavy, never jumps high          |
+| Tidelotl       | its tub, on the floor                   | bounces off in a water bubble, and home |
+| Inkpurr        | anywhere ink can lie, or a top holds it | melts, flows, climbs as a flat stain    |
+| Snoozaku       | floor, cushions; brings its own cloud   | sleepwalks                              |
+| Prismell       | floor only                              | glides on its foot, side on             |
+| Lumiwick       | air                                     | drifts, its shade on the floor under it |
+| Fizz (yellow)  | air                                     | darts                                   |
+| Crackle (blue) | air                                     | takes its time                          |
+
+Prismell is never on a wall, a window or a ceiling (the owner, 22 Dec: a
+snail up there was creepy).
 
 **Reach.** A place counts only if there is a way to it the player can see
 (`rooms/reach.ts`, `moves/paths.ts`): up from the floor where nothing hangs,
@@ -82,19 +90,21 @@ no place and no way goes through them.
 stands still: the view, the fighters, every control and name. `sight.ts`
 judges places with it:
 
-- On the floor they rest clear of every fighter, its ears and tail too;
-  where a party leaves no such place, at most a fifth behind one. They pass
-  behind a fighter and never stop there. A turn round the room turns back
-  where the stage shows it, not off the screen or behind the menu.
+- Four can only be on the floor: they are given their places together, side
+  by side, whichever way hides least of them (`minds/packing.ts`). Alone with
+  you they are clear of your fighter, its ears and tail too; a party leaves
+  less floor than four need, so one or two peep out from behind a friend.
+- They pass behind a fighter and never stop there. A turn round the room
+  turns back where the stage shows it, not off the screen or behind the menu.
 - Nobody rests under a control. Walking past behind one is fine: the
   control takes the tap.
 - Fliers stay on the screen and 12 px from every control, on their way as
-  well.
+  well, and out of each other's way.
 - What hides them is each fighter's drawn parts, measured
   (`figure-boxes.ts`), not a box round it: some have wide ears or gills.
 - When friends come in, whoever is hidden moves first.
-- A 4:3 screen with a party of two has clear floor for two bodies: there a
-  third may stand about a third behind a fighter.
+- A 4:3 screen with a party of two has clear floor for two bodies: there one
+  of the four stands nearly whole behind a fighter. There is no room for it.
 
 `tests/unit/fixtures/den-sights.json` holds twenty measured stages (five
 sizes, one to four fighters) that the tests have them live on. Measure again
@@ -103,6 +113,16 @@ after moving something in the Lobby:
 ```bash
 npx playwright test --config scripts/keeper-paint/playwright.config.ts sights
 ```
+
+## Who is in front
+
+Whoever is drawn in front stands lower on the floor, clearly; nobody else is
+(`moves/depth.ts`). Those at rest stand on one row (`REST_Y`). Whoever goes
+along the floor goes on one track behind them all (`TRACK_Y`), on the floor
+itself below the skirting, a touch smaller, with its own shade; one goes at a
+time where two would meet. Whoever flies is between the two, over its own
+shade. Nobody is gone whole behind the others for more than a second.
+`tests/unit/den-order.test.ts` follows every trip on twenty stages.
 
 ## A mind of their own
 
@@ -118,23 +138,38 @@ phone shows its own.
 - It goes to the best free place, does something with what is there, stays
   as long as it is like it to, and chooses again. With nowhere better to be
   it takes a turn round the room.
-- Two who come near each other **meet**, one meeting at a time: the Twins
-  buzz Cragmuff and scatter, Inkpurr settles by Snoozaku, Lumiwick lights
-  Prismell's shell; any other two nod. Whoever flies goes right up to the
+- Between its trips it **does something** every few seconds, never the same
+  twice running: its acts are in `habits/`, when it does which in
+  `minds/whims.ts`. Nobody goes more than about eight seconds without
+  something a player notices, but Snoozaku, who breathes and snores.
+- Two who come near each other **meet**, one meeting at a time: Fizz teases
+  Cragmuff and is gone, Inkpurr settles by Snoozaku, Lumiwick lights
+  Prismell's shell and shows off to the Twins; any other two nod. One's act
+  can set off another's: Cragmuff snorts, and Prismell is in its shell. Whoever flies goes right up to the
   other first and home again after (`minds/flights.ts`); on foot they answer
   each other from where they are.
 - They look round when your fighter changes or a friend comes in.
 - One tap too many (`patience`) and it goes elsewhere.
 
-**At most two are on the move at once**, and who breathes and bobs counts
-with them (`stirs.ts`). `lives.ts` asks the world what happens and has the
-puppets play it; its clock stands still while the Lobby is covered.
+**At most two are on the move at once.** `lives.ts` asks the world what
+happens and has the puppets play it; its clock stands still while the Lobby
+is covered.
+
+### The Twins
+
+Two minds that are fond of each other (`minds/twins.ts`). Fizz is cheerful
+and bold, and starts things; Crackle is grumpy and careful, and wants to be
+let alone. They are near one another a good half of the time and off to
+different things the rest. One calls and the other comes, or won't; they
+squabble, sulk apart and make up. They never set out together. A tap is for
+the one tapped, and the other sometimes has something to say about it
+(`keepers.aside.*`).
 
 ## How they get about
 
 `moves/ride.ts` turns a way into movement: it starts and stops gently, steps
 keep time with the ground covered so no foot slides, whoever walks stops to
-turn round, and a snail bends round its corners. `puppet.ts` plays it with
+turn round, and a snail draws its horns in first. `puppet.ts` plays it with
 transform and opacity on painted views (`views.ts`): at rest, from the front
 as it turns, walking, crawling, melted, in the bubble, on a wall, looking
 out past a curtain.
@@ -164,32 +199,35 @@ chosen when it is drawn, as do the five dens still to come.
 
 ## What each one does
 
-`habits.ts` holds the seven rows; `acts.ts` plays them. At rest each
-breathes, floats or bobs, two Keepers at a time in turn (`stirs.ts`). Every second
-or two one of them blinks, or does its habit. Tapped, it makes a face, moves,
-and says its line (`keepers.say.*`, six languages).
+`habits/` holds a file for each body, `acts.ts` plays them. At rest each
+breathes, floats or bobs all the time, by loops in CSS at its own pace, and
+blinks. Tapped, it makes a face, moves, and says its line (`keepers.say.*`,
+six languages).
 
 The line is one solid bubble (`speech.ts`), over the party, beside, over or
 under the Keeper: `bubble-spot.ts` takes the side that hides no control and
-the fewest faces. One bubble at a time on the stage: a Keeper's line ends
-your fighter's, and your fighter's ends a Keeper's.
+the fewest faces, and rather an ear than eyes. One bubble at a time on the
+stage: a Keeper's line ends your fighter's, and your fighter's ends a
+Keeper's.
 
-| Keeper      | Now and then             | Tapped                         |
-| ----------- | ------------------------ | ------------------------------ |
-| Cragmuff    | snorts, shakes its horns | stamps                         |
-| Tidelotl    | soaks                    | rises and points a royal order |
-| Inkpurr     | sways its moon tail      | melts low and pops back        |
-| Snoozaku    | snores                   | one sleepy look                |
-| Prismell    | sparkles                 | strikes a pose                 |
-| Lumiwick    | waves its ribbons        | bounces up out of reach        |
-| Storm Twins | bob in turn              | Fizz jumps, Crackle sighs      |
+| Body     | Of itself                                                        | Tapped                         |
+| -------- | ---------------------------------------------------------------- | ------------------------------ |
+| Cragmuff | snorts, stamps, shakes its fleece, butts what makes a noise      | stamps                         |
+| Tidelotl | gives a royal order, dips under, rocks its tub                   | rises and points a royal order |
+| Inkpurr  | melts, swishes its moon tail, pounces; swells and peers as ink   | melts low and pops back        |
+| Snoozaku | snores, snuggles down                                            | one sleepy look                |
+| Prismell | poses, glistens, admires itself, feels about; hides in its shell | strikes a pose                 |
+| Lumiwick | loops, puffs up its flame, drifts, shows off, beams, dozes low   | bounces up out of reach        |
+| Fizz     | bounces, twirls, giggles, zips about, calls                      | jumps                          |
+| Crackle  | sighs, grumbles, stretches, checks, looks away                   | sighs                          |
 
 Off its feet its answer is another: behind a curtain Inkpurr ducks out of
-sight and peeps out again, on a wall Prismell folds its stalks in, the bubble
-bounces. On its way it stops for as long as it talks.
+sight and peeps out again, and the bubble bounces. On its way it stops for as
+long as it talks.
 
-**Reduce motion and Low graphics** keep each still at one good place: a tap
-still brings the face and the line.
+**Reduce motion and Low graphics** keep each still at one good place, also
+when it is switched on in the middle of things: a tap still brings the face
+and the line.
 
 ## Sounds
 
@@ -228,19 +266,21 @@ when three are in (`story/den-keepers/prize.ts`).
 1. Its chapter names it (`keeper` and `finale`): that makes it winnable.
 2. Its body and where it can be by nature (`rooms/bodies.ts`), how it goes
    (`moves/gaits.ts`), what it is like (`minds/natures.ts`).
-3. Its views in `paint/` and `views.ts`, its row in `habits.ts`; paint it.
+3. Its views in `paint/` and `views.ts`, its file in `habits/`; paint it.
 4. Its line in six languages (`i18n/areas/storykeepers/`).
 
 ## Tests
 
 - `tests/unit/den-rooms.test.ts`: every surface and object in the maps, who
   fits where and why not.
-- `tests/unit/den-minds.test.ts`: seven lives on twenty measured stages: in
+- `tests/unit/den-order.test.ts`: who is in front of whom, on every trip.
+- `tests/unit/den-doings.test.ts`: nobody still for long, the Twins as two,
+  one's act setting off another's.
+- `tests/unit/den-minds.test.ts`: eight lives on twenty measured stages: in
   sight, under no control, two at a time, never two in one place, no way
   through anything, no flight near a control.
 - `tests/unit/den-keepers.test.ts`: who is befriended, who is in or waits,
-  where a line goes, whose turn it is to stir, painted sheets against the
-  drawings.
+  where a line goes, painted sheets against the drawings.
 - `tests/integration/den-keepers.test.ts`, `den-keepers-routes.test.ts`:
   the migration and the routes.
 - `tests/visual/den-keepers.spec.ts`: the real page: clear of every control

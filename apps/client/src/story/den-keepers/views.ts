@@ -7,8 +7,7 @@
  * does (acts.ts), so neither fights the other.
  */
 import type { BodyId } from "./who";
-import { figureMarkup } from "./figure";
-import { HABITS } from "./habits";
+import { figureMarkup, partOfHabit } from "./figure";
 import type { Way } from "./moves/gaits";
 import { partMarkup } from "./pictures";
 import type { RestingView } from "./rooms/slots";
@@ -31,22 +30,18 @@ export const VIEW_OF: Record<Exclude<Way, "mount">, View | null> = {
 
 type Draw = (name: string, cls?: string) => string;
 const inkOnWall = (part: Draw) =>
-  part("wall-stain") +
-  `<span class="dk-late">${part("wall-eyes")}${part("wall-blink", "dk-face")}</span>`;
-const lookingOut = (part: Draw) =>
-  part("body") + part("blink", "dk-face") + part("tap", "dk-face");
+  part("wall-stain") + `<span class="dk-late">${part("wall-eyes")}</span>`;
 
 const VIEWS: Record<BodyId, Partial<Record<View, (part: Draw) => string>>> = {
   grumblecrag: { front: (p) => p("turning"), walk: (p) => p("walk") },
   tidewyrm: {
-    bubble: (p) =>
-      p("bubble") + p("bubble-blink", "dk-face") + p("bubble-tap", "dk-face"),
+    bubble: (p) => p("bubble"),
   },
   gloomshade: {
     front: (p) => p("turning"),
     flow: (p) => p("flow"),
     wall: inkOnWall,
-    peek: lookingOut,
+    peek: (p) => p("body"),
   },
   somnara: { front: (p) => p("turning"), walk: (p) => p("walk") },
   prismatail: {
@@ -69,13 +64,11 @@ export const viewsMarkup = (id: BodyId) =>
     .map(([name, draw]) =>
       view(
         name,
-        draw((part, cls = "") =>
-          partMarkup(id, part, cls, HABITS[id].pivots?.[part]),
-        ),
+        draw((part, cls) => partOfHabit(id, part, cls)),
       ),
     )
     .join("");
 
 /** The tub while its bather is out. */
 export const seatMarkup = (id: BodyId) =>
-  partMarkup(id, "back", "") + partMarkup(id, "front", "");
+  partMarkup(id, "back") + partMarkup(id, "front");

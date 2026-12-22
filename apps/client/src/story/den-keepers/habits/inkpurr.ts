@@ -8,14 +8,15 @@ import {
   type KeeperMoments,
 } from "./kit";
 
-const INK = ["body", "blink", "tap", "tail", "paw"],
-  SELF = ["body", "blink", "tap", "paw"],
+const INK = ["body", "tail", "paw"],
+  SELF = ["body", "paw"],
   STAIN = ["wall-stain"],
-  EYES = ["wall-eyes", "wall-blink"],
-  FACE = ["body", "blink", "tap"];
+  EYES = ["wall-eyes"],
+  FACE = ["body"];
 
 export const inkpurr: KeeperHabit = {
   groups: [{ parts: ["puddle"] }, { parts: INK, loop: "breathe" }],
+  over: { body: ["blink", "tap"], "wall-eyes": ["wall-blink"] },
   loops: { tail: "sway" },
   pivots: { ...pivot(INK, 0, 0), tail: [-28, -14] },
   blinks: ["blink"],

@@ -1,8 +1,7 @@
 /** Fizz, the yellow twin: cheerful and bold; it starts things. */
 import { hop, move, pivot, wag, WHOLE, type KeeperHabit } from "./kit";
 
-const SELF = ["body", "blink", "tap"],
-  MIDDLE = [0, -48] as const;
+const MIDDLE = [0, -48] as const;
 
 /** Its legs kick out as it goes up. */
 const kick = (ms: number, times: number, at = 0) =>
@@ -21,9 +20,9 @@ const kick = (ms: number, times: number, at = 0) =>
   );
 
 export const fizz: KeeperHabit = {
-  groups: [{ parts: ["legs", ...SELF], loop: "bounce" }],
-  loops: { legs: "paddle" },
-  pivots: { ...pivot(SELF, 0, -44), legs: [0, -44] },
+  groups: [{ parts: ["legs", "body"], loop: "bounce" }],
+  over: { body: ["blink", "tap"] },
+  pivots: pivot(["legs", "body"], 0, -44),
   blinks: ["blink"],
   tap: { face: ["tap"], moves: [hop(WHOLE, 16, 430, 2), kick(860, 2)] },
   greets: "bounces",

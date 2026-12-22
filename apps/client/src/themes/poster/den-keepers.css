@@ -191,9 +191,6 @@
 :root[data-ui="poster"] .den-keepers .dk-sway {
   animation: dk-sway 3.2s ease-in-out infinite;
 }
-:root[data-ui="poster"] .den-keepers .dk-twinkle {
-  animation: dk-glow 2.4s ease-in-out infinite;
-}
 :root[data-ui="poster"] .den-keepers .dk-rise {
   animation: dk-rise 3.6s ease-in-out infinite;
 }
@@ -203,26 +200,16 @@
 :root[data-ui="poster"] .den-keepers .dk-flame {
   animation: dk-flame 2.6s ease-in-out infinite;
 }
-:root[data-ui="poster"] .den-keepers .dk-glow {
-  animation: dk-halo 2.6s ease-in-out infinite;
-}
-:root[data-ui="poster"] .den-keepers .dk-warmth {
-  animation: dk-warmth 2.6s ease-in-out infinite;
-}
 :root[data-ui="poster"] .den-keepers .dk-ribbon {
   animation: dk-ribbon 2.9s ease-in-out infinite;
 }
 :root[data-ui="poster"] .den-keepers .dk-bounce {
-  animation: dk-bounce 1.7s ease-in-out infinite;
-}
-:root[data-ui="poster"] .den-keepers .dk-paddle {
-  animation: dk-paddle 0.85s ease-in-out infinite;
+  transform-origin: 0 -44px;
+  animation: dk-bounce 1.6s ease-in-out infinite;
 }
 :root[data-ui="poster"] .den-keepers .dk-hover {
+  transform-origin: 0 -44px;
   animation: dk-hover 4.1s ease-in-out infinite;
-}
-:root[data-ui="poster"] .den-keepers .dk-dangle {
-  animation: dk-dangle 3.3s ease-in-out infinite;
 }
 @keyframes dk-in {
   from {
@@ -249,11 +236,6 @@
 @keyframes dk-sway {
   50% {
     transform: rotate(11deg);
-  }
-}
-@keyframes dk-glow {
-  50% {
-    opacity: 0.35;
   }
 }
 /* A paper lantern on the air: up on a breath, over, and down. */
@@ -291,28 +273,6 @@
     transform: rotate(-6deg) scale(1.05, 0.9);
   }
 }
-/* Its light goes with the flame. */
-@keyframes dk-halo {
-  18%,
-  58% {
-    transform: scale(1.18);
-  }
-  36% {
-    transform: scale(0.94);
-  }
-}
-@keyframes dk-warmth {
-  0%,
-  36%,
-  80%,
-  100% {
-    opacity: 0.45;
-  }
-  18%,
-  58% {
-    opacity: 1;
-  }
-}
 @keyframes dk-ribbon {
   0%,
   100% {
@@ -322,32 +282,26 @@
     transform: rotate(12deg);
   }
 }
+/* The Twins swim as jellyfish do: gathered in, then up on a push. One in
+   hops, the other as if it were an effort. */
 @keyframes dk-bounce {
-  50% {
-    transform: translateY(-11px) scale(0.97, 1.04);
+  25% {
+    transform: translateY(2px) scale(1.09, 0.88) rotate(-3deg);
   }
-}
-@keyframes dk-paddle {
-  50% {
-    transform: rotate(7deg) scale(1.06, 0.88);
+  60% {
+    transform: translateY(-11px) scale(0.93, 1.1) rotate(3deg);
   }
 }
 @keyframes dk-hover {
   0%,
   100% {
-    transform: rotate(2deg);
+    transform: rotate(3deg);
   }
-  50% {
-    transform: translateY(-6px) rotate(-3deg);
+  30% {
+    transform: translateY(2px) scale(1.06, 0.92);
   }
-}
-@keyframes dk-dangle {
-  0%,
-  100% {
-    transform: rotate(-6deg);
-  }
-  50% {
-    transform: rotate(6deg);
+  65% {
+    transform: translateY(-7px) scale(0.95, 1.07) rotate(-4deg);
   }
 }
 /* From its place up and away, then a new one grows there. */

@@ -2,8 +2,10 @@ import { appendFileSync } from "node:fs";
 import { test } from "@playwright/test";
 import { openLobby, skipTour } from "./helpers";
 const ALL = ["grumblecrag","tidewyrm","gloomshade","somnara","prismatail","emberwing","storm-twins"];
-const hide = (n: number) => ALL.slice(n).map((id) => `.dk[data-keeper="${id}"]{display:none!important}`).join("");
-const STATES: Record<string, string> = { "0": "#lobby-keepers{display:none!important}", "3": hide(3), "7": "" };
+const BODY = ["grumblecrag","tidewyrm","gloomshade","somnara","prismatail","emberwing","fizz","crackle"];
+const hide = (n: number) => BODY.slice(n).map((id) => `.dk[data-keeper="${id}"]{display:none!important}`).join("");
+const off = (...c: string[]) => c.map((x) => `.den-keepers .${x}{animation:none!important}`).join("");
+const STATES: Record<string, string> = { "0": "#lobby-keepers{display:none!important}", frozen: "/*noacts*/.den-keepers *{animation:none!important}", loops: "/*noacts*/", acts: ".den-keepers *{animation:none!important}", all: "" };
 for (const den of (process.env.FR_DENS ?? "club").split(","))
   test(`frames ${den}`, async ({ browser }) => {
     test.setTimeout(500_000);
@@ -11,6 +13,7 @@ for (const den of (process.env.FR_DENS ?? "club").split(","))
     const page = await context.newPage();
     await skipTour(page);
     await page.addInitScript(({ den, ids }) => {
+      const animate = Element.prototype.animate; Element.prototype.animate = function (k: any, t: any) { if ((document.getElementById("fr")?.textContent ?? "").includes("noacts") && this.closest(".dk")) return animate.call(this, null, 1); return animate.call(this, k, t); };
       (window as any).__dens = { den, owned: ["cabin", "roof", "space"] };
       (window as any).__keepers = { friends: ids, home: ids, waiting: [] };
     }, { den, ids: ALL });

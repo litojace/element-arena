@@ -223,7 +223,10 @@ describe("the painted Keepers", () => {
     // Each once: a part is found by its name.
     expect(new Set(painted).size).toBe(painted.length);
     expect(painted).toEqual(
-      expect.arrayContaining(h.groups.flatMap((g) => [...g.parts])),
+      expect.arrayContaining([
+        ...h.groups.flatMap((g) => [...g.parts]),
+        ...Object.values(h.over ?? {}).flatMap((o) => [...(o ?? [])]),
+      ]),
     );
     for (const view of restsAs(id)) {
       const { blinks, tap, acts } = momentsOf(id, view);
@@ -243,6 +246,18 @@ describe("the painted Keepers", () => {
       ...Object.keys(h.pivots ?? {}),
     ])
       expect(painted).toContain(name);
+  });
+
+  // One animation a move: a head once turned with each face over it too.
+  it.each(BODY_IDS)("%s: what lies over a part goes with it", (id) => {
+    const over = Object.values(HABITS[id].over ?? {}).flatMap((o) => o ?? []);
+    for (const view of restsAs(id)) {
+      const { tap, acts } = momentsOf(id, view);
+      for (const { moves } of [tap, ...Object.values(acts)])
+        for (const { parts, frames } of moves)
+          if (parts !== WHOLE && parts.some((p) => over.includes(p)))
+            for (const f of frames) expect(f).not.toHaveProperty("transform");
+    }
   });
 
   it("each answers a tap with a move wherever it rests, and has a few things to do", () => {

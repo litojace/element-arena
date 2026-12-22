@@ -25,6 +25,13 @@ test("live", async ({ browser }) => {
     let a = (seed as number) >>> 0; Math.random = () => { if (new Error().stack!.includes("den-keepers/lives")) return (seed as number) / 2 ** 32; a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }, [DEN_KEEPER_IDS, lang, seed] as const);
   if (process.env.CAST) await page.clock.install();
+  // What each does, noted as it starts.
+  await page.route("**/den-keepers/acts.ts*", async (route) => {
+    const r = await route.fetch(); let body = await r.text();
+    const put = (at: string, what: string) => { if (!body.includes(at)) throw new Error("no " + at); body = body.replace(at, `${at} (window.__did ??= []).push(${what});`); };
+    put("export function act(keeper, does) {", "[keeper.dataset.keeper, does, keeper.dataset.view]"); put("export function answer(keeper, still, ms) {", '[keeper.dataset.keeper, "answers a tap", keeper.dataset.view]');
+    await route.fulfill({ response: r, body });
+  });
   const errors = await openLobby(page); if (w === 852) await setInsets(page, ISLAND);
   page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
   // In a party from the start: the den is another's first, so they open on this stage.
@@ -43,6 +50,9 @@ test("live", async ({ browser }) => {
     const taps = env("TAPS", "").split(",").filter(Boolean).map((t) => t.split(":")).map(([s, id]) => ({ frame: Math.round(Number(s) * fps), id }));
     await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 60));
     const stepAll = (ms: number) => page.evaluate((ms) => (window as any).__step(ms), ms);
+    const seen: unknown[] = []; const did = () => page.evaluate(() => { const w = window as any, d = w.__did ?? []; w.__did = []; return d as string[][]; }); await did();
+    // Each part's corners, as drawn: what of it moved, and how far.
+    const parts = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((k) => [k.dataset.keeper!, { view: k.dataset.view, at: (() => { const r = k.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); })(), parts: Object.fromEntries([...k.querySelectorAll<HTMLElement>(".dk-view.is-on .dk-part")].map((p) => { const r = p.getBoundingClientRect(); return [p.dataset.part!, [r.left, r.top, r.right, r.bottom, Number(getComputedStyle(p).opacity) * 10].map((v) => Math.round(v * 10) / 10)]; })) }])));
     for (let i = 0; i < Number(process.env.CAST) * fps; i++) {
       const tap = taps.find((t) => t.frame === i);
       if (tap) {
@@ -53,7 +63,7 @@ test("live", async ({ browser }) => {
       }
       await stepAll(dt); await page.clock.runFor(dt);
       await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 });
-      if (i % 5 === 0) log.push(`${i} ${await where()}`);
+      if (i % 5 === 0) { log.push(`${i} ${await where()}`); seen.push({ s: i / fps, did: await did(), bodies: await parts() }); }
     }
     if (process.env.DUMP) {
       const cdp = await c.newCDPSession(page), layers: any[] = [];
@@ -65,7 +75,7 @@ test("live", async ({ browser }) => {
       await page.evaluate((id) => { const e = document.querySelector<HTMLElement>(`#lobby-keepers .dk[data-keeper="${id}"]`)!; e.style.display = "none"; void e.offsetWidth; e.style.display = ""; }, process.env.DUMP);
       await page.screenshot({ path: `${dir}/after.png` });
     }
-    writeFileSync(`${dir}/log.txt`, log.join("\n"));
+    writeFileSync(`${dir}/log.txt`, log.join("\n")); writeFileSync(`${dir}/seen.json`, JSON.stringify(seen));
   }
   if (secs) {
     const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });

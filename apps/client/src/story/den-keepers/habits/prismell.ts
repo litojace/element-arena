@@ -8,10 +8,10 @@ import {
   type KeeperMove,
 } from "./kit";
 
-const HEAD = ["head", "blink", "tap"],
+const HEAD = ["head"],
   /** Its neck, from where its horns turn. */
   NECK_FROM_HORNS = [0, 18] as const,
-  SHELL = ["shell", "rainbow", "glints"];
+  SHELL = ["shell", "glints"];
 
 /** Colours come up in its shell and go, slowly. */
 const rainbow = (ms: number, most = 0.95) =>
@@ -47,9 +47,9 @@ export const prismell: KeeperHabit = {
       loop: "breathe",
     },
   ],
-  loops: { glints: "twinkle" },
+  over: { head: ["blink", "tap"], shell: ["rainbow"] },
   pivots: {
-    ...pivot(HEAD, 26, -20),
+    head: [26, -20],
     // In the middle of its head: they go in behind it.
     horns: [26, -38],
     ...pivot(SHELL, -10, -20),

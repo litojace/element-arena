@@ -64,22 +64,34 @@ export function originOf(id: BodyId, name: string, pivot?: Pivot) {
 /**
  * One part as markup, in drawing units round the feet; it turns about
  * `pivot` (from the feet), or its own middle. A strip shows its first
- * picture through a window of its size; `.dk-strip` slides under it.
+ * picture through a window of its size; `.dk-strip` slides under it. What
+ * lies `over` it is drawn on it and goes with it.
  */
 export function partMarkup(
   id: BodyId,
   name: string,
-  cls: string,
-  pivot?: Pivot,
+  {
+    cls = "",
+    pivot,
+    over = [],
+  }: { cls?: string; pivot?: Pivot; over?: readonly string[] } = {},
 ) {
   const p = partOf(id, name),
     { w, h } = sheets[id];
   const origin = pivot
     ? `transform-origin:${pivot[0] * KEEPER_SIZE - p.x}px ${pivot[1] * KEEPER_SIZE - p.y}px;`
     : "";
-  const box = `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;${origin}`,
-    picture = `background:url(${urlOf(id)}) ${-p.u}px ${-p.v}px/${w}px ${h}px no-repeat`;
-  return p.frames
-    ? `<i class="dk-part dk-window ${cls}" data-part="${name}" style="${box}"><i class="dk-strip" data-strip="${name}" style="width:${p.w * p.frames}px;height:${p.h}px;${picture}"></i></i>`
-    : `<i class="dk-part ${cls}" data-part="${name}" style="${box}${picture}"></i>`;
+  const picture = ({ u, v }: PaintedPart) =>
+    `background:url(${urlOf(id)}) ${-u}px ${-v}px/${w}px ${h}px no-repeat`;
+  const box = (o: PaintedPart, x = 0, y = 0) =>
+    `left:${o.x - x}px;top:${o.y - y}px;width:${o.w}px;height:${o.h}px;`;
+  if (p.frames)
+    return `<i class="dk-part dk-window ${cls}" data-part="${name}" style="${box(p)}${origin}"><i class="dk-strip" data-strip="${name}" style="width:${p.w * p.frames}px;height:${p.h}px;${picture(p)}"></i></i>`;
+  const on = over
+    .map((lies) => {
+      const o = partOf(id, lies);
+      return `<i class="dk-part dk-face" data-part="${lies}" style="${box(o, p.x, p.y)}${picture(o)}"></i>`;
+    })
+    .join("");
+  return `<i class="dk-part ${cls}" data-part="${name}" style="${box(p)}${origin}${picture(p)}">${on}</i>`;
 }

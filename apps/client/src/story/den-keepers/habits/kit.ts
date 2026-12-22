@@ -12,16 +12,11 @@ export type KeeperLoop =
   | "soak"
   | "sway"
   | "rise"
-  | "glow"
-  | "twinkle"
   | "lantern" // Lumiwick on the air
   | "flame"
   | "ribbon"
-  | "warmth"
   | "bounce" // Fizz on the air
-  | "paddle"
-  | "hover" // Crackle on the air
-  | "dangle";
+  | "hover"; // Crackle on the air
 
 /** Every part at once: the whole drawing, about its feet. */
 export const WHOLE = "whole";
@@ -57,6 +52,11 @@ export interface KeeperMoments<Name extends string = string> {
 export interface KeeperHabit extends KeeperMoments {
   /** Its painted parts at rest, back to front; a group moves as one. */
   groups: readonly { parts: readonly string[]; loop?: KeeperLoop }[];
+  /**
+   * What lies over a part, drawn on it, unseen till it is wanted: other
+   * faces, a light. It goes wherever that part goes, so a move is one move.
+   */
+  over?: Partial<Record<string, readonly string[]>>;
   /** A part with a loop of its own inside its group. */
   loops?: Partial<Record<string, KeeperLoop>>;
   /** Where a part turns (drawing units from the feet); else its middle. */

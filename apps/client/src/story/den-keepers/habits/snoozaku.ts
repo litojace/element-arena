@@ -1,7 +1,7 @@
 /** Snoozaku: asleep. It breathes; now and then it stirs in its sleep. */
-import { move, pivot, wag, WHOLE, type KeeperHabit } from "./kit";
+import { move, wag, WHOLE, type KeeperHabit } from "./kit";
 
-const HEAD = ["head", "tap"];
+const HEAD = ["head"];
 
 export const snoozaku: KeeperHabit = {
   groups: [
@@ -9,7 +9,8 @@ export const snoozaku: KeeperHabit = {
     { parts: ["zz"] },
   ],
   loops: { zz: "rise" },
-  pivots: pivot(HEAD, 6, -34),
+  over: { head: ["tap"] },
+  pivots: { head: [6, -34] },
   blinks: [],
   tap: { face: ["tap"], moves: [wag(HEAD, -7, 1600)] },
   greets: "nods",

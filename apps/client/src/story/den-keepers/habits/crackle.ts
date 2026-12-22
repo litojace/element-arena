@@ -1,13 +1,12 @@
 /** Crackle, the blue twin: grumpy, careful, wants to be let alone. */
 import { move, pivot, wag, WHOLE, type KeeperHabit } from "./kit";
 
-const SELF = ["body", "blink", "tap"],
-  MIDDLE = [0, -48] as const;
+const MIDDLE = [0, -48] as const;
 
 export const crackle: KeeperHabit = {
-  groups: [{ parts: ["legs", ...SELF], loop: "hover" }],
-  loops: { legs: "dangle" },
-  pivots: { ...pivot(SELF, 0, -44), legs: [0, -44] },
+  groups: [{ parts: ["legs", "body"], loop: "hover" }],
+  over: { body: ["blink", "tap"] },
+  pivots: pivot(["legs", "body"], 0, -44),
   blinks: ["blink"],
   tap: {
     face: ["tap"],

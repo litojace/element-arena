@@ -1,11 +1,12 @@
 /** Cragmuff: snorts, stamps, butts the air. */
-import { hop, move, pivot, wag, WHOLE, type KeeperHabit } from "./kit";
+import { hop, move, wag, WHOLE, type KeeperHabit } from "./kit";
 
-const HEAD = ["head", "blink", "tap"];
+const HEAD = ["head"];
 
 export const cragmuff: KeeperHabit = {
   groups: [{ parts: ["body", ...HEAD], loop: "breathe" }],
-  pivots: { ...pivot(HEAD, 22, -52), body: [0, 0] },
+  over: { head: ["blink", "tap"] },
+  pivots: { head: [22, -52], body: [0, 0] },
   blinks: ["blink"],
   tap: { face: ["tap"], moves: [hop(WHOLE, 6, 420), wag(HEAD, 11, 760, 2)] },
   greets: "nods",

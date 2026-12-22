@@ -9,8 +9,8 @@ import {
   type KeeperMoments,
 } from "./kit";
 
-const LOTL = ["gills", "body", "blink", "tap"],
-  BUBBLE = ["bubble", "bubble-blink", "bubble-tap"];
+const LOTL = ["gills", "body"],
+  BUBBLE = ["bubble"];
 
 export const tidelotl: KeeperHabit = {
   groups: [
@@ -19,6 +19,7 @@ export const tidelotl: KeeperHabit = {
     { parts: ["front"] },
     { parts: ["paw"] },
   ],
+  over: { body: ["blink", "tap"], bubble: ["bubble-blink", "bubble-tap"] },
   pivots: { ...pivot(LOTL, 0, -30), paw: [26, -26] },
   blinks: ["blink"],
   tap: {
