@@ -8,6 +8,15 @@ import {
   bossRedesignOf,
   useBossRedesign,
 } from "../../apps/client/src/boss-redesign/registry";
+import {
+  bellOf,
+  onFace,
+} from "../../apps/client/src/boss-redesign/twins/shape";
+import {
+  EYE,
+  MOUTH,
+  SPAN,
+} from "../../apps/client/src/boss-redesign/twins/face";
 import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
 import { AT_REST, MOVES } from "../../scripts/boss-redesign/page/twins-moves";
 
@@ -17,7 +26,7 @@ const TWINS = [
   { twin: 1, pre: "ck", name: "Crackle" },
 ] as const;
 /** A twin as the redesign places it at a moment, its temper settled. */
-function frame(asked: Partial<TwinCue>, yaw = 0) {
+function frame(asked: Partial<TwinCue> & { gilded?: boolean }, yaw = 0) {
   const cue: TwinCue = { ...STILL, lavish: true, ...asked },
     pose = twinPose(cue);
   TWINS_A.build.temper?.settle(pose, cue);
@@ -45,12 +54,34 @@ describe("the twins' redesign", () => {
       for (const { twin } of TWINS)
         for (const phase of [1, 2, 3])
           for (let facing = 0; facing < 8; facing++)
-            for (let t = 0; t < move.seconds; t += 0.17) {
-              const cue = { ...move.cue(t), twin, clock: t, phase };
-              for (const piece of pieces(frame(cue, (facing * Math.PI) / 4)))
-                if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
-            }
+            for (const gilded of [false, true])
+              for (let t = 0; t < move.seconds; t += 0.17) {
+                const cue = { ...move.cue(t), twin, clock: t, phase, gilded };
+                for (const piece of pieces(frame(cue, (facing * Math.PI) / 4)))
+                  if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+              }
     expect([...missing]).toEqual([]);
+  });
+
+  it("keeps the whole face on the bell from the side, not over its edge", () => {
+    const SIDE = 2;
+    for (const { pre, name } of TWINS) {
+      const near = -EYE[pre].side,
+        { from, half } = SPAN[SIDE];
+      for (const [what, round, y] of [
+        ["eye", near, EYE[pre].y],
+        ["mouth's far end", from + half, MOUTH.y],
+        ["mouth's near end", from - half, MOUTH.y],
+      ] as const) {
+        const { x, facing } = onFace(pre, SIDE, round, y);
+        // Past this much of the bell's half width, its rim.
+        expect(
+          Math.abs(x) / bellOf(pre).radius(y, 0),
+          `${name}'s ${what}`,
+        ).toBeLessThan(0.97);
+        expect(facing, `${name}'s ${what}`).toBeGreaterThan(0.15);
+      }
+    }
   });
 
   it("keeps their heads and cores where they are today", () => {

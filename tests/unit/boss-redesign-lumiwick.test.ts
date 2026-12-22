@@ -14,10 +14,11 @@ import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/lumiwick-moves";
+import { CHAPTERS } from "../../apps/client/src/boss-redesign/lumiwick/temper";
 
 const STILL: LumiCue = { ...AT_REST, clock: 1 };
 /** Lumiwick as the redesign places it at a moment, its temper settled. */
-function frame(asked: Partial<LumiCue>, facing = 2) {
+function frame(asked: Partial<LumiCue> & { gilded?: boolean }, facing = 2) {
   const cue: LumiCue = { ...STILL, lavish: true, ...asked },
     pose = lumiwickPose(cue);
   LUMIWICK_A.build.temper?.settle(pose, cue);
@@ -51,11 +52,12 @@ describe("Lumiwick's redesign", () => {
     for (const [name, move] of Object.entries(MOVES))
       for (const phase of [1, 2, 3])
         for (let facing = 0; facing < 8; facing++)
-          for (let t = 0; t < move.seconds; t += 0.17)
-            for (const piece of pieces(
-              frame({ ...move.cue(t), clock: t, phase }, facing),
-            ))
-              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+          for (const gilded of [false, true])
+            for (let t = 0; t < move.seconds; t += 0.17)
+              for (const piece of pieces(
+                frame({ ...move.cue(t), clock: t, phase, gilded }, facing),
+              ))
+                if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
     expect([...missing]).toEqual([]);
   });
 
@@ -76,6 +78,14 @@ describe("Lumiwick's redesign", () => {
           today.eyes.length,
         );
       }
+  });
+
+  it("spreads its fire as it angers, never up into the hint line", () => {
+    const [calm, ...angry] = CHAPTERS;
+    for (const { mood, tall, wide } of angry) {
+      expect(tall, mood).toBeLessThan(calm.tall);
+      expect(wide, mood).toBeGreaterThan(calm.wide);
+    }
   });
 
   it("singes, then burns through, each chapter in its own paper", () => {

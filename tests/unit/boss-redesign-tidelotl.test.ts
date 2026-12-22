@@ -14,10 +14,14 @@ import {
   AT_REST,
   MOVES,
 } from "../../scripts/boss-redesign/page/tidelotl-moves";
+import {
+  GILLS,
+  byGill,
+} from "../../apps/client/src/boss-redesign/tidelotl/gills";
 
 /** Tidelotl as the redesign places it at a moment, its temper settled. */
 function frame(
-  asked: Partial<LotlCue>,
+  asked: Partial<LotlCue> & { gilded?: boolean },
   facing = 1,
   { wet = true, look = "raid" as "raid" | "ascendant" } = {},
 ) {
@@ -55,18 +59,31 @@ describe("Tidelotl's redesign", () => {
       for (const [name, move] of Object.entries(MOVES))
         for (const phase of [1, 2, 3])
           for (let facing = 0; facing < 8; facing++)
-            for (let t = 0; t < move.seconds; t += 0.21) {
-              const { wet, ...cue } = { ...AT_REST, ...move.cue(t) },
-                { placements } = frame({ ...cue, clock: t, phase }, facing, {
-                  wet: wet(0, 0),
-                  look,
-                });
-              for (const { piece } of placements)
-                if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
-            }
+            for (const gilded of [false, true])
+              for (let t = 0; t < move.seconds; t += 0.21) {
+                // Only a raid's boss is ever gilded.
+                if (gilded && look === "ascendant") continue;
+                const { wet, ...cue } = { ...AT_REST, ...move.cue(t) },
+                  { placements } = frame(
+                    { ...cue, clock: t, phase, gilded },
+                    facing,
+                    { wet: wet(0, 0), look },
+                  );
+                for (const { piece } of placements)
+                  if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+              }
       expect([...missing]).toEqual([]);
     },
   );
+
+  it("keeps its freckles off the collars its near gills grow from", () => {
+    for (const [view, sides] of GILLS.entries())
+      for (const [x, y, , , front] of sides.flat())
+        if (front) expect(byGill(view, x + 8, y), `view ${view}`).toBe(true);
+    // The middle of its brow, and a gill rooted out of sight, are its own skin.
+    expect(byGill(0, 0, 0)).toBe(false);
+    expect(byGill(0, 72, -38)).toBe(false);
+  });
 
   it("stands in the water at the line it stands at today", () => {
     for (let facing = 0; facing < 8; facing++) {

@@ -80,7 +80,7 @@ export type EyesName = keyof (typeof EXPRESSIONS)["fz"];
 export const EYES_NAMES = Object.keys(EXPRESSIONS.fz) as EyesName[];
 
 /** Half an eye's width and height, its iris, and where it is on the bell. */
-const EYE: Record<
+export const EYE: Record<
   Pre,
   { w: number; h: number; iris: number; side: number; y: number }
 > = {
@@ -255,12 +255,12 @@ const MOUTHS: Record<Pre, Mouths> = {
 };
 export type MouthName = keyof Mouths;
 export const MOUTH_NAMES = Object.keys(MOUTHS.fz) as MouthName[];
-const MOUTH = { half: 8.6, y: -10 };
+export const MOUTH = { half: 8.6, y: -10 };
 /**
  * How far round the bell its middle is, and half its width, by view: in
  * profile a little on the near cheek.
  */
-const SPAN = [
+export const SPAN = [
   { from: 0, half: MOUTH.half },
   { from: 0, half: MOUTH.half },
   { from: -5, half: 8 },

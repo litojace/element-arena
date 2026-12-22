@@ -1,5 +1,5 @@
 // Lumiwick's anger, chapter by chapter: merry; then put out, its paper singed
-// at the rim and its flame taller; then burning through, a crown of fire on
+// at the rim and its flame wider; then burning through, a crown of fire on
 // it. Looks only: an attack's own pose takes over as it winds up.
 import type { LumiCue, LumiPose } from "../../boss-lumiwick";
 import { clamp, smooth } from "../kit/color";

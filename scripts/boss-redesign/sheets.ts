@@ -7,7 +7,7 @@
 //   npx tsx scripts/boss-redesign/sheets.ts phases <shots> <out.png> "<title>" <boss,…>
 //     all of them together at phone size, today's above the redesign, phase by phase
 //   npx tsx scripts/boss-redesign/sheets.ts gilded <shots> <out.png> "<title>" <boss,…>
-//     gilded beside not, at phone size
+//     each phase gilded beside not, and today's gilded, at phone size
 //   npx tsx scripts/boss-redesign/sheets.ts option <shots> <out.png> "<title>" <boss,…> <look>
 //     the design as it stands beside one proposed for it, in its raid and
 //     turned (views/<boss>-turns-<look>.png: stand.ts, 0,45,90,135)
@@ -123,24 +123,35 @@ const onPhone = (boss: string, rung: string, look: string) =>
 const COLUMN = 400;
 const table = (columns: string[], rows: string[]) =>
   `<div class="grid" style="grid-template-columns:120px repeat(${columns.length},${COLUMN}px)"><div></div>${heads(columns)}${rows.join("")}</div>`;
+const CHAPTERS = ["1", "2", "3"];
 const phases = () =>
   table(
     bosses.map((boss) => wordsOf(boss).name),
-    ["1", "2", "3"].flatMap((phase) =>
+    CHAPTERS.flatMap((phase) =>
       LOOKS.map(
         ([label, look]) =>
           `<div class="row">Phase ${phase}<br>${label}</div>${bosses.map((boss) => onPhone(boss, phase, look)).join("")}`,
       ),
     ),
   );
-const gilded = (boss: string) =>
-  `<h2>${wordsOf(boss).name}</h2>${table(
-    ["Phase 1", "Phase 1, gilded", "Phase 3", "Phase 3, gilded"],
-    LOOKS.map(
-      ([label, look]) =>
-        `<div class="row">${label}</div>${["1", "1gilded", "3", "3gilded"].map((rung) => onPhone(boss, rung, look)).join("")}`,
+const gilded = () =>
+  table(
+    [
+      ...CHAPTERS.flatMap((phase) => [
+        `Phase ${phase}`,
+        `Phase ${phase}, gilded`,
+      ]),
+      "Today's gilded, phase 3",
+    ],
+    bosses.map(
+      (boss) =>
+        `<div class="row">${wordsOf(boss).name}</div>${CHAPTERS.flatMap(
+          (phase) => [phase, `${phase}gilded`],
+        )
+          .map((rung) => onPhone(boss, rung, "-a"))
+          .join("")}${onPhone(boss, "3gilded", "")}`,
     ),
-  )}`;
+  );
 const option = (boss: string) =>
   [
     ["As it stands", "a"],
@@ -169,9 +180,9 @@ const SHEETS: Record<string, { width: number; lead: string; body(): string }> =
       body: each(option),
     },
     gilded: {
-      width: 192 + 4 * (COLUMN + 10),
+      width: 192 + 7 * (COLUMN + 10),
       lead: ON_PHONE,
-      body: each(gilded),
+      body: gilded,
     },
     cast: {
       width: 1922,

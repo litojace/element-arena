@@ -15,9 +15,11 @@ import {
   MOVES,
 } from "../../scripts/boss-redesign/page/snoozaku-moves";
 
+/** Half its width across the legs and the cheeks, and a cloud's own half. */
+const CLEAR = 90;
 const STILL = { ...AT_REST, stride: 0, speed: 0, time: 1 };
 /** Snoozaku as the redesign places it at a moment, its temper settled. */
-function frame(asked: Partial<SnoozakuCue>, facing = 1) {
+function frame(asked: Partial<SnoozakuCue> & { gilded?: boolean }, facing = 1) {
   const cue: SnoozakuCue = { ...STILL, lavish: true, ...asked },
     pose = snoozakuPose(cue);
   SNOOZAKU_A.build.temper?.settle(pose, cue);
@@ -52,13 +54,14 @@ describe("Snoozaku's redesign", () => {
     for (const [name, move] of Object.entries(MOVES))
       for (const phase of [1, 2, 3])
         for (let facing = 0; facing < 8; facing++)
-          for (let t = 0; t < move.seconds; t += 0.17) {
-            const speed = move.speed ?? 0,
-              cue = { ...move.cue(t), time: t, phase, speed, stride: t * 6 },
-              { images, glows } = frame(cue, facing);
-            for (const { piece } of [...images, ...glows])
-              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
-          }
+          for (const gilded of [false, true])
+            for (let t = 0; t < move.seconds; t += 0.17) {
+              const speed = move.speed ?? 0,
+                cue = { ...move.cue(t), time: t, phase, speed, stride: t * 6 },
+                { images, glows } = frame({ ...cue, gilded }, facing);
+              for (const { piece } of [...images, ...glows])
+                if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+            }
     expect([...missing]).toEqual([]);
   });
 
@@ -95,6 +98,20 @@ describe("Snoozaku's anger", () => {
     );
     expect(storms(pieces(furious))).toBe(5);
     expect(furious.pose.ears).toBeGreaterThan(annoyed.pose.ears!);
+  });
+
+  it("gathers its storm at its sides, clear of its legs and its face", () => {
+    for (let facing = 0; facing < 8; facing++)
+      for (let time = 0; time < 6; time += 0.25) {
+        const { images } = frame({ phase: 3, time }, facing),
+          body = images.find((p) => p.key === "body")!;
+        for (const { key, piece, x } of images)
+          if (piece.startsWith("storm_"))
+            expect(
+              Math.abs(x - body.x),
+              `${key}, facing ${facing}, ${time} s`,
+            ).toBeGreaterThan(CLEAR);
+      }
   });
 
   it("comes on as it yawns awake, without a jump", () => {

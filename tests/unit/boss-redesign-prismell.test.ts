@@ -16,7 +16,7 @@ import {
 
 const STILL = { ...AT_REST, clock: 1 };
 /** Prismell as the redesign places it at a moment, its temper settled. */
-function frame(asked: Partial<PrismellCue>, facing = 1) {
+function frame(asked: Partial<PrismellCue> & { gilded?: boolean }, facing = 1) {
   const cue: PrismellCue = { ...STILL, lavish: true, ...asked },
     pose = prismellPose(cue);
   PRISMELL_A.build.temper?.settle(pose, cue);
@@ -48,12 +48,13 @@ describe("Prismell's redesign", () => {
     for (const [name, move] of Object.entries(MOVES))
       for (const phase of [1, 2, 3])
         for (let facing = 0; facing < 8; facing++)
-          for (let t = 0; t < move.seconds; t += 0.17) {
-            const cue = { ...move.cue(t), clock: t, phase },
-              { images, glows } = frame(cue, facing);
-            for (const { piece } of [...images, ...glows])
-              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
-          }
+          for (const gilded of [false, true])
+            for (let t = 0; t < move.seconds; t += 0.17) {
+              const cue = { ...move.cue(t), clock: t, phase, gilded },
+                { images, glows } = frame(cue, facing);
+              for (const { piece } of [...images, ...glows])
+                if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+            }
     expect([...missing]).toEqual([]);
   });
 

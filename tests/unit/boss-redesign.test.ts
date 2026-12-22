@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/boss-inkpurr";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { inGold } from "../../apps/client/src/boss-redesign/inkpurr/gilt";
 import { InkTrail } from "../../apps/client/src/boss-redesign/inkpurr/trail";
 import { risen } from "../../apps/client/src/boss-redesign/kit/riser";
 import {
@@ -76,7 +77,8 @@ describe("the bosses' redesign", () => {
               { ...move.cue(t), clock: 1 + t, phase },
               facing,
             ).placements)
-              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+              for (const worn of [piece, inGold(piece)])
+                if (!painted.has(worn)) missing.add(`${name}: ${worn}`);
     expect([...missing]).toEqual([]);
   });
 
