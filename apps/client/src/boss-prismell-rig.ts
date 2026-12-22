@@ -72,6 +72,8 @@ const designPage = (): DesignPage | undefined => {
     }
   );
 };
+/** Does its own page have its shade on the floor? */
+export const prismellCastsShade = () => !!design()?.build.ground;
 /** Ask the battle's loader for its page, if it ships as a picture. */
 export const queueAtlas = (scene: Phaser.Scene) => {
   const page = designPage();

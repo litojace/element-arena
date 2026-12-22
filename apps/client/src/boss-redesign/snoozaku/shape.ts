@@ -3,12 +3,10 @@
 // and the legs are about their own joints. They fill today's outlines.
 import { smooth } from "../kit/color";
 import type { Mass } from "../kit/mass";
-import { DEG, viewAt, vec, type Vec, type View } from "../kit/view";
+import { headViews, vec, type Vec } from "../kit/view";
 
 /** The head turns a little less than the body, so more of the face shows. */
-export const HEAD_VIEWS: View[] = [0, 38, 82, 135, 180].map((deg, i) =>
-  viewAt(deg * DEG, i),
-);
+export const HEAD_VIEWS = headViews([0, 38, 82, 135, 180], "bowed");
 /** From a hip to the floor. */
 export const LEG = 46;
 export const JOINTS = {

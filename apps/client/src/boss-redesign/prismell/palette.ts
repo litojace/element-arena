@@ -50,5 +50,7 @@ export const OPAL = {
   gleam: "#ffffff",
   dark: "#1d0d3c",
   line: "#3e2a70",
+  /** Its shade on the floor. */
+  shade: "#101a2d",
 } as const;
 export type Materials = typeof OPAL;

@@ -426,6 +426,17 @@ export function prismellPlacements(
   const headM = mul(mul(m, moved(headAt.x, headAt.y)), turned(P.hrot));
   const headZ = A.headFront ? 20 : 0;
   const headAlpha = 1 - smooth(0.25, 0.85, tuck);
+  // its shade stays on the floor, whatever way it leans
+  if (build.ground)
+    put(
+      "ground",
+      build.ground(v),
+      scaled(PRISMELL_SCALE * (F.m ? -1 : 1), PRISMELL_SCALE),
+      0,
+      0,
+      -10,
+      { sx: P.sx },
+    );
   // the body (the foot and neck)
   // (the dim body lies under the lit one, so the fade never shows the floor through)
   if (P.dim > 0.01)

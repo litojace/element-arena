@@ -1,15 +1,17 @@
 // Prismell's foot and neck with its ruffled hem, and its round head.
 import { type Ctx } from "../kit/brush";
 import { lerp, smooth } from "../kit/color";
+import { paintGround } from "../kit/ground";
 import type { Mass } from "../kit/mass";
 import { paintSolid } from "../kit/solid";
-import { VIEWS, vec, type Vec } from "../kit/view";
+import { VIEWS, add, vec, type Vec } from "../kit/view";
 import type { Materials } from "./palette";
-import { BODY, CHEEKS, HEAD, HEAD_VIEWS, HEM } from "./shape";
+import { BODY, CHEEKS, HEAD, HEAD_VIEWS, HEM, JOINTS, SHELL } from "./shape";
 import { pearlOf } from "./skin";
 
 export type Box = [number, number, number, number];
 export const BODY_BOX: Box = [-136, -122, 136, 46];
+export const GROUND_BOX: Box = [-136, -60, 136, 60];
 export const HEAD_BOX: Box = [-56, -52, 56, 52];
 
 /** How far out the hem lies at z. */
@@ -53,6 +55,20 @@ export const paintBody = (ctx: Ctx, view: number, dim: boolean, m: Materials) =>
     pearlOf(m, { dim, pebbled: downFoot }),
     true,
   );
+
+/** Its shade on the floor: close round its foot, faint under its shell. */
+export const paintShade = (ctx: Ctx, view: number, m: Materials) =>
+  paintGround(ctx, VIEWS[view], m.shade, [
+    {
+      masses: SHELL.map(({ at, size }) => ({
+        at: add(at, JOINTS.shell),
+        size,
+      })),
+      dark: 0.2,
+      soft: 12,
+    },
+    { masses: [SOLE, ...RUFFLE], dark: 0.42, soft: 9 },
+  ]);
 
 /** The part of the body nearer to us than the shell: the neck from the front, the tail from behind. */
 export function paintNear(ctx: Ctx, view: number, m: Materials) {

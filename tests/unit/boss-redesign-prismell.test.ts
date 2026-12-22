@@ -74,6 +74,20 @@ describe("Prismell's redesign", () => {
       }
   });
 
+  it("lies on its own shade, which stays flat on the floor as it leans", () => {
+    const grounds = (asked: Partial<PrismellCue>) =>
+      frame(asked).images.filter((p) => p.piece.startsWith("ground_"));
+    for (const asked of [{}, { stagger: true }, { dead: true, deadAge: 1.9 }]) {
+      const [shade, ...more] = grounds(asked);
+      expect(more).toEqual([]);
+      expect(frame(asked).images[0]).toEqual(shade);
+      expect([shade.x, shade.y, shade.rot]).toEqual([0, 0, 0]);
+    }
+    // Today's is the ellipse the raid's art draws.
+    const today = prismellPlacements(prismellPose(STILL), 1, 1);
+    expect(today.images.some((p) => p.piece.startsWith("ground_"))).toBe(false);
+  });
+
   it("goes gray under its own lit outline when its light goes", () => {
     const out = frame({ dead: true, deadAge: 1.9 });
     expect(alphaOf("shellD_1", out)).toBe(1);

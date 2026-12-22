@@ -50,6 +50,8 @@ export interface PrismellBuild {
   eyes: Pt[][];
   mouth: Pt[];
   shell(view: number, phase: Phase, P: PrismellPose): string;
+  /** Its shade on the floor; today the raid's art draws one ellipse. */
+  ground?(view: number): string;
   /** The head with its light gone. */
   headDim(view: number): string;
   /** What else is on the shell; today, nothing. */

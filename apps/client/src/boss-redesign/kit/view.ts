@@ -62,6 +62,29 @@ export function viewAt(yaw: number, index = -1, pitch = PITCH): View {
     },
   };
 }
+/**
+ * A head turned on its neck: it bows to us by the camera's tilt, and then
+ * turns. From the front that is what the camera sees anyway; from the ¾ and
+ * the side its eyes stay level, where the camera's own tilt would lift the
+ * far one. Seen from behind there is no face to keep level.
+ */
+function headViewAt(yaw: number, index = -1): View {
+  const tilted = viewAt(yaw, index);
+  if (Math.cos(yaw) < -0.05) return tilted;
+  const bow = viewAt(0).turn,
+    level = viewAt(yaw, index, 0);
+  return {
+    ...level,
+    turn: (p) => level.turn(bow(p)),
+    at: (p) => level.at(bow(p)),
+    light: (n) => level.light(bow(n)),
+  };
+}
+/** A head's five views. `profile`: from the side it is held up, not bowed. */
+export const headViews = (yaws: number[], profile: "bowed" | "up"): View[] =>
+  yaws.map((deg, i) =>
+    (i === 2 && profile === "up" ? viewAt : headViewAt)(deg * DEG, i),
+  );
 export const VIEWS = [0, 45, 90, 135, 180].map((deg, i) =>
   viewAt(deg * DEG, i),
 );

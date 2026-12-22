@@ -38,6 +38,7 @@ export const BUILD: PrismellBuild = {
   }),
   shell: (view, phase, P) =>
     `shell_${view}_${phase === 3 && (P.turned ?? 1) >= 1 ? "blazing" : "calm"}`,
+  ground: (view) => `ground_${view}`,
   headDim: (view) => `headD_${view}`,
   onShell(view, P, phase) {
     const out: ShellPart[] = [],

@@ -3,7 +3,15 @@
 import { prismellPieceSpecs } from "../../boss-prismell-paint";
 import type { PieceSpec } from "../kit/atlas";
 import { VIEWS } from "../kit/view";
-import { BODY_BOX, HEAD_BOX, paintBody, paintHead, paintNear } from "./body";
+import {
+  BODY_BOX,
+  GROUND_BOX,
+  HEAD_BOX,
+  paintBody,
+  paintHead,
+  paintNear,
+  paintShade,
+} from "./body";
 import { CREST_BOX, paintCrest } from "./crest";
 import { EYE_LOOKS, paintEyes } from "./eyes";
 import { FEELER_BOX, FEELER_ROOT, paintFeeler } from "./feeler";
@@ -23,6 +31,7 @@ const QUALITY = {
   mouth: 1.9,
   small: 1.7,
   dim: 0.7,
+  ground: 0.5,
 };
 const LINE = 1.7;
 const TODAYS = ["glow", "sparkle", "ray", "star"];
@@ -32,6 +41,12 @@ export function prismellPieces(): PieceSpec[] {
   const pieces: PieceSpec[] = [];
   const add = (p: PieceSpec) => pieces.push(p);
   for (const { index: v } of VIEWS) {
+    add({
+      name: `ground_${v}`,
+      box: GROUND_BOX,
+      q: QUALITY.ground,
+      paint: (c) => paintShade(c, v, m),
+    });
     for (const dim of [false, true]) {
       add({
         name: `body${dim ? "D" : ""}_${v}`,

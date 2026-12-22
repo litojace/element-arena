@@ -4,12 +4,10 @@
 // waterline round it is worked out from.
 import { smooth } from "../kit/color";
 import type { Mass } from "../kit/mass";
-import { DEG, vec, viewAt, type Vec, type View } from "../kit/view";
+import { vec, headViews, type Vec } from "../kit/view";
 
 /** The head turns a little less than the body, so more of the face shows. */
-export const HEAD_VIEWS: View[] = [0, 38, 84, 136, 180].map((deg, i) =>
-  viewAt(deg * DEG, i),
-);
+export const HEAD_VIEWS = headViews([0, 38, 84, 136, 180], "up");
 
 /** Where its parts join the body: today's places (boss-tidelotl-paint.ts, ATTACH). */
 export const JOINTS = {

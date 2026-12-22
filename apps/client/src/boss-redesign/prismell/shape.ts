@@ -2,12 +2,10 @@
 // features lie on them. The body stands on the floor at the origin; the
 // head and the shell are about their own middles. They fill today's outlines.
 import type { Mass } from "../kit/mass";
-import { DEG, viewAt, vec, type View } from "../kit/view";
+import { headViews, vec } from "../kit/view";
 
 /** The head turns a little less than the body, so more of the face shows. */
-export const HEAD_VIEWS: View[] = [0, 34, 74, 135, 180].map((deg, i) =>
-  viewAt(deg * DEG, i),
-);
+export const HEAD_VIEWS = headViews([0, 34, 74, 135, 180], "up");
 /** The shell's half-width, half-height and half-length. */
 export const ROUND = vec(68, 74, 78);
 export const SHELL: Mass[] = [{ at: vec(0, 0, 0), size: ROUND }];
