@@ -47,6 +47,19 @@ const LARGE_CONTROLS: ControlGrowth = {
  */
 const PAIR_SHARE = 0.5;
 /**
+ * How far a screen `width` by `height` (CSS px) is from a phone's controls (0)
+ * to the largest screen's (1), by its short side. For a screen whose two ends
+ * the owner picked themselves (the Plaza's, plaza/plaza.css `--pz-grow`).
+ */
+export const controlShare = (width: number, height: number) =>
+  Math.max(
+    0,
+    Math.min(
+      1,
+      (Math.min(width, height) - PHONE_SHORT) / (LARGE_SHORT - PHONE_SHORT),
+    ),
+  );
+/**
  * The growth for a screen `width` by `height` (CSS px): a straight line in
  * its short side, so there is no jump at any size and no device to name. A
  * narrow Split View has a phone's short side, and gets a phone's controls.
@@ -57,15 +70,7 @@ export function controlGrowth(
   height: number,
   pair = false,
 ): ControlGrowth {
-  const share =
-    (pair ? PAIR_SHARE : 1) *
-    Math.max(
-      0,
-      Math.min(
-        1,
-        (Math.min(width, height) - PHONE_SHORT) / (LARGE_SHORT - PHONE_SHORT),
-      ),
-    );
+  const share = (pair ? PAIR_SHARE : 1) * controlShare(width, height);
   const at = (key: keyof ControlGrowth) =>
     PHONE_CONTROLS[key] + (LARGE_CONTROLS[key] - PHONE_CONTROLS[key]) * share;
   return {

@@ -115,6 +115,7 @@ import {
   restPose,
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
+import { fitPlazaToScreen } from "./plaza-screen-size";
 import { shownView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
@@ -370,11 +371,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       max: PLAZA_LAP_RUN.laps,
       time: run.t.toFixed(1),
     });
-  const syncPhone = () => {
-    layer.classList.toggle("phone", innerHeight < 500);
-    layer.classList.toggle("coarse", matchMedia("(pointer: coarse)").matches);
-  };
-  syncPhone();
+  fitPlazaToScreen(layer);
 
   const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
@@ -6559,7 +6556,7 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   /* ---------- size, enter, leave ---------- */
   function resize() {
-    syncPhone();
+    fitPlazaToScreen(layer);
     const nw = Math.max(1, layer.clientWidth),
       nh = Math.max(1, layer.clientHeight),
       // Low graphics draws one pixel per CSS pixel; iPhones and iPads keep
