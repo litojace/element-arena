@@ -120,8 +120,13 @@ describe("the look as shipped", () => {
         // the story trail's clouds, birds, token and next stop move while
         // it shows ("có hiệu ứng animation"), in one rule, stopped with
         // Reduce motion and Low graphics (.is-still).
+        // The den's rule holds for the small Keepers living in it too
+        // (docs/den-keepers.md): one rule, on the Lobby only, stopped the
+        // same ways.
         const loops =
-          file.endsWith("lobby-dens.css") || file.endsWith("story-trail.css");
+          file.endsWith("lobby-dens.css") ||
+          file.endsWith("den-keepers.css") ||
+          file.endsWith("story-trail.css");
         for (const rule of endless)
           expect(rule, file).toMatch(
             loops

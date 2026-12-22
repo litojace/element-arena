@@ -15,6 +15,7 @@
 import { STORY_CHAPTERS } from "../../../../../packages/shared/src/story/catalog";
 import type { StoryState } from "../../../../../packages/shared/src/story/progress";
 import type { StoryCatalog } from "../../../../../packages/shared/src/story/types";
+import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
 import { storyScreensAllowed } from "../story-flag";
@@ -32,7 +33,7 @@ import {
 import { worldMarkup, type WorldLeave } from "./world-map-view";
 import { COMIC_BEFORE } from "./world-regions";
 import { chestPick } from "./chest-bar";
-import { prizePreview, prizeSource } from "./reward-view";
+import { prizePreview, prizeSource, type StoryPrize } from "./reward-view";
 import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { t, type MessageKey } from "../../i18n";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
@@ -67,6 +68,7 @@ const FOCUS_KEYS = [
   "data-wm-chest",
   "data-wm-item",
   "data-wm-title",
+  "data-wm-keeper",
   "data-wm-trail",
   "data-wm-go",
   "data-wm-play",
@@ -256,10 +258,10 @@ export function openWorldMap(
   };
 
   /** A story prize's large preview: the item playing, how to win it. */
-  const showPrize = (prize: { item: string } | { title: string }) => {
+  const showPrize = (prize: StoryPrize) => {
     const c = picked()?.status;
     if (c?.kind !== "open") return;
-    const id = "item" in prize ? prize.item : prize.title;
+    const [id] = Object.values(prize);
     const source = prizeSource(c.chapter, id, {
       stages: new Set(c.state.stages.filter((s) => s.claimed).map((s) => s.id)),
       chests: new Set(
@@ -328,6 +330,8 @@ export function openWorldMap(
     if (item) return showPrize({ item });
     const title = hit("data-wm-title");
     if (title) return showPrize({ title });
+    const keeper = hit("data-wm-keeper");
+    if (keeper) return showPrize({ keeper: keeper as RaidBossId });
     const chest = hit("data-wm-chest");
     if (chest) {
       view.stop = chestPick(Number(chest));

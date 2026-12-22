@@ -22,6 +22,7 @@ export const keepers = {
   "keepers.pick.failed": "{name} didn't hear you. Try again?",
 
   // The prize on the Keeper stage's card, and on its results.
+  "keepers.prize.kind": "Den friend",
   "keepers.prize.card": "{name} moves into your den",
   "keepers.prize.won": "{name} just moved into your den!",
 };

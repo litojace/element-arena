@@ -11,6 +11,12 @@
  * Where each prize comes from is read from the chapter's data, never
  * named here (`prizeSource`). Styles: themes/poster/story-map.css.
  */
+import { keepersBefriended } from "../../../../../packages/shared/src/den-keepers";
+import {
+  RAID_BOSSES,
+  type RaidBossId,
+} from "../../../../../packages/shared/src/raid-roster";
+import { keeperStill } from "../../lobby-dens/keepers/figure";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import type {
   StoryChapter,
@@ -26,7 +32,7 @@ import { esc, price, shardPrice } from "../../ui/components";
 import { stageLabel } from "../story-results";
 
 /** The amounts, then a button for each title and item. */
-export function rewardBits(reward: StoryReward) {
+export function rewardBits(reward: StoryReward, keeper = "") {
   const amounts = [
     reward.coins ? price(reward.coins) : "",
     reward.shards ? shardPrice(reward.shards) : "",
@@ -44,33 +50,46 @@ export function rewardBits(reward: StoryReward) {
       ? `<button type="button" class="wm-prize is-item" data-wm-item="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: itemFacts(id).name }))}">${picture}</button>`
       : "";
   });
-  const prizes = [...titles, ...items].join("");
-  return `<span class="wm-reward-bits">${amounts}</span>${prizes ? `<span class="wm-prizes">${prizes}</span>` : ""}`;
+  const prizes = [...titles, ...items, keeper].join("");
+  return `<span class="wm-reward-bits">${amounts}</span>${prizes ? `<span class="wm-prizes${keeper ? " has-keeper" : ""}">${prizes}</span>` : ""}`;
 }
 
 /**
- * A reward under its label ("First clear"), dimmed once it is paid; `more`:
- * markup for what it brings besides (a Keeper for your den).
+ * A reward under its label ("First clear"), dimmed once it is paid; `keeper`:
+ * the button of the Keeper it brings to your den (`keeperButton`).
  */
 export function rewardBlock(
   label: string,
   reward: StoryReward,
   paid: boolean,
-  more = "",
+  keeper = "",
 ) {
-  return `<div class="wm-reward${paid ? " is-paid" : ""}"><span>${esc(label)}</span>${rewardBits(reward)}${more}</div>`;
+  return `<div class="wm-reward${paid ? " is-paid" : ""}"><span>${esc(label)}</span>${rewardBits(reward, keeper)}</div>`;
 }
+
+/** One prize a story reward gives, by its id. */
+export type StoryPrize =
+  { item: string } | { title: string } | { keeper: RaidBossId };
 
 /** Where a title or an item is won: a stage's first clear or a star chest. */
 export type PrizeSource =
   | { kind: "stage"; stageId: string; claimed: boolean }
   | { kind: "chest"; stars: number; claimed: boolean };
 
+/** The Keeper a stage's first clear brings to your den, as a prize. */
+export const keeperButton = (stageId: string) =>
+  keepersBefriended([stageId])
+    .map(
+      (id) =>
+        `<button type="button" class="wm-prize is-keeper" data-wm-keeper="${id}" aria-label="${esc(t("storymap.prize.see", { name: RAID_BOSSES[id].name }))}">${keeperStill(id)}</button>`,
+    )
+    .join("");
+
 const gives = (reward: StoryReward, id: string) =>
   [...(reward.titles ?? []), ...(reward.items ?? [])].some((x) => x.id === id);
 
 /**
- * The first place in a chapter that gives this title or item, and whether
+ * The first place in a chapter that gives this title, item or Keeper, and whether
  * this player has been paid it (claims are the server's: StoryChapterState).
  */
 export function prizeSource(
@@ -78,7 +97,11 @@ export function prizeSource(
   id: string,
   claimed: { stages: ReadonlySet<string>; chests: ReadonlySet<number> },
 ): PrizeSource | null {
-  const stage = chapter.stages.find((s) => gives(s.firstClear, id));
+  const stage = chapter.stages.find(
+    (s) =>
+      gives(s.firstClear, id) ||
+      (s.id === chapter.finale && chapter.keeper === id),
+  );
   if (stage)
     return {
       kind: "stage",
@@ -106,7 +129,7 @@ const howToWin = (source: PrizeSource) =>
  * your name, with how to win it and whether it is yours.
  */
 export function prizePreview(
-  prize: { item: string } | { title: string },
+  prize: StoryPrize,
   source: PrizeSource,
   chapterLabel: string,
   champion: CharacterId,
@@ -127,6 +150,23 @@ export function prizePreview(
       ],
       state,
     };
+  if ("keeper" in prize) {
+    const { name } = RAID_BOSSES[prize.keeper];
+    return {
+      art: { html: keeperStill(prize.keeper) },
+      kicker: chapterLabel,
+      name,
+      kind: t("keepers.prize.kind"),
+      facts: [
+        {
+          label: t("storymap.prize.what"),
+          text: t("keepers.prize.card", { name }),
+        },
+        how,
+      ],
+      state,
+    };
+  }
   const facts = itemFacts(prize.item);
   return {
     art: { cosmetic: prize.item, champion },

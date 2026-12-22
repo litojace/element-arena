@@ -14,6 +14,7 @@ import {
   type RaidBossId,
 } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
+import { reducedMotion } from "../../reduced-motion";
 import { cameraTransform, type DenCamera } from "../camera";
 import { scaleWith } from "../index";
 import { answer, idOf, liveliness } from "./acts";
@@ -29,7 +30,7 @@ const LINE_MS = 2600;
 export interface KeepersShown {
   den: DenId;
   keepers: readonly RaidBossId[];
-  /** Low graphics or Reduce motion: nothing moves. */
+  /** Low graphics: nothing moves (nor with Reduce motion, read live). */
   still: boolean;
 }
 export interface KeepersLayer {
@@ -40,10 +41,10 @@ export interface KeepersLayer {
 
 function keeperMarkup(id: RaidBossId, den: DenId) {
   const { perch, at } = DEN_SPOTS[den],
-    { x, y } = at[id];
+    { x, y, perch: own } = at[id];
   const seat = FLOATERS.has(id)
     ? ""
-    : partMarkup("perches", perch satisfies PerchId, "dk-perch");
+    : partMarkup("perches", (own ?? perch) satisfies PerchId, "dk-perch");
   return `<button type="button" class="dk" data-keeper="${id}" aria-label="${RAID_BOSSES[id].name}" style="left:${x - HIT.w / 2}px;top:${y - HIT.h}px;width:${HIT.w}px;height:${HIT.h}px"><span class="dk-feet">${seat}${figureMarkup(id)}</span></button>`;
 }
 
@@ -58,13 +59,14 @@ export function mountKeepers(
   scaleWith(box);
   let shown = "";
   let den: DenId = DEFAULT_DEN;
-  let still = false;
+  let low = false;
+  const still = () => low || reducedMotion();
   const speech = speechBubble(box, line);
   const unseen = () =>
     document.hidden || !!box.closest(".is-away, .is-covered");
   const present = () => Array.from(room.querySelectorAll<HTMLElement>(".dk"));
   const stops = [
-    liveliness(present, () => still || unseen()),
+    liveliness(present, () => still() || unseen()),
     murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
   ];
 
@@ -72,15 +74,15 @@ export function mountKeepers(
     const keeper = (event.target as Element).closest<HTMLElement>(".dk");
     if (!keeper) return;
     const id = idOf(keeper);
-    answer(keeper, still, LINE_MS);
+    answer(keeper, still(), LINE_MS);
     voice(id);
     speech.say(keeper, den, t(`keepers.say.${id}`), LINE_MS);
   });
 
   return {
     show(next) {
-      still = next.still;
-      box.classList.toggle("is-still", still);
+      low = next.still;
+      box.classList.toggle("is-still", low);
       const key = `${next.den}:${next.keepers.join()}`;
       if (key === shown) return;
       shown = key;

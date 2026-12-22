@@ -18,6 +18,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.locked": "{name}, 아직 친구 아님",
   "keepers.pick.how": "스토리에서 {name}에게 이기면 바로 이사 와요!",
   "keepers.pick.failed": "{name}에게 안 들렸나 봐요. 다시 해볼까요?",
+  "keepers.prize.kind": "아지트 친구",
   "keepers.prize.card": "{name} 내 아지트로 이사",
   "keepers.prize.won": "{name}, 내 아지트로 이사 완료!",
 };

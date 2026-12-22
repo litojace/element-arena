@@ -18,6 +18,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.locked": "{name}, aún no es tu amigo",
   "keepers.pick.how": "¡Gana a {name} en la Historia y se muda contigo!",
   "keepers.pick.failed": "{name} no te oyó. ¿Otra vez?",
+  "keepers.prize.kind": "Amigo de guarida",
   "keepers.prize.card": "{name} se muda a tu guarida",
   "keepers.prize.won": "¡{name} se acaba de mudar a tu guarida!",
 };

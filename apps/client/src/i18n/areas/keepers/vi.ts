@@ -18,6 +18,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.locked": "{name}, chưa kết bạn",
   "keepers.pick.how": "Thắng {name} trong Cốt truyện là bé dọn về ở luôn!",
   "keepers.pick.failed": "{name} chưa nghe thấy. Thử lại nha?",
+  "keepers.prize.kind": "Bạn cùng ổ",
   "keepers.prize.card": "{name} dọn về ổ của bạn",
   "keepers.prize.won": "{name} vừa dọn về ổ của bạn nè!",
 };

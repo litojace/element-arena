@@ -11,10 +11,13 @@ import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 
 /** What a Keeper that can't float sits on: the den's own material. */
-export type PerchId = "oak" | "walnut" | "bamboo" | "steel" | "hull" | "swing";
+export type PerchId =
+  "oak" | "walnut" | "bamboo" | "steel" | "hull" | "swing" | "longSwing";
 export interface KeeperSpot {
   x: number;
   y: number;
+  /** Its own seat, where it isn't the den's. */
+  perch?: PerchId;
 }
 export type KeeperSpots = Record<RaidBossId, KeeperSpot>;
 
@@ -35,16 +38,21 @@ export const FLOATERS: ReadonlySet<RaidBossId> = new Set([
 /** Every Keeper's size: about a third of a fighter's height, alone. */
 export const KEEPER_SIZE = 0.92;
 
-/** A swing's ropes, from its seat up to the cable (drawing units). */
-export const SWING_ROPE = 114;
+/**
+ * A swing's ropes, from its seat up to the cable (drawing units): long at
+ * the row's two ends, whose Keepers sit lower, clear of the player card and
+ * the Journey card.
+ */
+export const SWING_ROPE = { swing: 114, longSwing: 143 } as const;
 /** The rooftop's string of lights at `x` (dens/roof.ts `bulbs`). */
 const roofCable = (x: number) => {
   const t = (x - 226) / (1336 - 226);
   return 104 + 4 * 22 * t * (1 - t);
 };
-const onSwing = (x: number): KeeperSpot => ({
+const onSwing = (x: number, perch: keyof typeof SWING_ROPE): KeeperSpot => ({
   x,
-  y: Math.round(roofCable(x) + SWING_ROPE),
+  y: Math.round(roofCable(x) + SWING_ROPE[perch]),
+  perch,
 });
 
 /**
@@ -56,7 +64,7 @@ const onSwing = (x: number): KeeperSpot => ({
 export const ROW_ENDS = { left: 420, right: 1237 };
 const ROW: KeeperSpots = {
   tidewyrm: { x: 474, y: 262 },
-  emberwing: { x: 591, y: 222 },
+  emberwing: { x: 591, y: 234 },
   grumblecrag: { x: 708, y: 240 },
   "storm-twins": { x: 826, y: 230 },
   gloomshade: { x: 943, y: 240 },
@@ -75,10 +83,10 @@ export const DEN_SPOTS: Record<DenId, { perch: PerchId; at: KeeperSpots }> = {
     perch: "swing",
     at: {
       ...ROW,
-      tidewyrm: onSwing(ROW.tidewyrm.x),
-      grumblecrag: onSwing(ROW.grumblecrag.x),
-      gloomshade: onSwing(ROW.gloomshade.x),
-      prismatail: onSwing(ROW.prismatail.x),
+      tidewyrm: onSwing(ROW.tidewyrm.x, "longSwing"),
+      grumblecrag: onSwing(ROW.grumblecrag.x, "swing"),
+      gloomshade: onSwing(ROW.gloomshade.x, "swing"),
+      prismatail: onSwing(ROW.prismatail.x, "longSwing"),
     },
   },
   space: { perch: "hull", at: ROW },

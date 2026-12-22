@@ -164,6 +164,8 @@ const lines: Lines<typeof server> = {
   "server.story.locked": "Primero supera las fases anteriores.",
   "server.story.update":
     "Actualiza la app para jugar esta fase de la historia.",
+  "server.story.befriend":
+    "Primero hazte amigo de este guardián en la Historia.",
   "server.story.encore": "Consigue las tres estrellas para jugar el Encore.",
   "server.story.again": "Vuelve a jugar la fase desde la historia.",
   "server.story.choose":

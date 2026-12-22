@@ -512,3 +512,37 @@ for (const size of SIZES)
     expect(errors).toEqual([]);
     await page.close();
   });
+
+// Chapter 1's Keeper beaten: with the title and the coins, who just moved
+// into your den (docs/den-keepers.md).
+const T8_PAY = payoutOf(
+  stageRef("c1-t8"),
+  storyStage("c1-t8")!.stage.firstClear,
+);
+for (const lang of ["es", "vi"] as const)
+  test(`the Keeper you beat moves into your den (${lang} at ${SIZES[0].name})`, async ({
+    browser,
+  }, info) => {
+    const size = SIZES[0];
+    const page = await browser.newPage({
+      viewport: { width: size.width, height: size.height },
+    });
+    const errors = await openStage(page, size, lang, "c1-t8", "ffa");
+    await push(page, `s.phase = "finished"; s.winner = "me";`);
+    await tell(page, {
+      stageId: "c1-t8",
+      encore: false,
+      status: "saved",
+      stars: 0b001,
+      seconds: 83,
+      recorded: { stars: 0b001, added: 0b001, encore: false, paid: [T8_PAY] },
+    });
+    const moved = page.locator("#arena-overlay .dk-prize");
+    await expect(moved).toContainText("Cragmuff");
+    await settle(page);
+    await expectMarksWhole(page, `story-keeper-moves-in-${lang}`);
+    await snap(page, info, `story-keeper-moves-in-${lang}-${size.name}`);
+    expect(await layoutProblems(page, "#arena-overlay")).toEqual([]);
+    expect(errors).toEqual([]);
+    await page.close();
+  });

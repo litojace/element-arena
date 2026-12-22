@@ -20,7 +20,7 @@ interface Wood {
   /** Grain lines (wood), or none (metal). */
   grain: boolean;
 }
-const SHELVES: Record<Exclude<PerchId, "swing">, Wood> = {
+const SHELVES: Record<Exclude<PerchId, keyof typeof SWING_ROPE>, Wood> = {
   oak: { top: "#d9a468", front: "#b97c43", bracket: "#8f5a2d", grain: true },
   walnut: { top: "#9a6238", front: "#74431f", bracket: "#54301a", grain: true },
   bamboo: { top: "#ecd08c", front: "#d0a555", bracket: "#a87c39", grain: true },
@@ -98,7 +98,8 @@ function shelf(c: Ctx, wood: Wood) {
 }
 
 /** The swing: a seat on two ropes up to the rooftop's string of lights. */
-function swing(c: Ctx, rope = SWING_ROPE / KEEPER_SIZE) {
+function swing(c: Ctx, which: keyof typeof SWING_ROPE) {
+  const rope = SWING_ROPE[which] / KEEPER_SIZE;
   c.lineCap = "round";
   for (const s of [-1, 1]) {
     const foot = s * (HALF - 5);
@@ -132,7 +133,8 @@ export const PERCHES: Record<PerchId, (c: Ctx) => void> = {
   bamboo: (c) => shelf(c, SHELVES.bamboo),
   steel: (c) => shelf(c, SHELVES.steel),
   hull: (c) => shelf(c, SHELVES.hull),
-  swing: (c) => swing(c),
+  swing: (c) => swing(c, "swing"),
+  longSwing: (c) => swing(c, "longSwing"),
 };
 
 const TUB = { rx: 53, ry: 9, top: -32, foot: 2 };

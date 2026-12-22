@@ -140,7 +140,11 @@ describe("the painted Keepers", () => {
   it("have a seat in every den for those that don't float", () => {
     expect(FLOATERS.size).toBeLessThan(DEN_KEEPER_IDS.length);
     const seats = SHEETS.perches.parts.map((p) => p.name);
-    for (const den of DEN_IDS) expect(seats).toContain(DEN_SPOTS[den].perch);
+    for (const den of DEN_IDS) {
+      expect(seats).toContain(DEN_SPOTS[den].perch);
+      for (const spot of Object.values(DEN_SPOTS[den].at))
+        if (spot.perch) expect(seats).toContain(spot.perch);
+    }
   });
 
   it("the game never paints one itself: the painter stays with the script", () => {

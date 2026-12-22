@@ -63,25 +63,40 @@
 }
 
 :root[data-ui="poster"] .den-keepers .dk-breathe {
-  animation: dk-breathe 3.8s ease-in-out infinite;
+  animation: dk-breathe 3.8s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-soak {
-  animation: dk-soak 4.6s ease-in-out infinite;
+  animation: dk-soak 4.6s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-float {
-  animation: dk-float 3.4s ease-in-out calc(var(--i, 0) * -1.7s) infinite;
+  animation: dk-float 3.4s ease-in-out calc(var(--i, 0) * -1.7s);
 }
 :root[data-ui="poster"] .den-keepers .dk-sway {
-  animation: dk-sway 3.2s ease-in-out infinite;
+  animation: dk-sway 3.2s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-glow {
-  animation: dk-glow 3.6s ease-in-out infinite;
+  animation: dk-glow 3.6s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-twinkle {
-  animation: dk-glow 2.4s ease-in-out infinite;
+  animation: dk-glow 2.4s ease-in-out;
 }
 :root[data-ui="poster"] .den-keepers .dk-rise {
-  animation: dk-rise 3.6s ease-out infinite;
+  animation: dk-rise 3.6s ease-out;
+}
+/* One rule loops them all: as the den's own pieces, they move for as long
+   as the Lobby shows (lobby-dens.css .den-m; tests/unit/ui-theme.test.ts). */
+:root[data-ui="poster"]
+  .den-keepers
+  :is(
+    .dk-breathe,
+    .dk-soak,
+    .dk-float,
+    .dk-sway,
+    .dk-glow,
+    .dk-twinkle,
+    .dk-rise
+  ) {
+  animation-iteration-count: infinite;
 }
 @keyframes dk-in {
   from {
@@ -135,6 +150,9 @@
 }
 :root[data-ui="poster"]
   .den-keepers.is-still
+  :is(.dk, .dk-plane, .dk-group, .dk-part),
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .den-keepers
   :is(.dk, .dk-plane, .dk-group, .dk-part) {
   animation: none;
   transition: none;
@@ -237,8 +255,30 @@
   height: 14px;
 }
 
-/* The prize for a chapter's Keeper stage (prize.ts): the small Keeper and
-   what it does, on the stage's card and on its results. */
+/* The prize for a chapter's Keeper stage: a button beside the title on the
+   stage's card (story/world/reward-view.ts), one row, so the card keeps its
+   height; large in its preview; with its words on the results (prize.ts). */
+:root[data-ui="poster"] .wm-prizes.has-keeper {
+  flex-wrap: nowrap;
+}
+:root[data-ui="poster"] .wm-prizes.has-keeper .wm-prize.is-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+:root[data-ui="poster"] .wm-prize.is-keeper {
+  flex: none;
+  width: 52px;
+  padding: 0;
+}
+:root[data-ui="poster"] .item-preview .ip-art > .dk-still {
+  align-self: end;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .item-preview .ip-art > .dk-still > .dk-feet {
+  bottom: 24%;
+  transform: scale(1.5);
+}
 :root[data-ui="poster"] .dk-prize {
   display: inline-flex;
   align-items: center;

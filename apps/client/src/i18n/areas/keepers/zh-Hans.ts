@@ -18,6 +18,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.locked": "{name}，还没成为朋友",
   "keepers.pick.how": "在剧情模式打败{name}，它就搬来住！",
   "keepers.pick.failed": "{name}没听见，再试一次？",
+  "keepers.prize.kind": "小窝伙伴",
   "keepers.prize.card": "{name}会搬进你的小窝",
   "keepers.prize.won": "{name}刚搬进你的小窝啦！",
 };

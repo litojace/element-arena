@@ -86,14 +86,15 @@ export const SHEETS = {
   },
   perches: {
     w: 260,
-    h: 215,
+    h: 285,
     parts: [
-      { name: "oak", x: -54, y: -10, w: 108, h: 40, u: 110, v: 1 },
-      { name: "walnut", x: -54, y: -10, w: 108, h: 40, u: 1, v: 133 },
-      { name: "bamboo", x: -54, y: -10, w: 108, h: 40, u: 110, v: 133 },
-      { name: "steel", x: -54, y: -10, w: 108, h: 40, u: 1, v: 174 },
-      { name: "hull", x: -54, y: -10, w: 108, h: 40, u: 110, v: 174 },
-      { name: "swing", x: -54, y: -117, w: 108, h: 131, u: 1, v: 1 },
+      { name: "oak", x: -54, y: -10, w: 108, h: 40, u: 1, v: 162 },
+      { name: "walnut", x: -54, y: -10, w: 108, h: 40, u: 110, v: 162 },
+      { name: "bamboo", x: -54, y: -10, w: 108, h: 40, u: 1, v: 203 },
+      { name: "steel", x: -54, y: -10, w: 108, h: 40, u: 110, v: 203 },
+      { name: "hull", x: -54, y: -10, w: 108, h: 40, u: 1, v: 244 },
+      { name: "swing", x: -54, y: -117, w: 108, h: 131, u: 110, v: 1 },
+      { name: "longSwing", x: -54, y: -146, w: 108, h: 160, u: 1, v: 1 },
     ],
   },
 } satisfies Record<string, KeeperSheet>;
