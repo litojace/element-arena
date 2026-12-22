@@ -1,5 +1,5 @@
 /**
- * Snow cabin (1,500 coins): walls of round logs with light chinking, knots
+ * Snow cabin (level 15): walls of round logs with light chinking, knots
  * and cut log ends at the corners, under a dark ceiling beam. Left, a
  * fieldstone fireplace whose chimney climbs to the ceiling: an arched
  * firebox with a voussoir ring and keystone, logs on andirons over glowing
