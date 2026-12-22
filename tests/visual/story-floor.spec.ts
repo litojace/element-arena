@@ -78,6 +78,16 @@ for (const lang of ["en", "es", "vi"] as const)
         });
         if (lang === "en")
           await expect(card).not.toContainText(/floor|blessing|climb/i);
+        // The one button stands in the middle of its foot, at every width.
+        const [foot, button] = await Promise.all(
+          [".rc-foot", "#raid-instructions"].map((at) =>
+            card.locator(at).evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              return (r.left + r.right) / 2;
+            }),
+          ),
+        );
+        expect(Math.abs(foot! - button!)).toBeLessThan(6);
         await check(`story-floor-${stageId}-${lang}-${size.name}`);
         // The fight: the bar says the stage's own words.
         await page.evaluate(() => {
@@ -88,6 +98,28 @@ for (const lang of ["en", "es", "vi"] as const)
         const hud = page.locator("#raid-hud");
         await expect(hud).toBeVisible();
         if (lang === "en") await expect(hud).not.toContainText(/floor|spire/i);
+        // Its title's box cuts what is over it, so it keeps room for a mark
+        // on a capital ("CAPITÁN"). marks-cut.ts can't see this one: on a
+        // phone the bar stands at the screen's very top.
+        const room = await hud
+          .locator(".raid-boss-heading > b")
+          .evaluate((b) => {
+            const words = document.createRange();
+            words.selectNodeContents(b);
+            const line = parseFloat(getComputedStyle(b).fontSize);
+            const capital = document.createElement("canvas").getContext("2d")!;
+            capital.font = getComputedStyle(b).font;
+            const ink = capital.measureText("Á");
+            const box = words.getBoundingClientRect();
+            // The baseline, from the line's own box and the font's measures.
+            const baseline =
+              box.top +
+              (box.height * ink.fontBoundingBoxAscent) /
+                (ink.fontBoundingBoxAscent + ink.fontBoundingBoxDescent);
+            const cutAt = b.getBoundingClientRect().top;
+            return (baseline - ink.actualBoundingBoxAscent - cutAt) / line;
+          });
+        expect(room, "room over the title's accents, in em").toBeGreaterThan(0);
         await check(`story-floor-${stageId}-${lang}-${size.name}-begun`);
         expect(errors).toEqual([]);
         await page.close();
