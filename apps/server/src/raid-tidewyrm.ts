@@ -9,6 +9,7 @@ import {
 } from "../../../packages/shared/src/index.js";
 import {
   TIDEWYRM,
+  highTideSeconds,
   type RaidAttack,
   type RaidIsland,
   type RaidWarning,
@@ -518,11 +519,7 @@ export class TidewyrmArena extends RaidArena {
       return;
     }
     if (w.kind === "hightide") {
-      r.floodUntil =
-        this.time +
-        (r.trait === "spring-tide"
-          ? T.highTide.springSeconds
-          : T.highTide.seconds);
+      r.floodUntil = this.time + highTideSeconds(r.trait);
       this.event("raid-impact", T.home, 0x4fd6e6, undefined, boss.id);
       this.events[this.events.length - 1].raidRadius = 600;
       // Storm Surge: High Tide leads straight into a dive.
