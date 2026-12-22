@@ -11,6 +11,8 @@ import {
   type G,
   type Shot,
 } from "../fx-kits";
+import { floorEdge } from "./floor-edge";
+import { SQ } from "./solids";
 import { mothWings, type WingLook } from "./moth-wings";
 
 /**
@@ -30,8 +32,6 @@ const SUN = 0xfff3b0,
   GOLD = 0xffc23d;
 const PAPER = { deep: 0xd9711c, mid: 0xffa93a, lit: 0xffd873, core: 0xfff6cf };
 const WOOD = { base: 0x7a3f1d, lit: 0xc9823f };
-/** The ground's squash as the skill effects draw it. */
-const SQ = 0.82;
 /** How high the lantern's middle hangs: over a name and health bar, lower
  * only where the screen ends. */
 const HANG = 158,
@@ -56,24 +56,6 @@ function aimSpot(
 ) {
   const d = Math.min(a.range, Math.hypot(aimX - x, aimY - y));
   return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-}
-
-/** An area's edge on the floor: a gold line that reads on any court. */
-function floorEdge(
-  fx: Fx,
-  x: number,
-  y: number,
-  r: number,
-  width: number,
-  color: number,
-  alpha: number,
-) {
-  fx.floorSolid
-    .lineStyle(width + 3, INK, 0.45 * alpha)
-    .strokeEllipse(x, y + 1.5, r * 2, r * 2 * SQ);
-  fx.floorSolid
-    .lineStyle(width, color, alpha)
-    .strokeEllipse(x, y, r * 2, r * 2 * SQ);
 }
 
 /** The outer edge, where the pull begins: short dashes turning inward. */
@@ -363,7 +345,14 @@ function lure(g: G, z: Zone, progress: number, now: number) {
       .fillStyle(GOLD, 0.1 + k * 0.16)
       .fillEllipse(z.x, z.y, burst * 2, burst * 2 * SQ);
     pullEdge(fx, z.x, z.y, z.radius, z.color, tick / 1400, 0.85);
-    floorEdge(fx, z.x, z.y, burst, 3 + k * 2.5, GOLD, 0.65 + k * 0.35);
+    floorEdge(
+      fx,
+      z.x,
+      z.y,
+      burst,
+      { width: 3 + k * 2.5, color: GOLD, ink: INK },
+      0.65 + k * 0.35,
+    );
     // Wing-scales closing on the burst's edge: they touch it as it goes.
     for (let i = 0; i < 12; i++) {
       const a = (i * TAU) / 12,
@@ -459,7 +448,7 @@ function burstOpen(
       fx.floorSolid
         .fillStyle(GOLD, 0.3 * gone)
         .fillEllipse(x, y, r * 2, r * 2 * SQ);
-      floorEdge(fx, x, y, r, 6, SUN, gone);
+      floorEdge(fx, x, y, r, { width: 6, color: SUN, ink: INK }, gone);
     });
     mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
     if (!fx.lavish) return;

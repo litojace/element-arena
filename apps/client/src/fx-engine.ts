@@ -373,6 +373,16 @@ export class Fx {
     this.edges = [...new Set(edges)].sort((a, b) => a - b);
   }
 
+  /** Where each fighter is drawn, by id: the scene's own map, read live. */
+  private drawnAt: ReadonlyMap<string, { x: number; y: number }> = new Map();
+  setFighters(drawnAt: ReadonlyMap<string, { x: number; y: number }>) {
+    this.drawnAt = drawnAt;
+  }
+  /** So that what an effect stands up can keep clear of them (see stand). */
+  get fighters() {
+    return this.drawnAt.values();
+  }
+
   /**
    * Draw what follows as standing at ground y (null: on top of everything).
    * It goes just behind the first row of cover in front of y, so a shot

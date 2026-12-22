@@ -21,7 +21,7 @@ import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
  * among the fighters, no higher than a knee, so nobody is ever lost in it.
  */
 const WHITE = 0xffffff;
-const SNOW = 0xf1f9ff;
+export const SNOW = 0xf1f9ff;
 const SHADE = 0x9cc3e4;
 const DEEP = 0x35608f;
 
@@ -162,7 +162,7 @@ function ribbon(
         (thick / 2) *
         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
         clamp01((0.95 - off) / 0.12) *
-        (0.12 + 0.88 * clearOfFighters(fx.scene, x, y));
+        (0.12 + 0.88 * clearOfFighters(fx.fighters, x, y));
     seen = Math.max(seen, half);
     upper.push({
       x: x + Math.sin(heading) * half,
@@ -240,7 +240,7 @@ function driven(
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
         force *
-        (0.2 + 0.8 * clearOfFighters(fx.scene, x, y));
+        (0.2 + 0.8 * clearOfFighters(fx.fighters, x, y));
     // A dark edge under each, or white would be lost on the snow.
     if (i % 4) {
       const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
@@ -277,7 +277,10 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
       y,
       z.radius * 0.24,
       SNOW,
-      strength * Math.sin(k * Math.PI) * 0.5 * clearOfFighters(fx.scene, x, y),
+      strength *
+        Math.sin(k * Math.PI) *
+        0.5 *
+        clearOfFighters(fx.fighters, x, y),
       0.7,
     );
   }
