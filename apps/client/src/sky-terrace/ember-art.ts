@@ -27,33 +27,35 @@ function coal(ctx: Ctx) {
   g.addColorStop(1, "rgba(255,80,20,0)");
   ctx.fillStyle = g;
   ctx.fillRect(-16, -16, 32, 32);
-  g = ctx.createLinearGradient(-2, -8, 1, 8);
-  g.addColorStop(0, "#3a1610");
-  g.addColorStop(0.4, "#8e2a0c");
-  g.addColorStop(0.7, "#ff8a26");
-  g.addColorStop(1, "#fff4c4");
-  lump(ctx, 7.6, 5);
+  // The char shows on top and the fire below: no dark edge under it.
+  lump(ctx, 7.8, 5);
+  g = ctx.createLinearGradient(-1, -8, 1, 8);
+  g.addColorStop(0, "#5a1c10");
+  g.addColorStop(0.3, "#c4400f");
+  g.addColorStop(0.58, "#ff9a30");
+  g.addColorStop(1, "#fff6cc");
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(50,12,4,0.85)";
-  ctx.stroke();
-  ctx.save();
   ctx.clip();
-  // Its crust in plates, the glow in the splits between them.
+  // Its crust, in plates that the heat has split apart.
   for (const [x, y, s, seed] of [
-    [-3.4, -3.8, 3, 2],
-    [2.9, -3.4, 3.1, 8],
-    [-0.3, 0.9, 2.5, 13],
+    [-4.6, -4.2, 3.3, 2],
+    [1.2, -5.6, 3.2, 8],
+    [5.6, -2, 2.6, 13],
+    [-0.6, -0.4, 2.2, 21],
+    [-6, 1.6, 1.7, 5],
   ]) {
     ctx.save();
     ctx.translate(x, y);
     lump(ctx, s, seed);
-    ctx.fillStyle = "rgba(58,18,10,0.7)";
+    ctx.fillStyle = "#35130d";
+    ctx.fill();
+    ctx.translate(-s * 0.2, -s * 0.25);
+    lump(ctx, s * 0.5, seed);
+    ctx.fillStyle = "rgba(150,96,78,0.5)";
     ctx.fill();
     ctx.restore();
   }
-  ctx.restore();
 }
 /** A tail of fire, widest at the coal and torn into tongues at its end. */
 function tail(ctx: Ctx) {
@@ -92,6 +94,7 @@ const CRACKS = 61;
 /** The cracks out of the hit's heart. */
 function cracks(ctx: Ctx, width: number, color: string) {
   const r = rng(CRACKS);
+  ctx.lineCap = "round";
   for (let i = 0; i < 6; i++)
     crackLine(ctx, r, 0, 0, (i / 6) * TAU + r() * 0.5, 4, 6, width, color);
 }
@@ -134,7 +137,9 @@ function soot(ctx: Ctx) {
     ctx.save();
     ctx.translate(Math.cos(a) * d, Math.sin(a) * d);
     ctx.fillStyle = "rgba(4,2,2,0.7)";
-    ctx.fillRect(-s + 0.6, -s * 0.6 + 0.8, s * 2, s * 1.4);
+    ctx.beginPath();
+    ctx.ellipse(s * 0.35, s * 0.5, s * 1.1, s * 0.8, 0, 0, TAU);
+    ctx.fill();
     lump(ctx, s, i + 1);
     ctx.fillStyle = "#3b302c";
     ctx.fill();

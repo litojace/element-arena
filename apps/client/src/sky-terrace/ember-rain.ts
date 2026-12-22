@@ -55,7 +55,7 @@ export interface Landing {
 }
 /**
  * Keep the landings in step with the warnings: a warning is dropped by the
- * server once it hits, so each is remembered from the first time it is seen.
+ * server once it hits, so each is remembered as it was last seen.
  * One that goes before its time never fell; an old mark, or one from a
  * fight before this clock, is forgotten.
  */
@@ -68,14 +68,8 @@ export function keepLandings(
   for (const w of warnings) {
     if (w.kind !== "ember-rain") continue;
     warned.add(w.id);
-    if (!marks.has(w.id))
-      marks.set(w.id, {
-        x: w.x,
-        y: w.y,
-        radius: w.radius,
-        at: w.at,
-        seed: w.id,
-      });
+    const { id: seed, x, y, radius, at } = w;
+    marks.set(w.id, { x, y, radius, at, seed });
   }
   for (const [id, m] of marks) {
     // Snapshots are 1/20 s apart: gone that close to its time is a hit.
@@ -96,7 +90,7 @@ export function emberMark(l: Landing, now: number) {
     heat: burn,
     flames: Array.from({ length: FLAMES }, (_, i) => {
       const a = ((i + hash(l.seed + i) * 0.7) / FLAMES) * TAU,
-        d = l.radius * (0.16 + 0.4 * hash(l.seed * 3 + i));
+        d = l.radius * (0.12 + 0.3 * hash(l.seed * 3 + i));
       return {
         x: l.x + Math.cos(a) * d,
         y: l.y + Math.sin(a) * d * 0.8,

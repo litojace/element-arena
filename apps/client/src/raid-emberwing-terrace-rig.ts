@@ -268,7 +268,7 @@ export function paintSkyTerrace(
   for (const l of rig.landings.values()) {
     const m = emberMark(l, state.time);
     if (!m) continue;
-    const s = (l.radius * 0.95) / MARK_R,
+    const s = (l.radius * 1.1) / MARK_R,
       rot = (l.seed * 1.9) % 0.6;
     put("ember-mark", l.x, l.y, { s, rot, alpha: m.alpha });
     put("ember-mark-hot", l.x, l.y, {

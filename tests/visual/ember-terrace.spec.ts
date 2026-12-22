@@ -285,3 +285,45 @@ test("with reduced motion the terrace's fire and feather hold still", async ({
     await context.close();
   }
 });
+
+test("an Ember Rain's coal falls on its circle with its tail behind it, then burns out where it landed", async ({
+  page,
+}, info) => {
+  test.setTimeout(180_000);
+  const errors = await enter(page);
+  const warn = (left: number) => `s.raid.airborne = true;
+    s.raid.warnings = [{ id: 7, kind: "ember-rain", x: 800, y: 480, radius: 48,
+      startedAt: s.time - 1, at: s.time + ${left} }];`;
+  await push(page, warn(0.9));
+  let t = await terrace(page);
+  expect(t.count.ember, "still high, out of sight").toBeUndefined();
+
+  await push(page, warn(0.2));
+  t = await terrace(page);
+  expect(t.count).toMatchObject({ ember: 1, "ember-tail": 1 });
+  const coal = t.list.find((o) => o.name === "ember")!;
+  expect(coal.y).toBeLessThan(480);
+  expect(t.count["ember-mark"]).toBeUndefined();
+  await snap(page, info, "terrace-ember-falling");
+
+  // It hits: the server drops the warning, and the burn is left.
+  await push(page, "s.time += 0.4; s.raid.warnings = [];");
+  t = await terrace(page);
+  expect(t.count.ember).toBeUndefined();
+  expect(t.count).toMatchObject({
+    "ember-mark": 1,
+    "ember-mark-hot": 1,
+    "ember-flame": 4,
+  });
+  await snap(page, info, "terrace-ember-landed");
+
+  // The flames go first, then the soot.
+  await push(page, "s.time += 1;");
+  t = await terrace(page);
+  expect(t.count["ember-mark"]).toBe(1);
+  expect(t.count["ember-flame"]).toBeUndefined();
+  await push(page, "s.time += 2;");
+  t = await terrace(page);
+  expect(t.count["ember-mark"]).toBeUndefined();
+  expect(errors).toEqual([]);
+});

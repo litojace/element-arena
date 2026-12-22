@@ -65,6 +65,14 @@ describe("an ember of the Ember Rain", () => {
     expect(marks.size).toBe(0);
   });
 
+  it("follows a warning whose time moved", () => {
+    const marks = new Map<number, Landing>();
+    keepLandings(marks, [warning], 9.2);
+    keepLandings(marks, [{ ...warning, at: 9.4 }], 9.3);
+    keepLandings(marks, [], 9.45);
+    expect(emberMark(marks.get(7)!, 9.45)).toBeDefined();
+  });
+
   it("dies down smoothly: its flames go before its soot, nothing blinks", () => {
     const l: Landing = { x: 600, y: 500, radius: 48, at: 10, seed: 7 };
     let last = emberMark(l, 10.12)!;

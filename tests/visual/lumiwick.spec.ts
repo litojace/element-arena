@@ -368,9 +368,6 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
         const look = () => {
           for (const k of Object.keys(r.game.registry.get("lumiwick-fx") ?? {}))
             seen.add(k);
-          // The Ember Rain's coal and its burn are the terrace's pictures.
-          for (const o of row.g.scene.children.list)
-            if (o.visible && /^terrace-ember/.test(o.name)) seen.add(o.name);
           flipbook = Math.max(
             flipbook,
             row.g.scene.children.list.filter(
@@ -393,15 +390,8 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
       { kind, dur, extra },
     );
   const rain = await attack("ember-rain", 1.2);
-  expect(rain.seen).toEqual(
-    expect.arrayContaining([
-      "rain-impact",
-      "terrace-ember",
-      "terrace-ember-flame",
-      "terrace-ember-mark",
-      "terrace-ember-tail",
-    ]),
-  );
+  // Its falling coal and burn are the terrace's (ember-terrace.spec.ts).
+  expect(rain.seen).toContain("rain-impact");
   const mark = await attack("heat-mark", 3);
   expect(mark.seen).toEqual(expect.arrayContaining(["brand", "pillar"]));
   const gust = await attack("wing-gust", 1.1);
