@@ -4,7 +4,7 @@ Ten landscape screenshots of the real game, at the sizes App Store Connect
 asks for, each laid out as a marketing shot in the style of the big App
 Store games: one composition per shot (a big headline, a sticker or two,
 the game's own champions acting round the real game screen at its best
-moment) over a panorama whose colours, gold ribbon, floor and seam
+moment) over a panorama whose colors, gold road, floor and seam
 medallions run on from one shot into the next, so the row reads as one
 long strip when swiped. They are rendered by a script, so they can be made
 again whenever the game changes:
@@ -59,6 +59,35 @@ read from the tokens, never retyped).
 | 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights: hands on hips, a salute, a jump, a dance                                                                                                                   | FITS FOR DAYS                | `el-fire`       |
 | 9   | Pets peeking round the screen; Tidefin strolls in with its Shellkin, a Sproutling (which flies) bobbing overhead                                                                                                                  | PETS THAT TAG ALONG          | `el-aura`       |
 | 10  | Roulette (NEW): the real PLAY screen with its Roulette card; a big "?" spins champions out, and Coilemur has landed, dizzy                                                                                                        | RANDOM FIGHTER. EVERY ROUND. | `mode-roulette` |
+
+## The road
+
+A gold road joins the ten pictures (`scripts/app-store/road.ts`). The App
+Store shows them with a gap between, and Apple sets how wide, so the road
+never counts on one (owner, 21 Dec: on the live page it "doesn't match
+from one picture to the next"):
+
+- **Level at every seam.** It crosses each seam at one height, dead level
+  for the medallion's reach (`LEVEL`, 15 u) on both sides, so its two ends
+  line up whatever the gap is. Between seams it waves gently, a curve that
+  never swings past its waypoints (`ROAD`, one list per device).
+- **In plain sight there.** It is a layer of its own over every shot's
+  backdrop and under its figures, screens and stickers, and nothing may
+  cover those 15 u: `finishShot` throws, naming what does. A shot that
+  paints its own backdrop puts it through `backdrop`, which blends it, its
+  shading and its floor into the strip at both edges, so the colors meet.
+- **It ends only behind something.** It starts behind a sticker in shot 1
+  and ends behind the PLAY screen in shot 10; across the iPhone's
+  full-bleed Plaza it stops behind a speech bubble and starts again behind
+  a heart. Never a fade or a cut.
+- **Never under a figure's feet**, where it would seem to hold it up, nor
+  over a face or a word.
+
+`tests/unit/app-store-road.test.ts` checks the layout on both devices.
+`seams.spec.ts` runs after the pictures are made and checks the finished
+JPEGs, seam by seam (`seam-check.ts`): the road's height, slope and sight,
+and the colors on both sides from top to bottom.
+`SEAMS_IN=<folder>` checks a set kept elsewhere.
 
 ## The champions round the screens
 
@@ -171,6 +200,9 @@ frames the same Plaza:
   pitch and post to the feed); on the iPhone the corgi is held on a spot
   of open paving (`__petSpot`: it wedged itself against the Sightseer, or
   sat under the GIFTS button);
+- on the iPhone the Sprinter and the Jogger stand off the top too (one
+  stopped behind the chat button); on the iPad the corgi has a spot clear
+  of the player's name;
 - the capture waits until the browser draws each townsperson on its spot
   (it walks them over, rather than jumping), then for a calm moment: every
   pigeon on the ground and clear of the people from their feet up past
@@ -178,7 +210,7 @@ frames the same Plaza:
   or out, no feed line and no event banner. It throws after 30 s, naming
   what never settled.
 
-Its hearts sit over the grass and trees, where no pigeon walks. The store build has no Beta mark, and the script hides
+One heart sits over the tree; the other hides the start of the road. The store build has no Beta mark, and the script hides
 `.beta-tag` in case a screen shows one.
 
 ## How they are made
@@ -210,6 +242,11 @@ another boss.
 
 App Review Guideline 2.3.3 asks that screenshots "show the app in use";
 text overlays are allowed. Keep every shot a real screen of the game.
+
+The harness is a development build, which shows screens players do not
+have yet. The capture serves the story flag as the store build has it
+(`asStoreBuild` in `screenshots.spec.ts`) and throws if the word Story
+shows anywhere on the page.
 
 ## Checking the cast
 

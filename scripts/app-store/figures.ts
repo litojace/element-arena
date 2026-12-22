@@ -20,6 +20,7 @@ import { INK, fig, px } from "../store-art/v7/kit";
 import { groupSpan, noGroundShadow, raised } from "../store-art/v8/perform";
 import { castShadows, figureShadows, type Cast } from "../store-art/v8/shadows";
 import type { Ctx } from "./compose";
+import { LEVEL, ROAD_WIDTH, roadY } from "./road";
 
 /**
  * Where the strip's floor starts, as a share of the canvas height: its
@@ -414,6 +415,39 @@ export function finishShot(c: Ctx) {
         throw new Error(
           `app store shot ${c.index + 1} (${c.width}x${c.height}): ${f.id} touches the ${p.name}; keep ${(m / c.u).toFixed(0)} u of air round it`,
         );
+  roadInSight(c, [
+    ...(FIGURES.get(key) ?? []).map((f) => ({
+      name: f.id,
+      ...figureBox(f.x, f.y, f.h),
+    })),
+    ...(PROPS.get(key) ?? []),
+    ...(SCREENS.get(key) ?? []).map((g) => ({ name: "game screen", ...g })),
+  ]);
+}
+/**
+ * Throws when something of this shot covers the gold road on its level run
+ * at a seam (road.ts), where it must join the next picture's in plain sight.
+ */
+function roadInSight(c: Ctx, over: (Box & { name: string })[]) {
+  const W = c.width;
+  const half = (ROAD_WIDTH.ink / 2) * c.u;
+  const run = LEVEL * c.u;
+  const edges = [
+    ...(c.index > 0 ? [{ seam: c.index, x0: 0, x1: run }] : []),
+    ...(c.index < c.count - 1
+      ? [{ seam: c.index + 1, x0: W - run, x1: W }]
+      : []),
+  ];
+  for (const e of edges) {
+    const y = roadY(c, e.seam * W);
+    if (y === null)
+      throw new Error(`app store shots: no road across seam ${e.seam}`);
+    for (const o of over)
+      if (o.x1 > e.x0 && o.x0 < e.x1 && o.y1 > y - half && o.y0 < y + half)
+        throw new Error(
+          `app store shot ${c.index + 1} (${W}x${c.height}): ${o.name} covers the road at seam ${e.seam}; keep its ${LEVEL} u beside the seam clear`,
+        );
+  }
 }
 /**
  * Physics: a figure standing on the floor leans no more than this (degrees)
