@@ -23,7 +23,7 @@ import {
   stageSideRoom,
   stageSideZoom,
 } from "../shop-preview-layout";
-import { sceneHalfWidth } from "../skins/collection-fx";
+import { sceneRoom } from "../skins/collection-fx";
 import {
   cartArt,
   cartBill,
@@ -444,14 +444,16 @@ export function openFittingRoom(
     } catch {
       look = {};
     }
+    const scene = sceneRoom(action, look);
     const box = previewViewBox(
       action,
       Math.max(1, Math.round((SHOP_PREVIEW.width * height) / width)),
       (band * SHOP_PREVIEW.width) / width,
       stageSideZoom(
         stageSideRoom(host, host.closest(".fit-stage")),
-        sceneHalfWidth(action, look),
+        scene.half,
       ),
+      scene.top,
     );
     host
       .querySelectorAll(":scope > .stage-light, .shop-preview-fallback > svg")

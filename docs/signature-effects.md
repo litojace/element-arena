@@ -55,4 +55,9 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | ------------------------------------------- | -------- | ------------------------------------------------------------------ |
 | Star-tunnel (`galaxy-entrance`)             | entrance | a far star opens into a tunnel down to a gold gate behind you      |
 | Tidal Voyage finale (`season-tide-victory`) | victory  | a whale of stars leaps out of a pool, over you, and back in        |
+| Skyfall (`borealis-entrance`)               | entrance | two drapes of northern light drop and swing open on the pole star  |
+| Nova (`nova-entrance`)                      | entrance | gold threads draw to a bead, which opens into an eight-bladed star |
+| Supernova (`galaxy-victory`)                | victory  | a red star shrinks, then blooms into a lopsided nebula             |
+| Meteor victory (`meteor-victory`)           | victory  | above the clouds, a meteor falls past the winner's shoulder        |
+| Sky-curtain (`borealis-victory`)            | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it |
 | Radiant Flare (Lumoth)                      | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings |

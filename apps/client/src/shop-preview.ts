@@ -10,7 +10,7 @@ import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels } from "./animation/rig-raster";
-import { sceneHalfWidth, drawCollectionAura } from "./skins/collection-fx";
+import { sceneRoom, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
 import {
@@ -222,11 +222,18 @@ export function mountShopPreview(
   let sideRoom = Infinity;
   /** The zoom that keeps a drawn scene's width on the stage (Rainbow's
    *  arch on a phone; stageSideZoom). */
-  const sideZoom = () => stageSideZoom(sideRoom, sceneHalfWidth(action, look));
+  const sideZoom = () => stageSideZoom(sideRoom, sceneRoom(action, look).half);
+  const sceneTop = () => sceneRoom(action, look).top;
   const camera = () =>
     selection
       ? { zoom: previewZoom(action), centerY: framing.cameraY }
-      : shopPreviewCamera(action, viewportHeight, topBand, sideZoom());
+      : shopPreviewCamera(
+          action,
+          viewportHeight,
+          topBand,
+          sideZoom(),
+          sceneTop(),
+        );
   /** Moved into a new panel (updatePanel's keepPose): drawing waits for
    *  its first paint, and Phaser re-reads its parent at the first measure. */
   let settling = false,
@@ -278,7 +285,13 @@ export function mountShopPreview(
     // The still fighter is raised onto the light's floor as the rig is
     // (fighter-art.ts stageLift); the light stays.
     if (!selection) {
-      const frame = previewViewBox(action, viewportHeight, topBand, sideZoom());
+      const frame = previewViewBox(
+        action,
+        viewportHeight,
+        topBand,
+        sideZoom(),
+        sceneTop(),
+      );
       host
         .querySelector(":scope > .stage-light")
         ?.setAttribute("viewBox", frame);

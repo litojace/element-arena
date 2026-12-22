@@ -80,3 +80,51 @@ export function cutStar(
     g.fillTriangle(x, y, tip.x, tip.y, side.x, side.y);
   }
 }
+
+/**
+ * Light (or dusk) lying on the floor at (x, y) in effect units, `w` wide:
+ * strongest in the middle, no edge. `steps` layers share `alpha`.
+ */
+export function softPool(
+  g: G,
+  s: Stage,
+  { x, y, w, flat }: { x: number; y: number; w: number; flat: number },
+  color: number,
+  alpha: number,
+  steps = 14,
+) {
+  if (alpha <= 0) return;
+  const p = s.at({ x, y });
+  g.fillStyle(color, alpha / steps);
+  for (let i = 0; i < steps; i++) {
+    const wide = w * s.u * (1 - i / (steps + 1));
+    g.fillEllipse(p.x, p.y, wide, wide * flat);
+  }
+}
+
+/**
+ * A closed billowing outline round (0, 0), as a cloud's: a few broad swells
+ * `rough` of the radius deep, round puffs along them. `roll` moves both.
+ */
+export function billow(
+  rx: number,
+  ry: number,
+  seed: number,
+  {
+    n = 44,
+    puffs = 5,
+    rough = 0.14,
+    roll = 0,
+  }: { n?: number; puffs?: number; rough?: number; roll?: number } = {},
+): Pt[] {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * TAU,
+      swell =
+        Math.sin(a * 2 + seed * 5 + roll) +
+        0.7 * Math.sin(a * 3 + seed * 11 - roll * 0.6),
+      // Half waves an odd number of times round would leave a step.
+      puff = Math.abs(Math.sin(a * puffs + seed * 3 + roll * 0.8)),
+      r = 0.9 + rough * swell + 0.16 * puff;
+    return { x: Math.cos(a) * rx * r, y: Math.sin(a) * ry * r };
+  });
+}
