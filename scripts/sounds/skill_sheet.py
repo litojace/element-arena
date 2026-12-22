@@ -156,8 +156,8 @@ class Sheet:
         r = int(ROLL * SR)
         self._lay(name, np.concatenate([y[-r:], y, y[:r]]), before=r, loop=True)
 
-    def save(self, folder, listing=None):
-        """The .m4a, and the .ts that says where each clip is."""
+    def save(self, folder, listing=None, script="bake-skills.py"):
+        """The .m4a, and the .ts that says where each clip is (`script` made it)."""
         os.makedirs(folder, exist_ok=True)
         whole = np.concatenate(self.parts).astype(np.float32)
         wav = f"{folder}/{self.champion}.wav"
@@ -176,7 +176,7 @@ class Sheet:
         )
         with open(f"{folder}/{self.champion}.ts", "w") as f:
             f.write(
-                "// Written by scripts/sounds/bake-skills.py: don't edit by hand.\n"
+                f"// Written by scripts/sounds/{script}: don't edit by hand.\n"
                 'import type { SoundSheet } from "../../skill-audio/kit";\n'
                 f'import url from "./{self.champion}.m4a";\n\n'
                 f"export const {self.champion.upper()}_SHEET = {{\n  url,\n  clips: {{\n{rows}  }},\n"

@@ -20,9 +20,11 @@ import { followSeat, asSeat } from "../pvp-video/timeline";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROUND = resolve(process.env.ROUND ?? "skill-sfx/kit.json");
 const OUT = resolve(process.env.OUT ?? "skill-sfx");
-/** Just this sound, without the measurements: quicker, to try a mix. */
-const ONLY = process.env.ONLY;
 const MUSIC = !!process.env.MUSIC;
+/** ONLY=today (in a checkout of main, say) ONLY=new, or ONLY=game
+ * (the game's other sounds with today's skills): that file alone. */
+const ONLY = process.env.ONLY;
+const VERSIONS = ONLY ? [ONLY] : ["today", "new"];
 const BEDS = process.env.BEDS?.split(",").map(Number);
 if (BEDS && (BEDS.length !== 2 || BEDS.some(Number.isNaN)))
   throw new Error(`BEDS=<yours dB>,<others dB>, got "${process.env.BEDS}"`);
@@ -55,13 +57,12 @@ test("the game's sound of a round", async ({ page }) => {
         const game = await import(src("scripts/skill-sfx/offline-game.ts"));
         const report = await import(src("scripts/skill-sfx/sound-report.ts"));
         const { wavBase64 } = await import(src("tests/visual/sfx-measure.ts"));
-        const { buffer, started, dropped, sheetBytes } = await game.playMatch(
-          snaps,
-          options,
-        );
+        const { buffer, started, dropped, sheetBytes, gameBytes } =
+          await game.playMatch(snaps, options);
         const envelope: number[] = game.envelope(buffer);
         return {
           sheetBytes: sheetBytes as number,
+          gameBytes: gameBytes as number,
           loudest: Math.max(...envelope),
           clips: report.clipReport(started) as object[],
           dropped: dropped as object[],
@@ -72,13 +73,13 @@ test("the game's sound of a round", async ({ page }) => {
       { root: ROOT, snaps, options },
     );
   mkdirSync(OUT, { recursive: true });
-  for (const sounds of ONLY ? [ONLY] : ["today", "new"]) {
+  for (const sounds of VERSIONS) {
     const { wav, loudest } = await inGame({ sounds, music: MUSIC, bedLevels });
     writeFileSync(join(OUT, `${sounds}.wav`), Buffer.from(wav, "base64"));
     expect(loudest, `${sounds}.wav is silent`).toBeGreaterThan(0.01);
   }
   if (ONLY) return;
-  const { clips, dropped, sheetBytes } = await inGame({
+  const { clips, dropped, sheetBytes, gameBytes } = await inGame({
     sounds: "new",
     music: false,
     bedLevels,
@@ -92,7 +93,13 @@ test("the game's sound of a round", async ({ page }) => {
   writeFileSync(
     join(OUT, "timing.json"),
     JSON.stringify(
-      { sheetMB: +(sheetBytes / 1e6).toFixed(2), clips, dropped, beds },
+      {
+        sheetMB: +(sheetBytes / 1e6).toFixed(2),
+        gameMB: +(gameBytes / 1e6).toFixed(2),
+        clips,
+        dropped,
+        beds,
+      },
       null,
       1,
     ),

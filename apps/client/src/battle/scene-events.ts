@@ -117,7 +117,13 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
   if (!echo) battlePerf.moment(fightMoment(event, myId));
   // Which sound, how loud and where: battle-sounds.ts.
   const listener = state?.players.find((p) => p.id === myId);
-  audio.event(event, { me: myId, x: listener?.x, y: listener?.y, echo });
+  audio.event(event, {
+    me: myId,
+    x: listener?.x,
+    y: listener?.y,
+    echo,
+    raid: !!state?.raid,
+  });
   if (
     this.animationLive &&
     event.kind === "cast" &&

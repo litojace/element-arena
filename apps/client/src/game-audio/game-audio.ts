@@ -1,0 +1,123 @@
+import type { RaidBossId } from "../../../../packages/shared/src/raid";
+import { ClipPicker, gainFor } from "../skill-audio/clip-picker";
+import type { Clip, SoundPart, SoundSheet } from "../skill-audio/kit";
+import { SheetLibrary, type SheetFetcher } from "../skill-audio/sheet-library";
+import type { ClipCall, ClipVoice } from "../skill-audio/skill-audio";
+import { BOSS_SOUNDS } from "./bosses";
+import { FIGHT_SOUNDS, type FightSoundId } from "./fight-sounds";
+import { MENU_SOUNDS, type MenuSoundId } from "./menu-sounds";
+
+/**
+ * The game's recorded sounds that are not a champion's skills: a sheet for
+ * every fight, one for the menus, one for each raid boss. The first two stay
+ * decoded from launch; a boss's comes with its raid. While a sheet isn't
+ * there, its sounds are synthesized as before (battle-sounds.ts, playRaid).
+ */
+
+/** One recorded sound: which sheet, which of its parts. */
+export type RecordedSound =
+  | { sheet: "fight"; part: FightSoundId }
+  | { sheet: "menus"; part: MenuSoundId };
+type GameSheet = RecordedSound["sheet"] | RaidBossId;
+
+/** The sheets every player has from launch. */
+const ALWAYS: readonly GameSheet[] = ["fight", "menus"];
+const sheetOf = (name: GameSheet): { sheet: SoundSheet } | undefined =>
+  name === "fight"
+    ? FIGHT_SOUNDS
+    : name === "menus"
+      ? MENU_SOUNDS
+      : BOSS_SOUNDS[name];
+
+/** How this one is played: the rest of a ClipCall. */
+export type PlayHow = Pick<ClipCall, "key" | "gap" | "priority" | "pan"> & {
+  volume: number;
+  /** Which of a "nth" part's clips. */
+  nth?: number;
+  /** Fit it into this many seconds, by the speed it is played at. */
+  fit?: number;
+};
+
+/** Repeats differ by up to this much in pitch and speed, either way. */
+const VARY = 0.03;
+/** A warning is played at most this much slower or faster to fit. */
+const SLOWEST = 0.8,
+  FASTEST = 1.25;
+
+export class GameAudio {
+  readonly sheets: SheetLibrary<GameSheet>;
+  private picker = new ClipPicker();
+
+  constructor(
+    private playClip: (call: ClipCall) => ClipVoice | undefined,
+    fetcher?: SheetFetcher,
+  ) {
+    this.sheets = new SheetLibrary(sheetOf, fetcher);
+  }
+
+  /** Have the sheets of every fight and, in a raid, its boss's. */
+  want(context: BaseAudioContext, boss?: RaidBossId) {
+    return this.sheets.want(context, this.names(boss));
+  }
+  get loading() {
+    return this.sheets.busy;
+  }
+  settled(boss?: RaidBossId) {
+    return this.sheets.settled(this.names(boss));
+  }
+  /** Is this boss heard from its recordings? */
+  hasBoss(boss: RaidBossId) {
+    return !!this.sheets.ready(boss);
+  }
+  has(sound: RecordedSound) {
+    return !!this.sheets.ready(sound.sheet);
+  }
+  play(sound: RecordedSound, how: PlayHow) {
+    const part =
+      sound.sheet === "fight"
+        ? FIGHT_SOUNDS.parts[sound.part]
+        : MENU_SOUNDS.parts[sound.part];
+    return this.playPart(sound.sheet, sound.part, part, how);
+  }
+  /** A boss's part, which has its own list (bosses/). */
+  playPart(sheet: GameSheet, name: string, part: SoundPart, how: PlayHow) {
+    const buffer = this.sheets.ready(sheet);
+    if (!buffer) return undefined;
+    const clips: Readonly<Record<string, Clip>> = sheetOf(sheet)!.sheet.clips;
+    const id = how.fit
+      ? nearestLength(part.clips, clips, how.fit)
+      : this.picker.pick(part, `${sheet}:${name}`, how.nth ?? 0);
+    const clip = clips[id];
+    return this.playClip({
+      buffer,
+      span: { at: clip.at, length: clip.length },
+      gain: gainFor(part.db, clip) * how.volume,
+      rate: how.fit
+        ? Math.min(FASTEST, Math.max(SLOWEST, clip.length / how.fit))
+        : 1 + (Math.random() * 2 - 1) * VARY,
+      pan: how.pan,
+      key: how.key,
+      gap: how.gap,
+      priority: how.priority,
+      basic: false,
+    });
+  }
+  private names(boss?: RaidBossId) {
+    return boss && BOSS_SOUNDS[boss] ? [...ALWAYS, boss] : ALWAYS;
+  }
+}
+
+/** The clip whose length is nearest, as a speed (twice as long = half). */
+function nearestLength(
+  ids: readonly string[],
+  clips: Readonly<Record<string, Clip>>,
+  seconds: number,
+) {
+  const off = (id: string) => Math.abs(Math.log(clips[id].length / seconds));
+  return ids.reduce((best, id) => (off(id) < off(best) ? id : best));
+}
+/** The longest a warning of these clips can be, slowed down all it may be. */
+export const longestWarning = (boss: RaidBossId, ids: readonly string[]) => {
+  const { clips } = BOSS_SOUNDS[boss]!.sheet;
+  return Math.max(...ids.map((id) => clips[id].length)) / SLOWEST;
+};

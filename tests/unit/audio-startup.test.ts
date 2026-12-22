@@ -6,6 +6,7 @@ import type {
   ClipCall,
   ClipVoice,
 } from "../../apps/client/src/skill-audio/skill-audio";
+import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
@@ -87,6 +88,7 @@ function quiet() {
   const audio = new AudioManager();
   audio.tracks = new MusicLibrary(null);
   audio.sounds = new SoundLibrary(null);
+  audio.game = new GameAudio(() => undefined, null);
   return audio;
 }
 /** Recordings that download at once; the bytes name their file. */
@@ -97,6 +99,7 @@ function recorded() {
   );
   // The recorded sounds off, unless a test gives them their files.
   audio.sounds = new SoundLibrary(null);
+  audio.game = new GameAudio(() => undefined, null);
   return audio;
 }
 const flush = async () => {

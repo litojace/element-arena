@@ -275,6 +275,8 @@ type Hooks = {
   /** Friends closed (a room puts its picker back). */
   onFriendsClosed?: () => void;
   notify: (message: string, kind?: "ok" | "warn" | "error") => void;
+  /** Something was bought in the Shop, the Den or the pets' plans. */
+  bought?: () => void;
   /** Running announcements from the admins, fetched at sign-in (announcements.ts). */
   announce?: (list: unknown) => void;
   onChange: () => void;
@@ -1099,6 +1101,7 @@ export class AccountUI {
     this.denSaved = dens.den;
     if (this.economy && typeof result.balance === "number")
       this.economy = { ...this.economy, balance: result.balance };
+    this.hooks.bought?.();
     this.renderNav();
     this.hooks.onChange();
     return dens;
@@ -2110,6 +2113,7 @@ export class AccountUI {
         // Coins spent on a plan or a skin.
         if (this.economy)
           this.economy = { ...this.economy, balance: this.pets.balance };
+        if (action === "rent" || action === "skin") this.hooks.bought?.();
         changed();
       },
       buy: async (item: string) => {
@@ -2122,6 +2126,7 @@ export class AccountUI {
         };
         same();
         this.economy = result.economy;
+        this.hooks.bought?.();
         changed();
       },
       equipSkin: async (

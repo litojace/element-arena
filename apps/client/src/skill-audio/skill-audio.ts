@@ -5,8 +5,10 @@ import {
   type GameEvent,
   type Snapshot,
 } from "@arena/shared";
-import { heardAt, OTHERS_VOLUME } from "../battle-sounds";
+import type { Lane } from "../game-audio/mix-bus";
+import { heardAt, OTHERS_VOLUME, type SoundPriority } from "../battle-sounds";
 import { BedVoices, type BedWanted } from "./bed-voices";
+import { ClipPicker, gainFor } from "./clip-picker";
 import { isHidden } from "./held";
 import type { Clip, SkillKit, SoundPart } from "./kit";
 import { CHAMPION_SOUNDS } from "./kits";
@@ -37,7 +39,9 @@ export interface ClipCall {
   /** As a SoundCall's (battle-sounds.ts). */
   key: string;
   gap: number;
-  priority: 1 | 2;
+  priority: SoundPriority;
+  /** Which lane of the mix it takes (game-audio/mix-bus.ts). */
+  lane?: Lane;
   /** A basic attack: others' give way before their skills do. */
   basic: boolean;
   /** Only this much of it (s), then a fade. The whole of it without one. */
@@ -94,39 +98,33 @@ const weightOf = (ability: string, part: string): Weight => {
 export const kitOf = (ability: string): SkillKit | undefined =>
   CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
 
-/**
- * The gain that plays a clip at a part's level. A mono sound in the middle
- * of a stereo panner loses 3 dB a side; the levels (kits/levels.ts) are what
- * comes out of it, as for the synthesized casts, so that is given back.
- */
-const gainFor = (db: number, clip: Clip) =>
-  Math.SQRT2 * 10 ** ((db - clip.db) / 20);
-
 interface Press {
   at: number;
   voice?: ClipVoice;
 }
 
 export class SkillAudio {
-  readonly sheets: SheetLibrary;
+  readonly sheets: SheetLibrary<CharacterId>;
   readonly beds = new BedVoices();
   private tracker = new SkillTracker(kitOf);
   /** Your casts and wind-ups already heard on the press, by what they are. */
   private presses = new Map<string, Press>();
   /** Wind-ups under way, by who is winding up. */
   private windUps = new Map<string, ClipVoice>();
+  private picker = new ClipPicker();
   /** Your chain under way (Mochi Pound), as the last snapshot had it. */
   private chain?: Fighter["pound"];
   private crowd = new Crowd();
   private rings = new OwnRings();
-  /** The clip each part played last, so it is not played twice running. */
-  private lastClip = new Map<string, string>();
 
   constructor(
     private out: SkillOutput,
     fetcher?: SheetFetcher,
   ) {
-    this.sheets = new SheetLibrary((c) => CHAMPION_SOUNDS[c], fetcher);
+    this.sheets = new SheetLibrary(
+      (c: CharacterId) => CHAMPION_SOUNDS[c],
+      fetcher,
+    );
   }
 
   /** Is this ability heard from its recordings (else it is synthesized)? */
@@ -245,7 +243,7 @@ export class SkillAudio {
     how: { volume: number; pan: number; priority: 1 | 2; nth: number },
   ) {
     const { buffer, clips } = this.sheetOf(ability)!;
-    const clip = clips[this.pick(part, `${ability}:${name}`, how.nth)];
+    const clip = clips[this.picker.pick(part, `${ability}:${name}`, how.nth)];
     const mine = how.priority === 2,
       now = this.now(),
       room = this.crowd.join(now, weightOf(ability, name));
@@ -261,6 +259,7 @@ export class SkillAudio {
       key: `skill:${owner}:${ability}:${name}`,
       gap: SAME_MOMENT,
       priority: how.priority,
+      lane: "skills",
       basic: BASICS.has(ability),
       // (A wind-up lasts as long as what it warns of.)
       tail: mine || name === "windUp" ? undefined : OTHERS_TAIL,
@@ -269,15 +268,6 @@ export class SkillAudio {
     if (mine && voice && !ULTIMATES.has(ability))
       this.rings.add(ability, now, voice);
     return voice;
-  }
-  private pick(part: SoundPart, name: string, nth: number) {
-    const { clips } = part;
-    if (part.pick === "nth") return clips[Math.min(nth, clips.length - 1)];
-    const others = clips.filter((c) => c !== this.lastClip.get(name));
-    const from = others.length ? others : clips;
-    const clip = from[Math.floor(Math.random() * from.length)];
-    this.lastClip.set(name, clip);
-    return clip;
   }
   private sheetOf(ability: string) {
     const champion = HOME.get(ability);
