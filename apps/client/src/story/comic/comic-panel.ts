@@ -12,7 +12,7 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
-import { CHARACTERS } from "@arena/shared";
+import { speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import { cameraOf } from "./comic-timing";
@@ -133,12 +133,13 @@ function bubble(b: ComicBubble, to: number, index: number, follows: boolean) {
     right: `${b.right}%`,
     top: `${b.top}%`,
   });
+  const tag = speakerTag(b.who);
   const node = el("p", "sc-bubble", {
     "--at": `${b.at ?? 0}ms`,
-    "--el": `var(--el-${CHARACTERS[b.who].element.toLowerCase()})`,
+    "--el": `var(--el-${tag.element})`,
   });
   const who = el("b", "sc-who");
-  who.textContent = CHARACTERS[b.who].name;
+  who.textContent = tag.name;
   const words = el("span", "sc-words");
   words.textContent = t(b.line);
   node.append(who, words);
