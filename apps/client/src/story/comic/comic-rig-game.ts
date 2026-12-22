@@ -31,6 +31,7 @@ import {
   liveDensity,
   partShare,
   poseKey,
+  uniquePoses,
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
@@ -135,11 +136,8 @@ export class ComicRigGame {
   /** Boot, and load every order's rig parts (once, as pixels). */
   static async boot(orders: readonly PoseOrder[], zoom: number) {
     const Phaser: typeof PhaserLib = await loadPhaser();
-    const each = (list: readonly PoseOrder[]) => [
-      ...new Map(list.map((o) => [poseKey(o), o])).values(),
-    ];
-    const unique = each(orders);
-    const ownLooks = each(unique.filter(hasMoreOn).map(inOwnLook));
+    const unique = uniquePoses(orders);
+    const ownLooks = uniquePoses(unique.filter(hasMoreOn).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;

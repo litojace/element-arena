@@ -1,7 +1,11 @@
 // What goes about a comic's panel: figures that walk off, leap in, turn or
 // fade, and pictures that come, slide in and go (docs/story-comics.md).
 import { describe, expect, it } from "vitest";
-import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  facingsOf,
+  heldMove,
+  uniquePoses,
+} from "../../apps/client/src/story/comic/comic-actors";
 import {
   ECHO_ALPHA,
   actorFrame,
@@ -207,5 +211,31 @@ describe("a thing handed over in a panel", () => {
     expect(late(thing)).toBe(2000);
     expect(late({ ...thing, until: 2600 })).toBe(2600);
     expect(late({ ...thing, from: 2700 })).toBe(2700);
+  });
+});
+
+describe("the poses a comic paints", () => {
+  const facingUs = {
+    who: "pyranda",
+    skin: null,
+    pose: "idle",
+    at: 0.3,
+    facing: "left",
+    shell: false,
+  } as const;
+
+  // Chapter 6, 22 Dec: she began with her back to us in one panel and ended
+  // as in the next; her back's art never loaded, and she was black boxes.
+  it("keeps every way a pose looked before, whichever panel shows it last", () => {
+    const turned = { ...facingUs, turnsFrom: ["up"] } as const;
+    const other = { ...facingUs, turnsFrom: ["down"] } as const;
+    for (const orders of [
+      [turned, facingUs, other],
+      [other, facingUs, turned],
+    ]) {
+      const poses = uniquePoses(orders);
+      expect(poses).toHaveLength(1);
+      expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
+    }
   });
 });

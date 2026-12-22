@@ -91,6 +91,24 @@ export const poseKey = (p: PoseOrder) =>
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 
+/**
+ * Each pose of `orders` once. Panels that end in the same pose may come to it
+ * from other ways of looking (turnsFrom): it keeps them all, or the art of a
+ * way only one of them looks would never load.
+ */
+export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
+  const poses = new Map<string, PoseOrder>();
+  for (const order of orders) {
+    const key = poseKey(order);
+    const turnsFrom = [
+      ...(poses.get(key)?.turnsFrom ?? []),
+      ...(order.turnsFrom ?? []),
+    ];
+    poses.set(key, { ...order, turnsFrom: [...new Set(turnsFrom)] });
+  }
+  return [...poses.values()];
+}
+
 export const ANGLE = {
   down: Math.PI / 2,
   right: 0,
