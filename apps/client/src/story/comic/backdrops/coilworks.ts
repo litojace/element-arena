@@ -49,10 +49,22 @@ export const COILWORKS_BACKDROPS = {
     at: 800,
     over: 900,
   }),
+  /** The whole town lit, from the start. */
+  "coilworks-wide-lit": wide("coilworks-whole", "coilworks-far-clear"),
   /** The main street, the storm line, the washing across it. */
   "coilworks-street": {
     layers: {
       far: STORM,
+      mid: [{ picture: "coilworks-street" }],
+      near: [{ picture: "coilworks-basket", anchor: "left" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The same street once the storm is over. */
+  "coilworks-street-clear": {
+    layers: {
+      far: [{ picture: "coilworks-far-clear" }],
       mid: [{ picture: "coilworks-street" }],
       near: [{ picture: "coilworks-basket", anchor: "left" }],
     },
@@ -110,6 +122,15 @@ export const COILWORKS_BACKDROPS = {
   "coilworks-floor": {
     layers: { mid: [{ picture: "coilworks-floor" }] },
     ground: "painted",
+    light: "moon",
+  },
+  /** The band's big screen: whoever is cast here is on it (between the two). */
+  "coilworks-screen": {
+    layers: {
+      mid: [{ picture: "coilworks-screen" }],
+      near: [{ picture: "coilworks-screen-front" }],
+    },
+    ground: "none",
     light: "moon",
   },
 } satisfies Record<string, Backdrop>;

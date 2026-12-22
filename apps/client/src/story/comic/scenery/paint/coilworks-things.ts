@@ -4,7 +4,7 @@
  * to each other because one is plus and the other minus.
  */
 import { bloom, css, ink, mix, pen, rng, type Ctx, type RGB } from "./brush";
-import { slab } from "./coilworks-form";
+import { form, slab } from "./coilworks-form";
 import { piece } from "./coilworks-frame";
 import { COIL } from "./coilworks-palette";
 import { sock } from "./coilworks-sock";
@@ -170,7 +170,86 @@ function peg(c: Ctx, x: number, y: number) {
   bloom(c, x - w * 0.22, y + 16, 5, 12, COIL.cream, 0.6);
 }
 
+/** One sock, clinging by its charge to whatever is over it. */
+function sockStuck(c: Ctx) {
+  bloom(c, 98, 56, 56, 44, COIL.eastCore, 0.35);
+  c.save();
+  c.translate(96, 30);
+  c.rotate(0.16);
+  sock(c, 0, 0, 170, COIL.east);
+  c.restore();
+  for (const [seed, x0, x1] of [
+    [4, 78, 62],
+    [12, 116, 132],
+  ])
+    spark(c, seed, [x0, 36], [x1, 8], {
+      col: COIL.eastCore,
+      core: WHITE,
+      w: 2.6,
+    });
+}
+
 const GRIP = { w: 320, h: 170 } as const;
+
+const CUP = { w: 150, h: 130 } as const;
+
+/** Mystowl's tea at dawn: an enamel cup, a dark tea with the sky in it. */
+function dawnTea(c: Ctx) {
+  const m = 66,
+    top = 34,
+    foot = 112,
+    r = 46;
+  const enamel = mix(COIL.cream, COIL.west, 0.16);
+  // The handle, behind the cup's side.
+  c.beginPath();
+  c.ellipse(m + r - 2, top + 32, 24, 22, 0, 0, TAU);
+  ink(c, 15, 0.95);
+  c.lineWidth = pen(11);
+  c.strokeStyle = css(mix(enamel, COIL.night, 0.12));
+  c.stroke();
+  form(
+    c,
+    (p) => {
+      p.beginPath();
+      p.moveTo(m - r, top);
+      p.bezierCurveTo(m - r, foot - 26, m - 30, foot, m - 24, foot);
+      p.lineTo(m + 24, foot);
+      p.bezierCurveTo(m + 30, foot, m + r, foot - 26, m + r, top);
+      p.closePath();
+    },
+    { x: m - r, y: top, w: r * 2, h: foot - top },
+    enamel,
+    { line: 2.6, grain: 0.2, foot: 0.45 },
+  );
+  // The rim, and the tea inside it.
+  c.beginPath();
+  c.ellipse(m, top, r, 13, 0, 0, TAU);
+  c.fillStyle = css(mix(COIL.cream, [255, 255, 255], 0.4));
+  c.fill();
+  ink(c, 2.4);
+  c.beginPath();
+  c.ellipse(m, top + 2, r - 7, 8.5, 0, 0, TAU);
+  const tea = c.createLinearGradient(m - r, top, m + r, top + 8);
+  tea.addColorStop(0, css(mix(COIL.wood, COIL.night, 0.35)));
+  tea.addColorStop(0.7, css(COIL.woodLit));
+  tea.addColorStop(1, css(COIL.glassLit));
+  c.fillStyle = tea;
+  c.fill();
+  ink(c, 1.8);
+  // One blue line round it, and the dawn down its lit side.
+  c.beginPath();
+  c.ellipse(m, top + 22, r - 3, 11, 0, 0.12, Math.PI - 0.12);
+  c.lineWidth = pen(6);
+  c.strokeStyle = css(COIL.west, 0.8);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(m + r - 13, top + 20);
+  c.quadraticCurveTo(m + r - 15, foot - 36, m + 24, foot - 14);
+  c.lineCap = "round";
+  c.lineWidth = pen(6);
+  c.strokeStyle = css(COIL.glassLit, 0.7);
+  c.stroke();
+}
 
 /**
  * What holds Old Ampere's crown to the tram's roof: the plate under it
@@ -204,6 +283,8 @@ export const COILWORKS_THINGS_SET = {
   pictures: {
     "lightning-ball": piece(BALL.box, BALL.box, facingTwins(ball)),
     "sock-pair": piece(SOCKS.w, SOCKS.h, sockPair),
+    "dawn-tea": piece(CUP.w, CUP.h, dawnTea),
+    "sock-stuck": piece(230, 230, sockStuck),
     "crown-grip": piece(GRIP.w, GRIP.h, crownGrip),
   },
 } satisfies ScenerySet;

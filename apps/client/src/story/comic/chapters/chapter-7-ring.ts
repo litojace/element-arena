@@ -1,6 +1,6 @@
 /**
- * Chapter 7, panel 10 of docs/story/chapter-7.md on claude/story-design:
- * the top of the Conductor Ring, and the Keepers who hold on too hard.
+ * Chapter 7 before the Keepers: the top of the Conductor Ring, the two who
+ * hold on too hard, why neither can let go, and why this takes a tussle.
  */
 import type { Comic } from "../comic-types";
 
@@ -12,14 +12,77 @@ export const CHAPTER_7_RING: Comic = {
   title: "story.ch7.ring.title",
   pages: [
     {
-      // Panel 10 · wide · low angle: the two of them, whole at last.
+      // The last step.
+      id: "top",
+      panels: [
+        {
+          backdrop: "ring-storm-close",
+          width: 1,
+          ms: 3600,
+          cues: [
+            { at: 200, cue: "patter", volume: 0.6 },
+            { at: 900, cue: "thunder", volume: 0.4 },
+          ],
+          camera: {
+            from: { x: 2, y: -2, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.02 },
+            ms: 1200,
+          },
+          actors: [
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              tilt: -24,
+              noShadow: true,
+              spot: { x: 31, bottom: -3, height: 46 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 47, bottom: -9, height: 58 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              noShadow: true,
+              spot: { x: 76, bottom: -9, height: 56 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "voltkit",
+              line: "story.ch7.ring.soManyStairs",
+              left: 3,
+              right: 60,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "coilemur",
+              line: "story.ch7.ring.wereCarried",
+              left: 44,
+              right: 24,
+              top: 12,
+              at: 2000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Wide, low: the two of them, whole at last.
       id: "visitors",
       panels: [
         {
           backdrop: "ring-storm",
           width: 1,
           ms: 4800,
-          // "The ribbon's crackle, fraying; thunder from both sides."
           cues: [
             { at: 700, cue: "fray" },
             { at: 1500, cue: "thunder", volume: 0.5 },
@@ -59,8 +122,8 @@ export const CHAPTER_7_RING: Comic = {
             {
               who: "you",
               pose: "idle",
-              tag: true,
               facing: "up",
+              tag: true,
               spot: { x: 42, bottom: 13.5, height: 24 },
             },
             {
@@ -109,7 +172,90 @@ export const CHAPTER_7_RING: Comic = {
       ],
     },
     {
-      // Then close on the ribbon's middle: it is fraying, and they know.
+      // What each of them is afraid of.
+      id: "why-not-let-go",
+      panels: [
+        {
+          backdrop: "ring-storm-close",
+          width: 1,
+          ms: 7000,
+          cues: [
+            { at: 300, cue: "fray" },
+            { at: 2600, cue: "muffled", volume: 0.6 },
+            { at: 5000, cue: "grumble", volume: 0.4 },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.04 },
+            ms: 7000,
+          },
+          actors: [
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              mood: "normal",
+              noShadow: true,
+              spot: { x: 11, bottom: 5, height: 38 },
+            },
+            {
+              who: "ribbon",
+              pose: "idle",
+              mood: "focus",
+              light: 0.5,
+              noShadow: true,
+              spot: { x: 57, bottom: 14, height: 23, width: 46 },
+            },
+            {
+              who: "fizz",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+              noShadow: true,
+              tilt: -8,
+              spot: { x: 34, bottom: 7, height: 48 },
+            },
+            {
+              who: "crackle",
+              pose: "idle",
+              facing: "left",
+              mood: "hurt",
+              noShadow: true,
+              tilt: 8,
+              spot: { x: 80, bottom: 7, height: 48 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "coilemur",
+              line: "story.ch7.ring.soTired",
+              left: 2,
+              right: 68,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "fizz",
+              line: "story.ch7.ring.loseOurNote",
+              left: 34,
+              right: 34,
+              top: 8,
+              at: 2600,
+            },
+            {
+              who: "crackle",
+              line: "story.ch7.ring.youFirst",
+              left: 68,
+              right: 2,
+              top: 8,
+              at: 5000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Close on the ribbon's middle: it is fraying, and they know.
       id: "we-know",
       panels: [
         {
@@ -128,13 +274,12 @@ export const CHAPTER_7_RING: Comic = {
             ms: 1000,
           },
           actors: [
-            // Beside the twins, so nothing stands before the ribbon.
             {
               who: "coilemur",
               pose: "idle",
+              facing: "right",
               mood: "focus",
               noShadow: true,
-              facing: "right",
               spot: { x: 10.6, bottom: 5, height: 40 },
             },
             {
@@ -143,15 +288,13 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.5,
               noShadow: true,
-              // From under one bell to under the other, clear of their mouths: they
-              // hold still, arms sway.
               spot: { x: 57, bottom: 16.5, height: 27, width: 53 },
             },
             {
               who: "fizz",
               pose: "idle",
-              mood: "hurt",
               facing: "right",
+              mood: "hurt",
               noShadow: true,
               tilt: -8,
               spot: { x: 31, bottom: 8, height: 58 },
@@ -159,8 +302,8 @@ export const CHAPTER_7_RING: Comic = {
             {
               who: "crackle",
               pose: "idle",
-              mood: "hurt",
               facing: "left",
+              mood: "hurt",
               noShadow: true,
               tilt: 8,
               spot: { x: 83, bottom: 8, height: 58 },
@@ -182,6 +325,118 @@ export const CHAPTER_7_RING: Comic = {
               right: 26,
               top: 10,
               at: 2500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Who takes whom. And the two of them turn to look.
+      id: "tussle-first",
+      panels: [
+        {
+          backdrop: "ring-storm-close",
+          width: 0.66,
+          ms: 6600,
+          cues: [{ at: 300, cue: "grumble", volume: 0.4 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 6600,
+          },
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              noShadow: true,
+              spot: { x: 16, bottom: -9, height: 56 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 48, bottom: -9, height: 58 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              moods: [{ at: 5200, mood: "happy" }],
+              noShadow: true,
+              spot: { x: 64, bottom: -9, height: 52 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "coilemur",
+              line: "story.ch7.ring.weTussle",
+              left: 3,
+              right: 36,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "coilemur",
+              line: "story.ch7.ring.takeFizz",
+              left: 3,
+              right: 36,
+              top: 28,
+              at: 3000,
+            },
+            {
+              who: "voltkit",
+              line: "story.ch7.ring.illCount",
+              left: 66,
+              right: 2,
+              top: 8,
+              at: 4900,
+            },
+          ],
+        },
+        {
+          backdrop: "ring-storm-close",
+          width: 0.34,
+          ms: 2200,
+          cues: [
+            { at: 200, cue: "thunder", volume: 0.7 },
+            { at: 500, cue: "fray", volume: 0.7 },
+          ],
+          shake: { at: 250, strength: "light" },
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 2200,
+          },
+          actors: [
+            {
+              who: "ribbon",
+              pose: "idle",
+              mood: "focus",
+              light: 0.6,
+              noShadow: true,
+              spot: { x: 50, bottom: 38, height: 14, width: 40 },
+            },
+            {
+              who: "fizz",
+              pose: "idle",
+              facing: "down",
+              mood: "focus",
+              noShadow: true,
+              tilt: -8,
+              spot: { x: 25, bottom: 29, height: 42 },
+            },
+            {
+              who: "crackle",
+              pose: "idle",
+              facing: "down",
+              mood: "focus",
+              noShadow: true,
+              tilt: 8,
+              spot: { x: 75, bottom: 29, height: 42 },
             },
           ],
         },

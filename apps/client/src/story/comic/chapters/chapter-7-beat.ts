@@ -1,6 +1,6 @@
 /**
- * Chapter 7, panel 9 of docs/story/chapter-7.md on claude/story-design:
- * under the Ring, after two Captains fell at once, Coilemur sees it.
+ * Chapter 7 after stage 6: under the Ring, after two Captains, Coilemur sees
+ * what the Twins need. Then the plan, and the climb.
  */
 import type { Comic } from "../comic-types";
 
@@ -12,40 +12,41 @@ export const CHAPTER_7_BEAT: Comic = {
   title: "story.ch7.beat.title",
   pages: [
     {
-      // Panel 9 · medium · eye level · 4 s.
+      // Back to back, breathing hard.
       id: "a-beat",
       panels: [
         {
           backdrop: "ring-lower",
           width: 1,
-          ms: 4000,
+          ms: 5600,
           cues: [
             { at: 200, cue: "lever" },
             { at: 900, cue: "grumble", volume: 0.3 },
           ],
           camera: {
-            from: { x: 0, y: 1, zoom: 1.12 },
+            from: { x: 0, y: 1, zoom: 1.1 },
             to: { x: 0, y: 0, zoom: 1.03 },
             ms: 4000,
           },
           actors: [
             {
-              // Back to back, breathing hard.
               who: "you",
               pose: "idle",
-              tag: true,
               facing: "left",
-              spot: { x: 38, bottom: 14, height: 34 },
+              tag: true,
+              spot: { x: 36, bottom: 14, height: 34 },
             },
             {
               who: "voltkit",
               pose: "idle",
+              facing: "left",
               mood: "happy",
-              spot: { x: 68, bottom: 14, height: 30 },
+              spot: { x: 61, bottom: 14, height: 30 },
             },
             {
               who: "coilemur",
               pose: "idle",
+              facing: "left",
               mood: "focus",
               spot: { x: 53, bottom: 14, height: 34 },
             },
@@ -53,7 +54,7 @@ export const CHAPTER_7_BEAT: Comic = {
           bubbles: [
             {
               who: "coilemur",
-              line: "story.ch7.beat.orNotAtAll",
+              line: "story.ch7.beat.movedTogether",
               left: 18,
               right: 18,
               top: 7,
@@ -61,11 +62,163 @@ export const CHAPTER_7_BEAT: Comic = {
             },
             {
               who: "coilemur",
+              line: "story.ch7.beat.twinsNeed",
+              left: 18,
+              right: 18,
+              top: 24,
+              at: 2600,
+            },
+            {
+              who: "coilemur",
               line: "story.ch7.beat.notAWinner",
               left: 18,
               right: 18,
-              top: 26,
-              at: 2300,
+              top: 38,
+              at: 3900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Closer: Voltkit works it out loud.
+      id: "plan",
+      panels: [
+        {
+          backdrop: "ring-storm-close",
+          width: 1,
+          ms: 4800,
+          cues: [
+            { at: 300, cue: "thunder", volume: 0.3 },
+            { at: 700, cue: "grumble", volume: 0.3 },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.06 },
+            ms: 4800,
+          },
+          actors: [
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 36, bottom: -9, height: 53 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              moods: [{ at: 2900, mood: "happy" }],
+              noShadow: true,
+              spot: { x: 50, bottom: -9, height: 58 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 80, bottom: -9, height: 56 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "voltkit",
+              line: "story.ch7.beat.sameBeat",
+              left: 3,
+              right: 54,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "coilemur",
+              line: "story.ch7.beat.iHope",
+              left: 50,
+              right: 3,
+              top: 8,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The stair lights up, flight by flight, and what comes down it.
+      id: "the-climb",
+      panels: [
+        {
+          backdrop: "ring-climb",
+          width: 1,
+          ms: 6200,
+          cues: [
+            { at: 100, cue: "lever", volume: 0.7 },
+            { at: 2000, cue: "thunder", volume: 0.6 },
+            { at: 2300, cue: "muffled", volume: 0.6 },
+          ],
+          shake: { at: 2100, strength: "light" },
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 6200,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "down",
+              mood: "focus",
+              echo: true,
+              noShadow: true,
+              fall: { at: 2300, ms: 500 },
+              spot: { x: 46, bottom: 44, height: 17 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "down",
+              mood: "focus",
+              echo: true,
+              noShadow: true,
+              fall: { at: 2600, ms: 500 },
+              spot: { x: 55, bottom: 40, height: 19 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "up",
+              spot: { x: 51, bottom: 9, height: 27 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "up",
+              spot: { x: 59.5, bottom: 9, height: 24 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              tag: true,
+              spot: { x: 38, bottom: 14, height: 28 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "coilemur",
+              line: "story.ch7.beat.moreFall",
+              left: 3,
+              right: 54,
+              top: 8,
+              at: 3000,
+            },
+            {
+              who: "voltkit",
+              line: "story.ch7.beat.betweenShouts",
+              left: 54,
+              right: 3,
+              top: 8,
+              at: 4700,
             },
           ],
         },

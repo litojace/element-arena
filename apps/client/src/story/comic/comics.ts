@@ -14,9 +14,12 @@ import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
 import { CHAPTER_4_OPENING } from "./chapters/chapter-4-opening";
 import { CHAPTER_7_OPENING } from "./chapters/chapter-7-opening";
 import { CHAPTER_7_ROOF } from "./chapters/chapter-7-roof";
+import { CHAPTER_7_LAST_NOTE } from "./chapters/chapter-7-last-note";
 import { CHAPTER_7_LISTEN } from "./chapters/chapter-7-listen";
 import { CHAPTER_7_TRAM } from "./chapters/chapter-7-tram";
+import { CHAPTER_7_MARKS } from "./chapters/chapter-7-marks";
 import { CHAPTER_7_BAND } from "./chapters/chapter-7-band";
+import { CHAPTER_7_BAND_AFTER } from "./chapters/chapter-7-band-after";
 import { CHAPTER_7_YARD } from "./chapters/chapter-7-yard";
 import { CHAPTER_7_BEAT } from "./chapters/chapter-7-beat";
 import { CHAPTER_7_RING } from "./chapters/chapter-7-ring";
@@ -38,11 +41,14 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_7_ROOF,
   CHAPTER_7_LISTEN,
   CHAPTER_7_TRAM,
+  CHAPTER_7_MARKS,
   CHAPTER_7_BAND,
+  CHAPTER_7_BAND_AFTER,
   CHAPTER_7_YARD,
   CHAPTER_7_BEAT,
   CHAPTER_7_RING,
   CHAPTER_7_ANSWER,
+  CHAPTER_7_LAST_NOTE,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

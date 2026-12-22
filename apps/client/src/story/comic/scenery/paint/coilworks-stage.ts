@@ -108,27 +108,7 @@ export function bandStage(
   hazardBand(c, x - w * 0.54, y - lip, w * 1.08, lip);
   decks(c, x - w * 0.4, y - deep * 0.62, w * 0.15, lit);
   const pitch = (w * 0.8) / CHAIRS.length;
-  const at = (i: number) => x - w * 0.27 + (i + 0.2) * pitch * 0.98;
-  const cy = y - deep * 0.55;
-  stormShade(
-    c,
-    (s) => CHAIRS.forEach((_, i) => underfoot(s, at(i), cy, pitch * 0.66)),
-    w * 0.008,
-  );
-  CHAIRS.forEach((held, i) => {
-    if (!held && lit)
-      bloom(
-        c,
-        at(i),
-        cy - pitch * 0.5,
-        pitch * 0.8,
-        pitch * 1.1,
-        COIL.glassCore,
-        0.34,
-      );
-    chair(c, at(i), cy, pitch * 0.78, !held);
-    if (held) INSTRUMENTS[held](c, at(i), cy - pitch * 0.36, pitch * 0.78);
-  });
+  chairRow(c, x - w * 0.27, y - deep * 0.55, pitch, lit);
   // The lamps on the truss, last.
   for (let k = 0; k < 6; k++) {
     const lx = x - w * 0.42 + (k / 5) * w * 0.84,
@@ -146,7 +126,37 @@ export function bandStage(
   }
 }
 
-function truss(c: Ctx, x: number, y: number, h: number, w: number) {
+/** The eight chairs and what waits on them, from `x` on, their feet at `y`. */
+export function chairRow(
+  c: Ctx,
+  x: number,
+  y: number,
+  pitch: number,
+  lit: boolean,
+) {
+  const at = (i: number) => x + (i + 0.2) * pitch * 0.98;
+  stormShade(
+    c,
+    (s) => CHAIRS.forEach((_, i) => underfoot(s, at(i), y, pitch * 0.66)),
+    pitch * 0.08,
+  );
+  CHAIRS.forEach((held, i) => {
+    if (!held && lit)
+      bloom(
+        c,
+        at(i),
+        y - pitch * 0.5,
+        pitch * 0.8,
+        pitch * 1.1,
+        COIL.glassCore,
+        0.34,
+      );
+    chair(c, at(i), y, pitch * 0.78, !held);
+    if (held) INSTRUMENTS[held](c, at(i), y - pitch * 0.36, pitch * 0.78);
+  });
+}
+
+export function truss(c: Ctx, x: number, y: number, h: number, w: number) {
   for (const d of [-1, 1])
     slab(c, x + d * w * 0.5 - w * 0.14, y - h, w * 0.28, h, COIL.steelLit, {
       line: 1.7,
@@ -164,7 +174,7 @@ function truss(c: Ctx, x: number, y: number, h: number, w: number) {
 }
 
 /** The screen's bars: a sound, seen. No words on it. */
-function equalizer(c: Ctx, x: number, y: number, w: number, h: number) {
+export function equalizer(c: Ctx, x: number, y: number, w: number, h: number) {
   const n = 26;
   for (let k = 0; k < n; k++) {
     const t = k / (n - 1);

@@ -1,12 +1,13 @@
 /**
- * Chapter 7's opening, before its first stage: panels 1 to 3a of
- * docs/story/chapter-7.md on claude/story-design. A town split in two by an
- * argument, and two friends who can't let go of each other.
+ * Chapter 7's opening, before its first stage: a town split in two by an
+ * argument, who asks you to settle it, and two friends who can't let go of
+ * each other.
  *
- * (Its "Previously", chapter 6's last panel, comes with that chapter's
- * comics: previously.ts, story.ch7.previously.)
+ * (Its two "Previously" pages show chapter 6's last picture and come with that
+ * chapter's comics: previously.ts, story.ch7.previously.)
  */
 import type { Comic } from "../comic-types";
+import { overTheTown } from "./chapter-7-twins";
 
 export const CHAPTER_7_OPENING: Comic = {
   id: "ch7.opening",
@@ -16,15 +17,13 @@ export const CHAPTER_7_OPENING: Comic = {
   title: "story.ch7.title",
   pages: [
     {
-      // Panel 1 · establishing · over the town · 5 s: the west lit, then a
-      // surge along the storm line, and the east.
+      // From above: the power is in the west; a surge, and it is in the east.
       id: "town",
       panels: [
         {
           backdrop: "coilworks-wide-swap",
           width: 1,
           ms: 5000,
-          // "A hum of current; thunder that argues with itself."
           cues: [
             { at: 100, cue: "current", volume: 0.7 },
             { at: 2000, cue: "powerDown", volume: 0.5 },
@@ -36,95 +35,264 @@ export const CHAPTER_7_OPENING: Comic = {
             to: { x: -4, y: 9, zoom: 1.22 },
             ms: 5000,
           },
-          actors: [
-            {
-              who: "ribbon",
-              pose: "idle",
-              layer: "mid",
-              noShadow: true,
-              spot: { x: 59, bottom: 78.5, height: 2 },
-            },
-            {
-              who: "fizz",
-              pose: "idle",
-              mood: "hurt",
-              layer: "mid",
-              noShadow: true,
-              tilt: -14,
-              spot: { x: 55.6, bottom: 74, height: 11.5 },
-            },
-            {
-              who: "crackle",
-              pose: "idle",
-              mood: "hurt",
-              layer: "mid",
-              noShadow: true,
-              tilt: 14,
-              spot: { x: 62.4, bottom: 74, height: 11.5 },
-            },
-          ],
+          actors: [...overTheTown("hurt")],
           caption: "story.ch7.opening.place",
           captionAt: 1000,
         },
       ],
     },
     {
-      // Panel 2 · medium · eye level · 4 s: the laundry by the storm line.
+      // Again, and this time the page says why.
+      id: "change-sides",
+      panels: [
+        {
+          backdrop: "coilworks-wide-swap",
+          width: 1,
+          ms: 3800,
+          cues: [
+            { at: 1500, cue: "thunder", volume: 0.8 },
+            { at: 2000, cue: "powerDown", volume: 0.5 },
+            { at: 2300, cue: "grumble" },
+          ],
+          shake: { at: 1600, strength: "light" },
+          camera: {
+            from: { x: -4, y: 9, zoom: 1.22 },
+            to: { x: -6, y: 13, zoom: 1.4 },
+            ms: 3800,
+          },
+          actors: [...overTheTown("hurt")],
+          caption: "story.ch7.opening.changeSides",
+          captionAt: 600,
+        },
+      ],
+    },
+    {
+      // Down on the street: somebody has been waiting for you.
+      id: "rinse-hello",
+      panels: [
+        {
+          backdrop: "coilworks-street",
+          width: 1,
+          ms: 5400,
+          cues: [
+            { at: 500, cue: "static", volume: 0.6 },
+            { at: 700, cue: "grumble", volume: 0.4 },
+          ],
+          camera: {
+            from: { x: -1, y: 0, zoom: 1.04 },
+            to: { x: 1.5, y: 0, zoom: 1.08 },
+            ms: 5400,
+          },
+          props: [
+            {
+              picture: "sock-stuck",
+              spot: { x: 55.5, bottom: 29, height: 12 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              walkIn: { from: -20, ms: 900 },
+              spot: { x: 32, bottom: 14, height: 34 },
+            },
+            {
+              who: "rinse",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              spot: { x: 61, bottom: 14, height: 34 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "rinse",
+              line: "story.ch7.opening.thankGoodness",
+              left: 28,
+              right: 3,
+              top: 7,
+              at: 1000,
+            },
+            {
+              who: "rinse",
+              line: "story.ch7.opening.mindTheSocks",
+              left: 28,
+              right: 3,
+              top: 26,
+              at: 3300,
+            },
+          ],
+        },
+      ],
+      replies: [
+        { id: "onYourNose", line: "story.ch7.opening.onYourNose" },
+        { id: "theSky", line: "story.ch7.opening.theSky" },
+      ],
+    },
+    {
+      // About the sock.
+      id: "on-everything",
+      panels: [
+        {
+          backdrop: "coilworks-street-close",
+          width: 1,
+          ms: 2200,
+          cues: [{ at: 200, cue: "static", volume: 0.5 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.06 },
+            ms: 2200,
+          },
+          props: [
+            {
+              picture: "sock-stuck",
+              spot: { x: 44, bottom: 17, height: 21 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "rinse",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 54, bottom: -9, height: 60 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "rinse",
+              line: "story.ch7.opening.onEverything",
+              left: 20,
+              right: 10,
+              top: 8,
+              at: 400,
+            },
+          ],
+        },
+      ],
+      after: "onYourNose",
+    },
+    {
+      // About the sky.
       id: "laundry",
       panels: [
         {
           backdrop: "coilworks-street",
           width: 1,
-          ms: 4000,
+          ms: 7600,
           cues: [
-            { at: 500, cue: "static" },
+            { at: 300, cue: "thunder", volume: 0.4 },
             { at: 700, cue: "grumble", volume: 0.5 },
           ],
           camera: {
-            from: { x: -1, y: 0, zoom: 1.04 },
-            to: { x: 1.5, y: 0, zoom: 1.08 },
-            ms: 4000,
+            from: { x: 1.5, y: 0, zoom: 1.08 },
+            to: { x: 1.5, y: 1, zoom: 1.1 },
+            ms: 7600,
           },
+          props: [
+            {
+              picture: "sock-stuck",
+              spot: { x: 55.5, bottom: 29, height: 12 },
+              front: true,
+            },
+          ],
           actors: [
             {
               who: "you",
               pose: "idle",
+              facing: "right",
               tag: true,
               spot: { x: 34, bottom: 14, height: 34 },
             },
             {
               who: "rinse",
               pose: "idle",
+              facing: "left",
               beats: [{ at: 2600, pose: "jump" }],
-              spot: { x: 60, bottom: 14, height: 30 },
-            },
-          ],
-          sounds: [
-            {
-              text: "tk!",
-              x: 72,
-              bottom: 57,
-              tilt: 6,
-              size: "soft",
-              at: 500,
-              until: 2200,
+              spot: { x: 61, bottom: 14, height: 34 },
             },
           ],
           bubbles: [
             {
               who: "rinse",
               line: "story.ch7.opening.notWeather",
-              left: 30,
-              right: 4,
+              left: 28,
+              right: 3,
               top: 7,
-              at: 1000,
+              at: 800,
+            },
+            {
+              who: "rinse",
+              line: "story.ch7.opening.oneEndEach",
+              left: 28,
+              right: 3,
+              top: 20,
+              at: 2800,
             },
             {
               who: "rinse",
               line: "story.ch7.opening.arguing",
-              left: 30,
-              right: 4,
-              top: 26,
+              left: 28,
+              right: 3,
+              top: 33,
+              at: 5400,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What you are here to do, and the way there.
+      id: "way-up",
+      panels: [
+        {
+          backdrop: "coilworks-street-close",
+          width: 1,
+          ms: 5600,
+          cues: [{ at: 300, cue: "grumble", volume: 0.4 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.06 },
+            ms: 5600,
+          },
+          actors: [
+            {
+              who: "rinse",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              moods: [{ at: 4400, mood: "happy" }],
+              noShadow: true,
+              spot: { x: 32, bottom: -9, height: 58 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 72, bottom: -9, height: 54 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "rinse",
+              line: "story.ch7.opening.settleThem",
+              left: 3,
+              right: 38,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "rinse",
+              line: "story.ch7.opening.acrossTheRoof",
+              left: 3,
+              right: 38,
+              top: 28,
               at: 2600,
             },
           ],
@@ -132,14 +300,13 @@ export const CHAPTER_7_OPENING: Comic = {
       ],
     },
     {
-      // Panel 3 · wide: Voltkit streaks over the roof, into Coilemur's tail.
+      // Too fast to see who is there.
       id: "thwack",
       panels: [
         {
           backdrop: "neon-roof",
           width: 1,
           ms: 3400,
-          // "A whoosh; a magnetic clang; then a buzz."
           cues: [
             { at: 150, cue: "whoosh" },
             { at: 950, cue: "clang" },
@@ -155,6 +322,7 @@ export const CHAPTER_7_OPENING: Comic = {
             {
               who: "you",
               pose: "idle",
+              facing: "right",
               tag: true,
               spot: { x: 26, bottom: 13, height: 34 },
             },
@@ -171,8 +339,8 @@ export const CHAPTER_7_OPENING: Comic = {
               facing: "left",
               mood: "happy",
               moods: [{ at: 950, mood: "dizzy" }],
-              spot: { x: 62.5, bottom: 14, height: 31 },
               walkIn: { from: 46, ms: 950, how: "run" },
+              spot: { x: 62.5, bottom: 14, height: 31 },
             },
           ],
           sounds: [
@@ -199,28 +367,28 @@ export const CHAPTER_7_OPENING: Comic = {
       ],
     },
     {
-      // Then close: Coilemur, deadpan, and what is stuck to its tail.
+      // Close on the two of them.
       id: "stuck",
       panels: [
         {
           backdrop: "neon-roof-close",
           width: 1,
-          ms: 4600,
+          ms: 5800,
           cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.1 },
-            ms: 4600,
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 5800,
           },
           actors: [
             {
               who: "voltkit",
               pose: "idle",
               mood: "dizzy",
-              moods: [{ at: 2400, mood: "normal" }],
+              moods: [{ at: 2600, mood: "normal" }],
               tilt: 168,
               noShadow: true,
-              spot: { x: 53.5, bottom: 16, height: 36 },
+              spot: { x: 56, bottom: 16, height: 36 },
             },
             {
               who: "coilemur",
@@ -228,32 +396,32 @@ export const CHAPTER_7_OPENING: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: true,
-              spot: { x: 40, bottom: 4, height: 60 },
+              spot: { x: 42.5, bottom: 4, height: 60 },
             },
           ],
           bubbles: [
             {
+              who: "voltkit",
+              line: "story.ch7.opening.letGoBestie",
+              left: 58,
+              right: 3,
+              top: 6,
+              at: 400,
+            },
+            {
               who: "coilemur",
               line: "quips.coilemur.stuckTogether",
               left: 3,
-              right: 52,
+              right: 56,
               top: 8,
-              at: 500,
+              at: 1800,
             },
             {
               who: "voltkit",
               line: "story.ch7.opening.stuck",
-              left: 54,
+              left: 58,
               right: 3,
-              top: 8,
-              at: 2300,
-            },
-            {
-              who: "voltkit",
-              line: "story.ch7.opening.tussleMe",
-              left: 54,
-              right: 3,
-              top: 30,
+              top: 28,
               at: 3900,
             },
           ],
@@ -261,7 +429,65 @@ export const CHAPTER_7_OPENING: Comic = {
       ],
     },
     {
-      // Panel 3a · your reply · over your shoulder.
+      // It has seen you.
+      id: "who-leads",
+      panels: [
+        {
+          backdrop: "neon-roof",
+          width: 1,
+          ms: 5600,
+          cues: [{ at: 200, cue: "buzz", volume: 0.3 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 5600,
+          },
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 26, bottom: 14, height: 34 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 56, bottom: 14, height: 36 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              moods: [{ at: 3000, mood: "happy" }],
+              spot: { x: 64, bottom: 14, height: 31 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "voltkit",
+              line: "story.ch7.opening.offToSettle",
+              left: 38,
+              right: 3,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "voltkit",
+              line: "story.ch7.opening.tussleMe",
+              left: 38,
+              right: 3,
+              top: 27,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Your turn to say something.
       id: "reply",
       panels: [
         {
@@ -302,6 +528,7 @@ export const CHAPTER_7_OPENING: Comic = {
       ],
     },
     {
+      // Coilemur answers for both.
       id: "clingy",
       panels: [
         {

@@ -33,7 +33,7 @@ const WALL_FOOT = H * 0.62;
 const STAGE = { x: 1800, y: H * (ROAD_TOP + 0.02), w: 1500 } as const;
 
 /** The shed's back wall: ribbed plate, high windows on the storm. */
-function wall(c: Ctx) {
+export function shedWall(c: Ctx) {
   slab(c, -10, -10, W + 20, WALL_FOOT + 10, mix(COIL.slate, COIL.night, 0.42), {
     line: 0,
     grain: 0.7,
@@ -133,7 +133,7 @@ function machines(c: Ctx) {
 }
 
 function floor(c: Ctx) {
-  wall(c);
+  shedWall(c);
   deck(c);
   machines(c);
   stormShade(c, (s) => footprint(s, STAGE.x, STAGE.y + 26, STAGE.w * 1.06, 60));

@@ -1,6 +1,7 @@
 /**
- * Chapter 7, panel 7 of docs/story/chapter-7.md on claude/story-design: the
- * tram brings two old friends, and something in its rail stops humming.
+ * Chapter 7 after stage 4: the tram gets its power back, with its driver
+ * still stuck to it. It brings two old friends, something in its rail stops
+ * humming, and one of them asks what you know.
  */
 import type { Comic } from "../comic-types";
 
@@ -12,15 +13,154 @@ export const CHAPTER_7_TRAM: Comic = {
   title: "story.ch7.tram.title",
   pages: [
     {
-      // Panel 7 · medium · slightly low · 8 s: an empty rail that hums, then
-      // the tram.
+      // Its pole snaps onto the wire; its lamps come up under Old Ampere, who
+      // is held to the roof by the crown.
+      id: "back-on-the-wire",
+      panels: [
+        {
+          backdrop: "coilworks-tram-roof",
+          width: 1,
+          ms: 3600,
+          cues: [
+            { at: 200, cue: "static", volume: 0.7 },
+            { at: 1150, cue: "buzz" },
+            { at: 1400, cue: "current", volume: 0.6 },
+            { at: 1900, cue: "tramBell", volume: 0.7 },
+          ],
+          shake: { at: 1200, strength: "light" },
+          props: [
+            {
+              picture: "crown-grip",
+              spot: { x: 66.6, bottom: 11.5, height: 13 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 9, bottom: 14, height: 34 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              moods: [{ at: 1300, mood: "happy" }],
+              spot: { x: 20, bottom: 14, height: 30 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 28.5, bottom: 14, height: 34 },
+            },
+            {
+              who: "ampere",
+              pose: "idle",
+              facing: "left",
+              tilt: 180,
+              noShadow: true,
+              spot: { x: 62, bottom: 17, height: 26 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "ampere",
+              line: "story.ch7.tram.allAboard",
+              left: 40,
+              right: 12,
+              top: 10,
+              at: 1800,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Closer, on the two who can't be hurried.
+      id: "never-late",
+      panels: [
+        {
+          backdrop: "coilworks-tram-roof",
+          width: 1,
+          ms: 4200,
+          cues: [
+            { at: 100, cue: "current", volume: 0.5 },
+            { at: 2000, cue: "buzz", volume: 0.3 },
+          ],
+          camera: {
+            from: { x: 2, y: 0, zoom: 1.04 },
+            to: { x: 4, y: 0, zoom: 1.09 },
+            ms: 4200,
+          },
+          props: [
+            {
+              picture: "crown-grip",
+              spot: { x: 66.6, bottom: 11.5, height: 13 },
+              front: true,
+            },
+          ],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 9, bottom: 14, height: 34 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 20, bottom: 14, height: 30 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 28.5, bottom: 14, height: 34 },
+            },
+            {
+              who: "ampere",
+              pose: "idle",
+              facing: "left",
+              tilt: 180,
+              noShadow: true,
+              spot: { x: 62, bottom: 17, height: 26 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "voltkit",
+              line: "story.ch7.tram.weeksLate",
+              left: 3,
+              right: 60,
+              top: 10,
+              at: 500,
+            },
+            {
+              who: "ampere",
+              line: "story.ch7.tram.neverLate",
+              left: 44,
+              right: 3,
+              top: 10,
+              at: 2000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // An empty rail that hums, then the tram.
       id: "arrives",
       panels: [
         {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5000,
-          // "A tiny hum in the metal; a tram bell."
           cues: [
             { at: 300, cue: "mm" },
             { at: 1200, cue: "tramBell" },
@@ -43,8 +183,8 @@ export const CHAPTER_7_TRAM: Comic = {
             {
               who: "you",
               pose: "idle",
-              tag: true,
               facing: "right",
+              tag: true,
               spot: { x: 24, bottom: 14, height: 34 },
             },
             {
@@ -52,15 +192,15 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              spot: { x: 52, bottom: 14, height: 34 },
               rise: { at: 2200, ms: 300 },
+              spot: { x: 52, bottom: 14, height: 34 },
             },
             {
               who: "tidefin",
               pose: "idle",
               facing: "left",
-              spot: { x: 72, bottom: 15, height: 34 },
               rise: { at: 2500, ms: 300 },
+              spot: { x: 72, bottom: 15, height: 34 },
             },
           ],
           sounds: [
@@ -94,11 +234,11 @@ export const CHAPTER_7_TRAM: Comic = {
             },
             {
               who: "tidefin",
-              line: "story.ch7.tram.hadntLeft",
-              left: 60,
+              line: "story.ch7.tram.aSnail",
+              left: 57,
               right: 3,
               top: 8,
-              at: 4200,
+              at: 4100,
             },
           ],
         },
@@ -111,12 +251,12 @@ export const CHAPTER_7_TRAM: Comic = {
         {
           backdrop: "coilworks-stop",
           width: 1,
-          ms: 3000,
+          ms: 3600,
           cues: [{ at: 300, cue: "mm", cutAfter: 350 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.12 },
-            ms: 3000,
+            ms: 3600,
           },
           props: [
             {
@@ -165,6 +305,125 @@ export const CHAPTER_7_TRAM: Comic = {
               right: 24,
               top: 8,
               at: 650,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The rail by itself: a drop falls, and nothing hums. No words.
+      id: "rail",
+      panels: [
+        {
+          backdrop: "coilworks-rail-close",
+          width: 1,
+          ms: 2600,
+          cues: [{ at: 100, cue: "rain", volume: 0.35 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.07 },
+            ms: 2600,
+          },
+          actors: [],
+        },
+      ],
+    },
+    {
+      // Over your shoulder, and the question you have an answer to.
+      id: "secret",
+      panels: [
+        {
+          backdrop: "coilworks-stop",
+          width: 1,
+          ms: 1800,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.06 },
+            to: { x: 0, y: 0, zoom: 1.1 },
+            ms: 1800,
+          },
+          props: [
+            {
+              picture: "coilworks-tram",
+              spot: { x: 82, bottom: 22, height: 52 },
+            },
+          ],
+          actors: [
+            {
+              who: "tidefin",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              tilt: -7,
+              spot: { x: 60, bottom: 20, height: 36 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              tag: true,
+              spot: { x: 30, bottom: 15, height: 46 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "tidefin",
+              line: "story.ch7.tram.nobodyKnows",
+              left: 36,
+              right: 3,
+              top: 8,
+              at: 400,
+            },
+          ],
+        },
+      ],
+      replies: [
+        { id: "twinsFirst", line: "story.ch7.tram.twinsFirst" },
+        { id: "lookATram", line: "story.ch7.tram.lookATram" },
+      ],
+    },
+    {
+      // It lets you off.
+      id: "being-weird",
+      panels: [
+        {
+          backdrop: "coilworks-stop",
+          width: 1,
+          ms: 2400,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: -6, y: 1, zoom: 1.24 },
+            ms: 1200,
+          },
+          props: [
+            {
+              picture: "coilworks-tram",
+              spot: { x: 82, bottom: 22, height: 52 },
+            },
+          ],
+          actors: [
+            {
+              who: "tidefin",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              moods: [{ at: 1300, mood: "happy" }],
+              spot: { x: 60, bottom: 20, height: 36 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              spot: { x: 30, bottom: 15, height: 46 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "tidefin",
+              line: "story.ch7.tram.beingWeird",
+              left: 36,
+              right: 3,
+              top: 8,
+              at: 400,
             },
           ],
         },

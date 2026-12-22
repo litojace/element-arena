@@ -1,8 +1,10 @@
 /**
- * Chapter 7, panels 5 and 6 of docs/story/chapter-7.md on
- * claude/story-design: the tug-of-war in the sky, and the one who listens.
+ * Chapter 7 after stage 2: the town goes dark, the Twins are at it in the sky,
+ * and the one who listens says what is wrong with their note, and what is
+ * missing after it. Then a way to the Ring.
  */
 import type { Comic } from "../comic-types";
+import { overTheTown } from "./chapter-7-twins";
 
 export const CHAPTER_7_LISTEN: Comic = {
   id: "ch7.listen",
@@ -12,13 +14,13 @@ export const CHAPTER_7_LISTEN: Comic = {
   title: "story.ch7.listen.title",
   pages: [
     {
-      // Panel 5 · the whole town's lights go out at once.
+      // The whole town's lights go out at once.
       id: "out",
       panels: [
         {
           backdrop: "coilworks-wide-out",
           width: 1,
-          ms: 2200,
+          ms: 3400,
           cues: [{ at: 450, cue: "powerDown" }],
           shake: { at: 500, strength: "light" },
           camera: {
@@ -27,43 +29,20 @@ export const CHAPTER_7_LISTEN: Comic = {
             at: 900,
             ms: 1300,
           },
-          actors: [
-            {
-              who: "ribbon",
-              pose: "idle",
-              layer: "mid",
-              noShadow: true,
-              spot: { x: 59, bottom: 78.5, height: 2 },
-            },
-            {
-              who: "fizz",
-              pose: "idle",
-              mood: "hurt",
-              layer: "mid",
-              noShadow: true,
-              tilt: -14,
-              spot: { x: 55.6, bottom: 74, height: 11.5 },
-            },
-            {
-              who: "crackle",
-              pose: "idle",
-              mood: "hurt",
-              layer: "mid",
-              noShadow: true,
-              tilt: 14,
-              spot: { x: 62.4, bottom: 74, height: 11.5 },
-            },
-          ],
+          actors: [...overTheTown("hurt")],
           sounds: [
             {
               text: "BZZRT",
               x: 30,
-              bottom: 34,
+              bottom: 40,
               tilt: -6,
               size: "loud",
               at: 500,
+              until: 1800,
             },
           ],
+          caption: "story.ch7.listen.wentDark",
+          captionAt: 1500,
         },
       ],
     },
@@ -136,7 +115,7 @@ export const CHAPTER_7_LISTEN: Comic = {
         {
           backdrop: "coilworks-street-close",
           width: 1,
-          ms: 4400,
+          ms: 6200,
           camera: {
             from: { x: 0, y: 4, zoom: 1.12 },
             to: { x: 0, y: 0, zoom: 1.04 },
@@ -148,47 +127,128 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               facing: "left",
               noShadow: true,
-              spot: { x: 52, bottom: 4, height: 52 },
+              spot: { x: 55, bottom: -9, height: 52 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "left",
               mood: "focus",
+              moods: [{ at: 4600, mood: "normal" }],
               noShadow: true,
-              spot: { x: 37, bottom: 4, height: 58 },
+              spot: { x: 41, bottom: -9, height: 58 },
             },
           ],
           bubbles: [
             {
               who: "coilemur",
               line: "story.ch7.listen.holdingOn",
-              left: 4,
-              right: 44,
+              left: 3,
+              right: 46,
               top: 8,
               at: 600,
             },
             {
               who: "voltkit",
               line: "story.ch7.listen.whoDoesThat",
-              left: 58,
+              left: 60,
               right: 3,
-              top: 16,
+              top: 8,
               at: 2700,
+            },
+            {
+              who: "coilemur",
+              line: "story.ch7.listen.noIdea",
+              left: 3,
+              right: 70,
+              top: 38,
+              at: 4800,
             },
           ],
         },
       ],
     },
     {
-      // Panel 6 · Auralynx on its transformer, listening.
+      // Somebody dry, in the rain, on a transformer.
+      id: "on-the-transformer",
+      panels: [
+        {
+          backdrop: "switchyard",
+          width: 0.42,
+          ms: 2600,
+          cues: [
+            { at: 100, cue: "current", volume: 0.6 },
+            { at: 200, cue: "rain", volume: 0.4 },
+          ],
+          actors: [
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 67, bottom: -8, height: 58 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              noShadow: true,
+              spot: { x: 35, bottom: -8, height: 64 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "voltkit",
+              line: "story.ch7.listen.whyThere",
+              left: 6,
+              right: 6,
+              top: 8,
+              at: 500,
+            },
+          ],
+        },
+        {
+          backdrop: "switchyard",
+          width: 0.58,
+          ms: 3000,
+          cues: [{ at: 200, cue: "current", volume: 0.5 }],
+          camera: {
+            from: { x: 26, y: 16, zoom: 1.2 },
+            to: { x: 27, y: 16, zoom: 1.24 },
+            ms: 3000,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              mood: "happy",
+              layer: "mid",
+              noShadow: true,
+              spot: { x: 37.8, bottom: 57, height: 19 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "auralynx",
+              line: "story.ch7.listen.bestSeat",
+              left: 8,
+              right: 8,
+              top: 6,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What it hears.
       id: "tufts",
       panels: [
         {
           backdrop: "switchyard",
           width: 1,
           ms: 2600,
-          // "A transformer's hum, and over it the twins' thunder."
           cues: [
             { at: 100, cue: "current" },
             { at: 1100, cue: "thunder", volume: 0.3 },
@@ -210,8 +270,8 @@ export const CHAPTER_7_LISTEN: Comic = {
             {
               who: "you",
               pose: "idle",
-              tag: true,
               facing: "left",
+              tag: true,
               spot: { x: 54, bottom: 28, height: 28 },
             },
             {
@@ -241,22 +301,22 @@ export const CHAPTER_7_LISTEN: Comic = {
       ],
     },
     {
-      // Closer: one tuft turns to the Ring, then the other.
+      // Closer: one clap, then the other.
       id: "last-of-seven",
       panels: [
         {
           backdrop: "ring-storm-close",
           width: 1,
-          ms: 4200,
+          ms: 5600,
           cues: [
             { at: 100, cue: "current", volume: 0.5 },
-            { at: 900, cue: "thunder", volume: 0.3 },
-            { at: 1150, cue: "grumble", volume: 0.4 },
+            { at: 1200, cue: "thunder", volume: 0.4 },
+            { at: 1900, cue: "grumble", volume: 0.5 },
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 4200,
+            to: { x: 0, y: 0, zoom: 1.07 },
+            ms: 5600,
           },
           actors: [
             {
@@ -264,25 +324,291 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 34, bottom: -8, height: 60 },
+              spot: { x: 36, bottom: -9, height: 58 },
             },
           ],
           bubbles: [
             {
               who: "auralynx",
-              line: "story.ch7.listen.lastOfSeven",
+              line: "story.ch7.listen.twoClaps",
               left: 12,
               right: 4,
-              top: 14,
-              at: 400,
+              top: 8,
+              at: 500,
             },
             {
               who: "auralynx",
-              line: "story.ch7.listen.lastWord",
+              line: "story.ch7.listen.lastOfSeven",
               left: 12,
               right: 4,
-              top: 40,
-              at: 2300,
+              top: 28,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Counted on its claws. Nobody has an answer (the finale does).
+      id: "two-short",
+      panels: [
+        {
+          backdrop: "ring-storm-close",
+          width: 1,
+          ms: 3800,
+          cues: [{ at: 100, cue: "current", volume: 0.4 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: -2, y: 0, zoom: 1.05 },
+            ms: 3800,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "right",
+              mood: "normal",
+              noShadow: true,
+              spot: { x: 30, bottom: -9, height: 56 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "down",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 66, bottom: -9, height: 52 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "voltkit",
+              line: "story.ch7.listen.twoShort",
+              left: 36,
+              right: 4,
+              top: 8,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // The question the whole story asks.
+      id: "missing-word",
+      panels: [
+        {
+          backdrop: "ring-storm-close",
+          width: 0.62,
+          ms: 4600,
+          cues: [
+            { at: 100, cue: "current", volume: 0.4 },
+            { at: 600, cue: "grumble", volume: 0.3 },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 4600,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 28, bottom: -9, height: 54 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 72, bottom: -9, height: 52 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "auralynx",
+              line: "story.ch7.listen.lastWord",
+              left: 3,
+              right: 42,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "voltkit",
+              line: "story.ch7.listen.whatWord",
+              left: 64,
+              right: 3,
+              top: 8,
+              at: 3000,
+            },
+          ],
+        },
+        {
+          backdrop: "ring-storm-close",
+          width: 0.38,
+          ms: 2600,
+          cues: [{ at: 100, cue: "current", volume: 0.3 }],
+          camera: {
+            from: { x: 6, y: 0, zoom: 1.1 },
+            to: { x: 6, y: 0, zoom: 1.14 },
+            ms: 2600,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "down",
+              mood: "normal",
+              noShadow: true,
+              spot: { x: 50, bottom: -9, height: 60 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "auralynx",
+              line: "story.ch7.listen.hopedYouKnew",
+              left: 6,
+              right: 6,
+              top: 10,
+              at: 700,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Down among the rails: the way on.
+      id: "to-the-tram",
+      panels: [
+        {
+          backdrop: "switchyard",
+          width: 1,
+          ms: 5200,
+          cues: [
+            { at: 200, cue: "rain", volume: 0.5 },
+            { at: 1400, cue: "thunder", volume: 0.3 },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.05 },
+            ms: 5200,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 18, bottom: 14, height: 34 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 37, bottom: 14, height: 34 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 66, bottom: 14, height: 35 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 74, bottom: 14, height: 30 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "auralynx",
+              line: "story.ch7.listen.ifItRuns",
+              left: 3,
+              right: 54,
+              top: 8,
+              at: 500,
+            },
+            {
+              who: "coilemur",
+              line: "story.ch7.listen.offTheWire",
+              left: 50,
+              right: 2,
+              top: 8,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // And who sits on the depot roof (stage 4's Echoes).
+      id: "one-is-mine",
+      panels: [
+        {
+          backdrop: "switchyard",
+          width: 0.42,
+          ms: 2800,
+          cues: [{ at: 100, cue: "current", volume: 0.4 }],
+          camera: {
+            from: { x: 20, y: 0, zoom: 1.2 },
+            to: { x: 20, y: 0, zoom: 1.24 },
+            ms: 2800,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 50, bottom: -8, height: 58 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "auralynx",
+              line: "story.ch7.listen.oneIsMine",
+              left: 6,
+              right: 6,
+              top: 8,
+              at: 500,
+            },
+          ],
+        },
+        {
+          backdrop: "neon-roof",
+          width: 0.58,
+          ms: 2800,
+          cues: [
+            { at: 200, cue: "rain", volume: 0.4 },
+            { at: 700, cue: "static", volume: 0.4 },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.04 },
+            to: { x: 0, y: 0, zoom: 1.09 },
+            ms: 2800,
+          },
+          actors: [
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              echo: true,
+              spot: { x: 38, bottom: 15, height: 38 },
+            },
+            {
+              who: "tidefin",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              echo: true,
+              spot: { x: 66, bottom: 15, height: 38 },
             },
           ],
         },

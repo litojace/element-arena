@@ -1,7 +1,7 @@
 /**
- * Chapter 7, panel 7a of docs/story/chapter-7.md on claude/story-design:
- * the works floor's band, and a chair nobody can account for. Nobody says
- * what it is for.
+ * Chapter 7 before the side stage: the works floor's band can't keep time any
+ * more, has a chair nobody can account for, and an odd front row. Nobody says
+ * what the chair is for.
  */
 import type { Comic } from "../comic-types";
 
@@ -13,14 +13,86 @@ export const CHAPTER_7_BAND: Comic = {
   title: "story.ch7.band.title",
   pages: [
     {
-      // Panel 7a · wide · eye level · 4.5 s.
+      // A chord, then itself again, a second late.
+      id: "off-beat",
+      panels: [
+        {
+          backdrop: "coilworks-floor",
+          width: 0.5,
+          ms: 3200,
+          cues: [
+            { at: 500, cue: "guitar" },
+            { at: 1300, cue: "guitar", volume: 0.5 },
+            { at: 1400, cue: "powerDown", volume: 0.3 },
+          ],
+          camera: {
+            from: { x: -20, y: 0, zoom: 1.2 },
+            to: { x: -20, y: 0, zoom: 1.24 },
+            ms: 3200,
+          },
+          actors: [
+            {
+              who: "amp",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+              noShadow: true,
+              beats: [{ at: 500, pose: "victory" }],
+              spot: { x: 50, bottom: -6, height: 54 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "amp",
+              line: "story.ch7.band.twice",
+              left: 6,
+              right: 6,
+              top: 8,
+              at: 1700,
+            },
+          ],
+        },
+        {
+          backdrop: "coilworks-floor",
+          width: 0.5,
+          ms: 3200,
+          cues: [{ at: 300, cue: "muffled", volume: 0.3 }],
+          camera: {
+            from: { x: 20, y: 0, zoom: 1.2 },
+            to: { x: 20, y: 0, zoom: 1.24 },
+            ms: 3200,
+          },
+          actors: [
+            {
+              who: "spike",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              noShadow: true,
+              spot: { x: 50, bottom: -6, height: 54 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "spike",
+              line: "story.ch7.band.keptTime",
+              left: 6,
+              right: 6,
+              top: 8,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // All seven of them. And then the count.
       id: "sound-check",
       panels: [
         {
           backdrop: "coilworks-floor",
           width: 1,
           ms: 3400,
-          // "A guitar, then itself again, a second late."
           cues: [
             { at: 1100, cue: "guitar" },
             { at: 2100, cue: "guitar", volume: 0.5 },
@@ -72,7 +144,7 @@ export const CHAPTER_7_BAND: Comic = {
         {
           backdrop: "coilworks-floor",
           width: 1,
-          ms: 3600,
+          ms: 5600,
           camera: {
             from: { x: 14, y: 0, zoom: 1.42 },
             to: { x: -22, y: 0, zoom: 1.46 },
@@ -83,17 +155,122 @@ export const CHAPTER_7_BAND: Comic = {
               who: "spike",
               pose: "idle",
               facing: "right",
-              spot: { x: 49, bottom: 18, height: 34 },
+              spot: { x: 47, bottom: 18, height: 34 },
+            },
+            {
+              who: "amp",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              spot: { x: 85, bottom: 18, height: 34 },
             },
           ],
           bubbles: [
             {
               who: "spike",
               line: "story.ch7.band.alwaysEight",
-              left: 4,
-              right: 34,
+              left: 3,
+              right: 50,
               top: 8,
               at: 2300,
+            },
+            {
+              who: "amp",
+              line: "story.ch7.band.weDustIt",
+              left: 54,
+              right: 2,
+              top: 8,
+              at: 4000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Who came to listen, and who is on the big screen.
+      id: "front-row",
+      panels: [
+        {
+          backdrop: "coilworks-floor",
+          width: 0.44,
+          ms: 3000,
+          cues: [{ at: 200, cue: "static", volume: 0.6 }],
+          actors: [
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "up",
+              echo: true,
+              noShadow: true,
+              spot: { x: 22, bottom: 2, height: 38 },
+            },
+            {
+              who: "voltkit",
+              pose: "idle",
+              facing: "up",
+              echo: true,
+              noShadow: true,
+              spot: { x: 42, bottom: -2, height: 36 },
+            },
+            {
+              who: "auralynx",
+              pose: "idle",
+              facing: "up",
+              echo: true,
+              noShadow: true,
+              spot: { x: 61, bottom: 2, height: 38 },
+            },
+            {
+              who: "amp",
+              pose: "idle",
+              facing: "left",
+              mood: "hurt",
+              noShadow: true,
+              spot: { x: 82, bottom: 8, height: 42 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "amp",
+              line: "story.ch7.band.allEchoes",
+              left: 8,
+              right: 6,
+              top: 8,
+              at: 600,
+            },
+          ],
+        },
+        {
+          backdrop: "coilworks-screen",
+          width: 0.56,
+          ms: 3000,
+          cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "down",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 54, bottom: 14, height: 56 },
+            },
+            {
+              who: "spike",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 15, bottom: -8, height: 46 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "spike",
+              line: "story.ch7.band.lookHuge",
+              left: 3,
+              right: 30,
+              top: 5,
+              at: 600,
             },
           ],
         },
