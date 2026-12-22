@@ -1,6 +1,6 @@
 /**
  * Who breathes, bobs and sways now (docs/den-keepers.md, "What each one
- * does"): two Keepers at a time, in turn, so a den of seven moves as much
+ * does"): two Keepers at a time, in turn, those on their way counted, so a den of seven moves as much
  * as a den of two and costs the Lobby no more. A turn is a class: its
  * short loops are CSS (den-keepers.css, .is-stirring), and each starts and
  * ends at rest, so nothing jumps when a turn is over.
@@ -23,25 +23,33 @@ export function nextToStir(
     .sort((a, b) => (turns.get(a) ?? 0) - (turns.get(b) ?? 0))[0];
 }
 
-/** Keep two of `keepers()` stirring, none while `resting()`; stops it. */
+/**
+ * Keep two of `keepers()` at rest stirring, fewer by as many as are on
+ * their way (`moving()`), none while `resting()`; returns how to stop.
+ */
 export function stirring(
   keepers: () => readonly HTMLElement[],
   resting: () => boolean,
+  moving: () => number = () => 0,
 ) {
   const turns = new WeakMap<HTMLElement, number>();
   let turn = 0,
+    stirringNow = 0,
     stopped = false;
   const place = async () => {
     while (!stopped) {
-      const keeper = resting() ? undefined : nextToStir(keepers(), turns);
+      const room = !resting() && stirringNow + moving() < STIR_AT_ONCE,
+        keeper = room ? nextToStir(keepers(), turns) : undefined;
       if (keeper) {
         turns.set(keeper, ++turn);
         keeper.classList.add(TURN);
+        stirringNow++;
         // Over when its loops are; one taken off the page cancels them.
         await Promise.allSettled(
           keeper.getAnimations({ subtree: true }).map((a) => a.finished),
         );
         keeper.classList.remove(TURN);
+        stirringNow--;
       }
       await wait(PAUSE);
     }

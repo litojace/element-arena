@@ -1,0 +1,43 @@
+// Dev only: the seven living in the Clubhouse, as stills and as frames.
+import { test } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
+import { openLobby, skipTour } from "./helpers";
+import { ISLAND, setInsets } from "./ui-measure";
+const LEAD = "44444444-4444-4444-8444-444444444444", ME = "11111111-1111-4111-8111-111111111111";
+const SEATS = [{ id: LEAD, name: "Leader", character: "tidefin", den: "club", keepers: DEN_KEEPER_IDS }, { id: ME, name: "tester", character: "voltkit" }, { id: "33333333-3333-4333-8333-333333333333", name: "Pal", character: "pyranda" }, { id: "66666666-6666-4666-8666-666666666666", name: "Bo", character: "lumoth" }];
+const env = (k: string, d: string) => process.env[k] ?? d;
+const [w, h] = env("SIZE", "667x375").split("x").map(Number);
+const seats = Number(env("SEATS", "1")), secs = Number(env("SECS", "0")), step = Number(env("STEP", "200")), lang = env("LANG_", "vi"), seed = Number(env("SEED", "5")), dpr = Number(env("DPR", "2")), tag = env("TAG", "live");
+test("live", async ({ browser }) => {
+  test.setTimeout(1_500_000);
+  const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: w < 1400, hasTouch: w < 1400 });
+  const page = await c.newPage(); await skipTour(page);
+  await page.addInitScript(([ids, lang, seed]) => {
+    (window as any).__dens = { den: "club", owned: [] }; (window as any).__keepers = { friends: ids, home: ids, waiting: [] };
+    localStorage.setItem("ea-locale", lang as string);
+    let a = (seed as number) >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }, [DEN_KEEPER_IDS, lang, seed] as const);
+  const errors = await openLobby(page); if (w === 852) await setInsets(page, ISLAND);
+  page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
+  if (seats > 1) await page.evaluate((p) => (window as any).__sock.fire("party", p), { code: "PARTY9", leader: LEAD, members: SEATS.slice(0, seats), room: null, invites: [] });
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: `${process.env.KEEPER_OUT}/${tag}.png` });
+  const where = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((e) => `${e.dataset.keeper}:${e.dataset.view}:${getComputedStyle(e).transform.replace("matrix(", "").split(",").slice(4).map((v) => Math.round(parseFloat(v))).join(",")}`).join("  "));
+  console.log(await where());
+  if (secs) {
+    const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });
+    // Every moment is a frame of its own: the page's clock is stepped.
+    const log: string[] = [];
+    const n = (secs * 1000) / step;
+    for (let i = 0; i < n; i++) {
+      const t0 = Date.now();
+      await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.png` });
+      log.push(`${i} ${await where()}`);
+      await page.waitForTimeout(Math.max(0, step - (Date.now() - t0)));
+    }
+    writeFileSync(`${dir}/log.txt`, log.join("\n"));
+  }
+  if (errors.length) console.log("errors", errors);
+  await c.close();
+});

@@ -1,4 +1,4 @@
-/** A painted part of a Keeper, in drawing units (keepers/painted/sheets.ts). */
+/** A painted part of a Keeper, in drawing units (painted/sheets.ts). */
 export interface PaintedPart {
   name: string;
   /** Its box round the point the Keeper's feet stand on. */
@@ -9,6 +9,8 @@ export interface PaintedPart {
   /** Where it lies on its sheet. */
   u: number;
   v: number;
+  /** A strip: so many pictures of this size side by side. */
+  frames?: number;
 }
 export interface KeeperSheet {
   w: number;

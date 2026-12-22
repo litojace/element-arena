@@ -4,15 +4,17 @@
  * animation (transform or opacity) on a few parts. Now and then one Keeper
  * at a time has a moment; what they do at rest is stirs.ts.
  */
-import { HABITS, type KeeperAct } from "./habits";
+import { momentsOf, type KeeperAct } from "./habits";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 
 const parts = (keeper: HTMLElement, names: readonly string[]) =>
-  Array.from(keeper.querySelectorAll<HTMLElement>(".dk-part")).filter((el) =>
-    names.includes(el.dataset.part!),
-  );
+  Array.from(
+    keeper.querySelectorAll<HTMLElement>(".dk-view.is-on .dk-part"),
+  ).filter((el) => names.includes(el.dataset.part!));
 export const idOf = (keeper: HTMLElement) =>
   keeper.dataset.keeper as RaidBossId;
+const momentsNow = (keeper: HTMLElement) =>
+  momentsOf(idOf(keeper), keeper.dataset.view ?? "");
 
 /** Lay a face over the one at rest for `ms`, fading in and out. */
 function face(keeper: HTMLElement, names: readonly string[], ms: number) {
@@ -36,12 +38,16 @@ function play(keeper: HTMLElement, acts: readonly KeeperAct[]) {
 
 /** The answer to a tap; `still` keeps only the face. */
 export function answer(keeper: HTMLElement, still: boolean, ms: number) {
-  const habit = HABITS[idOf(keeper)];
+  const habit = momentsNow(keeper);
   for (const el of parts(keeper, habit.faces))
     for (const a of el.getAnimations()) a.cancel();
   face(keeper, habit.faces, ms);
   if (!still) play(keeper, habit.tap);
 }
+
+/** Its habit, now: it does something with what is before it. */
+export const act = (keeper: HTMLElement) =>
+  play(keeper, momentsNow(keeper).habit);
 
 const pick = <T>(list: readonly T[]) =>
   list[Math.floor(Math.random() * list.length)];
@@ -62,7 +68,7 @@ export function liveliness(
         const list = resting() ? [] : keepers();
         if (list.length) {
           const keeper = pick(list),
-            habit = HABITS[idOf(keeper)];
+            habit = momentsNow(keeper);
           if (++turn % 3 === 0) play(keeper, habit.habit);
           else face(keeper, habit.blinks, 210);
         }

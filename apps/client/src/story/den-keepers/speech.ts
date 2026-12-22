@@ -4,11 +4,10 @@
  * party, so a fighter's ears never cut its words.
  */
 import { bubbleSpot, type Box } from "./bubble-spot";
+import { CONTROLS, FIGHTERS } from "./stage-boxes";
 
-/** What a line never covers, and what it covers only for want of room. */
-const CONTROLS =
-    "#account-profile, #account-coins, #chat-button, #hub-scenes, #home-settings, .lobby-rail, #lobby-journey, #lobby-guide, .lobby-play-button, .lobby-play-status, .lobby-step, .lobby-party-bar, .lobby-invite button",
-  FACES = ".lobby-fighter-art, .lobby-member-art, #lobby-keepers .dk";
+/** What a line covers only for want of room (CONTROLS: never). */
+const FACES = `${FIGHTERS}, #lobby-keepers .dk`;
 /** From the stage's edges. */
 const EDGE = 6;
 

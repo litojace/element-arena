@@ -15,7 +15,7 @@ import type { SnoozakuPose } from "../../../boss-snoozaku";
 import type { LotlPose } from "../../../boss-tidelotl";
 import type { TwinPose } from "../../../boss-vector-twins";
 import type { Ctx } from "../../../lobby-dens/paint-kit";
-import { cloud, tubBack, tubFront } from "./perches";
+import { cloud, tubBack, tubFront } from "./seats";
 import { drawPieces, RIGS, type KeeperRig } from "./rigs";
 
 /**
@@ -24,11 +24,14 @@ import { drawPieces, RIGS, type KeeperRig } from "./rigs";
  */
 export interface KeeperPart {
   name: string;
-  paint(c: Ctx): void;
+  /** `frame`: which of `frames`, in a strip. */
+  paint(c: Ctx, frame?: number): void;
+  /** A strip of so many pictures: a round of its steps. */
+  frames?: number;
 }
 
 /** Parts of one rig, its floor point at (x, y), `k` drawing units a rig px. */
-function partsOf<Pose>(
+export function partsOf<Pose>(
   rig: KeeperRig<Pose>,
   at: { x?: number; y?: number; k: number; facing: number },
   base: Partial<Pose>,
@@ -52,13 +55,13 @@ function partsOf<Pose>(
       ),
   });
 }
-const only =
+export const only =
   (...keys: string[]) =>
   (key: string) =>
     keys.some((k) =>
       k.endsWith("*") ? key.startsWith(k.slice(0, -1)) : k === key,
     );
-const but =
+export const but =
   (...keys: string[]) =>
   (key: string) =>
     !only(...keys)(key);
@@ -79,7 +82,7 @@ function cragmuff() {
 }
 
 function tidelotl() {
-  // Sunk to its chin in the tub (perches.ts): its front covers the rest.
+  // Sunk to its chin in the tub (seats.ts): its front covers the rest.
   const part = partsOf<LotlPose>(
     RIGS.tidelotl,
     { k: 0.46, y: -31, facing: 1 },
@@ -204,6 +207,7 @@ const twin =
     ];
   };
 
+/** Each at rest: on the floor, or in the air. */
 export const LOOKS: Record<RaidBossId, () => KeeperPart[]> = {
   grumblecrag: cragmuff,
   tidewyrm: tidelotl,

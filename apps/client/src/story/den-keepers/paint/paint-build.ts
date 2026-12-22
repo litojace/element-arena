@@ -1,16 +1,16 @@
 /**
- * The Keepers' and their perches' pictures (docs/den-keepers.md, "Painted
+ * The Keepers' pictures (docs/den-keepers.md, "Painted
  * once"): each part is painted from its boss's rig at PX px a drawing unit,
  * trimmed to what it shows, and packed with its Keeper's other parts on one
  * sheet. scripts/keeper-paint runs this in a browser page and saves the
  * sheets and their boxes into `keepers/painted/`; the game only shows them.
  */
 import type { PaintedPart } from "../parts";
-import type { Ctx } from "../../../lobby-dens/paint-kit";
-import { KEEPER_SIZE } from "../spots/size";
+import { KEEPER_SIZE } from "../size";
+import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
 import { LOOKS } from "./looks";
-import { FURNITURE, PERCHES } from "./furniture";
 import type { KeeperPart } from "./looks";
+import { GOING } from "./going";
 
 /** Sheet px a drawing unit: sharp on a 3x phone (1.6) and a 2x desktop (2.5). */
 export const PX = 2;
@@ -36,41 +36,32 @@ function canvasOf(w: number, h: number) {
   return { canvas, ctx };
 }
 
-interface SheetPart {
-  name: string;
-  /** Drawing units a unit of its painter: a Keeper is drawn KEEPER_SIZE. */
-  size: number;
-  paint(c: Ctx): void;
-}
-const sized =
-  (size: number) =>
-  ({ name, paint }: { name: string; paint(c: Ctx): void }): SheetPart => ({
-    name,
-    size,
-    paint,
-  });
+type Cut = ReturnType<typeof cut>;
 
-/** Paint one part and cut it to its own pixels. */
-function cut(sheet: string, { name, size, paint }: SheetPart) {
+/** Paint one part, all its frames, and find the box that holds each of them. */
+function cut(sheet: string, { name, paint, frames = 1 }: KeeperPart) {
   const W = ROOM.x * 2 * PX,
-    H = (ROOM.up + ROOM.down) * PX;
-  const { canvas, ctx } = canvasOf(W, H);
-  const k = PX * size;
-  ctx.setTransform(k, 0, 0, k, ROOM.x * PX, ROOM.up * PX);
-  paint(ctx);
-  const { data } = ctx.getImageData(0, 0, W, H);
+    H = (ROOM.up + ROOM.down) * PX,
+    k = PX * KEEPER_SIZE;
   let x0 = W,
     y0 = H,
     x1 = -1,
     y1 = -1;
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++)
-      if (data[(y * W + x) * 4 + 3] > 2) {
-        x0 = Math.min(x0, x);
-        x1 = Math.max(x1, x);
-        y0 = Math.min(y0, y);
-        y1 = Math.max(y1, y);
-      }
+  const pictures = Array.from({ length: frames }, (_, frame) => {
+    const { canvas, ctx } = canvasOf(W, H);
+    ctx.setTransform(k, 0, 0, k, ROOM.x * PX, ROOM.up * PX);
+    paint(ctx, frame);
+    const { data } = ctx.getImageData(0, 0, W, H);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++)
+        if (data[(y * W + x) * 4 + 3] > 2) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+    return canvas;
+  });
   if (x1 < 0) throw new Error(`keeper paint: ${sheet} ${name} is empty`);
   if (x0 === 0 || y0 === 0 || x1 === W - 1 || y1 === H - 1)
     throw new Error(`keeper paint: ${sheet} ${name} is cut by its room`);
@@ -79,31 +70,39 @@ function cut(sheet: string, { name, size, paint }: SheetPart) {
   y0 -= y0 % PX;
   const w = Math.ceil((x1 + 1 - x0) / PX) * PX,
     h = Math.ceil((y1 + 1 - y0) / PX) * PX;
-  return { name, canvas, x0, y0, w, h };
+  return { name, pictures, x0, y0, w, h };
 }
+/** A strip's frames lie side by side. */
+const across = (c: Cut) => c.w * c.pictures.length;
 
-function sheetOf(id: string, parts: readonly SheetPart[]): PaintedSheet {
+function sheetOf(id: string, parts: readonly KeeperPart[]): PaintedSheet {
+  const twice = parts.find((p, i) =>
+    parts.slice(i + 1).some((q) => q.name === p.name),
+  );
+  if (twice) throw new Error(`keeper paint: ${id} has two parts ${twice.name}`);
   const cuts = parts.map((p) => cut(id, p));
-  const width = Math.max(520, ...cuts.map((c) => c.w + GAP * 2));
+  const width = Math.max(520, ...cuts.map((c) => across(c) + GAP * 2));
   let x = GAP,
     y = GAP,
     row = 0;
   // Tallest first keeps the rows tight; the list itself keeps its order.
   const at = new Map<string, { u: number; v: number }>();
   for (const c of [...cuts].sort((a, b) => b.h - a.h)) {
-    if (x + c.w + GAP > width) {
+    if (x + across(c) + GAP > width) {
       x = GAP;
       y += row + GAP;
       row = 0;
     }
     at.set(c.name, { u: x, v: y });
-    x += c.w + GAP;
+    x += across(c) + GAP;
     row = Math.max(row, c.h);
   }
   const { canvas, ctx } = canvasOf(width, y + row + GAP);
   const placed = cuts.map((c) => {
     const { u, v } = at.get(c.name)!;
-    ctx.drawImage(c.canvas, c.x0, c.y0, c.w, c.h, u, v, c.w, c.h);
+    c.pictures.forEach((picture, i) =>
+      ctx.drawImage(picture, c.x0, c.y0, c.w, c.h, u + i * c.w, v, c.w, c.h),
+    );
     return {
       name: c.name,
       x: c.x0 / PX - ROOM.x,
@@ -112,6 +111,7 @@ function sheetOf(id: string, parts: readonly SheetPart[]): PaintedSheet {
       h: c.h / PX,
       u: u / PX,
       v: v / PX,
+      ...(c.pictures.length > 1 && { frames: c.pictures.length }),
     };
   });
   return {
@@ -123,42 +123,8 @@ function sheetOf(id: string, parts: readonly SheetPart[]): PaintedSheet {
   };
 }
 
-/** Not in a Keeper's shade: faces over the one at rest, light, its seat. */
-const NO_SHADE = /blink|tap|halo|zz|glints|puddle|^back$|^front$|^paw$/;
-/** Its shade on the wall behind it: its outline, soft (place.ts sets it off). */
-function shadeOf(look: readonly KeeperPart[]): KeeperPart {
-  return {
-    name: "shade",
-    paint(c) {
-      const { width, height } = c.canvas;
-      const { canvas, ctx } = canvasOf(width, height);
-      ctx.setTransform(c.getTransform());
-      for (const part of look) if (!NO_SHADE.test(part.name)) part.paint(ctx);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalCompositeOperation = "source-in";
-      ctx.fillStyle = "rgba(24,12,20,.34)";
-      ctx.fillRect(0, 0, width, height);
-      c.save();
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.filter = `blur(${1.6 * PX}px)`;
-      c.drawImage(canvas, 0, 0);
-      c.restore();
-    },
-  };
-}
-
-const named = (painters: Record<string, (c: Ctx) => void>) =>
-  Object.entries(painters).map(([name, paint]) => ({ name, paint }));
-
-export function paintKeepers(): PaintedSheet[] {
-  return [
-    ...Object.entries(LOOKS).map(([id, look]) => {
-      const parts = look();
-      return sheetOf(id, [...parts, shadeOf(parts)].map(sized(KEEPER_SIZE)));
-    }),
-    sheetOf("perches", [
-      ...named(PERCHES).map(sized(KEEPER_SIZE)),
-      ...named(FURNITURE).map(sized(1)),
-    ]),
-  ];
-}
+/** One sheet a Keeper: at rest (looks.ts), and everything it goes about in. */
+export const paintKeepers = (): PaintedSheet[] =>
+  Object.entries(LOOKS).map(([id, look]) =>
+    sheetOf(id, [...look(), ...GOING[id as RaidBossId]()]),
+  );

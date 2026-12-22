@@ -29,6 +29,8 @@ const NEARER = 0.1;
 export const sizeAt = (y: number) =>
   1 + NEARER * Math.max(0, Math.min(1, (y - 462) / 38));
 
+/** How far under its place a climber comes in. */
+const RISE = 46;
 /** A way between two walls without going down: over the bare panelling. */
 const PANEL_Y = 402;
 
@@ -94,9 +96,12 @@ function upTo(id: RaidBossId, room: RoomMap, slot: Slot): Stop[] {
       ["hide", [slot.x, slot.y]],
     ];
   }
+  // From under it, so it arrives head up.
+  const under = Math.min(slot.y + RISE, at[1]);
   return [
     ["mount", foot],
     [way, at],
+    [way, [slot.x, under]],
     [way, [slot.x, slot.y]],
   ];
 }

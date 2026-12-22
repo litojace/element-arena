@@ -85,6 +85,8 @@ interface Frame {
 export interface KeeperRig<Pose> {
   /** The pose at rest, for a drawing to change. */
   rest(): Pose;
+  /** Walking, `stride` (radians) of a round of its legs along. */
+  walk?(stride: number): Pose;
   /** Every piece of a pose at a facing (0 to the viewer, 1 turned, 2 side on). */
   pieces(pose: Pose, facing: number): RigPiece[];
   frame(piece: string): Frame | undefined;
@@ -128,53 +130,59 @@ const fromPage = (atlas: () => PageAtlas) => (piece: string) => {
     : undefined;
 };
 
+/** Fast enough for a rig's whole step, slow enough for a walk. */
+const WALKING = 60;
+const cragmuffAt = (stride: number, speed: number) =>
+  cragmuffPose({
+    time: 0,
+    breath: 0,
+    phase: 1,
+    reduced: !speed,
+    charge: 0,
+    charging: false,
+    slam: 0,
+    impact: 0,
+    debris: 0,
+    transform: 0,
+    crash: 0,
+    windup: 0,
+    castAge: 99,
+    stagger: false,
+    exposed: false,
+    dazed: false,
+    hurt: 0,
+    dead: false,
+    deathAge: 0,
+    stride,
+    speed,
+  });
 const cragmuff: KeeperRig<CragmuffPose> = {
-  rest: () =>
-    cragmuffPose({
-      time: 0,
-      breath: 0,
-      phase: 1,
-      reduced: true,
-      charge: 0,
-      charging: false,
-      slam: 0,
-      impact: 0,
-      debris: 0,
-      transform: 0,
-      crash: 0,
-      windup: 0,
-      castAge: 99,
-      stagger: false,
-      exposed: false,
-      dazed: false,
-      hurt: 0,
-      dead: false,
-      deathAge: 0,
-      stride: 0,
-      speed: 0,
-    }),
+  rest: () => cragmuffAt(0, 0),
+  walk: (stride) => cragmuffAt(stride, WALKING),
   pieces: (pose, facing) => cragmuffPlacements(pose, facing, 1, 0, true).images,
   frame: fromPage(once(() => cragmuffAtlas(1.5) as unknown as PageAtlas)),
 };
 
+const snoozakuAt = (stride: number, speed: number) =>
+  snoozakuPose({
+    time: 0,
+    phase: 1,
+    reduced: !speed,
+    windup: 0,
+    castAge: 99,
+    roarAge: 99,
+    nightmareAge: 99,
+    exposed: false,
+    stagger: false,
+    hurt: 0,
+    dead: false,
+    deadAge: 0,
+    stride,
+    speed,
+  });
 const snoozaku: KeeperRig<SnoozakuPose> = {
-  rest: () =>
-    snoozakuPose({
-      time: 0,
-      phase: 1,
-      reduced: true,
-      windup: 0,
-      castAge: 99,
-      roarAge: 99,
-      nightmareAge: 99,
-      exposed: false,
-      stagger: false,
-      hurt: 0,
-      dead: false,
-      deadAge: 0,
-      stride: 0,
-      speed: 0,
-    }),
+  rest: () => snoozakuAt(0, 0),
+  walk: (stride) => snoozakuAt(stride, WALKING),
   pieces: (pose, facing) => snoozakuPlacements(pose, facing, 1, 0, true).images,
   frame: fromPage(once(() => snoozakuAtlas(1.5) as unknown as PageAtlas)),
 };

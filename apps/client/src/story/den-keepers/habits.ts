@@ -1,10 +1,11 @@
 /**
  * How each small Keeper moves (docs/den-keepers.md, "What each one does"):
  * its parts in groups, the one loop each group runs (den-keepers.css), its
- * habit now and then, and its answer to a tap. Data only: keeper-acts.ts
+ * habit now and then, and its answer to a tap. Data only: acts.ts
  * plays it, the same way for every Keeper.
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
+import type { View } from "./views";
 
 /** A loop's class in themes/poster/den-keepers.css: `dk-<loop>`. */
 export type KeeperLoop =
@@ -16,13 +17,8 @@ export interface KeeperAct {
   frames: Keyframe[];
   ms: number;
 }
-export interface KeeperHabit {
-  /** Its painted parts, back to front; a group moves as one. */
-  groups: readonly { parts: readonly string[]; loop?: KeeperLoop }[];
-  /** A part with a loop of its own inside its group. */
-  loops?: Partial<Record<string, KeeperLoop>>;
-  /** Where a part turns (drawing units from the feet); else its middle. */
-  pivots?: Partial<Record<string, readonly [number, number]>>;
+/** Its moments in one view: a blink, a habit, the answer to a tap. */
+export interface KeeperMoments {
   /** Closed eyes, laid over the face for a blink. */
   blinks: readonly string[];
   /** What it does now and then. */
@@ -30,6 +26,14 @@ export interface KeeperHabit {
   /** The face it answers a tap with, and its move. */
   faces: readonly string[];
   tap: readonly KeeperAct[];
+}
+export interface KeeperHabit extends KeeperMoments {
+  /** Its painted parts, back to front; a group moves as one. */
+  groups: readonly { parts: readonly string[]; loop?: KeeperLoop }[];
+  /** A part with a loop of its own inside its group. */
+  loops?: Partial<Record<string, KeeperLoop>>;
+  /** Where a part turns (drawing units from the feet); else its middle. */
+  pivots?: Partial<Record<string, readonly [number, number]>>;
 }
 
 /** Down and up again: a stamp or a hop of a whole group. */
@@ -178,3 +182,70 @@ export const HABITS: Record<RaidBossId, KeeperHabit> = {
     tap: [hop(FIZZ, 12, 480), wag(CRACKLE, -6, 1200)],
   },
 };
+
+/** A stain shivers; a snail's stalks look about, or fold in. */
+const shiver: KeeperAct = {
+  parts: ["wall-stain"],
+  ms: 700,
+  frames: [
+    { transform: "scale(1)" },
+    { transform: "scale(1.07, 0.95)", offset: 0.3 },
+    { transform: "scale(0.96, 1.05)", offset: 0.65 },
+    { transform: "scale(1)" },
+  ],
+};
+const about = (deg: number, ms: number): KeeperAct[] => [
+  wag(["wall-stalk-l"], deg, ms),
+  wag(["wall-stalk-r"], -deg * 0.7, ms * 1.2),
+];
+const inBubble: KeeperMoments = {
+  blinks: ["bubble-blink"],
+  habit: [],
+  faces: ["bubble-tap"],
+  tap: [],
+};
+
+/** Where a Keeper isn't in its resting picture, its moments are others. */
+const ELSEWHERE: Partial<
+  Record<RaidBossId, Partial<Record<View, KeeperMoments>>>
+> = {
+  gloomshade: {
+    wall: {
+      blinks: ["wall-blink"],
+      habit: [shiver],
+      faces: ["wall-blink"],
+      tap: [shiver],
+    },
+    peek: {
+      blinks: ["blink"],
+      habit: [],
+      faces: ["tap"],
+      tap: [],
+    },
+  },
+  prismatail: {
+    wall: {
+      blinks: [],
+      habit: about(14, 1600),
+      faces: [],
+      tap: [
+        ...["wall-stalk-l", "wall-stalk-r"].map((part) => ({
+          parts: [part],
+          ms: 1300,
+          frames: [
+            { transform: "scaleY(1)" },
+            { transform: "scaleY(0.35)", offset: 0.2 },
+            { transform: "scaleY(0.35)", offset: 0.6 },
+            { transform: "scaleY(1)" },
+          ],
+        })),
+      ],
+    },
+  },
+  tidewyrm: { bubble: inBubble },
+};
+const NOTHING: KeeperMoments = { blinks: [], habit: [], faces: [], tap: [] };
+
+/** Its moments as it looks now: none while it is on its way in a strip. */
+export const momentsOf = (id: RaidBossId, view: string): KeeperMoments =>
+  view === "rest" ? HABITS[id] : (ELSEWHERE[id]?.[view as View] ?? NOTHING);

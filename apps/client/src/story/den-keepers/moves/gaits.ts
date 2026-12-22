@@ -21,7 +21,7 @@ export type Way =
 
 /** Den units a second. */
 export const SPEED: Record<RaidBossId, Partial<Record<Way, number>>> = {
-  grumblecrag: { walk: 58, step: 60 },
+  grumblecrag: { walk: 48, step: 48 },
   tidewyrm: { bounce: 46, scoot: 34 },
   gloomshade: { flow: 74, seep: 58, hide: 70 },
   somnara: { walk: 32, step: 32 },
@@ -44,11 +44,14 @@ export const UP: Partial<Record<RaidBossId, Way>> = {
   gloomshade: "seep",
   prismatail: "climb",
 };
-/** How far one round of its legs, its foot or a hop carries it. */
-export const STRIDE: Partial<Record<Way, number>> = {
-  walk: 44,
-  crawl: 16,
+/**
+ * How far one round of its legs, its foot or a hop carries it. A walk's is
+ * twice what a hoof sweeps on the ground in its painted strip
+ * (paint/going.ts), so the hoof stays where it was set down.
+ */
+export const STRIDE = {
+  walk: { grumblecrag: 31, somnara: 27 } as Partial<Record<RaidBossId, number>>,
+  crawl: 18,
   climb: 15,
   bounce: 62,
-  scoot: 22,
-};
+} as const;

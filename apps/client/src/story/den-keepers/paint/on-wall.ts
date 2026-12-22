@@ -119,11 +119,75 @@ function shell(c: Ctx) {
   ]);
 }
 
+/**
+ * The foot in two, joined under the shell: its tail follows its head round a
+ * bend. Together they are the sole, unchanged.
+ */
+const HALVES = { fore: [-60, 10], tail: [-4, 70] } as const;
+type Half = keyof typeof HALVES;
+const halfOf =
+  (half: Half, paint: (c: Ctx, frame: number) => void) =>
+  (c: Ctx, frame = 0) => {
+    const [y0, y1] = HALVES[half];
+    c.save();
+    c.beginPath();
+    c.rect(-60, y0, 120, y1 - y0);
+    c.clip();
+    paint(c, frame);
+    c.restore();
+  };
+/** A slow ripple along the foot, from its tail to its head: light bands. */
+export const RIPPLE = { frames: 6, apart: 15 };
+function ripple(c: Ctx, frame: number) {
+  const { frames, apart } = RIPPLE;
+  c.clip(SOLE);
+  c.lineCap = "round";
+  for (let y = 75; y > -60; y -= apart) {
+    const at = y - (frame / frames) * apart;
+    for (const [dy, colour] of [
+      [0, "rgba(255,255,255,.42)"],
+      [4.5, "rgba(120,98,178,.2)"],
+    ] as const) {
+      c.strokeStyle = colour;
+      c.lineWidth = 4;
+      c.beginPath();
+      c.moveTo(-40, at + dy + 5);
+      c.quadraticCurveTo(0, at + dy - 7, 40, at + dy + 5);
+      c.stroke();
+    }
+  }
+}
+const footParts = (half: Half): KeeperPart[] => [
+  { name: `wall-${half}`, paint: halfOf(half, sole) },
+  {
+    name: `wall-${half}-ripple`,
+    paint: halfOf(half, ripple),
+    frames: RIPPLE.frames,
+  },
+];
+/** Its shade on what it is on, soft: set off by the game (den-keepers.css). */
+function shade(c: Ctx) {
+  const all = sheetLike(c);
+  sole(all);
+  shell(all);
+  wholeSheet(all, () => {
+    all.globalCompositeOperation = "source-in";
+    all.fillStyle = "rgba(24,12,20,.34)";
+    all.fillRect(0, 0, c.canvas.width, c.canvas.height);
+  });
+  wholeSheet(c, () => {
+    c.filter = `blur(${1.7 * c.getTransform().a}px)`;
+    c.drawImage(all.canvas, 0, 0);
+  });
+}
+
 /** Prismell on a wall, head up. */
 export const snailOnWall = (): KeeperPart[] => [
+  { name: "wall-shade", paint: shade },
   { name: "wall-stalk-l", paint: stalk(-1) },
   { name: "wall-stalk-r", paint: stalk(1) },
-  { name: "wall-sole", paint: sole },
+  ...footParts("tail"),
+  ...footParts("fore"),
   { name: "wall-shell", paint: shell },
 ];
 

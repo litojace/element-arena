@@ -39,34 +39,108 @@
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  /* A layer of its own from the start: Chromium paints a moving box only
+     round where it last stood still, and a view that opened far from there
+     came up empty (a puddle's shade with no puddle). */
+  will-change: transform;
   animation: dk-in 0.4s ease-out;
 }
-:root[data-ui="poster"] :is(.dk-at, .dk-turn, .dk-shade) {
+/* Boxes round a point: its feet, or its middle on a wall (puppet.ts). */
+:root[data-ui="poster"]
+  :is(
+    .dk-at,
+    .dk-hop,
+    .dk-view,
+    .dk-in,
+    .dk-bend,
+    .dk-cast,
+    .dk-late,
+    .dk-seat
+  ) {
   position: absolute;
+  display: block;
+  left: 0;
+  top: 0;
   width: 0;
   height: 0;
 }
-/* The room's light on it: the cabin's firelight, the ship's dusk. Once for
-   the whole figure (one a part cost the Lobby frames), and once for each
-   piece it sits on; the sill is the room's own, in its own colours. */
+/* One view at a time (views.ts); the others wait unpainted. */
+:root[data-ui="poster"] :is(.dk-view, .dk-seat) {
+  visibility: hidden;
+}
+:root[data-ui="poster"] :is(.dk-view, .dk-seat).is-on {
+  visibility: visible;
+}
+/* Its shade on the floor, where it touches it; a flier's lies under it on
+   the lane and shrinks as it rises. */
+:root[data-ui="poster"] .dk-ground {
+  position: absolute;
+  left: -52px;
+  top: -9px;
+  width: 104px;
+  height: 19px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(28 14 20 / 0.46),
+    rgb(28 14 20 / 0.3) 45%,
+    rgb(28 14 20 / 0)
+  );
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .dk-ground.is-far {
+  will-change: transform;
+  opacity: 0.6;
+}
 :root[data-ui="poster"]
-  .den-keepers[data-den="cabin"]
-  :is(.dk-group > .dk-turn, .dk-piece) {
+  .dk:is([data-keeper="emberwing"], [data-keeper="storm-twins"], .is-on-wall)
+  .dk-ground {
+  opacity: 0;
+}
+/* On a wall: its shade down and to the right, the dens' sun; on glass only
+   where it touches. */
+:root[data-ui="poster"] .dk-cast {
+  transform: translate(7px, 7px);
+  transition:
+    transform 0.4s,
+    opacity 0.4s;
+}
+:root[data-ui="poster"] .dk.is-on-glass .dk-cast {
+  transform: translate(1.5px, 2px);
+  opacity: 0.6;
+}
+/* A strip's window; its ripple shows only as it crawls. */
+:root[data-ui="poster"] .dk-window {
+  overflow: hidden;
+}
+:root[data-ui="poster"] .dk-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+:root[data-ui="poster"] .dk-ripple {
+  opacity: 0;
+}
+/* The arcade's screen as someone plays with it (lives.ts). */
+:root[data-ui="poster"] .dk-screen {
+  position: absolute;
+  border-radius: 5px;
+  background: radial-gradient(
+    closest-side,
+    rgb(214 246 255 / 0.85),
+    rgb(120 214 255 / 0.25)
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+/* The room's light on it: the cabin's firelight, the ship's dusk. Once for
+   the whole figure: one a part cost the Lobby frames. */
+:root[data-ui="poster"] .den-keepers[data-den="cabin"] :is(.dk-hop, .dk-seat) {
   filter: brightness(0.94) sepia(0.14) saturate(1.08);
 }
-:root[data-ui="poster"]
-  .den-keepers[data-den="cabin"]
-  .dk-piece.dk-piece-cabin-sill {
-  filter: none;
-}
-:root[data-ui="poster"]
-  .den-keepers[data-den="space"]
-  :is(.dk-group > .dk-turn, .dk-piece) {
+:root[data-ui="poster"] .den-keepers[data-den="space"] :is(.dk-hop, .dk-seat) {
   filter: brightness(0.9) saturate(0.94);
-}
-/* On the wall behind it, down and to the right: the dens' sun. */
-:root[data-ui="poster"] .dk-shade {
-  transform: translate(9px, 7px);
 }
 :root[data-ui="poster"] .dk-feet {
   position: absolute;
@@ -112,34 +186,9 @@
 :root[data-ui="poster"] .dk.is-stirring .dk-rise {
   animation: dk-rise 3.6s ease-in-out 2;
 }
-:root[data-ui="poster"] .dk.is-stirring .dk-hang {
-  animation: dk-hang 5.2s ease-in-out 2;
-}
-:root[data-ui="poster"] .dk.is-stirring .dk-drift {
-  animation: dk-drift 13s ease-in-out;
-}
 @keyframes dk-in {
   from {
     opacity: 0;
-  }
-}
-@keyframes dk-hang {
-  25% {
-    transform: rotate(-1.8deg);
-  }
-  75% {
-    transform: rotate(1.8deg);
-  }
-}
-@keyframes dk-drift {
-  25% {
-    transform: translate(6px, -7px) rotate(3deg);
-  }
-  50% {
-    transform: translate(-3px, -10px) rotate(-1deg);
-  }
-  75% {
-    transform: translate(-7px, -2px) rotate(-4deg);
   }
 }
 @keyframes dk-breathe {

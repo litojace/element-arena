@@ -1,9 +1,9 @@
 /**
  * The small Keepers in the Lobby's den (docs/den-keepers.md): a box over
  * the den and under the party, drawn at the den's scale and moved by its
- * camera, each Keeper a button on its spot (spots.ts) that answers a tap.
+ * camera, each Keeper a button that answers a tap wherever it is.
  * lobby-screen.ts mounts it once and tells it the den, who lives there and
- * where the camera is.
+ * where the camera is; lives.ts has them live.
  */
 import type { DenId } from "../../../../../packages/shared/src/lobby-dens";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
@@ -12,13 +12,13 @@ import { reducedMotion } from "../../reduced-motion";
 import { cameraTransform, type DenCamera } from "../../lobby-dens/camera";
 import { scaleWith } from "../../lobby-dens/index";
 import { answer, idOf, liveliness } from "./acts";
+import { createLives } from "./lives";
 import { sheetReady } from "./pictures";
-import { placeMarkup } from "./place";
+import type { Sight } from "./sight";
 import { murmurs, type KeeperVoice } from "./sounds";
 import { speechBubble } from "./speech";
+import { measureSight, sameSight } from "./stage-boxes";
 import { stirring } from "./stirs";
-import { placeOf, stageShape } from "./spots";
-import type { StageShape } from "./spots/types";
 
 const FIGHTER_TAPS = ".lobby-fighter-tap, .lobby-member-tap";
 /** Whether a point is in the middle half of a box. */
@@ -28,19 +28,21 @@ const inMiddle = (r: DOMRect, x: number, y: number) =>
 
 /** How long a line stays. */
 const LINE_MS = 2600;
+/** The stage is measured once its camera and fighters stand still. */
+const SETTLES_MS = 780;
 
 export interface KeepersShown {
   den: DenId;
   keepers: readonly RaidBossId[];
-  /** How many stand on the stage: some Keepers live elsewhere beside more. */
+  /** How many stand on the stage. */
   fighters: number;
   /** Low graphics: nothing moves (nor with Reduce motion, read live). */
   still: boolean;
 }
 export interface KeepersLayer {
   show(shown: KeepersShown): void;
-  /** Where the camera is, on a stage this big (px; unmeasured: hidden). */
-  aim(camera: DenCamera, stage?: { w: number; h: number }): void;
+  /** Where the camera is. */
+  aim(camera: DenCamera): void;
   /** Someone else on the stage talks now: one bubble at a time. */
   hush(): void;
   dispose(): void;
@@ -65,22 +67,26 @@ export function mountKeepers(
   /** What was asked for last, and the key of what is drawn (or on its way). */
   let asked: KeepersShown | undefined,
     drawn = "";
-  /** The stage's shape, once it has been measured. */
-  let shape: StageShape | undefined;
+  /** The camera, and what the stage shows of the den with it, once measured. */
+  let camera: DenCamera | undefined,
+    sight: Sight | undefined,
+    settling: ReturnType<typeof setTimeout> | undefined;
   let low = false;
   const still = () => low || reducedMotion();
   const speech = speechBubble(box, line);
   const unseen = () =>
     document.hidden || !!box.closest(".is-away, .is-covered");
+  const lives = createLives(room, { calm: still, unseen });
   const present = () => Array.from(room.querySelectorAll<HTMLElement>(".dk"));
   const stops = [
     liveliness(present, () => still() || unseen()),
-    stirring(present, () => still() || unseen()),
+    stirring(present, () => still() || unseen(), lives.moving),
     murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
   ];
 
   const tapped = (keeper: HTMLElement) => {
     const id = idOf(keeper);
+    lives.tapped(id, LINE_MS);
     answer(keeper, still(), LINE_MS);
     voice(id);
     talks();
@@ -104,28 +110,22 @@ export function mountKeepers(
   };
   stage.addEventListener("click", throughFighter, true);
 
-  /** Draw what was asked for, in the places this stage's shape shows. */
+  /** Draw who was asked for, once the stage they look for places on is known. */
   const draw = () => {
-    if (!asked || !shape) return;
-    const { den, keepers, fighters } = asked,
-      at = shape,
-      key = `${den}:${at}:${fighters}:${keepers.join()}`;
+    if (!asked || !sight) return;
+    const { den, keepers } = asked,
+      // Still, they don't walk to a new place: they are there.
+      key = `${den}:${keepers.join()}${still() ? `:${JSON.stringify(sight)}` : ""}`;
     if (key === drawn) return;
     drawn = key;
-    if (!keepers.length) {
-      room.replaceChildren();
-      speech.hush();
-      return;
-    }
+    speech.hush();
+    if (!keepers.length) return lives.clear();
     // Whole at once: shown when every sheet it needs is decoded.
-    void Promise.all((["perches", ...keepers] as const).map(sheetReady)).then(
+    void Promise.all(keepers.map(sheetReady)).then(
       () => {
-        if (drawn !== key || !box.isConnected) return;
-        speech.hush();
+        if (drawn !== key || !box.isConnected || !sight) return;
         box.dataset.den = den;
-        room.innerHTML = keepers
-          .map((id) => placeMarkup(id, placeOf(den, id, fighters, at)))
-          .join("");
+        lives.open({ den, ids: keepers, sight });
       },
       (error: unknown) => {
         // Offline: the den stands without them, and the next update asks.
@@ -134,6 +134,24 @@ export function mountKeepers(
       },
     );
   };
+  /** Look at the stage again, once it stands still. */
+  const lookAgain = () => {
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      if (!camera || !asked?.keepers.length || unseen()) return;
+      const seen = measureSight(stage, camera);
+      if (!seen) return;
+      const before = sight;
+      if (!before || !sameSight(before, seen)) {
+        sight = seen;
+        lives.sees(seen);
+        const joined = seen.fighters[seen.fighters.length - 1];
+        if (before && joined && seen.fighters.length > before.fighters.length)
+          lives.noticed((joined[0] + joined[2]) / 2);
+      }
+      draw();
+    }, SETTLES_MS);
+  };
 
   return {
     show(next) {
@@ -141,16 +159,18 @@ export function mountKeepers(
       low = next.still;
       box.classList.toggle("is-still", low);
       draw();
+      lookAgain();
     },
-    aim(camera, stage) {
-      plane.style.transform = cameraTransform(camera);
-      if (!stage) return;
-      shape = stageShape(stage.w, stage.h);
-      draw();
+    aim(next) {
+      camera = next;
+      plane.style.transform = cameraTransform(next);
+      lookAgain();
     },
     hush: speech.hush,
     dispose() {
       for (const stop of stops) stop();
+      clearTimeout(settling);
+      lives.dispose();
       stage.removeEventListener("click", throughFighter, true);
       speech.hush();
       line.remove();

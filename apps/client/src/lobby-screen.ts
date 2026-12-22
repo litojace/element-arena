@@ -809,7 +809,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** The den's camera, and the small Keepers' with it. */
   const aimRoom = (...[box, camera, size]: Parameters<typeof aimDen>) => {
     aimDen(box, camera, size);
-    keepers.aim(camera, size);
+    keepers.aim(camera);
   };
   const aimCamera = () => {
     cameraFrame = 0;

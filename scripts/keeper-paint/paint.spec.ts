@@ -42,7 +42,7 @@ test("paint the Keepers", async ({ page }) => {
     },
     { src: KEEPERS_DIR, quality: QUALITY },
   );
-  expect(sheets).toHaveLength(8);
+  expect(sheets).toHaveLength(7);
   rmSync(PAINTED_DIR, { recursive: true, force: true });
   mkdirSync(PAINTED_DIR, { recursive: true });
   for (const { id, webp } of sheets)
@@ -57,7 +57,7 @@ test("paint the Keepers", async ({ page }) => {
     PAINTED_DIR + "sheets.ts",
     await format(
       `// Made by scripts/keeper-paint (docs/den-keepers.md, "Painted once").
-// Don't edit: change the Keeper's look or its perch and run it again.
+// Don't edit: change how the Keeper is drawn and run it again.
 import type { KeeperSheet } from "../parts";
 export const SHEETS = ${JSON.stringify(boxes)} satisfies Record<string, KeeperSheet>;
 `,
