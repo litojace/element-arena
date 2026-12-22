@@ -15,10 +15,9 @@ import { PICTURE, type ShotName } from "./plan";
 export const INK = token("--ink");
 export const PAPER = token("--paper");
 const FIRE = token("--el-fire");
-// Its tag's corner reaches past the file's box, which would cut it flat.
 const WORDMARK = readFileSync("scripts/app-store/wordmark.svg", "utf8").replace(
   "<svg ",
-  '<svg width="100%" height="100%" overflow="visible" ',
+  '<svg width="100%" height="100%" ',
 );
 
 /** The nine elements, as the game's --el-* tokens. */
