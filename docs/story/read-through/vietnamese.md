@@ -41,7 +41,7 @@ it blind, without the English, and their notes are in it.
 | | "Trừ khi có diễn." (c5) | "Ai nhặt được thì của người đó. Trừ khi tối nay có buổi diễn." |
 | | "…Nó mang mặt bạn đó." (c5) | "…Nó có gương mặt y hệt bạn." |
 | | "Đi theo tốc độ của bạn." (c5) | "Mình về chung với bạn. …Mình sẽ đi chậm lại." |
-| "Nó" is for things, Echoes and body parts. A person has a name or a kinship word | "…Tại nó lì?" | "…Tại bác ấy lì?" |
+| "Nó" is for things, Echoes and body parts. A person has a name or a kinship word; friends of the same age are "bạn ấy". In chapters 6 and 7 "nó" is the wrong note, so never Lumiwick too. Dì Ladle may say it of Lumiwick, as an aunt does | "…Tại nó lì?" | "…Tại bác ấy lì?" |
 | Spelling is standard: không, vậy, đó | "…Hoàng gia là ai dị?" | "…Hoàng gia nào vậy?" |
 | At most one soft particle a bubble (nha, nè, đó, mà, hả), and many bubbles with none | "Rồi, giờ đứng yên nè. Thấy gì hông?" | "Giờ đứng yên một chút. Dưới chân rung rung, thấy không?" |
 | 80 characters a bubble. When the idea needs more, use two bubbles or a page, never a clipped line | | |
@@ -62,6 +62,9 @@ recommendation. The other languages keep one word each, in every chapter.
 | **Echo** | **Echo** | **Eco** | **回响** | **エコー** | **에코** |
 | **Keeper** | **Thú Giữ Nốt** | **Guardián** | **守音兽** | **キーパー** | **키퍼** |
 | the wrong note (from chapter 4) | nốt sai | la nota equivocada | 错音 | まちがった音 | 틀린 음 |
+| to snuff (the wrong note, chapters 6 and 7) | dập tắt | apagar | 弄灭 | 消す | 끄다 |
+| a brazier (the raid's word) | lư lửa | brasero | 火盆 | かがり火 | 화로 |
+| the notes as lettering | ĐÔ~ RÊ~ MI~ FA~ LA~ | DO~ RE~ MI~ FA~ LA~ | 哆~ 来~ 咪~ 发~ 拉~ | ド〜 レ〜 ミ〜 ラ〜 | 도~ 레~ 미~ 파~ 라~ |
 | headbutt (Cragmuff's) | cú húc | cabezazo | 撞 | 頭突き | 박치기 |
 | Plan A, B, C | Kế hoạch A, B, C | plan A, B, C | A计划 | プランA | 플랜 A |
 | the Coliseum | Đấu Trường | el Coliseo | 斗技场 | 闘技場 | 콜로세움 |
@@ -127,7 +130,7 @@ Maple, dì Ladle, dì Rinse). "Bác" and "cụ" carry age and respect without on
 | Inkpurr | ta, bọn ta (the copies) | ngươi | One sentence shared by many mouths. Each piece must make sense alone |
 | Snoozaku | ta | con | Half asleep, soft, sentences that trail off but say something first |
 | Prismell | ta | cưng | A star. Only Prismell among the Keepers says "cưng" |
-| Lumiwick | ta | mấy đứa | Loud and laughing from above. "Tụi bây" is too rough |
+| Lumiwick | ta | mấy đứa; ngươi to one of you; nhóc to Pyranda | Loud and laughing from above, small and plain once it lands. "Tụi bây" is too rough |
 | Storm Twins | ta, bọn ta | ngươi | Fizz ends on "!". Crackle sighs first. To each other: by name |
 
 ### The champions
