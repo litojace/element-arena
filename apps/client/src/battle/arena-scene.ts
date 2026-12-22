@@ -1490,7 +1490,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
-    kit.fxFor(this).setFighters(this.positions);
+    kit
+      .fxFor(this)
+      .setFighters(this.positions, (id, part, ax, ay) =>
+        this.rigs.get(id)?.partPoint?.(part, ax, ay),
+      );
     // A new renderer, often rebuilt mid-fight after a reconnect, and a
     // WebGL context given back: check the fighters' art (rig-health.ts).
     this.checkArtSoon("renderer");
@@ -1733,7 +1737,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       angle,
       color,
       reducedMotion,
-      () => this.positions.get(local.id),
+      kit.fxFor(this).follow(local.id),
     );
     this.shownEffects.set(ability.id, performance.now());
   }
@@ -3165,6 +3169,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             c.color,
             _time,
             reducedMotion,
+            kit.fxFor(this).follow(p.id),
           );
       }
       if (serverPlayer.charge) {
@@ -3183,6 +3188,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             1 -
               (serverPlayer.charge.at - yourTime) / Math.max(0.01, windup.cast),
             _time,
+            kit.fxFor(this).follow(p.id),
           );
       }
       // Combo marks: a spinning target over whoever is primed for a payoff.

@@ -1,7 +1,7 @@
 import { battleCurves } from "./battle-curves";
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
-import { drawEachFrame, mergeKits, type Shot } from "./fx-kits";
+import { drawEachFrame, mergeKits, type Follow, type Shot } from "./fx-kits";
 import { fxFor } from "./fx-engine";
 import { electricKit } from "./skill-fx-electric";
 import { fireKit } from "./skill-fx-fire";
@@ -24,8 +24,9 @@ import { natureKit } from "./skill-fx-nature";
 import { withUltimates } from "./skill-fx-ultimates";
 import { withSignatures } from "./skill-fx-signatures";
 import { revolutionKit } from "./skill-fx-revolution";
-/** New-style effects by move; anything not listed keeps its classic drawing. */
-const KIT = withSignatures(
+import { moveHits, skillFxKit } from "./skill-fx";
+/** The drawings by element, for the moves not redrawn yet (skill-fx/). */
+export const elementKit = withSignatures(
   withUltimates(
     mergeKits([
       electricKit,
@@ -41,6 +42,8 @@ const KIT = withSignatures(
     ]),
   ),
 );
+/** New-style effects by move; anything not listed keeps its classic drawing. */
+const KIT = mergeKits([elementKit, skillFxKit]);
 /** Halcyon Rewind's dive from where Halcyra was to where it landed. */
 export function playRewindDive(
   scene: Phaser.Scene,
@@ -456,13 +459,14 @@ export function drawWindup(
   color: number,
   progress: number,
   now: number,
+  at?: Follow,
 ) {
   const k = Math.max(0, Math.min(1, progress));
   const kit = KIT.windup[a.id];
   // A wind-up warns the opponent: Low's glow budget never shrinks its glows.
   if (kit && g.scene)
     return fxFor(g.scene).essential(() =>
-      kit(g, a, x, y, angle, aimX, aimY, color, k, now),
+      kit(g, a, x, y, angle, aimX, aimY, color, k, now, at),
     );
   if (a.kind === "nova") {
     g.fillStyle(color, 0.08 + k * 0.12).fillCircle(x, y, a.radius);
@@ -502,10 +506,11 @@ export function drawChannel(
   color: number,
   now: number,
   reduced: boolean,
+  at?: Follow,
 ) {
   const kit = KIT.channel[a.id];
   if (kit && g.scene) {
-    kit(g, a, x, y, angle, color, now);
+    kit(g, a, x, y, angle, color, now, at);
     if (!reduced) physicalChannel(g.scene, a, x, y, angle);
     return;
   }
@@ -581,7 +586,7 @@ export function playCast(
   angle: number,
   color: number,
   reduced: boolean,
-  at?: () => { x: number; y: number } | undefined,
+  at?: Follow,
 ) {
   const kit = KIT.cast[a.id];
   if (kit) {
@@ -685,7 +690,7 @@ export function playImpact(
     3,
   );
 }
-/** Element-flavoured hit sparks. */
+/** What a blow throws off whoever it hits: the move's own, or its element's. */
 export function playHit(
   scene: Phaser.Scene,
   element: string,
@@ -693,7 +698,10 @@ export function playHit(
   y: number,
   color: number,
   reduced: boolean,
+  move?: string,
 ) {
+  const own = move === undefined ? undefined : moveHits[move];
+  if (own) return own(scene, x, y, color, shotIn(scene));
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
     kit(scene, x, y, color, shotIn(scene));

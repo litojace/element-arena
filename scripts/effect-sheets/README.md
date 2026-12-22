@@ -46,7 +46,9 @@ python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
   --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
 ```
 
-`PIECE` is `entrance:<id>`, `victory:<id>` or `ultimate:<champion>`. `PRIME=<slot>`
+`PIECE` is `entrance:<id>`, `victory:<id>`, `ultimate:<champion>` or
+`skill:<champion>:<move>`, the move being `basic` (held for the whole film) or a
+skill's slot, `0` to `2`. `SKIN=<skin id>` dresses the caster. `PRIME=<slot>`
 casts a skill just before the ultimate (Lumoth's Kindle is 2),
 `BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
 puts the first one there, a court's edge for example. `MORE='[{"id":"b",…}]'`

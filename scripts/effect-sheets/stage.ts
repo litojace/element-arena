@@ -5,7 +5,9 @@
 import type { Browser, Page } from "@playwright/test";
 import {
   ARENAS,
+  CHARACTERS,
   ULT_SLOT,
+  type Ability,
   type ArenaId,
   type CharacterId,
 } from "@arena/shared";
@@ -57,8 +59,26 @@ const TARGET_AT: Partial<Record<CharacterId, number>> = {
 };
 export const targetDistance = (id: CharacterId) => TARGET_AT[id] ?? 215;
 
-/** An ultimate's caster and whom it is cast at. */
-export function ultimateSeats(
+/** What the first fighter casts: a skill's slot, or its basic attack, held. */
+export type Slot = number | "basic";
+/** A champion's move by its slot. */
+export function moveOf(id: CharacterId, slot: Slot): Ability {
+  const { basic, skills } = CHARACTERS[id];
+  const move = slot === "basic" ? basic : skills[slot];
+  if (!move)
+    throw new Error(
+      `moveOf: ${id} has no move "${slot}" (basic, or 0 to ${skills.length - 1})`,
+    );
+  return move;
+}
+/** How far the target stands from a basic or skill: well inside its reach. */
+export function moveDistance(id: CharacterId, slot: Slot) {
+  const { range, radius } = moveOf(id, slot);
+  return Math.round(Math.min(215, Math.max(80, (range || radius) * 0.65)));
+}
+
+/** A move's caster and whom it is cast at. */
+export function castSeats(
   id: CharacterId,
   dx = targetDistance(id),
   caster: Partial<Seat> = {},
@@ -203,10 +223,10 @@ export async function seat(
       w.__tick = () => {
         // The first fighter's ultimate (and any seat's that casts too), its
         // aim held on the second: a slow cast lands where the aim is when it
-        // ends. From then on whoever walks, walks.
+        // ends. From then on whoever walks, walks. A basic attack is held.
         if (w.__casting) {
           const slot = w.__casting.cast;
-          w.__casting = {};
+          if (slot !== "basic") w.__casting = {};
           seats.forEach((s, i) => {
             const p = a.players[i],
               casts = i === 0 || s.casts,
@@ -223,7 +243,11 @@ export async function seat(
               dy,
               aimX: aim.x,
               aimY: aim.y,
-              ...(casts && slot !== undefined ? { skill: slot } : {}),
+              ...(!casts || slot === undefined
+                ? {}
+                : slot === "basic"
+                  ? { basic: true }
+                  : { skill: slot }),
             });
           });
         }
@@ -260,8 +284,8 @@ export const startPhase = (page: Page, phase: "countdown" | "intermission") =>
     if (phase === "intermission") a.roundWinnerTeam = 0;
   }, phase);
 
-/** The first fighter casts a skill at the second on the next frame. */
-export const cast = (page: Page, slot: number) =>
+/** The first fighter casts a move at the second on the next frame. */
+export const cast = (page: Page, slot: Slot) =>
   page.evaluate(
     (slot) => void ((window as any).__casting = { cast: slot }),
     slot,

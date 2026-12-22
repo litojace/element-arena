@@ -21,6 +21,7 @@ vi.mock("../../apps/client/src/phaser-runtime", () => ({
   phaser: () => undefined,
   whenPhaser: () => undefined,
   kit: {
+    fxFor: () => ({ follow: () => () => undefined }),
     noteCloudDeckEvent: () => false,
     isMirrorTurnImpact: () => false,
     playImpact: (_s: unknown, move: Ability) =>

@@ -286,7 +286,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.color,
       reducedMotion,
       // Where the caster is drawn now (smoothed, and predicted for you).
-      caster ? () => this.positions.get(caster) : undefined,
+      caster ? kit.fxFor(this).follow(caster) : undefined,
     );
   }
   // Your shot's blast may already have played when the drawn shot reached
@@ -310,6 +310,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.y,
       skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
       reducedMotion,
+      ability?.id,
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
   if (event.kind === "hit" && !reducedMotion)

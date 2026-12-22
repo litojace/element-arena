@@ -34,6 +34,7 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Shared tools (stage, solid shapes, cut stars) | `skins/signature/shapes.ts`        |
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
 | Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
+| Basics and skills redrawn, a folder each      | `apps/client/src/skill-fx/`        |
 
 Rockslide Flex is the one scene that moves the fighter: the rig lifts the body
 by the pile's own height (`pileHeight` in `signature/rockslide.ts`), so the feet
@@ -43,6 +44,26 @@ Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 (a match, the Lobby, the Wardrobe, the Shop, the Plaza) has it.
+
+## A move of its own
+
+Every basic attack and skill has a file in `apps/client/src/skill-fx/<champion>/`
+that exports a `MoveFx` (`skill-fx/move.ts`): what it draws at each moment
+(`cast`, `windup`, `channel`, `projectile`, `zone`, `impact`, `beam`, and `hit`,
+what its blow throws off whoever it hits). The champion's `index.ts` lists it by
+its ability id, and nothing else has to know:
+
+- it is drawn by its file alone: the shared element physics leave it be, and
+  its old drawing (`skill-fx-<element>.ts`, `skill-fx-signatures.ts`,
+  `BESPOKE` in `fx-physics.ts`) is deleted in the same change
+  (`tests/unit/skill-fx.test.ts`);
+- without a `hit` of its own it shows its element's;
+- it starts where the champion's art is: `at?.part?.("tail", 168, 84)` is that
+  point of the front art, posed as it is drawn now (`Follow` in `fx-kits.ts`).
+  A shot or a zone asks `fx.follow(pr.owner)`;
+- a skill stays below its champion's ultimate: smaller, shorter, quieter, made
+  of the same shapes and materials. A basic fires several times a second, so it
+  is small, crisp and cheap.
 
 ## Checking one
 
