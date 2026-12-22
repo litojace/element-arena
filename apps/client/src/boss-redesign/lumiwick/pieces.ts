@@ -27,7 +27,7 @@ const QUALITY = {
   lantern: 1.2,
   dim: 0.8,
   ribbon: 1,
-  eyes: 1.75,
+  eyes: 1.65,
   mouth: 1.9,
   small: 1.5,
   flame: 1,

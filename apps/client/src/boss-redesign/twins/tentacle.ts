@@ -89,9 +89,11 @@ const RUNS: Record<Pre, Record<Reach, Run>> = {
     ],
   },
 };
-/** How far along it its joint is, and how far each half laps the other. */
+/**
+ * How far along it its joint is. Both halves end there in the same ball, so
+ * however far the tail swings the root never shows past it.
+ */
 const JOINT = 0.4,
-  LAP = 0.12,
   STEPS = 90;
 
 const curves = new Map<string, Ball[]>();
@@ -114,18 +116,24 @@ const pointAt = (pre: Pre, reach: Reach, s: number): Pt & { r: number } => {
 /** Where the tail hangs from the root. */
 export const jointAt = (pre: Pre, reach: Reach): Pt =>
   pointAt(pre, reach, JOINT);
-/** Where a half melts into the other, in its own space. */
+/**
+ * Where a half melts into the other, in its own space: the line round the
+ * ball they share, only where it would cross the tentacle.
+ */
 export function seamOf(pre: Pre, reach: Reach, half: Half) {
   if (half === "whole") return;
   const joint = jointAt(pre, reach),
-    from = half === "root" ? { x: 0, y: 0 } : joint,
-    { x, y, r } = pointAt(
-      pre,
-      reach,
-      half === "root" ? JOINT + LAP : JOINT - LAP,
-    );
-  // Whole past its round end and the line round that.
-  return { x: x - from.x, y: y - from.y, r: r + 7, core: (r + 1.6) / (r + 7) };
+    { r } = pointAt(pre, reach, JOINT),
+    next = pointAt(pre, reach, JOINT + 2 / STEPS),
+    [dx, dy] = [next.x - joint.x, next.y - joint.y],
+    long = Math.hypot(dx, dy),
+    along = (d: number, from: Pt) => ({
+      x: joint.x - from.x + (dx / long) * d,
+      y: joint.y - from.y + (dy / long) * d,
+    });
+  return half === "root"
+    ? { ...along(r + 1.5, { x: 0, y: 0 }), r: r * 0.8, core: 0.35 }
+    : { ...along(-r, joint), r: r + 5, core: 0.55 };
 }
 export function paintTentacle(
   ctx: Ctx,
@@ -138,8 +146,8 @@ export function paintTentacle(
     all = curve(pre, reach),
     joint = jointAt(pre, reach),
     [from, to] = {
-      root: [0, JOINT + LAP],
-      tail: [JOINT - LAP, 1],
+      root: [0, JOINT],
+      tail: [JOINT, 1],
       whole: [0, 1],
     }[half],
     balls = all.slice(Math.round(from * STEPS), Math.round(to * STEPS) + 1),
