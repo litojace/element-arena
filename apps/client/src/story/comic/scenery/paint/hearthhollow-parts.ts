@@ -320,7 +320,11 @@ export function hearthFire(c: Ctx, h: PeaksHouse) {
   bloom(c, d.x, d.y - d.h * 0.4, d.w * 1.5, d.h * 0.95, PEAKS.lava, 0.26);
 }
 
-/** A log's sawn end; a split one only where nothing rests on it. */
+/**
+ * A log's sawn end. A split one lies only where nothing rests on it: in the
+ * groove of the two under it like any log, round side and bark down, its
+ * flat face up.
+ */
 function logEnd(
   c: Ctx,
   x: number,
@@ -336,9 +340,8 @@ function logEnd(
   const shape = () => {
     c.beginPath();
     if (split) {
-      // Its flat side down, resting on the row below.
-      c.moveTo(x - r * 1.1, y + r * 0.62);
-      c.arc(x, y + r * 0.62, r * 1.1, Math.PI, 0);
+      const tilt = (hash01(seed, 5) - 0.5) * 0.36;
+      c.arc(x, y, r * 0.97, tilt, Math.PI + tilt);
     } else c.ellipse(x, y, r, r * 0.95, turn, 0, Math.PI * 2);
     c.closePath();
   };

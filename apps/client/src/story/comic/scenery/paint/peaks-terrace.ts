@@ -5,7 +5,7 @@
  */
 import { css, fbm, grain, hash01, ink, trace, type Ctx } from "./brush";
 import { PEAKS, aired, peaksShade, type PeaksLight } from "./peaks-light";
-import { columnsAt, steps } from "./peaks-rock";
+import { boulder, columnsAt, steps } from "./peaks-rock";
 import { blocksAt, fadeAcross } from "./peaks-houses";
 
 /** An iron brazier on its pier, its foot at (x, y), `h` tall. Cold. */
@@ -166,20 +166,23 @@ export function terraceFromBelow(
   const { x, y, w, cliff, seed, far } = o;
   const x0 = x - w / 2,
     wall = w * 0.05;
-  // The cliff: tall columns standing straight, broken at its two ends.
-  const face = () => {
-    const end = (e: -1 | 1) =>
-      Array.from({ length: 9 }, (_, i): [number, number][] => {
-        const out =
-          w * (0.002 + (i / 8) ** 2 * 0.05 + hash01(i, seed + e) * 0.012);
-        const px = x + e * (w / 2 - w * 0.012 + out);
-        return [
-          [px, y + wall + (i / 9) * cliff],
-          [px, y + wall + ((i + 1) / 9) * cliff],
-        ];
-      }).flat();
-    trace(c, [...end(1), ...end(-1).reverse()]);
+  // The cliff: tall columns standing straight. At its two ends the outer
+  // ones have broken off, each lower than the next one in, on a slant.
+  const base = y + wall + cliff;
+  const broken = (e: -1 | 1) => {
+    let px = x + e * w * 0.488;
+    const pts: [number, number][] = [[px, y + wall]];
+    for (const [i, down] of [0.26, 0.45, 0.76].entries()) {
+      const at = y + wall + cliff * (down + hash01(i, seed + e) * 0.12);
+      const out = w * (0.012 + hash01(i, seed + e + 5) * 0.016);
+      pts.push([px + e * w * 0.002, at]);
+      px += e * out;
+      pts.push([px, at + out * (0.5 + hash01(i, seed + e + 9) * 0.9)]);
+    }
+    pts.push([px + e * w * 0.006, base]);
+    return pts;
   };
+  const face = () => trace(c, [...broken(1), ...broken(-1).reverse()]);
   face();
   grain(
     c,
@@ -200,11 +203,24 @@ export function terraceFromBelow(
   );
   face();
   ink(c, 1.8, 0.55 * (1 - far));
+  // What fell from them lies at their feet.
+  for (const e of [-1, 1])
+    for (let i = 0; i < 6; i++)
+      boulder(
+        c,
+        x + e * w * (0.5 + hash01(i, seed + e + 20) * 0.07),
+        base + w * 0.004 * (1 + hash01(i, seed + 21) * 2),
+        w * (0.009 + hash01(i, seed + e + 22) * 0.014),
+        seed * 5 + i + e,
+        light,
+        far,
+      );
   steps(
     c,
     {
-      from: [x, y + wall * 0.9],
-      to: [x + w * 0.02, y + wall + cliff + 4],
+      x,
+      top: y + wall * 0.9,
+      foot: base + 4,
       w0: w * 0.085,
       w1: w * 0.13,
       n: 15,

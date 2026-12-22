@@ -22,9 +22,9 @@ import {
 export const PEAKS = {
   // Basalt, from its deepest crack to its lit edge.
   basaltDeep: hex("#241a29"),
-  basaltShade: hex("#3f3040"),
-  basalt: hex("#66515a"),
-  basaltLit: hex("#957773"),
+  basaltShade: hex("#3b3142"),
+  basalt: hex("#605660"),
+  basaltLit: hex("#8f7d80"),
   // Ash: the paths, the benches' tops, the square's flags.
   ash: hex("#a28a85"),
   ashLit: hex("#c9ab98"),

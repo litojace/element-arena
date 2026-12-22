@@ -40,7 +40,14 @@ import {
   festivalPole,
   paperLantern,
 } from "./peaks-props";
-import { along, bench, boulder, steps, type Bench } from "./peaks-rock";
+import {
+  along,
+  bench,
+  boulder,
+  steps,
+  type Bench,
+  type Flight,
+} from "./peaks-rock";
 import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
 import { terraceFromBelow } from "./peaks-terrace";
 import { candleGroup, waxPlug } from "./peaks-wax";
@@ -82,11 +89,11 @@ function far(c: Ctx, light: PeaksLight) {
 const BENCHES: readonly Bench[] = [
   {
     edge: [
-      [1560, 372],
-      [1660, 316],
+      [1470, 384],
+      [1580, 320],
       [1830, 300],
-      [2010, 306],
-      [2110, 372],
+      [2090, 316],
+      [2200, 384],
     ],
     top: 16,
     wall: 86,
@@ -128,9 +135,9 @@ const [HIGH, MIDDLE, LOW] = BENCHES;
 const on = (b: Bench, x: number, v = 0.3) => along(b.edge, x) - b.top * v;
 
 const FLIGHTS = [
-  { b: HIGH, foot: on(MIDDLE, 1905, 0.2), x: 1905, dx: -6, w: 66, plug: true },
-  { b: MIDDLE, foot: on(LOW, 1770, 0.2), x: 1770, dx: 14, w: 92, plug: true },
-  { b: LOW, foot: STREET + 6, x: 1950, dx: -22, w: 132, plug: false },
+  { b: HIGH, foot: on(MIDDLE, 1905, 0.2), x: 1905, w: 66, plug: true },
+  { b: MIDDLE, foot: on(LOW, 1800, 0.2), x: 1800, w: 92, plug: true },
+  { b: LOW, foot: STREET + 6, x: 1950, w: 132, plug: false },
 ] as const;
 
 const small = (
@@ -151,7 +158,7 @@ const small = (
 });
 /** Up the slope, behind the square. */
 const BEHIND: readonly PeaksHouse[] = [
-  small(1510, 158, "plum", true, 12),
+  small(1580, 158, "plum", true, 12),
   small(2135, 166, "rust", false, 15),
 ];
 
@@ -302,9 +309,10 @@ function mid(c: Ctx, light: PeaksLight) {
   ]);
   terraceFromBelow(
     c,
-    { x: 1835, y: 158, w: 400, cliff: 130, seed: 160, far: 0.08 },
+    { x: 1835, y: 158, w: 380, cliff: 132, seed: 160, far: 0.08 },
     { ...light, sun: PEAKS.basaltLit, dark: Math.max(0.62, light.dark) },
   );
+  let above: Flight | undefined;
   BENCHES.forEach((b, i) => {
     bench(c, b, light);
     if (b === LOW)
@@ -317,32 +325,22 @@ function mid(c: Ctx, light: PeaksLight) {
       peaksHouse(c, h, light),
     );
     const f = FLIGHTS[i];
-    steps(
-      c,
-      {
-        from: [f.x, along(b.edge, f.x) - 2],
-        to: [f.x + f.dx, f.foot],
-        w0: f.w,
-        w1: f.w * 1.25,
-        n: i === 2 ? 11 : 8,
-        seed: 190 + i,
-        far: b.far,
-      },
-      light,
-    );
-    if (f.plug)
-      waxPlug(
-        c,
-        f.x + f.dx * 0.2,
-        along(b.edge, f.x),
-        f.w * 1.34,
-        (f.foot - along(b.edge, f.x)) * 0.94,
-        195 + i,
-        light,
-        b.far,
-      );
+    const flight: Flight = {
+      x: f.x,
+      top: along(b.edge, f.x) - 2,
+      foot: f.foot,
+      w0: f.w,
+      w1: f.w * 1.24,
+      n: i === 2 ? 11 : 8,
+      seed: 190 + i,
+      far: b.far,
+    };
+    steps(c, flight, light);
+    // The wax over the flight above, whose pool lies on this bench.
+    if (above) waxPlug(c, above, light);
+    above = f.plug ? { ...flight, seed: 195 + i } : undefined;
   });
-  candleGroup(c, 1650, on(LOW, 1650, 0.15), 124, 141, light, 0.06);
+  candleGroup(c, 1694, on(LOW, 1694, 0.15), 124, 141, light, 0.06);
   candleGroup(c, 2075, on(LOW, 2075, 0.15), 92, 142, light, 0.06);
   candleGroup(c, 2010, on(MIDDLE, 2010, 0.15), 74, 143, light, 0.13);
   flagstones(c, STREET - 4, light);

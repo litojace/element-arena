@@ -51,10 +51,10 @@ export interface Bench {
   glow?: number;
 }
 
-/** Column number, and how far across it, at x: no two one width. */
-function columnAt(x: number, width: number, seed: number) {
+/** Column number, and how far across it, at x: slivers beside stout ones. */
+export function columnAt(x: number, width: number, seed: number) {
   const cell = Math.floor(x / width);
-  const joint = (k: number) => (k + (hash01(k, seed) - 0.5) * 0.56) * width;
+  const joint = (k: number) => (k + (hash01(k, seed) - 0.5) * 0.86) * width;
   const own =
     x < joint(cell) ? cell - 1 : x >= joint(cell + 1) ? cell + 1 : cell;
   const a = joint(own),
@@ -64,7 +64,8 @@ function columnAt(x: number, width: number, seed: number) {
 
 /**
  * Basalt columns per texel: each a prism of a lit, a front and a shaded
- * face, cracked across at its own heights, ash on its head.
+ * face, some standing forward of the rest, a few cracked across part of
+ * their width.
  */
 export function columnsAt(
   x: number,
@@ -78,15 +79,20 @@ export function columnsAt(
   const down = clamp01((y - o.head) / Math.max(1, o.foot - o.head));
   const west = 0.26 + own * 0.12,
     east = 0.7 + own * 0.1;
-  let k = u < west ? 0.36 : u > east ? -0.5 : -0.06;
-  k += (own - 0.5) * 0.3;
-  k += (fbm(x / 9, y / 34, o.seed + 2, 3) - 0.5) * 0.5;
-  // Cracks across: a dark line, its lower lip lit.
-  const len = o.width * (1.5 + own * 1.8);
-  const at = ((y + own * 977) % len) / len;
-  const crack = 1.6 / len;
-  if (at < crack * 1.3) k -= 0.42;
-  else if (at < crack * 2.9) k += 0.16;
+  let k = u < west ? 0.26 : u > east ? -0.42 : -0.06;
+  k += (own - 0.5) * 0.34;
+  // Whole stretches of the wall stand forward, or back in their own shade.
+  k += (fbm(x / (o.width * 6), y / 260, o.seed + 6, 2) - 0.5) * 0.7;
+  k += (fbm(x / 9, y / 20, o.seed + 2, 4) - 0.5) * 0.62;
+  // A crack across at no set height, in one column of three; slanted, and
+  // gone before it reaches the other side.
+  const from = hash01(id, o.seed + 7),
+    reach = 0.45 + hash01(id, o.seed + 8) * 0.5;
+  const high =
+    o.head + (o.foot - o.head) * (0.18 + hash01(id, o.seed + 9) * 0.6);
+  const off = y - high - (u - 0.5) * w * (from - 0.16) * 1.6;
+  if (from < 0.33 && (from < 0.16 ? u : 1 - u) < reach && Math.abs(off) < 1)
+    k -= 0.4;
   // The joint between two columns.
   const near = Math.min(u, 1 - u) * w;
   if (near < Math.max(0.9, o.width * 0.05)) k -= 0.6;
@@ -97,10 +103,20 @@ export function columnsAt(
   return col;
 }
 
-/** A column's head stands a little over or under the edge. */
+/**
+ * A column's head stands a little over or under the edge; one in five has
+ * broken off lower, on a slant.
+ */
 const headOf = (x: number, b: Bench) => {
-  const { id } = columnAt(x, b.col, b.seed);
-  return (hash01(id, b.seed + 4) - 0.5) * b.col * 0.42;
+  const { id, u, w } = columnAt(x, b.col, b.seed);
+  const own = hash01(id, b.seed + 4);
+  const level = (own - 0.5) * b.col * 0.36;
+  if (own < 0.8) return level;
+  return (
+    level +
+    b.col * (own - 0.8) * 3 +
+    (u - 0.5) * w * (hash01(id, b.seed + 5) - 0.5) * 1.3
+  );
 };
 
 /** A bench: its wall of columns, its ash top, the broken ones at its foot. */
@@ -187,26 +203,34 @@ export function bench(c: Ctx, b: Bench, light: PeaksLight) {
   c.stroke();
 }
 
-/** Basalt steps from (x0, y0) at the top down to (x1, y1), widening. */
-export function steps(
-  c: Ctx,
-  o: {
-    from: Pt;
-    to: Pt;
-    w0: number;
-    w1: number;
-    n: number;
-    seed: number;
-    far?: number;
-  },
-  light: PeaksLight,
-) {
-  const { from, to, w0, w1, n, seed, far = 0 } = o;
-  const at = (t: number): [number, number, number] => [
-    from[0] + (to[0] - from[0]) * t,
-    from[1] + (to[1] - from[1]) * t,
-    (w0 + (w1 - w0) * t) / 2,
-  ];
+/** A flight of steps seen from in front: its top, its foot, its widths. */
+export interface Flight {
+  x: number;
+  top: number;
+  foot: number;
+  w0: number;
+  w1: number;
+  n: number;
+  seed: number;
+  far?: number;
+}
+/** How much of each step's height on the picture is its tread. */
+export const TREAD = 0.4;
+
+/** A point `t` of the way down a flight: its middle, height, half width. */
+export const downFlight = (
+  { x, top, foot, w0, w1 }: Flight,
+  t: number,
+): [number, number, number] => [
+  x,
+  top + (foot - top) * t,
+  (w0 + (w1 - w0) * t) / 2,
+];
+
+/** Basalt steps, widening on their way down. */
+export function steps(c: Ctx, f: Flight, light: PeaksLight) {
+  const { n, seed, far = 0 } = f;
+  const at = (t: number) => downFlight(f, t);
   const [ax, ay, ah] = at(0),
     [bx, by, bh] = at(1);
   // The cut they lie in: dark either side.
@@ -215,8 +239,8 @@ export function steps(
     (s) => {
       trace(s, [
         [ax - ah - 5, ay],
-        [ax + ah + 9, ay],
-        [bx + bh + 14, by],
+        [ax + ah + 5, ay],
+        [bx + bh + 6, by],
         [bx - bh - 6, by],
       ]);
       s.fill();
@@ -227,7 +251,7 @@ export function steps(
   for (let i = 0; i < n; i++) {
     const [x, y, h] = at(i / n),
       [x2, y2, h2] = at((i + 1) / n);
-    const tread = (y2 - y) * 0.4;
+    const tread = (y2 - y) * TREAD;
     const own = (hash01(i, seed) - 0.5) * 0.26;
     trace(c, [
       [x - h, y],

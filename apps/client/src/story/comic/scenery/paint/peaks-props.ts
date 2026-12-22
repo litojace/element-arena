@@ -494,14 +494,38 @@ export function offeringUrn(c: Ctx, light: PeaksLight) {
   });
   body();
   ink(c, 3.4, 0.88);
-  // Two ring handles.
-  for (const e of [-1, 1]) {
+  // Two handles, cast in one with it: out of the shoulder, back at the belly.
+  for (const e of [-1, 1] as const) {
+    const [up, low]: [number, number][] = [
+      [x + e * r * 0.93, foot - 244],
+      [x + e * r * 0.98, foot - 146],
+    ];
     c.beginPath();
-    c.ellipse(x + e * r * 1.02, foot - 186, 22, 36, 0, 0, Math.PI * 2);
-    ink(c, 13, 0.9);
-    c.lineWidth = pen(8);
-    c.strokeStyle = css(aired(light, [150, 108, 74], e < 0 ? 0.25 : -0.2, 0));
+    c.moveTo(...up);
+    c.bezierCurveTo(
+      x + e * r * 1.36,
+      foot - 262,
+      x + e * r * 1.36,
+      foot - 150,
+      ...low,
+    );
+    c.lineCap = "round";
+    ink(c, 26, 0.9);
+    c.lineWidth = pen(20);
+    c.strokeStyle = css(aired(light, [150, 108, 74], e < 0 ? 0.2 : -0.24, 0));
     c.stroke();
+    // The plate each end is riveted through.
+    for (const [px, py] of [up, low]) {
+      c.beginPath();
+      c.ellipse(px - e * 4, py, 11, 15, 0, 0, Math.PI * 2);
+      c.fillStyle = css(aired(light, [150, 108, 74], e < 0 ? 0.3 : -0.14, 0));
+      c.fill();
+      ink(c, 2.6, 0.85);
+      c.beginPath();
+      c.arc(px - e * 4, py, 3.4, 0, Math.PI * 2);
+      c.fillStyle = css(aired(light, [106, 74, 52], -0.2, 0));
+      c.fill();
+    }
   }
   // The mouth: a thick lip, dark inside, grey ash heaped in it.
   const lip = (k: number) => {

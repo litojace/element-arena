@@ -20,6 +20,7 @@ import {
   type RGB,
 } from "./brush";
 import { PEAKS, aired, peaksShade, type PeaksLight } from "./peaks-light";
+import { TREAD, columnAt, downFlight, type Flight } from "./peaks-rock";
 
 /** Wax on a round thing, `u` across it (-1 west, 1 east): soft, never hard. */
 export const waxTone = (u: number) => {
@@ -255,85 +256,85 @@ export function waxPool(
 }
 
 /**
- * A wax plug: one fall of old wax that ran down over a flight of steps and
- * set hard, `w` wide and `h` tall, spilt from the bench above. It is made
- * of runs side by side, each round and each stopping where it cooled, and
- * it swells over every step under it.
+ * A flight of steps the old wax ran down and set on: a puddle on the bench
+ * over its lip, one fall over treads and risers alike in runs side by side,
+ * the steps' shape still swelling under it, and a pool spread on the ground
+ * at its foot. Draw the steps first: their ends show past it.
  */
-export function waxPlug(
-  c: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  seed: number,
-  light: PeaksLight,
-  far = 0,
-) {
-  const runs = 7,
-    x0 = x - w / 2,
-    treads = 3;
-  /** Which run is at tx, and how far across it (-1 to 1). */
-  const runAt = (tx: number, ty: number) => {
-    const sway =
-      (fbm(ty / (h * 0.55), tx / (w * 0.22), seed + 3, 2) - 0.5) * 1.5;
-    const at = ((tx - x0) / w) * runs + sway;
-    const id = Math.floor(at);
-    return { id, u: (at - id) * 2 - 1 };
-  };
-  /** Where the fall stops at tx: longest near its middle, round-ended. */
-  const footAt = (tx: number) => {
-    const at = ((tx - x0) / w) * runs,
-      id = Math.max(0, Math.min(runs - 1, Math.floor(at)));
-    const v = clamp01(at - id) * 2 - 1;
-    const out = Math.abs((id + 0.5) / runs - 0.5) * 2;
-    const len = 0.98 - out ** 2 * 0.4 - hash01(id, seed) * 0.46;
-    const end = (w / runs) * 0.75;
-    return y + h * len - end * (1 - Math.sqrt(Math.max(0, 1 - v * v * 0.96)));
-  };
-  const spill = h * 0.13;
-  const outline: [number, number][] = [];
-  for (let i = 0; i <= 24; i++) {
-    const a = Math.PI + (i / 24) * Math.PI;
-    outline.push([
-      x + Math.cos(a) * w * 0.56,
-      y + Math.sin(a) * spill * (0.8 + hash01(i, seed + 8) * 0.16),
-    ]);
-  }
-  for (let i = 0; i <= 90; i++) {
-    const tx = x0 + w - (i / 90) * w;
-    outline.push([tx, footAt(tx)]);
-  }
+export function waxPlug(c: Ctx, f: Flight, light: PeaksLight) {
+  const { x, top, foot, w0, w1, n, seed, far = 0 } = f;
+  const h = foot - top,
+    rise = h / n;
+  waxPool(c, x, top - rise * 0.1, w0 * 0.66, rise * 0.7, seed, light, far);
   peaksShade(
     c,
     (g) => {
-      g.translate(w * 0.05, h * 0.05);
-      trace(g, outline);
+      g.beginPath();
+      g.ellipse(x + w1 * 0.14, foot, w1 * 0.9, rise * 0.8, 0, 0, Math.PI * 2);
       g.fill();
     },
-    0.5 * (1 - far),
-    w * 0.03,
+    0.4 * (1 - far),
+    w1 * 0.04,
   );
-  trace(c, outline);
+  waxPool(c, x, foot, w1 * 0.92, rise * 0.85, seed + 1, light, far);
+  /** Its half width down there: it wanders, and spreads at both ends. */
+  const half = (t: number, e: -1 | 1) => {
+    const own = fbm(t * 5, e * 3 + seed, 5, 3) - 0.5;
+    const spread =
+      clamp01((0.12 - t) / 0.12) ** 2 * 0.2 +
+      clamp01((t - 0.72) / 0.28) ** 2 * 0.42;
+    const swell = Math.sin((t * n - 0.1) * Math.PI * 2) * 0.025;
+    return downFlight(f, t)[2] * (0.84 + own * 0.42 + spread + swell);
+  };
+  const side = (e: -1 | 1) =>
+    Array.from({ length: 73 }, (_, i): [number, number] => {
+      const t = i / 72;
+      return [x + e * half(t, e), top + h * t];
+    });
+  const [west, east] = [side(-1), side(1)];
+  trace(c, [...west, ...[...east].reverse()]);
+  // Runs side by side the whole way down, stout ones beside thin ones.
+  const wide = w0 / 5;
   grain(
     c,
-    { x: x - w * 0.6, y: y - spill, w: w * 1.2, h: h + spill * 1.2 },
-    1.3,
+    { x: x - w1, y: top - 1, w: w1 * 2, h: h + 2 },
+    Math.max(0.8, rise / 16),
     (tx, ty) => {
-      const down = clamp01((ty - y) / h);
-      const { id, u } = runAt(tx, ty);
-      const own = (hash01(id, seed + 5) - 0.5) * 0.2;
-      // Over each step it bulges: lit on the tread's lip, dark under it.
-      const step = down * treads + hash01(id, seed + 6) * 0.8;
-      const swell = Math.sin(step * Math.PI * 2) * 0.06;
-      const across = (tx - x) / (w * 0.5);
-      const face = waxTone(u * 0.94) * 0.8 + own + swell - across * 0.14 - 0.1;
-      const flat = 0.26 + (fbm(tx / 30, ty / 6, seed, 3) - 0.5) * 0.3;
-      const over = clamp01((ty - y + spill * 0.2) / (spill * 0.9));
-      const k = flat + (face - flat) * over - down * 0.12;
+      const t = clamp01((ty - top) / h);
+      const across = (tx - x) / downFlight(f, t)[2];
+      const sway = (fbm(t * 2.2, across, seed + 3, 2) - 0.5) * wide * 1.5;
+      const { id, u: part } = columnAt(
+        across * (w0 / 2) + sway,
+        wide,
+        seed + 2,
+      );
+      const u = part * 2 - 1;
+      // Soft swells over the steps' edges, nearly level across the runs.
+      const step = Math.cos(
+        (t * n - TREAD * 0.8 - (1 - u * u) * 0.14 + hash01(id, seed) * 0.16) *
+          Math.PI *
+          2,
+      );
+      let k =
+        waxTone(u * 0.92) * 0.6 +
+        step * 0.085 +
+        (hash01(id, seed + 5) - 0.5) * 0.16 -
+        across * 0.14 -
+        0.04;
+      k += (fbm(tx / 14, ty / 22, seed + 4, 3) - 0.5) * 0.12;
+      // Flat where it comes over the lip, and where it runs into its pool.
+      const flat = Math.max(
+        clamp01((0.09 - t) / 0.09),
+        clamp01((t - 0.86 - hash01(id, seed + 6) * 0.08) / 0.06),
+      );
+      k += (0.28 - k) * flat;
       return [...waxColour(light, k, far), 255];
     },
   );
-  trace(c, outline);
-  ink(c, Math.min(2.2, 1.1 + w / 120), 0.62 * (1 - far));
+  // Its two edges; its head and its foot are one with the puddles there.
+  for (const edge of [west, east]) {
+    c.beginPath();
+    edge.slice(3, 66).forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p)));
+    ink(c, Math.min(2, 1 + w0 / 120), 0.55 * (1 - far));
+  }
 }

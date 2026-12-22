@@ -25,7 +25,7 @@ import {
   type RGB,
 } from "./brush";
 import { circleOn, onFloor, onPicture, type FloorPlane } from "./floor-plane";
-import { blocksAt, peaksHouse } from "./peaks-houses";
+import { blocksAt, houseLights, peaksHouse } from "./peaks-houses";
 import {
   DUSK,
   NIGHT,
@@ -38,7 +38,8 @@ import { bench, type Bench } from "./peaks-rock";
 import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
 import { brazier, brazierShade } from "./peaks-terrace";
 import { candleGroup } from "./peaks-wax";
-import { fireColumn, fireGlow } from "./sky-terrace-fire";
+import { roundJoints, stoneAt, type RoundFloor } from "./round-floor";
+import { FIRE_SHAPES, fireColumn, fireGlow } from "./sky-terrace-fire";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -55,8 +56,11 @@ const FLOOR: FloorPlane = { cx: W / 2, horizon: HY, eye: 230, lens: 2500 };
 const R = 0.34;
 const court = (px: number) => (px / 290) * R;
 /** The rings' radii and their stones, as the court has them. */
-const RINGS = [0, 64, 122, 180, 234, 290].map(court);
-const STONES = [1, 8, 14, 20, 30];
+const CIRCLE: RoundFloor = {
+  rings: [0, 64, 122, 180, 234, 290].map(court),
+  stones: [1, 8, 14, 20, 30],
+  turn: 0.031,
+};
 /** The three braziers: one at the back, two to the sides. */
 export const FIRES = [
   [0, 1.215],
@@ -81,21 +85,12 @@ function floorAt(
   let id: number,
     k = 0,
     bronze = 0;
-  if (circle && r < R) {
-    const ring = RINGS.findIndex((q, i) => i > 0 && r < q) - 1;
-    const n = STONES[ring];
-    const a = Math.atan2(gz - 1, gx) / (Math.PI * 2) + 0.5 + ring * 0.031;
-    const u = a * n;
-    id = 100 + ring * 40 + (Math.floor(u) % n);
-    // Joints lie flatter to the eye the more they run across it.
+  const laid = circle ? stoneAt(CIRCLE, gx, gz) : undefined;
+  if (laid) {
+    id = 100 + laid.ring * 40 + laid.stone;
+    // The band lies flatter to the eye the more it runs across it.
     const c = Math.abs(gx) / (r || 1);
     const px = across * c + away * (1 - c);
-    k -= joint(Math.min(r - RINGS[ring], RINGS[ring + 1] - r), px);
-    if (n > 1) {
-      const side =
-        (Math.min(u - Math.floor(u), Math.ceil(u) - u) * r * 2 * Math.PI) / n;
-      k -= joint(side, across * (1 - c) + away * c);
-    }
     bronze = clamp01(2.4 - Math.abs(r - court(247)) * px);
   } else {
     // Courses of long slabs, the next one's joints never over the last's.
@@ -107,7 +102,6 @@ function floorAt(
     id = row * 57 + cell;
     k -= joint(Math.min(v, 1 - v) * 0.088, away);
     k -= joint(Math.min(u - cell, cell + 1 - u) * long, across);
-    if (circle) k -= joint(r - R, (across + away) / 2, 2.4);
   }
   const own = hash01(id, 73);
   k += (own - 0.5) * 0.34;
@@ -266,6 +260,7 @@ function far(c: Ctx, light: PeaksLight) {
 
 function mid(c: Ctx, light: PeaksLight) {
   floor(c, light, BACK, true);
+  roundJoints(c, FLOOR, CIRCLE);
   parapet(
     c,
     {
@@ -290,13 +285,14 @@ const COLUMNS = FIRES.map((f, i) => {
     x,
     y: y - h * 0.9,
     w: h * 0.54,
-    h: h * 2.9,
+    h: h * 2.6,
+    shape: FIRE_SHAPES[i],
     floor: y,
     seed: 751 + i * 7,
   };
 });
 const fires = (c: Ctx) =>
-  COLUMNS.forEach((f) => fireColumn(c, f.x, f.y, f.w, f.h, f.seed));
+  COLUMNS.forEach((f) => fireColumn(c, f.x, f.y, f.w, f.h, f.shape, f.seed));
 /** Their light: round them, and in pools on the floor. */
 const fireLight = (c: Ctx) =>
   COLUMNS.forEach((f) => {
@@ -304,40 +300,61 @@ const fireLight = (c: Ctx) =>
     bloom(c, f.x, f.floor + 8, f.w * 4.8, f.w * 0.78, PEAKS.lava, 0.55);
   });
 
+/** Where the village stands under the terrace, farthest row first. */
+const BELOW = [
+  { y: 634, s: 50, far: 0.5 },
+  { y: 662, s: 66, far: 0.32 },
+  { y: 704, s: 86, far: 0.14 },
+] as const;
+
+/**
+ * The village below and behind the terrace: roofs over roofs down the
+ * mount's side, each row's walls behind the next, the last behind the
+ * parapet, haze between them and a few windows lit.
+ */
+function villageBelow(c: Ctx, light: PeaksLight) {
+  const roofs = ["honey", "plum", "rust", "slate", "brick"] as const;
+  BELOW.forEach(({ y, s, far }, row) => {
+    let x = 560 - row * 90 + hash01(row, 782) * 40;
+    for (let i = 0; x < 3040 + row * 90; i++) {
+      const seed = 785 + row * 60 + i;
+      const house = {
+        x,
+        y: y + (hash01(seed, 1) - 0.5) * s * 0.3 + ((x - 1800) / 1500) ** 2 * 8,
+        s: s * (0.88 + hash01(seed, 2) * 0.24),
+        roof: roofs[Math.floor(hash01(seed, 3) * roofs.length)],
+        wood: PEAKS.wood,
+        gable: hash01(seed, 4) > 0.45,
+        seed,
+        far,
+      };
+      peaksHouse(c, house, light);
+      if (hash01(seed, 5) > 0.72) houseLights(c, house, 0.9 - far);
+      x += s * (0.86 + hash01(seed, 6) * 0.6);
+    }
+    veil(c, 0, W, y - s * 0.7, y + 6, light.haze, 0, 0.34);
+  });
+}
+
 /** The terrace's edge: the parapet close by, the village's roofs far below. */
 function edge(c: Ctx, light: PeaksLight) {
-  // The mount's foot, ash-grey, and the houses on it, farthest first.
+  // The mount's side they stand on, ash-grey, falling away at both ends.
   const slope: Bench = {
     edge: [
-      [-20, 700],
+      [180, 740],
+      [620, 700],
       [1800, 690],
-      [3620, 704],
+      [2980, 700],
+      [3420, 740],
     ],
-    top: 112,
+    top: 96,
     wall: 60,
     col: 20,
     seed: 781,
-    far: 0.3,
+    far: 0.42,
   };
   bench(c, slope, light);
-  const roofs = ["honey", "plum", "rust", "slate", "brick"] as const;
-  for (let i = 0; i < 26; i++) {
-    const near = i / 25;
-    peaksHouse(
-      c,
-      {
-        x: 1800 + (hash01(i, 782) - 0.5) * (1500 + near * 1300),
-        y: 616 + near * 74,
-        s: 40 + near * 44,
-        roof: roofs[i % roofs.length],
-        wood: PEAKS.wood,
-        gable: i % 3 === 0,
-        seed: 785 + i,
-        far: 0.36 - near * 0.2,
-      },
-      light,
-    );
-  }
+  villageBelow(c, light);
   floor(c, light, 748, false);
   parapet(c, { foot: 750, tall: 96, block: 40, piers: [230, 3370] }, light);
   candleGroup(c, 880, 776, 130, 801, light);

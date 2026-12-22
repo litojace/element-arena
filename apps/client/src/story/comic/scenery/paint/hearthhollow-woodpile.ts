@@ -566,6 +566,21 @@ function litter() {
 
 function grove(c: Ctx, light: PeaksLight) {
   leafFloor(c, 604, light);
+  // The wood goes on behind them, crown against crown, in the haze.
+  for (const [row, y, h, far] of [
+    [0, 598, 110, 0.72],
+    [1, 604, 140, 0.6],
+  ])
+    for (let i = 0; i < 40; i++)
+      chestnutTree(
+        c,
+        -40 + i * 94 + row * 47 + (hash01(i, 670 + row) - 0.5) * 50,
+        y + hash01(i, 672 + row) * 6,
+        h * (0.8 + hash01(i, 674 + row) * 0.4),
+        900 + row * 50 + i,
+        light,
+        far,
+      );
   // The shelf's trees behind, in clumps, the farther ones in more haze.
   const trees: [number, number, number, number][] = [
     [150, 612, 260, 0.36],
@@ -585,7 +600,7 @@ function grove(c: Ctx, light: PeaksLight) {
   trees.forEach(([x, y, h, far], i) =>
     chestnutTree(c, x, y, h, 681 + i, light, far),
   );
-  bloom(c, W / 2, 610, W * 0.6, 60, light.haze, 0.3);
+  bloom(c, W / 2, 606, W * 0.6, 34, light.haze, 0.2);
   leafFloor(c, 640, light);
   const lying = litter();
   // What lies behind the trunks' feet, the trunks, then what lies before.

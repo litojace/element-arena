@@ -36,6 +36,7 @@ import {
   obsidian,
   steps,
   type Bench,
+  type Flight,
 } from "./peaks-rock";
 import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
 import { terraceFromBelow } from "./peaks-terrace";
@@ -260,11 +261,11 @@ const HOUSES: readonly (Omit<PeaksHouse, "y"> & { on: Bench })[] = [
 
 /** The Wax Steps, one flight a bench, from side to side as they climb. */
 const FLIGHTS = [
-  { top: B1, foot: 818, x: 1610, dx: -14, w: 92, plug: false },
-  { top: B2, foot: on(B1, 2230, 0.2), x: 2230, dx: 16, w: 80, plug: true },
-  { top: B3, foot: on(B2, 1790, 0.2), x: 1790, dx: -10, w: 68, plug: false },
-  { top: B4, foot: on(B3, 2330, 0.2), x: 2330, dx: 12, w: 56, plug: true },
-  { top: B5, foot: on(B4, 2090, 0.2), x: 2090, dx: 0, w: 46, plug: true },
+  { top: B1, foot: 818, x: 1610, w: 92, plug: false },
+  { top: B2, foot: on(B1, 2230, 0.2), x: 2230, w: 80, plug: true },
+  { top: B3, foot: on(B2, 1790, 0.2), x: 1790, w: 68, plug: false },
+  { top: B4, foot: on(B3, 2330, 0.2), x: 2330, w: 56, plug: true },
+  { top: B5, foot: on(B4, 2090, 0.2), x: 2090, w: 46, plug: true },
 ] as const;
 
 /** The road in, up from the panel's foot to the first flight. */
@@ -307,14 +308,19 @@ function road(c: Ctx, light: PeaksLight) {
 /** Broken columns and drifted ash along the lowest wall's foot. */
 function rubble(c: Ctx, light: PeaksLight) {
   const r = rng(140);
-  const ash = (x: number) => 797 - fbm(x / 70, 4, 141, 3) ** 2 * 34;
+  // Ash lies along the wall, and is banked up against the first flight's
+  // two sides, where nobody treads.
+  const ash = (x: number) =>
+    797 -
+    fbm(x / 70, 4, 141, 3) ** 2 * 34 -
+    Math.exp(-(((Math.abs(x - 1610) - 70) / 34) ** 2)) * 15;
   const drift: [number, number][] = [];
   for (let x = 0; x <= W; x += 6) drift.push([x, ash(x)]);
   // Never over the first flight's foot.
-  const flight = (x: number) => Math.abs(x - 1598) < 78;
+  const flight = (x: number) => Math.abs(x - 1610) < 54;
   for (const side of [
-    drift.filter(([x]) => x < 1598 && !flight(x)),
-    drift.filter(([x]) => x > 1598 && !flight(x)),
+    drift.filter(([x]) => x < 1610 && !flight(x)),
+    drift.filter(([x]) => x > 1610 && !flight(x)),
   ]) {
     const [first, last] = [side[0], side[side.length - 1]];
     trace(c, [...side, [last[0], 812], [first[0], 812]]);
@@ -339,9 +345,16 @@ function rubble(c: Ctx, light: PeaksLight) {
   }
   for (let i = 0; i < 34; i++) {
     const x = 420 + r() * 2960;
-    if (Math.abs(x - 1598) > 105)
+    if (Math.abs(x - 1610) > 105)
       boulder(c, x, 803 + r() * 7, 7 + r() * r() * 17, 150 + i, light);
   }
+  for (const [x, s] of [
+    [1537, 13],
+    [1548, 7],
+    [1678, 9],
+    [1690, 15],
+  ])
+    boulder(c, x, 808, s, 190 + s, light);
 }
 
 /** The Wish Wall from afar: a cliff hung with small paper lanterns. */
@@ -412,6 +425,7 @@ function mid(c: Ctx, light: PeaksLight) {
     { x: 2090, y: 188, w: 500, cliff: 150, seed: 60, far: 0.05 },
     SUMMIT,
   );
+  let above: Flight | undefined;
   BENCHES.forEach((b, i) => {
     bench(c, b, light);
     // What stands on this bench, back to front, then the flight below it.
@@ -428,30 +442,20 @@ function mid(c: Ctx, light: PeaksLight) {
     );
     candlesOn(c, b, light);
     const f = FLIGHTS[FLIGHTS.length - 1 - i];
-    steps(
-      c,
-      {
-        from: [f.x, along(b.edge, f.x) - 2],
-        to: [f.x + f.dx, f.foot],
-        w0: f.w,
-        w1: f.w * 1.22,
-        n: 7,
-        seed: 90 + i,
-        far: b.far,
-      },
-      light,
-    );
-    if (f.plug)
-      waxPlug(
-        c,
-        f.x + f.dx * 0.2,
-        along(b.edge, f.x),
-        f.w * 1.34,
-        (f.foot - along(b.edge, f.x)) * 0.94,
-        95 + i,
-        light,
-        b.far,
-      );
+    const flight: Flight = {
+      x: f.x,
+      top: along(b.edge, f.x) - 2,
+      foot: f.foot,
+      w0: f.w,
+      w1: f.w * 1.24,
+      n: 7,
+      seed: 90 + i,
+      far: b.far,
+    };
+    steps(c, flight, light);
+    // The wax over the flight above, whose pool lies on this bench.
+    if (above) waxPlug(c, above, light);
+    above = f.plug ? { ...flight, seed: 95 + i } : undefined;
   });
   road(c, light);
   rubble(c, light);

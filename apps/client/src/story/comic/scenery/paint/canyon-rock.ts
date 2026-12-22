@@ -31,7 +31,9 @@ const BANDS: readonly RGB[] = [
 
 /**
  * Banded sandstone per texel: beds of rock, each its own red, bent a
- * little; `band` is a bed's height. Buttresses catch the west light.
+ * little; `band` is a bed's height. Matte: a wall breaks into faces about
+ * `relief` wide, each one flat tone by the way it turns, a few of them
+ * parted by a crack that wanders down and closes.
  */
 export function sandstoneAt(
   x: number,
@@ -46,15 +48,19 @@ export function sandstoneAt(
   const bed = Math.floor(bend / band);
   const v = bend / band - bed;
   const col = BANDS[Math.floor(hash01(bed, seed + 1) * BANDS.length)];
-  // The face in and out: lit where it turns west, dark where it turns away.
-  const at = (px: number) => fbm(px / relief, y / (relief * 5), seed + 2, 3);
-  const turn = Math.max(
-    -0.4,
-    Math.min(0.34, (at(x + relief * 0.12) - at(x - relief * 0.12)) * 3),
-  );
-  let lit = k + turn + (fbm(x / 13, y / 6, seed + 3, 3) - 0.5) * 0.34;
+  const at =
+    x / relief + (fbm(x / (relief * 0.8), y / 46, seed + 9, 4) - 0.5) * 1.5;
+  const face = Math.floor(at);
+  const off = Math.min(at - face, face + 1 - at) * relief;
+  let lit = k + (hash01(face, seed + 7) - 0.5) * 0.36;
+  const crack = face + (at - face > 0.5 ? 1 : 0);
+  // Open for part of its way down only, thinner to its ends.
+  const open = clamp01((fbm(y / 90, crack * 3, seed + 8, 2) - 0.46) * 9);
+  lit -= clamp01(open * 1.7 - off / 1.7) * 0.5;
+  lit += (fbm(x / 13, y / 6, seed + 3, 3) - 0.5) * 0.42;
+  lit += (fbm(x / 3.4, y / 2.6, seed + 5, 2) - 0.5) * 0.2;
   // Each bed's lip stands out a little; its foot is undercut.
-  if (v < 0.1) lit += 0.16;
+  if (v < 0.1) lit += 0.14;
   if (v > 0.86) lit -= 0.3 * hash01(bed, seed + 4) + 0.1;
   return aired(light, col, lit, far);
 }
@@ -214,12 +220,16 @@ export function hoodoo(
     k: number,
   ) =>
     grain(c, box, 1.5, (tx, ty) => {
-      const u = (tx - x - lean * clamp01((y - ty) / h)) / w;
+      // Three rough faces, not a turned post: sun, front and shade.
+      const u =
+        (tx - x - lean * clamp01((y - ty) / h)) / w +
+        (fbm(tx / 14, ty / 17, seed + 11, 3) - 0.5) * 0.44;
+      const face = u < -0.13 ? 0.2 : u < 0.17 ? -0.04 : -0.36;
       return [
         ...sandstoneAt(
           tx,
           ty,
-          { band: h * 0.075, relief: 60, seed, k: k - u * 0.8 },
+          { band: h * 0.075, relief: h * 0.5, seed, k: k + face },
           light,
           far,
         ),

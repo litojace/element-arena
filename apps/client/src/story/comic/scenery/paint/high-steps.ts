@@ -22,7 +22,8 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { circleOn, onFloor, onPicture, type FloorPlane } from "./floor-plane";
+import { onFloor, onPicture, type FloorPlane } from "./floor-plane";
+import { onRing, roundJoints, stoneAt, type RoundFloor } from "./round-floor";
 import { blocksAt } from "./peaks-houses";
 import { DUSK, PEAKS, aired, peaksShade, type PeaksLight } from "./peaks-light";
 import { festivalPole } from "./peaks-props";
@@ -70,56 +71,71 @@ const CARVED = 0.05;
 const BACK = 520;
 
 /** The ring's flags: rounds of stones about one round stone. */
-const ROUNDS = [0, 0.07, 0.15, 0.24, R - CARVED, R];
-const STONES = [1, 7, 12, 18, 30];
-
-const joint = (d: number, px: number, wide: number) =>
-  clamp01(wide - d * px) * 0.55;
+const FLAGS: RoundFloor = {
+  rings: [0, 0.07, 0.15, 0.24, R - CARVED, R],
+  stones: [1, 7, 12, 18, 30],
+  turn: 0.037,
+};
+const RIM = FLAGS.stones.length - 1;
 
 function groundAt(x: number, y: number, light: PeaksLight): RGB {
-  const { gx, gz, across, away } = onFloor(GROUND, x, y);
+  const { gx, gz } = onFloor(GROUND, x, y);
   const r = Math.hypot(gx, gz - 1);
   const grit = (valueNoise(x / 2.3, y / 1.8, 811) - 0.5) * 0.13;
   const n = fbm(gx * 24, gz * 24, 812, 4);
-  if (r > R) {
+  const laid = stoneAt(FLAGS, gx, gz);
+  if (!laid) {
     // Packed ash, trodden paler on the way up to the ring.
     const path = Math.exp(-((gx / 0.13) ** 2)) * 0.2;
     const k =
       (n - 0.5) * 0.9 + grit + path - 0.06 - clamp01(1 - (r - R) * 22) * 0.3;
     return aired(light, mix(PEAKS.ash, PEAKS.basalt, 0.22), k);
   }
-  const ring = ROUNDS.findIndex((q, i) => i > 0 && r < q) - 1;
-  const count = STONES[ring];
-  const u =
-    (Math.atan2(gz - 1, gx) / (Math.PI * 2) + 0.5 + ring * 0.037) * count;
-  const id = 40 * ring + (Math.floor(u) % count);
-  const flat = Math.abs(gx) / (r || 1);
-  const out = across * flat + away * (1 - flat),
-    along = across * (1 - flat) + away * flat;
+  const id = 40 * laid.ring + laid.stone;
   let k = (hash01(id, 813) - 0.5) * 0.3 + (n - 0.5) * 0.6 + grit + 0.06;
-  k -= joint(Math.min(r - ROUNDS[ring], ROUNDS[ring + 1] - r), out, 2.6);
-  if (count > 1)
-    k -= joint(
-      (Math.min(u - Math.floor(u), Math.ceil(u) - u) * r * 2 * Math.PI) / count,
-      along,
-      2.6,
-    );
   let col: RGB = mix(PEAKS.stone, PEAKS.ashLit, hash01(id, 814) * 0.4);
-  if (ring === 4) {
-    // The rim: a flame carved in every stone, worn shallow.
-    const v = (r - ROUNDS[4]) / CARVED,
-      s = u - Math.floor(u) - 0.5;
-    // A drop, full at its foot and drawn to a tip, cut sharp.
-    const t = (v - 0.12) / 0.76;
-    const flame = 0.3 * Math.sqrt(clamp01(t * 4)) * clamp01(1 - t) ** 0.8;
-    const d = (Math.abs(s) - flame) * 12;
-    if (t > 0 && t < 1) k += d < 0 ? -0.42 : clamp01(0.5 - d) * 0.4;
-    col = mix(col, PEAKS.waxShade, 0.2);
-  } else if (r < 0.2) {
-    // Sixty years of fires: black in the middle.
-    k -= clamp01(1 - r / 0.17) * (0.3 + n * 0.4);
-  }
+  if (laid.ring === RIM) col = mix(col, PEAKS.waxShade, 0.2);
+  // Sixty years of fires: black in the middle.
+  else if (r < 0.2) k -= clamp01(1 - r / 0.17) * (0.3 + n * 0.4);
   return aired(light, col, k);
+}
+
+/** A flame cut in every stone of the rim, full at its foot, worn shallow. */
+function carvedFlames(c: Ctx, light: PeaksLight) {
+  const half = (t: number) =>
+    0.3 * Math.sqrt(clamp01(t * 4)) * clamp01(1 - t) ** 0.8;
+  const steps = Array.from({ length: 33 }, (_, i) => (i / 32) ** 1.6);
+  for (let stone = 0; stone < FLAGS.stones[RIM]; stone++) {
+    const at = (t: number, s: number) =>
+      onPicture(
+        GROUND,
+        ...onRing(
+          FLAGS,
+          RIM,
+          stone + 0.5 + s,
+          FLAGS.rings[RIM] + (0.12 + t * 0.76) * CARVED,
+        ),
+      );
+    const cutting = () =>
+      trace(c, [
+        ...steps.map((t) => at(t, -half(t))),
+        ...steps.map((t) => at(t, half(t))).reverse(),
+      ]);
+    cutting();
+    c.fillStyle = css(aired(light, PEAKS.basaltShade, 0.1), 0.52);
+    c.fill();
+    // Its near lip catches the light; its far one is in its own shade.
+    c.lineWidth = pen(2.4);
+    c.strokeStyle = css(aired(light, PEAKS.ashLit, 0.3), 0.5);
+    c.stroke();
+    c.save();
+    cutting();
+    c.clip();
+    c.translate(0, 2.2);
+    cutting();
+    ink(c, 3, 0.4);
+    c.restore();
+  }
 }
 
 function ring(c: Ctx, light: PeaksLight) {
@@ -129,17 +145,18 @@ function ring(c: Ctx, light: PeaksLight) {
     { ...light, sun: PEAKS.basaltLit, dark: Math.max(0.5, light.dark) },
   );
   for (const b of SLOPE) bench(c, b, light);
-  c.beginPath();
-  c.rect(0, BACK, W, H - BACK);
-  grain(c, { x: 0, y: BACK, w: W, h: H - BACK }, 1.5, (x, y) => [
+  // The ash is banked unevenly along the wall's foot.
+  const bank: [number, number][] = [];
+  for (let x = 0; x <= W; x += 8)
+    bank.push([x, BACK - fbm(x / 90, 5, 816, 3) ** 2 * 44]);
+  trace(c, [[0, H], ...bank, [W, H]]);
+  grain(c, { x: 0, y: BACK - 44, w: W, h: H - BACK + 44 }, 1.5, (x, y) => [
     ...groundAt(x, y, light),
     255,
   ]);
   // The rim stands a hand high: its near side's edge, and its ink.
-  trace(c, circleOn(GROUND, 0, 1, R));
-  ink(c, 3.4, 0.8);
-  trace(c, circleOn(GROUND, 0, 1, R - CARVED));
-  ink(c, 2.2, 0.55);
+  roundJoints(c, GROUND, FLAGS);
+  carvedFlames(c, light);
   // Four bare poles round it, back ones first.
   for (const [gx, gz] of [
     [-0.36, 1.32],
