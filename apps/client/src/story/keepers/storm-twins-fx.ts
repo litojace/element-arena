@@ -39,7 +39,7 @@ export const RIBBON_ART = {
   /** The ring round Fizz: where it starts, and its body's edge, where it lands. */
   closes: { from: 230, to: 92 },
   /** Clear above Fizz's bow. */
-  pips: { lift: 205, r: 15, apart: 48, pops: 0.25 },
+  pips: { lift: 205, r: 17, apart: 48, pops: 0.25 },
   /** The snapped halves spring back over this long. */
   snap: 0.7,
   /** Both twins' ring at the end: how far out, and how long. */
@@ -52,8 +52,14 @@ export const RIBBON_COLORS = {
   ink: 0x0c1b32,
 };
 const { fizz: FIZZ, crackle: CRACKLE, ink: INK } = RIBBON_COLORS;
-/** An unlit pip's hollow. */
-const HOLLOW = 0x4a5f80;
+/** A pip's lamp: its steel rim, its glass dark, and that glass lit from below. */
+const LAMP = {
+  rimLit: 0xc9d6ea,
+  rimShade: 0x5b6b88,
+  glass: 0x35486a,
+  glassFoot: 0x23314e,
+  litFoot: 0xe09a2c,
+};
 const CREAM = 0xfff3d6;
 /** The Link Beam's own warning (raid-storm-twins-art.ts). */
 const WARNING = 0xff7799;
@@ -227,14 +233,52 @@ function pips(fx: Fx, fizz: StormPoint, beat: OneBeatState, now: number) {
       y = fizz.y - lift;
     const lit =
       beat.lit[i] === undefined ? 0 : smooth((now - beat.lit[i]) / pops);
-    g.fillStyle(CREAM, shown).fillCircle(x, y, r + 4);
-    g.fillStyle(INK, shown).fillCircle(x, y, r + 2);
-    g.fillStyle(HOLLOW, shown).fillCircle(x, y, r - 1);
-    if (lit <= 0) continue;
-    g.fillStyle(FIZZ, shown * lit).fillCircle(x, y, (r - 1) * lit);
-    fx.glow(x, y, 26 * lit, FIZZ, 0.5 * lit * shown);
+    lamp(g, x, y, r, shown, lit);
+    if (lit > 0) fx.glow(x, y, 26 * lit, FIZZ, 0.5 * lit * shown);
   }
 }
+
+/**
+ * A small glass lamp in a steel rim, lit from above: dark, its glass shows a
+ * hollow; lit, a star stands in it, so its shape tells it as well as its color.
+ */
+function lamp(
+  g: Fx["solid"],
+  x: number,
+  y: number,
+  r: number,
+  shown: number,
+  lit: number,
+) {
+  g.fillStyle(CREAM, shown).fillCircle(x, y, r + 5);
+  g.fillStyle(INK, shown).fillCircle(x, y, r + 3);
+  g.fillStyle(LAMP.rimShade, shown).fillCircle(x, y, r + 1.5);
+  g.fillStyle(LAMP.rimLit, shown).fillCircle(x, y - 1, r);
+  g.fillStyle(INK, shown).fillCircle(x, y, r - 2);
+  g.fillStyle(LAMP.glassFoot, shown).fillCircle(x, y, r - 3.5);
+  g.fillStyle(LAMP.glass, shown).fillCircle(x, y - 1.5, r - 5);
+  if (lit > 0) {
+    g.fillStyle(LAMP.litFoot, shown * lit).fillCircle(x, y, r - 3.5);
+    g.fillStyle(FIZZ, shown * lit).fillCircle(x, y - 1.5, r - 5);
+    g.fillStyle(INK, shown * lit).fillPoints(star(x, y, r * 0.92 * lit), true);
+    g.fillStyle(CREAM, shown * lit).fillPoints(star(x, y, r * 0.7 * lit), true);
+  }
+  // The sky caught on the glass.
+  g.fillStyle(0xffffff, 0.75 * shown * (1 - lit)).fillEllipse(
+    x - r * 0.24,
+    y - r * 0.4,
+    r * 0.42,
+    r * 0.2,
+  );
+}
+
+/** A four-pointed star, `r` to its tips. */
+const star = (x: number, y: number, r: number): StormPoint[] =>
+  Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI) / 4 - Math.PI / 2;
+    const far = i % 2 ? r * 0.4 : r;
+    return { x: x + Math.cos(a) * far, y: y + Math.sin(a) * far };
+  });
 
 /** The ribbon gives in the middle: each half springs back to its twin, and fades. */
 function snapped(fx: Fx, points: StormPoint[], u: number) {
