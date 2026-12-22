@@ -60,10 +60,12 @@ export function skyDome(c: Ctx, horizon: number, weather: Weather) {
     bloom(c, W * 0.2, horizon, W * 0.36, horizon * 0.9, COIL.west, a);
     bloom(c, W * 0.8, horizon, W * 0.36, horizon * 0.9, COIL.east, a * 0.8);
   }
+  // Uneven air; at dawn only just, or it reads as smudges on the clear sky.
+  const uneven = weather === "dawn" ? 34 : 90;
   texture(c, 0, 0, W, horizon, 6, (x, y) => {
     const n = fbm(x / 420, y / 150, 8, 3) - 0.5;
     const col = n > 0 ? COIL.haze : COIL.night;
-    return [col[0], col[1], col[2], Math.abs(n) * 90];
+    return [col[0], col[1], col[2], Math.abs(n) * uneven];
   });
 }
 

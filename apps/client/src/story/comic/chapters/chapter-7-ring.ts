@@ -124,7 +124,7 @@ export const CHAPTER_7_RING: Comic = {
           shake: { at: 2500, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: 0, y: 0, zoom: 1.05 },
             ms: 1000,
           },
           actors: [
@@ -134,7 +134,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               light: 0.5,
               noShadow: true,
-              spot: { x: 50.3, bottom: 25, height: 21, width: 67 },
+              spot: { x: 50.3, bottom: 25, height: 21, width: 64 },
             },
             {
               who: "fizz",
@@ -143,7 +143,7 @@ export const CHAPTER_7_RING: Comic = {
               facing: "right",
               noShadow: true,
               tilt: -8,
-              spot: { x: 16, bottom: 10, height: 62 },
+              spot: { x: 17.5, bottom: 10, height: 62 },
             },
             {
               who: "crackle",
@@ -152,7 +152,7 @@ export const CHAPTER_7_RING: Comic = {
               facing: "left",
               noShadow: true,
               tilt: 8,
-              spot: { x: 84, bottom: 10, height: 62 },
+              spot: { x: 82.5, bottom: 10, height: 62 },
             },
             {
               who: "coilemur",

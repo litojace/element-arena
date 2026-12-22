@@ -150,13 +150,13 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               tag: true,
               facing: "up",
-              spot: { x: 40, bottom: 14, height: 22 },
+              spot: { x: 33, bottom: 14, height: 22 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "up",
-              spot: { x: 52, bottom: 14, height: 22 },
+              spot: { x: 51, bottom: 14, height: 22 },
             },
             {
               who: "voltkit",
@@ -187,13 +187,14 @@ export const CHAPTER_7_ANSWER: Comic = {
       ],
     },
     {
-      // Panel 13 · nose to nose again, and it doesn't hurt anyone.
+      // Panel 13 · nose to nose again, and it doesn't hurt anyone. Fizz's
+      // last word has a panel of its own, so it is read last.
       id: "rang-first",
       panels: [
         {
           backdrop: "ring-clear-close",
-          width: 1,
-          ms: 3800,
+          width: 0.64,
+          ms: 2700,
           cues: [
             { at: 300, cue: "muffled", volume: 0.6 },
             { at: 1500, cue: "grumble", volume: 0.3 },
@@ -204,7 +205,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 52, bottom: 10, height: 24, width: 22 },
+              spot: { x: 50, bottom: 10, height: 24, width: 34 },
             },
             {
               who: "fizz",
@@ -212,7 +213,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 38, bottom: 4, height: 56 },
+              spot: { x: 27, bottom: 4, height: 56 },
             },
             {
               who: "crackle",
@@ -220,33 +221,56 @@ export const CHAPTER_7_ANSWER: Comic = {
               facing: "left",
               mood: "hurt",
               noShadow: true,
-              spot: { x: 66, bottom: 4, height: 56 },
+              spot: { x: 73, bottom: 4, height: 56 },
             },
           ],
           bubbles: [
             {
               who: "fizz",
               line: "story.ch7.answer.rangFirst",
-              left: 22,
-              right: 46,
+              left: 3,
+              right: 47,
               top: 7,
               at: 400,
             },
             {
               who: "crackle",
               line: "story.ch7.answer.didNot",
-              left: 54,
-              right: 14,
+              left: 57,
+              right: 4,
               top: 7,
               at: 1600,
             },
+          ],
+        },
+        {
+          backdrop: "ring-clear-close",
+          width: 0.36,
+          ms: 1800,
+          cues: [{ at: 200, cue: "muffled", volume: 0.8 }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.08 },
+            ms: 400,
+          },
+          actors: [
+            {
+              who: "fizz",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              noShadow: true,
+              spot: { x: 48, bottom: -14, height: 82 },
+            },
+          ],
+          bubbles: [
             {
               who: "fizz",
               line: "story.ch7.answer.didSo",
-              left: 3,
-              right: 74,
-              top: 25,
-              at: 2700,
+              left: 8,
+              right: 8,
+              top: 7,
+              at: 200,
             },
           ],
         },

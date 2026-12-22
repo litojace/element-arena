@@ -7,7 +7,8 @@ import { bloom, css, fbm, hex, ink, mix, rng, type Ctx } from "./brush";
 import { plate, slab, stormShade, underfoot } from "./coilworks-form";
 import { copperBarrier, hazardBand } from "./coilworks-machines";
 import { COIL, type StormLight } from "./coilworks-palette";
-import { skyDome, stormClouds } from "./coilworks-sky";
+import { cloudBank, type CloudLight } from "./cloud-sea";
+import { skyDome } from "./coilworks-sky";
 import { chair } from "./coilworks-stage";
 
 const { w: W, h: H } = FRAME;
@@ -16,10 +17,27 @@ const HY = H * HORIZON;
 const DAWN: StormLight = { west: 0.25, east: 0.8 };
 /** The land to the south, before the sun is on it. */
 const DUSK = hex("#4b4a72");
+/** The same light on the clouds over the hills: the sun is up in the east. */
+const DAWN_CLOUD: CloudLight = {
+  side: 1,
+  haze: hex("#f0b99c"),
+  cloudLit: hex("#ffe2b8"),
+  cloud: hex("#cfa3b8"),
+  cloudShade: hex("#a892ba"),
+};
+/** What the storm left: one long bank behind another, their feet behind the hills. */
+function dawnBanks(c: Ctx) {
+  for (const [y, s, near, seed] of [
+    [HY - 66, 34, 0.3, 611],
+    [HY - 8, 48, 0.85, 733],
+  ])
+    cloudBank(c, { y, wander: 20, s, near, seed }, DAWN_CLOUD, 0, W);
+}
+
 /** Dawn to the south: the long road they all came by, out to the hills. */
 export function south(c: Ctx) {
   skyDome(c, HY, "dawn");
-  stormClouds(c, HY, "dawn");
+  dawnBanks(c);
   const lit = hex("#e8b98c");
   for (const [i, [y, amp, k]] of (
     [

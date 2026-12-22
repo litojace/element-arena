@@ -690,6 +690,11 @@ function basket(c: Ctx) {
     y = 300,
     w = 330,
     h = 150;
+  // The heap shows over the rim only: below it, it is in the basket.
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, 430, y - h);
+  c.clip();
   for (const [dx, lift, size, col, lean] of [
     [-118, 0, 74, COIL.cream, -0.3],
     [104, -4, 76, COIL.cream, 0.26],
@@ -699,6 +704,7 @@ function basket(c: Ctx) {
   ] as const)
     cloth(c, x + dx, y - h - 4 - lift, size, lean, mix(col, COIL.night, 0.1));
   sock(c, x + 118, y - h - 40, 96, COIL.west);
+  c.restore();
   plate(
     c,
     [
