@@ -9,12 +9,14 @@ export function deep(overrides: Record<string | symbol, unknown> = {}): any {
   });
 }
 /**
- * A scene that notes how wide each ellipse is stroked and how far each arc
- * reaches. Its tweens run through at once, at three moments.
+ * A scene that notes how wide each ellipse is stroked, how far each arc
+ * reaches and each line's ends. Its tweens run through at once, at three
+ * moments, or never where they are `held`: only what a frame draws is noted.
  */
-export function fakeScene() {
+export function fakeScene({ held = false } = {}) {
   const widths: number[] = [],
-    arcs: number[] = [];
+    arcs: number[] = [],
+    lines: number[][] = [];
   const graphics = () => {
     const g: any = new Proxy(
       {},
@@ -25,6 +27,7 @@ export function fakeScene() {
             : (...a: number[]) => {
                 if (key === "strokeEllipse") widths.push(a[2]);
                 if (key === "arc") arcs.push(a[2]);
+                if (key === "lineBetween") lines.push(a);
                 return g;
               },
       },
@@ -46,10 +49,11 @@ export function fakeScene() {
         onUpdate: (t: { getValue(): number }) => void;
         onComplete: () => void;
       }) => {
+        if (held) return;
         for (const v of [0, 0.5, 1]) cfg.onUpdate({ getValue: () => v });
         cfg.onComplete();
       },
     },
   });
-  return { scene, graphics, widths, arcs };
+  return { scene, graphics, widths, arcs, lines };
 }

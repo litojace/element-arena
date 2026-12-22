@@ -182,6 +182,7 @@ function warning(fx: Fx, z: Zone, k: number) {
       0.5 + k * 0.5,
     );
     // Four prongs closing on the mark, like a sight: where it will strike.
+    const come = Math.min(1, k / 0.16);
     for (let i = 0; i < 4; i++) {
       const a = (i * TAU) / 4 + Math.PI / 4,
         out = r * (1.05 - k * 0.45),
@@ -195,9 +196,11 @@ function warning(fx: Fx, z: Zone, k: number) {
           put(out + 4, 0),
           put(out - 3, -8),
         ];
-      fx.floorSolid.lineStyle(4, INK, 0.75).strokePoints(prong, true, true);
       fx.floorSolid
-        .fillStyle(mixColour(c, WHITE, k * 0.6), 0.75 + k * 0.25)
+        .lineStyle(4, INK, 0.75 * come)
+        .strokePoints(prong, true, true);
+      fx.floorSolid
+        .fillStyle(mixColour(c, WHITE, k * 0.6), (0.75 + k * 0.25) * come)
         .fillPoints(prong, true);
     }
   });
@@ -256,7 +259,7 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
     const t = (k * seconds) / 1000;
     lightningFlower(fx, z, burn, t, seconds / 1000);
     boltStands(fx, bolt, y, c, size, t);
-    if (t < 0.1) fx.glow(x, y, 24, WHITE, 0.8 * (1 - t / 0.1));
+    if (t < 0.1) fx.glow(x, y, 15, PALE, 0.6 * (1 - t / 0.1));
     if (t < 0.45) fx.glow(x, y, r * 0.75, c, 0.45 * (1 - t / 0.45), true);
   });
 }
@@ -350,10 +353,11 @@ function chips(fx: Fx, x: number, y: number, c: number, last: boolean) {
     x,
     y,
     z: 8,
-    count: last ? 26 : 16,
+    count: last ? 20 : 12,
     kind: "spark",
-    color: [c, WHITE, PALE],
-    speed: [140, 420],
+    // Coloured, not white: they all start on whoever is hit.
+    color: [c, GOLD, EMBER],
+    speed: [220, 460],
     up: [80, 340],
     life: [0.3, 0.65],
     size: [1, 2],

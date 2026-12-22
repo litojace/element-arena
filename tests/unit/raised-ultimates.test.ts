@@ -12,6 +12,7 @@ import {
   playCast,
   playImpact,
 } from "../../apps/client/src/skill-effects";
+import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { drawnMemory } from "../../apps/client/src/ultimate-fx/drawn-memory";
 import { deep, fakeScene } from "./ultimate-scene";
 
@@ -38,11 +39,15 @@ describe("the raised ultimates draw the true edge", () => {
     ["cindrake", 112.5],
     ["auralynx", 180],
     ["auralynx", 60],
+    ["duskveil", 50],
+    ["pyranda", 115],
+    // Under the rite that widens each blast.
+    ["pyranda", 149.5],
   ] as const)
     for (const reduced of [false, true])
       it(`${id}, ${wide} wide${reduced ? ", less motion" : ""}`, () => {
         const ability = ultimate(id),
-          { scene, graphics, widths } = fakeScene(),
+          { scene, graphics, widths } = fakeScene({ held: true }),
           z = zoneOf(ability, wide, ability.duration || 0.6);
         for (const progress of [0.02, 0.05, 0.5]) {
           widths.length = 0;
@@ -63,6 +68,54 @@ describe("the raised ultimates draw the true edge", () => {
     widths.length = 0;
     playImpact(scene, ability, 500, 400, 0x7b5be0, false);
     expect(Math.max(...widths)).toBeCloseTo(2 * ability.explosion!, 5);
+  });
+
+  for (const wide of [190, 250])
+    it(`tidefin: both sides of a lane ${2 * wide} wide`, () => {
+      const ability = { ...ultimate("tidefin"), radius: wide },
+        { graphics, lines } = fakeScene({ held: true }),
+        z = { ...zoneOf(ability, wide, 2.3), angle: 0 },
+        // How far off its middle the lines along the lane run.
+        sides = () => {
+          const along = lines.filter(
+            ([x0, y0, x1, y1]) => Math.abs(x1 - x0) > 100 && y0 === y1,
+          );
+          return [
+            Math.min(...along.map((l) => l[1])),
+            Math.max(...along.map((l) => l[1])),
+          ];
+        };
+      drawWindup(graphics(), ability, 500, 400, 0, 700, 400, 0x4fc3f7, 0.5, 9);
+      expect(sides()).toEqual([400 - wide, 400 + wide]);
+      lines.length = 0;
+      drawZone(graphics(), z, 0.3, 700, false);
+      expect(sides()).toEqual([400 - wide, 400 + wide]);
+    });
+
+  it("pangrove: the blades' reach while they turn, then the burst", () => {
+    const ability = ultimate("pangrove"),
+      { scene, widths } = fakeScene(),
+      blades = [0, 2, 4].map((angle) => ({ x: 600, y: 400, angle }));
+    for (const left of [2.4, 1, 0.05]) {
+      widths.length = 0;
+      drawLeafStorm(scene, "me", 500, 400, blades, ability, left, false);
+      const reach = ability.radius + ability.cyclone!.blade;
+      expect(Math.max(...widths)).toBeCloseTo(2 * reach, 5);
+    }
+    widths.length = 0;
+    playImpact(scene, ability, 500, 400, 0x7fd36b, false);
+    expect(Math.max(...widths)).toBeCloseTo(2 * ability.explosion!, 5);
+  });
+
+  it("pyranda: every blast is marked before the first burr falls", () => {
+    const ability = ultimate("pyranda"),
+      { graphics, widths } = fakeScene();
+    drawWindup(graphics(), ability, 500, 400, 0, 700, 400, 0xff8a3d, 0.02, 9);
+    const marks = widths.filter(
+      (w) => Math.abs(w - 2 * ability.explosion!) < 0.01,
+    );
+    // Its line and the ink under it.
+    expect(marks.length).toBe(2 * ability.count!);
   });
 });
 
