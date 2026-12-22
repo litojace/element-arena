@@ -6,7 +6,7 @@ import {
   type Snapshot,
   type Zone,
 } from "@arena/shared";
-import { heldNow, isHeldBy, LETS_GO } from "./held";
+import { heldNow, isHeldBy, isMovedBy, LETS_GO, MOVES } from "./held";
 import type { ShotTrigger, SkillKit } from "./kit";
 
 /**
@@ -14,8 +14,9 @@ import type { ShotTrigger, SkillKit } from "./kit";
  * which skill sounds now, and which beds hold. It plays nothing itself
  * (skill-audio.ts does) and keeps no timer: a landing or a pulse is a
  * zone's `nextTick` moving on, a wind-up is the fighter's `charge`, a glide
- * its `jumpUntil`, a breath, a link, a double or a clamp what the fighters'
- * state says (held.ts), and a skill lasts until its zones' `until`.
+ * or a rush how long its own move goes on, a breath, a link, a clamp and the
+ * like what the snapshot says is held (held.ts), and a skill lasts until its
+ * zones' `until`.
  */
 
 /** One part of a skill to play now, where it happens. */
@@ -25,7 +26,7 @@ export interface SkillCue {
   owner: string;
   x: number;
   y: number;
-  /** Which time in this use (0 first), or the seed's stage. */
+  /** Which time in this use (0 first), a seed's stage, a chain's strike. */
   nth: number;
 }
 /** A skill still going: its bed holds until `until` (the match's clock). */
@@ -51,7 +52,7 @@ interface ZoneSeen {
   x: number;
   y: number;
 }
-/** One use of a skill: its zones together, one glide, or what it holds. */
+/** One use of a skill: its zones together, one move, or what it holds. */
 interface Use {
   ability: string;
   owner: string;
@@ -60,6 +61,8 @@ interface Use {
   until: number;
   strikes: number;
   zones: Map<number, ZoneSeen>;
+  /** A boomerang on its way back. */
+  back?: boolean;
 }
 
 /** A piece gone this close to its `until` ended by itself (s): two ticks. */
@@ -111,7 +114,7 @@ export class SkillTracker {
   private lastEvent = 0;
   private room = "";
   private uses = new Map<string, Use>();
-  private glides = new Map<string, Use>();
+  private moves = new Map<string, Use>();
   private held = new Map<string, Use>();
   /** Who is winding up what. */
   private windUps = new Map<string, string>();
@@ -120,7 +123,7 @@ export class SkillTracker {
 
   reset() {
     this.uses.clear();
-    this.glides.clear();
+    this.moves.clear();
     this.held.clear();
     this.windUps.clear();
   }
@@ -140,7 +143,8 @@ export class SkillTracker {
     this.lastEvent = Math.max(this.lastEvent, newest);
     const fighters = new Map(next.players.map((p) => [p.id, p]));
 
-    for (const event of fresh) this.onEvent(event, next, fighters, moment);
+    for (const event of fresh)
+      this.onEvent(event, fresh, next, fighters, moment);
     // The round's end leaves the zones in the snapshots, frozen: nothing of
     // a skill goes on outside play.
     if (next.phase !== "playing") {
@@ -149,13 +153,14 @@ export class SkillTracker {
     }
     this.followWindUps(next, fresh, moment);
     this.followZones(next, fighters, moment);
-    this.followGlides(next, fighters, moment);
+    this.followMoves(next, fighters, moment);
     this.followHeld(next, moment);
     return moment;
   }
 
   private onEvent(
     event: GameEvent,
+    fresh: GameEvent[],
     next: Snapshot,
     fighters: Map<string, Fighter>,
     moment: SkillMoment,
@@ -182,20 +187,28 @@ export class SkillTracker {
           onCurtain(zone, event)
         )
           cue("eat", zone.owner, zone.ability.id);
+      if (this.kitOf(ability)?.shots?.land) cue("land");
       return;
     }
     const kit = this.kitOf(ability);
     if (!kit) return;
     if (event.kind === "cast") {
       cue("cast");
-      const fighter = fighters.get(owner);
-      if (kit.bed?.while === "glide" && fighter)
-        this.glides.set(keyOf(owner, ability), {
+      // A chain's strikes each say which they are (Mochi Pound).
+      const strike = fresh.find(
+        (e) =>
+          e.kind === "burst" && e.owner === owner && e.abilityId === ability,
+      )?.step;
+      if (strike) moment.cues.at(-1)!.nth = strike - 1;
+      const fighter = fighters.get(owner),
+        by = kit.bed?.while;
+      if (isMovedBy(by) && fighter)
+        this.moves.set(keyOf(owner, ability), {
           ability,
           owner,
           x: fighter.x,
           y: fighter.y,
-          until: fighter.jumpUntil,
+          until: MOVES[by](fighter),
           strikes: 0,
           zones: new Map(),
         });
@@ -330,23 +343,27 @@ export class SkillTracker {
       }
   }
 
-  private followGlides(
+  private followMoves(
     next: Snapshot,
     fighters: Map<string, Fighter>,
     moment: SkillMoment,
   ) {
-    for (const [key, glide] of this.glides) {
-      const p = fighters.get(glide.owner);
-      const aloft = p && p.hp > 0 && !p.out;
-      if (aloft && p.jumpUntil > next.time) {
-        glide.x = p.x;
-        glide.y = p.y;
-        glide.until = p.jumpUntil;
-        moment.beds.push(bedOf(key, glide));
+    for (const [key, move] of this.moves) {
+      const by = this.kitOf(move.ability)?.bed?.while;
+      const p = fighters.get(move.owner);
+      const standing = p && p.hp > 0 && !p.out;
+      const until = p && isMovedBy(by) ? MOVES[by](p) : 0;
+      // A plain dash out of a rush is not the rush any more.
+      const dashedOff = by === "rush" && until > move.until + ON_TIME;
+      if (standing && !dashedOff && until > next.time) {
+        move.x = p.x;
+        move.y = p.y;
+        move.until = until;
+        moment.beds.push(bedOf(key, move));
         continue;
       }
-      this.glides.delete(key);
-      if (aloft) this.end(glide, moment);
+      this.moves.delete(key);
+      if (standing && !dashedOff) this.end(move, moment);
     }
   }
   private followHeld(next: Snapshot, moment: SkillMoment) {
@@ -355,9 +372,18 @@ export class SkillTracker {
         const by = this.kitOf(ability)?.bed?.while;
         if (!isHeldBy(by)) return;
         const key = keyOf(p.id, ability);
-        const hold = heldNow(by, p, slot, next.players);
+        const hold = heldNow(by, p, slot, next);
         const use = this.held.get(key);
         if (hold) {
+          if (use && hold.back && !use.back && this.kitOf(ability)?.shots?.turn)
+            moment.cues.push({
+              part: "turn",
+              ability,
+              owner: p.id,
+              x: hold.x,
+              y: hold.y,
+              nth: 0,
+            });
           const now = use
             ? Object.assign(use, hold)
             : { ability, owner: p.id, strikes: 0, zones: new Map(), ...hold };
