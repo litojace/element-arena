@@ -45,6 +45,15 @@ it("keeps the deeper of two, until the later end", () => {
   expect(db(small.told[0][0])).toBeCloseTo(-DUCKS.warning.small);
   expect(small.told.at(-1)).toEqual([1, DUCKS.warning.hold]);
 });
+it("holds the skills until the blow, and small sounds only at first", () => {
+  const { ctx, gains } = context();
+  const mix = new MixBus(ctx as unknown as BaseAudioContext, {} as AudioNode);
+  mix.duck(DUCKS.warning);
+  mix.duck(DUCKS.untilBlow, 1.2);
+  const [, skills, small] = gains;
+  expect(skills.told.at(-1)).toEqual([1, 1.2]);
+  expect(small.told.at(-1)).toEqual([1, DUCKS.warning.hold]);
+});
 it("never makes anything louder", () => {
   for (const duck of Object.values<{ skills?: number; small?: number }>(DUCKS))
     for (const down of [duck.skills ?? 0, duck.small ?? 0])

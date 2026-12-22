@@ -11,7 +11,10 @@
  */
 export type Lane = "alerts" | "skills" | "small";
 
-/** How far each lane goes down (dB), and for how long it is held (s). */
+/**
+ * How far each lane goes down (dB), and for how long it is held (s). Skills
+ * make room for one another in skill-audio/make-room.ts; for all else, here.
+ */
 export interface Duck {
   skills?: number;
   small?: number;
@@ -20,7 +23,9 @@ export interface Duck {
 export const DUCKS = {
   /** While a boss warns: its first beats, over your own ultimate. */
   warning: { skills: 5, small: 7, hold: 0.7 },
-  taken: { small: 6, hold: 0.12 },
+  /** And the skills until its blow (at most this long), so you hear it land. */
+  untilBlow: { skills: 5, hold: 1.6 },
+  taken: { skills: 5, small: 6, hold: 0.15 },
   /** An ultimate goes off. */
   ultimate: { small: 5, hold: 0.9 },
 } satisfies Record<string, Duck>;
@@ -49,8 +54,10 @@ export class MixBus {
   lane(name: Lane): AudioNode {
     return this.lanes[name];
   }
-  duck(duck: Duck) {
-    const now = this.ctx.currentTime;
+  /** Held for `atMost` seconds, if that is shorter. */
+  duck(duck: Duck, atMost = duck.hold) {
+    const now = this.ctx.currentTime,
+      hold = Math.min(duck.hold, atMost);
     for (const name of ["skills", "small"] as const) {
       const db = duck[name];
       if (!db) continue;
@@ -58,7 +65,7 @@ export class MixBus {
       const held = this.held[name];
       const still = held.until > now;
       held.db = still ? Math.max(held.db, db) : db;
-      held.until = Math.max(held.until, now + duck.hold);
+      held.until = Math.max(held.until, now + hold);
       const gain = this.lanes[name].gain;
       gain.cancelScheduledValues(now);
       gain.setTargetAtTime(10 ** (-held.db / 20), now, DOWN);
