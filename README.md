@@ -5,3 +5,8 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `05-three-fixes/`: Cragmuff in the comics and the quiet panel, before and after.
 - `06-marker/`: a comic's marker opening by itself, at 667x375: the token reaches it, the comic opens, the token goes on, the marker read again.
 - `07-sounds/`: chapter 1's sounds in one file, with the numbered list.
+
+- `04-sitting/`: retaken 22 Dec after the far paw's fix (its claws showed alone under the leg from the side).
+- `08-arms-main/`: main's own side view (d4ae84ca), standing: the flat arm top, and Tidefin's blade behind its arm. For #1555.
+- `09-every-skin/`: the skins that reach furthest past their champion (halos, hats, an umbrella, long hems), in the comic, sitting and standing.
+- `10-marker-focus/`: the trail's markers with keyboard focus, 3x.
