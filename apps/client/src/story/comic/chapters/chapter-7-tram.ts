@@ -112,7 +112,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 3000,
-          cues: [{ at: 300, cue: "mm", cutAfter: 0.35 }],
+          cues: [{ at: 300, cue: "mm", cutAfter: 350 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.12 },

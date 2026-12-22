@@ -598,6 +598,22 @@ describe("the comic's sounds", () => {
     expect(calls[0].cut).toBeUndefined();
     expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
   });
+  // Written in seconds, a cut hum stopped before it was heard (chapter 7, 22 Dec).
+  it("lets a sound that is cut off be heard first, in every comic", () => {
+    const cut = COMICS.flatMap((c) =>
+      c.pages.flatMap((page) =>
+        page.panels.flatMap((panel) =>
+          (panel.cues ?? []).flatMap(({ cue, cutAfter }) =>
+            cutAfter === undefined
+              ? []
+              : [{ where: `${c.id}/${page.id}: ${cue}`, cutAfter }],
+          ),
+        ),
+      ),
+    );
+    expect(cut.length).toBeGreaterThan(0);
+    expect(cut.filter(({ cutAfter }) => cutAfter < 100)).toEqual([]);
+  });
   it("drops what was still to come on the next panel, a finish or a close", async () => {
     const { vi } = await import("vitest");
     const { ComicCues } =
