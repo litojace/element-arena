@@ -72,7 +72,6 @@ Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
 | Picture                          | Saved at           | What                                                                            |
 | -------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
 | `arena-day`, `-late`, `-night`   | 2880 × 720         | inside the Coliseum against its north wall, one drawing in three lights         |
-| `arena-above`                    | 2880 × 720         | its floor from above, with hoof prints                                          |
 | `camp-far`, `camp-mid`           | 2880 × 720         | the canyon's mouth; the Gladiators' Camp and its ring                           |
 | `camp-dummy`, `camp-whistle`     | 336 × 496, 160²    | the practice dummy; Coach Cocoa's whistle                                       |
 | `columns-mid`                    | 2880 × 720, half   | the Old Columns (over `vale-far`)                                               |

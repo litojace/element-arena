@@ -157,7 +157,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "wombolder",
               pose: "idle",
               noShadow: true,
-              moods: [{ at: 1600, mood: "focus" }],
               spot: { x: 73, bottom: 34, height: 38 },
             },
           ],
