@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapter 2). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1 and the stars) or 22 Dec 2026 (chapter 2, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +39,8 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-cheer.m4a` | The kids, delighted | `group_giggling.ogg`, 2.5–4.3 s, 3 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/group-giggling> | CC0 |
 | `story-chime.m4a` | Glacelle's chime | `bell_ding2.wav`, run 3 and 4 times as fast | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
+| `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 2 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
 
 ## How they were made
 
@@ -55,6 +57,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars) and `cut-shallows-sounds.py` (chapter 2), which shares its tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2) and `cut-shared-notes.py` (the notes every chapter tunes); the last two share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

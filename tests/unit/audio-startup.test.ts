@@ -2,7 +2,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
-import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
+import {
+  SOUND_FILES,
+  SoundLibrary,
+} from "../../apps/client/src/sounds/sound-files";
+
+const ALL_SOUNDS = Object.keys(SOUND_FILES).length;
 
 let allowed: boolean, page: EventTarget & { hidden: boolean }, win: EventTarget;
 let contexts: FakeAudioContext[];
@@ -426,9 +431,9 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   audio.cue("star-1");
   expect(ctx.oscillators.length).toBeGreaterThan(before);
   // Decoded at launch, after the Lobby's song: every recording.
-  await flush();
-  await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  // They decode one after another: a turn each, however many there are.
+  for (let i = 0; i < ALL_SOUNDS; i++) await flush();
+  expect(audio.sounds.decoded()).toHaveLength(ALL_SOUNDS);
   const oscillators = ctx.oscillators.length;
   ctx.currentTime = 5;
   audio.cue("star-2");
@@ -456,7 +461,7 @@ it("leaves the recordings alone with the effects off, and fetches them when they
   await flush();
   expect(fetched).toEqual([]);
   audio.set("effects", 0.6);
-  await flush();
-  await flush();
-  expect(audio.sounds.decoded()).toHaveLength(13);
+  // They decode one after another: a turn each, however many there are.
+  for (let i = 0; i < ALL_SOUNDS; i++) await flush();
+  expect(audio.sounds.decoded()).toHaveLength(ALL_SOUNDS);
 });
