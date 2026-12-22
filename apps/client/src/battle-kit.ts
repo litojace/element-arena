@@ -55,7 +55,8 @@ export { plateFx } from "./skill-fx-nature";
 export { drawLeafStorm } from "./ultimate-fx/leaf-storm";
 export { drawSiphon } from "./skill-fx-water";
 export { krakenHold } from "./ultimate-fx/kraken-grasp";
-export { drawLiveWire } from "./skill-fx-electric";
+export { holdClampFuse } from "./skill-fx/coilemur/static-clamp";
+export { holdLiveWire } from "./skill-fx/coilemur/live-wire";
 export { holdRodLine } from "./skill-fx/voltkit/rod-line";
 export {
   MOUNTAIN_RING,

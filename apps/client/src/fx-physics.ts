@@ -31,7 +31,6 @@ export const BESPOKE: ReadonlySet<string> = new Set([
   "river-dash",
   "wraith-hunt",
   "thunderstorm",
-  "static-clamp",
   "mochi-pound",
   "kraken-grasp",
   "crystal-cage",

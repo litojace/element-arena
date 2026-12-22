@@ -164,7 +164,6 @@ const shed =
 const LAVA = [0xff6a2a, 0xffb347, 0xffd76a];
 const WATER = [0x6fd3ff, 0xf2fdff, 0x3fa9e0];
 const ICE = [0xdff8ff, 0xb8ecff, 0x8fd8ff];
-const SPARK = [WHITE, 0xfff6c2, 0x9fe8ff];
 const CHESTNUT = [0x7a4a24, 0x4a2c14, 0xc98b4a];
 
 // ───────────── Fire ─────────────
@@ -478,42 +477,6 @@ const frostBreath: ChannelFn = (g, a, x, y, angle) => {
 };
 
 // ───────────── Electric ─────────────
-
-const coilSwipe: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    reach = (a.range || 120) * 0.7;
-  sparks(
-    fx,
-    x + Math.cos(angle) * reach,
-    y + Math.sin(angle) * reach,
-    6,
-    SPARK,
-    0.9,
-    { angle, spread: 0.9, z: 16 },
-  );
-};
-const magnetTrail = shed(0.05, (fx, x, y, back) =>
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: 1,
-    kind: "debris",
-    color: [0xd4dde9, 0x8a94a4],
-    angle: back,
-    spread: 0.5,
-    speed: [20, 60],
-    up: [20, 60],
-    life: [0.4, 0.6],
-    size: [1, 1.8],
-    grav: 600,
-    bounce: 0.4,
-  }),
-);
-const magnetHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  sparks(fx, x, y, 6, [WHITE, 0xff5f57, 0x9fe8ff], 0.9);
-};
 
 // ───────────── Wiring ─────────────
 interface Sig {
@@ -1296,8 +1259,6 @@ const SIGNATURES: Record<string, Sig> = {
   "frost-bloom": { zone: frostBloomBurst },
   "frost-breath": { channel: frostBreath },
   // Electric
-  "coil-swipe": { cast: coilSwipe },
-  "magnet-lash": { projectile: magnetTrail, impact: magnetHit },
   "boulder-swipe": { cast: boulderSwipe },
   "shell-up": { cast: shellUp },
   "burrow-rush": { cast: burrowRush, impact: burrowLand },
