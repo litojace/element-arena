@@ -58,6 +58,10 @@ function ended(actor: ComicActor): ComicActor {
 /** Whether it is still in the panel at its end: it may have left. */
 const stayed = (actor: ComicActor) => alphaAt(actor, Infinity) > 0;
 
+/** Whether a thing is still there at its panel's end: it may have faded. */
+const lasted = (prop: ComicProp) =>
+  !("picture" in prop) || prop.until === undefined;
+
 /** A thing in the panel at rest, with nothing written on it. */
 function atRest(prop: ComicProp): ComicProp {
   if (!("picture" in prop)) return prop;
@@ -76,7 +80,7 @@ function memoryOf(panel: ComicPanel): ComicPanel {
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },
-    props: panel.props?.map(atRest),
+    props: panel.props?.filter(lasted).map(atRest),
     actors: panel.actors.filter(stayed).map(ended),
   };
 }

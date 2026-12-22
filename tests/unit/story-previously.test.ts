@@ -118,6 +118,26 @@ describe('"Previously"', () => {
     expect(memory.crest).toEqual({ lean: 1 });
   });
 
+  it("has no picture that had gone by the end", () => {
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const spot = { x: 50, bottom: 10, height: 20 };
+    const props = [
+      { picture: "well-bucket", spot, at: 300 },
+      { picture: "well-bubble", spot, until: 900 },
+      { rock: 3, spot },
+    ];
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [{ ...page, panels: [{ ...panel, props }] }],
+    };
+    const memory = previously(comic, page.id, { caption }).panels[0];
+    expect(memory.props).toEqual([
+      { picture: "well-bucket", spot },
+      { rock: 3, spot },
+    ]);
+  });
+
   it("says which comic lacks the page it was asked for", () => {
     expect(() =>
       previously(CHAPTER_1_ONE_NIGHT, "nowhere", { caption }),
