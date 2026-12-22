@@ -1,0 +1,45 @@
+{
+ "seconds": 15,
+ "sounds": [
+  {
+   "at": 1,
+   "how": "cue",
+   "id": "ui"
+  },
+  {
+   "at": 1,
+   "how": "setTheme",
+   "id": "lobby"
+  },
+  {
+   "at": 2.4,
+   "how": "cue",
+   "id": "ui"
+  },
+  {
+   "at": 4.2,
+   "how": "cue",
+   "id": "ui"
+  },
+  {
+   "at": 6.5,
+   "how": "menu",
+   "id": "match-found"
+  },
+  {
+   "at": 8.4,
+   "how": "cue",
+   "id": "ui"
+  },
+  {
+   "at": 9.8,
+   "how": "cue",
+   "id": "ui"
+  },
+  {
+   "at": 11,
+   "how": "setTheme",
+   "id": "pvp"
+  }
+ ]
+}

@@ -1,17 +1,9 @@
-# Game sounds (not champions' skills): where the work stands, 22 Dec, 1 PM PT
+# All the new sounds: where the work stands, 22 Dec, 12:50 PM PT
 
-- **PR #1569** (`claude/game-sounds`, 4999c03): main with #1571, and #1576 (100262f), are in. Waits for the coordinator's word that #1576 is on main: merge main, then its full run.
-- **PR #1579** (`claude/court-hazard-sounds`, c0608c8): the approved hazards, stacked on #1569; retarget to main after it.
-- **`claude/match-moment-sounds`** (d771474), a PR on top of #1579: #1590: clips 30 to 34 all approved by the owner (a drawn round, a ping, the enrage horn, a puzzle's step, Orb Rush's gems included). Goes in after #1579.
+- **PR #1595** (`claude/for-1-1-sounds`, 4475f42) is the one PR for every new sound. It takes the place of #1562, #1569, #1579 and #1590, and adds the other 15 champions (`claude/skill-sounds-v2`, 2be5895, squashed: its history holds videos).
+- It waits for the coordinating session's word: `main` is on hold until the 1.1 build is in. No full run before that.
+- Then: merge `main` with the skill effects in it. In `battle/arena-scene.ts` (your own cast, predicted) keep BOTH the effect's line and the sound's, with a test for each. In `main.ts` keep `notePointerDown()` beside `wireTapSound` (`knockout-pause.spec.ts` holds it). Rerun unit, integration, build, `match-nothing-loads`, `battle-performance`. Then one full run.
+- After the merge: close #1562, #1569, #1579 and #1590, each with a line pointing to #1595.
+- Clip 35, one whole match with menus and songs, goes to the owner first. How it was made: `35-data/whole.sh`.
 
-The scripts here are the ones used to bake, render, measure and film; they expect a scratch folder `S` with worktrees `pr-tree` (the PR) and `today-tree` (the game before), and are not part of the game.
-
-## Merge order (told by the comics session, 22 Dec): #1571, #1576, then #1562 with #1569
-
-Done in d57a89d, kept for the next merge:
-
-- `battle-renderer.ts`: keep all four waits (`tuned && heard && roars && voiced`) and both sets of words.
-- `audio.ts`: `warmSounds` is gone; `this.game.want(ctx)`, only while `effects > 0`, is called in three places: after the Lobby's song in `warm()`, in `warm()` when the music is off (with a test), and where the effects are turned back on.
-- `sheet-library.ts`, `load`: `DECODES.run(() => decode(decoder(context), bytes))` (`tests/unit/decode-line-rules.test.ts` fails without it).
-- Measure a first match started right after launch: the sheets now wait behind the songs in that line. Run match-nothing-loads.spec.ts.
-- Then ask session_01DkYiJssAsxk7Q9wFahp9KZ to look it over.
+The scripts here are the ones used to bake, render, measure and film; they expect a scratch folder `S` with worktrees and are not part of the game.
