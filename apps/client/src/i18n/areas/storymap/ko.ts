@@ -53,6 +53,11 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "플레이",
   "storymap.locked.stage": "앞 스테이지부터 클리어해요",
   "storymap.goals": "별 세 개",
+  "storymap.encore": "앙코르",
+  "storymap.encore.play": "앙코르",
+  "storymap.encore.opens": "별 3개면 앙코르 오픈",
+  "storymap.encore.won": "앙코르 · 클리어",
+  "storymap.encore.line": "같은 스테이지, 훨씬 매운맛. 코인은 없고 영광뿐.",
   "storymap.reward": "첫 클리어",
   "storymap.reward.paid": "첫 클리어 · 받음",
 

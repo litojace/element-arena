@@ -71,6 +71,7 @@ const lines: Lines<typeof storyC2> = {
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · EN PÁNICO",
   "story.keeper.atPeace": "{title} · SANO Y SALVO",
+  "story.encore.c2-t8": "Tidelotl pega un 50% más fuerte.",
   "story.keeper.kingsBubble": "La burbuja del rey: ¡tres golpes cada uno!",
   "story.line.c2TidefinHoldStill": "Tidefin: ¡No te muevas!",
   "story.line.c2GlacelleHoldStill": "Glacelle: ¡No te muevas!",

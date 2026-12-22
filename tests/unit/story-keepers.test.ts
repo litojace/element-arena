@@ -40,6 +40,24 @@ describe("a Keeper's story", () => {
       }
   });
 
+  it("says how much harder it hits on its Encore's card, in every language", () => {
+    const harder = STORY_CHAPTERS.flatMap(({ stages }) => stages)
+      .filter((stage) => stage.kind === "keeper")
+      .flatMap((stage) => {
+        const { boss } = storyRoomPlan(stage, true);
+        const damage = STORY_KEEPERS[boss!]?.encoreDamage ?? 1;
+        return damage === 1 ? [] : [{ id: stage.id, damage }];
+      });
+    expect(harder.map(({ id }) => id)).toContain("c2-t8");
+    for (const { id: stage, damage } of harder)
+      for (const { id } of LOCALES) {
+        const words: Record<string, string> = MESSAGES[id];
+        expect(words[`story.encore.${stage}`], `${stage} ${id}`).toContain(
+          `${Math.round((damage - 1) * 100)}%`,
+        );
+      }
+  });
+
   it("begins its phase in the raid's last chapter, with health left", () => {
     for (const boss of built)
       for (const encore of [false, true]) {

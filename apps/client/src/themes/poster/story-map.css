@@ -293,6 +293,9 @@
 }
 :root[data-ui="poster"] .wm-stop {
   width: 64px;
+  /* A picked stop's cream ring reaches 7 px past its disc: the stars under
+     it stand clear of it (this and the strip's own 3 px). */
+  gap: 6px;
   transform: translate(-50%, -24px);
 }
 :root[data-ui="poster"] .wm-dot {

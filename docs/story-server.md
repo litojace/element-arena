@@ -243,7 +243,9 @@ lantern to carry) keeps it in its own file.
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
 - a won Encore is kept on the stage's row (`encore_at`), only once the
-  stage has three stars, and pays nothing;
+  stage has three stars, and pays nothing. The map offers it then, beside
+  Play (`story/world/encore.ts` in the client), with the plain line or the
+  chapter's own: `story.encore.<stage id>` in its area files, six languages;
 - `arena_story_claims` (player, ref): one row per reward ever paid.
 
 A won stage is saved by `arena_story_record_stage` (service role only),

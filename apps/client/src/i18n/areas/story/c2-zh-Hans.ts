@@ -61,6 +61,7 @@ const lines: Lines<typeof storyC2> = {
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 慌成一团",
   "story.keeper.atPeace": "{title} · 安心了",
+  "story.encore.c2-t8": "Tidelotl 的每一击伤害都多 50%。",
   "story.keeper.kingsBubble": "国王的泡泡：每人打三下！",
   "story.line.c2TidefinHoldStill": "Tidefin：别动！",
   "story.line.c2GlacelleHoldStill": "Glacelle：别动！",

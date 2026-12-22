@@ -87,6 +87,7 @@ export const storyC2 = {
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · PANICKING",
   "story.keeper.atPeace": "{title} · SAFE AND SOUND",
+  "story.encore.c2-t8": "Tidelotl hits 50% harder.",
   "story.keeper.kingsBubble": "The king's bubble: three hits from each of you!",
   "story.line.c2TidefinHoldStill": "Tidefin: Hold still!",
   "story.line.c2GlacelleHoldStill": "Glacelle: Hold still!",

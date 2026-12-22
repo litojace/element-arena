@@ -50,9 +50,14 @@ and Hard for a skilled one.
   288 s: at ×3 health in place of ×2 it won half too, but in 419 s, and
   attacks a fifth sooner changed nothing (22 of 24). In T4's both foes have
   1.1 times their health (`encoreHealth`). No single hit of Tidelotl's takes
-  a full-health fighter down there: the hardest seen took 74% (a Tidefin,
-  at its last step of rage; every champion, three games each). Easy and Normal win 33% and 38%
-  of T8's, 6% and 12% of T4's.
+  a full-health fighter down there. Counted whole, before the game caps a
+  hit at the health left, the hardest is the dive at its last step of rage:
+  100.4, 76% of the lightest champion's health (132), after 1.9 s of
+  warning. Two things outside that count: the bubble prison knocks out
+  whoever doesn't break free in 5.5 s, in every version of the raid; and
+  the high tide drains 26 health a second in the Encore (35 at full rage,
+  18 on the trail), so a whole tide off the islands can take a full-health
+  fighter down (3 of 339 tides with bots playing).
 - **Watch once people play:** T8 (nearly every bot wins it) and the Encores.
 
 ## Champions painted into its pictures
