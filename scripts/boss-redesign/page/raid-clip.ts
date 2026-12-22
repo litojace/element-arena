@@ -71,6 +71,12 @@ export function playRaid(scene: Scene) {
   const left = [...scene.beats].sort((a, b) => a.at - b.at);
   let health = scene.health,
     seconds = -Infinity;
+  /** Sets the bar: the Storm Twins' is one half each. */
+  const setHealth = (share: number) => {
+    const bodies = arena.players.filter((p: any) => p.raidBoss);
+    for (const body of bodies)
+      body.hp = (arena.raid.maxHp / bodies.length) * share;
+  };
   /** Where the script has them, wherever their own drifting took them. */
   const holdBodies = () => {
     if (!scene.copies) return;
@@ -82,7 +88,7 @@ export function playRaid(scene: Scene) {
       // Only the script attacks, and nobody falls.
       arena.nextAttack = arena.time + 1e6;
       arena.started = true;
-      if (health > 0) boss.hp = arena.raid.maxHp * health;
+      if (health > 0) setHealth(health);
       holdBodies();
       if (scene.awake) arena.raid.dream = undefined;
       arena.heroes().forEach((hero: any, i: number) => {
@@ -91,7 +97,7 @@ export function playRaid(scene: Scene) {
       });
       while (left[0]?.at <= seconds) {
         const { attack, health: next } = left.shift()!;
-        if (next !== undefined) boss.hp = arena.raid.maxHp * (health = next);
+        if (next !== undefined) setHealth((health = next));
         if (attack) arena.startAttack(attack, arena.heroes()[1]);
       }
     }

@@ -30,8 +30,8 @@ const EXPRESSIONS = {
   fz: {
     idle: { look: "laugh", brow: { up: 2, frown: 0 } },
     glare: {
-      look: { lid: 0.2, tilt: 0.42, pupil: 0.9 },
-      brow: { up: -5, frown: 7 },
+      look: { lid: 0.28, tilt: 0.55, pupil: 0.9 },
+      brow: { up: -6, frown: 9 },
     },
     wide: {
       look: { lid: 0, tilt: 0, pupil: 0.6, big: 1.12 },
@@ -52,12 +52,12 @@ const EXPRESSIONS = {
   },
   ck: {
     idle: {
-      look: { lid: 0.52, tilt: 0.42, pupil: 0.95 },
-      brow: { up: -8, frown: 6 },
+      look: { lid: 0.6, tilt: 0.5, pupil: 0.95 },
+      brow: { up: -9, frown: 6 },
     },
     glare: {
-      look: { lid: 0.32, tilt: 0.55, pupil: 0.84 },
-      brow: { up: -7, frown: 8 },
+      look: { lid: 0.46, tilt: 0.9, pupil: 0.84 },
+      brow: { up: -9, frown: 12 },
     },
     wide: {
       look: { lid: 0, tilt: 0, pupil: 0.62, big: 1.12 },
@@ -92,10 +92,7 @@ const LASHES: Record<Pre, Lash[]> = {
     [0, 0.44, -0.3, 2.4],
     [1, 0.34, -0.42, 2],
   ],
-  ck: [
-    [0, 0.52, -0.16, 2.6],
-    [2, 0.34, -0.3, 1.9],
-  ],
+  ck: [[0, 0.5, -0.12, 2.6]],
 };
 /** A point of the face at the size it is painted. */
 const at = (pre: Pre, view: number, side: number, y: number) => {

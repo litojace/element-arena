@@ -15,7 +15,7 @@ import { KNOT_BOX, paintKnot } from "./knot";
 import { COLORS, MOODS } from "./palette";
 import { TWIN_VIEWS, type Pre } from "./shape";
 import { CHAPTERS } from "./temper";
-import { HALVES, REACHES, TENT_BOX, paintTentacle, seamOf } from "./tentacle";
+import { REACHES, halvesOf, TENT_BOX, paintTentacle, seamOf } from "./tentacle";
 import { ARC_BOX, VEINS, VEINS_BOX, paintArc, paintVeins } from "./veins";
 
 /** Page pixels per unit: the face sharpest, the glows least. */
@@ -68,15 +68,17 @@ function twinPiecesOf(pre: Pre): PieceSpec[] {
       paint: (c) => paintFrill(c, pre, mood),
     });
     for (const reach of REACHES)
-      for (const half of HALVES)
+      for (const half of halvesOf(reach)) {
+        const seam = seamOf(pre, reach, half);
         add({
           name: `tent_${reach}_${half}_${mood}`,
           box: TENT_BOX,
           q: QUALITY.tentacle,
           outline,
-          fades: [seamOf(pre, reach, half)],
+          fades: seam && [seam],
           paint: (c) => paintTentacle(c, pre, reach, half, mood),
         });
+      }
   }
   for (const v of views) {
     for (const { tuft, mood } of KNOTS)

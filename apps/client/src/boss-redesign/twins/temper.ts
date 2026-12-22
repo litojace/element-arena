@@ -27,13 +27,13 @@ export interface Chapter {
   tuft: Tuft;
   /** How bright the lightning in them is. */
   veins: number;
-  /** How much of it leaps off their skin. */
-  arcs: number;
+  /** How much of it leaps off their skin, at each place it does. */
+  arcs: number[];
 }
 export const CHAPTERS: Chapter[] = [
-  { mood: "calm", tuft: "soft", veins: 0.75, arcs: 0 },
-  { mood: "calm", tuft: "soft", veins: 0.95, arcs: 0.65 },
-  { mood: "storm", tuft: "wild", veins: 1, arcs: 1 },
+  { mood: "calm", tuft: "soft", veins: 0.75, arcs: [] },
+  { mood: "calm", tuft: "soft", veins: 0.95, arcs: [0.7, 0.7] },
+  { mood: "storm", tuft: "wild", veins: 1, arcs: [1, 1, 1, 1] },
 ];
 const LOOKS: Record<number, Partial<Record<TwinLook, TwinLook>>> = {
   2: { idle: "annoyed" },
@@ -48,8 +48,8 @@ const POSTURE: Record<
   number,
   { tall: number; lean: number; spread: number; shake: number }
 > = {
-  2: { tall: 0.015, lean: 0.06, spread: 0.22, shake: 0.04 },
-  3: { tall: 0.03, lean: 0.12, spread: 0.46, shake: 0.07 },
+  2: { tall: 0.015, lean: 0.06, spread: 0.15, shake: 0.03 },
+  3: { tall: 0.03, lean: 0.12, spread: 0.32, shake: 0.05 },
 };
 
 /** Seconds a roar's own sparks last. */

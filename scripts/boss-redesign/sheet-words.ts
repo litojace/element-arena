@@ -81,6 +81,32 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       "3gilded": "The same temper in gold.",
     },
   },
+  emberwing: {
+    name: "Lumiwick",
+    design:
+      "A lantern of folded paper lit from inside, a gold filigree crown with its flame in it, red bands of gold flowers, long paper ribbons that curl.",
+    ladder: {
+      1: "A sleepy, knowing smile.",
+      2: "Brows down, a pout. Its paper scorches along the rims and the flame climbs.",
+      3: "It burns through: glowing cracks, a crown of fire, embers rising off it.",
+      "3gilded": "The same temper in gold.",
+      "3ascendant":
+        "The same temper in the Ascendant's night colors, with its ring.",
+    },
+  },
+  "storm-twins": {
+    name: "Fizz and Crackle",
+    design:
+      "Clear jelly with lightning running inside. Fizz is round and honey gold and laughs with its eyes shut; Crackle is tall and sea blue, under heavy lids. A curled cloud on each head.",
+    ladder: {
+      1: "Fizz laughs. Crackle can't be bothered.",
+      2: "Fizz stops smiling, Crackle scowls. Their jelly deepens and sparks jump off it.",
+      3: "Slit eyes, bared teeth, the clouds on end, a storm in the jelly.",
+      "3gilded": "The same temper in gold.",
+      "3ascendant":
+        "The same temper in the Ascendant's fight, with its own rings.",
+    },
+  },
 };
 export function wordsOf(boss: string): BossWords {
   const words = WORDS[boss as RaidBossId];

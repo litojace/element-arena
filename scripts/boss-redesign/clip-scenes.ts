@@ -59,6 +59,8 @@ const TIDELOTL = { boss: "tidewyrm", ...MIDDLE_FLOOR } as const;
 const SNOOZAKU = { boss: "somnara", ...MIDDLE_FLOOR } as const;
 const PRISMELL = { boss: "prismatail", ...MIDDLE_FLOOR } as const;
 const CRAGMUFF = { boss: "grumblecrag", ...RUN_UP } as const;
+const LUMIWICK = { boss: "emberwing", ...MIDDLE_FLOOR } as const;
+const TWINS = { boss: "storm-twins", ...MIDDLE_FLOOR } as const;
 
 export const SCENES: Record<string, Scene> = {
   "cragmuff-pillar": {
@@ -234,6 +236,54 @@ export const SCENES: Record<string, Scene> = {
       { at: 0.4, attack: "glare" },
       { at: 3.6, attack: "fan-display" },
       { at: 7, health: 0 },
+    ],
+  },
+  "lumiwick-anger": { ...LUMIWICK, ...ANGER },
+  "lumiwick-attacks": {
+    ...LUMIWICK,
+    words: "A dive, embers falling, a gust, a ring of flame",
+    seconds: 12.5,
+    health: 1,
+    beats: [
+      { at: 0.4, attack: "dive-bomb" },
+      { at: 3.8, attack: "ember-rain" },
+      { at: 6.8, attack: "wing-gust" },
+      { at: 9.6, attack: "flame-ring" },
+    ],
+  },
+  "lumiwick-last-chapter": {
+    ...LUMIWICK,
+    words: "The last chapter: the floor scorched, a ring, and its defeat",
+    seconds: 11,
+    health: 0.3,
+    beats: [
+      { at: 0.4, attack: "scorched-earth" },
+      { at: 3.6, attack: "flame-ring" },
+      { at: 6.6, health: 0 },
+    ],
+  },
+  "twins-anger": { ...TWINS, ...ANGER },
+  "twins-attacks": {
+    ...TWINS,
+    words: "The beam between them, chain lightning, a static field, a rush",
+    seconds: 15,
+    health: 1,
+    beats: [
+      { at: 0.4, attack: "link-beam" },
+      { at: 6, attack: "chain-lightning" },
+      { at: 9, attack: "static-field" },
+      { at: 12, attack: "twin-rush" },
+    ],
+  },
+  "twins-last-chapter": {
+    ...TWINS,
+    words: "The last chapter: polarity, a thunderclap, and their defeat",
+    seconds: 12,
+    health: 0.3,
+    beats: [
+      { at: 0.4, attack: "polarity" },
+      { at: 4.6, attack: "thunderclap" },
+      { at: 8, health: 0 },
     ],
   },
 };

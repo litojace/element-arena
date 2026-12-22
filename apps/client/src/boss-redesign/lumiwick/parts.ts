@@ -31,7 +31,8 @@ function flame(
     lay = (name: string, n: number, a: number) =>
       place(
         name,
-        `flame_${n % FLAMES.length}`,
+        // The one behind (`late` is under 0) starts below the first of them.
+        `flame_${((n % FLAMES.length) + FLAMES.length) % FLAMES.length}`,
         upright,
         at.x,
         at.y,

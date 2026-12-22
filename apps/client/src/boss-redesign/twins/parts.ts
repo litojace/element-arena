@@ -6,7 +6,7 @@ import { risen, type Riser } from "../kit/riser";
 import type { TwinBuild, TwinStage } from "./skeleton";
 import { slideOf, type Pre } from "./shape";
 import { CHAPTERS, type Chapter } from "./temper";
-import { HALVES, jointAt, type Reach } from "./tentacle";
+import { halvesOf, jointAt, type Reach } from "./tentacle";
 import { VEINS } from "./veins";
 
 const PRE: Pre[] = ["fz", "ck"];
@@ -52,13 +52,15 @@ function tentacles(stage: TwinStage) {
       sway = Math.sin(q.clock * 2.4 + j * 1.3 + twin),
       late = Math.sin(q.clock * 2.4 + j * 1.3 + twin - 0.9),
       rot =
-        -way * (lean + q.spread * 0.55 - q.droop * 0.18) + sway * 0.09 + stream,
-      curl = -way * q.spread * 0.35 + late * 0.17 + stream * 0.5,
+        -way * (lean + q.spread * 0.8 - q.droop * 0.18) + sway * 0.09 + stream,
+      curl = -way * q.spread * 0.5 + late * 0.17 + stream * 0.5,
       joint = jointAt(pre, reach),
       [x, y] = [joint.x * way * q.squash, (joint.y * stretch) / q.squash],
       [c, s] = [Math.cos(rot), Math.sin(rot)],
+      root = { u: across, v: ROOT, rot },
       at = {
-        root: { u: across, v: ROOT, rot },
+        root,
+        whole: root,
         tail: {
           u: across + x * c - y * s,
           v: ROOT + x * s + y * c,
@@ -66,7 +68,7 @@ function tentacles(stage: TwinStage) {
         },
       };
     mooded(stage, ({ mood }, alpha, was) => {
-      for (const half of HALVES) {
+      for (const half of halvesOf(reach)) {
         const { u, v, rot } = at[half];
         raw(
           `tent${j}${half}${was}`,
@@ -93,7 +95,7 @@ function veins({ q, twin, raw }: TwinStage) {
     alive = (q.look === "closed" ? 0.15 : 1) * (q.stir === false ? 0.8 : 1),
     beat = q.clock / EVERY + twin * 0.5,
     from = Math.floor(beat),
-    k = smooth(0.45, 1, beat - from),
+    k = smooth(0.68, 1, beat - from),
     lit = clamp(bright + q.glow * 0.3) * alive;
   const lay = (key: string, n: number, alpha: number, dz: number) => {
     if (alpha > 0.02)
@@ -108,7 +110,6 @@ const ARCS: (Riser & { rot: number })[] = [
   { x: 40, y: -6, rot: 1.35 },
   { x: -30, y: 36, rot: 0.7 },
   { x: 28, y: 40, rot: -0.6 },
-  { x: 14, y: -46, rot: 0.9 },
 ].map(({ x, y, rot }, i) => ({
   key: `arc${i}`,
   piece: `arc_${i % 2}`,
@@ -123,13 +124,13 @@ const ARCS: (Riser & { rot: number })[] = [
   rot,
 }));
 function arcs({ q, twin, raw }: TwinStage) {
-  const phase = q.phase ?? 1,
-    was = CHAPTERS[Math.max(0, phase - 2)].arcs,
-    steady = q.stir ? lerp(was, chapterOf(q).arcs, q.turned ?? 1) : 0,
-    strong = q.look === "closed" ? 0 : Math.max(steady, q.spark);
-  if (strong < 0.02) return;
-  for (const arc of ARCS) {
-    const at = risen(arc, q.clock + twin * 0.7);
+  if (q.look === "closed") return;
+  const now = chapterOf(q).arcs,
+    was = CHAPTERS[Math.max(0, (q.phase ?? 1) - 2)].arcs;
+  ARCS.forEach((arc, i) => {
+    const steady = q.stir ? lerp(was[i] ?? 0, now[i] ?? 0, q.turned ?? 1) : 0,
+      strong = Math.max(steady, q.spark),
+      at = strong > 0.02 && risen(arc, q.clock + twin * 0.7);
     if (at)
       raw(
         arc.key,
@@ -145,7 +146,7 @@ function arcs({ q, twin, raw }: TwinStage) {
           dz: 3,
         },
       );
-  }
+  });
 }
 /** The cloud on its crown: 0 front, 1 three-quarter, 2 side; a mirror behind. */
 function knot(stage: TwinStage) {
@@ -170,6 +171,8 @@ function knot(stage: TwinStage) {
   );
 }
 
+/** How far its light reaches: its edge is too faint to pay for farther out. */
+const AURA = 2.75;
 /** How far a nod slides the face down, per radian. */
 const NOD = 15;
 export const PARTS: Omit<TwinBuild, "temper"> = {
@@ -179,8 +182,8 @@ export const PARTS: Omit<TwinBuild, "temper"> = {
     raw("aura", `${pre}_glow`, 0, 0, {
       glow: true,
       alpha: q.glow,
-      sx: 3.2,
-      sy: 3.2,
+      sx: AURA,
+      sy: AURA,
       dz: -9,
     });
     tentacles(stage);

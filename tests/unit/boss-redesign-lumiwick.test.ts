@@ -1,0 +1,97 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  lumiwickPlacements,
+  lumiwickPose,
+  type LumiCue,
+} from "../../apps/client/src/boss-lumiwick";
+import {
+  bossRedesignOf,
+  useBossRedesign,
+} from "../../apps/client/src/boss-redesign/registry";
+import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
+import {
+  AT_REST,
+  MOVES,
+} from "../../scripts/boss-redesign/page/lumiwick-moves";
+
+const STILL: LumiCue = { ...AT_REST, clock: 1 };
+/** Lumiwick as the redesign places it at a moment, its temper settled. */
+function frame(asked: Partial<LumiCue>, facing = 2) {
+  const cue: LumiCue = { ...STILL, lavish: true, ...asked },
+    pose = lumiwickPose(cue);
+  LUMIWICK_A.build.temper?.settle(pose, cue);
+  return {
+    pose,
+    ...lumiwickPlacements(pose, facing, undefined, LUMIWICK_A.build),
+  };
+}
+/** How far an anchor may move (px): its crown is a little taller. */
+const ANCHOR = 5;
+const pieces = ({ placements }: ReturnType<typeof frame>) =>
+  placements.map((p) => p.piece);
+
+describe("Lumiwick's redesign", () => {
+  afterEach(() => useBossRedesign("emberwing", null));
+
+  it("is off until it is chosen", () => {
+    expect(bossRedesignOf("emberwing")).toBeUndefined();
+    useBossRedesign("emberwing", LUMIWICK_A);
+    expect(bossRedesignOf("emberwing")).toBe(LUMIWICK_A);
+  });
+
+  it("paints every piece it moves with", () => {
+    const painted = new Set(LUMIWICK_A.pieces().map((p) => p.name)),
+      missing = new Set<string>();
+    for (const [name, move] of Object.entries(MOVES))
+      for (const phase of [1, 2, 3])
+        for (let facing = 0; facing < 8; facing++)
+          for (let t = 0; t < move.seconds; t += 0.17)
+            for (const piece of pieces(
+              frame({ ...move.cue(t), clock: t, phase }, facing),
+            ))
+              if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+    expect([...missing]).toEqual([]);
+  });
+
+  it("keeps its head, crest, hem and heart where they are today", () => {
+    for (const flight of [0, 1])
+      for (let facing = 0; facing < 8; facing++) {
+        const today = lumiwickPlacements(
+            lumiwickPose({ ...STILL, flight }),
+            facing,
+          ),
+          now = frame({ flight }, facing);
+        for (const at of ["head", "crest", "hem", "heart"] as const)
+          expect(
+            Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
+            `${at}, facing ${facing}, flight ${flight}`,
+          ).toBeLessThan(ANCHOR);
+        expect(now.eyes.length, `eyes, facing ${facing}`).toBe(
+          today.eyes.length,
+        );
+      }
+  });
+
+  it("singes, then burns through, each chapter in its own paper", () => {
+    const [calm, annoyed, furious] = [1, 2, 3].map((phase) =>
+      pieces(frame({ phase })).join(" "),
+    );
+    expect(calm).toMatch(/body_\d_calm/);
+    expect(annoyed).toMatch(/body_\d_singed/);
+    expect(annoyed).toMatch(/eyes_\d_annoyed.*mouth_\d_pout/);
+    expect(furious).toMatch(/body_\d_burning/);
+    expect(furious).toMatch(/eyes_\d_furious.*mouth_\d_snarl/);
+    expect(calm + annoyed).not.toContain("ember");
+    expect(furious).toContain("ember");
+    for (const still of [{ reduced: true }, { lavish: false }])
+      expect(pieces(frame({ phase: 3, ...still }))).not.toContain("ember");
+  });
+
+  it("leaves an attack's own pose alone once it winds up", () => {
+    const cue = { phase: 3, windKind: "ember-rain", windup: 1 },
+      today = lumiwickPose({ ...STILL, ...cue }),
+      { pose } = frame(cue);
+    for (const part of ["sx", "sy", "pitch", "liftL", "liftR", "h"] as const)
+      expect(pose[part], part).toBeCloseTo(today[part]);
+  });
+});

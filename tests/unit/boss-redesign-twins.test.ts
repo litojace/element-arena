@@ -1,0 +1,158 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  twinPlacements,
+  twinPose,
+  type TwinCue,
+} from "../../apps/client/src/boss-vector-twins";
+import {
+  bossRedesignOf,
+  useBossRedesign,
+} from "../../apps/client/src/boss-redesign/registry";
+import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { AT_REST, MOVES } from "../../scripts/boss-redesign/page/twins-moves";
+
+const STILL: TwinCue = { ...AT_REST, clock: 1 };
+const TWINS = [
+  { twin: 0, pre: "fz", name: "Fizz" },
+  { twin: 1, pre: "ck", name: "Crackle" },
+] as const;
+/** A twin as the redesign places it at a moment, its temper settled. */
+function frame(asked: Partial<TwinCue>, yaw = 0) {
+  const cue: TwinCue = { ...STILL, lavish: true, ...asked },
+    pose = twinPose(cue);
+  TWINS_A.build.temper?.settle(pose, cue);
+  return {
+    pose,
+    ...twinPlacements(pose, yaw, cue.twin, undefined, TWINS_A.build),
+  };
+}
+const pieces = ({ placements }: ReturnType<typeof frame>) =>
+  placements.map((p) => p.piece);
+
+describe("the twins' redesign", () => {
+  afterEach(() => useBossRedesign("storm-twins", null));
+
+  it("is off until it is chosen", () => {
+    expect(bossRedesignOf("storm-twins")).toBeUndefined();
+    useBossRedesign("storm-twins", TWINS_A);
+    expect(bossRedesignOf("storm-twins")).toBe(TWINS_A);
+  });
+
+  it("paints every piece they move with", () => {
+    const painted = new Set(TWINS_A.pieces().map((p) => p.name)),
+      missing = new Set<string>();
+    for (const [name, move] of Object.entries(MOVES))
+      for (const { twin } of TWINS)
+        for (const phase of [1, 2, 3])
+          for (let facing = 0; facing < 8; facing++)
+            for (let t = 0; t < move.seconds; t += 0.17) {
+              const cue = { ...move.cue(t), twin, clock: t, phase };
+              for (const piece of pieces(frame(cue, (facing * Math.PI) / 4)))
+                if (!painted.has(piece)) missing.add(`${name}: ${piece}`);
+            }
+    expect([...missing]).toEqual([]);
+  });
+
+  it("keeps their heads and cores where they are today", () => {
+    for (const { twin, name } of TWINS)
+      for (const exposed of [false, true]) {
+        const today = twinPlacements(
+            twinPose({ ...STILL, twin, exposed }),
+            0,
+            twin,
+          ),
+          now = frame({ twin, exposed });
+        for (const at of ["head", "core"] as const)
+          expect(
+            Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
+            `${name}'s ${at}`,
+          ).toBeLessThan(1);
+      }
+  });
+
+  it.each(TWINS)("tells $name by its own shape, face and color", (it) => {
+    const own = pieces(frame({ twin: it.twin }));
+    expect(own.every((p) => p.startsWith(`${it.pre}_`))).toBe(true);
+    expect(own).toEqual(
+      expect.arrayContaining([
+        `${it.pre}_bell_calm`,
+        `${it.pre}_eyes_0_idle`,
+        `${it.pre}_mouth_0_smile`,
+      ]),
+    );
+  });
+});
+
+describe("the twins' anger", () => {
+  it.each(TWINS)(
+    "wipes $name's calm face, then stands its hair on end",
+    (it) => {
+      const [calm, annoyed, furious] = [1, 2, 3].map((phase) =>
+        pieces(frame({ twin: it.twin, phase })),
+      );
+      const p = it.pre;
+      expect(calm).toContain(`${p}_knot_0_soft_calm`);
+      expect(calm.some((piece) => piece.includes("_arc_"))).toBe(false);
+      expect(annoyed).toEqual(
+        expect.arrayContaining([`${p}_eyes_0_annoyed`, `${p}_mouth_0_pout`]),
+      );
+      expect(furious).toEqual(
+        expect.arrayContaining([
+          `${p}_eyes_0_furious`,
+          `${p}_mouth_0_snarl`,
+          `${p}_bell_storm`,
+          `${p}_knot_0_wild_storm`,
+        ]),
+      );
+      expect(furious).not.toContain(`${p}_bell_calm`);
+    },
+  );
+
+  it("deepens the calm jelly in the second chapter only, from white, and never the face", () => {
+    const { tint } = TWINS_A.build.temper!;
+    for (const { twin, pre } of TWINS) {
+      const bell = `${pre}_bell_calm`;
+      expect(tint(bell, twin, 1, 1)).toBe(0xffffff);
+      expect(tint(bell, twin, 2, 0)).toBe(0xffffff);
+      expect(tint(bell, twin, 2, 1)).not.toBe(0xffffff);
+      // Under the storm as it comes, it stays as the second chapter left it.
+      expect(tint(bell, twin, 3, 0)).toBe(tint(bell, twin, 2, 1));
+      expect(tint(`${pre}_bell_storm`, twin, 3, 1)).toBe(0xffffff);
+      expect(tint(`${pre}_eyes_0_annoyed`, twin, 2, 1)).toBe(0xffffff);
+    }
+  });
+
+  it("fades its lightning in and out, and leaps no more under Reduce motion or on Low", () => {
+    const lightning = (clock: number, more: Partial<TwinCue> = {}) =>
+      new Map(
+        frame({ phase: 3, clock, ...more })
+          .placements.filter((p) => /_(arc|veins)_/.test(p.piece))
+          // An arc is known by its place, a vein by its drawing: it moves on
+          // from "next" to "now" as it brightens.
+          .map((p) => [p.key.startsWith("arc") ? p.key : p.piece, p.alpha]),
+      );
+    const STEP = 1 / 60;
+    for (let t = 0.5; t < 6; t += STEP) {
+      const [a, b] = [lightning(t), lightning(t + STEP)];
+      for (const key of new Set([...a.keys(), ...b.keys()]))
+        expect(
+          Math.abs((a.get(key) ?? 0) - (b.get(key) ?? 0)),
+          `${key} at ${t.toFixed(2)} s`,
+        ).toBeLessThan(0.25);
+      for (const still of [{ reduced: true }, { lavish: false }])
+        expect(
+          [...lightning(t, still).keys()].some((k) => k.startsWith("arc")),
+        ).toBe(false);
+    }
+  });
+
+  it("leaves an attack's own pose alone once it winds up", () => {
+    for (const { twin } of TWINS) {
+      const cue = { twin, phase: 3, windKind: "link-beam", windup: 1 },
+        today = twinPose({ ...STILL, ...cue }),
+        { pose } = frame(cue);
+      for (const part of ["dx", "dy", "roll", "pitch", "squash"] as const)
+        expect(pose[part], part).toBeCloseTo(today[part]);
+    }
+  });
+});

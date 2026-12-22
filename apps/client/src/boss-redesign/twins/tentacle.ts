@@ -12,8 +12,10 @@ import { COLORS, type Mood } from "./palette";
 import { FRONT, type Pre } from "./shape";
 
 export const TENT_BOX: [number, number, number, number] = [-34, -40, 58, 82];
-export type Half = "root" | "tail";
-export const HALVES: Half[] = ["root", "tail"];
+export type Half = "root" | "tail" | "whole";
+/** The inner pair hangs behind the others: too little shows to bend it. */
+export const halvesOf = (reach: Reach): Half[] =>
+  reach === "short" ? ["whole"] : ["root", "tail"];
 /** Which of its tentacles: the outer pair, the middle one, the inner. */
 export const REACHES = ["long", "mid", "short"] as const;
 export type Reach = (typeof REACHES)[number];
@@ -114,6 +116,7 @@ export const jointAt = (pre: Pre, reach: Reach): Pt =>
   pointAt(pre, reach, JOINT);
 /** Where a half melts into the other, in its own space. */
 export function seamOf(pre: Pre, reach: Reach, half: Half) {
+  if (half === "whole") return;
   const joint = jointAt(pre, reach),
     from = half === "root" ? { x: 0, y: 0 } : joint,
     { x, y, r } = pointAt(
@@ -134,11 +137,14 @@ export function paintTentacle(
   const { under, glass: clear, bolt } = COLORS[pre],
     all = curve(pre, reach),
     joint = jointAt(pre, reach),
-    root = half === "root",
-    [from, to] = root ? [0, JOINT + LAP] : [JOINT - LAP, 1],
+    [from, to] = {
+      root: [0, JOINT + LAP],
+      tail: [JOINT - LAP, 1],
+      whole: [0, 1],
+    }[half],
     balls = all.slice(Math.round(from * STEPS), Math.round(to * STEPS) + 1),
     bright = mood === "calm" ? 0.55 : 0.95;
-  if (!root) ctx.translate(-joint.x, -joint.y);
+  if (half === "tail") ctx.translate(-joint.x, -joint.y);
   paintTubes(
     ctx,
     [
