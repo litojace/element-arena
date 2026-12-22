@@ -61,6 +61,7 @@ import { skillName, skillTitle } from "../skill-words";
 import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
+import { sayReady, syncOpening } from "./say-ready";
 
 /*
  * The battle's HUD (docs/code-health-plan.md, step C5): renderBattle, which
@@ -160,6 +161,7 @@ export function renderBattle() {
     state?.players.find((p) => p.id === myId) ??
     (watching && state?.code === watching ? state.players[0] : undefined);
   if (!state || !me) return;
+  syncOpening();
   syncCoach();
   markMatchStart();
   setHudStyle(
@@ -536,8 +538,7 @@ export function renderBattle() {
       !arenaLoading(state)
     ) {
       setSoloBriefing("");
-      if (!state.instructionsReady.includes(myId))
-        void request("instructions-ready");
+      if (!state.instructionsReady.includes(myId)) void sayReady();
     } else if (soloBriefing && soloBriefing !== state.code) setSoloBriefing("");
     const raidHud = document.getElementById("raid-hud");
     if (raidHud && raidHud !== measuredRaidHud) {

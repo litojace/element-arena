@@ -58,6 +58,7 @@ import { avatar, elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
+import { sayReady } from "./say-ready";
 import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
 
@@ -548,7 +549,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       $("instructions-ready").onclick = () => {
         // Phones: go fullscreen and turn sideways where the browser allows it.
         if (touch.enabled) void fullscreenLandscape();
-        void request("instructions-ready");
+        void sayReady();
       };
     if (state.phase === "finished") {
       $("rematch").onclick = () => void request("rematch");
