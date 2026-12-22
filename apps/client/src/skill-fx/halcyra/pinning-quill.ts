@@ -1,5 +1,6 @@
 import type { Projectile } from "@arena/shared";
 import type Phaser from "phaser";
+import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { chips, shard } from "../../fx-bits/crystal";
 import { PLUME, flutter, plume } from "../../fx-bits/feather";
@@ -112,7 +113,14 @@ function drawPin(fx: Fx, { held, age, gone }: Moment<Pinned>) {
     back = fx.stand(foot.y - 6);
   fx.essential(() => {
     floorRing(fx.floorSolid, from, reach, 4.5, PLUME.ink, 0.5 * comes * alpha);
-    floorRing(fx.floorSolid, from, reach, 2.2, PLUME.sky, comes * alpha);
+    floorRing(
+      fx.floorSolid,
+      from,
+      reach,
+      2.2,
+      mixColour(color, PLUME.pale, 0.4),
+      comes * alpha,
+    );
   });
   footShade(fx, foot.x, foot.y, 18, comes * alpha);
   heavyQuill(

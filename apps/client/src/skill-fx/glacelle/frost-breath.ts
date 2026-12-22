@@ -1,8 +1,9 @@
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
-import { ICE } from "../../fx-bits/crystal";
+import { iceTones } from "../../fx-bits/crystal";
 import type { Fx } from "../../fx-engine";
 import { hash, type G } from "../../fx-kits";
+import type { CrystalTones } from "../../ultimate-fx/crystal";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import { leaf, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -25,6 +26,7 @@ interface Breath {
   angle: number;
   half: number;
   range: number;
+  ice: CrystalTones;
 }
 /** A spot in the cone: `r` out, `off` round from its middle. */
 const spot = ({ from, angle }: Breath, r: number, off: number): Pt => ({
@@ -40,9 +42,9 @@ function ground(fx: Fx, cone: Breath, alpha: number) {
     ),
     edge = [cone.from, ...arc];
   fx.essential(() => {
-    g.fillStyle(ICE.lit, 0.42 * alpha).fillPoints(edge, true);
-    g.lineStyle(4.5, ICE.ink, 0.5 * alpha).strokePoints(edge, true, true);
-    g.lineStyle(2.2, ICE.core, alpha).strokePoints(edge, true, true);
+    g.fillStyle(cone.ice.lit, 0.42 * alpha).fillPoints(edge, true);
+    g.lineStyle(4.5, cone.ice.ink, 0.5 * alpha).strokePoints(edge, true, true);
+    g.lineStyle(2.2, cone.ice.core, alpha).strokePoints(edge, true, true);
   });
 }
 
@@ -62,9 +64,12 @@ function teeth(fx: Fx, cone: Breath, grown: number, alpha: number) {
           y: (a.y + b.y) / 2 + Math.sin(lean) * long,
         },
         mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      g.lineStyle(2, ICE.ink, 0.8 * alpha).strokePoints([a, tip, b], false);
-      g.fillStyle(ICE.core, alpha).fillPoints([a, tip, mid], true);
-      g.fillStyle(ICE.shade, alpha).fillPoints([mid, tip, b], true);
+      g.lineStyle(2, cone.ice.ink, 0.8 * alpha).strokePoints(
+        [a, tip, b],
+        false,
+      );
+      g.fillStyle(cone.ice.core, alpha).fillPoints([a, tip, mid], true);
+      g.fillStyle(cone.ice.shade, alpha).fillPoints([mid, tip, b], true);
     }
 }
 
@@ -94,9 +99,16 @@ function front(g: G, cone: Breath, k: number, seed: number, alpha: number) {
       return [...row(true), ...row(false).reverse()];
     };
   if (shown <= 0.02) return;
-  g.lineStyle(3, ICE.ink, 0.45 * shown).strokePoints(body(1, 0), true, true);
-  g.fillStyle(ICE.shade, 0.95 * shown).fillPoints(body(1, 0), true);
-  g.fillStyle(ICE.core, 0.95 * shown).fillPoints(body(0.74, deep * 0.07), true);
+  g.lineStyle(3, cone.ice.ink, 0.45 * shown).strokePoints(
+    body(1, 0),
+    true,
+    true,
+  );
+  g.fillStyle(cone.ice.shade, 0.95 * shown).fillPoints(body(1, 0), true);
+  g.fillStyle(cone.ice.core, 0.95 * shown).fillPoints(
+    body(0.74, deep * 0.07),
+    true,
+  );
 }
 
 /** Threads of cold blown straight out between the fronts. */
@@ -114,7 +126,7 @@ function wisps(fx: Fx, cone: Breath, time: number, alpha: number) {
       spot(cone, Math.max(14, head - long), off),
       spot(cone, head, off),
       1.4 + 1.6 * k,
-      ICE.core,
+      cone.ice.core,
       0.9 * shown,
     );
   }
@@ -135,11 +147,26 @@ function drawBreath(fx: Fx, { held, age, gone }: Moment<Breath>) {
     .forEach(({ k, seed }) => front(fx.ground, held, k, seed, alpha));
 }
 
-const channel: MoveFx["channel"] = (g, a: Ability, x, y, angle, _c, _now, at) =>
+const channel: MoveFx["channel"] = (
+  g,
+  a: Ability,
+  x,
+  y,
+  angle,
+  color,
+  _now,
+  at,
+) =>
   hold<Breath>(
     g.scene,
     `frost-breath:${at?.id ?? ""}`,
-    { from: { x, y }, angle, half: Math.acos(a.arc ?? 0.7), range: a.range },
+    {
+      from: { x, y },
+      angle,
+      half: Math.acos(a.arc ?? 0.7),
+      range: a.range,
+      ice: iceTones(color),
+    },
     CLEARS,
     drawBreath,
   );

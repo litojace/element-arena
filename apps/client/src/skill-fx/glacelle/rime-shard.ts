@@ -1,6 +1,6 @@
 import type { Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
-import { ICE, chips, shard } from "../../fx-bits/crystal";
+import { chips, iceTones, shard } from "../../fx-bits/crystal";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor } from "../../fx-engine";
 import { hash, type G, type Shot } from "../../fx-kits";
@@ -20,11 +20,12 @@ function fly(g: G, pr: Projectile, now: number) {
     [dx, dy] = [Math.cos(a), Math.sin(a)],
     flown = Math.max(0, pr.ability.range - pr.remaining),
     time = fx.reduced ? 0 : now / 1000,
+    ice = iceTones(pr.color),
     half = pr.ability.radius * 0.95,
     // It leaves her small, clear of her face.
     grown = 0.55 + 0.45 * smoothstep(0, 40, flown);
   fx.floorSolid
-    .fillStyle(ICE.ink, 0.22)
+    .fillStyle(ice.ink, 0.22)
     .fillEllipse(pr.x - dx * 3, pr.y + 20, 27, 8);
   if (!fx.reduced && flown > 30)
     for (let i = 0; i < 2; i++) {
@@ -40,7 +41,7 @@ function fly(g: G, pr: Projectile, now: number) {
         11 * smoothstep(0, 0.2, k),
         3.4,
         0,
-        ICE,
+        ice,
         1 - smoothstep(0.55, 1, k),
       );
     }
@@ -51,13 +52,20 @@ function fly(g: G, pr: Projectile, now: number) {
     LONG * grown,
     half * grown,
     Math.sin(time * 15 + pr.id),
-    ICE,
+    ice,
   );
 }
 
 /** It breaks: chips, and for a moment the star it cracked. */
-function breaks(scene: Phaser.Scene, x: number, y: number, shot: Shot) {
+function breaks(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  color: number,
+  shot: Shot,
+) {
   const fx = fxFor(scene),
+    ice = iceTones(color),
     life = 0.42,
     seed = hash(x * 3 + y) * 40;
   shot(life * 1000, (k) =>
@@ -71,13 +79,14 @@ function breaks(scene: Phaser.Scene, x: number, y: number, shot: Shot) {
       k * life,
       life,
       seed,
-      ICE,
+      ice,
     ),
   );
 }
 
-const cast: MoveFx["cast"] = (scene, _a, x, y, angle, _color, shot, at) => {
-  const fx = fxFor(scene);
+const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot, at) => {
+  const fx = fxFor(scene),
+    ice = iceTones(color);
   // Rime cracks off the fin it leaves.
   shot(160, (k) => {
     const from = landmark(at, "glacelle", "fin") ?? {
@@ -95,7 +104,7 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, _color, shot, at) => {
         10 * smoothstep(-0.2, 0.2, k),
         3.2,
         0,
-        ICE,
+        ice,
         1 - smoothstep(0.55, 1, k),
       );
   });
@@ -104,6 +113,6 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, _color, shot, at) => {
 export const rimeShard: MoveFx = {
   projectile: fly,
   cast,
-  impact: (scene, _a, x, y, _color, shot) => breaks(scene, x, y, shot),
+  impact: (scene, _a, x, y, color, shot) => breaks(scene, x, y, color, shot),
   hit: drawnByImpact,
 };

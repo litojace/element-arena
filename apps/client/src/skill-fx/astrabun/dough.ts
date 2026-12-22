@@ -10,11 +10,11 @@ import type { HitFx } from "../move";
 /** From a fighter's place down to the ground under its feet (px). */
 export const FEET = 17;
 
-/** Rice dough and its flour: matte, warm white, a rosy shade. */
+/** Rice dough and its flour: matte, warm white, shaded in her colour. */
 export const doughTones = (color: number) => ({
   ink: MOONLIT.ink,
-  shade: mixColour(mixColour(0xffffff, MOONLIT.rose, 0.24), color, 0.12),
-  top: 0xfffaf2,
+  shade: mixColour(mixColour(0xffffff, MOONLIT.rose, 0.2), color, 0.36),
+  top: mixColour(0xfffaf2, color, 0.1),
 });
 
 /**

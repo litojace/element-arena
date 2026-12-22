@@ -1,9 +1,10 @@
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
-import { ICE, chips, spike } from "../../fx-bits/crystal";
+import { chips, iceTones, spike } from "../../fx-bits/crystal";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, hash, type G } from "../../fx-kits";
+import type { CrystalTones } from "../../ultimate-fx/crystal";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import {
   SQ,
@@ -33,6 +34,7 @@ function petal(
   to: number,
   wide: number,
   frozen: number,
+  ice: CrystalTones,
   alpha: number,
 ) {
   const spot = (along: number, side: number): Pt => {
@@ -56,20 +58,20 @@ function petal(
     tip = spot(1, 0),
     lit = Math.cos(way) * 0.6 + Math.sin(way) * 0.8 < 0.1 ? -1 : 1,
     tone = (c: number) => mixColour(c, 0xffffff, 0.35 * frozen);
-  g.lineStyle(3, ICE.ink, 0.85 * alpha).strokePoints(
+  g.lineStyle(3, ice.ink, 0.85 * alpha).strokePoints(
     [...half(-1), tip, ...half(1).reverse()],
     true,
     true,
   );
-  g.fillStyle(tone(ICE.shade), 0.86 * alpha).fillPoints(
+  g.fillStyle(tone(ice.shade), 0.86 * alpha).fillPoints(
     [...half(-1), tip, ...half(1).reverse()],
     true,
   );
-  g.fillStyle(tone(ICE.lit), 0.86 * alpha).fillPoints(
+  g.fillStyle(tone(ice.lit), 0.86 * alpha).fillPoints(
     [...half(lit * Math.sign(Math.cos(way) || 1)), tip, spot(0, 0)],
     true,
   );
-  g.lineStyle(1.6, ICE.core, 0.95 * alpha).strokePoints(
+  g.lineStyle(1.6, ice.core, 0.95 * alpha).strokePoints(
     [spot(0.08, 0), spot(0.94, 0)],
     false,
   );
@@ -81,9 +83,10 @@ interface Bloom {
   seed: number;
   /** Seconds till it freezes. */
   strikes: number;
+  ice: CrystalTones;
 }
 function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
-  const { at, r, seed, strikes } = held,
+  const { at, r, seed, strikes, ice } = held,
     opens = Math.min(1, age / strikes),
     // Slow to start, and at the edge exactly as it freezes.
     open = 0.3 + 0.7 * opens ** 1.5,
@@ -96,15 +99,15 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
     turn = hash(seed) * TAU,
     g = fx.ground;
   fx.essential(() => {
-    g.fillStyle(ICE.ink, (0.16 + 0.14 * opens) * alpha).fillEllipse(
+    g.fillStyle(ice.ink, (0.16 + 0.14 * opens) * alpha).fillEllipse(
       at.x,
       at.y,
       r * 2,
       r * 2 * SQ,
       56,
     );
-    floorRing(g, at, r, 5, ICE.ink, 0.6 * alpha);
-    floorRing(g, at, r, 2.6, ICE.lit, alpha);
+    floorRing(g, at, r, 5, ice.ink, 0.6 * alpha);
+    floorRing(g, at, r, 2.6, ice.lit, alpha);
     const wide = r * 0.3 * (0.35 + 0.65 * open);
     // The long petals under, the short ones between them on top.
     for (const [shift, reach, share] of [
@@ -120,18 +123,19 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
           r * reach * open,
           wide * share,
           frozen,
+          ice,
           alpha,
         );
   });
-  heart(g, at, r * 0.1 * (0.6 + 0.4 * open), alpha);
+  heart(g, at, r * 0.1 * (0.6 + 0.4 * open), ice, alpha);
   if (since > 0) freeze(fx, held, turn, since, gone);
 }
 
 /** The bud in the middle. */
-function heart(g: G, at: Pt, r: number, alpha: number) {
-  g.fillStyle(ICE.ink, alpha).fillEllipse(at.x, at.y, r * 2 + 4, r * 1.7 + 4);
-  g.fillStyle(ICE.shade, alpha).fillEllipse(at.x, at.y, r * 2, r * 1.7);
-  g.fillStyle(ICE.core, alpha).fillEllipse(
+function heart(g: G, at: Pt, r: number, ice: CrystalTones, alpha: number) {
+  g.fillStyle(ice.ink, alpha).fillEllipse(at.x, at.y, r * 2 + 4, r * 1.7 + 4);
+  g.fillStyle(ice.shade, alpha).fillEllipse(at.x, at.y, r * 2, r * 1.7);
+  g.fillStyle(ice.core, alpha).fillEllipse(
     at.x - r * 0.25,
     at.y - r * 0.25,
     r * 1.1,
@@ -142,7 +146,7 @@ function heart(g: G, at: Pt, r: number, alpha: number) {
 /** Every petal's tip up in crystal, low enough to see anyone over. */
 function freeze(
   fx: Fx,
-  { at, r, seed }: Bloom,
+  { at, r, seed, ice }: Bloom,
   turn: number,
   since: number,
   gone: number,
@@ -164,7 +168,7 @@ function freeze(
         high * share,
         4.4,
         lean,
-        ICE,
+        ice,
         1 - smoothstep(0.5, 0.8, gone),
       );
   }
@@ -179,7 +183,7 @@ function freeze(
     gone * MELTS,
     MELTS,
     seed,
-    ICE,
+    ice,
   );
 }
 
@@ -192,19 +196,20 @@ function windup(
   angle: number,
   aimX: number,
   aimY: number,
-  _color: number,
+  color: number,
   k: number,
 ) {
   const fx = fxFor(g.scene),
+    ice = iceTones(color),
     at = landingOf(a, x, y, angle, aimX, aimY),
     shown = smoothstep(-0.2, 0.5, k);
   fx.essential(() => {
     fx.floorSolid
-      .fillStyle(ICE.ink, 0.14 * shown)
+      .fillStyle(ice.ink, 0.14 * shown)
       .fillEllipse(at.x, at.y, a.radius * 2, a.radius * 2 * SQ, 56);
-    floorRing(fx.floorSolid, at, a.radius, 5, ICE.ink, 0.6 * shown);
-    floorRing(fx.floorSolid, at, a.radius, 2.6, ICE.lit, shown);
-    heart(fx.floorSolid, at, a.radius * 0.07 * shown, shown);
+    floorRing(fx.floorSolid, at, a.radius, 5, ice.ink, 0.6 * shown);
+    floorRing(fx.floorSolid, at, a.radius, 2.6, ice.lit, shown);
+    heart(fx.floorSolid, at, a.radius * 0.07 * shown, ice, shown);
   });
 }
 
@@ -219,6 +224,7 @@ export const frostBloom: MoveFx = {
         r: z.radius,
         seed: hash(z.id) * 60,
         strikes: z.ability.tickDelay ?? 0.5,
+        ice: iceTones(z.color),
       },
       MELTS,
       drawBloom,

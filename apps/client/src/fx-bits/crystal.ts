@@ -1,16 +1,23 @@
+import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { TAU, hash, type G } from "../fx-kits";
 import type { CrystalTones } from "../ultimate-fx/crystal";
 import type { Pt } from "../ultimate-fx/solids";
 
-/** Ice, in the tones the crystal shapes take (ultimate-fx/crystal.ts). */
-export const ICE: CrystalTones = {
-  ink: 0x24517c,
-  lit: 0xe4f8ff,
-  mid: 0xaedcf5,
-  shade: 0x74b6e2,
-  core: 0xffffff,
-};
+const WHITE = 0xffffff,
+  DEEP = 0x2a6aa8,
+  NIGHT = 0x0b2a58;
+/**
+ * Ice of a colour, in the tones the crystal shapes take
+ * (ultimate-fx/crystal.ts): Glacelle's own, or the one her skin gives.
+ */
+export const iceTones = (color: number): CrystalTones => ({
+  ink: mixColour(color, NIGHT, 0.82),
+  lit: mixColour(color, WHITE, 0.7),
+  mid: mixColour(color, WHITE, 0.15),
+  shade: mixColour(color, DEEP, 0.35),
+  core: mixColour(color, WHITE, 0.92),
+});
 
 /**
  * A long crystal pointing along `rot`: a sharp nose, shoulders, a chipped

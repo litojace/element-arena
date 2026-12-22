@@ -29,7 +29,7 @@ function prints(g: G, at: Pt, way: number, color: number, alpha: number) {
       x: at.x + dx * along - dy * side,
       y: at.y + (dy * along + dx * side) * 0.82,
     }),
-    tone = mixColour(MOONLIT.rose, color, 0.25);
+    tone = mixColour(MOONLIT.rose, color, 0.45);
   for (const side of [-7.5, 7.5])
     leaf(g, place(2, side), place(24, side * 1.25), 4.6, tone, alpha);
   g.fillStyle(tone, alpha);
@@ -65,12 +65,12 @@ function newMoon(
       ...arc(r, deep * 0.45 - grow, grow).reverse(),
     ];
   g.fillStyle(MOONLIT.ink, alpha).fillPoints(moon(2, r * 0.62), true);
-  g.fillStyle(mixColour(MOONLIT.cream, color, 0.06), alpha).fillPoints(
+  g.fillStyle(mixColour(MOONLIT.cream, color, 0.2), alpha).fillPoints(
     moon(0, r * 0.62),
     true,
   );
   // Its under side is in shade.
-  g.fillStyle(mixColour(MOONLIT.rose, color, 0.3), 0.5 * alpha).fillPoints(
+  g.fillStyle(mixColour(MOONLIT.rose, color, 0.45), 0.5 * alpha).fillPoints(
     [...arc(r * 0.96, r * 0.62, 0), ...arc(r * 0.96, r * 0.52, 0).reverse()],
     true,
   );
@@ -97,8 +97,8 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
   const fx = fxFor(scene),
     r = a.radius,
     seed = hash(x * 3 + y) * 50,
-    ground = mixColour(MOONLIT.cream, color, 0.12),
-    shade = mixColour(MOONLIT.rose, color, 0.25);
+    ground = mixColour(MOONLIT.cream, color, 0.22),
+    shade = mixColour(MOONLIT.rose, color, 0.45);
   shot(LANDED * 1000, (k) => {
     const t = k * LANDED,
       out = fx.reduced ? 1 : ease(smoothstep(-0.03, 0.12, t)),
