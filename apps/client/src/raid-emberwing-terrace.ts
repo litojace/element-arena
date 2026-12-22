@@ -55,6 +55,8 @@ const glyphAngles = Array.from(
   { length: 8 },
   (_, i) => -Math.PI / 2 + Math.PI / 8 + (i * TAU) / 8,
 );
+/** How far a flame's foot rounds under its base, of its width: never a flat line. */
+const FOOT = 0.58;
 function tearPath(
   ctx: Ctx,
   cx: number,
@@ -74,9 +76,9 @@ function tearPath(
   );
   ctx.bezierCurveTo(
     cx + w * 0.46,
-    by + w * 0.28,
+    by + w * FOOT,
     cx - w * 0.46,
-    by + w * 0.28,
+    by + w * FOOT,
     cx - w * 0.5,
     by - h * 0.13,
   );
