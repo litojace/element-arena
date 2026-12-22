@@ -5,6 +5,7 @@ import { fxFor } from "../../fx-engine";
 import { TAU, ease, type Shot } from "../../fx-kits";
 import { onRing, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
+import { loose } from "./nib";
 
 /**
  * Halcyon Rewind: "Dive back to where you were 2 seconds ago." A clock laid
@@ -111,7 +112,7 @@ export const halcyonRewind: MoveFx = {
         fx.reduced ? 14 : 26,
         k * lasts,
         lasts,
-        color,
+        loose(color),
         x + y,
       ),
     );

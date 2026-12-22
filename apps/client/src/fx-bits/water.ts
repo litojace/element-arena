@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { hash, type G } from "../fx-kits";
+import { fluff } from "./fluff";
 
 /** What water is made of, from its ink to its foam. */
 export const WATER = {
@@ -104,25 +105,14 @@ export function bead(
   );
 }
 
-/** Heads of foam in one bank: their ink and shade first, then white tops. */
-export function foamBank(
+const FOAM = {
+  ink: WATER.ink,
+  shade: mixColour(WATER.foam, WATER.glass, 0.45),
+  top: WATER.white,
+};
+/** Heads of foam in one bank. */
+export const foamBank = (
   g: G,
   heads: { x: number; y: number; r: number }[],
   alpha = 1,
-) {
-  if (alpha <= 0) return;
-  for (const h of heads)
-    g.fillStyle(WATER.ink, alpha).fillCircle(h.x, h.y, h.r + 1.4);
-  for (const h of heads)
-    g.fillStyle(mixColour(WATER.foam, WATER.glass, 0.45), alpha).fillCircle(
-      h.x,
-      h.y,
-      h.r,
-    );
-  for (const h of heads)
-    g.fillStyle(WATER.white, alpha).fillCircle(
-      h.x - h.r * 0.18,
-      h.y - h.r * 0.22,
-      h.r * 0.7,
-    );
-}
+) => fluff(g, heads, FOAM, alpha);

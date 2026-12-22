@@ -2,6 +2,9 @@ import { mixColour } from "../../animation/colour-cycle";
 import { PLUME } from "../../fx-bits/feather";
 import type { CrystalTones } from "../../ultimate-fx/crystal";
 
+/** The feathers she loses, in turn. */
+export const loose = (color: number) => [color, PLUME.sky, PLUME.rust] as const;
+
 /** The crystal of her beak, in the tones the crystal shapes take. */
 export const beakTones = (color: number): CrystalTones => ({
   ink: PLUME.ink,

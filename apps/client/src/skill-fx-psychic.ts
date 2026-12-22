@@ -1,14 +1,7 @@
 import type Phaser from "phaser";
-import type { Ability, Projectile } from "@arena/shared";
+import type { Ability } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
-import {
-  TAU,
-  ease,
-  type FxKit,
-  type G,
-  type Shot,
-  type Follow,
-} from "./fx-kits";
+import { TAU, ease, type FxKit, type Shot, type Follow } from "./fx-kits";
 import { moonLands, moonWindup } from "./ultimate-fx/full-moon";
 import { mazeWindup, mindMaze } from "./ultimate-fx/mind-maze";
 
@@ -121,208 +114,6 @@ const floatMotes = (
     drag: 2.5,
   });
 
-// ───────────── Mind Dart ─────────────
-function mindDart(g: G, pr: Projectile, now: number) {
-  const fx = fxFor(g.scene),
-    c = pr.color,
-    r = pr.ability.radius,
-    dir = Math.atan2(pr.vy, pr.vx),
-    x = pr.x,
-    y = pr.y,
-    cos = Math.cos(dir),
-    sin = Math.sin(dir);
-  // Thought ripples left behind, each expanding as it ages.
-  for (let i = 0; i < 3; i++) {
-    const k = (now / 260 + i / 3) % 1,
-      d = 10 + k * 46;
-    const rx = x - cos * d,
-      ry = y - sin * d;
-    // An ellipse turned across the path: thin along travel, wide across it.
-    const across = r * 0.8 + k * r * 1.6,
-      along = across * 0.42;
-    const pts = Array.from({ length: 17 }, (_, j) => {
-      const t = (j / 16) * TAU,
-        ex = Math.cos(t) * along,
-        ey = Math.sin(t) * across;
-      return { x: rx + ex * cos - ey * sin, y: ry + ex * sin + ey * cos };
-    });
-    fx.g
-      .lineStyle(2, i % 2 ? CYAN : PINK, 0.6 * (1 - k))
-      .strokePoints(pts, true);
-  }
-  fx.glow(x, y, r * 3.4, c, 0.45);
-  const tip = { x: x + cos * r * 1.5, y: y + sin * r * 1.5 };
-  const l = { x: x + Math.cos(dir + 2.4) * r, y: y + Math.sin(dir + 2.4) * r };
-  const rr = { x: x + Math.cos(dir - 2.4) * r, y: y + Math.sin(dir - 2.4) * r };
-  const back = { x: x - cos * r * 0.4, y: y - sin * r * 0.4 };
-  fx.solid
-    .fillStyle(INK, 0.4)
-    .fillPoints(
-      [
-        { x: tip.x + cos * 2, y: tip.y + sin * 2 },
-        { x: l.x - cos, y: l.y - sin },
-        back,
-        { x: rr.x - cos, y: rr.y - sin },
-      ],
-      true,
-    );
-  fx.solid.fillStyle(c, 1).fillPoints([tip, l, back, rr], true);
-  fx.solid
-    .fillStyle(WHITE, 0.95)
-    .fillCircle(x + cos * r * 0.3, y + sin * r * 0.3, r * 0.32);
-  fx.trail(`p${pr.id}`, 0.05, () => floatMotes(fx, x - cos * 10, y, 1, c, 15));
-}
-
-// ───────────── Third-Eye Ray ─────────────
-function focusRay(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  tx: number,
-  ty: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    sy = y - 16,
-    len = Math.hypot(tx - x, ty - sy) || 1,
-    ux = (tx - x) / len,
-    uy = (ty - sy) / len,
-    w = a.radius;
-  fx.burst({
-    x: tx,
-    y: ty + 14,
-    z: 14,
-    count: 14,
-    kind: "spark",
-    color: [color, PINK, CYAN],
-    speed: [80, 260],
-    up: [40, 200],
-    life: [0.25, 0.5],
-    size: [1, 1.6],
-    grav: 700,
-  });
-  floatMotes(fx, tx, ty + 14, 8, color, 60);
-  fx.shake(90, 0.0025);
-  shot(fx.reduced ? 160 : 420, (k) => {
-    const on = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25,
-      width = w * 2 * (k < 0.1 ? k / 0.1 : 1) * (1 - k * 0.4);
-    // Dark sheath, chromatic edges, then the white-hot core.
-    fx.solid.lineStyle(width * 1.25, INK, 0.3 * on).lineBetween(x, sy, tx, ty);
-    fx.g.lineStyle(width, color, 0.35 * on).lineBetween(x, sy, tx, ty);
-    fx.g
-      .lineStyle(width * 0.5, CYAN, 0.45 * on)
-      .lineBetween(x - uy * 2, sy + ux * 2, tx - uy * 2, ty + ux * 2);
-    fx.g
-      .lineStyle(width * 0.5, PINK, 0.45 * on)
-      .lineBetween(x + uy * 2, sy - ux * 2, tx + uy * 2, ty - ux * 2);
-    fx.g
-      .lineStyle(Math.max(2, width * 0.28), WHITE, 0.95 * on)
-      .lineBetween(x, sy, tx, ty);
-    // Lens rings sliding down the beam.
-    for (let i = 0; i < 4; i++) {
-      const t = ((k * 2.2 + i / 4) % 1) * len;
-      const px = x + ux * t,
-        py = sy + uy * t;
-      fx.g
-        .lineStyle(2, i % 2 ? CYAN : PINK, 0.7 * on)
-        .strokeEllipse(px, py, w * 1.1, w * 2.6);
-    }
-    fx.glow(x + ux * 20, sy + uy * 20, w * 3, color, 0.8 * on);
-    fx.glow(tx, ty, w * 4.5 * (1 - k * 0.3), color, 0.7 * on);
-    fx.glow(tx, ty, w * 1.6, WHITE, 0.9 * on);
-    fx.glow(
-      (x + tx) / 2,
-      (sy + ty) / 2 + 30,
-      len * 0.45,
-      color,
-      0.18 * on,
-      true,
-      0.25,
-    );
-  });
-}
-
-// ───────────── Hush: a silent wingbeat ─────────────
-function repulse(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    r = a.radius,
-    cy = y - 12;
-  fx.decal({ kind: "glyph", x, y, r: r * 0.55, color, life: 2.6 });
-  // Grit and pebbles thrown outward by the push.
-  fx.burst({
-    x,
-    y,
-    count: 18,
-    kind: "debris",
-    color: [0x8a7f74, 0x6d6460],
-    speed: [220, 480],
-    up: [60, 200],
-    life: [0.5, 0.9],
-    size: [2, 3.5],
-    grav: 900,
-    drag: 1.2,
-  });
-  floatMotes(fx, x, y, 16, color, 160);
-  fx.shake(160, 0.004);
-  shot(fx.reduced ? 220 : 560, (k) => {
-    for (let i = 0; i < 3; i++) {
-      const kk = Math.max(0, Math.min(1, k * 1.5 - i * 0.18));
-      if (kk <= 0 || kk >= 1) continue;
-      lensRing(fx, x, y, r * ease(kk), color, 1 - kk, 7 - i * 2, 0.82, true);
-    }
-    fx.glow(x, cy, r * 0.8 * (1 - k), color, 0.7 * (1 - k));
-    fx.glow(x, cy, 26, WHITE, Math.max(0, 1 - k * 3));
-    glyph(fx, x, y, r * 0.55, color, 1 - k, k * 2);
-  });
-}
-
-// ───────────── Wing Cloak ─────────────
-function ward(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    cy = y - 18,
-    R = 46;
-  floatMotes(fx, x, y, 10, color, 40);
-  shot(fx.reduced ? 300 : 900, (k) => {
-    const grow = ease(Math.min(1, k * 2.5)),
-      fade = k > 0.7 ? (1 - k) / 0.3 : 1;
-    glyph(fx, x, y + 4, R * grow, color, fade, k * 3);
-    // A dome of hexagonal light assembling around Mystowl.
-    for (let i = 0; i < 6; i++) {
-      const a0 = (i * TAU) / 6 + Math.PI / 6,
-        a1 = a0 + TAU / 6;
-      const lift = Math.max(0, Math.min(1, k * 3 - i * 0.12));
-      fx.g
-        .lineStyle(3, color, 0.8 * fade * lift)
-        .lineBetween(
-          x + Math.cos(a0) * R * grow,
-          cy + Math.sin(a0) * R * grow,
-          x + Math.cos(a1) * R * grow,
-          cy + Math.sin(a1) * R * grow,
-        );
-    }
-    lensRing(fx, x, cy, R * grow, color, 0.6 * fade, 3, 1);
-    fx.glow(x, cy, R * 1.4 * grow, color, 0.35 * fade);
-  });
-  void a;
-}
-
 // ───────────── Casts, hits ─────────────
 function dartCast(
   scene: Phaser.Scene,
@@ -341,22 +132,6 @@ function dartCast(
     fx.glow(mx, my, 22, color, 0.6 * (1 - k));
   });
 }
-function rayCast(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    cy = y - 16;
-  shot(260, (k) => {
-    lensRing(fx, x, cy, 40 * (1 - k) + 6, color, 0.9 * (1 - k * 0.5), 3, 1);
-    fx.glow(x, cy, 50, color, 0.7 * (1 - k));
-  });
-}
 function psychicHit(
   scene: Phaser.Scene,
   x: number,
@@ -372,23 +147,6 @@ function psychicHit(
     if (k > 0.2)
       lensRing(fx, x, cy, 6 + ease((k - 0.2) / 0.8) * 22, color, 1 - k, 2, 1);
     fx.glow(x, cy, 30 * (1 - k * 0.5), color, 0.7 * (1 - k));
-  });
-}
-
-/** Mind Dart lands: a small lens pulse and a few weightless motes. */
-function dartImpact(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  floatMotes(fx, x, y + 10, 4, color, 30);
-  shot(fx.reduced ? 120 : 260, (k) => {
-    lensRing(fx, x, y, 6 + ease(k) * 22, color, 1 - k, 2, 1);
-    fx.glow(x, y, 20 * (1 - k * 0.5), color, 0.6 * (1 - k));
   });
 }
 
@@ -829,16 +587,9 @@ function poundThud(
 }
 
 export const psychicKit: FxKit = {
-  projectile: { "mind-dart": mindDart },
-  beam: { "third-eye-ray": focusRay },
   zone: { "mind-maze": mindMaze },
   windup: { "mind-maze": mazeWindup, "full-moon": moonWindup },
   cast: {
-    "mind-dart": dartCast,
-    "third-eye-ray": rayCast,
-    hush: (scene, a, x, y, _angle, color, shot) =>
-      repulse(scene, a, x, y, color, shot),
-    "wing-cloak": ward,
     "mallet-bop": malletBop,
     "moon-hop": hopTakeoff,
     "mochi-pound": mochiPound,
@@ -846,7 +597,6 @@ export const psychicKit: FxKit = {
     "full-moon": hopTakeoff,
   },
   impact: {
-    "mind-dart": dartImpact,
     "moon-hop": hopLanding,
     "full-moon": moonLands,
     "mochi-pound": poundThud,

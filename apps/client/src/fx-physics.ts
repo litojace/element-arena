@@ -37,7 +37,6 @@ export const BESPOKE: ReadonlySet<string> = new Set([
   "mountain-wake",
   "sticky-mochi",
   "magma-leap",
-  "hush",
   "spark-trail",
   "sunfire-pillar",
   "mind-maze",

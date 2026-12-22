@@ -30,10 +30,13 @@ import {
  * What players must read is in `fx.essential`, at the zone's own radius: the
  * edge, the floor inside it, and the light that closes on the hit.
  */
-const INK = 0x24123f;
-const PALE = 0xfdf0ff;
-/** The walls are violet, whatever the skin; its own colour tints them. */
-const VIOLET = 0x7a4fe0;
+/** Mystowl's own tones, whatever the skin: its colour only tints them. */
+export const MIND = {
+  ink: 0x24123f,
+  pale: 0xfdf0ff,
+  violet: 0x7a4fe0,
+} as const;
+const { ink: INK, pale: PALE, violet: VIOLET } = MIND;
 
 /** A ring of the maze, sizes as shares of the zone's radius. */
 interface Ring {

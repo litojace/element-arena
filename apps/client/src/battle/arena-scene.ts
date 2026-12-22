@@ -3084,10 +3084,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // Each status mark eases in and out (statusFades), never pops.
       const statusLit = (kind: string, on: boolean) =>
         this.statusFades.step(`${p.id}:${kind}`, on, _time);
-      const shieldLit = statusLit(
-        "shield",
-        serverPlayer.statuses.some((s) => s.kind === "shield"),
-      );
+      // Wing Cloak draws its own wings; a shield someone gave shows a bubble.
+      const shield = serverPlayer.statuses.find((s) => s.kind === "shield"),
+        cloaked =
+          !!shield && !shield.by && lasts(skillOfKind(serverPlayer, "barrier")),
+        shieldLit = statusLit("shield", !!shield && !cloaked);
       if (shieldLit > 0) {
         g.fillStyle(c.color, 0.1 * shieldLit).fillCircle(x, y - jump - 10, 46);
         g.lineStyle(3, c.color, 0.8 * shieldLit).strokeCircle(

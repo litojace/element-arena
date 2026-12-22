@@ -904,31 +904,6 @@ const glints = (
     angle: o.angle,
     spread: o.spread,
   });
-/** Fluff that floats down slowly (feathers, down). */
-const down = (
-  fx: Fx,
-  x: number,
-  y: number,
-  n: number,
-  color: number[],
-  speed: [number, number] = [20, 80],
-  z = 14,
-) =>
-  fx.burst({
-    x,
-    y,
-    z,
-    count: n,
-    kind: "debris",
-    color,
-    speed,
-    up: [40, 120],
-    life: [1, 1.6],
-    size: [1.4, 2.4],
-    grav: 120,
-    drag: 3,
-    bounce: 0.05,
-  });
 
 // ───────────── Light ─────────────
 const SUN = [0xfff2a8, 0xffd76a, 0xffb347];
@@ -1033,7 +1008,6 @@ const yuzuSplat: ImpactFn = (scene, _a, x, y) => {
 };
 
 // ───────────── Psychic ─────────────
-const MIND = [0xff9fe0, 0xc59bff, 0xffd6f2];
 const MOON = [0xf2eedc, 0xd8d2bc, WHITE];
 const malletBop: CastFn = (scene, a, x, y, angle) => {
   const fx = fxFor(scene),
@@ -1090,58 +1064,6 @@ const moonHopLand: ImpactFn = (scene, _a, x, y) => {
   // A light landing: dust puffs out and hangs, slow to settle.
   moonDust(fx, x, y, 10, [40, 100]);
 };
-const boomingHoot: CastFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.radius || 180;
-  // The hoot booms out: dust and loose feathers ride the sound wave.
-  ring(14, (t) =>
-    fx.burst({
-      x: x + Math.cos(t) * 24,
-      y: y + Math.sin(t) * 14,
-      z: 3,
-      count: 1,
-      kind: "smoke",
-      color: DUST,
-      angle: t,
-      spread: 0.08,
-      speed: [r * 1, r * 1.4],
-      up: [5, 20],
-      life: [0.5, 0.8],
-      size: [10, 15],
-      drag: 2.4,
-    }),
-  );
-  down(fx, x, y, 6, [0xd8c8b0, 0x8a7a6a, WHITE], [40, 120], 24);
-};
-const mindTrail = shed(0.05, (fx, x, y, back) =>
-  glints(fx, x, y, 1, MIND, [10, 40], { angle: back, spread: 1 }),
-);
-const mindPop: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Thought breaks on it: motes scatter and a sigil flashes underfoot.
-  glints(fx, x, y, 8, MIND, [30, 100]);
-  fx.decal({ kind: "glyph", x, y, r: 16, color: 0xc59bff, life: 1.6 });
-};
-const thirdEyeRay: BeamFn = (scene, _a, x, y, tx, ty) => {
-  const fx = fxFor(scene),
-    len = Math.hypot(tx - x, ty - y) || 1;
-  for (let d = 50; d < len; d += 70)
-    glints(
-      fx,
-      x + ((tx - x) * d) / len,
-      y + ((ty - y) * d) / len,
-      1,
-      MIND,
-      [5, 25],
-    );
-  glints(fx, tx, ty, 6, MIND, [30, 90]);
-  fx.decal({ kind: "glyph", x: tx, y: ty, r: 20, color: 0xc59bff, life: 1.8 });
-};
-const wingCloak: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Wings wrap round: loose feathers drift down past the cloak.
-  down(fx, x, y, 7, [0x8a7a9a, 0xd8c8e8, 0x5a4a6a], [20, 70], 30);
-};
 
 const SIGNATURES: Record<string, Sig> = {
   // Fire
@@ -1189,10 +1111,6 @@ const SIGNATURES: Record<string, Sig> = {
   "yuzu-toss": { projectile: yuzuTrail, impact: yuzuSplat },
   "mallet-bop": { cast: malletBop },
   "moon-hop": { cast: moonHopGo, impact: moonHopLand },
-  hush: { cast: boomingHoot },
-  "mind-dart": { projectile: mindTrail, impact: mindPop },
-  "third-eye-ray": { beam: thirdEyeRay },
-  "wing-cloak": { cast: wingCloak },
 };
 /** The moves drawn with a signature here (the shared physics layer skips them). */
 export const SIGNED = new Set(Object.keys(SIGNATURES));

@@ -5,6 +5,7 @@ import { PLUME, flutter, plume } from "../../fx-bits/feather";
 import { fxFor } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { drawnByImpact, type MoveFx } from "../move";
+import { loose } from "./nib";
 
 /**
  * Aura Quill: one of her own flight feathers, thrown quill first and rolling.
@@ -68,7 +69,7 @@ export const auraQuill: MoveFx = {
         fx.reduced ? 12 : 24,
         k * lasts,
         lasts,
-        color,
+        loose(color),
         seed,
       ),
     );

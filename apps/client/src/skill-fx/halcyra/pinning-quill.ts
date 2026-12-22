@@ -8,7 +8,7 @@ import type { G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import { floorRing, footShade, type Pt } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
-import { beakTones } from "./nib";
+import { beakTones, loose } from "./nib";
 
 /**
  * Pinning Quill: "A heavy quill that leashes its target: it can't stray far
@@ -199,7 +199,7 @@ export const pinningQuill: MoveFx = {
         30,
         t,
         lasts,
-        color,
+        loose(color),
         seed,
       );
       if (!fx.reduced)

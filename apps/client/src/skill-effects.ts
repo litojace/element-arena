@@ -238,25 +238,6 @@ export function drawProjectile(
         );
       return;
     }
-    case "mind-dart": {
-      trail(g, pr, c, 0.05, r * 1.2, 0.2);
-      const tip = {
-        x: pr.x + Math.cos(angle) * r * 1.4,
-        y: pr.y + Math.sin(angle) * r * 1.4,
-      };
-      g.fillStyle(c).fillTriangle(
-        tip.x,
-        tip.y,
-        pr.x + Math.cos(angle + 2.5) * r,
-        pr.y + Math.sin(angle + 2.5) * r,
-        pr.x + Math.cos(angle - 2.5) * r,
-        pr.y + Math.sin(angle - 2.5) * r,
-      );
-      const pulse = reduced ? 1 : 1 + Math.sin(t * 18) * 0.25;
-      g.lineStyle(2, c, 0.7).strokeCircle(pr.x, pr.y, r * 1.6 * pulse);
-      g.fillStyle(WHITE, 0.9).fillCircle(pr.x, pr.y, r * 0.35);
-      return;
-    }
     case "lantern-wisp":
     case "ghostfire": {
       const flick = reduced ? 0.5 : hash(seed);

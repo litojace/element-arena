@@ -164,7 +164,7 @@ export function flutter(
   power: number,
   t: number,
   life: number,
-  color: number,
+  colors: readonly number[],
   seed: number,
 ) {
   const alpha =
@@ -193,7 +193,7 @@ export function flutter(
       { x: p.x - off.x, y: p.y - off.y },
       { x: p.x + off.x, y: p.y + off.y },
       3.2,
-      i % 3 === 2 ? PLUME.rust : i % 2 ? PLUME.sky : color,
+      colors[i % colors.length],
       alpha,
     );
   }
