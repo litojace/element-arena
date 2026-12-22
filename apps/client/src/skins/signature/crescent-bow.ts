@@ -20,10 +20,10 @@ import {
 import type { DrawnVictory } from "./victory";
 
 /**
- * Crescent Bow (Inkpurr's feat): a crescent moon bigger than the winner
- * comes up behind out of a pool of ink, lying on its back like a cradle, its
- * horns to both sides. Inkpurr, all ink, sits on its left arm and holds one
- * of its Yard's paper lanterns on its tail; two more hang from the other
+ * Crescent Bow (Inkpurr's feat): a slim crescent moon bigger than the
+ * winner comes up behind out of a pool of ink, a great hook, its left horn
+ * high and its right one low. Inkpurr, all ink, sits in its crook and holds
+ * one of its Yard's paper lanterns on its tail; one more hangs from each
  * horn. The moon tips over in a bow and rocks back.
  *
  * Seconds: up at 0.6; lanterns lit at 0.6, 0.75 and 0.9; the bow 0.8–1.7;
@@ -31,26 +31,27 @@ import type { DrawnVictory } from "./victory";
  */
 const LENGTH = 3;
 
-const GOLD = {
+/** Moonlight: pale ivory at the rim, cool where the light ends. */
+const IVORY = {
   ink: 0x3b2150,
-  base: 0xf6c64a,
-  lit: 0xffeaa0,
-  shade: 0xc98a35,
-  deep: 0x9a5f38,
+  lit: 0xfffae6,
+  base: 0xf8e6b4,
+  cool: 0xa99bc8,
+  crater: 0xdcc690,
 };
 const INKY = { line: 0x160d2b, base: 0x2c1a4d, lit: 0x5a3b8f, sheen: 0x9c7bff };
 
 /** The moon round its own middle: its rim, and the round bite out of it. */
-const R = 90;
-const BITE = { r: 78, up: 43 };
+const R = 88;
+const BITE = { r: 85, up: 27 };
 /** Where the bite meets the rim, over the middle and to each side. */
 const HORN = (() => {
   const up = (BITE.up ** 2 + R ** 2 - BITE.r ** 2) / (2 * BITE.up);
   return { up, side: Math.sqrt(R ** 2 - up ** 2) };
 })();
 /** Its middle when it is up, and how far it lies to one side at rest. */
-const MIDDLE: Pt = { x: 0, y: -70 };
-const LEAN = -0.14;
+const MIDDLE: Pt = { x: -16, y: -66 };
+const LEAN = 0.44;
 /** The ink it stands in ends here: what is lower is still under it. */
 const SURFACE = 3;
 
@@ -69,8 +70,8 @@ function arc(r: number, up: number, n: number, from = 0, to = 1): Pt[] {
 const riseAt = (t: number) =>
   easeOut(span(t, 0.1, 0.62)) * (1 - smoothstep(2.3, 2.8, t));
 const turnAt = (t: number) =>
-  LEAN +
-  0.19 * Math.sin(Math.PI * smoothstep(0.8, 1.7, t)) +
+  LEAN -
+  0.17 * Math.sin(Math.PI * smoothstep(0.8, 1.7, t)) +
   0.05 * Math.sin((t - 1.7) * 4) * smoothstep(1.7, 1.9, t);
 
 /** From the moon's own space to the effect's, risen and turned. */
@@ -88,61 +89,59 @@ type Place = (p: Pt) => Pt;
 
 /** Craters: along the arc (0 left, 1 right), across it, and how big. */
 const CRATERS = [
-  [0.16, 0.45, 5],
-  [0.27, 0.68, 3.4],
-  [0.75, 0.5, 6],
-  [0.84, 0.34, 3.2],
-  [0.67, 0.76, 3.6],
-  [0.9, 0.6, 2.4],
+  [0.2, 0.62, 3],
+  [0.31, 0.5, 4.6],
+  [0.78, 0.55, 3.6],
+  [0.36, 0.8, 2.6],
+  [0.71, 0.76, 2.4],
+  [0.13, 0.55, 1.8],
 ];
 
 function moon(pen: Pen, s: Stage, free: Place, plain: boolean) {
-  const at = (p: Pt) => s.at(free(p)),
-    n = plain ? 22 : 36,
-    /** Along the arc, `u(k)` of the way from the bite to the rim. */
-    along = (u: (k: number) => number, from: number, to: number, m = n) => {
+  const n = plain ? 22 : 36,
+    /** The crescent, or `pad` more of it, running out to nothing at its tips. */
+    crescent = (pad = 0) => {
+      const edge = (r: number, up: number, way: number) =>
+        arc(r, up, n).map((p, i) => {
+          const more = way * pad * Math.sin((Math.PI * i) / n) ** 0.5;
+          return s.at(
+            free({
+              x: p.x * (1 + more / r),
+              y: p.y + ((p.y + up) * more) / r,
+            }),
+          );
+        });
+      return [...edge(BITE.r, BITE.up, -1), ...edge(R, 0, 1).reverse()];
+    },
+    /** Along the arc, `u` of the way from the bite to the rim. */
+    along = (u: number, from = 0, to = 1, m = n) => {
       const rim = arc(R, 0, m, from, to),
         bite = arc(BITE.r, BITE.up, m, from, to);
-      return rim.map((p, i) => {
-        const k = u(m ? i / m : 0);
-        return at({ x: mix(bite[i].x, p.x, k), y: mix(bite[i].y, p.y, k) });
-      });
-    },
-    /** A band between two of those lines, running out to nothing at its ends. */
-    shade = (u: number, v: number, from: number, to: number, tone: number) => {
-      const swell = (k: number) => Math.sin(Math.PI * k) ** 0.6,
-        edge = v > 0.5 ? v : u,
-        other = v > 0.5 ? u : v;
-      pen.fill(
-        [
-          ...along(() => edge, from, to),
-          ...along((k) => mix(edge, other, swell(k)), from, to).reverse(),
-        ],
-        tone,
+      return rim.map((p, i) =>
+        s.at(free({ x: mix(bite[i].x, p.x, u), y: mix(bite[i].y, p.y, u) })),
       );
     };
-  pen.solid(
-    [...along(() => 0, 0, 1), ...along(() => 1, 0, 1).reverse()],
-    GOLD.base,
-    GOLD.ink,
-    2.2 * s.u,
-  );
-  // Light from the upper left: the left arm's back is bright, and the inside
-  // of the right one; what looks down or away lies in shade.
-  shade(0.46, 1, 0.3, 1, GOLD.shade);
-  shade(0.76, 1, 0.38, 0.97, GOLD.deep);
-  shade(0, 0.3, 0.03, 0.45, GOLD.shade);
-  shade(0.66, 0.96, 0.02, 0.36, GOLD.lit);
-  shade(0.04, 0.3, 0.52, 0.98, GOLD.lit);
-  for (const [k, u, r] of plain ? CRATERS.slice(0, 3) : CRATERS) {
-    const [p] = along(() => u, k, k, 0);
-    pen.spot(p, r * s.u, GOLD.deep);
-    pen.spot({ x: p.x + 0.9 * s.u, y: p.y + s.u }, r * 0.88 * s.u, GOLD.lit);
-    pen.spot(
-      { x: p.x + 0.4 * s.u, y: p.y + 0.5 * s.u },
-      r * 0.76 * s.u,
-      GOLD.base,
+  // Its faint halo, thinning outward.
+  for (const pad of plain ? [7] : [7, 3.5])
+    pen.fill(crescent(pad), IVORY.base, 0.13);
+  pen.solid(crescent(), IVORY.cool, IVORY.ink, 2.2 * s.u);
+  // A ball lit from outside the bite: each step nearer the rim is lighter.
+  const steps = plain ? 3 : 7;
+  for (let i = 1; i <= steps; i++) {
+    const k = i / steps;
+    pen.fill(
+      [...along(0.42 * k), ...along(1).reverse()],
+      mixColour(IVORY.cool, IVORY.base, Math.sqrt(k)),
     );
+  }
+  pen.fill([...along(0.74), ...along(0.95).reverse()], IVORY.lit);
+  for (const [k, u, r] of plain ? CRATERS.slice(0, 3) : CRATERS) {
+    // A dip: its near wall in soft shade, the far one catching the light.
+    const [p] = along(u, k, k, 0),
+      off = 0.22 * r * s.u;
+    pen.spot({ x: p.x + off, y: p.y + off }, r * s.u, IVORY.lit);
+    pen.spot(p, r * 0.94 * s.u, IVORY.crater);
+    pen.spot({ x: p.x + off, y: p.y + off }, r * 0.62 * s.u, 0xe8d5a0);
   }
 }
 
@@ -180,8 +179,8 @@ function inkpurr(
   t: number,
   plain: boolean,
 ) {
-  // On the bite's slope, a quarter of the way along, and upright.
-  const seat = free(arc(BITE.r, BITE.up, 0, 0.25, 0.25)[0]),
+  // In its crook, left of the winner, and upright.
+  const seat = free(arc(BITE.r, BITE.up, 0, 0.39, 0.39)[0]),
     nod = 3.2 * Math.sin(Math.PI * smoothstep(0.85, 1.6, t)),
     sway = Math.sin(t * 3.4),
     size = 0.94,
@@ -191,10 +190,10 @@ function inkpurr(
   const tail = limb(
     cat([
       [-9, -1],
-      [-22, -3],
-      [-34, 0],
-      [-43, -10],
-      [-41 + 2 * sway, -24],
+      [-19, -3],
+      [-28, 0],
+      [-36, -10],
+      [-34 + 2 * sway, -24],
     ]),
     (k) => mix(5.6, 3.8, k) * Math.min(1, 0.5 + (1 - k) * 5),
     plain ? 7 : 11,
@@ -206,7 +205,7 @@ function inkpurr(
     {
       // It hooks the string with the end of its tail.
       hook: {
-        x: seat.x - 2 + (-41 + 2 * sway) * size,
+        x: seat.x - 2 + (-34 + 2 * sway) * size,
         y: seat.y - 23 * size,
       },
       string: 8,
@@ -306,7 +305,7 @@ function lantern(g: G, s: Stage, t: number, o: Lantern, plain: boolean) {
   g.lineStyle(1.4 * s.u, INKY.line).lineBetween(top.x, top.y, lid.x, lid.y);
   const heart = at(0, 13);
   g.fillStyle(0xffb347, 0.13 * on);
-  for (const r of plain ? [21] : [27, 21, 16])
+  for (const r of plain ? [19] : [23, 18, 14])
     disc(g, heart.x, heart.y, r * k * s.u);
   // Paper on ribs: a round body, its lit middle showing through.
   const paper = (w: number, from: number, to: number) => {
@@ -356,16 +355,35 @@ function lantern(g: G, s: Stage, t: number, o: Lantern, plain: boolean) {
     end = at(-swing * 8, 37);
   g.lineStyle(2.4 * s.u, 0xc93a2c).lineBetween(knot.x, knot.y, end.x, end.y);
 }
-/** The two on the right horn, one under the other. */
+/** One from the tip of each horn. */
 function hung(g: G, s: Stage, free: Place, t: number, plain: boolean) {
-  const hook = free({ x: HORN.side - 1, y: -HORN.up + 2 });
-  for (const o of [
-    { string: 47, size: 0.8, lit: 0.9, seed: 3 },
-    { string: 12, size: 1, lit: 0.6, seed: 1 },
-  ])
-    lantern(g, s, t, { hook, ...o }, plain);
+  const tip = (side: number) =>
+    free({ x: side * (HORN.side - 2), y: -HORN.up + 2 });
+  lantern(
+    g,
+    s,
+    t,
+    { hook: tip(-1), string: 7, size: 0.78, lit: 0.6, seed: 1 },
+    plain,
+  );
+  lantern(
+    g,
+    s,
+    t,
+    { hook: tip(1), string: 7, size: 0.86, lit: 0.9, seed: 3 },
+    plain,
+  );
 }
 
+/** Where the moon's light lies on the ink, from the pool's middle. */
+const GLINTS = [
+  [-44, 5],
+  [42, 5],
+  [-56, 9],
+  [26, 10],
+  [58, 8.5],
+  [-20, 13],
+];
 /**
  * The pool: ink spreading over the floor, its edge in slow waves. Its near
  * half is drawn again over what stands in it.
@@ -388,27 +406,22 @@ function pool(
             0.05 * Math.sin(b * 5 + t * 2) +
             0.04 * Math.sin(b * 3 - t * 1.6 + 1);
         return s.at({
-          x: Math.cos(b) * r * wave * open,
-          y: SURFACE + dy + Math.sin(b) * r * wave * flat * 0.62 * open,
+          x: MIDDLE.x + Math.cos(b) * r * wave * open,
+          y: SURFACE + dy + Math.sin(b) * r * wave * flat * 0.5 * open,
         });
       });
-  g.fillStyle(INKY.line, a).fillPoints(blot(104, 0.8), true);
-  g.fillStyle(INKY.base, a).fillPoints(blot(100, 0), true);
+  g.fillStyle(INKY.line, a).fillPoints(blot(94, 0.8), true);
+  g.fillStyle(INKY.base, a).fillPoints(blot(90, 0), true);
   if (!near) return;
   // The moon's light lies on it in broken lengths.
   const up = riseAt(t);
-  g.lineStyle(1.7 * s.u, GOLD.base, 0.75 * a * up);
-  for (let i = 0; i < 6; i++) {
-    const wide = mix(13, 30, hash(i + 4)) * open,
-      x = [-48, 50, -66, 34, 66, -28][i] * open + 3 * Math.sin(t * 2.4 + i),
-      p = s.at({
-        x: x - wide / 2,
-        y: SURFACE + [6, 7, 12, 13, 10, 17][i] * open,
-      }),
-      q = s.at({
-        x: x + wide / 2,
-        y: SURFACE + [6, 7, 12, 13, 10, 17][i] * open,
-      });
+  g.lineStyle(1.7 * s.u, IVORY.base, 0.75 * a * up);
+  for (let i = 0; i < GLINTS.length; i++) {
+    const wide = mix(12, 26, hash(i + 4)) * open,
+      x = MIDDLE.x + GLINTS[i][0] * open + 3 * Math.sin(t * 2.4 + i),
+      y = SURFACE + GLINTS[i][1] * open,
+      p = s.at({ x: x - wide / 2, y }),
+      q = s.at({ x: x + wide / 2, y });
     g.lineBetween(p.x, p.y, q.x, q.y);
   }
 }
@@ -433,7 +446,7 @@ function drops(g: G, s: Stage, free: Place, t: number, plain: boolean) {
 export const CRESCENT_BOW: DrawnVictory = {
   length: LENGTH,
   still: 1,
-  reach: { w: 250, h: 184, feet: 0.6 },
+  reach: { w: 250, h: 208, feet: 0.65 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
