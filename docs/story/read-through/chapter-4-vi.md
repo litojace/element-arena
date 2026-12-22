@@ -219,6 +219,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mystowl | _(new)_ | Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo. |
 | Snoozaku | _(new)_ | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. |
 | Wombolder | _(new)_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
+
+### The Wrong Note · if it gets worse (its own page)
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
 | Tidefin | _(new)_ | Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao? |
 | Auralynx | _(new)_ | Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. |
 | Wombolder | _(new)_ | …Không nghe gì hết? Một chút cũng không? |

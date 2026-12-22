@@ -219,6 +219,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mystowl | _(new)_ | Inkpurr said it hides better than a hundred cats. |
 | Snoozaku | _(new)_ | And I had it in my mouth. Loud. Wrong. Then it hid. |
 | Wombolder | _(new)_ | So it isn't any of the Keepers. It's something else. |
+
+### The Wrong Note · if it gets worse (its own page)
+
+| Who | English, today | English, new |
+| --- | --- | --- |
 | Tidefin | _(new)_ | And if it keeps getting worse? |
 | Auralynx | _(new)_ | Then one day you tussle somebody, and hear nothing. |
 | Wombolder | _(new)_ | …Nothing? At all? |

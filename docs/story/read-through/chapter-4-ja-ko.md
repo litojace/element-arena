@@ -219,6 +219,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mystowl | _(new)_ | Inkpurrが言うには、それは猫百匹より隠れるのがうまい。 | _(new)_ | Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요. |
 | Snoozaku | _(new)_ | 口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。 | _(new)_ | 제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠. |
 | Wombolder | _(new)_ | じゃあ、キーパーの誰でもない。別の何かだ。 | _(new)_ | 그럼 키퍼들은 아니네. 뭔가 다른 거야. |
+
+### The Wrong Note · if it gets worse (its own page)
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
 | Tidefin | _(new)_ | ひびきのずれが、もっとひどくなったら？ | _(new)_ | 울림이 계속 나빠지면요? |
 | Auralynx | _(new)_ | いつか、誰かと手合わせしても、何も聞こえなくなる。 | _(new)_ | 언젠가는 대련을 해도 아무것도 안 들리게 돼요. |
 | Wombolder | _(new)_ | …何も？まったく？ | _(new)_ | …아무것도? 하나도? |

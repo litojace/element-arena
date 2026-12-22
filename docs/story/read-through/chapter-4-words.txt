@@ -669,6 +669,7 @@ es: Entonces no es ningún Guardián. Es otra cosa.
 zh: 所以，不是哪只守音兽。是别的什么东西。
 ja: じゃあ、キーパーの誰でもない。別の何かだ。
 ko: 그럼 키퍼들은 아니네. 뭔가 다른 거야.
+== The Wrong Note · if it gets worse (its own page)
 = +story.ch4.evening.gettingWorse | Tidefin
 en: And if it keeps getting worse?
 vi: Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?
