@@ -1,4 +1,4 @@
-import { headband } from "./head-stretch";
+import { pastNewHead, tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, torso, type Design, type Kit } from "./modern-designs";
 import type { Tint } from "./fashion-art";
@@ -433,7 +433,11 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       k.put(
         "body",
         k.side
-          ? hammer(k.C - k.side * 30, k.T - 4, -k.side * 36)
+          ? hammer(
+              pastNewHead(k, k.C - k.side * 30, k.T - 8, -k.side, -4),
+              k.T - 4,
+              -k.side * 36,
+            )
           : hammer(k.C - 44, k.T - 4, -36),
         true,
       );
@@ -1042,14 +1046,12 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     // A medic's headband: the cross on the forehead, out over the eye in
     // profile; from behind the band only.
     const by = k.ht + 16;
+    const tied = (from: number, to: number) =>
+      tiedRound(k, by + 6, [k.hx - from, k.hx + to]);
     if (k.back)
       k.put(
         "flame",
-        headband(
-          k,
-          by + 1,
-          "#f4f8f8",
-          4,
+        tied(36, 36).fit(
           k.line(
             `M${k.hx - 36} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 36} ${by + 6}`,
             "#f4f8f8",
@@ -1057,26 +1059,25 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
           ),
         ),
       );
-    else if (k.side) {
-      const band = k.line(
-        `M${k.hx - 26} ${by + 8}Q${k.hx} ${by - 2} ${k.hx + 30} ${by + 4}`,
-        "#f4f8f8",
-        4.4,
-      );
-      const cross = k.lume("pulse", plus(k.hx + 22, by + 1, 4), 4, L.glow);
-      const fitted = headband(k, by + 2, "#f4f8f8", 4.4, "");
+    else if (k.side)
       k.put(
         "flame",
-        fitted ? fitted + prof(k, k.hx, cross) : prof(k, k.hx, band + cross),
+        (k.side > 0 ? tied(26, 30) : tied(30, 26)).fit(
+          prof(
+            k,
+            k.hx,
+            k.line(
+              `M${k.hx - 26} ${by + 8}Q${k.hx} ${by - 2} ${k.hx + 30} ${by + 4}`,
+              "#f4f8f8",
+              4.4,
+            ) + k.lume("pulse", plus(k.hx + 22, by + 1, 4), 4, L.glow),
+          ),
+        ),
       );
-    } else
+    else
       k.put(
         "flame",
-        headband(
-          k,
-          by + 1,
-          "#f4f8f8",
-          4.4,
+        tied(38, 38).fit(
           k.line(
             `M${k.hx - 38} ${by + 6}Q${k.hx} ${by - 4} ${k.hx + 38} ${by + 6}`,
             "#f4f8f8",

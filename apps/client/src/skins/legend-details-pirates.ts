@@ -1,3 +1,4 @@
+import { tiedRound } from "./head-stretch";
 import { putInPaw } from "./arm-seat";
 import {
   legendDetails,
@@ -852,7 +853,9 @@ const DETAILS: Details = {
     }
     // Doubloons on the ends of the knot's tails.
     const w = 37;
-    const kx = k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4;
+    const kx = tiedRound(k, y + 1, [x - w, x + w]).at(
+      k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4,
+    );
     const d = k.back ? 1 : k.side ? -k.side : 1;
     const ky = y + 1;
     band += [

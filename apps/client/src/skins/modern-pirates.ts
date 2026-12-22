@@ -1,3 +1,4 @@
+import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -179,9 +180,11 @@ function headBand(
   fill: string,
   x = k.hx + k.side * 2,
 ) {
-  return k.path(
-    `M${x - w} ${y}Q${x} ${y - 9} ${x + w} ${y}L${x + w - 1} ${y + h}Q${x} ${y - 9 + h} ${x - w + 1} ${y + h}Z`,
-    fill,
+  return tiedRound(k, y + h / 2, [x - w, x + w]).fit(
+    k.path(
+      `M${x - w} ${y}Q${x} ${y - 9} ${x + w} ${y}L${x + w - 1} ${y + h}Q${x} ${y - 9 + h} ${x - w + 1} ${y + h}Z`,
+      fill,
+    ),
   );
 }
 /**
@@ -191,7 +194,9 @@ function headBand(
  */
 function backKnot(k: Kit, y: number, w: number, fill: string) {
   const x = k.hx + k.side * 2;
-  const kx = k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4;
+  const kx = tiedRound(k, y, [x - w, x + w]).at(
+    k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4,
+  );
   const d = k.back ? 1 : k.side ? -k.side : 1;
   const tails =
     k.path(

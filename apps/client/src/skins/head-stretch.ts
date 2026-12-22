@@ -2,7 +2,13 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import { REDESIGN_HEAD_SHAPE } from "../champion-redesign/head-shape";
 import { redesignOf } from "../champion-redesign/registry";
-import { layerX, outlineBottom, outlineSpan, wrapBandLine } from "./head-fit";
+import {
+  clearOfHead,
+  headSpan,
+  layerX,
+  outlineBottom,
+  outlineSpan,
+} from "./head-fit";
 import { HEAD_ROW_STEP, HEAD_SHAPE, type HeadOutline } from "./head-shape";
 import type { Kit } from "./modern-designs";
 
@@ -43,17 +49,29 @@ export function stretchedToHead(id: CharacterId, dir: Facing, svg: string) {
 }
 
 /**
- * A cloth headband: `today`'s drawing, or on a redesigned head a line `wide`
- * across that reaches both edges of the skull, its middle at y.
+ * For what is tied round the head at a fixed width (a bandana, goggles, their
+ * knot): `ends` are its left and right end in today's drawing, at height y.
+ * On a redesigned head both reach the skull's edges: `fit` a drawing, or ask
+ * where a point of it went (`at`). Today both change nothing.
  */
-export const headband = (
-  k: Kit,
+export function tiedRound(
+  k: Pick<Kit, "id" | "side" | "back">,
   y: number,
-  color: string,
-  wide: number,
-  today: string,
-) =>
-  redesignOf(k.id) ? k.line(wrapBandLine(k, y, 0, 0, 1), color, wide) : today;
+  ends: readonly [number, number],
+) {
+  if (!redesignOf(k.id))
+    return { fit: (svg: string) => svg, at: (x: number) => x };
+  const [left, right] = headSpan(k, y).map((x) => layerX(k, x));
+  const wide = (right - left - 2 * EDGE) / (ends[1] - ends[0]);
+  const shift = left + EDGE - wide * ends[0];
+  return {
+    fit: (svg: string) =>
+      `<g transform="matrix(${+wide.toFixed(4)} 0 0 1 ${+shift.toFixed(2)} 0)">${svg}</g>`,
+    at: (x: number) => +(shift + wide * x).toFixed(1),
+  };
+}
+/** How far inside the head's outline a tied piece ends (its line has width). */
+const EDGE = 1;
 
 /**
  * How much lower a redesigned head hangs than today's, seen from behind: a
@@ -69,3 +87,15 @@ export const napeDrop = (id: CharacterId) =>
           outlineBottom(HEAD_SHAPE[id].up),
       )
     : 0;
+
+/**
+ * Where a piece slung on the back shows past the head (clearOfHead): today's
+ * spot, or on a redesigned champion moved out until the wider head clears it.
+ */
+export const pastNewHead = (
+  k: Pick<Kit, "id" | "side" | "back">,
+  x: number,
+  y: number,
+  s: number,
+  reach: number,
+) => (redesignOf(k.id) ? clearOfHead(k, x, y, s, reach) : x);

@@ -1,3 +1,5 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { tiedRound } from "./head-stretch";
 import { headSeat } from "./head-seat";
 import { VANGUARD_ART, VANGUARD_DESIGNS } from "./vanguard-art";
 import { PIRATE_ART } from "./pirate-art";
@@ -2669,18 +2671,24 @@ export function accessorySvg(
           `<path d="M${cx - 16} ${top + 6}Q${cx} ${top - 6} ${cx + 16} ${top + 6}Q${cx} ${top + 12} ${cx - 16} ${top + 6}Z" fill="#3a9a3a" stroke="${ink}"/><path d="M${cx} ${top}q-2 -12 6 -18" stroke="#2f7a2f" stroke-width="5" fill="none"/>`,
         ],
       ];
-    case "goggles":
+    case "goggles": {
+      const strap = (half: number, y: number, svg: string) =>
+        tiedRound({ id, side, back }, y, [cx - half, cx + half]).fit(svg);
       if (back)
         return [
           [
             "flame",
-            `<path d="M${cx - 34} ${top + 22}Q${cx} ${top + 30} ${cx + 34} ${top + 22}" stroke="#3a3a44" stroke-width="5" fill="none"/>`,
+            strap(
+              34,
+              top + 24,
+              `<path d="M${cx - 34} ${top + 22}Q${cx} ${top + 30} ${cx + 34} ${top + 22}" stroke="#3a3a44" stroke-width="5" fill="none"/>`,
+            ),
           ],
         ];
       return [
         [
           "flame",
-          `<path d="M${cx - 36} ${top + 20}Q${cx} ${top + 28} ${cx + 36} ${top + 20}" stroke="#3a3a44" stroke-width="5" fill="none"/>${[
+          `${strap(36, top + 22, `<path d="M${cx - 36} ${top + 20}Q${cx} ${top + 28} ${cx + 36} ${top + 20}" stroke="#3a3a44" stroke-width="5" fill="none"/>`)}${[
             -13, 13,
           ]
             .filter((dx) => side === 0 || dx * side > 0 || Math.abs(dx) > 10)
@@ -2691,11 +2699,13 @@ export function accessorySvg(
             .join("")}`,
         ],
       ];
+    }
     case "apron":
       if (back) return [];
       return [
         [
-          "scarf",
+          // A redesigned champion folds its arms in front: over the apron.
+          redesignOf(id) ? "body" : "scarf",
           `<path d="M${85 + side * 3} 128L${115 + side * 3} 128L${119 + side * 3} 158L${81 + side * 3} 158Z" fill="#6a4a3a" stroke="${ink}"/><path d="M${88 + side * 3} 136H${112 + side * 3}" stroke="#ffb44d" stroke-width="2"/>`,
         ],
       ];
