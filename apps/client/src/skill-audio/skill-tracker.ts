@@ -1,0 +1,357 @@
+import {
+  CHARACTERS,
+  seedStage,
+  type Fighter,
+  type GameEvent,
+  type Snapshot,
+  type Zone,
+} from "@arena/shared";
+import type { ShotTrigger, SkillKit } from "./kit";
+
+/**
+ * What the skills in a match do, read from its snapshots: which part of
+ * which skill sounds now, and which beds hold. It plays nothing itself
+ * (skill-audio.ts does) and keeps no timer: a landing or a pulse is a
+ * zone's `nextTick` moving on, a wind-up is the fighter's `charge`, a glide
+ * its `jumpUntil`, and a skill lasts until its zones' `until`.
+ */
+
+/** One part of a skill to play now, where it happens. */
+export interface SkillCue {
+  part: "windUp" | "cast" | "end" | ShotTrigger;
+  ability: string;
+  owner: string;
+  x: number;
+  y: number;
+  /** Which time in this use (0 first), or the seed's stage. */
+  nth: number;
+}
+/** A skill still going: its bed holds until `until` (the match's clock). */
+export interface SkillBed {
+  key: string;
+  ability: string;
+  owner: string;
+  x: number;
+  y: number;
+  until: number;
+}
+export interface SkillMoment {
+  cues: SkillCue[];
+  beds: SkillBed[];
+  /** Whose wind-up was broken off before its cast. */
+  brokenOff: string[];
+}
+
+interface ZoneSeen {
+  nextTick: number;
+  stage: number;
+  /** Where it was last. */
+  x: number;
+  y: number;
+}
+/** One use of a skill: its zones together, or one glide. */
+interface Use {
+  ability: string;
+  owner: string;
+  x: number;
+  y: number;
+  until: number;
+  strikes: number;
+  zones: Map<number, ZoneSeen>;
+}
+
+/** A piece gone this close to its `until` ended by itself (s): two ticks. */
+const ON_TIME = 0.07;
+/** A storm's bolt stays this long after it strikes (simulation.ts, s). */
+const BOLT_LINGERS = 0.05;
+/** A shot burnt by a curtain ends this close to its line (px). */
+const CURTAIN_REACH = 34;
+
+const keyOf = (owner: string, ability: string) => `${owner}:${ability}`;
+
+/**
+ * When a zone's part of its skill ends. A storm's own zone only calls the
+ * bolts: it lasts until the last one it has still to call has struck, and
+ * calls none once its caster is down.
+ */
+function zoneEnd(zone: Zone, owner: Fighter | undefined) {
+  const a = zone.ability;
+  if (!callsBolts(zone)) return zone.until;
+  if (!owner || owner.hp <= 0 || owner.out || zone.nextTick >= zone.until)
+    return 0;
+  const every = a.tickInterval ?? 0.8;
+  const calls = Math.ceil((zone.until - zone.nextTick) / every - 0.01) - 1;
+  return (
+    zone.nextTick +
+    Math.max(0, calls) * every +
+    (a.tickDelay ?? 0.55) +
+    BOLT_LINGERS
+  );
+}
+/** A storm's own zone, which strikes nobody (its bolts are zones too). */
+const callsBolts = (zone: Zone) =>
+  zone.ability.kind === "storm" && !zone.radius;
+
+const rivals = (a: Fighter | undefined, b: Fighter | undefined) =>
+  !!a && !!b && a.id !== b.id && (a.team === undefined || a.team !== b.team);
+
+/** Is this point on the curtain? (The server's onScreen, simulation.ts.) */
+function onCurtain(zone: Zone, at: { x: number; y: number }) {
+  const angle = zone.angle ?? 0,
+    dx = at.x - zone.x,
+    dy = at.y - zone.y;
+  const along = Math.abs(dx * Math.cos(angle) + dy * Math.sin(angle)),
+    across = Math.abs(dy * Math.cos(angle) - dx * Math.sin(angle));
+  return along <= zone.radius + 10 && across <= CURTAIN_REACH;
+}
+
+export class SkillTracker {
+  private lastEvent = 0;
+  private room = "";
+  private uses = new Map<string, Use>();
+  private glides = new Map<string, Use>();
+  /** Who is winding up what. */
+  private windUps = new Map<string, string>();
+  /** `kitOf`: an ability's sound parts, or nothing if it has none. */
+  constructor(private kitOf: (ability: string) => SkillKit | undefined) {}
+
+  reset() {
+    this.uses.clear();
+    this.glides.clear();
+    this.windUps.clear();
+  }
+
+  observe(next: Snapshot): SkillMoment {
+    const moment: SkillMoment = { cues: [], beds: [], brokenOff: [] };
+    const newest = next.events.at(-1)?.id ?? 0;
+    const room = `${next.code}:${next.round}`;
+    // The first look at a room or a round: what happened before is not new.
+    // (A round starts in its countdown, with nothing cast yet.)
+    if (room !== this.room) {
+      this.reset();
+      if (this.room.split(":")[0] !== next.code) this.lastEvent = newest;
+      this.room = room;
+    }
+    const fresh = next.events.filter((e) => e.id > this.lastEvent);
+    this.lastEvent = Math.max(this.lastEvent, newest);
+    const fighters = new Map(next.players.map((p) => [p.id, p]));
+
+    for (const event of fresh) this.onEvent(event, next, fighters, moment);
+    // The round's end leaves the zones in the snapshots, frozen: nothing of
+    // a skill goes on outside play.
+    if (next.phase !== "playing") {
+      this.reset();
+      return moment;
+    }
+    this.followWindUps(next, fresh, moment);
+    this.followZones(next, fighters, moment);
+    this.followGlides(next, fighters, moment);
+    return moment;
+  }
+
+  private onEvent(
+    event: GameEvent,
+    next: Snapshot,
+    fighters: Map<string, Fighter>,
+    moment: SkillMoment,
+  ) {
+    const ability = event.abilityId,
+      // A hit names its dealer as the source.
+      owner = event.kind === "hit" ? event.source : event.owner;
+    if (!ability || !owner) return;
+    const cue = (part: SkillCue["part"], by = owner, of = ability) =>
+      moment.cues.push({
+        part,
+        ability: of,
+        owner: by,
+        x: event.x,
+        y: event.y,
+        nth: 0,
+      });
+    if (event.kind === "impact") {
+      for (const zone of next.zones)
+        if (
+          zone.ability.kind === "screen" &&
+          this.kitOf(zone.ability.id)?.shots?.eat &&
+          rivals(fighters.get(zone.owner), fighters.get(owner)) &&
+          onCurtain(zone, event)
+        )
+          cue("eat", zone.owner, zone.ability.id);
+      return;
+    }
+    const kit = this.kitOf(ability);
+    if (!kit) return;
+    if (event.kind === "cast") {
+      cue("cast");
+      const fighter = fighters.get(owner);
+      if (kit.bed?.while === "glide" && fighter)
+        this.glides.set(keyOf(owner, ability), {
+          ability,
+          owner,
+          x: fighter.x,
+          y: fighter.y,
+          until: fighter.jumpUntil,
+          strikes: 0,
+          zones: new Map(),
+        });
+    } else if (event.kind === "hit" && kit.shots?.hit && !event.miss)
+      cue("hit");
+    else if (event.kind === "burst" && kit.shots?.burst) {
+      cue("burst");
+      // A seed bursts at the stage it had grown to.
+      moment.cues.at(-1)!.nth = this.stageAt(owner, ability, event);
+    }
+  }
+  /** The stage of the seed that stood where it went off. */
+  private stageAt(
+    owner: string,
+    ability: string,
+    at: { x: number; y: number },
+  ) {
+    let stage = 0,
+      nearest = 60;
+    for (const seed of this.uses.get(keyOf(owner, ability))?.zones.values() ??
+      []) {
+      const d = Math.hypot(seed.x - at.x, seed.y - at.y);
+      if (d < nearest) [nearest, stage] = [d, seed.stage];
+    }
+    return stage;
+  }
+
+  private followWindUps(
+    next: Snapshot,
+    fresh: GameEvent[],
+    moment: SkillMoment,
+  ) {
+    for (const p of next.players) {
+      const was = this.windUps.get(p.id);
+      const now =
+        p.charge && CHARACTERS[p.character].skills[p.charge.skill]?.id;
+      if (was && was !== now) {
+        this.windUps.delete(p.id);
+        const cast = fresh.some(
+          (e) => e.kind === "cast" && e.owner === p.id && e.abilityId === was,
+        );
+        if (!cast) moment.brokenOff.push(p.id);
+      }
+      if (now && was !== now && this.kitOf(now)?.windUp) {
+        this.windUps.set(p.id, now);
+        const at = { ability: now, owner: p.id, x: p.x, y: p.y, nth: 0 };
+        moment.cues.push({ part: "windUp", ...at });
+      }
+    }
+  }
+
+  private followZones(
+    next: Snapshot,
+    fighters: Map<string, Fighter>,
+    moment: SkillMoment,
+  ) {
+    const now = next.time;
+    const here = new Map<string, Zone[]>();
+    for (const zone of next.zones) {
+      if (!this.kitOf(zone.ability.id)) continue;
+      const key = keyOf(zone.owner, zone.ability.id);
+      const zones = here.get(key);
+      if (zones) zones.push(zone);
+      else here.set(key, [zone]);
+    }
+    for (const [key, zones] of here) {
+      const { owner, ability } = zones[0];
+      const caster = fighters.get(owner);
+      let use = this.uses.get(key);
+      if (!use) {
+        use = {
+          ability: ability.id,
+          owner,
+          x: zones[0].x,
+          y: zones[0].y,
+          until: 0,
+          strikes: 0,
+          zones: new Map(),
+        };
+        this.uses.set(key, use);
+      }
+      this.strikesOf(use, zones, now, moment);
+      use.until = Math.max(...zones.map((z) => zoneEnd(z, caster)));
+      // It sounds from its newest strike (a storm's latest bolt).
+      const at =
+        zones.filter((z) => !callsBolts(z)).at(-1) ?? caster ?? zones[0];
+      use.x = at.x;
+      use.y = at.y;
+      if (use.until > now && this.kitOf(use.ability)?.bed?.while === "zone")
+        moment.beds.push(bedOf(key, use));
+    }
+    for (const [key, use] of this.uses)
+      if (!here.has(key)) {
+        this.strikesOf(use, [], now, moment);
+        this.uses.delete(key);
+        if (use.until <= now + ON_TIME && use.until > 0) this.end(use, moment);
+      }
+  }
+  /** The zones' strikes and growth since the last snapshot. */
+  private strikesOf(use: Use, zones: Zone[], now: number, moment: SkillMoment) {
+    const cue = (part: ShotTrigger, at: ZoneSeen, nth: number) => {
+      if (this.kitOf(use.ability)?.shots?.[part])
+        moment.cues.push({
+          part,
+          ability: use.ability,
+          owner: use.owner,
+          x: at.x,
+          y: at.y,
+          nth,
+        });
+    };
+    const present = new Set<number>();
+    for (const zone of zones) {
+      present.add(zone.id);
+      if (callsBolts(zone)) continue;
+      const seen = use.zones.get(zone.id);
+      const { x, y, nextTick } = zone,
+        sees = { x, y, nextTick, stage: seedStage(zone, now) };
+      if (seen && nextTick > seen.nextTick) cue("tick", sees, use.strikes++);
+      if (seen && sees.stage > seen.stage) cue("grow", sees, sees.stage);
+      use.zones.set(zone.id, sees);
+    }
+    for (const [id, seen] of use.zones)
+      if (!present.has(id)) {
+        use.zones.delete(id);
+        // Struck and gone between two snapshots.
+        if (seen.nextTick <= now && seen.nextTick > now - 0.5)
+          cue("tick", seen, use.strikes++);
+      }
+  }
+
+  private followGlides(
+    next: Snapshot,
+    fighters: Map<string, Fighter>,
+    moment: SkillMoment,
+  ) {
+    for (const [key, glide] of this.glides) {
+      const p = fighters.get(glide.owner);
+      const aloft = p && p.hp > 0 && !p.out;
+      if (aloft && p.jumpUntil > next.time) {
+        glide.x = p.x;
+        glide.y = p.y;
+        glide.until = p.jumpUntil;
+        moment.beds.push(bedOf(key, glide));
+        continue;
+      }
+      this.glides.delete(key);
+      if (aloft) this.end(glide, moment);
+    }
+  }
+  private end(use: Use, moment: SkillMoment) {
+    if (!this.kitOf(use.ability)?.end) return;
+    const { ability, owner, x, y } = use;
+    moment.cues.push({ part: "end", ability, owner, x, y, nth: 0 });
+  }
+}
+const bedOf = (key: string, use: Use): SkillBed => ({
+  key,
+  ability: use.ability,
+  owner: use.owner,
+  x: use.x,
+  y: use.y,
+  until: use.until,
+});

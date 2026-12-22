@@ -1,0 +1,236 @@
+import type { CharacterId, Snapshot, WireSnapshot } from "@arena/shared";
+import { RULES, unpackSnapshot } from "@arena/shared";
+import { AudioManager } from "../../apps/client/src/audio";
+import type {
+  ClipCall,
+  ClipVoice,
+} from "../../apps/client/src/skill-audio/skill-audio";
+import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
+
+/**
+ * The game's own sound of a dumped round, played by the real AudioManager
+ * (audio.ts, skill-audio/) into an OfflineAudioContext: the context stops at
+ * every snapshot's moment, the snapshot is handed over as the battle scene
+ * does (arena-scene.ts observeSnapshot, scene-events.ts), and it goes on.
+ * Nothing about the sound is written again here, so what a clip plays is
+ * what a player hears, to the sample. Runs in the browser
+ * (play-match.spec.ts).
+ */
+const RATE = 48000;
+
+export interface OfflineOptions {
+  /** Today's synthesized casts, or the champions' recorded skills. */
+  sounds: "today" | "new";
+  music: boolean;
+  /** Only your own beds, to measure where they really start and end. */
+  bedsOnly?: boolean;
+  /** Try the beds at other levels than the game's (dB up or down). */
+  bedLevels?: { yours: number; others: number };
+}
+/** One source the game started: which clip, when, and when it was cut. */
+export interface Started {
+  champion: string;
+  clip: string;
+  /** The snapshot it was started on (s), and when it is due to sound. */
+  on: number;
+  at: number;
+  loop: boolean;
+  stop?: number;
+}
+
+/** An OfflineAudioContext the game takes for a running AudioContext. */
+function runningContext(seconds: number) {
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
+  Object.defineProperty(ctx, "state", { get: () => "running" });
+  return ctx;
+}
+
+export async function playMatch(
+  snaps: WireSnapshot[],
+  { sounds, music, bedsOnly = false, bedLevels }: OfflineOptions,
+) {
+  const seconds = snaps.length / RULES.tick + 1;
+  const ctx = runningContext(seconds);
+  localStorage.setItem("arena-music", music ? "0.5" : "0");
+  localStorage.setItem("arena-effects", "0.6");
+  const audio = new AudioManager();
+  const champions = [
+    ...new Set(snaps[0].players.map((p) => p.character)),
+  ] as CharacterId[];
+  const live = ctx as unknown as AudioContext;
+  if (sounds === "new") {
+    audio.skills.sheets.want(live, champions);
+    await until(() => audio.skills.sheets.settled(champions), "skill sheets");
+    for (const c of champions)
+      if (!audio.skills.sheets.ready(c))
+        console.warn(`no recorded skills: ${c}`);
+  }
+  let snapshotAt = 0;
+  if (music) {
+    audio.setTheme("pvp");
+    await audio.tracks.load(live, "pvp");
+  }
+  await audio.sounds.load(live);
+  if (bedLevels) relevelBeds(audio, bedLevels);
+  const dropped = watchDropped(audio, () => snapshotAt);
+  const started: Started[] = [];
+  watchSources(ctx, audio, champions, started, () => snapshotAt);
+  const Real = window.AudioContext;
+  window.AudioContext = function () {
+    return ctx;
+  } as unknown as typeof AudioContext;
+  audio.unlock();
+  window.AudioContext = Real;
+  if (bedsOnly) audio.sfx = () => {};
+  if (bedsOnly)
+    (audio as unknown as { playClip: () => undefined }).playClip = () =>
+      undefined;
+
+  let seen = 0,
+    ultReady = true;
+  const hear = (wire: WireSnapshot) => {
+    const s = bedsOnly
+      ? yoursAlone(unpackSnapshot(wire))
+      : unpackSnapshot(wire);
+    const me = s.players.find((p) => p.id === "me");
+    audio.countdown(s.phase, s.remaining);
+    audio.observe(s, "me");
+    for (const e of s.events)
+      if (e.id > seen) {
+        seen = e.id;
+        audio.event(e, { me: "me", x: me?.x, y: me?.y });
+      }
+    const full = (me?.ult ?? 0) >= RULES.ultMax;
+    if (full && !ultReady && s.phase === "playing") audio.cue("ult-ready");
+    ultReady = full;
+  };
+  hear(snaps[0]);
+  snaps.slice(1).forEach((snap, i) => {
+    const at = (i + 1) / RULES.tick;
+    void ctx.suspend(at).then(async () => {
+      // Sounds that ended meanwhile say so (audio.ts counts its voices).
+      await new Promise((done) => setTimeout(done));
+      snapshotAt = at;
+      hear(snap);
+      await ctx.resume();
+    });
+  });
+  const buffer = await ctx.startRendering();
+  return {
+    rate: RATE,
+    started,
+    dropped,
+    sheetBytes: audio.skills.sheets.bytes,
+    buffer,
+  };
+}
+
+async function until(ready: () => boolean, what: string) {
+  for (let i = 0; i < 200; i++) {
+    if (ready()) return;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  throw new Error(`offline-game: ${what} not ready after 10 s`);
+}
+
+/** The snapshot with nobody else's fields or glides in it. */
+const yoursAlone = (s: Snapshot): Snapshot => ({
+  ...s,
+  zones: s.zones.filter((z) => z.owner === "me"),
+  players: s.players.map((p) => (p.id === "me" ? p : { ...p, jumpUntil: 0 })),
+});
+
+/** The clip that starts here in its champion's sheet. */
+function clipAt(champion: CharacterId, at: number) {
+  const { clips } = CHAMPION_SOUNDS[champion]!.sheet;
+  const found = Object.keys(clips).find((c) => clips[c].at === at);
+  if (!found) throw new Error(`offline-game: no ${champion} clip at ${at} s`);
+  return found;
+}
+
+/** How loud it is, 5 ms at a time (RMS, both channels). */
+export function envelope(buffer: AudioBuffer) {
+  const step = Math.round(buffer.sampleRate * 0.005);
+  const lanes = [...Array(buffer.numberOfChannels)].map((_, c) =>
+    buffer.getChannelData(c),
+  );
+  return Array.from({ length: Math.floor(buffer.length / step) }, (_, k) => {
+    let sum = 0;
+    for (const lane of lanes)
+      for (let i = k * step; i < (k + 1) * step; i++) sum += lane[i] ** 2;
+    return Math.sqrt(sum / step / lanes.length);
+  });
+}
+
+/** Plays every bed this much louder or quieter than the game does. */
+function relevelBeds(
+  audio: AudioManager,
+  { yours, others }: { yours: number; others: number },
+) {
+  const { beds } = audio.skills;
+  const sync = beds.sync.bind(beds);
+  beds.sync = (ctx, out, wanted) =>
+    sync(
+      ctx,
+      out,
+      wanted.map((bed) => ({
+        ...bed,
+        gain:
+          bed.gain * 10 ** ((bed.key.startsWith("me:") ? yours : others) / 20),
+      })),
+    );
+}
+
+/** Notes every part the game had no voice free for (audio.ts `admit`). */
+function watchDropped(audio: AudioManager, now: () => number) {
+  const dropped: { at: number; part: string }[] = [];
+  const game = audio as unknown as {
+    playClip: (call: ClipCall) => ClipVoice | undefined;
+  };
+  const play = game.playClip.bind(audio);
+  game.playClip = (call) => {
+    const voice = play(call);
+    if (!voice) dropped.push({ at: now(), part: call.key });
+    return voice;
+  };
+  return dropped;
+}
+
+/** Notes every clip of a sheet the game starts, and when it stops it. */
+function watchSources(
+  ctx: OfflineAudioContext,
+  audio: AudioManager,
+  champions: CharacterId[],
+  started: Started[],
+  now: () => number,
+) {
+  const make = ctx.createBufferSource.bind(ctx);
+  ctx.createBufferSource = () => {
+    const source = make();
+    const start = source.start.bind(source),
+      stop = source.stop.bind(source);
+    let entry: Started | undefined;
+    source.start = (when = 0, offset = 0, length?: number) => {
+      const champion = champions.find(
+        (c) => source.buffer && audio.skills.sheets.ready(c) === source.buffer,
+      );
+      if (champion) {
+        entry = {
+          champion,
+          clip: clipAt(champion, source.loop ? source.loopStart : offset),
+          on: now(),
+          at: Math.max(when, ctx.currentTime),
+          loop: source.loop,
+        };
+        started.push(entry);
+      }
+      if (length === undefined) start(when, offset);
+      else start(when, offset, length);
+    };
+    source.stop = (when = 0) => {
+      if (entry) entry.stop = when;
+      stop(when);
+    };
+    return source;
+  };
+}

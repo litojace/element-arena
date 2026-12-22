@@ -1,0 +1,101 @@
+/**
+ * How closely the rendered sound keeps to the skills (play-match.spec.ts).
+ * A skill's first and last moment come from the snapshots alone, not from
+ * the game's own reading of them (skill-tracker.ts).
+ */
+import { RULES, type WireSnapshot } from "../../packages/shared/src/index";
+import { kitOf } from "../../apps/client/src/skill-audio/skill-audio";
+import type { Started } from "./offline-game";
+
+/** The envelope's step (offline-game.ts). */
+const STEP = 0.005;
+/** A bed is there from, and gone under, this much of its own loudest. */
+const GONE = 10 ** (-40 / 20);
+const ms = (s: number) => Math.round(s * 1000);
+
+/** Each clip the game started, and how long after its snapshot (ms). */
+export const clipReport = (started: Started[]) =>
+  started.map((s) => ({
+    clip: `${s.champion}/${s.clip}`,
+    at: +s.on.toFixed(3),
+    delayMs: +((s.at - s.on) * 1000).toFixed(1),
+    bed: s.loop || undefined,
+  }));
+
+interface Stretch {
+  ability: string;
+  from: number;
+  /** The first snapshot without it. */
+  to: number;
+}
+/** When each of your skills with a bed was there, in the snapshots. */
+export function bedStretches(snaps: WireSnapshot[]): Stretch[] {
+  const open = new Map<string, Stretch>(),
+    done: Stretch[] = [];
+  let glide: { ability: string; until: number } | undefined;
+  let seen = 0;
+  snaps.forEach((s, i) => {
+    const t = i / RULES.tick;
+    const me = s.players.find((p) => p.id === "me")!;
+    const here = new Set<string>();
+    for (const e of s.events) {
+      if (e.id <= seen) continue;
+      seen = e.id;
+      // A plain jump is airborne too: only the skill's own cast glides.
+      if (
+        e.kind === "cast" &&
+        e.owner === "me" &&
+        kitOf(e.abilityId ?? "")?.bed?.while === "glide"
+      )
+        glide = { ability: e.abilityId!, until: me.jumpUntil };
+    }
+    if (s.phase === "playing") {
+      for (const z of s.zones)
+        if (z.owner === "me" && kitOf(z.abilityId)?.bed?.while === "zone")
+          here.add(z.abilityId);
+      if (
+        glide &&
+        me.hp > 0 &&
+        me.jumpUntil === glide.until &&
+        glide.until > s.time
+      )
+        here.add(glide.ability);
+    }
+    for (const id of here)
+      if (!open.has(id)) open.set(id, { ability: id, from: t, to: t });
+    for (const [id, stretch] of open)
+      if (!here.has(id)) {
+        stretch.to = t;
+        done.push(stretch);
+        open.delete(id);
+      }
+  });
+  return done;
+}
+/**
+ * Each bed's first and last sound in the samples of a render with nothing
+ * but beds, against its skill's (ms; + is late). A round whose beds overlap
+ * can't be told apart this way: only stretches alone are measured.
+ */
+export function bedReport(snaps: WireSnapshot[], envelope: number[]) {
+  const all = bedStretches(snaps);
+  return all
+    .filter(
+      (a) =>
+        !all.some((b) => b !== a && b.from < a.to + 0.3 && a.from < b.to + 0.3),
+    )
+    .map(({ ability, from, to }) => {
+      const first = Math.floor((from - 0.1) / STEP),
+        last = Math.ceil((to + 0.3) / STEP);
+      const heard = envelope.slice(Math.max(0, first), last);
+      const loud = Math.max(...heard) * GONE;
+      const at = (k: number) => (Math.max(0, first) + k) * STEP;
+      return {
+        ability,
+        from: +from.toFixed(3),
+        to: +to.toFixed(3),
+        startsMs: ms(at(heard.findIndex((v) => v > loud)) - from),
+        endsMs: ms(at(heard.findLastIndex((v) => v > loud) + 1) - to),
+      };
+    });
+}
