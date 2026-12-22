@@ -30,6 +30,9 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   - All of it borrows the comic's painters and palette
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
+- `trail/paint/shallows/`: Pearlwater Shallows (chapter 2): the Flats at
+  low tide, Driftdock's boardwalk turning to the Idol Causeway, and
+  Tidelotl's idol on its steps, all from the comic's Shallows painters.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
   hash and the stops each trail was painted for (stages and comics).
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
@@ -111,6 +114,8 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 1. Give each of its stops a place in `TRAIL_SCENES`.
 2. Make its place's folder in `trail/paint/` (as `vale/`), and name it in
    `lands.ts`. Its kinds join `trail-props.ts` and `prop-paint.ts`, its
-   scenes `scene-specs.ts`, one line each.
-3. Paint, and run the test: an item that finds no room clear of the stops
+   scenes `scene-specs.ts`, one line each. A comic prop is painted at its
+   own size and drawn down (`comic-prop.ts`).
+3. Name its comic's clouds in `trail-pictures.ts` (`CLOUDS`).
+4. Paint, and run the test: an item that finds no room clear of the stops
    is listed there.

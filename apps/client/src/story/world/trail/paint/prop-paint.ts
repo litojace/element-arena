@@ -10,10 +10,12 @@ import type { Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
+import { SHALLOWS_DRAW } from "./shallows/draw";
 import { VALE_DRAW } from "./vale/draw";
 
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...VALE_DRAW,
+  ...SHALLOWS_DRAW,
 };
 
 const stand = (p: Placement): Stand => ({
@@ -29,6 +31,7 @@ const stand = (p: Placement): Stand => ({
 export function contactShadows(c: Ctx, placements: readonly Placement[]) {
   castShade(c, (s) => {
     for (const p of placements) {
+      if (PROP_SHAPES[p.kind].flat) continue;
       const w = (p.box.x1 - p.box.x0) / 2;
       // Longer the farther off: the sun is low, the ground recedes.
       const reach = 1 + hazeAt(p.y) * 1.5;

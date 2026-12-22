@@ -2,7 +2,7 @@
  * The trails' painted pictures, as the game loads them (docs/story-trail.md):
  * WebP made by scripts/trail-paint from trail/paint/, never painted in the
  * game. `loadTrailPictures` downloads and decodes a chapter's pictures, and
- * the comic's clouds and birds its sky borrows, before its trail shows
+ * the comic's clouds and birds its sky borrows (its own place's clouds), before its trail shows
  * (so no ink flashes before the painting), and keeps them for the next
  * look.
  */
@@ -22,6 +22,12 @@ export interface TrailPictures {
   birds: string;
 }
 
+/** The comic's clouds over each chapter's trail: its own place's. */
+const CLOUDS: Readonly<Record<string, string>> = {
+  c1: "vale-clouds",
+  c2: "shallows-clouds",
+};
+
 /** The addresses of a chapter's pictures, or null when it has none yet. */
 export function trailPictureUrls(chapter: string): TrailPictures | null {
   const far = URLS[`./painted/trail-${chapter}-far.webp`];
@@ -30,7 +36,7 @@ export function trailPictureUrls(chapter: string): TrailPictures | null {
   return {
     far,
     ground,
-    clouds: comicPictureUrl("vale-clouds"),
+    clouds: comicPictureUrl(CLOUDS[chapter] ?? "vale-clouds"),
     birds: comicPictureUrl("vale-birds"),
   };
 }

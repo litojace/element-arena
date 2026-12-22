@@ -1,0 +1,100 @@
+/**
+ * How each of the Shallows' kinds (shapes.ts) is drawn: the comic's own
+ * props (story/comic/scenery/paint/shallows-*.ts) brought down to the trail,
+ * its small things at the trail's size, and the trail's own water and shore.
+ */
+import type { Ctx } from "../../../../comic/scenery/paint/brush";
+import {
+  crabPot,
+  crate,
+  lampPost,
+} from "../../../../comic/scenery/paint/shallows-dockside";
+import { DRIFTDOCK } from "../../../../comic/scenery/paint/shallows-driftdock";
+import {
+  moorings,
+  DECK_TOP,
+  scallop,
+  seaStar,
+  weedClump,
+} from "../../../../comic/scenery/paint/shallows-flats";
+import {
+  shipAnchor,
+  wreck,
+} from "../../../../comic/scenery/paint/shallows-hull";
+import { SHALLOWS } from "../../../../comic/scenery/paint/shallows-palette";
+import {
+  iceBoulder,
+  reeds,
+  seedling,
+} from "../../../../comic/scenery/paint/shallows-reeds";
+import { idol, reefRock } from "../../../../comic/scenery/paint/shallows-sea";
+import {
+  rowboat,
+  stiltHouse,
+} from "../../../../comic/scenery/paint/shallows-village";
+import { slide } from "../../../../comic/scenery/paint/shallows-waves";
+import { drawComic } from "../comic-prop";
+import type { Stand } from "../stand";
+import {
+  ART_BOXES,
+  SHALLOWS_SHAPES,
+  type ArtKind,
+  type ShallowsKind,
+} from "./shapes";
+import { pearlClam, ruin } from "./shore";
+import { frostPool, lilyPan, tidePool } from "./water";
+
+/** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */
+const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
+  house: (c) => stiltHouse(c, DRIFTDOCK[0]),
+  boatHouse: (c) => stiltHouse(c, DRIFTDOCK[1]),
+  harborHouse: (c) => stiltHouse(c, DRIFTDOCK[2]),
+  bakery: (c) => stiltHouse(c, DRIFTDOCK[3]),
+  lampPost: (c) => lampPost(c, 40, 438, 416),
+  crabPot: (c, seed) => crabPot(c, 100, 108, 160, seed),
+  reeds: (c, seed) => reeds(c, 120, 258, 170, 226, seed),
+  seedling: (c, seed) =>
+    seedling(c, 72, 170, 90, seed, { under: 0, water: SHALLOWS.shoal }),
+  mooring: (c) => {
+    // The comic's moorings stand along its deck's far edge.
+    c.translate(0, 90 - DECK_TOP);
+    moorings(c, [32, 170, 308]);
+  },
+  rowboat: (c, seed) =>
+    rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed }),
+  wreck: (c) => wreck(c, 390, 438, 470),
+  anchor: (c) => shipAnchor(c, 236, 150, 108),
+  iceSlide: slide,
+  iceBoulder: (c) => iceBoulder(c, 170, 170, 256),
+};
+
+const borrowed = (kind: ArtKind) => (c: Ctx, s: Stand) =>
+  drawComic(
+    c,
+    { box: ART_BOXES[kind], paint: (own) => ART[kind](own, s.seed) },
+    s,
+    SHALLOWS_SHAPES[kind].w * s.k,
+    SHALLOWS.haze,
+  );
+const BORROWED = Object.fromEntries(
+  (Object.keys(ART) as ArtKind[]).map((kind) => [kind, borrowed(kind)]),
+) as Record<ArtKind, (c: Ctx, s: Stand) => void>;
+
+export const SHALLOWS_DRAW: Readonly<
+  Record<ShallowsKind, (c: Ctx, s: Stand) => void>
+> = {
+  ...BORROWED,
+  crate: (c, s) => crate(c, s.x, s.y, 32 * s.k, s.seed),
+  ruinColumn: (c, s) => ruin(c, s, 4),
+  ruinStump: (c, s) => ruin(c, s, 2),
+  reef: (c, s) =>
+    reefRock(c, s.x, s.y - 2 * s.k, 84 * s.k, 38 * s.k, s.seed, s.haze),
+  pearlClam,
+  seaStar: (c, s) => seaStar(c, s.x, s.y - 4 * s.k, 9 * s.k, s.seed),
+  scallop: (c, s) => scallop(c, s.x, s.y - 3 * s.k, 9 * s.k, s.seed),
+  weed: (c, s) => weedClump(c, s.x - 8 * s.k, s.y - 5 * s.k, 24 * s.k, s.seed),
+  lilyPan,
+  tidePool,
+  frostPool,
+  idolSteps: (c, s) => idol(c, s.x, s.y, 100 * s.k, s.haze * 0.5),
+};

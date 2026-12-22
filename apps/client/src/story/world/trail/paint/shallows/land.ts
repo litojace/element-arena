@@ -1,0 +1,166 @@
+/**
+ * Pearlwater Shallows' trail (land.ts says what the two layers are): the
+ * comic's afternoon sky and turquoise sea with the reef in it; the Flats at
+ * low tide down from the shore, wetter under the lily pans, in the marsh
+ * and where the current runs, and under the Lagoon at the end; the
+ * boardwalk on its posts, turning to the Idol Causeway, which lands at the
+ * foot of the idol's steps.
+ */
+import {
+  castShade,
+  clamp01,
+  css,
+  rng,
+  type Ctx,
+} from "../../../../comic/scenery/paint/brush";
+import {
+  flats,
+  scallop,
+  seaStar,
+  weedClump,
+} from "../../../../comic/scenery/paint/shallows-flats";
+import { SHALLOWS } from "../../../../comic/scenery/paint/shallows-palette";
+import {
+  reefRock,
+  shallowsSea,
+  shallowsSky,
+} from "../../../../comic/scenery/paint/shallows-sea";
+import { post } from "../../../../comic/scenery/paint/shallows-wood";
+
+import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
+import { sceneOf, type TrailSceneId } from "../../trail-scenes";
+import { FAR_W, type TrailLand } from "../land";
+import { contactShadows, paintProps } from "../prop-paint";
+import { depthScale } from "../trail-camera";
+import {
+  TRAIL_H,
+  TRAIL_HORIZON,
+  toUnits,
+  type TrailFrame,
+} from "../trail-frame";
+import { overlaps, placeScenes, roadHalf } from "../trail-placement";
+import { road, roadLine } from "../trail-road";
+import { landing } from "./landing";
+import { shallowsRoad } from "./road-look";
+
+/** The comic's horizon and the trail's, in painting units. */
+const COMIC_HY = FRAME.h * HORIZON;
+const HY = TRAIL_H * TRAIL_HORIZON;
+/** How much deeper the trail's ground runs than the comic's. */
+const GROUND_TALL = 1.3;
+
+/** The reef out in the sea: across, below the horizon, size, seed, haze. */
+const REEF = [
+  [0.05, 20, 170, 36, 11, 0.4],
+  [0.13, 26, 90, 20, 12, 0.36],
+  [0.27, 22, 130, 24, 13, 0.42],
+  [0.41, 18, 100, 18, 16, 0.45],
+  [0.46, 28, 190, 40, 15, 0.34],
+  [0.6, 22, 110, 24, 14, 0.4],
+  [0.77, 26, 160, 34, 17, 0.36],
+  [0.93, 20, 120, 24, 18, 0.42],
+] as const;
+
+function far(c: Ctx) {
+  c.fillStyle = css(SHALLOWS.shoal);
+  c.fillRect(0, 0, FAR_W, TRAIL_H);
+  c.save();
+  c.translate(0, HY - COMIC_HY);
+  shallowsSky(c);
+  shallowsSea(c, COMIC_HY + 150);
+  for (const [k, dy, w, h, seed, haze] of REEF)
+    reefRock(c, FAR_W * k, COMIC_HY + dy, w, h, seed, haze);
+  c.restore();
+}
+
+/** How much wetter than the tide leaves it each scene's ground lies. */
+const WET: Partial<Record<TrailSceneId, number>> = {
+  lilyPans: 0.05,
+  current: 0.06,
+  marsh: 0.045,
+};
+
+/** The Flats' lie along this trail, for the comic's painter: `x`, `y` its. */
+function layOf(frame: TrailFrame) {
+  const stretch = frame.w / FRAME.w;
+  const spots = frame.layout.spots.map((at) => toUnits(at));
+  const [lairX, lairY] = spots[spots.length - 1];
+  return (cx: number, cy: number) => {
+    const x = cx * stretch,
+      y = HY + (cy - COMIC_HY) * GROUND_TALL;
+    let wet = 0;
+    frame.ids.forEach((id, i) => {
+      const more = WET[sceneOf(id)];
+      if (more) wet += more * Math.exp(-(((x - spots[i][0]) / 190) ** 2));
+    });
+    // The Lagoon: from a stop before the idol to the trail's end, all the
+    // ground behind the causeway and what lies before it.
+    const inside = clamp01((x - (lairX - 420)) / 260);
+    const off = Math.abs(y - lairY) / 60;
+    return wet + inside * (0.1 + Math.min(1, off) * 0.12);
+  };
+}
+
+/** What the tide left lying about, clear of the road and of every prop. */
+function leavings(
+  c: Ctx,
+  frame: TrailFrame,
+  taken: ReturnType<typeof placeScenes>["placements"],
+) {
+  const r = rng(733);
+  const line = roadLine(frame.layout.bends);
+  const drawn = [weedClump, scallop, seaStar] as const;
+  for (let i = 0; i < 90; i++) {
+    const x = r() * frame.w,
+      y = HY + 110 + r() * (TRAIL_H - HY - 140);
+    const k = depthScale(y);
+    const [, ry] = line.reduce((a, b) =>
+      Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a,
+    );
+    const box = { x0: x - 16, x1: x + 16, y0: y - 12, y1: y + 6 };
+    if (Math.abs(y - ry) < roadHalf(ry) + 22) continue;
+    if (taken.some((p) => overlaps(p.box, box))) continue;
+    drawn[i % 5 < 3 ? 0 : (i % 5) - 2](c, x, y, 7 * k, 740 + i);
+  }
+}
+
+/** The boardwalk's posts, showing under its near edge. */
+function posts(c: Ctx, frame: TrailFrame, until: number) {
+  const line = roadLine(frame.layout.bends);
+  for (let x = 34, i = 0; x < until; x += 118, i++) {
+    const [px, py] = line.reduce((a, b) =>
+      Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a,
+    );
+    const top = py + roadHalf(py);
+    castShade(c, (s) => {
+      s.beginPath();
+      s.ellipse(px + 7, top + 25, 13, 3.5, 0, 0, Math.PI * 2);
+      s.fill();
+    });
+    post(c, px, top, top + 25, 11, { seed: 760 + i, wet: 12, cap: false });
+  }
+}
+
+function ground(c: Ctx, frame: TrailFrame) {
+  const { layout, w, ids } = frame;
+  c.save();
+  c.translate(0, HY);
+  c.scale(w / FRAME.w, GROUND_TALL);
+  c.translate(0, -COMIC_HY);
+  flats(c, { lay: layOf(frame) });
+  c.restore();
+  const { placements } = placeScenes(frame);
+  leavings(c, frame, placements);
+  // The boardwalk gives way to the causeway past the frozen pool.
+  const spots = layout.spots.map((at) => toUnits(at));
+  const pool = ids.findIndex((id) => sceneOf(id) === "frostPool");
+  const causeway = pool < 0 ? w : spots[pool][0] + 60;
+  posts(c, frame, causeway);
+  road(c, layout.bends.slice(0, -1), w, shallowsRoad(causeway));
+  const steps = placements.find((p) => p.kind === "idolSteps");
+  if (steps) landing(c, spots[spots.length - 1], steps);
+  contactShadows(c, placements);
+  paintProps(c, placements);
+}
+
+export const SHALLOWS_LAND: TrailLand = { far, ground };
