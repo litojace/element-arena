@@ -1211,7 +1211,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.snoozaku-s-bestie": "Bestie Của Snoozaku",
   "shop.title.prismell-s-bestie": "Bestie Của Prismell",
   "shop.title.lumiwick-s-bestie": "Bestie Của Lumiwick",
-  "shop.title.the-twins-bestie": "Bestie Của Song Sinh",
+  "shop.title.the-twins-bestie": "Bestie Của Cặp Song Sinh",
   "shop.reward.stonewool-frame": "Khung Len Đá",
   "shop.reward.stonewool-frame.text":
     "Đá ghép khít, cuộn len xù và ba viên hổ phách từ Thung Lũng Len Đá. Chỉ Cốt truyện mới tặng thôi nha",
