@@ -1,0 +1,49 @@
+seed 9000 human h0.6 | c3-t7 encore (elite) as human · wins 49/72 (68%) · win time 32 s · stars 68% / 60% / 67%
+seed 9000 human h0.8 | c3-t1 encore (duel) as human · wins 48/72 (67%) · win time 45 s · stars 67% / 67% / 21%
+seed 9000 human h0.85 | c3-t1 encore (duel) as human · wins 39/72 (54%) · win time 46 s · stars 54% / 54% / 11%
+seed 9000 human h0.55 | c3-t7 encore (elite) as human · wins 44/72 (61%) · win time 29 s · stars 61% / 53% / 61%
+seed 70000 human h0.6 | c3-t7 encore (elite) as human · wins 51/72 (71%) · win time 33 s · stars 71% / 58% / 69%
+seed 70000 human h0.85 | c3-t1 encore (duel) as human · wins 42/72 (58%) · win time 45 s · stars 58% / 58% / 19%
+seed 70000 human h0.8 | c3-t1 encore (duel) as human · wins 47/72 (65%) · win time 42 s · stars 65% / 65% / 21%
+seed 70000 human h0.55 | c3-t7 encore (elite) as human · wins 51/72 (71%) · win time 32 s · stars 71% / 61% / 69%
+c3-t1: 54 games, 31 won, 4181 hits, full-health downs in one hit: 0
+   wraith-hunt 470.5 on terradon (247): 190% enrage 0
+   shade-crawl 17.5 on cindrake (186): 9% enrage 0
+   hazard-rail 12.0 on pangrove (175): 7% enrage 0
+   lantern-wisp 9.0 on shadopus (168): 5% enrage 0
+c3-t2: 54 games, 38 won, 6186 hits, full-health downs in one hit: 0
+   kraken-grasp 48.0 on voltkit (160): 30% enrage 0
+   landslide 39.0 on halcyra (155): 25% enrage 0
+   skyline-lance 40.0 on tidefin (166): 24% enrage 0
+   shatter-paw 39.2 on tidefin (166): 24% enrage 0
+c3-t4: 54 games, 29 won, 4924 hits, full-health downs in one hit: 0
+   mind-maze 37.0 on pangrove (153): 24% enrage 0
+   radiant-flare 33.0 on shadopus (164): 20% enrage 0
+   third-eye-ray 16.5 on pangrove (153): 11% enrage 0
+   hazard-rail 12.0 on shadopus (164): 7% enrage 0
+c3-t5: 54 games, 23 won, 6118 hits, full-health downs in one hit: 0
+   ink-strike 40.7 on astrabun (157): 26% enrage 0
+   shade-crawl 16.9 on shadopus (164): 10% enrage 0
+   tentacle-lash 17.3 on mystowl (190): 9% enrage 0
+   ink-jet 14.2 on astrabun (157): 9% enrage 0
+c3-t7: 54 games, 29 won, 2271 hits, full-health downs in one hit: 0
+   wraith-hunt 62.8 on cindrake (150): 42% enrage 0
+   ink-strike 19.5 on shadopus (132): 15% enrage 0
+   hands 11.6 on astrabun (132): 9% enrage 0
+   tentacle-lash 8.3 on astrabun (132): 6% enrage 0
+c3-s1: 54 games, 34 won, 3958 hits, full-health downs in one hit: 0
+   ink-strike 16.1 on shadopus (132): 12% enrage 0
+   mind-maze 9.2 on mossloth (146): 6% enrage 0
+   third-eye-ray 7.2 on astrabun (132): 5% enrage 0
+   tentacle-lash 6.9 on astrabun (132): 5% enrage 0
+c3-s2: 54 games, 34 won, 4906 hits, full-health downs in one hit: 0
+   kraken-grasp 48.0 on shadopus (164): 29% enrage 0
+   static-clamp 47.5 on coilemur (170): 28% enrage 0
+   full-moon 39.6 on astrabun (157): 25% enrage 0
+   skyline-lance 40.0 on shadopus (164): 24% enrage 0
+c3-t8: 54 games, 33 won, 671 hits, full-health downs in one hit: 0
+   lunge 115.3 on shadopus (132): 87% enrage 4
+   hands 72.4 on shadopus (132): 55% enrage 2
+   snuff 57.7 on coilemur (150): 38% enrage 4
+   ? 41.2 on shadopus (132): 31% enrage 4
+done
