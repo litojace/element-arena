@@ -21,3 +21,8 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 - `04-sitting/hon-viet-*`: Hồn Việt seated, its long front panel tucked under (Tidefin and Sunbara in the panel; nine champions zoomed).
 - `10-marker-focus/focus-stars-clear-3x.jpg`: the stars clear of the focus ring and the picked marker's ring, 1.5 s after focus.
 - `15-cragmuff/comic-beside-raid.png`: Cragmuff in the raid (left) and in a comic (right), both from the game at one size, horns lit as usual.
+
+22 Dec, the agreed English as pages (branch claude/story-ch1-panels, from docs/story/read-through/chapter-1-english.md). Taken from the game once each page's motion is over, 2x. English only; the speech bubbles are still the old ones.
+
+- `16-pages-667/` and `17-pages-844/`: all 68 pictures of the 16 comics at 667x375 and 844x390. The name says the comic's place in the story, the comic and the page: `11-askWhy-2.webp`. A page with two panels is there once for each step.
+- `18-pages-sheets/`: the same pictures ten to a sheet, in story order (left to right, top to bottom), cut close to the panel: `667-1` to `667-7`, `844-1` to `844-7`. Quickest to read through.
