@@ -1,6 +1,6 @@
 # Music
 
-The soundtrack is recorded (owner, 8 Dec 2026): seven tracks the owner made with Gemini, one per scene, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
+The soundtrack is recorded (owner, 8 Dec 2026): eight tracks the owner made with Gemini, one per scene and two for PvP, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
 
 The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Parade, Hopscotch Heroes, Big Friendly Trouble, Skyward Steps and the result jingles, in `adventure-score.ts`, `pro-score.ts`, `music-score.ts` and `pro-synth.ts`) stood in while a recording loaded, and for good once a decode failed. On 9 Dec the owner, on the newest TestFlight build, still heard them on their iPhone, so they were taken out of the game completely ("Why the iPhone played the old tunes" below). The Lobby's song plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026). Spire floors play the Spire's song (`battle-music.ts`).
 
@@ -10,6 +10,7 @@ The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Par
 | ------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------ | ---------------- |
 | lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 171.4 s, 75 whole bars, looped                   | 0.294 (−10.6 dB) |
 | pvp     | Every PvP match: duels, 2v2, free-for-all, bots, practice | `music/pvp.m4a`     | 178.7 s, the whole song, looped                  | 0.363 (−8.8 dB)  |
+| pvp-alt | Every other PvP match ("PvP's two songs" below)           | `music/pvp-alt.m4a` | 166.0 s, 101 whole bars, looped                  | 0.458 (−6.8 dB)  |
 | raid    | All seven raid bosses, the whole fight                    | `music/raid.m4a`    | 176.2 s, the whole song, looped                  | 0.38 (−8.4 dB)   |
 | spire   | Spire floors                                              | `music/spire.m4a`   | 179.6 s, the whole song, looped                  | 0.355 (−9.0 dB)  |
 | victory | A win, once                                               | `music/victory.m4a` | 7.5 s: from the full band's downbeat, 1.5 s fade | 0.351 (−9.1 dB)  |
@@ -30,7 +31,9 @@ The owner's Gemini files are three-minute songs with a soft intro and an ending 
 
 Its gain (0.563) puts its average through a phone's range level with the other backgrounds (−36.4 dB, its 3 s median −36.4 and 90th percentile −34.5, as theirs). Warmer and with more contrast than the others, its loudest 50 ms sits higher: −24.1 dB against their −28 to −30, still 3 dB under a skill.
 
-All seven are AAC in .m4a at 44.1 kHz stereo, 128 kbps but the Lobby's 124 kbps (its longer song stays under 3.2 MB), which iPhone and Android play: about 3 to 3.2 MB a background, 0.1 to 0.16 MB a result. Loudness, measured with ffmpeg's EBU R128 meter: pvp, raid and spire −16.1 LUFS (true peak −1.4 to −3.5 dBTP), the Lobby −15.5 LUFS (true peak −1.5 dBTP), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
+**PvP's two songs** take turns, one a match (owner, 22 Dec: "luân phiên thay đổi cho đỡ nhàm chán pvp"; `pvp-song.ts`). The turn passes back in the hub after a match's result, where the next song is decoded, and is kept on the device; a match left halfway doesn't use it up. The second, `pvp-alt.m4a`, is the owner's Gemini file (175.7 s) without its opening: a short riser and hit, then nearly four seconds of quiet with three count-in ticks. It starts at 6.405 s, where the band comes in, and runs 101 bars at 146 BPM; the three ticks moved to the end, over the last note's tail, so they count the band in again at each repeat. Level −3.3 dB, no limiter (−16.1 LUFS, true peak −1.1 dBTP); its gain matches the first song's average through a phone's range. `scripts/music/loop-pvp-alt.py` makes it from `src.wav`, then the same `ffmpeg` line as the Lobby's. The story's opening comic cues a moment of `pvp.m4a` itself, whichever song has the turn.
+
+All are AAC in .m4a at 44.1 kHz stereo, 128 kbps but the Lobby's and `pvp-alt`'s 124 kbps, which iPhone and Android play: about 3 to 3.2 MB a background, 0.1 to 0.16 MB a result. Loudness, measured with ffmpeg's EBU R128 meter: pvp, raid and spire −16.1 LUFS (true peak −1.4 to −3.5 dBTP), the Lobby −16.0 LUFS (true peak −2.7 dBTP), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
 
 ### Level in the game
 
@@ -82,19 +85,20 @@ Songs decode **one at a time** (`MusicLibrary`; the downloads run side by side):
 
 The recordings decode at 32 kHz (`DECODE_RATE`, through an `OfflineAudioContext`; a buffer plays in any context): the AAC files carry nothing above about 17 kHz, and what is between 16 and 17 kHz sits about 48 dB under the loudest band. A three-minute song then takes about 46 MB instead of 69 MB at a phone's 48 kHz. Where a browser can't make a 32 kHz context, or the decode at 32 kHz fails, the song decodes at the audio context's own rate.
 
-Kept decoded: the Lobby's and the three endings always, and one battle track (pvp, raid or spire), the one asked for last (`MusicLibrary`). Asking for another battle track drops the last one before the new one decodes, and a battle track asked for earlier that finishes decoding later (the launch's duel song, after a raid room asked for the raid's) is not kept. Measured in Chromium (9 Dec, decoding the files at 32 kHz; frames × 2 channels × 4 bytes):
+Kept decoded: the Lobby's and the three endings always, and one battle track (a PvP song, the raid's or the Spire's), the one asked for last (`MusicLibrary`). Asking for another battle track drops the last one before the new one decodes, and a battle track asked for earlier that finishes decoding later (the launch's duel song, after a raid room asked for the raid's) is not kept. Measured in Chromium (9 Dec, decoding the files at 32 kHz; frames × 2 channels × 4 bytes):
 
-| Song    | Frames    | Decoded | Decode time (cloud container) |
-| ------- | --------- | ------- | ----------------------------- |
-| lobby   | 6,122,623 | 49.0 MB | 1,366 ms (10 Dec)             |
-| pvp     | 5,717,215 | 45.7 MB | 638 ms                        |
-| raid    | 5,638,079 | 45.1 MB | 532 ms                        |
-| spire   | 5,746,176 | 46.0 MB | 726 ms                        |
-| victory | 240,000   | 1.9 MB  | 36 ms                         |
-| defeat  | 307,200   | 2.5 MB  | 45 ms                         |
-| draw    | 172,800   | 1.4 MB  | 26 ms                         |
+| Song    | Frames    | Decoded | Decode time (cloud container)                     |
+| ------- | --------- | ------- | ------------------------------------------------- |
+| lobby   | 5,485,824 | 43.9 MB | not measured (22 Dec, worked out from its length) |
+| pvp     | 5,717,215 | 45.7 MB | 638 ms                                            |
+| pvp-alt | 5,312,877 | 42.5 MB | not measured (22 Dec, worked out from its length) |
+| raid    | 5,638,079 | 45.1 MB | 532 ms                                            |
+| spire   | 5,746,176 | 46.0 MB | 726 ms                                            |
+| victory | 240,000   | 1.9 MB  | 36 ms                                             |
+| defeat  | 307,200   | 2.5 MB  | 45 ms                                             |
+| draw    | 172,800   | 1.4 MB  | 26 ms                                             |
 
-Kept at once: 55 MB always (the Lobby's 49.0 MB since its longer song of 10 Dec, and the endings 5.8 MB) and at most 46 MB more, about 101 MB (98 MB before the new Lobby song; 98 MB before 9 Dec too). Keeping all seven would take 188 MB (the renderer's resident memory grew by 281 MB decoding them, with the measuring script's own copies of the files): too much next to a battle's textures on an older iPhone, where WebKit ends a page's process under memory pressure (9 Dec). Decoding the backgrounds in mono would halve them, but the songs are mixed in stereo; a lower rate would cut what the files carry above its half. Not measured on an iPhone.
+Kept at once: 50 MB always (the Lobby's 43.9 MB and the endings 5.8 MB) and at most 46 MB more, about 96 MB. Keeping all eight would take about 229 MB (with the seven of 9 Dec, 188 MB, the renderer's resident memory grew by 281 MB decoding them, with the measuring script's own copies of the files): too much next to a battle's textures on an older iPhone, where WebKit ends a page's process under memory pressure (9 Dec). Decoding the backgrounds in mono would halve them, but the songs are mixed in stereo; a lower rate would cut what the files carry above its half. Not measured on an iPhone.
 
 ### Why the iPhone played the old tunes
 
