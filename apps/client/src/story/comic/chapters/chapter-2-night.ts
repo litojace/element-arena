@@ -85,7 +85,7 @@ export const NIGHT: ComicPage[] = [
         props: [
           {
             picture: "shallows-boat",
-            spot: { x: 40, bottom: 26, height: 21 },
+            spot: { x: 21, bottom: 27, height: 21 },
             motion: { kind: "bob", at: 0 },
             front: true,
           },
@@ -96,12 +96,12 @@ export const NIGHT: ComicPage[] = [
             pose: "idle",
             facing: "down",
             noShadow: true,
-            spot: { x: 40, bottom: 34, height: 17 },
+            spot: { x: 21, bottom: 35, height: 17 },
           },
           ...EVERYBODY,
         ],
         sounds: [
-          { text: "DING", x: 20, bottom: 52, tilt: -8, size: "soft", at: 520 },
+          { text: "DING", x: 25, bottom: 62, tilt: -8, size: "soft", at: 520 },
           {
             text: { line: "story.ch2.tide.note" },
             x: 61,
