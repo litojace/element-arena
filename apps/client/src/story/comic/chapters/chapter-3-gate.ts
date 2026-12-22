@@ -28,7 +28,7 @@ export const CHAPTER_3_GATE: Comic = {
       id: "where-it-began",
       panels: [
         {
-          backdrop: "gardens-row-lamp",
+          backdrop: "gardens-row-window",
           width: 1,
           ms: 5000,
           actors: [

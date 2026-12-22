@@ -165,7 +165,7 @@ export const CHAPTER_3_BOAT: Comic = {
       panels: [
         {
           ...AT_THE_JETTY,
-          ms: 6000,
+          ms: 4600,
           props: [...boat, oar, web],
           actors: [
             shadopus,
@@ -201,13 +201,33 @@ export const CHAPTER_3_BOAT: Comic = {
               top: 14,
               at: 2100,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Close · eye level: what it can do about that.
+      id: "keep-looking",
+      panels: [
+        {
+          ...AT_THE_JETTY,
+          ms: 3200,
+          camera: {
+            from: { x: 16, y: -6, zoom: 1.5 },
+            to: { x: 16, y: -6, zoom: 1.56 },
+            ms: 3000,
+          },
+          props: [...boat, oar, web],
+          actors: [shadopus, { ...tidefin, facing: "right", mood: "happy" }],
+          cues: [{ at: 200, cue: "lap", volume: 0.5 }],
+          bubbles: [
             {
               who: "tidefin",
               line: "story.ch3.boat.keepLooking",
-              left: 18,
-              right: 54,
-              top: 24,
-              at: 4100,
+              left: 40,
+              right: 14,
+              top: 8,
+              at: 600,
             },
           ],
         },

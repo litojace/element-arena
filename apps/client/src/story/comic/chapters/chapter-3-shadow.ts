@@ -171,6 +171,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               who: "inkpurr",
               line: "story.ch3.shadow.runny",
+              voice: "whisper",
               left: 44,
               right: 3,
               top: 4,
@@ -179,6 +180,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               who: "inkpurr",
               line: "story.ch3.shadow.spareMe",
+              voice: "whisper",
               left: 44,
               right: 3,
               top: 21,
@@ -187,6 +189,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             {
               who: "inkpurr",
               line: "story.ch3.shadow.lightsOut",
+              voice: "whisper",
               left: 44,
               right: 3,
               top: 39,
@@ -327,31 +330,13 @@ export const CHAPTER_3_SHADOW: Comic = {
       ],
     },
     {
-      // Close · eye level: back into its shadow, one by one. One Inkpurr.
+      // The same: what the three of them were for.
       id: "no-need-to-hide",
       panels: [
         {
-          backdrop: "gardens-yard-hung",
-          width: 1,
-          ms: 6000,
-          camera: {
-            from: { x: 0, y: -3, zoom: 1.25 },
-            to: { x: 7, y: -7, zoom: 1.5 },
-            ms: 5200,
-          },
-          actors: [
-            goesHome(51, 24, 2300),
-            goesHome(61, 25, 2700),
-            goesHome(71, 24, 3100),
-            {
-              ...inkpurr,
-              facing: "down",
-              mood: "normal",
-              moods: [{ at: 3500, mood: "happy" }],
-              spot: { x: 40, bottom: 17, height: 21 },
-            },
-          ],
-          cues: [{ at: 2300, cue: "pops", semitones: -4, volume: 0.7 }],
+          ...AT_ITS_FEET,
+          ms: 3000,
+          actors: [copy(51, 24), copy(61, 25), copy(71, 24), ...FRIENDS],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -361,8 +346,38 @@ export const CHAPTER_3_SHADOW: Comic = {
               right: 20,
               top: 12,
               at: 500,
-              until: 2600,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Close · eye level: back into its shadow, one by one. One Inkpurr.
+      id: "one-inkpurr",
+      panels: [
+        {
+          backdrop: "gardens-yard-hung",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 0, y: -3, zoom: 1.25 },
+            to: { x: 7, y: -7, zoom: 1.5 },
+            ms: 3600,
+          },
+          actors: [
+            goesHome(51, 24, 600),
+            goesHome(61, 25, 1000),
+            goesHome(71, 24, 1400),
+            {
+              ...inkpurr,
+              facing: "down",
+              mood: "normal",
+              moods: [{ at: 1900, mood: "happy" }],
+              spot: { x: 40, bottom: 17, height: 21 },
+            },
+          ],
+          cues: [{ at: 600, cue: "pops", semitones: -4, volume: 0.7 }],
+          bubbles: [
             {
               who: "inkpurr",
               line: "story.ch3.shadow.meNow",
@@ -370,7 +385,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               left: 26,
               right: 44,
               top: 16,
-              at: 3900,
+              at: 2300,
             },
           ],
         },
