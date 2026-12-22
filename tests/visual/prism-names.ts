@@ -1,4 +1,25 @@
 import type { Page } from "@playwright/test";
+import { battle as en } from "../../apps/client/src/i18n/areas/battle/en";
+import es from "../../apps/client/src/i18n/areas/battle/es";
+import ja from "../../apps/client/src/i18n/areas/battle/ja";
+import ko from "../../apps/client/src/i18n/areas/battle/ko";
+import vi from "../../apps/client/src/i18n/areas/battle/vi";
+import zh from "../../apps/client/src/i18n/areas/battle/zh-Hans";
+
+export interface PrismNames {
+  turn: string;
+  away: string;
+}
+/** What the two buttons are called, in every language. */
+export const PRISM_NAMES = Object.entries({ en, vi, es, zh, ja, ko }).map(
+  ([language, words]) => ({
+    language,
+    names: {
+      turn: words["battle.prism.turn"],
+      away: words["battle.prism.away"],
+    } satisfies PrismNames,
+  }),
+);
 
 /**
  * The contrast of the names on Turn mirror and Look away (WCAG): the word
@@ -46,3 +67,67 @@ export const prismNameContrast = (page: Page) =>
       );
     });
   });
+
+/**
+ * The boss's two buttons with each language's names on: how close each name
+ * comes to any other button's circle, and to the other name (CSS px).
+ */
+export const prismNameRoom = (page: Page, names: PrismNames) =>
+  page.evaluate((names) => {
+    const pen = document.createElement("canvas").getContext("2d")!;
+    const circle = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 };
+    };
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".touch-buttons > button, #raid-prism-controls button",
+      ),
+    );
+    const labels = (["turn", "away"] as const).map((key) => {
+      const button = document.querySelector<HTMLElement>(
+          `[data-prism-${key}]`,
+        )!,
+        style = getComputedStyle(button, "::after"),
+        at = circle(button);
+      pen.font = style.font;
+      const width = pen.measureText(names[key]).width,
+        height = parseFloat(style.height),
+        top =
+          button.getBoundingClientRect().top +
+          button.clientTop +
+          parseFloat(style.top);
+      return {
+        button,
+        left: at.x - width / 2,
+        right: at.x + width / 2,
+        top,
+        bottom: top + height,
+      };
+    });
+    const clamp = (v: number, a: number, b: number) =>
+      Math.max(a, Math.min(b, v));
+    const toCircles = labels.flatMap((l) =>
+      buttons
+        .filter((b) => b !== l.button)
+        .map((b) => {
+          const c = circle(b);
+          return (
+            Math.hypot(
+              c.x - clamp(c.x, l.left, l.right),
+              c.y - clamp(c.y, l.top, l.bottom),
+            ) - c.r
+          );
+        }),
+    );
+    const [a, b] = labels;
+    return {
+      buttons: Math.min(...toCircles),
+      names: Math.max(
+        a.left - b.right,
+        b.left - a.right,
+        a.top - b.bottom,
+        b.top - a.bottom,
+      ),
+    };
+  }, names);
