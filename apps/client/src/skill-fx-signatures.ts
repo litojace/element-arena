@@ -595,7 +595,6 @@ interface Sig {
 }
 // ───────────── Earth ─────────────
 const STONE = [0x8a7f72, 0x6f655a, 0xb0a493];
-const MUD = [0x6b4a2b, 0x8a6238, 0x4a3220];
 const DUST = [0xcdb994, 0xb8a27a];
 /** A low puff of dust kicked off the ground. */
 const dust = (
@@ -624,40 +623,6 @@ const dust = (
   });
 const tip = (x: number, y: number, angle: number, d: number) =>
   [x + Math.cos(angle) * d, y + Math.sin(angle) * d] as const;
-const burrowRush: CastFn = (scene, _a, x, y, angle) => {
-  const fx = fxFor(scene),
-    back = angle + Math.PI;
-  // Claws dig in: clods of earth thrown back out of the hole it leaves.
-  chunks(fx, x, y, 9, MUD, [80, 200], [1.8, 3.4], {
-    angle: back,
-    spread: 0.7,
-  });
-  dust(fx, x, y, 4, [30, 80], { angle: back, spread: 0.8 });
-  fx.decal({ kind: "crack", x, y, r: 14, color: 0x4a3220, life: 2.2 });
-};
-const burrowLand: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // It bursts out of the ground: soil and stones heave up and rain back.
-  chunks(fx, x, y, 12, [...MUD, ...STONE], [40, 170], [1.8, 3.8]);
-  ring(10, (t) =>
-    dust(fx, x + Math.cos(t) * 12, y + Math.sin(t) * 7, 1, [60, 110], {
-      angle: t,
-      spread: 0.2,
-    }),
-  );
-};
-const rumpBump: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 140) * 0.5);
-  // A heavy rump lands: the ground jumps, pebbles hop, dust rolls out.
-  ring(6, (t) =>
-    dust(fx, tx + Math.cos(t) * 8, ty + Math.sin(t) * 5, 1, [40, 80], {
-      angle: t,
-      spread: 0.3,
-    }),
-  );
-  chunks(fx, tx, ty, 4, STONE, [30, 90], [1.2, 2], { z: 2 });
-};
 
 // ───────────── Shadow ─────────────
 const GHOST = [0x7dffe1, 0xbfffee, 0x3fd6b8];
@@ -1346,8 +1311,6 @@ const SIGNATURES: Record<string, Sig> = {
   "static-glide": { cast: staticGlide },
   "coil-swipe": { cast: coilSwipe },
   "magnet-lash": { projectile: magnetTrail, impact: magnetHit },
-  "burrow-rush": { cast: burrowRush, impact: burrowLand },
-  "rump-bump": { cast: rumpBump },
   ghostfire: { projectile: ghostfireTrail, impact: ghostfireHit },
   "haunted-lantern": { zone: hauntedLantern },
   "lantern-wisp": { projectile: wispTrail, impact: wispPop },
