@@ -16,10 +16,11 @@ import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import {
   refusal,
-  WALL_FOOT,
+  heightOf,
 } from "../../apps/client/src/story/den-keepers/rooms/fits";
 import type {
   Box,
+  RoomMap,
   Layer,
   Surface,
   SurfaceKind,
@@ -44,6 +45,7 @@ const LAYER: Record<Layer, string> = {
   flat: "on the wall",
   fixed: "built on the wall",
   hung: "hangs in front",
+  set: "on top of it",
   floor: "on the floor",
 };
 /** What each screen shows of the room, left to right (measured in the Lobby). */
@@ -77,7 +79,7 @@ class Labels {
     ink: string,
     size = 11,
   ) {
-    const w = text.length * size * 0.56 + 8,
+    const w = text.length * size * 0.61 + 9,
       h = size + 5;
     const tries = spots.flatMap(([x, y]) =>
       Array.from(
@@ -88,7 +90,8 @@ class Labels {
     );
     const at = (x: number, y: number): Box => {
       const left = Math.min(Math.max(x, X0 + 2), X0 + W - w - 2);
-      return [left, y, left + w, y + h];
+      const top = Math.max(y, Y0 + 2);
+      return [left, top, left + w, top + h];
     };
     const hits = (b: Box) =>
       this.taken.filter(
@@ -105,15 +108,15 @@ class Labels {
 }
 
 const letter = (i: number) => String.fromCharCode(65 + i);
-const names = (s: Surface) =>
-  DEN_KEEPER_IDS.filter((id) => refusal(id, s) === null).map(
+const names = (room: RoomMap, s: Surface) =>
+  DEN_KEEPER_IDS.filter((id) => refusal(id, room, s) === null).map(
     (id) => RAID_BOSSES[id].name,
   );
 
-function surfaceArt(s: Surface, i: number, labels: Labels) {
+function surfaceArt(room: RoomMap, s: Surface, i: number, labels: Labels) {
   const c = KIND[s.kind],
     [x0, y0, x1, y1] = s.box;
-  const nobody = names(s).length === 0;
+  const nobody = names(room, s).length === 0;
   let art = "";
   if (s.kind === "floor" || s.kind === "top") {
     // A top seen edge on is drawn as a band on its line.
@@ -155,7 +158,7 @@ function page(den: (typeof DEN_IDS)[number]) {
     labels = new Labels(),
     picture = readFileSync(`${pictures}/${den}.png`).toString("base64");
   const surfaces = room.surfaces
-    .map((s, i) => surfaceArt(s, i, labels))
+    .map((s, i) => surfaceArt(room, s, i, labels))
     .join("");
   const objects = room.objects
     .map((o) => {
@@ -184,11 +187,11 @@ function page(den: (typeof DEN_IDS)[number]) {
   ).join("");
   const rows = room.surfaces
     .map((s, i) => {
-      const who = names(s);
+      const who = names(room, s);
       const refused = DEN_KEEPER_IDS.map(
-        (id) => [id, refusal(id, s)] as const,
+        (id) => [id, refusal(id, room, s)] as const,
       ).filter(([, why]) => why && !why.startsWith("not by nature"));
-      const up = s.kind === "top" ? `, ${WALL_FOOT - s.box[1]} up` : "";
+      const up = s.kind === "top" ? `, ${heightOf(room, s)} up` : "";
       return `<li><b style="background:${KIND[s.kind]}">${letter(i)}</b><p><strong>${s.kind}${s.depth ? `, ${s.depth} deep (${s.known})` : ""}${up}</strong> ${s.why} <em>${who.length ? `Fits: ${who.join(", ")}.` : "Nobody."}</em>${refused.length ? ` <small>${refused.map(([id, why]) => `${RAID_BOSSES[id].name}: ${why}`).join(". ")}.</small>` : ""}</p></li>`;
     })
     .join("");

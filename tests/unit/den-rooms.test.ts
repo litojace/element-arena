@@ -6,6 +6,7 @@ import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { ROOMS } from "../../apps/client/src/story/den-keepers/rooms";
 import {
   floorDepth,
+  heightOf,
   isBand,
   overlap,
   refusal,
@@ -74,7 +75,7 @@ describe.each(DEN_IDS)("the %s map", (den) => {
 
   it("has a floor for all who walk, and air for all who fly", () => {
     const homes = (id: (typeof DEN_KEEPER_IDS)[number]) =>
-      room.surfaces.filter((s) => refusal(id, s) === null).length;
+      room.surfaces.filter((s) => refusal(id, room, s) === null).length;
     for (const id of DEN_KEEPER_IDS) expect(homes(id), id).toBeGreaterThan(0);
   });
 });
@@ -89,7 +90,7 @@ describe("nobody rests on a line in the picture", () => {
     why: "",
   };
   it("refuses the ram on the wainscot's trim", () => {
-    expect(refusal("grumblecrag", moulding)).toMatch(/too shallow/);
+    expect(refusal("grumblecrag", ROOMS.club, moulding)).toMatch(/too shallow/);
   });
   it("refuses a sleeper across a curtain, whatever holds it up", () => {
     const deep: Surface = {
@@ -105,19 +106,32 @@ describe("nobody rests on a line in the picture", () => {
     for (const den of DEN_IDS)
       for (const s of ROOMS[den].surfaces)
         if (s.kind !== "floor")
-          expect(refusal("tidewyrm", s), `${den} ${s.id}`).not.toBeNull();
+          expect(
+            refusal("tidewyrm", ROOMS[den], s),
+            `${den} ${s.id}`,
+          ).not.toBeNull();
   });
   it("lets the ram up on the hearth stone, not on the roof's low wall", () => {
     expect(
-      refusal("grumblecrag", surface(ROOMS.cabin, "hearth-top")),
+      refusal("grumblecrag", ROOMS.cabin, surface(ROOMS.cabin, "hearth-top")),
     ).toBeNull();
-    expect(refusal("grumblecrag", surface(ROOMS.roof, "cap"))).toMatch(
-      /too high/,
-    );
+    expect(
+      refusal("grumblecrag", ROOMS.roof, surface(ROOMS.roof, "cap")),
+    ).toMatch(/too high/);
+  });
+  it("measures a height from where the thing stands, not from the wall", () => {
+    // 24 units of picture, but its front stands far out from the wall.
+    expect(heightOf(ROOMS.cabin, surface(ROOMS.cabin, "hearth-top"))).toBe(19);
+    expect(heightOf(ROOMS.roof, surface(ROOMS.roof, "cap"))).toBe(57);
+  });
+  it("keeps weight off paper", () => {
+    const paper = surface(ROOMS.dojo, "paper");
+    expect(refusal("prismatail", ROOMS.dojo, paper)).toMatch(/paper/);
+    expect(refusal("gloomshade", ROOMS.dojo, paper)).toBeNull();
   });
   it("finds a full top full", () => {
-    expect(refusal("gloomshade", surface(ROOMS.club, "shelf-top"))).toMatch(
-      /no free place/,
-    );
+    expect(
+      refusal("gloomshade", ROOMS.club, surface(ROOMS.club, "shelf-top")),
+    ).toMatch(/no free place/);
   });
 });

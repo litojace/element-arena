@@ -30,25 +30,45 @@ export const isBand = (o: RoomObject) => o.box[2] - o.box[0] > 1200;
 const across = (o: RoomObject) =>
   !isBand(o) && (o.layer === "hung" || o.layer === "flat");
 
+/**
+ * How high a top is over the floor, in units at the wall. What stands out
+ * from the wall is drawn larger, and lower, than it would be against it.
+ */
+export function heightOf(room: RoomMap, s: Surface) {
+  const o = room.objects.find((o) => o.id === s.on);
+  const foot = Math.max(
+    WALL_FOOT,
+    o?.foot ?? (o?.layer === "floor" ? o.box[3] : WALL_FOOT),
+  );
+  return Math.round(
+    ((foot - s.box[3]) * (WALL_FOOT - room.eye)) / (foot - room.eye),
+  );
+}
+
 /** Why this Keeper can't be on this surface; null when it can. */
-export function refusal(id: RaidBossId, s: Surface): string | null {
+export function refusal(
+  id: RaidBossId,
+  room: RoomMap,
+  s: Surface,
+): string | null {
   const body = BODIES[id];
   if (!body.on.includes(s.kind)) return `not by nature (${s.kind})`;
   const [x0, y0, x1, y1] = s.box;
   if (s.kind === "floor" || s.kind === "top") {
     if (s.depth < body.foot.d)
       return `too shallow: ${s.depth} deep, needs ${body.foot.d}`;
-    const room = widest(s.free ?? [[x0, x1]]);
-    if (room < body.foot.w)
-      return `no free place: ${room} wide, needs ${body.foot.w}`;
+    const gap = widest(s.free ?? [[x0, x1]]);
+    if (gap < body.foot.w)
+      return `no free place: ${gap} wide, needs ${body.foot.w}`;
     if (s.headroom !== undefined && s.headroom < body.h)
       return `too low: ${s.headroom} over it, needs ${body.h}`;
-    if (s.kind === "top" && WALL_FOOT - y0 > body.climbs)
-      return `too high: ${WALL_FOOT - y0} up, gets to ${body.climbs}`;
+    const up = s.kind === "top" ? heightOf(room, s) : 0;
+    if (up > body.climbs) return `too high: ${up} up, gets to ${body.climbs}`;
     return null;
   }
   // Ink takes the shape of what it is in, or lies flat.
   if (id === "gloomshade") return null;
+  if (s.paper) return "too heavy for paper";
   if (x1 - x0 < body.w || y1 - y0 < body.h)
     return `too small: ${x1 - x0} by ${y1 - y0}, needs ${body.w} by ${body.h}`;
   return null;
@@ -66,7 +86,7 @@ export function restRefusal(
   x: number,
   y: number,
 ): string | null {
-  const whole = refusal(id, surface);
+  const whole = refusal(id, room, surface);
   if (whole) return whole;
   const { foot, w, h } = BODIES[id];
   if (

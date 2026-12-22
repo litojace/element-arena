@@ -34,10 +34,10 @@ export const DOJO: RoomMap = {
     },
     {
       id: "posts",
-      name: "Post",
+      name: "Posts, six alike",
       box: [284, 140, 316, 436],
       layer: "flat",
-      not: "32 wide",
+      not: "32 wide, level with the wall",
     },
     {
       id: "alcove",
@@ -56,7 +56,7 @@ export const DOJO: RoomMap = {
       id: "vase",
       name: "Vase of blossom",
       box: [898, 268, 1015, 426],
-      layer: "floor",
+      layer: "set",
       not: "a vase: it would tip",
     },
     {
@@ -168,7 +168,7 @@ export const DOJO: RoomMap = {
       free: [[580, 715]],
       depth: 90,
       known: "judged",
-      why: "A raised wooden floor, 36 up, deeper than the vase's stand is wide (65). Clear at the left; behind the scroll's end nobody may stand. A place of honour.",
+      why: "A raised wooden floor, deeper than the vase's stand is wide (65). Clear at the left; behind the scroll's end nobody may stand. A place of honour.",
     },
     {
       id: "chest-top",
@@ -192,7 +192,7 @@ export const DOJO: RoomMap = {
       depth: 60,
       known: "judged",
       soft: true,
-      why: "The folded suit on the chest: soft, 112 wide, 147 up. A liquid cat's bed.",
+      why: "The folded suit on the chest: soft, 112 wide. A liquid cat's bed.",
       offers: ["soft"],
     },
     {
@@ -227,11 +227,12 @@ export const DOJO: RoomMap = {
     },
     {
       id: "paper",
+      paper: true,
       kind: "wall",
       box: [18, 192, 282, 288],
       depth: 0,
       known: "drawn",
-      why: "Paper doors: ink soaks in as a stain. A snail's weight would tear them, so the maps let it pass only along the posts; to be decided.",
+      why: "Paper doors: ink soaks in as a stain; a snail would tear them.",
     },
     {
       id: "air-left",

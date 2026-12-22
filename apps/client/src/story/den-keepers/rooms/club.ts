@@ -196,10 +196,10 @@ export const CLUB: RoomMap = {
       id: "glass",
       kind: "glass",
       on: "window",
-      box: [302, 144, 446, 238],
+      box: [302, 144, 446, 260],
       depth: 0,
       known: "drawn",
-      why: "The upper panes between the curtains: a snail crawls across, over the thin bar, and looks out.",
+      why: "The panes between the curtains, above the cactus: a snail crawls across, over the thin bar, and looks out.",
     },
     {
       id: "behind-curtain-l",

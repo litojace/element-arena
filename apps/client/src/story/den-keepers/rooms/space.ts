@@ -201,7 +201,7 @@ export const SPACE: RoomMap = {
       free: [[346, 510]],
       depth: 45,
       known: "judged",
-      why: "A flat box as deep as the plant's dome is wide (36) and a little more, free for 160 in the middle, 76 up, by the Earth: a snail or ink. Its lower half slopes and is all buttons.",
+      why: "A flat box as deep as the plant's dome is wide (36) and a little more, free for 160 in the middle, by the Earth: a snail or ink. Its lower half slopes and is all buttons.",
       offers: ["electric", "view"],
     },
     {

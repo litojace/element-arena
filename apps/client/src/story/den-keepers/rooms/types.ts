@@ -19,6 +19,7 @@ export type Layer =
   | "flat" // on the wall: a picture, a trim, a clock
   | "fixed" // built onto the wall and standing out of it: a shelf, a sill
   | "hung" // hanging free in front of the wall: a curtain, a lamp, a flag
+  | "set" // standing on another thing
   | "floor"; // standing on the floor
 
 export interface RoomObject {
@@ -26,6 +27,8 @@ export interface RoomObject {
   name: string;
   box: Box;
   layer: Layer;
+  /** Where what carries it meets the floor, if it stands on something. */
+  foot?: number;
   /** Why nothing rests on it. Without it, a surface below names the object. */
   not?: string;
   /** What a Keeper may come to it for. */
@@ -64,6 +67,8 @@ export interface Surface {
   /** Clear height over it, where something is above (else enough for all). */
   headroom?: number;
   soft?: true;
+  /** Paper: it takes a stain, and tears under any weight. */
+  paper?: true;
   offers?: readonly Offer[];
 }
 

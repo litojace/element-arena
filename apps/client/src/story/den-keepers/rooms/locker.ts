@@ -170,7 +170,7 @@ export const LOCKER: RoomMap = {
       ],
       depth: 90,
       known: "judged",
-      why: "Deep (a locker is as deep as it is wide) and long, but 315 up, close to the top bar: a head there is under the Lobby's tabs on a phone.",
+      why: "Deep (a locker is as deep as it is wide) and long, but high, close to the top bar: a head there is under the Lobby's tabs on a phone.",
     },
     {
       id: "bench-top",

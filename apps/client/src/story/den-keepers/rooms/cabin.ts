@@ -175,7 +175,7 @@ export const CABIN: RoomMap = {
       ],
       depth: 148,
       known: "drawn",
-      why: "The one deep low top drawn whole, 17 up and warm: the best seat in the house, at either side of the fire (in front of it, it would hide the flames).",
+      why: "The one deep low top drawn whole, and warm: the best seat in the house, at either side of the fire (in front of it, it would hide the flames).",
       offers: ["warm"],
     },
     {
@@ -187,7 +187,7 @@ export const CABIN: RoomMap = {
       depth: 55,
       known: "judged",
       headroom: 60,
-      why: "Deep enough for a candle, 270 up, under the wreath, with a garland along its edge: the widest gap is 46.",
+      why: "Deep enough for a candle, high up, under the wreath, with a garland along its edge: the widest gap is 46.",
     },
     {
       id: "sill-top",
@@ -197,7 +197,7 @@ export const CABIN: RoomMap = {
       free: [[1142, 1226]],
       depth: 34,
       known: "judged",
-      why: "As deep as the little tree's pot is wide. No Keeper fits: this is where the tub was put by mistake.",
+      why: "As deep as the little tree's pot is wide. No Keeper fits.",
     },
     {
       id: "table-top",
@@ -262,14 +262,6 @@ export const CABIN: RoomMap = {
       depth: 0,
       known: "drawn",
       why: "Free air under the mittens, warm from the fire.",
-    },
-    {
-      id: "air-right",
-      kind: "air",
-      box: [1355, 206, 1420, 440],
-      depth: 0,
-      known: "drawn",
-      why: "A narrow gap by the window: 65 wide.",
     },
   ],
 };
