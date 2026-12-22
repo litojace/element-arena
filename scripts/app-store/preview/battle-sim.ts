@@ -9,7 +9,7 @@ import { Arena } from "../../../apps/server/src/simulation";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
 import { createSpireArena } from "../../../apps/server/src/spire";
 import { spireZoneOf, spireZoneTop } from "../../../packages/shared/src/spire";
-import { BotBrain } from "../../../apps/server/src/bot";
+import { BotBrain, type BotLevel } from "../../../apps/server/src/bot";
 import { SteadyBrain } from "./steady-brain";
 import {
   RULES,
@@ -31,6 +31,10 @@ export type Battle = {
   fighters: [string, string][];
   /** Health floor as a share of full, by seat (default 0.3). */
   floors?: number[];
+  /** Who plays every seat: the game's bot at this level (default Hard). */
+  level?: BotLevel;
+  /** The ultimate's charge each seat starts with (default none, 0 to 100). */
+  charge?: number[];
 };
 
 export const SEATS = ["me", "p2", "p3", "p4"];
@@ -73,7 +77,9 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
     // The game's bot, steadied for film (steady-brain.ts).
     a.bots.set(
       SEATS[i],
-      new SteadyBrain(new BotBrain(SEATS[i], "hard", seed * 1009 + i)),
+      new SteadyBrain(
+        new BotBrain(SEATS[i], b.level ?? "hard", seed * 1009 + i),
+      ),
     );
   });
   if (b.kind === "raid") a.configure(1);
@@ -99,6 +105,7 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
   // the room's own and may fall).
   const heroes: any[] = a.players.filter((p: any) => SEATS.includes(p.id));
   const full = heroes.map((p) => p.hp);
+  for (const [i, h] of heroes.entries()) h.ult = b.charge?.[i] ?? h.ult;
 
   /** One tick; `ultFor` seats cast their ultimate at the nearest foe. */
   function tick(ultFor: string[] = []): TickDamage {

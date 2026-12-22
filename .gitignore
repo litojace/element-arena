@@ -21,6 +21,8 @@ __pycache__/
 # Instagram posts (scripts/instagram): rendered on demand.
 /instagram/
 /instagram-clips/
+# The App Store launch Reel (scripts/instagram/launch-reel): rendered on demand.
+/launch-reel/
 
 # The PvP promo video (scripts/pvp-video): rendered on demand.
 /pvp-video/
