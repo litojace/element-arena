@@ -25,6 +25,8 @@ import {
 export interface Recap {
   /** What happened and what is open, in the narrator's voice. */
   caption: MessageKey;
+  /** More lines under it, two at most, each once the last is read. */
+  then?: readonly MessageKey[];
   /** One quiet sound under it, if any. */
   cue?: ComicCue;
   /** Which panel of the page, if it has more than one. */
@@ -33,6 +35,8 @@ export interface Recap {
 
 const MS = 3000;
 const CAPTION_AT = 800;
+/** From one line of the narrator's to the next. */
+const LINE_MS = 1800;
 
 /**
  * A figure as its panel left it: its last pose and face, looking its last
@@ -104,6 +108,10 @@ export function previously(
         ...memoryOf(panel),
         caption: recap.caption,
         captionAt: CAPTION_AT,
+        captionThen: recap.then?.map((line, i) => ({
+          line,
+          at: CAPTION_AT + (i + 1) * LINE_MS,
+        })),
         cues: recap.cue && [{ at: CAPTION_AT, cue: recap.cue }],
       },
     ],
