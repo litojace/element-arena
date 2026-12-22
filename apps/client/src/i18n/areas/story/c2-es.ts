@@ -18,7 +18,7 @@ const lines: Lines<typeof storyC2> = {
     "El mismo sello. De Tidelotl. Los manda por todos los pozos que hay.",
   "story.ch2.opening.alone": "Yo me encargo. Por mi cuenta.",
   "story.ch2.opening.related": "¿Ustedes son familia?",
-  "story.ch2.opening.fast": "Rápido es mi velocidad favorita.",
+  "story.ch2.opening.fast": "Rápido es lo mío.",
   "story.ch2.opening.notRelated": "No somos familia.",
   "story.ch2.opening.mightBe": "…Puede que seamos familia.",
   "story.ch2.pearls.landCreature":

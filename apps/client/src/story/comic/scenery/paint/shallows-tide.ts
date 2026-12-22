@@ -112,7 +112,9 @@ function drop(c: Ctx, x: number, y: number, s: number, from: number) {
 /**
  * How much water is in the air at (x, y) of the splash: over 0 is water.
  * A fan thrown from below the frame's foot, torn into streaks that run the
- * way it flies, thicker low down, each streak reaching its own height.
+ * way it flies, thicker low down, each streak reaching its own height. Its
+ * foot is foam on the ground it falls on: round and torn, never a ruled
+ * edge.
  */
 function sprayAt(x: number, y: number) {
   const { w, h } = SPRAY_SIZE;
@@ -125,7 +127,12 @@ function sprayAt(x: number, y: number) {
     (0.42 + 1.05 * fbm(a * 5.5 + 9, 0.5, 192, 2) ** 1.25);
   const streak = fbm(a * 26, out * 3.2, 193, 3) - 0.5;
   const tear = fbm(x / 26, y / 26, 194, 3) - 0.5;
-  return (reach - out) * 1.7 + streak * 0.55 + tear * (0.25 + out * 0.7);
+  const foot = 0.02 + dx * dx * 0.3 + (fbm(x / 20, 3, 196, 3) - 0.35) * 0.12;
+  return (
+    Math.min((reach - out) * 1.7, (dy - foot) * 6 + 0.1) +
+    streak * 0.55 * clamp01(dy * 5) +
+    tear * (0.25 + out * 0.7)
+  );
 }
 
 /** Near: water thrown up from the frame's foot, white where it is thick. */

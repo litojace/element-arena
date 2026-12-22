@@ -13,6 +13,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicBackdrop } from "./backdrops";
+import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
@@ -70,6 +71,9 @@ export interface ThingInHand {
   tucked?: boolean;
 }
 
+/** A backdrop layer someone can stand in (ComicActor.layer). */
+export type SceneryLayer = Extract<LayerName, "mid" | "near">;
+
 export interface ComicActor {
   who: ComicCast;
   /** The rig's own move (rig.ts), held still `at` seconds into it. */
@@ -96,6 +100,14 @@ export interface ComicActor {
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;
+  /**
+   * It belongs to the scenery: it stands in this layer's picture, its spot
+   * in percent of that picture (its first one), so it keeps its place in
+   * the scene (on a street, on a crate) at every panel shape and moves
+   * with it. It keeps its still pose and only breathes: someone far off,
+   * or asleep on their feet.
+   */
+  layer?: SceneryLayer;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**

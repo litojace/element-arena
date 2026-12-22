@@ -41,6 +41,35 @@
 :root[data-ui="poster"] .story-comic .sc-scene.is-left {
   left: -3%;
 }
+/* Whoever stands in the scenery (ComicActor.layer): their box lies over the
+   layer's picture. They keep their still while the panel's rigs play, and
+   breathe, slowly, from the feet; the motion stops with the panel's. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-playing
+  .sc-figures
+  .sc-actor {
+  visibility: visible;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-figures
+  .sc-actor {
+  transform-origin: 50% 100%;
+  animation: sc-scene-doze 1.9s ease-in-out 6 alternate both;
+}
+:root[data-ui="poster"] .story-comic .sc-figures .sc-actor:nth-of-type(2n) {
+  animation-duration: 2.3s;
+}
+@keyframes sc-scene-doze {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.985, 1.03);
+  }
+}
 /* A few birds, small and high, a little left of the middle. */
 :root[data-ui="poster"] .story-comic .sc-scene.is-flock {
   left: 34%;

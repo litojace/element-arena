@@ -38,14 +38,15 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
             spot: { x: 63, bottom: 19, height: 26 },
           },
           {
-            // Two Echoes in the flotsam round the boat.
+            // Two Echoes in the flotsam in the boat, wherever the panel's
+            // shape puts it: their spots are the scene's.
             who: "tidefin",
             pose: "idle",
             facing: "right",
             echo: true,
             noShadow: true,
-            legs: [{ at: 1500, ms: 1500, to: { x: 2 }, gait: "walk" }],
-            spot: { x: 73, bottom: 77, height: 13 },
+            layer: "mid",
+            spot: { x: 63.2, bottom: 77, height: 13 },
           },
           {
             who: "tidefin",
@@ -53,7 +54,8 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
             facing: "left",
             echo: true,
             noShadow: true,
-            spot: { x: 81, bottom: 76, height: 13 },
+            layer: "mid",
+            spot: { x: 67.8, bottom: 76.5, height: 13 },
           },
         ],
         bubbles: [

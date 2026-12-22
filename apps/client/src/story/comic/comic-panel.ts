@@ -154,9 +154,25 @@ function speakerX(panel: ComicPanel, b: ComicBubble) {
   return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
 }
 
-/** A backdrop layer's slot, filled once the panel has its size (comic-stage.ts). */
-const layer = (name: LayerName) =>
-  el("div", `sc-layer is-${name}`, { "--depth": String(LAYER_DEPTH[name]) });
+/**
+ * A backdrop layer's slot, filled once the panel has its size
+ * (comic-stage.ts), with whoever stands in its picture over it.
+ */
+function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
+  const slot = el("div", `sc-layer is-${name}`, {
+    "--depth": String(LAYER_DEPTH[name]),
+  });
+  const people = panel.actors.flatMap((a, i) =>
+    a.layer === name ? actor(a, i, cast, true) : [],
+  );
+  if (people.length) {
+    // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
+    const figures = el("div", "sc-figures");
+    figures.append(...people);
+    slot.append(figures);
+  }
+  return slot;
+}
 
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
@@ -187,16 +203,17 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   }
   const shot = el("div", "sc-shot");
   const layers = layersOf(panel.backdrop);
-  for (const name of layers) if (name !== "near") shot.append(layer(name));
+  for (const name of layers)
+    if (name !== "near") shot.append(layer(name, panel, cast));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
   const props = panel.props ?? [];
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
-  panel.actors.forEach((a, i) =>
-    shot.append(...actor(a, i, cast, ground !== "none")),
-  );
-  if (layers.includes("near")) shot.append(layer("near"));
+  panel.actors.forEach((a, i) => {
+    if (!a.layer) shot.append(...actor(a, i, cast, ground !== "none"));
+  });
+  if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));

@@ -109,8 +109,8 @@ export const NIGHT: ComicPage[] = [
             bottom: 44,
             tilt: -3,
             size: "soft",
+            // This one nearly has it, and stays: the page is never empty.
             at: 3400,
-            drift: true,
           },
         ],
       },
