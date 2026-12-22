@@ -3,6 +3,12 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Titles
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| title | _same_ | 影のあるひとり | _same_ | 그림자 있는 하나 |
+
 ### Opening · Previously, page 1
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |

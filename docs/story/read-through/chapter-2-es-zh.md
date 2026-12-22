@@ -264,7 +264,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Síguele el paso a Tidefin, o se irá por su cuenta. | _(new)_ | 跟上Tidefin，不然它就一个人走了。 |
 | card | _(new)_ | Recoge las perlas de Coral antes que la marea. O que los Ecos. | _(new)_ | 抢在潮水前面收好Coral的珍珠。也要抢在回响前面。 |
-| card | _(new)_ | El barco del capitán Barnacle está en un techo, con dos Ecos. Sácalos de ahí. | _(new)_ | Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。 |
+| card | _(new)_ | El barco del capitán está en un techo, con dos Ecos. Sácalos. | _(new)_ | Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。 |
 | card | _(new)_ | Los Ecos llegan montados en la marea. Todo va más rápido. | _(new)_ | 回响骑着潮水冲过来了。一切都变快了。 |
 | card | _(new)_ | Quien gane baja primero. Glacelle quiere bajar primero. | _(new)_ | 谁赢谁先滑。Glacelle想先滑。 |
 | card | _(new)_ | Mossloth llega tarde a un amistoso. Muy tarde. Échale una mano. | _(new)_ | Mossloth有场切磋，迟到很久很久了。帮它补上吧。 |

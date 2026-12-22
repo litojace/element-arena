@@ -3,6 +3,12 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Titles
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| title | _same_ | The One With the Shadow |
+
 ### Opening · Previously, page 1
 
 | Who | English, today | English, new |

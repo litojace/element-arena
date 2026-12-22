@@ -18,7 +18,7 @@ ko: 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 
 == Opening · Previously, page 2
 = story.ch2.before.last | caption
 en: Last time: a mountain sat down. Then a royal order came up the well.
-vi: Lần trước: một ngọn núi ngồi xuống. Rồi một lệnh hoàng gia trồi lên từ giếng.
+vi: Lần trước: Cragmuff chịu ngồi nghỉ. Rồi một lệnh hoàng gia trồi lên từ giếng.
 es: La vez pasada: una montaña se sentó. Y el pozo trajo una orden de la Corona.
 zh: 上回：一座山坐下了。接着，井里冒出一道王室的命令。
 ja: 前回：山が座った。そして、井戸から王家のおふれが上がってきた。
@@ -120,7 +120,7 @@ ja: Tidelotlと親戚なの？
 ko: Tidelotl이랑 친척이에요?
 = story.ch2.opening.fast | your reply
 en: Fast is my favorite speed.
-vi: Tốc độ mình thích nhất là “nhanh”.
+vi: Mình cũng mê tốc độ lắm.
 es: Mi velocidad favorita es “rápido”.
 zh: 我最喜欢的速度，就是“快”。
 ja: いちばん好きな速さは「速い」だよ。
@@ -178,7 +178,7 @@ ko: 따라와요! 아니면 말고요! 전 괜찮아요!
 == After stage T2 · the pearls are safe
 = +story.ch2.pearls.allOfThem | Coral
 en: Every single one! You're a treasure. You're staying for tea.
-vi: Đủ hết, không thiếu viên nào! Con đúng là báu vật. Ở lại uống trà với cô.
+vi: Đủ hết, không thiếu viên nào! Con giỏi quá. Ở lại uống trà với cô nha.
 es: ¡Están todas! Eres un tesoro. Te quedas a tomar el té.
 zh: 一颗都没少！你真是个宝贝。留下来喝茶，说定了。
 ja: ひとつ残らずあるわ！あなたこそ宝物ね。お茶、飲んでいってちょうだい。
@@ -200,7 +200,7 @@ ja: 巻物なら、ずっと手に持ってるよ。
 ko: 두루마리는 들고 있잖아요.
 = story.ch2.wreck.forNothing | Tidefin
 en: …Then I came back for nothing. Obviously.
-vi: …Vậy thì mình quay lại chẳng vì gì cả. Rõ ràng là vậy.
+vi: …Vậy thì mình quay lại chơi thôi. Chứ có gì đâu.
 es: …Entonces volví por nada. Obviamente.
 zh: ……那我就是没事回来一趟。当然啦。
 ja: …じゃあ、何の用もなく戻ってきた。当然。
@@ -266,7 +266,7 @@ ja: おっと。すべり台、作っちゃった。
 ko: 앗. 미끄럼틀을 만들어 버렸네요.
 = story.ch2.slide.again | Flurry
 en: AGAIN!
-vi: CHƠI NỮA!
+vi: TRƯỢT NỮA ĐI!
 es: ¡OTRA VEZ!
 zh: 再来！
 ja: もう一回！
@@ -317,7 +317,7 @@ ja: Tidelotlはね、意地悪なんじゃないんだよ。
 ko: Tidelotl은 나쁜 애가 아니에요.
 = story.ch2.ice.floods | Glacelle
 en: It floods its beach so nobody can stand on it.
-vi: Bạn ấy cho nước ngập bãi để không ai ở lại được.
+vi: Bạn ấy cho nước ngập bãi, nên chẳng ai ở lại được.
 es: Inunda su playa para que nadie pueda quedarse.
 zh: 它把海滩淹掉，好让谁都没法站在上面。
 ja: 浜を水でいっぱいにして、誰も立てなくするの。
@@ -360,7 +360,7 @@ ja: そのうち、ひとりでに直るよ…。育つものは育つ…
 ko: 저절로 나아질 거예요… 자랄 건 자라니까요…
 = +story.ch2.reeds.collect | Tidefin
 en: Two Echoes in the reeds. I think that tussle came by itself.
-vi: Có hai đứa Echo trong bụi sậy. Chắc trận giao lưu tự tìm tới rồi.
+vi: Echo của Terradon với Wombolder kìa! Trận giao lưu tự tìm tới rồi.
 es: Hay dos Ecos entre los juncos. Creo que el amistoso vino solo.
 zh: 芦苇丛里有两个回响。看来，那场切磋自己找上门了。
 ja: 葦の中にエコーがふたり。手合わせのほうから来たみたいだね。
@@ -368,7 +368,7 @@ ko: 갈대밭에 에코가 둘 있네요. 대련이 제 발로 찾아온 모양�
 == After side stage S1
 = +story.ch2.reeds.tellTerradon | Mossloth
 en: Tell Terradon I came. Eventually.
-vi: Nhắn với Terradon là mình có tới… Cuối cùng cũng tới.
+vi: Nhắn với Terradon là mình có tới nha… Tuy hơi trễ.
 es: Dile a Terradon que sí vine… Al final.
 zh: 告诉Terradon，我来过了……总算是来了。
 ja: Terradonに伝えて…ちゃんと来たって。…やっとだけど。
@@ -405,7 +405,7 @@ ko: …알았어요. 좀 도와줄래요?
 == After stage T5 · thanks
 = story.ch2.marsh.poppedThose | Tidefin
 en: You popped those bubbles. The ones coming at me.
-vi: Bạn chọc vỡ hết mấy bong bóng bay về phía mình rồi.
+vi: Mấy bong bóng bay về phía mình, bạn chọc vỡ hết rồi.
 es: Reventaste esas burbujas. Las que venían hacia mí.
 zh: 那些泡泡是你戳破的。冲我来的那些。
 ja: あの泡、割ってくれたよね。こっちに来てたやつ。
@@ -441,14 +441,14 @@ ko: 싫어요.
 == After stage T5 · half right
 = +story.ch2.marsh.gotOne | Tidefin
 en: Got one.
-vi: Xong một đứa.
+vi: Hạ được một đứa Echo rồi.
 es: Uno menos.
 zh: 搞定一个。
 ja: よし、ひとり。
 ko: 하나 잡았어요.
 = +story.ch2.marsh.nowTwo | Tidefin
 en: …Now there are two.
-vi: …Giờ thành hai đứa.
+vi: …Ủa, sao giờ thành hai đứa?
 es: …Ahora hay dos.
 zh: ……变成两个了。
 ja: …ふたりに増えた。
@@ -550,7 +550,7 @@ ja: では、そなたらではなかったのだな。…王の命令である�
 ko: 그러니 너희가 아니었구나. …왕실의 명이다: 미안하다.
 = +story.ch2.tide.whatIsIt | Glacelle
 en: Then what's making the Hum wobble?
-vi: Vậy cái gì làm Tiếng Ngân rung lên?
+vi: Vậy là Tiếng Ngân làm biển rung. Mà cái gì làm Tiếng Ngân rung?
 es: Entonces, ¿qué hace temblar al Son?
 zh: 那到底是什么让共鸣跑调的？
 ja: じゃあ、ひびきがずれてるのは、何のせい？
@@ -609,7 +609,7 @@ ja: Terradonの字だ。昼寝みたいな字を書くんだよね。
 ko: Terradon 글씨예요. 낮잠 자듯이 쓰거든요.
 = story.ch2.night.bothWays | Glacelle
 en: The wells run both ways. This came all the way from the Vale.
-vi: Giếng thông hai chiều. Cái chai này trôi từ tận Thung Lũng tới đây.
+vi: Mấy cái giếng thông với nhau. Chai này trôi từ tận Thung Lũng tới đây.
 es: Los pozos van en ambos sentidos. Esto vino desde el Valle.
 zh: 井是两头通的。这瓶子是从山谷那边一路漂来的。
 ja: 井戸はどっちにも流れるからね。これ、はるばる谷から来たんだ。
@@ -639,7 +639,7 @@ ko: 정원엔 정원사가 있죠. 간단하네요. 가서 물어봐요.
 == The gardens go dark
 = story.ch2.night.wentDark | caption
 en: Across the water, Inkwell Gardens went dark. One lantern at a time.
-vi: Bên kia mặt nước, Vườn Nghiên Mực tối dần. Từng chiếc đèn một.
+vi: Bên kia mặt nước, Vườn Nghiên Mực tối dần. Đèn tắt từng chiếc một.
 es: Al otro lado del agua, los Jardines del Tintero se apagaron. Farol por farol.
 zh: 水的那一边，墨池花园暗了下去。灯笼一盏接一盏地灭了。
 ja: 水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。
@@ -668,7 +668,7 @@ ja: …来る？
 ko: …같이 갈래요?
 = story.ch2.night.next | caption
 en: Chapter 3 · The One With the Shadow · Coming soon
-vi: Chương 3 · Đứa Có Bóng · Sắp ra mắt
+vi: Chương 3 · Đứa Có Cái Bóng · Sắp ra mắt
 es: Capítulo 3 · El que tiene sombra · Muy pronto
 zh: 第3章 · 有影子的那个 · 敬请期待
 ja: 第3章 · 影のあるひとり · 近日公開
@@ -775,15 +775,15 @@ ja: Tidefinについていこう。でないと、ひとりで行っちゃう。
 ko: Tidefin을 따라잡아요. 안 그러면 혼자 가 버려요.
 = +story.why.c2.t2 | card
 en: Grab Coral's pearls before the tide does. Or the Echoes.
-vi: Gom ngọc cho cô Coral trước khi nước cuốn đi. Và trước tụi Echo.
+vi: Gom ngọc cho cô Coral, trước khi nước hay tụi Echo lấy mất.
 es: Recoge las perlas de Coral antes que la marea. O que los Ecos.
 zh: 抢在潮水前面收好Coral的珍珠。也要抢在回响前面。
 ja: 潮より先に、Coralの真珠を集めよう。エコーよりも先に。
 ko: 밀물보다 먼저 Coral의 진주를 모아요. 에코보다도 먼저요.
 = +story.why.c2.s2 | card
 en: Two Echoes in Captain Barnacle's boat, on a roof. Clear them off.
-vi: Tàu của thuyền trưởng Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.
-es: El barco del capitán Barnacle está en un techo, con dos Ecos. Sácalos de ahí.
+vi: Tàu của Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.
+es: El barco del capitán está en un techo, con dos Ecos. Sácalos.
 zh: Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。
 ja: 屋根の上のBarnacle船長の船に、エコーがふたり。どいてもらおう。
 ko: 지붕 위 Barnacle 선장의 배에 에코가 둘 있어요. 내려오게 해요.
@@ -796,28 +796,28 @@ ja: エコーが潮に乗ってやってくる。何もかもが速くなる。
 ko: 에코들이 밀물을 타고 와요. 모든 게 더 빨라져요.
 = +story.why.c2.t4 | card
 en: The winner slides first. Glacelle wants to slide first.
-vi: Ai thắng thì được trượt trước. Mà Glacelle cũng muốn trượt trước.
+vi: Ai thắng thì được trượt trước. Glacelle cũng muốn trượt trước.
 es: Quien gane baja primero. Glacelle quiere bajar primero.
 zh: 谁赢谁先滑。Glacelle想先滑。
 ja: 勝ったほうが先にすべる。Glacelleも先にすべりたい。
 ko: 이기면 먼저 타요. Glacelle도 먼저 타고 싶대요.
 = +story.why.c2.s1 | card
 en: Mossloth is late for a tussle. Very late. Help it show up.
-vi: Mossloth trễ hẹn một trận giao lưu. Trễ lắm rồi. Giúp bạn ấy có mặt đi.
+vi: Mossloth trễ hẹn lắm rồi. Giúp bạn ấy giao lưu trận này đi.
 es: Mossloth llega tarde a un amistoso. Muy tarde. Échale una mano.
 zh: Mossloth有场切磋，迟到很久很久了。帮它补上吧。
 ja: Mosslothは手合わせに遅刻中。大遅刻。出られるように手伝おう。
 ko: Mossloth가 대련에 늦었어요. 아주 많이요. 나갈 수 있게 도와줘요.
 = +story.why.c2.t5 | card
 en: Tidefin's stuck. Pop the bubbles aimed at it.
-vi: Tidefin bị kẹt rồi. Chọc vỡ mấy bong bóng đang nhắm vào bạn ấy.
+vi: Tidefin bị kẹt rồi. Chọc vỡ bong bóng nhắm vào bạn ấy đi.
 es: Tidefin no puede salir. Revienta las burbujas que le apuntan.
 zh: Tidefin被困住了。戳破冲它去的泡泡。
 ja: Tidefinが動けない。ねらってくる泡を割ってあげよう。
 ko: Tidefin이 갇혔어요. 그쪽으로 날아가는 거품을 터뜨려요.
 = +story.why.c2.t8 | card
 en: The king wants everybody out. Go and ask why.
-vi: Nhà vua muốn mọi người đi hết. Vào hỏi xem vì sao.
+vi: Nhà vua đuổi ai cũng đi. Ở lại hỏi xem có chuyện gì.
 es: El rey quiere que todos se vayan. Ve a preguntarle por qué.
 zh: 国王要大家都走。去问问为什么。
 ja: 王さまはみんなを追い出したい。わけを聞きに行こう。

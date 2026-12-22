@@ -3,6 +3,12 @@
 In reading order. `(new)` is a line the chapter doesn't have today. `same`
 stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
+### Titles
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| title | Đứa Có Bóng | Đứa Có Cái Bóng |
+
 ### Opening · Previously, page 1
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
@@ -160,7 +166,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Đứa Bị Lạc |
 | Duskveil | Chưa ai sợ mình hết. Chưa lần nào. | Chưa ai sợ mình hết. Chưa một lần nào. |
 | Duskveil | Mình muốn làm thứ trong bóng tối. Chứ hổng phải đứa bị lạc. | Mình muốn làm thứ nấp trong bóng tối. Chứ không phải đứa bị lạc. |
-| your reply | Đèn bạn tìm thấy mình trước. | Đèn của bạn tìm thấy mình trước mà. |
+| your reply | Đèn bạn tìm thấy mình trước. | Đèn của bạn tìm ra mình mà. |
 | your reply | Bạn cũng hơi đáng sợ. | Bạn cũng hơi đáng sợ thật mà. |
 | Duskveil | …Ờ ha. | …Ồ. |
 | Duskveil | _same_ | Hơi thôi hả?! |

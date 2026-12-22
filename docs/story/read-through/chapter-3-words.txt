@@ -1,5 +1,13 @@
 # Chapter 3's words, one block a line. words.py turns this into the tables.
 # "== page" starts a page; "= key | who" starts a line ("+" before a key: a new line; a key alone: a line already in the game).
+== Titles
+= story.ch3.title | title
+en: The One With the Shadow
+vi: Đứa Có Cái Bóng
+es: El que tiene sombra
+zh: 有影子的那个
+ja: 影のあるひとり
+ko: 그림자 있는 하나
 == Opening · Previously, page 1
 = +story.ch3.before.hum | caption
 en: Seven Keepers hold the Hum, the song under everything.
@@ -496,7 +504,7 @@ ja: 闇にひそむアレになりたかった。迷子じゃなくて。
 ko: 어둠 속의 그것이 되고 싶었어요. 길 잃은 애 말고요.
 = story.ch3.roof.foundMe | your reply
 en: Your lantern found me first.
-vi: Đèn của bạn tìm thấy mình trước mà.
+vi: Đèn của bạn tìm ra mình mà.
 es: Tu farol me encontró primero.
 zh: 可你的灯笼先找到了我。
 ja: きみの灯りが、先に見つけてくれたんだよ。
