@@ -1,4 +1,4 @@
-What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back or taunted, a gentler camera when hits and skills land, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, lighter work at the Low graphics setting, new music in the Lobby and in matches, clearer buttons in one raid, redrawn entrance and victory effects, and a short pause after a knockout. Accounts, chat and moderation work as in version 1.0, and the app collects the same types of data.
+What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back or taunted, a gentler camera when hits and skills land, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. It also has new music in the Lobby and in matches, new entrance and victory animations, clearer buttons in one raid, and a short pause after a knockout. Accounts, chat and moderation work as in version 1.0, and the app collects the same types of data.
 
 To see the Plaza: in the Lobby, tap PLAZA at the top.
 

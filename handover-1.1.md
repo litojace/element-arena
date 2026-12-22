@@ -35,7 +35,7 @@ Các bước này chỉ lưu nháp, chưa gửi gì cho Apple. Đừng bấm **A
 
 ## B2. Chờ build mới
 
-8. Tải 20 ảnh trong zip **MỚI** ([tải ở đây](https://github.com/litojace/element-arena/raw/89186a3f32e1e4dd98834d039d410c58c6ac4d3a/app-store-screenshots-1.1.zip)), đúng thứ tự 01 đến 10: 10 ảnh `iphone` vào phần iPhone, 10 ảnh `ipad` vào phần iPad. Còn ảnh cũ thì xóa. Đừng dùng zip cũ: ảnh 01 và 06 trong đó đã lỗi thời. Đợi LEAD báo build mới đã chốt rồi mới tải lên.
+8. Tải 20 ảnh trong zip **MỚI** (LEAD gửi link; ảnh 06 cho iPhone đang chụp lại), đúng thứ tự 01 đến 10: 10 ảnh `iphone` vào phần iPhone, 10 ảnh `ipad` vào phần iPad. Còn ảnh cũ thì xóa. Đừng dùng zip cũ: ảnh 01 và 06 trong đó đã lỗi thời. Đợi LEAD báo build mới đã chốt rồi mới tải lên.
 9. **What's New in This Version**: dán `whats-new-1.1-proposed.txt`, sau khi bạn duyệt (bản tiếng Việt của các dòng mới: `whats-new-1.1-additions.md`).
    - Ô **Notes** của App Review Information: xóa chữ cũ, dán `reviewer-notes-1.1-proposed.txt`, sau khi bạn duyệt.
 
