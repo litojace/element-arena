@@ -1550,7 +1550,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Effect sprites are painted now, not when they first appear mid-fight
     // (the first hit, the first skill, the first pillar to crumble).
     kit.fxFor(this);
-    kit.knowFighters(this, this.positions);
     kit.prepareSurfaceTextures(this);
     // The floor picture: showArena has the room's court painted across
     // frames (once per arena, at floorBake's density, court-paint/) and

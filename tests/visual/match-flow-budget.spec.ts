@@ -112,6 +112,36 @@ async function instrument(page: Page) {
   });
 }
 
+/** Decorative glow `crowdWithGlow` adds, in screens (Low's budget is 0.75). */
+const EXTRA_GLOW = 0.6;
+/**
+ * More light over the live fight, every frame, so Low's glow budget has to
+ * hold it down. The fight alone can't be counted on for that: the four kits
+ * that glow most came to 1.38 screens on 10 Nov 2026, 0.63-0.75 after the
+ * skill revolution, and 0.59-0.63 once the ultimates were redrawn (22 Dec).
+ */
+async function crowdWithGlow(page: Page) {
+  await page.evaluate(
+    async ({ root, screens }) => {
+      const { fxFor } = await import(
+        `/@fs${root}/apps/client/src/fx-engine.ts`
+      );
+      const w = window as any,
+        scene = w.__perfGame.scene.getScene("arena"),
+        fx = fxFor(scene);
+      scene.events.on("preupdate", () => {
+        if (!w.__live) return;
+        const { width, height, centerX, centerY } =
+          scene.cameras.main.worldView;
+        // A glow of radius r covers a square of side 2r (fx-engine.ts).
+        const radius = Math.sqrt(screens * width * height) / 2;
+        fx.glow(centerX, centerY, radius, 0xffd65b, 0.1);
+      });
+    },
+    { root: process.cwd(), screens: EXTRA_GLOW },
+  );
+}
+
 for (const quality of ["high", "low"] as const)
   test(`a match in its real order stays light while players fight (${quality})`, async ({
     browser,
@@ -135,14 +165,7 @@ for (const quality of ["high", "low"] as const)
       const look = await lookShown(page);
       expect(look, "the look measured").toBe("poster");
       // A dressed four-player match, in its briefing from the first snapshot.
-      // The four kits with the most glow light (effect-budget.spec.ts: each
-      // one's heaviest cast 0.16-0.41 screens), so the fight is as crowded
-      // as Low's glow budget is for. Voltkit, Cindrake, Tidefin and Lumoth
-      // peaked at 1.38 screens on 10 Nov 2026 but only 0.63-0.75 after the
-      // skill revolution (19 Nov, here and on CI): under the 0.75 budget, so
-      // it never had to engage; Mystowl and Coilemur went the same way when
-      // their ultimates were redrawn (22 Dec: 0.13 and 0.01). Measure again
-      // (EFFECT_BUDGET_MEASURE=1) when these four are redrawn.
+      // Four of the kits with the most glow light (effect-budget.spec.ts).
       await page.evaluate(async (pets) => {
         const w = window as any;
         w.__room("pvp", { mode: "ffa", phase: "briefing" });
@@ -283,6 +306,7 @@ for (const quality of ["high", "low"] as const)
         w.__glow = [];
         w.__live = true;
       });
+      if (quality === "low") await crowdWithGlow(page);
       await page.waitForTimeout(FIGHT_MS);
       await page.evaluate(() => ((window as any).__live = false));
       // `?perf=1` (here, its saved form): the read-out shows real numbers
@@ -375,7 +399,8 @@ for (const quality of ["high", "low"] as const)
       expect(report.density).toBe(quality === "high" ? 2 : 1.25);
       if (quality === "low") {
         // Low's glow budget (0.75 screens) holds crowded fights' glow light
-        // down, shrinking decorative glows smoothly when it must.
+        // down, shrinking decorative glows smoothly when it must. Without it
+        // this fight would come to EXTRA_GLOW more than it has of its own.
         expect(glow.minShrink, "the glow budget engaged").toBeLessThan(1);
         expect(glow.p90).toBeLessThanOrEqual(0.85);
       } else expect(glow.minShrink).toBe(1);
