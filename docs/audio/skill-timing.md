@@ -38,13 +38,7 @@ Recorded: `apps/client/src/skill-audio/kits/voltkit.ts`.
 | Heat Cracks<br>`heat-cracks`       | zone  | 0    | 6 × at 0.2, 0.63, 1, 1.4, 1.8, 2.2              | zone 0–2.53                   | knocked out: goes on; stunned: goes on | cast 0–0.55                 | lasts to 2.53, its sound ends at 0.55; 6 of 6 later strikes have no sound of the skill's own                       |
 | Sunfire Pillar<br>`sunfire-pillar` | steer | 0.17 | 6 × at 0.43, 0.93, 1.43, 1.93, 2.43, 2.93       | wind-up 0–0.17; zone 0.17–3.2 | knocked out: goes on; stunned: goes on | cast 0.17–1.37              | wind-up silent 0–0.17; lasts to 3.2, its sound ends at 1.37; 6 of 6 later strikes have no sound of the skill's own |
 
-| Skill          | Sound idea                                                                                                                                        | Recordings            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Cinder Snap    | Hot snap: a dry crack with a spit of sparks. Three takes.                                                                                         | fire, bangs           |
-| Crest Flare    | Flame: "FWASH" and the motif on the press; a short roar holds with the breath, a puff on each burn, and it sucks shut.                            | rpg, flame            |
-| Magma Leap     | Lava: a springy "hup" and a rush of air for the leap; "SPLORCH", two blorps and a sizzle where it lands.                                          | water, rpg, swishes   |
-| Heat Cracks    | Splitting rock: a crack on the press; a low simmer holds; each strike is another crack with a small blorp; it cools with a tick.                  | breaking, fire, water |
-| Sunfire Pillar | Roaring fire: an inhale while it winds up; "FWOOOM" and the motif; the roar holds while the pillar burns, a thump on each strike; it gutters out. | flame, rpg, rumble    |
+Recorded: `apps/client/src/skill-audio/kits/cindrake.ts`.
 
 ## Tidefin
 
@@ -56,13 +50,7 @@ Recorded: `apps/client/src/skill-audio/kits/voltkit.ts`.
 | Tide Double<br>`tide-double`   | clone      | 0    | –                                                   | decoy 0–3.53; haste 0–2           | knocked out: goes on; stunned: goes on | cast 0–0.37          | lasts to 3.53, its sound ends at 0.37                                                                              |
 | Riptide Wave<br>`riptide-wave` | wave       | 0.37 | 2 × on an enemy in it: 0.8, 2.27                    | wind-up 0–0.37; 2 × zone 0.37–3.6 | knocked out: goes on; stunned: goes on | cast 0.37–1.57       | wind-up silent 0–0.37; lasts to 3.6, its sound ends at 1.57; 2 of 2 later strikes have no sound of the skill's own |
 
-| Skill        | Sound idea                                                                                                                                                   | Recordings     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| Tide Needle  | Water: a quick squirt. Three takes.                                                                                                                          | water          |
-| Gill Siphon  | A straw in a drink: a slurp latches on; a gurgle holds with the link; a bubble pops up the line on each drain, a little higher each time; a wet pop lets go. | water, pops    |
-| River Dash   | Splash: a swoosh of spray as long as the dash; a slap of water if it hits.                                                                                   | water, swishes |
-| Tide Double  | Bubbles: "bloop-bloop" (the motif) as the double pops out; a very soft bubbling holds while it stands; one pop when it bursts.                               | water, pops    |
-| Riptide Wave | A big wave: a swell pulls back while it winds up; the crash and the motif; rushing water holds while the waves roll; a slap on each hit; it drains away.     | water, sfx2    |
+Recorded: `apps/client/src/skill-audio/kits/tidefin.ts`.
 
 ## Auralynx
 
@@ -110,13 +98,13 @@ Recorded: `apps/client/src/skill-audio/kits/voltkit.ts`.
 | Wing Cloak<br>`wing-cloak`       | barrier    | 0    | –                                              | shield 0–3.03               | knocked out: goes on; stunned: goes on | cast 0–0.6               | lasts to 3.03, its sound ends at 0.6                                        |
 | Mind Maze<br>`mind-maze`         | zone       | 0.2  | 1 × at 0.57                                    | wind-up 0–0.2; zone 0.2–0.9 | –                                      | cast 0.2–1.3             | wind-up silent 0–0.2; 1 of 1 later strikes have no sound of the skill's own |
 
-| Skill         | Sound idea                                                                                                                    | Recordings          |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| Mind Dart     | Mind: a soft warble, a small ripple in the air. Three takes.                                                                  | theremin            |
-| Third-Eye Ray | Mind: the eye blinks open with a click, and a held eerie fifth bends away.                                                    | theremin, woodMetal |
-| Hush          | Breath: a push of air, then "shhh" closing down to quiet.                                                                     | creatures, swishes  |
-| Wing Cloak    | Big soft wings: two flaps fold shut; a glassy hum holds with the shield; a tap when it stops a hit; one flap opens it.        | wings, sfx          |
-| Mind Maze     | Hoots and mind: a breath in while it winds up; two hoots and two chords swirling apart; they snap together as the maze shuts. | panFlute, theremin  |
+| Skill         | Sound idea                                                                                                                    | Recordings            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| Mind Dart     | Mind: a soft warble, a small ripple in the air. Three takes.                                                                  | theremin              |
+| Third-Eye Ray | Mind: the eye blinks open with a click, and a held eerie fifth bends away.                                                    | theremin, woodMetal   |
+| Hush          | Breath: a push of air, then "shhh" closing down to quiet.                                                                     | creatures, swishes    |
+| Wing Cloak    | Big soft wings: two flaps fold shut; a glassy hum holds with the shield; a tap when it stops a hit; one flap opens it.        | wings, sfx            |
+| Mind Maze     | Hoots and mind: a breath in while it winds up; two hoots and two chords swirling apart; they snap together as the maze shuts. | ghostBreath, theremin |
 
 ## Terradon
 
@@ -164,13 +152,7 @@ Recorded: `apps/client/src/skill-audio/kits/voltkit.ts`.
 | Live Wire<br>`live-wire`         | tether     | 0.27 | 4 × on an enemy in it: 0.77, 1.27, 1.77, 2.27  | wind-up 0–0.27; haste 0.27–3.8 | knocked out: goes on; stunned: goes on | cast 0.27–0.77              | wind-up silent 0–0.27; lasts to 3.8, its sound ends at 0.77; 4 of 4 later strikes have no sound of the skill's own |
 | Electromagnet<br>`electromagnet` | zone       | 0    | 5 × at 0.2, 0.63, 1, 1.4, 1.8                  | zone 0–2                       | knocked out: goes on; stunned: goes on | cast 0–1.2                  | lasts to 2, its sound ends at 1.2; 5 of 5 later strikes have no sound of the skill's own                           |
 
-| Skill         | Sound idea                                                                                                                                                           | Recordings                     |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Coil Swipe    | Metal and current: a buzzy swipe. Three takes.                                                                                                                       | swishes, buzz                  |
-| Magnet Lash   | Magnet: a coil winds tight; a tail crack; a "zhoop" that falls with the shot.                                                                                        | electricity, swishes           |
-| Static Clamp  | Metal: "clank" as it bites; a charge climbs for as long as it holds; it goes off with a "POK" and a spark.                                                           | woodMetal, electricity, sparks |
-| Live Wire     | A tense wire: a hook of current while it winds up; a zap and the motif; a thin buzz holds while the wire is on; a tick of current on each jolt; the wire twangs off. | buzz, sparks, woodMetal        |
-| Electromagnet | A big magnet: a switch thrown and a deep hum that holds; loose metal rattles on each pull; it powers down.                                                           | electricity, woodMetal, sfx    |
+Recorded: `apps/client/src/skill-audio/kits/coilemur.ts`.
 
 ## Pyranda
 
@@ -194,13 +176,7 @@ Recorded: `apps/client/src/skill-audio/kits/pyranda.ts`.
 | Frost Breath<br>`frost-breath` | cone       | 0    | 5 × on an enemy in it: 0.13, 0.33, 0.53, 0.7, 0.9 | breath 0–1                     | knocked out: ends it; stunned: ends it | cast 0–0.45          | lasts to 1, its sound ends at 0.45; 5 of 5 later strikes have no sound of the skill's own                           |
 | Whiteout<br>`whiteout`         | zone       | 0.37 | 6 × at 0.67, 1.13, 1.57, 2.03, 2.5, 2.93          | wind-up 0–0.37; zone 0.37–3    | knocked out: goes on; stunned: goes on | cast 0.37–1.67       | wind-up silent 0–0.37; lasts to 3, its sound ends at 1.67; 6 of 6 later strikes have no sound of the skill's own    |
 
-| Skill        | Sound idea                                                                                                                                                           | Recordings        |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Rime Shard   | Ice: a crystal "tink". Three takes.                                                                                                                                  | sfx, ice          |
-| Black Ice    | A frozen lake: a creak while it winds up; ice races out with a glassy slide; a faint creaking holds; a tick of frost on each pulse; it cracks up.                    | ice, snow, freeze |
-| Frost Bloom  | Frost: petals crackle open while it grows; it freezes with a crack and "ting-ting".                                                                                  | freeze, ice, sfx  |
-| Frost Breath | Cold breath: an airy blow holds exactly as long as she breathes, a sprinkle of ice on each chill; it stops short if she is stopped.                                  | wind, ice         |
-| Whiteout     | Blizzard: a breath in while it winds up; the first gust and a crack; a soft howl holds with the storm; a gust of ice on each pulse; snow settles, the motif far off. | wind, freeze, ice |
+Recorded: `apps/client/src/skill-audio/kits/glacelle.ts`.
 
 ## Halcyra
 
@@ -332,24 +308,17 @@ OpenGameArt pages whose only licence is CC0 1.0, read on 22 Dec 2026.
 | bells       | <https://opengameart.org/content/bell-dingschimes>                | PWL               |
 | birds       | <https://opengameart.org/content/ambient-bird-sounds>             | isaiah658         |
 | breaking    | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx> | rubberduck        |
-| buzz        | <https://opengameart.org/content/electric-buzz>                   | themightyglider   |
 | creatures   | <https://opengameart.org/content/80-cc0-creature-sfx>             | rubberduck        |
 | earth       | <https://opengameart.org/content/earth-element-magic-spell>       | qubodup           |
-| electricity | <https://opengameart.org/content/electricity-game-sound-pack>     | faxcorp           |
 | fire        | <https://opengameart.org/content/fire-crackling>                  | AntumDeluge       |
 | flame       | <https://opengameart.org/content/catching-fire>                   | themightyglider   |
-| freeze      | <https://opengameart.org/content/freeze-spell-0>                  | artisticdude      |
 | ghostBreath | <https://opengameart.org/content/ghost-breath>                    | qubodup           |
-| ice         | <https://opengameart.org/content/ice-breakingshattering>          | IgnasD            |
-| panFlute    | <https://opengameart.org/content/wip-raw-pan-flute-audio>         | pattingthestar    |
 | pops        | <https://opengameart.org/content/pop-sounds>                      | cogitollc         |
 | rpg         | <https://opengameart.org/content/80-cc0-rpg-sfx>                  | rubberduck        |
 | rumble      | <https://opengameart.org/content/muffled-distant-explosion>       | NenadSimic        |
 | rustles     | <https://opengameart.org/content/20-rustles-dry-leaves>           | qubodup           |
 | sfx         | <https://opengameart.org/content/100-cc0-sfx>                     | rubberduck        |
 | sfx2        | <https://opengameart.org/content/100-cc0-sfx-2>                   | rubberduck        |
-| snow        | <https://opengameart.org/content/4-dry-snow-steps>                | qubodup           |
-| sparks      | <https://opengameart.org/content/electricity-sound-effects-0>     | BMacZero          |
 | swishes     | <https://opengameart.org/content/swishes-sound-pack>              | artisticdude      |
 | theremin    | <https://opengameart.org/content/theremin-sci-fi-sparkles>        | Zane Little Music |
 | water       | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>   | rubberduck        |

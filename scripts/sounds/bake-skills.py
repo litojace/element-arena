@@ -14,7 +14,10 @@ from sound_cut import Cutter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../apps/client/src/sounds/skills")
-CHAMPIONS = ["voltkit", "pyranda", "mossloth"]
+CHAMPIONS = [
+    "voltkit", "pyranda", "mossloth",
+    "cindrake", "tidefin", "coilemur", "glacelle",
+]
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)

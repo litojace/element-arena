@@ -14,24 +14,17 @@ export const RECORDING_PAGES = {
   bells: { page: "bell-dingschimes", author: "PWL" },
   birds: { page: "ambient-bird-sounds", author: "isaiah658" },
   breaking: { page: "75-cc0-breaking-falling-hit-sfx", author: "rubberduck" },
-  buzz: { page: "electric-buzz", author: "themightyglider" },
   creatures: { page: "80-cc0-creature-sfx", author: "rubberduck" },
   earth: { page: "earth-element-magic-spell", author: "qubodup" },
-  electricity: { page: "electricity-game-sound-pack", author: "faxcorp" },
   fire: { page: "fire-crackling", author: "AntumDeluge" },
   flame: { page: "catching-fire", author: "themightyglider" },
-  freeze: { page: "freeze-spell-0", author: "artisticdude" },
   ghostBreath: { page: "ghost-breath", author: "qubodup" },
-  ice: { page: "ice-breakingshattering", author: "IgnasD" },
-  panFlute: { page: "wip-raw-pan-flute-audio", author: "pattingthestar" },
   pops: { page: "pop-sounds", author: "cogitollc" },
   rpg: { page: "80-cc0-rpg-sfx", author: "rubberduck" },
   rumble: { page: "muffled-distant-explosion", author: "NenadSimic" },
   rustles: { page: "20-rustles-dry-leaves", author: "qubodup" },
   sfx: { page: "100-cc0-sfx", author: "rubberduck" },
   sfx2: { page: "100-cc0-sfx-2", author: "rubberduck" },
-  snow: { page: "4-dry-snow-steps", author: "qubodup" },
-  sparks: { page: "electricity-sound-effects-0", author: "BMacZero" },
   swishes: { page: "swishes-sound-pack", author: "artisticdude" },
   theremin: { page: "theremin-sci-fi-sparkles", author: "Zane Little Music" },
   water: { page: "40-cc0-water-splash-slime-sfx", author: "rubberduck" },
@@ -55,59 +48,6 @@ const idea = (text: string, ...from: RecordingPage[]): SoundIdea => ({
 export const SOUND_IDEAS: Partial<
   Record<CharacterId, Readonly<Record<string, SoundIdea>>>
 > = {
-  cindrake: {
-    "cinder-snap": idea(
-      "Hot snap: a dry crack with a spit of sparks. Three takes.",
-      "fire",
-      "bangs",
-    ),
-    "crest-flare": idea(
-      'Flame: "FWASH" and the motif on the press; a short roar holds with the breath, a puff on each burn, and it sucks shut.',
-      "rpg",
-      "flame",
-    ),
-    "magma-leap": idea(
-      'Lava: a springy "hup" and a rush of air for the leap; "SPLORCH", two blorps and a sizzle where it lands.',
-      "water",
-      "rpg",
-      "swishes",
-    ),
-    "heat-cracks": idea(
-      "Splitting rock: a crack on the press; a low simmer holds; each strike is another crack with a small blorp; it cools with a tick.",
-      "breaking",
-      "fire",
-      "water",
-    ),
-    "sunfire-pillar": idea(
-      'Roaring fire: an inhale while it winds up; "FWOOOM" and the motif; the roar holds while the pillar burns, a thump on each strike; it gutters out.',
-      "flame",
-      "rpg",
-      "rumble",
-    ),
-  },
-  tidefin: {
-    "tide-needle": idea("Water: a quick squirt. Three takes.", "water"),
-    "gill-siphon": idea(
-      "A straw in a drink: a slurp latches on; a gurgle holds with the link; a bubble pops up the line on each drain, a little higher each time; a wet pop lets go.",
-      "water",
-      "pops",
-    ),
-    "river-dash": idea(
-      "Splash: a swoosh of spray as long as the dash; a slap of water if it hits.",
-      "water",
-      "swishes",
-    ),
-    "tide-double": idea(
-      'Bubbles: "bloop-bloop" (the motif) as the double pops out; a very soft bubbling holds while it stands; one pop when it bursts.',
-      "water",
-      "pops",
-    ),
-    "riptide-wave": idea(
-      "A big wave: a swell pulls back while it winds up; the crash and the motif; rushing water holds while the waves roll; a slap on each hit; it drains away.",
-      "water",
-      "sfx2",
-    ),
-  },
   auralynx: {
     "prism-jab": idea(
       "Crystal: a knuckle knocks on glass. Three takes.",
@@ -181,7 +121,7 @@ export const SOUND_IDEAS: Partial<
     ),
     "mind-maze": idea(
       "Hoots and mind: a breath in while it winds up; two hoots and two chords swirling apart; they snap together as the maze shuts.",
-      "panFlute",
+      "ghostBreath",
       "theremin",
     ),
   },
@@ -242,62 +182,6 @@ export const SOUND_IDEAS: Partial<
       "ghostBreath",
       "creatures",
       "swishes",
-    ),
-  },
-  coilemur: {
-    "coil-swipe": idea(
-      "Metal and current: a buzzy swipe. Three takes.",
-      "swishes",
-      "buzz",
-    ),
-    "magnet-lash": idea(
-      'Magnet: a coil winds tight; a tail crack; a "zhoop" that falls with the shot.',
-      "electricity",
-      "swishes",
-    ),
-    "static-clamp": idea(
-      'Metal: "clank" as it bites; a charge climbs for as long as it holds; it goes off with a "POK" and a spark.',
-      "woodMetal",
-      "electricity",
-      "sparks",
-    ),
-    "live-wire": idea(
-      "A tense wire: a hook of current while it winds up; a zap and the motif; a thin buzz holds while the wire is on; a tick of current on each jolt; the wire twangs off.",
-      "buzz",
-      "sparks",
-      "woodMetal",
-    ),
-    electromagnet: idea(
-      "A big magnet: a switch thrown and a deep hum that holds; loose metal rattles on each pull; it powers down.",
-      "electricity",
-      "woodMetal",
-      "sfx",
-    ),
-  },
-  glacelle: {
-    "rime-shard": idea('Ice: a crystal "tink". Three takes.', "sfx", "ice"),
-    "black-ice": idea(
-      "A frozen lake: a creak while it winds up; ice races out with a glassy slide; a faint creaking holds; a tick of frost on each pulse; it cracks up.",
-      "ice",
-      "snow",
-      "freeze",
-    ),
-    "frost-bloom": idea(
-      'Frost: petals crackle open while it grows; it freezes with a crack and "ting-ting".',
-      "freeze",
-      "ice",
-      "sfx",
-    ),
-    "frost-breath": idea(
-      "Cold breath: an airy blow holds exactly as long as she breathes, a sprinkle of ice on each chill; it stops short if she is stopped.",
-      "wind",
-      "ice",
-    ),
-    whiteout: idea(
-      "Blizzard: a breath in while it winds up; the first gust and a crack; a soft howl holds with the storm; a gust of ice on each pulse; snow settles, the motif far off.",
-      "wind",
-      "freeze",
-      "ice",
     ),
   },
   halcyra: {

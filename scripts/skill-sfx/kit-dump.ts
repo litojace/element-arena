@@ -7,7 +7,8 @@
  *
  * `skills` in the dump says where each one starts and ends (s), for the
  * captions and cuts (kit-clip.ts). The rival does what each skill needs to be
- * heard whole: steps on the seed once it has grown, shoots into the curtain.
+ * heard whole: stands in reach, steps on the seed once it has grown, shoots
+ * into the curtain, runs until the wire snaps back.
  */
 import { writeFileSync } from "node:fs";
 import {
@@ -21,6 +22,7 @@ import {
   type Fighter,
 } from "../../packages/shared/src/index";
 import { Arena } from "../../apps/server/src/simulation";
+import { gapFor } from "./skill-timing";
 
 const DT = 1 / RULES.tick;
 /** Seconds before a skill is pressed, and after it is over. */
@@ -47,10 +49,12 @@ interface RivalMove {
   walkTo?: { x: number; y: number };
   shoots?: boolean;
 }
-/** What the rival does during a skill, by the skill's own data. */
-function rivalMoves(a: Ability): {
+/** What the two do during a skill, by the skill's own data. */
+function movesFor(a: Ability): {
   stands?: { x: number; y: number };
   moves: RivalMove[];
+  /** Where the caster walks to once it has cast. */
+  casterTo?: { x: number; y: number };
 } {
   if (a.seed)
     return {
@@ -59,7 +63,14 @@ function rivalMoves(a: Ability): {
     };
   if (a.screen)
     return { moves: [0.5, 1.1, 1.7].map((at) => ({ at, shoots: true })) };
-  return { moves: [] };
+  // In reach, and in time out of it: the wire snaps back.
+  const stands = { x: HERE.x + Math.min(300, gapFor(a)), y: HERE.y };
+  if (a.tether?.yank)
+    return { stands, moves: [{ at: 1.6, walkTo: { x: 760, y: HERE.y } }] };
+  // Off its own double, so both are seen.
+  if (a.kind === "clone")
+    return { stands, moves: [], casterTo: { x: HERE.x - 90, y: HERE.y + 90 } };
+  return { stands, moves: [] };
 }
 
 const [champion, out] = process.argv.slice(2) as [CharacterId, string];
@@ -86,6 +97,13 @@ const put = (p: Fighter, at: { x: number; y: number }) => {
   p.x = at.x;
   p.y = at.y;
   p.vx = p.vy = 0;
+};
+/** One tick at a walk, so it is seen stepping there. */
+const stepTo = (p: Fighter, to: { x: number; y: number }) => {
+  const far = Math.hypot(to.x - p.x, to.y - p.y),
+    step = Math.min(1, 9 / (far || 1));
+  p.x += (to.x - p.x) * step;
+  p.y += (to.y - p.y) * step;
 };
 const press = (
   p: Fighter,
@@ -115,12 +133,13 @@ const wait = (s: number) => {
 const underWay = () =>
   arena.zones.length > 0 ||
   arena.projectiles.length > 0 ||
-  !!me.charge ||
+  !!(me.charge || me.channel || me.tether || me.clone) ||
+  rival.statuses.some((s) => s.kind === "clamp") ||
   me.jumpUntil > arena.time;
 
 for (const slot of ["basic", 0, 1, 2, ULT_SLOT] as const) {
   const ability = slot === "basic" ? kit.basic : kit.skills[slot];
-  const { stands = THERE, moves } = rivalMoves(ability);
+  const { stands = THERE, moves, casterTo } = movesFor(ability);
   put(me, HERE);
   put(rival, stands);
   me.statuses = [];
@@ -136,10 +155,8 @@ for (const slot of ["basic", 0, 1, 2, ULT_SLOT] as const) {
     const due =
       left[0] && seconds() - pressed >= left[0].at ? left.shift() : undefined;
     walk = due?.walkTo ?? walk;
-    // At a walk, so it is seen stepping on the seed.
-    if (walk)
-      rival.x +=
-        Math.sign(walk.x - rival.x) * Math.min(9, Math.abs(walk.x - rival.x));
+    if (walk) stepTo(rival, walk);
+    if (casterTo) stepTo(me, casterTo);
     tick(undefined, due?.shoots);
     if (!left.length && !underWay()) break;
   }

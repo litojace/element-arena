@@ -165,11 +165,18 @@ async function until(ready: () => boolean, what: string) {
   throw new Error(`offline-game: ${what} not ready after 10 s`);
 }
 
-/** The snapshot with nobody else's fields or glides in it. */
+/** The snapshot with nothing in it that anybody else's bed holds on to. */
 const yoursAlone = (s: Snapshot): Snapshot => ({
   ...s,
   zones: s.zones.filter((z) => z.owner === "me"),
-  players: s.players.map((p) => (p.id === "me" ? p : { ...p, jumpUntil: 0 })),
+  players: s.players.map((p) => {
+    const statuses = p.statuses.filter(
+      (held) => held.kind !== "clamp" || held.by === "me",
+    );
+    if (p.id === "me") return { ...p, statuses };
+    const nothing = { channel: undefined, tether: undefined, clone: undefined };
+    return { ...p, statuses, jumpUntil: 0, ...nothing };
+  }),
 });
 
 /** The clip that starts here in its champion's sheet. */
