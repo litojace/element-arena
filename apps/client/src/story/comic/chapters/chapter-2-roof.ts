@@ -183,8 +183,9 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
           {
             who: "bosun",
             line: "story.ch2.roof.clear",
-            left: 40,
-            right: 3,
+            // Left of the boat it speaks of, which stays in sight.
+            left: 3,
+            right: 37,
             top: 5,
             at: 900,
           },
@@ -193,7 +194,7 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             line: "story.ch2.roof.ringTheBell",
             left: 3,
             right: 47,
-            top: 24,
+            top: 27,
             at: 3200,
           },
         ],
