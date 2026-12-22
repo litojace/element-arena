@@ -13,7 +13,7 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 
 22 Dec, from the game (branch claude/story-ch1-panels). `11` and `12` are at 3d98dcbd, with LEAD's five fixes; `13`, `14` at f7698bb0:
 
-- `11-clips/`: `chapter-1-vi.mp4` and `chapter-1-en.mp4` are the nine comics in the trail's order with a title card before each; the rest is one file a comic. With their sounds, 844x390, 30 fps, 2x. No music in a clip: a comic's song plays only in the game.
+- `11-clips/`: **not for the owner yet** (LEAD, 22 Dec: the speech bubbles are being redesigned, and the films are made again with the new ones). `chapter-1-vi.mp4` and `chapter-1-en.mp4` are the nine comics in the trail's order with a title card before each; the rest is one file a comic. With their sounds, 844x390, 30 fps, 2x. No music in a clip: a comic's song plays only in the game.
   **Louder than the game:** every clip here has the same +12.9 dB added so it can be heard on a laptop (highest true peak -2.3 dBTP, about -30 LUFS). The game's own levels are the approved ones, unchanged.
 - `12-strips/`: each clip as a strip of frames 0.2 s apart, left to right, top to bottom.
 - `13-opening/`: the opening on main and now: the Vale's four nature fixes, Wombolder's hole, one name tag for two joined bubbles.
