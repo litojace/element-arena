@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, skipTour } from "./helpers";
+import { shopServer } from "./shop-server";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const ME = "11111111-1111-4111-8111-111111111111";
@@ -90,6 +91,79 @@ test("they are there as soon as graphics drop to Low in the Lobby", async ({
       .toEqual(["behind", "fighter", "front"]);
 });
 
+test("what you wear is painted before the loading curtain lifts", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("ea-graphics", "low");
+    // The first frame the Lobby is uncovered: what its fighter wore.
+    const w = window as any;
+    const look = () => {
+      const art = document.querySelector("#lobby-fighter-art > svg");
+      const curtain = document.getElementById("server-startup");
+      if (
+        !art ||
+        document.getElementById("app-boot") ||
+        (curtain && !curtain.classList.contains("is-leaving"))
+      )
+        return requestAnimationFrame(look);
+      const worn = Array.from(art.querySelectorAll("image.still-fx"));
+      w.__uncovered = {
+        pictures: worn.length,
+        painted: worn.filter((i) => i.hasAttribute("href")).length,
+      };
+    };
+    requestAnimationFrame(look);
+  });
+  await shopServer(page, {
+    owned: ["borealis-aura"],
+    loadout: { aura: "borealis-aura" },
+  });
+  await skipTour(page);
+  await openLobby(page);
+  expect(await page.evaluate(() => (window as any).__uncovered)).toEqual({
+    pictures: 2,
+    painted: 2,
+  });
+});
+
+test("swiping through the fighters at Low paints nothing until you stop", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  // Your own Aura, which every fighter you pick wears.
+  await shopServer(page, {
+    owned: ["borealis-aura"],
+    loadout: { aura: "borealis-aura" },
+  });
+  await skipTour(page);
+  await openLobby(page);
+  await expect
+    .poll(() => layers(page, YOU), { timeout: 20_000 })
+    .toEqual(["behind", "fighter", "front"]);
+  await page.evaluate(() => {
+    const made = ((window as any).__made = [] as number[]);
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      made.push(performance.now());
+      return toBlob.apply(this, args);
+    };
+  });
+  const lastSwipe = await page.evaluate(async () => {
+    for (let i = 0; i < 6; i++) {
+      document.querySelector<HTMLElement>('[data-lobby-step="1"]')!.click();
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return performance.now() - 200;
+  });
+  await page.waitForTimeout(2500);
+  const made: number[] = await page.evaluate(() => (window as any).__made);
+  for (const at of made) expect(at).toBeGreaterThan(lastSwipe + 300);
+  // Only the fighter you stopped on: a picture behind it, one in front.
+  expect(made.length).toBeGreaterThan(0);
+  expect(made.length).toBeLessThanOrEqual(2);
+});
+
 test("no skin's effects or Aura are cut by the picture's edge", async ({
   page,
 }) => {
@@ -103,10 +177,7 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
   const found = await page.evaluate(async (root) => {
     const from = (path: string) => import(`/@fs${root}/${path}`);
     const paint = await from("apps/client/src/art/still-cosmetics-paint.ts");
-    const { STAGE_PICTURE_ROOM: room } = await from(
-      "apps/client/src/art/stage-picture.ts",
-    );
-    const { RIG_FRAME } = await from("apps/client/src/fighter-selection.ts");
+    const { x, y, w, h } = paint.STILL_BOX;
     const { SKIN_ART, isMythicArt } = await from(
       "apps/client/src/skins/skin-art.ts",
     );
@@ -140,9 +211,8 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
         })),
       ),
     ].filter((w) => w.champion);
-    const [x, y, w, h] = RIG_FRAME.split(" ").map(Number);
-    // Painted with twice the room, one pixel per art unit, and measured.
-    const M = 2 * room;
+    // Painted with room all round, one pixel per art unit, and measured.
+    const M = 60;
     const side = () => {
       const canvas = document.createElement("canvas");
       canvas.width = w + 2 * M;
@@ -160,7 +230,7 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
         c.clearRect(0, 0, w + 2 * M, h + 2 * M);
         c.setTransform(1, 0, 0, 1, M - x, M - y);
       }
-      paint.paintStillCosmetics(both[0], both[1], wearer);
+      for (const _ of paint.paintStillCosmetics(both[0], both[1], wearer));
       let past = -Infinity;
       for (const c of both) {
         const d = c.getImageData(0, 0, w + 2 * M, h + 2 * M).data;
@@ -178,10 +248,10 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
         worst = JSON.stringify(wearer);
       }
     }
-    return { room, reach, worst, drawn, all: wearers.length, blankAuras };
+    return { reach, worst, drawn, all: wearers.length, blankAuras };
   }, ROOT);
   console.log(JSON.stringify(found));
   expect(found.blankAuras).toEqual([]);
   expect(found.drawn).toBeGreaterThan(found.all / 2);
-  expect(found.reach, found.worst).toBeLessThan(found.room);
+  expect(found.reach, found.worst).toBeLessThan(0);
 });

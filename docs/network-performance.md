@@ -2232,19 +2232,30 @@ wears them (`art/still-cosmetics.ts`):
 - They become two pictures in the fighter's own `<svg>` box, on its ground
   point, so every stage places them right with no CSS of its own. The stage
   picture (`art/stage-picture.ts`) stays between them.
-- One pair per look (champion, skin, stage, Aura, frame), kept for the
-  visit. A side with nothing on it makes no picture.
+- One pair per look (champion, skin, stage, Aura), kept for the visit and
+  shared by every screen (`STILL_BOX`). A side with nothing on it makes no
+  picture.
+- What the first screen shows is painted behind the loading curtain
+  (`stillCosmeticsReady` in `startup-curtain.ts`, within its usual cap).
+- Any other look waits until the player has stopped on it
+  (`art/quiet-queue.ts`: 350 ms after the last pick, then one step at a time
+  while the browser is idle), then fades in. A fighter swiped past is never
+  painted, and a swipe during the painting puts the rest off.
 - Going to Low with the Lobby open draws its stills again with them; a rig
   that comes back hides them (`style.css`, `image.still-fx`).
 
-Cost: nothing per frame. Once per new look, in three tasks after the tap:
-9 to 19 ms in the cloud container, 62 to 133 ms with its CPU slowed 6 times
-(Goldmend III with the Northern-lights aura, the dearest of three looks
-measured). Not measured on a real phone.
+Cost: nothing per frame. Once per new look, four steps, with the CPU slowed
+6 times: usually 4 to 19 ms each, 44 ms at worst (the first Goldmend III
+painted; three looks, five times each). They used to be up to 133 ms
+together, right after the tap. Ten swipes through the Lobby's fighters at
+that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
+main, which paints none, and no task over 50 ms after stopping
+(`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
 
 `tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
-them at Low, also when graphics drop while the Lobby is open, and that no
-skin's effects or Aura reach the picture's edge. Pictures of every screen at
+them at Low, also when graphics drop while the Lobby is open, that yours are
+there when the curtain lifts, that a swipe paints nothing until it stops, and
+that no skin's effects or Aura reach the picture's edge. Pictures of every screen at
 every level: `scripts/cosmetic-levels/`.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)

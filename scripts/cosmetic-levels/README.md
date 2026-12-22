@@ -14,6 +14,8 @@ OUT=/tmp/shots npx playwright test --config scripts/cosmetic-levels/playwright.c
 - `menus.spec.ts`: the Lobby, Fighters, the Wardrobe, the pick room.
 - `fight.spec.ts`: an entrance, a fight and a victory at chosen moments, and
   the Plaza, on a clock that is stepped.
+- `swipe-cost.spec.ts`: what swiping through the Lobby's fighters costs at
+  Low with the CPU slowed 6 times (prints the long tasks; no pictures).
 - `player.ts`: who wears what.
 
 Choose with `SCREENS=lobby,pick`, `LEVELS=low,reduced`, `CHAMPION`, `SKIN`,

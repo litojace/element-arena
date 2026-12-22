@@ -51,22 +51,34 @@ const RUN_UP_S = 0.8,
 /** Graphics that draw nothing: the steps before the moment held. */
 const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
 
+/**
+ * The part of the art the canvases cover: the stages' frame (RIG_FRAME) and
+ * 8 units round it. Nothing worn reaches past the frame at that moment
+ * (every skin, stage and Aura: still-cosmetics.spec.ts), whichever floor the
+ * stage stands the champion on, so every screen shows the same pictures.
+ */
+export const STILL_BOX = { x: -28, y: -48, w: 256, h: 266 } as const;
+
 /** Whether this wearer has anything to draw (else no picture is made). */
 export const hasStillCosmetics = (w: StillWearer) =>
   !!w.aura || !!wornArt(w.champion, w.skin);
 
-/** Draws `wearer`'s cosmetics on `behind` and `front`, whose transforms
- *  already map art units. */
-export function paintStillCosmetics(
+/**
+ * Draws `wearer`'s cosmetics on `behind` and `front`, whose transforms
+ * already map art units, a part at a time: the caller goes on to the next
+ * when it suits (still-cosmetics.ts paints in quiet moments).
+ */
+export function* paintStillCosmetics(
   behind: CanvasRenderingContext2D,
   front: CanvasRenderingContext2D,
   wearer: StillWearer,
-) {
+): Generator<void, void> {
   const layers = {
     under: canvasGraphics(behind) as unknown as G,
     g: canvasGraphics(front) as unknown as G,
   };
   paintAura(behind, front, layers, wearer);
+  yield;
   paintSkin(layers, wearer);
 }
 

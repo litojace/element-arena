@@ -32,8 +32,8 @@ it("puts one picture behind the fighter and one in front, in its box", async () 
   expect(out.indexOf("-behind")).toBeLessThan(out.indexOf(inside));
   expect(out.indexOf(inside)).toBeLessThan(out.indexOf("-front"));
   expect(out.endsWith("/></svg>")).toBe(true);
-  // The frame and the stage picture's room round it.
-  expect(out).toContain('x="-60" y="-76" width="320" height="330"');
+  // The same part of the art on every stage, whichever floor it has.
+  expect(out).toContain('x="-28" y="-48" width="256" height="266"');
   // Not painted yet: no picture, so it is see-through until it fades in.
   expect(out).not.toContain("href");
   vi.useRealTimers();
