@@ -3,7 +3,7 @@ import { bossSkillsOf } from "./boss-skills/switch";
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
 import { drawKeeperPhase } from "./story/keepers/keeper-drawings";
-import { drawLumiwickAttacks } from "./lumiwick-attack-fx";
+import { drawLumiwickAttacks, drawLumiwickKept } from "./lumiwick-attack-fx";
 import { drawTidelotlAttacks } from "./tidelotl-attack-fx";
 import {
   drawAscendantInkFx,
@@ -518,44 +518,13 @@ export function drawBossBattleEffects(
           lowGraphics(),
         ),
       );
-    // Boss skills 2.0 (boss-skills/switch.ts): none of today's are drawn.
-    if (anew) continue;
-    // Grumblecrag has its own attack effects (the vector boss demo's), drawn
-    // every frame: its stones and meteor are in the air before they land.
-    if (r.boss === "grumblecrag") {
-      space(g, (fx, glow) =>
-        drawGrumbleAttacks(fx, glow, state, boss, casts, clock, lowGraphics()),
-      );
-      continue;
-    }
-    // Snoozaku has its own attack effects (the baku demo's): the dream-trunk
-    // over its lane, shooting stars, the snore's waves, drawn every frame.
-    if (r.boss === "somnara") {
-      // Ascendant Snoozaku: the Dream Tide's mist and awake pad.
-      if (r.variant === "ascendant")
-        space(g, (fx, glow) =>
-          drawAscendantSnoozeFx(fx, glow, state, casts, lowGraphics()),
-        );
-      space(g, (fx, glow) =>
-        drawSnoozakuAttacks(
-          fx,
-          glow,
-          state,
-          boss,
-          life.action.casts,
-          clock,
-          lowGraphics(),
-          cloudDeckNightmares(),
-        ),
-      );
-      continue;
-    }
     // Lumiwick has its own attack effects too (the sky-lantern demo's): from
     // the lantern itself and where each attack lands, never the shared rings
     // and spell flipbook.
     if (r.boss === "emberwing") {
       space(g, (fx, glow) =>
-        drawLumiwickAttacks(
+        // Drawn anew, only its light and Ember Rain are still these.
+        (anew ? drawLumiwickKept : drawLumiwickAttacks)(
           g.scene,
           fx,
           glow,
@@ -586,6 +555,38 @@ export function drawBossBattleEffects(
             lowGraphics(),
           );
         });
+      continue;
+    }
+    // Boss skills 2.0 (boss-skills/switch.ts): none of today's are drawn.
+    if (anew) continue;
+    // Grumblecrag has its own attack effects (the vector boss demo's), drawn
+    // every frame: its stones and meteor are in the air before they land.
+    if (r.boss === "grumblecrag") {
+      space(g, (fx, glow) =>
+        drawGrumbleAttacks(fx, glow, state, boss, casts, clock, lowGraphics()),
+      );
+      continue;
+    }
+    // Snoozaku has its own attack effects (the baku demo's): the dream-trunk
+    // over its lane, shooting stars, the snore's waves, drawn every frame.
+    if (r.boss === "somnara") {
+      // Ascendant Snoozaku: the Dream Tide's mist and awake pad.
+      if (r.variant === "ascendant")
+        space(g, (fx, glow) =>
+          drawAscendantSnoozeFx(fx, glow, state, casts, lowGraphics()),
+        );
+      space(g, (fx, glow) =>
+        drawSnoozakuAttacks(
+          fx,
+          glow,
+          state,
+          boss,
+          life.action.casts,
+          clock,
+          lowGraphics(),
+          cloudDeckNightmares(),
+        ),
+      );
       continue;
     }
     // Ascendant Storm Twins: each twin's aura; Mirror Charge's sparks, the

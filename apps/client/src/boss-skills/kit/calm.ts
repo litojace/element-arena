@@ -13,8 +13,8 @@ import type { Stage } from "./stage";
  * `false`: nothing is drawn (what falls or flies would hang in the air).
  */
 export interface Still {
-  /** Of its wind-up: the share of the way to the hit (0 to 1). */
-  warning?: number | false;
+  /** Of its wind-up: the share of the way to the hit (0 to 1). `true`: as it goes. */
+  warning?: number | boolean;
   /** Of what it leaves: its age (s). `true`: it follows the fight as it goes. */
   hit?: number | boolean;
 }
@@ -60,10 +60,10 @@ export const playMoment = (
 export function playWarning(
   stage: Stage,
   w: RaidWarning,
-  held: number | false,
+  held: number | boolean,
   draw: (stage: Stage, w: RaidWarning) => void,
 ) {
-  if (!stage.calm) return draw(stage, w);
+  if (!stage.calm || held === true) return draw(stage, w);
   if (held === false) return;
   const start = w.startedAt ?? w.at - 1.2,
     show =

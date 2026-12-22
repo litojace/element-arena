@@ -1,0 +1,125 @@
+// Flame Ring, its signature: a wreath of standing candle flames that runs
+// out over the terrace, each on its own wick and leaning the way it runs, on
+// a ring of hot wax exactly as wide as what hits. Soot is left where it ran.
+import {
+  EMBERWING as E,
+  type RaidWarning,
+} from "../../../../../packages/shared/src/raid";
+import type { Landing } from "../kit/landings";
+import { clamp, hash, smooth, TAU } from "../kit/motion";
+import type { Stage } from "../kit/stage";
+import type { Gone, Thing } from "../kit/vanished";
+import { drawFlame, FOOT } from "./lantern";
+import { LANTERN } from "./palette";
+
+export const RING_LIFE = 0.5;
+/** How long its flames take to gutter once it has run its way (s). */
+export const GUTTERS = 0.4;
+/** How far apart its flames stand (px). */
+const APART = { high: 46, low: 66 };
+
+export const ringsNow = (stage: Stage): Thing[] =>
+  (stage.state.raid!.flameRings ?? []).map((r) => ({
+    key: `ring-${r.id}`,
+    kind: "ring",
+    x: r.x,
+    y: r.y,
+    radius: r.radius,
+  }));
+
+/** The flames in view, evenly round it; the count never jumps as it grows. */
+export function wreath(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
+  const apart = stage.low ? APART.low : APART.high,
+    // Twice as many each time there is room: the new ones rise between the old.
+    want = Math.max(6, (TAU * r.radius) / apart),
+    level = Math.max(0, Math.log2(want / 6)),
+    whole = Math.floor(level),
+    young = smooth((level - whole) / 0.45),
+    count = 6 * 2 ** whole,
+    flames: { x: number; y: number; a: number; size: number; seed: number }[] =
+      [];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU + 0.2,
+      x = r.x + Math.cos(a) * r.radius,
+      y = r.y + Math.sin(a) * r.radius;
+    if (!stage.sees(x, y, 30, 80)) continue;
+    // The odd ones came last.
+    const size = whole && i % 2 ? young : 1;
+    flames.push({ x, y, a, size, seed: hash((i * 8192) / count) * 97 });
+  }
+  return flames;
+}
+function drawWreath(
+  stage: Stage,
+  r: Pick<Thing, "x" | "y" | "radius">,
+  high: number,
+) {
+  for (const f of wreath(stage, r))
+    drawFlame(stage, f.x, f.y + 6, 0, {
+      size: (0.86 + 0.24 * hash(f.seed)) * f.size * high,
+      lean: Math.cos(f.a) * 0.42,
+      seed: f.seed,
+    });
+}
+/** Before it goes, flames are lit one by one round its foot. */
+export function ringWarning(stage: Stage, w: RaidWarning) {
+  const k = stage.progress(w),
+    n = stage.low ? 8 : 12,
+    r = 60 + k * 25;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU - Math.PI / 2,
+      lit = smooth((k * 1.25 - i / n) / 0.16);
+    drawFlame(stage, w.x + Math.cos(a) * r, w.y + Math.sin(a) * r + 4, 0, {
+      size: 0.62 * lit,
+      // They bow in as it draws breath.
+      lean: -Math.cos(a) * 0.35 * smooth((k - 0.7) / 0.3),
+      seed: i,
+    });
+  }
+}
+/** The first of it: a flash of hot wax under the lantern. */
+export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
+  const show = 1 - smooth(age / 0.4);
+  stage.fx.floorSolid
+    .fillStyle(LANTERN.flame[2], 0.6 * show)
+    .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
+}
+export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
+  const g = stage.fx.floorSolid,
+    R = Math.max(1, r.radius),
+    half = E.ring.width,
+    grown = clamp(R / 90);
+  // Where it has been: soot, thinning out.
+  for (const [behind, wide, alpha] of stage.low
+    ? [[46, 34, 0.26]]
+    : [
+        [38, 26, 0.34],
+        [66, 26, 0.2],
+        [92, 22, 0.1],
+      ])
+    if (R > behind + wide / 2)
+      g.lineStyle(wide, LANTERN.soot, alpha).strokeCircle(r.x, r.y, R - behind);
+  // The wax it stands in: exactly what hits, from edge to edge.
+  stage.fx.essential(() => {
+    const inner = Math.max(0, R - half),
+      mid = (inner + R + half) / 2,
+      wide = R + half - inner;
+    g.lineStyle(wide, LANTERN.melt[0], 0.72).strokeCircle(r.x, r.y, mid);
+    g.lineStyle(wide * 0.62, LANTERN.melt[1], 0.95).strokeCircle(r.x, r.y, mid);
+    g.lineStyle(wide * 0.24, LANTERN.melt[2], 1).strokeCircle(r.x, r.y, mid);
+    for (const edge of [inner, R + half]) {
+      if (!edge) continue;
+      g.lineStyle(4.5, LANTERN.line, 0.7).strokeCircle(r.x, r.y, edge);
+      g.lineStyle(2.4, LANTERN.flame[3], 1).strokeCircle(r.x, r.y, edge);
+    }
+  });
+  drawWreath(stage, { x: r.x, y: r.y, radius: R }, 0.55 + 0.45 * grown);
+}
+/** It has run its way: the wax goes dark and the flames sink onto it. */
+export function drawRingGone(stage: Stage, g: Gone) {
+  const left = 1 - smooth(g.age / GUTTERS);
+  stage.fx.floorSolid
+    .lineStyle(E.ring.width * 2, LANTERN.soot, 0.3 * left)
+    .strokeCircle(g.x, g.y, g.radius);
+  drawWreath(stage, g, left);
+}

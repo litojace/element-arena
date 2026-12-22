@@ -1,0 +1,251 @@
+// Lumiwick's redrawn attacks: the wax and the ring end exactly where they
+// hurt for as long as they hurt, and nothing it stands up hides what is under it.
+import { describe, expect, it } from "vitest";
+import {
+  ASCENDANT_LUMIWICK,
+  EMBERWING as E,
+} from "../../packages/shared/src/raid";
+import {
+  along,
+  drawSnap,
+  pairsOf,
+  wicksWarning,
+} from "../../apps/client/src/boss-skills/lumiwick/wicks";
+import { drawDive } from "../../apps/client/src/boss-skills/lumiwick/dive";
+import { galeWarning } from "../../apps/client/src/boss-skills/lumiwick/gale";
+import {
+  drawRing,
+  wreath,
+} from "../../apps/client/src/boss-skills/lumiwick/ring";
+import { sealWarning } from "../../apps/client/src/boss-skills/lumiwick/seal";
+import {
+  drawBurning,
+  drawSet,
+  waxNow,
+} from "../../apps/client/src/boss-skills/lumiwick/wax";
+import cells from "../../apps/client/src/boss-skills/sheets/lumiwick.json";
+import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import { cast, type Flat, pictured } from "./boss-skills-stage";
+
+const patch = (more: object = {}) => ({
+  id: 4,
+  x: 700,
+  y: 420,
+  radius: 88,
+  until: 30,
+  growAt: 12,
+  ...more,
+});
+const lane = { x: 300, y: 300, tx: 900, ty: 500, until: 13, width: 38 };
+const draw = (
+  raid: object,
+  go: (stage: Stage) => void,
+  more: { low?: boolean; calm?: boolean; me?: { x: number; y: number } } = {},
+) => {
+  const flat: Flat = { circles: [], boxes: [], rings: [] };
+  const { low = false, ...rest } = more;
+  const placed = pictured(low, { boss: "emberwing", flat, raid, ...rest }, go);
+  return { flat, placed };
+};
+const named = (all: readonly PicturePlace[], name: string) =>
+  all.filter((p) => p.frame.startsWith(name));
+/** Half across, as it is drawn (px). */
+const half = (p: PicturePlace) =>
+  ((cells as unknown as Record<string, number[]>)[p.frame][2] / 2) * p.scaleX;
+
+describe("wax that burns", () => {
+  for (const low of [false, true])
+    for (const calm of [false, true])
+      it(`is as wide as it hurts, edge and all (low ${low}, calm ${calm})`, () => {
+        for (const radius of [60, 88, 180]) {
+          const { flat, placed } = draw(
+            { emberPatches: [patch({ radius })] },
+            (s) => drawBurning(s, waxNow(s)),
+            { low, calm },
+          );
+          expect(flat.rings!.map((r) => r.r)).toContain(radius);
+          const [pool] = named(placed, "pool-0");
+          expect(Math.abs(half(pool) - radius)).toBeLessThan(radius * 0.04 + 2);
+          expect(pool.alpha).toBe(1);
+        }
+      });
+  it("draws its new edge the moment it has grown, and runs out to it", () => {
+    const { flat, placed } = draw(
+      { emberPatches: [patch({ growAt: 17 })] },
+      (s) => drawBurning(s, waxNow(s)),
+    );
+    expect(flat.rings!.map((r) => r.r)).toContain(88);
+    expect(half(named(placed, "pool-0")[0])).toBeLessThan(88 - 20);
+  });
+  it("covers a dive's whole lane, round at both ends", () => {
+    const { placed } = draw({ emberTrails: [lane] }, (s) =>
+      drawBurning(
+        s,
+        waxNow(s).map((w) => ({ ...w, ran: 2 })),
+      ),
+    );
+    const ends = named(placed, "pool-0");
+    expect(ends.map((p) => [p.x, p.y])).toEqual([
+      [300, 300],
+      [900, 500],
+    ]);
+    const long = Math.hypot(600, 200),
+      pours = named(placed, "pour-0"),
+      reach = pours.reduce((sum, p) => sum + half(p) * 2, 0);
+    expect(reach).toBeGreaterThanOrEqual(long);
+    expect(reach).toBeLessThan(long * 1.06);
+  });
+  it("is dull at once and gone within a second when its time is up", () => {
+    const at = (age: number) =>
+      draw({}, (s) => {
+        const [w] = waxNow({
+          ...s,
+          state: {
+            ...s.state,
+            raid: { ...s.state.raid, emberPatches: [patch()] },
+          },
+        } as never);
+        drawSet(s, { ...w, age, seed: 1 });
+      }).placed;
+    expect(named(at(0.21), "pool-1")[0].alpha).toBeCloseTo(1);
+    expect(named(at(0.24), "flame")).toHaveLength(0);
+    expect(at(0.9).every((p) => (p.alpha ?? 1) < 0.01)).toBe(true);
+  });
+});
+describe("the Flame Ring", () => {
+  it("draws both of its edges where it hits", () => {
+    for (const low of [false, true]) {
+      const { flat } = draw(
+        {},
+        (s) => drawRing(s, { x: 800, y: 450, radius: 300 }),
+        { low },
+      );
+      const rings = flat.rings!.map((r) => r.r);
+      expect(rings).toContain(300 - E.ring.width);
+      expect(rings).toContain(300 + E.ring.width);
+    }
+  });
+  it("never leaves a gap in its wreath, and none of its flames jump", () => {
+    draw({}, (s) => {
+      let last: ReturnType<typeof wreath> = [];
+      for (let radius = 30; radius < E.ring.maxRadius; radius += 9) {
+        const now = wreath(s, { x: 800, y: 450, radius }),
+          whole = now.filter((f) => f.size === 1);
+        expect((Math.PI * 2 * radius) / whole.length).toBeLessThan(135);
+        for (const f of last)
+          expect(now.some((n) => Math.abs(n.a - f.a) < 1e-9)).toBe(true);
+        last = now;
+      }
+    });
+  });
+});
+describe("what it stands up", () => {
+  it("is seen through where a raider stands behind the snuffer or the candle", () => {
+    const w = {
+      id: 1,
+      x: 500,
+      y: 450,
+      tx: 1100,
+      ty: 450,
+      radius: 58,
+      startedAt: 9,
+      at: 10.5,
+    };
+    const bell = (me?: { x: number; y: number }) =>
+      named(
+        draw({}, (s) => galeWarning(s, w as never), { me }).placed,
+        "snuffer",
+      )[0];
+    expect(bell().alpha).toBeGreaterThan(0.9);
+    expect(bell({ x: 540, y: 420 }).alpha).toBeLessThan(0.4);
+  });
+  it("burns its candle down with the time left, under Reduce motion too", () => {
+    const frame = (time: number) =>
+      named(
+        pictured(false, { boss: "emberwing", calm: true, time }, (s) =>
+          sealWarning(s, {
+            id: 1,
+            x: 700,
+            y: 500,
+            radius: 140,
+            startedAt: 9,
+            at: 12,
+          } as never),
+        ),
+        "candle",
+      )[0].frame;
+    expect([frame(9.4), frame(10.5), frame(11.9)]).toEqual([
+      "candle-1",
+      "candle-2",
+      "candle-4",
+    ]);
+  });
+  it("lands the dart in a crown at the end of its lane", () => {
+    const { placed } = draw({}, (s) =>
+      drawDive(s, {
+        cast: cast("dive-bomb", { x: 300, y: 300, tx: 700, ty: 300 }),
+        age: 0.5,
+        landed: 9.5,
+        kept: {},
+      }),
+    );
+    const [crown] = named(placed, "crown");
+    expect([crown.x, crown.y]).toEqual([700, 300]);
+    expect(named(placed, "dart")).toHaveLength(0);
+  });
+});
+describe("Bound Wicks", () => {
+  const braziers = ASCENDANT_LUMIWICK.braziers.map((b) => ({
+    ...b,
+    litUntil: 0,
+  }));
+  it("ties two with one wick and three in a ring", () => {
+    const [a, b, c] = braziers;
+    expect(pairsOf([a, b])).toEqual([[a, b]]);
+    expect(pairsOf([a, b, c])).toHaveLength(3);
+  });
+  it("runs from ring to ring, and sags between", () => {
+    const [a, b] = [
+      { x: 0, y: 0 },
+      { x: 400, y: 0 },
+    ];
+    expect(along(a, b, 0).x).toBeCloseTo(E.brazierRadius + 4);
+    expect(along(a, b, 0).y).toBeCloseTo(0);
+    expect(along(a, b, 0.5).y).toBeGreaterThan(10);
+  });
+  it("burns in from both ends as the time goes, on Low too", () => {
+    const flames = (time: number) =>
+      named(
+        pictured(true, { boss: "emberwing", raid: { braziers }, time }, (s) =>
+          wicksWarning(s, {
+            id: 1,
+            braziers: [0, 1],
+            startedAt: 6,
+            at: 12,
+          } as never),
+        ),
+        "flame",
+      ).map((p) => p.x);
+    const apart = ([a, b]: number[]) => Math.abs(a - b);
+    expect(flames(7)).toHaveLength(2);
+    expect(apart(flames(10))).toBeLessThan(apart(flames(7)));
+  });
+  it("pops over the whole circle of each bowl", () => {
+    const { flat } = draw({ braziers }, (s) =>
+      drawSnap(s, {
+        cast: cast("bound-wicks", { radius: 110 }),
+        warning: { braziers: [0, 2] } as never,
+        age: 0.02,
+        landed: 9.9,
+        kept: {},
+      }),
+    );
+    for (const i of [0, 2])
+      expect(flat.circles).toContainEqual({
+        x: braziers[i].x,
+        y: braziers[i].y,
+        r: 110,
+      });
+  });
+});

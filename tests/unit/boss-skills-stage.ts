@@ -77,6 +77,7 @@ export function pictured(
       reduced: calm,
       floorSolid: ink,
       ground: ink,
+      g: ink,
       solid: ink,
       stand: () => ink,
       essential: (warn: () => void) => warn(),

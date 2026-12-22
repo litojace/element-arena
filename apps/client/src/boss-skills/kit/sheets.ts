@@ -6,6 +6,8 @@ import cragmuffCells from "../sheets/cragmuff.json";
 import cragmuff from "../sheets/cragmuff.webp";
 import inkpurrCells from "../sheets/inkpurr.json";
 import inkpurr from "../sheets/inkpurr.webp";
+import lumiwickCells from "../sheets/lumiwick.json";
+import lumiwick from "../sheets/lumiwick.webp";
 import prismellCells from "../sheets/prismell.json";
 import prismell from "../sheets/prismell.webp";
 import snoozakuCells from "../sheets/snoozaku.json";
@@ -38,6 +40,7 @@ const SHEETS: Record<RedrawnBoss, readonly Sheet[]> = {
   prismatail: [sheet("prismell", prismell, prismellCells)],
   somnara: [sheet("snoozaku", snoozaku, snoozakuCells)],
   gloomshade: [sheet("inkpurr", inkpurr, inkpurrCells)],
+  emberwing: [sheet("lumiwick", lumiwick, lumiwickCells)],
 };
 /** A picture by its name: the texture it is on, and where. */
 export function pictureOf(boss: RedrawnBoss, name: string) {

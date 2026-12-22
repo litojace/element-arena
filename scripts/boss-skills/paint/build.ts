@@ -1,5 +1,5 @@
 // Sculpts every boss's effect pictures and writes the sheets the game loads:
-//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr|snoozaku|prismell]
+//   npx tsx scripts/boss-skills/paint/build.ts [cragmuff|tidelotl|tidelotl-lagoon|inkpurr|snoozaku|prismell|lumiwick]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,6 +41,16 @@ import { chunk, slab } from "./stone";
 import { column } from "./water";
 import { breakers } from "./breaker";
 import { waves } from "./waves";
+import {
+  bead,
+  candle,
+  crown,
+  flame,
+  pool as waxPool,
+  pour,
+  seal,
+} from "./candle";
+import { dart, lantern, scrap, snuffer, tiers } from "./paperwork";
 
 const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -113,6 +123,20 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [pane, 1.6],
     [blackMoon, 1.5],
     [cage, 1.5],
+  ],
+  lumiwick: [
+    [flame, 1.7],
+    [candle, 1.5],
+    [crown, 1.3],
+    [waxPool, 1.4],
+    [pour, 1.4],
+    [seal, 1.4],
+    [bead, 1.8],
+    [dart, 1.2],
+    [lantern, 1.5],
+    ...tiers.map((t): [Sculpture, number] => [t, 1.2]),
+    [scrap, 1.8],
+    [snuffer, 1.5],
   ],
 };
 const asked = process.argv.slice(2);

@@ -1,3 +1,4 @@
+import { bossSkillsOf } from "./boss-skills/switch";
 import { paintLumiwick } from "./boss-lumiwick-rig";
 import { noteLumiwick } from "./lumiwick-attack-fx";
 import { paintSkyTerrace } from "./raid-emberwing-terrace-rig";
@@ -13,6 +14,7 @@ import type { LayerAt } from "./raid-layers";
 import { drawAscendantLumiwickWarning } from "./ascendant-lumiwick-art";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
+const drawnAnew = () => bossSkillsOf("emberwing");
 function flame(g: G, x: number, y: number, size: number, alpha = 1) {
   g.fillStyle(0xff6a3d, alpha)
     .fillTriangle(
@@ -125,7 +127,7 @@ export function drawEmberwingWarning(g: G, state: Snapshot, w: RaidWarning) {
   }
   if (w.kind === "flame-ring") {
     g.lineStyle(4, 0xffca89, 0.9).strokeCircle(w.x, w.y, 60 + p * 25);
-    flame(g, w.x, w.y - 120, 15);
+    if (!drawnAnew()) flame(g, w.x, w.y - 120, 15);
     return true;
   }
   if (
@@ -141,7 +143,7 @@ export function drawEmberwingWarning(g: G, state: Snapshot, w: RaidWarning) {
       .beginPath()
       .arc(w.x, w.y, w.radius, -Math.PI / 2, -Math.PI / 2 + TAU * p, false)
       .strokePath();
-    if (heat) flame(g, w.x, w.y - 105, 15);
+    if (heat && !drawnAnew()) flame(g, w.x, w.y - 105, 15);
     return true;
   }
   if (w.kind === "snuff-gale" || w.kind === "bound-wicks")

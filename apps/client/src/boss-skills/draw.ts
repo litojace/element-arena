@@ -8,6 +8,7 @@ import type { Fx } from "../fx-engine";
 import { drawCragmuffSkills } from "./cragmuff";
 import { followOf } from "./kit/follow";
 import { drawInkpurrSkills } from "./inkpurr";
+import { drawLumiwickSkills } from "./lumiwick";
 import { Stage } from "./kit/stage";
 import { drawPrismellSkills } from "./prismell";
 import { drawSnoozakuSkills } from "./snoozaku";
@@ -20,10 +21,11 @@ const DRAWN = {
   gloomshade: drawInkpurrSkills,
   somnara: drawSnoozakuSkills,
   prismatail: drawPrismellSkills,
+  emberwing: drawLumiwickSkills,
 };
 
 /** The most pictures one frame of a fight shows at once. */
-const PICTURES = 64;
+const PICTURES = 96;
 /** In a scene's create: what the redrawn attacks draw with, made ahead. */
 export function prepareBossSkills(fx: Fx, id: RaidBossId) {
   if (bossSkillsOf(id)) fx.preparePictures(PICTURES);
