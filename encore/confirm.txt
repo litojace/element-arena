@@ -1,0 +1,7 @@
+final | c3-t1 encore (duel) as human · wins 37/72 (51%) · win time 48 s · stars 51% / 51% / 14%
+EH2 ED1 | c3-t8 encore (keeper) as human · wins 63/72 (88%) · win time 299 s · stars 88% / 67% / 6%
+EH2.4 ED1 | c3-t8 encore (keeper) as human · wins 51/72 (71%) · win time 330 s · stars 71% / 64% / 3%
+final | c3-t4 encore (teams) as human · wins 41/72 (57%) · win time 39 s · stars 57% / 36% / 56% · foes after an ally 5% of the time (ally:player 0.05), damage ally:player 0.59
+final | c3-t2 encore (ffa) as human · wins 46/72 (64%) · win time 98 s · stars 64% / 40% / 63%
+final | c3-t7 encore (elite) as human · wins 34/72 (47%) · win time 33 s · stars 47% / 43% / 47%
+final | c3-t5 encore (teams) as human · wins 39/72 (54%) · win time 64 s · stars 54% / 26% / 33% · foes after an ally 1% of the time (ally:player 0.01), damage ally:player 0.11
