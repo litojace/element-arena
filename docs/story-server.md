@@ -133,6 +133,12 @@ the briefing (`story-floor-card.ts`) has what comes and the three stars. A
 new row needs no words of its own. A climb keeps the Spire's
 (`tests/unit/story-floor-hud.test.ts`, `tests/visual/story-floor.spec.ts`).
 
+A stage's `rules` are said in words on its card on the trail, and in this
+briefing (`stageRuleLines`, `apps/client/src/story/story-rules.ts`): the
+plain line `story.rule.<rule>`, or the chapter's own where it has
+`story.rule.<rule>.c<n>` in its six files. A match's length (`quick`), a
+calm court and an escort say nothing there.
+
 `tests/integration/story-start-places.test.ts` opens every stage of the
 catalog and fails when a fighter first stands inside a stone: the player,
 the allies, each wave's Echoes, a captain's helpers. It doesn't look at

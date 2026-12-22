@@ -28,6 +28,17 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "에코 {n}웨이브: 캐릭터의 복제라 스킬도 전부 써요. 모두 돌려보내요.",
   "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
+  "story.rule.turbo": "스킬이 두 배 빨리 돌아와요.",
+  "story.rule.glass": "모든 공격이 50% 더 아파요.",
+  "story.rule.orbs": "오브가 두 배 자주 나와요.",
+  "story.rule.crown": "가운데 원을 혼자 지키면 라운드 승리.",
+  "story.rule.random": "깜짝! 라운드마다 랜덤 캐릭터.",
+  "story.rule.speed": "모두가 훨씬 빨리 달려요.",
+  "story.rule.giants": "모두 거대해 보여요. 공격 범위는 그대로예요.",
+  "story.rule.rush": "보석을 주워 집으로 가져와요.",
+  "story.rule.crown-chase": "움직이는 원을 혼자 지키면 라운드 승리.",
+  "story.rule.meteor-mayhem": "별이 떨어져요. 표시된 원을 피해요!",
+  "story.rule.ultimate-overload": "궁극기가 네 배 빨리 차요.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",
   "story.stage.main": "스테이지 {n}",

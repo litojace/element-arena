@@ -28,6 +28,17 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "{n} 波回响：英雄的复制体，技能一个不少。把它们全送走。",
   "story.rule.noUltimate": "本关不能用大招。",
+  "story.rule.turbo": "技能恢复速度翻倍。",
+  "story.rule.glass": "每一击伤害都多 50%。",
+  "story.rule.orbs": "能量球出现得多一倍。",
+  "story.rule.crown": "独占场中央的圆圈就能赢下这一回合。",
+  "story.rule.random": "惊喜！每回合随机换英雄。",
+  "story.rule.speed": "所有人都跑得飞快。",
+  "story.rule.giants": "所有人都变得超大，攻击范围不变。",
+  "story.rule.rush": "捡起宝石，带回家。",
+  "story.rule.crown-chase": "独占移动的圆圈就能赢下这一回合。",
+  "story.rule.meteor-mayhem": "星星在往下掉，躲开标出来的圆圈！",
+  "story.rule.ultimate-overload": "大招充能快四倍。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
   "story.stage.main": "第{n}关",

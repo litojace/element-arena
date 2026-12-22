@@ -28,6 +28,21 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "{n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
   "story.rule.noUltimate": "Aquí no hay definitivas.",
+  "story.rule.turbo": "Las habilidades vuelven el doble de rápido.",
+  "story.rule.glass": "Cada golpe duele un 50% más.",
+  "story.rule.orbs": "Caen el doble de orbes.",
+  "story.rule.crown":
+    "Quédate a solas en el círculo central para ganar la ronda.",
+  "story.rule.random": "¡Sorpresa! Un luchador al azar cada ronda.",
+  "story.rule.speed": "Todo el mundo corre mucho más.",
+  "story.rule.giants": "Todos se ven enormes. Los golpes no cambian.",
+  "story.rule.rush": "Recoge gemas y llévalas a casa.",
+  "story.rule.crown-chase":
+    "Quédate a solas en el círculo móvil para ganar la ronda.",
+  "story.rule.meteor-mayhem":
+    "Llueven estrellas. ¡Esquiva los círculos marcados!",
+  "story.rule.ultimate-overload":
+    "Las definitivas cargan cuatro veces más rápido.",
 
   "story.result.kicker": "Historia · Capítulo {chapter} · {stage}",
   "story.stage.main": "Fase {n}",

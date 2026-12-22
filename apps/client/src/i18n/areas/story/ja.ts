@@ -28,6 +28,17 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.rule.noUltimate": "ここでは必殺技なし。",
+  "story.rule.turbo": "スキルの回復が2倍速い。",
+  "story.rule.glass": "どの攻撃も50%痛い。",
+  "story.rule.orbs": "オーブが2倍出る。",
+  "story.rule.crown": "真ん中の円を独り占めするとラウンド勝利。",
+  "story.rule.random": "サプライズ！毎ラウンド、ランダムなキャラ。",
+  "story.rule.speed": "みんな足がすごく速い。",
+  "story.rule.giants": "みんな巨大に見える。当たり判定はそのまま。",
+  "story.rule.rush": "ジェムを拾って持ち帰ろう。",
+  "story.rule.crown-chase": "動く円を独り占めするとラウンド勝利。",
+  "story.rule.meteor-mayhem": "星が降ってくる。印の円をよけて！",
+  "story.rule.ultimate-overload": "必殺技が4倍速くたまる。",
 
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
   "story.stage.main": "ステージ{n}",

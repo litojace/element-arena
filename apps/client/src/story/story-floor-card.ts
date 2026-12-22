@@ -14,6 +14,7 @@ import { actions, esc } from "../ui/components";
 import { stageKicker } from "./stage-label";
 import { storyCaptainName, storyFloor, type StoryFloor } from "./story-floor";
 import { goalText } from "./story-goal-words";
+import { stageRuleLines } from "./story-rules";
 
 /** What comes: the captain and its borrowed move, or how many waves. */
 function lead(floor: StoryFloor, name: string | undefined) {
@@ -61,10 +62,13 @@ export function storyFloorCard(
         `<li>${menuIcon("star")}<span>${esc(goalText(goal, floor.stage))}</span></li>`,
     )
     .join("");
+  const said = [lead(floor, name), ...stageRuleLines(floor.stage)]
+    .map((line) => `<p class="spire-lead">${esc(line)}</p>`)
+    .join("");
   return {
     kicker,
     title: heading,
-    body: `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${esc(t("story.brief.label"))}"><p class="spire-lead">${esc(lead(floor, name))}</p><span class="ui-kicker">${esc(t("storymap.goals"))}</span><ul class="spire-rules">${goals}</ul></div>`,
+    body: `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${esc(t("story.brief.label"))}">${said}<span class="ui-kicker">${esc(t("storymap.goals"))}</span><ul class="spire-rules">${goals}</ul></div>`,
     actions: actions(
       readyButton(t("spire.brief.ready"), t("spire.brief.ready")),
     ),
