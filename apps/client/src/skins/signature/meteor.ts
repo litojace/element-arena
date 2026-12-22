@@ -3,7 +3,7 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { clamp01, easeOut, hash, life, mix, span } from "../fx-timing";
 import {
-  billow,
+  disc,
   softPool,
   stageAt,
   TAU,
@@ -51,7 +51,7 @@ const onPath = (k: number): Pt => {
   const p = k ** 1.7;
   return {
     x: mix(FAR.x, NEAR.x, p),
-    y: mix(FAR.y, NEAR.y, p) - 16 * Math.sin(p * Math.PI),
+    y: mix(FAR.y, NEAR.y, p) + 5 * Math.sin(p * Math.PI),
   };
 };
 const sizeAt = (k: number) => mix(2, 21, k ** 2);
@@ -88,7 +88,7 @@ function sky(
     g.fillStyle(
       mixColour(NIGHT.low, NIGHT.high, Math.min(1, (1.5 * i) / soft)),
       (plain ? 0.42 : 0.24) * a,
-    ).fillEllipse(mid.x, mid.y, rx * 2 * z * s.u, ry * 2 * z * s.u);
+    ).fillEllipse(mid.x, mid.y, rx * 2 * z * s.u, ry * 2 * z * s.u, 26);
   }
   for (let i = 0; i < steps; i++) {
     const k = i / steps;
@@ -107,7 +107,7 @@ function sky(
         y: SKY.y + Math.sin(turn) * ry * r,
       });
     g.fillStyle(0xffffff, a * open * (0.6 + 0.35 * Math.sin(t * 3 + i * 2)));
-    g.fillCircle(p.x, p.y, mix(0.8, 1.9, hash(i + 45)) * s.u);
+    disc(g, p.x, p.y, mix(0.8, 1.9, hash(i + 45)) * s.u);
   }
 }
 
@@ -132,7 +132,7 @@ function showers(g: G, s: Stage, t: number, a: number) {
       tail.x,
       tail.y,
     );
-    g.fillStyle(0xffffff, shine).fillCircle(head.x, head.y, 1.8 * s.u);
+    disc(g.fillStyle(0xffffff, shine), head.x, head.y, 1.8 * s.u);
   }
 }
 
@@ -140,16 +140,16 @@ function showers(g: G, s: Stage, t: number, a: number) {
  * The puffs under the sky, `x`, `y` in half sizes of it: two rows heaped
  * along its foot, climbing at the shoulders and getting smaller.
  */
-const PUFFS = Array.from({ length: 34 }, (_, i) => {
-  const back = i < 15,
-    k = back ? i / 14 : (i - 15) / 18,
+const PUFFS = Array.from({ length: 29 }, (_, i) => {
+  const back = i < 13,
+    k = back ? i / 12 : (i - 13) / 15,
     turn = mix(0.03, 0.97, k) * Math.PI,
     low = Math.max(0, Math.sin(turn)) ** 0.6,
     out = (back ? 0.96 : 1.13) + 0.07 * (hash(i + 3) - 0.5);
   return {
     x: Math.cos(turn) * out,
     y: Math.min(0.93, Math.sin(turn) * out * 1.08) + (back ? -0.04 : 0.06),
-    r: mix(10, back ? 24 : 21, low) * mix(0.78, 1.18, hash(i + 12)),
+    r: mix(10, back ? 26 : 23, low) * mix(0.78, 1.18, hash(i + 12)),
   };
 });
 /** Long thin clouds higher up: middle, half length, which way they drift. */
@@ -173,12 +173,13 @@ function wisps(g: G, s: Stage, t: number, open: number, a: number) {
         long = w.long * k * mix(0.5, 1, open) * s.u;
       g.fillStyle(colour, 0.85 * a);
       // A drawn-out lens, a shorter one lying on it.
-      g.fillEllipse(c.x, c.y, long * 2, 7 * k * s.u);
+      g.fillEllipse(c.x, c.y, long * 2, 7 * k * s.u, 18);
       g.fillEllipse(
         c.x + w.way * long * 0.22,
         c.y - 2.6 * k * s.u,
         long * 1.05,
         7.5 * k * s.u,
+        16,
       );
     }
 }
@@ -206,52 +207,62 @@ function clouds(
       cool: number,
       hot: number,
       alpha: number,
-      wide = 2.5,
+      corners: number,
     ) => {
       for (const p of placed) {
         // Only the big heaps catch the light: small ones stay soft.
-        if (k < 0.5 && p.r < 17) continue;
+        if (p.r < 34 * (0.84 - k)) continue;
         const c = s.at({ x: p.x - up * 0.35 * p.r, y: p.y - up * p.r }),
           r = p.r * k * s.u;
         g.fillStyle(mixColour(cool, hot, p.warm), alpha * a);
-        g.fillEllipse(c.x, c.y, r * wide, r * 2);
+        g.fillEllipse(c.x, c.y, r * 2.5, r * 2, plain ? corners - 5 : corners);
       }
     };
-  all(1.12, 0, CLOUD.ink, 0x3a1430, 1);
-  all(1, 0, CLOUD.shade, 0xa8402e, 1);
-  if (!plain) all(0.9, 0.12, 0x6a64a8, 0xd8653a, 1);
-  all(0.76, 0.24, CLOUD.base, GLOW, 1);
-  if (!plain) all(0.56, 0.38, 0xb3ade4, 0xffc07a, 1);
-  all(0.34, 0.52, CLOUD.lit, 0xffe9bd, 1);
+  all(1.12, 0, CLOUD.ink, 0x3a1430, 1, 18);
+  all(1, 0, CLOUD.shade, 0xa8402e, 1, 20);
+  all(0.76, 0.24, CLOUD.base, GLOW, 1, 17);
+  if (!plain) all(0.56, 0.38, 0xb3ade4, 0xffc07a, 1, 15);
+  all(0.34, 0.52, CLOUD.lit, 0xffe9bd, 1, 12);
 }
 
-/** The smoke it leaves along its line: it drifts up, spreads and thins. */
+/**
+ * The smoke it leaves along its line, one long ragged streak: it drifts up,
+ * spreads and thins, the far end first.
+ */
 function trail(g: G, s: Stage, t: number, plain: boolean) {
-  const n = plain ? 7 : 15;
-  for (let i = 0; i < n; i++) {
-    const k = mix(0.34, 0.98, i / (n - 1)),
-      born = mix(...FLIGHT, k) + 0.05,
-      age = span(t, born, born + 1.05);
-    if (age <= 0 || age >= 1) continue;
-    const c = onPath(k),
-      r = sizeAt(k) * mix(0.55, 1.15, easeOut(age)),
-      a = Math.min(1, age * 7) * (1 - age),
-      puff = (z: number, up: number) =>
-        billow(r * z * 1.2, r * z * 0.95, i, {
-          n: 22,
-          puffs: 4,
-          rough: 0.08,
-          roll: t,
-        }).map((p) =>
-          s.at({
-            x: c.x + p.x + 5 * age,
-            y: Math.min(-3, c.y - 12 * age - up * r + p.y),
-          }),
-        );
-    g.fillStyle(FIRE.smoke, 0.5 * a).fillPoints(puff(1, 0), true);
-    g.fillStyle(mixColour(0xd06a3a, 0x9a86a8, clamp01(age * 2.2)), 0.55 * a);
-    g.fillPoints(puff(0.7, 0.2), true);
-  }
+  const age = span(t, FLIGHT[1] - 0.12, FLIGHT[1] + 1.1),
+    a = Math.min(1, age * 7) * (1 - age);
+  if (a <= 0) return;
+  const n = plain ? 14 : 26,
+    from = mix(0.36, 0.7, age),
+    /** One edge of it, `side` of the line, at share `z` of its width. */
+    edge = (side: number, z: number) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const j = i / n,
+          k = mix(from, 0.98, j),
+          c = onPath(k),
+          thin = Math.sin(Math.min(1, j * 1.15) * Math.PI * 0.62),
+          roll =
+            1 +
+            0.24 * Math.sin(j * 17 + side * 1.4 + t * 2) +
+            0.14 * Math.sin(j * 39 + side * 2.6 - t * 3),
+          r = sizeAt(k) * mix(0.7, 1.2, easeOut(age)) * thin * roll * z;
+        // Across its line: down and to the right, up and to the left.
+        return s.at({
+          x: c.x + side * r * 0.55 + 6 * age,
+          y: Math.min(-3, c.y + side * r * 0.83 - 14 * age * (0.4 + j)),
+        });
+      });
+  for (const [z, colour, k] of [
+    [1, FIRE.smoke, 0.34],
+    [0.78, FIRE.smoke, 0.3],
+    [0.56, mixColour(0xd06a3a, 0x9a86a8, clamp01(age * 2.2)), 0.4],
+    [0.3, mixColour(0xffa45a, 0xb9a6c4, clamp01(age * 2.2)), 0.4],
+  ] as const)
+    g.fillStyle(colour, k * a).fillPoints(
+      [...edge(-1, z), ...edge(1, z).reverse()],
+      true,
+    );
 }
 
 /** The fire streaming off it: ragged tongues, hottest in the middle. */
@@ -327,8 +338,9 @@ function head(g: G, s: Stage, k: number, t: number, a: number) {
     [-0.02, 0.42, 0.12],
   ]) {
     const p = at({ x, y });
-    g.fillStyle(ROCK.ink, 0.85 * a).fillCircle(p.x, p.y, r * z * s.u);
-    g.fillStyle(FIRE.orange, 0.55 * a).fillCircle(
+    disc(g.fillStyle(ROCK.ink, 0.85 * a), p.x, p.y, r * z * s.u);
+    disc(
+      g.fillStyle(FIRE.orange, 0.55 * a),
       p.x + r * z * 0.2 * s.u,
       p.y + r * z * 0.25 * s.u,
       r * z * 0.55 * s.u,
@@ -344,7 +356,8 @@ function pieces(g: G, s: Stage, t: number, flat: number, plain: boolean) {
     c = s.at(NEAR);
   if (burst > 0)
     for (let i = 1; i <= 12; i++)
-      g.fillStyle(i > 6 ? FIRE.white : FIRE.orange, 0.15 * burst).fillCircle(
+      disc(
+        g.fillStyle(i > 6 ? FIRE.white : FIRE.orange, 0.15 * burst),
         c.x,
         c.y,
         mix(38, 5, i / 12) * mix(0.7, 1.2, span(t, from, from + 0.4)) * s.u,

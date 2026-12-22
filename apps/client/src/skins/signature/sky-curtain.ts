@@ -58,7 +58,7 @@ const away = (u: number) => 1 - (1 - u) ** 1.25;
 const along = (u: number, t: number): Pt => {
   const far = away(u);
   return {
-    x: mix(146, 20, far) * -Math.cos(u * SWINGS * Math.PI) + 16 * far,
+    x: mix(146, 84, far) * -Math.cos(u * SWINGS * Math.PI) + 16 * far,
     y:
       mix(-62, -156, far) +
       (1 - far) *
@@ -89,7 +89,7 @@ function swing(
   plain: boolean,
 ) {
   if (to - from < 0.01 || a <= 0) return;
-  const n = Math.max(3, Math.ceil((to - from) * (plain ? 60 : 104))),
+  const n = Math.max(3, Math.ceil((to - from) * (plain ? 60 : 84))),
     /** The line `h` of the way from its hem (0) to its top (1). */
     line = (h: number) =>
       Array.from({ length: n + 1 }, (_, i) => {
@@ -102,7 +102,7 @@ function swing(
       }),
     hem = line(0),
     upTo = (h: number) => [...hem, ...line(h).reverse()],
-    steps = plain ? 5 : 12;
+    steps = plain ? 5 : 9;
   g.fillStyle(DARK, 0.3 * a).fillPoints(upTo(0.72), true);
   g.fillStyle(DARK, 0.25 * a).fillPoints(upTo(0.42), true);
   for (let i = 0; i < steps; i++) {

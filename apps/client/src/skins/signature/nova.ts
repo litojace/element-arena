@@ -1,7 +1,15 @@
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeIn, easeOut, hash, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
-import { softPool, stageAt, TAU, type G, type Pt, type Stage } from "./shapes";
+import {
+  disc,
+  softPool,
+  stageAt,
+  TAU,
+  type G,
+  type Pt,
+  type Stage,
+} from "./shapes";
 
 /**
  * Nova (the journey's level 65, Mythical): "A star gathers into a point of
@@ -28,18 +36,18 @@ const SHADOW = 0x1b1230;
 const HEART: Pt = { x: 0, y: -67 };
 /**
  * The eight blades, from straight up, clockwise: which way (degrees from up)
- * and how long. The upper slanting ones lean out, so they show on both sides
- * of the name over the fighter; the lower ones end at the floor behind it.
+ * and how long. The upper slanting ones lean out, so they show under the
+ * name over the fighter and past it; the lower ones end at the floor behind it.
  */
 const BLADES = [
   { way: 0, long: 106 },
-  { way: 57, long: 132 },
-  { way: 92, long: 160 },
-  { way: 132, long: 84 },
+  { way: 68, long: 150 },
+  { way: 95, long: 158 },
+  { way: 136, long: 84 },
   { way: 180, long: 62 },
-  { way: 228, long: 84 },
-  { way: 268, long: 160 },
-  { way: 303, long: 132 },
+  { way: 224, long: 84 },
+  { way: 265, long: 158 },
+  { way: 292, long: 150 },
 ];
 
 /** How long the blades are at `t`, as a share: out with a snap, then in. */
@@ -124,7 +132,7 @@ function gather(g: G, s: Stage, t: number, flat: number, plain: boolean) {
       head = points[0];
     g.lineStyle(3.6 * s.u, INK, 0.45 * a).strokePoints(points);
     g.lineStyle(2 * s.u, GOLD, a).strokePoints(points);
-    g.fillStyle(PALE, a).fillCircle(head.x, head.y, 2.6 * s.u);
+    disc(g.fillStyle(PALE, a), head.x, head.y, 2.6 * s.u);
   }
 }
 
@@ -137,11 +145,11 @@ function bead(g: G, s: Stage, t: number) {
   if (r <= 0 || a <= 0) return;
   const p = s.at(HEART);
   g.fillStyle(AMBER, 0.07 * a);
-  for (let k = 1.6; k < 3.8; k += 0.3) g.fillCircle(p.x, p.y, r * k);
-  g.fillStyle(INK, 0.8 * a).fillCircle(p.x, p.y, r * 1.22);
-  g.fillStyle(AMBER, a).fillCircle(p.x, p.y, r * 1.08);
-  g.fillStyle(PALE, a).fillCircle(p.x - r * 0.1, p.y - r * 0.12, r * 0.84);
-  g.fillStyle(WHITE, a).fillCircle(p.x - r * 0.2, p.y - r * 0.24, r * 0.5);
+  for (let k = 1.6; k < 3.8; k += 0.3) disc(g, p.x, p.y, r * k);
+  disc(g.fillStyle(INK, 0.8 * a), p.x, p.y, r * 1.22);
+  disc(g.fillStyle(AMBER, a), p.x, p.y, r * 1.08);
+  disc(g.fillStyle(PALE, a), p.x - r * 0.1, p.y - r * 0.12, r * 0.84);
+  disc(g.fillStyle(WHITE, a), p.x - r * 0.2, p.y - r * 0.24, r * 0.5);
 }
 
 /** Its light on the floor in wedges, and the fighter's shadow toward us. */
@@ -232,7 +240,7 @@ function nova(g: G, s: Stage, t: number, open: number, plain: boolean) {
   const glow = plain ? 4 : 12;
   g.fillStyle(AMBER, (0.5 / glow) * a);
   for (let i = 1; i <= glow; i++)
-    g.fillCircle(heart.x, heart.y, mix(18, 96, i / glow) * open * s.u);
+    disc(g, heart.x, heart.y, mix(18, 96, i / glow) * open * s.u);
   // A second burst behind, turned between the first one's blades.
   for (let i = 0; i < 8; i++)
     for (const [k, tones] of [
@@ -265,8 +273,8 @@ function nova(g: G, s: Stage, t: number, open: number, plain: boolean) {
   star(g, s, open * breath * 1.03, 29.5, 0, { lit: INK, shade: INK }, 0.85 * a);
   star(g, s, open * breath, 27, 0, { lit: GOLD, shade: AMBER }, a);
   star(g, s, open * 0.66, 16, 0, { lit: WHITE, shade: PALE }, a);
-  g.fillStyle(PALE, a).fillCircle(heart.x, heart.y, 17 * open * s.u);
-  g.fillStyle(WHITE, a).fillCircle(heart.x, heart.y, 12 * open * s.u);
+  disc(g.fillStyle(PALE, a), heart.x, heart.y, 17 * open * s.u);
+  disc(g.fillStyle(WHITE, a), heart.x, heart.y, 12 * open * s.u);
 }
 
 export const NOVA: DrawnEntrance = {

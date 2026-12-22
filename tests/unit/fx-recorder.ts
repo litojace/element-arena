@@ -93,3 +93,30 @@ export function recorder() {
     strongest: () => strongest,
   };
 }
+
+/**
+ * Counts the corners of every shape drawn, as Phaser makes them: it cuts
+ * each into triangles again every frame, which is what a drawing costs an
+ * older phone. A circle has 100 corners however small, an ellipse 32 unless
+ * it asks for another number (GraphicsWebGLRenderer.js, Graphics.js, 3.90).
+ */
+export function cornerCounter() {
+  let corners = 0;
+  const g: unknown = new Proxy(
+    {},
+    {
+      get:
+        (_t, name: string) =>
+        (...a: unknown[]) => {
+          if (name.endsWith("Points")) corners += (a[0] as unknown[]).length;
+          else if (name.endsWith("Circle") || name === "arc") corners += 100;
+          else if (name.endsWith("Ellipse")) corners += (a[4] as number) ?? 32;
+          else if (name.endsWith("Triangle")) corners += 3;
+          else if (name.endsWith("Rect") || name === "lineBetween")
+            corners += 4;
+          return g;
+        },
+    },
+  );
+  return { g, corners: () => corners };
+}
