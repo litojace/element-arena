@@ -14,7 +14,8 @@ import { SQ, floorRing, landingOf, type Pt } from "./solids";
  * floor takes it like milk takes a pebble: it goes under and rings run out.
  *
  * Coming down it passes behind everyone on that ground, and once it is there
- * they stand on it, shadows and rings and all: it never hides anyone. The edge of what it hits is in `fx.essential`.
+ * they stand on it, shadows and rings and all: it never hides anyone. The
+ * edge of what it hits is in `fx.essential`.
  */
 const CREAM = 0xfff3cf;
 const ROSE = 0x9a5f8f;
@@ -232,6 +233,8 @@ function milkRing(
 
 /** It lands, sits a beat, and sinks. */
 const SITS = 1150;
+/** With no wind-up (Harvest Moon) it still comes down, this quickly (ms). */
+const DROP = 100;
 export function moonLands(
   scene: Phaser.Scene,
   a: Ability,
@@ -282,8 +285,16 @@ export function moonLands(
       bounce: 0.3,
     });
   }
-  shot(fx.reduced ? 620 : SITS, (k) => {
-    const g = fx.ground,
+  const drop = a.cast > 0 ? 0 : DROP,
+    sits = fx.reduced ? 620 : SITS;
+  shot(drop + sits, (whole) => {
+    const ms = whole * (drop + sits);
+    if (ms < drop) {
+      fx.essential(() => floorRing(fx.floorSolid, at, r, 5, CREAM, 1));
+      return falling(fx, at, r, color, 0.7 + (0.3 * ms) / drop);
+    }
+    const k = (ms - drop) / sits,
+      g = fx.ground,
       sink = smoothstep(0.34, 0.86, k),
       // Pressed in by the blow, and back up a little.
       press = 0.5 + 0.09 * Math.sin(Math.min(1, k / 0.16) * Math.PI),
