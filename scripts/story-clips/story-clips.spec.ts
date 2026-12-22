@@ -39,7 +39,8 @@ const VIEW = {
 };
 
 test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
-  test.setTimeout(600_000);
+  // A filmed frame takes about a second with another film beside it.
+  test.setTimeout(180_000 + LENGTH * FPS * 2_000);
   const context = await browser.newContext({
     viewport: VIEW,
     deviceScaleFactor: 2,
