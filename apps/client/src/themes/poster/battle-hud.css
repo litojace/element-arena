@@ -83,7 +83,7 @@
   text-shadow: var(--bare-word-halo);
 }
 /* A raid's callout, the line under the boss bar that says what to do now:
-   bare cream words in 2 px of ink, so it reads on Prismell's pale marble as
+   bare cream words with an ink rim, so it reads on Prismell's pale marble as
    on a night court. The room at its ends is the ink's: the line cuts its
    overflow. A fighter's plate that passes behind it fades out of its way
    (battle/callout-cover.ts). */
@@ -94,7 +94,8 @@
   .raid-callout {
   padding-inline: 3px;
   color: var(--bare-ink);
-  text-shadow: var(--bare-word-halo);
+  letter-spacing: 0.02em;
+  text-shadow: var(--bare-word-rim);
 }
 :root[data-ui="poster"] .battle-nameplate {
   transition: opacity 0.16s linear;

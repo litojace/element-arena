@@ -136,6 +136,12 @@ for (const view of [
         }, boss);
         await expect(page.locator(CUE)).not.toBeEmpty();
         await page.waitForTimeout(600); // the court and the camera settle
+        expect(
+          await page
+            .locator(CUE)
+            .evaluate((el) => el.scrollWidth <= el.clientWidth),
+          `${boss}: the whole line fits`,
+        ).toBe(true);
         const c = await calloutContrast(page);
         expect(c.strokes, `${boss}: letters found`).toBeGreaterThan(60);
         if (c.middle < AA || c.worst < 3)
