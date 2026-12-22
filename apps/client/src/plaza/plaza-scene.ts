@@ -5969,8 +5969,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.save();
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.globalCompositeOperation = "multiply";
-        // A little lighter than it was, so the night reads as lit, not dark.
-        g.fillStyle = `rgba(${Math.round(255 - 150 * n)},${Math.round(255 - 132 * n)},${Math.round(255 - 62 * n)},1)`;
+        // A little lighter than it was, so the night reads as lit, not dark;
+        // lighter still while notes ring by the fountain (no light map here).
+        const k = n * (1 - 0.6 * notes.light());
+        g.fillStyle = `rgba(${Math.round(255 - 150 * k)},${Math.round(255 - 132 * k)},${Math.round(255 - 62 * k)},1)`;
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }

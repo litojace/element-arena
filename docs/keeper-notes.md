@@ -20,9 +20,9 @@ stage's card and its results show the note with the other prizes
 ## Playing
 
 Within `NOTE_RULES.reach` of the fountain, a player with a note gets the
-Plaza's blue button, **Play notes**. It opens the keys, a small xylophone along
-the bottom (`plaza/notes/notes-bar.ts`); 1 to 8 play them on a keyboard and Esc
-puts them away, as does walking off. A locked key says whose note it is.
+Plaza's blue button, **Play notes**. It opens the keys, a harp of eight water
+glasses along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
+Esc puts them away, as does walking off. A locked key says whose note it is.
 A player without a note sees no button. They still hear and see the others'.
 
 ## The fountain's rules
@@ -49,15 +49,21 @@ them. (Their note still counts at the fountain, which everyone shares.)
 
 ## What you see
 
-A note is one mark everywhere: an eighth note whose head carries its name in
-the player's language (DO, RÊ, ミ), on its Keeper's color. Two notes can share a
-color, so the name tells them apart (`plaza/notes/notes-art.ts`).
+A note is one drawing everywhere (the owner's pick, 22 Dec 2026): an engraver's
+eighth note, a slender leaning head enamelled in its Keeper's color, with a warm
+brown stem and flag in the Plaza's own pen. Its lines are in one place,
+`plaza/notes/note-mark.ts`: the canvas paints them (`note-glyphs.ts`), and
+`noteMarkSvg(color)` gives the same note as markup for the stage's card, its
+results and any other page. Draw it from there, never again by hand.
+
+On the Plaza each note has its name under it in the player's language (Do, Rê,
+ミ), since two notes can share a color.
 
 - **Sounding one:** a ring in the Keeper's color at the player's feet and the
-  note over their head.
-- **Round the rim** (`note-places.ts`): eight marks an equal walk apart. What
-  rings is in color, what is missing an empty mark with its name, so friends
-  see which to add.
+  note over their head, clear of their name. The next one takes its place.
+- **Round the rim** (`note-places.ts`): eight places an equal walk apart. What
+  rings stands there in color; what is missing is the same note cut into the
+  stone, with its name, so friends see which to add.
 - **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
   are, with the note's color as a light in it. One gravity holds for all of it:
   a jet leaps, holds and falls back, its drops arc down and ring the water, and
@@ -67,23 +73,39 @@ color, so the name tells them apart (`plaza/notes/notes-art.ts`).
   jet bursts, and its drops land in the basin.
 
 While notes ring the camera leans toward the fountain (`lean`), so a phone's
-buttons on the right don't cover the missing marks. During an answer it also
-looks up just enough for the jets to clear a phone's tabs, never so far that you
-end up behind the keys (`showLift`), and the time to the next Orb Shower fades
-out until it is over. A live shower's pill stays.
+buttons on the right don't cover the missing marks. While your keys are open it
+also keeps you and the names on the rim clear of them, and during an answer the
+jets clear of a phone's tabs: it looks up or down (`notesLift`) and, where that
+isn't enough (you stand behind the fountain, or the jets leap), steps back just
+as far as it takes, 0.7 of the usual zoom at most (`notesZoom`). It eases both
+ways. The time to the next Orb Shower fades out until the answer is over; a live
+shower's pill stays.
 
 After dark, ringing notes light the ground round the fountain (`light`), so
-rings, marks and jets keep their colors.
+rings, marks and jets keep their colors. Graphics Low has no light map: there
+the flat night over the Plaza lifts a little instead.
 
-Graphics Low drops the glow and the mist, and has fewer drops. With Reduce motion nothing
-leaps: each note's mark lights in its place and fades, and the camera stays.
+Graphics Low drops the glow and the mist, and has fewer drops. With Reduce
+motion nothing leaps: each note's mark lights in its place and fades, and the
+camera neither leans nor follows the answer.
 
-## The keys on a phone
+## The keys
 
-A finger on a key plays it, so it can't also start to walk. The keys leave the
-left thumb its corner, at least 150 px at the bottom left past the safe area:
-two rows of four on a phone up to 900 px wide, one row on a wider screen. The
-stick works there, and anywhere above the keys, while they are open.
+Eight tumblers on a tray of two steps, low to high from the left
+(`plaza/notes/glass-harp.ts`, drawn once as markup; `notes-bar.ts` puts the keys
+over them; `themes/poster/keeper-notes.css` colors them). As in a real glass
+harp, the deeper the water the lower the note. The water is the note's own
+color, its name in ink. Struck, the glass moves and its water ripples and glows
+for as long as the note rings at the fountain. A note not won yet is a dry glass
+with a lock, its color only in the rim, its name in cream; when a friend rings
+it, the rim answers.
+
+Each key is 44 px wide to a finger and 48 tall. A finger on a key plays it, so
+it can't also start to walk. The keys leave the left thumb its corner, at least
+150 px at the bottom left past the safe area, and Dash its room on the right.
+The stick works there, and anywhere above the keys, while they are open. A
+phone's toast moves to the header row meanwhile (`plaza-notes-open`,
+`plaza/plaza.css`): over the keys it would cover your fighter.
 
 ## The sound
 
@@ -100,4 +122,5 @@ show.
 camera),
 `tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real
 server), `tests/visual/keeper-notes.spec.ts` (the keys at each size, the show,
-the light at night, walking beside the keys).
+the light at night, walking beside the keys, you and every mark clear of them
+from all round the fountain).

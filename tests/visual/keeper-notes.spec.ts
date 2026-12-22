@@ -28,7 +28,7 @@ async function opened(
   browser: Browser,
   size: Omit<Size, "lang"> & { lang: Locale },
   held: readonly KeeperNoteId[],
-  reduced = false,
+  { reduced = false, graphics = "high" } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -40,11 +40,12 @@ async function opened(
   const page = await context.newPage();
   await skipTour(page);
   await page.addInitScript(
-    ({ held, lang }) => {
+    ({ held, lang, graphics }) => {
       (window as any).__keeperNotes = held;
       localStorage.setItem("ea-locale", lang);
+      if (graphics === "low") localStorage.setItem("ea-graphics", graphics);
     },
-    { held, lang: size.lang },
+    { held, lang: size.lang, graphics },
   );
   const errors = await openPlaza(page);
   if (size.island) await setInsets(page, ISLAND);
@@ -327,30 +328,35 @@ test("without a note there is no button, and others' notes still ring", async ({
   }
 });
 
-test("at night the notes light the ground round the fountain", async ({
-  browser,
-}, info) => {
-  const { context, page, errors } = await opened(browser, SIZES[2], []);
-  try {
-    await page.evaluate(() => (window as any).__plaza.setTod(0.95));
-    await page.waitForTimeout(1500);
-    const before = await groundLight(page);
-    await friendPlays(page, ["do", "mi", "sol"]);
-    await expect
-      .poll(() => groundLight(page), { message: `it was ${before}` })
-      .toBeGreaterThan(before * 1.15);
-    await snap(page, info, "notes-night-852x393-island-en");
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
+for (const graphics of ["high", "low"])
+  test(`at night the notes light the ground round the fountain (${graphics})`, async ({
+    browser,
+  }, info) => {
+    const { context, page, errors } = await opened(browser, SIZES[2], [], {
+      graphics,
+    });
+    try {
+      await page.evaluate(() => (window as any).__plaza.setTod(0.95));
+      await page.waitForTimeout(1500);
+      const before = await groundLight(page);
+      await friendPlays(page, ["do", "mi", "sol"]);
+      await expect
+        .poll(() => groundLight(page), { message: `it was ${before}` })
+        .toBeGreaterThan(before * 1.15);
+      await snap(page, info, `notes-night-${graphics}-852x393-island-en`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 test("Reduce motion: the show lights the marks, nothing leaps", async ({
   browser,
 }, info) => {
   const size = SIZES[2];
-  const { context, page, errors } = await opened(browser, size, [], true);
+  const { context, page, errors } = await opened(browser, size, [], {
+    reduced: true,
+  });
   try {
     await friendPlays(page, NOTE_IDS);
     await expect

@@ -28,6 +28,8 @@ type G = CanvasRenderingContext2D;
 /** Seconds each lasts. */
 export const LASTS = {
   sounded: 1.3,
+  /** One over a head, once the same player sounds the next. */
+  giving: 0.16,
   /** A ringing note's mark, going out. */
   fading: 4,
 };
@@ -98,14 +100,21 @@ export function drawNoteOver(
   y: number,
   age: number,
   o: NoteLook,
+  replaced = 0,
 ) {
   const k = age / LASTS.sounded;
-  if (k >= 1) return;
+  if (k >= 1 || replaced >= LASTS.giving) return;
   // From clear over the walker's name, and no higher than the status line
   // over a phone's fountain.
   const up = o.reduced ? 6 : 14 * (1 - (1 - k) ** 2),
     sway = o.reduced ? 0 : Math.sin(age * 5) * 5;
-  drawMark(g, id, x + sway, y - 118 - up, fadeInOut(k, 0.1, 0.4));
+  drawMark(
+    g,
+    id,
+    x + sway,
+    y - 118 - up,
+    fadeInOut(k, 0.1, 0.4) * (1 - replaced / LASTS.giving),
+  );
 }
 
 /**

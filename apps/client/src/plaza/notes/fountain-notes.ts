@@ -54,6 +54,15 @@ export interface FountainNotesOptions {
   toast: (message: string) => void;
 }
 
+/** A note just sounded: where, by whom, and when their next one took its
+ * place over their head. */
+interface Sounded extends At {
+  note: KeeperNoteId;
+  by: number | null;
+  at: number;
+  over?: number;
+}
+
 /** The answer being given: its notes, how high its jets leap, its end. */
 interface Show {
   score: ScoreNote[];
@@ -83,7 +92,7 @@ export type FountainNotesView = ReturnType<typeof createFountainNotes>;
 
 export function createFountainNotes(o: FountainNotesOptions) {
   const mine = new Set<KeeperNoteId>();
-  let sounded: (At & { note: KeeperNoteId; at: number })[] = [];
+  let sounded: Sounded[] = [];
   const ringing = new Map<KeeperNoteId, { from: number; until: number }>();
   let show: Show | null = null;
   let lastPress = -1;
@@ -147,6 +156,10 @@ export function createFountainNotes(o: FountainNotesOptions) {
       );
   }
 
+  function sound(note: Sounded) {
+    for (const s of sounded) if (s.by === note.by) s.over ??= note.at;
+    sounded.push(note);
+  }
   function press(note: KeeperNote) {
     const { id } = note;
     if (!mine.has(id)) return o.toast(noteWonBy(note));
@@ -156,8 +169,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
     // Yours sounds as you press it; the server's word lights the fountain.
     playNote(o.audio, id, 1);
     bar.strike(id);
-    const { x, y } = o.me();
-    sounded.push({ note: id, x, y, at: now });
+    const { id: by, x, y } = o.me();
+    sound({ note: id, by, x, y, at: now });
     o.socket
       .timeout(8000)
       .emit("plaza-note", { note: id }, (failed: unknown, r?: Reply) => {
@@ -172,7 +185,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
     if (!yours && !o.blocked(heard.by)) {
       playNote(o.audio, heard.note, 0.8 * loudness());
       const who = o.walker(heard.by);
-      if (who) sounded.push({ note: heard.note, x: who.x, y: who.y, at: now });
+      if (who)
+        sound({ note: heard.note, by: heard.by, x: who.x, y: who.y, at: now });
     }
     const rings = new Map(heard.ringing.filter(([id]) => isNoteId(id)));
     for (const id of ringing.keys()) if (!rings.has(id)) ringing.delete(id);
@@ -362,7 +376,15 @@ export function createFountainNotes(o: FountainNotesOptions) {
     drawOver(g: CanvasRenderingContext2D) {
       const now = clock();
       for (const s of sounded)
-        drawNoteOver(g, s.note, s.x, s.y, now - s.at, look());
+        drawNoteOver(
+          g,
+          s.note,
+          s.x,
+          s.y,
+          now - s.at,
+          look(),
+          s.over && now - s.over,
+        );
     },
     close() {
       o.socket.off("plaza-note", onNote);
