@@ -16,8 +16,9 @@ import {
 } from "../ult-video/stepped-clip";
 
 const FINISH = process.env.FINISH ?? "woolly-boulder-finish";
-/** The champion knocked out. */
+/** The champion knocked out, and the skin it wears (stage III). */
 const FOE = process.env.FOE ?? "cindrake";
+const SKIN = process.env.SKIN ?? "";
 const SCENES = (process.env.SCENE ?? "round").split(",");
 const OUT = resolve(process.env.OUT ?? "finish-video");
 const GRAPHICS = process.env.GRAPHICS ?? "high";
@@ -34,7 +35,7 @@ const VIEW = {
 };
 /** Without the break screen or the results over it: to judge the art only. */
 const BARE = !!process.env.BARE;
-const suffix = `${FOE === "cindrake" ? "" : `-${FOE}`}${BARE ? "-bare" : ""}${GRAPHICS === "high" ? "" : `-${GRAPHICS}`}${REDUCED ? "-reduced" : ""}`;
+const suffix = `${SKIN ? `-${SKIN}` : FOE === "cindrake" ? "" : `-${FOE}`}${BARE ? "-bare" : ""}${GRAPHICS === "high" ? "" : `-${GRAPHICS}`}${REDUCED ? "-reduced" : ""}`;
 
 for (const scene of SCENES)
   test(`finish clip: ${scene}`, async ({ browser }) => {
@@ -65,7 +66,7 @@ for (const scene of SCENES)
     await createRoom(page);
     await pushUntilBattle(page);
     await page.evaluate(
-      async ({ scene, mode, finish, foe }) => {
+      async ({ scene, mode, finish, foe, skin }) => {
         const w = window as any;
         const m = await import("/rooms.ts" as string);
         const a = new m.Arena("PVP123", mode);
@@ -73,6 +74,7 @@ for (const scene of SCENES)
         a.serial = w.__arena?.serial ?? 0;
         a.add("me", "Player 1", "voltkit");
         a.add("foe", "Dummy", foe);
+        if (skin) a.players[1].championLooks = { [foe]: { skin, stage: 3 } };
         if (mode === "ffa") {
           a.add("p3", "Kai", "tidefin");
           a.add("p4", "Lua", "auralynx");
@@ -134,7 +136,7 @@ for (const scene of SCENES)
           a.damage(down, 30, by.id);
         };
       },
-      { scene, mode, finish: FINISH, foe: FOE },
+      { scene, mode, finish: FINISH, foe: FOE, skin: SKIN },
     );
     if (BARE)
       await page.addStyleTag({
