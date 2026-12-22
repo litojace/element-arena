@@ -59,8 +59,8 @@ function pieces(place: CopyPlace) {
   const pose = {
     ...inkPose(CALM),
     h: PERCHED,
-    look: "idle" as const,
-    mouth: "grin" as const,
+    look: place.asleep ? ("closed" as const) : ("idle" as const),
+    mouth: place.asleep ? ("flat" as const) : ("grin" as const),
     al: place.paws,
     ar: place.paws,
   };
@@ -69,7 +69,9 @@ function pieces(place: CopyPlace) {
     phase: 1,
     clock: 0,
     cheap: true,
-  }).placements.map((p) => (p.piece.startsWith("mouth_") ? widened(p) : p));
+  }).placements.map((p) =>
+    p.piece.startsWith("mouth_") && !place.asleep ? widened(p) : p,
+  );
 }
 
 /** A canvas of the painter's size and scale, drawn on by `draw`. */
@@ -124,7 +126,13 @@ function inked(
   atlas: Atlas,
 ) {
   const { x, y, w, h } = copyBox(place);
-  const draw = (g: Ctx, some: Placement[], dx = 0, dy = 0) =>
+  const draw = (g: Ctx, some: Placement[], dx = 0, dy = 0) => {
+    g.save();
+    // Tipped about its middle, not its foot.
+    const [mx, my] = [place.x - x, place.y - y - PERCHED * place.size];
+    g.translate(mx, my);
+    g.rotate(place.tilt ?? 0);
+    g.translate(-mx, -my);
     drawPlacements(
       g,
       atlas,
@@ -133,6 +141,8 @@ function inked(
       place.y - y + dy,
       place.size,
     );
+    g.restore();
+  };
   const fill = (g: Ctx, colour: string, op: GlobalCompositeOperation) => {
     g.globalCompositeOperation = op;
     g.fillStyle = colour;

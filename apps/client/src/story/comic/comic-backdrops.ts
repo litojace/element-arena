@@ -112,6 +112,8 @@ export function layerPieces(
     img.dataset.picture = piece.picture;
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
     if (piece.at !== undefined) img.style.setProperty("--at", `${piece.at}ms`);
+    if (piece.over !== undefined)
+      img.style.setProperty("--over", `${piece.over}ms`);
     return [img];
   });
 }

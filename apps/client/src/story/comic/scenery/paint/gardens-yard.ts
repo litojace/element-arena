@@ -6,14 +6,17 @@
  * four bronze lantern posts, the night garden over the wall. Seen low, so
  * the wall and what sits on it stands against the sky.
  */
+import { creaturePalette } from "../../../../creature-palette";
 import { FRAME } from "../vale-frame";
 import { PILLAR_SPAN, WALL_TOP } from "../gardens-copies";
 import {
+  bloom,
   castShade,
   clamp01,
   css,
   fbm,
   hash01,
+  hex,
   ink,
   mix,
   rng,
@@ -22,6 +25,7 @@ import {
   trace,
   valueNoise,
   type Ctx,
+  type RGB,
 } from "./brush";
 import { litPaper, stoneBlock, tileRoof, type Pt, rod } from "./gardens-build";
 import { glowPoint } from "./gardens-lanterns";
@@ -304,48 +308,65 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
 }
 
 /**
- * Duskveil's lantern (creature-design.ts, "duskveil") hung on the far post
- * at the left, by its crook's ring: the only light once the rest are out.
+ * Duskveil's lantern as the champion carries it (creature-design.ts,
+ * "duskveil": the case, the flame, the caps), hung on the far post at the
+ * left by an arm: the only light once the rest are out. What it throws is
+ * warm, as it has been all night; its flame is the champion's own teal, and
+ * turns amber once it hangs there (`hungWarm`, faded in by the comic).
  */
-const HUNG = { x: POSTS[0].x + 47, y: POSTS[0].y - 118, s: 2.5 };
+const HUNG = { x: POSTS[0].x + 40, y: POSTS[0].y - 100, s: 1.5 };
+const OWN = creaturePalette.duskveil;
+
+function hungLantern(g: Ctx, flame: { glow: RGB; heart: RGB; air: number }) {
+  const { x, y, s } = HUNG;
+  const at = (dx: number, dy: number): Pt => [x + dx * s, y + dy * s];
+  const frame = css(hex(OWN.dark));
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(POSTS[0].x + 5, y - 12 * s);
+  g.quadraticCurveTo(x - 4 * s, y - 20 * s, x, y - 8 * s);
+  g.lineTo(...at(0, -2));
+  rod(g, 3 * s, frame);
+  bloom(g, ...at(0, 10), 19 * s, 19 * s, flame.glow, flame.air);
+  trace(g, [at(-7, 0), at(7, 0), at(5, 20), at(-5, 20)]);
+  g.fillStyle = css(hex(OWN.accent));
+  g.fill();
+  for (const [rx, ry, dy, col] of [
+    [4.5, 7, 10, flame.glow],
+    [2, 3.5, 12, flame.heart],
+  ] as const) {
+    g.beginPath();
+    g.ellipse(...at(0, dy), rx * s, ry * s, 0, 0, Math.PI * 2);
+    g.fillStyle = css(col);
+    g.fill();
+  }
+  g.beginPath();
+  g.moveTo(...at(-8, -1));
+  g.lineTo(...at(8, -1));
+  g.moveTo(...at(-6, 21));
+  g.lineTo(...at(6, 21));
+  rod(g, 3 * s, frame);
+}
+
 const hung: Lamp = {
   x: HUNG.x,
-  y: HUNG.y + 30,
+  y: HUNG.y + 15,
   reach: 720,
   pool: { x: HUNG.x + 170, y: POSTS[0].y + 74, rx: 620, ry: 132 },
-  power: 1.15,
+  power: 1.05,
   halo: 230,
-  shine: (g) => {
-    const { x, y, s } = HUNG;
-    const at = (dx: number, dy: number): Pt => [x + dx * s, y + dy * s];
-    const iron = css(tone(GARDEN.iron, -0.35));
-    g.lineCap = "round";
-    // The arm it hangs from, out of the post.
-    g.beginPath();
-    g.moveTo(POSTS[0].x + 6, y - 7 * s);
-    g.quadraticCurveTo(x - 6 * s, y - 13 * s, x, y - 5 * s);
-    rod(g, 2.4 * s, iron);
-    g.beginPath();
-    g.moveTo(...at(0, -5));
-    g.lineTo(...at(0, 2));
-    rod(g, 1.4 * s, iron);
-    trace(g, [at(-8, 2), at(8, 2), at(6, 25), at(-6, 25)]);
-    g.fillStyle = css(GARDEN.amberDeep);
-    g.fill();
-    g.save();
-    g.clip();
-    litPaper(g, x - 8 * s, y + 2 * s, 16 * s, 23 * s, 0.55);
-    g.restore();
-    trace(g, [at(-8, 2), at(8, 2), at(6, 25), at(-6, 25)]);
-    rod(g, 2 * s, iron);
-    g.beginPath();
-    g.moveTo(...at(-9, 1.5));
-    g.lineTo(...at(9, 1.5));
-    g.moveTo(...at(-7, 26));
-    g.lineTo(...at(7, 26));
-    rod(g, 3 * s, iron);
-  },
+  // The lantern itself is a picture over its light (`hungOwn`), so the glow
+  // in the air doesn't wash its black frame out.
+  shine: () => {},
 };
+
+/** The lantern as it is hung up, its flame the champion's own. */
+export const hungOwn = (c: Ctx) =>
+  hungLantern(c, { glow: hex(OWN.glow), heart: hex("#ffffff"), air: 0.7 });
+
+/** The same lantern with its flame gone amber, to lie over the teal one. */
+export const hungWarm = (c: Ctx) =>
+  hungLantern(c, { glow: GARDEN.amber, heart: GARDEN.flame, air: 1 });
 
 function daylight(c: Ctx, lamps: Lamps<Group>) {
   beyond(c);

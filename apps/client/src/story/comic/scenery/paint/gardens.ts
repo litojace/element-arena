@@ -16,7 +16,8 @@
  * - `gardens-teahouse`: inside the teahouse, its one lamp burning, opaque;
  * - `gardens-yard-far`, `gardens-yard`: the sky over the Lantern Yard, and
  *   the yard, unlit; `-posts`, `-hung`: its four lanterns' light, Duskveil's
- *   lantern's; `-crowd`: the copies along its wall;
+ *   lantern's; `-hung-own`, `-hung-warm`: that lantern, its flame teal and
+ *   gone amber; `-crowd`: the copies along its wall;
  * - `gardens-copy-1` to `-13`: Inkpurr's copies on the roofs and hedges;
  * - `gardens-boat-far`, `-near`: Tidefin's rowboat, its two sides;
  * - `-soft`: out of focus, behind a close shot.
@@ -42,7 +43,7 @@ import { paintCopy, paintCrowd } from "./gardens-copies";
 import { rowFar, rowLit, rowStrays, rowUnlit } from "./gardens-row";
 import { teahouseRoom } from "./gardens-teahouse";
 import { wideFar, wideLit, wideUnlit } from "./gardens-wide";
-import { yardFar, yardLit, yardUnlit } from "./gardens-yard";
+import { hungOwn, hungWarm, yardFar, yardLit, yardUnlit } from "./gardens-yard";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
 const whole = (paint: ScenePicture["paint"]): ScenePicture => ({
@@ -111,6 +112,8 @@ export const GARDENS_SET = {
     "gardens-yard-crowd": cut(CROWD_BOX, paintCrowd(CROWD)),
     "gardens-yard-posts": cut(YARD_LIGHTS.posts, yardLit("posts")),
     "gardens-yard-hung": cut(YARD_LIGHTS.hung, yardLit("hung")),
+    "gardens-yard-hung-own": cut(YARD_LIGHTS.lantern, hungOwn),
+    "gardens-yard-hung-warm": cut(YARD_LIGHTS.lantern, hungWarm),
     ...copies,
     ...BOAT,
   },

@@ -30,6 +30,7 @@ import {
   teaShelf,
   teapot,
 } from "./gardens-indoors";
+import { cobbleAt } from "./gardens-hill";
 import { GARDEN } from "./gardens-palette";
 import { cloudTree, CHERRY } from "./gardens-plants";
 import { crescentMoon, farHills, nightSky } from "./gardens-sky";
@@ -164,8 +165,15 @@ const outside = (x: number, w: number) => (c: Ctx) => {
   farHills(c, 330, 8);
   c.restore();
   cloudTree(c, x + w * 0.24, FLOOR - 40, 250, 5, CHERRY, 1);
-  c.fillStyle = css(mix(GARDEN.hedgeDeep, GARDEN.zenith, 0.7));
-  c.fillRect(x, FLOOR - 58, w, 58);
+  // The street's paving, up to the step.
+  const kerb = FLOOR - 66;
+  texture(c, x, kerb, w, FLOOR - kerb, 1, (px, py) => {
+    const z = 60 / (py - kerb + 34);
+    const { edge, id } = cobbleAt((px - x - w / 2) * z, z * 190, 24);
+    const stone = tone(GARDEN.cobble, (id - 0.5) * 0.4);
+    const col = mix(GARDEN.cobbleJoint, stone, clamp01(edge / 0.16));
+    return [...mix(col, GARDEN.skyMid, 0.52), 255];
+  });
   c.fillStyle = css(GARDEN.zenith, 0.35);
   c.fillRect(x, LINTEL, w, FLOOR - LINTEL);
   c.restore();

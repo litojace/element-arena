@@ -33,6 +33,8 @@ export interface ScenePiece {
   box?: SceneBox;
   /** It fades in at this ms of the panel (a lantern catches). Still: it's there. */
   at?: number;
+  /** How long that takes, in ms, if not the usual (story-scenery.css). */
+  over?: number;
 }
 
 /** A place in the frame: its left and top, its size, in the frame's units. */

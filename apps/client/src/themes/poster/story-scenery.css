@@ -129,7 +129,7 @@
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-scene.is-catching {
-  animation: sc-fade 600ms ease-in-out var(--at) both;
+  animation: sc-fade var(--over, 600ms) ease-in-out var(--at) both;
 }
 
 /* ── the light a place stands in (backdrops/ `light`), thin over its cast
@@ -148,9 +148,12 @@
 :root[data-ui="poster"] .story-comic .is-light-night .sc-light {
   background: rgba(20, 32, 84, 0.42);
 }
-/* Painted by moonlight already: only the cast is dimmed to match. */
+/* Painted by moonlight already: only the cast is dimmed to match. A thin
+   violet over it (sepia, its hue turned to violet and everything else's
+   turned back), so white goes lilac, not gray, and a skin keeps its hues. */
 :root[data-ui="poster"] .story-comic .is-light-moon :is(.sc-actor, .sc-live) {
-  filter: brightness(0.74) saturate(0.86) hue-rotate(6deg);
+  filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
+    saturate(1.4);
 }
 /* The narrator's words on a dark place: cream with the ink edge. */
 :root[data-ui="poster"]

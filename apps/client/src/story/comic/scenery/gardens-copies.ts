@@ -22,6 +22,10 @@ export interface CopyPlace {
   facing: number;
   /** Paws thrown up, or resting. */
   paws: "up" | "rest";
+  /** Not grinning at you: fast asleep. */
+  asleep?: true;
+  /** Tipped over by this many radians, on its way off its perch. */
+  tilt?: number;
   /** When its grin shows, ms: the camera comes down from the moon. */
   at: number;
 }
@@ -43,6 +47,15 @@ export const COPIES: readonly CopyPlace[] = [
   { x: 1400, y: 486, size: 0.76, facing: 1, paws: "rest", at: 2850 },
 ];
 
+/** Those on the Yard's wall that spoil the line, by their place along it. */
+const ODD_ONES: Readonly<Record<number, Partial<CopyPlace>>> = {
+  // Asleep; asleep; watching the garden; slipping off the wall.
+  7: { asleep: true, paws: "rest" },
+  19: { asleep: true, paws: "rest" },
+  10: { facing: 4 },
+  15: { tilt: 0.85, paws: "up", y: WALL_TOP + 46 },
+};
+
 /**
  * The Lantern Yard's wall in panel 8, shoulder to shoulder, some behind on
  * the pillars: they come and go together, so they are one picture. Placed by
@@ -58,11 +71,12 @@ export const CROWD: readonly CopyPlace[] = Array.from(
     const up = Math.abs(along - pillar) < 62;
     return {
       x: Math.round(up ? pillar : along),
-      y: up ? WALL_TOP - 30 : WALL_TOP + 4,
+      y: up ? WALL_TOP - 30 : WALL_TOP + Math.round(vary(2) * 12),
       size: 0.58 + vary(5) * 0.28,
       facing: along < 1500 ? 1 : along > 2100 ? 7 : 0,
       paws: i % 4 === 2 ? "up" : "rest",
       at: 0,
+      ...ODD_ONES[i],
     };
   },
 );
@@ -72,7 +86,7 @@ export const CROWD_BOX: SceneBox = {
   x: 120,
   y: WALL_TOP - 190,
   w: 3380,
-  h: 220,
+  h: 290,
 };
 
 /** Room for one of size 1, its foot at the bottom's `FOOT`. */
@@ -80,11 +94,15 @@ const ROOM = { w: 220, h: 200 };
 export const FOOT = 20;
 
 /** The part of the frame a copy's picture covers. */
-export const copyBox = ({ x, y, size }: CopyPlace): SceneBox => ({
-  x: Math.round(x - (ROOM.w * size) / 2),
-  y: Math.round(y - (ROOM.h - FOOT) * size),
-  w: Math.round(ROOM.w * size),
-  h: Math.round(ROOM.h * size),
-});
+export function copyBox({ x, y, size, tilt }: CopyPlace): SceneBox {
+  // One tipped over swings its tail wide of where it would sit.
+  const spare = tilt ? 60 * size : 0;
+  return {
+    x: Math.round(x - (ROOM.w * size) / 2 - spare),
+    y: Math.round(y - (ROOM.h - FOOT) * size - spare),
+    w: Math.round(ROOM.w * size + spare * 2),
+    h: Math.round(ROOM.h * size + spare * 2),
+  };
+}
 
 export const copyPicture = (i: number) => `gardens-copy-${i + 1}`;
