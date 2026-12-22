@@ -1,0 +1,5 @@
+c3-t1 (duel) as normal · wins 48/54 (89%) · win time 83 s · stars 89% / 76% / 46%
+c3-t2 (ffa) as normal · wins 42/54 (78%) · win time 220 s · stars 78% / 44% / 74%
+c3-t5 (teams) as normal · wins 50/54 (93%) · win time 122 s · stars 93% / 65% / 63% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.13
+c3-t8 (keeper) as normal · wins 54/54 (100%) · win time 139 s · stars 100% / 48% / 13%
+done

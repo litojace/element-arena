@@ -1,0 +1,5 @@
+c3-t1 (duel) as human · wins 54/54 (100%) · win time 43 s · stars 100% / 100% / 74%
+c3-t2 (ffa) as human · wins 54/54 (100%) · win time 102 s · stars 100% / 94% / 96%
+c3-t5 (teams) as human · wins 54/54 (100%) · win time 57 s · stars 100% / 94% / 56% · foes after an ally 4% of the time (ally:player 0.05), damage ally:player 0.15
+c3-t8 (keeper) as human · wins 54/54 (100%) · win time 116 s · stars 100% / 33% / 15%
+done

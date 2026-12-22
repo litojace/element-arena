@@ -1,0 +1,5 @@
+c3-t1 (duel) as easy · wins 27/54 (50%) · win time 120 s · stars 50% / 26% / 26%
+c3-t2 (ffa) as easy · wins 18/54 (33%) · win time 344 s · stars 33% / 17% / 33%
+c3-t5 (teams) as easy · wins 37/54 (69%) · win time 173 s · stars 69% / 50% / 46% · foes after an ally 4% of the time (ally:player 0.04), damage ally:player 0.10
+c3-t8 (keeper) as easy · wins 54/54 (100%) · win time 146 s · stars 100% / 43% / 15%
+done
