@@ -143,7 +143,8 @@ function smudge(c: Ctx) {
   c.restore();
 }
 
-const RAIL = { w: 2700, h: 190 };
+/** Long enough to pass both sides of the widest phone's panel. */
+const RAIL = { w: 3600, h: 190 };
 function rail(c: Ctx) {
   const block = (x0: number, x1: number, y0: number, y1: number, s: number) =>
     stoneBlock(
@@ -163,7 +164,7 @@ function rail(c: Ctx) {
     block(i * 150 + 40, i * 150 + 84, 78, RAIL.h + 10, i + 3);
   for (let i = 0; i * 450 < RAIL.w; i++)
     block(i * 450 - 2, i * 450 + 448, 34, 82, i + 40);
-  for (const [i, x] of [420, 1770].entries())
+  for (const [i, x] of [870, 2220].entries())
     ivy(c, x, 44, 190 + hash01(i, 2) * 60, 90, 15, 5 + i);
 }
 

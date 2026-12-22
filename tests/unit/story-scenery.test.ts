@@ -22,6 +22,7 @@ import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
@@ -120,6 +121,24 @@ describe("the story comic's painted scenery", () => {
       ...COMICS.flatMap(heldPictures),
     ]);
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
+  });
+
+  it("the wall Inkpurr's last panel looks over passes both its sides", () => {
+    // A thing's width follows its panel's height, so a wide phone's panel
+    // outgrew it: the wall ended in the air at 852x393 (22 Dec).
+    const WIDEST = 3.5; // (960x411's panel, its width by its height.)
+    const panel = COMICS.find((c) => c.id === "ch3.shadow")!.pages.find(
+      (p) => p.id === "mi",
+    )!.panels[0];
+    const wall = panel.props!.find(
+      (p) => "picture" in p && p.picture === "gardens-rail",
+    )!;
+    const { w, h } = SCENERY_SETS.find((s) => s.id === "gardens")!.pictures[
+      "gardens-rail"
+    ];
+    const { from, to } = cameraOf(panel);
+    const zoom = Math.min(from.zoom, to.zoom);
+    expect((wall.spot.height / 100) * (w / h) * zoom).toBeGreaterThan(WIDEST);
   });
 
   it("a thing that hangs, or is struck, comes to rest upright", () => {
