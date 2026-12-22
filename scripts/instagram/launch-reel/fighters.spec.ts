@@ -35,8 +35,11 @@ const GRID_ONLY = `
   }
   .reel-grid .roster-grid {
     grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important;
-    padding: 12px !important; margin: 0 !important;
+    /* The shot's line hangs over the picture's top edge (words.ts). */
+    padding: 40px 12px 12px !important; margin: 0 !important;
   }
+  /* A fighter's own shadow dims the end of its name at this size. */
+  .reel-grid .roster-card-text { position: relative; z-index: 1; }
   /* What this made-up account owns and plays says nothing to a viewer. */
   .reel-grid .roster-card-foot > :not(.roster-range) { display: none !important; }
 `;
@@ -50,6 +53,9 @@ async function gridAlone(page: Page) {
     if (!grid || !box)
       throw new Error("no .roster-grid on the Fighters screen");
     box.classList.add("reel-grid");
+    // No card is chosen: the frame would point at one fighter.
+    for (const card of grid.querySelectorAll('[aria-pressed="true"]'))
+      card.setAttribute("aria-pressed", "false");
     // An ancestor with a transform moves what "fixed" means: measured once.
     box.style.setProperty("--reel-x", "0px");
     box.style.setProperty("--reel-y", "0px");
