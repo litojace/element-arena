@@ -278,6 +278,7 @@ every day for two weeks:
 | Sat 19 Dec, 5:30 PM | 28. The iPad preview (Reel)           |
 | Sat 19 Dec, 5:40 PM | 12. The Plaza                         |
 | Sun 20 Dec, 5:40 PM | 9. The Spire                          |
+| Tue 22 Dec, 5:40 PM | 30. Out now on the App Store (Reel)   |
 | Wed 23 Dec, 5:40 PM | 26. Free-for-all: Lily Marsh (Reel)   |
 | Sat 26 Dec, 5:40 PM | 27. 2v2: Sandstorm Canyon (Reel)      |
 
@@ -337,6 +338,13 @@ unseen spectator off the score badge (it read one name against three
 before). Each cover (`26-ffa-reel-cover.jpg`, `27-teams-reel-cover.jpg`,
 also the stories) shows the four fighters' selection art, no result,
 checked for font fallback.
+
+**Post 30, out now on the App Store** (owner, 22 Dec: the caption approved,
+then "Chọn bản A"): the launch Reel with version A of its sound, where the
+song leads and each scene keeps one or two hits. It goes out only once the
+website and the link in bio send iPhones to the App Store, and it has no
+story. Its caption's counts are checked against the game by
+`tests/unit/instagram-plan.test.ts`.
 
 **Post 28, the iPad preview as a Reel** (owner, 19 Dec: "Dựng bản Reel";
 the content approved by the lead session for the owner, and the post by
