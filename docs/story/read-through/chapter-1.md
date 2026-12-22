@@ -87,7 +87,7 @@ square, Cragmuff bonking a stone pillar, shutters flying open.
 
 | Who       | English                                                                    | Tiếng Việt                                                            |
 | --------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Wombolder | That's the Hum. The song under everything.                                 | Tiếng Ngân đó. Bài hát nằm dưới mọi thứ.                              |
+| Wombolder | That's the Hum. The song under everything.                                 | Tiếng Ngân đó. Khúc hát dưới vạn vật.                                 |
 | Terradon  | Every land keeps one note of it. Ours is DO.                               | Mỗi vùng giữ một nốt. Ở đây giữ nốt ĐÔ.                               |
 | Wombolder | Old Cragmuff's our Keeper. One bonk a morning, and the mountain's in tune. | Lão Cragmuff là Thú Giữ Nốt. Mỗi sáng húc một phát là núi chuẩn tông. |
 | Wombolder | This week, no bonk. Everybody overslept. Then the rocks came down.         | Tuần này hổng húc. Cả làng ngủ quên. Rồi đá lăn xuống.                |
