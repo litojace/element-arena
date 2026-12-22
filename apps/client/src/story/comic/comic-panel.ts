@@ -78,7 +78,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       }),
     );
     // A dark place's one light throws a longer one too.
-    if (place.lamp)
+    if (place.lamp && !place.lamp.behind)
       out[0].append(
         thrownNode({
           spot: a.spot,

@@ -79,9 +79,10 @@ export interface Backdrop {
    * painted in; panel-lamp.ts): where it stands, in percent of its middle
    * picture (4:1, placed as that picture is). How bright it is, each panel
    * says (ComicPanel.lamp); full when it doesn't. `carried`: somebody's own
-   * flame, so only what it lights is drawn.
+   * flame, so only what it lights is drawn. `behind`: it is behind them all
+   * and in the pictures, so only the dark without it is drawn.
    */
-  lamp?: { x: number; bottom: number; carried?: true };
+  lamp?: { x: number; bottom: number; carried?: true; behind?: true };
   /** Its sky is too dark for an ink caption: cream, as at night. */
   darkSky?: boolean;
 }

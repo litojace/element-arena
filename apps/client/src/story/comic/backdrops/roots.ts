@@ -48,7 +48,8 @@ export const ROOTS_BACKDROPS = {
   "root-ridge": {
     layers: { mid: [{ picture: "roots-ridge", across: 42 }] },
     ground: "painted",
-    lamp: { x: 42, bottom: 46, carried: true },
+    light: "moon",
+    lamp: { x: 42, bottom: 46, behind: true },
   },
   "root-hollow": {
     layers: {

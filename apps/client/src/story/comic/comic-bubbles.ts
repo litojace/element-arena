@@ -129,6 +129,15 @@ function restingShot(panel: HTMLElement): Shot {
   };
 }
 
+/** Who speaks, themselves before the dark shape they were first seen as. */
+const speakerIn = (panel: HTMLElement, who: string) => {
+  const figure = `.sc-actor[data-who="${who}"]`;
+  return (
+    panel.querySelector<HTMLElement>(`${figure}:not(.is-silhouette)`) ??
+    panel.querySelector<HTMLElement>(figure)
+  );
+};
+
 /**
  * Where a bubble's speaker's head is, in the panel's pixels: the top of its
  * figure once the camera has come to rest (where the reader's eye does,
@@ -140,9 +149,7 @@ function headOf(
   panel: HTMLElement,
 ): { x: number; y: number } {
   const who = bubble.dataset.who;
-  const figure = who
-    ? panel.querySelector<HTMLElement>(`.sc-actor[data-who="${who}"]`)
-    : null;
+  const figure = who ? speakerIn(panel, who) : null;
   const size = { width: panel.clientWidth, height: panel.clientHeight };
   if (figure?.offsetWidth && figure.offsetHeight) {
     const top = figure instanceof HTMLCanvasElement ? solidTop(figure) : 0;

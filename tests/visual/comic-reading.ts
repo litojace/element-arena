@@ -249,7 +249,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
                 touches(R(link), R(before)) &&
                 Math.abs(R(before).top - r.top) < 1
               : Math.abs(R(before).bottom - r.top - 3) < 1);
-          if (!joined) out.push(`follow-on bubble not joined: ${words(text)}`);
+          if (!joined) out.push(`follow-on bubble not joined (${(R(before!).bottom - r.top).toFixed(2)}): ${words(text)}`);
         }
         const tailShows =
           Number(getComputedStyle(bubble, "::before").opacity) > 0.05;
@@ -306,7 +306,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             }
           }
         const figure = panel.querySelector<HTMLElement>(
-          `.sc-actor[data-who="${bubble.dataset.who}"]`,
+          `.sc-actor[data-who="${bubble.dataset.who}"]:not(.is-silhouette)`,
         );
         // Every bubble names its speaker; one standing in the panel is
         // aimed at (a speaker off-panel has no figure to reach).
