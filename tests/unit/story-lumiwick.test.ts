@@ -7,11 +7,13 @@ import { describe, expect, it } from "vitest";
 import { RULES } from "../../packages/shared/src/index";
 import type { RaidWarning } from "../../packages/shared/src/raid";
 import { storyCatalogProblems } from "../../packages/shared/src/story/catalog";
+import { STORY_KEEPER } from "../../packages/shared/src/story/allies";
 import { CHAPTER_6 } from "../../packages/shared/src/story/chapters/c6";
 import {
   A_PLACE_TO_LAND as P,
   landingSpot,
 } from "../../packages/shared/src/story/a-place-to-land";
+import { LUMIWICK } from "../../apps/server/src/story/keepers/lumiwick";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import {
   clearSpots,
@@ -62,6 +64,29 @@ describe("chapter 6's rows", () => {
     const alone = { ...CHAPTER_6, order: 1, after: null };
     expect(storyCatalogProblems([alone])).toEqual([]);
     expect(CHAPTER_6.stages).toHaveLength(8);
+  });
+
+  it("give each star its own work: none comes free with the win", () => {
+    // Measured with the balance bots (chapters/c6.ts).
+    const goals = (id: string) =>
+      CHAPTER_6.stages.find((s) => s.id === id)!.goals.slice(1);
+    // Alone on a moving circle for 18 s: the foes walk into it all round.
+    expect(goals("c6-t5").map((g) => g.kind)).not.toContain("rounds-on-circle");
+    // Three Mortars was the most any round landed; the bot lights 6 to 13.
+    expect(goals("c6-s2")).toContainEqual({
+      kind: "skill-hits",
+      skill: "chestnut-mortar",
+      most: 1,
+    });
+    expect(goals("c6-t8")).toContainEqual({ kind: "pillars", times: 8 });
+  });
+
+  it("give Lumiwick its own measured health, on the trail and in the Encore", () => {
+    const health = (encore: boolean) =>
+      openLumiwick({ encore }).arena.partyRule!.health;
+    expect(health(false)).toBe(LUMIWICK.health!.trail);
+    expect(health(true)).toBe(LUMIWICK.health!.encore);
+    expect(health(false)).toBeGreaterThan(STORY_KEEPER.health);
   });
 });
 

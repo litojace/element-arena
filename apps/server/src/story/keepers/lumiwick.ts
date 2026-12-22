@@ -170,8 +170,20 @@ function cast(
   };
 }
 
-/** Chapter 6's Keeper stage (keepers.ts). */
+/**
+ * Chapter 6's Keeper stage (keepers.ts).
+ *
+ * Its health is its own: braziers bring Lumiwick down again and again, so
+ * at the shared ×1.7 the fight was short (148 s for a Normal bot, 20 of 20
+ * won). Measured with scripts/balance/story-stages.ts, 54 games a level (22
+ * Dec), against the rule in packages/shared/src/story/allies.ts:
+ *
+ * | Trail ×2.4  | Easy 72% | Normal 83%, in 191 s | Human 83% |
+ * | Encore ×1.4 |          |                      | Human 81% |
+ * | Encore ×1.7 |          |                      | Human 61% |
+ */
 export const LUMIWICK: StoryKeeper = {
   phase: aPlaceToLand,
   hint: lumiwickAllies,
+  health: { trail: 2.4, encore: 1.7 },
 };

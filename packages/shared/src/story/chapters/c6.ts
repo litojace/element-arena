@@ -4,6 +4,21 @@
  * docs/story/05-rewards.md, as on claude/story-design at 22 Dec 2026. There
  * is no T3 or T6: a stage's number on screen is its place on its trail.
  *
+ * Measured with the balance bots (scripts/balance/story-stages.ts, 22 Dec),
+ * and changed from the document where a stage was a wall or a star was free
+ * or out of reach:
+ *
+ * - T5's third star was every round won on the circle. The foes walk into it
+ *   all round, so nobody was alone on it for more than 2 s of the 18 (0 of
+ *   20 games). It asks for a round of your own knockouts and a healthy one.
+ * - T7 with Pyranda's Echo at Normal: a Normal bot won 21% of 56. At Easy, 29%
+ *   of 126 (the human-like bot 97%).
+ * - T8's four braziers came with every win (the bot lights 6 to 13): eight.
+ * - S1's waves of 2, 2, 3: a Normal bot won 0 of 20. As 1, 2, 2, 37% of 126
+ *   (the human-like bot 97%).
+ * - S2's nine Mortars in a round were never reached (3 at most): one in the
+ *   whole stage, 42% of the human-like bot's games.
+ *
  * A draft until chapter 6 ships (types.ts says what may change after). Its
  * items (the Bestie title, the stickers, the frame, the knockout finish)
  * join its rows once they are in the game: a row never names a reward an
@@ -111,8 +126,8 @@ export const CHAPTER_6: StoryChapter = {
       rules: [{ kind: "arcade", event: "crown-chase" }],
       goals: [
         { kind: "clear" },
-        { kind: "under", seconds: 100 },
-        { kind: "rounds-on-circle" },
+        { kind: "all-kos-in-round" },
+        { kind: "round-above", health: 0.6 },
       ],
       after: ["c6-t4"],
       encore: "hard",
@@ -127,7 +142,7 @@ export const CHAPTER_6: StoryChapter = {
       place: { spireZone: 6 },
       foes: [
         { champion: "cindrake", level: "normal", echo: true, borrows: "dive" },
-        { champion: "pyranda", level: "normal", echo: true },
+        { champion: "pyranda", level: "easy", echo: true },
       ],
       goals: [
         { kind: "clear" },
@@ -149,7 +164,7 @@ export const CHAPTER_6: StoryChapter = {
       allies: ["pyranda", "cindrake"],
       goals: [
         { kind: "clear" },
-        { kind: "pillars", times: 4 },
+        { kind: "pillars", times: 8 },
         { kind: "keeper-feat" },
       ],
       after: ["c6-t7"],
@@ -165,11 +180,9 @@ export const CHAPTER_6: StoryChapter = {
       place: { spireZone: 6 },
       foes: [
         { role: "skirmisher", level: "normal", echo: true, wave: 0 },
-        { role: "front", level: "normal", echo: true, wave: 0 },
+        { role: "front", level: "normal", echo: true, wave: 1 },
         { role: "caster", level: "normal", echo: true, wave: 1 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 1 },
         { role: "front", level: "hard", echo: true, wave: 2 },
-        { role: "caster", level: "hard", echo: true, wave: 2 },
         { role: "skirmisher", level: "hard", echo: true, wave: 2 },
       ],
       goals: [{ kind: "clear" }, { kind: "no-down" }, { kind: "no-ultimate" }],
@@ -193,12 +206,7 @@ export const CHAPTER_6: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "every-round" },
-        {
-          kind: "skill-hits",
-          skill: "chestnut-mortar",
-          most: 9,
-          inRound: true,
-        },
+        { kind: "skill-hits", skill: "chestnut-mortar", most: 1 },
       ],
       after: ["c6-t4"],
       encore: "hard",
