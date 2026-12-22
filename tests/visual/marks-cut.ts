@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { expectClearance } from "./clearance";
 import { expectNoFontFallback } from "./font-fallback";
+import { panelMarkRoom } from "./panel-mark-room";
 import { STRIP_HEIGHT, marksClip } from "./marks-clip";
 
 /**
@@ -342,6 +343,13 @@ export async function expectMarksWhole(page: Page, name: string) {
   await expectNoFontFallback(page, name);
   const lang = await page.evaluate(() => document.documentElement.lang);
   if (lang !== "vi") return;
+  // A tall box, which marksCut leaves out: a masthead cut by its panel.
+  expect
+    .soft(
+      (await panelMarkRoom(page)).filter(({ room }) => room < 0),
+      `${name}: marks cut by the panel's top edge`,
+    )
+    .toEqual([]);
   const { found, seen } = await marksCut(page);
   // On CI, where the screens can't be opened, each finding's pictures (as
   // it is, lifted, lifted with its words clear) go to the log as PNG data.
