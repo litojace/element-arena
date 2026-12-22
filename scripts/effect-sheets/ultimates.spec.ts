@@ -6,22 +6,10 @@ import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { castUltimate, FPS, openMatch, seat, step } from "./stage";
+import { castUltimate, clearLane, FPS, openMatch, seat, step } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "effect-sheets");
-/** Where nothing solid stands within about 150 units of the two (measured
- * from each court's obstacles): a planter in the lane hides the caster and
- * stops a throw. */
-const CLEAR_LANES: Record<string, [number, number]> = {
-  "tide-pools": [280, 320],
-  "ember-forge": [270, 440],
-};
 const COURT = process.env.COURT ?? "tide-pools";
-const CLEAR_LANE = CLEAR_LANES[COURT];
-if (!CLEAR_LANE)
-  throw new Error(
-    `ultimates.spec: no clear lane known on "${COURT}" (known: ${Object.keys(CLEAR_LANES).join(", ")})`,
-  );
 const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 /** A collection's skin on every caster, for what it adds to an ultimate. */
 const SKIN = process.env.SKIN ?? "";
@@ -60,7 +48,7 @@ for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
           team: id === "sunbara" ? 0 : 1,
         },
       ],
-      { court: COURT, at: CLEAR_LANE },
+      { court: COURT, at: clearLane(COURT, dx) },
     );
     await castUltimate(page);
     mkdirSync(OUT, { recursive: true });

@@ -1,0 +1,138 @@
+import { mixColour } from "../animation/colour-cycle";
+import type { G } from "../fx-kits";
+
+/**
+ * A pair of moth's wings, drawn in light: a dark rim with gold spots, the
+ * wing, a pale root, two veins and an eyespot on each. Radiant Flare's
+ * lantern wears them small and opens them over the floor when it bursts.
+ */
+type Pt = { x: number; y: number };
+
+/** Corners cut twice, so a few points make a soft edge (Chaikin). */
+function soft(pts: Pt[]): Pt[] {
+  let line = pts;
+  for (let pass = 0; pass < 2; pass++)
+    line = line.flatMap((p, i) => {
+      const q = line[(i + 1) % line.length];
+      return [
+        { x: p.x * 0.75 + q.x * 0.25, y: p.y * 0.75 + q.y * 0.25 },
+        { x: p.x * 0.25 + q.x * 0.75, y: p.y * 0.25 + q.y * 0.75 },
+      ];
+    });
+  return line;
+}
+const at = (pairs: number[][]) => pairs.map(([x, y]) => ({ x, y }));
+/** The right-hand wings, body at the origin, the furthest tip 1 away. */
+const UPPER = soft(
+  at([
+    [0.02, 0.06],
+    [0.06, -0.2],
+    [0.34, -0.62],
+    [0.72, -0.74],
+    [0.98, -0.6],
+    [0.96, -0.3],
+    [0.84, -0.14],
+    [0.86, 0.02],
+    [0.6, 0.14],
+    [0.24, 0.12],
+  ]),
+);
+const LOWER = soft(
+  at([
+    [0.02, 0.02],
+    [0.4, 0.1],
+    [0.7, 0.16],
+    [0.76, 0.42],
+    [0.6, 0.62],
+    [0.52, 0.9],
+    [0.36, 0.72],
+    [0.14, 0.52],
+  ]),
+);
+const EYES = { upper: { x: 0.66, y: -0.38 }, lower: { x: 0.48, y: 0.42 } };
+
+export interface WingLook {
+  ink: number;
+  /** The wing's own colour; its rim and root are mixed from it. */
+  wing: number;
+  light: number;
+  gold: number;
+}
+
+/**
+ * The pair round (x, y), `span` from body to tip. `open`: 0 shut to 1 flat;
+ * `flat`: how much the ground's view squashes them (1 in the air).
+ */
+export function mothWings(
+  g: G,
+  x: number,
+  y: number,
+  span: number,
+  open: number,
+  look: WingLook,
+  alpha: number,
+  flat = 1,
+) {
+  if (alpha <= 0 || open <= 0) return;
+  const deep = mixColour(look.wing, look.ink, 0.35),
+    pale = mixColour(look.wing, look.light, 0.6);
+  for (const side of [-1, 1]) {
+    const put = (p: Pt, k = 1, from: Pt = { x: 0, y: 0 }): Pt => ({
+      x: x + side * open * span * (from.x + (p.x - from.x) * k),
+      y: y + span * flat * (from.y + (p.y - from.y) * k),
+    });
+    for (const [shape, eye] of [
+      [LOWER, EYES.lower],
+      [UPPER, EYES.upper],
+    ] as const) {
+      const edge = shape.map((p) => put(p));
+      g.lineStyle(Math.max(2.4, span * 0.045), look.ink, alpha).strokePoints(
+        edge,
+        true,
+      );
+      g.fillStyle(deep, alpha).fillPoints(edge, true);
+      g.fillStyle(look.wing, alpha).fillPoints(
+        shape.map((p) => put(p, 0.86)),
+        true,
+      );
+      g.fillStyle(pale, alpha).fillPoints(
+        shape.map((p) => put(p, 0.5)),
+        true,
+      );
+      // Light spots along the dark rim, when it is big enough to see them.
+      if (span > 80)
+        for (let i = 8; i < shape.length * 0.72; i += 4) {
+          const spot = put(shape[i], 0.93);
+          g.fillStyle(look.gold, 0.9 * alpha).fillCircle(
+            spot.x,
+            spot.y,
+            span * 0.017,
+          );
+        }
+      const root = put({ x: 0.04, y: 0 });
+      g.lineStyle(Math.max(1, span * 0.016), deep, 0.8 * alpha);
+      for (const k of [2, Math.floor(shape.length * 0.42)]) {
+        const tip = put(shape[Math.floor(shape.length * 0.3) + k], 0.84);
+        g.lineBetween(root.x, root.y, tip.x, tip.y);
+      }
+      const e = put(eye),
+        r = span * 0.13;
+      for (const [k, color] of [
+        [1, look.ink],
+        [0.78, look.gold],
+        [0.5, look.ink],
+      ] as const)
+        g.fillStyle(color, alpha).fillEllipse(
+          e.x,
+          e.y,
+          2 * r * k * Math.max(0.3, open),
+          2 * r * k * flat,
+        );
+      g.fillStyle(0xffffff, alpha).fillCircle(
+        e.x - r * 0.18 * open,
+        e.y - r * 0.22 * flat,
+        r * 0.2,
+      );
+    }
+  }
+}

@@ -3,6 +3,7 @@
  * stills of effects at exact moments (README.md).
  */
 import type { Browser, Page } from "@playwright/test";
+import { ARENAS, ULT_SLOT, type ArenaId } from "@arena/shared";
 import {
   createRoom,
   exposeBattleGame,
@@ -70,6 +71,45 @@ export async function step(page: Page, frames = 1) {
   }
 }
 
+/**
+ * Where on a court two fighters `dx` apart have the most clear floor round
+ * them, away from what blocks and what hurts: a planter in the lane hides
+ * the caster and stops a throw.
+ */
+export function clearLane(court: string, dx: number): [number, number] {
+  const arena = ARENAS[court as ArenaId];
+  if (!arena)
+    throw new Error(
+      `clearLane: no court "${court}" (courts: ${Object.keys(ARENAS).join(", ")})`,
+    );
+  const blocks = [
+    ...arena.obstacles,
+    ...arena.hazards.map(
+      (h) =>
+        h.rect ?? {
+          x: h.x - h.radius,
+          y: h.y - h.radius,
+          w: h.radius * 2,
+          h: h.radius * 2,
+        },
+    ),
+  ];
+  const clear = (x: number, y: number) =>
+    Math.min(
+      ...blocks.map((o) => {
+        const across = Math.max(o.x - (x + dx), x - (o.x + o.w), 0),
+          down = Math.max(o.y - y, y - (o.y + o.h), 0);
+        return Math.hypot(across, down);
+      }),
+    );
+  let best: [number, number] = [0, 0],
+    room = -1;
+  for (let x = 260; x + dx <= 1340; x += 20)
+    for (let y = 360; y <= 600; y += 20)
+      if (clear(x, y) > room) [best, room] = [[x, y], clear(x, y)];
+  return best;
+}
+
 /** Far off to the right on side 1: without a foe the round would end by
  * itself, seconds before it is filmed. */
 const FOE: Seat = { id: "foe", champion: "mossloth", dx: 0, dy: 0, team: 1 };
@@ -109,21 +149,21 @@ export async function seat(
           p.championLooks = { [s.champion]: { skin: s.skin, stage: 3 } };
       });
       w.__arena = a;
-      w.__ultimate = undefined;
+      w.__casting = undefined;
       w.__tick = () => {
         // The first fighter's ultimate, its aim held on the second: a slow
         // cast lands where the aim is when it ends.
         const [me, target] = a.players;
-        if (w.__ultimate) {
-          const cast = w.__ultimate === "cast";
-          w.__ultimate = "aim";
-          if (cast) me.ult = 100;
+        if (w.__casting) {
+          const slot = w.__casting.cast;
+          w.__casting = {};
+          if (slot === m.ULT_SLOT) me.ult = 100;
           a.submit(me, {
             ...m.blankInput(),
             seq: me.ack + 1,
             aimX: target.x,
             aimY: target.y,
-            ...(cast ? { skill: m.ULT_SLOT } : {}),
+            ...(slot === undefined ? {} : { skill: slot }),
           });
         }
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
@@ -156,9 +196,13 @@ export const startPhase = (page: Page, phase: "countdown" | "intermission") =>
     if (phase === "intermission") a.roundWinnerTeam = 0;
   }, phase);
 
-/** The first fighter casts its ultimate at the second on the next frame. */
-export const castUltimate = (page: Page) =>
-  page.evaluate(() => void ((window as any).__ultimate = "cast"));
+/** The first fighter casts a skill at the second on the next frame. */
+export const cast = (page: Page, slot: number) =>
+  page.evaluate(
+    (slot) => void ((window as any).__casting = { cast: slot }),
+    slot,
+  );
+export const castUltimate = (page: Page) => cast(page, ULT_SLOT);
 
 /** Where a fighter's feet are on the page, and page pixels per world unit. */
 export const onPage = (page: Page, id: string) =>
