@@ -11,11 +11,11 @@ const champion = id as CharacterId;
 /** What the pictures show, said plainly. */
 const NOTES: Record<string, string> = {
   terradon:
-    "Recolors and the front hold. Breaks: from the back the summit covers about half of a hat; back pieces (bow, wheel, cape) are small or tucked under the shell; Mended Mountain's plate stretches over the rock; snow and grass ignore most themes.",
+    "Of 28 skins, 19 need work. From the back the summit covers part of the headwear on 16, and Mended Mountain's plate stretches over the rock; 2 need a small fix (a collar and a scarf float on the shell). 9 hold.",
   sunbara:
-    "Hats, crowns and recolors hold. Breaks: garments and capes are cut for a narrower body and leave bare sides; paws cover the front of a garment; the bigger muzzle takes odd tones (Sunset Skipper's mint); the sunlit fur stays when a hat replaces the sun.",
+    "Garments wear a new cut for the wider body. Of 28 skins, 10 still need work: 5 color the bigger muzzle oddly (Sunset Skipper's mint), 2 turn the sun's rays murky, 2 are too narrow from the back, 1 has empty sleeves. 18 hold.",
   glacelle:
-    "Hats, crowns and recolors hold. Breaks: Frostglaze's angel wings both land on one side; the tail crosses Frost Sentinel's cape from the back; garments stop short of the longer body; the wings lose their orange.",
+    "Frostglaze's angel wings sit one on each side again. Of 28 skins, 7 still need work: from the back the tail crosses a coat, cape, pack or veil on 6, and 1 has empty sleeves. 21 hold. On nearly all, the fins lose their own color.",
 };
 const block = (skin: string) => {
   const item = CHAMPION_SKINS.find((s) => s.id === skin);
@@ -35,6 +35,6 @@ const block = (skin: string) => {
 };
 await saveSheet(
   out,
-  `<h1>${id[0].toUpperCase() + id.slice(1)}: today's skins on the new body, unchanged</h1><p>${NOTES[id]}</p><div class="grid">${list.split(",").map(block).join("")}</div>`,
+  `<h1>${id[0].toUpperCase() + id.slice(1)}: today's skins on the new body</h1><p>${NOTES[id]}</p><div class="grid">${list.split(",").map(block).join("")}</div>`,
   ".grid{display:grid;grid-template-columns:auto auto;gap:0 34px}",
 );

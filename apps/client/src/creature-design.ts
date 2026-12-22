@@ -1260,6 +1260,7 @@ export function creatureLayers(
     mood,
     eye,
     solid: !!art?.solid,
+    replaced: art?.replaces ?? [],
   });
   if (redesigned) {
     Object.assign(layers, redesigned.layers);

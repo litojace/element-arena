@@ -23,6 +23,8 @@ export interface RedesignContext {
   eye: (x: number, ring: string, w: number, h: number) => string;
   /** The skin draws a see-through champion solid (SkinArt.solid). */
   solid: boolean;
+  /** The champion's own pieces a skin takes off (SkinArt.replaces). */
+  replaced: readonly CreaturePart[];
   /** False only in a right view, which shows the champion's right side. */
   leftNear: boolean;
 }

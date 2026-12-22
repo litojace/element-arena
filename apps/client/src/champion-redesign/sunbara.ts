@@ -14,9 +14,11 @@ const BLUSH = "#ff8a72";
 const TOWEL = "#fffdf6";
 
 /** Every tone comes from the palette worn, so a skin recolors all of it. */
-function tonesOf({ palette: p }: RedesignContext) {
+function tonesOf({ palette: p, replaced }: RedesignContext) {
   return {
     p,
+    /** No sun on its head, no sunlight on its fur (a hat in its place). */
+    sunless: replaced.includes("flame"),
     lit: mixHex(p.light, "#ffffff", 0.35),
     coat: mixHex(p.light, p.mid, 0.5),
     ember: mixHex(p.mid, p.dark, 0.3),
@@ -103,20 +105,23 @@ const sunlit = (t: Tones) => mixHex(t.p.glow, "#ffffff", 0.45);
  * and the small dark spot where the fruit sits.
  */
 const crownLight = (k: Kit, t: Tones, x: number) =>
-  flat(
-    `M${x - 52} 40H${x + 52}V74L${x + 45} 86L${x + 40} 75L${x + 32} 84L${x + 26} 73L${x + 17} 80L${x + 9} 71L${x} 77L${x - 9} 71L${x - 17} 80L${x - 26} 73L${x - 32} 84L${x - 40} 75L${x - 45} 86L${x - 52} 74Z`,
-    k.radial(
-      "crown",
-      [x, 46, 54],
-      [
-        [0, "#ffffff", 0.98],
-        [0.45, sunlit(t), 0.85],
-        [1, t.p.glow, 0.12],
-      ],
-    ),
-  ) + dot(x, 56.5, 11, 3.2, t.ember, 0.55);
+  t.sunless
+    ? ""
+    : flat(
+        `M${x - 52} 40H${x + 52}V74L${x + 45} 86L${x + 40} 75L${x + 32} 84L${x + 26} 73L${x + 17} 80L${x + 9} 71L${x} 77L${x - 9} 71L${x - 17} 80L${x - 26} 73L${x - 32} 84L${x - 40} 75L${x - 45} 86L${x - 52} 74Z`,
+        k.radial(
+          "crown",
+          [x, 46, 54],
+          [
+            [0, "#ffffff", 0.98],
+            [0.45, sunlit(t), 0.85],
+            [1, t.p.glow, 0.12],
+          ],
+        ),
+      ) + dot(x, 56.5, 11, 3.2, t.ember, 0.55);
 /** Where it catches the shoulders and the rump below. */
-const shoulderLight = (t: Tones, d: string) => flat(d, sunlit(t), 0.62);
+const shoulderLight = (t: Tones, d: string) =>
+  t.sunless ? "" : flat(d, sunlit(t), 0.62);
 /** The coat, from the light at the crown down. */
 const headFur = (k: Kit, t: Tones) =>
   k.linear(
