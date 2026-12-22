@@ -241,7 +241,7 @@ export class AudioManager {
    */
   prepareSkills(champions: readonly CharacterId[]) {
     if (this.context && this.effects > 0 && this.idle && !this.game.loading)
-      this.skills.sheets.want(this.context, champions);
+      void this.skills.sheets.want(this.context, champions);
   }
   /**
    * Fetch and decode the raid boss's sounds, with the fight's own if they
