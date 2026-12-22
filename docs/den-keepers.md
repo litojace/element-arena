@@ -279,8 +279,8 @@ A tap brings the face and the line in both.
 
 Only Snoozaku, with the comic's own snore (CC0,
 `apps/client/src/sounds/CREDITS.md`) at 0.4 of its level there: once in
-one and a half to three minutes, and when tapped (`sounds.ts`). It follows
-the effects volume, and is silent under a screen and in the Plaza.
+one and a half to three minutes, and when tapped (`sounds.ts`). Its recording
+loads as Snoozaku moves in, and nobody else's. It follows the effects volume, and is silent under a screen and in the Plaza.
 
 ## Painted once
 

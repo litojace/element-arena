@@ -48,7 +48,7 @@ import {
   type LobbyPetLook,
 } from "./pets/lobby-pet";
 import { mountKeepers } from "./story/den-keepers/layer";
-import type { KeeperVoice } from "./story/den-keepers/sounds";
+import { NO_VOICE, type KeeperVoice } from "./story/den-keepers/sounds";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import {
   DEFAULT_DEN,
@@ -670,7 +670,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.body.classList.add("hub-screen");
   const keepers = mountKeepers(
     layer.querySelector<HTMLElement>("#lobby-keepers")!,
-    options.keeperVoice ?? (() => {}),
+    options.keeperVoice ?? NO_VOICE,
     () => hushFighter(),
   );
   const $ = <T extends HTMLElement>(id: string) =>

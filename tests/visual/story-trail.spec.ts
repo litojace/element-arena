@@ -67,7 +67,7 @@ const NOW = progress(3);
 const BEFORE = (() => {
   const c1 = STORY_CHAPTERS[0];
   const state = progress(0).chapters[0];
-  const stops = trailStops(c1, state);
+  const stops = trailStops(c1, state, new Set());
   return trailNow(stops, nextStop(stops));
 })();
 

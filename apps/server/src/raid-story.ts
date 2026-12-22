@@ -5,7 +5,7 @@
  * phase's line, the boss holds: it can't be hit (RaidArena.damageLimit),
  * attacks nothing (the room runs no attacks), the time limit is off, and
  * the phase alone ends the fight, as each Keeper's phase module writes it
- * (raid-story-cragmuff.ts).
+ * (story/keepers/cragmuff.ts).
  */
 import type { Fighter, Input } from "../../../packages/shared/src/index.js";
 import type {

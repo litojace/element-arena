@@ -94,7 +94,7 @@ export function mountKeepers(
     clearTimeout(aside);
     lives.tapped(id, LINE_MS);
     answer(keeper, calm(), LINE_MS);
-    voice(id);
+    voice.says(id);
     talks();
     speech.say(keeper, t(`keepers.say.${id}`), LINE_MS);
     // Whoever has a twin is talked about, now and then.
@@ -143,6 +143,7 @@ export function mountKeepers(
     }
     // Whole at once: shown when every sheet it needs is decoded.
     const ids = keepers.flatMap(bodiesOf);
+    voice.movesIn(ids);
     void Promise.all(ids.map(sheetReady)).then(
       () => {
         if (drawn !== key || !box.isConnected || !sight) return;

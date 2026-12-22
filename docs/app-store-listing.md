@@ -180,6 +180,79 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
+## 3b. Version 1.1 (texts approved 21 Dec 2026, not submitted)
+
+**The owner approved both texts on 21 Dec 2026** (PT), with one line to be
+added about the camera push and the taunt fix ("Steadier fights", and the same
+point in the notes' first sentence). A change of meaning in either text goes
+back to the owner first. Drafted 21 Dec 2026
+from what changed for iPhone and iPad players between 1.0's build
+(`1957671`) and `main` at `3637f73`. If more reaches `main` before the 1.1
+build, check this section again against that build's commit. The camera and
+taunt line needs #1542 and #1543 in the build. The rest of the
+version page (promotional text, description, keywords, URLs) stays as in
+section 3.
+
+### What's New, 1.1
+
+```whatsnew
+The Plaza got a glow-up! The meadow, the trees, the square and the dock all have a fresh coat of paint. Come take a photo.
+
+Also new:
+- Smoother hits: when you take a hit in a match, your fighter slides back instead of jumping.
+- Steadier fights: hits and skills give the camera one smooth push instead of a shake, and your fighter twitches far less while taunted.
+- Easy to spot: everything you can use in the Plaza, from fishing to the Photo Spot, now has a bright blue button.
+- Bigger fighters: on larger iPhones, the Fighters screen gives your main a lot more room.
+- A new look for the Spire's icon, and bigger icons on the PLAY screen.
+- On Low graphics, the Plaza moves more smoothly and menus have less work to do.
+
+See you on the court!
+```
+
+Where each line comes from, checked in the code at `3637f73`:
+
+| Line            | Change                                                                                                                                                                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plaza repaint   | #1525: `plaza/plaza-painted.ts` loads the painted pictures                                                                                                                                                                              |
+| Smoother hits   | #1534: `battle/knockback-shove.ts`, eased over 100 ms; plain knockback on your own fighter in matches (pulls, combos and raids are drawn as before)                                                                                     |
+| Steadier fights | #1542: `battle/camera-push.ts`, for hits, skills, ultimates and boss slams (none with Reduce motion on, as before); #1543: `predict-fighter.ts` `carryTaunt`, 125 corrections down to 34 in its replays, so "far less", not "no longer" |
+| Blue buttons    | #1509: `--pz-act` in `themes/poster/plaza-album.css`                                                                                                                                                                                    |
+| Bigger fighter  | #1524: `themes/poster/roster-stage.css`, phones only; 932 × 430 (Pro Max) goes from 192 to 276 px wide, while 667 × 375 and 852 × 393 with the island barely change                                                                     |
+| Spire and PLAY  | #1510: `menu-icons.ts`, `themes/poster/play-modes.css`                                                                                                                                                                                  |
+| Low graphics    | Plaza: `plaza/plaza-low-pace.ts` (the 30 frames a second cap is gone); menus: #1521 `ui/hub-panel.ts`, #1535 the portraits                                                                                                              |
+
+Left out on purpose: what only Android or Chrome gets (#1512, #1523, the
+still-fighter pictures of #1527, off on iPhone and iPad), the pacing for
+screens near 90 Hz (#1518: no iPhone has one), measurements, and work that
+is switched off in the app.
+
+### Notes for the reviewer, 1.1
+
+Paste above the notes in section 6, which still hold.
+
+```notes
+What changed in version 1.1: new artwork in the Plaza, smoother drawing when a fighter is knocked back or taunted, a gentler camera when hits and skills land, clearer buttons in the Plaza, a larger fighter on the Fighters screen on larger iPhones, new icons, and lighter work at the Low graphics setting. Accounts, chat and moderation work as in version 1.0, and the app collects the same types of data.
+
+To see the Plaza: in the Lobby, tap PLAZA at the top.
+
+In-app purchase, submitted with this version: the Founder Pack (Non-Consumable, com.litojace.elementarena.founder).
+- Where: log in with the demo account, then in the Lobby tap Shop > Today. The Founder Pack card is at the top, with "Buy" and the App Store's price.
+- It needs a saved account (email and password, or Sign in with Apple). A guest sees a note to save the account first, so a purchase is never lost.
+- What it gives, once per account: 6,000 in-game coins, the Founder frame, the Founder aura and the "Founder" title. They arrive right after the purchase.
+- Restore purchases: the button beside "Buy". It asks the App Store what this Apple Account owns and brings the pack back to the game account that bought it. It never adds the coins twice. Once the pack is owned, the card says "Yours!" instead of both buttons.
+- If the App Store returns no price, the card is hidden and only "Restore purchases" shows, at the bottom of the Today tab.
+
+The app also contains a small amount of unfinished code for a future story mode. It is switched off and players cannot reach it.
+```
+
+The line about no price describes a build with #1550 in it: drop it if 1.1 is
+built without that change.
+The story mode sentence is true of a build with or without #1551, which leaves
+the mode's pictures, sounds and words out of the app; "a small amount" needs
+#1551 in it.
+**OWNER:** the demo account's login goes only in App Store Connect (section
+6), never here.
+
 ## 4. Age rating
 
 Apple's questionnaire (the version with 4+, 9+, 13+, 16+ and 18+), answered
@@ -207,7 +280,7 @@ from what the game has:
 | Health or Wellness Topics                   | No           |                                                                                                                                                                                                            |
 | Simulated Gambling                          | None         | No casino games                                                                                                                                                                                            |
 | Gambling (real money)                       | No           |                                                                                                                                                                                                            |
-| Contests                                    | None         | The Weekend Cup gives in-game rewards only. **OWNER:** answer Infrequent if you see it as a contest (still 4+)                                                                                             |
+| Contests                                    | **Frequent** | The ranked ladder is always open, and the Weekend Cup runs every week (in-game prizes only): 13+. See the note below                                                                                       |
 | Loot Boxes                                  | No           | No paid random items; Shop items are shown and chosen                                                                                                                                                      |
 | Dating and Relationships                    | No           |                                                                                                                                                                                                            |
 
@@ -218,6 +291,15 @@ asks a game with user content for filtering, reporting with timely
 answers, blocking and published contact details: the game has all four
 (server filter, report on messages and pictures, block and mute,
 `privacy@tussletails.com` on the support page).
+
+**Contests: Frequent**, as declared in App Store Connect (the owner's
+picture and choice, 22 Dec 2026; this doc said None before). The same Apple
+page defines contests as "Events that allow users to compete with one another
+for rankings, rewards, or the achievement of personal goals", with
+"skill-based competitions" as an example, but doesn't say where Infrequent
+ends and Frequent begins. Frequent contests are 13+, which the game already
+is. On 21 Dec (PT) the owner's App Store Connect said apps with contests can't
+be sold in Morocco (seen by another session, not checked at Apple).
 
 **Result: 13+.** **OWNER:** confirm the answers in App Store Connect; it
 shows the rating it computes, and you can choose a higher one there.
@@ -302,9 +384,9 @@ the reviewer sees Buy.
 
 ### Notes for the reviewer (2,040 / 4,000)
 
-**DRAFT, OWNER: approve before pasting.** The Founder Pack paragraph
-(16 Dec 2026) is store text; it goes into App Store Connect only with
-your OK. The pack is off in production (`FOUNDER_PACK_ENABLED`,
+**The owner approved these notes on 21 Dec 2026** (PT); in 1.1 they go below
+the notes of section 3b. A change of meaning goes back to the owner first.
+The pack is off in production (`FOUNDER_PACK_ENABLED`,
 [founder-pack.md](founder-pack.md)) until your sandbox test: turn it on
 before you submit the build with the In-App Purchase, or the reviewer
 finds no card.
@@ -372,7 +454,8 @@ the Advertising Identifier (IDFA)?" **No.**
   earned in the game, and nothing else is sold.
 - **Off until the owner's sandbox test**: the server switch
   `FOUNDER_PACK_ENABLED` is off in production. App Review tests it on.
-- **OWNER:** the Paid Apps Agreement, tax and banking forms, the product in
+- **OWNER:** the Paid Apps Agreement (Active, as the owner reported on 21 Dec
+  2026), tax and banking forms, the product in
   App Store Connect, its review screenshot and the new app version it goes
   with: founder-pack.md, "What the owner must do" (Guideline 3.1.1).
 

@@ -72,13 +72,13 @@ const OPTIONAL = [
     type: "image/",
     max: 48,
   },
-  // The soundtrack's recordings (music-files.ts): seven, fetched as each
+  // The soundtrack's recordings (music-files.ts): eight, fetched as each
   // is about to play, kept for the next start and offline.
   {
     cache: "arena-music-v1",
     test: /^\/assets\/[^/]+\.m4a$/,
     type: "audio/",
-    max: 8,
+    max: 10,
   },
 ] as const;
 async function trim(name: string, max: number) {

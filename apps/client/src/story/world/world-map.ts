@@ -31,7 +31,7 @@ import {
   type WorldView,
 } from "./world-model";
 import { worldMarkup, type WorldLeave } from "./world-map-view";
-import { COMIC_BEFORE } from "./world-regions";
+import { comicsRead, markComicRead } from "./comics-read";
 import { chestPick } from "./chest-bar";
 import { prizePreview, prizeSource, type StoryPrize } from "./reward-view";
 import { openItemPreview, openItemPreviewNow } from "../../item-preview";
@@ -148,6 +148,7 @@ export function openWorldMap(
       leave,
       offline,
       champion: hooks.champion?.(),
+      read: comicsRead(),
     });
     if (!repick(markup)) {
       trail?.destroy();
@@ -200,7 +201,7 @@ export function openWorldMap(
     const root = layer.querySelector<HTMLElement>(".wt-view");
     const status = picked()?.status;
     if (!root || status?.kind !== "open") return;
-    const stops = trailStops(status.chapter, status.state);
+    const stops = trailStops(status.chapter, status.state, comicsRead());
     trail = mountTrail(root, {
       chapter: status.chapter.id,
       stops,
@@ -215,7 +216,9 @@ export function openWorldMap(
   const picked = () => cards.find((c) => c.region.order === view.region);
   const stopsOfPicked = () => {
     const c = picked()?.status;
-    return c?.kind === "open" ? trailStops(c.chapter, c.state) : [];
+    return c?.kind === "open"
+      ? trailStops(c.chapter, c.state, comicsRead())
+      : [];
   };
 
   const close = (to?: WorldLeave) => {
@@ -240,11 +243,13 @@ export function openWorldMap(
   };
   const read = async (comicId: string) => {
     await hooks.read(comicId);
-    // The comic comes before a stage: that stage is next to pick.
-    const before = COMIC_BEFORE[comicId];
-    if (before && view.tab === "map") {
+    markComicRead(comicId);
+    // On the trail, what comes after the comic is next to pick.
+    const stops = stopsOfPicked();
+    const at = stops.findIndex((stop) => stopId(stop) === comicId);
+    if (at >= 0 && view.tab === "map") {
       view.place = "trail";
-      view.stop = before;
+      view.stop = stopId(stops[at + 1] ?? stops[at]);
     }
     render();
   };
