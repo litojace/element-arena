@@ -185,6 +185,12 @@ export interface ComicActor {
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
+  /**
+   * It goes down into the ground there: from `at` ms on (0), what of it is
+   * lower than `bottom` (percent of the panel, the hole's near lip) isn't
+   * seen. The still is cut there too.
+   */
+  into?: { bottom: number; at?: number };
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };

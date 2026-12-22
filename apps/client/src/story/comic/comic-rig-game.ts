@@ -108,7 +108,8 @@ async function rigMakers(orders: readonly PoseOrder[]) {
 
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
 function followShade(shade: HTMLElement, f: ActorFrame, moved: number) {
-  const near = shadeNear(f.aloft);
+  // None once it goes into the ground.
+  const near = f.ground === undefined ? shadeNear(f.aloft) : 0;
   shade.style.transform = `translateX(${moved.toFixed(1)}px)`;
   shade.style.scale = near.toFixed(3);
   shade.style.opacity = (f.alpha * near).toFixed(3);
@@ -211,9 +212,9 @@ export class ComicRigGame {
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 
-  /** Lets the figure at `index` fade as one, if it ever isn't whole. */
-  private whole({ echo, comes, leaves }: ComicActor, index: number) {
-    if (!echo && !comes && !leaves) return undefined;
+  /** Lets the figure at `index` fade or be cut as one, if it ever isn't whole. */
+  private whole({ echo, comes, leaves, into }: ComicActor, index: number) {
+    if (!echo && !comes && !leaves && !into) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
     return new WholeFigure(this.scene, middle - half, middle + half);
@@ -388,7 +389,13 @@ export class ComicRigGame {
         scale,
         c.whole ? 1 : f.alpha,
       );
-      if (c.whole) c.whole.alpha = f.alpha;
+      if (c.whole) {
+        c.whole.alpha = f.alpha;
+        c.whole.floor =
+          f.ground === undefined
+            ? Infinity
+            : p.height * (1 - f.ground / 100) * this.density;
+      }
       if (c.shade) followShade(c.shade, f, moved);
       if (c.thrown && moved !== c.moved) aimShade(c.thrown, p, moved);
       c.moved = moved;

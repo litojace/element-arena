@@ -37,6 +37,7 @@ export const ROOTS_BACKDROPS = {
       ],
     },
     ground: "painted",
-    lamp: { x: 50, bottom: 29 },
+    // Cindrake's flame.
+    lamp: { x: 50, bottom: 29, carried: true },
   },
 } satisfies Record<string, Backdrop>;

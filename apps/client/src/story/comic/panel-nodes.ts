@@ -39,19 +39,21 @@ export function placed(
 /**
  * A painted pose placed by its figure: the body is `spot.height` tall and
  * stands at `spot.bottom`, its sparks and glow round it wherever they fall
- * (the live rigs stand the same way: comic-rig-game.ts).
+ * (the live rigs stand the same way: comic-rig-game.ts). What is lower than
+ * `ground` (percent of the panel) is cut off: it stands in a hole.
  */
 export function placedFigure(
   { canvas, picture, figure }: PaintedPose,
   className: string,
   spot: PanelSpot,
+  ground?: number,
 ) {
   const perUnit = spot.height / (figure.bottom - figure.top);
-  const node = placed(canvas, className, {
-    x: spot.x,
-    bottom: spot.bottom - perUnit * (picture.bottom - figure.bottom),
-    height: perUnit * (picture.bottom - picture.top),
-  });
+  const bottom = spot.bottom - perUnit * (picture.bottom - figure.bottom),
+    height = perUnit * (picture.bottom - picture.top);
+  const node = placed(canvas, className, { x: spot.x, bottom, height });
+  if (ground !== undefined && ground > bottom)
+    node.style.clipPath = `inset(0 0 ${(100 * (ground - bottom)) / height}% 0)`;
   // How far aside of its spot it stands is in shares of its own height.
   const middle =
     (figure.left + figure.right) / 2 -

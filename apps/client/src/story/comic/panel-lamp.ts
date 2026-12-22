@@ -20,7 +20,8 @@ export const lampVars = (
 
 /**
  * A dark place's one light, over the cast (story-lamp.css): its glow, the
- * dark round its edge, the dark when it is out, and the light itself. Each
+ * dark round its edge, the dark when it is out, and the light itself, unless
+ * somebody carries it. Each
  * only fades. It lies as the place's middle picture does.
  */
 export function lampNode(place: Backdrop, at: NonNullable<Backdrop["lamp"]>) {
@@ -29,7 +30,7 @@ export function lampNode(place: Backdrop, at: NonNullable<Backdrop["lamp"]>) {
     "--x": `${at.x}%`,
     "--y": `${100 - at.bottom}%`,
   });
-  for (const part of ["glow", "edge", "out", "lamp"])
+  for (const part of ["glow", "edge", "out", ...(at.carried ? [] : ["lamp"])])
     node.append(el("i", `is-${part}`));
   node.setAttribute("aria-hidden", "true");
   return node;

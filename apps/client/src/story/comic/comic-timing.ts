@@ -125,6 +125,8 @@ export interface ActorFrame {
   aside: number;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
+  /** The ground it sinks into, percent of the panel (ComicActor.into). */
+  ground?: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
   /** How far it has changed into its next look, 0 to 1 (ComicActor.changes). */
@@ -262,6 +264,7 @@ export function actorFrame(
     changed: changedAt(a, ms),
     lean: leanAt(a, ms),
     aside: 0,
+    ground: a.into && ms >= (a.into.at ?? 0) ? a.into.bottom : undefined,
     crest: still ? a.crest?.lean : crestAt(a, ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.

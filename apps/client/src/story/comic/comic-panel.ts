@@ -94,7 +94,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     shade.style.opacity = String(alphaAt(a, Infinity) * near);
   }
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot, a.into?.bottom);
     if (place.light === "lanterns" && !a.silhouette)
       lightStill(figure, painted, a.spot);
     figure.dataset.who = a.who;

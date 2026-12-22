@@ -78,9 +78,10 @@ export interface Backdrop {
    * A dark place with one light in it, drawn live over everybody (never
    * painted in; panel-lamp.ts): where it stands, in percent of its middle
    * picture (4:1, placed as that picture is). How bright it is, each panel
-   * says (ComicPanel.lamp); full when it doesn't.
+   * says (ComicPanel.lamp); full when it doesn't. `carried`: somebody's own
+   * flame, so only what it lights is drawn.
    */
-  lamp?: { x: number; bottom: number };
+  lamp?: { x: number; bottom: number; carried?: true };
   /** Its sky is too dark for an ink caption: cream, as at night. */
   darkSky?: boolean;
 }
