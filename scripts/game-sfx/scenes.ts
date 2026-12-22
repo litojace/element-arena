@@ -5,7 +5,7 @@
  *
  *   npx tsx scripts/game-sfx/scenes.ts <scene> <out.json>
  *
- * Scenes: fight, teams, kitchen, raid, raid-ultimate (whole fights) and
+ * Scenes: fight, teams, kitchen, busy, raid, raid-ultimate (whole fights) and
  * boss-scenes.ts's bosses, scenes-courts.ts's hazards and scenes-match.ts's rounds,
  * pick-ups and Spire floor.
  * `skills` in the dump names each scene with its start and end (s), as
@@ -209,6 +209,24 @@ function raid(seconds = SECONDS) {
   );
   return { snaps, meta: { mode: "raid", boss: BOSS } };
 }
+/** Lumiwick's raid while orbs come, feathers charge and braziers light. */
+function busy() {
+  const boss = "emberwing",
+    [from, to] = [13.5, 27.5];
+  const { snaps } = whole(
+    { kind: "raid", boss, fighters: FIGHTERS },
+    BUSY_SEED,
+    SECONDS,
+  );
+  const name = "A busy raid: orbs, feathers, braziers";
+  return {
+    snaps: snaps.slice(from * RULES.tick, to * RULES.tick),
+    skills: [{ id: "busy", name, from: 0, to: to - from }],
+    meta: { mode: "raid", boss },
+  };
+}
+/** The fight that has the most of them in so short a time. */
+const BUSY_SEED = 3;
 /**
  * The hardest moment to hear a boss in: your own ultimate goes off just as a
  * warning starts, over and over. CHAMPION=<id> is you.
@@ -251,6 +269,7 @@ const scenes = {
   "raid-long": () => raid(50),
   "raid-ultimate": raidUltimate,
   kitchen,
+  busy,
   ...BOSS_SCENES,
   ...COURT_SCENES,
   ...MATCH_SCENES,

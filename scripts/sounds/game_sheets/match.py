@@ -65,9 +65,10 @@ def party(sheet, cut):
 
 
 def spire(sheet, cut):
-    # An Echo is coming: a bell played backwards, as long as its ring.
+    # An Echo is coming: a note that rises into a bell played
+    # backwards, as long as its ring.
     swell = bell(659, 0.78, 0.2)[::-1]
-    sheet.once("echo-soon", mix((swell, 0, 0.7), (grow(noise(600, 1600, 0.78, 0.3, 1e6, to=1.6), 0.1), 0, 0.12)))
+    sheet.once("echo-soon", mix((swell, 0, 0.45), (grow(tone(330, 659, 0.78, 0.06, 1e6, "soft"), 0.25), 0, 0.4), (grow(noise(600, 1600, 0.78, 0.3, 1e6, to=1.6), 0.1), 0, 0.12)))
     pop = [highpass(cut.load(POPS + f"pop{i}.ogg", 0, 0.12), 250) for i in (4, 5, 6)]
     for i, y in enumerate(pop):
         rate = (1.0, 1.12, 0.9)[i]

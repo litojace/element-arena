@@ -109,12 +109,14 @@ function climb() {
     for (const p of echoes()) arena.bots.delete(p.id);
   };
   const spire = arena.raid.spire;
-  stage.scene("wave", "Echoes come; a wave is beaten", () => {
+  stage.scene("wave", "A wave is beaten; the next Echoes come", () => {
     stage.until(() => echoes().length > 0 && !spire.spawns.length);
     quiet();
     stage.wait(0.5);
     beat();
-    stage.wait(0.8);
+    // The next ones' rings, until they step out.
+    stage.until(() => !!spire.spawns.length);
+    stage.until(() => !spire.spawns.length);
   });
   while (spire.wave < spire.waves) stage.tick();
   while (spire.wave === spire.waves && spire.clearedAt === undefined) {
