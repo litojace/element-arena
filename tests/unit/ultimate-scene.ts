@@ -9,18 +9,20 @@ export function deep(overrides: Record<string | symbol, unknown> = {}): any {
   });
 }
 /**
- * A scene that notes how wide each ellipse is stroked, how far each arc
- * reaches, each line's ends, each filled ellipse and each filled outline. Its
+ * A scene that notes how wide and how strongly each ellipse is stroked, how
+ * far each arc reaches, each line's ends, each filled ellipse and each filled outline. Its
  * tweens run through at once, at three moments, or never where they are
  * `held`: only what a frame draws is noted.
  */
 export function fakeScene({ held = false } = {}) {
   const widths: number[] = [],
+    strengths: number[] = [],
     arcs: number[] = [],
     lines: number[][] = [],
     ellipses: number[][] = [],
     outlines: { x: number; y: number }[][] = [];
   const graphics = () => {
+    let strength = 0;
     const g: any = new Proxy(
       {},
       {
@@ -28,7 +30,11 @@ export function fakeScene({ held = false } = {}) {
           key === "scene"
             ? scene
             : (...a: any[]) => {
-                if (key === "strokeEllipse") widths.push(a[2]);
+                if (key === "lineStyle") strength = a[2];
+                if (key === "strokeEllipse") {
+                  widths.push(a[2]);
+                  strengths.push(strength);
+                }
                 if (key === "fillEllipse") ellipses.push(a);
                 if (key === "fillPoints") outlines.push(a[0]);
                 if (key === "arc") arcs.push(a[2]);
@@ -60,5 +66,14 @@ export function fakeScene({ held = false } = {}) {
       },
     },
   });
-  return { scene, graphics, widths, arcs, lines, ellipses, outlines };
+  return {
+    scene,
+    graphics,
+    widths,
+    strengths,
+    arcs,
+    lines,
+    ellipses,
+    outlines,
+  };
 }

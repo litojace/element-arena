@@ -35,9 +35,6 @@ export const BESPOKE: ReadonlySet<string> = new Set([
   "mochi-pound",
   "kraken-grasp",
   "crystal-cage",
-  // Terradon's rework (30 Nov 2026) draws its own rock and dust.
-  "shell-ricochet",
-  "aftershock",
   "mountain-wake",
   "sticky-mochi",
   "magma-leap",

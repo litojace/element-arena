@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import { CHARACTERS, type Ability, type Zone } from "@arena/shared";
+import { fxFor } from "../../apps/client/src/fx-engine";
+import { terradonFx } from "../../apps/client/src/skill-fx/terradon";
+import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import { fakeScene } from "./ultimate-scene";
+
+/**
+ * Terradon's redrawn moves show the floor the server hits: no more and no
+ * less of it, on every graphics level.
+ */
+const AT: Pt = { x: 640, y: 360 };
+const { basic, skills } = CHARACTERS.terradon;
+const move = (id: string): Ability =>
+  [basic, ...skills].find((a) => a.id === id)!;
+const LOOKS = {
+  "every effect": {},
+  "Low graphics": { density: 0.35 },
+  "Reduce motion": { reduced: true },
+};
+/** How far out of the caster on the floor, from the height it is drawn at. */
+const away = (p: Pt, foot = 0) =>
+  Math.hypot(p.x - AT.x, (p.y - AT.y - foot) / SQ);
+/** Runs a shot at the moments given, as the scene's tweens would. */
+const shotAt =
+  (...moments: number[]) =>
+  (_ms: number, draw: (k: number) => void) =>
+    moments.forEach((k) => draw(k));
+
+describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
+  const stage = () => {
+    const made = fakeScene({ held: true });
+    Object.assign(fxFor(made.scene), look);
+    return made;
+  };
+
+  it("breaks the floor to Aftershock's edge and not past it", () => {
+    const { graphics, widths, strengths, lines } = stage(),
+      a = move("aftershock"),
+      zone = {
+        id: 7,
+        owner: "me",
+        ability: a,
+        ...AT,
+        radius: a.radius,
+        color: 0xc79a5b,
+      } as unknown as Zone;
+    for (const progress of [0.3, 0.5, 0.52, 0.6, 1])
+      terradonFx.aftershock.zone!(graphics(), zone, progress, 0);
+    expect(widths).toContain(a.radius * 2);
+    // Its last beat hurts as it ends: its edge (its ink, then
+    // its line, each time) is as strong then as before.
+    expect(strengths.slice(-2)).toEqual(strengths.slice(0, 2));
+    const far = lines.map(([x1, y1, x2, y2]) =>
+      Math.max(away({ x: x1, y: y1 }), away({ x: x2, y: y2 })),
+    );
+    expect(lines.length).toBeGreaterThan(60);
+    // A crack's lit lip is 3 px under it, a thrown plate 14 px over it.
+    expect(Math.max(...far)).toBeLessThan(a.radius + 18);
+    expect(Math.max(...far)).toBeGreaterThan(a.radius * 0.95);
+  });
+
+  it("ploughs the whole half circle Boulder Swipe hits, inside its reach", () => {
+    const { scene, outlines } = stage(),
+      a = move("boulder-swipe");
+    terradonFx["boulder-swipe"].cast!(
+      scene,
+      a,
+      AT.x,
+      AT.y,
+      0,
+      0xc79a5b,
+      shotAt(0, 0.1, 0.2, 0.3),
+      () => AT,
+    );
+    // The furrow is the longest outline drawn.
+    const furrow = outlines.reduce((p, q) => (q.length > p.length ? q : p)),
+      foot = 13,
+      ways = furrow.map((p) =>
+        Math.atan2((p.y - AT.y - foot) / SQ, p.x - AT.x),
+      );
+    expect(Math.min(...ways)).toBeCloseTo(-Math.PI / 2, 1);
+    expect(Math.max(...ways)).toBeCloseTo(Math.PI / 2, 1);
+    for (const p of furrow) expect(away(p, foot)).toBeLessThan(a.range);
+  });
+
+  it("throws Shell Up's scutes out to the edge of its burst", () => {
+    const { scene, ellipses } = stage(),
+      a = move("shell-up");
+    terradonFx["shell-up"].impact!(
+      scene,
+      a,
+      AT.x,
+      AT.y,
+      0xc79a5b,
+      shotAt(0.45),
+    );
+    // Each scute's shade, 28 px wide, lies under it.
+    const out = ellipses
+      .filter(([, , w]) => w < 60)
+      .map(([x, y]) => away({ x, y }, 11));
+    expect(Math.max(...out)).toBeLessThan(a.burst!.radius);
+    expect(Math.max(...out)).toBeGreaterThan(a.burst!.radius * 0.8);
+  });
+});

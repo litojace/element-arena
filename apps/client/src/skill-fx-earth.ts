@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import type { Ability, Projectile, Zone } from "@arena/shared";
+import type { Ability, Projectile } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
 import {
   TAU,
@@ -102,230 +102,6 @@ function sweep(
     SAND,
     0.6 * fade,
   );
-}
-
-function boulderSwipe(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  // Start where the caster is drawn (not the server position it was cast from).
-  const origin = at?.() ?? { x: x0, y: y0 },
-    { x, y } = origin;
-  const fx = fxFor(scene);
-  const hx = x + Math.cos(angle) * a.range * 0.7,
-    hy = y + Math.sin(angle) * a.range * 0.6;
-  rocks(fx, hx, hy, 10, [120, 300], [80, 260], {
-    angle,
-    spread: 0.8,
-    size: [3.5, 6],
-  });
-  dust(fx, hx, hy, 6, [40, 140], { angle, spread: 1, size: [12, 20] });
-  shot(fx.reduced ? 160 : 300, (k) => {
-    // The strike stays on the caster while it moves.
-    const { x, y } = at?.() ?? origin,
-      cy = y - 8;
-    sweep(fx, x, cy, a, angle, k, color, 12);
-  });
-}
-
-/**
- * Shell Up: Terradon pulls into its shell (the rig hides everything else).
- * A hard, mossy shimmer of shell plates closes over it, and green motes rise
- * on each heal tick.
- */
-function shellUp(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  _color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    ms = Math.min(2600, (a.duration ?? 2.5) * 1000),
-    cy = y - 22;
-  rocks(fx, x, y, 5, [40, 120], [60, 160], { size: [2, 3] });
-  shot(fx.reduced ? 600 : ms, (k) => {
-    const close = Math.min(1, k / 0.12),
-      fade = k > 0.9 ? (1 - k) / 0.1 : 1,
-      r = 46 - 8 * close;
-    // Plates of the shell's guard, slowly turning.
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * Math.PI * 2 + k * 0.8,
-        hx = x + Math.cos(ang) * r * 0.75,
-        hy = cy + Math.sin(ang) * r * 0.55;
-      const hex = Array.from({ length: 6 }, (_, j) => ({
-        x: hx + Math.cos((j / 6) * Math.PI * 2) * 11,
-        y: hy + Math.sin((j / 6) * Math.PI * 2) * 9,
-      }));
-      fx.solid
-        .lineStyle(2.5, SAND, 0.55 * fade * close)
-        .strokePoints(hex, true);
-    }
-    fx.solid
-      .lineStyle(4, DARK, 0.3 * fade)
-      .strokeEllipse(x, cy, r * 2, r * 1.6);
-    fx.solid
-      .lineStyle(2, LEAF, 0.7 * fade)
-      .strokeEllipse(x, cy, r * 2, r * 1.6);
-    fx.glow(x, cy, 58, LEAF, 0.22 * fade);
-  });
-  // Regrowth: a little green rise on each heal tick (every half second).
-  const ticks = Math.round((a.duration ?? 2.5) / 0.5);
-  for (let i = 0; i < ticks; i++)
-    scene.time.delayedCall(400 + i * 500, () =>
-      fx.burst({
-        x,
-        y: cy,
-        z: 10,
-        count: 4,
-        kind: "mote",
-        color: [LEAF, 0xd8ffb8],
-        speed: [8, 30],
-        up: [50, 100],
-        life: [0.6, 1],
-        size: [1.5, 2.4],
-        drag: 2,
-      }),
-    );
-}
-/**
- * Shell Ricochet: Terradon, tucked in its shell (the rig), shoots off with a
- * kick of dust; while it rolls, grit sprays from under the shell and a
- * shower of chips flies wherever it turns off a wall.
- */
-function shellRicochet(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  _color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  const fx = fxFor(scene),
-    origin = at?.() ?? { x: x0, y: y0 },
-    ms = (a.range / Math.max(1, a.speed)) * 1000;
-  dust(fx, origin.x, origin.y + 8, 8, [80, 200], {
-    angle: angle + Math.PI,
-    spread: 1.2,
-    size: [10, 16],
-  });
-  fx.shake(100, 0.004);
-  let last = { ...origin },
-    heading = angle;
-  shot(fx.reduced ? Math.min(ms, 300) : ms, () => {
-    const now = at?.() ?? origin,
-      dx = now.x - last.x,
-      dy = now.y - last.y;
-    if (Math.hypot(dx, dy) < 2) return;
-    const dir = Math.atan2(dy, dx);
-    // Off a wall: chips fly from where it turned.
-    if (
-      Math.abs(Math.atan2(Math.sin(dir - heading), Math.cos(dir - heading))) > 1
-    )
-      rocks(fx, now.x, now.y, 8, [80, 240], [120, 260], { size: [2.5, 5] });
-    heading = dir;
-    fx.trail(`sr${Math.round(origin.x)}`, 0.05, () =>
-      dust(fx, now.x, now.y + 10, 1, [20, 60], {
-        angle: dir + Math.PI,
-        spread: 0.8,
-        size: [8, 12],
-      }),
-    );
-    fx.floorSolid
-      .lineStyle(5, DARK, 0.35)
-      .lineBetween(last.x, last.y + 12, now.x, now.y + 12);
-    last = { ...now };
-  });
-}
-
-/** Aftershock, at the cast: Terradon stamps and the quake rolls out. */
-function aftershockStamp(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  _angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  const origin = at?.() ?? { x: x0, y: y0 };
-  const fx = fxFor(scene),
-    r = a.radius;
-  rocks(fx, origin.x, origin.y, 16, [120, 360], [200, 460], { size: [3, 6] });
-  dust(fx, origin.x, origin.y, 10, [160, 320], { size: [12, 20] });
-  fx.decal({ kind: "crack", x: origin.x, y: origin.y, r: 70, color, life: 3 });
-  fx.shake(240, 0.007);
-  shot(fx.reduced ? 200 : 520, (k) => {
-    const { x, y } = at?.() ?? origin;
-    const wave = r * ease(k);
-    fx.floorSolid
-      .lineStyle(12 * (1 - k), DARK, 0.3 * (1 - k))
-      .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
-    fx.floorSolid
-      .lineStyle(6 * (1 - k), SAND, 0.7 * (1 - k))
-      .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
-  });
-}
-
-/**
- * Aftershock: the ground round Terradon shakes. A cracked rim marks how far
- * it reaches, and a tremor ring runs out from Terradon every half second (when
- * it hurts whoever moved). Only lines and a few motes: it is large.
- */
-function aftershock(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    x = z.x,
-    y = z.y,
-    fade =
-      progress > 0.88 ? (1 - progress) / 0.12 : Math.min(1, progress / 0.06),
-    age = progress * (z.ability.duration || 3),
-    beat =
-      (age % (z.ability.tickInterval ?? 0.5)) / (z.ability.tickInterval ?? 0.5),
-    jolt = fx.reduced ? 0 : Math.sin(now / 28) * 2.5 * (1 - beat);
-  fx.floorSolid
-    .lineStyle(6, DARK, 0.55 * fade)
-    .strokeEllipse(x + jolt, y, r * 2, r * 2 * 0.82);
-  fx.floorSolid
-    .lineStyle(3, SAND, 0.75 * fade)
-    .strokeEllipse(x + jolt, y, r * 2 - 10, (r * 2 - 10) * 0.82);
-  // Cracks across the rim.
-  for (let i = 0; i < 16; i++) {
-    const ang = (i * TAU) / 16 + hash(z.id + i) * 0.2,
-      cx = x + Math.cos(ang) * r,
-      cy = y + Math.sin(ang) * r * 0.82,
-      len = 14 + hash(i * 3) * 12;
-    fx.floorSolid
-      .lineStyle(3, DARK, 0.45 * fade)
-      .lineBetween(
-        cx - Math.cos(ang) * len,
-        cy - Math.sin(ang) * len * 0.82,
-        cx + Math.cos(ang) * len * 0.5 + jolt,
-        cy + Math.sin(ang) * len * 0.41,
-      );
-  }
-  // The tremor ring of this beat.
-  const ring = r * ease(beat);
-  fx.floorSolid
-    .lineStyle(8 * (1 - beat), SAND, 0.5 * (1 - beat) * fade)
-    .strokeEllipse(x, y, ring * 2, ring * 2 * 0.82);
-  fx.trail(`as${z.id}`, 0.12, () => {
-    const ang = Math.random() * TAU;
-    dust(fx, x + Math.cos(ang) * r, y + Math.sin(ang) * r * 0.82, 1, [10, 40], {
-      size: [8, 12],
-    });
-  });
 }
 
 function earthHit(
@@ -1072,37 +848,6 @@ function grudgeThump(
     fx.glow(x, y - 20, 50, color, 0.3 * fade);
   });
 }
-/** Shell Up ends: the shell bursts open and shoves everyone close away. */
-function shellBurst(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    r = a.burst?.radius ?? 140;
-  rocks(fx, x, y, 10, [140, 300], [120, 300], { size: [2, 4] });
-  fx.shake(120, 0.004);
-  shot(fx.reduced ? 160 : 360, (k) => {
-    const rr = 24 + ease(k) * r;
-    fx.floorSolid
-      .lineStyle(8 * (1 - k), DARK, 0.3 * (1 - k))
-      .strokeEllipse(x, y, rr * 2, rr * 2 * SQ);
-    fx.floorSolid
-      .lineStyle(4 * (1 - k), color, 0.8 * (1 - k))
-      .strokeEllipse(x, y, rr * 2, rr * 2 * SQ);
-    // Shell plates thrown outward.
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * TAU + 0.3,
-        d = 30 + ease(k) * r * 0.8,
-        px = x + Math.cos(ang) * d,
-        py = y - 18 + Math.sin(ang) * d * SQ;
-      fx.solid.fillStyle(PLATE_LIGHT, 0.9 * (1 - k)).fillCircle(px, py, 6);
-    }
-  });
-}
 export const earthKit: FxKit = {
   projectile: { "bush-boomerang": boomerang },
   cast: {
@@ -1115,16 +860,10 @@ export const earthKit: FxKit = {
       burrowCharge(scene, a, x, y, angle, color, shot, true);
       landslideDigIn(scene, x, y, angle, shot);
     },
-    "boulder-swipe": boulderSwipe,
-    "shell-ricochet": shellRicochet,
-    "shell-up": shellUp,
-    aftershock: aftershockStamp,
     "mountain-wake": mountainRises,
   },
-  zone: { aftershock },
   windup: { landslide: landslideWindup },
   impact: {
-    "shell-up": shellBurst,
     "burrow-rush": rushContact,
     landslide: landslideEruption,
     "bush-boomerang": pebbleImpact,

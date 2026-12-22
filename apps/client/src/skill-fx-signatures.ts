@@ -624,30 +624,6 @@ const dust = (
   });
 const tip = (x: number, y: number, angle: number, d: number) =>
   [x + Math.cos(angle) * d, y + Math.sin(angle) * d] as const;
-const boulderSwipe: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 150) * 0.75);
-  // The boulder scrapes the ground: gravel thrown along the swing.
-  chunks(fx, tx, ty, 8, STONE, [90, 230], [1.8, 3.6], {
-    angle,
-    spread: 0.9,
-    z: 10,
-  });
-  dust(fx, tx, ty, 4, [30, 90], { angle, spread: 1 });
-  fx.decal({ kind: "crack", x: tx, y: ty, r: 16, color: 0x5a4a3a, life: 2.4 });
-};
-const shellUp: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // It drops into its shell: dust puffs out round the rim and loose
-  // pebbles patter down off its back.
-  ring(10, (t) =>
-    dust(fx, x + Math.cos(t) * 16, y + Math.sin(t) * 9, 1, [30, 60], {
-      angle: t,
-      spread: 0.25,
-    }),
-  );
-  chunks(fx, x, y, 5, STONE, [20, 60], [1.2, 2.2], { z: 26 });
-};
 const burrowRush: CastFn = (scene, _a, x, y, angle) => {
   const fx = fxFor(scene),
     back = angle + Math.PI;
@@ -1370,8 +1346,6 @@ const SIGNATURES: Record<string, Sig> = {
   "static-glide": { cast: staticGlide },
   "coil-swipe": { cast: coilSwipe },
   "magnet-lash": { projectile: magnetTrail, impact: magnetHit },
-  "boulder-swipe": { cast: boulderSwipe },
-  "shell-up": { cast: shellUp },
   "burrow-rush": { cast: burrowRush, impact: burrowLand },
   "rump-bump": { cast: rumpBump },
   ghostfire: { projectile: ghostfireTrail, impact: ghostfireHit },
