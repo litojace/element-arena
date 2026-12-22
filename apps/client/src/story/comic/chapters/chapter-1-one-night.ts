@@ -621,7 +621,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             {
               // Pinned up behind it, where it can see it.
               picture: "acorn-card",
-              spot: { x: 40, bottom: 57, height: 15 },
+              spot: { x: 40, bottom: 54, height: 15 },
               tilt: -4,
             },
           ],
