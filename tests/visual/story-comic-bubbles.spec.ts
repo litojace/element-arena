@@ -264,7 +264,7 @@ test("a name shows at a speaker's first line, and is read on every one", async (
   }
 });
 
-// Placing one panel's took 20 ms here and about 60 on a busy machine
+// Placing one panel's took about 35 ms here and up to 100 on a busy machine
 // (22 Dec); a CI runner is up to two and a half times slower.
 test("bubbles are placed quickly, once, and never while a panel plays", async ({
   browser,

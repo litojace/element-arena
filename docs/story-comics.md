@@ -149,11 +149,14 @@ All of these are optional:
 | `until`    | When the bubble fades out again while its panel plays on, ms.                                                                                                                                                                                      |
 
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
-for a Keeper; `face` when its face isn't at its top, so tails go there (a
-shellkin has one already, `cast/pet-face.ts`); `faceless: true` for a thing.
+for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
+round it, so tails go to the face itself (a shellkin has one already,
+`cast/pet-face.ts`); `faceless: true` for a thing.
 
-Bubbles are placed before their page shows, never in a frame: about 20 ms a
-panel in the cloud container.
+Bubbles are placed before their page shows, never in a frame: the first
+page's as the comic opens, the others' one panel at a time while it is read.
+A panel took about 35 ms in the cloud container (22 Dec: the slowest 98 ms,
+and 145 ms for the first one of all). Not measured on a real phone.
 
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
