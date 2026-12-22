@@ -1,3 +1,4 @@
+import { SCRIPT_KINDS } from "../../apps/client/src/perf/longest-frames";
 import { describe, expect, it } from "vitest";
 import {
   BattlePerfMeter,
@@ -248,6 +249,83 @@ describe("late echoes from the meter", () => {
     expect(battlePerfSchema.safeParse(report).error?.issues ?? []).toEqual([]);
     m.reset();
     expect(m.summary().lateEchoes).toBeUndefined();
+  });
+});
+
+describe("the longest frames in the report", () => {
+  /** 60 fps from `t`, `ms` long; returns when it ended. */
+  const play = (m: BattlePerfMeter, t: number, ms: number) => {
+    const end = t + ms;
+    for (; t < end; t += 16) m.frame(t, true, { work: 4 });
+    return t;
+  };
+  it("says when they came, longest first, and at most three", () => {
+    const m = new BattlePerfMeter();
+    let t = play(m, 1000, 10_000);
+    for (const stall of [80, 400, 60, 120]) {
+      t += stall - 16;
+      m.frame(t, true, { work: 7 });
+      t = play(m, t + 16, 5000);
+    }
+    const frames = m.detail().longFrames!;
+    expect(frames.map((f) => f.ms)).toEqual([400, 120, 80]);
+    expect(frames[0].at).toBeCloseTo(15.5, 0);
+    expect(frames[2].at).toBeCloseTo(10, 0);
+    expect(frames[0].work).toBe(7);
+    // No long animation frames here (Node): nothing claimed about them.
+    expect(frames[0].main).toBeUndefined();
+  });
+  it("says nothing about a match without one", () => {
+    const m = new BattlePerfMeter();
+    play(m, 0, 20_000);
+    expect(m.detail().longFrames).toBeUndefined();
+  });
+  it("numbers the matches since the game was opened, a paused one once", () => {
+    const m = new BattlePerfMeter();
+    m.reset(); // the scene is made
+    play(m, 0, 2000);
+    m.frame(2100, false); // between rounds
+    play(m, 5000, 2000);
+    expect(m.detail().sessionMatch).toBe(1);
+    m.reset(); // reported
+    m.reset(); // the next scene is made
+    play(m, 9000, 2000);
+    expect(m.detail().sessionMatch).toBe(2);
+    expect(m.detail().longFrames).toBeUndefined();
+  });
+  const base = () => ({
+    ...new BattlePerfMeter().summary(),
+    quality: "low" as const,
+    setting: "auto" as const,
+    density: 1.25,
+  });
+  it("is accepted by the server with every kind of script, and may be missing", () => {
+    for (const by of [...SCRIPT_KINDS, "other"])
+      expect(
+        battlePerfSchema.safeParse({
+          ...base(),
+          sessionMatch: 1,
+          longFrames: [
+            {
+              at: 3.2,
+              ms: 412,
+              work: 390,
+              main: 405,
+              script: 398,
+              render: 5,
+              by,
+            },
+            { at: 9, ms: 61 },
+          ],
+        }).error?.issues ?? [],
+      ).toEqual([]);
+    expect(battlePerfSchema.safeParse(base()).success).toBe(true);
+  });
+  it("takes nothing else along (a script's address or name)", () => {
+    const longFrames = [{ at: 1, ms: 60, sourceURL: "https://example.com" }];
+    expect(battlePerfSchema.safeParse({ ...base(), longFrames }).success).toBe(
+      false,
+    );
   });
 });
 

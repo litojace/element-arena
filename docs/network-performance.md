@@ -496,6 +496,19 @@ what was on screen. Each report now also carries:
   `attacksSlow`, the boss attacks most often being warned of in the slowest
   frames.
 
+- `longFrames` (22 Dec 2026): the three longest frames over 50 ms, longest
+  first. `at` is the second of live play each ended at, `ms` its length,
+  `work` our own step in it. Where the browser tells (Chrome and the
+  Android app, `perf/longest-frames.ts`), `main` is how long the page's main
+  thread was busy meanwhile, `script` and `render` (style, layout, paint)
+  how much of that was which, and `by` what started its longest script
+  (`user-callback` is our drawing loop or a timer, `module-script` is code
+  loading). A long frame with a small `main` was waiting on the graphics
+  side.
+- `sessionMatch`: which match this is since the game was opened. On the
+  owner's Moto the first match of each of three sessions froze once for over
+  250 ms, and none of the eleven after it did.
+
 All of them are technical numbers in `KEEP`; still no account, name or
 room code (`tests/unit/perf-reports.test.ts`, `tests/unit/battle-perf.test.ts`).
 

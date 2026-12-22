@@ -308,5 +308,40 @@ export const battlePerfSchema = z
       .array(z.string().regex(/^[a-z0-9-]{1,32}$/))
       .max(3)
       .optional(),
+    /**
+     * The longest frames over 50 ms (client perf/longest-frames.ts): the
+     * second of live play they ended at, their length, our own step in
+     * them, and where the browser tells, how long the main thread was busy
+     * and how much of that was script and style, layout and paint (ms).
+     */
+    longFrames: z
+      .array(
+        z
+          .object({
+            at: z.number().min(0).max(36_000),
+            ms: z.number().min(0).max(10_000),
+            work: z.number().min(0).max(10_000).optional(),
+            main: z.number().min(0).max(10_000).optional(),
+            script: z.number().min(0).max(10_000).optional(),
+            render: z.number().min(0).max(10_000).optional(),
+            /** What started the longest script. */
+            by: z
+              .enum([
+                "user-callback",
+                "event-listener",
+                "resolve-promise",
+                "reject-promise",
+                "classic-script",
+                "module-script",
+                "other",
+              ])
+              .optional(),
+          })
+          .strict(),
+      )
+      .max(3)
+      .optional(),
+    /** Which match since the game was opened (1 is the first). */
+    sessionMatch: z.number().int().min(1).max(100_000).optional(),
   })
   .strict();
