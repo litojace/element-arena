@@ -5,12 +5,12 @@ import { smoothstep } from "./animation/fade-curves";
 import {
   TAU,
   ease,
-  hash,
   type FxKit,
   type G,
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { LEAF_STORM } from "./ultimate-fx/leaf-storm";
 /**
  * The Nature kit (Pangrove and Mossloth): leaf scales, a tongue, seedlings,
  * roots and slowed time.
@@ -291,80 +291,6 @@ function tunnelUp(
   });
 }
 /**
- * Leaf Storm bursts at its end: every blade flies outward over the real
- * burst reach, in a ring of leaves.
- */
-function stormBurst(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    R = a.explosion ?? 300;
-  fx.shake(160, 0.006);
-  leaves(fx, x, y, fx.reduced ? 8 : 16, [220, 420]);
-  shot(fx.reduced ? 260 : 480, (k) => {
-    fx.shockwave(x, y + 6, R * ease(k), k, LEAF, 10, SQ);
-    for (let i = 0; i < 8; i++) {
-      const ang = (i * TAU) / 8,
-        d = 40 + (R - 40) * ease(k);
-      leaf(
-        fx.solid,
-        x + Math.cos(ang) * d,
-        y - 12 + Math.sin(ang) * d * SQ,
-        22,
-        ang,
-        i % 2 ? LEAF : LEAF_LIGHT,
-        0.95 * (1 - k),
-      );
-    }
-    fx.glow(x, y - 12, 60 * (1 - k * 0.5), color, 0.4 * (1 - k));
-    if (fx.lavish) {
-      // Wind tears out from the eye in streaks, ahead of the leaves.
-      for (let i = 0; i < 16; i++) {
-        const ang = (i * TAU) / 16 + hash(i + 9) * 0.2,
-          d0 = 30 + R * 0.25 * ease(k),
-          d1 = 30 + R * (0.45 + hash(i * 3) * 0.5) * ease(Math.min(1, k * 1.4));
-        fx.floor
-          .lineStyle(2.5, i % 2 ? LEAF_LIGHT : 0xffffff, 0.7 * (1 - k))
-          .lineBetween(
-            x + Math.cos(ang) * d0,
-            y + 6 + Math.sin(ang) * d0 * SQ,
-            x + Math.cos(ang) * d1,
-            y + 6 + Math.sin(ang) * d1 * SQ,
-          );
-      }
-      // A second, slower ring of leaves, turning as it flies.
-      for (let i = 0; i < 12; i++) {
-        const ang = (i * TAU) / 12 + Math.PI / 12 + k * 1.2,
-          d = 30 + (R * 0.75 - 30) * ease(k);
-        leaf(
-          fx.solid,
-          x + Math.cos(ang) * d,
-          y - 8 + Math.sin(ang) * d * SQ,
-          14,
-          ang + k * 6,
-          i % 3 ? LEAF_DEEP : BLOOM,
-          0.9 * (1 - k),
-        );
-      }
-      if (k > 0.12)
-        fx.shockwave(
-          x,
-          y + 6,
-          R * 0.85 * ease((k - 0.12) / 0.88),
-          (k - 0.12) / 0.88,
-          LEAF_LIGHT,
-          5,
-          SQ,
-        );
-    }
-  });
-}
-/**
  * A seedling goes off: roots burst up and coil round it, with a puff of
  * petals, over its real burst radius.
  */
@@ -520,58 +446,6 @@ function tunnelCast(
     fx.floor
       .fillStyle(SOIL_DARK, 0.5 * (1 - k))
       .fillEllipse(x, y + 10, 50 * (1 - k * 0.3), 50 * SQ * (1 - k * 0.3));
-  });
-}
-/** Leaf Storm: the ultimate wash, and the plates lift off in a swirl. */
-function stormCast(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  const fx = fxFor(scene);
-  fx.ultimate(color, 600);
-  leaves(fx, x, y - 10, 10, [60, 180]);
-  shot(fx.reduced ? 200 : 360, (k) => {
-    const p = at?.() ?? { x, y };
-    for (let i = 0; i < 6; i++) {
-      const ang = (i * TAU) / 6 + k * 5,
-        d = 20 + (a.radius - 20) * ease(k);
-      leaf(
-        fx.solid,
-        p.x + Math.cos(ang) * d,
-        p.y - 14 + Math.sin(ang) * d * SQ,
-        18,
-        ang + Math.PI / 2,
-        i % 2 ? LEAF : LEAF_DEEP,
-        0.9 * (1 - k),
-      );
-    }
-    if (fx.lavish) {
-      // The wind picks up: three spiral gusts wind out from Pangrove.
-      for (let arm = 0; arm < 3; arm++) {
-        const pts = Array.from({ length: 10 }, (_, j) => {
-          const t = j / 9,
-            ang = (arm * TAU) / 3 + k * 6 + t * 2.4,
-            d = 14 + (a.radius * 0.9 - 14) * ease(k) * t;
-          return {
-            x: p.x + Math.cos(ang) * d,
-            y: p.y - 10 + Math.sin(ang) * d * SQ,
-          };
-        });
-        fx.g
-          .lineStyle(3, arm % 2 ? LEAF_LIGHT : 0xffffff, 0.75 * (1 - k))
-          .strokePoints(pts, false);
-      }
-      const R = 20 + a.radius * ease(k);
-      fx.floor
-        .lineStyle(3, LEAF_LIGHT, 0.6 * (1 - k))
-        .strokeEllipse(p.x, p.y + 6, R * 2, R * 2 * SQ);
-    }
   });
 }
 /** Sloth Time: a lazy chime ring at Mossloth as the bubble forms at the aim. */
@@ -860,102 +734,6 @@ export function plateFx(
     grav: 700,
   });
 }
-/**
- * Leaf Storm in progress, drawn each frame while the server holds it: the
- * blades where they really are (each a stream of leaves from Pangrove out to
- * its tip, the spoke that hits), and the storm's reach on the ground, which
- * brightens as the final burst nears.
- */
-export function drawLeafStorm(
-  scene: Phaser.Scene,
-  id: string,
-  x: number,
-  y: number,
-  blades: { x: number; y: number; angle: number }[],
-  a: Ability,
-  left: number,
-  reduced: boolean,
-) {
-  const fx = fxFor(scene),
-    reach = a.radius + (a.cyclone?.blade ?? 26),
-    soon = Math.max(0, 1 - left / 0.6);
-  fx.floor
-    .fillStyle(LEAF, 0.06 + 0.06 * soon)
-    .fillEllipse(x, y + 8, reach * 2, reach * 2 * SQ);
-  // The burst coming: its edge, kept full size on every graphics level.
-  fx.essential(() =>
-    fx.floor
-      .lineStyle(2 + 2 * soon, soon > 0 ? LEAF_LIGHT : LEAF, 0.35 + 0.45 * soon)
-      .strokeEllipse(x, y + 8, reach * 2, reach * 2 * SQ),
-  );
-  if (fx.lavish) {
-    // Wind rings whirling inside the storm, with the blades.
-    const spin = blades[0]?.angle ?? 0;
-    for (const [f, off, len] of [
-      [0.45, 0.6, 1.4],
-      [0.7, 2.4, 1.1],
-      [0.45, 3.7, 1.0],
-    ] as const) {
-      const pts = Array.from({ length: 9 }, (_, j) => {
-        const t = spin * 1.3 + off - (j / 8) * len;
-        return {
-          x: x + Math.cos(t) * a.radius * f,
-          y: y - 6 + Math.sin(t) * a.radius * f * SQ,
-        };
-      });
-      fx.g.lineStyle(2, 0xffffff, 0.45 + 0.3 * soon).strokePoints(pts, false);
-    }
-    // Grass flattened round the reach, brightening as the burst nears.
-    for (let i = 0; i < 18; i++) {
-      const t = (i * TAU) / 18 + spin * 0.5,
-        d = reach * 0.93;
-      fx.floor
-        .lineStyle(2, LEAF_LIGHT, 0.25 + 0.5 * soon)
-        .lineBetween(
-          x + Math.cos(t) * d,
-          y + 8 + Math.sin(t) * d * SQ,
-          x + Math.cos(t + 0.12) * d,
-          y + 8 + Math.sin(t + 0.12) * d * SQ,
-        );
-    }
-  }
-  for (const b of blades) {
-    const dx = b.x - x,
-      dy = b.y - y;
-    // A swoosh trailing each blade round its circle.
-    fx.solid.lineStyle(6, LEAF_LIGHT, 0.35).strokePoints(
-      [0, 1, 2, 3, 4, 5, 6].map((i) => {
-        const t = b.angle - (0.55 * i) / 6;
-        return {
-          x: x + Math.cos(t) * a.radius * 0.92,
-          y: y - 14 + Math.sin(t) * a.radius * 0.92 * SQ,
-        };
-      }),
-    );
-    for (const [t, len, color] of [
-      [0.3, 18, LEAF_DEEP],
-      [0.5, 24, LEAF],
-      [0.7, 30, LEAF],
-      [0.88, 36, LEAF_LIGHT],
-      [1.05, 44, LEAF_LIGHT],
-    ] as const) {
-      const lx = x + dx * t,
-        ly = y - 14 + dy * t * SQ;
-      leaf(fx.solid, lx, ly, len + 4, b.angle + Math.PI / 2, LEAF_DEEP, 0.9);
-      leaf(fx.solid, lx, ly, len, b.angle + Math.PI / 2, color, 0.95);
-    }
-  }
-  if (reduced) return;
-  // A few torn leaves fly off the blade tips.
-  fx.trail(`leaf-storm-${id}`, 0.12, () => {
-    const b = blades[Math.floor(Math.random() * blades.length)];
-    if (b)
-      leaves(fx, b.x, b.y, 1, [60, 140], {
-        angle: b.angle + Math.PI / 2,
-        spread: 0.5,
-      });
-  });
-}
 
 export const natureKit: FxKit = {
   projectile: {
@@ -968,7 +746,7 @@ export const natureKit: FxKit = {
     "tongue-grapple": tongueCast,
     "scale-shrapnel": shrapnelCast,
     tunnel: tunnelCast,
-    "leaf-storm": stormCast,
+    "leaf-storm": LEAF_STORM.cast,
     "seed-spit": spitCast,
     seedling: spitCast,
     "sloth-time": slothCast,
@@ -980,7 +758,7 @@ export const natureKit: FxKit = {
     "seed-spit": seedImpact,
     "scale-shrapnel": bladeImpact,
     tunnel: tunnelUp,
-    "leaf-storm": stormBurst,
+    "leaf-storm": LEAF_STORM.impact,
     seedling: seedBurst,
     "lazy-swap": swapPoof,
   },

@@ -51,7 +51,8 @@ export {
   playRewindDive,
 } from "./skill-effects";
 export { installGraphicsRenderer } from "./graphics-render";
-export { drawLeafStorm, plateFx } from "./skill-fx-nature";
+export { plateFx } from "./skill-fx-nature";
+export { drawLeafStorm } from "./ultimate-fx/leaf-storm";
 export { drawSiphon } from "./skill-fx-water";
 export { krakenHold } from "./ultimate-fx/kraken-grasp";
 export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
