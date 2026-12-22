@@ -17,7 +17,11 @@ Daybreak. 17 of 18 champions had skills that only differed in size.
 Glacelle (ice) bloop-bloped like Water; Terradon's ultimate was a buff's
 sparkle.
 
-## Now
+## The synthesized casts (14 Dec), now the stand-in
+
+Players hear the recordings below ("Sounds in parts"). These play when a
+champion's file couldn't be downloaded or decoded, and in CI's Chromium,
+which has no AAC decoder. The identities and motifs are the recordings' too.
 
 `apps/client/src/skill-sounds/`: one sheet per champion, one recipe per
 ability id, built from a few instruments (`instruments.ts`). Each is a
@@ -58,11 +62,10 @@ what it is.
 
 Owner, 22 Dec: every skill's sound should fit it, "including how long the
 skill lasts and how many times it fires in one use". What each skill does,
-from the simulation: [skill-timing.md](skill-timing.md). Voltkit, Pyranda
-and Mossloth have the new sounds (the owner approved them on 22 Dec);
-so did Cindrake, Tidefin, Coilemur and Glacelle. Sunbara, Astrabun,
-Wombolder and Shadopus; Auralynx, Lumoth, Mystowl and Terradon; Duskveil,
-Halcyra and Pangrove have theirs for the owner to hear.
+from the simulation: [skill-timing.md](skill-timing.md). All 18 champions
+have them. The owner heard each group next to the sounds it replaced and
+approved them all on 22 Dec: "Duyệt âm nhóm 2", "Duyệt âm nhóm 3 và 4", and
+the first two groups before those.
 
 A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
 
