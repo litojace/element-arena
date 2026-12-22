@@ -923,21 +923,25 @@ export function mountShopPreview(
           flat,
           lift,
         );
-      for (const layer of [this.finishBehind, this.finishFront])
-        layer.clear().setPosition(ground.x, ground.y).setScale(framing.scale);
-      if (finish?.at != null)
-        finish.finish.full(
-          this.finishBehind,
-          this.finishFront,
-          finish.at,
-          !lowGraphics(),
-        );
       // Skin rings (Mythical Awakening) lie on the same floor as the aura.
       rig.groundFlat = flat;
       // The Lobby's canvas edges: particles fade out before them.
       rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
+      // After the rig: a finish fits the fighter as this frame poses it.
+      for (const layer of [this.finishBehind, this.finishFront])
+        layer.clear().setPosition(ground.x, ground.y).setScale(framing.scale);
+      if (finish?.at != null) {
+        const ink = rig.inkCircle();
+        finish.finish.full(
+          this.finishBehind,
+          this.finishFront,
+          finish.at,
+          !lowGraphics(),
+          { ...ink, y: ink.y + (y - ground.y) / framing.scale + held },
+        );
+      }
       if (!drawn) {
         drawn = true;
         const selected = revision;

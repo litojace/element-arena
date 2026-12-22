@@ -2959,6 +2959,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             scale: rigScale,
             depth: rig.root.depth,
             hp: p.hp,
+            rig,
           },
           this.feelClock,
         );

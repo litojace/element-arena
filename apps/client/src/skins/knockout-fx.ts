@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
+import type { InkCircle } from "../animation/ink-circle";
 import type { FinishSoundId } from "../sounds/sound-files";
-import { clamp01, easeIn, easeOut, hash, pop, span } from "./fx-timing";
+import { clamp01, easeIn, easeOut, hash, life, pop, span } from "./fx-timing";
 
 /**
  * Knockout finishes: about a second played over an opponent you knock out,
@@ -35,8 +36,19 @@ export interface KnockoutFinish {
    * The full show `t` seconds in, for a knockout that ended the round.
    * `behind` and `front`: layers just behind and just in front of the
    * fallen fighter. `rich`: the extra pieces of High and Medium graphics.
+   * `body`: the circle that holds the fallen fighter as it lies, before any
+   * lift (left out on a thumbnail, which has no fighter).
+   *
+   * The next screen starts to come in 1.1 s after the knockout
+   * (battle/knockout-pause.ts): what matters is over by then.
    */
-  full(behind: G, front: G, t: number, rich: boolean): void;
+  full(
+    behind: G,
+    front: G,
+    t: number,
+    rich: boolean,
+    body?: Readonly<InkCircle>,
+  ): void;
   /** How far off the ground the fallen fighter is held, in units. */
   lift?(t: number): number;
   cues: readonly KnockoutCue[];
@@ -51,11 +63,11 @@ export interface KnockoutFinish {
   ground(g: G, t: number, rich: boolean): void;
   groundCues: readonly KnockoutCue[];
 }
+/** A fallen fighter of the usual size (they measure 37 to 56 across the
+ * champions), lying where most do. */
+const USUAL: Readonly<InkCircle> = { x: 6, y: -36, r: 46 };
 /** The small version's half width: inside the ring under a fighter (36 px). */
 export const GROUND_REACH = 51;
-/** The ground plane's flatness, as the fighters' shadows. */
-const FLAT = 0.5;
-
 /**
  * Where the small versions' pieces lie: x, y, size. Between the fallen
  * fighter's shadow (which would grey them: it is drawn over this layer) and
@@ -77,8 +89,12 @@ const STREWN: readonly [number, number, number][] = [
 const INK = 0x3a2620;
 const WOOL = 0xfff6e2;
 const WOOL_SHADE = 0xe6d2ae;
-const STONE = 0xb98d5e;
-const STONE_LIGHT = 0xd9ae78;
+/** Cragmuff's own stone, lit from the upper left (boss-cragmuff-art.ts). */
+const STONE = 0xa39b85;
+const STONE_LIGHT = 0xcdc4ab;
+const STONE_DARK = 0x79735f;
+const MOSS = 0x7f9a4a;
+const MOSS_LIGHT = 0xa3bd62;
 
 /** A tuft of wool: a cloud of a few balls with an ink edge. */
 function tuft(g: G, x: number, y: number, r: number, turn: number, a = 1) {
@@ -101,157 +117,290 @@ function tuft(g: G, x: number, y: number, r: number, turn: number, a = 1) {
     g.fillCircle(bx - br * 0.12, by - br * 0.2, br * 0.8);
 }
 
-/** The boulder in its fleece coat, `sx`, `sy` its squash. */
+/** The boulder's outline, in shares of its half width and half height. */
+const ROCK: readonly [number, number][] = [
+  [-1, 0.1],
+  [-0.93, -0.36],
+  [-0.64, -0.76],
+  [-0.2, -0.96],
+  [0.3, -0.94],
+  [0.72, -0.68],
+  [0.97, -0.24],
+  [1, 0.24],
+  [0.84, 0.68],
+  [0.48, 0.92],
+  [-0.46, 0.94],
+  [-0.84, 0.62],
+];
+/** Where its cracks meet. */
+const HEART: readonly [number, number] = [0.08, 0.16];
+/** The pieces it breaks into, by the corners of ROCK each one keeps. */
+const CHUNKS: readonly (readonly number[])[] = [
+  [0, 1, 2, 3],
+  [3, 4, 5, 6],
+  [6, 7, 8, 9],
+  [9, 10],
+  [10, 11, 0],
+];
+/** Its two cracks (x, y), from the edge to the heart. */
+const CRACKS: readonly (readonly [number, number][])[] = [
+  [[0.97, -0.24], [0.66, -0.12], [0.52, 0.1], [0.28, 0.06], HEART],
+  [[-0.46, 0.94], [-0.3, 0.62], [-0.36, 0.42], [-0.1, 0.34], HEART],
+].map((c) => c.map(([x, y]) => [x, y] as [number, number]));
+/** Its wool cap's balls: x, y, size (shares of the half width). */
+const CAP: readonly [number, number, number][] = [
+  [-0.78, -0.42, 0.25],
+  [-0.5, -0.36, 0.23],
+  [-0.2, -0.3, 0.25],
+  [0.12, -0.34, 0.24],
+  [0.44, -0.32, 0.25],
+  [0.76, -0.42, 0.25],
+  [-0.68, -0.76, 0.27],
+  [-0.32, -1, 0.31],
+  [0.1, -1.06, 0.33],
+  [0.48, -0.94, 0.3],
+  [0.74, -0.7, 0.25],
+  [-0.2, -0.68, 0.34],
+  [0.24, -0.68, 0.34],
+];
+
+/** Points in a boulder of half width `w` and half height `h` at (x, y). */
+const placed =
+  (x: number, y: number, w: number, h: number) =>
+  ([u, v]: readonly [number, number]): Pt => ({ x: x + u * w, y: y + v * h });
+
+/**
+ * A real boulder: gray stone, lit from the upper left, two cracks, moss on
+ * its shoulder, and a thick cap of wool. `bottom` is where it stands.
+ */
 function boulder(
   g: G,
   x: number,
   bottom: number,
-  sx: number,
-  sy: number,
+  w: number,
+  h: number,
   rich: boolean,
 ) {
-  const R = 27,
-    cy = bottom - R * sy;
-  const at = (ux: number, uy: number): Pt => ({
-    x: x + ux * R * sx,
-    y: cy + uy * R * sy,
-  });
-  const rim = 11;
-  const curls: [Pt, number][] = [];
-  for (let i = 0; i < rim; i++) {
-    const w = (i / rim) * TAU + 0.2;
-    curls.push([at(Math.cos(w) * 0.8, Math.sin(w) * 0.8), 9 + hash(i) * 2.4]);
-  }
-  g.fillStyle(INK, 1);
-  for (const [p, r] of curls) g.fillCircle(p.x, p.y, r + 1.7);
-  g.fillStyle(WOOL_SHADE, 1);
-  for (const [p, r] of curls) g.fillCircle(p.x, p.y, r);
-  g.fillEllipse(x, cy, R * 1.7 * sx, R * 1.7 * sy);
-  g.fillStyle(WOOL, 1);
-  for (const [p, r] of curls) g.fillCircle(p.x - 1.4, p.y - 2.4, r * 0.82);
-  g.fillEllipse(x - 1.5, cy - 3 * sy, R * 1.55 * sx, R * 1.45 * sy);
-  // The rock showing through the coat's front: this is a boulder, honest.
-  const rock = [
-    at(-0.5, 0.02),
-    at(-0.24, -0.34),
-    at(0.22, -0.32),
-    at(0.52, 0.04),
-    at(0.36, 0.46),
-    at(-0.3, 0.48),
-  ];
+  const y = bottom - h * 0.94,
+    at = placed(x, y, w, h),
+    rock = ROCK.map(at);
   g.fillStyle(STONE, 1).fillPoints(rock, true);
+  // Its flat faces: light on the upper left, shade underneath.
   g.fillStyle(STONE_LIGHT, 1).fillPoints(
-    [at(-0.5, 0.02), at(-0.24, -0.34), at(0.22, -0.32), at(0.02, -0.02)],
+    [ROCK[0], ROCK[1], ROCK[2], [-0.3, -0.5], [-0.42, -0.02], [-0.72, 0.2]].map(
+      (p) => at(p as [number, number]),
+    ),
     true,
   );
-  g.lineStyle(1.7, INK, 1).strokePoints(rock, true, true);
-  g.lineStyle(1.3, INK, 0.7).lineBetween(
-    at(0.02, -0.02).x,
-    at(0.02, -0.02).y,
-    at(0.12, 0.26).x,
-    at(0.12, 0.26).y,
+  g.fillStyle(STONE_DARK, 1).fillPoints(
+    [
+      ROCK[7],
+      ROCK[8],
+      ROCK[9],
+      ROCK[10],
+      ROCK[11],
+      [-0.4, 0.7],
+      [0.42, 0.62],
+    ].map((p) => at(p as [number, number])),
+    true,
   );
+  // Moss on its shoulder.
+  for (const [color, dy] of [
+    [MOSS, 0],
+    [MOSS_LIGHT, -0.05],
+  ] as const) {
+    g.fillStyle(color, 1);
+    for (const [u, v, k] of rich
+      ? [
+          [-0.78, 0.34, 0.15],
+          [-0.58, 0.42, 0.17],
+          [-0.38, 0.36, 0.12],
+          [-0.66, 0.56, 0.12],
+        ]
+      : [[-0.6, 0.42, 0.2]]) {
+      const p = at([u, v + dy]);
+      g.fillEllipse(p.x, p.y, w * k * (dy ? 1.3 : 2), h * k * (dy ? 1 : 1.7));
+    }
+  }
+  if (rich)
+    for (const [u, v, k] of [
+      [0.62, 0.36, 0.05],
+      [0.2, 0.5, 0.04],
+      [0.74, 0.1, 0.035],
+    ]) {
+      const p = at([u, v]);
+      g.fillStyle(STONE_DARK, 1).fillEllipse(p.x, p.y, w * k * 2, h * k * 1.5);
+    }
+  g.lineStyle(2, INK, 0.9);
+  for (const crack of CRACKS) g.strokePoints(crack.map(at));
+  g.lineStyle(2.4, INK, 1).strokePoints(rock, true, true);
+  // The cap: one thick cloud with one edge, over the top third.
+  const cap = CAP.map(([u, v, k]) => ({ ...at([u, v]), r: k * w }));
+  g.fillStyle(INK, 1);
+  for (const p of cap) g.fillCircle(p.x, p.y, p.r + 1.9);
+  g.fillStyle(WOOL_SHADE, 1);
+  for (const p of cap) g.fillCircle(p.x, p.y, p.r);
+  g.fillStyle(WOOL, 1);
+  for (const p of cap)
+    g.fillCircle(p.x - p.r * 0.1, p.y - p.r * 0.18, p.r * 0.84);
   if (!rich) return;
-  // Curls in the fleece.
-  g.lineStyle(1.3, WOOL_SHADE, 1);
-  for (const [ux, uy] of [
-    [-0.62, -0.42],
-    [0.1, -0.74],
-    [0.66, -0.36],
-    [-0.72, 0.3],
-    [0.74, 0.34],
+  g.lineStyle(1.5, WOOL_SHADE, 1);
+  for (const [u, v] of [
+    [-0.4, -0.86],
+    [0.2, -0.98],
+    [0.56, -0.62],
+    [-0.08, -0.52],
+    [-0.62, -0.5],
   ]) {
-    const p = at(ux, uy);
+    const p = at([u, v]);
     g.beginPath()
-      .arc(p.x, p.y, 3.4, 0.4, Math.PI * 1.5)
+      .arc(p.x, p.y, w * 0.09, 0.4, Math.PI * 1.5)
       .strokePath();
   }
+}
+
+/** The bare stone coming apart: `k` 0 (whole) → 1 (gone). */
+function rubble(g: G, x: number, y: number, w: number, h: number, k: number) {
+  const size = 1 - easeIn(k);
+  if (size < 0.06) return;
+  const at = placed(0, 0, w, h);
+  CHUNKS.forEach((corners, i) => {
+    const pts = [HEART, ...corners.map((c) => ROCK[c])].map(at);
+    const cx = pts.reduce((n, p) => n + p.x, 0) / pts.length,
+      cy = pts.reduce((n, p) => n + p.y, 0) / pts.length;
+    const out = easeOut(k),
+      turn = (cx < 0 ? -1 : 1) * out * (0.5 + hash(i) * 0.6),
+      c = Math.cos(turn),
+      s = Math.sin(turn);
+    // Out to its side, up a little, then down to the ground.
+    const px = x + cx * (1 + 0.75 * out),
+      py = y + cy * (1 - out) + (h * 0.8 * out - Math.sin(k * Math.PI) * 15);
+    const shape = pts.map((p) => {
+      const u = (p.x - cx) * size,
+        v = (p.y - cy) * size;
+      return { x: px + u * c - v * s, y: py + u * s + v * c };
+    });
+    g.fillStyle([STONE_LIGHT, STONE, STONE_DARK, STONE_DARK, STONE][i], 1);
+    g.fillPoints(shape, true);
+    g.lineStyle(2.2 * size + 0.2, INK, 1).strokePoints(shape, true, true);
+  });
 }
 
 /** Solid until it has all but shrunk away: a cloud of balls fading as a
  * whole would show every ball's edge through the next. */
 const solidUntilSmall = (size: number) => clamp01(size * 3);
 
-/** The boulder lands here (s), and is all fluff here. */
-const LAND = 0.34,
-  BURST = 0.5;
-/** Where each tuft of the heap comes to rest: x, y, size. */
-const HEAP: [number, number, number][] = [
-  [-34, 1, 9],
-  [-22, 5, 11.5],
-  [-8, 8, 12],
-  [8, 8, 12.5],
-  [22, 5, 11],
-  [34, 1, 9.5],
-  [-15, 11, 8.5],
-  [16, 11, 8],
+/** The boulder lands here (s), and breaks here. */
+const LAND = 0.3,
+  BURST = 0.52;
+/** Its half width for a fighter of the usual size: about 1.4 fighters wide. */
+const BOULDER = 43;
+/** Where each tuft of the nest comes to rest: x, y, size. */
+const NEST: [number, number, number][] = [
+  [-38, 0, 10],
+  [-25, 5, 12],
+  [-9, 8, 12.5],
+  [8, 8, 13],
+  [24, 5, 11.5],
+  [38, 0, 10],
+  [-17, 11, 9],
+  [17, 11, 8.5],
 ];
 const woollyBoulder: KnockoutFinish = {
-  length: 1.5,
+  length: 1.35,
   still: 0.4,
-  reach: { w: 104, h: 92, feet: 0.77 },
+  reach: { w: 118, h: 98, feet: 0.84 },
   cues: [{ at: LAND, sound: "finish-boulder" }],
-  full(behind, front, t, rich) {
+  full(behind, front, t, rich, body = USUAL) {
+    const x = body.x,
+      fit = Math.max(0.9, Math.min(1.5, body.r / USUAL.r)),
+      w = BOULDER * fit,
+      h = w * 0.86;
     // Its shadow gathers under it as it drops.
     const near = span(t, 0, LAND);
     const gone = span(t, BURST, BURST + 0.2);
     behind
-      .fillStyle(0x1b120c, 0.3 * near * (1 - gone))
-      .fillEllipse(0, 0, 26 + 34 * near, (26 + 34 * near) * FLAT * 0.7);
-    // The heap's far side, behind the fighter who sits in it.
+      .fillStyle(0x1b120c, 0.34 * near * (1 - gone))
+      .fillEllipse(x, 2, w * (0.8 + 1.5 * near), w * (0.8 + 1.5 * near) * 0.36);
+    // Dust thrown out along the ground: a hard landing.
+    const dust = span(t, LAND, LAND + 0.45);
+    if (dust > 0 && dust < 1)
+      for (const side of [-1, 1])
+        for (let i = 0; i < (rich ? 5 : 2); i++) {
+          const far = w * 0.8 + (18 + i * 10) * easeOut(dust),
+            size = (15 - i * 1.6) * (0.55 + 0.6 * easeOut(dust));
+          (i % 2 ? behind : front)
+            .fillStyle(
+              i % 2 ? 0xbfa988 : 0xe0cdab,
+              0.7 * (1 - dust) * span(dust, 0, 0.1),
+            )
+            .fillEllipse(
+              x + side * far,
+              3 - (3 + (i % 3) * 7) * easeOut(dust),
+              size * 1.5,
+              size,
+            );
+        }
+    // The jolt: short strokes kicked up at either side, gone at once.
+    const jolt = span(t, LAND, LAND + 0.16);
+    if (jolt > 0 && jolt < 1)
+      for (const side of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          const a = -0.15 - i * 0.42,
+            from = w * (1.12 + 0.2 * easeOut(jolt)),
+            to = from + 13 * (1 - jolt) + 2;
+          front
+            .lineStyle(3, INK, life(jolt, 0, 0.15, 0.5, 1))
+            .lineBetween(
+              x + side * Math.cos(a) * from,
+              Math.sin(a) * from,
+              x + side * Math.cos(a) * to,
+              Math.sin(a) * to,
+            );
+        }
+    // The nest's far side, behind the fighter who lies in it.
     const out = easeOut(span(t, BURST, BURST + 0.28));
-    const end = 1 - easeIn(span(t, 1.22, 1.5));
+    const end = 1 - easeIn(span(t, 1.12, 1.35));
     if (out > 0 && rich)
       for (const [i, side] of [-1, 0, 1].entries())
         tuft(
           behind,
-          side * 21 * out,
-          -7 - Math.abs(side) * 2,
-          11 * end,
+          x + side * 24 * fit * out,
+          -8 - Math.abs(side) * 2,
+          12 * fit * end,
           i,
           solidUntilSmall(end),
         );
-    // Dust kicked out along the ground as it lands.
-    const dust = span(t, LAND, LAND + 0.4);
-    if (dust > 0 && dust < 1)
-      for (const side of [-1, 1])
-        for (let i = 0; i < (rich ? 3 : 1); i++)
-          behind
-            .fillStyle(0xd9c3a0, 0.55 * (1 - dust) * span(dust, 0, 0.12))
-            .fillEllipse(
-              side * (30 + (16 + i * 9) * easeOut(dust)),
-              -2 - i * 4 * dust,
-              13 + 8 * dust - i * 2,
-              8 + 5 * dust - i,
-            );
     if (t < BURST) {
-      // Down from above the fighter, a squash as it lands, a wobble back.
-      const drop = 1 - easeIn(near);
-      const hit = span(t, LAND, BURST);
-      const squash = Math.sin(hit * Math.PI) * 0.3;
+      // Straight down, fast; stone hardly gives: one small hop, then still.
+      const drop = 1 - easeIn(near),
+        hop = Math.sin(span(t, LAND + 0.02, LAND + 0.13) * Math.PI) * 4,
+        give = Math.sin(span(t, LAND, LAND + 0.07) * Math.PI) * 0.07;
       // It comes in out of nothing, never at full size in one frame.
-      const grow = 0.15 + 0.85 * easeOut(span(t, 0, 0.14));
+      const grow = 0.15 + 0.85 * easeOut(span(t, 0, 0.12));
       boulder(
         front,
-        0,
-        6 - drop * 120,
-        (1 + squash) * grow,
-        (1 - squash) * grow,
+        x,
+        11 - drop * 135 - hop,
+        w * (1 + give) * grow,
+        h * (1 - give) * grow,
         rich,
       );
       return;
     }
-    // Mostly wool, it turns out: it bursts into tufts that settle in a heap
-    // round the fighter's feet.
-    // They start where the squashed boulder was, so nothing jumps.
-    HEAP.forEach(([hx, hy, r], i) => {
+    // It breaks along its cracks, and turns out to be mostly wool: the cap
+    // bursts into tufts that settle in a nest round the fighter.
+    rubble(front, x, 11 - h * 0.94, w, h, span(t, BURST, BURST + 0.4));
+    NEST.forEach(([hx, hy, r], i) => {
       if (!rich && i > 5) return;
-      const up = Math.sin(out * Math.PI) * (16 + hash(i) * 16);
+      const up = Math.sin(out * Math.PI) * (18 + hash(i) * 18);
+      // They start in the cap, so nothing jumps.
+      const [cu, cv] = CAP[(i * 5) % CAP.length];
       tuft(
         front,
-        hx * (0.62 + 0.38 * out),
-        (i % 2 ? -30 : -12) * (1 - out) + hy * out - up,
-        r * (1.35 - 0.35 * out) * end,
+        x + cu * w * (1 - out) + hx * fit * out,
+        (11 - h * 0.94 + cv * h) * (1 - out) + hy * out - up,
+        r * fit * (1.3 - 0.3 * out) * end,
         i + out * 2,
         solidUntilSmall(end),
       );
@@ -259,15 +408,15 @@ const woollyBoulder: KnockoutFinish = {
     if (rich)
       // A few light ones drift down last.
       for (let i = 0; i < 5; i++) {
-        const k = span(t, BURST, 1.35),
-          side = (i - 2) * 17;
+        const k = span(t, BURST, 1.2),
+          side = (i - 2) * 19 * fit;
         tuft(
           front,
-          side * easeOut(k) + Math.sin(t * 7 + i * 2) * 4,
-          -28 -
-            40 * easeOut(span(k, 0, 0.4)) * (0.6 + hash(i + 9) * 0.5) +
-            58 * k * k,
-          (3 + hash(i + 3) * 1.6) * (1 - easeIn(k)),
+          x + side * easeOut(k) + Math.sin(t * 7 + i * 2) * 4,
+          -48 * fit -
+            34 * easeOut(span(k, 0, 0.4)) * (0.6 + hash(i + 9) * 0.5) +
+            74 * k * k,
+          (3.4 + hash(i + 3) * 1.8) * (1 - easeIn(k)),
           i,
           solidUntilSmall(1 - easeIn(k)),
         );
@@ -344,57 +493,63 @@ function crown(g: G, x: number, y: number, s: number, turn: number, a: number) {
 }
 
 /** It has closed round them here (s), and pops here. */
-const CLOSED = 0.24,
-  POP = 1.02;
-/** The bubble: its radius, and its middle over the ground. It holds a
- * toppled fighter, who lies wider than one stands. */
-const BUBBLE = 56,
-  MIDDLE = 46;
+const CLOSED = 0.2,
+  POP = 0.88;
+/** The crown comes down on it here: once the last hit's number has faded
+ * (0.65 s, battle/scene-events.ts), which floats up right where it sits. */
+const CROWNED = [0.44, 0.62] as const;
+/** The bubble's skin stands this far off the fighter in it. */
+const ROOM = 6;
 /** How high the royal order lifts them, in units: a hand. */
-const HAND = 17;
+const HAND = 22;
 const bubbleLift = (t: number) =>
   t < POP
-    ? HAND * easeOut(span(t, 0.18, 0.62)) +
+    ? HAND * easeOut(span(t, 0.14, 0.5)) +
       Math.sin(t * 9) * 1.2 * span(t, 0.4, 0.6)
     : HAND * (1 - easeIn(span(t, POP, POP + 0.16)));
 /** The crown of droplets: where each stands over them as it forms. */
 const CROWN_DROPS: [number, number][] = [
-  [-27, -62],
-  [-18, -76],
-  [-9, -68],
-  [0, -84],
-  [9, -68],
-  [18, -76],
-  [27, -62],
+  [-27, -16],
+  [-18, -30],
+  [-9, -22],
+  [0, -38],
+  [9, -22],
+  [18, -30],
+  [27, -16],
 ];
 const royalBubble: KnockoutFinish = {
-  length: 1.55,
-  still: 0.8,
-  reach: { w: 128, h: 146, feet: 0.94 },
+  length: 1.35,
+  still: 0.75,
+  reach: { w: 126, h: 146, feet: 0.94 },
   lift: bubbleLift,
   cues: [
     { at: 0.02, sound: "finish-bubble" },
     { at: POP, sound: "finish-pop" },
   ],
-  full(behind, front, t, rich) {
-    const up = bubbleLift(t);
-    const cy = -MIDDLE - up;
+  full(behind, front, t, rich, body = USUAL) {
+    const cx = body.x,
+      R = Math.max(44, body.r + ROOM);
+    const cy = body.y - bubbleLift(t);
     if (t < POP) {
       const k = pop(span(t, 0, CLOSED));
       const wob = Math.sin(t * 13) * 0.045 * span(t, CLOSED, CLOSED + 0.1);
-      const rx = BUBBLE * k * (1 + wob),
-        ry = BUBBLE * k * (1 - wob);
-      behind.fillStyle(WATER, 0.2).fillEllipse(0, cy, rx * 2, ry * 2);
-      front.fillStyle(WATER, 0.2).fillEllipse(0, cy, rx * 2, ry * 2);
+      // It wobbles outward only: never through the fighter in it.
+      const rx = R * k * (1 + Math.max(0, wob)),
+        ry = R * k * (1 + Math.max(0, -wob));
+      behind.fillStyle(WATER, 0.2).fillEllipse(cx, cy, rx * 2, ry * 2);
+      front.fillStyle(WATER, 0.2).fillEllipse(cx, cy, rx * 2, ry * 2);
       // Its skin: a dark edge, the water, a light inside line.
-      front.lineStyle(3.6, DEEP, 0.75).strokeEllipse(0, cy, rx * 2, ry * 2);
-      front.lineStyle(2, WATER, 1).strokeEllipse(0, cy, rx * 2, ry * 2);
+      front.lineStyle(3.6, DEEP, 0.75).strokeEllipse(cx, cy, rx * 2, ry * 2);
+      front.lineStyle(2, WATER, 1).strokeEllipse(cx, cy, rx * 2, ry * 2);
       // Light on it, from the upper left, and its answer lower right.
       const arc = (from: number, to: number, r: number) => {
         const pts: Pt[] = [];
         for (let i = 0; i <= 8; i++) {
           const w = from + ((to - from) * i) / 8;
-          pts.push({ x: Math.cos(w) * rx * r, y: cy + Math.sin(w) * ry * r });
+          pts.push({
+            x: cx + Math.cos(w) * rx * r,
+            y: cy + Math.sin(w) * ry * r,
+          });
         }
         return pts;
       };
@@ -404,7 +559,7 @@ const royalBubble: KnockoutFinish = {
       front
         .fillStyle(0xffffff, 0.85 * clamp01(k))
         .fillCircle(
-          Math.cos(3.28) * rx * 0.82,
+          cx + Math.cos(3.28) * rx * 0.82,
           cy + Math.sin(3.28) * ry * 0.82,
           2,
         );
@@ -417,21 +572,22 @@ const royalBubble: KnockoutFinish = {
           .strokePoints(arc(0.5, 1, 0.76));
         // Small ones rise beside it.
         for (let i = 0; i < 4; i++) {
-          const b = span(t, 0.1 + i * 0.16, 0.7 + i * 0.12),
+          const b = span(t, 0.08 + i * 0.12, 0.56 + i * 0.1),
             a = Math.sin(b * Math.PI);
           if (a <= 0) continue;
-          const bx = (i % 2 ? 1 : -1) * (BUBBLE + 2 + (i % 3) * 3),
+          const bx = cx + (i % 2 ? 1 : -1) * (R + 2 + (i % 3) * 3),
             by = -6 - 62 * b;
           front.lineStyle(1.5, DEEP, 0.7 * a).strokeCircle(bx, by, 3 + (i % 3));
           front.fillStyle(PALE, 0.55 * a).fillCircle(bx, by, 2.4 + (i % 3));
         }
       }
       // By royal order: its crown sits on top.
-      const on = pop(span(t, 0.2, 0.42));
+      const down = span(t, ...CROWNED),
+        on = pop(down);
       crown(
         front,
-        0,
-        cy - ry - 2 - (1 - span(t, 0.2, 0.42)) * 12,
+        cx,
+        cy - ry - 2 - (1 - easeIn(down)) * 20,
         on,
         wob * 2,
         clamp01(on),
@@ -440,29 +596,29 @@ const royalBubble: KnockoutFinish = {
     }
     // Pop: the skin breaks into short arcs that fly out and thin away.
     const burst = span(t, POP, POP + 0.22);
-    const top = -MIDDLE - HAND;
+    const top = body.y - HAND;
     if (burst < 1)
       for (let i = 0; i < (rich ? 9 : 6); i++) {
         const w = (i / (rich ? 9 : 6)) * TAU + 0.3,
-          d = BUBBLE + 13 * easeOut(burst);
+          d = R + 13 * easeOut(burst);
         front
           .lineStyle(3 * (1 - burst) + 0.5, i % 2 ? PALE : WATER, 1 - burst)
           .lineBetween(
-            Math.cos(w - 0.16) * d,
+            cx + Math.cos(w - 0.16) * d,
             top + Math.sin(w - 0.16) * d,
-            Math.cos(w + 0.16) * d,
+            cx + Math.cos(w + 0.16) * d,
             top + Math.sin(w + 0.16) * d,
           );
       }
     // Its droplets make one last crown over them, then fall as rain.
-    const form = easeOut(span(t, POP, POP + 0.2)),
-      fall = easeIn(span(t, POP + 0.28, 1.55)),
-      a = 1 - span(t, 1.36, 1.55);
+    const form = easeOut(span(t, POP, POP + 0.14)),
+      fall = easeIn(span(t, POP + 0.2, 1.35)),
+      a = 1 - span(t, 1.18, 1.35);
     CROWN_DROPS.forEach(([dx, dy], i) => {
-      const y = top + (dy - top) * form + fall * (46 + hash(i) * 14);
+      const y = top + dy * form + fall * (46 + hash(i) * 14);
       drop(
         front,
-        dx * (0.4 + 0.6 * form),
+        cx + dx * (0.4 + 0.6 * form),
         y,
         (i % 2 ? 3.6 : 2.8) * (0.5 + 0.5 * form),
         -Math.PI / 2,
@@ -470,11 +626,11 @@ const royalBubble: KnockoutFinish = {
       );
     });
     // The gold one tips off and tumbles beside them.
-    const off = span(t, POP, 1.5);
+    const off = span(t, POP, 1.35);
     crown(
       front,
-      34 * easeOut(off),
-      top - BUBBLE - 2 - 14 * Math.sin(off * Math.PI) + 96 * off * off,
+      cx + 38 * easeOut(off),
+      top - R - 2 - 14 * Math.sin(off * Math.PI) + 96 * off * off,
       1,
       off * 2.4,
       a,

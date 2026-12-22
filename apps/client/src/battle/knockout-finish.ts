@@ -8,6 +8,7 @@ import type {
   GameEvent,
   Snapshot,
 } from "../../../../packages/shared/src/index";
+import type { InkCircle } from "../animation/ink-circle";
 import { fadeInOut } from "../animation/fade-curves";
 import type { Fx } from "../fx-engine";
 import type { FinishSoundId } from "../sounds/sound-files";
@@ -49,6 +50,8 @@ export interface FallenView {
   scale: number;
   depth: number;
   hp: number;
+  /** Its rig, for the room it takes up as it lies (from (x, y), lifted). */
+  rig: { inkCircle(): InkCircle };
 }
 export type PlayCue = (
   sound: FinishSoundId,
@@ -142,8 +145,14 @@ export class KnockoutFinishes {
       fx.layer(at.depth + HAIR, at.x, at.feetY, at.scale, alpha),
       fx.reduced ? finish.still : t,
       rich,
+      fallenBody(at),
     );
   }
+}
+/** Its circle from the ground under it: where it lies when nothing lifts it. */
+function fallenBody(at: FallenView): InkCircle {
+  const c = at.rig.inkCircle();
+  return { x: c.x, y: c.y + (at.y - at.feetY) / at.scale, r: c.r };
 }
 /** The moment of the small version Reduce motion holds (s). */
 const GROUND_STILL = 0.42;
