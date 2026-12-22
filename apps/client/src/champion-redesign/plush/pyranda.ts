@@ -24,7 +24,6 @@ import {
   shift,
   stub,
   underHead,
-  PLUSH_FIGURE,
   TODAY_FIGURE,
   type Figure,
   type Fur,
@@ -33,8 +32,8 @@ import {
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
- * lit from inside like a lamp left on at night. Two builds of the one
- * drawing: "polished" keeps today's proportions, "cuter" is rounder still.
+ * lit from inside like a lamp left on at night. Today's
+ * proportions, softened.
  */
 type Spine = readonly (readonly [number, number, number])[];
 type Tones = ReturnType<typeof tonesOf>;
@@ -78,7 +77,7 @@ interface Build {
   strap?: true;
 }
 
-const POLISHED: Build = {
+const BUILD: Build = {
   head: "M100 54Q125 54 136 70Q143 80 143 92Q143 108 129 117Q117 124 100 124Q83 124 71 117Q57 108 57 92Q57 80 64 70Q75 54 100 54Z",
   profile:
     "M100 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q78 123 66 118Q54 115 52 107Q51 101 57 97Q56 82 65 70Q77 54 100 54Z",
@@ -108,38 +107,6 @@ const POLISHED: Build = {
       [163, 136, 19],
       [165, 114, 14],
       [168, 98, 5],
-    ],
-  },
-};
-const CUTER: Build = {
-  head: "M100 47Q126 47 139 64Q146 74 147.5 86Q150 96 154 103Q156.5 109 151 111Q148.5 111.4 146.5 110.4Q147.5 116.4 141 118Q138 118.2 135.5 117Q122 127.5 100 127.5Q78 127.5 64.5 117Q62 118.2 59 118Q52.5 116.4 53.5 110.4Q51.5 111.4 49 111Q43.5 109 46 103Q50 96 52.5 86Q54 74 61 64Q74 47 100 47Z",
-  profile:
-    "M101 47Q125 47 137.5 64Q144.5 75 144.5 88Q147 97 150.5 103Q153 109 147.5 111Q145 111.4 143 110.4Q144 116.4 137.5 118Q134.5 118.2 132 117Q118 127 93 126.5Q74 126 62 119.5Q52 117 50.5 110Q50 104.5 54.5 101Q53 82 63 66Q77 47 101 47Z",
-  eye: { out: 26, side: 77, dy: 7, w: 10.4, h: 11.8 },
-  ear: {
-    edge: "M115 64Q123 38 143 33Q155.6 29.9 157 46Q157 66 141 82",
-    inner: "M125 65Q131 48 143.5 43Q149.4 40.7 149 50Q148 62 138 73Z",
-    far: -50,
-    near: -17,
-  },
-  muzzle: { y: 114, rx: 17, ry: 9.5 },
-  figure: PLUSH_FIGURE,
-  tail: {
-    front: [
-      [106, 158, 9],
-      [130, 168, 17],
-      [153, 161, 21],
-      [165, 146, 19],
-      [170, 131, 13],
-      [172, 120, 6],
-    ],
-    side: [
-      [112, 158, 9],
-      [132, 167, 17],
-      [153, 160, 21],
-      [165, 145, 19],
-      [170, 130, 13],
-      [172, 119, 6],
     ],
   },
 };
@@ -422,5 +389,4 @@ const pyrandaIn = (b: Build): Redesign => ({
     return { layers, defs: k.take() };
   },
 });
-export const pyrandaPolished = pyrandaIn(POLISHED);
-export const pyrandaCuter = pyrandaIn(CUTER);
+export const pyrandaPolished = pyrandaIn(BUILD);

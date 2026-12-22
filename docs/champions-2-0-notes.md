@@ -3,15 +3,14 @@
 Where the work stands, for whoever picks it up. Rules:
 [champion-style-2-0.md](champion-style-2-0.md).
 
-- **Now:** the "cute first" round. The owner likes only the new Sunbara, so
-  Sunbara is **locked** and is the measure for the rest; the other 17 sketches
-  are shelved, kept but not extended. Pyranda and Coilemur are redrawn two ways
-  (`champion-redesign/plush/`): **A**, today polished, and **B**, cuter. Neither
-  is registered. No skins, no animation, no PR, nothing on main. Every push
-  carries `[skip ci]`.
+- **Now:** direction **A**, today's champions polished: the owner's choice on 22 Dec
+  for Pyranda and Coilemur (B, "cuter", was dropped). Sunbara and Pyranda are
+  **locked**. Coilemur A is redrawn in silver, waiting for a word. The other
+  fifteen follow in groups of five, from today's bodies: first Voltkit, Cindrake,
+  Tidefin, Terradon and Astrabun. The first 18 sketches are shelved.
+- Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
+  none is registered. No animation, no PR, nothing on main; `[skip ci]` on every push.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
-- Next is the owner's pick between A and B (`cute-first.png`); nothing goes
-  further before it.
 
 ## What Sunbara does that the others didn't
 
@@ -23,14 +22,12 @@ Where the work stands, for whoever picks it up. Rules:
   dark patch cutting up the head.
 - Its one idea sits on top and leaves the body free to hug, paws on its belly.
 
-## The cute-first builds
+## Direction A
 
 | Build      | Width | Area, today → new | SVG KB, today → new |
 | ---------- | ----- | ----------------- | ------------------- |
 | Pyranda A  | 47    | 111,321 → 121,330 | 80 → 60             |
-| Pyranda B  | 48    | 111,321 → 136,069 | 80 → 61             |
 | Coilemur A | 47    | 118,612 → 119,771 | 83 → 66             |
-| Coilemur B | 48    | 118,612 → 127,649 | 83 → 64             |
 
 Not looked at yet for these builds: skins, moving poses, the comic, a real court.
 
@@ -108,7 +105,7 @@ What the story needs of each body, and the panels to look at again:
 
 ## Tools
 
-- `plush-sheet.ts` makes the cute-first sheet; `candidates.ts` lists every drawing
+- `compare-sheet.ts` sets a group's new drawings under today's; `candidates.ts` lists every drawing
   that `width.ts` and `cost.ts` measure.
 
 In `scripts/champion-redesign/`: `rough-sheet.ts` (directions), `look.ts` (one, large),

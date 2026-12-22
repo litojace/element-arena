@@ -42,22 +42,6 @@ export const TODAY_FIGURE: Figure = {
   foot: { out: 17, half: 15 },
   wrist: { front: [119, 147], side: [88.5, 146] },
 };
-/** A plump pear, for the cuter build. */
-export const PLUSH_FIGURE: Figure = {
-  body: {
-    front:
-      "M100 116Q124 116 132 132Q138 145 134 157Q127 169.5 100 169.5Q73 169.5 66 157Q62 145 68 132Q76 116 100 116Z",
-    side: "M100 116Q119 116 128 130Q135 144 131 157Q124 169.5 101 169.5Q77 169.5 71 157Q67 144 73 131Q82 116 100 116Z",
-  },
-  arm: {
-    front:
-      "M122 124Q139 127 140 141Q139 153 123 156Q109 157.5 107 150.5Q106 143.5 115 142.5Q120 141 119 135",
-    side: "M106 125Q97 124 92 132Q87 140 77 143.5Q70 148 74 154Q79 159 92 155Q107 150 112 138Q114 128 106 125",
-  },
-  foot: { out: 18, half: 17 },
-  wrist: { front: [122, 149.4], side: [87.5, 148.4] },
-};
-
 /** Fur on a ball at (x, y): the light sits up and to the left on it. */
 export const ball = (
   k: Kit,

@@ -5,6 +5,32 @@ that came first (Terradon, Sunbara, Glacelle). **Status: sketches, not in the
 game.** Code: `apps/client/src/champion-redesign/`. State and plan:
 [champions-2-0-notes.md](champions-2-0-notes.md).
 
+## First of all: today's champion, polished (direction A)
+
+The owner's choice (22 Dec), after two rounds that lost the champions' charm. It
+comes before everything below; where the two disagree, this wins. The measures are
+the new Sunbara and Pyranda, both locked.
+
+- **Cute first**, above the idea, the outline and the anatomy. Shown beside today's
+  with no words, someone should want the new one more. If not, redraw it.
+- **Kept from today:** proportions, head shape, ears, pose, temper, eyes and props.
+  A player recognizes their champion at once. Start from today's body, never from
+  the first 2.0 sketches; take an idea from those only where it fits today's shape.
+- **What changes:** softer light and gloss, warmer and cleaner color, a tidier face,
+  rounded lines, a designed back, and one idea added gently.
+- **The face stays simple:** short blunt muzzle in profile too, tiny nose and mouth,
+  clear space round them, soft blush, no dark patch cutting up the head.
+- **One soft outline:** a few large rounded locks at most, never spikes or plates.
+- **Each keeps its own color**, so no two are mixed up at battle size (lavender is
+  Astrabun's, silver gray Coilemur's).
+- **Every prop and texture is a real drawing** (owner, 22 Dec: "từ giờ thiết kế bất
+  kì cái gì cũng phải đẹp và chi tiết như vậy", about the story's chests): material,
+  light from above, a shaded side. Detail goes into props, fur edges and the back,
+  never into the face, and it must read at battle size. Materials:
+  `champion-redesign/plush/materials.ts`.
+- **Limits:** 48 game units wide, texture area under today's heaviest (Lumoth,
+  144,851), SVG no more than about twice today's, and the skins to refit counted.
+
 ## One idea, in the body
 
 Each champion is one animal and one sentence ("a tortoise that carries a

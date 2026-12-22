@@ -12,6 +12,7 @@ import {
 } from "../kit";
 import { sided } from "../limbs";
 import type { Layers, Redesign, RedesignContext } from "../registry";
+import { metal, rounded, type Spine } from "./materials";
 import {
   ball,
   backTicks,
@@ -22,7 +23,6 @@ import {
   shift,
   stub,
   underHead,
-  PLUSH_FIGURE,
   TODAY_FIGURE,
   type Figure,
   type Fur,
@@ -31,10 +31,9 @@ import {
 
 /**
  * Coilemur, cute first: a silly little lemur, tongue out, whose fat ringed
- * tail is a horseshoe magnet with a spark at its end. Two builds of the one
- * drawing: "polished" keeps today's proportions, "cuter" is rounder still.
+ * tail is a horseshoe magnet with a spark at its end. Today's
+ * proportions, softened.
  */
-type Spine = readonly (readonly [number, number, number])[];
 type Tones = ReturnType<typeof tonesOf>;
 const BLUSH = "#ff8fa6";
 const TONGUE = "#ff7d9c";
@@ -53,6 +52,8 @@ function tonesOf({ palette: p }: RedesignContext) {
     cream: mixHex(p.light, "#ffffff", 0.45),
     /** The lemur's eye patch: a soft plum, not a black hole. */
     patch: mixHex(p.dark, p.mid, 0.62),
+    steel: mixHex("#d3d9e6", p.light, 0.15),
+    copper: mixHex(p.accent, "#b8562a", 0.45),
     copperLit: mixHex(p.accent, "#ffe9c4", 0.5),
     copperDeep: mixHex(p.accent, p.dark, 0.3),
   };
@@ -73,7 +74,7 @@ interface Build {
   /** Where the toy magnet is clipped, front and side; none on the cuter. */
   clip?: { front: readonly [number, number]; side: readonly [number, number] };
 }
-const POLISHED: Build = {
+const BUILD: Build = {
   head: "M100 54Q125 54 136 70Q143 80 143 92Q143 108 129 117Q117 124 100 124Q83 124 71 117Q57 108 57 92Q57 80 64 70Q75 54 100 54Z",
   profile:
     "M100 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q78 123 66 118.5Q52 116 49.5 108.5Q49 102 57 97Q56 82 65 70Q77 54 100 54Z",
@@ -87,7 +88,7 @@ const POLISHED: Build = {
   patch: [16, 15],
   muzzle: 109,
   figure: TODAY_FIGURE,
-  clip: { front: [138, 49], side: [122, 49] },
+  clip: { front: [138, 47], side: [125, 44] },
   tail: {
     turns: 8,
     front: [
@@ -112,44 +113,6 @@ const POLISHED: Build = {
     ],
   },
 };
-const CUTER: Build = {
-  head: "M100 46Q127 46 140 65Q147 76 148 92Q149 108 136 118Q122 127.5 100 127.5Q78 127.5 64 118Q51 108 52 92Q53 76 60 65Q73 46 100 46Z",
-  profile:
-    "M101 46Q126 46 138 64Q145 76 144.5 92Q144 108 131 118Q118 127 96 126.5Q76 126.5 63 120.5Q50 118.5 48 111Q47.5 104.5 54.5 101Q53 82 63 66Q77 46 101 46Z",
-  eye: { out: 25, side: 77, dy: 7, w: 9.8, h: 11.2 },
-  ear: {
-    edge: "M118 63Q125 38 144 34Q155.6 31.6 156.5 47Q156 68 141 82",
-    inner: "M127 64Q132 47 144 43Q149.4 41.2 149 50Q148 63 138 74Z",
-    far: -34,
-    near: -10,
-  },
-  patch: [17.5, 16.5],
-  muzzle: 114,
-  figure: PLUSH_FIGURE,
-  tail: {
-    turns: 7,
-    front: [
-      [106, 157, 9],
-      [126, 165, 10.4],
-      [140, 153, 10.6],
-      [135, 131, 10.6],
-      [139, 110, 10.8],
-      [154, 99, 11],
-      [169, 108, 10.8],
-      [172, 127, 10.4],
-    ],
-    side: [
-      [112, 157, 9],
-      [132, 165, 10.4],
-      [140, 153, 10.6],
-      [135, 131, 10.6],
-      [139, 110, 10.8],
-      [154, 99, 11],
-      [169, 108, 10.8],
-      [172, 127, 10.4],
-    ],
-  },
-};
 
 // ----------------------------------------------------------------------- Tail
 /** A four-pointed spark with soft sides. */
@@ -159,7 +122,7 @@ const spark = (x: number, y: number, r: number, fill: string) =>
     fill,
     ' stroke-width="1.5"',
   );
-/** The tail: fat copper rings on cream, bent into a horseshoe. */
+/** The tail: a steel horseshoe wound with fat copper rings. */
 function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
   const [tip] = alongSpine(spine, 1, [1, 1]);
   const half = tip.half;
@@ -180,18 +143,10 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
     dot(gap.x, gap.y, 24, 24, light) +
     k.form(
       ribbon(spine),
-      t.cream,
-      line(rings, t.copperDeep, half * 1.02, 0.9) +
-        line(rings, t.p.accent, half * 0.84) +
-        line(
-          ribbonEdge(
-            spine.map(([x, y, h]) => [x, y, h * 0.42] as const),
-            [1, spine.length + 1],
-          ),
-          "#ffffff",
-          3.4,
-          0.42,
-        ),
+      t.steel,
+      line(rings, t.copperDeep, half * 1.16) +
+        line(rings, t.copper, half * 0.92) +
+        rounded(spine, half, t.p.dark),
       { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
     ) +
     spark(gap.x, gap.y, 7.4, t.p.glow) +
@@ -328,15 +283,15 @@ const headBack = (k: Kit, t: Tones, b: Build, top: number) =>
   );
 
 /** The toy magnet clipped to its ear, today's mark. */
-const clip = (x: number, y: number) =>
+const clip = (k: Kit, t: Tones, x: number, y: number) =>
   path(
     `M${x - 11} ${y + 9}V${y - 1}Q${x - 11} ${y - 12} ${x} ${y - 12}Q${x + 11} ${y - 12} ${x + 11} ${y - 1}V${y + 9}H${x + 4.6}V${y}Q${x + 4.6} ${y - 5} ${x} ${y - 5}Q${x - 4.6} ${y - 5} ${x - 4.6} ${y}V${y + 9}Z`,
-    "#ea4b42",
+    metal(k, "magnet", [x - 11, y - 12, x + 11, y + 6], "#e8473f", t.p.dark),
     ' stroke-width="1.8"',
   ) +
   flat(
     `M${x - 10} ${y + 4.6}H${x - 5.6}V${y + 8}H${x - 10}ZM${x + 5.6} ${y + 4.6}H${x + 10}V${y + 8}H${x + 5.6}Z`,
-    "#f2f5fa",
+    metal(k, "poles", [x - 10, y, x + 10, y + 4], "#dfe5ee", t.p.dark),
   ) +
   line(
     `M${x - 7.6} ${y - 1}Q${x - 7} ${y - 7} ${x - 2} ${y - 8.6}`,
@@ -352,16 +307,16 @@ const cuff = (t: Tones, x: number, y: number, half: number, angle: number) => {
   const both = turn(-2.6) + turn(2.6);
   return `<g transform="translate(${x} ${y}) rotate(${angle})">${
     line(both, t.p.dark, 7) +
-    line(both, t.p.accent, 4) +
+    line(both, t.copper, 4) +
     line(turn(-3.2), t.copperLit, 1.4, 0.9)
   }</g>`;
 };
 
 const coilemurIn = (b: Build, top: number): Redesign => ({
   palette: {
-    light: "#fff6ea",
-    mid: "#b3a1cc",
-    dark: "#352a4e",
+    light: "#fff7e9",
+    mid: "#adafc6",
+    dark: "#2c2a42",
     glow: "#ffd84a",
     accent: "#ef8a3c",
   },
@@ -406,7 +361,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           ear(k, t, b, "earNear", shift(b.ear.near)),
         head: headSide(k, t, b, top),
         eyes: look(e.side),
-        flame: b.clip ? clip(...b.clip.side) : "",
+        flame: b.clip ? clip(k, t, ...b.clip.side) : "",
       };
     } else {
       const back = dir === "up";
@@ -438,6 +393,8 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         eyes: back ? "" : look(100 - e.out) + look(100 + e.out),
         flame: b.clip
           ? clip(
+              k,
+              t,
               back ? 200 - b.clip.front[0] : b.clip.front[0],
               b.clip.front[1],
             )
@@ -447,5 +404,4 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     return { layers, defs: k.take() };
   },
 });
-export const coilemurPolished = coilemurIn(POLISHED, 54);
-export const coilemurCuter = coilemurIn(CUTER, 46);
+export const coilemurPolished = coilemurIn(BUILD, 54);
