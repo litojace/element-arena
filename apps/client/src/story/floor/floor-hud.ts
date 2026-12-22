@@ -9,6 +9,7 @@ import type { Snapshot } from "@arena/shared";
 import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 import { setHudAttribute, setHudText } from "../../hud-dom";
 import { t } from "../../i18n";
+import { noteTone } from "../octave/note-colours";
 import { noteName } from "../octave/note-words";
 import { storyLine } from "../story-lines";
 import { eighthButton, floorNotes } from "./floor-rules";
@@ -26,7 +27,7 @@ function build(hud: HTMLElement) {
   for (let i = 0; i <= OCTAVE_NOTES.length; i++) {
     const chip = document.createElement("li");
     chip.className = "story-note";
-    chip.dataset.note = `${i + 1}`;
+    chip.style.setProperty("--note", noteTone(i));
     row.append(chip);
   }
   row.setAttribute("aria-label", t("story.notes.label"));

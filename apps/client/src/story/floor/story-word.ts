@@ -9,6 +9,7 @@ import type { CalloutBoard } from "../../battle/ult-callout-board";
 import { calloutPlace, type CalloutStage } from "../../battle/ult-callout";
 import type { CameraView } from "../../follow-camera";
 import { setHudStyle } from "../../hud-dom";
+import { noteTone } from "../octave/note-colours";
 
 /** How long each shows (ms), its fades included (story-notes.css). */
 export const STORY_WORDS = {
@@ -29,7 +30,7 @@ const HALF_WIDTH = 60;
 export interface StoryWord {
   look: StoryWordLook;
   text: string;
-  /** Whose note it is, 0 to 6: it takes that colour (story-notes.css). */
+  /** Whose note it is, 0 to 6: it takes that colour (--note, story-notes.css). */
   note?: number;
   /** Its middle, in the world. */
   x: number;
@@ -64,7 +65,8 @@ export function showStoryWord(
   const element = document.createElement("div");
   element.className = `story-word is-${word.look}${reduced ? " is-still" : ""}`;
   element.setAttribute("aria-hidden", "true");
-  if (word.note !== undefined) element.dataset.note = `${word.note + 1}`;
+  if (word.note !== undefined)
+    element.style.setProperty("--note", noteTone(word.note));
   const text = document.createElement("b");
   text.textContent = word.text;
   element.append(text);

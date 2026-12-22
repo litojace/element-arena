@@ -1,5 +1,5 @@
 /** The rings of light in a comic's panel (comic-panel.ts builds the panel). */
-import { NOTE_ELEMENTS } from "../octave/note-colours";
+import { NOTE_TONES } from "../octave/note-colours";
 import type { ComicPanel } from "./comic-types";
 import { el } from "./panel-nodes";
 
@@ -12,11 +12,11 @@ export function ringsNode(at: NonNullable<ComicPanel["rings"]>) {
     left: `${at.x}%`,
     bottom: `${at.bottom}%`,
   });
-  NOTE_ELEMENTS.forEach((element, i) =>
+  NOTE_TONES.forEach((tone, i) =>
     node.append(
       el("i", "", {
         "--i": String(i),
-        "--ring": `var(--el-${element.toLowerCase()})`,
+        "--ring": tone,
       }),
     ),
   );

@@ -9,6 +9,7 @@ import {
   type Snapshot,
 } from "../../packages/shared/src/index";
 import type { TussleStep } from "../../packages/shared/src/story/first-tussle";
+import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { OCTAVE_NOTES } from "../../packages/shared/src/story/octave";
 import { BUMP, bumpBack } from "../../apps/client/src/story/floor/bump-back";
 import {
@@ -32,8 +33,9 @@ import {
 } from "../../apps/client/src/story/fawnfare/placement";
 import { fawnPose } from "../../apps/client/src/story/fawnfare/poses";
 import {
-  ELEMENT_COLOURS,
+  EIGHTH_COLOUR,
   NOTE_COLOURS,
+  noteTone,
 } from "../../apps/client/src/story/octave/note-colours";
 
 const me = { id: "me", x: 800, y: 500 };
@@ -184,14 +186,14 @@ describe("Fawnfare's coat turning", () => {
 });
 
 describe("the notes' colours", () => {
-  it("are the element tokens' own", () => {
+  it("are their Keepers' own, and the eighth's is Nature's token", () => {
+    OCTAVE_NOTES.forEach(({ name, keeper }, i) => {
+      const { color } = RAID_BOSSES[keeper];
+      expect(noteTone(i), name).toBe(color);
+      expect(NOTE_COLOURS[i], name).toBe(Number.parseInt(color.slice(1), 16));
+    });
     const css = readFileSync("apps/client/src/ui/tokens.css", "utf8");
-    for (const [element, colour] of Object.entries(ELEMENT_COLOURS)) {
-      const token = css.match(
-        new RegExp(`--el-${element.toLowerCase()}:\\s*#([0-9a-f]{6})`, "i"),
-      );
-      expect(token && Number.parseInt(token[1], 16), element).toBe(colour);
-    }
-    expect(NOTE_COLOURS).toHaveLength(OCTAVE_NOTES.length);
+    expect(css).toContain(`--el-nature: ${noteTone(OCTAVE_NOTES.length)};`);
+    expect(EIGHTH_COLOUR).toBe(0x7fcf6a);
   });
 });

@@ -1,27 +1,21 @@
 /**
- * The notes' colours: each is its Keeper's element (`--el-*`, ui/tokens.css;
- * tests/unit/story-floor-client.test.ts holds them to it), as numbers for
- * the battle's canvas. The eighth is Nature's green.
+ * The notes' colours: each wears its Keeper's own, from the raid roster, as
+ * it does on the Plaza and the map; the eighth is Nature's green. As CSS
+ * writes them, and as numbers for the battle's canvas.
  */
 import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 
-export const ELEMENT_COLOURS: Readonly<Record<string, number>> = {
-  Electric: 0xffd84a,
-  Fire: 0xff7a45,
-  Water: 0x4fb3ff,
-  Light: 0xfff1a8,
-  Psychic: 0xc47dff,
-  Earth: 0xc8955a,
-  Shadow: 0x8a6bff,
-  Nature: 0x7fcf6a,
-};
-/** The seven notes' elements, DO to TI. */
-export const NOTE_ELEMENTS: readonly string[] = OCTAVE_NOTES.map(
-  (n) => RAID_BOSSES[n.keeper].element,
-);
+const asNumber = (css: string) => Number.parseInt(css.slice(1), 16);
+
 /** The seven notes', DO to TI. */
-export const NOTE_COLOURS: readonly number[] = NOTE_ELEMENTS.map(
-  (element) => ELEMENT_COLOURS[element],
+export const NOTE_TONES: readonly string[] = OCTAVE_NOTES.map(
+  (n) => RAID_BOSSES[n.keeper].color,
 );
-export const EIGHTH_COLOUR = ELEMENT_COLOURS.Nature;
+export const NOTE_COLOURS: readonly number[] = NOTE_TONES.map(asNumber);
+/** `--el-nature` (ui/tokens.css). */
+export const EIGHTH_TONE = "#7fcf6a";
+export const EIGHTH_COLOUR = asNumber(EIGHTH_TONE);
+
+/** A note's by its place on the scale: 0 is DO, 7 the eighth. */
+export const noteTone = (index: number) => NOTE_TONES[index] ?? EIGHTH_TONE;

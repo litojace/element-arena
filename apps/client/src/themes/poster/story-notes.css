@@ -2,7 +2,8 @@
    are gone; the eight notes stand in a row where a raid shows its boss's
    bar; and the ultimate's button is the eighth note, a cream "?" until the
    note is yours to sound. Then it alone lights, gold (what to press), and
-   the rest dims. Each note wears its Keeper's element. */
+   the rest dims. Each note wears its Keeper's colour (--note, set
+   from octave/note-colours.ts). */
 :root[data-ui="poster"] body.battle-raid.story-floor #raid-hud#raid-hud {
   display: flex;
   flex-direction: column;
@@ -17,7 +18,6 @@
   list-style: none;
 }
 :root[data-ui="poster"] .story-note {
-  --note: var(--el-nature);
   display: grid;
   place-items: center;
   min-width: 34px;
@@ -29,27 +29,6 @@
   color: var(--ink);
   font: 800 calc(12px * var(--text-scale, 1)) / 1 var(--font-body);
   transition: background-color 0.5s;
-}
-:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="1"] {
-  --note: var(--el-earth);
-}
-:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="2"] {
-  --note: var(--el-water);
-}
-:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="3"] {
-  --note: var(--el-shadow);
-}
-:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="4"] {
-  --note: var(--el-psychic);
-}
-:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="5"] {
-  --note: var(--el-light);
-}
-:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="6"] {
-  --note: var(--el-fire);
-}
-:root[data-ui="poster"] :is(.story-note, .story-word)[data-note="7"] {
-  --note: var(--el-electric);
 }
 :root[data-ui="poster"] .story-note[data-lit="no"] {
   background: var(--paper);

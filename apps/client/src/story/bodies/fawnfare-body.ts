@@ -26,6 +26,7 @@ import { tussleLook } from "../fawnfare/tussle-look";
 import type { Facing } from "../fawnfare/placement";
 import { drawTussle } from "../fawnfare/tussle-fx";
 import { EIGHTH_COLOUR } from "../octave/note-colours";
+import { prepareNotePictures } from "../octave/note-pictures";
 import type { BodyDrawing, BodyFrame } from "./body-drawing";
 
 /** A champion's rig in a fight is this much of its drawing (arena-scene.ts). */
@@ -56,6 +57,7 @@ const stagesOf = (state: Snapshot): Stage[] =>
 
 export const FAWNFARE_BODY: BodyDrawing = {
   prepare(scene, state) {
+    if (state.story?.tussle) prepareNotePictures(scene);
     for (const stage of stagesOf(state))
       paintFawnAtlas(scene, stage).catch((error: unknown) => {
         const lost = failed.get(scene) ?? new Set<Stage>();

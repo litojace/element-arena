@@ -24,6 +24,7 @@ import { heldNote } from "./held-note";
 import { barkAt } from "./keeper-barks";
 import { KEEPER_ROWS, type Spot } from "./keeper-table";
 import { NOTE_CUES } from "./note-cues";
+import { prepareNotePictures } from "./note-pictures";
 import { noteName } from "./note-words";
 import { OctaveKeeper } from "./octave-keeper";
 import { OctaveSounds } from "./octave-sounds";
@@ -112,8 +113,8 @@ class Stage {
 
   private drawHeld({ fx, time, word }: FloorFrame, note: number) {
     const since = this.timeline.heldSince(note);
+    heldNote(fx, note, since === undefined ? 0 : ramp((time - since) / 0.4));
     if (since === undefined) return;
-    heldNote(fx, note, ramp((time - since) / 0.4));
     if (this.once(`sung-${note}`)) {
       word({ look: "sung", note, text: `${noteName(note)}!`, ...LETTERED });
     }
@@ -158,6 +159,7 @@ function stageOf({ scene, depthOf }: Pick<FloorFrame, "scene" | "depthOf">) {
 
 export const OCTAVE_SCREEN: FloorDrawing = {
   prepare(scene) {
+    prepareNotePictures(scene);
     for (const { keeper } of OCTAVE_NOTES) prewarmBossAtlas(scene, keeper, 1);
   },
   draw: (frame) => stageOf(frame).draw(frame),
