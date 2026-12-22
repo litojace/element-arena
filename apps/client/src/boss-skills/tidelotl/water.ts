@@ -160,6 +160,8 @@ export function streaks(
         way: number;
         long: number;
         show?: number;
+        /** How far it bows out, in the middle (px). */
+        bend?: number;
       }
     | undefined,
   every = 1.1,
@@ -173,13 +175,13 @@ export function streaks(
     if (!p) continue;
     const show = alpha * Math.sin(life * Math.PI) * (p.show ?? 1),
       // A shallow bend, so it lies on water and not on a ruler.
-      bend = p.long * 0.16,
+      bend = p.bend ?? p.long * 0.16,
       c = Math.cos(p.way),
       s = Math.sin(p.way);
     if (show <= 0.02) continue;
-    g.lineStyle(1.6 + p.long * 0.05, FOAM, show).beginPath();
-    for (let k = 0; k <= 4; k++) {
-      const u = k / 4 - 0.5,
+    g.lineStyle(1.8 + p.long * 0.07, FOAM, show).beginPath();
+    for (let k = 0; k <= 6; k++) {
+      const u = k / 6 - 0.5,
         off = bend * (1 - 4 * u * u),
         px = p.x + c * u * p.long - s * off,
         py = p.y + s * u * p.long + c * off;

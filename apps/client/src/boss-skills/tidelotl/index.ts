@@ -19,7 +19,7 @@ import { drawGeyser, GEYSER_LIFE, geyserWarning } from "./geyser";
 import { drawMoment, MOMENT_LIFE } from "./moments";
 import { drawSurfacing, SURFACE_LIFE, surfaceWarning } from "./surface";
 import { drawSweep, SWEEP_LIFE, sweepWarning } from "./sweep";
-import { drawTide, tideWarning } from "./tide";
+import { drawFlood, drawTide, FLOOD_LIFE, tideWarning } from "./tide";
 import {
   drawStill,
   drawUndertow,
@@ -34,7 +34,7 @@ const ATTACKS: Attacks = {
   dive: { life: SURFACE_LIFE, warning: surfaceWarning, hit: drawSurfacing },
   bubbles: { life: BLOW_LIFE, warning: gatherWarning, hit: drawBlow },
   prison: { life: BLOW_LIFE, warning: prisonWarning, hit: drawBlow },
-  hightide: { life: 0, warning: tideWarning, hit: RUNS },
+  hightide: { life: FLOOD_LIFE, warning: tideWarning, hit: drawFlood },
   undertow: { life: 0, warning: undertowWarning, hit: RUNS },
   // Its tail sweep comes as a slam.
   slam: { life: SWEEP_LIFE, warning: sweepWarning, hit: drawSweep },

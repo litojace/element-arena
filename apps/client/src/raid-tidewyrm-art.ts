@@ -122,7 +122,7 @@ interface IslandMemory {
 }
 const lagoonMemory = new WeakMap<
   G,
-  { seed: number; islands: IslandMemory[] }
+  { seed: number; islands: IslandMemory[]; floodAt?: number }
 >();
 const ease = (p: number) => p * p * (3 - 2 * p);
 
@@ -154,12 +154,19 @@ export function drawLagoon(
     lagoonMemory.set(g, mem);
   }
   const flooded = (r.floodUntil ?? 0) > t;
+  if (!flooded) mem.floodAt = undefined;
+  else mem.floodAt ??= t;
+  // Today's counts back from its end, which is late on the longer spring tide
+  // (dry-looking water that hurts); drawn anew, it rises from when it came.
+  const riseOf = drawnAnew(reduced)
+    ? ease(Math.min(1, (t - mem.floodAt!) / 0.9))
+    : Math.min(
+        1,
+        (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
+      );
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
-    const rise = Math.min(
-      1,
-      (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
-    );
+    const rise = riseOf;
     // A clearly visible tint: the flood piece three times over.
     L.put("flood", FLOOD.x, FLOOD.y, { a: Math.max(0.3, rise) });
     L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
@@ -169,10 +176,6 @@ export function drawLagoon(
     for (let j = 0; j < 7; j++)
       L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
   }
-  const riseOf = Math.min(
-    1,
-    (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
-  );
   const N = lagoonName;
   for (const [i, isl] of islands.entries()) {
     const { x, y } = isl;

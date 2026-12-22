@@ -8,7 +8,7 @@ import { foamRing, streaks } from "./water";
 
 /** How wide it is painted, and how far past the circle that hits it winds. */
 const PAINTED = 146,
-  WINDS = 1.9;
+  WINDS = 2.45;
 /** How fast it turns (radians a second), the way its ridges wind in. */
 const SPIN = 3.1;
 /** Foam is seen running in from this far (px). */
@@ -22,7 +22,7 @@ function whirlpool(
   radius: number,
   strength: number,
 ) {
-  const reach = radius * (stage.low ? 1.45 : WINDS) * mix(0.55, 1, strength);
+  const reach = radius * (stage.low ? 1.9 : WINDS) * mix(0.55, 1, strength);
   stage.put("whirl-0", x, y, 0, {
     scale: reach / PAINTED,
     turn: -stage.time * SPIN,
@@ -31,17 +31,20 @@ function whirlpool(
     clear: true,
   });
   // What it drags in: strokes of foam that bend round it, faster as they near.
-  streaks(stage, stage.low ? 8 : 22, 0.75 * strength, (i, life, round) => {
+  streaks(stage, stage.low ? 7 : 17, 0.95 * strength, (i, life, round) => {
     const s = i * 7 + round * 3,
-      from = mix(radius * 1.5, PULLS, hash(s)),
-      far = mix(from, radius * 0.8, life ** 1.4),
+      from = mix(radius * 2, PULLS, hash(s)),
+      far = mix(from, radius * 1.5, life ** 1.4),
       a = hash(s + 1) * TAU - life * 1.5 - (90 / far) * life;
+    const long = mix(50, 105, hash(s + 2)) * mix(1, 0.7, life);
     return {
       x: x + Math.cos(a) * far,
       y: y + Math.sin(a) * far,
       // Along its way: round, and in.
-      way: a - Math.PI / 2 - 0.5,
-      long: mix(16, 34, hash(s + 2)),
+      way: a - Math.PI / 2 - 0.25,
+      long,
+      // As round as the turn it is on.
+      bend: (long * long) / (8 * far),
     };
   });
 }

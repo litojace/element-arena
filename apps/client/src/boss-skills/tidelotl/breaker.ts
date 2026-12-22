@@ -3,7 +3,14 @@
 import type { RaidWave } from "../../../../../packages/shared/src/raid";
 import { wallSpans } from "../../ascendant-tidelotl-art";
 import { UNDER_PIECES, type Stage } from "../kit/stage";
-import { COURT, dangerEdges, seen, type Span, wake } from "./wave";
+import {
+  COURT,
+  dangerEdges,
+  roundIslands,
+  seen,
+  type Span,
+  wake,
+} from "./wave";
 
 /** What its pictures were painted for: a stretch, and how deep it hits. */
 const PAINTED = { long: 250, deep: 90 };
@@ -38,5 +45,10 @@ export function drawBreaker(stage: Stage, wave: RaidWave) {
       depth: UNDER_PIECES + (across ? mid / 1e7 : 0),
     });
   }
-  dangerEdges(stage, wave, () => walls);
+  // A dry island is safe from it, as from the high wave.
+  dangerEdges(stage, wave, (at) =>
+    walls.flatMap((wall) =>
+      roundIslands(wall, at, across, stage.state.raid!.islands ?? []),
+    ),
+  );
 }
