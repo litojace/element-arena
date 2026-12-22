@@ -11,7 +11,6 @@
 import {
   RULES,
   ULT_SLOT,
-  blocked,
   move,
   normalize,
   type Fighter,
@@ -26,6 +25,7 @@ import {
   type TussleStep,
 } from "../../../../../packages/shared/src/story/first-tussle.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
+import { BesideWalk } from "../walk-beside.js";
 import type { FloorContext, FloorGame } from "./floor-game.js";
 
 /** Its coat's gold: the colour of its burst when it lands. */
@@ -56,8 +56,7 @@ class FirstTussle implements FloorGame {
   private heading = Math.PI / 2;
   /** How far it was slid lately (px): never past `push.most`. */
   private slid = 0;
-  /** The side of you it comes to: 1 your right, -1 your left. */
-  private side = 1;
+  private readonly beside = new BesideWalk(T.wobble.at);
   /** This headbutt has passed its moment. */
   private spent = false;
   /** The room's time its headbutt landed. */
@@ -158,7 +157,7 @@ class FirstTussle implements FloorGame {
           break;
         case "wobble":
           this.face(player);
-          if (this.sure()) this.approach(dt, T.sure.speed);
+          if (this.sure()) this.beside.step(this.at, player, T.sure.speed * dt);
           if (age >= T.wobble.seconds) this.go("headbutt");
           break;
         case "headbutt":
@@ -197,7 +196,7 @@ class FirstTussle implements FloorGame {
     const speed = this.sure()
       ? T.sure.speed
       : Math.min(T.trot.most, T.trot.speed + this.misses * T.trot.perMiss);
-    if (this.approach(dt, speed)) this.go("wobble");
+    if (this.beside.step(this.at, this.c.player, speed * dt)) this.go("wobble");
     else if (!this.sure() && age >= T.trot.tired) this.missed();
   }
 
@@ -277,21 +276,6 @@ class FirstTussle implements FloorGame {
   private face(to: Vec) {
     if (this.distance() > 1)
       this.heading = Math.atan2(to.y - this.at.y, to.x - this.at.x);
-  }
-  /** Towards its place beside you at `speed`; true once it is there. */
-  private approach(dt: number, speed: number) {
-    const { player } = this.c;
-    // The nearer side, kept until it is well across, and never in the wall.
-    const across = (this.at.x - player.x) * this.side;
-    const goal = () => player.x + this.side * T.wobble.at;
-    if (across < -RULES.radius) this.side = -this.side;
-    if (blocked(goal(), player.y)) this.side = -this.side;
-    const dx = goal() - this.at.x,
-      dy = player.y - this.at.y,
-      left = Math.hypot(dx, dy),
-      by = Math.min(speed * dt, left);
-    if (left > 0.01) move(this.at, (dx / left) * by, (dy / left) * by);
-    return left - by < 1;
   }
   /** Straight at you, until the two of you touch. */
   private close(dt: number, speed: number) {

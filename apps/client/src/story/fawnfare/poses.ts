@@ -1,4 +1,4 @@
-// Fawnfare's four poses (DESIGN.md, "The four poses") and its standing
+// Fawnfare's poses (DESIGN.md, "The four poses") and its standing
 // rest, as numbers: how far each joint turns, lifts or swells at a moment.
 // Nothing is drawn here; placement.ts turns a pose into where each piece
 // goes, and the rig shows them.
@@ -11,6 +11,8 @@
 //   body rising and falling with the hum.
 // - headbutt: a crouch, then a lunge leading with the fork, a small squash
 //   on contact, and back.
+// - hush: sitting, both hooves over its mouth, small; scoot: the same,
+//   backing off in short hops; peek: one hoof comes down ("Shh").
 // - sit: hind legs folded under the haunches, forelegs straight, the tail
 //   curled forward. Its rest in the Plaza and the comic.
 //
@@ -19,13 +21,17 @@
 import { STAGES, type Stage, type View } from "./anatomy";
 import { FACES, type Expression } from "./face";
 
-export type FawnMove = "stand" | "walk" | "hum" | "headbutt" | "sit";
+export type FawnMove =
+  "stand" | "walk" | "hum" | "headbutt" | "sit" | "hush" | "scoot" | "peek";
 export const FAWN_MOVES: readonly FawnMove[] = [
   "stand",
   "walk",
   "hum",
   "headbutt",
   "sit",
+  "hush",
+  "scoot",
+  "peek",
 ];
 
 /** The expression each move wears unless it is given one. */
@@ -35,6 +41,9 @@ export const MOVE_FACE: Record<FawnMove, Expression> = {
   hum: "humming",
   headbutt: "determined",
   sit: "calm",
+  hush: "scared",
+  scoot: "scared",
+  peek: "curious",
 };
 
 /** How long a headbutt takes, crouch to recovery (seconds). */
@@ -157,6 +166,11 @@ export function fawnPose(input: FawnPoseInput): Pose {
   else if (move === "sit" || move === "hum") sit(pose, stage, view);
   if (move === "hum") hum(pose, view, t, reduced);
   if (move === "headbutt") headbutt(pose, view, t);
+  if (move === "hush" || move === "scoot" || move === "peek") {
+    sit(pose, stage, view);
+    hush(pose, view, move === "peek");
+    if (move === "scoot" && !reduced) scoot(pose, view, t);
+  }
   if (!reduced) {
     const b = breath(stage, time);
     pose.body.sx *= 1 + 0.008 * b;
@@ -278,6 +292,38 @@ function hum(pose: Pose, view: View, t: number, reduced?: boolean) {
     pose.legs.legForeL = { kind: "hidden" };
     pose.legs.legForeR = { kind: "hidden" };
   }
+}
+
+/** Both hooves over its mouth, small; `peeks`: one of them comes down. */
+function hush(pose: Pose, view: View, peeks: boolean) {
+  const straight = { ...pose.legs };
+  hum(pose, view, 0, true);
+  if (peeks) {
+    const down = view === "left" ? "legNearFore" : "legForeL";
+    pose.legs[down] = straight[down];
+  } else pose.head.dy += 2.5;
+  // In profile its muzzle draws in to them: hooves on the mouth, not the chin.
+  if (view === "left") {
+    pose.head.dx += 7;
+    pose.head.dy += 2;
+    for (const leg of ["legNearFore", "legFarFore"]) {
+      const l = pose.legs[leg];
+      if (l?.kind === "reach") l.by = [l.by[0] - 3, l.by[1] - 3];
+    }
+  }
+}
+
+/** One hop back on its haunches (s), and how high (art units). */
+export const HOP = { seconds: 0.34, height: 9 };
+/** Backing off in short hops: hooves at its mouth, it has no others free. */
+function scoot(pose: Pose, view: View, t: number) {
+  const u = (t % HOP.seconds) / HOP.seconds;
+  const up = Math.sin(Math.PI * u);
+  pose.root.dy -= HOP.height * up;
+  pose.body.sy *= 0.96 + 0.07 * up;
+  pose.fork += deg(5 * Math.cos(2 * Math.PI * u));
+  pose.tail += deg(12 * up);
+  if (view === "left") pose.root.rot += deg(4 * up);
 }
 
 function headbutt(pose: Pose, view: View, t: number) {

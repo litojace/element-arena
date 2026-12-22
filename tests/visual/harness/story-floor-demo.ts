@@ -18,12 +18,33 @@ import {
   createStoryRoom,
   seatStory,
 } from "../../../apps/server/src/story/story-room";
+import type { FloorGameMaker } from "../../../apps/server/src/story/floor/floor-game";
+import { FLOOR_GAMES } from "../../../apps/server/src/story/floor/floor-games";
+import { ShyStart } from "../../../apps/server/src/story/shy/shy-start";
+import {
+  FAWNFARE_ID,
+  FAWNFARE_NAME,
+} from "../../../packages/shared/src/story/first-tussle";
 import type { FloorRoom } from "../../../apps/server/src/story/floor/floor-room";
+
+/** The first seconds of "Shh" on their own: no Echoes come after them. */
+export const shyDemo: FloorGameMaker = ({ arena, player, seat }) => {
+  const shy = new ShyStart(
+    seat(FAWNFARE_ID, FAWNFARE_NAME, "fawnfare"),
+    player,
+    arena.time,
+  );
+  return {
+    step: (dt) => shy.step(dt, arena.time),
+    snapshot: () => shy.snapshot(),
+  };
+};
 
 export function createFloorDemo(
   serial = 0,
   champion: CharacterId = "voltkit",
   brief = false,
+  game: FloorGameMaker = FLOOR_GAMES["first-tussle"],
 ) {
   const stage = FINALE_T5;
   const plan = storyRoomPlan(stage, false, 4242);
@@ -42,7 +63,11 @@ export function createFloorDemo(
     },
     4242,
   );
+  // A scene that has no stage of its own yet is played in this one's room.
+  const own = FLOOR_GAMES["first-tussle"];
+  FLOOR_GAMES["first-tussle"] = game;
   arena.start();
+  FLOOR_GAMES["first-tussle"] = own;
   const begin = () => {
     arena.acknowledgeInstructions(me.id);
     for (let i = 0; i < 600 && arena.phase !== "playing"; i++)

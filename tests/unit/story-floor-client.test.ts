@@ -18,8 +18,8 @@ import {
 import {
   EASE_IN,
   StepLine,
-  tussleLook,
-} from "../../apps/client/src/story/fawnfare/tussle-look";
+} from "../../apps/client/src/story/fawnfare/step-line";
+import { tussleLook } from "../../apps/client/src/story/fawnfare/tussle-look";
 import type { FawnAtlas } from "../../apps/client/src/story/fawnfare/atlas";
 import {
   coatLight,
@@ -111,7 +111,7 @@ describe("your bump back", () => {
 });
 
 describe("Fawnfare's look", () => {
-  const line = new StepLine();
+  const line = new StepLine<TussleStep>();
   line.hear({ step: "trot", since: 1, misses: 0 });
   line.hear({ step: "wobble", since: 3, misses: 0 });
   line.hear({ step: "headbutt", since: 3.6, misses: 0 });

@@ -140,6 +140,8 @@ export function spireCue(state: Snapshot) {
       return spireMechanicCue(id);
     return t("spire.cue.borrowed", { borrowed: spireMechanicBorrowed(id) });
   }
+  // "Shh" opens with no wave in it yet: nothing to say of one.
+  if (state.story?.shy && !s.wave) return r.message;
   if (s.spawns.length) return t("spire.cue.spawning");
   if (!s.echoesLeft && s.wave < s.waves) return t("spire.cue.waveBeaten");
   return f && zone ? spireServerLine(r.message, f, zone) : r.message;

@@ -34,6 +34,7 @@ import {
 import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
 import type { TussleSnapshot } from "./first-tussle.js";
+import type { ShySnapshot } from "./shy-start.js";
 import {
   floorGameOf,
   type StoryBotLevel,
@@ -246,6 +247,8 @@ export interface StorySnapshot {
   noUltimate?: true;
   /** First Tussle's step, while its room plays it (floor/first-tussle.ts). */
   tussle?: TussleSnapshot;
+  /** The first seconds of "Shh" (shy/shy-start.ts). */
+  shy?: ShySnapshot;
 }
 
 /** A story room's snapshot block, from its plan. */

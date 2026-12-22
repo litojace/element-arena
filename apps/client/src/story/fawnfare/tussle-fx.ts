@@ -11,7 +11,10 @@
  * Everything fades in and out. Reduce motion: the same marks, still, and no
  * shake.
  */
-import { FIRST_TUSSLE } from "../../../../../packages/shared/src/story/first-tussle";
+import {
+  FIRST_TUSSLE,
+  type TussleStep,
+} from "../../../../../packages/shared/src/story/first-tussle";
 import {
   OCTAVE_NOTES,
   noteSpot,
@@ -20,7 +23,7 @@ import type { Fx } from "../../fx-engine";
 import type { BodyFrame } from "../bodies/body-drawing";
 import { EIGHTH_COLOUR, NOTE_COLOURS } from "../octave/note-colours";
 import { noteName } from "../octave/note-words";
-import type { StepLine } from "./tussle-look";
+import type { StepLine } from "./step-line";
 
 /** Its numbers (s, world px). */
 export const TUSSLE_FX = {
@@ -51,7 +54,7 @@ const WORD_ABOVE = { bonk: 118, note: 150 };
 
 export function drawTussle(
   frame: BodyFrame,
-  line: StepLine,
+  line: StepLine<TussleStep>,
   anchors: Anchors | undefined,
 ) {
   const { fx, state, time, clock, reduced } = frame;

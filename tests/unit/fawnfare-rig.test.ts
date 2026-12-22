@@ -161,9 +161,18 @@ describe("Fawnfare's pieces", () => {
 });
 
 describe("Fawnfare's poses", () => {
-  it("has its four poses and its rest", () => {
+  it("has its four poses, its rest, and the three of a shy one", () => {
     expect([...FAWN_MOVES].sort()).toEqual(
-      ["headbutt", "hum", "sit", "stand", "walk"].sort(),
+      [
+        "headbutt",
+        "hum",
+        "sit",
+        "stand",
+        "walk",
+        "hush",
+        "scoot",
+        "peek",
+      ].sort(),
     );
   });
 

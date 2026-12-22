@@ -116,25 +116,21 @@
 /* While everything holds, only the eighth is lit. */
 :root[data-ui="poster"]
   body.battle-active.story-holds
-  :is(
-    .basic-hint,
-    .movement-ability,
-    .touch-buttons button:not(.touch-ultimate),
-    .joystick
-  ) {
+  :is(.basic-hint, .movement-ability, .touch-buttons button, .joystick) {
   opacity: 0.4;
 }
 :root[data-ui="poster"]
   body.battle-active.story-holds
-  :is(#ability-3, .touch-buttons button.touch-ultimate) {
+  :is(#ability-3, .touch-buttons button.touch-ultimate.touch-ultimate) {
   opacity: 1;
   filter: none;
 }
-/* Nobody hurries you: after four seconds the button only breathes. */
+/* Nobody hurries you: after four seconds the button only breathes, for
+   half a minute, then stays lit. */
 :root[data-ui="poster"]:where(:not([data-motion="reduced"]))
   body.battle-active.story-floor
   :is(#ability-3, .touch-buttons button.touch-ultimate)[data-eighth="asks"] {
-  animation: story-note-breath 1.8s ease-in-out 4s infinite;
+  animation: story-note-breath 1.8s ease-in-out 4s 20;
 }
 @keyframes story-note-breath {
   50% {
