@@ -357,7 +357,7 @@ export const ASCENDANT_TIDELOTL_CHAPTERS = [
  */
 export const ASCENDANT_INKPURR = {
   name: "Ascendant Inkpurr",
-  /** Health added per extra raider (the raid's own: 1000). */
+  /** Health added per extra raider (the raid's own: 730). */
   perExtraPlayer: 650,
   /** Seconds a teammate kneels to revive (the Ascendant tier: 4.5). */
   reviveSeconds: 5.5,
@@ -520,7 +520,7 @@ export const ASCENDANT_INKPURR_CHAPTERS = [
  */
 export const ASCENDANT_SNOOZAKU = {
   name: "Ascendant Snoozaku",
-  /** Health added per extra raider (the raid's own: 1000). */
+  /** Health added per extra raider (the raid's own: 650). */
   perExtraPlayer: 1150,
   /** Seconds a teammate kneels to revive (the Ascendant tier: 4.5). */
   reviveSeconds: 5.5,

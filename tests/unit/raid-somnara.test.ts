@@ -92,10 +92,10 @@ describe("Somnara's encounter", () => {
     expect(a.walls()).toEqual([]);
     expect(a.raid.pillars).toEqual([]);
     const f = RAID.healthScale * RAID.perilHealth[a.raid.peril];
-    expect(a.raid.maxHp / f).toBeCloseTo(2050, 0);
+    expect(a.raid.maxHp / f).toBeCloseTo(1700, 0);
     // A Gilded Somnara is a little tougher.
     const gilded = setup(["voltkit", "terradon"], 1, true);
-    expect(gilded.raid.maxHp / f / SOMNARA.health.gilded).toBeCloseTo(2050, 0);
+    expect(gilded.raid.maxHp / f / SOMNARA.health.gilded).toBeCloseTo(1700, 0);
     expect(ritesFor("somnara")).toContain("lucid");
     expect(ritesFor("grumblecrag")).not.toContain("lucid");
     for (const phase of [1, 2, 3]) {
