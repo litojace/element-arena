@@ -12,6 +12,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { aboveFloor } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -190,16 +191,20 @@ const ROCKS = [
   [51, 3, 11, 8],
   [0, 3, 19, 15],
 ];
-function foot(g: G, s: Stage, t: number, plain: boolean) {
+/** How far under the floor the rocks wait. */
+const DEEP = 34;
+function foot(canvas: G, s: Stage, t: number, plain: boolean) {
   const up = easeOut(span(t, 0, 0.2)) * (1 - smoothstep(2.62, LENGTH, t));
   if (up <= 0.02) return;
-  contactShadow(g, s, { x: 0, y: 5, w: 118 * up }, up);
+  contactShadow(canvas, s, { x: 0, y: 5, w: 118 }, up);
+  // They rise out of the floor whole, and sink back into it.
+  const g = up < 1 ? aboveFloor(canvas, s.at({ x: 0, y: 9 }).y) : canvas;
   for (const [i, [x, y, w, h]] of ROCKS.entries()) {
     const tilt = (x / 50) * 0.5,
       at = (dx: number, dy: number) =>
         s.at({
-          x: x * mix(0.7, 1, up) + dx * w + dy * h * tilt * -1,
-          y: y + dy * h * up,
+          x: x + dx * w + dy * h * tilt * -1,
+          y: y + dy * h + (1 - up) * DEEP,
         }),
       top = -0.8 - 0.3 * hash(i);
     solidShape(

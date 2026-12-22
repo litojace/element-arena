@@ -14,6 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -79,7 +80,7 @@ function placeAt(o: Kin, t: number): Pt {
       mix(touch.y, rest.y, k ** 4) -
       9 * Math.sin(Math.PI * k) +
       calm * 5 * Math.sin(t * 3.4 + o.way * 1.4) -
-      34 * away ** 1.6,
+      28 * away ** 1.6,
   };
 }
 
@@ -96,10 +97,15 @@ const DOME: Pt[] = (
   ] as const
 ).map(([x, y]) => ({ x, y }));
 
-function jelly(g: G, s: Stage, o: Kin, t: number, plain: boolean) {
-  const size = easeOut(span(t, 0, 0.16)) * (1 - smoothstep(2.6, 2.95, t));
-  if (size <= 0.02) return;
-  const p = placeAt(o, t),
+function jelly(canvas: G, s: Stage, o: Kin, t: number, plain: boolean) {
+  const shown = smoothstep(0, 0.12, t) * (1 - smoothstep(2.6, 2.92, t));
+  if (shown <= 0.02) return;
+  const g = faded(canvas, shown),
+    // It swims off into the distance as it goes.
+    size =
+      mix(0.4, 1, easeOut(span(t, 0, 0.16))) *
+      (1 - 0.4 * smoothstep(2.6, 2.95, t)),
+    p = placeAt(o, t),
     before = placeAt(o, t - 0.05),
     // It leans the way it swims, and is squashed by the bump.
     lean = Math.max(-0.45, Math.min(0.45, (p.x - before.x) * 0.045)),
