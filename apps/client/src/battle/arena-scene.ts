@@ -177,6 +177,7 @@ import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { teamColor } from "./team-colors";
 import { CalloutBoard } from "./ult-callout-board";
+import { windupArea } from "./windup-area";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
 import { viewportHeight, viewportLandscape } from "../viewport-size";
 import type Phaser from "phaser";
@@ -3154,7 +3155,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         if (windup)
           kit.drawWindup(
             g,
-            windup,
+            windupArea(serverPlayer, windup),
             x,
             y,
             p.angle,

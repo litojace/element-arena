@@ -9,7 +9,12 @@ import {
   unpackSnapshot,
 } from "@arena/shared";
 import { Arena } from "../../apps/server/src/simulation.js";
-import { drawZone, playImpact } from "../../apps/client/src/skill-effects";
+import {
+  drawWindup,
+  drawZone,
+  playImpact,
+} from "../../apps/client/src/skill-effects";
+import { windupArea } from "../../apps/client/src/battle/windup-area";
 
 const FLARE = CHARACTERS.lumoth.skills.find((a) => a.id === "radiant-flare")!;
 const KINDLE = CHARACTERS.lumoth.skills.find((a) => a.id === "kindle")!;
@@ -62,8 +67,8 @@ function fakeScene() {
   });
   return { scene, graphics, widths };
 }
-/** Lumoth's flare hanging, as the server's snapshot brings it to a phone. */
-function hangingFlare(kindled: boolean) {
+/** What a phone is told of a flare: while it winds up, and once it hangs. */
+function snapshots(kindled: boolean) {
   const a = new Arena("FLARE", "duel");
   const me = a.add("me", "Me", "lumoth");
   a.add("them", "Them", "terradon");
@@ -74,19 +79,26 @@ function hangingFlare(kindled: boolean) {
   me.lastInput = { ...blankInput(), aimX: 700, aimY: 150 };
   if (kindled) a.cast(me, KINDLE);
   me.lastInput = { ...me.lastInput, skill: ULT_SLOT };
+  const told = () => unpackSnapshot(packSnapshot(a.snapshot()));
+  a.tick();
+  const winding = told().players.find((p) => p.id === me.id)!;
   for (let i = 0; i < RULES.tick / 2; i++) a.tick();
-  const snapshot = unpackSnapshot(packSnapshot(a.snapshot()));
-  return snapshot.zones.find((z) => z.ability.id === FLARE.id)!;
+  const zone = told().zones.find((z) => z.ability.id === FLARE.id)!;
+  return { winding, zone };
 }
-/** How wide the rings of a hanging flare are drawn, and of its burst. */
+/** How wide the rings are drawn: winding up, hanging, and bursting. */
 function ringWidths(kindled: boolean) {
   const { scene, graphics, widths } = fakeScene();
-  const zone = hangingFlare(kindled);
+  const { winding, zone } = snapshots(kindled);
+  expect(winding.charge).toBeTruthy();
+  const area = windupArea(winding, FLARE);
+  drawWindup(graphics(), area, 200, 150, 0, 700, 150, 0x86f0c0, 0.5, 1000);
+  const windup = widths.splice(0);
   drawZone(graphics(), zone, 1, 1000, false);
   const warned = widths.splice(0);
   // The event names the ability only, at its usual size.
   playImpact(scene, FLARE, zone.x, zone.y, 0x86f0c0, false);
-  return { warned, burst: Math.max(...widths) };
+  return { windup, warned, burst: Math.max(...widths) };
 }
 
 it("warns of the floor it hits: 25% wider when Kindled", () => {
@@ -97,8 +109,20 @@ it("warns of the floor it hits: 25% wider when Kindled", () => {
   // Two rings warn: how far it pulls, and inside it how far it bursts.
   const rings = (by: number) =>
     [FLARE.radius, FLARE.explosion!].map((r) => 2 * r * by);
+  // The wind-up shows how far it will pull.
+  expect(usual.windup).toEqual([2 * FLARE.radius]);
+  expect(kindled.windup).toEqual([2 * FLARE.radius * wide]);
   expect(usual.warned).toEqual(rings(1).map((w) => expect.closeTo(w, 0)));
   expect(kindled.warned).toEqual(rings(wide).map((w) => expect.closeTo(w, 0)));
   expect(usual.burst).toBeGreaterThanOrEqual(2 * FLARE.explosion!);
   expect(kindled.burst / usual.burst).toBeCloseTo(wide, 2);
+});
+
+it("widens a wind-up only for the move and the time its mark lasts", () => {
+  const { winding } = snapshots(true);
+  expect(windupArea(winding, KINDLE)).toBe(KINDLE);
+  // The mark runs out before the wind-up ends: the server casts it plain.
+  const late = structuredClone(winding);
+  for (const s of late.statuses) if (s.kind === "mark") s.until = 0;
+  expect(windupArea(late, FLARE)).toBe(FLARE);
 });
