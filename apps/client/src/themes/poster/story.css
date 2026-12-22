@@ -215,10 +215,10 @@
 :root[data-ui="poster"] .story-comic .sc-shade {
   position: absolute;
   height: calc(var(--size) * 0.09);
-  aspect-ratio: 5 / 1;
+  aspect-ratio: var(--wide) / 1;
   /* Centred under the feet, a little more below them than above, so the
      feet stand on it. Dark enough to read on the brown burst ground too. */
-  translate: -50% 40%;
+  translate: calc(-50% + var(--aside, 0%)) 40%;
   background: radial-gradient(
     closest-side,
     rgba(13, 13, 15, 0.6),
@@ -256,7 +256,7 @@
 :root[data-ui="poster"] .story-comic :is(.sc-actor, .sc-prop) {
   position: absolute;
   width: auto;
-  translate: -50% 0;
+  translate: calc(-50% + var(--aside, 0%)) 0;
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }

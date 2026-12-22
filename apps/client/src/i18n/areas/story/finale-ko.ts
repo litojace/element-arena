@@ -17,5 +17,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.ti": "시",
   "story.notes.label": "여덟 개의 음",
   "story.notes.sound": "마지막 음 울리기: {note}",
+  "story.finale.kicker": "마지막 장",
+  "story.finale.title": "여덟 번째 음",
+  "story.finale.sung": "도!",
 };
 export default lines;

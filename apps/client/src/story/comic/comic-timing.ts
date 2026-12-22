@@ -58,6 +58,7 @@ export function motionEnds(panel: ComicPanel) {
   const ends = [panel.ms];
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
+    if (a.turns) ends.push(a.turns.at + a.turns.ms);
     if (a.rise) ends.push(a.rise.at + a.rise.ms);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
@@ -82,6 +83,8 @@ export interface ActorFrame {
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
+  /** How far it has turned into its next look, 0 to 1 (ComicActor.turns). */
+  turned: number;
 }
 
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
@@ -104,6 +107,13 @@ export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
+/** How far an actor has turned into its next look at `ms`. */
+export function turnedAt({ turns }: ComicActor, ms: number) {
+  if (!turns) return 0;
+  const k = Math.min(1, Math.max(0, (ms - turns.at) / turns.ms));
+  return k * k * (3 - 2 * k);
+}
+
 /** Rig units a second a walk-in plays its walk cycle at. */
 const WALK_SPEED = 180;
 
@@ -123,7 +133,7 @@ export function actorFrame(
 ): ActorFrame {
   const beats = a.beats ?? [];
   const pose = heldAt(a, ms);
-  const base: AnimationState = held(pose) ? pose : "idle";
+  const base: AnimationState = a.stays || held(pose) ? pose : "idle";
   const frame: ActorFrame = {
     held: base,
     dx: 0,
@@ -131,10 +141,13 @@ export function actorFrame(
     alpha: 1,
     speed: 0,
     mood: moodAt(a, ms),
+    turned: turnedAt(a, ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
-    !held(a.pose) && !beats.length ? [{ at: 0, pose: a.pose }] : beats;
+    !a.stays && !held(a.pose) && !beats.length
+      ? [{ at: 0, pose: a.pose }]
+      : beats;
   for (const b of cues)
     if (b.at <= ms && b.at > last) frame.trigger = b.pose;
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;

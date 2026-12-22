@@ -954,6 +954,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the
     // fighter), at the time this input is predicted to run.
+    kit.lastNote.follow(
+      state,
+      input.skill === ULT_SLOT || input.basic,
+      audio,
+      () => this.touchPoint(),
+    );
     const played = floorInput(state, input);
     this.predictCasts(
       local,
@@ -967,6 +973,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       predict(local, next.input, state.time + next.tick / RULES.tick);
       this.selfDraw.step(local.x, local.y, this.inputClock.stepDue);
     }
+  }
+  /** Where you and a story's other body touch, on the screen (px). */
+  private touchPoint() {
+    const two = state?.players
+      .filter((p) => p.body || p.id === myId)
+      .flatMap((p) => this.positions.get(p.id) ?? []);
+    if (two?.length !== 2) return undefined;
+    const at = kit.wordPlace(
+      this,
+      (two[0].x + two[1].x) / 2,
+      (two[0].y + two[1].y) / 2,
+    );
+    return at && { x: at.left, y: at.top };
   }
   actions = { skill: -1, dash: false, jump: false, basic: false };
   /**
@@ -1575,6 +1594,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const calloutFrame = () => this.callouts.frame();
     this.events.on(Ph.Scenes.Events.POST_UPDATE, calloutFrame);
     const clearDom = () => {
+      kit.lastNote.leave();
       this.stopInputClock();
       this.events.off(Ph.Scenes.Events.POST_UPDATE, calloutFrame);
       this.callouts.clear();
@@ -2697,7 +2717,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           layerAt: this.layerAt,
           ground: g,
           reduced: reducedMotion,
-          word: (word) => kit.showStoryWord(this, word, reducedMotion),
+          word: (word) => {
+            if (!kit.lastNote.carries)
+              kit.showStoryWord(this, word, reducedMotion);
+          },
         });
         continue;
       }

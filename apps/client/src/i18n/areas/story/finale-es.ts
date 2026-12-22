@@ -17,5 +17,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.ti": "SI",
   "story.notes.label": "Las ocho notas",
   "story.notes.sound": "Toca la última nota: {note}",
+  "story.finale.kicker": "El final",
+  "story.finale.title": "La octava nota",
+  "story.finale.sung": "¡DO!",
 };
 export default lines;

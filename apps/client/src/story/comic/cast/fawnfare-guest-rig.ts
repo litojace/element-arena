@@ -1,0 +1,67 @@
+/**
+ * Fawnfare drawn in a comic: the fight's pieces and poses (story/fawnfare/),
+ * posed by the comic's data. `turned` is its coat, newborn to tuned.
+ */
+import type { AnimationState } from "../../../animation/controller";
+import type { Mood } from "../../../creature-design";
+import { addAtlas, paintStage } from "../../fawnfare/atlas";
+import type { Expression } from "../../fawnfare/face";
+import { paintFawnfare } from "../../fawnfare/fawnfare-rig";
+import { HEADBUTT_SECONDS, type FawnMove } from "../../fawnfare/poses";
+import type { ComicRig, RigMaker } from "./guest";
+import { TriggeredMove } from "./triggered-move";
+
+/** Px an art unit is painted at: it stands large in its panels. */
+const PAINT = 2;
+/** A champion's move as Fawnfare has it; any other, it stands. */
+const MOVES: Partial<Record<AnimationState, FawnMove>> = {
+  walk: "walk",
+  run: "walk",
+  sit: "sit",
+  basic: "headbutt",
+};
+const FACES: Record<Mood, Expression> = {
+  normal: "calm",
+  happy: "happy",
+  hurt: "scared",
+  dizzy: "curious",
+  focus: "determined",
+};
+
+/** Paint its two coats, then make rigs of them. */
+export async function prepareFawnfare(): Promise<RigMaker> {
+  const coats = await Promise.all([
+    paintStage("newborn", PAINT),
+    paintStage("tuned", PAINT),
+  ]);
+  return (scene, depth): ComicRig => {
+    for (const coat of coats) addAtlas(scene, coat);
+    const layer = scene.add.graphics().setDepth(depth);
+    const move = new TriggeredMove();
+    return {
+      trigger: (state, now, ms) => move.play(state, now, ms),
+      render({ order, held, mood, turned }, x, y, now, scale, alpha) {
+        const doing = move.at(now, held);
+        // A headbutt it holds is one that landed: it stays leaning in.
+        const landed = held === "basic" && !doing.k;
+        const own = landed ? "bump" : (MOVES[doing.move] ?? "stand");
+        const time = now / 1000;
+        layer.setPosition(x, y).setScale(scale).setAlpha(alpha);
+        paintFawnfare(layer, {
+          x: 0,
+          y: 0,
+          q: PAINT,
+          stage: "newborn",
+          turning: { to: "tuned", mix: turned },
+          move: own,
+          t: own === "headbutt" ? doing.k * HEADBUTT_SECONDS : time,
+          time,
+          facing: order.facing,
+          noShadow: true,
+          ...(mood && { expression: FACES[mood] }),
+        });
+      },
+      destroy: () => layer.destroy(),
+    };
+  };
+}

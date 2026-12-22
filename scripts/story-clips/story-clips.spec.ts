@@ -69,9 +69,10 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
   await createRoom(page);
   await pushUntilBattle(page);
   await page.evaluate(
-    async ([game, champion]) => {
+    async ([game, champion, page]) => {
       const w = window as any;
       const m = await import("/story-floor-demo.ts");
+      if (page) await m.prepareLastPage(champion);
       w.__floor = m.createFloorDemo(
         (w.__raidArena?.serial ?? 0) + 1000,
         champion,
@@ -84,7 +85,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
         return { time: w.__floor.arena.time, ...(s.shy ?? s.tussle) };
       };
     },
-    [scene.game, process.env.CHAMPION ?? scene.champion] as const,
+    [scene.game, process.env.CHAMPION ?? scene.champion, !!scene.page] as const,
   );
   // The scene's art loads (real time: not filmed).
   for (let i = 0; i < 40; i++) await page.clock.runFor(1000 / FPS);
@@ -140,9 +141,10 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
       (ms) => (window as any).__stepAnimations(ms),
       1000 / FPS,
     );
-    if (f % EVERY) continue;
+    const saved = f - Math.round((scene.from ?? 0) * FPS);
+    if (saved < 0 || saved % EVERY) continue;
     writeFileSync(
-      join(dir, `${String(f).padStart(4, "0")}.png`),
+      join(dir, `${String(saved).padStart(4, "0")}.png`),
       await page.screenshot({ animations: "allow" }),
     );
   }

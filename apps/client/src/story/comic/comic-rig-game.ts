@@ -249,13 +249,20 @@ export class ComicRigGame {
       const figure = (spot.height / 100) * p.height;
       const scale = figure / (box.bottom - box.top);
       const x =
-        (spot.x / 100) * p.width -
+        (spot.x / 100) * p.width +
+        (spot.aside ?? 0) * figure -
         (scale * (box.left + box.right)) / 2 +
         f.dx * p.width;
       const y =
         p.height * (1 - spot.bottom / 100) - scale * box.bottom + f.dy * figure;
       c.rig.render(
-        { order: c.order, held: f.held, speed: f.speed, mood: f.mood },
+        {
+          order: c.order,
+          held: f.held,
+          speed: f.speed,
+          mood: f.mood,
+          turned: f.turned,
+        },
         x,
         y,
         now,

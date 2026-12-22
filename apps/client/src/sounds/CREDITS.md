@@ -41,6 +41,8 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 2 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-seven-held.m4a` | The seven Keepers' notes held while Fawnfare waits: a loop | `ghostly_humming.ogg`, 5.85–7.03 s, stretched, held at C4 and moved to each note, a pure fifth apart (FA DO SOL RE LA MI TI); within 2 cents, measured | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-eighth-note.m4a` | The eighth note, the player's: DO over the seven, FA and TI letting go | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5 and C6, over the same held voice at C5 and the seven under it; within 2 cents (the C6 bell 3), measured | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
 
 ## How they were made
 

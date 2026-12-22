@@ -17,5 +17,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.ti": "SI",
   "story.notes.label": "Tám nốt nhạc",
   "story.notes.sound": "Gõ nốt cuối cùng: {note}",
+  "story.finale.kicker": "Phần kết",
+  "story.finale.title": "Nốt Thứ Tám",
+  "story.finale.sung": "ĐÔ!",
 };
 export default lines;

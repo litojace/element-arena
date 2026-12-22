@@ -19,6 +19,7 @@ import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
+import { NOTE_ELEMENTS } from "../octave/note-colours";
 import type {
   ComicActor,
   ComicBubble,
@@ -60,33 +61,46 @@ function placed(
   spot: PanelSpot,
   tilt = 0,
 ) {
+  const { width, height } = source;
   // A copy: the same pose may stand in two panels, and a node is in one place.
   const copy = el("canvas", className, {
     left: `${spot.x}%`,
     bottom: `${spot.bottom}%`,
     height: `${spot.height}%`,
     "--tilt": `${tilt}deg`,
+    // A share of its height, as the share of its width CSS moves it by.
+    ...(spot.aside && {
+      "--aside": `${((100 * spot.aside * height) / width).toFixed(2)}%`,
+    }),
   });
-  copy.width = source.width;
-  copy.height = source.height;
+  copy.width = width;
+  copy.height = height;
   copy.getContext("2d")?.drawImage(source, 0, 0);
   copy.setAttribute("aria-hidden", "true");
   return copy;
 }
+
+/** The shadow under a figure, in shares of its height (story.css .sc-shade). */
+const SHADE_WIDTH = 0.45,
+  SHADE_HEIGHT = 0.09;
 
 function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   // A soft shadow on the ground, centred under the feet (the picture's
   // foot is at spot.bottom), on every panel that shows the ground.
-  if (ground && !a.noShadow)
+  if (ground && !a.noShadow) {
+    const { aside, width } = a.shade ?? { aside: 0, width: SHADE_WIDTH };
     out.push(
       el("span", "sc-shade", {
         left: `${a.spot.x}%`,
         bottom: `${a.spot.bottom}%`,
         "--size": `${a.spot.height}%`,
+        "--wide": `${width / SHADE_HEIGHT}`,
+        "--aside": `${(100 * ((a.spot.aside ?? 0) + aside)) / width}%`,
       }),
     );
+  }
   out.at(-1)?.setAttribute("data-who", a.who);
   if (painted) {
     const figure = placed(painted, "sc-actor", a.spot);
@@ -107,6 +121,28 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
     out.push(tag);
   }
   return out;
+}
+
+/**
+ * The rings of the eighth note (ComicPanel.rings): seven going out, one in
+ * each Keeper's colour, and one coming back (story-last-note.css).
+ */
+function rings(at: NonNullable<ComicPanel["rings"]>) {
+  const node = el("div", "sc-rings", {
+    left: `${at.x}%`,
+    bottom: `${at.bottom}%`,
+  });
+  NOTE_ELEMENTS.forEach((element, i) =>
+    node.append(
+      el("i", "", {
+        "--i": String(i),
+        "--ring": `var(--el-${element.toLowerCase()})`,
+      }),
+    ),
+  );
+  node.append(el("i", "is-one"));
+  node.setAttribute("aria-hidden", "true");
+  return node;
 }
 
 function sound(s: ComicSound) {
@@ -208,6 +244,10 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
         p.tilt,
       ),
     );
+  if (panel.rings) {
+    figure.classList.add("has-rings");
+    shot.append(rings(panel.rings));
+  }
   for (const a of panel.actors)
     shot.append(...actor(a, cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near"));

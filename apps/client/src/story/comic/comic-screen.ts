@@ -92,19 +92,52 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   return { layer, pages };
 }
 
-/**
- * Open a comic and resolve once it is read or skipped. The cast is painted
- * first (comic-stage.ts); the screen shows once it is.
- */
-export async function openComic(
+/** A comic painted and built, not on the page yet: nothing of it plays. */
+export interface PreparedComic {
+  /**
+   * Show it and resolve once it is read or skipped; once. `carried`: its
+   * first panel opens out of the fight it belongs to (comic-cues.ts).
+   */
+  show(how?: { carried?: boolean }): Promise<ComicResult>;
+  /** Let it go unread. */
+  drop(): void;
+}
+
+/** Paint a comic's cast (comic-stage.ts) and build its pages, ahead. */
+export async function prepareComic(
   comic: Comic,
   you: ComicYou,
   audio?: ComicAudio,
-): Promise<ComicResult> {
+): Promise<PreparedComic> {
   const stage = await ComicStage.open(comic, you);
+  const built = buildLayer(comic, stage);
+  return {
+    show: ({ carried = false } = {}) =>
+      showComic(comic, stage, built, audio, carried),
+    drop: () => stage.close(),
+  };
+}
+
+/**
+ * Open a comic and resolve once it is read or skipped: the screen shows
+ * once its cast is painted.
+ */
+export const openComic = async (
+  comic: Comic,
+  you: ComicYou,
+  audio?: ComicAudio,
+): Promise<ComicResult> => (await prepareComic(comic, you, audio)).show();
+
+/** Put a built comic on the page, and read it. */
+function showComic(
+  comic: Comic,
+  stage: ComicStage,
+  { layer, pages }: ReturnType<typeof buildLayer>,
+  audio: ComicAudio | undefined,
+  carried: boolean,
+): Promise<ComicResult> {
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
-  const { layer, pages } = buildLayer(comic, stage);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
@@ -139,7 +172,8 @@ export async function openComic(
     finished = false;
     node.classList.add("is-playing");
     stage.play(panel, node, !stage.moving);
-    cues.play(panel);
+    cues.play(panel, carried);
+    carried = false;
     return true;
   };
   /** With Auto on, the next step once this panel has played and been read. */

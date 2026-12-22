@@ -60,7 +60,8 @@ export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";
 export { fxFor } from "./fx-engine";
 export { bodiesReady, drawBody, prepareBodies } from "./story/bodies/bodies";
 export { bumpBack } from "./story/floor/bump-back";
-export { showStoryWord } from "./story/floor/story-word";
+export { showStoryWord, wordPlace } from "./story/floor/story-word";
+export { lastNote } from "./story/finale/last-note";
 export {
   SpireCourtRig,
   hasSpireSummitArena,

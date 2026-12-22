@@ -23,6 +23,10 @@ export interface PoseOrder {
   shell: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
+  /** Leaning, in degrees (ComicActor.lean). */
+  lean?: number;
+  /** Turned into its next look (ComicActor.turns), as the still shows it. */
+  turned?: boolean;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -38,6 +42,8 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.light ?? "",
+    p.lean ?? "",
+    p.turned ? "turned" : "",
     p.mood ?? "",
   ].join("|");
 
@@ -207,7 +213,13 @@ export function holdStill(
   const end = start + order.at * 1000;
   for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
     rig.render(
-      { order, held: order.pose, speed: 0, mood: order.mood },
+      {
+        order,
+        held: order.pose,
+        speed: 0,
+        mood: order.mood,
+        turned: order.turned ? 1 : 0,
+      },
       x,
       y,
       now,

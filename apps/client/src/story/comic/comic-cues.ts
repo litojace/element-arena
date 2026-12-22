@@ -14,15 +14,27 @@ import type { CueTuning } from "./cues/cue";
 /** One sound of a panel: when (ms), which cue, its volume, its tuning. */
 type PanelCue = [number, ComicCue, number, CueTuning?];
 
-/** Everything a panel plays, in order. */
-export function panelCues(panel: ComicPanel): PanelCue[] {
-  const out: PanelCue[] = [[0, "turn", 1]];
-  for (const { at, cue, volume = 1, ...tuning } of panel.cues ?? [])
+/**
+ * Everything a panel plays, in order. `carried`: it opens out of the fight
+ * it belongs to, whose sound goes on, so no page turns and what already
+ * plays there isn't played again.
+ */
+export function panelCues(panel: ComicPanel, carried = false): PanelCue[] {
+  const out: PanelCue[] = carried ? [] : [[0, "turn", 1]];
+  for (const {
+    at,
+    cue,
+    volume = 1,
+    carried: playing,
+    ...tuning
+  } of panel.cues ?? []) {
+    if (carried && playing) continue;
     out.push(
       Object.keys(tuning).length
         ? [at, cue, volume, tuning]
         : [at, cue, volume],
     );
+  }
   for (const b of panel.bubbles ?? []) out.push([b.at ?? 0, "pop", 1]);
   return out.sort((a, b) => a[0] - b[0]);
 }
@@ -39,10 +51,10 @@ export class ComicCues {
   }
 
   /** Play this panel's sounds from now (what was still to come is dropped). */
-  play(panel: ComicPanel) {
+  play(panel: ComicPanel, carried = false) {
     this.stop();
     if (!this.audio) return;
-    for (const [at, cue, volume, tuning] of panelCues(panel)) {
+    for (const [at, cue, volume, tuning] of panelCues(panel, carried)) {
       const play = () =>
         this.audio?.sfx(
           comicCall(cue, volume, tuning),

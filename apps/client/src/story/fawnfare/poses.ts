@@ -11,6 +11,8 @@
 //   body rising and falling with the hum.
 // - headbutt: a crouch, then a lunge leading with the fork, a small squash
 //   on contact, and back.
+// - bump: a headbutt landed, and stayed in: its head bowed right down, the
+//   fork leading, against whoever took it ("DO!").
 // - hush: sitting, both hooves over its mouth, small; scoot: the same,
 //   backing off in short hops; peek: one hoof comes down ("Shh").
 // - sit: hind legs folded under the haunches, forelegs straight, the tail
@@ -22,12 +24,21 @@ import { STAGES, type Stage, type View } from "./anatomy";
 import { FACES, type Expression } from "./face";
 
 export type FawnMove =
-  "stand" | "walk" | "hum" | "headbutt" | "sit" | "hush" | "scoot" | "peek";
+  | "stand"
+  | "walk"
+  | "hum"
+  | "headbutt"
+  | "bump"
+  | "sit"
+  | "hush"
+  | "scoot"
+  | "peek";
 export const FAWN_MOVES: readonly FawnMove[] = [
   "stand",
   "walk",
   "hum",
   "headbutt",
+  "bump",
   "sit",
   "hush",
   "scoot",
@@ -40,6 +51,7 @@ export const MOVE_FACE: Record<FawnMove, Expression> = {
   walk: "calm",
   hum: "humming",
   headbutt: "determined",
+  bump: "happy",
   sit: "calm",
   hush: "scared",
   scoot: "scared",
@@ -89,6 +101,8 @@ export interface Pose {
   /** The face's parts, and the eyes on their own (a blink swaps only them). */
   expression: Expression;
   eyes: Expression;
+  /** The expression its ears wear (a headbutt lays them back). */
+  ears: Expression;
   /** The whole creature, turning about the ground under its middle. */
   root: { dx: number; dy: number; rot: number };
   /** The body, turning about its seat, and its breath (sx, sy). */
@@ -148,6 +162,7 @@ function rest(expression: Expression, view: View): Pose {
   return {
     expression,
     eyes: expression,
+    ears: expression,
     root: { dx: 0, dy: 0, rot: 0 },
     body: { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1 },
     head: { dx: 0, dy: 0, rot: 0 },
@@ -166,6 +181,12 @@ export function fawnPose(input: FawnPoseInput): Pose {
   else if (move === "sit" || move === "hum") sit(pose, stage, view);
   if (move === "hum") hum(pose, view, t, reduced);
   if (move === "headbutt") headbutt(pose, view, t);
+  if (move === "bump") {
+    headbutt(pose, view, LANDED * HEADBUTT_SECONDS);
+    // It stands here, not mid-lunge: its shadow under its middle.
+    pose.root.dx = pose.root.dy = 0;
+    bow(pose, view);
+  }
   if (move === "hush" || move === "scoot" || move === "peek") {
     sit(pose, stage, view);
     hush(pose, view, move === "peek");
@@ -324,6 +345,22 @@ function scoot(pose: Pose, view: View, t: number) {
   pose.fork += deg(5 * Math.cos(2 * Math.PI * u));
   pose.tail += deg(12 * up);
   if (view === "left") pose.root.rot += deg(4 * up);
+}
+
+/** A headbutt's lunge is all the way in, and its squash over (share of it). */
+const LANDED = 0.72;
+/** The expression whose ears lie back along the neck (face.ts). */
+const EARS_BACK: Expression = "scared";
+/** The head right down, so the fork points where it leans. */
+function bow(pose: Pose, view: View) {
+  if (view === "left") {
+    // Its chin tucked in, as a deer's is: brow and fork forward, nose down.
+    pose.head.rot -= deg(68);
+    pose.head.dy += 7;
+    pose.head.dx -= 3;
+    pose.body.rot -= deg(7);
+    pose.ears = EARS_BACK;
+  } else pose.head.dy += 4;
 }
 
 function headbutt(pose: Pose, view: View, t: number) {

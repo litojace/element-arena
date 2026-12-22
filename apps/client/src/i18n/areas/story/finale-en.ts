@@ -17,4 +17,7 @@ export const storyFinale = {
   "story.note.ti": "TI",
   "story.notes.label": "The eight notes",
   "story.notes.sound": "Sound the last note: {note}",
+  "story.finale.kicker": "The finale",
+  "story.finale.title": "The Eighth Note",
+  "story.finale.sung": "DO!",
 };

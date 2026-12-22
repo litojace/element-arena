@@ -25,6 +25,7 @@ export function mixPose(from: Pose, to: Pose, k: number): Pose {
   return {
     expression: to.expression,
     eyes: to.eyes,
+    ears: to.ears,
     root: mixAll(from.root, to.root, k),
     body: mixAll(from.body, to.body, k),
     head: mixAll(from.head, to.head, k),

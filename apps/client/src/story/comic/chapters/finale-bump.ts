@@ -1,0 +1,73 @@
+/**
+ * The finale's panel 17 (docs/story/finale.md on claude/story-design,
+ * "After T5"): the bump, landed. A page of its own for now: panels 18 to 22
+ * join it, and it takes its place in comics.ts, once the finale's stages
+ * are in the catalog. Until then only the harness and the clips open it.
+ *
+ * It opens on the instant of the player's press, out of the room's own
+ * light, with the note already sounding (story/finale/last-note.ts); read
+ * again from the map, it sounds the note itself.
+ */
+import type { Comic } from "../comic-types";
+
+export const FINALE_BUMP: Comic = {
+  id: "c8.bump",
+  place: { after: "c8-t5" },
+  element: "nature",
+  kicker: "story.finale.kicker",
+  title: "story.finale.title",
+  pages: [
+    {
+      id: "note",
+      panels: [
+        {
+          // Panel 17 · full bleed · low angle · 6 s.
+          backdrop: "meet",
+          width: 1,
+          ms: 6000,
+          cues: [{ at: 0, cue: "eighthNote", carried: true }],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.07 },
+            ms: 6000,
+          },
+          shake: { at: 0, strength: "light" },
+          rings: { x: 50, bottom: 33 },
+          actors: [
+            {
+              // You, leaning into it, eyes shut.
+              who: "you",
+              pose: "idle",
+              mood: "happy",
+              facing: "right",
+              lean: 5,
+              spot: { x: 47, bottom: 7, height: 60, aside: -0.2 },
+            },
+            {
+              // Its fork against your middle, its coat turning as we watch.
+              who: "fawnfare",
+              pose: "basic",
+              at: 0,
+              stays: true,
+              mood: "happy",
+              facing: "left",
+              turns: { at: 300, ms: 1600 },
+              shade: { aside: 0.12, width: 1.15 },
+              spot: { x: 47, bottom: 6, height: 36, aside: 0.56 },
+            },
+          ],
+          sounds: [
+            { text: "bonk.", x: 66, bottom: 33, tilt: -4, size: "soft" },
+            {
+              text: { line: "story.finale.sung" },
+              x: 64,
+              bottom: 51,
+              tilt: -5,
+              size: "sung",
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};

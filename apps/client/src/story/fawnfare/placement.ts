@@ -46,6 +46,13 @@ const length = (v: Pt) => Math.hypot(v[0], v[1]) || 1;
 /** How far a raised leg may stretch or shrink to reach. */
 const REACH: [number, number] = [0.8, 1.2];
 
+/** The expression a part shows: a pose may give the eyes or ears their own. */
+function wornBy(part: string, pose: Pose) {
+  if (part === "eyes") return pose.eyes;
+  return EARS.has(part) ? pose.ears : pose.expression;
+}
+const EARS: ReadonlySet<string> = new Set(["ears", "ear", "earFar"]);
+
 /** Each piece of a view placed for a pose, back to front, and its anchors. */
 export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
   const view = drawnView(facing);
@@ -67,11 +74,7 @@ export function placeFawn(stage: Stage, facing: Facing, pose: Pose) {
     rot: number,
     sx = 1,
     sy = 1,
-    frame = art.frameOf(
-      view,
-      part,
-      part === "eyes" ? pose.eyes : pose.expression,
-    ),
+    frame = art.frameOf(view, part, wornBy(part, pose)),
     list = placements,
   ) => {
     if (frame)

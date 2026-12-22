@@ -1,3 +1,4 @@
+import { holdSound, type HeldSound } from "./held-sound";
 import {
   MUSIC_TRACKS,
   MusicLibrary,
@@ -602,6 +603,29 @@ export class AudioManager {
       pan?.disconnect();
     };
     source.start(t + 0.005);
+  }
+  /**
+   * Hold a recording that can go round (held-sound.ts), `volume` of its
+   * level, until its `end`; undefined where it can't play now.
+   */
+  hold(sound: SoundId, volume = 1): HeldSound | undefined {
+    const ctx = this.context,
+      { gain, loop } = SOUND_FILES[sound],
+      recording = this.sounds.ready(sound);
+    if (!ctx || ctx.state !== "running" || !recording || !loop) return;
+    if (this.effects <= 0 || document.hidden) return;
+    const bus = this.effectsBus();
+    if (!bus) return;
+    this.sfxVoices++;
+    return holdSound(
+      ctx,
+      bus,
+      recording,
+      loop,
+      gain * volume,
+      ctx.currentTime + 0.005,
+      () => this.sfxVoices--,
+    );
   }
   /** A sound that is not a skill or a hit (dash, ult ready, a button). */
   cue(id: CueId) {

@@ -26,6 +26,7 @@ export const championRig =
         drawn = true;
         rig.root.setScale(scale);
         rig.render(poseFor(order, held, speed, mood), x, y, now, alpha, false);
+        if (order.lean) rig.root.rotation += (order.lean * Math.PI) / 180;
       },
       destroy: () => rig.destroy(),
     };

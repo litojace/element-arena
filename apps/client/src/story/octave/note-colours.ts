@@ -16,8 +16,12 @@ export const ELEMENT_COLOURS: Readonly<Record<string, number>> = {
   Shadow: 0x8a6bff,
   Nature: 0x7fcf6a,
 };
+/** The seven notes' elements, DO to TI. */
+export const NOTE_ELEMENTS: readonly string[] = OCTAVE_NOTES.map(
+  (n) => RAID_BOSSES[n.keeper].element,
+);
 /** The seven notes', DO to TI. */
-export const NOTE_COLOURS: readonly number[] = OCTAVE_NOTES.map(
-  (n) => ELEMENT_COLOURS[RAID_BOSSES[n.keeper].element],
+export const NOTE_COLOURS: readonly number[] = NOTE_ELEMENTS.map(
+  (element) => ELEMENT_COLOURS[element],
 );
 export const EIGHTH_COLOUR = ELEMENT_COLOURS.Nature;

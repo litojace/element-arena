@@ -37,6 +37,17 @@ interface WordScene {
   scale: CalloutStage;
 }
 
+/** Where a point of the fight is on the screen (px), and its scale there. */
+export function wordPlace(
+  scene: Omit<WordScene, "callouts">,
+  x: number,
+  y: number,
+) {
+  return scene.aimView
+    ? calloutPlace(x, y, HALF_WIDTH, scene.aimView, scene.scale)
+    : undefined;
+}
+
 export function showStoryWord(
   scene: WordScene,
   word: StoryWord,
@@ -54,14 +65,8 @@ export function showStoryWord(
   scene.callouts.show(`story-word-${word.look}`, {
     lifeMs: STORY_WORDS[word.look].lifeMs,
     place() {
-      if (!scene.aimView) return;
-      const at = calloutPlace(
-        word.x,
-        word.y,
-        HALF_WIDTH,
-        scene.aimView,
-        scene.scale,
-      );
+      const at = wordPlace(scene, word.x, word.y);
+      if (!at) return;
       setHudStyle(
         element,
         "transform",

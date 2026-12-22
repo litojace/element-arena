@@ -25,6 +25,10 @@ import {
   FAWNFARE_ID,
   FAWNFARE_NAME,
 } from "../../../packages/shared/src/story/first-tussle";
+import { audio } from "../../../apps/client/src/battle/scene-deps";
+import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/finale-bump";
+import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
+import { lastNote } from "../../../apps/client/src/story/finale/last-note";
 import type { FloorRoom } from "../../../apps/server/src/story/floor/floor-room";
 
 /** The first seconds of "Shh" on their own: no Echoes come after them. */
@@ -39,6 +43,16 @@ export const shyDemo: FloorGameMaker = ({ arena, player, seat }) => {
     snapshot: () => shy.snapshot(),
   };
 };
+
+/** Panel 17's page made ready behind First Tussle, as its stage will. */
+export const prepareLastPage = (champion: CharacterId) =>
+  lastNote.preparePage(FINALE_BUMP, { champion, skin: null }, audio);
+
+/** That page on its own, as the map opens it again. */
+export async function showLastPage(champion: CharacterId) {
+  const page = await prepareComic(FINALE_BUMP, { champion, skin: null });
+  void page.show();
+}
 
 export function createFloorDemo(
   serial = 0,

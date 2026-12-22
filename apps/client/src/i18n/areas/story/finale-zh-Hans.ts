@@ -16,5 +16,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.note.ti": "SI",
   "story.notes.label": "八个音",
   "story.notes.sound": "奏响最后一个音: {note}",
+  "story.finale.kicker": "终章",
+  "story.finale.title": "第八个音",
+  "story.finale.sung": "DO！",
 };
 export default lines;

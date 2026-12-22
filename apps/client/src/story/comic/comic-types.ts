@@ -32,6 +32,11 @@ export interface PanelSpot {
   bottom: number;
   /** Height, of the panel's height. */
   height: number;
+  /**
+   * Moved right by this share of its own height: two who touch keep
+   * touching in a panel of any shape (`x` is a share of its width).
+   */
+  aside?: number;
 }
 
 export interface ComicActor {
@@ -74,6 +79,23 @@ export interface ComicActor {
   moods?: { at: number; mood: Mood }[];
   /** No long morning shadow on the ground (a close-up, a figure cut off). */
   noShadow?: boolean;
+  /**
+   * That shadow under a figure longer than it is tall: how far right of its
+   * middle, and how wide, in shares of its height (0, SHADE_WIDTH).
+   */
+  shade?: { aside: number; width: number };
+  /**
+   * It holds its move all through the panel (a headbutt that landed)
+   * instead of playing it once. Only guests with one to hold.
+   */
+  stays?: boolean;
+  /** Leaning, in degrees (its head to the right: over 0), as it stands. */
+  lean?: number;
+  /**
+   * It turns into its next look, from `at` on over `ms` (Fawnfare's coat,
+   * newborn to tuned). The still shows it turned. Only guests with one.
+   */
+  turns?: { at: number; ms: number };
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
 }
@@ -99,6 +121,7 @@ export interface ComicBubble {
  * Lettered sound: the same letters in every language (03-chapter-1.md),
  * or `{ line }` for the few written in each (a sung note's name, a sign).
  */
+export type SoundSize = "loud" | "soft" | "sung";
 export interface ComicSound {
   text: string | { line: MessageKey };
   /** Left and bottom, percent of the panel. */
@@ -106,8 +129,11 @@ export interface ComicSound {
   bottom: number;
   /** Degrees. */
   tilt: number;
-  /** "soft" for a snore or a hum, "loud" for a crash. */
-  size: "loud" | "soft";
+  /**
+   * "soft" for a snore or a hum, "loud" for a crash. "sung" is the eighth
+   * note's alone: the largest, green, landing slowly and long to fade.
+   */
+  size: SoundSize;
   /** When it lands, ms from the panel's start. */
   at?: number;
   /** It drifts up and fades after landing (a hum, a snore), once. */
@@ -122,6 +148,14 @@ export interface ComicProp {
   /** Out of focus, behind a close-up. */
   soft?: boolean;
 }
+
+export type PanelCueData = {
+  at: number;
+  cue: ComicCue;
+  volume?: number;
+  /** The room already plays it when the comic opens out of a fight. */
+  carried?: boolean;
+} & CueTuning;
 
 /** Where the camera looks: a pan in percent of the panel, and a zoom. */
 export interface CameraShot {
@@ -146,13 +180,19 @@ export interface ComicPanel {
    * (a faint snore), or tuned (comic-sounds.ts). The screen adds a swish as
    * it comes in and a pop per bubble.
    */
-  cues?: ({ at: number; cue: ComicCue; volume?: number } & CueTuning)[];
+  cues?: PanelCueData[];
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of
    * dirt); without it the near layer stays where it is.
    */
   shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
+  /**
+   * Rings going out from a point (percent of the panel, up from its
+   * bottom), one in each Keeper's colour, then coming back as one,
+   * green; the panel's frame turns the same green (story-last-note.css).
+   */
+  rings?: { x: number; bottom: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */
