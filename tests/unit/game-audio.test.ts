@@ -78,3 +78,20 @@ it("fits a warning to its time by its speed, never past a limit", async () => {
   await game.want(context);
   expect(game.hasBoss("grumblecrag")).toBe(false);
 });
+it("never gives a hidden rival away: only what is on screen sounds", () => {
+  // In stealth, underground or as a mine laid, a rival does all of these
+  // unseen. (Their skills' own check is skill-audio's; a hit ends stealth.)
+  for (const kind of [
+    "dash",
+    "jump",
+    "land",
+    "heal",
+    "burst",
+    "impact",
+  ] as const)
+    for (const raid of [false, true])
+      expect(
+        hit({ kind, owner: "p2", target: undefined } as object, { raid }),
+        kind,
+      ).toBeNull();
+});

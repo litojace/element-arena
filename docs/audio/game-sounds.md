@@ -2,11 +2,49 @@
 
 Owner, 22 Dec: "còn âm thanh nào trong game cần làm lại thì làm nha". This is
 step 1: every moment outside the champions' skills that has, or should have, a
-sound; what plays today; and what to do with it. No sound has been made yet.
+sound; what plays today; and what to do with it. The first sounds are made
+("The pilot", next); the owner has not heard them yet.
 Skills are in [skill-sounds.md](skill-sounds.md).
 
 Verdicts: **KEEP** as it is. **REDO** as a recording. **ADD** where there is
 none. **SILENT**: stays quiet, or goes quiet.
+
+## The pilot (step 2)
+
+Made: hits (yours, on you, between others, misses, KOs), dash, jump, land, the
+countdown, ultimate ready, "OPEN!", down, helped up, back up, the tap, a
+purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
+
+| Where                                                                     | What                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `apps/client/src/game-audio/fight-sounds.ts`, `menu-sounds.ts`, `bosses/` | Which clips each moment plays, and how loud (`levels.ts`: the rank) |
+| `apps/client/src/game-audio/raid-tracker.ts`                              | What happens in a raid, read from its snapshots; plays nothing      |
+| `apps/client/src/game-audio/raid-audio.ts`                                | Who hears it, and how                                               |
+| `apps/client/src/game-audio/mix-bus.ts`                                   | Three lanes (alerts, skills, small), and who holds whom down        |
+| `apps/client/src/game-audio/game-audio.ts`                                | Loads the sheets with the skills' `SheetLibrary`, plays a part      |
+| `apps/client/src/sounds/game/`                                            | The sheets, baked by `scripts/sounds/bake-game.py`; `CREDITS.md`    |
+
+- **Loading.** The fight's and the menus' sheets are decoded after the
+  Lobby's song and stay. A boss's comes behind the raid's loading screen and
+  goes in the Lobby. A sheet that can't be had leaves today's sound.
+- **A new boss** is a sheet in `scripts/sounds/game_sheets/`, a file in
+  `bosses/` naming its attacks' `warning`, `hit` and `run`, and a line in
+  `bosses/index.ts`. A warning is played a little slower or faster (0.8 to
+  1.25 times) so it ends on the blow, however long the raid gives.
+- **Ducking.** A warning holds the skills 5 dB and small sounds 7 dB down for
+  0.7 s; a hit on you holds small sounds 6 dB down for 0.12 s; an ultimate,
+  5 dB for 0.9 s. Nothing is made louder.
+
+To hear and measure it (each needs `PW_CHROMIUM`):
+
+- `scripts/game-sfx/scenes.ts` makes the scenes: `fight`, `cragmuff`, and a
+  whole `teams` and `raid` of 32 s.
+- `scripts/pvp-video/record.spec.ts` films one;
+  `scripts/skill-sfx/play-match.spec.ts` renders its sound. `ONLY=today` runs
+  in a checkout from before these sounds, `ONLY=new` in this one.
+- `scripts/skill-sfx/kit-clip.ts` cuts today and new one after the other;
+  `scripts/game-sfx/warning-row.ts` puts a boss's warnings in a row;
+  `scripts/game-sfx/compare.py` measures one against the other.
 
 ## How it was measured (22 Dec)
 
