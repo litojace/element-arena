@@ -7,7 +7,7 @@ import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { FAWNFARE_GUEST } from "./fawnfare";
 import { DRIFTDOCK } from "./driftdock";
-import type { Guest } from "./guest";
+import type { FaceSpot, Guest } from "./guest";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import type { Facing } from "../comic-types";
@@ -38,6 +38,34 @@ export function girthOf(who: string): number {
   if (!isGuest(who)) return 1;
   const { girth = 1 }: Guest = GUESTS[who];
   return girth;
+}
+
+/** Whether someone is a Keeper (cast/guest.ts). */
+export function isKeeper(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { keeper }: Guest = GUESTS[who];
+  return keeper === true;
+}
+
+/** Whether someone is a thing, with no face (cast/guest.ts). */
+export function isFaceless(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { faceless }: Guest = GUESTS[who];
+  return faceless === true;
+}
+
+/** Where someone's face is, seen this way, unless it is at their top. */
+export function faceOf(
+  who: string,
+  facing: Facing | undefined,
+): FaceSpot | undefined {
+  if (!isGuest(who) || facing === "up") return undefined;
+  const { face }: Guest = GUESTS[who];
+  if (!face || facing === "down") return face?.front;
+  const { left, right, ...rows } = face.side;
+  return facing === "left"
+    ? face.side
+    : { ...rows, left: 1 - right, right: 1 - left };
 }
 
 /**

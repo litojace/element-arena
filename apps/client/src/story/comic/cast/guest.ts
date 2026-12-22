@@ -79,6 +79,14 @@ export type RigMaker = (
   order: PoseOrder,
 ) => ComicRig;
 
+/** A box on a figure, in shares of its width and height from its top left. */
+export interface FaceSpot {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 export interface Guest {
   /**
    * Its name on its bubbles: a proper name, the same in every language, or
@@ -87,6 +95,15 @@ export interface Guest {
   name: string | { line: MessageKey };
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
+  /**
+   * Where its face is, seen from the front and looking left, when that
+   * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
+   */
+  face?: { front: FaceSpot; side: FaceSpot };
+  /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
+  faceless?: true;
+  /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
+  keeper?: true;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
   /**

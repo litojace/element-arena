@@ -240,24 +240,49 @@ export interface ComicActor {
   echo?: boolean | "old";
 }
 
+/**
+ * How a line is said, shown by its bubble (bubbles/voices.ts): plain speech,
+ * a shout's burst, a whisper's broken line, a small voice (shy, shaky, a
+ * sigh) in a thinner one, or a Keeper's double line.
+ */
+export type BubbleVoice = "speech" | "shout" | "whisper" | "small" | "grand";
+
+/** A side of the panel. */
+export type PanelEdge = "top" | "bottom" | "left" | "right";
+
 export interface ComicBubble {
-  /** Who speaks: its name tag takes its element's colour. */
+  /** Who speaks. */
   who: ComicSpeaker;
+  /**
+   * Which of the panel's actors it is, by its place in their list, where
+   * several are the same one (Inkpurr's copies, a word each).
+   */
+  from?: number;
+  /** Who says it with them, in one breath: the bubble has a tail to each. */
+  with?: ComicSpeaker;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
+  /** How it is said. Without it: speech, or grand for a Keeper. */
+  voice?: BubbleVoice;
   /**
-   * The area it may take: left and right edges and top, in percent of the
-   * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts). Two in a row by
-   * one speaker are joined: the second's `top` then follows the first's.
+   * Its speaker is outside the panel, past this edge: its tail leaves by it.
+   * (Without it, someone who isn't in the panel is past the nearer side.)
+   */
+  offstage?: PanelEdge;
+  /**
+   * About where it goes: left and right edges and top, in percent of the
+   * panel. A wish, not a box: the bubble is shaped round its words and
+   * placed near here where it covers no face, its tail at its speaker
+   * (bubbles/placement.ts). One speaker's second in a row is joined to the
+   * first wherever that is.
    */
   left: number;
   right: number;
   top: number;
   /** When it pops in, ms from the panel's start (with motion). */
   at?: number;
-  /** Shouted: larger letters. */
-  loud?: true;
+  /** When it goes again, ms, while its panel plays on. */
+  until?: number;
 }
 
 /**

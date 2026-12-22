@@ -21,7 +21,7 @@ const OPENS = { at: 380, ms: 1150 };
 const DOWN = { at: 520, ms: 950 };
 
 /** Cindrake has jumped in after them, once it has been read. */
-const LANDS = 4300;
+const LANDS = 5200;
 
 /**
  * An old Echo on its moss: its back to us until `TURNS`, then its face,
@@ -111,10 +111,10 @@ export const FINALE_TUNNEL: Comic = {
       id: "dig",
       panels: [
         {
-          // Panel 3, its first half · wide · high angle · 4.8 s.
+          // Panel 3, its first half · wide · high angle · 5.7 s.
           backdrop: "vale-night",
           width: 1,
-          ms: 4800,
+          ms: 5700,
           cues: [
             { at: 400, cue: "burst" },
             { at: 850, cue: "patter" },
@@ -123,7 +123,7 @@ export const FINALE_TUNNEL: Comic = {
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
             to: { x: -1, y: -3, zoom: 1.18 },
-            at: 3700,
+            at: 4600,
             ms: 1000,
           },
           props: [
@@ -248,6 +248,8 @@ export const FINALE_TUNNEL: Comic = {
               right: 2,
               top: 24,
               at: 2200,
+              // Gone before it leaps.
+              until: LANDS - 910,
             },
           ],
         },

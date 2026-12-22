@@ -287,6 +287,7 @@ export const FINALE_SHY: Comic = {
               right: 44,
               top: 9,
               at: 1800,
+              until: 2800,
             },
           ],
         },

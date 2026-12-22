@@ -414,7 +414,7 @@ export const FINALE_REVEAL: Comic = {
               right: 8,
               top: 4,
               at: 400,
-              loud: true,
+              voice: "shout",
             },
           ],
         },

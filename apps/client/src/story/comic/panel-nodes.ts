@@ -59,7 +59,5 @@ export function placedFigure(
     aside = (spot.aside ?? 0) * (figure.bottom - figure.top);
   const middle = (figure.left + figure.right) / 2 - picture.left - aside;
   node.style.translate = `${(-100 * middle) / wide}% 0`;
-  // (In shares of its width, for whatever points at it: comic-bubbles.ts.)
-  if (aside) node.dataset.aside = String(aside / wide);
   return node;
 }
