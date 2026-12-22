@@ -7,7 +7,7 @@ import type { StoneTones } from "../../fx-bits/stone";
 import { fxFor, type Fx } from "../../fx-engine";
 import { ease, hash, type G, type Shot } from "../../fx-kits";
 import { leaf, type Pt } from "../../ultimate-fx/solids";
-import type { MoveFx } from "../move";
+import { drawnByImpact, type MoveFx } from "../move";
 
 /**
  * Bush Boomerang: a bent blade of carved wood, two bands painted on each arm,
@@ -221,4 +221,5 @@ export const bushBoomerang: MoveFx = {
   cast: thrown,
   projectile: flight,
   impact: knock,
+  hit: drawnByImpact,
 };

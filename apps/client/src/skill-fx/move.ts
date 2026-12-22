@@ -11,6 +11,12 @@ export type HitFx = (
   shot: Shot,
 ) => void;
 /**
+ * A shot's hit: nothing more. The server tells of the blow twice, as the
+ * shot's `impact` where it struck and as the `hit` on whom, and the impact
+ * has drawn it.
+ */
+export const drawnByImpact: HitFx = () => undefined;
+/**
  * Everything one move draws, by the moment it is drawn at (fx-kits.ts says
  * what each is called with). A move without its own `hit` shows its
  * element's.

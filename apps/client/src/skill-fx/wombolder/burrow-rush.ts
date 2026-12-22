@@ -10,8 +10,7 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
 import { SQ, onRing, type Pt } from "../../ultimate-fx/solids";
-import type { MoveFx } from "../move";
-import { clodHit } from "../stone-hit";
+import { drawnByImpact, type MoveFx } from "../move";
 
 /**
  * Burrow Rush: "Charge toward your aim." Wombolder pushes along just under the
@@ -198,4 +197,8 @@ function bank(
   });
 }
 
-export const burrowRush: MoveFx = { cast: burrow, impact: bank, hit: clodHit };
+export const burrowRush: MoveFx = {
+  cast: burrow,
+  impact: bank,
+  hit: drawnByImpact,
+};

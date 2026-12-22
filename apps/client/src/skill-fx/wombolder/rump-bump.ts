@@ -52,21 +52,23 @@ function shove(
       out = fx.reduced ? 1 : ease(clamp01(ms / OUT)),
       fade = 1 - smoothstep(0.55, 1, k),
       d = 40 + (far - 40) * out,
-      rim = (r: number, wide: number): Pt[] =>
-        Array.from({ length: 13 }, (_, i) =>
-          onRing(
+      /** Along the shove at `r`, drawn in by `dip` in its middle. */
+      rim = (r: number, dip: number): Pt[] =>
+        Array.from({ length: 13 }, (_, i) => {
+          const t = i / 6 - 1;
+          return onRing(
             x,
             foot,
-            r * (0.94 + 0.1 * hash(i * 3 + r)),
-            angle + (i / 6 - 1) * half * wide,
-          ),
-        );
-    // The floor it was scraped off: bare earth, rough at both ends.
+            (r - dip * (1 - t * t)) * (0.95 + 0.08 * hash(i * 3 + dip)),
+            angle + t * half * 0.94,
+          );
+        });
+    // The floor it was scraped off: a crescent of bare earth behind the roll.
     fx.floorSolid
       .fillStyle(tones.shade, 0.5 * fade)
-      .fillPoints([...rim(d, 0.96), ...rim(34, 0.7).reverse()], true);
-    // The roll: highest in the middle, lower the further it goes.
-    const high = (24 - 8 * out) * pop(clamp01(ms / 45 + (fx.reduced ? 1 : 0))),
+      .fillPoints([...rim(d, 0), ...rim(d, 40).reverse()], true);
+    // The roll: low by the time it gets there, under everyone's face.
+    const high = (24 - 13 * out) * pop(clamp01(ms / 45 + (fx.reduced ? 1 : 0))),
       slump = 1 - 0.45 * smoothstep(0.45, 1, k);
     for (let i = 0; i < heaps; i++) {
       const t = (i / (heaps - 1)) * 2 - 1,
@@ -85,7 +87,7 @@ function shove(
           { x: p.x + lean * 0.4, y: p.y - h + 3 },
           {
             x: p.x + lean + Math.cos(way) * 5,
-            y: p.y - h - 7 - (lean ? 0 : 3),
+            y: p.y - h - (lean ? 7 : 10) * (1 - 0.45 * out),
           },
           2.2,
           TURF,
