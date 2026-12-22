@@ -85,17 +85,18 @@ export function candlewaxRing() {
   return svg(b + wax());
 }
 
-/** The top of the wax's outline on the ring, in the crest's own units. */
-const RIM_LINE = "M-21 -2.41A93.3 93.3 0 0 1 21 -2.41";
+/**
+ * The air over the ring, down to its ink's outer edge, in the crest's own
+ * units: the flame glows behind the ring, so the ring's one line stays whole.
+ */
+const AIR = "M-30 -30H30V-1.1A94.5 94.5 0 0 0 -30 -1.1Z";
 const STUB =
   "M-17 18C-18 13 -13 13.6 -11.4 10.6C-10 7.4 -9.4 3 -8 1.6Q0 -1.4 8 1.6C9.4 4 9 8 11 10C13 12.4 18 12.6 17 18Q0 21.4 -17 18Z";
 /** A candle's stub in its own wax, the flame leaning as if you moved. */
 export function candlewaxCrest() {
   return svg(
-    `<defs><radialGradient id='h'><stop offset='.2' stop-color='${C.flameMid}' stop-opacity='.6'/><stop offset='1' stop-color='${C.flame}' stop-opacity='0'/></radialGradient></defs>` +
-      `<circle cx='2' cy='-9' r='19' fill='url(#h)'/>` +
-      // The ring's wax keeps its ink line over the glow.
-      `<path d='${RIM_LINE}' fill='none' stroke='${INK}' stroke-width='2.4'/>` +
+    `<defs><radialGradient id='h' gradientUnits='userSpaceOnUse' cx='2' cy='-9' r='19'><stop offset='.2' stop-color='${C.flameMid}' stop-opacity='.6'/><stop offset='1' stop-color='${C.flame}' stop-opacity='0'/></radialGradient></defs>` +
+      `<path d='${AIR}' fill='url(#h)'/>` +
       inked(STUB, C.wax, 1.7) +
       `<path d='M8 1.6C9.4 4 9 8 11 10C13 12.4 18 12.6 17 18Q9 20 1 20C6 14 6.4 7 4.6 .6Z' fill='${C.waxShade}' opacity='.75'/>` +
       // Its outline again, over the shade.
