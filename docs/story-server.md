@@ -239,6 +239,12 @@ lantern to carry) keeps it in its own file.
 
 ## Progress and rewards (migration `20261218120000_story_progress.sql`)
 
+- Measure an Encore, a Keeper's or any stage's, with
+  `scripts/balance/story-stages.ts human 72 <stage> encore`: the human-like
+  bot should win 55–70%, in 6 minutes at most, and no single hit, counted
+  whole, may take a full bar (it prints the hardest). A foe's `encoreHealth`
+  or `encore` in the row, or the Keeper's own numbers, bring it there; chapter
+  1's are in `chapters/c1.ts`.
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
 - a won Encore is kept on the stage's row (`encore_at`), only once the
