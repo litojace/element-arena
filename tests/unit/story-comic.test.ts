@@ -35,11 +35,16 @@ import {
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { isGuest } from "../../apps/client/src/story/comic/cast";
+import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
+
+/** A champion, or a guest with a file in cast/. */
+const isSpeaker = (who: string) => who in CHARACTERS || isGuest(who);
 
 describe("reading a comic", () => {
   // Chapter 1's opening with its panels 2 and 3 on one page, as a comic
@@ -152,12 +157,11 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(
-                CHARACTERS[a.who],
-                `${c.id} ${page.id} ${a.who}`,
-              ).toBeTruthy();
+              expect(isSpeaker(a.who), `${c.id} ${page.id} ${a.who}`).toBe(
+                true,
+              );
           for (const b of panel.bubbles ?? []) {
-            expect(CHARACTERS[b.who], `${c.id} ${b.line}`).toBeTruthy();
+            expect(isSpeaker(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }
@@ -206,6 +210,19 @@ describe("the comics' data", () => {
 
 describe("a panel playing (motion comic)", () => {
   const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
+  it("whoever stands in the scenery stands in a picture it has, inside it", () => {
+    for (const panel of panels)
+      for (const it of [...panel.actors, ...(panel.props ?? [])]) {
+        if (!("layer" in it) || !it.layer) continue;
+        const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
+        expect(BACKDROPS[panel.backdrop].layers[it.layer]?.length, where).toBe(
+          1,
+        );
+        const { x, bottom, height } = it.spot;
+        expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
+        expect(bottom + height, where).toBeLessThan(100);
+      }
+  });
   it("every camera keeps its panel covered, start and end", () => {
     for (const panel of panels) {
       const cam = cameraOf(panel);

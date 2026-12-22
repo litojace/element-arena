@@ -88,7 +88,15 @@ const HILL: Stone = {
   seed: 37,
   crystals: [{ at: 0.63, down: 0.3, shards: 3, size: 1.25, lean: 0.32 }],
 };
-const NEST = { x: W * 0.566, y: 318, w: 430 };
+/** The sheep cloud that turns in its sleep, in its picture's own box. */
+const STIRRER = {
+  x: on(FIELD, 0.02, 0.42)[0],
+  y: on(FIELD, 0.02, 0.42)[1],
+  size: 104,
+  seed: 64,
+};
+const STIR_BOX = { w: 160, h: 110 } as const;
+const NEST = { x: W * 0.566, y: 356, w: 430 };
 
 const HOUSES: readonly House[] = [
   {
@@ -205,7 +213,7 @@ function port(c: Ctx, light: HeightsLight) {
   streetLamp(c, 1152, 668, 104, light, 1);
   streetLamp(c, 1350, 664, 100, light, -1);
   // Zest's, mid-sweep (the comic stands Zest in front of it).
-  broom(c, 1574, 688, 104, 14, light);
+  broom(c, 1538, 676, 108, -7, light);
   dock(c, [886, 676], [646, 742], 46, light);
   // Cloud round the feet of its posts.
   for (const [x, y, s] of [
@@ -231,14 +239,20 @@ function sheepField(c: Ctx, light: HeightsLight) {
     [0.42, -0.5, 72, -1],
     [-0.62, 0.1, 88, -1],
     [0.62, 0.16, 88, 1],
-    [0.02, 0.42, 104, 1],
   ];
+  // (The nearest one, STIRRER, is a picture of its own: it turns in its
+  // sleep.)
   onTop(c, FIELD, () =>
     duskShade(c, (s) =>
       flock.forEach(([u, v, size]) => {
         const [x, y] = on(FIELD, u, v);
         groundShade(s, x, y, size, 34, light);
       }),
+    ),
+  );
+  onTop(c, FIELD, () =>
+    duskShade(c, (s) =>
+      groundShade(s, STIRRER.x, STIRRER.y, STIRRER.size, 34, light),
     ),
   );
   flock.forEach(([u, v, size, dir], i) =>
@@ -312,6 +326,20 @@ export const HEIGHTS_SET = {
       ...RAIL_SIZE,
       scale: DEN_SCALE,
       paint: (c) => shipRail(c, DUSK),
+    },
+    "heights-sheep": {
+      ...STIR_BOX,
+      // Sharper: a small picture, seen at the camera's closest.
+      scale: 1.4,
+      paint: (c) =>
+        sheepCloud(
+          c,
+          STIR_BOX.w / 2,
+          STIR_BOX.h - 12,
+          STIRRER.size,
+          STIRRER.seed,
+          DUSK,
+        ),
     },
   },
 } satisfies ScenerySet;

@@ -18,5 +18,6 @@ export const HEIGHTS_BACKDROPS = {
       near: [{ picture: "heights-rail", anchor: "left" }],
     },
     ground: "painted",
+    light: "dusk",
   },
 } satisfies Record<string, Backdrop>;

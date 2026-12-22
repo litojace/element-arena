@@ -39,19 +39,20 @@ export const CHAPTER_4_OPENING: Comic = {
               // Mid-wave, in front of the mint house.
               who: "dew",
               pose: "wave",
-              at: 0.55,
+              at: 0.3,
               mood: "happy",
               layer: "mid",
-              spot: { x: 35, bottom: 23.2, height: 11.5 },
+              tilt: -7,
+              spot: { x: 35, bottom: 23.4, height: 11.5 },
             },
             {
               // Mid-sweep: its broom is in the picture, behind it.
               who: "zest",
               pose: "idle",
               mood: "happy",
-              facing: "right",
               layer: "mid",
-              spot: { x: 43.2, bottom: 23.4, height: 11 },
+              tilt: 8,
+              spot: { x: 41.4, bottom: 24.9, height: 11 },
             },
             {
               // On the way home from the Observatory.
@@ -60,6 +61,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "happy",
               facing: "left",
               layer: "mid",
+              tilt: -5,
               spot: { x: 70.2, bottom: 30.6, height: 10 },
             },
             {
@@ -67,14 +69,24 @@ export const CHAPTER_4_OPENING: Comic = {
               pose: "idle",
               mood: "happy",
               layer: "near",
-              spot: { x: 28, bottom: 15.8, height: 14.5 },
+              tilt: 6,
+              spot: { x: 33, bottom: 17.1, height: 14 },
+            },
+          ],
+          props: [
+            {
+              // A sheep cloud turns over in its sleep.
+              picture: "heights-sheep",
+              layer: "mid",
+              spot: { x: 56.25, bottom: 21.8, height: 12 },
+              motion: { kind: "stir", at: 2000 },
             },
           ],
           sounds: [
             {
               text: "mm~",
-              x: 14,
-              bottom: 33,
+              x: 9,
+              bottom: 27,
               tilt: -4,
               size: "soft",
               at: 3200,

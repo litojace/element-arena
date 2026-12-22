@@ -23,7 +23,7 @@ const HY = H * HORIZON;
 const TAU = Math.PI * 2;
 
 /** Where the moon hangs in the wide view: clear of the Nest, and small. */
-export const MOON = { x: W * 0.415, y: H * 0.16, r: 46 } as const;
+export const MOON = { x: W * 0.415, y: H * 0.235, r: 46 } as const;
 
 /** The sky to a little under the horizon, the sun's bloom, a faint mottle. */
 export function dome(c: Ctx, light: HeightsLight) {

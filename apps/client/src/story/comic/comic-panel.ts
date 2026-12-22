@@ -90,7 +90,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
     );
   out.at(-1)?.setAttribute("data-who", a.who);
   if (painted) {
-    const figure = placed(painted, "sc-actor", a.spot);
+    const figure = placed(painted, "sc-actor", a.spot, a.tilt);
     figure.dataset.who = a.who;
     figure.dataset.pose = a.pose;
     out.push(figure);
@@ -147,6 +147,8 @@ function prop(p: ComicProp, cast: PanelCast): HTMLElement[] {
   return [box];
 }
 
+/** The scenery layer a prop is part of, if any. */
+const layerOf = (p: ComicProp) => ("picture" in p ? p.layer : undefined);
 const isFront = (p: ComicProp) => "picture" in p && !!p.front;
 
 function sound(s: ComicSound) {
@@ -210,9 +212,11 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
     "--depth": String(LAYER_DEPTH[name]),
   });
   const people = panel.actors.filter((a) => a.layer === name);
-  if (people.length) {
-    // Laid over the layer's picture when that is known (layFigures).
+  const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
+  if (people.length || things.length) {
+    // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
     const figures = el("div", "sc-figures");
+    for (const p of things) figures.append(...prop(p, cast));
     for (const a of people) figures.append(...actor(a, cast, true));
     slot.append(figures);
   }
@@ -255,7 +259,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
         width: `${panel.hole.width}%`,
       }),
     );
-  const props = panel.props ?? [];
+  const props = (panel.props ?? []).filter((p) => !layerOf(p));
   for (const p of props) if (!isFront(p)) shot.append(...prop(p, cast));
   for (const a of panel.actors.filter((a) => !a.layer))
     shot.append(...actor(a, cast, ground !== "none"));

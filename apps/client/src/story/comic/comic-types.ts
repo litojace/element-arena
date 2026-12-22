@@ -62,6 +62,8 @@ export interface ComicActor {
    * or asleep on their feet.
    */
   layer?: SceneryLayer;
+  /** Leaning, in degrees, from its feet (asleep standing up). */
+  tilt?: number;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -143,12 +145,18 @@ export interface PictureProp extends PropPlace {
   picture: string;
   /** In front of the cast (a bucket hanging near the eye). */
   front?: boolean;
+  /** Part of the scenery, its spot in that layer's picture (ComicActor.layer). */
+  layer?: SceneryLayer;
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope (story-scenery.css).
+   * on the water, a bucket swings on its rope, a sleeper stirs
+   * (story-scenery.css).
    */
-  motion?: { kind: "wobble" | "shiver" | "bob" | "swing"; at: number };
+  motion?: {
+    kind: "wobble" | "shiver" | "bob" | "swing" | "stir";
+    at: number;
+  };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.

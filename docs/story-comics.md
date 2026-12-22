@@ -87,6 +87,23 @@ cues: [
 ];
 ```
 
+## Someone in the scenery
+
+An actor's spot is a part of the **panel**, and a panel's shape changes with
+the screen: a figure put "on the street" at 667×375 stands off it on a
+desktop. Someone who belongs to a place in the picture (asleep in a street,
+on a crate) says which layer they stand in, and their spot is then a part
+of **that layer's picture**:
+
+```ts
+{ who: "dew", pose: "wave", at: 0.3, mood: "happy", tilt: -7,
+  layer: "mid", spot: { x: 35, bottom: 23.4, height: 11.5 } }
+```
+
+They keep their still, breathe slowly, and move with the layer; `tilt`
+leans them from their feet. A painted thing that moves takes `layer` too
+(`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
+
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may

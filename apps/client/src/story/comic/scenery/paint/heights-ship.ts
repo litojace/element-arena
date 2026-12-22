@@ -20,7 +20,7 @@ const RAIL_UP = 0.68,
   CAP = 0.09,
   CAP_HALF = 0.09;
 /** The crate: its left front foot, width, height and depth, in metres. */
-const CRATE = { across: -4.2, away: 5.06, w: 0.78, h: 0.5, deep: 0.42 };
+const CRATE = { across: -4.14, away: 5.3, w: 0.78, h: 0.5, deep: 0.42 };
 /** The middle of its lid, where a sleeper's feet go (picture units). */
 export const CRATE_LID = seen(VIEW, [
   CRATE.across + CRATE.w / 2,

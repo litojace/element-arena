@@ -28,10 +28,10 @@ export interface ScenePiece {
 
 /**
  * The light a place stands in, if not plain day: laid thinly over its cast
- * too, so a figure is lit as its scene is (story-scenery.css). In "dim" and
- * "night" a caption is cream, not ink.
+ * too, so a figure is lit as its scene is (story-scenery.css). In "dusk",
+ * "dim" and "night" a caption is cream, not ink.
  */
-export type SceneLight = "late" | "dim" | "night";
+export type SceneLight = "late" | "dusk" | "dim" | "night";
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
