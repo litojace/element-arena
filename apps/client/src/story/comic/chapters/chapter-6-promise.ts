@@ -139,11 +139,11 @@ export const CHAPTER_6_PROMISE: Comic = {
         {
           backdrop: "hearthhollow-festival",
           width: 1,
-          ms: 6400,
+          ms: 5000,
           camera: {
             from: { x: 0, y: 0, zoom: 1.2 },
             to: { x: 0, y: 1, zoom: 1.26 },
-            ms: 6400,
+            ms: 5000,
           },
           props: [
             {
@@ -182,7 +182,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              moods: [{ at: 4600, mood: "hurt" }],
+
               spot: { x: 38, bottom: 12, height: 44 },
             },
             {
@@ -212,13 +212,80 @@ export const CHAPTER_6_PROMISE: Comic = {
               top: 26,
               at: 3000,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Asked, and not answered: the sky speaks first.
+      id: "what-is-it",
+      panels: [
+        {
+          backdrop: "hearthhollow-festival",
+          width: 1,
+          ms: 3200,
+          camera: {
+            from: { x: 4, y: 0, zoom: 1.26 },
+            to: { x: 6, y: 0, zoom: 1.32 },
+            ms: 3200,
+          },
+          props: [
+            {
+              // Behind them both, as on the landing: no end hangs in the air.
+              picture: "festival-string-slack",
+              spot: { x: 49.5, bottom: 11.5, height: 16.8 },
+              tilt: -16,
+            },
+          ],
+          actors: [
+            {
+              // Boxing its own shadow, far behind them; Puff copies it.
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [
+                { at: 700, pose: "basic" },
+                { at: 2800, pose: "basic" },
+              ],
+              spot: { x: 80, bottom: 22, height: 20 },
+            },
+            {
+              who: "puff",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [
+                { at: 1000, pose: "basic" },
+                { at: 3100, pose: "basic" },
+              ],
+              spot: { x: 73, bottom: 22, height: 10 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+
+              spot: { x: 38, bottom: 12, height: 44 },
+            },
+            {
+              who: "lumiwick",
+              pose: "idle",
+              mood: "focus",
+              light: 0.42,
+              noShadow: true,
+              spot: { x: 59, bottom: 29, height: 25 },
+            },
+          ],
+          bubbles: [
             {
               who: "pyranda",
               line: "story.ch6.festival.whatIsIt",
-              left: 6,
-              right: 62,
-              top: 5,
-              at: 4700,
+              left: 24,
+              right: 46,
+              top: 4,
+              at: 500,
             },
           ],
         },

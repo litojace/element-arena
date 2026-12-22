@@ -134,7 +134,7 @@ export const CHAPTER_6_STEPS: Comic = {
               line: "story.ch6.steps.notSmug",
               left: 36,
               right: 20,
-              top: 5,
+              top: 3,
               at: 2300,
             },
             {
@@ -142,7 +142,7 @@ export const CHAPTER_6_STEPS: Comic = {
               line: "story.ch6.steps.nobodyAsks",
               left: 36,
               right: 20,
-              top: 24,
+              top: 20,
               at: 4000,
             },
           ],

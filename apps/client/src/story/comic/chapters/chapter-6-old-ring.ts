@@ -18,18 +18,18 @@ export const CHAPTER_6_OLD_RING: Comic = {
         {
           backdrop: "high-steps-ring-waxed",
           width: 1,
-          ms: 6000,
+          ms: 4400,
           camera: {
             from: { x: 0, y: -4, zoom: 1.16 },
             to: { x: 0, y: 1, zoom: 1.04 },
-            ms: 6000,
+            ms: 4400,
           },
           actors: [
             {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              turns: [{ at: 4300, facing: "down" }],
+
               spot: { x: 20, bottom: 13, height: 38 },
             },
             {
@@ -37,7 +37,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              moods: [{ at: 4300, mood: "hurt" }],
+
               spot: { x: 42, bottom: 15, height: 36 },
             },
             {
@@ -66,13 +66,49 @@ export const CHAPTER_6_OLD_RING: Comic = {
               top: 18,
               at: 2500,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // What didn't happen this year.
+      id: "this-year",
+      panels: [
+        {
+          backdrop: "high-steps-ring-waxed",
+          width: 1,
+          ms: 3600,
+          camera: {
+            from: { x: 3, y: -2, zoom: 1.16 },
+            to: { x: 5, y: -3, zoom: 1.24 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "cindrake",
+              mood: "hurt",
+              pose: "idle",
+              facing: "right",
+              turns: [{ at: 300, facing: "down" }],
+              spot: { x: 34, bottom: 14, height: 38 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "hurt",
+              spot: { x: 60, bottom: 14, height: 36 },
+            },
+          ],
+          cues: [{ at: 100, cue: "rockWind", volume: 0.7 }],
+          bubbles: [
             {
               who: "cindrake",
               line: "story.ch6.steps.itJustDidnt",
-              left: 3,
-              right: 74,
-              top: 14,
-              at: 4500,
+              left: 18,
+              right: 40,
+              top: 6,
+              at: 600,
             },
           ],
         },
@@ -85,11 +121,11 @@ export const CHAPTER_6_OLD_RING: Comic = {
         {
           backdrop: "high-steps-ring-warm",
           width: 1,
-          ms: 4600,
+          ms: 3600,
           camera: {
             from: { x: 0, y: 1, zoom: 1.04 },
             to: { x: 0, y: -2, zoom: 1.1 },
-            ms: 6400,
+            ms: 3600,
           },
           actors: [
             {
@@ -104,7 +140,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              moods: [{ at: 4700, mood: "hurt" }],
+
               spot: { x: 87, bottom: 14, height: 36 },
             },
             {
@@ -125,13 +161,41 @@ export const CHAPTER_6_OLD_RING: Comic = {
               top: 3,
               at: 500,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // What it opens, and the catch.
+      id: "only-fits-one",
+      panels: [
+        {
+          backdrop: "high-steps-ring-warm",
+          width: 1,
+          ms: 3800,
+          camera: {
+            from: { x: 5, y: -1, zoom: 1.16 },
+            to: { x: 7, y: -2, zoom: 1.22 },
+            ms: 3800,
+          },
+          actors: [
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 1200, pose: "skill1" }],
+              spot: { x: 26, bottom: 14, height: 38 },
+            },
+          ],
+          bubbles: [
             {
               who: "cindrake",
               line: "story.ch6.steps.onlyFitsOne",
-              left: 3,
-              right: 56,
+              left: 8,
+              right: 46,
               top: 4,
-              at: 2400,
+              at: 500,
             },
           ],
         },

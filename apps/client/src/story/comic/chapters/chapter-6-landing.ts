@@ -47,11 +47,11 @@ export const CHAPTER_6_LANDING: Comic = {
         {
           backdrop: "sky-terrace-alight",
           width: 1,
-          ms: 4800,
+          ms: 3400,
           camera: {
             from: { x: 0, y: -5, zoom: 1.28 },
             to: { x: 0, y: -4, zoom: 1.2 },
-            ms: 4800,
+            ms: 3400,
           },
           actors: [
             {
@@ -59,7 +59,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              moods: [{ at: 3400, mood: "normal" }],
+
               spot: { x: 56, bottom: 14, height: 40 },
             },
             {
@@ -70,10 +70,7 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 24, bottom: 12, height: 38 },
             },
           ],
-          cues: [
-            { at: 0, cue: "fires" },
-            { at: 2400, cue: "fires" },
-          ],
+          cues: [{ at: 0, cue: "fires" }],
           bubbles: [
             {
               who: "pyranda",
@@ -83,13 +80,50 @@ export const CHAPTER_6_LANDING: Comic = {
               top: 4,
               at: 500,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // And it looks: every fire is still burning.
+      id: "open-your-eyes",
+      panels: [
+        {
+          backdrop: "sky-terrace-alight",
+          width: 1,
+          ms: 4000,
+          camera: {
+            from: { x: 0, y: -5, zoom: 1.22 },
+            to: { x: 0, y: -3, zoom: 1.12 },
+            ms: 4000,
+          },
+          actors: [
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "left",
+              mood: "hurt",
+              moods: [{ at: 2000, mood: "normal" }],
+              turns: [{ at: 2600, facing: "right" }],
+              spot: { x: 60, bottom: 14, height: 38 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "happy",
+              spot: { x: 28, bottom: 12, height: 38 },
+            },
+          ],
+          cues: [{ at: 0, cue: "fires" }],
+          bubbles: [
             {
               who: "cindrake",
               line: "story.ch6.landing.openYourEyes",
-              left: 4,
-              right: 64,
-              top: 8,
-              at: 2500,
+              left: 12,
+              right: 56,
+              top: 6,
+              at: 500,
             },
           ],
         },
@@ -279,11 +313,11 @@ export const CHAPTER_6_LANDING: Comic = {
         {
           backdrop: "sky-terrace-alight",
           width: 1,
-          ms: 6500,
+          ms: 4000,
           camera: {
             from: { x: 0, y: -9, zoom: 1.36 },
             to: { x: 0, y: -10, zoom: 1.46 },
-            ms: 6500,
+            ms: 4000,
           },
           actors: [
             {
@@ -301,10 +335,7 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 61, bottom: 14, height: 20 },
             },
           ],
-          cues: [
-            { at: 0, cue: "fires" },
-            { at: 3200, cue: "fires" },
-          ],
+          cues: [{ at: 0, cue: "fires" }],
           bubbles: [
             {
               who: "lumiwick",
@@ -314,13 +345,48 @@ export const CHAPTER_6_LANDING: Comic = {
               top: 14,
               at: 1000,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // …and the answer, as quiet.
+      id: "no",
+      panels: [
+        {
+          backdrop: "sky-terrace-alight",
+          width: 1,
+          ms: 3200,
+          camera: {
+            from: { x: 0, y: -10, zoom: 1.46 },
+            to: { x: 0, y: -11, zoom: 1.5 },
+            ms: 3200,
+          },
+          actors: [
+            {
+              who: "pyranda",
+              pose: "sit",
+              facing: "down",
+              mood: "happy",
+              spot: { x: 52, bottom: 15, height: 38 },
+            },
+            {
+              who: "lumiwick",
+              pose: "sit",
+              mood: "normal",
+              light: 0.3,
+              spot: { x: 61, bottom: 14, height: 20 },
+            },
+          ],
+          cues: [{ at: 0, cue: "fires" }],
+          bubbles: [
             {
               who: "pyranda",
               line: "story.ch6.landing.no",
-              left: 3,
-              right: 62,
+              left: 20,
+              right: 50,
               top: 5,
-              at: 3000,
+              at: 700,
             },
           ],
         },

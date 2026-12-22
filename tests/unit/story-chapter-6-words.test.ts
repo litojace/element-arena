@@ -57,6 +57,26 @@ describe("chapter 6's words", () => {
       expect(line).not.toMatch(/\b(stop|snuff|catch)/i);
   });
 
+  // A page that has been said stays whole on the screen: an answer left of
+  // its question, no lower than it, is read first.
+  it("each page reads from the left in the order it is said", () => {
+    const wrong = COMICS.filter((c) => c.id.startsWith("ch6."))
+      .flatMap((c) => c.pages.map((page) => ({ comic: c.id, page })))
+      .flatMap(({ comic, page }) =>
+        page.panels.flatMap(({ bubbles = [] }) =>
+          bubbles.flatMap((later, i) =>
+            bubbles
+              .slice(0, i)
+              .filter((b) => later.left < b.left - 5 && later.top <= b.top + 8)
+              .map(
+                (b) => `${comic}/${page.id}: ${later.line} before ${b.line}`,
+              ),
+          ),
+        ),
+      );
+    expect(wrong).toEqual([]);
+  });
+
   it("the two lines chapter 7 quotes stay word for word", () => {
     expect(MESSAGES.en["story.ch6.landing.whereYouStarted"]).toBe(
       "…Under where you started.",

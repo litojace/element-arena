@@ -119,7 +119,7 @@ export const CHAPTER_6_TERRACE: Comic = {
         {
           backdrop: "sky-terrace",
           width: 1,
-          ms: 4200,
+          ms: 3600,
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: -1, y: -2, zoom: 1.1 },
@@ -174,13 +174,48 @@ export const CHAPTER_6_TERRACE: Comic = {
               top: 21,
               at: 1700,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // Cindrake's answer, before Pyranda's.
+      id: "make-you",
+      panels: [
+        {
+          backdrop: "sky-terrace",
+          width: 1,
+          ms: 3000,
+          camera: {
+            from: { x: 4, y: -2, zoom: 1.18 },
+            to: { x: 6, y: -3, zoom: 1.26 },
+            ms: 3000,
+          },
+          actors: [
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "hurt",
+              spot: { x: 20, bottom: 15, height: 38 },
+            },
+            {
+              who: "cindrake",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 900, pose: "basic" }],
+              spot: { x: 42, bottom: 12, height: 42 },
+            },
+          ],
+          bubbles: [
             {
               who: "cindrake",
               line: "story.ch6.terrace.makeYou",
-              left: 8,
-              right: 62,
-              top: 16,
-              at: 3000,
+              left: 28,
+              right: 38,
+              top: 6,
+              at: 400,
             },
           ],
         },
