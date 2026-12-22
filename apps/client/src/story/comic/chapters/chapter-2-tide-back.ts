@@ -316,7 +316,7 @@ export const TIDE_BACK: ComicPage[] = [
           },
           {
             text: "SPLOOSH",
-            x: 64,
+            x: 61,
             bottom: 49,
             tilt: 7,
             size: "loud",
