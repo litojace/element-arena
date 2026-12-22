@@ -7,6 +7,7 @@ import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
 import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
 import {
+  runnerArrive,
   runnerBar,
   runnerFinish,
   runnerLegIs,
@@ -358,9 +359,14 @@ export function releaseStartupCurtain(now = false) {
   clearTimeout(leaving);
   // A beat at full, then the fade: the game is already drawn underneath,
   // and it takes taps as soon as the fade starts. The runner is at the end
-  // by then (it dashes if it must): the curtain never waits for it.
+  // by then (it dashes if it must): the curtain never waits for it. Where
+  // the page drew no frame for it to dash on, the fade puts it there.
   runnerFinish(CURTAIN_BEAT_MS - 50);
+  const leavingMeter = leavingPanel.querySelector<HTMLElement>(
+    ".server-startup-progress",
+  );
   leaving = setTimeout(() => {
+    if (leavingMeter) runnerArrive(leavingMeter);
     leavingPanel.classList.add("is-leaving");
     leaving = setTimeout(() => {
       leavingPanel.remove();

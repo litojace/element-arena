@@ -88,6 +88,23 @@ export function runnerFinish(ms: number) {
 /** When the runner must be there (a lifting curtain), or 0. */
 let finishBy = 0;
 
+/**
+ * The curtain of this bar fades now: its runner is at the bar's value, drawn
+ * there at once. The fade is on a timer and never waits; the runner moves on
+ * frames, and a page too busy to draw one in the beat (the Lobby being
+ * built) would fade the curtain with the runner short of the end (the issue
+ * #1539). Its legs settle on the frames that follow.
+ */
+export function runnerArrive(meter: HTMLElement) {
+  if (bar?.meter !== meter || gait.at === target) return;
+  gait = { ...gait, at: target, speed: 0 };
+  draw();
+  if (!frame && !runnerResting(gait)) {
+    last = 0;
+    frame = requestAnimationFrame(tick);
+  }
+}
+
 function sizes(on: Bar): RunnerScale {
   // Read live: the runner's height follows the screen's (vh).
   return {
