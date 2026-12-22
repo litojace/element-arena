@@ -160,6 +160,30 @@ is the one out of the top bowl. A new colour is a line in `JETS`
 | sound `tinted`                   | lettering in its element's colour                                       |
 | sound `lingers`                  | dims at `until` instead of going out: a dark panel is never plain black |
 
+## Handing over: the two new stops on the trail
+
+For whoever merges chapter 4 (account 2). The branch
+`claude/story-ch4-trail-scenes` holds chapter 4's trail with a scene for each
+of its two newest comics:
+
+- **`ch4.captain`, "Wide Awake":** a sheep asleep by a fence, the crook leant
+  on it, and a pond in front of the road.
+- **`ch4.back-again`, "Don't Look Down":** dreams in bubbles rising over the
+  bridge.
+- **The sky layer was painted again** with them (`trail-c4-far.webp`), as well
+  as the ground (`trail-c4-ground.webp`).
+- **The trails' fingerprint** (`trail/painted/inputs.json`) goes stale each
+  time two trail branches meet. Renew it once, when every chapter's trail is on
+  one branch: whoever merges last runs
+  `npx playwright test --config scripts/trail-paint/playwright.config.ts`.
+
+Two notes on the shared kit, found while building chapter 6 on it:
+
+- `noteBack` takes `{ tuned, line }`, as chapters 1 to 4 call it. The older
+  `(chapter, line)` form on `claude/story-shared-notes` is replaced, so
+  chapters 5 and 7 should call the new one.
+- `tests/unit/story-next-chapter.test.ts` fails once chapter 2 is in the build.
+
 ## To repaint for bosses 2.0
 
 - Snoozaku from the side: its pink ear in a cream ring reads as a second open
