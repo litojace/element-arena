@@ -44,10 +44,15 @@ import {
 /** The room a stage runs in. */
 export type StoryRoomKind = "match" | "arcade" | "spire" | "raid";
 
+/** How far a foe's own health (`StoryFoe.health`) may go: past these it is another fight. */
+export const STORY_FOE_HEALTH = { least: 0.4, most: 2 };
+
 /** One opponent as a room seats it: its champion is always named. */
 export interface StoryRoomFoe {
   champion: CharacterId;
   level: StoryBotLevel;
+  /** Its full health, times its champion's own, when the row changes it. */
+  health?: number;
   echo: boolean;
   /** Its Spire role (waves), when the row gave one. */
   role?: SpireRole;
@@ -176,6 +181,7 @@ export function storyRoomPlan(
     foes: stage.foes.map((foe, i) => ({
       champion: echoChampion(foe, zone, i, seed, stage.allies ?? [], you),
       level: level(foe),
+      ...(foe.health !== undefined && !encore ? { health: foe.health } : {}),
       echo: !!foe.echo,
       ...(foe.role ? { role: foe.role } : {}),
       wave: foe.wave ?? 0,
@@ -187,6 +193,12 @@ export function storyRoomPlan(
       level: STORY_ALLY.level,
     })),
   };
+  const { least, most } = STORY_FOE_HEALTH;
+  for (const { health = 1 } of stage.foes)
+    if (!(health >= least && health <= most))
+      throw new Error(
+        `${where}: a foe's health is ${least} to ${most} times its champion's, not ${health}`,
+      );
   const inMatch = kind === "duel" || kind === "teams" || kind === "ffa";
   if (!inMatch && stage.foes.some((f) => f.captain))
     throw new Error(

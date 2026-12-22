@@ -108,6 +108,20 @@ describe("a story stage's briefing in a Spire room", () => {
     expect(body.match(/<li>/g)).toHaveLength(3);
     expect(body).not.toMatch(/floor|bless|climb/i);
   });
+  it("says the stage's rule too", () => {
+    const { body } = card(room(stage("c1-t3")).briefing);
+    expect(body.match(/spire-lead/g)).toHaveLength(1);
+    const row = stage("c1-t3");
+    const rules = row.rules;
+    row.rules = [{ kind: "mutator", id: "turbo" }];
+    try {
+      expect(card(room(row).briefing).body).toContain(
+        "Skills come back twice as fast.",
+      );
+    } finally {
+      row.rules = rules;
+    }
+  });
   it("names an elite stage's captain", () => {
     const { briefing } = room(stage("c1-s2"));
     expect(card(briefing).title).toBe("Echo Captain Wombolder");

@@ -54,6 +54,17 @@ export const story = {
     "{n} waves of Echoes: copies of the champions, whole kits included. Send them all packing.",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here.",
+  "story.rule.turbo": "Skills come back twice as fast.",
+  "story.rule.glass": "Every hit hurts 50% more.",
+  "story.rule.orbs": "Orbs drop twice as often.",
+  "story.rule.crown": "Hold the centre circle alone to win the round.",
+  "story.rule.random": "Surprise! A random fighter every round.",
+  "story.rule.speed": "Everyone runs way faster.",
+  "story.rule.giants": "Everyone looks huge. Hits stay the same.",
+  "story.rule.rush": "Grab gems and carry them home.",
+  "story.rule.crown-chase": "Hold the moving circle alone to win the round.",
+  "story.rule.meteor-mayhem": "Stars are falling. Dodge the marked circles!",
+  "story.rule.ultimate-overload": "Ultimates charge four times faster.",
 
   // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
