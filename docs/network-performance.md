@@ -582,6 +582,21 @@ now three (about 6, 9 and 5 px). `tests/unit/predicted-draw.test.ts` holds
 it (eased over about 100 ms, never back, ending where the steps do; a 400
 px push shoved too; a second push mid-shove; a late step).
 
+**A taunt by a taunter on the move (22 Dec 2026).** The owner's duel against
+a Wombolder in Tide Pools reported 16.8 "other" corrections a minute, with
+no folded input. `correction-sim.ts` replays it without any network gap,
+on the classic court as well: every one came while Grudge Thump held you.
+Taunted, you walk at the taunter, and the server points you at where it is
+on every tick; the replay walked you at where the snapshot had seen it, a
+round trip earlier, so nearly every snapshot nudged you about 8 px.
+`carryTaunt` (predict-fighter.ts) carries the taunter on at the pace the
+snapshot shows, in the server's step order. Voltkit against an easy
+Wombolder in Tide Pools, 44 ms each way, three replays of 180 s: 125 such
+corrections before, 34 after (`NO_TAUNT=1` replays it as before). What is
+left is the taunter turning, or your reaching it, which the phone cannot
+know: `correction-cause.ts` files it under status, as "taunted".
+`tests/unit/carry-taunt.test.ts` holds the replay to the server's own steps.
+
 **`hitsFar` read most hits as far until 20 Nov 2026.** Every PvP match
 that day reported about 20 hits a minute that "landed while you were drawn
 over 24 px away", some 300–500 px. `correction-sim.ts` now also measures
