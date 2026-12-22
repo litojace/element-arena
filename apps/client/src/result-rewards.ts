@@ -429,7 +429,7 @@ export function rewardsMarkup(f: RewardFacts) {
   const pending = a
     ? ""
     : `<p class="rw-pending" role="status">${esc(f.status === "saved" && !f.eligible ? t("results.pending.noXp") : f.status === "unavailable" ? t("results.pending.unavailable") : t("results.pending.updating"))}</p>`;
-  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="${esc(t("results.rewards.aria"))}">${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
+  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="${esc(t("results.rewards.aria"))}">${a ? levelUpLine(a) : ""}${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
 }
 
 /**
