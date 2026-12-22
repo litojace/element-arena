@@ -4,12 +4,16 @@
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CRAGMUFF_GUEST } from "./cragmuff";
+import { DRIFTDOCK } from "./driftdock";
 import type { Guest } from "./guest";
+import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
   ...VILLAGERS,
+  ...TIDELOTL_GUEST,
+  ...DRIFTDOCK,
 };
 export type GuestId = keyof typeof GUESTS;
 /** Someone with a name of their own: who a bubble can belong to. */
