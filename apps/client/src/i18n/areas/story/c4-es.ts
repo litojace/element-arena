@@ -79,5 +79,14 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "Por donde nadie ha dormido en semanas.",
   "story.ch4.evening.missedABeat":
     "En casa, donde nunca había fallado nada, la fuente perdió un compás.",
+
+  "story.keeper.dreaming": "{title} · SOÑANDO",
+  "story.line.c4TooMany": "Snoozaku: mm… demasiadas… pesadillas…",
+  "story.line.c4CantSeeIn": "Mystowl: Ese sueño es solo suyo. No veo nada ahí.",
+  "story.line.c4Again": "Astrabun: ¡Otra vez! Machaco más fuerte.",
+  "story.line.c4WakesUp": "Snoozaku despierta.",
+  "story.line.c4MindMaze":
+    "Mystowl: Lo vi. Izquierda es derecha. Derecha es… sí.",
+  "story.line.c4MoonHop": "Astrabun: Aquí. Allá. Detrás de ti.",
 };
 export default lines;

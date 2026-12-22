@@ -76,5 +76,14 @@ const lines: Lines<typeof storyC4> = {
     "Bắt đầu từ chỗ cả tháng nay không ai ngủ được.",
   "story.ch4.evening.missedABeat":
     "Ở nhà, nơi chưa từng có gì trục trặc, đài phun nước lỡ một nhịp.",
+
+  "story.keeper.dreaming": "{title} · ĐANG MƠ",
+  "story.line.c4TooMany": "Snoozaku: ưm… nhiều quá… toàn mơ dữ…",
+  "story.line.c4CantSeeIn":
+    "Mystowl: Giấc mơ riêng của nó đó. Mình nhìn vô hổng được.",
+  "story.line.c4Again": "Astrabun: Lại! Mình giã to hơn nữa.",
+  "story.line.c4WakesUp": "Snoozaku tỉnh giấc.",
+  "story.line.c4MindMaze": "Mystowl: Thấy rồi. Trái là phải. Phải là… ừ.",
+  "story.line.c4MoonHop": "Astrabun: Đây. Kia. Sau lưng bạn.",
 };
 export default lines;

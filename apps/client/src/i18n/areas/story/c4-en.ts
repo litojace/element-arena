@@ -94,4 +94,14 @@ export const storyC4 = {
   "story.ch4.evening.nobodysSlept": "Start where nobody's slept in weeks.",
   "story.ch4.evening.missedABeat":
     "At home, where nothing had ever gone wrong, the fountain missed a beat.",
+
+  // Its Keeper: the boss bar in the phase, and the lines the server sends.
+  "story.keeper.dreaming": "{title} · DREAMING",
+  "story.line.c4TooMany": "Snoozaku: mm… too many… bad ones…",
+  "story.line.c4CantSeeIn":
+    "Mystowl: That dream's all its own. I can't see in.",
+  "story.line.c4Again": "Astrabun: Again! I'll pound louder.",
+  "story.line.c4WakesUp": "Snoozaku wakes up.",
+  "story.line.c4MindMaze": "Mystowl: Saw it. Left is right. Right is… yes.",
+  "story.line.c4MoonHop": "Astrabun: Here. There. Behind you.",
 };
