@@ -73,6 +73,9 @@ const SIT_DOWN = 0.45;
 /** How the body settles once seated: wider and lower (the head keeps its shape). */
 const SETTLE = { x: 0.05, y: 0.07 };
 
+/** Whether long cloth is under the seat by now, `t` seconds in. */
+export const clothTucked = (t: number) => t >= SIT_DOWN * 0.6;
+
 export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 

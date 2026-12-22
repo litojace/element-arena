@@ -24,7 +24,8 @@ import {
   type MoveAccent,
   type MoveStage,
 } from "./champion-moves";
-import { SITS } from "./champion-sits";
+import { clothTucked, SITS } from "./champion-sits";
+import { seatedKey } from "./seat-cloth";
 import {
   AnimationController,
   facing,
@@ -244,6 +245,8 @@ export class FighterRig {
    * on a 2D canvas: rig-rings.ts). A fight draws its rings live.
    */
   private rings?: RigRings;
+  /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
+  private tucked = false;
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
@@ -424,6 +427,15 @@ export class FighterRig {
   private chance(rate: number, dt: number) {
     return Math.random() < rate * dt;
   }
+  /** Draw the body with its long cloth under it, or hanging again. */
+  private tuckCloth(seated: boolean) {
+    const body = this.images.get("body")!;
+    const own = rigKey(this.character, this.dir, "body", this.suffix);
+    const copy = seatedKey(own);
+    const key = seated && this.scene.textures.exists(copy) ? copy : own;
+    if (body.texture.key !== key) body.setTexture(key);
+    this.tucked = seated;
+  }
   /**
    * Show a Shop skin (or the champion's own look). Skinned textures load the
    * first time they are needed; until then the fighter keeps its own look.
@@ -526,6 +538,8 @@ export class FighterRig {
     }
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
+    const seated = state === "sit" && clothTucked(reduced ? SETTLED : t);
+    if (seated || this.tucked) this.tuckCloth(seated);
     const moving = state === "walk" || state === "run";
     const heavy =
       this.character === "terradon" || this.character === "wombolder";

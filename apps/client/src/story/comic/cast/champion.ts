@@ -2,6 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
+import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { poseFor, type PoseOrder } from "../comic-actors";
 import { emptyHandedAssets } from "./empty-hands";
@@ -23,7 +24,12 @@ export interface ChampionArt {
 export const championAssets = (
   champion: CharacterId,
   { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
-) => (emptyHands ? emptyHandedAssets(champion) : rigAssets(champion, skin));
+) => {
+  const own = emptyHands
+    ? emptyHandedAssets(champion)
+    : rigAssets(champion, skin);
+  return [...own, ...seatedAssets(own)];
+};
 
 /** Of a champion's textures, those the rig draws facing `facings`. (It is
  *  made facing down, whatever way it then turns.) */

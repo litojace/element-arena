@@ -145,7 +145,9 @@ which fly wider, change neither. "You" in a skin is sized and stood by the
 champion's own look in the same pose, so a tall hat or a halo rises over the
 spot instead of making the body smaller: leave a little room over "you".
 `tests/visual/story-comic-skins.spec.ts` holds every skin in the game to it,
-standing and sitting; a new skin is in it by itself.
+standing and sitting; a new skin is in it by itself. A costume's long cloth
+(an áo dài's panels, marked with `drape` in `skins/drape.ts`) folds away under
+a champion who sits (`animation/seat-cloth.ts`).
 
 A guest whose art is one texture a part lists them in `parts`: the comic then
 draws each from a copy shrunk once to the size the figure stands at
