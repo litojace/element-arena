@@ -84,7 +84,7 @@ function far(c: Ctx) {
 }
 
 /** Where the lake meets the quay, at ground height y. */
-const quayAt = (y: number) => 300 - (y - HY) * 0.27;
+const quayAt = (y: number) => 274 - (y - HY) * 0.27;
 
 /** The lawns, mown and mossy, and the lake at the trail's start. */
 function lawns(c: Ctx, w: number) {
@@ -137,7 +137,7 @@ function quay(c: Ctx) {
 function gardenEdge(c: Ctx, w: number, burner: Burner) {
   const crowns = [EVERGREEN, CHERRY, EVERGREEN, MAPLE];
   const row = (foot: number, tall: number, step: number, seed: number) => {
-    for (let x = 306, i = 0; x < w + 30; i++) {
+    for (let x = 282, i = 0; x < w + 30; i++) {
       const r = (k: number) => hash01(i, seed + k);
       const crown = crowns[Math.floor(r(3) * 4)];
       const h = tall * (0.75 + r(1) * 0.6);
@@ -161,7 +161,7 @@ function gardenEdge(c: Ctx, w: number, burner: Burner) {
   damp(HY, 0.55);
   row(HY + 15, 74, 62, 560);
   damp(HY + 12, 0.32);
-  for (let x = 300, i = 0; x < w; i++) {
+  for (let x = 276, i = 0; x < w; i++) {
     const wide = 90 + hash01(i, 31) * 150;
     verge(c, x, Math.min(w, x + wide), HY + 25, 13, 580 + i);
     if (i % 2) burner.light(glowPoint(x + wide * 0.5, HY + 15, 4.5, 0.5));

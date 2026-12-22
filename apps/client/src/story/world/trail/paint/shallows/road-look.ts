@@ -63,7 +63,13 @@ export const shallowsRoad = (causewayX: number): RoadLook => ({
   shade: SHALLOWS.woodDeep,
   // Sawn ends and cut stone: straighter than a worn track's edge.
   wear: 3,
-  side: { deep: 9, colour: tone(SHALLOWS.woodShade, -0.1) },
+  side: {
+    deep: 9,
+    colours: [
+      { from: 0, colour: tone(SHALLOWS.woodShade, -0.1) },
+      { from: causewayX, colour: SHALLOWS.ruinShade },
+    ],
+  },
   at(s, x, y) {
     const col = x < causewayX ? planksAt(s, x, y) : slabsAt(s, x, y);
     return tone(col, (valueNoise(x / 1.6, y / 1.6, 614) - 0.5) * 0.12);

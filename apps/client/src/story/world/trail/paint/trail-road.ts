@@ -27,8 +27,11 @@ export interface RoadLook {
   shade: RGB;
   /** How far its edges wander, in painting units. */
   wear: number;
-  /** A built road's side, seen below its near edge. */
-  side?: { deep: number; colour: RGB };
+  /**
+   * A built road's side, seen below its near edge: its colour from the
+   * start, then each next one from where the road's material changes.
+   */
+  side?: { deep: number; colours: readonly { from: number; colour: RGB }[] };
   /** The colour at (x, y), `s` of the way across: -1 north edge, 1 south. */
   at(s: number, x: number, y: number): RGB;
   /** One small thing lying on it, `size` big. */
@@ -144,9 +147,17 @@ export function road(
   if (look.side) {
     c.save();
     c.translate(0, look.side.deep);
+    for (const { from, colour } of look.side.colours) {
+      c.save();
+      c.beginPath();
+      c.rect(from, 0, width - from, TRAIL_H * 2);
+      c.clip();
+      outline(c, line, n, half, look.wear);
+      c.fillStyle = css(colour);
+      c.fill();
+      c.restore();
+    }
     outline(c, line, n, half, look.wear);
-    c.fillStyle = css(look.side.colour);
-    c.fill();
     ink(c, 1.4, 0.5);
     c.restore();
   }

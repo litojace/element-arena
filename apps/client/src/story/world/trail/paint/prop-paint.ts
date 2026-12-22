@@ -35,6 +35,10 @@ export function contactShadows(c: Ctx, placements: readonly Placement[]) {
   castShade(c, (s) => {
     for (const p of placements) {
       if (PROP_SHAPES[p.kind].flat) continue;
+      if (PROP_SHAPES[p.kind].long) {
+        s.fillRect(p.box.x0, p.y - 3, p.box.x1 - p.box.x0, 3 + 9 * p.k);
+        continue;
+      }
       const w = (p.box.x1 - p.box.x0) / 2;
       // Longer the farther off: the sun is low, the ground recedes.
       const reach = 1 + hazeAt(p.y) * 1.5;

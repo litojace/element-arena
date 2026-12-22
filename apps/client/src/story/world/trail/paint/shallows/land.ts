@@ -38,12 +38,13 @@ import {
   toUnits,
   type TrailFrame,
 } from "../trail-frame";
-import { placeScenes, roadHalf } from "../trail-placement";
+import { placeScenes, roadHalf, type Placement } from "../trail-placement";
+import type { PropKind } from "../trail-props";
 import { scatter } from "../scatter";
 import { terrace, type Paving } from "../terrace";
 import { road, roadLine } from "../trail-road";
 import { shallowsRoad } from "./road-look";
-import { SHALLOWS_SHAPES } from "./shapes";
+import { SHALLOWS_SHAPES, type ShallowsKind } from "./shapes";
 
 /** The comic's horizon and the trail's, in painting units. */
 const COMIC_HY = FRAME.h * HORIZON;
@@ -82,8 +83,30 @@ const WET: Partial<Record<TrailSceneId, number>> = {
   marsh: 0.045,
 };
 
+/** What stands in water keeps a pool round its foot; a pot stands dry. */
+const FOOTING: Partial<Record<PropKind, number>> = {
+  reef: 0.42,
+  iceSlide: 0.26,
+  reeds: 0.08,
+  reedBed: 0.08,
+  seedling: -0.16,
+};
+
 /** The Flats' lie along this trail, for the comic's painter: `x`, `y` its. */
-function layOf(frame: TrailFrame) {
+function layOf(frame: TrailFrame, placements: readonly Placement[]) {
+  const footings = placements.flatMap(({ kind, x, y, k }) => {
+    const wet = FOOTING[kind];
+    return wet
+      ? [
+          {
+            wet,
+            x,
+            y,
+            half: SHALLOWS_SHAPES[kind as ShallowsKind].w * k * 0.62,
+          },
+        ]
+      : [];
+  });
   const stretch = frame.w / FRAME.w;
   const spots = frame.layout.spots.map((at) => toUnits(at));
   const [lairX, lairY] = spots[spots.length - 1];
@@ -95,11 +118,16 @@ function layOf(frame: TrailFrame) {
       const more = WET[sceneOf(id)];
       if (more) wet += more * Math.exp(-(((x - spots[i][0]) / 190) ** 2));
     });
+    let foot = 0;
+    for (const f of footings) {
+      const d = ((x - f.x) / f.half) ** 2 + ((y - f.y) / 13) ** 2;
+      if (d < 6) foot += f.wet * Math.exp(-(d ** 2));
+    }
     // The Lagoon: from a stop before the idol to the trail's end, all the
     // ground behind the causeway and what lies before it.
     const inside = clamp01((x - (lairX - 420)) / 260);
     const off = Math.abs(y - lairY) / 60;
-    return wet + inside * (0.1 + Math.min(1, off) * 0.12);
+    return wet + foot + inside * (0.1 + Math.min(1, off) * 0.12);
   };
 }
 
@@ -135,13 +163,13 @@ function posts(c: Ctx, frame: TrailFrame, until: number) {
 
 function ground(c: Ctx, frame: TrailFrame) {
   const { layout, w, ids } = frame;
+  const { placements } = placeScenes(frame);
   c.save();
   c.translate(0, HY);
   c.scale(w / FRAME.w, GROUND_TALL);
   c.translate(0, -COMIC_HY);
-  flats(c, { lay: layOf(frame) });
+  flats(c, { lay: layOf(frame, placements) });
   c.restore();
-  const { placements } = placeScenes(frame);
   scatter(
     frame,
     placements,

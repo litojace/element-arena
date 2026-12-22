@@ -9,9 +9,9 @@ import type { PropKind } from "../trail-props";
 
 /** Facing the other way. */
 const turned = (item: SceneItem): SceneItem => ({ ...item, flip: true });
-/** A stone lantern at the road's far edge, lighting it. */
-const lantern = (along: number, size = 1) =>
-  far("stoneLantern", along, 3, size);
+/** A stone lantern at the road's near edge, lighting it. */
+const lantern = (along: number, size = 0.8) =>
+  near("stoneLantern", along, 6, size);
 /** Low things on the grass before the road. */
 const before = (kind: PropKind, along: number, past = 14, size = 1) =>
   near(kind, along, past, size);
@@ -87,7 +87,7 @@ export const GARDENS_SCENES = {
     tree("cherry", -178, 130, 1.05),
     tree("evergreen", 200, 180, 0.95),
     before("shrub", -170),
-    before("stoneLantern", 170, 6, 0.8),
+    lantern(170),
   ],
   // The teahouse, the bridge over its lily pond, cherries in flower.
   teahouse: [
@@ -97,7 +97,7 @@ export const GARDENS_SCENES = {
     tree("cherry", 172, 78, 1.1),
     tree("evergreen", 200, 160, 0.95),
     before("lilyPond", 172, 56),
-    before("stoneLantern", -160, 6, 0.8),
+    lantern(-160),
     before("shrub", -205, 18, 0.85),
   ],
   // Under the Yard's wall: more of them, watching.
@@ -114,8 +114,8 @@ export const GARDENS_SCENES = {
   // its roof; the wall goes on past it.
   lanternYard: [
     far("yardGate", 0, 30, 0.98),
-    far("yardRun", 396, 26, 1),
-    far("yardRun", 750, 26, 1),
+    far("yardRun", 396, 31, 1),
+    far("yardEnd", 790, 32, 1),
     tree("cherry", 330, 60, 1.3),
     tree("evergreen", 450, 66, 1.25),
     tree("maple", 560, 60, 1.3),

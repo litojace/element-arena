@@ -33,6 +33,7 @@ export type GardensKind =
   | "yardPost"
   | "yardWall"
   | "yardRun"
+  | "yardEnd"
   | "yardGate";
 
 const art = (
@@ -56,8 +57,8 @@ export const GARDENS_SHAPES: Readonly<Record<GardensKind, PropShape>> = {
   workshop: art("workshop", 118, { landmark: true }),
   teahouse: art("teahouse", 216, { landmark: true, between: true }),
   bridge: art("bridge", 176, { landmark: true, between: true, flat: true }),
-  rowboat: art("rowboat", 92),
-  stoneLantern: { w: 36, h: 66 },
+  rowboat: art("rowboat", 92, { flat: true }),
+  stoneLantern: { w: 36, h: 66, landmark: true },
   lanternLine: { w: 108, h: 104 },
   topiaryCat: { w: 58, h: 74 },
   hedgeWall: { w: 112, h: 58 },
@@ -69,7 +70,9 @@ export const GARDENS_SHAPES: Readonly<Record<GardensKind, PropShape>> = {
   lilyPond: { w: 96, h: 40, flat: true },
   yardPost: { w: 44, h: 118 },
   yardWall: { w: 118, h: 92 },
-  yardRun: { w: 370, h: 92 },
+  yardRun: { w: 370, h: 92, long: true },
+  // The last of it, on past the picture.
+  yardEnd: { w: 470, h: 92, long: true },
   // The wall either side of the gate; to the tip of Inkpurr's ears.
   yardGate: { w: 470, h: 318, landmark: true, backdrop: true, footDepth: 10 },
 };

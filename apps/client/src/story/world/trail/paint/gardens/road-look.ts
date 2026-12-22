@@ -46,7 +46,13 @@ export const gardensRoad = (quayX: number): RoadLook => ({
   base: GARDEN.cobble,
   shade: GARDEN.grassDeep,
   wear: 5,
-  side: { deep: 6, colour: tone(GARDEN.stoneDeep, 0.1) },
+  side: {
+    deep: 6,
+    colours: [
+      { from: 0, colour: GARDEN.timberDeep },
+      { from: quayX, colour: tone(GARDEN.stoneDeep, 0.1) },
+    ],
+  },
   at: (s, x, y) =>
     tone(
       x < quayX ? boardsAt(x, y) : cobblesAt(s, x, y),

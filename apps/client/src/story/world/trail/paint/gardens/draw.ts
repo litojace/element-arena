@@ -5,7 +5,7 @@
  * Everything in daylight's colours: the night is laid on after (land.ts),
  * with the lamps each hands to its `burner`.
  */
-import type { Ctx } from "../../../../comic/scenery/paint/brush";
+import { css, pen, type Ctx } from "../../../../comic/scenery/paint/brush";
 import { timberPost } from "../../../../comic/scenery/paint/gardens-build";
 import {
   bridge,
@@ -45,7 +45,7 @@ import {
   type ArtKind,
   type GardensKind,
 } from "./shapes";
-import { lilyPond, pondUnder } from "./water";
+import { afloat, lilyPond, pondUnder } from "./water";
 import { yardGate, yardWall } from "./yard";
 
 type Burn = (...lamps: Lamp[]) => void;
@@ -123,8 +123,10 @@ const ART: Readonly<
     pondUnder(c, ART_BOXES.bridge);
     bridge(c);
   },
-  rowboat: (c, _burn, seed) =>
-    rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed }),
+  rowboat: (c, _burn, seed) => {
+    rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed });
+    afloat(c, 130, 74, 74);
+  },
 };
 
 const borrowed = (kind: ArtKind) => (c: Ctx, s: Stand) =>
@@ -141,6 +143,30 @@ const tree = (crown: Crown, h: number) => (c: Ctx, s: Stand) => {
     petals(c, s.x + 6 * s.k, s.y + 5, 46 * s.k, 9 * s.k, 26, s.seed, 2.2);
   cloudTree(c, s.x, s.y, h * s.k, s.seed, crown, s.flip ? -1 : 1);
 };
+
+/** How far the wall's last stretch is drawn right of its middle, so its
+ * first pillar stands where the run before it ends. */
+const YARD_PAST = 101;
+
+/** Tidefin's boat, afloat: tied by its bow to a post of the jetty. */
+function mooredBoat(c: Ctx, s: Stand) {
+  BORROWED.rowboat(c, s);
+  const post = [s.x + 58 * s.k, s.y + 14 * s.k] as const;
+  const bow = [s.x + 41 * s.k, s.y - 25 * s.k] as const;
+  timberPost(c, post[0], post[1], 24 * s.k, s.seed);
+  const top = post[1] - 19 * s.k;
+  for (const [colour, wide] of [
+    [css(GARDEN.timberDeep), 3],
+    [css(GARDEN.barkLit), 1.5],
+  ] as const) {
+    c.beginPath();
+    c.moveTo(...bow);
+    c.quadraticCurveTo((bow[0] + post[0]) / 2, top + 9 * s.k, post[0], top);
+    c.strokeStyle = colour;
+    c.lineWidth = pen(wide);
+    c.stroke();
+  }
+}
 
 /** Paper lanterns on a cord between two posts. */
 function lanternLine(c: Ctx, s: Stand) {
@@ -166,6 +192,7 @@ export const GARDENS_DRAW: Readonly<
   Record<GardensKind, (c: Ctx, s: Stand) => void>
 > = {
   ...BORROWED,
+  rowboat: mooredBoat,
   roofCopy: (c, s) => {
     BORROWED.tallHouse(c, s);
     const ridge = GARDENS_SHAPES.tallHouse.h - 5;
@@ -196,5 +223,6 @@ export const GARDENS_DRAW: Readonly<
   yardPost: (c, s) => s.burner?.light(lanternPost(c, s.x, s.y, 114 * s.k)),
   yardWall: (c, s) => yardWall(c, s, 1),
   yardRun: (c, s) => yardWall(c, s, 3, 20),
+  yardEnd: (c, s) => yardWall(c, { ...s, x: s.x + YARD_PAST * s.k }, 6, 20),
   yardGate,
 };
