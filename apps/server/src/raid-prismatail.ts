@@ -226,7 +226,7 @@ export class PrismatailArena extends RaidArena {
       this.heroes().some((p) => p.id === owner)
     ) {
       this.inkUntil = this.time + 3;
-      this.raid.message = "Ink on its shell! Prismell can't Glare for now.";
+      this.news("Ink on its shell! Prismell can't Glare for now.");
     }
     super.damage(target, amount, owner, ability);
     // Only the light puzzle opens this boss; chip damage cannot bypass it via stagger.
@@ -309,7 +309,7 @@ export class PrismatailArena extends RaidArena {
         !(w.kind === "prism-lance" || w.kind === "refraction") || !crosses(w),
     );
     if (this.raid.warnings.length < before)
-      this.raid.message = `${p.name}'s Skyline Lance cuts through the prism lances!`;
+      this.news(`${p.name}'s Skyline Lance cuts through the prism lances!`);
   }
   protected override canStartAttack() {
     return this.raid.exposedUntil <= this.time;
@@ -485,12 +485,12 @@ export class PrismatailArena extends RaidArena {
           )
         : undefined;
     if (wraith) {
-      this.raid.message = "The wraith swallowed a prism lance!";
+      this.news("The wraith swallowed a prism lance!");
       this.hitBy = undefined;
       return;
     }
     if (w.kind === "glare" && this.inkUntil > this.time) {
-      this.raid.message = "Prismell's Glare fizzles behind the ink!";
+      this.news("Prismell's Glare fizzles behind the ink!");
       this.hitBy = undefined;
       return;
     }
