@@ -7,7 +7,7 @@ import { billow } from "./dust";
 import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
 import { bubble, cell } from "./bubbles";
-import { geyser, shore, swash, whirl, wisp } from "./lagoon";
+import { geyser, shore, whirl, wisp } from "./lagoon";
 import { head, poof, puff } from "./dream-clouds";
 import { down, dream, note, sheep, star, zee } from "./dream-things";
 import { ghost, kitten, mitt, reach } from "./ink-paws";
@@ -37,9 +37,9 @@ import {
 import { block, cluster, fire, geode, meteor } from "./ore";
 import { chunk, slab } from "./stone";
 import { column } from "./water";
-import { breakerFar, breakerNear, breakerSide, waves } from "./waves";
+import { breakers } from "./breaker";
+import { waves } from "./waves";
 
-const BREAKERS = [breakerNear, breakerFar, breakerSide];
 const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
   "../../../apps/client/src/boss-skills/sheets",
@@ -58,14 +58,11 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
   ],
   tidelotl: [
     [column, 1.2],
-    ...waves
-      .filter((w) => !BREAKERS.includes(w))
-      .map((w): [Sculpture, number] => [w, 1.25]),
+    ...waves.map((w): [Sculpture, number] => [w, 1.25]),
   ],
   "tidelotl-lagoon": [
-    ...BREAKERS.map((w): [Sculpture, number] => [w, 1.15]),
+    ...breakers.map((w): [Sculpture, number] => [w, 1.15]),
     [geyser, 1.2],
-    [swash, 1.1],
     [wisp, 1.6],
     [shore, 1.2],
     [whirl, 1],

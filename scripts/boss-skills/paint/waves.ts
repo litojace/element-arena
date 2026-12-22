@@ -7,8 +7,6 @@ const INK: Sculpture["ink"] = [0.05, 0.29, 0.38, 0.5];
 
 /** How long a stretch is: four fit the court's width, two its height. */
 export const WAVE_SPAN = { along: 382, side: 414 };
-/** The Breaker Wall between two of its calm lanes (420 apart, 170 wide). */
-const BREAKER_SPAN = 250;
 
 const FLOW = /* glsl */ `
 const float TURN=6.28318;
@@ -59,15 +57,6 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  float f=max(foot(p.x,u),torn(p.x,u));
  return vec4(mix(col,mix(SHALLOW,FOAM,.55+.45*froth(vec2(p.x+2.,u+2.))),f),1.);}`;
 
-/** A stretch with two ends: they round off, and foam where they were cut. */
-const CUT = /* glsl */ `
-float map(vec3 w){float x=local(w).x,z=local(w).z;
- float d=flow(w),end=abs(x)-HALF+2.+.0016*z*z*(1.+.4*sway(1.,5.));
- float cut=smax(d,end,16.);
- // Froth pours down each cut end.
- if(cut-d>1.5&&end>-9.-5.*froth(vec2(local(w).y*1.5,z*1.5))&&gId<2.5)gId=2.;
- return cut;}`;
-
 const HIGH = /* glsl */ `
 float H(float s){return H0*(.93+.1*sway(s,1.));}
 const float LIP=5.;
@@ -81,21 +70,14 @@ float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);
  float d=(z-h*smoothstep(-FRONT-RAMP,b.x+4.,u))*.6;
  d=smax(d,u-b.x-2.,8.);d=smax(d,b.z-length(q),5.);
  // The foot of the hollow runs out to the front.
- d=smin(d,max(z-3.-10.*(1.-smoothstep(0.,26.,u))*(CLOSED?smoothstep(-FRONT,-FRONT+30.,u):1.),u-FRONT+2.),8.);
+ d=smin(d,max(z-3.-10.*(1.-smoothstep(0.,26.,u)),u-FRONT+2.),8.);
  d=smax(d,abs(u)-FRONT,2.);
  // The lip.
  float a=atan(q.y,q.x),e=reach(s),k=clamp((1.7-a)/(1.7-e),0.,1.);
  float arc=abs(length(q)-b.z-LIP*.5)-LIP*mix(1.,.62,k);
  arc=smax(arc,(e-a)*b.z,4.);
- // The Breaker Wall's lip runs on down its back, so the hollow is closed.
- float round1=CLOSED&&a<-1.6?a+TURN:a;
- arc=smax(arc,(round1-(CLOSED?4.5:2.4))*b.z,4.);
- if(round1<-1.6)arc=1e3;
- // The Breaker Wall's back is one slope from the ground onto the curl.
- if(CLOSED){vec2 foot=vec2(-FRONT,-2.),to=b.xy-foot;float out1=b.z+LIP;
-  float rise=atan(to.y,to.x)+asin(min(.99,out1/length(to)));
-  float slope=dot(vec2(u,z)-foot,vec2(-sin(rise),cos(rise)));
-  d=min(d,smax(max(slope,max(u-b.x,dot(q,vec2(cos(rise),sin(rise))))),b.z-length(q),3.)*.8);}
+ arc=smax(arc,(a-2.4)*b.z,4.);
+ if(a<-1.6)arc=1e3;
  d=smin(d,arc,5.);gId=1.;
  // Its edge breaks into foam, thicker here and thinner there.
  vec2 tip=vec2(cos(e),sin(e))*(b.z+LIP*.5);
@@ -154,40 +136,31 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
 const SIDE_LEAN = 0.34;
 type Way = "near" | "far" | "side";
 /** How tall each stands (px): Low's phones draw the short one, not the high. */
-const TALL = { low: 24, high: 80, short: 58, breaker: 96 };
+const TALL = { low: 24, high: 80, short: 58 };
 /**
  * A stretch of a wave, its middle on the ground point: what hits runs 35 px
- * each side of it (the Breaker Wall's, 45), and the foam at its foot ends
- * exactly on the front edge.
+ * each side of it, and the foam at its foot ends exactly on the front edge.
  */
 const wave = (way: Way, height: keyof typeof TALL): Sculpture => {
   const tall = TALL[height],
     high = height !== "low",
-    // The Breaker Wall: deeper, and cut into stretches between calm lanes.
-    cut = height === "breaker",
-    front = cut ? 45 : 35,
+    front = 35,
     // How far up the screen it reaches past the ground it stands on.
     over = Math.round(tall * 0.86 * 1.05) + (high ? 22 : 4),
-    span = cut
-      ? BREAKER_SPAN
-      : way === "side"
-        ? WAVE_SPAN.side
-        : WAVE_SPAN.along,
+    span = way === "side" ? WAVE_SPAN.side : WAVE_SPAN.along,
     deep = front * 2 + 8;
   return {
     name: `wave-${way}-${height}`,
     width: way === "side" ? deep + 50 : span,
-    height: way === "side" ? span + (cut ? 96 : 0) : deep + over,
+    height: way === "side" ? span : deep + over,
     ax: way === "side" ? deep / 2 + 25 : span / 2,
-    ay: way === "side" ? span / 2 + (cut ? 81 : 0) : deep / 2 + over,
+    ay: way === "side" ? span / 2 : deep / 2 + over,
     ink: INK,
     inkWidth: 0.8,
-    endless: !cut,
+    endless: true,
     frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 3 })),
     form: `
-const float H0=${tall.toFixed(1)},SPAN=${span.toFixed(1)},HALF=${(span / 2).toFixed(1)},FRONT=${front.toFixed(1)},ROUND=${cut ? ".27" : ".33"},AHEAD=${cut ? "12." : "1."};
-const bool CLOSED=${cut};
-const float RAMP=${cut ? "-1." : "8."},ALONG=${way === "side" ? "0." : "1."};
+const float H0=${tall.toFixed(1)},SPAN=${span.toFixed(1)},HALF=${(span / 2).toFixed(1)},FRONT=${front.toFixed(1)},ROUND=.33,AHEAD=1.,RAMP=8.,ALONG=${way === "side" ? "0." : "1."};
 /** How far up the picture a px of height goes, across the wave. */
 const float SEEN=${way === "side" ? SIDE_LEAN : 0.86};
 /** Along the wave (x), the way it runs (y), up (z). */
@@ -198,7 +171,7 @@ vec3 local(vec3 p){return ${
           ? "vec3(p.x,-p.y,p.z)"
           : `vec3(p.y,p.x+${(high ? SIDE_LEAN : 0).toFixed(2)}*p.z,p.z)`
     };}
-${FLOW}${FOOT}${cut ? HIGH.replace("float map(", "float flow(") + CUT : high ? HIGH : LOW}`,
+${FLOW}${FOOT}${high ? HIGH : LOW}`,
   };
 };
 export const waves = [
@@ -208,7 +181,4 @@ export const waves = [
   ]),
   wave("near", "short"),
   wave("far", "short"),
-  ...(["near", "far", "side"] as const).map((way) => wave(way, "breaker")),
 ];
-/** The Breaker Wall's three ways, which go on a sheet of their own. */
-export const [breakerNear, breakerFar, breakerSide] = waves.slice(-3);

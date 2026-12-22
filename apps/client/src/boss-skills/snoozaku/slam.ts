@@ -111,7 +111,7 @@ export function drawSlam(stage: Stage, hit: Landing) {
       stage,
       x,
       y,
-      c.radius * (stage.low ? 0.95 : 1.02),
+      c.radius * (stage.low ? 0.7 : 1.02),
       (age - 0.08 - i * 0.05) / 0.6,
       {
         flip: hash(c.id + i) > 0.5,

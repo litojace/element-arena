@@ -50,9 +50,9 @@ function chapter(stage: Stage, m: Moment) {
     return;
   }
   // White cloud at first; a storm by the last chapter.
-  drawRollOut(stage, m.x, ground, [60, 420], out / 1.1, {
+  drawRollOut(stage, m.x, ground, [50, 300], out / 1.1, {
     count: stage.low ? 8 : 15,
-    size: [0.8, 1.6],
+    size: [0.8, stage.low ? 1.45 : 1.6],
     tint: stage.chapter > 2 ? DREAM.storm : undefined,
     seed: m.seed,
   });

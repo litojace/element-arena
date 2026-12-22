@@ -48,7 +48,7 @@ export function pictured(
   draw: (stage: Stage) => void,
 ) {
   const placed: PicturePlace[] = [],
-    boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450 },
+    boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450, angle: 0 },
     marks: Record<string, (...at: number[]) => void> = {
       fillCircle: (x, y, r) => flat.circles.push({ x, y, r }),
       strokeCircle: (x, y, r) => flat.rings?.push({ x, y, r }),

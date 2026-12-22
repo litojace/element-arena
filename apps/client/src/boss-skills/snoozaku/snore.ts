@@ -26,6 +26,8 @@ const BREATH = 1,
   ROLLS = 1.25;
 /** How long a bolt is seen (s): one or two to a breath, never quicker. */
 const BOLT = 0.34;
+/** In how many steps the dark thins out toward the eye as it clears. */
+const THINS = 5;
 /** Where the heads of the storm stand: round the court, clear of its middle. */
 const HEADS = [
   [190, 170],
@@ -116,7 +118,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
     const grown = easeOut((t - 0.05 * i) / 0.45);
     if (grown > 0.02)
       stage.put(`head-${i % 3}`, x, y, 0, {
-        scale: (stage.low ? 0.84 : 0.94) * (1 + 0.05 * surge),
+        scale: (stage.low ? 0.8 : 0.94) * (1 + 0.05 * surge),
         tall: grown,
         flip: i % 2 > 0,
         alpha: smooth(grown * 2) * parted,
@@ -163,12 +165,14 @@ export function drawClears(stage: Stage, { age, warning }: Landing) {
   const eye = eyeOf(warning, Infinity),
     u = age / CLEARS_LIFE,
     out = 260 * easeOut(u);
-  shade(
-    stage,
-    { ...eye, radius: eye.radius + out * 0.25 },
-    DREAM.night[0],
-    0.4 * (1 - smooth(u * 1.8)),
-  );
+  // The dark draws back from the eye, with no edge to it any more.
+  for (let i = 0; i < THINS; i++)
+    shade(
+      stage,
+      { ...eye, radius: eye.radius + out * (0.15 + 0.25 * i) },
+      DREAM.night[0],
+      (0.46 / THINS) * (1 - smooth(u * 1.5)),
+    );
   const count = stage.low ? 6 : 12;
   for (let i = 0; i < count; i++) {
     const a = (i / count) * TAU + warning.id,

@@ -51,6 +51,44 @@ export function foamRing(
         .fillCircle(px, py, size);
   }
 }
+/** How far up the screen a px of height goes, as in the painted pictures. */
+export const RISE = 0.86;
+/** Drops thrown up off something: they fall and are gone. */
+export function drops(
+  { fx: { solid } }: Stage,
+  from: { x: number; y: number; age: number; seed: number },
+  o: {
+    count: number;
+    /** 1: far and high. */
+    power: number;
+    /** How wide they start about it, and how high up (px). */
+    round: number;
+    up: number;
+  },
+) {
+  const { age } = from;
+  if (age < 0) return;
+  for (const t of thrownRound(
+    from.x,
+    from.y,
+    o.round,
+    o.count,
+    [30 * o.power, 90 * o.power],
+    [150 * o.power, 270 * o.power],
+    from.seed,
+  )) {
+    const up = o.up + t.up * age - 450 * age * age;
+    if (up <= 0) continue;
+    const x = t.from.x + Math.cos(t.angle) * t.speed * age,
+      y = t.from.y + Math.sin(t.angle) * t.speed * age - up,
+      size = 2.2 + (t.seed % 5) * 0.5;
+    solid
+      .fillStyle(0x2a7f98, 0.8)
+      .fillCircle(x, y, size + 1)
+      .fillStyle(0xe6fbff, 1)
+      .fillCircle(x - 0.4, y - 0.5, size);
+  }
+}
 /** Pearls thrown out of the water, that ring the surface where they fall. */
 export const throwPearls = (
   x: number,
@@ -142,7 +180,7 @@ export const momentOf = (moments: readonly number[], u: number) => {
   return i;
 };
 /** A wisp of foam as painted: how long it is, and how far it bows (px). */
-const WISP = { long: 120, bow: 5 };
+const WISP = { long: 116, bow: 9 };
 /**
  * Wisps of foam that ride the water: each runs along its way, fades in and
  * out, and starts again elsewhere.

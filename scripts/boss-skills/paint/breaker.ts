@@ -1,0 +1,113 @@
+// The Breaker Wall: a wave that stands up between two of its calm lanes. Its
+// crest is a row of peaks leaning the way it goes, water runs up its face, it
+// foams along its foot, and it drops away into spray at both ends.
+import type { Sculpture } from "./sculptor";
+import { INK, WATER } from "./water";
+
+/** A stretch of it (its lanes are 420 apart and 170 wide), and how it stands. */
+const LONG = 250,
+  HIGH = 106,
+  /** What hits: this far each side of its middle. */
+  HALF_DEEP = 45,
+  /** Seen from its end it leans back, or it would be a ribbon. */
+  SIDE_LEAN = 0.42,
+  /** Room for what flies off it. */
+  ROOM = 26;
+type Way = "near" | "far" | "side";
+
+/** A point along the wave (x), the way it runs (y), up (z). */
+const LOCAL: Record<Way, string> = {
+  near: "p",
+  far: "vec3(p.x,-p.y,p.z)",
+  side: `vec3(p.y,p.x+${SIDE_LEAN}*p.z,p.z)`,
+};
+const form = (way: Way) =>
+  `${WATER}
+const float HALF=${LONG / 2}.,H0=${HIGH}.,FRONT=${HALF_DEEP}.,CREST=2.;
+vec3 local(vec3 p){return ${LOCAL[way]};}
+float moment(){return uT*TURN;}
+/** How much of it stands here: none at its two ends. */
+float stands(float x){float e=HALF-abs(x)+7.*sin(x*.12+moment());return smoothstep(-10.,84.,e);}
+/** Peaks of their own heights, that rise and sink a little. */
+float height(float x){
+ float peak=.88+.10*sin(x*.062+1.+.5*sin(moment()))+.045*sin(x*.13+2.-moment())+.012*sin(x*.4+moment()*2.);
+ return H0*mix(.10,peak,pow(stands(x),1.15));}
+/** Its outline across: a long hollow back, a crest, a steep hollow face. */
+float across(float u){
+ float back=clamp((u+FRONT)/(CREST+FRONT),0.,1.),face=clamp((FRONT-u)/(FRONT-CREST),0.,1.);
+ return min(.28*back+.72*pow(back,2.6),.22*face+.78*pow(face,2.2));}
+/** The crest reaches ahead of its foot. */
+float lean(float k){return 20.*k*k*k;}
+/** Less than nothing within what hits: its corners are rounded off, and ragged. */
+float inside(vec3 p){vec2 q=max(abs(p.xy)-vec2(HALF,FRONT)+30.,0.);
+ return length(q)-30.+7.*noise(vec3(p.xy*.11,uT*2.))*step(1.,q.x);}
+float map(vec3 w){vec3 p=local(w);
+ float h=height(p.x),k=clamp(p.z/h,0.,1.15);
+ float d=(p.z-h*across(p.y-lean(k)))*.3;
+ d=smax(d,inside(p)+2.,3.);gId=1.;
+ // The crest breaks: foam sits on it in lumps and hangs over the face.
+ float lump=noise(vec3(p.x*.10,7.,uT*3.)),tall1=stands(p.x);
+ float bead=length(vec2(p.y-CREST-lean(1.)*tall1-1.-3.*lump,(p.z-h+3.+3.*lump)*.8))-(3.5+8.*lump)*smoothstep(.0,.55,tall1);
+ bead=max(bead-2.5*bubbles(p*1.5)+1.,abs(p.x)-HALF+8.);
+ if(bead*.7<d){d=bead*.7;gId=2.;}
+ // Drops thrown ahead off the peaks, and up off both ends.
+ for(int i=0;i<26;i++){float fi=float(i),fly=fract(h31(vec3(fi,2.,3.))+uT);
+  vec3 r=vec3(h31(vec3(fi,5.,1.)),h31(vec3(fi,8.,4.)),h31(vec3(fi,1.,6.)));
+  bool end=i<12;float side=mod(fi,2.)*2.-1.;
+  vec3 c=end?vec3(side*(HALF-34.+30.*r.x+10.*fly),mix(-20.,28.,r.y),8.+(20.+38.*r.z)*sin(fly*3.14159)*(1.2-r.x*.7))
+   :vec3((r.x-.5)*LONG1,CREST+20.+20.*fly*r.y,0.);
+  if(!end)c.z=height(c.x)+3.+17.*r.z*sin(fly*3.14159)-7.*fly;
+  float drop=length(p-c)-(1.1+3.*r.y*r.y)*(1.-.55*fly);
+  if(drop<d){d=drop;gId=3.;}}
+ // Foam heaped along the foot, thickest at the ends where it falls in.
+ float heap=noise(vec3(p.x*.09,3.,uT*2.)),ends=1.-stands(p.x);
+ float foot=length(vec2(p.y-FRONT+7.+4.*heap,(p.z-1.)*1.25))-(3.5+6.*heap+5.*ends);
+ float rear=length(vec2(p.y+FRONT-7.,(p.z-1.)*1.4))-(1.+4.*heap+6.*ends);
+ float fall=length(vec3(max(HALF-22.-abs(p.x),0.)*.8,max(abs(p.y)-26.,0.),(p.z-1.)*1.2))-(5.+7.*heap);
+ foot=smax(min(min(foot,rear),fall)-4.*bubbles(p*1.1)+2.,inside(p),3.);
+ if(foot*.7<d){d=foot*.7;gId=2.;}
+ return max(d,-p.z);}
+vec4 paint(vec3 w,vec3 n,vec3 v,float id){
+ vec3 p=local(w);
+ if(id>2.5)return vec4(FOAM,.95);
+ if(id>1.5)return vec4(foam(n,p),1.);
+ float h=height(p.x),k=clamp(p.z/h,0.,1.);bool face=p.y-lean(k)>CREST;
+ // Thick and dark at its foot; toward the crest the light comes through.
+ vec3 deep=vec3(.03,.27,.42),glass=vec3(.52,.93,.90);
+ float up=clamp(p.z/(H0*.88),0.,1.);
+ float l=steps(clamp(mix(up,k,.35)*.92+.10*sin(p.x*.062+1.)+(face?0.:.12),0.,.999),5.);
+ vec3 c=l<.5?mix(deep,SEA,l*2.):mix(SEA,glass,l*2.-1.);
+ // Streaks of foam drawn up it into the crest, that run as it runs.
+ float bend=p.x+9.*sin(k*2.2+p.x*.05),r=floor(bend/7.5),own=h31(vec3(r,4.,2.));
+ float mid=abs(fract(bend/7.5)-.5)*2.,run=fract(k*1.3-uT+own);
+ float wide=mix(.16,.62,k)*(.5+.8*own)*sin(run*3.14159);
+ float streak=(1.-smoothstep(wide-.12,wide+.1,mid))*step(.28,own)*smoothstep(.04,.2,k);
+ c=mix(c,FOAM,streak*(face?.92:.6));
+ c=mix(c,FOAM,smoothstep(.86,1.,k+.1*(own-.5))*.8);
+ float net=bubbles(vec3(p.xy*.9,p.z*.6));
+ c=mix(c,FOAM,(1.-smoothstep(.0,.34,k))*smoothstep(.42,.2,net)*.75);
+ // The wave hides no one behind it: above the ground it hits it is thinner.
+ float over=clamp((-FRONT-(w.y-.86*w.z))/40.,0.,1.);
+ return vec4(c,${way === "side" ? "1." : "mix(1.,.62,over)"});}`.replaceAll(
+    "LONG1",
+    `${LONG - 50}.`,
+  );
+
+const breaker = (way: Way): Sculpture => {
+  const side = way === "side",
+    deep = HALF_DEEP * 2 + 2 * ROOM,
+    up = Math.round(HIGH * 0.86) + ROOM;
+  return {
+    name: `wave-${way}-breaker`,
+    width: side ? deep + Math.round(HIGH * SIDE_LEAN) : LONG + 2 * ROOM,
+    height: side ? LONG + up + ROOM : HALF_DEEP * 2 + up,
+    ax: side ? deep / 2 + Math.round(HIGH * SIDE_LEAN) : LONG / 2 + ROOM,
+    ay: side ? LONG / 2 + up : HALF_DEEP + up,
+    ink: INK,
+    inkWidth: 0.9,
+    frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 3 })),
+    form: form(way),
+  };
+};
+/** Coming down the court, going up it, and going to its right. */
+export const breakers = (["near", "far", "side"] as const).map(breaker);

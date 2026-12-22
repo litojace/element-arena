@@ -19,6 +19,8 @@ const FLIES = 0.55,
   HELD = { solved: 0.95, nightmare: 0.3 };
 /** How far out the Nightmare breaks (px): the server's own ring. */
 const NIGHTMARE = 500;
+/** How dark its floor is, from its edge in to its middle. */
+const DARKS = [0.56, 0.42, 0.28, 0.16, 0.08, 0.03];
 
 interface Star {
   /** The pad it rises from, and its place among the dream's. */
@@ -206,7 +208,7 @@ function solved(
   if (out < 0) return;
   drawRollOut(stage, x, ground - 6, [40, 170], out / 0.7, {
     count: stage.low ? 6 : 11,
-    size: [0.6, 1],
+    size: [0.6, 1.25],
     seed: 7,
   });
   drawSparks(
@@ -253,16 +255,25 @@ function nightmare(
       ? NIGHTMARE
       : mix(50, NIGHTMARE, easeOut(u) * 0.6 + u * 0.4),
     left = 1 - smooth((u - 0.35) / 0.65);
-  g.fillStyle(DREAM.night[0], 0.5 * left)
-    .fillCircle(x, y, r)
-    .lineStyle(5, DREAM.cloud[1], 0.8 * left)
-    .strokeCircle(x, y, r);
-  drawRollOut(stage, x, y + 14, [50, NIGHTMARE - 24], u, {
-    count: stage.low ? 9 : 18,
-    size: [0.7, 1.5],
-    tint: DREAM.ash[1],
-    seed: 11,
-  });
+  // Its dark is deepest under the cloud, and thins out toward its middle.
+  const band = r / DARKS.length;
+  for (const [i, dark] of DARKS.entries())
+    g.lineStyle(band + 0.5, DREAM.night[0], dark * left).strokeCircle(
+      x,
+      y,
+      r - band * (i + 0.5),
+    );
+  g.lineStyle(5, DREAM.cloud[1], 0.8 * left).strokeCircle(x, y, r);
+  // Two rows roll on it, the one behind in the gaps of the one in front.
+  for (const [row, back] of [24, 74].entries()) {
+    if (stage.low && row) break;
+    drawRollOut(stage, x, y + 14, [50, NIGHTMARE - back], u, {
+      count: stage.low ? 11 : 15,
+      size: [0.7, row ? 1.2 : 1.6],
+      tint: DREAM.ash[1],
+      seed: 11 + row * 60,
+    });
+  }
 }
 export function drawDream(stage: Stage, dreams: Dreams) {
   if (stage.state.raid!.dream) sofar(stage, dreams);

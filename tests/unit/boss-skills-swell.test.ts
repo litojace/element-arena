@@ -1,0 +1,101 @@
+// The water Tidelotl throws round itself is drawn live, a solid in slices: it
+// must close without a seam and stay within what hits.
+import { describe, expect, it } from "vitest";
+import {
+  drawRingOut,
+  drawSwell,
+} from "../../apps/client/src/boss-skills/tidelotl/swell";
+import {
+  drawSweep,
+  SWEEP_LIFE,
+} from "../../apps/client/src/boss-skills/tidelotl/sweep";
+import { cast, type Flat, pictured } from "./boss-skills-stage";
+
+type Pt = { x: number; y: number };
+const C = { x: 800, y: 450 };
+const TAU = Math.PI * 2;
+const drawn = (
+  draw: Parameters<typeof pictured>[2],
+  { low = false, calm = false } = {},
+) => {
+  const flat: Required<Flat> = {
+    circles: [],
+    boxes: [],
+    rings: [],
+    triangles: [],
+  };
+  pictured(low, { boss: "tidewyrm", flat, calm }, draw);
+  return flat;
+};
+const key = (p: Pt) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+const far = (p: Pt) => Math.hypot(p.x - C.x, p.y - C.y);
+
+describe("Tidelotl's rings of water", () => {
+  it.each([false, true])("a whole ring has no seam (Low: %s)", (low) => {
+    const { triangles } = drawn(
+        (stage) =>
+          drawSwell(
+            stage,
+            { ...C, radius: 200, high: 30, head: 0, arc: TAU, seed: 3 },
+            1,
+          ),
+        { low },
+      ),
+      // Every edge that runs up the wave belongs to two slices.
+      touched = new Map<string, number>();
+    for (const t of triangles)
+      for (const p of t) touched.set(key(p), (touched.get(key(p)) ?? 0) + 1);
+    expect(triangles.length).toBeGreaterThan(300);
+    expect(Math.min(...touched.values())).toBeGreaterThanOrEqual(3);
+  });
+  it("the ring of a new chapter runs out once, and is gone", () => {
+    const reach = (u: number) =>
+      Math.max(
+        0,
+        ...drawn((stage) =>
+          drawRingOut(stage, { ...C, seed: 1 }, u, {
+            reach: [70, 330],
+            high: 34,
+          }),
+        )
+          .triangles.flat()
+          .map((p) => Math.abs(p.x - C.x)),
+      );
+    const seen = [0.1, 0.3, 0.6, 0.95].map(reach);
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    expect(seen.at(-1)).toBeLessThanOrEqual(330);
+    expect(reach(1)).toBe(0);
+  });
+  const sweep = (age: number, calm = false) =>
+    drawn(
+      (stage) =>
+        drawSweep(stage, {
+          key: "7",
+          cast: cast("slam", { radius: 130 }),
+          age,
+          kept: {},
+        } as never),
+      { calm },
+    );
+  it("the sweep wets its whole circle at once, and never past it", () => {
+    expect(sweep(0.02).circles).toContainEqual({ ...C, r: 130 });
+    for (const age of [0.02, 0.2, 0.4])
+      for (const p of sweep(age).triangles.flat())
+        // The floor's own edge: what stands up leans up the screen only.
+        if (p.y > C.y) expect(far(p)).toBeLessThanOrEqual(130.01);
+  });
+  it("the crescent goes round, and nothing hangs on after it", () => {
+    const middle = (age: number) => {
+      const pts = sweep(age).triangles.flat();
+      return Math.atan2(
+        pts.reduce((sum, p) => sum + p.y - C.y, 0),
+        pts.reduce((sum, p) => sum + p.x - C.x, 0),
+      );
+    };
+    const turned = (middle(0.35) - middle(0.2) + TAU) % TAU;
+    expect(turned).toBeGreaterThan(1);
+    expect(turned).toBeLessThan(3);
+    expect(sweep(0.7).triangles).toEqual([]);
+    expect(sweep(SWEEP_LIFE).circles).toEqual([]);
+  });
+});

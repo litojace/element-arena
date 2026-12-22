@@ -1,68 +1,96 @@
-// The tail sweep as a strand ends: a low ring of water swept once round it.
+// The tail sweep as a strand ends: its tail draws back, then throws a
+// crescent of water once round it, all the way out to what it hits.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
-import { clamp, smooth } from "../kit/motion";
+import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { foamRing, momentOf, streaks } from "./water";
+import { drawSwell } from "./swell";
+import { drops, foamRing } from "./water";
 
 export const SWEEP_LIFE = 1.2;
-/** How far the ring gets in its pictures (px), and the moments they show. */
-const REACH = 127,
-  MOMENTS = [0.1, 0.28, 0.48, 0.7, 0.9],
-  RUNS = 0.62;
+/** How long the crescent takes to go round (s), and how long it is (radians). */
+const RUNS = 0.5,
+  CRESCENT = 2.7;
+const HIGH = 36;
+/** How far back the tail is drawn before it swings (radians). */
+const DRAWN = 0.7;
 
-/** The water starts to go round with its tail. */
+/** Highest just behind its head, nothing at its end. */
+const crescent = (along: number) =>
+  smooth(along / 0.8) * (1 - 0.45 * smooth((along - 0.9) / 0.1));
+/** Where its tail is: behind it, whichever way it looks. */
+const tailOf = (stage: Stage) => stage.boss.angle + Math.PI;
+
 export function sweepWarning(stage: Stage, w: RaidWarning) {
-  const start = w.startedAt ?? w.at - 1,
-    u = clamp((stage.time - start) / Math.max(0.1, w.at - start));
-  streaks(
+  const u = smooth(stage.progress(w));
+  drawSwell(
     stage,
-    stage.low ? 6 : 14,
-    0.8 * smooth(u),
-    (i, life) => {
-      const a = i * 2.4 + stage.sway * (1 + 3 * u) + life,
-        r = w.radius * (0.72 + 0.2 * ((i * 0.37) % 1));
-      return {
-        x: w.x + Math.cos(a) * r,
-        y: w.y + Math.sin(a) * r,
-        way: a + Math.PI / 2,
-        long: 22 + 14 * u,
-      };
+    {
+      x: w.x,
+      y: w.y,
+      radius: w.radius * 0.9,
+      high: 14 * u,
+      head: tailOf(stage) - DRAWN * u,
+      arc: 1.3 * u,
+      shape: crescent,
+      seed: w.id,
     },
-    0.6,
+    smooth(u * 3),
   );
 }
-/** The ring in its pictures, its edge `radius` out when it is whole. */
-export function drawSwash(
-  stage: Stage,
-  x: number,
-  y: number,
-  radius: number,
-  u: number,
-  alpha: number,
-) {
-  if (u >= 1 || alpha <= 0.01) return;
-  const i = momentOf(MOMENTS, u);
-  stage.put(`swash-${i}`, x, y, 0, {
-    scale: (radius / REACH) * (1 + (u - MOMENTS[i]) * (u < 0.5 ? 0.5 : 0.08)),
-    alpha: alpha * smooth((1 - u) / 0.25),
-    depth: stage.behindBoss(),
-  });
-}
-export function drawSweep(stage: Stage, hit: Landing) {
-  const { cast, age } = hit,
+export function drawSweep(stage: Stage, hit: Landing<{ from: number }>) {
+  const { cast: c, age, kept } = hit,
     left = leftOf(age, clearsAt(hit, stage.state)),
-    gone = clamp((age - 0.3) / (SWEEP_LIFE - 0.3));
-  drawSwash(stage, cast.x, cast.y, cast.radius, age / RUNS, left);
+    u = age / RUNS,
+    sheet = 1 - smooth(age / 0.4);
+  kept.from ??= tailOf(stage) - DRAWN;
+  // The whole of its circle is wet at once.
+  if (sheet > 0.01)
+    stage.fx.floorSolid
+      .fillStyle(0xbff4f6, 0.42 * sheet * left)
+      .fillCircle(c.x, c.y, c.radius);
   foamRing(
     stage,
-    cast.x,
-    cast.y,
-    cast.radius - 4,
+    c.x,
+    c.y,
+    c.radius,
     9,
-    smooth((age - 0.12) / 0.15) * smooth((1 - gone) / 0.6) * left,
-    gone * 1.3,
-    cast.id * 13,
+    smooth(age / 0.05) * (1 - smooth((age - 0.4) / 0.6)) * left,
+    clamp(age / SWEEP_LIFE),
+    c.id * 13,
   );
+  if (u >= 1.25) return;
+  const head = kept.from + (TAU + DRAWN) * Math.min(1, 0.12 + u),
+    falls = 1 - smooth((u - 0.8) / 0.4);
+  drawSwell(
+    stage,
+    {
+      x: c.x,
+      y: c.y,
+      radius: c.radius,
+      high: HIGH * falls,
+      head,
+      arc: Math.min(CRESCENT, 0.9 + u * TAU),
+      shape: crescent,
+      seed: c.id,
+    },
+    left * smooth((1.25 - u) / 0.2),
+  );
+  // It throws drops on ahead as it goes.
+  for (let i = 0; i < (stage.low ? 2 : 5); i++) {
+    const at = (i + 1) / 6,
+      since = age - at * RUNS,
+      a = kept.from + (TAU + DRAWN) * (0.12 + at);
+    drops(
+      stage,
+      {
+        x: c.x + Math.cos(a) * c.radius * 0.94,
+        y: c.y + Math.sin(a) * c.radius * 0.94,
+        age: since,
+        seed: c.id + Math.floor(hash(i) * 90),
+      },
+      { count: 3, power: 0.55, round: 8, up: 22 },
+    );
+  }
 }

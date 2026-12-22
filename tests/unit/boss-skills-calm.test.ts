@@ -26,7 +26,8 @@ const BOSSES: [RedrawnBoss, typeof drawCragmuffSkills, Kind[]][] = [
     drawCragmuffSkills,
     ["slam", "volley", "debris", "eruption", "share", "fissure", "twin-slam"],
   ],
-  ["tidewyrm", drawTidelotlSkills, ["dive", "slam", "geyser"]],
+  // (Its tail sweep is drawn live: boss-skills-swell.test.ts.)
+  ["tidewyrm", drawTidelotlSkills, ["dive", "geyser"]],
   [
     "gloomshade",
     drawInkpurrSkills,

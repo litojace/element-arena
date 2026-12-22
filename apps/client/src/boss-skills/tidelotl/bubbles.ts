@@ -122,6 +122,20 @@ export function bubblesNow(stage: Stage): Thing[] {
     })),
   ];
 }
+/** How far from Tidelotl a bubble has settled onto its own way (px). */
+const SETTLES = 190;
+/** Where a bubble is seen: at the mouth as it is blown, then where it hits. */
+function outOfMouth(stage: Stage, b: Thing) {
+  const { boss } = stage,
+    far = Math.hypot(b.x - boss.x, b.y - boss.y),
+    near = 1 - smooth(far / SETTLES);
+  if (near <= 0) return { x: b.x, up: 0 };
+  const mouth = mouthOf(stage);
+  return {
+    x: b.x + (mouth.x - boss.x) * near,
+    up: Math.max(0, boss.y - mouth.y) * near,
+  };
+}
 export function drawBubbles(stage: Stage, now: readonly Thing[]) {
   const raid = stage.state.raid!;
   for (const b of now)
@@ -136,7 +150,9 @@ export function drawBubbles(stage: Stage, now: readonly Thing[]) {
           b.radius * 1.3,
           b.radius * 0.5,
         );
-      float(stage, "bubble", b.x, b.y, 0, b.radius + 1, 1, seed);
+      // It leaves by the mouth, and sinks to where it hits on its way.
+      const { x, up } = outOfMouth(stage, b);
+      float(stage, "bubble", x, b.y, up, b.radius + 1, 1, seed);
     }
   for (const p of raid.prisons ?? []) {
     const age = stage.time - p.startedAt,

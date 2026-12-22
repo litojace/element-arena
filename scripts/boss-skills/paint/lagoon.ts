@@ -1,5 +1,5 @@
-// Tidelotl's other water: a geyser, the whirlpool's spiral, and the low ring
-// its tail sweeps round it.
+// Tidelotl's other water: a geyser, the whirlpool's arms, and the foam that
+// lies on the lagoon.
 import type { Sculpture } from "./sculptor";
 import { INK, WATER } from "./water";
 
@@ -56,8 +56,8 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
 };
 
 /**
- * The whirlpool from above, to be turned on the floor: ridges of water that
- * wind in, foam on their backs. No light from one side, since it turns.
+ * The whirlpool from above, to be turned on the floor: four arms of foam that
+ * wind into a dark, deep middle. No light from one side, since it turns.
  */
 export const whirl: Sculpture = {
   name: "whirl",
@@ -73,59 +73,25 @@ const float R=146.;
 float map(vec3 p){gId=1.;return max(p.z-.5,max(length(p.xy)-R,-p.z));}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  float r=length(p.xy)/R,a=atan(p.y,p.x);
- vec2 way=p.xy/max(1.,length(p.xy));
- // Many ridges, wound tighter toward the eye; every seam a whole turn.
- float bend=1.1*sin(a*2.+r*9.)+.6*sin(a*3.-r*14.);
- float wind=a*6.+34.*pow(r,.42)+bend,arm=fract(wind/TURN);
- float back=smoothstep(0.,.6,arm)*(1.-smoothstep(.86,1.,arm)),deep=1.-smoothstep(0.,.75,r);
- vec3 c=mix(mix(SEA,ABYSS,.25+.6*deep),ABYSS*.32,deep*deep*deep);
- c=mix(c,SHALLOW,back*.42*(1.-deep*.7));
- // Foam rides each ridge as a thread that tears; a fainter one beside it.
- float tear=noise(vec3(way*3.+way*r*7.,r*6.)),lace=bubbles(vec3(p.xy*1.7,2.));
- float line=smoothstep(.60,.70,arm)*(1.-smoothstep(.80,.88,arm)),faint=smoothstep(.26,.31,arm)*(1.-smoothstep(.34,.4,arm));
- float f=max(line*smoothstep(.28,.42,tear+.3*(lace-.5)),faint*smoothstep(.5,.6,tear)*.75);
- f*=smoothstep(.03,.12,r);
- c=mix(c,FOAM,f);
- float edge=1.-smoothstep(.55,.96,r+.12*sin(a*3.+1.)*sin(a*5.));
- return vec4(c,max(edge*mix(.55,.95,deep),f*edge));}`,
-};
-
-/**
- * A ring of water swept round by its tail: low enough to jump, highest where
- * the tail has just been, falling away behind it.
- */
-export const swash: Sculpture = {
-  name: "swash",
-  width: 300,
-  height: 330,
-  ax: 150,
-  ay: 180,
-  ink: INK,
-  inkWidth: 1,
-  frames: [0.1, 0.28, 0.48, 0.7, 0.9].map((t) => ({ t, seed: 4 })),
-  form: `${WATER}
-/** Where its crest runs: out to the edge of what hits. */
-float R(){return mix(70.,117.,1.-pow(1.-min(1.,uT/.5),2.));}
-/** Highest where the tail is; it goes once round. */
-float tail(float a){float behind=fract((uT*1.5*TURN+.6-a)/TURN);return exp(-behind*2.2)*smoothstep(0.,.1,behind)*1.15;}
-float map(vec3 p){
- float r=length(p.xy),a=atan(p.y,p.x);vec3 c=vec3(cos(a),sin(a),0.);
- float late=smoothstep(.55,1.,uT),tall=(10.+44.*tail(a))*(1.-.75*late)*(.8+.4*noise(vec3(c.xy*3.,uT*3.)));
- float u=r-R(),lean=clamp(p.z/tall,0.,1.);
- // A wall that leans out and curls over at its top.
- float d=abs(u-9.*lean*lean+4.)-mix(11.,3.,lean)-2.*sin(a*19.+uT*8.)*lean;
- d=smax(d*.75,p.z-tall,5.);
- d=smax(d,(noise(vec3(c.xy*7.,p.z*.06+uT*3.))-1.02+.7*late)*18.,5.);gId=1.;
- float w0=noise(vec3(c.xy*6.,uT*4.));
- float s=length(vec2(u-5.,(p.z-1.)*1.2))-(4.+7.*w0)*(1.-.4*late);
- s-=5.*bubbles(p*1.1)-2.;if(s*.7<d){d=s*.7;gId=2.;}
- float lip=length(vec2(u-6.,p.z-tall))-(1.5+3.5*w0*tail(a)*(1.-late));
- if(lip*.7<d){d=lip*.7;gId=2.;}
- return max(d,-p.z);}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- if(id>1.5)return vec4(foam(n,p),1.);
- float a=atan(p.y,p.x),streak=noise(vec3(cos(a)*11.,sin(a)*11.,p.z*.05-uT*4.))-.5;
- return vec4(mix(water(n,v,p.z/50.,streak*1.4),FOAM,smoothstep(.14,.22,streak)*.6),.95);}`,
+ // Four arms, wound tighter toward the eye.
+ float wind=a*4.+15.*pow(r,.5)+.35*sin(a*2.+r*7.),arm=fract(wind/TURN);
+ // It falls away in steps, each darker, to a black eye.
+ float deep=1.-smoothstep(.05,.95,r+.05*sin(wind));
+ float step1=steps(clamp(deep,0.,.999),6.);
+ vec3 c=mix(SEA,ABYSS*.75,smoothstep(0.,.45,step1));
+ c=mix(c,vec3(.01,.10,.19),smoothstep(.35,.85,step1));
+ // Between the arms the water shines on one side and is hollow on the other.
+ c=mix(c,SHALLOW,.34*smoothstep(.55,.72,arm)*(1.-deep));
+ c*=1.-.28*smoothstep(.45,.2,arm)*smoothstep(0.,.1,arm);
+ // An arm: thick foam with a clean leading edge, torn into lace behind it.
+ float lead=arm,wide=mix(.13,.34,smoothstep(.1,.8,r));
+ float lace=bubbles(vec3(p.xy*1.25,2.)),fine=bubbles(vec3(p.xy*2.6,5.));
+ float body=smoothstep(.0,.035,lead)*(1.-smoothstep(wide*.45,wide,lead+.10*(lace-.5)));
+ float torn=smoothstep(wide*.3,wide,lead)*(1.-smoothstep(wide,wide*2.3,lead))*(1.-smoothstep(.16,.36,min(lace,fine+.12)));
+ float f=max(body*mix(.8,1.,lace),torn*.8)*smoothstep(.05,.2,r);
+ c=mix(c,mix(SHALLOW,FOAM,.45+.55*max(body,lace)),f);
+ float edge=1.-smoothstep(.66,1.,r+.05*sin(a*4.+2.)+.10*(1.-f)*smoothstep(.5,.9,r));
+ return vec4(c,edge*max(mix(.45,.97,smoothstep(0.,.35,deep)),f));}`,
 };
 
 /** Foam lying flat on the water; it is turned every way, so no light on a side. */
@@ -133,29 +99,31 @@ const FLAT = `${WATER}
 float map(vec3 p){gId=1.;return p.z-.5;}`;
 
 /**
- * A wisp of foam drawn out by moving water: thick in its middle, fine at both
- * ends, torn along its inner side. It bows toward the top of its box.
+ * A length of foam drawn out by moving water: froth thick in its middle that
+ * comes apart into single bubbles at both ends, bowed toward the top of its box.
  */
 export const wisp: Sculpture = {
   name: "wisp",
   width: 132,
-  height: 34,
+  height: 40,
   ax: 66,
-  ay: 17,
+  ay: 20,
   ink: INK,
   inkWidth: 0,
   frames: [3, 8, 12].map((seed) => ({ t: 0, seed })),
   form: `${FLAT}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
- float u=p.x/60.,taper=pow(max(0.,1.-u*u),1.3),h=h11(2.);
- float y=p.y+5.*(1.-u*u)-2.2*(noise(vec3(p.x*.055,h*40.,1.))-.5);
- // The thread itself, and hairs that trail off its inner side.
- float wide=(4.4+6.*noise(vec3(p.x*.05+h*9.,3.,2.)))*taper;
- float body=1.-smoothstep(wide*.55,wide+.9,abs(y));
- float comb=noise(vec3(p.x*.09+y*.12,y*.55,h*30.)),trail=smoothstep(.5,.72,comb)*(1.-smoothstep(2.,3.+10.*taper,y))*step(0.,y)*taper;
- float lace=.62+.38*bubbles(vec3(p.xy*3.2,h*20.));
- float a=max(body*mix(.75,1.,lace),trail*.75)*smoothstep(0.,.12,taper);
- return vec4(mix(SHALLOW,FOAM,max(body,.55)),clamp(a,0.,1.));}`,
+ // Every bubble of it: heaped in the middle, few and small at its ends.
+ float d=1e3,own=1e3;vec2 near=vec2(0.);float size=1.;
+ for(int i=0;i<64;i++){float fi=float(i),u=(h11(fi+1.)+h11(fi+90.))-1.;
+  float thin=1.-u*u,r=mix(.7,4.6,pow(h11(fi+30.),2.2))*(.35+.65*thin);
+  vec2 c=vec2(u*57.,-9.*thin+4.5+(h11(fi+60.)-.5)*(3.+8.*thin));
+  float e=length(p.xy-c)-r;d=smin(d,e,2.4);
+  if(e<own){own=e;near=(p.xy-c)/r;size=r;}}
+ float a=1.-smoothstep(-.5,.7,d);
+ // The big ones are rims with the water in them.
+ float hole=size>2.6?1.-smoothstep(.45,.7,length(near)):0.;
+ return vec4(mix(SHALLOW,FOAM,smoothstep(.6,-1.2,d)*.75+.25),a*mix(1.,.42,hole));}`,
 };
 
 /**
