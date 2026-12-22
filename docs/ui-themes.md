@@ -275,7 +275,9 @@ game was yellow):
     (Understanding SC 1.4.3), so `poster-contrast.spec.ts` measures a word
     in eight opaque ink drop-shadows against the ink (gold on ink, 13:1).
     The 1 px edge of `--bare-word-edge` is not enough for this: keep cream
-    or gold words on a light scene to that 2 px outline. And the
+    or gold words on a light scene to that 2 px outline
+    (`--bare-word-halo`: the names of Prismell's Turn mirror and Look away
+    on her pale marble). And the
     title cover's server line is ink words with no chip (on the gold
     rays). On a dark scene the cream recipe holds: the Shop stage's Hold
     to compare is a bare icon and word.
