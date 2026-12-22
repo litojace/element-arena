@@ -89,6 +89,9 @@ const lines: Lines<typeof storyC4> = {
     "En casa, donde nunca había fallado nada, la fuente perdió un compás.",
   "story.ch4.evening.next": "Capítulo 5 · Energía de protagonista · Muy pronto",
 
+  // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
+  "story.encore.c4-t8":
+    "Aquí Snoozaku pega el doble de fuerte. Sin monedas, pura gloria.",
   "story.keeper.dreaming": "{title} · SOÑANDO",
   // The last step of its dream, for a screen reader: a shape no pad has.
   "story.keeper.mochi": "una bolita de mochi",

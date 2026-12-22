@@ -104,6 +104,9 @@ export const storyC4 = {
     "At home, where nothing had ever gone wrong, the fountain missed a beat.",
   "story.ch4.evening.next": "Chapter 5 · Main Character · Coming soon",
 
+  // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
+  "story.encore.c4-t8":
+    "Snoozaku hits twice as hard in here. No coins, just glory.",
   // Its Keeper: the boss bar in the phase, and the lines the server sends.
   "story.keeper.dreaming": "{title} · DREAMING",
   // The last step of its dream, for a screen reader: a shape no pad has.

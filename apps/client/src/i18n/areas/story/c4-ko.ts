@@ -86,6 +86,9 @@ const lines: Lines<typeof storyC4> = {
     "아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요.",
   "story.ch4.evening.next": "5장 · 주인공은 나야 나 · 곧 공개",
 
+  // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
+  "story.encore.c4-t8":
+    "여기 Snoozaku는 두 배로 아프게 때려요. 코인은 없고 영광뿐.",
   "story.keeper.dreaming": "{title} · 꿈꾸는 중",
   // The last step of its dream, for a screen reader: a shape no pad has.
   "story.keeper.mochi": "떡",

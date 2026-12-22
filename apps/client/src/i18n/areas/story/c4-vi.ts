@@ -86,6 +86,9 @@ const lines: Lines<typeof storyC4> = {
     "Ở nhà, nơi chưa từng có gì trục trặc, đài phun nước lỡ một nhịp.",
   "story.ch4.evening.next": "Chương 5 · Nhân Vật Chính · Sắp ra mắt",
 
+  // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
+  "story.encore.c4-t8":
+    "Snoozaku ở đây đánh đau gấp đôi. Không có xu, chỉ có danh.",
   "story.keeper.dreaming": "{title} · ĐANG MƠ",
   // The last step of its dream, for a screen reader: a shape no pad has.
   "story.keeper.mochi": "một cục mochi",

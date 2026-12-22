@@ -54,6 +54,12 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "プレイ",
   "storymap.locked.stage": "先に前のステージをクリアしてね",
   "storymap.goals": "スター3つ",
+  "storymap.encore": "アンコール",
+  "storymap.encore.play": "挑戦",
+  "storymap.encore.opens": "スター3つでアンコール解放",
+  "storymap.encore.won": "アンコール · クリア済み",
+  "storymap.encore.line":
+    "同じステージがずっと手ごわく。コインなし、名誉だけ。",
   "storymap.reward": "初回クリア",
   "storymap.reward.paid": "初回クリア · 受け取り済み",
 
