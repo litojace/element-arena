@@ -29,7 +29,7 @@ while IFS=: read -r n t b; do
  a+=(--part "$t, light court=$C/$n-$L-old,$C/$n-$L-new" --part "$t, dark court=$C/$n-$D-old,$C/$n-$D-new"); s+=(--slow "$t, slowly=$C/$n-$D-old,$C/$n-$D-new"); n3+=("$n:$t:$b")
 done <<< "$T"
 cd /home/user/element-arena
-python3 scripts/effect-sheets/clip.py $O/1-before-after.mp4 "${a[@]}" --zoom 1.25
+python3 scripts/effect-sheets/clip.py $O/1-before-after.mp4 "${a[@]}" --insert 2.4
 python3 scripts/effect-sheets/clip.py $O/2-slowly.mp4 "${s[@]}" --zoom 1.5
 echo "G$1 CLIPS" >> $C/done.txt
 until grep -q "^G$1 CHECKS" $C/done.txt; do sleep 5; done
