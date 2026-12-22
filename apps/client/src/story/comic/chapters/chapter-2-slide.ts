@@ -107,6 +107,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           {
             who: "flurry",
             line: "story.ch2.slide.again",
+            voice: "shout",
             left: 6,
             right: 62,
             top: 34,

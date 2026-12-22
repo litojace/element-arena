@@ -350,6 +350,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           {
             who: "tidefin",
             line: "story.ch2.wreck.letItWin",
+            from: 2,
             left: 5,
             right: 40,
             top: 4,

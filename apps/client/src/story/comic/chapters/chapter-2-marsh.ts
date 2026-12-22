@@ -257,6 +257,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
           {
             who: "tidefin",
             line: "story.ch2.marsh.gotOne",
+            from: 1,
             left: 4,
             right: 62,
             top: 8,
@@ -265,6 +266,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
           {
             who: "tidefin",
             line: "story.ch2.marsh.nowTwo",
+            from: 1,
             left: 4,
             right: 62,
             top: 22,

@@ -198,6 +198,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
           {
             who: "tidefin",
             line: "story.ch2.pearls.keepUp",
+            from: 5,
             left: 52,
             right: 4,
             top: 27,

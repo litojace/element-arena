@@ -191,6 +191,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           {
             who: "tidelotl",
             line: "story.ch2.practice.halt",
+            from: 1,
             left: 3,
             right: 62,
             top: 12,

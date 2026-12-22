@@ -93,6 +93,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           {
             who: "tidelotl",
             line: "story.ch2.idol.halt",
+            voice: "shout",
             left: 4,
             right: 14,
             top: 4,

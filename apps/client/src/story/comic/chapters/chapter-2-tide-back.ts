@@ -63,6 +63,7 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.whenOut",
+            voice: "whisper",
             left: 28,
             right: 28,
             top: 14,
@@ -71,6 +72,7 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.everybodyLeaves",
+            voice: "whisper",
             left: 28,
             right: 28,
             top: 28,

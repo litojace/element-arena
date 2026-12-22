@@ -93,6 +93,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
           {
             who: "glacelle",
             line: "story.ch2.bubbles.myFace",
+            from: 3,
             left: 4,
             right: 40,
             top: 4,
@@ -101,6 +102,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
           {
             who: "glacelle",
             line: "story.ch2.bubbles.learned",
+            from: 3,
             left: 4,
             right: 30,
             top: 20,
@@ -147,6 +149,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
           {
             who: "tidefin",
             line: "story.ch2.bubbles.watch",
+            from: 2,
             left: 6,
             right: 34,
             top: 10,
@@ -217,6 +220,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
           {
             who: "tidefin",
             line: "story.ch2.bubbles.littleHelp",
+            from: 4,
             left: 34,
             right: 24,
             top: 4,
