@@ -40,6 +40,20 @@ const COIL_AT_ITS_FEET: ComicProp = {
   front: true,
 };
 
+/**
+ * Let go of, it hangs from the lantern's hem to its coil on the stones; its
+ * top is behind the lantern, its end behind the coil.
+ */
+const STRING_LET_GO: ComicProp[] = [
+  { picture: "festival-string", spot: { x: 62, bottom: 11, height: 32 } },
+  { picture: "festival-coil", spot: { x: 62.5, bottom: 7, height: 10 } },
+];
+/** The same, close: from the hem and out of the picture. */
+const STRING_BELOW: ComicProp = {
+  picture: "festival-string",
+  spot: { x: 50, bottom: -14, height: 48 },
+};
+
 export const CHAPTER_6_LANDING: Comic = {
   id: "ch6.landing",
   place: { after: "c6-t8" },
@@ -672,6 +686,7 @@ export const CHAPTER_6_LANDING: Comic = {
             to: { x: 0, y: 1, zoom: 1.05 },
             ms: 5200,
           },
+          props: STRING_LET_GO,
           actors: [
             {
               who: "lumiwick",
@@ -733,6 +748,7 @@ export const CHAPTER_6_LANDING: Comic = {
             to: { x: 0, y: 13, zoom: 1.46 },
             ms: 4800,
           },
+          props: [STRING_BELOW],
           actors: [
             {
               who: "lumiwick",
@@ -784,6 +800,7 @@ export const CHAPTER_6_LANDING: Comic = {
             to: { x: 0, y: 9, zoom: 1.66 },
             ms: 4200,
           },
+          props: [STRING_BELOW],
           actors: [
             {
               who: "lumiwick",
