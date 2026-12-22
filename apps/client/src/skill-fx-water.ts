@@ -12,11 +12,10 @@ import {
 } from "./fx-kits";
 import { whiteout, whiteoutWindup } from "./ultimate-fx/whiteout";
 /**
- * Tidefin's kit: solid water with foam and glints, droplets that splash and
- * fall, ripples and wet floor. Sizes come from the shared abilities.
+ * Glacelle's kit, and what a hit of water throws off: droplets that splash
+ * and fall. Sizes come from the shared abilities.
  */
 const FOAM = 0xf2fdff;
-const DEEP = 0x1d5f8a;
 
 function splash(
   fx: Fx,
@@ -55,170 +54,7 @@ function splash(
     drag: 2,
   });
 }
-/** A solid water body: dark rim, base colour, light inner, white glint. */
-function blob(
-  fx: Fx,
-  x: number,
-  y: number,
-  r: number,
-  color: number,
-  stretch = 1,
-  angle = 0,
-) {
-  const dx = Math.cos(angle),
-    dy = Math.sin(angle);
-  for (let i = 0; i < 4; i++) {
-    const t = i / 3,
-      px = x - dx * r * stretch * t,
-      py = y - dy * r * stretch * t,
-      rr = r * (1 - t * 0.55);
-    fx.solid.fillStyle(DEEP, 0.5).fillCircle(px, py, rr * 1.08);
-    fx.solid.fillStyle(color, 0.95).fillCircle(px, py, rr);
-  }
-  fx.solid
-    .fillStyle(FOAM, 0.55)
-    .fillCircle(x - r * 0.15, y - r * 0.2, r * 0.55);
-  fx.solid
-    .fillStyle(0xffffff, 1)
-    .fillCircle(x - r * 0.3, y - r * 0.35, r * 0.25);
-}
-
-// ───────────── Tide Needle ─────────────
-function tideNeedle(g: G, pr: Projectile, now: number) {
-  const fx = fxFor(g.scene),
-    r = pr.ability.radius,
-    c = pr.color,
-    a = Math.atan2(pr.vy, pr.vx),
-    x = pr.x,
-    y = pr.y;
-  fx.solid.fillStyle(0x000000, 0.15).fillEllipse(x, y + 18, r * 3, r);
-  fx.floor
-    .lineStyle(2, FOAM, 0.4)
-    .lineBetween(x - Math.cos(a) * 70, y + 18 - Math.sin(a) * 70, x, y + 18);
-  blob(fx, x, y, r, c, 3.2, a);
-  fx.glow(x, y, r * 2.4, c, 0.25);
-  fx.trail(`tn${pr.id}`, 0.03, () =>
-    fx.burst({
-      x: x - Math.cos(a) * r * 2,
-      y,
-      z: 0,
-      count: 2,
-      kind: "drop",
-      color: [c, FOAM],
-      angle: a + Math.PI,
-      spread: 0.5,
-      speed: [40, 120],
-      up: [20, 90],
-      life: [0.25, 0.45],
-      size: [1, 1.8],
-      grav: 1000,
-    }),
-  );
-  void now;
-}
-function needleImpact(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  splash(fx, x, y + 14, color, 10, 0.8);
-  fx.decal({ kind: "wet", x, y: y + 14, r: 26, color, life: 3 });
-  shot(360, (k) => fx.shockwave(x, y + 14, 34 * ease(k), k, FOAM, 5));
-}
-
-// ───────────── Tide Double ─────────────
-function mirrorMist(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 18,
-    kind: "smoke",
-    color: [FOAM, 0xdcf6ff],
-    speed: [60, 160],
-    up: [10, 60],
-    life: [0.7, 1.2],
-    size: [10, 18],
-    drag: 2.4,
-  });
-  fx.burst({
-    x,
-    y,
-    z: 16,
-    count: 14,
-    kind: "mote",
-    color: [color, FOAM],
-    speed: [40, 140],
-    up: [20, 90],
-    life: [0.5, 1],
-    size: [1, 1.8],
-    drag: 2,
-  });
-  splash(fx, x, y, color, 8, 0.7);
-  shot(520, (k) => {
-    fx.glow(x, y - 14, 70 * (0.6 + k * 0.6), color, 0.45 * (1 - k));
-    fx.shockwave(x, y, 70 * ease(k), k, FOAM, 6);
-    // Shimmer lines, like light refracting through spray.
-    for (let i = 0; i < 6; i++) {
-      const a = (i * TAU) / 6 + k * 1.5,
-        d = 24 + k * 46;
-      fx.g
-        .lineStyle(2, FOAM, 0.6 * (1 - k))
-        .lineBetween(
-          x + Math.cos(a) * d,
-          y - 14 + Math.sin(a) * d * 0.6 - 8,
-          x + Math.cos(a) * d,
-          y - 14 + Math.sin(a) * d * 0.6 + 8,
-        );
-    }
-  });
-}
-
-// ───────────── Casts and hits ─────────────
-function waterCast(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    mx = x + Math.cos(angle) * 24,
-    my = y + Math.sin(angle) * 24;
-  fx.burst({
-    x: mx,
-    y: my,
-    z: 14,
-    count: a.kind === "barrage" ? 8 : 4,
-    kind: "drop",
-    color: [color, FOAM],
-    angle,
-    spread: 0.6,
-    speed: [80, 220],
-    up: [30, 120],
-    life: [0.25, 0.45],
-    size: [1.2, 2],
-    grav: 1000,
-  });
-  shot(160, (k) =>
-    fx.glow(mx, my - 14, 26 * (1 - k * 0.4), color, 0.5 * (1 - k)),
-  );
-}
+// ───────────── Water hits ─────────────
 function waterHit(
   scene: Phaser.Scene,
   x: number,
@@ -672,107 +508,8 @@ function frostCast(
   );
 }
 
-/**
- * Gill Siphon: the stream of water from Tidefin's gills to the enemy it is
- * locked onto, drawn each frame while the server holds the tether. Droplets
- * flow back along it to Tidefin (the drain).
- */
-export function drawSiphon(
-  scene: Phaser.Scene,
-  x: number,
-  y: number,
-  tx: number,
-  ty: number,
-  now: number,
-  color: number,
-) {
-  const fx = fxFor(scene),
-    sx = x,
-    sy = y - 16,
-    ex = tx,
-    ey = ty - 18,
-    len = Math.hypot(ex - sx, ey - sy) || 1,
-    nx = -(ey - sy) / len,
-    ny = (ex - sx) / len,
-    // A real stream sags a little under its own weight.
-    sag = Math.min(40, len * 0.08);
-  const at = (t: number, phase: number, amp: number) => {
-    const w =
-      Math.sin(t * Math.PI * 3 - now / 70 + phase) *
-      amp *
-      Math.sin(t * Math.PI);
-    return {
-      x: sx + (ex - sx) * t + nx * w,
-      y: sy + (ey - sy) * t + ny * w + Math.sin(t * Math.PI) * sag,
-    };
-  };
-  const N = 18;
-  // Two strands braiding round each other, thicker where the water is torn
-  // out of the target, thinning toward Tidefin's gills.
-  for (const [phase, amp, c, a] of [
-    [0, 7, color, 0.9],
-    [Math.PI, 4, FOAM, 0.6],
-  ] as const) {
-    for (let i = 0; i < N; i++) {
-      const p1 = at(i / N, phase, amp),
-        p2 = at((i + 1) / N, phase, amp),
-        w = 3 + (i / N) * 6;
-      // Normal blending, so the water reads blue on any floor.
-      fx.solid.lineStyle(w + 4, DEEP, 0.45).lineBetween(p1.x, p1.y, p2.x, p2.y);
-      fx.solid.lineStyle(w, c, a).lineBetween(p1.x, p1.y, p2.x, p2.y);
-    }
-  }
-  // Glints riding the current home, faster near Tidefin.
-  for (let i = 0; i < 7; i++) {
-    const k = (now / 420 + i / 7) % 1,
-      t = 1 - k * k,
-      q = at(t, i, 5);
-    fx.glow(q.x, q.y, 5 + 4 * t, FOAM, 0.9);
-  }
-  // Drops break off the stream and fall to the floor.
-  fx.trail(`siphon-drip-${Math.round(sx)}-${Math.round(ex)}`, 0.07, () => {
-    const q = at(0.2 + Math.random() * 0.7, 0, 5);
-    fx.burst({
-      x: q.x,
-      y: q.y + 16,
-      z: 16,
-      count: 1,
-      kind: "drop",
-      color: [color, FOAM],
-      speed: [5, 30],
-      up: [0, 40],
-      life: [0.35, 0.55],
-      size: [1.4, 2.4],
-      grav: 1200,
-      bounce: 0.1,
-    });
-  });
-  // The target sprays: water torn out of it, and a fine mist.
-  fx.trail(`siphon-spray-${Math.round(ex)}-${Math.round(ey)}`, 0.09, () => {
-    fx.burst({
-      x: ex,
-      y: ey + 18,
-      z: 18,
-      count: 3,
-      kind: "drop",
-      color: [color, FOAM, FOAM],
-      angle: Math.atan2(sy - ey, sx - ex),
-      spread: 0.9,
-      speed: [60, 160],
-      up: [80, 220],
-      life: [0.35, 0.6],
-      size: [1.4, 2.6],
-      grav: 1100,
-      bounce: 0.12,
-    });
-    fx.soft(ex, ey, 22, FOAM, 0.18);
-  });
-  fx.glow(ex, ey, 26, color, 0.45);
-  fx.glow(sx, sy, 14, FOAM, 0.5);
-}
 export const waterKit: FxKit = {
   projectile: {
-    "tide-needle": tideNeedle,
     "rime-shard": rimeShard,
   },
   zone: { "frost-bloom": frostBloom, whiteout },
@@ -782,31 +519,10 @@ export const waterKit: FxKit = {
   },
   channel: { "frost-breath": frostBreath },
   cast: {
-    "tide-needle": waterCast,
-    "gill-siphon": waterCast,
     "rime-shard": frostCast,
     "black-ice": frostCast,
-    "tide-double": (scene, a, x, y, angle, color, shot) => {
-      mirrorMist(scene, a, x, y, angle, color, shot);
-      // Axolotls regrow: a little green rise as Tidefin slips away.
-      if (a.heal)
-        fxFor(scene).burst({
-          x,
-          y: y - 18,
-          z: 10,
-          count: 6,
-          kind: "mote",
-          color: [0x7dffb0, FOAM],
-          speed: [10, 40],
-          up: [60, 110],
-          life: [0.6, 1],
-          size: [1.5, 2.4],
-          drag: 2,
-        });
-    },
   },
   impact: {
-    "tide-needle": needleImpact,
     "rime-shard": frostImpact,
   },
   hit: { water: waterHit },

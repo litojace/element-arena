@@ -6,9 +6,10 @@
  * physics (fx-physics.ts) leave it be. docs/signature-effects.md, "A move of
  * its own".
  */
-import type { CharacterId } from "@arena/shared";
+import type { Ability, CharacterId } from "@arena/shared";
+import type Phaser from "phaser";
 import { mergeKits, type FxKit } from "../fx-kits";
-import type { ChampionFx, HitFx, MoveFx } from "./move";
+import type { ChampionFx, HitFx, Lasting, LastingFx, MoveFx } from "./move";
 import { astrabunFx } from "./astrabun";
 import { auralynxFx } from "./auralynx";
 import { cindrakeFx } from "./cindrake";
@@ -60,7 +61,24 @@ export const moveHits: Readonly<Record<string, HitFx>> = Object.fromEntries(
   MOVES.flatMap(([id, { hit }]) => (hit ? [[id, hit]] : [])),
 );
 
-const kitOf = (id: string, { hit: _hit, ...moments }: MoveFx): FxKit =>
+const lastings: Readonly<Record<string, LastingFx>> = Object.fromEntries(
+  MOVES.flatMap(([id, { lasting }]) => (lasting ? [[id, lasting]] : [])),
+);
+/** Draws a move that lasts on its caster. False: it has no drawing of its own. */
+export function drawLasting(
+  scene: Phaser.Scene,
+  move: Ability | undefined,
+  on: Lasting,
+): boolean {
+  const draw = move && lastings[move.id];
+  draw?.(scene, on);
+  return !!draw;
+}
+
+const kitOf = (
+  id: string,
+  { hit: _hit, lasting: _lasting, ...moments }: MoveFx,
+): FxKit =>
   Object.fromEntries(
     Object.entries(moments).map(([moment, draw]) => [moment, { [id]: draw }]),
   );

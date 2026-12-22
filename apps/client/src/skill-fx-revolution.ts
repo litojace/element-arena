@@ -9,77 +9,13 @@ import { RIPTIDE_WAVE } from "./ultimate-fx/riptide-wave";
 import { THUNDERSTORM } from "./ultimate-fx/thunderstorm";
 import { WRAITH_HUNT } from "./ultimate-fx/wraith-hunt";
 /**
- * The skill revolution's moves (docs/skill-revolution.md): River Dash
- * (Tidefin), Ball Lightning's zaps (Voltkit) and wave B's below. The
+ * The skill revolution's moves (docs/skill-revolution.md): Ball
+ * Lightning's zaps (Voltkit) and wave B's below. The
  * ultimates among them are in ultimate-fx/. Every size comes from the ability
  * or the zone the server sent, so what players see is what can hit them.
  */
 const WHITE = 0xffffff;
-const FOAM = 0xe9fbff;
 const SQ = 0.82;
-
-// ───────────── Tidefin · River Dash ─────────────
-/** A jet of water under Tidefin for the length of the dash. */
-const riverDash: NonNullable<FxKit["cast"]>[string] = (
-  scene,
-  a,
-  x,
-  y,
-  angle,
-  color,
-  shot,
-  at,
-) => {
-  const fx = fxFor(scene),
-    seconds = a.range / Math.max(1, a.speed);
-  fx.burst({
-    x,
-    y: y + 10,
-    z: 6,
-    count: 14,
-    kind: "drop",
-    color: [color, FOAM],
-    angle: angle + Math.PI,
-    spread: 0.7,
-    speed: [80, 260],
-    up: [60, 180],
-    life: [0.35, 0.6],
-    size: [1.4, 2.6],
-    grav: 1100,
-  });
-  shot(seconds * 1000 + 120, (k) => {
-    const p = at?.() ?? {
-      x: x + Math.cos(angle) * a.range * Math.min(1, k),
-      y: y + Math.sin(angle) * a.range * Math.min(1, k),
-    };
-    const fade = 1 - k * 0.6;
-    // The jet: a bright streak from where it left to where Tidefin is now.
-    fx.floorSolid
-      .lineStyle(26 * fade, color, 0.35 * fade)
-      .lineBetween(x, y + 12, p.x, p.y + 12);
-    fx.floor
-      .lineStyle(10 * fade, FOAM, 0.55 * fade)
-      .lineBetween(x, y + 12, p.x, p.y + 12);
-    fx.glow(p.x, p.y + 6, 34, color, 0.45 * fade, true);
-    fx.trail(`rd${Math.round(x)}${Math.round(y)}`, 0.03, () =>
-      fx.burst({
-        x: p.x,
-        y: p.y + 12,
-        z: 6,
-        count: 3,
-        kind: "drop",
-        color: [FOAM, color],
-        angle: angle + Math.PI,
-        spread: 0.9,
-        speed: [40, 140],
-        up: [60, 160],
-        life: [0.3, 0.5],
-        size: [1.2, 2.2],
-        grav: 1100,
-      }),
-    );
-  });
-};
 
 // ───────────── Wave B ─────────────
 const MOCHI = 0xfff7ef;
@@ -235,7 +171,6 @@ export const revolutionKit: FxKit = {
     "black-ice": iceWindup,
   },
   cast: {
-    "river-dash": riverDash,
     "riptide-wave": RIPTIDE_WAVE.cast,
     thunderstorm: THUNDERSTORM.cast,
     "wraith-hunt": WRAITH_HUNT.cast,

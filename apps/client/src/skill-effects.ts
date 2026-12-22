@@ -222,21 +222,6 @@ export function drawProjectile(
       g.fillStyle(WHITE).fillCircle(pr.x, pr.y, r * 0.55);
       return;
     }
-    case "tide-needle": {
-      const len = 30;
-      const bx = pr.x - Math.cos(angle) * len,
-        by = pr.y - Math.sin(angle) * len;
-      g.lineStyle(r * 1.8, c, 0.2).lineBetween(bx, by, pr.x, pr.y);
-      g.lineStyle(3, c, 1).lineBetween(bx, by, pr.x, pr.y);
-      g.lineStyle(1.2, WHITE, 0.9).lineBetween(bx, by, pr.x, pr.y);
-      for (let i = 1; i <= 3; i++)
-        g.fillStyle(c, 0.6 - i * 0.15).fillCircle(
-          bx - Math.cos(angle) * i * 8 + (hash(seed + i) - 0.5) * 6,
-          by - Math.sin(angle) * i * 8 + (hash(seed - i) - 0.5) * 6,
-          2.5 - i * 0.5,
-        );
-      return;
-    }
     case "glint":
     case "wing-dust": {
       const points = 5;

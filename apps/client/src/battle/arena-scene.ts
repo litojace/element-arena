@@ -175,7 +175,7 @@ import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
-import { skillInSlot } from "./owned-moves";
+import { skillInSlot, skillOfKind } from "./owned-moves";
 import { teamColor } from "./team-colors";
 import { CalloutBoard } from "./ult-callout-board";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
@@ -3309,8 +3309,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           live,
         );
       }
-      // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
-      // Sunlink: the ribbon to the ally it heals (held.ts).
+      // What a move draws for as long as it lasts on its caster (skill-fx/).
+      const lasts = (
+        move: Ability | undefined,
+        other?: { x: number; y: number },
+      ) =>
+        kit.drawLasting(this, move, {
+          id: p.id,
+          x,
+          y: y - jump,
+          other,
+          color: skillColorOf(serverPlayer) ?? CHARACTERS[p.character].color,
+          at: kit.fxFor(this).follow(p.id),
+        });
+      if (serverPlayer.clone)
+        lasts(skillOfKind(serverPlayer, "clone"), serverPlayer.clone);
+      // Live Wire: the wire; Sunlink: the ribbon to the ally it heals
+      // (held.ts); any other tether draws itself.
       const linked =
         serverPlayer.tether &&
         CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
@@ -3342,16 +3357,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           );
       } else if (serverPlayer.tether) {
         const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawSiphon(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
+        if (to) lasts(skillInSlot(serverPlayer, serverPlayer.tether.skill), to);
       }
       // Mind Maze: little question marks circling its head while confused.
       if (

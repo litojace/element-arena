@@ -53,11 +53,15 @@ export {
 export { installGraphicsRenderer } from "./graphics-render";
 export { plateFx } from "./skill-fx-nature";
 export { drawLeafStorm } from "./ultimate-fx/leaf-storm";
-export { drawSiphon } from "./skill-fx-water";
 export { krakenHold } from "./ultimate-fx/kraken-grasp";
 export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
-export { MOUNTAIN_RING, drawMountain, giantLasts } from "./ultimate-fx/mountain-wake";
+export {
+  MOUNTAIN_RING,
+  drawMountain,
+  giantLasts,
+} from "./ultimate-fx/mountain-wake";
 export { drawLetGo } from "./ultimate-fx/held";
+export { drawLasting } from "./skill-fx";
 export { holdSunlink } from "./ultimate-fx/sunlink";
 export { drawPreview, previewShape } from "./skill-preview";
 export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";

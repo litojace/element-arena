@@ -61,6 +61,11 @@ its ability id, and nothing else has to know:
 - it starts where the champion's art is: `at?.part?.("tail", 168, 84)` is that
   point of the front art, posed as it is drawn now (`Follow` in `fx-kits.ts`).
   A shot or a zone asks `fx.follow(pr.owner)`;
+- a move the server keeps on its caster (a tether, a double, a guard) draws
+  itself in `lasting`, called every frame it lasts. The server says nothing at
+  its end, so the drawing holds itself with `hold()`
+  (`ultimate-fx/held.ts`) and lets go gently: the hose parts, the double falls
+  back to water (`skill-fx/tidefin/`);
 - a skill stays below its champion's ultimate: smaller, shorter, quieter, made
   of the same shapes and materials. A basic fires several times a second, so it
   is small, crisp and cheap.

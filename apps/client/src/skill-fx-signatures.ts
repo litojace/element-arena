@@ -162,7 +162,6 @@ const shed =
     );
   };
 const LAVA = [0xff6a2a, 0xffb347, 0xffd76a];
-const WATER = [0x6fd3ff, 0xf2fdff, 0x3fa9e0];
 const ICE = [0xdff8ff, 0xb8ecff, 0x8fd8ff];
 const SPARK = [WHITE, 0xfff6c2, 0x9fe8ff];
 const CHESTNUT = [0x7a4a24, 0x4a2c14, 0xc98b4a];
@@ -344,21 +343,6 @@ const heatCracks: ZoneFn = (g, z, progress) => {
 };
 
 // ───────────── Water and ice ─────────────
-const needleTrail = shed(0.05, (fx, x, y, back) =>
-  splash(fx, x, y, 1, WATER, 0.35, { angle: back, spread: 0.5, z: 14 }),
-);
-const needleHit: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  splash(fx, x, y, 8, WATER, 0.8);
-  fx.decal({ kind: "wet", x, y, r: 16, color: 0x3fa9e0, life: 2 });
-};
-const tideDouble: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Tidefin slips away in a burst of spray, leaving a puddle where it stood.
-  splash(fx, x, y, 14, WATER, 0.9, { z: 20 });
-  smoke(fx, x, y, 5, [0xe6f8ff, 0xcfeeff], [12, 18]);
-  fx.decal({ kind: "wet", x, y, r: 30, color: 0x3fa9e0, life: 3 });
-};
 const iceTrail = shed(0.06, (fx, x, y) =>
   fx.burst({
     x,
@@ -1359,8 +1343,6 @@ const SIGNATURES: Record<string, Sig> = {
   "magma-leap": { impact: magmaSplat },
   "heat-cracks": { zone: heatCracks },
   // Water and ice
-  "tide-needle": { projectile: needleTrail, impact: needleHit },
-  "tide-double": { cast: tideDouble },
   "rime-shard": { projectile: iceTrail, impact: shatter },
   "frost-bloom": { zone: frostBloomBurst },
   "frost-breath": { channel: frostBreath },
