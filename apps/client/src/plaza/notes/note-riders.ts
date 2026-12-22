@@ -16,7 +16,7 @@ import {
   rimClear,
 } from "./note-places";
 import { jetRise, LEAP_S, type Spout, waver } from "./note-jets";
-import { drawMark, type NoteLook } from "./notes-art";
+import { drawMark, type NoteLook, type NoteMark } from "./notes-art";
 
 type G = CanvasRenderingContext2D;
 
@@ -49,23 +49,34 @@ export function riderAt(F: Basin, p: Spout, time: number) {
 }
 
 /** Every riding note, from left to right: no note's flag covers the next
- * one's. Drawn after all the water and the notes on the rim. */
+ * one's. Drawn after all the water and the notes on the rim; returns them as
+ * they were drawn. */
 export function drawRiders(
   g: G,
   F: Basin,
   spouts: readonly Spout[],
   time: number,
   o: NoteLook,
-) {
-  for (const p of spouts) {
-    if (o.reduced) {
-      const seen = Math.max(
-        ...p.leaps.map(({ age }) => fadeInOut(age / LEAP_S, 0.2, 0.4)),
-      );
-      drawMark(g, p.id, p.x, p.y - rimClear(F, p.id) - NOTE_FOOT, seen);
-      continue;
-    }
-    const { x, foot, size, seen } = riderAt(F, p, time);
-    if (seen > 0) drawMark(g, p.id, x, foot - NOTE_FOOT * size, seen, size);
-  }
+): NoteMark[] {
+  const marks = spouts.map((p) =>
+    o.reduced ? stillRider(F, p) : ridingMark(F, p, time),
+  );
+  for (const mark of marks) drawMark(g, mark);
+  return marks;
+}
+function ridingMark(F: Basin, p: Spout, time: number): NoteMark {
+  const { x, foot, size, seen } = riderAt(F, p, time);
+  return { id: p.id, x, y: foot - NOTE_FOOT * size, alpha: seen, size };
+}
+function stillRider(F: Basin, p: Spout): NoteMark {
+  const seen = Math.max(
+    ...p.leaps.map(({ age }) => fadeInOut(age / LEAP_S, 0.2, 0.4)),
+  );
+  return {
+    id: p.id,
+    x: p.x,
+    y: p.y - rimClear(F, p.id) - NOTE_FOOT,
+    alpha: seen,
+    size: 1,
+  };
 }

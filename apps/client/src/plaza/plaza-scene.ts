@@ -64,6 +64,7 @@ import {
 import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
 import { drawFountainLive } from "./plaza-fountain-water";
 import { createFountainNotes } from "./notes/fountain-notes";
+import { flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { flowerArch, signWords } from "./plaza-props-art";
@@ -4899,7 +4900,7 @@ export function openPlaza(options: PlazaScreenOptions) {
             ? Math.min(90, b.z + 200 * dt)
             : Math.max(0, b.z - 160 * dt);
         if (b.fly <= 0) {
-          b.z = 0;
+          b.fly = b.z = 0;
           b.st = "idle";
           b.wait = 1;
         }
@@ -5603,19 +5604,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           8,
           26,
           () => {
-            if (b.z > 2) {
-              GFX.shadow(g, b.x, b.y, 10, 3, 0.2);
-              GFX.bird(
-                g,
-                b.kind,
-                "fly",
-                time + b.x,
-                b.x,
-                b.y - b.z,
-                1.05,
-                b.face,
-              );
-            } else
+            if (b.z > 2) notes.drawBird(g, flyingPigeon(b, time));
+            else
               GFX.bird(
                 g,
                 b.kind,
@@ -5878,7 +5868,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (body && wearsHalo(b) && sorted.indexOf(d) < sorted.indexOf(body))
         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
     }
-    for (const i of sorted) i.draw();
+    for (const i of sorted) {
+      notes.before(i);
+      i.draw();
+    }
     if (!photo) fishing.drawRod(g, P);
     BUTTER.forEach((b) => GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3));
     if (!low) drawDragonflies(g, time);
@@ -5890,10 +5883,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
     });
     if (flock)
-      flock.birds.forEach((b) => {
-        GFX.shadow(g, b.x, b.y + 160, 8, 2.5, 0.15);
-        GFX.bird(g, "sparrow", "fly", time + b.o, b.x, b.y, 0.9, 1);
-      });
+      for (const b of flock.birds) notes.drawBird(g, flockSparrow(b, time));
     notes.drawOver(g);
     for (const f of FX) {
       const k = f.t / f.life;
@@ -6865,10 +6855,11 @@ export function openPlaza(options: PlazaScreenOptions) {
         y1: cam.y + NH / 2 / Z,
         z: Z,
       }),
-      /** The square's animals on the ground now (tests). */
+      /** The square's corgi, and its birds, which a test may send off. */
       animals: () => ({
         pet: { x: PET.x, y: PET.y },
-        pigeons: PIGEONS.map((b) => ({ x: b.x, y: b.y, fly: b.fly > 0 })),
+        pigeons: PIGEONS,
+        flock: flock?.birds ?? [],
       }),
       /** Tests: put the corgi somewhere, walking toward a point. */
       sendPet(x: number, y: number, tx: number, ty: number) {

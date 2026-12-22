@@ -6,12 +6,20 @@
  * 1. the water: every jet with its light, foam and drops, and the splash;
  * 2. the notes round the rim;
  * 3. the notes the jets carry.
+ *
+ * Returns the ringing notes it drew: a bird that flies over the fountain
+ * passes behind them (birds-behind.ts).
  */
 import type { KeeperNoteId } from "../../../../../packages/shared/src/keeper-notes";
 import { drawJets, drawSplash, spoutsOf, type Jet } from "./note-jets";
 import type { Basin } from "./note-places";
 import { drawRiders } from "./note-riders";
-import { drawRinging, type NoteLook, type Ringing } from "./notes-art";
+import {
+  drawRinging,
+  type NoteLook,
+  type NoteMark,
+  type Ringing,
+} from "./notes-art";
 
 /** What there is to draw now. */
 export interface FountainNow {
@@ -29,10 +37,12 @@ export function drawFountainNotes(
   { ringing, marks, jets, splash }: FountainNow,
   now: number,
   look: NoteLook,
-) {
+): NoteMark[] {
   const spouts = spoutsOf(F, jets);
   drawJets(g, spouts, now, look);
   if (splash !== undefined) drawSplash(g, F, splash, look);
-  drawRinging(g, F, ringing, marks, now, look);
-  drawRiders(g, F, spouts, now, look);
+  return [
+    ...drawRinging(g, F, ringing, marks, now, look),
+    ...drawRiders(g, F, spouts, now, look),
+  ];
 }

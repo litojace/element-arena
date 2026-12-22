@@ -1,0 +1,198 @@
+import { expect, test, type Page } from "@playwright/test";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { notePlace, RIM } from "../../apps/client/src/plaza/notes/note-places";
+import { NOTE_IDS } from "../../packages/shared/src/keeper-notes";
+import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
+import { openPlaza } from "./helpers";
+import { canvasesInMemory } from "./memory-canvases";
+
+// The owner, 22 Dec 2026: the notes ringing at the Plaza's fountain stand
+// over the birds that fly there too (plaza/notes/birds-behind.ts). First the
+// drawing, to the pixel; then the Plaza itself, a pigeon and the flock.
+const CLIENT = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../apps/client/src",
+);
+
+test("a bird on the wing passes behind the ringing notes, whole elsewhere", async ({
+  page,
+}) => {
+  await canvasesInMemory(page);
+  const errors = await openPlaza(page);
+  const seen = await page.evaluate(
+    async ({ dir, ids }) => {
+      const from = (file: string) =>
+        import(/* @vite-ignore */ `/@fs${dir}/${file}.ts`);
+      const { drawFountainNotes } = await from("plaza/notes/fountain-picture"),
+        { drawFlyingBird } = await from("plaza/notes/birds-behind"),
+        { drawMark } = await from("plaza/notes/notes-art"),
+        { flyingPigeon } = await from("plaza/plaza-birds");
+      const F = { x: 200, y: 210, rx: 126, ry: 80, wall: 24 },
+        look = { low: false, reduced: false },
+        now = 50;
+      const picture = (draw: (g: CanvasRenderingContext2D) => void) => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 800;
+        const g = c.getContext("2d")!;
+        // The camera's own transform: a zoom and a part of a pixel.
+        g.setTransform(1.87, 0, 0, 1.87, 3.4, 7.7);
+        const out = draw(g);
+        return { out, px: g.getImageData(0, 0, 800, 800).data };
+      };
+      const draws = (g: CanvasRenderingContext2D) =>
+        drawFountainNotes(
+          g,
+          F,
+          {
+            ringing: new Map(ids.map((id) => [id, { from: 0, until: 99 }])),
+            marks: 1,
+            jets: ids.map((note) => ({ note, age: 0.7, height: 94 })),
+          },
+          now,
+          look,
+        );
+      const alone = picture(draws),
+        marks = alone.out as unknown as { x: number; y: number }[],
+        notes = picture((g) => marks.forEach((m) => drawMark(g, m))).px;
+      // (A layer laid on the canvas rounds a soft edge by a few levels.)
+      const differs = (a: Uint8ClampedArray, b: Uint8ClampedArray, i: number) =>
+        [0, 1, 2].some((k) => Math.abs(a[i + k]! - b[i + k]!) > 6);
+      const out = { noteCovered: 0, birdCut: 0, birdSeen: 0, over: 0 };
+      // Over every note, its head and its name; its shadow under it too.
+      for (const m of marks)
+        for (const [dx, dy] of [
+          [0, 0],
+          [-14, 18],
+          [11, -26],
+        ] as const) {
+          const bird = flyingPigeon(
+              { kind: "pigeon", x: m.x + dx, y: m.y + dy + 30, z: 30, face: 1 },
+              now,
+            ),
+            behind = picture((g) => {
+              draws(g);
+              drawFlyingBird(g, marks, bird);
+            }).px,
+            before = picture((g) => {
+              draws(g);
+              drawFlyingBird(g, [], bird);
+            }).px;
+          for (let i = 0; i < notes.length; i += 4) {
+            const flew = differs(before, alone.px, i);
+            if (notes[i + 3] === 255) {
+              if (flew) out.over++;
+              if (differs(behind, alone.px, i)) out.noteCovered++;
+            } else if (!notes[i + 3] && flew) {
+              out.birdSeen++;
+              if (differs(behind, before, i)) out.birdCut++;
+            }
+          }
+        }
+      return out;
+    },
+    { dir: CLIENT, ids: [...NOTE_IDS] },
+  );
+  expect(seen.noteCovered, "a note's pixels under a bird").toBe(0);
+  expect(seen.birdCut, "a bird's pixels lost where no note is").toBe(0);
+  // Birds did cross the notes, and were seen round them.
+  expect(seen.over).toBeGreaterThan(5000);
+  expect(seen.birdSeen).toBeGreaterThan(5000);
+  expect(errors).toEqual([]);
+});
+
+/** Every bird drawn on the wing near (x, y) from now on: straight onto the
+ * Plaza's canvas, or on a layer with the notes cut out of it. */
+const watchBirds = (page: Page, at: { x: number; y: number }) =>
+  page.evaluate(
+    async ({ dir, at }) => {
+      const { GFX } = await import(
+          /* @vite-ignore */ `/@fs${dir}/hub-art/gfx.ts`
+        ),
+        w = window as any,
+        plaza = document.querySelector("#pz-cv");
+      const drawn: { kind: string; plain: boolean }[] = (w.__birds = []);
+      const bird = (w.__realBird ??= GFX.bird);
+      GFX.bird = (g: CanvasRenderingContext2D, ...a: any[]) => {
+        const [kind, how, , x, y] = a;
+        if (how === "fly" && Math.hypot(x - at.x, y - at.y) < 24)
+          drawn.push({ kind, plain: g.canvas === plaza });
+        return bird(g, ...a);
+      };
+    },
+    { dir: CLIENT, at },
+  );
+const birds = (page: Page) =>
+  page.evaluate(
+    () => (window as any).__birds as { kind: string; plain: boolean }[],
+  );
+
+test("on the Plaza a pigeon and the sparrows fly behind a ringing note, as ever when none rings", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (window as any).__keeperNotes = ["sol"];
+  });
+  const errors = await openPlaza(page);
+  const sol = notePlace(PLAZA_FOUNTAIN, "sol", RIM);
+  const stand = (x: number, y: number) =>
+    page.evaluate(
+      (at) => {
+        const w = window as any;
+        Object.assign(w.__plazaWorld.bodyOf("local"), at);
+        w.__plaza.place(at);
+      },
+      { x, y },
+    );
+  /** A pigeon in the air over the note, in front of the basin. */
+  const pigeonOver = async () => {
+    await watchBirds(page, sol);
+    await page.evaluate(
+      ({ x, y }) =>
+        Object.assign((window as any).__plaza.animals().pigeons[0], {
+          x: x - 40,
+          y: y + 70,
+          z: 70,
+          tx: x + 60,
+          ty: y + 70,
+          fly: 1.6,
+        }),
+      sol,
+    );
+    await expect
+      .poll(async () => (await birds(page)).length, { message: "a pigeon" })
+      .toBeGreaterThan(0);
+    return birds(page);
+  };
+
+  await stand(PLAZA_FOUNTAIN.x + 60, 1050);
+  // Nothing rings: birds are drawn as they always were.
+  expect((await pigeonOver()).every((b) => b.plain)).toBe(true);
+
+  await page.locator('#pz-interact[data-id="notes"]').click();
+  await page.locator('[data-note="sol"]').dispatchEvent("pointerdown");
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as any).__plaza.notes().ringing.length),
+    )
+    .toBe(1);
+  expect((await pigeonOver()).some((b) => b.plain)).toBe(false);
+
+  // The flock sets off by chance: it does now, and is brought to the note.
+  await watchBirds(page, sol);
+  await page.evaluate(async ({ x, y }) => {
+    const chance = Math.random,
+      flock = () => (window as any).__plaza.animals().flock;
+    Math.random = () => 0.0001;
+    while (!flock().length) await new Promise(requestAnimationFrame);
+    Math.random = chance;
+    Object.assign(flock()[0], { x: x - 40, y });
+  }, sol);
+  await expect
+    .poll(async () => (await birds(page)).map((b) => b.kind), {
+      message: "a sparrow over the note",
+    })
+    .toContain("sparrow");
+  expect((await birds(page)).filter((b) => b.plain)).toEqual([]);
+  expect(errors).toEqual([]);
+});

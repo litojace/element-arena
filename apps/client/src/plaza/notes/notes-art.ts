@@ -70,16 +70,17 @@ export const noteGlow = (color: string) =>
     }),
   );
 
-/** A ringing note's mark, its head at (x, y). */
-export function drawMark(
-  g: G,
-  id: KeeperNoteId,
-  x: number,
-  y: number,
-  alpha: number,
-  size = 1,
-) {
-  GFX.blit(g, litNote(id), x, y, size, false, alpha);
+/** A ringing note with its name: where its head is, how large and how
+ * plainly seen (0..1) it is. */
+export interface NoteMark {
+  id: KeeperNoteId;
+  x: number;
+  y: number;
+  alpha: number;
+  size: number;
+}
+export function drawMark(g: G, { id, x, y, alpha, size }: NoteMark) {
+  if (alpha > 0) GFX.blit(g, litNote(id), x, y, size, false, alpha);
 }
 
 /** A ring on the ground, across its band: the note's own color, a little
@@ -156,19 +157,20 @@ export function drawNoteOver(
   // over a phone's fountain.
   const up = o.reduced ? 6 : 14 * (1 - (1 - k) ** 2),
     sway = o.reduced ? 0 : Math.sin(age * 5) * 5;
-  drawMark(
-    g,
+  drawMark(g, {
     id,
-    x + sway,
-    y - 118 - up,
-    fadeInOut(k, 0.1, 0.4) * (1 - replaced / LASTS.giving),
-  );
+    x: x + sway,
+    y: y - 118 - up,
+    alpha: fadeInOut(k, 0.1, 0.4) * (1 - replaced / LASTS.giving),
+    size: 1,
+  });
 }
 
 /**
  * The eight marks round the rim while any note rings: the ringing ones in
  * color, each fading over its last seconds, the missing ones as empty rings
- * so friends see which to add. `shown`: the empty rings' strength.
+ * so friends see which to add. `shown`: the empty rings' strength. Returns
+ * the ringing ones as they were drawn.
  */
 export function drawRinging(
   g: G,
@@ -177,8 +179,8 @@ export function drawRinging(
   shown: number,
   now: number,
   o: NoteLook,
-) {
-  if (shown <= 0) return;
+): NoteMark[] {
+  if (shown <= 0) return [];
   const marks = KEEPER_NOTES.map(({ id, color }) => {
     const note = ringing.get(id);
     return {
@@ -194,10 +196,14 @@ export function drawRinging(
     GFX.blit(g, noteShade(color), x, y + 9, 1, false, on);
     if (!o.low) GFX.blit(g, noteGlow(color), x, y, 0.7, false, on * 0.8);
   }
-  for (const [i, { id, x, y, on }] of marks.entries()) {
+  for (const { id, x, y, on } of marks)
     if (on < 1) GFX.blit(g, carvedNote(id), x, y, 1, false, shown * (1 - on));
-    if (on <= 0) continue;
+  const lit = marks.flatMap(({ id, x, y, on }, i) => {
     const bob = o.reduced ? 0 : Math.sin(now * 2.4 + i) * RIM_FLOAT.bob;
-    drawMark(g, id, x, y - RIM_FLOAT.up + bob, on);
-  }
+    return on > 0
+      ? [{ id, x, y: y - RIM_FLOAT.up + bob, alpha: on, size: 1 }]
+      : [];
+  });
+  for (const mark of lit) drawMark(g, mark);
+  return lit;
 }

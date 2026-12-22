@@ -80,6 +80,13 @@ On the Plaza each note has its name under it in the player's language (Do, Rê,
 `fountain-picture.ts` holds the one order: every jet with its light, foam and
 drops, and the splash; then the notes on the rim; then the ones riding.
 
+**And over the birds that fly there.** A pigeon off the square or the flock of
+sparrows passes behind every ringing note and its name (`birds-behind.ts`): a
+bird that crosses one is drawn on a small layer, and the note is cut out of it.
+Nothing else in the Plaza's order moves. A place still empty is cut in the
+stone, so a bird passes over it. So it does over a note someone stands in front
+of. How a bird on the wing is drawn is in `plaza/plaza-birds.ts`.
+
 While notes ring the camera leans toward the fountain (`lean`), so a phone's
 buttons on the right don't cover the missing marks. While your keys are open it
 also keeps you and the names on the rim clear of them, and during an answer the

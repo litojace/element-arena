@@ -18,6 +18,8 @@ import {
   type ScoreNote,
 } from "../../../../../packages/shared/src/keeper-notes";
 import { t } from "../../i18n";
+import type { FlyingBird } from "../plaza-birds";
+import type { Drawable } from "../plaza-depth";
 import type { Spot } from "../plaza-scene-types";
 import { FOUNT } from "../plaza-scene-layout";
 import {
@@ -25,8 +27,10 @@ import {
   drawNoteRing,
   LASTS,
   ringAgain,
+  type NoteMark,
   type Ringing,
 } from "./notes-art";
+import { drawFlyingBird, notStoodBefore } from "./birds-behind";
 import { drawFountainNotes } from "./fountain-picture";
 import { JET_S, SPLASH_S } from "./note-jets";
 import { jetsTop } from "./note-riders";
@@ -112,6 +116,9 @@ export function createFountainNotes(o: FountainNotesOptions) {
   let keysTop: number | undefined;
   /** The empty marks' strength: they fade in and out with the first note. */
   let marks = 0;
+  /** The fountain's ringing notes in the frame being drawn, once they are:
+   * those in plain sight. */
+  let inSight: readonly NoteMark[] = [];
   let steppedAt = clock();
   const look = () => ({ low: o.low(), reduced: o.reduced });
   const loudness = () => {
@@ -367,13 +374,14 @@ export function createFountainNotes(o: FountainNotesOptions) {
     /** On the ground, under everyone. */
     drawGround(g: CanvasRenderingContext2D) {
       const now = clock();
+      inSight = [];
       for (const s of sounded)
         drawNoteRing(g, s.note, s.x, s.y, now - s.at, look());
     },
     /** With the fountain, in its place among the bodies. */
     drawFountain(g: CanvasRenderingContext2D) {
       const now = clock();
-      drawFountainNotes(
+      inSight = drawFountainNotes(
         g,
         FOUNT,
         {
@@ -391,6 +399,15 @@ export function createFountainNotes(o: FountainNotesOptions) {
         now,
         look(),
       );
+    },
+    /** Before each standing thing is drawn, in the Plaza's order: someone in
+     * front of the fountain may hide a note. */
+    before(thing: Drawable) {
+      if (inSight.length) inSight = notStoodBefore(inSight, thing);
+    },
+    /** Every bird on the wing: behind the ringing notes. */
+    drawBird(g: CanvasRenderingContext2D, bird: FlyingBird) {
+      drawFlyingBird(g, inSight, bird);
     },
     /** Over everyone. */
     drawOver(g: CanvasRenderingContext2D) {
