@@ -13,7 +13,7 @@ export const LOOKS = {
   wide: { lid: 0.02, tilt: 0, pupil: 0.72, big: 1.08 },
   sad: { lid: 0.3, tilt: -0.42, drop: 0.12, tear: true },
   hurt: { lid: 0.6, tilt: 0.32, lower: 0.3, crease: 0.8 },
-  annoyed: { lid: 0.42, tilt: 0.24, pupil: 0.86, crease: 0.5 },
+  annoyed: { lid: 0.42, tilt: 0.36, pupil: 0.84, crease: 0.75 },
   furious: {
     lid: 0.32,
     tilt: 0.52,

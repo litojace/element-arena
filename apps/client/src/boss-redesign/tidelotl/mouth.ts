@@ -30,6 +30,13 @@ export const MOUTHS = {
     gape: (u) => 17 * bow(u, 0.45),
     teeth: true,
   },
+  // Roaring a chapter in: its corners dragged down, not a laugh.
+  roar: {
+    half: 0.72,
+    line: (u) => 9 - 22 * u * u,
+    gape: (u) => 31 * bow(u, 0.36),
+    teeth: true,
+  },
 } satisfies Record<string, MouthShape>;
 export type LotlMouth = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as LotlMouth[];

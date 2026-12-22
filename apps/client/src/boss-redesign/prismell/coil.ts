@@ -1,17 +1,17 @@
 // How Prismell's shell is wound: seen from either side one spiral runs out
 // from its eye, and swept ribs part each turn of it into chambers.
 import { clamp } from "../kit/color";
-import { unit, vec, type Vec } from "../kit/view";
+import { unit, vec, type Vec, type View } from "../kit/view";
 import { ROUND } from "./shape";
 
 /** The middle of the coil: from the side, right round the heart inside. */
 const EYE = unit(vec(0.95, 22.5 / ROUND.y, -6 / ROUND.z));
 /** Each turn is this much wider than the one inside it. */
-const GROWS = 2.05;
+const GROWS = 2.35;
 /** How far round from the eye the coil's innermost turn begins (radians). */
 const FIRST = 0.3;
 /** A chamber's share of a turn, and how far its rib sweeps on across it. */
-const CHAMBER = 0.2,
+const CHAMBER = 0.25,
   SWEEP = 0.42;
 /** The shell's radius near enough, to turn angles into units. */
 const R = 73;
@@ -32,6 +32,18 @@ export interface Wound {
 }
 const LN = Math.log(GROWS);
 
+/**
+ * The spiral runs to the heart in every view that shows its side: from the
+ * ¾ the shell is drawn turned to us, as the heart is, so it always reads.
+ * From the front and the back its edge is what one sees.
+ */
+export function faced(p: Vec, view: View): Vec {
+  if (view.index < 1 || view.index > 3) return p;
+  const [s, c] = [Math.sin(view.yaw), Math.cos(view.yaw)];
+  return vec(p.x * s - p.z * c, p.y, p.x * c + p.z * s);
+}
+
+/** For a point as `faced` turns it. */
 export function woundAt(p: Vec): Wound {
   const side = p.x < 0 ? -1 : 1,
     s = unit(vec((side * p.x) / ROUND.x, p.y / ROUND.y, p.z / ROUND.z)),

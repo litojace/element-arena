@@ -1,5 +1,6 @@
-// Snoozaku's back once it is furious: the fur stands up along its spine and
-// shoulders, seen past the body's edge from every side.
+// Snoozaku's hackles: tufts of its own fur along the spine and shoulders, seen
+// past the body's edge from every side. Short once it is annoyed; on end,
+// once it is furious.
 import { ribbon, type Ctx } from "../kit/brush";
 import { clamp, lerp, seeded, smooth, tone } from "../kit/color";
 import { middleOf, rim } from "../kit/mass";
@@ -11,7 +12,17 @@ import type { Box } from "./body";
 
 export const BRISTLE_BOX: Box = [-160, -190, 160, 20];
 
-export function paintBristle(ctx: Ctx, view: number, m: Materials) {
+/** How long the fur stands in each chapter, and how far a hair strays. */
+const FUR = {
+  2: { long: 0.55, stray: 0.5 },
+  3: { long: 1, stray: 0.4 },
+};
+export function paintBristle(
+  ctx: Ctx,
+  view: number,
+  phase: 2 | 3,
+  m: Materials,
+) {
   const V = VIEWS[view],
     edge = rim(BODY, V),
     c = middleOf(BODY, V),
@@ -25,9 +36,11 @@ export function paintBristle(ctx: Ctx, view: number, m: Materials) {
     for (const p of edge) {
       // Tallest along the spine, dying away down the flanks.
       const high = smooth(lerp(top, low, 0.72), lerp(top, low, 0.1), p.y),
-        long = (9 + 17 * high) * tall * lerp(0.7, 1.2, rand());
+        long =
+          (9 + 17 * high) * tall * lerp(0.7, 1.2, rand()) * FUR[phase].long;
       if (high < 0.05) continue;
-      const out = Math.atan2(p.y - c.y, p.x - c.x) + (rand() - 0.5) * 0.4,
+      const out =
+          Math.atan2(p.y - c.y, p.x - c.x) + (rand() - 0.5) * FUR[phase].stray,
         way = out + (view === 2 ? -0.35 : 0),
         root = { x: p.x - Math.cos(out) * 5, y: p.y - Math.sin(out) * 5 },
         at = (t: number, w: number) => ({

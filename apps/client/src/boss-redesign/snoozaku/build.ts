@@ -63,16 +63,19 @@ export const BUILD: SnoozakuBuild = {
   behind(view, P, phase) {
     const out: SnoozakuPart[] = [],
       turned = P.turned ?? 1;
-    // Its hackles: just showing in the second chapter, on end in the last.
-    if (phase > 1 && P.curl < 1)
-      out.push({
-        ...part(
-          "bristle",
-          `bristle_${view}`,
-          (phase === 3 ? 1 : turned) * (1 - P.curl),
-        ),
-        m: scaled(phase === 3 ? lerp(HACKLES, 1, turned) : HACKLES),
-      });
+    // Its hackles: short tufts in the second chapter, on end in the last.
+    if (phase > 1 && P.curl < 1) {
+      const flat = 1 - P.curl;
+      if (phase === 2 || turned < 1)
+        out.push(
+          part("tufts", `bristle_${view}_2`, (phase === 2 ? turned : 1) * flat),
+        );
+      if (phase === 3)
+        out.push({
+          ...part("bristle", `bristle_${view}_3`, flat),
+          m: scaled(lerp(HACKLES, 1, turned)),
+        });
+    }
     if (view < 3) out.push(tail(view, P.wag ?? 0));
     return out;
   },

@@ -630,7 +630,11 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       .setRotation(p.rot)
       .setScale(isx, isy)
       .setAlpha(clamp(p.alpha))
-      .setTint(tintOf(p.piece));
+      .setTint(
+        p.shade === undefined
+          ? tintOf(p.piece)
+          : through(tintOf(p.piece), p.shade),
+      );
     if (build) {
       cropAt(img, p.cut);
       continue;

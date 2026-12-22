@@ -2,7 +2,7 @@
 // awake and bristling, its dream clouds turned to storm. Looks only: an
 // attack's own pose takes over from the moment it winds up.
 import { smooth } from "../kit/color";
-import { grown } from "../kit/ladder";
+import { grown, roaring } from "../kit/ladder";
 import type { SnoozakuCue, SnoozakuPose } from "../../boss-snoozaku";
 import type { SnoozakuCloud } from "./skeleton";
 
@@ -25,6 +25,12 @@ const MOUTHS: Record<
   number,
   Partial<Record<SnoozakuPose["mouth"], SnoozakuPose["mouth"]>>
 > = { 2: { smile: "pout" }, 3: { smile: "snarl" } };
+/** Its eyes as it roars into each chapter, and how long that takes. */
+const ROARS: Record<number, SnoozakuPose["expr"]> = {
+  2: "annoyed",
+  3: "furious",
+};
+const ROAR = 1.3;
 /** Ears back (radians), the cap slipped and askew, the head low, the tail's beat. */
 const POSTURE: Record<
   number,
@@ -57,6 +63,8 @@ function settle(P: SnoozakuPose, c: SnoozakuCue) {
   }
   P.expr = FACES[phase]?.[P.expr] ?? P.expr;
   P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
+  const roar = roaring(ROARS, phase, c.roarAge, P.mouth === "open", ROAR);
+  if (roar && !c.stagger) [P.expr, P.mouth] = [roar, "roar"];
   if (c.stagger) return;
   const has = (of: (rung: typeof at) => number) =>
     grown(POSTURE, phase, P.turned!, of);

@@ -3,7 +3,7 @@
 // it. Looks only: an attack's own pose takes over as it winds up.
 import type { LumiCue, LumiPose } from "../../boss-lumiwick";
 import { clamp, smooth } from "../kit/color";
-import { grown } from "../kit/ladder";
+import { grown, roaring } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import type { ExprName, MouthName } from "./face";
 import type { Mood } from "./paper";
@@ -27,6 +27,9 @@ const MOUTHS: Record<number, Partial<Record<string, MouthName>>> = {
   2: { smirk: "pout" },
   3: { smirk: "snarl" },
 };
+/** Its eyes as it roars into each chapter, and how long that takes. */
+const ROARS: Record<number, ExprName> = { 2: "annoyed", 3: "furious" };
+const ROAR = 2.3;
 /** Drawn up tall, leaning at you, its ribbons lifted, and how they lash. */
 const POSTURE: Record<
   number,
@@ -45,6 +48,8 @@ export const TEMPER: LumiTemper = {
     P.expr = FACES[P.phase][P.expr] ?? P.expr;
     P.mouth = MOUTHS[P.phase][P.mouth] ?? P.mouth;
     if (c.stagger || c.exposed) return;
+    const roar = roaring(ROARS, P.phase, c.roarAge, P.mouth === "grin", ROAR);
+    if (roar) [P.expr, P.mouth] = [roar, "roar"];
     const rest =
         (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
         smooth(0.5, 0.9, c.castAge),

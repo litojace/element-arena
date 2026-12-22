@@ -35,7 +35,7 @@ const pieces = ({ images }: ReturnType<typeof frame>) =>
   images.map((p) => p.piece);
 /** How big its hackles stand. */
 const sizeOf = ({ images }: ReturnType<typeof frame>) =>
-  images.find((p) => p.piece === "bristle_1")?.sx ?? 0;
+  images.find((p) => p.key === "bristle")?.sx ?? 0;
 
 describe("Snoozaku's redesign", () => {
   afterEach(() => useBossRedesign("somnara", null));
@@ -83,11 +83,15 @@ describe("Snoozaku's anger", () => {
       expect.arrayContaining(["eyes_1_annoyed", "mouth_1_pout"]),
     );
     expect(storms(pieces(annoyed))).toBe(1);
-    // Its hackles show, then stand on end.
-    expect(pieces(calm)).not.toContain("bristle_1");
-    expect(sizeOf(annoyed)).toBeLessThan(sizeOf(furious) * 0.95);
+    // Its hackles show in short tufts, then stand on end.
+    expect(pieces(calm).join()).not.toContain("bristle_");
+    expect(pieces(annoyed)).toContain("bristle_1_2");
     expect(pieces(furious)).toEqual(
-      expect.arrayContaining(["eyes_1_furious", "mouth_1_snarl", "bristle_1"]),
+      expect.arrayContaining([
+        "eyes_1_furious",
+        "mouth_1_snarl",
+        "bristle_1_3",
+      ]),
     );
     expect(storms(pieces(furious))).toBe(5);
     expect(furious.pose.ears).toBeGreaterThan(annoyed.pose.ears!);
@@ -95,17 +99,17 @@ describe("Snoozaku's anger", () => {
 
   it("comes on as it yawns awake, without a jump", () => {
     const shown = (roarAge: number) =>
-      frame({ phase: 2, roarAge }).images.find((p) => p.piece === "bristle_1")
+      frame({ phase: 2, roarAge }).images.find((p) => p.key === "tufts")
         ?.alpha ?? 0;
     expect(shown(0)).toBe(0);
     expect(shown(3)).toBeCloseTo(1);
     for (let t = 0; t < 1; t += 1 / 60)
       expect(Math.abs(shown(t + 1 / 60) - shown(t))).toBeLessThan(0.1);
     // Into the last chapter they are there already, and rise.
-    expect(sizeOf(frame({ phase: 3, roarAge: 0 }))).toBeCloseTo(
-      sizeOf(frame({ phase: 2 })),
-      1,
-    );
+    const last = (roarAge: number) => frame({ phase: 3, roarAge });
+    expect(pieces(last(0))).toContain("bristle_1_2");
+    expect(sizeOf(last(0))).toBeLessThan(sizeOf(last(3)) * 0.95);
+    expect(pieces(last(3))).not.toContain("bristle_1_2");
   });
 
   it("lets a spark in a cloud fade in and out", () => {

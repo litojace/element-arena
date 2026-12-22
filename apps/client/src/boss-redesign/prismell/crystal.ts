@@ -4,18 +4,18 @@ import { clamp, rgb, smooth, type Ramp, type Rgb } from "../kit/color";
 import { cell, noise } from "../kit/noise";
 import { blend, lit, tones, type Material, type Skin } from "../kit/solid";
 import { vec, type Vec, type View } from "../kit/view";
-import { INNERMOST, woundAt, type Wound } from "./coil";
+import { INNERMOST, faced, woundAt, type Wound } from "./coil";
 import type { Materials } from "./palette";
 import { JOINTS } from "./shape";
 
 const over = (p: Vec, k: number, by = 0) =>
   vec(p.x / k + by, p.y / k + by, p.z / k);
 /** Half the width of a gold seam, of a rib, and of the keel round the rim. */
-const SEAM = 1.75,
+const SEAM = 2.5,
   RIB = 1.25,
   KEEL = 2.1;
 /** A splinter of the glass: this long down the sweep of the ribs, this wide. */
-const SPLINTER = { long: 15, wide: 7 };
+const SPLINTER = { long: 26, wide: 14 };
 
 /** How the shell looks: lit, furious, clear (to take one color whole), or with its light gone. */
 export type Mood = "calm" | "blazing" | "clear" | "dim";
@@ -67,22 +67,22 @@ export function crystalOf(m: Materials, view: View, mood: Mood): Material {
         ),
         11,
       ),
-      deep = cell(over(p, 6.5 * small, 3.7), 23),
+      deep = cell(over(p, 12 * small, 3.7), 23),
       own = at.chamber + 60 * colors.length,
       other = own + 1 + Math.floor(deep.id * 2),
       level = clamp(
         0.02 +
           0.66 * smooth(0.1, 1, light) +
-          0.4 * (face.id - 0.5) +
-          0.3 * (deep.id - 0.5),
+          0.3 * (face.id - 0.5) +
+          0.14 * (deep.id - 0.5),
       );
     let color = colors[own % colors.length](level);
     // Opal: the next chamber's color swims into it.
-    const swim = noise(over(p, 17), 31);
+    const swim = noise(over(p, 24), 31);
     color = blend(
       color,
       colors[other % colors.length](level + 0.08),
-      smooth(0.42, 0.72, swim + (face.id - 0.5) * 0.3) * 0.75,
+      smooth(0.42, 0.72, swim + (face.id - 0.5) * 0.2) * 0.35,
     );
     // Each facet's edge catches a hair of light, a few flash whole.
     const edge = smooth(0.12, 0.01, face.gap);
@@ -100,12 +100,13 @@ export function crystalOf(m: Materials, view: View, mood: Mood): Material {
 
   return (skin) => {
     const { p, seen, light } = skin,
-      at = woundAt(p),
-      { ridge, enamel: green } = metal(at, p);
+      q = faced(p, view),
+      at = woundAt(q),
+      { ridge, enamel: green } = metal(at, q);
     let color = glass(skin, at);
     if (!plain) {
-      const q = view.at(p),
-        near = Math.hypot(q.x - heart.x, q.y - heart.y);
+      const seenAt = view.at(p),
+        near = Math.hypot(seenAt.x - heart.x, seenAt.y - heart.y);
       color = lit(color, warm, 0.5 * Math.exp(-((near / 24) ** 2)));
       // The hall's sun on the curve of it.
       const shine = Math.max(0, seen.x * -0.4 + seen.y * 0.6 + seen.z * 0.69);
@@ -120,13 +121,14 @@ export function crystalOf(m: Materials, view: View, mood: Mood): Material {
   };
 }
 /** Only the light in its seams, on black: they blaze as it loses its temper. */
-export function seamLight(m: Materials): Material {
+export function seamLight(m: Materials, view: View): Material {
   const [core, halo] = [m.gold[3], m.gold[2]].map(rgb);
   return ({ p, seen }) => {
-    const at = woundAt(p),
-      { ridge } = metal(at, p),
+    const q = faced(p, view),
+      at = woundAt(q),
+      { ridge } = metal(at, q),
       small = smooth(0, 0.7, at.round) * 0.6 + 0.4,
-      far = Math.min(at.toSeam, Math.abs(p.x), at.toRib + 1.5) / (6.5 * small),
+      far = Math.min(at.toSeam, Math.abs(q.x), at.toRib + 1.5) / (6.5 * small),
       round = Math.pow(Math.max(0, 1 - far), 2.2) * 0.5,
       // None in the shade underneath: the neck hides most of it there.
       k = clamp(seen.z * 3) * smooth(-56, -26, p.y);

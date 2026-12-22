@@ -75,7 +75,8 @@ export const TWIN_LOOKS = [
 /** Today's looks, and a redesign's temper's own. */
 export type TwinLook = (typeof TWIN_LOOKS)[number] | "annoyed" | "furious";
 export const TWIN_MOUTHS = ["smile", "open", "o", "grit", "flat"] as const;
-export type TwinMouth = (typeof TWIN_MOUTHS)[number] | "pout" | "snarl";
+export type TwinMouth =
+  (typeof TWIN_MOUTHS)[number] | "pout" | "snarl" | "roar";
 export interface TwinExpr {
   look: TwinLook;
   mouth: TwinMouth;

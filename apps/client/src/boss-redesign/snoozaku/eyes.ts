@@ -28,7 +28,7 @@ interface Face {
 }
 const FACES = {
   idle: {
-    look: { lid: 0.7, tilt: -0.14, lower: 0.04 },
+    look: { lid: 0.8, tilt: -0.12, drop: 0.2, pupil: 1.15 },
     brow: { up: 1, frown: -3 },
   },
   glare: {

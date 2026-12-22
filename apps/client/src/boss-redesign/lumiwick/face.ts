@@ -122,6 +122,12 @@ const MOUTHS = {
     gape: (u) => 10.5 * bow(u, 0.62),
     teeth: true,
   },
+  roar: {
+    half: 1.05,
+    line: (u) => 6.5 - 10 * u * u,
+    gape: (u) => 17 * bow(u, 0.46),
+    teeth: true,
+  },
 } satisfies Record<string, MouthShape>;
 export type MouthName = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];

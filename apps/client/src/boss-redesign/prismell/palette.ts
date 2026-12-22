@@ -15,7 +15,7 @@ export const OPAL = {
   chambers: [
     ["#5a35a8", "#9466dc", "#c9a2f6", "#f3e2ff"],
     ["#23788f", "#4fb3b8", "#9be3d8", "#e6fff6"],
-    ["#a0603a", "#e0a868", "#f8dca6", "#fffbe6"],
+    ["#b87848", "#e8b478", "#f8dca6", "#fffbe6"],
     ["#a03a8a", "#dc70bc", "#f7b0dc", "#fff0fa"],
     ["#3f55b4", "#7693e8", "#b4cffb", "#f0f8ff"],
     ["#7a4bb0", "#bd8ce4", "#ecc4f4", "#fff2fb"],

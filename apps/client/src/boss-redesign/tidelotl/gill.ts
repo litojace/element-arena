@@ -8,15 +8,15 @@ import type { Materials } from "./palette";
 
 /** A frond's length, how far its middle bows and its tip curls up, its feather's width. */
 const FRONDS = [
-  { long: 88, bow: 7, curl: -26, wide: 28, seed: 5 },
-  { long: 84, bow: 6, curl: -8, wide: 27, seed: 17 },
-  { long: 74, bow: -4, curl: 14, wide: 25, seed: 31 },
+  { long: 74, bow: 6, curl: -22, wide: 20, seed: 5 },
+  { long: 71, bow: 5, curl: -7, wide: 19, seed: 17 },
+  { long: 62, bow: -3, curl: 12, wide: 18, seed: 31 },
 ];
 export type Frond = 0 | 1 | 2;
-const CURLS = 40;
+const CURLS = 34;
 /** Where its root melts into the skin it grows from. */
-export const FROND_ROOT = { x: -14, y: 1, r: 17 };
-export const FROND_BOX: [number, number, number, number] = [-20, -72, 122, 60];
+export const FROND_ROOT = { x: -12, y: 1, r: 14 };
+export const FROND_BOX: [number, number, number, number] = [-18, -56, 104, 48];
 /** Where a frond's tip is from its root. */
 export const frondTip = (i: Frond): Pt => ({
   x: FRONDS[i].long,
@@ -55,7 +55,9 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
       reach =
         wide *
         Math.pow(Math.sin(Math.PI * clamp(0.12 + t * 0.82)), 0.65) *
-        lerp(0.62, 1.2, rand()),
+        lerp(0.62, 1.2, rand()) *
+        // Airier along its top, as in the painting.
+        (side < 0 ? 0.8 : 1),
       p = stem(t),
       d = along(t),
       out = { x: -d.y * side, y: d.x * side },
@@ -69,7 +71,7 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
       side,
       t,
       points: bent([p, at(0.62, 0.12), at(1.12, 0.62), at(0.98, 1.3)]),
-      w: lerp(3, 2, t),
+      w: lerp(2, 1.4, t),
     };
   });
   // The tip ends in a tuft of its own.
@@ -88,7 +90,7 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
       side: turn < 0 ? -1 : 1,
       t: 0.99,
       points: bent([p, at(0.4, 0), at(0.8, 0.3), at(1.05, 1)]),
-      w: 2.2,
+      w: 1.5,
     });
   }
   // The feather's own body, soft behind its curls.
@@ -96,8 +98,8 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
     line(
       ctx,
       through(points.slice(0, 7)),
-      tone(ramp, 0.2 + t * 0.12, 0.6),
-      4.4,
+      tone(ramp, 0.24 + t * 0.12, 0.4),
+      2.8,
     );
   // Lower edge first: the upper one catches the light.
   for (const { side, t, points, w } of [...curls].sort(
@@ -121,9 +123,9 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
   // The stem: fleshy, thick at its root, lit along its top.
   const nodes = Array.from({ length: 22 }, (_, n) => {
     const t = n / 21;
-    return { ...stem(t * 0.97), w: lerp(9.5, 1.3, Math.pow(t, 0.62)) };
+    return { ...stem(t * 0.97), w: lerp(8, 1.1, Math.pow(t, 0.62)) };
   });
-  const body = ribbon([{ x: -13, y: 1, w: 9.5 }, ...nodes]);
+  const body = ribbon([{ x: -11, y: 1, w: 8 }, ...nodes]);
   ctx.fillStyle = linear(ctx, { x: 0, y: -8 }, { x: 0, y: 9 }, [
     [0, tone(ramp, 0.66)],
     [0.5, tone(ramp, 0.42)],

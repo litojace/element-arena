@@ -41,6 +41,8 @@ export interface LotlFrond extends Pt {
   z: number;
   /** Its own turn, stretch and side, before it waves. */
   base: Affine;
+  /** Seen through this color: it is on the far side. */
+  shade?: number;
   /** The way it turns to droop: 1 clockwise. */
   down: 1 | -1;
 }

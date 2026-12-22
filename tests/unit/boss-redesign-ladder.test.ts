@@ -69,4 +69,21 @@ describe("the anger ladder", () => {
         }
     },
   );
+
+  it.each(Object.keys(BOSSES).filter((name) => name !== "Inkpurr"))(
+    "%s roars a chapter in with that chapter's eyes, not a laugh",
+    (name) => {
+      const [poseOf, temper, AT_REST] = BOSSES[name];
+      for (const [phase, eyes] of [
+        [2, "annoyed"],
+        [3, "furious"],
+      ] as const) {
+        const cue = { ...AT_REST, lavish: true, phase, roarAge: 0.8 },
+          pose = poseOf(cue);
+        temper.settle(pose, cue);
+        expect(pose.mouth).toBe("roar");
+        expect(pose.expr ?? pose.look).toBe(eyes);
+      }
+    },
+  );
 });

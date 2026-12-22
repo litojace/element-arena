@@ -58,7 +58,8 @@ export type SnoozakuMouth =
   | "sleep"
   // a redesign's, set by its temper
   | "pout"
-  | "snarl";
+  | "snarl"
+  | "roar";
 export type SnoozakuTrunk = "rest" | "up" | "slam";
 
 /** What the battle tells the rig each frame (all cosmetic, from the snapshot). */

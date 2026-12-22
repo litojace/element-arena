@@ -199,7 +199,7 @@ function paintBlush(ctx: Ctx, pre: Pre, view: number, side: 1 | -1) {
 }
 
 type Mouths = Record<
-  "smile" | "open" | "o" | "grit" | "flat" | "pout" | "snarl",
+  "smile" | "open" | "o" | "grit" | "flat" | "pout" | "snarl" | "roar",
   MouthShape
 >;
 /** Heights in painted units: twice the bell's. */
@@ -215,6 +215,12 @@ const SHARED = {
     half: 1.15,
     line: (u) => 6 - 9 * u * u,
     gape: (u) => 14 * bow(u, 0.6),
+    teeth: true,
+  },
+  roar: {
+    half: 1.1,
+    line: (u) => 8 - 12 * u * u,
+    gape: (u) => 21 * bow(u, 0.45),
     teeth: true,
   },
 } satisfies Partial<Mouths>;

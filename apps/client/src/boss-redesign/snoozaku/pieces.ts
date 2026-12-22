@@ -71,13 +71,16 @@ export function snoozakuPieces(): PieceSpec[] {
         q: QUALITY.stars,
         paint: (c) => paintStars(c, v, phase, m),
       });
-    add({
-      name: `bristle_${v}`,
-      box: BRISTLE_BOX,
-      q: QUALITY.bristle,
-      outline: { ...outline, width: 1.2 },
-      paint: (c) => paintBristle(c, v, m),
-    });
+    for (const phase of [2, 3] as const)
+      add({
+        name: `bristle_${v}_${phase}`,
+        box: BRISTLE_BOX,
+        q: QUALITY.bristle,
+        outline: { ...outline, width: 1.2 },
+        // The body hides their roots.
+        under: [`body_${v}`],
+        paint: (c) => paintBristle(c, v, phase, m),
+      });
     add({
       name: `head_${v}`,
       box: HEAD_BOX,

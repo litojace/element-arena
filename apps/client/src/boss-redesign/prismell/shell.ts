@@ -14,6 +14,6 @@ export const paintShell = (ctx: Ctx, view: number, mood: Mood, m: Materials) =>
   paintSolid(ctx, SHELL, VIEWS[view], crystalOf(m, VIEWS[view], mood));
 
 export function paintSeams(ctx: Ctx, view: number, m: Materials) {
-  paintSolid(ctx, SHELL, VIEWS[view], seamLight(m));
+  paintSolid(ctx, SHELL, VIEWS[view], seamLight(m, VIEWS[view]));
   lightOnly(ctx);
 }

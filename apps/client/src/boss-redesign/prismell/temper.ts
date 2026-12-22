@@ -3,7 +3,7 @@
 // stands on end. Looks only: an attack's own pose takes over as it winds up.
 import type { PrismellCue, PrismellPose } from "../../boss-prismell";
 import { lerp, smooth } from "../kit/color";
-import { grown } from "../kit/ladder";
+import { grown, roaring } from "../kit/ladder";
 
 export interface PrismellTemper {
   /** Brings a calm pose to the chapter's temper. */
@@ -23,6 +23,9 @@ const MOUTHS: Record<number, Partial<Record<Mouth, Mouth>>> = {
   2: { smile: "pout" },
   3: { smile: "snarl" },
 };
+/** Its eyes as it roars into each chapter, and how long that takes. */
+const ROARS: Record<number, Look> = { 2: "annoyed", 3: "furious" };
+const ROAR = 1.2;
 /** Feelers laid back (radians), drawn up tall, the shell tipped at you, and how fast it quivers. */
 const POSTURE: Record<
   number,
@@ -45,6 +48,8 @@ export const TEMPER: PrismellTemper = {
     P.look = LOOKS[phase]?.[P.look] ?? P.look;
     P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
     P.stir = !c.reduced && !!c.lavish;
+    const roar = roaring(ROARS, phase, c.roarAge, P.mouth === "open", ROAR);
+    if (roar) [P.look, P.mouth] = [roar, "roar"];
     if (c.stagger || c.exposed) return;
     const rest =
         (1 - smooth(0, 0.25, Math.max(c.windup, c.hurt))) *

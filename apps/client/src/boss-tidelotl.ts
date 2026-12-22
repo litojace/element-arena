@@ -315,7 +315,7 @@ export interface LotlPose {
   tail: string;
   trot: number;
   expr: Expr | "annoyed" | "furious";
-  mouth: Mouth | "pout" | "snarl";
+  mouth: Mouth | "pout" | "snarl" | "roar";
   puff: number;
   flare: number;
   droop: number;
@@ -715,6 +715,8 @@ export interface LotlPlacement {
    * water over its part (head, body or tail) turns opaque. Unset: not cut.
    */
   cut?: number;
+  /** Seen through this color besides the rig's own: a far piece in shade. */
+  shade?: number;
 }
 /** The waterline round the whole body (the rig's frame), for the ripples and the wake. */
 export interface LotlWater {
@@ -904,8 +906,18 @@ function oneBoss(
   if (P.brot) root = mul(root, R(P.brot));
   const items: { z: number; f: () => void }[] = [];
   const a0 = alpha * P.alpha;
-  const put = (key: string, piece: string, m: M, cut?: number, seen = 1) =>
-    out.push(place(pre + key, piece, m, a0 * seen, cut));
+  const put = (
+    key: string,
+    piece: string,
+    m: M,
+    cut?: number,
+    seen = 1,
+    shade?: number,
+  ) => {
+    const p = place(pre + key, piece, m, a0 * seen, cut);
+    if (shade !== undefined) p.shade = shade;
+    out.push(p);
+  };
   const tail = P.tail === "rest" && v >= 3 ? "restB" : P.tail;
   const trot = P.trot * (v === 0 || v === 4 ? 0.6 : 1);
   // where the water cuts the body, the head and the tail
@@ -1158,7 +1170,7 @@ function oneBoss(
             g.over && cut !== undefined
               ? Math.min(1, Math.max(0, (cut - m[5]) / 24))
               : 1;
-        if (lit < 1) put(`gill${side}${i}`, g.piece, m, cut, seen);
+        if (lit < 1) put(`gill${side}${i}`, g.piece, m, cut, seen, g.shade);
         if (lit > 0)
           put(
             lit < 1 ? `gillhot${side}${i}` : `gill${side}${i}`,
@@ -1166,6 +1178,7 @@ function oneBoss(
             m,
             cut,
             lit * seen,
+            g.shade,
           );
       };
       const order: {

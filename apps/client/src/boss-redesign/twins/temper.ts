@@ -11,7 +11,7 @@ import type {
   TwinPose,
 } from "../../boss-vector-twins";
 import { clamp, smooth } from "../kit/color";
-import { grown } from "../kit/ladder";
+import { grown, roaring } from "../kit/ladder";
 import type { Tuft } from "./knot";
 import { mixed } from "../kit/tint";
 import { COLORS, type Mood } from "./palette";
@@ -52,7 +52,9 @@ const POSTURE: Record<
   3: { tall: 0.03, lean: 0.12, spread: 0.32, shake: 0.05 },
 };
 
-/** Seconds a roar's own sparks last. */
+/** Their eyes as they roar into each chapter. */
+const ROARS: Record<number, TwinLook> = { 2: "annoyed", 3: "furious" };
+/** Seconds a roar and its own sparks last. */
 const ROAR = 1.1;
 
 const WHITE = 0xffffff;
@@ -84,6 +86,8 @@ export const TEMPER: TwinTemper = {
     q.look = LOOKS[phase][q.look] ?? q.look;
     q.mouth = MOUTHS[phase][q.mouth] ?? q.mouth;
     if (c.stagger || c.exposed) return;
+    const roar = roaring(ROARS, phase, c.roarAge, q.mouth === "open", ROAR);
+    if (roar) [q.look, q.mouth] = [roar, "roar"];
     const has = (of: (rung: typeof at) => number) =>
       grown(POSTURE, phase, q.turned!, of);
     q.squash *= 1 - has((at) => at.tall) * rest;

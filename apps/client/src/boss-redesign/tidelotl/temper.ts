@@ -2,7 +2,7 @@
 // rest, the deeper water in its skin, and what churns up round it. Looks
 // only: an attack's own pose takes over from the moment it winds up.
 import { clamp, smooth } from "../kit/color";
-import { grown } from "../kit/ladder";
+import { grown, roaring } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import type { LotlCue, LotlPose } from "../../boss-tidelotl";
 
@@ -27,13 +27,16 @@ const MOUTHS: Record<
   number,
   Partial<Record<LotlPose["mouth"], LotlPose["mouth"]>>
 > = { 2: { smile: "pout" }, 3: { smile: "snarl", grin: "snarl" } };
+/** Its eyes as it roars into each chapter, and how long that takes. */
+const ROARS: Record<number, LotlPose["expr"]> = { 2: "annoyed", 3: "furious" };
+const ROAR = 1.6;
 /** Gills raised and quivering, the head carried low, the tail lashing. */
 const POSTURE: Record<
   number,
   { flare: number; amp: number; crouch: number; lash: number; beat: number }
 > = {
   2: { flare: 0.5, amp: 1.7, crouch: 2, lash: 0.12, beat: 2.6 },
-  3: { flare: 1.25, amp: 2.6, crouch: 4, lash: 0.24, beat: 3.8 },
+  3: { flare: 1.35, amp: 2.6, crouch: 4, lash: 0.24, beat: 3.8 },
 };
 /** Deeper water each chapter, multiplied over the turquoise. */
 const TINTS: Record<number, [number, number, number]> = {
@@ -53,6 +56,8 @@ function settle(P: LotlPose, c: LotlCue) {
     at = POSTURE[phase];
   P.expr = FACES[phase]?.[P.expr] ?? P.expr;
   P.mouth = MOUTHS[phase]?.[P.mouth] ?? P.mouth;
+  const roar = roaring(ROARS, phase, c.roarAge, P.mouth === "open", ROAR);
+  if (roar && !c.stranded && !c.stagger) [P.expr, P.mouth] = [roar, "roar"];
   if (!at || c.stranded || c.stagger) return;
   const rest =
     (1 - smooth(0, 0.25, Math.max(c.windup, c.hurt))) *

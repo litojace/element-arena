@@ -36,11 +36,11 @@ const GILLS: [Place[], Place[]][] = [
     ],
   ],
   [
-    [[4, -62, -82, 0.72, false]],
+    [[-14, -60, -98, 0.8, false]],
     [
-      [-20, -34, -122, 1.06, true],
-      [-32, -6, -160, 1.1, true],
-      [-26, 20, 172, 0.98, true],
+      [-34, -34, -128, 1.04, true],
+      [-45, -6, -163, 1.08, true],
+      [-39, 20, 169, 0.98, true],
     ],
   ],
   [
@@ -67,6 +67,9 @@ function mirrored(right: Place[]): [Place[], Place[]] {
     right.map(([x, y, way, long, front]) => [-x, y, 180 - way, long, front]),
   ];
 }
+/** Whose gills are on its far side, by view: set back in the shade. */
+const FAR: (LotlSide | undefined)[] = [undefined, "L", "L", "R", undefined];
+const SHADE = 0xcfb4d2;
 /** A drawing that grows along +x, laid along a way, right side up. */
 const along = (way: number, long: number, thick = 1): Affine =>
   Math.cos(way) < 0
@@ -87,6 +90,7 @@ function frond(view: number, side: LotlSide, i: LotlGill): LotlFrond | null {
     z: (front ? 0.5 : -0.5) + i * 0.1,
     base: along(way * DEG, long),
     down: Math.cos(way * DEG) < 0 ? -1 : 1,
+    shade: FAR[view] === side ? SHADE : undefined,
   };
 }
 const FRONDS = VIEWS.map((_, view) => ({

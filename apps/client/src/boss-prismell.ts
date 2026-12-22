@@ -69,7 +69,8 @@ export type PrismellMouth =
   | "flat"
   // a redesign's, set by its temper
   | "pout"
-  | "snarl";
+  | "snarl"
+  | "roar";
 
 /** What the battle tells the rig each frame (all cosmetic). */
 export interface PrismellCue {

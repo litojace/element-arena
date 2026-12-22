@@ -8,7 +8,12 @@ import { MOUTH } from "./shape";
 /** The dip under its nose. */
 const dip = (u: number) => 1.9 * Math.exp(-((u / 0.24) ** 2));
 const MOUTHS = {
-  smile: { half: 0.92, line: dip },
+  // Ends well up, a hint of the dip between.
+  smile: {
+    half: 0.95,
+    line: (u) => 0.45 * dip(u) - 1.4 + 3.4 * u * u,
+    dimple: 0.45,
+  },
   smirk: { half: 0.86, line: (u) => dip(u) + 2.6 * u, dimple: 0.4 },
   open: { half: 0.8, line: (u) => 1.5 * bow(u), gape: (u) => 9 * bow(u, 0.8) },
   o: { half: 0.4, line: (u) => 2 * bow(u), gape: (u) => 7.5 * bow(u, 0.5) },
@@ -20,6 +25,11 @@ const MOUTHS = {
     half: 0.86,
     line: (u) => 3.4 - 6 * u * u,
     gape: (u) => 8 * bow(u, 0.75),
+  },
+  roar: {
+    half: 0.92,
+    line: (u) => 5.5 - 8 * u * u,
+    gape: (u) => 13.5 * bow(u, 0.5),
   },
 } satisfies Record<string, MouthShape>;
 export type MouthName = keyof typeof MOUTHS;

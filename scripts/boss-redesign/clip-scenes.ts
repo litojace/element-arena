@@ -164,7 +164,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
-  "tidelotl-anger": { ...TIDELOTL, ...ANGER },
+  "tidelotl-anger": { ...TIDELOTL, ...ANGER, stays: true },
   "tidelotl-attacks": {
     ...TIDELOTL,
     words: "A wave, bubbles, a tail slam, then a dive and back up",
@@ -188,7 +188,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 8, health: 0 },
     ],
   },
-  "snoozaku-anger": { ...SNOOZAKU, ...ANGER, awake: true },
+  "snoozaku-anger": { ...SNOOZAKU, ...ANGER, awake: true, stays: true },
   "snoozaku-attacks": {
     ...SNOOZAKU,
     words: "A lullaby, a trunk slam, dream bubbles, falling stars",
@@ -214,7 +214,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 7.6, health: 0 },
     ],
   },
-  "prismell-anger": { ...PRISMELL, ...ANGER },
+  "prismell-anger": { ...PRISMELL, ...ANGER, stays: true },
   "prismell-attacks": {
     ...PRISMELL,
     words: "A lance of light, its fan, a crushing halo, a refraction",
@@ -238,7 +238,7 @@ export const SCENES: Record<string, Scene> = {
       { at: 7, health: 0 },
     ],
   },
-  "lumiwick-anger": { ...LUMIWICK, ...ANGER },
+  "lumiwick-anger": { ...LUMIWICK, ...ANGER, stays: true },
   "lumiwick-attacks": {
     ...LUMIWICK,
     words: "A dive, embers falling, a gust, a ring of flame",

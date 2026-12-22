@@ -32,6 +32,8 @@ export interface Scene {
   beats: Beat[];
   /** Snoozaku's: no dream comes over it, so its temper shows. */
   awake?: boolean;
+  /** It keeps its place, facing the first raider, so its face shows. */
+  stays?: boolean;
   /** With `copies`: it drifts there and back between these seconds. */
   drifts?: { to: [number, number]; leaves: number; returns: number };
   /** Inkpurr's: these all through, and it stands where it's told too. */
@@ -79,6 +81,11 @@ export function playRaid(scene: Scene) {
   };
   /** Where the script has them, wherever their own drifting took them. */
   const holdBodies = () => {
+    if (scene.stays) {
+      const [x, y] = scene.raiders[0];
+      [boss.x, boss.y] = scene.from;
+      boss.angle = Math.atan2(y - boss.y, x - boss.x);
+    }
     if (!scene.copies) return;
     [boss.x, boss.y] = drifted(scene, seconds);
     arena.raid.decoys = scene.copies.map(([x, y], i) => ({ id: i + 1, x, y }));

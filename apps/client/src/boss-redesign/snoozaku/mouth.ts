@@ -34,6 +34,13 @@ const MOUTHS = {
     gape: (u) => 14 * bow(u, 0.4),
     teeth: true,
   },
+  // Its yawn into a new chapter, turned to a roar.
+  roar: {
+    half: 0.9,
+    line: (u) => 4 - 15 * u * u,
+    gape: (u) => 23 * bow(u, 0.4),
+    teeth: true,
+  },
 } satisfies Record<string, MouthShape>;
 export type SnoozakuFaceMouth = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as SnoozakuFaceMouth[];

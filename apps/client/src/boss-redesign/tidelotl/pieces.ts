@@ -121,7 +121,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
         name: `gill_${i}${hot ? "_hot" : ""}`,
         box: FROND_BOX,
         q: QUALITY.gill,
-        outline: coral,
+        outline: { ...coral, width: 0.6 },
         fades: [FROND_ROOT],
         paint: (c) => paintFrond(c, i, hot, m),
       });
