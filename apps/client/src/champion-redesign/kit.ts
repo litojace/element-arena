@@ -220,9 +220,14 @@ export const bars = (places: readonly SpinePoint[], bow = 0.35) =>
     .join("");
 /**
  * A bushy shape along a spine: locks of fur overlap toward the tip on both
- * sides. `edge` is its line from the second lock on, open across the root.
+ * sides. `edge` is its line, open across the first `openRoot` locks from the root.
  */
-export function tufted(spine: Spine, locks: number, depth = 0.22) {
+export function tufted(
+  spine: Spine,
+  locks: number,
+  depth = 0.22,
+  openRoot = 1,
+) {
   const places = alongSpine(spine, locks + 1);
   const side = (sign: 1 | -1) =>
     places.slice(1).map((p, i) => {
@@ -263,5 +268,5 @@ export function tufted(spine: Spine, locks: number, depth = 0.22) {
         .join("")
     );
   };
-  return { edge: outline(1), shape: `${outline(0)}Z` };
+  return { edge: outline(openRoot), shape: `${outline(0)}Z` };
 }

@@ -88,11 +88,11 @@ function brush(k: Kit, t: Tones, spine: Spine, back = false) {
         })
         .join(""),
       { outline: edge },
-    ) + ember(k, t, tip.x, tip.y - 1)
+    ) + ember(k, t.p.glow, tip.x, tip.y - 1)
   );
 }
 /** The flame at the tip: small and steady, a night-light. */
-const ember = (k: Kit, t: Tones, x: number, y: number) =>
+export const ember = (k: Kit, glow: string, x: number, y: number) =>
   dot(
     x,
     y - 5,
@@ -102,14 +102,14 @@ const ember = (k: Kit, t: Tones, x: number, y: number) =>
       "ember",
       [x, y - 5, 19],
       [
-        [0, t.p.glow, 0.6],
-        [1, t.p.glow, 0],
+        [0, glow, 0.6],
+        [1, glow, 0],
       ],
     ),
   ) +
   path(
     `M${x} ${y + 6}Q${x - 10} ${y + 3} ${x - 8} ${y - 6}Q${x - 7} ${y - 11} ${x - 3} ${y - 13}Q${x - 3} ${y - 9} ${x} ${y - 9}Q${x - 2} ${y - 17} ${x + 4} ${y - 22}Q${x + 4} ${y - 15} ${x + 8} ${y - 9}Q${x + 12} ${y + 2} ${x} ${y + 6}Z`,
-    t.p.glow,
+    glow,
     ' stroke-width="1.7"',
   ) +
   flat(
