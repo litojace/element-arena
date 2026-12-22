@@ -107,8 +107,8 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            from: { x: 16, y: -10, zoom: 1.34 },
-            to: { x: 12, y: -11, zoom: 1.44 },
+            from: { x: 16, y: -7, zoom: 1.32 },
+            to: { x: 12, y: -8, zoom: 1.4 },
             ms: 5000,
           },
           actors: [
@@ -135,7 +135,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.copiesDont",
               left: 4,
               right: 50,
-              top: 16.5,
+              top: 21.5,
               at: 800,
             },
             {
@@ -143,7 +143,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               line: "story.ch3.shadow.thatsYou",
               left: 4,
               right: 50,
-              top: 30.5,
+              top: 35.5,
               at: 2200,
             },
           ],
