@@ -11,7 +11,7 @@ import {
   SoundLibrary,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
-import { DecodeLine } from "../../apps/client/src/decode-line";
+import { DecodeLine } from "../../apps/client/src/music/decode-line";
 import { MusicLibrary } from "../../apps/client/src/music-files";
 import { COMIC_CUES, CUE_FILES } from "../../apps/client/src/story/comic/cues";
 import { COMICS } from "../../apps/client/src/story/comic/comics";

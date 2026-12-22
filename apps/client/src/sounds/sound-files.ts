@@ -3,7 +3,7 @@ import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import type { SoundFile } from "./files/sound-file";
-import { DECODES, type DecodeLine } from "../decode-line";
+import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
 import type { CueId } from "../sfx-recipes";
 

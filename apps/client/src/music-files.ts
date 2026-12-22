@@ -5,7 +5,7 @@ import spireUrl from "./music/spire.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
-import { DECODES, type DecodeLine } from "./decode-line";
+import { DECODES, type DecodeLine } from "./music/decode-line";
 
 /**
  * The soundtrack: seven recordings (owner, 8 Dec 2026), one file per theme,
@@ -92,7 +92,7 @@ export async function readSong(response: Response) {
  * the last. All seven would take 188 MB, measured: too much for an older
  * iPhone (docs/music.md, "Loading and memory").
  *
- * One song decodes at a time (decode-line.ts), and a room asks for four. A decode
+ * One song decodes at a time (music/decode-line.ts), and a room asks for four. A decode
  * that fails at 32 kHz is tried again at the audio context's own rate. A
  * failed download or decode is tried again the next time it is asked for:
  * nothing turns the recordings off for good (it used to, and the iPhone
