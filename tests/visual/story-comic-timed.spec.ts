@@ -202,23 +202,30 @@ test("words said later cover nobody's earlier ones", async ({ browser }) => {
     "vi",
     PHONE,
   );
-  const [first, , last] = await page
-    .locator(".story-comic .sc-bubble")
-    .evaluateAll((all) =>
-      all.map((b) => {
-        const slot = b.parentElement as HTMLElement;
-        const bubble = b as HTMLElement;
-        const top = slot.offsetTop + bubble.offsetTop;
-        const tag = bubble.querySelector<HTMLElement>(".sc-who");
-        return {
-          top: top + (tag?.offsetTop ?? 0),
-          foot: top + bubble.offsetHeight,
-          resumed: bubble.classList.contains("is-resumed"),
-        };
-      }),
+  await expect(page.locator(".story-comic .sc-words")).toHaveCount(3);
+  // One's two bubbles join, rim over rim (bubbles/placement.ts); no later
+  // words lie on earlier ones.
+  const covered = await page.locator(".story-comic").evaluate((comic) => {
+    const all = [...comic.querySelectorAll<HTMLElement>(".sc-bubble")];
+    const words = all.map((b) => {
+      const range = document.createRange();
+      range.selectNodeContents(b.querySelector(".sc-words")!);
+      return range.getBoundingClientRect();
+    });
+    return words.flatMap((w, i) =>
+      words
+        .slice(i + 1)
+        .filter(
+          (l) =>
+            l.left < w.right &&
+            l.right > w.left &&
+            l.top < w.bottom &&
+            l.bottom > w.top,
+        )
+        .map(() => i),
     );
-  expect(last.top).toBeGreaterThanOrEqual(first.foot);
-  expect(first.resumed, "the first hands its tail to the later one").toBe(true);
+  });
+  expect(covered).toEqual([]);
   await context.close();
 });
 
