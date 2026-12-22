@@ -12,6 +12,7 @@ import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
+import type { Room } from "../still-sheet";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -24,6 +25,8 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** Its eyes closed in sleep (champions and pets). */
+  asleep?: boolean;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
@@ -73,6 +76,11 @@ export interface Guest {
   element: string;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
+  /**
+   * The room it needs round its feet where a champion's (ROOM) is too small:
+   * a long shadow.
+   */
+  room?: Partial<Room>;
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

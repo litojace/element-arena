@@ -103,6 +103,8 @@ export interface ActorFrame {
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
+  /** Its eyes are closed in sleep. */
+  asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
 }
@@ -128,6 +130,10 @@ export function moodAt(a: ComicActor, ms: number): Mood | undefined {
   return mood;
 }
 
+/** Whether an actor sleeps at `ms`: all along, or since it nodded off. */
+export const asleepAt = ({ asleep }: ComicActor, ms: number) =>
+  asleep === true || (!!asleep && asleep.at <= ms);
+
 /** The pose an actor holds at `ms`: its last change by then, or its first. */
 export function heldAt(a: ComicActor, ms: number): AnimationState {
   let pose = a.pose;
@@ -147,13 +153,15 @@ export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
 /** How see-through an Echo is. */
 export const ECHO_ALPHA = 0.58;
+/** How dark a silhouette lies on its wall. */
+const SILHOUETTE_ALPHA = 0.66;
 
 /** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
 export function alphaAt(a: ComicActor, ms: number): number {
   const part = (s: { at: number; ms: number }) =>
     Math.min(1, Math.max(0, (ms - s.at) / s.ms));
   return (
-    (a.echo ? ECHO_ALPHA : 1) *
+    (a.echo ? ECHO_ALPHA : a.silhouette ? SILHOUETTE_ALPHA : 1) *
     (a.comes ? part(a.comes) : 1) *
     (a.leaves ? 1 - part(a.leaves) : 1)
   );
@@ -222,6 +230,7 @@ export function actorFrame(
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
+    asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.

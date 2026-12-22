@@ -6,11 +6,13 @@
 import {
   bloom,
   castShade,
+  clamp01,
   css,
   grain,
   hash01,
   ink,
   mix,
+  pen,
   tone,
   trace,
   fbm,
@@ -178,48 +180,149 @@ export function cup(
   ink(c, 1.5, 0.8);
 }
 
-/** A round teapot, its spout to the right. */
+/** How a round thing takes the room's light, from up and to the left. */
+const roundLight = (u: number, v: number) => {
+  const out = Math.sqrt(Math.max(0, 1 - u * u - v * v));
+  return clamp01(-u * 0.48 - v * 0.62 + out * 0.62);
+};
+
+/**
+ * A cast teapot `s` px round, its foot at (x, y): a lid that sits in it, a
+ * spout that grows out of its side, a handle on two lugs over the top.
+ */
 export function teapot(c: Ctx, x: number, y: number, s: number, col: RGB) {
   const line = s > 40 ? 2.2 : 1.6;
-  const fill = (k: number) => {
-    c.fillStyle = css(tone(col, k));
+  const by = (light: number): RGB =>
+    light > 0.86
+      ? mix(tone(col, 0.34), [255, 250, 236], (light - 0.86) * 3.4)
+      : tone(col, (light - 0.52) * 0.95);
+  const across = (x0: number, y0: number, x1: number, y1: number) => {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, css(by(0.62)));
+    g.addColorStop(0.32, css(by(0.88)));
+    g.addColorStop(1, css(by(0.12)));
+    return g;
+  };
+  const seat = s * 0.085;
+  // Its far lug, then the handle's arch, in cane that catches the light.
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(
+      x + side * s * 0.7,
+      y - s * 1.14,
+      s * 0.11,
+      s * 0.13,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    c.fillStyle = css(by(side < 0 ? 0.6 : 0.3));
     c.fill();
     ink(c, line, 0.8);
-  };
-  // Handle over the top, spout, body, lid.
-  c.beginPath();
-  c.ellipse(x, y - s * 1.35, s * 0.72, s * 0.62, 0, Math.PI, 0);
-  rod(c, s * 0.2, css(GARDEN.timberDeep));
-  c.beginPath();
-  c.moveTo(x + s * 0.7, y - s * 0.55);
-  c.quadraticCurveTo(x + s * 1.2, y - s * 0.6, x + s * 1.42, y - s * 1.28);
-  c.lineTo(x + s * 1.66, y - s * 1.2);
-  c.quadraticCurveTo(x + s * 1.5, y - s * 0.3, x + s * 0.7, y - s * 0.2);
-  c.closePath();
-  fill(-0.12);
-  const body = () => {
+  }
+  const arch = (r: number) => {
     c.beginPath();
-    c.ellipse(x, y - s * 0.68, s, s * 0.68, 0, 0, Math.PI * 2);
+    c.ellipse(x, y - s * 1.16, s * 0.7, s * 0.74, 0, Math.PI, 0);
+    rod(c, s * r, css(GARDEN.timberDeep));
   };
-  body();
-  fill(0);
-  body();
-  grain(c, { x: x - s, y: y - s * 1.4, w: s * 2, h: s * 1.4 }, 1, (px, py) => {
-    const u = (px - x) / s,
-      v = (py - y + s * 0.68) / (s * 0.68);
-    return tone(
-      col,
-      -0.05 - u * 0.2 - v * 0.26 + (fbm(px / 11, py / 11, 6, 3) - 0.5) * 0.3,
-    );
-  });
-  body();
+  arch(0.15);
+  c.beginPath();
+  c.ellipse(
+    x,
+    y - s * 1.17,
+    s * 0.725,
+    s * 0.765,
+    0,
+    Math.PI * 1.14,
+    Math.PI * 1.6,
+  );
+  c.strokeStyle = css(tone(GARDEN.timber, 0.35), 0.8);
+  c.lineWidth = pen(s * 0.05);
+  c.lineCap = "round";
+  c.stroke();
+  // The spout: broad where it leaves the body, its lip turned out.
+  c.beginPath();
+  c.moveTo(x + s * 0.72, y - s * 0.92);
+  c.bezierCurveTo(
+    x + s * 1.14,
+    y - s * 0.84,
+    x + s * 1.18,
+    y - s * 1.12,
+    x + s * 1.4,
+    y - s * 1.36,
+  );
+  c.quadraticCurveTo(x + s * 1.52, y - s * 1.38, x + s * 1.64, y - s * 1.26);
+  c.bezierCurveTo(
+    x + s * 1.44,
+    y - s * 0.9,
+    x + s * 1.36,
+    y - s * 0.42,
+    x + s * 0.74,
+    y - s * 0.28,
+  );
+  c.closePath();
+  c.fillStyle = across(x + s, y - s * 1.1, x + s * 1.28, y - s * 0.44);
+  c.fill();
   ink(c, line, 0.8);
   c.beginPath();
-  c.ellipse(x, y - s * 1.24, s * 0.44, s * 0.14, 0, 0, Math.PI * 2);
-  fill(0.12);
+  c.ellipse(
+    x + s * 1.52,
+    y - s * 1.31,
+    s * 0.12,
+    s * 0.045,
+    0.68,
+    0,
+    Math.PI * 2,
+  );
+  c.fillStyle = css(by(0.02));
+  c.fill();
+  ink(c, line * 0.6, 0.7);
+  // The body, on its foot ring.
   c.beginPath();
-  c.arc(x, y - s * 1.42, s * 0.12, 0, Math.PI * 2);
-  fill(0.2);
+  c.ellipse(x, y - seat, s * 0.54, s * 0.085, 0, 0, Math.PI * 2);
+  c.fillStyle = css(by(0.06));
+  c.fill();
+  ink(c, line, 0.8);
+  const body = () => {
+    c.beginPath();
+    c.ellipse(x, y - s * 0.7, s, s * 0.64, 0, 0, Math.PI * 2);
+  };
+  body();
+  grain(
+    c,
+    { x: x - s, y: y - s * 1.36, w: s * 2, h: s * 1.32 },
+    1,
+    (px, py) => {
+      const u = (px - x) / s,
+        v = (py - y + s * 0.7) / (s * 0.64);
+      // The rows of studs cast round its shoulder.
+      const row = (v + 0.46) / 0.13,
+        stud =
+          row > 0 && row < 3
+            ? Math.sin(Math.asin(Math.max(-1, Math.min(1, u))) * 34) *
+              Math.sin(row * Math.PI)
+            : 0;
+      const light = roundLight(u, v) + Math.max(0, stud) * 0.13;
+      return tone(by(light), (fbm(px / 9, py / 9, 6, 3) - 0.5) * 0.12);
+    },
+  );
+  body();
+  ink(c, line, 0.8);
+  // Its lid, a shade under the rim, and the knob.
+  c.beginPath();
+  c.ellipse(x, y - s * 1.2, s * 0.5, s * 0.15, 0, 0, Math.PI * 2);
+  c.fillStyle = css(by(0.1));
+  c.fill();
+  c.beginPath();
+  c.ellipse(x, y - s * 1.25, s * 0.46, s * 0.15, 0, 0, Math.PI * 2);
+  c.fillStyle = across(x - s * 0.4, y - s * 1.4, x + s * 0.4, y - s * 1.1);
+  c.fill();
+  ink(c, line, 0.8);
+  c.beginPath();
+  c.arc(x, y - s * 1.45, s * 0.11, 0, Math.PI * 2);
+  c.fillStyle = across(x - s * 0.1, y - s * 1.56, x + s * 0.1, y - s * 1.34);
+  c.fill();
+  ink(c, line, 0.8);
 }
 
 /** Steam from a spout at (x, y): a wisp that winds up, widens and thins. */

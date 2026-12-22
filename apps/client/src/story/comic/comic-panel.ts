@@ -64,6 +64,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     figure.dataset.actor = String(index);
     figure.dataset.pose = a.pose;
     figure.style.opacity = String(alphaAt(a, Infinity));
+    figure.classList.toggle("is-silhouette", !!a.silhouette);
     out.push(figure);
   }
   if (a.tag) {
@@ -88,6 +89,7 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
+  if (s.tinted) node.classList.add("is-tinted");
   if (s.until !== undefined) {
     node.classList.add("is-brief");
     node.style.setProperty("--until", `${s.until}ms`);

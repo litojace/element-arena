@@ -11,6 +11,7 @@ import type { Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
+import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
@@ -26,6 +27,12 @@ export type ComicSpeaker = CharacterId | GuestId;
 
 export const isGuest = (who: string): who is GuestId =>
   Object.prototype.hasOwnProperty.call(GUESTS, who);
+
+/** The room a still of an actor is painted in (still-sheet.ts). */
+export const roomOf = ({ who }: { who: ComicSpeaker }): Room => ({
+  ...ROOM,
+  ...(isGuest(who) ? (GUESTS[who] as Guest).room : undefined),
+});
 
 /** How much wider than a champion someone stands (cast/guest.ts). */
 export function girthOf(who: string): number {

@@ -18,6 +18,7 @@ import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
+import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { SQUARE_SET } from "./square";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
@@ -42,4 +43,5 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   ARENA_SET,
   SQUARE_SET,
   TIDELOTL_SHAPE_SET,
+  SNOOZAKU_SHAPE_SET,
 ];

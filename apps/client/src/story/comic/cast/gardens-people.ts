@@ -8,7 +8,11 @@ import { villager } from "./villagers";
 
 export const GARDENS_PEOPLE = {
   ash: villager("Ash", "shadow", "pet-quillpup-ash"),
-  wick: villager("Wick", "shadow", "pet-shellkin-lantern"),
+  /** The lantern on its back is out; `wickLit`: burning again. */
+  wick: villager("Wick", "shadow", "pet-shellkin-lantern", [], {
+    trim: "#4d5a70",
+  }),
+  wickLit: villager("Wick", "shadow", "pet-shellkin-lantern"),
   glim: villager("Glim", "shadow", "pet-sproutling-firefly"),
   matcha: villager("Matcha", "shadow", "pet-sproutling-tea"),
   oldPlum: villager("Old Plum", "shadow", "pet-shellkin-plum"),

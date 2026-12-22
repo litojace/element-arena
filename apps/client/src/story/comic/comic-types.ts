@@ -93,6 +93,11 @@ export interface ComicActor {
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;
+  /**
+   * Asleep on its feet, its eyes closed; nodding off in the panel, from `at`
+   * ms on. Champions and pets (cast/closed-eyes.ts).
+   */
+  asleep?: true | { at: number };
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -137,6 +142,8 @@ export interface ComicActor {
   leaves?: { at: number; ms: number };
   /** An off-key Echo: see-through, as one figure. */
   echo?: boolean;
+  /** Only its shape, dark: a shadow on a wall that moves by itself. */
+  silhouette?: boolean;
 }
 
 export interface ComicBubble {
@@ -177,6 +184,8 @@ export interface ComicSound {
   size: "loud" | "soft";
   /** When it lands, ms from the panel's start. */
   at?: number;
+  /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
+  tinted?: boolean;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */

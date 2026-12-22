@@ -24,6 +24,7 @@ import {
   copyPicture,
 } from "../scenery/gardens-copies";
 import {
+  ROW_LAMP,
   ROW_LIGHTS,
   ROW_STRAYS,
   WIDE_LIGHTS,
@@ -70,6 +71,47 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
+  /** Its lanterns catching, group by group, from the jetty to the Yard. */
+  "gardens-wide-catch": {
+    layers: {
+      far: SKY,
+      mid: [
+        { picture: "gardens-wide" },
+        {
+          picture: "gardens-wide-near",
+          box: WIDE_LIGHTS.near,
+          at: 400,
+          over: 500,
+        },
+        {
+          picture: "gardens-wide-middle",
+          box: WIDE_LIGHTS.middle,
+          at: 950,
+          over: 500,
+        },
+        {
+          picture: "gardens-wide-last",
+          box: WIDE_LIGHTS.far,
+          at: 1500,
+          over: 500,
+        },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Only the lanterns by the jetty lit again. */
+  "gardens-wide-few": {
+    layers: {
+      far: SKY,
+      mid: [
+        { picture: "gardens-wide" },
+        { picture: "gardens-wide-near", box: WIDE_LIGHTS.near },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
   "gardens-wide-close": {
     layers: {
       far: [{ picture: "gardens-far-soft" }],
@@ -98,9 +140,50 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
+  /** Duskveil's lantern set down in the street, its light on what's near. */
+  "gardens-row-lamp": {
+    layers: {
+      far: ROW_SKY,
+      mid: [
+        { picture: "gardens-row" },
+        { picture: "gardens-row-strays", box: ROW_STRAYS },
+        { picture: "gardens-row-lamp", box: ROW_LAMP.light },
+        { picture: "gardens-row-lamp-own", box: ROW_LAMP.lantern },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** One of its doors, open on a dark room. */
+  "gardens-doorway": {
+    layers: { mid: [{ picture: "gardens-doorway" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The Lantern Workshop's long white wall. */
+  "gardens-workshop": {
+    layers: { mid: [{ picture: "gardens-workshop" }] },
+    ground: "painted",
+    light: "moon",
+  },
   "gardens-row-lit": {
     layers: {
       far: ROW_SKY,
+      mid: [
+        { picture: "gardens-row" },
+        { picture: "gardens-row-lit", box: ROW_LIGHTS },
+      ],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Lit, with a bank of dusk coming in over the roofs from the north. */
+  "gardens-row-dusk": {
+    layers: {
+      far: [
+        ...ROW_SKY,
+        { picture: "gardens-dusk", box: { x: 450, y: 30, w: 2700, h: 420 } },
+      ],
       mid: [
         { picture: "gardens-row" },
         { picture: "gardens-row-lit", box: ROW_LIGHTS },
@@ -125,6 +208,23 @@ export const GARDENS_BACKDROPS = {
   },
   "gardens-teahouse-close": {
     layers: { mid: [{ picture: "gardens-teahouse-soft" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Mystowl's cup from above, its lamp's light in the tea. */
+  "gardens-cup": {
+    layers: { mid: [{ picture: "gardens-cup" }] },
+    ground: "painted",
+    light: "moon",
+  },
+  /** The same cup, tipping over. */
+  "gardens-cup-tips": {
+    layers: {
+      mid: [
+        { picture: "gardens-cup" },
+        { picture: "gardens-cup-spilt", at: 400, over: 260 },
+      ],
+    },
     ground: "painted",
     light: "moon",
   },

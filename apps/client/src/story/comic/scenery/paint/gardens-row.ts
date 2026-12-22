@@ -315,7 +315,15 @@ export function rowFar(c: Ctx) {
 
 export const rowUnlit = (c: Ctx) => paintMoonlit(c, SCENE);
 export const rowStrays = (c: Ctx) => paintMoonlit(c, STRAYS);
-export const rowSetDown = (c: Ctx) => void paintLamplight(c, SCENE, "set");
+/** The street with what was moved in it: a light on it falls on that too. */
+const STRAYED: NightScene<"row" | "set"> = {
+  ...SCENE,
+  daylight(c, lamps) {
+    SCENE.daylight(c, lamps);
+    strays(c);
+  },
+};
+export const rowSetDown = (c: Ctx) => void paintLamplight(c, STRAYED, "set");
 export const setDownLantern = (c: Ctx) =>
   duskveilLantern(c, SET_DOWN, { ...OWN_FLAME, throws: GARDEN.amber, air: 1 });
 export const rowLit = (c: Ctx) => void paintLamplight(c, SCENE, "row");

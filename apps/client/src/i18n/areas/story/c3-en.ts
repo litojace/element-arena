@@ -28,25 +28,31 @@ export const storyC3 = {
   "story.ch3.opening.beingNice": "Really? …You're being nice.",
   "story.ch3.opening.tussle": "Tussle me. I'll show you scary.",
   // Panel 4: Teahouse Row.
+  "story.ch3.row.title": "Wrong Door",
   "story.ch3.row.moved":
     "The copies moved everything. Nobody can find their own door.",
   "story.ch3.row.thisOne": "It's this one. I'm almost sure.",
   "story.ch3.row.game": "The copies want a game. Guess which one you are.",
   // Panel 5: the maze.
+  "story.ch3.maze.title": "Smudged",
   "story.ch3.maze.smudging": "Look. That one's smudging.",
   "story.ch3.maze.notFun": "I hide for fun. It isn't having fun.",
   "story.ch3.maze.hide":
     "So don't chase them. Hide. They come to you. Up on the roofs.",
   // Panel 5a: Wick's door.
+  "story.ch3.wick.title": "The Lamplighter",
   "story.ch3.wick.scared": "I'm the lamplighter. I'm scared of the dark.",
   "story.ch3.wick.why": "That's why I'm the lamplighter.",
   // Panel 6: the teahouse.
+  "story.ch3.teahouse.title": "Hush",
   "story.ch3.teahouse.which": "Which match?",
   "story.ch3.teahouse.hush": "Yes. Also, hush. Teahouse rules.",
   // Panel 6a: the Workshop's wall.
+  "story.ch3.workshop.title": "Left Behind",
   "story.ch3.workshop.yours": "Is that yours? You left it here.",
   "story.ch3.workshop.goodSide": "Rude. It has your good side.",
   // Panel 7: the roof.
+  "story.ch3.roof.title": "The Lost One",
   "story.ch3.roof.never": "Nobody's ever been scared of me. Not once.",
   "story.ch3.roof.lost":
     "I wanted to be the thing in the dark. Not the lost one.",
@@ -55,6 +61,7 @@ export const storyC3 = {
   "story.ch3.roof.oh": "…Oh.",
   "story.ch3.roof.aBit": "A bit?!",
   // Panels 8 and 9: the Lantern Yard.
+  "story.ch3.yard.title": "Which One?",
   "story.ch3.yard.welcome": "Welcome—",
   "story.ch3.yard.toThe": "—to the—",
   "story.ch3.yard.name": "—Lantern Yard.",
@@ -63,6 +70,7 @@ export const storyC3 = {
   "story.ch3.yard.boo": "Boo.",
   "story.ch3.yard.aww": "…Aww.",
   // Panels 10 to 12: the one with the shadow.
+  "story.ch3.shadow.title": "Exactly One Shadow",
   "story.ch3.shadow.whichWasI": "…which one was i?",
   "story.ch3.shadow.copiesDont": "Copies don't have one of these.",
   "story.ch3.shadow.thatsYou": "You do. That's you.",
@@ -72,15 +80,20 @@ export const storyC3 = {
   "story.ch3.shadow.hidesBetter": "—it hides better than us.",
   "story.ch3.shadow.veryGood": "And we're very good.",
   // Panel 13: the note.
+  "story.ch3.note.mi": "MI~",
   "story.ch3.note.witnesses": "Eight arms. Eight lanterns. Hi, witnesses.",
   "story.ch3.note.oneShadow":
     "Every lantern lit. Everybody had exactly one shadow.",
   // Panels 14 and 15: the cup, the yawn.
+  "story.ch3.yawn.title": "Mid-Sentence",
   "story.ch3.yawn.notYet": "…Not yet.",
   "story.ch3.yawn.bo": "Bo—",
   "story.ch3.yawn.tea": "Your tea's ready, de—",
   "story.ch3.yawn.sentence":
     "A yawn rolled in from the clouds to the north. Nobody finished a sentence.",
+  // What comes next: chapter 4's Keeper, only its shape.
+  "story.ch3.yawn.next":
+    "Chapter 4 · What the Dream-Eater Dreams · Coming soon",
   // The Keeper's phase, "Lights On" (keepers/inkpurr.ts).
   "story.keeper.hiding": "{title} · HIDING",
   // What to do with its lantern, once the phase's line has been read.

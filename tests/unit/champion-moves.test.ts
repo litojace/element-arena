@@ -13,6 +13,8 @@ import {
   type MoveStage,
 } from "../../apps/client/src/animation/champion-moves";
 
+import { plainWave } from "../../apps/client/src/animation/plain-wave";
+
 /**
  * Each champion's own entrance and victory (champion-moves.ts) keeps the
  * rules written at the top of that file. The rig clamps the head and a
@@ -212,5 +214,23 @@ describe("champion moves", () => {
       Object.keys(VICTORIES).sort(),
     );
     expect(Object.keys(ENTRANCES)).toHaveLength(18);
+  });
+});
+
+describe("the plain wave (a shadow's, in a story comic)", () => {
+  it("begins standing, swings a raised arm both ways, and only leans", () => {
+    expect(play(plainWave, 0).p.armR.rotation).toBeCloseTo(0);
+    const arms: number[] = [];
+    for (let t = 0.3; t < 2; t += 0.02) {
+      const at = play(plainWave, t);
+      arms.push(at.p.armR.rotation);
+      expect(Math.abs(at.spin)).toBeLessThan(MAX_TURN);
+      expect([at.dx, at.dy, at.accents]).toEqual([0, 0, 0]);
+    }
+    expect(Math.max(...arms)).toBeLessThan(-1.3);
+    expect(Math.max(...arms) - Math.min(...arms)).toBeGreaterThan(0.7);
+    // Reduce motion: raised, and still.
+    const [a, b] = [1, 1.3].map((t) => play(plainWave, t, true));
+    expect(a.p.armR.rotation).toBeCloseTo(b.p.armR.rotation);
   });
 });

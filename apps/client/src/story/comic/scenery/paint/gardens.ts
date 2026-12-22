@@ -44,6 +44,7 @@ import {
 import { BOAT } from "./gardens-boat";
 import { CLOSE } from "./gardens-close";
 import { paintCopy, paintCrowd } from "./gardens-copies";
+import { FINALE } from "./gardens-finale";
 import { PROPS } from "./gardens-props";
 import {
   rowFar,
@@ -135,6 +136,7 @@ export const GARDENS_SET = {
     ...BOAT,
     ...CLOSE,
     ...PROPS,
+    ...FINALE,
   },
   soft: {
     "gardens-far-soft": { from: "gardens-far", blur: 14 },

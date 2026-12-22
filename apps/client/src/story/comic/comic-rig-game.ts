@@ -21,10 +21,6 @@ import {
 } from "../../animation/rig-raster";
 import { capGameFrames } from "../../frame-cap";
 import {
-  ANCHOR_X,
-  ANCHOR_Y,
-  CELL,
-  ROW,
   TRIGGER_MS,
   cutOut,
   heldMove,
@@ -35,7 +31,7 @@ import {
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
-import { GUESTS, isGuest } from "./cast";
+import { GUESTS, isGuest, roomOf } from "./cast";
 import { championAssets, championRig } from "./cast/champion";
 import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
@@ -44,6 +40,7 @@ import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
+import { layOutStills } from "./still-sheet";
 
 /** What stands in front of a panel's cast. */
 const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light";
@@ -160,12 +157,12 @@ export class ComicRigGame {
     parking.style.cssText =
       "position:fixed;left:-99999px;top:0;pointer-events:none";
     document.body.append(parking);
-    const cell = CELL * zoom;
+    const sheet = layOutStills(unique.map(roomOf));
     const phaserGame = new Phaser.Game({
       type: Phaser.CANVAS,
       parent: parking,
-      width: Math.min(ROW, unique.length) * cell,
-      height: Math.ceil(unique.length / ROW) * cell,
+      width: sheet.width * zoom,
+      height: sheet.height * zoom,
       transparent: true,
       banner: false,
       audio: { noAudio: true },
@@ -207,11 +204,16 @@ export class ComicRigGame {
   }
 
   /** Lets the figure at `index` fade as one, if it ever isn't whole. */
-  private whole({ echo, comes, leaves }: ComicActor, index: number) {
-    if (!echo && !comes && !leaves) return undefined;
+  private whole(a: ComicActor, index: number) {
+    if (!a.echo && !a.comes && !a.leaves && !a.silhouette) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
-    return new WholeFigure(this.scene, middle - half, middle + half);
+    return new WholeFigure(
+      this.scene,
+      middle - half,
+      middle + half,
+      a.silhouette,
+    );
   }
 
   /** Every pose's still picture, by its key, drawn in one frame. */
@@ -220,17 +222,16 @@ export class ComicRigGame {
     scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     const rigs = unique.map((o, i) => this.rig(o, i));
     let last = 0;
+    const { cells } = layOutStills(unique.map(roomOf));
     unique.forEach((o, i) => {
-      const x = (i % ROW) * CELL + CELL * ANCHOR_X,
-        y = Math.floor(i / ROW) * CELL + CELL * ANCHOR_Y;
-      last = Math.max(last, holdStill(rigs[i], o, x, y));
+      const { x, y, left, top } = cells[i];
+      last = Math.max(last, holdStill(rigs[i], o, x + left, y + top));
     });
     game.step(last, 0);
     const out = new Map<string, PaintedPose>();
-    const cell = CELL * zoom;
     unique.forEach((o, i) => {
       try {
-        out.set(poseKey(o), cutOut(game.canvas, cell, i, zoom));
+        out.set(poseKey(o), cutOut(game.canvas, cells[i], zoom));
       } catch (error) {
         throw new Error(
           `comic-rig-game: ${poseKey(o)}: ${error instanceof Error ? error.message : String(error)}`,
@@ -362,6 +363,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
+          asleep: f.asleep,
         },
         x,
         y,

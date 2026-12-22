@@ -14,6 +14,8 @@ export const INKPURR_GUESTS = {
   inkpurr: {
     ...body,
     name: "Inkpurr",
+    // Its shadow, cast from a lantern at its side.
+    room: { right: 230, bottom: 130 },
     prepare: async () => (await import("./inkpurr-rig")).prepareInkpurr(),
   },
   inkpurrCopy: {

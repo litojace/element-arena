@@ -2,11 +2,15 @@
 // fade, and pictures that come, slide in and go (docs/story-comics.md).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  heldMove,
+  poseKey,
+} from "../../apps/client/src/story/comic/comic-actors";
 import {
   ECHO_ALPHA,
   actorFrame,
   alphaAt,
+  asleepAt,
   facingAt,
   finalFacing,
   motionEnds,
@@ -116,6 +120,41 @@ describe("how a figure shows and looks", () => {
     expect(alphaAt(echo, 1400)).toBe(0);
     expect(alphaAt(echo, 1800)).toBeCloseTo(ECHO_ALPHA / 2);
     expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
+  });
+
+  it("nods off when its time comes, and its still sleeps", () => {
+    const nods: ComicActor = {
+      who: "duskveil",
+      pose: "idle",
+      asleep: { at: 1200 },
+      spot: SPOT,
+    };
+    const all = frames(nods);
+    expect(all.every((f) => f.asleep === f.ms >= 1200)).toBe(true);
+    expect(asleepAt(nods, Infinity)).toBe(true);
+    expect(asleepAt({ ...nods, asleep: true }, 0)).toBe(true);
+    expect(asleepAt({ ...nods, asleep: undefined }, Infinity)).toBe(false);
+  });
+
+  it("a silhouette lies on its wall, never quite black, and is a picture of its own", () => {
+    const shade: ComicActor = {
+      who: "voltkit",
+      pose: "idle",
+      silhouette: true,
+      spot: SPOT,
+    };
+    expect(alphaAt(shade, 0)).toBeGreaterThan(ECHO_ALPHA);
+    expect(alphaAt(shade, 0)).toBeLessThan(1);
+    const order = {
+      who: "voltkit",
+      skin: null,
+      pose: "idle",
+      at: 0,
+      facing: "down",
+      shell: false,
+    } as const;
+    expect(poseKey({ ...order, silhouette: true })).not.toBe(poseKey(order));
+    expect(poseKey({ ...order, asleep: true })).not.toBe(poseKey(order));
   });
 
   it("one that leaves is gone from its still", () => {

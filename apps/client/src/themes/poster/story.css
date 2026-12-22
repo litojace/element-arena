@@ -258,6 +258,10 @@
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }
+/* Only its shape, as its live figure is drawn (whole-figure.ts). */
+:root[data-ui="poster"] .story-comic .sc-actor.is-silhouette {
+  filter: brightness(0);
+}
 
 /* ── lettered sound: cream, ink edge, the element as its hard shadow ── */
 :root[data-ui="poster"] .story-comic .sc-sound {
@@ -277,6 +281,11 @@
 :root[data-ui="poster"] .story-comic .sc-sound.is-soft {
   font-size: clamp(16px, 2.4vw, 22px);
   -webkit-text-stroke-width: 5px;
+}
+
+/* In its element's own colour: a sleeper's lilac Zs. */
+:root[data-ui="poster"] .story-comic .sc-sound.is-tinted {
+  color: color-mix(in oklab, var(--el) 60%, var(--paper));
 }
 
 /* ── bubbles: cream, ink words, the speaker's name in its element ── */
