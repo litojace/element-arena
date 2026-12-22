@@ -191,15 +191,16 @@ const ROOTS =
  * the paw's own size. */
 const HOLDS_AT = [0.22, 1.12, 2.02, 2.92];
 /** The paw under the feet, its toes folded up round them, no higher. */
-const holds: HitFx = (scene, x, y, color, shot) => {
+const holds: HitFx = (scene, x0, y0, color, shot, follow) => {
   const fx = fxFor(scene),
     tones = tonesOf(color),
-    foot = y + FEET,
     root = Math.max(SHUTS, ROOTS),
     lasts = root + LETS_GO;
-  soot(fx, x, foot - 4, 3);
+  soot(fx, x0, y0 + FEET - 4, 3);
   shot(lasts * 1000, (k) => {
-    const t = k * lasts,
+    const { x, y } = follow?.() ?? { x: x0, y: y0 },
+      foot = y + FEET,
+      t = k * lasts,
       shut = fx.reduced ? 1 : ease(clamp01(t / SHUTS)),
       up =
         (fx.reduced ? 1 : clamp01((t + 0.02) / 0.09)) *

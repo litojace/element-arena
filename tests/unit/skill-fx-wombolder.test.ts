@@ -49,6 +49,29 @@ describe.each(Object.entries(LOOKS))("Wombolder with %s", (_name, look) => {
     }
   });
 
+  it("catches Bush Boomerang low, clear of Wombolder's face", () => {
+    const a = move("bush-boomerang"),
+      /** The highest point drawn of it, against the middle of its owner. */
+      top = (from: number, back: boolean) => {
+        const { scene, graphics, outlines } = stage();
+        fxFor(scene).setFighters(new Map([["me", AT]]));
+        wombolderFx[a.id].projectile!(
+          graphics(),
+          {
+            ...{ id: 5, owner: "me", ability: a, color: COLOR },
+            ...{ x: AT.x + from, y: AT.y, vx: a.speed, vy: 0 },
+            ...{ remaining: 100, back },
+          } as unknown as Projectile,
+          500,
+        );
+        return Math.min(...outlines.flat().map((p) => p.y)) - AT.y;
+      };
+    // Its chin is about at its middle.
+    expect(top(5, true)).toBeGreaterThan(-12);
+    expect(top(5, true)).toBeGreaterThan(top(5, false) + 15);
+    expect(top(120, true)).toBeCloseTo(top(120, false), 5);
+  });
+
   it("raises Burrow Rush's ridge as far as Wombolder is drawn, no further", () => {
     const { scene, outlines } = stage(),
       a = move("burrow-rush"),

@@ -9,7 +9,7 @@ import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import { SQ, leaf, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
-import { GREEN } from "./moss";
+import { GREEN, mossOf } from "./moss";
 import { sheds } from "./sheds";
 
 /**
@@ -25,8 +25,8 @@ interface SapTones {
 }
 const sapOf = (color: number): SapTones => ({
   ink: 0x6a3a0c,
-  deep: mixColour(0xc97a1e, color, 0.12),
-  sap: mixColour(0xf6b23c, color, 0.18),
+  deep: mixColour(0xc97a1e, color, 0.2),
+  sap: mixColour(0xf6b23c, color, 0.28),
   shine: 0xfff0c0,
 });
 /** Poured out to its reach in this long (s). */
@@ -123,6 +123,7 @@ function bubble(
   shine(1.14, 1.36, 7);
   shine(1.39, 1.43, 5);
   if (fx.lavish) shine(1.7, 1.84, 4);
+  const moss = mossOf(z.color);
   // Leaves that hang where time is thick, rocking as they hardly fall.
   for (let i = 0; i < (fx.lavish ? LEAVES : 3); i++) {
     const a = (i * TAU) / LEAVES + z.id,
@@ -148,7 +149,7 @@ function bubble(
       { x: at.x - dx, y: at.y - dy },
       { x: at.x + dx, y: at.y + dy },
       3.8,
-      i % 2 ? GREEN.leaf : GREEN.lit,
+      i % 2 ? moss.leaf : moss.lit,
       seen,
       0.2,
     );

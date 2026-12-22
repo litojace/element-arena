@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { hash, type G } from "../fx-kits";
+import { leaf } from "../ultimate-fx/solids";
 import type { StoneTones } from "./stone";
 
 type Pt = { x: number; y: number };
@@ -20,6 +21,32 @@ export const soilOf = (color: number): StoneTones => ({
   shade: mixColour(SOIL_TONES.shade, color, 0.1),
   pale: mixColour(SOIL_TONES.pale, color, 0.3),
 });
+
+/** The grass on it, with enough of the move's colour for a skin's to show. */
+export const turfOf = (color: number) => mixColour(0x5cb552, color, 0.38);
+
+/** A tuft of that grass, three blades from `foot`, blown `lean` along x. */
+export function tuft(
+  g: G,
+  foot: Pt,
+  high: number,
+  lean: number,
+  color: number,
+  alpha = 1,
+) {
+  for (const side of [-6, 0, 6])
+    leaf(
+      g,
+      { x: foot.x + side * 0.4, y: foot.y + 3 },
+      {
+        x: foot.x + side + lean,
+        y: foot.y - high * (side ? 0.7 : 1),
+      },
+      2.2,
+      color,
+      alpha,
+    );
+}
 
 /** A heap of earth, its crest thrown forward by `curl`, lit from the left. */
 export function heap(

@@ -23,6 +23,8 @@ const WOOD: StoneTones = {
 const LEAVES = [0x5cb552, 0x3f8a43, 0xa8e07a];
 /** It flies at chest height, over its shadow. */
 const HIGH = 14;
+/** And where it is caught. */
+const CAUGHT = -7;
 /** Seen from above and in front, as everything flat is. */
 const FLAT = 0.74;
 
@@ -114,19 +116,23 @@ function flight(g: G, pr: Projectile, now: number) {
   fx.floorSolid
     .fillStyle(0x17132b, 0.26)
     .fillEllipse(pr.x, pr.y + 10, r * 2.5, r * 1);
+  // Caught low, in the paws: not across the face.
+  const home = fx.follow(pr.owner)(),
+    near = home ? Math.hypot(home.x - pr.x, home.y - pr.y) : Infinity,
+    high = pr.back ? CAUGHT + (HIGH - CAUGHT) * smoothstep(8, 60, near) : HIGH;
   // Where the arms were a moment ago: two pale strokes, no more.
   if (!fx.reduced)
     for (const [i, late] of [0.55, 0.95].entries())
       blade(
         fx.solid,
         pr.x,
-        pr.y - HIGH,
+        pr.y - high,
         long,
         spin - late * turn,
         bandOf(pr.color),
         0.2 - 0.09 * i,
       );
-  blade(fx.solid, pr.x, pr.y - HIGH, long, spin, bandOf(pr.color));
+  blade(fx.solid, pr.x, pr.y - high, long, spin, bandOf(pr.color));
   // At the far end it cuts through the bush: once, as it turns back.
   if (pr.back) fx.trail(`bb-turn${pr.id}`, 60, () => leaves(fx, pr.x, pr.y, 6));
   else if (fx.lavish && !fx.reduced)

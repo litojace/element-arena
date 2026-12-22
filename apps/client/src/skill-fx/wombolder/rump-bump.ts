@@ -2,11 +2,11 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { dust } from "../../fx-bits/earth";
-import { heap, soilOf } from "../../fx-bits/soil";
+import { heap, soilOf, tuft, turfOf } from "../../fx-bits/soil";
 import { fxFor } from "../../fx-engine";
 import { ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
-import { leaf, onRing, type Pt } from "../../ultimate-fx/solids";
+import { onRing, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { clodHit } from "../stone-hit";
 
@@ -18,7 +18,6 @@ import { clodHit } from "../stone-hit";
 const TOTAL = 440;
 /** The roll is out at the end of the reach by now (ms). */
 const OUT = 170;
-const TURF = 0x5cb552;
 
 /** Half the shove, either side of the aim: the server's arc, no more. */
 export const shoveHalf = (a: Ability) => Math.acos(a.arc ?? 0.15);
@@ -35,9 +34,10 @@ function shove(
 ) {
   const fx = fxFor(scene),
     tones = soilOf(color),
+    turf = turfOf(color),
     half = shoveHalf(a),
     far = a.range * 0.86,
-    heaps = fx.lavish ? 9 : 7,
+    heaps = fx.lavish ? 15 : 11,
     front = onRing(x0, y0 + 12, far * 0.6, angle);
   dust(fx, front.x, front.y, 4, [60, 150], {
     angle,
@@ -76,23 +76,19 @@ function shove(
         p = onRing(x, foot, d * (0.97 + 0.06 * hash(i)), way),
         h = high * (1 - 0.4 * t * t) * (0.85 + 0.3 * hash(i * 7)) * slump,
         // Wide enough to lean on its neighbours: one roll, not molehills.
-        w = 22 + (2.7 * d * half) / heaps,
+        w = 24 + (3.4 * d * half) / heaps,
         g = fx.stand(p.y);
       heap(g, p, w, h, Math.cos(way) * 8 * (1 - 0.5 * out), i * 5, fade, tones);
       // A tuft of the turf that came up with it.
-      if (i % 2 && fx.lavish) continue;
-      for (const lean of [-6, 0, 6])
-        leaf(
-          g,
-          { x: p.x + lean * 0.4, y: p.y - h + 3 },
-          {
-            x: p.x + lean + Math.cos(way) * 5,
-            y: p.y - h - (lean ? 7 : 10) * (1 - 0.45 * out),
-          },
-          2.2,
-          TURF,
-          fade,
-        );
+      if (i % 2) continue;
+      tuft(
+        g,
+        { x: p.x, y: p.y - h },
+        10 * (1 - 0.45 * out),
+        Math.cos(way) * 5,
+        turf,
+        fade,
+      );
     }
   });
 }

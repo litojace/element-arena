@@ -3,14 +3,14 @@ import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
 import { dust } from "../../fx-bits/earth";
-import { soilOf } from "../../fx-bits/soil";
+import { soilOf, tuft, turfOf } from "../../fx-bits/soil";
 import { roughStone, type StoneTones } from "../../fx-bits/stone";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { footShade, onRing } from "../../ultimate-fx/solids";
-import type { MoveFx } from "../move";
+import type { HitFx, MoveFx } from "../move";
 
 /**
  * Grudge Thump: Wombolder stamps one foot and then the other. Each stamp
@@ -74,6 +74,7 @@ function thump(
 ) {
   const fx = fxFor(scene),
     tones = soilOf(color),
+    turf = turfOf(color),
     R = a.radius || 240,
     x = x0,
     foot = y0 + FEET - 2,
@@ -169,23 +170,31 @@ function thump(
         tones,
         { sides: 6, seed: c.seed, alpha: fade },
       );
+      // The bigger ones came up with their grass on.
+      if (c.r > 6)
+        tuft(
+          fx.stand(c.y),
+          { x: c.x, y: c.y - c.r * 1.5 - c.high * up },
+          7,
+          1,
+          turf,
+          fade,
+        );
     }
   });
 }
 
 const PUFF = 520;
-/** Whoever is taunted: a cross little scribble of dust beside their head. */
-function cross(
-  scene: Phaser.Scene,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
+/**
+ * Whoever is taunted: a cross little scribble of dust beside their head, along
+ * with them as they stomp off to Wombolder.
+ */
+const cross: HitFx = (scene, x0, y0, color, shot, follow) => {
   const fx = fxFor(scene),
     tones = soilOf(color);
   shot(fx.reduced ? 420 : PUFF, (k) => {
-    const g = fx.stand(y + 60),
+    const { x, y } = follow?.() ?? { x: x0, y: y0 },
+      g = fx.stand(y + 60),
       alpha = smoothstep(0, 0.14, k) * (1 - smoothstep(0.62, 1, k)),
       at = { x: x + 27, y: y - 27 - 5 * ease(k) },
       line = Array.from({ length: 22 }, (_, i) => {
@@ -200,6 +209,6 @@ function cross(
     g.lineStyle(5, tones.ink, alpha).strokePoints(line);
     g.lineStyle(2.4, tones.pale, alpha).strokePoints(line);
   });
-}
+};
 
 export const grudgeThump: MoveFx = { cast: thump, hit: cross };

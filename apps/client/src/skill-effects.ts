@@ -670,9 +670,10 @@ export function playHit(
   color: number,
   reduced: boolean,
   move?: string,
+  at?: Follow,
 ) {
   const own = move === undefined ? undefined : moveHits[move];
-  if (own) return own(scene, x, y, color, shotIn(scene));
+  if (own) return own(scene, x, y, color, shotIn(scene), at);
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
     kit(scene, x, y, color, shotIn(scene));

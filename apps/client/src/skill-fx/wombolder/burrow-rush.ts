@@ -4,7 +4,7 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
 import { startCharge, stopCharge } from "../../fx-bits/charges";
 import { dust, rocks } from "../../fx-bits/earth";
-import { heap, soilOf } from "../../fx-bits/soil";
+import { heap, soilOf, tuft, turfOf } from "../../fx-bits/soil";
 import { roughStone, type StoneTones } from "../../fx-bits/stone";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
@@ -33,6 +33,7 @@ function ridge(
   made: number[],
   now: number,
   tones: StoneTones,
+  turf: number,
 ) {
   const cos = Math.cos(angle),
     sin = Math.sin(angle),
@@ -60,6 +61,16 @@ function ridge(
       left,
       tones,
     );
+    // The grass it broke through, on every other heap.
+    if (i % 2)
+      tuft(
+        fx.floorSolid,
+        { x: p.x, y: p.y - h * 0.9 },
+        8 * up,
+        cos * 3,
+        turf,
+        left,
+      );
     // Clods that rolled off it to one side.
     const o = i % 2 ? 19 : -19;
     roughStone(
@@ -86,6 +97,7 @@ function burrow(
 ) {
   const fx = fxFor(scene),
     tones = soilOf(color),
+    turf = turfOf(color),
     cos = Math.cos(angle),
     sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
@@ -108,7 +120,7 @@ function burrow(
       while (made.length * STEP <= head - 12) made.push(t);
       if (charge.hit || t >= runs || head >= charge.stop) ended = true;
     }
-    ridge(fx, from, angle, made, t, tones);
+    ridge(fx, from, angle, made, t, tones, turf);
     if (ended || fx.reduced) return;
     // The earth it pushes, breaking up round its front.
     const nose = {
@@ -150,6 +162,7 @@ function bank(
   const way = stopCharge(scene, a, x, y) ?? 0,
     fx = fxFor(scene),
     tones = soilOf(color),
+    turf = turfOf(color),
     foot = y + FEET - 2,
     clods = Array.from({ length: fx.lavish ? 7 : 4 }, (_, i) => ({
       a: way + (hash(i * 3) - 0.5) * 2.6,
@@ -180,6 +193,19 @@ function bank(
         fade,
         tones,
       );
+      // Its two ends still have their grass on.
+      if (Math.abs(t) > 0.4)
+        tuft(
+          fx.stand(p.y),
+          {
+            x: p.x + Math.cos(way + t) * 9,
+            y: p.y - (10 + 14 * Math.abs(t)) * up,
+          },
+          10 * up,
+          Math.cos(way + t) * 4,
+          turf,
+          fade,
+        );
     }
     const t = clamp01((k * BANK) / 300);
     clods.forEach((c, i) => {

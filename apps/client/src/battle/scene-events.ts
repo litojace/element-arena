@@ -37,7 +37,7 @@ import { Ph } from "./arena-scene";
 import { UltCallout } from "./ult-callout";
 import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
-import { fighterDepth, skillColorOf } from "./scene-draw";
+import { fighterDepth, hitSkillColor, skillColorOf } from "./scene-draw";
 import { fighterPack } from "../animation/pack-config";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
@@ -308,9 +308,12 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       ability?.element ?? "",
       event.x,
       event.y,
-      skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
+      hitSkillColor(event, state?.players) ??
+        (ability && abilityColor.get(ability.id)) ??
+        event.color,
       reducedMotion,
       ability?.id,
+      event.target ? kit.fxFor(this).follow(event.target) : undefined,
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
   if (event.kind === "hit" && !reducedMotion)
