@@ -25,6 +25,16 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "절구",
   "story.echo.name": "{name} 에코",
   "story.keeper.count": "페이즈 진행도",
+  "story.hud.wave.one": "{wave}/{waves}웨이브 · 에코 {n}",
+  "story.hud.wave.other": "{wave}/{waves}웨이브 · 에코 {n}",
+  "story.hud.echoes.one": "남은 에코 {n}",
+  "story.hud.echoes.other": "남은 에코 {n}",
+  "story.hud.beat": "에코를 전부 쓰러뜨려요!",
+  "story.brief.label": "스테이지 안내",
+  "story.brief.waves.one":
+    "에코 한 무리: 캐릭터의 복제라 스킬도 전부 써요. 모두 돌려보내요.",
+  "story.brief.waves.other":
+    "에코 {n}웨이브: 캐릭터의 복제라 스킬도 전부 써요. 모두 돌려보내요.",
   "story.rule.noUltimate": "이 스테이지는 궁극기 금지.",
 
   "story.result.kicker": "스토리 · {chapter}장 · {stage}",

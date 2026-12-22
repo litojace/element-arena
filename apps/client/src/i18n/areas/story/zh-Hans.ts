@@ -25,6 +25,16 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "石臼",
   "story.echo.name": "{name}的回响",
   "story.keeper.count": "阶段进度",
+  "story.hud.wave.one": "第 {wave}/{waves} 波 · {n} 个回响",
+  "story.hud.wave.other": "第 {wave}/{waves} 波 · {n} 个回响",
+  "story.hud.echoes.one": "还剩 {n} 个回响",
+  "story.hud.echoes.other": "还剩 {n} 个回响",
+  "story.hud.beat": "打倒所有回响！",
+  "story.brief.label": "关卡简报",
+  "story.brief.waves.one":
+    "一波回响：英雄的复制体，技能一个不少。把它们全送走。",
+  "story.brief.waves.other":
+    "{n} 波回响：英雄的复制体，技能一个不少。把它们全送走。",
   "story.rule.noUltimate": "本关不能用大招。",
 
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",

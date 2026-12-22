@@ -139,8 +139,8 @@ const MODE: Record<StoryStage["kind"], StoryRoomPlan["mode"]> = {
 };
 
 /**
- * The room for a stage (its Encore when `encore`: every bot at Hard),
- * with `seed` choosing the faces of role-only foes and `you` the player's
+ * The room for a stage (its Encore when `encore`: every foe at the row's
+ * Encore level, or its own `encore`), with `seed` choosing the faces of role-only foes and `you` the player's
  * pick (a row with a `STORY_YOU` foe needs it). Throws when the row
  * can't be played in the room its kind names, which the catalog's own
  * test keeps from happening (tests/unit/story-room-plan.test.ts).
@@ -162,7 +162,8 @@ export function storyRoomPlan(
   const kind = stage.kind;
   const place = stage.place;
   const zone = "spireZone" in place ? place.spireZone : 1;
-  const level = (l: StoryBotLevel): StoryBotLevel => (encore ? "hard" : l);
+  const level = (foe: StoryFoe): StoryBotLevel =>
+    encore ? (foe.encore ?? stage.encore ?? "hard") : foe.level;
   const plan: StoryRoomPlan = {
     stageId: stage.id,
     encore,
@@ -174,7 +175,7 @@ export function storyRoomPlan(
     escort: rules.find((r) => r.kind === "escort")?.body ?? null,
     foes: stage.foes.map((foe, i) => ({
       champion: echoChampion(foe, zone, i, seed, stage.allies ?? [], you),
-      level: level(foe.level),
+      level: level(foe),
       echo: !!foe.echo,
       ...(foe.role ? { role: foe.role } : {}),
       wave: foe.wave ?? 0,

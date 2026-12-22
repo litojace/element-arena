@@ -24,6 +24,12 @@ import {
 } from "./spire-battle";
 import { setHudText } from "./hud-dom";
 import { keeperCount, keeperHolding, keeperTitle } from "./story/keeper-phase";
+import { stageLabel } from "./story/stage-label";
+import {
+  storyCaptainName,
+  storyFloor,
+  type StoryFloor,
+} from "./story/story-floor";
 import { recentStoryLine, storyLine } from "./story/story-lines";
 
 const escape = (s: string) =>
@@ -58,6 +64,13 @@ function spireTitle(floor: number, elite?: string) {
   }
   return title;
 }
+
+/** A story stage's own title: its captain's name, else the stage's. */
+const storyTitle = (floor: StoryFloor, { story }: Snapshot, me: Fighter) =>
+  (
+    storyCaptainName(floor, me.character) ??
+    stageLabel(story!.stageId, story!.encore)
+  ).toLocaleUpperCase(locale());
 
 /** Phase thresholds on the health bar (rite choices open there). */
 const MARKS = [67, 33] as const;
@@ -95,7 +108,7 @@ export interface RaidHudView {
 /** Everything the HUD shows for this snapshot. Moves the damage trails along. */
 export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
   const climb = state.raid?.spire;
-  if (climb && climb.kind !== "boss") return spireHudView(state);
+  if (climb && climb.kind !== "boss") return spireHudView(state, me);
   const r = state.raid!,
     boss = state.players.find((p) => p.id === r.bossId),
     stormTwins = r.boss === "storm-twins";
@@ -211,26 +224,33 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
  * The Spire's HUD: wave floors show the floor's progress (no boss); the
  * elite keeps a boss bar and its stagger.
  */
-export function spireHudView(state: Snapshot): RaidHudView {
+export function spireHudView(state: Snapshot, me: Fighter): RaidHudView {
   const r = state.raid!,
     s = r.spire!,
     elite =
       s.kind === "elite"
         ? state.players.find((p) => p.id === s.eliteId)
         : undefined;
+  const story = storyFloor(state);
+  // A story captain on its way: its bar stands full, not a floor's progress.
+  const boss = !!elite || (!!story?.captain && s.clearedAt === undefined);
   const health = elite
     ? Math.max(
         0,
         Math.min(100, (Math.max(0, elite.hp) / Math.max(1, r.maxHp)) * 100),
       )
-    : spireFloorProgress(state);
+    : boss
+      ? 100
+      : spireFloorProgress(state);
   return {
-    key: `spire|${s.kind}|${elite ? "elite" : `floor|${s.waves}`}`,
+    key: `spire|${s.kind}|${boss ? "elite" : `floor|${s.waves}`}`,
     stormTwins: false,
-    title: spireTitle(s.floor, elite?.name),
+    title: story
+      ? storyTitle(story, state, me)
+      : spireTitle(s.floor, elite?.name),
     phase: 1,
     health,
-    trail: healthTrail(elite ? `spire:elite` : `spire:floor`, health),
+    trail: healthTrail(boss ? `spire:elite` : `spire:floor`, health),
     stagger: r.staggerUntil > state.time ? 100 : r.stagger,
     staggerLabel:
       r.staggerUntil > state.time
@@ -239,7 +259,7 @@ export function spireHudView(state: Snapshot): RaidHudView {
     cue: spireCue(state),
     elapsed: time(Math.max(0, s.limit - r.elapsed)),
     twins: [],
-    spire: elite
+    spire: boss
       ? { line: spireHudLine(state), bar: "elite" }
       : {
           line: spireHudLine(state),

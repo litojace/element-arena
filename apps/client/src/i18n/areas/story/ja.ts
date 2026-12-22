@@ -25,6 +25,16 @@ const lines: Lines<typeof story> = {
   "story.escort.mortar": "臼",
   "story.echo.name": "{name}のエコー",
   "story.keeper.count": "フェーズの進み具合",
+  "story.hud.wave.one": "ウェーブ{wave}/{waves} · エコー{n}体",
+  "story.hud.wave.other": "ウェーブ{wave}/{waves} · エコー{n}体",
+  "story.hud.echoes.one": "エコー残り{n}体",
+  "story.hud.echoes.other": "エコー残り{n}体",
+  "story.hud.beat": "エコーを全部倒そう！",
+  "story.brief.label": "ステージの説明",
+  "story.brief.waves.one":
+    "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
+  "story.brief.waves.other":
+    "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.rule.noUltimate": "ここでは必殺技なし。",
 
   "story.result.kicker": "ストーリー · 第{chapter}章 · {stage}",
