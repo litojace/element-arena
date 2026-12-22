@@ -63,11 +63,13 @@ export const CHAPTER_3_GATE: Comic = {
           cues: [{ at: 200, cue: "whoosh", semitones: -7 }],
           bubbles: [
             {
+              // The small one.
               who: "duskveil",
+              from: 1,
               line: "story.ch3.gate.isScary",
               left: 3,
               right: 60,
-              top: 25,
+              top: 12,
               at: 1300,
             },
           ],
