@@ -9,6 +9,12 @@
  * A draft until chapter 7 ships (types.ts: a row an app already draws
  * changes only under a new id).
  *
+ * The Encores (22 Dec): each foe plays at Hard unless its row says otherwise.
+ * `encore` and `encoreHealth` are measured to 55 to 70% wins for a human-like
+ * bot (72 games a stage, scripts/balance/story-stages.ts; before
+ * these it won 15 to 50%). The Keeper's are in
+ * apps/server/src/story/keepers/storm-twins.ts.
+ *
  * Still to come, each with the change that makes the prize (a row never
  * names a reward an app can't give): the Keepers' title "The Twins' Bestie",
  * the comic stickers (6 stars), the Coilworks frame (12) and the Twins'
@@ -39,7 +45,7 @@ export const CHAPTER_7: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "neon-rooftop" },
-      foes: [{ champion: "voltkit", level: "normal" }],
+      foes: [{ champion: "voltkit", level: "normal", encoreHealth: 0.75 }],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -59,8 +65,8 @@ export const CHAPTER_7: StoryChapter = {
       place: { court: "conductor-ring" },
       foes: [
         { champion: "voltkit", level: "normal", echo: true },
-        { champion: "coilemur", level: "normal", echo: true },
-        { champion: "auralynx", level: "normal", echo: true },
+        { champion: "coilemur", level: "normal", encore: "normal", echo: true },
+        { champion: "auralynx", level: "normal", encore: "normal", echo: true },
       ],
       rounds: 2,
       rules: [
@@ -84,7 +90,7 @@ export const CHAPTER_7: StoryChapter = {
       kind: "teams",
       place: { court: "neon-rooftop" },
       foes: [
-        { champion: "auralynx", level: "normal", echo: true },
+        { champion: "auralynx", level: "normal", encore: "normal", echo: true },
         { champion: "tidefin", level: "normal", echo: true },
       ],
       allies: ["coilemur"],
@@ -113,10 +119,11 @@ export const CHAPTER_7: StoryChapter = {
         {
           champion: "coilemur",
           level: "normal",
+          encoreHealth: 0.9,
           echo: true,
           borrows: "polarity",
         },
-        { champion: "voltkit", level: "normal", echo: true },
+        { champion: "voltkit", level: "normal", encoreHealth: 0.9, echo: true },
       ],
       allies: ["voltkit"],
       goals: [
@@ -137,16 +144,23 @@ export const CHAPTER_7: StoryChapter = {
       place: { court: "conductor-ring" },
       // The lesson: two captains, one moment. At Normal (captain.ts). In the
       // Encore only Voltkit plays at Hard: with both there a human-like bot
-      // won 7% of its games (scripts/balance/story-stages.ts, 54 games, 22 Dec).
+      // won 7% of its games.
       foes: [
         {
           champion: "auralynx",
           level: "normal",
           encore: "normal",
+          encoreHealth: 0.85,
           echo: true,
           captain: true,
         },
-        { champion: "voltkit", level: "normal", echo: true, captain: true },
+        {
+          champion: "voltkit",
+          level: "normal",
+          encoreHealth: 0.85,
+          echo: true,
+          captain: true,
+        },
       ],
       allies: ["coilemur"],
       rounds: 2,
@@ -171,10 +185,34 @@ export const CHAPTER_7: StoryChapter = {
       // Normal, 31% and 85% (scripts/balance/story-stages.ts, 54 games
       // each, 22 Dec).
       foes: [
-        { role: "front", level: "normal", echo: true, wave: 0 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 0 },
-        { role: "caster", level: "normal", echo: true, wave: 1 },
-        { role: "front", level: "normal", echo: true, wave: 1 },
+        {
+          role: "front",
+          level: "normal",
+          encore: "normal",
+          echo: true,
+          wave: 0,
+        },
+        {
+          role: "skirmisher",
+          level: "normal",
+          encore: "normal",
+          echo: true,
+          wave: 0,
+        },
+        {
+          role: "caster",
+          level: "normal",
+          encore: "normal",
+          echo: true,
+          wave: 1,
+        },
+        {
+          role: "front",
+          level: "normal",
+          encore: "normal",
+          echo: true,
+          wave: 1,
+        },
         { role: "front", level: "normal", echo: true, wave: 2 },
         { role: "caster", level: "normal", echo: true, wave: 2 },
         { role: "skirmisher", level: "normal", echo: true, wave: 2 },
@@ -214,9 +252,24 @@ export const CHAPTER_7: StoryChapter = {
       kind: "ffa",
       place: { court: "conductor-ring" },
       foes: [
-        { champion: "coilemur", level: "normal", echo: true },
-        { champion: "cindrake", level: "normal", echo: true },
-        { champion: "wombolder", level: "normal", echo: true },
+        {
+          champion: "coilemur",
+          level: "normal",
+          encoreHealth: 0.7,
+          echo: true,
+        },
+        {
+          champion: "cindrake",
+          level: "normal",
+          encoreHealth: 0.7,
+          echo: true,
+        },
+        {
+          champion: "wombolder",
+          level: "normal",
+          encoreHealth: 0.7,
+          echo: true,
+        },
       ],
       rounds: 2,
       rules: [{ kind: "mutator", id: "giants" }],

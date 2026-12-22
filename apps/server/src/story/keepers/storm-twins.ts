@@ -19,4 +19,8 @@ export const STORM_TWINS_KEEPER: StoryKeeper = {
   // in 205 s, a human-like one 100% in 173 s; the Encore at x1.7, a
   // human-like one 94% in 247 s.
   health: { trail: 2.1, encore: 1.7 },
+  // The Encore is made harder by its hits instead, to 55 to 70% for a
+  // human-like bot: 94% won at x1, 82% at x1.25 (72 games each), 76% at x1.4
+  // (144), 65% at x1.45 and 55% at x1.5 (216 each).
+  encoreDamage: 1.45,
 };
