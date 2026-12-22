@@ -51,8 +51,13 @@
    piece it sits on; the sill is the room's own, in its own colours. */
 :root[data-ui="poster"]
   .den-keepers[data-den="cabin"]
-  :is(.dk-group > .dk-turn, .dk-piece:not(.dk-piece-cabin-sill)) {
+  :is(.dk-group > .dk-turn, .dk-piece) {
   filter: brightness(0.94) sepia(0.14) saturate(1.08);
+}
+:root[data-ui="poster"]
+  .den-keepers[data-den="cabin"]
+  .dk-piece.dk-piece-cabin-sill {
+  filter: none;
 }
 :root[data-ui="poster"]
   .den-keepers[data-den="space"]

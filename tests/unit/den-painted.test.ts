@@ -58,7 +58,9 @@ describe("the dens' painted pictures", () => {
             e.name === "lobby-dens" ||
             `${dir}/${e.name}`.endsWith("story/comic/scenery/paint") ||
             // The Plaza's painters, build-time only too (plaza-painted.test.ts).
-            `${dir}/${e.name}`.endsWith("plaza/paint")
+            `${dir}/${e.name}`.endsWith("plaza/paint") ||
+            // The small Keepers' furniture, too (den-keepers.test.ts).
+            `${dir}/${e.name}`.endsWith("story/den-keepers/paint")
             ? []
             : users(`${dir}/${e.name}`)
           : /\.ts$/.test(e.name) &&

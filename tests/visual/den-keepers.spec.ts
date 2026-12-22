@@ -417,7 +417,11 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
               ),
             ).length,
       );
-    expect(await moving()).toBeGreaterThan(6);
+    // Two have their turn (stirs.ts), in its loops.
+    await expect.poll(moving).toBeGreaterThan(0);
+    expect(await page.locator(".dk.is-stirring").count()).toBeLessThanOrEqual(
+      2,
+    );
     await askReducedMotion(page, true);
     await expect.poll(moving).toBe(0);
     // Past every moment they would have had (acts.ts: one in 0.9 to 2.2 s).
