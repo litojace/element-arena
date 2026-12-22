@@ -8,3 +8,8 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `7-stamp-later-chapters.png`: room for later chapters, with test data.
 - `8-stamp-zoom.png`: every stamp enlarged, in Vietnamese, English and Japanese at 667x375.
 - `9-notebook-question.png`: the World Notebook's stamp on main beside the card's, both with the Keeper just beaten.
+
+## The frames and titles of chapters 2 to 7 (branch claude/story-frames-2-7)
+
+- `10-frames-chapters-2-7.png`: each frame with its Keeper's title on the player card (desktop at 2x), and in the Lobby's corner (667x375 at 3x).
+- `11-frames-zoom.png`: the crests, the lantern, the rainbow, the tail tip and a pearl, card pixels enlarged 4x.
