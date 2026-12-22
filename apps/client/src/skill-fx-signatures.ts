@@ -162,7 +162,6 @@ const shed =
     );
   };
 const LAVA = [0xff6a2a, 0xffb347, 0xffd76a];
-const ICE = [0xdff8ff, 0xb8ecff, 0x8fd8ff];
 const SPARK = [WHITE, 0xfff6c2, 0x9fe8ff];
 const CHESTNUT = [0x7a4a24, 0x4a2c14, 0xc98b4a];
 
@@ -340,125 +339,6 @@ const heatCracks: ZoneFn = (g, z, progress) => {
       d = Math.random() * z.radius * 0.8;
     embers(fx, z.x + Math.cos(aa) * d, z.y + Math.sin(aa) * d * SQ, 1, 25);
   });
-};
-
-// ───────────── Water and ice ─────────────
-const iceTrail = shed(0.06, (fx, x, y) =>
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: 1,
-    kind: "mote",
-    color: ICE,
-    speed: [5, 20],
-    up: [-10, 10],
-    life: [0.4, 0.7],
-    size: [1, 2],
-    grav: 40,
-    drag: 1.4,
-  }),
-);
-const shatter: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Ice breaks into chunks that skitter and bounce, with a puff of frost.
-  chunks(fx, x, y, 7, ICE, [50, 160], [1.4, 2.6]);
-  fx.burst({
-    x,
-    y,
-    z: 10,
-    count: 3,
-    kind: "smoke",
-    color: [0xf2fdff, 0xdff8ff],
-    speed: [20, 70],
-    up: [10, 40],
-    life: [0.5, 0.9],
-    size: [9, 15],
-    drag: 2,
-  });
-};
-const frostBloomBurst: ZoneFn = (g, z, progress) => {
-  const fx = fxFor(g.scene),
-    a = z.ability;
-  if (progress < (a.tickDelay ?? 0.35) / a.duration) return;
-  fx.trail(`sig-fb${z.id}`, 999, () => {
-    // Ice crystals punch up through the floor; cold fog rolls out over it.
-    ring(10, (aa) =>
-      chunks(
-        fx,
-        z.x + Math.cos(aa) * z.radius * 0.6,
-        z.y + Math.sin(aa) * z.radius * 0.6 * SQ,
-        2,
-        ICE,
-        [40, 140],
-        [2, 3.4],
-      ),
-    );
-    ring(12, (aa) =>
-      fx.burst({
-        x: z.x,
-        y: z.y,
-        z: 4,
-        count: 1,
-        kind: "smoke",
-        color: [0xf2fdff, 0xdff8ff],
-        angle: aa,
-        spread: 0.15,
-        speed: [z.radius * 0.8, z.radius * 1.2],
-        up: [5, 20],
-        life: [0.7, 1.1],
-        size: [14, 20],
-        drag: 2,
-      }),
-    );
-    fx.decal({
-      kind: "wet",
-      x: z.x,
-      y: z.y,
-      r: z.radius * 0.9,
-      color: 0xdff8ff,
-      life: 3.5,
-    });
-  });
-};
-const frostBreath: ChannelFn = (g, a, x, y, angle) => {
-  const fx = fxFor(g.scene),
-    reach = a.range || 200,
-    spread = Math.acos(a.arc ?? 0.7) * 0.8;
-  const tx = x + Math.cos(angle) * reach,
-    ty = y + Math.sin(angle) * reach;
-  // A cold fog hangs where the breath lands.
-  fx.soft(tx, ty, reach * 0.28, 0xdff8ff, 0.22, 0.7);
-  fx.glow(tx, ty, reach * 0.32, 0x9fe8ff, 0.2, true);
-  // A blizzard of frost blown out, freezing to chips at the far end.
-  fx.trail(`sig-fbr-${Math.round(x)}-${Math.round(y)}`, 0.03, () => {
-    fx.burst({
-      x: x + Math.cos(angle) * 24,
-      y: y + Math.sin(angle) * 24,
-      z: 16,
-      count: 2,
-      kind: "mote",
-      color: [WHITE, 0xdff8ff],
-      angle,
-      spread,
-      speed: [reach * 1.2, reach * 1.8],
-      up: [-10, 10],
-      life: [0.4, 0.6],
-      size: [1, 2.2],
-      drag: 0.6,
-    });
-  });
-  fx.trail(`sig-fbc-${Math.round(x)}-${Math.round(y)}`, 0.12, () =>
-    chunks(
-      fx,
-      x + Math.cos(angle) * reach,
-      y + Math.sin(angle) * reach,
-      1,
-      ICE,
-      [20, 70],
-      [1.2, 2.2],
-    ),
-  );
 };
 
 // ───────────── Electric ─────────────
@@ -1342,10 +1222,6 @@ const SIGNATURES: Record<string, Sig> = {
   "crest-flare": { channel: crestFlare },
   "magma-leap": { impact: magmaSplat },
   "heat-cracks": { zone: heatCracks },
-  // Water and ice
-  "rime-shard": { projectile: iceTrail, impact: shatter },
-  "frost-bloom": { zone: frostBloomBurst },
-  "frost-breath": { channel: frostBreath },
   // Electric
   "spark-dart": { projectile: sparkTrail, impact: zap },
   "static-lance": { projectile: sparkTrail, impact: zap },

@@ -48,6 +48,8 @@ export type PartPoint = (
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
 export interface Follow {
   (): Point | undefined;
+  /** Whom it follows: what a drawing held over frames is kept under. */
+  id?: string;
   /**
    * Where a landmark of its art is drawn now: (ax, ay) on the front art's
    * 200×190 canvas, turned and posed with it. An effect that leaves a paw or

@@ -390,6 +390,7 @@ export class Fx {
     let follow = this.follows.get(id);
     if (!follow) {
       follow = Object.assign(() => this.drawnAt.get(id), {
+        id,
         part: ((part, ax, ay) =>
           this.partPoint(id, part, ax, ay)) as Follow["part"],
       });
