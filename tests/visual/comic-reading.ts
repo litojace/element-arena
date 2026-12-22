@@ -584,16 +584,31 @@ export function shadowProblems(page: Page) {
   });
 }
 
+/**
+ * The same once the live cast is where it stays: `settle` ends the CSS, not
+ * a rig still on its way (a leap onto a jetty), and its shadow goes with it.
+ */
+async function restingShadows(page: Page) {
+  const until = Date.now() + 10_000;
+  let found = await shadowProblems(page);
+  while (found.length && Date.now() < until) {
+    await page.waitForTimeout(250);
+    found = await shadowProblems(page);
+  }
+  return found;
+}
+
 /** All that is wrong with the page as shown, its words' marks apart. */
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
-  ...(await shadowProblems(page)),
+  ...(await restingShadows(page)),
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];
 
 /**
- * Every page of the comic, whole, checked; `reply` is picked where it asks
- * (its first when not named). Returns the pages read.
+ * Every page of the comic, whole, checked. A page that asks is answered with
+ * `reply` where it is one of its own, else with its first. Returns the pages
+ * read.
  */
 export async function checkEveryPage(
   page: Page,
@@ -609,12 +624,21 @@ export async function checkEveryPage(
     expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
-    const replies = page.locator(
-      `.story-comic .sc-reply${reply ? `[data-reply="${reply}"]` : ""}`,
-    );
-    if (await replies.count()) await replies.first().click();
+    // Its cast plays live: a panel whose rigs can't start keeps its stills,
+    // and only the page's console says so.
+    await expect(
+      page.locator(
+        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory):not(.is-live)",
+      ),
+      `${name} ${id}: stills only`,
+    ).toHaveCount(0);
+    const replies = page.locator(".story-comic .sc-reply");
+    const named = page.locator(`.story-comic .sc-reply[data-reply="${reply}"]`);
+    if (await replies.count())
+      await ((await named.count()) ? named : replies.first()).click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    else throw new Error(`${name}: page ${id} has no way on`);
     if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;

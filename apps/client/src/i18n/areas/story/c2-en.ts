@@ -162,4 +162,15 @@ export const storyC2 = {
   "story.line.c2GlacelleOut": "Glacelle: It's cold in there. Thanks.",
   "story.line.c2Again": "Tidefin: Again. Faster.",
   "story.line.c2TideBack": "Tidelotl lets the tide come back.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c2-t1": "Keep up with Tidefin, or it goes alone.",
+  "story.why.c2-t2": "Grab Coral's pearls before the tide does. Or the Echoes.",
+  "story.why.c2-s2":
+    "Two Echoes in Captain Barnacle's boat, on a roof. Clear them off.",
+  "story.why.c2-t3": "Echoes are riding the tide in. Everything's faster.",
+  "story.why.c2-t4": "The winner slides first. Glacelle wants to slide first.",
+  "story.why.c2-s1":
+    "Mossloth is late for a tussle. Very late. Help it show up.",
+  "story.why.c2-t5": "Tidefin's stuck. Pop the bubbles aimed at it.",
+  "story.why.c2-t8": "The king wants everybody out. Go and ask why.",
 };

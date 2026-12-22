@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   checkEveryPage,
@@ -30,9 +31,51 @@ const RUNS: { lang: Locale; size: Size }[] = [
   { lang: "es", size: { width: 1440, height: 900, phone: false } },
 ];
 
-for (const [chapter, ids] of CHAPTERS)
+/**
+ * The replies a comic is read once for: each that a page waits on, and one
+ * that none does (none at all: one plain read). Replies that lead to the same
+ * pages read the same, and their buttons are all checked on their own page.
+ */
+const answers = (comic: Comic): (string | undefined)[] => {
+  const ids = comic.pages.flatMap((p) => (p.replies ?? []).map((r) => r.id));
+  const leads = (id: string) => comic.pages.some((p) => p.after === id);
+  const same = ids.find((id) => !leads(id));
+  const each = ids.filter((id) => leads(id) || id === same);
+  return each.length ? each : [undefined];
+};
+/** The pages a reader who picked `reply` sees. */
+const pagesAfter = (comic: Comic, reply?: string) =>
+  comic.pages.filter((p) => !p.after || p.after === reply).map((p) => p.id);
+
+/** What one test reads at most: about a minute and a half on the cloud container. */
+const PAGES_A_TEST = 40;
+const readings = (comic: Comic) =>
+  answers(comic).reduce((n, reply) => n + pagesAfter(comic, reply).length, 0);
+/** A chapter's comics in order, cut into tests of about that many pages. */
+const partsOf = (ids: readonly string[]) => {
+  const parts: string[][] = [[]];
+  let pages = 0;
+  for (const id of ids) {
+    const more = readings(COMICS.find((c) => c.id === id)!);
+    if (pages && pages + more > PAGES_A_TEST) {
+      parts.push([]);
+      pages = 0;
+    }
+    parts.at(-1)!.push(id);
+    pages += more;
+  }
+  return parts;
+};
+const TESTS = [...CHAPTERS].flatMap(([chapter, ids]) =>
+  partsOf(ids).map((part, i, all) => ({
+    name: `${chapter}'s other comics${all.length > 1 ? ` (${i + 1} of ${all.length})` : ""}`,
+    ids: part,
+  })),
+);
+
+for (const { name, ids } of TESTS)
   for (const { lang, size } of RUNS)
-    test(`${chapter}'s other comics read whole in ${lang} at ${label(size)}`, async ({
+    test(`${name} read whole in ${lang} at ${label(size)}`, async ({
       browser,
     }, info) => {
       test.setTimeout(300_000);
@@ -44,21 +87,20 @@ for (const [chapter, ids] of CHAPTERS)
       );
       try {
         for (const [i, id] of ids.entries()) {
-          if (i) await openOver(page, id);
-          const pages = await checkEveryPage(
-            page,
-            `${id}-${lang}-${label(size)}`,
-            size,
-            { info },
-          );
           const comic = COMICS.find((c) => c.id === id)!;
-          // It picks the first reply: a page after another is not read.
-          const picked = comic.pages.map((p) => p.replies?.[0].id);
-          expect(pages, id).toEqual(
-            comic.pages
-              .filter((p) => !p.after || picked.includes(p.after))
-              .map((p) => p.id),
-          );
+          // Read once for each answer: a page after a reply shows only then.
+          for (const [r, reply] of answers(comic).entries()) {
+            if (i || r) await openOver(page, id);
+            const pages = await checkEveryPage(
+              page,
+              [id, reply, lang, label(size)].filter(Boolean).join("-"),
+              size,
+              { info, reply },
+            );
+            expect(pages, `${id} ${reply ?? ""}`).toEqual(
+              pagesAfter(comic, reply),
+            );
+          }
         }
         expect(errors).toEqual([]);
       } finally {
