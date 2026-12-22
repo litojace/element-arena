@@ -3,6 +3,7 @@
  * water, and that night the ground answers. Then what comes next.
  */
 import type { Comic } from "../comic-types";
+import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_ONE_NIGHT: Comic = {
   id: "ch1.oneNight",
@@ -21,8 +22,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           ms: 5000,
           cues: [
             { at: 500, cue: "bonk" },
-            { at: 1000, cue: "do" },
-            { at: 4200, cue: "humTrue", volume: 0.8 },
+            { at: 1000, cue: "keeperNote", semitones: KEEPER_NOTES.do },
+            { at: 4200, cue: "mm" },
           ],
           camera: {
             from: { x: 0, y: 2, zoom: 1.3 },

@@ -58,24 +58,6 @@ export const CHAPTER_1_CUES = {
       ],
     },
   },
-  // "One soft hum, perfectly in tune": the Vale's note with nothing bent.
-  humTrue: {
-    recording: "story-hum-true",
-    recipe: {
-      gain: fromDb(-11),
-      layers: [
-        {
-          tone: "triangle",
-          from: 330,
-          to: 330,
-          length: 1.5,
-          attack: 0.4,
-          hold: 0.3,
-          level: 0.12,
-        },
-      ],
-    },
-  },
   // "A whistle toot": two, short and longer.
   whistle: {
     recording: "story-whistle",
@@ -145,18 +127,6 @@ export const CHAPTER_1_CUES = {
       layers: [
         { tone: "sine", from: 420, to: 130, length: 0.22, level: 0.5 },
         grit(1500, 600, 0.12, 0.4, { attack: 0.003 }),
-      ],
-    },
-  },
-  // "One clean, bell-like note": the pillar's DO, a C.
-  do: {
-    recording: "story-do",
-    recipe: {
-      gain: fromDb(-10.5),
-      layers: [
-        ring(261.6, 1.6, 0.2),
-        ring(523.3, 1.5, 0.14),
-        ring(1318.5, 0.9, 0.05),
       ],
     },
   },

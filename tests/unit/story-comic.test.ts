@@ -443,6 +443,29 @@ describe("the comic's sounds", () => {
       [...cues.map(([at]) => at)].sort((a, b) => a - b),
     );
   });
+  it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    const { comicCall } =
+      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { KEEPER_NOTES } =
+      await import("../../apps/client/src/story/comic/cues/notes");
+    const cues = panelCues({
+      ...comic.pages[2].panels[0],
+      bubbles: [],
+      cues: [
+        { at: 100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+        { at: 200, cue: "mm", cutAfter: 300 },
+      ],
+    }).slice(1);
+    const calls = cues.map(([, cue, volume, how]) =>
+      comicCall(cue, volume, how),
+    );
+    // FA is a fourth above DO.
+    expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
+    expect(calls[0].cut).toBeUndefined();
+    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
+  });
   it("drops what was still to come on the next panel, a finish or a close", async () => {
     const { vi } = await import("vitest");
     const { ComicCues } =

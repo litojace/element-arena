@@ -19,7 +19,7 @@ export const CHAPTER_1_ACORN: Comic = {
           backdrop: "well-dry",
           width: 1,
           ms: 3000,
-          cues: [{ at: 1000, cue: "humTrue" }],
+          cues: [{ at: 1000, cue: "mm", volume: 1.8 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 2, zoom: 1.16 },
