@@ -49,7 +49,7 @@ export const CHAPTER_2: StoryChapter = {
       rules: [{ kind: "mutator", id: "quick" }],
       goals: [
         { kind: "clear" },
-        { kind: "under", seconds: 100 },
+        { kind: "under", seconds: 70 },
         { kind: "hazard-on-enemy", times: 1 },
       ],
       after: [],
@@ -119,7 +119,7 @@ export const CHAPTER_2: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "every-round" },
-        { kind: "round-from-below", health: 0.7 },
+        { kind: "round-from-below", health: 0.8 },
       ],
       after: ["c2-t3"],
       encore: "hard",
@@ -145,7 +145,7 @@ export const CHAPTER_2: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "ally-no-down", allies: ["tidefin"] },
-        { kind: "answer-borrowed", times: 6 },
+        { kind: "answer-borrowed", times: 9 },
       ],
       after: ["c2-t4"],
       encore: "hard",
@@ -162,7 +162,7 @@ export const CHAPTER_2: StoryChapter = {
       allies: ["tidefin", "glacelle"],
       goals: [
         { kind: "clear" },
-        { kind: "pillars", times: 3 },
+        { kind: "pillars", times: 5 },
         { kind: "first-try" },
       ],
       after: ["c2-t5"],
@@ -210,7 +210,7 @@ export const CHAPTER_2: StoryChapter = {
       goals: [
         { kind: "clear" },
         { kind: "no-down" },
-        { kind: "orbs-taken", times: 5 },
+        { kind: "orbs-taken", times: 9 },
       ],
       after: ["c2-t2"],
       encore: "hard",
