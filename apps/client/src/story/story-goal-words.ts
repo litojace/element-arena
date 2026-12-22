@@ -2,11 +2,53 @@
  * A story stage's star goals in the player's language (packages/shared/
  * src/story/star-goals.ts, StarGoal): one line each, for the stage's
  * results (story-results.ts) and, later, its card. Every kind has its
- * line: the switch is exhaustive, so a new kind fails to compile here.
+ * line: the switch is exhaustive, so a new kind fails to compile here. A
+ * goal about the stage's Keeper or its captain's borrowed move reads which
+ * one it is from the stage.
  */
 import { CHARACTERS } from "../../../../packages/shared/src/index";
+import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
+import { ANSWERED_MECHANICS } from "../../../../packages/shared/src/story/goal-fit";
 import type { StarGoal } from "../../../../packages/shared/src/story/star-goals";
-import { locale, t } from "../i18n";
+import type { StoryStage } from "../../../../packages/shared/src/story/types";
+import { locale, t, type MessageKey } from "../i18n";
+import { skillName } from "../skill-words";
+
+/** What a goal's words read of its stage. */
+type GoalStage = Pick<StoryStage, "id" | "place" | "foes" | "rules">;
+
+/** The stage's Keeper: a goal about it is only on a Keeper stage (goal-fit.ts). */
+function keeperOf({ id, place }: GoalStage): RaidBossId {
+  if ("raid" in place) return place.raid;
+  throw new Error(`Story stage ${id}: a goal about a Keeper, and it has none`);
+}
+
+/** The captain's borrowed move, one with an answer of its own (goal-fit.ts). */
+function borrowedBy({ id, foes }: GoalStage) {
+  const move = foes.find((f) => f.borrows)?.borrows;
+  const answered = ANSWERED_MECHANICS.find((m) => m === move);
+  if (answered) return answered;
+  throw new Error(`Story stage ${id}: no answer to its borrowed move`);
+}
+
+/** A skill's shown name, from its id. */
+function skillById(id: string) {
+  const all = Object.values(CHARACTERS).flatMap((c) => [c.basic, ...c.skills]);
+  return skillName(all.find((a) => a.id === id) ?? { id, name: id });
+}
+
+/** "Never", "once at most", "{n} times at most": the line for a most of `n`. */
+const atMost = (
+  base: "story.goal.skillHits" | "story.goal.skillHitsRound",
+  n: number,
+): MessageKey => `${base}.${n === 0 ? "none" : n === 1 ? "one" : "other"}`;
+
+/** Who the stage asks the player to keep alive (goal-fit.ts). */
+function escortOf({ id, rules }: GoalStage) {
+  const escort = rules?.find((r) => r.kind === "escort");
+  if (escort) return escort.body;
+  throw new Error(`Story stage ${id}: a goal about an escort, and it has none`);
+}
 
 /** Champions' names as one phrase ("Terradon and Pangrove", "A or B"). */
 function names(
@@ -21,7 +63,7 @@ function names(
   }
 }
 
-export function goalText(goal: StarGoal): string {
+export function goalText(goal: StarGoal, stage: GoalStage): string {
   switch (goal.kind) {
     case "clear":
       return t("story.goal.clear");
@@ -72,7 +114,39 @@ export function goalText(goal: StarGoal): string {
     case "hazard-on-enemy":
       return t("story.goal.hazardOnEnemy", { n: goal.times });
     case "pillars":
-      return t("story.goal.pillars", { n: goal.times });
+      return t(`story.goal.pillars.${keeperOf(stage)}`, { n: goal.times });
+    case "keeper-feat":
+      return t(`story.goal.feat.${keeperOf(stage)}`);
+    case "first-try":
+      return t("story.goal.firstTry");
+    case "answer-borrowed":
+      return t(`story.goal.answer.${borrowedBy(stage)}`, { n: goal.times });
+    case "skill-hits":
+      return t(
+        atMost(
+          goal.inRound ? "story.goal.skillHitsRound" : "story.goal.skillHits",
+          goal.most,
+        ),
+        { skill: skillById(goal.skill), n: goal.most },
+      );
+    case "bank-gems":
+      return t(goal.kept ? "story.goal.bankGemsKept" : "story.goal.bankGems", {
+        n: goal.times,
+      });
+    case "orbs-taken":
+      return t(goal.inRound ? "story.goal.orbsRound" : "story.goal.orbs", {
+        n: goal.times,
+      });
+    case "no-dash":
+      return t(goal.inRound ? "story.goal.noDashRound" : "story.goal.noDash");
+    case "kos-within":
+      return t("story.goal.kosWithin", { n: goal.kos, s: goal.seconds });
+    case "round-elements":
+      return t("story.goal.roundElements", { n: goal.times });
+    case "escort-above":
+      return t(`story.goal.escortAbove.${escortOf(stage)}`, {
+        pct: Math.round(goal.health * 100),
+      });
     case "dodge-borrowed":
       return t("story.goal.dodgeBorrowed");
     case "champion-of":

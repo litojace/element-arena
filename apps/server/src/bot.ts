@@ -1153,7 +1153,7 @@ export class BotBrain {
         // A fighter the room asks bots to pick less (a story ally) is
         // considered only some of the time; the dice are thrown only then.
         const considered = foes.filter((p) => {
-          const w = arena.botTargetWeight(p);
+          const w = arena.botTargetWeight(p, me);
           return w >= 1 || this.random() < w;
         });
         for (const p of considered.length ? considered : foes) {

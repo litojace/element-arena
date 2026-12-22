@@ -28,4 +28,7 @@ export const storyC1 = {
   "story.line.sitsDown": "Cragmuff sits down.",
   "story.line.terradonBlocks": "Terradon: Mm. Got it.",
   "story.line.wombolderRams": "Wombolder: Pillar! Mine!",
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
+  "story.rule.noUltimate.c1":
+    "No ultimates here. Shh, don't wake the mountain.",
 };
