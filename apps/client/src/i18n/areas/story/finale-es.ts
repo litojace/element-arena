@@ -35,5 +35,10 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "El final",
   "story.finale.title": "La octava nota",
   "story.finale.sung": "¡DO!",
+  "story.finale.breath":
+    "Cree que el mundo tiembla por su culpa. Así que aguanta la respiración.",
+  "story.finale.didntSay": "Yo no dije nada.",
+  "story.finale.wouldnt": "No me habrían escuchado.",
+  "story.finale.listening": "Ahora sí escuchan.",
 };
 export default lines;

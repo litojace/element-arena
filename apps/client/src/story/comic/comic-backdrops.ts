@@ -86,6 +86,8 @@ export function layerPieces(
     ]
       .filter(Boolean)
       .join(" ");
+    if (piece.across !== undefined)
+      img.style.setProperty("--across", `${piece.across}%`);
     img.dataset.picture = piece.picture;
     return [img];
   });

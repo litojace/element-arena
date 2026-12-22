@@ -205,6 +205,12 @@ export interface ComicPanel {
    * (comic-touch.ts), so no champion's shape needs a number here.
    */
   touch?: { from: ComicCast; on: ComicCast; deep: number };
+  /**
+   * How brightly the one light of a dark place burns (Backdrop.light), from
+   * 0, gone out, to 1; it fades to `to`, from `at` on over `ms`. The still
+   * shows the last.
+   */
+  light?: { from: number; to?: number; at?: number; ms?: number };
   /** Its share of the page's width (CSS fr). */
   width: number;
   /** A hole in the ground (where Wombolder burst out), centred at x. */

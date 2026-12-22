@@ -36,4 +36,9 @@ export const storyFinale = {
   "story.finale.kicker": "The finale",
   "story.finale.title": "The Eighth Note",
   "story.finale.sung": "DO!",
+  "story.finale.breath":
+    "It thinks the world shakes because of it. So it holds its breath.",
+  "story.finale.didntSay": "I didn't say.",
+  "story.finale.wouldnt": "You wouldn't have listened.",
+  "story.finale.listening": "You're listening now.",
 };

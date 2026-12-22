@@ -1,6 +1,6 @@
 /** Where Pangrove's tunnel comes out, high in the hall's west wall. */
 import { ROOTS } from "./roots-palette";
-import { root } from "./roots-wood";
+import { drawLimbs, limb } from "./roots-wood";
 import { bloom, css, ink, trace, type Ctx } from "./brush";
 
 /** Its mouth, its sill at (x, y + 78): dark inside, two roots its frame. */
@@ -23,17 +23,30 @@ export function tunnelMouth(c: Ctx, x: number, y: number) {
   c.restore();
   trace(c, mouth);
   ink(c, 3, 0.85);
-  root(
-    c,
-    [
-      [x - 128, y + 96],
-      [x - 112, y - 10],
-      [x - 70, y - 98],
-      [x + 12, y - 122],
-      [x + 84, y - 84],
-      [x + 122, y - 4],
-      [x + 128, y + 74],
-    ],
-    { from: 40, to: 30, seed: 521, moss: 0.5 },
-  );
+  // Two roots frame it, crossing over the top, each going into the wall.
+  drawLimbs(c, [
+    limb(
+      [
+        [x - 176, y + 190],
+        [x - 136, y + 84],
+        [x - 118, y - 14],
+        [x - 66, y - 104],
+        [x + 26, y - 128],
+        [x + 112, y - 122],
+        [x + 190, y - 158],
+      ],
+      { from: 40, to: 5, seed: 521, moss: 0.5, grows: 120, holds: 2.4 },
+    ),
+    limb(
+      [
+        [x - 150, y - 150],
+        [x - 62, y - 124],
+        [x + 50, y - 112],
+        [x + 112, y - 40],
+        [x + 134, y + 60],
+        [x + 176, y + 150],
+      ],
+      { from: 30, to: 4, seed: 527, moss: 0.4, grows: 110, holds: 2.4 },
+    ),
+  ]);
 }

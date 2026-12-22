@@ -17,7 +17,11 @@ import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
-import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
+import {
+  LAYER_DEPTH,
+  type Backdrop,
+  type LayerName,
+} from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { NOTE_ELEMENTS } from "../octave/note-colours";
 import type {
@@ -148,6 +152,31 @@ function rings(at: NonNullable<ComicPanel["rings"]>) {
   return node;
 }
 
+/**
+ * A dark place's one light, over the cast (story-light.css): its glow, the
+ * dark round its edge, the dark when it is out, and the light itself. Each
+ * only fades. It lies as the place's middle picture does.
+ */
+function light(
+  place: Backdrop,
+  at: NonNullable<Backdrop["light"]>,
+  { from, to = from, at: when = 0, ms = 0 }: NonNullable<ComicPanel["light"]>,
+) {
+  const node = el("div", "sc-dark", {
+    "--across": `${place.layers.mid?.[0]?.across ?? 50}%`,
+    "--x": `${at.x}%`,
+    "--y": `${100 - at.bottom}%`,
+    "--lit0": String(from),
+    "--lit1": String(to),
+    "--at": `${when}ms`,
+    "--ms": `${ms}ms`,
+  });
+  for (const part of ["glow", "edge", "out", "lamp"])
+    node.append(el("i", `is-${part}`));
+  node.setAttribute("aria-hidden", "true");
+  return node;
+}
+
 function sound(s: ComicSound) {
   const node = el("span", `sc-sound is-${s.size}`, {
     left: `${s.x}%`,
@@ -207,7 +236,8 @@ const layer = (name: LayerName) =>
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground } = BACKDROPS[panel.backdrop];
+  const place: Backdrop = BACKDROPS[panel.backdrop];
+  const { ground } = place;
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--cam-ms": `${camera.ms}ms`,
@@ -254,6 +284,10 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const a of panel.actors)
     shot.append(...actor(a, cast, ground !== "none"));
   if (layers.includes("near")) shot.append(layer("near"));
+  if (place.light) {
+    figure.classList.add("is-dark");
+    shot.append(light(place, place.light, panel.light ?? { from: 1 }));
+  }
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.

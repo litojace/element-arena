@@ -7,6 +7,7 @@ import { ROOTS } from "./roots-palette";
 import { HALL } from "../roots-frame";
 import { lit, toLight } from "./roots-light";
 import {
+  bloom,
   clamp01,
   css,
   fbm,
@@ -140,9 +141,14 @@ const isInside = (spine: readonly Spine[], i: number) =>
   spine[spine.length - 1].at - spine[i].at > spine[i].r;
 
 /** The spine as one fat stroke, `more` px past its sides; its ends are cut. */
-function body(c: Ctx, spine: readonly Spine[], more: number, col: string) {
+function body(
+  c: Ctx,
+  { spine, only: [from, to] = [0, spine.length - 1] }: Limb,
+  more: number,
+  col: string,
+) {
   c.fillStyle = col;
-  for (let i = 0; i < spine.length - 1; i++) {
+  for (let i = from; i < to; i++) {
     const s = spine[i],
       e = spine[i + 1];
     if (isInside(spine, i)) {
@@ -158,6 +164,19 @@ function body(c: Ctx, spine: readonly Spine[], more: number, col: string) {
     ]);
     c.fill();
   }
+}
+
+/** The outline of a band `wide` px wide along `points`: a body, not a line. */
+export function band(c: Ctx, points: readonly Point[], wide: number) {
+  const sides = points.map(([x, y], i) => {
+    const [px, py] = points[Math.max(0, i - 1)],
+      [qx, qy] = points[Math.min(points.length - 1, i + 1)];
+    const d = Math.hypot(qx - px, qy - py) || 1;
+    const nx = (-(qy - py) / d) * (wide / 2),
+      ny = ((qx - px) / d) * (wide / 2);
+    return { a: [x + nx, y + ny] as const, b: [x - nx, y - ny] as const };
+  });
+  trace(c, [...sides.map((s) => s.a), ...sides.map((s) => s.b).reverse()]);
 }
 
 /** A ridge of noise: near 1 along thin wandering lines (bark's furrows). */
@@ -226,8 +245,10 @@ function barkAt(s: Spine, v: number, look: RootLook): RGB {
 export interface Limb {
   spine: readonly Spine[];
   look: RootLook;
+  /** Only this stretch of its steps, from and to (what lies in front). */
+  only?: readonly [number, number];
 }
-const limb = (points: readonly Point[], look: RootLook): Limb => ({
+export const limb = (points: readonly Point[], look: RootLook): Limb => ({
   spine: spineOf(points, look),
   look,
 });
@@ -237,18 +258,47 @@ const limb = (points: readonly Point[], look: RootLook): Limb => ({
  * then the bark of each, so none is cut off from the next.
  */
 export function drawLimbs(c: Ctx, limbs: readonly Limb[]) {
-  for (const { spine, look } of limbs) {
+  for (const one of limbs) {
+    const { look } = one;
     const far = look.far ?? 0;
     const widest = Math.max(look.from, look.to) / 2;
     const line = pen(Math.min(3.6, 1.3 + widest * 0.035)) * (1 - far * 0.5);
-    body(c, spine, line, css(mix(INK_WARM, ROOTS.dusk, far * 0.8)));
+    body(c, one, line, css(mix(INK_WARM, ROOTS.dusk, far * 0.8)));
   }
-  for (const { spine, look } of limbs) bark(c, spine, look);
+  for (const one of limbs) bark(c, one);
 }
 
-function bark(c: Ctx, spine: readonly Spine[], look: RootLook) {
+/**
+ * Paint only the steps `from` to `to` of a limb already painted whole, over
+ * what now hides it: the same strokes, cut to that stretch, so neither end
+ * shows where it stops.
+ */
+export function drawAgain(c: Ctx, one: Limb, from: number, to: number) {
+  const room = 5;
+  c.save();
+  c.beginPath();
+  for (let i = from; i < to; i++) {
+    const s = one.spine[i],
+      e = one.spine[i + 1];
+    const side = (p: Spine, way: number): Point => [
+      p.x + p.nx * (p.r + room) * way,
+      p.y + p.ny * (p.r + room) * way,
+    ];
+    const quad = [side(s, 1), side(e, 1), side(e, -1), side(s, -1)];
+    quad.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+  }
+  c.clip();
+  drawLimbs(c, [{ ...one, only: [from, to] }]);
+  c.restore();
+}
+
+function bark(
+  c: Ctx,
+  { spine, look, only: [from, to] = [0, spine.length - 1] }: Limb,
+) {
   // Under the strips, so a bend's outside has no gaps.
-  for (let i = 1; i < spine.length - 1; i++) {
+  for (let i = from; i < to; i++) {
     const s = spine[i];
     if (!isInside(spine, i)) continue;
     c.fillStyle = css(barkAt(s, 0, look));
@@ -256,28 +306,31 @@ function bark(c: Ctx, spine: readonly Spine[], look: RootLook) {
     c.arc(s.x, s.y, Math.max(0, s.r - 0.6), 0, Math.PI * 2);
     c.fill();
   }
-  c.lineCap = "butt";
   const strips = Math.max(
     5,
     Math.ceil((Math.max(...spine.map((s) => s.r)) * 2) / 2.4),
   );
-  for (let i = 0; i < spine.length - 1; i++) {
+  for (let i = from; i < to; i++) {
     const s = spine[i],
       e = spine[i + 1];
     const thick = (s.r * 2) / strips;
     for (let j = 0; j < strips; j++) {
       // Its outermost strips stay inside its line.
       const v = (((j + 0.5) / strips) * 2 - 1) * (1 - 0.4 / Math.max(1, s.r));
-      c.lineWidth = thick + 0.9;
-      c.strokeStyle = css(barkAt(s, v, look));
-      c.beginPath();
-      c.moveTo(s.x + s.nx * s.r * v, s.y + s.ny * s.r * v);
-      // A little into the next step, so no seam shows between them.
-      c.lineTo(
-        e.x + e.nx * e.r * v + (e.x - s.x) * 0.25,
-        e.y + e.ny * e.r * v + (e.y - s.y) * 0.25,
+      band(
+        c,
+        [
+          [s.x + s.nx * s.r * v, s.y + s.ny * s.r * v],
+          // A little into the next step, so no seam shows between them.
+          [
+            e.x + e.nx * e.r * v + (e.x - s.x) * 0.25,
+            e.y + e.ny * e.r * v + (e.y - s.y) * 0.25,
+          ],
+        ],
+        thick + 0.9,
       );
-      c.stroke();
+      c.fillStyle = css(barkAt(s, v, look));
+      c.fill();
     }
   }
 }
@@ -303,9 +356,14 @@ export interface Foot {
  * A root never just stops at a floor or a roof: it spreads into toes that
  * run on over the ground, thinner and thinner, and go in.
  */
-function toes({ x, y, thick, way }: Foot, look: RootLook) {
+function toes({ x, y, thick, way }: Foot, look: RootLook, trunk: Limb) {
   const r = rng(look.seed * 7 + Math.round(y));
   const many = 8;
+  /** The trunk's own middle at a height: a leaning one's toes leave it there. */
+  const middle = (at: number) =>
+    trunk.spine.reduce((best, s) =>
+      Math.abs(s.y - at) < Math.abs(best.y - at) ? s : best,
+    ).x;
   return Array.from({ length: many }, (_, i) => {
     const a = (i / many) * Math.PI * 2 + 0.3 + (r() - 0.5) * 0.45;
     const cos = Math.cos(a),
@@ -316,8 +374,8 @@ function toes({ x, y, thick, way }: Foot, look: RootLook) {
     const down = sin * long * 0.2 * way;
     const leaves = thick * (1.1 + r() * 0.7) * way;
     const points: Point[] = [
-      [x + cos * thick * 0.16, y - leaves],
-      [x + cos * thick * 0.36, y - leaves * 0.42],
+      [middle(y - leaves) + cos * thick * 0.14, y - leaves],
+      [middle(y - leaves * 0.42) + cos * thick * 0.32, y - leaves * 0.42],
       [x + out * 0.56, y + down * 0.55 - thick * 0.09 * way],
       [x + out * 0.8 + (r() - 0.5) * thick * 0.2, y + down * 0.85],
       [x + out, y + down + thick * 0.03 * way],
@@ -346,7 +404,7 @@ export function drawPlanted(
   look: RootLook,
   feet: readonly Foot[],
 ) {
-  const all = feet.flatMap((foot) => toes(foot, look));
+  const all = feet.flatMap((foot) => toes(foot, look, trunk[0]));
   const of = (behind: boolean) =>
     all.filter((toe) => toe.behind === behind).map((toe) => toe.limb);
   drawLimbs(c, of(true));
@@ -370,7 +428,10 @@ export function plantedRoot(
   return one.spine;
 }
 
-/** Thin rootlets off a root, each from its side, hanging as they grow. */
+/**
+ * Thin rootlets off a root, each from its lower or outer side, hanging.
+ * Painted before the root, which covers where they leave it.
+ */
 export function rootlets(
   c: Ctx,
   spine: readonly Spine[],
@@ -380,24 +441,41 @@ export function rootlets(
   far = 0,
 ) {
   const r = rng(seed);
+  const onIt = (x: number, y: number) =>
+    spine.some((s) => Math.hypot(s.x - x, s.y - y) < s.r + 3);
   for (let i = 0; i < many; i++) {
     const s = spine[Math.floor((0.06 + r() * 0.88) * (spine.length - 1))];
-    // From its lower side: they hang.
     const v = s.ny >= 0 ? 1 : -1;
-    const x = s.x + s.nx * s.r * v * 0.9,
-      y = s.y + s.ny * s.r * v * 0.9;
+    const x = s.x + s.nx * s.r * v * 0.5,
+      y = s.y + s.ny * s.r * v * 0.5;
     const len = long * (0.4 + r() * 0.8);
-    const sway = (r() - 0.5) * len * 0.5;
     const thick = 2.5 + r() * 4;
+    // Off an upright root it leans out before it hangs.
+    const out = s.nx * v * (s.r * 0.6 + len * 0.3) + (r() - 0.5) * len * 0.3;
+    // None lies over the root itself (inside a bend).
+    if (onIt(x + out * 0.8, y + len * 0.6)) continue;
     root(
       c,
       [
         [x, y],
-        [x + sway * 0.5, y + len * 0.4],
-        [x + sway * 0.3, y + len * 0.75],
-        [x + sway, y + len],
+        [x + out * 0.55, y + len * 0.22],
+        [x + out * 0.85, y + len * 0.6],
+        [x + out, y + len],
       ],
       { from: thick, to: 1, seed: seed + i, far },
     );
   }
+}
+
+/** Where a root's tip goes into the floor: the earth it pushed up over it. */
+export function goesIn(c: Ctx, x: number, y: number, s: number) {
+  bloom(
+    c,
+    x,
+    y,
+    s,
+    s * 0.34,
+    lit(ROOTS.earth, ROOTS.earthLit, ROOTS.earthDeep, 0.1, x, y),
+    0.95,
+  );
 }

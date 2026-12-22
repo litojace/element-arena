@@ -35,5 +35,10 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "마지막 장",
   "story.finale.title": "여덟 번째 음",
   "story.finale.sung": "도!",
+  "story.finale.breath":
+    "세상이 흔들리는 게 자기 탓인 줄 알아. 그래서 숨을 참고 있어.",
+  "story.finale.didntSay": "난 말 안 했어.",
+  "story.finale.wouldnt": "그땐 말해도 안 들었을 거야.",
+  "story.finale.listening": "이제는 듣고 있네.",
 };
 export default lines;

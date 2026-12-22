@@ -34,5 +34,9 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "终章",
   "story.finale.title": "第八个音",
   "story.finale.sung": "DO！",
+  "story.finale.breath": "它以为世界是因为它才摇晃的。所以它一直憋着气。",
+  "story.finale.didntSay": "我没说。",
+  "story.finale.wouldnt": "那时候说了，你们也不会听。",
+  "story.finale.listening": "现在，你们在听了。",
 };
 export default lines;

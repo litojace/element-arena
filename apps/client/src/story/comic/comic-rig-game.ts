@@ -204,7 +204,10 @@ export class ComicRigGame {
     game.canvas.setAttribute("aria-hidden", "true");
     // Over the backdrop and the stills, under the near layer (a tuft, dirt
     // flying past), which stays in front of the cast.
-    host.insertBefore(game.canvas, host.querySelector(".sc-layer.is-near"));
+    host.insertBefore(
+      game.canvas,
+      host.querySelector(".sc-layer.is-near, .sc-dark"),
+    );
     this.fit();
     playing.watch.observe(host);
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {

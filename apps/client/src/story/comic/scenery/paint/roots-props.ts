@@ -6,6 +6,7 @@
 import { HALL } from "../roots-frame";
 import { ROOTS } from "./roots-palette";
 import { lit } from "./roots-light";
+import { band } from "./roots-wood";
 import { footShade } from "./roots-hall";
 import {
   clamp01,
@@ -14,7 +15,6 @@ import {
   grain,
   ink,
   mix,
-  pen,
   rng,
   trace,
   type Ctx,
@@ -116,55 +116,64 @@ export function hoofprints(c: Ctx, x: number, y: number, w: number) {
 
 /** A flat stone, worn hollow where someone sat, `w` wide, its foot at y. */
 export function sittingStone(c: Ctx, x: number, y: number, w: number) {
-  const h = w * 0.2;
+  const h = w * 0.24;
   footShade(c, x, y, w * 0.62, 0.7);
   const way = side(x);
-  const slab: [number, number][] = [
-    [x - w * 0.5, y - h * 0.86],
-    [x - w * 0.44, y - h * 1.12],
-    [x - w * 0.2, y - h * 1.08],
-    [x, y - h * 0.94],
-    [x + w * 0.2, y - h * 1.08],
-    [x + w * 0.42, y - h * 1.14],
-    [x + w * 0.5, y - h * 0.8],
-    [x + w * 0.47, y - h * 0.1],
-    [x + w * 0.3, y + h * 0.06],
-    [x - w * 0.32, y + h * 0.05],
-    [x - w * 0.48, y - h * 0.12],
-  ];
-  trace(c, slab);
-  grain(
-    c,
-    { x: x - w * 0.55, y: y - h * 1.3, w: w * 1.1, h: h * 1.5 },
-    1.5,
-    (px, py) => {
-      const up = (y - py) / h;
-      const pits = fbm(px / 11, py / 9, 71, 4) - 0.5;
-      const dip = Math.exp(-(((px - x) / (w * 0.2)) ** 2));
-      const k =
-        (up > 0.62 + dip * -0.06 ? 0.5 : -0.35) +
-        ((px - x) / w) * way * 0.7 +
-        pits * 0.8;
-      return solid(
-        lit(
+  // Its back edge, its near edge and its foot, a point every step across:
+  // both edges dip where the seat is worn, and nothing about it is straight.
+  const steps = 26;
+  const edge = (high: number, dips: number, wide: number, seed: number) =>
+    Array.from({ length: steps + 1 }, (_, i) => {
+      const u = (i / steps) * 2 - 1;
+      const seat = Math.exp(-((u / 0.42) ** 2)) * dips;
+      const rough = (fbm(i / 3.1, seed, seed, 3) - 0.5) * h * 0.13;
+      const ends = Math.max(0, Math.abs(u) - 0.8) * 5;
+      return [
+        x + u * w * wide,
+        y - h * (high - seat - ends ** 2 * 0.1) + rough,
+      ] as const;
+    });
+  const back = edge(1.12, 0.1, 0.45, 173),
+    front = edge(0.74, 0.17, 0.5, 179),
+    foot = edge(0.02, 0, 0.48, 181);
+  const face = (
+    from: readonly (readonly [number, number])[],
+    to: readonly (readonly [number, number])[],
+    k: number,
+  ) => {
+    const shape = [...from, ...[...to].reverse()];
+    trace(c, shape);
+    grain(
+      c,
+      { x: x - w * 0.55, y: y - h * 1.4, w: w * 1.1, h: h * 1.6 },
+      1.6,
+      (px, py) => {
+        const pits = fbm(px / 11, py / 8, 71, 4) - 0.5;
+        const stain = fbm(px / 46, py / 26, 73, 3) - 0.5;
+        const worn = Math.exp(-(((px - x) / (w * 0.21)) ** 2)) * 0.25;
+        const at =
+          k +
+          ((px - x) / w) * way * 0.5 +
+          pits * 0.8 +
+          stain +
+          (k > 0 ? worn : 0);
+        const col = lit(
           ROOTS.sand,
           ROOTS.barkLit,
           ROOTS.sandDeep,
-          Math.max(-1, Math.min(1, k)),
+          Math.max(-1, Math.min(1, at)),
           px,
           py,
-        ),
-      );
-    },
-  );
-  trace(c, slab);
-  ink(c, 2.6, 0.85);
-  // Its near edge, following the worn seat.
-  c.beginPath();
-  c.moveTo(x - w * 0.49, y - h * 0.62);
-  c.quadraticCurveTo(x - w * 0.2, y - h * 0.66, x, y - h * 0.5);
-  c.quadraticCurveTo(x + w * 0.2, y - h * 0.66, x + w * 0.49, y - h * 0.58);
-  ink(c, 1.7, 0.6);
+        );
+        const damp = clamp01((fbm(px / 34, py / 16, 77, 4) - 0.55) * 5);
+        return solid(mix(col, ROOTS.moss, damp * (k > 0 ? 0.15 : 0.45)));
+      },
+    );
+    trace(c, shape);
+    ink(c, 2.3, 0.8);
+  };
+  face(front, foot, -0.35);
+  face(back, front, 0.4);
 }
 
 /** The watering can, rusted through, `s` tall, standing at (x, y). */
@@ -197,27 +206,20 @@ export function wateringCan(c: Ctx, x: number, y: number, s: number) {
     ink(c, 2.4, 0.9);
   };
   // The handle over its back, a hoop from rim to body.
-  const hoop = () => {
-    c.beginPath();
-    c.moveTo(x + w * 0.42, y - s * 0.84);
-    c.bezierCurveTo(
-      x + w * 1.02,
-      y - s * 1.12,
-      x + w * 1.05,
-      y - s * 0.4,
-      x + w * 0.46,
-      y - s * 0.28,
-    );
-  };
-  c.lineCap = "round";
-  hoop();
-  c.lineWidth = s * 0.075 + pen(2.4) * 2;
-  c.strokeStyle = css([52, 32, 20], 0.9);
-  c.stroke();
-  hoop();
-  c.lineWidth = s * 0.075;
-  c.strokeStyle = css(lit(ROOTS.rust, ROOTS.amber, ROOTS.rustDeep, -0.1, x, y));
-  c.stroke();
+  const hoop = Array.from({ length: 21 }, (_, i) => {
+    const t = i / 20,
+      u = 1 - t;
+    const on = (a: number, b: number, d: number, e: number) =>
+      u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * d + t ** 3 * e;
+    return [
+      x + w * on(0.4, 1.02, 1.05, 0.44),
+      y - s * on(0.84, 1.12, 0.4, 0.28),
+    ] as const;
+  });
+  band(c, hoop, s * 0.085);
+  c.fillStyle = css(lit(ROOTS.rust, ROOTS.amber, ROOTS.rustDeep, -0.1, x, y));
+  c.fill();
+  ink(c, 2.4, 0.9);
   // The spout, up and away, and its rose.
   const spout: [number, number][] = [
     [x - w * 0.4, y - s * 0.36],

@@ -35,5 +35,10 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.kicker": "Phần kết",
   "story.finale.title": "Nốt Thứ Tám",
   "story.finale.sung": "ĐÔ!",
+  "story.finale.breath":
+    "Nó tưởng tại nó mà cả thế giới rung. Nên nó nín thở nãy giờ.",
+  "story.finale.didntSay": "Mình đâu có nói.",
+  "story.finale.wouldnt": "Lúc đó nói, mấy bạn cũng hổng nghe.",
+  "story.finale.listening": "Giờ thì mấy bạn nghe rồi.",
 };
 export default lines;

@@ -19,6 +19,12 @@ export interface ScenePiece {
    * small and high (the birds).
    */
   anchor?: "centre" | "top" | "left" | "flock";
+  /**
+   * Which part of a wide picture a panel narrower than it shows: 0 its left
+   * end, 100 its right, 50 (the default) its middle. One picture serves
+   * several shots of a place.
+   */
+  across?: number;
   /** Clouds drift, birds glide across, a near tuft sways (story-scenery.css). */
   motion?: "drift" | "glide" | "sway";
 }
@@ -32,4 +38,11 @@ export interface Backdrop {
    * no figure casts a shade).
    */
   ground: "painted" | "strip" | "none";
+  /**
+   * A dark place with one light in it, drawn live over everybody (never
+   * painted in): where it stands, in percent of its middle picture (4:1,
+   * placed as that picture is). How bright it
+   * is, each panel says (ComicPanel.light); full when it doesn't.
+   */
+  light?: { x: number; bottom: number };
 }

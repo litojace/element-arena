@@ -20,6 +20,7 @@ const MOVES: Partial<Record<AnimationState, FawnMove>> = {
   run: "walk",
   sit: "sit",
   basic: "headbutt",
+  hurt: "hush",
 };
 const FACES: Record<Mood, Expression> = {
   normal: "calm",

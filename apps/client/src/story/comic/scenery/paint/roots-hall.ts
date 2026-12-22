@@ -125,16 +125,17 @@ export function wall(c: Ctx) {
     const bed = fbm(x / 900, up * 9 + fbm(x / 260, up * 3, 5, 3) * 1.6, 11, 4);
     const clods = fbm(x / 34, y / 24, 17, 4) - 0.5;
     const k = (bed - 0.5) * 1.7 + clods * 0.9 - up * 0.35 + 0.12;
-    return solid(
-      lit(
-        ROOTS.earth,
-        ROOTS.earthLit,
-        ROOTS.earthDeep,
-        Math.max(-1, Math.min(1, k)),
-        x,
-        y,
-      ),
+    // The dark gathers under the roof.
+    const roof = clamp01(1 - (y - wallTop(x) + 10) / 130) * 0.75;
+    const col = lit(
+      ROOTS.earth,
+      ROOTS.earthLit,
+      ROOTS.earthDeep,
+      Math.max(-1, Math.min(1, k)),
+      x,
+      y,
     );
+    return solid(mix(col, ROOTS.earthDeep, roof));
   });
   // Stones and lumps of amber, bedded in it, each lit on the light's side.
   // They lie in seams, as earth is laid down, thinning out along them.
@@ -147,19 +148,6 @@ export function wall(c: Ctx) {
       const size = amber ? 8 + r() * 12 : 5 + r() ** 2 * 22;
       bedded(c, x, y, size, many * 31 + i, amber);
     }
-  // The dark gathers under the roof.
-  shape();
-  c.save();
-  c.clip();
-  for (let x = 0; x < W; x += 40) {
-    const y0 = wallTop(x) - 10;
-    const g = c.createLinearGradient(0, y0, 0, y0 + 130);
-    g.addColorStop(0, css(ROOTS.earthDeep, 0.75));
-    g.addColorStop(1, css(ROOTS.earthDeep, 0));
-    c.fillStyle = g;
-    c.fillRect(x, y0, 41, 130);
-  }
-  c.restore();
   c.beginPath();
   for (let x = 0; x <= W; x += 12) {
     const y = wallTop(x) + rough(x, 3) * 14;
@@ -242,30 +230,23 @@ export function floor(c: Ctx) {
     const patch = fbm(along / 260, deep / 220, 31, 3) - 0.5;
     const trodden = clamp01(1 - out / 900) * 0.3;
     const k = ring * 0.8 + clods * 0.8 + patch * 0.8 + trodden + 0.05;
+    // The wall's own shade along its foot.
+    const foot = clamp01(1 - (y - wallFoot(x)) / 34) * 0.55;
     return solid(
-      lit(
-        ROOTS.earth,
-        ROOTS.earthLit,
+      mix(
+        lit(
+          ROOTS.earth,
+          ROOTS.earthLit,
+          ROOTS.earthDeep,
+          Math.max(-1, Math.min(1, k)),
+          x,
+          y,
+        ),
         ROOTS.earthDeep,
-        Math.max(-1, Math.min(1, k)),
-        x,
-        y,
+        foot,
       ),
     );
   });
-  // The wall's own shade along its foot.
-  shape();
-  c.save();
-  c.clip();
-  for (let x = 0; x < W; x += 30) {
-    const y0 = wallFoot(x) - 2;
-    const g = c.createLinearGradient(0, y0, 0, y0 + 34);
-    g.addColorStop(0, css(ROOTS.earthDeep, 0.55));
-    g.addColorStop(1, css(ROOTS.earthDeep, 0));
-    c.fillStyle = g;
-    c.fillRect(x, y0, 31, 34);
-  }
-  c.restore();
   const r = rng(131);
   for (let i = 0; i < 130; i++) {
     const x = r() * W,

@@ -32,11 +32,14 @@ import {
 } from "./roots-stone";
 import {
   drawLimbs,
+  goesIn,
+  limb,
   plantedRoot,
   root,
   rootlets,
   spineOf,
   type Point,
+  type RootLook,
 } from "./roots-wood";
 import { tunnelMouth } from "./roots-tunnel-mouth";
 
@@ -53,8 +56,8 @@ interface Fall {
 }
 /** Roots far back, down the wall from roof to floor, paled into the dark. */
 const FALLS: readonly Fall[] = [
-  { from: 0.255, to: 0.272, thick: 46, seed: 401, bow: 26 },
-  { from: 0.268, to: 0.262, thick: 24, seed: 402, bow: -30 },
+  { from: 0.05, to: 0.062, thick: 46, seed: 401, bow: 26 },
+  { from: 0.272, to: 0.279, thick: 24, seed: 402, bow: -30 },
   { from: 0.43, to: 0.418, thick: 26, seed: 403, bow: -14 },
   { from: 0.575, to: 0.583, thick: 22, seed: 404, bow: 12 },
   { from: 0.718, to: 0.706, thick: 50, seed: 405, bow: -34 },
@@ -67,18 +70,22 @@ function farRoots(c: Ctx) {
       x1 = to * W;
     const y0 = wallTop(x0) - 18,
       y1 = wallFoot(x1) + 8;
-    const spine = plantedRoot(
-      c,
-      [
-        [x0, y0],
-        [x0 + bow, y0 + (y1 - y0) * 0.35],
-        [x1 + bow * 0.5, y0 + (y1 - y0) * 0.7],
-        [x1, y1],
-      ],
-      { from: thick, to: thick, flare: [0.4, 0.4], seed, far: 0.26, moss: 0.2 },
-      { roof: true, floor: true },
-    );
-    rootlets(c, spine, 5, 70, seed, 0.26);
+    const points: Point[] = [
+      [x0, y0],
+      [x0 + bow, y0 + (y1 - y0) * 0.35],
+      [x1 + bow * 0.5, y0 + (y1 - y0) * 0.7],
+      [x1, y1],
+    ];
+    const look: RootLook = {
+      from: thick,
+      to: thick,
+      flare: [0.4, 0.4],
+      seed,
+      far: 0.26,
+      moss: 0.2,
+    };
+    rootlets(c, spineOf(points, look), 5, 70, seed, 0.26);
+    plantedRoot(c, points, look, { roof: true, floor: true });
   }
 }
 
@@ -87,27 +94,27 @@ function farRoots(c: Ctx) {
  * onto the floor, thicker as it comes nearer. Wide enough to walk on.
  */
 const LONG_ROOT: readonly Point[] = [
-  [W * 0.044, 318],
-  [W * 0.066, 352],
-  [W * 0.11, 384],
-  [W * 0.165, 424],
-  [W * 0.198, 494],
-  [W * 0.176, 566],
-  [W * 0.142, 622],
-  [W * 0.152, 694],
-  [W * 0.21, 742],
-  [W * 0.268, 770],
-  [W * 0.318, 772],
+  [W * 0.099, 306],
+  [W * 0.121, 342],
+  [W * 0.157, 384],
+  [W * 0.207, 424],
+  [W * 0.237, 494],
+  [W * 0.217, 566],
+  [W * 0.186, 622],
+  [W * 0.195, 694],
+  [W * 0.247, 742],
+  [W * 0.3, 770],
+  [W * 0.345, 772],
 ];
 /** It and what leaves it: along what, from and to what thickness, grown over. */
 const LONG_LIMBS: readonly [readonly Point[], number, number, number?][] = [
-  [LONG_ROOT, 92, 10],
+  [LONG_ROOT, 92, 10, 260],
   [
     [
-      [W * 0.196, 728],
-      [W * 0.232, 770],
-      [W * 0.262, 812],
-      [W * 0.3, 834],
+      [W * 0.235, 728],
+      [W * 0.267, 770],
+      [W * 0.294, 812],
+      [W * 0.328, 834],
     ],
     54,
     3,
@@ -115,10 +122,10 @@ const LONG_LIMBS: readonly [readonly Point[], number, number, number?][] = [
   ],
   [
     [
-      [W * 0.172, 704],
-      [W * 0.224, 716],
-      [W * 0.264, 716],
-      [W * 0.292, 728],
+      [W * 0.213, 704],
+      [W * 0.26, 716],
+      [W * 0.296, 716],
+      [W * 0.321, 728],
     ],
     40,
     3,
@@ -126,11 +133,11 @@ const LONG_LIMBS: readonly [readonly Point[], number, number, number?][] = [
   ],
 ];
 function longRoot(c: Ctx) {
-  footShade(c, W * 0.2, 782, 430, 0.7);
+  footShade(c, W * 0.24, 782, 430, 0.7);
   // Two thinner ones hold it up where it leaves the wall.
   for (const [at, from, foot, seed] of [
-    [0.128, 400, 676, 541],
-    [0.196, 470, 700, 542],
+    [0.174, 400, 676, 541],
+    [0.236, 470, 700, 542],
   ] as const)
     plantedRoot(
       c,
@@ -158,14 +165,17 @@ function longRoot(c: Ctx) {
       },
     }),
   );
-  const limbs = [long, ...branches].map(({ points, look }) => ({
-    spine: spineOf(points, look),
-    look,
-  }));
-  drawLimbs(c, limbs);
+  const limbs = [long, ...branches].map(({ points, look }) =>
+    limb(points, look),
+  );
   rootlets(c, limbs[0].spine, 14, 74, 511);
+  drawLimbs(c, limbs);
+  for (const { spine } of limbs) {
+    const tip = spine[spine.length - 1];
+    goesIn(c, tip.x + 6, tip.y + 3, 34);
+  }
   // It comes out of the tunnel's dark.
-  bloom(c, W * 0.044, 316, 92, 62, [22, 16, 20], 0.95);
+  bloom(c, W * 0.1, 300, 76, 58, [22, 16, 20], 0.95);
 }
 
 /** The pillars at either side, thick as doors, nearest of all. */
@@ -178,19 +188,22 @@ function pillars(c: Ctx) {
     const x = at * W,
       foot = 806 + (seed % 3) * 22;
     footShade(c, x, foot + 8, 260, 0.8);
-    const spine = plantedRoot(
-      c,
-      [
-        [x - lean * 2, -30],
-        [x + lean * 0.8, 180],
-        [x - lean * 0.6, 420],
-        [x + lean * 0.4, 640],
-        [x, foot],
-      ],
-      { from: 150, to: 158, flare: [0.5, 0.35], seed, moss: 0.45 },
-      { floor: true },
-    );
-    rootlets(c, spine, 8, 120, seed);
+    const points: Point[] = [
+      [x - lean * 2, -30],
+      [x + lean * 0.8, 180],
+      [x - lean * 0.6, 420],
+      [x + lean * 0.4, 640],
+      [x, foot],
+    ];
+    const look: RootLook = {
+      from: 150,
+      to: 158,
+      flare: [0.5, 0.35],
+      seed,
+      moss: 0.45,
+    };
+    rootlets(c, spineOf(points, look), 6, 110, seed);
+    plantedRoot(c, points, look, { floor: true });
   }
 }
 
@@ -213,7 +226,7 @@ function roofRootlets(c: Ctx) {
 
 /** Three of the Coliseum's oldest arches: one whole, one broken, one deep in. */
 const ARCHES: readonly OldArch[] = [
-  { x: W * 0.342, w: 350, sunk: 0, filled: 0.4, slope: 1, seed: 1 },
+  { x: W * 0.35, w: 340, sunk: 0, filled: 0.4, slope: 1, seed: 1 },
   {
     x: W * 0.652,
     w: 310,
@@ -234,16 +247,16 @@ function hall(c: Ctx) {
   farRoots(c);
   beside(c);
   held(c, () => spireFoot(c));
-  fallenBlock(c, W * 0.668, 640, 62, 0.16, 11);
-  fallenBlock(c, W * 0.688, 662, 48, -0.3, 12);
-  tunnelMouth(c, W * 0.056, 292);
+  fallenBlock(c, W * 0.668, 650, 66, 11);
+  fallenBlock(c, W * 0.695, 668, 44, 15);
+  tunnelMouth(c, W * 0.11, 292);
   longRoot(c);
-  nest(c, W * 0.725, 752, 230);
-  hoofprints(c, W * 0.725, 756, 200);
-  sittingStone(c, W * 0.828, 724, 200);
-  wateringCan(c, W * 0.79, 748, 92);
-  fern(c, W * 0.872, 742, 90, 21);
-  fern(c, W * 0.312, 652, 46, 22);
+  hoofprints(c, W * 0.717, 782, 312);
+  nest(c, W * 0.717, 776, 340);
+  sittingStone(c, W * 0.838, 744, 260);
+  wateringCan(c, W * 0.793, 760, 112);
+  fern(c, W * 0.884, 748, 100, 21);
+  fern(c, W * 0.405, 636, 46, 22);
   pillars(c);
   roofRootlets(c);
 }

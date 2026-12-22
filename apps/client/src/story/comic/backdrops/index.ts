@@ -4,6 +4,7 @@
  */
 import type { Backdrop } from "./backdrop";
 import { PLAIN_BACKDROPS } from "./plain";
+import { ROOTS_BACKDROPS } from "./roots";
 import { SHALLOWS_BACKDROPS } from "./shallows";
 import { VALE_BACKDROPS } from "./vale";
 
@@ -12,12 +13,14 @@ export const BACKDROP_FILES = [
   PLAIN_BACKDROPS,
   VALE_BACKDROPS,
   SHALLOWS_BACKDROPS,
+  ROOTS_BACKDROPS,
 ] as const;
 
 const ALL = {
   ...PLAIN_BACKDROPS,
   ...VALE_BACKDROPS,
   ...SHALLOWS_BACKDROPS,
+  ...ROOTS_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;

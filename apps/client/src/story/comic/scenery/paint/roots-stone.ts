@@ -9,14 +9,13 @@ import { HALL, wallFoot, wallTop } from "../roots-frame";
 import { ROOTS } from "./roots-palette";
 import { lit } from "./roots-light";
 import {
-  drawLimbs,
+  drawAgain,
   drawPlanted,
   plantedRoot,
   spineOf,
   type Limb,
   type Point,
   type RootLook,
-  type Spine,
 } from "./roots-wood";
 import {
   bloom,
@@ -130,6 +129,34 @@ export function buriedArch(c: Ctx, arch: OldArch) {
     );
     return solid(mix(dark, earth, heap));
   });
+  // Its edge, where stones have gone: bare earth, worn uneven.
+  if (fallen) {
+    const [first, last] = fallen;
+    const steps = 14;
+    c.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const turn =
+        Math.PI +
+        ((first + ((last + 1 - first) * i) / steps) / WEDGES) * Math.PI;
+      const d = r + 5 + (fbm(i / 2.2, seed, 163, 3) - 0.5) * 26;
+      const px = x + Math.cos(turn) * d,
+        py = spring + Math.sin(turn) * d;
+      if (i) c.lineTo(px, py);
+      else c.moveTo(px, py);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const turn =
+        Math.PI +
+        ((first + ((last + 1 - first) * i) / steps) / WEDGES) * Math.PI;
+      c.lineTo(x + Math.cos(turn) * (r - 3), spring + Math.sin(turn) * (r - 3));
+    }
+    c.closePath();
+    c.fillStyle = css(
+      lit(ROOTS.earthDeep, ROOTS.earth, [34, 26, 32], -0.3, x, spring - r),
+    );
+    c.fill();
+    ink(c, 1.6, 0.5);
+  }
   // Its piers, a block on a block, each course shifted.
   const high = 46;
   for (const way of [-1, 1]) {
@@ -181,34 +208,25 @@ export function buriedArch(c: Ctx, arch: OldArch) {
   }
 }
 
-/** A block that fell out of an arch, lying at (x, y), `s` wide, tipped `a`. */
+/** A block that fell out of an arch: its top and its two near faces. */
 export function fallenBlock(
   c: Ctx,
   x: number,
   y: number,
   s: number,
-  a: number,
   seed: number,
 ) {
-  bloom(c, x, y + 2, s * 0.8, s * 0.16, ROOTS.earthDeep, 0.6);
-  const cos = Math.cos(a),
-    sin = Math.sin(a);
-  const at = (u: number, v: number): Point => [
-    x + u * cos - v * sin,
-    y + u * sin + v * cos,
-  ];
-  block(
-    c,
-    [
-      at(-s * 0.46, 0),
-      at(-s * 0.38, -s * 0.56),
-      at(s * 0.4, -s * 0.6),
-      at(s * 0.48, -s * 0.02),
-    ],
-    seed,
-    0.1,
-    0.06,
-  );
+  bloom(c, x + s * 0.12, y + 3, s * 0.95, s * 0.22, ROOTS.earthDeep, 0.65);
+  const high = s * 0.42;
+  // Its near corner stands towards us, its four top corners over the foot.
+  const near: Point = [x - s * 0.1, y + s * 0.1],
+    left: Point = [x - s * 0.62, y - s * 0.06],
+    right: Point = [x + s * 0.55, y - s * 0.03],
+    back: Point = [x + s * 0.04, y - s * 0.2];
+  const up = ([px, py]: Point): Point => [px, py - high];
+  block(c, [left, near, up(near), up(left)], seed, 0.2, 0.06);
+  block(c, [near, right, up(right), up(near)], seed + 1, -0.45, 0.06);
+  block(c, [up(left), up(near), up(right), up(back)], seed + 2, 0.42, 0.06);
 }
 
 /** The Spire's foot: a five-sided stone, wide at the roof, to a blunt end. */
@@ -270,7 +288,7 @@ export function spireFoot(c: Ctx) {
         w: PEG.wide * 2,
         h: y1 - y0 + 50,
       };
-      grain(c, box, 1.5, (x, y) => {
+      grain(c, box, 2, (x, y) => {
         const pits = fbm(x / 15, y / 15, 61 + f, 4) - 0.5;
         const stain = fbm(x / 46, y / 170, 67, 3) - 0.5;
         const k = near1(
@@ -318,7 +336,7 @@ export function spireFoot(c: Ctx) {
  */
 export function held(c: Ctx, stone: () => void) {
   const look: RootLook = { from: 54, to: 40, seed: 301, moss: 0.35 };
-  const WIND = { from: 66, pitch: 178, rounds: 1.98 };
+  const WIND = { from: 66, pitch: 178, rounds: 1.9 };
   const points: Point[] = [
     [MID + 452, -70],
     [MID + 352, 6],
@@ -330,55 +348,35 @@ export function held(c: Ctx, stone: () => void) {
     const y = WIND.from + (WIND.pitch * a) / (Math.PI * 2);
     // From the right edge across the front to the left, then behind.
     points.push([
-      MID + Math.cos(a) * (half(y) + 13),
-      y - Math.sin(a) * 26 * (1 - y / HALL.eye / 1.6),
+      MID + Math.cos(a) * (half(y) + look.from / 2 + 5),
+      y - Math.sin(a) * 7 * (1 - y / HALL.eye / 1.6),
     ]);
     ahead.push(Math.sin(a) >= 0);
   }
   const foot = wallFoot(MID + 196) + 12;
-  points.push([MID + 150, 500], [MID + 196, foot]);
+  points.push([MID + 124, 474], [MID + 172, 556], [MID + 196, foot]);
   const spine = spineOf(points, look);
-  // Which stretch of the spine lies in front, by the wind it is on.
-  const inFront = spineSides(points.length, spine, ahead, 2);
-  const stretch = (front: boolean) => {
-    const found: Limb[] = [];
-    let from = 0;
-    for (let i = 1; i <= spine.length; i++) {
-      if (i < spine.length && inFront[i] === inFront[from]) continue;
-      if (inFront[from] === front)
-        found.push({ spine: spine.slice(Math.max(0, from - 1), i + 1), look });
-      from = i;
-    }
-    return found;
-  };
-  drawPlanted(c, stretch(false), look, [
+  const whole: Limb = { spine, look };
+  drawPlanted(c, [whole], look, [
     { x: MID + 196, y: foot, thick: look.to, way: 1 },
   ]);
   stone();
-  // Its shade on the stone, just past it on the side away from the light.
+  // The winds that cross the front, painted again over the stone: from one
+  // side of it to the other, where the root stands clear of it.
+  const inFront = spine.map(({ part }) => ahead[Math.ceil(part) - 2] ?? false);
   spine.forEach((s, i) => {
+    // Its shade on the stone, on the side away from the light.
     if (inFront[i] && Math.abs(s.x - MID) < half(s.y) - 14)
       bloom(c, s.x, s.y - 20, 30, 24, ROOTS.slateDeep, 0.07);
   });
-  drawLimbs(c, stretch(true));
-}
-
-/** For each step of a spine, whether the point it came from lies in front. */
-function spineSides(
-  points: number,
-  spine: readonly Spine[],
-  ahead: readonly boolean[],
-  before: number,
-) {
-  // The curve takes its steps point by point (roots-wood.ts, `smooth`):
-  // find each point again along it by the nearest step after the last.
-  const sides: boolean[] = [];
-  let at = 0;
-  for (let i = 0; i < spine.length; i++) {
-    while (at < points - 1 && spine[i].part > at) at++;
-    sides.push(ahead[at - before] ?? false);
-  }
-  return sides;
+  let from = -1;
+  inFront.forEach((front, i) => {
+    if (front && from < 0) from = i;
+    if (!front && from >= 0) {
+      drawAgain(c, whole, from, i);
+      from = -1;
+    }
+  });
 }
 
 /** Two more come down beside it, from the roof to the floor. */

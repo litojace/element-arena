@@ -27,6 +27,8 @@ import {
 import { audio } from "../../../apps/client/src/battle/scene-deps";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
 import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/finale-bump";
+import { FINALE_REVEAL } from "../../../apps/client/src/story/comic/chapters/finale-reveal";
+import type { Comic } from "../../../apps/client/src/story/comic/comic-types";
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
 import { octaveDancer } from "../../helpers/octave-dancer";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
@@ -40,6 +42,35 @@ const STAGES = { shy: FINALE_T3, octave: FINALE_T4, tussle: FINALE_T5 };
 /** Panel 17's page made ready behind First Tussle, as its stage will. */
 export const prepareLastPage = (champion: CharacterId) =>
   lastNote.preparePage(FINALE_BUMP, { champion, skin: null }, audio);
+
+/** The finale's comics being built, not yet on a trail (comics.ts). */
+/** The Roots with nobody in it, in its three shots and as its light dims. */
+const HALL: Comic = {
+  ...FINALE_REVEAL,
+  pages: (
+    [
+      ["root-west", 1],
+      ["root-cavern", 1],
+      ["root-east", 1],
+      ["root-cavern", 0.35],
+    ] as const
+  ).map(([backdrop, from], i) => ({
+    id: `hall-${i}`,
+    panels: [{ backdrop, width: 1, ms: 300, light: { from }, actors: [] }],
+  })),
+};
+const DRAFTS = {
+  hall: HALL,
+  reveal: FINALE_REVEAL,
+  bump: FINALE_BUMP,
+};
+export async function showDraft(
+  id: keyof typeof DRAFTS,
+  champion: CharacterId = "voltkit",
+) {
+  const page = await prepareComic(DRAFTS[id], { champion, skin: null });
+  void page.show();
+}
 
 /** That page on its own, as the map opens it again. */
 export async function showLastPage(
