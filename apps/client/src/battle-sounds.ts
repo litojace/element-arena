@@ -23,6 +23,10 @@ export interface SoundCall {
   priority: 1 | 2;
   /** A little random pitch, so repeated casts and hits don't sound stamped. */
   vary: boolean;
+  /** Its pitch against its own, as a ratio (2: an octave up): 1 unless given. */
+  pitch?: number;
+  /** Fall silent this long after it starts (s): somebody stopped it. */
+  cut?: number;
 }
 /** Where you are and which casts already sounded on the key press. */
 export interface SoundView {
