@@ -65,7 +65,7 @@ that are in the game now, old beside new.
 - **Duskveil:** Đó là Inkpurr, Thú Giữ Nốt ở đây. Hồi trước chỉ có đúng một con mèo.
 - **Duskveil:** Giờ Inkpurr tạo ra cả đống bản sao. Tìm được Inkpurr thật thì đèn sẽ sáng lại.
 - **Shadopus:** Mình là Shadopus. Tám tay, không nhân chứng.
-- **Shadopus:** Bạn chính là người làm cả ngọn núi chịu ngồi xuống.
+- **Shadopus:** Còn bạn là người làm cả ngọn núi chịu ngồi xuống.
 - **Duskveil:** Phù. Mình lại là mình rồi. Đi sát đèn của mình nha. Trong này ai cũng lạc hết.
 - **Shadopus:** Chính cái mê cung cũng bị lạc luôn mà.
 - **Shadopus:** Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân?
@@ -158,9 +158,9 @@ that are in the game now, old beside new.
 - **Tidefin:** Tidelotl nói không phải tại biển.
 - **Mystowl:** Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo.
 - **Snoozaku:** Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất.
-- **Tidefin:** Lỡ nó cứ lệch thêm hoài thì sao?
-- **Auralynx:** Rồi một ngày, bạn giao lưu với ai đó, và không nghe thấy gì hết.
-- **Wombolder:** …Không nghe gì? Không một chút nào?
+- **Tidefin:** Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?
+- **Auralynx:** Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.
+- **Wombolder:** …Không nghe gì hết? Một chút cũng không?
 - **Wombolder:** Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác.
 - **Tidefin:** Mystowl? Bạn cũng đi chứ?
 - **Mystowl:** …Mình sẽ đi. Cũng nên có người đi.

@@ -5,7 +5,7 @@
 en: Seven Keepers hold the Hum, the song under everything.
 vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
 es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
-zh: 七只守音兽守护着共鸣，那首藏在万物里的歌。
+zh: 共鸣是藏在万物里的一首歌，由七只守音兽守着。
 ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
 ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
 = +story.ch3.before.count | caption
@@ -14,7 +14,7 @@ vi: Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. C
 es: Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco.
 zh: 如今它跑调了。两只守音兽已经找回了音。还有五只。
 ja: 今は、ずれている。二人は元の音に戻った。残りは五人。
-ko: 지금은 어긋나 있어요. 키퍼 둘이 제 음을 찾았어요. 다섯이 남았어요.
+ko: 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다섯이 남았어요.
 == Opening · Previously, page 2
 = story.ch3.previously | caption
 en: Last time: the tide came home. An old note said: ask the gardener.
@@ -28,7 +28,7 @@ en: We rowed to the gardens. And the gardens went dark.
 vi: Cả nhóm chèo thuyền tới khu vườn. Và khu vườn tối sầm lại.
 es: Remamos hasta los jardines. Y los jardines se quedaron a oscuras.
 zh: 我们划船去了花园。然后，花园暗了下来。
-ja: みんなで庭園へこぎ出した。すると、庭園が暗くなった。
+ja: みんなでガーデンへこぎ出した。すると、ガーデンが暗くなった。
 ko: 우리는 정원으로 노를 저었어요. 그런데 정원이 깜깜해졌어요.
 == Opening · the jetty
 = story.ch3.opening.place | caption
@@ -184,8 +184,8 @@ ja: Shadopusだよ。腕は8本、目撃者はゼロ。
 ko: 저는 Shadopus예요. 팔은 여덟, 목격자는 없음.
 = +story.ch3.row.mountain | Shadopus
 en: You're the one who made a mountain sit down.
-vi: Bạn chính là người làm cả ngọn núi chịu ngồi xuống.
-es: Así que lograste que una montaña se sentara.
+vi: Còn bạn là người làm cả ngọn núi chịu ngồi xuống.
+es: Dicen que lograste que una montaña se sentara.
 zh: 原来让大山坐下的就是你啊。
 ja: 山を座らせたのって、きみだよね。
 ko: 산을 앉힌 게 그쪽이군요.

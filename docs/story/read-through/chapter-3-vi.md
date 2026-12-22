@@ -62,7 +62,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Ash, to a hedge | Cái này nè. Chắc gần chắc luôn. | Là cửa này. Gần như chắc chắn luôn. |
 | Shadopus | _same_ | Cục đá nãy giờ là mình đó? Có thể lắm. |
 | Shadopus | _(new)_ | Mình là Shadopus. Tám tay, không nhân chứng. |
-| Shadopus | _(new)_ | Bạn chính là người làm cả ngọn núi chịu ngồi xuống. |
+| Shadopus | _(new)_ | Còn bạn là người làm cả ngọn núi chịu ngồi xuống. |
 | Shadopus | Bọn bản sao muốn chơi. Đoán coi bạn là đứa nào. | Tụi bản sao muốn chơi trò tráo mặt mọi người. Đoán xem bạn là đứa nào. |
 
 ### After stage T2 · the gardener (new comic)

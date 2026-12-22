@@ -5,7 +5,7 @@
 en: Seven Keepers hold the Hum, the song under everything.
 vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
 es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
-zh: 七只守音兽守护着共鸣，那首藏在万物里的歌。
+zh: 共鸣是藏在万物里的一首歌，由七只守音兽守着。
 ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
 ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
 = +story.ch4.before.count | caption
@@ -13,23 +13,23 @@ en: It's gone wrong. Three are back in tune. It isn't helping much.
 vi: Giờ nó bị lệch. Ba Thú Giữ Nốt đã đúng nốt trở lại. Mà chẳng đỡ mấy.
 es: Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho.
 zh: 如今它跑调了。三只守音兽已经找回了音，可还是没好多少。
-ja: 今は、ずれている。三人は元の音に戻った。でも、あまりよくならない。
-ko: 지금은 어긋나 있어요. 키퍼 셋이 제 음을 찾았는데, 별로 나아지지 않아요.
+ja: 今は、ずれている。三人は元の音に戻ったのに、たいして変わらない。
+ko: 지금은 어긋나 있어요. 키퍼 셋이 자기 음을 찾았는데도 별로 나아지지 않아요.
 == Opening · Previously, page 2
 = story.ch4.previously | caption
 en: Last time: the lanterns came back on. Then everyone dozed off.
 vi: Lần trước: đèn lồng sáng lại. Rồi ai cũng ngủ gật.
 es: La vez pasada: volvieron los faroles. Y todo el mundo se durmió.
 zh: 上回：灯笼又亮了。然后大家全睡着了。
-ja: 前回：ランタンがまた灯った。そしてみんな、うとうと眠りこんだ。
+ja: 前回：ランタンがまた灯った。そしてみんな、立ったまま眠りこんだ。
 ko: 지난 이야기: 등불이 다시 켜졌어요. 그리고 다들 스르르 잠들었어요.
 = +story.ch4.before.mystowlSaw | caption
 en: And Mystowl saw something in its tea. It won't say what.
 vi: Còn Mystowl thấy gì đó trong tách trà. Mà không chịu nói là gì.
 es: Y Mystowl vio algo en su té. No quiere decir qué.
 zh: Mystowl在茶里看见了什么，却不肯说。
-ja: Mystowlは、お茶の中に何かを見た。何かは、教えてくれない。
-ko: Mystowl은 차 속에서 뭔가를 봤어요. 뭔지는 말해 주지 않아요.
+ja: Mystowlはお茶の中に何かを見た。何を見たかは、教えてくれない。
+ko: Mystowl은 찻잔 속에서 뭔가를 봤어요. 뭔지는 말해 주지 않아요.
 == Opening · the arrival
 = story.ch4.opening.higher | caption
 en: You fell asleep in the gardens. You woke up somewhere much higher.
@@ -364,7 +364,7 @@ vi: Bạn thấy gì trong tách trà vậy?
 es: ¿Qué viste en el té?
 zh: 你在茶里看见了什么？
 ja: お茶の中に、何が見えたの？
-ko: 차 속에서 뭘 봤어요?
+ko: 찻잔 속에서 뭘 봤어요?
 = +story.ch4.bridge.zzz | Mystowl
 en: …Zzz.
 vi: …Khò.
@@ -664,23 +664,23 @@ ja: 口の中にあったんだよ。うるさくて、まちがってた。そ�
 ko: 제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠.
 = +story.ch4.evening.gettingWorse | Tidefin
 en: And if it keeps getting worse?
-vi: Lỡ nó cứ lệch thêm hoài thì sao?
-es: ¿Y si sigue empeorando?
-zh: 要是它越来越糟呢？
-ja: もっとひどくなったら？
-ko: 계속 나빠지면요?
+vi: Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?
+es: ¿Y si el Son sigue empeorando?
+zh: 要是共鸣越来越糟呢？
+ja: ひびきのずれが、もっとひどくなったら？
+ko: 울림이 계속 나빠지면요?
 = +story.ch4.evening.hearNothing | Auralynx
 en: Then one day you tussle somebody, and hear nothing.
-vi: Rồi một ngày, bạn giao lưu với ai đó, và không nghe thấy gì hết.
-es: Entonces, un día, en un amistoso con alguien, no oirás nada.
-zh: 那总有一天，你跟谁切磋，却什么都听不见。
+vi: Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết.
+es: Entonces, un día chocarás con alguien y no oirás nada.
+zh: 那总有一天，你跟人切磋，却再也听不见对方的音。
 ja: いつか、誰かと手合わせしても、何も聞こえなくなる。
-ko: 언젠가 누군가와 대련해도, 아무것도 안 들리게 돼요.
+ko: 언젠가는 대련을 해도 아무것도 안 들리게 돼요.
 = +story.ch4.evening.nothingAtAll | Wombolder
 en: …Nothing? At all?
-vi: …Không nghe gì? Không một chút nào?
+vi: …Không nghe gì hết? Một chút cũng không?
 es: …¿Nada? ¿Nada de nada?
-zh: ……什么都没有？一点都没有？
+zh: ……一个音都没有？一丁点都没有？
 ja: …何も？まったく？
 ko: …아무것도? 하나도?
 = +story.ch4.evening.notAKeeper | Wombolder
@@ -710,7 +710,7 @@ en: Every song has notes. Something out there is a wrong one.
 vi: Bài hát nào cũng có nốt nhạc. Ngoài kia có một nốt bị sai.
 es: Toda canción tiene notas. Allá afuera hay una equivocada.
 zh: 每首歌都有音。外面有一个，是错的。
-ja: どんな歌にも音がある。外のどこかに、まちがったのがひとつ。
+ja: 歌は音の集まり。そのどこかに、まちがった音がひとつ混じってる。
 ko: 노래에는 음이 있죠. 저 밖 어딘가에 틀린 게 하나 있어요.
 = story.ch4.evening.theWrongNote | Astrabun
 en: …The wrong note.
@@ -898,7 +898,7 @@ en: Four Keepers, and all four said “it's not me”. So it's something else.
 vi: Bốn Thú Giữ Nốt đều nói “không phải tại ta”. Vậy là do một thứ khác.
 es: Cuatro Guardianes, y los cuatro dijeron “no soy yo”. Entonces es otra cosa.
 zh: 四只守音兽都说“不是我”。那就是别的什么东西。
-ja: キーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。
+ja: 会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。
 ko: 키퍼 넷이 모두 “나는 아니야”라고 했어요. 그러니 다른 무언가예요.
 = +story.sofar.c4.two | Notebook
 en: We call it the wrong note. We're going to find it. Mystowl went quiet.

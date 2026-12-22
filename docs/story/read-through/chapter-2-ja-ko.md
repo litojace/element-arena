@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _(new)_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _(new)_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _(new)_ | 今は、ずれている。一人は元の音に戻った。残りは六人。 | _(new)_ | 지금은 어긋나 있어요. 키퍼 하나가 제 음을 찾았어요. 여섯이 남았어요. |
+| caption | _(new)_ | 今は、ずれている。一人は元の音に戻った。残りは六人。 | _(new)_ | 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요. |
 
 ### Opening · Previously, page 2
 

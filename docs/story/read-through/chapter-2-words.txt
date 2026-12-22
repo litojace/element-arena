@@ -5,7 +5,7 @@
 en: Seven Keepers hold the Hum, the song under everything.
 vi: Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.
 es: Siete Guardianes sostienen el Son, la canción de fondo del mundo.
-zh: 七只守音兽守护着共鸣，那首藏在万物里的歌。
+zh: 共鸣是藏在万物里的一首歌，由七只守音兽守着。
 ja: 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。
 ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.
 = +story.ch2.before.count | caption
@@ -14,12 +14,12 @@ vi: Giờ nó bị lệch. Một Thú Giữ Nốt đã đúng nốt trở lại.
 es: Ahora desafina. Un Guardián ya volvió a afinar. Faltan seis.
 zh: 如今它跑调了。一只守音兽已经找回了音。还有六只。
 ja: 今は、ずれている。一人は元の音に戻った。残りは六人。
-ko: 지금은 어긋나 있어요. 키퍼 하나가 제 음을 찾았어요. 여섯이 남았어요.
+ko: 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 찾았어요. 여섯이 남았어요.
 == Opening · Previously, page 2
 = story.ch2.before.last | caption
 en: Last time: a mountain sat down. Then a royal order came up the well.
 vi: Lần trước: một ngọn núi ngồi xuống. Rồi một lệnh hoàng gia trồi lên từ giếng.
-es: La vez pasada: una montaña se sentó. Luego el pozo trajo una orden real.
+es: La vez pasada: una montaña se sentó. Y el pozo trajo una orden de la Corona.
 zh: 上回：一座山坐下了。接着，井里冒出一道王室的命令。
 ja: 前回：山が座った。そして、井戸から王家のおふれが上がってきた。
 ko: 지난 이야기: 산이 앉았어요. 그리고 우물에서 왕실의 명이 올라왔어요.

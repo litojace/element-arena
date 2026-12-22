@@ -7,7 +7,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _(new)_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _(new)_ | 七只守音兽守护着共鸣，那首藏在万物里的歌。 |
+| caption | _(new)_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _(new)_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
 | caption | _(new)_ | Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco. | _(new)_ | 如今它跑调了。两只守音兽已经找回了音。还有五只。 |
 
 ### Opening · Previously, page 2
@@ -62,7 +62,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Ash, to a hedge | Es esta. Casi, casi sin duda. | Es esta. Casi seguro. | _same_ | 就是这扇。我几乎能肯定。 |
 | Shadopus | _same_ | ¿Esa roca era yo? Quizás. Quizás no. | _same_ | 刚才那块石头是我吗？也许哦。 |
 | Shadopus | _(new)_ | Soy Shadopus. Ocho brazos, cero testigos. | _(new)_ | 我是Shadopus。八只手，零个目击者。 |
-| Shadopus | _(new)_ | Así que lograste que una montaña se sentara. | _(new)_ | 原来让大山坐下的就是你啊。 |
+| Shadopus | _(new)_ | Dicen que lograste que una montaña se sentara. | _(new)_ | 原来让大山坐下的就是你啊。 |
 | Shadopus | Las copias quieren jugar. Adivina cuál eres tú. | Las copias quieren jugar. Cambian las caras de todos. Adivina cuál eres. | 分身们想玩个游戏：猜猜哪个是你。 | 分身们想玩游戏：把大家的脸换来换去，猜猜哪个是你。 |
 
 ### After stage T2 · the gardener (new comic)

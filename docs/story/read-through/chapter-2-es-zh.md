@@ -7,14 +7,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _(new)_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _(new)_ | 七只守音兽守护着共鸣，那首藏在万物里的歌。 |
+| caption | _(new)_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _(new)_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
 | caption | _(new)_ | Ahora desafina. Un Guardián ya volvió a afinar. Faltan seis. | _(new)_ | 如今它跑调了。一只守音兽已经找回了音。还有六只。 |
 
 ### Opening · Previously, page 2
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | Antes: una montaña se sentó. Luego el pozo se llenó de mar. | La vez pasada: una montaña se sentó. Luego el pozo trajo una orden real. | 上回说到：一座山坐下了。接着，井里灌满了海水。 | 上回：一座山坐下了。接着，井里冒出一道王室的命令。 |
+| caption | Antes: una montaña se sentó. Luego el pozo se llenó de mar. | La vez pasada: una montaña se sentó. Y el pozo trajo una orden de la Corona. | 上回说到：一座山坐下了。接着，井里灌满了海水。 | 上回：一座山坐下了。接着，井里冒出一道王室的命令。 |
 | caption | _(new)_ | Seguiste el agua salada para averiguar quién la mandó. | _(new)_ | 你顺着咸水一路找来，想知道是谁送的。 |
 
 ### Opening · the flats
