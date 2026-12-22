@@ -60,19 +60,26 @@ export const FRAMING: Record<FightName, Framing> = {
   spire: { closest: 640, widest: 900, landmark: { x: 830, y: 450 } },
 };
 
-export type ReelShot = { shot: ShotName; seconds: number };
-/** Crossfade between shots, in seconds, inside each shot's length. */
-export const FADE = 0.3;
+/**
+ * A shot: the frame of its film it starts on (default 0), and the beat of
+ * the song the cut to the next one lands on (song.ts). The last has its
+ * length instead.
+ */
+export type ReelShot = { shot: ShotName; from?: number } & (
+  { cutOn: number } | { seconds: number }
+);
+/** Crossfade between shots, in frames, inside each shot's length; its middle is the cut. */
+export const FADE_FRAMES = 9;
+export const FADE = FADE_FRAMES / FPS;
+/**
+ * Each film starts a few frames in, so that its big hit, too, lands on the
+ * beat: WALL SLAM, the braziers and the first chestnuts, Electromagnet.
+ */
 export const SHOTS: ReelShot[] = [
-  { shot: "hook", seconds: 5.2 },
-  { shot: "duel", seconds: 6 },
-  { shot: "raid", seconds: 5.8 },
-  { shot: "spire", seconds: 5.2 },
-  { shot: "fighters", seconds: 6 },
+  { shot: "hook", cutOn: 10 },
+  { shot: "duel", from: 5, cutOn: 24 },
+  { shot: "raid", from: 8, cutOn: 36 },
+  { shot: "spire", from: 3, cutOn: 48 },
+  { shot: "fighters", cutOn: 61 },
   { shot: "end", seconds: 4.2 },
 ];
-export const secondsOf = (shot: ShotName) => {
-  const s = SHOTS.find((s) => s.shot === shot);
-  if (!s) throw new Error(`launch-reel: no shot "${shot}" in SHOTS (plan.ts)`);
-  return s.seconds;
-};

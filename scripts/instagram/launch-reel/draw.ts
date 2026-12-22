@@ -9,7 +9,8 @@ import { mkdirSync } from "node:fs";
 import { Clip } from "../../app-store/preview/film";
 import { COVER } from "../../tiktok/safe-zone";
 import { showChecked } from "../reel-page";
-import { FPS, OUT, SHOTS, secondsOf } from "./plan";
+import { FPS, OUT, SHOTS } from "./plan";
+import { secondsOf } from "./timing";
 import { bandPage, endPage, linePage } from "./words";
 import { assertWordsTrue } from "./words-check";
 

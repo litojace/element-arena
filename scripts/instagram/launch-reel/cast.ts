@@ -26,15 +26,8 @@ import {
 import { flipsPerSecond } from "../../app-store/preview/measure";
 import { WARM } from "./cast-window";
 import { LINE_UPS } from "./fights";
-import {
-  CROP,
-  FPS,
-  FRAMING,
-  OUT,
-  ROOM,
-  secondsOf,
-  type FightName,
-} from "./plan";
+import { CROP, FPS, FRAMING, OUT, ROOM, type FightName } from "./plan";
+import { secondsOf } from "./timing";
 
 const PLAY_SECONDS = 45;
 const SERIAL = 100_000;

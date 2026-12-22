@@ -16,7 +16,8 @@ import { assertNoFontFallback } from "../../../tests/visual/font-fallback";
 import { openLobby, settle } from "../../../tests/visual/helpers";
 import { film, freezeClock } from "../../app-store/preview/film";
 import { player } from "../../app-store/scenes";
-import { FPS, OUT, PAGE, PART, secondsOf } from "./plan";
+import { FPS, OUT, PAGE, PART } from "./plan";
+import { secondsOf } from "./timing";
 
 const stills = Number(process.env.STILLS) || 0;
 /** Seconds the first and the last rows stand still. */

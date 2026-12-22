@@ -1,9 +1,12 @@
 /**
  * Cuts the launch Reel (README.md here): each filmed shot in its band,
- * crossfaded, its line over it, the end card, and the sound levelled and
- * faded out. Writes OUT/launch-reel.mp4 and stops if it came out wrong.
+ * crossfaded, its line over it, the end card, then each version's sound
+ * (mix.ts) levelled and faded out. Writes OUT/launch-reel-<version>.mp4, one
+ * picture under each, and stops if one came out wrong.
  *
  *   PW_CHROMIUM=<chrome> npx tsx scripts/instagram/launch-reel/edit.ts
+ *
+ * KEEP_WORDS=1 and KEEP_PICTURE=1 keep the last run's, to try another mix.
  *
  * Run after record.spec.ts, fighters.spec.ts and sound.spec.ts.
  */
@@ -11,10 +14,12 @@ import { existsSync } from "node:fs";
 import { COVER } from "../../tiktok/safe-zone";
 import { probe, run } from "../reel-page";
 import { WORDS, drawWords } from "./draw";
+import { VERSION_NAMES } from "./hits";
+import { mix } from "./mix";
 import { FADE, FPS, OUT, PICTURE } from "./plan";
-import { CUTS, TOTAL } from "./timing";
+import { CUTS, TOTAL, TOTAL_FRAMES } from "./timing";
 
-const VIDEO = `${OUT}/launch-reel.mp4`;
+const SILENT_FILM = `${OUT}/picture.mp4`;
 /** The sound's end, and its level: Instagram's usual, peaks kept clear. */
 const SOUND = { fade: 2, lufs: -14, peak: -1.5 };
 /** A line leaves before its shot does, and the next comes in after it. */
@@ -24,32 +29,31 @@ for (const { shot } of CUTS)
   if (shot !== "end" && !existsSync(`${OUT}/raw/${shot}.mp4`))
     throw new Error(`launch-reel: ${OUT}/raw/${shot}.mp4 is not filmed yet`);
 
-/** The rendered sound's loudness after `chain`, in LUFS. */
-function loudness(chain: string) {
+/** The loudness of `wav` after `chain`, in LUFS. */
+function loudness(wav: string, chain: string) {
   // prettier-ignore
-  const log = run("sh", ["-c", `ffmpeg -hide_banner -nostats -i ${OUT}/sound.wav -af "${chain},ebur128=framelog=quiet" -f null - 2>&1`]);
+  const log = run("sh", ["-c", `ffmpeg -hide_banner -nostats -i ${wav} -af "${chain},ebur128=framelog=quiet" -f null - 2>&1`]);
   const found = [...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1);
   if (!found) throw new Error(`launch-reel: no loudness from ffmpeg:\n${log}`);
   return Number(found[1]);
 }
 
 /**
- * The loudest ultimate held nearer the rest, one gain for the whole Reel,
- * peaks kept under the ceiling, and the fade out. The limiter takes a
- * little loudness back, so the gain is set in two steps.
+ * One gain for the whole Reel, peaks kept under the ceiling, and the fade
+ * out. The limiter takes a little loudness back, so the gain is set in steps.
  */
-function soundChain() {
-  const even = "acompressor=threshold=-22dB:ratio=3:attack=8:release=250";
+function soundChain(wav: string) {
   const fade = `afade=t=in:d=0.02,afade=t=out:st=${(TOTAL - SOUND.fade).toFixed(3)}:d=${SOUND.fade}`;
   const ceiling = (10 ** ((SOUND.peak - 0.5) / 20)).toFixed(4);
   const at = (gain: number) =>
-    `${even},volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${ceiling}:attack=2:release=80:level=false,aresample=48000,${fade}`;
+    `volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${ceiling}:attack=2:release=80:level=false,aresample=48000,${fade}`;
   let gain = 0;
-  for (let i = 0; i < 3; i++) gain += SOUND.lufs - loudness(at(gain));
+  for (let i = 0; i < 3; i++) gain += SOUND.lufs - loudness(wav, at(gain));
   return at(gain);
 }
 
-function edit() {
+/** The whole picture, without sound. */
+function cutPicture() {
   const still = (file: string, seconds: number) => [
     "-loop",
     "1",
@@ -66,7 +70,8 @@ function edit() {
   const add = (args: string[]) => (inputs.push(...args), n++);
   const even = `fps=${FPS},setsar=1,settb=1/${FPS}`;
 
-  for (const { shot, seconds } of CUTS) {
+  for (const { shot, frames, from } of CUTS) {
+    const seconds = frames / FPS;
     if (shot === "end") {
       const film = add(["-i", `${WORDS}/end.mp4`]);
       chain.push(`[${film}:v]${even},format=yuv444p[${shot}]`);
@@ -75,20 +80,25 @@ function edit() {
     const band = add(still(`${WORDS}/band-${shot}.png`, seconds));
     const film = add(["-i", `${OUT}/raw/${shot}.mp4`]);
     chain.push(
-      `[${film}:v]trim=0:${seconds},setpts=PTS-STARTPTS,${even}[${shot}p]`,
+      `[${film}:v]trim=start_frame=${from}:end_frame=${from + frames},setpts=PTS-STARTPTS,${even}[${shot}p]`,
       `[${band}:v]format=yuv444p[${shot}b]`,
       `[${shot}b][${shot}p]overlay=${PICTURE.x}:${PICTURE.y}:format=yuv444:shortest=1,${even}[${shot}]`,
     );
   }
   let shown: string = CUTS[0].shot;
-  CUTS.slice(1).forEach(({ shot, start }, i) => {
+  CUTS.slice(1).forEach((cut, i) => {
+    const { shot } = cut;
+    const start = cut.start / FPS;
     chain.push(
       `[${shown}][${shot}]xfade=transition=fade:duration=${FADE}:offset=${start.toFixed(3)}[x${i}]`,
     );
     shown = `x${i}`;
   });
-  for (const { shot, start, seconds } of CUTS) {
+  for (const cut of CUTS) {
+    const { shot } = cut;
     if (shot === "end") continue;
+    const start = cut.start / FPS;
+    const seconds = cut.frames / FPS;
     const line = add(still(`${WORDS}/line-${shot}.png`, TOTAL));
     const from = start === 0 ? 0 : start + FADE;
     const to = start + seconds - FADE;
@@ -104,24 +114,33 @@ function edit() {
     );
     shown = `${shot}w`;
   }
-  const sound = add(["-i", `${OUT}/sound.wav`]);
-  chain.push(`[${shown}]format=yuv420p[v]`, `[${sound}:a]${soundChain()}[a]`);
+  chain.push(`[${shown}]format=yuv420p[v]`);
   // prettier-ignore
   run("ffmpeg", [
     // A broken or half-written film stops the edit.
     "-v", "error", "-xerror", "-y", ...inputs,
-    "-filter_complex", chain.join(";"), "-map", "[v]", "-map", "[a]",
-    "-t", TOTAL.toFixed(3), "-r", String(FPS),
+    "-filter_complex", chain.join(";"), "-map", "[v]",
+    "-frames:v", String(TOTAL_FRAMES), "-r", String(FPS),
     "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.1",
-    "-preset", "medium", "-crf", "17", "-maxrate", "20M", "-bufsize", "30M",
+    "-preset", "slow", "-b:v", "6M", "-maxrate", "12M", "-bufsize", "12M",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-    "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
-    "-movflags", "+faststart", VIDEO,
+    SILENT_FILM,
   ]);
 }
 
-function check() {
-  const out = probe(VIDEO);
+/** The picture with one version's sound. */
+function addSound(wav: string, video: string) {
+  // prettier-ignore
+  run("ffmpeg", [
+    "-v", "error", "-xerror", "-y", "-i", SILENT_FILM, "-i", wav,
+    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", soundChain(wav),
+    "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
+    "-movflags", "+faststart", video,
+  ]);
+}
+
+function check(video: string) {
+  const out = probe(video);
   const v = out.streams.find((s) => s.codec_type === "video");
   const a = out.streams.find((s) => s.codec_type === "audio");
   const seconds = Number(out.format.duration);
@@ -135,17 +154,21 @@ function check() {
     Math.abs(seconds - TOTAL) > 0.1
   )
     throw new Error(
-      `launch-reel: ${VIDEO} came out wrong: ${JSON.stringify(out)}`,
+      `launch-reel: ${video} came out wrong: ${JSON.stringify(out)}`,
     );
   console.log(
-    `${VIDEO}: ${v.width} x ${v.height}, ${v.r_frame_rate} fps, ${seconds.toFixed(2)} s`,
+    `${video}: ${v.width} x ${v.height}, ${v.r_frame_rate} fps, ${seconds.toFixed(2)} s`,
   );
-  for (const c of CUTS)
-    console.log(
-      `  ${c.start.toFixed(1)} to ${(c.start + c.seconds).toFixed(1)} s  ${c.shot}`,
-    );
 }
 
 if (!process.env.KEEP_WORDS) await drawWords();
-edit();
-check();
+if (!process.env.KEEP_PICTURE) cutPicture();
+for (const c of CUTS)
+  console.log(
+    `  ${(c.start / FPS).toFixed(2)} to ${((c.start + c.frames) / FPS).toFixed(2)} s  ${c.shot}`,
+  );
+for (const version of VERSION_NAMES) {
+  const video = `${OUT}/launch-reel-${version}.mp4`;
+  addSound(mix(version), video);
+  check(video);
+}

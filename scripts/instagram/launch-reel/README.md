@@ -20,7 +20,7 @@ npx tsx scripts/instagram/launch-reel/cast.ts duel   # hook, duel, raid, spire
 npx playwright test $CONFIG record.spec.ts           # the four fights
 npx playwright test $CONFIG fighters.spec.ts         # the 18 cards
 npx playwright test $CONFIG sound.spec.ts
-npx tsx scripts/instagram/launch-reel/edit.ts        # -> launch-reel/launch-reel.mp4
+npx tsx scripts/instagram/launch-reel/edit.ts        # -> launch-reel/launch-reel-a.mp4, -b.mp4
 npx playwright test $CONFIG cover.spec.ts
 npx tsx scripts/instagram/launch-reel/cover.ts       # -> launch-reel/launch-reel-cover.jpg
 ```
@@ -34,10 +34,20 @@ Everything is written to `launch-reel/` (not committed; `REEL_OUT` moves it).
 | `cast.ts`, `cast-window.ts`, `picked.ts`     | play many fights, keep the best stretches, and the ones chosen by eye   |
 | `open-fight.ts`                              | a chosen fight open in the client, with only the fight on screen        |
 | `record.spec.ts`, `fighters.spec.ts`         | film the fights and the Fighters screen's cards                         |
-| `sound.spec.ts`                              | the match song and the fights' own effects, by the game's code          |
+| `song.ts`                                    | where the song starts, and its beats, which the cuts land on            |
+| `hits.ts`                                    | the few game sounds each version keeps, and the frame each lands on     |
+| `sound.spec.ts`, `mix.ts`, `pcm.ts`          | the song and those sounds rendered by the game's code, then mixed       |
 | `words.ts`, `words-check.ts`, `draw.ts`      | the words, bands and end card; their numbers checked; drawn to pictures |
 | `edit.ts`                                    | the cut, the crossfades, the sound's level; stops if the file is wrong  |
 | `cover-shot.ts`, `cover.spec.ts`, `cover.ts` | the cover's moment, its picture and its words                           |
+
+**The song leads** (owner, 22 Dec, of every sound of four fights over it:
+"âm thanh khá là lộn xộn"). It plays once from start to end; its full band
+comes in as Full Moon lands, and every cut is on a beat. Version `a` keeps
+one or two of the game's sounds a shot, each peaking on the frame its hit
+shows, the song 3 dB lower for 0.3 s under it; version `b` keeps only the
+first and the logo's. To try another mix, change `hits.ts` and run `edit.ts`
+with `KEEP_WORDS=1 KEEP_PICTURE=1` (seconds).
 
 What the film changes in the client, and nothing else: no "YOU" on a plate,
 the score, party and touch controls hidden, an ultimate's name kept inside
