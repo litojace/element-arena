@@ -172,6 +172,45 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     expect(early * late).toBeLessThan(0);
   });
 
+  it("keeps Tentacle Lash's suckers on the face it slaps with", () => {
+    /** Which side of its middle line its suckers are on, all along it. */
+    const sides = (k: number) => {
+      const { scene, outlines, ellipses } = stage();
+      shadopusFx["tentacle-lash"].cast!(
+        scene,
+        move("shadopus", "tentacle-lash"),
+        AT.x,
+        AT.y,
+        0,
+        colorOf("shadopus"),
+        shotAt(k),
+        () => AT,
+      );
+      // The arm's silhouette, down one edge and back up the other.
+      const arm = outlines[0],
+        n = arm.length / 2;
+      return arm.slice(1, n / 2).flatMap((p, i) => {
+        const q = arm[2 * n - 2 - i],
+          mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 },
+          half = Math.hypot(p.x - q.x, p.y - q.y) / 2,
+          cup = ellipses.find(
+            ([x, y, w, h]) =>
+              w === h && Math.hypot(x - mid.x, y - mid.y) < half && w < half,
+          );
+        return cup
+          ? [
+              Math.sign(
+                (cup[0] - mid.x) * (p.x - q.x) + (cup[1] - mid.y) * (p.y - q.y),
+              ),
+            ]
+          : [];
+      });
+    };
+    const all = [0.04, 0.15, 0.3, 0.45, 0.6].map(sides);
+    for (const s of all) expect(s.length).toBeGreaterThan(2);
+    expect(new Set(all.flat()).size).toBe(1);
+  });
+
   it("throws Ink Jet's blot onward, flat on the floor", () => {
     for (const way of [0, Math.PI]) {
       const made = stage(),

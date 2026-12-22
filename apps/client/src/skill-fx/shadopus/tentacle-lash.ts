@@ -73,6 +73,8 @@ function lash(
         bow: 0.55 + 0.35 * back,
         sway: 0,
         curl: way * (fx.reduced ? -0.8 : curlAt(ms) + 0.5 * back),
+        // The face it slaps with, all the way through.
+        suckers: way,
       },
       color,
       1 - smoothstep(0.7, 1, k),

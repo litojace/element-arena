@@ -35,6 +35,9 @@ export interface ArmPose {
   /** How far its heading has turned at its tip (radians): most of the turn is
    * near the tip, and the arm keeps its length. */
   curl?: number;
+  /** The edge its suckers keep to, as it swings (1: the way angles grow).
+   * Left out, they are on the side it bends to. */
+  suckers?: 1 | -1;
   /** How deep its root is under the floor: it comes up and goes down so. */
   sunk: number;
 }
@@ -114,7 +117,7 @@ export function krakenArm(
       (mid.x - root.x) * (tip.y - mid.y) - (mid.y - root.y) * (tip.x - mid.x),
     // Round the bend: `ribbon`'s positive side is the inner one when it turns
     // that way.
-    inner = turn >= 0 ? 1 : -1,
+    inner = pose.suckers ?? (turn >= 0 ? 1 : -1),
     tint = (c: number) => mixColour(c, color, 0.16),
     band = (c: number, from: number, to: number, a = 1) =>
       g

@@ -22,6 +22,8 @@ export interface Reach {
   sway: number;
   /** How far its tip has curled round (radians). */
   curl?: number;
+  /** The edge its suckers keep to while it whips (kraken-arm.ts). */
+  suckers?: 1 | -1;
 }
 
 export function throwArm(
@@ -48,6 +50,7 @@ export function throwArm(
       bend: 1.5 * r.bow,
       sway: r.sway,
       curl: r.curl,
+      suckers: r.suckers,
       sunk: 0,
     },
     color,
