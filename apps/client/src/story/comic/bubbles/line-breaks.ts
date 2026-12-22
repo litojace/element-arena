@@ -17,6 +17,7 @@ export interface Broken {
 const CLOSING = /^[、。，．！？!?…—ー・：；」』）】〉》”’~～,.:;)]+/u;
 const OPENING = /[「『（【〈《“‘(]$/u;
 const ONLY_MARKS = /^[…—ー\s]+$/u;
+const PAUSED = /…\s*$/u;
 const SENTENCE_END = /[.!?…。！？]["”’」』]?\s*$/u;
 /** Little words that lean on the one before them, */
 const LEANS_BACK: Record<string, RegExp> = {
@@ -37,12 +38,13 @@ export function piecesOf(text: string, locale: string): string[] {
   const words = new Intl.Segmenter(locale, { granularity: "word" });
   for (const { segment } of words.segment(text)) {
     const last = out.at(-1);
-    // (A pause after a sentence begins the next one: …近い, not 終わり！….)
+    // (A pause after a sentence begins the next one: …近い, not 終わり！….
+    // The second half of one, ……, stays with its first.)
     const pauses =
       last !== undefined &&
       ONLY_MARKS.test(segment) &&
       SENTENCE_END.test(last) &&
-      !ONLY_MARKS.test(last);
+      !PAUSED.test(last);
     const joins =
       last !== undefined &&
       !pauses &&

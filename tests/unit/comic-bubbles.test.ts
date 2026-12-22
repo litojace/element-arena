@@ -70,6 +70,10 @@ describe("where a bubble's words break", () => {
       "船が見えるぞ！",
       "…ところで、海はどっち？",
     ]);
+    // One pause is never cut in two.
+    for (const text of ["言ったけど……気にして", "有船！……大海"])
+      for (const piece of piecesOf(text, "ja"))
+        expect(piece).not.toMatch(/(?<!…)…$|^…(?!…)/u);
     expect(piecesOf("还没有。……", "zh-Hans").at(-1)).toMatch(/……$/u);
     expect(piecesOf("还没有。……", "zh-Hans").at(-1)).not.toMatch(/^…/u);
   });

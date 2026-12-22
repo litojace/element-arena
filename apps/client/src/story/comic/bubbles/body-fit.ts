@@ -11,8 +11,9 @@ import { VOICE_LOOKS } from "./voices";
 export const MOST_LINES = 4;
 /** Clear px round the words, at 12 px letters. */
 const ROOM = { side: 7, over: 5 };
-/** The width to height a bubble likes best, and the most it may be. */
-const SHAPE = { best: 1.95, widest: 3.2, narrowest: 1.05 };
+/** The width to height a bubble likes best (rounder round four lines, or it
+ *  is wide paper with a column in it), and the most and least it may be. */
+const SHAPE = { best: 1.95, ofFour: 1.5, widest: 3.2, narrowest: 1.05 };
 /** Empty paper over a single line reads as a hole, from this many px of it. */
 const SNUG = 6;
 /** A word's letters reach this share of a line's height from its middle. */
@@ -36,10 +37,11 @@ function shapeCost(
 ) {
   const ratio = a / b;
   const count = words.lines.length;
+  const best = count === MOST_LINES ? SHAPE.ofFour : SHAPE.best;
   const average = words.widths.reduce((sum, w) => sum + w, 0) / count;
   return (
     (a * b * 0.0042) / unit ** 2 +
-    16 * Math.abs(Math.log(ratio / SHAPE.best)) ** 1.5 +
+    16 * Math.abs(Math.log(ratio / best)) ** 1.5 +
     (ratio < SHAPE.narrowest ? 30 : 0) +
     Math.max(0, ratio - SHAPE.widest) * 24 +
     (count === MOST_LINES ? 5 : 0) +
