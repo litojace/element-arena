@@ -1,6 +1,8 @@
 // Colors for the painted bosses: hex in, canvas colors out, and ramps from a
 // material's shade to its light.
 export type Rgb = [number, number, number];
+/** A color a material lays, and how solid it is there (1 if left out). */
+export type Paint = [r: number, g: number, b: number, solid?: number];
 /** A material's tones, evenly spaced from deep shade to full light. */
 export type Ramp = readonly string[];
 

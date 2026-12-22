@@ -378,3 +378,16 @@ export function dizzyEye(
   });
   line(ctx, through(coil), tone(m.iris, 0.28), 2.7 * fine);
 }
+/** Screwed shut: an arrow pointing at the nose. */
+export function squeezedEye(
+  ctx: Ctx,
+  { at, w, h, out }: Eye,
+  ink: string,
+  thick = 3.4,
+) {
+  const arrow = new Path2D();
+  arrow.moveTo(at.x + out * w * 0.8, at.y - h * 0.55);
+  arrow.lineTo(at.x - out * w * 0.6, at.y);
+  arrow.lineTo(at.x + out * w * 0.8, at.y + h * 0.5);
+  line(ctx, arrow, ink, thick);
+}

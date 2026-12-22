@@ -1,11 +1,12 @@
 // Lumiwick's face, painted on its paper: big honey eyes with long lashes, thin
 // brows, and a small smile with two fangs in it.
-import { line, through, type Ctx } from "../kit/brush";
-import { alpha, clamp } from "../kit/color";
+import type { Ctx } from "../kit/brush";
+import { paintBrow, type Brow } from "../kit/brow";
 import {
   closedEye,
   dizzyEye,
   openEye,
+  squeezedEye,
   type Eye,
   type Lash,
   type Look,
@@ -19,11 +20,6 @@ import { EYE, MOUTH, onFace } from "./shape";
 export const EYES_BOX: Box = [-84, -52, 84, 40];
 export const MOUTH_BOX: Box = [-84, 0, 84, 58];
 
-/** `up` lifts a brow, `frown` brings its inner end down. */
-interface Brow {
-  up: number;
-  frown: number;
-}
 interface Expression {
   look: Look | "closed" | "dizzy" | "squeezed";
   brow: Brow;
@@ -97,43 +93,15 @@ export function paintEyes(
   for (const eye of eyesOf(view, open?.big)) {
     if (open) openEye(ctx, eye, open, colors);
     else if (look === "closed") closedEye(ctx, eye, colors);
-    else if (look === "squeezed") squeezedEye(ctx, eye, m);
+    else if (look === "squeezed") squeezedEye(ctx, eye, m.dark);
     else dizzyEye(ctx, eye, colors);
-    paintBrow(ctx, view, eye.side, brow, m);
-  }
-}
-/** Screwed shut: an arrow pointing at the nose. */
-function squeezedEye(ctx: Ctx, { at, w, h, out }: FaceEye, m: Materials) {
-  const arrow = new Path2D();
-  arrow.moveTo(at.x + out * w * 0.8, at.y - h * 0.55);
-  arrow.lineTo(at.x - out * w * 0.6, at.y);
-  arrow.lineTo(at.x + out * w * 0.8, at.y + h * 0.5);
-  line(ctx, arrow, m.dark, 3.4);
-}
-/** A thin brow, thickest a third of the way out. */
-function paintBrow(
-  ctx: Ctx,
-  view: number,
-  side: 1 | -1,
-  { up, frown }: Brow,
-  m: Materials,
-) {
-  const at = Array.from({ length: 13 }, (_, i) => {
-    const u = i / 6 - 1,
-      p = onFace(
-        view,
-        (EYE.x + u * 14) * side,
-        EYE.y + 23 + up + 3.4 * (1 - u * u) - 1.6 * u - frown * (1 - u) * 0.6,
-      );
-    return p;
-  }).filter((p) => p.facing > 0.04);
-  for (let i = 1; i < at.length; i++)
-    line(
+    paintBrow(
       ctx,
-      through([at[i - 1], at[i]]),
-      alpha(m.brow, 1),
-      1.3 + 2 * Math.sin(clamp(i / 12) * Math.PI) ** 0.7,
+      (u, up) => onFace(view, (EYE.x + u * 14) * eye.side, EYE.y + 23 + up),
+      brow,
+      m.brow,
     );
+  }
 }
 
 const MOUTHS = {

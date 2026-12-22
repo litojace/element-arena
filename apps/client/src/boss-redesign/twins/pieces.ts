@@ -1,0 +1,125 @@
+// Every piece on the twins' page. The glow round them and the dizzy stars are
+// today's own (boss-vector-twins.ts).
+import { twinsPieces as todaysPieces } from "../../boss-vector-twins";
+import type { PieceSpec } from "../kit/atlas";
+import { BELL_BOX, paintBell, paintFrill } from "./bell";
+import {
+  EYES_BOX,
+  EYES_NAMES,
+  MOUTH_BOX,
+  MOUTH_NAMES,
+  paintEyes,
+  paintMouth,
+} from "./face";
+import { KNOT_BOX, paintKnot } from "./knot";
+import { COLORS, MOODS } from "./palette";
+import { TWIN_VIEWS, type Pre } from "./shape";
+import { CHAPTERS } from "./temper";
+import { HALVES, REACHES, TENT_BOX, paintTentacle, seamOf } from "./tentacle";
+import { ARC_BOX, VEINS, VEINS_BOX, paintArc, paintVeins } from "./veins";
+
+/** Page pixels per unit: the face sharpest, the glows least. */
+const QUALITY = {
+  bell: 1.6,
+  knot: 1.5,
+  tentacle: 1.4,
+  face: 2.2,
+  veins: 1.2,
+  arc: 1.2,
+  glow: 0.8,
+  star: 2,
+};
+const TODAYS: Record<string, number> = {
+  fz_glow: QUALITY.glow,
+  ck_glow: QUALITY.glow,
+  star: QUALITY.star,
+};
+
+export function twinPieces(): PieceSpec[] {
+  return [...twinPiecesOf("fz"), ...twinPiecesOf("ck"), ...todays()];
+}
+function twinPiecesOf(pre: Pre): PieceSpec[] {
+  const pieces: PieceSpec[] = [],
+    add = (p: PieceSpec) => pieces.push({ ...p, name: `${pre}_${p.name}` }),
+    views = TWIN_VIEWS.map((v) => v.index),
+    { line } = COLORS[pre];
+  for (const mood of MOODS) {
+    const outline = { color: line[mood], width: 1.1, hollow: true };
+    add({
+      name: `bell_${mood}`,
+      box: BELL_BOX,
+      q: QUALITY.bell,
+      outline,
+      paint: (c) => paintBell(c, pre, mood),
+    });
+    add({
+      name: `frill_${mood}`,
+      box: BELL_BOX,
+      q: QUALITY.bell,
+      outline,
+      paint: (c) => paintFrill(c, pre, mood),
+    });
+    for (const reach of REACHES)
+      for (const half of HALVES)
+        add({
+          name: `tent_${reach}_${half}_${mood}`,
+          box: TENT_BOX,
+          q: QUALITY.tentacle,
+          outline,
+          fades: [seamOf(pre, reach, half)],
+          paint: (c) => paintTentacle(c, pre, reach, half, mood),
+        });
+  }
+  for (const v of views) {
+    for (const { tuft, mood } of CHAPTERS)
+      add({
+        name: `knot_${v}_${tuft}_${mood}`,
+        box: KNOT_BOX,
+        q: QUALITY.knot,
+        outline: { color: line[mood], width: 1.1, hollow: true },
+        paint: (c) => paintKnot(c, pre, v, tuft, mood),
+      });
+    for (const eyes of EYES_NAMES)
+      add({
+        name: `eyes_${v}_${eyes}`,
+        box: EYES_BOX,
+        q: QUALITY.face,
+        paint: (c) => paintEyes(c, pre, v, eyes),
+      });
+    for (const mouth of MOUTH_NAMES)
+      add({
+        name: `mouth_${v}_${mouth}`,
+        box: MOUTH_BOX,
+        q: QUALITY.face,
+        paint: (c) => paintMouth(c, pre, v, mouth),
+      });
+  }
+  for (const n of VEINS)
+    add({
+      name: `veins_${n}`,
+      box: VEINS_BOX,
+      q: QUALITY.veins,
+      paint: (c) => paintVeins(c, pre, n),
+    });
+  for (const n of [0, 1])
+    add({
+      name: `arc_${n}`,
+      box: ARC_BOX,
+      q: QUALITY.arc,
+      paint: (c) => paintArc(c, pre, n),
+    });
+  return pieces;
+}
+/** Today's pieces stand on their own corner: moved so (0, 0) is their place. */
+const todays = (): PieceSpec[] =>
+  todaysPieces(1)
+    .filter((p) => p.name in TODAYS)
+    .map(({ name, w, h, ox, oy, draw }) => ({
+      name,
+      box: [-ox * w, -oy * h, (1 - ox) * w, (1 - oy) * h],
+      q: TODAYS[name],
+      paint(c) {
+        c.translate(-ox * w, -oy * h);
+        draw(c, 1);
+      },
+    }));

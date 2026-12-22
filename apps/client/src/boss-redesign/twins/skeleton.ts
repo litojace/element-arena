@@ -4,7 +4,7 @@
  * redesign's (boss-redesign/).
  */
 import type { TwinExpr, TwinIndex, TwinPose } from "../../boss-vector-twins";
-import type { FaceHead, makeFace } from "../../boss-vector-face";
+import type { FaceHead, FacePlacement, FaceView } from "../../boss-vector-face";
 import type { TwinTemper } from "./temper";
 
 /** What a twin's parts are laid with, this frame. */
@@ -30,10 +30,13 @@ export interface TwinStage {
     },
   ): void;
 }
-type Face = ReturnType<ReturnType<typeof makeFace<TwinExpr>>["face"]>;
 export interface TwinBuild {
-  /** The bell with its face on it. */
-  face(twin: TwinIndex, head: FaceHead, expr: TwinExpr): Face;
+  /** Its face on its bell (today's brings the bell too), and the view it is in. */
+  face(
+    twin: TwinIndex,
+    head: FaceHead,
+    expr: TwinExpr,
+  ): { placements: FacePlacement[]; view: FaceView };
   behind(stage: TwinStage): void;
   over(stage: TwinStage): void;
   /** How it shows its anger. */

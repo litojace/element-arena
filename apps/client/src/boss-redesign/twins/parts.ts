@@ -1,0 +1,226 @@
+// How the redesigned twins lay each of their parts in a frame.
+import { headView } from "../../boss-vector-face";
+import type { TwinExpr } from "../../boss-vector-twins";
+import { clamp, smooth } from "../kit/color";
+import { risen, type Riser } from "../kit/riser";
+import type { TwinBuild, TwinStage } from "./skeleton";
+import { slideOf, type Pre } from "./shape";
+import { CHAPTERS, type Chapter } from "./temper";
+import { HALVES, jointAt, type Reach } from "./tentacle";
+import { VEINS } from "./veins";
+
+const PRE: Pre[] = ["fz", "ck"];
+const chapterOf = (q: TwinStage["q"]) => CHAPTERS[(q.phase ?? 1) - 1];
+/** Lay a part in its chapter's look, over the last chapter's while it turns. */
+function mooded(
+  { q }: TwinStage,
+  lay: (chapter: Chapter, alpha: number, was: string) => void,
+) {
+  const turned = q.turned ?? 1,
+    phase = q.phase ?? 1;
+  if (phase > 1 && turned < 0.99) lay(CHAPTERS[phase - 2], 1, "Was");
+  lay(chapterOf(q), phase > 1 ? turned : 1, "");
+}
+
+/** Its tentacles, back to front: where round the rim, which, and how it leans. */
+const TENTACLES: {
+  across: number;
+  reach: Reach;
+  lean: number;
+  back?: boolean;
+}[] = [
+  { across: -15, reach: "short", lean: 0.12, back: true },
+  { across: 15, reach: "short", lean: 0.12, back: true },
+  { across: -23, reach: "long", lean: 0.34 },
+  { across: 23, reach: "long", lean: 0.34 },
+  { across: -7, reach: "mid", lean: 0.06 },
+  { across: 8, reach: "mid", lean: 0.1 },
+];
+const ROOT = 24;
+
+function tentacles(stage: TwinStage) {
+  const { q, twin, yaw, raw } = stage,
+    pre = PRE[twin],
+    // They stream out behind it as it turns away.
+    stream = Math.sin(yaw) * 0.42,
+    stretch = 1 - 0.18 * Math.max(0, q.droop) + 0.12 * Math.max(0, -q.droop);
+  TENTACLES.forEach(({ across, reach, lean, back }, j) => {
+    const way = Math.sign(across),
+      sway = Math.sin(q.clock * 2.4 + j * 1.3 + twin),
+      late = Math.sin(q.clock * 2.4 + j * 1.3 + twin - 0.9),
+      rot =
+        -way * (lean + q.spread * 0.55 - q.droop * 0.18) + sway * 0.09 + stream,
+      curl = -way * q.spread * 0.35 + late * 0.17 + stream * 0.5,
+      joint = jointAt(pre, reach),
+      [x, y] = [joint.x * way * q.squash, (joint.y * stretch) / q.squash],
+      [c, s] = [Math.cos(rot), Math.sin(rot)],
+      at = {
+        root: { u: across, v: ROOT, rot },
+        tail: {
+          u: across + x * c - y * s,
+          v: ROOT + x * s + y * c,
+          rot: rot + curl,
+        },
+      };
+    mooded(stage, ({ mood }, alpha, was) => {
+      for (const half of HALVES) {
+        const { u, v, rot } = at[half];
+        raw(
+          `tent${j}${half}${was}`,
+          `${pre}_tent_${reach}_${half}_${mood}`,
+          u,
+          v,
+          {
+            rot,
+            sx: way,
+            sy: stretch,
+            alpha,
+            dz: (back ? -5 : -3) + j * 0.01 + (half === "tail" ? 0.004 : 0),
+          },
+        );
+      }
+    });
+  });
+}
+/** The lightning in the bell, finding one way after another. */
+function veins({ q, twin, raw }: TwinStage) {
+  const { veins: bright, every } = chapterOf(q),
+    alive = (q.look === "closed" ? 0.15 : 1) * (q.stir === false ? 0.8 : 1),
+    beat = q.clock / every + twin * 0.5,
+    from = Math.floor(beat),
+    k = smooth(0.45, 1, beat - from),
+    lit = clamp(bright + q.glow * 0.3) * alive;
+  const lay = (key: string, n: number, alpha: number, dz: number) => {
+    if (alpha > 0.02)
+      raw(key, `${PRE[twin]}_veins_${n % VEINS.length}`, 0, 0, { alpha, dz });
+  };
+  lay("veins", from, lit * (1 - k), 0.01);
+  lay("veinsNext", from + 1, lit * k, 0.011);
+}
+/** Little arcs that leap off its skin, each fading as it goes. */
+const ARCS: (Riser & { rot: number })[] = [
+  { x: -38, y: -14, rot: -1 },
+  { x: 40, y: -6, rot: 1.35 },
+  { x: -30, y: 36, rot: 0.7 },
+  { x: 28, y: 40, rot: -0.6 },
+  { x: 14, y: -46, rot: 0.9 },
+].map(({ x, y, rot }, i) => ({
+  key: `arc${i}`,
+  piece: `arc_${i % 2}`,
+  from: { x, y },
+  drift: { x: x * 0.16, y: y * 0.14 },
+  size: [0.75, 1.05],
+  strong: 1,
+  every: 1.5,
+  lasts: 0.62,
+  late: (i * 0.37) % 1,
+  glow: true,
+  rot,
+}));
+function arcs({ q, twin, raw }: TwinStage) {
+  const steady = q.stir ? chapterOf(q).arcs * (q.turned ?? 1) : 0,
+    strong = q.look === "closed" ? 0 : Math.max(steady, q.spark);
+  if (strong < 0.02) return;
+  for (const arc of ARCS) {
+    const at = risen(arc, q.clock + twin * 0.7);
+    if (at)
+      raw(
+        arc.key,
+        `${PRE[twin]}_${arc.piece}`,
+        arc.from.x + at.x,
+        arc.from.y + at.y,
+        {
+          rot: arc.rot,
+          sx: at.size,
+          sy: at.size,
+          alpha: at.alpha * strong,
+          glow: true,
+          dz: 3,
+        },
+      );
+  }
+}
+/** The cloud on its crown: 0 front, 1 three-quarter, 2 side; a mirror behind. */
+function knot(stage: TwinStage) {
+  const { q, twin, yaw, raw } = stage,
+    { view, side } = headView(yaw),
+    drawn = { front: 0, tq: 1, side: 2, backtq: 1, back: 0 }[view],
+    behind = view === "back" || view === "backtq",
+    top = twin ? -33 : -29;
+  mooded(stage, ({ tuft, mood }, alpha, was) =>
+    raw(
+      `knot${was}`,
+      `${PRE[twin]}_knot_${drawn}_${tuft}_${mood}`,
+      Math.sin(yaw) * 3,
+      top,
+      {
+        sx: (behind ? -1 : 1) * (drawn ? side : 1),
+        rot: Math.sin(q.clock * 1.7 + twin) * 0.05 - Math.sin(yaw) * 0.05,
+        alpha,
+        dz: 0.004,
+      },
+    ),
+  );
+}
+
+/** How far a nod slides the face down, per radian. */
+const NOD = 15;
+export const PARTS: Omit<TwinBuild, "temper"> = {
+  behind(stage) {
+    const { q, twin, raw } = stage,
+      pre = PRE[twin];
+    raw("aura", `${pre}_glow`, 0, 0, {
+      glow: true,
+      alpha: q.glow,
+      sx: 3.2,
+      sy: 3.2,
+      dz: -9,
+    });
+    tentacles(stage);
+    mooded(stage, ({ mood }, alpha, was) => {
+      raw(`frill${was}`, `${pre}_frill_${mood}`, 0, 0, {
+        rot: Math.sin(q.clock * 2 + twin) * 0.03,
+        alpha,
+        dz: -1,
+      });
+      raw(`bell${was}`, `${pre}_bell_${mood}`, 0, 0, {
+        alpha,
+        dz: was ? 0.005 : 0.006,
+      });
+    });
+    veins(stage);
+  },
+  face(twin, head, expr) {
+    const { view, side, turn } = headView(head.yaw, head.prevView),
+      n = { front: 0, tq: 1, side: 2 }[view as string];
+    if (n === undefined) return { placements: [], view };
+    const way = n ? side : 1,
+      yaw = n ? turn : turn * side,
+      u = way * Math.min(n === 1 ? 2.5 : 99, slideOf(n, yaw)),
+      v = clamp(head.pitch, -0.45, 0.45) * NOD,
+      [c, s] = [Math.cos(head.roll), Math.sin(head.roll)],
+      look = (e: TwinExpr) => (e.blink ? "closed" : e.look);
+    const lay = (key: string, piece: string, z: number) => ({
+      key,
+      piece: `${PRE[twin]}_${piece}`,
+      x: head.x + u * c - v * s,
+      y: head.y + u * s + v * c,
+      rot: head.roll,
+      sx: way,
+      sy: 1,
+      alpha: 1,
+      z: head.z + z,
+    });
+    return {
+      view,
+      placements: [
+        lay("eyes", `eyes_${n}_${look(expr)}`, 0.02),
+        lay("mouth", `mouth_${n}_${expr.mouth}`, 0.021),
+      ],
+    };
+  },
+  over(stage) {
+    knot(stage);
+    arcs(stage);
+  },
+};

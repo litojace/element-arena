@@ -7,6 +7,7 @@ import type { LumiwickDesign } from "./lumiwick/design";
 import type { PrismellDesign } from "./prismell/design";
 import type { SnoozakuDesign } from "./snoozaku/design";
 import type { TidelotlDesign } from "./tidelotl/design";
+import type { TwinsDesign } from "./twins/design";
 
 export interface BossDesigns {
   grumblecrag: CragmuffDesign;
@@ -15,6 +16,7 @@ export interface BossDesigns {
   somnara: SnoozakuDesign;
   prismatail: PrismellDesign;
   emberwing: LumiwickDesign;
+  "storm-twins": TwinsDesign;
 }
 const active: Partial<BossDesigns> = {};
 

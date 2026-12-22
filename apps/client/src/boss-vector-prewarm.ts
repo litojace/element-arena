@@ -40,7 +40,11 @@ import {
 } from "./boss-lumiwick-rig";
 import { forgetPrepainted } from "./boss-prepaint";
 import type { Snapshot } from "@arena/shared";
-import { prewarmAtlas as twins } from "./boss-vector-twins-rig";
+import {
+  prewarmAtlas as twins,
+  prepaintAtlas as prepaintTwins,
+  queueAtlas as queueTwins,
+} from "./boss-vector-twins-rig";
 
 const PREWARM: Record<
   RaidBossId,
@@ -103,13 +107,14 @@ export function queueBossPage(
   if (boss === "somnara") queueSnoozaku(scene);
   if (boss === "prismatail") queuePrismell(scene);
   if (boss === "emberwing") queueLumiwick(scene);
+  if (boss === "storm-twins") queueTwins(scene);
 }
 
 /**
  * The bosses whose atlas takes long enough to paint ahead, in the raid room
- * (boss-prepaint.ts). The Storm Twins' paints in a few milliseconds, and
+ * (boss-prepaint.ts). Today's Storm Twins paint in a few milliseconds, and
  * Prismell's atrium pieces and today's Snoozaku too: they stay as they were
- * (a redesigned Snoozaku has a page to fetch).
+ * (their redesigns have a page to fetch).
  */
 const PREPAINT: Partial<Record<RaidBossId, (variant?: RaidVariant) => void>> = {
   grumblecrag: (variant) =>
@@ -120,6 +125,7 @@ const PREPAINT: Partial<Record<RaidBossId, (variant?: RaidVariant) => void>> = {
   somnara: prepaintSnoozaku,
   prismatail: prepaintPrismell,
   emberwing: prepaintLumiwick,
+  "storm-twins": prepaintTwins,
 };
 /** Wait this long after the room appears, so its entrance isn't held up. */
 export const PREPAINT_DELAY_MS = 700;

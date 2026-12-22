@@ -22,7 +22,12 @@ export interface PieceSpec {
   q: number;
   paint(ctx: Ctx): void;
   /** The outline round its silhouette (none: a glow, or a mark on a piece). */
-  outline?: { color: string; width: number };
+  outline?: {
+    color: string;
+    width: number;
+    /** The piece is see-through: none of the line lies under it. */
+    hollow?: boolean;
+  };
   /** Where it melts into the piece it grows from, outline and all. */
   fades?: Spot[];
   /** Pieces fixed over it, moving with it: what they always hide is left out. */
@@ -71,7 +76,7 @@ const surface = (w: number, h: number, what: string) => {
 /** The piece's silhouette, spread by the outline's width, under the piece. */
 function outlined(
   art: HTMLCanvasElement,
-  { color, width }: NonNullable<PieceSpec["outline"]>,
+  { color, width, hollow }: NonNullable<PieceSpec["outline"]>,
   q: number,
   name: string,
 ) {
@@ -89,6 +94,11 @@ function outlined(
   for (let i = 0; i < steps; i++) {
     const a = (i / steps) * Math.PI * 2;
     out.ctx.drawImage(ink.canvas, Math.cos(a) * reach, Math.sin(a) * reach);
+  }
+  if (hollow) {
+    out.ctx.globalCompositeOperation = "destination-out";
+    out.ctx.drawImage(ink.canvas, 0, 0);
+    out.ctx.globalCompositeOperation = "source-over";
   }
   out.ctx.drawImage(art, 0, 0);
   return out.canvas;

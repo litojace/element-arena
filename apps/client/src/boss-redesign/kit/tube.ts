@@ -4,7 +4,7 @@
 // as it should. Slow to paint, like kit/solid.ts: ship its page as a picture.
 import { canvas2d } from "../../app/canvas2d";
 import type { Ctx } from "./brush";
-import type { Rgb } from "./color";
+import type { Paint } from "./color";
 import { add, unit, vec, type Vec, type View } from "./view";
 
 export interface Ball {
@@ -27,7 +27,7 @@ export interface TubeSkin {
 }
 export interface Tube {
   balls: Ball[];
-  material(at: TubeSkin): Rgb;
+  material(at: TubeSkin): Paint;
 }
 
 /** A smooth curve through the balls given, cut into many. */
@@ -152,7 +152,10 @@ export function paintTubes(
         light: view.light(n),
         r,
       });
-    image.data.set([color[0], color[1], color[2], 255], o * 4);
+    image.data.set(
+      [color[0], color[1], color[2], 255 * (color[3] ?? 1)],
+      o * 4,
+    );
   }
   own.putImageData(image, 0, 0);
   ctx.save();

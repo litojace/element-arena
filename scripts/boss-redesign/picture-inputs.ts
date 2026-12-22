@@ -19,11 +19,18 @@ export interface ShippedPage {
     | "gloomshade"
     | "somnara"
     | "prismatail"
-    | "emberwing";
+    | "emberwing"
+    | "storm-twins";
   design: string;
   look?: "raid" | "ascendant";
   folder:
-    "cragmuff" | "tidelotl" | "inkpurr" | "snoozaku" | "prismell" | "lumiwick";
+    | "cragmuff"
+    | "tidelotl"
+    | "inkpurr"
+    | "snoozaku"
+    | "prismell"
+    | "lumiwick"
+    | "twins";
 }
 export const SHIPPED: ShippedPage[] = [
   {
@@ -77,6 +84,12 @@ export const SHIPPED: ShippedPage[] = [
     boss: "emberwing",
     design: "a",
     folder: "lumiwick",
+  },
+  {
+    page: "twins-a",
+    boss: "storm-twins",
+    design: "a",
+    folder: "twins",
   },
 ];
 
