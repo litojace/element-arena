@@ -16,8 +16,8 @@ const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
 };
-/** Everything over the court but the fighters' own plates. */
-const HIDE_HUD = `#arena-overlay, #battle-hud, #hud, .battle-hud, #touch-controls, #controls { visibility: hidden !important; }`;
+/** Everything over the court but the fighters' own plates (HUD=1 keeps it). */
+const HIDE_HUD = `#arena-overlay, #battle-hud, #hud, .battle-hud, .touch-pad, .touch-pad * { visibility: hidden !important; }`;
 
 export interface Seat {
   id: string;
@@ -27,6 +27,8 @@ export interface Seat {
   dy: number;
   look?: Record<string, string>;
   skin?: string;
+  /** Kept facing the camera, whatever it aims at. */
+  front?: boolean;
   /** Its side (default 0). */
   team?: 0 | 1;
 }
@@ -56,7 +58,7 @@ export async function openMatch(browser: Browser): Promise<Page> {
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
-  await page.addStyleTag({ content: HIDE_HUD });
+  if (!process.env.HUD) await page.addStyleTag({ content: HIDE_HUD });
   return page;
 }
 
@@ -68,15 +70,23 @@ export async function step(page: Page, frames = 1) {
   }
 }
 
+/** Far off to the right on side 1: without a foe the round would end by
+ * itself, seconds before it is filmed. */
+const FOE: Seat = { id: "foe", champion: "mossloth", dx: 0, dy: 0, team: 1 };
+const FOE_AT = [1500, 610];
+
 /**
  * Seat a new match of teams. All on side 0 unless a seat says otherwise, so
  * all of them celebrate a won round.
  */
 export async function seat(
   page: Page,
-  seats: Seat[],
+  wanted: Seat[],
   { court = "classic", at = [640, 470] } = {},
 ) {
+  const seats = wanted.some((s) => s.team === 1)
+    ? wanted
+    : [...wanted, { ...FOE, dx: FOE_AT[0] - at[0]!, dy: FOE_AT[1] - at[1]! }];
   await page.evaluate(
     async ({ seats, court, at }) => {
       const w = window as any;
@@ -116,6 +126,9 @@ export async function seat(
         }
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
         a.tick();
+        seats.forEach((s, i) => {
+          if (s.front) a.players[i].angle = Math.PI / 2;
+        });
         w.__snap = structuredClone(m.packSnapshot(a.snapshot()));
         w.__push();
       };

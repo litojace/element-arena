@@ -17,7 +17,7 @@ const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 /** Seconds into the effect. */
 const MOMENTS = {
   entrance: [0.1, 0.3, 0.55, 0.9, 1.4],
-  victory: [0.2, 0.6, 1.2, 1.8, 2.5],
+  victory: [0.2, 0.6, 1.0, 1.7, 2.5],
 } as const;
 const PHASE = { entrance: "countdown", victory: "intermission" } as const;
 /** The crop round the feet, in world units. */
@@ -57,6 +57,7 @@ for (const slot of ["entrance", "victory"] as const) {
           champion: CHAMPION,
           dx: SPOTS[i],
           dy: 0,
+          front: true,
           look,
           skin,
         })),

@@ -15,6 +15,8 @@ OUT=/tmp/ults $RUN ultimates.spec
 npx tsx scripts/effect-sheets/labels.ts > /tmp/labels.json
 python3 scripts/effect-sheets/sheet.py /tmp/battle /tmp/entrances.webp entrance \
   --labels /tmp/labels.json
+python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
+  entrance --labels /tmp/labels.json --zoom 1.8
 ```
 
 - The page's clock moves only in steps of 1/30 s, so a still taken "0.55 s in"

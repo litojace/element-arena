@@ -4,6 +4,7 @@
       --labels labels.json [--cell 300] [--only id,id] [--times 0.2,0.8]
 
 One row an effect, one column a moment. labels.json: {id: [title, note]}.
+--zoom 1.8 cuts closer round the fighter (from the large stills, see README).
 """
 
 import argparse
@@ -38,6 +39,13 @@ def wrap(draw, text, font, width):
     return lines + [line]
 
 
+def closer(still: Image.Image, zoom: float) -> Image.Image:
+    """The middle of a still, round the fighter: feet near its lower edge."""
+    w, h = still.width / zoom, still.height / zoom
+    left, top = (still.width - w) / 2, min(still.height * 0.56 - h / 2, still.height - h)
+    return still.crop((round(left), round(top), round(left + w), round(top + h)))
+
+
 def moments(times: dict[float, Path], wanted: list[float] | None):
     if not wanted:
         return sorted(times)
@@ -53,6 +61,7 @@ def main():
     p.add_argument("--cell", type=int, default=300, help="a still's width")
     p.add_argument("--only", default="")
     p.add_argument("--times", default="", help="seconds, or a JSON {id: [s]}")
+    p.add_argument("--zoom", type=float, default=1)
     a = p.parse_args()
 
     labels = json.loads(a.labels.read_text()) if a.labels else {}
@@ -90,7 +99,7 @@ def main():
             ty += 15
         for c, t in enumerate(at):
             x = LABEL + c * (a.cell + GAP)
-            still = Image.open(found[item][t]).convert("RGB")
+            still = closer(Image.open(found[item][t]).convert("RGB"), a.zoom)
             sheet.paste(still.resize((a.cell, height), Image.LANCZOS), (x, y))
             draw.text(
                 (x + 5, y + 4), f"{t:.2f} s", font=small, fill="white",
