@@ -1,3 +1,4 @@
+import { colorOf, tokenColors } from "./css-color";
 import { expect, test, type Page } from "@playwright/test";
 import {
   openHub,
@@ -187,6 +188,14 @@ for (const size of SIZES) {
         "Unlocked: Boss Raids, Daily Missions",
       );
       await expect(page.locator(".rw-levelup")).toContainText("+60 coins");
+      // XP's mark in the XP blue, the Rank's in the rank's own color.
+      const t = await tokenColors(page, ["--tx-time"]);
+      expect(await colorOf(page, '[data-rw="xp"] .rw-icon svg')).toEqual(
+        t["--tx-time"],
+      );
+      expect(await colorOf(page, '[data-rw="rank"] .rw-icon svg')).toEqual(
+        await colorOf(page, '[data-rw="rank"] .rw-value i'),
+      );
       // The rank is in its tile, not twice.
       await expect(page.locator(".rating-change")).toHaveCount(0);
       // Let the celebration run to its end, then look at it.

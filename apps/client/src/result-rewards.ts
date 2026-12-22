@@ -93,7 +93,7 @@ interface Tile {
   burst?: string;
   tone?: "up" | "down";
   /** The resource's own colour, for its mark (a CSS colour): the season's,
-   * a mastery tier's. The tile carries it as --rw-mark (has-mark). */
+   * a mastery tier's, your rank's. The tile carries it as --rw-mark (has-mark). */
   mark?: string;
 }
 const tile = (t: Tile, i: number) =>
@@ -198,6 +198,7 @@ export function rankTile(r: Rating): Tile | null {
               ? t("results.rank.burst.up")
               : undefined,
     tone: delta >= 0 ? "up" : "down",
+    mark: r.placementLeft ? undefined : rankColor(r.rank),
   };
 }
 /** The season tile: tiers are 800 XP each (or the season's own rules). */

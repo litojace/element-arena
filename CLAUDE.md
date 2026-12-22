@@ -178,6 +178,7 @@ decides, merges and coordinates on its own, without waiting to be asked:
   starts its title with "🟣 " and its model and effort in capitals
   ("🟣 FABLE HIGH · <task>"), and keeps that prefix when it renames
   itself, so the owner spots it.
+
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
@@ -268,12 +269,17 @@ them box by box:
   playfield's middle; touch targets stay at least 44 px.
 - Fewer buttons beat more: when two controls do the same job, keep the one
   players should use and drop the other.
-- Colour, never one colour (owner, 5 Dec): a row or set of buttons,
-  tiles or cards gives each its own lively colour (as the PLAY mode
-  screen's tiles do, `play-modes.ts` TILE_FIELD), and a screen's
-  backdrop has colour too, not plain black. Words and icons on a colour
-  stay readable: ink on a light field, never the field's own colour on
-  it, and check that no label or icon blends into its button.
+- Color goes mainly on words and icons (owner, 22 Dec, after seeing two
+  full-color looks: "hơi rối, giữ như cũ đi, nói chung màu sắc cho text
+  với icon chủ yếu thôi"; this replaces the 5 Dec rule that asked for a
+  colorful backdrop and a color for every tile). Poster's backgrounds,
+  panels and cards stay as they are: no new colored bands, fields, rays or
+  tiles behind icons. A word or icon takes a color where it tells the
+  player something (a state, a rarity, an element, a rank, coins, XP, a
+  mode), from the tokens; words that are only read stay cream or ink. When
+  in doubt, leave it plain. Where a color field exists already (PLAY's
+  mode cards), what sits on it stays readable: ink on a light field, never
+  the field's own color on it.
 - Leaving is red (owner, 5 Dec): every exit, leave or quit button in the
   game (leave a room, a match, a screen's way out) is red (`--hot-fill`
   with white icon or words), so it is recognised at a glance. A plain

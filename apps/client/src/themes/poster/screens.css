@@ -1236,6 +1236,10 @@
 :root[data-ui="poster"] .fr-kicker.is-online .ui-kicker {
   color: var(--tx-ok);
 }
+/* And what a friend is doing, when you can join them right now. */
+:root[data-ui="poster"] .fr-row.is-joinable .ui-row-main > small {
+  color: var(--tx-ok);
+}
 :root[data-ui="poster"] #arena-overlay#arena-overlay .rw-gift {
   color: var(--ink);
   font-weight: 700;
