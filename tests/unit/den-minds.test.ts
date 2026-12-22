@@ -243,6 +243,31 @@ describe("there is a way there in sight, or it is no place", () => {
             );
     }
   });
+  it("goes behind a curtain under its hem, never over its cloth", () => {
+    const behind = slotsOf("gloomshade", room).filter(
+        (s) => s.surface.kind === "inside",
+      ),
+      lane = slotsOf("gloomshade", room).find((s) => s.surface.id === "lane")!;
+    expect(behind.length).toBeGreaterThan(1);
+    for (const to of behind)
+      for (const from of [lane, behind[0], behind[behind.length - 1]]) {
+        if (from === to) continue;
+        const curtain = room.objects.find((o) => o.id === to.surface.on)!;
+        for (const leg of pathTo({
+          id: "gloomshade",
+          room,
+          from,
+          to,
+          track: "back",
+        }))
+          if (leg.way !== "hide")
+            for (const [x, y] of [leg.from, leg.to])
+              expect(
+                overlap([x - 40, y - 45, x + 40, y + 45], curtain.box),
+                `${leg.way} from ${from.id} to ${to.id}`,
+              ).toBe(false);
+      }
+  });
   it("lives on the one stretch of floor it can walk, not past the arcade", () => {
     for (const id of DEN_KEEPER_IDS)
       for (const slot of slotsOf(id, room))

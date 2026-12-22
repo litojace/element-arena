@@ -11,6 +11,7 @@ import {
 import { ALONG, STRIDE } from "./moves/gaits";
 import { sizeAt } from "./moves/paths";
 import type { Sample, Stretch } from "./moves/ride";
+import { BODIES } from "./rooms/bodies";
 import type { Slot } from "./rooms/slots";
 import type { RoomMap } from "./rooms/types";
 import { stripFrames } from "./pictures";
@@ -472,10 +473,10 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
           );
         } else if (stretch.way === "hide") {
           if (shown === "peek") await slip("in");
-          else change(null, dir, 260);
+          else await tuck("in");
           await along(stretch);
           if (!next) await look(to);
-          else change("wall");
+          else await tuck("out");
         } else {
           const view = VIEW_OF[stretch.way]!;
           if (view === "bubble" && shown === "rest") leaveSeat();
@@ -512,6 +513,21 @@ export function createPuppet(id: RaidBossId, room: RoomMap, box: HTMLElement) {
     const a = ride(body, way === "out" ? frames : frames.reverse(), 620);
     await a!.finished;
     if (way === "in") change(null, dir, 1);
+  }
+  /** Under the hem right over it, or out again: nothing of it above the hem. */
+  async function tuck(way: "in" | "out") {
+    const view = viewOf("wall"),
+      body = view.querySelector<HTMLElement>(".dk-in")!,
+      half = (BODIES[id].flat?.h ?? 0) / 2,
+      frames = [
+        { transform: "none" },
+        { transform: `translateY(${-2 * half - 24}px)` },
+      ];
+    view.style.clipPath = `polygon(-200px ${-half}px, 200px ${-half}px, 200px 200px, -200px 200px)`;
+    if (way === "out") change("wall", dir, 1);
+    await ride(body, way === "in" ? frames : frames.reverse(), 560)!.finished;
+    if (way === "in") change(null, dir, 1);
+    view.style.clipPath = "";
   }
   async function look(slot: Slot) {
     peekAt(slot);

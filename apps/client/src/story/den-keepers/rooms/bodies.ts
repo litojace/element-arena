@@ -66,9 +66,10 @@ export const BODIES: Record<RaidBossId, KeeperBody> = {
     on: ["floor", "top", "wall", "glass"],
     climbs: ANY_HEIGHT,
   },
+  // Its ribbon streams out behind it, whichever way it looks.
   emberwing: {
     foot: { w: 60, d: 60 },
-    w: 80,
+    w: 124,
     h: 85,
     on: ["air"],
     climbs: ANY_HEIGHT,

@@ -89,10 +89,12 @@ function upTo(id: RaidBossId, room: RoomMap, slot: Slot): Stop[] {
   const way = UP[id]!,
     { foot, at } = wayUp(id, room, slot);
   if (slot.surface.kind === "inside") {
-    const hem = room.objects.find((o) => o.id === slot.surface.on)!.box[3];
+    // Up to the hem, and in under it: a curtain hangs before the wall.
+    const hem = room.objects.find((o) => o.id === slot.surface.on)!.box[3],
+      half = (BODIES[id].flat?.h ?? 0) / 2;
     return [
       ["mount", foot],
-      [way, [foot[0], hem - 20]],
+      [way, [foot[0], Math.min(foot[1], hem + half)]],
       ["hide", [slot.x, slot.y]],
     ];
   }
@@ -164,7 +166,9 @@ export function pathTo({
   let stops: Stop[];
   if (inAir(from) && inAir(to)) stops = [["fly", end]];
   else if (from.surface.id === to.surface.id && !onFloor(from))
-    stops = [[UP[id] ?? "step", end]];
+    stops = [
+      [from.surface.kind === "inside" ? "hide" : (UP[id] ?? "step"), end],
+    ];
   else {
     const across =
       UP[id] && !onFloor(from) && !onFloor(to)

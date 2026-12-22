@@ -29,6 +29,8 @@ export const covered = (a: Box, b: Box) => area(shared(a, b)) / area(a);
 const BEHIND_FIGHTER = 0.2;
 /** A control takes at most this much of its picture, and none of its middle. */
 const BEHIND_CONTROL = 0.08;
+/** The screen's edge cuts at most this much of it: whole, but for a hair. */
+const PAST_THE_EDGE = 0.02;
 
 /** The middle half of a box: what a finger aims at. */
 export const middleHalf = ([x0, y0, x1, y1]: Box): Box => {
@@ -47,7 +49,8 @@ export function hidden(sight: Sight, box: Box): number {
     controls = sight.controls.reduce((sum, c) => sum + covered(box, c), 0),
     pressed = sight.controls.some((c) => covered(middleHalf(box), c) > 0);
   return (
-    Math.max(out, controls) / BEHIND_CONTROL +
+    out / PAST_THE_EDGE +
+    controls / BEHIND_CONTROL +
     fighters / BEHIND_FIGHTER +
     (pressed ? 10 : 0)
   );

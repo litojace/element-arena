@@ -10,7 +10,7 @@ const TRIPS: [string, string, [string, number, number][]][] = [
   ["down", "gloomshade", [["lane", 960, 0], ["wall-mid", 912, 330], ["lane", 800, 0]]],
   ["snail-up", "prismatail", [["lane", 480, 0], ["glass", 372, 210], ["wall-left", 664, 230], ["lane", 560, 0]]],
   ["ink", "gloomshade", [["lane", 960, 0], ["wall-mid", 912, 230], ["wall-right", 1400, 240], ["lane", 1300, 0]]],
-  ["peek", "gloomshade", [["lane", 640, 0], ["behind-curtain-r", 460, 290], ["lane", 620, 0]]],
+  ["peek", "gloomshade", [["lane", 640, 0], ["behind-curtain-r", 460, 290], ["behind-curtain-r", 479, 191], ["lane", 620, 0]]],
   ["snooze", "somnara", [["lane", 640, 0], ["lane", 420, 0]]],
   ["twins", "storm-twins", [["air-mid", 940, 250], ["air-right", 1400, 200], ["air-mid", 920, 330]]],
   ["lumi", "emberwing", [["air-right", 1410, 250], ["air-mid", 950, 300]]],

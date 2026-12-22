@@ -90,6 +90,15 @@
   transition: opacity 0.3s;
   pointer-events: none;
 }
+/* The cloud and the tub are wider than their foot. */
+:root[data-ui="poster"]
+  .dk:is([data-keeper="somnara"], [data-keeper="tidewyrm"])[data-view="rest"]
+  .dk-ground {
+  left: -66px;
+  top: -12px;
+  width: 142px;
+  height: 25px;
+}
 :root[data-ui="poster"] .dk-ground.is-far {
   opacity: 0.85;
 }
