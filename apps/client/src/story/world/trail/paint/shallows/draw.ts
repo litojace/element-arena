@@ -61,7 +61,7 @@ function wadingPot(c: Ctx, x: number, y: number, s: number, seed: number) {
   c.clip();
   seedling(c, x, y + s * 0.22, s, seed, { under: 0, water: SHALLOWS.shoal });
   c.restore();
-  foamLine(c, x, y + 1, half, s * 0.09);
+  foamLine(c, x, y + 1, half, s * 0.09, seed);
 }
 
 /** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */

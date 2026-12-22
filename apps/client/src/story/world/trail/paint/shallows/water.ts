@@ -32,19 +32,31 @@ interface Pool {
   rx: number;
   ry: number;
   seed: number;
+  /** How broken its bank is: 0 for a pool the tide has worn smooth. */
+  rough: number;
 }
 
 const poolOf = (s: Stand, kind: "lilyPan" | "tidePool" | "frostPool"): Pool => {
   const { w, h } = SHALLOWS_SHAPES[kind];
   const ry = (h * s.k) / 2;
-  return { cx: s.x, cy: s.y - ry, rx: (w * s.k) / 2, ry, seed: s.seed };
+  return {
+    cx: s.x,
+    cy: s.y - ry,
+    rx: (w * s.k) / 2,
+    ry,
+    seed: s.seed,
+    // Frozen as it ran, in tongues and bays.
+    rough: kind === "frostPool" ? 0.75 : 0,
+  };
 };
 
 /** How far the bank reaches at angle `a`, against the pool's own radii. */
 const bank = (p: Pool, a: number) =>
   0.8 +
   0.2 * fbm(Math.cos(a) * 1.4 + 3, Math.sin(a) * 1.4 + 3, p.seed, 2) * 1.6 -
-  0.06;
+  0.06 +
+  p.rough *
+    (fbm(Math.cos(a) * 2.6 + 9, Math.sin(a) * 2.6 + 9, p.seed + 2, 3) - 0.5);
 
 /** How deep (x, y) lies in the pool: 1 at its middle, 0 at the bank. */
 const depthIn = (p: Pool, x: number, y: number) => {
@@ -53,9 +65,12 @@ const depthIn = (p: Pool, x: number, y: number) => {
   return 1 - Math.hypot(dx, dy) / bank(p, Math.atan2(dy, dx));
 };
 
+/** Points round a pool's bank. */
+const EDGE = 96;
+
 function outline(c: Ctx, p: Pool, grow = 1) {
-  const pts = Array.from({ length: 48 }, (_, i) => {
-    const a = (i / 48) * Math.PI * 2;
+  const pts = Array.from({ length: EDGE }, (_, i) => {
+    const a = (i / EDGE) * Math.PI * 2;
     const r = bank(p, a) * grow;
     return [
       p.cx + Math.cos(a) * p.rx * r,

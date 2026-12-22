@@ -13,7 +13,6 @@ import {
 } from "../../../../comic/scenery/paint/brush";
 import { SHALLOWS } from "../../../../comic/scenery/paint/shallows-palette";
 import type { Stand } from "../stand";
-import { foamLine } from "./shore";
 
 type P = readonly [number, number];
 
@@ -121,6 +120,39 @@ function insides(c: Ctx, s: Stand) {
   }
 }
 
+/** The dark on the pool where the boulder rests on it, falling east. */
+function settled(c: Ctx, s: Stand) {
+  c.save();
+  c.translate(s.x + 4 * s.k, s.y - 6 * s.k);
+  c.scale(46 * s.k, 10 * s.k);
+  const g = c.createRadialGradient(0, 0, 0.55, 0, 0, 1);
+  g.addColorStop(0, css(SHALLOWS.seaDeep, 0.62));
+  g.addColorStop(1, css(SHALLOWS.seaDeep, 0));
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(0, 0, 1, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+/** The boulder's foot, darker and wet where it melts onto the pool. */
+function wetFoot(c: Ctx, s: Stand) {
+  const at = (dx: number, up: number): P => [s.x + dx * s.k, s.y - up * s.k];
+  const g = c.createLinearGradient(0, s.y - 15 * s.k, 0, s.y - 3 * s.k);
+  g.addColorStop(0, css(SHALLOWS.iceDeep, 0));
+  g.addColorStop(1, css(SHALLOWS.iceDeep, 0.75));
+  trace(c, [
+    at(-34, 15),
+    at(34, 15),
+    at(32, 6.5),
+    at(7, 3.5),
+    at(-19, 4),
+    at(-33, 8),
+  ]);
+  c.fillStyle = g;
+  c.fill();
+}
+
 /** The pile, its foot at the stand; `boulder` draws the comic's. */
 export function icePile(c: Ctx, s: Stand, boulder: (c: Ctx, s: Stand) => void) {
   castShade(c, (g) => {
@@ -137,9 +169,9 @@ export function icePile(c: Ctx, s: Stand, boulder: (c: Ctx, s: Stand) => void) {
     g.fill();
   });
   for (const one of BEHIND) shard(c, s, one);
+  settled(c, s);
   boulder(c, { ...s, y: s.y - 6 * s.k });
   insides(c, s);
-  // Its foot, wet where it melts onto the pool.
-  foamLine(c, s.x, s.y - 6 * s.k, 35 * s.k, 5 * s.k);
+  wetFoot(c, s);
   for (const one of BEFORE) shard(c, s, one);
 }

@@ -4,7 +4,9 @@
  * sunken colonnade's columns.
  */
 import {
+  clamp01,
   css,
+  fbm,
   ink,
   mix,
   pen,
@@ -90,20 +92,27 @@ export function pearlClam(c: Ctx, s: Stand) {
   ink(c, 1.3, 0.7);
 }
 
-/** Foam round the near side of what stands in water, its foot at (x, y). */
+/** Thin foam round the near side of what stands in water, broken by it. */
 export function foamLine(
   c: Ctx,
   x: number,
   y: number,
   half: number,
   deep: number,
+  seed: number,
 ) {
-  c.beginPath();
-  c.ellipse(x, y, half, deep, 0, 0, Math.PI);
-  c.lineWidth = pen(6);
+  const N = 48;
   c.lineCap = "round";
-  c.strokeStyle = css(SHALLOWS.foam, 0.9);
-  c.stroke();
+  c.strokeStyle = css(SHALLOWS.foam, 0.88);
+  for (let i = 0; i < N; i++) {
+    // Nothing for a stretch, then a fleck or a run of it.
+    const much = clamp01((fbm(i / 4.5, 2, seed + 6, 2) - 0.4) * 5);
+    if (much < 0.12) continue;
+    c.beginPath();
+    c.ellipse(x, y, half, deep, 0, (i / N) * Math.PI, ((i + 1) / N) * Math.PI);
+    c.lineWidth = pen(1 + much * 2.6);
+    c.stroke();
+  }
 }
 
 /** Ripples going out from it, fainter the farther. */
@@ -132,6 +141,6 @@ export function ruin(c: Ctx, s: Stand, drums: number) {
   wet.addColorStop(1, css(SHALLOWS.ruinDeep, 0.62));
   c.fillStyle = wet;
   c.fillRect(s.x - size * 0.49, y - size * 0.42, size * 0.98, size * 0.45);
-  foamLine(c, s.x, y + 1.4 * s.k, size * 0.5, size * 0.08);
+  foamLine(c, s.x, y + 1.4 * s.k, size * 0.51, size * 0.09, s.seed);
   ripples(c, s.x, y + 1.4 * s.k, size * 0.5);
 }
