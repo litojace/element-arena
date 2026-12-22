@@ -31,14 +31,15 @@ def font(size):
     return ImageFont.load_default()
 
 
-def around(im, at, size, zoom, shift, low):
+def around(im, at, size, zoom, shift, low, over=False):
     """The film's picture round its fighter: `size` pixels big, scaled by
-    zoom, the fighter `low` of the way down."""
+    zoom, the fighter `low` of the way down; `over` keeps them there past the
+    film's top edge too (dark above it)."""
     w, h = size[0] / zoom, size[1] / zoom
     x = at["x"] * 2 + shift[0] - w / 2
     y = at["y"] * 2 + shift[1] - h * low
     x = max(0, min(im.width - w, x))
-    y = max(0, min(im.height - h, y))
+    y = min(im.height - h, y if over else max(0, y))
     out = im.crop(tuple(round(v) for v in (x, y, x + w, y + h)))
     return out if zoom == 1 else out.resize(size, Image.LANCZOS)
 
@@ -51,7 +52,8 @@ def panel(film, i, zoom, shift, insert):
     at = json.loads((film / "places.json").read_text())[i]
     if not insert:
         return around(im, at, PANEL, zoom, shift, 0.6)
-    out = around(im, at, PANEL, zoom, shift, 0.8)
+    # Never under the insert, however high on the screen they stand.
+    out = around(im, at, PANEL, zoom, shift, 0.8, over=True)
     ImageDraw.Draw(out).rectangle(
         (12 - EDGE, 12 - EDGE, 11 + INSERT[0] + EDGE, 11 + INSERT[1] + EDGE), CREAM
     )
