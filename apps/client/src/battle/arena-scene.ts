@@ -19,11 +19,9 @@ import {
   type Input,
   kitOf,
   layoutOf,
-  MOSS,
   MUTATOR_RULES,
   type Orb,
   PET_SKIN_BY_ID,
-  PLATES,
   platesOf,
   RING,
   ringRadius,
@@ -130,6 +128,8 @@ import { frameTime } from "../frame-time";
 import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
+import { MossRing, SHADOW_HALF } from "./moss-ring";
+import { drawMossCount, drawPlates } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
 import {
@@ -1108,6 +1108,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Status marks (shield, counter, roots, empower, combo marks, the pips
    *  over a head) ease in and out by fighter and kind: blinks fade. */
   private statusFades = new PresenceFades(100, 150);
+  private mossRing = new MossRing();
   /** Orbs grow in when they appear and fade where they were when taken. */
   private orbFades = new PresenceFades(150, 150);
   private orbsShown = new Map<number, Orb>();
@@ -2647,6 +2648,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (state.phase !== "playing" || !local) this.selfDraw.reset();
     // Marks of fighters no longer drawn (gone, or a new match) are dropped.
     this.statusFades.prune(_time - 3000);
+    this.mossRing.prune(_time - 3000);
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
@@ -2825,8 +2827,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       g.fillStyle(0x081f19, 0.45 * shown).fillEllipse(
         x,
         feetY,
-        (48 - jump * 0.2) * wide,
-        (48 * BATTLE_GROUND_FLAT - jump * 0.1) * wide,
+        (2 * SHADOW_HALF - jump * 0.2) * wide,
+        (2 * SHADOW_HALF * BATTLE_GROUND_FLAT - jump * 0.1) * wide,
       );
       // Your own fighter low on health (low-health.ts): its ring turns a
       // thick red band. The equipped aura is drawn after, over it.
@@ -3378,8 +3380,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         )
       ) {
         const skid = reducedMotion ? 0 : Math.sin(_time / 90) * 3;
-        g.lineStyle(2, 0xd8f4ff, 0.75).strokeEllipse(x + skid, y + 14, 52, 16);
-        g.fillStyle(0xd8f4ff, 0.15).fillEllipse(x, y + 14, 44, 12);
+        g.lineStyle(2, 0xd8f4ff, 0.75).strokeEllipse(
+          x + skid,
+          feetY,
+          52,
+          52 * BATTLE_GROUND_FLAT,
+        );
+        g.fillStyle(0xd8f4ff, 0.15).fillEllipse(
+          x,
+          feetY,
+          44,
+          44 * BATTLE_GROUND_FLAT,
+        );
       }
       // Static Clamp: a crackling ring that tightens as the charge runs out.
       const clamp = serverPlayer.statuses.find(
@@ -3488,41 +3500,25 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           pin.amount ?? 110,
         );
       }
-      // Passives everyone can read: Pangrove's plates (lit leaves, dim when
-      // broken) and Mossloth's moss (tufts, and a green ring at its feet).
-      const passive = CHARACTERS[p.character].passive;
-      // (Under the feet: the nameplate covers the space above the head.)
-      if (passive === "plates" && serverPlayer.hp > 0) {
-        const n = platesOf(serverPlayer);
-        for (let i = 0; i < PLATES.max; i++) {
-          const px = x - 14 + i * 14,
-            py = y + 42;
-          const leafPts = [
-            { x: px, y: py - 6 },
-            { x: px + 5, y: py },
-            { x: px, y: py + 6 },
-            { x: px - 5, y: py },
-          ];
-          if (i < n) g.fillStyle(0x9be37a, 1).fillPoints(leafPts, true);
-          g.lineStyle(1.5, 0x2a1a0e, i < n ? 0.9 : 0.5).strokePoints(
-            leafPts,
-            true,
-          );
-        }
-      } else if (passive === "moss" && serverPlayer.hp > 0) {
-        const moss = serverPlayer.moss ?? 0;
-        if (moss > 0)
-          g.lineStyle(2 + moss, 0x6fbf5a, 0.18 + 0.07 * moss).strokeEllipse(
-            x,
-            y + 26,
-            50,
-            18,
-          );
-        for (let i = 0; i < MOSS.max; i++)
-          g.fillStyle(
-            i < moss ? 0x8fd36a : 0x2f4a2a,
-            i < moss ? 1 : 0.6,
-          ).fillCircle(x - 16 + i * 8, y + 42, 3);
+      // Passives everyone can read (passive-marks.ts), and the moss itself.
+      const passive = CHARACTERS[p.character].passive,
+        counter = { x, feetY, echo: !!serverPlayer.echo };
+      if (passive === "plates" && serverPlayer.hp > 0)
+        drawPlates(g, counter, platesOf(serverPlayer));
+      else if (passive === "moss" && serverPlayer.hp > 0) {
+        const stacks = serverPlayer.moss ?? 0;
+        this.mossRing.draw(g, {
+          id: p.id,
+          x,
+          feetY,
+          halfWidth: SHADOW_HALF * wide,
+          stacks,
+          vx: p.vx,
+          vy: p.vy,
+          alpha: shown,
+          now: _time,
+        });
+        drawMossCount(g, counter, stacks);
       }
       let label = this.labels.get(p.id);
       if (!label) {
