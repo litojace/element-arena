@@ -190,7 +190,7 @@ const BENCHES: readonly Bench[] = [
 ];
 const [B5, B4, B3, B2, B1] = BENCHES;
 /** The Terrace stands black against the west: no light reaches its face. */
-const SUMMIT: PeaksLight = { ...DUSK, sun: PEAKS.basaltLit, dark: 0.5 };
+const SUMMIT: PeaksLight = { ...DUSK, sun: PEAKS.basaltLit, dark: 0.68 };
 
 /** On a bench's top at x, `v` of the way back from its edge. */
 const on = (b: Bench, x: number, v = 0.3) => along(b.edge, x) - b.top * v;
@@ -366,7 +366,7 @@ function wishWallFar(c: Ctx, light: PeaksLight) {
   // Three cords pegged across the face, the lanterns tied along each.
   const r = rng(72);
   for (let row = 0; row < 3; row++) {
-    const y = top + 24 + row * 32;
+    const y = top + 20 + row * 27;
     for (const [from, to, n] of [
       [x0 + 16 + row * 5, x0 + 156, 5],
       [x0 + 156, x1 - 18 - row * 4, 5],
@@ -377,7 +377,7 @@ function wishWallFar(c: Ctx, light: PeaksLight) {
       for (let i = 0; i < n; i++) {
         const [lx, ly] = cordAt(a, b, 7, (i + 0.3 + r() * 0.4) / n);
         const seed = 700 + row * 20 + i + from;
-        paperLantern(c, lx, ly, 22 + r() * 6, seed, light, 0.1);
+        paperLantern(c, lx, ly, 20 + r() * 5, seed, light, 0.1);
       }
     }
   }

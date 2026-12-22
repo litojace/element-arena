@@ -29,7 +29,7 @@ import {
   type PeaksLight,
   type Roof,
 } from "./peaks-light";
-import { candle, waxColour } from "./peaks-wax";
+import { candle, waxColour, waxPool } from "./peaks-wax";
 
 export interface PeaksHouse {
   /** The middle of its foot, and its front's width. */
@@ -138,7 +138,7 @@ function tilesAt(
 
 /** How far the `k`th drip ran: most hardly at all, a few a long way. */
 const dripOf = (k: number, seed: number, size: number) =>
-  size * (0.16 + hash01(k, seed) ** 3 * 2.6);
+  size * (0.3 + hash01(k, seed) ** 3 * 1.1);
 
 /** Wax run down a slope from a line (x0, x1 at y): a row of uneven drips. */
 function eaveWax(
@@ -152,20 +152,23 @@ function eaveWax(
   from = 0,
   to = 1,
 ) {
+  // It thins to nothing at both ends, where the wax never reached.
+  const taper = (t: number) => Math.sin(Math.PI * clamp01(t)) ** 0.6;
   const path = () => {
     c.beginPath();
     for (let i = 0; i <= n * 7; i++) {
       const u = from + (i / (n * 7)) * (to - from);
       const [x, y] = line(u);
-      if (i) c.lineTo(x, y - size * 0.34);
-      else c.moveTo(x, y - size * 0.34);
+      const lift = size * 0.34 * taper(i / (n * 7));
+      if (i) c.lineTo(x, y - lift);
+      else c.moveTo(x, y - lift);
     }
     for (let i = n * 7; i >= 0; i--) {
       const at = i / 7,
         k = Math.min(n - 1, Math.floor(at)),
         v = at - k;
       const [x, y] = line(from + (at / n) * (to - from));
-      const len = dripOf(k, seed, size);
+      const len = dripOf(k, seed, size) * taper((k + 0.5) / n);
       c.lineTo(x, y + len * Math.sin(Math.PI * clamp01(v)) ** 0.7);
     }
     c.closePath();
@@ -177,7 +180,7 @@ function eaveWax(
   // Each drip's bead catches the light.
   for (let k = 0; k < n; k++) {
     const [x, y] = line(from + ((k + 0.42) / n) * (to - from));
-    const len = dripOf(k, seed, size);
+    const len = dripOf(k, seed, size) * taper((k + 0.5) / n);
     if (len < size * 0.8) continue;
     c.beginPath();
     c.ellipse(x, y + len * 0.68, size * 0.06, len * 0.17, 0, 0, Math.PI * 2);
@@ -605,20 +608,23 @@ export function peaksHouse(c: Ctx, h: PeaksHouse, light: PeaksLight) {
       Math.abs(alongRidge(u)[0] - p.chimney.x) > p.chimney.w * 0.5 + s * 0.09;
     [0.14, 0.4, 0.62, 0.88].filter(clear).forEach((u, i) => {
       const at = u + (hash01(i, seed + 5) - 0.5) * 0.06;
-      const spread = 0.07 + hash01(i, seed + 6) * 0.04;
+      // One run down the tiles, to one side; the rest set in a low pool.
+      const run = at + (hash01(i, seed + 8) < 0.5 ? -0.05 : 0.015);
+      const width = 0.035;
       eaveWax(
         c,
         alongRidge,
-        s * 0.075,
+        s * (0.09 + hash01(i, seed + 6) * 0.13),
         seed + 21 + i,
         light,
         far,
-        4,
-        at - spread,
-        at + spread,
+        1,
+        run,
+        run + width,
       );
       const [cx, cy] = alongRidge(at);
       const tall = s * (0.06 + hash01(i, seed + 7) * 0.07);
+      waxPool(c, cx, cy, s * 0.07, s * 0.02, seed + i, light, far);
       candle(c, cx, cy, tall, s * 0.032, seed + i, light, far);
     });
   }
