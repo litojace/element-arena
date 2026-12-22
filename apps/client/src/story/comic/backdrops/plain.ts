@@ -1,0 +1,9 @@
+/** Backdrops that are no place, for any chapter: colour in the comic's element. */
+import type { Backdrop } from "./backdrop";
+
+export const PLAIN_BACKDROPS = {
+  /** A ray burst for a big moment, clods of dirt flying past in front. */
+  burst: { layers: { near: [{ picture: "burst-near" }] }, ground: "strip" },
+  /** A plain halftone close-up. */
+  close: { layers: {}, ground: "none" },
+} satisfies Record<string, Backdrop>;
