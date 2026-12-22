@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { CHAPTER_1_GOOD_WHILE } from "../../apps/client/src/story/comic/chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "../../apps/client/src/story/comic/chapters/chapter-1-one-night";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { previously } from "../../apps/client/src/story/comic/previously";
 
 const caption = "story.ch1.oneNight.hummedBack";
@@ -51,6 +52,31 @@ describe('"Previously"', () => {
         .panels[0].actors)
         for (const move of ["beats", "holds", "moods", "walkIn", "rise", "tag"])
           expect(a).not.toHaveProperty(move);
+  });
+
+  it("keeps what a figure is: no lantern comes back to empty hands", () => {
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const [actor] = panel.actors;
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [
+        {
+          ...page,
+          panels: [
+            {
+              ...panel,
+              actors: [
+                { ...actor, emptyHands: true, crest: { lean: 1, tugs: [9] } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const [memory] = previously(comic, page.id, { caption }).panels[0].actors;
+    expect(memory.emptyHands).toBe(true);
+    expect(memory.crest).toEqual({ lean: 1 });
   });
 
   it("says which comic lacks the page it was asked for", () => {

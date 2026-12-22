@@ -69,6 +69,7 @@ export const storyC1 = {
   "story.ch1.oneNight.hummedBack": "That night, the ground hummed back.",
   "story.ch1.oneNight.next": "Chapter 2 · Tide's Out · Coming soon",
 
+  // The Keeper's phase in a story raid (raid-hud.ts; story/story-lines.ts).
   "story.keeper.holding": "{title} · HOLDING",
   "story.line.notLooking": "It isn't looking at you anymore.",
   "story.line.roomForOne": "Terradon: …Room for one more.",

@@ -15,7 +15,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.opening.rockOkay": "…¿La roca está bien?",
   "story.ch1.opening.itsFine":
     "Es Terradon. Está bien. Lleva doscientos años bien.",
-  // Panels 4 to 17, a comic each (comic/chapters/chapter-1-*.ts).
+
   "story.ch1.planA.title": "Plan A",
   "story.ch1.planA.feelThat":
     "Buena ronda. Vale. Ahora quieto todo el mundo. ¿Lo notas?",

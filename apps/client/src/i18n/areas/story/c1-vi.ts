@@ -16,7 +16,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.opening.rockOkay": "…Cục đá đó có sao hông?",
   "story.ch1.opening.itsFine":
     "Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi.",
-  // Panels 4 to 17, a comic each (comic/chapters/chapter-1-*.ts).
+
   "story.ch1.planA.title": "Kế A",
   "story.ch1.planA.feelThat": "Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông?",
   "story.ch1.planA.wonky":
