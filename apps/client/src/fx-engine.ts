@@ -5,6 +5,7 @@ import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
+import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -555,14 +556,33 @@ export class Fx {
       .setAlpha(Math.min(1, alpha));
   }
 
+  /** Makes the pictures a fight will need, behind the loading screen. */
+  preparePictures(count: number) {
+    this.pictures.prepare(count);
+  }
+
   /** A painted picture (sculpted rock, water) this frame. */
   picture(place: PicturePlace) {
     this.pictures.draw(place);
   }
 
-  /** The depth the scene gives whoever stands at ground y. */
+  /** The depth of a fighter at `y`: it sorts by its middle. */
   depthAt(y: number) {
     return this.depthOf(y);
+  }
+
+  /**
+   * The depth of something whose foot meets the floor at `y` (a rock, a
+   * wave): over the fighters behind it, under the ones in front, and in front
+   * of each stone block whose front edge it has passed.
+   */
+  standDepth(y: number) {
+    // A fighter's middle is `fighterFeet` above its own ground.
+    const depth = this.depthOf(y - WORLD_ART.fighterFeet),
+      passed = this.edges.filter((edge) => edge <= y).at(-1);
+    return passed === undefined
+      ? depth
+      : Math.max(depth, this.depthOf(passed) + 1e-6);
   }
 
   // ─────────────── Particles ───────────────

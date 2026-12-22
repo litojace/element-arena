@@ -32,6 +32,11 @@ export class FxPictures {
   area = 0;
 
   constructor(private readonly scene: Phaser.Scene) {}
+  /** Makes the first `count` images ahead, hidden. */
+  prepare(count: number) {
+    while (this.pool.length < count)
+      this.pool.push(this.scene.add.image(0, 0, "__DEFAULT").setVisible(false));
+  }
   begin() {
     this.used = 0;
     this.area = 0;

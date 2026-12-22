@@ -24,6 +24,13 @@ const REDRAWN: Partial<Record<RaidBossId, readonly BossCast["kind"][]>> = {
   tidewyrm: TIDELOTL_REDRAWN,
 };
 
+/** The most pictures one frame of a fight shows at once. */
+const PICTURES = 64;
+/** In a scene's create: what the redrawn attacks draw with, made ahead. */
+export function prepareBossSkills(fx: Fx, id: RaidBossId) {
+  if (bossSkillsOf(id)) fx.preparePictures(PICTURES);
+}
+
 /** The hits today's effects still draw: those with no new effect that is on. */
 export const drawnAsToday = (id: RaidBossId, casts: BossCast[]) =>
   bossSkillsOf(id)

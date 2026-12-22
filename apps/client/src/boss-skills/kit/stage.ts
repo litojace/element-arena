@@ -4,7 +4,8 @@ import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
 import type { Fx } from "../../fx-engine";
 import type { RedrawnBoss } from "../switch";
-import { smooth } from "./motion";
+import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { clamp, smooth } from "./motion";
 import { cellOf, sheetKey } from "./sheets";
 
 export interface Put {
@@ -16,8 +17,8 @@ export interface Put {
   tint?: number;
   flip?: boolean;
   /**
-   * What it stands with. Default: by its ground point, but never in front of
-   * a raider who stands nearer than the boss: behind the boss or just over it.
+   * What it is drawn over. Default: whoever stands behind its ground point,
+   * the boss included.
    */
   depth?: number;
 }
@@ -30,32 +31,39 @@ const TICK = 2e-6;
 /** How much of a picture stays where a raider stands behind it. */
 const SEE_THROUGH = 0.34;
 /** A raider's body: half its width, and how far it stands up (px). */
-const BODY = { half: 20, tall: 46 };
+const BODY = { half: 24, tall: 58 };
+/** It starts to fade this far before it reaches a raider (px). */
+const NEARING = 14;
 
 export interface Box {
   left: number;
   right: number;
   top: number;
-  /** The ground it stands on: who is nearer than this is in front of it. */
-  foot: number;
+  bottom: number;
+  /** What it is drawn over: every raider with a smaller one. */
+  depth: number;
 }
 /**
  * How solid a picture may be so that no raider is lost behind it: 1 when it
- * hides nobody, less as it comes to cover someone, never a jump.
+ * hides nobody, less as it nears someone, see-through once it touches them.
  */
 export function solidity(
   box: Box,
   raiders: Iterable<{ x: number; y: number }>,
+  depthAt: (y: number) => number,
 ) {
   let hides = 0;
   for (const { x, y } of raiders) {
-    if (y >= box.foot) continue;
-    const across =
+    if (depthAt(y) >= box.depth) continue;
+    const ground = y + WORLD_ART.fighterFeet,
+      // How far each way they overlap: less than nothing when apart.
+      across =
         Math.min(box.right, x + BODY.half) - Math.max(box.left, x - BODY.half),
-      down = Math.min(box.foot, y) - Math.max(box.top, y - BODY.tall);
+      down =
+        Math.min(box.bottom, ground) - Math.max(box.top, ground - BODY.tall);
     hides = Math.max(
       hides,
-      smooth(across / BODY.half) * smooth((down / BODY.tall) * 4),
+      smooth(clamp(1 + Math.min(across, down) / NEARING)),
     );
   }
   return 1 - (1 - SEE_THROUGH) * hides;
@@ -100,19 +108,23 @@ export class Stage {
       p = this.at.transformPoint(x, y - up) as { x: number; y: number },
       scale = (o.scale ?? 1) / density,
       tall = scale * (o.tall ?? 1);
-    // Its painted part, inside the empty corners of its box.
-    const seen =
-      (o.depth ?? this.behindBoss()) > 1
-        ? solidity(
-            {
-              left: x - ax * scale * 0.8,
-              right: x + (w - ax) * scale * 0.8,
-              top: y - up - ay * tall * 0.85,
-              foot: y,
-            },
-            this.raiders,
-          )
-        : 1;
+    const stands = this.fx.standDepth(y),
+      depth =
+        o.depth ??
+        (y < this.boss.y
+          ? Math.min(stands, this.behindBoss())
+          : Math.max(stands, this.beforeBoss()));
+    const seen = solidity(
+      {
+        left: x - (o.flip ? w - ax : ax) * scale,
+        right: x + (o.flip ? ax : w - ax) * scale,
+        top: y - up - ay * tall,
+        bottom: y - up + (h - ay) * tall,
+        depth,
+      },
+      this.raiders,
+      (at) => this.fx.depthAt(at),
+    );
     this.fx.picture({
       texture: sheetKey(this.sheet),
       frame: name,
@@ -125,11 +137,7 @@ export class Stage {
       rotation: o.turn,
       alpha: (o.alpha ?? 1) * seen,
       tint: o.tint,
-      depth:
-        o.depth ??
-        (y < this.boss.y
-          ? Math.min(this.fx.depthAt(y), this.behindBoss())
-          : this.beforeBoss()),
+      depth,
     });
   }
 }

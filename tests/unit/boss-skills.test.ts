@@ -9,6 +9,7 @@ import {
 } from "../../apps/client/src/boss-skills/cragmuff/rock";
 import {
   BROKEN_COURT,
+  drawSlam,
   STONE_CROWN,
 } from "../../apps/client/src/boss-skills/cragmuff/slam";
 import {
@@ -26,7 +27,7 @@ import {
   Landings,
   type Landing,
 } from "../../apps/client/src/boss-skills/kit/landings";
-import { solidity } from "../../apps/client/src/boss-skills/kit/stage";
+import { solidity, Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { cellOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import { flight } from "../../apps/client/src/boss-skills/kit/thrown";
 import {
@@ -34,7 +35,10 @@ import {
   useBossSkills,
 } from "../../apps/client/src/boss-skills/switch";
 import { roundIslands } from "../../apps/client/src/boss-skills/tidelotl/wave";
-import { FxPictures } from "../../apps/client/src/battle/fx-pictures";
+import {
+  FxPictures,
+  type PicturePlace,
+} from "../../apps/client/src/battle/fx-pictures";
 
 /*
  * Boss skills 2.0 (apps/client/src/boss-skills): off until its version
@@ -202,22 +206,101 @@ describe("Ground Slam", () => {
 });
 
 describe("raiders stay in sight", () => {
-  const rock = { left: 100, right: 180, top: 0, foot: 130 };
+  const depthAt = (y: number) => 2 + y / 10000,
+    rock = {
+      left: 100,
+      right: 180,
+      top: 0,
+      bottom: 134,
+      // Its foot meets the floor at 130: a raider's middle is 21 px higher.
+      depth: depthAt(109),
+    };
+  const solid = (x: number, y: number) => solidity(rock, [{ x, y }], depthAt);
   it("goes see-through in front of a raider, and only then", () => {
-    expect(solidity(rock, [])).toBe(1);
-    expect(solidity(rock, [{ x: 140, y: 110 }])).toBeLessThan(0.4);
+    expect(solidity(rock, [], depthAt)).toBe(1);
+    expect(solid(140, 100)).toBeLessThan(0.4);
+    // Their feet alone behind it, or one side of them.
+    expect(solidity({ ...rock, top: 110 }, [{ x: 140, y: 100 }], depthAt)).toBe(
+      solid(140, 100),
+    );
+    expect(solid(77, 100)).toBeLessThan(0.4);
     // Beside it, far behind it, and in front of it.
-    expect(solidity(rock, [{ x: 40, y: 110 }])).toBe(1);
-    expect(solidity(rock, [{ x: 140, y: -20 }])).toBe(1);
-    expect(solidity(rock, [{ x: 140, y: 131 }])).toBe(1);
+    expect(solid(40, 100)).toBe(1);
+    expect(solid(140, -40)).toBe(1);
+    expect(solid(140, 110)).toBe(1);
   });
   it("never jumps as they walk behind it", () => {
     let last = 1;
-    for (let x = 40; x < 240; x += 4) {
-      const now = solidity(rock, [{ x, y: 110 }]);
+    for (let x = 40; x < 240; x += 2) {
+      const now = solid(x, 100);
       expect(Math.abs(now - last)).toBeLessThan(0.25);
       last = now;
     }
+  });
+
+  const boss = { id: "raid-boss", raidBoss: true, hp: 1, x: 800, y: 450 };
+  /** The pictures a slam puts up `age` seconds in, with a raider at (x, y). */
+  function slamAround(
+    design: typeof BROKEN_COURT,
+    low: boolean,
+    age: number,
+    x: number,
+    y: number,
+  ) {
+    const placed: PicturePlace[] = [],
+      ink: object = new Proxy({}, { get: () => () => ink }),
+      fx = {
+        lavish: !low,
+        floorSolid: ink,
+        depthAt,
+        standDepth: (ground: number) => depthAt(ground - 21),
+        picture: (p: PicturePlace) => placed.push(p),
+      };
+    const stage = new Stage(
+      fx as never,
+      () => {},
+      state(10, {
+        raid: { seed: 1, phase: 3, pillars: [], warnings: [] },
+        players: [boss, { id: "me", hp: 100, x, y }],
+      }),
+      boss as never,
+      "grumblecrag",
+      low,
+      {
+        transformPoint: (px: number, py: number) => ({ x: px, y: py }),
+        scaleX: 1,
+        scaleY: 1,
+      } as never,
+    );
+    drawSlam(stage, { cast: cast("slam"), age, kept: {} } as Landing, design);
+    return placed;
+  }
+  it.each([
+    ["Broken Court", BROKEN_COURT],
+    ["Stone Crown", STONE_CROWN],
+  ])("%s hides no raider, wherever they stand in the circle", (_, design) => {
+    let over = 0;
+    for (const low of [false, true])
+      for (const age of [0.03, 0.12, 0.3, 0.55, 0.8])
+        for (let x = 560; x <= 1040; x += 24)
+          for (let y = 210; y <= 690; y += 24) {
+            if (Math.hypot(x - 800, y - 450) > 240) continue;
+            for (const p of slamAround(design, low, age, x, y)) {
+              const [, , w, h] = cellOf("grumblecrag", p.frame),
+                left = p.x - p.originX * w * p.scaleX,
+                top = p.y - p.originY * h * p.scaleY;
+              if (p.depth <= depthAt(y) || p.rotation) continue;
+              const across =
+                  Math.min(left + w * p.scaleX, x + 24) -
+                  Math.max(left, x - 24),
+                down =
+                  Math.min(top + h * p.scaleY, y + 21) - Math.max(top, y - 37);
+              if (across <= 1 || down <= 1) continue;
+              over++;
+              expect(p.alpha).toBeLessThan(0.36);
+            }
+          }
+    expect(over).toBeGreaterThan(500);
   });
 });
 
@@ -343,4 +426,10 @@ it("pictures are pooled, counted, and never drawn without their texture", () => 
   pictures.begin();
   pictures.end();
   expect(image.setVisible).toHaveBeenLastCalledWith(false);
+  // Made ahead, behind the loading screen: nothing new in the fight.
+  pictures.prepare(4);
+  expect(add).toHaveBeenCalledTimes(4);
+  pictures.begin();
+  for (let i = 0; i < 4; i++) pictures.draw(place);
+  expect(add).toHaveBeenCalledTimes(4);
 });

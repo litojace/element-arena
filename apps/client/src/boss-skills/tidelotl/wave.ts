@@ -9,9 +9,8 @@ import type {
 import { hash } from "../kit/motion";
 import { LYING, type Stage, UNDER_PIECES } from "../kit/stage";
 
-/** The pictures' stretch, and how deep (front to back) they are drawn. */
-const SPAN = 216,
-  DEPTH = 70;
+/** How long the pictures' stretches are (scripts/boss-skills/paint/waves.ts). */
+const SPAN = { near: 382, far: 382, side: 414 };
 /** The court inside its border, where a wave runs. */
 const COURT = { left: 36, right: 1564, top: 36, bottom: 864 };
 const FOAM = 0xf2ffff,
@@ -56,13 +55,13 @@ function seen(stage: Stage, across: boolean) {
 export function drawWave(stage: Stage, wave: RaidWave) {
   const across = wave.axis === "x",
     [from, to] = across ? [COURT.top, COURT.bottom] : [COURT.left, COURT.right],
-    scale = wave.width / DEPTH,
-    // A whole number of stretches, so it ends at the court's border.
-    n = Math.max(1, Math.round((to - from) / (SPAN * scale))),
-    step = (to - from) / n,
     way = across ? "side" : wave.dir > 0 ? "near" : "far",
+    // A whole number of stretches, so it ends at the court's border.
+    n = Math.round((to - from) / SPAN[way]),
+    step = (to - from) / n,
+    height = !wave.high ? "low" : stage.low && !across ? "short" : "high",
     // One moment for the whole wave, or its stretches would not meet.
-    piece = `wave-${way}-${wave.high ? "high" : "low"}-${Math.floor(stage.time * 9) % 3}`,
+    piece = `wave-${way}-${height}-${Math.floor(stage.time * 9) % 3}`,
     [first, last] = seen(stage, across),
     islands = wave.high ? (stage.state.raid!.islands ?? []) : [],
     // High Tide's water lies over the islands' floor: the wave runs on top of
@@ -76,7 +75,7 @@ export function drawWave(stage: Stage, wave: RaidWave) {
     if (mid + step / 2 < first || mid - step / 2 > last) continue;
     stage.put(piece, across ? wave.pos : mid, across ? mid : wave.pos, 0, {
       // Stretched a hair to meet the next one.
-      scale: step / SPAN + 0.003,
+      scale: step / SPAN[way] + 0.003,
       flip: across && wave.dir < 0,
       alpha,
       depth: under + (across ? mid / 1e7 : 0),

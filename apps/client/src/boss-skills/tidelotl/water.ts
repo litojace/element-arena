@@ -1,43 +1,18 @@
 // Tidelotl's world, shared by its attacks: what thrown water leaves on the
 // lagoon (foam that breaks up, rings, pearls that fall and sink).
-import type Phaser from "phaser";
-import { easeOut, hash, smooth, TAU } from "../kit/motion";
+import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { flight, thrownRound, type Throw } from "../kit/thrown";
 
-type G = Phaser.GameObjects.Graphics;
 const FOAM = 0xf2ffff,
   DEEP = 0x0b4a63,
   PEARL = 0xffe9f4,
   SHEEN = 0xffb3d4;
 
-/** One tongue of foam along a ring: thick in its middle, thin at its ends. */
-function tongue(
-  g: G,
-  x: number,
-  y: number,
-  radius: number,
-  from: number,
-  span: number,
-  wide: number,
-  wave: number,
-) {
-  const outer = [],
-    inner = [];
-  for (let i = 0; i <= 6; i++) {
-    const k = i / 6,
-      a = from + span * k,
-      w = wide * Math.sin(k * Math.PI) ** 0.6,
-      r = radius + Math.sin(k * 9 + wave) * 2.2;
-    outer.push({ x: x + Math.cos(a) * (r + w), y: y + Math.sin(a) * (r + w) });
-    inner.unshift({
-      x: x + Math.cos(a) * (r - w * 0.5),
-      y: y + Math.sin(a) * (r - w * 0.5),
-    });
-  }
-  g.fillPoints([...outer, ...inner], true);
-}
-/** A ring of foam that tears into tongues and goes. */
+/**
+ * A ring of froth that thins and goes: blobs and bubbles of many sizes with
+ * the water showing between them, and drops thrown a little way out.
+ */
 export function foamRing(
   stage: Stage,
   x: number,
@@ -50,26 +25,30 @@ export function foamRing(
 ) {
   if (alpha <= 0.01) return;
   const g = stage.fx.floorSolid,
-    n = Math.max(9, Math.round(radius / 7));
-  for (const [color, down, strength] of [
-    [DEEP, 3, 0.35],
-    [FOAM, 0, 0.92],
-  ]) {
-    g.fillStyle(color, strength * alpha);
-    for (let i = 0; i < n; i++) {
-      const s = seed + i * 5,
-        span = (TAU / n) * (1.25 - 0.95 * torn * (0.5 + hash(s)));
-      tongue(
-        g,
-        x,
-        y + down,
-        radius + (hash(s + 1) - 0.5) * 8 * torn,
-        (i / n) * TAU + hash(s + 2) * 0.12,
-        span,
-        wide * (0.55 + 0.6 * hash(s + 3)) * (1 - 0.6 * torn),
-        s,
-      );
-    }
+    n = Math.round(radius / (stage.low ? 3.4 : 1.7));
+  for (let i = 0; i < n; i++) {
+    const s = seed + i * 5,
+      // In drifts: thick here, nearly nothing there.
+      drift = 0.5 + 0.5 * Math.sin(i * 0.61 + seed) * Math.sin(i * 0.23 + 2),
+      left = clamp((drift + hash(s) * 0.7 - torn * 1.15) * 3);
+    if (left <= 0) continue;
+    const a = ((i + hash(s + 1)) / n) * TAU,
+      size = wide * (0.16 + 0.46 * hash(s + 2) ** 2) * (0.6 + 0.4 * left),
+      loose = hash(s + 3) < 0.16,
+      r =
+        radius -
+        size +
+        (loose ? -wide * (1 + hash(s + 4)) : -wide * 0.8 * hash(s + 4)),
+      px = x + Math.cos(a) * r,
+      py = y + Math.sin(a) * r;
+    if (hash(s + 5) < 0.3)
+      // A bubble: its rim, and the light on it.
+      g.lineStyle(1.3, FOAM, 0.85 * alpha * left).strokeCircle(px, py, size);
+    else
+      g.fillStyle(DEEP, 0.3 * alpha * left)
+        .fillCircle(px, py + 1.8, size)
+        .fillStyle(FOAM, 0.92 * alpha * left)
+        .fillCircle(px, py, size);
   }
 }
 /** Pearls thrown out of the water, that ring the surface where they fall. */

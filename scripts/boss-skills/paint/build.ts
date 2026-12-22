@@ -7,7 +7,8 @@ import { billow } from "./dust";
 import { Sculptor, type Sculpture } from "./sculptor";
 import { laySheet, type Loose } from "./sheet";
 import { chunk, slab, spire } from "./stone";
-import { column, crown, waves } from "./water";
+import { column, crown } from "./water";
+import { waves } from "./waves";
 
 const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
@@ -22,9 +23,9 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [billow, 1.1],
   ],
   tidelotl: [
-    [crown, 1.1],
-    [column, 1.1],
-    ...waves.map((w): [Sculpture, number] => [w, 1.25]),
+    [crown, 0.95],
+    [column, 0.95],
+    ...waves.map((w): [Sculpture, number] => [w, 1.1]),
   ],
 };
 const asked = process.argv.slice(2);

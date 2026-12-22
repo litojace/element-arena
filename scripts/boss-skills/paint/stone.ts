@@ -49,7 +49,7 @@ export const slab: Sculpture = {
   inkWidth: 1.2,
   frames: Array.from({ length: 8 }, (_, i) => ({ t: i / 8, seed: i + 1 })),
   form: `${STONE}${BROKEN}
-const float LEAN=-.42;
+const float LEAN=-.8;
 vec3 rotated(vec3 p){p.xy=rot(-uT*6.28318)*p.xy;return p;}
 vec3 local(vec3 p){p.xy=rot(-uT*6.28318)*p.xy;p.z-=18.;p.xz=rot(LEAN)*p.xz;return p;}
 float map(vec3 p){

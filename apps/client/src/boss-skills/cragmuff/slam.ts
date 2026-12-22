@@ -44,7 +44,7 @@ export const BROKEN_COURT: SlamDesign = {
     [0.47, 6, 0.66],
     [0.85, 15, 1],
   ],
-  few: [[0.85, 11, 1.15]],
+  few: [[0.85, 9, 1.2]],
   delay: 0.045,
   holds: 0.56,
 };
@@ -152,7 +152,7 @@ export function drawSlam(stage: Stage, hit: Slam, design: SlamDesign) {
   }
   drawStones(stage, kept.stones, age - 0.02, clears + 0.35, 0.8);
   // Dust thrown up along the edge of the break.
-  const puffs = low ? 6 : 12;
+  const puffs = low ? 4 : 12;
   for (let i = 0; i < puffs; i++) {
     const a = ((i + 0.5 * hash(seed + i)) / puffs) * TAU;
     drawBillow(
