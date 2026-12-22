@@ -143,5 +143,13 @@ const lines: Lines<typeof storyC4> = {
   "story.line.c4WakesUp": "Snoozaku醒了。",
   "story.line.c4MindMaze": "Mystowl：看到了。左是右。右是……左？",
   "story.line.c4MoonHop": "Astrabun：这儿。那儿。你身后。",
+  "story.why.c4-t1": "Astrabun知道上去的路。先抓住它再说。",
+  "story.why.c4-t2": "Zest的梦堵在桥上。从里面穿过去。",
+  "story.why.c4-t4": "一个小不点做着大大的梦。路正好从里面穿过。",
+  "story.why.c4-s1": "五个好梦掉下云去了。把它们带回来。",
+  "story.why.c4-t5": "这个Mystowl清醒得很，还往你头上扔星星。",
+  "story.why.c4-t6": "Mystowl知道你会怎么做。那就换个做法。",
+  "story.why.c4-t7": "别让噩梦碰到麻糬。守一整晚。",
+  "story.why.c4-t8": "穿过它的梦。带好同伴，看好点心。",
 };
 export default lines;

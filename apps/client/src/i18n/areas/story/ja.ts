@@ -1,6 +1,7 @@
 /** Japanese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-ja";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-ja";
 import c3 from "./c3-ja";
 import c4 from "./c4-ja";
@@ -8,6 +9,7 @@ import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
   ...c2,
   ...c3,
   ...c4,
@@ -118,7 +120,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "敵{n}人を{s}秒以内に続けて倒す",
   "story.goal.roundElements": "{n}種類の属性でラウンドに勝つ",
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
-  "story.goal.escortAbove.fawnfare": "FawnfareのHPをずっと{pct}%超に保つ",
+  "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
   "story.goal.championOf": "{names}で勝つ",
 };

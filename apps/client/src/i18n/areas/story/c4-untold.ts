@@ -57,6 +57,14 @@ const NEW = [
   "story.ch4.evening.youIn",
   "story.ch4.evening.somebodyShould",
   "story.ch4.evening.midnightSun",
+  "story.why.c4-t1",
+  "story.why.c4-t2",
+  "story.why.c4-t4",
+  "story.why.c4-s1",
+  "story.why.c4-t5",
+  "story.why.c4-t6",
+  "story.why.c4-t7",
+  "story.why.c4-t8",
 ] as const satisfies readonly (keyof typeof storyC4)[];
 
 /**

@@ -27,7 +27,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.tooFull":
     "울림이 어긋난 뒤로 악몽이 너무 많아요. 너무 배불러서 못 일어나요.",
   "story.ch4.opening.goUp":
-    "우리 키퍼예요. 걔가 깰 때까진 다들 금방 잠들어요. 가서 깨워 줘요.",
+    "우리 키퍼예요. 걔가 자는 동안엔 다들 자꾸 잠들어요. 가서 깨워 줘요.",
   "story.ch4.opening.lastWord": "울림이 꼭 마지막 단어가 빠진 문장처럼 들려요.",
   "story.ch4.opening.explain":
     "올라가는 길은 제가 알아요! 왜 맨날 뛰냐고요? 얘기가 길어요.",
@@ -170,5 +170,15 @@ const lines: Lines<typeof storyC4> = {
   "story.line.c4WakesUp": "Snoozaku가 눈을 떠요.",
   "story.line.c4MindMaze": "Mystowl: 봤어요. 왼쪽이 오른쪽, 오른쪽은… 네.",
   "story.line.c4MoonHop": "Astrabun: 여기. 저기. 뒤에요.",
+  "story.why.c4-t1": "Astrabun이 올라가는 길을 알아요. 먼저 잡아야 하지만요.",
+  "story.why.c4-t2": "Zest의 꿈이 다리를 막고 있어요. 뚫고 지나가요.",
+  "story.why.c4-t4":
+    "작은 꼬마가 커다란 꿈을 꿔요. 길은 그 한가운데로 나 있어요.",
+  "story.why.c4-s1": "좋은 꿈 다섯 개가 떨어졌어요. 데려와요.",
+  "story.why.c4-t5":
+    "이 Mystowl은 말똥말똥 깨어 있어요. 게다가 별까지 떨어뜨려요.",
+  "story.why.c4-t6": "Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
+  "story.why.c4-t7": "악몽이 떡에 손대지 못하게 해요. 밤새요.",
+  "story.why.c4-t8": "꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요.",
 };
 export default lines;

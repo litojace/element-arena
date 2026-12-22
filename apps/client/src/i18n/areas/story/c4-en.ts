@@ -194,4 +194,18 @@ export const storyC4 = {
   "story.line.c4WakesUp": "Snoozaku wakes up.",
   "story.line.c4MindMaze": "Mystowl: Saw it. Left is right. Right is… yes.",
   "story.line.c4MoonHop": "Astrabun: Here. There. Behind you.",
+
+  // Why each fight happens (story/stage-why.ts): its card and its briefing.
+  "story.why.c4-t1":
+    "Astrabun knows the way up. You just have to catch it first.",
+  "story.why.c4-t2": "Zest's dream is sitting on the bridge. Go through it.",
+  "story.why.c4-t4":
+    "A small kid is dreaming big. The path goes right through.",
+  "story.why.c4-s1": "Five good dreams fell overboard. Bring them back.",
+  "story.why.c4-t5":
+    "This Mystowl is wide awake, and it's dropping stars on you.",
+  "story.why.c4-t6": "Mystowl knows what you'll do. Do something else.",
+  "story.why.c4-t7": "Keep the nightmares off the mochi. All night.",
+  "story.why.c4-t8":
+    "Walk through its dream. Lead your friends. Mind the snack.",
 };

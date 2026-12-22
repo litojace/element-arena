@@ -105,7 +105,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.illLead": "先頭はまかせて。",
   "story.ch4.nest.whyMe": "なんで自分が？",
   "story.ch4.nest.spoilTheEnding":
-    "ネタバレなしだと、迷子になる。Astrabunは、まっすぐ歩けないし。",
+    "わたしは、先が見えないと迷子になる。Astrabunは、まっすぐ歩けないし。",
   "story.ch4.nest.keepGoing":
     "きみは、ただ進みつづける。くやしいけど、完璧だよ。",
   "story.ch4.morning.title": "おなかすいた子はいる？",
@@ -156,7 +156,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…今、真夜中だよね。なんであっちだけ、お日さまが出てるんだ？",
   "story.ch4.evening.missedABeat":
-    "いつも何ごともないプラザで、噴水が一拍とばした。",
+    "いつもは平和なプラザで、噴水が一拍とばした。",
   "story.ch4.evening.next": "第5章 · 主役オーラ全開 · 近日公開",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
@@ -170,5 +170,15 @@ const lines: Lines<typeof storyC4> = {
   "story.line.c4WakesUp": "Snoozakuが目を覚ました。",
   "story.line.c4MindMaze": "Mystowl：見えた。右は左。左は…うん。",
   "story.line.c4MoonHop": "Astrabun：ここ。そこ。きみのうしろ。",
+  "story.why.c4-t1": "Astrabunが上への道を知ってる。まずは、つかまえないと。",
+  "story.why.c4-t2": "Zestの夢が橋をふさいでる。中を通りぬけよう。",
+  "story.why.c4-t4": "小さな子が、大きな夢を見てる。道は、その中。",
+  "story.why.c4-s1": "いい夢が五つ、落ちちゃった。連れ戻そう。",
+  "story.why.c4-t5":
+    "このMystowlは、ぱっちり起きてる。しかも、星を落としてくる。",
+  "story.why.c4-t6":
+    "Mystowlは、きみの次の手を知ってる。なら、別のことをしよう。",
+  "story.why.c4-t7": "悪い夢を、おもちに近づけないで。ひと晩じゅう。",
+  "story.why.c4-t8": "夢の中を進もう。仲間を連れて。おやつも守って。",
 };
 export default lines;

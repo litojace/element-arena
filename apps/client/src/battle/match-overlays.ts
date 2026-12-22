@@ -56,6 +56,7 @@ import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
 import { avatar, elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
+import { stageWhy } from "../story/stage-why";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { knockoutPaused } from "./knockout-pause";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
@@ -329,6 +330,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
           : "";
       details =
         versus +
+        stageWhy(state.story?.stageId) +
         `<p class="brief-goal">${menuIcon("leaderboard")}<span>${goal}</span></p>` +
         teamUpNote(me) +
         place +

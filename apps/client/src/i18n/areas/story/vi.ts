@@ -1,6 +1,7 @@
 /** Vietnamese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-vi";
 import c3 from "./c3-vi";
 import c4 from "./c4-vi";
@@ -8,6 +9,7 @@ import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
   ...c2,
   ...c3,
   ...c4,
@@ -119,7 +121,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ Fawnfare luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ nó luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.championOf": "Thắng bằng {names}",
 };

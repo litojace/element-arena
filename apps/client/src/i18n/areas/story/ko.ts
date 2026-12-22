@@ -1,6 +1,7 @@
 /** Korean: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-ko";
+import { storyC1Why } from "./c1-why";
 import c2 from "./c2-ko";
 import c3 from "./c3-ko";
 import c4 from "./c4-ko";
@@ -8,6 +9,7 @@ import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...storyC1Why,
   ...c2,
   ...c3,
   ...c4,
@@ -117,8 +119,7 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "적 {n}명을 {s}초 안에 연달아 쓰러뜨리기",
   "story.goal.roundElements": "서로 다른 속성 {n}개로 라운드 승리",
   "story.goal.escortAbove.mortar": "절구 체력을 계속 {pct}% 초과로 지키기",
-  "story.goal.escortAbove.fawnfare":
-    "Fawnfare 체력을 계속 {pct}% 초과로 지키기",
+  "story.goal.escortAbove.fawnfare": "그 아이 체력을 계속 {pct}% 초과로 지키기",
   "story.goal.dodgeBorrowed": "엘리트의 빌린 기술에 안 맞기",
   "story.goal.championOf": "{names}(으)로 승리",
 };

@@ -176,5 +176,19 @@ const lines: Lines<typeof storyC4> = {
   "story.line.c4MindMaze":
     "Mystowl: Lo vi. Izquierda es derecha. Derecha es… sí.",
   "story.line.c4MoonHop": "Astrabun: Aquí. Allá. Detrás de ti.",
+  "story.why.c4-t1":
+    "Astrabun conoce el camino. Pero primero hay que darle alcance.",
+  "story.why.c4-t2":
+    "El sueño de Zest está sobre el puente. Crúzalo por dentro.",
+  "story.why.c4-t4":
+    "Alguien pequeño sueña en grande. El camino pasa justo por ahí.",
+  "story.why.c4-s1":
+    "Cinco sueños bonitos se cayeron por la borda. Tráelos de vuelta.",
+  "story.why.c4-t5":
+    "Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas.",
+  "story.why.c4-t6": "Mystowl sabe lo que harás. Haz otra cosa.",
+  "story.why.c4-t7": "Que las pesadillas no toquen el mochi. En toda la noche.",
+  "story.why.c4-t8":
+    "Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi.",
 };
 export default lines;
