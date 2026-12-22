@@ -160,13 +160,13 @@ there (`kit/ladder.ts`). Looks only: an attack's own pose takes over as it
 winds up. The roar itself has the brow and eyes of the chapter it enters
 (`roaring`), never the calm face with an open mouth.
 
-| Boss      | Annoyed                                      | Furious                                            |
-| --------- | -------------------------------------------- | -------------------------------------------------- |
-| Tidelotl  | a pout, gills up, darker skin, drops leap    | slit eyes, gills flared, deep blue, its spots lit  |
-| Snoozaku  | one eye opens, tufts along its back          | teeth, its fur on end, a constellation on its coat |
-| Prismell  | a pout, crystal buds, seams alight           | hot colors, the crystal stands on end              |
-| Lumiwick  | brows down, its paper singed, a taller flame | burned through, a crown of fire, embers            |
-| The twins | Fizz stops smiling, Crackle scowls, sparks   | slit eyes, teeth, their clouds on end              |
+| Boss      | Annoyed                                     | Furious                                            |
+| --------- | ------------------------------------------- | -------------------------------------------------- |
+| Tidelotl  | a pout, gills up, darker skin, drops leap   | slit eyes, gills flared, deep blue, its spots lit  |
+| Snoozaku  | one eye opens, tufts along its back         | teeth, its fur on end, a constellation on its coat |
+| Prismell  | a pout, crystal buds, seams alight          | hot colors, the crystal stands on end              |
+| Lumiwick  | brows down, its paper singed, a wider flame | burned through, a low crown of fire, embers        |
+| The twins | Fizz stops smiling, Crackle scowls, sparks  | slit eyes, teeth, their clouds on end              |
 
 ### What the owner and the reviews asked, so it isn't undone
 
@@ -191,8 +191,20 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   stands or floats, at the size the raid's art gives today's oval).
 - Tidelotl's cheeks are clean ovals of its own palette, painted over its
   freckles (`tidelotl/cheeks.ts`): a soft patch looked like a bruise.
-- A gilded Lumiwick wears gold (`lumiwick/gilt.ts`): ribs, a chain, a band and
-  a tassel, over deeper paper. A gold tint alone didn't show on orange.
+- Gilded, each boss wears gold in its own material over its own color; a gold
+  tint over the whole of it went gray, brown or green. A design's temper sets
+  `gilt` on the pose and its placements pick the gold pieces (`gilt.ts` in each
+  folder, the shared metal in `kit/gold.ts`). A few pieces that are one color
+  anyway are still tinted (`temper.gilt`).
+- Lumiwick's anger goes into the flame's width and light, never its height: a
+  taller one ran into the raid's hint line on a phone.
+- Snoozaku's storm clouds are gray and white and stand clear of its body; in
+  its own violet they looked like paws.
+- A gill's root has a soft collar on the skin (`byGill`).
+- In profile the twins' faces are drawn as if turned 64 degrees, so the eye and
+  the mouth stay on the bell.
+- What dries on the floor under Inkpurr lies under everything of his.
+- In defeat every light goes out, by fading: Cragmuff's chest too.
 - Inkpurr's true body is told by its shadow in lantern light, at every
   graphics level.
 - A tentacle's two halves end in the same ball at the joint, so the root never
@@ -202,11 +214,40 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 ### Cost
 
 A phone pays for pixels and for images: about 1,000 screen pixels cost what
-one image does. `race.ts` draws today's boss and the new one turn about in the
-same scene; `cost.ts` counts images, pixels and memory. A clear sheet over a
-whole body costs as much as the body: keep a glow to where it burns. Two pictures
-that always show together are one (Prismell's shut heart and its shield), and
-a glow over a piece that shines in its own picture is left out.
+one image does. `race.ts` draws today's boss and the new one turn about; each
+has a scene of its own and only one is shown at a time. `a,a` as its looks
+races a design against itself and must read 0.00 or close: run it first.
+(Until 22 December both looks shared one scene and the race read up to 0.6 ms
+wrong. Restart Vite if a number looks off: it can serve an old file.)
+`cost.ts` counts images, pixels and memory.
+
+A clear sheet over a whole body costs as much as the body: keep a glow to
+where it burns. Two pictures that always show together are one (Prismell's
+shut heart and its shield, Inkpurr's darker chapters), and a glow over a piece
+that shines in its own picture is left out.
+
+A piece with much empty room round it is cut in cells (`kit/cells.ts`), and
+the page is packed in whichever order and width leaves the least empty
+(`kit/pack.ts`). Cells reach over each other by a hair (`LAP` in
+`kit/atlas.ts`): where they only touched, a GPU let specks of the background
+through.
+
+Milliseconds a frame more than today, phases 1, 2 and 3 at rest, on the cloud
+machine's software renderer (never measured on a phone), and the page's memory:
+
+| Boss      | Phase 1 | Phase 2 | Phase 3 | Page today | Page now |
+| --------- | ------- | ------- | ------- | ---------- | -------- |
+| Cragmuff  | −0.12   | −0.12   | −0.02   | 5.38 MB    | 5.11 MB  |
+| Tidelotl  | −0.34   | −0.34   | −0.30   | 7.38 MB    | 6.01 MB  |
+| Inkpurr   | +0.07   | −0.03   | +0.06   | 5.98 MB    | 5.98 MB  |
+| Snoozaku  | −0.13   | −0.17   | −0.09   | 6.91 MB    | 4.43 MB  |
+| Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
+| Lumiwick  | −0.19   | −0.60   | −0.59   | 5.41 MB    | 5.00 MB  |
+| The twins | −0.19   | −0.10   | −0.21   | 1.96 MB    | 1.89 MB  |
+
+Inkpurr's is the number of small pieces that move (22 images at rest for
+today's 11). Taking it away means ears that don't move on their own (0.04 ms)
+or a paw without its forearm (0.03 ms).
 
 ## Looking at a design
 
