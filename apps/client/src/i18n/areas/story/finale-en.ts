@@ -113,4 +113,34 @@ export const storyFinale = {
   "story.finale.neverBumped": "It's never bumped into anybody.",
   "story.finale.notToday": "Rule two: not today.",
   "story.finale.noWords": "…",
+  // Written sounds: each language writes its own.
+  "story.finale.hic": "hic",
+  "story.finale.hm": "hm?",
+  "story.finale.ting": "ting",
+  "story.finale.singingAlong": "It was singing ALONG! All that time!",
+  "story.finale.newVoice":
+    "New voice. Wobbly. And seven big ones wobbled with it.",
+  "story.finale.triedToHush":
+    "Then we came, shouting. It tried to hush. You can't, when you're new.",
+  "story.finale.leanedIn":
+    "And every time it did hush, everybody leaned in, waiting.",
+  "story.finale.standStraight":
+    "You can't stand up straight when you're waiting for a note.",
+  "story.finale.holdingItsRoof":
+    "Under me. All this time. I was holding its roof.",
+  "story.finale.wobblyBit": "So the wobbly bit we all sat on…",
+  "story.finale.wasKicking": "…Was kicking.",
+  "story.finale.smallLight":
+    "A small light, scared of going out. I know one when I see one.",
+  "story.finale.didntSnuff": "We didn't snuff it.",
+  "story.finale.hahGood": "…HAH. Good.",
+  "story.finale.whereItGoes": "It doesn't know where it goes. Show it.",
+  "story.finale.oneEach": "WE ALL PLAY! ONE EACH!",
+  "story.finale.leaveAGap": "…And we leave a gap.",
+  "story.finale.walkItThrough":
+    "You. You've danced with all of us. Walk it through.",
+  "story.finale.itsShy": "…It's shy.",
+  "story.finale.nobodyLook": "NOBODY LOOK! By royal order!",
+  "story.finale.stageFright": "Stage fright, darling. We've all had it.",
+  "story.finale.iveHadIt": "…I've had it.",
 };

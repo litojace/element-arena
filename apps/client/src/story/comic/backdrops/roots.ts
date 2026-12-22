@@ -10,6 +10,9 @@
  * - `root-west`: the tunnel's mouth and the Long Root coming down;
  * - `root-east`: the Nest and the Old Garden.
  *
+ * `root-landing` is the hall as the seven Keepers come down into it: its roof
+ * open, and Snoozaku's cloud, which is part of the place as its rider is.
+ *
  * And the tunnel that leads there (scenery/paint/roots-tunnel.ts), by the
  * light the hunt carries: `root-tunnel`, the two old Echoes on their moss.
  * And its end (scenery/paint/roots-ridge.ts): `root-ridge`, the top of the
@@ -34,6 +37,11 @@ const hall = (
   lamp: { x: 50, bottom: 29, ...(carried && { carried }) },
 });
 
+/** When Snoozaku, on its cloud, sets out from the roof and how long it takes. */
+export const CLOUD_COMES = { at: 1300, ms: 1000, from: 95 };
+/** Where the cloud comes to rest, in the frame. */
+const CLOUD = { x: 1270, y: 330, w: 512, h: 200 } as const;
+
 /** When the old picture gives way to now, ms from its panel's start. */
 export const BACK_TO_NOW = { at: 6200, over: 1500 };
 
@@ -42,6 +50,27 @@ export const ROOTS_BACKDROPS = {
   "root-cavern-lamps": hall(50, { carried: true }),
   // The seven notes held on its floor (after the Octave).
   "root-seven": hall(50, { sevenLit: true }),
+  "root-landing": {
+    layers: {
+      mid: [
+        { picture: "roots-hall", across: 50 },
+        { picture: "roots-shade", across: 50, lamplit: true },
+        { picture: "landing-roof", across: 50, at: 0, over: 500 },
+        {
+          picture: "landing-cloud",
+          box: CLOUD,
+          slide: {
+            from: { x: 0, y: -CLOUD_COMES.from },
+            at: CLOUD_COMES.at,
+            ms: CLOUD_COMES.ms,
+            asLeg: true,
+          },
+        },
+      ],
+    },
+    ground: "painted",
+    lamp: { x: 50, bottom: 29 },
+  },
   "root-west": hall(22),
   "root-east": hall(78),
   // A hundred years ago, then now, from the same spot (c8.seed, panel 11).

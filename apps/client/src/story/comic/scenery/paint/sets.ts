@@ -13,6 +13,7 @@ import { ROOTS_THEN_SET } from "./roots-then";
 import { ROOTS_THINGS_SET } from "./roots-things";
 import { ROOTS_TUNNEL_SET } from "./roots-tunnel";
 import type { ScenerySet } from "./scene-picture";
+import { HUM_SET } from "./hum-lights";
 import { SHALLOWS_SET } from "./shallows";
 import { SHALLOWS_COURT_SET } from "./shallows-court";
 import { SHALLOWS_DOCK_SET } from "./shallows-dock";
@@ -35,8 +36,10 @@ import { GATE_SET } from "./gate";
 import { HEIGHTS_SET } from "./heights";
 import { HOLES_SET } from "./holes";
 import { HOLLOW_SET } from "./hollow";
+import { LANDING_SET } from "./landing";
 import { PEBBLES_SET } from "./pebbles";
 import { RUBBLE_SET } from "./rubble";
+import { SEVEN_CARDS_SET } from "./seven-cards";
 import { SHUTTERS_SET } from "./shutters";
 import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
@@ -61,6 +64,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,
+  HUM_SET,
   WELL_SET,
   ARENA_SET,
   ROOTS_SET,
@@ -84,8 +88,10 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   GATE_SET,
   HEIGHTS_SET,
   HOLES_SET,
+  LANDING_SET,
   PEBBLES_SET,
   RUBBLE_SET,
+  SEVEN_CARDS_SET,
   SHUTTERS_SET,
   SPIRE_VIEW_SET,
 ];

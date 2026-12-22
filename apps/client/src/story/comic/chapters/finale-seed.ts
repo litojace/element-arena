@@ -6,6 +6,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { BACK_TO_NOW } from "../backdrops/roots";
+import { LEANED_IN, SEVEN_LAND } from "./finale-seven-land";
 import type {
   Comic,
   ComicActor,
@@ -593,7 +594,7 @@ export const FINALE_SEED: Comic = {
           // F6, page one · everyone looks at the small one behind your leg.
           backdrop: "root-cavern",
           width: 1,
-          ms: 8800,
+          ms: 10600,
           lamp: { from: 0.85 },
           actors: [
             {
@@ -648,10 +649,22 @@ export const FINALE_SEED: Comic = {
               top: 28,
               at: 6200,
             },
+            {
+              // From above: they are nearly here (finale-seven-land.ts).
+              who: "fizz",
+              line: "story.finale.singingAlong",
+              offstage: "top",
+              left: 6,
+              right: 58,
+              top: 28,
+              at: 8200,
+              voice: "shout",
+            },
           ],
         },
       ],
     },
+    ...LEANED_IN,
     {
       id: "just-new",
       panels: [
@@ -711,5 +724,6 @@ export const FINALE_SEED: Comic = {
         },
       ],
     },
+    ...SEVEN_LAND,
   ],
 };

@@ -10,6 +10,7 @@ import { COLUMNS_BACKDROPS } from "./columns";
 import { GATE_BACKDROPS } from "./gate";
 import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
+import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
 import { ROOTS_BACKDROPS } from "./roots";
 import { SHALLOWS_BACKDROPS } from "./shallows";
@@ -27,6 +28,7 @@ export const BACKDROP_FILES = [
   GATE_BACKDROPS,
   HEIGHTS_BACKDROPS,
   HOLLOW_BACKDROPS,
+  HUM_BACKDROPS,
   PLAIN_BACKDROPS,
   ROOTS_BACKDROPS,
   SHALLOWS_BACKDROPS,
@@ -44,6 +46,7 @@ const ALL = {
   ...GATE_BACKDROPS,
   ...HEIGHTS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
+  ...HUM_BACKDROPS,
   ...PLAIN_BACKDROPS,
   ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,

@@ -470,7 +470,7 @@ export const FINALE_REVEAL: Comic = {
               drift: true,
             },
             {
-              text: "hic",
+              text: { line: "story.finale.hic" },
               x: 37,
               bottom: 50,
               tilt: -8,
@@ -632,7 +632,14 @@ export const FINALE_REVEAL: Comic = {
             },
           ],
           sounds: [
-            { text: "hic", x: 45, bottom: 52, tilt: 6, size: "soft", at: 700 },
+            {
+              text: { line: "story.finale.hic" },
+              x: 45,
+              bottom: 52,
+              tilt: 6,
+              size: "soft",
+              at: 700,
+            },
           ],
           bubbles: [
             {
@@ -867,7 +874,14 @@ export const FINALE_REVEAL: Comic = {
             },
           ],
           sounds: [
-            { text: "hm?", x: 66, bottom: 60, tilt: 5, size: "soft", at: 1500 },
+            {
+              text: { line: "story.finale.hm" },
+              x: 66,
+              bottom: 60,
+              tilt: 5,
+              size: "soft",
+              at: 1500,
+            },
           ],
         },
       ],

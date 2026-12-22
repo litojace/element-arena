@@ -40,6 +40,17 @@ export interface PictureTiming {
     ms: number;
   };
   /**
+   * It stands upright, then leans to `to` degrees about a point of its layer
+   * (percent), from `at` ms on for `ms`: someone who leans in to listen.
+   * Still: leaning.
+   */
+  tilts?: {
+    to: number;
+    about: { x: number; y: number };
+    at: number;
+    ms: number;
+  };
+  /**
    * Its fades are the story itself (the lanterns of a garden going dark), so
    * they play with Reduce motion too, slower.
    */
@@ -47,7 +58,11 @@ export interface PictureTiming {
 }
 
 const isTimed = (t: PictureTiming) =>
-  t.at !== undefined || t.until !== undefined || !!t.slide || !!t.grow;
+  t.at !== undefined ||
+  t.until !== undefined ||
+  !!t.slide ||
+  !!t.grow ||
+  !!t.tilts;
 
 /** `nodes` in a wrapper that keeps `timing`, or as they are if it has none. */
 export function timed(
@@ -55,7 +70,7 @@ export function timed(
   nodes: HTMLElement[],
 ): HTMLElement[] {
   if (!nodes.length || !isTimed(timing)) return nodes;
-  const { at, until, over, slide, grow, always } = timing;
+  const { at, until, over, slide, grow, tilts, always } = timing;
   const classes = [
     "sc-timed",
     at !== undefined && "is-coming",
@@ -64,6 +79,7 @@ export function timed(
     slide?.asLeg && "is-leg",
     slide?.falls && "is-falling",
     grow && "is-growing",
+    tilts && "is-tilting",
     always && "is-always",
   ];
   const ms = (v: number | undefined) => (v === undefined ? v : `${v}ms`);
@@ -79,6 +95,10 @@ export function timed(
     "--grow-ms": ms(grow?.ms),
     "--grow-from": grow && `${grow.from.x} ${grow.from.y}`,
     "--grow-about": grow && `${grow.about.x}% ${grow.about.y}%`,
+    "--tilt-at": ms(tilts?.at),
+    "--tilt-ms": ms(tilts?.ms),
+    "--tilt-to": tilts && `${tilts.to}deg`,
+    "--tilt-about": tilts && `${tilts.about.x}% ${tilts.about.y}%`,
   });
   wrapper.append(...nodes);
   return [wrapper];
@@ -91,6 +111,7 @@ export function timingEnds({
   over = 600,
   slide,
   grow,
+  tilts,
 }: PictureTiming) {
   return Math.max(
     0,
@@ -98,5 +119,6 @@ export function timingEnds({
     until === undefined ? 0 : until + over,
     slide ? slide.at + slide.ms : 0,
     grow ? grow.at + grow.ms : 0,
+    tilts ? tilts.at + tilts.ms : 0,
   );
 }

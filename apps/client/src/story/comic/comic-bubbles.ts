@@ -77,7 +77,8 @@ function speechesOf(
     const size = parseFloat(style.fontSize);
     const letters = pen();
     letters.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const goals = goalsOf(b, map);
+    const goals = goalsOf(b, map),
+      follows = carriesOn(said[i - 1], b);
     return {
       line: b.line,
       voice: voiceOf(b),
@@ -90,11 +91,12 @@ function speechesOf(
         right: (1 - b.right / 100) * map.width,
         top: (b.top / 100) * map.height,
       },
-      follows: carriesOn(said[i - 1], b),
+      follows,
       goals,
       name: nodes[i].querySelector<HTMLElement>(".sc-who")!.offsetWidth,
-      // Nobody to point at: the name says it.
-      named: firsts.has(b) || goals.some((goal) => "edge" in goal),
+      // Nobody to point at: the name says it, once for those joined.
+      named:
+        firsts.has(b) || (!follows && goals.some((goal) => "edge" in goal)),
     };
   });
 }

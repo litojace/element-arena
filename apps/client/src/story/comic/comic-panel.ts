@@ -131,7 +131,16 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
 }
 
 /** Someone of a layer has no rig to fade or shrink it: its picture is timed. */
-const timingOf = ({ comes, leaves, looms }: ComicActor): PictureTiming => ({
+const timingOf = ({
+  comes,
+  leaves,
+  looms,
+  lean = 0,
+  leans,
+  spot,
+  begins,
+  legs: [leg] = [],
+}: ComicActor): PictureTiming => ({
   at: comes?.at,
   until: leaves?.at,
   over: (comes ?? leaves)?.ms,
@@ -140,6 +149,21 @@ const timingOf = ({ comes, leaves, looms }: ComicActor): PictureTiming => ({
     about: looms.about,
     at: looms.at,
     ms: looms.ms,
+  },
+  // It comes to its spot in one go, in the pose it holds.
+  slide: begins &&
+    leg && {
+      from: { x: begins.x ?? 0, y: -(begins.up ?? 0) },
+      at: leg.at,
+      ms: leg.ms,
+      asLeg: true,
+    },
+  // (Its picture is painted upright: comic-stage.ts.)
+  tilts: leans && {
+    to: lean,
+    about: { x: spot.x, y: 100 - spot.bottom },
+    at: leans.at,
+    ms: leans.ms,
   },
 });
 
@@ -259,6 +283,12 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     });
     caption.textContent = words.text;
     caption.dataset.line = words.line;
+    for (const { line, at } of panel.captionThen ?? []) {
+      const then = el("span", "sc-caption-then", { "--at": `${at}ms` });
+      then.textContent = t(line);
+      then.dataset.line = line;
+      caption.append(" ", then);
+    }
     figure.append(caption);
   }
   return figure;

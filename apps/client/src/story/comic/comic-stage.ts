@@ -71,7 +71,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     bareHead: a.bareHead,
     silhouette: a.silhouette,
     light: a.light,
-    lean: a.lean,
+    // One of a layer that leans in its panel leans as a picture (comic-panel.ts).
+    lean: a.layer && a.leans ? undefined : a.lean,
     changed: !!a.changes,
     has: a.has,
     crest: a.crest?.lean,

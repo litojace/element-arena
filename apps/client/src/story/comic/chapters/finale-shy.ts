@@ -4,6 +4,7 @@
  * docs/story/read-through/finale.md on claude/story-read-through): seven
  * notes and a gap, somebody too shy to fill it, and your line.
  */
+import { NOBODY_LOOK } from "./finale-nobody-look";
 import type { Comic, ComicActor } from "../comic-types";
 
 /** Chapter 1's panel 3a: the camera, and where each of them stands in it. */
@@ -46,6 +47,7 @@ export const FINALE_SHY: Comic = {
   kicker: "story.finale.kicker",
   title: "story.finale.title",
   pages: [
+    ...NOBODY_LOOK,
     {
       id: "scared-to-sing",
       panels: [
@@ -214,7 +216,7 @@ export const FINALE_SHY: Comic = {
           ],
           sounds: [
             {
-              text: "ting",
+              text: { line: "story.finale.ting" },
               x: 56,
               bottom: 46,
               tilt: 4,

@@ -83,6 +83,27 @@ previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
 It is a page (`comic/previously.ts`): the panel as it ended, its bubbles,
 lettering and motion gone, cooler and a little darker, fading in.
 
+A chapter opens on two such pages (`docs/story/read-through/arc.md` on
+`claude/story-read-through`, A4). The first is the same in every chapter:
+the seven Keepers' lights on the thread of the Hum, as many of them lit as
+are back in tune (`comic/hum-so-far.ts`; 7 is the finale's). The newest one
+catches as you look, with its Keeper's note. `lines` are the Hum, the count
+and, once the hunt is on, the wrong note:
+
+```ts
+humSoFar({
+  tuned: 2,
+  lines: ["story.ch3.before.hum", "story.ch3.before.count"],
+}),
+previously(CHAPTER_2_ENDING, "went-dark", {
+  caption: "story.ch3.previously",
+  then: ["story.ch3.before.rowed"],
+}),
+```
+
+`then` puts up to two more lines under a "Previously" caption; any panel can
+do the same with `captionThen`.
+
 ## A new sound
 
 | What                  | Where                                                          | Index                   |
