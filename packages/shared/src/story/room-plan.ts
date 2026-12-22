@@ -156,6 +156,8 @@ export function storyRoomPlan(
   const mutators = rules.flatMap((r) => (r.kind === "mutator" ? [r.id] : []));
   if (arcade === "crown-chase" && !mutators.includes("crown"))
     mutators.push("crown");
+  if (encore && stage.encore === null)
+    throw new Error(`${where}: it has no Encore`);
   const kind = stage.kind;
   const place = stage.place;
   const zone = "spireZone" in place ? place.spireZone : 1;

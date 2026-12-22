@@ -57,6 +57,11 @@ export const STORY_YOU = "you";
  */
 export interface StoryFoe {
   champion?: CharacterId | typeof STORY_YOU;
+  /**
+   * Its role instead of its champion: one of the zone's kin has it, by the
+   * room's seed. A court has no zone and takes zone 1's kin, so outside
+   * chapter 1 a foe on a court names its champion.
+   */
   role?: SpireRole;
   level: StoryBotLevel;
   echo?: boolean;
@@ -114,9 +119,10 @@ export interface StoryStage {
   after: readonly StoryStageId[];
   /**
    * The Encore's bot level: the stage again, harder, once its three stars
-   * are won. It pays no coins or XP of its own (05-rewards.md).
+   * are won. It pays no coins or XP of its own (05-rewards.md). Null: the
+   * stage has none (the finale's, which happen once).
    */
-  encore: StoryBotLevel;
+  encore: StoryBotLevel | null;
   /** Paid once, at the first clear. */
   firstClear: StoryReward;
   since: number;
