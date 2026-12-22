@@ -143,8 +143,9 @@ function sea(
   g.fillStyle(SEA.deep, 0.75 * alpha).fillPoints(edge(104, 4), true);
   // The winner stands on it: their shadow, and a ripple round their feet.
   g.fillStyle(INK, 0.45 * alpha).fillPoints(round(s, 30, 30 * f), true);
-  const ripple = (t * 0.7) % 1;
-  g.lineStyle(2 * s.u, FOAM, 0.8 * alpha * (1 - ripple)).strokePoints(
+  const ripple = (t * 0.7) % 1,
+    swell = (1 - ripple) * Math.min(1, ripple * 5);
+  g.lineStyle(2 * s.u, FOAM, 0.8 * alpha * swell).strokePoints(
     round(s, 30 + 26 * ripple, (30 + 26 * ripple) * f),
     true,
   );

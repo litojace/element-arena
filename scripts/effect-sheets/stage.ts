@@ -150,6 +150,13 @@ export async function seat(
       });
       w.__arena = a;
       w.__casting = undefined;
+      // The client's own inputs count as answered: with them outstanding it
+      // draws wind-ups and foes' zones as if the server were far behind it.
+      const emit = w.__emit;
+      w.__emit = (ev: string, data: any) => {
+        if (ev === "input") w.__sentSeq = data?.seq ?? w.__sentSeq;
+        emit?.(ev, data);
+      };
       w.__tick = () => {
         // The first fighter's ultimate, its aim held on the second: a slow
         // cast lands where the aim is when it ends.
@@ -171,7 +178,10 @@ export async function seat(
         seats.forEach((s, i) => {
           if (s.front) a.players[i].angle = Math.PI / 2;
         });
-        w.__snap = structuredClone(m.packSnapshot(a.snapshot()));
+        const snap = a.snapshot();
+        const mine = snap.players.find((p: any) => p.id === "me");
+        if (mine && w.__sentSeq) mine.ack = w.__sentSeq;
+        w.__snap = structuredClone(m.packSnapshot(snap));
         w.__push();
       };
     },
