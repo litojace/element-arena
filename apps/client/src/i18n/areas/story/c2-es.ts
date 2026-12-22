@@ -66,5 +66,17 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Al otro lado, los Jardines del Tintero se apagaron. Farol por farol.",
   "story.ch2.night.coming": "…¿Vienes?",
+  // Its Keeper stage (T8): the boss bar, the callouts and the allies.
+  "story.keeper.panicking": "{title} · EN PÁNICO",
+  "story.keeper.kingsBubble": "La burbuja del rey: ¡tres golpes cada uno!",
+  "story.line.c2TidefinHoldStill": "Tidefin: ¡No te muevas!",
+  "story.line.c2GlacelleHoldStill": "Glacelle: ¡No te muevas!",
+  "story.line.c2WhichOne": "Tidefin: Adivina cuál soy yo.",
+  "story.line.c2Pretty": "Glacelle: Qué bonito. Y ahora, quietecito.",
+  "story.line.c2TideOut": "La marea se fue. Entera.",
+  "story.line.c2TidefinOut": "Tidefin: ¡Fuera! Gracias.",
+  "story.line.c2GlacelleOut": "Glacelle: Qué frío ahí dentro. Gracias.",
+  "story.line.c2Again": "Tidefin: Otra vez. Más rápido.",
+  "story.line.c2TideBack": "Tidelotl deja volver la marea.",
 };
 export default lines;

@@ -18,8 +18,11 @@ import type {
   RaidState,
   RaidWarning,
 } from "../../../../packages/shared/src/raid";
+import type { Snapshot } from "@arena/shared";
 import { t } from "../i18n";
+import type { AnswerFrom } from "./keepers/keeper-view";
 import { KEEPER_VIEWS } from "./keepers/keeper-views";
+import { recentStoryLine, storyLine } from "./story-lines";
 
 /** The boss holds: its phase is on. */
 export const keeperHolding = (raid: RaidState | undefined) =>
@@ -52,8 +55,22 @@ export function keeperCount(raid: RaidState) {
 export const sharePipsLit = (raid: RaidState, w: RaidWarning) =>
   (w.sharers ?? 0) + (viewOf(raid)?.extraPips?.(raid, w) ?? 0);
 
+/**
+ * The callout while the boss holds: the phase's line; for a Keeper with
+ * cues of its own, those once the line has been read. None while it doesn't.
+ */
+export function keeperCue(state: Snapshot, myId: string): string | undefined {
+  const { raid } = state;
+  if (!raid?.message || !keeperHolding(raid)) return undefined;
+  const cue = viewOf(raid)?.cue;
+  return (
+    (cue && (recentStoryLine(raid.message, state.time) ?? cue(state, myId))) ??
+    storyLine(raid.message)
+  );
+}
+
 /** Where the answer arrow points during the phase, or none. */
 export const keeperAnswer = (
   raid: RaidState,
-  from: { x: number; y: number },
+  from: AnswerFrom,
 ): { x: number; y: number } | undefined => viewOf(raid)?.answer?.(raid, from);

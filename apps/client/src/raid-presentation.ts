@@ -22,6 +22,7 @@ import {
   type RaidReward,
   isRaider,
 } from "../../../packages/shared/src/raid";
+import { inCompany } from "../../../packages/shared/src/raid-company";
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
