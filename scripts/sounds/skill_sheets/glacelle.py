@@ -14,11 +14,16 @@ def tings(level=1.0):
     return mix((bell(HIGH, 0.4, 0.2), 0, level), (bell(LOW, 0.6, 0.2), 0.13, level))
 
 
+def from_attack(y):
+    """The recording from its first crack: these ones open on silence."""
+    return y[np.nonzero(np.abs(y) > 0.1 * np.max(np.abs(y)))[0][0]:]
+
+
 def make(cut):
     sheet = Sheet("glacelle")
     glass = cut.load(SFX_2 + "sfx100v2_glass_06.ogg")
     frost = lowpass(cut.load(FREEZE, 0.25, 1.9), 7000)
-    shatter = [lowpass(cut.load(ICE + f"LedasLuzta{n}.ogg"), 7500) for n in ("", "2", "33", "4", "5")]
+    shatter = [from_attack(lowpass(cut.load(ICE + f"LedasLuzta{n}.ogg"), 7500)) for n in ("", "2", "33", "4", "5")]
     gust = cut.load(WIND, 0.3, 3.9)
 
     # A crystal "tink".
@@ -44,7 +49,7 @@ def make(cut):
     # Thin ice complaining.
     creaks = [
         (tone(420 * r, 560 * r, 0.22, 0.05, 0.18, "reed", (31, 0.07)), at, 0.26)
-        for r, at in ((1.0, 0.1), (1.3, 0.75), (0.85, 1.3), (1.12, 1.95), (1.0, 2.3))
+        for r, at in ((1.0, 0.1), (1.3, 0.75), (0.85, 1.25), (1.12, 1.65), (1.0, 2.3))
     ]
     thin = mix(
         (even(lowpass(frost, 4500), 0.15, 0.8), 0, 0.5),
@@ -60,7 +65,7 @@ def make(cut):
         ))
     # It breaks up.
     sheet.once("ice-break", mix(
-        (fade(lowpass(shatter[4], 5500)[int(0.42 * SR):], 0.01, 0.2), 0, 0.7),
+        (fade(lowpass(shatter[4], 5500)[int(0.33 * SR):], 0.01, 0.2), 0, 0.7),
         (tone(900, 420, 0.22, 0.01, 0.2, "soft"), 0, 0.2),
     ))
 
@@ -103,7 +108,7 @@ def make(cut):
     for i, rate in enumerate((1.0, 1.12, 1.26)):
         sheet.once(f"breath-chill-{i + 1}", mix(
             (bell(1760 * rate, 0.12, 0.3), 0, 0.5),
-            (fade(speed(shatter[1][int(0.07 * SR):], 1.3 * rate)[: int(0.12 * SR)], 0, 0.08), 0, 0.4),
+            (fade(speed(shatter[1], 1.3 * rate)[: int(0.12 * SR)], 0, 0.08), 0, 0.4),
         ))
     sheet.once("breath-end", mix(
         (noise(2000, 4200, 0.22, 0.02, 0.18, to=0.4), 0, 0.5),
@@ -118,7 +123,7 @@ def make(cut):
     # The first gust: it cracks, "ting-ting".
     sheet.once("white-gust", mix(
         (fade(speed(gust, 1.3)[: int(1.2 * SR)], 0.04, 0.8), 0, 0.8),
-        (shatter[2][: int(0.6 * SR)], 0.02, 0.6),
+        (shatter[2][: int(0.6 * SR)], 0, 0.8),
         (tings(), 0.08, 0.5),
     ))
     # The blizzard: a soft howl, up and down.
@@ -134,7 +139,7 @@ def make(cut):
     for i, rate in enumerate((1.0, 1.1, 0.9)):
         sheet.once(f"white-sting-{i + 1}", mix(
             (noise(700 * rate, 2600 * rate, 0.26, 0.04, 0.2, to=1.3), 0, 0.5),
-            (fade(speed(shatter[3], 1.1 * rate)[int(0.2 * SR): int(0.5 * SR)], 0.02, 0.15), 0.01, 0.6),
+            (fade(speed(shatter[3], 1.1 * rate)[int(0.14 * SR): int(0.44 * SR)], 0.02, 0.15), 0.01, 0.6),
             (bell(LOW * rate, 0.16, 0.2), 0.02, 0.22),
         ))
     # Snow settles, the motif far off.

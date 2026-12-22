@@ -218,8 +218,8 @@ In crowded rounds of Expert bots (phone range, the match's song off):
 | Round                                               | Today's median | New median | New peak  | Sounds | Others' dropped | Yours dropped | Decoded |
 | --------------------------------------------------- | -------------- | ---------- | --------- | ------ | --------------- | ------------- | ------- |
 | Pilot 2v2 (Voltkit ×2, Pyranda, Mossloth)           | −32.5 dB       | −30.0 dB   | −3.2 dBFS | 493    | 21              | 0             | 7.3 MB  |
-| 2v2: Cindrake, Tidefin against Coilemur, Glacelle   | −36.2 dB       | −35.0 dB   | −3.4 dBFS | 292    | 5               | 0             | 8.6 MB  |
-| Free-for-all: Glacelle, Pyranda, Cindrake, Coilemur | −47.1 dB       | −32.2 dB   | −3.0 dBFS | 259    | 1               | 0             | 9.1 MB  |
+| 2v2: Cindrake, Tidefin against Coilemur, Glacelle   | −36.3 dB       | −35.1 dB   | −3.7 dBFS | 293    | 4               | 0             | 8.6 MB  |
+| Free-for-all: Glacelle, Pyranda, Cindrake, Coilemur | −47.4 dB       | −32.4 dB   | −2.8 dBFS | 259    | 1               | 0             | 9.1 MB  |
 
 The free-for-all has long quiet stretches today, when few fighters are left;
 skills that last now fill them, still under the pilot's 2v2. Its line-up is
