@@ -345,14 +345,14 @@ export const TIDE_BACK: ComicPage[] = [
             who: "puddle",
             pose: "victory",
             facing: "right",
-            spot: { x: 25.5, bottom: 15, height: 17 },
+            spot: { x: 23.5, bottom: 13, height: 17 },
           },
           {
             who: "flurry",
             pose: "victory",
             facing: "right",
             mood: "happy",
-            spot: { x: 33, bottom: 19, height: 19 },
+            spot: { x: 30.3, bottom: 19, height: 19 },
           },
           {
             who: "tidefin",

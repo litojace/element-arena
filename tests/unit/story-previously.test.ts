@@ -110,8 +110,7 @@ describe('"Previously"', () => {
 
   it("keeps the words written in it when asked, there from the start", () => {
     const recap = { caption, written: true } as const;
-    const page = previously(CHAPTER_1_ONE_NIGHT, "royal-order", recap, "order");
-    expect(page.id).toBe("order");
+    const page = previously(CHAPTER_1_ONE_NIGHT, "royal-order", recap);
     const words = page.panels[0].props!.flatMap((p) =>
       "picture" in p && p.words ? [p.words] : [],
     );

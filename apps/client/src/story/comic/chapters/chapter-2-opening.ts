@@ -3,6 +3,7 @@
  * of docs/story/chapter-2.md on claude/story-design (section 10,
  * "Opening", with their drawing and motion notes).
  */
+import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
 import {
   chapter2,
@@ -10,7 +11,6 @@ import {
   ORDER_ON_CHEST,
   ORDER_UNDER_ARM,
 } from "./chapter-2";
-import { CHAPTER_1_GOOD_WHILE } from "./chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "./chapter-1-one-night";
 
 /** When Tidefin has the order off you (3). */
@@ -19,16 +19,17 @@ const TAKEN_AT = 1350;
 const TIDEFIN_ON_DECK = { x: 60, bottom: 14, height: 37.5 } as const;
 
 export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
-  // Before: the mountain that sat down, then the order in Pillarfoot's well.
-  previously(CHAPTER_1_GOOD_WHILE, "quiet", {
-    caption: "story.ch2.before.last",
+  // Before: the seven Keepers' lights, then the order in Pillarfoot's well.
+  humSoFar({
+    tuned: 1,
+    lines: ["story.ch2.before.hum", "story.ch2.before.count"],
   }),
-  previously(
-    CHAPTER_1_ONE_NIGHT,
-    "royal-order",
-    { caption: "story.ch2.before.follow", cue: "water", written: true },
-    "previously-order",
-  ),
+  previously(CHAPTER_1_ONE_NIGHT, "royal-order", {
+    caption: "story.ch2.before.last",
+    then: ["story.ch2.before.follow"],
+    cue: "water",
+    written: true,
+  }),
   {
     // Panel 1 · establishing · eye level, from the ladder's top · 7.5 s.
     id: "flats",

@@ -13,6 +13,10 @@ export const storyC2 = {
   "story.ch2.kicker": "Chapter 2",
   "story.ch2.title": "Tide's Out",
   // Previously (panel 0).
+  "story.ch2.before.hum":
+    "Seven Keepers hold the Hum, the song under everything.",
+  "story.ch2.before.count":
+    "It's gone wrong. One Keeper is back in tune. Six to go.",
   "story.ch2.before.last":
     "Last time: a mountain sat down. Then a royal order came up the well.",
   "story.ch2.before.follow":
@@ -25,7 +29,7 @@ export const storyC2 = {
   "story.ch2.opening.teaTime":
     "I ring the tea bell, and the tide comes in. A hundred years, never late.",
   "story.ch2.opening.cross":
-    "But this week it comes in when it's cross. It's quite often cross.",
+    "But this week it comes in when it's grumpy. And it's grumpy a lot.",
   "story.ch2.opening.decree": "BY ROYAL ORDER:\nHIGH TIDE. NOW.",
   "story.ch2.opening.sameSeal":
     "Same seal as yours. That's Tidelotl's. It sends these down every well.",
@@ -65,7 +69,7 @@ export const storyC2 = {
     "Those two aren't on the crew list. Clear them off for me, would you?",
   "story.ch2.roof.clear": "Roof's clear, Captain! …Boat's still on it.",
   "story.ch2.roof.ringTheBell":
-    "Leave it there. The tide will fetch it down when it's in a better mood.",
+    "Leave it there. The tide will bring it down when it's in a better mood.",
   // After T3 (panel 6).
   "story.ch2.slide.madeASlide": "Oops. I made a slide.",
   "story.ch2.slide.again": "AGAIN!",

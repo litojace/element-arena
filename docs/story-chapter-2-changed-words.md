@@ -1,20 +1,27 @@
 # Chapter 2: the words that changed
 
-For whoever translates chapter 2 next. The English was agreed on 22 Dec
+For whoever puts chapter 2's other languages in. The English was agreed on 22 Dec
 (`docs/story/read-through/chapter-2-english.md` on `claude/story-read-through`)
-and is in `apps/client/src/i18n/areas/story/c2-en.ts`. The other five
-languages still have the words they had before it, so until they follow, the
-language tests are red on this branch for the new keys below, and only for
-them. Delete this file when they have.
+and is in `apps/client/src/i18n/areas/story/c2-en.ts`. The other five languages
+still have the words they had before it. All six languages of the new words are
+drafted in `chapter-2-words.txt` on `claude/story-languages`; the owner still
+approves the Vietnamese voice first.
+
+Until they are in, three tests are red on this branch because of the new keys
+below: `i18n.test.ts` "have every English line", and in `story-comic.test.ts`
+"every line is in all six languages" and "Auto waits for the words to be read".
+Delete this file when they are green.
 
 No key was removed. A `/` below is a line break in the text (`\n`).
 
-## New: 37 keys, in English only
+## New: 39 keys, in English only
 
 | Key                                | English                                                                 |
 | ---------------------------------- | ----------------------------------------------------------------------- |
+| `story.ch2.before.hum`             | Seven Keepers hold the Hum, the song under everything.                  |
+| `story.ch2.before.count`           | It's gone wrong. One Keeper is back in tune. Six to go.                 |
 | `story.ch2.before.follow`          | You followed the salt water to find out who sent it.                    |
-| `story.ch2.opening.cross`          | But this week it comes in when it's cross. It's quite often cross.      |
+| `story.ch2.opening.cross`          | But this week it comes in when it's grumpy. And it's grumpy a lot.      |
 | `story.ch2.opening.keeper`         | Tidelotl is our Keeper. It looks after our note, RE.                    |
 | `story.ch2.opening.sulks`          | When it sulks, the whole sea sulks. This week it made itself king.      |
 | `story.ch2.opening.keepUpWithMe`   | You want to come? Then you'd have to keep up with me.                   |
@@ -25,7 +32,7 @@ No key was removed. A `/` below is a line break in the text (`\n`).
 | `story.ch2.wreck.riding`           | It's coming in again. And there are Echoes riding it.                   |
 | `story.ch2.roof.notCrew`           | Those two aren't on the crew list. Clear them off for me, would you?    |
 | `story.ch2.roof.clear`             | Roof's clear, Captain! …Boat's still on it.                             |
-| `story.ch2.roof.ringTheBell`       | Leave it there. The tide will fetch it down when it's in a better mood. |
+| `story.ch2.roof.ringTheBell`       | Leave it there. The tide will bring it down when it's in a better mood. |
 | `story.ch2.slide.iGoFirst`         | I made it, so I go first.                                               |
 | `story.ch2.slide.rules`            | No! Whoever wins the tussle goes first! That's the rules!               |
 | `story.ch2.slide.acceptable`       | …Acceptable.                                                            |

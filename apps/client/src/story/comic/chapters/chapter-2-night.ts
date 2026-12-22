@@ -375,7 +375,7 @@ export const NIGHT: ComicPage[] = [
             moods: [{ at: 6200, mood: "happy" }],
             holds: [{ at: 6000, pose: "wave" }],
             noShadow: true,
-            spot: { x: 15, bottom: 21, height: 35 },
+            spot: { x: 15, bottom: 25, height: 35 },
           },
           {
             // In to its chin, as small as a king can look.

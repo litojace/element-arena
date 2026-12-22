@@ -79,8 +79,6 @@ export function previously(
   comic: Comic,
   page: string,
   recap: Recap,
-  /** The page's own id, where a comic opens on two. */
-  id = "previously",
 ): ComicPage {
   const panel = comic.pages.find((p) => p.id === page)?.panels[
     recap.panel ?? 0
@@ -90,7 +88,7 @@ export function previously(
       `previously: ${comic.id} has no panel ${recap.panel ?? 0} on a page "${page}"`,
     );
   return {
-    id,
+    id: "previously",
     panels: [
       {
         ...memoryOf(panel, recap.written),

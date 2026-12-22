@@ -26,7 +26,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
     id: "fleet",
     panels: [
       {
-        backdrop: "shallows-low-tide",
+        backdrop: "shallows-stowaways",
         width: 1,
         ms: 4200,
         cues: [{ at: 700, cue: "creak" }],
