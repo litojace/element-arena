@@ -55,6 +55,21 @@ After the phase's places moved (Prismell clear of its window, a fan 0.52
 radians between lanes), 108 games a row: trail Normal 90%, human-like 96%;
 Encore human-like 77%. The same within the noise, so the health stays.
 
+### The hardest single hit in the Encore
+
+No single hit may take a full-health fighter down (the lead, 22 December).
+Every champion, three games each (54 a row), every hit of Prismell's on the
+player and the allies, counted whole even when less health was left:
+
+| Bot        | Hardest hit, share of full health | Full-health fighters down at once |
+| ---------- | --------------------------------- | --------------------------------- |
+| Easy       | 59% (Voltkit)                     | 0                                 |
+| Normal     | 58% (Mystowl)                     | 0                                 |
+| Human-like | 56% (Lumoth, Halcyra)             | 0                                 |
+
+It is always the halo (28) at the last step of rage, x2.84: 79.5 health.
+Rage stops there, so on the frailest champions (132 health) it is 60%.
+
 ## The other stages
 
 Wins (54 games), with chapter 1's beside them.
