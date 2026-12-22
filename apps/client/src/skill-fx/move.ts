@@ -10,6 +10,12 @@ export type HitFx = (
   color: number,
   shot: Shot,
 ) => void;
+/**
+ * A shot's hit: nothing more. The server tells of the blow twice, as the
+ * shot's `impact` where it struck and as the `hit` on whom, and the impact
+ * has drawn it.
+ */
+export const drawnByImpact: HitFx = () => undefined;
 /** A fighter while a move of its own lasts on it. */
 export interface Lasting {
   /** The fighter's id. */

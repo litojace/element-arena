@@ -3,7 +3,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { WATER, bead, waterRope } from "../../fx-bits/water";
 import { fxFor } from "../../fx-engine";
 import type { G } from "../../fx-kits";
-import type { MoveFx } from "../move";
+import { drawnByImpact, type MoveFx } from "../move";
 import { splash } from "./splat";
 
 /**
@@ -92,5 +92,5 @@ export const tideNeedle: MoveFx = {
   cast,
   impact: (scene, _a, x, y, color, shot) =>
     splash(scene, x, y, 14, color, shot),
-  hit: (scene, x, y, color, shot) => splash(scene, x, y, 14, color, shot),
+  hit: drawnByImpact,
 };

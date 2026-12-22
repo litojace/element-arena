@@ -6,10 +6,12 @@ import { BESPOKE } from "../../apps/client/src/fx-physics";
 import { effectKit, elementKit } from "../../apps/client/src/skill-effects";
 import {
   CHAMPION_FX,
+  drawLasting,
   moveHits,
   REDRAWN,
   skillFxKit,
 } from "../../apps/client/src/skill-fx";
+import { drawnByImpact } from "../../apps/client/src/skill-fx/move";
 import { SIGNED } from "../../apps/client/src/skill-fx-signatures";
 import { fakeScene } from "./ultimate-scene";
 
@@ -47,6 +49,37 @@ describe("moves redrawn one by one", () => {
       for (const [id, draw] of Object.entries(skillFxKit[moment]))
         expect(effectKit[moment][id], `${id} ${moment}`).toBe(draw);
     for (const id of Object.keys(moveHits)) expect(REDRAWN.has(id)).toBe(true);
+  });
+
+  it("draws a shot's blow once: the impact, not again on the hit", () => {
+    // The server sends both when a shot strikes someone (simulation.ts). A
+    // blast's hits are on others than the one it burst on.
+    const twice = Object.keys(CHARACTERS)
+      .flatMap((id) => movesOf(id as CharacterId))
+      .filter((a) => a.kind === "projectile" && !a.explosion)
+      .filter((a) => skillFxKit.impact[a.id])
+      .filter((a) => moveHits[a.id] !== drawnByImpact)
+      .map((a) => a.id);
+    expect(twice).toEqual([]);
+  });
+
+  it("draws what lasts on its caster, and says when it has no drawing", () => {
+    const { scene, outlines } = fakeScene();
+    const [needle, , , double] = movesOf("tidefin");
+    const on = {
+      id: "me",
+      x: 10,
+      y: 20,
+      other: { x: 90, y: 20 },
+      color: 0x4fd6e6,
+      at: fxFor(scene).follow("me"),
+    };
+    expect(drawLasting(scene, needle, on)).toBe(false);
+    expect(drawLasting(scene, undefined, on)).toBe(false);
+    expect(outlines).toEqual([]);
+    expect(drawLasting(scene, double, on)).toBe(true);
+    expect(drawLasting(scene, movesOf("tidefin")[1], on)).toBe(true);
+    expect(outlines.length).toBeGreaterThan(0);
   });
 });
 
