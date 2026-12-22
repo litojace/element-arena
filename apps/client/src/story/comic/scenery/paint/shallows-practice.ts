@@ -57,10 +57,10 @@ type Pixel = [number, number, number, number];
 
 /** What still stands of it, from X to X in units (shallows-paving.ts). */
 const STRETCHES = [
-  [-700, -118],
-  [-66, -14],
-  [38, 84],
-  [136, 700],
+  [-700, -128],
+  [-80, -36],
+  [8, 46],
+  [90, 700],
 ] as const;
 /** The water between them. */
 const GAPS = STRETCHES.slice(1).map(

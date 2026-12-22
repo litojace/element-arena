@@ -67,7 +67,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "right",
             mood: "happy",
-            legs: [{ at: 100, ms: 2400, to: { x: 34, up: 6 }, gait: "run" }],
+            legs: [{ at: 100, ms: 2900, to: { x: 52, up: 6 }, gait: "run" }],
             has: ORDER_ON_CHEST,
             spot: { x: 68, bottom: 19, height: 26 },
           },

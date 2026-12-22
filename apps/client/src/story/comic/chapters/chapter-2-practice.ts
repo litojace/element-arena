@@ -5,10 +5,10 @@
 import type { ComicActor } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
-/** How far everybody slides, over all three gaps, and when. */
-const SLIDE = { x: -78, at: 2700, ms: 1900 } as const;
-const sliding = (after: number) => ({
-  begins: { x: SLIDE.x },
+/** Everybody slides over all three gaps, one behind the other. */
+const SLIDE = { at: 2700, ms: 1900 } as const;
+const sliding = (from: number, after: number) => ({
+  begins: { x: from },
   legs: [{ at: SLIDE.at + after, ms: SLIDE.ms, to: { x: 0 } }],
 });
 
@@ -69,8 +69,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           { at: SLIDE.at, cue: "slide" },
         ],
         camera: {
-          from: { x: 15, y: 0, zoom: 1.03 },
-          to: { x: -15, y: 0, zoom: 1.03 },
+          from: { x: 5, y: 0, zoom: 1.06 },
+          to: { x: -5, y: 0, zoom: 1.06 },
           ms: 5000,
         },
         actors: [
@@ -81,8 +81,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             mood: "focus",
             moods: [{ at: 2300, mood: "happy" }],
             beats: [{ at: 1000, pose: "skill1" }],
-            ...sliding(0),
-            spot: { x: 101, bottom: 12, height: 34 },
+            ...sliding(-71, 0),
+            spot: { x: 93.5, bottom: 12, height: 34 },
           },
           {
             // Round once, on the way.
@@ -96,8 +96,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
               { at: SLIDE.at + 1200, facing: "up" },
               { at: SLIDE.at + 1450, facing: "right" },
             ],
-            ...sliding(200),
-            spot: { x: 88, bottom: 11, height: 31 },
+            ...sliding(-70, 200),
+            spot: { x: 82, bottom: 11, height: 31 },
           },
           {
             // It meant to do that.
@@ -107,15 +107,15 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             mood: "normal",
             moods: [{ at: SLIDE.at + 400, mood: "happy" }],
             has: ORDER_ON_CHEST,
-            ...sliding(400),
-            spot: { x: 76, bottom: 11, height: 33 },
+            ...sliding(-68, 400),
+            spot: { x: 71, bottom: 11, height: 33 },
           },
         ],
         sounds: [
           {
             text: "krik",
-            x: 44,
-            bottom: 34,
+            x: 34,
+            bottom: 32,
             tilt: -6,
             size: "soft",
             at: 1500,
@@ -191,9 +191,9 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           {
             who: "tidelotl",
             line: "story.ch2.practice.halt",
-            left: 10,
-            right: 10,
-            top: 4,
+            left: 3,
+            right: 62,
+            top: 12,
             at: 500,
           },
         ],
@@ -221,7 +221,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             mood: "normal",
             moods: [{ at: 2600, mood: "happy" }],
             noShadow: true,
-            spot: { x: 24, bottom: -11, height: 70 },
+            spot: { x: 24, bottom: 7, height: 62 },
           },
           {
             who: "you",
@@ -230,7 +230,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             tag: false,
             moods: [{ at: 1400, mood: "happy" }],
             noShadow: true,
-            spot: { x: 50, bottom: -8, height: 66 },
+            spot: { x: 50, bottom: 9, height: 57 },
           },
           {
             who: "glacelle",
@@ -239,7 +239,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             mood: "focus",
             beats: [{ at: 3300, pose: "blink" }],
             noShadow: true,
-            spot: { x: 76, bottom: -12, height: 72 },
+            spot: { x: 76, bottom: 6, height: 62 },
           },
         ],
         bubbles: [
