@@ -29,9 +29,12 @@ import { SQ, onRing, type Pt } from "./solids";
  */
 const RADIUS = 25,
   HIGH = 430;
-/** After it lands (seconds): the fire is out, the husks are ash. */
+/**
+ * After it lands (seconds): the fire is out and the husks are dark, so floor
+ * that is over never looks as if it still burns; and all of it is gone.
+ */
 const FLAMES = 0.5,
-  ASHES = 1.7;
+  ASHES = 1.5;
 
 const creepOf = (a: Ability) => a.creep ?? { start: 160, step: 150, gap: 0.2 };
 
@@ -224,8 +227,8 @@ function land(scene: Phaser.Scene, z: Zone) {
         },
     seconds = fx.reduced ? 0.45 : ASHES;
   fx.shake(150, 0.005);
-  fx.decal({ kind: "scorch", x, y, r: r * 0.62, color, life: 4 });
-  fx.decal({ kind: "molten", x, y, r: r * 0.4, color, life: 2.6 });
+  fx.decal({ kind: "scorch", x, y, r: r * 0.62, color, life: ASHES });
+  fx.decal({ kind: "molten", x, y, r: r * 0.4, color, life: FLAMES });
   fx.burst({
     x,
     y,
@@ -308,7 +311,7 @@ function husks(
   gone: number,
 ) {
   const open = fx.reduced ? 1 : smoothstep(0, 0.17, t),
-    ash = smoothstep(0.55, 1.25, t),
+    ash = smoothstep(0.2, FLAMES, t),
     crumble = 1 - 0.55 * smoothstep(1.1, ASHES, t);
   const quarters = Array.from({ length: 4 }, (_, i) => {
     const angle = Math.PI / 4 + (i * TAU) / 4 + 0.35 * (hash(seed + i) - 0.5);
@@ -339,13 +342,13 @@ function husks(
       ash,
       gone,
     );
-    if (fx.lavish && t > 0.2 && t < 1.05)
+    if (fx.lavish && t > 0.2 && t < FLAMES)
       flameTongue(
         fx.stand(q.y),
         q.x + Math.cos(q.angle) * 24,
         q.y + Math.sin(q.angle) * 20,
         5,
-        16 * Math.sin((Math.PI * (t - 0.2)) / 0.85),
+        16 * Math.sin((Math.PI * (t - 0.2)) / (FLAMES - 0.2)),
         t * 18 + q.i * 2,
       );
   }

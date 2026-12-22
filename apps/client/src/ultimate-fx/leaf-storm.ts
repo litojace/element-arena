@@ -289,10 +289,14 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   });
 };
 
-/** Seconds: out to the edge, still green, and gone. */
+/**
+ * Seconds: out to the edge, still green, brown, and gone. They hit as they
+ * burst: leaves left lying must not look as if they still do.
+ */
 const FLY = 0.34,
-  GREEN = 0.75,
-  OVER = 1.6;
+  GREEN = 0.3,
+  BROWN = 0.55,
+  OVER = 1.5;
 const ROUND = 14;
 
 /** It bursts: the blades come apart, and their leaves mark the true edge. */
@@ -343,7 +347,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
         floor,
         R,
         { width: 4, color: LEAF.lit, ink: LEAF.ink },
-        1 - smoothstep(0.35, 0.8, t),
+        1 - smoothstep(0.2, 0.5, t),
       ),
     );
     if (!fx.reduced) gale(fx, x, floor, R, t, angles);
@@ -399,7 +403,7 @@ function flying(fx: Fx, x: number, y: number, l: Flown, f: number) {
 }
 /** Stuck in the floor by its tip: it trembles, dries, and crumbles. */
 function stuck(fx: Fx, l: Flown, since: number, t: number, gone: number) {
-  const age = smoothstep(GREEN, OVER - 0.25, t + 0.15 * hash(l.n)),
+  const age = smoothstep(GREEN, BROWN, t + 0.1 * hash(l.n)),
     crumble = smoothstep(OVER - 0.5 + 0.2 * hash(l.n + 1), OVER, t),
     shiver = 0.3 * Math.sin(since * 46) * Math.exp(-since * 7),
     lean = l.lean + shiver,
