@@ -108,13 +108,15 @@ function wake(
     gap = stage.low ? 58 : 26,
     back = wave.pos - (wave.dir * wave.width) / 2,
     // The rows stay where the wave left them.
-    row = 34;
-  for (let k = 0; k < 4; k++) {
+    row = 34,
+    // Low: two rows, and fewer corners to each fleck.
+    [rows, corners] = stage.low ? [2, 8] : [4, 16];
+  for (let k = 0; k < rows; k++) {
     const line = Math.floor((back * wave.dir) / row) - k,
       at = line * row * wave.dir,
       behind = (back - at) * wave.dir;
     if (behind < 0) continue;
-    const fade = 1 - behind / (row * 4.2);
+    const fade = 1 - behind / (row * (rows + 0.2));
     if (fade <= 0) continue;
     g.fillStyle(FOAM, 0.6 * fade);
     const wet = roundIslands([from, to], at, across, islands);
@@ -127,8 +129,8 @@ function wake(
         long = gap * (0.35 + 0.6 * h) * fade,
         thick = 2 + 3.5 * h * fade;
       if (!wet.some(([a, b]) => along > a && along < b)) continue;
-      if (across) g.fillEllipse(off, along, thick, long);
-      else g.fillEllipse(along, off, long, thick);
+      if (across) g.fillEllipse(off, along, thick, long, corners);
+      else g.fillEllipse(along, off, long, thick, corners);
     }
   }
 }

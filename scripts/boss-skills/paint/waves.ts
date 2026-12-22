@@ -89,7 +89,7 @@ float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);
   vec3 c=vec3((g+(r.x-.5)*.7)/n*SPAN,b.x-6.-26.*fly*r.y,h+1.+20.*r.x*sin(fly*3.14159)+3.*fly);
   float drop=length(p-c)-(.6+1.9*r.y*r.y)*(1.-.6*fly);
   if(drop<d){d=drop;gId=3.;}}
- return max(d*.9,-z);}
+ return max(d*.8,-z);}
 vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);vec3 b=barrel(h);
  // Above the ground it hits it thins toward the top: only the band is danger.
@@ -103,13 +103,13 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  if(inside||u>b.x+4.&&z<14.){
   // The hollow: darkest under the lip, paler where it draws water up its foot.
   // \`up\`: how far from the foot to the lip, as the camera sees it.
-  float lip=b.x+b.z*.9-.86*b.y,seen=u-.86*z;
-  float up=ALONG>0.?clamp((FRONT-6.-seen)/(FRONT-6.-lip),0.,1.):clamp(z/(b.y+b.z*.6),0.,1.);
+  float lip=b.x+b.z*.9-SEEN*b.y,seen=u-SEEN*z;
+  float up=clamp((FRONT-6.-seen)/(FRONT-6.-lip),0.,1.);
   col=mix(mix(DEEP,SEA,.35),ABYSS*.62,tones(smoothstep(.0,1.,up)));
   float pull=sin(s*23.+2.5*sin(s*5.)+up*1.6)+.8*sin(s*37.+4.*sin(s*3.)-up*2.);
   col=mix(col,SEA,.3*smoothstep(.9,1.5,pull)*(1.-up*.6));
   // Water falling from the lip: threads that break into drops on the way.
-  if(ALONG>0.)for(int i=0;i<2;i++){float n=i==0?15.:27.,g=floor(p.x/SPAN*n+.5),gi=mod(g,n);
+  for(int i=0;i<2;i++){float n=i==0?15.:27.,g=floor(p.x/SPAN*n+.5),gi=mod(g,n);
    vec3 r=h33(vec3(gi,float(i)+2.,8.));
    float fall=seen-lip,down=1.-up,end=mix(.35,1.05,r.y);
    if(down>end)continue;
@@ -128,6 +128,11 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
  f=max(f,max(foot(p.x,u)*(1.-smoothstep(9.,16.,z)),torn(p.x,u)));
  return vec4(mix(col,mix(SHALLOW,FOAM,.55+.45*froth(vec2(p.x+2.,u+2.))),f),thin);}`;
 
+/**
+ * Seen from its end a wave would be a ribbon: the high one leans back, so its
+ * crest, its lip and the hollow under it show within what hits.
+ */
+const SIDE_LEAN = 0.34;
 type Way = "near" | "far" | "side";
 /** How tall each stands (px): Low's phones draw the short one, not the high. */
 const TALL = { low: 24, high: 80, short: 58 };
@@ -143,9 +148,9 @@ const wave = (way: Way, height: keyof typeof TALL): Sculpture => {
     span = way === "side" ? WAVE_SPAN.side : WAVE_SPAN.along;
   return {
     name: `wave-${way}-${height}`,
-    width: way === "side" ? 84 : span,
+    width: way === "side" ? 128 : span,
     height: way === "side" ? span : 78 + over,
-    ax: way === "side" ? 42 : span / 2,
+    ax: way === "side" ? 64 : span / 2,
     ay: way === "side" ? span / 2 : 39 + over,
     ink: INK,
     inkWidth: 0.8,
@@ -153,13 +158,15 @@ const wave = (way: Way, height: keyof typeof TALL): Sculpture => {
     frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 3 })),
     form: `
 const float H0=${tall.toFixed(1)},SPAN=${span.toFixed(1)},FRONT=35.,ALONG=${way === "side" ? "0." : "1."};
+/** How far up the picture a px of height goes, across the wave. */
+const float SEEN=${way === "side" ? SIDE_LEAN : 0.86};
 /** Along the wave (x), the way it runs (y), up (z). */
 vec3 local(vec3 p){return ${
       way === "near"
         ? "p"
         : way === "far"
           ? "vec3(p.x,-p.y,p.z)"
-          : "vec3(p.y,p.x,p.z)"
+          : `vec3(p.y,p.x+${(high ? SIDE_LEAN : 0).toFixed(2)}*p.z,p.z)`
     };}
 ${FLOW}${FOOT}${high ? HIGH : LOW}`,
   };

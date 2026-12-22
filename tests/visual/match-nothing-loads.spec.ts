@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, RULES } from "../../packages/shared/src/index";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
@@ -54,6 +55,16 @@ const CLIMB_MS = 24_000;
  * effects"). None by default.
  */
 const LEGEND = process.env.MNL_LEGEND ?? null;
+/**
+ * MNL_BOSS_SKILLS=<boss id>:<design> (e.g. grumblecrag:broken-court): the raid
+ * is on that boss, its attacks drawn anew (boss-skills/switch.ts), and held to
+ * the same rule. Cragmuff with today's effects by default.
+ */
+const [RAID_BOSS = "grumblecrag", BOSS_DESIGN] =
+  process.env.MNL_BOSS_SKILLS?.split(":") ?? [];
+const BOSS_SKILLS = `/@fs${fileURLToPath(
+  new URL("../../apps/client/src/boss-skills/switch.ts", import.meta.url),
+)}`;
 // Two everyday pets and two Mythicals, whose aura and head sprites draw
 // every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
 const PETS = [
@@ -116,8 +127,14 @@ type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
  * fighter with a pet, and no Shop skin.
  */
 async function openMatch(page: Page, mode: Mode) {
+  if (BOSS_DESIGN)
+    await page.evaluate(
+      async ([file, boss, design]) =>
+        (await import(file)).useBossSkills(boss, design),
+      [BOSS_SKILLS, RAID_BOSS, BOSS_DESIGN],
+    );
   await page.evaluate(
-    async ({ mode, pets, legend, oldColors }) => {
+    async ({ mode, pets, legend, oldColors, boss }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -137,8 +154,8 @@ async function openMatch(page: Page, mode: Mode) {
         proto.snapshot = snapshot;
         if (!a) throw new Error("the harness's arena wasn't found");
       } else if (mode === "raid") {
-        w.__room("raid", { boss: "grumblecrag" });
-        a = m.createRaidArena("RAID42", "grumblecrag");
+        w.__room("raid", { boss });
+        a = m.createRaidArena("RAID42", boss);
       } else {
         w.__room("pvp", { mode, phase: "briefing" });
         a = new m.Arena("PVP123", mode);
@@ -168,7 +185,13 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, pets: PETS, legend: LEGEND, oldColors: OLD_COLORS },
+    {
+      mode,
+      pets: PETS,
+      legend: LEGEND,
+      oldColors: OLD_COLORS,
+      boss: RAID_BOSS,
+    },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);

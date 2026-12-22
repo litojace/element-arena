@@ -389,11 +389,14 @@ it("pictures are pooled, counted, and never drawn without their texture", () => 
     "Position",
     "Scale",
     "Rotation",
-    "Depth",
     "Alpha",
     "Tint",
   ])
     image[`set${set}`] = () => image;
+  const setDepth = vi.fn((depth: number) => {
+    image.depth = depth;
+  });
+  Object.assign(image, { depth: 0, setDepth });
   let loaded = false;
   const add = vi.fn(() => image);
   const pictures = new FxPictures({
@@ -423,6 +426,8 @@ it("pictures are pooled, counted, and never drawn without their texture", () => 
   }
   expect(add).toHaveBeenCalledTimes(1);
   expect(pictures.area).toBe(200);
+  // The scene is sorted again only for a picture that moved in depth.
+  expect(setDepth).toHaveBeenCalledTimes(1);
   pictures.begin();
   pictures.end();
   expect(image.setVisible).toHaveBeenLastCalledWith(false);

@@ -28,6 +28,8 @@ export interface PicturePlace {
 export class FxPictures {
   private readonly pool: Phaser.GameObjects.Image[] = [];
   private used = 0;
+  /** How many were shown last frame: the rest are hidden already. */
+  private shown = 0;
   /** What has been placed this frame, in world px². */
   area = 0;
 
@@ -57,15 +59,16 @@ export class FxPictures {
       .setPosition(p.x, p.y)
       .setScale(p.scaleX, p.scaleY)
       .setRotation(p.rotation ?? 0)
-      .setDepth(p.depth)
       .setAlpha(alpha)
       .setTint(p.tint ?? 0xffffff)
       .setVisible(true);
+    // Setting a depth sorts the whole scene again, even to the same one.
+    if (image.depth !== p.depth) image.setDepth(p.depth);
     this.area += Math.abs(image.displayWidth * image.displayHeight);
   }
   end() {
-    for (let i = this.used; i < this.pool.length; i++)
-      this.pool[i].setVisible(false);
+    for (let i = this.used; i < this.shown; i++) this.pool[i].setVisible(false);
+    this.shown = this.used;
   }
   destroy() {
     for (const image of this.pool) image.destroy();
