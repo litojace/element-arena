@@ -351,7 +351,7 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
         : { x: kept.fly.x * calm, y: kept.fly.y * calm },
       p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9);
     if (fx.reduced) {
-      wraithFigure(g, p, [p, p], 1, 1 - k);
+      carried(g, p, 1 - k);
       return;
     }
     slit(

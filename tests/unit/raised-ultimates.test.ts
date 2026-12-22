@@ -157,6 +157,21 @@ describe("the raised ultimates draw the true edge", () => {
     expect(Math.max(...tops) - Math.min(...tops)).toBeGreaterThan(40);
   });
 
+  it("duskveil: with less motion it fades holding its scythe, hands and all", () => {
+    const { scene, graphics, lines } = fakeScene(),
+      z = zoneOf(ultimate("duskveil"), 50, 3),
+      hood = z.y - 134;
+    Object.assign(fxFor(scene), { reduced: true });
+    drawZone(graphics(), z, 0.5, 1500, true);
+    // Each finger is a short line: none of them is up on its hood.
+    const fingers = lines.filter(
+      ([x0, y0, x1, y1]) => Math.hypot(x1 - x0, y1 - y0) < 14,
+    );
+    expect(fingers.length).toBeGreaterThan(12);
+    for (const [, y0, , y1] of fingers)
+      expect(Math.min(y0, y1)).toBeGreaterThan(hood + 12);
+  });
+
   it("shadopus: an arm keeps down before a fighter behind it", () => {
     const caster = { x: 500, y: 400 },
       root = { x: 655, y: 430 },
