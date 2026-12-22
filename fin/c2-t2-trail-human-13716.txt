@@ -1,0 +1,1 @@
+c2-t2 (teams) as human · wins 36/36 (100%) · win time 55 s · stars 100% / 86% / 58% · foes after an ally 7% of the time (ally:player 0.07), damage ally:player 0.35
