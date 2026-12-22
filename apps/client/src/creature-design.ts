@@ -29,6 +29,8 @@ import { goldmendHead } from "./skins/goldmend-heads";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
 import { HEAD, SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
+import { redesignOf } from "./champion-redesign/registry";
+import { redesignedLayers } from "./champion-redesign/draw";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
  * articulated rig (see animation/assets.ts for each part's crop bounds and pivot).
@@ -244,7 +246,10 @@ export interface SkinLook {
 /** The palette a champion wears (its own, or a skin's over it). */
 export function paletteFor(id: CharacterId, look?: SkinLook | null): Palette {
   const art = look ? SKIN_ART[look.skin] : undefined;
-  return { ...creaturePalette[id], ...(art?.palette ?? {}) };
+  return {
+    ...(redesignOf(id)?.palette ?? creaturePalette[id]),
+    ...(art?.palette ?? {}),
+  };
 }
 /** Only a skin made for this champion applies. */
 export function lookFor(id: CharacterId, look?: SkinLook | null) {
@@ -1247,6 +1252,18 @@ export function creatureLayers(
     });
     Object.assign(layers, painted.layers);
     defs += painted.defs;
+  }
+  // Demo: a redesigned body in place of the champion's own (none by default).
+  const redesigned = redesignedLayers(id, dir, {
+    palette: p,
+    prefix,
+    mood,
+    eye,
+    solid: !!art?.solid,
+  });
+  if (redesigned) {
+    Object.assign(layers, redesigned.layers);
+    defs += redesigned.defs;
   }
   for (const part of creatureParts)
     if (layers[part]) {
