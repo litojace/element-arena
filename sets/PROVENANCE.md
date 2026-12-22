@@ -25,3 +25,11 @@ Spire shot shows them, so the accepted iPhone 6 would no longer match the game.
   accepted shots. iPhone 1, 4 and 5 were not retaken with it.
 - The duel uses burst frame 6 in both sets.
 - Raw captures: `raw/sets/`.
+
+## iPad 1 laid out again
+
+The road's end showed under "7 giant bosses" in both sets. Both pictures were
+laid out again from the same captures with `claude/app-store-road` 48043a9b6:
+the road starts further up behind the sign. The other 38 files are unchanged.
+The road's other hidden ends (iPhone 1 behind "Danger zone", iPhone 7 behind
+the bubble and behind the heart) were checked in the pictures and do not show.
