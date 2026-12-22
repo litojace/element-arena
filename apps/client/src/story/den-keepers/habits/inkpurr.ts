@@ -52,10 +52,10 @@ export const inkpurr: KeeperHabit = {
   },
 };
 
-const shiver = move(STAIN, 900, [
-  [0.2, { sx: 1.1, sy: 0.93 }],
-  [0.45, { sx: 0.94, sy: 1.08 }],
-  [0.7, { sx: 1.06, sy: 0.96 }],
+const shiver = move([...STAIN, ...EYES], 1100, [
+  [0.2, { sx: 1.2, sy: 0.86 }],
+  [0.45, { sx: 0.88, sy: 1.16 }],
+  [0.7, { sx: 1.1, sy: 0.93 }],
 ]);
 export const inkOnWall: KeeperMoments = {
   blinks: ["wall-blink"],
@@ -81,7 +81,7 @@ export const inkOnWall: KeeperMoments = {
     swells: {
       moves: [
         move([...STAIN, ...EYES], 1800, [
-          [0.4, { sx: 1.14, sy: 1.12 }],
+          [0.4, { sx: 1.2, sy: 1.18 }],
           [0.7, { sx: 0.95, sy: 0.96 }],
         ]),
       ],

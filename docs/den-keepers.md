@@ -199,9 +199,9 @@ chosen when it is drawn, as do the five dens still to come.
 
 ## What each one does
 
-`habits/` holds a file for each body, `acts.ts` plays them. At rest each
-breathes, floats or bobs all the time, by loops in CSS at its own pace, and
-blinks. Tapped, it makes a face, moves, and says its line (`keepers.say.*`,
+`habits/` holds a file for each body, `acts.ts` plays them. The sleeper
+breathes, the bather bobs and those in the air float all the time, by loops
+in CSS at their own pace; all of them blink. Tapped, it makes a face, moves, and says its line (`keepers.say.*`,
 six languages).
 
 The line is one solid bubble (`speech.ts`), over the party, beside, over or
@@ -294,16 +294,19 @@ when three are in (`story/den-keepers/prize.ts`).
 
 ## What they cost the Lobby
 
-22 Dec, a cloud container with software graphics, 667×375 at 2x, the page's
-main thread slowed 4 times; one page, each state eight times in turn, medians
-(frames a second, ms of main-thread work a frame):
+Eight standing still cost nothing that can be measured: they are pictures.
+**What costs is how many animations run at once**, whatever they move: the
+browser restyles each animated element every frame, and sorts the Lobby's
+layers anew whenever one starts or ends. So:
 
-| Den       | None       | Three      | Seven      |
-| --------- | ---------- | ---------- | ---------- |
-| Clubhouse | 49.4, 20.4 | 46.6, 21.6 | 48.4, 20.7 |
+- a face lies on the part it belongs to and goes with it (`over` in
+  `habits/kit.ts`), and what moves as one is one group with a name (a neck,
+  a cat): one animation, not three;
+- all the moves of an act start and end together (`acts.ts`);
+- a loop is for what is seen at phone size, and waits while its body does
+  something else or flies;
+- with three on the move or in the middle of something, the next whim waits
+  a moment (`BUSY_AT_ONCE` in `minds/world.ts`);
+- two at most travel at once.
 
-The gap between three and seven is noise: an earlier run the same day had
-51.4, 50.6 and 49.3 frames a second. Seven cost about one to two frames a
-second there, since two at most move at once however many are in. The other
-dens are measured when Keepers live in them.
-Not measured on a real phone.
+COSTNUMBERS

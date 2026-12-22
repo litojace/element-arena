@@ -46,7 +46,7 @@ test("live", async ({ browser }) => {
   if (process.env.CAST) {
     // Every frame drawn at 2x: the page's clock and its animations stepped together.
     const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });
-    const fps = 25, dt = 1000 / fps, log: string[] = [];
+    const dry = !!process.env.DRY, fps = dry ? 10 : 25, dt = 1000 / fps, log: string[] = [];
     const taps = env("TAPS", "").split(",").filter(Boolean).map((t) => t.split(":")).map(([s, id]) => ({ frame: Math.round(Number(s) * fps), id }));
     await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 60));
     const stepAll = (ms: number) => page.evaluate((ms) => (window as any).__step(ms), ms);
@@ -62,8 +62,8 @@ test("live", async ({ browser }) => {
         await page.touchscreen.tap(at.x, at.y); log.push(`${i} TAP ${tap.id} says ${await page.evaluate(() => document.querySelector(".dk-line")?.textContent)}`);
       }
       await stepAll(dt); await page.clock.runFor(dt);
-      await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 });
-      if (i % 5 === 0) { log.push(`${i} ${await where()}`); seen.push({ s: i / fps, did: await did(), bodies: await parts() }); }
+      if (!dry) await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 });
+      if (i % (dry ? 2 : 5) === 0) { log.push(`${i} ${await where()}`); seen.push({ s: i / fps, did: await did(), bodies: await parts() }); }
     }
     if (process.env.DUMP) {
       const cdp = await c.newCDPSession(page), layers: any[] = [];
