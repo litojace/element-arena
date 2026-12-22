@@ -192,8 +192,8 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
           {
             who: "barnacle",
             line: "story.ch2.roof.ringTheBell",
-            left: 3,
-            right: 47,
+            left: 14,
+            right: 46,
             top: 27,
             at: 3200,
           },

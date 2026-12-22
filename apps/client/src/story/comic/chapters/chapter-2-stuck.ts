@@ -139,7 +139,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             mood: "happy",
             legs: [
               { at: 2900, ms: 200, to: { x: -3 } },
-              { at: 3100, ms: 700, to: { x: 13 }, gait: "run" },
+              { at: 3100, ms: 700, to: { x: 7 }, gait: "run" },
             ],
             has: ORDER_ON_CHEST,
             spot: { x: 34, bottom: 13, height: 37 },
