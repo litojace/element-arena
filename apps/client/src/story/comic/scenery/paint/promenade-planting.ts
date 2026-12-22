@@ -41,7 +41,8 @@ function frond(
     y: number;
     turn: number;
     long: number;
-    col: RGB;
+    /** Its color from the crown (0) to its tip (1). */
+    col: (t: number) => RGB;
     seed: number;
   },
 ) {
@@ -90,7 +91,10 @@ function frond(
       c.closePath();
       c.fillStyle = css(
         haze(
-          tone(col, (under ? -0.26 : 0.08) + (hash01(i, seed + 2) - 0.5) * 0.2),
+          tone(
+            col(t),
+            (under ? -0.26 : 0.08) + (hash01(i, seed + 2) - 0.5) * 0.2,
+          ),
         ),
       );
       c.fill();
@@ -120,12 +124,17 @@ export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
     const turn = -0.42 + ((i * 0.618) % 1) * (Math.PI + 0.84);
     return { turn, long: h * (0.36 + r() * 0.12), seed: seed * 7 + i };
   });
+  // The light comes over the fronds little by little, and so has the tan:
+  // the hearts stay green, the tips that face it most have gone gold.
   const leafCol = (turn: number) => {
-    const toward = clamp01(0.5 + Math.cos(turn) * side * 0.75);
-    const green = mix(PROM.leafDeep, PROM.leaf, 0.45 + toward * 0.55);
-    return tan
-      ? mix(green, PROM.leafTan, clamp01(toward * 1.25 - 0.3) * 0.8)
-      : mix(green, PROM.leafLit, toward * 0.3);
+    const toward = 0.5 + Math.cos(turn) * side * 0.5;
+    const green = mix(PROM.leafDeep, PROM.leaf, 0.5 + toward * 0.5);
+    return (t: number) => {
+      const lit = mix(green, PROM.leafLit, toward * 0.36);
+      return tan
+        ? mix(lit, PROM.leafTan, toward ** 1.6 * clamp01(t * 1.15 - 0.1) * 0.62)
+        : lit;
+    };
   };
   const draw = (back: boolean) =>
     fronds.forEach((f, i) => {
@@ -135,7 +144,7 @@ export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
         x: cx,
         y: cy,
         ...f,
-        col: back ? tone(col, -0.3) : col,
+        col: back ? (t) => tone(col(t), -0.3) : col,
       });
     });
   draw(true);

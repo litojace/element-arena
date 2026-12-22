@@ -38,11 +38,14 @@ export const MIRROR_GARDEN_BACKDROPS = {
     },
     ground: "painted",
   },
-  /** The lily pond from above. */
+  /** The lily pond from above; whoever stands at its middle floats. */
   "mirror-garden-pond": {
     layers: {
       mid: [{ picture: "mirror-garden-pond" }],
-      near: [{ picture: "mirror-garden-lilies", box: GARDEN_BOXES.lilies }],
+      near: [
+        { picture: "mirror-garden-float", box: GARDEN_BOXES.float },
+        { picture: "mirror-garden-lilies", box: GARDEN_BOXES.lilies },
+      ],
     },
     ground: "painted",
   },

@@ -182,6 +182,46 @@ function lilies(c: Ctx) {
   });
 }
 
+/**
+ * The water round whoever floats in the middle: it lies over them from the
+ * waist down, clear enough to guess at, with slow rings going out from them.
+ */
+export function floatWater(c: Ctx) {
+  const box = GARDEN_BOXES.float;
+  const cx = box.w / 2,
+    line = 74;
+  const near = (x: number, y: number) =>
+    Math.hypot((x - cx) / (box.w * 0.46), (y - line) / (box.h - line - 6));
+  texture(c, 0, line - 26, box.w, box.h - line + 26, 1.5, (x, y) => {
+    // The surface meets the body in a curve, lowest in front.
+    const across = (x - cx) / 150,
+      meets = line + 24 * Math.sqrt(Math.max(0, 1 - across * across)) - 8;
+    const wx = x + box.x,
+      wy = y + box.y;
+    const under = clamp01((y - meets) / 3) * clamp01((1 - near(x, y)) * 9);
+    return [...waterAt(wx, wy, inPond(wx, wy)), 252 * under];
+  });
+  const ring = (rx: number, a: number, wide: number, from = 0, to = TAU) => {
+    for (const [dy, col] of [
+      [2.5, tone(PROM.waterDeep, -0.2)],
+      [0, PROM.waterLit],
+    ] as const) {
+      c.beginPath();
+      c.ellipse(cx, line - 4 + dy, rx, rx * 0.24, 0, from, to);
+      c.strokeStyle = css(col, a);
+      c.lineWidth = wide;
+      c.lineCap = "round";
+      c.stroke();
+    }
+  };
+  // In front of the body only at the waist; whole rings farther out.
+  ring(126, 0.95, 4, 0.06, Math.PI - 0.06);
+  ring(190, 0.7, 3.4, -0.5, Math.PI + 0.35);
+  ring(262, 0.46, 3, 0.2, Math.PI * 0.86);
+  ring(262, 0.4, 3, Math.PI * 1.1, Math.PI * 1.34);
+  ring(262, 0.4, 3, Math.PI * 1.7, Math.PI * 1.9);
+}
+
 /** Big lily pads across the foot of the shot, nearer than the pond. */
 export function nearLilies(c: Ctx) {
   const { w, h } = GARDEN_BOXES.lilies;

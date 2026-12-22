@@ -519,9 +519,10 @@ export function duskFar(c: Ctx) {
     c.fillStyle = css(col);
     c.fill();
   }
-  westArch(c, v.vx, y, 0.62, (col) =>
-    mix(mix(col, PROM.duskMid, 0.55), PROM.duskHigh, 0.45),
-  );
+  // The avenue's lamps are on it: rosy marble, as the columns are, paler
+  // than the sky round it, so it stands there solid.
+  const rosy = mix(PROM.duskMid, PROM.duskLow, 0.34);
+  westArch(c, v.vx, y, 0.62, (col) => mix(tone(col, -0.06), rosy, 0.46));
 }
 
 const scenes = new Map<DuskLamps | "out", NightScene<DuskLamps>>();

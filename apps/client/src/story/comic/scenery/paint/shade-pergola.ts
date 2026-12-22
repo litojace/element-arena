@@ -210,25 +210,37 @@ function blanket(c: Ctx, x: number, y: number, seed: number) {
   }
 }
 
-/** An old slatted bench in the middle, the dark thick under it. */
+/**
+ * An old slatted bench in the middle: the floor runs on under it, in a
+ * soft shade that is deepest at the back, where something could hide.
+ */
 function bench(c: Ctx) {
   const x = 1800,
     w = 560,
     seat = 676,
-    foot = 768;
-  // What light there is stops at the seat's edge.
-  const dark = c.createLinearGradient(0, seat, 0, foot + 14);
-  dark.addColorStop(0, "rgba(16,14,24,0.96)");
-  dark.addColorStop(0.75, "rgba(20,18,28,0.86)");
-  dark.addColorStop(1, "rgba(24,22,30,0)");
-  c.fillStyle = dark;
-  c.beginPath();
-  c.moveTo(x - w / 2 + 16, seat);
-  c.lineTo(x + w / 2 - 16, seat);
-  c.lineTo(x + w / 2 - 34, foot + 14);
-  c.lineTo(x - w / 2 + 34, foot + 14);
-  c.closePath();
+    foot = 768,
+    back = 716;
+  const shade = c.createLinearGradient(0, seat, 0, foot);
+  shade.addColorStop(0, "rgba(16,14,24,0.82)");
+  shade.addColorStop(0.42, "rgba(18,16,26,0.62)");
+  shade.addColorStop(1, "rgba(22,20,30,0.3)");
+  c.save();
+  c.filter = "blur(9px)";
+  c.fillStyle = shade;
+  trace(c, [
+    [x - w / 2 + 26, seat - 8],
+    [x + w / 2 - 26, seat - 8],
+    [x + w / 2 - 4, foot + 2],
+    [x - w / 2 + 4, foot + 2],
+  ]);
   c.fill();
+  c.restore();
+  // The back legs stand farther in, plain posts, a rail between them.
+  const iron = tone(PROM.bronzeDeep, -0.18);
+  for (const px of [x - w / 2 + 64, x, x + w / 2 - 64]) {
+    c.fillStyle = css(iron);
+    c.fillRect(px - 7, seat, 14, back - seat);
+  }
   const plank = (
     y: number,
     h: number,
@@ -264,31 +276,20 @@ function bench(c: Ctx) {
   plank(seat - 34, 15, 4, 0.2, 114);
   plank(seat - 18, 24, -10, 0.1, 115);
   for (const side of [-1, 1]) {
-    // Curled iron legs, one a little rusty.
-    const px = x + side * (w / 2 - 34);
+    // Curled iron legs, one a little rusty, one the other's mirror.
+    c.save();
+    c.translate(x + side * (w / 2 - 34), 0);
+    c.scale(-side, 1);
     c.beginPath();
-    c.moveTo(px - 11, seat + 6);
-    c.bezierCurveTo(
-      px - 4,
-      seat + 44,
-      px - side * 26,
-      foot - 22,
-      px + side * 26,
-      foot,
-    );
-    c.lineTo(px + side * 6, foot + 3);
-    c.bezierCurveTo(
-      px - side * 44,
-      foot - 16,
-      px + 14,
-      seat + 44,
-      px + 11,
-      seat + 6,
-    );
+    c.moveTo(-11, seat + 6);
+    c.bezierCurveTo(-4, seat + 44, 26, foot - 22, -26, foot);
+    c.lineTo(-6, foot + 3);
+    c.bezierCurveTo(44, foot - 16, 14, seat + 44, 11, seat + 6);
     c.closePath();
     c.fillStyle = css(side < 0 ? PROM.bronzeDeep : tone(PROM.bronzeDeep, 0.12));
     c.fill();
     inkAt(c, 1, 2);
+    c.restore();
   }
 }
 

@@ -329,6 +329,13 @@ export function westArch(
     spring = -250;
   const outer = span + pier,
     top = spring - span - 90;
+  // The town's wall runs on at either side, lower than the gate.
+  for (const side of [-1, 1]) {
+    const wall = { x: side * (outer + 150), y: 0, w: 320, h: 300 };
+    marbleBlock(c, k, haze, { ...wall, top: 0, seed: 74 + side });
+    c.fillStyle = css(haze(PROM.gold));
+    c.fillRect(wall.x - 166, -wall.h - 8, 332, 10);
+  }
   c.beginPath();
   c.moveTo(-outer, 0);
   c.lineTo(-outer, top);
@@ -345,6 +352,24 @@ export function westArch(
   c.fillStyle = g;
   c.fill();
   inkAt(c, k, 2.4);
+  // The arch is as deep as a room: the sunset lies along its inside.
+  const deep = 34;
+  c.beginPath();
+  c.moveTo(-span, 0);
+  c.lineTo(-span, spring);
+  c.arc(0, spring, span, Math.PI, 0);
+  c.lineTo(span, 0);
+  c.lineTo(span - deep, 0);
+  c.lineTo(span - deep, spring);
+  c.arc(0, spring, span - deep, 0, Math.PI, true);
+  c.lineTo(-span + deep, 0);
+  c.closePath();
+  const inside = c.createLinearGradient(0, spring - span, 0, 0);
+  inside.addColorStop(0, css(mix(haze(PROM.marble), PROM.duskLow, 0.45)));
+  inside.addColorStop(1, css(mix(haze(PROM.marble), PROM.duskSun, 0.72)));
+  c.fillStyle = inside;
+  c.fill();
+  inkAt(c, k, 1.8, 0.7);
   // Its wedge stones.
   for (let i = 0; i < 15; i++) {
     const a = Math.PI + (i / 15) * Math.PI,
@@ -377,6 +402,28 @@ export function westArch(
   });
   c.fillStyle = css(haze(PROM.gold));
   c.fillRect(-outer - 20, top - 48, outer * 2 + 40, 9);
-  sunburst(c, k, haze, 0, top - 48, 92);
+  // A low gable over it, as on every front of the town, its sun in it.
+  const eave = top - 48,
+    ridge = eave - 104;
+  trace(c, [
+    [-outer - 20, eave],
+    [outer + 20, eave],
+    [0, ridge],
+  ]);
+  c.fillStyle = css(haze(PROM.marbleMid));
+  c.fill();
+  inkAt(c, k, 2.4);
+  sunburst(c, k, haze, 0, eave - 6, 62);
+  for (const [px, py] of [
+    [-outer - 12, eave],
+    [outer + 12, eave],
+    [0, ridge],
+  ]) {
+    c.beginPath();
+    c.arc(px, py - 12, 12, 0, TAU);
+    c.fillStyle = css(haze(PROM.goldLit));
+    c.fill();
+    inkAt(c, k, 1.8);
+  }
   c.restore();
 }
