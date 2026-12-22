@@ -13,6 +13,7 @@ import {
   mix,
   shadowLayer,
   texture,
+  trace,
   type Ctx,
   type RGB,
 } from "./brush";
@@ -143,3 +144,19 @@ export function lampLight(
   bloom(c, x, y, r * 5, r * 4.4, HEIGHTS.lamp, 0.3 * light.lamps);
   bloom(c, x, y, r * 2.2, r * 2.2, HEIGHTS.lamp, 0.55 * light.lamps);
 }
+
+const boxOf = (pts: readonly (readonly [number, number])[]): Box => {
+  const xs = pts.map((p) => p[0]),
+    ys = pts.map((p) => p[1]);
+  const x = Math.min(...xs),
+    y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+};
+/** A flat-sided form through `pts` (a board, a face of a box). */
+export const solid = (
+  c: Ctx,
+  pts: readonly (readonly [number, number])[],
+  col: RGB,
+  light: HeightsLight,
+  look: FormLook,
+) => form(c, (p) => trace(p, pts), boxOf(pts), col, light, look);
