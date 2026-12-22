@@ -34,15 +34,21 @@ the road starts further up behind the sign. The other 38 files are unchanged.
 The road's other hidden ends (iPhone 1 behind "Danger zone", iPhone 7 behind
 the bubble and behind the heart) were checked in the pictures and do not show.
 
-## The set for 1.1: `app-store-screenshots-1.1.zip`
+## The set for 1.1: `sets/ios-1.1/`, `app-store-screenshots-1.1.zip`
 
-#1563 merged unchanged (f4e3d67a, in main 195e8855a), so 1.1 takes
-`grown-controls`. The zip holds its 20 files, byte for byte, as
-`iphone/01-raid.jpg` to `iphone/10-roulette.jpg` and `ipad/01-raid.jpg` to
-`ipad/10-roulette.jpg`: upload each folder in that order.
-sha256 214613db29d170ef81b10752e81b9b6a52e3353fdda607035b7bc69b3e114061
+`grown-controls` with 01 and 06 taken again on both devices from the 1.1
+build's branch, claude/ios-1-1-train f99548888 (#1597): Prismell's new Turn
+mirror and Look away buttons, the raid callout's new look and Lumiwick's new
+braziers. The other 16 are byte for byte `grown-controls`.
 
-Checked against main 195e8855a: ten screens taken again (iPhone 2, 3, 6, 8, 10;
-iPad 1, 3, 6, 8, 10) show the same game. They differ only in the moment caught
-(effects, idle motion, which player the raid boss breathes at, the capture
-mouse resting on another roster card, the connection dot's color).
+The zip holds the 20 files as `iphone/01-raid.jpg` to `iphone/10-roulette.jpg`
+and `ipad/01-raid.jpg` to `ipad/10-roulette.jpg`: upload each folder in that
+order. It replaces the zip of 56dc7ad40, whose 01 and 06 show the old look.
+sha256 121757d0f72bcba0a349eefe66a8d460b237f23ce29858a4346b14eea67aa076
+
+Checked: all 20 screens taken again from f99548888. The 16 kept show the same
+game; they differ in the moment caught (effects, idle motion, passersby, where
+the Plaza's camera stopped), and in 04 the three leaf counters under Moss sit a
+few pixels lower in the build. The seam test passes on both devices.
+iPhone 01 was taken with the page's Math.random seeded (12), so Lumiwick aims
+at Frost and faces the camera as in the approved picture.
