@@ -107,5 +107,6 @@ export const SHALLOWS_DOCK_SET = {
   },
   soft: {
     "shallows-flood-soft": { from: "shallows-flood", blur: 7 },
+    "shallows-dock-soft": { from: "shallows-dock", blur: 9 },
   },
 } satisfies ScenerySet;

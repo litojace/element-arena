@@ -96,7 +96,7 @@ export function crabPot(c: Ctx, x: number, y: number, s: number, seed: number) {
       c.moveTo(x0, y);
       c.lineTo(x0 + lean * h * 0.8, y - h * 1.1);
       c.strokeStyle = css(tone(SHALLOWS.rope, lean > 0 ? -0.1 : 0.12));
-      c.lineWidth = 2.2;
+      c.lineWidth = pen(2.2);
       c.stroke();
     }
   c.restore();

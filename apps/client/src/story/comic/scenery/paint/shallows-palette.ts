@@ -60,6 +60,15 @@ export const SHALLOWS = {
   duskLight: hex("#ffd2ae"),
   duskShade: hex("#b899bd"),
   lampLight: hex("#ffd27a"),
+  // Night: a high small moon on the left, everything else a deep blue.
+  nightZenith: hex("#0f1836"),
+  nightLow: hex("#2f4470"),
+  nightSea: hex("#0c1a30"),
+  nightShade: hex("#46578c"),
+  moon: hex("#eef4ff"),
+  hedge: hex("#101c2a"),
+  glass: hex("#6b4426"),
+  paper: hex("#ecd9b0"),
   // Wood: driftwood gray-brown planks, tarred hulls.
   wood: hex("#ad9272"),
   woodLit: hex("#d6c09a"),

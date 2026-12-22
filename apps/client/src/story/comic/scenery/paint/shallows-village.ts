@@ -480,6 +480,23 @@ export function lantern(c: Ctx, x: number, y: number, s: number) {
   ink(c, 1.8, 0.85);
 }
 
+/** Where a house's lamp and windows are, and how big: what an evening lights. */
+export function lightsOf(o: House) {
+  const w = o.x1 - o.x0,
+    wall = o.floor - o.eave;
+  return {
+    windows: (o.windows ?? []).map((u) => ({
+      x: o.x0 + w * u,
+      y: o.eave + wall * 0.45,
+      s: wall * 0.36,
+    })),
+    lamp:
+      o.lamp === undefined
+        ? undefined
+        : { x: o.x0 + w * o.lamp, y: o.eave + 16 + wall * 0.2, s: wall * 0.24 },
+  };
+}
+
 /** One house on its stilts, whole: legs, end wall, front, roof, fittings. */
 export function stiltHouse(c: Ctx, o: House) {
   const { x0, x1, floor, eave, ridge, sand, deep } = o;

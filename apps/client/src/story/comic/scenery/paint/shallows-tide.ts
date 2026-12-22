@@ -15,6 +15,7 @@ import {
   texture,
   tone,
   type Ctx,
+  type RGB,
 } from "./brush";
 import { ground, mirrored } from "./shallows-flats";
 import { SHALLOWS } from "./shallows-palette";
@@ -162,5 +163,31 @@ export function spray(c: Ctx) {
       y = h - Math.cos(a) * out * h * 0.96;
     if (y < 14 || sprayAt(x, y) > -0.08) continue;
     drop(c, x, y, 2.5 + r() ** 2 * 8, Math.atan2(y - h * 1.3, x - w / 2));
+  }
+}
+
+/**
+ * The water lapping at the foot of something `w` wide standing at (x, y):
+ * short bright strokes, none the same length, drifting off its sides.
+ */
+export function lapping(c: Ctx, x: number, y: number, w: number, col: RGB) {
+  const r = rng(Math.round(x + y * 3));
+  const n = 5 + Math.round(w / 46);
+  for (let i = 0; i < n; i++) {
+    const at = (i + r()) / n - 0.5;
+    const len = w * (0.05 + r() * 0.09) + 8;
+    const down = Math.min(9, w * 0.05) * (1 - (at * 2) ** 2) + r() * 8;
+    c.beginPath();
+    c.ellipse(
+      x + at * w * 1.24,
+      y + down,
+      len,
+      1.6 + r() * 1.8,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    c.fillStyle = css(col, 0.3 + r() * 0.5);
+    c.fill();
   }
 }

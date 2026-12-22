@@ -15,7 +15,9 @@ import {
   tone,
   type Ctx,
 } from "./brush";
+import { onLayer } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
+import { flood } from "./shallows-tide";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -101,3 +103,17 @@ export function sunRoad(c: Ctx, to: number, strength = 1) {
     ];
   });
 }
+
+/** The flooded Flats at this hour: more of the sky in them than the sea. */
+export const duskFlood = (c: Ctx) =>
+  onLayer(c, (s) => {
+    flood(s);
+    s.globalCompositeOperation = "source-atop";
+    const g = s.createLinearGradient(0, HY, 0, H);
+    g.addColorStop(0, css(mix(SHALLOWS.duskLow, SHALLOWS.duskMid, 0.5), 0.8));
+    g.addColorStop(0.5, css(SHALLOWS.duskHigh, 0.62));
+    g.addColorStop(1, css(SHALLOWS.duskZenith, 0.5));
+    s.fillStyle = g;
+    s.fillRect(0, HY, W, H - HY);
+    s.globalCompositeOperation = "source-over";
+  });

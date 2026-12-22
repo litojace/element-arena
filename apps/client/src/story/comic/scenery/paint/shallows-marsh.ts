@@ -38,7 +38,7 @@ const evening = (c: Ctx) =>
 const AGAINST_LIGHT = mix(SHALLOWS.duskShade, SHALLOWS.duskCloudShade, 0.6);
 
 /** The evening sky, as the pools hold it. */
-export const EVENING_SKY = {
+const EVENING_SKY = {
   low: SHALLOWS.duskSun,
   mid: mix(SHALLOWS.duskLow, SHALLOWS.duskSun, 0.45),
   high: mix(SHALLOWS.duskHigh, SHALLOWS.duskSun, 0.5),
@@ -174,5 +174,8 @@ export const SHALLOWS_MARSH_SET = {
     "shallows-marsh": { w: W, h: H, scale: DEN_SCALE, paint: marsh },
     "shallows-reed": { ...NEAR_REED, scale: DEN_SCALE, paint: nearReed },
     "shallows-pot": { ...NEAR_POT, scale: DEN_SCALE, paint: nearPot },
+  },
+  soft: {
+    "shallows-dusk-soft": { from: "shallows-dusk", blur: 14 },
   },
 } satisfies ScenerySet;

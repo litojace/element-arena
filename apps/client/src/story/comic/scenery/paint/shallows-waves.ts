@@ -99,7 +99,7 @@ function farKing(c: Ctx, x: number, y: number, s: number) {
     c.beginPath();
     c.moveTo(x + side * s * 0.3, y - s * 0.42);
     c.lineTo(x + side * s * 0.66, y - s * 0.6);
-    c.lineWidth = s * 0.3;
+    c.lineWidth = pen(s * 0.4);
     c.stroke();
   }
   c.beginPath();
