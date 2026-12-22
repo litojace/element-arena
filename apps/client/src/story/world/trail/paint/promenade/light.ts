@@ -55,7 +55,8 @@ export function doorLight(
     foot = y + 104;
   const fan = (near: number, far: number, alpha: number, layers: number) => {
     for (let i = 1; i <= layers; i++) {
-      const wide = i / layers;
+      // Nearly as bright at its sides as down its middle, then gone.
+      const wide = 0.68 + (0.32 * i) / layers;
       const g = c.createLinearGradient(0, sill, 0, foot);
       g.addColorStop(0, css(PROM.goldLit, alpha));
       g.addColorStop(0.62, css(PROM.goldLit, alpha * 0.72));
@@ -77,8 +78,8 @@ export function doorLight(
   c.restore();
   c.save();
   c.globalCompositeOperation = "lighter";
-  fan(34 * k * 2, 262, 0.075, 7);
-  fan(26 * k, 120, 0.06, 7);
+  fan(60 * k, 236, 0.07, 6);
+  fan(26 * k, 120, 0.05, 6);
   const door = sill - 100 * k;
   blob(c, hall.x, door, 190 * k, 190 * k, PROM.goldLit, 0.5);
   blob(c, hall.x, door + 8 * k, 40 * k, 150 * k, PROM.white, 0.9);

@@ -77,7 +77,8 @@ export const PROMENADE_LAND: TrailLand = {
     });
     paving(c, frame, from);
     hedge(c, frame, from + 150, w);
-    kerb(c, frame, from, w);
+    // Past the picture's end, so its last stone is never cut to a corner.
+    kerb(c, frame, from, w + 60);
     road(c, bends, w, RUNWAY);
     if (lair)
       terrace(

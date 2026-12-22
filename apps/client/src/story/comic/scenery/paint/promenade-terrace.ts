@@ -49,42 +49,56 @@ export function peaks(
     col: RGB;
     /** What the air makes of a color, `height` (0 foot, 1 summit) up. */
     air?: (col: RGB, height: number, x: number) => RGB;
+    /** Where two peaks meet, how gently their flanks run together: 0 (as
+     *  the comic's own) cuts one off at the other. */
+    joins?: number;
   },
 ) {
   const air = o.air ?? nightAir;
-  const { base, range, seed, col } = o;
+  const { base, range, seed, col, joins = 0 } = o;
   const tall = Math.max(...range.map(([, high]) => high)) + 30;
   const crag = (x: number) =>
     (fbm(x / 34, 3.1, seed + 2, 4) - 0.5) * 34 +
     (fbm(x / 9, 5, seed, 2) - 0.5) * 9;
-  /** The highest flank over `x`: its ground, and which summit's it is. */
+  /** The highest flank over `x`: its ground, whose it is, and how far the
+   *  next one lies under it. */
   const flank = (x: number) => {
     let high = 0,
-      own = range[0];
+      own = range[0],
+      second = 0,
+      next = range[0];
     for (const peak of range) {
       const [px, ph, pw] = peak;
       const at = ph * Math.max(0, 1 - Math.abs(x - px) / pw) ** 1.12;
-      if (at > high) [high, own] = [at, peak];
+      if (at > high) [second, next, high, own] = [high, own, at, peak];
+      else if (at > second) [second, next] = [at, peak];
     }
-    return { top: base - high - crag(x) * clamp01(high / 60), own };
+    const top = base - high - crag(x) * clamp01(high / 60);
+    return { top, own, next, apart: high - second };
   };
-  texture(c, 0, base - tall, FRAME.w, tall + 260, 1.6, (x, y) => {
-    const { top, own } = flank(x),
-      deep = y - top;
-    if (deep < 0) return [0, 0, 0, 0];
+  /** The rock, snow and air at (x, y) on this summit's side. */
+  const rock = ([px, ph]: Summit, x: number, y: number): RGB => {
     // The arete runs down from the summit, wandering; west of it is lit.
-    const arete = own[0] + (fbm(y / 30, own[0], seed + 4, 3) - 0.5) * 80;
+    const arete = px + (fbm(y / 30, px, seed + 4, 3) - 0.5) * 80;
     const spur = fbm(x / 26 + y / 60, y / 80, seed + 5, 3) - 0.5;
     const lit = x < arete + spur * 60;
     let shown = tone(col, (lit ? 0.12 : -0.2) + spur * 0.3);
-    const height = (base - y) / own[1];
+    const height = (base - y) / ph;
     const gully = fbm(x / 13, y / 44, seed + 6, 3);
     const snow = clamp01((gully - 0.86 + height * 0.42) * 11);
     // It thins out lower down, each gully's at a height of its own.
     const line = 0.42 + (fbm(x / 17, 9, seed + 7, 2) - 0.5) * 0.36;
     const kept = snow * clamp01((height - line) * 5);
     shown = mix(shown, mix(PROM.white, col, lit ? 0.38 : 0.68), kept * 0.75);
-    shown = air(shown, height, x);
+    return air(shown, height, x);
+  };
+  texture(c, 0, base - tall, FRAME.w, tall + 260, 1.6, (x, y) => {
+    const { top, own, next, apart } = flank(x),
+      deep = y - top;
+    if (deep < 0) return [0, 0, 0, 0];
+    let shown = rock(own, x, y);
+    if (apart < joins)
+      shown = mix(shown, rock(next, x, y), (1 - apart / joins) / 2);
     return [...shown, 255 * clamp01(deep / 1.6)] as [
       number,
       number,

@@ -87,6 +87,12 @@ function rangeAir(col: RGB, height: number, x: number): RGB {
   return mix(mix(night, bright, day), PROM.duskLow, dawn);
 }
 
+/**
+ * The top of the midnight noon: still a deep blue, so its stars show and
+ * the map's own title, cream over it, reads at 3 to 1 or better.
+ */
+const NOON_HIGH = mix(PROM.glareSky, PROM.nightLow, 0.42);
+
 /** The night sky, then the Glare coming up over it from the east. */
 function turningSky(c: Ctx) {
   eveningSky(
@@ -99,7 +105,7 @@ function turningSky(c: Ctx) {
     ],
     { col: mix(PROM.nightLow, PROM.duskMid, 0.5), much: 0.3, seed: 23 },
   );
-  stars(c, { n: 330, to: HY * 0.9, seed: 25, a: 0.95 });
+  stars(c, { n: 330, to: HY * 0.9, seed: 29, a: 0.95 });
   const pw = c.canvas.width,
     ph = c.canvas.height,
     k = pw / FAR_W;
@@ -107,7 +113,7 @@ function turningSky(c: Ctx) {
   const d = data.data;
   for (let y = 0; y < ph; y++) {
     const low = clamp01(y / k / HY);
-    const noon = mix(tone(PROM.glareSky, -0.08), PROM.glareSkyLow, low ** 1.3);
+    const noon = mix(NOON_HIGH, PROM.glareSkyLow, low ** 1.25);
     for (let x = 0; x < pw; x++) {
       const i = (y * pw + x) * 4;
       // Low down it comes first; the stars stay, faint, to the end.
@@ -124,12 +130,15 @@ function turningSky(c: Ctx) {
   c.putImageData(data, 0, 0);
 }
 
-/** The clouds the Glare has washed out: none where it is night. */
+/**
+ * The clouds the Glare has washed out: none where it is night, each low in
+ * a gap between two mountains, under the map's title.
+ */
 const CLOUDS = [
-  [1720, 176, 50],
-  [2180, 116, 40],
-  [2640, 190, 46],
-  [3160, 142, 54],
+  [1690, 214, 34],
+  [2050, 206, 38],
+  [2440, 212, 34],
+  [2800, 200, 40],
 ] as const;
 
 export const PROMENADE_HOUR = {
@@ -151,6 +160,7 @@ export const PROMENADE_HOUR = {
       seed: 31,
       col: PROM.peak,
       air: rangeAir,
+      joins: 34,
     });
   },
   /** Light the finished ground by the hour, and by each lamp at night. */
