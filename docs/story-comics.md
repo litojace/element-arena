@@ -175,8 +175,8 @@ lantern hangs on a post).
   are whole arena entrances and finales. A mood on `idle` says it.
 - **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
   stays where it stood, so its place comes nearer with it.
-- **"You" with its name** needs room under its feet where the camera comes
-  to rest (`story-comic-cast.test.ts`).
+- **"You" with its name** stands at `bottom: 13` or higher, and needs room
+  under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 
 ## Filming a comic
 
