@@ -31,7 +31,24 @@ Play: area, damage, cast and hit times. The warning keeps its shape and size, in
 
 ## Checks
 
-@@NUMBERS@@
+On 58af34d15, in the cloud container:
+
+- Unit and integration: 8,498 passed, 1 skipped. Typecheck, lint and build pass.
+- `match-nothing-loads`, `battle-performance`, `match-flow-budget`: 15 passed.
+- `effect-budget`: passed, no limit raised. Alone, in screens of glow and smoke, and particles (limits 0.6, 1 and 450):
+
+| Ultimate | Glow | Smoke | Particles |
+| --- | --- | --- | --- |
+| Thunderstorm | 0.04 | 0.00 | 56 |
+| Sunfire Pillar | 0.11 | 0.04 | 83 |
+| Kraken Grasp | 0.02 | 0.00 | 32 |
+| Crystal Cage | 0.01 | 0.00 | 82 |
+| Riptide Wave | 0.01 | 0.02 | 83 |
+| Leaf Storm | 0.01 | 0.00 | 78 |
+| Wraith Hunt | 0.04 | 0.07 | 37 |
+| Chestnut Storm | 0.06 | 0.04 | 114 |
+
+Four fighters' ultimates at once (Pyranda, Cindrake, Mystowl, Sunbara): 0.15 glow, 0.13 smoke, 192 particles (limits 2.6, 2.9 and 700). It varies by run with what else is on screen; the highest of six runs was 0.33, 0.19 and 229.
 
 Tests: `raised-ultimates.test.ts` and `cut-at-floor.test.ts` hold the edges, the timing, the fades, Low and Reduce motion.
 
@@ -49,7 +66,7 @@ Measured against the approved skill sounds in films of a real match on the dark 
 
 ## Not checked
 
-No real phone: frame rate was measured in the test browser. The sound match was measured, not judged by ear.
+The full visual suite was not run here: CI runs it on the PR. No real phone: frame rate was measured in the test browser. The sound match was measured, not judged by ear.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
