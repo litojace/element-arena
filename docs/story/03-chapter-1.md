@@ -859,6 +859,24 @@ Coins, XP and shards don't change.
 XP rose in the second pass (the review's point 15: a story stage paid less
 XP a minute than a lost PvP match); coins are unchanged.
 
+## Drawn live, or painted in: what the 2.0 bodies change
+
+All 18 champions get new bodies in version 2.0. Checked in the comics' code
+on `claude/story-ch1-panels` on 22 Dec:
+
+- **Drawn live from the rig, so they follow by themselves:** every champion
+  and guest in every panel: you (in your skin), Wombolder, Terradon,
+  Pangrove, Acorn, Plod, Coach Cocoa and Cragmuff. Reduce motion's stills
+  and "Previously" use the same rigs.
+- **No picture file has a champion painted into it.**
+- **Painted from a boss's drawing:** `tidelotl-shape.webp` (the last page's
+  shape in deep water) is made from `drawTidelotlStill` by
+  `scenery/paint/tidelotl-shape.ts`. Paint it again if Tidelotl's own
+  drawing changes; the champions' new bodies don't touch it.
+- **To look at again by eye once the bodies change:** the sitting pose
+  (it moves each champion's own legs), who touches whom, and each bubble's
+  tail, which ends at the speaker's head.
+
 ## The story review "The Eighth Note" (21 Dec)
 
 Account 1's review (issue #320, comment 7899637749), taken as LEAD planned
