@@ -1219,6 +1219,12 @@ export function maxHealth(id: CharacterId, mode?: MatchMode, players?: number) {
     ? CHARACTERS[id].health
     : Math.round(CHARACTERS[id].health * f);
 }
+/** The full health of a fighter on the court: what every bar, heal and share of health reads. */
+export const fullHealthOf = (
+  p: Pick<Fighter, "character">,
+  mode?: MatchMode,
+  players?: number,
+) => maxHealth(p.character, mode, players);
 /** Seconds between basic attacks, including Kindle, in this mode. */
 export function basicInterval(
   character: Character,
