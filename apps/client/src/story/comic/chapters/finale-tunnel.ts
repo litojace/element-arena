@@ -6,7 +6,7 @@
  * sits at the end of the tunnel. The script stacks its two halves; on a
  * phone each would be too low to read, so each is a panel of its own.
  */
-import type { Comic, ComicActor } from "../comic-types";
+import type { Comic, ComicActor, ThingInHand } from "../comic-types";
 import { hunt } from "./finale-hunt";
 
 /**
@@ -22,18 +22,22 @@ const DOWN = { at: 520, ms: 950 };
 /** Cindrake has jumped in after them, once it has been read. */
 const LANDS = 4300;
 
-/**
- * The moss the years have put on them: over the back we see first, and on
- * the crown and the shoulders behind, clear of the face, once it turns.
- */
+/** The moss the years have put on them: on the head and the shell. */
+const grown = (which: string, x: number, up: number): ThingInHand => ({
+  picture: `old-moss-${which}`,
+  x,
+  up,
+  width: 59,
+  clings: true,
+});
 const MOSS = {
   terradon: {
-    back: { picture: "old-moss-crown", x: 0, up: 18, width: 46 },
-    side: { picture: "old-moss-crown", x: -6, up: 39, width: 34 },
+    back: grown("terradon-back", 6.8, 14),
+    side: grown("terradon-side", -3.1, 17.4),
   },
   mossloth: {
-    back: { picture: "old-moss-shoulder", x: 0, up: 14, width: 46 },
-    side: { picture: "old-moss-shoulder", x: -20, up: 0, width: 32 },
+    back: grown("mossloth-back", 6.8, 18),
+    side: grown("mossloth-side", -2.4, 17.9),
   },
 };
 
@@ -50,7 +54,7 @@ const old = (
   const seat = {
     who,
     pose: "sit",
-    echo: true,
+    echo: "old",
     noShadow: true,
     spot: { x, bottom: 15, height: 34 },
   } as const;
@@ -70,7 +74,7 @@ const onItsFeet = (
   pose: "sit",
   holds: [{ at, pose: "idle" }],
   facing: "left",
-  echo: true,
+  echo: "old",
   noShadow: true,
   has: MOSS[who].side,
   spot: { x, bottom: 9, height: 47 },
@@ -232,14 +236,15 @@ export const FINALE_TUNNEL: Comic = {
             {
               who: "cindrake",
               pose: "idle",
-              facing: "right",
-              spot: { x: 27, bottom: HOLE.bottom, height: 29 },
+              // On the hole's far side from the crowd: it ran ahead.
+              facing: "left",
+              spot: { x: 85, bottom: HOLE.bottom, height: 29 },
               // Cut off by the lip once it is over the hole.
               into: { bottom: HOLE.lip, at: LANDS - 260 },
               beats: [{ at: 2200, pose: "basic" }],
               legs: [
-                { at: LANDS - 910, ms: 350, to: { x: 12 }, gait: "run" },
-                { at: LANDS - 560, ms: 560, to: { x: 34, up: -28 }, leap: 40 },
+                { at: LANDS - 910, ms: 350, to: { x: -10 }, gait: "run" },
+                { at: LANDS - 560, ms: 560, to: { x: -24, up: -28 }, leap: 40 },
               ],
               leaves: { at: LANDS, ms: 1 },
             },
@@ -257,17 +262,17 @@ export const FINALE_TUNNEL: Comic = {
             {
               who: "pangrove",
               line: "quips.pangrove.seeMeDig",
-              left: 44,
-              right: 8,
-              top: 8,
+              left: 26,
+              right: 34,
+              top: 6,
               at: 800,
             },
             {
               who: "cindrake",
               line: "story.finale.meFirst",
-              left: 4,
-              right: 48,
-              top: 26,
+              left: 62,
+              right: 2,
+              top: 24,
               at: 2200,
             },
           ],

@@ -13,6 +13,9 @@ import type { ComicRig, RigMaker } from "./guest";
 const OVER_FIGURE = 4;
 const BEHIND_FIGURE = -0.5;
 
+/** Phaser.BlendModes.SOURCE_ATOP (Phaser itself is only a type here). */
+const SOURCE_ATOP = 20;
+
 const keyOf = (thing: ThingInHand) => `comic-thing-${thing.picture}`;
 
 function thingTexture(
@@ -36,6 +39,7 @@ export const withThing =
       .image(0, 0, key)
       .setOrigin(0.5, 0.5)
       .setDepth(depth + (thing.tucked ? BEHIND_FIGURE : OVER_FIGURE));
+    if (thing.clings) image.setBlendMode(SOURCE_ATOP);
     const full = {
       image: picture,
       width: picture.width,

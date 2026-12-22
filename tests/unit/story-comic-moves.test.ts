@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import {
   ECHO_ALPHA,
+  OLD_ECHO_ALPHA,
   actorFrame,
   alphaAt,
   facingAt,
@@ -115,6 +116,11 @@ describe("how a figure shows and looks", () => {
     expect(alphaAt(echo, 1400)).toBe(0);
     expect(alphaAt(echo, 1800)).toBeCloseTo(ECHO_ALPHA / 2);
     expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
+    // One so old that it is nearly solid again: more of it shows, never all.
+    const old = alphaAt({ ...echo, echo: "old" }, Infinity);
+    expect(old).toBe(OLD_ECHO_ALPHA);
+    expect(old).toBeGreaterThan(ECHO_ALPHA);
+    expect(old).toBeLessThan(1);
   });
 
   it("one that leaves is gone from its still", () => {

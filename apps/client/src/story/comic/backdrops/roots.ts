@@ -11,6 +11,8 @@
  *
  * And the tunnel that leads there (scenery/paint/roots-tunnel.ts), by the
  * light the hunt carries: `root-tunnel`, the two old Echoes on their moss.
+ * And its end (scenery/paint/roots-ridge.ts): `root-ridge`, the top of the
+ * Long Root from the dark below it, the hunt's lamps behind them.
  */
 import type { Backdrop } from "./backdrop";
 
@@ -39,5 +41,10 @@ export const ROOTS_BACKDROPS = {
     ground: "painted",
     // Cindrake's flame.
     lamp: { x: 50, bottom: 29, carried: true },
+  },
+  "root-ridge": {
+    layers: { mid: [{ picture: "roots-ridge", across: 42 }] },
+    ground: "painted",
+    light: "moon",
   },
 } satisfies Record<string, Backdrop>;

@@ -74,6 +74,9 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** Grown on it: drawn only where the figure is. For a figure drawn as one
+   *  (an Echo, one that comes or leaves), or it would cling to others too. */
+  clings?: boolean;
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
@@ -194,8 +197,11 @@ export interface ComicActor {
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };
-  /** An off-key Echo: see-through, as one figure. */
-  echo?: boolean;
+  /**
+   * An off-key Echo: see-through, as one figure. "old": one so old that it is
+   * nearly solid again, so whoever it was reads against what is behind it.
+   */
+  echo?: true | "old";
 }
 
 export interface ComicBubble {

@@ -173,15 +173,18 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 /** Which way an actor looks once its panel has played (what its still shows). */
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
-/** How see-through an Echo is. */
-export const ECHO_ALPHA = 0.58;
+/** How much of an Echo shows: any, and one that has sat there for ages. */
+export const ECHO_ALPHA = 0.58,
+  OLD_ECHO_ALPHA = 0.82;
+const echoAlpha = ({ echo }: ComicActor) =>
+  !echo ? 1 : echo === "old" ? OLD_ECHO_ALPHA : ECHO_ALPHA;
 
 /** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
 export function alphaAt(a: ComicActor, ms: number): number {
   const part = (s: { at: number; ms: number }) =>
     Math.min(1, Math.max(0, (ms - s.at) / s.ms));
   return (
-    (a.echo ? ECHO_ALPHA : 1) *
+    echoAlpha(a) *
     (a.comes ? part(a.comes) : 1) *
     (a.leaves ? 1 - part(a.leaves) : 1)
   );

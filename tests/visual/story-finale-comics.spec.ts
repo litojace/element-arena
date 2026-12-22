@@ -28,7 +28,7 @@ for (const comic of FINALE_COMICS)
           page,
           `${comic.id}-${label(size)}`,
           size,
-          { info },
+          { info, ends: comic },
         );
         expect(pages).toEqual(comic.pages.map((p) => p.id));
         expect(errors).toEqual([]);

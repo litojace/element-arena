@@ -10,6 +10,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { motionEnds } from "../../apps/client/src/story/comic/comic-timing";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
@@ -108,6 +109,13 @@ export async function showWholePage(page: Page) {
     .count();
   while ((await shownPanels(page).count()) < total) await next.click();
   await settle(page);
+}
+
+/** The page's last panel as it ends, not halfway: its motion is over. */
+async function waitForLastPanel(page: Page, comic: Comic) {
+  const id = await page.locator(".story-comic").getAttribute("data-page");
+  const last = comic.pages.find((p) => p.id === id)!.panels.at(-1)!;
+  await page.waitForTimeout(motionEnds(last) + 300);
 }
 
 /** What is wrong with the comic as shown, box by box. */
@@ -528,11 +536,21 @@ export async function checkEveryPage(
   page: Page,
   name: string,
   size: Size,
-  { info, reply }: { info?: TestInfo; reply?: string } = {},
+  {
+    info,
+    reply,
+    ends,
+  }: {
+    info?: TestInfo;
+    reply?: string;
+    /** This comic's pages are looked at once their last panel has played. */
+    ends?: Comic;
+  } = {},
 ) {
   const pages: string[] = [];
   for (;;) {
     await showWholePage(page);
+    if (ends) await waitForLastPanel(page, ends);
     const id = await page.locator(".story-comic").getAttribute("data-page");
     pages.push(id!);
     // Soft: one run tells what is wrong on every page.

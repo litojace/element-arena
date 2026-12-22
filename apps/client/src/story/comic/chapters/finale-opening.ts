@@ -95,10 +95,12 @@ export const FINALE_OPENING: Comic = {
               beats: [{ at: 2800, pose: "basic" }],
             },
             {
+              // Ahead of everybody, and back to Cindrake to answer.
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 25, bottom: 10, height: 27 },
+              spot: { x: 42, bottom: 10, height: 27 },
+              turns: [{ at: 3400, facing: "left" }],
               // It has been still for four whole seconds.
               beats: [
                 { at: 700, pose: "blink" },

@@ -5,7 +5,7 @@
  * moss two old Echoes have sat on for a very long time. Lit from where the
  * live light stands, as the hall is (roots.ts).
  */
-import { OLD_MOSS_SIZE, oldMoss } from "./old-moss";
+import { OLD_MOSS } from "./old-moss";
 import { OLD_SEATS } from "./roots-tunnel-seats";
 import { FRAME } from "../vale-frame";
 import { wallFoot } from "../roots-frame";
@@ -66,7 +66,7 @@ const WAY_ON: Dug = {
 /** The two trunks they sit between, thick as doors: across, foot, lean. */
 const TRUNKS = [
   { x: 0.562, foot: 640, lean: 40, thick: 178, seed: 811 },
-  { x: 0.782, foot: 652, lean: -46, thick: 206, seed: 812 },
+  { x: 0.806, foot: 652, lean: -46, thick: 206, seed: 812 },
 ] as const;
 function trunk(
   c: Ctx,
@@ -196,7 +196,7 @@ const STANDING: readonly Standing[] = [
   ...(
     [
       [0.592, 690, 92, 25],
-      [0.752, 700, 108, 26],
+      [0.766, 704, 100, 26],
       [0.44, 634, 52, 27],
     ] as const
   ).map(([x, y, s, seed]): Standing => ({
@@ -242,7 +242,6 @@ export const ROOTS_TUNNEL_SET = {
       paint: tunnel,
     },
     "roots-tunnel-shade": { w: W, h: H, scale: DEN_SCALE / 2, paint: shade },
-    "old-moss-shoulder": { ...OLD_MOSS_SIZE, paint: oldMoss("shoulder") },
-    "old-moss-crown": { ...OLD_MOSS_SIZE, paint: oldMoss("crown") },
+    ...OLD_MOSS,
   },
 } satisfies ScenerySet;
