@@ -36,17 +36,25 @@ the bubble and behind the heart) were checked in the pictures and do not show.
 
 ## The set for 1.1: `sets/ios-1.1/`, `app-store-screenshots-1.1.zip`
 
-`grown-controls` with 01 and 06 taken again on both devices from the 1.1
-build's branch, claude/ios-1-1-train f99548888 (#1597): Prismell's new Turn
-mirror and Look away buttons, the raid callout's new look and Lumiwick's new
-braziers. The other 16 are byte for byte `grown-controls`.
+`grown-controls` with seven pictures taken again from the 1.1 build's branch,
+claude/ios-1-1-train f99548888 (#1597):
+
+- 01 and 06, both devices: Prismell's new Turn mirror and Look away buttons,
+  the raid callout's new look, Lumiwick's new braziers.
+- iPhone 05 and 06, iPad 01, 02, 05 and 06: a green connection dot by the
+  gear. The approved set had it red in these six: it timed the capture
+  machine, not the game (`scripts/app-store/connection.ts`, on
+  claude/app-store-road, answers the ping at once). iPad 04's dot is
+  under the RED TEAM tag.
+
+The other 13 are byte for byte `grown-controls`.
 
 The zip holds the 20 files as `iphone/01-raid.jpg` to `iphone/10-roulette.jpg`
 and `ipad/01-raid.jpg` to `ipad/10-roulette.jpg`: upload each folder in that
-order. It replaces the zip of 56dc7ad40, whose 01 and 06 show the old look.
-sha256 121757d0f72bcba0a349eefe66a8d460b237f23ce29858a4346b14eea67aa076
+order. It replaces the zips of 56dc7ad40 (old 01 and 06) and 89186a3f3 (red
+dots). sha256 b44c34136a8646d52bc63df34b7a9a98b421ad717a72d628cc6e7d93bc5a9950
 
-Checked: all 20 screens taken again from f99548888. The 16 kept show the same
+Checked: all 20 screens taken again from f99548888. The 13 kept show the same
 game; they differ in the moment caught (effects, idle motion, passersby, where
 the Plaza's camera stopped), and in 04 the three leaf counters under Moss sit a
 few pixels lower in the build. The seam test passes on both devices.
