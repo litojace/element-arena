@@ -27,9 +27,9 @@ import { lagoonOf } from "./lagoon.js";
 import { nobodyLeaves } from "./nobody-leaves.js";
 
 /** What an ally says as it comes to pop you out. */
-const KEEP_MASHING: Partial<Record<Fighter["character"], StoryLine>> = {
-  tidefin: STORY_LINES.c2TidefinKeepMashing,
-  glacelle: STORY_LINES.c2GlacelleKeepMashing,
+const HOLD_STILL: Partial<Record<Fighter["character"], StoryLine>> = {
+  tidefin: STORY_LINES.c2TidefinHoldStill,
+  glacelle: STORY_LINES.c2GlacelleHoldStill,
 };
 /** A skill's place in its champion's kit. */
 const slotOf = (champion: "tidefin" | "glacelle", id: string) =>
@@ -108,7 +108,7 @@ function callOut(ctx: RaidStoryContext, bot: Fighter, seats: KeeperSeats) {
   const yours = ctx.arena.raid.prisons?.find(
     (q) => q.playerId === seats.playerId,
   );
-  const line = KEEP_MASHING[bot.character];
+  const line = HOLD_STILL[bot.character];
   if (!yours || !line || freeAllies(ctx, seats, yours)[0] !== bot) return;
   say(ctx, `out-${yours.startedAt}`, line);
 }

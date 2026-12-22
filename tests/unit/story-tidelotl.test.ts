@@ -145,11 +145,11 @@ describe("the allies beside you", () => {
     Object.assign(tidefin, { x: 1300, y: 700 });
     Object.assign(glacelle, { x: 560, y: 700 });
     arena["startAttack"]("prison", me);
-    until(() => arena.raid.message === STORY_LINES.c2GlacelleKeepMashing, 3);
+    until(() => arena.raid.message === STORY_LINES.c2GlacelleHoldStill, 3);
     arena.raid.message = "";
     until(() => !arena.raid.prisons?.length, 5);
     wait(0.2);
-    expect(arena.raid.message).not.toBe(STORY_LINES.c2GlacelleKeepMashing);
+    expect(arena.raid.message).not.toBe(STORY_LINES.c2GlacelleHoldStill);
   });
 
   it("share your island at High Tide, two on each", () => {

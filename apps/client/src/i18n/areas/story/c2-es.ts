@@ -73,9 +73,8 @@ const lines: Lines<typeof storyC2> = {
   "story.keeper.atPeace": "{title} · SANO Y SALVO",
   "story.encore.c2-t8": "Tidelotl pega un 50% más fuerte.",
   "story.keeper.kingsBubble": "La burbuja del rey: ¡tres golpes cada uno!",
-  "story.line.c2TidefinKeepMashing": "Tidefin: ¡Sigue machacando! ¡Ya voy!",
-  "story.line.c2GlacelleKeepMashing":
-    "Glacelle: Sigue machacando. Yo me encargo.",
+  "story.line.c2TidefinHoldStill": "Tidefin: ¡No te muevas!",
+  "story.line.c2GlacelleHoldStill": "Glacelle: ¡No te muevas!",
   "story.line.c2WhichOne": "Tidefin: Adivina cuál soy yo.",
   "story.line.c2Pretty": "Glacelle: Qué bonito. Y ahora, quietecito.",
   "story.line.c2TideOut": "La marea se fue. Entera.",

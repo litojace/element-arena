@@ -3,9 +3,9 @@
  * allies (apps/server/src/story/keepers/tidelotl.ts, nobody-leaves.ts).
  */
 export const C2_LINES = {
-  /** An ally comes to pop you out of a Bubble Prison; its line hides the raid's own hint to mash attack, so it says so too. */
-  c2TidefinKeepMashing: "Tidefin: Keep mashing! I'm coming!",
-  c2GlacelleKeepMashing: "Glacelle: Keep mashing. I'm on it.",
+  /** An ally comes to pop you out of a Bubble Prison. */
+  c2TidefinHoldStill: "Tidefin: Hold still!",
+  c2GlacelleHoldStill: "Glacelle: Hold still!",
   /** Tidefin's Tide Double takes the dive on an island. */
   c2WhichOne: "Tidefin: Guess which one is me.",
   /** Glacelle's Frost Bloom on a stranded Tidelotl. */
