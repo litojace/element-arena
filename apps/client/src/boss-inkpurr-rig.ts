@@ -21,7 +21,12 @@ import {
   type InkCue,
 } from "./boss-inkpurr";
 import { paintedInkAtlas } from "./boss-inkpurr-paint";
-import { paintAtlas as paintPieces } from "./boss-redesign/kit/atlas";
+import {
+  keepPage,
+  pageTexture,
+  queuePage,
+  type DesignPage,
+} from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
 
@@ -59,15 +64,9 @@ interface Rig {
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const INK_ATLAS = "inkpurr-atlas";
-/** A painted page: its pieces, and those in several cells. */
-interface Page extends Pick<
-  ReturnType<typeof paintInkAtlas>,
-  "canvas" | "frames"
-> {
-  splits?: Splits;
-}
-/** Each scene's pages, by their texture. */
-const pages = new WeakMap<Phaser.Scene, Map<string, Omit<Page, "canvas">>>();
+type InkFrames = ReturnType<typeof paintInkAtlas>["frames"];
+/** Each scene's pieces on today's atlas. */
+const frames = new WeakMap<Phaser.Scene, InkFrames>();
 
 /** Draw the atlas now (when the battle scene is created), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene) => {
@@ -75,30 +74,48 @@ export const prewarmAtlas = (scene: Phaser.Scene) => {
 };
 /** The design it is drawn in, if not today's (boss-redesign/). */
 const design = () => bossRedesignOf("gloomshade");
-const prepaintKey = () =>
-  ["gloomshade", design()?.name].filter(Boolean).join(":");
-/** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
-export const prepaintAtlas = () => keepPrepainted(prepaintKey(), inkAtlas);
-/** A redesign's page; else the last battle's if it's still in memory (a rematch), or a new one. */
-const inkAtlas = (): Page => {
+const designPage = (): DesignPage | undefined => {
   const drawn = design();
-  return drawn
-    ? paintPieces(drawn.pieces())
-    : (paintedInkAtlas() ?? paintInkAtlas());
+  return (
+    drawn && {
+      boss: "gloomshade",
+      key: `${INK_ATLAS}-${drawn.name}`,
+      pieces: drawn.pieces,
+      picture: drawn.picture,
+    }
+  );
 };
-function atlas(scene: Phaser.Scene) {
-  const key = [INK_ATLAS, design()?.name].filter(Boolean).join("-");
-  const known = pages.get(scene)?.get(key);
-  if (known && scene.textures.exists(key)) return { key, ...known };
+/** Ask the battle's loader for its page, if it ships as a picture. */
+export const queueAtlas = (scene: Phaser.Scene) => {
+  const page = designPage();
+  if (page) queuePage(scene, page);
+};
+/** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
+export const prepaintAtlas = () => {
+  const page = designPage();
+  if (page) keepPage(page);
+  else keepPrepainted("gloomshade", inkAtlas);
+};
+/** The last battle's atlas if it's still in memory (a rematch), or a new one. */
+const inkAtlas = () => paintedInkAtlas() ?? paintInkAtlas();
+function atlas(scene: Phaser.Scene): {
+  key: string;
+  frames: InkFrames;
+  splits?: Splits;
+} {
+  const page = designPage();
+  if (page) return { key: page.key, ...pageTexture(scene, page) };
+  const key = INK_ATLAS;
+  const known = frames.get(scene);
+  if (known && scene.textures.exists(key)) return { key, frames: known };
   if (scene.textures.exists(key)) scene.textures.remove(key);
-  const built = takePrepainted(prepaintKey(), inkAtlas);
+  const built = takePrepainted("gloomshade", inkAtlas);
   // A plain image source (canvas-texture.ts): no pixel read-back each frame.
   const texture = addCanvasTexture(scene.textures, key, built.canvas);
   for (const [name, f] of Object.entries(built.frames))
     texture?.add(name, 0, f.x, f.y, f.w, f.h);
-  const page = { frames: built.frames, splits: built.splits };
-  pages.set(scene, (pages.get(scene) ?? new Map()).set(key, page));
-  return { key, ...page };
+  frames.set(scene, built.frames);
+  return { key, frames: built.frames };
 }
 
 /**

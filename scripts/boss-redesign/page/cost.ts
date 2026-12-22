@@ -3,12 +3,13 @@
 import Phaser from "phaser";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
+import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { painters } from "../../../tests/visual/harness/boss-review";
 import { showDesign } from "./designs";
 import { atRest } from "./stand";
 
 export interface Cost {
-  /** Painting its page, once, behind the loading screen. */
+  /** Its first frame: its page painted, or its picture uploaded. */
   paintMs: number;
   pageMb: number;
   /** Images shown, the most in any facing, and the pixels they cover. */
@@ -30,8 +31,13 @@ function shownParts(o: any): Phaser.GameObjects.Image[] {
   if (o.list) return o.list.flatMap(shownParts);
   return o.type === "Image" && ATLAS.test(o.texture.key) ? [o] : [];
 }
-export async function measure(boss: RaidBossId, look: string): Promise<Cost> {
-  showDesign(look);
+/** `shipped`: with its page loaded as a picture, not painted. */
+export async function measure(
+  boss: RaidBossId,
+  look: string,
+  shipped = false,
+): Promise<Cost> {
+  showDesign(look, shipped);
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
   let ready!: () => void;
   const loaded = new Promise<void>((done) => (ready = done));
@@ -44,6 +50,7 @@ export async function measure(boss: RaidBossId, look: string): Promise<Cost> {
     scene: {
       preload(this: Phaser.Scene) {
         queueBossSpellArt(this);
+        queueBossPage(this, boss);
       },
       create(this: Phaser.Scene) {
         scene = this;

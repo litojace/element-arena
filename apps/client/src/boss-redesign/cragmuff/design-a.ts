@@ -1,4 +1,5 @@
 // Direction A: today's ram, on today's skeleton, brought up to its painting.
+import { shippedPage } from "../kit/shipped";
 import { DEG, vec } from "../kit/view";
 import { buildOf } from "./build";
 import type { CragmuffDesign } from "./design";
@@ -63,4 +64,5 @@ export const CRAGMUFF_A: CragmuffDesign = {
   name: "a",
   build: buildOf(MEASURES, vec(0, 128, 88), vec(0, 102, -98)),
   pieces: () => cragmuffPieces(MEASURES),
+  pictures: { raid: shippedPage("cragmuff-a-raid") },
 };

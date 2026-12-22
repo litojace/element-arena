@@ -9,6 +9,7 @@ import type { RaidVariant } from "../../../packages/shared/src/raid-ascendant";
 import type { Phase } from "./boss-vector-grumble";
 import {
   prewarmAtlas as grumblecrag,
+  queueAtlas as queueCragmuff,
   prepaintAtlas as prepaintCragmuff,
 } from "./boss-cragmuff-rig";
 import {
@@ -17,6 +18,7 @@ import {
 } from "./boss-tidelotl-rig";
 import {
   prewarmAtlas as inkpurr,
+  queueAtlas as queueInkpurr,
   prepaintAtlas as prepaintInkpurr,
 } from "./boss-inkpurr-rig";
 import { prewarmAtlas as snoozaku } from "./boss-snoozaku-rig";
@@ -75,6 +77,17 @@ export function prewarmBossAtlas(
     Math.max(1, Math.min(3, Math.round(phase))) as Phase,
     variant,
   );
+}
+
+/** Load this boss's page with the scene's own art, if it ships as a picture. */
+export function queueBossPage(
+  scene: Phaser.Scene,
+  boss: RaidBossId,
+  variant?: RaidVariant,
+) {
+  if (boss === "grumblecrag")
+    queueCragmuff(scene, variant === "ascendant" ? "ascendant" : "raid");
+  if (boss === "gloomshade") queueInkpurr(scene);
 }
 
 /**

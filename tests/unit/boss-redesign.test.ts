@@ -75,7 +75,7 @@ describe("the bosses' redesign", () => {
   it.each([CRAGMUFF_A, CRAGMUFF_B])(
     "paints every piece Cragmuff $name stands with, from every side",
     (design) => {
-      const painted = new Set(design.pieces().map((p) => p.name));
+      const painted = new Set(design.pieces("raid").map((p) => p.name));
       const pose = cragmuffPose({
         time: 0.6,
         breath: 0,

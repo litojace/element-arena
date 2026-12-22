@@ -1,5 +1,6 @@
 // Direction A: today's cat of ink, brought up to its painting. One poured
 // form, head into belly into tail, with currents turning in it.
+import { shippedPage } from "../kit/shipped";
 import { vec } from "../kit/view";
 import { buildOf } from "./build";
 import type { InkpurrDesign } from "./design";
@@ -50,4 +51,5 @@ export const INKPURR_A: InkpurrDesign = {
   name: "a",
   build: buildOf(MEASURES),
   pieces: () => inkpurrPieces(MEASURES),
+  picture: shippedPage("inkpurr-a"),
 };
