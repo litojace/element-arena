@@ -46,6 +46,12 @@ once that PR registers their art in `REWARD_ITEMS`.
    the card comes by itself with the price (`founderOffer`,
    `watchFounderPrice` in `iap/founder-purchase.ts`). An owner sees "Yours!"
    either way.
+   **App Store version 1.0** shows a dead "Price unavailable" button instead,
+   so the server never tells it the pack is on sale: an app that hides the
+   card without a price says so when it asks (`FOUNDER_STATUS_PATH`,
+   `GET /api/founder?unpriced=hidden`), 1.0 asks the bare path and gets
+   `enabled: false`. Its players see the pack once they update. The app and
+   the server must both have this: build 1.1 from a commit that contains it.
 2. **Buy** asks the server for the player's purchase token (a random UUID
    in `arena_iap_accounts`) and passes it to the store: Apple's
    `appAccountToken`, Google's `obfuscatedAccountId`. The store's receipt

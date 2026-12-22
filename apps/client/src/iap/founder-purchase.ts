@@ -12,6 +12,7 @@
  */
 import {
   FOUNDER_PACK,
+  FOUNDER_STATUS_PATH,
   founderGrantSchema,
   founderStatusSchema,
   type FounderStatus,
@@ -152,7 +153,7 @@ export function watchFounderPrice(): () => void {
 export async function loadFounder(deps: FounderDeps) {
   const plugin = await storePlugin();
   try {
-    setStatus(founderStatusSchema.parse(await deps.api("/api/founder")));
+    setStatus(founderStatusSchema.parse(await deps.api(FOUNDER_STATUS_PATH)));
   } catch {
     // Before the server has the pack, or offline: no card.
     setStatus(null);
