@@ -1300,9 +1300,9 @@ ko: 와, 반짝반짝
 = story.name.c5-t2 | name
 en: The Glare
 vi: Chói Lòa
-es: El deslumbre
-zh: 炫光
-ja: グレア
+es: El destello
+zh: 强光
+ja: まぶしい光
 ko: 섬광
 = story.name.c5-t3 | name
 en: The Mirror Garden

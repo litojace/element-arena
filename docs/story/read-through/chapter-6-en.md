@@ -7,17 +7,17 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | _(new)_ | Seven Keepers hold the Hum, the song under everything. |
-| caption | _(new)_ | Five are back in tune. |
-| caption | _(new)_ | Somewhere, a wrong note is hiding. Everyone is hunting it. |
+| caption | _same_ | Seven Keepers hold the Hum, the song under everything. |
+| caption | _same_ | Five are back in tune. |
+| caption | _same_ | Somewhere, a wrong note is hiding. Everyone is hunting it. |
 
 ### Opening · Previously, page 2
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | caption | _same_ | Last time: the wrong note hid from Prismell's light. Who saw where it went? |
-| caption | _(new)_ | Also, you met an Echo with your face. It popped. It's fine. |
-| caption | _(new)_ | Prismell said to ask the one who sees everything from up there. |
+| caption | _same_ | Also, you met an Echo with your face. It popped. It's fine. |
+| caption | _same_ | Prismell said to ask the one who sees everything from up there. |
 
 ### Before stage T1 · Come Down · the road in, and up
 
@@ -30,7 +30,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | _(new)_ | You came to ask it one question: where is the wrong note? |
+| caption | _same_ | You came to ask it one question: where is the wrong note? |
 
 ### Before stage T1 · Come Down · the soup kitchen
 
@@ -43,7 +43,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Auntie Ladle | _(new)_ | You're that Keeper person. You look hungry. |
+| Auntie Ladle | _same_ | You're that Keeper person. You look hungry. |
 
 ### Before stage T1 · Come Down · up between the chimneys
 
@@ -62,22 +62,22 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Auntie Ladle | _(new)_ | And not one fire in the village has stayed lit since. |
-| Cindrake | _(new)_ | You've got a question for it? Get in line. I've got a list. |
+| Auntie Ladle | _same_ | And not one fire in the village has stayed lit since. |
+| Cindrake | _same_ | You've got a question for it? Get in line. I've got a list. |
 
 ### Before stage T1 · Come Down · The foot of the climb, under its old wax. "I'm going to fight the sky." lands first; the last bubble waits a beat
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Auntie Ladle | _(new)_ | The only road up is waxed shut. It won't melt while the hearths are cold. |
+| Auntie Ladle | _same_ | The only road up is waxed shut. It won't melt while the hearths are cold. |
 | Cindrake | _same_ | I'm going to fight the sky. |
-| Cindrake | _(new)_ | But first, come meet the bravest tail in town. |
+| Cindrake | _same_ | But first, come meet the bravest tail in town. |
 
 ### Before stage T1 · Come Down · a tail in the woodpile
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | That's Pyranda. It's coming with us. It just doesn't know yet. |
+| Cindrake | _same_ | That's Pyranda. It's coming with us. It just doesn't know yet. |
 | Pyranda | _same_ | Hiding in my tail. You saw nothing. |
 
 ### Before stage T1 · Come Down · it loves that
@@ -100,7 +100,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | …Can you say it again? My tail didn't hear. |
+| Pyranda | _same_ | …Can you say it again? My tail didn't hear. |
 
 ### After stage T1 · Eleven Sorries · after "You said sorry eleven times": it kept count too
 
@@ -112,22 +112,22 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | There you are! Lumiwick's dropping embers in the canyon again. Hot ones! |
-| Lumiwick | _(new)_ | OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS! |
+| Cindrake | _same_ | There you are! Lumiwick's dropping embers in the canyon again. Hot ones! |
+| Lumiwick | _same_ | OOPS! BUTTERFINGERS! OH WAIT! I DON'T HAVE FINGERS! |
 
 ### After stage T1 · Eleven Sorries · and who is at play in it: two Echoes, see-through, behind
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | And two Echoes are playing in it. You know, the ones our tussles leave behind. |
-| Cindrake | _(new)_ | Help me clear them out. Then I'm yelling at the sky. |
+| Cindrake | _same_ | And two Echoes are playing in it. You know, the ones our tussles leave behind. |
+| Cindrake | _same_ | Help me clear them out. Then I'm yelling at the sky. |
 
 ### After stage T2 · One Small Light · The embers are out; and somebody enjoyed the show
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | title | _same_ | One Small Light |
-| Lumiwick | _(new)_ | HAH! Nice dodging! Or was that a dance? |
+| Lumiwick | _same_ | HAH! Nice dodging! Or was that a dance? |
 
 ### After stage T2 · One Small Light · pushing in a little on Pyranda
 
@@ -147,8 +147,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Don't bother. Embers always go out before we get them home. |
-| Pyranda | _(new)_ | …This one likes my tail. |
+| Cindrake | _same_ | Don't bother. Embers always go out before we get them home. |
+| Pyranda | _same_ | …This one likes my tail. |
 
 ### After stage T2 · One Small Light · up to keep it company
 
@@ -160,8 +160,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Lumoth | _(new)_ | Hi again! Sunbara stayed with Prismell. No refunds. |
-| Lumoth | _(new)_ | But somebody was up there alone in the dark. So I came. |
+| Lumoth | _same_ | Hi again! Sunbara stayed with Prismell. No refunds. |
+| Lumoth | _same_ | But somebody was up there alone in the dark. So I came. |
 
 ### After stage T2 · One Small Light · and at first light, back at its foot, up all night
 
@@ -174,36 +174,36 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | One spot? Then it knows where the wrong note is! |
-| Pyranda | _(new)_ | Or it's worried about something. |
+| Cindrake | _same_ | One spot? Then it knows where the wrong note is! |
+| Pyranda | _same_ | Or it's worried about something. |
 
 ### After stage T2 · One Small Light · The plan: five embers, by tail
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Either way, we're going up. We just need a warm hearth. |
-| Pyranda | _(new)_ | A hearth takes five embers. There are more by the lava. I can c-carry them. |
+| Cindrake | _same_ | Either way, we're going up. We just need a warm hearth. |
+| Pyranda | _same_ | A hearth takes five embers. There are more by the lava. I can c-carry them. |
 
 ### After stage T2 · One Small Light · and two who want them too
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | But Echoes love anything that glows. Walk with me? |
+| Pyranda | _same_ | But Echoes love anything that glows. Walk with me? |
 
 ### Before side stage S1 · A Year of Wishes · The wall, wide: what these lanterns are, and who carries them
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | title | _same_ | A Year of Wishes |
-| Granny Maple | _(new)_ | Every year, we fold our wishes into lanterns. |
-| Granny Maple | _(new)_ | Lumiwick carries them up, and we hold the string till it comes back. |
+| Granny Maple | _same_ | Every year, we fold our wishes into lanterns. |
+| Granny Maple | _same_ | Lumiwick carries them up, and we hold the string till it comes back. |
 
 ### Before side stage S1 · A Year of Wishes · granny maple
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Granny Maple | _same_ | Now there's a year of wishes here, and nobody to carry them up. |
-| Granny Maple | _(new)_ | They'll spoil if they hang much longer. Help me take them down? |
+| Granny Maple | _same_ | They'll spoil if they hang much longer. Help me take them down? |
 
 ### Before side stage S1 · A Year of Wishes · What the side stage is about: who comes for a glow
 
@@ -215,10 +215,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| title | _(new)_ | Not One Crease |
-| Granny Maple | _(new)_ | All safe. Not one wish creased. Thank you, dear. |
-| Granny Maple | _(new)_ | This one's years old. Somebody never let me send it up. |
-| Granny Maple | _(new)_ | I know whose it is. I'm not telling. |
+| title | _same_ | Not One Crease |
+| Granny Maple | _same_ | All safe. Not one wish creased. Thank you, dear. |
+| Granny Maple | _same_ | This one's years old. Somebody never let me send it up. |
+| Granny Maple | _same_ | I know whose it is. I'm not telling. |
 
 ### After stage T4 · Tail-Carry · first hearth
 
@@ -232,29 +232,29 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Auntie Ladle | _(new)_ | Hot soup! First bowl goes to the tail. |
-| Zip | _(new)_ | One hearth down, eight to go! I'll take it from here! |
+| Auntie Ladle | _same_ | Hot soup! First bowl goes to the tail. |
+| Zip | _same_ | One hearth down, eight to go! I'll take it from here! |
 
 ### After stage T4 · Tail-Carry · What it won: the way up. The wax sags, runs, and lets go of the steps
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | The wax! It's melting! The road's open! |
+| Cindrake | _same_ | The wax! It's melting! The road's open! |
 
 ### After stage T4 · Tail-Carry · The way up, open; and who goes first
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | All the way up? Today? With m-me? |
-| Cindrake | _(new)_ | With you in front. You're the one with the light. |
+| Pyranda | _same_ | All the way up? Today? With m-me? |
+| Cindrake | _same_ | With you in front. You're the one with the light. |
 
 ### Before side stage S2 · Forty-Six · What they are to it, before one is gone
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | title | _same_ | Forty-Six |
-| Pyranda | _(new)_ | Granny gives me a chestnut every day I'm brave. I keep them all. |
-| Pyranda | _(new)_ | I count them when I'm nervous. It's always forty-seven. |
+| Pyranda | _same_ | Granny gives me a chestnut every day I'm brave. I keep them all. |
+| Pyranda | _same_ | I count them when I'm nervous. It's always forty-seven. |
 
 ### Before side stage S2 · Forty-Six · forty six
 
@@ -268,67 +268,67 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Puff | _(new)_ | I'm a dragon. I was going to roast it with my own fire. |
-| Puff | _(new)_ | …It came out damp. |
+| Puff | _same_ | I'm a dragon. I was going to roast it with my own fire. |
+| Puff | _same_ | …It came out damp. |
 
 ### Before side stage S2 · Forty-Six · Between the trees: three of Pyranda, and the forty-seventh
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Puff | _(new)_ | It rolled away! And now those Echoes are playing catch with it! |
-| Pyranda | _(new)_ | Those are m-me. I'd never throw a snack that hard! |
+| Puff | _same_ | It rolled away! And now those Echoes are playing catch with it! |
+| Pyranda | _same_ | Those are m-me. I'd never throw a snack that hard! |
 
 ### After side stage S2 · Forty-Seven · All forty-seven, and an apology
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| title | _(new)_ | Forty-Seven |
-| Pyranda | _(new)_ | Forty-seven. This is from the night I slept without my tail lit. |
-| Puff | _(new)_ | I'm sorry. I should've told you. |
+| title | _same_ | Forty-Seven |
+| Pyranda | _same_ | Forty-seven. This is from the night I slept without my tail lit. |
+| Puff | _same_ | I'm sorry. I should've told you. |
 
 ### After side stage S2 · Forty-Seven · From somebody who says it all day
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | You just did. That's brave. I'd know. |
+| Pyranda | _same_ | You just did. That's brave. I'd know. |
 
 ### Before stage T5 · The Old Fire Ring · The ring where the festival's fire was, empty
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| title | _(new)_ | The Old Fire Ring |
-| Pyranda | _(new)_ | We light the festival fire here. Lumiwick always came down for it. |
-| Pyranda | _(new)_ | It sat with us kids and told us what the world looks like. |
+| title | _same_ | The Old Fire Ring |
+| Pyranda | _same_ | We light the festival fire here. Lumiwick always came down for it. |
+| Pyranda | _same_ | It sat with us kids and told us what the world looks like. |
 
 ### Before stage T5 · The Old Fire Ring · The string: how they kept hold of it
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | Then it carried our wishes up, and we all held the string. |
+| Pyranda | _same_ | Then it carried our wishes up, and we all held the string. |
 
 ### Before stage T5 · The Old Fire Ring · What didn't happen this year
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | This year it just… didn't. |
+| Cindrake | _same_ | This year it just… didn't. |
 
 ### Before stage T5 · The Old Fire Ring · Something warm slides over the flags; two who like a glow drift in
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | There's still one warm spot. It moves when the wind does. |
+| Pyranda | _same_ | There's still one warm spot. It moves when the wind does. |
 
 ### Before stage T5 · The Old Fire Ring · What it opens, and the catch
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Hold it long enough and the last of the wax melts. It only fits one. |
+| Cindrake | _same_ | Hold it long enough and the last of the wax melts. It only fits one. |
 
 ### Before stage T5 · The Old Fire Ring · Two who like a glow drift in; and one who would rather not
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | N-not it! …Sorry. |
+| Pyranda | _same_ | N-not it! …Sorry. |
 
 ### After stage T5 · Nine Seconds · nine
 
@@ -343,27 +343,27 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Cindrake | _same_ | But you did nine. |
-| Pyranda | _(new)_ | …Is nine brave? |
+| Pyranda | _same_ | …Is nine brave? |
 
 ### After stage T5 · Nine Seconds · An answer that is simply true
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | It's nine more than yesterday. |
+| Cindrake | _same_ | It's nine more than yesterday. |
 
 ### After stage T5 · Nine Seconds · The stair is open; somebody big stands across it
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Stairs are open! …Who's that blocking them? Great hair. |
-| Pyranda | _(new)_ | Cindrake. That's your Echo. |
-| Pyranda | _(new)_ | It stood under Lumiwick too long. It's got the dive. |
+| Cindrake | _same_ | Stairs are open! …Who's that blocking them? Great hair. |
+| Pyranda | _same_ | Cindrake. That's your Echo. |
+| Pyranda | _same_ | It stood under Lumiwick too long. It's got the dive. |
 
 ### After stage T5 · Nine Seconds · It would not miss this for the world
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | …You take this one. I've always wondered what I look like. |
+| Cindrake | _same_ | …You take this one. I've always wondered what I look like. |
 
 ### After stage T7 · That Laugh · first on Cindrake
 
@@ -377,7 +377,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | There it goes again. So smug. |
+| Cindrake | _same_ | There it goes again. So smug. |
 | Pyranda | _same_ | It's not smug, you know. I know that laugh. |
 | Pyranda | _same_ | It's the one you do so nobody asks. |
 
@@ -385,14 +385,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Asks what? |
-| Pyranda | _(new)_ | If you're okay. |
+| Cindrake | _same_ | Asks what? |
+| Pyranda | _same_ | If you're okay. |
 
 ### After stage T7 · That Laugh · The plan turns: ask first
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | …Fine. We ask first. THEN I fight the sky. |
+| Cindrake | _same_ | …Fine. We ask first. THEN I fight the sky. |
 
 ### Before stage T8 · What For? Soup? · it swoops over the party
 
@@ -401,8 +401,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | What For? Soup? |
 | Lumiwick | _same_ | HAH! Look at you, all the way up here! |
 | Lumiwick | _same_ | What for? Soup? |
-| your reply | _(new)_ | We came to ask something. |
-| your reply | _(new)_ | …Is there soup? |
+| your reply | _same_ | We came to ask something. |
+| your reply | _same_ | …Is there soup? |
 
 ### Before stage T8 · What For? Soup? · at eye level, its flame guttering
 
@@ -428,56 +428,56 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | Your flame's shaking. Are you okay? |
-| Lumiwick | _(new)_ | …It flickered once. The night the Hum slipped. |
-| Lumiwick | _(new)_ | …What if I come down, and it goes out? |
+| Pyranda | _same_ | Your flame's shaking. Are you okay? |
+| Lumiwick | _same_ | …It flickered once. The night the Hum slipped. |
+| Lumiwick | _same_ | …What if I come down, and it goes out? |
 
 ### Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | What if there was somewhere warm to land? |
-| Lumiwick | _(new)_ | HAH! It's all cold down there! And I'm not coming to check! |
+| Pyranda | _same_ | What if there was somewhere warm to land? |
+| Lumiwick | _same_ | HAH! It's all cold down there! And I'm not coming to check! |
 
 ### Before stage T8 · What For? Soup? · The plan: three cold braziers, three of you
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | It won't hold still to be helped. So we tussle. |
-| Cindrake | _(new)_ | Then three braziers. Three of us. One each. Let's go! |
+| Cindrake | _same_ | It won't hold still to be helped. So we tussle. |
+| Cindrake | _same_ | Then three braziers. Three of us. One each. Let's go! |
 
 ### Before stage T8 · What For? Soup? · One small dragon, one big brazier
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | All by m-myself? |
-| Pyranda | _(new)_ | …Okay. I can do nine. |
+| Pyranda | _same_ | All by m-myself? |
+| Pyranda | _same_ | …Okay. I can do nine. |
 
 ### After stage T8 · Hold the String · Three tall fires; and Pyranda, still counting
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | title | _same_ | Hold the String |
-| Pyranda | _(new)_ | …Ten. Eleven. T-twelve. |
+| Pyranda | _same_ | …Ten. Eleven. T-twelve. |
 
 ### After stage T8 · Hold the String · And it looks: every fire is still burning
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Pyranda. Open your eyes. |
+| Cindrake | _same_ | Pyranda. Open your eyes. |
 
 ### After stage T8 · Hold the String · The fight it came for, there for the taking
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Its heart's wide open. One hit and I win. |
+| Cindrake | _same_ | Its heart's wide open. One hit and I win. |
 
 ### After stage T8 · Hold the String · It looks again, and lets the fight go
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | …It's shaking. |
-| Cindrake | _(new)_ | Nobody hit it. Nobody even sneeze. |
+| Cindrake | _same_ | …It's shaking. |
+| Cindrake | _same_ | Nobody hit it. Nobody even sneeze. |
 
 ### After stage T8 · Hold the String · the quiet one
 
@@ -496,19 +496,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Pyranda | _same_ | You can go back up, too. We'll hold the string. |
-| Lumiwick | _(new)_ | …And if it flickers again? |
+| Lumiwick | _same_ | …And if it flickers again? |
 
 ### After stage T8 · Hold the String · What changed
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | Then you come down. It's warm here now. |
+| Pyranda | _same_ | Then you come down. It's warm here now. |
 
 ### After stage T8 · Hold the String · the string
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | I couldn't leave my brazier. So I yelled for you two. |
+| Cindrake | _same_ | I couldn't leave my brazier. So I yelled for you two. |
 | Cindrake | _same_ | Cheering's a job too, huh. Who knew. |
 | Lumiwick | _same_ | You were very loud. |
 
@@ -523,15 +523,15 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Then we'll find it ourselves. And we WILL snuff it! |
-| Cindrake | _(new)_ | …After I get more string. |
+| Cindrake | _same_ | Then we'll find it ourselves. And we WILL snuff it! |
+| Cindrake | _same_ | …After I get more string. |
 
 ### After stage T8 · Hold the String · to you alone
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Lumiwick | _(new)_ | You never said you'd snuff it. I noticed. |
-| Lumiwick | _(new)_ | So this is only for you. |
+| Lumiwick | _same_ | You never said you'd snuff it. I noticed. |
+| Lumiwick | _same_ | So this is only for you. |
 | Lumiwick | _same_ | …Right below where you started. |
 
 ### After stage T8 · Back On · Every window lit. The soup joke lands last
@@ -539,69 +539,69 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | title | _same_ | Back On |
-| caption | _(new)_ | That night, every hearth in the village stayed lit. |
-| Auntie Ladle | _(new)_ | Soup's hot, dears. …I'll miss the gazpacho. |
+| caption | _same_ | That night, every hearth in the village stayed lit. |
+| Auntie Ladle | _same_ | Soup's hot, dears. …I'll miss the gazpacho. |
 
 ### After stage T8 · Back On · It was missed, and nobody scolds
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Granny Maple | _(new)_ | You're late, Lumiwick. |
-| Lumiwick | _(new)_ | …Is the festival still on? |
+| Granny Maple | _same_ | You're late, Lumiwick. |
+| Lumiwick | _same_ | …Is the festival still on? |
 
 ### After stage T8 · Back On · Home
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Granny Maple | _(new)_ | It is now. |
+| Granny Maple | _same_ | It is now. |
 
 ### After stage T8 · Back On · The end of its counting: nobody has to tell it
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Granny Maple | _(new)_ | One chestnut for every brave day, little one. That makes forty-eight. |
-| Pyranda | _(new)_ | I was brave. |
-| Pyranda | _(new)_ | …I didn't even have to ask! |
+| Granny Maple | _same_ | One chestnut for every brave day, little one. That makes forty-eight. |
+| Pyranda | _same_ | I was brave. |
+| Pyranda | _same_ | …I didn't even have to ask! |
 
 ### After stage T8 · Back On · The lanterns leave the ground; one is older, and small
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | That one's mine! I was too scared to send it. “Wish I was brave.” |
+| Pyranda | _same_ | That one's mine! I was too scared to send it. “Wish I was brave.” |
 
 ### After stage T8 · Back On · It lets its wish go
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Want it back? |
-| Pyranda | _(new)_ | No. Let it go up. I'm done with it. |
+| Cindrake | _same_ | Want it back? |
+| Pyranda | _same_ | No. Let it go up. I'm done with it. |
 
 ### After stage T8 · All the Way Up · up it goes, and the wishes with it
 
 | Who | English, today | English, new |
 | --- | --- | --- |
 | lettering | _same_ | LA~ |
-| title | _(new)_ | All the Way Up |
+| title | _same_ | All the Way Up |
 | caption | _same_ | Then Lumiwick carried every wish up. All the way up. |
 
 ### The count · its own page, the seven lights
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| caption | _(new)_ | LA's Keeper is back in tune. Six so far. One to go. |
+| caption | _same_ | LA's Keeper is back in tune. Six so far. One to go. |
 
 ### After stage T8 · All the Way Up · level with Pyranda, half as loud
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Lumiwick | _(new)_ | Cindrake and the others are going to find the wrong note, you know. |
+| Lumiwick | _same_ | Cindrake and the others are going to find the wrong note, you know. |
 | Lumiwick | _same_ | Don't let them snuff it. |
 
 ### After stage T8 · All the Way Up · Asked, and not answered: the sky speaks first
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Pyranda | _(new)_ | Wh-why? What is it? |
+| Pyranda | _same_ | Wh-why? What is it? |
 
 ### After stage T8 · All the Way Up · then up and out, to the north
 
@@ -613,15 +613,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Cindrake | _(new)_ | Trouble up north! Go on ahead. We'll catch up! |
-| Pyranda | _(new)_ | But who'll hold the string? |
-| Granny Maple | _(new)_ | We will. All of us. Go be brave, little one. |
-
-### After stage T8 · All the Way Up · What comes next: chapter 7's Keepers, only their shape
-
-| Who | English, today | English, new |
-| --- | --- | --- |
-| caption | _same_ | Chapter 7 · Two Hearts, One Storm · Coming soon |
+| Cindrake | _same_ | Trouble up north! Go on ahead. We'll catch up! |
+| Pyranda | _same_ | But who'll hold the string? |
+| Granny Maple | _same_ | We will. All of us. Go be brave, little one. |
 
 ### In the fights
 
@@ -635,3 +629,16 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | fight line | _same_ | Cindrake: Walk INTO the wind! Trust me. |
 | fight line | _same_ | Cindrake: Again. I'm not even warm yet. |
 | fight line | _same_ | Lumiwick lands. |
+
+### The stages' names, at the end of a briefing's first line
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| name | _(new)_ | Sorry, Sorry |
+| name | _(new)_ | Ember Rain |
+| name | _(new)_ | Embers Home |
+| name | _(new)_ | The Brazier's Ring |
+| name | _(new)_ | Ember Dive at the Stair |
+| name | _(new)_ | Come Down |
+| name | _(new)_ | Unsent Wishes |
+| name | _(new)_ | Forty-Seven Chestnuts |

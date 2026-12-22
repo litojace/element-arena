@@ -605,7 +605,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | name | Ooh, Shiny | Ay, cómo brilla | Ooh, Shiny | 哇，亮闪闪 |
-| name | The Glare | El deslumbre | The Glare | 炫光 |
+| name | The Glare | El destello | The Glare | 强光 |
 | name | The Mirror Garden | El jardín de los espejos | The Mirror Garden | 镜子花园 |
 | name | Spotlight | Bajo el reflector | Spotlight | 聚光灯下 |
 | name | Prism Lances | Lanzas de prisma | Prism Lances | 棱镜长枪 |

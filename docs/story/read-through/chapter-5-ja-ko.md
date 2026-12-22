@@ -605,7 +605,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | name | Ooh, Shiny | わぁ、キラキラ | Ooh, Shiny | 와, 반짝반짝 |
-| name | The Glare | グレア | The Glare | 섬광 |
+| name | The Glare | まぶしい光 | The Glare | 섬광 |
 | name | The Mirror Garden | 鏡の庭 | The Mirror Garden | 거울 정원 |
 | name | Spotlight | スポットライト | Spotlight | 스포트라이트 |
 | name | Prism Lances | プリズムランス | Prism Lances | 프리즘 창 |
