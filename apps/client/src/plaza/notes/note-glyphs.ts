@@ -37,15 +37,15 @@ const SHAPES: Record<NoteStyle, Shape> = {
     ry: 9.2,
     lean: -0.38,
     stem: 37,
-    name: { y: 19.5, size: 12.5, room: 34 },
+    name: { y: 19.5, size: 12, room: 34 },
   },
-  // Blown glass: a fuller head that holds its name.
+  // Blown glass: the same oval, just large enough for its name.
   glass: {
-    rx: 15.6,
-    ry: 12.8,
-    lean: -0.24,
+    rx: 16,
+    ry: 11.2,
+    lean: -0.34,
     stem: 40,
-    name: { y: 0.4, size: 12.5, room: 24.5 },
+    name: { y: 0.4, size: 11.5, room: 23 },
   },
 };
 
@@ -218,7 +218,7 @@ const CARVED: typeof LIT = {
 };
 
 function painted(id: KeeperNoteId, lit: boolean) {
-  const style = noteStyle();
+  const style = noteStyle("notes");
   return GFX.memo(
     `note-glyph:${style}:${id}:${noteName(id)}:${lit}:${document.fonts?.status}`,
     () =>

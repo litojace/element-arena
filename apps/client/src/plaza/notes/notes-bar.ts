@@ -13,6 +13,7 @@ import { t } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
 import { esc, iconButton } from "../../ui/components";
 import { noteStyle } from "./note-look";
+import { chimesTray, glassTray } from "./note-trays";
 
 export const noteName = (id: KeeperNoteId) => t(`storynotes.name.${id}`);
 
@@ -42,19 +43,21 @@ function glassSvg(step: number, mine: boolean) {
     wall = 1.7,
     w = half(top) - wall,
     foot = half(47) - wall;
-  const water = `<path class="gl-water" d="M${22 - w} ${top}L${22 - foot} 46Q${22 - foot + 0.6} 50.4 22 50.4T${22 + foot} 46L${22 + w} ${top}Z"/><path class="gl-deep" d="M${22 - foot - 0.4} 41L${22 - foot} 46Q${22 - foot + 0.6} 50.4 22 50.4T${22 + foot} 46L${22 + foot + 0.4} 41Q22 47.6 ${22 - foot - 0.4} 41Z"/><ellipse class="gl-top" cx="22" cy="${top}" rx="${w}" ry="3"/><ellipse class="gl-ripple" cx="22" cy="${top}" rx="${w * 0.56}" ry="1.5"/>`;
+  const water = `<path class="gl-water" d="M${22 - w} ${top}L${22 - foot} 46Q${22 - foot + 0.6} 50.4 22 50.4T${22 + foot} 46L${22 + w} ${top}Z"/><path class="gl-deep" d="M${22 - foot - 0.1} 45L${22 - foot} 46Q${22 - foot + 0.6} 50.4 22 50.4T${22 + foot} 46L${22 + foot + 0.1} 45Q22 49 ${22 - foot - 0.1} 45Z"/><ellipse class="gl-top" cx="22" cy="${top}" rx="${w}" ry="3"/><ellipse class="gl-ripple" cx="22" cy="${top}" rx="${w * 0.56}" ry="1.5"/>`;
   return `<svg class="gl" viewBox="0 0 44 56" aria-hidden="true"><path class="gl-body" d="M3 6L5.9 47Q6.6 53.4 22 53.4T38.1 47L41 6Z"/>${mine ? water : ""}<path class="gl-shine" d="M8.2 13L10 36"/><ellipse class="gl-rim" cx="22" cy="6" rx="19" ry="3.6"/></svg>`;
 }
 
 function keyMarkup(note: KeeperNote, step: number, mine: boolean) {
   const octave = note.semitone === 12 ? ' class="is-high"' : "";
   const label = mine ? noteName(note.id) : noteWonBy(note);
-  const glass = noteStyle() === "glass" ? glassSvg(step, mine) : "";
+  const glass = noteStyle("keys") === "glass" ? glassSvg(step, mine) : "";
   return `<button type="button" class="pz-note${mine ? "" : " is-locked"}" data-note="${note.id}" style="--note:${note.color};--step:${step}" aria-label="${esc(label)}">${glass}${mine ? "" : menuIcon("lock")}<b${octave}>${esc(spokenName(note.id))}</b></button>`;
 }
 
 /** Left between the keys and whoever stands over them (px). */
 const KEY_AIR = 4;
+/** The empty edge of the way out's touch area, round its disc (px). */
+const CLOSE_AIR = 10;
 
 export interface NotesBar {
   readonly open: boolean;
@@ -74,7 +77,7 @@ export function notesBar(
 ): NotesBar {
   const bar = document.createElement("div");
   bar.className = "pz-notes";
-  bar.dataset.look = noteStyle();
+  bar.dataset.look = noteStyle("keys");
   bar.hidden = true;
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", t("storynotes.aria"));
@@ -108,14 +111,22 @@ export function notesBar(
         iconButton("cancel", t("storynotes.close"), {
           class: "pz-notes-close",
           "data-notes-close": "",
-        });
+        }) +
+        (noteStyle("keys") === "glass"
+          ? glassTray(KEEPER_NOTES, mine)
+          : chimesTray());
       bar.hidden = false;
     },
     hide() {
       bar.hidden = true;
     },
-    covers: () =>
-      bar.hidden ? 0 : host.clientHeight - bar.offsetTop + KEY_AIR,
+    covers() {
+      if (bar.hidden) return 0;
+      // The way out may stand over the tray's edge: its disc counts too.
+      const close = bar.querySelector<HTMLElement>("[data-notes-close]"),
+        over = Math.min(0, (close?.offsetTop ?? 0) + CLOSE_AIR);
+      return host.clientHeight - bar.offsetTop - over + KEY_AIR;
+    },
     strike(id) {
       keyOf(id)?.animate(
         [
