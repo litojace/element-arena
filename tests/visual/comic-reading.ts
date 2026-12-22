@@ -302,12 +302,16 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             out.push(`lettering breaks inside a word: ${said} (at ${k})`);
         }
       }
-      // A caption clear of the things pinned up under it.
-      for (const c of panel.querySelectorAll(".sc-caption")) {
+      // A caption clear of the things pinned up under it. (One that is on its
+      // way out by then is not under it: chapter 3's yawn rolls past first.)
+      const ms = (e: HTMLElement, name: string, none: number) =>
+        parseFloat(e.style.getPropertyValue(name)) || none;
+      for (const c of panel.querySelectorAll<HTMLElement>(".sc-caption")) {
         const range = document.createRange();
         range.selectNodeContents(c);
         const a = range.getBoundingClientRect();
         for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          if (ms(p, "--go", Infinity) <= ms(c, "--at", 0)) continue;
           const d = R(p);
           if (
             a.left < d.right + 3 &&
