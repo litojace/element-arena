@@ -19,7 +19,7 @@ import { STRIP_HEIGHT, marksClip } from "./marks-clip";
  * the 7 px strip (STRIP_HEIGHT) above a box that shows once lifted and goes once its
  * words clear is what the cut took, unless it is on the edge of ink that
  * was there all along (a neighbour's letter, drawn a pixel aside). A box
- * under another layer of the page is not judged: its words don't show. Five
+ * behind something solid is not judged: its words don't show. Five
  * screenshots a screen, however many boxes (CI's renderer is slow), each
  * clipped to the one rectangle round every strip and the pixels judged
  * next to it (`marksClip`): the rest of the screen is never looked at, so
@@ -36,30 +36,46 @@ export async function marksCut(
       NodeFilter.SHOW_TEXT,
     );
     const boxes = new Set<HTMLElement>();
-    // Under another layer of the page (a comic or a sheet over the Lobby):
-    // the player can't see the box's words, and the pixels over it are that
-    // layer's. A live comic panel lay over the Lobby's open seat ("Mời")
+    // Behind something solid (a comic or a panel over the Lobby): the
+    // player can't see the box's words, and the pixels over it are that
+    // thing's. A live comic panel lay over the Lobby's open seat ("Mời")
     // and its moving art read as cut ink (main's full run 51064847902,
-    // 22 Dec). Only a layer from another child of <body> counts: what is on
-    // top inside the box's own screen (a sibling's background) says nothing
-    // about whether the words show. Nor does anything for a box that takes
-    // no taps (a HUD label over the court): the hit test passes through it.
-    const layer = (e: Element) => {
-      let top = e;
-      while (top.parentElement && top.parentElement !== document.body)
-        top = top.parentElement;
-      return top;
+    // 22 Dec). Solid is a plain background colour with no see-through, on
+    // something that spans the box and its strip and is drawn over them. A
+    // dimming scrim is not: the words behind it still show. A box that
+    // takes no taps (a HUD label over the court) is never in the hit
+    // test's list, so it is always judged.
+    const solid = (e: Element) => {
+      // "rgba(0, 0, 0, 0.5)", or "oklch(0.2 0.1 30 / 0.5)" and its kin.
+      const alpha = (colour: string) => {
+        const slash = colour.split("/")[1];
+        if (slash) return parseFloat(slash);
+        const m = colour.match(/[\d.]+/g) ?? [];
+        return colour.startsWith("rgba") ? Number(m[3]) : 1;
+      };
+      if (alpha(getComputedStyle(e).backgroundColor) < 0.99) return false;
+      for (let a: Element | null = e; a; a = a.parentElement)
+        if (Number(getComputedStyle(a).opacity) < 0.99) return false;
+      return true;
     };
-    const covered = (box: HTMLElement) => {
-      if (getComputedStyle(box).pointerEvents === "none") return false;
+    const covered = (box: HTMLElement, strip: number) => {
       const r = box.getBoundingClientRect();
-      const top = document.elementFromPoint(
+      const over = document.elementsFromPoint(
         r.left + r.width / 2,
         r.top + r.height / 2,
       );
-      return !!top && document.body.contains(top) && top !== document.body
-        ? layer(top) !== layer(box)
-        : false;
+      const own = over.findIndex((e) => box.contains(e) || e.contains(box));
+      if (own < 0) return false;
+      return over.slice(0, own).some((e) => {
+        const c = e.getBoundingClientRect();
+        return (
+          c.left <= r.left &&
+          c.right >= r.right &&
+          c.top <= r.top - strip &&
+          c.bottom >= r.bottom &&
+          solid(e)
+        );
+      });
     };
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
       if (!MARKED.test(t.textContent ?? "")) continue;
@@ -105,7 +121,7 @@ export async function marksCut(
       const r = b.getBoundingClientRect();
       const x = Math.max(0, Math.round(r.left));
       const w = Math.min(innerWidth, Math.round(r.right)) - x;
-      if (w < 1 || covered(b)) continue;
+      if (w < 1 || covered(b, strip)) continue;
       b.dataset.marksBox = "";
       out.push({
         x,

@@ -8,7 +8,8 @@ import { marksCut } from "./marks-cut";
 // no room over its line is found, the one with room is not. The card is
 // the test's, so nothing else on the screen decides what it finds (the
 // Lobby's own missions card did: found on one CI runner, not on another).
-// Then the same card under another layer is not judged at all.
+// Then the same card behind a solid layer is not judged; behind a
+// see-through one it still is.
 test("the marks check passes the Lobby and finds a note cut under its heading, unless a layer covers it", async ({
   browser,
 }) => {
@@ -44,7 +45,24 @@ test("the marks check passes the Lobby and finds a note cut under its heading, u
     expect(mine, found.join("; ")).toHaveLength(1);
     expect(mine[0]).toContain("small.marks-tight");
 
-    // Under another layer the note's words don't show, so it isn't judged,
+    // Behind a see-through layer (a dimming scrim) the note still shows,
+    // and is still found.
+    await page.evaluate(() => {
+      const scrim = document.createElement("div");
+      scrim.className = "marks-scrim";
+      scrim.style.cssText =
+        "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0.3)";
+      document.body.append(scrim);
+    });
+    await settle(page);
+    const dimmed = (await marksCut(page)).found.filter((f) =>
+      f.startsWith("small.marks-"),
+    );
+    expect(dimmed).toHaveLength(1);
+    expect(dimmed[0]).toContain("small.marks-tight");
+    await page.evaluate(() => document.querySelector(".marks-scrim")!.remove());
+
+    // Behind a solid layer the note's words don't show, so it isn't judged,
     // whatever that layer draws over it. This one draws a mark in the
     // note's strip exactly while the check has the boxes lifted and their
     // words still inked, as live art moving between its screenshots can
