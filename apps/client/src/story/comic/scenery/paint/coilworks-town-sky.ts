@@ -47,6 +47,8 @@ export function townSky(c: Ctx) {
     });
   for (const h of roofs) house(c, h, h.side === "west");
   bloom(c, W / 2, HY + 20, W * 0.7, 60, COIL.haze, 0.4);
+  // Their feet go into wet air, so no scene's ground cuts them off straight.
+  bloom(c, W / 2, HY + 46, W * 0.8, 44, COIL.haze, 0.95);
   c.fillStyle = `rgb(${COIL.cinder.join(",")})`;
   c.fillRect(0, HY + 40, W, H);
 }

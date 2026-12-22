@@ -488,7 +488,7 @@ function magnetYard(c: Ctx) {
   for (const [x, y, a] of [
     [1386, HY + 10, 0.9],
     [2236, HY - 10, -0.7],
-    [2250, HY + 60, 0.4],
+    [2392, HY - 128, 0.5],
   ] as const) {
     c.save();
     c.translate(x, y);
