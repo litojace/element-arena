@@ -111,16 +111,45 @@ describe("website", () => {
       expect(shown.map((m) => m[1])).toEqual([
         `${lang === "en" ? "" : "../"}badges/app-store-${lang}.svg`,
       ]);
+      // In the hero, the page's first screen (owner, 22 Dec 2026).
+      const hero = home.slice(
+        home.indexOf('<section class="hero"'),
+        home.indexOf('<section class="band" id="champions"'),
+      );
+      expect(hero, lang).toContain(shown[0][1]);
       expect(home.replace(/\s+/g, " ").split(APPLE_CREDIT)).toHaveLength(2);
     }
   });
 
-  it("every Play button leads into the game", () => {
-    const plays = [
-      ...html.matchAll(/<a class="btn btn-play[^"]*" href="([^"]+)"/g),
-    ];
-    expect(plays.length).toBeGreaterThanOrEqual(3);
-    for (const [, href] of plays) expect(href).toBe(GAME);
+  // Gold is the device's main action: the App Store on an iPhone or iPad,
+  // where only that device sees it, and the game everywhere else.
+  it("every gold button leads into the game, or an iPhone to the App Store", () => {
+    const gold = [...html.matchAll(/<a\s[^>]*class="btn btn-play[^>]*>/g)].map(
+      ([tag]) => ({
+        href: tag.match(/href="([^"]+)"/)![1],
+        ios: /\sdata-ios\b/.test(tag),
+      }),
+    );
+    expect(gold.length).toBeGreaterThanOrEqual(5);
+    for (const b of gold) expect(b.href).toBe(b.ios ? APP_STORE_URL : GAME);
+    // The bar's and the Mobile section's.
+    expect(gold.filter((b) => b.ios)).toHaveLength(2);
+  });
+
+  it("the QR code is built from its link (npx tsx apps/site/tools/app-qr.ts)", async () => {
+    const { APP_QR_FILE, APP_QR_LINK, appQrSvg } =
+      await import("../../apps/site/tools/app-qr");
+    expect(readFileSync(APP_QR_FILE, "utf8")).toBe(appQrSvg());
+    // The short link, which counts the visit and moves on to the listing.
+    expect(APP_QR_LINK).toBe("https://tussletails.com/iphone/?utm_source=qr");
+  });
+
+  it("names the device before anything is drawn (device.js, not deferred)", () => {
+    for (const lang of ["", "vi/", "es/", "zh-Hans/", "ja/", "ko/"])
+      expect(
+        readFileSync(path.join(SITE, `${lang}index.html`), "utf8"),
+        lang || "en",
+      ).toMatch(/<script src="(\.\.\/)?device\.js"><\/script>[\s\S]*<\/head>/);
   });
 
   it("uses only the game's own names, never another brand", () => {
