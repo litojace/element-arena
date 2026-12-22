@@ -1,9 +1,9 @@
 /**
- * Keepers in your den (docs/den-keepers.md, migration 20261222120000): the
- * bosses a player befriended in the story, less those they sent out. The
+ * Keepers in your den (docs/den-keepers.md, migration 20261222150000): the
+ * bosses a player befriended in the story, and who of them is in. The
  * party's stage and the player's own Lobby both read it here.
  *
- * - GET  /api/account/den-keepers                  { friends, away }
+ * - GET  /api/account/den-keepers                  { friends, home, waiting }
  * - POST /api/account/den-keepers { keeper, home } the same, after the choice
  *
  * While story mode is off (STORY_ENABLED) nobody has any, the database is
@@ -12,10 +12,11 @@
 import type { Express, NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import {
-  denKeepersOf,
   isDenKeeperId,
   keepersBefriended,
+  moveKeeper,
   NO_KEEPERS,
+  settleKeepers,
   type DenKeepers,
 } from "../../../packages/shared/src/den-keepers.js";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster.js";
@@ -28,7 +29,7 @@ export interface DenKeepersService {
   readonly enabled: boolean;
   /** The player's Keepers, read with their own token. */
   of(token: string): Promise<DenKeepers>;
-  /** Call one home or send it out. */
+  /** Call one in or send it out. */
   setHome(
     token: string,
     keeper: RaidBossId,
@@ -38,7 +39,8 @@ export interface DenKeepersService {
 
 const rowSchema = z.object({
   progress: storyProgressSchema,
-  away: z.array(z.string()),
+  home: z.array(z.string()),
+  met: z.array(z.string()),
 });
 const choiceSchema = z
   .object({
@@ -52,11 +54,11 @@ export function createDenKeepers(
   provider: AccountProvider,
 ): DenKeepersService {
   const read = (answer: unknown): DenKeepers => {
-    const { progress, away } = rowSchema.parse(answer);
+    const { progress, ...choice } = rowSchema.parse(answer);
     const won = progress.stages
       .filter((s) => (s.stars & CLEAR_STAR) !== 0)
       .map((s) => s.id);
-    return denKeepersOf({ friends: keepersBefriended(won, catalog), away });
+    return settleKeepers(keepersBefriended(won, catalog), choice);
   };
   return {
     enabled,
@@ -65,15 +67,16 @@ export function createDenKeepers(
       return read(await provider.rpc(token, "arena_den_keepers", {}));
     },
     async setHome(token, keeper, home) {
-      if (!(await this.of(token)).friends.includes(keeper))
+      const now = await this.of(token);
+      if (!now.friends.includes(keeper))
         throw new AccountError(
           409,
           "Befriend this Keeper in Story mode first.",
         );
       return read(
-        await provider.rpc(token, "arena_den_keeper_home", {
-          p_keeper: keeper,
-          p_home: home,
+        await provider.rpc(token, "arena_den_keepers_choose", {
+          p_home: moveKeeper(now, keeper, home).home,
+          p_met: now.friends,
         }),
       );
     },

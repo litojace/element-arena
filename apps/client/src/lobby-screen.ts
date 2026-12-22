@@ -671,6 +671,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const keepers = mountKeepers(
     layer.querySelector<HTMLElement>("#lobby-keepers")!,
     options.keeperVoice ?? (() => {}),
+    () => hushFighter(),
   );
   const $ = <T extends HTMLElement>(id: string) =>
     layer.querySelector<T>(`#${id}`)!;
@@ -884,8 +885,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       );
     }
   };
+  const hushFighter = () => {
+    clearTimeout(bubbleTimer);
+    $("lobby-emote-bubble").hidden = true;
+  };
   /** The bubble over your fighter: a line it says. */
   const say = (text: string, ms: number) => {
+    keepers.hush();
     const bubble = $<HTMLOutputElement>("lobby-emote-bubble");
     bubble.textContent = text;
     bubble.classList.add("is-line");
@@ -899,7 +905,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     void bubble.offsetWidth;
     bubble.classList.add("is-popping");
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => (bubble.hidden = true), ms);
+    bubbleTimer = setTimeout(hushFighter, ms);
   };
   /**
    * Where a line's bubble goes (px from the figure's top): its tail just

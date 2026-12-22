@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { storyProgressSchema } from "../../packages/shared/src/story/progress";
 
 /**
- * Keepers in your den in the database (migration 20261222120000): your own
- * story progress, and which Keepers you sent out. Every migration runs, in
+ * Keepers in your den in the database (migration 20261222150000): your own
+ * story progress, and your last choice of who is in. Every migration runs, in
  * order, and this one twice.
  */
 const MIGRATION = "20261222150000_den_keepers.sql";
@@ -19,8 +19,8 @@ const as = (id: string) =>
 const mine = async () =>
   (await db.query<{ v: any }>("select public.arena_den_keepers() as v")).rows[0]
     .v;
-const home = (keeper: unknown, at: unknown) =>
-  db.query("select public.arena_den_keeper_home($1, $2) as v", [keeper, at]);
+const choose = (home: unknown, met: unknown) =>
+  db.query("select public.arena_den_keepers_choose($1, $2) as v", [home, met]);
 
 beforeAll(async () => {
   db = new PGlite();
@@ -46,10 +46,10 @@ beforeAll(async () => {
 afterAll(async () => db.close());
 
 describe("the den's Keepers in the database", () => {
-  it("answers with your own progress and nobody sent out", async () => {
+  it("answers with your own progress and no choice yet", async () => {
     await as(ana);
     const answer = await mine();
-    expect(answer.away).toEqual([]);
+    expect(answer).toMatchObject({ home: [], met: [] });
     expect(
       storyProgressSchema.parse(answer.progress).stages.map((s) => s.id),
     ).toEqual(["c1-t8"]);
@@ -57,34 +57,41 @@ describe("the den's Keepers in the database", () => {
     expect((await mine()).progress.stages).toEqual([]);
   });
 
-  it("sends one out once, calls it home, and touches only you", async () => {
+  it("keeps your last choice, and touches only you", async () => {
     await as(ana);
-    await home("grumblecrag", false);
-    await home("tidewyrm", false);
-    await home("grumblecrag", false);
-    expect((await mine()).away).toEqual(["tidewyrm", "grumblecrag"]);
-    await home("tidewyrm", true);
-    expect((await mine()).away).toEqual(["grumblecrag"]);
+    await choose(["grumblecrag"], ["grumblecrag", "tidewyrm"]);
+    expect(await mine()).toMatchObject({
+      home: ["grumblecrag"],
+      met: ["grumblecrag", "tidewyrm"],
+    });
+    await choose([], ["grumblecrag", "tidewyrm"]);
+    expect(await mine()).toMatchObject({
+      home: [],
+      met: ["grumblecrag", "tidewyrm"],
+    });
     await as(bo);
-    expect((await mine()).away).toEqual([]);
+    expect(await mine()).toMatchObject({ home: [], met: [] });
   });
 
-  it("refuses what is no id, keeps the list short, and needs a login", async () => {
+  it("refuses what is no id and a list too long, and needs a login", async () => {
     await as(bo);
-    for (const [keeper, at] of [
-      ["Bad Id", true],
-      ["x".repeat(40), false],
-      [null, false],
-      ["grumblecrag", null],
+    const many = Array.from(
+      { length: 17 },
+      (_, i) => `keeper-${String.fromCharCode(97 + i)}`,
+    );
+    for (const [home, met] of [
+      [["Bad Id"], []],
+      [[], ["x".repeat(40)]],
+      [[null], []],
+      [null, []],
+      [[], null],
+      [many, []],
+      [[], many],
     ])
-      await expect(home(keeper, at)).rejects.toThrow(/no such Keeper/);
-    for (let i = 0; i < 20; i++)
-      await home(`keeper-${String.fromCharCode(97 + i)}`, false);
-    expect((await mine()).away).toHaveLength(16);
+      await expect(choose(home, met)).rejects.toThrow(/no such Keeper/);
+    expect(await mine()).toMatchObject({ home: [], met: [] });
     await db.exec("reset role; set role anon");
     await expect(mine()).rejects.toThrow(/permission denied/);
-    await expect(home("grumblecrag", true)).rejects.toThrow(
-      /permission denied/,
-    );
+    await expect(choose([], [])).rejects.toThrow(/permission denied/);
   });
 });

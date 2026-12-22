@@ -19,7 +19,11 @@ const dockAt = (x: number, y: number): KeeperPlace => ({
   behind: ["space-dock"],
 });
 /** At the console. */
-const CONSOLE: KeeperPlace = { x: 458, y: 385, behind: ["contact"] };
+const consoleAt = (x: number): KeeperPlace => ({
+  x,
+  y: 385,
+  behind: ["contact"],
+});
 
 /** The right porthole's flange (dens/space.ts `port`): 102 to 122 out. */
 const RIM = { x: 1180, y: 262, sole: 103 };
@@ -40,7 +44,7 @@ const onRim = (round: number): KeeperPlace => {
 export const SPACE: DenPlaces = {
   every: {
     1: {
-      grumblecrag: CONSOLE,
+      grumblecrag: consoleAt(458),
       // Plugged into the red cable.
       emberwing: {
         x: 620,
@@ -66,8 +70,9 @@ export const SPACE: DenPlaces = {
     4: { "storm-twins": dockAt(1448, 536) },
   },
   long: {
-    3: { "storm-twins": dockAt(1464, 544) },
-    4: { "storm-twins": dockAt(1490, 544) },
+    // Clear of the invite on the left, then back behind the third fighter.
+    2: { grumblecrag: consoleAt(512) },
+    3: { grumblecrag: consoleAt(458), "storm-twins": dockAt(1500, 544) },
   },
   tablet: {
     1: {
@@ -75,7 +80,7 @@ export const SPACE: DenPlaces = {
       grumblecrag: { x: 556, y: 580, behind: ["contact"] },
       "storm-twins": dockAt(1192, 524),
     },
-    2: { grumblecrag: CONSOLE, "storm-twins": dockAt(1254, 530) },
+    2: { grumblecrag: consoleAt(458), "storm-twins": dockAt(1254, 530) },
     3: { "storm-twins": dockAt(1298, 536) },
     4: { "storm-twins": dockAt(1338, 540) },
   },

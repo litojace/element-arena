@@ -8,12 +8,13 @@ import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
 import { keeperStill } from "./figure";
+import { movesIn } from "./mine";
 
 export function keeperWon(stageId: string) {
   return keepersBefriended([stageId])
     .map(
       (id) =>
-        `<span class="dk-prize">${keeperStill(id)}<span>${esc(t("keepers.prize.won", { name: RAID_BOSSES[id].name }))}</span></span>`,
+        `<span class="dk-prize">${keeperStill(id)}<span>${esc(t(movesIn(id) ? "keepers.prize.won" : "keepers.prize.waits", { name: RAID_BOSSES[id].name }))}</span></span>`,
     )
     .join("");
 }

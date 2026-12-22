@@ -7,7 +7,7 @@
  */
 import type { PaintedPart } from "../parts";
 import type { Ctx } from "../../../lobby-dens/paint-kit";
-import { KEEPER_SIZE } from "../spots";
+import { KEEPER_SIZE } from "../spots/size";
 import { LOOKS } from "./looks";
 import { FURNITURE, PERCHES } from "./furniture";
 import type { KeeperPart } from "./looks";

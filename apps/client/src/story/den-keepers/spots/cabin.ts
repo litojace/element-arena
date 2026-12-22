@@ -36,7 +36,7 @@ const logAt = (x: number): KeeperPlace => ({
   behind: ["cabin-log", "contact"],
 });
 /** Along the brass curtain rod, where the fourth fighter's head covers the sill. */
-const ROD: KeeperPlace = { x: 1180, y: 121 };
+const ROD: KeeperPlace = { x: 1160, y: 121 };
 
 export const CABIN: DenPlaces = {
   every: {
@@ -64,7 +64,7 @@ export const CABIN: DenPlaces = {
     },
     2: {
       // Leaning, so its moon stays under the screen's top edge.
-      gloomshade: { x: 1072, y: 120, turn: -9 },
+      gloomshade: { x: 1072, y: 121, turn: -9 },
       // Both between the two fighters' heads.
       grumblecrag: logAt(826),
       emberwing: lanternAt(934),
@@ -80,7 +80,7 @@ export const CABIN: DenPlaces = {
   },
   long: {
     2: { prismatail: sillAt(1292) },
-    3: { somnara: basketAt(1484, 500), tidewyrm: bathAt(1440, 612) },
+    3: { somnara: basketAt(1504, 500), tidewyrm: bathAt(1474, 612) },
     4: { prismatail: ROD },
   },
   tablet: {

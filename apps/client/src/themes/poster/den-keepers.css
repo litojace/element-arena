@@ -205,23 +205,63 @@
   transition: none;
 }
 
-/* Its line, in your fighter's bubble (lobby.css .lobby-emote-bubble), beside
-   its head (speech.ts); the tail turns to it. */
-:root[data-ui="poster"] .den-keepers .dk-line {
-  padding: 5px 10px 6px;
-  font-size: calc(13px * var(--text-scale, 1));
+/* Its line (speech.ts): solid ink, over the party and under the Lobby's
+   folds; the tail turns to the Keeper's side. */
+:root[data-ui="poster"] .lobby-layer .dk-line {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(160px * var(--text-scale, 1));
+  padding: 6px 11px 7px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 calc(14px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
-:root[data-ui="poster"] .den-keepers .dk-line::after {
-  left: 100%;
-  top: 50%;
-  margin: -6px 0 0 -7px;
-  transform: rotate(-45deg);
+:root[data-ui="poster"] .dk-line[hidden] {
+  display: none;
 }
-:root[data-ui="poster"] .den-keepers .dk-line.is-right::after {
-  left: 0;
-  margin-left: -6px;
-  transform: rotate(135deg);
+:root[data-ui="poster"] .dk-line.is-popping {
+  animation: dk-say 0.22s ease-out;
+}
+@keyframes dk-say {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+:root[data-ui="poster"] .dk-line::after {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+:root[data-ui="poster"] .dk-line[data-side="right"]::after {
+  left: 1px;
+  top: calc(50% + var(--tail, 0px));
+}
+:root[data-ui="poster"] .dk-line[data-side="left"]::after {
+  left: calc(100% - 1px);
+  top: calc(50% + var(--tail, 0px));
+}
+:root[data-ui="poster"] .dk-line[data-side="over"]::after {
+  left: calc(50% + var(--tail, 0px));
+  top: calc(100% - 1px);
+}
+:root[data-ui="poster"] .dk-line[data-side="under"]::after {
+  left: calc(50% + var(--tail, 0px));
+  top: 1px;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .dk-line.is-popping {
+  animation: none;
 }
 
 /* One standing still in a small box (figure.ts keeperStill): the den
@@ -238,8 +278,9 @@
   transform: scale(0.36);
 }
 
-/* The Keepers' row in the Your den sheet (picker.ts): cream is chosen (at
-   home), ink is out, a silhouette is one to befriend. */
+/* The Keepers' row in the Your den sheet (picker.ts): cream is chosen
+   (in the den), ink is out, with the game's news badge while a new friend
+   waits, a silhouette is one to befriend. */
 :root[data-ui="poster"] .dk-picks-title {
   margin: 0;
   font: 400 calc(16px * var(--text-scale, 1)) / 1.35 var(--font-display);
@@ -286,6 +327,14 @@
 :root[data-ui="poster"] .dk-pick.is-locked .dk-still {
   filter: brightness(0) invert(1);
   opacity: 0.22;
+}
+:root[data-ui="poster"] .dk-pick > .lobby-badge {
+  top: -5px;
+  right: -4px;
+  left: auto;
+}
+:root[data-ui="poster"] .dk-pick:not(.is-waiting) > .lobby-badge {
+  display: none;
 }
 :root[data-ui="poster"] .dk-pick-lock {
   position: absolute;

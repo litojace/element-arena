@@ -15,7 +15,7 @@ import {
   type Ctx,
   type RGB,
 } from "../../../lobby-dens/paint-kit";
-import { KEEPER_SIZE } from "../spots";
+import { KEEPER_SIZE } from "../spots/size";
 import { SWING_ROPE } from "../spots/row";
 
 /** The first layout's shelves and swings (spots/row.ts). */

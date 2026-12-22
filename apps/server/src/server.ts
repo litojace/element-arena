@@ -84,7 +84,6 @@ import { MOVE_MESSAGE, supersededBy } from "./drain.js";
 const BASIC_IDS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
 import { PlazaWorld, type PlazaEvent } from "./plaza.js";
 import { PLAZA, type PlazaRecord } from "../../../packages/shared/src/plaza.js";
-import { keepersHome } from "../../../packages/shared/src/den-keepers.js";
 import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
 import {
   PARTY_AWAY_MS,
@@ -1132,9 +1131,7 @@ export function createArenaServer(
             : undefined
           : before?.den,
       keepers:
-        keepers.status === "fulfilled"
-          ? keepersHome(keepers.value)
-          : before?.keepers,
+        keepers.status === "fulfilled" ? keepers.value.home : before?.keepers,
       // Its look only, never its power or time; a failed read keeps it.
       pet:
         pet.status === "fulfilled"

@@ -16,6 +16,7 @@ export const keepers = {
   "keepers.pick.title": "Keepers",
   "keepers.pick.note": "Tap one to send it out or call it home",
   "keepers.pick.home": "{name}, at home in your den",
+  "keepers.pick.waiting": "{name}, new friend, waiting to come in",
   "keepers.pick.away": "{name}, out for a walk",
   "keepers.pick.locked": "{name}, not befriended yet",
   "keepers.pick.how": "Beat {name} in Story mode and it moves right in!",
@@ -25,4 +26,5 @@ export const keepers = {
   "keepers.prize.kind": "Den friend",
   "keepers.prize.card": "{name} moves into your den",
   "keepers.prize.won": "{name} just moved into your den!",
+  "keepers.prize.waits": "{name} is your friend now! Call it in from Your den",
 };

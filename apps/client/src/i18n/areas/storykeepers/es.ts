@@ -14,6 +14,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.title": "Guardianes",
   "keepers.pick.note": "Toca uno para que salga o vuelva a casa",
   "keepers.pick.home": "{name}, en tu guarida",
+  "keepers.pick.waiting": "{name}, amigo nuevo, espera para entrar",
   "keepers.pick.away": "{name}, de paseo",
   "keepers.pick.locked": "{name}, aún no es tu amigo",
   "keepers.pick.how": "¡Gana a {name} en la Historia y se muda contigo!",
@@ -21,5 +22,6 @@ const lines: Lines<typeof keepers> = {
   "keepers.prize.kind": "Amigo de guarida",
   "keepers.prize.card": "{name} se muda a tu guarida",
   "keepers.prize.won": "¡{name} se acaba de mudar a tu guarida!",
+  "keepers.prize.waits": "¡{name} ya es tu amigo! Llámalo desde Tu guarida",
 };
 export default lines;

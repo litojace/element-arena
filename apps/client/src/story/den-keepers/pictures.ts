@@ -5,7 +5,7 @@
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import type { KeeperSheet, PaintedPart } from "./parts";
-import { KEEPER_SIZE } from "./spots";
+import { KEEPER_SIZE } from "./spots/size";
 import { SHEETS } from "./painted/sheets";
 
 export type SheetId = RaidBossId | "perches";

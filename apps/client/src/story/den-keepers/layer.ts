@@ -19,6 +19,12 @@ import { speechBubble } from "./speech";
 import { placeOf, stageShape } from "./spots";
 import type { StageShape } from "./spots/types";
 
+const FIGHTER_TAPS = ".lobby-fighter-tap, .lobby-member-tap";
+/** Whether a point is in the middle half of a box. */
+const inMiddle = (r: DOMRect, x: number, y: number) =>
+  Math.abs(x - (r.left + r.right) / 2) < r.width / 4 &&
+  Math.abs(y - (r.top + r.bottom) / 2) < r.height / 4;
+
 /** How long a line stays. */
 const LINE_MS = 2600;
 
@@ -34,17 +40,26 @@ export interface KeepersLayer {
   show(shown: KeepersShown): void;
   /** Where the camera is, on a stage this big (px; unmeasured: hidden). */
   aim(camera: DenCamera, stage?: { w: number; h: number }): void;
+  /** Someone else on the stage talks now: one bubble at a time. */
+  hush(): void;
   dispose(): void;
 }
 
 export function mountKeepers(
   box: HTMLElement,
   voice: KeeperVoice,
+  /** A Keeper is about to talk: whoever else does stops. */
+  talks: () => void,
 ): KeepersLayer {
-  box.innerHTML = `<div class="dk-plane"><div class="dk-k"></div></div><output class="lobby-emote-bubble is-line dk-line" hidden></output>`;
+  const stage = box.parentElement!;
+  box.innerHTML = `<div class="dk-plane"><div class="dk-k"></div></div>`;
+  // Over the party, which the Keepers themselves stand behind.
+  const line = document.createElement("output");
+  line.className = "dk-line";
+  line.hidden = true;
+  stage.append(line);
   const plane = box.querySelector<HTMLElement>(".dk-plane")!,
-    room = box.querySelector<HTMLElement>(".dk-k")!,
-    line = box.querySelector<HTMLOutputElement>(".dk-line")!;
+    room = box.querySelector<HTMLElement>(".dk-k")!;
   scaleWith(box);
   /** What was asked for last, and the key of what is drawn (or on its way). */
   let asked: KeepersShown | undefined,
@@ -62,19 +77,30 @@ export function mountKeepers(
     murmurs(() => (unseen() ? [] : present().map(idOf)), voice),
   ];
 
-  room.addEventListener("click", (event) => {
-    const keeper = (event.target as Element).closest<HTMLElement>(".dk");
-    if (!keeper || !asked || !shape) return;
+  const tapped = (keeper: HTMLElement) => {
     const id = idOf(keeper);
     answer(keeper, still(), LINE_MS);
     voice(id);
-    speech.say(
-      keeper,
-      placeOf(asked.den, id, asked.fighters, shape),
-      t(`keepers.say.${id}`),
-      LINE_MS,
-    );
+    talks();
+    speech.say(keeper, t(`keepers.say.${id}`), LINE_MS);
+  };
+  room.addEventListener("click", (event) => {
+    const keeper = (event.target as Element).closest<HTMLElement>(".dk");
+    if (keeper) tapped(keeper);
   });
+  // A fighter's tap box is looser than its drawing and lies over the room:
+  // a tap on the middle of a Keeper in sight there is the Keeper's.
+  const throughFighter = (event: MouseEvent) => {
+    if (!(event.target as Element).closest(FIGHTER_TAPS)) return;
+    const keeper = present().find((el) =>
+      inMiddle(el.getBoundingClientRect(), event.clientX, event.clientY),
+    );
+    if (!keeper) return;
+    event.stopPropagation();
+    event.preventDefault();
+    tapped(keeper);
+  };
+  stage.addEventListener("click", throughFighter, true);
 
   /** Draw what was asked for, in the places this stage's shape shows. */
   const draw = () => {
@@ -120,9 +146,12 @@ export function mountKeepers(
       shape = stageShape(stage.w, stage.h);
       draw();
     },
+    hush: speech.hush,
     dispose() {
       for (const stop of stops) stop();
+      stage.removeEventListener("click", throughFighter, true);
       speech.hush();
+      line.remove();
     },
   };
 }

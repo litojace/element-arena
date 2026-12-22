@@ -41,7 +41,7 @@ export const CLUB: DenPlaces = {
     4: { prismatail: crateAt(1456) },
   },
   // Beside the arcade cabinet, clear of the third seat's invite.
-  long: { 2: { prismatail: crateAt(1478) } },
+  long: { 2: { prismatail: crateAt(1494) } },
   tablet: {
     1: {
       // The menu covers the window: its bath on the floor.

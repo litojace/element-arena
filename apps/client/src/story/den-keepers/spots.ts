@@ -22,10 +22,6 @@ import type {
  * smallest phone with a party of four (0.417 px a unit).
  */
 export const HIT = { w: 107, h: 106 } as const;
-/** Every Keeper's size: about a third of a fighter's height, alone. */
-export const KEEPER_SIZE = 0.92;
-/** The wall a line may cover, clear of the rail and the Journey card. */
-export const ROW_ENDS = { left: 420, right: 1237 };
 
 export const DEN_PLACES: Record<DenId, DenPlaces> = {
   club: CLUB,

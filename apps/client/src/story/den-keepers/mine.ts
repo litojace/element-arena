@@ -1,10 +1,12 @@
 /**
  * Your Keepers (packages/shared/src/den-keepers.ts): who you befriended and
- * who you sent out, as the server told it last. The Lobby's stage, the den
+ * who is in, as the server told it last. The Lobby's stage, the den
  * sheet and your party read it here; only this module changes it.
  */
 import {
   denKeepersOf,
+  MOVE_IN_UNTIL,
+  moveKeeper,
   NO_KEEPERS,
   type DenKeepers,
 } from "../../../../../packages/shared/src/den-keepers";
@@ -24,6 +26,15 @@ let saved: DenKeepers = NO_KEEPERS;
 
 export const myKeepers = () => mine;
 export const savedKeepers = () => saved;
+
+/**
+ * Whether a friend is in the den, or will be once its win has been read:
+ * else it waits in the den sheet.
+ */
+export const movesIn = (id: RaidBossId) =>
+  mine.friends.includes(id)
+    ? mine.home.includes(id)
+    : mine.home.length < MOVE_IN_UNTIL;
 
 /** Signed out, or another login: nobody's until they are read. */
 export function forgetKeepers() {
@@ -45,7 +56,7 @@ export async function loadKeepers(
 }
 
 /**
- * Call a Keeper home or send it out. It moves at once; refused or
+ * Call a Keeper in or send it out. It moves at once; refused or
  * unreachable, it goes back and the error is the caller's to show.
  */
 export async function setKeeperHome(
@@ -55,10 +66,7 @@ export async function setKeeperHome(
   changed: () => void,
 ) {
   const account = owner;
-  mine = {
-    ...mine,
-    away: home ? mine.away.filter((k) => k !== id) : [...mine.away, id],
-  };
+  mine = moveKeeper(mine, id, home);
   const shown = mine;
   changed();
   const sent = asks.then(() => api(PATH, { keeper: id, home }));

@@ -1,7 +1,7 @@
 // What the small Keepers' pictures are made from (docs/den-keepers.md,
 // "Painted once"): their poses, perches and painter, and each boss's own rig.
 // `paint.spec.ts` writes their hash beside the pictures;
-// tests/unit/den-keepers-painted.test.ts fails when they have changed since.
+// tests/unit/den-keepers.test.ts fails when they have changed since.
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -17,9 +17,9 @@ export function inputFiles() {
   const bosses =
     /^boss-(cragmuff|tidelotl|inkpurr|snoozaku|prismell|lumiwick|vector-twins)(-(art|paint|shape))?\.ts$/;
   return [
-    "story/den-keepers/spots.ts",
     "story/den-keepers/spots/hang.ts",
     "story/den-keepers/spots/row.ts",
+    "story/den-keepers/spots/size.ts",
     ...readdirSync(KEEPERS_DIR + "paint").map(
       (f) => `story/den-keepers/paint/${f}`,
     ),

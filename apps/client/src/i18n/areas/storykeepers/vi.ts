@@ -14,6 +14,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.title": "Thú Giữ Nốt",
   "keepers.pick.note": "Chạm để cho ra ngoài hoặc gọi về ổ",
   "keepers.pick.home": "{name}, đang ở trong ổ",
+  "keepers.pick.waiting": "{name}, bạn mới, đang chờ vào ổ",
   "keepers.pick.away": "{name}, đang đi dạo",
   "keepers.pick.locked": "{name}, chưa kết bạn",
   "keepers.pick.how": "Thắng {name} trong Cốt truyện là bé dọn về ở luôn!",
@@ -21,5 +22,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.prize.kind": "Bạn cùng ổ",
   "keepers.prize.card": "{name} dọn về ổ của bạn",
   "keepers.prize.won": "{name} vừa dọn về ổ của bạn nè!",
+  "keepers.prize.waits":
+    "Kết bạn với {name} rồi nè! Vào Ổ của bạn gọi bé về nha",
 };
 export default lines;

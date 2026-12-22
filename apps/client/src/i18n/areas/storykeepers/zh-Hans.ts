@@ -14,6 +14,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.title": "守音兽",
   "keepers.pick.note": "点一下，让它出门或回家",
   "keepers.pick.home": "{name}，在你的小窝里",
+  "keepers.pick.waiting": "{name}，新朋友，等着进门",
   "keepers.pick.away": "{name}，出门溜达了",
   "keepers.pick.locked": "{name}，还没成为朋友",
   "keepers.pick.how": "在剧情模式打败{name}，它就搬来住！",
@@ -21,5 +22,6 @@ const lines: Lines<typeof keepers> = {
   "keepers.prize.kind": "小窝伙伴",
   "keepers.prize.card": "{name}会搬进你的小窝",
   "keepers.prize.won": "{name}刚搬进你的小窝啦！",
+  "keepers.prize.waits": "{name}成为你的朋友啦！去“我的小窝”叫它进来吧",
 };
 export default lines;

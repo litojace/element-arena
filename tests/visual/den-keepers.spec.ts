@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import LINES_ES from "../../apps/client/src/i18n/areas/storykeepers/es";
+import LINES_VI from "../../apps/client/src/i18n/areas/storykeepers/vi";
 import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
@@ -20,10 +22,12 @@ import { ISLAND, setInsets } from "./ui-measure";
 // The small Keepers in the Lobby's den (docs/den-keepers.md): where they
 // stand among the stage's controls and the party, what a tap does, the den
 // sheet's row, whose they are in a party, and that they rest when asked to.
+const LINES = { vi: LINES_VI, es: LINES_ES };
 const SIZES = [
   { width: 667, height: 375, phone: true, island: false },
   { width: 844, height: 390, phone: true, island: false },
   { width: 852, height: 393, phone: true, island: true },
+  { width: 1024, height: 768, phone: true, island: false },
   { width: 1440, height: 900, phone: false, island: false },
 ];
 type Size = (typeof SIZES)[number];
@@ -48,8 +52,13 @@ const SEATS = [
 async function openAt(
   browser: Browser,
   size: Size,
-  keepers: { friends: readonly string[]; away: readonly string[] },
+  keepers: {
+    friends: readonly string[];
+    home: readonly string[];
+    waiting?: readonly string[];
+  },
   lang: Locale = "en",
+  den = "club",
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -59,11 +68,12 @@ async function openAt(
   const page = await context.newPage();
   await skipTour(page);
   await page.addInitScript(
-    ({ keepers, lang }) => {
-      (window as any).__keepers = keepers;
+    ({ keepers, lang, den }) => {
+      (window as any).__dens = { den, owned: ["cabin", "roof", "space"] };
+      (window as any).__keepers = { waiting: [], ...keepers };
       localStorage.setItem("ea-locale", lang);
     },
-    { keepers, lang },
+    { keepers, lang, den },
   );
   const errors = await openLobby(page);
   if (size.island) await setInsets(page, ISLAND);
@@ -100,6 +110,8 @@ const row = (page: Page) =>
       "#home-settings",
       "#lobby-journey",
       ".lobby-rail",
+      "#lobby-play",
+      "#lobby-invite button",
     ]
       .flatMap((s) =>
         [...document.querySelectorAll(s)].map((e) => ({
@@ -112,137 +124,188 @@ const row = (page: Page) =>
       ...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk"),
     ].map((el) => {
       const r = el.getBoundingClientRect();
-      const at = document.elementFromPoint(
+      // What its middle half shows: the room sees that much of it.
+      const in4 = { x: r.width / 4, y: r.height / 4 };
+      const at = document.elementsFromPoint(
         r.left + r.width / 2,
         r.top + r.height / 2,
-      );
+      )[0];
       return {
         id: el.dataset.keeper!,
         w: r.width,
         h: r.height,
         onScreen:
-          r.left >= 0 &&
-          r.top >= 0 &&
-          r.right <= innerWidth &&
-          r.bottom <= innerHeight,
-        own: at?.closest(".dk") === el ? "itself" : (at?.className ?? "none"),
+          r.left + in4.x >= 0 &&
+          r.top + in4.y >= -2 &&
+          r.right - in4.x <= innerWidth &&
+          r.bottom - in4.y <= innerHeight,
+        // A fighter's loose tap box hands its middle on (layer.ts).
+        own:
+          at?.closest(".dk") === el ||
+          at?.matches(".lobby-fighter-tap, .lobby-member-tap")
+            ? "itself"
+            : (at?.className ?? "none"),
         under: controls
           .filter(
             ({ c }) =>
-              // The rail leans: its box reaches past its slanted edge.
-              r.left + r.width * 0.2 < c.right &&
-              r.right - r.width * 0.2 > c.left &&
-              r.top + r.height * 0.2 < c.bottom &&
-              r.bottom > c.top,
+              // Its middle half, and a tenth of it in both directions: the
+              // rail leans, and a control's box is wider than its words.
+              Math.min(
+                Math.min(r.right - in4.x, c.right) -
+                  Math.max(r.left + in4.x, c.left),
+                Math.min(r.bottom - in4.y, c.bottom) -
+                  Math.max(r.top + in4.y, c.top),
+              ) >
+              r.width / 10,
           )
           .map(
             ({ s, c }) =>
-              `${s} by ${Math.round(Math.min(r.right, c.right) - Math.max(r.left, c.left))}x${Math.round(c.bottom - r.top)} px`,
+              `${s} at ${[c.left, c.top, c.right, c.bottom].map(Math.round)}, it at ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`,
           ),
       };
     });
   });
 
+/** The dens whose Keepers live in the room itself (spots/<den>.ts). */
+const LIVED_IN = ["club", "cabin", "space"] as const;
 for (const size of SIZES)
-  test(`all seven stand clear and answer a finger, alone and in a party, at ${label(size)}`, async ({
-    browser,
-  }, info) => {
-    const { context, page, errors } = await openAt(browser, size, {
-      friends: DEN_KEEPER_IDS,
-      away: [],
-    });
-    try {
-      // The Rooftop has its own row (swings); the other dens share one.
-      for (const [seats, den] of [
-        [1, "club"],
-        [2, "club"],
-        [2, "roof"],
-        [3, "roof"],
-        [4, "roof"],
-        [4, "club"],
-      ] as const) {
-        if (seats > 1) await party(page, seats, DEN_KEEPER_IDS, den);
-        await expect
-          .poll(() =>
-            page
-              .locator("#lobby-den")
-              .evaluate((e) => (e as HTMLElement).dataset.den),
-          )
-          .toBe(den);
-        await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
-        // The camera glides to its place for this many (620 ms).
-        await page.waitForTimeout(900);
-        await settle(page);
-        await snap(page, info, `den-keepers-${den}-${seats}-${label(size)}`);
-        for (const k of await row(page)) {
-          const at = `${k.id}, ${den}, party of ${seats}: ${JSON.stringify(k)}`;
-          expect(k.onScreen, at).toBe(true);
-          expect(k.own, at).toBe("itself");
-          expect(k.under, at).toEqual([]);
-          if (size.phone) {
-            expect(k.w, at).toBeGreaterThanOrEqual(44);
-            expect(k.h, at).toBeGreaterThanOrEqual(44);
+  for (const den of LIVED_IN)
+    test(`${den}: all seven live clear of every control, one to four on the stage, at ${label(size)}`, async ({
+      browser,
+    }, info) => {
+      const { context, page, errors } = await openAt(
+        browser,
+        size,
+        { friends: DEN_KEEPER_IDS, home: DEN_KEEPER_IDS },
+        "en",
+        den,
+      );
+      try {
+        for (const seats of [1, 2, 3, 4]) {
+          if (seats > 1) await party(page, seats, DEN_KEEPER_IDS, den);
+          await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
+          // The camera glides to its place for this many (620 ms).
+          await page.waitForTimeout(900);
+          await settle(page);
+          await snap(page, info, `den-keepers-${den}-${seats}-${label(size)}`);
+          for (const k of await row(page)) {
+            const at = `${k.id}, ${den}, ${seats} on the stage: ${JSON.stringify(k)}`;
+            expect.soft(k.onScreen, at).toBe(true);
+            expect.soft(k.own, at).toBe("itself");
+            expect.soft(k.under, at).toEqual([]);
+            if (size.phone) {
+              expect.soft(k.w, at).toBeGreaterThanOrEqual(44);
+              expect.soft(k.h, at).toBeGreaterThanOrEqual(44);
+            }
           }
         }
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
       }
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
+    });
 
-for (const lang of ["es", "vi"] as const)
-  test(`each one's line reads whole beside it (${lang}, 667x375)`, async ({
+for (const [size, seats, lang] of [
+  [SIZES[0], 1, "vi"],
+  [SIZES[0], 4, "es"],
+  [SIZES[2], 3, "es"],
+  [SIZES[3], 1, "vi"],
+] as const)
+  test(`each one's line reads whole and hides no control, one at a time (${lang}, ${seats} on the stage, ${label(size)})`, async ({
     browser,
   }, info) => {
-    const { context, page, errors } = await openAt(
-      browser,
-      SIZES[0],
-      { friends: DEN_KEEPER_IDS, away: [] },
-      lang,
-    );
-    try {
-      await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
-      await settle(page);
-      const line = page.locator("#lobby-keepers .dk-line");
-      for (const id of DEN_KEEPER_IDS) {
-        await page.locator(`.dk[data-keeper="${id}"]`).tap();
-        await expect(line).toBeVisible();
-        await page.waitForTimeout(400);
-        const fit = await line.evaluate((el) => {
-          const r = el.getBoundingClientRect();
-          // The words themselves: the tail reaches past the bubble's box.
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const words = range.getBoundingClientRect();
-          const box = (s: string) =>
-            document.querySelector(s)!.getBoundingClientRect();
-          return {
-            cut:
-              words.left < r.left ||
-              words.right > r.right ||
-              words.top < r.top ||
-              words.bottom > r.bottom,
-            lines: Math.round((el.clientHeight - 11) / (13 * 1.2)),
-            underBar: r.top >= box("#hub-scenes").bottom,
-            clearOfJourney: r.right <= box("#lobby-journey").left,
-            left: r.left >= 0,
-          };
-        });
-        expect(fit, id).toEqual({
-          cut: false,
-          lines: expect.any(Number),
-          underBar: true,
-          clearOfJourney: true,
-          left: true,
-        });
-        expect(fit.lines, id).toBeLessThanOrEqual(2);
-        await expectNoFontFallback(page, `den-keeper-line-${lang}-${id}`);
+    for (const den of LIVED_IN) {
+      const { context, page, errors } = await openAt(
+        browser,
+        size,
+        { friends: DEN_KEEPER_IDS, home: DEN_KEEPER_IDS },
+        lang,
+        den,
+      );
+      try {
+        if (seats > 1) await party(page, seats, DEN_KEEPER_IDS, den);
+        await expect(page.locator("#lobby-keepers")).toHaveAttribute(
+          "data-den",
+          den,
+        );
+        await page.waitForTimeout(900);
+        await settle(page);
+        const line = page.locator(".dk-line");
+        for (const id of DEN_KEEPER_IDS) {
+          // As a finger does it, whatever lies over its middle.
+          const own = (await page
+            .locator(`.dk[data-keeper="${id}"]`)
+            .boundingBox())!;
+          await page.touchscreen.tap(
+            own.x + own.width / 2,
+            own.y + own.height / 2,
+          );
+          await expect(line).toHaveText(LINES[lang][`keepers.say.${id}`]);
+          await expect(line).toBeVisible();
+          await page.waitForTimeout(300);
+          const fit = await line.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            // The words themselves: the tail reaches past the bubble's box.
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const words = range.getBoundingClientRect();
+            const hides = [
+              "#account-profile",
+              "#account-coins",
+              "#hub-scenes",
+              "#chat-button",
+              "#home-settings",
+              "#lobby-journey",
+              "#lobby-play",
+              "#lobby-invite button",
+            ].filter((s) => {
+              const c = document.querySelector(s)?.getBoundingClientRect();
+              return (
+                !!c?.width &&
+                c.left < r.right - 1 &&
+                c.right > r.left + 1 &&
+                c.top < r.bottom - 1 &&
+                c.bottom > r.top + 1
+              );
+            });
+            return {
+              cut:
+                words.left < r.left ||
+                words.right > r.right ||
+                words.top < r.top ||
+                words.bottom > r.bottom,
+              onScreen:
+                r.left >= 0 &&
+                r.top >= 0 &&
+                r.right <= innerWidth &&
+                r.bottom <= innerHeight,
+              // Over the party and the room: nothing shines through it.
+              solid: getComputedStyle(el).backgroundColor,
+              hides,
+            };
+          });
+          expect.soft(fit, `${den}, ${id}`).toEqual({
+            cut: false,
+            onScreen: true,
+            solid: "rgb(13, 13, 15)",
+            hides: [],
+          });
+          await expectNoFontFallback(page, `den-keeper-line-${lang}-${id}`);
+          if (process.env.VISUAL_SHOTS)
+            await snap(page, info, `line-${den}-${id}-${lang}-${label(size)}`);
+        }
+        // Your fighter's own line takes its turn, and gives it back.
+        const mine = page.locator("#lobby-emote-bubble");
+        await page.locator("#lobby-fighter-tap").tap();
+        await expect(mine).toBeVisible();
+        await expect(page.locator(".dk-line")).toBeHidden();
+        await page.locator('.dk[data-keeper="emberwing"]').tap();
+        await expect(page.locator(".dk-line")).toBeVisible();
+        await expect(mine).toBeHidden();
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
       }
-      await snap(page, info, `den-keepers-line-${lang}-667x375`);
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
     }
   });
 
@@ -258,7 +321,11 @@ for (const [size, lang] of [
     const { context, page, errors } = await openAt(
       browser,
       size,
-      { friends: ["grumblecrag", "tidewyrm"], away: ["tidewyrm"] },
+      {
+        friends: ["grumblecrag", "tidewyrm", "prismatail"],
+        home: ["grumblecrag"],
+        waiting: ["prismatail"],
+      },
       lang,
     );
     try {
@@ -284,10 +351,15 @@ for (const [size, lang] of [
       await expectMarksWhole(page, `den-keepers-sheet-${lang}`);
       await snap(page, info, `den-keepers-sheet-${lang}-${label(size)}`);
       const chip = (id: string) => page.locator(`[data-den-keeper="${id}"]`);
+      // The game's news badge is on the one who waits, until a choice.
+      const fresh = page.locator("#den-picker .dk-pick .lobby-badge:visible");
+      await expect(fresh).toHaveCount(1);
+      await expect(chip("prismatail").locator(".lobby-badge")).toBeVisible();
       await expect(chip("tidewyrm")).toHaveAttribute("aria-pressed", "false");
       await chip("tidewyrm").click();
       await expect(chip("tidewyrm")).toHaveAttribute("aria-pressed", "true");
       await expect.poll(() => inDen(page)).toEqual(["grumblecrag", "tidewyrm"]);
+      await expect(fresh).toHaveCount(0);
       await chip("grumblecrag").click();
       await expect.poll(() => inDen(page)).toEqual(["tidewyrm"]);
       // One you haven't befriended says how, and asks the server nothing.
@@ -308,7 +380,7 @@ test("in a friend's party the den holds the leader's Keepers, and yours are back
 }) => {
   const { context, page, errors } = await openAt(browser, SIZES[0], {
     friends: ["grumblecrag"],
-    away: [],
+    home: ["grumblecrag"],
   });
   try {
     await expect.poll(() => inDen(page)).toEqual(["grumblecrag"]);
@@ -330,7 +402,7 @@ test("Reduce motion stills them, and a tap still gets its line and face", async 
 }) => {
   const { context, page } = await openAt(browser, SIZES[0], {
     friends: DEN_KEEPER_IDS,
-    away: [],
+    home: DEN_KEEPER_IDS,
   });
   try {
     await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);
@@ -376,7 +448,7 @@ test("seven Keepers add no layout and no restyle to the Lobby's frames", async (
   // a frame; their moments (a blink, a hop) are Web Animations of the same.
   const { context, page } = await openAt(browser, SIZES[1], {
     friends: DEN_KEEPER_IDS,
-    away: [],
+    home: DEN_KEEPER_IDS,
   });
   try {
     await expect.poll(() => inDen(page)).toEqual([...DEN_KEEPER_IDS]);

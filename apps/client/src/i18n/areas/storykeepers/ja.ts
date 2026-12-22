@@ -14,6 +14,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.pick.title": "キーパー",
   "keepers.pick.note": "タップでおでかけ・ただいまを切りかえ",
   "keepers.pick.home": "{name}：アジトにいるよ",
+  "keepers.pick.waiting": "{name}：新しい友だち、よばれるのを待ってるよ",
   "keepers.pick.away": "{name}：おさんぽ中",
   "keepers.pick.locked": "{name}：まだ友だちじゃない",
   "keepers.pick.how": "ストーリーで{name}に勝つと、引っこしてくるよ！",
@@ -21,5 +22,7 @@ const lines: Lines<typeof keepers> = {
   "keepers.prize.kind": "アジトのなかま",
   "keepers.prize.card": "{name}がアジトに引っこしてくる",
   "keepers.prize.won": "{name}がアジトに引っこしてきた！",
+  "keepers.prize.waits":
+    "{name}と友だちになった！「マイアジト」からよんであげて",
 };
 export default lines;

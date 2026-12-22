@@ -16,7 +16,6 @@ import {
 } from "../../../../packages/shared/src/index";
 import { playerLevel } from "../../../../packages/shared/src/journey";
 import { DEFAULT_DEN } from "../../../../packages/shared/src/lobby-dens";
-import { keepersHome } from "../../../../packages/shared/src/den-keepers";
 import { myKeepers } from "../story/den-keepers/mine";
 import { keeperVoice } from "../story/den-keepers/sounds";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
@@ -859,7 +858,7 @@ function lobbyView() {
     den: lead
       ? (lead.den ?? DEFAULT_DEN)
       : (accountsUI().dens?.den ?? DEFAULT_DEN),
-    keepers: lead ? lead.keepers : keepersHome(myKeepers()),
+    keepers: lead ? lead.keepers : myKeepers().home,
     // The pet of whoever stands in the middle (lobby-pet.ts): yours, or
     // your party's leader's (yours then stands by your seat).
     pet: lead ? (lead.pet ?? null) : accountsUI().companion,
