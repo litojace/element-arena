@@ -83,12 +83,16 @@ test("measure the stages", async ({ browser }) => {
         ) as Sight;
       }, `/@fs${MODULE}`);
       expect(sight.fighters).toHaveLength(seats);
+      for (const f of sight.fighters)
+        expect(f.parts.length, "measured parts").toBeGreaterThan(5);
       const whole = (box: readonly number[]) =>
         box.map(Math.round) as unknown as Sight["view"];
       sights[`${width}x${height}/${seats}`] = {
         view: whole(sight.view),
-        fighters: sight.fighters.map(whole),
-        figures: sight.figures.map(whole),
+        fighters: sight.fighters.map(({ x, parts }) => ({
+          x: Math.round(x),
+          parts: parts.map(whole),
+        })),
         controls: sight.controls.map(whole),
         berth: Math.ceil(sight.berth),
       };

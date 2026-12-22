@@ -18,6 +18,8 @@ export interface Leg {
   from: Point;
   to: Point;
   ms: number;
+  /** A flight's arc: 1 over the line, less than 0 under it (ride.ts). */
+  bow?: number;
 }
 
 /** The lane's two tracks: behind those who rest (slots.ts REST_Y), and before them. */
@@ -149,6 +151,8 @@ export interface TripAsked {
   track: Track;
   /** The tub itself moves, not its bather's bubble. */
   scoots?: boolean;
+  /** Which arc a flier takes. */
+  bow?: number;
 }
 
 /** The legs of a trip; two in one way and one line become one. */
@@ -159,6 +163,7 @@ export function pathTo({
   to,
   track,
   scoots,
+  bow,
 }: TripAsked): Leg[] {
   const start: Point = [from.x, from.y],
     end: Point = [to.x, to.y],
@@ -202,7 +207,8 @@ export function pathTo({
   const legs: Leg[] = [];
   let at = start;
   for (const [way, point] of stops) {
-    if (far(at, point) > 1) legs.push(leg(id, way, at, point));
+    if (far(at, point) > 1)
+      legs.push({ ...leg(id, way, at, point), ...(way === "fly" && { bow }) });
     at = point;
   }
   return legs;

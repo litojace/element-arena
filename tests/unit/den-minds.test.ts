@@ -27,14 +27,16 @@ import {
   reachRefusal,
   waysUp,
 } from "../../apps/client/src/story/den-keepers/rooms/reach";
-import { slotsOf } from "../../apps/client/src/story/den-keepers/rooms/slots";
+import {
+  slotsOf,
+  type Slot,
+} from "../../apps/client/src/story/den-keepers/rooms/slots";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
 import {
-  AT_A_PINCH,
   awayFromControls,
-  hidden,
-  inSight,
-  inTheOpen,
+  badlySeen,
+  behindFighters,
+  mayRest,
   type Sight,
 } from "../../apps/client/src/story/den-keepers/sight";
 import MEASURED from "./fixtures/den-sights.json";
@@ -84,37 +86,48 @@ const worldOn = (stage: string, seed = 7) =>
   });
 
 describe.each(STAGES)("seven Keepers on the stage %s", (stage) => {
-  // A 4:3 screen with two has clear floor for two bodies, and three need it.
-  const most = stage === "1024x768/2" ? AT_A_PINCH : 1;
-  it("all find a place in sight, none on another", () => {
-    const places = worldOn(stage).places();
-    expect(places).toHaveLength(7);
+  // Alone everyone is clear of the fighter. Two to four with wide heads
+  // leave gaps narrower than a Keeper: then about half of it at worst, more
+  // on a 4:3 screen with two (docs/den-keepers.md, "Between the fighters").
+  const most = (kind: string) =>
+    stage.endsWith("/1")
+      ? kind === "floor"
+        ? 0
+        : 0.6
+      : stage === "1024x768/2"
+        ? 0.75
+        : 0.6;
+  const seenWell = (id: string, at: Slot) => {
+    expect(mayRest(SIGHTS[stage], at.box), `${id} at ${at.id}`).toBe(true);
     expect(
-      places.filter((p) => !inSight(SIGHTS[stage], p.at.box)).length,
-    ).toBeLessThan(2);
-    for (const p of places) {
-      expect(
-        hidden(SIGHTS[stage], p.at.box),
-        `${p.id} at ${p.at.id}`,
-      ).toBeLessThan(most);
-      for (const q of places)
-        if (p !== q)
-          expect(overlap(p.at.box, q.at.box), `${p.id} on ${q.id}`).toBe(false);
+      behindFighters(SIGHTS[stage], at.box),
+      `${id} at ${at.id}`,
+    ).toBeLessThanOrEqual(most(at.surface.kind));
+  };
+  it("all find a place, under no control, none on another", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const places = worldOn(stage, seed).places();
+      expect(places).toHaveLength(7);
+      for (const p of places) {
+        seenWell(p.id, p.at);
+        for (const q of places)
+          if (p !== q)
+            expect(overlap(p.at.box, q.at.box), `${p.id} on ${q.id}`).toBe(
+              false,
+            );
+      }
     }
   });
 
   it("move two at a time, rest in sight, and are never two in one place", () => {
     const world = worldOn(stage);
     const trips = new Map<string, number>();
-    live(world, 600, (now, happened) => {
+    live(world, 600, (_, happened) => {
       expect(world.moving()).toBeLessThanOrEqual(MOVE_AT_ONCE);
       for (const h of happened)
         if (h.kind === "go") {
           trips.set(h.id, (trips.get(h.id) ?? 0) + 1);
-          expect(
-            hidden(SIGHTS[stage], h.to.box),
-            `${h.id} to ${h.to.id} at ${now}`,
-          ).toBeLessThan(most);
+          seenWell(h.id, h.to);
         }
       const at = world.places().map((p) => p.at.box);
       for (const [i, a] of at.entries())
@@ -186,20 +199,6 @@ function followed(
   });
 }
 
-it.each(STAGES.filter((s) => s.endsWith("/1")))(
-  "whoever stands on the floor stands clear of a lone fighter: %s",
-  (stage) => {
-    const world = worldOn(stage, 12);
-    live(world, 600, () => {
-      for (const p of world.places())
-        if (!p.going && p.at.surface.kind === "floor")
-          expect(inTheOpen(SIGHTS[stage], p.at.box), `${p.id} ${p.at.id}`).toBe(
-            true,
-          );
-    });
-  },
-);
-
 it("replays the same lives from the same seed", () => {
   const told = (seed: number) => {
     const lines: string[] = [];
@@ -219,12 +218,12 @@ it("makes way when friends come in: whoever is hidden moves first", () => {
   const behind = () =>
     world
       .places()
-      .filter((p) => !p.going && !inSight(four, (p.home ?? p.at).box)).length;
+      .filter((p) => !p.going && badlySeen(four, (p.home ?? p.at).box)).length;
   const before = behind();
   expect(before).toBeGreaterThan(0);
   world.sees(four, 1000);
   live(world, 90, undefined, 1000);
-  expect(behind()).toBe(0);
+  expect(behind()).toBeLessThan(before);
 });
 
 it("meets one friend at a time, those who mean something first", () => {

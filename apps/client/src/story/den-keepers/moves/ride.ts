@@ -92,10 +92,10 @@ function bending(
   return trace;
 }
 
-/** Fliers go in a low arc. */
-export function arc(from: Point, to: Point, step: number): Trace {
+/** Fliers go in a low arc: up over the line, or `bow` times that under it. */
+export function arc(from: Point, to: Point, step: number, bow = 1): Trace {
   const length = far(from, to),
-    lift = Math.min(26, length * 0.14),
+    lift = Math.min(26, length * 0.14) * bow,
     n = Math.max(2, Math.round(length / step));
   return Array.from({ length: n + 1 }, (_, k) => {
     const t = k / n;
@@ -143,8 +143,8 @@ const turnsBack = (way: Way, points: readonly Point[], to: Point) => {
 
 /** The whole trip; a climber heads up when it is at rest. */
 export function rideOf(id: RaidBossId, legs: readonly Leg[]): Stretch[] {
-  const runs: { way: Way; ms: number; points: Point[] }[] = [];
-  for (const { way, from, to, ms } of legs) {
+  const runs: { way: Way; ms: number; points: Point[]; bow?: number }[] = [];
+  for (const { way, from, to, ms, bow } of legs) {
     const last = runs[runs.length - 1];
     if (
       last?.way === way &&
@@ -152,9 +152,9 @@ export function rideOf(id: RaidBossId, legs: readonly Leg[]): Stretch[] {
       !turnsBack(way, last.points, to)
     )
       last.points.push(to);
-    else runs.push({ way, ms, points: [from, to] });
+    else runs.push({ way, ms, points: [from, to], bow });
   }
-  return runs.map(({ way, ms, points }) => {
+  return runs.map(({ way, ms, points, bow }) => {
     const step = STEP[way] ?? 12;
     if (way === "mount") {
       const { samples, length } = stretchOf(way, straight(points, step), 1);
@@ -164,7 +164,7 @@ export function rideOf(id: RaidBossId, legs: readonly Leg[]): Stretch[] {
       way === "climb"
         ? bending(points, step, 0)
         : way === "fly" && points.length === 2
-          ? arc(points[0], points[1], step)
+          ? arc(points[0], points[1], step, bow)
           : straight(points, step);
     return stretchOf(way, trace, SPEED[id][way]!);
   });

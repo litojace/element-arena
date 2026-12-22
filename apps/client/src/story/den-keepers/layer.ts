@@ -147,7 +147,7 @@ export function mountKeepers(
         lives.sees(seen);
         const joined = seen.fighters[seen.fighters.length - 1];
         if (before && joined && seen.fighters.length > before.fighters.length)
-          lives.noticed((joined[0] + joined[2]) / 2);
+          lives.noticed(joined.x);
       }
       draw();
     }, SETTLES_MS);

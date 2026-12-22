@@ -11,16 +11,17 @@ import { slotsOf, type AtHand, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import {
   awayFromControls,
-  behindFigures,
+  badlySeen,
+  behindFighters,
   grown,
-  hidden,
-  inSight,
-  inTheOpen,
+  mayRest,
+  WELL_SEEN,
   type Sight,
 } from "../sight";
 import { ALONG, UP } from "../moves/gaits";
 import { pathTo, type Leg, type Track } from "../moves/paths";
 import { arc } from "../moves/ride";
+import { firstPlaces } from "./opening";
 import {
   BARE,
   FRIEND,
@@ -49,23 +50,16 @@ const VISIT = [7000, 12_000] as const;
 const STROLL = 320;
 /** Between two bodies at rest. */
 const APART = 6;
-/** Arrangements tried at the opening: the one that hides least is kept. */
-const TRIES = 24;
+/** How much more hidden a place may be than the best there is. */
+const SLACK = 0.08;
+/** The same on the floor while arrangements are tried, to try more. */
+const LOOSE = 0.3;
 /** Between two looks along a flight, units. */
 const FLIGHT_STEP = 12;
+/** The arcs a flier may take, the nicest first (moves/ride.ts). */
+const BOWS = [1, 0, -1, -3] as const;
 /** Who can go up a wall leaves the floor to those who can't. */
 const LEAVES_FLOOR = 0.3;
-/** The order they find their first places in: the hardest to place first. */
-const ORDER: readonly RaidBossId[] = [
-  "tidewyrm",
-  "somnara",
-  "grumblecrag",
-  "storm-twins",
-  "emberwing",
-  "prismatail",
-  "gloomshade",
-];
-
 export type Happening =
   /** It sets out; the stage plays the legs and says when it is there. */
   | {
@@ -152,7 +146,9 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     for (const { offer } of slot.has) add(GIVES[offer], likes[offer] ?? 0);
     const x = middle(slot.box);
     if (
-      [...others, ...seen.fighters].some((b) => Math.abs(middle(b) - x) < NEAR)
+      [...others.map(middle), ...seen.fighters.map((f) => f.x)].some(
+        (at) => Math.abs(at - x) < NEAR,
+      )
     )
       add(FRIEND, 1);
     return gives;
@@ -171,8 +167,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       need +
       random() * 0.12 -
       Math.max(0, crowd - 1) * 0.35 -
-      hidden(seen, slot.box) * 0.3 -
-      behindFigures(seen, slot.box) * 1.5 -
+      behindFighters(seen, slot.box) * 1.5 -
       (UP[life.id] && slot.surface.kind === "floor" ? LEAVES_FLOOR : 0) -
       (life.upset ? -away / 700 : away / 2600) -
       (slot.has.some((h) => life.lately.includes(h.of)) ? 0.5 : 0)
@@ -190,43 +185,50 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       (s) =>
         !others.some((b) => overlap(grown(b, APART), s.box)) &&
         (!from || Math.abs(s.x - from.x) + Math.abs(s.y - from.y) > steps) &&
-        (ALONG[life.id] !== "fly" || fliesTo(s, from)),
+        (ALONG[life.id] !== "fly" || flightTo(s, from) !== undefined),
     );
-  /** Whether a flier is well away from every control there and all the way. */
-  function fliesTo(to: Slot, from?: Slot) {
-    if (!awayFromControls(seen, to.box)) return false;
+  /** The arc that keeps a flier well away from every control, if one does. */
+  function flightTo(to: Slot, from?: Slot): number | undefined {
+    if (!awayFromControls(seen, to.box)) return undefined;
     // Whoever is too near one already gets away from it.
-    if (!from || !awayFromControls(seen, from.box)) return true;
-    return arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP).every(
-      ({ at: [x, y] }) =>
-        awayFromControls(seen, moved(from.box, x - from.x, y - from.y)),
+    if (!from || !awayFromControls(seen, from.box)) return BOWS[0];
+    return BOWS.find((bow) =>
+      arc([from.x, from.y], [to.x, to.y], FLIGHT_STEP, bow).every(
+        ({ at: [x, y] }) =>
+          awayFromControls(seen, moved(from.box, x - from.x, y - from.y)),
+      ),
     );
   }
-
   /**
-   * The places worth going to: on the floor in the open, or else in sight.
-   * At the opening, better half seen than nowhere: the least hidden.
+   * The places worth going to: under no control, and hardly more hidden
+   * than the best one free. On the floor clear of every fighter wherever
+   * that can be had, and nobody leaves a good place for a hidden one.
    */
-  function goodOf(free: readonly Slot[], from?: Slot): readonly Slot[] {
-    const seenWell = free.filter((s) => inSight(seen, s.box)),
-      open = seenWell.filter(
-        ({ surface, box }) => surface.kind !== "floor" || inTheOpen(seen, box),
-      );
-    // Nobody leaves the open to stand behind an ear.
-    if (open.length || (from && inTheOpen(seen, from.box))) return open;
-    if (seenWell.length || from) return seenWell;
-    return [...free]
-      .sort((a, b) => hidden(seen, a.box) - hidden(seen, b.box))
-      .slice(0, 1);
+  function goodOf(free: readonly Slot[], slack: number, from?: Slot) {
+    const places = free
+        .filter((s) => mayRest(seen, s.box))
+        .map((slot) => ({ slot, hides: behindFighters(seen, slot.box) })),
+      least = Math.min(...places.map((p) => p.hides)),
+      here = from && behindFighters(seen, from.box),
+      most = here === undefined ? Infinity : Math.max(WELL_SEEN, here);
+    return places
+      .filter(({ slot, hides }) =>
+        slot.surface.kind === "floor"
+          ? least > 0 && here !== 0
+            ? hides <= Math.min(most, least + slack)
+            : hides === 0
+          : hides <= Math.min(most, least + SLACK),
+      )
+      .map((p) => p.slot);
   }
 
   /** The best place for it now, other than where it is. */
-  function choose(life: Life, from?: Slot): Slot | undefined {
+  function choose(life: Life, from?: Slot, slack = SLACK): Slot | undefined {
     const others = taken(life),
       free = freeFor(life, others, from);
     let best: Slot | undefined,
       most = -Infinity;
-    for (const slot of goodOf(free, from)) {
+    for (const slot of goodOf(free, slack, from)) {
       const s = score(life, slot, others, from);
       if (s > most) [best, most] = [slot, s];
     }
@@ -254,39 +256,29 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       taps: [],
     };
   };
-  const everyone = [...ids]
-    .sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
-    .map(newLife)
-    .filter((l) => l.slots.length);
+  const everyone = [...ids].map(newLife).filter((l) => l.slots.length);
 
-  /** Gives everyone a first place; how much of them is hidden in all. */
-  function arrange(): { at: Map<Life, Slot>; hides: number } {
-    lives.length = 0;
-    const at = new Map<Life, Slot>();
-    let hides = 0;
-    for (const life of everyone) {
-      const first = choose(life);
-      if (!first) {
-        // No place at all counts as worse than a hidden one.
-        hides += 100;
-        continue;
-      }
-      life.at = first;
-      at.set(life, first);
-      lives.push(life);
-      if (!inSight(seen, first.box)) hides += hidden(seen, first.box);
-      else hides += behindFigures(seen, first.box);
-    }
-    return { at, hides };
-  }
+  /** Everyone at a first place. */
   function settle(now: number) {
-    let best = arrange();
-    for (let i = 1; i < TRIES && best.hides; i++) {
-      const next = arrange();
-      if (next.hides < best.hides) best = next;
-    }
+    const floorOnly = (l: Life) =>
+      !UP[l.id] && l.slots.every((s) => s.surface.kind !== "air");
+    const at = firstPlaces<Life, Slot>({
+      groups: [
+        everyone.filter(floorOnly),
+        everyone.filter((l) => !floorOnly(l)),
+      ],
+      choose(life, placed) {
+        lives.length = 0;
+        for (const [other, slot] of placed) {
+          other.at = slot;
+          lives.push(other);
+        }
+        return choose(life, undefined, LOOSE);
+      },
+      hides: (slot) => behindFighters(seen, slot.box),
+    });
     lives.length = 0;
-    for (const [life, slot] of best.at) {
+    for (const [life, slot] of at) {
       life.at = slot;
       if (life.id === "tidewyrm") life.home = slot;
       stay(life, now);
@@ -304,7 +296,8 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     const busy = going().map((l) => l.track);
     const track: Track = busy.includes("back") ? "front" : "back";
     life.track = track;
-    return pathTo({ id: life.id, room, from: life.at, to, track, scoots });
+    const bow = flightTo(to, life.at);
+    return pathTo({ id: life.id, room, from: life.at, to, track, scoots, bow });
   }
 
   function send(life: Life, to: Slot, scoots?: true): Happening {
@@ -333,13 +326,17 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     return { kind: "go", id: life.id, legs: [...out, ...back], to: life.at };
   }
 
+  const muchBetter = (to: Slot, than: Slot) =>
+    !mayRest(seen, than.box) ||
+    behindFighters(seen, to.box) < behindFighters(seen, than.box) - 0.1;
+
   /** Where this one goes, if anywhere is better than here. */
   function setOut(life: Life, now: number): Happening | undefined {
     if (life.home) {
       // Its tub is behind a fighter: it moves house.
-      if (!inSight(seen, life.home.box) && life.at === life.home) {
+      if (badlySeen(seen, life.home.box) && life.at === life.home) {
         const to = choose(life, life.home);
-        if (to) return send(life, to, true);
+        if (to && muchBetter(to, life.home)) return send(life, to, true);
       }
       if (life.at !== life.home) return send(life, life.home);
     }
@@ -436,7 +433,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     sees(next: Sight, now: number) {
       seen = next;
       for (const l of lives)
-        if (!inSight(seen, (l.home ?? l.at).box)) l.due = Math.min(l.due, now);
+        if (badlySeen(seen, (l.home ?? l.at).box)) l.due = Math.min(l.due, now);
     },
 
     /** The player's fighter changed, or a friend came in: the nearest look. */

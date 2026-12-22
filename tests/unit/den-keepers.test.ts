@@ -9,22 +9,19 @@ import {
   moveKeeper,
   settleKeepers,
 } from "../../packages/shared/src/den-keepers";
-import { DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { HABITS } from "../../apps/client/src/story/den-keepers/habits";
+import {
+  HABITS,
+  momentsOf,
+} from "../../apps/client/src/story/den-keepers/habits";
 import { SHEETS } from "../../apps/client/src/story/den-keepers/painted/sheets";
 import { bubbleSpot } from "../../apps/client/src/story/den-keepers/bubble-spot";
 import {
   STIR_AT_ONCE,
   stirring,
 } from "../../apps/client/src/story/den-keepers/stirs";
-import {
-  HIT,
-  middleOf,
-  placeOf,
-  stageShape,
-} from "../../apps/client/src/story/den-keepers/spots";
+import { viewsMarkup } from "../../apps/client/src/story/den-keepers/views";
 import { bringsKeeper } from "../../apps/client/src/story/story-result-events";
 import {
   KEEPERS_DIR,
@@ -149,55 +146,6 @@ describe("who is in the den", () => {
   });
 });
 
-describe("where they live", () => {
-  it("knows a long phone, a phone or desktop, and a tablet by their shape", () => {
-    for (const [w, h, shape] of [
-      [667, 375, "phone"],
-      [1440, 900, "phone"],
-      [1920, 1080, "phone"],
-      [844, 390, "long"],
-      [852, 393, "long"],
-      [1024, 768, "tablet"],
-      [1180, 820, "tablet"],
-      [1133, 744, "tablet"],
-    ] as const)
-      expect(stageShape(w, h), `${w}x${h}`).toBe(shape);
-  });
-
-  it("keeps a place for more fighters until a later one, the shape's own first", () => {
-    const x = (n: number, shape: "phone" | "tablet") =>
-      placeOf("club", "prismatail", n, shape).x;
-    expect(x(2, "phone")).toBe(x(3, "phone"));
-    expect(x(4, "phone")).not.toBe(x(3, "phone"));
-    expect(x(2, "tablet")).not.toBe(x(2, "phone"));
-    // A shape without its own keeps everyone's.
-    expect(placeOf("club", "gloomshade", 4, "tablet")).toBe(
-      placeOf("club", "gloomshade", 1, "phone"),
-    );
-  });
-
-  const STAGES = (["phone", "long", "tablet"] as const).flatMap((shape) =>
-    [1, 2, 3, 4].map((fighters) => ({ shape, fighters })),
-  );
-  it.each(DEN_IDS)(
-    "%s: a finger on the middle of one never takes another",
-    (den) => {
-      for (const { shape, fighters } of STAGES)
-        for (const id of DEN_KEEPER_IDS)
-          for (const other of DEN_KEEPER_IDS) {
-            if (other === id) continue;
-            const a = middleOf(placeOf(den, id, fighters, shape)),
-              b = middleOf(placeOf(den, other, fighters, shape));
-            expect(
-              Math.abs(a.x - b.x) > HIT.w / 2 ||
-                Math.abs(a.y - b.y) > HIT.h / 2,
-              `${id} under ${other}, ${shape}, ${fighters} on the stage`,
-            ).toBe(true);
-          }
-    },
-  );
-});
-
 describe("who stirs", () => {
   afterEach(() => vi.useRealTimers());
 
@@ -295,42 +243,45 @@ describe("the painted Keepers", () => {
     ).toBe(inputsHash());
   });
 
-  it.each(DEN_KEEPER_IDS)("%s has every part its moves name", (id) => {
-    expect(existsSync(`${PAINTED_DIR}keeper-${id}.webp`)).toBe(true);
-    const painted = SHEETS[id].parts.map((p) => p.name),
-      h = HABITS[id];
-    // Its shade on the wall is no part of it (place.ts).
-    expect([...h.groups.flatMap((g) => g.parts), "shade"].sort()).toEqual(
-      [...painted].sort(),
-    );
-    for (const name of [
-      ...h.blinks,
-      ...h.faces,
-      ...Object.keys(h.loops ?? {}),
-      ...Object.keys(h.pivots ?? {}),
-      ...[...h.habit, ...h.tap].flatMap((act) => act.parts),
-    ])
-      expect(painted).toContain(name);
-    // A face to answer a tap with, and something it does by itself.
-    expect(h.faces.length).toBeGreaterThan(0);
-    expect(h.habit.length).toBeGreaterThan(0);
-  });
+  it.each(DEN_KEEPER_IDS)(
+    "%s has every part its views and moves name",
+    (id) => {
+      expect(existsSync(`${PAINTED_DIR}keeper-${id}.webp`)).toBe(true);
+      const painted = SHEETS[id].parts.map((p) => p.name),
+        h = HABITS[id];
+      // Each once: a part is found by its name.
+      expect(new Set(painted).size).toBe(painted.length);
+      expect(painted).toEqual(
+        expect.arrayContaining(h.groups.flatMap((g) => [...g.parts])),
+      );
+      const shown = [...viewsMarkup(id).matchAll(/data-view="(\w+)"/g)].map(
+        ([, view]) => view,
+      );
+      for (const view of shown) {
+        const m = momentsOf(id, view);
+        for (const name of [
+          ...m.blinks,
+          ...m.faces,
+          ...[...m.habit, ...m.tap].flatMap((act) => act.parts),
+        ])
+          expect(painted, `${view}: ${name}`).toContain(name);
+      }
+      for (const name of [
+        ...Object.keys(h.loops ?? {}),
+        ...Object.keys(h.pivots ?? {}),
+      ])
+        expect(painted).toContain(name);
+    },
+  );
 
-  it("have every piece of furniture their places name", () => {
-    const pieces = SHEETS.perches.parts.map((p) => p.name);
-    for (const den of DEN_IDS)
-      for (const id of DEN_KEEPER_IDS)
-        for (const shape of ["phone", "long", "tablet"] as const)
-          for (const fighters of [1, 2, 3, 4]) {
-            const { behind = [], front = [] } = placeOf(
-              den,
-              id,
-              fighters,
-              shape,
-            );
-            for (const piece of [...behind, ...front])
-              expect(pieces, `${den}, ${id}`).toContain(piece);
-          }
+  it("each answers a tap with a move wherever it rests", () => {
+    for (const id of DEN_KEEPER_IDS)
+      for (const view of ["rest", "wall", "peek", "bubble"])
+        if (viewsMarkup(id).includes(`data-view="${view}"`))
+          expect(
+            momentsOf(id, view).tap.length,
+            `${id}, ${view}`,
+          ).toBeGreaterThan(0);
   });
 
   it("the game never paints one itself: the painter stays with the script", () => {

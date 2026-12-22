@@ -1,8 +1,9 @@
 # Keepers in your den
 
 Befriend a chapter's Keeper in Story mode and a small one moves into your
-Lobby den: Cragmuff warm by the cabin's hearth, Inkpurr on the curtain rod,
-Snoozaku asleep in the wicker basket. Finish the story and the whole bunch lives there. Friends in
+Lobby den and lives there: Prismell crawls up the wall, Inkpurr peeks out from
+behind the curtain, Snoozaku sleepwalks into the sun. Finish the story and
+the whole bunch is home. Friends in
 your party stand in your den, so they see them too. No other mode gives
 one and the Shop doesn't sell them.
 
@@ -36,48 +37,121 @@ was a friend by then, so a later friend is known as new), written by
 (`apps/server/src/den-keepers.ts`) read and change it; moving one you
 haven't befriended is refused.
 
-## Where they live
+## The room map
 
-Each Keeper **lives in the room** (the owner's rule, 22 Dec): it sits on, in
-or hangs from something the den has, or from one small piece of furniture
-that belongs there, drawn in the den's own pen, wood, light and shadow. They
-are at different heights and depths, never a row; each has a contact
-shadow or a shade on the wall, and the room's light on it; something covers
-part of it where that makes sense (the blanket, the stockings, the water).
-Nothing new hangs over a window, a clock, a picture or a door. Before a
-place is done, ask at 3x zoom: what holds it up, where does that end, which
-way does the shadow fall, does it lie as it would
-([scenery-style.md](scenery-style.md)).
+A Keeper is only ever on a **surface that can hold it** (the owner's rule,
+22 Dec). A line in the picture is not a surface: a trim, a frame, a rod or a
+board's edge has no depth to stand on, and a curtain hangs in front of the
+wall. Nothing is drawn to hold a Keeper up either: no hooks, no shelves of
+its own.
 
-A place is data, in the den's drawing units: `spots/<den>.ts`, one file a
-den. It holds for everyone unless more fighters or another shape of stage
-needs another:
+Each den has a map, as data in its drawing units
+(`story/den-keepers/rooms/<den>.ts`): its **objects** (what hangs, what
+stands on the floor, what is flat on the wall, and why nobody stands on it)
+and its **surfaces** (floor, tops, walls, glass, air, behind a curtain) with
+the depth each has, what stands on it already and how that is known (read
+from the drawing, or judged by eye). `rooms/fits.ts` says whether a Keeper
+fits a surface, and why not. `npx tsx scripts/keeper-paint/room-maps.mts`
+draws the maps over the dens to look at.
 
-- **by fighters**, 1 to 4: "from that many up", for the Keepers a fighter,
-  a name or an invite would hide;
-- **by the stage's shape** (`stageShape`): `long` phones show more room at
-  the sides, `tablet`s less, everything else is `every`.
+## Who can be where
 
-A Keeper is a button of at least 44 px on the smallest phone (`HIT`). A
-fighter's tap box is looser than its drawing, so a tap on the middle of a
-Keeper seen beside one is the Keeper's (`layer.ts`).
+By nature (`rooms/bodies.ts`):
 
-The Clubhouse, the Snow cabin and the Space deck are lived in this way. The
-other five still use the first layout, a row high on the wall
-(`spots/row.ts`), until theirs are approved.
+| Keeper      | Where                                    | Gets about                                   |
+| ----------- | ---------------------------------------- | -------------------------------------------- |
+| Cragmuff    | floor, deep low tops                     | walks; heavy, never jumps high               |
+| Tidelotl    | its tub, on the floor                    | bounces off in a water bubble, and home      |
+| Inkpurr     | anywhere ink can lie, or a top holds it  | melts, flows, climbs as a flat stain         |
+| Snoozaku    | floor, cushions; brings its own cloud    | sleepwalks                                   |
+| Prismell    | floor, wall, glass, its whole foot on it | crawls, bending round, tail after head       |
+| Lumiwick    | air                                      | flies, its shade on the floor under it       |
+| Storm Twins | air                                      | fly together, their shade on the floor below |
+
+**Reach.** A place counts only if there is a way to it the player can see
+(`rooms/reach.ts`, `moves/paths.ts`): up from the floor where nothing hangs,
+across the panelling (crossing a trim is fine, resting on it isn't), in
+under a curtain's hem. Nobody appears anywhere, except as the Lobby opens.
+
+**Neighbours** (the cats, the owl, the robot, the vacuum) were there first:
+no place and no way goes through them.
+
+## Between the fighters
+
+`stage-boxes.ts` measures what the Lobby shows of the den once the stage
+stands still: the view, the fighters, every control and name. `sight.ts`
+judges places with it:
+
+- On the floor they rest clear of every fighter, its ears and tail too;
+  where a party leaves no such place, at most a fifth behind one. They pass
+  behind a fighter and never stop there.
+- Nobody rests under a control. Walking past behind one is fine: the
+  control takes the tap.
+- Fliers stay 12 px from every control, on their way as well.
+- When friends come in, whoever is hidden moves first.
+- A 4:3 screen with a party of two has clear floor for two bodies: there a
+  third may stand about a third behind a fighter.
+
+`tests/unit/fixtures/den-sights.json` holds twenty measured stages (five
+sizes, one to four fighters) that the tests have them live on. Measure again
+after moving something in the Lobby:
+
+```bash
+npx playwright test --config scripts/keeper-paint/playwright.config.ts sights
+```
+
+## A mind of their own
+
+Small lives on the player's phone: no server and no model
+(`minds/world.ts`, pure, seeded, so a test replays it). In a party each
+phone shows its own.
+
+- Each has four **needs** that grow with time at its own pace: rest, play,
+  curiosity, company (`minds/natures.ts`).
+- Things in the room **offer** something: warm, soft, light, electric,
+  noise, water, shiny, glass, view, hide. A place gives what is within
+  reach of it, as much as this Keeper likes that.
+- It goes to the best free place, does something with what is there, stays
+  as long as it is like it to, and chooses again. With nowhere better to be
+  it takes a turn round the room.
+- Two who come near each other **meet**, one meeting at a time: the Twins
+  buzz Cragmuff and scatter, Inkpurr settles by Snoozaku, Lumiwick lights
+  Prismell's shell; any other two nod.
+- They look round when your fighter changes or a friend comes in.
+- One tap too many (`patience`) and it goes elsewhere.
+
+**At most two are on the move at once**, and who breathes and bobs counts
+with them (`stirs.ts`). `lives.ts` asks the world what happens and has the
+puppets play it; its clock stands still while the Lobby is covered.
+
+## How they get about
+
+`moves/ride.ts` turns a way into movement: it starts and stops gently, steps
+keep time with the ground covered so no foot slides, whoever walks stops to
+turn round, and a snail bends round its corners. `puppet.ts` plays it with
+transform and opacity on painted views (`views.ts`): at rest, from the front
+as it turns, walking, crawling, melted, in the bubble, on a wall, looking
+out past a curtain.
+
+Each has a shade on what it is on: under its feet, down and to the right on
+a wall (the dens' sun), only a thin one on glass, and on the floor under a
+flier, smaller the higher it is.
+
+A Keeper is a button of at least 44 px on the smallest phone (`HIT` in
+`size.ts`). A fighter's tap box is looser than its drawing, so a tap on the
+middle of a Keeper seen beside one is the Keeper's (`layer.ts`).
 
 ### Kept free for the finale
 
 The story's finale may bring a hollow of leaves with someone asleep in it,
 some evenings. Nothing is built for it. Keep this much free for it (about
-130 wide, 90 tall, its foot at the point), low on the wall left of a lone
-fighter:
+130 wide, 90 tall, its foot at the point), left of a lone fighter:
 
-| Den        | x, y     | Beside                   |
-| ---------- | -------- | ------------------------ |
-| Clubhouse  | 600, 480 | under Snoozaku's cushion |
-| Snow cabin | 600, 490 | right of the hearth      |
-| Space deck | 610, 500 | right of the console     |
+| Den        | x, y     | Beside               |
+| ---------- | -------- | -------------------- |
+| Clubhouse  | 600, 480 | right of the window  |
+| Snow cabin | 600, 490 | right of the hearth  |
+| Space deck | 610, 500 | right of the console |
 
 A fighter stands there in a party: it needs a second place then, to be
 chosen when it is drawn, as do the five dens still to come.
@@ -85,8 +159,7 @@ chosen when it is drawn, as do the five dens still to come.
 ## What each one does
 
 `habits.ts` holds the seven rows; `acts.ts` plays them. At rest each
-breathes, floats, hangs or bobs, two Keepers at a time in turn
-(`stirs.ts`), so seven cost the Lobby no more frames than two. Every second
+breathes, floats or bobs, two Keepers at a time in turn (`stirs.ts`). Every second
 or two one of them blinks, or does its habit. Tapped, it makes a face, moves,
 and says its line (`keepers.say.*`, six languages).
 
@@ -105,8 +178,12 @@ your fighter's, and your fighter's ends a Keeper's.
 | Lumiwick    | waves its ribbons        | bounces up out of reach        |
 | Storm Twins | bob in turn              | Fizz jumps, Crackle sighs      |
 
-**Reduce motion and Low graphics** keep them still: a tap still brings the
-face and the line.
+Off its feet its answer is another: behind a curtain Inkpurr ducks out of
+sight and peeps out again, on a wall Prismell folds its stalks in, the bubble
+bounces. On its way it stops for as long as it talks.
+
+**Reduce motion and Low graphics** keep each still at one good place: a tap
+still brings the face and the line.
 
 ## Sounds
 
@@ -118,15 +195,15 @@ the effects volume, and is silent under a screen and in the Plaza.
 ## Painted once
 
 A Keeper is its raid boss, in the raid's own art (`paint/rigs.ts` takes the
-boss's rig), posed for the den (`paint/looks.ts`) with its seat
-(`paint/perches.ts`). The game never draws one: a script paints each into a
+boss's rig), posed for the den (`paint/looks.ts`), on its way
+(`paint/going.ts`), on a wall (`paint/on-wall.ts`), with its own tub or cloud
+(`paint/seats.ts`). The game never draws one: a script paints each into a
 sheet of parts, `story/den-keepers/painted/keeper-*.webp`, and the game
 shows the parts as pictures that turn by transform and opacity. After
-changing a pose, a piece of furniture (`paint/furniture-<den>.ts`), a
-Keeper's size (`spots/size.ts`) or a boss's art:
+changing a pose, a Keeper's size (`size.ts`) or a boss's art:
 
 ```bash
-npx playwright test --config scripts/keeper-paint/playwright.config.ts
+npx playwright test --config scripts/keeper-paint/playwright.config.ts paint
 ```
 
 and commit `painted/` in the same PR (`tests/unit/den-keepers.test.ts`
@@ -143,9 +220,9 @@ when three are in (`story/den-keepers/prize.ts`).
 ## A new Keeper
 
 1. Its chapter names it (`keeper` and `finale`): that makes it winnable.
-2. A place in every den (`spots/<den>.ts`), for each shape and party size
-   where the first one is hidden; its furniture in `paint/`.
-3. Its pose in `paint/looks.ts`, its row in `habits.ts`; paint it.
+2. Its body and where it can be by nature (`rooms/bodies.ts`), how it goes
+   (`moves/gaits.ts`), what it is like (`minds/natures.ts`).
+3. Its views in `paint/` and `views.ts`, its row in `habits.ts`; paint it.
 4. Its line in six languages (`i18n/areas/storykeepers/`).
 
 ## Tests

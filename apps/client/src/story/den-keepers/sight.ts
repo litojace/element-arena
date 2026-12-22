@@ -6,12 +6,16 @@
  */
 import type { Box } from "./rooms/types";
 
+/** A fighter as it is drawn, not its tap box. */
+export interface Figure {
+  /** Its middle. */
+  x: number;
+  /** Each of its parts: ears, wings and tail too. */
+  parts: readonly Box[];
+}
 export interface Sight {
   view: Box;
-  /** Bodies, not their tap boxes: someone resting behind one isn't seen. */
-  fighters: readonly Box[];
-  /** Each one whole, with its ears and its tail: same order. */
-  figures: readonly Box[];
+  fighters: readonly Figure[];
   /** Controls, cards and names. */
   controls: readonly Box[];
   /** How far from a control whoever flies stays, on its way too. */
@@ -35,12 +39,41 @@ export const grown = ([x0, y0, x1, y1]: Box, by: number): Box => [
 /** How much of `a` is under `b`, 0 to 1. */
 export const covered = (a: Box, b: Box) => area(shared(a, b)) / area(a);
 
-/** A fighter hides at most this much of someone resting. */
-const BEHIND_FIGHTER = 0.2;
 /** A control takes at most this much of its picture, and none of its middle. */
 const BEHIND_CONTROL = 0.08;
 /** The screen's edge cuts at most this much of it: whole, but for a hair. */
 const PAST_THE_EDGE = 0.02;
+
+/** Worked out once a stage for each place: they are asked for often. */
+function onceAStage<T>(of: (sight: Sight, box: Box) => T) {
+  const stages = new WeakMap<Sight, WeakMap<Box, { is: T }>>();
+  return (sight: Sight, box: Box): T => {
+    let stage = stages.get(sight);
+    if (!stage) stages.set(sight, (stage = new WeakMap()));
+    let known = stage.get(box);
+    if (!known) stage.set(box, (known = { is: of(sight, box) }));
+    return known.is;
+  };
+}
+
+/** Points looked at across a box, and as many down it. */
+const LOOKS = 12;
+/** How much of `box` is behind a fighter's drawing, 0 to 1. */
+export const behindFighters = onceAStage((sight, box) => {
+  const [x0, y0, x1, y1] = box,
+    // Parts lie over each other, so points are counted, not areas.
+    over = sight.fighters
+      .flatMap((f) => f.parts)
+      .filter((p) => covered(box, p) > 0);
+  let hit = 0;
+  for (let i = 0; i < LOOKS; i++)
+    for (let j = 0; j < LOOKS; j++) {
+      const x = x0 + ((i + 0.5) / LOOKS) * (x1 - x0),
+        y = y0 + ((j + 0.5) / LOOKS) * (y1 - y0);
+      if (over.some((p) => x > p[0] && x < p[2] && y > p[1] && y < p[3])) hit++;
+    }
+  return hit / LOOKS ** 2;
+});
 
 /** The middle half of a box: what a finger aims at. */
 export const middleHalf = ([x0, y0, x1, y1]: Box): Box => {
@@ -50,35 +83,22 @@ export const middleHalf = ([x0, y0, x1, y1]: Box): Box => {
 };
 
 /**
- * How badly someone resting at `box` would be seen: 0 whole, 1 and more not
- * to be chosen while there is anything better.
+ * Whether one may rest at `box`: whole on the screen and under no control.
+ * How much a fighter hides is another matter (behindFighters).
  */
-export function hidden(sight: Sight, box: Box): number {
+export const mayRest = onceAStage((sight, box) => {
   const out = 1 - covered(box, sight.view),
-    fighters = sight.fighters.reduce((sum, f) => sum + covered(box, f), 0),
-    controls = sight.controls.reduce((sum, c) => sum + covered(box, c), 0),
-    pressed = sight.controls.some((c) => covered(middleHalf(box), c) > 0);
+    controls = sight.controls.reduce((sum, c) => sum + covered(box, c), 0);
   return (
-    out / PAST_THE_EDGE +
-    controls / BEHIND_CONTROL +
-    fighters / BEHIND_FIGHTER +
-    (pressed ? 10 : 0)
+    out / PAST_THE_EDGE + controls / BEHIND_CONTROL < 1 &&
+    !sight.controls.some((c) => covered(middleHalf(box), c) > 0)
   );
-}
-/** How much of it is behind an ear, an arm or a tail: better not. */
-export const behindFigures = (sight: Sight, box: Box) =>
-  sight.figures.reduce((sum, f) => sum + covered(box, f), 0);
+});
 /** Whether someone in the air at `box` is well away from every control. */
 export const awayFromControls = ({ controls, berth }: Sight, box: Box) =>
   controls.every((c) => covered(grown(box, berth), c) === 0);
 
-/** Whether one may rest there on this stage. */
-export const inSight = (sight: Sight, box: Box) => hidden(sight, box) < 1;
-/** In sight, and clear of every fighter to its ears and tail: the best. */
-export const inTheOpen = (sight: Sight, box: Box) =>
-  inSight(sight, box) && behindFigures(sight, box) === 0;
-/**
- * The most that may be hidden where a stage has no clear place left: about a
- * third behind a fighter, on a 4:3 screen with a party of two.
- */
-export const AT_A_PINCH = 1.6;
+/** With no more than this behind a fighter it is well seen. */
+export const WELL_SEEN = 0.2;
+export const badlySeen = (sight: Sight, box: Box) =>
+  !mayRest(sight, box) || behindFighters(sight, box) > WELL_SEEN;

@@ -5,6 +5,7 @@
  */
 import { denScale, type DenCamera } from "../../lobby-dens/camera";
 import type { Box } from "./rooms/types";
+import { figureBoxes } from "./figure-boxes";
 import type { Sight } from "./sight";
 
 const OFF_THE_RAIL =
@@ -14,10 +15,6 @@ export const CONTROLS = `.lobby-rail, ${OFF_THE_RAIL}`;
 export const FIGHTERS = ".lobby-fighter-art, .lobby-member-art";
 const NAMES = "#lobby-fighter-tag";
 
-/** A fighter's own body in its picture: the middle of it. */
-const BESIDE = 0.22;
-/** All of it, ears and tail: a little empty margin is left out. */
-const WHOLE = 0.1;
 /** Fliers stay this far from a control, px: 8 past its shadow. */
 const BERTH = 12;
 
@@ -60,17 +57,17 @@ export function measureSight(
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 1 && r.height > 1)
       .map(inDen);
-  const fighters = boxes(FIGHTERS);
-  const slimmer = ([x0, y0, x1, y1]: Box, by: number): Box => [
-    x0 + (x1 - x0) * by,
-    y0,
-    x1 - (x1 - x0) * by,
-    y1,
-  ];
   return {
     view: [x(all.left), y(all.top), x(all.right), y(all.bottom)],
-    fighters: fighters.map((f) => slimmer(f, BESIDE)),
-    figures: fighters.map((f) => slimmer(f, WHOLE)),
+    fighters: Array.from(document.querySelectorAll<HTMLElement>(FIGHTERS))
+      .filter((art) => art.getBoundingClientRect().width > 1)
+      .map((art) => {
+        const { left, right } = art.getBoundingClientRect();
+        return {
+          x: x((left + right) / 2),
+          parts: figureBoxes(art).map(inDen),
+        };
+      }),
     berth: BERTH / s,
     controls: [
       // The rail by its slab, which is wider and slants.
@@ -81,9 +78,12 @@ export function measureSight(
 }
 /** Whether two looks at the stage are the same to within a few units. */
 export const sameSight = (a: Sight, b: Sight) => {
-  // The whole figures move with the bodies.
   const flat = ({ view, fighters, controls }: Sight) =>
-    [view, ...fighters, ...controls].flat();
+    [
+      view,
+      ...fighters.flatMap(({ x, parts }) => [[x], ...parts]),
+      ...controls,
+    ].flat();
   const p = flat(a),
     q = flat(b);
   return (

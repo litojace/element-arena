@@ -90,23 +90,31 @@
   transition: opacity 0.3s;
   pointer-events: none;
 }
-/* The cloud floats a hand's breadth up, its shade under it; the tub is wide
-   and stands on the boards. */
+/* The cloud floats a little up, its shade under it; the tub is wide and
+   stands on the boards. Both are wider than their picture's foot, so the
+   shade's own middle shows round it. */
+:root[data-ui="poster"]
+  :is(
+    .dk[data-keeper="somnara"][data-view="rest"],
+    .dk[data-keeper="tidewyrm"][data-view="rest"],
+    .dk-seat
+  )
+  .dk-ground {
+  left: -72px;
+  top: -10px;
+  width: 152px;
+  height: 34px;
+  background: radial-gradient(
+    closest-side,
+    rgb(28 14 20 / 0.72),
+    rgb(28 14 20 / 0.62) 68%,
+    rgb(28 14 20 / 0)
+  );
+}
 :root[data-ui="poster"]
   .dk[data-keeper="somnara"][data-view="rest"]
   .dk-ground {
-  left: -62px;
-  top: 0;
-  width: 136px;
-  height: 22px;
-}
-:root[data-ui="poster"]
-  :is(.dk[data-keeper="tidewyrm"][data-view="rest"], .dk-seat)
-  .dk-ground {
-  left: -62px;
-  top: -10px;
-  width: 136px;
-  height: 27px;
+  top: -2px;
 }
 :root[data-ui="poster"] .dk-ground.is-far {
   opacity: 0.85;
