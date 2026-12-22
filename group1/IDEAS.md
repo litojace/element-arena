@@ -1,0 +1,15 @@
+# Group 1: the five Mythical dear ones, one line each
+
+Written before drawing. Names, prices and words stay. Times in seconds.
+
+| Piece | Idea | Silhouette | Motion | What sets it apart |
+| --- | --- | --- | --- | --- |
+| **Skyfall** entrance (2,500) "Ribbons of light fall from the sky" | A theatre curtain of northern light: two heavy drapes with real folds drop from the sky, their hems pool on the floor, then they swing open on a strip of night with the pole star, and you stand in the gap | two tied-back drapes and a tall gap | **fall, then part**; leaves as mist from the hem up | the only one that hangs and opens; green hem, violet top |
+| **Nova** entrance (level 65) "A star gathers into a point of light, then bursts into a nova" | The court's light is pulled off the floor in gold threads into one bright bead behind you; a held breath; it bursts into an eight-pointed star of cut light, and because the light is behind you your own shadow falls long towards us | eight long blades, wider than three fighters | **pull in, burst out**; the blades draw in and gold dust sinks to the floor and lies there | the only one with straight blades, and the only one that throws your shadow |
+| **Supernova** victory (4,500) "A supernova blooms behind you" | A star beside your head swells, falls in on itself, and opens into a nebula: torn, folded clouds with dark lanes, lit from the small hot star left in the middle, gold threads through them | ragged, lopsided cloud with holes, never a disc | **shrink, bloom, roll slowly outward** and thin | no straight line, no point, no ring anywhere; Nova is all straight lines |
+| **Meteor** victory (4,500) "Meteors streak across the sky behind you" | The clouds roll apart behind you on a night sky; small meteors cross it; one starts as a dot far off, grows, comes OUT of the sky past your shoulder with a rocky head and a fire tail, breaks up by your side and its pieces cool on the floor. Its fire lights the clouds as it passes | an oval of night in a frame of clouds, one thick diagonal through it | **cross and grow**, far upper right to near lower left | the only one with a window and with something flying out of it. Meteor finale (level 35): three small ones straight down, no sky |
+| **Sky-curtain** victory (4,500) "The whole sky ripples with light behind you" | You stand on a frozen lake among snowy pines; one ribbon of aurora winds down the sky from far away to right over you, its ripples run along it, and the ice mirrors it | a snake of light getting bigger, pines at both sides, a jagged sheet of ice | **unwind from far to near, ripple along** | changed from step 2 ("one wide wall") so it can't be mixed up with Skyfall's drapes: this one winds and has a place round it; sea-green with a rose hem |
+
+**For all five:** arrive within 0.5, best moment 0.5 to 1.5 (victories by 0.9), fade out.
+Within 340 × 190. Behind the fighter, floor only in front. No whole-court veil: dusk and
+light stay on the piece's own floor, so two at once never darken a court twice. One flash at most.
