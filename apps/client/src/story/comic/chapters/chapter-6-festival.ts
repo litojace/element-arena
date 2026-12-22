@@ -52,7 +52,7 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           ms: 8000,
           camera: {
             from: { x: 0, y: -7, zoom: 1.24 },
-            to: { x: 0, y: 2, zoom: 1.05 },
+            to: { x: 0, y: 1, zoom: 1.05 },
             ms: 6000,
           },
           props: [
