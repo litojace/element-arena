@@ -5,6 +5,7 @@ import {
   packSnapshot,
 } from "../../../tests/visual/harness/rooms";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+import type { BossForm } from "../boss-form";
 
 /** Where the boss stands (arena px); each of the twins stands a step to its side. */
 const BOSS_SPOT = [800, 400];
@@ -19,11 +20,16 @@ const CLIMBERS = [
   [95, 200],
 ];
 const LOOKS_AT = [130, 130];
-const TICKS = 40;
+/** Of its full health, in each chapter. */
+const HEALTH = { 1: 1, 2: 0.55, 3: 0.28 };
+/** Until the camera has arrived, and a new chapter's roar is over. */
+const TICKS = 90;
 
-export async function stageRaid(boss: RaidBossId) {
+export async function stageRaid({ boss, phase, form }: BossForm) {
   const page = window as any;
-  const arena: any = createRaidArena("RAID42", boss);
+  const arena: any = createRaidArena("RAID42", boss, {
+    variant: form === "ascendant" ? form : undefined,
+  });
   // Carry on the event numbering, or the client skips what happens.
   arena.serial = (page.__arena?.serial ?? 0) + 5000;
   arena.add("me", "Blaze", "voltkit");
@@ -31,7 +37,7 @@ export async function stageRaid(boss: RaidBossId) {
   arena.configure(1);
   arena.start();
   arena.phase = "playing";
-  arena.raid.gilded = false;
+  arena.raid.gilded = form === "gilded";
   arena.nextAttack = 1e6;
   const [x, y] = SPOTS_OF_THEIR_OWN[boss] ?? BOSS_SPOT;
   for (let t = 0; t < TICKS; t++) {
@@ -46,6 +52,7 @@ export async function stageRaid(boss: RaidBossId) {
     arena.tick();
     const bosses = arena.players.filter((p: any) => p.raidBoss);
     bosses.forEach((b: any, i: number) => {
+      b.hp = (HEALTH[phase] * arena.raid.maxHp) / bosses.length;
       b.x = x + (bosses.length > 1 ? (i * 2 - 1) * TWIN_STEP : 0);
       b.y = y;
       b.angle = Math.atan2(y + LOOKS_AT[1] - b.y, x + LOOKS_AT[0] - b.x);

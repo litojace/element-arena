@@ -1,5 +1,6 @@
 // A boss in its own raid on a phone (844 × 390), from the running client and
-// a real server arena: two climbers in front of it, the fight going on.
+// a real server arena: two climbers in front of it, the fight going on. A boss
+// is named with its chapter and form (boss-form.ts): "grumblecrag@3gilded".
 //   npx tsx scripts/boss-redesign/raid-shot.ts <outDir> <boss,boss,…> [scale] [look]
 import { mkdirSync } from "node:fs";
 import {
@@ -8,12 +9,14 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
+import { bossForm } from "./boss-form";
 import { HARNESS, withPage } from "./browser";
 
 const [, , out, bosses, scale = "2", look = ""] = process.argv;
 mkdirSync(out, { recursive: true });
 
-async function shoot(boss: string) {
+async function shoot(name: string) {
+  const cast = bossForm(name);
   await withPage(
     {
       width: 844,
@@ -35,23 +38,23 @@ async function shoot(boss: string) {
       );
       await page.evaluate(
         (boss) => (window as any).__room("raid", { boss }),
-        boss,
+        cast.boss,
       );
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
       await page.evaluate(
-        async ({ root, boss }) => {
+        async ({ root, cast }) => {
           const { stageRaid } = await import(
             `/@fs${root}/scripts/boss-redesign/page/raid.ts`
           );
-          await stageRaid(boss);
+          await stageRaid(cast);
         },
-        { root: process.cwd(), boss },
+        { root: process.cwd(), cast },
       );
       await page.waitForTimeout(600);
       await page.screenshot({
-        path: `${out}/${boss}${look && `-${look}`}.png`,
+        path: `${out}/${name}${look && `-${look}`}.png`,
       });
     },
   );

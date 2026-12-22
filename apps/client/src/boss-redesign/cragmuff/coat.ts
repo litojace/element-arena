@@ -83,7 +83,7 @@ export function layCoat(coat: Coat): Placed[] {
 
 /** How light a lock is: its place in the light, darker towards the belly. */
 export const lightOf = (view: View, n: Vec) =>
-  clamp(0.16 + 0.68 * view.light(n) + 0.08 * Math.min(0, n.y));
+  clamp(0.29 + 0.55 * view.light(n) + 0.05 * Math.min(0, n.y));
 
 function screenLock(view: View, l: Placed): Lock {
   const root = view.at(l.p),

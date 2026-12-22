@@ -25,9 +25,21 @@ export const EXPRESSIONS = [
   "hurt",
   "dizzy",
   "closed",
+  // The later chapters' faces at rest, and their blink.
+  "annoyed",
+  "fierce",
+  "shut",
 ] as const;
 export type Expression = (typeof EXPRESSIONS)[number];
-export const MOUTHS = ["pout", "grit", "roar", "wavy", "flat"] as const;
+export const MOUTHS = [
+  "pout",
+  "grit",
+  "roar",
+  "wavy",
+  "flat",
+  "sneer",
+  "snarl",
+] as const;
 export type Mouth = (typeof MOUTHS)[number];
 
 export interface Eye extends Pt {
@@ -66,13 +78,23 @@ export function eyesAt(h: HeadShape, view: View): Eye[] {
 }
 
 /** How far the upper lid comes down: at the outer corner and at the nose. */
-const LIDS: Record<"idle" | "glare" | "wide", [number, number]> = {
+type Open = "idle" | "glare" | "wide" | "annoyed" | "fierce";
+const LIDS: Record<Open, [number, number]> = {
   idle: [0.78, 0.42],
   glare: [0.5, -0.02],
   wide: [1.05, 1.0],
+  annoyed: [0.5, 0.2],
+  fierce: [0.66, -0.06],
 };
+const isOpen = (expr: Expression): expr is Open => expr in LIDS;
 
-function paintOpenEye(ctx: Ctx, e: Eye, lid: [number, number], m: Materials) {
+function paintOpenEye(
+  ctx: Ctx,
+  e: Eye,
+  lid: [number, number],
+  m: Materials,
+  burns = false,
+) {
   const out = -e.inner,
     outer = { x: e.x + out * e.w, y: e.y - e.h * 0.12 },
     inner = { x: e.x + e.inner * e.w * 0.96, y: e.y + e.h * 0.28 };
@@ -131,7 +153,29 @@ function paintOpenEye(ctx: Ctx, e: Eye, lid: [number, number], m: Materials) {
         [1, tone(m.iris, 0)],
       ]),
     );
-    dot(ctx, ix, iy, r * 0.4 * squash, r * 0.5, m.ink);
+    if (burns) {
+      // Fire in the iris, round a pupil drawn small.
+      wash(
+        ctx,
+        ix,
+        iy + r * 0.1,
+        r * squash,
+        r,
+        alpha(m.ember[1], 0.75),
+        alpha(m.ember[1], 0),
+      );
+      wash(
+        ctx,
+        ix,
+        iy + r * 0.2,
+        r * 0.66 * squash,
+        r * 0.66,
+        m.ember[2],
+        alpha(m.ember[2], 0),
+      );
+    }
+    const pupil = burns ? 0.62 : 1;
+    dot(ctx, ix, iy, r * 0.4 * squash * pupil, r * 0.5 * pupil, m.ink);
     // The lid's shade over the top of the eye.
     wash(
       ctx,
@@ -180,7 +224,7 @@ function paintShutEye(ctx: Ctx, e: Eye, expr: Expression, m: Materials) {
   const { x, y, w } = e,
     n = e.inner;
   const mark = new Path2D();
-  if (expr === "closed") {
+  if (expr === "closed" || expr === "shut") {
     mark.moveTo(x - w * 0.95, y + 1);
     mark.quadraticCurveTo(x, y + 9, x + w * 0.95, y + 1);
   } else if (expr === "hurt") {
@@ -211,6 +255,9 @@ function paintBrow(ctx: Ctx, e: Eye, expr: Expression, m: Materials) {
       hurt: 0.3,
       dizzy: -0.35,
       closed: 0.25,
+      annoyed: 0.92,
+      fierce: 1.3,
+      shut: 1,
     }[expr],
     y = e.y - e.h * (expr === "wide" ? 1.5 : 1.02);
   const at = (t: number, lift: number) => ({
@@ -287,11 +334,56 @@ export function paintEyes(
       );
   }
   for (const e of eyes) {
-    if (expr === "idle" || expr === "glare" || expr === "wide")
-      paintOpenEye(ctx, e, LIDS[expr], m);
+    if (isOpen(expr)) paintOpenEye(ctx, e, LIDS[expr], m, expr === "fierce");
     else paintShutEye(ctx, e, expr, m);
     paintBrow(ctx, e, expr, m);
   }
+}
+
+/** The lip lifted off the teeth at the bared corners, held shut between them. */
+function paintSnarl(
+  ctx: Ctx,
+  X: (u: number) => number,
+  y: number,
+  bared: number[],
+  side: number,
+  m: Materials,
+) {
+  for (const way of bared) {
+    const gap = blob([
+      { x: X(way * 0.24), y: y + 0.6 },
+      { x: X(way * 0.72), y: y - 2.6 },
+      { x: X(way * 1.16), y: y + 2.4 },
+      { x: X(way * 1.1), y: y + 6.6 },
+      { x: X(way * 0.7), y: y + 4 },
+    ]);
+    ctx.fillStyle = "#fff6e6";
+    ctx.fill(gap);
+    inside(ctx, gap, () =>
+      line(
+        ctx,
+        through([
+          { x: X(way * 0.72), y: y - 4 },
+          { x: X(way * 0.74), y: y + 7 },
+        ]),
+        alpha(m.ink, 0.6),
+        1.1,
+      ),
+    );
+    line(ctx, gap, m.ink, 2);
+  }
+  // A corner that is not bared turns hard down.
+  const lip = through([
+    { x: X(-0.36), y: y + 0.8 },
+    { x: X(0), y: y - 0.4 },
+    ...(bared.length > 1
+      ? [{ x: X(0.36), y: y + 0.8 }]
+      : [
+          { x: X(0.6 - 0.2 * side), y: y + 0.2 },
+          { x: X(0.98 - 0.45 * side), y: y + 4.4 - 3 * side },
+        ]),
+  ]);
+  line(ctx, lip, m.ink, 2.3);
 }
 
 export function paintMouth(
@@ -367,6 +459,12 @@ export function paintMouth(
       );
     });
     line(ctx, teeth, m.ink, 2);
+    return;
+  }
+  if (mouth === "sneer" || mouth === "snarl") {
+    // One corner bares its tooth, then both; in profile the far one is hidden.
+    const bared = mouth === "snarl" && side < 0.9 ? [-1, 1] : [-1];
+    paintSnarl(ctx, X, y, bared, side, m);
     return;
   }
   if (mouth === "pout") {

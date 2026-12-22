@@ -3,8 +3,10 @@
 import type { CragmuffAnchor, CragmuffBuild } from "./skeleton";
 import { faceViewAt, unit, vec, VIEWS, type Vec } from "../kit/view";
 import { eyesAt } from "./face";
+import { muzzleAt, noseAt } from "./muzzle";
 import type { Measures } from "./pieces";
 import { REAR, rearing } from "./rear";
+import { temperOf } from "./temper";
 
 /** Stones stuck in the fleece while the volley winds up: a direction, a stone. */
 const LODGED: [Vec, number][] = [
@@ -15,6 +17,30 @@ const LODGED: [Vec, number][] = [
   [vec(0.2, 0.6, 0.75), 1],
   [vec(-0.3, 0.65, 0.65), 0],
 ];
+
+/** Each nostril a view shows, from the head's middle. */
+const nostrilsOf = (d: Measures) =>
+  [0, 1, 2].map((v) => {
+    const face = faceViewAt(d.faceYaw[v]),
+      { x, y, half } = noseAt(muzzleAt(d.head, face), face);
+    return (v === 2 ? [1] : [-1, 1]).map((way) => ({
+      x: x + way * half * 0.6,
+      y: y + 1,
+    }));
+  });
+/** Spots along the top of his back, in each view. */
+const backOf = ({ coat: { center, size } }: Measures) =>
+  VIEWS.map((V) =>
+    [0.4, 0, -0.4, -0.75].map((z, i) =>
+      V.at(
+        vec(
+          center.x + (i % 2 ? 0.62 : -0.62) * size.x,
+          center.y + size.y * 0.8,
+          center.z + z * size.z,
+        ),
+      ),
+    ),
+  );
 
 export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
   const { center, size } = d.coat,
@@ -67,6 +93,7 @@ export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
       ),
     ),
     darkens: true,
+    temper: temperOf(nostrilsOf(d), backOf(d)),
     // Clear over the topknot.
     dizzy: { up: d.head.y + 36 * d.tuft, wide: d.head.x * 0.8 },
     eyes: [0, 1, 2].map((v) => eyesAt(d.head, faceViewAt(d.faceYaw[v]))),
@@ -84,7 +111,7 @@ export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
       },
       {
         key: "tuft",
-        piece: (v) => `tuft_${v}`,
+        piece: (v, phase) => `tuft_${v}${phase === 3 ? "_3" : ""}`,
         on: "head",
         at: d.faceYaw.map((yaw) =>
           faceViewAt(yaw).at(vec(0, d.head.y * 0.98, d.head.z * 0.05)),

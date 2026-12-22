@@ -13,6 +13,7 @@ export interface Cell {
   /** Where it faces, in degrees: 0 the camera, 90 screen right, 180 away. */
   turn: number;
   phase?: 1 | 2 | 3;
+  form?: "gilded" | "ascendant";
   /** Which twin (storm-twins only): the other is left out. */
   twin?: 0 | 1;
 }
@@ -37,9 +38,10 @@ export function atRest(cell: Cell, i = 0) {
   arena.add("hero", "Hero");
   arena.start();
   arena.phase = "playing";
-  arena.raid.gilded = false;
+  arena.raid.gilded = cell.form === "gilded";
   const state = arena.snapshot();
   state.raid!.phase = cell.phase ?? 1;
+  if (cell.form === "ascendant") state.raid!.variant = "ascendant";
   state.raid!.warnings = [];
   state.raid!.airborne = false;
   // No lantern near: a shadow cast by one stays in its yard, not on a stand.

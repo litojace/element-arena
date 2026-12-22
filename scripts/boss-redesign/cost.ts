@@ -44,8 +44,9 @@ for (const boss of bosses.split(",")) {
       middle(seen[name].map((c) => c[key]));
     console.log(
       `${boss} ${name}: page ${of("pageMb").toFixed(2)} MB, first frame ${of("paintMs").toFixed(0)} ms, ` +
-        `${of("images")} images, ${(of("coveredPx") / 1000).toFixed(0)}k px, frame ${of("frameMs").toFixed(2)} ms ` +
-        `(${seen[name].map((c) => c.frameMs.toFixed(2)).join(" ")})`,
+        `${of("images")} images in ${of("drawCalls")} draw calls, ${(of("coveredPx") / 1000).toFixed(0)}k px, frame ${of("frameMs").toFixed(2)} ms ` +
+        `(${seen[name].map((c) => c.frameMs.toFixed(2)).join(" ")}), ` +
+        `placing it ${of("placeMs").toFixed(3)} ms`,
     );
     const [{ facings, parts }] = seen[name];
     console.log(

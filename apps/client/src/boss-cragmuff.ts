@@ -10,6 +10,7 @@
  * the horns in front. Phases 2–3 add one picture of cracks and crystals.
  */
 import { BOSS_SCALE, FACING, paintCragmuffPicture } from "./boss-cragmuff-art";
+import { risen } from "./boss-redesign/kit/riser";
 import {
   TODAY,
   type CragmuffAnchor,
@@ -56,6 +57,8 @@ export interface CragmuffCue {
   /** Walk/gallop cycle (radians) and ground speed (px/s). */
   stride: number;
   speed: number;
+  /** The quality level draws the extras (High and Medium). */
+  lavish?: boolean;
 }
 
 export type Legs = { FL: number; FR: number; BL: number; BR: number };
@@ -80,6 +83,10 @@ export interface CragmuffPose {
   stars: number;
   expr: string;
   mouth: string;
+  /** Set by a design's temper: how far the new chapter's look has come in, how much comes off the body, and how hard it blows in the roar. */
+  turned?: number;
+  stir?: number;
+  surge?: number;
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -444,7 +451,7 @@ export function cragmuffPlacements(
   const sway = reduced ? 0 : Math.sin(clock * 2.1 + 1.1);
   const hang = (on: "head" | "body", under: boolean, from: M) =>
     build.joints.flatMap((j) => {
-      const piece = j.piece(v);
+      const piece = j.piece(v, phase);
       if (!piece || j.on !== on || j.behind[v] !== under) return [];
       const turn =
         j.sway * sway - j.give * (on === "head" ? P.head : P.brot + ang) * ps;
@@ -483,7 +490,17 @@ export function cragmuffPlacements(
           ),
         )
       : body;
-    out.push(...crystals("over", `${v}_${phase}`, m, 0.5, phase === 3));
+    const turned = P.turned ?? 1,
+      before = phase - 1;
+    // A chapter's look comes in over the last one's.
+    if (turned < 0.99 && (before >= 2 || (ascendant && before >= 1)))
+      out.push(place("over0", `over_${v}_${before}`, m));
+    out.push(
+      ...crystals("over", `${v}_${phase}`, m, 0.5, phase === 3).map((p) => ({
+        ...p,
+        alpha: p.alpha * turned,
+      })),
+    );
   }
   out.push(...hang("body", false, body));
   if (P.rocks > 0.02)
@@ -610,6 +627,28 @@ export function cragmuffPlacements(
           ),
         ),
       );
+    }
+  // what an angrier chapter sends off him: from its part, then up the screen
+  const stir = P.stir ?? 0;
+  if (build.temper && stir > 0.01)
+    for (const r of build.temper.risers(v, phase, look)) {
+      const now = risen(r, clock);
+      if (!now || (r.glow && rearOn)) continue;
+      const at = ap(r.on === "head" ? head : body, r.from.x, r.from.y),
+        blow = 1 + 0.6 * (P.surge ?? 0),
+        size = now.size * blow;
+      (r.glow ? glows : out).push({
+        ...place(
+          r.key,
+          r.piece,
+          mul(
+            T(at.x + now.x * blow * root[0], at.y + now.y * blow),
+            S(size, size),
+          ),
+          now.alpha * stir,
+        ),
+        glow: r.glow,
+      });
     }
   const eyes = v <= 2 ? build.eyes[v].map((e) => ap(head, e.x, e.y)) : [];
   if (!core) core = ap(body, A.body.x, A.body.y);

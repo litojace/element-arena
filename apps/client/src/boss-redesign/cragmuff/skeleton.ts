@@ -14,6 +14,8 @@ import {
   REAR_A,
 } from "../../boss-cragmuff-art";
 
+import type { CragmuffTemper } from "./temper";
+
 type Pt = { x: number; y: number };
 type Hung = Pt & { z: number };
 export type CragmuffAnchor =
@@ -22,8 +24,8 @@ export type CragmuffAnchor =
 /** A loose piece (a topknot, a tail) that trails the part it hangs from. */
 export interface CragmuffJoint {
   key: string;
-  /** Its piece in a view, or null where it is not seen. */
-  piece(view: number): string | null;
+  /** Its piece in a view and chapter, or null where it is not seen. */
+  piece(view: number, phase: number): string | null;
   on: "head" | "body";
   /** Where it hangs in each view, from the head's middle or the floor point. */
   at: Pt[];
@@ -56,6 +58,8 @@ export interface CragmuffBuild {
    * off in defeat; without, the lit one only turns fainter.
    */
   darkens?: boolean;
+  /** How it grows angrier by chapter (none: it looks the same in all three). */
+  temper?: CragmuffTemper;
   /** Its ring of dizzy stars: how far over the head's middle, how wide. */
   dizzy: { up: number; wide: number };
 }

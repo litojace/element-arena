@@ -16,11 +16,15 @@ export interface Cost {
   /** Images shown, the most in any facing, and the pixels they cover. */
   images: number;
   coveredPx: number;
+  /** Draw calls a frame, the most in any facing: images of one page share one. */
+  drawCalls: number;
   /** Every facing's pixels, and each piece's in the costliest one. */
   facings: number[];
   parts: Record<string, number>;
   /** The middle frame's time, drawing included. */
   frameMs: number;
+  /** The part of it the boss's own code takes: posing and placing him. */
+  placeMs: number;
 }
 const SCREEN = { width: 1688, height: 780, zoom: 1.32 };
 const FRAMES = 160;
@@ -45,6 +49,22 @@ const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
   startedAt: time - 0.7,
   at: time + 0.7,
 });
+/** Counts the calls that draw; returns how many since it was last asked. */
+function countDraws(gl: WebGLRenderingContext) {
+  let drawn = 0;
+  for (const name of ["drawArrays", "drawElements"] as const) {
+    const draw = gl[name].bind(gl) as (...args: number[]) => void;
+    gl[name] = (...args: number[]) => {
+      drawn++;
+      draw(...args);
+    };
+  }
+  return () => {
+    const since = drawn;
+    drawn = 0;
+    return since;
+  };
+}
 /** The boss's own images that are shown (its arena's effects left out). */
 function shownParts(o: any): Phaser.GameObjects.Image[] {
   if (!o.visible) return [];
@@ -91,10 +111,13 @@ export async function measure(
   if (variant) state.raid!.variant = variant;
   const gl = (game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).gl,
     pixel = new Uint8Array(4),
-    times: number[] = [];
+    times: number[] = [],
+    placing: number[] = [];
+  const drawsSince = countDraws(gl);
   let clock = 0.6,
     images = 0,
     coveredPx = 0,
+    drawCalls = 0,
     paintMs = 0;
   let parts: Cost["parts"] = {};
   const facings: number[] = [],
@@ -104,7 +127,9 @@ export async function measure(
     g.clear();
     state.time = clock;
     if (windUp) state.raid!.warnings = [halfway(windUp, clock)];
+    const from = performance.now();
     painters[boss](g, state, false, clock);
+    placing.push(performance.now() - from);
   };
   for (let n = 0; n < FRAMES; n++) {
     clock += 1 / 60;
@@ -115,6 +140,7 @@ export async function measure(
     // Wait for the drawing itself, not only for its commands.
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
     const took = performance.now() - from;
+    drawCalls = Math.max(drawCalls, drawsSince());
     if (n === 0) paintMs = took;
     else times.push(took);
     const shown = scene.children.list.flatMap(shownParts);
@@ -134,15 +160,19 @@ export async function measure(
     .filter((key) => ATLAS.test(key))
     .map((key) => scene.textures.get(key).getSourceImage())
     .reduce((sum, page) => sum + (page.width * page.height * 4) / 2 ** 20, 0);
-  times.sort((a, b) => a - b);
+  // The first is its page being made ready.
+  placing.shift();
+  for (const list of [times, placing]) list.sort((a, b) => a - b);
   game.destroy(true);
   return {
     paintMs,
     pageMb,
     images,
     coveredPx,
+    drawCalls,
     facings,
     parts,
     frameMs: times[times.length >> 1],
+    placeMs: placing.reduce((sum, ms) => sum + ms, 0) / placing.length,
   };
 }

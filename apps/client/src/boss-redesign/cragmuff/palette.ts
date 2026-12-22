@@ -2,6 +2,7 @@
 // taupe face, horns of lit amber, dark cloven hooves.
 import type { Ramp } from "../kit/color";
 
+export type Fire = [edge: string, heat: string, heart: string];
 export interface Materials {
   fleece: Ramp;
   /** The bib, topknot and brows: cleaner and lighter than the coat. */
@@ -11,6 +12,12 @@ export interface Materials {
   /** The horns once their light has gone out. */
   dim: Ramp;
   stone: Ramp;
+  /** A crack in a horn: its burnt edge, its heat, its heart. */
+  ember: Fire;
+  /** The same where the wool splits over the heat inside: molten, not red. */
+  molten: Fire;
+  /** Steam, lit and in shade. */
+  steam: [light: string, shade: string];
   /** The stars round its head when it is dizzy. */
   star: Ramp;
   /** The light round the horns, and round the open core: middle to edge. */
@@ -31,6 +38,9 @@ export const RAID: Materials = {
   amber: ["#6b2703", "#a94a05", "#df7a0c", "#fba320", "#ffcb52", "#fff0b0"],
   dim: ["#2c2119", "#4c3c2e", "#6d5a46", "#8b775f", "#a8957b", "#c4b397"],
   star: STAR,
+  ember: ["#571203", "#ff4a12", "#fff6cf"],
+  molten: ["#8f3a04", "#ff9a1c", "#ffeb9c"],
+  steam: ["#fffaf0", "#b99a86"],
   stone: ["#3a2a20", "#5d4636", "#836752", "#a98b72", "#cdb298"],
   glow: {
     amber: [
@@ -60,6 +70,9 @@ export const ASCENDANT: Materials = {
   amber: ["#4a0a02", "#8f1d05", "#d8440c", "#ff7c1f", "#ffbe48", "#fff0b4"],
   dim: ["#1a1414", "#2c2222", "#443735", "#5c4c48", "#776661", "#93827c"],
   star: STAR,
+  ember: ["#250302", "#ff3d0c", "#fff3b8"],
+  molten: ["#3d0703", "#ff7a1c", "#ffe08a"],
+  steam: ["#f3ecff", "#6f6484"],
   stone: ["#15111d", "#28222f", "#3f3849", "#5c5468", "#81788e"],
   glow: {
     amber: [

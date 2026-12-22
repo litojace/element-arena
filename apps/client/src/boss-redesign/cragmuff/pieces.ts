@@ -1,9 +1,10 @@
 // Every piece of a Cragmuff design, painted from its measures. The names are
 // the ones boss-cragmuff.ts places.
 import type { PieceSpec } from "../kit/atlas";
-import { tone } from "../kit/color";
-import { line, radial, through, type Ctx } from "../kit/brush";
+import { alpha, tone } from "../kit/color";
+import { dot, line, radial, through, wash, type Ctx } from "../kit/brush";
 import { paintLock } from "../kit/lock";
+import { paintPuff } from "../kit/puff";
 import { paintStar } from "../kit/star";
 import { faceViewAt, vec, VIEWS, type Vec } from "../kit/view";
 import type { CragmuffLookId } from "../../boss-cragmuff";
@@ -218,13 +219,16 @@ function paintGlow(ctx: Ctx, stops: [number, string][]) {
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
   body: 0.85,
+  /** Up on its hind legs, for a moment at a time. */
+  rearing: 0.78,
   legs: 1.05,
   leg: 1.2,
   head: 1.2,
-  face: 1.7,
+  face: 1.58,
   horn: 1,
   dim: 0.45,
   loose: 1.25,
+  tuft: 1.1,
   core: 1.8,
   glow: 0.8,
   over: 0.8,
@@ -264,7 +268,7 @@ export function cragmuffPieces(
     add(`body_${v}`, [-190, -260, 190, 60], QUALITY.body, (c) =>
       paintBody(c, v, d),
     );
-    add(`bodyR_${v}`, [-190, -290, 210, 80], QUALITY.body, (c) =>
+    add(`bodyR_${v}`, [-190, -290, 210, 80], QUALITY.rearing, (c) =>
       paintRearing(c, v, d),
     );
     if (d.bursts)
@@ -281,6 +285,7 @@ export function cragmuffPieces(
               d.bursts!,
               phase + (ascendant ? 1 : 0),
               m,
+              phase === 3,
             ),
           false,
         );
@@ -328,21 +333,25 @@ export function cragmuffPieces(
     add(`head_${v}`, [-130, -110, 130, 110], QUALITY.head, (c) =>
       paintHead(c, faces[v], d.head, m),
     );
-    add(`tuft_${v}`, [-90, -90, 90, 80], QUALITY.loose, (c) =>
+    add(`tuft_${v}`, [-90, -90, 90, 80], QUALITY.tuft, (c) =>
       paintTuft(c, faces[v], m, d.tuft),
+    );
+    // Furious, it stands up with the hackles.
+    add(`tuft_${v}_3`, [-90, -110, 90, 80], QUALITY.tuft, (c) =>
+      paintTuft(c, faces[v], m, d.tuft, true),
     );
     if (v > 1)
       add(`tail_${v}`, [-60, -50, 60, 70], QUALITY.loose, (c) =>
         paintTail(c, v, d),
       );
-    for (const phase of [1, 2, 3])
+    for (const phase of [1, 2, 3] as const)
       for (const part of ["back", "front"] as const) {
         const coils = d.coils[v][part];
         if (!coils.length) continue;
         const name = part === "back" ? "hornsB" : "hornsF";
-        const horns = (lit: Materials) => (c: Ctx) => {
+        const horns = (lit: Materials, cracked: 0 | 1 | 2) => (c: Ctx) => {
           for (const coil of coils)
-            paintHorn(c, coil, d.horn, lit, d.grow[phase - 1]);
+            paintHorn(c, coil, d.horn, lit, d.grow[phase - 1], cracked);
         };
         // The far horn, behind the head and the near one.
         const under =
@@ -353,13 +362,20 @@ export function cragmuffPieces(
               ]
             : undefined;
         const box: PieceSpec["box"] = [-200, -190, 200, 170];
-        add(`${name}_${v}_${phase}`, box, QUALITY.horn, horns(m), true, under);
+        add(
+          `${name}_${v}_${phase}`,
+          box,
+          QUALITY.horn,
+          horns(m, (phase - 1) as 0 | 1 | 2),
+          true,
+          under,
+        );
         // Its light gone out: laid over the lit one as it fades.
         add(
           `${name}d_${v}_${phase}`,
           box,
           QUALITY.dim,
-          horns(dim),
+          horns(dim, 0),
           true,
           under,
         );
@@ -398,6 +414,23 @@ export function cragmuffPieces(
       (c) => paintGlow(c, m.glow[glow]),
       false,
     );
+  add(
+    "steam",
+    [-20, -20, 20, 20],
+    QUALITY.glow,
+    (c) => paintPuff(c, ...m.steam),
+    false,
+  );
+  add(
+    "ember",
+    [-7, -7, 7, 7],
+    QUALITY.small,
+    (c) => {
+      wash(c, 0, 0, 6, 6, alpha(m.ember[1], 0.7), alpha(m.ember[1], 0));
+      dot(c, 0, 0, 1.7, 1.7, m.ember[2]);
+    },
+    false,
+  );
   for (const n of [0, 1, 2, 3])
     add(`rock_${n}`, [-20, -20, 20, 20], QUALITY.small, (c) =>
       paintRock(c, n, m),

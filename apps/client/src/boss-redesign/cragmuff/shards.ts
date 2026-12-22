@@ -1,11 +1,13 @@
 // Amber crystals growing out through the wool, and the seams of light where
 // two locks part over the heat inside. Both come with the later chapters.
-import { tone, type Ramp } from "../kit/color";
+import { alpha, tone, type Ramp } from "../kit/color";
 import { blob, line, linear, wash, type Ctx } from "../kit/brush";
 import { paintCrystal } from "../kit/crystal";
 import { paintLock } from "../kit/lock";
-import { unit, vec, type Vec, type View } from "../kit/view";
+import { unit, vec, type Pt, type Vec, type View } from "../kit/view";
 import { lightOf, paintCoat, type Coat } from "./coat";
+import { paintFire } from "./fire";
+import { paintHackles } from "./hackles";
 import type { Materials } from "./palette";
 
 /** A crystal: its root, which way it leans, its size. */
@@ -109,6 +111,54 @@ export function paintSeam(
   ctx.restore();
 }
 
+/** The last chapter's seam: split wide and white-hot, the wool cracking round it. */
+function paintHotSeam(
+  ctx: Ctx,
+  { x, y }: Pt,
+  narrow: number,
+  size: number,
+  m: Materials,
+) {
+  const [edge, heat, heart] = m.molten;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size * narrow, size);
+  wash(ctx, 0, 0, 33, 35, alpha(heat, 0.8), alpha(heat, 0));
+  for (const branch of BRANCHES) paintFire(ctx, branch, 0.85, m.molten);
+  const split = blob(SPLIT);
+  line(ctx, split, edge, 4);
+  line(ctx, split, heat, 2.2);
+  ctx.fillStyle = heart;
+  ctx.fill(split);
+  ctx.restore();
+}
+/** A crescent, wider than the seam it was, and the cracks that run off it. */
+const SPLIT: Pt[] = [
+  { x: -4, y: -23 },
+  { x: 8, y: -9 },
+  { x: 7, y: 8 },
+  { x: -9, y: 22 },
+  { x: -1, y: 7 },
+  { x: 0, y: -7 },
+];
+const BRANCHES: Pt[][] = [
+  [
+    { x: 6, y: -8 },
+    { x: 13, y: -12 },
+    { x: 20, y: -9 },
+  ],
+  [
+    { x: 5, y: 6 },
+    { x: 12, y: 9 },
+    { x: 15, y: 17 },
+  ],
+  [
+    { x: 0, y: -1 },
+    { x: -8, y: -4 },
+    { x: -15, y: 1 },
+  ],
+];
+
 /** Everything that has broken out of the coat by a chapter. */
 export function paintBursts(
   ctx: Ctx,
@@ -117,6 +167,7 @@ export function paintBursts(
   bursts: Burst[],
   chapter: number,
   m: Materials,
+  furious = false,
 ) {
   const out = bursts
     .filter((b) => b.from <= chapter)
@@ -149,12 +200,16 @@ export function paintBursts(
         : [],
     );
   // Those on the far side show only above the back.
+  if (furious) paintHackles(ctx, view, coat, m, true);
   paintShards(ctx, view, shards(true), m);
   coverWith(ctx, (c) => paintCoat(c, view, coat, m));
+  if (furious) paintHackles(ctx, view, coat, m, false);
   for (const { seam, facing, at } of out) {
     if (!seam || facing < 0.3) continue;
     const p = view.at(at);
-    paintSeam(ctx, p.x, p.y, 0.55 + 0.45 * facing, m, seam);
+    const narrow = 0.55 + 0.45 * facing;
+    if (furious) paintHotSeam(ctx, p, narrow, seam, m);
+    else paintSeam(ctx, p.x, p.y, narrow, m, seam);
   }
   paintShards(ctx, view, shards(false), m, ({ grows }) => ({
     wool: m.fleece,

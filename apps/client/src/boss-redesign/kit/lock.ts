@@ -115,6 +115,17 @@ export function paintLock(
   if (lock.whorl) paintWhorl(ctx, nodes, lock, ramp, shade, crease);
 }
 
+/** A dark edge round a lock's free end, laid under it where it stands clear. */
+export function paintLockRim(
+  ctx: Ctx,
+  lock: Lock,
+  color: string,
+  width: number,
+) {
+  const nodes = spine(lock);
+  line(ctx, ribbon(nodes.slice(Math.round(STEPS * 0.4))), color, width * 2);
+}
+
 /** The tip wound up on itself: a round curl with its spiral. */
 function paintWhorl(
   ctx: Ctx,

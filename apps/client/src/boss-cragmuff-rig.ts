@@ -22,6 +22,7 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { fxFor } from "./fx-engine";
 import { nextFacing } from "./boss-vector-grumble";
 import {
   CRAGMUFF_FEET,
@@ -180,7 +181,15 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
   rig.x = o.x;
   rig.y = o.y;
   rig.clock = o.time;
-  const P = cragmuffPose({ ...o, stride: rig.stride, speed: rig.speed });
+  const cue: CragmuffCue = {
+    ...o,
+    stride: rig.stride,
+    speed: rig.speed,
+    lavish: fxFor(scene).lavish,
+  };
+  const build = bossRedesignOf("grumblecrag")?.build;
+  const P = cragmuffPose(cue);
+  build?.temper?.settle(P, cue);
   const placed = cragmuffPlacements(
     P,
     facing,
@@ -188,7 +197,7 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
     o.time,
     o.reduced,
     look,
-    bossRedesignOf("grumblecrag")?.build,
+    build,
   );
   const { key: sheet, frames: F, splits } = atlas(scene, look);
   const SC = CRAGMUFF_SCALE;

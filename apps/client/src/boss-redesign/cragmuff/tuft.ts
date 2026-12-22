@@ -104,7 +104,19 @@ const CURLS: Curl[] = [
   },
 ];
 
-export function paintTuft(ctx: Ctx, view: View, m: Materials, size = 1) {
+/** Standing up: fanned by where the curl grows, the middle one straight. */
+const risenAngle = ({ x, z }: Curl) => -Math.PI / 2 + x * 0.075 + z * 0.02;
+/** The sides and the fringe stay down over the horns' roots. */
+const stands = ({ z }: Curl) => z < 0 || z === 3;
+
+/** `raised`: the curls stand up and back, as the hackles do. */
+export function paintTuft(
+  ctx: Ctx,
+  view: View,
+  m: Materials,
+  size = 1,
+  raised = false,
+) {
   const c = Math.cos(view.yaw),
     s = Math.sin(view.yaw);
   const curls = CURLS.map((curl) => ({
@@ -113,7 +125,8 @@ export function paintTuft(ctx: Ctx, view: View, m: Materials, size = 1) {
     depth: -curl.x * s + curl.z * c - curl.y * 0.2,
   })).sort((a, b) => a.depth - b.depth);
   for (const { curl, x } of curls) {
-    const a = (curl.angle * Math.PI) / 180,
+    const up = raised && stands(curl),
+      a = up ? risenAngle(curl) : (curl.angle * Math.PI) / 180,
       // A curl that falls to the side seen from the front falls forward or
       // back seen from the side.
       across = Math.cos(a) * lerp(1, 0.75, Math.abs(s)) * (c < -0.05 ? -1 : 1);
@@ -122,9 +135,9 @@ export function paintTuft(ctx: Ctx, view: View, m: Materials, size = 1) {
       {
         at: { x: x * size, y: curl.y * size },
         angle: Math.atan2(Math.sin(a), across),
-        length: curl.length * size,
-        width: curl.width * size,
-        curl: curl.curl * (c < -0.05 ? -1 : 1),
+        length: curl.length * size * (up ? 1.35 : 1),
+        width: curl.width * size * (up ? 0.95 : 1),
+        curl: (up ? 0.35 : 1) * curl.curl * (c < -0.05 ? -1 : 1),
         light: curl.light,
         strands: 3,
       },

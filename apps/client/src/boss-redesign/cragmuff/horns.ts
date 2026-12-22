@@ -1,9 +1,10 @@
 // The amber horns: a tapering ringed tube that leaves the crown, sweeps out
 // and down, comes round under the cheek and coils in to its tip. Each view
 // turns the coil its own way, so the spiral always reads.
-import { clamp, lerp, tone } from "../kit/color";
+import { alpha, clamp, lerp, tone } from "../kit/color";
 import { line, linear, through, type Ctx } from "../kit/brush";
 import type { Pt } from "../kit/view";
+import { paintFire } from "./fire";
 import type { Materials } from "./palette";
 
 /** One horn as a view shows it, from the head's middle. */
@@ -70,6 +71,8 @@ export function paintHorn(
   shape: HornShape,
   m: Materials,
   grow = 1,
+  /** How far they have cracked: 0 whole, 2 all over. */
+  cracked: 0 | 1 | 2 = 0,
 ) {
   const nodes = centerLine(coil, shape, grow);
   const edge = m.line;
@@ -102,8 +105,12 @@ export function paintHorn(
   }
   paintRings(ctx, nodes, shape, m);
   paintShine(ctx, nodes, m);
+  if (cracked) paintCracks(ctx, nodes, shape, m, cracked);
 }
 
+/** The step each ring sits at: closer together towards the tip, as the horn thins. */
+const ringAt = (r: number, { rings }: HornShape) =>
+  Math.round((1 - Math.pow(1 - r / rings, 1.35)) * STEPS);
 /** Growth rings: a dark groove, and the lit lip of the next ring beside it. */
 function paintRings(
   ctx: Ctx,
@@ -112,9 +119,7 @@ function paintRings(
   m: Materials,
 ) {
   for (let r = 1; r < shape.rings; r++) {
-    // Closer together towards the tip, as the horn thins.
-    const at = 1 - Math.pow(1 - r / shape.rings, 1.35),
-      i = Math.round(at * STEPS);
+    const i = ringAt(r, shape);
     if (i >= STEPS - 3) break;
     const { p, q, along } = wall(nodes, i),
       n = nodes[i],
@@ -136,6 +141,66 @@ function paintRings(
       Math.max(0.7, n.w * 0.1),
     );
   }
+}
+/** Rings of a cracked horn that show no fire yet, so the rest read as cracks. */
+const COLD: Record<1 | 2, (ring: number) => boolean> = {
+  1: (r) => r % 3 !== 1,
+  2: (r) => r % 5 === 3,
+};
+/** Fire in the grooves between the rings, and in the breaks that join them. */
+function paintCracks(
+  ctx: Ctx,
+  nodes: (Pt & { w: number })[],
+  shape: HornShape,
+  m: Materials,
+  cracked: 1 | 2,
+) {
+  const [, heat] = m.ember;
+  /** A point on the tube: how far across (−1 one wall, 1 the other), bowed as the rings are. */
+  const at = (i: number, across: number): Pt => {
+    const { p, q, along } = wall(nodes, Math.min(STEPS, Math.max(0, i))),
+      n = nodes[Math.min(STEPS, Math.max(0, i))],
+      t = 0.5 + across * 0.5,
+      bow = n.w * 0.42 * (1 - across * across);
+    return {
+      x: lerp(p.x, q.x, t) + along.x * bow,
+      y: lerp(p.y, q.y, t) + along.y * bow,
+    };
+  };
+  ctx.save();
+  // The heat stays on the horn.
+  ctx.globalCompositeOperation = "source-atop";
+  for (let r = 1; r < shape.rings; r++) {
+    const i = ringAt(r, shape);
+    if (i >= STEPS - 3) break;
+    if (COLD[cracked](r)) continue;
+    const wide = 0.45 + 0.55 * (nodes[i].w / shape.thick),
+      side = r % 2 ? 1 : -1;
+    line(
+      ctx,
+      through([-1, -0.5, 0, 0.5, 1].map((u) => at(i, u))),
+      alpha(heat, 0.32),
+      nodes[i].w * 0.95,
+    );
+    // It opens at one wall and closes before the other.
+    paintFire(
+      ctx,
+      [-1.05, -0.55, -0.1, 0.35, 0.72].map((u, k) =>
+        at(i + (k % 2 ? 1 : 0), u * side),
+      ),
+      wide,
+      m.ember,
+    );
+    // Some break through to the next ring.
+    if (r % 3 === 1 || (cracked === 2 && r % 3 === 2))
+      paintFire(
+        ctx,
+        [at(i, 0.1 * side), at(i + 3, 0.3 * side), at(i + 5, 0.02 * side)],
+        wide * 0.8,
+        m.ember,
+      );
+  }
+  ctx.restore();
 }
 /** One clean light along the side that faces the sky. */
 function paintShine(ctx: Ctx, nodes: (Pt & { w: number })[], m: Materials) {
