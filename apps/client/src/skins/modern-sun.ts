@@ -1,3 +1,4 @@
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -7,7 +8,7 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
+import { lanternSpot, malletHead } from "./legend-details";
 import { bandFront, wrapBand } from "./head-fit";
 
 /**
@@ -638,11 +639,10 @@ function brassLamp(k: Kit) {
 }
 /** The Spice Healer's chestnut becomes a pomegranate, split to its seeds. */
 function pomegranate(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.circle(x, y + 1, 9, "#b8282e", k.ink, 1) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.circle(x, y + 1, 9, "#b8282e", k.ink, 1) +
       k.path(`M${x - 3} ${y - 8}l1 -3h4l1 3Z`, "#8a1a24", k.ink, 0.6) +
       k.path(
         `M${x - 1} ${y - 3}Q${x + 6} ${y - 2} ${x + 7} ${y + 4}Q${x + 2} ${y + 7} ${x - 1} ${y + 2}Z`,

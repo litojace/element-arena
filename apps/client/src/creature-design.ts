@@ -1,3 +1,4 @@
+import { onRaisedArm } from "./skins/arm-seat";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
@@ -1273,7 +1274,8 @@ export function creatureLayers(
       layers[part] =
         `<g transform="matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})">${layers[part]}</g>`;
     }
-  if (art && look) dressLayers(id, dir, look, art, p, prefix, layers, flat);
+  if (art && look)
+    dressLayers(id, dir, look, art, p, prefix, layers, flat, arms === "raised");
   // Seen from behind, the paw that holds something is on the other side
   // (REAR_ARMS_MIRRORED): both arms, with all they carry, are mirrored.
   if (back && REAR_ARMS_MIRRORED.has(id))
@@ -1306,6 +1308,7 @@ function dressLayers(
   prefix: string,
   layers: Record<CreaturePart, string>,
   flat: Flat,
+  raised: boolean,
 ) {
   // The champion's own pieces a Mythical swaps for its armour. Anatomy that
   // shares a layer with a swappable piece (Halcyra's beak, on the head-top
@@ -1354,8 +1357,9 @@ function dressLayers(
       const part = skinPieceLayer(id, own, svg);
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
-      const g = `<g class="skin-accessory skin-${a}">${under ? svg.slice(UNDER.length) : svg}</g>`;
-      layers[part] = under ? g + layers[part] : layers[part] + g;
+      const piece = under ? svg.slice(UNDER.length) : svg;
+      const g = `<g class="skin-accessory skin-${a}">${raised ? onRaisedArm(id, dir, part, piece) : piece}</g>`;
+      layers[part] = under && !raised ? g + layers[part] : layers[part] + g;
     }
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {

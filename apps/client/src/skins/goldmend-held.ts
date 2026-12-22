@@ -1,12 +1,8 @@
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
-import {
-  CHESTNUT,
-  inMalletFrame,
-  lanternSpot,
-  poleInHand,
-} from "./legend-details";
+import { inMalletFrame, lanternSpot, poleInHand } from "./legend-details";
 import type { Kit } from "./modern-designs";
 
 /**
@@ -97,19 +93,16 @@ const waveCrozier: Held = (k, light, hot) =>
  * three rays of its light above. No flame: its Stage II candle has one.
  */
 const mendedHeart: Held = (k, light, hot) => {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  const cy = y + 2;
-  const heart = `M${x} ${cy + 9}C${x - 6} ${cy + 4} ${x - 10} ${cy} ${x - 9} ${cy - 4}C${x - 8} ${cy - 9} ${x - 2} ${cy - 9} ${x} ${cy - 5}C${x + 2} ${cy - 9} ${x + 8} ${cy - 9} ${x + 9} ${cy - 4}C${x + 10} ${cy} ${x + 6} ${cy + 4} ${x} ${cy + 9}Z`;
-  const rays = [-1, 0, 1]
-    .map(
-      (s) =>
-        `M${x + s * 6} ${cy - (s ? 9 : 6)}L${x + s * 9} ${cy - (s ? 13 : 11)}`,
-    )
-    .join("");
-  k.put(
-    "armR",
-    named(
+  putInPaw(k, (x, y) => {
+    const cy = y + 2;
+    const heart = `M${x} ${cy + 9}C${x - 6} ${cy + 4} ${x - 10} ${cy} ${x - 9} ${cy - 4}C${x - 8} ${cy - 9} ${x - 2} ${cy - 9} ${x} ${cy - 5}C${x + 2} ${cy - 9} ${x + 8} ${cy - 9} ${x + 9} ${cy - 4}C${x + 10} ${cy} ${x + 6} ${cy + 4} ${x} ${cy + 9}Z`;
+    const rays = [-1, 0, 1]
+      .map(
+        (s) =>
+          `M${x + s * 6} ${cy - (s ? 9 : 6)}L${x + s * 9} ${cy - (s ? 13 : 11)}`,
+      )
+      .join("");
+    return named(
       "mended-heart",
       k.lume("pulse", k.line(rays, light, 2.6), 3, light) +
         k.line(rays, GLAZE.gilt, 1.3) +
@@ -123,8 +116,8 @@ const mendedHeart: Held = (k, light, hot) => {
         ) +
         k.path(heart, "none", GLAZE.gilt, 1) +
         lightDrop(k, x, cy + 1.5, 3.2, light, hot),
-    ),
-  );
+    );
+  });
 };
 
 /**

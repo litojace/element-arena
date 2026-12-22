@@ -1,3 +1,4 @@
+import { armSeat } from "../skins/arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
@@ -482,9 +483,9 @@ const WORN = /class="skin-(accessory|awakening)/;
 /** In profile the arm toward the viewer: the other keeps its resting drawing. */
 const NEAR_ARM = "armR";
 /**
- * Demo: a redesigned champion's arms as they look raised. An arm on which a
- * skin wears or holds something keeps its resting drawing, which that piece
- * was fitted to; every other skin only recolors the arm. From the front and
+ * Demo: a redesigned champion's arms as they look raised. What a
+ * skin puts on an arm goes up with it (skins/arm-seat.ts); a champion that
+ * doesn't say where keeps the resting drawing that piece was fitted to. From the front and
  * the back the left arm is the right one mirrored, so they share a texture; in
  * profile only the near arm is raised.
  */
@@ -510,10 +511,12 @@ function raisedArmAssets(
       .filter((arm) => !lateral || arm === NEAR_ARM)
       .flatMap((arm) => {
         const drawn = asset(id, dir, arm, "normal", look, render);
-        return WORN.test(lastSvg) ? [] : [{ arm, drawn }];
+        const worn = WORN.test(lastSvg);
+        return worn && !armSeat(id, dir, arm) ? [] : [{ arm, drawn, worn }];
       });
-    // Both free: one drawing serves both.
-    const shared = free.find(({ arm }) => arm === "armR");
+    // Neither carries anything of its own: one drawing serves both.
+    const shared =
+      free.some(({ arm }) => arm === "armR") && !free.some((a) => a.worn);
     return free.flatMap(({ arm, drawn }) => {
       const own = raisedKey(id, dir, arm, suffix);
       if (shared && arm === "armL") {

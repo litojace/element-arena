@@ -33,6 +33,16 @@ export interface RedesignContext {
   leftNear: boolean;
   arms: ArmPose;
 }
+/** Where a skin's piece sits on the right arm (skins/arm-seat.ts). */
+export interface ArmSeat {
+  /** The paw or wrist it is made for as the arm rests, and as it is raised. */
+  rest: readonly [number, number];
+  raised: readonly [number, number];
+  /** How far a raised piece is turned back, to stand upright (degrees). */
+  turn: number;
+  /** It hangs over the resting arm; otherwise the paw closes over it. */
+  over?: true;
+}
 export type Layers = Partial<Record<CreaturePart, string>>;
 export interface Redesign {
   palette: Palette;
@@ -78,6 +88,11 @@ export interface Redesign {
    * for the skins that put their own emblem there (skins/legend-details.ts).
    */
   propHead?: Record<RedesignView, readonly [number, number]>;
+  /**
+   * Where the skins' cuffs or small held things go, in the finished picture's
+   * units: the right arm's, which the left one mirrors.
+   */
+  armSeat?: Partial<Record<RedesignView, ArmSeat>>;
   /** The body's own garment pattern, where the old cut no longer fits it. */
   garmentCut?: Record<RedesignView, string>;
   /** How far the art reaches below the standard feet line (ground.ts). */

@@ -1,3 +1,4 @@
+import { armSeat } from "./arm-seat";
 import { CARNIVAL_TEXTILES } from "./epic-materials";
 import { ABYSSAL_TEAM } from "./collection-colours";
 import type { CharacterId } from "@arena/shared";
@@ -766,15 +767,17 @@ export function epicFashion(
           : side < 0
             ? [79, 109]
             : [121, 91];
-    xs.forEach((x, i) =>
+    xs.forEach((was, i) => {
+      const arm = i === 0 ? "armL" : "armR";
+      const x = armSeat(id, dir, arm)?.rest[0] ?? was;
       put(
-        i === 0 ? "armL" : "armR",
+        arm,
         path(
           `M${x - 9} 136L${x + 8} 136L${x + 10} 146L${x} 152L${x - 10} 146Z`,
           deep ? "#476c7c" : accent,
         ) + (deep ? gauge(x, 143, 3.5) : star(x, 143, 4)),
-      ),
-    );
+      );
+    });
   }
   if (id === "lumoth") {
     const xs = side ? [100 - side * 25] : [66, 134];

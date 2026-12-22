@@ -1,3 +1,4 @@
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -10,7 +11,7 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, poleInHand } from "./legend-details";
+import { lanternSpot, poleInHand } from "./legend-details";
 import {
   backdropBehindHead,
   browLine,
@@ -342,16 +343,15 @@ function chochin(k: Kit) {
 }
 /** The Taiyaki cook's chestnut becomes a fresh taiyaki, warm from the iron. */
 function taiyaki(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.path(
-      `M${x - 10} ${y + 1}Q${x - 4} ${y - 7} ${x + 5} ${y - 3}L${x + 11} ${y - 8}Q${x + 10} ${y + 1} ${x + 11} ${y + 9}L${x + 5} ${y + 4}Q${x - 4} ${y + 9} ${x - 10} ${y + 1}Z`,
-      "#d9953a",
-      WOOD_D,
-      0.9,
-    ) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.path(
+        `M${x - 10} ${y + 1}Q${x - 4} ${y - 7} ${x + 5} ${y - 3}L${x + 11} ${y - 8}Q${x + 10} ${y + 1} ${x + 11} ${y + 9}L${x + 5} ${y + 4}Q${x - 4} ${y + 9} ${x - 10} ${y + 1}Z`,
+        "#d9953a",
+        WOOD_D,
+        0.9,
+      ) +
       // Its scales, eye and fin from the iron, lit as if just cooked.
       k.line(
         `M${x - 2} ${y - 2}q2 2 0 4M${x + 1} ${y - 2.5}q2 2.5 0 5M${x - 5} ${y + 3}q4 1.6 8 0`,

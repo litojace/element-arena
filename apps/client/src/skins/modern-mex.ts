@@ -1,3 +1,4 @@
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -7,7 +8,7 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
+import { lanternSpot, malletHead } from "./legend-details";
 import {
   hatOn,
   headSpan,
@@ -215,11 +216,10 @@ function marigoldBasket(k: Kit) {
 }
 /** The Elotero's chestnut becomes an elote: corn on a stick, dusted red. */
 function elote(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.line(`M${x} ${y + 12}V${y + 4}`, "#e8d0a0", 1.6) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.line(`M${x} ${y + 12}V${y + 4}`, "#e8d0a0", 1.6) +
       `<ellipse cx="${x}" cy="${y - 4}" rx="5" ry="10" fill="#ffd84a" stroke="${k.ink}" stroke-width=".8"/>` +
       k.line(
         `M${x - 3} ${y - 10}h6M${x - 4} ${y - 6}h8M${x - 4} ${y - 2}h8M${x - 3} ${y + 2}h6`,

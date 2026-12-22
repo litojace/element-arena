@@ -13,7 +13,7 @@ Where the work stands, for whoever picks it up. Rules:
   the lead's notes on the drawings (`notes-before-after.png`).
 - **Also done:** a real court at phone size, pale and dark, with the frame cost
   (`court-fights.png`, below); hats and the mallet's emblem follow the new shapes.
-- **Next, in order:** what skins hold on a raised arm, the Abyssal helmet, then champion
+- **Next, in order:** the Abyssal helmet, then champion
   by champion, Goldmend last.
 - Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
   none is registered. No PR, nothing on main; `[skip ci]` on every push.
@@ -108,9 +108,9 @@ real phone.
 - A hat's place follows the new skull: `head-shape.ts` (measured,
   `measure-heads.ts --redesign`) and `headSeat` (`skins/head-seat.ts`).
 - The mallet's emblem follows `propHead`.
-- A skin that only recolors gets the raised arms. Where it wears or holds something on
-  the arm, that arm still shows its folded drawing when it is raised, and it looks like a
-  mitten beside the open paw (`skin-moves.png`, Pyranda in Wa no Kokoro).
+- Raised arms go with every skin. What a skin puts in a paw or round a wrist sits where the
+  new body has them, and goes up with the arm: `Redesign.armSeat`, `skins/arm-seat.ts`
+  (`putInPaw` for the thing that replaces Pyranda's chestnut).
 - Tools: `all-skins.ts` (name skins to see them large), `skin-moves.ts` (in motion),
   `check-svg.ts` (drawings the game would not show), `REDESIGN=1` with
   `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are

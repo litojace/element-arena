@@ -13,11 +13,26 @@ import {
   raisedDrawingsOf,
   useRedesign,
 } from "../../apps/client/src/champion-redesign/registry";
-import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  creatureSvgRenderer,
+} from "../../apps/client/src/creature-design";
+import { armSeat } from "../../apps/client/src/skins/arm-seat";
 import { headOutline } from "../../apps/client/src/skins/head-fit";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import { malletHead } from "../../apps/client/src/skins/legend-details";
 
+/** The skins that hand Pyranda something in place of its chestnut. */
+const PAW_ITEMS = [
+  "nova-vanguard",
+  "sky-pirates",
+  "stars-stripes",
+  "sun-dynasty",
+  "wa-no-kokoro",
+  "hua-yun",
+  "alma-mexicana",
+  "goldmend",
+].map((name) => `pyranda-${name}`);
 const FRONT = { side: 0, back: false };
 const polish = (id: CharacterId) => useRedesign(id, POLISHED[id]!);
 const raisedOf = (id: CharacterId, skin: string) =>
@@ -47,15 +62,53 @@ describe("skins on a redesigned champion", () => {
     expect(malletHead({ side: 1, back: false })).toEqual({ x: 200 - x, y });
   });
 
-  it("have raised arms in their own colors, but not where they wear something", () => {
+  it("have raised arms in their own colors, and share one drawing where they wear nothing", () => {
     polish("voltkit");
     expect(raisedOf("voltkit", "voltkit-wayfarer")).toEqual([
       expect.stringContaining("armR"),
     ]);
-    // Its fan is held in the right paw.
+    // Its string of firecrackers hangs on the right arm alone.
     expect(raisedOf("voltkit", "voltkit-hua-yun")).toEqual([
       expect.stringContaining("armL"),
+      expect.stringContaining("armR"),
     ]);
+  });
+
+  it.each(PAW_ITEMS)(
+    "%s: is held in the new paws, and goes up with one",
+    (skin) => {
+      const armIn = (dir: "down" | "left" | "right", pose: "rest" | "raised") =>
+        creatureLayers("pyranda", dir, "normal", { skin }, false, pose).layers;
+      const today = armIn("down", "rest").armR;
+      polish("pyranda");
+      for (const dir of ["down", "left", "right"] as const) {
+        const { armR, body } = armIn(dir, "rest");
+        // Its own chestnut is off, and the paw closes over the skin's thing.
+        expect(armR + body, dir).not.toContain("#9a5a2c");
+        expect(armR, dir).toMatch(/^<g class="skin-accessory/);
+        const raised = armIn(dir, "raised").armR;
+        expect(raised, dir).toMatch(
+          /<g class="skin-accessory[^>]*><g transform=/,
+        );
+        expect(raised.indexOf("skin-accessory"), dir).toBeGreaterThan(0);
+      }
+      expect(armIn("down", "rest").armR).not.toBe(today);
+    },
+  );
+
+  it("mirror a seat for the left arm and for the right view", () => {
+    expect(armSeat("auralynx", "down", "armR")).toBeUndefined();
+    polish("auralynx");
+    const seat = armSeat("auralynx", "down", "armR")!;
+    const across = 200 - seat.rest[0];
+    expect(armSeat("auralynx", "down", "armL")!.rest).toEqual([
+      across,
+      seat.rest[1],
+    ]);
+    const side = armSeat("auralynx", "left", "armR")!;
+    const other = armSeat("auralynx", "right", "armR")!;
+    expect(other.rest[0]).toBeCloseTo(200 - side.rest[0]);
+    expect(other.turn).toBe(-side.turn);
   });
 });
 

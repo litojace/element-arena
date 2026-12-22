@@ -17,7 +17,7 @@ import { matte, metal, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
-import { RAISED_CLAWS, raisedArms } from "./raised-arm";
+import { RAISED_CLAWS, raisedArms, IN_PAWS } from "./raised-arm";
 
 /**
  * Wombolder, polished: the stubborn wombat with a boulder on its back. The
@@ -306,6 +306,7 @@ export const wombolderPolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  armSeat: IN_PAWS,
   pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),

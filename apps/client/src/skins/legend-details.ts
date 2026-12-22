@@ -137,5 +137,3 @@ export function poleInHand(
   );
   k.put("armR", slungProp(name, item(x, y)));
 }
-/** Pyranda's chestnut, in its right hand from the front. */
-export const CHESTNUT = { x: 143, y: 127 };

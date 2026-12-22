@@ -1,5 +1,5 @@
 import { dot, group, line } from "../kit";
-import type { Layers, RedesignView } from "../registry";
+import type { Layers, Redesign, RedesignView } from "../registry";
 import type { Fur, Kit } from "./soft";
 
 /**
@@ -16,6 +16,16 @@ const EDGE =
 export const RAISED_WRIST = 15.5;
 /** Three digging claws at the ends of the toes. */
 export const RAISED_CLAWS = "M-8.6 31v5.6M0 35.4v6M8.6 31v5.6";
+
+/**
+ * Where the skins' small held things go (ArmSeat): between the paws folded on
+ * the belly, and up on the open palm. A raised arm turns about this far, so
+ * what it holds is turned back as much.
+ */
+export const IN_PAWS: NonNullable<Redesign["armSeat"]> = {
+  down: { rest: [100, 150], raised: [113.8, 156], turn: 95 },
+  left: { rest: [78, 146], raised: [90, 151], turn: -90 },
+};
 
 interface RaisedArm {
   fur: Pick<Fur, "lit" | "coat" | "mid" | "ink">;

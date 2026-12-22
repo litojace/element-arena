@@ -1,10 +1,10 @@
+import { putInPaw } from "./arm-seat";
 import type { Kit } from "./modern-designs";
 import {
   legendDetails,
   malletHead,
   lanternSpot,
   bladeLine,
-  CHESTNUT,
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
@@ -1402,11 +1402,10 @@ DETAILS.tidefin = (k) => {
 const ownMedic = DETAILS.pyranda;
 DETAILS.pyranda = (k) => {
   ownMedic?.(k);
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.circle(x, y + 2, 9.5, "#e8f4f8", k.ink, 0.9) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.circle(x, y + 2, 9.5, "#e8f4f8", k.ink, 0.9) +
       k.lume(
         "pulse",
         k.path(

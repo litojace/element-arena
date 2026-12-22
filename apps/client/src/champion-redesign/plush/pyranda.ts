@@ -33,7 +33,7 @@ import {
 } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
-import { raisedArms } from "./raised-arm";
+import { IN_PAWS, raisedArms } from "./raised-arm";
 
 /**
  * Pyranda, cute first: a small shy red panda and the tail it hides behind,
@@ -309,6 +309,10 @@ const chestnut = (t: Tones, x: number, y: number) =>
   ) +
   line(`M${x - 4.6} ${y - 2}q1 -2.6 3 -3.6`, "#ffffff", 1.7, 0.7);
 
+/** The one in its paws: a skin that hands it something else takes it off. */
+const inPaws = (t: Tones, x: number, y: number) =>
+  `<g data-held="1">${chestnut(t, x, y)}</g>`;
+
 const pyrandaIn = (b: Build): Redesign => ({
   palette: {
     light: "#ffe3c2",
@@ -319,6 +323,7 @@ const pyrandaIn = (b: Build): Redesign => ({
   },
   ...PAWS,
   raisedArms: true,
+  armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
@@ -355,7 +360,7 @@ const pyrandaIn = (b: Build): Redesign => ({
             ball(k, "body", fur, [100, 152, 36]),
             dot(80, 149, 16, 22, t.belly, 0.95) + underHead(k, fur.deep),
           ) + (b.strap ? strap(t, "M80 124Q102 136 128 143") : ""),
-        armR: chestnut(t, 74, 141) + limb("arm", figure.arm.side),
+        armR: inPaws(t, 74, 141) + limb("arm", figure.arm.side),
         earFar:
           ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
         head: headSide(k, t, b) + worry(ctx, 119, 78),
@@ -387,7 +392,7 @@ const pyrandaIn = (b: Build): Redesign => ({
           (back
             ? ""
             : (b.strap ? strap(t, "M76 124Q98 137 128 144") : "") +
-              chestnut(t, 100, 148)),
+              inPaws(t, 100, 148)),
         armL: paw(-1),
         armR: paw(1),
         earFar: ear(k, t, b, sided(-1), back) + ear(k, t, b, sided(1), back),

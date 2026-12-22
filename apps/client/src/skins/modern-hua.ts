@@ -1,3 +1,4 @@
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -7,7 +8,7 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, bladeLine, lanternSpot } from "./legend-details";
+import { bladeLine, lanternSpot } from "./legend-details";
 import { coneOn, headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -176,11 +177,10 @@ function oilLamp(k: Kit) {
 }
 /** The tanghulu seller's chestnut becomes a skewer of candied hawthorns. */
 function tanghulu(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.line(`M${x} ${y + 12}L${x + 3} ${y - 22}`, "#e8d0a0", 1.4) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.line(`M${x} ${y + 12}L${x + 3} ${y - 22}`, "#e8d0a0", 1.4) +
       [0, 1, 2, 3]
         .map((i) => {
           const py = y + 4 - i * 7,
@@ -247,7 +247,7 @@ export const HUA: Record<CharacterId, Design> = {
       );
       // The string hangs from its paw (the arm part, so it swings with it).
       if (k.side) k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
-      else k.put("armR", string(CHESTNUT.x + 2, CHESTNUT.y - 8, 6));
+      else putInPaw(k, (x, y) => string(x + 2, y - 8, 6));
     }
     const x = hx(k),
       y = k.ht + 14,
@@ -1068,23 +1068,21 @@ export const HUA: Record<CharacterId, Design> = {
         ),
       );
       // The ball, held in its paw (front) or at the hip (profile).
-      const bx = k.side ? cx(k) + k.side * 6 : CHESTNUT.x,
-        by = k.side ? k.B - 6 : CHESTNUT.y;
-      k.put(
-        k.side ? "body" : "armR",
+      const ball = (bx: number, by: number) =>
         k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
-          k.lume(
-            "chase",
-            k.line(
-              `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
-              "#fff3a8",
-              0.9,
-            ),
-            1,
+        k.lume(
+          "chase",
+          k.line(
+            `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
             "#fff3a8",
-          ) +
-          k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4),
-      );
+            0.9,
+          ),
+          1,
+          "#fff3a8",
+        ) +
+        k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
+      if (k.side) k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
+      else putInPaw(k, ball);
     }
     const x = hx(k),
       y = k.ht + 14,

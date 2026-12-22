@@ -1,9 +1,9 @@
+import { putInPaw } from "./arm-seat";
 import {
   legendDetails,
   malletHead,
   lanternSpot,
   bladeLine,
-  CHESTNUT,
   type Details,
 } from "./legend-details";
 import type { Kit } from "./modern-designs";
@@ -2233,11 +2233,10 @@ DETAILS.tidefin = (k) => {
 const ownBomb = DETAILS.pyranda;
 DETAILS.pyranda = (k) => {
   ownBomb?.(k);
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.circle(x, y + 1, 10, "#2a2a32", k.ink, 1) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.circle(x, y + 1, 10, "#2a2a32", k.ink, 1) +
       k.path(
         `M${x - 9.6} ${y + 1}Q${x} ${y + 5} ${x + 9.6} ${y + 1}`,
         "none",

@@ -223,6 +223,12 @@ export const auralynxPolished: Redesign = {
   },
   ...PAWS,
   raisedArms: true,
+  // Its gauntlets: where a skin's cuffs go round the same wrists.
+  armSeat: {
+    down: { rest: [126.7, 146.2], raised: [113.8, 143.6], turn: 0 },
+    left: { rest: [96.6, 146.2], raised: [97.4, 141.2], turn: 38 },
+    up: { rest: [126.7, 146.2], raised: [113.8, 143.6], turn: 0 },
+  },
   pivots: jointsOf({ tail: [112, 158] }),
   draw({ dir, eye, prefix, palette, replaced, arms }) {
     const k = definitions(prefix),
