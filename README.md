@@ -31,3 +31,9 @@ Pictures of chapter 1's comics for review. Never merged. Taken from the game (br
 
 - `19-changed/`: each changed page at 667x375, before (left) and after (right). Acorn 1 and 2 are new scenes (on the road by the well; over the rim of the dry well). Sir Prickle stands on its feet, Mayor Plod's shadow reaches all four of its feet, "you" has a shadow on Plan B 2, and the rock stays on the road on the opening's page 2.
 - `19-changed/strips/`: five comics in motion, a frame every 0.2 s, left to right, top to bottom (844x390, English; Mayor Plod's shadow is the older one there).
+
+22 Dec, the cold read's pages (branch claude/story-ch1-panels). From the game at 667x375, each page once its motion is over.
+
+- `20-cold-read/cr-1.png` to `cr-4.png`: the 22 new and changed pages, English beside Vietnamese, each labelled.
+- `20-cold-read/all-vi-1.jpg` and on: every page of chapter 1 in Vietnamese, in story order (left to right, top to bottom).
+- `20-cold-read/holding-zoom.png`: Cragmuff holding the mountain, 2x. `20-cold-read/cragmuff-sit-all-sides.png`: top row standing, then sitting from the front and the right; bottom row sitting from the left and the back, then standing again.
