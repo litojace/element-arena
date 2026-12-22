@@ -9,10 +9,10 @@ Every opponent is Cindrake unless a row says otherwise.
   1.1 s after the knockout, as in the game.
 - `nap-time-1x-3x.png`: Nap Time 0.7 s after the knockout on Cindrake, Lumoth,
   Shadopus and Duskveil's Eclipse skin, as on an 844×390 phone, next to 3x.
-- `nap-time-18.png`: the same moment on all 18 champions. Filmed just before
-  the moon moved further from the ears.
+- `nap-time-18.png`: the same moment on all 18 champions.
 - `clips/`: each finish by itself with its sound.
 - `frames/<finish>.png`: 0.2 s apart; rows are Cindrake, Shadopus, Eclipse.
+- `frames/copycat-splat-every-frame.png`: every frame from 0.2 to 0.9 s, 4x.
 - `frames/all-five-*.png`: rows are Nap Time, Curtain Call, Copycat Splat, Bad
   Hair Day, Lights Out. `edge`, `wall` and `ffa` (the small version while others
   still fight) are 0.3 s apart; `low` and `reduced` are 0.2 s apart.
