@@ -1190,8 +1190,10 @@ the TestFlight beta (2 to 21 Dec 2026):
 - **The hero**, on an iPhone or iPad only (`site.js`, `data-ios` /
   `data-not-ios`): "Get the app" (to /iphone/) in place of Champions.
   Other devices see the page as before (Android: below).
-- **Mobile:** "The app is out!", Get the app (to /iphone/), and the iPhone
-  card, with the game's own app icon and a plain link to the listing. The
+- **Mobile:** "The app is out!" and the iPhone card, with the game's own app
+  icon and Apple's official App Store badge, which links to the listing. The
+  Get the app button beside Play went when the badge came: one way in is
+  enough. The
   phone beside it shows the duel, then a raid, the Plaza and a 2v2 in turn
   (four seconds each, opacity only, still when motion is paused;
   `make-images.py` copies them from `docs/readme`, so retaking the README
@@ -1205,8 +1207,15 @@ the TestFlight beta (2 to 21 Dec 2026):
   - no Apple logo of our own anywhere (site, Instagram, game);
   - the "Download on the App Store" badge only as Apple's own artwork,
     unchanged, one to a layout, at least 40 px tall, with a quarter of its
-    height clear on every side. It waits for the owner to accept Apple's
-    artwork licence; until then the card has a plain link;
+    height clear on every side. Ours are `apps/site/badges/`, one a
+    language, from the owner's download of 21 Dec 2026 (Spanish is Apple's
+    Latin American one). `site.test.ts` holds each file to its checksum;
+    `site-i18n.ts` puts in each page's own. They show 44 px tall, sized by
+    height because their widths differ (`website.spec.ts`);
+  - a credit line, once on the site, for the Apple marks it uses: at the foot
+    of the home page, in English in every language (`APPLE_CREDIT`,
+    `tools/site-locales.ts`; the owner said yes on 21 Dec 2026). A new Apple
+    mark on the site joins it;
   - "TussleTails for iPhone", not "the TussleTails iPhone app";
   - "iPhone", "iPad" and "App Store" are never translated and never set in
     all capitals. Our headings, stickers and buttons are in capitals, so
@@ -1226,7 +1235,7 @@ isn't live):
   Chrome, tap the three-dot menu, then Install app. On every device.
 - **On an Android phone only** (`site.js`, `data-android` /
   `data-not-android`): the hero's "Android app" in place of Champions, and
-  Mobile's "Install on Android" in place of Get the app, both to
+  Mobile's "Install on Android" beside Play in your browser, both to
   that card. iPhone, iPad and desktop see the page as before.
 - Two cards share a row down to a phone held sideways (844 px), so each
   sticker and each card's name fits one line there in every language
@@ -1237,8 +1246,8 @@ isn't live):
 
 ## When the apps reach the stores
 
-The iPhone app is there; its card takes Apple's official badge once the
-owner has accepted the artwork licence ("The iPhone and iPad app", above).
+The iPhone app is there, with Apple's official badge on its card ("The
+iPhone and iPad app", above).
 Replace the Android card (Install from Chrome) with the Google Play badge
 when that listing is live (Google allows its badge only then), and point
 the hero's Android button at it.
