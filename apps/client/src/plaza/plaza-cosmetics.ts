@@ -30,7 +30,6 @@ import {
   drawCollectionAura,
   drawCollectionAuraBase,
 } from "../skins/collection-fx";
-import { headBack } from "../skins/head-seat";
 import { canvasGraphics } from "../skins/fx-canvas";
 import { canvasRingSink } from "../skins/ring-bake";
 import { plazaHaloMask } from "./halo-mask";
@@ -391,7 +390,6 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         y,
         headX: head.x,
         headY: head.y,
-        headBack: b.character ? headBack(b.character as CharacterId) : 0,
         standing: standing(b),
         sc,
         now: o.now,

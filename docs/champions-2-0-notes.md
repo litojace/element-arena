@@ -132,6 +132,10 @@ today's shows, in every view and stage, with the halo over every part of the hea
   in a fight, in profile. It stands back as far as the new head reaches further back
   (`headBack`, `skins/head-seat.ts`), or it covers one end of the halo. The Void Knights'
   seal shares the place.
+- In the Plaza the wheel still stands where today's does: `plaza/` is another session's to
+  edit. Once 2.0 is on main, `skinFx` in `plaza/plaza-cosmetics.ts` needs
+  `headBack: b.character ? headBack(b.character as CharacterId) : 0` beside `headY`, as
+  `animation/rig.ts` passes it. Left out, it counts as 0.
 - Tools: `goldmend-sheet.ts` (one champion, three stages, today above new),
   `COST_SKIN=goldmend cost.ts`, `court-fights.spec.ts -g "cost goldmend"`.
 
