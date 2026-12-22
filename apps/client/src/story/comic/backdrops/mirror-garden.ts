@@ -1,7 +1,8 @@
 /**
  * The Mirror Garden, behind the Promenade's glass roof (chapter 5; painted
  * by scenery/paint/mirror-garden.ts): far, the sky and the roof; middle,
- * hedges and gilt mirrors; near, a stone lantern. The light of the last
+ * hedges and gilt mirrors. Its stone lantern stands near in the Dojo
+ * (dojo.ts), clear of this garden's cast. The light of the last
  * mirror and the rainbow it throws come in as the panel plays.
  */
 import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
@@ -27,7 +28,6 @@ export const MIRROR_GARDEN_BACKDROPS = {
           at: 2000,
         },
       ],
-      near: [{ picture: "mirror-garden-lantern", box: GARDEN_BOXES.lantern }],
     },
     ground: "painted",
   },
@@ -38,14 +38,14 @@ export const MIRROR_GARDEN_BACKDROPS = {
     },
     ground: "painted",
   },
-  /** The lily pond from above; whoever stands at its middle floats. */
+  /**
+   * The lily pond from above; whoever lies at its middle floats: the
+   * panel's props are the rings under them and the water over their edge.
+   */
   "mirror-garden-pond": {
     layers: {
       mid: [{ picture: "mirror-garden-pond" }],
-      near: [
-        { picture: "mirror-garden-float", box: GARDEN_BOXES.float },
-        { picture: "mirror-garden-lilies", box: GARDEN_BOXES.lilies },
-      ],
+      near: [{ picture: "mirror-garden-lilies", box: GARDEN_BOXES.lilies }],
     },
     ground: "painted",
   },

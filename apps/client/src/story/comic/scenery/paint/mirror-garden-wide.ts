@@ -260,14 +260,14 @@ const BANDS: readonly RGB[] = [
  */
 export function hedgeRainbow(c: Ctx) {
   const { x, y, w, h } = GARDEN_BOXES.rainbow;
-  const cx = 1010,
-    cy = 1030,
-    outer = 742,
+  const cx = 1000,
+    cy = 900,
+    outer = 612,
     band = 40;
   texture(c, 0, 0, w, h, 1.5, (lx, ly) => {
     const px = lx + x,
       py = ly + y;
-    const r = Math.hypot((px - cx) * 0.86, py - cy);
+    const r = Math.hypot(px - cx, py - cy);
     const b = (outer - r) / band;
     if (b < 0 || b >= BANDS.length) return [0, 0, 0, 0];
     const i = Math.floor(b),
@@ -278,7 +278,7 @@ export function hedgeRainbow(c: Ctx) {
     // It stays on the wall, and fades out before its ends.
     const on =
       clamp01((WALL.x1 - 26 - px) / 90) *
-      clamp01((px - x - 20) / 220) *
+      clamp01((px - x - 10) / 130) *
       clamp01((py - WALL.top + 6) / 18) *
       clamp01((WALL.foot - 20 - py) / 70);
     const leaf = 0.72 + (fbm(px / 13, py / 9, 77, 3) - 0.5) * 0.9;
