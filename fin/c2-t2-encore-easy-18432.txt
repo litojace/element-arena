@@ -1,0 +1,1 @@
+c2-t2 encore (teams) as easy · wins 1/36 (3%) · win time 78 s · stars 3% / 0% / 0% · foes after an ally 3% of the time (ally:player 0.03), damage ally:player 0.24

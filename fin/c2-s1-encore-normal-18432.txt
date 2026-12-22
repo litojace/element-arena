@@ -1,0 +1,1 @@
+c2-s1 encore (teams) as normal · wins 8/36 (22%) · win time 68 s · stars 22% / 3% / 19% · foes after an ally 1% of the time (ally:player 0.01), damage ally:player 0.17
