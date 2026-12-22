@@ -71,7 +71,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | _same_ | ¡Una lámpara! No. Enfoque. …¡Una lámpara! | _same_ | 哇，台灯！不行，专心。…哇，台灯！ |
+| Lumoth | _same_ | ¡Una lámpara! No. Enfoque. …¡Una lámpara! | 哇，台灯！不行，专心。…哇，台灯！ | 哇，灯！不行，专心。…哇，灯！ |
 
 ### Opening · before stage T1 · your-reply
 

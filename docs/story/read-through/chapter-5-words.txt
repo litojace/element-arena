@@ -147,7 +147,7 @@ ko: 직접 물어봐요. 눈 뜬 채로 가까이 갈 수 있다면요.
 en: Ooh, a lamp! No. Focus. …Ooh, a lamp.
 vi: Ồ, cái đèn! Không. Tập trung. …Ồ, cái đèn.
 es: ¡Una lámpara! No. Enfoque. …¡Una lámpara!
-zh: 哇，台灯！不行，专心。…哇，台灯！
+zh: 哇，灯！不行，专心。…哇，灯！
 ja: わぁ、ランプ！だめ、集中。…わぁ、ランプ！
 ko: 와, 램프다! 아니, 집중. …와, 램프다!
 == Opening · before stage T1 · your-reply
