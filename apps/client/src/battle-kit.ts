@@ -55,6 +55,7 @@ export { drawLeafStorm, plateFx } from "./skill-fx-nature";
 export { drawSiphon } from "./skill-fx-water";
 export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
 export { MOUNTAIN_RING, drawMountain, giantLasts } from "./ultimate-fx/mountain-wake";
+export { knowFighters } from "./ultimate-fx/fighter-spots";
 export { drawLetGo } from "./ultimate-fx/held";
 export { holdSunlink } from "./ultimate-fx/sunlink";
 export { drawPreview, previewShape } from "./skill-preview";
