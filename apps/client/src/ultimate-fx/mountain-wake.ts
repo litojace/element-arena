@@ -14,6 +14,7 @@ import {
 } from "../fx-kits";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { DARK, dust, rocks } from "../fx-bits/earth";
+import { MOUNTAIN_STONE } from "../fx-bits/stone";
 import { clamp01, pop } from "../skins/fx-timing";
 import { SQ, footShade, type Pt } from "./solids";
 
@@ -27,10 +28,7 @@ import { SQ, footShade, type Pt } from "./solids";
  * `mountainRises` is the moment of the cast; `drawMountain` is drawn each
  * frame while the server says Terradon is a giant (battle/arena-scene.ts).
  */
-const INK = 0x2f2620;
-const STONE = 0x9a8c7b;
-const SHADE = 0x62564e;
-const PALE = 0xcfc2ae;
+const { ink: INK, stone: STONE, shade: SHADE, pale: PALE } = MOUNTAIN_STONE;
 const SNOW = 0xf6fbff;
 const SNOW_SHADE = 0xa9c0dc;
 
