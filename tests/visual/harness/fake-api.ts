@@ -322,6 +322,22 @@ window.fetch = async (input, init) => {
     // den and none bought unless a test sets it); choosing one moves you to
     // it, buying adds it (the client checks the level and price, the fake
     // does not), and every choice or purchase is pushed to window.__denCalls.
+    // The Keepers in your den (docs/den-keepers.md): window.__keepers is what
+    // the account has ({ friends, away }, none unless a test sets it).
+    if (url.pathname === "/api/account/den-keepers") {
+      const f = window as unknown as {
+        __keepers?: { friends: string[]; away: string[] };
+        __keeperCalls?: string[];
+      };
+      const keepers = (f.__keepers ??= { friends: [], away: [] });
+      if (init?.method === "POST") {
+        const { keeper, home } = JSON.parse(String(init.body));
+        (f.__keeperCalls ??= []).push(`${keeper}:${home ? "home" : "out"}`);
+        keepers.away = keepers.away.filter((id) => id !== keeper);
+        if (!home) keepers.away.push(keeper);
+      }
+      return Response.json(keepers);
+    }
     if (url.pathname.startsWith("/api/account/den")) {
       const f = window as unknown as {
         __dens?: { den: string; owned: string[] };

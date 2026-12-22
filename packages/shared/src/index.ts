@@ -17,6 +17,7 @@ export * from "./pick-rules.js";
 export * from "./avatars.js";
 export * from "./pets.js";
 export * from "./lobby-dens.js";
+export * from "./den-keepers.js";
 // The champions live in characters.ts; index.ts re-exports them.
 import { ability, CHARACTERS, type Character } from "./characters.js";
 export { CHARACTERS, type Character } from "./characters.js";

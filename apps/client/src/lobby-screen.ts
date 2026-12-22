@@ -47,7 +47,12 @@ import {
   type LobbyPetHandle,
   type LobbyPetLook,
 } from "./pets/lobby-pet";
-import type { DenId } from "../../../packages/shared/src/lobby-dens";
+import { mountKeepers } from "./lobby-dens/keepers/layer";
+import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+import {
+  DEFAULT_DEN,
+  type DenId,
+} from "../../../packages/shared/src/lobby-dens";
 
 /**
  * The Lobby: the one-screen hub after login (hub redesign phase 2). Your
@@ -374,6 +379,8 @@ export interface LobbyView {
   rank?: RankChip | null;
   /** The den behind the party (lobby-dens.ts): the leader's in their party. */
   den?: DenId;
+  /** The small Keepers living in that den (lobby-dens/keepers/). */
+  keepers?: readonly RaidBossId[];
   /**
    * The pet you take along (docs/pets.md, "In the Lobby"): it stands beside
    * your fighter. None in someone else's party (their leader stands there).
@@ -600,6 +607,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const seatPets: (LobbyPetHandle | undefined)[] = [];
   const seatKeys: (string | undefined)[] = [];
   layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="den-art" id="lobby-den"></div></div>
+<div class="den-keepers" id="lobby-keepers"></div>
 <nav class="lobby-rail" aria-label="${t("hub.rail.aria")}">${RAIL.map(
     ([id, label, icon]) =>
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
@@ -657,6 +665,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // After the first update has filled the corner in.
   requestAnimationFrame(cardsArrived);
   document.body.classList.add("hub-screen");
+  const keepers = mountKeepers(
+    layer.querySelector<HTMLElement>("#lobby-keepers")!,
+  );
   const $ = <T extends HTMLElement>(id: string) =>
     layer.querySelector<T>(`#${id}`)!;
   // The pet you take along, beside your fighter (pets/lobby-pet.ts).
@@ -790,6 +801,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     }
     return r > l ? { l, r } : null;
   };
+  /** The den's camera, and the small Keepers' with it. */
+  const aimRoom = (...[box, camera, size]: Parameters<typeof aimDen>) => {
+    aimDen(box, camera, size);
+    keepers.aim(camera);
+  };
   const aimCamera = () => {
     cameraFrame = 0;
     const denBox = $("lobby-den");
@@ -805,7 +821,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     // Alone the den stands as drawn: no feet to measure.
     if (stageCount < 2) {
       cameraDue = !w || !h;
-      aimDen(
+      aimRoom(
         denBox,
         denCamera(0, 0, null, stageCount),
         cameraDue ? undefined : { w, h, party: partySpan(denBox) },
@@ -822,7 +838,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!floor?.offsetHeight) return;
     const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
     cameraDue = false;
-    aimDen(denBox, denCamera(w, h, feet, stageCount), {
+    aimRoom(denBox, denCamera(w, h, feet, stageCount), {
       w,
       h,
       party: partySpan(denBox),
@@ -1654,6 +1670,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const denBox = $("lobby-den");
       denBox.classList.toggle("is-still", lowGraphics() || options.reduced);
       void showDen(denBox, view.den);
+      keepers.show({
+        den: view.den ?? DEFAULT_DEN,
+        keepers: view.keepers ?? [],
+        still: lowGraphics() || options.reduced,
+      });
       // A den drawn while hidden learns where its pieces stand once seen.
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
       // A camera that couldn't be measured (hidden, a battle) aims now,
@@ -1776,6 +1797,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       unwatchGlint();
       setPerfSource("lobby", undefined);
       document.removeEventListener("ea-graphics-change", syncGraphics);
+      keepers.dispose();
       removeEventListener("resize", aimSoon);
       layer.removeEventListener("keydown", onKey);
       layer.remove();

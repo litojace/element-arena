@@ -136,6 +136,7 @@ import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
 import { preloadDens } from "./lobby-dens";
+import { loadKeepers } from "./lobby-dens/keepers/mine";
 import { warmFonts } from "./font-warm";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
@@ -712,6 +713,7 @@ export class AccountUI {
               this.loadSavedFighter(version),
               this.loadAvatar(version),
               this.loadDens(version),
+              this.loadKeepers(account.id),
               this.loadBlocked(version),
             ];
         // A Founder pack bought but not yet granted (the app closed, no
@@ -1044,6 +1046,18 @@ export class AccountUI {
       this.hooks.onChange();
     } catch {
       // Before the dens' migration: the default den.
+    }
+  }
+  /** The Keepers living in your den (lobby-dens/keepers/mine.ts). */
+  private async loadKeepers(accountId: string) {
+    try {
+      await loadKeepers(
+        accountId,
+        (path) => this.api(path),
+        () => this.hooks.onChange(),
+      );
+    } catch {
+      // Before their migration, or offline: a den without Keepers.
     }
   }
   /**

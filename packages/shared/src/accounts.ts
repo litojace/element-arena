@@ -4,6 +4,7 @@ import { z } from "zod";
  * id or "photo:<id>"). */
 export const avatarField = z.string().max(60).nullable().optional();
 import { nameAllowed, NAME_NOT_ALLOWED } from "./name-filter.js";
+import { isDenKeeperId } from "./den-keepers.js";
 import { DEN_IDS } from "./lobby-dens.js";
 import { PET_SPECIES_IDS } from "./pets.js";
 /**
@@ -676,6 +677,12 @@ export const partyStateSchema = z
           avatar: avatarField,
           /** The den they stand in (lobby-dens.ts): guests see the leader's. */
           den: z.enum(DEN_IDS).optional(),
+          /** The Keepers in that den (den-keepers.ts); newer ones dropped. */
+          keepers: z
+            .array(z.string().max(32))
+            .max(16)
+            .transform((ids) => ids.filter(isDenKeeperId))
+            .optional(),
           /**
            * The pet they take along, in its skin (docs/pets.md, "In the
            * Lobby"): it stands beside them on every member's stage. Only its

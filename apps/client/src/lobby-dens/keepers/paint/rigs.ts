@@ -257,8 +257,7 @@ const prismell: KeeperRig<PrismellPose> = {
     return (piece: string) => {
       if (!kept.has(piece)) {
         const f = paintPrismellPieces([piece], 1.6)[piece] as
-          | (Frame & { canvas: HTMLCanvasElement })
-          | undefined;
+          (Frame & { canvas: HTMLCanvasElement }) | undefined;
         kept.set(piece, f && { ...f, ox: f.ox * f.q, oy: f.oy * f.q });
       }
       return kept.get(piece);

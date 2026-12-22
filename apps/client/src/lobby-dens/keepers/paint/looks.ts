@@ -1,0 +1,218 @@
+/**
+ * How each Keeper is drawn in a den (docs/den-keepers.md): which of its
+ * boss rig's pieces make each moving part, and in which pose. A part named
+ * `blink` or `tap` is a face laid over the one at rest (it covers the same
+ * outline), so the game only fades it in.
+ *
+ * Never loaded by the game (tests/unit/den-keepers-painted.test.ts).
+ */
+import type { RaidBossId } from "../../../../../../packages/shared/src/raid-roster";
+import type { CragmuffPose } from "../../../boss-cragmuff";
+import type { InkPose } from "../../../boss-inkpurr";
+import type { LumiPose } from "../../../boss-lumiwick";
+import type { PrismellPose } from "../../../boss-prismell";
+import type { SnoozakuPose } from "../../../boss-snoozaku";
+import type { LotlPose } from "../../../boss-tidelotl";
+import type { TwinPose } from "../../../boss-vector-twins";
+import type { Ctx } from "../../paint-kit";
+import { cloud, tubBack, tubFront } from "./perches";
+import { drawPieces, RIGS, type KeeperRig } from "./rigs";
+
+/**
+ * A moving part's picture, back to front in its Keeper's list, drawn in
+ * drawing units round the point the Keeper's feet stand on.
+ */
+export interface KeeperPart {
+  name: string;
+  paint(c: Ctx): void;
+}
+
+/** Parts of one rig, its floor point at (x, y), `k` drawing units a rig px. */
+function partsOf<Pose>(
+  rig: KeeperRig<Pose>,
+  at: { x?: number; y?: number; k: number; facing: number },
+  base: Partial<Pose>,
+) {
+  return (
+    name: string,
+    keep: (key: string) => boolean,
+    change: Partial<Pose> = {},
+  ): KeeperPart => ({
+    name,
+    paint: (c) =>
+      drawPieces(
+        c,
+        rig,
+        rig
+          .pieces({ ...rig.rest(), ...base, ...change }, at.facing)
+          .filter((p) => keep(p.key)),
+        at.x ?? 0,
+        at.y ?? 0,
+        at.k,
+      ),
+  });
+}
+const only =
+  (...keys: string[]) =>
+  (key: string) =>
+    keys.some((k) =>
+      k.endsWith("*") ? key.startsWith(k.slice(0, -1)) : k === key,
+    );
+const but =
+  (...keys: string[]) =>
+  (key: string) =>
+    !only(...keys)(key);
+
+function cragmuff() {
+  const part = partsOf<CragmuffPose>(
+    RIGS.cragmuff,
+    { k: 0.5, x: -5, y: -4, facing: 1 },
+    {},
+  );
+  const head = only("horns*", "head", "eyes", "mouth");
+  return [
+    part("body", only("legs", "body")),
+    part("head", head),
+    part("blink", head, { expr: "closed" }),
+    part("tap", head, { expr: "glare", mouth: "roar" }),
+  ];
+}
+
+function tidelotl() {
+  // Sunk to its chin in the tub (perches.ts): its front covers the rest.
+  const part = partsOf<LotlPose>(
+    RIGS.tidelotl,
+    { k: 0.46, y: -31, facing: 1 },
+    {},
+  );
+  const face = only("body", "head", "eye*", "mouth", "pearl", "gillR*");
+  // Its royal paw on the rim: it points as it gives its orders.
+  const paw = partsOf<LotlPose>(
+    RIGS.tidelotl,
+    { k: 0.62, x: 24, y: -30, facing: 1 },
+    {},
+  );
+  return [
+    { name: "back", paint: tubBack },
+    part("gills", only("gillL*")),
+    part("body", face),
+    part("blink", face, { expr: "closed" }),
+    part("tap", face, { expr: "smug" as LotlPose["expr"], mouth: "open" }),
+    { name: "front", paint: tubFront },
+    paw("paw", only("legFR"), { legF: "up" }),
+  ];
+}
+
+function inkpurr() {
+  const part = partsOf<InkPose>(
+    RIGS.inkpurr,
+    { k: 0.68, y: 2, facing: 1 },
+    { h: 74 },
+  );
+  const body = only("pawL", "body", "eyes", "mouth");
+  return [
+    part("puddle", only("puddle")),
+    part("body", body),
+    part("blink", body, { look: "closed" }),
+    part("tap", body, { look: "idle", mouth: "grin", al: "up" }),
+    part("tail", only("tail", "moon", "moonGlow")),
+    part("paw", only("pawR")),
+  ];
+}
+
+function snoozaku() {
+  // Lying down asleep; tapped, it opens one eye by half.
+  const part = partsOf<SnoozakuPose>(
+    RIGS.snoozaku,
+    { k: 0.5, y: -6, facing: 1 },
+    { curl: 1, expr: "closed", mouth: "sleep", sy: 0.94, sx: 1.03 },
+  );
+  const head = only("head", "mouth", "trunk", "eyes", "cap");
+  return [
+    { name: "back", paint: cloud("back") },
+    part("body", only("body")),
+    { name: "front", paint: cloud("front") },
+    part("head", head),
+    part("tap", head, { expr: "idle", mouth: "smile" }),
+    {
+      name: "zz",
+      paint: (c: Ctx) =>
+        drawPieces(
+          c,
+          RIGS.snoozaku,
+          [
+            {
+              key: "zz",
+              piece: "zz",
+              x: 0,
+              y: 0,
+              rot: -0.2,
+              sx: 1,
+              sy: 1,
+              alpha: 1,
+            },
+          ],
+          48,
+          -92,
+          0.8,
+        ),
+    },
+  ];
+}
+
+function prismell() {
+  const part = partsOf<PrismellPose>(RIGS.prismell, { k: 0.62, facing: 1 }, {});
+  const head = only("neck", "head", "eyes", "mouth", "ant*");
+  return [
+    part("body", only("body", "shell", "heart", "shield", "coreGlow")),
+    part("glints", only("glint*")),
+    part("head", head),
+    part("blink", head, { look: "closed" }),
+    part("tap", head, { look: "closed", mouth: "open" }),
+  ];
+}
+
+function lumiwick() {
+  const part = partsOf<LumiPose>(
+    RIGS.lumiwick,
+    { k: 0.46, facing: 1 },
+    { h: 118 },
+  );
+  const body = but("halo", "wick*", "arm*");
+  return [
+    part("halo", only("halo")),
+    part("wick", only("wick*")),
+    part("arms", only("arm*")),
+    part("body", body),
+    part("blink", body, { expr: "closed" }),
+    part("tap", body, { mouth: "grin" }),
+  ];
+}
+
+const twin =
+  (rig: "fizz" | "crackle", x: number, y: number) => (): KeeperPart[] => {
+    const part = partsOf<TwinPose>(RIGS[rig], { x, y, k: 0.56, facing: 1 }, {});
+    const whole = but("aura");
+    const tap: Partial<TwinPose> =
+      rig === "fizz"
+        ? { mouth: "open", look: "wide" as TwinPose["look"] }
+        : { mouth: "o" };
+    return [
+      part(`${rig}-body`, whole),
+      part(`${rig}-blink`, whole, { blink: true }),
+      part(`${rig}-tap`, whole, tap),
+    ];
+  };
+
+export const LOOKS: Record<RaidBossId, () => KeeperPart[]> = {
+  grumblecrag: cragmuff,
+  tidewyrm: tidelotl,
+  gloomshade: inkpurr,
+  somnara: snoozaku,
+  prismatail: prismell,
+  emberwing: lumiwick,
+  "storm-twins": () => [
+    ...twin("crackle", 29, -14)(),
+    ...twin("fizz", -29, 0)(),
+  ],
+};

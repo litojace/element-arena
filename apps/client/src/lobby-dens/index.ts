@@ -308,7 +308,7 @@ const sizer =
           );
       });
 const sized = new WeakSet<HTMLElement>();
-function scaleWith(box: HTMLElement) {
+export function scaleWith(box: HTMLElement) {
   if (!sizer || sized.has(box)) return;
   sized.add(box);
   sizer.observe(box);
