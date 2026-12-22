@@ -13,7 +13,8 @@ import { INKPURR_GUESTS } from "./inkpurr";
 import { LUMIWICK_GUEST } from "./lumiwick";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
-import type { Facing } from "../comic-types";
+import { finalFacing } from "../comic-timing";
+import type { ComicActor, Facing } from "../comic-types";
 import { ROOM, type Room } from "../still-sheet";
 
 export const GUESTS = {
@@ -60,8 +61,11 @@ export function isFaceless(who: string): boolean {
   return faceless === true;
 }
 
-/** Where someone's face is, seen this way, unless it is at their top. */
-export function faceOf(who: string, facing: Facing): FaceSpot | undefined {
+/** Where someone's face is once their panel has played, unless it is at their
+ *  top. */
+export function faceOf(actor: ComicActor): FaceSpot | undefined {
+  const { who } = actor;
+  const facing = finalFacing(actor);
   if (!isGuest(who) || facing === "up") return undefined;
   const { face }: Guest = GUESTS[who];
   if (!face || facing === "down") return face?.front;

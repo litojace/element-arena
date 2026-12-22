@@ -70,7 +70,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
-    const face = faceOf(a.who, finalFacing(a));
+    const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     if (a.echo) figure.dataset.echo = "";

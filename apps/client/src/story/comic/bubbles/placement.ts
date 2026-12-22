@@ -7,6 +7,7 @@
  * its words can break, the best few dozen starts are kept, and at the end
  * the whole that costs least wins. What places cost: place-costs.ts.
  */
+import type { Sliced } from "./in-slices";
 import type { Broken } from "./line-breaks";
 import { holds, stepAt, type Oval } from "./oval";
 import { nudged } from "./nudge";
@@ -55,7 +56,7 @@ interface Width {
 }
 const QUICK: Width = { free: 128, carried: 200, fromOne: 8 };
 /** Several times slower: for a panel the quick one finds no good way for. */
-const WIDE: Width = { free: 600, carried: 900, fromOne: 40 };
+const WIDE: Width = { free: 400, carried: 600, fromOne: 40 };
 /** What the whole of a good panel costs at most, by the line. */
 const GOOD = 60;
 
@@ -63,11 +64,11 @@ const GOOD = 60;
 const FINISHED = 6;
 
 /** Every place on the panel a line could have, the best of each corner. */
-function freeWays(
+function* freeWays(
   speech: Speech,
   hasTail: boolean,
   map: PanelMap,
-): readonly Way[] {
+): Sliced<readonly Way[]> {
   const { unit } = speech;
   const ways: Way[] = [];
   for (const fit of trialsOf(speech)) {
@@ -78,8 +79,10 @@ function freeWays(
       const cost = aloneCost(body, fit, speech, hasTail, map) + fit.cost;
       ways.push({ body, fit, cost });
     };
-    for (let x = a + edge; x <= map.width - a - edge; x += ACROSS * unit)
+    for (let x = a + edge; x <= map.width - a - edge; x += ACROSS * unit) {
       for (let y = b + edge; y <= map.height * 0.8; y += DOWN * unit) add(x, y);
+      yield;
+    }
     // (Too big for the panel: in its middle.)
     if (!ways.length) add(map.width / 2, Math.max(b + edge, map.height / 3));
   }
@@ -218,6 +221,15 @@ function carriedWays(
   };
 }
 
+/** How many ways on from one start are worth weighing against the others'
+ *  (keepBest drops near doubles, so a few times those it keeps). */
+const mostFromOne = (starts: number, carriedOn: boolean, width: Width) =>
+  4 *
+  Math.max(
+    width.fromOne,
+    Math.ceil((carriedOn ? width.carried : width.free) / starts),
+  );
+
 /** Which starts to go on from: the best, no two nearly the same, and not
  *  all from the same start. */
 function keepBest(starts: Start[], carriedOn: boolean, width: Width) {
@@ -243,43 +255,55 @@ function keepBest(starts: Start[], carriedOn: boolean, width: Width) {
 }
 
 /** Give every line its bubble. */
-export function place(speeches: Speech[], map: PanelMap): Placement {
-  const quick = searched(speeches, map, QUICK);
+export function* placing(speeches: Speech[], map: PanelMap): Sliced<Placement> {
+  const quick = yield* searched(speeches, map, QUICK);
   if (quick.cost <= GOOD * speeches.length) return quick;
-  const wide = searched(speeches, map, WIDE);
+  const wide = yield* searched(speeches, map, WIDE);
   return wide.cost < quick.cost ? wide : quick;
 }
 
-function searched(speeches: Speech[], map: PanelMap, width: Width): Placement {
+function* searched(
+  speeches: Speech[],
+  map: PanelMap,
+  width: Width,
+): Sliced<Placement> {
   let starts: Start[] = [{ ways: [], cost: 0 }];
-  speeches.forEach((speech, i) => {
+  for (const [i, speech] of speeches.entries()) {
     const carriedOn = !!speeches[i + 1]?.follows;
     const hasTail = !carriedOn;
     const waysAfter = speech.follows
       ? carriedWays(speech, speeches[i - 1], hasTail, map)
       : undefined;
-    const free = waysAfter ? [] : freeWays(speech, hasTail, map);
+    const free = waysAfter ? [] : yield* freeWays(speech, hasTail, map);
     const next: Start[] = [];
+    const most = mostFromOne(starts.length, carriedOn, width);
     for (const start of starts) {
       const before = start.ways.at(-1);
       const ways = waysAfter && before ? waysAfter(before) : free;
-      for (const way of ways)
-        next.push({
-          ways: [...start.ways, way],
-          cost:
-            start.cost +
-            way.cost +
-            amongCost(way.body, speech, start, speeches),
-        });
+      const tried = ways.map((way) => ({
+        way,
+        cost:
+          start.cost + way.cost + amongCost(way.body, speech, start, speeches),
+      }));
+      tried.sort((p, q) => p.cost - q.cost);
+      for (const { way, cost } of tried.slice(0, most))
+        next.push({ ways: [...start.ways, way], cost });
+      yield;
     }
     starts = keepBest(next, carriedOn, width);
-  });
+    yield;
+  }
   // (The best before the last touch is often not the best after it.)
-  return starts
-    .slice(0, width.free)
-    .map((start) => ({ start, cost: judge(start, speeches, map).cost }))
-    .sort((p, q) => p.cost - q.cost)
-    .slice(0, FINISHED)
-    .map(({ start }) => nudged(start, speeches, map))
-    .reduce((p, q) => (q.cost < p.cost ? q : p));
+  const judged: { start: Start; cost: number }[] = [];
+  for (const start of starts.slice(0, width.free)) {
+    judged.push({ start, cost: judge(start, speeches, map).cost });
+    yield;
+  }
+  judged.sort((p, q) => p.cost - q.cost);
+  let best: Placement | undefined;
+  for (const { start } of judged.slice(0, FINISHED)) {
+    const placed = yield* nudged(start, speeches, map);
+    if (!best || placed.cost < best.cost) best = placed;
+  }
+  return best!;
 }
