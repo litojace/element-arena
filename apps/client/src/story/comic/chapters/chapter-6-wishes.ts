@@ -24,7 +24,7 @@ export const CHAPTER_6_WISHES: Comic = {
           ms: 4000,
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
-            to: { x: 2, y: 0, zoom: 1.12 },
+            to: { x: 2, y: -3, zoom: 1.12 },
             ms: 4000,
           },
           props: [

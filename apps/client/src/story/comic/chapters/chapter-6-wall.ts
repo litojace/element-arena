@@ -49,7 +49,7 @@ export const CHAPTER_6_WALL: Comic = {
           ms: 3600,
           camera: {
             from: { x: 0, y: 1, zoom: 1.03 },
-            to: { x: 1, y: 1, zoom: 1.08 },
+            to: { x: 1, y: -1, zoom: 1.08 },
             ms: 3600,
           },
           props: [
@@ -117,8 +117,8 @@ export const CHAPTER_6_WALL: Comic = {
           width: 1,
           ms: 3600,
           camera: {
-            from: { x: 1, y: 1, zoom: 1.08 },
-            to: { x: 2, y: 0, zoom: 1.12 },
+            from: { x: 1, y: -1, zoom: 1.08 },
+            to: { x: 2, y: -3, zoom: 1.12 },
             ms: 3600,
           },
           props: [ROCK],
