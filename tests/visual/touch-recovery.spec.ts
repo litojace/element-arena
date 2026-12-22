@@ -388,3 +388,94 @@ test("a touch anywhere free on the left half starts the joystick there", async (
   await expect(area).not.toHaveClass(/is-floating/);
   expect(errors).toEqual([]);
 });
+
+/** The stick's size as laid out (CSS px): it tells when a new layout is in. */
+const stickSize = (page: Page) =>
+  page
+    .locator("#mobile-controls")
+    .evaluate((root) =>
+      parseFloat(root.style.getPropertyValue("--joystick-size")),
+    );
+// A fold opened or an iPad turned mid-fight lays the controls out again.
+test("fingers still down keep the stick and the button through a new screen size", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "CDP supplies fingers held for real");
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await mount(page);
+  const cdp = await page.context().newCDPSession(page);
+  const middle = async (selector: string, share: number, id: number) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    return {
+      x: box.x + box.width * share,
+      y: box.y + box.height * 0.5,
+      id,
+    };
+  };
+  const thumb = await middle(".joystick-area", 0.7, 1),
+    other = await middle('[data-action="attack"]', 0.5, 2);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [thumb],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [thumb, other],
+  });
+  await expect
+    .poll(async () => state(page))
+    .toMatchObject({ basic: true, held: 1 });
+  const held = await state(page),
+    phone = await stickSize(page);
+  expect(held.dx).toBeGreaterThan(0.4);
+  for (const screen of [
+    { width: 841, height: 701 },
+    { width: 1376, height: 1032 },
+    { width: 844, height: 390 },
+  ]) {
+    await page.setViewportSize(screen);
+    if (screen.height > 390)
+      await expect.poll(() => stickSize(page)).toBeGreaterThan(phone * 1.05);
+    else await expect.poll(() => stickSize(page)).toBeCloseTo(phone, 3);
+    // The same run, at the same speed, and the attack still down.
+    const now = await state(page);
+    expect(now).toMatchObject({ id: held.id, basic: true, held: 1 });
+    expect(now.dx).toBeCloseTo(held.dx, 6);
+    expect(now.dy).toBeCloseTo(held.dy, 6);
+  }
+  expect(await page.evaluate(() => (window as any).__resets)).toBe(0);
+  // Lifted, they let go of both.
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect
+    .poll(async () => state(page))
+    .toMatchObject({ id: null, dx: 0, dy: 0, basic: false, held: 0 });
+  await expect(page.locator(".joystick-area")).not.toHaveClass(/is-floating/);
+  expect(errors).toEqual([]);
+});
+test("a finger lost while the screen changes lets go of the stick and the button", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await mount(page);
+  // Contacts the browser doesn't know: as a finger lifted while the screen
+  // turned, whose pointerup never came.
+  await down(page, ".joystick-area", 61, true);
+  await down(page, '[data-action="attack"]', 62);
+  expect(await state(page)).toMatchObject({ id: 61, basic: true, held: 1 });
+  const phone = await stickSize(page);
+  await page.setViewportSize({ width: 841, height: 701 });
+  await expect.poll(() => stickSize(page)).toBeGreaterThan(phone * 1.05);
+  expect(await state(page)).toMatchObject({
+    id: null,
+    dx: 0,
+    dy: 0,
+    basic: false,
+    held: 0,
+  });
+  await expect(page.locator(".joystick-area")).not.toHaveClass(/is-held/);
+  expect(errors).toEqual([]);
+});

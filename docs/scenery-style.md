@@ -97,8 +97,41 @@ check (CLAUDE.md, rule 9).
   (neon, LEDs) may. Nothing flashes more than about three times a second.
 - Reduce motion and Low graphics keep the scene still.
 
-## 8. Check before the owner sees it
+## 8. Nothing odd, nothing against nature
 
+Zoom in 3 times, go over the picture part by part, and ask of every thing in
+it (owner, 21 Dec: "nhớ soi kĩ từng chi tiết để chắc chắn rằng thiết kế ko
+bị kì cục và trái tự nhiên nha"). The examples are real misses from story
+mode's first drafts:
+
+- **What holds it up?** Trunks, posts and railings reach the ground or a
+  rail. (A pine's trunk ended in the air between two bushes; a deck's
+  balusters stopped above the deck.)
+- **Where does it end?** Both ends of a string, rope or wire are tied to
+  something; steps and paths lead somewhere. (A string of lanterns stopped
+  in front of a wall; one stepping stone led nowhere.)
+- **Does it hang from the right part?** From a hook, a rim or a beam, never
+  out of glass, cloth or bare wall. (A lantern's hook came out of another
+  lamp's pane.)
+- **Which way does its shadow fall?** Away from what is lit in this version
+  of the scene, checked again when a lamp goes on or off. No shade without
+  something that casts it. (With one lamp lit, another lamp's shadow fell
+  towards it.)
+- **Does it lie as it would?** A thing on a slope lies along the slope; a
+  boat sits in the water with a waterline; vines grow from a stem.
+- **Would someone take it for something else?** A sandbag that looks like a
+  dress, a boulder that looks like a doughnut, two things that line up and
+  read as one: redraw or move them.
+- **Does a prop belong where it is?** It sits on, in or hangs from the
+  room's own furniture, at its own height and depth. It never floats in a
+  row over windows, clocks and pictures (the first small Keepers in the
+  dens).
+- **Do poses and faces say it?** Someone asleep leans on something, with
+  soft closed eyes; the eyes match.
+
+## 9. Check before the owner sees it
+
+- Go through section 8 at 3x and name in the report what you looked at.
 - Pictures for approval are taken from the game itself, never stacked by
   hand (CLAUDE.md, "Pictures for the owner to approve look like the game").
 - Take them at 667×375, 844×390, 852×393 and desktop, before and after, by

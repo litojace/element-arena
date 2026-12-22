@@ -285,6 +285,32 @@
   color: var(--paper);
 }
 
+/* ---- No price from the store: Restore Purchases alone ---- */
+/* The last row of the Today tab (founderRestoreRow): bare cream words and
+   the plain kit button. No Founder color and no gold: nothing is on sale. */
+:root[data-ui="poster"] .founder-restore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 14px 0 0;
+}
+:root[data-ui="poster"] .founder-restore > p {
+  flex: 1 1 14em;
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .founder-restore > .ui-btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .founder-restore > .founder-note {
+  flex-basis: 100%;
+  padding: 0;
+}
+
 /* ---- The shine ---- */
 /* A streak of platinum light sweeps
    across the card once, when it shows: the Shop opening on Today, or the

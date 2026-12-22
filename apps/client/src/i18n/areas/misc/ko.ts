@@ -147,12 +147,12 @@ const lines: Lines<typeof misc> = {
   "misc.app.comingTitle": "업데이트가 오고 있어요",
   "misc.app.comingText":
     "이 버전의 앱이 아직 모르는 새 스킬이 게임에 생겼어요. 계속 플레이할 수 있지만 배틀에서는 보이지 않아요. 새 버전의 앱이 곧 나와요.",
-  "misc.beta.kicker": "iPhone 베타",
-  "misc.beta.title": "앱으로 플레이하기",
-  "misc.beta.text":
-    "iPhone용 TussleTails가 TestFlight(새 앱을 테스트하는 Apple 앱)에서 베타 중이에요. 자리는 {places}개. 같은 계정, 같은 진행 상황: App Store에서 TestFlight를 설치한 뒤 참가하세요.",
-  "misc.beta.join": "베타 참가",
-  "misc.beta.notNow": "나중에",
+  "misc.iphoneApp.kicker": "지금 출시",
+  "misc.iphoneApp.title": "앱이 나왔어요!",
+  "misc.iphoneApp.text":
+    "iPhone과 iPad용 TussleTails를 App Store에서 무료로 받을 수 있어요. 내 계정으로 로그인하면 진행 상황도 그대로 따라와요. 게스트라면 먼저 계정을 저장하세요.",
+  "misc.iphoneApp.get": "앱 받기",
+  "misc.iphoneApp.notNow": "나중에",
 
   "misc.appIcon.failed": "앱 아이콘이 바뀌지 않았어요: {reason}.",
   "misc.appIcon.tryAgain": "다시 시도해 주세요",
