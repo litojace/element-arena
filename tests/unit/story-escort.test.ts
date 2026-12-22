@@ -111,7 +111,9 @@ describe.each(["mortar", "fawnfare"] as const)("%s", (body) => {
   });
 
   it("remembers its lowest health, and can't be hurt once the floor is won", () => {
-    const { arena, run, me, escort, echoes, wait } = guard(body);
+    const { arena, run, me, escort, echoes, stand, wait } = guard(body);
+    // No Echo lands a hit of its own in the ticks measured here.
+    stand();
     const foe = echoes()[0].id;
     const { health } = STORY_ESCORTS[body];
     // Whatever the zone's strength does to it, what it lost is what counts.
