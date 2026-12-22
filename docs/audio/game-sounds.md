@@ -46,6 +46,26 @@ To hear and measure it (each needs `PW_CHROMIUM`):
   `scripts/game-sfx/warning-row.ts` puts a boss's warnings in a row;
   `scripts/game-sfx/compare.py` measures one against the other.
 
+## The silent attacks (step 3, first group)
+
+Made: all of Snoozaku and the Storm Twins, and the one attack each Spire
+captain borrows from its zone's boss (`SPIRE_ELITE_MECHANICS`). Cragmuff's and
+Snoozaku's captains use their boss's own clips. Tidelotl's, Inkpurr's,
+Prismell's and Lumiwick's have small sheets of their own (`bosses/captains.ts`);
+`captainOnly` keeps those bosses' own raids on today's cues until the rest of
+their sounds are made. Ascendant bosses are not made yet.
+
+- **What a boss leaves behind** is read by `raid-props.ts`: a lullaby's rings,
+  bubbles, a dream's steps, the twins' beam, marks and falls. A step of a dream
+  sounds by how far it has come, never by its rune, which only the Dreamer
+  sees. A + or − is heard by the raider who wears it.
+- **What goes on is not heard going on**: Static Field fizzes as it lies down
+  and is quiet; the Link Beam is strokes with air between them, 8 dB under a
+  warning.
+- `scripts/sounds/game_sheets/warning_shapes.py` holds the shapes every boss
+  shares; a boss's own file gives them its material.
+- Scenes: `scenes.ts snoozaku`, `twins`, `captain-1` to `captain-7`.
+
 ## How it was measured (22 Dec)
 
 - `scripts/game-sfx/measure.spec.ts` plays each of today's sounds through the

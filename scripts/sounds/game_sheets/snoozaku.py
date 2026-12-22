@@ -7,7 +7,7 @@ from skill_sheets.recordings import CREATURES, POPS
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
 from .recordings import BOOM
-from .warning_shapes import double, falling, grow, pulses, snap_up, swelling
+from .warning_shapes import double, falling, grow, pulses, snap_up, trembling
 
 # G major pentatonic, from G4.
 SCALE = [392.0, 440.0, 493.9, 587.3, 659.3, 784.0]
@@ -36,7 +36,7 @@ def warnings(sheet, sleep):
     # Jump: one long breath in, and a chime glides up with it.
     n = 1.1
     sheet.once("lullaby-warn", mix(
-        (snap_up(n, 294, 494, 540, (1, 0.25, 0.08)), 0, 0.45), (sleep.inhale(n), 0, 0.4),
+        (snap_up(n, 330, 554, 560, (1, 0.2, 0.05)), 0, 0.5), (chime(659.3, 0.6), 0, 0.35), (sleep.inhale(n), 0, 0.18),
     ))
     # Lane: it snuffles nearer and nearer, faster and faster.
     n = 1.25
@@ -54,15 +54,17 @@ def warnings(sheet, sleep):
     ting = fade(mix((chime(784, 0.2), 0, 1.0), (tone(420, 300, 0.08, 0.002, 0.07, "soft"), 0, 0.7)), 0, 0.04)
     twinkles = [(bell(1568 * 0.89**i, 0.14, 0.2), 0.42 + 0.115 * i, 0.16 + 0.02 * i) for i in range(8)]
     sheet.once("stars-warn", mix((double(ting), 0, 0.9), (falling(n - 0.36, 1650, 560, (7, 0.02)), 0.36, 0.3), *twinkles))
-    # Room, and it hurts all along: two huge snores, in and out, so there is
-    # a rest between them and an end to hear coming.
+    # Room, and it hurts from the first moment: two huge snores, each loud at
+    # once and rattling ("KHRRRR... shoooo"), with a rest between them and an
+    # end to hear coming. Nothing in it rises, as what you jump does.
     snores = []
-    for start, level in ((0.0, 0.85), (2.0, 1.0)):
-        rattle = mix(*[(speed(sleep.snore, 0.62 + 0.03 * i), 0.24 * i, 0.9) for i in range(2)])
-        out = tone(430, 190, 0.78, 0.05, 0.75, "soft", (6, 0.03))
+    for start, level in ((0.0, 1.0), (2.0, 0.9)):
+        drag = trembling(tone(260, 190, 0.9, 0.02, 1e6, "reed") * 0.6 + noise(300, 900, 0.9, 0.02, 1e6, to=0.7) * 0.6, 21)
         snores += [
-            (swelling(rattle[: int(0.85 * SR)]), start, level), (sleep.inhale(0.85, 260, 900, 1.6), start, 0.4 * level),
-            (out, start + 0.98, 0.5 * level), (noise(500, 1700, 0.78, 0.05, 0.7, to=0.55), start + 0.98, 0.3 * level),
+            (fade(drag, 0.01, 0.1), start, 0.8 * level),
+            *[(speed(sleep.snore, 0.62 + 0.03 * i), start + 0.4 * i, 0.7 * level) for i in range(2)],
+            (tone(430, 200, 0.7, 0.05, 0.65, "soft", (6, 0.03)), start + 1.05, 0.35 * level),
+            (noise(500, 1700, 0.7, 0.05, 0.6, to=0.55), start + 1.05, 0.22 * level),
         ]
     sheet.once("snore-warn", mix(*snores))
 
