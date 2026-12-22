@@ -103,24 +103,24 @@ export const CHAPTER_6_LANDING: Comic = {
           width: 1,
           ms: 6500,
           camera: {
-            from: { x: -4, y: 6, zoom: 1.6 },
-            to: { x: -4, y: 6, zoom: 1.7 },
+            from: { x: 0, y: -11, zoom: 1.46 },
+            to: { x: 0, y: -12, zoom: 1.56 },
             ms: 6500,
           },
           actors: [
             {
               who: "pyranda",
               pose: "sit",
-              facing: "right",
+              facing: "down",
               mood: "happy",
-              spot: { x: 42, bottom: 15, height: 38 },
+              spot: { x: 48, bottom: 15, height: 38 },
             },
             {
               who: "lumiwick",
               pose: "sit",
               mood: "normal",
               light: 0.3,
-              spot: { x: 61, bottom: 15, height: 21 },
+              spot: { x: 57, bottom: 14, height: 20 },
             },
           ],
           cues: [
@@ -139,17 +139,17 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.landing.no",
-              left: 6,
-              right: 56,
-              top: 3,
+              left: 3,
+              right: 67,
+              top: 5,
               at: 3000,
             },
             {
               who: "pyranda",
               line: "story.ch6.landing.holdTheString",
-              left: 6,
-              right: 56,
-              top: 20,
+              left: 3,
+              right: 67,
+              top: 24,
               at: 4600,
             },
           ],
@@ -173,7 +173,8 @@ export const CHAPTER_6_LANDING: Comic = {
             {
               // From Cindrake's paws to the lantern's hem.
               picture: "festival-string-slack",
-              spot: { x: 50, bottom: 25, height: 11 },
+              spot: { x: 49, bottom: 18, height: 13 },
+              tilt: -17,
               front: true,
             },
             {
@@ -241,7 +242,8 @@ export const CHAPTER_6_LANDING: Comic = {
           props: [
             {
               picture: "festival-string-slack",
-              spot: { x: 50, bottom: 25, height: 11 },
+              spot: { x: 49, bottom: 18, height: 13 },
+              tilt: -17,
               front: true,
             },
           ],
@@ -293,7 +295,7 @@ export const CHAPTER_6_LANDING: Comic = {
               mood: "focus",
               light: 0.42,
               noShadow: true,
-              spot: { x: 57, bottom: 28, height: 44 },
+              spot: { x: 57, bottom: 26, height: 41 },
             },
             {
               who: "you",

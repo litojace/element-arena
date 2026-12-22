@@ -22,9 +22,9 @@ export interface ScenePiece extends PictureTiming {
   anchor?: "centre" | "top" | "left" | "flock";
   /**
    * Clouds drift, birds glide across, a near tuft sways, crystals' light
-   * rises and falls (story-scenery.css).
+   * rises and falls, firelight dips and burns up again (story-scenery.css).
    */
-  motion?: "drift" | "glide" | "sway" | "breathe";
+  motion?: "drift" | "glide" | "sway" | "breathe" | "burn";
   /**
    * Where the picture lies in the frame, in its units (scenery/vale-frame.ts
    * FRAME), if it is smaller than the whole frame: something small in the

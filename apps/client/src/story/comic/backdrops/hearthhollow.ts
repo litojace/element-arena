@@ -4,27 +4,27 @@
  * every hearth cold; the first hearth lit (panel 8); the festival, with
  * every window and lantern alight, by night. Then its close places: the
  * soup kitchen, the woodpile by the first house, the Chestnut Grove above.
- * And its sky: up between the chimneys (panel 3), and the festival with a
- * storm on the northern horizon and its two forks (panel 18).
+ * And its sky: up between the chimneys (panel 3), and north over the
+ * plain, where a storm comes up with its two forks (panel 18).
  */
 import type { Backdrop, ScenePiece } from "./backdrop";
 
 const SKY = [{ picture: "hearthhollow-far" }] as const;
 const DUSK = [{ picture: "hearthhollow-dusk" }] as const;
 
-/** The festival by night, with whatever else is in its sky. */
-const festival = (...sky: ScenePiece[]): Backdrop => ({
+/** The festival by night: every window and lantern alight. */
+const FESTIVAL: Backdrop = {
   layers: {
-    far: [{ picture: "hearthhollow-night-far" }, ...sky],
+    far: [{ picture: "hearthhollow-night-far" }],
     mid: [
       { picture: "hearthhollow-night-mid" },
       { picture: "hearthhollow-lanterns" },
-      { picture: "hearthhollow-lights", motion: "breathe" },
+      { picture: "hearthhollow-lights", motion: "burn" },
     ],
   },
   ground: "painted",
   light: "dim",
-});
+};
 /** One fork of lightning: up and down in 0.4 s, never a blink. */
 const fork = (picture: string, at: number): ScenePiece => ({
   picture,
@@ -46,7 +46,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
         { picture: "hearthhollow-mid" },
         {
           picture: "hearthhollow-hearth",
-          motion: "breathe",
+          motion: "burn",
           at: 300,
           over: 900,
         },
@@ -55,18 +55,26 @@ export const HEARTHHOLLOW_BACKDROPS = {
     ground: "painted",
     light: "late",
   },
-  "hearthhollow-festival": festival(),
-  // The storm comes over from the right, then its two forks strike.
-  "hearthhollow-storm": festival(
-    {
-      picture: "hearthhollow-storm",
-      at: 1200,
-      over: 2000,
-      slide: { from: { x: 30, y: 0 }, at: 1200, ms: 2200 },
+  "hearthhollow-festival": FESTIVAL,
+  // Over the roofs, to the north: the storm comes in from the right, then
+  // its two forks strike.
+  "hearthhollow-storm": {
+    layers: {
+      far: [
+        { picture: "hearthhollow-night-far" },
+        {
+          picture: "hearthhollow-storm",
+          at: 600,
+          over: 1600,
+          slide: { from: { x: 24, y: 0 }, at: 600, ms: 2600 },
+        },
+        fork("hearthhollow-fork-gold", 3600),
+        fork("hearthhollow-fork-blue", 4100),
+      ],
     },
-    fork("hearthhollow-fork-gold", 3600),
-    fork("hearthhollow-fork-blue", 4100),
-  ),
+    ground: "none",
+    light: "dim",
+  },
   "hearthhollow-chimneys": {
     layers: {
       far: [{ picture: "hearthhollow-sky-up" }],

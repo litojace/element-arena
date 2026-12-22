@@ -90,9 +90,9 @@ export const CHAPTER_6_FESTIVAL: Comic = {
             },
             looksUp("ladle", 11, 19, 21, "right"),
             looksUp("maple", 25, 18, 19, "right"),
-            looksUp("bellows", 73, 18, 19, "left"),
-            looksUp("petal", 83, 20, 17, "left"),
-            looksUp("zip", 93, 17, 17, "left"),
+            looksUp("bellows", 77, 18, 19, "left"),
+            looksUp("petal", 84, 20, 17, "left"),
+            looksUp("zip", 91, 17, 17, "left"),
             {
               who: "cindrake",
               pose: "victory",
@@ -110,9 +110,9 @@ export const CHAPTER_6_FESTIVAL: Comic = {
             {
               who: "you",
               pose: "idle",
-              facing: "up",
+              facing: "left",
               tag: true,
-              spot: { x: 66, bottom: 12, height: 31 },
+              spot: { x: 66, bottom: 12, height: 34 },
             },
           ],
           sounds: [
@@ -175,7 +175,8 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           props: [
             {
               picture: "festival-string-slack",
-              spot: { x: 50, bottom: 23, height: 11 },
+              spot: { x: 48.5, bottom: 18, height: 13 },
+              tilt: -12,
               front: true,
             },
           ],
@@ -243,8 +244,8 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            from: { x: 0, y: 2, zoom: 1.2 },
-            to: { x: 0, y: 7, zoom: 1.16 },
+            from: { x: 0, y: -3, zoom: 1.24 },
+            to: { x: 0, y: 2, zoom: 1.06 },
             ms: 2600,
           },
           shake: { at: 3800, strength: "light" },
@@ -255,19 +256,20 @@ export const CHAPTER_6_FESTIVAL: Comic = {
               mood: "hurt",
               light: 0.42,
               noShadow: true,
-              spot: { x: 57, bottom: 27, height: 18 },
+              spot: { x: 60, bottom: 9, height: 26 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "up",
-              spot: { x: 45, bottom: 15, height: 28 },
+              noShadow: true,
+              spot: { x: 46, bottom: -16, height: 44 },
             },
           ],
           sounds: [
             {
               text: "KRRAKA-BOOM",
-              x: 62,
+              x: 50,
               bottom: 60,
               tilt: -6,
               size: "loud",

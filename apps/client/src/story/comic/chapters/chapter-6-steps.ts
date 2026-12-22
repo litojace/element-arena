@@ -45,7 +45,7 @@ export const CHAPTER_6_STEPS: Comic = {
           ms: 3400,
           camera: {
             from: { x: 5, y: 0, zoom: 1.12 },
-            to: { x: 6, y: 0, zoom: 1.16 },
+            to: { x: 6, y: -3, zoom: 1.16 },
             ms: 3400,
           },
           props: [
@@ -68,7 +68,7 @@ export const CHAPTER_6_STEPS: Comic = {
               line: "story.ch6.steps.properTussle",
               left: 5,
               right: 50,
-              top: 6,
+              top: 5,
               at: 600,
             },
             {
@@ -93,7 +93,7 @@ export const CHAPTER_6_STEPS: Comic = {
           ms: 4200,
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
-            to: { x: -9, y: 2, zoom: 1.3 },
+            to: { x: -9, y: -6, zoom: 1.22 },
             ms: 1600,
           },
           actors: [
@@ -102,7 +102,7 @@ export const CHAPTER_6_STEPS: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 88, bottom: 62, height: 10 },
+              spot: { x: 90, bottom: 70, height: 10 },
             },
             CINDRAKE,
             YOU,
@@ -115,7 +115,7 @@ export const CHAPTER_6_STEPS: Comic = {
               line: "story.ch6.steps.notSmug",
               left: 38,
               right: 20,
-              top: 6,
+              top: 5,
               at: 700,
             },
             {

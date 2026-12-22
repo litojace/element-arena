@@ -83,7 +83,7 @@ export const CHAPTER_6_OPENING: Comic = {
               mood: "happy",
               beats: [{ at: 400, pose: "skill1" }],
               // The pot it is warming, held in front of it.
-              has: { picture: "festival-teapot", x: 38, up: 17, width: 46 },
+              has: { picture: "festival-teapot", x: 41, up: 13, width: 44 },
               spot: { x: 36, bottom: 13, height: 41 },
             },
             {

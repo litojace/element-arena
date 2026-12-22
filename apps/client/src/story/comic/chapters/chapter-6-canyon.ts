@@ -22,7 +22,7 @@ export const CHAPTER_6_CANYON: Comic = {
           ms: 3500,
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: -4, y: 0, zoom: 1.16 },
+            to: { x: -4, y: -3, zoom: 1.16 },
             ms: 3500,
           },
           props: [
@@ -80,8 +80,8 @@ export const CHAPTER_6_CANYON: Comic = {
           width: 1,
           ms: 2200,
           camera: {
-            from: { x: -14, y: 2, zoom: 1.56 },
-            to: { x: -14, y: 3, zoom: 1.62 },
+            from: { x: -14, y: -11, zoom: 1.56 },
+            to: { x: -14, y: -12, zoom: 1.62 },
             ms: 2200,
           },
           actors: [
@@ -108,8 +108,8 @@ export const CHAPTER_6_CANYON: Comic = {
           width: 1,
           ms: 2200,
           camera: {
-            from: { x: -14, y: 2, zoom: 1.56 },
-            to: { x: -14, y: 3, zoom: 1.62 },
+            from: { x: -14, y: -11, zoom: 1.56 },
+            to: { x: -14, y: -12, zoom: 1.62 },
             ms: 2200,
           },
           actors: [

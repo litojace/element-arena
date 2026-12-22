@@ -27,7 +27,7 @@ export const CHAPTER_6_GROVE: Comic = {
           props: [
             {
               picture: "hearthhollow-chestnuts",
-              spot: { x: 27, bottom: 8, height: 15 },
+              spot: { x: 24, bottom: 7, height: 21 },
               front: true,
             },
           ],
@@ -38,7 +38,7 @@ export const CHAPTER_6_GROVE: Comic = {
               facing: "left",
               mood: "focus",
               moods: [{ at: 1700, mood: "hurt" }],
-              spot: { x: 47, bottom: 13, height: 48 },
+              spot: { x: 50, bottom: 13, height: 44 },
             },
             {
               // Looking anywhere else, a little warm.
@@ -68,7 +68,7 @@ export const CHAPTER_6_GROVE: Comic = {
               line: "story.ch6.square.fortySix",
               left: 6,
               right: 50,
-              top: 5,
+              top: 3,
               at: 400,
             },
             {

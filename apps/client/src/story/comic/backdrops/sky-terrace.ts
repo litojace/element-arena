@@ -23,7 +23,7 @@ export const SKY_TERRACE_BACKDROPS = {
       mid: [
         { picture: "sky-terrace-night" },
         { picture: "sky-terrace-fires" },
-        { picture: "sky-terrace-glow", motion: "breathe" },
+        { picture: "sky-terrace-glow", motion: "burn" },
       ],
     },
     ground: "painted",

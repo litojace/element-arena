@@ -28,7 +28,7 @@ export const CHAPTER_6_SQUARE: Comic = {
             {
               // The last ember, let go of on the doorstep.
               picture: "festival-ember",
-              spot: { x: 59, bottom: 25, height: 10 },
+              spot: { x: 17, bottom: 22, height: 9 },
               until: 900,
               over: 700,
             },
@@ -37,9 +37,9 @@ export const CHAPTER_6_SQUARE: Comic = {
             {
               who: "ladle",
               pose: "idle",
-              facing: "right",
+              facing: "left",
               mood: "happy",
-              spot: { x: 17, bottom: 20, height: 25 },
+              spot: { x: 30, bottom: 21, height: 21 },
             },
             {
               who: "bellows",
@@ -48,28 +48,28 @@ export const CHAPTER_6_SQUARE: Comic = {
               mood: "happy",
               begins: { x: 12 },
               legs: [{ at: 900, ms: 1800, to: { x: 0 }, gait: "walk" }],
-              spot: { x: 73, bottom: 21, height: 21 },
+              spot: { x: 76, bottom: 21, height: 19 },
             },
             {
               who: "cindrake",
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 37, bottom: 12, height: 42 },
+              spot: { x: 45, bottom: 12, height: 40 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 56, bottom: 12, height: 42 },
+              spot: { x: 62, bottom: 12, height: 40 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 87, bottom: 13, height: 42 },
+              spot: { x: 90, bottom: 13, height: 40 },
             },
             {
               // Off with the news, too fast to stop.

@@ -625,21 +625,21 @@ const big = (paint: (c: Ctx) => void, opaque = false): ScenePicture => ({
 });
 
 const LOGS = { w: 570, h: 200 } as const;
-const COUNTED = { w: 620, h: 190 } as const;
+const COUNTED = { w: 700, h: 220 } as const;
 /** Pyranda's chestnuts, laid in rows to be counted: forty-six of them. */
 function counted(c: Ctx, light: PeaksLight) {
   let id = 0;
   [11, 12, 11, 12].forEach((n, row) => {
     const near = 0.8 + row * 0.12,
-      y = 44 + row * 38 + row * row * 2,
-      gap = 46 * near;
+      y = 40 + row * 42 + row * row * 3,
+      gap = 50 * near;
     for (let i = 0; i < n; i++, id++)
       chestnut(
         c,
         COUNTED.w / 2 + (i - (n - 1) / 2) * gap + (hash01(id, 661) - 0.5) * 9,
         y + (hash01(id, 662) - 0.5) * 8,
-        17 * near,
-        1.3 + hash01(id, 663) * 0.9,
+        23 * near,
+        (hash01(id, 663) - 0.5) * 0.9,
         light,
       );
   });

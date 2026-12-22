@@ -28,7 +28,7 @@ export const CHAPTER_6_WALL: Comic = {
           props: [
             {
               picture: "canyon-rock",
-              spot: { x: 37, bottom: 12, height: 20 },
+              spot: { x: 30, bottom: 12, height: 20 },
             },
             {
               picture: "festival-ember",
@@ -54,14 +54,14 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "happy",
               noShadow: true,
               beats: [{ at: 1500, pose: "basic" }],
-              spot: { x: 80, bottom: 66, height: 13 },
+              spot: { x: 87, bottom: 55, height: 14 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "left",
               mood: "focus",
-              spot: { x: 60, bottom: 14, height: 36 },
+              spot: { x: 53, bottom: 12, height: 34 },
             },
             {
               who: "cindrake",
@@ -69,14 +69,14 @@ export const CHAPTER_6_WALL: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 500, pose: "basic" }],
-              spot: { x: 37, bottom: 29, height: 36 },
+              spot: { x: 30, bottom: 29, height: 36 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 90, bottom: 14, height: 36 },
+              spot: { x: 80, bottom: 14, height: 34 },
             },
           ],
           cues: [
@@ -87,32 +87,32 @@ export const CHAPTER_6_WALL: Comic = {
             {
               who: "cindrake",
               line: "story.ch6.canyon.sayThat",
-              left: 4,
-              right: 62,
+              left: 3,
+              right: 66,
               top: 4,
               at: 500,
             },
             {
               who: "lumiwick",
               line: "story.ch6.canyon.noThankYou",
-              left: 44,
-              right: 26,
-              top: 3,
+              left: 68,
+              right: 4,
+              top: 2,
               at: 1400,
             },
             {
               who: "cindrake",
               line: "story.ch6.canyon.rude",
               left: 3,
-              right: 70,
+              right: 76,
               top: 34,
               at: 2200,
             },
             {
               who: "pyranda",
               line: "story.ch6.canyon.pastUs",
-              left: 47,
-              right: 24,
+              left: 40,
+              right: 36,
               top: 24,
               at: 3200,
             },
@@ -129,14 +129,14 @@ export const CHAPTER_6_WALL: Comic = {
           width: 1,
           ms: 4600,
           camera: {
-            from: { x: 0, y: -4, zoom: 1.12 },
-            to: { x: 0, y: 5, zoom: 1.12 },
+            from: { x: 0, y: -8, zoom: 1.2 },
+            to: { x: 0, y: 9, zoom: 1.2 },
             ms: 4600,
           },
           props: [
             {
               picture: "wish-wall-lantern",
-              spot: { x: 90, bottom: 26, height: 88 },
+              spot: { x: 87, bottom: 14, height: 88 },
               front: true,
               motion: { kind: "swing", at: 1200 },
             },
@@ -148,7 +148,7 @@ export const CHAPTER_6_WALL: Comic = {
               mood: "focus",
               light: 0.4,
               noShadow: true,
-              spot: { x: 64, bottom: 76, height: 9 },
+              spot: { x: 71, bottom: 74, height: 9 },
             },
             {
               who: "lumoth",
@@ -157,15 +157,15 @@ export const CHAPTER_6_WALL: Comic = {
               noShadow: true,
               begins: { x: -30, up: -44 },
               legs: [{ at: 1500, ms: 2600, to: { x: 0, up: 0 } }],
-              spot: { x: 53, bottom: 64, height: 13 },
+              spot: { x: 59, bottom: 66, height: 13 },
             },
             {
               who: "cindrake",
               pose: "idle",
               facing: "left",
-              begins: { x: 26 },
+              begins: { x: 30 },
               legs: [{ at: 600, ms: 3600, to: { x: 0 }, gait: "walk" }],
-              spot: { x: 22, bottom: 9, height: 22 },
+              spot: { x: 20, bottom: 17, height: 21 },
             },
           ],
           sounds: [
@@ -199,7 +199,7 @@ export const CHAPTER_6_WALL: Comic = {
           ms: 4600,
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
-            to: { x: 0, y: 0, zoom: 1.14 },
+            to: { x: 0, y: -4, zoom: 1.14 },
             ms: 4600,
           },
           actors: [
