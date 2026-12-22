@@ -1,8 +1,8 @@
 /**
  * Why each of chapter 3's fights happens, one line a stage (c1-why.ts says
  * how; the table "Why this fight" in docs/story/read-through/
- * chapter-3-english.md on claude/story-read-through). In English everywhere
- * for now, as chapter 1's.
+ * chapter-3-english.md on claude/story-read-through). The English; each
+ * other language's are in its c3 file.
  */
 export const storyC3Why = {
   "story.why.c3-t1": "Duskveil wants to scare you. Let it try.",
