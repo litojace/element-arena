@@ -6,7 +6,7 @@ import { emberwingPattern } from "./raid-emberwing.js";
 export * from "./raid-emberwing.js";
 import { prismatailPattern } from "./raid-prismatail.js";
 export * from "./raid-prismatail.js";
-import { somnaraPattern, type DreamRune } from "./raid-somnara.js";
+import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
 import { inMeters } from "./units.js";
@@ -602,8 +602,7 @@ export const RAID_ATTACKS: Record<
     name: "Dream Sequence",
     view: "court",
     tip: "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
-    summary:
-      "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    summary: `Read your private sequence and step on the pads in order. Solo gives you ${SOMNARA.sequence.soloSeconds} seconds.`,
   },
   "twin-dream": {
     name: "Twin Dream",
@@ -1434,8 +1433,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     {
       name: "Deep Sleep",
       objective: "Remember the stars. Follow the Quiet Zone.",
-      detail:
-        "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+      detail: `Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you ${SOMNARA.sequence.soloSeconds} seconds.`,
     },
     {
       name: "Waking Dream",
