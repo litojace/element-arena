@@ -77,7 +77,7 @@ How often each stands out over the median of the 0.5 s before it, today and
 with all the new sounds (skills too). `scenes.ts` stages the fights,
 `moments.ts` says when, `compare.py` measures.
 
-| Nine raids of 50 s, four raiders, 97 warnings | Today | New |
+| Nine raids of 50 s, four raiders, 98 warnings | Today | New |
 | --------------------------------------------- | ----- | --- |
 | A boss's warning, by 6 dB                     | 68%   | 77% |
 | A hit on you, by 6 dB (19 of them)            | 87%   | 82% |
