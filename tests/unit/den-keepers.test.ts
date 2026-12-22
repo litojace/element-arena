@@ -232,8 +232,22 @@ describe("the painted Keepers", () => {
       expect.arrayContaining([
         ...h.groups.flatMap((g) => [...g.parts]),
         ...Object.values(h.over ?? {}).flatMap((o) => [...(o ?? [])]),
+        ...(h.seat?.stays ?? []),
       ]),
     );
+    // Each part of one in a tub or on a cloud is the place's or its own.
+    if (h.seat) {
+      expect(moved).toEqual(expect.arrayContaining([...h.seat.rises]));
+      const groups = h.groups.flatMap((g) =>
+        g.name && h.seat!.rises.includes(g.name) ? [] : [...g.parts],
+      );
+      expect(
+        groups.filter(
+          (p) => !h.seat!.stays.includes(p) && !h.seat!.rises.includes(p),
+        ),
+      ).toEqual(id === "somnara" ? ["zz"] : []);
+      if (h.seat.up) expect(h.acts[h.seat.up].cue).toBe(true);
+    }
     for (const view of restsAs(id)) {
       const { blinks, tap, acts } = momentsOf(id, view);
       for (const { face, moves } of [

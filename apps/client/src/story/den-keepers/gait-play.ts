@@ -11,6 +11,14 @@ import type { BodyId } from "./who";
 const px = (v: number) => Math.round(v * 100) / 100;
 export const within = (t: number) => Math.max(0, Math.min(1, t));
 
+/** Off its cloud in one hop, or onto it: this far along the floor, this high. */
+const HOP = { long: 46, high: 15 };
+/** How high over the floor it is `gone` units from a place `top` up. */
+export function hopFrom(top: number, gone: number) {
+  const part = within(gone / HOP.long);
+  return top * (1 - part) + HOP.high * 4 * part * (1 - part);
+}
+
 /** What a gait moves, and how (puppet.ts). */
 export interface GaitOf {
   id: BodyId;

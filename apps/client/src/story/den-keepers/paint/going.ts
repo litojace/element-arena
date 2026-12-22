@@ -1,18 +1,14 @@
 /**
  * How each Keeper is drawn on its way (docs/den-keepers.md, "How they get
- * about"): from the front as it turns, side on as it walks or crawls, in
+ * about"): side on as it walks or crawls, in
  * its bubble, as a puddle, on a wall. Its boss's own rig draws them all.
  *
  * Never loaded by the game (tests/unit/den-keepers.test.ts).
  */
 import type { BodyId } from "../who";
-import type { CragmuffPose } from "../../../boss-cragmuff";
-import type { InkPose } from "../../../boss-inkpurr";
-import type { LumiPose } from "../../../boss-lumiwick";
 import type { PrismellPose } from "../../../boss-prismell";
 import type { SnoozakuPose } from "../../../boss-snoozaku";
 import type { LotlPose } from "../../../boss-tidelotl";
-import type { TwinPose } from "../../../boss-vector-twins";
 import type { Ctx } from "../../../lobby-dens/paint-kit";
 import { but, only, partsOf, type KeeperPart } from "./looks";
 import { inkOnWall } from "./on-wall";
@@ -29,31 +25,27 @@ const walk = <Pose>(
   rig: KeeperRig<Pose>,
   at: { x?: number; y?: number; k: number },
   keep: (key: string) => boolean,
-  change: Partial<Pose> = {},
+  /** What else of its pose, `round` radians through its round. */
+  change: (round: number) => Partial<Pose> = () => ({}),
 ): KeeperPart => ({
   name: "walk",
   frames: STEPS,
-  paint: (c, frame = 0) =>
+  paint(c, frame = 0) {
+    const round = (frame / STEPS) * Math.PI * 2;
     drawPieces(
       c,
       rig,
       rig
-        .pieces({ ...rig.walk!((frame / STEPS) * Math.PI * 2), ...change }, 2)
+        .pieces({ ...rig.walk!(round), ...change(round) }, 2)
         .filter((p) => keep(p.key)),
       at.x ?? 0,
       at.y ?? 0,
       at.k,
-    ),
+    );
+  },
 });
 
-const cragmuff = () => [
-  partsOf<CragmuffPose>(
-    RIGS.cragmuff,
-    { k: 0.5, y: -4, facing: 0 },
-    {},
-  )("turning", all),
-  walk(RIGS.cragmuff, { k: 0.5, x: -6, y: -4 }, all),
-];
+const cragmuff = () => [walk(RIGS.cragmuff, { k: 0.5, x: -6, y: -4 }, all)];
 
 /** Its dream wisps stay with its cloud. */
 const AWAKE = only(
@@ -67,20 +59,32 @@ const AWAKE = only(
   "cap",
   "ear*",
 );
-const snoozaku = () => {
-  const asleep = {
-    expr: "closed",
-    mouth: "sleep",
-  } as Partial<SnoozakuPose>;
-  return [
-    partsOf<SnoozakuPose>(
-      RIGS.snoozaku,
-      { k: 0.45, y: -3, facing: 0 },
-      asleep,
-    )("turning", AWAKE),
-    walk(RIGS.snoozaku, { k: 0.45, x: -4, y: -3 }, AWAKE, asleep),
-  ];
-};
+/**
+ * In its raid's side view the nightcap's tip folds away from us: a stump,
+ * its pompom lost on the brim (LEAD, 22 Dec). The tiny one wears the cap as
+ * it is seen from half in front, which sits on the head in profile as well;
+ * it swings with the steps.
+ */
+const CAP_IN_VIEW = "cap_1";
+const CAP_SWINGS = 0.13;
+const snoozaku = () => [
+  walk(
+    {
+      ...RIGS.snoozaku,
+      pieces: (pose, facing) =>
+        RIGS.snoozaku
+          .pieces(pose, facing)
+          .map((p) => (p.key === "cap" ? { ...p, piece: CAP_IN_VIEW } : p)),
+    },
+    { k: 0.45, x: -4, y: -3 },
+    AWAKE,
+    (round): Partial<SnoozakuPose> => ({
+      expr: "closed",
+      mouth: "sleep",
+      cap: CAP_SWINGS * Math.sin(round),
+    }),
+  ),
+];
 
 /** Tidelotl afloat in its ball of water. */
 const tidelotl = () => {
@@ -157,26 +161,19 @@ function puddle(c: Ctx) {
   );
   c.restore();
 }
-const inkpurr = () => [
-  partsOf<InkPose>(
-    RIGS.inkpurr,
-    { k: 0.68, y: 2, facing: 0 },
-    { h: 74 },
-  )("turning", but("puddle")),
-  { name: "flow", paint: puddle },
-  ...inkOnWall(),
-];
+const inkpurr = () => [{ name: "flow", paint: puddle }, ...inkOnWall()];
 
 /** Side on, as in its raid: its horns apart, for it turns with them in. */
 const prismell = () => {
-  const snail = (facing: number) =>
-    partsOf<PrismellPose>(RIGS.prismell, { k: 0.62, facing }, {});
-  const whole = but("glint*", "ant*"),
-    gliding = snail(2)("crawl", whole);
+  const snail = partsOf<PrismellPose>(
+      RIGS.prismell,
+      { k: 0.62, facing: 2 },
+      {},
+    ),
+    gliding = snail("crawl", but("glint*", "ant*"));
   return [
-    snail(0)("turning", whole),
     gliding,
-    snail(2)("crawl-horns", only("ant*")),
+    snail("crawl-horns", only("ant*")),
     {
       name: "crawl-ripple",
       paint: rippleOn(gliding.paint),
@@ -185,20 +182,8 @@ const prismell = () => {
   ];
 };
 
-const lumiwick = () => [
-  partsOf<LumiPose>(
-    RIGS.lumiwick,
-    { k: 0.46, facing: 0 },
-    { h: 118 },
-  )("turning", but("halo")),
-];
-const twin = (rig: "fizz" | "crackle") => () => [
-  partsOf<TwinPose>(
-    RIGS[rig],
-    { k: 0.56, facing: 0 },
-    {},
-  )("turning", but("aura")),
-];
+/** Whoever flies does it as it hangs in the air (looks.ts). */
+const asAtRest = () => [];
 
 export const GOING: Record<BodyId, () => KeeperPart[]> = {
   grumblecrag: cragmuff,
@@ -206,7 +191,7 @@ export const GOING: Record<BodyId, () => KeeperPart[]> = {
   gloomshade: inkpurr,
   somnara: snoozaku,
   prismatail: prismell,
-  emberwing: lumiwick,
-  fizz: twin("fizz"),
-  crackle: twin("crackle"),
+  emberwing: asAtRest,
+  fizz: asAtRest,
+  crackle: asAtRest,
 };

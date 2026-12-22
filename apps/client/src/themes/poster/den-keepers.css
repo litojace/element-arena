@@ -190,6 +190,9 @@
 :root[data-ui="poster"] .den-keepers .dk-rise {
   animation: dk-rise 3.6s ease-in-out infinite;
 }
+:root[data-ui="poster"] .den-keepers .dk-float {
+  animation: dk-float 4.8s ease-in-out infinite;
+}
 :root[data-ui="poster"] .den-keepers .dk-lantern {
   animation: dk-lantern 5.2s ease-in-out infinite;
 }
@@ -278,15 +281,26 @@
     transform: translateY(-7px) scale(0.95, 1.07) rotate(-4deg);
   }
 }
-/* From its place up and away, then a new one grows there. */
+/* One grows out of its head, and up and away. */
 @keyframes dk-rise {
-  50% {
+  from {
+    opacity: 0;
+    transform: translate(-6px, 10px) scale(0.6);
+  }
+  45%,
+  55% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
     opacity: 0;
     transform: translate(12px, -14px) scale(1.15);
   }
-  50.1% {
-    opacity: 0;
-    transform: translate(-6px, 10px) scale(0.6);
+}
+/* A cloud with nobody on it: up on the air, slowly, and down. */
+@keyframes dk-float {
+  50% {
+    transform: translateY(-8px);
   }
 }
 /* Paused while the Lobby is hidden whole, as the den is; one's own while it

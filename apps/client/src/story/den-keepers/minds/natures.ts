@@ -47,6 +47,8 @@ export interface Nature {
   roams?: number;
   /** It never calls on anyone: they come to it. */
   shy?: true;
+  /** It goes out and back; elsewhere only with the place it keeps. */
+  homely?: true;
   /** Whom it likes to be near. */
   fond?: BodyId;
 }
@@ -78,10 +80,11 @@ export const NATURES: Record<BodyId, Nature> = {
     quiet: [2, 4.6],
     patience: 2,
   },
-  // Asleep; it walks in its sleep to where it is warm.
+  // Asleep; it walks in its sleep, and its cloud drifts to where it is warm.
   somnara: {
     grows: { rest: 1, play: 0.05, curiosity: 0.1, company: 0.2 },
     likes: { warm: 1.5, soft: 1.4, light: 0.3 },
+    homely: true,
     stays: [36, 70],
     quiet: [6, 12],
     patience: 3,

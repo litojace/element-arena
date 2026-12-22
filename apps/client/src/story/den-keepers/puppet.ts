@@ -5,11 +5,16 @@
  * worked out before it starts (moves/ride.ts); nothing is done each frame.
  */
 import { nameOf, type BodyId } from "./who";
-import { playGait, within } from "./gait-play";
-import { AIR_Y, depthOf } from "./moves/depth";
+import { act } from "./acts";
+import { hopFrom, playGait, within } from "./gait-play";
+import { HABITS, lasts } from "./habits";
+import type { KeeperHabit } from "./habits/kit";
+import { AIR_Y, depthOf, TRACK_Y } from "./moves/depth";
 import { ALONG } from "./moves/gaits";
-import { sizeAt } from "./moves/paths";
+import { sizeAt, type Point } from "./moves/paths";
 import type { Stretch } from "./moves/ride";
+import { HORNS_MS, POURS_UP, swapOf, type Shape } from "./moves/swaps";
+import { turnsAt } from "./pictures";
 import { BODIES } from "./rooms/bodies";
 import { restingView, type Slot } from "./rooms/slots";
 import type { RoomMap } from "./rooms/types";
@@ -18,14 +23,15 @@ import { seatMarkup, VIEW_OF, viewsMarkup, type View } from "./views";
 
 /** From its feet up to the middle of its body; on a wall it is the middle. */
 const MIDDLE = 44;
-const FADE = 190;
-/** A snail's horns, in before it turns and out after, ms. */
-const HORNS = 260;
+/** So long before the end of its act it begins to stand, ms. */
+const GETS_UP_EARLY = 100;
 
 const px = (v: number) => Math.round(v * 100) / 100;
 const flies = (id: BodyId) => ALONG[id] === "fly";
 
 export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
+  const habit: KeeperHabit = HABITS[id],
+    { seat } = habit;
   const el = document.createElement("button");
   el.type = "button";
   el.className = "dk";
@@ -39,12 +45,12 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     hop = el.querySelector<HTMLElement>(".dk-hop")!,
     ground = feet.querySelector<HTMLElement>(".dk-ground")!;
   feet.style.left = `${HIT.w / 2}px`;
-  /** What stays on the floor without it: a flier's shadow, the empty tub. */
+  /** What stays on the floor without it: a flier's shade, its empty place. */
   const left = document.createElement("span");
   left.className = flies(id) ? "dk-ground is-far" : "dk-seat";
-  const leaves = flies(id) || id === "tidewyrm";
-  if (id === "tidewyrm")
-    left.innerHTML = `<span class="dk-ground"></span>${seatMarkup(id)}`;
+  const leaves = flies(id) || seat !== undefined;
+  if (seat)
+    left.innerHTML = `<span class="dk-ground"></span>${seatMarkup(id, seat)}`;
   if (leaves) box.append(left);
   box.append(el);
 
@@ -67,7 +73,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   let trip = 0,
     gone = false;
 
-  /** Where its tub stands: elsewhere it stays in its bubble. */
+  /** Where the place it keeps stands: a tub, a cloud. */
   let home: string | undefined;
   /** Its button and drawing round its feet, or round its middle on a wall. */
   const stand = (onWall: boolean) => {
@@ -110,101 +116,99 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     return a;
   };
 
-  /** One view fades into another; `null` is none at all. */
-  function change(to: View | null, way: 1 | -1 = dir, ms = FADE) {
-    const next = to ? viewOf(to) : null,
-      was = shown ? viewOf(shown) : null,
-      // Only turned round: its other side fades out as a copy of it.
-      old = was && was === next ? copyOf(was) : was;
+  /** Another picture of it, at once; `null` is none at all. */
+  function show(to: View | null, way: 1 | -1 = dir) {
+    if (seat && shown === "rest" && to !== "rest") leaveSeat();
+    if (shown) viewOf(shown).classList.remove("is-on");
     dir = way;
     shown = to;
     el.dataset.view = to ?? "away";
-    if (next) {
-      looks(next, way);
-      next.classList.add("is-on");
-      animate(next, [{ opacity: 0 }, { opacity: 1 }], ms, "ease-out");
-    }
-    if (old) {
-      const out = animate(
-        old,
-        [{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }],
-        ms,
-      );
-      const done = () => {
-        if (old !== was) old.remove();
-        else if (old !== (shown && viewOf(shown)))
-          old.classList.remove("is-on");
-      };
-      out.finished.then(done, old === was ? () => {} : done);
-    }
+    if (!to) return;
+    looks(viewOf(to), way);
+    viewOf(to).classList.add("is-on");
+    if (seat && to === "rest") takeSeat();
   }
-  /** What a view shows now, over it, for a moment. */
-  function copyOf(view: HTMLElement) {
-    const copy = view.cloneNode(true) as HTMLElement;
-    view.after(copy);
-    return copy;
-  }
+  /** How high it stands: on its cloud, or on the floor. */
+  let lift = 0;
+  const up = (by: number) => `translateY(${px(-by)}px)`;
+  const raise = (by: number) => {
+    lift = by;
+    hop.style.transform = by ? up(by) : "";
+  };
   const wait = (ms: number) =>
     // An animation, so it stops when the Lobby is covered (hold()).
     ride(feet, [{ opacity: 1 }, { opacity: 1 }], ms)!.finished;
 
-  /** To a view, looking one way: round by the front when it turns. */
+  /**
+   * What of it gathers and opens: all of it, but for the tub or the cloud it
+   * is in. Each about its feet, wherever its own pivot is.
+   */
+  const changing = (view: View): { body: HTMLElement; about: Point }[] =>
+    seat && view === "rest"
+      ? seat.rises.map((name) => ({
+          body: viewOf(view).querySelector<HTMLElement>(
+            `[data-part="${name}"]`,
+          )!,
+          about: turnsAt(id, name, habit.pivots?.[name]),
+        }))
+      : [{ body: hop, about: [0, 0] }];
+  const shaped = ({ sx, sy, y = 0 }: Shape, [ax, ay]: Point) =>
+    `translate(${px((sx - 1) * ax)}px, ${px((sy - 1) * ay + y - lift)}px) scale(${sx}, ${sy})`;
+  /** The picture on show gathers up, or opens out; returns how to let go. */
+  async function shape(to: "gathers" | "opens", s: Shape, ms: number) {
+    const played = changing(shown!).map(({ body, about }) => {
+      const whole = shaped({ sx: 1, sy: 1 }, about),
+        drawn = shaped(s, about),
+        over = shaped({ sx: 1.05, sy: 0.97 }, about);
+      const a = ride(
+        body,
+        to === "gathers"
+          ? [{ transform: whole, easing: "ease-in" }, { transform: drawn }]
+          : [
+              { transform: drawn, easing: "ease-out" },
+              { transform: over, offset: 0.65, easing: "ease-in-out" },
+              { transform: whole },
+            ],
+        ms,
+      )!;
+      // It holds what it has come to until the next picture is there.
+      a.effect!.updateTiming({ fill: "forwards" });
+      return a;
+    });
+    await Promise.all(played.map((a) => a.finished));
+    return () => played.forEach((a) => a.cancel());
+  }
+
+  /** To a view, looking one way: it gathers, is the other, and opens out. */
   async function turn(to: View, way: 1 | -1) {
     if (to === shown && way === dir) return;
-    const sided = shown && !flat(shown) && shown !== "flow" && !flat(to);
-    const round = way !== dir && sided && to !== "flow" && views.has("front"),
-      horned = round && hornsOf(shown!).length > 0;
-    if (horned) await horns(shown!, "in");
-    if (round) {
-      change("front", way, 130);
-      await wait(horned ? 260 : 150);
-    }
-    if (id === "gloomshade") melt(shown, to);
-    change(to, way);
-    await (horned ? horns(to, "out") : wait(FADE));
+    if (!shown) return show(to, way);
+    const { gathers, opens, ms } = swapOf(shown, to),
+      horned = way !== dir && hornsOf(shown).length > 0;
+    if (horned) await horns(shown, "in", ms.gather);
+    const letGo = await shape("gathers", gathers, ms.gather);
+    show(to, way);
+    const out = horned && horns(to, "out", ms.open);
+    const opened = shape("opens", opens, ms.open);
+    letGo();
+    (await opened)();
+    await out;
   }
   const hornsOf = (view: View) =>
     Array.from(
       viewOf(view).querySelectorAll<HTMLElement>('[data-part$="horns"]'),
     );
-  /** Behind its head, and they stay in while the view fades; or out again. */
-  async function horns(view: View, way: "in" | "out") {
+  /** Behind its head, and there they stay while it turns; or out again. */
+  async function horns(view: View, way: "in" | "out", turns: number) {
     const out = { transform: "none", easing: "ease-in-out" },
       inside = { transform: "scale(0.35, 0.25)", easing: "ease-in-out" },
-      ms = HORNS + FADE,
+      ms = HORNS_MS + turns,
       frames =
         way === "in"
-          ? [out, { ...inside, offset: HORNS / ms }, inside]
-          : [inside, { ...inside, offset: FADE / ms }, out];
+          ? [out, { ...inside, offset: HORNS_MS / ms }, inside]
+          : [inside, { ...inside, offset: turns / ms }, out];
     for (const el of hornsOf(view)) animate(el, frames, ms);
-    await wait(way === "in" ? HORNS : ms);
-  }
-  /** Ink runs down into its puddle, and comes up whole out of it. */
-  function melt(from: View | null, to: View) {
-    const down = { transform: "scale(1.3, 0.2)" },
-      whole = { transform: "scale(1)" };
-    const inside = (v: View) => viewOf(v).querySelector<HTMLElement>(".dk-in")!;
-    if (from === "rest" && to === "flow") {
-      animate(inside("rest"), [whole, down], FADE, "ease-in");
-      animate(
-        inside("flow"),
-        [{ transform: "scale(0.6, 0.8)" }, whole],
-        FADE + 120,
-        "ease-out",
-      );
-    }
-    if (from === "flow" && to === "rest")
-      animate(
-        inside("rest"),
-        [
-          down,
-          { transform: "scale(0.94, 1.08)", offset: 0.6 },
-          { transform: "scale(1.03, 0.97)", offset: 0.8 },
-          whole,
-        ],
-        460,
-        "ease-out",
-      );
+    await wait(way === "in" ? HORNS_MS : ms);
   }
 
   /** From the floor onto the wall, or back: it turns where it is. */
@@ -216,35 +220,37 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       foot = up ? a : b,
       middle = up ? b : a,
       down = foot.y - middle.y;
-    const grown = [
-      { transform: `translateY(${px(down * 0.7)}px) scale(0.9, 0.3)` },
-      { transform: "none" },
-    ];
-    const wallIn = wall.querySelector<HTMLElement>(".dk-in")!;
+    const wallIn = wall.querySelector<HTMLElement>(".dk-in")!,
+      grown = [
+        { transform: `translateY(${px(down * 0.7)}px) scale(0.9, 0.3)` },
+        { transform: "none" },
+      ],
+      pours = stretch.ms * 0.35,
+      climbs = stretch.ms - pours;
     if (up) {
-      const floor = shown;
+      const letGo = await shape("gathers", POURS_UP, pours);
       stand(true);
       el.style.zIndex = String(Math.round(middle.y));
       put(middle.x, middle.y);
-      if (floor) looks(viewOf(floor), dir, down);
-      change("wall", dir, stretch.ms);
-      ride(wallIn, grown, stretch.ms);
-      await wait(stretch.ms);
+      show("wall");
+      const grows = ride(wallIn, grown, climbs)!;
+      letGo();
+      await grows.finished;
       return;
     }
     if (!next) return;
-    const floor = viewOf(next);
-    change(next, way, stretch.ms);
-    looks(floor, way, down);
-    ride(wallIn, [...grown].reverse(), stretch.ms);
-    await wait(stretch.ms);
+    const sinks = ride(wallIn, [...grown].reverse(), climbs)!;
+    sinks.effect!.updateTiming({ fill: "forwards" });
+    await sinks.finished;
     stand(false);
-    looks(floor, way);
     put(foot.x, foot.y);
+    show(next, way);
+    sinks.cancel();
+    (await shape("opens", POURS_UP, pours))();
   }
 
-  /** Along one stretch, in the view that goes that way. */
-  async function along(stretch: Stretch) {
+  /** Along one stretch, in the view that goes that way; `onto` its seat. */
+  async function along(stretch: Stretch, onto = false) {
     const { samples, ms, way } = stretch,
       last = samples[samples.length - 1],
       free = way === "fly";
@@ -258,6 +264,19 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       playGait({ id, stretch, view: viewOf(shown), hop, ground, ride });
     else if (way !== "hide")
       throw new Error(`den keepers: ${id} goes ${way} unseen`);
+    const off = lift;
+    raise(onto ? (seat?.top ?? 0) : 0);
+    if (lift || off)
+      ride(
+        hop,
+        samples.map((s) => ({
+          offset: within(s.t),
+          transform: up(
+            off ? hopFrom(off, s.gone) : hopFrom(lift, stretch.length - s.gone),
+          ),
+        })),
+        ms,
+      );
     await move.finished;
   }
   const facing = (s: Stretch): 1 | -1 => {
@@ -289,7 +308,11 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     el.classList.remove("is-going");
     for (const a of going) a.cancel();
     going = [];
-    if (id === "tidewyrm") home = slot.id;
+    if (seat) {
+      home = slot.id;
+      left.classList.remove("is-on");
+    }
+    raise(0);
     const view = restingView(slot, home);
     stand(flat(view));
     if (view === "peek") peekAt(slot);
@@ -329,11 +352,14 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
           else await tuck("out");
         } else {
           const view = VIEW_OF[stretch.way]!;
-          if (view === "bubble" && shown === "rest") leaveSeat();
-          if (!(id === "tidewyrm" && view === "rest"))
+          // Off with the place itself it stays as it lies there.
+          if (stretch.way !== "scoot") {
+            if (seat && shown === "rest") await getUp();
+            if (off()) return false;
             await turn(view, flat(view) ? dir : facing(stretch));
+          }
           if (off()) return false;
-          await along(stretch);
+          await along(stretch, !next && to.id === home);
         }
         if (off()) return false;
       }
@@ -341,7 +367,6 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       const view = restingView(to, home);
       if (shown !== view) await turn(view, view === "rest" && home ? 1 : dir);
       if (off()) return false;
-      if (id === "tidewyrm" && view === "rest") left.classList.remove("is-on");
       el.style.zIndex = String(flies(id) ? AIR_Y : Math.round(to.y));
       going = [];
       return true;
@@ -362,7 +387,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     const frames = [{ transform: behind }, { transform: seen }];
     const a = ride(body, way === "out" ? frames : frames.reverse(), 620);
     await a!.finished;
-    if (way === "in") change(null, dir, 1);
+    if (way === "in") show(null);
   }
   /** Under the hem right over it, or out again: nothing of it above the hem. */
   async function tuck(way: "in" | "out") {
@@ -374,20 +399,60 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
         { transform: `translateY(${-2 * half - 24}px)` },
       ];
     view.style.clipPath = `polygon(-200px ${-half}px, 200px ${-half}px, 200px 200px, -200px 200px)`;
-    if (way === "out") change("wall", dir, 1);
+    if (way === "out") show("wall");
     await ride(body, way === "in" ? frames : frames.reverse(), 560)!.finished;
-    if (way === "in") change(null, dir, 1);
+    if (way === "in") show(null);
     view.style.clipPath = "";
   }
   async function look(slot: Slot) {
     peekAt(slot);
-    change("peek", 1, 1);
+    show("peek", 1);
     await slip("out", slot);
   }
+  async function getUp() {
+    if (!seat?.up) return;
+    act(el, seat.up);
+    // It is another picture before the act has quite ended.
+    await wait(lasts(habit.acts[seat.up]) - GETS_UP_EARLY);
+  }
+  /** The loop its place goes on with, whoever is in it. */
+  const breath = (of: HTMLElement) =>
+    of.querySelector(".dk-doze")?.getAnimations()[0];
+  const inTime = (one: HTMLElement, other: HTMLElement) => {
+    const from = breath(one),
+      to = breath(other);
+    if (from && to) to.currentTime = from.currentTime;
+  };
+  /** The tub, or the cloud, stays; it stands in it, then behind it. */
   function leaveSeat() {
     left.style.transform = el.style.transform;
     left.style.zIndex = el.style.zIndex;
     left.classList.add("is-on");
+    inTime(viewOf("rest"), left);
+    el.style.zIndex = String(TRACK_Y);
+    raise(seat?.top ?? 0);
+  }
+  /** Back in it: it gives a little, and is still. */
+  function takeSeat() {
+    if (!left.classList.contains("is-on")) return;
+    raise(0);
+    const view = viewOf("rest"),
+      floats = left.querySelector(".dk-float");
+    inTime(left, view);
+    if (floats) {
+      const from = getComputedStyle(floats).transform;
+      animate(
+        view.querySelector<HTMLElement>(".dk-in")!,
+        [
+          { transform: from, easing: "ease-out" },
+          { transform: "translateY(3px) scale(1.02, 0.95)", offset: 0.4 },
+          { transform: "none" },
+        ],
+        520,
+      );
+    }
+    left.classList.remove("is-on");
+    el.style.zIndex = left.style.zIndex;
   }
 
   return {
@@ -397,8 +462,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     travel,
     /** Turn to look at something, where it stands. */
     async face(x: number, from: number) {
-      if (id === "tidewyrm" || shown !== "rest" || Math.abs(x - from) < 12)
-        return;
+      if (seat || shown !== "rest" || Math.abs(x - from) < 12) return;
       await turn("rest", x < from ? -1 : 1).catch(() => {});
     },
     /** Where it is for a while, between two stretches; false: called off. */

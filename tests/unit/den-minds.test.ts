@@ -344,3 +344,21 @@ describe("there is a way there in sight, or it is no place", () => {
           expect(slot.x, `${id} ${slot.id}`).toBeLessThan(1544);
   });
 });
+
+// LEAD, 22 Dec: "the cloud STAYS where it is, empty, ... until it comes back".
+it("Snoozaku walks in its sleep and comes back to its cloud", () => {
+  let walks = 0;
+  for (const stage of STAGES) {
+    const world = worldOn(stage, 6);
+    live(world, 300, (_, happened) => {
+      for (const h of happened)
+        if (h.kind === "go" && h.id === "somnara" && !h.scoots) {
+          const cloud = world.places().find((p) => p.id === h.id)!.home!;
+          expect(h.to.id).toBe(cloud.id);
+          expect(h.legs.at(-1)!.to).toEqual([cloud.x, cloud.y]);
+          walks++;
+        }
+    });
+  }
+  expect(walks / STAGES.length).toBeGreaterThan(2);
+});

@@ -37,7 +37,7 @@ const REACH = 46;
 
 /** How a Keeper at rest looks: whole, flat on a wall, past a curtain, in its bubble. */
 export type RestingView = "rest" | "wall" | "peek" | "bubble";
-/** `home`: the place its tub stands at, if it has one. */
+/** `home`: where the place it keeps stands, if it has one (a tub). */
 export function restingView(slot: Slot, home?: string): RestingView {
   const { kind } = slot.surface;
   if (kind === "wall" || kind === "glass") return "wall";

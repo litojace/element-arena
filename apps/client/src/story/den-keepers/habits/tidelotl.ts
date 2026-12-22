@@ -18,6 +18,7 @@ export const tidelotl: KeeperHabit = {
     { parts: ["front"] },
     { parts: ["paw"] },
   ],
+  seat: { stays: ["back", "front"], rises: [...LOTL, "paw"] },
   over: { body: ["blink", "tap"], bubble: ["bubble-blink", "bubble-tap"] },
   pivots: { lotl: [0, -30], paw: [26, -26] },
   blinks: ["blink"],

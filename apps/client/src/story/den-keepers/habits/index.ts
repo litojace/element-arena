@@ -16,7 +16,13 @@ import { prismell } from "./prismell";
 import { snoozaku } from "./snoozaku";
 import { tidelotl, tidelotlOut } from "./tidelotl";
 
-export type { KeeperAct, KeeperLoop, KeeperMoments, KeeperMove } from "./kit";
+export type {
+  KeeperAct,
+  KeeperLoop,
+  KeeperMoments,
+  KeeperMove,
+  KeeperSeat,
+} from "./kit";
 export { faceMove, lasts, WHOLE, within } from "./kit";
 
 export const HABITS: Record<BodyId, KeeperHabit> = {

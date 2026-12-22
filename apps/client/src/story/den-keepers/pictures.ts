@@ -56,11 +56,17 @@ type Pivot = readonly [number, number];
 /** A pivot from the feet, as a transform origin. */
 export const pivotAt = ([x, y]: Pivot = [0, 0]) =>
   `${x * KEEPER_SIZE}px ${y * KEEPER_SIZE}px`;
-/** Where a part turns, from the feet: its pivot, or its own middle. */
-export function originOf(id: BodyId, name: string, pivot?: Pivot) {
+/** Where a part turns, from the feet, units: its pivot, or its own middle. */
+export function turnsAt(id: BodyId, name: string, pivot?: Pivot): Pivot {
+  if (pivot) return [pivot[0] * KEEPER_SIZE, pivot[1] * KEEPER_SIZE];
   const { x, y, w, h } = partOf(id, name);
-  return pivot ? pivotAt(pivot) : `${x + w / 2}px ${y + h / 2}px`;
+  return [x + w / 2, y + h / 2];
 }
+/** Where a part turns, from the feet, as a transform origin. */
+export const originOf = (...part: Parameters<typeof turnsAt>) =>
+  turnsAt(...part)
+    .map((v) => `${v}px`)
+    .join(" ");
 
 /**
  * One part as markup, in drawing units round the feet; it turns about

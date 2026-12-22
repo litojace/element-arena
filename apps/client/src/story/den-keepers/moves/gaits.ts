@@ -4,6 +4,7 @@
  * ../puppet.ts plays it.
  */
 import type { BodyId } from "../who";
+import { turnMs } from "./swaps";
 
 /** One way of moving; a trip is a list of legs, each in one way. */
 export type Way =
@@ -23,7 +24,7 @@ export const SPEED: Record<BodyId, Partial<Record<Way, number>>> = {
   grumblecrag: { walk: 48, step: 48 },
   tidewyrm: { bounce: 46, scoot: 34 },
   gloomshade: { flow: 74, seep: 58, hide: 70 },
-  somnara: { walk: 32, step: 32 },
+  somnara: { walk: 32, step: 32, scoot: 24 },
   prismatail: { crawl: 24 },
   emberwing: { fly: 64 },
   fizz: { fly: 104 },
@@ -66,4 +67,4 @@ export const TRAILS: Partial<
   crackle: [{ part: "legs", deg: 16 }],
 };
 /** To turn round and look the other way, ms (../puppet.ts). */
-export const turnsIn = (id: BodyId) => (id === "prismatail" ? 1000 : 360);
+export const turnsIn = (id: BodyId) => turnMs(id === "prismatail");

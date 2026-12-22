@@ -10,6 +10,7 @@ export type KeeperLoop =
   | "doze"
   | "soak"
   | "rise"
+  | "float" // Snoozaku's cloud with nobody on it
   | "lantern" // Lumiwick on the air
   | "flame"
   | "bounce" // Fizz on the air
@@ -46,6 +47,19 @@ export interface KeeperMoments<Name extends string = string> {
   /** The one of them it says hello with. */
   greets: Name;
 }
+/** A tub, a cloud: it stays where it is while its Keeper is out. */
+export interface KeeperSeat {
+  /** Its painted parts, back to front. */
+  stays: readonly string[];
+  /** The parts, or groups by name, that are the Keeper itself. */
+  rises: readonly string[];
+  /** What the empty one does. */
+  loop?: KeeperLoop;
+  /** What one stands on in it, over the floor: it hops off, and on again. */
+  top?: number;
+  /** The act it gets up with. */
+  up?: string;
+}
 export interface KeeperHabit extends KeeperMoments {
   /**
    * Its painted parts at rest, back to front, in groups: a loop moves its
@@ -63,6 +77,8 @@ export interface KeeperHabit extends KeeperMoments {
   over?: Partial<Record<string, readonly string[]>>;
   /** A part with a loop of its own inside its group. */
   loops?: Partial<Record<string, KeeperLoop>>;
+  /** The place it keeps on the floor, and comes home to. */
+  seat?: KeeperSeat;
   /** Where a part turns (drawing units from the feet); else its middle. */
   pivots?: Partial<Record<string, readonly [number, number]>>;
 }

@@ -5,6 +5,7 @@
  * plays what it says happens. The same seed, sights and times replay the
  * same lives.
  */
+import { HABITS } from "../habits";
 import { overlap } from "../rooms/fits";
 import type { Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
@@ -139,7 +140,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     lives.length = 0;
     for (const [life, slot] of at) {
       life.at = slot;
-      if (life.id === "tidewyrm") life.home = slot;
+      if (HABITS[life.id].seat) life.home = slot;
       stay(life, now);
       // Not all at once: the first sets out after a few seconds.
       life.due = now + 3000 + random() * (life.due - now);
@@ -215,7 +216,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
 
   /** Where this one goes, if anywhere is better than here. */
   function setOut(life: Life, now: number): Happening | undefined {
-    const { fond } = NATURES[life.id];
+    const { fond, homely } = NATURES[life.id];
     // The Twins never set out together, like one.
     if (fond && find(fond)?.going) {
       life.waits = now + WAITS;
@@ -245,8 +246,11 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
       }
       if (life.at !== life.home) return goes(life.home);
     }
-    const to = choose(asked, life, life.at);
-    if (to) return goes(to);
+    // Whoever keeps to its place goes out and back; elsewhere, once it has
+    // been poked too often, with the place itself.
+    const stays = homely && !life.upset;
+    const to = stays ? undefined : choose(asked, life, life.at);
+    if (to) return goes(to, homely);
     const out = strollOf(asked, room, life);
     if (out) return send(life, life.at, out, now);
     stay(life, now);

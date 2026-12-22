@@ -1,19 +1,19 @@
 /**
  * How a small Keeper looks in each thing it does (docs/den-keepers.md, "How
- * they get about"): at rest, from the front as it turns, walking, crawling,
- * melted, in its bubble, on a wall, behind a curtain. All of them wait in
+ * they get about"): at rest, walking, crawling, melted, in its bubble, on a wall, behind a curtain. All of them wait in
  * its markup and one shows at a time; puppet.ts changes them over. In each,
  * `.dk-in` moves with the way gone (gait-play.ts) and `.dk-do` with what it
  * does (acts.ts), so neither fights the other.
  */
 import type { BodyId } from "./who";
 import { figureMarkup, partOfHabit } from "./figure";
+import type { KeeperSeat } from "./habits";
 import type { Way } from "./moves/gaits";
 import { partMarkup } from "./pictures";
 import type { RestingView } from "./rooms/slots";
 
-/** At rest (rooms/slots.ts), turning, or on its way. */
-export type View = RestingView | "front" | "walk" | "crawl" | "flow";
+/** At rest (rooms/slots.ts), or on its way. */
+export type View = RestingView | "walk" | "crawl" | "flow";
 
 /** What it looks like going each way; null: out of sight. */
 export const VIEW_OF: Record<Exclude<Way, "mount">, View | null> = {
@@ -33,24 +33,22 @@ const inkOnWall = (part: Draw) =>
   part("wall-stain") + `<span class="dk-late">${part("wall-eyes")}</span>`;
 
 const VIEWS: Record<BodyId, Partial<Record<View, (part: Draw) => string>>> = {
-  grumblecrag: { front: (p) => p("turning"), walk: (p) => p("walk") },
+  grumblecrag: { walk: (p) => p("walk") },
   tidewyrm: {
     bubble: (p) => p("bubble"),
   },
   gloomshade: {
-    front: (p) => p("turning"),
     flow: (p) => p("flow"),
     wall: inkOnWall,
     peek: (p) => p("body"),
   },
-  somnara: { front: (p) => p("turning"), walk: (p) => p("walk") },
+  somnara: { walk: (p) => p("walk") },
   prismatail: {
-    front: (p) => p("turning"),
     crawl: (p) => p("crawl-horns") + p("crawl") + p("crawl-ripple"),
   },
-  emberwing: { front: (p) => p("turning") },
-  fizz: { front: (p) => p("turning") },
-  crackle: { front: (p) => p("turning") },
+  emberwing: {},
+  fizz: {},
+  crackle: {},
 };
 
 const view = (name: View, inner: string) =>
@@ -68,6 +66,10 @@ export const viewsMarkup = (id: BodyId) =>
     )
     .join("");
 
-/** The tub while its bather is out. */
-export const seatMarkup = (id: BodyId) =>
-  partMarkup(id, "back") + partMarkup(id, "front");
+/** The tub while its bather is out, the cloud while its sleeper walks. */
+export function seatMarkup(id: BodyId, { stays, loop }: KeeperSeat) {
+  const parts = stays.map((name) => partMarkup(id, name)).join("");
+  return loop
+    ? `<span class="dk-group dk-${loop}"><span class="dk-group dk-doze">${parts}</span></span>`
+    : parts;
+}

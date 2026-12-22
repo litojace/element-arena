@@ -129,32 +129,38 @@ for (const size of SIZES)
       }
     });
 
-type Watching = Window & { __dimmed?: Map<string, number> };
-/** Looks each frame at how much of each shows, all its views together. */
-const watchTheirViews = (page: Page) =>
+type Watching = Window & { __pictures?: Map<string, number> };
+/**
+ * Counts, each frame, the pictures of each that show: one, never two (a ram
+ * that faded into itself had two heads, 22 Dec) and never none, but behind a
+ * curtain. A cloud or a tub is in its sleeper's picture or on the floor
+ * without it, never both and never neither.
+ */
+const watchTheirPictures = (page: Page) =>
   page.evaluate(() => {
-    const dimmed = ((window as Watching).__dimmed = new Map());
+    const odd = ((window as Watching).__pictures = new Map());
+    const count = (what: string) => odd.set(what, (odd.get(what) ?? 0) + 1);
+    const box = document.querySelector("#lobby-keepers")!;
     const look = () => {
-      for (const k of document.querySelectorAll<HTMLElement>(
-        "#lobby-keepers .dk",
-      )) {
-        // Behind a curtain it is out of sight, and comes in with a fade.
-        if (["away", "peek"].includes(k.dataset.view!)) continue;
-        const through = [...k.querySelectorAll(".dk-view.is-on")]
-          .map((v) => 1 - Number(getComputedStyle(v).opacity))
-          .reduce((a, b) => a * b, 1);
-        const way = `${k.dataset.keeper} ${k.dataset.view}`;
-        dimmed.set(way, Math.min(dimmed.get(way) ?? 1, 1 - through));
+      for (const k of box.querySelectorAll<HTMLElement>(".dk")) {
+        const { view, keeper } = k.dataset,
+          on = [...k.querySelectorAll<HTMLElement>(".dk-view.is-on")];
+        if (on.length !== (view === "away" ? 0 : 1))
+          count(`${keeper} ${view}: ${on.length} pictures`);
+        for (const v of on)
+          if (Number(getComputedStyle(v).opacity) < 1)
+            count(`${keeper} ${view} see-through`);
       }
+      const places = box.querySelectorAll(
+        '.dk-seat.is-on, .dk:is([data-keeper="somnara"], [data-keeper="tidewyrm"]) [data-view="rest"].is-on',
+      ).length;
+      if (places !== 2) count(`${places} of a tub and a cloud`);
       requestAnimationFrame(look);
     };
     look();
   });
-/** Who has been less than 60% there since, and how much of them was. */
-const dimmest = (page: Page) =>
-  page.evaluate(() =>
-    [...(window as Watching).__dimmed!].filter(([, shows]) => shows < 0.6),
-  );
+const oddPictures = (page: Page) =>
+  page.evaluate(() => [...(window as Watching).__pictures!]);
 
 test("they get about, two at a time, and every one is always somewhere", async ({
   browser,
@@ -162,7 +168,7 @@ test("they get about, two at a time, and every one is always somewhere", async (
   const { context, page, errors } = await openAt(browser, SIZES[0], SEVEN);
   try {
     await expect.poll(() => inDen(page)).toEqual([...BODIES]);
-    await watchTheirViews(page);
+    await watchTheirPictures(page);
     const seen = new Map<string, Set<string>>();
     for (let look = 0; look < 60; look++) {
       const now = await page.evaluate(() =>
@@ -172,20 +178,16 @@ test("they get about, two at a time, and every one is always somewhere", async (
             return {
               id: el.dataset.keeper!,
               at: `${Math.round(m.e)},${Math.round(m.f)}`,
-              shows: el.querySelectorAll(".dk-view.is-on").length,
             };
           },
         ),
       );
       for (const k of now) {
-        expect(k.shows, `${k.id}'s views`).toBeGreaterThan(0);
         seen.set(k.id, (seen.get(k.id) ?? new Set()).add(k.at));
       }
       await page.waitForTimeout(400);
     }
-    // A view gives way to the next without a hole between them: on a turn
-    // the bubble once went out and came back (22 Dec).
-    expect(await dimmest(page)).toEqual([]);
+    expect(await oddPictures(page)).toEqual([]);
     const went = [...seen].filter(([, at]) => at.size > 2).map(([id]) => id);
     expect(went.length, `went: ${went}`).toBeGreaterThan(1);
     expect(errors).toEqual([]);

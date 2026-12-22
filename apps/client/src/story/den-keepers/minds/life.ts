@@ -39,7 +39,7 @@ export interface Life {
   cues: Cue[];
   /** The last few things it went to: not again so soon. */
   lately: string[];
-  /** Where its tub stands, if it has one to come home to. */
+  /** Where its tub or its cloud stands, if it has one to come home to. */
   home?: Slot;
   /** One tap too many: it goes far, and first. */
   upset: boolean;
