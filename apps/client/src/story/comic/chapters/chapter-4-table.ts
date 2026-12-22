@@ -181,11 +181,11 @@ export const inMyMouth: ComicPanel = {
  */
 export const hearNothing: ComicPanel = {
   ...NEST,
-  ms: 7600,
+  ms: 5600,
   camera: {
     from: { x: 0, y: 9, zoom: 1.4 },
     to: { x: 0, y: 14, zoom: 1.6 },
-    ms: 7000,
+    ms: 5200,
   },
   actors: [
     awake,
@@ -202,7 +202,7 @@ export const hearNothing: ComicPanel = {
       line: "story.ch4.evening.gettingWorse",
       left: 28,
       right: 40,
-      top: 16,
+      top: 8,
       at: 700,
     },
     {
@@ -213,13 +213,33 @@ export const hearNothing: ComicPanel = {
       top: 28,
       at: 2600,
     },
+  ],
+};
+/** … and it lands: close on Wombolder, still, you beside it. */
+export const nothingAtAll: ComicPanel = {
+  ...NEST,
+  ms: 4600,
+  camera: {
+    from: { x: 40, y: -5, zoom: 2.1 },
+    to: { x: 44, y: -7, zoom: 2.3 },
+    ms: 4400,
+  },
+  actors: [
+    awake,
+    ...round({
+      wombolder: { mood: "normal", facing: "right" },
+      auralynx: { mood: "normal" },
+    }),
+  ],
+  props: onTheTable,
+  bubbles: [
     {
       who: "wombolder",
       line: "story.ch4.evening.nothingAtAll",
-      left: 3,
-      right: 64,
-      top: 32,
-      at: 4800,
+      left: 34,
+      right: 30,
+      top: 10,
+      at: 1300,
     },
   ],
 };

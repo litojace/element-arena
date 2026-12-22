@@ -217,7 +217,7 @@ export const CHAPTER_4_ROOF: Comic = {
               line: "story.ch4.roof.strongest",
               left: 60,
               right: 3,
-              top: 8,
+              top: 2,
               at: 500,
             },
             {
@@ -225,7 +225,7 @@ export const CHAPTER_4_ROOF: Comic = {
               line: "story.ch4.roof.itLeaked",
               left: 3,
               right: 58,
-              top: 6,
+              top: 11,
               at: 2000,
             },
             {
@@ -233,7 +233,7 @@ export const CHAPTER_4_ROOF: Comic = {
               line: "story.ch4.roof.onTheBridge",
               left: 3,
               right: 58,
-              top: 30,
+              top: 34,
               at: 4400,
             },
           ],

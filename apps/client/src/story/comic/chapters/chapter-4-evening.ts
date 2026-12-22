@@ -11,6 +11,7 @@ import { nextCard } from "../next-card";
 import {
   areYouIn,
   hearNothing,
+  nothingAtAll,
   hidesBetter,
   inMyMouth,
   notAKeeper,
@@ -221,6 +222,7 @@ export const CHAPTER_4_EVENING: Comic = {
     { id: "hides-better", panels: [hidesBetter] },
     { id: "in-my-mouth", panels: [inMyMouth] },
     { id: "hear-nothing", panels: [hearNothing] },
+    { id: "nothing-at-all", panels: [nothingAtAll] },
     { id: "not-a-keeper", panels: [notAKeeper] },
     { id: "we-find-it", panels: [weFindIt] },
     { id: "the-wrong-note", panels: [theWrongNote] },

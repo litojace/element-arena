@@ -158,7 +158,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               line: "story.ch4.dome.isThatWhat",
               left: 4,
               right: 60,
-              top: 22,
+              top: 33,
               at: 3800,
             },
           ],

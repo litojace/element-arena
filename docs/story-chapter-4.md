@@ -14,6 +14,7 @@ pictures have to be painted again when a champion's drawing changes.
 | The comic                         | `chapters/chapter-4-*.ts`, a file per stop on the trail                                                               |
 | Backdrops and things in the scene | `scenery/paint/heights*.ts` and `backdrops/heights.ts`                                                                |
 | The Plaza by its fountain         | `scenery/paint/plaza*.ts` and `backdrops/plaza-fountain.ts` (shared: chapters 5 and 7 and the finale)                 |
+| The four clues over the mortar    | `scenery/paint/clues.ts`: a dream bubble for each of chapters 1 to 4, by those chapters' own brushes                  |
 | Who lives there                   | `cast/heights-residents.ts` (pets the game has) and `cast/snoozaku*.ts` (the raid's own drawing)                      |
 | Its sounds                        | `cues/heights.ts` and `cues/plaza.ts`                                                                                 |
 
@@ -26,7 +27,8 @@ Every champion in every panel is drawn live from its rig, and so are "you",
 the residents and Snoozaku (the raid's rig, from an atlas of its own twice
 as sharp: `prewarmCloseAtlas`). **No picture of this chapter or of the
 Plaza has a champion painted into it**, so a new drawing needs nothing
-painted again.
+painted again. One has a Keeper: `clue-cats` (three of Inkpurr's copies,
+from `gardens-copies.ts`); paint the place `clues` again if Inkpurr changes.
 
 Three things are drawn to fit a champion or Snoozaku and want a look when
 its drawing changes:
@@ -41,6 +43,18 @@ its drawing changes:
 
 Chapter 5's Keeper on the last card is painted (`scenery/paint/prismell-shape.ts`,
 from the raid's own drawing): paint it again if Prismell's drawing changes.
+
+## Where its comics stop
+
+Eleven stops: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
+T5 (dome), T6 (bridge) and T7 (Nest); before and after S1 (edge); after T8
+the morning and the evening. The evening's hunt, the pages round the mortar,
+is in `chapter-4-table.ts`; the opening's dock is in `chapter-4-dock.ts`, and
+the rope bridge two comics share in `chapter-4-crossing.ts`.
+
+Until its translation, the lines agreed in English are in
+`i18n/areas/story/c4-untold.ts`, with the keys that are new or reworded. That
+file goes before the chapter's pull request.
 
 ## The stages, measured
 
@@ -143,6 +157,7 @@ is the one out of the top bowl. A new colour is a line in `JETS`
 | prop `motion: "eaten"`           | a bite is taken (`via`) and goes to a mouth (`to`)                      |
 | prop `motion: "brighten"`        | a far light comes up slowly, and stays                                  |
 | prop `motion: "dip"`, `"falter"` | a jet drops low and rises again; falling water thins out and runs again |
+| prop `motion: "write"`           | a pencil writes by itself, and rests at the end of its line             |
 | prop `runs`                      | a second picture fades in and out over the first: water running         |
 | prop `struck`                    | what is round gives way on each beat, and swells back                   |
 | panel `engulf`                   | a dream closes over the eye                                             |
