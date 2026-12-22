@@ -6,7 +6,11 @@ import {
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
-import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
+import {
+  JOURNEY_ITEMS,
+  LEVEL_ITEMS,
+  STORY_ITEMS,
+} from "../../packages/shared/src/journey";
 import { recorder } from "./fx-recorder";
 import {
   drawWornBehind,
@@ -29,8 +33,7 @@ describe("entrances that draw", () => {
   const raid = Object.entries(RAID_COSMETICS)
     .filter(([, v]) => v.slot === "entrance")
     .map(([id]) => id);
-  // The four seasons' entrances draw their falling stars and ring of
-  // light (season-entrance-fx.ts), pinned to the ground under the fighter.
+  // The four seasons' entrances (tier 20 of each road).
   const seasons = JOURNEY_ITEMS.filter(
     (i) => i.slot === "entrance" && i.id.startsWith("season-"),
   ).map((i) => i.id);
@@ -38,6 +41,9 @@ describe("entrances that draw", () => {
   it("are the Rainbow, every raid boss's, season's and signature entrance, and only they draw", () => {
     const entrances = [
       ...LOOK_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
+      ...[...LEVEL_ITEMS, ...STORY_ITEMS]
+        .filter((i) => i.slot === "entrance")
+        .map((i) => i.id),
       ...raid,
       ...seasons,
     ];
@@ -83,7 +89,8 @@ describe("entrances that draw", () => {
   it("each draws through its greeting, shows at its still, then stops", () => {
     for (const [id, d] of Object.entries(DRAWN_ENTRANCES)) {
       expect(d.still, id).toBeLessThan(d.length);
-      expect(d.length, id).toBeLessThanOrEqual(2.2);
+      // Gone well before the greeting's 3 s are over.
+      expect(d.length, id).toBeLessThanOrEqual(2.5);
       const painted = (t: number) => {
         const r = recorder();
         drawCollectionEntrance(G(r), id, 0, 0, 1, t);

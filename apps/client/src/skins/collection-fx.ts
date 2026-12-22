@@ -7,7 +7,6 @@ import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
-import { SEASON_DRAWN_ENTRANCES } from "./season-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { auraTurn } from "./aura-turn";
@@ -354,8 +353,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       emit({ x: x, y: y, ...p } as FxParticle);
     }
   };
-  // A season's entrance draws its stars and ring (season-entrance-fx.ts).
-  if (id in SEASON_DRAWN_ENTRANCES) return true;
   if (id==='comet-arrival') {
     burst(18,i=>({x:x+(i-9)*3*sc,y:y-60*sc,vx:(i-9)*9,vy:-40+Math.abs(i-9)*10,life:.7+(i%3)*.15,size:(i%4===0?5:2)*sc,color:i%2?0xffd991:0x9ff3d8,shape:'star',spin:i%2?2:-2}));
     return true;
@@ -467,27 +464,6 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       const gy = entranceFloor(y, sc);
       floorShock(emit, x, y, sc, { life: 0.6, size: 8 * sc, color: 0xffe27a });
       burst(10, (i) => ({ x: x + rnd(-30, 30) * sc, y: gy - rnd(0, 20) * sc, vx: rnd(-30, 30), vy: rnd(-120, -60), life: rnd(0.9, 1.3), size: 2.8 * sc, color: [0xff7d9c, 0xffe27a, 0x8ff0b5, 0x7fd8ff, 0xb59bff][i % 5], shape: "star", drag: 1.2, fadeIn: 0.25 }));
-      return true;
-    }
-    case "trails-end-entrance": {
-      // Story mode's, for every star of Stonewool Vale (journey.ts,
-      // STORY_ENTRANCE): three of Cragmuff's stones fall and land round the
-      // fighter's feet (pebbles fall at 420/s², so from 110 up at 150/s they
-      // land in about 0.45 s); as they land the floor rings amber, tufts of
-      // fleece (solid, inked, no wider than the fighter's head) bounce out
-      // along the ground, stone chips hop and amber sparks rise.
-      // A burst is emitted at once, so the landing waits on fade-ins, and
-      // everything fades in and out (CLAUDE.md, "Effects fade in and out").
-      const gy = entranceFloor(y, sc);
-      for (const side of [-1, 0, 1])
-        emit({ x: x + side * 30 * sc, y: gy - (side ? 100 : 118) * sc, vx: 0, vy: side ? 160 : 140, life: side ? 0.42 : 0.47, size: (side ? 9 : 11) * sc, color: side ? 0xd9a35b : 0xf0c98a, shape: "pebble", spin: side * 3 || 2, fadeIn: 0.15, glow: false });
-      floorShock(emit, x, y, sc, { life: 1, size: 13 * sc, color: 0xffb43a, fadeIn: 0.4 });
-      burst(10, (i) => {
-        const side = i % 2 ? 1 : -1;
-        return { x: x + side * rnd(8, 26) * sc, y: gy - rnd(2, 12) * sc, vx: side * rnd(80, 170), vy: rnd(-50, -15), life: rnd(1, 1.3), size: rnd(5, 7.5) * sc, color: 0xf6eedb, shape: "fleece", drag: 3, fadeIn: 0.4, glow: false, behind: true };
-      });
-      burst(8, (i) => ({ x: x + (i - 3.5) * 8 * sc, y: gy - 4 * sc, vx: (i - 3.5) * 30, vy: rnd(-230, -160), life: rnd(0.95, 1.15), size: rnd(3.5, 4.5) * sc, color: i % 2 ? 0x8a5a2b : 0xd9a35b, shape: "pebble", spin: rnd(-6, 6), fadeIn: 0.42, glow: false }));
-      burst(12, (i) => ({ x: x + rnd(-36, 36) * sc, y: gy - rnd(6, 44) * sc, vx: rnd(-24, 24), vy: rnd(-100, -50), life: rnd(1.3, 1.7), size: (i % 3 ? 3.2 : 4.6) * sc, color: i % 3 ? 0xffb43a : 0xfff1c2, shape: i % 3 ? "spark" : "star", drag: 1, fadeIn: 0.32, sway: 2 }));
       return true;
     }
     case "dreamdrift": {
@@ -1117,7 +1093,6 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
 export const DRAWN_ENTRANCES: Record<string, DrawnEntrance> = {
   "rainbow-entrance": { length: ARCH.clouds[1], reach: { w: 256, h: 136, feet: 0.74 }, still: 0.55, draw: drawRainbowArch },
   ...RAID_DRAWN_ENTRANCES,
-  ...SEASON_DRAWN_ENTRANCES,
   ...SIGNATURE_ENTRANCES,
 };
 /** The room an entrance's burst takes in a thumbnail (DrawnEntrance.reach). */
@@ -1148,7 +1123,6 @@ const BURST_REACH: Record<string, EntranceReach> = {
   "seaside-entrance": { w: 104, h: 113, feet: 0.668 },
   "steamworks-entrance": { w: 104, h: 112, feet: 0.674 },
   "smoke-entrance": { w: 104, h: 110, feet: 0.686 },
-  "trails-end-entrance": { w: 120, h: 124, feet: 0.71 },
 };
 /** The room an entrance takes in a thumbnail: drawn, wide burst or usual. */
 export const entranceReach = (id: string): EntranceReach =>

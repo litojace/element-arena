@@ -41,13 +41,7 @@ export type FxShape =
   /** A flat ring sweeping out across the ground. */
   | "shock"
   /** A streak of light trailing behind the particle as it flies. */
-  | "ray"
-  /**
-   * A small tuft of wool: three cream lobes over a shaded one, with an
-   * ink edge, drawn as the Stonewool frame draws its wool (the Trail's End
-   * entrance). Solid, never a soft disc, and it doesn't swell.
-   */
-  | "fleece";
+  | "ray";
 export interface FxParticle {
   x: number;
   y: number;
@@ -202,7 +196,6 @@ export const FX_GRAVITY: Partial<Record<FxShape, number>> = {
   flake: 25,
   pixel: 0,
   puff: 20,
-  fleece: 60,
   star: -6,
   pebble: 420,
 };
@@ -567,14 +560,6 @@ function moments(ctx: FxContext, art: SkinArt, stage: number) {
   if (ctx.ultimate && stage >= 3) burst(20, 170, "star", -10, 0.6);
 }
 
-/** A fleece tuft's ink edge, the shaded wool under it, and its lobes. */
-const FLEECE_INK = 0x0d0d0f;
-const FLEECE_SHADE = 0xd8c7a4;
-const FLEECE_LOBES: readonly (readonly [number, number, number])[] = [
-  [-0.5, 0.12, 0.5],
-  [0, -0.22, 0.56],
-  [0.5, 0.12, 0.5],
-];
 /** Draw one particle of a skin-only shape. Returns false for the rig's own shapes. */
 export function drawFxParticle(
   g: Phaser.GameObjects.Graphics,
@@ -597,21 +582,6 @@ export function drawFxParticle(
     case "pixel":
       g.fillStyle(p.color, fade).fillRect(p.x - s, p.y - s, s * 2, s * 2);
       return true;
-    case "fleece": {
-      // Lobes as fractions of the tuft's size: [dx, dy, radius]. The ink
-      // edge fades as fade², so a half-faded tuft reads as pale wool, not
-      // as grey where the ink shows through the cream.
-      const ink = fade * fade;
-      g.fillStyle(FLEECE_INK, ink);
-      for (const [dx, dy, k] of FLEECE_LOBES)
-        g.fillCircle(p.x + dx * s, p.y + dy * s, k * s + 1);
-      g.fillCircle(p.x, p.y + s * 0.3, s * 0.5 + 1);
-      g.fillStyle(FLEECE_SHADE, fade).fillCircle(p.x, p.y + s * 0.3, s * 0.5);
-      g.fillStyle(p.color, fade);
-      for (const [dx, dy, k] of FLEECE_LOBES)
-        g.fillCircle(p.x + dx * s, p.y + dy * s, k * s);
-      return true;
-    }
     case "leaf": {
       const a = p.age * (p.spin ?? 4);
       const dx = Math.cos(a) * s * 1.4,

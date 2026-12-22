@@ -244,7 +244,7 @@ function mist(g: G, s: Stage, d: Drape, alpha: number) {
 export const SKYFALL: DrawnEntrance = {
   length: LENGTH,
   still: 1.15,
-  reach: { w: 336, h: 236, feet: 0.73 },
+  reach: { w: 350, h: 260, feet: 0.665 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       stay = Math.min(1, t * 9) * (1 - easeIn(span(t, 1.75, LENGTH))),

@@ -358,7 +358,7 @@ function pine(g: G, s: Stage, i: number, t: number, a: number) {
 export const SKY_CURTAIN: DrawnVictory = {
   length: LENGTH,
   still: 0.9,
-  reach: { w: 336, h: 228, feet: 0.74 },
+  reach: { w: 350, h: 240, feet: 0.728 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       stay = Math.min(1, t * 7) * (1 - span(t, 2.4, LENGTH));

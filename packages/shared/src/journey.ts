@@ -113,8 +113,8 @@ export function playerLevel(xp: number) {
 /**
  * Each season's look: `color` and `accent` for its pieces, `dark` for its
  * backdrops and ink, and `entrance` and `entranceCore` for its entrance's
- * first colour and the hot core of its stars and ring of light, which must
- * read on light courts as well.
+ * first colour and the hot core of its stars, which must read on light
+ * courts as well.
  */
 export const SEASON_THEMES = {
   aurora: {
