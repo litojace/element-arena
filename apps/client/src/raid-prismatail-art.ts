@@ -12,7 +12,7 @@ import {
 import { RaidBossMotion, type RaidBossCue } from "./raid-boss-motion";
 import { paintAtriumRig } from "./raid-prismatail-atrium-rig";
 import { drawAscendantPrismellWarning } from "./ascendant-prismell-art";
-import { drawGlareEye } from "./raid-glare-eye";
+import { drawGlareEye } from "./art/glare-eye";
 import type { LayerAt } from "./raid-layers";
 import { storyShine } from "./story/keepers/prismell";
 type G = Phaser.GameObjects.Graphics;

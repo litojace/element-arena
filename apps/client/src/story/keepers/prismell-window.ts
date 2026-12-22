@@ -20,7 +20,8 @@ import {
   fillFacet as fill,
   mix,
   tone,
-} from "../../cut-facets";
+} from "../../art/cut-facets";
+import { cutPane } from "../../art/cut-pane";
 import type { Fx } from "../../fx-engine";
 
 /** The rainbow's seven bands: every gray has its own name (chapter-5.md). */
@@ -75,56 +76,26 @@ const CUTS = {
 
 /** One pane's cut glass: a bevel all round, and two diamonds one above the other. */
 function paneFacets(i: number): GlassFacet[] {
-  const { across, out } = CUTS,
-    lastA = across.length - 2,
-    lastR = out.length - 2;
-  const middle = paneAngle(i, 0.5),
-    up: Point = [Math.cos(middle), Math.sin(middle)],
-    right: Point = [-up[1], up[0]];
-  /** Glass leaning `x` to the pane's right and `y` out from the hub. */
-  const leaning = (x: number, y: number) =>
-    facingSun(right[0] * x + up[0] * y, right[1] * x + up[1] * y);
-  const at = (a: number, r: number) =>
-    onFan(
-      paneAngle(i, across[a]!),
-      FAN.inner + 5 + (FAN.glass - FAN.inner - 5) * out[r]!,
-    );
-  const facets: GlassFacet[] = [];
-  const add = (r: number, quad: Quad, facing: readonly [number, number]) =>
-    facets.push({
-      at: quad,
-      tones: [tone(NIGHT, facing[0]), tone(NIGHT, facing[1])],
-      lit: [tone(COLORED[i]!, facing[0]), tone(COLORED[i]!, facing[1])],
-      gray: [tone(GRAYED[i]!, facing[0]), tone(GRAYED[i]!, facing[1])],
-      far: out[r]!,
-    });
-  for (let r = 0; r <= lastR; r++)
-    for (let a = 0; a <= lastA; a++) {
-      const [p, q, s, t]: Quad = [
-        at(a, r),
-        at(a + 1, r),
-        at(a + 1, r + 1),
-        at(a, r + 1),
-      ];
-      const x = a === 0 ? -1 : a === lastA ? 1 : 0,
-        y = r === 0 ? -1 : r === lastR ? 1 : 0;
-      if (x || y) {
-        // The bevel: the top and the foot run the pane's whole width.
-        const facing = leaning(y ? 0 : x, y) * 0.85;
-        add(r, [p, q, s, t], [facing, facing]);
-        continue;
-      }
-      // A quarter of a diamond, split along its edge: the diamond's own side
-      // leans away from its middle, the corner outside it lies flat.
-      const left = a === 1,
-        near = r % 2 === 1;
-      const side = leaning(left ? -0.7 : 0.7, near ? -0.7 : 0.7) * 0.75,
-        flat = -0.12;
-      if (left === near)
-        add(r, [q, s, t, p], left ? [side, flat] : [flat, side]);
-      else add(r, [p, q, s, t], left ? [side, flat] : [flat, side]);
-    }
-  return facets;
+  return cutPane({
+    from: paneAngle(i, 0),
+    to: paneAngle(i, 1),
+    inner: FAN.inner + 5,
+    outer: FAN.glass,
+    point: onFan,
+    ...CUTS,
+  }).map(({ at, facing, far }) => {
+    const seen = (m: Material): Tones => [
+      tone(m, facing[0]),
+      tone(m, facing[1]),
+    ];
+    return {
+      at,
+      far,
+      tones: seen(NIGHT),
+      lit: seen(COLORED[i]!),
+      gray: seen(GRAYED[i]!),
+    };
+  });
 }
 
 /** A molding round the arch from `r0` out to `r1`, leaning in (-1) or out (1). */
