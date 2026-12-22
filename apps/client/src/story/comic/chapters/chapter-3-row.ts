@@ -312,5 +312,63 @@ export const CHAPTER_3_ROW: Comic = {
         },
       ],
     },
+    {
+      // Wide · eye level: three of them, in three borrowed faces. Your turn.
+      id: "win-them-back",
+      panels: [
+        {
+          backdrop: "gardens-path-close",
+          width: 1,
+          ms: 3600,
+          actors: [
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 14, bottom: 5, height: 45 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 33, bottom: 14, height: 44 },
+            },
+            ...(
+              [
+                ["duskveil", 62, 47, 300],
+                ["shadopus", 77, 45, 600],
+                ["mystowl", 91, 46, 900],
+              ] as const
+            ).map(([who, x, height, at]): ComicActor => ({
+              who,
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              echo: true,
+              comes: { at, ms: 400 },
+              spot: { x, bottom: 9, height },
+            })),
+          ],
+          cues: [
+            { at: 300, cue: "pops", volume: 0.7 },
+            { at: 1000, cue: "copyGiggle", volume: 0.6 },
+          ],
+          bubbles: [
+            {
+              // The real one.
+              who: "shadopus",
+              from: 0,
+              line: "story.ch3.row.winThemBack",
+              left: 6,
+              right: 56,
+              top: 4,
+              at: 1500,
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

@@ -1,10 +1,12 @@
 /** Vietnamese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import { c3ToTranslate } from "./c3-to-translate";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
+  ...c3ToTranslate,
   "story.ch3.gardener.title": "Người Làm Vườn",
   "story.ch3.teahouse.hintTitle": "Một Gợi Ý",
   "story.ch3.workshop.backOnTitle": "Gắn Lại Rồi",
@@ -16,7 +18,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.before.count":
     "Giờ nó bị lệch. Hai Thú Giữ Nốt đã đúng nốt trở lại. Còn năm.",
   "story.ch3.previously":
-    "Lần trước: biển về nhà. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân.",
+    "Lần trước: nước biển đã về. Giấy cũ ghi: một người làm vườn từng sửa Tiếng Ngân.",
   "story.ch3.before.rowed":
     "Khu vườn bên kia bờ tối sầm lại. Bạn chèo thuyền qua tìm người làm vườn.",
   "story.ch3.opening.place":
@@ -44,7 +46,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.wheelbarrow":
     "Sửa Tiếng Ngân? Xe cút kít mình còn sửa không xong. Chắc là người làm vườn già.",
   "story.ch3.gardener.forgets":
-    "Người đó trồng cây xong là quên mất mình trồng ở đâu.",
+    "Người làm vườn già đó trồng cây xong là quên mất mình trồng ở đâu.",
   "story.ch3.gardener.favorite":
     "Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy hết nhớ con nào là con cưng.",
   "story.ch3.maze.smudging": "Nhìn bản sao kia kìa. Viền nó đang nhòe ra.",
@@ -55,7 +57,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.maze.grinning":
     "Inkpurr thật sẽ không cười toe toét đâu. Cứ tìm đứa không cười.",
   "story.ch3.wick.kettle":
-    "Mình mồi đèn từ bếp lửa được. Mà tụi Echo mê cửa sổ sáng đèn lắm.",
+    "Mình lấy lửa từ bếp để thắp đèn được. Mà tụi Echo mê cửa sổ sáng đèn lắm.",
   "story.ch3.wick.lostOnes":
     "Mình thắp đèn đâu phải để thấy đường. Để ai đi lạc còn tìm được mình.",
   "story.ch3.wick.huh": "…Ra là vậy.",
@@ -68,7 +70,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.nineDays":
     "Già đợi ly trà này chín ngày rồi. Giờ lại còn có người hát nữa.",
   "story.ch3.teahouse.askThem":
-    "Mình mời hai bạn đó ra ngoài đi. Nhẹ nhàng thôi. Không dùng tuyệt chiêu.",
+    "Tụi mình mời hai bạn đó đi nha. Nhẹ nhàng thôi, đừng dùng tuyệt chiêu.",
   "story.ch3.teahouse.hint":
     "Yên tĩnh dễ chịu ghê. Vậy gợi ý một chút: đem theo đèn, xem ai có bóng.",
   "story.ch3.workshop.yours":
@@ -106,9 +108,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.didYouFind": "…Vậy có tìm được người làm vườn không?",
   "story.ch3.boat.aGardener":
     "Có một người làm vườn. Không phải người mình tìm. Mà mấy con mèo đẹp lắm.",
-  "story.ch3.yawn.thereYouAre": "…À. Bạn đây rồi.",
+  "story.ch3.yawn.thereYouAre": "…À. Ra là trốn ở đây.",
   "story.ch3.kicker": "Chương 3",
-  "story.ch3.title": "Đứa Có Bóng",
+  "story.ch3.title": "Đứa Có Cái Bóng",
   "story.ch3.copy": "Bản sao",
   "story.ch3.opening.waiting": "…Đang đợi nè. Nhìn mình đi. Mình đang đợi.",
   "story.ch3.opening.lightsOut": "Tắt đèn—",
@@ -121,10 +123,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "“Dễ thương” gì chứ! Ta là thứ nấp trong bóng tối!",
   "story.ch3.opening.beingNice": "Thật không? …Bạn nói cho mình vui thôi.",
   "story.ch3.opening.tussle":
-    "Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ.",
+    "Hừm! Giao lưu với ta một trận. Ta cho ngươi biết thế nào là đáng sợ.",
   "story.ch3.row.title": "Nhầm Cửa",
   "story.ch3.row.moved":
-    "Tụi bản sao dời hết mọi thứ. Giờ không ai tìm ra cửa nhà mình.",
+    "Tụi bản sao dời cửa lung tung hết. Giờ không ai tìm được nhà của mình.",
   "story.ch3.row.thisOne": "Là cửa này. Gần như chắc chắn luôn.",
   "story.ch3.maze.title": "Nhòe Rồi",
   "story.ch3.wick.title": "Người Thắp Đèn",
@@ -132,7 +134,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.why": "Vì vậy mình mới làm người thắp đèn.",
   "story.ch3.teahouse.title": "Suỵt",
   "story.ch3.teahouse.which": "Trận nào?",
-  "story.ch3.teahouse.hush": "Đúng vậy. Với lại, suỵt. Luật của quán trà.",
+  "story.ch3.teahouse.hush":
+    "Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà.",
   "story.ch3.workshop.title": "Bị Bỏ Quên",
   "story.ch3.workshop.goodSide":
     "Quá đáng ghê. Nó giành luôn góc mặt đẹp nhất của bạn rồi.",
@@ -140,7 +143,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.never": "Chưa ai sợ mình hết. Chưa một lần nào.",
   "story.ch3.roof.lost":
     "Mình muốn làm thứ nấp trong bóng tối. Chứ không phải đứa bị lạc.",
-  "story.ch3.roof.foundMe": "Đèn của bạn tìm thấy mình trước mà.",
+  "story.ch3.roof.foundMe": "Đèn của bạn tìm ra mình mà.",
   "story.ch3.roof.bitScary": "Bạn cũng hơi đáng sợ thật mà.",
   "story.ch3.roof.oh": "…Ồ.",
   "story.ch3.roof.aBit": "Hơi thôi hả?!",
@@ -182,11 +185,11 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Tụi bản sao chọn tướng cho bạn. Mỗi hiệp một tướng mới!",
   "story.rule.noUltimate.c3": "Luật của quán trà: cấm tuyệt chiêu. Suỵt!",
   "story.line.c3LanternUp": "Duskveil: Đèn treo rồi. Tìm cái bóng đi.",
-  "story.line.c3Gone": "Shadopus: Biến mất.",
+  "story.line.c3Gone": "Shadopus: Mình biến mất đây.",
   "story.line.c3WhichOne": "Inkpurr: Đứa nào—",
   "story.line.c3WhichOneIs": "Inkpurr: —đứa nào mới—",
   "story.line.c3Me": "Inkpurr: —là ta?",
-  "story.line.c3YouCarry": "Duskveil: Bạn cầm đi. Phần hù dọa để mình.",
+  "story.line.c3YouCarry": "Duskveil: Bạn cầm đèn đi. Phần hù dọa để mình.",
   "story.line.c3RealOne": "Shadopus: Suỵt. Đứa thật đó.",
   "story.line.c3Another": "Duskveil: Mình còn cây đèn khác. Lúc nào cũng còn.",
   "story.line.c3StepsIn": "Inkpurr bước vào vùng sáng.",

@@ -129,6 +129,59 @@ export const CHAPTER_3_YARD: Comic = {
       ],
     },
     {
+      // Close · from in front of you: what to do about it, very quietly.
+      id: "shine-the-light",
+      panels: [
+        {
+          backdrop: "gardens-yard-crowd",
+          width: 1,
+          ms: 4000,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.24 },
+            to: { x: 0, y: 0, zoom: 1.3 },
+            ms: 3600,
+          },
+          actors: [
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 35, bottom: 13, height: 42 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              turns: [{ at: 2900, facing: "right" }],
+              spot: { x: 53, bottom: 19, height: 38 },
+            },
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 2300, pose: "basic" }],
+              spot: { x: 70, bottom: 13, height: 43 },
+            },
+          ],
+          cues: [{ at: 2300, cue: "lanternCreak", volume: 0.7 }],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.yard.shineTheLight",
+              voice: "whisper",
+              left: 14,
+              right: 48,
+              top: 10,
+              at: 500,
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: "boo",
       panels: [
         {

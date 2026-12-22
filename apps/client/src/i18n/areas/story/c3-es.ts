@@ -1,10 +1,12 @@
 /** Spanish: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
+import { c3ToTranslate } from "./c3-to-translate";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
+  ...c3ToTranslate,
   "story.ch3.gardener.title": "El jardinero",
   "story.ch3.teahouse.hintTitle": "Una pista",
   "story.ch3.workshop.backOnTitle": "En su lugar",

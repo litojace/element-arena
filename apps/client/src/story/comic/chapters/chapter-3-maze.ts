@@ -133,5 +133,71 @@ export const CHAPTER_3_MAZE: Comic = {
         },
       ],
     },
+    {
+      // Wide · eye level: up there, and somebody else is too.
+      id: "echoes-on-the-roof",
+      panels: [
+        {
+          backdrop: "gardens-wide-copies",
+          width: 1,
+          ms: 4400,
+          props: [
+            {
+              picture: "gardens-roof",
+              spot: { x: 50, bottom: -14, height: 44 },
+            },
+          ],
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 14, bottom: 18, height: 37 },
+            },
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              spot: { x: 33, bottom: 18, height: 36 },
+            },
+            {
+              who: "mystowl",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              echo: true,
+              comes: { at: 300, ms: 500 },
+              begins: { up: 16 },
+              legs: [{ at: 300, ms: 900, to: { up: 0 } }],
+              spot: { x: 70, bottom: 19, height: 38 },
+            },
+            {
+              who: "lumoth",
+              pose: "idle",
+              facing: "left",
+              mood: "focus",
+              echo: true,
+              comes: { at: 600, ms: 500 },
+              begins: { up: 16 },
+              legs: [{ at: 600, ms: 900, to: { up: 0 } }],
+              spot: { x: 87, bottom: 19, height: 38 },
+            },
+          ],
+          cues: [{ at: 300, cue: "whoosh", volume: 0.7 }],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.maze.echoesOnRoof",
+              left: 18,
+              right: 42,
+              top: 4,
+              at: 1400,
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

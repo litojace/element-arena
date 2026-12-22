@@ -174,6 +174,58 @@ export const CHAPTER_3_ROOF: Comic = {
     }),
     kindAndBad("aah", { mood: "hurt", moods: [{ at: 1500, mood: "happy" }] }),
     {
+      // Wide · eye level: the first lanterns going again, and why it has one.
+      id: "lost-once",
+      panels: [
+        {
+          backdrop: "gardens-wide-few",
+          width: 1,
+          ms: 5600,
+          props: ROOF,
+          actors: [
+            {
+              ...DUSKVEIL,
+              facing: "right",
+              mood: "happy",
+              moods: [{ at: 2600, mood: "normal" }],
+              turns: [{ at: 2600, facing: "down" }],
+              spot: { x: 40, bottom: 17, height: 33 },
+            },
+            {
+              who: "you",
+              pose: "sit",
+              facing: "right",
+              tag: true,
+              turns: [{ at: 2900, facing: "left" }],
+              spot: { x: 60, bottom: 17, height: 33 },
+            },
+          ],
+          cues: [
+            { at: 100, cue: "breeze", volume: 0.6 },
+            { at: 400, cue: "lanternCatch", volume: 0.4 },
+          ],
+          bubbles: [
+            {
+              who: "duskveil",
+              line: "story.ch3.roof.lamplighter",
+              left: 4,
+              right: 60,
+              top: 2,
+              at: 600,
+            },
+            {
+              who: "duskveil",
+              line: "story.ch3.roof.lostOnce",
+              left: 4,
+              right: 52,
+              top: 21,
+              at: 2700,
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: "the-lost-one",
       panels: [
         {

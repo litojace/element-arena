@@ -30,6 +30,60 @@ export const CHAPTER_3_GARDENER: Comic = {
   title: "story.ch3.gardener.title",
   pages: [
     {
+      // Medium · eye level: its own face back, and the old note in your hand.
+      id: "one-in-the-maze",
+      panels: [
+        {
+          backdrop: "gardens-path-close",
+          width: 1,
+          ms: 4200,
+          actors: [
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              emptyHands: true,
+              has: { picture: "shallows-letter", x: 14, up: 12, width: 34 },
+              spot: { x: 28, bottom: 14, height: 48 },
+            },
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "left",
+              mood: "happy",
+              beats: [{ at: 2600, pose: "basic" }],
+              spot: { x: 60, bottom: 7, height: 52 },
+            },
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 83, bottom: 7, height: 46 },
+            },
+          ],
+          bubbles: [
+            {
+              who: "duskveil",
+              line: "story.ch3.gardener.meAgain",
+              left: 40,
+              right: 34,
+              top: 3,
+              at: 500,
+            },
+            {
+              who: "duskveil",
+              line: "story.ch3.gardener.oneInTheMaze",
+              left: 40,
+              right: 20,
+              top: 14,
+              at: 1700,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // Medium · eye level: black, but for one circle of lantern light.
       id: "stay-in-my-light",
       panels: [
@@ -170,17 +224,17 @@ export const CHAPTER_3_GARDENER: Comic = {
             {
               who: "bramble",
               line: "story.ch3.gardener.hedges",
-              left: 5,
-              right: 48,
+              left: 3,
+              right: 70,
               top: 2,
               at: 500,
             },
             {
               who: "bramble",
               line: "story.ch3.gardener.wheelbarrow",
-              left: 5,
-              right: 48,
-              top: 14,
+              left: 28,
+              right: 42,
+              top: 12,
               at: 2300,
             },
           ],

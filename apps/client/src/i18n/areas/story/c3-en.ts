@@ -39,17 +39,20 @@ export const storyC3 = {
   "story.ch3.row.game":
     "The copies want a game. They swap everybody's faces. Guess which one you are.",
   // After stage T2 · the gardener (new comic)
-  "story.ch3.gardener.stay":
-    "Phew. I'm me again. Stay in my light. Everybody gets lost in here.",
+  "story.ch3.gardener.stay": "Stay in my light. Everybody gets lost in here.",
   "story.ch3.gardener.evenTheMaze": "Even the maze.",
   "story.ch3.gardener.ask":
     "Excuse me. Are you the gardener? Did you fix the Hum, long ago?",
   "story.ch3.gardener.hedges": "I'm A gardener! I do hedges. Mostly cats.",
   "story.ch3.gardener.wheelbarrow":
     "Fix the Hum? I can't fix a wheelbarrow. You want the old one.",
-  "story.ch3.gardener.forgets": "It plants things, then forgets where.",
+  "story.ch3.gardener.forgets":
+    "The old gardener plants things, then forgets where.",
   "story.ch3.gardener.favorite":
     "I made these cats for Inkpurr. It can't tell which is its favorite anymore.",
+  "story.ch3.gardener.meAgain": "Phew. I'm me again.",
+  "story.ch3.gardener.oneInTheMaze":
+    "You're after a gardener? There's one in the maze. Come on!",
   // After stage T2 · Smudged
   "story.ch3.maze.smudging": "Look at that copy. It's smudging at the edges.",
   "story.ch3.maze.notFun": "I hide for fun. Inkpurr isn't having fun.",
@@ -58,7 +61,7 @@ export const storyC3 = {
   "story.ch3.maze.grinning": "The real one won't be grinning. Look for that.",
   // Before side stage S1 · The Lamplighter
   "story.ch3.wick.kettle":
-    "I can light my lamp from the kettle. But Echoes love a lit window.",
+    "I can light my lamp from the stove. But Echoes love a lit window.",
   // After side stage S1
   "story.ch3.wick.lostOnes":
     "I don't light them so I can see. I light them so lost ones can find me.",
@@ -89,7 +92,7 @@ export const storyC3 = {
   "story.ch3.roof.booLetters": "BOO!",
   "story.ch3.roof.aaah": "AAAAH!",
   "story.ch3.roof.aah": "…Aah?",
-  "story.ch3.roof.kindAndBad": "…That was very kind. And very bad.",
+  "story.ch3.roof.kindAndBad": "…That was very kind. And very bad acting.",
   // Before stage T7 · the scary one (new page)
   "story.ch3.gate.isScary":
     "…That Echo looks like me. And it IS scary. How does it do that?",
@@ -101,6 +104,9 @@ export const storyC3 = {
   // After stage T7
   "story.ch3.gate.didntRun": "I held it the whole time. I didn't even boo.",
   "story.ch3.gate.proud": "I saw. With all my eyes.",
+  "story.ch3.gate.darkFirst":
+    "The Lantern Yard went dark first. The real Inkpurr must be there.",
+  "story.ch3.gate.bringMyLight": "Then we bring my light. I'll go first.",
   // After stage T8 · Exactly One Shadow
   "story.ch3.shadow.runny": "the hum went wrong, and my edges went runny.",
   "story.ch3.shadow.spareMe":
@@ -140,16 +146,25 @@ export const storyC3 = {
   "story.ch3.row.moved":
     "The copies moved everything. Nobody can find their own door.",
   "story.ch3.row.thisOne": "It's this one. I'm almost sure.",
+  "story.ch3.row.winThemBack": "Win, and they give our faces back. Ready?",
   // Panel 5: the maze.
   "story.ch3.maze.title": "Smudged",
+  "story.ch3.maze.echoesOnRoof":
+    "Echoes on the roof! Tussle first, then we find the one not grinning.",
   // Panel 5a: Wick's door.
   "story.ch3.wick.title": "The Lamplighter",
   "story.ch3.wick.scared": "I'm the lamplighter. I'm scared of the dark.",
   "story.ch3.wick.why": "That's why I'm the lamplighter.",
+  "story.ch3.wick.imWick": "I'm Wick, the lamplighter.",
+  "story.ch3.wick.guard":
+    "Could you guard the window for me? Just for a little while.",
+  "story.ch3.wick.thanks": "It's lit! Thank you. I'm less scared now.",
   // Panel 6: the teahouse.
   "story.ch3.teahouse.title": "Hush",
   "story.ch3.teahouse.which": "Which match?",
   "story.ch3.teahouse.hush": "Yes. Also, hush. Teahouse rules.",
+  "story.ch3.teahouse.oldFights":
+    "Those are Echoes, left by old fights. Not Inkpurr's copies.",
   // Panel 6a: the Workshop's wall.
   "story.ch3.workshop.title": "Left Behind",
   "story.ch3.workshop.goodSide": "Rude. It has your good side.",
@@ -162,6 +177,10 @@ export const storyC3 = {
   "story.ch3.roof.bitScary": "You were a bit scary.",
   "story.ch3.roof.oh": "…Oh.",
   "story.ch3.roof.aBit": "A bit?!",
+  "story.ch3.roof.lamplighter":
+    "Look. The lamplighter's got a few of them going again.",
+  "story.ch3.roof.lostOnce":
+    "I got lost in the maze once. I lit this and waited for somebody.",
   // Panels 8 and 9: the Lantern Yard.
   "story.ch3.yard.title": "Which One?",
   "story.ch3.yard.welcome": "Welcome—",
@@ -170,6 +189,8 @@ export const storyC3 = {
   "story.ch3.yard.whichOne": "Which one of us did you want?",
   "story.ch3.yard.boo": "Boo.",
   "story.ch3.yard.aww": "…Aww.",
+  "story.ch3.yard.shineTheLight":
+    "Don't answer. Shine the light. The one with a shadow is real.",
   // Panels 10 to 12: the one with the shadow.
   "story.ch3.shadow.title": "Exactly One Shadow",
   "story.ch3.shadow.whichWasI": "…which one was i?",
@@ -180,11 +201,15 @@ export const storyC3 = {
   "story.ch3.shadow.whatever": "Whatever it is—",
   "story.ch3.shadow.hidesBetter": "—it hides better than us.",
   "story.ch3.shadow.veryGood": "And we're very good.",
+  "story.ch3.shadow.noNeedToHide": "We don't need to hide anymore.",
+  "story.ch3.shadow.meNow": "thank you, spare mes. i'll be me now.",
   // Panel 13: the note.
   "story.ch3.note.mi": "MI~",
   "story.ch3.note.witnesses": "Eight arms. Eight lanterns. Hi, witnesses.",
   "story.ch3.note.oneShadow":
     "Every lantern lit. Everybody had exactly one shadow.",
+  "story.ch3.noteBack":
+    "MI's Keeper is back in tune. Three so far. Four to go.",
   // Panels 14 and 15: the cup, the yawn.
   "story.ch3.yawn.title": "Mid-Sentence",
   "story.ch3.yawn.notYet": "…Not yet.",
@@ -210,7 +235,7 @@ export const storyC3 = {
   "story.rule.noUltimate.c3": "Teahouse rules: no ultimates. Hush!",
   // What T8's fight says (packages/shared/src/story/lines/c3.ts).
   "story.line.c3LanternUp": "Duskveil: Lantern's up. Look for the shadow.",
-  "story.line.c3Gone": "Shadopus: Gone.",
+  "story.line.c3Gone": "Shadopus: Now you see me. Now you don't.",
   "story.line.c3WhichOne": "Inkpurr: Which one—",
   "story.line.c3WhichOneIs": "Inkpurr: —which one is—",
   "story.line.c3Me": "Inkpurr: —me?",

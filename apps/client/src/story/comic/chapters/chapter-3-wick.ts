@@ -70,7 +70,7 @@ export const CHAPTER_3_WICK: Comic = {
         {
           backdrop: "gardens-row-window",
           width: 1,
-          ms: 4800,
+          ms: 5600,
           camera: {
             from: { x: 0, y: 0, zoom: 1 },
             to: { x: 0, y: -1, zoom: 1.07 },
@@ -125,9 +125,17 @@ export const CHAPTER_3_WICK: Comic = {
               who: "wick",
               line: "story.ch3.wick.kettle",
               left: 3,
-              right: 52,
+              right: 66,
               top: 5,
               at: 700,
+            },
+            {
+              who: "wick",
+              line: "story.ch3.wick.guard",
+              left: 28,
+              right: 42,
+              top: 12,
+              at: 3000,
             },
           ],
         },
@@ -137,8 +145,8 @@ export const CHAPTER_3_WICK: Comic = {
 };
 
 /**
- * S1's reaction, without a word: the window held, and its lantern catches.
- * What Wick has to say about it, a player who skips S1 hears too, after T4
+ * S1's reaction: the window held, its lantern catches, and Wick says thanks.
+ * What Wick has to say about lanterns, a player who skips S1 hears too, after T4
  * (chapter-3-teahouse.ts).
  */
 export const CHAPTER_3_WICK_LIT: Comic = {
@@ -195,6 +203,16 @@ export const CHAPTER_3_WICK_LIT: Comic = {
           cues: [
             { at: 800, cue: "lanternCatch" },
             { at: 1500, cue: "flame", volume: 0.6 },
+          ],
+          bubbles: [
+            {
+              who: "wickLit",
+              line: "story.ch3.wick.thanks",
+              left: 60,
+              right: 6,
+              top: 5,
+              at: 2300,
+            },
           ],
         },
       ],

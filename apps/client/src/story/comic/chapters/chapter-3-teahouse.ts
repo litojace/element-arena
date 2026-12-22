@@ -86,17 +86,18 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           actors: [
             ...(
               [
-                [70, 24, "left"],
-                [81, 21, "down"],
-                [92, 25, "left"],
+                [63, 31],
+                [77.5, 29],
+                [92, 32],
               ] as const
-            ).map(([x, height, facing]): ComicActor => ({
+            ).map(([x, height]): ComicActor => ({
               who: "inkpurrCopy",
               pose: "idle",
-              facing,
+              // Front on, so that every grin shows.
+              facing: "down",
               mood: "happy",
               noShadow: true,
-              spot: { x, bottom: 23, height },
+              spot: { x, bottom: 20, height },
             })),
             {
               who: "shadopus",
@@ -145,7 +146,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
         {
           backdrop: "gardens-teahouse-close",
           width: 1,
-          ms: 4400,
+          ms: 6000,
           props: [
             {
               picture: "gardens-table",
@@ -165,7 +166,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "normal",
-              beats: [{ at: 2600, pose: "blink" }],
+              beats: [{ at: 4400, pose: "blink" }],
               spot: { x: 78, bottom: 4, height: 60 },
             },
           ],
@@ -176,11 +177,19 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           bubbles: [
             {
               who: "wickLit",
-              line: "story.ch3.wick.lostOnes",
-              left: 6,
-              right: 40,
+              line: "story.ch3.wick.imWick",
+              left: 4,
+              right: 66,
               top: 2,
-              at: 600,
+              at: 500,
+            },
+            {
+              who: "wickLit",
+              line: "story.ch3.wick.lostOnes",
+              left: 20,
+              right: 40,
+              top: 8,
+              at: 1900,
             },
             {
               who: "duskveil",
@@ -188,7 +197,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               left: 66,
               right: 6,
               top: 16,
-              at: 3000,
+              at: 4700,
             },
           ],
         },
@@ -331,7 +340,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
         {
           backdrop: "gardens-teahouse",
           width: 1,
-          ms: 3600,
+          ms: 5200,
           camera: {
             from: { x: 0, y: -1, zoom: 1.08 },
             to: { x: 0, y: -1, zoom: 1.14 },
@@ -343,11 +352,19 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           bubbles: [
             {
               who: "mystowl",
-              line: "story.ch3.teahouse.askThem",
-              left: 20,
-              right: 30,
+              line: "story.ch3.teahouse.oldFights",
+              left: 8,
+              right: 56,
               top: 3,
               at: 500,
+            },
+            {
+              who: "mystowl",
+              line: "story.ch3.teahouse.askThem",
+              left: 38,
+              right: 28,
+              top: 8,
+              at: 2600,
             },
           ],
         },

@@ -24,6 +24,62 @@ export const CHAPTER_3_GATE: Comic = {
   title: "story.ch3.gate.title",
   pages: [
     {
+      // Medium · eye level: down from the roof, and where to.
+      id: "where-it-began",
+      panels: [
+        {
+          backdrop: "gardens-row-lamp",
+          width: 1,
+          ms: 5000,
+          actors: [
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              beats: [{ at: 700, pose: "basic" }],
+              spot: { x: 27, bottom: 6, height: 40 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              tag: true,
+              turns: [{ at: 3100, facing: "right" }],
+              spot: { x: 50, bottom: 14, height: 38 },
+            },
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              moods: [{ at: 2700, mood: "focus" }],
+              spot: { x: 74, bottom: 6, height: 44 },
+            },
+          ],
+          cues: [{ at: 2700, cue: "lanternCreak", volume: 0.7 }],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.gate.darkFirst",
+              left: 6,
+              right: 54,
+              top: 4,
+              at: 600,
+            },
+            {
+              who: "duskveil",
+              line: "story.ch3.gate.bringMyLight",
+              left: 60,
+              right: 6,
+              top: 8,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+    {
       // Wide · low angle: small us, and what stands in the gate.
       id: "it-is-scary",
       panels: [
@@ -147,6 +203,7 @@ export const CHAPTER_3_GATE: Comic = {
             ms: 3000,
           },
           actors: [
+            { ...scaryOne, spot: { x: 61, bottom: 27, height: 60 } },
             {
               who: "duskveil",
               pose: "idle",
@@ -169,11 +226,13 @@ export const CHAPTER_3_GATE: Comic = {
           ],
           bubbles: [
             {
+              // The small one.
               who: "duskveil",
+              from: 1,
               line: "story.ch3.gate.lantern",
-              left: 42,
-              right: 8,
-              top: 12,
+              left: 24,
+              right: 44,
+              top: 8,
               at: 1200,
             },
           ],
