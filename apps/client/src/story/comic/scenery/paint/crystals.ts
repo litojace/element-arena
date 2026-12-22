@@ -145,8 +145,11 @@ export function rubble(
 ) {
   const r = rng(seed);
   const pts: [number, number][] = [];
+  // Turned, its corners unevenly apart: set at the same eight angles, two of
+  // them line up on some stones and cut a side dead straight.
+  const turn = r() * Math.PI * 2;
   for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
+    const a = turn + ((k + (r() - 0.5) * 0.5) / 8) * Math.PI * 2;
     const far = s * (0.8 + r() * 0.35);
     pts.push([x + Math.cos(a) * far, y + Math.sin(a) * far * 0.62]);
   }

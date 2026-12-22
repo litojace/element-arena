@@ -27,17 +27,15 @@ export interface Recap {
 const MS = 3000;
 const CAPTION_AT = 800;
 
-/** A figure as its panel left it: its last pose and face, at its place. */
+/**
+ * A figure as its panel left it: its last pose and face, at its place. All
+ * that it is stays (a field added later too); what moves it in its panel,
+ * and the "You" tag, go.
+ */
 function ended(actor: ComicActor): ComicActor {
-  const { who, at, facing, shell, light, spot, crest, noShadow } = actor;
+  const { beats, holds, moods, walkIn, rise, tag, crest, ...stays } = actor;
   return {
-    who,
-    at,
-    facing,
-    shell,
-    light,
-    spot,
-    noShadow,
+    ...stays,
     pose: finalPose(actor),
     mood: finalMood(actor),
     crest: crest && { lean: crest.lean },

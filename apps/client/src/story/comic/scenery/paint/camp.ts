@@ -7,7 +7,6 @@
  */
 import { FRAME, HORIZON } from "../vale-frame";
 import {
-  bloom,
   clamp01,
   fbm,
   grain,
@@ -16,7 +15,6 @@ import {
   rng,
   tone,
   valueNoise,
-  veil,
   type Ctx,
 } from "./brush";
 import {
@@ -38,20 +36,50 @@ import { horizonBank, skyDome, wisps } from "./vale-sky";
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
 
+/**
+ * Echo Canyon behind its mouth: walls coming in from the right and the left
+ * by turns, each farther one lower and paler, so the way winds in and is
+ * lost in the haze. Their feet cross, and the floor runs out between them.
+ */
+function canyon(c: Ctx) {
+  mesa(c, W * 0.4, W * 0.7, HY - 205, 21, 0.62);
+  mesa(c, W * 0.536, W * 0.74, HY - 232, 33, 0.46);
+  mesa(c, W * 0.36, W * 0.547, HY - 262, 29, 0.24);
+}
+
+/**
+ * The canyon's dry stream bed: sand washed out from between its walls,
+ * fanning over the plain and lost in its grass, with no edge of its own.
+ */
+function wash(c: Ctx) {
+  const area = { x: W * 0.45, y: HY - 8, w: W * 0.18, h: 76 };
+  c.beginPath();
+  c.rect(area.x, area.y, area.w, area.h);
+  grain(c, area, 1.5, (x, y) => {
+    const t = (y - area.y) / area.h;
+    const mid = W * 0.5385 - 34 * t;
+    const half = 12 + 190 * t ** 1.3;
+    const ragged = (fbm(x / 46, y / 7, 51, 3) - 0.5) * 0.7;
+    const inside = clamp01((1 - Math.abs(x - mid) / half + ragged) * 1.8);
+    const sand = tone(VALE.roadLit, (fbm(x / 60, y / 8, 52, 3) - 0.5) * 0.24);
+    return [
+      ...mix(sand, VALE.haze, 0.34),
+      255 * 0.72 * inside * clamp01((1 - t) * 1.6),
+    ];
+  });
+}
+
 function far(c: Ctx) {
   skyDome(c);
   wisps(c);
   horizonBank(c);
   farRange(c);
-  // The canyon's back wall, deep in the cleft, sunk in shade toward its
-  // foot, the dust hanging there: all of it behind the two cliffs.
-  mesa(c, W * 0.42, W * 0.66, HY - 230, 21, 0.4);
-  veil(c, W * 0.5, W * 0.1, HY - 200, HY + 6, [74, 40, 42], 0, 0.82);
-  bloom(c, W * 0.542, HY + 2, 150, 40, mix(VALE.haze, VALE.talus, 0.5), 0.5);
+  canyon(c);
   // Echo Canyon's two cliffs, near and tall, leaving a mouth between them.
   mesa(c, W * 0.1, W * 0.53, HY - 330, 12, 0.1);
   mesa(c, W * 0.555, W * 0.96, HY - 300, 17, 0.12);
   farPlain(c);
+  wash(c);
 }
 
 /** The ring: an oval of packed sand, raked and scuffed. */
@@ -115,8 +143,8 @@ function mid(c: Ctx) {
     pineTree(c, W * k, HY + 46, h, seed, 0.3);
   plain(c, HY + 66, true);
   // The camp's back row, small and paler.
-  tent(c, W * 0.335, HY + 96, 170, 5, VALE.rockMid, 0.2);
-  tent(c, W * 0.66, HY + 92, 160, 6, [94, 112, 156], 0.22);
+  tent(c, W * 0.42, HY + 96, 170, 5, VALE.rockMid, 0.2);
+  tent(c, W * 0.585, HY + 92, 160, 6, [94, 112, 156], 0.22);
   tufts(c, HY + 70, H * 0.72, 700, 43, 13, 0.06);
   for (const [k, y, s, seed] of [
     [0.4, HY + 104, 16, 81],

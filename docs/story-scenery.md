@@ -69,19 +69,18 @@ tall, a den's own 1 px a unit), the rest at 1.
 Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
 `columns`, `hollow`, `square`, `well`):
 
-| Picture                           | Saved at           | What                                                                            |
-| --------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
-| `arena-day`, `-late`, `-night`    | 2880 × 720         | inside the Coliseum against its north wall, one drawing in three lights         |
-| `arena-above`                     | 2880 × 720         | its floor from above, with hoof prints                                          |
-| `camp-far`, `camp-mid`            | 2880 × 720         | the canyon's mouth; the Gladiators' Camp and its ring                           |
-| `camp-dummy`, `camp-whistle`      | 336 × 496, 160²    | the practice dummy; Coach Cocoa's whistle                                       |
-| `columns-mid`, `columns-mid-soft` | 2880 × 720, half   | the Old Columns (over `vale-far`)                                               |
-| `hollow-far`, `-mid`, `-glow`     | 2880 × 720, half   | the Crystal Hollow: rock, crystals, their light                                 |
-| `square-far`, `square-mid`        | 2880 × 720         | Pillarfoot's square with the Coliseum's gate open behind                        |
-| `square-door`, `square-pillar`    | 416 × 720, 240×608 | the door it is seen from; the Humming Pillar                                    |
-| `well-dry`, `well-full` (`-lip`)  | 2880 × 720         | the well from above, dry and brimming; its near rim apart, over who leans on it |
-| `well-bubble`, `well-bucket`      | 512 × 448, 240×496 | the bubble with its blank scroll; the dripping bucket                           |
-| `tidelotl-shape`                  | 552 × 456          | Tidelotl seen through deep water, from the raid's own drawing                   |
+| Picture                          | Saved at           | What                                                                            |
+| -------------------------------- | ------------------ | ------------------------------------------------------------------------------- |
+| `arena-day`, `-late`, `-night`   | 2880 × 720         | inside the Coliseum against its north wall, one drawing in three lights         |
+| `camp-far`, `camp-mid`           | 2880 × 720         | the canyon's mouth; the Gladiators' Camp and its ring                           |
+| `camp-dummy`, `camp-whistle`     | 336 × 496, 160²    | the practice dummy; Coach Cocoa's whistle                                       |
+| `columns-mid`                    | 2880 × 720, half   | the Old Columns (over `vale-far`)                                               |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half   | the Crystal Hollow: rock, crystals, their light                                 |
+| `square-far`, `square-mid`       | 2880 × 720         | Pillarfoot's square with the Coliseum's gate open behind                        |
+| `square-door`, `square-pillar`   | 416 × 720, 240×608 | the door it is seen from; the Humming Pillar                                    |
+| `well-dry`, `well-full` (`-lip`) | 2880 × 720         | the well from above, dry and brimming; its near rim apart, over who leans on it |
+| `well-bubble`, `well-bucket`     | 512 × 448, 240×496 | the bubble with its blank scroll; the dripping bucket                           |
+| `tidelotl-shape`                 | 552 × 456          | Tidelotl seen through deep water, from the raid's own drawing                   |
 
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
@@ -124,6 +123,21 @@ discardable: a memory-pressure signal drops them to nothing. Emptying their
 sources on close changed nothing measured, so it isn't done. At 844 × 390
 3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
 the signpost, the oak and the pines).
+
+Letting the pictures go when a comic closes was measured again on 22 Dec
+and is worse. The whole browser (PSS of all its processes), three comics of
+chapter 1 read twice each, 844 × 390 at 3×, 30 s after the last one closed,
+two runs each; the Lobby before them took 846 to 866 MB:
+
+| On close                   | MB after   |
+| -------------------------- | ---------- |
+| Pictures kept (as shipped) | 989, 988   |
+| Pictures let go            | 1114, 1126 |
+
+Reopened, a comic that let go loads fresh copies. Not checked: an iPhone,
+and several chapters read in a row. If memory grows with each chapter, let
+go of the chapter before, not of each comic. The cast is another matter:
+its rig game is let go at every close (`story-comic-lets-go.spec.ts`).
 
 ## Motion
 

@@ -22,6 +22,7 @@
  */
 
 import { fitLettering } from "./comic-lettering";
+import { SOLID_ALPHA } from "./figure-box";
 
 /** A bubble never grows past this share of its panel's width. */
 export const BUBBLE_MAX_SHARE = 0.68;
@@ -64,8 +65,6 @@ const OVER_CHEEK = { down: 0.6, side: 0.38 };
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
-/** A pixel at least this opaque is the figure itself, not a soft edge. */
-const SOLID_ALPHA = 200;
 /** A row is the figure's when this share of its width is solid (a
  * sparkle beside the head is a few pixels across; an ear's top is not). */
 const SOLID_ROW = 0.04;
@@ -203,14 +202,22 @@ function headOf(
   };
 }
 
-/** A bubble's box in its panel's pixels, without its pop-in's scale. */
+/** A length the browser worked out, to its fraction of a pixel. */
+const exactPx = (e: HTMLElement, name: "top" | "height" | "marginTop") =>
+  parseFloat(getComputedStyle(e)[name]) || 0;
+
+/**
+ * A bubble's box in its panel's pixels, without its pop-in's scale. Its top
+ * and height are exact: `offsetTop` and `offsetHeight` round each to a whole
+ * pixel, and three roundings opened a gap between two joined bubbles.
+ */
 function boxOf(bubble: HTMLElement): Box {
   const slot = bubble.parentElement!;
   return {
     left: slot.offsetLeft + bubble.offsetLeft,
-    top: slot.offsetTop + bubble.offsetTop,
+    top: exactPx(slot, "top") + exactPx(bubble, "marginTop"),
     width: bubble.offsetWidth,
-    height: bubble.offsetHeight,
+    height: exactPx(bubble, "height"),
   };
 }
 
@@ -272,7 +279,7 @@ export function fitBubble(bubble: HTMLElement) {
     const top = isStacked(first, boxOf(bubble))
       ? exactBottom(before) - BUBBLE_INK
       : first.top;
-    bubble.style.marginTop = `${top - (parseFloat(getComputedStyle(slot).top) || 0)}px`;
+    bubble.style.marginTop = `${top - exactPx(slot, "top")}px`;
   }
   aimTail(bubble, head, longestTail(panel.clientHeight));
 }

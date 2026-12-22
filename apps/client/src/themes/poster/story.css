@@ -239,8 +239,9 @@
 }
 /* A playing panel's live rigs stand where its stills stood: its stills
    go from the start (the panel is still fading in), so no figure shows
-   twice or jumps for a frame. */
-:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-rigged .sc-actor {
+   twice or jumps for a frame. With Reduce motion too: the rigs play
+   there, and only Low graphics keeps the stills (it sets no .is-rigged). */
+:root[data-ui="poster"] .story-comic .sc-panel.is-rigged .sc-actor {
   visibility: hidden;
 }
 :root[data-ui="poster"] .story-comic .sc-ground {
@@ -282,6 +283,12 @@
 /* In its element's own colour: a sleeper's lilac Zs. */
 :root[data-ui="poster"] .story-comic .sc-sound.is-tinted {
   color: color-mix(in oklab, var(--el) 60%, var(--paper));
+}
+
+/* On black its ink edge can't be seen, and the shadow past it read as a
+   stray stroke: the words alone. */
+:root[data-ui="poster"] .story-comic .sc-panel.is-black .sc-sound {
+  filter: none;
 }
 
 /* ── bubbles: cream, ink words, the speaker's name in its element ── */

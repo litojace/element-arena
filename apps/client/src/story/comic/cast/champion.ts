@@ -1,10 +1,11 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type { CharacterId } from "@arena/shared";
-import { rigAssets } from "../../../animation/assets";
+import { rigAssets, type RigAsset } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
+import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
-import type { SkinLook } from "../../../creature-design";
-import { poseFor } from "../comic-actors";
+import { poseFor, type PoseOrder } from "../comic-actors";
+import { emptyHandedAssets } from "./empty-hands";
 import { FIGURE_MIDDLE, tiltOf, type ComicRig, type RigMaker } from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
@@ -19,19 +20,51 @@ export interface ChampionArt {
   zoom: number;
 }
 
+/** The textures a pose's champion is drawn with. */
+export const championAssets = (
+  champion: CharacterId,
+  { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
+) => {
+  const own = emptyHands
+    ? emptyHandedAssets(champion)
+    : rigAssets(champion, skin);
+  return [...own, ...seatedAssets(own)];
+};
+
+/** Of a champion's textures, those the rig draws facing `facings`. (It is
+ *  made facing down, whatever way it then turns.) */
+export const facingAssets = (
+  assets: readonly RigAsset[],
+  champion: CharacterId,
+  facings: ReadonlySet<PoseOrder["facing"]>,
+) => {
+  const seen = [...new Set(["down", ...facings])].map((f) =>
+    facingKey(champion, f),
+  );
+  return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
+};
+/** How its textures' keys start, facing one way (assets.ts, rigKey). */
+const facingKey = (champion: CharacterId, facing: string) =>
+  `rig-${champion}-${facing}-`;
+
+/** The rig keeps the look it was given: a pose has no skin for these hands. */
+class EmptyHandedRig extends FighterRig {
+  override wear() {}
+}
+
 export const championRig =
   (
     champion: CharacterId,
-    skin: SkinLook | null,
+    look: Pick<PoseOrder, "skin" | "emptyHands">,
     { pixels, zoom }: ChampionArt,
   ): RigMaker =>
   (scene, depth, order): ComicRig => {
-    const assets = rigAssets(champion, skin);
-    const rig = new FighterRig(scene, champion, assets);
+    const assets = championAssets(champion, look);
+    const Rig = look.emptyHands ? EmptyHandedRig : FighterRig;
+    const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)
-    const seen = `rig-${champion}-${order.facing}-`;
+    const seen = facingKey(champion, order.facing);
     return {
       parts: assets
         .filter((a) => a.key.startsWith(seen))

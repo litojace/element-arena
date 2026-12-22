@@ -6,10 +6,12 @@ import {
   type GuestId,
 } from "../../../apps/client/src/story/comic/cast";
 import {
-  CELL,
   holdStill,
   type PoseOrder,
 } from "../../../apps/client/src/story/comic/comic-actors";
+
+/** Rig units a cell, across and down. */
+const CELL = 200;
 
 export type GuestCell = Pick<PoseOrder, "pose" | "at"> &
   Partial<PoseOrder> & { who: GuestId };
