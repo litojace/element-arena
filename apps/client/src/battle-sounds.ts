@@ -57,8 +57,8 @@ export const OTHERS_VOLUME = 0.42;
 const MIDDLE = { x: 800, y: 450 };
 /** Others' hits, against yours. */
 const OTHERS_HIT = 0.5;
-/** A hit this big is a heavy one: another sound, not a louder one. */
-export const HEAVY_DAMAGE = 18;
+/** A hit this big has weight (Boulder Swipe's 15): another, louder sound. */
+export const HEAVY_DAMAGE = 15;
 /** The cues with a recording, and which. */
 const RECORDED_CUES: Partial<Record<CueId, RecordedSound>> = {
   dash: { sheet: "fight", part: "dash" },

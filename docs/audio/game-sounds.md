@@ -112,13 +112,18 @@ purpose: before, it was 3 dB louder than one you take, now it is 4 dB quieter.
 The raid's median is 2 dB under what it was.
 
 Your own ultimate rings through the next warning, so it goes 6 dB further
-down. Six raids where it goes off just as a warning starts
-(`scenes.ts raid-ultimate`, Voltkit, Glacelle and Terradon), two renders:
+down; the owner heard it so ("Bản mới ổn"). Twelve raids with every
+champion's recorded skills, a warning within 4 s of your own ultimate (23):
 
-| By 6 dB                                    | Today | Without  | With     |
-| ------------------------------------------ | ----- | -------- | -------- |
-| A warning within 4 s of your ultimate (26) | 77%   | 65%      | 85 – 88% |
-| All their warnings (47)                    | 77%   | 72 – 74% | 83 – 87% |
+| Near your own ultimate                             | Today | Without | With |
+| -------------------------------------------------- | ----- | ------- | ---- |
+| Loudest warning over the loudest of what plays too | –     | 1.4 dB  | 4.2  |
+| By 6 dB over the half second before it             | 74%   | 43%     | 43%  |
+
+It leads what plays with it by more, but does not jump out of the half second
+before it: the last warning's hold has let go by then and the skills are back.
+(Six raids of `scenes.ts raid-ultimate` first said 65 to 85%. They all open
+with the same three warnings, 18 of the 26; the 8 others stayed at 62%.)
 
 Tidelotl, Inkpurr, Prismell and Lumiwick, one raid of 50 s each
 (`BOSS=<id>`), with all of the above:
@@ -128,6 +133,10 @@ Tidelotl, Inkpurr, Prismell and Lumiwick, one raid of 50 s each
 | A boss's warning, by 6 dB        | 65%   | 81% |
 | A hit on you, by 6 dB (22)       | 64%   | 77% |
 | A hit you land, by 3 dB          | 89%   | 74% |
+
+Measured with a heavy hit of yours at 18 damage and −18 dB. The owner then
+asked for Boulder Swipe's weight back ("Trả lại độ nặng"): a hit is heavy
+from 15 damage now, and 3 dB louder (`HEAVY_DAMAGE`, `GAME_LEVEL.dealtHeavy`).
 
 | Three rounds of 2v2       | Today | New  |
 | ------------------------- | ----- | ---- |
@@ -184,7 +193,7 @@ Skills keep the levels the owner approved.
 | 1    | A boss's or hazard's warning; a hit on you; you are down | −14 to −16                   | −17.8 (one roar); −19.8 to −22.9; KO −17.6 |
 | 2    | Your skills                                              | unchanged                    | about −16; ultimates about 4 dB over       |
 | 3    | A boss's impact; KOs; ult ready; "Fight"                 | −15 to −18                   | −24.2 (slam), most silent                  |
-| 4    | Hits you land                                            | −20, heavy −18               | −19.8 to −15.2                             |
+| 4    | Hits you land                                            | −20, heavy −15               | −19.8 to −15.2                             |
 | 5    | Your dash, jump, land; pick-ups                          | −22 to −27                   | −20.8 to −25.9                             |
 | 6    | Others' skills                                           | unchanged                    | 42%, less with distance                    |
 | 7    | Others' hits                                             | PvP −30; in a raid silent    | −23.3                                      |
