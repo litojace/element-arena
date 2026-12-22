@@ -71,7 +71,7 @@ const cue = (pose: KeeperPose, move: string) => ({
 
 export const KEEPER_ROWS: readonly KeeperRow[] = [
   {
-    homes: [{ x: 800, y: 92 }],
+    homes: [{ x: 800, y: 106 }],
     move: "share",
     tall: 190,
     paint: (g, at, pose, move) =>

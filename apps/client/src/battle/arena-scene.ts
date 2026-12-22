@@ -3600,7 +3600,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       let label = this.labels.get(p.id);
       if (!label) {
         label = document.createElement("div");
-        label.className = "player-nameplate battle-nameplate";
+        label.className = `player-nameplate battle-nameplate${p.id === myId ? " is-mine" : ""}`;
         // Quick chat in a battle finds the speaker's plate by this.
         label.dataset.fighter = p.id;
         $("game").parentElement!.append(label);

@@ -10,6 +10,8 @@ import {
 import { OCTAVE_NOTES } from "../../../../../packages/shared/src/story/octave";
 import { ramp } from "../fawnfare/step-line";
 
+/** Every note's Keeper, in the notes' order. */
+export const KEEPER_COUNT = OCTAVE_NOTES.length;
 /** When each Keeper's own move lands, from your move's start (s). */
 const STRIKES: readonly number[] = [
   OCTAVE.meteor.lands,
@@ -31,6 +33,8 @@ const EASE = {
 };
 /** It moves on this long after its note rang, then stands still again (s). */
 const SETTLES = 1.6;
+/** Where a note we never heard is put: all it does is over (s). */
+const LONG_AGO = 60;
 /** How lit: before its note, once its note is held, and while it plays. */
 const LIGHT = { waits: 0, held: 0.55, plays: 1 };
 
@@ -77,6 +81,7 @@ export class OctaveTimeline {
   hear(told: OctaveSnapshot) {
     this.now = told;
     const { note, step, since } = told;
+    this.ringBefore(step === "hang" ? KEEPER_COUNT : note, since);
     if (step === "hang") {
       this.hangsAt = Math.min(this.hangsAt, since);
       return;
@@ -96,6 +101,23 @@ export class OctaveTimeline {
     if (step === "ring" || step === "sour") {
       story.endAt = since;
       story.rang = step === "ring";
+    }
+  }
+
+  /**
+   * The room plays a note only once the one before it is held: one whose
+   * ringing never reached us (you came back in, a snapshot was lost) rang.
+   */
+  private ringBefore(count: number, since: number) {
+    for (let note = 0; note < count; note++) {
+      const story = this.notes[note];
+      if (story?.rang) continue;
+      const from = since - LONG_AGO;
+      this.notes[note] = {
+        ...(story ?? { firstAt: from, goAt: from }),
+        endAt: story ? since : from,
+        rang: true,
+      };
     }
   }
 
@@ -148,6 +170,3 @@ export class OctaveTimeline {
     };
   }
 }
-
-/** Every note's Keeper, in the notes' order. */
-export const KEEPER_COUNT = OCTAVE_NOTES.length;

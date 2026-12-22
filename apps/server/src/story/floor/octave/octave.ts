@@ -15,6 +15,7 @@ import {
 } from "../../../../../../packages/shared/src/story/lines.js";
 import {
   OCTAVE,
+  OCTAVE_PARTY,
   octaveEase,
   type OctaveSnapshot,
   type OctaveStep,
@@ -59,11 +60,13 @@ class Octave implements FloorGame {
     const { arena, player } = c;
     Object.assign(player, OCTAVE.start, { angle: -Math.PI / 2 });
     this.fawn = new FawnAtHeel(c);
-    // Whom SOL's light is for, looking at the middle as everyone does.
-    const { lumoth } = OCTAVE.light;
-    Object.assign(c.stand("lumoth"), lumoth, {
-      angle: Math.atan2(OCTAVE.start.y - lumoth.y, OCTAVE.start.x - lumoth.x),
-    });
+    // Everyone looks at the middle; SOL's light is for Lumoth.
+    for (const { champion, x, y } of OCTAVE_PARTY)
+      Object.assign(c.stand(champion), {
+        x,
+        y,
+        angle: Math.atan2(OCTAVE.start.y - y, OCTAVE.start.x - x),
+      });
     this.hits = new BasicHits(arena, player);
     this.since = this.noteAt = arena.time;
     this.begin();

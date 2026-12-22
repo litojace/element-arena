@@ -38,6 +38,9 @@ const CRACKLE_PAST = { x: -170, y: -58 };
 /** Each note is lettered in the middle of the floor: nobody stands there. */
 const LETTERED = { x: OCTAVE.start.x, y: OCTAVE.start.y };
 
+/** A word that couldn't be shown within this long of its moment never is (s). */
+const LATE = 1;
+
 /** What one scene has of the Octave. */
 class Stage {
   readonly timeline = new OctaveTimeline();
@@ -114,17 +117,17 @@ class Stage {
   private drawHeld({ fx, time, word }: FloorFrame, note: number) {
     const since = this.timeline.heldSince(note);
     heldNote(fx, note, since === undefined ? 0 : ramp((time - since) / 0.4));
-    if (since === undefined) return;
-    if (this.once(`sung-${note}`)) {
+    if (since === undefined || time - since > LATE) return;
+    if (this.once(`sung-${note}`))
       word({ look: "sung", note, text: `${noteName(note)}!`, ...LETTERED });
-    }
   }
 
   private say({ time, word }: FloorFrame, note: number) {
     const moment = this.timeline.moment(note, time);
     if (!moment) return;
-    for (const bark of barkAt(note, moment.t + OCTAVE.see))
-      if (this.once(`bark-${bark.line}`)) {
+    const age = moment.t + OCTAVE.see;
+    for (const bark of barkAt(note, age))
+      if (age - bark.at <= LATE && this.once(`bark-${bark.line}`)) {
         const at = this.keepers[note].at[bark.body];
         word({
           look: "bark",

@@ -164,7 +164,7 @@ export function createFloorDemo(
       emit();
     },
     /** One tick and its snapshot, every tick's time, until `stop()`. */
-    play(input?: () => Partial<Input> | undefined) {
+    play(input?: () => Hands | undefined) {
       const timer = setInterval(() => {
         tick(input?.());
         emit();

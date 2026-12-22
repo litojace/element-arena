@@ -94,4 +94,22 @@ describe("the Octave's timeline", () => {
     // All seven are lit while the chord hangs.
     expect(was.get(0)!.light).toBeCloseTo(1, 2);
   });
+
+  it("holds the notes before the one it first hears, and those whose ringing it missed", () => {
+    const line = new OctaveTimeline();
+    // You come back in as MI plays.
+    line.hear(told(2, "do", 100));
+    for (const note of [0, 1]) {
+      expect(line.heldSince(note)).toBeLessThan(100);
+      expect(line.keeper(note, 100)).toMatchObject({ awake: false, out: 0 });
+    }
+    expect(line.heldSince(2)).toBeUndefined();
+    // MI's ringing never reaches us: FA plays.
+    line.hear(told(3, "see", 106));
+    expect(line.heldSince(2)).toBe(106);
+    // …nor anything more before the chord.
+    line.hear(told(6, "hang", 140));
+    for (let note = 0; note < 7; note++)
+      expect(line.heldSince(note), `note ${note}`).toBeDefined();
+  });
 });
