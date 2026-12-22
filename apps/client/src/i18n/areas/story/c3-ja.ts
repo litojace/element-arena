@@ -1,11 +1,15 @@
 /** Japanese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { storyC3Titles } from "./c3-to-translate";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
-  ...storyC3Titles,
+  "story.ch3.gardener.title": "庭師",
+  "story.ch3.teahouse.hintTitle": "ヒントをひとつ",
+  "story.ch3.workshop.backOnTitle": "元どおり",
+  "story.ch3.gate.title": "こわいほう",
+  "story.ch3.gate.heldTitle": "ずっと",
+  "story.ch3.boat.title": "まだ待ってる",
   "story.ch3.before.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch3.before.count":
@@ -186,7 +190,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
   "story.why.c3-s2": "影が勝手に行っちゃった。取り戻しに行こう。",
   "story.why.c3-t7": "Duskveilの顔をしたエコー。こっちは、ほんとにこわい。",
   "story.why.c3-t8": "猫が何十匹。影はひとつ。灯りを持って行こう。",
-  "story.encore.c3-t8": "Inkpurrの攻撃が60%痛い。",
+  "story.encore.c3-t8": "Inkpurrの攻撃が60%増しで痛い。",
 };
 
 export default lines;

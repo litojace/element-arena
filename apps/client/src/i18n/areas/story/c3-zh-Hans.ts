@@ -1,11 +1,15 @@
 /** Simplified Chinese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { storyC3Titles } from "./c3-to-translate";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
-  ...storyC3Titles,
+  "story.ch3.gardener.title": "园丁",
+  "story.ch3.teahouse.hintTitle": "一个提示",
+  "story.ch3.workshop.backOnTitle": "装回去了",
+  "story.ch3.gate.title": "吓人的那个",
+  "story.ch3.gate.heldTitle": "从头到尾",
+  "story.ch3.boat.title": "还在等",
   "story.ch3.before.hum": "共鸣是藏在万物里的一首歌，由七只守音兽守着。",
   "story.ch3.before.count": "如今它跑调了。两只守音兽已经找回了音。还有五只。",
   "story.ch3.previously":

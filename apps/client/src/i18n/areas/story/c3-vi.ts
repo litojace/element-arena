@@ -1,11 +1,15 @@
 /** Vietnamese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { storyC3Titles } from "./c3-to-translate";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
-  ...storyC3Titles,
+  "story.ch3.gardener.title": "Người Làm Vườn",
+  "story.ch3.teahouse.hintTitle": "Một Gợi Ý",
+  "story.ch3.workshop.backOnTitle": "Gắn Lại Rồi",
+  "story.ch3.gate.title": "Đứa Đáng Sợ",
+  "story.ch3.gate.heldTitle": "Suốt Từ Đầu Tới Cuối",
+  "story.ch3.boat.title": "Vẫn Còn Đợi",
   "story.ch3.before.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
   "story.ch3.before.count":

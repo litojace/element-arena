@@ -1,11 +1,15 @@
 /** Korean: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { storyC3Titles } from "./c3-to-translate";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
-  ...storyC3Titles,
+  "story.ch3.gardener.title": "정원사",
+  "story.ch3.teahouse.hintTitle": "힌트 하나",
+  "story.ch3.workshop.backOnTitle": "다시 붙었다",
+  "story.ch3.gate.title": "무서운 쪽",
+  "story.ch3.gate.heldTitle": "끝까지",
+  "story.ch3.boat.title": "아직 기다리는 중",
   "story.ch3.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
   "story.ch3.before.count":

@@ -4,10 +4,15 @@
  * fight sends (packages/shared/src/story/lines/c3.ts). A bubble or caption is at most 80
  * characters (en.ts). Its champions' Lobby lines are quips keys, not here.
  */
-import { storyC3Titles } from "./c3-to-translate";
 
 export const storyC3 = {
-  ...storyC3Titles,
+  // The names over pages of their own.
+  "story.ch3.gardener.title": "The Gardener",
+  "story.ch3.teahouse.hintTitle": "One Hint",
+  "story.ch3.workshop.backOnTitle": "Back On",
+  "story.ch3.gate.title": "The Scary One",
+  "story.ch3.gate.heldTitle": "The Whole Time",
+  "story.ch3.boat.title": "Still Waiting",
   // Opening · Previously, page 1
   "story.ch3.before.hum":
     "Seven Keepers hold the Hum, the song under everything.",

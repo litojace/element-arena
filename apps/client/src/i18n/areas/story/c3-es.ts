@@ -1,11 +1,15 @@
 /** Spanish: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { storyC3Titles } from "./c3-to-translate";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why> = {
-  ...storyC3Titles,
+  "story.ch3.gardener.title": "El jardinero",
+  "story.ch3.teahouse.hintTitle": "Una pista",
+  "story.ch3.workshop.backOnTitle": "En su lugar",
+  "story.ch3.gate.title": "El que sí da miedo",
+  "story.ch3.gate.heldTitle": "Todo el tiempo",
+  "story.ch3.boat.title": "Sigue esperando",
   "story.ch3.before.hum":
     "Siete Guardianes sostienen el Son, la canción de fondo del mundo.",
   "story.ch3.before.count":
