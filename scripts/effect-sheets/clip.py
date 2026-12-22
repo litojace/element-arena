@@ -6,7 +6,7 @@
 
 Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
-scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
+scripts/skill-sfx/play-match.spec.ts). --slow then plays a pair at a third of the
 speed, closer and without sound (once for each time it is given). A part may
 name one film only: it plays as the newer one, under AFTER. "@20-45" at the
 end plays those frames alone, for one moment of a long film.

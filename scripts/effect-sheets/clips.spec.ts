@@ -1,8 +1,9 @@
 /**
  * One effect filmed frame by frame in a match (README.md, "Clips"), for
  * clip.py to join: PIECE=entrance:<id>, victory:<id> or ultimate:<champion>.
- * Writes OUT/frames/0000.png on, OUT/round.json (its snapshots, for
- * scripts/pvp-video/audio.spec.ts to render the game's sound from) and
+ * Writes OUT/frames/0000.png on, OUT/round.json (its snapshots as the
+ * game is sent them, for scripts/skill-sfx/play-match.spec.ts to render the
+ * game's sound from) and
  * OUT/places.json (where the fighter stands on the page, frame by frame: the
  * camera glides as a round starts and ends).
  */
@@ -54,6 +55,12 @@ const TARGET_WALK = process.env.TARGET_WALK?.split(",").map(Number) as
 const MORE = JSON.parse(process.env.MORE ?? "[]") as Seat[];
 /** Its round upgrades, for an ultimate's wider version: "id,id". */
 const RITES = process.env.RITES?.split(",");
+
+/** Runs in the page: this moment as the server sends it (zones by ability id). */
+async function wireSnapshot() {
+  const m = await import("/rooms.ts" as string);
+  return m.packSnapshot((window as any).__arena.snapshot());
+}
 
 const ultimate = KIND === "ultimate";
 /** How far the target stands; TWO=1 has it cast its own ultimate back. */
@@ -107,7 +114,7 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
         : startPhase(page, KIND === "entrance" ? "countdown" : "intermission"));
     await step(page);
     if (f % EVERY) continue;
-    snaps.push(await page.evaluate(() => (window as any).__arena.snapshot()));
+    snaps.push(await page.evaluate(wireSnapshot));
     places.push(await onPage(page, "me"));
     await page.screenshot({
       path: join(frames, `${String(f).padStart(4, "0")}.png`),
