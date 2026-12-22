@@ -3,6 +3,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  facingsOf,
+  uniquePoses,
+} from "../../apps/client/src/story/comic/comic-actors";
+import {
   heldMove,
   poseKey,
 } from "../../apps/client/src/story/comic/comic-actors";
@@ -235,5 +239,31 @@ describe("a picture that comes, slides and goes", () => {
       props: [{ picture: "shallows-lantern", spot: SPOT, until: 3000 }],
     };
     expect(motionEnds(panel)).toBe(3600);
+  });
+});
+
+describe("the poses a comic paints", () => {
+  const facingUs = {
+    who: "pyranda",
+    skin: null,
+    pose: "idle",
+    at: 0.3,
+    facing: "left",
+    shell: false,
+  } as const;
+
+  // Chapter 6, 22 Dec: she began with her back to us in one panel and ended
+  // as in the next; her back's art never loaded, and she was black boxes.
+  it("keeps every way a pose looked before, whichever panel shows it last", () => {
+    const turned = { ...facingUs, turnsFrom: ["up"] } as const;
+    const other = { ...facingUs, turnsFrom: ["down"] } as const;
+    for (const orders of [
+      [turned, facingUs, other],
+      [other, facingUs, turned],
+    ]) {
+      const poses = uniquePoses(orders);
+      expect(poses).toHaveLength(1);
+      expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
+    }
   });
 });
