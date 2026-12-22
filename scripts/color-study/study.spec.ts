@@ -4,12 +4,14 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { animationsDone, measureContrast } from "../../tests/visual/contrast";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import { skipTour } from "../../tests/visual/helpers";
+import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
 import { middayZone, player } from "../app-store/scenes";
 import { SCREENS } from "./screens";
 
 const SIZES = {
   phone: { width: 844, height: 390, touch: true },
   small: { width: 667, height: 375, touch: true },
+  island: { width: 852, height: 393, touch: true },
   desktop: { width: 1440, height: 900, touch: false },
 };
 type Size = keyof typeof SIZES;
@@ -48,6 +50,7 @@ for (const look of list("LOOKS", ["today"]))
               { look, lang },
             );
             await screen.open(page);
+            if (size === "island") await setInsets(page, ISLAND);
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(1000);
             await animationsDone(page);

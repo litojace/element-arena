@@ -111,14 +111,16 @@
     }
   }
 
-  /* Missions' masthead at a phone's height: its kicker was cut at the top. */
+  /* Missions' masthead at a phone's height, as main's own fix
+     (claude/poster-cut-words): both lines fit, and in Vietnamese the dots
+     under the title clear the masthead's line. */
   @media (max-height: 500px) {
-    .missions-sheet .ui-panel-head {
-      .ui-kicker {
-        line-height: 1.1;
-      }
-      .ui-title {
-        line-height: 1.15;
+    .missions-sheet .ui-panel-head .ui-heading > .ui-title {
+      position: relative;
+      top: -0.16em;
+      line-height: 1.15;
+      &:lang(vi) {
+        top: -0.19em;
       }
     }
   }

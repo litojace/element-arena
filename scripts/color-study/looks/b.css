@@ -120,6 +120,28 @@
       background: var(--ink);
       color: var(--pm);
     }
+    /* The four share one row of words, as tall as the longest's. Bigger names
+       and tighter tags fill it better; the sentence stands on the card's foot,
+       so a shorter card has air in its middle, not an empty lower half. */
+    .pm-card-text {
+      grid-template-rows: auto auto 1fr;
+    }
+    .pm-line {
+      align-self: end;
+    }
+    .pm-name {
+      font-size: clamp(20px, 5.6vh, 40px);
+    }
+    .pm-tags {
+      gap: 3px;
+    }
+    .pm-tags i {
+      padding-right: 3px;
+      letter-spacing: 0;
+    }
+    .pm-tags i:first-child {
+      padding-inline: 4px;
+    }
   }
   .pm-tile:not(.pm-bots) {
     background: var(--tile, var(--paper));
@@ -165,35 +187,49 @@
     > .fit-deal-art {
     background:
       radial-gradient(
-        ellipse 70% 80% at 50% 55%,
-        color-mix(in srgb, var(--r) 60%, #fff) 0,
-        transparent 85%
+        ellipse 52% 66% at 50% 58%,
+        color-mix(in srgb, var(--r) 12%, #fff) 0 30%,
+        color-mix(in srgb, var(--r) 55%, #fff) 62%,
+        transparent 100%
       ),
       repeating-conic-gradient(
         from 0deg at 50% 60%,
-        color-mix(in srgb, var(--r) 88%, var(--ink)) 0 12deg,
-        color-mix(in srgb, var(--r) 66%, var(--ink)) 12deg 24deg
+        var(--r) 0 12deg,
+        var(--r-ray) 12deg 24deg
       );
+  }
+  /* The darker ray is a deeper hue, not the color mixed with ink: gold with
+     ink in it is mustard. */
+  .fit-room [data-rarity="rare"] {
+    --r-ray: #2f7fe0;
+  }
+  .fit-room [data-rarity="epic"] {
+    --r-ray: #8d45e0;
+  }
+  .fit-room [data-rarity="legendary"] {
+    --r-ray: #f7941d;
   }
   .fit-room .ui-tile {
     background: var(--ink);
   }
 
-  /* Fighters: a card is a poster in its element. */
+  /* Fighters: a card is a poster in its element, near-white right behind the
+     body: many a fighter wears its element's own color. */
   .roster-card {
     border: 3px solid var(--ink);
     background:
+      radial-gradient(
+        ellipse 52% 50% at 50% 48%,
+        color-mix(in srgb, var(--el) 10%, #fff) 0 34%,
+        color-mix(in srgb, var(--el) 45%, #fff) 62%,
+        transparent 100%
+      ),
       radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.3px, transparent 1.8px) 0
         0 / 8px 8px,
-      radial-gradient(
-        ellipse 62% 58% at 50% 48%,
-        color-mix(in srgb, var(--el) 26%, #fff) 0,
-        transparent 96%
-      ),
       repeating-conic-gradient(
         from 0deg at 50% 48%,
-        color-mix(in srgb, var(--el) 88%, var(--ink)) 0 12deg,
-        color-mix(in srgb, var(--el) 66%, var(--ink)) 12deg 24deg
+        color-mix(in srgb, var(--el) 80%, var(--ink)) 0 12deg,
+        color-mix(in srgb, var(--el) 54%, var(--ink)) 12deg 24deg
       );
     box-shadow: 4px 4px 0 var(--ink);
   }
@@ -231,8 +267,13 @@
     background: var(--ink-1);
     box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
   }
+  /* A leaf green, clear of the page's teal. */
   .missions-row.is-done {
-    background: #0f4226;
+    background: #24480d;
+  }
+  .missions-row,
+  .missions-gift {
+    outline: 2px solid var(--ink);
   }
   .missions-gift {
     border-left-width: 12px;

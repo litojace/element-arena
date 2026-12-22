@@ -232,6 +232,12 @@ export const SCREENS: Screen[] = [
   },
   { name: "roster", open: hub("fighters") },
   {
+    name: "roster-end",
+    open: hub("fighters", async (page) => {
+      await page.locator("[data-roster-card]").last().scrollIntoViewIfNeeded();
+    }),
+  },
+  {
     name: "fighter-page",
     open: hub("fighters", async (page) => {
       await page.click('[data-roster-card="pyranda"]');
