@@ -142,9 +142,11 @@ function swing(
   g.lineStyle(1.8 * fine * s.u, 0xfff4fa, a).strokePoints(bright);
 }
 
+/** Where its near end is by `t`: 1 is far away, 0 right over us. */
+const unwound = (t: number) => 1 - smoothstep(0.12, 0.62, t);
 /** The ribbon as far as it has unwound, its far swings first. */
 function ribbon(g: G, s: Stage, t: number, plain: boolean) {
-  const near = 1 - smoothstep(0.12, 0.62, t),
+  const near = unwound(t),
     leave = span(t, 2.35, LENGTH),
     lift = 26 * leave * leave;
   for (let i = SWINGS - 1; i >= 0; i--)
@@ -188,7 +190,18 @@ function ice(g: G, s: Stage, t: number, flat: number, a: number) {
   g.fillStyle(ICE.deep, 0.7 * a).fillPoints(sheet(98, 4), true);
 }
 
-/** The ribbon mirrored in the ice: soft upright streaks that sway with it. */
+/** The mirror's colours: which, how far down the streaks, how strong. */
+const MIRROR = [
+  [RIBBON.top, 1, 0.16],
+  [RIBBON.high, 0.8, 0.24],
+  [RIBBON.mid, 0.58, 0.34],
+  [RIBBON.low, 0.32, 0.4],
+] as const;
+/**
+ * The ribbon mirrored in the ice: its near swing upside down, the hem along
+ * the far shore and streaks reaching toward us, as long as the ribbon is
+ * tall there. It comes, ripples and goes with the ribbon.
+ */
 function mirrored(
   g: G,
   s: Stage,
@@ -197,21 +210,34 @@ function mirrored(
   a: number,
   plain: boolean,
 ) {
-  const lit = a * smoothstep(0.3, 0.7, t),
-    f = flat * 0.66;
-  if (lit <= 0) return;
-  for (let i = 0; i < (plain ? 9 : 19); i++) {
-    const k = (i + 0.5) / (plain ? 9 : 19),
-      x = mix(-116, 116, k) + 3 * Math.sin(t * 2.4 + i),
-      room = 128 * f * Math.sqrt(Math.max(0, 1 - (x / 130) ** 2)),
-      top = -room * mix(0.5, 0.9, hash(i)),
-      long = room * mix(0.9, 1.5, 0.5 + 0.5 * Math.sin(k * 20 - t * 8)),
-      w = mix(5, 9, hash(i + 6)),
-      p = s.at({ x, y: top + long / 2 });
-    g.fillStyle(i % 4 === 1 ? RIBBON.hem : RIBBON.low, 0.3 * lit);
-    g.fillEllipse(p.x, p.y, w * s.u, long * s.u);
-    g.fillEllipse(p.x, p.y, w * 0.5 * s.u, long * 0.8 * s.u);
-  }
+  const n = plain ? 20 : 44,
+    end = unwound(t),
+    lit = a * (1 - span(t, 2.35, LENGTH)),
+    from = Math.max(end, 0.012);
+  if (lit <= 0 || from > 0.9 / SWINGS) return;
+  const cols = Array.from({ length: n + 1 }, (_, i) => {
+    const u = mix(from, 0.95 / SWINGS, i / n),
+      x = along(u, t).x * 0.8,
+      shore = 112 * flat * 0.66 * Math.sqrt(Math.max(0, 1 - (x / 130) ** 2)),
+      // Every other one shorter: broken by the ice's ripples.
+      streak = i % 2 ? 1 : mix(0.62, 0.86, hash(i)),
+      ends = Math.sin((i / n) * Math.PI) ** 0.4;
+    return {
+      x,
+      y: 4 - shore,
+      long: Math.min(1.9 * shore, tallAt(u, t, end) * 1.05) * streak * ends,
+    };
+  });
+  const hem = cols.map((c) => s.at({ x: c.x, y: c.y }));
+  for (const [colour, down, k] of MIRROR)
+    g.fillStyle(colour, k * lit).fillPoints(
+      [
+        ...hem,
+        ...cols.map((c) => s.at({ x: c.x, y: c.y + c.long * down })).reverse(),
+      ],
+      true,
+    );
+  g.lineStyle(2.4 * s.u, RIBBON.hem, 0.7 * lit).strokePoints(hem);
 }
 
 /** Cracks across the ice, and the winner's shadow on it. */
