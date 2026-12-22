@@ -145,7 +145,7 @@ export const HEIGHTS_CUES = {
   muffled: {
     recording: "story-muffled",
     recipe: recipe(
-      -1,
+      2,
       rush(1.6, 340, 300, 0.2, { flutter: { rate: 4, depth: 0.6 } }),
     ),
   },
