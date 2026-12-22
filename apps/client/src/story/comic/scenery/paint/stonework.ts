@@ -1,7 +1,7 @@
 /**
  * Cut stone at comic size, for any place that has it (docs/story-comics.md,
  * "A new place"): fitted masonry per texel, and round fluted columns, whole
- * or broken. The trail's columns (world/trail/paint/props/) are drawn for a
+ * or broken. The trail's columns (world/trail/paint/vale/) are drawn for a
  * quarter of this size and read flat this near.
  *
  * Lit from the west, as the rest of the Vale is (brush.ts).

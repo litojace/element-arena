@@ -11,7 +11,8 @@ import {
   type ScenePicture,
 } from "../../../comic/scenery/paint/scene-picture";
 import { SHOWN_H, trailFrame } from "./trail-frame";
-import { FAR_W, paintFar, paintGround } from "./trail-land";
+import { FAR_W } from "./land";
+import { landOf } from "./lands";
 
 /** Every trail picture by name: each chapter's far layer and ground. */
 export function trailPictures(): Record<string, ScenePicture> {
@@ -23,13 +24,13 @@ export function trailPictures(): Record<string, ScenePicture> {
       h: SHOWN_H,
       opaque: true,
       scale: DEN_SCALE,
-      paint: paintFar,
+      paint: (c) => landOf(chapter.id).far(c),
     };
     out[`trail-${chapter.id}-ground`] = {
       w: frame.w,
       h: SHOWN_H,
       scale: DEN_SCALE,
-      paint: (c) => paintGround(c, frame),
+      paint: (c) => landOf(chapter.id).ground(c, frame),
     };
   }
   return out;

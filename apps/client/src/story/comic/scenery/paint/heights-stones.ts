@@ -37,6 +37,8 @@ export interface Stone {
   crystals?: readonly Crystal[];
   /** A stretch of the front edge (0..1, and how far to each side) no root goes over: one right under a thing standing there reads as its tail. */
   bare?: { at: number; wide: number };
+  /** How square its top is: 1 (none said) an ellipse, less a fuller one, broad at its ends. */
+  full?: number;
 }
 /** A cluster of amethysts in a stone's rock. */
 export interface Crystal {
@@ -55,14 +57,19 @@ export const on = (s: Stone, u: number, v: number): [number, number] => [
 ];
 
 const EDGE = 44;
+/** An ellipse's `v`, pushed out toward its box (`full`, see Stone). */
+const bent = (v: number, full = 1) => Math.sign(v) * Math.abs(v) ** full;
 /** The top's outline: an ellipse worn uneven. */
-function topRim(s: Stone): [number, number][] {
+export function topRim(s: Stone): [number, number][] {
   return Array.from({ length: EDGE }, (_, i) => {
     const a = (i / EDGE) * Math.PI * 2;
     const k =
       0.95 +
       (fbm(Math.cos(a) * 2 + 5, Math.sin(a) * 2, s.seed, 3) - 0.5) * 0.22;
-    return [s.x + Math.cos(a) * s.rx * k, s.y + Math.sin(a) * s.ry * k];
+    return [
+      s.x + bent(Math.cos(a), s.full) * s.rx * k,
+      s.y + bent(Math.sin(a), s.full) * s.ry * k,
+    ];
   });
 }
 /** The front half of the rim, from the left end to the right. */
