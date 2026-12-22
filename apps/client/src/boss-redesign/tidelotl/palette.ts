@@ -66,7 +66,7 @@ export const ABYSS: Materials = {
   starry: 1,
   coral: ["#1d1a66", "#3336a4", "#4275d8", "#52c6e8", "#97f6ee", "#ecfffb"],
   hot: ["#2a1c9c", "#4a4cf0", "#48a4ff", "#6cf2f2", "#bafff6", "#ffffff"],
-  blush: "#7d6cff",
+  blush: "#4fd3e6",
   fin: "#6fd6ec",
   iris: ["#04142a", "#0c3a68", "#1f86b0", "#62e0e0", "#dcfff6"],
   line: "#03182a",

@@ -5,8 +5,7 @@ import { alpha, tone } from "../kit/color";
 import type { Box } from "./body";
 import type { Materials } from "./palette";
 
-export const HEART_BOX: Box = [-22, -22, 22, 22];
-export const SHIELD_BOX: Box = [-27, -27, 27, 27];
+export const HEART_BOX: Box = [-27, -27, 27, 27];
 const S = 12.5;
 const at = (x: number, y: number) => ({ x: x * S, y: y * S });
 

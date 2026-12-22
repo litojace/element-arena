@@ -38,6 +38,8 @@ export interface PieceSpec {
   hangs?: { behind: string; at: { x: number; y: number } };
   /** Never melted, though a fade reaches it: a paw held close to its joint. */
   keep?: Spot;
+  /** Never cut in cells: added light would show a line where they meet. */
+  whole?: boolean;
 }
 /** A piece on the page: its cell in pixels and its joint in units. */
 export interface Frame {
@@ -215,9 +217,9 @@ function wipeRoot({ spec, art }: Painted, painted: Map<string, Painted>) {
 }
 
 /** The piece's cells, where its joint is in each. */
-function cut({ spec: { name, box, q }, art }: Painted) {
+function cut({ spec: { name, box, q, whole }, art }: Painted) {
   const map = alphaOf(art, name),
-    cells = cellsOf(map, WORTH * q * q);
+    cells = cellsOf(map, whole ? Infinity : WORTH * q * q);
   if (!cells.length) throw Error(`boss piece "${name}" painted nothing`);
   if (
     cells.some(

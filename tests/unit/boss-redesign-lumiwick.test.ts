@@ -93,6 +93,17 @@ describe("Lumiwick's redesign", () => {
       expect(pieces(frame({ phase: 3, ...still }))).not.toContain("ember");
   });
 
+  it("wears its gold in every chapter and view, and only when it is gilded", () => {
+    for (const phase of [1, 2, 3])
+      for (let facing = 0; facing < 8; facing++) {
+        const gilded = pieces(frame({ phase, gilded: true }, facing));
+        expect(gilded).toContain("tassel_gilt");
+        expect(gilded.some((p) => /^gilt_\d$/.test(p))).toBe(true);
+        const plain = pieces(frame({ phase }, facing));
+        expect(plain.filter((p) => p.includes("gilt"))).toEqual([]);
+      }
+  });
+
   it("leaves an attack's own pose alone once it winds up", () => {
     const cue = { phase: 3, windKind: "ember-rain", windup: 1 },
       today = lumiwickPose({ ...STILL, ...cue }),

@@ -2,6 +2,7 @@
 // and glows are today's own (boss-snoozaku-art.ts).
 import { pieceSpecs } from "../../boss-snoozaku-art";
 import type { PieceSpec } from "../kit/atlas";
+import { shadePiece } from "../kit/shade";
 import { VIEWS } from "../kit/view";
 import { BODY_BOX, HEAD_BOX, paintBody, paintHead } from "./body";
 import { BRISTLE_BOX, paintBristle } from "./bristle";
@@ -169,7 +170,7 @@ export function snoozakuPieces(): PieceSpec[] {
     q: QUALITY.cloud,
     paint: (c) => paintSpark(c, m),
   });
-  return [...pieces, ...todays()];
+  return [...pieces, shadePiece("#08102a"), ...todays()];
 }
 const todays = (): PieceSpec[] =>
   pieceSpecs()

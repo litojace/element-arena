@@ -8,7 +8,6 @@ import type { Materials } from "./palette";
 import { onHead } from "./place";
 import {
   BODY,
-  CHEEKS,
   HEAD,
   HEAD_VIEWS,
   belly,
@@ -23,7 +22,7 @@ export function paintHead(ctx: Ctx, view: number, m: Materials) {
     ctx,
     HEAD,
     HEAD_VIEWS[view],
-    skinOf(m, { pale: chin, speckled: speckledHead, blush: CHEEKS }),
+    skinOf(m, { pale: chin, speckled: speckledHead }),
   );
   if (view > 2) return;
   for (const side of [1, -1]) {

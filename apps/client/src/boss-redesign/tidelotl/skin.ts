@@ -15,20 +15,17 @@ export interface Coat {
   pale(p: Vec): number;
   /** How thick the speckles lie at a point, 0..1. */
   speckled(p: Vec): number;
-  /** Rosy places, if it has cheeks. */
-  blush?: { at: Vec; r: number }[];
 }
 
 export function skinOf(m: Materials, coat: Coat): Material {
   const skin = tones(m.skin),
     cream = tones(m.cream);
-  const [ripple, sky, gleam, speck, star, blush] = [
+  const [ripple, sky, gleam, speck, star] = [
     m.ripple,
     m.sky,
     m.gleam,
     m.speck,
     m.star,
-    m.blush,
   ].map(rgb);
 
   /** A few soft blots, large and small, with pale specks strewn between. */
@@ -84,11 +81,6 @@ export function skinOf(m: Materials, coat: Coat): Material {
       );
     let color = blend(skin(level * 0.94), cream(0.2 + level * 0.9), pale);
     color = speckles(color, at, pale);
-    for (const { at: c, r } of coat.blush ?? []) {
-      const d = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) / r;
-      if (d < 1)
-        color = blend(color, blush, smooth(1, 0.3, d + grain * 0.3) * 0.9);
-    }
     // Light off the water, on whatever faces down to it.
     const low = smooth(0.35, -0.55, n.y);
     color = lit(color, ripple, net(p) * low * (0.24 + 0.34 * pale));

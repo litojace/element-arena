@@ -60,7 +60,5 @@ const crown = (p: Vec) =>
   smooth(-34, 20, p.y) * (1 - 0.8 * smooth(26, 56, p.z) * smooth(48, 24, p.y));
 export const speckledHead = (p: Vec) => crown(p);
 export const speckledBody = (p: Vec) => smooth(-22, 6, p.y);
-export const CHEEKS = [1, -1].map((side) => ({
-  at: vec(66 * side, -5, 44),
-  r: 29,
-}));
+/** Its left cheek: which way it looks out from the middle of the head. */
+export const CHEEK = { at: vec(66, -8, 44), r: 21 };

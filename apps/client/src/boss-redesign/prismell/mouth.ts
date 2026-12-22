@@ -34,6 +34,16 @@ const MOUTHS = {
 } satisfies Record<string, MouthShape>;
 export type MouthName = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];
+/**
+ * How far round the head its middle is, half its width, and how much lower
+ * than from the front it sits. In profile it is
+ * drawn on the near cheek: from there the front of it would be a dot.
+ */
+const SPAN = [
+  { from: 0, half: MOUTH.half, low: 0 },
+  { from: 0, half: MOUTH.half, low: 0 },
+  { from: -12.5, half: 11, low: 2.5 },
+];
 export const mouthAt = (view: number) => onHead(view, 0, MOUTH.y(0));
 
 export const paintMouth = (
@@ -44,7 +54,10 @@ export const paintMouth = (
 ) =>
   drawMouth(
     ctx,
-    (u, up) => onHead(view, u * MOUTH.half, MOUTH.y(u) + up),
+    (u, up) => {
+      const { from, half, low } = SPAN[view];
+      return onHead(view, from + u * half, MOUTH.y(u) - low + up);
+    },
     MOUTHS[name],
     { ...m, gleam: m.fair[3], fine: 0.5 },
   );

@@ -4,4 +4,4 @@ import { PARTS } from "./parts";
 import type { TwinBuild } from "./skeleton";
 import { TEMPER } from "./temper";
 
-export const BUILD: TwinBuild = { ...PARTS, temper: TEMPER };
+export const BUILD: TwinBuild = { ...PARTS, temper: TEMPER, shade: true };

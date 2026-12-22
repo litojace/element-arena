@@ -82,6 +82,8 @@ export interface LumiBuild {
   parts: LumiParts;
   /** How it shows its anger. */
   temper?: LumiTemper;
+  /** Its page has its shade on the floor: today's oval is left out. */
+  shade?: boolean;
 }
 
 const at = VIEW_YAW.map((yaw) => {

@@ -88,7 +88,7 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       2: "Brows down, a pout. Its paper scorches along the rims and the flame climbs.",
       3: "It burns through: glowing cracks, a crown of fire, embers rising off it.",
       "3gilded":
-        "The same temper. Gold barely shows on orange paper, as today.",
+        "The same temper in gold: ribs, chain, band and tassel, over deeper paper lit from inside.",
       "3ascendant": "The same temper in the Ascendant's fight, with its ring.",
     },
   },

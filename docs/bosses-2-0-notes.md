@@ -179,7 +179,15 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 - Prismell's feelers move as a mirrored pair: swaying the same way they looked
   turned to the side on a face seen straight on.
 - Prismell's shell shows one gold spiral that leads to the heart, turned to
-  face us in every view that shows its side (`faced` in `prismell/coil.ts`).
+  face us in every view (`faced` in `prismell/coil.ts`): drawn as it would
+  really turn, its seams hung like curtains from the front and the back.
+- Every boss lies or floats on a soft shade, darkest in the middle, never a
+  flat oval (`kit/ground.ts` for one on the floor, `kit/shade.ts` for one that
+  stands or floats, at the size the raid's art gives today's oval).
+- Tidelotl's cheeks are clean ovals of its own palette, painted over its
+  freckles (`tidelotl/cheeks.ts`): a soft patch looked like a bruise.
+- A gilded Lumiwick wears gold (`lumiwick/gilt.ts`): ribs, a chain, a band and
+  a tassel, over deeper paper. A gold tint alone didn't show on orange.
 - Inkpurr's true body is told by its shadow in lantern light, at every
   graphics level.
 - A tentacle's two halves end in the same ball at the joint, so the root never
@@ -191,7 +199,9 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 A phone pays for pixels and for images: about 1,000 screen pixels cost what
 one image does. `race.ts` draws today's boss and the new one turn about in the
 same scene; `cost.ts` counts images, pixels and memory. A clear sheet over a
-whole body costs as much as the body: keep a glow to where it burns.
+whole body costs as much as the body: keep a glow to where it burns. Two pictures
+that always show together are one (Prismell's shut heart and its shield), and
+a glow over a piece that shines in its own picture is left out.
 
 ## Looking at a design
 

@@ -24,11 +24,21 @@ export function paintLantern(ctx: Ctx, view: number, mood: Mood, m: Materials) {
     const at = V.at(vec(0, L_BOT, 0));
     ember(ctx, at.x, at.y + 1, m);
   }
-  const top = V.at(vec(0, L_TOP, 0));
-  topKnot(ctx, top.x, top.y + 1.5, dim ? m.dimGold : m.gold, m);
+  goldwork(ctx, view, dim ? m.dimGold : m.gold, m);
+}
+/** Its crown, and the beads its ribbons are knotted to. */
+export function goldwork(
+  ctx: Ctx,
+  view: number,
+  gold: Materials["gold"] | Materials["dimGold"],
+  m: Materials,
+) {
+  const V = LANTERN_VIEWS[view],
+    top = V.at(vec(0, L_TOP, 0));
+  topKnot(ctx, top.x, top.y + 1.5, gold, m);
   for (const side of SIDES) {
     const knot = V.at(knotAt(side));
-    if (knot.z > -6) bead(ctx, knot.x, knot.y, 5.4, dim ? m.dimGold : m.gold);
+    if (knot.z > -6) bead(ctx, knot.x, knot.y, 5.4, gold);
   }
 }
 function blush(ctx: Ctx, view: number, m: Materials) {

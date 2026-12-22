@@ -121,7 +121,7 @@ export function crystalOf(m: Materials, view: View, mood: Mood): Material {
   };
 }
 /** How far from the heart its seams burn, and where that starts to fade. */
-const BURNS = { whole: 26, gone: 54 };
+const BURNS = { whole: 22, gone: 42 };
 /**
  * Only the light in its seams, on black: they blaze as it loses its temper,
  * out from the heart. Kept to the middle of the shell, since a clear sheet

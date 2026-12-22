@@ -117,6 +117,7 @@ export const BUILD: SnoozakuBuild = {
   eyes: VIEWS.map((_, view) => eyesAt(view)),
   clouds: (i, phase, turned) => TEMPER.clouds(i, phase, turned),
   temper: TEMPER,
+  shade: true,
 };
 function tail(view: number, wag: number): SnoozakuPart {
   const { x, y } = tails[view];

@@ -41,4 +41,6 @@ export interface TwinBuild {
   over(stage: TwinStage): void;
   /** How it shows its anger. */
   temper?: TwinTemper;
+  /** Their page has their shade on the floor: today's oval is left out. */
+  shade?: boolean;
 }

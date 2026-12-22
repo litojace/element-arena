@@ -674,6 +674,8 @@ export interface LumiPose extends Keys {
   /** A redesign's temper: how far its new chapter shows, and whether its extras move. */
   turned?: number;
   stir?: boolean;
+  /** A redesign's gilded one wears gold of its own. */
+  gilt?: boolean;
 }
 /** Which table and time a moment of battle reads (most important first). */
 export function lumiwickAction(c: LumiCue): { id: string; t: number } {

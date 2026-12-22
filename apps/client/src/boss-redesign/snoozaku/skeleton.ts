@@ -58,6 +58,8 @@ export interface SnoozakuBuild {
   clouds(i: number, phase: Phase, turned: number): SnoozakuCloud[];
   /** How it shows its anger; today's lights stars on its coat. */
   temper?: SnoozakuTemper;
+  /** Its page has its shade on the floor: today's oval is left out. */
+  shade?: boolean;
 }
 
 const NONE = scaled(1);

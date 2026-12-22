@@ -65,7 +65,7 @@ export const paintShade = (ctx: Ctx, view: number, m: Materials) =>
         size,
       })),
       dark: 0.2,
-      soft: 12,
+      soft: 8,
     },
     { masses: [SOLE, ...RUFFLE], dark: 0.42, soft: 9 },
   ]);

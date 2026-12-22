@@ -33,12 +33,10 @@ export interface Wound {
 const LN = Math.log(GROWS);
 
 /**
- * The spiral runs to the heart in every view that shows its side: from the
- * ¾ the shell is drawn turned to us, as the heart is, so it always reads.
- * From the front and the back its edge is what one sees.
+ * The spiral runs to the heart in every view: the shell is drawn turned to
+ * us, as the heart in it is, so it keeps one pattern all the way round.
  */
 export function faced(p: Vec, view: View): Vec {
-  if (view.index < 1 || view.index > 3) return p;
   const [s, c] = [Math.sin(view.yaw), Math.cos(view.yaw)];
   return vec(p.x * s - p.z * c, p.y, p.x * c + p.z * s);
 }

@@ -52,6 +52,10 @@ export interface PrismellBuild {
   shell(view: number, phase: Phase, P: PrismellPose): string;
   /** Its shade on the floor; today the raid's art draws one ellipse. */
   ground?(view: number): string;
+  /** Its shut heart has the shield over it in one picture. */
+  heartShielded?: boolean;
+  /** Its beads and its shut heart shine in their own pictures: no glow is laid on them at rest. */
+  ownShine?: boolean;
   /** The head with its light gone. */
   headDim(view: number): string;
   /** What else is on the shell; today, nothing. */

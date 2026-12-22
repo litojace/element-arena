@@ -37,6 +37,7 @@ const ATLAS =
 export interface Moment {
   phase: 1 | 2 | 3;
   variant?: "ascendant";
+  gilded?: boolean;
   /** An attack it is halfway into winding up. */
   windUp?: RaidWarning["kind"];
   /** Inkpurr's copies, out all round him. */
@@ -60,11 +61,12 @@ const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
 export function dress(
   scene: Phaser.Scene,
   state: ReturnType<typeof atRest>,
-  { variant, windUp, copies, low }: Moment,
+  { variant, gilded, windUp, copies, low }: Moment,
   clock: number,
 ) {
   state.time = clock;
   if (variant) state.raid!.variant = variant;
+  if (gilded) state.raid!.gilded = true;
   if (low) fxFor(scene).density = 0.35;
   if (copies)
     state.raid!.decoys = Array.from({ length: copies }, (_, i) => ({

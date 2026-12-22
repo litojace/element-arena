@@ -17,6 +17,7 @@ import {
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { through } from "./boss-redesign/kit/tint";
 import { fxFor } from "./fx-engine";
@@ -47,6 +48,8 @@ export interface VectorTwinLook extends Omit<TwinCue, "clock"> {
   angle: number;
   clock: number;
   gilded: boolean;
+  /** Its shade on the floor, for a design that has its own. */
+  shade?: FloorShade;
 }
 
 type Sorted = Phaser.GameObjects.Image & { vz: number };
@@ -77,6 +80,8 @@ export const prewarmAtlas = (scene: Phaser.Scene, phase: Phase) => {
 };
 /** The design they are drawn in, if not today's (boss-redesign/). */
 const design = () => bossRedesignOf("storm-twins");
+/** Does their own page have the shade on the floor? */
+export const twinsCastShade = () => !!design()?.build.shade;
 const designPage = (): DesignPage | undefined => {
   const drawn = design();
   return (
@@ -215,7 +220,11 @@ export function paintVectorTwin(
         ? through(tint, temper.tint(piece, twin, phase, P.turned ?? 1))
         : tint;
   const seen = new Set<string>();
-  for (const p of withCells(placed.placements, sheet.splits)) {
+  const images =
+    build?.shade && o.shade
+      ? overShade(placed.placements, o.shade)
+      : placed.placements;
+  for (const p of withCells(images, sheet.splits)) {
     const piece = sheet.find(p.piece);
     let img = rig.images.get(p.key);
     if (!img) {

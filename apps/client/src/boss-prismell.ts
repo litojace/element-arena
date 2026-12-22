@@ -512,7 +512,7 @@ export function prismellPlacements(
         sy: P.open > 0.5 ? 1.35 : 1,
       },
     );
-    if (P.open < 0.5)
+    if (P.open < 0.5 && !build.heartShielded)
       put("shield", "shield", shellM, coreL.x, coreL.y, shellZ + 0.2, {
         alpha: 0.9 * (1 - P.dim),
       });
@@ -539,7 +539,7 @@ export function prismellPlacements(
     });
   const pulse = 0.5 + 0.5 * Math.sin(P.t * 3.1);
   // the heart's light (gentle when shielded, bright when open)
-  if (P.dim < 0.95)
+  if (P.dim < 0.95 && (!build.ownShine || P.open || P.charge > 0.02))
     glow(
       "coreGlow",
       core,
@@ -617,7 +617,7 @@ export function prismellPlacements(
       -(build.feeler * a.len * antLen),
     );
     beads.push(tip);
-    if (phase >= 2 && headAlpha > 0.5)
+    if (phase >= 2 && headAlpha > 0.5 && !build.ownShine)
       glow(`bead${i}`, tip, 5 + 1.5 * phase, 0.22 + 0.06 * phase, 0xffd8f4);
   }
   // dizzy stars round the head

@@ -22,6 +22,8 @@ export const LANTERN_VIEWS = viewsAt([0, 45, 90, 135, 180]);
 const FACE_VIEWS = viewsAt([0, 36, 66]);
 
 export const PAPER: Lathe = { top: L_TOP, bottom: L_BOT, radius: lanternR };
+/** Its sheets of paper meet this far apart round it, one seam down its face. */
+export const SEAM = Math.PI / 4;
 /** Its band: from the gold cord at its top down to the gilt rim. */
 export const BAND = { top: -47, cord: -49.4, rim: -63.4 };
 /** Studs round the band, and how high they sit. */

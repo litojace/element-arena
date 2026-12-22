@@ -3,6 +3,7 @@ import { clamp, lerp, smooth } from "../kit/color";
 import { risen } from "../kit/riser";
 import { GROUND_H } from "../../boss-lumiwick";
 import { FLAMES } from "./flame";
+import { GILT_GLOW } from "./gilt";
 import { jointAt } from "./ribbon";
 import { TASSEL_LONG } from "./shape";
 import { TODAY, type LumiParts, type LumiStage } from "./skeleton";
@@ -113,6 +114,8 @@ export const PARTS: LumiParts = {
       );
   },
   halo({ P, phase, live, upright, sy, hemY, place }) {
+    // A gilded one glows from inside instead (paper, below).
+    if (P.gilt) return;
     const size = 0.86 + 0.04 * phase + P.flare * 0.2;
     place(
       "halo",
@@ -140,8 +143,10 @@ export const PARTS: LumiParts = {
     }
     if (P.dim > 0.01)
       place("dim", `body_${view}_dim`, body, 0, 0, 0, P.dim * live);
-    const heat = (P.heat * 0.5 + P.flare * 0.28) * (1 - P.dim) * live;
+    const glow = P.gilt ? GILT_GLOW : 0,
+      heat = (glow + P.heat * 0.5 + P.flare * 0.28) * (1 - P.dim) * live;
     if (heat > 0.02) place("heat", "heat", body, 0, 0, 0, heat, 1, 1, true);
+    if (P.gilt) place("gilt", `gilt_${view}`, body, 0, 0, 0, live);
     if (phase < 3 || !P.stir || P.dim > 0.5) return;
     for (const ember of EMBERS) {
       const at = risen(ember, P.clock);
@@ -186,7 +191,7 @@ export const PARTS: LumiParts = {
       swing = (P.wickRot * 1.6 - P.brot * 0.8 - P.lean * 0.6) * room;
     place(
       "tassel",
-      "tassel",
+      P.gilt ? "tassel_gilt" : "tassel",
       upright,
       at.x,
       at.y + 3,

@@ -3,6 +3,7 @@
 import { lumiwickPieces as todaysPieces } from "../../boss-lumiwick-paint";
 import { ARM_POSE_NAMES } from "../../boss-lumiwick-shape";
 import type { PieceSpec } from "../kit/atlas";
+import { shadePiece } from "../kit/shade";
 import { CRUMPLE_BOX, paintCrumple } from "./crumple";
 import {
   EXPR_NAMES,
@@ -13,6 +14,7 @@ import {
   paintMouth,
 } from "./face";
 import { EMBER_BOX, FLAMES, FLAME_BOX, paintEmber, paintFlame } from "./flame";
+import { paintGilt } from "./gilt";
 import { HEART_BOX, paintHeart } from "./heart";
 import { LANTERN_BOX, paintLantern } from "./lantern";
 import { LANTERN as m } from "./palette";
@@ -24,8 +26,9 @@ import { TASSEL_BOX, paintTassel } from "./tassel";
 
 /** Page pixels per unit: the face sharpest, the soft and the lightless less. */
 const QUALITY = {
-  lantern: 1.2,
+  lantern: 1.15,
   dim: 0.8,
+  gilt: 0.95,
   ribbon: 1,
   eyes: 1.65,
   mouth: 1.9,
@@ -48,6 +51,13 @@ export function lumiwickPieces(): PieceSpec[] {
         outline: mood === "dim" ? { ...outline, color: m.dimLine } : outline,
         paint: (c) => paintLantern(c, v, mood, m),
       });
+    add({
+      name: `gilt_${v}`,
+      box: LANTERN_BOX,
+      q: QUALITY.gilt,
+      outline: { ...outline, width: 0.8 },
+      paint: (c) => paintGilt(c, v, m),
+    });
     for (const side of SIDES) {
       // From the front and the back its right one is the left one mirrored.
       if ((v === 0 || v === 4) && side === "R") continue;
@@ -97,13 +107,14 @@ export function lumiwickPieces(): PieceSpec[] {
     q: QUALITY.eyes,
     paint: (c) => paintHeart(c, m),
   });
-  add({
-    name: "tassel",
-    box: TASSEL_BOX,
-    q: QUALITY.small,
-    outline: fine,
-    paint: (c) => paintTassel(c, m),
-  });
+  for (const gilded of [false, true])
+    add({
+      name: gilded ? "tassel_gilt" : "tassel",
+      box: TASSEL_BOX,
+      q: QUALITY.small,
+      outline: fine,
+      paint: (c) => paintTassel(c, m, gilded),
+    });
   add({
     name: "crumple",
     box: CRUMPLE_BOX,
@@ -111,9 +122,9 @@ export function lumiwickPieces(): PieceSpec[] {
     outline: { ...outline, color: m.dimLine },
     paint: (c) => paintCrumple(c, m),
   });
-  return [...pieces, ...todays()];
+  return [...pieces, shadePiece("#10192a"), ...todays()];
 }
 const todays = (): PieceSpec[] =>
   todaysPieces()
     .filter((p) => TODAYS.includes(p.name))
-    .map(({ name, box, q, paint }) => ({ name, box, q, paint }));
+    .map(({ name, box, q, paint }) => ({ name, box, q, paint, whole: true }));

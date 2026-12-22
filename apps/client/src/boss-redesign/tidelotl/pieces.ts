@@ -7,6 +7,7 @@ import { stain, stained } from "../kit/stain";
 import { mix } from "../kit/color";
 import { VIEWS } from "../kit/view";
 import { paintAglow } from "./aglow";
+import { paintCheeks } from "./cheeks";
 import { paintCrown } from "./crown";
 import { paintDrop } from "./drop";
 import { EYE_LOOKS, paintEyes } from "./eyes";
@@ -60,7 +61,10 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       box: HEAD_BOX,
       q: QUALITY.head,
       outline,
-      paint: (c) => paintHead(c, v, m),
+      paint(c) {
+        paintHead(c, v, m);
+        paintCheeks(c, v, m);
+      },
     });
     add({
       name: `body_${v}`,
@@ -78,6 +82,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       paint(c) {
         paintHead(c, v, m);
         stain(c, FURY);
+        paintCheeks(c, v, m);
         paintAglow(c, v, m);
       },
     });

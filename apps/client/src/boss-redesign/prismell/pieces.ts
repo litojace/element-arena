@@ -15,7 +15,7 @@ import {
 import { CREST_BOX, paintCrest } from "./crest";
 import { EYE_LOOKS, paintEyes } from "./eyes";
 import { FEELER_BOX, FEELER_ROOT, paintFeeler } from "./feeler";
-import { HEART_BOX, SHIELD_BOX, paintHeart, paintShield } from "./heart";
+import { HEART_BOX, paintHeart, paintShield } from "./heart";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
 import { OPAL as m } from "./palette";
 import { SHELL_BOX, paintSeams, paintShell } from "./shell";
@@ -133,14 +133,12 @@ export function prismellPieces(): PieceSpec[] {
       name: open ? "heart_open" : "heart_shut",
       box: HEART_BOX,
       q: QUALITY.eyes,
-      paint: (c) => paintHeart(c, open, m),
+      paint(c) {
+        paintHeart(c, open, m);
+        // Shut, it is always behind its shield: one image, not two.
+        if (!open) paintShield(c, m);
+      },
     });
-  add({
-    name: "shield",
-    box: SHIELD_BOX,
-    q: QUALITY.eyes,
-    paint: (c) => paintShield(c, m),
-  });
   return [...pieces, ...todays()];
 }
 const todays = (): PieceSpec[] =>

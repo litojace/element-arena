@@ -16,6 +16,7 @@ import {
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { fxFor } from "./fx-engine";
 import {
@@ -46,6 +47,8 @@ export interface LumiwickLook extends Omit<LumiCue, "clock"> {
   angle: number;
   clock: number;
   gilded: boolean;
+  /** Its shade on the floor, for a design that has its own. */
+  shade?: FloorShade;
 }
 type Img = Phaser.GameObjects.Image;
 interface Rig {
@@ -70,6 +73,8 @@ export const prepaintLumiwick = () => {
 };
 /** The design it is drawn in, if not today's (boss-redesign/). */
 const design = () => bossRedesignOf("emberwing");
+/** Does its own page have the shade on the floor? */
+export const lumiwickCastsShade = () => !!design()?.build.shade;
 const designPage = (): DesignPage | undefined => {
   const drawn = design();
   return (
@@ -154,9 +159,15 @@ export function paintLumiwick(
       : o.gilded
         ? 0xffe8b8
         : 0xffffff;
+  const gilt =
+    o.gilded && !o.dead && o.hurt <= 0.65 ? build?.temper?.gilt : undefined;
   const seen = new Set<string>();
   let n = 0;
-  for (const p of withCells(placed.placements, sheet.splits)) {
+  const images =
+    build?.shade && o.shade
+      ? overShade(placed.placements, o.shade)
+      : placed.placements;
+  for (const p of withCells(images, sheet.splits)) {
     const f = sheet.find(p.piece);
     if (!f) continue;
     let img = rig.images.get(p.key);
@@ -175,7 +186,7 @@ export function paintLumiwick(
       .setScale(p.sx / f.q, p.sy / f.q)
       .setAlpha(p.alpha)
       .setBlendMode(p.add ? 1 : 0)
-      .setTint(p.add ? 0xffffff : tint);
+      .setTint(p.add ? 0xffffff : (gilt?.(p.piece) ?? tint));
     // keep the container's order the placements' order (back to front)
     if (rig.actor.list[n] !== img) {
       if (img.parentContainer === rig.actor) rig.actor.moveTo(img, n);

@@ -33,4 +33,5 @@ export const BUILD: LumiBuild = {
   eyes: [0, 1, 2].map(eyesAt),
   parts: PARTS,
   temper: TEMPER,
+  shade: true,
 };

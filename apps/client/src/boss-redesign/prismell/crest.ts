@@ -9,11 +9,11 @@ import { ROUND } from "./shape";
 
 export const CREST_BOX: Box = [-126, -126, 126, 116];
 /** Every splinter's way out of the shell, over all but its underside. */
-const COUNT = 120;
+const COUNT = 105;
 const WAYS: { d: Vec; long: number; tone: number }[] = (() => {
   const rand = seeded(17);
   return Array.from({ length: COUNT }, (_, i) => {
-    const y = 0.98 - (i / COUNT) * 1.28,
+    const y = 0.98 - (i / COUNT) * 1.12,
       r = Math.sqrt(1 - y * y),
       a = i * 2.39996;
     return {

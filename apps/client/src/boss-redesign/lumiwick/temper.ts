@@ -5,12 +5,15 @@ import type { LumiCue, LumiPose } from "../../boss-lumiwick";
 import { clamp, smooth } from "../kit/color";
 import { grown, roaring } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
+import { giltTint } from "./gilt";
 import type { ExprName, MouthName } from "./face";
 import type { Mood } from "./paper";
 
 export interface LumiTemper {
   /** Brings a calm pose to the chapter's temper. */
-  settle(pose: LumiPose, cue: LumiCue): void;
+  settle(pose: LumiPose, cue: LumiCue & { gilded?: boolean }): void;
+  /** The color a gilded one's piece is seen through. */
+  gilt(piece: string): number;
 }
 /** Its paper in each chapter, and the flame on its crown. */
 export const CHAPTERS: { mood: Mood; flame: number; beside: number }[] = [
@@ -40,7 +43,9 @@ const POSTURE: Record<
 };
 
 export const TEMPER: LumiTemper = {
+  gilt: giltTint,
   settle(P, c) {
+    P.gilt = c.gilded;
     const at = POSTURE[P.phase];
     if (!at || c.dead) return;
     P.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);

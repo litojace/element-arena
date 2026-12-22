@@ -132,6 +132,15 @@ describe("Prismell's tells", () => {
     expect(pieces(frame({}))).not.toContain("clear_1");
   });
 
+  it("shows its heart shut behind the shield, or open without it", () => {
+    const [shut, open] = [frame({}), frame({ exposed: true })].map(pieces);
+    // The shield is in the shut heart's own picture: one image, not two.
+    expect(shut).toContain("heart_shut");
+    expect(shut).not.toContain("shield");
+    expect(open).toContain("heart_open");
+    expect(open).not.toContain("heart_shut");
+  });
+
   it("lays its crest down while it glares, for the rays to show", () => {
     const glaring = frame({ phase: 3, windKind: "glare", windup: 1 });
     expect(alphaOf("crest_1", glaring)).toBeLessThan(0.3);

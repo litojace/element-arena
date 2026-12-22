@@ -7,7 +7,7 @@ import { blend, tones } from "../kit/solid";
 import { vec, type Vec } from "../kit/view";
 import { L_BOT, L_TOP, lanternR } from "../../boss-lumiwick-shape";
 import type { Materials } from "./palette";
-import { BAND, STUDS } from "./shape";
+import { BAND, SEAM, STUDS } from "./shape";
 
 /** Calm; its hem singed; burning through; its flame gone out. */
 export const MOODS = ["calm", "singed", "burning", "dim"] as const;
@@ -15,7 +15,6 @@ export type Mood = (typeof MOODS)[number];
 
 const over = (p: Vec, k: number, by = 0) =>
   vec(p.x / k + by, p.y / k + by, p.z / k);
-const SEAM = Math.PI / 4;
 
 /** How far the char has crept up from the band, and the holes burned through. */
 const BURNS: Partial<

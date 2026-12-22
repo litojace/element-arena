@@ -1,4 +1,5 @@
-// What hangs from its open hem: a gold bead and a tassel of red silk.
+// What hangs from its open hem: a gold bead and a tassel of red silk, or of
+// gold thread on a gilded one.
 import { alpha, seeded, tone } from "../kit/color";
 import { line, linear, through, type Ctx } from "../kit/brush";
 import { bead, type Box } from "./lantern";
@@ -7,7 +8,8 @@ import { TASSEL_LONG } from "./shape";
 
 export const TASSEL_BOX: Box = [-28, -8, 28, TASSEL_LONG + 10];
 
-export function paintTassel(ctx: Ctx, m: Materials) {
+export function paintTassel(ctx: Ctx, m: Materials, gilded: boolean) {
+  const silk = gilded ? m.gold : m.thread;
   const cord = new Path2D();
   cord.moveTo(0, -2);
   cord.lineTo(0, 6);
@@ -28,7 +30,7 @@ export function paintTassel(ctx: Ctx, m: Materials) {
         { x: k * 9.5 + bend, y: 40 },
         { x: k * 12.5 + bend * 0.2, y: end },
       ]),
-      tone(m.thread, 0.1 + 0.7 * front - 0.25 * Math.max(0, k)),
+      tone(silk, 0.1 + 0.7 * front - 0.25 * Math.max(0, k)),
       1.9,
     );
   }

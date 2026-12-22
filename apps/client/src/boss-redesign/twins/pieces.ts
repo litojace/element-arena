@@ -2,6 +2,7 @@
 // today's own (boss-vector-twins.ts).
 import { twinsPieces as todaysPieces } from "../../boss-vector-twins";
 import type { PieceSpec } from "../kit/atlas";
+import { shadePiece } from "../kit/shade";
 import { BELL_BOX, paintBell, paintFrill } from "./bell";
 import {
   EYES_BOX,
@@ -42,7 +43,12 @@ const KNOTS = CHAPTERS.filter(
 );
 
 export function twinPieces(): PieceSpec[] {
-  return [...twinPiecesOf("fz"), ...twinPiecesOf("ck"), ...todays()];
+  return [
+    ...twinPiecesOf("fz"),
+    ...twinPiecesOf("ck"),
+    shadePiece("#0e1a30"),
+    ...todays(),
+  ];
 }
 function twinPiecesOf(pre: Pre): PieceSpec[] {
   const pieces: PieceSpec[] = [],
