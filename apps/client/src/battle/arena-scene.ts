@@ -1993,10 +1993,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 vy: (follow ?? me)?.vy ?? 0,
               }
             : undefined,
-          raidBoss && {
-            ...(this.positions.get(raidBoss.id) ?? raidBoss),
-            headroom: keeperHeadroom(state.raid),
-          },
+          raidBoss
+            ? {
+                ...(this.positions.get(raidBoss.id) ?? raidBoss),
+                headroom: keeperHeadroom(state.raid),
+              }
+            : kit.octaveCameraKeeper(state.story),
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
           reducedMotion,
@@ -2005,6 +2007,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             : undefined,
           raidDreaming(state.raid, state.time),
           raidFocus ? raidThreatsNear(state.raid.warnings, raidFocus) : [],
+          kit.octaveSpan(state.story),
         )
       : this.followCamera.update(
           this.scale.width,

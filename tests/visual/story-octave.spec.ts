@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { OCTAVE } from "../../packages/shared/src/story/octave-game";
 import { snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { madeAndFetched, onceQuiet, openFloorRoom } from "./story-floor-room";
@@ -23,25 +24,117 @@ const SIZES = [
   { name: "desktop en", width: 1440, height: 900, phone: false, lang: "en" },
 ] as const;
 const NOTES = 7;
+/** DO, MI and TI. */
+const SPEAKS_LATE = [0, 2, 6];
 
-/** Dance until note `note`'s move is on; past the last, until the chord hangs. */
-async function danceTo(page: Page, note: number) {
-  await page.evaluate((note) => {
-    const { arena, step } = (window as any).__floor;
-    for (let i = 0; i < 2400; i++) {
-      const told = arena.snapshot().story.octave;
-      if (
-        note === 7
-          ? told.step === "hang"
-          : told.note === note && told.step === "do"
-      )
-        return;
-      step(1 / 30, "dance");
-    }
-    throw new Error(`the Octave never came to note ${note}`);
-  }, note);
-  await page.waitForTimeout(350);
+/** Where a note can be stopped at: its move is on, or its Keeper speaks. */
+type Stop = "move" | "line";
+
+/** Dance until note `note` is there; past the last, until the chord hangs. */
+async function danceTo(page: Page, note: number, stop: Stop = "move") {
+  await page.evaluate(
+    async ([note, stop, see]) => {
+      const { arena, step } = (window as any).__floor;
+      const { barkAt } = await import("/story-floor-demo.ts");
+      let since = Infinity;
+      for (let i = 0; i < 2400; i++) {
+        const told = arena.snapshot().story.octave;
+        if (told.note === note && told.step === "see") since = told.since;
+        if (told.note === note && told.step === "do") since = told.since - see;
+        if (
+          note === 7
+            ? told.step === "hang"
+            : stop === "line"
+              ? barkAt(note, arena.time - since).length
+              : told.note === note && told.step === "do"
+        )
+          return;
+        step(1 / 30, "dance");
+      }
+      throw new Error(`the Octave never came to note ${note}'s ${stop}`);
+    },
+    [note, stop, OCTAVE.see] as const,
+  );
+  await page.waitForTimeout(CAMERA_MS);
 }
+/** The camera has turned to the note's Keeper by then. */
+const CAMERA_MS = 1200;
+
+/**
+ * What covers the Keeper whose note it is, or its line: a touch button, the
+ * HUD's line or notes, the screen's edge. Its body is taken narrow (half of
+ * it a side), from its feet to the top of its head.
+ */
+const coveredKeeper = (page: Page, note: number) =>
+  page.evaluate(async (note) => {
+    const { KEEPER_ROWS } = await import("/story-floor-demo.ts");
+    const scene = (window as any).__floorGame.scene.getScene("arena");
+    const { aimView: view, scale } = scene;
+    const across = (x: number) =>
+      ((x - view.x) * view.zoomX + scale.width / 2) * scale.zoom;
+    const down = (y: number) =>
+      ((y - view.y) * view.zoomY + scale.height / 2) * scale.zoom;
+    const { homes, tall } = KEEPER_ROWS[note];
+    const HALF = 40;
+    const seen = homes.map(
+      (home: { x: number; y: number }, i: number) =>
+        [
+          `body ${i}`,
+          {
+            left: across(home.x - HALF),
+            right: across(home.x + HALF),
+            top: down(home.y - tall),
+            bottom: down(home.y),
+          },
+        ] as const,
+    );
+    // The note before's may still be fading: this one's is the last.
+    const lines = [
+      ...document.querySelectorAll(".story-word.is-bark > b"),
+    ].slice(-1);
+    const boxes = [
+      ...seen,
+      ...lines.map(
+        (line) =>
+          [`line "${line.textContent}"`, line.getBoundingClientRect()] as const,
+      ),
+    ];
+    const over = [
+      ...document.querySelectorAll<HTMLElement>(
+        ".touch-buttons > button, .touch-buttons > .touch-context, .touch-pad .joystick, #raid-hud [data-line], #raid-hud .story-notes, #battle-menu",
+      ),
+    ].filter((el) => el.checkVisibility() && el.getBoundingClientRect().width);
+    const problems: string[] = [];
+    for (const [name, box] of boxes) {
+      if (
+        box.left < 0 ||
+        box.right > innerWidth ||
+        box.top < 0 ||
+        box.bottom > innerHeight
+      )
+        problems.push(`${name} is off the screen`);
+      for (const el of over) {
+        const o = el.getBoundingClientRect();
+        if (
+          box.left < o.right &&
+          box.right > o.left &&
+          box.top < o.bottom &&
+          box.bottom > o.top
+        )
+          problems.push(
+            `${name} under ${el.id || el.className || el.dataset.line}`,
+          );
+      }
+    }
+    for (const line of lines) {
+      const { fontSize, lineHeight } = getComputedStyle(line);
+      if (parseFloat(fontSize) < 12)
+        problems.push(`"${line.textContent}" is ${fontSize}`);
+      const rows = (line as HTMLElement).offsetHeight / parseFloat(lineHeight);
+      if (rows > 2.9) problems.push(`"${line.textContent}" on ${rows} rows`);
+    }
+    return { problems, lines: lines.map((line) => line.textContent) };
+  }, note);
 
 /** The HUD: its line, the row of notes and the gear, as boxes. */
 const hud = (page: Page) =>
@@ -72,9 +165,20 @@ for (const size of SIZES)
     }, info) => {
       const errors = await openFloorRoom(page, size, { scene: "octave" });
       const before = await onceQuiet(page);
-      const asked = new Set<string>();
+      const asked = new Set<string>(),
+        said = new Set<string>();
       for (let note = 0; note < NOTES; note++) {
-        await danceTo(page, note);
+        // Three say theirs once you moved; the rest while you still watch.
+        const stops: Stop[] = SPEAKS_LATE.includes(note)
+          ? ["move", "line"]
+          : ["line", "move"];
+        for (const stop of stops) {
+          await danceTo(page, note, stop);
+          const { problems, lines } = await coveredKeeper(page, note);
+          expect.soft(problems, `note ${note}'s ${stop}`).toEqual([]);
+          if (stop === "line") said.add(lines.at(-1)!);
+          await snap(page, info, `octave-${note}-${stop}-${size.name}`);
+        }
         const { text, cut, line, notes, gear } = await hud(page);
         asked.add(text!);
         expect(text, `note ${note}`).not.toBe("");
@@ -83,9 +187,9 @@ for (const size of SIZES)
           notes.b,
         );
         expect(notes.r, "the notes clear the gear").toBeLessThan(gear.x);
-        await snap(page, info, `octave-${note}-${size.name}`);
       }
       expect(asked.size).toBe(NOTES);
+      expect(said.size, "a line from every Keeper").toBe(NOTES);
       await expect(page.locator(".battle-nameplate.is-mine")).toBeHidden();
       await danceTo(page, NOTES);
       await expect(

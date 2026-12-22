@@ -35,6 +35,10 @@ import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen"
 import { octaveDancer } from "../../helpers/octave-dancer";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
 
+/** Where each Keeper of the Octave stands and when it speaks, for its spec. */
+export { barkAt } from "../../../apps/client/src/story/octave/keeper-barks";
+export { KEEPER_ROWS } from "../../../apps/client/src/story/octave/keeper-table";
+
 /** The game reads a stage by its id: here the draft chapter is one it knows. */
 (STORY_CHAPTERS as StoryChapter[]).push(FINALE_CHAPTER);
 

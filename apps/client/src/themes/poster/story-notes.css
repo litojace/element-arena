@@ -181,10 +181,28 @@
   -webkit-text-stroke-width: 6px;
   animation: story-word-fade 1200ms linear both;
 }
-/* What a Keeper says, over its head. */
+/* What a Keeper says, over its head: a line to read, so it keeps this size
+   on the screen (story-word.ts), on two rows at most. */
 :root[data-ui="poster"] .story-word.is-bark > b {
-  font-size: 17px;
-  animation-duration: 2400ms;
+  width: max-content;
+  max-width: 144px;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  -webkit-text-stroke-width: 4px;
+  animation: story-word-line 3400ms linear both;
+}
+@keyframes story-word-line {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6%,
+  88% {
+    opacity: 1;
+  }
 }
 @keyframes story-word-fade {
   0%,
