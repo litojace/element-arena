@@ -4,6 +4,7 @@ import {
   type GameEvent,
   type Snapshot,
 } from "@arena/shared";
+import type { Lane } from "../game-audio/mix-bus";
 import { heardAt, OTHERS_VOLUME, type SoundPriority } from "../battle-sounds";
 import { BedVoices, type BedWanted } from "./bed-voices";
 import { ClipPicker, gainFor } from "./clip-picker";
@@ -31,6 +32,8 @@ export interface ClipCall {
   key: string;
   gap: number;
   priority: SoundPriority;
+  /** Which lane of the mix it takes (game-audio/mix-bus.ts). */
+  lane?: Lane;
   /** A basic attack: others' give way before their skills do. */
   basic: boolean;
 }
@@ -204,6 +207,7 @@ export class SkillAudio {
       key: `skill:${owner}:${ability}:${name}`,
       gap: SAME_MOMENT,
       priority: how.priority,
+      lane: "skills",
       basic: BASICS.has(ability),
     });
   }

@@ -369,9 +369,12 @@ test("pvp round", async ({ browser }) => {
   await page.clock.install();
   await openHub(page);
   if (phone) await setInsets(page, INSETS);
+  // A raid's dump (scripts/game-sfx/scenes.ts) names its boss.
   await page.evaluate(
-    (mode) => (window as any).__room("pvp", { mode, phase: "playing" }),
-    meta.mode ?? "ffa",
+    (args) => (window as any).__room(...args),
+    meta.boss
+      ? ["raid", { boss: meta.boss }]
+      : ["pvp", { mode: meta.mode ?? "ffa", phase: "playing" }],
   );
   await openPlayPanel(page);
   await createRoom(page);

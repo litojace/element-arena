@@ -33,12 +33,15 @@ import {
   type ClipCall,
   type ClipVoice,
 } from "./skill-audio/skill-audio";
+import { skillSound } from "./sfx-recipes";
 import { GameAudio, type RecordedSound } from "./game-audio/game-audio";
+import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { RaidAudio } from "./game-audio/raid-audio";
 import {
   cueCall,
   eventSound,
+  type SoundPriority,
   ownCastCall,
   type SoundCall,
   type SoundView,
@@ -108,6 +111,10 @@ const SFX_VOICES_MUST = 18;
 const SFX_VOICES = 14;
 const SFX_VOICES_SKILLS = 12;
 const SFX_VOICES_OTHERS = 9;
+/** What must be heard is never held down; a skill says its own lane. */
+const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
+  call.lane ?? (call.priority === 3 ? "alerts" : "small");
+
 export class AudioManager {
   private lastRaidSound = new Map<string, number>();
   context?: AudioContext;
@@ -135,7 +142,7 @@ export class AudioManager {
   /** The game's other recorded sounds: the fight's, the menus', a boss's. */
   game = new GameAudio((call) => this.playClip(call));
   /** A raid's boss and party, heard from its snapshots. */
-  private raid = new RaidAudio(this.game);
+  private raid = new RaidAudio(this.game, () => this.duck("warning"));
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -495,6 +502,7 @@ export class AudioManager {
     this.raid.quiet();
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
+    this.mix = undefined;
     this.cued = undefined;
     this.recording = undefined;
     this.noise = undefined;
@@ -577,6 +585,8 @@ export class AudioManager {
   }
   /** Sound effects: one bus on the effects volume, with a limiter. */
   private sfxBus?: GainNode;
+  /** Its lanes, and who holds whom down in them. */
+  private mix?: MixBus;
   private sfxVoices = 0;
   private sfxLast = new Map<string, number>();
   private effectsBus() {
@@ -587,8 +597,9 @@ export class AudioManager {
       this.sfxBus.gain.value = this.effects * SFX_GAIN;
       // Many sounds at once (a free-for-all) stay clear of clipping.
       this.sfxBus.connect(limiter(ctx, -10) ?? ctx.destination);
+      this.mix = new MixBus(ctx, this.sfxBus);
     }
-    return this.sfxBus;
+    return this.mix;
   }
   /**
    * Play one sound effect (battle-sounds.ts decides which, how loud,
@@ -599,7 +610,8 @@ export class AudioManager {
     if (call?.recorded && this.recorded(call, call.recorded)) return;
     const on = call && this.admit(call);
     if (!on) return;
-    const { ctx, bus } = on,
+    const { ctx } = on,
+      bus = on.mix.lane(laneOf(call)),
       t = ctx.currentTime;
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
@@ -632,6 +644,7 @@ export class AudioManager {
     { sounds, volume }: NonNullable<SoundCall["recorded"]>,
   ) {
     if (!sounds.every((sound) => this.game.has(sound))) return false;
+    if (sounds[0].part === "taken") this.duck("taken");
     sounds.forEach((sound, i) =>
       this.game.play(sound, {
         // The first says how often; the others go with it.
@@ -660,8 +673,8 @@ export class AudioManager {
     const ctx = this.context;
     if (!ctx || ctx.state !== "running") return undefined;
     if (this.effects <= 0 || document.hidden) return undefined;
-    const bus = this.effectsBus();
-    return bus && { ctx, bus };
+    const mix = this.effectsBus();
+    return mix && { ctx, mix, bus: mix.lane("skills") };
   }
   /**
    * May this sound start now? Not within its key's gap, and past a few at
@@ -691,7 +704,7 @@ export class AudioManager {
       call,
       call.basic ? SFX_VOICES_OTHERS : SFX_VOICES_SKILLS,
     );
-    return on && this.startClip(on.ctx, on.bus, call);
+    return on && this.startClip(on.ctx, on.mix.lane(laneOf(call)), call);
   }
   private startClip(
     ctx: AudioContext,
@@ -726,6 +739,10 @@ export class AudioManager {
       },
     };
   }
+  /** Hold the sounds under this one down while it says its piece. */
+  duck(why: keyof typeof DUCKS) {
+    if (this.audible()) this.mix?.duck(DUCKS[why]);
+  }
   /** A sound that is not a skill or a hit (dash, ult ready, a button). */
   cue(id: CueId) {
     this.sfx(cueCall(id), CUE_SOUNDS[id]);
@@ -755,6 +772,11 @@ export class AudioManager {
   }
   /** A battle event's sound (cast, hit, knockout, orb, hazard...). */
   event(event: GameEvent, view: SoundView) {
+    if (
+      event.kind === "cast" &&
+      skillSound(event.abilityId)?.slot === "ultimate"
+    )
+      this.duck("ultimate");
     if (!this.skills.takes(event)) this.sfx(eventSound(event, view));
   }
   /** A room's snapshot: the skills under way in it, and its raid. */
@@ -813,7 +835,7 @@ export class AudioManager {
     gain.gain.setValueAtTime(0.001, t);
     gain.gain.linearRampToValueAtTime(volume * RAID_CUE, t + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-    const bus = this.effectsBus()!;
+    const bus = this.effectsBus()!.lane("small");
     osc.connect(filter).connect(gain).connect(bus);
     osc.start(t);
     osc.stop(t + duration + 0.02);

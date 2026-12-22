@@ -1619,6 +1619,7 @@ startStartupCurtain(startupStage);
  */
 const accountWiringDeps = {
   announcements,
+  audio,
   backgroundExit,
   chat,
   guide,
