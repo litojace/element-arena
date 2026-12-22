@@ -11,7 +11,7 @@ import { saveSheet } from "./sheet";
 const [, , out, films, champion] = process.argv;
 const id = champion as keyof typeof CHAMPIONS;
 /** The cut, in the film's pixels, round the middle where the fighter stands. */
-const CUT = { w: 480, h: 420 };
+const CUT = { w: 368, h: 322 };
 const SIDE = { w: 640, h: 560 };
 const LABEL = 56;
 

@@ -23,7 +23,7 @@ const rows = Object.entries(CHAMPIONS)
   .join("");
 await saveSheet(
   out,
-  `<h1>In the game, on a real court</h1><p>Cut from the game at 844 × 390, a phone in landscape, at a phone's own pixels. Same court, same moments, same scale.</p><div class="row"><b></b>${times.map((t) => `<em>${labelAt(t)}</em>`).join("")}</div>${rows}`,
+  `<h1>In the game, on a real court</h1><p>Cut from the game at 844 × 390, a phone in landscape, shown at twice its size. Same court, same moments, same scale.</p><div class="row"><b></b>${times.map((t) => `<em>${labelAt(t)}</em>`).join("")}</div>${rows}`,
   // The film is 1688 × 780 pixels, the fighter in its middle.
   `.row{align-items:center}.row b{width:130px}em{width:270px;font-style:normal}
 h2{margin:10px 0 4px}figure i{display:block;width:270px;height:240px;background-position:-709px -250px}`,
