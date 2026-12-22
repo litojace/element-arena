@@ -77,19 +77,48 @@ A skill has only the parts it needs (`apps/client/src/skill-audio/kit.ts`):
 
 How it plays:
 
-| Job                                                                                                                   | File                             |
-| --------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                      | `skill-audio/skill-tracker.ts`   |
+| Job                                                                                                                    | File                             |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Reads the parts off each snapshot (`nextTick`, `until`, `charge`, `jumpUntil`, events): no timer                       | `skill-audio/skill-tracker.ts`   |
 | Says what a breath, a link, a clamp, a boomerang… is held by, and until when                                           | `skill-audio/held.ts`            |
-| Which clips a skill plays, and how loud                                                                               | `skill-audio/kits/<champion>.ts` |
-| Your press heard once, others quieter, at most four beds (yours first, one playing keeps its place, then the nearest) | `skill-audio/skill-audio.ts`     |
-| Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                              | `skill-audio/bed-voices.ts`      |
-| Decodes the match's champions behind the loading screen, lets the last match's go                                     | `skill-audio/sheet-library.ts`   |
-| The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md))   | `sounds/skills/`                 |
+| Which clips a skill plays, and how loud                                                                                | `skill-audio/kits/<champion>.ts` |
+| Your press heard once, others quieter, at most three beds (yours first, one playing keeps its place, then the nearest) | `skill-audio/skill-audio.ts`     |
+| Fades a bed in, ends it with its skill, or in 60 ms when it is cut short                                               | `skill-audio/bed-voices.ts`      |
+| Decodes the match's champions behind the loading screen, lets the last match's go                                      | `skill-audio/sheet-library.ts`   |
+| The recordings, one file a champion, with their sources ([CREDITS](../../apps/client/src/sounds/skills/CREDITS.md))    | `sounds/skills/`                 |
 
 **Hidden stays hidden.** What a fighter in stealth does is heard by its own
 player only (`yoursOnly`): the water of Ink Cloud, its end, a wind-up begun
 inside it. A clamp on somebody hidden is heard at its caster.
+
+**Room in a crowded fight** (`skill-audio/make-room.ts`). Every skill having
+its real sounds filled the gaps that make a hit stand out. So:
+
+- others' sounds are cut to their strike: 0.2 s, then a quick fade;
+- they come in lower the more has just started: 3 dB for each sound past the
+  first in the last 0.3 s, down to 12 dB for basics and pulses, half of that
+  for skills, nothing for a wind-up or an ultimate, which warn you;
+- your own sound, once 0.25 s old, drops 12 dB as you use another skill (an
+  ultimate never does);
+- every bed dips 8 dB for a moment under another skill's sound.
+
+One skill at a time, yours sound exactly as its kit says.
+
+Measured in 50 ms steps, 300 Hz to 9 kHz, new against today's (the targets
+were LEAD's: median within 1.5 dB, quietest quarter within 5 dB, at least 75%
+of today's jumps over 6 dB):
+
+| Round                                             | Median before, now | Quietest quarter before, now | Jumps kept before, now |
+| ------------------------------------------------- | ------------------ | ---------------------------- | ---------------------- |
+| Staged 2v2 (Pyranda, Mossloth against Voltkit ×2) | +4.4, +1.1 dB      | +12.2, +6.1 dB               | 54%, 78%               |
+| Pilot 2v2 (the same four)                         | +2.3, −1.0 dB      | +3.1, −4.0 dB                | 63%, 97%               |
+| First group's 2v2                                 | +1.2, −2.3 dB      | +16.6, +12.6 dB              | 84%, 104%              |
+| Second group's 2v2                                | +1.5, +0.5 dB      | +9.2, +5.4 dB                | 93%, 106%              |
+
+The quietest quarter misses its target in three: today those moments are
+close to silence, because a skill that lasts says nothing after its cast.
+Two renders of one mix differ by about 0.5 dB (the takes are picked at
+random).
 
 **When you only watch** (knocked out, or a spectator) others' beds are 5 dB
 lower (`WATCHING_BEDS`), so their hits stand out.
@@ -107,7 +136,7 @@ plays its synthesized cast.
 **Checked by:** `tests/unit/skill-parts.test.ts` plays every recorded skill
 in the simulation and fails when its count or length no longer matches its
 sound; `tests/unit/skill-audio.test.ts` (one sound a press, refusals, cut
-beds, the four-bed cap, memory); `tests/visual/skill-sheets.spec.ts` (level,
+beds, the three-bed cap, memory); `tests/visual/skill-sheets.spec.ts` (level,
 peak, attack and loop seams of every clip; it skips on CI, whose Chromium
 has no AAC decoder, so run it after a bake).
 
@@ -245,44 +274,43 @@ to 15 ms after their skill and end between 70 ms before it and 68 ms after it
 
 #### Sunbara
 
-| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
-| --- | --- | --- |
-| Sunseed | seed 0.00 | – |
-| Yuzu Toss | yuzu-throw 0.00; yuzu-splash 0.30 | – |
-| Warm Spring | spring-open 0.00; spring-simmer (bed) 0.00; spring-bubble 0.27, 0.77, 1.27, 1.77, 2.27, 2.77, 3.27; spring-sigh 3.53 | +13 ms, -45 ms |
-| Daybreak | day-burst 0.00 | – |
-| Sunlink | link-catch 0.00; link-light (bed) 0.00; link-off 4.03 | +15 ms, -28 ms |
+| Skill       | Sounds, seconds after the press                                                                                      | Bed: starts, ends against its skill |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Sunseed     | seed 0.00                                                                                                            | –                                   |
+| Yuzu Toss   | yuzu-throw 0.00; yuzu-splash 0.30                                                                                    | –                                   |
+| Warm Spring | spring-open 0.00; spring-simmer (bed) 0.00; spring-bubble 0.27, 0.77, 1.27, 1.77, 2.27, 2.77, 3.27; spring-sigh 3.53 | +13 ms, -45 ms                      |
+| Daybreak    | day-burst 0.00                                                                                                       | –                                   |
+| Sunlink     | link-catch 0.00; link-light (bed) 0.00; link-off 4.03                                                                | +15 ms, -28 ms                      |
 
 #### Astrabun
 
-| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
-| --- | --- | --- |
-| Mallet Bop | bonk 0.00 | – |
-| Moon Hop | hop 0.00 | – |
-| Mochi Pound | pound 0.00, 0.50, 1.03 | – |
-| Sticky Mochi | mochi-throw 0.00; mochi-splat 0.27 | – |
-| Full Moon | moon-wind 0.00; moon-crash 0.37 | – |
+| Skill        | Sounds, seconds after the press    | Bed: starts, ends against its skill |
+| ------------ | ---------------------------------- | ----------------------------------- |
+| Mallet Bop   | bonk 0.00                          | –                                   |
+| Moon Hop     | hop 0.00                           | –                                   |
+| Mochi Pound  | pound 0.00, 0.50, 1.03             | –                                   |
+| Sticky Mochi | mochi-throw 0.00; mochi-splat 0.27 | –                                   |
+| Full Moon    | moon-wind 0.00; moon-crash 0.37    | –                                   |
 
 #### Wombolder
 
-| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
-| --- | --- | --- |
-| Rump Bump | rump 0.00 | – |
-| Burrow Rush | rush-start 0.00; rush-dig (bed) 0.00; rush-bump 0.23 | +8 ms, +60 ms |
-| Bush Boomerang | bush-throw 0.00; bush-whir (bed) 0.00; bush-turn 0.53; bush-catch 1.17 | +7 ms, -70 ms |
-| Grudge Thump | grudge-stomp 0.00; grudge-grumble (bed) 0.00; grudge-snort 1.53 | +12 ms, -27 ms |
-| Landslide | slide-rumble 0.00; slide-go 0.27; slide-roll (bed) 0.27; slide-crash 0.47; slide-settle 0.47 | +8 ms, +68 ms |
+| Skill          | Sounds, seconds after the press                                                              | Bed: starts, ends against its skill |
+| -------------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Rump Bump      | rump 0.00                                                                                    | –                                   |
+| Burrow Rush    | rush-start 0.00; rush-dig (bed) 0.00; rush-bump 0.23                                         | +8 ms, +60 ms                       |
+| Bush Boomerang | bush-throw 0.00; bush-whir (bed) 0.00; bush-turn 0.53; bush-catch 1.17                       | +7 ms, -70 ms                       |
+| Grudge Thump   | grudge-stomp 0.00; grudge-grumble (bed) 0.00; grudge-snort 1.53                              | +12 ms, -27 ms                      |
+| Landslide      | slide-rumble 0.00; slide-go 0.27; slide-roll (bed) 0.27; slide-crash 0.47; slide-settle 0.47 | +8 ms, +68 ms                       |
 
 #### Shadopus
 
-| Skill | Sounds, seconds after the press | Bed: starts, ends against its skill |
-| --- | --- | --- |
-| Tentacle Lash | lash 0.00 | – |
-| Ink Jet | ink-squirt 0.00 | – |
-| Ink Strike | strike 0.00 | – |
-| Ink Cloud | cloud-poof 0.00; cloud-hush (bed) 0.00; cloud-drip 2.53 | +15 ms, -28 ms |
-| Kraken Grasp | kraken-coil 0.00; kraken-reach 0.27; kraken-stretch (bed) 0.27; kraken-slam 0.77 | +7 ms, +7 ms |
-
+| Skill         | Sounds, seconds after the press                                                  | Bed: starts, ends against its skill |
+| ------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
+| Tentacle Lash | lash 0.00                                                                        | –                                   |
+| Ink Jet       | ink-squirt 0.00                                                                  | –                                   |
+| Ink Strike    | strike 0.00                                                                      | –                                   |
+| Ink Cloud     | cloud-poof 0.00; cloud-hush (bed) 0.00; cloud-drip 2.53                          | +15 ms, -28 ms                      |
+| Kraken Grasp  | kraken-coil 0.00; kraken-reach 0.27; kraken-stretch (bed) 0.27; kraken-slam 0.77 | +7 ms, +7 ms                        |
 
 @@ROUNDS@@
 

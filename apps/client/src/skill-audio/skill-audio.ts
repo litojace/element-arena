@@ -10,8 +10,14 @@ import { BedVoices, type BedWanted } from "./bed-voices";
 import { isHidden } from "./held";
 import type { Clip, SkillKit, SoundPart } from "./kit";
 import { CHAMPION_SOUNDS } from "./kits";
+import { Crowd, OTHERS_TAIL, OwnRings, type Weight } from "./make-room";
 import { SheetLibrary, type SheetFetcher } from "./sheet-library";
-import { SkillTracker, type SkillBed, type SkillCue } from "./skill-tracker";
+import {
+  keyOf,
+  SkillTracker,
+  type SkillBed,
+  type SkillCue,
+} from "./skill-tracker";
 
 /**
  * The champions' recorded skill sounds in a match: what the tracker reads
@@ -34,10 +40,12 @@ export interface ClipCall {
   priority: 1 | 2;
   /** A basic attack: others' give way before their skills do. */
   basic: boolean;
+  /** Only this much of it (s), then a fade. The whole of it without one. */
+  tail?: { keep: number; fade: number };
 }
-/** A sound under way, to end before its time. */
+/** A sound under way: to end before its time, or to drop to `to` of itself. */
 export interface ClipVoice {
-  fade(seconds: number): void;
+  fade(seconds: number, to?: number): void;
 }
 /** What this needs of the audio manager: its effects bus and voices. */
 export interface SkillOutput {
@@ -51,7 +59,7 @@ export interface SkillOutput {
  * playing keeps its place (else two as far away would take turns, each
  * chopped up), and a free place goes to the nearest.
  */
-export const MAX_BEDS = 4;
+export const MAX_BEDS = 3;
 /**
  * Others' beds while you only watch (knocked out, or a spectator): 5 dB
  * lower. None of your own sounds stand out of them then, so at full level
@@ -72,6 +80,16 @@ const HOME = new Map<string, CharacterId>(
   ),
 );
 const BASICS = new Set(Object.values(CHARACTERS).map((c) => c.basic.id));
+const ULTIMATES = new Set(
+  Object.values(CHARACTERS).map((c) => c.skills.at(-1)!.id),
+);
+/** What a part of a skill is worth when there isn't room for everything. */
+const weightOf = (ability: string, part: string): Weight => {
+  if (part === "windUp") return "warning";
+  if (BASICS.has(ability) || (part !== "cast" && part !== "end"))
+    return "small";
+  return ULTIMATES.has(ability) ? "warning" : "skill";
+};
 /** An ability's sound parts, if its champion has recorded ones. */
 export const kitOf = (ability: string): SkillKit | undefined =>
   CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
@@ -99,6 +117,8 @@ export class SkillAudio {
   private windUps = new Map<string, ClipVoice>();
   /** Your chain under way (Mochi Pound), as the last snapshot had it. */
   private chain?: Fighter["pound"];
+  private crowd = new Crowd();
+  private rings = new OwnRings();
   /** The clip each part played last, so it is not played twice running. */
   private lastClip = new Map<string, string>();
 
@@ -176,6 +196,8 @@ export class SkillAudio {
     this.tracker.reset();
     this.presses.clear();
     this.windUps.clear();
+    this.crowd.clear();
+    this.rings.clear();
     this.chain = undefined;
   }
 
@@ -224,17 +246,29 @@ export class SkillAudio {
   ) {
     const { buffer, clips } = this.sheetOf(ability)!;
     const clip = clips[this.pick(part, `${ability}:${name}`, how.nth)];
-    return this.out.playClip({
+    const mine = how.priority === 2,
+      now = this.now(),
+      room = this.crowd.join(now, weightOf(ability, name));
+    if (mine) this.rings.yieldTo(ability, now);
+    const ctx = this.out.effects()?.ctx;
+    if (ctx) this.beds.dip(ctx, keyOf(owner, ability));
+    const voice = this.out.playClip({
       buffer,
       span: { at: clip.at, length: clip.length },
-      gain: gainFor(part.db, clip) * how.volume,
+      gain: gainFor(part.db, clip) * how.volume * (mine ? 1 : room),
       rate: 1 + (Math.random() * 2 - 1) * VARY,
       pan: how.pan,
       key: `skill:${owner}:${ability}:${name}`,
       gap: SAME_MOMENT,
       priority: how.priority,
       basic: BASICS.has(ability),
+      // (A wind-up lasts as long as what it warns of.)
+      tail: mine || name === "windUp" ? undefined : OTHERS_TAIL,
     });
+    // An ultimate rings out, whatever comes after it.
+    if (mine && voice && !ULTIMATES.has(ability))
+      this.rings.add(ability, now, voice);
+    return voice;
   }
   private pick(part: SoundPart, name: string, nth: number) {
     const { clips } = part;

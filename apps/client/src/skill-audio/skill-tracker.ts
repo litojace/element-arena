@@ -72,7 +72,8 @@ const BOLT_LINGERS = 0.05;
 /** A shot burnt by a curtain ends this close to its line (px). */
 const CURTAIN_REACH = 34;
 
-const keyOf = (owner: string, ability: string) => `${owner}:${ability}`;
+/** One fighter's use of one skill, and its bed. */
+export const keyOf = (owner: string, ability: string) => `${owner}:${ability}`;
 
 /**
  * When a zone's part of its skill ends. A storm's own zone only calls the
