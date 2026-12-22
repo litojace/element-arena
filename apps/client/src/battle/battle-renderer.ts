@@ -18,6 +18,7 @@ import {
   setMatchErrors,
   setRaidCameraHudBottom,
 } from "./battle-state";
+import { soundedChampions } from "./scene-draw";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
 import { capGameFrames, type FrameCap, screenHz } from "../frame-cap";
 import { softwareRendering } from "../gpu-check";
@@ -201,7 +202,7 @@ export function arenaLoading(s: Snapshot) {
     ? gameInstance
       ? "engine"
       : "kit"
-    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle} ${audio.skillsPrepared(matchChampions(s))}`;
+    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle} ${audio.skillsPrepared(soundedChampions(s))}`;
   const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
   return loading;
@@ -225,7 +226,7 @@ function matchWarm(s: Snapshot) {
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
   // Then its champions' skill sounds, one decode after another.
-  const champions = matchChampions(s);
+  const champions = soundedChampions(s);
   const voiced = audio.skillsPrepared(champions);
   if (!voiced) audio.prepareSkills(champions);
   if (!scene.petsReady()) return false;
@@ -236,10 +237,6 @@ function matchWarm(s: Snapshot) {
   // that can't decode AAC).
   return tuned && voiced;
 }
-/** The champions in the match, each once (a raid boss has its own cues). */
-const matchChampions = (s: Snapshot) => [
-  ...new Set(s.players.filter((p) => !p.raidBoss).map((p) => p.character)),
-];
 let arenaLoadWatch = 0;
 /**
  * While the arena loads, draw the battle's overlays again a few times a
