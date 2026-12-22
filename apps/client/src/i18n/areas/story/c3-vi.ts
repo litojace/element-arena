@@ -167,6 +167,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.note.witnesses": "Tám tay. Tám cái đèn. Chào các nhân chứng.",
   "story.ch3.note.oneShadow":
     "Đèn nào cũng sáng. Và ai cũng có đúng một cái bóng.",
+  "story.ch3.noteBack":
+    "Thú Giữ Nốt MI đã đúng nốt trở lại. Được ba rồi. Còn bốn.",
   "story.ch3.yawn.title": "Nói Giữa Chừng",
   "story.ch3.yawn.notYet": "…Chưa phải lúc.",
   "story.ch3.yawn.bo": "Hù—",

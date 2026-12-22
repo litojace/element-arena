@@ -21,7 +21,6 @@ const TO_TRANSLATE = [
   "story.ch3.yard.shineTheLight",
   "story.ch3.shadow.noNeedToHide",
   "story.ch3.shadow.meNow",
-  "story.ch3.noteBack",
   "story.ch3.boat.keepLooking",
   "story.name.c3-t1",
   "story.name.c3-t2",

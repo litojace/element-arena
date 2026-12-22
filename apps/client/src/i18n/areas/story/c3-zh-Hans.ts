@@ -131,6 +131,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.note.mi": "咪~",
   "story.ch3.note.witnesses": "八只手。八盏灯。目击者们好。",
   "story.ch3.note.oneShadow": "灯笼全亮了。每个人都正好有一个影子。",
+  "story.ch3.noteBack": "“咪”的守音兽找回了音。这是第三只，还有四只。",
   "story.ch3.yawn.title": "话没说完",
   "story.ch3.yawn.notYet": "……还不是时候。",
   "story.ch3.yawn.bo": "哇——",

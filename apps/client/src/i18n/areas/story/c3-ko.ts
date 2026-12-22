@@ -152,6 +152,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.note.witnesses": "팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕.",
   "story.ch3.note.oneShadow":
     "등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.",
+  "story.ch3.noteBack":
+    "“미”의 키퍼가 자기 음을 찾았어요. 이제 셋. 넷이 남았어요.",
   "story.ch3.yawn.title": "말하다 말고",
   "story.ch3.yawn.notYet": "…아직은 아니에요.",
   "story.ch3.yawn.bo": "와—",

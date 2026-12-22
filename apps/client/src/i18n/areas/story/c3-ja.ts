@@ -156,6 +156,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.note.witnesses": "腕8本。ランタン8個。やあ、目撃者のみんな。",
   "story.ch3.note.oneShadow":
     "ランタンは全部ともった。影も、ひとりにひとつずつ。",
+  "story.ch3.noteBack":
+    "「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。",
   "story.ch3.yawn.title": "言いかけのまま",
   "story.ch3.yawn.notYet": "…まだ、だね。",
   "story.ch3.yawn.bo": "ばぁ—",

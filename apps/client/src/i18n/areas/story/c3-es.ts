@@ -159,6 +159,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.note.witnesses": "Ocho brazos. Ocho faroles. Hola, testigos.",
   "story.ch3.note.oneShadow":
     "Todos los faroles encendidos. Y cada quien, con una sola sombra.",
+  "story.ch3.noteBack":
+    "El Guardián del MI volvió a afinar. Van tres. Faltan cuatro.",
   "story.ch3.yawn.title": "A media frase",
   "story.ch3.yawn.notYet": "…Todavía no.",
   "story.ch3.yawn.bo": "Bu—",
