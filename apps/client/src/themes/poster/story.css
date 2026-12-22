@@ -326,7 +326,10 @@
   bottom: calc(100% + 1px + var(--reach, 0px));
   translate: -50% 0;
   color: var(--paper);
-  text-shadow: var(--bare-word-edge);
+  text-shadow:
+    var(--bare-word-edge),
+    0 0 3px var(--ink),
+    0 0 2px var(--ink);
   font: 400 11px / 1.25 var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -428,7 +431,7 @@
 }
 
 /* Small phones held sideways: tighter type, so a three-panel page keeps
-   its bubbles to three lines (667 × 375, 03-chapter-1.md). */
+   its bubbles small (667 × 375, 03-chapter-1.md). */
 @media (max-height: 430px) {
   :root[data-ui="poster"] .story-comic {
     gap: 6px;

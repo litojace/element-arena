@@ -401,8 +401,21 @@ describe("where bubbles go", () => {
         map,
       );
       const overlap = -apart(bubbles[0], bubbles[1]);
-      expect(overlap, voice).toBeGreaterThan(melted ? 5 : 0);
+      expect(overlap, voice).toBeGreaterThan(melted ? 3.5 : 0);
       expect(overlap, voice).toBeLessThan(VOICE_LOOKS[voice].reach + 6);
+      // As much air at the seam as round the rest of its words.
+      bubbles.forEach(({ x, y, words, speech: { lineHeight } }, i) => {
+        const other = bubbles[1 - i];
+        if (!melted && i === 1) return;
+        words.widths.forEach((width, l) => {
+          const middle = y + (l - (words.widths.length - 1) / 2) * lineHeight;
+          for (const side of [-1, 1])
+            expect(
+              holds(other, { x: x + (side * width) / 2, y: middle }, 3),
+              `${voice}, "${words.lines[l]}"`,
+            ).toBe(false);
+        });
+      });
     }
   });
 

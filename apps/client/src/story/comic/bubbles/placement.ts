@@ -26,14 +26,16 @@ import type { Speech } from "./speech";
 import { melts } from "./voices";
 
 /** How far one speaker's two bubbles overlap. */
-const OVERLAP = { melted: 5.5, lapped: 5 };
+const OVERLAP = { melted: 4, lapped: 5 };
 /** The directions a bubble may carry on in, degrees (90: straight down). */
 const CARRY_ON = [-10, 5, 20, 35, 50, 65, 80, 100, 115, 130, 145, 160, 172].map(
   (degrees) => (degrees * Math.PI) / 180,
 );
-/** Clear px round a shout's words under the bubble that laps over it, its
- *  ink counted. */
-const WORDS_CLEAR = 7;
+/** Clear px round the words where two join: from the seam of two run into
+ *  one, and from the bubble that laps over a shout, its ink counted. */
+const WORDS_CLEAR = { melted: 4, lapped: 7 };
+/** What words nearer than that cost: only tight by a seam, else half hidden. */
+const CRAMPED = { melted: 12, lapped: 250 };
 /** Starts kept after each line; more where the next is joined to it. */
 const KEPT = { free: 128, carried: 200 };
 
@@ -96,10 +98,12 @@ function differing<T>(
   return out;
 }
 
-/** Whether a bubble laid over another one hides any of its words. */
-function hidesWords(
+/** Whether a bubble joined to another comes within `clear` px of its words. */
+function crampsWords(
   over: Oval,
-  { body, fit, speech }: Way & { speech: Speech },
+  { body, fit }: Pick<Way, "body" | "fit">,
+  speech: Speech,
+  clear: number,
 ) {
   const { widths } = fit.words;
   return widths.some((width, i) => {
@@ -112,7 +116,7 @@ function hidesWords(
             x: body.x + (side * width) / 2,
             y: middle + share * speech.lineHeight,
           },
-          WORDS_CLEAR * speech.unit,
+          clear * speech.unit,
         ),
       ),
     );
@@ -128,6 +132,8 @@ function carriedWays(
   map: PanelMap,
 ): Way[] {
   const melted = melts(before.speech.voice, speech.voice);
+  const join = melted ? "melted" : "lapped";
+  const clear = WORDS_CLEAR[join];
   // Over a shout, as deep as its spikes, or, for its words' sake, less.
   const overlaps = melted
     ? [OVERLAP.melted]
@@ -142,13 +148,16 @@ function carriedWays(
         const body = { ...at, a: fit.a, b: fit.b };
         // Straight under the other, the two are a stack of boxes.
         const stacked = Math.abs(Math.cos(angle)) < 0.2 ? 6 : 0;
-        const hides = !melted && hidesWords(body, before) ? 250 : 0;
+        // (The one on top of a shout keeps its own paper round its words.)
+        const cramped =
+          crampsWords(body, before, before.speech, clear) ||
+          (melted && crampsWords(before.body, { body, fit }, speech, clear));
         const cost =
           aloneCost(body, fit, speech, hasTail, map) +
           fit.cost +
           stacked +
           less * 4 +
-          hides;
+          (cramped ? CRAMPED[join] : 0);
         return { body, fit, cost };
       }),
     ),

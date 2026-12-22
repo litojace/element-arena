@@ -85,11 +85,13 @@ function tailCost(
   tail: Tail,
   goal: Speech["goals"][number],
   body: Oval,
-  unit: number,
+  { unit, voice }: Speech,
   map: PanelMap,
 ) {
   const { root, tip, clear } = tail;
   const length = Math.hypot(tip.x - root.x, tip.y - root.y) / unit;
+  // (Among a shout's spikes a short tail is one more spike.)
+  const shortest = 13 + VOICE_LOOKS[voice].reach;
   let cost = 0;
   if ("figure" in goal) {
     const far = clear / unit;
@@ -97,7 +99,7 @@ function tailCost(
       Math.max(0, far - 27) * 0.4 +
       // (Across half the panel, nobody follows it.)
       Math.max(0, far - 75) * 2.5 +
-      Math.max(0, 13 - far) * 9 +
+      Math.max(0, shortest - far) * 9 +
       (tip.y < body.y ? 40 : 0);
   } else cost = Math.max(0, length - 40) * 0.4;
   return cost + crossings(tail, goal, map) * 20;
@@ -146,7 +148,7 @@ export function aloneCost(
   if (cost > HOPELESS) return cost + TAIL_UNSEEN;
   tailsOf(body, speech, map).forEach((tail, i) => {
     const goal = speech.goals[i];
-    cost += tailCost(tail, goal, body, unit, map);
+    cost += tailCost(tail, goal, body, speech, map);
     if ("figure" in goal)
       cost +=
         (Math.max(0, Math.abs(x - goal.figure.mouth.x) - a) * 0.15) / unit;
