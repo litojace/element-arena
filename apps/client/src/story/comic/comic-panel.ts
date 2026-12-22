@@ -154,7 +154,7 @@ const layer = (name: LayerName) =>
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground, light } = BACKDROPS[panel.backdrop];
+  const { ground, light, darkSky } = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--el": panel.element && `var(--el-${panel.element})`,
@@ -171,6 +171,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
   if (light) figure.classList.add(`is-light-${light}`);
+  if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);

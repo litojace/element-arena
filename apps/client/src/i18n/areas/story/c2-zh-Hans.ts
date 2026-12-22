@@ -11,7 +11,7 @@ const lines: Lines<typeof storyC2> = {
     "珍珠浅滩。潮水有自己的钟点。最近，它谁的钟点都不管。",
   "story.ch2.opening.holdOn": "下午好。你最好抓住点什么。",
   "story.ch2.opening.teaTime": "快到下午茶时间了。潮水最爱下午茶。",
-  "story.ch2.opening.decree": "奉王命：涨潮。马上。",
+  "story.ch2.opening.decree": "奉王命：\n涨潮。马上。",
   "story.ch2.opening.sameSeal": "一样的印章，Tidelotl的。它往每口井里都寄。",
   "story.ch2.opening.alone": "这事我来搞定。一个人。",
   "story.ch2.opening.related": "你们俩是亲戚？",
@@ -57,6 +57,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.bothWays": "井是两头通的嘛。",
   "story.ch2.night.wentDark": "水的那一边，墨池花园暗了下去。灯笼一盏接一盏。",
   "story.ch2.night.coming": "……一起走吗？",
+  "story.ch2.night.next": "第3章 · 有影子的那位 · 敬请期待",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 慌成一团",
   "story.keeper.kingsBubble": "国王的泡泡：每人打三下！",

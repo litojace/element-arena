@@ -18,6 +18,7 @@ import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
 import { HOLLOW_SET } from "./hollow";
 import { SQUARE_SET } from "./square";
+import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
@@ -39,5 +40,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   WELL_SET,
   ARENA_SET,
   SQUARE_SET,
+  INKPURR_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
 ];

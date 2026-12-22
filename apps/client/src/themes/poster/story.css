@@ -273,10 +273,11 @@
   position: absolute;
   padding: 6px 10px;
   rotate: var(--tilt, 0deg);
-  font: italic 900 clamp(22px, 3.7vw, 34px) / 1 var(--font-body);
+  font: italic 900 clamp(22px, 3.7vw, 34px) / 1.22 var(--font-body);
   font-synthesis: style;
   letter-spacing: 0.01em;
-  white-space: nowrap;
+  text-align: center;
+  white-space: pre;
   color: var(--paper);
   -webkit-text-stroke: 7px var(--ink);
   paint-order: stroke fill;

@@ -21,7 +21,7 @@ export const storyC2 = {
     "Pearlwater Shallows. The tide keeps its own hours. Lately, nobody else's.",
   "story.ch2.opening.holdOn": "Afternoon. You'll want to hold on to something.",
   "story.ch2.opening.teaTime": "It's nearly tea time. The tide loves tea time.",
-  "story.ch2.opening.decree": "BY ROYAL ORDER: HIGH TIDE. NOW.",
+  "story.ch2.opening.decree": "BY ROYAL ORDER:\nHIGH TIDE. NOW.",
   "story.ch2.opening.sameSeal":
     "Same seal. Tidelotl's. It posts them down every well there is.",
   "story.ch2.opening.alone": "I'm handling it. Alone.",
@@ -83,6 +83,7 @@ export const storyC2 = {
   "story.ch2.night.wentDark":
     "Across the water, Inkwell Gardens went dark. One lantern at a time.",
   "story.ch2.night.coming": "…Coming?",
+  "story.ch2.night.next": "Chapter 3 · The One With the Shadow · Coming soon",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · PANICKING",
   "story.keeper.kingsBubble": "The king's bubble: three hits from each of you!",

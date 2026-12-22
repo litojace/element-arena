@@ -20,6 +20,17 @@ export interface PictureTiming {
    */
   slide?: { from: { x: number; y: number }; at: number; ms: number };
   /**
+   * It grows to its size from `x` by `y` of it, about a point of its layer
+   * (percent), from `at` ms on for `ms`: a wave coming nearer from the
+   * horizon, a ring running out over the ground. Still: at its size.
+   */
+  grow?: {
+    from: { x: number; y: number };
+    about: { x: number; y: number };
+    at: number;
+    ms: number;
+  };
+  /**
    * Its fades are the story itself (the lanterns of a garden going dark), so
    * they play with Reduce motion too, slower.
    */
@@ -27,7 +38,7 @@ export interface PictureTiming {
 }
 
 const isTimed = (t: PictureTiming) =>
-  t.at !== undefined || t.until !== undefined || !!t.slide;
+  t.at !== undefined || t.until !== undefined || !!t.slide || !!t.grow;
 
 /** `nodes` in a wrapper that keeps `timing`, or as they are if it has none. */
 export function timed(
@@ -35,12 +46,13 @@ export function timed(
   nodes: HTMLElement[],
 ): HTMLElement[] {
   if (!nodes.length || !isTimed(timing)) return nodes;
-  const { at, until, over, slide, always } = timing;
+  const { at, until, over, slide, grow, always } = timing;
   const classes = [
     "sc-timed",
     at !== undefined && "is-coming",
     until !== undefined && "is-going",
     slide && "is-sliding",
+    grow && "is-growing",
     always && "is-always",
   ];
   const ms = (v: number | undefined) => (v === undefined ? v : `${v}ms`);
@@ -52,17 +64,28 @@ export function timed(
     "--slide-ms": ms(slide?.ms),
     "--slide-x": slide && `${slide.from.x}%`,
     "--slide-y": slide && `${slide.from.y}%`,
+    "--grow-at": ms(grow?.at),
+    "--grow-ms": ms(grow?.ms),
+    "--grow-from": grow && `${grow.from.x} ${grow.from.y}`,
+    "--grow-about": grow && `${grow.about.x}% ${grow.about.y}%`,
   });
   wrapper.append(...nodes);
   return [wrapper];
 }
 
 /** When the last of it has come, gone or arrived, ms from the panel's start. */
-export function timingEnds({ at, until, over = 600, slide }: PictureTiming) {
+export function timingEnds({
+  at,
+  until,
+  over = 600,
+  slide,
+  grow,
+}: PictureTiming) {
   return Math.max(
     0,
     at === undefined ? 0 : at + over,
     until === undefined ? 0 : until + over,
     slide ? slide.at + slide.ms : 0,
+    grow ? grow.at + grow.ms : 0,
   );
 }

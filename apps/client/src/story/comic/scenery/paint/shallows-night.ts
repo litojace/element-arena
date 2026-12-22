@@ -9,6 +9,7 @@
  * - `shallows-idol-top`: the idol's crown underfoot, its frills at the sides;
  * - `shallows-bottle`, `shallows-letter`: the note, corked, and its paper.
  */
+import { LANTERN_SIZE } from "../shallows-lanterns";
 import { FRAME, HORIZON } from "../vale-frame";
 import {
   bloom,
@@ -26,7 +27,7 @@ import {
   tone,
   type Ctx,
 } from "./brush";
-import { LANTERN_SIZE, gardenShore, lanternGlow } from "./shallows-garden";
+import { gardenShore, lanternGlow } from "./shallows-garden";
 import { idolHead } from "./shallows-idol";
 import { onLayer, relight, rimLight } from "./shallows-light";
 import { mossed } from "./shallows-moss";

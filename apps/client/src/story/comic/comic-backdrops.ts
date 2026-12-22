@@ -106,11 +106,17 @@ export function layerPieces(
       `is-${piece.anchor ?? "centre"}`,
       piece.motion ? `is-${piece.motion}` : "",
       piece.box ? "is-boxed" : "",
+      piece.rung ? "is-ringing" : "",
     ]
       .filter(Boolean)
       .join(" ");
     img.dataset.picture = piece.picture;
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
+    if (piece.rung) {
+      const { at, hook } = piece.rung;
+      img.style.setProperty("--ring-at", `${at}ms`);
+      img.style.setProperty("--hook", `${hook.x}% ${hook.y}%`);
+    }
     return timed(piece, [img]);
   });
 }

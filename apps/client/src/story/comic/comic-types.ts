@@ -157,6 +157,7 @@ export interface ComicBubble {
 /**
  * Lettered sound: the same letters in every language (03-chapter-1.md),
  * or `{ line }` for the few written in each (a sung note's name, a sign).
+ * A long one breaks where its line has a "\n", centred.
  */
 export interface ComicSound {
   text: string | { line: MessageKey };

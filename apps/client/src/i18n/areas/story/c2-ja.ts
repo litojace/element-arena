@@ -13,7 +13,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.holdOn": "ごきげんよう。何かにつかまっておくといいぞ。",
   "story.ch2.opening.teaTime":
     "もうすぐお茶の時間だ。潮はお茶の時間が大好きでね。",
-  "story.ch2.opening.decree": "王の命令である：満潮。いますぐ。",
+  "story.ch2.opening.decree": "王の命令である：\n満潮。いますぐ。",
   "story.ch2.opening.sameSeal":
     "同じ印だ。Tidelotlの。井戸という井戸に送りつけてる。",
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
@@ -69,6 +69,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.coming": "…来る？",
+  "story.ch2.night.next": "第3章 · 影のあるほう · 近日公開",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 大パニック",
   "story.keeper.kingsBubble": "王さまの泡：ひとり3回ずつ叩いて！",

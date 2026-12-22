@@ -13,7 +13,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.holdOn": "좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요.",
   "story.ch2.opening.teaTime":
     "곧 티타임이에요. 밀물은 티타임을 정말 좋아하거든요.",
-  "story.ch2.opening.decree": "어명이다: 밀물. 지금 당장.",
+  "story.ch2.opening.decree": "어명이다:\n밀물. 지금 당장.",
   "story.ch2.opening.sameSeal":
     "똑같은 도장이에요. Tidelotl 거예요. 우물마다 다 보내요.",
   "story.ch2.opening.alone": "제가 처리할게요. 혼자서요.",
@@ -67,6 +67,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "물 건너 잉크병 정원이 어두워졌어요. 등불이 하나씩 꺼지면서요.",
   "story.ch2.night.coming": "…같이 갈래요?",
+  "story.ch2.night.next": "3장 · 그림자가 있는 쪽 · 곧 공개",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · 패닉 중",
   "story.keeper.kingsBubble": "왕의 거품: 한 명당 세 번씩!",

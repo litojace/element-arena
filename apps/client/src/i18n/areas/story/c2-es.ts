@@ -13,7 +13,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.holdOn": "Buenas tardes. Te conviene agarrarte de algo.",
   "story.ch2.opening.teaTime":
     "Ya casi es la hora del té. A la marea le encanta.",
-  "story.ch2.opening.decree": "POR ORDEN REAL: MAREA ALTA. YA.",
+  "story.ch2.opening.decree": "POR ORDEN REAL:\nMAREA ALTA. YA.",
   "story.ch2.opening.sameSeal":
     "El mismo sello. De Tidelotl. Los manda por todos los pozos que hay.",
   "story.ch2.opening.alone": "Yo me encargo. Por mi cuenta.",
@@ -67,6 +67,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Al otro lado, los Jardines del Tintero se apagaron. Farol por farol.",
   "story.ch2.night.coming": "…¿Vienes?",
+  "story.ch2.night.next": "Capítulo 3 · Quien tiene la sombra · Muy pronto",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.
   "story.keeper.panicking": "{title} · EN PÁNICO",
   "story.keeper.kingsBubble": "La burbuja del rey: ¡tres golpes cada uno!",
