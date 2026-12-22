@@ -318,7 +318,7 @@ export const CHAPTER_7_YARD: Comic = {
             {
               who: "coilemur",
               line: "story.ch7.yard.thatLever",
-              left: 25,
+              left: 3,
               right: 32,
               top: 8,
               at: 500,
@@ -326,7 +326,7 @@ export const CHAPTER_7_YARD: Comic = {
             {
               who: "coilemur",
               line: "story.ch7.yard.sameTime",
-              left: 25,
+              left: 3,
               right: 32,
               top: 28,
               at: 2900,
@@ -336,7 +336,7 @@ export const CHAPTER_7_YARD: Comic = {
               line: "story.ch7.yard.rightHere",
               left: 70,
               right: 2,
-              top: 8,
+              top: 30,
               at: 5200,
             },
           ],

@@ -171,7 +171,7 @@ export const CHAPTER_7_BEAT: Comic = {
               echo: true,
               noShadow: true,
               fall: { at: 2300, ms: 500 },
-              spot: { x: 41, bottom: 37, height: 17 },
+              spot: { x: 34.5, bottom: 36, height: 17 },
             },
             {
               who: "tidefin",
@@ -181,7 +181,7 @@ export const CHAPTER_7_BEAT: Comic = {
               echo: true,
               noShadow: true,
               fall: { at: 2600, ms: 500 },
-              spot: { x: 65, bottom: 35, height: 19 },
+              spot: { x: 42, bottom: 39, height: 18 },
             },
             {
               who: "coilemur",
@@ -209,7 +209,7 @@ export const CHAPTER_7_BEAT: Comic = {
               line: "story.ch7.beat.moreFall",
               left: 14,
               right: 48,
-              top: 16,
+              top: 8,
               at: 3000,
             },
             {
@@ -217,7 +217,7 @@ export const CHAPTER_7_BEAT: Comic = {
               line: "story.ch7.beat.betweenShouts",
               left: 54,
               right: 3,
-              top: 8,
+              top: 22,
               at: 4700,
             },
           ],

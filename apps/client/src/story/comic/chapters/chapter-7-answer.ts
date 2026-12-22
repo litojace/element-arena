@@ -360,7 +360,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               line: "story.ch7.answer.goodHere",
               left: 56,
               right: 3,
-              top: 12,
+              top: 27,
               at: 4100,
             },
           ],

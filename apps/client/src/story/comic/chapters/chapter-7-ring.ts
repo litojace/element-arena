@@ -350,7 +350,7 @@ export const CHAPTER_7_RING: Comic = {
               pose: "idle",
               facing: "right",
               noShadow: true,
-              spot: { x: 20, bottom: -9, height: 56 },
+              spot: { x: 20, bottom: -13, height: 56 },
             },
             {
               who: "coilemur",
@@ -358,7 +358,7 @@ export const CHAPTER_7_RING: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: true,
-              spot: { x: 48, bottom: -9, height: 58 },
+              spot: { x: 48, bottom: -13, height: 58 },
             },
             {
               who: "voltkit",
@@ -367,7 +367,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               moods: [{ at: 5200, mood: "happy" }],
               noShadow: true,
-              spot: { x: 62, bottom: -9, height: 52 },
+              spot: { x: 62, bottom: -13, height: 52 },
             },
           ],
           bubbles: [
@@ -392,7 +392,7 @@ export const CHAPTER_7_RING: Comic = {
               line: "story.ch7.ring.illCount",
               left: 56,
               right: 3,
-              top: 8,
+              top: 30,
               at: 4900,
             },
           ],

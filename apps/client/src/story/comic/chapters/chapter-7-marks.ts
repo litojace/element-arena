@@ -78,7 +78,7 @@ export const CHAPTER_7_MARKS: Comic = {
               line: "story.ch7.marks.knowTheFeeling",
               left: 62,
               right: 3,
-              top: 14,
+              top: 28,
               at: 5000,
             },
           ],
