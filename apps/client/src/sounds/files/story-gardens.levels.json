@@ -26,14 +26,14 @@
   "story-flame": {
     "phone": -24.6,
     "full": -23.2,
-    "recipePhone": -47.5,
-    "recipeFull": -49.3
+    "recipePhone": -45.8,
+    "recipeFull": -47.5
   },
   "story-kettle": {
     "phone": -16.5,
     "full": -18.5,
-    "recipePhone": -44.9,
-    "recipeFull": -46.4
+    "recipePhone": -46.1,
+    "recipeFull": -47.6
   },
   "story-knock-leaves": {
     "phone": -16.8,
@@ -56,8 +56,8 @@
   "story-oars": {
     "phone": -20.1,
     "full": -21.9,
-    "recipePhone": -43.8,
-    "recipeFull": -45.2
+    "recipePhone": -44.3,
+    "recipeFull": -45.7
   },
   "story-pops": {
     "phone": -13.1,
@@ -74,8 +74,8 @@
   "story-purrs": {
     "phone": -21.2,
     "full": -14.9,
-    "recipePhone": -39.7,
-    "recipeFull": -41.5
+    "recipePhone": -39.3,
+    "recipeFull": -41
   },
   "story-swallow": {
     "phone": -20.6,
