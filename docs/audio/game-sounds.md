@@ -2,8 +2,10 @@
 
 Owner, 22 Dec: "còn âm thanh nào trong game cần làm lại thì làm nha". This is
 step 1: every moment outside the champions' skills that has, or should have, a
-sound; what plays today; and what to do with it. The first sounds are made
-("The pilot", next); the owner has not heard them yet.
+sound; what played before; and what to do with it. The first two groups are
+made ("The pilot" and "The silent attacks", next), and the owner approved
+their clips the same day ("Duyệt âm thanh boss"). "Today" below is the game
+before them.
 Skills are in [skill-sounds.md](skill-sounds.md).
 
 Verdicts: **KEEP** as it is. **REDO** as a recording. **ADD** where there is
@@ -15,14 +17,14 @@ Made: hits (yours, on you, between others, misses, KOs), dash, jump, land, the
 countdown, ultimate ready, "OPEN!", down, helped up, back up, the tap, a
 purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
 
-| Where                                                                     | What                                                                |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `apps/client/src/game-audio/fight-sounds.ts`, `menu-sounds.ts`, `bosses/` | Which clips each moment plays, and how loud (`levels.ts`: the rank) |
-| `apps/client/src/game-audio/raid-tracker.ts`                              | What happens in a raid, read from its snapshots; plays nothing      |
-| `apps/client/src/game-audio/raid-audio.ts`                                | Who hears it, and how                                               |
-| `apps/client/src/game-audio/mix-bus.ts`                                   | Three lanes (alerts, skills, small), and who holds whom down        |
-| `apps/client/src/game-audio/game-audio.ts`                                | Loads the sheets with the skills' `SheetLibrary`, plays a part      |
-| `apps/client/src/sounds/game/`                                            | The sheets, baked by `scripts/sounds/bake-game.py`; `CREDITS.md`    |
+| Where                                                                     | What                                                                      |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `apps/client/src/game-audio/fight-sounds.ts`, `menu-sounds.ts`, `bosses/` | Which clips each moment plays, and how loud (`levels.ts`: the rank)       |
+| `apps/client/src/game-audio/raid-tracker.ts`                              | What happens in a raid, read from its snapshots; plays nothing            |
+| `apps/client/src/game-audio/raid-audio.ts`                                | Who hears it, and how                                                     |
+| `apps/client/src/game-audio/mix-bus.ts`                                   | The lanes (alerts, skills, your ultimate, small), and who holds whom down |
+| `apps/client/src/game-audio/game-audio.ts`                                | Loads the sheets with the skills' `SheetLibrary`, plays a part            |
+| `apps/client/src/sounds/game/`                                            | The sheets, baked by `scripts/sounds/bake-game.py`; `CREDITS.md`          |
 
 - **Loading.** The fight's and the menus' sheets are decoded after the
   Lobby's song and stay. A boss's comes behind the raid's loading screen and
@@ -32,7 +34,8 @@ purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
   `bosses/index.ts`. A warning is played a little slower or faster (0.8 to
   1.25 times) so it ends on the blow, however long the raid gives.
 - **Ducking.** A warning holds small sounds 7 dB down for 0.7 s, and the
-  skills 5 dB down until its blow; a hit on you holds the skills 5 dB and
+  skills 5 dB down until its blow, your own ultimate 6 dB further (it rings
+  for seconds, in a lane of its own inside the skills'); a hit on you holds the skills 5 dB and
   small sounds 6 dB down for 0.15 s; an ultimate, small sounds 5 dB for
   0.9 s. Nothing is made louder. Each sound is ducked in one place: a skill
   under another skill in `skill-audio/make-room.ts`, all else in `mix-bus.ts`.
@@ -77,14 +80,35 @@ How often each stands out over the median of the 0.5 s before it, today and
 with all the new sounds (skills too). `scenes.ts` stages the fights,
 `moments.ts` says when, `compare.py` measures.
 
-| Nine raids of 50 s, four raiders, 98 warnings | Today | New |
-| --------------------------------------------- | ----- | --- |
-| A boss's warning, by 6 dB                     | 68%   | 77% |
-| A hit on you, by 6 dB (19 of them)            | 87%   | 82% |
-| A hit you land, by 3 dB                       | 82%   | 73% |
+| 21 raids of 50 s, four raiders     | Today | New | 8 dB, not taken |
+| ---------------------------------- | ----- | --- | --------------- |
+| A boss's warning, by 6 dB          | 72%   | 75% | 79%             |
+| A hit on you, by 6 dB (62 of them) | 85%   | 84% | 98%             |
+| A hit you land, by 3 dB            | 83%   | 74% | 74%             |
 
-The last is on purpose: today a hit you land is 3 dB louder than one you
-take, now it is 4 dB quieter. The raid's median is 2 dB under today's.
+"New" holds the skills 5 dB down until a boss's blow, the mix the owner
+approved. Holding them 8 dB down makes a hit on you easier to hear still: take
+it up if players say those are hard to hear. A hit you land stands out less on
+purpose: before, it was 3 dB louder than one you take, now it is 4 dB quieter.
+The raid's median is 2 dB under what it was.
+
+Your own ultimate rings through the next warning, so it goes 6 dB further
+down. Six raids where it goes off just as a warning starts
+(`scenes.ts raid-ultimate`, Voltkit, Glacelle and Terradon), two renders:
+
+| By 6 dB                                    | Today | Without  | With     |
+| ------------------------------------------ | ----- | -------- | -------- |
+| A warning within 4 s of your ultimate (26) | 77%   | 65%      | 85 – 88% |
+| All their warnings (47)                    | 77%   | 72 – 74% | 83 – 87% |
+
+Tidelotl's, Inkpurr's, Prismell's and Lumiwick's own raids keep their old
+cues for now, in the new mix. One raid of 50 s each, `BOSS=<id>`:
+
+| Four raids together, 37 warnings | Today | New |
+| -------------------------------- | ----- | --- |
+| A boss's warning, by 6 dB        | 65%   | 78% |
+| A hit on you, by 6 dB            | 64%   | 91% |
+| A hit you land, by 3 dB          | 89%   | 77% |
 
 | Three rounds of 2v2       | Today | New  |
 | ------------------------- | ----- | ---- |

@@ -124,7 +124,7 @@ No court has an ambience: no crowd, sea, forge or wind under a match, and no dru
 
 ## Sound effects
 
-Effects are synthesized, not recorded (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
+What has no recording is synthesized (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
 
 ### Recorded sounds: the story's
 
@@ -141,7 +141,9 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 
   `tests/unit/story-sounds.test.ts` holds the measurements.
 
-Battle and skill sounds stay synthesized.
+### Recorded sounds: the fight's, the menus' and the bosses'
+
+Hits, moves, the countdown, the tap, a purchase, a match found, and the raids of Cragmuff, Snoozaku and the Storm Twins (22 Dec): [docs/audio/game-sounds.md](audio/game-sounds.md). A sheet that can't be had leaves the synthesized sound.
 
 ### Skill sounds: every champion its own
 

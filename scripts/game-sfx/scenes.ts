@@ -175,13 +175,15 @@ function teams() {
   );
   return { snaps, meta: { mode: "teams", arena: arena.arenaId } };
 }
+/** BOSS=<id> (raid-roster.ts) for another boss than Cragmuff. */
+const BOSS = process.env.BOSS ?? "grumblecrag";
 function raid(seconds = SECONDS) {
   const { snaps } = whole(
-    { kind: "raid", boss: "grumblecrag", fighters: FIGHTERS },
+    { kind: "raid", boss: BOSS, fighters: FIGHTERS },
     SEED,
     seconds,
   );
-  return { snaps, meta: { mode: "raid", boss: "grumblecrag" } };
+  return { snaps, meta: { mode: "raid", boss: BOSS } };
 }
 /**
  * The hardest moment to hear a boss in: your own ultimate goes off just as a
@@ -195,7 +197,7 @@ function raidUltimate() {
   const { snaps } = whole(
     {
       kind: "raid",
-      boss: "grumblecrag",
+      boss: BOSS,
       fighters: [["me", champion], ...others],
     },
     SEED,
@@ -210,7 +212,7 @@ function raidUltimate() {
       return true;
     },
   );
-  return { snaps, meta: { mode: "raid", boss: "grumblecrag" } };
+  return { snaps, meta: { mode: "raid", boss: BOSS } };
 }
 const ULTIMATE_EVERY = 7;
 
