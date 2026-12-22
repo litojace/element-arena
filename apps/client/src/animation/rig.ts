@@ -56,6 +56,7 @@ import {
 } from "./assets";
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
+import { castingHand, drawCastLight } from "../champion-redesign/cast-light";
 import { redesignOf } from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
@@ -1990,7 +1991,16 @@ export class FighterRig {
     const casting = attack || !!pose.charging;
     if (casting) this.castRadius = skill === 3 ? 12 : skill === 1 ? 9 : 6;
     this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
-    if (this.castLit > 0) {
+    const redesign = redesignOf(this.character);
+    if (this.castLit > 0 && redesign) {
+      const [hx, hy] = castingHand(redesign, dir === "right" ? "left" : dir),
+        hand = at("armR", dir === "right" ? 200 - hx : hx, hy);
+      drawCastLight(g, [hand.x, hand.y], {
+        color,
+        radius: this.castRadius * sc,
+        lit: eased(this.castLit),
+      });
+    } else if (this.castLit > 0) {
       const lit = eased(this.castLit);
       const radius = this.castRadius;
       g.lineStyle(2, color, 0.65 * lit).strokeCircle(

@@ -1,0 +1,84 @@
+import type { CharacterId } from "@arena/shared";
+import { FighterRig } from "../../apps/client/src/animation/rig";
+import { rigAssets } from "../../apps/client/src/animation/assets";
+import type {
+  AnimationPose,
+  AnimationState,
+} from "../../apps/client/src/animation/controller";
+
+/** A call a rig made on a graphics object: its name and what it passed. */
+export type Drawn = readonly [name: string, args: number[]];
+
+/** Just enough of a Phaser object for a rig to pose it or draw with it. */
+function fakeObject(calls?: Drawn[]) {
+  const own: Record<string, unknown> = {
+    x: 0,
+    y: 0,
+    rotation: 0,
+    scaleX: 1,
+    scaleY: 1,
+    alpha: 1,
+    texture: { key: "" },
+  };
+  const object: any = new Proxy(own, {
+    set: (_, name: string, value) => {
+      own[name] = value;
+      return true;
+    },
+    get: (_, name: string) => {
+      if (name in own) return own[name];
+      if (name === "setFrame" || name === "then") return undefined;
+      return (...args: any[]) => {
+        calls?.push([name, args]);
+        if (name === "setPosition") [own.x, own.y] = args;
+        if (name === "setRotation") own.rotation = args[0];
+        if (name === "setAlpha") own.alpha = args[0];
+        if (name === "setTexture") own.texture = { key: args[0] };
+        if (name === "setScale")
+          [own.scaleX, own.scaleY] = [args[0], args[1] ?? args[0]];
+        return object;
+      };
+    },
+  });
+  return object;
+}
+
+const REST: AnimationPose = {
+  hp: 100,
+  speed: 0,
+  angle: Math.PI / 2,
+  dash: false,
+  jump: false,
+};
+/** A champion's rig without Phaser, standing at (200, 174). */
+export function fakeRig(id: CharacterId) {
+  const images: any[] = [],
+    drawn: Drawn[] = [];
+  const scene = {
+    time: { now: 0 },
+    textures: { exists: () => true },
+    add: {
+      container: () => fakeObject(),
+      graphics: () => fakeObject(drawn),
+      image: (x: number, y: number, key: string) => {
+        const image = fakeObject().setPosition(x, y).setTexture(key);
+        images.push(image);
+        return image;
+      },
+    },
+  };
+  const rig = new FighterRig(scene as any, id, rigAssets(id));
+  return {
+    rig,
+    /** The part whose texture's name holds this. */
+    part: (name: RegExp) => images.find((i) => name.test(i.texture.key))!,
+    /** What it drew, live, in the frame rendered at `now` (ms). */
+    frame(now: number, pose: Partial<AnimationPose> = {}): Drawn[] {
+      drawn.length = 0;
+      rig.render({ ...REST, ...pose }, 200, 174, now, 1, false);
+      return [...drawn];
+    },
+    start: (move: AnimationState, now: number) =>
+      rig.controller.trigger(move, now),
+  };
+}

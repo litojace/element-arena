@@ -90,6 +90,8 @@ export interface Redesign {
   tailDrop?: number;
   /** How much lower its fighting brow sits (art units): under a band, or (less than 0) over small eyes. */
   lowBrow?: number;
+  /** Where its hand casts from on the `armR` part, if not a soft build's paw. */
+  castHand?: Record<RedesignView, readonly [number, number]>;
   /** The most it swings up (radians), for one whose end would hide behind the wings. */
   tailLift?: number;
   /** The widest its wings open in a move (1: as at rest), short of the tail's end. */
