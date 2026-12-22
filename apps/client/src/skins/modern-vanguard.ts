@@ -50,6 +50,12 @@ const STAR = "#fff6c8";
 const cx = (k: Kit) => k.C + k.side * 3;
 /** Which way the profile faces: +1 right, -1 left (1 from the front and back). */
 const dir = (k: Kit) => k.side || 1;
+/** Tidefin's visor band, tied round its head (its pods sit at the ends). */
+export function riptideVisor(k: Kit) {
+  const [back, front] = k.side ? [27, 31] : [36, 36];
+  const [left, right] = k.side < 0 ? [front, back] : [back, front];
+  return tiedRound(k, k.ht + 20, [k.hx - left, k.hx + right]);
+}
 /** Drawn once for the right-facing profile, mirrored for the left one. */
 const prof = (k: Kit, x: number, svg: string) =>
   k.side < 0
@@ -525,30 +531,56 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       );
     // A visor band across the forehead, clear of the eyes; from behind the band only.
     const y = k.ht + 14;
+    const visor = riptideVisor(k);
     if (k.back)
       k.put(
         "flame",
-        k.line(
-          `M${k.hx - 34} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 34} ${y + 6}`,
-          "#2a4a7a",
-          4,
+        visor.fit(
+          k.line(
+            `M${k.hx - 34} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 34} ${y + 6}`,
+            "#2a4a7a",
+            4,
+          ),
         ),
       );
     else if (k.side)
       k.put(
         "flame",
-        prof(
-          k,
-          k.hx,
+        visor.fit(
+          prof(
+            k,
+            k.hx,
+            k.line(
+              `M${k.hx - 26} ${y + 8}Q${k.hx + 4} ${y - 2} ${k.hx + 30} ${y + 4}`,
+              "#2a4a7a",
+              4.4,
+            ) +
+              k.lume(
+                "pulse",
+                k.line(
+                  `M${k.hx + 14} ${y + 1}L${k.hx + 30} ${y + 3}`,
+                  L.glow,
+                  2.2,
+                ),
+                0,
+                L.glow,
+              ),
+          ),
+        ),
+      );
+    else
+      k.put(
+        "flame",
+        visor.fit(
           k.line(
-            `M${k.hx - 26} ${y + 8}Q${k.hx + 4} ${y - 2} ${k.hx + 30} ${y + 4}`,
+            `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
             "#2a4a7a",
             4.4,
           ) +
             k.lume(
               "pulse",
               k.line(
-                `M${k.hx + 14} ${y + 1}L${k.hx + 30} ${y + 3}`,
+                `M${k.hx - 18} ${y + 1.5}Q${k.hx} ${y - 3} ${k.hx + 18} ${y + 1.5}`,
                 L.glow,
                 2.2,
               ),
@@ -556,25 +588,6 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
               L.glow,
             ),
         ),
-      );
-    else
-      k.put(
-        "flame",
-        k.line(
-          `M${k.hx - 36} ${y + 6}Q${k.hx} ${y - 4} ${k.hx + 36} ${y + 6}`,
-          "#2a4a7a",
-          4.4,
-        ) +
-          k.lume(
-            "pulse",
-            k.line(
-              `M${k.hx - 18} ${y + 1.5}Q${k.hx} ${y - 3} ${k.hx + 18} ${y + 1.5}`,
-              L.glow,
-              2.2,
-            ),
-            0,
-            L.glow,
-          ),
       );
   },
   // Prism Sentinel: a hex plate with a prism, a hex shield at its right

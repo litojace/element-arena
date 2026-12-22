@@ -8,7 +8,7 @@ import {
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
-import { VANGUARD_LOOK } from "./modern-vanguard";
+import { riptideVisor, VANGUARD_LOOK } from "./modern-vanguard";
 import { bandFront, skullTop, wrapBandLine } from "./head-fit";
 
 /**
@@ -203,6 +203,7 @@ const DETAILS: Details = {
   tidefin(k) {
     const L = VANGUARD_LOOK.tidefin;
     const y = k.ht + 14;
+    const visor = riptideVisor(k);
     const pod = (x: number, yy: number) =>
       k.circle(x, yy, 3.4, STEEL, k.ink, 0.7) +
       k.lume("pulse", k.circle(x, yy, 1.5, L.glow, "none", 0), 1, L.glow);
@@ -215,8 +216,8 @@ const DETAILS: Details = {
           k.ink,
           0.8,
         ) +
-          pod(k.hx - 33, y + 6) +
-          pod(k.hx + 33, y + 6),
+          pod(visor.at(k.hx - 33), y + 6) +
+          pod(visor.at(k.hx + 33), y + 6),
       );
     else if (k.side)
       k.put(
@@ -262,8 +263,8 @@ const DETAILS: Details = {
             2,
             L.glow,
           ) +
-          pod(k.hx - 35, y + 6) +
-          pod(k.hx + 35, y + 6),
+          pod(visor.at(k.hx - 35), y + 6) +
+          pod(visor.at(k.hx + 35), y + 6),
       );
   },
   // Prism Sentinel: the hex shield cut into facets that catch the light

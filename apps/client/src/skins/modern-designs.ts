@@ -1,3 +1,4 @@
+import { tiedRound } from "./head-stretch";
 import { epicBackCut, sewnOnEpicBack } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
@@ -609,7 +610,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
         y = k.ht + 10;
       const shell = k.path(`M${x - 11} ${y}Q${x - 12} ${y - 14} ${x} ${y - 16}Q${x + 12} ${y - 14} ${x + 11} ${y}Z`, "#ffb3cf") +
         k.line(`M${x} ${y}V${y - 15}M${x - 5} ${y}L${x - 8} ${y - 13}M${x + 5} ${y}L${x + 8} ${y - 13}`, "#e8869f", 0.8);
-      k.put("flame", k.line(`M${x - 40} ${y + 6}Q${x} ${y - 6} ${x + 40} ${y + 6}`, "#ffd1e0", 2) + shell +
+      k.put("flame", tiedRound(k, y + 5, [x - 40, x + 40]).fit(k.line(`M${x - 40} ${y + 6}Q${x} ${y - 6} ${x + 40} ${y + 6}`, "#ffd1e0", 2)) + shell +
         k.lume("pulse", k.circle(x, y - 2, 3, pearl, "#c9b8b0", 0.5), 0, "#ffffff"));
     },
     // Sunflower Sweetheart: a sunflower clip by the orange, heart antennae and a cheer top.
