@@ -64,6 +64,55 @@ es: Por un día
 zh: 才好了一天
 ja: 一日だけ
 ko: 하루만
+= +story.ch1.planB.title | title
+en: Plan B
+vi: Kế Hoạch B
+es: Plan B
+zh: B计划
+ja: プランB
+ko: 플랜 B
+= +story.ch1.planC.title | title
+en: Four Seconds
+vi: Bốn Giây
+es: Cuatro segundos
+zh: 四秒
+ja: 四秒
+ko: 4초
+= +story.ch1.rump.title | title
+en: The Other Me
+vi: Một Tui Khác
+es: Mi otro yo
+zh: 另一个我
+ja: もうひとりのオレ
+ko: 또 다른 나
+= +story.ch1.rumpWon.title | title
+en: New Champion
+vi: Nhà Vô Địch Mới
+es: Hay nuevo título
+zh: 新冠军
+ja: 新チャンピオン
+ko: 새 챔피언
+= +story.ch1.canyon.title | title
+en: Plan C
+vi: Kế Hoạch C
+es: Plan C
+zh: C计划
+ja: プランC
+ko: 플랜 C
+= +story.ch1.knock.title | title
+en: The Old Knock
+vi: Gõ Cửa Kiểu Xưa
+es: A la antigua
+zh: 老规矩敲门
+ja: 昔ながらのノック
+ko: 옛날식 노크
+= +story.ch1.knockWon.title | title
+en: Still Warm
+vi: Vẫn Còn Nóng
+es: Sigue calientito
+zh: 还热着呢
+ja: まだあったかい
+ko: 아직 따뜻해요
 == Opening · page 1, the valley
 = story.ch1.opening.place | caption
 en: Stonewool Vale.
@@ -236,7 +285,7 @@ ja: …待って、あれオレ？かっこいいじゃん。
 ko: …잠깐, 저거 나야? 멋진데.
 = +story.ch1.shh.echoes | Wombolder
 en: Oh. Echoes. Our tussles leave them behind. When the Hum's off, they get loose.
-vi: À, Echo đó. Có trận để lại một đứa. Tiếng Ngân lệch là tụi nó sổng ra.
+vi: À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra.
 es: Ah, son Ecos. Salen de nuestros amistosos. Si el Son desafina, se escapan.
 zh: 哦，是回响，切磋留下来的。共鸣一跑调，它们就全跑出来了。
 ja: ああ、エコーか。手合わせのあとに残るんだ。ひびきがずれると、あちこちに出てくる。
@@ -265,11 +314,11 @@ ja: …今のが「静かに」ですか？
 ko: …그게 조용히 한 거예요?
 = +story.ch1.planB.over | Wombolder
 en: Plan B: we climb over.
-vi: Kế hoạch B: mình leo qua.
-es: Plan B: pasamos por arriba.
-zh: B计划：从上面翻过去。
-ja: プランB。上を越えていく。
-ko: 플랜 B. 위로 넘어가자.
+vi: Kế hoạch B: mình leo lên cột đá, rồi trèo qua tường.
+es: Plan B: trepamos por las columnas y pasamos por arriba.
+zh: B计划：爬上石柱，从上面翻过去。
+ja: プランB。石の柱に登って、上を越えていく。
+ko: 플랜 B. 돌기둥에 올라가서 위로 넘어가자.
 == The Sprout (P5)
 = +story.ch1.sprout.hello | Pangrove
 en: Hi! I'm Pangrove. I dug twelve holes, and now there's an Echo in every one.
@@ -381,7 +430,7 @@ ja: 止まって！あの峡谷は、目立ちたがりを食べちゃうよ。�
 ko: 멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요.
 = +story.ch1.rule.show | Coach Cocoa
 en: Show me the two of you can fight as a pair, and I'll let you through.
-vi: Hai đứa đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua.
+vi: Tìm một bạn đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua.
 es: Demuestren que saben pelear en equipo y los dejo pasar.
 zh: 让我瞧瞧你们俩会不会打配合。会，就放你们过去。
 ja: ふたりで息を合わせて戦えるところ、見せてごらん。そしたら通してあげる。
@@ -477,14 +526,14 @@ ko: 중간에 에코가 있어요. 우리 둘이 맡아요. 떨어지는 바위 
 == Ask Why, after stage T5 (P10)
 = +story.ch1.askWhy.threePlans | Wombolder
 en: That's three plans! How do we get past that thing?
-vi: Ba kế hoạch rồi đó! Làm sao mới qua được bác Cragmuff đây?
+vi: Ba kế hoạch rồi đó! Làm sao mới vào gặp được bác Cragmuff đây?
 es: ¡Ya van tres planes! ¿Cómo pasamos a Cragmuff?
 zh: 三个计划都试了！到底怎么才能过Cragmuff那一关？
 ja: もうプランCだよ！どうやったら、あそこを抜けられるの？
 ko: 벌써 세 번째 작전이야! 대체 어떻게 해야 들어가지?
 = story.ch1.askWhy.ask | Terradon
 en: Little one, you keep asking how to get past it. Ask why it won't move.
-vi: Con cứ hỏi làm sao để qua. Vậy có ai hỏi vì sao Cragmuff đứng đó chưa?
+vi: Con cứ hỏi làm sao để vào. Vậy có ai hỏi vì sao Cragmuff ở mãi trong đó chưa?
 es: Siempre preguntas cómo pasar. Pregunta por qué no se mueve.
 zh: 小家伙，你光问怎么过去。就没想过问问它，为什么不肯动？
 ja: ちびよ、抜け方ばかり聞くでない。あやつが動かんわけを聞くのじゃ。
@@ -709,7 +758,7 @@ ja: 手合わせに来たのだろう。門は開いている。…一度だけ�
 ko: 대련하러 왔다며. 문은 열려 있다. …한 판만이다.
 = +story.ch1.oneNight.everybody | caption
 en: It said one match. It was the whole village, all day long.
-vi: Nói một trận thôi, mà cả làng ra giao lưu nguyên ngày.
+vi: Cragmuff nói một trận thôi. Vậy mà cả làng ra giao lưu nguyên ngày.
 es: Dijo que solo uno. Jugó toda la aldea, todo el día.
 zh: 说好就一场。结果全村轮着来，切磋了一整天。
 ja: 一度のはずだった。なのに村のみんなで、一日じゅう手合わせした。
@@ -818,7 +867,7 @@ ja: Terradon：…あと一人、入れるぞ。
 ko: Terradon: …한 명 더 들어올 자리가 있단다.
 = story.line.comingOrWhat | Wombolder
 en: Wombolder: You coming or what?
-vi: Wombolder: Bạn có vào không đây?
+vi: Wombolder: Bạn vào đây đỡ chung với tụi tui đi!
 es: Wombolder: ¿Vienes o qué?
 zh: Wombolder：你到底来不来？
 ja: Wombolder：来るの？来ないの？
@@ -889,11 +938,11 @@ ja: トンネルにエコーがいる。静かに戦わないと、天井が落�
 ko: 땅굴에 에코가 있어요. 조용히 싸워요. 안 그러면 천장이 무너져요.
 = +story.why.c1.t3 | card
 en: Clear the Echoes out of Pangrove's twelve holes, then climb over.
-vi: Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo qua núi.
-es: Saca a los Ecos de los doce hoyos de Pangrove y luego trepa.
-zh: 请走Pangrove十二个洞里的回响，然后翻过山。
-ja: Pangroveの十二個の穴からエコーを追い出して、山を越えよう。
-ko: Pangrove의 구멍 열두 개에서 에코를 내보내고 위로 넘어가요.
+vi: Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.
+es: Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.
+zh: 请走Pangrove十二个洞里的回响，然后爬上石柱。
+ja: Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。
+ko: Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요.
 = +story.why.c1.t4 | card
 en: Show Coach Cocoa you can fight beside a friend.
 vi: Cho Coach Cocoa thấy bạn biết đánh cặp.
@@ -917,8 +966,8 @@ ja: Pangroveと峡谷を駆け抜けよう。落石に注意。
 ko: Pangrove와 협곡을 달려요. 떨어지는 바위 조심!
 = +story.why.c1.t7 | card
 en: Stay in the ring till the pillar sings. That's how you knock.
-vi: Đứng trong vòng tròn tới khi cây cột ngân lên. Ở đây gõ cửa kiểu đó.
-es: Defiende el círculo hasta que cante el pilar. Así se toca la puerta.
+vi: Đứng trong vòng tròn tới khi cột ngân lên. Ở đây gõ cửa vậy đó.
+es: Defiende el círculo hasta que el pilar cante. Aquí se toca así.
 zh: 守住圆圈，直到柱子响起来。这儿就是这么敲门的。
 ja: 柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。
 ko: 기둥이 울릴 때까지 원 안에 서 있어요. 여기선 그게 노크예요.

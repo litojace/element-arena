@@ -16,6 +16,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Đi Chỗ Khác |
 | title | Một Lúc Lâu | Ngồi Với Nhau Một Lúc |
 | title | Được Một Đêm | Được Một Ngày |
+| title | _(new)_ | Kế Hoạch B |
+| title | _(new)_ | Bốn Giây |
+| title | _(new)_ | Một Tui Khác |
+| title | _(new)_ | Nhà Vô Địch Mới |
+| title | _(new)_ | Kế Hoạch C |
+| title | _(new)_ | Gõ Cửa Kiểu Xưa |
+| title | _(new)_ | Vẫn Còn Nóng |
 
 ### Opening · page 1, the valley
 
@@ -84,7 +91,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mayor Plod | _(new)_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
 | Wombolder | _(new)_ | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
 | Wombolder | _(new)_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
-| Wombolder | _(new)_ | À, Echo đó. Có trận để lại một đứa. Tiếng Ngân lệch là tụi nó sổng ra. |
+| Wombolder | _(new)_ | À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra. |
 | Wombolder | _(new)_ | Giao lưu với tụi nó một trận là yên ngay. |
 
 ### New page after stage T2, Plan A lands (P4)
@@ -93,7 +100,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Wombolder | _(new)_ | Kế hoạch A đang ngon lành. Rồi cái hầm sập xuống đầu tui. |
 | Mayor Plod | _(new)_ | …Vậy mà gọi là đi khẽ đó hả? |
-| Wombolder | _(new)_ | Kế hoạch B: mình leo qua. |
+| Wombolder | _(new)_ | Kế hoạch B: mình leo lên cột đá, rồi trèo qua tường. |
 
 ### The Sprout (P5)
 
@@ -129,7 +136,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Coach Cocoa | _(new)_ | Dừng lại! Hẻm núi này chuyên nuốt mấy đứa ra vẻ ta đây. Cấm vào một mình. |
-| Coach Cocoa | _(new)_ | Hai đứa đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua. |
+| Coach Cocoa | _(new)_ | Tìm một bạn đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua. |
 | Terradon | _(new)_ | Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không? |
 
 ### About Echoes, after stage T4 (P8a)
@@ -167,8 +174,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Ba kế hoạch rồi đó! Làm sao mới qua được bác Cragmuff đây? |
-| Terradon | Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì sao nó đứng yên. | Con cứ hỏi làm sao để qua. Vậy có ai hỏi vì sao Cragmuff đứng đó chưa? |
+| Wombolder | _(new)_ | Ba kế hoạch rồi đó! Làm sao mới vào gặp được bác Cragmuff đây? |
+| Terradon | Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì sao nó đứng yên. | Con cứ hỏi làm sao để vào. Vậy có ai hỏi vì sao Cragmuff ở mãi trong đó chưa? |
 | Wombolder | …Tại nó lì? | …Tại bác ấy lì? |
 | Terradon | Tại nó đang đỡ một thứ. | Vì Cragmuff đang đỡ một thứ gì đó. |
 | Terradon | _(new)_ | Trăm năm trước, Tiếng Ngân cũng từng lệch một lần. Rồi nó tự ổn lại. |
@@ -239,7 +246,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Cragmuff | _(new)_ | Nhóc tới đây để giao lưu mà. Cổng mở rồi đó. …Một trận thôi. |
-| caption | _(new)_ | Nói một trận thôi, mà cả làng ra giao lưu nguyên ngày. |
+| caption | _(new)_ | Cragmuff nói một trận thôi. Vậy mà cả làng ra giao lưu nguyên ngày. |
 
 ### For One Day · page 2, the royal order
 
@@ -274,7 +281,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | label | {title} · ĐANG GỒNG | {title} · ĐANG GẮNG ĐỠ |
 | caption | Nó không còn nhìn bạn nữa. | Cragmuff hết để ý tới bạn rồi. |
 | Terradon | Terradon: …Còn chỗ cho một đứa nữa nè. | Terradon: …Còn chỗ cho một đứa nữa đó. |
-| Wombolder | Wombolder: Bạn có vô hông dị? | Wombolder: Bạn có vào không đây? |
+| Wombolder | Wombolder: Bạn có vô hông dị? | Wombolder: Bạn vào đây đỡ chung với tụi tui đi! |
 | Terradon | Terradon: Ừm. Nặng ghê. Chia nhau hông? | Terradon: Ừm. Nặng quá. Vào đỡ chung với cụ không? |
 | Wombolder | Wombolder: Vòng tròn! Chen vô hết! | Wombolder: Cả nhóm vào vòng tròn! Đứng sát lại! |
 | Wombolder | Wombolder: Xích qua chút coi. | Wombolder: Xích qua một chút nha bác. |
@@ -289,11 +296,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | card | _(new)_ | Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó. |
 | card | _(new)_ | Trong hầm có Echo. Đánh khẽ thôi, không thì sập trần hầm. |
-| card | _(new)_ | Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo qua núi. |
+| card | _(new)_ | Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá. |
 | card | _(new)_ | Cho Coach Cocoa thấy bạn biết đánh cặp. |
 | card | _(new)_ | Hạ Echo của Wombolder để giành ngôi vô địch của trại. |
 | card | _(new)_ | Cùng Pangrove băng qua hẻm núi. Coi chừng đá rơi. |
-| card | _(new)_ | Đứng trong vòng tròn tới khi cây cột ngân lên. Ở đây gõ cửa kiểu đó. |
+| card | _(new)_ | Đứng trong vòng tròn tới khi cột ngân lên. Ở đây gõ cửa vậy đó. |
 | card | _(new)_ | Cragmuff ở trong đó một mình. Vào xem sao. |
 
 ### The Notebook, "So far"

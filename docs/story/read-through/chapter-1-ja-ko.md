@@ -16,6 +16,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | あっちへ行け | _same_ | 저리 가 |
 | title | _same_ | しばらくのあいだ | _same_ | 한참 동안 |
 | title | ひと晩だけ | 一日だけ | 하룻밤만 | 하루만 |
+| title | _(new)_ | プランB | _(new)_ | 플랜 B |
+| title | _(new)_ | 四秒 | _(new)_ | 4초 |
+| title | _(new)_ | もうひとりのオレ | _(new)_ | 또 다른 나 |
+| title | _(new)_ | 新チャンピオン | _(new)_ | 새 챔피언 |
+| title | _(new)_ | プランC | _(new)_ | 플랜 C |
+| title | _(new)_ | 昔ながらのノック | _(new)_ | 옛날식 노크 |
+| title | _(new)_ | まだあったかい | _(new)_ | 아직 따뜻해요 |
 
 ### Opening · page 1, the valley
 
@@ -93,7 +100,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | プランAは順調だった。天井が頭に落ちてくるまでは。 | _(new)_ | 플랜 A는 잘되고 있었어. 땅굴이 내 머리 위로 무너지기 전까진. |
 | Mayor Plod | _(new)_ | …今のが「静かに」ですか？ | _(new)_ | …그게 조용히 한 거예요? |
-| Wombolder | _(new)_ | プランB。上を越えていく。 | _(new)_ | 플랜 B. 위로 넘어가자. |
+| Wombolder | _(new)_ | プランB。石の柱に登って、上を越えていく。 | _(new)_ | 플랜 B. 돌기둥에 올라가서 위로 넘어가자. |
 
 ### The Sprout (P5)
 
@@ -289,7 +296,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Wombolder流のあいさつは、まず手合わせ。 | _(new)_ | Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요. |
 | card | _(new)_ | トンネルにエコーがいる。静かに戦わないと、天井が落ちる。 | _(new)_ | 땅굴에 에코가 있어요. 조용히 싸워요. 안 그러면 천장이 무너져요. |
-| card | _(new)_ | Pangroveの十二個の穴からエコーを追い出して、山を越えよう。 | _(new)_ | Pangrove의 구멍 열두 개에서 에코를 내보내고 위로 넘어가요. |
+| card | _(new)_ | Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。 | _(new)_ | Pangrove의 구멍 열두 개에서 에코를 내보내고 기둥에 올라가요. |
 | card | _(new)_ | 仲間と戦えるところを、Coach Cocoaに見せよう。 | _(new)_ | 친구와 손발을 맞춰 싸울 수 있다는 걸 Coach Cocoa에게 보여 줘요. |
 | card | _(new)_ | キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。 | _(new)_ | Wombolder의 에코를 이기고 새 캠프 챔피언이 돼요. |
 | card | _(new)_ | Pangroveと峡谷を駆け抜けよう。落石に注意。 | _(new)_ | Pangrove와 협곡을 달려요. 떨어지는 바위 조심! |

@@ -16,6 +16,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Largo de aquí | _same_ | 走开 |
 | title | _same_ | Un buen rato | 好一会儿 | 坐了好一会儿 |
 | title | Por una noche | Por un día | 只有一夜 | 才好了一天 |
+| title | _(new)_ | Plan B | _(new)_ | B计划 |
+| title | _(new)_ | Cuatro segundos | _(new)_ | 四秒 |
+| title | _(new)_ | Mi otro yo | _(new)_ | 另一个我 |
+| title | _(new)_ | Hay nuevo título | _(new)_ | 新冠军 |
+| title | _(new)_ | Plan C | _(new)_ | C计划 |
+| title | _(new)_ | A la antigua | _(new)_ | 老规矩敲门 |
+| title | _(new)_ | Sigue calientito | _(new)_ | 还热着呢 |
 
 ### Opening · page 1, the valley
 
@@ -93,7 +100,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | El plan A iba genial. Hasta que el túnel me cayó en la cabeza. | _(new)_ | A计划本来挺顺利的。就是最后地道塌了，砸我头上了。 |
 | Mayor Plod | _(new)_ | …¿Y ese era el plan silencioso? | _(new)_ | ……这就是你们说的小声？ |
-| Wombolder | _(new)_ | Plan B: pasamos por arriba. | _(new)_ | B计划：从上面翻过去。 |
+| Wombolder | _(new)_ | Plan B: trepamos por las columnas y pasamos por arriba. | _(new)_ | B计划：爬上石柱，从上面翻过去。 |
 
 ### The Sprout (P5)
 
@@ -289,11 +296,11 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | card | _(new)_ | Wombolder te está saludando. Así saluda. | _(new)_ | Wombolder在跟你打招呼。它打招呼就这样。 |
 | card | _(new)_ | Hay Ecos en el túnel. Pelea en silencio o se cae el techo. | _(new)_ | 地道里有回响。动静小点，不然地道会塌。 |
-| card | _(new)_ | Saca a los Ecos de los doce hoyos de Pangrove y luego trepa. | _(new)_ | 请走Pangrove十二个洞里的回响，然后翻过山。 |
+| card | _(new)_ | Saca a los Ecos de los hoyos de Pangrove y trepa a la columna. | _(new)_ | 请走Pangrove十二个洞里的回响，然后爬上石柱。 |
 | card | _(new)_ | Muéstrale a Coach Cocoa que sabes pelear en equipo. | _(new)_ | 让Coach Cocoa瞧瞧，你会跟伙伴打配合。 |
 | card | _(new)_ | Quítale el título del campamento al Eco de Wombolder. | _(new)_ | 打败Wombolder的回响，拿下营地冠军。 |
 | card | _(new)_ | Cruza el cañón con Pangrove. Cuidado con las rocas. | _(new)_ | 和Pangrove一起冲过峡谷。小心落石。 |
-| card | _(new)_ | Defiende el círculo hasta que cante el pilar. Así se toca la puerta. | _(new)_ | 守住圆圈，直到柱子响起来。这儿就是这么敲门的。 |
+| card | _(new)_ | Defiende el círculo hasta que el pilar cante. Aquí se toca así. | _(new)_ | 守住圆圈，直到柱子响起来。这儿就是这么敲门的。 |
 | card | _(new)_ | Cragmuff está ahí adentro, sin compañía. Ve a ver cómo está. | _(new)_ | Cragmuff独自待在里面。去看看吧。 |
 
 ### The Notebook, "So far"

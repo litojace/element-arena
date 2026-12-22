@@ -16,6 +16,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Go Away |
 | title | _same_ | A Good While |
 | title | For One Night | For One Day |
+| title | _(new)_ | Plan B |
+| title | _(new)_ | Four Seconds |
+| title | _(new)_ | The Other Me |
+| title | _(new)_ | New Champion |
+| title | _(new)_ | Plan C |
+| title | _(new)_ | The Old Knock |
+| title | _(new)_ | Still Warm |
 
 ### Opening · page 1, the valley
 
