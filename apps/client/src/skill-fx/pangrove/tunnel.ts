@@ -24,6 +24,8 @@ const TURF = 0x57a548;
 const ROOT = 0xc9a071;
 /** The mouth of the burrow, across. */
 const MOUTH = 27;
+/** How far out its near earth lies, of the rest's: against the mound's foot. */
+const BANKED = 0.6;
 const DIG = 520;
 const BURST = 640;
 /** The sods are over by this moment (ms). */
@@ -77,13 +79,15 @@ function digs(
       shuts = smoothstep(0.45, 0.85, k),
       fade = 1 - smoothstep(0.72, 1, k);
     hole(fx, at, MOUTH * open * (1 - shuts), tones, fade);
-    // The earth it threw out, sliding back in as the burrow falls shut.
+    // The earth it threw out, sliding back in as the burrow falls shut. What
+    // lies on the near side banks up against the mound Pangrove has become.
     for (let i = 0; i < 7; i++) {
       const a = (i * TAU) / 7 + 0.25,
+        near = Math.sin(a) > 0.5,
         p = onRing(at.x, at.y, (MOUTH + 7) * open * (1 - 0.72 * shuts), a);
       heap(
-        fx.floorSolid,
-        p,
+        near ? fx.stand(y + FEET + 8) : fx.floorSolid,
+        near ? { x: p.x, y: at.y + (p.y - at.y) * BANKED } : p,
         25 + 6 * hash(i * 3),
         (8 + 4 * hash(i * 7)) * open * (1 - 0.55 * shuts),
         Math.cos(a) * 3,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fxFor } from "../../apps/client/src/fx-engine";
 import { mosslothFx } from "../../apps/client/src/skill-fx/mossloth";
 import { pangroveFx } from "../../apps/client/src/skill-fx/pangrove";
 import { swipeHalf } from "../../apps/client/src/skill-fx/pangrove/scale-swipe";
@@ -62,6 +63,33 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     const far = Math.max(...fromCaster(outlines.flat(), 0));
     expect(far).toBeGreaterThan(a.radius * 0.9);
     expect(far).toBeLessThan(a.radius * 1.06);
+  });
+
+  it("banks Tunnel's near earth against the mound, in front of it", () => {
+    const { scene, outlines } = stage(),
+      fx = fxFor(scene),
+      stood: { y: number; from: number }[] = [],
+      stand = fx.stand.bind(fx);
+    fx.stand = (y) => {
+      stood.push({ y, from: outlines.length });
+      return stand(y);
+    };
+    pangroveFx.tunnel.cast!(
+      scene,
+      move("pangrove", "tunnel"),
+      AT.x,
+      AT.y,
+      0,
+      colorOf("pangrove"),
+      shotAt(0.2),
+    );
+    expect(stood.length).toBeGreaterThan(0);
+    for (const { y, from } of stood) {
+      expect(y).toBeGreaterThan(AT.y + FEET);
+      // The mound's own foot is at Pangrove's: no gap, or it stands on legs.
+      const top = Math.min(...outlines[from].map((p) => p.y));
+      expect(top).toBeLessThan(AT.y + FEET + 4);
+    }
   });
 
   it("licks as far as the tongue caught, and slurps it back from nothing", () => {

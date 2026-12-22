@@ -170,8 +170,8 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
       x,
       y,
       reach,
-      { width: 2, color: tones.flame, ink: tones.ink },
-      0.5 * alpha,
+      { width: 3.5, color: tones.flame, ink: tones.ink },
+      0.9 * alpha,
     ),
   );
   footShade(fx, x, y, 15, alpha);

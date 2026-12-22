@@ -16,15 +16,15 @@ import { drawnByImpact, type MoveFx } from "../move";
  */
 const WOOD: StoneTones = {
   ink: 0x3a2413,
-  stone: 0xc98b4a,
+  stone: 0xe0a860,
   shade: 0x8a5a2e,
-  pale: 0xefc98a,
+  pale: 0xffe0a4,
 };
 const LEAVES = [0x5cb552, 0x3f8a43, 0xa8e07a];
 /** It flies at chest height, over its shadow. */
 const HIGH = 14;
 /** And where it is caught. */
-const CAUGHT = -7;
+const CAUGHT = -12;
 /** Seen from above and in front, as everything flat is. */
 const FLAT = 0.74;
 
@@ -109,7 +109,7 @@ const bandOf = (color: number) => mixColour(LEAVES[1], color, 0.25);
 function flight(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
     r = pr.ability.radius,
-    long = r * 1.75,
+    long = r * 2.35,
     // The way it is thrown decides the way it turns.
     turn = pr.vx < 0 ? -1 : 1,
     spin = (now / (fx.reduced ? 160 : 46)) * turn + pr.id;

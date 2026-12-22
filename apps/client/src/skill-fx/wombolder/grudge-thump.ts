@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { dust } from "../../fx-bits/earth";
 import { soilOf, tuft, turfOf } from "../../fx-bits/soil";
@@ -93,8 +94,8 @@ function thump(
             R * (far - 0.05 * hash(seed * 3)),
             ((i + 0.7 * hash(seed * 5)) / count) * TAU + n,
           ),
-          r: 3.4 + 5.4 * hash(seed * 7),
-          high: 16 + 14 * hash(seed * 11),
+          r: 5 + 7 * hash(seed * 7),
+          high: 24 + 20 * hash(seed * 11),
         };
       });
     });
@@ -144,8 +145,12 @@ function thump(
         x,
         foot - FEET + 2,
         R,
-        { width: 3.4, color: tones.pale, ink: tones.ink },
-        0.85 * (1 - smoothstep(0.45, 0.85, k)),
+        {
+          width: 6,
+          color: mixColour(tones.pale, 0xfff0d8, 0.55),
+          ink: tones.ink,
+        },
+        1 - smoothstep(0.5, 0.9, k),
       ),
     );
     for (const c of clods) {
@@ -171,7 +176,7 @@ function thump(
         { sides: 6, seed: c.seed, alpha: fade },
       );
       // The bigger ones came up with their grass on.
-      if (c.r > 6)
+      if (c.r > 8)
         tuft(
           fx.stand(c.y),
           { x: c.x, y: c.y - c.r * 1.5 - c.high * up },

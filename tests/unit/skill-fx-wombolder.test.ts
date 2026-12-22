@@ -107,7 +107,7 @@ describe.each(Object.entries(LOOKS))("Wombolder with %s", (_name, look) => {
     const far = outlines
       .flat()
       .map((p) => Math.hypot(p.x - AT.x, (p.y - AT.y - FEET) / SQ));
-    // A clod is a few pixels wide and hops up to 26.
+    // A clod is a few pixels wide and hops up to 44.
     for (const r of far) expect(r).toBeLessThan(a.radius + 40);
   });
 
