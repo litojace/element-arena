@@ -2,6 +2,7 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { mixColour } from "../../animation/colour-cycle";
 import { easeIn, easeOut, hash, life, mix, pop, span } from "../fx-timing";
 import {
+  disc,
   billow,
   cutStar,
   softPool,
@@ -26,7 +27,7 @@ const BLOOM = 0.32;
 
 const NIGHT = 0x160b34;
 /** The star that is left: beside the name plate, where it can be seen. */
-const HEART: Pt = { x: -62, y: -104 };
+const HEART: Pt = { x: -72, y: -101 };
 const STAR = { ink: 0x3a1a6e, lit: 0xffffff, shade: 0xffe3a6 };
 
 /** A cloud of gas: where it ends up, its size, its colours, how it leans. */
@@ -85,13 +86,14 @@ function gas(
   seed: number,
   roll: number,
   toward = 0,
+  n = 40,
 ): Pt[] {
   const cos = Math.cos(lean),
     sin = Math.sin(lean),
     l = Math.hypot(HEART.x - c.x, HEART.y - c.y) || 1,
     ox = ((HEART.x - c.x) / l) * toward,
     oy = ((HEART.y - c.y) / l) * toward;
-  return billow(rx, ry, seed, { roll }).map((p) =>
+  return billow(rx, ry, seed, { roll, n }).map((p) =>
     s.at({
       x: c.x + ox + p.x * cos - p.y * sin,
       // It never reaches into the floor.
@@ -124,10 +126,12 @@ function clouds(
           i * 1.7,
           roll,
           Math.min(toward, far) * grown,
+          // Fewer corners inside, where one step runs into the next.
+          k > 0.9 ? 40 : 24,
         );
     // From its thin dark edge in to the side turned to the star, step by
     // step: no hard line inside a cloud.
-    const steps = plain ? 4 : 8;
+    const steps = plain ? 4 : 7;
     g.fillStyle(c.dark, 0.3 * a).fillPoints(part(1.16, -2), true);
     for (let j = 0; j < steps; j++) {
       const k = j / (steps - 1),
@@ -217,7 +221,8 @@ function sprinkle(g: G, s: Stage, t: number, out: number, thin: number) {
         ),
       ),
       shine = 0.65 + 0.35 * Math.sin(t * 3.2 + i * 2.4);
-    g.fillStyle(0xffffff, 0.9 * thin * out * shine).fillCircle(
+    disc(
+      g.fillStyle(0xffffff, 0.9 * thin * out * shine),
       p.x,
       p.y,
       mix(0.9, 2, hash(i)) * s.u,
@@ -238,20 +243,22 @@ function core(g: G, s: Stage, t: number, thin: number, plain: boolean) {
   // The blast's own light, once, soft at its edge.
   if (flash > 0)
     for (let i = 1; i <= (plain ? 4 : 9); i++)
-      g.fillStyle(0xfff1cf, (0.9 / (plain ? 4 : 9)) * flash).fillCircle(
+      disc(
+        g.fillStyle(0xfff1cf, (0.9 / (plain ? 4 : 9)) * flash),
         p.x,
         p.y,
         i * 7.5 * s.u,
       );
   const glow = plain ? 3 : 8;
   for (let i = 1; i <= glow; i++)
-    g.fillStyle(0xffd99a, (0.55 / glow) * a).fillCircle(
+    disc(
+      g.fillStyle(0xffd99a, (0.55 / glow) * a),
       p.x,
       p.y,
       r * mix(9, 30, i / glow) * s.u,
     );
   cutStar(g, p.x, p.y, r * 27 * s.u, STAR, a);
-  g.fillStyle(0xffffff, a).fillCircle(p.x, p.y, r * 8.5 * s.u);
+  disc(g.fillStyle(0xffffff, a), p.x, p.y, r * 8.5 * s.u);
 }
 
 export const SUPERNOVA: DrawnVictory = {

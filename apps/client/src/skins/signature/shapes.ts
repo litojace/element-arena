@@ -91,16 +91,30 @@ export function softPool(
   { x, y, w, flat }: { x: number; y: number; w: number; flat: number },
   color: number,
   alpha: number,
-  steps = 14,
+  steps = 11,
 ) {
   if (alpha <= 0) return;
   const p = s.at({ x, y });
   g.fillStyle(color, alpha / steps);
   for (let i = 0; i < steps; i++) {
     const wide = w * s.u * (1 - i / (steps + 1));
-    g.fillEllipse(p.x, p.y, wide, wide * flat);
+    g.fillEllipse(p.x, p.y, wide, wide * flat, 24);
   }
 }
+
+/**
+ * A round spot with as many corners as its size needs. The game cuts every
+ * shape into triangles each frame, and its own circle has 100 corners even
+ * for a star 2 px wide.
+ */
+export const disc = (g: G, x: number, y: number, r: number) =>
+  g.fillEllipse(
+    x,
+    y,
+    r * 2,
+    r * 2,
+    Math.round(Math.min(30, 7 + 0.9 * Math.abs(r))),
+  );
 
 /**
  * A closed billowing outline round (0, 0), as a cloud's: a few broad swells

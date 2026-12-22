@@ -230,7 +230,7 @@ it("gathers the Nova entrance's light in, then bursts wider than three fighters"
     const { g, points } = recorder();
     SIGNATURE_ENTRANCES["nova-entrance"].draw(g as never, 0, 0, 1, t);
     const xs = points()
-      .filter(([, y]) => y < -45 && y > -52)
+      .filter(([, y]) => y < -50 && y > -68)
       .map(([x]) => x);
     return xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
   };

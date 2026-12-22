@@ -4,6 +4,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { easeIn, easeOut, hash, life, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
+  disc,
   cutStar,
   softPool,
   stageAt,
@@ -91,15 +92,20 @@ function drape(g: G, s: Stage, d: Drape, alpha: number, plain: boolean) {
           (1 - h) *
             (0.05 * Math.sin(k * 11 + d.t) +
               0.075 * Math.abs(Math.sin(k * 47 + 1.4 * Math.sin(k * 9)))),
+        0,
+        1,
+        plain ? 24 : 38,
       ),
-      ...row(1).reverse(),
+      // The hem's own line covers this edge's corners.
+      ...row(1, 0, 1, FOLDS * 5).reverse(),
     ],
-    bands = plain ? 6 : 15;
+    bands = plain ? 6 : 12,
+    dark = plain ? 3 : 5;
   // The cloth itself: dark first, so it stands on a pale court, then its
   // light, violet above and green toward the hem.
-  for (let i = 0; i < bands; i++) {
-    const h = mix(0.03, 0.85, i / bands);
-    g.fillStyle(DARK, (1.7 / bands) * alpha).fillPoints(below(h), true);
+  for (let i = 0; i < dark; i++) {
+    const h = mix(0.03, 0.85, i / dark);
+    g.fillStyle(DARK, (1.7 / dark) * alpha).fillPoints(below(h), true);
   }
   for (let i = 0; i < bands; i++) {
     const k = (i + 0.5) / bands,
@@ -181,13 +187,21 @@ function night(g: G, s: Stage, d: Drape, alpha: number, plain: boolean) {
       y: mix(-150, -84, hash(i + 31)),
     });
     g.fillStyle(0xffffff, alpha * (0.6 + 0.35 * Math.sin(d.t * 4 + i * 1.7)));
-    g.fillCircle(p.x, p.y, mix(0.9, 1.7, hash(i)) * s.u);
+    disc(g, p.x, p.y, mix(0.9, 1.7, hash(i)) * s.u);
   }
   const pole = s.at({ x: -41, y: -51 }),
     shine = d.open * (0.94 + 0.06 * Math.sin(d.t * 5));
-  g.fillStyle(0x8fe9ff, 0.22 * alpha * d.open)
-    .fillCircle(pole.x, pole.y, 15 * shine * s.u)
-    .fillCircle(pole.x, pole.y, 9.5 * shine * s.u);
+  disc(
+    disc(
+      g.fillStyle(0x8fe9ff, 0.22 * alpha * d.open),
+      pole.x,
+      pole.y,
+      15 * shine * s.u,
+    ),
+    pole.x,
+    pole.y,
+    9.5 * shine * s.u,
+  );
   cutStar(g, pole.x, pole.y, 11 * shine * s.u, STAR, alpha * d.open);
 }
 
@@ -210,18 +224,19 @@ function reflect(g: G, s: Stage, d: Drape, flat: number, alpha: number) {
 }
 /** Mist along the foot of the night, where it meets the floor. */
 function mist(g: G, s: Stage, d: Drape, alpha: number) {
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 10; i++) {
     const p = s.at({
-        x: mix(-76, 76, i / 13) * d.open + 3 * Math.sin(d.t * 2 + i),
+        x: mix(-76, 76, i / 9) * d.open + 3 * Math.sin(d.t * 2 + i),
         y: BACK - 2 + 2 * Math.sin(i * 2.3),
       }),
       w = mix(40, 62, hash(i + 70)) * s.u;
-    for (const k of [1, 0.75, 0.5])
-      g.fillStyle(k === 1 ? LOW_LIGHT : HEM, 0.07 * alpha).fillEllipse(
+    for (const k of [1, 0.6])
+      g.fillStyle(k === 1 ? LOW_LIGHT : HEM, 0.12 * alpha).fillEllipse(
         p.x,
         p.y,
         w * k,
         w * 0.42 * k,
+        18,
       );
   }
 }
