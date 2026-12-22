@@ -13,6 +13,7 @@ export const DEFAULT_CAMERA: {
   from: CameraShot;
   to: CameraShot;
   ms: number;
+  at?: number;
 } = {
   from: { x: 0, y: 0, zoom: 1.02 },
   to: { x: 0, y: 0, zoom: 1.06 },
@@ -55,10 +56,15 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
 
 /** When everything in the panel has started and landed (its motion ends). */
 export function motionEnds(panel: ComicPanel) {
-  const ends = [panel.ms];
+  const camera = cameraOf(panel);
+  // (A camera that starts late ends late; one that starts at once may
+  // drift on under the words.)
+  const ends = [panel.ms, camera.at ? camera.at + camera.ms : 0];
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
     if (a.rise) ends.push(a.rise.at + a.rise.ms);
+    if (a.fall) ends.push(a.fall.at + a.fall.ms);
+    if (a.dashOff) ends.push(a.dashOff.at + a.dashOff.ms);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
@@ -123,13 +129,15 @@ export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
 /** Rig units a second a walk-in plays its walk cycle at. */
 const WALK_SPEED = 180;
+/** And a dash off, its run cycle. */
+const DASH_SPEED = 420;
 
 /**
  * An actor's frame at `ms`, given the frame before at `last` (so each beat
  * triggers once). Before its first beat a triggered pose stands idle.
  * With Reduce motion (`still`) it still changes pose, as the stages' rigs
- * do, but walks and rises in no steps: it stands at its place, and a rise
- * is a cut.
+ * do, but walks, rises and falls in no steps: it stands at its place, and a
+ * rise or a fall is a cut.
  */
 export function actorFrame(
   a: ComicActor,
@@ -157,7 +165,8 @@ export function actorFrame(
     if (b.at <= ms && b.at > last) frame.trigger = b.pose;
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
   if (still) {
-    if (a.rise) frame.alpha = ms >= a.rise.at ? 1 : 0;
+    const enters = a.rise?.at ?? (a.fall ? a.fall.at + a.fall.ms : 0);
+    if (enters) frame.alpha = ms >= enters ? 1 : 0;
     return frame;
   }
   if (a.walkIn && ms < a.walkIn.ms) {
@@ -170,6 +179,21 @@ export function actorFrame(
     const k = (ms - a.rise.at) / a.rise.ms;
     frame.alpha = Math.min(1, Math.max(0, k * 2));
     frame.dy = 0.6 * (1 - easeOut(k));
+  }
+  if (a.fall) {
+    const k = Math.min(1, Math.max(0, (ms - a.fall.at) / a.fall.ms));
+    // From just over the panel's top, as a thing falls: slowly, then fast.
+    const high = (100 - a.spot.bottom) / a.spot.height;
+    frame.dy = -high * (1 - k * k);
+    frame.alpha = ms < a.fall.at ? 0 : 1;
+  }
+  if (a.dashOff && ms >= a.dashOff.at) {
+    const k = Math.min(1, (ms - a.dashOff.at) / a.dashOff.ms);
+    frame.dx += (a.dashOff.to / 100) * k * k;
+    frame.held = "run";
+    frame.speed = DASH_SPEED;
+    // Whole until it is well away, then thinner and thinner.
+    frame.alpha = Math.min(1, 3 * (1 - k));
   }
   return frame;
 }

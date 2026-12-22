@@ -13,6 +13,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicBackdrop } from "./backdrops";
+import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
@@ -34,6 +35,9 @@ export interface PanelSpot {
   height: number;
 }
 
+/** A backdrop layer someone can stand in (ComicActor.layer). */
+export type SceneryLayer = Extract<LayerName, "mid" | "near">;
+
 export interface ComicActor {
   who: ComicCast;
   /** The rig's own move (rig.ts), held still `at` seconds into it. */
@@ -50,6 +54,23 @@ export interface ComicActor {
    */
   light?: number;
   spot: PanelSpot;
+  /**
+   * It belongs to the scenery: it stands in this layer's picture, its spot
+   * in percent of that picture (its first one), so it keeps its place in
+   * the scene (on a street, on a crate) at every panel shape and moves
+   * with it. It keeps its still pose and only breathes: someone far off,
+   * or asleep on their feet.
+   */
+  layer?: SceneryLayer;
+  /**
+   * Turned about its own middle, in degrees clockwise: leaning asleep on
+   * its feet, lying down (90), upside down (180). Its spot is then the
+   * turned figure's: its lowest point, and its height as it lies. Champions
+   * and pets.
+   */
+  tilt?: number;
+  /** Asleep: its eyes closed in soft curves. Pets only (cast/closed-eyes.ts). */
+  asleep?: boolean;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -72,6 +93,8 @@ export interface ComicActor {
    */
   mood?: Mood;
   moods?: { at: number; mood: Mood }[];
+  /** It rises and sinks slowly, as PropPlace.afloat does: who sits on a floating thing. */
+  afloat?: boolean;
   /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's
@@ -82,6 +105,14 @@ export interface ComicActor {
   noShadow?: boolean;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
+  /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
+  fall?: { at: number; ms: number };
+  /**
+   * Dashing off, `to` percent of the panel to the side, faster and faster,
+   * faded out by the end. Its still, and Reduce motion, keep it: its words
+   * are still on the page, pointing at it.
+   */
+  dashOff?: { at: number; ms: number; to: number };
 }
 
 export interface ComicBubble {
@@ -119,6 +150,13 @@ export interface ComicSound {
   at?: number;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
+  /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
+  until?: number;
+  /**
+   * It belongs to the scenery: placed in percent of this layer's picture
+   * (its first one), so it stays by whoever sleeps there at every size.
+   */
+  layer?: SceneryLayer;
 }
 
 interface PropPlace {
@@ -126,6 +164,8 @@ interface PropPlace {
   tilt?: number;
   /** Out of focus, behind a close-up. */
   soft?: boolean;
+  /** It floats: it rises and sinks slowly by a set part of the panel, so whoever sits on it, afloat too, keeps their seat. */
+  afloat?: boolean;
 }
 
 /** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
@@ -138,12 +178,19 @@ export interface PictureProp extends PropPlace {
   picture: string;
   /** In front of the cast (a bucket hanging near the eye). */
   front?: boolean;
+  /** Part of the scenery, its spot in that layer's picture (ComicActor.layer). */
+  layer?: SceneryLayer;
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
-   * on the water, a bucket swings on its rope (story-scenery.css).
+   * on the water, a bucket swings on its rope, a sleeper
+   * stirs, a sleep bubble at a nose swells and shrinks with its breath
+   * (story-scenery.css).
    */
-  motion?: { kind: "wobble" | "shiver" | "bob" | "swing"; at: number };
+  motion?: {
+    kind: "wobble" | "shiver" | "bob" | "swing" | "stir" | "snooze";
+    at: number;
+  };
   /**
    * Words lettered on it in the player's language (a scroll): the box they
    * fill, in percent of the picture, and when they fade in.
@@ -192,9 +239,10 @@ export interface ComicPanel {
   /**
    * The camera's slow move while the panel plays: from one shot to another
    * over `ms` (a push in, a drift). The farther layers of the backdrop move
-   * less (parallax). Still with Reduce motion.
+   * less (parallax). It holds its first shot until `at`. Still with Reduce
+   * motion.
    */
-  camera?: { from: CameraShot; to: CameraShot; ms: number };
+  camera?: { from: CameraShot; to: CameraShot; ms: number; at?: number };
   /**
    * A still of a panel read before (previously.ts): cooler and a little
    * darker than it was, fading in, its figures standing as they ended.

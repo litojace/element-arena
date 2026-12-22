@@ -1,0 +1,94 @@
+/** Spanish: every line of c4-en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storyC4 } from "./c4-en";
+
+const lines: Lines<typeof storyC4> = {
+  "story.ch4.kicker": "Capítulo 4",
+  "story.ch4.title": "Con qué sueña el comesueños",
+  "story.ch4.previously":
+    "La vez pasada: volvieron los faroles. Y todo el mundo se durmió.",
+  "story.ch4.opening.higher":
+    "Te dormiste en los jardines. Despertaste en un lugar mucho más alto.",
+  "story.ch4.opening.onTop": "Siempre aterrizo justo encima.",
+  "story.ch4.opening.awake":
+    "¡Hola! ¡Abriste los ojos! Hace días que nadie los abre.",
+  "story.ch4.opening.yawned":
+    "Snoozaku bostezó. Se ha estado comiendo las pesadillas de todos.",
+  "story.ch4.opening.tooFull":
+    "Desde que falló el Son, hay muchas. De tan lleno, no despierta.",
+  "story.ch4.opening.lastWord":
+    "El Son suena como una frase a la que le falta la última palabra.",
+  "story.ch4.opening.anyway": "¡En fin! Parpadeas y ya no estoy. Literal.",
+  "story.ch4.opening.catchMe": "¡Atrápame y te lo explico!",
+  "story.ch4.roof.caughtMe":
+    "Bueno, me atrapaste. Luego te lo explico. Lo prometo.",
+  "story.ch4.roof.except": "Todo esto lo vi venir. Menos—",
+  "story.ch4.roof.myNap": "—mi siesta. Zzz.",
+  "story.ch4.roof.itLeaked":
+    "…Ese sueño es de Zest. Se escapó. Ahí todos tienen lista su definitiva.",
+  "story.ch4.field.counting": "Trescientas doce, trescientas—",
+  "story.ch4.field.lostCount": "—ay, no, ya perdí la cuenta otra vez.",
+  "story.ch4.edge.goodDreams": "Los sueños bonitos se—",
+  "story.ch4.edge.gettingAway": "—están escapando. Perdón. Yo siempre madrugo.",
+  "story.ch4.edge.dontLook": "No mires abajo. Yo siempre miro abajo.",
+  "story.ch4.dome.niceView": "…Vaya. Bonita vista.",
+  "story.ch4.dome.anyway": "¡En fin!",
+  "story.ch4.dome.thatWasMe":
+    "Esa era mi cara. Viéndolo todo. Hasta yo me caigo mal.",
+  "story.ch4.dome.proveMeWrong":
+    "También sé lo que harás ahora. Demuéstrame que no. Por favor.",
+  "story.ch4.bridge.didntSee":
+    "Eso no lo vi venir. Qué fastidio. Qué maravilla.",
+  "story.ch4.bridge.goAndAsk":
+    "Tampoco veo por qué Astrabun siempre se va a saltos. Ve y pregunta.",
+  "story.ch4.bridge.anythingNice":
+    "Nadie le ha llevado nunca nada rico a Snoozaku.",
+  "story.ch4.bridge.guardMortar":
+    "Así que hago mochi. Toda la noche. ¿Me cuidas el mortero?",
+  "story.ch4.nest.oneMore": "mm… una más… otra pesadilla…",
+  "story.ch4.nest.theyCanRest": "…y ya… para que… descansen…",
+  "story.ch4.nest.walksThrough":
+    "Despierta cuando alguien camina por su sueño.",
+  "story.ch4.nest.theDreamer": "Yo no veo ahí dentro. Tú eres el Soñador.",
+  "story.ch4.nest.bringMochi": "¡Yo llevo el mochi!",
+  "story.ch4.nest.illLead": "Yo guío.",
+  "story.ch4.nest.whyMe": "¿Por qué yo?",
+  "story.ch4.nest.onlyOneAwake": "Solo tú seguías sin dormir. Otra vez.",
+  "story.ch4.morning.anyoneHungry":
+    "…mm. Buenos días. ¿Alguien más tiene hambre?",
+  "story.ch4.morning.tryThis": "Prueba esto. Es mochi.",
+  "story.ch4.morning.justNice": "No significa nada. Solo está rico.",
+  "story.ch4.morning.firstInWeeks":
+    "En semanas, fue lo primero que comió que no era una pesadilla.",
+  "story.ch4.morning.nobodys":
+    "Hay uno que no se me quita. Un sueño que no es de nadie.",
+  "story.ch4.morning.loudWrong": "Ruidoso. Equivocado.",
+  "story.ch4.morning.itHid": "Se escondió cuando mastiqué.",
+  "story.ch4.morning.smelledMochi":
+    "Olí mochi desde el Valle. Cavé hacia arriba. Bueno, volé.",
+  "story.ch4.morning.gotHungry": "Esperé el dirigible. Luego me dio hambre.",
+  "story.ch4.morning.note": "FA~",
+  "story.ch4.morning.restingEyes":
+    "Todos despertaron a la vez. Todos dijeron que solo descansaban los ojos.",
+  "story.ch4.evening.weFindIt":
+    "Entonces algo hace fallar el Son. Hay que encontrarlo.",
+  "story.ch4.evening.weStopIt": "Y callarlo.",
+  "story.ch4.evening.outThere": "Por ahí anda una nota equivocada.",
+  "story.ch4.evening.theWrongNote": "…La nota equivocada.",
+  "story.ch4.evening.whereStart": "¿Y por dónde empezamos?",
+  "story.ch4.evening.nobodysSlept": "Por donde nadie ha dormido en semanas.",
+  "story.ch4.evening.missedABeat":
+    "En casa, donde nunca había fallado nada, la fuente perdió un compás.",
+
+  "story.keeper.dreaming": "{title} · SOÑANDO",
+  // The last step of its dream, for a screen reader: a shape no pad has.
+  "story.keeper.mochi": "una bolita de mochi",
+  "story.line.c4TooMany": "Snoozaku: mm… demasiadas… pesadillas…",
+  "story.line.c4CantSeeIn": "Mystowl: Ese sueño es solo suyo. No veo nada ahí.",
+  "story.line.c4Again": "Astrabun: ¡Otra vez! Machaco más fuerte.",
+  "story.line.c4WakesUp": "Snoozaku despierta.",
+  "story.line.c4MindMaze":
+    "Mystowl: Lo vi. Izquierda es derecha. Derecha es… sí.",
+  "story.line.c4MoonHop": "Astrabun: Aquí. Allá. Detrás de ti.",
+};
+export default lines;

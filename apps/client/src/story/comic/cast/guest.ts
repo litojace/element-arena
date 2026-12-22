@@ -49,6 +49,10 @@ export interface ComicRig {
   destroy(): void;
 }
 
+/** A figure's middle over its feet, in rig units: what it turns about. */
+export const FIGURE_MIDDLE = 45;
+/** An order's tilt in radians. */
+export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
 export interface RigPart {
   key: string;
   painted: number;

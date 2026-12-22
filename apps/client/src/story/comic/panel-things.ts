@@ -6,7 +6,7 @@
 import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
 import type { ComicProp, ComicPuff } from "./comic-types";
-import { el, placed } from "./panel-nodes";
+import { el, placed, setAfloat } from "./panel-nodes";
 
 /** Finds a prop's painted picture: undefined where it has none. */
 export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
@@ -26,6 +26,7 @@ export function propNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   if (p.motion) classes.push(`is-${p.motion.kind}`);
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
+  if (p.afloat) setAfloat(picture, p.spot);
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
   if (!p.words) return [picture];
   // Words ride on the picture: one box the picture fills moves them both.

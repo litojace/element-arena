@@ -12,6 +12,7 @@ import {
 } from "../creature-profile";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import { turnAbout, type Point } from "./turn-about";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { expressionFor, squashFor } from "./expression";
 import {
@@ -214,6 +215,9 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/** Where a layer drawn in world coordinates stands. */
+const WORLD: Point = { x: 0, y: 0 };
+
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
@@ -391,6 +395,17 @@ export class FighterRig {
       halo: depth + RIG_TIER.halo,
       over: depth + RIG_TIER.front,
     });
+  }
+  /**
+   * Turn the whole fighter, just rendered, by `angle` radians about a point
+   * of the world: its body and every effect layer with it (a comic's
+   * sleeper lying down, a halo still round its head). After each render().
+   */
+  turn(pivot: Point, angle: number) {
+    turnAbout(this.root, this.root, pivot, angle);
+    for (const layer of [this.under, this.halo, this.effects])
+      turnAbout(layer, WORLD, pivot, angle);
+    this.rings?.turn(pivot, angle);
   }
   destroy() {
     this.root.destroy(true);

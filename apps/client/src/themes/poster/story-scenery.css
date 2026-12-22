@@ -41,6 +41,35 @@
 :root[data-ui="poster"] .story-comic .sc-scene.is-left {
   left: -3%;
 }
+/* Whoever stands in the scenery (ComicActor.layer): their box lies over the
+   layer's picture. They keep their still while the panel's rigs play, and
+   breathe, slowly, from the feet; the motion stops with the panel's. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-playing
+  .sc-figures
+  .sc-actor {
+  visibility: visible;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-figures
+  .sc-actor {
+  transform-origin: 50% 100%;
+  animation: sc-scene-doze 1.9s ease-in-out 6 alternate both;
+}
+:root[data-ui="poster"] .story-comic .sc-figures .sc-actor:nth-of-type(2n) {
+  animation-duration: 2.3s;
+}
+@keyframes sc-scene-doze {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.985, 1.03);
+  }
+}
 /* A few birds, small and high, a little left of the middle. */
 :root[data-ui="poster"] .story-comic .sc-scene.is-flock {
   left: 34%;
@@ -142,6 +171,9 @@
 :root[data-ui="poster"] .story-comic .is-light-late .sc-light {
   background: rgba(255, 150, 70, 0.13);
 }
+:root[data-ui="poster"] .story-comic .is-light-dusk .sc-light {
+  background: rgba(96, 52, 128, 0.1);
+}
 :root[data-ui="poster"] .story-comic .is-light-dim .sc-light {
   background: rgba(46, 24, 44, 0.2);
 }
@@ -172,10 +204,27 @@
 /* The narrator's words on a dark place: cream with the ink edge. */
 :root[data-ui="poster"]
   .story-comic
-  :is(.is-light-dim, .is-light-night, .is-light-moon, .is-black, .is-memory)
+  :is(
+    .is-light-dusk,
+    .is-light-dim,
+    .is-light-night,
+    .is-light-moon,
+    .is-black,
+    .is-memory
+  )
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);
+}
+
+/* A low sun: each shade starts under the feet and reaches away from it. */
+:root[data-ui="poster"] .story-comic .is-sun-left .sc-shade {
+  aspect-ratio: 8 / 1;
+  translate: -28% 40%;
+}
+:root[data-ui="poster"] .story-comic .is-sun-right .sc-shade {
+  aspect-ratio: 8 / 1;
+  translate: -72% 40%;
 }
 
 /* ── things that move on their own (comic-types.ts PictureProp.motion):
@@ -265,6 +314,62 @@
   }
   to {
     transform: rotate(-2.4deg);
+  }
+}
+
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-stir {
+  transform-origin: 50% 96%;
+  animation: sc-prop-stir 1.9s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-stir {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: rotate(-7deg) scale(0.97, 1.05);
+  }
+  48% {
+    transform: rotate(6deg) scale(1.03, 0.98);
+  }
+  74% {
+    transform: rotate(-2deg) scale(1.02, 0.97);
+  }
+}
+
+/* Afloat: a stone in the air and who sits on it, up and down as one. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  :is(.sc-actor, .sc-prop).is-afloat {
+  animation: sc-afloat 2.6s ease-in-out 4 alternate both;
+}
+@keyframes sc-afloat {
+  from {
+    translate: -50% 0;
+  }
+  to {
+    translate: -50% var(--rise);
+  }
+}
+
+/* A sleep bubble: it swells and shrinks from the nose it hangs at. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-snooze {
+  transform-origin: 12% 12%;
+  animation: sc-prop-snooze 1.3s ease-in-out var(--at) 3 alternate both;
+}
+@keyframes sc-prop-snooze {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: none;
   }
 }
 

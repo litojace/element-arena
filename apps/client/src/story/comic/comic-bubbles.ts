@@ -51,6 +51,8 @@ const MAX_LEAN = 62;
 /** Where a figure's head is aimed at: this share down from its top (0:
  * the crown, so the tip stops TAIL_GAP above it). */
 export const HEAD_AIM = 0;
+/** An upside-down figure's cheek: how far down it, how far to the side. */
+const OVER_CHEEK = { down: 0.6, side: 0.38 };
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
@@ -130,10 +132,34 @@ function restingShot(panel: HTMLElement): Shot {
 }
 
 /**
+ * A figure's middle and top in the panel's pixels once its motion is over,
+ * before the camera. (Its left edge is its middle: story.css slides it back
+ * by half.) One in a scenery layer has slid along with it, by its depth.
+ */
+function restingSpot(figure: HTMLElement, panel: HTMLElement, shot: Shot) {
+  let left = 0,
+    top = 0;
+  for (
+    let node: HTMLElement | null = figure;
+    node && node !== panel;
+    node = node.offsetParent as HTMLElement | null
+  ) {
+    left += node.offsetLeft;
+    top += node.offsetTop;
+    const depth = node.style.getPropertyValue("--depth");
+    if (depth) left += (shot.x / 100) * node.offsetWidth * (Number(depth) - 1);
+    // A scene laid across the middle is slid back by half (story-scenery.css).
+    if (node.classList.contains("is-centre")) left -= node.offsetWidth / 2;
+  }
+  return { left, top };
+}
+
+/**
  * Where a bubble's speaker's head is, in the panel's pixels: the top of its
  * figure once the camera has come to rest (where the reader's eye does,
- * whatever moment this is measured at), or the data's x at the panel's
- * middle when the speaker isn't in the panel.
+ * whatever moment this is measured at; upside down, the cheek on the
+ * bubble's side), or the data's x at the panel's middle when the speaker
+ * isn't in the panel.
  */
 function headOf(
   bubble: HTMLElement,
@@ -145,16 +171,24 @@ function headOf(
     : null;
   const size = { width: panel.clientWidth, height: panel.clientHeight };
   if (figure?.offsetWidth && figure.offsetHeight) {
+    const shot = restingShot(panel);
+    const { offsetWidth: wide, offsetHeight: tall } = figure;
+    const { left: x, top: y } = restingSpot(figure, panel, shot);
+    if (figure.dataset.over !== undefined) {
+      const middle = throughCamera({ x, y }, size, shot).x;
+      const slot = bubble.parentElement!;
+      const aside = slot.offsetLeft + slot.offsetWidth / 2 < middle ? -1 : 1;
+      return throughCamera(
+        {
+          x: x + aside * wide * OVER_CHEEK.side,
+          y: y + tall * OVER_CHEEK.down,
+        },
+        size,
+        shot,
+      );
+    }
     const top = figure instanceof HTMLCanvasElement ? solidTop(figure) : 0;
-    return throughCamera(
-      {
-        // Its left edge is its middle: story.css slides it back by half.
-        x: figure.offsetLeft,
-        y: figure.offsetTop + figure.offsetHeight * (top + HEAD_AIM),
-      },
-      size,
-      restingShot(panel),
-    );
+    return throughCamera({ x, y: y + tall * (top + HEAD_AIM) }, size, shot);
   }
   return {
     x: (Number(bubble.dataset.to) / 100) * size.width,

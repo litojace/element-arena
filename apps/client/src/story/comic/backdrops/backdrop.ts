@@ -48,10 +48,10 @@ export interface SceneBox {
 /**
  * The light a place stands in, if not plain day: laid thinly over its cast
  * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
- * scene is painted at night already, so only its cast is dimmed. In "dim",
- * "night" and "moon" a caption is cream, not ink.
+ * scene is painted at night already, so only its cast is dimmed. In "dusk",
+ * "dim", "night" and "moon" a caption is cream, not ink.
  */
-export type SceneLight = "late" | "dim" | "night" | "moon";
+export type SceneLight = "late" | "dusk" | "dim" | "night" | "moon";
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
@@ -63,4 +63,9 @@ export interface Backdrop {
    */
   ground: "painted" | "strip" | "none";
   light?: SceneLight;
+  /**
+   * The side a low sun stands on: the cast's shades reach away from it, as
+   * the picture's own do. None: they lie under the feet.
+   */
+  sun?: "left" | "right";
 }

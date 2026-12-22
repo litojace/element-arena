@@ -117,3 +117,28 @@ export function layerPieces(
     return [img];
   });
 }
+
+/**
+ * Put a layer's pictures in its slot, under whoever stands in it
+ * (ComicActor.layer): their box takes the first picture's shape and place,
+ * so their spots are parts of the picture. Without a picture they are left
+ * out: nobody stands in the air.
+ */
+export function fillLayer(
+  slot: HTMLElement | null,
+  pieces: HTMLImageElement[],
+) {
+  if (!slot) return;
+  const figures = slot.querySelector<HTMLElement>(":scope > .sc-figures");
+  const [first] = pieces;
+  if (figures && first) {
+    figures.style.aspectRatio = `${first.naturalWidth} / ${first.naturalHeight}`;
+    figures.classList.add(
+      "sc-scene",
+      ...first.className
+        .split(" ")
+        .filter((name) => /^is-(centre|left)$/.test(name)),
+    );
+  }
+  slot.replaceChildren(...pieces, ...(figures && first ? [figures] : []));
+}

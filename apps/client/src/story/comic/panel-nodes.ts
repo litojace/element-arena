@@ -1,4 +1,4 @@
-/** The two ways a comic's panel makes an element (comic-panel.ts). */
+/** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PanelSpot } from "./comic-types";
 
 /** An element with a class and its style, custom properties included. */
@@ -33,4 +33,12 @@ export function placed(
   copy.getContext("2d")?.drawImage(source, 0, 0);
   copy.setAttribute("aria-hidden", "true");
   return copy;
+}
+
+/** How far a floating thing rises, in percent of the panel's height. */
+const FLOAT = 1.1;
+/** Set a thing afloat: every one rises alike, whatever its own height. */
+export function setAfloat(node: HTMLElement, { height }: PanelSpot) {
+  node.classList.add("is-afloat");
+  node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
 }

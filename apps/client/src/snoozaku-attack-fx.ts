@@ -28,6 +28,7 @@ import {
 import type { BossCast } from "./boss-performance";
 import type { Fx } from "./fx-engine";
 import { SNOOZAKU_FEET } from "./boss-snoozaku";
+import { storySleep } from "./story/keepers/snoozaku";
 
 type Glow = (
   x: number,
@@ -583,7 +584,8 @@ function moments(
   const r = state.raid!;
   const exposed = r.exposedUntil > state.time,
     stagger = r.staggerUntil > state.time,
-    dead = r.result === "victory" || boss.hp <= 0;
+    // A story's Snoozaku wakes up instead.
+    dead = (r.result === "victory" && !storySleep(r)) || boss.hp <= 0;
   const add = (kind: MomentKind) =>
     mine.moments.push({
       kind,

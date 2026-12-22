@@ -15,6 +15,7 @@ import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
 import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
+import { HEIGHTS_SET } from "./heights";
 import { HOLLOW_SET } from "./hollow";
 import { SHALLOWS_SET } from "./shallows";
 import { SQUARE_SET } from "./square";
@@ -39,5 +40,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_SET,
   SQUARE_SET,
   GARDENS_SET,
+  HEIGHTS_SET,
   TIDELOTL_SHAPE_SET,
 ];

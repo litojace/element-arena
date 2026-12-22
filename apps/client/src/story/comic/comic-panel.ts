@@ -16,14 +16,16 @@ import { girthOf, speakerTag } from "./cast";
 import { t } from "../../i18n";
 import { cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
+import type { Backdrop } from "./backdrops/backdrop";
 import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
-import { el, placed } from "./panel-nodes";
+import { el, placed, setAfloat } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type {
   ComicActor,
   ComicBubble,
   ComicPanel,
+  ComicProp,
   ComicSound,
 } from "./comic-types";
 
@@ -52,11 +54,18 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
         "--girth": `${girthOf(a.who)}`,
       }),
     );
-  out.at(-1)?.setAttribute("data-who", a.who);
+  const shade = out.at(-1);
+  shade?.setAttribute("data-who", a.who);
+  if (shade && a.dashOff) {
+    shade.classList.add("is-leaving");
+    shade.style.setProperty("--until", `${a.dashOff.at}ms`);
+  }
   if (painted) {
     const figure = placed(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
+    if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
     figure.dataset.pose = a.pose;
+    if (a.afloat) setAfloat(figure, a.spot);
     out.push(figure);
   }
   if (a.tag) {
@@ -74,6 +83,9 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
   return out;
 }
 
+/** The scenery layer a prop is part of, if any. */
+const layerOf = (p: ComicProp) => ("picture" in p ? p.layer : undefined);
+
 function sound(s: ComicSound) {
   const node = el("span", `sc-sound is-${s.size}`, {
     left: `${s.x}%`,
@@ -82,6 +94,10 @@ function sound(s: ComicSound) {
     "--at": `${s.at ?? 0}ms`,
   });
   if (s.drift) node.classList.add("is-drift");
+  if (s.until !== undefined) {
+    node.classList.add("is-brief");
+    node.style.setProperty("--until", `${s.until}ms`);
+  }
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
@@ -141,18 +157,40 @@ function speakerX(panel: ComicPanel, b: ComicBubble) {
   return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
 }
 
-/** A backdrop layer's slot, filled once the panel has its size (comic-stage.ts). */
-const layer = (name: LayerName) =>
-  el("div", `sc-layer is-${name}`, { "--depth": String(LAYER_DEPTH[name]) });
+/**
+ * A backdrop layer's slot, filled once the panel has its size
+ * (comic-stage.ts), with whoever stands in its picture over it.
+ */
+function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
+  const slot = el("div", `sc-layer is-${name}`, {
+    "--depth": String(LAYER_DEPTH[name]),
+  });
+  const people = panel.actors.filter((a) => a.layer === name);
+  const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
+  const sounds = (panel.sounds ?? []).filter((s) => s.layer === name);
+  if (people.length || things.length || sounds.length) {
+    // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
+    const figures = el("div", "sc-figures");
+    for (const p of things)
+      if (!isFront(p)) figures.append(...propNodes(p, cast.prop));
+    for (const a of people) figures.append(...actor(a, cast, true));
+    for (const p of things)
+      if (isFront(p)) figures.append(...propNodes(p, cast.prop));
+    for (const s of sounds) figures.append(sound(s));
+    slot.append(figures);
+  }
+  return slot;
+}
 
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground, light } = BACKDROPS[panel.backdrop];
+  const { ground, light, sun }: Backdrop = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
     "--el": panel.element && `var(--el-${panel.element})`,
     "--cam-ms": `${camera.ms}ms`,
+    "--cam-at": `${camera.at ?? 0}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,
     "--cam-z0": String(camera.from.zoom),
@@ -165,6 +203,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
   if (light) figure.classList.add(`is-light-${light}`);
+  if (sun) figure.classList.add(`is-sun-${sun}`);
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -173,7 +212,8 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   }
   const shot = el("div", "sc-shot");
   const layers = layersOf(panel.backdrop);
-  for (const name of layers) if (name !== "near") shot.append(layer(name));
+  for (const name of layers)
+    if (name !== "near") shot.append(layer(name, panel, cast));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
   if (panel.hole)
     shot.append(
@@ -182,13 +222,13 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
         width: `${panel.hole.width}%`,
       }),
     );
-  const props = panel.props ?? [];
+  const props = (panel.props ?? []).filter((p) => !layerOf(p));
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
-  for (const a of panel.actors)
+  for (const a of panel.actors.filter((a) => !a.layer))
     shot.append(...actor(a, cast, ground !== "none"));
-  if (layers.includes("near")) shot.append(layer("near"));
+  if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
@@ -196,7 +236,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
-  for (const s of panel.sounds ?? []) figure.append(sound(s));
+  for (const s of panel.sounds ?? []) if (!s.layer) figure.append(sound(s));
   (panel.bubbles ?? []).forEach((b, i, all) => {
     // Two in a row by one speaker are joined (comic-bubbles.ts).
     const follows = all[i - 1]?.who === b.who;

@@ -8,6 +8,7 @@ import {
   type PetSkin,
 } from "../../../../../../packages/shared/src/pets";
 import type { AnimationState } from "../../../animation/controller";
+import { turnAbout } from "../../../animation/turn-about";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { PET_VIEWS, type PetView } from "../../../pets/pet-art";
 import {
@@ -29,7 +30,14 @@ import {
 } from "../../../pets/pet-rig";
 import type { PoseOrder } from "../comic-actors";
 import { drawAtShare } from "../../../animation/shrunk-texture";
-import type { ComicRig, RigMaker, RigPart } from "./guest";
+import { closedEyes } from "./closed-eyes";
+import {
+  FIGURE_MIDDLE,
+  tiltOf,
+  type ComicRig,
+  type RigMaker,
+  type RigPart,
+} from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -62,38 +70,53 @@ class PetGuest implements ComicRig {
   private readonly move = new TriggeredMove();
   private readonly mats: Partial<Record<PetBone, Mat>> = {};
   private readonly order: PetPart[] = [];
+  /** Each view's eyes, closed: made for the first panel it sleeps in. */
+  private readonly lids = new Map<PetPart, Phaser.GameObjects.Image>();
   private last = 0;
   private heldSince = 0;
   private lastHeld: AnimationState = "idle";
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     depth: number,
-    skin: PetSkin,
+    private readonly skin: PetSkin,
     private readonly painted: PetParts,
   ) {
     this.anim = new PetAnimator(skin);
     this.root = scene.add.container(0, 0).setDepth(depth);
     for (const view of PET_VIEWS)
-      for (const part of painted[view]) {
-        const key = `comic-pet-${skin.id}-${view}-${part.layer}`;
-        if (!scene.textures.exists(key))
-          addCanvasTexture(scene.textures, key, part.image);
-        const image = scene.add.image(0, 0, key).setOrigin(0, 0);
-        this.root.add(image);
-        this.images.set(part, image);
-        const { image: full } = part;
-        this.parts.push({
-          key,
-          painted: full.width / part.w,
-          setShare: (share) =>
-            drawAtShare(
-              scene.textures.get(key),
-              { image: full, width: full.width, height: full.height },
-              share,
-            ),
-        });
-      }
+      for (const part of painted[view])
+        this.images.set(part, this.image(part, `${view}-${part.layer}`));
+  }
+  /** A part's image, its texture made once however many panels show it. */
+  private image(part: PetPart, name: string) {
+    const { textures, add } = this.scene;
+    const key = `comic-pet-${this.skin.id}-${name}`;
+    const { image: full } = part;
+    if (!textures.exists(key)) addCanvasTexture(textures, key, full);
+    const image = add.image(0, 0, key).setOrigin(0, 0);
+    this.root.add(image);
+    this.parts.push({
+      key,
+      painted: full.width / part.w,
+      setShare: (share) =>
+        drawAtShare(
+          textures.get(key),
+          { image: full, width: full.width, height: full.height },
+          share,
+        ),
+    });
+    return image;
+  }
+  /** What shows of a part: itself, or for a sleeper's eyes, their lids. */
+  private shown(part: PetPart, asleep: boolean) {
+    if (!asleep || part.layer !== "eyes") return this.images.get(part)!;
+    let lids = this.lids.get(part);
+    if (!lids) {
+      lids = this.image(closedEyes(part), `${this.anim.view}-asleep`);
+      this.lids.set(part, lids);
+    }
+    return lids;
   }
   trigger(state: AnimationState, now: number, ms: number) {
     this.move.play(state, now, ms);
@@ -134,15 +157,22 @@ class PetGuest implements ComicRig {
       view,
       look: 0,
     });
-    if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
+    if (order.asleep) this.anim.pose.eyes.sy = 1;
+    else if (mood === "happy") this.anim.pose.eyes.sy = SHUT;
     const pose = trick
       ? trickPose(trick, p, now / 1000)
       : { lift: 0, tilt: 0, sx: 1, sy: 1 };
-    this.place(pose);
+    this.place(pose, !!order.asleep);
     this.root.setPosition(x, y).setScale(scale).setAlpha(alpha);
+    const tilt = tiltOf(order);
+    if (tilt)
+      turnAbout(this.root, { x, y }, { x, y: y - FIGURE_MIDDLE * scale }, tilt);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
-  private place(pose: { lift: number; tilt: number; sx: number; sy: number }) {
+  private place(
+    pose: { lift: number; tilt: number; sx: number; sy: number },
+    asleep: boolean,
+  ) {
     const c = Math.cos(pose.tilt),
       s = Math.sin(pose.tilt),
       ax = this.anim.face * pose.sx,
@@ -156,7 +186,8 @@ class PetGuest implements ComicRig {
       -pose.lift - (s * ax * FEET.x + c * ay * FEET.y),
     ];
     const mats = this.anim.matrices(this.mats);
-    for (const image of this.images.values()) image.setVisible(false);
+    for (const images of [this.images, this.lids])
+      for (const image of images.values()) image.setVisible(false);
     let index = 0;
     for (const part of partsInOrder(
       this.painted[this.anim.view],
@@ -168,7 +199,7 @@ class PetGuest implements ComicRig {
       const d = decompose(
         mul(bone ? mul(base, bone) : base, [unit, 0, 0, unit, part.x, part.y]),
       );
-      const image = this.images.get(part)!;
+      const image = this.shown(part, asleep);
       image
         .setVisible(true)
         .setPosition(d.x, d.y)

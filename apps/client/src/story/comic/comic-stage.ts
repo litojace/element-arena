@@ -22,6 +22,7 @@ import {
 import { ComicRigGame } from "./comic-rig-game";
 import type { ComicBackdrop } from "./backdrops";
 import {
+  fillLayer,
   layerPieces,
   layersOf,
   loadScenery,
@@ -47,6 +48,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     facing: a.facing ?? "down",
     shell: a.shell ?? false,
     light: a.light,
+    tilt: a.tilt,
+    asleep: a.asleep,
     crest: a.crest?.lean,
     mood: finalMood(a),
   };
@@ -133,9 +136,10 @@ export class ComicStage {
       const backdrop = panel.dataset.backdrop as ComicBackdrop | undefined;
       if (!backdrop) return;
       for (const name of layersOf(backdrop))
-        panel
-          .querySelector(`.sc-layer.is-${name}`)
-          ?.replaceChildren(...layerPieces(backdrop, name, this.scenery));
+        fillLayer(
+          panel.querySelector<HTMLElement>(`.sc-layer.is-${name}`),
+          layerPieces(backdrop, name, this.scenery),
+        );
     });
   }
 
@@ -149,7 +153,9 @@ export class ComicStage {
     if (!this.rigs || panel.memory) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
+    // Who stands in the scenery keeps its still (ComicActor.layer).
     const cast = panel.actors.flatMap((actor) => {
+      if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
       return painted ? [{ actor, order, painted }] : [];

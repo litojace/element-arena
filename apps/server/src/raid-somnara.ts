@@ -70,6 +70,11 @@ export class SomnaraArena extends RaidArena {
   protected thrashAt = Infinity;
   private thrashRings = new Set<number>();
   private thrashWarning = -1;
+  /**
+   * A story phase's own dream (story/keepers/snoozaku-dream.ts): what its
+   * Dreamer reads. The phase steps it; the raid's sequence rests.
+   */
+  storyDream?: RaidDreamView;
 
   protected override def(): RaidBossNumbers {
     return S;
@@ -122,6 +127,7 @@ export class SomnaraArena extends RaidArena {
       drowsy: {},
     });
     this.sequence = [];
+    this.storyDream = undefined;
     this.thrashAt = Infinity;
     this.thrashRings.clear();
     this.sharedUntil = 0;
@@ -198,9 +204,21 @@ export class SomnaraArena extends RaidArena {
           : []),
       ]);
   }
+  /** A story stage's company: never the Dreamer, and never a wrong step. */
+  private company(id: string) {
+    return !!this.partyRule?.companions.includes(id);
+  }
   protected beginDream() {
-    const alive = this.heroes().filter((p) => p.hp > 0);
-    if (!alive.length) return;
+    const alive = this.heroes().filter((p) => p.hp > 0 && !this.company(p.id));
+    if (!alive.length) {
+      // A story stage's player is down: nobody to dream, until the boss
+      // dreams again. (A raid with everyone down is about to end.)
+      if (this.partyRule) {
+        this.raid.dream = undefined;
+        this.sequence = [];
+      }
+      return;
+    }
     const candidates = alive.filter((p) => p.id !== this.previousDreamer);
     const pool = candidates.length ? candidates : alive;
     const random = new Uint32Array(2);
@@ -241,6 +259,8 @@ export class SomnaraArena extends RaidArena {
       d = r.dream;
     const p = this.heroes().find((p) => p.id === id && p.hp > 0);
     if (!d || !p || this.phase !== "playing") return;
+    if (this.storyDream)
+      return d.dreamerId === id ? this.storyDream : undefined;
     const full = d.dreamerId === id || this.sharedUntil > this.time;
     if (!full && !this.hasRite(p, "lucid")) return;
     const runes = full
@@ -327,6 +347,7 @@ export class SomnaraArena extends RaidArena {
       d = r.dream;
     if (!d || this.time < this.nextStepAt) return false;
     if (rune !== this.sequence[d.step]) {
+      if (this.company(owner)) return true;
       this.wrongStep = owner;
       this.nightmare();
       this.wrongStep = undefined;
@@ -722,6 +743,15 @@ export class SomnaraArena extends RaidArena {
       this.hitBy = undefined;
       if (this.time >= r.quietZone.until) r.quietZone = undefined;
     }
+    this.sleepStep(dt, boss);
+    this.botCallRunes();
+  }
+  /**
+   * What sends raiders to sleep, and wakes them: the Lullaby Rings, the
+   * dream bubbles and Drowsy. A story phase runs it on its own clock.
+   */
+  sleepStep(dt: number, boss: Fighter) {
+    const r = this.raid;
     for (const [id, d] of Object.entries(r.drowsy ?? {})) {
       const p = this.heroes().find((p) => p.id === id && p.hp > 0);
       if (!p || (d.sleepUntil <= this.time && !this.has(p, "drowsy")))
@@ -889,7 +919,6 @@ export class SomnaraArena extends RaidArena {
       return true;
     });
     this.projectiles = this.projectiles.filter((pr) => !spent.has(pr.id));
-    this.botCallRunes();
   }
   /** A stand-in Dreamer calls the rune of the step the team is on. */
   protected botCallRunes() {
@@ -940,6 +969,8 @@ export class SomnaraArena extends RaidArena {
         (b) => !affected(b.x, b.y),
       );
     }
+    // A story phase's dream is its own: no trick reaches into it.
+    if (this.storyDream) return;
     // Astrabun's Moon Hop: landing on (or beside) a rune pad steps on it.
     if (a.id === "moon-hop" && this.raid.dream) {
       const pad = this.pads().find(

@@ -6,9 +6,11 @@
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { CRAGMUFF_VIEW } from "./cragmuff";
 import type { KeeperView } from "./keeper-view";
+import { SNOOZAKU_VIEW } from "./snoozaku";
 import { STORM_TWINS_VIEW } from "./storm-twins";
 
 export const KEEPER_VIEWS: Partial<Record<RaidBossId, KeeperView>> = {
   grumblecrag: CRAGMUFF_VIEW,
+  somnara: SNOOZAKU_VIEW,
   "storm-twins": STORM_TWINS_VIEW,
 };

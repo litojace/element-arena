@@ -23,6 +23,10 @@ export interface PoseOrder {
   shell: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
+  /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
+  tilt?: number;
+  /** Its eyes closed in sleep (ComicActor.asleep). */
+  asleep?: boolean;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -40,6 +44,8 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.light ?? "",
+    p.tilt ?? 0,
+    p.asleep ? "asleep" : "",
     p.crest ?? "",
     p.mood ?? "",
   ].join("|");

@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import { battleCurves } from "../battle-curves";
 import { addCanvasTexture } from "../canvas-texture";
 import { generateGraphicsTexture } from "../graphics-bake";
+import { turnAbout, type Point } from "./turn-about";
 import {
   paintRing,
   ringCanvas,
@@ -242,6 +243,17 @@ export class RigRings {
         tier.layer.setVisible(visible);
         tier.picture.setVisible(visible && i < this.used[side]);
       });
+  }
+  /** Turn this frame's pictures and layers with their fighter (rig.turn). */
+  turn(pivot: Point, angle: number) {
+    for (const side of SIDES)
+      for (const { picture, layer } of this.tiers[side].slice(
+        0,
+        this.used[side],
+      )) {
+        turnAbout(picture, picture, pivot, angle);
+        turnAbout(layer, { x: 0, y: 0 }, pivot, angle);
+      }
   }
   destroy() {
     for (const side of SIDES)
