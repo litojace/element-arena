@@ -59,7 +59,13 @@ export async function openComic(
   {
     musicOff = false,
     before,
-  }: { musicOff?: boolean; before?: () => void } = {},
+    saved = {},
+  }: {
+    musicOff?: boolean;
+    before?: () => void;
+    /** The phone's saved settings (localStorage) as the game starts. */
+    saved?: Readonly<Record<string, string>>;
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -73,6 +79,10 @@ export async function openComic(
   if (musicOff)
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   if (before) await page.addInitScript(before);
+  await page.addInitScript((settings) => {
+    for (const [key, value] of Object.entries(settings))
+      localStorage.setItem(key, value);
+  }, saved);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await openOver(page, comic);
@@ -169,6 +179,39 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       }
       return 0;
     };
+    /** A figure's face: the middle of its top, from its crown down. */
+    const faceOf = (f: HTMLCanvasElement) => {
+      const at = R(f);
+      const top = at.top + at.height * crownShare(f);
+      return new DOMRect(
+        at.left + at.width * 0.2,
+        top,
+        at.width * 0.6,
+        (at.bottom - top) * 0.4,
+      );
+    };
+    /** All a drifting sound passes over, from its animation's own frames. */
+    const driftOf = (sfx: HTMLElement) => {
+      const drift = sfx
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === "sc-drift");
+      if (!drift) return R(sfx);
+      const { delay = 0, duration = 0 } = drift.effect!.getTiming();
+      const was = drift.currentTime;
+      const boxes = [0.16, 0.6, 0.9].map((share) => {
+        drift.currentTime = delay + Number(duration) * share;
+        return R(sfx);
+      });
+      drift.currentTime = was;
+      const left = Math.min(...boxes.map((b) => b.left));
+      const top = Math.min(...boxes.map((b) => b.top));
+      return new DOMRect(
+        left,
+        top,
+        Math.max(...boxes.map((b) => b.right)) - left,
+        Math.max(...boxes.map((b) => b.bottom)) - top,
+      );
+    };
     for (const panel of root.querySelectorAll(
       ".sc-page.is-current .sc-panel",
     )) {
@@ -197,12 +240,32 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
+      // A soft one never drifts over a face, from where it starts to where
+      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      for (const sfx of panel.querySelectorAll<HTMLElement>(
+        ".sc-sound.is-drift",
+      )) {
+        const path = driftOf(sfx);
+        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
+          ".sc-actor",
+        )) {
+          const at = faceOf(fig);
+          const w =
+            Math.min(path.right, at.right) - Math.max(path.left, at.left);
+          const h =
+            Math.min(path.bottom, at.bottom) - Math.max(path.top, at.top);
+          if (w > 4 && h > 4)
+            out.push(
+              `sound drifts over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
+            );
+        }
+      }
       // "You" under your fighter: its top clear of the feet, and over the
       // live figures' canvas, which would cover a capital's mark (Spanish
       // "TÚ" read "TU", 19 Dec).
       for (const tag of panel.querySelectorAll<HTMLElement>(".sc-you")) {
         const fig = panel.querySelector<HTMLCanvasElement>(
-          '.sc-actor[data-who="you"]',
+          '.sc-actor[data-who="you"]:not(.is-silhouette)',
         );
         if (fig) {
           // The painted feet: the last row with solid pixels.
@@ -230,6 +293,47 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
           )
         )
           out.push(`"${words(tag)}" is under the live figures`);
+      }
+      // Words lettered on a thing break after a mark or a space, never
+      // inside a word (Japanese and Chinese break anywhere by themselves).
+      for (const l of panel.querySelectorAll(".sc-lettered > span")) {
+        const node = l.firstChild!;
+        const said = node.textContent!;
+        const topOf = (k: number) => {
+          const at = document.createRange();
+          at.setStart(node, k);
+          at.setEnd(node, k + 1);
+          return at.getBoundingClientRect();
+        };
+        for (let k = 1; k < said.length; k++) {
+          const [was, now] = [topOf(k - 1), topOf(k)];
+          const newLine = now.top > was.top + was.height / 2;
+          if (newLine && !/[\s\p{P}]/u.test(said[k - 1]))
+            out.push(`lettering breaks inside a word: ${said} (at ${k})`);
+        }
+      }
+      // A caption clear of the things pinned up under it. (One that is on its
+      // way out by then is not under it: chapter 3's yawn rolls past first.)
+      const ms = (e: HTMLElement, name: string, none: number) =>
+        parseFloat(e.style.getPropertyValue(name)) || none;
+      for (const c of panel.querySelectorAll<HTMLElement>(".sc-caption")) {
+        const range = document.createRange();
+        range.selectNodeContents(c);
+        const a = range.getBoundingClientRect();
+        for (const p of panel.querySelectorAll<HTMLElement>(".sc-prop")) {
+          const timed = p.closest<HTMLElement>(".sc-timed") ?? p;
+          if (ms(timed, "--go", Infinity) <= ms(c, "--at", 0)) continue;
+          const d = R(p);
+          if (
+            a.left < d.right + 3 &&
+            d.left < a.right + 3 &&
+            a.top < d.bottom + 3 &&
+            d.top < a.bottom + 3
+          )
+            out.push(
+              `caption on ${p.dataset.picture ?? "a rock"}: ${words(c)}`,
+            );
+        }
       }
       for (const c of panel.querySelectorAll(".sc-caption, .sc-you")) {
         if (!within(R(c), box))
@@ -277,23 +381,35 @@ export function shadowProblems(page: Page) {
     );
     panels.forEach((panel, i) => {
       const frame = panel.getBoundingClientRect();
+      // (Not a shadow of you on a wall.)
       const you = panel.querySelector<HTMLCanvasElement>(
-        '.sc-actor[data-who="you"]',
+        '.sc-actor[data-who="you"]:not(.is-silhouette)',
       );
-      if (!you) return;
+      // (Lying down or afloat, the panel says it has none.)
+      if (!you || you.dataset.noShadow !== undefined) return;
       const body = bodyOf(you);
       if (body.foot > frame.bottom - 2) return; // feet out of frame
       const shade = panel.querySelector<HTMLElement>(
         '.sc-shade[data-who="you"]',
       );
       if (!shade) {
-        // A panel with no shadow at all means it: its ground tips.
-        if (panel.querySelector(".sc-shade"))
+        // Not where it has walked off by itself, up a wall; and a panel with
+        // no shadow at all means it: its ground tips.
+        if (
+          panel.querySelector(".sc-shade") &&
+          !panel.querySelector('.is-silhouette[data-who="you"]')
+        )
           out.push(`panel ${i}: no shadow under you`);
         return;
       }
       const s = shade.getBoundingClientRect();
-      const dx = s.x + s.width / 2 - body.middle;
+      // A low sun throws it a little to the far side (story-scenery.css).
+      const aside = panel.classList.contains("is-sun-left")
+        ? 0.22
+        : panel.classList.contains("is-sun-right")
+          ? -0.22
+          : 0;
+      const dx = s.x + s.width / 2 - body.middle - aside * s.width;
       const dy = s.y + s.height / 2 - body.foot;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);
@@ -327,8 +443,9 @@ export const pageProblems = async (page: Page, size: Size) => [
 ];
 
 /**
- * Every page of the comic, whole, checked; `reply` is picked where it asks
- * (its first when not named). Returns the pages read.
+ * Every page of the comic, whole, checked. A page that asks is answered with
+ * `reply` where it is one of its own, else with its first. Returns the pages
+ * read.
  */
 export async function checkEveryPage(
   page: Page,
@@ -344,12 +461,21 @@ export async function checkEveryPage(
     expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
-    const replies = page.locator(
-      `.story-comic .sc-reply${reply ? `[data-reply="${reply}"]` : ""}`,
-    );
-    if (await replies.count()) await replies.first().click();
+    // Its cast plays live: a panel whose rigs can't start keeps its stills,
+    // and only the page's console says so.
+    await expect(
+      page.locator(
+        ".story-comic.is-moving .sc-panel.is-playing:not(.is-memory):not(.is-live)",
+      ),
+      `${name} ${id}: stills only`,
+    ).toHaveCount(0);
+    const replies = page.locator(".story-comic .sc-reply");
+    const named = page.locator(`.story-comic .sc-reply[data-reply="${reply}"]`);
+    if (await replies.count())
+      await ((await named.count()) ? named : replies.first()).click();
     else if (await page.locator(".story-comic .sc-next").isVisible())
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    else throw new Error(`${name}: page ${id} has no way on`);
     if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;
