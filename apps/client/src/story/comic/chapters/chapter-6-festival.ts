@@ -174,10 +174,10 @@ export const CHAPTER_6_FESTIVAL: Comic = {
           },
           props: [
             {
+              // Behind them both, as on the landing: no end hangs in the air.
               picture: "festival-string-slack",
-              spot: { x: 48.5, bottom: 18, height: 13 },
-              tilt: -12,
-              front: true,
+              spot: { x: 49.5, bottom: 11.5, height: 16.8 },
+              tilt: -16,
             },
           ],
           actors: [

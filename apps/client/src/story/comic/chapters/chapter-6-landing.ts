@@ -3,7 +3,7 @@
  * docs/story/chapter-6.md on claude/story-design. Lumiwick lands, in a tail;
  * a string is tied; and it tells you, alone, where to look.
  */
-import type { Comic, ComicActor } from "../comic-types";
+import type { Comic, ComicActor, ComicProp } from "../comic-types";
 
 /** The two who are together at the Terrace's edge, over both its pages. */
 const LUMIWICK_TIED: ComicActor = {
@@ -19,6 +19,16 @@ const CINDRAKE_TYING: ComicActor = {
   facing: "right",
   mood: "focus",
   spot: { x: 38, bottom: 13, height: 42 },
+};
+/**
+ * From Cindrake's near paw to the lantern's hem. It goes behind them both,
+ * an end's length past each: the panel's shape moves them apart, and an end
+ * must never hang in the air.
+ */
+const STRING_TIED: ComicProp = {
+  picture: "festival-string-slack",
+  spot: { x: 49.1, bottom: 15.5, height: 16.6 },
+  tilt: -23,
 };
 
 export const CHAPTER_6_LANDING: Comic = {
@@ -170,13 +180,7 @@ export const CHAPTER_6_LANDING: Comic = {
             ms: 2500,
           },
           props: [
-            {
-              // From Cindrake's paws to the lantern's hem.
-              picture: "festival-string-slack",
-              spot: { x: 49, bottom: 18, height: 13 },
-              tilt: -17,
-              front: true,
-            },
+            STRING_TIED,
             {
               picture: "festival-coil",
               spot: { x: 23, bottom: 5, height: 13 },
@@ -239,14 +243,7 @@ export const CHAPTER_6_LANDING: Comic = {
             to: { x: -2, y: 6, zoom: 1.18 },
             ms: 3600,
           },
-          props: [
-            {
-              picture: "festival-string-slack",
-              spot: { x: 49, bottom: 18, height: 13 },
-              tilt: -17,
-              front: true,
-            },
-          ],
+          props: [STRING_TIED],
           actors: [
             {
               ...LUMIWICK_TIED,
