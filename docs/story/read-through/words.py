@@ -15,6 +15,14 @@ from pathlib import Path
 HERE = Path(__file__).parent
 LANGS = {"en": "en", "vi": "vi", "es": "es", "zh": "zh-Hans", "ja": "ja", "ko": "ko"}
 WIDE = {"zh", "ja", "ko"}  # a character counts two, as quipWidth() does
+NAMES = {"en": "English", "vi": "Tiếng Việt", "es": "Español", "zh": "简体中文", "ja": "日本語", "ko": "한국어"}
+# The tables it writes, `chapter-N-<name>.md`: the owner reads the first one.
+SHEETS = {"vi": ["vi"], "en": ["en"], "es-zh": ["es", "zh"], "ja-ko": ["ja", "ko"]}
+INTRO = """# {langs}: today's words and the new ones
+
+In reading order. `(new)` is a line the chapter doesn't have today. `same`
+stays as it is. Written by `words.py`: change the `-words.txt` file instead.
+"""
 MAX = 80  # COMIC_LINE_MAX
 I18N = "apps/client/src/i18n/areas"
 LINE = re.compile(r'"([\w.-]+)":\s*(?:"((?:[^"\\]|\\.)*)"|\'((?:[^\'\\]|\\.)*)\')')
@@ -97,9 +105,8 @@ def now(today, line, lang):
 
 
 def tables(pages, today, langs):
-    names = {"en": "English", "vi": "Tiếng Việt", "es": "Español", "zh": "简体中文", "ja": "日本語", "ko": "한국어"}
     for page, lines in pages:
-        rows = [["Who"] + [f"{names[l]}{w}" for l in langs for w in (", today", ", new")]]
+        rows = [["Who"] + [f"{NAMES[l]}{w}" for l in langs for w in (", today", ", new")]]
         for line in lines:
             rows.append(
                 [line["who"]] + [c for l in langs for c in (now(today, line, l), line[l])]
@@ -120,10 +127,10 @@ def main():
     found = list(problems(pages, today))
     for problem in found:
         print(problem, file=sys.stderr)
-    for name, langs in (("owner", ["en", "vi"]), ("es-zh", ["es", "zh"]), ("ja-ko", ["ja", "ko"])):
-        head = (HERE / f"{chapter}-{name}.head.md")
-        intro = head.read_text() if head.exists() else ""
-        (HERE / f"{chapter}-{name}.md").write_text(intro + "\n" + "\n".join(tables(pages, today, langs)))
+    for name, langs in SHEETS.items():
+        intro = INTRO.format(langs=", ".join(NAMES[l] for l in langs))
+        body = "\n".join(tables(pages, today, langs))
+        (HERE / f"{chapter}-{name}.md").write_text(f"{intro}\n{body}")
     total = sum(len(lines) for _, lines in pages)
     fresh = sum(l["new"] for _, lines in pages for l in lines)
     print(f"{total} lines, {fresh} of them new, {len(found)} problems")

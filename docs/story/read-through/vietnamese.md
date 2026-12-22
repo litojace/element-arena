@@ -3,8 +3,10 @@
 For everyone who writes or places a line of Story mode. Written 22 Dec 2026
 from the Vietnamese of chapters 1 to 7 and the finale, read alone first and
 then beside the English. Chapter 1's new words are the sample:
-[for the owner](chapter-1-owner.md), [Spanish and Chinese](chapter-1-es-zh.md),
-[Japanese and Korean](chapter-1-ja-ko.md).
+[Vietnamese, for the owner](chapter-1-vi.md), [English](chapter-1-en.md),
+[Spanish and Chinese](chapter-1-es-zh.md),
+[Japanese and Korean](chapter-1-ja-ko.md). One reader per language then read
+it blind, without the English, and their notes are in it.
 
 ## Decided by the owner (22 Dec 2026)
 
@@ -31,8 +33,8 @@ then beside the English. Chapter 1's new words are the sample:
 
 | Rule | Before | After |
 | --- | --- | --- |
-| Say who and what. A reader of one bubble knows who does it | "Đất ngân sai. Nó rung hoài." | "Tiếng Ngân nghe không đúng nữa. Nó làm cả ngọn núi rung lên." |
-| Whole sentences. A two-word sentence only when the pause is the joke | "Ai bén mảng tới là nó húc. Nên. Kế A. Tui ủi." | "Ai tới gần là bác ấy húc. Nên đây là Kế hoạch A: tui ủi thẳng vào." |
+| Say who and what. A reader of one bubble knows who does it | "Đất ngân sai. Nó rung hoài." | "Tiếng Ngân lệch rồi. Nó làm cả ngọn núi rung lên." |
+| Whole sentences. A two-word sentence only when the pause is the joke | "Ai bén mảng tới là nó húc. Nên. Kế A. Tui ủi." | "Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào." |
 | Explain a story word the first time, on the page, in a character's mouth | "Phải đụng nhau mới nghe được nốt của nhau. Vậy đó." | "Ai cũng có một nốt nhạc riêng trong người, giống như cái chuông vậy." and one bubble more |
 | A pun that dies is replaced: a new joke, or the plain feeling | "Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu." | "Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng." |
 | No English idiom word for word | "Nãy mình bận đỉnh ở chỗ khác." (c5) | "Xin lỗi tới trễ. Mình mắc tỏa sáng ở chỗ khác." |
@@ -59,7 +61,7 @@ recommendation. The other languages keep one word each, in every chapter.
 | in tune | đúng tông | afinado | 音准 | 音が合う | 음이 맞다 |
 | **Echo** | **Echo** | **Eco** | **回响** | **エコー** | **에코** |
 | **Keeper** | **Thú Giữ Nốt** | **Guardián** | **守音兽** | **キーパー** | **키퍼** |
-| the wrong note (from chapter 4) | nốt lạc | la nota perdida | 走丢的音 | はぐれた音 | 길 잃은 음 |
+| the wrong note (from chapter 4) | nốt sai | la nota equivocada | 错音 | まちがった音 | 틀린 음 |
 | headbutt (Cragmuff's) | cú húc | cabezazo | 撞 | 頭突き | 박치기 |
 | Plan A, B, C | Kế hoạch A, B, C | plan A, B, C | A计划 | プランA | 플랜 A |
 | the Coliseum | Đấu Trường | el Coliseo | 斗技场 | 闘技場 | 콜로세움 |
@@ -89,11 +91,12 @@ list is what the sample uses.
 
 **The wrong note** (chapter 4 on, when the party hunts it)
 
-1. nốt lạc: "Phải tìm cho ra cái nốt lạc đó." Lạc is both off-key (lạc giọng)
-   and lost (đi lạc), so the word is already kind when the finale shows who it
-   is. If that gives away too much, use the next one.
-2. nốt sai (today's): "Phải tìm cho ra cái nốt sai đó." Clear, and colder.
-3. nốt lạ: "Phải tìm cho ra cái nốt lạ đó." A strange note. It gives nothing away.
+1. nốt sai (today's): "Phải tìm cho ra cái nốt sai đó." Clear, and it stays a
+   thing, never a someone, which chapters 6 and 7 need.
+2. nốt lạ: "Phải tìm cho ra cái nốt lạ đó." A strange note. Softer, and it
+   gives nothing away.
+3. nốt lạc: "Phải tìm cho ra cái nốt lạc đó." Lạc is both off-key (lạc giọng)
+   and lost (đi lạc). The prettiest, but "lost" hints at the finale too early.
 
 **Echo and Keeper** stay as the game has them. An Echo is "bản sao của tụi
 mình" the first time. For the Keeper, "Thần Giữ Nốt" is grander and makes them
@@ -109,7 +112,7 @@ Maple, dì Ladle, dì Rinse). "Bác" and "cụ" carry age and respect without on
 
 | Who | Self | To you | To the others | How it sounds |
 | --- | --- | --- | --- | --- |
-| **Wombolder** | tui | bạn | cụ Terradon, bác Cragmuff | Blunt, sure of itself, short plans. The only one who says "tui". No hổng, hông or dị |
+| **Wombolder** | tui | bạn | cụ Terradon, bác Cragmuff, tụi nó for Echoes | Blunt, sure of itself, short plans. The only one who says "tui". No hổng, hông or dị |
 | **Terradon** | cụ | con | con to Wombolder too, Cragmuff by name | Slow, late, kind. "…" before a thought. Says the wise thing and falls asleep |
 | **Cragmuff** | ta | ngươi in the fight, nhóc and mấy đứa after it sits down | the same | Few words, whole sentences, "Hừ." The change of pronoun is how Vietnamese shows it has warmed to you |
 
@@ -187,7 +190,19 @@ other Lobby lines say "mình", which nobody hears beside the story.
 | es | tú, short | slow, tú | dry, "Hmpf." | Latin American: no "vale" or "peque" (both are in today's lines). No gendered adjective for a champion |
 | zh-Hans | 我, brisk | 我, unhurried | 我, few words | 你 throughout. A decree may sound like a decree |
 | ja | オレ, だよ | わし, じゃ | われ, plain form | Three first persons, never mixed (today two of them say オレ) |
-| ko | 해요체 | -단다, -렴 | -다, -군 | Today Wombolder is polite in the comic and blunt in the fight |
+| ko | 반말, warm | -단다, -렴 | -다, -군 | Today Wombolder is polite in the comic and blunt in the fight. Blunt everywhere sets it apart from the villagers' 해요체. The narrator, the cards and your replies stay 해요체 |
+
+### Names and Lobby lines to decide on, found by the blind readers
+
+- **zh-Hans 石绒谷 (Stonewool Vale):** 石绒 is an old word for asbestos (石棉).
+  岩绒谷 keeps the picture and loses that. The name is also in the Shop's
+  frame and the map, so it changes everywhere or nowhere. Not changed here.
+- **zh-Hans 共鸣 (the Hum)** is a phenomenon, not a song. 共鸣曲 would be one
+  at sight. Not changed: the sample explains it instead.
+- **Wombolder's hello is a Lobby line**, so the comic can't change it alone.
+  Better ones, if the Lobby changes too: zh "我专门挖了条地道来跟你打招呼。嗨！",
+  ja "よっ！あいさつしたくて、トンネル掘ってきた。", ko "인사하려고 땅굴 파고 왔어. 안녕!"
+  (the Korean one also makes Wombolder's speech level whole).
 
 ## Lines that lost me in chapters 2 to 7 and the finale
 
