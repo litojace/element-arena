@@ -1,4 +1,4 @@
-import type { Projectile } from "@arena/shared";
+import { CHARACTERS, type Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import { hash, type G } from "../../fx-kits";
@@ -59,19 +59,28 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot) => {
   );
 };
 
-/** A splat round the feet, a skirt of dough and the strings between. */
-const LASTS = 0.6;
+/** Seconds it holds them, by the move's own numbers, and lets go in. */
+const HOLDS =
+    CHARACTERS.astrabun.skills.find((a) => a.id === "sticky-mochi")
+      ?.statusDuration ?? 0.9,
+  GOES = 0.16;
+/**
+ * A splat round the feet, a skirt of dough and the strings between, for as
+ * long as they can't dash or jump. It gives the moment they can.
+ */
 const hit: MoveFx["hit"] = (scene, x, y, color, shot, at) => {
   const fx = fxFor(scene),
     seed = hash(x + y) * 30;
-  shot(LASTS * 1000, (k) => {
+  shot((HOLDS + GOES) * 1000, (k) => {
     // It is stuck to them: it goes where they go.
     const here = at?.() ?? { x, y },
       foot = { x: here.x, y: here.y + FEET + 2 },
       g = fx.stand(foot.y + 3),
-      lands = smoothstep(-0.1, 0.12, k),
-      wobble = fx.reduced ? 0 : Math.sin(k * 26) * (1 - k) * 0.14,
-      alpha = 1 - smoothstep(0.6, 1, k);
+      t = k * (HOLDS + GOES),
+      gives = Math.min(1, t / HOLDS),
+      lands = smoothstep(-0.06, 0.07, t),
+      wobble = fx.reduced ? 0 : Math.sin(t * 43) * Math.exp(-t * 4) * 0.14,
+      alpha = 1 - smoothstep(HOLDS, HOLDS + GOES, t);
     splat(fx.ground, foot, 37 * lands, color, alpha, seed);
     // Strings from the splat up to them, thinner as they give.
     for (const side of [-1, 1, 0.2])
@@ -79,7 +88,7 @@ const hit: MoveFx["hit"] = (scene, x, y, color, shot, at) => {
         g,
         { x: foot.x + side * 25 * lands, y: foot.y + (side === 0.2 ? 11 : 1) },
         { x: foot.x + side * 11, y: foot.y - 12 },
-        4.4 * (1 - 0.55 * k) * lands,
+        4.4 * (1 - 0.55 * gives) * lands,
         color,
         alpha,
       );

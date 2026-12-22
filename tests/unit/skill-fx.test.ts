@@ -63,6 +63,26 @@ describe("moves redrawn one by one", () => {
     expect(added).toEqual([]);
   });
 
+  it("keeps Sticky Mochi's dough on for as long as it holds them", () => {
+    const { scene, outlines } = fakeScene(),
+      mochi = movesOf("astrabun").find((a) => a.id === "sticky-mochi")!,
+      held = mochi.statusDuration!;
+    let lasts = 0;
+    let draw: (k: number) => void = () => undefined;
+    moveHits["sticky-mochi"](scene, 10, 20, 0xd78bff, (ms, frame) => {
+      lasts = ms / 1000;
+      draw = frame;
+    });
+    // Drawn at `t` seconds: how many outlines are filled.
+    const filled = (t: number) => {
+      outlines.length = 0;
+      draw(Math.min(1, t / lasts));
+      return outlines.length;
+    };
+    expect(filled(held - 0.02)).toBeGreaterThan(0);
+    expect(filled(held + 0.25)).toBe(0);
+  });
+
   it("draws what lasts on its caster, and says when it has no drawing", () => {
     const { scene, outlines } = fakeScene();
     const [needle, , , double] = movesOf("tidefin");
