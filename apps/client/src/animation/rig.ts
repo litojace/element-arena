@@ -1346,6 +1346,35 @@ export class FighterRig {
   private groundPointY(y: number) {
     return y + (FEET + this.drop) * this.baseX;
   }
+  /** A point in rig pixels on a part, where that part is posed now. */
+  private screenPoint(part: Part, p: { x: number; y: number }) {
+    const asset = this.layer(this.dir, part)!;
+    const image = this.images.get(part)!;
+    const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
+      dy = ((p.y - asset.y) * image.scaleY) / 0.5;
+    const cos = Math.cos(image.rotation),
+      sin = Math.sin(image.rotation);
+    return {
+      x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
+      y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
+    };
+  }
+  /** A landmark of the front art (200×190 canvas), as it faces and stands now. */
+  private artPoint(part: Part, ax: number, ay: number) {
+    if (this.dir !== "down")
+      [ax, ay] = profileEmissionPoint(this.character, this.dir, part, ax, ay);
+    return this.screenPoint(part, rigPoint(part, ax, ay));
+  }
+  /**
+   * Where a landmark of the champion's art is drawn right now, for effects
+   * that leave a paw, a tail or a crest (skill-fx/). Undefined for a part
+   * this champion doesn't have.
+   */
+  partPoint(part: Part, ax: number, ay: number) {
+    return this.images.has(part) && this.layer(this.dir, part)
+      ? this.artPoint(part, ax, ay)
+      : undefined;
+  }
   /** A burst of bouncing pebbles from the top of the victory rock pile,
    * which stands on the ground at `ground`. */
   private pebbles(x: number, ground: number, count: number) {
@@ -1554,23 +1583,10 @@ export class FighterRig {
       ? hexToNumber(paletteFor(this.character, pose.skin).glow)
       : undefined;
     const sc = this.baseX;
-    const screenPoint = (part: Part, p: { x: number; y: number }) => {
-      const asset = this.layer(dir, part)!;
-      const image = this.images.get(part)!;
-      const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
-        dy = ((p.y - asset.y) * image.scaleY) / 0.5;
-      const cos = Math.cos(image.rotation),
-        sin = Math.sin(image.rotation);
-      return {
-        x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
-        y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
-      };
-    };
-    const at = (part: Part, ax: number, ay: number) => {
-      if (dir !== "down")
-        [ax, ay] = profileEmissionPoint(this.character, dir, part, ax, ay);
-      return screenPoint(part, rigPoint(part, ax, ay));
-    };
+    const screenPoint = (part: Part, p: { x: number; y: number }) =>
+      this.screenPoint(part, p);
+    const at = (part: Part, ax: number, ay: number) =>
+      this.artPoint(part, ax, ay);
     const mount = (part: Part, ax: number, ay: number) => {
       if (
         (dir === "left" || dir === "right") &&

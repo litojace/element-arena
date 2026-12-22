@@ -5,6 +5,7 @@ import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
+import type { Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -375,8 +376,26 @@ export class Fx {
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
   private drawnAt: ReadonlyMap<string, { x: number; y: number }> = new Map();
-  setFighters(drawnAt: ReadonlyMap<string, { x: number; y: number }>) {
+  private partPoint: PartPoint = () => undefined;
+  private follows = new Map<string, Follow>();
+  setFighters(
+    drawnAt: ReadonlyMap<string, { x: number; y: number }>,
+    partPoint: PartPoint = () => undefined,
+  ) {
     this.drawnAt = drawnAt;
+    this.partPoint = partPoint;
+  }
+  /** A fighter for an effect to stay with, by id (a shot's or zone's owner). */
+  follow(id: string): Follow {
+    let follow = this.follows.get(id);
+    if (!follow) {
+      follow = Object.assign(() => this.drawnAt.get(id), {
+        part: ((part, ax, ay) =>
+          this.partPoint(id, part, ax, ay)) as Follow["part"],
+      });
+      this.follows.set(id, follow);
+    }
+    return follow;
   }
   /** So that what an effect stands up can keep clear of them (see stand). */
   get fighters() {
