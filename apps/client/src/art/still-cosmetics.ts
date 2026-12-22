@@ -4,6 +4,7 @@ import {
   paintStillCosmetics,
   type StillWearer,
 } from "./still-cosmetics-paint";
+import { decodedPicture } from "./decoded-picture";
 import { createQuietQueue } from "./quiet-queue";
 
 /**
@@ -131,9 +132,10 @@ function encode(ctx: CanvasRenderingContext2D) {
   });
 }
 
-/** A picture is ready: every stage waiting for it shows it. */
-function show(pictures: Pictures, side: Side, blob: Blob | null) {
-  const url = blob ? URL.createObjectURL(blob) : null;
+/** A picture is ready: every stage waiting for it shows it, once the browser
+ *  has decoded it. One it can't decode is left out, as an empty one is. */
+async function show(pictures: Pictures, side: Side, blob: Blob | null) {
+  const url = blob && (await decodedPicture(blob, `still cosmetics (${side})`));
   pictures.url[side] = url;
   for (const image of Array.from(
     document.querySelectorAll(`image[data-still-fx="${pictures.tag}-${side}"]`),
