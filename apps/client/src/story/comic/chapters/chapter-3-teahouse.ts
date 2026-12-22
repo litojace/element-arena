@@ -1,9 +1,56 @@
 /**
- * Chapter 3, panel 6 of docs/story/chapter-3.md on claude/story-design: in
- * the teahouse, where one lamp still burns and Mystowl already knows how
- * the match ends. Which match, it doesn't say.
+ * After stage T4 (docs/story/read-through/chapter-3-english.md on
+ * claude/story-read-through; the teahouse is chapter-3.md's panel 6): no luck
+ * on the roofs, so to an owl who knows everything. In the teahouse Wick says
+ * what lanterns are for, and Mystowl can't be heard over two loud Echoes.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+
+/** Its low tables; every cup on them jumps when `shaken`, ms on. */
+const tables = (shaken?: number): ComicPanel["props"] =>
+  (
+    [
+      ["gardens-table", { x: 46, bottom: 5, height: 30 }],
+      ["gardens-table-plum", { x: 70, bottom: 10, height: 22 }],
+    ] as const
+  ).map(([picture, spot]) => ({
+    picture,
+    front: true,
+    spot,
+    motion: shaken === undefined ? undefined : { kind: "shiver", at: shaken },
+  }));
+
+/** Where Mystowl sits, and its oldest regular beside it. */
+const mystowl: ComicActor = {
+  who: "mystowl",
+  pose: "idle",
+  facing: "down",
+  spot: { x: 46, bottom: 20, height: 45 },
+};
+const oldPlum: ComicActor = {
+  who: "oldPlum",
+  pose: "idle",
+  facing: "down",
+  spot: { x: 70, bottom: 19, height: 29 },
+};
+
+/** T5's two Echoes in the doorway, singing: off key, and at the same time. */
+const singers: ComicActor[] = [
+  {
+    who: "shadopus",
+    pose: "victory",
+    facing: "left",
+    echo: true,
+    spot: { x: 78.5, bottom: 26, height: 25 },
+  },
+  {
+    who: "duskveil",
+    pose: "victory",
+    facing: "left",
+    echo: true,
+    spot: { x: 84.5, bottom: 26, height: 25 },
+  },
+];
 
 export const CHAPTER_3_TEAHOUSE: Comic = {
   id: "ch3.teahouse",
@@ -13,29 +60,140 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
   title: "story.ch3.teahouse.title",
   pages: [
     {
-      id: "hush",
+      // Medium · eye level: on the roof they hid on. Every copy grins.
+      id: "no-luck",
       panels: [
         {
-          // Panel 6 · medium · eye level · 4 s.
-          backdrop: "gardens-teahouse",
+          backdrop: "gardens-wide-copies",
           width: 1,
           ms: 4400,
-          camera: {
-            from: { x: 0, y: 0, zoom: 1 },
-            to: { x: 0, y: 0, zoom: 1.07 },
-            ms: 3000,
-          },
+          props: [
+            {
+              picture: "gardens-roof",
+              spot: { x: 50, bottom: -14, height: 44 },
+            },
+          ],
+          actors: [
+            ...(
+              [
+                [70, 24, "left"],
+                [81, 21, "down"],
+                [92, 25, "left"],
+              ] as const
+            ).map(([x, height, facing]): ComicActor => ({
+              who: "inkpurrCopy",
+              pose: "idle",
+              facing,
+              mood: "happy",
+              noShadow: true,
+              spot: { x, bottom: 23, height },
+            })),
+            {
+              who: "shadopus",
+              pose: "idle",
+              facing: "right",
+              turns: [{ at: 2300, facing: "left" }],
+              spot: { x: 34, bottom: 18, height: 36 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              tag: true,
+              spot: { x: 16, bottom: 18, height: 37 },
+            },
+          ],
+          cues: [
+            { at: 500, cue: "copyGiggle", volume: 0.6 },
+            { at: 1700, cue: "copyGiggle", volume: 0.6, semitones: -3 },
+          ],
+          bubbles: [
+            {
+              who: "shadopus",
+              line: "story.ch3.teahouse.nope",
+              left: 14,
+              right: 42,
+              top: 4,
+              at: 700,
+            },
+            {
+              who: "shadopus",
+              line: "story.ch3.teahouse.owl",
+              left: 14,
+              right: 42,
+              top: 18,
+              at: 2300,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Close · eye level: Wick by the kettle, its lantern going again.
+      id: "lost-ones",
+      panels: [
+        {
+          backdrop: "gardens-teahouse-close",
+          width: 1,
+          ms: 4400,
           props: [
             {
               picture: "gardens-table",
               front: true,
-              spot: { x: 46, bottom: 5, height: 30 },
+              spot: { x: 38, bottom: -6, height: 42 },
+            },
+          ],
+          actors: [
+            {
+              who: "wickLit",
+              pose: "idle",
+              facing: "down",
+              spot: { x: 38, bottom: 17, height: 52 },
             },
             {
-              picture: "gardens-table-plum",
-              front: true,
-              spot: { x: 70, bottom: 10, height: 22 },
+              who: "duskveil",
+              pose: "idle",
+              facing: "left",
+              moods: [{ at: 2900, mood: "hurt" }],
+              mood: "normal",
+              spot: { x: 78, bottom: 4, height: 60 },
             },
+          ],
+          cues: [
+            { at: 200, cue: "flame", volume: 0.6 },
+            { at: 900, cue: "cup", volume: 0.5 },
+          ],
+          bubbles: [
+            {
+              who: "wickLit",
+              line: "story.ch3.wick.lostOnes",
+              left: 6,
+              right: 40,
+              top: 4,
+              at: 600,
+            },
+            {
+              who: "duskveil",
+              line: "story.ch3.wick.huh",
+              left: 66,
+              right: 6,
+              top: 16,
+              at: 3000,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Medium · eye level: it knows. It won't say.
+      id: "spoilers",
+      panels: [
+        {
+          backdrop: "gardens-teahouse",
+          width: 1,
+          ms: 4600,
+          props: [
+            ...tables()!,
             {
               picture: "gardens-spout",
               front: true,
@@ -47,72 +205,172 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             {
               who: "matcha",
               pose: "idle",
-              facing: "left",
-              spot: { x: 25, bottom: 21, height: 25 },
+              facing: "right",
+              spot: { x: 88, bottom: 21, height: 25 },
             },
-            {
-              // Two of them, off key, in the doorway.
-              who: "wombolder",
-              pose: "victory",
-              facing: "left",
-              echo: true,
-              spot: { x: 79.5, bottom: 26, height: 25 },
-            },
-            {
-              who: "tidefin",
-              pose: "victory",
-              facing: "left",
-              echo: true,
-              spot: { x: 83.5, bottom: 26, height: 23 },
-            },
-            {
-              who: "mystowl",
-              pose: "idle",
-              facing: "down",
-              spot: { x: 46, bottom: 20, height: 45 },
-            },
-            {
-              who: "oldPlum",
-              pose: "idle",
-              facing: "down",
-              mood: "happy",
-              spot: { x: 70, bottom: 19, height: 29 },
-            },
+            mystowl,
+            { ...oldPlum, mood: "happy" },
             {
               who: "duskveil",
               pose: "idle",
-              facing: "left",
-              spot: { x: 92, bottom: 3, height: 47 },
+              facing: "right",
+              spot: { x: 20, bottom: 5, height: 47 },
             },
           ],
           cues: [
             { at: 100, cue: "kettle", volume: 0.7 },
-            { at: 1400, cue: "cup", volume: 0.6 },
+            { at: 2100, cue: "cup", volume: 0.6 },
           ],
           bubbles: [
             {
+              who: "duskveil",
+              line: "story.ch3.teahouse.ask",
+              left: 3,
+              right: 50,
+              top: 3,
+              at: 500,
+            },
+            {
               who: "mystowl",
               line: "quips.mystowl.spoilers",
-              left: 13,
-              right: 53,
-              top: 3,
-              at: 600,
+              left: 52,
+              right: 12,
+              top: 5,
+              at: 2200,
             },
             {
               who: "duskveil",
               line: "story.ch3.teahouse.which",
-              left: 78,
-              right: 2,
-              top: 3,
-              at: 1800,
+              left: 3,
+              right: 66,
+              top: 27,
+              at: 3500,
             },
+          ],
+        },
+      ],
+    },
+    {
+      // The same table: singing in the doorway, and every cup jumps to it.
+      id: "hush",
+      panels: [
+        {
+          backdrop: "gardens-teahouse",
+          width: 1,
+          ms: 5600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1 },
+            to: { x: -6, y: 0, zoom: 1.14 },
+            ms: 4000,
+          },
+          props: tables(300),
+          actors: [
+            ...singers,
+            { ...mystowl, facing: "right" },
+            { ...oldPlum, mood: "hurt" },
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 24, bottom: 5, height: 45 },
+            },
+          ],
+          sounds: [
+            {
+              text: "LA LAAA",
+              x: 77,
+              bottom: 57,
+              tilt: 7,
+              size: "loud",
+              tinted: true,
+              at: 300,
+            },
+          ],
+          cues: [
+            { at: 300, cue: "sour", volume: 0.8 },
+            { at: 700, cue: "cup", volume: 0.8 },
+            { at: 2300, cue: "sour", volume: 0.5, semitones: 3 },
+          ],
+          bubbles: [
             {
               who: "mystowl",
               line: "story.ch3.teahouse.hush",
-              left: 54,
+              left: 12,
+              right: 54,
+              top: 3,
+              at: 900,
+            },
+            {
+              who: "oldPlum",
+              line: "story.ch3.teahouse.nineDays",
+              left: 47,
+              right: 24,
+              top: 13,
+              at: 2100,
+            },
+            {
+              who: "mystowl",
+              line: "story.ch3.teahouse.askThem",
+              left: 8,
+              right: 54,
+              top: 29,
+              at: 3900,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** T5 won: it is quiet enough for one hint. */
+export const CHAPTER_3_HINT: Comic = {
+  id: "ch3.hint",
+  place: { after: "c3-t5" },
+  element: "shadow",
+  kicker: "story.ch3.kicker",
+  title: "story.ch3.teahouse.hintTitle",
+  pages: [
+    {
+      // Close · eye level.
+      id: "bring-a-light",
+      panels: [
+        {
+          backdrop: "gardens-teahouse",
+          width: 1,
+          ms: 4600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.1 },
+            to: { x: 2, y: -2, zoom: 1.24 },
+            ms: 4000,
+          },
+          props: tables(),
+          actors: [
+            {
+              ...mystowl,
+              moods: [{ at: 2600, mood: "focus" }],
+              mood: "happy",
+            },
+            { ...oldPlum, mood: "happy" },
+            {
+              who: "duskveil",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 26, bottom: 6, height: 45 },
+            },
+          ],
+          cues: [
+            { at: 500, cue: "cup", volume: 0.6 },
+            { at: 2600, cue: "flame", volume: 0.4 },
+          ],
+          bubbles: [
+            {
+              who: "mystowl",
+              line: "story.ch3.teahouse.hint",
+              left: 22,
               right: 22,
-              top: 20,
-              at: 3000,
+              top: 9,
+              at: 700,
             },
           ],
         },

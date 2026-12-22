@@ -2,12 +2,21 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
+import { CHAPTER_3_BOAT } from "./chapters/chapter-3-boat";
+import { CHAPTER_3_GARDENER } from "./chapters/chapter-3-gardener";
+import { CHAPTER_3_GATE, CHAPTER_3_GATE_HELD } from "./chapters/chapter-3-gate";
 import { CHAPTER_3_OPENING } from "./chapters/chapter-3-opening";
 import { CHAPTER_3_ROW } from "./chapters/chapter-3-row";
 import { CHAPTER_3_MAZE } from "./chapters/chapter-3-maze";
-import { CHAPTER_3_WICK } from "./chapters/chapter-3-wick";
-import { CHAPTER_3_TEAHOUSE } from "./chapters/chapter-3-teahouse";
-import { CHAPTER_3_WORKSHOP } from "./chapters/chapter-3-workshop";
+import { CHAPTER_3_WICK, CHAPTER_3_WICK_LIT } from "./chapters/chapter-3-wick";
+import {
+  CHAPTER_3_HINT,
+  CHAPTER_3_TEAHOUSE,
+} from "./chapters/chapter-3-teahouse";
+import {
+  CHAPTER_3_BACK_ON,
+  CHAPTER_3_WORKSHOP,
+} from "./chapters/chapter-3-workshop";
 import { CHAPTER_3_ROOF } from "./chapters/chapter-3-roof";
 import { CHAPTER_3_YARD } from "./chapters/chapter-3-yard";
 import { CHAPTER_3_SHADOW } from "./chapters/chapter-3-shadow";
@@ -53,13 +62,20 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_2_ENDING,
   CHAPTER_3_OPENING,
   CHAPTER_3_ROW,
+  CHAPTER_3_GARDENER,
   CHAPTER_3_MAZE,
   CHAPTER_3_WICK,
+  CHAPTER_3_WICK_LIT,
   CHAPTER_3_TEAHOUSE,
+  CHAPTER_3_HINT,
   CHAPTER_3_WORKSHOP,
+  CHAPTER_3_BACK_ON,
   CHAPTER_3_ROOF,
+  CHAPTER_3_GATE,
+  CHAPTER_3_GATE_HELD,
   CHAPTER_3_YARD,
   CHAPTER_3_SHADOW,
+  CHAPTER_3_BOAT,
   CHAPTER_3_YAWN,
 ];
 

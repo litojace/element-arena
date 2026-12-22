@@ -136,7 +136,11 @@ export const CHAPTER_3_WICK: Comic = {
   ],
 };
 
-/** The window held: its lantern catches. Nobody needs to say it. */
+/**
+ * S1's reaction, without a word: the window held, and its lantern catches.
+ * What Wick has to say about it, a player who skips S1 hears too, after T4
+ * (chapter-3-teahouse.ts).
+ */
 export const CHAPTER_3_WICK_LIT: Comic = {
   id: "ch3.wick-lit",
   place: { after: "c3-s1" },
