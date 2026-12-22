@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
+import { befriendAll } from "./story-friends";
 import { ISLAND, setInsets } from "./ui-measure";
 import {
   CHAMPION_QUIPS,
   COMMON_QUIPS,
+  FRIEND_QUIPS,
   POKED_QUIPS,
 } from "../../apps/client/src/lobby-quips";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
@@ -665,4 +667,37 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
     } finally {
       await context.close();
     }
+  });
+
+// Its friend lines come last in its own pool (pickQuip), so the last line of
+// the pool tells a friend from a stranger.
+for (const friend of [true, false])
+  test(`the fighter ${friend ? "says its friend lines to a friend" : "keeps its friend lines from a stranger"}`, async ({
+    page,
+  }) => {
+    if (friend) await befriendAll(page);
+    await openLobby(page);
+    const art = page.locator("#lobby-fighter-art");
+    await expect(art).toHaveClass(/is-ready/, { timeout: 30_000 });
+    const champion = (await art.getAttribute(
+      "data-preview-champion",
+    )) as keyof typeof FRIEND_QUIPS;
+    const line = (friend ? FRIEND_QUIPS : CHAMPION_QUIPS)[champion].at(-1)!;
+    // Its own pool speaks (under 2/3), then the last line of it.
+    await page.evaluate(() => {
+      document.querySelector("#lobby-fighter-tap")!.addEventListener(
+        "click",
+        () => {
+          const draws = [0.1];
+          const random = Math.random;
+          Math.random = () => draws.shift() ?? 0.999;
+          setTimeout(() => (Math.random = random));
+        },
+        { capture: true, once: true },
+      );
+    });
+    await page.locator("#lobby-fighter-tap").click();
+    await expect(page.locator("#lobby-emote-bubble")).toHaveText(
+      MESSAGES.en[line.key],
+    );
   });

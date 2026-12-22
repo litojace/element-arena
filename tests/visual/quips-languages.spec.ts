@@ -4,12 +4,14 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   CHAMPION_QUIPS,
   COMMON_QUIPS,
+  FRIEND_QUIPS,
   POKED_QUIPS,
   type Quip,
 } from "../../apps/client/src/lobby-quips";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { befriendAll } from "./story-friends";
 
 // What a fighter says when tapped in the Lobby (lobby-quips.ts), in every
 // language (i18n/areas/quips/): every line of the language fits the
@@ -36,9 +38,11 @@ const SAID: { quip: Quip; pool: readonly Quip[]; champion?: CharacterId }[] = [
   ...POKED_QUIPS.map((quip) => ({ quip, pool: POKED_QUIPS })),
   ...(
     Object.entries(CHAMPION_QUIPS) as [CharacterId, readonly Quip[]][]
-  ).flatMap(([champion, pool]) =>
-    pool.map((quip) => ({ quip, pool, champion })),
-  ),
+  ).flatMap(([champion, own]) => {
+    // Every champion is a friend here (befriendAll): its friend lines too.
+    const pool = [...own, ...FRIEND_QUIPS[champion]];
+    return pool.map((quip) => ({ quip, pool, champion }));
+  }),
 ];
 
 /**
@@ -142,6 +146,7 @@ for (const lang of LANGS)
         const open = async () => {
           const page = await context.newPage();
           await skipTour(page);
+          await befriendAll(page);
           await page.addInitScript((id) => {
             localStorage.setItem("ea-locale", id);
           }, lang);
