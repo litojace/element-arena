@@ -40,3 +40,35 @@ picture (about 2 screens at High), and the bosses' attacks hardly show in it:
 | Meteor    | 2.45 → 2.10       | 2.45 → 2.15         | 1.81 → 1.64      |
 | Avalanche | 2.58 → 2.21       | 2.60 → 2.22         | 1.72 → 1.61      |
 | Twin Slam | 2.17 → 2.18       | 2.18 → 2.25         | 1.61 → 1.61      |
+
+## Tidelotl
+
+| Attack                       | High                      | Medium                    | Low                       |
+| ---------------------------- | ------------------------- | ------------------------- | ------------------------- |
+| Dive & Surface ★, tail sweep | 0.09 / 0.06 → 0.22 / 0.17 | 0.08 / 0.04 → 0.22 / 0.17 | 0.08 / 0.04 → 0.15 / 0.05 |
+| Tidal Wave, high             | 0.03 / 0.02 → 0.16 / 0.16 | 0.03 / 0.02 → 0.16 / 0.16 | 0.02 / 0.01 → 0.14 / 0.14 |
+| Tidal Wave, low              | 0.03 / 0.02 → 0.10 / 0.09 | 0.03 / 0.02 → 0.10 / 0.09 | 0.02 / 0.01 → 0.09 / 0.09 |
+| Bubble Barrage               | 0.14 / 0.09 → 0.02 / 0.01 | 0.14 / 0.07 → 0.02 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 |
+| High Tide                    | 0.02 / 0.01 → 0.14 / 0.09 | 0.02 / 0.01 → 0.14 / 0.09 | 0.02 / 0.01 → 0.08 / 0.05 |
+| Undertow                     | 0.03 / 0.02 → 0.12 / 0.11 | 0.03 / 0.01 → 0.11 / 0.11 | 0.03 / 0.01 → 0.07 / 0.06 |
+| Bubble prison                | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 |
+| An island sinks              | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 |
+| New chapter                  | 0.00 / 0.00 → 0.14 / 0.09 | 0.00 / 0.00 → 0.14 / 0.09 | 0.00 / 0.00 → 0.08 / 0.05 |
+| Beaten                       | 0.06 / 0.03 → 0.14 / 0.11 | 0.04 / 0.02 → 0.12 / 0.09 | 0.03 / 0.02 → 0.09 / 0.07 |
+| Breaker Wall (Ascendant)     | 0.06 / 0.04 → 0.11 / 0.11 | 0.06 / 0.04 → 0.11 / 0.11 | 0.06 / 0.04 → 0.11 / 0.11 |
+| Geyser Line (Ascendant)      | 0.11 / 0.08 → 0.11 / 0.08 | 0.09 / 0.07 → 0.09 / 0.07 | 0.08 / 0.07 → 0.09 / 0.07 |
+
+Three go past the ordinary ceiling, because a wall of water must fill the
+strip that hits: the high wave (0.16, and 0.14 at Low), the low wave at Low
+(0.09) and the Breaker Wall at Low (0.11). The defeat and the geysers are 0.09
+at Low. All of it is painted pictures, with no particles.
+
+With four raiders all casting:
+
+| Attack       | High: today → new | Medium: today → new | Low: today → new |
+| ------------ | ----------------- | ------------------- | ---------------- |
+| Barrage      | 1.99 → 1.98       | 2.07 → 2.08         | 1.45 → 1.47      |
+| High Tide    | 2.12 → 2.10       | 2.12 → 2.16         | 1.56 → 1.57      |
+| Undertow     | 2.35 → 2.46       | 2.42 → 2.51         | 1.70 → 1.74      |
+| Breaker Wall | 2.10 → 2.13       | 2.21 → 2.23         | 1.54 → 1.57      |
+| Geyser Line  | 2.13 → 2.18       | 2.10 → 2.18         | 1.58 → 1.59      |
