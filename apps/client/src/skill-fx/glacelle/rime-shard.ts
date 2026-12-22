@@ -1,6 +1,7 @@
 import type { Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { ICE, chips, shard } from "../../fx-bits/crystal";
+import { landmark } from "../../fx-bits/landmarks";
 import { fxFor } from "../../fx-engine";
 import { hash, type G, type Shot } from "../../fx-kits";
 import type Phaser from "phaser";
@@ -12,8 +13,6 @@ import { drawnByImpact, type MoveFx } from "../move";
  * dropping off behind it. It breaks into chips that bounce on the floor.
  */
 const LONG = 32;
-/** Her fin's tip on the front art. */
-const FIN = [148, 132] as const;
 
 function fly(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
@@ -79,7 +78,7 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, _color, shot, at) => {
   const fx = fxFor(scene);
   // Rime cracks off the fin it leaves.
   shot(160, (k) => {
-    const from = at?.part?.("armR", ...FIN) ?? {
+    const from = landmark(at, "glacelle", "fin") ?? {
       x: x + Math.cos(angle) * 18,
       y: y + Math.sin(angle) * 18,
     };

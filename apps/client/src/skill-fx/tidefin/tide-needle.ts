@@ -1,5 +1,6 @@
 import type { Projectile } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
+import { landmark } from "../../fx-bits/landmarks";
 import { WATER, bead, waterRope } from "../../fx-bits/water";
 import { fxFor } from "../../fx-engine";
 import type { G } from "../../fx-kits";
@@ -12,7 +13,9 @@ import { splash } from "./splat";
  * that drop. Fired four times a second, so it is one small body and two
  * beads, no light.
  */
-const LONG = 40;
+const LONG = 50;
+/** How much fatter than what it hits: it has to read on a phone. */
+const FAT = 1.25;
 /** How thick the squirt is at `t` (0 its tail, 1 its nose), of its fattest. */
 const thick = (t: number) =>
   t < 0.78
@@ -20,8 +23,6 @@ const thick = (t: number) =>
       0.34 * Math.sin(Math.PI * t * 2.6) ** 2 * (1 - t)
     : Math.sqrt(Math.max(0, 1 - ((t - 0.78) / 0.22) ** 2));
 const STEPS = 16;
-/** The coral blade's tip on the front art. */
-const BLADE = [151, 92] as const;
 
 function squirt(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
@@ -32,7 +33,7 @@ function squirt(g: G, pr: Projectile, now: number) {
     flown = Math.max(0, range - pr.remaining),
     long = Math.min(LONG, 14 + flown),
     time = fx.reduced ? 0 : now / 1000,
-    nose = radius + 1,
+    nose = radius * FAT,
     line = Array.from({ length: STEPS + 1 }, (_, i) => {
       // Closer together at the round nose.
       const along = 1 - (1 - i / STEPS) ** 1.5,
@@ -41,13 +42,20 @@ function squirt(g: G, pr: Projectile, now: number) {
       return {
         x: pr.x + dx * back - dy * sway,
         y: pr.y + dy * back + dx * sway,
-        w: (radius + 0.6) * thick(along),
+        w: radius * FAT * thick(along),
       };
     });
   fx.floorSolid
     .fillStyle(WATER.ink, 0.2)
-    .fillEllipse(pr.x - dx * 6, pr.y + 20, 16, 6);
+    .fillEllipse(pr.x - dx * 6, pr.y + 20, 20, 7);
   waterRope(fx.solid, line, pr.color);
+  // Its round head is full of light.
+  const [hx, hy] = [pr.x + dx * (nose - radius), pr.y + dy * (nose - radius)];
+  fx.solid
+    .fillStyle(WATER.foam, 1)
+    .fillCircle(hx - 0.8, hy - 1, radius * 0.72)
+    .fillStyle(WATER.white, 1)
+    .fillCircle(hx - 1.6, hy - 2, radius * 0.4);
   if (fx.reduced || flown < LONG) return;
   for (let i = 0; i < 2; i++) {
     const k = (time * 4.4 + i / 2 + pr.id * 0.37) % 1,
@@ -56,7 +64,7 @@ function squirt(g: G, pr: Projectile, now: number) {
       fx.solid,
       pr.x + dx * back,
       pr.y + dy * back + 15 * k * k,
-      2.5 * smoothstep(0, 0.2, k) * (1 - 0.35 * k),
+      3.1 * smoothstep(0, 0.2, k) * (1 - 0.35 * k),
       pr.color,
       1 - smoothstep(0.65, 1, k),
     );
@@ -71,7 +79,7 @@ const SHAKEN = [
 const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot, at) => {
   const fx = fxFor(scene);
   shot(170, (k) => {
-    const blade = at?.part?.("armR", ...BLADE),
+    const blade = landmark(at, "tidefin", "blade"),
       me = at?.() ?? { x, y },
       ahead =
         blade &&
@@ -86,7 +94,7 @@ const cast: MoveFx["cast"] = (scene, _a, x, y, angle, color, shot, at) => {
         fx.solid,
         from.x + Math.cos(angle + turn) * far * k,
         from.y + Math.sin(angle + turn) * far * k + 14 * k * k,
-        2 * smoothstep(-0.2, 0.15, k),
+        2.5 * smoothstep(-0.2, 0.15, k),
         color,
         1 - smoothstep(0.6, 1, k),
       );

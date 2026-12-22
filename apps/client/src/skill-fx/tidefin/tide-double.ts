@@ -11,8 +11,8 @@ import { splat } from "./splat";
 /**
  * Tide Double: "Leave a double that blocks one shot." Water stands up out of
  * a puddle in his shape, gills and all, and its skin runs down off the
- * double inside. The puddle stays under it as long as it stands: it is what
- * tells the double from him. Popped or over, the shape turns back to water
+ * double inside. A quiet puddle stays under its feet as long as it stands,
+ * fainter than the double, so it gives the trick away no sooner. Popped or over, the shape turns back to water
  * and drops into the puddle, which dries.
  */
 /** The scene draws the double at this share of his size, its feet here. */
@@ -21,7 +21,7 @@ const SIZE = 0.35,
 /** Seconds to fall back and dry. */
 const GOES = 0.7;
 /** Half the puddle's width. */
-const PUDDLE = 29;
+const PUDDLE = 28;
 
 /** His outline from the top of his head round to a foot: [out, up], art px. */
 const HALF_SHAPE = [
@@ -127,7 +127,7 @@ const pool = (at: Pt, half: number, share: number) =>
         half *
         share *
         (1 + 0.09 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 5 + at.x));
-    return { x: at.x + Math.cos(a) * r, y: at.y + Math.sin(a) * r * 0.62 };
+    return { x: at.x + Math.cos(a) * r, y: at.y + Math.sin(a) * r * 0.36 };
   });
 
 function puddle(
@@ -141,21 +141,21 @@ function puddle(
   if (size <= 0.02 || alpha <= 0) return;
   const g = fx.ground,
     half = PUDDLE * size;
-  g.lineStyle(3, WATER.ink, 0.55 * alpha).strokePoints(
+  g.lineStyle(3, WATER.ink, 0.3 * alpha).strokePoints(
     pool(at, half, 1),
     true,
     true,
   );
-  g.fillStyle(mixColour(color, WATER.deep, 0.5), 0.85 * alpha).fillPoints(
+  g.fillStyle(mixColour(color, WATER.deep, 0.6), 0.34 * alpha).fillPoints(
     pool(at, half, 1),
     true,
   );
-  g.fillStyle(mixColour(color, WATER.deep, 0.1), 0.85 * alpha).fillPoints(
+  g.fillStyle(mixColour(color, WATER.deep, 0.3), 0.3 * alpha).fillPoints(
     pool({ x: at.x - 1, y: at.y - 1 }, half, 0.78),
     true,
   );
   // The sky in it, on the side the light comes from.
-  g.lineStyle(2.4, WATER.foam, 0.9 * alpha).strokePoints(
+  g.lineStyle(1.6, WATER.foam, 0.5 * alpha).strokePoints(
     pool(at, half, 0.84).slice(15, 20),
     false,
   );
@@ -165,7 +165,7 @@ function puddle(
   g.lineStyle(
     1.8 * (1 - k),
     WATER.foam,
-    0.7 * alpha * smoothstep(0, 0.15, k) * (1 - k),
+    0.4 * alpha * smoothstep(0, 0.15, k) * (1 - k),
   ).strokePoints(pool(at, half, 0.3 + 0.5 * k), true, true);
 }
 

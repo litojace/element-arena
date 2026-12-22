@@ -1492,8 +1492,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     setScene(this);
     kit
       .fxFor(this)
-      .setFighters(this.positions, (id, part, ax, ay) =>
-        this.rigs.get(id)?.partPoint?.(part, ax, ay),
+      .setFighters(this.positions, (id, part, ax, ay, views) =>
+        this.rigs.get(id)?.partPoint?.(part, ax, ay, views),
       );
     // A new renderer, often rebuilt mid-fight after a reconnect, and a
     // WebGL context given back: check the fighters' art (rig-health.ts).

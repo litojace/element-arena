@@ -42,13 +42,8 @@ const anything = (x = 0, y = 0): any => {
 };
 
 const X = 400;
-/** How far right of the fighter a part is drawn when it faces `angle`. */
-function sideOf(
-  id: CharacterId,
-  part: "tail" | "armL",
-  ax: number,
-  angle: number,
-) {
+/** A rig standing at (X, 300), facing `angle`. */
+function facing(id: CharacterId, angle: number) {
   const scene = {
     time: { now: 0 },
     textures: { exists: () => true },
@@ -65,8 +60,15 @@ function sideOf(
     1,
     true,
   );
-  return rig.partPoint(part, ax, 100)!.x - X;
+  return rig;
 }
+/** How far right of the fighter a part is drawn when it faces `angle`. */
+const sideOf = (
+  id: CharacterId,
+  part: "tail" | "armL",
+  ax: number,
+  angle: number,
+) => facing(id, angle).partPoint(part, ax, 100)!.x - X;
 
 describe("where a part of a fighter's art is drawn", () => {
   it.each([
@@ -81,5 +83,22 @@ describe("where a part of a fighter's art is drawn", () => {
     expect(Math.abs(left)).toBeGreaterThan(5);
     expect(right).toBeCloseTo(-left, 0);
     if (part === "tail") expect(left).toBeGreaterThan(0);
+  });
+
+  // Glacelle's near fin is on the same side from the front and from behind;
+  // turned round like a tail, its point was on the other fin (22 Dec).
+  it("takes a landmark's own place from the side and from behind", () => {
+    const spot = (angle: number, own: boolean) =>
+      facing("glacelle", angle).partPoint(
+        "armR",
+        156,
+        131,
+        own ? { side: [141, 131], back: [157, 131] } : undefined,
+      )!.x - X;
+    const [front, behind] = [spot(Math.PI / 2, true), spot(-Math.PI / 2, true)];
+    expect(front).toBeGreaterThan(5);
+    expect(behind).toBeCloseTo(front, 0);
+    expect(spot(-Math.PI / 2, false)).toBeLessThan(-5);
+    expect(spot(0, true)).toBeCloseTo(-spot(Math.PI, true), 0);
   });
 });

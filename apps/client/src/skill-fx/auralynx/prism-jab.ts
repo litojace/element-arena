@@ -1,5 +1,6 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { shard } from "../../fx-bits/crystal";
+import { landmark } from "../../fx-bits/landmarks";
 import { fxFor } from "../../fx-engine";
 import { hash } from "../../fx-kits";
 import { leaf } from "../../ultimate-fx/solids";
@@ -10,8 +11,6 @@ import { facetTones, splinters } from "./splinters";
  * Prism Jab: three points of crystal grown over her paw, jabbed once to the
  * end of her reach, where they splinter.
  */
-/** Her front paw on the front art. */
-const PAW = [128, 148] as const;
 /** Seconds: out to full reach, breaking, and the last splinter gone. */
 const OUT = 0.05,
   BREAKS = 0.13,
@@ -31,7 +30,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
   shot(LASTS * 1000, (k) => {
     const t = k * LASTS,
       here = at?.() ?? start,
-      paw = at?.part?.("armR", ...PAW) ?? {
+      paw = landmark(at, "auralynx", "paw") ?? {
         x: here.x + dx * 14,
         y: here.y + dy * 14 + 4,
       },

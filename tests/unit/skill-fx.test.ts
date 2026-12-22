@@ -11,7 +11,6 @@ import {
   REDRAWN,
   skillFxKit,
 } from "../../apps/client/src/skill-fx";
-import { drawnByImpact } from "../../apps/client/src/skill-fx/move";
 import { SIGNED } from "../../apps/client/src/skill-fx-signatures";
 import { fakeScene } from "./ultimate-scene";
 
@@ -51,19 +50,17 @@ describe("moves redrawn one by one", () => {
     for (const id of Object.keys(moveHits)) expect(REDRAWN.has(id)).toBe(true);
   });
 
-  it("draws a shot's blow once: the impact, not again on the hit", () => {
-    // The server sends both when a shot strikes someone (simulation.ts). A
-    // blast's hits are on others than the one it burst on.
-    // Sticky Mochi's impact is the bits thrown off, and its hit the dough
-    // that holds the feet of whoever it caught: two things, each drawn once.
-    const APART = ["sticky-mochi"];
-    const twice = Object.keys(CHARACTERS)
+  it("says what a shot's hit is, so its element's isn't added", () => {
+    // The server sends an impact and a hit when a shot strikes someone
+    // (simulation.ts). A shot that draws its impact and leaves its hit out
+    // would show the element's shared hit over it. A blast's hits are on
+    // others than the one it burst on.
+    const added = Object.keys(CHARACTERS)
       .flatMap((id) => movesOf(id as CharacterId))
       .filter((a) => a.kind === "projectile" && !a.explosion)
-      .filter((a) => skillFxKit.impact[a.id] && !APART.includes(a.id))
-      .filter((a) => moveHits[a.id] !== drawnByImpact)
+      .filter((a) => skillFxKit.impact[a.id] && !moveHits[a.id])
       .map((a) => a.id);
-    expect(twice).toEqual([]);
+    expect(added).toEqual([]);
   });
 
   it("draws what lasts on its caster, and says when it has no drawing", () => {

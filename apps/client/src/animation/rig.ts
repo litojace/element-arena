@@ -204,6 +204,15 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/**
+ * Where a landmark is in the art drawn facing left (`side`; facing right is
+ * that turned round) and in the art seen from behind (`back`), where a
+ * champion's arm or fin is not simply its front one mirrored.
+ */
+export interface PartViews {
+  side?: readonly [x: number, y: number];
+  back?: readonly [x: number, y: number];
+}
 /** Parts drawn mirrored when a fighter faces right or away (partPoint). */
 const TURNS_ROUND: ReadonlySet<Part> = new Set<Part>([
   "tail",
@@ -1380,13 +1389,22 @@ export class FighterRig {
    * that leave a paw, a tail or a crest (skill-fx/). Undefined for a part
    * this champion doesn't have.
    */
-  partPoint(part: Part, ax: number, ay: number) {
+  partPoint(part: Part, ax: number, ay: number, views?: PartViews) {
+    if (!this.images.has(part) || !this.layer(this.dir, part)) return undefined;
+    const own =
+      this.dir === "up"
+        ? views?.back
+        : this.dir === "down"
+          ? undefined
+          : views?.side;
+    if (own) {
+      const x = this.dir === "right" ? 200 - own[0] : own[0];
+      return this.screenPoint(part, rigPoint(part, x, own[1]));
+    }
     // The body is turned round to face right or away: its left is our right.
     if (TURNS_ROUND.has(part) && (this.dir === "right" || this.dir === "up"))
       ax = 200 - ax;
-    return this.images.has(part) && this.layer(this.dir, part)
-      ? this.artPoint(part, ax, ay)
-      : undefined;
+    return this.artPoint(part, ax, ay);
   }
   /** A burst of bouncing pebbles from the top of the victory rock pile,
    * which stands on the ground at `ground`. */
