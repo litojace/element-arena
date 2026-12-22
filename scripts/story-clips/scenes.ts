@@ -6,6 +6,9 @@
 export interface Hands {
   dx?: number;
   dy?: number;
+  /** A basic attack, or a dash. */
+  basic?: boolean;
+  dash?: boolean;
   /** Press the eighth button (the ultimate's). */
   eighth?: boolean;
 }
@@ -31,6 +34,17 @@ export const SCENES: Record<string, Scene> = {
     seconds: 9,
     hands: (t) => ({
       dy: between(t, 0.5, 1.2) || between(t, 1.9, 2.3) ? -1 : 0,
+    }),
+  },
+  // Cast at it, then dash at it; then hold still.
+  "shy-cast": {
+    game: "shy",
+    champion: "voltkit",
+    seconds: 8,
+    hands: (t) => ({
+      basic: between(t, 0.6, 0.7),
+      dash: between(t, 1.9, 2),
+      dy: between(t, 1.9, 2.1) ? -1 : 0,
     }),
   },
   // Let it land, look at each other a moment, then answer.

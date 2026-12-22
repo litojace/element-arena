@@ -122,6 +122,8 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
           step(1 / 30, {
             dx: hands.dx ?? 0,
             dy: hands.dy ?? 0,
+            basic: !!hands.basic,
+            dash: !!hands.dash,
             ...(hands.eighth ? { skill: 3 } : {}),
           });
           const fawn = arena.players.find((p: any) => p.body);
