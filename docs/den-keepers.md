@@ -375,6 +375,7 @@ wide):
 | ----------------------------- | ---- | ------------------------ | ---------- | ------------------- | ------------------ |
 | Normal                        | 3    | 45 to 53                 | −5.8 ± 0.9 | +2.6 ± 0.5 ms       | 13                 |
 | Normal, before the due blinks | 3    | 35 to 42                 | −4.3 ± 0.7 | +3.3 ± 0.6 ms       | 14                 |
+| Low                           | 1    | 60, the most there is    | −0.4 ± 0.4 | +2.6 ± 0.2 ms       | 8                  |
 | Low, before the due blinks    | 2    | 60, the most there is    | under 1    | +3.3 ± 0.1 ms       | 8                  |
 
 Compare the time a frame, not the frames lost: the container ran faster for
