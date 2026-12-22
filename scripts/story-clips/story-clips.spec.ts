@@ -8,7 +8,7 @@
  * Options: SCENE (scenes.ts), OUT (folder), LANG_ID (default en), WIDTH and
  * HEIGHT (default 844×390), CHAMPION, GRAPHICS (default high), SHOTS=1 to
  * keep every frame's PNG, EVERY=6 to save only frames 0.2 s apart (PNGs,
- * no clip): the quick look before filming.
+ * no clip): the quick look before filming; LENGTH=3 films only so many seconds.
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -30,6 +30,7 @@ if (!scene)
     `story-clips: no scene "${NAME}" (have: ${Object.keys(SCENES).join(", ")})`,
   );
 const EVERY = Number(process.env.EVERY) || 1;
+const LENGTH = Number(process.env.LENGTH) || scene.seconds;
 const LANG = process.env.LANG_ID ?? "en";
 const OUT = resolve(process.env.OUT ?? "story-clips");
 const VIEW = {
@@ -114,7 +115,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const track: unknown[] = [];
-  for (let f = 0; f < Math.round(scene.seconds * FPS); f++) {
+  for (let f = 0; f < Math.round(LENGTH * FPS); f++) {
     const told = await page.evaluate(() => (window as any).__told());
     const hands = scene.hands(f / FPS, told.step, told.time - told.since);
     track.push(
