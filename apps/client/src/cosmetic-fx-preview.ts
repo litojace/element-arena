@@ -83,7 +83,7 @@ const stillAt = (live: Pick<Live, "id" | "kind">) =>
   (live.kind === "knockout" && KNOCKOUT_FINISHES[live.id]?.still) ||
   FROZEN_AT[live.kind];
 /** A finish's loop on a live thumbnail: the show, then a short rest (s). */
-const FINISH_REST = 0.9;
+const FINISH_REST = 0.4;
 /** Steps the frozen moment is simulated in (the live loop's longest step). */
 const FROZEN_STEP = 0.05;
 /** Graphics that draw nothing: the steps before a frozen moment. */

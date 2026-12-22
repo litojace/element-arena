@@ -59,6 +59,21 @@ const give = (page: Page, owned: string[], lang: Locale, worn?: string) =>
     },
     { owned, lang, worn },
   );
+/** Whether the prize card's finish has anything drawn just now. */
+const painted = (page: Page) =>
+  page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLCanvasElement>(".item-preview canvas"),
+    ].some((c) => {
+      if (!c.width || !c.height) return false;
+      const { data } = c
+        .getContext("2d")!
+        .getImageData(0, 0, c.width, c.height);
+      let solid = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 200) solid++;
+      return solid > (c.width * c.height) / 25;
+    }),
+  );
 const slot = '.fit-room [data-fit-slot="knockout"]';
 
 for (const size of SIZES)
@@ -79,21 +94,20 @@ for (const size of SIZES)
       await openWardrobe(page);
       await page.click(slot);
       for (const id of ids) {
-        const tile = page.locator(`.fit-room [data-fit-item="${id}"]`);
+        const tile = page.locator(`.fit-room [data-ui-item="${id}"]`);
         await expect(tile).toBeVisible();
       }
       // Never sold: nothing sends you to the Shop for one.
       await expect(page.locator(".fit-room .fit-more")).toHaveCount(0);
-      await page.click(`.fit-room [data-fit-item="${ids[1]}"]`);
+      await page.click(`.fit-room [data-ui-item="${ids[1]}"]`);
       await expect(page.locator(".fit-live")).toHaveAttribute(
         "data-preview-action",
         "knockout",
       );
       await settle(page);
       await expectMarksWhole(page, `wardrobe-finish-${label(size)}`);
-      expect(await problems(page, size)).toEqual([]);
-      await page.waitForTimeout(1200);
       await snap(page, info, `wardrobe-finish-${label(size)}`);
+      expect(await problems(page, size)).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -157,6 +171,8 @@ for (const size of SIZES)
       await prize.click();
       await expect(page.locator(".item-preview")).toBeVisible();
       await settle(page);
+      // It plays there: something is drawn within a loop of it.
+      await expect.poll(() => painted(page), { intervals: [50] }).toBe(true);
       expect(await problems(page, size)).toEqual([]);
       await expectMarksWhole(page, `finish-prize-${label(size)}`);
       await snap(page, info, `finish-prize-${label(size)}`);

@@ -827,7 +827,7 @@ function stageMarkup(view: FitView, d: FitData) {
       : t("fighters.when.ultimate");
   const animations =
     !frameView && !d.low
-      ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${ultimateShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: ultimateTitle } }) : ""}${outfit.look.knockout ? button(t("fighters.slot.knockout"), { size: "s", icon: "star", attrs: { "data-fit-play": "knockout", "aria-pressed": String(view.action === "knockout"), title: t("fighters.slot.knockout") } }) : ""}`
+      ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${ultimateShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: ultimateTitle } }) : ""}`
       : "";
   // Back to what you wear, while something you haven't equipped is on.
   const back = trying(view)
@@ -1683,7 +1683,8 @@ function collectionsBody(view: FitView, d: FitData) {
 
 function wardrobeBody(view: FitView, d: FitData) {
   const e = d.economy!;
-  const slots = `<div class="fit-slots" role="tablist" aria-label="${t("fighters.wardrobe.slots")}">${wardrobeSlots(
+  const slotList = wardrobeSlots(e);
+  const slots = `<div class="fit-slots" style="--fit-slot-count:${slotList.length}" role="tablist" aria-label="${t("fighters.wardrobe.slots")}">${wardrobeSlots(
     e,
   )
     .map(([slot, label]) => {

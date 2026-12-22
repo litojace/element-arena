@@ -189,7 +189,7 @@ const HEAP: [number, number, number][] = [
 const woollyBoulder: KnockoutFinish = {
   length: 1.5,
   still: 0.4,
-  reach: { w: 104, h: 84, feet: 0.82 },
+  reach: { w: 104, h: 92, feet: 0.77 },
   cues: [{ at: LAND, sound: "finish-boulder" }],
   full(behind, front, t, rich) {
     // Its shadow gathers under it as it drops.
