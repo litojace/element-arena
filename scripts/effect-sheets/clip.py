@@ -2,12 +2,13 @@
 """Joins films of one effect (clips.spec.ts) into a before-and-after clip.
 
   clip.py OUT.mp4 --part "Light court,High=<old>,<new>" --part "Low=,<new>" \
-      --slow <old>,<new>
+      --slow "Slow=<old>,<new>"
 
 Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
 scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
-speed, closer and without sound. A part may name one film only.
+speed, closer and without sound (once for each time it is given). A part may
+name one film only.
 """
 import argparse, json, subprocess, tempfile
 from pathlib import Path
@@ -64,14 +65,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("out", type=Path)
     ap.add_argument("--part", action="append", default=[], help="title=before,after")
-    ap.add_argument("--slow", help="before,after")
+    ap.add_argument("--slow", action="append", default=[], help="title=before,after")
     ap.add_argument("--zoom", type=float, default=1.7, help="of the slow repeat")
     ap.add_argument("--shift", default="0,0", help="the crop's move, film pixels")
     a = ap.parse_args()
     shift = [float(v) for v in a.shift.split(",")]
     parts = [(*p.rsplit("=", 1), 1, 1) for p in a.part]
-    if a.slow:
-        parts.append(("Slow", a.slow, SLOW, a.zoom))
+    parts += [(*p.rsplit("=", 1), SLOW, a.zoom) for p in a.slow]
     n, sounds = 0, []
     with tempfile.TemporaryDirectory(dir=a.out.parent) as tmp:
         tmp = Path(tmp)
