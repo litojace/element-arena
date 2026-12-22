@@ -188,6 +188,13 @@ function peg(c: Ctx, x: number, y: number, light: PeaksLight) {
   ink(c, 1.6, 0.85);
 }
 
+/** The wall's cords, their bare pegs waiting once the lanterns are down. */
+function bareCords(c: Ctx, light: PeaksLight) {
+  for (const l of LINES) cord(c, l.a, l.b, l.sag, light, { w: 2, hooks: l.n });
+  for (const l of LINES) [l.a, l.b].forEach(([x, y]) => peg(c, x, y, light));
+  peg(c, OLDEST.x, OLDEST.from, light);
+}
+
 function lanterns(c: Ctx, light: PeaksLight) {
   const spots = LINES.flatMap((l) =>
     Array.from({ length: l.n }, (_, i) => {
@@ -234,14 +241,16 @@ function oldest(c: Ctx, light: PeaksLight) {
   paperLantern(c, x, y, s, 901, old);
 }
 
-function wall(c: Ctx, light: PeaksLight) {
+function wall(c: Ctx, light: PeaksLight, hung = true) {
   bench(c, WALL, light);
   SHELVES.forEach((b) => bench(c, b, light));
   path(c, FOOT, light);
   // The wall's own shade on the path, falling to the right and toward us.
   peaksShade(c, (g) => g.fillRect(500, FOOT - 6, 2700, 34), 0.5, 14);
-  lanterns(c, light);
-  oldest(c, light);
+  if (hung) {
+    lanterns(c, light);
+    oldest(c, light);
+  } else bareCords(c, light);
   // What broke off the columns lies at their foot.
   const r = rng(850);
   for (let i = 0; i < 34; i++) {
@@ -431,6 +440,7 @@ export const WISH_WALL_SET = {
     "wish-wall-night": big((c) => wall(c, NIGHT)),
     "wish-wall-dawn-far": big((c) => far(c, DAWN), true),
     "wish-wall-dawn": big((c) => wall(c, DAWN)),
+    "wish-wall-bare": big((c) => wall(c, DAWN, false)),
     "wish-wall-lantern": { ...NEAR, paint: (c) => nearLantern(c, NIGHT) },
     "wish-wall-chair": { ...CHAIR, paint: (c) => chair(c, DAWN) },
     "wish-wall-chair-near": {

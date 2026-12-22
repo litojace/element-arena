@@ -98,12 +98,8 @@ function ember(c: Ctx) {
 // ── a lantern, lit ──
 
 const LIT = { w: 220, h: 300 } as const;
-/** A wish lantern on its way up: lit from inside, its cord let go. */
-function litLantern(c: Ctx) {
-  const x = LIT.w / 2,
-    s = 230;
-  bloom(c, x, 160, 106, 138, PEAKS.lava, 0.5);
-  paperLantern(c, x, 22, s, 906, NIGHT);
+/** The flame in a lantern hung at the picture's top: over what is painted. */
+export function flameWithin(c: Ctx, x: number) {
   c.save();
   c.globalCompositeOperation = "source-atop";
   // The flame stands low in it: the paper is brightest just over it.
@@ -111,6 +107,15 @@ function litLantern(c: Ctx) {
   bloom(c, x, 178, 84, 104, PEAKS.lava, 0.6);
   bloom(c, x, 186, 46, 62, PEAKS.lavaCore, 0.9);
   c.restore();
+}
+
+/** A wish lantern on its way up: lit from inside, its cord let go. */
+function litLantern(c: Ctx) {
+  const x = LIT.w / 2,
+    s = 230;
+  bloom(c, x, 160, 106, 138, PEAKS.lava, 0.5);
+  paperLantern(c, x, 22, s, 906, NIGHT);
+  flameWithin(c, x);
 }
 
 // ── the red string ──
