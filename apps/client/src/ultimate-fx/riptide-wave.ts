@@ -291,14 +291,16 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     laneMark(fx, l, front, Math.min(a.range, front + 360), z.color, 0.13, 0.9);
     tideLine(fx, l, front, 0, time, 1);
   });
-  const high = HIGH * (0.2 + 0.8 * rear + swell) * (1 - 0.62 * away);
+  const high = HIGH * (0.2 + 0.8 * rear + swell) * (1 - 0.62 * away),
+    // Where the wall stands: it drops back behind the surge as it rears.
+    wall = front - SURGE * rear;
   if (!fx.reduced) surge(fx, l, z, front, time);
-  shade(fx, l, front - SURGE, high);
+  shade(fx, l, wall, high);
   breakingWave(
     fx,
     l,
     {
-      front: front - SURGE * rear,
+      front: wall,
       high,
       curl: fx.reduced ? 1 : smoothstep(REAR * 0.7, OVER, t),
       time,
@@ -307,7 +309,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     z.color,
     1,
   );
-  if (!fx.reduced) foot(fx, l, z, front - SURGE * rear, high);
+  if (!fx.reduced) foot(fx, l, z, wall, high);
 }
 
 /** Its shadow on the floor in front: it leans over, and light is above. */
