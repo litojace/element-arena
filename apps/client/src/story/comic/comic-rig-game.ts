@@ -301,7 +301,7 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
-          reach: f.reach,
+          arms: f.arms,
         },
         x,
         y,

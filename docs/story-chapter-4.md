@@ -59,6 +59,12 @@ bot and as Hard in the Encore (22 Dec 2026):
 T6's third star is to win without an ultimate, which bots never try: their 0%
 says nothing about it. T7's bots never guard the mortar.
 
+T2's Encore, 72 games each, is steep only while both Echoes are Hard. With
+Auralynx's Echo at Hard and Astrabun's at Normal a Hard bot wins 36% (third
+star 32%) and the human-like bot 36%; the other way round 42% and 29%. Both at
+Normal, 94%. The row takes the first of these (`encore` on a foe) once the kit
+that reads it is on main.
+
 ## The fountain
 
 `plaza-fountain` is the square, its sky and its floor; the water is props, so
@@ -81,17 +87,23 @@ is the one out of the top bowl. A new colour is a line in `JETS`
 
 | In a panel's data                | What it does                                                            |
 | -------------------------------- | ----------------------------------------------------------------------- |
-| actor `reach`                    | holds out what is in its near paw, and takes it back                    |
+| actor `reach`                    | holds out its near paw, or its `free` one, and takes it back at `until` |
 | actor `pounds`                   | brings its mallet down on each beat, with a hop                         |
 | actor `asleep`                   | a pet's eyes closed in soft curves                                      |
 | actor `blinkOff`                 | gone in a blink, as Astrabun's Moon Hop leaves                          |
 | prop `motion: "whirl"`           | a whirl lying flat turns                                                |
 | prop `motion: "sink"`, `"pop"`   | a lost dream sinks; a bubble pops                                       |
 | prop `motion: "seep"`, `"fade"`  | a wisp leaks out and back; sparks go out                                |
-| prop `motion: "eaten"`           | a bite goes to a mouth (`to`)                                           |
+| prop `motion: "eaten"`           | a bite is taken (`via`) and goes to a mouth (`to`)                      |
 | prop `motion: "brighten"`        | a far light comes up slowly, and stays                                  |
 | prop `motion: "dip"`, `"falter"` | a jet drops low and rises again; falling water thins out and runs again |
 | prop `runs`                      | a second picture fades in and out over the first: water running         |
 | prop `struck`                    | what is round gives way on each beat, and swells back                   |
 | panel `engulf`                   | a dream closes over the eye                                             |
 | sound `tinted`                   | lettering in its element's colour                                       |
+| sound `lingers`                  | dims at `until` instead of going out: a dark panel is never plain black |
+
+## To repaint for bosses 2.0
+
+- Snoozaku from the side: its pink ear in a cream ring reads as a second open
+  eye beside the closed one. It is the raid's own drawing, so the comic keeps it.

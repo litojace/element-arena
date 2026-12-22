@@ -11,6 +11,7 @@ import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import type { PoseOrder } from "../comic-actors";
+import type { Arms } from "../comic-timing";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -23,8 +24,8 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
-  /** How far it holds out what is in its paw, radians (champions). */
-  reach?: number;
+  /** How far its arms are held out (champions). */
+  arms?: Arms;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */

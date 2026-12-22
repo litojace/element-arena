@@ -12,6 +12,7 @@ import type { AnimationPose, AnimationState } from "../../animation/controller";
 import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
+import type { Arms } from "./comic-timing";
 
 /** One pose to paint: who, in which look, how far into which move. */
 export interface PoseOrder {
@@ -31,6 +32,8 @@ export interface PoseOrder {
   asleep?: boolean;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** Its arms at the panel's end, if one is held out to the last. */
+  arms?: Arms;
   /** Its face at the panel's end (the still's), if not its pose's own. */
   mood?: Mood;
 }
@@ -50,6 +53,7 @@ export const poseKey = (p: PoseOrder) =>
     p.mirrored ? "mirrored" : "",
     p.asleep ? "asleep" : "",
     p.crest ?? "",
+    p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.mood ?? "",
   ].join("|");
 
@@ -228,7 +232,7 @@ export function poseFor(
   speed: number,
   mood: Mood | undefined,
   crest: number | undefined,
-  reach?: number,
+  arms?: Arms,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -241,7 +245,8 @@ export function poseFor(
     victory: move === "victory",
     sit: move === "sit",
     crest,
-    reach,
+    reach: arms?.near,
+    offer: arms?.free,
     shell: order.shell,
     mood,
     // No skin ring on the painted road: at the fight's perspective it sat
@@ -268,6 +273,7 @@ export function holdStill(
         speed: 0,
         mood: order.mood,
         crest: order.crest,
+        arms: order.arms,
       },
       x,
       y,

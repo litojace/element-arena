@@ -114,12 +114,21 @@ const eating: ComicActor = {
   mood: "normal",
   spot: { x: 53.4, bottom: 36.2, height: 34 },
 };
-/** Up on the bed's edge beside it, so that its mallet reaches over. */
+/**
+ * Up on the bed's edge beside it, its mallet on the far side, so that its
+ * free paw is the one it holds out.
+ */
 const giving: ComicActor = {
   who: "astrabun",
   pose: "idle",
   facing: "down",
-  spot: { x: 41.8, bottom: 34.2, height: 27 },
+  mirrored: true,
+  spot: { x: 42.8, bottom: 34.2, height: 27 },
+};
+/** One mochi in the paw held out: behind it, so that the paw is round it. */
+const offered: PictureProp = {
+  picture: "heights-mochi-dawn",
+  spot: { x: 46.1, bottom: 39.4, height: 5 },
 };
 
 /** Panel 12 · close · eye level · 6 s · the quiet panel: the offer. */
@@ -136,19 +145,10 @@ const tryThis: ComicPanel = {
   actors: [
     {
       ...eating,
-      moods: [{ at: 3800, mood: "happy" }],
-      beats: [{ at: 2600, pose: "basic" }],
     },
-    { ...giving, reach: { by: 1.25, at: 0, until: 4400 } },
+    { ...giving, reach: { by: 1.3, at: -600, free: true } },
   ],
-  props: [
-    {
-      picture: "heights-mochi-dawn",
-      front: true,
-      spot: { x: 45.3, bottom: 40.8, height: 3.6 },
-      motion: { kind: "eaten", at: 2800, to: { x: 1.3, y: -2.2 } },
-    },
-  ],
+  props: [offered],
   bubbles: [
     {
       who: "astrabun",
@@ -172,29 +172,45 @@ const tryThis: ComicPanel = {
 const justNice: ComicPanel = {
   backdrop: "heights-nest-dawn",
   width: 1,
-  ms: 4200,
+  ms: 5000,
   cues: [
     { at: 0, cue: "breeze", volume: 0.5 },
-    { at: 500, cue: "chew" },
+    { at: 2000, cue: "chew" },
   ],
   camera: {
     from: { x: 6, y: 9, zoom: 1.75 },
     to: { x: 6, y: 9, zoom: 1.9 },
-    ms: 4200,
+    ms: 5000,
   },
   actors: [
     {
       ...eating,
-      mood: "happy",
+      moods: [{ at: 1900, mood: "happy" }],
+      // It leans to the paw and takes it, then chews.
       beats: [
-        { at: 300, pose: "skill1" },
-        { at: 2300, pose: "skill1" },
+        { at: 200, pose: "basic" },
+        { at: 2000, pose: "skill1" },
       ],
     },
-    { ...giving, holds: [{ at: 700, pose: "sit" }], mood: "happy" },
+    {
+      ...giving,
+      moods: [{ at: 2300, mood: "happy" }],
+      reach: { by: 1.3, at: -600, until: 2200, free: true },
+    },
+  ],
+  props: [
+    {
+      ...offered,
+      motion: {
+        kind: "eaten",
+        at: 800,
+        via: { x: 0.6, y: -0.45 },
+        to: { x: 1.5, y: -1.15 },
+      },
+    },
   ],
   caption: "story.ch4.morning.firstInWeeks",
-  captionAt: 1500,
+  captionAt: 2200,
 };
 
 /** Snoozaku with a bad taste in its mouth, the two beside it watching. */

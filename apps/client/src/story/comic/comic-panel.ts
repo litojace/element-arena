@@ -97,7 +97,7 @@ function sound(s: ComicSound) {
   if (s.drift) node.classList.add("is-drift");
   if (s.tinted) node.classList.add("is-tinted");
   if (s.until !== undefined) {
-    node.classList.add("is-brief");
+    node.classList.add(s.lingers ? "is-lingering" : "is-brief");
     node.style.setProperty("--until", `${s.until}ms`);
   }
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);

@@ -94,6 +94,8 @@ export interface AnimationPose {
    * pose (a story comic: Astrabun holds its mallet out to someone).
    */
   reach?: number;
+  /** The same of its other arm, whose paw holds nothing of its own. */
+  offer?: number;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */

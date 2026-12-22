@@ -133,7 +133,7 @@ const nobodysSlept: ComicPanel = {
       facing: "right",
       mood: "happy",
       spot: { x: 46, bottom: 10, height: 26 },
-      reach: { by: -1.4, at: 1300, until: 60_000 },
+      reach: { by: -1.4, at: 1300 },
     },
   ],
   props: [
@@ -205,6 +205,7 @@ const inTheDark: ComicPanel = {
       size: "soft",
       at: 2400,
       until: 2900,
+      lingers: true,
     },
   ],
 };

@@ -21,7 +21,7 @@ const LASTS: Partial<Record<AnimationState, number>> = {
   // A great yawn.
   victory: 1700,
   // Taking what it is given, then chewing it.
-  basic: 1400,
+  basic: 1800,
   skill1: 1800,
   // Lifting its nightcap.
   skill2: 2600,
@@ -63,8 +63,8 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
       sx: 1 - 0.03 * swell,
       capGlow: swell,
     };
-  // It leans its trunk out and takes what it is given.
-  if (move === "basic") return { nod: 0.2 * swell, headUp: -2 * swell };
+  // It leans right down, and its trunk takes what it is given.
+  if (move === "basic") return { nod: 0.55 * swell, headUp: -13 * swell };
   // Chewing: slow, its cheeks working.
   if (move === "skill1")
     return {

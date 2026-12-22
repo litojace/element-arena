@@ -98,8 +98,8 @@ export interface ActorFrame {
   mood?: Mood;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
-  /** How far it holds out what is in its paw now, if the data says so. */
-  reach?: number;
+  /** How far its arms are held out now, if the data says so. */
+  arms?: Arms;
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -116,16 +116,40 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
   return a.crest.lean * k;
 }
 
+/** How far each arm swings out over its pose, radians (AnimationPose). */
+export interface Arms {
+  near: number;
+  free: number;
+}
+
+type Reach = NonNullable<ComicActor["reach"]>;
+/** An actor's arms once its panel is over: out, if nothing takes them back. */
+export function armsAtRest(a: ComicActor): Arms | undefined {
+  if (!a.reach || a.reach.until !== undefined) return undefined;
+  const { by, free } = a.reach;
+  return free ? { near: 0, free: by } : { near: by, free: 0 };
+}
+
 /** How long an arm takes to swing out, and back, ms. */
 const REACH_MS = 600;
 
-/** How far an actor's near arm is held out at `ms`. */
-export function reachAt(a: ComicActor, ms: number): number | undefined {
-  if (!a.reach) return undefined;
-  const { by, at, until } = a.reach;
+/** How far an arm is held out at `ms`. */
+function reachAt(reach: Reach, ms: number): number {
+  const { by, at, until } = reach;
   const out = easeInOut((ms - at) / REACH_MS);
-  const back = easeInOut((ms - until + REACH_MS) / REACH_MS);
+  const back =
+    until === undefined ? 0 : easeInOut((ms - until + REACH_MS) / REACH_MS);
   return by * (out - back);
+}
+
+/** How far an actor's arms are held out at `ms`. */
+function armsAt(a: ComicActor, ms: number, still: boolean): Arms | undefined {
+  if (still || !(a.reach || a.pounds)) return armsAtRest(a);
+  const out = a.reach ? reachAt(a.reach, ms) : 0;
+  const mallet = poundAt(a, ms).arm;
+  return a.reach?.free
+    ? { near: mallet, free: out }
+    : { near: mallet + out, free: 0 };
 }
 
 /** A blow of a mallet: raised, brought down, held in the dough, lifted, ms. */
@@ -214,7 +238,7 @@ export function actorFrame(
     speed: 0,
     mood: moodAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
-    reach: still ? undefined : reachAt(a, ms),
+    arms: armsAt(a, ms, still),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
@@ -246,9 +270,7 @@ export function actorFrame(
     frame.alpha = ms < a.fall.at ? 0 : 1;
   }
   if (a.pounds) {
-    const { arm, up } = poundAt(a, ms);
-    frame.reach = (frame.reach ?? 0) + arm;
-    frame.dy -= up;
+    frame.dy -= poundAt(a, ms).up;
   }
   if (a.blinkOff)
     frame.alpha = Math.max(

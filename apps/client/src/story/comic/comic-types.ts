@@ -105,9 +105,11 @@ export interface ComicActor {
   crest?: { lean: number; tugs?: number[] };
   /**
    * It holds out what is in its near paw: that arm swings `by` radians from
-   * `at` ms on, and back by `until`. Champions, seen from the front.
+   * `at` ms on, and back by `until`; without one it stays out, in the still
+   * and with Reduce motion too. `free`: the other arm, whose paw holds
+   * nothing of its own. Champions, seen from the front.
    */
-  reach?: { by: number; at: number; until: number };
+  reach?: { by: number; at: number; until?: number; free?: boolean };
   /**
    * It brings its mallet down at each of these ms: up beside its head, down
    * hard to its side, and a hop with it. Astrabun, seen from the front.
@@ -166,6 +168,8 @@ export interface ComicSound {
   drift?: boolean;
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
   /**
    * It belongs to the scenery: placed in percent of this layer's picture
    * (its first one), so it stays by whoever sleeps there at every size.
@@ -202,7 +206,8 @@ export interface PictureProp extends PropPlace {
    * a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
    * out, a far light brightens and stays, a jet of water dips low and rises again,
    * falling water thins out and runs again (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
-   * its own widths and heights from where it lies.
+   * its own widths and heights from where it lies, `via` the trunk (or paw)
+   * that takes it.
    */
   motion?: {
     kind:
@@ -223,6 +228,7 @@ export interface PictureProp extends PropPlace {
       | "falter";
     at: number;
     to?: { x: number; y: number };
+    via?: { x: number; y: number };
   };
   /**
    * Water, running: a second picture in the same box that fades in and out

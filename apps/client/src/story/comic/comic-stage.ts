@@ -28,7 +28,7 @@ import {
   loadScenery,
   paintedProp,
 } from "./comic-backdrops";
-import { cameraOf, finalMood, finalPose } from "./comic-timing";
+import { armsAtRest, cameraOf, finalMood, finalPose } from "./comic-timing";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -52,6 +52,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     mirrored: a.mirrored,
     asleep: a.asleep,
     crest: a.crest?.lean,
+    arms: armsAtRest(a),
     mood: finalMood(a),
   };
 }
@@ -70,6 +71,11 @@ export class ComicStage {
   /** Whether the camera moves, layers slide and words ramp in. */
   get moving() {
     return !reducedMotion();
+  }
+
+  /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
+  get castLive() {
+    return this.rigs !== undefined;
   }
 
   /**

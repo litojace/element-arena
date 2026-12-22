@@ -44,7 +44,7 @@ export const championRig =
         rig.trigger(move, now, ms);
       },
       render(
-        { order, held, speed, mood, crest, reach },
+        { order, held, speed, mood, crest, arms },
         x,
         y,
         now,
@@ -57,7 +57,7 @@ export const championRig =
         drawn = true;
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(
-          poseFor(order, held, speed, mood, crest, reach),
+          poseFor(order, held, speed, mood, crest, arms),
           x,
           y,
           now,

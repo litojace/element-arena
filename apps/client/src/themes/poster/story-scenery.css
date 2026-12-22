@@ -468,21 +468,27 @@
   }
 }
 
-/* A bite taken gently to a mouth (`to`), and gone into it. */
+/*
+ * A bite taken (`via`), brought gently to a mouth (`to`), and gone into it.
+ * A cast that holds its last pose (Low graphics) has eaten it already.
+ */
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-prop.is-eaten {
   opacity: 0;
 }
 :root[data-ui="poster"]
-  .story-comic.is-moving
+  .story-comic.is-moving.has-live-cast
   .sc-panel.is-shown
   .sc-prop.is-eaten {
-  animation: sc-prop-eaten 1.1s ease-in-out var(--at) both;
+  animation: sc-prop-eaten 1s ease-in-out var(--at) both;
 }
 @keyframes sc-prop-eaten {
   from {
     opacity: 1;
   }
-  70% {
+  30% {
+    transform: translate(var(--via-x), var(--via-y));
+  }
+  75% {
     opacity: 1;
     transform: translate(var(--to-x), var(--to-y)) scale(0.8);
   }
