@@ -16,12 +16,20 @@ test("live", async ({ browser }) => {
   await page.addInitScript(([ids, lang, seed]) => {
     (window as any).__dens = { den: "club", owned: [] }; (window as any).__keepers = { friends: ids, home: ids, waiting: [] };
     localStorage.setItem("ea-locale", lang as string);
-    let a = (seed as number) >>> 0; Math.random = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    // What the game itself pauses stays paused as the clip is stepped.
+    const { pause, play } = Animation.prototype, asleep = new WeakSet<Animation>(), at = new WeakMap<Animation, number>();
+    Animation.prototype.pause = function () { asleep.add(this); pause.call(this); }; Animation.prototype.play = function () { asleep.delete(this); play.call(this); };
+    const state = Object.getOwnPropertyDescriptor(Animation.prototype, "playState")!;
+    Object.defineProperty(Animation.prototype, "playState", { configurable: true, get() { const is = state.get!.call(this); return is === "paused" && at.has(this) && !asleep.has(this) ? "running" : is; } });
+    (window as any).__step = (ms: number) => { for (const a of document.getAnimations()) { if (asleep.has(a)) continue; const next = (at.get(a) ?? 0) + ms; if (next >= Number(a.effect!.getComputedTiming().endTime)) { a.finish(); continue; } pause.call(a); a.currentTime = next; at.set(a, next); } };
+    let a = (seed as number) >>> 0; Math.random = () => { if (new Error().stack!.includes("den-keepers/lives")) return (seed as number) / 2 ** 32; a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }, [DEN_KEEPER_IDS, lang, seed] as const);
   if (process.env.CAST) await page.clock.install();
   const errors = await openLobby(page); if (w === 852) await setInsets(page, ISLAND);
   page.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
-  if (seats > 1) await page.evaluate((p) => (window as any).__sock.fire("party", p), { code: "PARTY9", leader: LEAD, members: SEATS.slice(0, seats), room: null, invites: [] });
+  // In a party from the start: the den is another's first, so they open on this stage.
+  const party = (den: string) => page.evaluate((p) => (window as any).__sock.fire("party", p), { code: "PARTY9", leader: LEAD, members: SEATS.slice(0, seats).map((m, i) => (i ? m : { ...m, den })), room: null, invites: [] });
+  if (seats > 1) { await party("cabin"); await page.waitForTimeout(2500); await party("club"); }
   if (process.env.CSS) await page.addStyleTag({ content: process.env.CSS });
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `${process.env.KEEPER_OUT}/${tag}.png` });
@@ -32,21 +40,17 @@ test("live", async ({ browser }) => {
     // Every frame drawn at 2x: the page's clock and its animations stepped together.
     const dir = `${process.env.KEEPER_OUT}/${tag}`; mkdirSync(dir, { recursive: true });
     const fps = 25, dt = 1000 / fps, log: string[] = [];
-    await page.clock.pauseAt(new Date(Date.now() + 1500));
-    const stepAll = (ms: number) => page.evaluate((ms) => {
-      const w = window as any, mine: Map<Animation, number> = (w.__held ??= new Map());
-      for (const a of document.getAnimations()) {
-        const held = (a as any).__held ?? false;
-        if (a.playState === "paused" && !held) continue; // paused by the game
-        const end = Number(a.effect!.getComputedTiming().endTime);
-        const at = held ? (a as any).__at : 0;
-        const next = at + ms;
-        if (next >= end) { (a as any).__held = false; a.finish(); continue; }
-        a.pause(); a.currentTime = next; (a as any).__held = true; (a as any).__at = next;
-      }
-      void mine;
-    }, ms);
+    const taps = env("TAPS", "").split(",").filter(Boolean).map((t) => t.split(":")).map(([s, id]) => ({ frame: Math.round(Number(s) * fps), id }));
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 60));
+    const stepAll = (ms: number) => page.evaluate((ms) => (window as any).__step(ms), ms);
     for (let i = 0; i < Number(process.env.CAST) * fps; i++) {
+      const tap = taps.find((t) => t.frame === i);
+      if (tap) {
+        const at = await page.evaluate((id) => { const r = document.querySelector(`#lobby-keepers .dk[data-keeper="${id}"]`)!.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }, tap.id);
+        await page.evaluate(({ x, y }) => { const f = document.createElement("div"); f.style.cssText = `position:fixed;left:${x - 17}px;top:${y - 17}px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(20,12,16,.75);z-index:99999;pointer-events:none;opacity:0`; document.body.append(f); f.animate([{ opacity: 0, transform: "scale(1.5)" }, { opacity: 1, transform: "scale(1)", offset: 0.25 }, { opacity: 1, transform: "scale(.86)", offset: 0.6 }, { opacity: 0, transform: "scale(1.25)" }], { duration: 760 }); }, at);
+        for (let k = 0; k < 5; k++) { await stepAll(dt); await page.clock.runFor(dt); await page.screenshot({ path: `${dir}/${String(i++).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 }); }
+        await page.touchscreen.tap(at.x, at.y); log.push(`${i} TAP ${tap.id} says ${await page.evaluate(() => document.querySelector(".dk-line")?.textContent)}`);
+      }
       await stepAll(dt); await page.clock.runFor(dt);
       await page.screenshot({ path: `${dir}/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92 });
       if (i % 5 === 0) log.push(`${i} ${await where()}`);

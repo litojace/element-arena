@@ -102,9 +102,13 @@ export const MEETINGS: readonly Meeting[] = [
   // Its light in the snail's shell.
   { first: "emberwing", second: "prismatail" },
 ];
-/** Any other two nod to each other. */
-export const meetingOf = (a: RaidBossId, b: RaidBossId): Meeting =>
+const ownMeeting = (a: RaidBossId, b: RaidBossId) =>
   MEETINGS.find(
     (m) =>
       (m.first === a && m.second === b) || (m.first === b && m.second === a),
-  ) ?? { first: a, second: b };
+  );
+export const isOwnMeeting = (a: RaidBossId, b: RaidBossId) =>
+  ownMeeting(a, b) !== undefined;
+/** Any other two nod to each other. */
+export const meetingOf = (a: RaidBossId, b: RaidBossId): Meeting =>
+  ownMeeting(a, b) ?? { first: a, second: b };

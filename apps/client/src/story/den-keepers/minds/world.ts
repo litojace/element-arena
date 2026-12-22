@@ -25,6 +25,7 @@ import {
   BARE,
   FRIEND,
   GIVES,
+  isOwnMeeting,
   meetingOf,
   NATURES,
   NEEDS,
@@ -40,6 +41,8 @@ const REMEMBERS = 9000;
 /** Two this near each other meet, once in a while. */
 const NEAR = 190;
 const MEET_AGAIN = 150_000;
+/** One meeting at a time, and none as the Lobby opens, ms. */
+const MEETS_APART = 9000;
 /** A visit in the bubble, before it goes home to the tub, ms. */
 const VISIT = [7000, 12_000] as const;
 /** How far a stroll goes, with nowhere better to be. */
@@ -119,6 +122,7 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     grewAt = now;
   const lives: Life[] = [];
   const met = new Map<string, number>();
+  let meetsAt = now + MEETS_APART;
   const between = ([least, most]: readonly [number, number]) =>
     least + random() * (most - least);
   const lifeOf = (id: RaidBossId) => {
@@ -346,26 +350,36 @@ export function createWorld({ room, ids, sight, random, now }: WorldAsked) {
     return out;
   }
 
-  /** Two at rest near each other who haven't met for a while. */
+  /**
+   * Two at rest near each other who haven't met for a while: those who mean
+   * something to each other first.
+   */
   function meeting(now: number): Happening | undefined {
+    if (now < meetsAt) return undefined;
     const idle = lives.filter((l) => !l.going);
-    for (const a of idle)
-      for (const b of idle) {
-        if (a.id >= b.id) continue;
-        const pair = `${a.id}+${b.id}`;
-        if (Math.abs(a.at.x - b.at.x) > NEAR) continue;
-        if (now - (met.get(pair) ?? -Infinity) < MEET_AGAIN) continue;
-        met.set(pair, now);
-        const m = meetingOf(a.id, b.id);
-        for (const l of [a, b]) l.needs.company = 0;
-        if (m.scatters) {
-          const first = lifeOf(m.first);
-          first.upset = true;
-          first.due = now + 2200;
-        }
-        return { kind: "meet", meeting: m };
-      }
-    return undefined;
+    const near = idle.flatMap((a) =>
+      idle
+        .filter(
+          (b) =>
+            a.id < b.id &&
+            Math.abs(a.at.x - b.at.x) <= NEAR &&
+            now - (met.get(`${a.id}+${b.id}`) ?? -Infinity) >= MEET_AGAIN,
+        )
+        .map((b) => ({ a, b, own: isOwnMeeting(a.id, b.id) })),
+    );
+    const two = near.find((n) => n.own) ?? near[0];
+    if (!two) return undefined;
+    const { a, b } = two,
+      m = meetingOf(a.id, b.id);
+    met.set(`${a.id}+${b.id}`, now);
+    meetsAt = now + MEETS_APART;
+    for (const l of [a, b]) l.needs.company = 0;
+    if (m.scatters) {
+      const first = lifeOf(m.first);
+      first.upset = true;
+      first.due = now + 2200;
+    }
+    return { kind: "meet", meeting: m };
   }
 
   return {

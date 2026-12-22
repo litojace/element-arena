@@ -227,6 +227,19 @@ it("makes way when friends come in: whoever is hidden moves first", () => {
   expect(behind()).toBe(0);
 });
 
+it("meets one friend at a time, those who mean something first", () => {
+  for (const stage of STAGES) {
+    const met: number[] = [];
+    live(worldOn(stage, 9), 300, (now, happened) => {
+      for (const h of happened) if (h.kind === "meet") met.push(now);
+    });
+    expect(met.length, stage).toBeGreaterThan(2);
+    expect(met[0], stage).toBeGreaterThan(8000);
+    for (const [i, at] of met.slice(1).entries())
+      expect(at - met[i], stage).toBeGreaterThanOrEqual(9000);
+  }
+});
+
 it("answers a tap, and goes elsewhere after one too many", () => {
   const world = worldOn(STAGES[0]);
   const said = Array.from({ length: NATURES.grumblecrag.patience }, (_, i) =>

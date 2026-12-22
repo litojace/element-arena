@@ -198,11 +198,24 @@ const about = (deg: number, ms: number): KeeperAct[] => [
   wag(["wall-stalk-l"], deg, ms),
   wag(["wall-stalk-r"], -deg * 0.7, ms * 1.2),
 ];
+const BUBBLE = ["bubble", "bubble-blink", "bubble-tap"];
 const inBubble: KeeperMoments = {
   blinks: ["bubble-blink"],
-  habit: [],
+  habit: [wag(BUBBLE, 4, 1500)],
   faces: ["bubble-tap"],
-  tap: [],
+  tap: [hop(BUBBLE, 10, 640)],
+};
+/** Behind its curtain in a wink, and out again to see. */
+const duck: KeeperAct = {
+  parts: ["body", "blink", "tap"],
+  ms: 1500,
+  frames: [
+    { transform: "translateX(0)" },
+    { transform: "translateX(-52px)", offset: 0.16 },
+    { transform: "translateX(-52px)", offset: 0.5 },
+    { transform: "translateX(4px)", offset: 0.85 },
+    { transform: "translateX(0)" },
+  ],
 };
 
 /** Where a Keeper isn't in its resting picture, its moments are others. */
@@ -218,9 +231,9 @@ const ELSEWHERE: Partial<
     },
     peek: {
       blinks: ["blink"],
-      habit: [],
+      habit: [wag(["body", "blink", "tap"], 5, 1400)],
       faces: ["tap"],
-      tap: [],
+      tap: [duck],
     },
   },
   prismatail: {
