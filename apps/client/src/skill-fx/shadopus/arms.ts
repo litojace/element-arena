@@ -20,6 +20,8 @@ export interface Reach {
   /** How high it bows on the way, 0 (flat) to 1. */
   bow: number;
   sway: number;
+  /** How far its tip has curled round (radians). */
+  curl?: number;
 }
 
 export function throwArm(
@@ -45,6 +47,7 @@ export function throwArm(
       rise: 0.75 * r.bow,
       bend: 1.5 * r.bow,
       sway: r.sway,
+      curl: r.curl,
       sunk: 0,
     },
     color,

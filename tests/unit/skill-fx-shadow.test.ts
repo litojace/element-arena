@@ -1,7 +1,9 @@
+import type { Projectile, Zone } from "@arena/shared";
 import { describe, expect, it, vi } from "vitest";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { duskveilFx } from "../../apps/client/src/skill-fx/duskveil";
 import { shadopusFx } from "../../apps/client/src/skill-fx/shadopus";
+import type { Pt } from "../../apps/client/src/ultimate-fx/solids";
 import { AT, colorOf, LOOKS, move, shotAt, skillStage } from "./skill-stage";
 
 /**
@@ -97,5 +99,140 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     expect(over(0.02)).toBeGreaterThan(0);
     // From here on it is all on the floor, under everyone.
     for (const k of [0.5, 0.7, 0.9]) expect(over(k)).toBe(0);
+  });
+
+  it("sees through the haunted lantern to a shown fighter behind it", () => {
+    const strongest = (fighter?: Pt, hidden = false) => {
+      const made = stage(),
+        a = move("duskveil", "haunted-lantern"),
+        fx = fxFor(made.scene);
+      fx.setFighters(
+        new Map(fighter ? [["foe", fighter]] : []),
+        undefined,
+        new Set(hidden ? ["foe"] : []),
+      );
+      const before = made.strengths.length;
+      duskveilFx["haunted-lantern"].zone!(
+        made.graphics(),
+        {
+          id: 4,
+          owner: "me",
+          ...AT,
+          radius: a.radius,
+          until: 99,
+          ability: a,
+          color: colorOf("duskveil"),
+        } as unknown as Zone,
+        0.5,
+        800,
+      );
+      // The post and the lantern come last.
+      return Math.max(...made.strengths.slice(before).slice(-8));
+    };
+    const behind = { x: AT.x + 8, y: AT.y - 25 };
+    expect(strongest()).toBe(1);
+    expect(strongest(behind)).toBeLessThan(0.6);
+    expect(strongest({ x: AT.x + 8, y: AT.y + 30 })).toBe(1);
+    // One in stealth isn't given away by it.
+    expect(strongest(behind, true)).toBe(1);
+  });
+
+  it("trails Tentacle Lash's tip behind its root, then flicks it past", () => {
+    /** How far round its tip is from the way its root goes, along its sweep. */
+    const trail = (scene: ReturnType<typeof stage>, k: number) => {
+      const from = scene.outlines.length,
+        a = move("shadopus", "tentacle-lash");
+      shadopusFx["tentacle-lash"].cast!(
+        scene.scene,
+        a,
+        AT.x,
+        AT.y,
+        0,
+        colorOf("shadopus"),
+        shotAt(k),
+        () => AT,
+      );
+      const arm = scene.outlines[from],
+        n = arm.length / 2,
+        mid = (i: number) => ({
+          x: (arm[i].x + arm[2 * n - 1 - i].x) / 2,
+          y: (arm[i].y + arm[2 * n - 1 - i].y) / 2,
+        }),
+        root = mid(0),
+        off = (p: Pt) => Math.atan2(p.y - root.y, p.x - root.x);
+      return off(mid(n - 1)) - off(mid(2));
+    };
+    // Reduce motion holds it still, half across.
+    if ("reduced" in look) return;
+    // A new stage each time: every first lash goes the same way.
+    const early = trail(stage(), 0.04),
+      late = trail(stage(), 0.55);
+    expect(Math.abs(early)).toBeGreaterThan(0.45);
+    expect(Math.abs(late)).toBeGreaterThan(0.15);
+    expect(early * late).toBeLessThan(0);
+  });
+
+  it("throws Ink Jet's blot onward, flat on the floor", () => {
+    for (const way of [0, Math.PI]) {
+      const made = stage(),
+        a = move("shadopus", "ink-jet"),
+        shared = { ability: a, color: colorOf("shadopus"), owner: "me" };
+      shadopusFx["ink-jet"].projectile!(
+        made.graphics(),
+        {
+          ...shared,
+          ...AT,
+          id: 9,
+          vx: Math.cos(way) * a.speed,
+          vy: 0,
+          remaining: 1,
+        } as unknown as Projectile,
+        500,
+      );
+      const from = made.outlines.length;
+      shadopusFx["ink-jet"].impact!(
+        made.scene,
+        a,
+        AT.x,
+        AT.y,
+        shared.color,
+        shotAt(0.4),
+      );
+      const blot = made.outlines[from],
+        on = (p: Pt) => (p.x - AT.x) * Math.cos(way),
+        onward = Math.max(...blot.map(on)),
+        back = -Math.min(...blot.map(on)),
+        ys = blot.map((p) => p.y);
+      expect(onward).toBeGreaterThan(back * 1.6);
+      expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(onward + back);
+    }
+  });
+
+  it("keeps Ink Cloud's curls against each other until it fades", () => {
+    const { scene, ellipses } = stage(),
+      a = move("shadopus", "ink-cloud");
+    shadopusFx["ink-cloud"].cast!(
+      scene,
+      a,
+      AT.x,
+      AT.y,
+      0,
+      colorOf("shadopus"),
+      shotAt(0.48),
+    );
+    // The silhouettes: a curl's ink is drawn first, each a wide oval.
+    const curls = ellipses.filter(
+      ([, , wide, high]) => wide > 40 && Math.abs(high / wide - 0.82) < 0.02,
+    );
+    expect(curls.length).toBeGreaterThan(8);
+    const reached = new Set([0]);
+    for (const i of reached)
+      curls.forEach(([x, y, wide], j) => {
+        const [px, py, w] = curls[i],
+          apart = Math.hypot(x - px, (y - py) / 0.82);
+        if (apart > 1 && apart < (wide + w) * 0.44) reached.add(j);
+        else if (apart <= 1) reached.add(j);
+      });
+    expect(reached.size).toBe(curls.length);
   });
 });

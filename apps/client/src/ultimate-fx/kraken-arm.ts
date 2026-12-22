@@ -32,6 +32,9 @@ export interface ArmPose {
   bend: number;
   /** It sways sideways by this much at its tip. */
   sway: number;
+  /** How far its heading has turned at its tip (radians): most of the turn is
+   * near the tip, and the arm keeps its length. */
+  curl?: number;
   /** How deep its root is under the floor: it comes up and goes down so. */
   sunk: number;
 }
@@ -49,7 +52,8 @@ function spine(pose: ArmPose) {
     through: { out: number; side: number } | undefined;
   for (let i = 0; i <= JOINTS; i++) {
     const k = i / JOINTS,
-      lean = pose.rise - pose.bend * k ** 1.25;
+      lean = pose.rise - pose.bend * k ** 1.25,
+      turned = (pose.curl ?? 0) * k ** 1.5;
     if (up >= -0.5) {
       // It always comes through the floor at its root, however deep it is.
       through ??= { out, side };
@@ -61,9 +65,11 @@ function spine(pose: ArmPose) {
         half: Math.max(1.2, pose.wide * (1 - k) ** 0.78),
       });
     }
-    out += Math.cos(lean) * step;
+    out += Math.cos(lean) * Math.cos(turned) * step;
     up += Math.sin(lean) * step;
-    side += pose.sway * step * k * 2 * 0.02;
+    side +=
+      pose.sway * step * k * 2 * 0.02 +
+      Math.cos(lean) * Math.sin(turned) * step;
   }
   return all;
 }

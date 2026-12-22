@@ -189,6 +189,62 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(widths).toContain(a.radius * 2);
   });
 
+  /** The trap's outlines as it holds, with who was hit and who stands near. */
+  const holds = (hit?: Pt, near?: Pt) => {
+    const { scene, outlines } = stage(),
+      color = colorOf("mossloth"),
+      draws: ((k: number) => void)[] = [];
+    if (near) fxFor(scene).setFighters(new Map([["near", near]]));
+    mosslothFx.seedling.impact!(
+      scene,
+      move("mossloth", "seedling"),
+      AT.x,
+      AT.y,
+      color,
+      (_ms, draw) => void draws.push(draw),
+    );
+    // The hit is told after its snap.
+    if (hit) mosslothFx.seedling.hit!(scene, hit.x, hit.y, color, shotAt());
+    draws.forEach((draw) => draw(0.3));
+    return outlines.flat();
+  };
+
+  it("snaps a seedling shut on the side of whom it hit, clear of the face", () => {
+    for (const side of [-1, 1]) {
+      const hit = { x: AT.x + side * 45, y: AT.y - FEET },
+        all = holds(hit),
+        jaws = all.filter((p) => (p.x - AT.x) * side > 26);
+      // One mound, and nothing on its other side.
+      for (const p of all) expect((p.x - AT.x) * side).toBeGreaterThan(-28);
+      const bite = Math.max(...jaws.map((p) => (p.x - AT.x) * side));
+      expect(bite).toBeGreaterThan(38);
+      expect(bite).toBeLessThan(62);
+      // Open jaws stand up from the floor, to the hip and no higher.
+      expect(Math.min(...jaws.map((p) => p.y))).toBeLessThan(hit.y + 12);
+      // Its eyes are about 13 px over its middle, its chin at it.
+      for (const p of jaws) expect(p.y).toBeGreaterThan(hit.y - 6);
+    }
+  });
+
+  it("never turns a seedling to someone it did not hit", () => {
+    const near = { x: AT.x + 45, y: AT.y - FEET };
+    expect(holds(undefined, near)).toEqual(holds());
+  });
+
+  it("tells the time in Sloth Time: twelve hours and two slow hands", () => {
+    const { outlines, a } = zone(mosslothFx, "mossloth", "sloth-time", 1),
+      // After the rim's three: each hour is an ink leaf and a green one on it.
+      hours = outlines.slice(3, 27).map((o) => fromCaster(o, 0));
+    for (const far of hours) {
+      expect(Math.min(...far)).toBeGreaterThan(a.radius * 0.6);
+      expect(Math.max(...far)).toBeLessThan(a.radius * 0.9);
+    }
+    // The hands start at its middle and end short of the hours.
+    const tips = outlines.slice(27, 31).map((o) => fromCaster(o, 0));
+    for (const far of tips)
+      expect(Math.max(...far)).toBeLessThan(a.radius * 0.7);
+  });
+
   it("lays Sloth Time's rim on its reach, and nothing solid inside it", () => {
     const { outlines, ellipses, a } = zone(
         mosslothFx,

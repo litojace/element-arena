@@ -4,10 +4,10 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { landmark } from "../../fx-bits/landmarks";
 import { inBackOf, inFrontOf } from "../../fx-bits/around";
+import { flightInto, noteFlight } from "../../fx-bits/flight";
 import { fxFor } from "../../fx-engine";
-import { TAU, ease, hash, type G, type Shot } from "../../fx-kits";
+import { TAU, ease, type G, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
-import { inkPool } from "../../ultimate-fx/ink-pool";
 import { rounded } from "../../ultimate-fx/rounded";
 import { SQ, type Pt } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
@@ -15,7 +15,8 @@ import { INK, inkDrops } from "./ink";
 
 /**
  * Ink Jet: a fat glossy slug of ink, its tail breaking up into drops behind
- * it. It bursts into a splat with long wet fingers.
+ * it. It bursts into a blot thrown onward over the floor, its drips running
+ * out thin and loose drops lying past them.
  */
 const JOINTS = 6;
 
@@ -57,6 +58,7 @@ function flight(g: G, pr: Projectile, now: number) {
     x = pr.x,
     y = pr.y - 10,
     seconds = fx.reduced ? 0 : now / 1000 + pr.id;
+  noteFlight(g.scene, pr);
   fx.floorSolid
     .fillStyle(0x17132b, 0.24)
     .fillEllipse(pr.x - Math.cos(dir) * r, pr.y + 16, r * 3.4, r * 0.9);
@@ -89,6 +91,46 @@ function flight(g: G, pr: Projectile, now: number) {
 }
 
 const SPLAT = 620;
+/** A long thin run of ink out of the blot: which way from the shot's, how far
+ * past the blot's edge, and how wide it leaves it (radians). */
+interface Drip {
+  a: number;
+  far: number;
+  wide: number;
+}
+/** Thrown mostly onward, no two alike; one slips out to the side. */
+const DRIPS: Drip[] = [
+  { a: 0.1, far: 1.75, wide: 0.13 },
+  { a: -0.42, far: 1.05, wide: 0.1 },
+  { a: 0.62, far: 1.25, wide: 0.09 },
+  { a: -0.95, far: 0.6, wide: 0.12 },
+  { a: 1.5, far: 0.45, wide: 0.15 },
+];
+/** Drops that came off it: which way, how far from its middle, how big. */
+const LOOSE = [
+  { a: 0.32, far: 3.2, r: 0.3 },
+  { a: -0.2, far: 3.45, r: 0.2 },
+  { a: -0.68, far: 2.85, r: 0.24 },
+  { a: 1.02, far: 2.6, r: 0.17 },
+  { a: 2.5, far: 2.05, r: 0.15 },
+];
+
+/** How far the blot reaches going `a` off the shot's way, in shot widths. */
+function blotAt(a: number, seed: number) {
+  const onward = Math.cos(a),
+    // Longer onward than back, with uneven bays all round.
+    body =
+      1.35 +
+      0.42 * onward +
+      0.16 * Math.sin(a * 3 + seed) +
+      0.1 * Math.sin(a * 5 - seed * 2);
+  return DRIPS.reduce((far, d) => {
+    const off = Math.atan2(Math.sin(a - d.a), Math.cos(a - d.a)) / d.wide;
+    // Wide where it leaves the blot, drawn out thin.
+    return far + d.far / (1 + off * off * 1.6) ** 2;
+  }, body);
+}
+
 function splat(
   scene: Phaser.Scene,
   a: Ability,
@@ -100,50 +142,52 @@ function splat(
   const fx = fxFor(scene),
     r = a.radius,
     foot = y + 17,
-    fingers = Array.from({ length: 7 }, (_, i) => ({
-      a: ((i + 0.6 * hash(i * 3 + x)) / 7) * TAU,
-      far: r * (2.3 + 1.3 * hash(i * 5 + y)),
-      r: r * (0.24 + 0.2 * hash(i * 7)),
-    }));
-  inkDrops(fx, x, y, fx.lavish ? 9 : 5, [60, 220]);
+    way = flightInto(scene, a.id, x, y) ?? 0,
+    // The same blot is thrown one way round or the other.
+    hand = Math.floor(x + y) % 2 ? 1 : -1,
+    seed = x % 7,
+    n = fx.lavish ? 96 : 64,
+    place = (at: number, far: number): Pt => ({
+      x: x + Math.cos(way + at * hand) * far,
+      y: foot + Math.sin(way + at * hand) * far * SQ,
+    }),
+    outline = (size: number, grow: number) =>
+      Array.from({ length: n }, (_, i) => {
+        const at = (i / n) * TAU;
+        return place(at, blotAt(at, seed) * r * size + grow);
+      });
+  inkDrops(fx, x, y, fx.lavish ? 9 : 5, [60, 220], { angle: way, spread: 0.9 });
   shot(SPLAT, (k) => {
     const out = fx.reduced ? 1 : ease(clamp01((k * SPLAT + 20) / 130)),
       fade = 1 - smoothstep(0.5, 1, k),
       g = fx.floorSolid;
-    for (const f of fingers) {
-      const tip = {
-        x: x + Math.cos(f.a) * f.far * out,
-        y: foot + Math.sin(f.a) * f.far * out * SQ,
-      };
-      // Thin where it was drawn out, a fat drop at its end.
-      g.lineStyle(f.r * 1.1, INK.edge, fade).lineBetween(x, foot, tip.x, tip.y);
-      g.fillStyle(INK.edge, fade).fillEllipse(
-        tip.x,
-        tip.y,
-        f.r * 2.5,
-        f.r * 2.5 * SQ,
+    g.fillStyle(INK.sheen, 0.8 * fade).fillPoints(outline(out, 1.6), true);
+    g.fillStyle(INK.edge, fade).fillPoints(outline(out, 0), true);
+    // Wet: long low lights lying in it, on the side the light comes from.
+    for (const [dx, dy, w] of [
+      [-0.35, -0.5, 1.3],
+      [0.5, -0.3, 0.6],
+      [-0.1, 0.35, 0.8],
+    ]) {
+      const at = { x: x + dx * r * out, y: foot + dy * r * out };
+      g.fillStyle(INK.sheen, 0.75 * fade).fillEllipse(
+        at.x,
+        at.y,
+        w * r * out,
+        w * r * 0.26 * out,
       );
-      g.fillStyle(INK.wet, 0.6 * fade).fillEllipse(
-        tip.x - f.r * 0.3,
-        tip.y - f.r * 0.4,
-        f.r * 0.7,
-        f.r * 0.35,
+      g.fillStyle(INK.wet, 0.75 * fade).fillEllipse(
+        at.x - w * r * 0.14,
+        at.y - 0.6,
+        w * r * 0.42 * out,
+        w * r * 0.1 * out,
       );
     }
-    inkPool(
-      fx,
-      {
-        x,
-        y: foot,
-        r: r * 2.1,
-        angle: 0,
-        half: Math.PI,
-        reach: out,
-        seed: x % 7,
-        flat: SQ,
-      },
-      fade,
-    );
+    for (const d of LOOSE) {
+      const p = place(d.a, d.far * r * out),
+        size = d.r * r * 2 * out;
+      g.fillStyle(INK.edge, fade).fillEllipse(p.x, p.y, size * 1.25, size * SQ);
+    }
   });
 }
 

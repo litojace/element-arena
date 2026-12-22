@@ -10,15 +10,26 @@ import { inkDrops } from "./ink";
 
 /**
  * Tentacle Lash: one thick arm cracks across everything in front like a whip,
- * its tip trailing, and snaps back. One lash goes one way, the next the other.
+ * its root leading and its tip trailing in a curl, then snapping through and
+ * past. One lash goes one way, the next the other.
  */
 const LASTS = 270;
-/** Across the whole arc by now (ms): the next lash is 305 ms away. */
-const SWEEPS = 185;
+/** Its root is across the whole arc by now (ms): the next lash is 305 ms away. */
+const SWEEPS = 170;
 /** It is this far across when the blow lands, at the very start. */
-const LANDS = 0.32;
-/** The end of the arm lags this far behind its root, as a whip's does. */
-const LAG = 62;
+const LANDS = 0.4;
+/** Its tip is curled back this far then (radians), and flicks past this far. */
+const TRAILS = 2.7,
+  PAST = 0.95;
+/** The tip snaps through, straight out, at this moment, and is past at this. */
+const SNAPS = 80,
+  FLICKS = 145;
+
+/** How far the tip is curled the way the arm goes; behind it is less than 0. */
+function curlAt(ms: number) {
+  if (ms < SNAPS) return -TRAILS * (1 - (ms / SNAPS) ** 1.6);
+  return PAST * smoothstep(SNAPS, FLICKS, ms);
+}
 
 /** Which way the last lash of each scene went. */
 const lastWay = new WeakMap<Phaser.Scene, 1 | -1>();
@@ -60,7 +71,8 @@ function lash(
         out: a.range * 0.88 * (1 - 0.65 * back),
         wide: 9.5,
         bow: 0.55 + 0.35 * back,
-        sway: fx.reduced ? 0 : -way * LAG * (1 - swept) + way * 26 * back,
+        sway: 0,
+        curl: way * (fx.reduced ? -0.8 : curlAt(ms) + 0.5 * back),
       },
       color,
       1 - smoothstep(0.7, 1, k),

@@ -13,9 +13,10 @@ import { GREEN, mossOf } from "./moss";
 import { sheds } from "./sheds";
 
 /**
- * Sloth Time: a bubble of clear amber sap. Its thick rim lies on the real
- * reach, a thread of honey winds slowly over its floor, and leaves hang in it,
- * hardly falling. Everything inside stays plain to see.
+ * Sloth Time: a bubble of clear amber sap with a clock of plants on its floor:
+ * twelve leaves for the hours and two vine hands that creep far too slowly. Its
+ * thick rim lies on the real reach, and leaves hang in it, hardly falling.
+ * Everything inside stays plain to see.
  */
 interface SapTones {
   ink: number;
@@ -31,7 +32,11 @@ const sapOf = (color: number): SapTones => ({
 });
 /** Poured out to its reach in this long (s). */
 const POURS = 0.16;
-const LEAVES = 6;
+const LEAVES = 4;
+/** Its hands at about three o'clock, square to each other so that they read as
+ * a clock's, and how fast they creep (radians a second). */
+const HOUR = { from: -0.12, creeps: 0.03, long: 0.42 },
+  MINUTE = { from: -Math.PI / 2 - 0.3, creeps: 0.24, long: 0.64 };
 
 /** The rim: a thick bead of sap, fuller in places, its outer edge at `r`. */
 function rim(fx: Fx, z: Zone, r: number, tones: SapTones, alpha: number) {
@@ -70,6 +75,79 @@ function rim(fx: Fx, z: Zone, r: number, tones: SapTones, alpha: number) {
   );
 }
 
+/** One leaf of the clock, flat on the floor between two rings. */
+function lying(
+  g: G,
+  z: Zone,
+  a: number,
+  from: number,
+  to: number,
+  half: number,
+  tone: number,
+  alpha: number,
+) {
+  const base = onRing(z.x, z.y, from, a),
+    tip = onRing(z.x, z.y, to, a),
+    over = Math.sign(to - from) * 2.4;
+  leaf(
+    g,
+    onRing(z.x, z.y, from - over, a),
+    onRing(z.x, z.y, to + over, a),
+    half + 2,
+    GREEN.ink,
+    alpha,
+    0.3,
+  );
+  leaf(g, base, tip, half, tone, alpha, 0.2);
+  g.lineStyle(1.2, GREEN.ink, 0.5 * alpha).lineBetween(
+    base.x,
+    base.y,
+    base.x + (tip.x - base.x) * 0.8,
+    base.y + (tip.y - base.y) * 0.8,
+  );
+}
+
+/** Twelve leaves for the hours, four of them larger, and two vine hands. */
+function clock(fx: Fx, z: Zone, r: number, age: number, alpha: number) {
+  const g = fx.floorSolid,
+    moss = mossOf(z.color),
+    edge = r * 0.87;
+  for (let i = 0; i < 12; i++) {
+    const large = i % 3 === 0;
+    lying(
+      g,
+      z,
+      (i * TAU) / 12,
+      edge,
+      edge - r * (large ? 0.21 : 0.12),
+      r * (large ? 0.052 : 0.032),
+      large ? moss.lit : moss.leaf,
+      alpha,
+    );
+  }
+  for (const hand of [HOUR, MINUTE]) {
+    const a = hand.from + (fx.reduced ? 0 : hand.creeps * age),
+      long = r * hand.long,
+      wide = hand === HOUR ? 6 : 4.4,
+      // A vine is never quite straight.
+      line = Array.from({ length: 12 }, (_, i) => {
+        const t = i / 11;
+        return onRing(
+          z.x,
+          z.y,
+          long * 0.86 * t,
+          a + 0.09 * Math.sin(t * 8) * t * (1 - t) * 4,
+        );
+      });
+    g.lineStyle(wide + 3.6, GREEN.ink, alpha).strokePoints(line, false);
+    g.lineStyle(wide, moss.shade, alpha).strokePoints(line, false);
+    g.lineStyle(1.5, moss.lit, 0.9 * alpha).strokePoints(line, false);
+    lying(g, z, a, long * 0.76, long, r * 0.055, moss.lit, alpha);
+  }
+  g.fillStyle(GREEN.ink, alpha).fillEllipse(z.x, z.y, 18, 18 * SQ);
+  g.fillStyle(moss.lit, alpha).fillEllipse(z.x, z.y, 13, 13 * SQ);
+}
+
 function bubble(
   fx: Fx,
   z: Zone,
@@ -82,22 +160,10 @@ function bubble(
     r = z.radius * Math.min(1, grown),
     seen = alpha * smoothstep(0, 0.06, age);
   fx.floorSolid
-    .fillStyle(tones.sap, 0.2 * seen)
+    .fillStyle(tones.sap, 0.08 * seen)
     .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 56);
-  // The thread of honey, winding inward.
-  const turn = fx.reduced ? 0 : age * 0.5;
-  fx.floorSolid.lineStyle(3, tones.deep, 0.42 * seen).strokePoints(
-    Array.from({ length: 44 }, (_, i) =>
-      onRing(
-        z.x,
-        z.y,
-        r * (0.1 + (0.72 * i) / 43),
-        (i / 43) * TAU * 1.9 + turn,
-      ),
-    ),
-    false,
-  );
   rim(fx, z, r, tones, seen);
+  clock(fx, z, r, age, seen);
   // The bubble over it: a round skin and its shines, nothing across its middle.
   const skin = (from: number, to: number, size: number, n: number) =>
     Array.from({ length: n + 1 }, (_, i) => {
@@ -125,7 +191,7 @@ function bubble(
   if (fx.lavish) shine(1.7, 1.84, 4);
   const moss = mossOf(z.color);
   // Leaves that hang where time is thick, rocking as they hardly fall.
-  for (let i = 0; i < (fx.lavish ? LEAVES : 3); i++) {
+  for (let i = 0; i < (fx.lavish ? LEAVES : 0); i++) {
     const a = (i * TAU) / LEAVES + z.id,
       p = onRing(z.x, z.y, r * (0.5 + 0.32 * hash(i * 3 + z.id)), a),
       rock = fx.reduced ? 0 : Math.sin(now / 900 + i * 2) * 0.5,

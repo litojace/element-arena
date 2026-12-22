@@ -1,6 +1,6 @@
 import type { Zone } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
-import { fxFor } from "../../fx-engine";
+import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
@@ -131,6 +131,21 @@ function lantern(
   );
 }
 
+/** How much of it lies over a fighter behind it who is shown, 0 to 1. */
+function covers(fx: Fx, x: number, y: number) {
+  let most = 0;
+  for (const f of fx.fighters()) {
+    const behind = y - f.y;
+    most = Math.max(
+      most,
+      (1 - smoothstep(16, 34, Math.abs(f.x - x - 8))) *
+        smoothstep(-22, -12, behind) *
+        (1 - smoothstep(44, 62, behind)),
+    );
+  }
+  return most;
+}
+
 function hangs(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
     lasts = z.ability.duration ?? 4,
@@ -181,12 +196,14 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
     .fillEllipse(x, y + 1, 17 * up, 8 * up);
   if (up <= 0.02) return;
   const at = fx.stand(y),
+    // Whoever stands behind it is seen through it.
+    solid = alpha * (1 - 0.6 * covers(fx, x, y)),
     line = post(x, y, up),
     hook = line[line.length - 1];
-  at.lineStyle(7.4, IRON.ink, alpha).strokePoints(line);
-  for (const p of line) at.fillStyle(IRON.ink, alpha).fillCircle(p.x, p.y, 3.7);
-  at.lineStyle(4, IRON.dark, alpha).strokePoints(line);
-  at.lineStyle(1.5, IRON.lit, alpha).strokePoints(
+  at.lineStyle(7.4, IRON.ink, solid).strokePoints(line);
+  for (const p of line) at.fillStyle(IRON.ink, solid).fillCircle(p.x, p.y, 3.7);
+  at.lineStyle(4, IRON.dark, solid).strokePoints(line);
+  at.lineStyle(1.5, IRON.lit, solid).strokePoints(
     line.slice(0, 6).map((p) => ({ x: p.x - 1, y: p.y - 0.4 })),
   );
   const flameAt = {
@@ -194,7 +211,7 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
     y: hook.y + Math.cos(swing) * 24 * up,
   };
   if (!fx.reduced)
-    fx.glow(flameAt.x, flameAt.y - 4, 34, tones.flame, 0.3 * alpha);
+    fx.glow(flameAt.x, flameAt.y - 4, 34, tones.flame, 0.3 * solid);
   lantern(
     at,
     hook.x,
@@ -210,10 +227,10 @@ function hangs(g: G, z: Zone, progress: number, now: number) {
         -Math.PI / 2 - swing,
         seconds + z.id,
         tones,
-        alpha,
+        solid,
       ),
     tones,
-    alpha,
+    solid,
   );
 }
 

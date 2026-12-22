@@ -84,16 +84,23 @@ function burst(
       : Math.min(1300, Math.max(700, (a.statusDuration || 1.2) * 800)),
     foot = y + 17,
     lit = mixColour(INK.sheen, color, 0.35),
-    count = fx.lavish ? 11 : 8,
+    // Low: fewer, bigger ones, so that they still lie against each other.
+    { rim, heart, big } = fx.lavish
+      ? { rim: 9, heart: 3, big: 24 }
+      : { rim: 7, heart: 2, big: 29 },
+    roll = (i: number, count: number, far: number, r: number) => ({
+      a: ((i + 0.25 * hash(i * 7)) / count) * TAU,
+      far: R * (far + 0.08 * hash(i * 3)),
+      r: r * (0.9 + 0.25 * hash(i * 5)),
+      curl: i % 2 ? 1 : -1,
+      // They part as they fade, each at its own time.
+      goes: 0.5 + 0.12 * hash(i * 13),
+    }),
     // Farthest back first.
-    rolls = Array.from({ length: count }, (_, i) => ({
-      a: ((i + 0.5 * hash(i * 7)) / count) * TAU,
-      far: R * (0.62 + 0.3 * hash(i * 3)),
-      r: 13 + 8 * hash(i * 5),
-      spin: i % 2 ? 1 : -1,
-      // Each comes apart at its own time.
-      goes: 0.36 + 0.22 * hash(i * 13),
-    })).sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
+    rolls = [
+      ...Array.from({ length: rim }, (_, i) => roll(i, rim, 0.66, big)),
+      ...Array.from({ length: heart }, (_, i) => roll(i, heart, 0.2, big)),
+    ].sort((p, q) => p.far * Math.sin(p.a) - q.far * Math.sin(q.a));
   inkDrops(fx, x, y, fx.lavish ? 12 : 6, [90, 240]);
   shot(lasts, (k) => {
     const ms = k * lasts,
@@ -117,14 +124,15 @@ function burst(
       fx.floorSolid,
       rolls.map((b) => {
         const gone = smoothstep(b.goes, Math.min(1, b.goes + 0.4), k),
-          way = b.a + b.spin * k * 0.5,
-          far = b.far * (out + 0.22 * k);
+          // They all roll round the same way, so none leaves its neighbour.
+          way = b.a + k * 0.5,
+          far = b.far * (out + 0.16 * gone);
         return {
           x: x + Math.cos(way) * far,
           y: foot + Math.sin(way) * far * SQ - 5,
-          r: b.r * (0.35 + 0.65 * out) * (1 + 0.2 * k - 0.4 * gone),
-          turn: b.a + b.spin * (k * 4 + 0.6),
-          spin: b.spin,
+          r: b.r * (0.35 + 0.65 * out) * (1 + 0.06 * k - 0.4 * gone),
+          turn: b.a + b.curl * (k * 4 + 0.6),
+          spin: b.curl,
           alpha: 0.9 * (1 - gone),
         };
       }),

@@ -1,3 +1,4 @@
+import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type Ability, type Zone } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
@@ -82,6 +83,26 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (_name, look) => {
     expect(Math.min(...ways)).toBeCloseTo(-Math.PI / 2, 1);
     expect(Math.max(...ways)).toBeCloseTo(Math.PI / 2, 1);
     for (const p of furrow) expect(away(p, foot)).toBeLessThan(a.range);
+  });
+
+  it("keeps Terradon's own shell in sight over Shell Up's front stones", () => {
+    const { scene, outlines } = stage();
+    terradonFx["shell-up"].cast!(
+      scene,
+      move("shell-up"),
+      AT.x,
+      AT.y,
+      0,
+      0xc79a5b,
+      shotAt(0.3),
+      () => AT,
+    );
+    const front = outlines.filter((o) =>
+      o.some((p) => p.y > AT.y + WORLD_ART.fighterFeet + 2),
+    );
+    expect(front.length).toBeGreaterThanOrEqual(6);
+    // The shell it pulls into is over its middle, 20 px to its foot.
+    for (const p of front.flat()) expect(p.y).toBeGreaterThan(AT.y + 8);
   });
 
   it("throws Shell Up's scutes out to the edge of its burst", () => {

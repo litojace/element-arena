@@ -36,9 +36,10 @@ const BURST = 620;
 const SCUTES = Array.from({ length: 7 }, (_, i) => {
   const a = -Math.PI / 2 + ((i + 0.5) * TAU) / 7,
     front = Math.sin(a) > 0,
-    // The ones right before it stand low: the shell and its light show.
-    low = Math.sin(a) > 0.7;
-  return { a, front, w: 31, h: low ? 17 : front ? 25 : 43 };
+    // Those in front stand low, the middle one lowest: Terradon's own shell
+    // shows over them, whichever way it faces.
+    middle = Math.sin(a) > 0.7;
+  return { a, front, w: 31, h: middle ? 10 : front ? 14 : 43 };
 }).sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
 type Scute = (typeof SCUTES)[number];
 /** How far out they stand, shut: across, and toward the camera. */
