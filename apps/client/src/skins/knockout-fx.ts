@@ -331,13 +331,18 @@ const NEST: [number, number, number][] = [
   [-17, 11, 9],
   [17, 11, 8.5],
 ];
+/** How high each of the last light tufts rises, uneven on purpose. */
+const WISPS = [0.35, 0.95, 0.15, 0.7] as const;
 const woollyBoulder: KnockoutFinish = {
   length: 1.35,
   still: 0.4,
-  reach: { w: 118, h: 98, feet: 0.84 },
+  reach: { w: 152, h: 98, feet: 0.84 },
   cues: [{ at: LAND, sound: "story-finish-boulder" }],
-  full(behind, front, t, rich, body = USUAL) {
-    const x = body.x,
+  full(behind, front, t, rich, fallen) {
+    // A thumbnail's frame is close round the boulder: less room for dust.
+    const spread = fallen ? 1 : 0.3,
+      body = fallen ?? USUAL,
+      x = fallen ? body.x : 0,
       fit = Math.max(0.9, Math.min(1.5, body.r / USUAL.r)),
       w = BOULDER * fit,
       h = w * 0.92;
@@ -352,7 +357,8 @@ const woollyBoulder: KnockoutFinish = {
     if (dust > 0 && dust < 1)
       for (const side of [-1, 1])
         for (let i = 0; i < (rich ? 6 : 3); i++) {
-          const far = w * (0.72 + 0.09 * i) + (20 + i * 8) * easeOut(dust),
+          const far =
+              w * (0.72 + 0.09 * i) + (20 + i * 8) * spread * easeOut(dust),
             size = (20 - i * 1.9) * (0.5 + 0.6 * easeOut(dust)),
             up = (2 + ((i * 7) % 5) * 5) * easeOut(dust);
           (i % 3 === 1 ? behind : front)
@@ -428,15 +434,13 @@ const woollyBoulder: KnockoutFinish = {
     });
     if (rich)
       // A few light ones drift down last.
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < WISPS.length; i++) {
         const k = span(t, BURST, 1.2),
           side = (i - 1.5) * 23 * fit;
         tuft(
           front,
           x + side * easeOut(k) + Math.sin(t * 7 + i * 2) * 4,
-          -40 * fit -
-            60 * easeOut(span(k, 0, 0.45)) * (0.15 + hash(i + 9) * 0.85) +
-            74 * k * k,
+          -40 * fit - 60 * easeOut(span(k, 0, 0.45)) * WISPS[i] + 74 * k * k,
           (3.4 + hash(i + 3) * 1.8) * (1 - easeIn(k)),
           i,
           solidUntilSmall(1 - easeIn(k)),
