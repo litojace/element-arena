@@ -18,12 +18,14 @@ export type AnimationState =
   | "hurt"
   | "defeat"
   | "victory"
-  | "wave";
+  | "wave"
+  | "sit";
 const priority: Record<AnimationState, number> = {
   idle: 0,
   blink: 1,
   walk: 2,
   run: 3,
+  sit: 5,
   wave: 10,
   victory: 15,
   basic: 50,
@@ -80,6 +82,8 @@ export interface AnimationPose {
   skinGround?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** Sitting on the ground (a story comic; champion-sits.ts). */
+  sit?: boolean;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
@@ -162,7 +166,9 @@ export class AnimationController {
                 ? "victory"
                 : pose.greet
                   ? "wave"
-                  : "idle";
+                  : pose.sit
+                    ? "sit"
+                    : "idle";
     if (this.state !== next) {
       this.state = next;
       this.started = now;

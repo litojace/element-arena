@@ -22,6 +22,7 @@ import {
   cragmuffPose,
   type CragmuffCue,
   type CragmuffLookId,
+  type CragmuffPose,
   type Phase,
 } from "./boss-cragmuff";
 
@@ -39,6 +40,8 @@ export interface CragmuffLook extends Omit<CragmuffCue, "stride" | "speed"> {
   gilded: boolean;
   /** The raid's look, or Ascendant Cragmuff's. */
   look?: CragmuffLookId;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<CragmuffPose>;
 }
 
 type Frame = { w: number; h: number; q: number; ox: number; oy: number };
@@ -125,7 +128,10 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
   rig.x = o.x;
   rig.y = o.y;
   rig.clock = o.time;
-  const P = cragmuffPose({ ...o, stride: rig.stride, speed: rig.speed });
+  const P = {
+    ...cragmuffPose({ ...o, stride: rig.stride, speed: rig.speed }),
+    ...o.pose,
+  };
   const placed = cragmuffPlacements(P, facing, phase, o.time, o.reduced, look);
   const sheet = atlas(scene, look);
   const sizes = frames[look];
