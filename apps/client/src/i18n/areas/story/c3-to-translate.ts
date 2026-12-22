@@ -1,13 +1,24 @@
 /**
- * Chapter 3's lines that are new or changed since its other languages were
- * written: the agreed English of the read-through (docs/story/read-through/
- * chapter-3-english.md on claude/story-read-through, 22 Dec). Every language
- * shows them in English until they are translated: then a line moves from
- * here into c3-en.ts and each c3-<language>.ts, and this file goes once it is
- * empty.
- *
- * Changed, not new: previously, opening.place, opening.wait, row.game, maze.smudging, maze.notFun, maze.hide, workshop.yours.
+ * Chapter 3's agreed English (docs/story/read-through/chapter-3-english.md
+ * on claude/story-read-through, 22 Dec) that a language still shows. Spanish,
+ * Simplified Chinese, Japanese and Korean have theirs from
+ * claude/story-languages (chapter-3-words.txt at 68475687), all but the
+ * titles below. Vietnamese waits for the owner's yes to its sample: then its
+ * lines move into c3-vi.ts, all of these into c3-en.ts, and this file goes.
  */
+
+/** In no other language yet. */
+export const storyC3Titles = {
+  // The names over pages of their own.
+  "story.ch3.gardener.title": "The Gardener",
+  "story.ch3.teahouse.hintTitle": "One Hint",
+  "story.ch3.workshop.backOnTitle": "Back On",
+  "story.ch3.gate.title": "The Scary One",
+  "story.ch3.gate.heldTitle": "The Whole Time",
+  "story.ch3.boat.title": "Still Waiting",
+};
+
+/** In every language but Vietnamese. */
 export const storyC3ToTranslate = {
   // Opening · Previously, page 1
   "story.ch3.before.hum":
@@ -115,13 +126,4 @@ export const storyC3ToTranslate = {
     "A gardener. Not THE gardener. Very nice cats, though.",
   // The cup
   "story.ch3.yawn.thereYouAre": "…Oh. There you are.",
-  // T8's card, once its Encore is open (keepers/inkpurr.ts, encoreDamage).
-  "story.encore.c3-t8": "Inkpurr hits 60% harder.",
-  // The names over pages of their own.
-  "story.ch3.gardener.title": "The Gardener",
-  "story.ch3.teahouse.hintTitle": "One Hint",
-  "story.ch3.workshop.backOnTitle": "Back On",
-  "story.ch3.gate.title": "The Scary One",
-  "story.ch3.gate.heldTitle": "The Whole Time",
-  "story.ch3.boat.title": "Still Waiting",
 };

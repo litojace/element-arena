@@ -1,9 +1,10 @@
 /** Vietnamese: every line of c3-en.ts, in the same order. */
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
-import { storyC3ToTranslate } from "./c3-to-translate";
+import { storyC3Titles, storyC3ToTranslate } from "./c3-to-translate";
 
 const lines: Lines<typeof storyC3> = {
+  ...storyC3Titles,
   ...storyC3ToTranslate,
   "story.ch3.kicker": "Chương 3",
   "story.ch3.title": "Đứa Có Bóng",
@@ -87,5 +88,6 @@ const lines: Lines<typeof storyC3> = {
   "story.line.c3Another":
     "Duskveil: Mình còn cái khác. Lúc nào cũng còn cái khác.",
   "story.line.c3StepsIn": "Inkpurr bước vào vùng sáng.",
+  "story.encore.c3-t8": "Inkpurr đánh đau hơn 60%.",
 };
 export default lines;

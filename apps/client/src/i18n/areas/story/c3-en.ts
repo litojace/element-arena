@@ -4,9 +4,10 @@
  * fight sends (packages/shared/src/story/lines/c3.ts). A bubble or caption is at most 80
  * characters (en.ts). Its champions' Lobby lines are quips keys, not here.
  */
-import { storyC3ToTranslate } from "./c3-to-translate";
+import { storyC3Titles, storyC3ToTranslate } from "./c3-to-translate";
 
 export const storyC3 = {
+  ...storyC3Titles,
   ...storyC3ToTranslate,
   // The comic's masthead.
   "story.ch3.kicker": "Chapter 3",
@@ -109,4 +110,6 @@ export const storyC3 = {
   "story.line.c3RealOne": "Shadopus: Shh. That's the real one.",
   "story.line.c3Another": "Duskveil: I've got another. I always have another.",
   "story.line.c3StepsIn": "Inkpurr steps into the light.",
+  // T8's card, once its Encore is open (keepers/inkpurr.ts, encoreDamage).
+  "story.encore.c3-t8": "Inkpurr hits 60% harder.",
 };

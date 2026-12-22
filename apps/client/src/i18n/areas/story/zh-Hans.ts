@@ -4,7 +4,6 @@ import c1 from "./c1-zh-Hans";
 import { storyC1Why } from "./c1-why";
 import c2 from "./c2-zh-Hans";
 import c3 from "./c3-zh-Hans";
-import { storyC3Why } from "./c3-why";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -12,7 +11,6 @@ const lines: Lines<typeof story> = {
   ...storyC1Why,
   ...c2,
   ...c3,
-  ...storyC3Why,
 
   "story.comic.label": "剧情",
   "story.comic.skip": "跳过",
