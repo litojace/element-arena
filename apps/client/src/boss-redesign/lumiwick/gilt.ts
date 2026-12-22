@@ -31,6 +31,10 @@ export function giltOf(m: Materials) {
       clamp(0.2 + 0.55 * light * (0.6 + 0.4 * clamp(seen.z)) + bright, 0, 1),
     );
 
+  /** A round gold drop, this far from its middle. */
+  const drop = (at: Wall, away: number) =>
+    metal(at, 0.34 - 0.5 * (away / CHAIN.drop) ** 3);
+
   function onBand(at: Wall): Paint {
     const { p, around } = at,
       stud = Math.round(around / STUDS.every - 0.5) + 0.5,
@@ -50,13 +54,15 @@ export function giltOf(m: Materials) {
       off = (around - nearest * SEAM) * r,
       ribbed = nearest !== 0 || p.y > BROW;
     if (p.y > CAP) return metal(at, 0.16 + 0.12 * Math.cos(around * 24));
+    // The one over its face ends in a drop, as the chain does.
+    const tip = nearest ? Infinity : Math.hypot(off, p.y - BROW);
+    if (tip < CHAIN.drop) return drop(at, tip);
     if (ribbed && Math.abs(off) < RIB) return metal(at, wire(off / RIB));
     const along = around / SEAM - Math.floor(around / SEAM),
       hangs = CHAIN.y - CHAIN.sag * Math.sin(along * Math.PI),
       away = p.y - hangs,
       bead = Math.hypot((along - 0.5) * SEAM * r, away + CHAIN.drop * 0.7);
-    if (bead < CHAIN.drop)
-      return metal(at, 0.34 - 0.5 * (bead / CHAIN.drop) ** 3);
+    if (bead < CHAIN.drop) return drop(at, bead);
     if (Math.abs(away) < CHAIN.half)
       return metal(at, 0.12 + 0.24 * Math.sin(along * Math.PI * 22));
     return CLEAR;

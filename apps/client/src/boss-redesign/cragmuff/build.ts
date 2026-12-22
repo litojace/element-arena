@@ -93,6 +93,7 @@ export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
       ),
     ),
     darkens: true,
+    shade: true,
     temper: temperOf(nostrilsOf(d), backOf(d)),
     // Clear over the topknot.
     dizzy: { up: d.head.y + 36 * d.tuft, wide: d.head.x * 0.8 },

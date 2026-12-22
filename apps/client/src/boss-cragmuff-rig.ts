@@ -22,6 +22,7 @@ import {
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { fxFor } from "./fx-engine";
 import { nextFacing } from "./boss-vector-grumble";
@@ -55,6 +56,8 @@ export interface CragmuffLook extends Omit<CragmuffCue, "stride" | "speed"> {
   gilded: boolean;
   /** The raid's look, or Ascendant Cragmuff's. */
   look?: CragmuffLookId;
+  /** Its shade on the floor, for a design that has its own. */
+  shade?: FloorShade;
 }
 
 type Frame = { w: number; h: number; q: number; ox: number; oy: number };
@@ -93,6 +96,9 @@ interface Sheet {
   canvas: HTMLCanvasElement;
   pieces: Record<string, (Frame & { x: number; y: number }) | null>;
 }
+/** Does its own page have the shade on the floor? */
+export const cragmuffCastsShade = () =>
+  !!bossRedesignOf("grumblecrag")?.build.shade;
 /** A look's page in the redesign, if he is drawn in one (boss-redesign/). */
 const designPage = (look: CragmuffLookId): DesignPage | undefined => {
   const design = bossRedesignOf("grumblecrag");
@@ -246,7 +252,16 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
         .setTint(p.glow ? 0xffffff : tint);
     }
   };
-  show(placed.images, rig.actor);
+  show(
+    build?.shade && o.shade
+      ? overShade(
+          placed.images,
+          { ...o.shade, y: o.shade.y - CRAGMUFF_FEET },
+          SC,
+        )
+      : placed.images,
+    rig.actor,
+  );
   show(placed.glows, rig.glows);
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);

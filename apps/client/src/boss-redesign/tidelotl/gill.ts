@@ -1,7 +1,16 @@
 // Tidelotl's gills: three coral fronds a side, each one piece growing along
 // +x from its root at (0, 0). A long curling stem, feathered on both edges
 // with fine curls that lie towards its tip.
-import { dot, line, linear, ribbon, through, type Ctx } from "../kit/brush";
+import {
+  dot,
+  inside,
+  line,
+  linear,
+  ribbon,
+  through,
+  wash,
+  type Ctx,
+} from "../kit/brush";
 import { alpha, clamp, lerp, seeded, tone, type Ramp } from "../kit/color";
 import type { Pt } from "../kit/view";
 import type { Materials } from "./palette";
@@ -14,8 +23,13 @@ const FRONDS = [
 ];
 export type Frond = 0 | 1 | 2;
 const CURLS = 34;
-/** Where its root melts into the skin it grows from. */
-export const FROND_ROOT = { x: -12, y: 1, r: 14 };
+/** Its root is rounded off where it comes out of the skin. */
+const ROOT = [
+  { x: -8.4, y: 0.6, w: 1.6 },
+  { x: -7.6, y: 0.6, w: 4.4 },
+  { x: -5.8, y: 0.5, w: 6.6 },
+  { x: -3, y: 0.3, w: 7.8 },
+];
 export const FROND_BOX: [number, number, number, number] = [-18, -56, 104, 48];
 /** Where a frond's tip is from its root. */
 export const frondTip = (i: Frond): Pt => ({
@@ -125,13 +139,16 @@ export function paintFrond(ctx: Ctx, i: Frond, hot: boolean, m: Materials) {
     const t = n / 21;
     return { ...stem(t * 0.97), w: lerp(8, 1.1, Math.pow(t, 0.62)) };
   });
-  const body = ribbon([{ x: -11, y: 1, w: 8 }, ...nodes]);
+  const body = ribbon([...ROOT, ...nodes.slice(1)]);
   ctx.fillStyle = linear(ctx, { x: 0, y: -8 }, { x: 0, y: 9 }, [
     [0, tone(ramp, 0.66)],
     [0.5, tone(ramp, 0.42)],
     [1, tone(ramp, 0.16)],
   ]);
   ctx.fill(body);
+  inside(ctx, body, () =>
+    wash(ctx, -12, 2, 15, 14, tone(ramp, 0.05, 0.6), tone(ramp, 0.05, 0)),
+  );
   line(ctx, body, tone(ramp, 0.06, 0.55), 0.9);
   line(
     ctx,

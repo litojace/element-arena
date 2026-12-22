@@ -9,6 +9,7 @@ import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/desi
 import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
 import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
+import { INKPURR_PAW } from "../../../apps/client/src/boss-redesign/inkpurr/design-paw";
 import { INKPURR_A } from "../../../apps/client/src/boss-redesign/inkpurr/design-a";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
@@ -22,6 +23,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
     emberwing: LUMIWICK_A,
     "storm-twins": TWINS_A,
   },
+  // Inkpurr with a forearm behind its near paw: proposed, not chosen.
+  paw: { gloomshade: INKPURR_PAW },
 };
 /**
  * Draw the bosses in this redesign (none: today's): from the drawings as they

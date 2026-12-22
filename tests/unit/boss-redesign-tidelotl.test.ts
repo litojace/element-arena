@@ -154,4 +154,36 @@ describe("what dips into the water", () => {
     expect(up.crops).toEqual([]);
     expect(flipped.crops[0].map(Math.round)).toEqual([0, 0, 30, 40]);
   });
+
+  it("swirls no water round it, unlike today's", () => {
+    const pose = tidelotlPose({ ...AT_REST, phase: 3 }),
+      swirls = (build?: typeof TIDELOTL_A.build) =>
+        tidelotlPlacements(
+          pose,
+          1,
+          3,
+          true,
+          false,
+          "raid",
+          build,
+        ).placements.filter((p) => p.key.startsWith("swirl"));
+    expect(swirls()).toHaveLength(3);
+    expect(swirls(TIDELOTL_A.build)).toHaveLength(0);
+  });
+
+  it("leaps with its feet whole: only in the water are they cut", () => {
+    const pose = tidelotlPose({
+      ...AT_REST,
+      windKind: "hightide",
+      windup: 0.7,
+    });
+    expect(pose.h).toBeGreaterThan(36);
+    const cuts = (build?: typeof TIDELOTL_A.build) =>
+      tidelotlPlacements(pose, 2, 1, true, false, "raid", build)
+        .placements.filter((p) => p.key.startsWith("leg"))
+        .map((p) => p.cut);
+    expect(cuts()).toHaveLength(4);
+    expect(cuts().some((cut) => cut !== undefined)).toBe(true);
+    expect(cuts(TIDELOTL_A.build).every((cut) => cut === undefined)).toBe(true);
+  });
 });

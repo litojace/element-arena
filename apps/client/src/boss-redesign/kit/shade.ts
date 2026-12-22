@@ -21,25 +21,34 @@ const DARKER = 1.6;
 /** Below everything else in a rig that sorts its images. */
 const LOWEST = -1000;
 
-const falloff = (color: string): Stops =>
+const falloff = (color: string, strong: number): Stops =>
   Array.from({ length: 13 }, (_, i) => [
     i / 12,
-    alpha(color, 1 - smooth(0.1, 1, i / 12)),
+    alpha(color, strong * (1 - smooth(0.1, 1, i / 12))),
   ]);
 
-/** The piece a page needs for it, in the color of its boss's floor. */
-export const shadePiece = (color: string): PieceSpec => ({
-  name: PIECE,
-  box: [-W / 2 - 4, -H / 2 - 4, W / 2 + 4, H / 2 + 4],
-  q: 0.5,
+/** An oval, `w` by `h`, darkest in its middle and nothing at its rim. */
+export const softOval = (
+  name: string,
+  color: string,
+  w: number,
+  h: number,
+  q: number,
+  strong = 1,
+): PieceSpec => ({
+  name,
+  box: [-w / 2 - 4, -h / 2 - 4, w / 2 + 4, h / 2 + 4],
+  q,
   paint(ctx) {
-    ctx.scale(W / 2, H / 2);
-    ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 1, falloff(color));
+    ctx.scale(w / 2, h / 2);
+    ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 1, falloff(color, strong));
     ctx.beginPath();
     ctx.arc(0, 0, 1, 0, Math.PI * 2);
     ctx.fill();
   },
 });
+/** The piece a page needs for it, in the color of its boss's floor. */
+export const shadePiece = (color: string) => softOval(PIECE, color, W, H, 0.5);
 
 /** What every rig's placement says; a rig may sort by `z`. */
 interface Laid {

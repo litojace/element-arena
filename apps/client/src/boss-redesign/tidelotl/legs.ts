@@ -15,6 +15,8 @@ import type { Materials } from "./palette";
 
 /** From the hip to the middle of the foot. */
 export const LEG = 27;
+/** Where it melts into the body. */
+export const HIP = { x: 0, y: -14, r: 27 };
 export const LEG_BOX: [number, number, number, number] = [-34, -26, 40, 54];
 
 export function paintLeg(ctx: Ctx, sideways: boolean, m: Materials) {

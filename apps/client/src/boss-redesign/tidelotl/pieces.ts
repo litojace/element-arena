@@ -1,8 +1,9 @@
 // Every piece on Tidelotl's page. The water round it (veil, foam, ripples,
-// wake, shadow) is today's own, painted by boss-tidelotl-paint.ts.
+// wake) is today's own, painted by boss-tidelotl-paint.ts.
 import { tidelotlPieces } from "../../boss-tidelotl";
 import { paintingDensity } from "../../boss-tidelotl-paint";
 import type { PieceSpec } from "../kit/atlas";
+import { softOval } from "../kit/shade";
 import { stain, stained } from "../kit/stain";
 import { mix } from "../kit/color";
 import { VIEWS } from "../kit/view";
@@ -11,9 +12,10 @@ import { paintCheeks } from "./cheeks";
 import { paintCrown } from "./crown";
 import { paintDrop } from "./drop";
 import { EYE_LOOKS, paintEyes } from "./eyes";
-import { FROND_BOX, FROND_ROOT, paintFrond } from "./gill";
+import { FROND_BOX, paintFrond } from "./gill";
+import { paintDents } from "./gills";
 import { paintBody, paintHead } from "./head";
-import { LEG_BOX, paintLeg } from "./legs";
+import { HIP, LEG_BOX, paintLeg } from "./legs";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
 import { ABYSS, LAGOON, type LotlLook } from "./palette";
 import { PEARL_BOX, paintPearl } from "./pearl";
@@ -35,7 +37,7 @@ const QUALITY = {
 const LINE = 1.9;
 const HEAD_BOX: PieceSpec["box"] = [-108, -96, 108, 96];
 
-const WATER = /^(veil|foam|lace|ripple|wake|swirl|shadow|deep)/;
+const WATER = /^(veil|foam|lace|ripple|wake|swirl)/;
 const water = (): PieceSpec[] =>
   tidelotlPieces()
     .filter((p) => WATER.test(p.name))
@@ -63,6 +65,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       outline,
       paint(c) {
         paintHead(c, v, m);
+        paintDents(c, v, m);
         paintCheeks(c, v, m);
       },
     });
@@ -81,6 +84,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       outline: { color: stained(m.line, FURY), width: LINE },
       paint(c) {
         paintHead(c, v, m);
+        paintDents(c, v, m);
         stain(c, FURY);
         paintCheeks(c, v, m);
         paintAglow(c, v, m);
@@ -125,7 +129,6 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
         box: FROND_BOX,
         q: QUALITY.gill,
         outline: { ...coral, width: 0.6 },
-        fades: [FROND_ROOT],
         paint: (c) => paintFrond(c, i, hot, m),
       });
   add({
@@ -150,6 +153,8 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
       q: QUALITY.leg,
       outline,
       paint: (c) => paintLeg(c, side, m),
+      // Its hip is one with the belly.
+      fades: [HIP],
     });
   add({
     name: "drop",
@@ -157,5 +162,11 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
     q: 1.5,
     paint: (c) => paintDrop(c, m),
   });
-  return [...pieces, ...water()];
+  // On the sand it casts a shade; in the water, the water darkens under it.
+  return [
+    ...pieces,
+    softOval("shadow", "#021e28", 120, 48, 0.8, 0.7),
+    softOval("deep", "#052f43", 120, 48, 0.8, 0.95),
+    ...water(),
+  ];
 }

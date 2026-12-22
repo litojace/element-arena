@@ -60,6 +60,8 @@ export interface SnoozakuBuild {
   temper?: SnoozakuTemper;
   /** Its page has its shade on the floor: today's oval is left out. */
   shade?: boolean;
+  /** Its ring of dizzy stars: how far over the head's middle, how wide. */
+  dizzy: { up: number; wide: number };
 }
 
 const NONE = scaled(1);
@@ -71,6 +73,7 @@ const part = (key: string, piece: string, alpha?: number): SnoozakuPart => ({
 });
 
 export const TODAY: SnoozakuBuild = {
+  dizzy: { up: 14, wide: 66 },
   at: ATT.map((a) => ({ ...a, head: { ...a.head, y: HEAD_Y } })) as never,
   standing: (view) => `legs4_${view}`,
   leg: (view, _leg, far) => ({

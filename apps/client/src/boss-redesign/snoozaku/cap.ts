@@ -191,7 +191,8 @@ function sewStar(
 ) {
   const { p, n, along, across } = onTube(cone, s, turn + Math.PI),
     facing = V.turn(n).z;
-  if (facing < 0.22) return;
+  // One nearly on edge is only a sliver.
+  if (facing < 0.42) return;
   const at = V.at(p),
     [right, up] = [V.turn(across), V.turn(along)];
   ctx.save();

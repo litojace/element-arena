@@ -60,6 +60,8 @@ export interface CragmuffBuild {
   darkens?: boolean;
   /** How it grows angrier by chapter (none: it looks the same in all three). */
   temper?: CragmuffTemper;
+  /** Its page has its shade on the floor: today's ovals are left out. */
+  shade?: boolean;
   /** Its ring of dizzy stars: how far over the head's middle, how wide. */
   dizzy: { up: number; wide: number };
 }

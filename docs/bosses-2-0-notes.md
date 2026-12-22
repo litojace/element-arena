@@ -181,6 +181,11 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 - Prismell's shell shows one gold spiral that leads to the heart, turned to
   face us in every view (`faced` in `prismell/coil.ts`): drawn as it would
   really turn, its seams hung like curtains from the front and the back.
+- A limb grows out of the body: its root has no edge (`fades`), or the body
+  hides it. Seen closed off at the top it is a mitten stuck on.
+- Nothing that circles a boss (clouds, dizzy stars) crosses its eyes or its
+  open weak spot.
+- In profile a mouth is drawn on the near cheek: the front of it is a dot.
 - Every boss lies or floats on a soft shade, darkest in the middle, never a
   flat oval (`kit/ground.ts` for one on the floor, `kit/shade.ts` for one that
   stands or floats, at the size the raid's art gives today's oval).

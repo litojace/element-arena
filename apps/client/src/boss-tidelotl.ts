@@ -1035,7 +1035,8 @@ function oneBoss(
       const h1 = hash(i * 7.1 + tag.charCodeAt(0)),
         h2 = hash(i * 3.3 + tag.charCodeAt(0) * 2.7),
         kind = Math.floor(h1 * FOAM_KINDS),
-        ang = Math.atan2(uy, ux),
+        // A redesign's foam lies along the water, never on end at its sides.
+        ang = Math.atan2(uy, ux) * (build.temper ? 0.5 : 1),
         a = a0 * (near ? 0.55 + 0.45 * breathe : 0.6);
       // a frothy band along the line, broken here and there
       if (h2 > 0.16) {
@@ -1121,7 +1122,17 @@ function oneBoss(
           z: hp.z - 4,
           f: () => {
             const { key, piece, m } = build.leg(v, side, fb, pose);
-            put(key, piece, mul(root, m), bodyCut);
+            // A redesign's feet hang clear of the water, fading in as they
+            // leave it, not cut along it.
+            const leaps = build.temper && wet && P.h > 36,
+              cut = leaps ? undefined : bodyCut;
+            put(
+              key,
+              piece,
+              mul(root, m),
+              cut,
+              leaps ? clamp((P.h - 36) / 8) : 1,
+            );
           },
         });
       }
@@ -1347,8 +1358,8 @@ export function tidelotlPlacements(
     );
   }
   const came = P.turned ?? 1;
-  // phases 2 and 3: water swirls round it
-  if (phase >= 2 && P.h > -30 && P.h < 90 && P.alpha > 0.5) {
+  // phases 2 and 3: water swirls round it (a redesign throws up drops, below)
+  if (!build.temper && phase >= 2 && P.h > -30 && P.h < 90 && P.alpha > 0.5) {
     const n = phase >= 3 ? 3 : 2,
       Rr = phase >= 3 ? 92 : 80;
     for (let i = 0; i < n; i++) {

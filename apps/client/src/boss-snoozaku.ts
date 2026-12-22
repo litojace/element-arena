@@ -613,13 +613,22 @@ export function snoozakuPlacements(
     const a = t * P.spin + (i * Math.PI * 2) / n + 0.6;
     const rr = lerp(118, 82, P.hug),
       x = Math.cos(a) * rr,
-      y = -70 - (i % 2) * 34 + Math.sin(a) * 26 + Math.sin(t * 2 + i) * 5;
+      // A redesign's pass low in front of it, clear of its face.
+      near = build.temper ? Math.max(0, Math.sin(a)) : 0,
+      y =
+        near * (30 + (i % 2) * 34) -
+        70 -
+        (i % 2) * 34 +
+        Math.sin(a) * 26 +
+        Math.sin(t * 2 + i) * 5;
     const k = 0.75 + 0.15 * Math.sin(a) + (i % 3) * 0.06;
     const at = mul(
       moved(x, y),
       mul(turned(Math.sin(t + i) * 0.3), scaled(Math.cos(a) < 0 ? -k : k, k)),
     );
-    const strong = awake * (0.55 + 0.35 * (1 + Math.sin(a)) * 0.5);
+    // A redesign's clear away in front while its heart is out.
+    const clear = 1 - P.heart * Math.min(1, near * 3);
+    const strong = awake * (0.55 + 0.35 * (1 + Math.sin(a)) * 0.5) * clear;
     const layer = Math.sin(a) < 0 ? back : out;
     build
       .clouds(i, phase, P.turned ?? 1)
@@ -696,14 +705,17 @@ export function snoozakuPlacements(
   // stars circling a dizzy head
   if (P.stars > 0.5)
     for (let i = 0; i < 3; i++) {
-      // round the head at eye level, not over the cap
+      // round the head, not over the cap
       const a = t * 3 + (i * Math.PI * 2) / 3;
       out.push(
         place(
           "star" + i,
           "star_1",
           mul(
-            moved(hc.x + Math.cos(a) * 66, hc.y - 14 + Math.sin(a) * 12),
+            moved(
+              hc.x + Math.cos(a) * build.dizzy.wide,
+              hc.y - build.dizzy.up + Math.sin(a) * 12,
+            ),
             mul(turned(a), scaled(0.8, 0.8)),
           ),
         ),

@@ -12,7 +12,7 @@ import {
   type Ctx,
   type Node,
 } from "../kit/brush";
-import { vec, type Pt, type Vec, type View } from "../kit/view";
+import { VIEWS, add, vec, type Pt, type Vec, type View } from "../kit/view";
 import { boundsOf, current, lightEdges, pour } from "./liquid";
 import { paintMoon } from "./moon";
 import type { Materials } from "./palette";
@@ -64,6 +64,76 @@ function tube(c: Curve, view: View, width: (t: number) => number): Node[] {
     return { x: p.x, y: p.y, w: width(t) };
   });
 }
+/**
+ * Three-quarters on, the near arm at rest points straight at us and its paw
+ * hides it: this one comes round from the flank, its elbow low, to the same
+ * paw.
+ */
+const NEAR_REST: Curve = [
+  vec(10, 6, -40),
+  vec(22, -14, -22),
+  vec(26, -14, 16),
+  vec(27, 14, 34),
+];
+/** In profile, the raised near arm goes up behind the eye, not over it. */
+const NEAR_UP: Curve = [
+  vec(0, 0, 0),
+  vec(24, 4, -20),
+  vec(40, 30, -44),
+  vec(35, 62, -52),
+];
+/** The near arm's own curves, by view. */
+const NEAR: Record<number, Partial<Record<InkPaw, Curve>>> = {
+  1: { rest: NEAR_REST },
+  2: { up: NEAR_UP },
+};
+/** The poses that hold an arm out clear of the body. */
+const HELD_OUT: InkPaw[] = ["rest", "point", "sweep"];
+interface Arms {
+  shoulder: Vec;
+  forearms?: boolean;
+}
+const shoulderOf = ({ shoulder: s }: Arms, side: InkSide) =>
+  vec(side === "L" ? s.x : -s.x, s.y, s.z);
+const near = (arms: Arms, view: number, side: InkSide) =>
+  VIEWS[view].at(shoulderOf(arms, side)).z >
+  VIEWS[view].at(shoulderOf(arms, side === "L" ? "R" : "L")).z;
+/** The curve an arm follows in a view. */
+export function armIn(
+  arms: Arms,
+  view: number,
+  pose: InkPaw,
+  side: InkSide,
+  state: number,
+): Curve {
+  const own =
+    arms.forearms && near(arms, view, side) ? NEAR[view]?.[pose] : undefined;
+  if (!own) return armCurve(pose, side, state);
+  const flip = side === "L" ? 1 : -1;
+  return own.map((p) => vec(p.x * flip, p.y - state * 3, p.z)) as Curve;
+}
+/** How near us an arm is in a view, from the body's middle. */
+export const armDepth = (
+  arms: Arms,
+  view: number,
+  pose: InkPaw,
+  side: InkSide,
+) => {
+  const z = VIEWS[view].at(
+    add(shoulderOf(arms, side), along(armCurve(pose, side, 0), 0.7)),
+  ).z;
+  // The far arm held out has the body before its root; so has either from behind.
+  const hidden = view === 3 || (view === 1 && !near(arms, view, side)),
+    held = HELD_OUT.includes(pose);
+  return arms.forearms && hidden && held ? Math.min(z, -1) : z;
+};
+/** Does it come out from behind the body, so that its root needs no hiding? */
+export const armBehind = (
+  arms: Arms,
+  view: number,
+  pose: InkPaw,
+  side: InkSide,
+) => !!arms.forearms && view % 2 === 1 && armDepth(arms, view, pose, side) < 0;
 
 /** A paw's radius. */
 export const PAW = 17.5;

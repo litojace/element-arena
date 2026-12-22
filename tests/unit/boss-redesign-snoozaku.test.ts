@@ -142,4 +142,37 @@ describe("Snoozaku's anger", () => {
     expect(pose.trunk).toBe(today.trunk);
     expect(pose.headUp).toBeCloseTo(today.headUp);
   });
+
+  it("keeps its clouds clear of its face, and of its heart while that is out", () => {
+    for (const phase of [1, 2, 3])
+      for (let time = 0; time < 14; time += 0.1) {
+        const calm = frame({ time, phase }, 0),
+          open = frame({ time, phase, exposed: true }, 0);
+        const over = ({ images }: ReturnType<typeof frame>) =>
+          images
+            .slice(images.findIndex((p) => p.key === "eyes"))
+            .filter((p) => /^(wisp|storm)/.test(p.key) && p.alpha > 0.35);
+        for (const cloud of over(calm))
+          for (const eye of calm.eyes)
+            expect(
+              Math.hypot(cloud.x - eye.x, cloud.y - eye.y),
+              `phase ${phase}, ${time.toFixed(1)} s`,
+            ).toBeGreaterThan(38);
+        for (const cloud of over(open))
+          expect(
+            Math.hypot(cloud.x - open.heart.x, cloud.y - open.heart.y),
+            `phase ${phase}, ${time.toFixed(1)} s`,
+          ).toBeGreaterThan(38);
+      }
+  });
+
+  it("circles its dizzy stars above its eyes", () => {
+    for (let time = 0; time < 3; time += 0.1) {
+      const { images, eyes } = frame({ time, stagger: true }, 0),
+        lowest = Math.max(
+          ...images.filter((p) => /^star\d/.test(p.key)).map((p) => p.y),
+        );
+      expect(lowest).toBeLessThan(Math.min(...eyes.map((e) => e.y)) - 12);
+    }
+  });
 });

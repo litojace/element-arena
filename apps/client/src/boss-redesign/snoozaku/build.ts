@@ -118,6 +118,8 @@ export const BUILD: SnoozakuBuild = {
   clouds: (i, phase, turned) => TEMPER.clouds(i, phase, turned),
   temper: TEMPER,
   shade: true,
+  // Round the cap's brim, clear of the eyes.
+  dizzy: { up: 50, wide: 72 },
 };
 function tail(view: number, wag: number): SnoozakuPart {
   const { x, y } = tails[view];

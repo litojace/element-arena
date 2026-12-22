@@ -36,8 +36,8 @@ export type MouthName = keyof typeof MOUTHS;
 export const MOUTH_NAMES = Object.keys(MOUTHS) as MouthName[];
 /**
  * How far round the head its middle is, half its width, and how much lower
- * than from the front it sits. In profile it is
- * drawn on the near cheek: from there the front of it would be a dot.
+ * than from the front it sits, by view. In profile it is drawn on the near
+ * cheek: the front of it would be a dot.
  */
 const SPAN = [
   { from: 0, half: MOUTH.half, low: 0 },

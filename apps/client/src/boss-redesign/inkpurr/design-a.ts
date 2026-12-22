@@ -7,7 +7,7 @@ import type { InkpurrDesign } from "./design";
 import { NIGHT } from "./palette";
 import { inkpurrPieces, type Measures } from "./pieces";
 
-const MEASURES: Measures = {
+export const MEASURES: Measures = {
   materials: NIGHT,
   body: [
     { at: vec(0, 28, 14), size: vec(67, 52, 58) },

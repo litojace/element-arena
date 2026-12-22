@@ -256,6 +256,15 @@ const MOUTHS: Record<Pre, Mouths> = {
 export type MouthName = keyof Mouths;
 export const MOUTH_NAMES = Object.keys(MOUTHS.fz) as MouthName[];
 const MOUTH = { half: 8.6, y: -10 };
+/**
+ * How far round the bell its middle is, and half its width, by view. In
+ * profile it is drawn on the near cheek: the front of it would be a dot.
+ */
+const SPAN = [
+  { from: 0, half: MOUTH.half },
+  { from: 0, half: MOUTH.half },
+  { from: -14, half: 8 },
+];
 /** The mouths with one small fang, on its left. */
 const FANGED: Record<Pre, MouthName[]> = {
   fz: ["smile", "open"],
@@ -265,8 +274,9 @@ const FANGED: Record<Pre, MouthName[]> = {
 export function paintMouth(ctx: Ctx, pre: Pre, view: number, name: MouthName) {
   const m = COLORS[pre],
     shape = MOUTHS[pre][name],
+    { from, half } = SPAN[view],
     on = (u: number, up: number) =>
-      at(pre, view, u * MOUTH.half, MOUTH.y + up / FINE);
+      at(pre, view, from + u * half, MOUTH.y + up / FINE);
   ctx.scale(1 / FINE, 1 / FINE);
   drawMouth(ctx, on, shape, { ...m, fine: 0.95 });
   if (!FANGED[pre].includes(name)) return;

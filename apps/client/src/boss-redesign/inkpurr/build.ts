@@ -6,7 +6,15 @@ import { middleOf, rim, underside } from "../kit/mass";
 import { beadsFrom } from "./boil";
 import { eyesAt, gemAt, mouthAt } from "./face";
 import { boundsOf } from "./liquid";
-import { along, ARMS, armCurve, PAW, underTail } from "./limbs";
+import {
+  along,
+  ARMS,
+  armCurve,
+  armDepth,
+  armIn,
+  PAW,
+  underTail,
+} from "./limbs";
 import { MOON_AT } from "./moon";
 import { earLaid, earRoot, farEar, mirrorX } from "./ear";
 import type { Measures } from "./pieces";
@@ -51,15 +59,13 @@ export function buildOf(d: Measures): InkBuild {
     armDepth: VIEWS.map((V) =>
       Object.fromEntries(
         SIDES.flatMap((side) =>
-          POSES.map((pose) => [
-            side + pose,
-            V.at(add(shoulder(side), along(armCurve(pose, side, 0), 0.7))).z,
-          ]),
+          POSES.map((pose) => [side + pose, armDepth(d, V.index, pose, side)]),
         ),
       ),
     ),
     armStates: (pose) => ARMS[pose].length,
-    reach: (view, side, pose) => VIEWS[view].at(armCurve(pose, side, 0)[3]),
+    reach: (view, side, pose) =>
+      VIEWS[view].at(armIn(d, view, pose, side, 0)[3]),
     tuckedPaw: false,
     tailSign: VIEWS.map((V) => (V.at(curve[3]).x < 0 ? 1 : -1)),
     tailBehind: [true, true, true, false, false],

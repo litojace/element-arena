@@ -27,7 +27,8 @@ import {
 import {
   ARMS,
   PAW,
-  armCurve,
+  armBehind,
+  armIn,
   paintArm,
   paintTail,
   type TailShape,
@@ -45,6 +46,8 @@ export interface Measures {
   body: Mass[];
   face: FaceShape;
   shoulder: Vec;
+  /** Its near paw shows the forearm behind it, and its far arm its whole root. */
+  forearms?: boolean;
   tail: TailShape;
   /** Its left ear; the right one mirrors it. */
   ear: EarShape;
@@ -270,8 +273,9 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
       if ((v === 0 || v === 4) && side === "R") continue;
       for (const pose of Object.keys(ARMS) as InkPaw[])
         ARMS[pose].forEach((_, state) => {
-          const curve = armCurve(pose, side, state),
-            paw = V.at(curve[3]);
+          const curve = armIn(d, v, pose, side, state),
+            [root, paw] = [V.at(curve[0]), V.at(curve[3])],
+            reach = Math.hypot(paw.x - root.x, paw.y - root.y);
           add(
             `arm_${v}_${side}_${pose}_${state}`,
             [-140, -130, 140, 130],
@@ -279,12 +283,12 @@ export function inkpurrPieces(d: Measures): PieceSpec[] {
             (c) => paintArm(c, V, curve, m),
             true,
             // It grows out of the flank; the paw itself stays whole.
-            {
-              fades: [
-                { x: 0, y: 0, r: Math.hypot(paw.x, paw.y) < 26 ? 48 : 27 },
-              ],
-              keep: { x: paw.x, y: paw.y, r: PAW + LINE + 1 },
-            },
+            armBehind(d, v, pose, side)
+              ? {}
+              : {
+                  fades: [{ x: root.x, y: root.y, r: reach < 26 ? 48 : 27 }],
+                  keep: { x: paw.x, y: paw.y, r: PAW + LINE + 1 },
+                },
           );
         });
     }

@@ -5,6 +5,7 @@ import { alpha, tone } from "../kit/color";
 import { dot, line, radial, through, wash, type Ctx } from "../kit/brush";
 import { paintLock } from "../kit/lock";
 import { paintPuff } from "../kit/puff";
+import { shadePiece } from "../kit/shade";
 import { paintStar } from "../kit/star";
 import { faceViewAt, vec, VIEWS, type Vec } from "../kit/view";
 import type { CragmuffLookId } from "../../boss-cragmuff";
@@ -436,5 +437,6 @@ export function cragmuffPieces(
       paintRock(c, n, m),
     );
   add("star", [-15, -15, 15, 15], QUALITY.small, (c) => paintStar(c, m.star));
+  out.push(shadePiece("#030a18"));
   return out;
 }
