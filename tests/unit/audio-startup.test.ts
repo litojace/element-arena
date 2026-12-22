@@ -413,6 +413,32 @@ it("cues only a song already decoded: nothing is fetched or decoded when it is d
   expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
 });
 
+it("launch's warm-up never drops the song a match has asked for", async () => {
+  allowed = true;
+  const audio = recorded();
+  // The recorded sounds are still coming when the raid room asks.
+  let arrive = () => {};
+  const held = new Promise<void>((resolve) => (arrive = resolve));
+  const last = Object.keys(SOUND_FILES).length;
+  audio.sounds = new SoundLibrary(async (url) => {
+    await held;
+    return new TextEncoder().encode(url).buffer as ArrayBuffer;
+  });
+  audio.start();
+  await flush();
+  audio.prepare(["raid"]);
+  await flush();
+  expect(audio.decoded()).toContain("raid");
+  arrive();
+  for (let i = 0; i < last; i++) await flush();
+  // The warm-up went on after them: the endings, but not a duel's song.
+  expect(audio.sounds.decoded()).toHaveLength(last);
+  expect(audio.decoded()).toEqual(
+    expect.arrayContaining(["lobby", "raid", "victory"]),
+  );
+  expect(audio.decoded()).not.toContain("pvp");
+});
+
 /** The story's recordings (sounds/sound-files.ts; owner, 21 Dec). */
 it("plays a cue's recording once it is decoded, its recipe until then", async () => {
   allowed = true;
@@ -429,9 +455,7 @@ it("plays a cue's recording once it is decoded, its recipe until then", async ()
   // Decoded at launch, after the Lobby's song: every recording.
   await flush();
   await flush();
-  expect(audio.sounds.decoded()).toHaveLength(
-    Object.keys(SOUND_FILES).length,
-  );
+  expect(audio.sounds.decoded()).toHaveLength(Object.keys(SOUND_FILES).length);
   const oscillators = ctx.oscillators.length;
   ctx.currentTime = 5;
   audio.cue("star-2");
@@ -461,7 +485,5 @@ it("leaves the recordings alone with the effects off, and fetches them when they
   audio.set("effects", 0.6);
   await flush();
   await flush();
-  expect(audio.sounds.decoded()).toHaveLength(
-    Object.keys(SOUND_FILES).length,
-  );
+  expect(audio.sounds.decoded()).toHaveLength(Object.keys(SOUND_FILES).length);
 });
