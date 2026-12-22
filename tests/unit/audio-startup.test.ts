@@ -22,6 +22,7 @@ const parameter = () => ({
 });
 const node = () => ({
   gain: parameter(),
+  playbackRate: parameter(),
   frequency: parameter(),
   detune: parameter(),
   delayTime: parameter(),
