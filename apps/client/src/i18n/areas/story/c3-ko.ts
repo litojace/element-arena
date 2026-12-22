@@ -5,6 +5,7 @@ import type { storyC3 } from "./c3-en";
 const lines: Lines<typeof storyC3> = {
   "story.ch3.kicker": "3장",
   "story.ch3.title": "그림자 있는 하나",
+  "story.ch3.copy": "분신",
   "story.ch3.previously":
     "지난 이야기: 바닷물이 돌아왔어요. 그리고 정원이 깜깜해졌어요.",
   "story.ch3.opening.place":

@@ -36,6 +36,9 @@ const ROW_SKY: ScenePiece[] = [{ picture: "gardens-row-far" }];
 
 const YARD_SKY: ScenePiece[] = [{ picture: "gardens-yard-far" }];
 
+/** The wide view half as near again, its shore below the frame. */
+const PATH = { x: -730, y: -130, w: 5220, h: 1305 };
+
 /** Inkpurr's copies, their grins coming in one by one. */
 const GRINS: ScenePiece[] = COPIES.map((place, i) => ({
   picture: copyPicture(i),
@@ -71,6 +74,15 @@ export const GARDENS_BACKDROPS = {
     layers: {
       far: [{ picture: "gardens-far-soft" }],
       mid: [{ picture: "gardens-wide-soft" }],
+    },
+    ground: "painted",
+    light: "moon",
+  },
+  /** Nearer, up from the water: the path and the lawns to stand on. */
+  "gardens-path-close": {
+    layers: {
+      far: [{ picture: "gardens-far-soft" }],
+      mid: [{ picture: "gardens-wide-soft", box: PATH }],
     },
     ground: "painted",
     light: "moon",

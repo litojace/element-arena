@@ -145,8 +145,13 @@
   --does-go: sc-fade-out var(--fade) ease-in-out var(--go) forwards;
 }
 :root[data-ui="poster"] .story-comic .sc-timed.is-sliding {
-  --does-slide: sc-slide-in var(--slide-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
-    var(--slide-at) both;
+  --slide-ease: cubic-bezier(0.25, 0.6, 0.35, 1);
+  --does-slide: sc-slide-in var(--slide-ms) var(--slide-ease) var(--slide-at)
+    both;
+}
+/* The smoothstep an actor's leg eases by, to the pixel: who sits in it. */
+:root[data-ui="poster"] .story-comic .sc-timed.is-ridden {
+  --slide-ease: cubic-bezier(0.3333, 0, 0.6667, 1);
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-timed {
   --fade: var(--over, 600ms);

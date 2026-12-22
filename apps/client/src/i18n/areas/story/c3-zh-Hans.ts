@@ -5,6 +5,7 @@ import type { storyC3 } from "./c3-en";
 const lines: Lines<typeof storyC3> = {
   "story.ch3.kicker": "第3章",
   "story.ch3.title": "有影子的那个",
+  "story.ch3.copy": "分身",
   "story.ch3.previously": "上回：潮水回家了。然后，整座花园都黑了。",
   "story.ch3.opening.place": "墨池花园。灯笼全灭了。Inkpurr的分身一个都没睡。",
   "story.ch3.opening.wait": "我留下看船。",

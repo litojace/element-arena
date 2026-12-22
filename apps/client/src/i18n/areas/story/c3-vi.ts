@@ -5,6 +5,7 @@ import type { storyC3 } from "./c3-en";
 const lines: Lines<typeof storyC3> = {
   "story.ch3.kicker": "Chương 3",
   "story.ch3.title": "Đứa Có Bóng",
+  "story.ch3.copy": "Bản sao",
   "story.ch3.previously":
     "Lần trước: con nước về nhà. Rồi cả khu vườn tắt đèn.",
   "story.ch3.opening.place":

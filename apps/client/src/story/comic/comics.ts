@@ -3,6 +3,7 @@ import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
 import { CHAPTER_2_OPENING } from "./chapters/chapter-2-opening";
+import { CHAPTER_3_OPENING } from "./chapters/chapter-3-opening";
 import { CHAPTER_1_PLAN_A } from "./chapters/chapter-1-plan-a";
 import { CHAPTER_1_SPROUT } from "./chapters/chapter-1-sprout";
 import { CHAPTER_1_ACORN } from "./chapters/chapter-1-acorn";
@@ -23,6 +24,7 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_1_GOOD_WHILE,
   CHAPTER_1_ONE_NIGHT,
   CHAPTER_2_OPENING,
+  CHAPTER_3_OPENING,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

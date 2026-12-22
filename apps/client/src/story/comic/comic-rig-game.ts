@@ -45,6 +45,18 @@ import { WholeFigure } from "./whole-figure";
 import { actorFrame, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 
+/** What stands in front of a panel's cast. */
+const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light";
+
+/**
+ * The first thing of the panel's camera layer in front of its cast. One that
+ * comes or slides is inside a wrapper (timed-picture.ts): then that.
+ */
+const firstInFront = (host: HTMLElement) =>
+  Array.from(host.children).find(
+    (n) => n.matches(IN_FRONT) || n.querySelector(IN_FRONT),
+  ) ?? null;
+
 /** An actor of the playing panel, with its pose's still picture box. */
 export interface LiveActor {
   actor: ComicActor;
@@ -267,10 +279,7 @@ export class ComicRigGame {
     // Over the backdrop and the stills, under the near layer (a tuft, dirt
     // flying past), the front props and the scene's light, which stay in
     // front of the cast.
-    host.insertBefore(
-      game.canvas,
-      host.querySelector(".sc-layer.is-near, .is-front, .sc-light"),
-    );
+    host.insertBefore(game.canvas, firstInFront(host));
     this.fit();
     playing.watch.observe(host);
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {

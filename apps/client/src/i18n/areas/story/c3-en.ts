@@ -8,6 +8,8 @@ export const storyC3 = {
   // The comic's masthead.
   "story.ch3.kicker": "Chapter 3",
   "story.ch3.title": "The One With the Shadow",
+  // The name over a copy's words.
+  "story.ch3.copy": "Copy",
   // Panel 0: previously.
   "story.ch3.previously":
     "Last time: the tide came home. Then a whole garden went dark.",

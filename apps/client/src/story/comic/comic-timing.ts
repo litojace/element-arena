@@ -183,6 +183,10 @@ export function wayAt(a: ComicActor, ms: number) {
   return way;
 }
 
+/** When an actor is where it stays, ms: it has walked in, its legs are done. */
+export const arrivesAt = (a: ComicActor) =>
+  Math.max(a.walkIn?.ms ?? 0, ...(a.legs ?? []).map((l) => l.at + l.ms));
+
 /** An actor's pose once its panel has played (what its still shows). */
 export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
 

@@ -142,6 +142,11 @@ export interface ComicActor {
 export interface ComicBubble {
   /** Who speaks: its name tag takes its element's colour. */
   who: ComicSpeaker;
+  /**
+   * Which of the panel's actors it is, by its place in their list, where
+   * several are the same one (Inkpurr's copies, a word each).
+   */
+  from?: number;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
   /**
@@ -174,6 +179,8 @@ export interface ComicSound {
   at?: number;
   /** It drifts up and fades after landing (a hum, a snore), once. */
   drift?: boolean;
+  /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
+  until?: number;
 }
 
 interface PropPlace {
@@ -259,10 +266,16 @@ export interface ComicPanel {
   ms: number;
   /**
    * Its sound cues (cues/), each at `at` ms, `volume` of its own
-   * (a faint snore), or tuned (comic-sounds.ts). The screen adds a swish as
-   * it comes in and a pop per bubble.
+   * (a faint snore), or tuned (comic-sounds.ts). `ofMotion`: the sound of
+   * something on its way (oars), silent when Reduce motion shows it there
+   * already. The screen adds a swish as it comes in and a pop per bubble.
    */
-  cues?: ({ at: number; cue: ComicCue; volume?: number } & CueTuning)[];
+  cues?: ({
+    at: number;
+    cue: ComicCue;
+    volume?: number;
+    ofMotion?: true;
+  } & CueTuning)[];
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of

@@ -17,8 +17,15 @@ export interface PictureTiming {
   /**
    * It slides to its place from this far off, in percent of the panel, from
    * `at` ms on for `ms` (a wave rolls in). Still: it's in its place.
+   * `aboard`: someone rides it, so it eases just as their leg does
+   * (comic-timing.ts, wayAt) and they stay where they sit.
    */
-  slide?: { from: { x: number; y: number }; at: number; ms: number };
+  slide?: {
+    from: { x: number; y: number };
+    at: number;
+    ms: number;
+    aboard?: true;
+  };
   /**
    * Its fades are the story itself (the lanterns of a garden going dark), so
    * they play with Reduce motion too, slower.
@@ -41,6 +48,7 @@ export function timed(
     at !== undefined && "is-coming",
     until !== undefined && "is-going",
     slide && "is-sliding",
+    slide?.aboard && "is-ridden",
     always && "is-always",
   ];
   const ms = (v: number | undefined) => (v === undefined ? v : `${v}ms`);

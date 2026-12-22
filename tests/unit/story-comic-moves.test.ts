@@ -1,5 +1,6 @@
 // What goes about a comic's panel: figures that walk off, leap in, turn or
 // fade, and pictures that come, slide in and go (docs/story-comics.md).
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import {
@@ -137,6 +138,32 @@ describe("how a figure shows and looks", () => {
 });
 
 describe("a picture that comes, slides and goes", () => {
+  it("carries who sits in it: its easing is their leg's", () => {
+    const css = readFileSync(
+      "apps/client/src/themes/poster/story-scenery.css",
+      "utf8",
+    );
+    const [, x1, y1, x2, y2] = css
+      .slice(css.indexOf(".is-ridden"))
+      .match(/cubic-bezier\(([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\)/)!
+      .map(Number);
+    const bezier = (a: number, b: number, t: number) =>
+      3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    const rider: ComicActor = {
+      who: "tidefin",
+      pose: "idle",
+      begins: { x: -16 },
+      legs: [{ at: 0, ms: 1000, to: { x: 0 } }],
+      spot: SPOT,
+    };
+    for (let t = 0; t <= 1; t += 0.05) {
+      const boat = -16 * (1 - bezier(y1, y2, t));
+      const sat = wayAt(rider, 1000 * bezier(x1, x2, t)).x;
+      // (A hundredth of a percent of the panel: under a tenth of a pixel.)
+      expect(Math.abs(boat - sat), `${t}`).toBeLessThan(0.01);
+    }
+  });
+
   it("ends when the last of it does", () => {
     expect(timingEnds({})).toBe(0);
     expect(timingEnds({ at: 500 })).toBe(1100);

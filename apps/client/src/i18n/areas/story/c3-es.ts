@@ -5,6 +5,7 @@ import type { storyC3 } from "./c3-en";
 const lines: Lines<typeof storyC3> = {
   "story.ch3.kicker": "Capítulo 3",
   "story.ch3.title": "El que tiene sombra",
+  "story.ch3.copy": "Copia",
   "story.ch3.previously":
     "La vez pasada: la marea volvió a casa. Y un jardín entero se apagó.",
   "story.ch3.opening.place":
