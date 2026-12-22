@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import {
   checkEveryPage,
   label,
@@ -30,6 +31,15 @@ const RUNS: { lang: Locale; size: Size }[] = [
   { lang: "es", size: { width: 1440, height: 900, phone: false } },
 ];
 
+/** The replies a comic's readers can pick (none: one plain read). */
+const answers = (comic: Comic): (string | undefined)[] => {
+  const ids = comic.pages.flatMap((p) => (p.replies ?? []).map((r) => r.id));
+  return ids.length ? ids : [undefined];
+};
+/** The pages a reader who picked `reply` sees. */
+const pagesAfter = (comic: Comic, reply?: string) =>
+  comic.pages.filter((p) => !p.after || p.after === reply).map((p) => p.id);
+
 for (const [chapter, ids] of CHAPTERS)
   for (const { lang, size } of RUNS)
     test(`${chapter}'s other comics read whole in ${lang} at ${label(size)}`, async ({
@@ -44,15 +54,20 @@ for (const [chapter, ids] of CHAPTERS)
       );
       try {
         for (const [i, id] of ids.entries()) {
-          if (i) await openOver(page, id);
-          const pages = await checkEveryPage(
-            page,
-            `${id}-${lang}-${label(size)}`,
-            size,
-            { info },
-          );
           const comic = COMICS.find((c) => c.id === id)!;
-          expect(pages, id).toEqual(comic.pages.map((p) => p.id));
+          // Read once for each answer: a page after a reply shows only then.
+          for (const [r, reply] of answers(comic).entries()) {
+            if (i || r) await openOver(page, id);
+            const pages = await checkEveryPage(
+              page,
+              [id, reply, lang, label(size)].filter(Boolean).join("-"),
+              size,
+              { info, reply },
+            );
+            expect(pages, `${id} ${reply ?? ""}`).toEqual(
+              pagesAfter(comic, reply),
+            );
+          }
         }
         expect(errors).toEqual([]);
       } finally {

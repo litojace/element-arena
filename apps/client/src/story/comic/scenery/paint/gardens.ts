@@ -35,6 +35,7 @@ import {
   copyPicture,
 } from "../gardens-copies";
 import {
+  ROW_LAMP,
   ROW_LIGHTS,
   ROW_STRAYS,
   WIDE_LIGHTS,
@@ -43,8 +44,17 @@ import {
 import { BOAT } from "./gardens-boat";
 import { CLOSE } from "./gardens-close";
 import { paintCopy, paintCrowd } from "./gardens-copies";
-import { rowFar, rowLit, rowStrays, rowUnlit } from "./gardens-row";
+import { PROPS } from "./gardens-props";
+import {
+  rowFar,
+  rowLit,
+  rowSetDown,
+  rowStrays,
+  rowUnlit,
+  setDownLantern,
+} from "./gardens-row";
 import { teahouseRoom } from "./gardens-teahouse";
+import { doorwayUnlit, workshopWall } from "./gardens-walls";
 import { wideFar, wideLit, wideUnlit } from "./gardens-wide";
 import { hungOwn, hungWarm, yardFar, yardLit, yardUnlit } from "./gardens-yard";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
@@ -109,6 +119,10 @@ export const GARDENS_SET = {
     "gardens-row": whole(rowUnlit),
     "gardens-row-strays": cut(ROW_STRAYS, rowStrays),
     "gardens-row-lit": cut(ROW_LIGHTS, rowLit),
+    "gardens-row-lamp": cut(ROW_LAMP.light, rowSetDown),
+    "gardens-row-lamp-own": cut(ROW_LAMP.lantern, setDownLantern),
+    "gardens-doorway": { ...whole(doorwayUnlit), opaque: true },
+    "gardens-workshop": { ...whole(workshopWall), opaque: true },
     "gardens-teahouse": { ...whole(teahouseRoom), opaque: true },
     "gardens-yard-far": { ...whole(yardFar), opaque: true },
     "gardens-yard": whole(yardUnlit),
@@ -120,6 +134,7 @@ export const GARDENS_SET = {
     ...copies,
     ...BOAT,
     ...CLOSE,
+    ...PROPS,
   },
   soft: {
     "gardens-far-soft": { from: "gardens-far", blur: 14 },

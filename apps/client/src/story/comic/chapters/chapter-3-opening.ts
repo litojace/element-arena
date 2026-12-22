@@ -13,12 +13,12 @@ const GLIDE = { from: -16, ms: 3500 };
 const gliding: PictureTiming = {
   slide: { from: { x: GLIDE.from, y: 0 }, at: 0, ms: GLIDE.ms, aboard: true },
 };
-/** Where you stand on the jetty; in the boat you stand `BOW` before that. */
-const JETTY = { x: 43, bottom: 10, height: 21 };
-const BOW = -19;
+/** Where you stand on the jetty; in the boat you stand `BOW` off that. */
+const JETTY = { x: 43, bottom: 15, height: 21 };
+const BOW = { x: -19, up: -5 };
 
 /** The last lantern lit in the gardens, and the flame in its window. */
-const LANTERN = { x: 47, bottom: -4, height: 82 };
+const LANTERN = { x: 47, bottom: -23, height: 82 };
 const PHFF = { at: 1000, ms: 600 };
 
 const HEDGE = { x: 18, bottom: 7, height: 51 };
@@ -48,13 +48,13 @@ const close = (
       ],
       cues: [{ at: 200, cue: "lanternCreak", volume: 0.8 }],
       bubbles: [
-        { who: "duskveil", line: answer, left: 53, right: 4, top: 14, at: 400 },
+        { who: "duskveil", line: answer, left: 52, right: 3, top: 9, at: 400 },
         {
           who: "duskveil",
           line: "story.ch3.opening.tussle",
-          left: 53,
-          right: 4,
-          top: 46,
+          left: 52,
+          right: 3,
+          top: 50,
           at: 1800,
         },
       ],
@@ -118,10 +118,10 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "right",
               tag: true,
               spot: JETTY,
-              begins: { x: BOW + GLIDE.from },
+              begins: { x: BOW.x + GLIDE.from, up: BOW.up },
               legs: [
-                { at: 0, ms: GLIDE.ms, to: { x: BOW } },
-                { at: GLIDE.ms + 100, ms: 480, to: { x: 0 }, leap: 9 },
+                { at: 0, ms: GLIDE.ms, to: BOW },
+                { at: GLIDE.ms + 100, ms: 480, to: { x: 0, up: 0 }, leap: 9 },
               ],
             },
           ],
@@ -146,16 +146,16 @@ export const CHAPTER_3_OPENING: Comic = {
               who: "tidefin",
               line: "story.ch3.opening.wait",
               left: 2,
-              right: 72,
-              top: 30,
+              right: 63,
+              top: 27,
               at: 4000,
             },
             {
               who: "tidefin",
               line: "story.ch3.opening.waiting",
               left: 2,
-              right: 72.5,
-              top: 49,
+              right: 63,
+              top: 46,
               at: 5000,
             },
           ],
@@ -187,7 +187,7 @@ export const CHAPTER_3_OPENING: Comic = {
             },
             {
               picture: "gardens-flame",
-              spot: { x: 47, bottom: 38.5, height: 8.5 },
+              spot: { x: 47, bottom: 19.5, height: 8.5 },
               motion: { kind: "swing", at: PHFF.at },
               until: PHFF.at + 100,
               over: PHFF.ms - 100,
@@ -201,7 +201,7 @@ export const CHAPTER_3_OPENING: Comic = {
               mood: "happy",
               noShadow: true,
               beats: [{ at: PHFF.at - 280, pose: "skill0" }],
-              spot: { x: 47, bottom: 60, height: 25 },
+              spot: { x: 47, bottom: 41, height: 25 },
             },
             {
               who: "inkpurrCopy",
@@ -232,7 +232,7 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               text: "phff",
               x: 56,
-              bottom: 44,
+              bottom: 25,
               tilt: -7,
               size: "soft",
               at: PHFF.at,
@@ -250,18 +250,18 @@ export const CHAPTER_3_OPENING: Comic = {
               who: "inkpurrCopy",
               from: 0,
               line: "story.ch3.opening.lightsOut",
-              left: 6,
-              right: 62,
-              top: 8,
+              left: 10,
+              right: 57,
+              top: 4,
               at: 1800,
             },
             {
               who: "inkpurrCopy",
               from: 1,
               line: "story.ch3.opening.nobody",
-              left: 58,
-              right: 18,
-              top: 26,
+              left: 56,
+              right: 25,
+              top: 30,
               at: 2500,
             },
             {
@@ -270,7 +270,7 @@ export const CHAPTER_3_OPENING: Comic = {
               line: "story.ch3.opening.sees",
               left: 80,
               right: 2,
-              top: 14,
+              top: 10,
               at: 3200,
             },
           ],
@@ -318,11 +318,11 @@ export const CHAPTER_3_OPENING: Comic = {
                 up: 2,
                 width: 34,
               },
-              begins: { up: -44 },
+              begins: { up: -40 },
               legs: [{ at: 800, ms: 600, to: { up: 0 } }],
               beats: [{ at: 1400, pose: "skill0" }],
               moods: [{ at: 2300, mood: "happy" }],
-              spot: { x: 36, bottom: 54, height: 40 },
+              spot: { x: 36, bottom: 48, height: 40 },
             },
             {
               who: "inkpurrCopy",
@@ -338,7 +338,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "left",
               tag: true,
               beats: [{ at: 2000, pose: "blink" }],
-              spot: { x: 83, bottom: 11, height: 45 },
+              spot: { x: 83, bottom: 14, height: 45 },
             },
           ],
           sounds: [
@@ -359,9 +359,9 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               who: "duskveil",
               line: "quips.duskveil.boo",
-              left: 43,
-              right: 4,
-              top: 7,
+              left: 41,
+              right: 6,
+              top: 2,
               at: 2400,
             },
           ],
