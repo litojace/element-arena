@@ -30,9 +30,33 @@ export type BossMoment =
   /** Its next chapter. */
   | "chapter"
   | "beaten";
+/** What it leaves on the court or on a raider (raid-props.ts). */
+export type BossProp =
+  /** A lullaby's ring leaves. */
+  | "ring"
+  /** One of its bubbles pops. */
+  | "pop"
+  /** A dream starts, a right step in it, and it is lost. */
+  | "dream"
+  | "dream-step"
+  | "nightmare"
+  /** You are marked + or −, and the mark is settled: only you hear it. */
+  | "plus"
+  | "minus"
+  | "settled"
+  /** A twin falls, is about to get up (3, 2, 1), and is up. */
+  | "twin-falls"
+  | "twin-clock"
+  | "twin-up";
 
 export interface BossSounds {
   sheet: SoundSheet;
   attacks: Partial<Record<RaidAttack, BossAttackSounds>>;
   moments: Partial<Record<BossMoment, SoundPart>>;
+  props?: Partial<Record<BossProp, SoundPart>>;
+  /**
+   * So far only what a Spire captain borrows from it is recorded: its own
+   * raid keeps its old cues.
+   */
+  captainOnly?: true;
 }

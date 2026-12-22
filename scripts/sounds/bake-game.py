@@ -14,7 +14,7 @@ from sound_cut import Cutter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../apps/client/src/sounds/game")
-SHEETS = ["fight", "menus", "cragmuff"]
+SHEETS = ["fight", "menus", "cragmuff", "snoozaku", "twins", "tidelotl", "inkpurr", "prismell", "lumiwick"]
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)

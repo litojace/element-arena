@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
 import type { GameEvent } from "@arena/shared";
+import {
+  SPIRE_ELITE_MECHANICS,
+  SPIRE_FLOORS,
+  SPIRE_ZONES,
+  spireEliteFloor,
+} from "../../packages/shared/src/spire";
 import { eventSound } from "../../apps/client/src/battle-sounds";
 import { BOSS_SOUNDS } from "../../apps/client/src/game-audio/bosses";
 import { FIGHT_SOUNDS } from "../../apps/client/src/game-audio/fight-sounds";
@@ -22,11 +28,26 @@ it("every part names clips its sheet has", () => {
     parts: [
       ...Object.values(b.attacks).flatMap((a) => Object.values(a)),
       ...Object.values(b.moments),
+      ...Object.values(b.props ?? {}),
     ],
   }));
   for (const { sheet, parts } of [FIGHT_SOUNDS, MENU_SOUNDS, ...bosses])
     for (const part of Object.values(parts))
       for (const id of part.clips) expect(sheet.clips).toHaveProperty(id);
+});
+it("every Spire captain's borrowed attack has a sound, from its zone's boss", () => {
+  for (const zone of Object.values(SPIRE_ZONES)) {
+    const { elite } = SPIRE_FLOORS[spireEliteFloor(zone.id)!];
+    const { attack } = SPIRE_ELITE_MECHANICS[elite!.mechanic];
+    const sounds = BOSS_SOUNDS[zone.boss];
+    // Polarity warns each raider with their own mark's sign.
+    expect(
+      attack === "polarity"
+        ? sounds?.props?.plus && sounds.props.minus
+        : sounds?.attacks[attack]?.warning,
+      `${zone.boss} ${attack}`,
+    ).toBeDefined();
+  }
 });
 it("ranks a hit on you over your own, and yours over others'", () => {
   expect(GAME_LEVEL.taken).toBeGreaterThan(GAME_LEVEL.dealtHeavy);

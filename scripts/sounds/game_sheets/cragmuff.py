@@ -11,22 +11,9 @@ from skill_sheets.recordings import BANGS, BREAKING, CREATURES, SPELLS
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
 from .recordings import BOOM
+from .warning_shapes import double, falling, grow, quickening, snap_up, trembling
 
 IMPACT_STONE = "impact/qubodupImpact.x/qubodupImpact/qubodupImpactStone.flac"
-
-
-def grow(y, start=0.45):
-    """Louder and louder, from `start` of its level to all of it."""
-    return y * np.linspace(start, 1, len(y))
-
-
-def quickening(n, first, last):
-    """Beats over `n` seconds, `first` apart at the start and `last` at the end."""
-    beats, at = [], 0.0
-    while at < n - 0.05:
-        beats.append(at)
-        at += first + (last - first) * at / n
-    return beats
 
 
 class Stones:
@@ -48,7 +35,7 @@ class Stones:
         """ "Knock-knock": a circle under somebody."""
         body = tone(430 * rate, 260 * rate, 0.08, 0.002, 0.07, "soft")
         one = mix((speed(self.knock, rate), 0, 0.9), (speed(self.hoof, 1.5 * rate), 0, 0.6), (body, 0, 0.6))
-        return mix((one, 0, 1.0), (one, 0.15, 1.0))
+        return double(one)
 
     def grind(self, n, low, high, to):
         """Stone dragged over stone."""
@@ -83,11 +70,7 @@ def warnings(sheet, stones):
     ))
     # Jump: no beats at all, one breath in that snaps up where to leap.
     n = 1.25
-    t = np.arange(int(n * SR)) / SR
-    hz = 170 + 250 * (t / n) ** 2 + 620 * np.clip((t - n + 0.2) / 0.2, 0, 1) ** 2
-    phase = 2 * np.pi * np.cumsum(hz) / SR
-    rise = sum(a * np.sin((i + 1) * phase) for i, a in enumerate((1, 0.5, 0.3, 0.15)))
-    heave = grow(rise, 0.5) * np.clip(t / 0.03, 0, 1) * np.clip((n - t) / 0.015, 0, 1)
+    heave = snap_up(n, 170, 420, 620)
     sheet.once("slam-warn", mix(
         (heave, 0, 0.42), (grow(noise(300, 1100, n, 0.05, 1e6, to=2.2), 0.25), 0, 0.3),
         (speed(stones.grumble, 1.1), 0, 0.35),
@@ -96,16 +79,13 @@ def warnings(sheet, stones):
     n = 1.38
     sheet.once("debris-warn", mix(
         (stones.double_knock(1.15), 0, 0.9),
-        (grow(tone(1500, 520, n - 0.36, 0.05, 1e6, "sine", (9, 0.012)), 0.5), 0.36, 0.34),
+        (falling(n - 0.36, 1500, 520), 0.36, 0.34),
         *[(speed(stones.pebbles[i % 4], 1.7)[: int(0.12 * SR)], 0.45 + 0.21 * i, 0.22) for i in range(4)],
     ))
     # Circle, from below: knock-knock, and the ground shakes.
     for name, n, start in (("eruption-warn", 1.25, 0.34), ("eruption-next-warn", 0.75, 0.3)):
         m = n - start
-        t = np.arange(int(m * SR)) / SR
-        shake = 0.35 + 0.65 * (np.sin(2 * np.pi * 15 * t) > 0)
-        shake = np.convolve(shake, np.ones(300) / 300, "same")
-        rumble = grow((tone(210, 260, m, 0.03, 1e6, "reed") * 0.5 + noise(240, 800, m, 0.03, 1e6) * 0.7) * shake, 0.45)
+        rumble = grow(trembling(tone(210, 260, m, 0.03, 1e6, "reed") * 0.5 + noise(240, 800, m, 0.03, 1e6) * 0.7), 0.45)
         sheet.once(name, mix((stones.double_knock(0.8), 0, 0.9), (rumble, start, 0.55)))
     # Together: a warm toll each second, nearer each time.
     toll = mix(
