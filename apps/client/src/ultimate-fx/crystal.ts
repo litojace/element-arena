@@ -16,6 +16,8 @@ export interface CrystalTones {
   core: number;
 }
 const WHITE = 0xffffff;
+/** The three colours her crystal splits light into. */
+export const PRISM = [0xff9ed8, 0x8fe9ff, 0xffe08a] as const;
 /** One crystal's tones, tinged by `hue` as a prism's side is. */
 export const crystalTones = (color: number, hue: number): CrystalTones => {
   const body = mixColour(color, hue, 0.42);

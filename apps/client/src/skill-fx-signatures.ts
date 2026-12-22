@@ -878,8 +878,6 @@ const tongueLick: BeamFn = (scene, _a, x, y, tx, ty) => {
 };
 
 // ───────────── Aura ─────────────
-const PRISM = [0xff8fa3, 0xffd76a, 0x8fffc1, 0x8fd0ff, 0xc59bff];
-const CRYSTAL = [0xe8d8ff, 0xb89cff, WHITE];
 /** Little glints of light that flash and fade without falling. */
 const glints = (
   fx: Fx,
@@ -906,50 +904,6 @@ const glints = (
     angle: o.angle,
     spread: o.spread,
   });
-const facetGuard: CastFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // Facets lock into place: glints flash round it and crystal dust falls.
-  ring(8, (t) =>
-    glints(
-      fx,
-      x + Math.cos(t) * 20,
-      y + Math.sin(t) * 12,
-      1,
-      CRYSTAL,
-      [5, 15],
-      {
-        z: 18,
-      },
-    ),
-  );
-  chunks(fx, x, y, 4, CRYSTAL, [20, 60], [0.9, 1.6], { z: 28 });
-};
-const prismJab: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 130) * 0.7);
-  // Light split by the strike: a spray of colours off the paw.
-  glints(fx, tx, ty, 8, PRISM, [60, 160], { angle, spread: 0.7 });
-};
-const prismTrail = shed(0.04, (fx, x, y, back) =>
-  glints(fx, x, y, 1, PRISM, [10, 40], { angle: back, spread: 0.6 }),
-);
-const prismBreak: ImpactFn = (scene, _a, x, y) => {
-  const fx = fxFor(scene);
-  // The prism shatters: glass bits bounce, the light fans into colours.
-  chunks(fx, x, y, 7, CRYSTAL, [60, 170], [1, 2]);
-  glints(fx, x, y, 10, PRISM, [60, 180]);
-};
-const shatterPaw: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 145) * 0.7);
-  // Crystal claws break on the blow: shards spray and tinkle down.
-  chunks(fx, tx, ty, 9, CRYSTAL, [80, 220], [1.2, 2.4], {
-    angle,
-    spread: 0.9,
-    z: 12,
-  });
-  sparks(fx, tx, ty, 4, [WHITE, 0xe8d8ff], 0.6, { angle, spread: 0.8 });
-};
 /** Fluff that floats down slowly (feathers, down). */
 const down = (
   fx: Fx,
@@ -1250,10 +1204,6 @@ const SIGNATURES: Record<string, Sig> = {
   },
   "scale-swipe": { cast: scaleSwipe },
   "tongue-grapple": { beam: tongueLick },
-  "facet-guard": { cast: facetGuard },
-  "prism-jab": { cast: prismJab },
-  "prism-shot": { projectile: prismTrail, impact: prismBreak },
-  "shatter-paw": { cast: shatterPaw },
   "aura-quill": { projectile: quillTrail, impact: quillHit },
   "focus-shot": { beam: focusShot },
   glint: { projectile: glintTrail, impact: glintPop },

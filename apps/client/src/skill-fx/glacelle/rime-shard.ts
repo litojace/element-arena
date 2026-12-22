@@ -61,7 +61,7 @@ function breaks(scene: Phaser.Scene, x: number, y: number, shot: Shot) {
     seed = hash(x * 3 + y) * 40;
   shot(life * 1000, (k) =>
     chips(
-      fx.solid,
+      (y) => fx.stand(y),
       { x, y: y + 4 },
       15,
       fx.lavish ? 6 : 4,

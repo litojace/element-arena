@@ -92,10 +92,11 @@ export function spike(
 /**
  * Chips knocked off something hard, `t` seconds after: they fly from (x, y),
  * tumble, bounce once on the floor `under` px below and lie still as they
- * fade. `power` is how far they go, in px.
+ * fade. `power` is how far they go, in px. Each is drawn on the `layer` of the
+ * spot it lands on, so one that lands behind a fighter passes behind it.
  */
 export function chips(
-  g: G,
+  layer: (footY: number) => G,
   at: Pt,
   under: number,
   count: number,
@@ -123,12 +124,10 @@ export function chips(
             ? 4 * Math.sin((Math.PI * (t - lands)) / hop)
             : 0,
       spun = (4 + 9 * own) * Math.min(t, lands + hop) * (i % 2 ? 1 : -1);
+    const foot = at.y + under + Math.sin(way) * far * 0.5;
     shard(
-      g,
-      {
-        x: at.x + Math.cos(way) * far,
-        y: at.y + under + Math.sin(way) * far * 0.5 - z,
-      },
+      layer(at.y + under + Math.sin(way) * power * 0.5),
+      { x: at.x + Math.cos(way) * far, y: foot - z },
       way + spun,
       size * (0.7 + 0.6 * own),
       size * 0.36,

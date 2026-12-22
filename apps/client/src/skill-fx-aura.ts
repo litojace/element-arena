@@ -2,15 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
 import { lanceWindup, skylineLance } from "./ultimate-fx/skyline-lance";
-import {
-  TAU,
-  ease,
-  hash,
-  type FxKit,
-  type G,
-  type Shot,
-  type Follow,
-} from "./fx-kits";
+import { TAU, ease, hash, type FxKit, type G, type Shot } from "./fx-kits";
 import { CRYSTAL_CAGE } from "./ultimate-fx/crystal-cage";
 /**
  * Auralynx's kit: crystal aura. Faceted prisms, rainbow refraction, glass
@@ -115,227 +107,6 @@ function prismLine(
         y1 + (ny / l) * o,
       );
   });
-}
-
-// ───────────── Prism Jab: a focused crystal thrust ─────────────
-function prismJab(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  // Start where the caster is drawn (not the server position it was cast from).
-  const origin = at?.() ?? { x: x0, y: y0 },
-    { x, y } = origin;
-  const fx = fxFor(scene),
-    cy = y - 12,
-    tipX = x + Math.cos(angle) * a.range,
-    tipY = cy + Math.sin(angle) * a.range;
-  shards(fx, tipX, tipY + 12, 6, color, { angle, spread: 0.7, power: 0.7 });
-  shot(fx.reduced ? 140 : 240, (k) => {
-    // The strike stays on the caster while it moves.
-    const { x, y } = at?.() ?? origin,
-      cy = y - 12;
-    const reach = ease(Math.min(1, k * 3)),
-      fade = 1 - Math.max(0, (k - 0.3) / 0.7),
-      hx = x + Math.cos(angle) * a.range * reach,
-      hy = cy + Math.sin(angle) * a.range * reach,
-      nx = -Math.sin(angle) * 9,
-      ny = Math.cos(angle) * 9;
-    fx.solid
-      .fillStyle(INK, 0.35 * fade)
-      .fillTriangle(
-        x + nx * 1.3,
-        cy + ny * 1.3,
-        x - nx * 1.3,
-        cy - ny * 1.3,
-        hx,
-        hy,
-      );
-    fx.solid
-      .fillStyle(color, 0.95 * fade)
-      .fillTriangle(x + nx, cy + ny, x - nx, cy - ny, hx, hy);
-    fx.solid
-      .fillStyle(GLASS, 0.9 * fade)
-      .fillTriangle(
-        x + nx * 0.35,
-        cy + ny * 0.35,
-        x - nx * 0.35,
-        cy - ny * 0.35,
-        hx,
-        hy,
-      );
-    prismLine(fx, x, cy, hx, hy, 1.5, 0.6 * fade);
-    fx.glow(hx, hy, 30 * fade + 6, color, 0.7 * fade);
-    gem(fx, hx, hy, 7 * fade + 2, GLASS, k * 6);
-  });
-}
-
-// ───────────── Prism Shot ─────────────
-function prismShot(g: G, pr: Projectile, now: number) {
-  const fx = fxFor(g.scene),
-    r = pr.ability.radius,
-    c = pr.color,
-    a = Math.atan2(pr.vy, pr.vx),
-    hover = 14,
-    x = pr.x,
-    y = pr.y - hover;
-  fx.solid
-    .fillStyle(0x000000, 0.18)
-    .fillEllipse(pr.x, pr.y + 4, r * 1.8, r * 0.6);
-  prismLine(fx, x - Math.cos(a) * 90, y - Math.sin(a) * 90, x, y, 3, 0.45);
-  fx.glow(x, y, r * 2.4, c, 0.4);
-  gem(fx, x, y, r * 0.8, c, now / 90 + pr.id);
-  // Light refracting off the gem onto the floor.
-  fx.glow(pr.x + Math.cos(now / 200) * 10, pr.y + 4, r * 1.6, PINK, 0.25, true);
-  fx.glow(pr.x - Math.cos(now / 200) * 10, pr.y + 4, r * 1.6, CYAN, 0.25, true);
-  // A glint that twinkles up and down (it never flicks on and off).
-  const tw = Math.max(0, Math.sin(now / 70 + pr.id * 1.7)) ** 2;
-  if (tw > 0.02) {
-    const s = r * 1.6;
-    fx.g
-      .lineStyle(2, 0xffffff, 0.9 * tw)
-      .lineBetween(x - s, y - s * 0.4, x + s, y + s * 0.4)
-      .lineBetween(x - s * 0.3, y + s, x + s * 0.3, y - s);
-  }
-  fx.trail(`ps${pr.id}`, 0.04, () =>
-    fx.burst({
-      x,
-      y: pr.y,
-      z: hover,
-      count: 1,
-      kind: "mote",
-      color: [PINK, CYAN, GOLD],
-      speed: [10, 40],
-      up: [-10, 20],
-      life: [0.3, 0.6],
-      size: [1, 1.6],
-      drag: 2,
-    }),
-  );
-}
-function prismImpact(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene);
-  shards(fx, x, y, 12, color);
-  shot(320, (k) => {
-    fx.glow(x, y - 12, 44 * (1 - k * 0.4), color, 0.6 * (1 - k));
-    fx.shockwave(x, y, 46 * ease(k), k, CYAN, 5);
-  });
-}
-
-// ───────────── Shatter Paw: the air itself cracks ─────────────
-function shatterPalm(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  // Start where the caster is drawn (not the server position it was cast from).
-  const origin = at?.() ?? { x: x0, y: y0 },
-    { x, y } = origin;
-  const fx = fxFor(scene),
-    cy = y - 14,
-    hx = x + Math.cos(angle) * a.range * 0.85,
-    hy = cy + Math.sin(angle) * a.range * 0.85;
-  shards(fx, hx, hy + 14, 22, color, { angle, spread: 0.9, power: 1.3 });
-  fx.shake(160, 0.0045);
-  const seed = Math.floor(Math.random() * 1000);
-  shot(fx.reduced ? 220 : 560, (k) => {
-    const fade = 1 - k,
-      grow = ease(Math.min(1, k * 4));
-    fx.glow(hx, hy, 70 * grow, color, 0.7 * fade);
-    if (k < 0.12) fx.glow(hx, hy, 50, GLASS, 1 - k / 0.12);
-    // Cracked-glass star hanging in the air: radial cracks and broken rings.
-    fx.solid.lineStyle(2.5, INK, 0.4 * fade);
-    fx.g.lineStyle(2, GLASS, 0.95 * fade);
-    for (let i = 0; i < 9; i++) {
-      const aa = (i * TAU) / 9 + hash(seed + i) * 0.4,
-        len = (34 + hash(seed - i) * 30) * grow;
-      const mx = hx + Math.cos(aa + 0.12) * len * 0.5,
-        my = hy + Math.sin(aa + 0.12) * len * 0.5;
-      for (const layer of [fx.solid, fx.g]) {
-        layer.lineBetween(hx, hy, mx, my);
-        layer.lineBetween(
-          mx,
-          my,
-          hx + Math.cos(aa) * len,
-          hy + Math.sin(aa) * len,
-        );
-      }
-    }
-    for (const rr of [18, 38]) {
-      fx.g.lineStyle(2, CYAN, 0.8 * fade);
-      for (let i = 0; i < 9; i++) {
-        const a0 = (i * TAU) / 9 + hash(seed + i) * 0.4;
-        if (hash(seed + i * 3 + rr) > 0.35)
-          fx.g
-            .beginPath()
-            .arc(hx, hy, rr * grow, a0, a0 + 0.5)
-            .strokePath();
-      }
-    }
-    fx.shockwave(
-      x + Math.cos(angle) * a.range * 0.85,
-      y + Math.sin(angle) * a.range * 0.85,
-      a.range * 0.7 * grow,
-      k,
-      PINK,
-      7,
-    );
-  });
-}
-
-// ───────────── Facet Guard: crystal facets snap together ─────────────
-function mirrorGuard(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    cy = y - 16;
-  shot(Math.min(900, a.duration * 1000), (k) => {
-    const form = ease(Math.min(1, k * 4)),
-      fade = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1,
-      sweep = (k * 3) % 1;
-    for (let i = -2; i <= 2; i++) {
-      const aa = angle + i * 0.42,
-        d = 46 + (1 - form) * 40,
-        px = x + Math.cos(aa) * d,
-        py = cy + Math.sin(aa) * d * 0.85,
-        s = 15;
-      const hex = Array.from({ length: 6 }, (_, j) => ({
-        x: px + Math.cos(j * (TAU / 6)) * s,
-        y: py + Math.sin(j * (TAU / 6)) * s,
-      }));
-      fx.solid.fillStyle(color, 0.35 * fade).fillPoints(hex, true);
-      fx.solid.lineStyle(3, INK, 0.3 * fade).strokePoints(hex, true);
-      fx.g.lineStyle(2, GLASS, 0.95 * fade).strokePoints(hex, true);
-      // A sheen sliding across the mirrors.
-      if (Math.abs((i + 2) / 4 - sweep) < 0.2)
-        fx.glow(px, py, 22, 0xffffff, 0.6 * fade);
-    }
-    fx.glow(x, cy, 70, color, 0.25 * fade);
-  });
-  shards(fx, x, y, 6, color, { power: 0.5 });
 }
 
 // ───────────── Crystal Cage: a ring of crystal spires ─────────────
@@ -870,7 +641,6 @@ function rewindLand(
 
 export const auraKit: FxKit = {
   projectile: {
-    "prism-shot": prismShot,
     "aura-quill": auraQuill,
     "pinning-quill": auraQuill,
   },
@@ -881,14 +651,10 @@ export const auraKit: FxKit = {
     "skyline-lance": lanceWindup,
   },
   cast: {
-    "prism-jab": prismJab,
-    "shatter-paw": shatterPalm,
-    "facet-guard": mirrorGuard,
     "crystal-cage": CRYSTAL_CAGE.cast,
     "halcyon-rewind": rewindCast,
   },
   impact: {
-    "prism-shot": prismImpact,
     "aura-quill": quillImpact,
     "pinning-quill": quillImpact,
     "halcyon-rewind": rewindLand,

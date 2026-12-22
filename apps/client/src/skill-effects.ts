@@ -237,18 +237,6 @@ export function drawProjectile(
         );
       return;
     }
-    case "prism-shot": {
-      trail(g, pr, c, 0.06, r * 1.5, 0.2);
-      g.fillStyle(c, 0.25).fillCircle(pr.x, pr.y, r * 1.5);
-      const pts = polygon(g, pr.x, pr.y, r, 4, t * 6);
-      g.fillStyle(c, 0.9).fillPoints(pts, true);
-      g.lineStyle(2, WHITE, 0.9).strokePoints(pts, true);
-      g.fillStyle(WHITE, 0.85).fillPoints(
-        polygon(g, pr.x, pr.y, r * 0.4, 4, t * 6),
-        true,
-      );
-      return;
-    }
     case "mind-dart": {
       trail(g, pr, c, 0.05, r * 1.2, 0.2);
       const tip = {

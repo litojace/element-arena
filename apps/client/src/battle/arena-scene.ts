@@ -3068,6 +3068,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           victory: victory && state.phase === "intermission",
         });
       }
+      // What a move draws for as long as it lasts on its caster (skill-fx/).
+      const lasts = (
+        move: Ability | undefined,
+        other?: { x: number; y: number },
+      ) =>
+        kit.drawLasting(this, move, {
+          id: p.id,
+          x,
+          y: y - jump,
+          other,
+          color: skillColorOf(serverPlayer) ?? CHARACTERS[p.character].color,
+          at: kit.fxFor(this).follow(p.id),
+        });
       // Each status mark eases in and out (statusFades), never pops.
       const statusLit = (kind: string, on: boolean) =>
         this.statusFades.step(`${p.id}:${kind}`, on, _time);
@@ -3083,9 +3096,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           46,
         );
       }
+      // Facet Guard draws its own panes; the plain ring is for any other.
+      const countering = serverPlayer.statuses.some(
+        (s) => s.kind === "counter",
+      );
       const counterLit = statusLit(
         "counter",
-        serverPlayer.statuses.some((s) => s.kind === "counter"),
+        countering && !lasts(skillOfKind(serverPlayer, "counter")),
       );
       if (counterLit > 0)
         g.lineStyle(
@@ -3310,19 +3327,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           live,
         );
       }
-      // What a move draws for as long as it lasts on its caster (skill-fx/).
-      const lasts = (
-        move: Ability | undefined,
-        other?: { x: number; y: number },
-      ) =>
-        kit.drawLasting(this, move, {
-          id: p.id,
-          x,
-          y: y - jump,
-          other,
-          color: skillColorOf(serverPlayer) ?? CHARACTERS[p.character].color,
-          at: kit.fxFor(this).follow(p.id),
-        });
       if (serverPlayer.clone)
         lasts(skillOfKind(serverPlayer, "clone"), serverPlayer.clone);
       // Live Wire: the wire; Sunlink: the ribbon to the ally it heals

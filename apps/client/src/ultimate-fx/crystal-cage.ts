@@ -13,6 +13,7 @@ import {
   type G,
 } from "../fx-kits";
 import {
+  PRISM,
   crystalCluster,
   crystalShard,
   crystalTones,
@@ -36,7 +37,6 @@ import { SQ, footShade, onRing } from "./solids";
 const INK = 0x2c2358,
   WHITE = 0xffffff,
   GLASS = 0xe6f4ff;
-const PRISM = [0xff9ed8, 0x8fe9ff, 0xffe08a];
 const POINTS = 16;
 /** The back, where it starts, and the front, where it shuts. */
 const BACK = -Math.PI / 2;
