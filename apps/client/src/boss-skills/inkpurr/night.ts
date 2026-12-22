@@ -7,7 +7,7 @@ import {
 } from "../../../../../packages/shared/src/raid";
 import { closeIn } from "../kit/edges";
 import type { Landing } from "../kit/landings";
-import { clamp, easeOut, hash, smooth } from "../kit/motion";
+import { clamp, hash, smooth } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { drawMoon } from "./ink";
 import { INK } from "./palette";
@@ -91,7 +91,7 @@ export function drawNight(stage: Stage, { age, warning }: Landing) {
     lit = [...pools, ...lamps],
     dark = smooth(age / 0.07) * (1 - smooth((age - 0.4) / 0.65)),
     { ground, floorSolid } = stage.fx;
-  edge(stage, 170 + 120 * easeOut(age / 0.2), 1 - smooth(age / 0.07), lit);
+  // The dark takes over from its edge at once: both would cover the yard twice.
   if (dark < 0.02) return;
   // It lies on the paving, wall to wall, under the lanterns' own light: that
   // shines on in it, to the edge the yard draws for it.

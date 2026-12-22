@@ -340,4 +340,10 @@ describe("the night closing in", () => {
     expect(warned(true)).not.toContain("night");
     expect(warned(true)).toContain("moon");
   });
+  it("gives way to the dark at the hit: the yard isn't covered twice", () => {
+    const placed = pictured(false, { boss, raid: { trait: "" } }, (stage) =>
+      drawNight(stage, landing("nightfall", 0.03, {}, { pools: [] } as never)),
+    );
+    expect(named(placed, "night")).toHaveLength(0);
+  });
 });

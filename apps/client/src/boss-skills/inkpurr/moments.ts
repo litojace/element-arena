@@ -85,7 +85,7 @@ function chapter(stage: Stage, m: Moment, splits: boolean) {
     stage,
     m.x,
     y,
-    mix(0.5, stage.low ? 1.1 : 1.28, easeOut(m.age / held)),
+    mix(0.5, stage.low ? 1 : 1.28, easeOut(m.age / held)),
     smooth(m.age / 0.12) * (1 - smooth((out - 0.5) / 0.6)),
   );
   if (out < 0) {
