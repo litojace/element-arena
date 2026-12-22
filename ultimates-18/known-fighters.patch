@@ -1,0 +1,182 @@
+From 7abc5149db9e4537d0c10be2dfff6b36aa8438d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:02:59 +0000
+Subject: [PATCH] Effects only know the fighters this screen shows [skip ci]
+
+From da40e7243 on claude/skills-upgrade-c, without the code there it was built on.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpegxkRV5Ykzc9GrCW
+---
+ apps/client/src/battle/arena-scene.ts        |  7 ++++++-
+ apps/client/src/fx-engine.ts                 | 17 +++++++++++++----
+ apps/client/src/ultimate-fx/fighter-spots.ts |  2 +-
+ apps/client/src/ultimate-fx/kraken-grasp.ts  |  2 +-
+ apps/client/src/ultimate-fx/whiteout.ts      |  6 +++---
+ tests/unit/fighter-spots.test.ts             | 19 +++++++++++++++++++
+ 6 files changed, 43 insertions(+), 10 deletions(-)
+
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index 3e3afa78c..7d44eda0f 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -1093,6 +1093,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+     );
+   }
+   positions = new Map<string, { x: number; y: number }>();
++  /** Who this screen does not draw, by id (effects read it). */
++  private unseen = new Set<string>();
+   labels = new Map<string, HTMLElement>();
+   constructor() {
+     super("arena");
+@@ -1497,7 +1499,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+   create() {
+     battleLoadMarks.create ||= performance.now();
+     setScene(this);
+-    kit.fxFor(this).setFighters(this.positions);
++    kit.fxFor(this).setFighters(this.positions, this.unseen);
+     // A new renderer, often rebuilt mid-fight after a reconnect, and a
+     // WebGL context given back: check the fighters' art (rig-health.ts).
+     this.checkArtSoon("renderer");
+@@ -2217,6 +2219,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+         label.remove();
+         this.labels.delete(id);
+         this.positions.delete(id);
++        this.unseen.delete(id);
+       }
+     pollPad();
+     this.keepTargetLock();
+@@ -2699,8 +2702,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+         const plate = this.labels.get(p.id);
+         if (plate) setHudHidden(plate, true);
+         this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0, above: 0 });
++        this.unseen.add(p.id);
+         continue;
+       }
++      this.unseen.delete(p.id);
+       const serverTime = state.time;
+       // Nobody moves outside play: a round that ended mid-run, mid-dash or
+       // mid-jump leaves those in the snapshot (the server stops, it doesn't
+diff --git a/apps/client/src/fx-engine.ts b/apps/client/src/fx-engine.ts
+index b4832dafb..0f1321d5a 100644
+--- a/apps/client/src/fx-engine.ts
++++ b/apps/client/src/fx-engine.ts
+@@ -375,12 +375,21 @@ export class Fx {
+ 
+   /** Where each fighter is drawn, by id: the scene's own map, read live. */
+   private drawnAt: ReadonlyMap<string, { x: number; y: number }> = new Map();
+-  setFighters(drawnAt: ReadonlyMap<string, { x: number; y: number }>) {
++  /** Who this screen does not draw, by id: read live. */
++  private hidden: ReadonlySet<string> = new Set();
++  setFighters(
++    drawnAt: ReadonlyMap<string, { x: number; y: number }>,
++    hidden: ReadonlySet<string> = new Set(),
++  ) {
+     this.drawnAt = drawnAt;
++    this.hidden = hidden;
+   }
+-  /** So that what an effect stands up can keep clear of them (see stand). */
+-  get fighters() {
+-    return this.drawnAt.values();
++  /**
++   * The fighters this screen shows, so that what an effect stands up can keep
++   * clear of them (see stand).
++   */
++  *fighters() {
++    for (const [id, at] of this.drawnAt) if (!this.hidden.has(id)) yield at;
+   }
+ 
+   /**
+diff --git a/apps/client/src/ultimate-fx/fighter-spots.ts b/apps/client/src/ultimate-fx/fighter-spots.ts
+index cbe4513f5..c5ce2a9cf 100644
+--- a/apps/client/src/ultimate-fx/fighter-spots.ts
++++ b/apps/client/src/ultimate-fx/fighter-spots.ts
+@@ -5,7 +5,7 @@ import type { Pt } from "./solids";
+ const BODY = 34;
+ 
+ /**
+- * How clear (x, y) is of every fighter (`fx.fighters`): 0 on one, 1 from two
++ * How clear (x, y) is of every fighter (`fx.fighters()`): 0 on one, 1 from two
+  * bodies off. Snow, smoke and the like thin out by it instead of running over
+  * a face.
+  */
+diff --git a/apps/client/src/ultimate-fx/kraken-grasp.ts b/apps/client/src/ultimate-fx/kraken-grasp.ts
+index 3bb611620..06404d855 100644
+--- a/apps/client/src/ultimate-fx/kraken-grasp.ts
++++ b/apps/client/src/ultimate-fx/kraken-grasp.ts
+@@ -251,7 +251,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
+     for (const arm of arms) {
+       const r = { ...arm, x: arm.x + x - begun.x, y: arm.y + y - begun.y };
+       // Not once they open: whoever is thrown flies past them.
+-      if (t < OPEN) arm.down = keepsDown(r, origin, fx.fighters);
++      if (t < OPEN) arm.down = keepsDown(r, origin, fx.fighters());
+       const pose = fx.reduced
+         ? { ...gripping(r, SHUT, a.range, 0, arm.down), sunk: 0 }
+         : gripping(r, t, a.range, time, arm.down);
+diff --git a/apps/client/src/ultimate-fx/whiteout.ts b/apps/client/src/ultimate-fx/whiteout.ts
+index 8d30b0eab..cb1c5864f 100644
+--- a/apps/client/src/ultimate-fx/whiteout.ts
++++ b/apps/client/src/ultimate-fx/whiteout.ts
+@@ -162,7 +162,7 @@ function ribbon(
+         (thick / 2) *
+         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
+         clamp01((0.95 - off) / 0.12) *
+-        (0.12 + 0.88 * clearOfFighters(fx.fighters, x, y));
++        (0.12 + 0.88 * clearOfFighters(fx.fighters(), x, y));
+     seen = Math.max(seen, half);
+     upper.push({
+       x: x + Math.sin(heading) * half,
+@@ -240,7 +240,7 @@ function driven(
+       shown =
+         Math.sin(k * Math.PI) ** 0.7 *
+         force *
+-        (0.2 + 0.8 * clearOfFighters(fx.fighters, x, y));
++        (0.2 + 0.8 * clearOfFighters(fx.fighters(), x, y));
+     // A dark edge under each, or white would be lost on the snow.
+     if (i % 4) {
+       const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
+@@ -280,7 +280,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
+       strength *
+         Math.sin(k * Math.PI) *
+         0.5 *
+-        clearOfFighters(fx.fighters, x, y),
++        clearOfFighters(fx.fighters(), x, y),
+       0.7,
+     );
+   }
+diff --git a/tests/unit/fighter-spots.test.ts b/tests/unit/fighter-spots.test.ts
+index 9007a7566..f3d68619b 100644
+--- a/tests/unit/fighter-spots.test.ts
++++ b/tests/unit/fighter-spots.test.ts
+@@ -1,5 +1,7 @@
+ import { expect, it } from "vitest";
++import { fxFor } from "../../apps/client/src/fx-engine";
+ import { clearOfFighters } from "../../apps/client/src/ultimate-fx/fighter-spots";
++import { fakeScene } from "./ultimate-scene";
+ 
+ it("snow thins out to nothing over any fighter, and only near one", () => {
+   const drawn = [
+@@ -14,3 +16,20 @@ it("snow thins out to nothing over any fighter, and only near one", () => {
+   expect(clearOfFighters(drawn, 250, 100)).toBe(1);
+   expect(clearOfFighters([], 0, 0)).toBe(1);
+ });
++
++it("effects only know the fighters this screen shows", () => {
++  const near = { x: 10, y: 20 },
++    hider = { x: 90, y: 20 },
++    hidden = new Set(["hider"]),
++    fx = fxFor(fakeScene().scene);
++  fx.setFighters(
++    new Map([
++      ["near", near],
++      ["hider", hider],
++    ]),
++    hidden,
++  );
++  expect([...fx.fighters()]).toEqual([near]);
++  hidden.delete("hider");
++  expect([...fx.fighters()]).toEqual([near, hider]);
++});
+-- 
+2.43.0
+

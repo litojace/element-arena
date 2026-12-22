@@ -5,6 +5,9 @@ cosmetics file changed. Once the 1.1 train is on main, start the branch from
 main and run `git apply -3 --index trial.patch`, then the two sound patches.
 Taken from claude/ultimates-upgrade 58af34d15.
 
+Then `git am known-fighters.patch`, a commit of its own: `fx.fighters()` is a
+function now.
+
 By hand:
 
 - `tests/unit/radiant-flare.test.ts`: the new flare's checks and main's check
