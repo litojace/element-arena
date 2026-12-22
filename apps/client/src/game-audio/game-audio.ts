@@ -48,6 +48,8 @@ export class GameAudio {
   readonly sheets: SheetLibrary<GameSheet>;
   private picker = new ClipPicker();
 
+  /** The raid's boss, whose sheet is kept. */
+  private boss?: RaidBossId;
   constructor(
     private playClip: (call: ClipCall) => ClipVoice | undefined,
     fetcher?: SheetFetcher,
@@ -57,7 +59,12 @@ export class GameAudio {
 
   /** Have the sheets of every fight and, in a raid, its boss's. */
   want(context: BaseAudioContext, boss?: RaidBossId) {
+    this.boss = boss;
     return this.sheets.want(context, this.names(boss));
+  }
+  /** What was wanted last, the raid's boss still among it. */
+  again(context: BaseAudioContext) {
+    return this.want(context, this.boss);
   }
   get loading() {
     return this.sheets.busy;

@@ -24,6 +24,8 @@ export interface ComicAudio extends ComicMusicAudio {
   unlock(): void;
   /** A cue: `sound`'s recording when it is decoded, else its recipe. */
   sfx(call: SoundCall | null, sound?: SoundId): void;
+  /** Fetch and decode recordings ahead; resolves once none is still coming. */
+  prepareSounds(ids: readonly SoundId[]): Promise<void>;
   /** Fade the song out while the comic is open, back in when it closes. */
   holdMusic(held: boolean): void;
 }

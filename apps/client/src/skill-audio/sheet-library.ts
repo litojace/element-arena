@@ -1,4 +1,5 @@
 import { decode, readSong } from "../music-files";
+import { DECODES } from "../music/decode-line";
 import type { SoundSheet } from "./kit";
 
 /** Downloads a sheet's bytes; null turns the recordings off (a test). */
@@ -74,14 +75,14 @@ export class SheetLibrary<Name extends string> {
       !this.failed.has(name)
     );
   }
-  /** One after another: iOS's WebKit has crashed decoding several at once. */
+  /** One after another, each in the line every recording decodes in. */
   private async load(context: BaseAudioContext) {
     for (;;) {
       const name = this.wanted.find((c) => this.missing(c));
       if (!name) return;
       try {
         const bytes = await this.fetcher!(this.soundsOf(name)!.sheet.url);
-        const buffer = await decode(decoder(context), bytes);
+        const buffer = await DECODES.run(() => decode(decoder(context), bytes));
         if (this.wanted.includes(name)) this.sheets.set(name, buffer);
       } catch (error) {
         this.failed.add(name);
