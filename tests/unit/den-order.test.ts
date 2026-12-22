@@ -6,11 +6,14 @@ import {
   AIR_Y,
   depthOf,
 } from "../../apps/client/src/story/den-keepers/moves/depth";
+import { SEEN_TURNING } from "../../apps/client/src/story/den-keepers/minds/ways";
+import type { Point } from "../../apps/client/src/story/den-keepers/moves/paths";
 import { rideOf } from "../../apps/client/src/story/den-keepers/moves/ride";
 import { bodyBox } from "../../apps/client/src/story/den-keepers/rooms/fits";
 import type { Box } from "../../apps/client/src/story/den-keepers/rooms/types";
+import { behindFighters } from "../../apps/client/src/story/den-keepers/sight";
 import type { BodyId } from "../../apps/client/src/story/den-keepers/who";
-import { live, STAGES, tripOf, worldOn } from "./helpers/den-lives";
+import { live, SIGHTS, STAGES, tripOf, worldOn } from "./helpers/den-lives";
 
 /** How far one picture reaches into another, across. */
 const across = (a: Box, b: Box) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
@@ -39,6 +42,7 @@ function covered([l, t, r, b]: Box, by: readonly Box[]) {
 /** Hidden so far, only a hair of it shows. */
 const WHOLE = 0.88;
 
+let strolls = 0;
 describe.each(STAGES)("on the stage %s", (stage) => {
   it("draws whoever stands lower in front, and never two at one depth", () => {
     const world = worldOn(stage, 11);
@@ -83,6 +87,23 @@ describe.each(STAGES)("on the stage %s", (stage) => {
             ? [at.box]
             : [];
         });
+        // Out and back: it is seen as it turns round, not behind a fighter,
+        // where it would seem to come out of the wrong side.
+        const home = trip.legs[0].from,
+          end = trip.legs.at(-1)!.to,
+          stroll = home[0] === end[0] && home[1] === end[1];
+        if (h.kind === "go" && stroll && !flies) {
+          const far = (p: Point) => Math.abs(p[0] - home[0]),
+            turn = trip.legs
+              .map((l) => l.to)
+              .reduce((a, b) => (far(b) > far(a) ? b : a)),
+            box = bodyBox(trip.id, place.at.surface, turn[0], turn[1]);
+          strolls++;
+          expect(
+            behindFighters(SIGHTS[stage], box),
+            `${trip.id} turns at ${turn[0]}`,
+          ).toBeLessThanOrEqual(SEEN_TURNING);
+        }
         let gone: number | undefined;
         for (const s of flies ? [] : steps) {
           if (covered(s.box, resting) <= WHOLE) gone = undefined;
@@ -114,6 +135,10 @@ describe.each(STAGES)("on the stage %s", (stage) => {
     });
     expect(crossings).toBeGreaterThan(0);
   });
+});
+
+it("some took a turn round the room", () => {
+  expect(strolls).toBeGreaterThan(0);
 });
 
 it("a flier is between those who walk and those who rest", () => {

@@ -95,7 +95,8 @@ judges places with it:
   you they are clear of your fighter, its ears and tail too; a party leaves
   less floor than four need, so one or two peep out from behind a friend.
 - They pass behind a fighter and never stop there. A turn round the room
-  turns back where the stage shows it, not off the screen or behind the menu.
+  turns back in the open, nearby or in the next gap: not behind a fighter,
+  off the screen or behind the menu.
 - Nobody rests under a control. Walking past behind one is fine: the
   control takes the tap.
 - Fliers stay on the screen and 12 px from every control, on their way as
@@ -309,4 +310,14 @@ layers anew whenever one starts or ends. So:
   a moment (`BUSY_AT_ONCE` in `minds/world.ts`);
 - two at most travel at once.
 
-COSTNUMBERS
+22 Dec, a cloud container with software graphics, 667×375 at 2x, the page's
+main thread slowed 4 times, the Clubhouse alone; two real Lobbies in one
+browser, with Keepers and without, 30 turns each, means ± one standard
+error (a 95% range is about twice as wide):
+
+| Living                        | Frames a second | Main thread a frame |
+| ----------------------------- | --------------- | ------------------- |
+| Eight, each doing things      | −4.7 ± 1.6      | +3.8 ± 1.1 ms       |
+| Seven, mostly at rest, before | −4.2 ± 1.5      | +1.3 ± 0.9 ms       |
+
+Reduce motion and Low graphics keep them still. Not measured on a real phone.

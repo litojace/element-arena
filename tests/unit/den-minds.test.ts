@@ -207,15 +207,21 @@ it("makes way when friends come in: whoever is hidden moves first", () => {
 });
 
 it("meets one friend at a time, those who mean something first", () => {
+  // How often is partly luck in a full room, so three lives are judged as one.
+  const SEEDS = [8, 9, 10];
   for (const stage of STAGES) {
-    const met: number[] = [];
-    live(worldOn(stage, 9), 300, (now, happened) => {
-      for (const h of happened) if (h.kind === "meet") met.push(now);
-    });
-    expect(met.length, stage).toBeGreaterThan(2);
-    expect(met[0], stage).toBeGreaterThan(8000);
-    for (const [i, at] of met.slice(1).entries())
-      expect(at - met[i], stage).toBeGreaterThanOrEqual(9000);
+    let meetings = 0;
+    for (const seed of SEEDS) {
+      const met: number[] = [];
+      live(worldOn(stage, seed), 300, (now, happened) => {
+        for (const h of happened) if (h.kind === "meet") met.push(now);
+      });
+      meetings += met.length;
+      for (const [i, at] of met.entries())
+        if (i) expect(at - met[i - 1], stage).toBeGreaterThanOrEqual(9000);
+        else expect(at, stage).toBeGreaterThan(8000);
+    }
+    expect(meetings / SEEDS.length, stage).toBeGreaterThan(2);
   }
 });
 

@@ -10,18 +10,26 @@ import { rideOf } from "../moves/ride";
 import { bodyBox, overlap } from "../rooms/fits";
 import type { Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
-import { grown, mayRest, outOfSight, type Sight } from "../sight";
+import {
+  behindFighters,
+  grown,
+  mayRest,
+  outOfSight,
+  type Sight,
+} from "../sight";
 import type { BodyId } from "../who";
 import { canGet, freeFor, inTheAir, type Choices } from "./choices";
 import { flightTo } from "./flights";
 import type { Life } from "./life";
 
-/** How far a stroll goes, with nowhere better to be. */
+/** How far a stroll goes, with nowhere better to be, if it can turn there. */
 const STROLL = 320;
 /** Nearer than this it would only shuffle: it is back on its track by then. */
 const TURNS_AT = 110;
 /** A stroll turns round with at least so much of it in sight. */
 const HALF = 0.5;
+/** At most this much behind a fighter as it turns: a packed party's gaps. */
+export const SEEN_TURNING = 0.6;
 /** Between two on their way. */
 const ROOM = 4;
 
@@ -72,7 +80,8 @@ const backAgain = (out: readonly Leg[]) =>
 /**
  * Out and back, when every place in sight is taken (docs/den-keepers.md,
  * "Between the fighters"): a walker turns round on the lane's track, behind
- * whoever rests there; the others where nobody is.
+ * whoever rests there; the others where nobody is. Never behind a fighter: it
+ * would go in on one side and come out of the same one.
  */
 export function strollOf(
   asked: Choices,
@@ -82,17 +91,27 @@ export function strollOf(
   const { sight, random } = asked,
     walks = life.at.surface.kind === "floor" && ALONG[life.id] !== "fly",
     places = walks ? onTheTrack(life) : freeFor(asked, life, life.at, 15),
-    turns = inSight(
-      sight,
-      places.filter((s) => {
-        const far = Math.abs(s.x - life.at.x);
-        return far < STROLL && (!walks || far > TURNS_AT);
-      }),
+    away = (s: Slot) => Math.abs(s.x - life.at.x),
+    open = places.filter(
+      (s) =>
+        (!walks || away(s) > TURNS_AT) &&
+        behindFighters(sight, s.box) <= SEEN_TURNING,
     ),
+    turns = within(STROLL, inSight(sight, open), away),
     turn = turns[Math.floor(random() * turns.length)];
   if (!turn || !canGet(asked, life, turn, life.at)) return undefined;
   const out = wayTo(asked, room, life, turn);
   return [...out, ...backAgain(out)];
+}
+/** Those no further than `reach`, or else the nearest beyond it. */
+function within(
+  reach: number,
+  places: readonly Slot[],
+  away: (s: Slot) => number,
+) {
+  const near = places.filter((s) => away(s) < reach);
+  if (near.length || !places.length) return near;
+  return [places.reduce((a, b) => (away(b) < away(a) ? b : a))];
 }
 /** Where one may stop; where there is none, where most of it shows. */
 function inSight(sight: Sight, places: readonly Slot[]) {
