@@ -2,8 +2,16 @@
 // and direction A, which is not registered in the game.
 import type { CharacterId } from "@arena/shared";
 import { REDESIGNS } from "../../apps/client/src/champion-redesign/index";
+import { astrabunPolished } from "../../apps/client/src/champion-redesign/plush/astrabun";
+import {
+  cindrakePolished,
+  cindrakeUnlitTail,
+} from "../../apps/client/src/champion-redesign/plush/cindrake";
 import { coilemurPolished } from "../../apps/client/src/champion-redesign/plush/coilemur";
 import { pyrandaPolished } from "../../apps/client/src/champion-redesign/plush/pyranda";
+import { terradonPolished } from "../../apps/client/src/champion-redesign/plush/terradon";
+import { tidefinPolished } from "../../apps/client/src/champion-redesign/plush/tidefin";
+import { voltkitPolished } from "../../apps/client/src/champion-redesign/plush/voltkit";
 import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
 
 /** Direction A, the chosen one, by champion: what each version is called. */
@@ -12,6 +20,14 @@ export const POLISHED: Partial<
 > = {
   pyranda: { A: pyrandaPolished },
   coilemur: { A: coilemurPolished },
+  voltkit: { A: voltkitPolished },
+  cindrake: {
+    A: cindrakePolished,
+    "A, no flame on the tail": cindrakeUnlitTail,
+  },
+  tidefin: { A: tidefinPolished },
+  terradon: { A: terradonPolished },
+  astrabun: { A: astrabunPolished },
 };
 
 /** A champion's drawings by name; null is today's. */

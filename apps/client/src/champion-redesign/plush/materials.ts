@@ -54,3 +54,22 @@ export const rail = (spine: Spine, side: number, [from, to] = [0.04, 0.96]) =>
 export const rounded = (spine: Spine, half: number, shade: string, lit = 1) =>
   line(rail(spine, lit * 0.78), shade, half * 0.62, 0.34) +
   line(rail(spine, lit * -0.42), "#ffffff", half * 0.34, 0.6);
+
+/** Fire from its root to its tips: white hot, gold, then ember. */
+export const fire = (
+  k: Kit,
+  name: string,
+  [root, tip]: readonly [number, number],
+  glow: string,
+  ember: string,
+) =>
+  k.linear(
+    name,
+    [0, root, 0, tip],
+    [
+      [0, mixHex(glow, "#ffffff", 0.55)],
+      [0.3, glow],
+      [0.66, mixHex(glow, ember, 0.6)],
+      [1, ember],
+    ],
+  );

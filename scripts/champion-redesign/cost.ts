@@ -1,7 +1,7 @@
 // What a redesign costs a battle against today's drawing: the area its rig
 // textures cover (art units², all parts, four views) and the size of the
 // SVG behind them.
-//   npx tsx scripts/champion-redesign/cost.ts
+//   npx tsx scripts/champion-redesign/cost.ts [champion...]
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { partsFor } from "../../apps/client/src/animation/assets";
@@ -57,7 +57,9 @@ await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
       },
       [svgs, W, H] as const,
     );
-  for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
+  for (const id of (process.argv.length > 2
+    ? process.argv.slice(2)
+    : Object.keys(CHARACTERS)) as CharacterId[]) {
     for (const [label, d] of candidates(id)) {
       const svgs = drawings(id, d);
       const kb = svgs.reduce((n, s) => n + s.length, 0) / 1024;

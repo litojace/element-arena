@@ -1,0 +1,132 @@
+import { mixHex } from "../../champion-markings";
+import type { Palette } from "../../creature-palette";
+import { dot, flat, group, line } from "../kit";
+import { sided } from "../limbs";
+import type { Layers, RedesignView } from "../registry";
+import {
+  backTicks,
+  ball,
+  sheen,
+  stub,
+  TODAY_FIGURE,
+  underHead,
+  type Fur,
+  type Kit,
+} from "./soft";
+
+/** The body every champion of direction A starts from: today's, softened. */
+export const HEADS = {
+  front:
+    "M100 54Q125 54 136 70Q143 80 143 92Q143 108 129 117Q117 124 100 124Q83 124 71 117Q57 108 57 92Q57 80 64 70Q75 54 100 54Z",
+  /** In profile with a short blunt muzzle, and with a flat round face. */
+  muzzle:
+    "M100 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q78 123 66 118Q54 115 52 107Q51 101 57 97Q56 82 65 70Q77 54 100 54Z",
+  round:
+    "M99 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q77 123 66 115Q56 107 56 93Q56 80 65 70Q77 54 99 54Z",
+} as const;
+
+/** A coat from a palette: creamy where the light lands, never gray in shade. */
+export const furOf = (p: Palette, lift = 0.36): Fur => ({
+  lit: mixHex(p.light, p.mid, 0.15),
+  coat: mixHex(p.mid, p.light, lift),
+  mid: p.mid,
+  deep: mixHex(p.mid, p.dark, 0.26),
+  ink: p.dark,
+});
+
+/** A head: its coat, a shaded chin, what is drawn on it, a sheen on top. */
+export const headOf = (
+  k: Kit,
+  fur: Fur,
+  shape: keyof typeof HEADS,
+  marks: string,
+) =>
+  k.form(
+    HEADS[shape],
+    ball(k, "head", fur, [shape === "front" ? 100 : 96, 90, 46]),
+    flat("M44 108Q100 142 156 108V134H44Z", fur.deep, 0.28) +
+      marks +
+      sheen(k, "sheen", [81, 65, 18, 9]),
+  );
+/** Fur strokes down the back of a head. */
+export const napeTicks = (color: string) =>
+  line(
+    "M88 70q1 5 0 8M100 67v9M112 70q-1 5 0 8M94 86q.6 4 0 7M106 86q-.6 4 0 7",
+    color,
+    2,
+    0.36,
+  );
+
+/** An arm that holds something out at the side, from the front and in profile. */
+const GRIP = {
+  front: "M117 121Q134 122 142 136Q149 148 141 154Q131 156 125 147L115 134",
+  side: "M97 122Q88 128 91 138Q96 151 110 153Q121 153 120 143Q112 138 110 128Q105 119 97 122",
+};
+/**
+ * A thing in the hand: its art and how the hand turns it. The art holds no
+ * group of its own, since the game takes a held piece off up to the first
+ * closing tag when a skin hands the champion something else (SkinArt.heldOff).
+ */
+export interface Held {
+  art: string;
+  transform?: string;
+}
+export interface BodyDesign {
+  fur: Fur;
+  /** Another coat for hands and feet. */
+  limbs?: Fur;
+  belly: string;
+  /** Drawn on the coat, inside its edge: from the front, side and back. */
+  marks?: Partial<Record<RedesignView, string>>;
+  /** Held in the hand on the viewer's right; the arm reaches out for it. */
+  held?: Held;
+  /** Worn on the arms, over them. */
+  onArm?: Partial<Record<"left" | "right" | "side", string>>;
+}
+/** Body, limbs and what they hold, for one view. */
+export function bodyOf(
+  k: Kit,
+  dir: RedesignView,
+  { fur, limbs = fur, belly, marks = {}, held, onArm = {} }: BodyDesign,
+): Layers {
+  const { body, arm, foot } = TODAY_FIGURE;
+  const coat = k.linear(
+    "arm",
+    [0, 118, 0, 158],
+    [
+      [0, limbs.mid],
+      [0.5, limbs.coat],
+      [1, limbs.mid],
+    ],
+  );
+  const limb = (edge: string) =>
+    k.form(`${edge}Z`, coat, "", { outline: edge });
+  const inHand = held
+    ? group(`<g data-held="1">${held.art}</g>`, held.transform ?? "")
+    : "";
+  const shade = underHead(k, fur.deep);
+  if (dir === "left")
+    return {
+      legL: stub(k, limbs, 100 - foot.out + 5, foot.half),
+      legR: stub(k, limbs, 100 + foot.out - 5, foot.half),
+      body: k.form(
+        body.side,
+        ball(k, "body", fur, [100, 152, 36]),
+        dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade,
+      ),
+      armR: inHand + limb(held ? GRIP.side : arm.side) + (onArm.side ?? ""),
+    };
+  return {
+    legL: stub(k, limbs, 100 - foot.out, foot.half),
+    legR: stub(k, limbs, 100 + foot.out, foot.half),
+    body: k.form(
+      body.front,
+      ball(k, "body", fur, [100, 152, 38]),
+      (dir === "up"
+        ? (marks.up ?? backTicks(fur.deep))
+        : dot(100, 151, 22, 21, belly, 0.95) + (marks.down ?? "")) + shade,
+    ),
+    armL: limb(sided(-1)(arm.front)) + (onArm.left ?? ""),
+    armR: inHand + limb(held ? GRIP.front : arm.front) + (onArm.right ?? ""),
+  };
+}

@@ -5,9 +5,10 @@ Where the work stands, for whoever picks it up. Rules:
 
 - **Now:** direction **A**, today's champions polished: the owner's choice on 22 Dec
   for Pyranda and Coilemur (B, "cuter", was dropped). Sunbara and Pyranda are
-  **locked**. Coilemur A is redrawn in silver, waiting for a word. The other
-  fifteen follow in groups of five, from today's bodies: first Voltkit, Cindrake,
-  Tidefin, Terradon and Astrabun. The first 18 sketches are shelved.
+  **locked**. Coilemur A is redrawn in silver, waiting for a word. Group one of
+  the other fifteen is drawn from today's bodies: Voltkit, Cindrake, Tidefin,
+  Terradon, Astrabun. Next: Auralynx, Lumoth, Mystowl, Duskveil, Glacelle; then
+  Halcyra, Wombolder, Shadopus, Pangrove, Mossloth. The first 18 sketches are shelved.
 - Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
   none is registered. No animation, no PR, nothing on main; `[skip ci]` on every push.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
@@ -24,14 +25,34 @@ Where the work stands, for whoever picks it up. Rules:
 
 ## Direction A
 
-| Build      | Width | Area, today → new | SVG KB, today → new |
-| ---------- | ----- | ----------------- | ------------------- |
-| Pyranda A  | 47    | 111,321 → 121,330 | 80 → 60             |
-| Coilemur A | 47    | 118,612 → 119,771 | 83 → 66             |
+Width in game units, from the front (limit 48). Area limit 144,851. "Skins" is a
+first look at all 28 on a small sheet (`all-skins.ts`), not a measured count.
 
-Not looked at yet for these builds: skins, moving poses, the comic, a real court.
+| Champion | Width | Area, today → A   | SVG KB, today → A | Skins to refit | What goes wrong                                                     |
+| -------- | ----- | ----------------- | ----------------- | -------------- | ------------------------------------------------------------------- |
+| Pyranda  | 47    | 111,321 → 121,330 | 80 → 60           | about 12       | One fix: skins swap the worry drop (leaf, heart), A always draws it |
+| Coilemur | 47    | 118,612 → 119,771 | 83 → 71           | about 1        | Goldmend's ear ornament lands on the eye                            |
+| Voltkit  | 47    | 126,082 → 139,907 | 83 → 80           | about 1        | Goldmend's gilded wings are lost                                    |
+| Cindrake | 45    | 131,845 → 141,826 | 85 → 80           | about 2        | The two Mythicals' horns, wings and tail                            |
+| Tidefin  | 47    | 132,794 → 140,130 | 82 → 80           | about 1        | Goldmend's gilded gills are lost                                    |
+| Terradon | 35    | 93,755 → 95,920   | 89 → 63           | about 2        | Goldmend's shell wheel; Bonsai's tree over the sprout's flower      |
+| Astrabun | 41    | 104,071 → 108,577 | 86 → 58           | about 6        | One fix: the emblem on the mallet sits higher than the new mallet   |
 
-## The cast
+- Cindrake is drawn twice, with a flame at the tail's end and with a rock spade
+  there (131 units wide, area 137,682): the owner picks.
+- Tidefin's gills are shorter than today's: today it is 200 art units wide, and the
+  limit is 140. They fan up instead.
+- Colors come from the palette, never fixed: a fixed shell brown and flame red
+  stayed on every skin until the skins were looked at. The mallet keeps the game's
+  own two wood colors with shading laid over, so skins still recolor it.
+- A held piece has no `<g>` inside it (`Held` in `plush/base.ts`,
+  `tests/unit/redesign-held.test.ts`): a skin takes it off up to the first `</g>`,
+  and a nested one broke the outlines of the parts after it.
+- What a hat replaces goes with it (`ctx.replaced`): Coilemur's ear magnet and tuft.
+
+Not looked at yet for these: moving poses, the comic, a real court.
+
+## The cast: the shelved first sketches
 
 Width is the widest view, in game units (the hit circle is 48 across: 140 art units
 at 0.343 each). Area is what the rig's textures cover, in art units² (`cost.ts`);

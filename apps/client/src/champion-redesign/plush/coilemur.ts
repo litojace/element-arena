@@ -38,7 +38,7 @@ type Tones = ReturnType<typeof tonesOf>;
 const BLUSH = "#ff8fa6";
 const TONGUE = "#ff7d9c";
 
-function tonesOf({ palette: p }: RedesignContext) {
+function tonesOf({ palette: p, replaced }: RedesignContext) {
   const fur: Fur = {
     lit: mixHex(p.light, p.mid, 0.12),
     coat: mixHex(p.light, p.mid, 0.6),
@@ -49,11 +49,12 @@ function tonesOf({ palette: p }: RedesignContext) {
   return {
     p,
     fur,
+    /** A skin's headwear takes the ear magnet's place, and the tuft's. */
+    hatted: replaced.includes("flame"),
     cream: mixHex(p.light, "#ffffff", 0.45),
     /** The lemur's eye patch: a soft plum, not a black hole. */
     patch: mixHex(p.dark, p.mid, 0.62),
     steel: mixHex("#d3d9e6", p.light, 0.15),
-    copper: mixHex(p.accent, "#b8562a", 0.45),
     copperLit: mixHex(p.accent, "#ffe9c4", 0.5),
     copperDeep: mixHex(p.accent, p.dark, 0.3),
   };
@@ -145,7 +146,7 @@ function magnet(k: Kit, t: Tones, spine: Spine, turns: number, back: boolean) {
       ribbon(spine),
       t.steel,
       line(rings, t.copperDeep, half * 1.16) +
-        line(rings, t.copper, half * 0.92) +
+        line(rings, t.p.accent, half * 0.92) +
         rounded(spine, half, t.p.dark),
       { outline: back ? ribbon(spine) : ribbonEdge(spine, [0, 0]) },
     ) +
@@ -216,10 +217,12 @@ const grin = (t: Tones, x: number, y: number, tip = x) =>
   );
 /** One tuft that never lies flat. */
 const quiff = (t: Tones, x: number, y: number, tilt = 0) =>
-  `<g transform="rotate(${tilt} ${x} ${y})">${path(
-    `M${x - 9} ${y + 5}Q${x - 10} ${y - 6} ${x - 2} ${y - 9}Q${x - 4} ${y - 4} ${x} ${y - 3}Q${x + 1} ${y - 10} ${x + 9} ${y - 10}Q${x + 5} ${y - 5} ${x + 9} ${y + 5}Z`,
-    t.cream,
-  )}</g>`;
+  t.hatted
+    ? ""
+    : `<g transform="rotate(${tilt} ${x} ${y})">${path(
+        `M${x - 9} ${y + 5}Q${x - 10} ${y - 6} ${x - 2} ${y - 9}Q${x - 4} ${y - 4} ${x} ${y - 3}Q${x + 1} ${y - 10} ${x + 9} ${y - 10}Q${x + 5} ${y - 5} ${x + 9} ${y + 5}Z`,
+        t.cream,
+      )}</g>`;
 
 const headFront = (k: Kit, t: Tones, b: Build, top: number) => {
   const o = b.eye.out;
@@ -307,7 +310,7 @@ const cuff = (t: Tones, x: number, y: number, half: number, angle: number) => {
   const both = turn(-2.6) + turn(2.6);
   return `<g transform="translate(${x} ${y}) rotate(${angle})">${
     line(both, t.p.dark, 7) +
-    line(both, t.copper, 4) +
+    line(both, t.p.accent, 4) +
     line(turn(-3.2), t.copperLit, 1.4, 0.9)
   }</g>`;
 };
@@ -318,7 +321,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     mid: "#adafc6",
     dark: "#2c2a42",
     glow: "#ffd84a",
-    accent: "#ef8a3c",
+    accent: "#d67334",
   },
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
