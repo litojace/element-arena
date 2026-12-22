@@ -5,6 +5,8 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { hash, type G, type Shot } from "../fx-kits";
+import { PLUME, feather } from "../fx-bits/feather";
+import { lane } from "../fx-bits/lane";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
 import { footShade, leaf, type Pt } from "./solids";
 
@@ -18,12 +20,9 @@ import { footShade, leaf, type Pt } from "./solids";
  *
  * Its fletching is as wide as the lane it hits.
  */
-const INK = 0x26285a;
-const SKY = 0x8fd2ff;
-const PALE = 0xdff4ff;
+const { ink: INK, sky: SKY, pale: PALE, rust: ORANGE } = PLUME;
 const WHITE = 0xffffff;
-/** The kingfisher's orange, on the collar behind the point. */
-const ORANGE = 0xff9a4a;
+const LANE = { edge: INK, rim: PALE };
 
 /** How high over the ground line it is held and flies. */
 const LIFT = 14;
@@ -52,47 +51,6 @@ interface Pose {
   loose: number;
   /** How much of its point is in the floor. */
   sunk: number;
-}
-
-/** A flight feather: ink, blue, its lit half and its quill. */
-function feather(
-  g: G,
-  base: Pt,
-  tip: Pt,
-  half: number,
-  color: number,
-  alpha: number,
-) {
-  const dx = tip.x - base.x,
-    dy = tip.y - base.y,
-    long = Math.max(1, Math.hypot(dx, dy)),
-    // Light falls from the upper left: the half turned that way is pale.
-    side = dy - dx > 0 ? 1 : -1,
-    off = {
-      x: (-dy / long) * side * half * 0.4,
-      y: (dx / long) * side * half * 0.4,
-    },
-    past = (k: number): Pt => ({ x: base.x + dx * k, y: base.y + dy * k });
-  leaf(g, past(-2 / long), past(1 + 2 / long), half + 1.5, INK, alpha, 0);
-  leaf(g, base, tip, half, color, alpha, 0);
-  leaf(
-    g,
-    { x: base.x + off.x, y: base.y + off.y },
-    { x: past(0.9).x + off.x * 0.4, y: past(0.9).y + off.y * 0.4 },
-    half * 0.5,
-    mixColour(color, WHITE, 0.6),
-    alpha,
-    0,
-  );
-  // Its quill, bare where it held to the shaft.
-  const quill = past(0.8),
-    root = past(-0.14);
-  g.lineStyle(1.2, INK, 0.65 * alpha).lineBetween(
-    root.x,
-    root.y,
-    quill.x,
-    quill.y,
-  );
 }
 
 function lance(g: G, p: Pose, color: number) {
@@ -207,41 +165,6 @@ function wings(fx: Fx, x: number, y: number, open: number, color: number) {
     }
 }
 
-/** The lane it hits: its true width and length, the way the server sees it. */
-function lane(
-  fx: Fx,
-  a: Ability,
-  from: Pt,
-  to: Pt,
-  color: number,
-  shown: number,
-  k: number,
-) {
-  const dir = Math.atan2(to.y - from.y, to.x - from.x),
-    nx = -Math.sin(dir) * a.radius,
-    ny = Math.cos(dir) * a.radius,
-    g = fx.floorSolid;
-  fx.essential(() => {
-    g.lineStyle(a.radius * 2, color, (0.1 + 0.14 * k) * shown).lineBetween(
-      from.x,
-      from.y,
-      to.x,
-      to.y,
-    );
-    for (const [w, c, alpha] of [
-      [5, INK, 0.4 + 0.25 * k],
-      [2.2, PALE, 0.6 + 0.4 * k],
-    ])
-      for (const side of [-1, 1])
-        g.lineStyle(w, c, alpha * shown).lineBetween(
-          from.x + nx * side,
-          from.y + ny * side,
-          to.x + nx * side,
-          to.y + ny * side,
-        );
-  });
-}
-
 export function lanceWindup(
   g: G,
   a: Ability,
@@ -259,7 +182,7 @@ export function lanceWindup(
     sin = Math.sin(angle),
     at = (d: number): Pt => ({ x: x + cos * d, y: y - LIFT + sin * d }),
     made = fx.reduced ? 1 : k;
-  lane(fx, a, at(0), at(a.range), color, Math.min(1, k * 8), k);
+  lane(fx, a, at(0), at(a.range), color, Math.min(1, k * 8), k, LANE);
   // Barbs run down the lane: the way it will fly.
   const barbs = fx.lavish ? 9 : 5,
     run = fx.reduced ? 0 : now / 900;
@@ -386,7 +309,7 @@ export function skylineLance(
     const t = k * lasts,
       flown = fx.reduced ? 1 : clamp01(t / FLIES),
       left = 1 - smoothstep(0.12, 0.45, t);
-    if (left > 0) lane(fx, a, from, end, color, left, 1);
+    if (left > 0) lane(fx, a, from, end, color, left, 1, LANE);
     wings(fx, x, y, 1 - smoothstep(0, 0.3, t), color);
     if (!fx.reduced) {
       wake(
