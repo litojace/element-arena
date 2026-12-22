@@ -21,6 +21,7 @@ export const villager = (
   name,
   element,
   pictures: carries.map(({ picture }) => picture),
+  carries,
   prepare: async () =>
     (await import("./pet-guest-rig")).preparePet(skin, carries, colors),
 });
@@ -28,5 +29,24 @@ export const villager = (
 export const VILLAGERS = {
   acorn: villager("Acorn", "earth", "pet-sproutling-acorn"),
   cocoa: villager("Coach Cocoa", "earth", "pet-quillpup-cocoa"),
-  plod: villager("Mayor Plod", "water", "pet-shellkin-gentleman"),
+  prickle: villager("Sir Prickle", "earth", "pet-quillpup-knight", [
+    {
+      // Upright at its side, taller than it is, its foot on the ground its
+      // own feet are on (y 92 in the pets' art).
+      picture: "prickle-spear",
+      on: "armR",
+      at: {
+        front: { x: 63.5, y: 8, w: 12.1 },
+        side: { x: 60.5, y: 8, w: 12.1 },
+        back: { x: 13.5, y: 8, w: 12.1 },
+      },
+    },
+  ]),
+  plod: {
+    ...villager("Mayor Plod", "water", "pet-shellkin-gentleman"),
+    // Four feet far apart, its neck and hat ahead of them: its shadow
+    // reaches all four.
+    girth: 2.4,
+    feetBehind: 0.135,
+  },
 } satisfies Record<string, Guest>;

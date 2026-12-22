@@ -34,6 +34,8 @@ export interface PoseOrder {
   light?: number;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
+  /** It bears something up at the panel's end (ComicActor.bears). */
+  bears?: boolean;
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
@@ -68,6 +70,7 @@ export const poseKey = (p: PoseOrder) =>
     p.silhouette ? "silhouette" : "",
     p.light ?? "",
     p.crest ?? "",
+    p.bears ? "bears" : "",
     p.mood ?? "",
     p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",
@@ -309,6 +312,7 @@ export function holdStill(
         speed: 0,
         mood: order.mood,
         crest: order.crest,
+        bears: order.bears ? 1 : undefined,
         asleep: order.asleep,
       },
       x,

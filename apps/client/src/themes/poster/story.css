@@ -223,9 +223,9 @@
   position: absolute;
   height: calc(var(--size) * 0.09);
   aspect-ratio: calc(5 * var(--girth, 1)) / 1;
-  /* Centred under the feet, a little more below them than above, so the
+  /* Centred under the feet (--aside: Guest.feetBehind), a little more below them than above, so the
      feet stand on it. Dark enough to read on the brown burst ground too. */
-  translate: -50% 40%;
+  translate: calc(-50% + var(--aside, 0%)) 40%;
   background: radial-gradient(
     closest-side,
     rgba(13, 13, 15, 0.6),
@@ -686,6 +686,11 @@
   .sc-sound.is-drift {
   animation: sc-drift 1900ms ease-out var(--at) both;
 }
+/* Down a well: away from you, smaller as it goes. */
+:root[data-ui="poster"] .story-comic .sc-sound.is-sinking {
+  --drift-scale: 0.55;
+  --drift-to: 44px;
+}
 /* One that is over before the words come fades out at its time. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-sound.is-brief {
   animation:
@@ -761,7 +766,8 @@
   }
   to {
     opacity: 0;
-    translate: 0 -18px;
+    scale: var(--drift-scale, 1);
+    translate: 0 var(--drift-to, -18px);
   }
 }
 

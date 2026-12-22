@@ -13,6 +13,7 @@ import type { Mood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Room } from "../still-sheet";
+import type { Carried } from "./carried";
 
 /** What a figure does this frame. */
 export interface RigFrame {
@@ -25,6 +26,8 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
+  bears?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
 }
@@ -83,12 +86,19 @@ export interface Guest {
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
   /**
+   * How far behind the middle of its picture its feet are from the side, as
+   * a share of its shadow's width: a long neck and head reach out ahead.
+   */
+  feetBehind?: number;
+  /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.
    */
   room?: Partial<Room>;
   /** The painted pictures it always has with it (carried.ts). */
   pictures?: readonly string[];
+  /** What it carries, and where on it (carried.ts). */
+  carries?: readonly Carried[];
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

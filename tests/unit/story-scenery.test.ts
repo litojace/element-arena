@@ -17,6 +17,7 @@ import {
   BACKDROPS,
   BACKDROP_FILES,
 } from "../../apps/client/src/story/comic/backdrops";
+import { GUESTS, type GuestId } from "../../apps/client/src/story/comic/cast";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
@@ -149,7 +150,7 @@ describe("the story comic's painted scenery", () => {
       CLIENT + "themes/poster/story-scenery.css",
       "utf8",
     );
-    for (const kind of ["wobble", "shiver", "swing"]) {
+    for (const kind of ["wobble", "shiver", "swing", "hop", "tip"]) {
       const [, frames = ""] =
         css.match(
           new RegExp(`@keyframes sc-prop-${kind} \\{([\\s\\S]*?)\\n\\}`),
