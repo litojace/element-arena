@@ -10,3 +10,5 @@ Rows: stack, revive (the raider is down), bait, pair (two raiders side by side),
 `nightfall-667` (2x): Ascendant Inkpurr's Nightfall as it closes in, at its darkest (its own warning keeps the line), and landed (the signal takes it).
 
 `line-edge-before-after` (another PR, branch claude/raid-line-edge): the line under the boss bar on all seven floors, main and the PR, 2x crops at 667x375 and 844x390; last row Prismell at real size.
+
+`line-edge-spire-story` (2x crops, 667x375): the same line with the outline in Spire fights (a wave, an elite, Ascendant Prismell) and the Story (Vietnamese, Spanish).
