@@ -32,6 +32,21 @@ afterEach(async () => {
 /** The one account the fake database calls a friend. */
 const FRIEND = "00000000-0000-4000-8000-0000000000f1";
 
+/** What the database answers for a player card's other parts. */
+const CARD_ROWS: Record<string, unknown> = {
+  arena_my_progress: { wins: 20, matches: 31 },
+  arena_my_rating: { rating: 1000 },
+  arena_raid_progress: { clears: 4, totalClears: 4 },
+  arena_name_status: { canChange: true, nextChangeAt: null },
+  arena_match_history: { matches: [], players: [], more: false, totals: null },
+  arena_friends: {
+    code: "ABCDEF12",
+    friends: [{ id: FRIEND, name: "Friend" }],
+    incoming: [],
+    outgoing: [],
+  },
+};
+
 /** A server with story mode as given, its database answers in memory. */
 async function start(
   story: { enabled?: boolean; released?: string[]; catalog?: StoryCatalog },
@@ -43,6 +58,7 @@ async function start(
   accounts.provider.rpc = async (_token, name) => {
     calls.push(name);
     if (name === "arena_story_state") return progress;
+    if (name in CARD_ROWS) return structuredClone(CARD_ROWS[name]);
     throw new Error(`unexpected ${name}`);
   };
   const store: StoryStore = {
@@ -412,4 +428,35 @@ it("has no stamps while switched off or before a chapter is out", async () => {
     body: { stamps: [] },
   });
   expect(none.calls).toEqual([]);
+});
+
+// The App Store's version 1.0 (built from 1957671) knows no stamps and asks
+// no story route. Stamps have a route of their own, so everything its cards
+// read stays as it was.
+it("changes nothing an older app's player card reads", async () => {
+  const PATHS = [
+    "/api/progress",
+    "/api/raids",
+    "/api/account/name",
+    "/api/friends",
+    `/api/matches/history?player=${FRIEND}`,
+  ];
+  const cardOf = async (enabled: boolean) => {
+    const s = await start(
+      { enabled, released: ["c1"] },
+      { stages: [], claims: ["stage:c1-t8", "chest:c1:24"] },
+    );
+    const answers = [];
+    for (const path of PATHS) {
+      const answer = await json(await s.get(path));
+      expect(answer.status, path).toBe(200);
+      answers.push(answer.body);
+    }
+    expect(
+      s.calls.filter((c) => /^claimed|^arena_story|^progressOf/.test(c)),
+    ).toEqual([]);
+    await server?.close();
+    return answers;
+  };
+  expect(await cardOf(true)).toEqual(await cardOf(false));
 });

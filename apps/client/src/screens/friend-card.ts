@@ -175,6 +175,7 @@ export function openFriendCard(hooks: FriendCardHooks): FriendCardScreen {
   });
   history.ensure();
   void hooks.stamps?.().then((read) => {
+    if (!read.length) return;
     stamps = read;
     render();
   });
