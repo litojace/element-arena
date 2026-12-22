@@ -106,7 +106,7 @@ export function footShade(
   ])
     fx.floorSolid
       .fillStyle(SHADE, share * alpha)
-      .fillEllipse(x + w * 0.06, y + 1, w * k, w * 0.42 * k, 18);
+      .fillEllipse(x + w * 0.06, y + 1, w * k, w * 0.42 * k, w > 60 ? 40 : 18);
 }
 
 /** A whole ring on the floor, round at any size (an area's edge). */
