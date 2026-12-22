@@ -1,0 +1,5 @@
+seed 9000: c3-t1 encore (duel) as hard · wins 55/72 (76%) · win time 41 s · stars 76% / 76% / 10%
+seed 9000: c3-t7 encore (elite) as hard · wins 42/72 (58%) · win time 38 s · stars 58% / 56% / 54%
+seed 70000: c3-t1 encore (duel) as hard · wins 62/72 (86%) · win time 43 s · stars 86% / 86% / 10%
+seed 70000: c3-t7 encore (elite) as hard · wins 38/72 (53%) · win time 33 s · stars 53% / 46% / 51%
+done
