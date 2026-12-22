@@ -2,9 +2,10 @@
 
 Owner, 22 Dec: "còn âm thanh nào trong game cần làm lại thì làm nha". This is
 step 1: every moment outside the champions' skills that has, or should have, a
-sound; what played before; and what to do with it. The first two groups are
-made ("The pilot" and "The silent attacks", next), and the owner approved
-their clips the same day ("Duyệt âm thanh boss"). "Today" below is the game
+sound; what played before; and what to do with it. The first three groups are
+made ("The pilot", "The silent attacks" and the four bosses, next), and the
+owner approved their clips the same day ("Duyệt âm thanh boss", "Duyệt âm 4
+boss", and "Bản mới ổn" of a warning under your own ultimate). "Today" below is the game
 before them.
 Skills are in [skill-sounds.md](skill-sounds.md).
 
@@ -119,14 +120,14 @@ down. Six raids where it goes off just as a warning starts
 | A warning within 4 s of your ultimate (26) | 77%   | 65%      | 85 – 88% |
 | All their warnings (47)                    | 77%   | 72 – 74% | 83 – 87% |
 
-Tidelotl's, Inkpurr's, Prismell's and Lumiwick's own raids keep their old
-cues for now, in the new mix. One raid of 50 s each, `BOSS=<id>`:
+Tidelotl, Inkpurr, Prismell and Lumiwick, one raid of 50 s each
+(`BOSS=<id>`), with all of the above:
 
-| Four raids together, 37 warnings | Today | New |
+| Four raids together, 36 warnings | Today | New |
 | -------------------------------- | ----- | --- |
-| A boss's warning, by 6 dB        | 65%   | 78% |
-| A hit on you, by 6 dB            | 64%   | 91% |
-| A hit you land, by 3 dB          | 89%   | 77% |
+| A boss's warning, by 6 dB        | 65%   | 81% |
+| A hit on you, by 6 dB (22)       | 64%   | 77% |
+| A hit you land, by 3 dB          | 89%   | 74% |
 
 | Three rounds of 2v2       | Today | New  |
 | ------------------------- | ----- | ---- |

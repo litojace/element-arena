@@ -143,7 +143,7 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 
 ### Recorded sounds: the fight's, the menus' and the bosses'
 
-Hits, moves, the countdown, the tap, a purchase, a match found, and the raids of Cragmuff, Snoozaku and the Storm Twins (22 Dec): [docs/audio/game-sounds.md](audio/game-sounds.md). A sheet that can't be had leaves the synthesized sound.
+Hits, moves, the countdown, the tap, a purchase, a match found, and every boss's raid (22 Dec; not the Ascendants' own attacks yet): [docs/audio/game-sounds.md](audio/game-sounds.md). A sheet that can't be had leaves the synthesized sound.
 
 ### Skill sounds: every champion its own
 
