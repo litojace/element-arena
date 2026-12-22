@@ -11,6 +11,7 @@ import {
   grain,
   ink,
   mix,
+  pen,
   rng,
   trace,
   type Ctx,
@@ -109,7 +110,7 @@ export function leaf(c: Ctx, l: Leaf) {
   c.beginPath();
   c.moveTo(x, y);
   c.lineTo(x - Math.cos(way) * long * 0.12, y - Math.sin(way) * long * 0.12);
-  c.lineWidth = 5;
+  c.lineWidth = pen(6.7);
   c.strokeStyle = css(mix(ROOTS.earthDeep, ROOTS.bark, light * 0.7));
   c.stroke();
 }

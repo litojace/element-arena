@@ -42,7 +42,7 @@ const CREST: readonly {
       ["glacelle", 13.5, 27, 35],
       ["tidefin", 20.5, 27, 42, "victory"],
       ["sunbara", 27.5, 27, 42],
-      ["halcyra", 34, 27, 48],
+      ["duskveil", 34, 27, 46],
       ["astrabun", 47.5, 27, 48, "victory"],
       ["auralynx", 54, 27, 45],
       ["lumoth", 60, 26, 39],
@@ -54,7 +54,7 @@ const CREST: readonly {
     row: [
       ["pyranda", 17, 23, 34],
       ["wombolder", 24, 23, 36, "victory"],
-      ["shadopus", 31, 23, 37, "victory"],
+      ["halcyra", 31, 23, 37],
       ["pangrove", 50.8, 22, 37, "victory"],
       ["coilemur", 57, 22, 35, "victory"],
       ["voltkit", 63, 21, 31, "victory"],
@@ -141,6 +141,154 @@ const asGiants = (): ComicActor[] =>
     looms: { from: 1.9, about: { x: 50, y: 66 }, ...SETTLES },
     leaves: { at: SETTLES.at + 350, ms: SETTLES.ms },
   }));
+
+/**
+ * Panel 9, the hall from above: the hunt stands in a ring round the light,
+ * looking in, and from 5.2 s turns its back on it, one after another.
+ */
+const OUTWARD = { from: 5200, each: 130, ms: 160 };
+/** The ring's far side, stills of the picture: whom, where, when it turns. */
+const FAR_SIDE: readonly (readonly [...Standing, nth: number])[] = [
+  ["lumoth", 46.5, 50, 17, 5],
+  ["coilemur", 53, 50.5, 17.5, 4],
+  ["astrabun", 58.5, 49, 17.5, 3],
+  ["halcyra", 63, 45, 18.5, 2],
+  ["mossloth", 35.4, 45, 18.5, 7],
+];
+const turnsRound = ([
+  who,
+  x,
+  bottom,
+  height,
+  nth,
+]: (typeof FAR_SIDE)[number]): ComicActor[] => {
+  const still = {
+    who,
+    pose: "idle",
+    layer: "mid",
+    spot: { x, bottom, height },
+  } as const;
+  const turn = { at: OUTWARD.from + nth * OUTWARD.each, ms: OUTWARD.ms };
+  const side = Math.abs(x - 50) > 12;
+  const left = x < 50;
+  return [
+    {
+      ...still,
+      facing: side ? (left ? "right" : "left") : "down",
+      leaves: turn,
+    },
+    {
+      ...still,
+      facing: side ? (left ? "left" : "right") : "up",
+      comes: turn,
+    },
+  ];
+};
+/** Its near side, who speaks, and the two in the middle: live. */
+const ringAndMiddle = (): ComicActor[] => {
+  const at = (nth: number) => OUTWARD.from + nth * OUTWARD.each;
+  return [
+    {
+      who: "wombolder",
+      pose: "idle",
+      facing: "down",
+      turns: [{ at: at(6), facing: "up" }],
+      spot: { x: 38, bottom: 45, height: 19 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      spot: { x: 46, bottom: 27, height: 23 },
+    },
+    {
+      who: "fawnfare",
+      pose: "sit",
+      facing: "down",
+      mood: "dizzy",
+      noShadow: true,
+      spot: { x: 53.5, bottom: 27, height: 17 },
+    },
+    {
+      who: "tidefin",
+      pose: "idle",
+      facing: "right",
+      turns: [{ at: at(9), facing: "left" }],
+      spot: { x: 23, bottom: 25, height: 24 },
+    },
+    {
+      who: "cindrake",
+      pose: "idle",
+      facing: "left",
+      turns: [{ at: at(0), facing: "right" }],
+      moods: [{ at: at(0), mood: "focus" }],
+      spot: { x: 77, bottom: 25, height: 23 },
+    },
+    {
+      who: "pangrove",
+      pose: "idle",
+      facing: "up",
+      turns: [{ at: at(10), facing: "down" }],
+      spot: { x: 50.5, bottom: 1, height: 24 },
+    },
+    {
+      who: "pyranda",
+      pose: "idle",
+      facing: "up",
+      turns: [{ at: at(3), facing: "down" }],
+      spot: { x: 63, bottom: 5, height: 25 },
+    },
+    {
+      // Last: it had the rail to draw first.
+      who: "glacelle",
+      pose: "idle",
+      facing: "up",
+      beats: [{ at: 4200, pose: "basic" }],
+      turns: [{ at: at(11), facing: "down" }],
+      spot: { x: 38, bottom: 5, height: 25 },
+    },
+  ];
+};
+
+/**
+ * Everybody the season ever tussled, coming down the roots to the humming.
+ * The same few again and again: that is what an Echo is.
+ */
+const ECHOES: readonly (readonly [CharacterId, x: number, bottom: number])[] = [
+  ["voltkit", 26, 42],
+  ["sunbara", 74.5, 41],
+  ["terradon", 21.5, 37],
+  ["auralynx", 79, 37],
+  ["duskveil", 24.5, 27],
+  ["coilemur", 74, 27],
+  ["lumoth", 20.5, 22],
+  ["pyranda", 79, 21],
+  ["sunbara", 25.5, 14],
+  ["voltkit", 74.5, 13],
+  ["coilemur", 21, 8],
+  ["duskveil", 79.5, 6],
+  ["auralynx", 26, 0],
+  ["terradon", 73.5, -1],
+  ["pyranda", 16.5, 42],
+  ["lumoth", 84, 43],
+  ["voltkit", 16.5, 28],
+  ["terradon", 84.5, 28],
+  ["auralynx", 16, 13],
+  ["sunbara", 84.5, 13],
+  ["duskveil", 16, -1],
+  ["coilemur", 85, -1],
+];
+const echoesComing = (): ComicActor[] =>
+  ECHOES.map(([who, x, bottom], i): ComicActor => ({
+    who,
+    pose: "idle",
+    facing: x < 50 ? "right" : "left",
+    layer: "mid",
+    echo: true,
+    noShadow: true,
+    comes: { at: 1000 + i * 150, ms: 600 },
+    spot: { x, bottom, height: 21 - bottom / 12 },
+  })).sort((a, b) => b.spot.bottom - a.spot.bottom);
 
 export const FINALE_REVEAL: Comic = {
   id: "c8.reveal",
@@ -306,7 +454,6 @@ export const FINALE_REVEAL: Comic = {
               noShadow: true,
               spot: { x: 50, bottom: 9, height: 68 },
               beats: [
-                { at: 2600, pose: "blink" },
                 // Pressing harder.
                 { at: 3900, pose: "blink" },
                 { at: 4550, pose: "blink" },
@@ -343,7 +490,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-cavern-lamps",
           width: 1,
           ms: 6000,
-          lamp: { from: 0.4, to: 0.85, ...SETTLES },
+          lamp: { from: 0.55, to: 0.85, ...SETTLES },
           actors: [
             // (Those who speak come first: a bubble points at the first of a name.)
             ...(["duskveil", "pyranda", "cindrake", "you"] as const).map(
@@ -722,6 +869,63 @@ export const FINALE_REVEAL: Comic = {
           ],
           sounds: [
             { text: "hm?", x: 66, bottom: 60, tilt: 5, size: "soft", at: 1500 },
+          ],
+        },
+      ],
+    },
+    {
+      id: "this-side",
+      panels: [
+        {
+          // Panel 9 · wide · high angle · 8 s (with F4's lines).
+          backdrop: "root-above",
+          width: 1,
+          ms: 8000,
+          lamp: { from: 0.95 },
+          shake: { at: 4600, strength: "light" },
+          camera: {
+            from: { x: 0, y: -10, zoom: 1.35 },
+            to: { x: 0, y: 0, zoom: 1 },
+            ms: 3000,
+          },
+          props: [
+            {
+              picture: "roots-ice-rail",
+              spot: { x: 50, bottom: 14, height: 34 },
+              at: 4300,
+              over: 1000,
+            },
+          ],
+          actors: [
+            ...echoesComing(),
+            ...FAR_SIDE.flatMap(turnsRound),
+            ...ringAndMiddle(),
+          ],
+          bubbles: [
+            {
+              who: "tidefin",
+              line: "story.finale.halfRight",
+              left: 2,
+              right: 67,
+              top: 9,
+              at: 800,
+            },
+            {
+              who: "wombolder",
+              line: "story.finale.everyEcho",
+              left: 36,
+              right: 35,
+              top: 9,
+              at: 2800,
+            },
+            {
+              who: "cindrake",
+              line: "story.finale.thisSide",
+              left: 69,
+              right: 2,
+              top: 12,
+              at: 6000,
+            },
           ],
         },
       ],

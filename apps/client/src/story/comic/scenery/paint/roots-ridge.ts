@@ -9,7 +9,7 @@
  * down: a prop, so a panel can put it out.
  */
 import { FRAME } from "../vale-frame";
-import { bloom, clamp01, css, fbm, grain, ink, mix, trace } from "./brush";
+import { bloom, clamp01, css, fbm, grain, ink, mix, pen, trace } from "./brush";
 import type { Ctx, RGB } from "./brush";
 import { bedded } from "./roots-hall";
 import { ROOTS } from "./roots-palette";
@@ -127,9 +127,9 @@ const ridge = (): Limb =>
  */
 function rim(c: Ctx, { spine }: Limb, side: 1 | -1) {
   for (const [wide, inset, a] of [
-    [26, 0.86, 0.13],
-    [13, 0.92, 0.22],
-    [5, 0.965, 0.6],
+    [35, 0.86, 0.13],
+    [17, 0.92, 0.22],
+    [6.7, 0.965, 0.6],
   ] as const)
     for (let i = 1; i < spine.length; i++) {
       const p = spine[i - 1],
@@ -142,7 +142,7 @@ function rim(c: Ctx, { spine }: Limb, side: 1 | -1) {
       c.beginPath();
       c.moveTo(p.x + p.nx * p.r * way * inset, p.y + p.ny * p.r * way * inset);
       c.lineTo(q.x + q.nx * q.r * way * inset, q.y + q.ny * q.r * way * inset);
-      c.lineWidth = Math.min(wide, q.r * 0.6);
+      c.lineWidth = pen(Math.min(wide, q.r * 0.8));
       c.strokeStyle = css(LAMPLIGHT, a * near * bark);
       c.stroke();
     }

@@ -60,7 +60,7 @@ export const storyFinale = {
     "Did you see that? They were helping each other up.",
   "story.finale.firstTussle": "That was a first tussle. You can always tell.",
   "story.finale.comeOut": "WRONG NOTE! COME OUT! WE'RE NOT SCARED!",
-  "story.finale.comeOutEcho": "…SCARED! …ared! …red!",
+  "story.finale.comeOutEcho": "…SCARED!\n…ared!\n…red!",
   "story.finale.aBaby": "…It's a baby.",
   "story.finale.broughtEverybody": "…I brought everybody.",
   "story.finale.scaredOfMe": "…It's scared of me. I don't like it.",
@@ -77,4 +77,8 @@ export const storyFinale = {
   "story.finale.wereWrong": "…We were wrong. Loudly, too.",
   "story.finale.allOfUs": "All of us.",
   "story.finale.iWasWrong": "I was wrong.",
+  "story.finale.halfRight":
+    "Tidelotl said our tussles shake things loose. …It was half right.",
+  "story.finale.everyEcho": "Every Echo we ever shook loose. They hear it too.",
+  "story.finale.thisSide": "Nobody snuffs anybody. I've got this side.",
 };

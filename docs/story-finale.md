@@ -155,6 +155,22 @@ of its own (`cast/bent-sprout.ts`), seen from the side.
 No picture file of the finale has a champion painted into it: all of them are
 drawn from the game's rigs, so a champion's new body changes them by itself.
 
+### What it costs a frame
+
+Measured on the opening's `road` page at 844×390 in the harness (software
+drawing, 6 s a run), the median frame with the light and without it:
+
+| CPU slowed | Without  | As three layers | Now   |
+| ---------- | -------- | --------------- | ----- |
+| 1×         | 17 ms    | 34–38 ms        | 18 ms |
+| 4×         | 41–57 ms | 189–200 ms      | 87 ms |
+
+It was three layers over the whole canvas and an edge cut from three more
+full copies. Now the night, the lift and the warmth are one colour worked out
+beforehand (`shadeAt`, the same to the eye: `tests/unit/story-cast-light.test.ts`),
+the edge is cut at half size, and both stay inside the box the cast is drawn
+in. It isn't measured on a real phone.
+
 ## Balance
 
 `npx tsx scripts/balance/story-stages.ts <level> 96 finale-t1,finale-t3`,

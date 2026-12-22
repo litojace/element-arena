@@ -37,7 +37,7 @@ import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
-import { CastLight } from "./cast-light";
+import { CastLight, type Within } from "./cast-light";
 import { aimShade } from "./panel-shades";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
@@ -63,6 +63,8 @@ interface Performer extends LiveActor {
   last: number;
   /** How far from its spot its shadow was last aimed for (px). */
   moved: number;
+  /** Where it was last drawn: the point it is drawn at, CSS px. */
+  at?: { x: number; y: number; scale: number };
 }
 
 interface Playing {
@@ -101,6 +103,43 @@ async function rigMakers(orders: readonly PoseOrder[]) {
       guests.map(async (id) => [id, await GUESTS[id].prepare()] as const),
     ),
   );
+}
+
+/** Room for a move past the box of its pose, in shares of its height. */
+const REACH = 0.4;
+
+/** The part of `canvas` the cast is drawn on, if any of it is there. */
+function castBox(
+  cast: readonly Performer[],
+  density: number,
+  canvas: HTMLCanvasElement,
+): Within | undefined {
+  const boxes = cast.flatMap(({ at, painted: { picture } }) => {
+    if (!at) return [];
+    const px = at.scale * density;
+    const room = (picture.bottom - picture.top) * REACH;
+    return [
+      {
+        left: at.x * density + (picture.left - room) * px,
+        top: at.y * density + (picture.top - room) * px,
+        right: at.x * density + (picture.right + room) * px,
+        bottom: at.y * density + (picture.bottom + room) * px,
+      },
+    ];
+  });
+  const box = {
+    left: Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.left)))),
+    top: Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.top)))),
+    right: Math.min(
+      canvas.width,
+      Math.ceil(Math.max(...boxes.map((b) => b.right))),
+    ),
+    bottom: Math.min(
+      canvas.height,
+      Math.ceil(Math.max(...boxes.map((b) => b.bottom))),
+    ),
+  };
+  return box.right > box.left && box.bottom > box.top ? box : undefined;
 }
 
 /** Its shadow stays under it, paler and smaller as it leaves the ground. */
@@ -394,6 +433,7 @@ export class ComicRigGame {
         scale,
         c.whole ? 1 : f.alpha,
       );
+      c.at = { x, y, scale };
       if (c.whole) {
         c.whole.alpha = f.alpha;
         c.whole.floor =
@@ -413,7 +453,9 @@ export class ComicRigGame {
     if (!p?.light) return;
     const { canvas } = this.game;
     const g = canvas.getContext("2d");
-    if (g) p.light.lay(g, { from: 0, to: 1, height: canvas.height });
+    const within = castBox(p.cast, this.density, canvas);
+    if (g && within)
+      p.light.lay(g, { from: 0, to: 1, height: canvas.height, within });
   }
 
   /**

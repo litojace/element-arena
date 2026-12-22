@@ -5,6 +5,7 @@
  */
 import { ROOTS_SET } from "./roots";
 import { ROOTS_COURT_SET } from "./roots-court";
+import { ROOTS_ABOVE_SET } from "./roots-above";
 import { ROOTS_HOLLOW_SET } from "./roots-hollow";
 import { ROOTS_RIDGE_SET } from "./roots-ridge";
 import { ROOTS_TUNNEL_SET } from "./roots-tunnel";
@@ -50,6 +51,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   ROOTS_COURT_SET,
   ROOTS_TUNNEL_SET,
   ROOTS_RIDGE_SET,
+  ROOTS_ABOVE_SET,
   ROOTS_HOLLOW_SET,
   SQUARE_SET,
   INKPURR_SHAPE_SET,

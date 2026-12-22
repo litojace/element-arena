@@ -14,7 +14,8 @@
  * light the hunt carries: `root-tunnel`, the two old Echoes on their moss.
  * And its end (scenery/paint/roots-ridge.ts): `root-ridge`, the top of the
  * Long Root from the dark below it, the hunt's lamps behind them. And
- * `root-hollow` (roots-hollow.ts), where Fawnfare hides, seen close.
+ * `root-hollow` (roots-hollow.ts), where Fawnfare hides, seen close; and
+ * `root-above` (roots-above.ts), the hall looked down on.
  */
 import type { Backdrop } from "./backdrop";
 
@@ -50,6 +51,11 @@ export const ROOTS_BACKDROPS = {
     ground: "painted",
     light: "moon",
     lamp: { x: 42, bottom: 46, behind: true },
+  },
+  "root-above": {
+    layers: { mid: [{ picture: "roots-above" }] },
+    ground: "painted",
+    lamp: { x: 50, bottom: 32 },
   },
   "root-hollow": {
     layers: {
