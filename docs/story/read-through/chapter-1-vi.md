@@ -8,21 +8,21 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Núi Thì Không Nhờ Ai |
-| title | Kế A | Kế Hoạch A |
+| title | _same_ | Kế Hoạch A |
 | title | _same_ | Cái Mầm |
-| title | Một Nốt | Một Nốt Nhạc |
-| title | Chuyện Echo | Echo Là Gì? |
-| title | Hỏi Vì Sao | Hãy Hỏi Vì Sao |
+| title | _same_ | Một Nốt Nhạc |
+| title | _same_ | Echo Là Gì? |
+| title | _same_ | Hãy Hỏi Vì Sao |
 | title | _same_ | Đi Chỗ Khác |
-| title | Một Lúc Lâu | Ngồi Với Nhau Một Lúc |
-| title | Được Một Đêm | Được Một Ngày |
-| title | _(new)_ | Kế Hoạch B |
-| title | _(new)_ | Bốn Giây |
-| title | _(new)_ | Một Tui Khác |
-| title | _(new)_ | Nhà Vô Địch Mới |
-| title | _(new)_ | Kế Hoạch C |
-| title | _(new)_ | Gõ Cửa Kiểu Xưa |
-| title | _(new)_ | Vẫn Còn Nóng |
+| title | _same_ | Ngồi Với Nhau Một Lúc |
+| title | _same_ | Được Một Ngày |
+| title | _same_ | Kế Hoạch B |
+| title | _same_ | Bốn Giây |
+| title | _same_ | Một Tui Khác |
+| title | _same_ | Nhà Vô Địch Mới |
+| title | _same_ | Kế Hoạch C |
+| title | _same_ | Gõ Cửa Kiểu Xưa |
+| title | _same_ | Vẫn Còn Nóng |
 
 ### Opening · page 1, the valley
 
@@ -34,8 +34,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Bạn tới vì Đấu Trường. Đường bị chặn. Bởi một cục đá. | Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Có đem theo đồ ăn vặt. |
-| caption | _(new)_ | Nhưng có một tảng đá chắn ngang đường. Mà tảng đá đó đang ngáy. |
+| caption | _same_ | Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Có đem theo đồ ăn vặt. |
+| caption | _same_ | Nhưng có một tảng đá chắn ngang đường. Mà tảng đá đó đang ngáy. |
 | Terradon | _same_ | Ừm… năm phút nữa… hay năm chục phút… |
 
 ### Opening · page 3, the hello
@@ -43,258 +43,271 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Tui đào nguyên cái hầm để chào bạn. Chào. |
-| Wombolder | Mặt mới ha. Mặt mới là phải vờn một trận. Phép lịch sự đó. | Bạn mới tới. Mới tới thì phải giao lưu một trận. Phép lịch sự mà. |
+| Wombolder | _same_ | Bạn mới tới. Mới tới thì phải giao lưu một trận. Phép lịch sự mà. |
 
 ### Opening · page 3a, your reply
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | Phải đụng nhau mới nghe được nốt của nhau. Vậy đó. | Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu. |
-| Wombolder | _(new)_ | Nên mình mới giao lưu. Đụng tui đi, tui sẽ nghe được nốt của bạn. Không đau đâu. |
-| your reply | Chơi luôn. | Vào đi! |
-| your reply | …Cục đá đó có sao hông? | …Tảng đá kia có sao không? |
-| Wombolder | Cụ Terradon đó. Khỏe re. Khỏe suốt hai trăm năm rồi. | Cụ Terradon đó. Cụ khỏe lắm. Khỏe suốt hai trăm năm nay rồi. |
+| Wombolder | _same_ | Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu. |
+| Wombolder | _same_ | Nên mình mới giao lưu. Đụng tui đi, tui sẽ nghe được nốt của bạn. Không đau đâu. |
+| your reply | _same_ | Vào đi! |
+| your reply | _same_ | …Tảng đá kia có sao không? |
+| Wombolder | _same_ | Cụ Terradon đó. Cụ khỏe lắm. Khỏe suốt hai trăm năm nay rồi. |
 
 ### Plan A · page 1, after stage T1
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Đó, nghe chưa! Nốt của bạn đó. Tui thích nha. |
-| Wombolder | Vờn đã ghê. Rồi, giờ đứng yên nè. Thấy gì hông? | Giao lưu vui ghê! Giờ đứng yên một chút. Dưới chân rung rung, thấy không? |
+| Wombolder | _same_ | Đó, nghe chưa! Nốt của bạn đó. Tui thích nha. |
+| Wombolder | _same_ | Giao lưu vui ghê! Giờ đứng yên một chút. Dưới chân rung rung, thấy không? |
 
 ### Plan A · new page, the Hum (P2)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó. |
-| Terradon | _(new)_ | Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ. |
+| Wombolder | _same_ | Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó. |
+| Terradon | _same_ | Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ. |
+| Wombolder | _same_ | Tảng đá hồi nãy đó hả? Đó là cụ Terradon. Cụ hay ngủ lắm. |
 
 ### Plan A · new page, the memory (P2)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy. |
-| Wombolder | _(new)_ | Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống. |
+| Wombolder | _same_ | Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy. |
+| Wombolder | _same_ | Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống. |
 
 ### Plan A · page 2
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | Tiếng Ngân lệch tông rồi. Lão Cragmuff tự nhốt mình trong Đấu Trường. | Tiếng Ngân lệch tông rồi, mà bác Cragmuff lại tự nhốt mình trong Đấu Trường. |
-| Wombolder | Ai bén mảng tới là nó húc. Nên. Kế A. Tui ủi. | Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào. |
-| Terradon | …Kế nào của con cũng vậy mà… | …Con nghĩ ra kế hoạch nào cũng y như vậy hết… |
+| Wombolder | _same_ | Tiếng Ngân lệch tông rồi, mà bác Cragmuff lại tự nhốt mình trong Đấu Trường. |
+| Wombolder | _same_ | Ai tới gần là bác húc. Nên đây là Kế hoạch A: tui ủi thẳng vào. |
+| Terradon | _same_ | …Con nghĩ ra kế hoạch nào cũng y như vậy hết… |
+| Wombolder | Phải nhờ bác Cragmuff húc cây cột đó lại. Bạn đi chung với tui không? | Phải nhờ bác Cragmuff húc cột lại như trước. Bạn đi chung với tui không? |
+| your reply | _same_ | Đi chứ! Mình đi thôi! |
+| your reply | Đi. …Mà có Kế\u00a0hoạch\u00a0B không? | Đi. …Mà có Kế hoạch B không? |
 
 ### New page before stage T2, quietly (P3)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Mayor Plod | _(new)_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
-| Wombolder | _(new)_ | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
-| Wombolder | _(new)_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
-| Wombolder | _(new)_ | À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra. |
-| Wombolder | _(new)_ | Giao lưu với tụi nó một trận là yên ngay. |
+| Mayor Plod | _same_ | Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó. |
+| Wombolder | _same_ | Vậy Kế hoạch A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu. |
+| Wombolder | _same_ | …Khoan, kia là tui hả? Nhìn phong độ ghê. |
+| Wombolder | _same_ | À, Echo đó. Giao lưu xong là để lại Echo. Tiếng Ngân lệch là tụi nó thoát ra. |
+| Wombolder | _same_ | Giao lưu với tụi nó một trận là yên ngay. |
 
 ### New page after stage T2, Plan A lands (P4)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Kế hoạch A đang ngon lành. Rồi cái hầm sập xuống đầu tui. |
-| Mayor Plod | _(new)_ | …Vậy mà gọi là đi khẽ đó hả? |
-| Wombolder | _(new)_ | Kế hoạch B: mình leo lên cột đá, rồi trèo qua tường. |
+| Wombolder | _same_ | Kế hoạch A đang ngon lành. Rồi cái hầm sập xuống đầu tui. |
+| Mayor Plod | _same_ | …Vậy mà gọi là đi khẽ đó hả? |
+| Wombolder | _same_ | Kế hoạch B: mình leo lên cột đá, rồi trèo qua tường. |
 
 ### The Sprout (P5)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Pangrove | _(new)_ | Chào bạn! Mình là Pangrove. Mình đào mười hai cái hố, giờ hố nào cũng có Echo. |
-| Pangrove | _(new)_ | Bạn giúp mình đuổi tụi nó ra, rồi mình đi cùng bạn luôn! |
-| Pangrove | Kệ cái mầm đi. Cả tuần nay nó vậy á. Cứ chỉ chỉ. | À, đừng để ý cái mầm trên đầu mình. Cả tuần nay nó cứ chỉ về một hướng. |
-| Pangrove | Chắc hổng có gì đâu. | Chắc không có gì đâu. |
+| Pangrove | _same_ | Chào bạn! Mình là Pangrove. Mình đào mười hai cái hố, giờ hố nào cũng có Echo. |
+| Pangrove | _same_ | Bạn giúp mình đuổi tụi nó ra, rồi mình đi cùng bạn luôn! |
+| Pangrove | _same_ | À, đừng để ý cái mầm trên đầu mình. Cả tuần nay nó cứ chỉ về một hướng. |
+| Pangrove | _same_ | Chắc không có gì đâu. |
 
 ### New page after stage T3, Plan B comes down (P6)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Thấy chưa? Đấu Trường ngay kia kìa! Kế hoạch B thành công! |
-| caption | _(new)_ | Leo lên mất cả buổi sáng. Rớt xuống mất bốn giây. |
-| Wombolder | _(new)_ | …Được rồi. Kế hoạch C. |
+| Wombolder | _same_ | Thấy chưa? Đấu Trường ngay kia kìa! Kế hoạch B thành công! |
+| caption | _same_ | Leo lên mất cả buổi sáng. Rớt xuống mất bốn giây. |
+| Wombolder | _same_ | …Được rồi. Kế hoạch C. |
+| Wombolder | _same_ | Tui đi trước dò đường. Gặp nhau ở trại nha! |
 
 ### One Note (P7)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Acorn ngân nga đúng một nốt, suốt ngày. Cả làng không ai biết đó là nốt gì. | Bé Acorn ngân nga đúng một nốt suốt ngày. Cả làng không ai biết đó là nốt gì. |
-| caption | _(new)_ | Bé hay ngân nga xuống cái giếng cạn. Giếng chưa bao giờ đáp lại. |
-| Mayor Plod | _(new)_ | Tụi nhỏ làm thiệp chúc bác Cragmuff mau khỏe. Ai cũng nhớ tiếng bác húc cột. |
-| Mayor Plod | _(new)_ | Nhưng chưa ai dám mang đi đưa. |
-| your reply | _(new)_ | Để mình đưa cho. |
-| your reply | _(new)_ | …Bác ấy có cắn không? |
-| Mayor Plod | _(new)_ | Đâu có. Bác ấy chỉ húc thôi. |
+| caption | _same_ | Bé Acorn ngân nga đúng một nốt suốt ngày. Cả làng không ai biết đó là nốt gì. |
+| caption | _same_ | Bé hay ngân nga xuống cái giếng cạn. Giếng chưa bao giờ đáp lại. |
+| Mayor Plod | _same_ | Tụi nhỏ làm thiệp chúc bác Cragmuff mau khỏe. Ai cũng nhớ tiếng bác húc cột. |
+| Mayor Plod | _same_ | Nhưng chưa ai dám mang đi đưa. |
+| your reply | _same_ | Để mình đưa cho. |
+| Mayor Plod | _same_ | Nhờ bạn đưa giùm tụi nhỏ. Đưa tận móng bác Cragmuff nha. |
+| your reply | _same_ | …Bác ấy có cắn không? |
+| Mayor Plod | _same_ | Đâu có. Bác ấy chỉ húc thôi. |
 
 ### New page before stage T4, Coach Cocoa's rule (P8)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coach Cocoa | _(new)_ | Dừng lại! Hẻm núi này chuyên nuốt mấy đứa ra vẻ ta đây. Cấm vào một mình. |
-| Coach Cocoa | _(new)_ | Tìm một bạn đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua. |
-| Terradon | _(new)_ | Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không? |
+| Coach Cocoa | _same_ | Dừng lại! Hẻm núi này chuyên nuốt mấy đứa ra vẻ ta đây. Cấm vào một mình. |
+| Coach Cocoa | _same_ | Tìm một bạn đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua. |
+| Terradon | _same_ | Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không? |
 
 ### About Echoes, after stage T4 (P8a)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coach Cocoa | Echo hả? Hổng phải quái vật đâu. | Echo hả? Không phải quái vật đâu. |
-| Coach Cocoa | _(new)_ | Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi. |
-| Coach Cocoa | Là một trận vờn hay của ai đó, vẫn còn vang hoài. | Echo là vậy đó: một trận thật hay của ai đó, tới giờ vẫn còn vang. |
+| Coach Cocoa | _same_ | Echo hả? Không phải quái vật đâu. |
+| Coach Cocoa | _same_ | Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi. |
+| Coach Cocoa | _same_ | Echo là vậy đó: một trận thật hay của ai đó, tới giờ vẫn còn vang. |
 
 ### New page before side stage S2, The Undefeated Rump (P8b)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coach Cocoa | _(new)_ | Trại này có một nhà vô địch chưa từng thua. Chính là Echo của Wombolder kìa. |
-| Wombolder | _(new)_ | Cái mông thì y chang tui, mà duyên thì không có chút nào. |
-| Wombolder | _(new)_ | Vào đi, đánh tui đi. …Tui bên kia kìa. |
+| Coach Cocoa | _same_ | Trại này có một nhà vô địch chưa từng thua. Chính là Echo của Wombolder kìa. |
+| Wombolder | _same_ | Cái mông thì y chang tui, mà duyên thì không có chút nào. |
+| Wombolder | _same_ | Vào đi, đánh tui đi. …Tui bên kia kìa. |
 
 ### New page after side stage S2, a new champion
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Coach Cocoa | _(new)_ | Trại có nhà vô địch mới rồi! Muốn nói gì với nhà vô địch cũ không? |
-| Wombolder | _(new)_ | Nó đánh y chang tui. Nên suýt nữa là nó thắng rồi. |
+| Coach Cocoa | _same_ | Trại có nhà vô địch mới rồi! Muốn nói gì với nhà vô địch cũ không? |
+| Wombolder | _same_ | Nó đánh y chang tui. Nên suýt nữa là nó thắng rồi. |
 
 ### New page before stage T5, Plan C (P9)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Kế hoạch C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi. |
-| Terradon | _(new)_ | …Vậy là Kế hoạch A, mà đi bộ xa hơn… |
-| Pangrove | _(new)_ | Giữa đường có Echo, bạn với mình lo vụ đó. Coi chừng đá rơi nha! |
+| Wombolder | _same_ | Kế hoạch C: chạy thẳng qua hẻm núi tới cổng. Rồi tui ủi. |
+| Terradon | _same_ | …Vậy là Kế hoạch A, mà đi bộ xa hơn… |
+| Pangrove | _same_ | Giữa đường có Echo, bạn với mình lo vụ đó. Coi chừng đá rơi nha! |
 
 ### Ask Why, after stage T5 (P10)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Ba kế hoạch rồi đó! Làm sao mới vào gặp được bác Cragmuff đây? |
-| Terradon | Nhóc à. Con cứ hỏi làm sao vượt qua nó. Sao hổng hỏi vì sao nó đứng yên. | Con cứ hỏi làm sao để vào. Vậy có ai hỏi vì sao Cragmuff ở mãi trong đó chưa? |
-| Wombolder | …Tại nó lì? | …Tại bác ấy lì? |
-| Terradon | Tại nó đang đỡ một thứ. | Vì Cragmuff đang đỡ một thứ gì đó. |
-| Terradon | _(new)_ | Trăm năm trước, Tiếng Ngân cũng từng lệch một lần. Rồi nó tự ổn lại. |
-| Terradon | _(new)_ | Hình như có ai đó trồng cái gì đó… Zzz… |
-| Wombolder | _(new)_ | Trồng CÁI GÌ? |
+| Wombolder, a shout | _same_ | Tui tới đây! |
+| Wombolder | _same_ | …Ui da. Cánh cổng thắng rồi. |
+| Wombolder | _same_ | Ba kế hoạch rồi đó! Làm sao mới vào gặp được bác Cragmuff đây? |
+| Terradon | _same_ | Con cứ hỏi làm sao để vào. Vậy có ai hỏi vì sao Cragmuff ở mãi trong đó chưa? |
+| Wombolder | _same_ | …Tại bác ấy lì? |
+| Terradon | _same_ | Vì Cragmuff đang đỡ một thứ gì đó. |
+| Terradon | _same_ | Trăm năm trước, Tiếng Ngân cũng từng lệch một lần. Rồi nó tự ổn lại. |
+| Terradon | _same_ | Hình như có ai đó trồng cái gì đó… Zzz… |
+| Wombolder | _same_ | Trồng CÁI GÌ? |
 
 ### New page before stage T7, the old knock (P11)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Sir Prickle | _(new)_ | Đứng lại! Không ai được vào. Mà cũng chưa ai ra. Tôi bắt đầu lo rồi đó. |
-| Sir Prickle | _(new)_ | Muốn mở cổng phải gõ kiểu xưa: đứng trong vòng tròn tới khi cột ngân lên. |
-| Sir Prickle | _(new)_ | Hai Echo kia cũng muốn vào. Mà không biết xếp hàng. |
-| Sir Prickle | _(new)_ | Đúng tiếng gõ đó rồi! …Nhắn bác Cragmuff là phần ăn sáng vẫn còn nóng nha. |
+| Sir Prickle | _same_ | Đứng lại! Không ai được vào. Mà cũng chưa ai ra. Tôi bắt đầu lo rồi đó. |
+| Sir Prickle | _same_ | Muốn mở cổng phải gõ kiểu xưa: đứng trong vòng tròn tới khi cột ngân lên. |
+| Sir Prickle | _same_ | Hai Echo kia cũng muốn vào. Mà không biết xếp hàng. |
+| Sir Prickle | _same_ | Đúng tiếng gõ đó rồi! …Nhắn bác Cragmuff là phần ăn sáng vẫn còn nóng nha. |
 
 ### Go Away, before the Keeper (P12)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
+| caption | _same_ | Cragmuff ghì sừng xuống đất, giữ cho ngọn núi đứng yên. Một mình. |
 | Cragmuff | _same_ | Hừ. Đi chỗ khác. |
-| Wombolder | Hông. | Không. |
+| Wombolder | _same_ | Không. |
 | Cragmuff | _same_ | …Hừ. |
 
 ### A Good While · pages 1 and 2 (P13)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cragmuff | Đất ngân sai. Nó rung hoài. | Tiếng Ngân lệch rồi. Nó làm cả ngọn núi rung lên. |
-| Cragmuff | Núi thì không được lệch tông. Nên ta giữ cho nó yên. | Núi thì không được lệch tông. Nên ta đỡ cho nó đứng yên. |
-| Cragmuff | _(new)_ | Đứng gần ta là bị đá rơi trúng. Nên ta mới đuổi hết đi. |
-| Wombolder | Vậy là ông đỡ nguyên một ngọn núi. Một mình. Bằng cái mặt. | Vậy là bác đỡ nguyên một ngọn núi. Có một mình. Bằng cái mặt. |
-| Wombolder | _(new)_ | Sao bác không nhờ ai giúp? |
-| Cragmuff | _(new)_ | Núi thì không nhờ ai. |
-| Wombolder | _(new)_ | …Ừm. Tui cũng vậy. |
-| Terradon | _(new)_ | Thì khỏi nhờ. Cụ với tụi nhỏ ngồi chơi thôi mà. Ngồi ngay chỗ đang rung. |
+| Cragmuff | _same_ | Tiếng Ngân lệch rồi. Nó làm cả ngọn núi rung lên. |
+| Cragmuff | _same_ | Núi thì không được lệch tông. Nên ta đỡ cho nó đứng yên. |
+| Cragmuff | _same_ | Đứng gần ta là bị đá rơi trúng. Nên ta mới đuổi hết đi. |
+| Wombolder | _same_ | Vậy là bác đỡ nguyên một ngọn núi. Có một mình. Bằng cái mặt. |
+| Wombolder | _same_ | Sao bác không nhờ ai giúp? |
+| Cragmuff | _same_ | Núi thì không nhờ ai. |
+| Wombolder | _same_ | …Ừm. Tui cũng vậy. |
+| Terradon | _same_ | Thì khỏi nhờ. Cụ với tụi nhỏ ngồi chơi thôi mà. Ngồi ngay chỗ đang rung. |
 
 ### A Good While · page 3, the quiet page
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Một lúc lâu không ai nói gì. Một lúc lâu dễ chịu. | Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng. |
+| caption | _same_ | Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng. |
 
 ### New page, the card (P13b)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cragmuff | _(new)_ | …Trong thiệp, tụi nhỏ vẽ sừng ta bé quá. |
+| Cragmuff | _same_ | …Trong thiệp, tụi nhỏ vẽ sừng ta bé quá. |
+| Cragmuff | Ta tưởng tại ta húc sai. Nên ta trốn trong này, không nói với ai. | Ta tưởng tại ta húc sai, nên trốn vào đây, chẳng nói với ai. |
 
 ### A Good While · page 4, the clue (P14)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cragmuff | _(new)_ | Ta buông núi ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông. |
-| Cragmuff | Không phải ta. Chưa bao giờ là ta. | Ta cứ tưởng là lỗi của ta. Không phải. Từ đầu tới giờ đều không phải tại ta. |
-| Cragmuff | …Hừ. Cấm kể với ai là ta đã ngồi xuống. | …Hừ. Cấm kể ai nghe chuyện ta ngồi xuống. |
-| Wombolder | Kể hết luôn. | Tui kể cho cả làng nghe. |
+| Cragmuff | _same_ | Ta buông núi ra, ngồi xuống với mấy đứa rồi. Vậy mà Tiếng Ngân vẫn lệch tông. |
+| Cragmuff | _same_ | Ta cứ tưởng là lỗi của ta. Không phải. Từ đầu tới giờ đều không phải tại ta. |
+| Cragmuff | _same_ | …Hừ. Cấm kể ai nghe chuyện ta ngồi xuống. |
+| Wombolder | _same_ | Tui kể cho cả làng nghe. |
 
 ### For One Day · page 1, the headbutt (P16)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | lettering | _same_ | ĐÔ~ |
-| Mayor Plod | _(new)_ | Cả làng dậy đúng giờ rồi! Lâu lắm tôi mới được ăn sáng vào buổi sáng! |
-| caption | Thung Lũng ngân chuẩn tông. Được một đêm. | Cả Thung Lũng lại ngân đúng tông. Nhưng chỉ được tới giờ đi ngủ. |
+| Mayor Plod | _same_ | Cả làng dậy đúng giờ rồi! Lâu lắm tôi mới được ăn sáng vào buổi sáng! |
+| caption | _same_ | Cả Thung Lũng lại ngân đúng tông. |
 
 ### New page, the Coliseum at last (P15)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cragmuff | _(new)_ | Nhóc tới đây để giao lưu mà. Cổng mở rồi đó. …Một trận thôi. |
-| caption | _(new)_ | Cragmuff nói một trận thôi. Vậy mà cả làng ra giao lưu nguyên ngày. |
+| Cragmuff | _same_ | Nhóc tới đây để giao lưu mà. Cổng mở rồi đó. …Một trận thôi. |
+| caption | _same_ | Cragmuff nói một trận thôi. Vậy mà cả làng ra giao lưu nguyên ngày. |
+| caption | _same_ | Tới giờ đi ngủ, Tiếng Ngân lại lệch. Cả ngọn núi rung lên. |
 
 ### For One Day · page 2, the royal order
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| scroll | Theo lệnh hoàng gia: cấm dân vờn bén mảng. | Lệnh hoàng gia: không tiếp khách tới giao lưu. |
-| Mayor Plod | Cái giếng này khô cả trăm năm rồi mà. | Giếng này cạn cả trăm năm rồi. Sao giờ lại đầy nước biển? |
-| Wombolder | …Hoàng gia là ai dị? | …Hoàng gia nào vậy? |
+| scroll | _same_ | Lệnh hoàng gia: không tiếp khách tới giao lưu. |
+| Mayor Plod | _same_ | Giếng này cạn cả trăm năm rồi. Sao giờ lại đầy nước biển? |
+| Wombolder | _same_ | …Hoàng gia nào vậy? |
 
 ### New page, who goes and who stays (P17)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _(new)_ | Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch. |
-| Wombolder | _(new)_ | Tui ở lại đây. Phải có người ngồi đỡ núi chung với bác Cragmuff chứ. |
-| Wombolder | _(new)_ | Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà. |
-| Terradon | _(new)_ | Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ. |
-| your reply | _(new)_ | Phải có người đi hỏi vì sao chứ. |
-| your reply | _(new)_ | Vậy là… đi biển miễn phí hả? |
+| Wombolder | _same_ | Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch. |
+| Wombolder | _same_ | Tui ở lại đây. Phải có người ngồi đỡ núi chung với bác Cragmuff chứ. |
+| Wombolder | _same_ | Mà lâu lâu tui sẽ trồi lên. Tui hay vậy mà. |
+| Pangrove | Mình cũng ở lại. Cái mầm vẫn cứ chỉ về hướng đó. Chắc không có gì đâu. | Mình cũng ở lại. Cái mầm vẫn chỉ về hướng cũ. Chắc không có gì đâu. |
+| Terradon | _same_ | Con cứ đi theo dòng nước. Cụ theo sau. …Đừng chờ cụ. |
+| your reply | _same_ | Phải có người đi hỏi vì sao chứ. |
+| your reply | _same_ | Vậy là… đi biển miễn phí hả? |
 
 ### The count · its own page, the seven lights
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _(new)_ | Thú Giữ Nốt ĐÔ đã đúng nốt trở lại. Được một rồi. Còn sáu. |
+| caption | _same_ | Thú Giữ Nốt ĐÔ đã đúng nốt trở lại. Được một rồi. Còn sáu. |
 
 ### For One Day · last pages
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Đêm đó, mặt đất ngân đáp lại. | Đêm đó, lần đầu tiên, mặt đất ngân đáp lại. |
+| caption | Đêm đó, Acorn lại ngân xuống giếng. | Đêm đó, bé Acorn lại ngân nga xuống giếng. |
+| caption | Lần này, cái giếng ngân đáp lại. | Lần này, giếng ngân nga đáp lại. |
 | caption | _same_ | Chương 2 · Lúc Triều Rút · Sắp ra mắt |
 
 ### The Keeper fight (stage T8) and the stage rule
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| label | {title} · ĐANG GỒNG | {title} · ĐANG GẮNG ĐỠ |
-| caption | Nó không còn nhìn bạn nữa. | Cragmuff hết để ý tới bạn rồi. |
-| Terradon | Terradon: …Còn chỗ cho một đứa nữa nè. | Terradon: …Còn chỗ cho một đứa nữa đó. |
-| Wombolder | Wombolder: Bạn có vô hông dị? | Wombolder: Bạn vào đây đỡ chung với tụi tui đi! |
-| Terradon | Terradon: Ừm. Nặng ghê. Chia nhau hông? | Terradon: Ừm. Nặng quá. Vào đỡ chung với cụ không? |
-| Wombolder | Wombolder: Vòng tròn! Chen vô hết! | Wombolder: Cả nhóm vào vòng tròn! Đứng sát lại! |
-| Wombolder | Wombolder: Xích qua chút coi. | Wombolder: Xích qua một chút nha bác. |
+| label | _same_ | {title} · ĐANG GẮNG ĐỠ |
+| caption | _same_ | Cragmuff quay lưng lại với bạn, lo đỡ cả ngọn núi. |
+| Terradon | _same_ | Terradon: …Còn chỗ cho một đứa nữa đó. |
+| Wombolder | _same_ | Wombolder: Bạn vào đây đỡ chung với tụi tui đi! |
+| Terradon | _same_ | Terradon: Ừm. Nặng quá. Vào đỡ chung với cụ không? |
+| Wombolder | _same_ | Wombolder: Cả nhóm vào vòng tròn! Đứng sát lại! |
+| Wombolder | _same_ | Wombolder: Xích qua một chút nha bác. |
 | caption | _same_ | Cragmuff ngồi xuống. |
-| Terradon | Terradon: Ừm. Để ta. | Terradon: Ừm. Để cụ lo. |
-| Wombolder | Wombolder: Cột! Của tui! | Wombolder: Cây cột đó để tui! |
-| rule | Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi. | Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi. |
+| Terradon | _same_ | Terradon: Ừm. Để cụ lo. |
+| Wombolder | _same_ | Wombolder: Cây cột đó để tui! |
+| rule | _(new)_ | Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi. |
 
 ### The stages' names, at the end of a briefing's first line
 
