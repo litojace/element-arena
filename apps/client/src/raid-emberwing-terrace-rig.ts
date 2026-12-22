@@ -20,7 +20,6 @@ import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import type { LayerAt } from "./raid-layers";
 import {
-  RIM,
   SCORCH_R,
   brazierLook,
   nz,
@@ -31,6 +30,7 @@ import {
   terracePieces,
   trailPlacement,
 } from "./raid-emberwing-terrace";
+import { RIM } from "./raid-emberwing-brazier";
 
 type G = Phaser.GameObjects.Graphics;
 type Img = Phaser.GameObjects.Image;
