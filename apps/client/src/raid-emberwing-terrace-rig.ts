@@ -30,7 +30,7 @@ import {
   terracePieces,
   trailPlacement,
 } from "./raid-emberwing-terrace";
-import { RIM } from "./raid-emberwing-brazier";
+import { RIM } from "./sky-terrace/brazier";
 
 type G = Phaser.GameObjects.Graphics;
 type Img = Phaser.GameObjects.Image;

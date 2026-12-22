@@ -11,7 +11,7 @@ import {
   speckle,
   type AddPiece,
   type Ctx,
-} from "./raid-emberwing-paint";
+} from "./kit";
 
 /** The brazier bowl's geometry (relative to the brazier's world point). */
 export const RIM = { y: -10, rx: 32, ry: 13, irx: 27, iry: 9.6, iy: -9 };

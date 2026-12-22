@@ -21,7 +21,7 @@ import {
   EMBERWING as E,
   brazierLifetime,
 } from "../../../packages/shared/src/raid";
-import { brazierPieces } from "./raid-emberwing-brazier";
+import { brazierPieces } from "./sky-terrace/brazier";
 import {
   TAU,
   crackLine,
@@ -30,7 +30,7 @@ import {
   type AddPiece,
   type Ctx,
   type TerracePiece,
-} from "./raid-emberwing-paint";
+} from "./sky-terrace/kit";
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 /** Scorch base radius in the atlas (scaled to the patch radius each frame). */
