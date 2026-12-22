@@ -74,6 +74,10 @@ export interface RaidStoryPhase {
     bot: Fighter,
     input: Input,
   ): Input | undefined;
+  /** How ready `by` is to go for `p` while it holds (Arena.botTargetWeight), or no say. */
+  targetWeight?(p: Fighter, by?: Fighter): number | undefined;
+  /** What a hit is worth while it holds: `amount`, or its own number. */
+  hitWorth?(target: Fighter, amount: number, owner: string): number;
 }
 
 /**

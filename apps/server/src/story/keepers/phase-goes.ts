@@ -61,6 +61,9 @@ export interface PhasePlan {
   begin?(ctx: RaidStoryContext): void;
   /** A new go, from the phase's beginning. */
   go(ctx: GoContext): PhaseGo;
+  /** Who the phase's foes go for, and what a hit is worth (RaidStoryPhase). */
+  targetWeight?: RaidStoryPhase["targetWeight"];
+  hitWorth?: RaidStoryPhase["hitWorth"];
 }
 
 /** Whoever is down when a go starts stands up with this share of health. */
@@ -111,6 +114,8 @@ export function phaseInGoes(
   return {
     at: plan.at,
     keepsUp: [playerId],
+    targetWeight: plan.targetWeight,
+    hitWorth: plan.hitWorth,
     begin(ctx) {
       lost = 0;
       const { raid } = ctx.arena;
