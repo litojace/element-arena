@@ -1,0 +1,223 @@
+# App Store screenshots
+
+Ten landscape screenshots of the real game, at the sizes App Store Connect
+asks for, each laid out as a marketing shot in the style of the big App
+Store games: one composition per shot (a big headline, a sticker or two,
+the game's own champions acting round the real game screen at its best
+moment) over a panorama whose colours, gold ribbon, floor and seam
+medallions run on from one shot into the next, so the row reads as one
+long strip when swiped. They are rendered by a script, so they can be made
+again whenever the game changes:
+
+```bash
+npx playwright test --config scripts/app-store/playwright.config.ts
+```
+
+The files land in `app-store-screenshots/` (not committed):
+
+| Folder           | Display in App Store Connect                                    | Size (landscape) |
+| ---------------- | --------------------------------------------------------------- | ---------------- |
+| `iphone-medium/` | iPhone with Dynamic Island, medium display (iPhone 16 / 17 Pro) | 2622 × 1206      |
+| `iphone-large/`  | Optional: iPhone with Dynamic Island, large display (Pro Max)   | 2868 × 1320      |
+| `ipad-13/`       | iPad 13" display (iPad Pro 13" M4 / M5, iPad Air 13")           | 2752 × 2064      |
+| `raw/`           | The plain captures, before the layout (PNG; also valid uploads) | as above         |
+
+App Store Connect **requires** the iPhone medium display set and, since the
+app runs on iPad, the **iPad 13" display** set. It accepts 1 to 10
+screenshots per size in PNG or JPEG, without alpha channels. The iPhone
+large set is optional (App Store Connect scales the medium set for it), so
+the default deliverable is the medium and iPad sets; `DEVICES=iphone-large`
+renders it if a store page ever wants it. The smaller iPads (12.9", 11", and older) use
+the 13" set scaled down when they have none of their own. The 13" slot also
+accepts the old 12.9" size, 2732 × 2048, but the script makes 2752 × 2064,
+the size of today's 13" iPads (checked 6 Dec 2026).
+
+The designed files are JPEG (quality 92), so they have no alpha channel,
+as App Store Connect asks. `DEVICES=ipad-13` (or `iphone-medium`,
+`iphone-large`, comma separated) renders only those sizes, and
+`FRAME_ONLY=1` lays out the raw captures again without playing the game,
+to iterate on the design in seconds. Upload the files in their numbered order: the first is the
+one people see first, in search results and on the product page. Sizes and
+rules: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications).
+
+## The screenshots
+
+In upload order; the first is the hook. Headlines are in the game's English
+voice (docs/localization.md, "English (en)"); each background takes the
+colour the game already gives that mode or element (`--mode-*`, `--el-*`,
+read from the tokens, never retyped).
+
+| #   | Composition (around a real screen)                                                                                                                                                                                                | Headline                     | Colour          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------- |
+| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad on its danger zone: Wombolder stamping, Tidefin pointing, Lumoth (a moth) flying up, Mystowl saluting                                                      | SQUAD UP. BOSS DOWN.         | `mode-raids`    |
+| 2   | A diagonal VS split, a gold lightning seam: Cindrake (fire) leaps at the screen in three-quarter view, paw reaching, speed lines behind; Glacelle (ice) floats on the other side, guard up                                        | 1V1 ME, BESTIE               | `mode-duel`     |
+| 3   | A group photo of every champion in rows on the floor, each with an act and a mood of its own (`ROLL_CALL`: a stretch, a high five between neighbours, sitting, a kick, thinking, a bow, a dance, sneaking, jumps in the back row) | 18 FIGHTERS. 9 ELEMENTS.     | `el-psychic`    |
+| 4   | The blue duo fired up on its spot (Voltkit jumping in, waving); the red duo squares up, hands on hips, Mystowl flying over Pangrove to call them out                                                                              | BRING YOUR DUO               | `mode-teams`    |
+| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in off the floor, Pyranda charges along it, Shadopus flinches                                                                                        | EVERYONE VS. EVERYONE        | `mode-ffa`      |
+| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                                                                             | CLIMB 70 FLOORS              | `mode-spire`    |
+| 7   | The Plaza with chat bubbles, hearts and a star round it, Sunbara hopping up to wave: edge to edge on the iPhone, on a screen of its own on the iPad (its HUD runs down both sides, so no fade washes over it)                     | THE PLAZA IS THE VIBE        | `el-nature`     |
+| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights: hands on hips, a salute, a jump, a dance                                                                                                                   | FITS FOR DAYS                | `el-fire`       |
+| 9   | Pets peeking round the screen; Tidefin strolls in with its Shellkin, a Sproutling (which flies) bobbing overhead                                                                                                                  | PETS THAT TAG ALONG          | `el-aura`       |
+| 10  | Roulette (NEW): the real PLAY screen with its Roulette card; a big "?" spins champions out, and Coilemur has landed, dizzy                                                                                                        | RANDOM FIGHTER. EVERY ROUND. | `mode-roulette` |
+
+## The champions round the screens
+
+The champions are drawn as the v8 key art draws them
+([creative assets](store/creative-assets.md)), never as die-cut stickers
+(owner, 16 Dec: "the shadow baked straight into the sticker looks quite
+bad, and each sticker has only one pose"). `scripts/app-store/figures.ts`:
+
+- **The game's own art and line.** `creatureSvg` and `petSvgById`, with
+  their own 0.8 outline (`OUTLINE_WEIGHT`), no sticker edge and no drop
+  shadow on the figure; the menu art's flat ground ellipse is taken out.
+- **Each one acts, its own way.** Poses turn the arms, legs, tail and head
+  round the joints the match rig uses (`store-art/pose.ts`), from a set of
+  acts (`ACTS`: cheer, wave, point, guard, kick, leap, shrug, sit, high
+  five, tuck, reach, salute, hips, dance, bow, stretch, stomp, sneak, walk,
+  think, scared), each with a mood (the game's five faces). No two figures
+  on one device's set share an act and a mood (owner, 16 Dec: "đa dạng và
+  unique, đừng bị lặp lại"): `actor` throws on a repeat, naming both. An arm turns no further than about 100 degrees: past
+  that, the paw goes behind the head on these champions.
+- **A shadow only on a floor.** The panorama has a floor (`floor` in
+  `compose.ts`): one shade across the whole strip below a horizon, so it
+  joins at the seams; a shot with its own backdrop lays it again over that.
+  A figure over it casts its silhouette on it from one light, high in front
+  and to the left (`LIGHT`, through `store-art/v8/shadows.ts`); the Shop's
+  line-up is lit from straight above (`SPOTLIT`). A figure jumping or
+  flying over the floor leaves its shadow on the floor under it, fainter
+  the higher it is; one with no floor under it in the picture (above the
+  horizon, a pet peeking round the screen or clinging to a word) casts
+  none. Every shadow lies whole on the floor, in sight: `actor` and
+  `petActor` throw when one would climb above the horizon (up the wall
+  behind) or lie under a seam's medallion (16 Dec: Coilemur's on the FFA
+  shot, Mystowl's on Teams). A figure further back on the floor casts its
+  shadow higher up it, nearer the horizon. A figure in the air is at most
+  1.2 of its own height above its shadow (`MAX_JUMP`): higher, the shadow
+  reads as an orphan under a floating figure (round 9, Sunbara on the
+  FFA shot). One that must go higher flies above the horizon instead,
+  where it casts none (the Pets shot's Sproutlings, Mystowl on Teams).
+- **Real-world physics, even in a cartoon** (owner, 16 Dec). A figure
+  standing on the floor leans 10 degrees at most, or `actor` throws (it
+  would fall); only champions and pets that fly or float stay up (Lumoth,
+  Mystowl, Glacelle, Duskveil, a Sproutling), the rest are mid-jump off the
+  floor with their shadow under them; nothing hangs off a word; and one
+  light casts every shadow. Nothing touches a prop: every sticker, speech
+  bubble, heart and star registers its box (`keepClear`), as does the
+  Roulette dice, and once a shot is laid out `finishShot` throws if a
+  figure comes within 2 u (about 24 px on the iPhone) of one; the FFA
+  ring's triangles are props too. A sticker reaches at most 2.5 u into a
+  real screen's playfield (`gameScreen`, `label`: over its frame, never
+  over its play), and stickers and bubbles stay off the screen's buttons,
+  labels and name tags (placed by eye on both devices: the Plaza's are).
+- **Props stay in the paw.** A champion that holds something (Tidefin's
+  fin-blade, Pyranda's chestnut, Astrabun's mallet: `data-held` in its
+  art) keeps that paw within 45 degrees of where it holds it: turned
+  further, the prop swings behind the head, which is drawn over the arms,
+  and reads as stuck to the head (owner, 16 Dec). `actor` throws on it; an
+  act that needs that paw up is done with the free one (`mirrored(act)`
+  with `flip`, the same look).
+- **Three-quarter for a leap.** From the side these champions' limbs hide
+  under their big heads, so a leap or a charge is drawn three-quarter
+  (`ACTS.reach`: leaning in, the near paw reaching, legs and tail
+  trailing), with ink speed lines behind (`speedLines`).
+- **Clear of the seams.** No figure, shadow, sticker or bubble lies on a
+  seam's medallion, so the strip joins cleanly: `clearOfSeams` throws when
+  one would, naming the shot, the thing and the seam, and `seamRoom` says
+  how far in from an edge a figure must stand where the medallion sits by
+  the floor.
+- **Skills stay in the screens.** The battle draws its effects as light for
+  a dark court; laid on the bright poster colours outside the screen they
+  wash out (tried 16 Dec with Crest Flare and Frost Breath, captured as the
+  v6 key art did). Every fight screen is caught at its ultimates instead.
+
+The fights (1, 2, 4, 5, 6) are captured at their peak: ultimates go off in
+the last ticks (`MOMENTS` in `screenshots.spec.ts`), the battle runs on in
+an 8-frame burst (saved to `raw/<device>/burst/`), and the frame with the
+most effects is kept unless `PICK` names one (`PICK=raid:3`); the picks
+made by eye are in the script. Every real screen is shown whole, at its own aspect, inside a device frame whose bezel keeps the rounded corners off the HUD (owner, 8 Dec). No character's face is covered or
+turned away, and no word sits on busy art.
+
+Roulette (shot 10) is a free-for-all where nobody picks: everyone gets a
+random fighter each round (`FILL_MATCH.roulette`, the `random` rule), and
+it is marked NEW on the PLAY screen; its colour is `--mode-roulette`, as on
+that screen's card.
+
+Every number is checked against the code (18 `FIGHTER_IDS` in 9
+elements, 70 `SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3, a
+party of 4, 504 champion skins; checked 16 Dec): the champions, elements,
+Spire floors, raid bosses and pet names are read from the code by
+`compose.ts`; recheck the rest when the game changes (CLAUDE.md, "What
+goes out uses the latest information").
+
+The Plaza follows the clock and chance (its walkers wander, its pitch bots
+score, its Orb Shower comes every quarter hour, its pigeons walk and fly
+at random), so its capture pins them (`MOMENTS.plaza` in
+`screenshots.spec.ts`, the `plaza` scene in `scenes.ts`), and every run
+frames the same Plaza:
+
+- the page's `Math.random` is seeded (`__seed`), and its clock moved by
+  under 15 minutes so it stands 7 minutes before the next Orb Shower,
+  never in one (`__showerIn`; time still runs);
+- on the iPhone the player stands 265 world units left of where it
+  arrives (`__standAt`), so the camera shows the PLAZA MAP board clear of
+  the headline, the player beside a jump pad, not on one (one standing on
+  a pad bounces);
+- the Stroller, the Sightseer and the Dancer stand at fixed spots near the
+  player (`__folkSpots`, with a device's own in `__folkSpotsOn`, since
+  each camera frames its own patch), clear of the banner, the Orb Shower
+  line, the jump pads, the lamp posts, the fountain and the stickers; both
+  Runway Models stand off the top, out of the Orb Shower line; everyone
+  else stands still, and so do the pitch bots (their goals flash on the
+  pitch and post to the feed); on the iPhone the corgi is held on a spot
+  of open paving (`__petSpot`: it wedged itself against the Sightseer, or
+  sat under the GIFTS button);
+- the capture waits until the browser draws each townsperson on its spot
+  (it walks them over, rather than jumping), then for a calm moment: every
+  pigeon on the ground and clear of the people from their feet up past
+  their name tags, the corgi clear of them too, no emote bubble fading in
+  or out, no feed line and no event banner. It throws after 30 s, naming
+  what never settled.
+
+Its hearts sit over the grass and trees, where no pigeon walks. The store build has no Beta mark, and the script hides
+`.beta-tag` in case a screen shows one.
+
+## How they are made
+
+`scripts/app-store/screenshots.spec.ts` runs the real client in the visual
+harness (`tests/visual`), signed in as "Blaze". Battles are the real server
+simulation running in the page, stepped one tick at a time with scripted
+inputs, so a run draws the same frames; the store set swaps in other
+champions and holds the raid boss clear of the squad (`MOMENTS`), which the
+README's pictures never see. The browser emulates each device: its size in
+points at its scale, touch, and the safe-area insets. Each capture is then
+laid out by `scripts/app-store/compose.ts` with Poster's faces (Anton
+headlines, kickers, tags and stickers; Archivo in the speech bubbles; the
+wordmark keeps its own Barlow tagline), the game's colour
+tokens (`scripts/app-store/tokens.ts`) and its own art (the champions and
+pets through `figures.ts`, skins, the raid splash paintings). The App Store rounds the corners, so nothing that matters sits
+in them. The wordmark is `scripts/app-store/wordmark.svg` (owner, 8 Dec):
+swap that file to change it.
+
+The iPad set is the game's own iPad layout, not the phone's shots scaled
+up: the browser is the iPad app's web view (iPadOS says it is a Mac with
+touch, as in `tests/visual/ipad-app-screens.spec.ts`) at the iPad Pro 13"
+size, 1376 × 1032 points at 2x, with only the home bar's inset (an iPad
+has no notch). See [the iOS app, iPad](ios-app.md#ipad).
+
+To change a shot's words, colour or composition, edit `SHOTS` in `scripts/app-store/compose.ts`; to change the screen, its scene in `scripts/app-store/scenes.ts` (the Spire, Shop, Pets and Roulette scenes live there too; all but Roulette are shared with the README). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
+`SCENES=duel,ffa` renders only those (by scene name); `RAID_BOSS` and `RAID_ATTACK` try
+another boss.
+
+App Review Guideline 2.3.3 asks that screenshots "show the app in use";
+text overlays are allowed. Keep every shot a real screen of the game.
+
+## Checking the cast
+
+After the shots are made, `npx tsx scripts/app-store/cast-sheet.ts` crops
+every champion and pet alone from the finished files and lays them out on
+one sheet per device (`app-store-screenshots/cast-<device>.png`), enlarged
+nearest-neighbour up to 4×, each with its shot, act and mood. Look at every
+figure on it before the pictures go out: props in the paw and clear of the
+head, ears, tails, wings, crests and capes whole, not hidden behind their
+own body or poking through it, no face covered, and nothing cut by a
+seam, a screen or a prop.

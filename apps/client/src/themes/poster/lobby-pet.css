@@ -1,0 +1,122 @@
+/* The pet you take along, beside your fighter in the Lobby (pets/lobby-pet.ts,
+   docs/pets.md "In the Lobby"; owner, 5 Dec 2026).
+
+   It stands on your fighter's left, level with it (owner, 15 Dec: "Pet
+   ngang hàng", which replaces the 5 Dec "đứng sát sát vô tướng xíu"): its
+   feet on the fighter's ground line (93% down the figure, where the
+   fighter's shadow lies), its middle 9% of the figure outside the figure's
+   left edge, clear of the fighter's body, its box 40% of the figure (the
+   pet draws about a third of the fighter's height). Its canvas is drawn in
+   front of the fighter's, so nothing that canvas draws (a halo, a ring on
+   the ground, a glow) ever covers the pet (owner, 15 Dec: "vòng nằm sau
+   pet"). It stands in the room the left seat leaves while you are alone.
+   The INVITE keeps the right.
+
+   The canvas is larger than the pet's box, by the frame its rig sets on
+   it (pets/pet-frame.ts: room for a hover, a hop, raised arms and every
+   effect it draws, never cut): --pet-fx-size boxes a side, the art box's
+   middle --pet-fx-mid and its ground --pet-fx-ground in from its corner. */
+:root[data-ui="poster"] .lobby-layer :is(.lobby-pet, .lobby-pet-shadow) {
+  --pet: 40%;
+  --pet-x: -9%;
+  --pet-floor: 93%;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-pet {
+  position: absolute;
+  /* Over the fighter's canvas (lobby.css: the art's box and its live rig
+     are at 1). Its shadow below stays on the floor, under the fighter. */
+  z-index: 2;
+  left: calc(var(--pet-x) - var(--pet) * var(--pet-fx-mid));
+  top: calc(var(--pet-floor) - var(--pet) * var(--pet-fx-ground));
+  width: calc(var(--pet) * var(--pet-fx-size));
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  /* Its own compositing layer, as the fighter's canvas has (lobby.css): a
+     frame takes it as it is instead of repainting the Lobby round it. */
+  will-change: transform;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-pet.is-ready {
+  opacity: 1;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .lobby-layer .lobby-pet {
+  transition: none;
+}
+
+/* Its shadow: the Lobby's ink, as its fighter's (--lobby-shadow-ink,
+   themes/poster/lobby.css; owner, 5 Dec: the pet's shadow must match the
+   fighter's), a crisp ellipse with no outline, and the size and place every
+   other place gives it (pets/pet-art.ts petShadowShape, set in art units by
+   pets/lobby-pet-shadow.ts): a Shellkin's its shell's on the floor, 90 wide
+   and 4:1 from the front, its feet inside it and its front edge 5 units past
+   the ground ("B4", owner, 5 Dec); the others' 48 wide, 9 deep. It was drawn
+   as --lobby-shadow's core, 55% of its box, and when the fighters' lighter
+   rim went (7 Dec) a Shellkin's shrank to 52 units under a 75-unit shell
+   (owner, 17 Dec). Smaller and fainter as its pet rises (a hop, a flier's
+   hover: --pet-shade, set by pets/lobby-pet-rig.ts), as a real shadow does. */
+:root[data-ui="poster"] .lobby-layer .lobby-pet-shadow {
+  /* One art unit: the pet's box is 100 of them. */
+  --u: calc(var(--pet) / 100);
+  --w: calc(var(--u) * var(--pet-shadow-w));
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--pet-x) - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: var(--pet-shadow-w) / var(--pet-shadow-h);
+  top: calc(var(--pet-floor) + var(--u) * var(--pet-shadow-y));
+  transform: translateY(-50%);
+  scale: var(--pet-shade, 1);
+  opacity: var(--pet-shade, 1);
+  border-radius: 50%;
+  background: var(--lobby-shadow-ink);
+  pointer-events: none;
+}
+
+/* A friend's pet stands beside them the same way: its host lies over the
+   friend's art box (lobby-screen.ts slotMarkup). The host makes no layer
+   of its own, so the pet sorts against that friend's canvas as yours does
+   against your fighter's: the pet over it, its shadow under it. */
+:root[data-ui="poster"] .lobby-layer .lobby-seat-pet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* With friends everyone stands close (lobby-party.css, --place): the row
+   takes --pet-room of a fighter more on the left of everyone with a pet
+   (--pets, set by lobby-screen.ts), so each pet stands beside its own
+   fighter, clear of the friend's body there. Everyone grows a little
+   smaller to make that room (owner, 5 Dec: "zoom ra xíu nữa cho có chỗ";
+   four pets: "kiểu ảnh 2"). 0.3 since the pets stand level with their
+   fighters, 0.12 of a fighter further out (15 Dec; 0.18 before). */
+:root[data-ui="poster"] .lobby-layer .lobby-party {
+  --pet-room: 0.3;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party.has-pet:is(
+    [data-count="2"],
+    [data-count="3"],
+    [data-count="4"]
+  ) {
+  --units: calc(2 * var(--place) + 0.75 + var(--pets, 1) * var(--pet-room));
+}
+:root[data-ui="poster"] .lobby-layer .lobby-party.has-pet[data-count="3"] {
+  --units: calc(3 * var(--place) + 0.75 + var(--pets, 1) * var(--pet-room));
+}
+:root[data-ui="poster"] .lobby-layer .lobby-party.has-pet[data-count="4"] {
+  --units: calc(4 * var(--place) + 0.2 + var(--pets, 1) * var(--pet-room));
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party.has-pet:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > .lobby-fighter.has-pet {
+  margin-left: calc(var(--member) * ((var(--place) - 1) / 2 + var(--pet-room)));
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party.has-pet:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > .lobby-slot-wrap.has-pet {
+  margin-left: calc(var(--member) * var(--pet-room));
+}

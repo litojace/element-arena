@@ -1,0 +1,1435 @@
+[
+ {
+  "id": "voltkit",
+  "name": "Voltkit",
+  "element": "电",
+  "elementId": "electric",
+  "role": "远程速攻",
+  "description": "触角里储满静电的小蜜袋鼯。滑翔躲开一切麻烦，远程输出依旧致命。",
+  "color": "#ffd65b",
+  "health": 135,
+  "speed": 270,
+  "reach": 680,
+  "basic": {
+   "name": "电火花镖",
+   "icon": "spark-dart",
+   "description": "一道飞快的电光弹。",
+   "kind": "projectile",
+   "damage": 6,
+   "interval": 0.27
+  },
+  "skills": [
+   {
+    "name": "静电长枪",
+    "icon": "static-lance",
+    "description": "朝瞄准方向射出一道极速电光。短暂麻痹。",
+    "kind": "projectile",
+    "damage": 20,
+    "cooldown": 8,
+    "status": "paralysis"
+   },
+   {
+    "name": "避雷针",
+    "icon": "lightning-rod",
+    "description": "在瞄准处插下避雷针 3 秒：穿过你与避雷针之间连线的敌人会受到伤害并被麻痹。墙会切断连线。",
+    "kind": "zone",
+    "damage": 10,
+    "cooldown": 10,
+    "status": "paralysis"
+   },
+   {
+    "name": "静电滑翔",
+    "icon": "static-glide",
+    "description": "一次电爆推开并减速附近的敌人，然后你开始滑翔：腾空并加速 30%。",
+    "kind": "buff",
+    "damage": 0,
+    "cooldown": 12,
+    "status": "haste"
+   }
+  ],
+  "ultimate": {
+   "name": "雷暴",
+   "icon": "thunderstorm",
+   "description": "四道雷电劈向离瞄准点最近的敌人，场上任何位置都行。每道都会麻痹。",
+   "kind": "storm",
+   "damage": 14,
+   "cooldown": 20,
+   "status": "paralysis"
+  },
+  "skins": [
+   {
+    "id": "voltkit-stormcrown",
+    "name": "风暴亡魂",
+    "rarity": "mythical"
+   },
+   {
+    "id": "voltkit-goldmend",
+    "name": "雷釉",
+    "rarity": "mythical"
+   },
+   {
+    "id": "voltkit-nova-vanguard",
+    "name": "脉冲信使",
+    "rarity": "legendary"
+   },
+   {
+    "id": "voltkit-sky-pirates",
+    "name": "风暴私掠者",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "coilemur",
+  "name": "Coilemur",
+  "element": "电",
+  "elementId": "electric",
+  "role": "擒拿手",
+  "description": "环尾狐猴，条纹尾巴是一块活的电磁铁。把逃跑的拽回来，然后死死不放。",
+  "color": "#f2c94c",
+  "health": 150,
+  "speed": 250,
+  "reach": 140,
+  "basic": {
+   "name": "线圈横扫",
+   "icon": "coil-swipe",
+   "description": "在你面前快速一挥，噼啪带电。",
+   "kind": "melee",
+   "damage": 12,
+   "interval": 0.36
+  },
+  "skills": [
+   {
+    "name": "磁力鞭",
+    "icon": "magnet-lash",
+    "description": "朝瞄准方向甩尾：第一个被击中的敌人会被拖到你身边。",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 11
+   },
+   {
+    "name": "静电夹",
+    "icon": "static-clamp",
+    "description": "在面前的敌人身上夹一个电荷。片刻后引爆，造成麻痹并弹向附近的敌人。",
+    "kind": "clamp",
+    "damage": 28,
+    "cooldown": 12,
+    "status": "paralysis"
+   },
+   {
+    "name": "带电导线",
+    "icon": "live-wire",
+    "description": "移速提高 30%，并用导线连住离瞄准点最近的敌人 2.5 秒。它跑得太远，导线就会把它拽回来并麻痹。",
+    "kind": "tether",
+    "damage": 3,
+    "cooldown": 11
+   }
+  ],
+  "ultimate": {
+   "name": "电磁铁",
+   "icon": "electromagnet",
+   "description": "2 秒内把附近所有敌人拖向你并电击他们。",
+   "kind": "zone",
+   "damage": 7,
+   "cooldown": 20,
+   "status": "paralysis"
+  },
+  "skins": [
+   {
+    "id": "coilemur-cometcaller",
+    "name": "伏特处刑者",
+    "rarity": "mythical"
+   },
+   {
+    "id": "coilemur-goldmend",
+    "name": "弧光釉",
+    "rarity": "mythical"
+   },
+   {
+    "id": "coilemur-nova-vanguard",
+    "name": "通量疾行者",
+    "rarity": "legendary"
+   },
+   {
+    "id": "coilemur-sky-pirates",
+    "name": "索具飞人",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "cindrake",
+  "name": "Cindrake",
+  "element": "火",
+  "elementId": "fire",
+  "role": "爆发输出",
+  "description": "顶着活火焰冠的敦实岩浆蝾螈。层层叠加灼烧，贴脸时伤害最高。",
+  "color": "#ff7a4f",
+  "health": 150,
+  "speed": 240,
+  "reach": 170,
+  "basic": {
+   "name": "余烬一咬",
+   "icon": "cinder-snap",
+   "description": "在你面前喷出一小股火焰。",
+   "kind": "melee",
+   "damage": 14,
+   "interval": 0.5
+  },
+  "skills": [
+   {
+    "name": "焰冠喷发",
+    "icon": "crest-flare",
+    "description": "持续半秒的短距离锥形火焰。造成灼烧。",
+    "kind": "cone",
+    "damage": 4,
+    "cooldown": 8,
+    "status": "burn"
+   },
+   {
+    "name": "岩浆跃击",
+    "icon": "magma-leap",
+    "description": "朝瞄准方向跃起，越过地面攻击，在落点喷发。造成灼烧。",
+    "kind": "leap",
+    "damage": 16,
+    "cooldown": 13,
+    "status": "burn"
+   },
+   {
+    "name": "炽热裂纹",
+    "icon": "heat-cracks",
+    "description": "你身上的裂纹迸开 2.5 秒，灼烤附近的敌人。",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "日炎之柱",
+   "icon": "sunfire-pillar",
+   "description": "一根跟随你瞄准方向移动 3 秒的火柱。造成灼烧。",
+   "kind": "steer",
+   "damage": 6,
+   "cooldown": 20,
+   "status": "burn"
+  },
+  "skins": [
+   {
+    "id": "cindrake-sunforged",
+    "name": "地狱熔炉",
+    "rarity": "mythical"
+   },
+   {
+    "id": "cindrake-goldmend",
+    "name": "窑心",
+    "rarity": "mythical"
+   },
+   {
+    "id": "cindrake-nova-vanguard",
+    "name": "太阳锻造师",
+    "rarity": "legendary"
+   },
+   {
+    "id": "cindrake-sky-pirates",
+    "name": "余烬海盗",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "pyranda",
+  "name": "Pyranda",
+  "element": "火",
+  "elementId": "fire",
+  "role": "炮手",
+  "description": "害羞的小熊猫，也叫“火狐”，尾巴尖上有一簇火苗。从后排抛出燃烧的栗子，被抓住时就缩进尾巴里。",
+  "color": "#ff8a3d",
+  "health": 158,
+  "speed": 235,
+  "reach": 760,
+  "basic": {
+   "name": "余烬抛射",
+   "icon": "ember-lob",
+   "description": "一发远程余烬。近距离命中时会击退敌人。",
+   "kind": "projectile",
+   "damage": 10,
+   "interval": 0.43
+  },
+  "skills": [
+   {
+    "name": "栗子迫击炮",
+    "icon": "chestnut-mortar",
+    "description": "把燃烧的栗子越过墙抛到瞄准处。造成灼烧。",
+    "kind": "zone",
+    "damage": 22,
+    "cooldown": 8,
+    "status": "burn"
+   },
+   {
+    "name": "炽热炭火",
+    "icon": "hot-coals",
+    "description": "撒下持续 4 秒的炽热炭火，站在上面的都会被灼烧。",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 12,
+    "status": "burn"
+   },
+   {
+    "name": "余烬帷幕",
+    "icon": "ember-curtain",
+    "description": "在瞄准处横着拉起一道余烬帷幕 3 秒：烧掉敌人的飞行攻击，并灼烧、击退站在上面的敌人。",
+    "kind": "screen",
+    "damage": 7,
+    "cooldown": 10,
+    "status": "burn"
+   }
+  ],
+  "ultimate": {
+   "name": "栗子风暴",
+   "icon": "chestnut-storm",
+   "description": "五次栗子爆炸沿瞄准方向推进，越过墙壁：伤害、灼烧加一次推击。",
+   "kind": "creep",
+   "damage": 26,
+   "cooldown": 20,
+   "status": "burn"
+  },
+  "skins": [
+   {
+    "id": "pyranda-harvest-moon",
+    "name": "灰烬军阀",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pyranda-goldmend",
+    "name": "烬窑",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pyranda-nova-vanguard",
+    "name": "余烬医者",
+    "rarity": "legendary"
+   },
+   {
+    "id": "pyranda-sky-pirates",
+    "name": "香料劫掠者",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "tidefin",
+  "name": "Tidefin",
+  "element": "水",
+  "elementId": "water",
+  "role": "灵巧刺客",
+  "description": "系着河流腰带的六角恐龙决斗者。全场最快的英雄：骚扰、溜走、再生，然后收割。",
+  "color": "#4fd6e6",
+  "health": 136,
+  "speed": 285,
+  "reach": 640,
+  "basic": {
+   "name": "潮汐针",
+   "icon": "tide-needle",
+   "description": "一道飞快的水弹。",
+   "kind": "projectile",
+   "damage": 5,
+   "interval": 0.24
+  },
+  "skills": [
+   {
+    "name": "鳃之虹吸",
+    "icon": "gill-siphon",
+    "description": "连住离瞄准点最近的敌人 2 秒并吸取生命：你回复造成伤害的一半。",
+    "kind": "tether",
+    "damage": 3,
+    "cooldown": 10
+   },
+   {
+    "name": "激流冲刺",
+    "icon": "river-dash",
+    "description": "沿瞄准方向冲刺，直接穿过敌人。穿过一个敌人后冷却降为 3 秒。",
+    "kind": "surf",
+    "damage": 20,
+    "cooldown": 9
+   },
+   {
+    "name": "潮汐分身",
+    "icon": "tide-double",
+    "description": "留下一个能挡住一发攻击的分身，然后你加速溜走，并回复少量生命。",
+    "kind": "clone",
+    "damage": 0,
+    "cooldown": 15,
+    "status": "haste"
+   }
+  ],
+  "ultimate": {
+   "name": "离岸巨浪",
+   "icon": "riptide-wave",
+   "description": "两道水墙沿瞄准方向横扫场地，越过墙壁并卷走敌人。被卷到墙上的敌人会眩晕。",
+   "kind": "wave",
+   "damage": 18,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "tidefin-moontide",
+    "name": "深渊掠夺者",
+    "rarity": "mythical"
+   },
+   {
+    "id": "tidefin-goldmend",
+    "name": "青瓷潮",
+    "rarity": "mythical"
+   },
+   {
+    "id": "tidefin-nova-vanguard",
+    "name": "激流游侠",
+    "rarity": "legendary"
+   },
+   {
+    "id": "tidefin-sky-pirates",
+    "name": "潮汐提督",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "glacelle",
+  "name": "Glacelle",
+  "element": "水",
+  "elementId": "water",
+  "role": "冰霜控制",
+  "description": "来自冰架的漂浮海天使。先减速，再把你冻得结结实实；唯一拥有真正冰冻的英雄。",
+  "color": "#9fe8ff",
+  "health": 158,
+  "speed": 255,
+  "reach": 660,
+  "basic": {
+   "name": "霜晶碎片",
+   "icon": "rime-shard",
+   "description": "一小片冰晶。",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.325
+  },
+  "skills": [
+   {
+    "name": "黑冰",
+    "icon": "black-ice",
+    "description": "在瞄准处铺黑冰 2 秒：上面的敌人到处打滑并受到伤害。",
+    "kind": "zone",
+    "damage": 3,
+    "cooldown": 13,
+    "status": "float"
+   },
+   {
+    "name": "霜花绽放",
+    "icon": "frost-bloom",
+    "description": "霜花在瞄准处绽放，片刻后冰冻里面的所有人。",
+    "kind": "zone",
+    "damage": 14,
+    "cooldown": 12,
+    "status": "freeze"
+   },
+   {
+    "name": "冰霜吐息",
+    "icon": "frost-breath",
+    "description": "持续 1 秒的冰冷锥形吐息，造成减速。连续四口就能把敌人冻成冰块。",
+    "kind": "cone",
+    "damage": 4,
+    "cooldown": 12,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "白茫暴雪",
+   "icon": "whiteout",
+   "description": "在瞄准处刮起 2.6 秒暴雪：第一阵风冰冻，之后的刺痛。",
+   "kind": "zone",
+   "damage": 6,
+   "cooldown": 20,
+   "status": "freeze"
+  },
+  "skins": [
+   {
+    "id": "glacelle-polaris",
+    "name": "霜之灾厄",
+    "rarity": "mythical"
+   },
+   {
+    "id": "glacelle-goldmend",
+    "name": "霜釉",
+    "rarity": "mythical"
+   },
+   {
+    "id": "glacelle-nova-vanguard",
+    "name": "霜之织者",
+    "rarity": "legendary"
+   },
+   {
+    "id": "glacelle-sky-pirates",
+    "name": "冰霜私掠者",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "auralynx",
+  "name": "Auralynx",
+  "element": "光环",
+  "elementId": "aura",
+  "role": "反击专家",
+  "description": "水晶拳头的猞猁武僧。耐打、沉得住气，专治乱出招的对手。",
+  "color": "#7f9cff",
+  "health": 170,
+  "speed": 235,
+  "reach": 130,
+  "basic": {
+   "name": "棱镜刺拳",
+   "icon": "prism-jab",
+   "description": "一记近距离能量拳。",
+   "kind": "melee",
+   "damage": 12,
+   "interval": 0.345
+  },
+  "skills": [
+   {
+    "name": "棱镜射击",
+    "icon": "prism-shot",
+    "description": "掷出一块能减速的水晶碎片。",
+    "kind": "projectile",
+    "damage": 28,
+    "cooldown": 6,
+    "status": "slow"
+   },
+   {
+    "name": "碎裂爪",
+    "icon": "shatter-paw",
+    "description": "一记重爪拍击：大幅击退并短暂眩晕。",
+    "kind": "melee",
+    "damage": 28,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "棱面守护",
+    "icon": "facet-guard",
+    "description": "朝瞄准方向跃进。1.6 秒内飞行攻击伤害减半并反弹 35%，近身攻击伤害减少 30%。",
+    "kind": "counter",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "水晶牢笼",
+   "icon": "crystal-cage",
+   "description": "一圈水晶在你周围升起 2.5 秒：任何东西都无法穿过。圈内敌人会受到伤害并被拉向中心。",
+   "kind": "cage",
+   "damage": 20,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "auralynx-celestial-sage",
+    "name": "幽魂守卫",
+    "rarity": "mythical"
+   },
+   {
+    "id": "auralynx-goldmend",
+    "name": "棱镜圣匣",
+    "rarity": "mythical"
+   },
+   {
+    "id": "auralynx-nova-vanguard",
+    "name": "棱镜哨兵",
+    "rarity": "legendary"
+   },
+   {
+    "id": "auralynx-sky-pirates",
+    "name": "棱镜领航员",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "halcyra",
+  "name": "Halcyra",
+  "element": "光环",
+  "elementId": "aura",
+  "role": "射手",
+  "description": "用水晶喙聚集灵光的翠鸟。竞技场射程最远，身板也最脆。",
+  "color": "#6f8dff",
+  "health": 141,
+  "speed": 260,
+  "reach": 760,
+  "basic": {
+   "name": "灵光羽箭",
+   "icon": "aura-quill",
+   "description": "飞快的远程羽箭：飞得越远伤害越高，最多提高 50%。",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.37
+  },
+  "skills": [
+   {
+    "name": "钉缚羽箭",
+    "icon": "pinning-quill",
+    "description": "沉重的羽箭，拴住目标 1.4 秒：它无法离开被击中的地方太远。",
+    "kind": "projectile",
+    "damage": 12,
+    "cooldown": 8,
+    "status": "leash"
+   },
+   {
+    "name": "聚焦射击",
+    "icon": "focus-shot",
+    "description": "瞄准片刻，然后射出贯穿场地的瞬发光束：距离越远伤害越高。会被墙挡住。",
+    "kind": "beam",
+    "damage": 25,
+    "cooldown": 12
+   },
+   {
+    "name": "翠鸟回溯",
+    "icon": "halcyon-rewind",
+    "description": "俯冲回到 2 秒前的位置，并找回这段时间损失的部分生命。",
+    "kind": "rewind",
+    "damage": 0,
+    "cooldown": 17
+   }
+  ],
+  "ultimate": {
+   "name": "天际长枪",
+   "icon": "skyline-lance",
+   "description": "长时间蓄力后，一杆灵光长枪横贯整个场地。会被墙和诱饵挡住。",
+   "kind": "beam",
+   "damage": 40,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "halcyra-starfletch",
+    "name": "夜羽",
+    "rarity": "mythical"
+   },
+   {
+    "id": "halcyra-goldmend",
+    "name": "光环使者",
+    "rarity": "mythical"
+   },
+   {
+    "id": "halcyra-nova-vanguard",
+    "name": "疾风队长",
+    "rarity": "legendary"
+   },
+   {
+    "id": "halcyra-sky-pirates",
+    "name": "瞭望台王牌",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "lumoth",
+  "name": "Lumoth",
+  "element": "光",
+  "elementId": "light",
+  "role": "全能战士",
+  "description": "会撒发光粉的毛茸茸小飞蛾。各种距离都能打；点燃一开，压力直接变竞速。",
+  "color": "#86f0c0",
+  "health": 141,
+  "speed": 265,
+  "reach": 700,
+  "basic": {
+   "name": "闪光",
+   "icon": "glint",
+   "description": "一道发光的星光弹。",
+   "kind": "projectile",
+   "damage": 6,
+   "interval": 0.31
+  },
+  "skills": [
+   {
+    "name": "翅鳞粉",
+    "icon": "wing-dust",
+    "description": "五颗翅鳞粉呈扇形散射。",
+    "kind": "barrage",
+    "damage": 8,
+    "cooldown": 8
+   },
+   {
+    "name": "眼斑闪",
+    "icon": "eyespot-flash",
+    "description": "攻击附近的敌人；正在瞄准你的敌人会眩晕。",
+    "kind": "gaze",
+    "damage": 8,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "点燃",
+    "icon": "kindle",
+    "description": "5 秒内伤害提高 25%，攻击速度提高 30%。",
+    "kind": "buff",
+    "damage": 0,
+    "cooldown": 13
+   }
+  ],
+  "ultimate": {
+   "name": "辉光信号弹",
+   "icon": "radiant-flare",
+   "description": "在瞄准处放出信号弹，把附近敌人吸过来 2 秒，随后爆炸并眩晕。",
+   "kind": "lure",
+   "damage": 24,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "lumoth-starweaver",
+    "name": "堕落光明使者",
+    "rarity": "mythical"
+   },
+   {
+    "id": "lumoth-goldmend",
+    "name": "流明圣物",
+    "rarity": "mythical"
+   },
+   {
+    "id": "lumoth-nova-vanguard",
+    "name": "流明守卫",
+    "rarity": "legendary"
+   },
+   {
+    "id": "lumoth-sky-pirates",
+    "name": "提灯瞭望员",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "sunbara",
+  "name": "Sunbara",
+  "element": "光",
+  "elementId": "light",
+  "role": "客服",
+  "description": "头顶发光柚子、爱晒太阳的水豚。人见人爱；能远距离治疗队友。",
+  "color": "#ffc26b",
+  "health": 203,
+  "speed": 240,
+  "reach": 620,
+  "basic": {
+   "name": "阳光种子",
+   "icon": "sunseed",
+   "description": "一颗温暖的光之种子。",
+   "kind": "projectile",
+   "damage": 7,
+   "interval": 0.335
+  },
+  "skills": [
+   {
+    "name": "柚子投掷",
+    "icon": "yuzu-toss",
+    "description": "会炸开的柚子：你回复它造成伤害的五分之一。",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 7
+   },
+   {
+    "name": "暖暖温泉",
+    "icon": "warm-spring",
+    "description": "在瞄准处开一口温泉 3.5 秒：治疗泉中的队友，你自己回复一半。",
+    "kind": "zone",
+    "damage": 0,
+    "cooldown": 12
+   },
+   {
+    "name": "破晓",
+    "icon": "daybreak",
+    "description": "你周围闪过一道光，短暂眩晕敌人。",
+    "kind": "nova",
+    "damage": 10,
+    "cooldown": 15,
+    "status": "stun"
+   }
+  ],
+  "ultimate": {
+   "name": "阳光连结",
+   "icon": "sunlink",
+   "description": "用阳光连住离瞄准点最近的队友，治疗 4 秒。范围内没有队友时，就治疗自己（量少一些）。",
+   "kind": "tether",
+   "damage": 0,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "sunbara-daybreak",
+    "name": "日食圣殿骑士",
+    "rarity": "mythical"
+   },
+   {
+    "id": "sunbara-goldmend",
+    "name": "晨曦釉",
+    "rarity": "mythical"
+   },
+   {
+    "id": "sunbara-nova-vanguard",
+    "name": "黎明守卫者",
+    "rarity": "legendary"
+   },
+   {
+    "id": "sunbara-sky-pirates",
+    "name": "落日船长",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "mystowl",
+  "name": "Mystowl",
+  "element": "超能",
+  "elementId": "psychic",
+  "role": "高爆决斗者",
+  "description": "漂浮的三眼猫头鹰。攻击慢而沉重；用第三眼射线、让人沉默的嘘声和羽翼斗篷掌控空间。",
+  "color": "#ff79d2",
+  "health": 138,
+  "speed": 255,
+  "reach": 700,
+  "basic": {
+   "name": "心灵飞镖",
+   "icon": "mind-dart",
+   "description": "一道心灵能量弹。",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.39
+  },
+  "skills": [
+   {
+    "name": "第三眼射线",
+    "icon": "third-eye-ray",
+    "description": "朝瞄准方向射出瞬发光束。减速。会被墙挡住。",
+    "kind": "beam",
+    "damage": 15,
+    "cooldown": 8,
+    "status": "slow"
+   },
+   {
+    "name": "嘘声",
+    "icon": "hush",
+    "description": "推开附近的敌人并让他们沉默：1.2 秒内无法使用技能。",
+    "kind": "nova",
+    "damage": 10,
+    "cooldown": 12,
+    "status": "silence"
+   },
+   {
+    "name": "羽翼斗篷",
+    "icon": "wing-cloak",
+    "description": "3 秒内抵挡 60% 的伤害。",
+    "kind": "barrier",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "心灵迷宫",
+   "icon": "mind-maze",
+   "description": "在瞄准处展开迷宫：被困的敌人受到伤害并陷入混乱，移动方向颠倒。",
+   "kind": "zone",
+   "damage": 24,
+   "cooldown": 20,
+   "status": "confuse"
+  },
+  "skins": [
+   {
+    "id": "mystowl-oracle",
+    "name": "虚空审判官",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mystowl-goldmend",
+    "name": "神谕瓷",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mystowl-nova-vanguard",
+    "name": "夜幕制图师",
+    "rarity": "legendary"
+   },
+   {
+    "id": "mystowl-sky-pirates",
+    "name": "海图军需官",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "astrabun",
+  "name": "Astrabun",
+  "element": "超能",
+  "elementId": "psychic",
+  "role": "闪现决斗者",
+  "description": "拿着麻糬木槌的月兔。穿越空间跳跃，正好砸在你头顶上。",
+  "color": "#d78bff",
+  "health": 132,
+  "speed": 262,
+  "reach": 145,
+  "basic": {
+   "name": "木槌敲敲",
+   "icon": "mallet-bop",
+   "description": "用麻糬木槌敲一下。",
+   "kind": "melee",
+   "damage": 14,
+   "interval": 0.41
+  },
+  "skills": [
+   {
+    "name": "月跃",
+    "icon": "moon-hop",
+    "description": "朝瞄准方向瞬移（不能穿墙），落点产生小爆炸。",
+    "kind": "blink",
+    "damage": 12,
+    "cooldown": 7
+   },
+   {
+    "name": "捣麻糬",
+    "icon": "mochi-pound",
+    "description": "三连木槌：1.4 秒内再次施放打出下一下。第三下眩晕并击退。",
+    "kind": "pound",
+    "damage": 10,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "黏黏麻糬",
+    "icon": "sticky-mochi",
+    "description": "黏糊糊的麻糬：第一个被击中的敌人被禁足 0.9 秒（无法冲刺或跳跃）。",
+    "kind": "projectile",
+    "damage": 8,
+    "cooldown": 13,
+    "status": "grounded"
+   }
+  ],
+  "ultimate": {
+   "name": "满月",
+   "icon": "full-moon",
+   "description": "腾空而起，然后带着巨大冲击波砸向瞄准处。",
+   "kind": "blink",
+   "damage": 36,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "astrabun-full-moon",
+    "name": "裂隙决斗者",
+    "rarity": "mythical"
+   },
+   {
+    "id": "astrabun-goldmend",
+    "name": "星辉圣物",
+    "rarity": "mythical"
+   },
+   {
+    "id": "astrabun-nova-vanguard",
+    "name": "彗星行者",
+    "rarity": "legendary"
+   },
+   {
+    "id": "astrabun-sky-pirates",
+    "name": "月帆水手长",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "terradon",
+  "name": "Terradon",
+  "element": "土",
+  "elementId": "earth",
+  "role": "防御坦克",
+  "description": "能撼动大地的瞌睡巨石龟：缩进壳里在墙间弹射，震动整个场地，醒来化身行走的山岳。",
+  "color": "#c79a5b",
+  "health": 186,
+  "speed": 222,
+  "reach": 150,
+  "basic": {
+   "name": "巨石横扫",
+   "icon": "boulder-swipe",
+   "description": "在你面前大范围横扫。",
+   "kind": "melee",
+   "damage": 15,
+   "interval": 0.6
+  },
+  "skills": [
+   {
+    "name": "龟壳弹射",
+    "icon": "shell-ricochet",
+    "description": "缩进壳里沿瞄准方向射出，最多在 2 面墙上反弹，把敌人撞开。",
+    "kind": "surf",
+    "damage": 16,
+    "cooldown": 8
+   },
+   {
+    "name": "缩壳",
+    "icon": "shell-up",
+    "description": "缩进壳里 1.5 秒（无法移动）：受到的伤害减少 45%，反弹 40% 的飞行攻击并回复生命，然后破壳而出推开敌人。",
+    "kind": "rest",
+    "damage": 0,
+    "cooldown": 16,
+    "status": "shell"
+   },
+   {
+    "name": "余震",
+    "icon": "aftershock",
+    "description": "你周围的地面震动 3 秒：移动的敌人会受伤并减速；冲刺或跳跃的会被眩晕。",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 14,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "山岳苏醒",
+   "icon": "mountain-wake",
+   "description": "化身山岳 4 秒：移速提高 40%，体型变大且霸体。撞到的敌人会被甩开。",
+   "kind": "buff",
+   "damage": 18,
+   "cooldown": 20,
+   "status": "giant"
+  },
+  "skins": [
+   {
+    "id": "terradon-world-shell",
+    "name": "黑曜壁垒",
+    "rarity": "mythical"
+   },
+   {
+    "id": "terradon-goldmend",
+    "name": "金缮之山",
+    "rarity": "mythical"
+   },
+   {
+    "id": "terradon-nova-vanguard",
+    "name": "壁垒林",
+    "rarity": "legendary"
+   },
+   {
+    "id": "terradon-sky-pirates",
+    "name": "铁壳船长",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "wombolder",
+  "name": "Wombolder",
+  "element": "土",
+  "elementId": "earth",
+  "role": "冲锋手",
+  "description": "屁屁像巨石一样的袋熊。横冲直撞，用后背挡招，而且永远在挖洞。",
+  "color": "#b08a62",
+  "health": 173,
+  "speed": 232,
+  "reach": 140,
+  "basic": {
+   "name": "屁屁撞",
+   "icon": "rump-bump",
+   "description": "用屁屁大范围一顶。",
+   "kind": "melee",
+   "damage": 16,
+   "interval": 0.535
+  },
+  "skills": [
+   {
+    "name": "掘地冲锋",
+    "icon": "burrow-rush",
+    "description": "朝瞄准方向冲锋：第一个被撞到的敌人被击退并眩晕，撞墙更狠。",
+    "kind": "rush",
+    "damage": 16,
+    "cooldown": 9,
+    "status": "stun"
+   },
+   {
+    "name": "灌木回旋镖",
+    "icon": "bush-boomerang",
+    "description": "回旋镖飞出去打一次敌人，飞回来再打一次。",
+    "kind": "projectile",
+    "damage": 11,
+    "cooldown": 8
+   },
+   {
+    "name": "记仇重踏",
+    "icon": "grudge-thump",
+    "description": "嘲讽附近敌人 1.1 秒：他们必须朝你走来。你进入稳固状态：不受击退和拉扯。",
+    "kind": "taunt",
+    "damage": 8,
+    "cooldown": 14,
+    "status": "taunt"
+   }
+  ],
+  "ultimate": {
+   "name": "山崩",
+   "icon": "landslide",
+   "description": "一次长距离霸体冲锋，撞上时爆发。撞墙伤害更高。",
+   "kind": "rush",
+   "damage": 30,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "wombolder-saturnine",
+    "name": "钢铁巨兽",
+    "rarity": "mythical"
+   },
+   {
+    "id": "wombolder-goldmend",
+    "name": "基岩圣物",
+    "rarity": "mythical"
+   },
+   {
+    "id": "wombolder-nova-vanguard",
+    "name": "震地元帅",
+    "rarity": "legendary"
+   },
+   {
+    "id": "wombolder-sky-pirates",
+    "name": "船锚守卫",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "duskveil",
+  "name": "Duskveil",
+  "element": "暗",
+  "elementId": "shadow",
+  "role": "诡术 / 区域控制",
+  "description": "戴兜帽的提灯幽灵。挂起闹鬼灯笼守住地盘，从暗处偷袭被鬼火照亮的一切。",
+  "color": "#9c6bff",
+  "health": 148,
+  "speed": 260,
+  "reach": 700,
+  "basic": {
+   "name": "灯笼幽光",
+   "icon": "lantern-wisp",
+   "description": "一道幽灵能量弹。",
+   "kind": "projectile",
+   "damage": 9,
+   "interval": 0.345
+  },
+  "skills": [
+   {
+    "name": "暗影爬行",
+    "icon": "shade-crawl",
+    "description": "你的影子缠住第一个碰到的敌人：造成伤害并短暂定身（无法移动或冲刺）。",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 8,
+    "status": "root"
+   },
+   {
+    "name": "鬼火",
+    "icon": "ghostfire",
+    "description": "三团鬼火，灼烧并照亮目标（照亮）。",
+    "kind": "barrage",
+    "damage": 6,
+    "cooldown": 12,
+    "status": "burn"
+   },
+   {
+    "name": "闹鬼灯笼",
+    "icon": "haunted-lantern",
+    "description": "把灯笼挂在瞄准处：4 秒内它会射击光照范围内最近的敌人。",
+    "kind": "zone",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "怨灵狩猎",
+   "icon": "wraith-hunt",
+   "description": "一只怨灵追猎最近的敌人 3 秒，可以穿墙。生命低于 20% 的敌人会被直接击倒。",
+   "kind": "hunt",
+   "damage": 5,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "duskveil-eclipse",
+    "name": "绯红君王",
+    "rarity": "mythical"
+   },
+   {
+    "id": "duskveil-goldmend",
+    "name": "新月瓷瓶",
+    "rarity": "mythical"
+   },
+   {
+    "id": "duskveil-nova-vanguard",
+    "name": "回声信标",
+    "rarity": "legendary"
+   },
+   {
+    "id": "duskveil-sky-pirates",
+    "name": "幽灵船之魂",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "shadopus",
+  "name": "Shadopus",
+  "element": "暗",
+  "elementId": "shadow",
+  "role": "潜行刺客",
+  "description": "能消失在自己墨汁里的午夜章鱼。脆皮、飞快，你一转身它就没影了。",
+  "color": "#7b5cff",
+  "health": 132,
+  "speed": 278,
+  "reach": 150,
+  "basic": {
+   "name": "触手鞭",
+   "icon": "tentacle-lash",
+   "description": "触手快速一抽。",
+   "kind": "melee",
+   "damage": 11,
+   "interval": 0.305
+  },
+  "skills": [
+   {
+    "name": "喷墨",
+    "icon": "ink-jet",
+    "description": "墨汁糊眼：致盲 0.7 秒，普通攻击全部落空。",
+    "kind": "projectile",
+    "damage": 9,
+    "cooldown": 11,
+    "status": "blind"
+   },
+   {
+    "name": "墨袭",
+    "icon": "ink-strike",
+    "description": "在你面前来一记凌厉的八爪连击。",
+    "kind": "melee",
+    "damage": 24,
+    "cooldown": 12
+   },
+   {
+    "name": "墨云",
+    "icon": "ink-cloud",
+    "description": "隐身 2.5 秒并爆发加速。施放技能或受到伤害会暴露你；之后的第一击多造成 30% 伤害。",
+    "kind": "veil",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "海妖之握",
+   "icon": "kraken-grasp",
+   "description": "抓住面前的敌人，朝瞄准方向扔出去。撞墙伤害更高；落点处的敌人受到一半伤害。",
+   "kind": "throw",
+   "damage": 32,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "shadopus-nebula",
+    "name": "深渊潜行者",
+    "rarity": "mythical"
+   },
+   {
+    "id": "shadopus-goldmend",
+    "name": "墨釉",
+    "rarity": "mythical"
+   },
+   {
+    "id": "shadopus-nova-vanguard",
+    "name": "深海神谕",
+    "rarity": "legendary"
+   },
+   {
+    "id": "shadopus-sky-pirates",
+    "name": "海怪船长",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "pangrove",
+  "name": "Pangrove",
+  "element": "自然",
+  "elementId": "nature",
+  "role": "装甲掘地者",
+  "description": "鳞片是活叶子的穿山甲。三块护甲吸收伤害；它用舌头钩过来，从场地下钻过去在你脚下冒出，把护甲当刀刃射出，再卷成一场风暴。",
+  "color": "#7fcf6a",
+  "health": 137,
+  "speed": 245,
+  "reach": 150,
+  "passive": "叶甲",
+  "basic": {
+   "name": "鳞片横扫",
+   "icon": "scale-swipe",
+   "description": "在你面前挥出一片叶鳞。",
+   "kind": "melee",
+   "damage": 15,
+   "interval": 0.455
+  },
+  "skills": [
+   {
+    "name": "舌钩",
+    "icon": "tongue-grapple",
+    "description": "黏黏的舌头：第一个被击中的敌人减速，你飞速贴过去。打中墙就飞到墙边。",
+    "kind": "grapple",
+    "damage": 14,
+    "cooldown": 8,
+    "status": "slow"
+   },
+   {
+    "name": "鳞片飞刃",
+    "icon": "scale-shrapnel",
+    "description": "甩出两块护甲化作扇形刀刃：护甲越多刀刃越多。护甲会长回来。",
+    "kind": "shrapnel",
+    "damage": 6,
+    "cooldown": 11
+   },
+   {
+    "name": "遁地",
+    "icon": "tunnel",
+    "description": "钻入地下最多 1 秒（再次施放即可钻出）：什么都打不到你。钻出时掀飞附近敌人并长回一块护甲。",
+    "kind": "tunnel",
+    "damage": 12,
+    "cooldown": 14
+   }
+  ],
+  "ultimate": {
+   "name": "落叶风暴",
+   "icon": "leaf-storm",
+   "description": "三片叶刃绕着你旋转 2.5 秒，减速并推开敌人，然后炸开。期间任何东西都击退不了你。",
+   "kind": "cyclone",
+   "damage": 4,
+   "cooldown": 20,
+   "status": "slow"
+  },
+  "skins": [
+   {
+    "id": "pangrove-evergrove",
+    "name": "荆棘守卫",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pangrove-goldmend",
+    "name": "花开釉",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pangrove-nova-vanguard",
+    "name": "荆棘堡垒",
+    "rarity": "legendary"
+   },
+   {
+    "id": "pangrove-sky-pirates",
+    "name": "丛林海盗",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "mossloth",
+  "name": "Mossloth",
+  "element": "自然",
+  "elementId": "nature",
+  "role": "时间园丁",
+  "description": "背上长着苔藓花园的三趾树懒。站着不动苔藓就会长；它种下会长大的种子，让时间本身变慢，还会懒洋洋地换位。",
+  "color": "#9bd36a",
+  "health": 146,
+  "speed": 240,
+  "reach": 640,
+  "passive": "苔藓花园",
+  "basic": {
+   "name": "吐种子",
+   "icon": "seed-spit",
+   "description": "吐出一颗硬种子。",
+   "kind": "projectile",
+   "damage": 9,
+   "interval": 0.3
+  },
+  "skills": [
+   {
+    "name": "幼苗",
+    "icon": "seedling",
+    "description": "在瞄准处种下一颗种子（最多 3 颗）。第一个踩上去的敌人会受到伤害并被定身，长得越大越狠。",
+    "kind": "seedling",
+    "damage": 28,
+    "cooldown": 5,
+    "status": "root"
+   },
+   {
+    "name": "树懒时间",
+    "icon": "sloth-time",
+    "description": "在瞄准处放一个泡泡 3 秒：里面的敌人和他们的飞行攻击都只剩三分之一速度。",
+    "kind": "timewarp",
+    "damage": 0,
+    "cooldown": 9
+   },
+   {
+    "name": "懒懒换位",
+    "icon": "lazy-swap",
+    "description": "与离瞄准点最近的敌人或你的幼苗交换位置。被换位的敌人会减速。",
+    "kind": "swap",
+    "damage": 0,
+    "cooldown": 11,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "疯长",
+   "icon": "overgrowth",
+   "description": "在瞄准处长出 2.5 秒的野花园，减速上面的敌人，结束时还在里面的会被定身。你的幼苗全部开花。",
+   "kind": "garden",
+   "damage": 5,
+   "cooldown": 20,
+   "status": "root"
+  },
+  "skins": [
+   {
+    "id": "mossloth-moonbloom",
+    "name": "枯萎哨兵",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mossloth-goldmend",
+    "name": "莲华圣物",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mossloth-nova-vanguard",
+    "name": "云之守护者",
+    "rarity": "legendary"
+   },
+   {
+    "id": "mossloth-sky-pirates",
+    "name": "吊床海盗",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ }
+]

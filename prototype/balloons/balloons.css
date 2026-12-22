@@ -1,0 +1,87 @@
+:root[data-ui="poster"] .story-comic[data-balloon] {
+  --balloon: color-mix(in oklab, var(--paper) 28%, white);
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-panel.is-measuring :is(.sc-shot, .sc-layer, .sc-shake) {
+  animation: none !important;
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-bubble-slot {
+  inset: 0 !important;
+  height: auto;
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-bubble {
+  display: grid;
+  place-content: center;
+  margin: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-bubble::before,
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-bubble::after,
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-bubble-link {
+  display: none;
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-words > span {
+  display: block;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-bubble[data-voice="whisper"] {
+  font-weight: 500;
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-bubble[data-voice="shout"] {
+  font-weight: 900;
+  font-size: 1.15em;
+}
+/* A: a name in bare letters over the balloon, as "You" stands under you. */
+:root[data-ui="poster"] .story-comic[data-balloon="a"] .sc-who {
+  left: 50%;
+  bottom: calc(100% + 1px + var(--reach, 0px));
+  translate: -50% 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+  font-size: 11px;
+  line-height: 1.25;
+}
+/* B: a slim pill of its element on the rim. */
+:root[data-ui="poster"] .story-comic[data-balloon="b"] .sc-who {
+  left: 13%;
+  bottom: auto;
+  top: calc(-0.55 * var(--reach, 0px));
+  translate: 0 -58%;
+  padding: 0 7px;
+  border: 1.35px solid var(--ink);
+  border-radius: 99px;
+  background: var(--el);
+  font-size: 10px;
+  line-height: 1.35;
+}
+:root[data-ui="poster"] .story-comic[data-balloon="b"] .sc-bubble.is-named .sc-words {
+  translate: 0 2px;
+}
+.sc-balloon .is-sharp path {
+  stroke-linejoin: miter;
+  stroke-miterlimit: 6;
+}
+:root[data-ui="poster"] .story-comic[data-balloon] .sc-who.is-read-only {
+  clip-path: inset(50%);
+}
+.sc-balloon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sc-balloon path {
+  stroke-linejoin: round;
+}
+.sc-balloon .is-ink { fill: var(--ink); stroke: var(--ink); }
+.sc-balloon .is-paper { fill: var(--balloon); stroke: var(--balloon); }
+.sc-balloon .is-el { fill: var(--el); stroke: var(--el); }
