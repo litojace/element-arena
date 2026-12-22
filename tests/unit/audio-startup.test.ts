@@ -7,8 +7,8 @@ import { matchSounds } from "../../apps/client/src/battle-music";
 import {
   comicRecordings,
   panelCues,
-  prepareCues,
   SOUND_WAIT_MS,
+  withRecordings,
 } from "../../apps/client/src/story/comic/comic-cues";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
@@ -463,7 +463,7 @@ it("loads a comic's own recordings before it opens, and no other", async () => {
   const comic = COMICS[0]!;
   const own = comicRecordings(comic);
   expect(audio.soundsPrepared(own)).toBe(false);
-  await prepareCues(comic, audio);
+  await withRecordings(comic, audio, async () => {});
   expect(audio.soundsPrepared(own)).toBe(true);
   expect(audio.sounds.decoded().sort()).toEqual([...own].sort());
   expect(fetched).toHaveLength(own.length);
@@ -472,15 +472,27 @@ it("loads a comic's own recordings before it opens, and no other", async () => {
     for (const [, cue] of panelCues(panel))
       expect(own, cue).toContain(COMIC_CUES[cue].recording);
 });
-it("opens a comic without a sound that never comes", async () => {
+it("shows a comic once its recordings are in, and without one that never comes", async () => {
   vi.useFakeTimers();
   try {
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => setTimeout(resolve, ms));
+    /** Pictures 8 s, sounds `ms`: a slow network. */
+    const opening = (sounds: Promise<void>) => {
+      const audio = { prepareSounds: () => sounds } as unknown as ComicAudio;
+      return withRecordings(COMICS[0]!, audio, () => wait(8000));
+    };
     let open = false;
-    const slow = { prepareSounds: () => new Promise<void>(() => {}) };
-    void prepareCues(COMICS[0]!, slow as unknown as ComicAudio).then(
-      () => (open = true),
-    );
-    await vi.advanceTimersByTimeAsync(SOUND_WAIT_MS - 1);
+    // In a second after the pictures: the comic waits for them.
+    void opening(wait(9000)).then(() => (open = true));
+    await vi.advanceTimersByTimeAsync(8999);
+    expect(open).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(open).toBe(true);
+    // Never: their recipes play, SOUND_WAIT_MS after the pictures.
+    open = false;
+    void opening(new Promise(() => {})).then(() => (open = true));
+    await vi.advanceTimersByTimeAsync(8000 + SOUND_WAIT_MS - 1);
     expect(open).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(open).toBe(true);
