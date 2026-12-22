@@ -24,3 +24,13 @@ next to it. Checked at 852x393 (Dynamic Island inset) and 1440x900 too.
 Not final: "remember" (last comic) is black until chapter 6's panel is there;
 the second "Previously" page is not built, for the same reason; the bubbles are today's, not the manga ones; the last card's "Coming soon" is the
 player's own.
+
+## Round 7: the lead's six picture notes
+
+`round-7/` has only the pages that changed (`claude/story-chapter-7` at
+9da031b2), at 667x375 and 844x390, checked at 852x393 (Dynamic Island inset)
+and 1440x900 too. `*-changed.jpg`: the nine pages, in the order of the notes.
+`*-new-sky.jpg`: the other dawn pages, under the paler sky.
+`667-dawn-three-ways.jpg`: the caption as it was, in cream (3.0 to 3.5, not
+enough), and in ink on the paler sky (chosen). `zoom-ampere-4x.jpg`: Old
+Ampere's crown on the iron foot of the tram's pole.
