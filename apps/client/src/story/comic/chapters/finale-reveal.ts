@@ -27,9 +27,7 @@ type Standing = readonly [
   height: number,
 ];
 /** All that is seen of the hunt with the light behind it: a jagged line. */
-const CREST: readonly (
-  Standing | readonly [...Standing, "victory" | "wave"]
-)[] = [
+const CREST: readonly (readonly [...Standing, raised?: "victory"])[] = [
   ["glacelle", 14.5, 26, 34],
   ["mystowl", 20, 26, 33],
   ["tidefin", 25.5, 26, 37, "victory"],
@@ -48,9 +46,9 @@ const CREST: readonly (
   ["terradon", 61, 21, 38],
 ];
 const crest = (): ComicActor[] =>
-  CREST.map(([who, x, bottom, height, pose = "idle"]): ComicActor => ({
+  CREST.map(([who, x, bottom, height, raised]): ComicActor => ({
     who,
-    pose,
+    pose: raised ?? "idle",
     // Toward the drop, from both sides of you.
     facing: x < 42 ? "right" : "left",
     layer: "mid",

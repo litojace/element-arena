@@ -13,6 +13,7 @@ import type { Mood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig } from "./cast/guest";
 import type { Facing, ThingInHand } from "./comic-types";
+import type { SheetCell } from "./still-sheet";
 import { figureBox, type PixelBox } from "./figure-box";
 
 /** One pose to paint: who, in which look, how far into which move. */
@@ -69,8 +70,6 @@ export const ANGLE = {
   left: Math.PI,
   up: -Math.PI / 2,
 };
-/** Rig units per pose's cell: a champion and its pose's reach fit in it. */
-export const CELL = 200;
 /** Moves the rig plays by itself from its pose flags, not from trigger(). */
 const HELD: readonly AnimationState[] = [
   "idle",
@@ -85,10 +84,8 @@ export const TRIGGER_MS = 700;
 /** Pixels of empty room kept round a trimmed figure. */
 const TRIM_ROOM = 6;
 
-/** Most pixels per rig unit: six poses at 6 are a 4800 × 2400 canvas. */
-const MAX_ZOOM = 6;
-/** Poses per row of the painting canvas. */
-export const ROW = 4;
+/** Most pixels per rig unit. */
+export const MAX_ZOOM = 6;
 
 /**
  * Pixels per rig unit: sharp at the size a panel shows a figure on this
@@ -162,44 +159,43 @@ export interface PaintedPose {
   figure: PoseBox;
 }
 
-/** Where a rig stands in its cell: across the middle, 70% down. */
-export const ANCHOR_X = 0.5;
-export const ANCHOR_Y = 0.7;
-
 /** The figure cut out of its cell, trimmed to its drawing. */
 export function cutOut(
   source: HTMLCanvasElement,
-  cell: number,
-  index: number,
+  cell: SheetCell,
   zoom: number,
 ): PaintedPose {
-  const sx = (index % ROW) * cell,
-    sy = Math.floor(index / ROW) * cell;
+  const wide = (cell.left + cell.right) * zoom,
+    tall = (cell.top + cell.bottom) * zoom;
   const whole = document.createElement("canvas");
-  whole.width = whole.height = cell;
+  whole.width = wide;
+  whole.height = tall;
   const g = whole.getContext("2d", { willReadFrequently: true });
-  if (!g) throw new Error(`comic-actors: no 2D context for a ${cell} px cell`);
-  g.drawImage(source, sx, sy, cell, cell, 0, 0, cell, cell);
-  const d = g.getImageData(0, 0, cell, cell).data;
-  let x0 = cell,
-    y0 = cell,
+  if (!g)
+    throw new Error(
+      `comic-actors: no 2D context for a ${wide}×${tall} px cell`,
+    );
+  const [sx, sy] = [cell.x * zoom, cell.y * zoom];
+  g.drawImage(source, sx, sy, wide, tall, 0, 0, wide, tall);
+  const d = g.getImageData(0, 0, wide, tall).data;
+  let x0 = wide,
+    y0 = tall,
     x1 = -1,
     y1 = -1;
-  for (let y = 0; y < cell; y++)
-    for (let x = 0; x < cell; x++)
-      if (d[(y * cell + x) * 4 + 3] > 8) {
+  for (let y = 0; y < tall; y++)
+    for (let x = 0; x < wide; x++)
+      if (d[(y * wide + x) * 4 + 3] > 8) {
         if (x < x0) x0 = x;
         if (x > x1) x1 = x;
         if (y < y0) y0 = y;
         if (y > y1) y1 = y;
       }
-  const body = figureBox(d, cell);
-  if (x1 < 0 || !body)
-    throw new Error(`comic-actors: pose ${index} drew no figure`);
+  const body = figureBox(d, wide);
+  if (x1 < 0 || !body) throw new Error("comic-actors: the pose drew no figure");
   x0 = Math.max(0, x0 - TRIM_ROOM);
   y0 = Math.max(0, y0 - TRIM_ROOM);
-  x1 = Math.min(cell - 1, x1 + TRIM_ROOM);
-  y1 = Math.min(cell - 1, y1 + TRIM_ROOM);
+  x1 = Math.min(wide - 1, x1 + TRIM_ROOM);
+  y1 = Math.min(tall - 1, y1 + TRIM_ROOM);
   const out = document.createElement("canvas");
   out.width = x1 - x0 + 1;
   out.height = y1 - y0 + 1;
@@ -218,10 +214,10 @@ export function cutOut(
     );
   whole.width = whole.height = 0;
   const roundAnchor = (b: PixelBox): PoseBox => ({
-    left: (b.left - ANCHOR_X * cell) / zoom,
-    right: (b.right - ANCHOR_X * cell) / zoom,
-    top: (b.top - ANCHOR_Y * cell) / zoom,
-    bottom: (b.bottom - ANCHOR_Y * cell) / zoom,
+    left: b.left / zoom - cell.left,
+    right: b.right / zoom - cell.left,
+    top: b.top / zoom - cell.top,
+    bottom: b.bottom / zoom - cell.top,
   });
   return {
     canvas: out,
