@@ -11,6 +11,65 @@ index 8c84a14..3ba8357 100644
     * so without them the pieces simply hold still. Blinks stay at one flash a
     * second per light, far under the three-flashes-a-second safety line.
     */
+diff --git a/apps/client/src/app/toast.ts b/apps/client/src/app/toast.ts
+index e64abea..aab3017 100644
+--- a/apps/client/src/app/toast.ts
++++ b/apps/client/src/app/toast.ts
+@@ -14,8 +14,7 @@ import { $ } from "./dom";
+  * full run, 21 Nov 2026). Only the latest one waits.
+  */
+ let toastTimer = 0;
+-let toastWaiting = "";
+-let toastWaitingKind: "ok" | "warn" | "error" | undefined;
++let toastWaiting: Parameters<typeof toast> | undefined;
+ let toastWait = 0;
+ /**
+  * How serious a toast is (owner, 27 Nov 2026: colour by how dangerous or
+@@ -24,23 +23,31 @@ let toastWait = 0;
+  * (themes/poster/severity.css). None: a plain note.
+  */
+ type ToastKind = "ok" | "warn" | "error";
+-export function toast(message: string, kind?: ToastKind) {
++/**
++ * Where a toast shows. None: the place its screen gives every toast. "top":
++ * under the header, for one that says how the Plaza now looks, which a
++ * phone's usual place would say over the player's own fighter
++ * (themes/poster/plaza.css; a taller screen keeps its usual place).
++ */
++export type ToastPlace = "top";
++export function toast(message: string, kind?: ToastKind, place?: ToastPlace) {
+   // Often the server's own words (a reply's error): in the player's language.
+   message = serverText(message);
+   if (curtainCovers()) {
+-    toastWaiting = message;
+-    toastWaitingKind = kind;
++    toastWaiting = [message, kind, place];
+     if (!toastWait)
+       toastWait = window.setInterval(() => {
+         if (curtainCovers()) return;
+         clearInterval(toastWait);
+         toastWait = 0;
+-        toast(toastWaiting, toastWaitingKind);
++        if (toastWaiting) toast(...toastWaiting);
+       }, 100);
+     return;
+   }
+   if (kind) $("toast").dataset.kind = kind;
+   else delete $("toast").dataset.kind;
++  if (place) $("toast").dataset.place = place;
++  else delete $("toast").dataset.place;
+   $("toast").textContent = message;
+   $("toast").classList.add("show");
+   // In a desktop fight the toast sits in the footer row: its notes step
+@@ -62,7 +69,7 @@ function hideToast() {
+  */
+ export function dismissToast(message: string) {
+   message = serverText(message);
+-  if (toastWait && toastWaiting === message) {
++  if (toastWait && toastWaiting?.[0] === message) {
+     clearInterval(toastWait);
+     toastWait = 0;
+     return;
 diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
 index a9564ae..bd33b50 100644
 --- a/apps/client/src/battle/arena-scene.ts
@@ -195,7 +254,7 @@ index 78bfb21..d6586d0 100644
    } = deps);
  }
 diff --git a/apps/client/src/i18n/areas/settings/en.ts b/apps/client/src/i18n/areas/settings/en.ts
-index 3f128fd..08ca693 100644
+index 3f128fd..2109290 100644
 --- a/apps/client/src/i18n/areas/settings/en.ts
 +++ b/apps/client/src/i18n/areas/settings/en.ts
 @@ -20,7 +20,8 @@ export const settings = {
@@ -213,7 +272,7 @@ index 3f128fd..08ca693 100644
      "The living Plaza: animals, night glow and every light, sharp on high-resolution screens.",
    "settings.graphics.note.low":
 -    "A lighter Plaza for older phones: no animals or night glow, as smooth as your phone can go. Battles keep every attack, telegraph and skill but draw fewer decorative sparks.",
-+    "A lighter Plaza for older phones: no animals or night glow, as smooth as your phone can go. Battles keep every attack, warning and skill, and everything you wear; only sharpness and extra sparks go.",
++    "All attacks, warnings and your whole look stay. Sharpness, extra sparks and some Plaza scenery go.",
    "settings.graphics.note.auto":
 -    "Starts on High. The Plaza switches to Low if it runs slowly; battles trim decorative sparks only while frames stay slow.",
 +    "Picks for you. The Plaza goes to Low if it runs slowly, battles adapt on their own, and we'll tell you when Auto turns something down.",
@@ -227,7 +286,7 @@ index 3f128fd..08ca693 100644
    "settings.graphics.why.fps": "the Plaza ran at {fps} fps",
    "settings.graphics.why.slow": "it ran slowly",
 diff --git a/apps/client/src/i18n/areas/settings/es.ts b/apps/client/src/i18n/areas/settings/es.ts
-index 49064e6..6c5dba7 100644
+index 49064e6..1e27576 100644
 --- a/apps/client/src/i18n/areas/settings/es.ts
 +++ b/apps/client/src/i18n/areas/settings/es.ts
 @@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
@@ -245,7 +304,7 @@ index 49064e6..6c5dba7 100644
      "La Plaza a todo lo que da: animalitos, brillo nocturno y todas las luces, nítida en pantallas de alta resolución.",
    "settings.graphics.note.low":
 -    "Una Plaza ligerita para celulares viejitos: sin animalitos ni brillo nocturno, tan fluida como aguante tu cel. En combate siguen todos los ataques, avisos y habilidades, solo con menos chispitas decorativas.",
-+    "Una Plaza ligerita para celulares viejitos: sin animalitos ni brillo nocturno, tan fluida como aguante tu cel. En combate siguen todos los ataques, avisos, habilidades y lo que llevas puesto; solo bajan la nitidez y las chispitas.",
++    "Siguen los ataques, los avisos y todo tu look. Bajan la nitidez, las chispas y parte de la Plaza.",
    "settings.graphics.note.auto":
 -    "Empieza en Alto. La Plaza baja a Bajo si va lenta; en combate solo se quitan chispitas mientras los fotogramas vayan lentos.",
 +    "Elige por ti. La Plaza baja a Bajo si va lenta, los combates se ajustan solos y te avisamos cuando Auto baje algo.",
@@ -259,7 +318,7 @@ index 49064e6..6c5dba7 100644
    "settings.graphics.why.fps": "la Plaza iba a {fps} fps",
    "settings.graphics.why.slow": "iba lento",
 diff --git a/apps/client/src/i18n/areas/settings/ja.ts b/apps/client/src/i18n/areas/settings/ja.ts
-index 3a9b04b..7dc066a 100644
+index 3a9b04b..bed7781 100644
 --- a/apps/client/src/i18n/areas/settings/ja.ts
 +++ b/apps/client/src/i18n/areas/settings/ja.ts
 @@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
@@ -277,7 +336,7 @@ index 3a9b04b..7dc066a 100644
      "全部のせプラザ：動物たち、夜の光、すべてのライトがキラキラ。高解像度の画面でもくっきり。",
    "settings.graphics.note.low":
 -    "軽量プラザで古いスマホにもやさしい：動物と夜の光はお休み、スマホが出せるだけなめらかに。バトルの攻撃・予兆・スキルはそのまま、飾りの火花だけ控えめに。",
-+    "軽量プラザで古いスマホにもやさしい：動物と夜の光はお休み、スマホが出せるだけなめらかに。バトルの攻撃・予兆・スキル・身につけたものはそのまま、くっきり感と飾りの火花だけ控えめに。",
++    "攻撃も予兆も見た目もそのまま。画質と火花、プラザの景色を控えめに。",
    "settings.graphics.note.auto":
 -    "最初は高でスタート。プラザが重いときは低に切り替え、バトルはカクつく間だけ飾りの火花をカット。",
 +    "おまかせで選ぶよ。プラザが重いときは低に切り替え、バトルは自動で調整。下げたときはお知らせするね。",
@@ -291,7 +350,7 @@ index 3a9b04b..7dc066a 100644
    "settings.graphics.why.fps": "プラザが{fps}fpsだった",
    "settings.graphics.why.slow": "動きが重かった",
 diff --git a/apps/client/src/i18n/areas/settings/ko.ts b/apps/client/src/i18n/areas/settings/ko.ts
-index c9545f4..fefde79 100644
+index c9545f4..28da200 100644
 --- a/apps/client/src/i18n/areas/settings/ko.ts
 +++ b/apps/client/src/i18n/areas/settings/ko.ts
 @@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
@@ -309,7 +368,7 @@ index c9545f4..fefde79 100644
      "풀옵션 광장: 동물 친구들, 밤 조명, 모든 빛까지. 고해상도 화면에서도 선명함 실화?",
    "settings.graphics.note.low":
 -    "가벼운 광장으로 오래된 폰도 쌩쌩: 동물과 밤 조명은 잠깐 쉬고, 폰이 버티는 만큼 부드럽게. 전투의 공격, 예고, 스킬은 그대로, 장식 불꽃만 줄여요.",
-+    "가벼운 광장으로 오래된 폰도 쌩쌩: 동물과 밤 조명은 잠깐 쉬고, 폰이 버티는 만큼 부드럽게. 전투의 공격, 예고, 스킬과 착용한 건 그대로, 선명함과 장식 불꽃만 줄여요.",
++    "공격, 예고, 착용한 건 모두 그대로예요. 선명함, 장식 불꽃, 광장 풍경만 조금 줄여요.",
    "settings.graphics.note.auto":
 -    "처음엔 높음으로 시작해요. 광장이 버벅이면 낮음으로 바뀌고, 전투는 프레임이 느린 동안만 장식 불꽃을 줄여요.",
 +    "알아서 골라 줘요. 광장이 버벅이면 낮음으로 바뀌고, 전투는 알아서 맞춰지고, 낮출 땐 꼭 알려 드려요.",
@@ -323,7 +382,7 @@ index c9545f4..fefde79 100644
    "settings.graphics.why.fps": "광장이 {fps}fps로 돌아감",
    "settings.graphics.why.slow": "느리게 돌아감",
 diff --git a/apps/client/src/i18n/areas/settings/vi.ts b/apps/client/src/i18n/areas/settings/vi.ts
-index 1951d4a..a9e3ccf 100644
+index 1951d4a..caa5e32 100644
 --- a/apps/client/src/i18n/areas/settings/vi.ts
 +++ b/apps/client/src/i18n/areas/settings/vi.ts
 @@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
@@ -332,7 +391,7 @@ index 1951d4a..a9e3ccf 100644
    "settings.motion": "Giảm chuyển động",
 -  "settings.motion.note": "Tướng, hiệu ứng và menu chill hơn hẳn.",
 +  "settings.motion.note":
-+    "Chill hơn chứ hổng mất: hào quang, màn ra sân và hiệu ứng đứng yên, hiện rồi mờ dần.",
++    "Dịu hơn chứ không mất: hào quang, màn ra sân và hiệu ứng đứng yên, hiện rồi mờ dần.",
  
    "settings.display": "Hiển thị",
    "settings.graphics": "Đồ hoạ",
@@ -341,21 +400,21 @@ index 1951d4a..a9e3ccf 100644
      "Plaza full topping: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
    "settings.graphics.note.low":
 -    "Plaza nhẹ tênh cho máy đời cũ: tạm vắng thú nhỏ và đèn đêm, mượt hết mức máy chạy được. Vào trận vẫn đủ mọi đòn, cảnh báo và chiêu, chỉ bớt mấy tia lấp lánh trang trí thôi.",
-+    "Plaza nhẹ tênh cho máy đời cũ: tạm vắng thú nhỏ và đèn đêm, mượt hết mức máy chạy được. Vào trận vẫn đủ mọi đòn, cảnh báo, chiêu và mọi món bạn mặc, chỉ bớt độ nét và mấy tia lấp lánh thôi.",
++    "Vẫn đủ đòn, cảnh báo, đồ bạn mặc. Bớt độ nét, tia sáng, cảnh Plaza.",
    "settings.graphics.note.auto":
 -    "Mở màn ở mức Cao. Plaza tự hạ xuống Thấp nếu bị giật; trong trận chỉ bớt tia lấp lánh khi khung hình còn chậm.",
-+    "Tự chọn giùm bạn. Plaza hạ xuống Thấp nếu bị giật, trận đấu tự điều chỉnh, và có hạ gì thì game sẽ báo bạn nha.",
++    "Tự chọn cho bạn. Plaza xuống Thấp nếu bị giật, trận đấu tự điều chỉnh, và có hạ gì thì game sẽ báo bạn.",
    "settings.graphics.note.autoLow":
      "Tự động đã chọn {level} cho Plaza trên máy này ({why}). Trận đấu tự điều chỉnh. Chọn Cao để thử lại nha.",
 +  "settings.graphics.lowered.battle":
 +    "Tự động hạ đồ hoạ trận cho mượt nha. Đồ bạn mặc vẫn đủ hết.",
 +  "settings.graphics.lowered.plaza":
-+    "Plaza chạy hơi chậm nên Tự động chuyển sang Thấp nha. Muốn đổi lại thì vào Cài đặt.",
++    "Plaza hơi chậm nên Tự động đã chuyển sang Thấp. Đổi lại trong Cài đặt nhé.",
    "settings.graphics.why.gpu": "máy đang vẽ mà không có card đồ hoạ",
    "settings.graphics.why.fps": "Plaza chỉ chạy {fps} fps",
    "settings.graphics.why.slow": "máy chạy hơi đuối",
 diff --git a/apps/client/src/i18n/areas/settings/zh-Hans.ts b/apps/client/src/i18n/areas/settings/zh-Hans.ts
-index c8a2a62..69eb998 100644
+index c8a2a62..f8a53c1 100644
 --- a/apps/client/src/i18n/areas/settings/zh-Hans.ts
 +++ b/apps/client/src/i18n/areas/settings/zh-Hans.ts
 @@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
@@ -373,7 +432,7 @@ index c8a2a62..69eb998 100644
      "满配广场：小动物、夜光和所有灯效全开，高分屏上清晰到爆。",
    "settings.graphics.note.low":
 -    "轻量版广场，老手机也能跑：没有小动物和夜光，手机能跑多流畅就多流畅。对战里的攻击、预警和技能一个不少，只是装饰火花少一点。",
-+    "轻量版广场，老手机也能跑：没有小动物和夜光，手机能跑多流畅就多流畅。对战里的攻击、预警、技能和你的装扮一个不少，只是清晰度和装饰火花少一点。",
++    "攻击、预警和你的装扮一个不少。只少一点清晰度、装饰火花和广场景物。",
    "settings.graphics.note.auto":
 -    "默认从高画质开始。广场卡了会自动切到低；对战只在掉帧时少放点装饰火花。",
 +    "自动帮你选。广场卡了会切到低，对战会自己调整，调低了会告诉你一声。",
@@ -587,7 +646,7 @@ index 0000000..fff2011
 +  say(t("settings.graphics.lowered.plaza"));
 +}
 diff --git a/apps/client/src/plaza/plaza-scene.ts b/apps/client/src/plaza/plaza-scene.ts
-index a72de29..7fca4de 100644
+index a72de29..f3ca192 100644
 --- a/apps/client/src/plaza/plaza-scene.ts
 +++ b/apps/client/src/plaza/plaza-scene.ts
 @@ -11,6 +11,7 @@
@@ -616,10 +675,31 @@ index a72de29..7fca4de 100644
            probe = new FrameRateProbe(0);
          } else if (verdict === "low") {
 -          rememberAutoLow(`Plaza ran at ${Math.round(probe.lastFps)} fps`);
-+          lowerPlaza(probe.lastFps, pzToast);
++          lowerPlaza(probe.lastFps, (m) => options.toast(m, undefined, "top"));
            probe = undefined;
            goLow();
          } else if (verdict === "ok")
+diff --git a/apps/client/src/plaza/plaza-screen.ts b/apps/client/src/plaza/plaza-screen.ts
+index 20e4866..92eceed 100644
+--- a/apps/client/src/plaza/plaza-screen.ts
++++ b/apps/client/src/plaza/plaza-screen.ts
+@@ -5,6 +5,7 @@ import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
+ import { openPlaza } from "./plaza-scene";
+ import type { PlazaView } from "./plaza-view";
+ import type { Flat } from "../creature-design";
++import type { toast } from "../app/toast";
+ import { t } from "../i18n";
+ 
+ /**
+@@ -36,7 +37,7 @@ export interface PlazaScreenOptions {
+   fighterName(character: string): string;
+   playerName(): string;
+   loadProgress(): Promise<PlazaProgress>;
+-  toast(message: string): void;
++  toast: typeof toast;
+   /** Take that toast down now, if it is still the one showing. */
+   dismissToast(message: string): void;
+   /** Whether the Plaza is what the player sees now: not under the
 diff --git a/apps/client/src/skins/epic-signature-fx.ts b/apps/client/src/skins/epic-signature-fx.ts
 index 6709c03..406098c 100644
 --- a/apps/client/src/skins/epic-signature-fx.ts
@@ -5575,6 +5655,41 @@ index a98424a..2ea3038 100644
   * core of every moment draws on every level, the particles only where the
   * budget allows (the skills' `fx.essential` / `fx.lavish` split, in the
   * rig's terms). One bold idea a moment (the lead's review, 12 Dec): thick,
+diff --git a/apps/client/src/themes/poster/plaza.css b/apps/client/src/themes/poster/plaza.css
+index e81865c..5698158 100644
+--- a/apps/client/src/themes/poster/plaza.css
++++ b/apps/client/src/themes/poster/plaza.css
+@@ -31,6 +31,30 @@
+ :root[data-ui="poster"] .plaza-layer :is(.pz-event, .pz-timer, .pz-banner) {
+   left: calc(var(--hub-scenes-x, 50vw) - var(--safe-left, 0px));
+ }
++/* A phone's toast that asks for the top (app/toast.ts, ToastPlace): one row
++   under the middle column's own (a live event's pill or a lap's time, 38 px),
++   above the player's name, whom the camera keeps in the middle: low, where the
++   Plaza's other toasts sit, "Auto set the Plaza to Low" covered the fighter
++   from the chest down (22 Dec 2026). As wide as Plaza Today and the clock
++   leave it (60 px of them from the HUD's edge, and 8 px of air), so the
++   longest languages keep to one row. */
++@media (max-height: 500px) {
++  :root[data-ui="poster"]
++    body.hub-plaza:not(.plaza-shop-open, .chat-open)
++    #toast[data-place="top"] {
++    top: calc(
++      var(--hub-top, 10px) + var(--hub-card-h, 42px) + 10px + 38px + 4px
++    );
++    bottom: auto;
++    left: var(--hub-scenes-x, 50vw);
++    /* Placed from its middle, it would shrink to half the screen. */
++    width: max-content;
++    max-width: calc(
++      100vw - 2 *
++        (max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 68px)
++    );
++  }
++}
+ /* The time to the next Orb Shower ("Orb Shower in 9:22") stands bare on
+    the scene, its ink box gone (owner, 5 Dec: "bỏ ô mực đen luôn"): a
+    status line, not a control. Its words cream with the bare words' ink
 diff --git a/docs/fashion-collections.md b/docs/fashion-collections.md
 index 861add2..6ea5d0e 100644
 --- a/docs/fashion-collections.md
@@ -5601,7 +5716,7 @@ index 861add2..6ea5d0e 100644
  
  ## Full-roster skin sets
 diff --git a/docs/network-performance.md b/docs/network-performance.md
-index ef7aeb4..817dd93 100644
+index ef7aeb4..40a5c24 100644
 --- a/docs/network-performance.md
 +++ b/docs/network-performance.md
 @@ -2272,13 +2272,31 @@ Now nothing moves, and everything shows:
@@ -5619,7 +5734,7 @@ index ef7aeb4..817dd93 100644
 +wears neither pays nothing.
 +
 +**Auto says so.** When Auto lowers the level by itself, one line tells the
-+player (`battle/lowered-notice.ts`, `plaza/auto-low.ts`): a fight's at its next break, never over live play,
++player (`battle/lowered-notice.ts`, `plaza/auto-low.ts`; in the Plaza under the header, clear of your fighter): a fight's at its next break, never over live play,
 +and not if the level has gone back up by then; the Plaza's at once. How Auto
 +chooses is unchanged. Settings' notes for Auto, Low and Reduce motion say what
 +stays; phones have no room for them and don't show them.
@@ -5830,7 +5945,7 @@ index 0000000..dd02ce9
 +      });
 +  }
 diff --git a/scripts/cosmetic-levels/player.ts b/scripts/cosmetic-levels/player.ts
-index 8a6d3f3..0fb96ee 100644
+index 8a6d3f3..3972013 100644
 --- a/scripts/cosmetic-levels/player.ts
 +++ b/scripts/cosmetic-levels/player.ts
 @@ -26,10 +26,15 @@ export const FRIEND = {
@@ -5853,12 +5968,14 @@ index 8a6d3f3..0fb96ee 100644
  
  export const wanted = <T extends string>(name: string, all: T[]) => {
    const only = (process.env[name] ?? "").split(",").filter(Boolean);
-@@ -44,8 +49,8 @@ export async function openPlayer(
+@@ -43,9 +48,9 @@ export async function openPlayer(
+ ): Promise<Page> {
    const context = await browser.newContext({
      viewport: size,
-     deviceScaleFactor: 2,
+-    deviceScaleFactor: 2,
 -    isMobile: true,
 -    hasTouch: true,
++    deviceScaleFactor: Number(env("DPR", "2")),
 +    isMobile: isPhone(size),
 +    hasTouch: isPhone(size),
      reducedMotion: level === "reduced" ? "reduce" : "no-preference",
@@ -6109,3 +6226,107 @@ index 0000000..e07922c
 +    expect(errors).toEqual([]);
 +    await context.close();
 +  });
+diff --git a/tests/visual/plaza-toast-clear.spec.ts b/tests/visual/plaza-toast-clear.spec.ts
+index 73c5e48..1eed74c 100644
+--- a/tests/visual/plaza-toast-clear.spec.ts
++++ b/tests/visual/plaza-toast-clear.spec.ts
+@@ -1,4 +1,6 @@
+ import { expect, test } from "@playwright/test";
++import { resolve } from "node:path";
++import { MESSAGES } from "../../apps/client/src/i18n/all";
+ import { openPlaza, settle, snap } from "./helpers";
+ 
+ // The game's toast in the Plaza on a phone sits in the band of the round
+@@ -103,3 +105,92 @@ for (const viewport of [
+       }
+     });
+   }
++
++// The line that says Auto set the Plaza to Low is about how the game looks:
++// it never stands over your own fighter, nor on anything of the HUD, on a
++// phone (22 Dec 2026: low, it covered the body from the chest down).
++for (const viewport of [
++  { width: 667, height: 375, inset: null },
++  { width: 844, height: 390, inset: null },
++  {
++    width: 852,
++    height: 393,
++    inset: { left: 59, right: 59, bottom: 21, top: 0 },
++  },
++])
++  for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const) {
++    const size = `${viewport.width}x${viewport.height}`;
++    test(`Auto's line in the Plaza is clear of you and the HUD at ${size} (${lang})`, async ({
++      browser,
++    }, info) => {
++      const context = await browser.newContext({
++        viewport: { width: viewport.width, height: viewport.height },
++        isMobile: true,
++        hasTouch: true,
++      });
++      try {
++        const page = await context.newPage();
++        await page.addInitScript(
++          (lang) => localStorage.setItem("ea-locale", lang),
++          lang,
++        );
++        const errors = await openPlaza(page);
++        if (viewport.inset)
++          await page.evaluate((inset) => {
++            for (const [key, value] of Object.entries(inset))
++              document.documentElement.style.setProperty(
++                `--safe-${key}`,
++                `${value}px`,
++              );
++          }, viewport.inset);
++        await page.evaluate(
++          async ([module, words]) => {
++            const { toast } = await import(/* @vite-ignore */ module!);
++            toast(words, undefined, "top");
++          },
++          [
++            `/@fs${resolve("apps/client/src/app/toast.ts")}`,
++            MESSAGES[lang]["settings.graphics.lowered.plaza"]!,
++          ],
++        );
++        await expect(page.locator("#toast.show")).toBeVisible();
++        await settle(page);
++        const seen = await page.evaluate(() => {
++          const box = (el: Element) => {
++            const { left, top, right, bottom } = el.getBoundingClientRect();
++            return { left, top, right, bottom };
++          };
++          const toast = document.getElementById("toast")!;
++          return {
++            toast: box(toast),
++            clipped: toast.scrollWidth > toast.clientWidth + 1,
++            hud: [
++              ...document.querySelectorAll(
++                "#hub-scenes, .plaza-layer :is(.pz-round, .pz-act, .pz-event, .pz-clock, .pz-quests)",
++              ),
++            ]
++              .filter((el) => el.checkVisibility())
++              .map((el) => ({ id: el.id || el.className, ...box(el) })),
++          };
++        });
++        for (const b of seen.hud)
++          expect(
++            Math.max(
++              b.left - seen.toast.right,
++              seen.toast.left - b.right,
++              b.top - seen.toast.bottom,
++              seen.toast.top - b.bottom,
++            ),
++            `the line and ${b.id}`,
++          ).toBeGreaterThanOrEqual(GAP);
++        expect(seen.clipped).toBe(false);
++        // The camera keeps you in the middle; your head starts about 20 px
++        // above it, with your name over it.
++        expect(seen.toast.bottom).toBeLessThan(viewport.height / 2 - 40);
++        await snap(page, info, `plaza-auto-low-${size}-${lang}`);
++        expect(errors).toEqual([]);
++      } finally {
++        await context.close();
++      }
++    });
++  }
