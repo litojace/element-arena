@@ -330,7 +330,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           {
             who: "tidefin",
             line: "story.ch2.opening.notRelated",
-            left: 36,
+            left: 12,
             right: 5,
             top: 8,
             at: 400,
@@ -338,7 +338,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           {
             who: "tidefin",
             line: "story.ch2.opening.mightBe",
-            left: 36,
+            left: 12,
             right: 5,
             top: 22,
             at: 2300,
