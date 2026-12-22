@@ -75,7 +75,20 @@ it once you own a finish, and to everyone once Story mode is out
 4. Its sounds: a recording in `sounds/` with its row in `CREDITS.md`, and a
    recipe in `knockout-sounds.ts`. `tests/visual/finish-sounds.spec.ts` holds
    them at their recipe's level and under the knockout's own hit.
-5. Its place in a chapter's chest.
+5. Its place in its chapter's 24-star chest: one line in the chapter's file
+   (`packages/shared/src/story/chapters/`; see chapter 1's). Chapters 2 to 7
+   have none yet; whoever writes the chapter adds its line to that chest's
+   `items`, with `since` as the other items there:
+
+   | Chapter | Line                                              |
+   | ------- | ------------------------------------------------- |
+   | 2       | `{ id: KEEPER_KNOCKOUT.tidelotl.id, since: 1 }`   |
+   | 3       | `{ id: KEEPER_KNOCKOUT.inkpurr.id, since: 1 }`    |
+   | 4       | `{ id: KEEPER_KNOCKOUT.snoozaku.id, since: 1 }`   |
+   | 5       | `{ id: KEEPER_KNOCKOUT.prismell.id, since: 1 }`   |
+   | 6       | `{ id: KEEPER_KNOCKOUT.lumiwick.id, since: 1 }`   |
+   | 7       | `{ id: KEEPER_KNOCKOUT.stormTwins.id, since: 1 }` |
+
 6. Clips: `scripts/finish-video/` (README there). Look at them frame by frame,
    zoomed.
 
