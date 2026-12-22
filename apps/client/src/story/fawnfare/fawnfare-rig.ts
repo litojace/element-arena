@@ -9,9 +9,9 @@
 // only the creature: its looks, its four poses, its three views.
 import type Phaser from "phaser";
 import type { Stage } from "./anatomy";
-import { readyAtlas } from "./atlas";
+import { readyAtlas, type FawnAtlas } from "./atlas";
 import type { Expression } from "./face";
-import { drawnView, placeFawn, type Facing } from "./placement";
+import { drawnView, placeFawn, type Facing, type Placement } from "./placement";
 import { mixPose } from "./pose-mix";
 import { fawnPose, type FawnMove } from "./poses";
 
@@ -30,6 +30,13 @@ export interface FawnLook {
   expression?: Expression;
   /** The move it comes from, `mix` of the way into this one (0–1). */
   from?: { move: FawnMove; t: number; mix: number };
+  /**
+   * Its coat turning into another stage's, `mix` of the way (0–1): each
+   * new piece fades in on its own old one, under the pieces nearer you, and
+   * the old ones go once they are covered, so nothing is seen through it.
+   * Kept as it was if the other stage's atlas isn't painted.
+   */
+  turning?: { to: Stage; mix: number };
   /** Reduce motion (reduced-motion.ts `reducedMotion()`). */
   reduced?: boolean;
   /**
@@ -70,7 +77,9 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
   const scene = g.scene;
   if (!scene?.sys?.isActive?.()) return false;
   const q = o.q ?? 1;
+  const turning = o.turning && o.turning.mix > 0 ? o.turning : undefined;
   const atlas = readyAtlas(scene, o.stage, q);
+  const next = turning && readyAtlas(scene, turning.to, q);
   if (!atlas) return false;
   const rig = rigs.get(g) ?? createRig(g);
   const view = drawnView(o.facing);
@@ -80,6 +89,16 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
       ? mixPose(fawnPose({ ...o, ...o.from, view }), now, o.from.mix)
       : now;
   const { pieces, anchors } = placeFawn(o.stage, o.facing, pose);
+  const drawn: Drawn[] = pieces.map((piece) => ({ piece, atlas, alpha: 1 }));
+  if (turning && next) {
+    const { incoming, outgoing } = coatLight(turning.mix);
+    for (const d of drawn) d.alpha = outgoing;
+    layCoat(drawn, {
+      pieces: placeFawn(turning.to, o.facing, pose).pieces,
+      atlas: next,
+      alpha: incoming,
+    });
+  }
   const unit = ART_UNIT * (o.scale ?? 1);
   rig.frame = scene.game.loop.frame;
   rig.root
@@ -87,7 +106,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     .setAlpha(g.alpha)
     .setData("view", o.facing)
     .setData("expression", pose.expression);
-  pieces.forEach((p, i) => {
+  drawn.forEach(({ piece: p, atlas, alpha }, i) => {
     const cell = atlas.cells.get(p.frame);
     if (!cell)
       throw Error(`fawnfare rig: the frame "${p.frame}" isn't in ${atlas.key}`);
@@ -101,6 +120,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     img
       .setName(`fawnfare-${p.part}`)
       .setVisible(true)
+      .setAlpha(alpha)
       .setOrigin(
         (p.pivot[0] - cell.box[0]) / cell.box[2],
         (p.pivot[1] - cell.box[1]) / cell.box[3],
@@ -109,7 +129,7 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
       .setRotation(p.rot)
       .setScale((p.sx * unit) / q, (p.sy * unit) / q);
   });
-  for (let i = pieces.length; i < rig.images.length; i++)
+  for (let i = drawn.length; i < rig.images.length; i++)
     rig.images[i].setVisible(false);
   const at = (a: { x: number; y: number }) => ({
     x: o.x + a.x * unit,
@@ -120,6 +140,40 @@ export function paintFawnfare(g: Phaser.GameObjects.Graphics, o: FawnLook) {
     head: at(anchors.head),
     mouth: at(anchors.mouth),
   };
+}
+
+/** One piece as drawn this frame. */
+export interface Drawn {
+  piece: Placement;
+  atlas: FawnAtlas;
+  alpha: number;
+}
+
+/** How far a coat has turned when its new pieces cover the old ones. */
+const COVERED = 0.7;
+/** How strongly the new and the old pieces show, `mix` of the way. */
+export const coatLight = (mix: number) => ({
+  incoming: Math.min(1, mix / COVERED),
+  outgoing: Math.min(1, (1 - mix) / (1 - COVERED)),
+});
+
+/**
+ * Lay the next coat's pieces over the old ones, each right above its own;
+ * a piece only the next coat has goes above the one before it.
+ */
+export function layCoat(
+  drawn: Drawn[],
+  next: { pieces: Placement[]; atlas: FawnAtlas; alpha: number },
+) {
+  let above = 0;
+  for (const piece of next.pieces) {
+    const own = drawn.findIndex(
+      (d, i) => i >= above && d.piece.part === piece.part,
+    );
+    if (own >= 0) above = own + 1;
+    drawn.splice(above, 0, { piece, atlas: next.atlas, alpha: next.alpha });
+    above++;
+  }
 }
 
 function createRig(g: Phaser.GameObjects.Graphics): Rig {

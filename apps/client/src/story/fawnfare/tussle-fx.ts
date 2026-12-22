@@ -11,10 +11,7 @@
  * Everything fades in and out. Reduce motion: the same marks, still, and no
  * shake.
  */
-import {
-  FIRST_TUSSLE,
-  type TussleSnapshot,
-} from "../../../../../packages/shared/src/story/first-tussle";
+import { FIRST_TUSSLE } from "../../../../../packages/shared/src/story/first-tussle";
 import {
   OCTAVE_NOTES,
   noteSpot,
@@ -22,6 +19,7 @@ import {
 import type { Fx } from "../../fx-engine";
 import type { BodyFrame } from "../bodies/body-drawing";
 import { EIGHTH_COLOUR, NOTE_COLOURS } from "../octave/note-colours";
+import { noteName } from "../octave/note-words";
 import type { StepLine } from "./tussle-look";
 
 /** Its numbers (s, world px). */
@@ -46,8 +44,10 @@ const fade = (u: number) =>
 interface Anchors {
   forkTip: { x: number; y: number };
 }
-/** The note a scene has already shaken for (the step's own start). */
-const shaken = new WeakMap<Fx, number>();
+/** The step a scene has already lettered (its own start). */
+const lettered = new WeakMap<Fx, number>();
+/** Where the words stand: over the two of you, clear of the health bar. */
+const WORD_ABOVE = { bonk: 118, note: 150 };
 
 export function drawTussle(
   frame: BodyFrame,
@@ -65,10 +65,29 @@ export function drawTussle(
   const you = state.players.find((p) => !p.body);
   if (!you) return;
   const touch = { x: (frame.x + you.x) / 2, y: (frame.y + you.y) / 2 };
+  if (lettered.get(fx) !== now.since) {
+    lettered.set(fx, now.since);
+    firstFrame(frame, now.step, touch);
+  }
   if (now.step === "bonk") {
     touchRing(fx, touch, age);
     gapLight(fx, age, clock, reduced);
-  } else noteRings(fx, touch, now, age, reduced);
+  } else noteRings(fx, touch, age, reduced);
+}
+
+/** What happens once as the hit lands, and once as the note sounds. */
+function firstFrame(
+  { fx, reduced, word }: BodyFrame,
+  step: "bonk" | "note",
+  { x, y }: { x: number; y: number },
+) {
+  if (step === "note" && !reduced) fx.shake(...TUSSLE_FX.shake);
+  word({
+    look: step,
+    text: step === "bonk" ? "bonk." : `${noteName(OCTAVE_NOTES.length)}!`,
+    x,
+    y: y - WORD_ABOVE[step],
+  });
 }
 
 /** A lit spot: its colour on the floor, and a note head in it. */
@@ -151,15 +170,10 @@ function gapLight(fx: Fx, age: number, clock: number, reduced: boolean) {
 function noteRings(
   fx: Fx,
   at: { x: number; y: number },
-  now: TussleSnapshot,
   age: number,
   reduced: boolean,
 ) {
-  const { rings, back, shake } = TUSSLE_FX;
-  if (shaken.get(fx) !== now.since) {
-    shaken.set(fx, now.since);
-    if (!reduced) fx.shake(...shake);
-  }
+  const { rings, back } = TUSSLE_FX;
   [...NOTE_COLOURS].forEach((colour, i) => {
     const u = (age - i * rings.apart) / rings.seconds;
     const light = fade(u);

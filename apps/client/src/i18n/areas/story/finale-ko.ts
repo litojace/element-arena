@@ -8,5 +8,14 @@ const lines: Lines<typeof storyFinale> = {
     "Wombolder: 가만히 있어도 되잖아요. 그게 예의예요.",
   "story.line.finaleTakesTwo": "Auralynx: 둘이 있어야 울려.",
   "story.line.finaleDraw": "한판: 무승부.",
+  "story.note.do": "도",
+  "story.note.re": "레",
+  "story.note.mi": "미",
+  "story.note.fa": "파",
+  "story.note.sol": "솔",
+  "story.note.la": "라",
+  "story.note.ti": "시",
+  "story.notes.label": "여덟 개의 음",
+  "story.notes.sound": "마지막 음 울리기: {note}",
 };
 export default lines;

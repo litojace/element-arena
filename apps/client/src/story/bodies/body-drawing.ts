@@ -6,6 +6,7 @@
 import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
 import type { Fx } from "../../fx-engine";
+import type { StoryWord } from "../floor/story-word";
 
 export interface BodyFrame {
   fx: Fx;
@@ -24,6 +25,8 @@ export interface BodyFrame {
   /** The layer of the ground's own marks (shadows, rings). */
   ground: Phaser.GameObjects.Graphics;
   reduced: boolean;
+  /** Letter a word over the fight, once. */
+  word: (word: StoryWord) => void;
 }
 
 export interface BodyDrawing {

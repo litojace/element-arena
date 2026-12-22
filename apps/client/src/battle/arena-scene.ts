@@ -96,6 +96,7 @@ import {
   setRaidControlSides,
   usingPad,
 } from "./battle-state";
+import { eighthButton, floorInput } from "../story/floor/floor-rules";
 import { PredictedDraw } from "./predicted-draw";
 import {
   ARENA_BACKGROUND,
@@ -869,7 +870,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // version of your next skill (costs a third of the meter).
     const meter = local.ult ?? 0;
     let ex = false;
-    if (
+    if (eighthButton(state)) {
+      // A story's floor game: only the eighth note's press goes through.
+      if (skill !== ULT_SLOT) skill = -1;
+    } else if (
       skill === ULT_SLOT &&
       meter < RULES.ultMax &&
       !state.practice?.unlimitedCooldowns
@@ -948,12 +952,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the
     // fighter), at the time this input is predicted to run.
+    const played = floorInput(state, input);
     this.predictCasts(
       local,
-      input,
+      played,
       state.time + Math.max(1, pending.length + 1 - owedSteps) / RULES.tick,
     );
-    pending.push(input);
+    pending.push(played);
     if (pending.length > 90) pending.shift();
     const next = newestStep(pending, owedSteps);
     if (next) {
@@ -2679,6 +2684,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           layerAt: this.layerAt,
           ground: g,
           reduced: reducedMotion,
+          word: (word) => kit.showStoryWord(this, word, reducedMotion),
         });
         continue;
       }
@@ -2950,14 +2956,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
           pose.charging;
+        // First Tussle: your champion leans down and bumps back.
+        const lean = kit.bumpBack(state, p, remoteFrames.lastSampleTime);
         rig.render(
           {
             ...pose,
             angle:
               pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
           },
-          x,
-          y - jump,
+          x + (lean?.x ?? 0),
+          y - jump + (lean?.y ?? 0),
           this.feelClock,
           veil * shown,
           reducedMotion,
@@ -2965,6 +2973,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           // stay on the shadow's ground while a jump or glide lifts it.
           feetY,
         );
+        if (lean) rig.root.rotation += lean.turn;
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
         // The captain: a crown of violet crystals over its head (in front
         // of the rig) and a small halo through the effects engine.

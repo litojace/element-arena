@@ -1,6 +1,6 @@
 /**
  * The notes' colours: each is its Keeper's element (`--el-*`, ui/tokens.css;
- * tests/unit/story-note-colours.test.ts holds them to it), as numbers for
+ * tests/unit/story-floor-client.test.ts holds them to it), as numbers for
  * the battle's canvas. The eighth is Nature's green.
  */
 import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";

@@ -30,6 +30,10 @@ const escape = (s: string) =>
       })[c]!,
   );
 
+/** Fawnfare in a floor game is who you play with, not a teammate to mind. */
+const inFloorGame = (state: Snapshot, p: Fighter) =>
+  !!p.body && !!state.story?.tussle;
+
 let roster = "";
 let rows = -1;
 
@@ -37,7 +41,12 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
   let box = document.getElementById("raid-party");
   const r = state.raid!;
   const allies = state.players.filter(
-    (p) => p.id !== me.id && !p.raidBoss && !p.echo && !p.out,
+    (p) =>
+      p.id !== me.id &&
+      !p.raidBoss &&
+      !p.echo &&
+      !p.out &&
+      !inFloorGame(state, p),
   );
   const show = state.phase === "playing" && allies.length > 0;
   if (!box) {

@@ -8,5 +8,14 @@ const lines: Lines<typeof storyFinale> = {
     "Wombolder：じっとしててもいいんだよ。礼儀だから。",
   "story.line.finaleTakesTwo": "Auralynx：ふたりいないと鳴らないの。",
   "story.line.finaleDraw": "一勝負：引き分け。",
+  "story.note.do": "ド",
+  "story.note.re": "レ",
+  "story.note.mi": "ミ",
+  "story.note.fa": "ファ",
+  "story.note.sol": "ソ",
+  "story.note.la": "ラ",
+  "story.note.ti": "シ",
+  "story.notes.label": "8つの音",
+  "story.notes.sound": "最後の音を鳴らす: {note}",
 };
 export default lines;

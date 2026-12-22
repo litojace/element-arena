@@ -127,31 +127,22 @@ function drawGround({ ground, x, y }: BodyFrame) {
     .strokeEllipse(x, feet, 72, 72 * WORLD_ART.groundY);
 }
 
-/**
- * Its picture. While the coat turns, the tuned one fades in over the
- * newborn one, which stays whole under it: nothing solid is seen through.
- */
+/** Its picture, its coat on the way from newborn to tuned. */
 function paint(frame: BodyFrame, facing: Facing, look: TussleLook) {
   const { layerAt, x, y, clock, reduced } = frame;
   const { coat, ...pose } = look;
-  const at = (stage: Stage, alpha: number) => {
-    const layer = layerAt(`fawnfare-${stage}`, y).setAlpha(alpha);
-    if (stage === "tuned") layer.setDepth(layer.depth + 1e-5);
-    const drawn: FawnLook = {
-      ...pose,
-      x,
-      y: feetOf(y),
-      stage,
-      time: clock,
-      facing,
-      reduced,
-      scale: FIGHT_SCALE,
-    };
-    return paintFawnfare(layer, drawn);
+  const drawn: FawnLook = {
+    ...pose,
+    x,
+    y: feetOf(y),
+    stage: "newborn",
+    turning: { to: "tuned", mix: coat },
+    time: clock,
+    facing,
+    reduced,
+    scale: FIGHT_SCALE,
   };
-  const newborn = coat < 1 ? at("newborn", 1) : false;
-  const tuned = coat > 0 ? at("tuned", coat) : false;
-  const anchors = tuned || newborn;
+  const anchors = paintFawnfare(layerAt("fawnfare", y), drawn);
   if (!anchors)
     // Its art couldn't be painted: a plain shape, so you can still play.
     layerAt("fawnfare-plain", y)

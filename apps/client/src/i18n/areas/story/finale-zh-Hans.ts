@@ -7,5 +7,14 @@ const lines: Lines<typeof storyFinale> = {
   "story.line.finaleHoldStill": "Wombolder：你站着别动也行啊。这是规矩。",
   "story.line.finaleTakesTwo": "Auralynx：要两个人才响。",
   "story.line.finaleDraw": "过招：平局。",
+  "story.note.do": "DO",
+  "story.note.re": "RE",
+  "story.note.mi": "MI",
+  "story.note.fa": "FA",
+  "story.note.sol": "SOL",
+  "story.note.la": "LA",
+  "story.note.ti": "SI",
+  "story.notes.label": "八个音",
+  "story.notes.sound": "奏响最后一个音: {note}",
 };
 export default lines;
