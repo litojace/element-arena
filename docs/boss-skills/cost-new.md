@@ -78,20 +78,22 @@ With four raiders all casting:
 | Attack                      | High                      | Medium                    | Low                       |
 | --------------------------- | ------------------------- | ------------------------- | ------------------------- |
 | Shadow Lunge                | 0.03 / 0.02 → 0.09 / 0.06 | 0.03 / 0.02 → 0.08 / 0.06 | 0.02 / 0.02 → 0.08 / 0.06 |
-| Grasping Hands              | 0.04 / 0.02 → 0.14 / 0.09 | 0.03 / 0.02 → 0.14 / 0.09 | 0.03 / 0.02 → 0.08 / 0.05 |
+| Grasping Hands              | 0.04 / 0.02 → 0.20 / 0.16 | 0.03 / 0.02 → 0.20 / 0.16 | 0.03 / 0.02 → 0.08 / 0.05 |
 | Lantern Snuff               | 0.11 / 0.07 → 0.02 / 0.01 | 0.10 / 0.07 → 0.02 / 0.01 | 0.10 / 0.06 → 0.01 / 0.01 |
 | Creeping Curse              | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.04 / 0.03 | 0.07 / 0.04 → 0.03 / 0.03 |
 | Mirror Split ★              | 0.07 / 0.04 → 0.18 / 0.15 | 0.07 / 0.04 → 0.20 / 0.16 | 0.07 / 0.04 → 0.13 / 0.11 |
 | Nightmare Pulse             | 0.15 / 0.10 → 0.11 / 0.05 | 0.15 / 0.09 → 0.11 / 0.05 | 0.14 / 0.09 → 0.08 / 0.04 |
-| New chapter, with its split | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.16 / 0.12 |
-| Beaten                      | 0.06 / 0.03 → 0.10 / 0.09 | 0.04 / 0.02 → 0.10 / 0.08 | 0.03 / 0.02 → 0.08 / 0.06 |
-| Nightfall (Ascendant)       | 0.02 / 0.02 → 0.16 / 0.08 | 0.02 / 0.02 → 0.16 / 0.08 | 0.02 / 0.02 → 0.12 / 0.07 |
+| New chapter, with its split | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.14 / 0.12 |
+| Beaten                      | 0.06 / 0.03 → 0.10 / 0.08 | 0.04 / 0.02 → 0.09 / 0.07 | 0.03 / 0.02 → 0.07 / 0.06 |
+| Nightfall (Ascendant)       | 0.02 / 0.02 → 0.14 / 0.08 | 0.02 / 0.02 → 0.14 / 0.08 | 0.02 / 0.02 → 0.11 / 0.07 |
 | Shade Pounce (Ascendant)    | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.03 |
 
 A new chapter opens with a Mirror Split, so it is held to the signature's
-ceiling. Nightfall's and the chapter's peaks were one frame each, where two
-pictures overlapped; both were made lighter after these were measured, and
-will be measured again.
+ceiling. Grasping Hands strikes 1.4 times as large at High and Medium, as
+asked, and is over the 0.15 of the other attacks for it; at Low it keeps its
+size. Nightfall's peak is the one frame it lands in, where its warning's edge
+and the strike were both drawn; the kit now draws one or the other
+(kit/attacks.ts), to be measured again.
 Nightfall's flat dark over the yard isn't in these numbers: they count glow,
 smoke and pictures.
 
