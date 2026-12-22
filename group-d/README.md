@@ -17,7 +17,8 @@ The files are the same as in `group-c` (no `0-` file).
   Peak: they burst, and the leaves stick in the floor along the burst's true
   edge, then turn brown.
 - **Wraith Hunt (Duskveil).** A cloaked wraith climbs out of a slit in the
-  floor, stands behind its prey and swings a scythe with each hit.
+  floor, stands behind its prey, swings a scythe with each hit, and at the end goes
+  back down through the slit.
 - **Chestnut Storm (Pyranda).** She throws five burrs in one quick volley, on
   the pops of the approved sound. Each comes down on its mark and splits open
   like a flower, and the roasted nut bounces on to the next.

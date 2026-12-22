@@ -25,12 +25,13 @@ new or changed.**
   spent cloud then thins out into wisps.
 - **Sunfire Pillar (Cindrake).** A sun on the floor lights up ray by ray, and
   a braided column of fire comes down and melts it. Peak: a fire drake winds
-  up the column. It leaves a burnt track where it walked.
+  up the column. It leaves soft, separate burns where it walked.
 - **Kraken Grasp (Shadopus).** Ink floods the half circle it reaches, curling round its caster's feet. Arms rise
   out of holes in it, close over like a cage, and fling. Peak: all the arms
   standing at once.
 - **Crystal Cage (Auralynx).** A ring of cut crystal towers grows, ploughs
-  inward and scratches the floor, cracks and shatters.
+  inward and scratches the floor, cracks and shatters: the shards fly out,
+  land and lie there.
 
 What is left on the floor afterwards (burnt flowers, crusted lava) is dark and
 matt within half a second, so it never looks like danger.
