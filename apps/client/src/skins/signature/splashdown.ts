@@ -2,11 +2,11 @@ import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeOut, hash, mix, span } from "../fx-timing";
 import {
+  billow,
   curveAt,
   cutStar,
   disc,
   limb,
-  roundOff,
   softPool,
   solidShape,
   stageAt,
@@ -235,41 +235,55 @@ function foot(g: G, s: Stage, w: Shape, t: number, a: number, plain: boolean) {
   }
 }
 
+/** The burst's heads: across, up, and how big; the tall ones in the middle. */
+const BURST = [
+  [-27, 10, 17],
+  [27, 10, 17],
+  [0, 18, 25],
+  [-18, 34, 18],
+  [19, 33, 17],
+  [-34, 38, 9],
+  [37, 34, 8.5],
+  [1, 50, 17],
+  [-15, 63, 10],
+  [15, 66, 9.5],
+  [2, 74, 7],
+] as const;
 /** Where the lip hits the floor: a crown of water thrown up, then rain. */
 function spray(g: G, s: Stage, t: number, plain: boolean) {
   const up =
     easeOut(span(t, 0.95, 1.2)) * (1 - smoothstep(1.26, 1.72, t) ** 1.4);
   if (up > 0.03) {
-    /** The torn sheet, `size` of the whole: tongues, and gaps between them. */
-    const sheet = (tongues: number, size: number, seed: number) => {
-      const rim: Pt[] = [];
-      for (let i = 0; i < tongues; i++) {
-        const v = ((i + 0.5) / tongues) * 2 - 1,
-          tall = (1 - 0.6 * v * v) * mix(72, 98, hash(i * 2 + 1 + seed)),
-          half = 4.2 * size,
-          // A round tip, blown outward, and the gap after it, tearing deeper.
-          tip = (off: number, down: number): Pt => ({
-            x: 74 + v * (30 * size + tall * size * up * 0.34) + off,
-            y: 4 - (tall - down) * size * up,
-          });
-        rim.push(tip(-half, 5), tip(half, 5 - 3 * v));
-        if (i < tongues - 1) {
-          const g = ((i + 1) / tongues) * 2 - 1;
-          rim.push({
-            x: 74 + g * 36 * size,
-            y: 4 - 42 * size * up * (1 - 0.5 * smoothstep(1.12, 1.5, t)),
-          });
-        }
-      }
-      return roundOff(
-        [{ x: 74 - 30 * size, y: 5 }, ...rim, { x: 74 + 30 * size, y: 5 }],
-        plain ? 3 : 5,
-      ).map((p) => s.at({ x: Math.min(140, p.x), y: Math.min(6, p.y) }));
+    // The burst: heads of white water thrown up and out, one ragged mass.
+    // Its edge goes under all of them, so no line crosses the white.
+    const heads = BURST.map(([x, y, r], i) => ({
+      x: 74 + x * mix(0.55, 1, up),
+      y: 2 - y * up,
+      r: r * mix(0.55, 1, up),
+      i,
+    }));
+    const layer = (tone: number, grow: number, dy: number, dx = 0) => {
+      g.fillStyle(tone);
+      for (const h of heads)
+        g.fillPoints(
+          billow(h.r * grow, h.r * grow * 0.94, h.i + 3, {
+            n: plain ? 14 : 30,
+            puffs: 4,
+            rough: 0.07,
+            roll: t * 1.5,
+          }).map((p) =>
+            s.at({
+              x: Math.min(140, h.x + dx + p.x),
+              y: Math.min(6, h.y + dy + p.y),
+            }),
+          ),
+          true,
+        );
     };
-    solidShape(g, sheet(5, 1, 3), SEA.lit, SEA.ink, 1.9 * s.u);
-    if (!plain) g.fillStyle(SEA.thin).fillPoints(sheet(5, 0.88, 3), true);
-    g.fillStyle(SEA.lit).fillPoints(sheet(4, 0.74, 8), true);
-    g.fillStyle(SEA.base).fillPoints(sheet(3, 0.5, 5), true);
+    layer(SEA.ink, 1.1, 0);
+    layer(SEA.lit, 1, 0);
+    layer(SEA.thin, 0.86, -1.5, -1);
+    layer(SEA.foam, 0.68, -3, -2);
     g.fillStyle(SEA.foam);
     for (let i = 0; i < (plain ? 5 : 9); i++) {
       const p = s.at({ x: 42 + 8 * i * (plain ? 2 : 1), y: 4 + 2 * (i % 2) }),
