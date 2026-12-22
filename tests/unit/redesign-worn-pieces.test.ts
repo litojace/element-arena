@@ -18,7 +18,7 @@ const part = (
   id: CharacterId,
   dir: "down" | "left" | "up",
   skin: string,
-  name: "flame" | "body",
+  name: "flame" | "body" | "hat",
 ) => creatureSvgRenderer(id, dir, "normal", { skin: `${id}-${skin}` })(name);
 /** The x and y of every point written "x y" in a path or drawing. */
 const points = (svg: string) =>
@@ -117,5 +117,26 @@ describe("costume pieces on a redesigned champion", () => {
       redesigned(id);
       expect(haloHeight(id, 60), id).toBeLessThan(today - 10);
     }
+  });
+
+  it("tucks Sunbara's spare brush behind its ear, and holds its palette clear of its chin", () => {
+    const brush = () => {
+      const [, x] =
+        /<path d="M(-?[\d.]+) [^"]*"[^>]*stroke="#d9a35a"/.exec(
+          part("sunbara", "left", "neon-campus", "hat"),
+        ) ?? [];
+      return Number(x);
+    };
+    const palette = (dir: "down" | "left") => {
+      const [d] =
+        /<path d="[^"]*"[^>]*#e6c08a/.exec(
+          part("sunbara", dir, "neon-campus", "body"),
+        ) ?? [];
+      return Math.min(...points(d!).map(([, y]) => y));
+    };
+    redesigned("sunbara");
+    // The left view faces left: the back of the head is on the right.
+    expect(brush()).toBeGreaterThan(120);
+    expect(palette("left")).toBeGreaterThan(palette("down") + 8);
   });
 });

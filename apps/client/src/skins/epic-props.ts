@@ -1,3 +1,5 @@
+import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import { capeHem, capeInProfile } from "./hero-cape";
 import { addDetails, putInMalletPaw, type Details } from "./legend-details";
 import type { Kit } from "./modern-designs";
@@ -24,10 +26,15 @@ type View = "front" | "side" | "back";
 const sc = (x: number, y: number, s: number, svg: string) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})">${svg}</g>`;
 const poly = (pts: number[][]) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
 
+/**
+ * How much lower a redesigned champion holds a prop in profile: Sunbara's
+ * long muzzle hangs over its paws.
+ */
+const HELD_LOWER: Partial<Record<CharacterId, number>> = { sunbara: 13 };
 function held(k: Kit, draw: (x: number, y: number, f: number) => string) {
   const at = (x: number, y: number, f: number) => sc(x, y, 1.3, draw(x, y, f));
   if (k.back) k.put("scarf", at(k.C - k.W - 15, k.T + 14, -1));
-  else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16, k.side));
+  else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16 + (redesignOf(k.id) ? (HELD_LOWER[k.id] ?? 0) : 0), k.side));
   else k.put("body", at(k.C + k.W + 15, k.T + 14, 1));
 }
 function onBack(k: Kit, draw: (x: number, y: number, v: View) => string, spread = false) {

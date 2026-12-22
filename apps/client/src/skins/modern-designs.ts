@@ -2,6 +2,7 @@ import { strapEnd, tiedRound } from "./head-stretch";
 import { capeInProfile } from "./hero-cape";
 import { epicBackCut, sewnOnEpicBack } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
@@ -423,11 +424,15 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       const s = k.side ? -k.side : -1;
       const bx = k.hx + s * 12,
         by = k.ht + 4;
-      k.put("flame", `<ellipse cx="${bx}" cy="${by}" rx="38" ry="15" fill="#c8323a" stroke="${k.ink}" stroke-width="1.2" transform="rotate(${s * 10} ${bx} ${by})"/>` +
+      // The brush, `lean` units out from its foot at `x`. A redesigned head is all muzzle in
+      // front: in profile it comes out behind, from under the beret.
+      const brush = (x: number, lean: number) =>
+        k.line(`M${x} ${k.ht + 30}L${x + lean} ${k.ht + 8}`, "#d9a35a", 2.4) +
+        k.lume("pulse", k.circle(x + lean, k.ht + 7, 2.6, "#ff4fd8", k.ink, 0.5), 4, "#ff4fd8");
+      k.put("flame", (k.side && redesignOf(k.id) ? brush(bx + s * 19, s * 30) : "") + `<ellipse cx="${bx}" cy="${by}" rx="38" ry="15" fill="#c8323a" stroke="${k.ink}" stroke-width="1.2" transform="rotate(${s * 10} ${bx} ${by})"/>` +
         k.line(`M${bx - 30} ${by + 6}Q${bx} ${by + 14} ${bx + 30} ${by + 6}`, "#a02028", 1.6) +
         k.circle(bx - s * 4, by - 15, 2.6, "#c8323a") +
-        (k.back ? "" : k.line(`M${k.hx - s * 46} ${k.ht + 30}L${k.hx - s * 58} ${k.ht + 8}`, "#d9a35a", 2.4) +
-          k.lume("pulse", k.circle(k.hx - s * 58, k.ht + 7, 2.6, "#ff4fd8", k.ink, 0.5), 4, "#ff4fd8")));
+        (k.back || (k.side && redesignOf(k.id)) ? "" : brush(k.hx - s * 46, -s * 12)));
     },
   },
 
