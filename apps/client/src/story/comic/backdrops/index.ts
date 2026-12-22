@@ -8,9 +8,12 @@ import { CAMP_BACKDROPS } from "./camp";
 import { COLUMNS_BACKDROPS } from "./columns";
 import { GARDENS_BACKDROPS } from "./gardens";
 import { HOLLOW_BACKDROPS } from "./hollow";
+import { MIRROR_GARDEN_BACKDROPS } from "./mirror-garden";
 import { PLAIN_BACKDROPS } from "./plain";
 import { PROMENADE_BACKDROPS } from "./promenade";
+import { SHADE_BACKDROPS } from "./shade";
 import { SQUARE_BACKDROPS } from "./square";
+import { SUN_ATRIUM_BACKDROPS } from "./sun-atrium";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
 
@@ -21,9 +24,12 @@ export const BACKDROP_FILES = [
   COLUMNS_BACKDROPS,
   GARDENS_BACKDROPS,
   HOLLOW_BACKDROPS,
+  MIRROR_GARDEN_BACKDROPS,
   PLAIN_BACKDROPS,
   PROMENADE_BACKDROPS,
+  SHADE_BACKDROPS,
   SQUARE_BACKDROPS,
+  SUN_ATRIUM_BACKDROPS,
   VALE_BACKDROPS,
   WELL_BACKDROPS,
 ] as const;
@@ -34,9 +40,12 @@ const ALL = {
   ...COLUMNS_BACKDROPS,
   ...GARDENS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
+  ...MIRROR_GARDEN_BACKDROPS,
   ...PLAIN_BACKDROPS,
   ...PROMENADE_BACKDROPS,
+  ...SHADE_BACKDROPS,
   ...SQUARE_BACKDROPS,
+  ...SUN_ATRIUM_BACKDROPS,
   ...VALE_BACKDROPS,
   ...WELL_BACKDROPS,
 } satisfies Record<string, Backdrop>;

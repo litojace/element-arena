@@ -155,7 +155,7 @@ export function highLight(c: Ctx) {
   c.fill();
 }
 
-const ROOF = { foot: 640, ridge: 432, rib: 150, lean: 62 } as const;
+export const ROOF = { foot: 640, ridge: 432, rib: 150, lean: 62 } as const;
 /** A point on the long roof's near side: along it, and up its curve (0–1). */
 const onRoof = (x: number, t: number): [number, number] => [
   x + ROOF.lean * Math.sin((Math.PI / 2) * t),
@@ -164,7 +164,7 @@ const onRoof = (x: number, t: number): [number, number] => [
 const COURSES = [0, 0.2, 0.42, 0.66, 1] as const;
 
 /** The Promenade's glass vault from outside, running across the picture. */
-function longRoof(c: Ctx, glow: (panes: [number, number][][]) => void) {
+export function longRoof(c: Ctx, glow: (panes: [number, number][][]) => void) {
   const panes: [number, number][][] = [];
   for (let x = -ROOF.rib * 1.5, i = 0; x < FRAME.w + 20; x += ROOF.rib, i++)
     for (let k = 0; k < COURSES.length - 1; k++) {
