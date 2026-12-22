@@ -11,7 +11,7 @@
  * champion as it looks at a friend, worn once it has given you
  * FRIEND_AVATAR_HEARTS hearts in the story (story/friendship.ts). The game
  * paints them itself (scripts/friend-portraits), and the database refuses
- * one without those hearts (migration 20261222130000).
+ * one without those hearts (migration 20261222170000).
  *
  * Every avatar here is free. The id is what is saved (arena_profiles.avatar).
  */

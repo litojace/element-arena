@@ -157,7 +157,7 @@ battle, on the briefing, in the picker and on the Lobby's party stage
   `ea-avatar-078` to `095`, one a champion, with the look it keeps for a
   friend. You wear one once that champion has given you two hearts
   (`FRIEND_AVATAR_HEARTS`; docs/story-server.md, "Friendship").
-  - **The lock is the database's.** `arena_set_avatar` (migration 20261222130000) refuses one unless the player has the claim
+  - **The lock is the database's.** `arena_set_avatar` (migration 20261222170000) refuses one unless the player has the claim
     `friend:<champion>:2`, which only the game server writes when it saves a
     won stage. There is no other way to save a library avatar, so nothing
     the client sends can open one.

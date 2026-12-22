@@ -102,7 +102,7 @@ it("keeps the writes to the player's own row", async () => {
   expect(r.rows[0].avatar).toBe("ea-avatar-040");
 });
 
-// The friends' portraits (migration 20261222130000): refused until the game
+// The friends' portraits (migration 20261222170000): refused until the game
 // server has saved that champion's second heart, whoever asks.
 const c1 = storyChapter("c1")!;
 const hero: CharacterId = "wombolder";
@@ -175,5 +175,39 @@ it("asks for the same champion as avatars.ts, portrait by portrait", async () =>
       [id],
     );
     expect(rows[0].v, id).toBe(friendOf ?? null);
+  }
+});
+
+it("has one road to a library avatar for a player: arena_set_avatar", async () => {
+  // Asked of the finished database, so a later migration's function that
+  // writes an avatar has to be weighed here too.
+  await db.exec("reset role");
+  const { rows } = await db.query<{ name: string; player: boolean }>(
+    `select p.proname as name,
+       has_function_privilege('authenticated', p.oid, 'execute')
+         or has_function_privilege('anon', p.oid, 'execute') as player
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and p.prosrc ~* '(update|insert\\s+into)\\s+(public\\.)?arena_profiles'
+       and p.prosrc ~* '\\mavatar\\s*=|arena_profiles\\s*\\([^)]*\\mavatar\\M'
+     order by p.proname`,
+  );
+  expect(rows).toEqual([
+    // An admin takes a picture away: the avatar goes back to none.
+    { name: "arena_admin_avatar_photo", player: true },
+    // The game server's, and only ever "photo:<id>".
+    { name: "arena_save_avatar_photo", player: false },
+    { name: "arena_set_avatar", player: true },
+  ]);
+});
+
+it("refuses a portrait written straight to the profile, or taken as a new one", async () => {
+  for (const player of [ana, ben]) {
+    await as(player);
+    for (const road of [
+      `update public.arena_profiles set avatar='${portraitOf(hero)}' where id='${player}'`,
+      `insert into public.arena_profiles(id, avatar) values ('${player}','${portraitOf(hero)}') on conflict (id) do update set avatar = excluded.avatar`,
+    ])
+      await expect(db.query(road)).rejects.toThrow(/permission denied/);
   }
 });

@@ -4,7 +4,11 @@ import { CHARACTERS, FIGHTER_IDS } from "../../packages/shared/src/index";
 import {
   AVATARS,
   AVATAR_STYLES,
+  DEFAULT_AVATAR,
   avatarSchema,
+  avatarUrl,
+  isAvatar,
+  knownAvatar,
 } from "../../packages/shared/src/avatars";
 
 // The avatar library (packages/shared/src/avatars.ts): 95 avatars in four
@@ -31,9 +35,20 @@ it("keeps the Comic style for each champion's friends, and nothing else", () => 
   expect(AVATARS.filter((a) => a.friendOf)).toEqual(comic);
 });
 
-// The database's id check (migration 20261222130000) takes exactly these.
+// The database's id check (migration 20261222170000) takes exactly these.
 it("matches the database's id check", () => {
   const check = /^ea-avatar-0(0[1-9]|[1-8][0-9]|9[0-5])$/;
   for (const a of AVATARS) expect(a.id).toMatch(check);
   expect("ea-avatar-096").not.toMatch(check);
+});
+
+// Someone on a newer app may wear an avatar this one has never heard of (the
+// 1.0 app meets the Comic style that way): the default shows, not a picture
+// that isn't there.
+it("shows the default for an avatar newer than the app", () => {
+  expect(isAvatar("ea-avatar-096")).toBe(false);
+  expect(knownAvatar("ea-avatar-096")).toBe(DEFAULT_AVATAR);
+  expect(avatarUrl("ea-avatar-096")).toBe(
+    `/assets/avatars/${DEFAULT_AVATAR}.webp`,
+  );
 });
