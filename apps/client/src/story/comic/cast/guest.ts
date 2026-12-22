@@ -21,6 +21,8 @@ export interface RigFrame {
   speed: number;
   /** Its face, or undefined for the one its move brings. */
   mood: Mood | undefined;
+  /** How far its crest leans, radians (champions; a guest has none). */
+  crest?: number;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
@@ -36,17 +38,37 @@ export interface ComicRig {
     scale: number,
     alpha: number,
   ): void;
+  /**
+   * What it is drawn from, seen from where `order` faces: each texture, the
+   * px a rig unit it was painted at, and how to draw it from less
+   * (`share` of its size): the comic shrinks them to the figure's size, or
+   * a small figure's outlines come out in steps. A figure that has none
+   * is drawn from its art as it is.
+   */
+  parts?: readonly RigPart[];
   destroy(): void;
 }
 
+export interface RigPart {
+  key: string;
+  painted: number;
+  setShare(share: number): void;
+}
+
 /** Makes a figure in a scene, over those of a lower `depth`. */
-export type RigMaker = (scene: Phaser.Scene, depth: number) => ComicRig;
+export type RigMaker = (
+  scene: Phaser.Scene,
+  depth: number,
+  order: PoseOrder,
+) => ComicRig;
 
 export interface Guest {
   /** Its name on its bubbles (a proper name: the same in every language). */
   name: string;
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
+  /** How much wider than a champion it stands, for its shadow on the ground. */
+  girth?: number;
   /** Fetch and paint its art, before the comic opens. */
   prepare(): Promise<RigMaker>;
 }

@@ -14,6 +14,17 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-patter.m4a` | Dirt pattering down after it | `bfh1_rock_falling_01.ogg` (from `sfx_breaking_and_falling.zip`) | rubberduck | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx> | CC0 |
 | `story-turn.m4a` | A comic panel coming in | `OGG/bookFlip3.ogg` (from `RPGsounds_Kenney.zip`) | Kenney (kenney.nl; credit "not mandatory") | <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
 | `story-pop.m4a` | A speech bubble coming in | `plop_01.ogg` (from `100-CC0-SFX_0.zip`), 0–0.16 s | rubberduck | <https://opengameart.org/content/100-cc0-sfx> | CC0 |
+| `story-rumble.m4a` | The mountain, far off (chapter 1, panel 4) | `rumble.wav`, 4–6.4 s, with `cave_in_-_starninjas_0.ogg`, 0.3–2.5 s, its top taken off above 900 Hz, over it at 0.6 | cinameng (rumble); StarNinjas (stones) | <https://opengameart.org/content/rumble-fx>, <https://opengameart.org/content/cave-in> | CC0 |
+| `story-hum-true.m4a` | One hummed note in tune (panels 8 and 15) | `ghostly_humming.ogg`, 35.48–37.08 s, its pitch untouched | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-whistle.m4a` | Coach Cocoa's whistle, two toots (panel 8a) | `steam_whistle.wav`, 0.4–2 s, sped up 3.7 times to a whistle's pitch, with a 27 Hz flutter for its pea | bart (credit "appreciated") | <https://opengameart.org/content/steam-whistle> | CC0 |
+| `story-crystal-chime.m4a` | The hollow's crystals (panel 9) | `bell_01.ogg` (from `100-CC0-SFX_0.zip`), at three speeds (0.75, 1 and 0.89) | rubberduck | <https://opengameart.org/content/100-cc0-sfx> | CC0 |
+| `story-snort.m4a` | Cragmuff's snort, two puffs (panel 11) | `small_dino_raspy_calls.mp3` (made by its author from CC0 horse snorts), 0.04–0.56 s and 1.12–1.56 s, slowed to 0.72 and 0.68 | CaveboyTup | <https://opengameart.org/content/small-dino-raspy-calls> | CC0 |
+| `story-settle.m4a` | Stone settling (panel 11) | `cave_in_-_starninjas_0.ogg`, 2.1–4 s, its top taken off above 2.6 kHz | StarNinjas | <https://opengameart.org/content/cave-in> | CC0 |
+| `story-pebbles.m4a` | Pebbles trickling (panel 12) | `stones_01.ogg` and `stones_02.ogg` (from `80-CC0-RPG-SFX_0.zip`) | rubberduck | <https://opengameart.org/content/80-cc0-rpg-sfx> | CC0 |
+| `story-bonk.m4a` | Cragmuff's head on the Humming Pillar (panel 15) | `qubodupImpactStone.flac` (from `qubodupImpact.7z`), with itself slowed to 0.6 under it | qubodup | <https://opengameart.org/content/impact> | CC0 |
+| `story-do.m4a` | The pillar's answer, a C (panel 15) | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.12–2.4 s, at its own pitch (C4, 266 Hz, measured) | StarNinjas (credit "appreciated") | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
+| `story-water.m4a` | Water lapping in the well (panel 16) | `loop_water_01.ogg` (from `water-splash-slime-sfx.zip`), 0.2–2.6 s | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-bubble.m4a` | The bubble's wobble (panel 16) | `bubble_01.ogg` (from `water-splash-slime-sfx.zip`), slowed to 0.8 | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
 | `star-1.m4a`, `star-2.m4a`, `star-3.m4a` | A story star landing, C6, E6 and G6 | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.12 s on, sped up from its own C4 (266 Hz, measured) to each note; within 1 cent | StarNinjas (credit "appreciated") | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `stars-all.m4a` | All three stars: the tings' bell running C, E, G and the octave | The same `ding.1.ogg`, as the three tings 70 ms apart, the octave (C7) shifted up from the C6 ting so it rings as long | StarNinjas | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `star-fly.m4a` | A star flying into its slot | `swishes/swish-9.wav` (from `swishes.zip`) | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
@@ -96,6 +107,7 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 ## How they were made
 
 Each file is mono, 44.1 kHz:
+
 - trimmed, with a fade in and out shaped for the cue;
 - set to peak at −1 dBFS, with a 5 ms ramp at each end so it never clicks;
 - encoded as AAC in .m4a at 96 kbps, which the iPhone plays.
@@ -103,11 +115,12 @@ Each file is mono, 44.1 kHz:
 Its level in the game is its `gain` in `files/`. Each was rendered offline in Chromium through the effects bus at the default sliders, like the synthesized recipe it stands in for, and fitted to that recipe's loudest 50 ms through a phone speaker's range (300 Hz to 9 kHz).
 
 Two exceptions:
+
 - **The hum's recipe** is two sine tones near 110 Hz, below what a phone speaker plays. It is fitted on the full range instead.
 - **The hum and the sour note** then come down to sit 6 dB under the KRUMP on a phone.
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1 and the stars), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); all but the first share their tools in `sound_cut.py`. `scripts/sounds/measure-levels.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (chapter 1's panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); the first two share their tools in `cutting.py`, the rest in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

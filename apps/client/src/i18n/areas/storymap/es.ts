@@ -42,6 +42,7 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.comic": "Cómic",
   "storymap.comic.line": "Así empieza todo. Trae botana.",
+  "storymap.comic.next": "Lo que pasó después. Sin peleas, solo leer.",
   "storymap.comic.read": "Leer",
   "storymap.kind.duel": "Duelo",
   "storymap.kind.teams": "En equipo",

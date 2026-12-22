@@ -18,6 +18,7 @@ import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
 import { SHALLOWS_SET } from "./shallows";
 import { SQUARE_SET } from "./square";
+import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 
@@ -38,4 +39,5 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_SET,
   SQUARE_SET,
   GARDENS_SET,
+  TIDELOTL_SHAPE_SET,
 ];
