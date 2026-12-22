@@ -1,20 +1,15 @@
 import { smoothstep } from "../animation/fade-curves";
 import { TAU, hash, type G } from "../fx-kits";
+import type { CrystalTones } from "../ultimate-fx/crystal";
 import type { Pt } from "../ultimate-fx/solids";
 
-/** What a hard, clear thing is made of: ice, glass, a gem. */
-export interface CrystalTones {
-  ink: number;
-  /** The face turned to the light, the one in shade, the bright edge. */
-  lit: number;
-  shade: number;
-  edge: number;
-}
+/** Ice, in the tones the crystal shapes take (ultimate-fx/crystal.ts). */
 export const ICE: CrystalTones = {
   ink: 0x24517c,
   lit: 0xe4f8ff,
+  mid: 0xaedcf5,
   shade: 0x74b6e2,
-  edge: 0xffffff,
+  core: 0xffffff,
 };
 
 /**
@@ -62,7 +57,7 @@ export function shard(
     [nose, litSide, litBack, notch, mid],
     true,
   );
-  g.lineStyle(Math.max(1, half * 0.2), tones.edge, alpha).lineBetween(
+  g.lineStyle(Math.max(1, half * 0.2), tones.core, alpha).lineBetween(
     nose.x,
     nose.y,
     mid.x,

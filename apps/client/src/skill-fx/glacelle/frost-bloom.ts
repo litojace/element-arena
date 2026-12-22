@@ -69,7 +69,7 @@ function petal(
     [...half(lit * Math.sign(Math.cos(way) || 1)), tip, spot(0, 0)],
     true,
   );
-  g.lineStyle(1.6, ICE.edge, 0.95 * alpha).strokePoints(
+  g.lineStyle(1.6, ICE.core, 0.95 * alpha).strokePoints(
     [spot(0.08, 0), spot(0.94, 0)],
     false,
   );
@@ -131,7 +131,7 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
 function heart(g: G, at: Pt, r: number, alpha: number) {
   g.fillStyle(ICE.ink, alpha).fillEllipse(at.x, at.y, r * 2 + 4, r * 1.7 + 4);
   g.fillStyle(ICE.shade, alpha).fillEllipse(at.x, at.y, r * 2, r * 1.7);
-  g.fillStyle(ICE.edge, alpha).fillEllipse(
+  g.fillStyle(ICE.core, alpha).fillEllipse(
     at.x - r * 0.25,
     at.y - r * 0.25,
     r * 1.1,
