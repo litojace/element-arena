@@ -240,6 +240,13 @@ export interface SkinLook {
   skin: string;
   stage?: number;
 }
+/**
+ * How far a brow goes out and toward the nose (of the eye's half), how high
+ * its outer end is over the middle, and how far down it sits.
+ */
+const BROW = { out: 1, inward: 0.85, rise: 5, down: 0 };
+/** On a redesigned face, short of its ears, its horns and what sits on its brow. */
+const SHORT_BROW = { out: 0.36, inward: 0.7, rise: 1.8, down: 3.8 };
 /** The palette a champion wears (its own, or a skin's over it). */
 export function paletteFor(id: CharacterId, look?: SkinLook | null): Palette {
   const art = look ? SKIN_ART[look.skin] : undefined;
@@ -386,8 +393,9 @@ export function creatureLayers(
   /** A determined brow over an eye (the "focus" expression). */
   const brow = (x: number, w: number, h: number, ink = INK) => {
     const k = toNose(x),
-      y = 93 - h - 3;
-    return `<path d="M${x - k * w} ${y - 5}L${x + k * w * 0.85} ${y + 2}" stroke="${ink}" stroke-width="4.4" stroke-linecap="round" fill="none"/>`;
+      { out, inward, rise, down } = redesignOf(id) ? SHORT_BROW : BROW,
+      y = 93 - h - 3 + down;
+    return `<path d="M${x - k * w * out} ${y - rise}L${x + k * w * inward} ${y + 2}" stroke="${ink}" stroke-width="4.4" stroke-linecap="round" fill="none"/>`;
   };
   // Big glossy chibi eye: dark iris, element-coloured ring, two catchlights.
   // Each champion draws it in its own shape (EYE_STYLE) so faces read apart.
