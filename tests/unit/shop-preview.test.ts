@@ -75,6 +75,7 @@ vi.mock("phaser", () => ({
       };
       game = {
         canvas: mock.canvas,
+        renderer: { on: vi.fn() },
         events: {
           once: (_: string, fn: () => void) => {
             mock.postRenderCallbacks.push(fn);
@@ -138,7 +139,7 @@ vi.mock("../../apps/client/src/animation/rig-raster", () => ({
 }));
 vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
-  DRAWN_ENTRANCES: {},
+  sceneRoom: () => ({ half: 0, top: 0 }),
 }));
 
 function panel(

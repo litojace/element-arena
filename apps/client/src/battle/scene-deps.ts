@@ -9,7 +9,6 @@ import type { ArenaSceneDeps as Deps } from "../main";
 
 // main.ts's part, bound once by bindArenaScene.
 export let audio!: Deps["audio"],
-  allAbilities!: Deps["allAbilities"],
   abilityColor!: Deps["abilityColor"],
   remoteFrames!: Deps["remoteFrames"],
   timeline!: Deps["timeline"],
@@ -68,7 +67,6 @@ export let audio!: Deps["audio"],
 export function bindArenaScene(deps: Deps) {
   ({
     audio,
-    allAbilities,
     abilityColor,
     remoteFrames,
     timeline,
