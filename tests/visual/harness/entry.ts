@@ -3,6 +3,7 @@
 import "./languages";
 import "./motion-asked";
 import "./title-skip";
+import "./color-asked";
 import "./fake-api";
 import "./plaza-sim";
 import "./rooms";
