@@ -1,0 +1,1 @@
+c2-t2 (teams) as hard · wins 32/36 (89%) · win time 56 s · stars 89% / 72% / 53% · foes after an ally 8% of the time (ally:player 0.09), damage ally:player 0.39
