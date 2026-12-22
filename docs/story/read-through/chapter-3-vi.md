@@ -54,13 +54,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Duskveil | _(new)_ | Phù. Lại là mình rồi. Đi sát đèn của mình nha. Trong này ai cũng lạc hết. |
-| Shadopus | _(new)_ | Tới cái mê cung còn bị lạc. |
+| Duskveil | _(new)_ | Phù. Mình lại là mình rồi. Đi sát đèn của mình nha. Trong này ai cũng lạc hết. |
+| Shadopus | _(new)_ | Chính cái mê cung cũng bị lạc luôn mà. |
 | Shadopus | _(new)_ | Xin lỗi, bạn là người làm vườn đó hả? Hồi xưa bạn từng sửa Tiếng Ngân? |
 | Bramble | _(new)_ | Mình cũng là người làm vườn mà! Mình tỉa bụi cây. Đa số là hình mèo. |
 | Bramble | _(new)_ | Sửa Tiếng Ngân? Xe cút kít mình còn sửa không xong. Chắc là người làm vườn già. |
 | Bramble | _(new)_ | Người đó trồng cây xong là quên mất mình trồng ở đâu. |
-| Bramble | _(new)_ | Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy quên mình thích con nào rồi. |
+| Bramble | _(new)_ | Mấy con mèo này mình tỉa tặng Inkpurr. Giờ bạn ấy hết nhớ con nào là con cưng. |
 
 ### After stage T2 · Smudged
 
@@ -85,7 +85,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wick | _(new)_ | Mình thắp đèn đâu phải để mình thấy. Để ai đi lạc còn tìm được mình. |
+| Wick | _(new)_ | Mình thắp đèn đâu phải để thấy đường. Để ai đi lạc còn tìm được mình. |
 | Duskveil | _(new)_ | …Ra là vậy. |
 
 ### After stage T4 · no luck
@@ -119,7 +119,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Bị Bỏ Quên |
 | Shadopus | Của bạn hả? Bạn bỏ quên ở đây nè. | Cái bóng đó của bạn hả? Bạn bỏ quên nó ở đây nè. |
-| Shadopus | Ngộ ghê. Nó giữ luôn góc đẹp của bạn. | Quá đáng ghê. Nó lấy mất góc đẹp của bạn rồi. |
+| Shadopus | Ngộ ghê. Nó giữ luôn góc đẹp của bạn. | Quá đáng ghê. Nó giành luôn góc mặt đẹp nhất của bạn rồi. |
 | Shadopus | _(new)_ | Nó muốn giao lưu một trận. Đương nhiên rồi. Nó là bạn mà. |
 
 ### After side stage S2
@@ -261,7 +261,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Inkpurr | _same_ | Inkpurr: —là ta? |
 | Duskveil | Duskveil: Bạn cầm đi. Phần hù để mình. | Duskveil: Bạn cầm đi. Phần hù dọa để mình. |
 | Shadopus | _same_ | Shadopus: Suỵt. Đứa thật đó. |
-| Duskveil | _same_ | Duskveil: Mình còn cái khác. Lúc nào cũng còn cái khác. |
+| Duskveil | Duskveil: Mình còn cái khác. Lúc nào cũng còn cái khác. | Duskveil: Mình còn cây đèn khác. Lúc nào cũng còn. |
 | caption | _same_ | Inkpurr bước vào vùng sáng. |
 
 ### Why this fight, one line on each stage card
@@ -269,7 +269,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | card | _(new)_ | Duskveil muốn hù bạn. Cho bạn ấy thử đi. |
-| card | _(new)_ | Tụi bản sao tráo mặt mọi người. Là ai thì cũng cứ thắng đi. |
+| card | _(new)_ | Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi. |
 | card | _(new)_ | Canh cửa sổ trong lúc Wick thắp đèn. |
 | card | _(new)_ | Trốn trên mái nhà cùng Shadopus. Tìm đứa không cười. |
 | card | _(new)_ | Cái bóng của bạn bỏ đi mất rồi. Đi lấy lại thôi. |
