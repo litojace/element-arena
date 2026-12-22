@@ -1093,7 +1093,7 @@ From 05's "Across the whole story": clearing this chapter's Keeper
 rows' shape and goals (`chapters/c1.ts`, `star-goals.ts`), what a stage
 room can and can't do (`apps/server/src/story/`), the raid's per-raider
 counts and `feat()`, the comic's types. The rest was read at `29cdd54` for
-the first draft:
+the first draft, by the panel numbers it had then:
 
 - Snoozaku's roster entry, signature, blurb and color (`raid-roster.ts`);
   its raid chapters and their details (`RAID_BOSS_CHAPTERS.somnara`: the

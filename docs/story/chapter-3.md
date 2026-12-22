@@ -1054,7 +1054,7 @@ Each is paid once per account, ever. A replay pays what a bot match pays
 rows' shape and goals (`chapters/c1.ts`, `star-goals.ts`), what a stage
 room can and can't do (`apps/server/src/story/`), the raid's per-raider
 counts and `feat()`, the comic's types. The rest was read at `29cdd54` for
-the first draft:
+the first draft, by the panel numbers it had then:
 
 - Inkpurr's roster entry, signature, blurb and color (`raid-roster.ts`);
   its raid chapters (`RAID_BOSS_CHAPTERS.gloomshade`), numbers

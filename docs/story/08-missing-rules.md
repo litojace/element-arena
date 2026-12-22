@@ -76,7 +76,7 @@ Every new goal needs its words in six languages
 | 3   | `gloomshade`  | Lights On       | lanterns, copies, the true shadow                 | A lantern you carry, copies that knock it away, standing still beside the real one |
 | 4   | `somnara`     | Its Dream       | the dream, runes, Quiet Zone                      | A path of runes walked with your allies behind you                                 |
 | 5   | `prismatail`  | Gray Is a Color | the relay, mirrors, Glare                         | A relay handed from friend to friend onto the glass                                |
-| 6   | `emberwing`   | A Place to Land | braziers, dives, Heat Marks                       | Three rings held at once, one person each, moving                                  |
+| 6   | `emberwing`   | A Place to Land | braziers, dives, Heat Marks                       | Three rings held at once, one person each                                          |
 | 7   | `storm-twins` | One Beat        | the ribbon (Link Beam), both twins' health        | A strike on each twin in the same moment, on a beat, three times                   |
 
 Shared by all six, and best built once, before chapter 2:

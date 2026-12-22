@@ -1082,6 +1082,10 @@ Glare wash and the gray rainbow are backdrop layers. Nothing else is new.
 - **Lengths** (characters, counted by script over all 53 bubbles, captions
   and replies in each language): the longest are, in English, panel 3 (75), panel 5 (66), panel 0 (65);
   in Vietnamese, panel 5 (66), panel 1 (65), panel 2 (63). None is over 80.
+- **Puns to carry by meaning:** "Main Character" (main-character energy),
+  "the palms have a tan", "Nobody told the light", "a lovely color of dark", "Same polish?" (two
+  vain friends finding they're the same), "It had your face" (it is an
+  Echo of you: say exactly that).
 - **For the build:** every line through `t()` in the `story` area, six
   languages in the same change; the language specs at 667 × 375 in
   Spanish and Vietnamese, with the clearance and font-fallback checks
