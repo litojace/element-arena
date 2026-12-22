@@ -1,7 +1,9 @@
 import type { GameEvent } from "@arena/shared";
+import type { RoundOutcome } from "./battle/round-outcome";
 import type { HazardId } from "./game-audio/court-sounds";
 import type { FightSoundId } from "./game-audio/fight-sounds";
 import type { RecordedSound } from "./game-audio/game-audio";
+import type { MatchSoundId } from "./game-audio/match-sounds";
 import type { Lane } from "./game-audio/mix-bus";
 import type { SfxRecipe } from "./sfx";
 import {
@@ -50,6 +52,8 @@ export interface SoundView {
   echo?: boolean;
   /** In a raid: the party's hits on the boss are not yours to hear. */
   raid?: boolean;
+  /** How the round that just ended went for you. */
+  round?: RoundOutcome;
 }
 /** Other players' casts sit under yours, and fade a little with distance. */
 export const OTHERS_VOLUME = 0.42;
@@ -152,6 +156,7 @@ export function eventSound(
       // Your skill going off again (a field's pulse, a landing, a pound).
       if (!mine) return null;
       const id = event.abilityId ?? "";
+      if (id === "gem-bank") return matchCall("heal", "gem-bank");
       let recipe = bursts.get(id);
       if (!recipe) {
         const skill = skillSound(id);
@@ -170,17 +175,43 @@ export function eventSound(
     case "land":
       return mine ? cueCall(event.kind) : null;
     case "heal":
-      return mine ? cueCall("heal") : null;
+      return mine ? matchCall("heal", healPart(event, view)) : null;
     case "orb":
-      return { ...cueCall("orb", 0.6 * near), pan };
+      // Somebody's own: a feather or a bolt that charged them.
+      if (event.owner) return mine ? matchCall("heal", "energy") : null;
+      return { ...matchCall("orb", orbPart(event), 0.6 * near), pan };
     case "round":
-      return cueCall("round");
+      return matchCall(
+        "round",
+        `round-${view.round?.went ?? "won"}`,
+        view.round?.last ? LAST_ROUND : 1,
+      );
     case "hazard":
       return hazardCall(event.abilityId, { pan, near });
     default:
       // Projectile ends and raid impacts sound through hits and the boss's cues.
       return null;
   }
+}
+
+/** A cue with a recording in the match's sheet. */
+const matchCall = (cue: CueId, part: MatchSoundId, volume = 1): SoundCall => ({
+  ...cueCall(cue, volume),
+  recorded: { sounds: [{ sheet: "match", part }], volume },
+});
+/** Under the result's song, which comes in with it. */
+const LAST_ROUND = 0.5;
+/** The colour the server gives an energy orb (simulation.ts). */
+const ENERGY_ORB = 0xffd166;
+function orbPart(event: GameEvent): MatchSoundId {
+  if (event.abilityId === "gem") return "gem";
+  return event.color === ENERGY_ORB ? "orb-energy" : "orb";
+}
+function healPart(event: GameEvent, view: SoundView): MatchSoundId {
+  if (event.abilityId === "gem-pickup") return "gem-pickup";
+  if (event.abilityId === "energy-orb") return "energy";
+  // A raid's puzzle solved heals nothing.
+  return view.raid && !event.value ? "step" : "heal";
 }
 
 /** A court's hazard goes off (its warning: game-audio/hazard-audio.ts). */

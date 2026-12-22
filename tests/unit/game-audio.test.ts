@@ -12,6 +12,7 @@ import { COURT_SOUNDS } from "../../apps/client/src/game-audio/court-sounds";
 import { FIGHT_SOUNDS } from "../../apps/client/src/game-audio/fight-sounds";
 import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
 import { GAME_LEVEL } from "../../apps/client/src/game-audio/levels";
+import { MATCH_SOUNDS } from "../../apps/client/src/game-audio/match-sounds";
 import { MENU_SOUNDS } from "../../apps/client/src/game-audio/menu-sounds";
 import type { ClipCall } from "../../apps/client/src/skill-audio/skill-audio";
 
@@ -37,6 +38,7 @@ it("every part names clips its sheet has", () => {
   for (const { sheet, parts } of [
     FIGHT_SOUNDS,
     COURT_SOUNDS,
+    MATCH_SOUNDS,
     MENU_SOUNDS,
     ...bosses,
   ])

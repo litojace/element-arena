@@ -5,12 +5,13 @@ import { SheetLibrary, type SheetFetcher } from "../skill-audio/sheet-library";
 import type { ClipCall, ClipVoice } from "../skill-audio/skill-audio";
 import { BOSS_SOUNDS } from "./bosses";
 import { COURT_SOUNDS, type CourtSoundId } from "./court-sounds";
+import { MATCH_SOUNDS, type MatchSoundId } from "./match-sounds";
 import { FIGHT_SOUNDS, type FightSoundId } from "./fight-sounds";
 import { MENU_SOUNDS, type MenuSoundId } from "./menu-sounds";
 
 /**
  * The game's recorded sounds that are not a champion's skills: a sheet for
- * every fight, one for the courts' hazards, one for the menus, one for each
+ * every fight, one for the courts' hazards, one for what else a match says, one for the menus, one for each
  * raid boss. All but the last stay decoded from launch; a boss's comes with its raid. While a sheet isn't
  * there, its sounds are synthesized as before (battle-sounds.ts, playRaid).
  */
@@ -19,6 +20,7 @@ import { MENU_SOUNDS, type MenuSoundId } from "./menu-sounds";
 export type RecordedSound =
   | { sheet: "fight"; part: FightSoundId }
   | { sheet: "courts"; part: CourtSoundId }
+  | { sheet: "match"; part: MatchSoundId }
   | { sheet: "menus"; part: MenuSoundId };
 type GameSheet = RecordedSound["sheet"] | RaidBossId;
 
@@ -26,7 +28,12 @@ type GameSheet = RecordedSound["sheet"] | RaidBossId;
 const LISTS: Record<
   RecordedSound["sheet"],
   { sheet: SoundSheet; parts: Readonly<Record<string, SoundPart>> }
-> = { fight: FIGHT_SOUNDS, courts: COURT_SOUNDS, menus: MENU_SOUNDS };
+> = {
+  fight: FIGHT_SOUNDS,
+  courts: COURT_SOUNDS,
+  match: MATCH_SOUNDS,
+  menus: MENU_SOUNDS,
+};
 const ALWAYS = Object.keys(LISTS) as RecordedSound["sheet"][];
 const isList = (name: GameSheet): name is RecordedSound["sheet"] =>
   name in LISTS;

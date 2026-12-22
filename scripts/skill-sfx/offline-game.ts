@@ -5,6 +5,7 @@ import type {
   ClipCall,
   ClipVoice,
 } from "../../apps/client/src/skill-audio/skill-audio";
+import { roundOutcome } from "../../apps/client/src/battle/round-outcome";
 import { CHAMPION_SOUNDS } from "../../apps/client/src/skill-audio/kits";
 import { RaidBossMotion } from "../../apps/client/src/raid-boss-motion";
 
@@ -114,7 +115,13 @@ export async function playMatch(
     for (const e of s.events)
       if (e.id > seen) {
         seen = e.id;
-        audio.event(e, { me: "me", x: me?.x, y: me?.y, raid: !!s.raid });
+        audio.event(e, {
+          me: "me",
+          x: me?.x,
+          y: me?.y,
+          raid: !!s.raid,
+          round: e.kind === "round" ? roundOutcome(s, "me") : undefined,
+        });
       }
     if (!bedsOnly && s.raid)
       for (const cue of boss.sample(s, snapshotAt)?.cues ?? [])

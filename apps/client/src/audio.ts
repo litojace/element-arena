@@ -38,6 +38,7 @@ import { GameAudio, type RecordedSound } from "./game-audio/game-audio";
 import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { HazardAudio } from "./game-audio/hazard-audio";
+import { MatchAudio } from "./game-audio/match-audio";
 import { RaidAudio } from "./game-audio/raid-audio";
 import {
   cueCall,
@@ -147,8 +148,11 @@ export class AudioManager {
     this.duck("warning");
     this.duck("untilBlow", left);
   });
-  /** The court's hazards, before they strike. */
-  private hazards = new HazardAudio(this.game);
+  /**
+   * What else is heard from the snapshots: the court's hazards before they
+   * strike, and a match's own moments.
+   */
+  private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
   private theme: MusicTheme = "lobby";
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
@@ -333,7 +337,7 @@ export class AudioManager {
       this.tracks.retryFailed();
       this.skills.quiet();
       this.raid.quiet();
-      this.hazards.quiet();
+      for (const heard of this.moments) heard.quiet();
       // The last boss's sounds go.
       if (this.context && this.effects > 0) void this.game.want(this.context);
     }
@@ -507,7 +511,7 @@ export class AudioManager {
     clearTimeout(this.aliveCheck);
     this.skills.quiet();
     this.raid.quiet();
-    this.hazards.quiet();
+    for (const heard of this.moments) heard.quiet();
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
     this.mix = undefined;
@@ -799,7 +803,7 @@ export class AudioManager {
   observe(snapshot: Snapshot, me: string | null | undefined) {
     this.skills.observe(snapshot, me);
     this.raid.observe(snapshot, me);
-    this.hazards.observe(snapshot, me);
+    for (const heard of this.moments) heard.observe(snapshot, me);
   }
   private countdownSecond = 0;
   /** A tick on each second of the countdown, and "Fight" when it ends. */
