@@ -15,6 +15,7 @@
  * twin. Like the floor, depth is drawn at 0.65 (world-art.ts).
  */
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
+import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
 import {
   makeFace,
   type FacePlacement,
@@ -71,9 +72,10 @@ export const TWIN_LOOKS = [
   "dizzy",
   "closed",
 ] as const;
-export type TwinLook = (typeof TWIN_LOOKS)[number];
+/** Today's looks, and a redesign's temper's own. */
+export type TwinLook = (typeof TWIN_LOOKS)[number] | "annoyed" | "furious";
 export const TWIN_MOUTHS = ["smile", "open", "o", "grit", "flat"] as const;
-export type TwinMouth = (typeof TWIN_MOUTHS)[number];
+export type TwinMouth = (typeof TWIN_MOUTHS)[number] | "pout" | "snarl";
 export interface TwinExpr {
   look: TwinLook;
   mouth: TwinMouth;
@@ -159,6 +161,8 @@ export interface TwinCue {
   /** Both beaten (the raid won), and since when. */
   dead: boolean;
   deadAge: number;
+  /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
+  lavish?: boolean;
 }
 export interface TwinPose {
   clock: number;
@@ -179,6 +183,10 @@ export interface TwinPose {
   alpha: number;
   stars: boolean;
   exposed: number;
+  /** A redesign's temper: its chapter, how far that shows, and whether its extras move. */
+  phase?: number;
+  turned?: number;
+  stir?: boolean;
 }
 /** A twin's pose at rest: bobbing, its bell breathing, its face its own. */
 export function twinIdle(
@@ -383,6 +391,66 @@ export function twinTurn(
 export interface TwinPlacement extends FacePlacement {
   glow?: boolean;
 }
+/** How today's twins lay what hangs behind their bell and stands on it. */
+const TODAY: TwinBuild = {
+  face: (twin, head, expr) => TWIN_FACES[twin].face(head, expr),
+  behind({ q, twin, yaw: hy, raw }) {
+    const pre = TWIN_PRE[twin],
+      t = q.clock;
+    raw("aura", `${pre}_glow`, 0, 0, {
+      glow: true,
+      alpha: q.glow,
+      sx: 3.2,
+      sy: 3.2,
+      dz: -9,
+    });
+    // tentacles: six round the rim, hanging under the bell, curling outward
+    for (let j = 0; j < 6; j++) {
+      const a = (j / 6) * TAU + 0.3 + hy;
+      const rx = Math.sin(a) * 0.62 * A,
+        rz = Math.cos(a);
+      const sway = Math.sin(t * 2.4 + j * 1.3 + twin) * 0.16;
+      const out = Math.sign(rx) || 1;
+      raw(`tent${j}`, `${pre}_tent`, rx, RIM + 2 + rz * 3, {
+        rot:
+          -out * (0.1 + q.spread * 0.7 + (Math.abs(rx) / A) * 0.35) +
+          sway +
+          q.droop * out * 0.18,
+        sx: out * (0.86 + 0.14 * Math.abs(Math.sin(a))),
+        sy: 1 - 0.18 * Math.max(0, q.droop) + 0.12 * Math.max(0, -q.droop),
+        dz: -3 + rz * 0.5,
+      });
+    }
+  },
+  over({ q, twin, yaw: hy, raw }) {
+    const pre = TWIN_PRE[twin],
+      t = q.clock;
+    // the cloud curl on the crown leans the way the twin faces
+    const lean = Math.sin(hy);
+    raw("curl", `${pre}_curl`, lean * 5, RIM - H + 5, {
+      sx: lean < -0.05 ? -1 : 1,
+      rot: Math.sin(t * 1.7 + twin) * 0.06,
+      dz: 0.5,
+    });
+    if (q.spark > 0.02)
+      for (let j = 0; j < 5; j++) {
+        const a = t * 3 + j * 1.26 + twin,
+          r = A * (1.25 + 0.2 * Math.sin(t * 7 + j));
+        raw(
+          `spark${j}`,
+          `${pre}_spark`,
+          Math.cos(a) * r,
+          Math.sin(a) * r * 0.8,
+          {
+            rot: a + Math.PI / 2,
+            alpha: q.spark * (0.5 + 0.5 * Math.sin(t * 23 + j * 2)),
+            glow: true,
+            dz: Math.sin(a) > 0 ? 2 : -8,
+          },
+        );
+      }
+  },
+};
 /**
  * One twin's pieces this frame, around the floor under it: the aura, six
  * tentacles round the rim, the bell with its face, the cloud curl on its
@@ -394,8 +462,8 @@ export function twinPlacements(
   yaw: number,
   twin: TwinIndex,
   prevView?: FaceView,
+  build: TwinBuild = TODAY,
 ) {
-  const pre = TWIN_PRE[twin];
   const list: TwinPlacement[] = [];
   const t = q.clock;
   const rot = (x: number, z: number, a: number) => ({
@@ -413,20 +481,7 @@ export function twinPlacements(
     x: hs.x + u * cr - v * sr,
     y: hs.y + u * sr + v * cr,
   });
-  const raw = (
-    key: string,
-    piece: string,
-    u: number,
-    v: number,
-    o: {
-      rot?: number;
-      sx?: number;
-      sy?: number;
-      alpha?: number;
-      dz?: number;
-      glow?: boolean;
-    } = {},
-  ) => {
+  const raw: TwinStage["raw"] = (key, piece, u, v, o = {}) => {
     const s = local(u, v);
     list.push({
       key,
@@ -441,31 +496,10 @@ export function twinPlacements(
       glow: !!o.glow,
     });
   };
-  raw("aura", `${pre}_glow`, 0, 0, {
-    glow: true,
-    alpha: q.glow,
-    sx: 3.2,
-    sy: 3.2,
-    dz: -9,
-  });
-  // tentacles: six round the rim, hanging under the bell, curling outward
-  for (let j = 0; j < 6; j++) {
-    const a = (j / 6) * TAU + 0.3 + hy;
-    const rx = Math.sin(a) * 0.62 * A,
-      rz = Math.cos(a);
-    const sway = Math.sin(t * 2.4 + j * 1.3 + twin) * 0.16;
-    const out = Math.sign(rx) || 1;
-    raw(`tent${j}`, `${pre}_tent`, rx, RIM + 2 + rz * 3, {
-      rot:
-        -out * (0.1 + q.spread * 0.7 + (Math.abs(rx) / A) * 0.35) +
-        sway +
-        q.droop * out * 0.18,
-      sx: out * (0.86 + 0.14 * Math.abs(Math.sin(a))),
-      sy: 1 - 0.18 * Math.max(0, q.droop) + 0.12 * Math.max(0, -q.droop),
-      dz: -3 + rz * 0.5,
-    });
-  }
-  const face = TWIN_FACES[twin].face(
+  const stage: TwinStage = { q, twin, yaw: hy, raw };
+  build.behind(stage);
+  const face = build.face(
+    twin,
     {
       x: hs.x,
       y: hs.y,
@@ -485,24 +519,7 @@ export function twinPlacements(
     }
     list.push(p);
   }
-  // the cloud curl on the crown leans the way the twin faces
-  const lean = Math.sin(hy);
-  raw("curl", `${pre}_curl`, lean * 5, RIM - H + 5, {
-    sx: lean < -0.05 ? -1 : 1,
-    rot: Math.sin(t * 1.7 + twin) * 0.06,
-    dz: 0.5,
-  });
-  if (q.spark > 0.02)
-    for (let j = 0; j < 5; j++) {
-      const a = t * 3 + j * 1.26 + twin,
-        r = A * (1.25 + 0.2 * Math.sin(t * 7 + j));
-      raw(`spark${j}`, `${pre}_spark`, Math.cos(a) * r, Math.sin(a) * r * 0.8, {
-        rot: a + Math.PI / 2,
-        alpha: q.spark * (0.5 + 0.5 * Math.sin(t * 23 + j * 2)),
-        glow: true,
-        dz: Math.sin(a) > 0 ? 2 : -8,
-      });
-    }
+  build.over(stage);
   if (q.stars)
     for (let j = 0; j < 3; j++) {
       const a = t * 4 + (j * TAU) / 3;
