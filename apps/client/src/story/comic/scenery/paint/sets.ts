@@ -16,12 +16,15 @@ import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
 import { ARENA_SET } from "./arena";
 import { CAMP_SET } from "./camp";
 import { CANYON_SET } from "./canyon";
+import { CLIMB_SET } from "./climb";
 import { COLUMNS_SET } from "./columns";
 import { HEARTHHOLLOW_SET } from "./hearthhollow";
 import { HEARTHHOLLOW_KITCHEN_SET } from "./hearthhollow-kitchen";
 import { HEARTHHOLLOW_SKY_SET } from "./hearthhollow-sky";
 import { HEARTHHOLLOW_WOODPILE_SET } from "./hearthhollow-woodpile";
 import { HIGH_STEPS_SET } from "./high-steps";
+import { FESTIVAL_GIFTS_SET } from "./festival-gifts";
+import { KIOSK_SET } from "./festival-kiosk";
 import { FESTIVAL_THINGS_SET } from "./festival-things";
 import { GARDENS_SET } from "./gardens";
 import { HOLLOW_SET } from "./hollow";
@@ -58,10 +61,13 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   HEARTHHOLLOW_WOODPILE_SET,
   HEARTHHOLLOW_SKY_SET,
   HIGH_STEPS_SET,
+  CLIMB_SET,
   CANYON_SET,
   SKY_TERRACE_SET,
   WISH_WALL_SET,
   FESTIVAL_THINGS_SET,
+  FESTIVAL_GIFTS_SET,
+  KIOSK_SET,
   STORM_TWINS_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
 ];

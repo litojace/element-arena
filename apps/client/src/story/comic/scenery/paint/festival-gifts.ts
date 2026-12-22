@@ -1,11 +1,10 @@
 /**
  * What people hand each other in chapter 6, seen from close by: Auntie
- * Ladle's first bowl of soup and its steam, a roasted chestnut, and the
+ * Ladle's first bowl of soup, a roasted chestnut, and the
  * oldest lantern on the Wish Wall. Held in a paw, so none throws a shade on
  * the ground.
  */
 import {
-  blob,
   bloom,
   clamp01,
   css,
@@ -29,7 +28,7 @@ import {
   aired,
   type PeaksLight,
 } from "./peaks-light";
-import { flameWithin } from "./festival-things";
+import { flameWithin } from "./lantern-flame";
 import { paperLantern } from "./peaks-props";
 import type { ScenerySet } from "./scene-picture";
 
@@ -109,8 +108,8 @@ function afloat(c: Ctx, x: number, y: number, light: PeaksLight) {
   }
 }
 
-/** A: thrown clay, its glaze run down and stopped short of the foot. */
-function bowl(c: Ctx, light: PeaksLight, made: "clay" | "wood") {
+/** Thrown clay, its glaze run down and stopped short of the foot. */
+function bowl(c: Ctx, light: PeaksLight) {
   const x = BOWL.w / 2,
     rim = 56,
     foot = 166,
@@ -138,7 +137,7 @@ function bowl(c: Ctx, light: PeaksLight, made: "clay" | "wood") {
   c.quadraticCurveTo(x, foot + 15, x + 46, foot + 4);
   c.lineTo(x + 50, foot - 14);
   c.closePath();
-  const raw: RGB = made === "clay" ? hex("#9c6a4c") : PEAKS.woodLit;
+  const raw: RGB = hex("#9c6a4c");
   grain(c, { x: x - 52, y: foot - 16, w: 104, h: 32 }, 0.8, (px, py) => [
     ...aired(
       light,
@@ -160,12 +159,6 @@ function bowl(c: Ctx, light: PeaksLight, made: "clay" | "wood") {
       const t = (py - rim) / (foot - rim);
       // Round both ways: its belly turns under, away from the light.
       const k = roundLight(u) + 0.12 - t * 0.5;
-      if (made === "wood") {
-        const ring =
-          fbm(px / 40, (py + (u * 12) ** 2 * 0.1) / 3.6, 62, 3) - 0.5;
-        const band = Math.abs(py - rim - 34) < 3 ? -0.24 : 0;
-        return [...aired(light, PEAKS.woodLit, k + ring * 0.5 + band), 255];
-      }
       // Runs side by side round it, each stopped at its own height.
       const round = (Math.asin(Math.max(-1, Math.min(1, u))) + 4) * 3.4;
       const run =
@@ -184,30 +177,14 @@ function bowl(c: Ctx, light: PeaksLight, made: "clay" | "wood") {
   );
   body();
   ink(c, 3, 0.9);
-  if (made === "clay") {
-    glint(
-      c,
-      [x - 96, rim + 22],
-      [x - 90, rim + 52],
-      [x - 66, rim + 72],
-      7,
-      0.5,
-    );
-    glint(
-      c,
-      [x - 78, rim + 24],
-      [x - 74, rim + 38],
-      [x - 66, rim + 48],
-      3,
-      0.55,
-    );
-  }
+  glint(c, [x - 96, rim + 22], [x - 90, rim + 52], [x - 66, rim + 72], 7, 0.5);
+  glint(c, [x - 78, rim + 24], [x - 74, rim + 38], [x - 66, rim + 48], 3, 0.55);
   // The rim: a rolled lip, the wall inside, then the soup.
   const ring = (k: number, dy = 0) => {
     c.beginPath();
     c.ellipse(x, rim + dy, rx * k, ry * k, 0, 0, Math.PI * 2);
   };
-  const lipColour = made === "clay" ? ROOFS.brick : PEAKS.woodLit;
+  const lipColour = ROOFS.brick;
   ring(1);
   const g = c.createLinearGradient(x - rx, 0, x + rx, 0);
   g.addColorStop(0, css(aired(light, lipColour, 0.5)));
@@ -248,24 +225,6 @@ function bowl(c: Ctx, light: PeaksLight, made: "clay" | "wood") {
     3.4,
     0.8,
   );
-}
-
-const STEAM = { w: 260, h: 330 } as const;
-/** Steam off something hot: soft curls that widen and thin as they rise. */
-function steam(c: Ctx) {
-  for (const [x0, turn, size, a] of [
-    [96, 0.4, 1, 0.34],
-    [150, 2.2, 0.86, 0.3],
-    [124, 4.1, 0.7, 0.24],
-  ])
-    for (let i = 0; i < 70; i++) {
-      const t = i / 69;
-      const y = STEAM.h - 24 - t * 268 * size;
-      const x = x0 + Math.sin(t * 5.6 + turn) * (5 + t * 26);
-      const r = (7 + t * 19) * size;
-      const fade = Math.sin(Math.PI * clamp01(t * 0.92 + 0.08)) ** 1.2;
-      blob(c, x, y, r, r * 1.25, [255, 244, 226], a * 0.34 * fade);
-    }
 }
 
 // ── the chestnut ──
@@ -340,125 +299,22 @@ function shellAt(px: number, py: number, n: Nut, light: PeaksLight): RGB {
   );
 }
 
-/** A roasted chestnut: cut across its front, or half out of its shell. */
-function roasted(c: Ctx, light: PeaksLight, peeled: boolean) {
-  const n: Nut = { x: 100, y: 112, r: 76 };
-  const all = { x: 0, y: 0, w: NUT.w, h: NUT.h };
-  const { x, y, r } = n;
-  const shell = (px: number, py: number): [number, number, number, number] => [
-    ...shellAt(px, py, n, light),
+const NUT_AT: Nut = { x: 100, y: 112, r: 76 };
+const NUT_BOX = { x: 0, y: 0, w: NUT.w, h: NUT.h } as const;
+const shellOf =
+  (light: PeaksLight) =>
+  (px: number, py: number): [number, number, number, number] => [
+    ...shellAt(px, py, NUT_AT, light),
     255,
   ];
-  if (peeled) {
-    const inner: Nut = { x, y: y - 3, r: r * 0.93 };
-    nutShape(c, inner);
-    grain(c, all, 0.7, (px, py) => [...meatAt(px, py, inner, light), 255]);
-    nutShape(c, inner);
-    ink(c, 2.8, 0.88);
-    // The shell is left on it as a cup, its torn edge standing off the meat.
-    const tear = (px: number) =>
-      y - r * 0.06 + ((px - x) / r) * 9 + (fbm(px / 13, 4, 86, 3) - 0.5) * 34;
-    const edge: [number, number][] = [];
-    for (let px = x - r * 1.08; px <= x + r * 1.08; px += 3)
-      edge.push([px, tear(px)]);
-    const cup = () =>
-      trace(c, [...edge, [x + r * 1.2, NUT.h], [x - r * 1.2, NUT.h]]);
-    c.save();
-    nutShape(c, n);
-    c.clip();
-    // Its shade up on the meat, then the pale thickness of the shell.
-    c.save();
-    c.translate(3, -8);
-    cup();
-    c.fillStyle = css(SHELL, 0.42);
-    c.fill();
-    c.restore();
-    c.save();
-    c.translate(0, -4);
-    cup();
-    c.fillStyle = css(aired(light, SKIN, 0.24));
-    c.fill();
-    ink(c, 1.6, 0.75);
-    c.restore();
-    cup();
-    grain(c, all, 0.7, shell);
-    c.restore();
-    c.save();
-    c.beginPath();
-    c.rect(0, 0, NUT.w, NUT.h);
-    trace(c, [
-      ...edge.map(([a, b]): [number, number] => [a, b - 4]),
-      [NUT.w, NUT.h],
-      [0, NUT.h],
-    ]);
-    c.clip();
-    nutShape(c, n);
-    ink(c, 3.2, 0.9);
-    c.restore();
-    glint(
-      c,
-      [x - r * 0.62, y - r * 0.16],
-      [x - r * 0.56, y - r * 0.5],
-      [x - r * 0.3, y - r * 0.72],
-      5,
-      0.62,
-    );
-    glint(
-      c,
-      [x - r * 0.84, y + r * 0.12],
-      [x - r * 0.84, y + r * 0.26],
-      [x - r * 0.74, y + r * 0.38],
-      4.4,
-      0.5,
-    );
-    return;
-  }
-  nutShape(c, n);
-  grain(c, all, 0.7, shell);
-  nutShape(c, n);
+
+/** One as it fell: whole, its shell shining. */
+function wholeNut(c: Ctx, light: PeaksLight) {
+  const { x, y, r } = NUT_AT;
+  nutShape(c, NUT_AT);
+  grain(c, NUT_BOX, 0.7, shellOf(light));
+  nutShape(c, NUT_AT);
   ink(c, 3.2, 0.9);
-  // The cross cut before it went in the fire, sprung open: four points of
-  // shell curled back off the meat.
-  const cx = x + 7,
-    cy = y - r * 0.12;
-  const cross = (k: number) => {
-    c.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 - Math.PI / 2 + 0.2;
-      const d =
-        i % 2
-          ? r * 0.26 * k
-          : r * (0.62 + hash01(i, 83) * 0.12) * (k * 0.6 + 0.4);
-      const p: [number, number] = [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
-      if (i) c.lineTo(...p);
-      else c.moveTo(...p);
-    }
-    c.closePath();
-    c.lineJoin = "round";
-  };
-  c.save();
-  c.translate(3.5, 4);
-  cross(1.5);
-  c.fillStyle = css(PEAKS.basaltDeep, 0.36);
-  c.fill();
-  c.restore();
-  cross(1.5);
-  const lips = c.createLinearGradient(
-    cx - r * 0.5,
-    cy - r * 0.4,
-    cx + r * 0.5,
-    cy + r * 0.5,
-  );
-  lips.addColorStop(0, css(aired(light, SKIN, 0.44)));
-  lips.addColorStop(1, css(aired(light, SKIN, -0.2)));
-  c.fillStyle = lips;
-  c.fill();
-  ink(c, 2, 0.82);
-  cross(1);
-  const belly: Nut = { x: cx, y: cy, r: r * 0.6 };
-  grain(c, all, 0.7, (px, py) => [...meatAt(px, py, belly, light), 255]);
-  cross(1);
-  ink(c, 1.8, 0.75);
   glint(
     c,
     [x - r * 0.76, y - r * 0.02],
@@ -467,13 +323,79 @@ function roasted(c: Ctx, light: PeaksLight, peeled: boolean) {
     5.6,
     0.5,
   );
-  // Its tip: a tuft, singed.
+  // Its tip: a tuft.
   for (const dx of [-5, 0, 6]) {
     c.beginPath();
     c.moveTo(x + 2, y - r * 1.1);
     c.lineTo(x + 2 + dx, y - r * 1.23);
     ink(c, 2.4, 0.85);
   }
+}
+
+/** Roasted, and half out of its shell. */
+function roasted(c: Ctx, light: PeaksLight) {
+  const { x, y, r } = NUT_AT;
+  const inner: Nut = { x, y: y - 3, r: r * 0.93 };
+  nutShape(c, inner);
+  grain(c, NUT_BOX, 0.7, (px, py) => [...meatAt(px, py, inner, light), 255]);
+  nutShape(c, inner);
+  ink(c, 2.8, 0.88);
+  // The shell is left on it as a cup, its torn edge standing off the meat.
+  const tear = (px: number) =>
+    y - r * 0.06 + ((px - x) / r) * 9 + (fbm(px / 13, 4, 86, 3) - 0.5) * 34;
+  const edge: [number, number][] = [];
+  for (let px = x - r * 1.08; px <= x + r * 1.08; px += 3)
+    edge.push([px, tear(px)]);
+  const cup = () =>
+    trace(c, [...edge, [x + r * 1.2, NUT.h], [x - r * 1.2, NUT.h]]);
+  c.save();
+  nutShape(c, NUT_AT);
+  c.clip();
+  // Its shade up on the meat, then the pale thickness of the shell.
+  c.save();
+  c.translate(3, -8);
+  cup();
+  c.fillStyle = css(SHELL, 0.42);
+  c.fill();
+  c.restore();
+  c.save();
+  c.translate(0, -4);
+  cup();
+  c.fillStyle = css(aired(light, SKIN, 0.24));
+  c.fill();
+  ink(c, 1.6, 0.75);
+  c.restore();
+  cup();
+  grain(c, NUT_BOX, 0.7, shellOf(light));
+  c.restore();
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, NUT.w, NUT.h);
+  trace(c, [
+    ...edge.map(([a, b]): [number, number] => [a, b - 4]),
+    [NUT.w, NUT.h],
+    [0, NUT.h],
+  ]);
+  c.clip();
+  nutShape(c, NUT_AT);
+  ink(c, 3.2, 0.9);
+  c.restore();
+  glint(
+    c,
+    [x - r * 0.62, y - r * 0.16],
+    [x - r * 0.56, y - r * 0.5],
+    [x - r * 0.3, y - r * 0.72],
+    5,
+    0.62,
+  );
+  glint(
+    c,
+    [x - r * 0.84, y + r * 0.12],
+    [x - r * 0.84, y + r * 0.26],
+    [x - r * 0.74, y + r * 0.38],
+    4.4,
+    0.5,
+  );
 }
 
 // ── the oldest lantern ──
@@ -580,11 +502,9 @@ function oldLantern(c: Ctx, light: PeaksLight, lit: boolean) {
 export const FESTIVAL_GIFTS_SET = {
   id: "festival-gifts",
   pictures: {
-    "festival-bowl-a": { ...BOWL, paint: (c) => bowl(c, DUSK, "clay") },
-    "festival-bowl-b": { ...BOWL, paint: (c) => bowl(c, DUSK, "wood") },
-    "festival-bowl-steam": { ...STEAM, paint: steam },
-    "festival-chestnut-a": { ...NUT, paint: (c) => roasted(c, DUSK, false) },
-    "festival-chestnut-b": { ...NUT, paint: (c) => roasted(c, DUSK, true) },
+    "festival-bowl": { ...BOWL, paint: (c) => bowl(c, DUSK) },
+    "festival-chestnut": { ...NUT, paint: (c) => wholeNut(c, DUSK) },
+    "festival-chestnut-roasted": { ...NUT, paint: (c) => roasted(c, DUSK) },
     "festival-lantern-old": {
       ...OLD,
       paint: (c) => oldLantern(c, DAWN, false),

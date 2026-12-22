@@ -100,7 +100,7 @@ function foot(c: Ctx, light: PeaksLight) {
 // ── the wax ──
 
 /** The wax's own box on the picture. */
-const WAX = { x: 1590, y: 236, w: 1110, h: 600 } as const;
+export const WAX = { x: 1590, y: 236, w: 1110, h: 600 } as const;
 
 /** How far toward us the stair stands at each height, its edges melted. */
 const stairDepth = (() => {
@@ -305,16 +305,16 @@ const STUBS = [
 ] as const;
 
 /** Shut: the whole flight under it, set hard. */
-function shut(c: Ctx, light: PeaksLight, curtains: boolean) {
+function shut(c: Ctx, light: PeaksLight) {
   const wax = new WaxRelief(WAX, stairDepth);
   puddle(wax, { ...FOOT_POOL, thick: 20 }, 982);
   sheet(wax, 20, 984);
   puddle(wax, { ...HEAD_POOL, thick: 20 }, 981);
   const r = rng(983);
-  const n = curtains ? 12 : 30;
+  const n = 12;
   for (let i = 0; i < n; i++) {
     const stout = i % 3 === 0;
-    const down = r() < (curtains ? 0.4 : 0.55);
+    const down = r() < 0.4;
     const half = stout ? 26 + r() * 16 : 8 + r() * 10;
     stream(wax, {
       u: -0.93 + ((i + 0.5 + (r() - 0.5) * 0.8) / n) * 1.86,
@@ -329,7 +329,7 @@ function shut(c: Ctx, light: PeaksLight, curtains: boolean) {
       seed: 990 + i,
     });
   }
-  if (curtains) fringe(wax, r, { each: 21, thick: 22 });
+  fringe(wax, r, { each: 21, thick: 22 });
   wax.paint(c, light, { wet: 0, seed: 985 });
   // The candles it came from, burned down where they stood, stuck fast.
   const collars = new WaxRelief(WAX, stairDepth);
@@ -419,8 +419,7 @@ export const CLIMB_SET = {
   id: "climb",
   pictures: {
     "climb-foot": big((c) => foot(c, DUSK)),
-    "climb-wax-a": waxOnly((c) => shut(c, DUSK, false)),
-    "climb-wax-b": waxOnly((c) => shut(c, DUSK, true)),
+    "climb-wax": waxOnly((c) => shut(c, DUSK)),
     "climb-wax-running": waxOnly((c) => running(c, DUSK)),
   },
 } satisfies ScenerySet;

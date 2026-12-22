@@ -22,7 +22,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { onFloor, onPicture, type FloorPlane } from "./floor-plane";
+import { circleOn, onFloor, onPicture, type FloorPlane } from "./floor-plane";
 import { onRing, roundJoints, stoneAt, type RoundFloor } from "./round-floor";
 import { broadStep, headOfStair, type BroadStair } from "./broad-steps";
 import { DUSK, PEAKS, aired, type PeaksLight } from "./peaks-light";
@@ -30,7 +30,7 @@ import { festivalPole } from "./peaks-props";
 import { bench, boulder, obsidian, type Bench } from "./peaks-rock";
 import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
 import { brazier, brazierShade, terraceFromBelow } from "./peaks-terrace";
-import { candleGroup } from "./peaks-wax";
+import { candleGroup, waxPlug } from "./peaks-wax";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -183,6 +183,36 @@ function ring(c: Ctx, light: PeaksLight) {
   veil(c, 0, W, 830, H, light.shade, 0, 0.34);
 }
 
+/** The last of the old wax, still shut over the Terrace's own stair. */
+export const FAR_WAX = { x: 1660, y: 100, w: 280, h: 320 } as const;
+function farWax(c: Ctx, light: PeaksLight) {
+  c.save();
+  c.translate(-FAR_WAX.x, -FAR_WAX.y);
+  waxPlug(
+    c,
+    { x: 1800, top: 131, foot: 388, w0: 72, w1: 104, n: 15, seed: 827 },
+    light,
+  );
+  c.restore();
+}
+
+/** Where the ring's one warm spot comes to rest, and its picture's box. */
+const WARM = { gx: -0.02, gz: 1.05, r: 0.13 } as const;
+export const WARM_SPOT = { x: 1360, y: 610, w: 800, h: 190 } as const;
+/** Firelight with no fire: a round pool of it, lying on the flags. */
+function warmSpot(c: Ctx) {
+  c.save();
+  c.translate(-WARM_SPOT.x, -WARM_SPOT.y);
+  const n = 26;
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    trace(c, circleOn(GROUND, WARM.gx, WARM.gz, WARM.r * (1 - t * 0.94)));
+    c.fillStyle = css(mix(PEAKS.lava, PEAKS.lavaCore, t ** 1.6), 0.045);
+    c.fill();
+  }
+  c.restore();
+}
+
 /** The slope between the ring and the Terrace's cliff. */
 const SLOPE: readonly Bench[] = [
   {
@@ -307,6 +337,8 @@ export const HIGH_STEPS_SET = {
     "high-steps-far": big((c) => far(c, DUSK), true),
     "high-steps-ring": big((c) => ring(c, DUSK)),
     "high-steps-stair": big((c) => stair(c, DUSK)),
+    "high-steps-wax": { ...FAR_WAX, paint: (c) => farWax(c, DUSK) },
+    "high-steps-warm": { ...WARM_SPOT, paint: warmSpot },
     "high-steps-bubble": { ...BUBBLE, paint: bubble },
   },
 } satisfies ScenerySet;

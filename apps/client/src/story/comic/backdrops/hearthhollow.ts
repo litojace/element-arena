@@ -1,7 +1,8 @@
 /**
  * Hearthhollow, the village at the foot of Candlewax Peaks (chapter 6;
  * painted by scenery/paint/hearthhollow*.ts). Its square comes three ways:
- * every hearth cold; the first hearth lit (panel 8); the festival, with
+ * every hearth cold; the first hearth catching (panel 8), then lit; the
+ * festival, with
  * every window and lantern alight, by night. Then its close places: the
  * soup kitchen, the woodpile by the first house, the Chestnut Grove above.
  * And its sky: up between the chimneys (panel 3), and north over the
@@ -50,6 +51,17 @@ export const HEARTHHOLLOW_BACKDROPS = {
           at: 300,
           over: 900,
         },
+      ],
+    },
+    ground: "painted",
+    light: "late",
+  },
+  "hearthhollow-hearth-lit": {
+    layers: {
+      far: SKY,
+      mid: [
+        { picture: "hearthhollow-mid" },
+        { picture: "hearthhollow-hearth", motion: "burn" },
       ],
     },
     ground: "painted",

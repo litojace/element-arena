@@ -1,7 +1,8 @@
 /**
  * The Wish Wall on Candlewax Peaks' east side (chapter 6, panels 7 and 7a;
  * painted by scenery/paint/wish-wall.ts): by night, at first light, and the
- * one turning into the other.
+ * one turning into the other; and at dawn once more, its lanterns taken down
+ * into the festival's kiosk (scenery/paint/festival-kiosk.ts).
  */
 import type { Backdrop } from "./backdrop";
 
@@ -21,6 +22,16 @@ export const WISH_WALL_BACKDROPS = {
     layers: {
       far: [{ picture: "wish-wall-dawn-far" }],
       mid: [{ picture: "wish-wall-dawn" }],
+    },
+    ground: "painted",
+  },
+  "wish-wall-cleared": {
+    layers: {
+      far: [{ picture: "wish-wall-dawn-far" }],
+      mid: [
+        { picture: "wish-wall-bare" },
+        { picture: "festival-kiosk", box: { x: 2060, y: 90, w: 900, h: 760 } },
+      ],
     },
     ground: "painted",
   },

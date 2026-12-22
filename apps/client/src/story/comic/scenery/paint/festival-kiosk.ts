@@ -15,9 +15,8 @@ import {
   trace,
   veil,
   type Ctx,
-  type RGB,
 } from "./brush";
-import { fadeAcross, planksAt } from "./peaks-houses";
+import { planksAt } from "./peaks-houses";
 import {
   DAWN,
   PEAKS,
@@ -29,7 +28,7 @@ import {
 import { paperLantern } from "./peaks-props";
 import type { ScenerySet } from "./scene-picture";
 
-export const KIOSK = { w: 900, h: 760 } as const;
+const KIOSK = { w: 900, h: 760 } as const;
 /** Where it stands in its picture. */
 const X = 450,
   FOOT = 716;
@@ -95,7 +94,7 @@ function row(
 }
 
 /** One lantern stood on its foot, its cord slack over its shoulder. */
-export function standing(
+function standing(
   c: Ctx,
   x: number,
   foot: number,
@@ -233,7 +232,7 @@ const posts = (c: Ctx, light: PeaksLight) => {
     );
 };
 
-/** A: a little hipped roof of the village's own glazed tiles. */
+/** A little hipped roof of the village's own glazed tiles. */
 function tiledRoof(c: Ctx, light: PeaksLight) {
   const top = 46,
     out = HALF + 74,
@@ -300,68 +299,12 @@ function tiledRoof(c: Ctx, light: PeaksLight) {
   );
 }
 
-/** B: a cloth awning in the festival's red and cream, on the same posts. */
-function awning(c: Ctx, light: PeaksLight) {
-  const top = 74,
-    out = HALF + 62,
-    n = 10;
-  const w = (out * 2) / n;
-  const colours: RGB[] = [PEAKS.cord, PEAKS.paper];
-  for (let i = 0; i < n; i++) {
-    const x0 = X - out + i * w,
-      x1 = x0 + w;
-    const lean = (x: number) => X + (x - X) * 0.82;
-    const panel = () => {
-      c.beginPath();
-      c.moveTo(lean(x0), top);
-      c.lineTo(lean(x1), top);
-      c.lineTo(x1, EAVE - 8);
-      c.lineTo(x1, EAVE + 20);
-      c.quadraticCurveTo((x0 + x1) / 2, EAVE + 52, x0, EAVE + 20);
-      c.lineTo(x0, EAVE - 8);
-      c.closePath();
-    };
-    panel();
-    grain(
-      c,
-      { x: x0 - 30, y: top, w: w + 60, h: EAVE + 50 - top },
-      1.4,
-      (x, y) => {
-        const v = (y - top) / (EAVE - 8 - top);
-        // It sags between its battens; the valance hangs in its own shade.
-        const u = (x - x0) / w;
-        const sag = Math.sin(clamp01(u) * Math.PI);
-        const weave = (fbm(x / 5, y / 5, 51, 2) - 0.5) * 0.12;
-        const k =
-          v < 1
-            ? 0.42 - v * 0.2 - sag * 0.16 - ((x - X) / out) * 0.16
-            : -0.02 - sag * 0.06 - ((x - X) / out) * 0.18;
-        return [...aired(light, colours[i % 2], k + weave), 255];
-      },
-    );
-    panel();
-    ink(c, 2.2, 0.8);
-  }
-  c.beginPath();
-  c.moveTo(X - out, EAVE - 8);
-  c.lineTo(X + out, EAVE - 8);
-  ink(c, 2, 0.55);
-  timber(
-    c,
-    { x: X - out * 0.82 - 12, y: top - 12, w: out * 1.64 + 24, h: 17 },
-    29,
-    light,
-    0.16,
-  );
-}
-
-export function kiosk(c: Ctx, light: PeaksLight, roof: "tiles" | "cloth") {
+function kiosk(c: Ctx, light: PeaksLight) {
   shelves(c, light);
   posts(c, light);
   // Under the roof, its shade falls on all of it.
   peaksShade(c, (g) => g.fillRect(X - HALF, EAVE, HALF * 2, 44), 0.5, 12);
-  if (roof === "tiles") tiledRoof(c, light);
-  else awning(c, light);
+  tiledRoof(c, light);
   counter(c, light);
   row(c, { y: COUNTER - 12, n: 6, s: 112, half: 272, seed: 33 }, light);
 }
@@ -369,8 +312,6 @@ export function kiosk(c: Ctx, light: PeaksLight, roof: "tiles" | "cloth") {
 export const KIOSK_SET = {
   id: "festival-kiosk",
   pictures: {
-    "festival-kiosk-a": { ...KIOSK, paint: (c) => kiosk(c, DAWN, "tiles") },
-    "festival-kiosk-b": { ...KIOSK, paint: (c) => kiosk(c, DAWN, "cloth") },
+    "festival-kiosk": { ...KIOSK, paint: (c) => kiosk(c, DAWN) },
   },
 } satisfies ScenerySet;
-void fadeAcross;
