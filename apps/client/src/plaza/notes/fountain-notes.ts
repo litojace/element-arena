@@ -245,7 +245,10 @@ export function createFountainNotes(o: FountainNotesOptions) {
           ringing.delete(id);
           bar.ringing(new Set(ringing.keys()));
         }
-      const want = ringing.size ? 1 : 0;
+      // They go with the last note, over its own fade: no empty marks left
+      // standing for a moment after a show.
+      const last = Math.max(0, ...[...ringing.values()].map((n) => n.until));
+      const want = Math.min(1, Math.max(0, last - now) / LASTS.fading);
       marks +=
         Math.sign(want - marks) * Math.min(Math.abs(want - marks), dt * 2);
       if (!show) return;

@@ -29,7 +29,11 @@ type G = CanvasRenderingContext2D;
 const INK = "#0d0d0f",
   PAPER = "#fff6e0";
 /** Seconds each lasts. */
-export const LASTS = { sounded: 1.3 };
+export const LASTS = {
+  sounded: 1.3,
+  /** A ringing note's mark, going out. */
+  fading: 4,
+};
 
 /** A soft disc of a note's color, painted once. */
 export const noteGlow = (color: string) =>
@@ -178,7 +182,7 @@ export function drawRinging(
   for (const [i, { id, color }] of KEEPER_NOTES.entries()) {
     const p = notePlace(F, id, 1.13),
       note = left.get(id),
-      on = note ? Math.min(1, note.age / 0.25, note.left / 4) : 0;
+      on = note ? Math.min(1, note.age / 0.25, note.left / LASTS.fading) : 0;
     if (on < 1)
       GFX.blit(g, mark(id, true), p.x, p.y, 1, false, shown * (1 - on));
     if (on <= 0) continue;
