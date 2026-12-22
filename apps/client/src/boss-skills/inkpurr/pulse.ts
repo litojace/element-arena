@@ -2,7 +2,7 @@
 // the pulse's edge, low enough to jump; round a copy it comes to nothing.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
-import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Body } from "./bodies";
 import { drawGather, drawLick, FOOT } from "./ink";
@@ -27,17 +27,29 @@ export function pulseWarning(
     if (stage.sees(b.x, b.y, w.radius))
       drawGather(stage, b.x, b.y + FOOT * 0.5, w.radius * 0.9, show, w.id);
 }
-/**
- * Where a ring's pieces stand, as angles: `apart` px from each other where it
- * runs across the screen, closer where it runs up and down.
- */
-export function round(radius: number, apart: number) {
-  const at: number[] = [];
-  for (let a = -Math.PI / 2; a < TAU - Math.PI / 2 - (apart * 0.3) / radius;) {
-    at.push(a);
-    a += (apart * mix(0.42, 1, Math.abs(Math.sin(a)))) / radius;
+/** The rolling wave as painted: how far out it is, and in how many arcs. */
+const RING = { radius: 230, arcs: 16 };
+/** The wave, whole, `r` px out: its left side mirrors its right. */
+function wave(
+  stage: Stage,
+  x: number,
+  y: number,
+  r: number,
+  look: { tall: number; alpha: number },
+) {
+  const scale = r / RING.radius;
+  for (let i = 0; i < RING.arcs; i++) {
+    const a = (i / RING.arcs) * TAU - Math.PI / 2,
+      flip = i > RING.arcs / 2,
+      px = x + Math.cos(a) * r,
+      py = y + Math.sin(a) * r;
+    if (stage.sees(px, py, 80))
+      stage.put(`swell-${flip ? RING.arcs - i : i}-0`, px, py, 0, {
+        ...look,
+        scale,
+        flip,
+      });
   }
-  return at;
 }
 /** A band of ink on the floor, wet along its outer edge. */
 function band(
@@ -77,20 +89,9 @@ export function drawPulse(
   band(stage, x, y, r, mix(26, 13, u), 1 - smooth((age - ROLLS) / 0.4));
   // A wave all the way round; it drops as it reaches its edge.
   const falling = smooth((age - ROLLS * 0.8) / 0.3),
-    left = smooth(age / 0.06) * (1 - falling),
-    scale = mix(0.45, 0.92, u);
+    left = smooth(age / 0.06) * (1 - falling);
   if (left > 0.01)
-    for (const [i, a] of round(r, 88 * scale).entries()) {
-      const px = x + Math.cos(a) * (r - 12),
-        py = y + Math.sin(a) * (r - 12) + 5;
-      if (stage.sees(px, py, 60, 60))
-        stage.put(`swell-${(i % 2) * 2 + (falling > 0.2 ? 1 : 0)}`, px, py, 0, {
-          scale,
-          tall: 1 - 0.4 * falling,
-          flip: hash(i + 2) > 0.5,
-          alpha: left,
-        });
-    }
+    wave(stage, x, y, r, { tall: 1 - 0.5 * falling, alpha: left });
   for (const c of hit.kept.copies) {
     const v = age / 0.5;
     if (v >= 1 || !stage.sees(c.x, c.y, 130)) continue;

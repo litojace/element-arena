@@ -152,29 +152,50 @@ float map(vec3 p){
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(ink(n,v,p),1.);}`,
 };
 
-/** A stretch of a rolling wave of ink: a thick lip with short tongues. */
-export const swell: Sculpture = {
-  name: "swell",
-  width: 124,
-  height: 84,
-  ax: 62,
-  ay: 62,
-  ink: LINE,
-  // Side by side they are one wave: no line between them.
-  inkWidth: 0,
-  frames: [1, 2].flatMap((seed) => [0.35, 0.7].map((t) => ({ t, seed }))),
-  form: `${INK}
+/** A rolling ring of ink, as sculpted: how far out it is, and in how many arcs. */
+export const RING = { radius: 230, arcs: 16 };
+/**
+ * One arc of it, the `n`-th from the far side round to the near one: a thick
+ * lip that tips outward, with tongues. The ring's other side mirrors these.
+ */
+const swell = (n: number): Sculpture => {
+  const step = (2 * Math.PI) / RING.arcs,
+    at = (-Math.PI / 2 + n * step).toFixed(5);
+  return {
+    name: `swell-${n}`,
+    width: 150,
+    height: 170,
+    ax: 75,
+    ay: 96,
+    ink: LINE,
+    inkWidth: 1.5,
+    frames: [{ t: 0.4, seed: 1 }],
+    form: `${INK}
+const float AT=${at},R=${RING.radius.toFixed(1)};
 float map(vec3 p){
- float down=smoothstep(.4,1.,uT),d=1e3;gId=1.;
- float top=(23.+5.*sin(p.x*.09+uSeed*2.))*(1.-.55*down);
- vec3 q=vec3(max(0.,abs(p.x)-40.),p.y,p.z);
- d=ball(q,vec3(0.),vec3(15.,15.,top));
- for(int i=0;i<4;i++){float f=float(i),w=h31(vec3(f,4.,uSeed)),x=(f-1.5)*23.+8.*(w-.5);
-  float high=top*(1.25+.75*w);
-  d=smin(d,tongue(p,vec3(x,0.,top*.5),vec3(x+3.*(w-.5),2.,high),vec3(x+12.*(w-.5),9.+5.*w,high*.86),8.,3.4+2.4*w),7.);}
- return max(d*.85,-p.z);}
-vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(ink(n,v,p),1.);}`,
+ gId=1.;p.xy+=R*vec2(cos(AT),sin(AT));
+ // From its far side round, the same on the left as on the right.
+ float a=abs(atan(p.x,-p.y)),out_=length(p.xy)-R,along=a*R;
+ float top=21.+5.*sin(a*7.+1.)+3.*sin(a*17.),lean=clamp(p.z/30.,0.,1.);
+ vec3 q=vec3(0.,out_+9.-9.*lean*lean,p.z);
+ float d=ball(q,vec3(0.),vec3(1e3,13.-3.*lean,top));
+ for(int i=0;i<3;i++){
+  float each=TURN*.5*R/27.,g=floor(along/each)+float(i-1),f=g<0.?-1.-g:g>26.?53.-g:g,w=h31(vec3(f,4.,2.)),c=(f+.5+.5*(w-.5))*each;
+  // The first and the last have their mirror image beside them.
+  c=g<0.?-c:g>26.?TURN*R-c:c;
+  float high=top*(1.2+.75*w);
+  d=smin(d,tongue(vec3(along,out_,p.z),vec3(c,-8.,top*.5),vec3(c,-3.,high),vec3(c,5.+7.*w,high*.84),8.,3.2+2.4*w),7.);}
+ return max(d*.7,-p.z);}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ vec2 c=p.xy+R*vec2(cos(AT),sin(AT));
+ // A hair past its share each way, so that no seam shows.
+ float off=abs(atan(sin(atan(c.y,c.x)-AT),cos(atan(c.y,c.x)-AT)));
+ return vec4(ink(n,v,p),off>${(step / 2 + 0.012).toFixed(5)}?-1.:1.);}`,
+  };
 };
+export const swells = Array.from({ length: RING.arcs / 2 + 1 }, (_, n) =>
+  swell(n),
+);
 
 /** A cat of ink come down flat: a splash that reaches 105 out, paws and all. */
 export const splat: Sculpture = {

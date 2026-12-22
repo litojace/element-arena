@@ -18,7 +18,7 @@ import {
   print,
   splat,
   stroke,
-  swell,
+  swells,
   wellFar,
   wellNear,
 } from "./ink-spills";
@@ -71,7 +71,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [wellFar, 1.1],
     [wellNear, 1.1],
     [lick, 1.4],
-    [swell, 1.4],
+    ...swells.map((s): [Sculpture, number] => [s, 1.3]),
     [splat, 1.2],
     [print, 2.6],
     [climb, 1.4],

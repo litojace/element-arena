@@ -47,8 +47,8 @@ void main(){
  if(!hit)return;
  p+=v*t;map(p);float id=gId;vec3 n=normalAt(p);
  vec4 c=paint(p,n,v,id);
- // Painted less than nothing: left out, outline and all.
- if(c.a<0.)return;
+ // Painted less than nothing: cut away where its other part goes on.
+ if(c.a<0.){oForm.w=-2.;return;}
  oColor=vec4(c.rgb*c.a,c.a);oForm=vec4(n.xy,t,id);
 }`;
 
@@ -64,6 +64,8 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy),m=textureSize(uColor,0)-1;
    bool cut=any(lessThan(r,ivec2(0)))||any(greaterThan(r,m));
    vec4 g=cut&&uEndless==0?vec4(0,0,0,-1):texelFetch(uForm,clamp(r,ivec2(0),m),0);
    // Its outer edge at full width; a fold or an overlap thinner, on the far side.
+   // No line along a cut.
+   if(min(f.w,g.w)<-1.5)continue;
    if((f.w<0.)!=(g.w<0.))e=1.;
    else if(f.w>=0.&&k==1&&(f.z-g.z>5.||abs(f.w-g.w)>.5&&f.z>g.z-.5))e=max(e,.8);
   }}
