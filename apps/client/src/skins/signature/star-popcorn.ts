@@ -7,6 +7,7 @@ import { seasonLook } from "./season";
 import {
   cutStar,
   disc,
+  contactShadow,
   softPool,
   solidShape,
   stageAt,
@@ -397,9 +398,9 @@ export const STAR_POPCORN: DrawnEntrance = {
     softPool(
       under,
       s,
-      { x: at0 + 8, y: 2, w: 104, flat },
+      { x: at0 + 4, y: BACK + 4, w: 104, flat },
       STRIPE.pink,
-      0.4 * a * out,
+      0.34 * a * out,
       steps,
     );
     softPool(
@@ -410,6 +411,8 @@ export const STAR_POPCORN: DrawnEntrance = {
       0.6 * a,
       steps,
     );
+    contactShadow(under, s, { x: at0, y: BACK, w: 64 }, a);
+    contactShadow(under, s, { x: TUB.x, y: TUB.y, w: 36 * stood }, a);
     cart(under, place, s.u, t, roll, a, plain);
     steam(under, s, t, a);
     // Those on their way are behind the tub's near side only once in it.

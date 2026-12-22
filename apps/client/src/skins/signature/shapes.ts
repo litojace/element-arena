@@ -104,6 +104,35 @@ export function softPool(
   }
 }
 
+/** The colour of shade on a floor, whatever stands on it. */
+const SHADE = 0x17132b;
+/**
+ * Where a heavy thing meets the floor: a dark, tight shadow under a foot `w`
+ * wide that ends at `y`, showing a little past it. A soft pool alone is
+ * darkest in its middle, which the thing hides, so the thing seems to hang.
+ */
+export function contactShadow(
+  g: G,
+  s: Stage,
+  { x, y, w }: { x: number; y: number; w: number },
+  alpha: number,
+) {
+  if (alpha <= 0 || w <= 0) return;
+  const p = s.at({ x, y: y + 1 });
+  for (const [k, share] of [
+    [1.3, 0.16],
+    [1.14, 0.24],
+    [0.98, 0.32],
+  ])
+    g.fillStyle(SHADE, share * alpha).fillEllipse(
+      p.x,
+      p.y,
+      w * k * s.u,
+      (5 + w * 0.13) * k * s.u,
+      22,
+    );
+}
+
 /**
  * A round spot with as many corners as its size needs. The game cuts every
  * shape into triangles each frame, and its own circle has 100 corners even

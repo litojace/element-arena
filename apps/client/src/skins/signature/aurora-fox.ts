@@ -5,6 +5,7 @@ import { easeOut, hash, mix, pop, span } from "../fx-timing";
 import { seasonLook } from "./season";
 import {
   cutStar,
+  contactShadow,
   softPool,
   solidShape,
   stageAt,
@@ -413,6 +414,7 @@ export const AURORA_FOX: DrawnVictory = {
       0.5 * a * Math.max(0, Math.min(1, out)),
       steps,
     );
+    contactShadow(under, s, { x: FOX.x + 1, y: FOX.y, w: 48 }, fur);
     tail(
       under,
       s,
