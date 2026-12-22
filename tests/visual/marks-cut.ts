@@ -18,7 +18,8 @@ import { STRIP_HEIGHT, marksClip } from "./marks-clip";
  * Lobby fighter's canvas, is skipped). Ink in
  * the 7 px strip (STRIP_HEIGHT) above a box that shows once lifted and goes once its
  * words clear is what the cut took, unless it is on the edge of ink that
- * was there all along (a neighbour's letter, drawn a pixel aside). Five
+ * was there all along (a neighbour's letter, drawn a pixel aside). A box
+ * under another layer of the page is not judged: its words don't show. Five
  * screenshots a screen, however many boxes (CI's renderer is slow), each
  * clipped to the one rectangle round every strip and the pixels judged
  * next to it (`marksClip`): the rest of the screen is never looked at, so
@@ -35,6 +36,31 @@ export async function marksCut(
       NodeFilter.SHOW_TEXT,
     );
     const boxes = new Set<HTMLElement>();
+    // Under another layer of the page (a comic or a sheet over the Lobby):
+    // the player can't see the box's words, and the pixels over it are that
+    // layer's. A live comic panel lay over the Lobby's open seat ("Mời")
+    // and its moving art read as cut ink (main's full run 51064847902,
+    // 22 Dec). Only a layer from another child of <body> counts: what is on
+    // top inside the box's own screen (a sibling's background) says nothing
+    // about whether the words show. Nor does anything for a box that takes
+    // no taps (a HUD label over the court): the hit test passes through it.
+    const layer = (e: Element) => {
+      let top = e;
+      while (top.parentElement && top.parentElement !== document.body)
+        top = top.parentElement;
+      return top;
+    };
+    const covered = (box: HTMLElement) => {
+      if (getComputedStyle(box).pointerEvents === "none") return false;
+      const r = box.getBoundingClientRect();
+      const top = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+      );
+      return !!top && document.body.contains(top) && top !== document.body
+        ? layer(top) !== layer(box)
+        : false;
+    };
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
       if (!MARKED.test(t.textContent ?? "")) continue;
       const el = t.parentElement;
@@ -79,7 +105,7 @@ export async function marksCut(
       const r = b.getBoundingClientRect();
       const x = Math.max(0, Math.round(r.left));
       const w = Math.min(innerWidth, Math.round(r.right)) - x;
-      if (w < 1) continue;
+      if (w < 1 || covered(b)) continue;
       b.dataset.marksBox = "";
       out.push({
         x,
