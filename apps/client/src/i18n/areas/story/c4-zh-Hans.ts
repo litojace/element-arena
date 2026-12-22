@@ -72,6 +72,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "从好几个星期没人睡着的地方开始。",
   "story.ch4.evening.missedABeat":
     "在家里，在从没出过岔子的地方，喷泉漏了一拍。",
+  "story.ch4.evening.next": "第5章 · 主角光环 · 敬请期待",
 
   "story.keeper.dreaming": "{title} · 梦中",
   // The last step of its dream, for a screen reader: a shape no pad has.

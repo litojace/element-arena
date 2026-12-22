@@ -6,6 +6,7 @@
  */
 import { fountain } from "../backdrops/plaza-fountain";
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+import { nextCard } from "../next-card";
 
 /** On the Nest's deck, round the mortar (heights-nest.ts). */
 const seated = (
@@ -281,5 +282,13 @@ export const CHAPTER_4_EVENING: Comic = {
     { id: "nobodys-slept", panels: [nobodysSlept] },
     { id: "in-the-dark", panels: [inTheDark] },
     { id: "missed-a-beat", panels: [missedABeat] },
+    nextCard({
+      element: "light",
+      picture: "prismell-shape",
+      height: 70,
+      caption: "story.ch4.evening.next",
+      cue: "crystalChime",
+      volume: 0.6,
+    }),
   ],
 };

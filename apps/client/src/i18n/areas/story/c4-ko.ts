@@ -84,6 +84,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "몇 주째 아무도 못 잔 곳부터요.",
   "story.ch4.evening.missedABeat":
     "아무 탈도 없던 우리 광장에서, 분수가 한 박자를 놓쳤어요.",
+  "story.ch4.evening.next": "5장 · 주인공은 나야 나 · 곧 공개",
 
   "story.keeper.dreaming": "{title} · 꿈꾸는 중",
   // The last step of its dream, for a screen reader: a shape no pad has.

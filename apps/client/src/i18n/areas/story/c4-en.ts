@@ -102,6 +102,7 @@ export const storyC4 = {
   "story.ch4.evening.nobodysSlept": "Start where nobody's slept in weeks.",
   "story.ch4.evening.missedABeat":
     "At home, where nothing had ever gone wrong, the fountain missed a beat.",
+  "story.ch4.evening.next": "Chapter 5 · Main Character · Coming soon",
 
   // Its Keeper: the boss bar in the phase, and the lines the server sends.
   "story.keeper.dreaming": "{title} · DREAMING",

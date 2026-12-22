@@ -84,6 +84,7 @@ const lines: Lines<typeof storyC4> = {
     "Bắt đầu từ chỗ cả tháng nay không ai ngủ được.",
   "story.ch4.evening.missedABeat":
     "Ở nhà, nơi chưa từng có gì trục trặc, đài phun nước lỡ một nhịp.",
+  "story.ch4.evening.next": "Chương 5 · Nhân Vật Chính · Sắp ra mắt",
 
   "story.keeper.dreaming": "{title} · ĐANG MƠ",
   // The last step of its dream, for a screen reader: a shape no pad has.
