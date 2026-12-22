@@ -341,8 +341,13 @@ test("a finger or key still fighting never picks an upgrade", async ({
     await page.mouse.up();
     await page.keyboard.press("KeyQ");
     expect(await picked()).toEqual([]);
-    // Once they are in, a click picks.
+    // …nor with a press begun as they fade in and let go once they are in:
+    // what counts is when the finger went down (main.ts, notePointerDown).
+    await page.mouse.down();
     await run(page, 400);
+    await page.mouse.up();
+    expect(await picked()).toEqual([]);
+    // Once they are in, a click picks.
     await page.mouse.down();
     await page.mouse.up();
     expect(await picked()).toEqual([RITES[0]]);
