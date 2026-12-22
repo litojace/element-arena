@@ -75,7 +75,7 @@ export const story = {
   "story.ch1.oneNight.order": "By royal order: tusslers keep out.",
   "story.ch1.oneNight.hundredYears":
     "This well hasn't been wet in a hundred years.",
-  "story.ch1.oneNight.whosRoyal": '…Who\'s "royal"?',
+  "story.ch1.oneNight.whosRoyal": "…Who's “royal”?",
   "story.ch1.oneNight.hummedBack": "That night, the ground hummed back.",
   "story.ch1.oneNight.next": "Chapter 2 · Tide's Out · Coming soon",
 
