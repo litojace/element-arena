@@ -42,18 +42,18 @@ const weFindIt: ComicPanel = {
       facing: "down",
       spot: { x: 50, bottom: 36.2, height: 24 },
     },
-    seated("you", 25, 25.5),
+    seated("you", 19.5, 25.5),
     {
       // The first to stand up.
-      ...seated("wombolder", 33, 24),
+      ...seated("wombolder", 28, 24),
       holds: [{ at: 300, pose: "idle" }],
       mood: "focus",
     },
-    seated("tidefin", 41, 22.6),
-    seated("astrabun", 59, 22.6),
-    seated("auralynx", 67, 24),
+    seated("tidefin", 39.5, 22.6),
+    seated("astrabun", 60.5, 22.6),
+    seated("auralynx", 72, 24),
     {
-      ...seated("mystowl", 75, 25.5),
+      ...seated("mystowl", 80.5, 25.5),
       // It looks into its tea. There is nothing in the tea.
       mood: "happy",
       moods: [{ at: 4400, mood: "normal" }],
@@ -68,7 +68,7 @@ const weFindIt: ComicPanel = {
     {
       picture: "heights-tea",
       front: true,
-      spot: { x: 71.6, bottom: 24, height: 4.4 },
+      spot: { x: 77.1, bottom: 24, height: 4.4 },
     },
   ],
   bubbles: [
@@ -83,8 +83,8 @@ const weFindIt: ComicPanel = {
     {
       who: "tidefin",
       line: "story.ch4.evening.weStopIt",
-      left: 26,
-      right: 50,
+      left: 24,
+      right: 55.5,
       top: 38,
       at: 1800,
     },
@@ -99,8 +99,8 @@ const weFindIt: ComicPanel = {
     {
       who: "astrabun",
       line: "story.ch4.evening.theWrongNote",
-      left: 50,
-      right: 24,
+      left: 54.5,
+      right: 23,
       top: 38,
       at: 4000,
     },

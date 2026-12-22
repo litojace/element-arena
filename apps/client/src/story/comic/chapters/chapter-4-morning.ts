@@ -47,8 +47,8 @@ const firstLight: ComicPanel = {
     { at: 2100, cue: "smack" },
   ],
   camera: {
-    from: { x: 0, y: 6, zoom: 1.22 },
-    to: { x: 0, y: 6, zoom: 1.22 },
+    from: { x: 0, y: 10, zoom: 1.22 },
+    to: { x: 0, y: 10, zoom: 1.22 },
     ms: 1,
   },
   actors: [
@@ -221,8 +221,8 @@ const cantShake: ComicPanel = {
   ms: 3600,
   cues: [{ at: 0, cue: "chew", volume: 0.8 }],
   camera: {
-    from: { x: -1, y: 13, zoom: 1.5 },
-    to: { x: -1, y: 13, zoom: 1.6 },
+    from: { x: -1, y: 16, zoom: 1.33 },
+    to: { x: -1, y: 19, zoom: 1.4 },
     ms: 3000,
   },
   // It chews, and stops.
@@ -259,8 +259,8 @@ const itHid: ComicPanel = {
   ...troubled,
   ms: 2600,
   camera: {
-    from: { x: 1, y: 9, zoom: 1.85 },
-    to: { x: 1, y: 9, zoom: 2 },
+    from: { x: 1, y: 14, zoom: 1.85 },
+    to: { x: 1, y: 17, zoom: 2 },
     ms: 2600,
   },
   actors: [
