@@ -125,13 +125,8 @@ import {
 import { frameTime } from "../frame-time";
 import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
-import {
-  BATTLE_GROUND_FLAT,
-  footprintScale,
-  groundDrop,
-  SHADOW_HALF,
-} from "../ground";
-import { MossRing } from "./moss-ring";
+import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
+import { MossRing, SHADOW_HALF } from "./moss-ring";
 import { drawMossCount, drawPlates } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";

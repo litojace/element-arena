@@ -33,8 +33,6 @@ import type { CharacterId } from "@arena/shared";
  * Plaza: the court's 48 × 18 shadow.
  */
 export const BATTLE_GROUND_FLAT = 18 / 48;
-/** Half the standard champion's shadow on a court (world pixels). */
-export const SHADOW_HALF = 24;
 /**
  * How dark a shadow on the Plaza's ground is: a champion's (plaza-ground-
  * marks.ts) and every still thing's and prop's (hub-art/gfx.ts `shadow`),

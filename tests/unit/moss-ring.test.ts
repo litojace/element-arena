@@ -4,6 +4,7 @@ import { groundHeight } from "../../packages/shared/src/world-art";
 import {
   MossRing,
   type MossUnder,
+  SHADOW_HALF,
 } from "../../apps/client/src/battle/moss-ring";
 import {
   drawMossCount,
@@ -12,7 +13,6 @@ import {
 import {
   BATTLE_GROUND_FLAT,
   footprintScale,
-  SHADOW_HALF,
 } from "../../apps/client/src/ground";
 
 interface Point {

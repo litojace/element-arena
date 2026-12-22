@@ -11,6 +11,8 @@ import { BATTLE_GROUND_FLAT } from "../ground";
  * (docs/network-performance.md, section 30).
  */
 type G = Phaser.GameObjects.Graphics;
+/** Half the standard champion's shadow on a court (world pixels). */
+export const SHADOW_HALF = 24;
 interface Spot {
   x: number;
   y: number;

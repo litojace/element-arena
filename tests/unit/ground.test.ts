@@ -1,3 +1,4 @@
+import { SHADOW_HALF } from "../../apps/client/src/battle/moss-ring";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -15,7 +16,6 @@ import {
 } from "../../apps/client/src/fighter-selection";
 import {
   BATTLE_GROUND_FLAT,
-  SHADOW_HALF,
   FOOTPRINT,
   MENU_GROUND_FLAT,
   MENU_GROUND_WIDE,
