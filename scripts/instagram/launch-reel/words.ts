@@ -143,7 +143,7 @@ export function linePage(shot: Exclude<ShotName, "end">) {
     ? newsWords(116)
     : `<div class="words" style="font-size:${size}px;line-height:1.2;padding:${0.2 * size}px ${0.46 * size}px ${0.14 * size}px ${0.38 * size}px">${text}</div>`;
   return shell(
-    `<div style="position:absolute;left:${KEEP.left + 6}px;${big ? `top:${KEEP.top + 18}px` : `bottom:${COVER.height - PICTURE.y - 36}px`};transform:rotate(-1.6deg);transform-origin:left center" data-keep="line">
+    `<div style="position:absolute;left:${KEEP.left + 6}px;${big ? `top:${KEEP.top + 18}px` : `bottom:${COVER.height - PICTURE.y - 42}px`};transform:rotate(-1.6deg);transform-origin:left center" data-keep="line">
        <div class="plate"><i style="background:${edgeFill(edge)}"></i>${words}</div>
      </div>`,
   );

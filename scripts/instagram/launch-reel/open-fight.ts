@@ -14,10 +14,12 @@ import { OUT } from "./plan";
 
 /**
  * The film's own patches to the served client (battles.ts, PATCHES), for a
- * picture that shows `share` of the page's width.
+ * picture that shows `share` of the page's width, ultimates' names `lift`
+ * world units higher.
  */
 const patchesFor = (
   share: number,
+  lift: number,
 ): Record<string, [string, string, string][]> => ({
   // Nobody watching the Reel is in the fight: no "YOU" on a plate.
   "player-nameplate.ts": [
@@ -35,6 +37,11 @@ const patchesFor = (
       "width: stage.width / view.zoomX",
       `width: (stage.width * ${share}) / view.zoomX`,
       "the callout's room",
+    ],
+    [
+      "const at = calloutPlace(x, y,",
+      `const at = calloutPlace(x, y - ${lift},`,
+      "the callout's height",
     ],
   ],
 });
@@ -64,6 +71,8 @@ export type Look = {
   page: { width: number; height: number; scale: number };
   /** The width of the page the picture shows, in CSS px. */
   seen: number;
+  /** Ultimates' names this much higher (world units; default 0). */
+  liftNames?: number;
 };
 
 /** The dumped fight, started and still running; close `context` after. */
@@ -84,7 +93,10 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
     await player(page);
     // An ultimate's name keeps 12 px clear of the picture's edges.
-    await steerCamera(page, patchesFor((look.seen - 24) / look.page.width));
+    await steerCamera(
+      page,
+      patchesFor((look.seen - 24) / look.page.width, look.liftNames ?? 0),
+    );
     await page.clock.install();
     if (pick.battle.kind === "spire") await openLobby(page);
     else await openHub(page);

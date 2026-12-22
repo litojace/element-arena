@@ -60,6 +60,7 @@ for (const dump of dumps)
     const { page, context, where } = await openFight(browser, dump, {
       page: PAGE,
       seen: CROP.width,
+      liftNames: FRAMING[name].liftNames,
     });
     try {
       // The clock stops before the warm-up, so every snapshot arrives 1/FPS

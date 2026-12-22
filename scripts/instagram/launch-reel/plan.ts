@@ -47,10 +47,13 @@ export type Framing = {
   widest: number;
   /** A spot on the court kept in view too, as a fighter's is (world units). */
   landmark?: { x: number; y: number };
+  /** Ultimates' names this much higher, clear of a combo's word (world units). */
+  liftNames?: number;
 };
 export const FRAMING: Record<FightName, Framing> = {
   hook: { closest: 640, widest: 880 },
-  duel: { closest: 510, widest: 820 },
+  // Kraken Grasp's name would run into WALL SLAM! beside it.
+  duel: { closest: 510, widest: 820, liftNames: 36 },
   raid: { closest: 760, widest: 980 },
   // The floor's number, inlaid at the court's middle (800, 450): never cut.
   spire: { closest: 640, widest: 900, landmark: { x: 830, y: 450 } },
