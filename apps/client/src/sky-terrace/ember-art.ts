@@ -1,0 +1,174 @@
+/**
+ * The Ember Rain's pictures, for the terrace's atlas: the falling coal, the
+ * tail of fire behind it, and the burn it leaves (its soot, and the heat in
+ * its cracks). ember-rain.ts says when and where each one shows.
+ */
+import { TAU, crackLine, rng, type AddPiece, type Ctx } from "./kit";
+
+/** The burn's radius in its picture; a landing scales it to its circle. */
+export const MARK_R = 40;
+
+/** A lump of coal, its corners uneven. */
+function lump(ctx: Ctx, size: number, seed: number) {
+  const r = rng(seed);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = ((i + r() * 0.5) / 8) * TAU,
+      d = size * (0.84 + r() * 0.26);
+    ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+  }
+  ctx.closePath();
+}
+/** Char on top, white-hot below where the air feeds it, split by the heat. */
+function coal(ctx: Ctx) {
+  let g = ctx.createRadialGradient(0, 2, 3, 0, 1, 15);
+  g.addColorStop(0, "rgba(255,190,90,0.9)");
+  g.addColorStop(0.5, "rgba(255,120,40,0.45)");
+  g.addColorStop(1, "rgba(255,80,20,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(-16, -16, 32, 32);
+  g = ctx.createLinearGradient(-2, -8, 1, 8);
+  g.addColorStop(0, "#3a1610");
+  g.addColorStop(0.4, "#8e2a0c");
+  g.addColorStop(0.7, "#ff8a26");
+  g.addColorStop(1, "#fff4c4");
+  lump(ctx, 7.6, 5);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(50,12,4,0.85)";
+  ctx.stroke();
+  ctx.save();
+  ctx.clip();
+  // Its crust in plates, the glow in the splits between them.
+  for (const [x, y, s, seed] of [
+    [-3.4, -3.8, 3, 2],
+    [2.9, -3.4, 3.1, 8],
+    [-0.3, 0.9, 2.5, 13],
+  ]) {
+    ctx.save();
+    ctx.translate(x, y);
+    lump(ctx, s, seed);
+    ctx.fillStyle = "rgba(58,18,10,0.7)";
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+/** A tail of fire, widest at the coal and torn into tongues at its end. */
+function tail(ctx: Ctx) {
+  const tongue = (x: number, w: number, h: number, bend: number) => {
+    ctx.moveTo(x - w, 0);
+    ctx.bezierCurveTo(
+      x - w,
+      -h * 0.4,
+      x - w * 0.2 + bend,
+      -h * 0.6,
+      x + bend,
+      -h,
+    );
+    ctx.bezierCurveTo(x + w * 0.3 + bend, -h * 0.55, x + w, -h * 0.4, x + w, 0);
+    ctx.bezierCurveTo(x + w, w * 0.9, x - w, w * 0.9, x - w, 0);
+  };
+  for (const [scale, foot, tip] of [
+    [1, "rgba(226,66,18,0.75)", "rgba(200,40,12,0)"],
+    [0.72, "rgba(255,132,36,0.9)", "rgba(255,96,24,0)"],
+    [0.44, "rgba(255,226,140,1)", "rgba(255,190,80,0)"],
+  ] as const) {
+    const g = ctx.createLinearGradient(0, 4, 0, -96 * scale);
+    g.addColorStop(0, foot);
+    g.addColorStop(0.35, foot);
+    g.addColorStop(1, tip);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    tongue(0, 7.4 * scale, 98 * scale, 3 * scale);
+    tongue(-3.6 * scale, 4 * scale, 62 * scale, -4 * scale);
+    tongue(3.8 * scale, 3.8 * scale, 48 * scale, 5 * scale);
+    ctx.fill();
+  }
+}
+/** The seed the burn's cracks grow from, in its soot and in its heat alike. */
+const CRACKS = 61;
+/** The cracks out of the hit's heart. */
+function cracks(ctx: Ctx, width: number, color: string) {
+  const r = rng(CRACKS);
+  for (let i = 0; i < 6; i++)
+    crackLine(ctx, r, 0, 0, (i / 6) * TAU + r() * 0.5, 4, 6, width, color);
+}
+/** Soot thrown out from the hit: a dark heart, smudges to its edge, crumbs of coal. */
+function soot(ctx: Ctx) {
+  const r = rng(47);
+  ctx.scale(1, 0.8);
+  const smudge = (x: number, y: number, size: number, alpha: number) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, size);
+    g.addColorStop(0, `rgba(12,7,6,${alpha})`);
+    g.addColorStop(0.55, `rgba(12,7,6,${alpha * 0.7})`);
+    g.addColorStop(1, "rgba(12,7,6,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - size, y - size, size * 2, size * 2);
+  };
+  smudge(0, 0, MARK_R * 0.8, 0.85);
+  // Thrown further one way than another, thinning as it goes.
+  const THROWN = 9;
+  for (let i = 0; i < THROWN; i++) {
+    const a = ((i + r() * 0.7) / THROWN) * TAU,
+      reach = MARK_R * (0.5 + r() * 0.24);
+    smudge(
+      Math.cos(a) * reach,
+      Math.sin(a) * reach,
+      MARK_R * (0.17 + r() * 0.08),
+      0.5,
+    );
+    smudge(
+      Math.cos(a) * reach * 0.66,
+      Math.sin(a) * reach * 0.66,
+      MARK_R * 0.27,
+      0.45,
+    );
+  }
+  cracks(ctx, 1.4, "rgba(5,3,3,0.75)");
+  for (let i = 0; i < 11; i++) {
+    const a = r() * TAU,
+      d = MARK_R * (0.25 + r() * 0.5),
+      s = 1.4 + r() * 1.6;
+    ctx.save();
+    ctx.translate(Math.cos(a) * d, Math.sin(a) * d);
+    ctx.fillStyle = "rgba(4,2,2,0.7)";
+    ctx.fillRect(-s + 0.6, -s * 0.6 + 0.8, s * 2, s * 1.4);
+    lump(ctx, s, i + 1);
+    ctx.fillStyle = "#3b302c";
+    ctx.fill();
+    ctx.restore();
+  }
+}
+/** The same burn's heat: its heart and the cracks out of it. */
+function heat(ctx: Ctx) {
+  ctx.scale(1, 0.8);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, MARK_R * 0.7);
+  g.addColorStop(0, "rgba(255,196,96,0.85)");
+  g.addColorStop(0.3, "rgba(255,112,34,0.5)");
+  g.addColorStop(1, "rgba(220,50,10,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(-MARK_R, -MARK_R, MARK_R * 2, MARK_R * 2);
+  cracks(ctx, 1.2, "rgba(255,170,70,0.95)");
+}
+
+/** The Ember Rain's pieces. */
+export function emberPieces(piece: AddPiece) {
+  const centred = (
+    name: string,
+    w: number,
+    h: number,
+    foot: number,
+    draw: (ctx: Ctx) => void,
+  ) =>
+    piece(name, w, h, 0.5, foot, (ctx, k) => {
+      ctx.scale(k, k);
+      ctx.translate(w / 2, h * foot);
+      draw(ctx);
+    });
+  centred("ember", 32, 32, 0.5, coal);
+  centred("ember-tail", 32, 112, 0.9, tail);
+  centred("ember-mark", 84, 68, 0.5, soot);
+  centred("ember-mark-hot", 84, 68, 0.5, heat);
+}

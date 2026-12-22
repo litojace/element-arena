@@ -31,6 +31,13 @@ import {
   trailPlacement,
 } from "./raid-emberwing-terrace";
 import { RIM } from "./sky-terrace/brazier";
+import { MARK_R } from "./sky-terrace/ember-art";
+import {
+  emberMark,
+  fallingEmber,
+  keepLandings,
+  type Landing,
+} from "./sky-terrace/ember-rain";
 
 type G = Phaser.GameObjects.Graphics;
 type Img = Phaser.GameObjects.Image;
@@ -80,6 +87,8 @@ interface Rig {
   exposed: boolean;
   /** When the braziers last brought Emberwing down (scene seconds), for the flash. */
   groundedAt: number;
+  /** Where the Ember Rain's coals fell, and will. */
+  landings: Map<number, Landing>;
   drawn: number;
 }
 const rigs = new WeakMap<G, Rig>();
@@ -93,6 +102,7 @@ function createRig(g: G): Rig {
     frame: -1,
     exposed: false,
     groundedAt: -99,
+    landings: new Map(),
     drawn: 0,
   };
   rigs.set(g, rig);
@@ -229,6 +239,57 @@ export function paintSkyTerrace(
       });
     }
   }
+  // ── ember rain: a coal falling on each circle, then the burn it leaves
+  keepLandings(rig.landings, r.warnings, state.time);
+  for (const w of r.warnings) {
+    if (w.kind !== "ember-rain") continue;
+    // Its shadow gathers under it as it comes down.
+    const near = clamp(
+      1 - (w.at - state.time) / (w.at - (w.startedAt ?? w.at - 1.5)),
+    );
+    g.fillStyle(0x0b0504, 0.12 + 0.3 * near).fillEllipse(
+      w.x,
+      w.y,
+      14 + 22 * near,
+      9 + 15 * near,
+    );
+    const e = fallingEmber(w, state.time);
+    if (!e) continue;
+    const d = sortAt(w.y + 2);
+    put("ember-tail", e.x, e.y, {
+      rot: e.turn,
+      sx: 1 + 0.08 * nz(t, w.id),
+      alpha: e.alpha,
+      add: true,
+      depth: d,
+    });
+    put("ember", e.x, e.y, { rot: e.turn, alpha: e.alpha, depth: d + 1e-6 });
+  }
+  for (const l of rig.landings.values()) {
+    const m = emberMark(l, state.time);
+    if (!m) continue;
+    const s = (l.radius * 0.95) / MARK_R,
+      rot = (l.seed * 1.9) % 0.6;
+    put("ember-mark", l.x, l.y, { s, rot, alpha: m.alpha });
+    put("ember-mark-hot", l.x, l.y, {
+      s,
+      rot,
+      alpha: m.heat,
+      add: true,
+      depth: FLOOR + 0.01,
+    });
+    for (const f of m.flames) {
+      if (f.s <= 0.05) continue;
+      const fw = nz(t, f.seed);
+      put("flame-s", f.x, f.y, {
+        sx: f.s * (1 + fw * 0.08),
+        sy: f.s * (1 + fw * 0.2),
+        rot: fw * 0.08,
+        depth: sortAt(f.y),
+        tag: "ember-flame",
+      });
+    }
+  }
   // ── braziers
   const exposed = !!r.permanentGround || (r.exposedUntil ?? 0) > state.time;
   if (exposed && !rig.exposed) rig.groundedAt = state.time;
@@ -323,7 +384,7 @@ export function paintSkyTerrace(
         f2 = nz(t * 1.3, bi * 5 + 2);
       const sput =
         L.dying && !reduced ? 0.86 + 0.14 * Math.sin(t * 19 + bi) : 1;
-      const fy = b.y + RIM.iy + 1;
+      const fy = b.y + RIM.y + 2;
       put("flame-o", b.x - 4 + f2 * 2, fy, {
         sx: fs * 0.7,
         sy: fs * (0.62 + f2 * 0.1) * sput,
@@ -337,6 +398,19 @@ export function paintSkyTerrace(
         rot: f1 * 0.05,
         depth: d + 3e-6,
       });
+      // Low flames either side, so the fire fills the bowl's mouth.
+      for (const [side, f] of [
+        [-1, f2],
+        [1, f1],
+      ])
+        put("flame-s", b.x + side * 13, fy - 1, {
+          sx: fs * (0.72 + f * 0.08),
+          sy: fs * (0.62 + f * 0.16) * sput,
+          rot: side * 0.1 + f * 0.08,
+          alpha: L.lit ? 0.95 : 0.8,
+          depth: d + 3.5e-6,
+          tag: "brazier-lick",
+        });
       put("flame-c", b.x + f1, fy + 1, {
         sx: fs * 1.05,
         sy: fs * (1 + f2 * 0.12) * sput,

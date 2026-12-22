@@ -22,6 +22,8 @@ import {
   brazierLifetime,
 } from "../../../packages/shared/src/raid";
 import { brazierPieces } from "./sky-terrace/brazier";
+import { emberPieces } from "./sky-terrace/ember-art";
+import { plinthShadow } from "./sky-terrace/plinth";
 import {
   TAU,
   crackLine,
@@ -313,18 +315,7 @@ export function terracePieces(): TerracePiece[] {
     ctx.beginPath();
     ctx.arc(0, 0, R - 0.8, 0, TAU);
     ctx.stroke();
-    ctx.save();
-    ctx.translate(0, 27);
-    ctx.scale(1, 0.36);
-    g = ctx.createRadialGradient(0, 0, 0, 0, 0, 52);
-    g.addColorStop(0, "rgba(6,3,2,0.75)");
-    g.addColorStop(0.45, "rgba(6,3,2,0.45)");
-    g.addColorStop(1, "rgba(6,3,2,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, 52, 0, TAU);
-    ctx.fill();
-    ctx.restore();
+    plinthShadow(ctx);
   });
 
   // ── Brazier state rings: a crisp line at exactly the standing radius and an inner wash
@@ -407,6 +398,7 @@ export function terracePieces(): TerracePiece[] {
   glyphGlow("glyph-gold", "rgba(255,240,190,0.95)", "rgba(255,180,80,0.6)");
 
   brazierPieces(piece);
+  emberPieces(piece);
 
   // ── Fire
   piece("flame-o", 40, 76, 0.5, 0.86, (ctx, k) => {
