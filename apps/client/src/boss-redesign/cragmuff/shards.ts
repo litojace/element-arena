@@ -156,8 +156,8 @@ export function paintBursts(
     const p = view.at(at);
     paintSeam(ctx, p.x, p.y, 0.55 + 0.45 * facing, m, seam);
   }
-  paintShards(ctx, view, shards(false), m, ({ root, grows }) => ({
-    wool: coat.wool?.(root) ?? m.fleece,
+  paintShards(ctx, view, shards(false), m, ({ grows }) => ({
+    wool: m.fleece,
     light: lightOf(view, unit(grows)),
   }));
 }

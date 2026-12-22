@@ -1,7 +1,7 @@
 // The fleece: rows of curled locks laid over the body from the belly up, so
 // each row covers the roots of the one under it. The same locks are seen
 // from every side.
-import { clamp, lerp, seeded, tone, type Ramp } from "../kit/color";
+import { clamp, lerp, seeded, tone } from "../kit/color";
 import { blob, type Ctx } from "../kit/brush";
 import { paintLock, type Lock } from "../kit/lock";
 import { add, unit, vec, type Pt, type Vec, type View } from "../kit/view";
@@ -17,12 +17,6 @@ export interface Coat {
   rows: number;
   /** Locks swept towards the tail (0 hang straight down). */
   sweep: number;
-  /** Bends the plain ellipsoid into the boss's own form. */
-  form?(p: Vec, n: Vec): Vec;
-  /** How long a lock is for its width (1: as wide as a curl). */
-  long?: number;
-  /** Its wool at a height, if not the same all over. */
-  wool?(p: Vec): Ramp;
   seed: number;
 }
 interface Placed {
@@ -54,13 +48,12 @@ export function layCoat(coat: Coat): Placed[] {
       const a =
         ((i + (row % 2) * 0.5 + (random() - 0.5) * 0.3) / around) * 2 * Math.PI;
       const d = vec(Math.sin(a) * ring, Math.sin(up), Math.cos(a) * ring);
-      let p = vec(
+      const p = vec(
         center.x + d.x * size.x,
         center.y + d.y * size.y,
         center.z + d.z * size.z,
       );
       const n = unit(vec(d.x / size.x, d.y / size.y, d.z / size.z));
-      if (coat.form) p = coat.form(p, n);
       const stray = (random() - 0.5) * 1.1;
       const hang = unit(
         tangent(
@@ -92,13 +85,12 @@ export function layCoat(coat: Coat): Placed[] {
 export const lightOf = (view: View, n: Vec) =>
   clamp(0.16 + 0.68 * view.light(n) + 0.08 * Math.min(0, n.y));
 
-function screenLock(view: View, l: Placed, long = 1): Lock {
+function screenLock(view: View, l: Placed): Lock {
   const root = view.at(l.p),
     h = view.turn(l.hang),
     seen = Math.hypot(h.x, h.y) || 1;
   // The lowest row is short: it ends at the belly, not over the legs.
-  const length =
-    l.size * (l.row ? 1.32 : 0.9) * long * lerp(0.72, 1, clamp(seen));
+  const length = l.size * (l.row ? 1.32 : 0.9) * lerp(0.72, 1, clamp(seen));
   const angle = Math.atan2(-h.y, h.x);
   // Its root sits up the coat, so the lock's middle is on its own spot.
   return {
@@ -135,18 +127,13 @@ export function paintCoat(
     depth: view.at(l.p).z,
   }));
   const paint = ({ l }: (typeof seen)[number]) =>
-    paintLock(
-      ctx,
-      screenLock(view, l, coat.long),
-      coat.wool?.(l.p) ?? m.fleece,
-      m.shade,
-    );
+    paintLock(ctx, screenLock(view, l), m.fleece, m.shade);
   // The far rim first: only its tips show past the body.
   seen
     .filter((s) => s.facing < 0.04 && s.facing > -0.35)
     .sort((a, b) => a.depth - b.depth)
     .forEach(paint);
-  ctx.fillStyle = tone(coat.wool?.(coat.center) ?? m.fleece, 0.22);
+  ctx.fillStyle = tone(m.fleece, 0.22);
   ctx.fill(
     hull(seen.filter((s) => s.facing > -0.35).map((s) => view.at(s.l.p))),
   );

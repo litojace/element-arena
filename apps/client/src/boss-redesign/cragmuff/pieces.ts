@@ -15,13 +15,7 @@ import { paintHorn, type Coil, type HornShape } from "./horns";
 import { paintLeg, type LegShape } from "./legs";
 import { rearing } from "./rear";
 import { paintRock } from "./rock";
-import {
-  paintBursts,
-  paintSeam,
-  paintShards,
-  type Burst,
-  type Shard,
-} from "./shards";
+import { paintBursts, paintSeam, type Burst } from "./shards";
 import { paintTuft } from "./tuft";
 import type { Materials } from "./palette";
 
@@ -43,8 +37,6 @@ export interface Measures {
   tuft: number;
   /** Locks round the tail's root. */
   tail: number;
-  /** Crystals along the back, growing out through the wool. */
-  ridge?: Shard[];
   /** What breaks out of the coat in the later chapters. */
   bursts?: Burst[];
 }
@@ -114,26 +106,10 @@ function paintCore(ctx: Ctx, m: Materials) {
   );
 }
 
-function paintRidge(ctx: Ctx, view: number, d: Measures) {
-  const m = d.materials;
-  paintShards(
-    ctx,
-    VIEWS[view],
-    d.ridge ?? [],
-    m,
-    view >= 2
-      ? ({ root }) => ({ wool: d.coat.wool?.(root) ?? m.fleece, light: 0.62 })
-      : undefined,
-  );
-}
-
 function paintBody(ctx: Ctx, view: number, d: Measures) {
   const V = VIEWS[view],
     m = d.materials;
-  // The wool closes over the crystals' roots: from behind, a collar of it.
-  if (view < 2) paintRidge(ctx, view, d);
   paintCoat(ctx, V, d.coat, m);
-  if (view >= 2) paintRidge(ctx, view, d);
   if (view > 2) return;
   const at = V.at(d.core);
   paintSeam(ctx, at.x, at.y, view === 2 ? 0.6 : 1, m, 1, true);

@@ -64,8 +64,6 @@ export interface Measures {
   drips: [phase: number, over: Vec, length: number][];
   /** Loose ink rising off its back: each a curve from a spot on the body. */
   wisps?: { root: Vec; curve: Curve; width: number }[];
-  /** Painted over the plain ink of the body. */
-  depths?(ctx: Ctx, view: number, b: Bounds, m: Materials): void;
 }
 
 const LINE = 2.2;
@@ -144,9 +142,8 @@ function paintBody(ctx: Ctx, view: number, d: Measures) {
       tone(m.ink, 0.8, 0.75),
       tone(m.ink, 0.8, 0),
     );
-    d.depths?.(ctx, view, b, m);
     paintCurrents(ctx, view, b, m);
-    if (view > 2 && !d.depths) paintBackCurrents(ctx, b, m);
+    if (view > 2) paintBackCurrents(ctx, b, m);
   });
   lightEdges(ctx, shape, b, m, 2.7);
   // Inside the body: a light past its edge would be outlined with it.

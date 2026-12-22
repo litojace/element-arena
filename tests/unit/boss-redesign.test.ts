@@ -5,9 +5,7 @@ import {
 } from "../../apps/client/src/boss-cragmuff";
 import { inkPlacements, inkPose } from "../../apps/client/src/boss-inkpurr";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
-import { CRAGMUFF_B } from "../../apps/client/src/boss-redesign/cragmuff/design-b";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
-import { INKPURR_B } from "../../apps/client/src/boss-redesign/inkpurr/design-b";
 import {
   bossRedesignOf,
   useBossRedesign,
@@ -49,61 +47,30 @@ describe("the bosses' redesign", () => {
     expect(bossRedesignOf("gloomshade")).toBeUndefined();
   });
 
-  it.each([INKPURR_A, INKPURR_B])(
-    "paints every piece Inkpurr $name is placed with, calm, casting or hurt",
-    (design) => {
-      const painted = new Set(design.pieces().map((p) => p.name));
-      const cues = [
-        inkCue,
-        { ...inkCue, stagger: true },
-        { ...inkCue, exposed: true, phase: 2 },
-        { ...inkCue, hurt: 1, phase: 3 },
-        ...["lunge", "hands", "snuff", "curse", "split", "pulse"].map(
-          (windKind) => ({ ...inkCue, windKind, windup: 0.8 }),
-        ),
-      ];
-      const missing = new Set<string>();
-      for (const cue of cues)
-        for (const facing of FACINGS)
-          for (const p of inkPlacements(
-            inkPose(cue),
-            { facing, phase: cue.phase, clock: cue.clock },
-            design.build,
-          ).placements)
-            // Staggered stars come with its motion (step 3).
-            if (!painted.has(p.piece) && p.piece !== "star")
-              missing.add(p.piece);
-      expect([...missing]).toEqual([]);
-    },
-  );
-
-  it.each([CRAGMUFF_A, CRAGMUFF_B])(
-    "paints every piece Cragmuff $name stands with, from every side",
-    (design) => {
-      const painted = new Set(design.pieces("raid").map((p) => p.name));
-      const pose = cragmuffPose({
-        time: 0.6,
-        breath: 0,
-        phase: 1,
-        reduced: false,
-      } as Parameters<typeof cragmuffPose>[0]);
-      const missing = FACINGS.flatMap(
-        (facing) =>
-          cragmuffPlacements(
-            pose,
-            facing,
-            1,
-            0.6,
-            false,
-            "raid" as Parameters<typeof cragmuffPlacements>[5],
-            design.build,
-          ).images,
-      )
-        .map((p) => p.piece)
-        .filter((piece) => !painted.has(piece) && !EMPTY.test(piece));
-      expect([...new Set(missing)]).toEqual([]);
-    },
-  );
+  it("paints every piece Inkpurr is placed with, calm, casting or hurt", () => {
+    const design = INKPURR_A;
+    const painted = new Set(design.pieces().map((p) => p.name));
+    const cues = [
+      inkCue,
+      { ...inkCue, stagger: true },
+      { ...inkCue, exposed: true, phase: 2 },
+      { ...inkCue, hurt: 1, phase: 3 },
+      ...["lunge", "hands", "snuff", "curse", "split", "pulse"].map(
+        (windKind) => ({ ...inkCue, windKind, windup: 0.8 }),
+      ),
+    ];
+    const missing = new Set<string>();
+    for (const cue of cues)
+      for (const facing of FACINGS)
+        for (const p of inkPlacements(
+          inkPose(cue),
+          { facing, phase: cue.phase, clock: cue.clock },
+          design.build,
+        ).placements)
+          // Staggered stars come with its motion (step 3).
+          if (!painted.has(p.piece) && p.piece !== "star") missing.add(p.piece);
+    expect([...missing]).toEqual([]);
+  });
 
   it.each(["raid", "ascendant"] as const)(
     "paints every piece Cragmuff A moves with, in every chapter (%s)",
