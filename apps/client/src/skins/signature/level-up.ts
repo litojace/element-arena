@@ -87,6 +87,7 @@ class Pixels {
     up: number,
     tone: (ch: string, row: number) => number,
     grow = 0,
+    alpha = 1,
   ) {
     rows.forEach((row, r) => {
       for (let c = 0; c < row.length;) {
@@ -99,6 +100,7 @@ class Pixels {
             n + grow * 2,
             1 + grow * 2,
             tone(row[c], r),
+            alpha,
           );
         c += n;
       }
@@ -116,10 +118,13 @@ function word(
   x: number,
   up: number,
   tones: [number, number, number],
+  alpha = 1,
 ) {
-  p.rows(rows, x, up - 1, () => INK, 1);
-  p.rows(rows, x, up, () => INK, 1);
-  p.rows(rows, x, up, (_, r) => tones[r === 0 ? 0 : r < 4 ? 1 : 2]);
+  // The ink's blocks lie about four deep: each takes its share of the fade.
+  const ink = 1 - (1 - alpha) ** 0.25;
+  p.rows(rows, x, up - 1, () => INK, 1, ink);
+  p.rows(rows, x, up, () => INK, 1, ink);
+  p.rows(rows, x, up, (_, r) => tones[r === 0 ? 0 : r < 4 ? 1 : 2], 0, alpha);
 }
 
 /** LEVEL over its bar, on two posts. */
@@ -167,15 +172,18 @@ function lift(p: Pixels, t: number, plain: boolean) {
   p.rows(ARROW, x, up, () => INK, 1);
   p.rows(ARROW, x, up, (ch) => ARROW_TONES[ch]);
   if (!plain) p.block(x + 6, up + 3, 1, 6, 0xeaffdf, 0.8);
-  if (t < FULL + 0.14) return;
+  // The word comes in as the arrow slows, never all at once.
+  const seen = smoothstep(FULL + 0.06, FULL + 0.2, t);
+  if (seen <= 0) return;
   const over = up + tall + 2 + hop(t, FULL + 0.14, FULL + 0.4, 4);
-  word(p, UP, x + 1.5, over, [0xffffff, 0xffe04a, 0xff9d2e]);
+  word(p, UP, x + 1.5, over, [0xffffff, 0xffe04a, 0xff9d2e], seen);
 }
 
 /** Square sparks thrown up behind the words as the bar fills. */
 function sparks(p: Pixels, t: number, plain: boolean) {
   const k = span(t, FULL, FULL + 0.62);
   if (k <= 0 || k >= 1) return;
+  const seen = smoothstep(0, 0.14, k);
   for (let i = 0; i < (plain ? 8 : 18); i++) {
     const left = i % 2 === 0,
       a = Math.PI * (0.08 + 0.84 * hash(i)),
@@ -184,14 +192,14 @@ function sparks(p: Pixels, t: number, plain: boolean) {
       up = Math.round((left ? 24 : 22) + Math.sin(a) * far - 10 * k * k),
       size = k < 0.55 ? 2 : 1;
     if (Math.abs(x) > 54 || (Math.abs(x) < 31 && up > 38)) continue;
-    p.block(x - 0.5, up - 0.5, size + 1, size + 1, INK, 0.9 * (1 - k));
+    p.block(x - 0.5, up - 0.5, size + 1, size + 1, INK, 0.9 * seen * (1 - k));
     p.block(
       x,
       up,
       size,
       size,
       [0xff4fd8, 0x7df5ff, 0xffe04a][i % 3],
-      1 - k ** 3,
+      seen * (1 - k ** 3),
     );
   }
 }
