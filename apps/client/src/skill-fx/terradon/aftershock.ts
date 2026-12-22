@@ -44,20 +44,36 @@ const SETTLES = 420;
 /** The edge cuts a gap down to a stub: shorter than this it is a speck. */
 const STUB = 14;
 
-/** The gaps round a plate: three of its sides, the others are neighbours'. */
-function gaps(g: G, p: Plate, c: Corner[], tones: StoneTones, alpha: number) {
+/**
+ * The gaps round a plate: three of its sides, the others are neighbours'.
+ * `jolted`, 0 to 1: thin and faint between beats, open as the jolt goes by.
+ */
+function gaps(
+  g: G,
+  p: Plate,
+  c: Corner[],
+  tones: StoneTones,
+  alpha: number,
+  jolted: number,
+) {
+  const strong = (0.27 + 0.33 * jolted) * alpha;
   for (let i = 0; i < 3; i++) {
     const q = c[i],
       s = c[i + 1];
     // Some stay shut, so it is a broken floor and not a honeycomb.
     if ((q.cut && s.cut) || hash(p.seed * 5 + i) < 0.16) continue;
     if (Math.hypot(s.x - q.x, s.y - q.y) < STUB) continue;
-    g.lineStyle(4, tones.ink, 0.55 * alpha).lineBetween(q.x, q.y, s.x, s.y);
-    g.lineStyle(1.3, tones.pale, 0.55 * alpha).lineBetween(
+    g.lineStyle(2.2 + 2 * jolted, tones.ink, strong).lineBetween(
       q.x,
-      q.y + 2.6,
+      q.y,
       s.x,
-      s.y + 2.6,
+      s.y,
+    );
+    g.lineStyle(1.1, tones.pale, strong).lineBetween(
+      q.x,
+      q.y + 1.8 + jolted,
+      s.x,
+      s.y + 1.8 + jolted,
     );
   }
 }
@@ -135,8 +151,15 @@ function brokenFloor(
     if (broken <= 0.01) continue;
     const c = cutAtEdge(p.corners, z, r - 3);
     if (c.every((q) => q.cut)) continue;
-    gaps(g, p, c, tones, broken);
     const t = (beat - d * RUN) / UP;
+    gaps(
+      g,
+      p,
+      c,
+      tones,
+      broken,
+      fx.reduced || t <= 0 ? 0 : smoothstep(0, 0.4, t) - smoothstep(0.9, 2, t),
+    );
     // A plate cut off by the edge only trembles.
     if (fx.reduced || t <= 0 || t >= 1 || d > 0.95) continue;
     thrown(
@@ -158,8 +181,9 @@ const edge = (fx: Fx, z: Zone, tones: StoneTones, alpha: number) =>
     z.x,
     z.y,
     z.radius,
-    { width: 3, color: tones.pale, ink: tones.ink },
-    0.85 * alpha,
+    // The strongest line of the move, on a pale court too.
+    { width: 4.4, color: tones.pale, ink: tones.ink },
+    alpha,
   );
 
 /**

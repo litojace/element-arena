@@ -9,64 +9,105 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { MoveFx } from "../move";
 import { stoneHit } from "../stone-hit";
 import { clamp01 } from "../../skins/fx-timing";
-import { SQ, type Pt } from "../../ultimate-fx/solids";
+import { SQ, leaf, type Pt } from "../../ultimate-fx/solids";
 
 /**
  * Shell Ricochet: "Shoot along your aim in your shell, bouncing off up to 2
- * walls." The spinning shell's rim scores crescents in the floor and throws up grit;
- * where it comes off a wall it leaves a star of chipped stone. The rig draws
- * the shell itself.
+ * walls." The shell scrapes one rough groove in the floor, now wide, now
+ * narrow, with a few deep scores and chips along it. Where it comes off a wall
+ * it leaves a star of chipped stone and digs in harder. The rig draws the
+ * shell itself.
  */
 const FEET = WORLD_ART.fighterFeet;
-/** A score shows whole this long, then is gone by LASTS (ms). */
+/** The groove lies open this long, then closes up until LASTS (ms). */
 const FRESH = 260;
 const LASTS = 760;
-/** A new score each so many px. */
+/** Its bends are noted each so many px. */
 const STRIDE = 17;
 /** Turned this far at once: it came off a wall, not round a bend. */
 const TURN = 0.5;
-/** From the shell's middle to its rim. */
-const RIM = 19;
+/** Half the groove's width, and how far off a wall it stays deeper. */
+const HALF = 7.5;
+const DIGS = 130;
 
-interface Scored extends Pt {
+interface Scraped extends Pt {
   ms: number;
+  /** One more after each wall: a groove doesn't bend round a corner. */
+  leg: number;
+  /** How hard it digs in here, 0 to 1. */
+  deep: number;
 }
 
-/**
- * A spinning rim cuts crescents, not rails: one across the path at each
- * point, bulging the way the shell went.
- */
-function scores(fx: Fx, path: Scored[], now: number, tones: StoneTones) {
-  for (let i = 1; i < path.length; i++) {
-    const p = path[i - 1],
-      q = path[i],
-      k = 1 - smoothstep(FRESH, LASTS, now - q.ms);
-    if (k <= 0) continue;
-    const d = Math.hypot(q.x - p.x, q.y - p.y) || 1,
-      ux = (q.x - p.x) / d,
-      uy = (q.y - p.y) / d,
-      wide = RIM * (0.85 + 0.35 * hash(i)),
-      lean = (hash(i * 3) - 0.5) * 0.5,
-      /** A bow from rim to rim, `deep` px ahead in its middle. */
-      bow = (deep: number, drop: number) =>
-        Array.from({ length: 7 }, (_, n) => {
-          const side = Math.sin(((n - 3) / 3) * (Math.PI / 2)) * wide,
-            ahead =
-              Math.cos(((n - 3) / 3) * (Math.PI / 2)) * deep + side * lean;
-          return {
-            x: q.x + ux * ahead - uy * side,
-            y: q.y + (uy * ahead + ux * side) * SQ + drop,
-          };
-        }),
-      moon = (from: number, to: number, drop = 0) => [
-        ...bow(from, drop),
-        ...bow(to, drop).reverse(),
-      ];
-    fx.floorSolid
-      .fillStyle(tones.pale, 0.75 * k)
-      .fillPoints(moon(10, 19, 2.6), true)
-      .fillStyle(tones.ink, 0.62 * k)
-      .fillPoints(moon(9, 18), true);
+/** One stretch between walls: its groove, its scores and its chips. */
+function groove(fx: Fx, leg: Scraped[], now: number, tones: StoneTones) {
+  const n = leg.length;
+  if (n < 2) return;
+  const g = fx.floorSolid,
+    ribs = leg.map((p, i) => {
+      const a = leg[Math.max(0, i - 1)],
+        b = leg[Math.min(n - 1, i + 1)],
+        d = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+        // Every 3 or 4 points another width, and drawn out at both ends.
+        rough = 0.62 + 0.38 * Math.sin(i * 1.9 + p.leg) + 0.3 * hash(i * 3),
+        end = Math.min(1, (i + 0.2) / 2, (n - 0.4 - i) / 1.5);
+      return {
+        p,
+        i,
+        ux: (b.x - a.x) / d,
+        uy: (b.y - a.y) / d,
+        open: 1 - smoothstep(FRESH, LASTS, now - p.ms),
+        half: HALF * rough * (1 + 0.9 * p.deep) * end,
+      };
+    }),
+    side = (s: number, grow: number, drop: number) =>
+      ribs.map(({ p, ux, uy, open, half }) => {
+        const w = s * (half + grow) * open;
+        return { x: p.x - uy * w, y: p.y + ux * w * SQ + drop };
+      }),
+    ribbon = (grow: number, drop: number) => [
+      ...side(1, grow, drop),
+      ...side(-1, grow, drop).reverse(),
+    ],
+    left = Math.max(...ribs.map((r) => r.open));
+  if (left <= 0) return;
+  g.fillStyle(tones.pale, 0.7).fillPoints(ribbon(1.2, 2.2), true);
+  g.fillStyle(tones.shade, 0.75).fillPoints(ribbon(0.6, 0), true);
+  g.fillStyle(tones.ink, 0.6).fillPoints(ribbon(-2.6, 0.4), true);
+  for (const { p, i, ux, uy, open, half } of ribs) {
+    if (open <= 0.02) continue;
+    // A few deep scores beside it, all but level with it: a scrape, no barbs.
+    if (hash(i * 7 + p.leg) < 0.22 + 0.5 * p.deep) {
+      const s = hash(i * 11) < 0.5 ? 1 : -1,
+        long = 13 + 9 * hash(i * 5) + 5 * p.deep,
+        off = s * (half + 3.5 + 3 * hash(i * 13)),
+        end = (along: number): Pt => ({
+          x: p.x + ux * along - uy * off,
+          y: p.y + (uy * along + ux * off) * SQ,
+        });
+      leaf(
+        g,
+        end(-long),
+        end(long),
+        1.5 + 0.7 * p.deep,
+        tones.ink,
+        0.6 * open,
+        0,
+      );
+    }
+    // Chips it broke out, lying to one side.
+    if (hash(i * 17 + p.leg) < (fx.lavish ? 0.42 : 0.2)) {
+      const s = hash(i * 19) < 0.5 ? 1 : -1,
+        off = s * (half + 9 + 8 * hash(i * 23));
+      roughStone(
+        g,
+        p.x - uy * off,
+        p.y + ux * off * SQ,
+        2 + 2.4 * hash(i * 29),
+        i,
+        tones,
+        { sides: 5, seed: i, alpha: open },
+      );
+    }
   }
 }
 
@@ -130,10 +171,13 @@ function roll(
     rolls = (a.range / Math.max(1, a.speed)) * 1000,
     total = rolls + LASTS,
     foot = (p: Pt): Pt => ({ x: p.x, y: p.y + FEET - 5 }),
-    path: Scored[] = [{ ...foot(first), ms: 0 }];
+    path: Scraped[] = [{ ...foot(first), ms: 0, leg: 0, deep: 0.3 }];
   let last = first,
     heading = angle,
-    wall = -1000;
+    wall = -1000,
+    leg = 0,
+    // How far it has gone since it last dug in.
+    sinceWall = DIGS * 0.7;
   // The kick off: the floor gives behind it.
   dust(fx, first.x, first.y + FEET, 7, [80, 200], {
     angle: angle + Math.PI,
@@ -157,6 +201,9 @@ function roll(
           turned = Math.atan2(Math.sin(dir - heading), Math.cos(dir - heading));
         if (Math.abs(turned) > TURN && ms - wall > 120) {
           wall = ms;
+          leg++;
+          sinceWall = 0;
+          path.push({ ...foot(last), ms, leg, deep: 1 });
           // Its rim met the wall, half a shell ahead of where it turned.
           chipped(
             fx,
@@ -178,7 +225,13 @@ function roll(
             x: was.x + Math.cos(dir) * STRIDE * i,
             y: was.y + Math.sin(dir) * STRIDE * i,
           };
-          path.push({ ...foot(last), ms });
+          sinceWall += STRIDE;
+          path.push({
+            ...foot(last),
+            ms,
+            leg,
+            deep: 1 - smoothstep(0, DIGS, sinceWall),
+          });
         }
       }
       fx.trail(`shell-grit${Math.round(first.x)}`, 0.045, () =>
@@ -196,7 +249,13 @@ function roll(
         }),
       );
     }
-    scores(fx, path, ms, tones);
+    for (let i = 0; i <= leg; i++)
+      groove(
+        fx,
+        path.filter((p) => p.leg === i),
+        ms,
+        tones,
+      );
   });
 }
 

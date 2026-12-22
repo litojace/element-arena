@@ -34,8 +34,10 @@ const BURST = 620;
 /** The scutes by angle, the ones behind first. */
 const SCUTES = Array.from({ length: 7 }, (_, i) => {
   const a = -Math.PI / 2 + ((i + 0.5) * TAU) / 7,
-    front = Math.sin(a) > 0;
-  return { a, front, w: 31, h: front ? 25 : 43 };
+    front = Math.sin(a) > 0,
+    // The ones right before it stand low: the shell and its light show.
+    low = Math.sin(a) > 0.7;
+  return { a, front, w: 31, h: low ? 17 : front ? 25 : 43 };
 }).sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
 type Scute = (typeof SCUTES)[number];
 /** How far out they stand, shut: across, and toward the camera. */
@@ -253,18 +255,30 @@ function burstOpen(
         at = { x: x + Math.cos(s.a) * d, y: y + 6 + Math.sin(s.a) * d * SQ },
         ux = Math.cos(s.a),
         uy = Math.sin(s.a) * SQ;
-      // It lands and scrapes on: a mark that widens to where it stops.
-      const from = 0.45 + hash(s.a) * 0.2;
+      // It lands and slides on: pale dust combed out behind it.
+      const from = 0.5 + 0.16 * hash(s.a);
       if (d > r * from)
-        fx.floorSolid
-          .fillStyle(tones.ink, 0.42 * fade)
-          .fillTriangle(
-            x + ux * r * from,
-            y + 10 + uy * r * from,
-            at.x - Math.sin(s.a) * 8,
-            at.y + 4 + Math.cos(s.a) * 8 * SQ,
-            at.x + Math.sin(s.a) * 8,
-            at.y + 4 - Math.cos(s.a) * 8 * SQ,
+        for (const side of [-6, 0, 6])
+          leaf(
+            fx.floorSolid,
+            {
+              x: at.x - Math.sin(s.a) * side,
+              y: at.y + 4 + Math.cos(s.a) * side * SQ,
+            },
+            {
+              x:
+                x +
+                ux * r * (from + 0.012 * Math.abs(side)) -
+                Math.sin(s.a) * side,
+              y:
+                y +
+                10 +
+                uy * r * (from + 0.012 * Math.abs(side)) +
+                Math.cos(s.a) * side * SQ,
+            },
+            2.4,
+            tones.pale,
+            0.55 * (1 - smoothstep(0.2, 0.62, k)),
           );
       footShade(fx, at.x, at.y + 5, 28, fade);
       flat(
