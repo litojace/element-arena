@@ -26,7 +26,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
   previously(
     CHAPTER_1_ONE_NIGHT,
     "royal-order",
-    { caption: "story.ch2.before.followed", cue: "water", written: true },
+    { caption: "story.ch2.before.follow", cue: "water", written: true },
     "previously-order",
   ),
   {
@@ -125,7 +125,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         bubbles: [
           {
             who: "barnacleAdrift",
-            line: "story.ch2.opening.teaBell",
+            line: "story.ch2.opening.teaTime",
             left: 4,
             right: 22,
             top: 4,
@@ -255,7 +255,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "idle",
             facing: "left",
             mood: "happy",
-            moods: [{ at: 4400, mood: "focus" }],
+            moods: [{ at: 4400, mood: "normal" }],
             begins: { x: 13, up: -14 },
             legs: [
               { at: 120, ms: 500, to: { x: 0, up: 0 }, leap: 22 },
@@ -293,7 +293,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           },
           {
             who: "tidefin",
-            line: "story.ch2.opening.nobodyVoted",
+            line: "story.ch2.opening.keeper",
             left: 5,
             right: 14,
             top: 20,
@@ -304,62 +304,55 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
     ],
   },
   {
-    // …and somebody up on the bakery's roof says what is really wrong.
-    id: "our-note",
+    // …and what that means for the sea. It looks out to the idol as it says
+    // so; it is not asking for help.
+    id: "sulks",
     panels: [
       {
         backdrop: "shallows-flooded",
         width: 1,
-        ms: 5200,
-        cues: [{ at: 100, cue: "chime" }],
+        ms: 5600,
+        cues: [{ at: 300, cue: "lap", volume: 0.7 }],
         camera: {
-          from: { x: -6, y: 6, zoom: 1.16 },
-          to: { x: -3, y: 3, zoom: 1.08 },
-          ms: 2600,
+          from: { x: 5, y: 1, zoom: 1.1 },
+          to: { x: 0, y: 3, zoom: 1.18 },
+          ms: 3000,
         },
         actors: [
-          {
-            who: "glacelle",
-            pose: "sit",
-            facing: "left",
-            noShadow: true,
-            layer: "mid",
-            spot: { x: 73.2, bottom: 62, height: 25 },
-          },
           {
             who: "you",
             pose: "idle",
             facing: "right",
             tag: true,
-            spot: { x: 28, bottom: 17, height: 37 },
+            spot: { x: 21, bottom: 17, height: 36 },
           },
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
             mood: "normal",
-            turns: [{ at: 3300, facing: "left" }],
-            moods: [{ at: 3300, mood: "focus" }],
+            turns: [{ at: 3500, facing: "left" }],
+            moods: [{ at: 3500, mood: "focus" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 53, bottom: 17, height: 36.5 },
+            spot: { x: 40, bottom: 16, height: 36.5 },
           },
         ],
         bubbles: [
           {
-            who: "glacelle",
-            line: "story.ch2.opening.ourNote",
-            left: 2,
-            right: 20,
+            who: "tidefin",
+            line: "story.ch2.opening.sulks",
+            left: 5,
+            right: 24,
             top: 6,
-            at: 700,
+            at: 500,
           },
           {
             who: "tidefin",
             line: "story.ch2.opening.alone",
             left: 5,
             right: 34,
-            top: 31,
-            at: 3400,
+            top: 22,
+            at: 3600,
           },
         ],
       },

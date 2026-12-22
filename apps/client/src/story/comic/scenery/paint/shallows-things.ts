@@ -9,6 +9,7 @@
  *   and 3);
  * - `shallows-pearls`: a basket of Coral's pearls (panel 5), and
  *   `shallows-pearl`, one of them loose;
+ * - `shallows-apron`: Coral's, with every pearl in it;
  * - `shallows-note`: what is pinned to Mossloth (panel 7a);
  * - `shallows-ring`: the ring of light an Echo leaves as it pops, lying on
  *   the ground (panel 9).
@@ -183,6 +184,15 @@ function pearls(c: Ctx) {
     top = 104,
     foot = 210;
   const dice = rng(611);
+  castShade(
+    c,
+    (s) => {
+      s.beginPath();
+      s.ellipse(x + 10, foot - 3, 126, 13, 0, 0, Math.PI * 2);
+      s.fill();
+    },
+    6,
+  );
   // The hollow of it, dark, then the heap.
   c.beginPath();
   c.ellipse(x, top, 142, 34, 0, 0, Math.PI * 2);
@@ -264,6 +274,83 @@ function pearl(c: Ctx) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
   ink(c, 2.4, 0.8);
+}
+
+const APRON = { w: 320, h: 230 } as const;
+/** Coral's apron, its hem gathered up into a pouch, every pearl in it. */
+function apron(c: Ctx) {
+  const x = APRON.w / 2,
+    top = 92,
+    foot = 206;
+  const dice = rng(631);
+  // Its strings, up round the neck.
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(x + side * 118, top - 4);
+    c.quadraticCurveTo(x + side * 112, 44, x + side * 74, 10);
+    c.lineCap = "round";
+    c.lineWidth = pen(17);
+    c.strokeStyle = "rgba(52,32,20,.9)";
+    c.stroke();
+    c.lineWidth = pen(10);
+    c.strokeStyle = css(SHALLOWS.corals[0]);
+    c.stroke();
+  }
+  // The hollow of it, dark, then the heap.
+  c.beginPath();
+  c.ellipse(x, top, 122, 26, 0, 0, Math.PI * 2);
+  c.fillStyle = css(tone(SHALLOWS.paper, -0.6));
+  c.fill();
+  ink(c, 2.6, 0.85);
+  const heap: [number, number, number][] = [];
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 6 - row * 1.6; i++)
+      heap.push([
+        x + (i - (5 - row * 1.6) / 2) * 38 + (dice() - 0.5) * 7,
+        top + 3 - row * 23 + (dice() - 0.5) * 5,
+        19 + dice() * 3,
+      ]);
+  for (const [px, py, r] of heap.sort((a, b) => a[1] - b[1])) {
+    pearlBall(c, px, py, r);
+    ink(c, 1.8, 0.7);
+  }
+  // The cloth, hanging full: folds run from the gathered top to its foot.
+  const cloth = () => {
+    c.beginPath();
+    c.moveTo(x - 124, top - 4);
+    c.quadraticCurveTo(x, top + 56, x + 124, top - 4);
+    c.bezierCurveTo(x + 130, top + 70, x + 74, foot, x, foot);
+    c.bezierCurveTo(x - 74, foot, x - 130, top + 70, x - 124, top - 4);
+    c.closePath();
+  };
+  cloth();
+  c.fillStyle = css(SHALLOWS.paper);
+  c.fill();
+  cloth();
+  grain(
+    c,
+    { x: 0, y: top - 8, w: APRON.w, h: foot - top + 12 },
+    1,
+    (tx, ty) => {
+      const u = (tx - x) / 124,
+        down = clamp01((ty - top) / (foot - top));
+      // Its hem's two stripes, sagging with the weight.
+      const line = ty - top - 34 * (1 - u * u);
+      const stripe = (line > 12 && line < 24) || (line > 30 && line < 36);
+      const fold = Math.sin(u * 9 + Math.sin(down * 3) * u) * 0.07;
+      const col = tone(
+        stripe ? SHALLOWS.corals[0] : SHALLOWS.paper,
+        0.16 -
+          down * 0.3 -
+          clamp01(u) * 0.22 +
+          fold +
+          (fbm(tx / 7, ty / 7, 632, 2) - 0.5) * 0.08,
+      );
+      return [...col, 255];
+    },
+  );
+  cloth();
+  ink(c, 3, 0.88);
 }
 
 const NOTE = { w: 210, h: 230 } as const;
@@ -368,6 +455,7 @@ export const SHALLOWS_THINGS_SET = {
     "shallows-order": { ...ORDER, scale: 1, paint: order },
     "shallows-pearls": { ...PEARLS, scale: DEN_SCALE, paint: pearls },
     "shallows-pearl": { ...PEARL, scale: DEN_SCALE, paint: pearl },
+    "shallows-apron": { ...APRON, scale: DEN_SCALE, paint: apron },
     "shallows-note": { ...NOTE, scale: DEN_SCALE, paint: note },
     "shallows-ring": { ...RING, scale: DEN_SCALE, paint: ring },
   },

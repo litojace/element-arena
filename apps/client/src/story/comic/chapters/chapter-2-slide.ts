@@ -13,7 +13,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
       {
         backdrop: "shallows-wreck",
         width: 1,
-        ms: 5000,
+        ms: 6200,
         cues: [
           { at: 100, cue: "wave" },
           { at: FREEZES_AT, cue: "iceCrack" },
@@ -112,12 +112,24 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             top: 34,
             at: 3400,
           },
+          {
+            who: "glacelle",
+            line: "quips.glacelle.summerRumor",
+            left: 34,
+            right: 22,
+            top: 27,
+            at: 4500,
+          },
         ],
       },
     ],
   },
+]);
+
+/** Before T4: who goes down it first. */
+export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
   {
-    // …and who goes first: T4, a match everybody is in on.
+    // T4, a match everybody is in on.
     id: "the-rules",
     panels: [
       {
@@ -180,7 +192,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           },
           {
             who: "puddle",
-            line: "story.ch2.slide.theRules",
+            line: "story.ch2.slide.rules",
             left: 3,
             right: 47,
             top: 23,

@@ -3,6 +3,7 @@
  * tide out, nobody leaving, and one more go (chapter-2-ending.ts).
  */
 import type { ComicPage } from "../comic-types";
+import { ORDER_ON_CHEST } from "./chapter-2";
 
 /** Where the four of them sit on the island (12). */
 const SIT = {
@@ -147,6 +148,90 @@ export const TIDE_BACK: ComicPage[] = [
         ],
         caption: "story.ch2.tide.nobodyLeft",
         captionAt: 5700,
+      },
+    ],
+  },
+  {
+    // Not everybody's fault after all: a king says sorry, in his own way,
+    // and the order Tidefin carried all this way is only paper.
+    id: "sorry",
+    panels: [
+      {
+        backdrop: "shallows-island-tide",
+        width: 1,
+        ms: 7600,
+        cues: [
+          { at: 200, cue: "lap", volume: 0.8 },
+          { at: 1000, cue: "wobble", volume: 0.6 },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 1, zoom: 1.14 },
+          ms: 5000,
+        },
+        actors: [
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "normal",
+            moods: [
+              { at: 900, mood: "focus" },
+              { at: 3300, mood: "hurt" },
+            ],
+            light: 0.4,
+            spot: SIT.tidelotl,
+          },
+          {
+            who: "tidefin",
+            pose: "sit",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 4600, mood: "happy" }],
+            has: ORDER_ON_CHEST,
+            spot: SIT.tidefin,
+          },
+          {
+            who: "glacelle",
+            pose: "sit",
+            facing: "left",
+            beats: [{ at: 4300, pose: "blink" }],
+            spot: SIT.glacelle,
+          },
+          {
+            who: "you",
+            pose: "sit",
+            facing: "left",
+            tag: true,
+            spot: SIT.you,
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.stillWobbling",
+            left: 10,
+            right: 28,
+            top: 5,
+            at: 700,
+          },
+          {
+            who: "tidelotl",
+            line: "story.ch2.tide.sorry",
+            left: 10,
+            right: 28,
+            top: 19,
+            at: 3200,
+          },
+          {
+            who: "glacelle",
+            line: "story.ch2.tide.whatIsIt",
+            left: 52,
+            right: 3,
+            top: 30,
+            at: 5600,
+          },
+        ],
       },
     ],
   },

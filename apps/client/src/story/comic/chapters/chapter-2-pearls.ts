@@ -188,7 +188,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
           },
           {
             who: "glacelle",
-            line: "story.ch2.pearls.helpMe",
+            line: "story.ch2.pearls.stillOut",
             left: 3,
             right: 61,
             top: 21,

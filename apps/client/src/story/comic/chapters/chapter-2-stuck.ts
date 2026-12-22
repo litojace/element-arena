@@ -85,7 +85,6 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             pose: "idle",
             facing: "right",
             mood: "normal",
-            moods: [{ at: 3000, mood: "happy" }],
             has: ORDER_ON_CHEST,
             spot: { x: 42, bottom: 13, height: 35 },
           },
@@ -93,19 +92,65 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         bubbles: [
           {
             who: "glacelle",
-            line: "story.ch2.stuck.myFace",
+            line: "story.ch2.bubbles.myFace",
             left: 4,
             right: 40,
             top: 4,
             at: 900,
           },
           {
-            who: "tidefin",
-            line: "story.ch2.stuck.imFaster",
-            left: 30,
-            right: 24,
-            top: 25,
+            who: "glacelle",
+            line: "story.ch2.bubbles.learned",
+            left: 4,
+            right: 30,
+            top: 20,
             at: 3000,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Faster than its own Echo. Off it goes.
+    id: "watch",
+    panels: [
+      {
+        backdrop: "shallows-marsh",
+        width: 1,
+        ms: 4400,
+        cues: [
+          { at: 1500, cue: "longBubble", volume: 0.8 },
+          { at: 3000, cue: "wetSteps" },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.03 },
+          to: { x: -5, y: 0, zoom: 1.12 },
+          ms: 3600,
+        },
+        props: [blown(57, 24, 22, 1500)],
+        actors: [
+          ...IN_THE_WAY,
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "happy",
+            legs: [
+              { at: 2900, ms: 200, to: { x: -3 } },
+              { at: 3100, ms: 700, to: { x: 13 }, gait: "run" },
+            ],
+            has: ORDER_ON_CHEST,
+            spot: { x: 34, bottom: 13, height: 37 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.bubbles.watch",
+            left: 6,
+            right: 34,
+            top: 10,
+            at: 400,
           },
         ],
       },
@@ -171,7 +216,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         bubbles: [
           {
             who: "tidefin",
-            line: "story.ch2.stuck.littleHelp",
+            line: "story.ch2.bubbles.littleHelp",
             left: 34,
             right: 24,
             top: 4,

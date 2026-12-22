@@ -44,6 +44,71 @@ const RIDERS: ComicActor[] = (
 
 export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
   {
+    // The pearls are home, in Coral's apron. Somebody is already running.
+    id: "all-of-them",
+    panels: [
+      {
+        backdrop: "shallows-dock-end",
+        width: 1,
+        ms: 4600,
+        cues: [
+          { at: 200, cue: "wetSteps" },
+          { at: 700, cue: "chime" },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.12 },
+          to: { x: 0, y: 0, zoom: 1.05 },
+          ms: 2400,
+        },
+        actors: [
+          {
+            // Off over the Flats, before anyone can thank it.
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "happy",
+            legs: [{ at: 100, ms: 2400, to: { x: 34, up: 6 }, gait: "run" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 68, bottom: 19, height: 26 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 15, bottom: 15, height: 33 },
+          },
+          {
+            who: "coral",
+            pose: "idle",
+            facing: "down",
+            mood: "happy",
+            has: { picture: "shallows-apron", x: 0, up: 5, width: 48 },
+            spot: { x: 33, bottom: 9, height: 31 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "left",
+            mood: "happy",
+            turns: [{ at: 2900, facing: "right" }],
+            spot: { x: 50, bottom: 16, height: 36 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "coral",
+            line: "story.ch2.pearls.allOfThem",
+            left: 6,
+            right: 20,
+            top: 8,
+            at: 900,
+          },
+        ],
+      },
+    ],
+  },
+  {
     // What it will not say: it ran ahead, alone, and the sea stood up. No
     // words.
     id: "the-wave",
@@ -292,7 +357,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           },
           {
             who: "glacelle",
-            line: "story.ch2.wreck.ridingIt",
+            line: "story.ch2.wreck.riding",
             left: 8,
             right: 33,
             top: 25,

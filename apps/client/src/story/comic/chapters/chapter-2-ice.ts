@@ -24,6 +24,36 @@ const SITTING: ComicActor[] = [
 
 export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
   {
+    // First what everybody wants to know: both of you.
+    id: "together",
+    panels: [
+      {
+        backdrop: "shallows-pool",
+        width: 1,
+        ms: 3600,
+        cues: [{ at: 200, cue: "iceSettle", volume: 0.7 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.12 },
+          to: { x: 0, y: 0, zoom: 1.03 },
+          ms: 3000,
+        },
+        actors: SITTING.map((a) =>
+          a.who === "glacelle" ? { ...a, mood: "happy" } : a,
+        ),
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.ice.together",
+            left: 4,
+            right: 34,
+            top: 8,
+            at: 600,
+          },
+        ],
+      },
+    ],
+  },
+  {
     // Panel 7 · medium · eye level: calm, no joke in the frame. The camera
     // comes nearer over two pages, the last line on its own.
     id: "not-mean",

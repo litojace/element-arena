@@ -108,7 +108,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
       {
         backdrop: "shallows-low-tide",
         width: 1,
-        ms: 5600,
+        ms: 4000,
         camera: {
           from: { x: -11, y: 13, zoom: 1.36 },
           to: { x: -11, y: 11, zoom: 1.34 },
@@ -126,19 +126,75 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
         bubbles: [
           {
             who: "barnacle",
-            line: "story.ch2.roof.notOnTheList",
+            line: "story.ch2.roof.notCrew",
             left: 3,
             right: 39,
             top: 5,
             at: 400,
           },
+        ],
+      },
+    ],
+  },
+]);
+
+/** After S2: nobody in the boat, and the boat where it was. */
+export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
+  {
+    id: "clear",
+    panels: [
+      {
+        backdrop: "shallows-low-tide",
+        width: 1,
+        ms: 6000,
+        cues: [
+          { at: 300, cue: "gull" },
+          { at: 2300, cue: "creak", volume: 0.6 },
+        ],
+        camera: {
+          from: { x: -8, y: 10, zoom: 1.26 },
+          to: { x: 0, y: 0, zoom: 1.03 },
+          ms: 2400,
+        },
+        actors: [
+          {
+            who: "barnacle",
+            pose: "idle",
+            facing: "down",
+            spot: { x: 22, bottom: 17, height: 32 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            spot: { x: 42, bottom: 15, height: 34 },
+          },
+          {
+            // Up at the boat, then to its captain: a report.
+            who: "bosun",
+            pose: "idle",
+            facing: "right",
+            turns: [{ at: 700, facing: "left" }],
+            beats: [{ at: 2300, pose: "blink" }],
+            spot: { x: 62, bottom: 14, height: 31 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "bosun",
+            line: "story.ch2.roof.clear",
+            left: 38,
+            right: 4,
+            top: 30,
+            at: 900,
+          },
           {
             who: "barnacle",
             line: "story.ch2.roof.ringTheBell",
             left: 3,
-            right: 39,
-            top: 24,
-            at: 3000,
+            right: 44,
+            top: 12,
+            at: 3200,
           },
         ],
       },

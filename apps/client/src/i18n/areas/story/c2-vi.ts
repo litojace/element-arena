@@ -11,6 +11,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.place":
     "Đầm Ngọc Trai. Thủy triều có giờ của nó. Dạo này, chẳng theo giờ ai.",
   "story.ch2.opening.holdOn": "Chào buổi chiều. Nhóc bám vào đâu đó đi.",
+  "story.ch2.opening.teaTime":
+    "Sắp tới giờ trà rồi. Thủy triều mê giờ trà lắm.",
   "story.ch2.opening.decree": "THEO LỆNH HOÀNG GIA:\nNƯỚC LÊN. NGAY.",
   "story.ch2.opening.sameSeal":
     "Cùng con dấu. Của Tidelotl. Nó gửi xuống mọi cái giếng luôn.",
@@ -20,6 +22,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.notRelated": "Hổng có họ hàng gì hết.",
   "story.ch2.opening.mightBe": "…Chắc có họ hàng.",
   "story.ch2.pearls.landCreature": "Rồi. Bạn nhanh đó. Với dân trên cạn.",
+  "story.ch2.pearls.stillOut":
+    "Ngọc của cô Coral còn nằm ngoài bãi. Giờ trà là nước lên.",
   "story.ch2.pearls.keepUp": "Theo kịp thì theo! Hông thì thôi! Mình ổn!",
   "story.ch2.wreck.theScroll":
     "Nước xiết quá. Mình quay lại lấy, ờ. Cuộn giấy.",

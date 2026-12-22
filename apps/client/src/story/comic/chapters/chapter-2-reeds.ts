@@ -3,16 +3,16 @@ import type { ComicActor } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** What came for Mossloth: two of the Vale's, in the reeds at the back (S1).
- *  They have waited this long. */
+ *  They got tired of waiting. */
 const CAME_FOR_IT: ComicActor[] = [
   {
     who: "terradon",
     pose: "idle",
     facing: "left",
     echo: true,
-    comes: { at: 5200, ms: 900 },
+    comes: { at: 300, ms: 900 },
     begins: { x: 9 },
-    legs: [{ at: 5200, ms: 1500, to: { x: 0 }, gait: "walk" }],
+    legs: [{ at: 300, ms: 1500, to: { x: 0 }, gait: "walk" }],
     spot: { x: 84, bottom: 27, height: 26 },
   },
   {
@@ -20,9 +20,9 @@ const CAME_FOR_IT: ComicActor[] = [
     pose: "idle",
     facing: "left",
     echo: true,
-    comes: { at: 5600, ms: 900 },
+    comes: { at: 700, ms: 900 },
     begins: { x: 8 },
-    legs: [{ at: 5600, ms: 1500, to: { x: 0 }, gait: "walk" }],
+    legs: [{ at: 700, ms: 1500, to: { x: 0 }, gait: "walk" }],
     spot: { x: 94, bottom: 24, height: 26 },
   },
 ];
@@ -44,18 +44,16 @@ const MOSSLOTH: ComicActor = {
 
 export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
   {
-    // Why anyone would wake it: a note pinned on, in a slow hand, and what
-    // the note is about, tired of waiting.
-    id: "owes-a-tussle",
+    // Why anyone would wake it: a note pinned on, in a slow hand.
+    id: "the-note",
     panels: [
       {
         backdrop: "shallows-seedlings",
         width: 1,
-        ms: 7600,
+        ms: 4800,
         cues: [
           { at: 100, cue: "reeds" },
           { at: 1500, cue: "snore", volume: 0.35 },
-          { at: 5200, cue: "reeds", volume: 0.8 },
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.16 },
@@ -63,9 +61,8 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
           ms: 2000,
         },
         actors: [
-          ...CAME_FOR_IT,
           { ...YOU, spot: { ...YOU.spot, bottom: 20 } },
-          { ...MOSSLOTH, beats: [{ at: 3700, pose: "blink" }] },
+          MOSSLOTH,
           {
             who: "tidefin",
             pose: "idle",
@@ -86,23 +83,13 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
           },
           {
             who: "tidefin",
-            line: "story.ch2.reeds.note",
+            line: "story.ch2.reeds.theNote",
             left: 3,
             right: 47,
             top: 19,
             at: 2100,
           },
-          {
-            who: "mossloth",
-            line: "story.ch2.reeds.today",
-            left: 56,
-            right: 14,
-            top: 33,
-            at: 3900,
-          },
         ],
-        caption: "story.ch2.reeds.turnedUp",
-        captionAt: 5900,
       },
     ],
   },
@@ -121,7 +108,6 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
           ms: 2000,
         },
         actors: [
-          ...CAME_FOR_IT.map(({ comes, begins, legs, ...there }) => there),
           YOU,
           MOSSLOTH,
           {
@@ -158,6 +144,50 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
       },
     ],
   },
+  {
+    // …and what the note is about, here on its own: S1.
+    id: "came-by-itself",
+    panels: [
+      {
+        backdrop: "shallows-seedlings",
+        width: 1,
+        ms: 4400,
+        cues: [
+          { at: 200, cue: "reeds", volume: 0.8 },
+          { at: 2600, cue: "snore", volume: 0.35 },
+        ],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.08 },
+          to: { x: -6, y: 0, zoom: 1.14 },
+          ms: 1800,
+        },
+        actors: [
+          ...CAME_FOR_IT,
+          YOU,
+          MOSSLOTH,
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "normal",
+            moods: [{ at: 1500, mood: "focus" }],
+            has: ORDER_ON_CHEST,
+            spot: { x: 43, bottom: 14, height: 34 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.reeds.collect",
+            left: 5,
+            right: 26,
+            top: 12,
+            at: 1700,
+          },
+        ],
+      },
+    ],
+  },
 ]);
 
 /** After S1: it did turn up, in its own time. */
@@ -189,7 +219,7 @@ export const CHAPTER_2_CAME = chapter2("came", { after: "c2-s1" }, [
         bubbles: [
           {
             who: "mossloth",
-            line: "story.ch2.reeds.eventually",
+            line: "story.ch2.reeds.tellTerradon",
             left: 40,
             right: 4,
             top: 14,

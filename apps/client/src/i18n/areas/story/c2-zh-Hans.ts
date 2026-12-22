@@ -10,6 +10,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.place":
     "珍珠浅滩。潮水有自己的钟点。最近，它谁的钟点都不管。",
   "story.ch2.opening.holdOn": "下午好。你最好抓住点什么。",
+  "story.ch2.opening.teaTime": "快到下午茶时间了。潮水最爱下午茶。",
   "story.ch2.opening.decree": "奉王命：\n涨潮。马上。",
   "story.ch2.opening.sameSeal": "一样的印章，Tidelotl的。它往每口井里都寄。",
   "story.ch2.opening.alone": "这事我来搞定。一个人。",
@@ -18,6 +19,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.notRelated": "我们不是亲戚。",
   "story.ch2.opening.mightBe": "……可能是亲戚。",
   "story.ch2.pearls.landCreature": "行吧，你挺快的。以陆地生物来说。",
+  "story.ch2.pearls.stillOut":
+    "Coral的珍珠还在滩上呢。下午茶时间潮水就回来了。",
   "story.ch2.pearls.keepUp": "跟上！不跟也行！我没事！",
   "story.ch2.wreck.theScroll": "水流太急了。我回来是为了，呃……卷轴。",
   "story.ch2.wreck.youHaveIt": "卷轴就在你手上呀。",

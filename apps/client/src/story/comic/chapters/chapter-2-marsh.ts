@@ -256,7 +256,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
         bubbles: [
           {
             who: "tidefin",
-            line: "story.ch2.marsh.oneDown",
+            line: "story.ch2.marsh.gotOne",
             left: 4,
             right: 62,
             top: 8,
@@ -264,7 +264,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
           },
           {
             who: "tidefin",
-            line: "story.ch2.marsh.twoUp",
+            line: "story.ch2.marsh.nowTwo",
             left: 4,
             right: 62,
             top: 22,

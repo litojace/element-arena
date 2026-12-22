@@ -11,6 +11,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.place":
     "Bajíos Aguaperla. La marea tiene su horario. Últimamente, solo el suyo.",
   "story.ch2.opening.holdOn": "Buenas tardes. Te conviene agarrarte de algo.",
+  "story.ch2.opening.teaTime":
+    "Ya casi es la hora del té. A la marea le encanta.",
   "story.ch2.opening.decree": "POR ORDEN REAL:\nMAREA ALTA. YA.",
   "story.ch2.opening.sameSeal":
     "El mismo sello. De Tidelotl. Los manda por todos los pozos que hay.",
@@ -21,6 +23,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.mightBe": "…Puede que seamos familia.",
   "story.ch2.pearls.landCreature":
     "Bueno. Eres veloz. Para ser de tierra firme.",
+  "story.ch2.pearls.stillOut":
+    "Las perlas de Coral siguen en la playa. La marea vuelve a la hora del té.",
   "story.ch2.pearls.keepUp": "¡Sígueme! ¡O no! ¡Yo estoy bien!",
   "story.ch2.wreck.theScroll":
     "La corriente está fuerte. Volví por, eh. El pergamino.",

@@ -11,6 +11,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.place":
     "진주물 여울. 밀물은 제시간이 있어요. 요즘은 자기 마음대로지만요.",
   "story.ch2.opening.holdOn": "좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요.",
+  "story.ch2.opening.teaTime":
+    "곧 티타임이에요. 밀물은 티타임을 정말 좋아하거든요.",
   "story.ch2.opening.decree": "어명이다:\n밀물. 지금 당장.",
   "story.ch2.opening.sameSeal":
     "똑같은 도장이에요. Tidelotl 거예요. 우물마다 다 보내요.",
@@ -20,6 +22,8 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.notRelated": "친척 아니에요.",
   "story.ch2.opening.mightBe": "…친척일지도 몰라요.",
   "story.ch2.pearls.landCreature": "인정. 빠르네요. 육지 생물치고는요.",
+  "story.ch2.pearls.stillOut":
+    "Coral의 진주가 아직 갯벌에 있어요. 티타임엔 물이 돌아와요.",
   "story.ch2.pearls.keepUp": "따라와요! 아니면 말고요! 전 괜찮아요!",
   "story.ch2.wreck.theScroll":
     "물살이 세네요. 돌아온 건, 음. 두루마리 때문에요.",
