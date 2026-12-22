@@ -3,8 +3,8 @@ import type { CharacterId } from "@arena/shared";
 import { rigAssets } from "../../../animation/assets";
 import { FighterRig } from "../../../animation/rig";
 import type { RigPixels } from "../../../animation/rig-raster";
-import type { SkinLook } from "../../../creature-design";
-import { poseFor } from "../comic-actors";
+import { poseFor, type PoseOrder } from "../comic-actors";
+import { emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
@@ -19,15 +19,27 @@ export interface ChampionArt {
   zoom: number;
 }
 
+/** The textures a pose's champion is drawn with. */
+export const championAssets = (
+  champion: CharacterId,
+  { skin, emptyHands }: Pick<PoseOrder, "skin" | "emptyHands">,
+) => (emptyHands ? emptyHandedAssets(champion) : rigAssets(champion, skin));
+
+/** The rig keeps the look it was given: a pose has no skin for these hands. */
+class EmptyHandedRig extends FighterRig {
+  override wear() {}
+}
+
 export const championRig =
   (
     champion: CharacterId,
-    skin: SkinLook | null,
+    look: Pick<PoseOrder, "skin" | "emptyHands">,
     { pixels, zoom }: ChampionArt,
   ): RigMaker =>
   (scene, depth, order): ComicRig => {
-    const assets = rigAssets(champion, skin);
-    const rig = new FighterRig(scene, champion, assets);
+    const assets = championAssets(champion, look);
+    const Rig = look.emptyHands ? EmptyHandedRig : FighterRig;
+    const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
     // (Keys as assets.ts makes them: rig-<champion>-<facing>-<part>.)

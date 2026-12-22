@@ -33,7 +33,10 @@ export const CHAPTER_1_PLAN_A: Comic = {
             ms: 5600,
           },
           shake: { at: 1850, strength: "light" },
-          hole: { x: 9, width: 15 },
+          // The hole it came out of, across the road behind the near tuft.
+          props: [
+            { picture: "vale-hole", spot: { x: 11, bottom: 5, height: 22 } },
+          ],
           puffs: [
             {
               of: "dust",

@@ -57,6 +57,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
       ...a.turns.map((turn) => turn.facing),
     ],
     shell: a.shell ?? false,
+    emptyHands: a.emptyHands,
     light: a.light,
     has: a.has,
     crest: a.crest?.lean,

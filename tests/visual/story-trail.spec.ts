@@ -8,6 +8,7 @@ import {
 } from "../../apps/client/src/story/world/world-model";
 import { trailNow } from "../../apps/client/src/story/world/trail/trail-seen";
 import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
+import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
@@ -67,7 +68,7 @@ const NOW = progress(3);
 const BEFORE = (() => {
   const c1 = STORY_CHAPTERS[0];
   const state = progress(0).chapters[0];
-  const stops = trailStops(c1, state, new Set());
+  const stops = trailStops(c1, state, ALL_READ);
   return trailNow(stops, nextStop(stops));
 })();
 
@@ -76,6 +77,7 @@ async function openTrail(
   o: { seen?: unknown; still?: boolean; lang?: string; inset?: Insets } = {},
 ) {
   await skipTour(page);
+  await comicsRead(page);
   await page.addInitScript(
     ({ state, seen, still, lang }) => {
       (window as any).__story = state;
@@ -149,10 +151,10 @@ for (const size of SIZES)
       const world = await page.locator(".wt-world").boundingBox();
       // Two to three screens of trail and more.
       expect(world!.width / view!.width).toBeGreaterThan(1.8);
-      // The next stop (T4's comic, not read yet) is picked and sits in the
+      // The next stop (T4) is picked and sits in the
       // middle of the view.
       const next = page.locator(".wm-stop.is-picked");
-      await expect(next).toHaveAttribute("data-wm-stop", "ch1.acorn");
+      await expect(next).toHaveAttribute("data-wm-stop", "c1-t4");
       // The middle of what shows: left of the card floating over the trail.
       const card = await page.locator(".wm-card").boundingBox();
       const seen = card!.x - 12 - view!.x;
@@ -197,7 +199,7 @@ for (const size of SIZES)
       await page.mouse.up();
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
-        "ch1.acorn",
+        "c1-t4",
       );
       // A tap does (back at the start: the drag may have flung the view).
       await page.locator(".wt-view").focus();

@@ -24,6 +24,8 @@ export interface PoseOrder {
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;
+  /** Without what it holds (ComicActor.emptyHands). */
+  emptyHands?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** How far its crest leans at rest (ComicActor.crest). */
@@ -44,6 +46,7 @@ export const poseKey = (p: PoseOrder) =>
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.emptyHands ? "empty-handed" : "",
     p.light ?? "",
     p.crest ?? "",
     p.mood ?? "",

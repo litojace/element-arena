@@ -22,7 +22,7 @@ import {
   REAR_A,
   paintCragmuffPicture,
 } from "./boss-cragmuff-art";
-import type { CragmuffLookId } from "./boss-cragmuff-look";
+import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export type Phase = 1 | 2 | 3;
 export const CRAGMUFF_SCALE: number = BOSS_SCALE;

@@ -80,6 +80,12 @@ export interface ComicActor {
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
   /**
+   * Without the piece it holds or the light round it: Duskveil while its
+   * lantern hangs on a post. A champion in its own look, never "you" (whose
+   * skin may hold anything).
+   */
+  emptyHands?: true;
+  /**
    * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
    * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
    */
@@ -265,8 +271,6 @@ export interface ComicPanel {
   shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
   /** Its share of the page's width (CSS fr). */
   width: number;
-  /** A hole in the ground (where Wombolder burst out), centred at x. */
-  hole?: { x: number; width: number };
   props?: ComicProp[];
   puffs?: ComicPuff[];
   actors: ComicActor[];
