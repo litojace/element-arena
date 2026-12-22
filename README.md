@@ -12,3 +12,6 @@ match by `scripts/effect-sheets/`:
 
 `step2/`: one idea for each: [entrances](step2/ENTRANCES.md), [victories](step2/VICTORIES.md),
 [ultimates](step2/ULTIMATES.md).
+
+`step3/`: [three samples](step3/README.md), before and after in a real match,
+with sound.
