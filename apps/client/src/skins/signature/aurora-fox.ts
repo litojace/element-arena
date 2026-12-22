@@ -6,6 +6,8 @@ import { seasonLook } from "./season";
 import {
   cutStar,
   contactShadow,
+  curveAt,
+  limb,
   softPool,
   solidShape,
   stageAt,
@@ -22,8 +24,8 @@ import type { DrawnVictory } from "./victory";
  * unrolls along the floor behind the winner and stands up on the other side.
  *
  * Seconds: stars in place by 0.3, joined by 0.42, a fox by 0.52; the tail
- * unrolls 0.42–0.85 and sways; the fox turns back to stars 2.35–2.7, all
- * gone by 3.
+ * unrolls 0.46–0.87 and sways, and is drawn in again 2.05–2.44; the fox
+ * turns back to stars 2.38–2.7, all gone by 3.
  */
 const LENGTH = 3;
 const LOOK = seasonLook("aurora");
@@ -99,127 +101,184 @@ const LINKS = [
   [7, 4],
 ] as const;
 
-/** The tail's middle line, from the fox's rump round to its tip. */
+/** The tail's middle line, from inside the fox's back round to its tip. */
 const TAIL: Pt[] = [
-  { x: -66, y: -12 },
-  { x: -14, y: 2 },
-  { x: 50, y: 5 },
-  { x: 94, y: -9 },
-  { x: 113, y: -44 },
-  { x: 103, y: -80 },
-  { x: 93, y: -110 },
-  { x: 108, y: -142 },
+  { x: -74, y: -20 },
+  { x: -40, y: -6 },
+  { x: 6, y: 3 },
+  { x: 58, y: 2 },
+  { x: 97, y: -18 },
+  { x: 108, y: -56 },
+  { x: 98, y: -94 },
+  { x: 100, y: -122 },
+  { x: 112, y: -146 },
 ];
-/** A point `k` of the way along it (Catmull-Rom through its points). */
+/** A point `k` of the way along it, as it sways. */
 function tailAt(k: number, t: number): Pt {
-  const n = TAIL.length - 1,
-    f = Math.min(n - 1e-6, Math.max(0, k) * n),
-    i = Math.floor(f),
-    u = f - i,
-    p = (j: number) => TAIL[Math.max(0, Math.min(n, j))],
-    [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)],
-    axis = (q: "x" | "y") =>
-      0.5 *
-      (2 * b[q] +
-        (c[q] - a[q]) * u +
-        (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u +
-        (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3),
+  const p = curveAt(TAIL, k),
     sway = Math.max(0, k - 0.45) * 13;
   return {
-    x: axis("x") + sway * Math.sin(t * 2.6 - k * 3),
-    y: axis("y") + 0.4 * sway * Math.cos(t * 2.1 - k * 4),
+    x: p.x + sway * Math.sin(t * 2.6 - k * 3),
+    y: p.y + 0.4 * sway * Math.cos(t * 2.1 - k * 4),
   };
 }
-/** Its half width there: slim at the root, full, then drawn out to a point. */
+/** Its half width there: full where it leaves the back, fullest past its middle. */
 const bushy = (k: number) =>
-  (6 + 18 * Math.sin(Math.min(1, k * 1.05) * Math.PI * 0.6) ** 1.5) *
-  Math.max(0, 1 - Math.max(0, (k - 0.58) / 0.42) ** 1.7) ** 0.9;
+  (9 + 15 * smoothstep(0.02, 0.6, k)) *
+  Math.max(0, 1 - Math.max(0, (k - 0.6) / 0.4) ** 1.9) ** 0.8;
 
-/** The tail unrolled as far as `out`: bands of light, a white tip. */
-function tail(
-  g: G,
-  s: Stage,
-  t: number,
-  out: number,
-  a: number,
-  plain: boolean,
-) {
-  if (out <= 0.03 || a <= 0) return;
-  const n = plain ? 24 : 42,
-    /** Along it: `k` of what is unrolled, which keeps its own pointed end. */
-    cut = Array.from({ length: n + 1 }, (_, i) => {
-      const k = i / n,
-        p = tailAt(k * out, t),
-        q = tailAt(Math.min(1, k * out + 0.01), t),
-        b = tailAt(k * out - 0.01, t),
-        l = Math.hypot(q.x - b.x, q.y - b.y) || 1;
-      return {
-        k,
-        p,
-        nx: (q.y - b.y) / l,
-        ny: -(q.x - b.x) / l,
-        w: bushy(k) * mix(0.55, 1, out),
-      };
-    }),
-    side = (w: number, ragged = 0) =>
-      cut.map((c, i) => {
-        const tuft =
-            ragged && i % 3 === 1 && c.k > 0.12
-              ? ragged * out * (w > 0 ? 1 : 0.4)
-              : 0,
-          d = c.w * w + Math.sign(w) * tuft * Math.min(1, c.w / 14);
-        return s.at({ x: c.p.x + c.nx * d, y: c.p.y + c.ny * d });
-      }),
-    band = (from: number, to: number, ragged = 0) => [
-      ...side(from, ragged),
-      ...side(to, ragged).reverse(),
-    ];
-  solidShape(g, band(1, -1, 3.6), LIGHT.green, INK, 2.2 * s.u, a);
-  // From green at its root to violet at its end, a stretch at a time.
-  const layers: [number, number, (k: number) => number][] = [
-    [1, -1, (k) => mixColour(LIGHT.green, LIGHT.violet, k)],
-    [0.72, -0.42, (k) => mixColour(LIGHT.mint, 0xb6a0ff, k)],
-    [0.4, 0.02, (k) => mixColour(LIGHT.core, 0xffd9f2, k)],
-  ];
-  for (const [from, to, tone] of layers) {
-    const rough = from === 1 ? 3.6 : 0,
-      l = side(from, rough),
-      r = side(to, rough);
-    for (let i = 0; i < n; i++) {
-      g.fillStyle(tone(smoothstep(0.1, 0.85, cut[i].k)), a);
-      g.fillPoints([l[i], l[i + 1], r[i + 1], r[i]], true);
-    }
-  }
-  // Ripples of brighter light run along it, as an aurora's do.
-  if (!plain) {
-    const l = side(0.98),
-      r = side(-0.9);
-    for (let i = 1; i < n - 4; i++) {
-      const wave = Math.sin(cut[i].k * 27 - t * 6);
-      if (wave <= 0) continue;
-      g.fillStyle(LIGHT.core, 0.34 * a * wave);
-      g.fillPoints([l[i], l[i + 1], r[i + 3], r[i + 2]], true);
-    }
-  }
-  // The white of a fox's tail tip, its edge in points.
-  const tip = cut.filter((c) => c.k > 0.74),
-    edge = (w: number) =>
-      tip.map((c) =>
-        s.at({
-          x: c.p.x + c.nx * c.w * w,
-          y: c.p.y + c.ny * c.w * w,
-        }),
-      );
-  if (tip.length > 2) {
-    const l = edge(1),
-      r = edge(-1),
-      bite = s.at(tip[2].p);
-    g.fillStyle(FUR.lit, a).fillPoints([...l, ...[...r].reverse(), bite], true);
-    g.fillStyle(FUR.shade, a).fillPoints(
-      [...edge(-0.35).slice(2), ...[...r].reverse().slice(0, -2)],
-      true,
+/**
+ * Long soft locks on the outer side: where each starts and ends, and how far
+ * out it reaches. The last ones make the tip.
+ */
+const LOCKS = [
+  { from: 0.34, to: 0.55, out: 9 },
+  { from: 0.53, to: 0.73, out: 11 },
+  { from: 0.71, to: 0.87, out: 10 },
+];
+type Lock = (typeof LOCKS)[number];
+
+/**
+ * The tail unrolled as far as `out`. `at(k, v)` is a point `k` of the way
+ * along what is unrolled and `v` across it: -1 its outer side, 1 the inside
+ * of its bend, where the light falls.
+ */
+function tailSpace(s: Stage, t: number, out: number) {
+  const full = mix(0.5, 1, out) * Math.min(1, out * 5);
+  return (k: number, v: number, past = 0, on = 0): Pt => {
+    const p = tailAt(k * out, t),
+      q = tailAt(Math.min(1, k * out + 0.012), t),
+      b = tailAt(Math.max(0, k * out - 0.012), t),
+      l = Math.hypot(q.x - b.x, q.y - b.y) || 1,
+      dx = (q.x - b.x) / l,
+      dy = (q.y - b.y) / l,
+      d = (bushy(k) * v + past) * full,
+      f = on * full;
+    return s.at({ x: p.x + dy * d + dx * f, y: p.y - dx * d + dy * f });
+  };
+}
+
+type TailSpace = ReturnType<typeof tailSpace>;
+/** A lock's outer edge: it leaves the tail slowly, curves out to a point. */
+const lockEdge = (at: TailSpace, o: Lock, n: number) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const u = i / n;
+    return at(
+      mix(o.from, o.to, u),
+      -1,
+      -o.out * u ** 2.1,
+      o.out * 0.7 * u ** 3,
     );
+  });
+/** The edge under it, back from its point to where the next one starts. */
+const lockBack = (at: TailSpace, o: Lock, n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const u = 1 - (i + 1) / n;
+    return at(o.to - 0.02 * (1 - u), -1, -o.out * u ** 0.8, o.out * 0.7 * u);
+  });
+
+/** Aurora light flows along it: green, sky, violet, rose, never still. */
+function flowing(k: number, t: number): number {
+  const hue =
+      k < 0.45
+        ? mixColour(LIGHT.green, 0x4fc3e8, smoothstep(0.08, 0.45, k))
+        : k < 0.68
+          ? mixColour(0x4fc3e8, LIGHT.violet, smoothstep(0.45, 0.68, k))
+          : mixColour(LIGHT.violet, LIGHT.rose, smoothstep(0.68, 0.9, k)),
+    wave = 0.5 + 0.5 * Math.sin(k * 15 - t * 4.5);
+  return mixColour(hue, LIGHT.mint, 0.34 * wave ** 2);
+}
+
+function tail(g: G, s: Stage, t: number, out: number, plain: boolean) {
+  if (out <= 0.04) return;
+  // Its outline thins with it as it goes, so no speck is left.
+  const line = 2.2 * s.u * Math.min(1, out * 4);
+  const at = tailSpace(s, t, out),
+    n = plain ? 26 : 34,
+    along = (v: number, from: number, to: number, m: number) =>
+      Array.from({ length: m + 1 }, (_, i) => at(mix(from, to, i / m), v)),
+    per = plain ? 4 : 7,
+    /** Out along each lock and back in under the next one. */
+    outer = [
+      ...along(-1, 0, LOCKS[0].from, plain ? 6 : 12),
+      ...LOCKS.flatMap((o) => [...lockEdge(at, o, per), ...lockBack(at, o, 3)]),
+      ...along(-1, 0.88, 1, 5),
+    ],
+    inner = along(1, 0, 1, n);
+  solidShape(
+    g,
+    [...outer, ...[...inner].reverse()],
+    mixColour(LIGHT.violet, INK, 0.3),
+    INK,
+    line,
+  );
+  // The locks' own colour, then the rounded body over their roots.
+  const lock = (o: Lock, tone: number, root: number) =>
+    g
+      .fillStyle(tone)
+      .fillPoints(
+        [
+          at(o.from, root),
+          ...lockEdge(at, o, per),
+          ...lockBack(at, o, 3),
+          at(o.to - 0.02, root),
+        ],
+        true,
+      );
+  for (const o of LOCKS)
+    lock(o, mixColour(flowing(mix(o.from, o.to, 0.7), t), INK, 0.3), -0.6);
+  // Shaded on its outer side, lit on the inside of the bend: small steps, so
+  // it turns round softly. Each piece runs on under the next one.
+  const steps = plain ? 3 : 6;
+  for (let j = 0; j < steps; j++) {
+    const u = j / (steps - 1),
+      from = mix(-1, 0.45, u);
+    for (let i = 0; i < n; i++) {
+      const k = i / n,
+        k1 = Math.min(1, (i + 1.6) / n),
+        hue = flowing(k, t),
+        tone =
+          u < 0.5
+            ? mixColour(mixColour(hue, INK, 0.3), hue, u * 2)
+            : mixColour(hue, 0xffffff, (u * 2 - 1) * 0.42);
+      g.fillStyle(tone).fillPoints(
+        [at(k, from), at(k1, from), at(k1, 1), at(k, 1)],
+        true,
+      );
+    }
   }
+  // A few long hairs, swept from the lit side out to the locks.
+  if (!plain)
+    for (const [i, o] of LOCKS.entries()) {
+      const a = o.from - 0.1,
+        line = [0, 0.35, 0.7, 1].map((u) =>
+          at(mix(a, o.to - 0.06, u), mix(0.4, -0.86, u ** 1.4)),
+        );
+      g.fillStyle(
+        mixColour(flowing(a + 0.08, t), i % 2 ? 0xffffff : INK, 0.26),
+      ).fillPoints(
+        limb(line, (k) => 1.5 * s.u * Math.sin(Math.PI * k) + 0.05, 9),
+        true,
+      );
+    }
+  // The white of a fox's tail tip, running down into the colour in points.
+  const rim = (v: number) => along(v, 0.8, 1, 8),
+    points = [
+      at(0.755, 0.55),
+      at(0.82, 0.3),
+      at(0.735, 0),
+      at(0.81, -0.32),
+      at(0.745, -0.62),
+    ];
+  g.fillStyle(FUR.lit).fillPoints(
+    [...rim(1).reverse(), ...points, ...rim(-1)],
+    true,
+  );
+  g.fillStyle(mixColour(FUR.shade, LIGHT.violet, 0.12)).fillPoints(
+    [at(0.745, -0.62), ...rim(-1), ...along(-0.3, 0.84, 0.97, 6).reverse()],
+    true,
+  );
+  lock(LOCKS[2], FUR.shade, -0.9);
 }
 
 /** The fox itself, sitting: haunch, chest, front leg, and its face to us. */
@@ -394,8 +453,8 @@ export const AURORA_FOX: DrawnVictory = {
     const s = stageAt(x, y, sc),
       a = Math.min(1, t * 9) * (1 - smoothstep(2.6, LENGTH, t)),
       leave = smoothstep(2.35, LENGTH, t),
-      fur = a * smoothstep(0.38, 0.52, t) * (1 - smoothstep(2.35, 2.6, t)),
-      out = pop(span(t, 0.42, 0.85)) * (1 - smoothstep(2.2, 2.65, t)),
+      fur = a * smoothstep(0.38, 0.52, t) * (1 - smoothstep(2.38, 2.62, t)),
+      out = pop(span(t, 0.46, 0.87)) * (1 - smoothstep(2.05, 2.44, t)),
       steps = plain ? 4 : 9;
     if (a <= 0) return;
     softPool(
@@ -415,14 +474,7 @@ export const AURORA_FOX: DrawnVictory = {
       steps,
     );
     contactShadow(under, s, { x: FOX.x + 1, y: FOX.y, w: 48 }, fur);
-    tail(
-      under,
-      s,
-      t,
-      Math.min(1, out),
-      a * (1 - smoothstep(2.25, 2.62, t)),
-      plain,
-    );
+    tail(under, s, t, Math.min(1, out), plain);
     if (fur > 0) fox(under, s, t, fur);
     figure(under, s, t, leave, a);
   },

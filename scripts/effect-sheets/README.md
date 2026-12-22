@@ -39,8 +39,9 @@ PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/new FILM_SECONDS=3.8 $RUN clip
 # main's: the harness of a worktree of main, on another port
 PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/old FILM_SECONDS=3.8 \
   VISUAL_PORT=4180 $RUN clips.spec
-ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 npx playwright test \
-  --config scripts/pvp-video/playwright.config.ts audio.spec.ts
+ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 ONLY=new npx playwright test \
+  --config scripts/skill-sfx/playwright.config.ts play-match.spec.ts
+mv /tmp/new/new.wav /tmp/new/audio.wav
 python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
   --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
 ```
@@ -48,4 +49,6 @@ python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
 `PIECE` is `entrance:<id>`, `victory:<id>` or `ultimate:<champion>`. `PRIME=<slot>`
 casts a skill just before the ultimate (Lumoth's Kindle is 2),
 `BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
-puts the first one there, a court's edge for example.
+puts the first one there, a court's edge for example. `MORE='[{"id":"b",…}]'`
+seats more fighters in an ultimate's film (the fields of `Seat` in stage.ts),
+to have two cast at once or someone walk through it.

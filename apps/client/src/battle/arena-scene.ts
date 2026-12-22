@@ -1491,6 +1491,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
+    kit.fxFor(this).setFighters(this.positions);
     // A new renderer, often rebuilt mid-fight after a reconnect, and a
     // WebGL context given back: check the fighters' art (rig-health.ts).
     this.checkArtSoon("renderer");
@@ -3425,47 +3426,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           );
         }
       }
-      // Kraken Grasp: a tentacle round the enemy it holds.
-      if (serverPlayer.grab) {
-        const to = this.positions.get(serverPlayer.grab.target);
-        if (to) {
-          const wob = reducedMotion ? 0 : Math.sin(_time / 60) * 8;
-          const mx = (x + to.x) / 2 + wob,
-            my = (y + to.y) / 2 - 24;
-          const curve = new Ph.Curves.QuadraticBezier(
-            new Ph.Math.Vector2(x, y - 14 - jump),
-            new Ph.Math.Vector2(mx, my),
-            new Ph.Math.Vector2(to.x, to.y - 14),
-          );
-          g.lineStyle(9, 0x2a1240, 0.9);
-          curve.draw(g, 16);
-          g.lineStyle(5, 0x9a6ad8, 1);
-          curve.draw(g, 16);
-          g.lineStyle(3, 0x9a6ad8, 1).strokeCircle(to.x, to.y - 16, 20);
-          // Suckers along the arm, and ink dripping from it.
-          for (let k = 2; k < 15; k += 3) {
-            const q = curve.getPoint(k / 16);
-            g.fillStyle(0xe4d6ff, 0.9).fillCircle(q.x, q.y + 2, 2);
-          }
-          if (!reducedMotion)
-            kit.fxFor(this).trail(`grasp-${p.id}`, 0.08, () => {
-              const q = curve.getPoint(0.3 + Math.random() * 0.6);
-              kit.fxFor(this).burst({
-                x: q.x,
-                y: q.y + 14,
-                z: 14,
-                count: 1,
-                kind: "drop",
-                color: [0x150b26, 0x2a1450],
-                speed: [5, 25],
-                up: [0, 30],
-                life: [0.3, 0.5],
-                size: [1.6, 2.6],
-                grav: 1100,
-              });
-            });
-        }
-      }
+      // Kraken Grasp: a great arm round the enemy it holds.
+      const held =
+        serverPlayer.grab && this.positions.get(serverPlayer.grab.target);
+      if (held)
+        kit.krakenHold(this, {
+          id: p.id,
+          from: { x, y },
+          to: held,
+          color: CHARACTERS[p.character].color,
+        });
       // Pinning Quill: a taut line back to the quill that pins it.
       const pin = serverPlayer.statuses.find(
         (s) => s.kind === "leash" && s.until > serverTime && s.tx !== undefined,

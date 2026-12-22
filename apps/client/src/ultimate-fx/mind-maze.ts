@@ -2,7 +2,9 @@ import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
-import { TAU, ease, shotOn, skyOver, type G } from "../fx-kits";
+import { TAU, ease, skyOver, type G } from "../fx-kits";
+import { clamp01 } from "../skins/fx-timing";
+import { hold, type Moment } from "./held";
 import {
   SQ,
   floorArc,
@@ -22,7 +24,8 @@ import {
  * are Confused." The maze's plan is cut into the floor, its outer wall on
  * the very edge of what it hits, and light runs round that edge from the
  * gate: when the two ends meet, it hits. Then the walls stand up along the
- * plan, each ring turns a quarter against the next, and they fold down.
+ * plan for as long as the maze lasts, and sink back into the floor as each
+ * ring turns against the next.
  *
  * What players must read is in `fx.essential`, at the zone's own radius: the
  * edge, the floor inside it, and the light that closes on the hit.
@@ -216,26 +219,42 @@ function ringPieces(
   return out;
 }
 
-/** How long the maze stands after its hit (s), and its beats in shares. */
-const STANDS = 1.15;
-const RISEN = 0.16,
-  TURNED = 0.7,
-  FOLDED = 0.88;
+/**
+ * The walls' beats (s). They stand as long as the maze does something: they
+ * sink from the moment its zone is gone (held.ts), which is when their stone
+ * slide is heard, and shut flush on its thud. Then they lie flat and fade.
+ */
+const RISES = 0.18,
+  FLUSH = 0.32,
+  LIES = 0.28;
 
-/** The walls up: they rise from the gate round, turn, and fold down. */
+interface Maze {
+  x: number;
+  y: number;
+  r: number;
+  color: number;
+  eyeY: number;
+  tones: WallTones;
+  /** How long it stands after its hit, unless cut short (s). */
+  stands: number;
+}
+
+/**
+ * The walls `age` seconds after the hit, `left` seconds after the maze
+ * ended: they rise from the gate round, then turn as they sink.
+ */
 function maze(
   fx: Fx,
-  x: number,
-  y: number,
-  r: number,
-  tones: WallTones,
-  k: number,
+  { x, y, r, tones, stands: lasts }: Maze,
+  age: number,
+  left: number,
 ) {
   const turn = fx.reduced
       ? 0
-      : (Math.PI / 2) * smoothstep(RISEN * 0.8, TURNED, k),
+      : (Math.PI / 2) * smoothstep(RISES * 0.8, lasts + FLUSH, age),
     step = fx.lavish ? 15 : 26,
-    down = ease(Math.min(1, Math.max(0, (k - TURNED) / (FOLDED - TURNED)))),
+    // Faster as they go, so they shut with weight.
+    down = Math.min(1, left / FLUSH) ** 1.5,
     pieces: WallPiece[] = [];
   for (const ring of RINGS) {
     const high = (a: number) => {
@@ -243,10 +262,10 @@ function maze(
       const away =
           Math.abs(Math.atan2(Math.sin(a - GATE), Math.cos(a - GATE))) /
           Math.PI,
-        up = Math.min(1, Math.max(0, (k - 0.05 * away) / (RISEN - 0.05)));
+        up = clamp01((age - 0.06 * away) / (RISES - 0.06));
       const stands = (ring.high * Math.sin(up * 1.9)) / Math.sin(1.9);
-      // Folded, its top still lies on the floor for as long as it fades.
-      return Math.max(k > TURNED ? 0.6 : 0, stands * (1 - down));
+      // Flat, its top still lies on the floor for as long as it fades.
+      return Math.max(left > 0 ? 0.6 : 0, stands * (1 - down));
     };
     pieces.push(...ringPieces(ring, x, y, r, ring.way * turn, step, high));
     // The shade along its foot, to the lower right.
@@ -260,11 +279,16 @@ function maze(
         a1 + ring.way * turn,
         THICK + 7,
         INK,
-        0.3 * (1 - down) * Math.min(1, k / 0.06),
+        0.3 * (1 - down) * Math.min(1, age / 0.07),
       );
   }
   for (const p of pieces.sort((p, q) => footOf(p) - footOf(q)))
-    wallPiece(fx.stand(footOf(p)), p, tones, 1 - smoothstep(FOLDED, 1, k));
+    wallPiece(
+      fx.stand(footOf(p)),
+      p,
+      tones,
+      1 - smoothstep(FLUSH + 0.04, FLUSH + LIES, left),
+    );
 }
 
 /** The great eye over the maze, an owl's: `open` 0 shut to 1. */
@@ -387,19 +411,26 @@ export function mindMaze(g: G, z: Zone, progress: number) {
     );
     return;
   }
-  fx.trail(`maze${z.id}`, 999, () => strike(fx, x, y, r, color, eyeY));
+  fx.trail(`maze${z.id}`, 999, () => strike(fx, x, y, r, color));
+  hold<Maze>(
+    g.scene,
+    `maze:${z.id}`,
+    {
+      x,
+      y,
+      r,
+      color,
+      eyeY,
+      tones: wallTones(mixColour(color, VIOLET, 0.5), INK),
+      stands: a.duration * (1 - strikeAt),
+    },
+    FLUSH + LIES,
+    standing,
+  );
 }
 
-/** The hit: the floor it covers lights up and its walls stand. */
-function strike(
-  fx: Fx,
-  x: number,
-  y: number,
-  r: number,
-  color: number,
-  eyeY: number,
-) {
-  const tones = wallTones(mixColour(color, VIOLET, 0.5), INK);
+/** The hit: dust and thoughts shaken loose as the walls come up. */
+function strike(fx: Fx, x: number, y: number, r: number, color: number) {
   fx.ultimate(color, 850);
   fx.shake(240, 0.008);
   // Dust pushed out along the walls as they come up.
@@ -432,27 +463,30 @@ function strike(
     size: [1.4, 2.4],
     drag: 2.6,
   });
-  shotOn(fx.scene)(fx.reduced ? 520 : STANDS * 1000, (k) => {
-    const lit = 1 - smoothstep(0, 0.32, k);
-    fx.essential(() => {
-      fx.floorSolid
-        .fillStyle(color, 0.12 * (1 - smoothstep(0.7, 1, k)) + 0.3 * lit)
-        .fillEllipse(x, y, r * 2, r * 2 * SQ);
-      floorRing(fx.floorSolid, { x, y }, r, 4, PALE, lit);
-    });
-    // Its plan stays until the walls stand on it.
-    grooves(fx, x, y, r, color, 1, 1 - smoothstep(0.05, RISEN, k));
-    maze(fx, x, y, r, tones, k);
-    // The eye shuts on the blow and is gone.
-    const shut = Math.min(1, k / 0.11);
-    greatEye(
-      fx,
-      x,
-      eyeY,
-      color,
-      Math.max(0.04, 1 - ease(shut)),
-      1,
-      1 - smoothstep(0.12, 0.3, k),
-    );
+}
+
+/** From the hit on: the floor it covers is lit and its walls stand. */
+function standing(fx: Fx, { held: m, age, gone }: Moment<Maze>) {
+  const { x, y, r, color } = m,
+    left = gone * (FLUSH + LIES),
+    lit = 1 - smoothstep(0, 0.37, age);
+  fx.essential(() => {
+    fx.floorSolid
+      .fillStyle(color, 0.12 * (1 - gone) + 0.3 * lit)
+      .fillEllipse(x, y, r * 2, r * 2 * SQ);
+    floorRing(fx.floorSolid, { x, y }, r, 4, PALE, lit);
   });
+  // Its plan stays until the walls stand on it.
+  grooves(fx, x, y, r, color, 1, 1 - smoothstep(0.06, RISES, age));
+  maze(fx, m, age, left);
+  // The eye shuts on the blow and is gone.
+  greatEye(
+    fx,
+    x,
+    m.eyeY,
+    color,
+    Math.max(0.04, 1 - ease(Math.min(1, age / 0.13))),
+    1,
+    1 - smoothstep(0.14, 0.35, age),
+  );
 }
