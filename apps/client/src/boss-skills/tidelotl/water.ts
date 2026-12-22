@@ -122,9 +122,9 @@ export function shadowBelow(
 ) {
   const g = stage.fx.floorSolid;
   for (const [size, alpha] of [
-    [1, 0.16],
-    [0.78, 0.2],
-    [0.52, 0.28],
+    [1, 0.1],
+    [0.78, 0.12],
+    [0.52, 0.16],
   ])
     g.fillStyle(DEEP, alpha * near).fillEllipse(
       x,

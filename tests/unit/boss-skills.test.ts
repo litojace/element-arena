@@ -33,6 +33,7 @@ import {
   bossSkillsOf,
   useBossSkills,
 } from "../../apps/client/src/boss-skills/switch";
+import { roundIslands } from "../../apps/client/src/boss-skills/tidelotl/wave";
 import { FxPictures } from "../../apps/client/src/fx-pictures";
 
 /*
@@ -130,6 +131,29 @@ describe("the sheets", () => {
           ).toBe(true);
       }
     }
+  });
+});
+
+describe("Tidal Wave", () => {
+  const island = { x: 470, y: 255, radius: 78, cracks: 0, sunk: false };
+  it("leaves a dry island out of the high wave's edges", () => {
+    expect(roundIslands([36, 1564], 255, false, [island])).toEqual([
+      [36, 392],
+      [548, 1564],
+    ]);
+    expect(roundIslands([36, 864], 470, true, [island])).toEqual([
+      [36, 177],
+      [333, 864],
+    ]);
+    expect(roundIslands([36, 1564], 400, false, [island])).toEqual([
+      [36, 1564],
+    ]);
+  });
+  it("runs over an island that is under water: it saves no one", () => {
+    for (const gone of [{ sunk: true }, { sunk: false, gone: true }])
+      expect(
+        roundIslands([36, 1564], 255, false, [{ ...island, ...gone }]),
+      ).toEqual([[36, 1564]]);
   });
 });
 

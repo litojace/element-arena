@@ -22,6 +22,8 @@ interface SurfaceDesign {
   /** How long the water stands (s), and the moments its pictures show. */
   stands: number;
   moments: number[];
+  /** On Low it is over by this share of its life, before its widest pictures. */
+  few: { until: number; tall: number };
   pearls: number;
 }
 /** A: a crown of thick water, a pearl off each point. */
@@ -31,6 +33,7 @@ export const PEARL_CROWN: SurfaceDesign = {
   tall: 1.22,
   stands: 0.95,
   moments: [0.06, 0.13, 0.22, 0.32, 0.43, 0.55, 0.68, 0.82],
+  few: { until: 0.6, tall: 1 },
   pearls: 9,
 };
 /** B: one column with the boss rising inside, that opens as it falls. */
@@ -40,6 +43,7 @@ export const BREACHING_COLUMN: SurfaceDesign = {
   tall: 1,
   stands: 1.1,
   moments: [0.06, 0.13, 0.22, 0.32, 0.44, 0.56, 0.7, 0.85],
+  few: { until: 0.5, tall: 0.94 },
   pearls: 5,
 };
 
@@ -92,15 +96,16 @@ export function drawSurfacing(
       (i) => !i.sunk && !i.gone && Math.hypot(x - i.x, y - i.y) < i.radius,
     ),
     u = age / design.stands,
-    n = design.moments.length;
-  if (u < 1) {
+    n = design.moments.length,
+    { until, tall } = low ? design.few : { until: 1, tall: design.tall };
+  if (u < until) {
     const i = momentOf(design.moments, u),
       // Between two pictures it goes on opening, so it never stands still.
       drift = 1 + (u - design.moments[i]) * 0.28,
       look = {
         scale: (radius / design.foot) * drift,
-        tall: design.tall,
-        alpha: smooth((1 - u) / 0.16) * left,
+        tall,
+        alpha: smooth((until - u) / 0.16) * left,
       };
     // In two halves: the boss comes up between them.
     stage.put(`${design.piece}-${i}`, x, y, 0, {

@@ -75,9 +75,10 @@ def strip(out: Path, looks, moments, crop, hit):
 
 def clip(out: Path, looks, crop):
     w, h = size_of(looks, crop)
+    first = max(min(frames) for _, frames in looks)
     last = min(max(frames) for _, frames in looks)
     with tempfile.TemporaryDirectory() as folder:
-        for n, f in enumerate(range(last + 1)):
+        for n, f in enumerate(range(first, last + 1)):
             wide = Image.new("RGB", (len(looks) * (w + GAP), LABEL + h), INK)
             draw = ImageDraw.Draw(wide)
             for i, (label, frames) in enumerate(looks):
