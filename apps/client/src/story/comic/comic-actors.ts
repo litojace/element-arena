@@ -42,6 +42,10 @@ export interface PoseOrder {
   bears?: boolean;
   /** Leaning, in degrees (ComicActor.lean). */
   lean?: number;
+  /** Turned about its middle, degrees clockwise (chapters 4 and 7's actors). */
+  tilt?: number;
+  /** In a dark edge (chapters 6 and 7's far-off figures). */
+  edged?: true;
   /** Changed into its next look (ComicActor.changes), as the still shows it. */
   changed?: boolean;
   /** What it has with it (ComicActor.has). */

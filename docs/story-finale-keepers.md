@@ -1,0 +1,24 @@
+# The finale's Keepers: where their comic rigs come from
+
+Every Keeper is drawn in a panel by its own chapter. The finale draws all
+seven, so until those chapters are on main it carries copies of these files,
+byte for byte. **Before the finale's PR:** take main's versions of all of them
+(the chapters will have merged), and drop this file. Never change one here:
+its chapter owns it.
+
+| Keeper      | From                                                   | Files                                                                                                                    |
+| ----------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Inkpurr     | `claude/story-chapter-4` 13d617a67 (made on chapter 3) | `cast/inkpurr-rig.ts`, `boss-inkpurr-rig.ts`                                                                             |
+| Snoozaku    | `claude/story-chapter-4` 13d617a67                     | `cast/snoozaku-rig.ts`, `boss-snoozaku-rig.ts`, `boss-snoozaku-art.ts`, `boss-snoozaku.ts`                               |
+| Prismell    | `claude/story-chapter-5-comic` 91ea26bf2               | `cast/prismell-rig.ts`, `boss-prismell-rig.ts`, `boss-prismell-paint.ts`, `boss-prismell.ts`                             |
+| Lumiwick    | `claude/story-chapter-6` 7c2ba37be                     | `cast/lumiwick-rig.ts`, `cast/lumiwick-pose.ts`, `boss-lumiwick-rig.ts`, `boss-lumiwick.ts`, `animation/shrunk-atlas.ts` |
+| Storm Twins | `claude/story-chapter-7` f7f16706b                     | `cast/storm-twins-rig.ts`, `boss-vector-twins-rig.ts`, `boss-vector-twins.ts`                                            |
+
+Cragmuff and Tidelotl came with chapters 1 and 2.
+
+Not copies: `cast/inkpurr.ts`, `snoozaku.ts`, `prismell.ts`, `lumiwick.ts` and
+`storm-twins.ts` (who they are). The first four also say `keeper: true`, and
+Lumiwick's its face, as the bubbles ask; the Twins talk in ordinary bubbles, as
+in chapter 7. Inkpurr's copies and the Twins' ribbon are left out: no page here
+draws them. `PoseOrder.tilt`, `PoseOrder.edged` and `tiltOf` are what those
+rigs read; the actors' own `tilt` and `edged` come with chapters 4, 6 and 7.

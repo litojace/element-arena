@@ -52,6 +52,12 @@ export const throughCamera = (
   y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
 });
 
+/** Ease in and out: gentle at both ends. */
+export const easeInOut = (k: number) => {
+  const t = Math.min(1, Math.max(0, k));
+  return t * t * (3 - 2 * t);
+};
+
 /** Ease out: quick start, gentle landing. */
 export const easeOut = (k: number) =>
   1 - (1 - Math.min(1, Math.max(0, k))) ** 3;

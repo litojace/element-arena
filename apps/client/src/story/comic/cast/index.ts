@@ -8,6 +8,11 @@ import { CRAGMUFF_GUEST } from "./cragmuff";
 import { FAWNFARE_GUEST } from "./fawnfare";
 import { DRIFTDOCK } from "./driftdock";
 import type { FaceSpot, Guest } from "./guest";
+import { INKPURR_GUESTS } from "./inkpurr";
+import { LUMIWICK_GUEST } from "./lumiwick";
+import { PRISMELL_GUEST } from "./prismell";
+import { SNOOZAKU_GUEST } from "./snoozaku";
+import { STORM_TWINS } from "./storm-twins";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import type { Facing } from "../comic-types";
@@ -18,6 +23,11 @@ export const GUESTS = {
   ...VILLAGERS,
   ...FAWNFARE_GUEST,
   ...TIDELOTL_GUEST,
+  ...INKPURR_GUESTS,
+  ...SNOOZAKU_GUEST,
+  ...PRISMELL_GUEST,
+  ...LUMIWICK_GUEST,
+  ...STORM_TWINS,
   ...DRIFTDOCK,
 };
 export type GuestId = keyof typeof GUESTS;

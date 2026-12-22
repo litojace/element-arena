@@ -72,6 +72,9 @@ export interface RigPart {
   setShare(share: number): void;
 }
 
+/** An order's tilt in radians. */
+export const tiltOf = (order: PoseOrder) => ((order.tilt ?? 0) * Math.PI) / 180;
+
 /** Makes a figure in a scene, over those of a lower `depth`. */
 export type RigMaker = (
   scene: Phaser.Scene,
