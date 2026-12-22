@@ -3,7 +3,12 @@
  * stills of effects at exact moments (README.md).
  */
 import type { Browser, Page } from "@playwright/test";
-import { ARENAS, ULT_SLOT, type ArenaId } from "@arena/shared";
+import {
+  ARENAS,
+  ULT_SLOT,
+  type ArenaId,
+  type CharacterId,
+} from "@arena/shared";
 import {
   createRoom,
   exposeBattleGame,
@@ -32,7 +37,19 @@ export interface Seat {
   front?: boolean;
   /** Its side (default 0). */
   team?: 0 | 1;
+  /** It casts along with the first fighter: two of an ultimate at once. */
+  casts?: boolean;
 }
+
+/** How far an ultimate's target stands, by how it reaches (world units). */
+const NEAR: Partial<Record<CharacterId, number>> = {
+  auralynx: 120,
+  coilemur: 180,
+  shadopus: 130,
+  pangrove: 130,
+  terradon: 170,
+};
+export const targetDx = (id: string) => NEAR[id as CharacterId] ?? 215;
 
 export async function openMatch(browser: Browser): Promise<Page> {
   const context = await browser.newContext({
@@ -160,18 +177,23 @@ export async function seat(
       w.__tick = () => {
         // The first fighter's ultimate, its aim held on the second: a slow
         // cast lands where the aim is when it ends.
-        const [me, target] = a.players;
+        const target = a.players[1];
         if (w.__casting) {
           const slot = w.__casting.cast;
           w.__casting = {};
-          if (slot === m.ULT_SLOT) me.ult = 100;
-          a.submit(me, {
-            ...m.blankInput(),
-            seq: me.ack + 1,
-            aimX: target.x,
-            aimY: target.y,
-            ...(slot === undefined ? {} : { skill: slot }),
-          });
+          const casters = a.players.filter(
+            (_: any, i: number) => i === 0 || seats[i].casts,
+          );
+          for (const p of casters) {
+            if (slot === m.ULT_SLOT) p.ult = 100;
+            a.submit(p, {
+              ...m.blankInput(),
+              seq: p.ack + 1,
+              aimX: target.x,
+              aimY: target.y,
+              ...(slot === undefined ? {} : { skill: slot }),
+            });
+          }
         }
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
         a.tick();

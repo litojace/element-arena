@@ -6,7 +6,15 @@ import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { castUltimate, clearLane, FPS, openMatch, seat, step } from "./stage";
+import {
+  castUltimate,
+  clearLane,
+  FPS,
+  openMatch,
+  seat,
+  step,
+  targetDx,
+} from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "effect-sheets");
 const COURT = process.env.COURT ?? "tide-pools";
@@ -15,20 +23,12 @@ const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 const SKIN = process.env.SKIN ?? "";
 const EVERY = 0.2;
 const FILMED = Number(process.env.FILM_SECONDS) || 3.8;
-/** How far the target stands, by how the ultimate reaches (world units). */
-const NEAR: Partial<Record<CharacterId, number>> = {
-  auralynx: 120,
-  coilemur: 180,
-  shadopus: 130,
-  pangrove: 130,
-  terradon: 170,
-};
 
 for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
   if (ONLY.length && !ONLY.includes(id)) continue;
   test(`ultimate: ${id}`, async ({ browser }) => {
     const page = await openMatch(browser);
-    const dx = NEAR[id] ?? 215;
+    const dx = targetDx(id);
     await seat(
       page,
       [
