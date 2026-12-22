@@ -22,7 +22,7 @@ const itsEcho: ComicActor = {
   echo: true,
   afloat: true,
   noShadow: true,
-  spot: { x: 58, bottom: 40, height: 50 },
+  spot: { x: 58, bottom: 33.5, height: 34.5 },
 };
 const inTheDome = {
   backdrop: "heights-observatory",
@@ -51,7 +51,7 @@ const inTheDome = {
       picture: "heights-star-chart",
       front: true,
       afloat: true,
-      spot: { x: 58, bottom: 37, height: 26 },
+      spot: { x: 58, bottom: 31.5, height: 17.5 },
     },
   ],
 } satisfies Partial<ComicPanel>;
@@ -148,9 +148,9 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               who: "mystowl",
               from: 0,
               line: "story.ch4.dome.foresee",
-              left: 66,
+              left: 44,
               right: 2,
-              top: 8,
+              top: 2,
               at: 1900,
             },
             {

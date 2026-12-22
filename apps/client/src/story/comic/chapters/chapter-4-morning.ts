@@ -422,8 +422,8 @@ const inShifts: ComicPanel = {
   width: 1,
   ms: 5600,
   camera: {
-    from: { x: 10, y: -4, zoom: 1.25 },
-    to: { x: 22, y: -13, zoom: 1.45 },
+    from: { x: 8, y: -4, zoom: 1.2 },
+    to: { x: 15, y: -9, zoom: 1.3 },
     ms: 2600,
   },
   actors: [

@@ -302,9 +302,9 @@ export const weFindIt: ComicPanel = {
     {
       who: "tidefin",
       line: "story.ch4.evening.weStopIt",
-      left: 44,
-      right: 24,
-      top: 24,
+      left: 36,
+      right: 42,
+      top: 26,
       at: 2600,
     },
   ],
@@ -342,9 +342,9 @@ export const theWrongNote: ComicPanel = {
     {
       who: "astrabun",
       line: "story.ch4.evening.theWrongNote",
-      left: 24,
-      right: 44,
-      top: 24,
+      left: 43,
+      right: 28,
+      top: 33,
       at: 3000,
     },
   ],
@@ -379,8 +379,8 @@ export const areYouIn: ComicPanel = {
   },
   actors: [
     asleep,
-    cheering("wombolder", 40.5, 27),
-    cheering("tidefin", 48.5, 20),
+    cheering("tidefin", 42.5, 26),
+    cheering("wombolder", 50.5, 20),
     cheering("astrabun", 57.5, 26),
     cheering("auralynx", 64.5, 27, 2.2),
     {

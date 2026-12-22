@@ -118,7 +118,7 @@ export const CHAPTER_4_EDGE: Comic = {
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: OVER_THE_EDGE,
-            to: { x: 6, y: 4, zoom: 1.35 },
+            to: { x: 6, y: 7, zoom: 1.35 },
             ms: 3000,
           },
           actors: [dew, { ...leaningOut, facing: "left" }],

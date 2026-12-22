@@ -37,6 +37,8 @@ const BOWL_HEIGHT = 7;
 
 /** Panel 10: over Mystowl's shoulder, on you and Astrabun. */
 const OVER_ITS_SHOULDER = { x: 15, y: -21, zoom: 1.5 };
+/** Mystowl, the one whose shoulder it is. */
+const inFront = { x: 27.5, bottom: -11, height: 48 };
 const byTheStairs: ComicActor[] = [
   { ...asleep },
   {
@@ -228,8 +230,8 @@ export const CHAPTER_4_NEST: Comic = {
           ms: 4600,
           cues: [{ at: 300, cue: "greatSnore", volume: 0.3 }],
           camera: {
-            from: { x: 0, y: 10, zoom: 1.9 },
-            to: { x: 0, y: 14, zoom: 2.15 },
+            from: { x: 0, y: 13, zoom: 1.7 },
+            to: { x: 0, y: 17, zoom: 1.9 },
             ms: 4200,
           },
           actors: [asleep],
@@ -238,8 +240,8 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "snoozaku",
               line: "story.ch4.nest.getOut",
-              left: 20,
-              right: 20,
+              left: 14,
+              right: 14,
               top: 4,
               at: 1200,
             },
@@ -269,7 +271,7 @@ export const CHAPTER_4_NEST: Comic = {
               facing: "up",
               noShadow: true,
               beats: [{ at: 1700, pose: "basic" }],
-              spot: { x: 27.5, bottom: -9, height: 48 },
+              spot: inFront,
             },
           ],
           props: [...wisps, itsBowl],
@@ -278,7 +280,7 @@ export const CHAPTER_4_NEST: Comic = {
               who: "mystowl",
               line: "story.ch4.nest.walksThrough",
               left: 3,
-              right: 53,
+              right: 46,
               top: 4,
               at: 400,
             },
@@ -286,7 +288,7 @@ export const CHAPTER_4_NEST: Comic = {
               who: "mystowl",
               line: "story.ch4.nest.theDreamer",
               left: 3,
-              right: 53,
+              right: 46,
               top: 18,
               at: 1600,
             },
@@ -317,7 +319,7 @@ export const CHAPTER_4_NEST: Comic = {
           ms: 4600,
           camera: {
             from: OVER_ITS_SHOULDER,
-            to: { ...OVER_ITS_SHOULDER, zoom: 1.56 },
+            to: { ...OVER_ITS_SHOULDER, y: -17, zoom: 1.56 },
             ms: 2400,
           },
           actors: [
@@ -332,7 +334,7 @@ export const CHAPTER_4_NEST: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 27.5, bottom: -9, height: 48 },
+              spot: inFront,
             },
           ],
           props: [...wisps, itsBowl],
