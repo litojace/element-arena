@@ -3,34 +3,25 @@
  * by key: the server sends the words (older apps show them as they are),
  * and the client shows each in the player's language by its key
  * (apps/client/src/story/story-lines.ts, `story.line.<key>`).
+ *
+ * Each chapter's lines are its own file in lines/. Keys and words are each unique across chapters, since a line is
+ * known by its words (tests/unit/story-lines.test.ts): from chapter 2 on, a
+ * key starts with its chapter ("c2Again").
  */
-export const STORY_LINES = {
-  /** "Hold the Mountain" begins (chapter 1's Keeper, T8). */
-  notLooking: "It isn't looking at you anymore.",
-  /**
-   * Its circle landed without the player in it: the allies nudge them in
-   * their own voices, never a narrator (the story review "The Eighth
-   * Note", point 3). The first time, Terradon; from the second, Wombolder
-   * (the answer arrow follows, story/keeper-phase.ts).
-   */
-  roomForOne: "Terradon: …Room for one more.",
-  comingOrWhat: "Wombolder: You coming or what?",
-  /**
-   * The first Shared Meteor of each raid chapter that has one, before the
-   * phase, a line that grows (03-chapter-1.md, "T8"): the first lands on
-   * Terradon.
-   */
-  meteorShare: "Terradon: Mm. Heavy. Share?",
-  meteorSquish: "Wombolder: Circle! Everybody squish!",
-  /** Wombolder sits down in the circle, the first time. */
-  scootOver: "Wombolder: Scoot over.",
-  /** The player was in it: the stage is won. */
-  sitsDown: "Cragmuff sits down.",
-  /** Terradon's Stone shell stops a charge head-on, on cue (the allies' raid tricks). */
-  terradonBlocks: "Terradon: Mm. Got it.",
-  /** Wombolder rams Cragmuff into a pillar, on cue. */
-  wombolderRams: "Wombolder: Pillar! Mine!",
-} as const;
+import { C1_LINES } from "./lines/c1.js";
+
+/** Every chapter's lines: a new chapter adds its own here. */
+export const STORY_LINES_BY_CHAPTER = [C1_LINES] as const;
+
+type AllOf<U> = (U extends unknown ? (u: U) => void : never) extends (
+  all: infer A,
+) => void
+  ? A
+  : never;
+export const STORY_LINES = Object.assign(
+  {},
+  ...STORY_LINES_BY_CHAPTER,
+) as AllOf<(typeof STORY_LINES_BY_CHAPTER)[number]>;
 export type StoryLineKey = keyof typeof STORY_LINES;
 
 const BY_WORDS = new Map(

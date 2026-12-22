@@ -22,17 +22,18 @@ import {
   normalize,
   type Fighter,
   type Input,
-} from "../../../packages/shared/src/index.js";
-import { GRUMBLECRAG } from "../../../packages/shared/src/raid.js";
-import { STORY_LINES } from "../../../packages/shared/src/story/lines.js";
-import { clearWalk, route, type Point } from "./court-route.js";
-import { raidChargeKind } from "./raid-ai.js";
+} from "../../../../../packages/shared/src/index.js";
+import { GRUMBLECRAG } from "../../../../../packages/shared/src/raid.js";
+import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
+import { raidChargeKind } from "../../raid-ai.js";
 import type {
   RaidStoryContext,
   RaidStoryCues,
   RaidStoryHint,
   RaidStoryPhase,
-} from "./raid-story.js";
+} from "../../raid-story.js";
+import { near, say, unstick, walkRound, walkTo } from "./ally-moves.js";
+import type { StoryKeeper } from "./keeper.js";
 
 /** The phase's numbers, from the design (03-chapter-1.md, "T8"). */
 export const HOLD_THE_MOUNTAIN = {
@@ -63,21 +64,6 @@ export const HOLD_THE_MOUNTAIN = {
   standsAt: 0.5,
 } as const;
 
-/** Move a fighter caught in a wall to the nearest open spot. */
-function unstick(p: Fighter) {
-  for (let reach = 8; reach <= 240; reach += 8)
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      const x = p.x + Math.cos(a) * reach,
-        y = p.y + Math.sin(a) * reach;
-      if (!blocked(x, y)) {
-        p.x = x;
-        p.y = y;
-        return;
-      }
-    }
-}
-
 /** The phase for a stage whose player and allies are these fighters. */
 export function holdTheMountain(
   playerId: string,
@@ -91,26 +77,7 @@ export function holdTheMountain(
     x: n.brace.x + dx,
     y: n.brace.y + 60,
   }));
-  /** Each bot's way round the pillars (court-route.ts), walked point by point. */
-  const ways = new Map<string, Point[]>();
-  /** The next step of `bot`'s walk to `goal`: a new way when it has none for this goal, or a push took it off the one it had. */
-  const stepTo = (bot: Fighter, goal: Point) => {
-    let way = ways.get(bot.id);
-    const end = way?.at(-1);
-    if (
-      !way?.length ||
-      end?.x !== goal.x ||
-      end?.y !== goal.y ||
-      !clearWalk(bot, way[0])
-    )
-      ways.set(bot.id, (way = route(bot, goal)));
-    while (
-      way.length > 1 &&
-      Math.hypot(way[0].x - bot.x, way[0].y - bot.y) < 14
-    )
-      way.shift();
-    return normalize(way[0].x - bot.x, way[0].y - bot.y);
-  };
+  const stepTo = walkRound();
   const circle = (ctx: RaidStoryContext) =>
     ctx.arena.raid.warnings.find((w) => w.kind === "share");
   const form = (ctx: RaidStoryContext) => {
@@ -413,17 +380,6 @@ function nearestPillar(ctx: RaidStoryContext, to: Fighter) {
       : best,
   );
 }
-/** Walk toward a spot (kept on the court), then stand. */
-function walkTo(bot: Fighter, input: Input, at: { x: number; y: number }) {
-  const x = Math.max(90, Math.min(RULES.width - 90, at.x)),
-    y = Math.max(90, Math.min(RULES.height - 90, at.y));
-  if (Math.hypot(x - bot.x, y - bot.y) < 14) return { ...input, dx: 0, dy: 0 };
-  const d = normalize(x - bot.x, y - bot.y);
-  return { ...input, dx: d.x, dy: d.y };
-}
-/** A warning about to land on or near a fighter. */
-const near = (p: Fighter, w: { x: number; y: number; radius: number }) =>
-  Math.hypot(p.x - w.x, p.y - w.y) < w.radius + RULES.radius + 40;
 /**
  * What an ally says the first time it sits down in the phase's circle
  * (03-chapter-1.md, "T8": Wombolder walks in, sits against the wall,
@@ -432,15 +388,6 @@ const near = (p: Fighter, w: { x: number; y: number; radius: number }) =>
 const SEATED_LINES: Partial<Record<Fighter["character"], string>> = {
   wombolder: STORY_LINES.scootOver,
 };
-/** Each trick's callout line once a cue, in the raid's callout row. */
-const said = new WeakMap<RaidStoryContext["arena"], Set<string | number>>();
-function say(ctx: RaidStoryContext, cue: string | number, line: string) {
-  let lines = said.get(ctx.arena);
-  if (!lines) said.set(ctx.arena, (lines = new Set()));
-  if (lines.has(cue)) return;
-  lines.add(cue);
-  ctx.arena.raid.message = line;
-}
 /** Where on the lane, from Cragmuff, Terradon stands to meet the charge. */
 const BLOCK_AT = 0.35;
 /** Burrow Rush: Wombolder's first skill, its reach for the ram, and where it rams from. */
@@ -449,3 +396,10 @@ const RAM_REACH = 240;
 const RAM_FROM = 190;
 /** How far behind a pillar, from its middle, an ally stands to bait the charge. */
 const BAIT_BEHIND = 150;
+
+/** Chapter 1's Keeper stage (keepers.ts). */
+export const CRAGMUFF: StoryKeeper = {
+  phase: ({ playerId, allies }) => holdTheMountain(playerId, allies),
+  cues: ({ playerId, allies }) => cragmuffCues(playerId, allies),
+  hint: ({ playerId, allies }) => cragmuffAllies(playerId, allies),
+};
