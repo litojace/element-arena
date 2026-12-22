@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { openHub, openPlayModes, skipTour } from "./helpers";
+// @ts-ignore
+import { chest } from "./art.mjs";
+// @ts-ignore
+import { frontChest } from "./front.mjs";
+const OUT = process.env.VISUAL_SHOTS;
+const state = (ch: string) => {
+  const at = STORY_CHAPTERS.findIndex((c) => c.id === ch);
+  const won = (id: string, stars: number) => ({ id, stars, bestSeconds: 60, clears: 1, encore: false });
+  const stages = [...STORY_CHAPTERS.slice(0, at).flatMap((c) => c.stages.map((s) => won(s.id, 7))), ...STORY_CHAPTERS[at].stages.slice(0, 5).map((s, i) => won(s.id, i % 2 ? 3 : 7))];
+  return buildStoryState({ stages, claims: [...stages.map((s) => "stage:" + s.id), `chest:${ch}:6`] }, STORY_CHAPTERS.map((c) => ({ chapter: c.id, released: true })), STORY_CONTENT, STORY_CHAPTERS);
+};
+const CSS = `
+:root[data-ui="poster"] .wt-chests.zz .wt-chests-track{width:240px;margin-right:24px}
+:root[data-ui="poster"] .wm-body > .wt-chests.zz{margin-top:6px}
+.zz .wt-chest{width:48px!important}
+.zz .cx{position:absolute;left:50%;top:-6px;width:44px;height:40px;transform:translateX(-50%);overflow:visible}
+.zz .cx-closed{filter:saturate(.72) brightness(.86)}
+.zz .wt-chest b{bottom:-2px}`;
+for (const [ch, el] of [["c1", "earth"], ["c3", "shadow"]] as const)
+  for (const dsf of [2, 8])
+    test(`chests ${ch} ${dsf}`, async ({ browser }) => {
+      test.setTimeout(240000);
+      const page = await browser.newPage({ viewport: { width: 667, height: 375 }, isMobile: true, hasTouch: true, deviceScaleFactor: dsf });
+      await skipTour(page);
+      await page.addInitScript((s) => { (window as any).__story = s; }, state(ch));
+      await openHub(page);
+      await openPlayModes(page);
+      await page.locator('.play-modes [data-play="story"]').click();
+      await expect(page.locator(".wm-screen .wm-region").first()).toBeVisible();
+      await page.click("[data-wm-trail]");
+      await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, { timeout: 30000 });
+      await page.waitForTimeout(800);
+      const bar = page.locator(".wt-chests");
+      const b = (await bar.boundingBox())!;
+      const clip = { x: b.x - 8, y: b.y - 16, width: 372, height: 76 };
+      const today = await bar.innerHTML();
+      const set = (html: string, zz: boolean) => bar.evaluate((e, [h, z, k]) => { e.innerHTML = h as string; e.classList.toggle("zz", z as boolean); (e as HTMLElement).style.setProperty("--k", `var(--el-${k})`); }, [html, zz, el] as const);
+      await page.addStyleTag({ content: CSS });
+      const shot = (n: string) => page.screenshot({ path: `${OUT}/${ch}-${dsf}-${n}.png`, clip });
+      await shot("today");
+      for (const [dir, draw] of [["a", (n: number, s: string) => frontChest(n, s)], ["b", (n: number, s: string) => chest(n, s, "corner")]] as const)
+        for (const s of ["closed", "ready", "open", "mix"]) {
+          let i = 0; const steps = [6, 12, 18, 24], mix = ["open", "ready", "closed", "closed"];
+          await set(today.replace(/<svg class="wt-chest-art[\s\S]*?<\/svg>/g, () => { const k = i++; return draw(steps[k], s === "mix" ? mix[k] : s); }), true);
+          await shot(`${dir}-${s}`);
+          if (s === "mix" && dsf === 2) await page.screenshot({ path: `${OUT}/${ch}-full-${dir}.png` });
+        }
+    });
