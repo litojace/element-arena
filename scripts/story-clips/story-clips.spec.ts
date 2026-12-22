@@ -84,6 +84,7 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
         false,
         game,
       );
+      w.__floor.playAs(() => w.__hands ?? {});
       w.__floor.snapshot();
       w.__told = () => {
         const s = w.__floor.arena.snapshot().story;
@@ -127,18 +128,16 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
         ([hands, f, dances]) => {
           const w = window as any,
             { arena, step } = w.__floor;
-          step(
-            1 / 30,
-            dances
-              ? "dance"
-              : {
-                  dx: hands.dx ?? 0,
-                  dy: hands.dy ?? 0,
-                  basic: !!hands.basic,
-                  dash: !!hands.dash,
-                  ...(hands.eighth ? { skill: 3 } : {}),
-                },
-          );
+          w.__hands = dances
+            ? "dance"
+            : {
+                dx: hands.dx ?? 0,
+                dy: hands.dy ?? 0,
+                basic: !!hands.basic,
+                dash: !!hands.dash,
+                ...(hands.eighth ? { skill: 3 } : {}),
+              };
+          step(1 / 30);
           const fawn = arena.players.find((p: any) => p.body);
           const me = arena.players.find((p: any) => p.id === "me");
           return {

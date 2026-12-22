@@ -1,7 +1,10 @@
 /**
  * Local capture fixture: a stage of the finale as the server builds it, run
- * in the page with no accounts or rewards: First Tussle, or "Shh". The client sees its snapshots as it would a real
- * room's. `step` runs the room on; `play` runs it live, frame by frame.
+ * in the page with no accounts or rewards. The client sees its snapshots as
+ * it would a real room's. `step` runs the room on, with the hands given;
+ * `play` runs it live, frame by frame. After `playAs`, what the client sends
+ * is what the room gets, as in a match, so its own prediction and aim are
+ * right too: the clips' way.
  */
 import {
   RULES,
@@ -27,6 +30,9 @@ import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/final
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
 import { octaveDancer } from "../../helpers/octave-dancer";
 import { lastNote } from "../../../apps/client/src/story/finale/last-note";
+
+/** What the player does in a tick; "dance": what the Octave asks. */
+type Hands = Partial<Input> | "dance";
 
 /** The finale's stages a scene is played in. */
 const STAGES = { shy: FINALE_T3, octave: FINALE_T4, tussle: FINALE_T5 };
@@ -82,22 +88,24 @@ export function createFloorDemo(
   let seq = 0;
   const dancer = octaveDancer();
   /** Plays the Octave's note as the screen asks it. */
-  const dance = () => {
+  const dance = (): Partial<Input> => {
     const told = arena.snapshot().story?.octave;
     return told ? dancer(told, me, arena.players, arena.time) : {};
   };
-  const tick = (hands?: Partial<Input> | "dance") => {
-    const input = hands === "dance" ? dance() : hands;
-    if (input) {
-      const fawn = arena.players.find((p) => p.body)!;
-      arena.submit(me, {
-        ...blankInput(),
-        aimX: fawn.x,
-        aimY: fawn.y,
-        ...input,
-        seq: ++seq,
-      });
-    }
+  const played = (hands: Hands): Partial<Input> => {
+    const fawn = arena.players.find((p) => p.body)!;
+    return {
+      aimX: fawn.x,
+      aimY: fawn.y,
+      ...(hands === "dance" ? dance() : hands),
+    };
+  };
+  /** The client's own inputs move you. */
+  let sends = false;
+  const tick = (hands?: Hands) => {
+    if (sends) arena.drainInputs();
+    else if (hands)
+      arena.submit(me, { ...blankInput(), ...played(hands), seq: ++seq });
     arena.tick(1 / RULES.tick);
   };
   return {
@@ -105,7 +113,17 @@ export function createFloorDemo(
     me,
     begin,
     snapshot: emit,
-    step(seconds: number, input?: Partial<Input> | "dance") {
+    /** From here on you play through the client, with these hands on it. */
+    playAs(hands: () => Hands) {
+      sends = true;
+      w.__emit = (event: string, data: unknown) => {
+        if (event !== "input") return;
+        // The client predicts from the very input it sends.
+        const input = Object.assign(data as Input, played(hands()));
+        arena.enqueue(me, { ...input });
+      };
+    },
+    step(seconds: number, input?: Hands) {
       for (let t = 0; t < seconds - 1e-6; t += 1 / RULES.tick) tick(input);
       emit();
     },

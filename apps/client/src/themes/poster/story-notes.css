@@ -179,7 +179,7 @@
 }
 /* One of the seven as it sounds: smaller than the eighth, in its colour. */
 :root[data-ui="poster"] .story-word.is-sung > b {
-  font-size: 28px;
+  font-size: 34px;
   color: var(--note);
   -webkit-text-stroke-width: 6px;
   animation: story-word-fade 1200ms linear both;

@@ -13,18 +13,14 @@
 import type { Snapshot } from "../../../../../packages/shared/src/index";
 import type { HeldSound } from "../../sounds/held-sound";
 import { reducedMotion } from "../../reduced-motion";
-import type { SoundId } from "../../sounds/sound-files";
 import type { ComicYou, PreparedComic } from "../comic/comic-screen";
-import { comicCall, type ComicAudio } from "../comic/comic-sounds";
+import { comicCall } from "../comic/comic-sounds";
 import type { Comic } from "../comic/comic-types";
 import { COMIC_CUES } from "../comic/cues";
+import type { FloorAudio } from "../floor/floor-drawing";
 import { eighthButton } from "../floor/floor-rules";
 import { openTouchLight, type ScreenPoint } from "./touch-light";
 
-/** What it plays through: the game's AudioManager. */
-export interface LastNoteAudio extends ComicAudio {
-  hold(sound: SoundId, volume?: number): HeldSound | undefined;
-}
 /** How long the seven take to hand over to the note, which has them too. */
 export const HAND_OVER_SECONDS = 0.6;
 /** How long they take to fall silent when you leave before the press. */
@@ -35,12 +31,12 @@ class LastNote {
   private waiting = false;
   private sung = false;
   private seven?: HeldSound;
-  private audio?: LastNoteAudio;
+  private audio?: FloorAudio;
   private page?: PreparedComic;
   private carrying = false;
 
   /** Paint the page the note opens, before the room starts. */
-  async preparePage(comic: Comic, you: ComicYou, audio: LastNoteAudio) {
+  async preparePage(comic: Comic, you: ComicYou, audio: FloorAudio) {
     this.page?.drop();
     this.page = undefined;
     const { prepareComic } = await import("../comic/comic-screen");
@@ -56,7 +52,7 @@ class LastNote {
   follow(
     state: Snapshot | undefined,
     pressed: boolean,
-    audio: LastNoteAudio,
+    audio: FloorAudio,
     touch: () => ScreenPoint | undefined,
   ) {
     const eighth = eighthButton(state);
@@ -71,7 +67,7 @@ class LastNote {
     if (!this.sung && (pressed || eighth === "sounds")) this.sing(audio, touch);
   }
 
-  private sing(audio: LastNoteAudio, touch: () => ScreenPoint | undefined) {
+  private sing(audio: FloorAudio, touch: () => ScreenPoint | undefined) {
     this.sung = true;
     audio.sfx(comicCall("eighthNote"), COMIC_CUES.eighthNote.recording);
     this.seven?.end(HAND_OVER_SECONDS);

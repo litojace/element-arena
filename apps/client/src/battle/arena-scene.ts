@@ -2371,6 +2371,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       drawnAt: (id) => this.positions.get(id),
       reduced: reducedMotion,
       word: (word) => kit.showStoryWord(this, word, reducedMotion),
+      audio,
     });
     // Epic and Mythical skins recolour their wearer's moves (shapes never change).
     const tints = new Map(

@@ -1,5 +1,7 @@
-"""Cut the finale's two sounds from CC0 files: the seven notes the Keepers
-hold while Fawnfare waits (story-seven-held, a loop), and the eighth, the
+"""Cut the finale's sounds from CC0 files: the seven notes the Keepers hold
+while Fawnfare waits (story-seven-held, a loop), each of them alone as the
+Octave builds them up (story-held-do to -ti, loops), Fawnfare trying each
+there (story-fawn-hum), and the eighth, the
 player's own (story-eighth-note), with those seven still under it.
 
 The seven are the scale laid out in fifths, FA DO SOL RE LA MI TI from the
@@ -36,6 +38,7 @@ PERIOD, SPARE = 6.0, 1.0
 # Both are long, steady tones: they stay whole at a lower rate, under the
 # 64 KB each sound keeps to (tests/unit/story-sounds.test.ts).
 LONG_RATE = "56k"
+ONE_RATE = "48k"
 # One voice's breath in the loop, and how many cover a period, overlapped.
 BREATH, BREATHS = 3.0, 4
 
@@ -55,27 +58,65 @@ def sung(semitones, seconds, start):
     return y / np.sqrt(np.mean(y**2))
 
 
-def around(semitones, seed):
-    """One period of a note held for ever: breaths laid round a circle."""
+def in_step(semitones, start, at, breath):
+    """`start`, moved less than a cycle, so that a breath from there laid `at`
+    seconds round the loop is in step with the others: their note's waves add
+    up and never cancel."""
+    hz = C4 * 2 ** (semitones / 12)
+    turns = round(hz * PERIOD) / PERIOD  # a whole number of cycles a loop
+    y = sung(semitones, breath, start)
+    t = np.arange(len(y)) / SR
+    has = np.angle(np.sum(y * np.hanning(len(y)) * np.exp(-2j * np.pi * turns * t)))
+    wants = 2 * np.pi * turns * at
+    return start + ((wants - has) / (2 * np.pi) % 1) / turns
+
+
+def around(semitones, seed, steady=False):
+    """One period of a note held for ever: breaths laid round a circle.
+    `steady` is for a note heard alone: they lie in step, and are short
+    enough that even the highest never runs out and turns back in one."""
+    breath, breaths, later = (1.5, 8, 0.04) if steady else (BREATH, BREATHS, 0.23)
     n = int(PERIOD * SR)
     out = np.zeros(n)
-    k = int(BREATH * SR)
+    k = int(breath * SR)
     window = np.sin(np.linspace(0, np.pi, k, endpoint=False))
-    for i in range(BREATHS):
-        at = int(((i + seed / 7) / BREATHS) * n)
-        y = sung(semitones, BREATH, 0.2 + 0.23 * i)[:k] * window
+    for i in range(breaths):
+        at = int(((i + seed / 7) / breaths) * n)
+        start = (0.1 if steady else 0.2) + later * i
+        if steady:
+            start = in_step(semitones, start, at / SR, breath)
+        y = sung(semitones, breath, start)[:k] * window
         out[(at + np.arange(k)) % n] += y
     return out / np.sqrt(np.mean(out**2))
 
 
-def held(only=SEVEN, seconds=PERIOD + 2 * SPARE):
+def held(only=SEVEN, seconds=PERIOD + 2 * SPARE, steady=False):
     """Those of the seven, held `seconds` from the loop's own start."""
     n = int(seconds * SR)
-    one = sum(around(s, i) * level for i, (name, (s, level)) in enumerate(SEVEN.items()) if name in only)
+    one = sum(around(s, i, steady) * level for i, (name, (s, level)) in enumerate(SEVEN.items()) if name in only)
     return np.resize(one, n)
 
 
-save("story-seven-held", held(), bitrate=LONG_RATE)
+chord = held()
+save("story-seven-held", chord, bitrate=LONG_RATE)
+# The same seven one by one, as the Octave sounds them. Each file is as loud
+# as it can be, so each one's `gain` (story-finale.ts) is its share of the
+# chord's: played together they are as loud as the chord, note for note.
+# The low ones have their own octaves over them, quieter: a phone's speaker
+# plays little under 300 Hz, and alone they would hardly be there.
+OCTAVES = {FA: [(-7, 0.6), (5, 0.4)], DO: [(0, 0.55)], "SOL": [(7, 0.3)]}
+for name in SEVEN:
+    one = held((name,), steady=True)
+    for semitones, level in OCTAVES.get(name, []):
+        above = around(semitones, 3, steady=True) * level * SEVEN[name][1]
+        one += np.resize(above, len(one))
+    share = np.max(np.abs(one)) / np.max(np.abs(chord))
+    save(f"story-held-{name.lower()}", one, bitrate=ONE_RATE)
+    print(f"  gain: {share:.3f} of story-seven-held's")
+
+# Fawnfare trying the Keeper's note: a short, soft hum, true at C5. How flat
+# it hums is the game's (story/octave/octave-sounds.ts).
+save("story-fawn-hum", fade(sung(12, 0.95, 0.3), 0.12, 0.45))
 
 LONG = 7.0
 stay = [n for n in SEVEN if n not in (FA, TI)]

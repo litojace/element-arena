@@ -9,6 +9,7 @@ import type Phaser from "phaser";
 import {
   OCTAVE,
   OCTAVE_BUBBLE_ID,
+  type OctaveSnapshot,
   fizzSpot,
 } from "../../../../../packages/shared/src/story/octave-game";
 import {
@@ -25,6 +26,7 @@ import { KEEPER_ROWS, type Spot } from "./keeper-table";
 import { NOTE_CUES } from "./note-cues";
 import { noteName } from "./note-words";
 import { OctaveKeeper } from "./octave-keeper";
+import { OctaveSounds } from "./octave-sounds";
 import { KEEPER_COUNT, OctaveTimeline } from "./octave-timeline";
 
 const BUBBLE_NOTE = OCTAVE_NOTES.findIndex((n) => n.name === "RE");
@@ -32,12 +34,16 @@ const TWINS_NOTE = OCTAVE_NOTES.findIndex((n) => n.name === "TI");
 /** Crackle hovers this far past Fizz while the ribbon is up. */
 const CRACKLE_PAST = { x: -170, y: -58 };
 
+/** Each note is lettered in the middle of the floor: nobody stands there. */
+const LETTERED = { x: OCTAVE.start.x, y: OCTAVE.start.y };
+
 /** What one scene has of the Octave. */
 class Stage {
   readonly timeline = new OctaveTimeline();
   private readonly keepers: OctaveKeeper[];
   private drawnAt?: number;
   private bubbleAt: Spot = noteSpot(BUBBLE_NOTE);
+  private sounds?: OctaveSounds;
   /** What has been said, sounded or burst already, each once. */
   private readonly told = new Set<string>();
 
@@ -53,6 +59,7 @@ class Stage {
     const octave = state.story?.octave;
     if (!octave) return;
     this.timeline.hear(octave);
+    this.sound(frame, octave);
     const dt = Math.max(0, Math.min(0.1, clock - (this.drawnAt ?? clock)));
     this.drawnAt = clock;
     const bubble = frame.drawnAt(OCTAVE_BUBBLE_ID);
@@ -84,6 +91,17 @@ class Stage {
       });
   }
 
+  /** The room sounds while it plays; its result is quiet. */
+  private sound({ state, audio, time }: FloorFrame, octave: OctaveSnapshot) {
+    if (state.phase === "finished") return this.hush();
+    this.sounds ??= new OctaveSounds(audio);
+    if (state.phase === "playing") this.sounds.follow(octave, time);
+  }
+  hush() {
+    this.sounds?.end();
+    this.sounds = undefined;
+  }
+
   /** Where a note brings its Keeper's bodies out to, if it does. */
   private outAt(note: number): (Spot | undefined)[] {
     if (note === BUBBLE_NOTE) return [this.bubbleAt];
@@ -97,8 +115,7 @@ class Stage {
     if (since === undefined) return;
     heldNote(fx, note, ramp((time - since) / 0.4));
     if (this.once(`sung-${note}`)) {
-      const { x, y } = noteSpot(note);
-      word({ look: "sung", note, text: `${noteName(note)}!`, x, y: y - 64 });
+      word({ look: "sung", note, text: `${noteName(note)}!`, ...LETTERED });
     }
   }
 
@@ -131,7 +148,10 @@ function stageOf({ scene, depthOf }: Pick<FloorFrame, "scene" | "depthOf">) {
   if (!stage) {
     stage = new Stage(scene, depthOf);
     stages.set(scene, stage);
-    scene.events.once("shutdown", () => stages.delete(scene));
+    scene.events.once("shutdown", () => {
+      stages.get(scene)?.hush();
+      stages.delete(scene);
+    });
   }
   return stage;
 }

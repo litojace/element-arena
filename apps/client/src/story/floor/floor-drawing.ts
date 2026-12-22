@@ -1,12 +1,19 @@
 /**
- * What a floor game draws that belongs to no one body: its Keepers, its
- * spots, its cues. One file a game, listed in floor-drawings.ts, drawn from
+ * What a floor game draws and sounds that belongs to no one body: its
+ * Keepers, its spots, its cues. One file a game, listed in floor-drawings.ts, drawn from
  * the snapshot once a frame.
  */
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import type { Fx } from "../../fx-engine";
+import type { HeldSound } from "../../sounds/held-sound";
+import type { SoundId } from "../../sounds/sound-files";
+import type { ComicAudio } from "../comic/comic-sounds";
 import type { StoryWord } from "./story-word";
+
+export interface FloorAudio extends ComicAudio {
+  hold(sound: SoundId, volume?: number): HeldSound | undefined;
+}
 
 export interface FloorFrame {
   scene: Phaser.Scene;
@@ -27,6 +34,8 @@ export interface FloorFrame {
   reduced: boolean;
   /** Letter a word over the fight, once. */
   word: (word: StoryWord) => void;
+  /** What its sounds play through: the game's AudioManager. */
+  audio: FloorAudio;
 }
 
 export interface FloorDrawing {
