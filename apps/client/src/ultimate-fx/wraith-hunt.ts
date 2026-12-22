@@ -5,7 +5,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
 import { cutAtFloor, type Pen } from "./cut-at-floor";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
+import { edgeLeft, floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
 import { WRAITH, scythe, wraithFigure, type WraithPose } from "./wraith-figure";
 
@@ -145,6 +145,24 @@ function windup(
     );
 }
 
+/** Its reach on the floor: what touches it is hit. */
+function reach(fx: Fx, z: Zone, shown: number) {
+  const r = z.radius;
+  fx.essential(() => {
+    fx.floorSolid
+      .fillStyle(WRAITH.hollow, 0.36 * shown)
+      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 32);
+    floorEdge(
+      fx,
+      z.x,
+      z.y,
+      r,
+      { width: 3, color: WRAITH.rim, ink: WRAITH.ink },
+      shown,
+    );
+  });
+}
+
 /** The figure over the spot `at`, `up` of it out of the floor. */
 function pose(
   at: Pt,
@@ -183,7 +201,6 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     life = Math.max(0.1, z.until - born),
     t = lifeOf(z, progress) * life,
     time = now / 1000,
-    r = z.radius,
     up = fx.reduced ? 1 : 0.42 + 0.58 * ease(Math.min(1, t / CLIMB)),
     shown = smoothstep(0, 0.12, t);
   follow(kept, z, fx.time);
@@ -194,20 +211,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     46,
     1 - smoothstep(CLIMB * 0.6, CLIMB * 1.4, t),
   );
-  fx.essential(() => {
-    // Its reach on the floor: what touches it is hit.
-    fx.floorSolid
-      .fillStyle(WRAITH.hollow, 0.36 * shown)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 32);
-    floorEdge(
-      fx,
-      z.x,
-      z.y,
-      r,
-      { width: 3, color: WRAITH.rim, ink: WRAITH.ink },
-      shown,
-    );
-  });
+  reach(fx, z, shown);
   const fly = fx.reduced ? { x: 0, y: 0 } : kept.fly,
     p = pose(z, up, fly, kept.face, time, z.id % 9),
     s = fx.reduced ? undefined : sweeping(z, born + t);
@@ -350,6 +354,7 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
         ? { x: 0, y: 0 }
         : { x: kept.fly.x * calm, y: kept.fly.y * calm },
       p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9);
+    reach(fx, z, edgeLeft(k * seconds));
     if (fx.reduced) {
       carried(g, p, 1 - k);
       return;

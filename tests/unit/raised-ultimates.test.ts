@@ -157,6 +157,22 @@ describe("the raised ultimates draw the true edge", () => {
     expect(Math.max(...tops) - Math.min(...tops)).toBeGreaterThan(40);
   });
 
+  // Sunfire's gold rim and the wraith's circle went in a single frame.
+  for (const id of ["cindrake", "duskveil"] as const)
+    for (const reduced of [false, true])
+      it(`${id}: its edge fades once it is over${reduced ? ", less motion" : ""}`, () => {
+        const { scene, graphics, rings, runHeld } = fakeScene({ held: true }),
+          z = zoneOf(ultimate(id), 90, 3);
+        Object.assign(fxFor(scene), { reduced });
+        drawZone(graphics(), z, 0.5, 1500, reduced);
+        rings.length = 0;
+        runHeld();
+        const edge = rings.filter((q) => Math.abs(q.wide - 180) < 0.01);
+        // As strong as it was at first, gone at the last.
+        expect(edge[1]?.alpha).toBeCloseTo(1, 5);
+        expect(edge.at(-1)?.alpha).toBe(0);
+      });
+
   it("duskveil: with less motion it fades holding its scythe, hands and all", () => {
     const { scene, graphics, lines } = fakeScene(),
       z = zoneOf(ultimate("duskveil"), 50, 3),

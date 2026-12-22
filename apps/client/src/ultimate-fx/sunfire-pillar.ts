@@ -16,7 +16,7 @@ import {
 import { fireColumn } from "./fire-column";
 import { fireDrake } from "./fire-drake";
 import { FIRE, flameTongue } from "./flames";
-import { floorEdge } from "./floor-edge";
+import { edgeLeft, floorEdge } from "./floor-edge";
 import { rounded } from "./rounded";
 import { SQ, onRing } from "./solids";
 import { drawnMemory } from "./drawn-memory";
@@ -55,6 +55,10 @@ const COOLS = 0.3,
 /** How much of the sun is lit when the cast lets go. */
 const CARVED = 0.35;
 
+/** Its true edge, the same while it is called, burns and goes out. */
+const goldRim = (fx: Fx, x: number, y: number, r: number, alpha: number) =>
+  floorEdge(fx, x, y, r, { width: 4, color: GOLD, ink: INK }, alpha);
+
 /** The sun cut in the floor: `k` of its rays are lit. */
 function carvedSun(
   fx: Fx,
@@ -69,7 +73,7 @@ function carvedSun(
     fx.floorSolid
       .fillStyle(color, (0.1 + 0.16 * k) * alpha)
       .fillEllipse(x, y, r * 2, r * 2 * SQ, 48);
-    floorEdge(fx, x, y, r, { width: 4, color: GOLD, ink: INK }, alpha);
+    goldRim(fx, x, y, r, alpha);
     const ray = (i: number, grow: number) => {
       const a = (i * TAU) / RAYS - Math.PI / 2;
       return [
@@ -326,6 +330,7 @@ const pillars = drawnMemory(
         1 - smoothstep(0.6, 1, k),
         id,
       );
+      fx.essential(() => goldRim(fx, x, y, r, edgeLeft(k * seconds)));
     });
   },
 );
@@ -403,9 +408,7 @@ function burning(
     // The floor burns to the last moment, so its flames stay.
     lip = smoothstep(0, 0.12, left);
   lavaFloor(fx, z.x, z.y, r, 1, 1, z.id);
-  fx.essential(() =>
-    floorEdge(fx, z.x, z.y, r, { width: 4, color: GOLD, ink: INK }, 1),
-  );
+  fx.essential(() => goldRim(fx, z.x, z.y, r, 1));
   fx.glow(z.x, z.y, r * 1.25, z.color, 0.4 * (1 - go), true);
   flameLip(fx, z, r, "far", grown * lip, time);
   const g = fx.stand(foot),
