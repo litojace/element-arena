@@ -16,6 +16,8 @@ export interface Carried {
    * and turned, in radians.
    */
   held?: { x: number; y: number; r: number };
+  /** Turned about its own middle, radians: level, on a part held at a slant. */
+  turn?: number;
   /**
    * Its left, top and width in the art's 100 units, in each view it shows
    * in, over all the pet's parts (a view left out: it is hidden there).

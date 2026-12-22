@@ -3,6 +3,7 @@
  * guests registered here, a line for each file of theirs.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
 import type { Guest } from "./guest";
@@ -36,7 +37,7 @@ export function speakerTag(who: ComicSpeaker): {
 } {
   if (isGuest(who)) {
     const { name, element }: Guest = GUESTS[who];
-    return { name, element };
+    return { name: typeof name === "string" ? name : t(name.line), element };
   }
   const { name, element } = CHARACTERS[who];
   return { name, element: element.toLowerCase() };

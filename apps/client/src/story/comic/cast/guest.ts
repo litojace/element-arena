@@ -10,6 +10,7 @@
 import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
+import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 
 /** What a figure does this frame. */
@@ -63,8 +64,9 @@ export type RigMaker = (
 ) => ComicRig;
 
 export interface Guest {
-  /** Its name on its bubbles (a proper name: the same in every language). */
-  name: string;
+  /** Its name on its bubbles: a proper name, the same in every language, or
+   *  `{ line }` for one with a title in it. */
+  name: string | { line: MessageKey };
   /** The element whose colour its name tag takes (lowercase, --el-*). */
   element: string;
   /** How much wider than a champion it stands, for its shadow on the ground. */

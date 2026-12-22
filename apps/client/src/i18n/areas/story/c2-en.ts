@@ -16,6 +16,7 @@ export const storyC2 = {
   "story.ch2.before.last":
     "Last time: a mountain sat down. Then the well filled with the sea.",
   // Before T1 (panels 1 to 3b).
+  "story.ch2.captainBarnacle": "Captain Barnacle",
   "story.ch2.opening.place":
     "Pearlwater Shallows. The tide keeps its own hours. Lately, nobody else's.",
   "story.ch2.opening.holdOn": "Afternoon. You'll want to hold on to something.",

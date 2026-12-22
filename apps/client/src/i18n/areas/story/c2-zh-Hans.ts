@@ -6,6 +6,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.kicker": "第2章",
   "story.ch2.title": "退潮的时候",
   "story.ch2.before.last": "上回说到：一座山坐下了。接着，井里灌满了海水。",
+  "story.ch2.captainBarnacle": "Barnacle 船长",
   "story.ch2.opening.place":
     "珍珠浅滩。潮水有自己的钟点。最近，它谁的钟点都不管。",
   "story.ch2.opening.holdOn": "下午好。你最好抓住点什么。",

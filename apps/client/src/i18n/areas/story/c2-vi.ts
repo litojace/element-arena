@@ -7,6 +7,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "Lúc Triều Rút",
   "story.ch2.before.last":
     "Lần trước: một ngọn núi ngồi xuống. Rồi giếng đầy nước biển.",
+  "story.ch2.captainBarnacle": "Thuyền trưởng Barnacle",
   "story.ch2.opening.place":
     "Đầm Ngọc Trai. Thủy triều có giờ của nó. Dạo này, chẳng theo giờ ai.",
   "story.ch2.opening.holdOn": "Chào buổi chiều. Nhóc nên bám vào gì đi.",

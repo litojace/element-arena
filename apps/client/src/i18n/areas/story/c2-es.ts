@@ -7,6 +7,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "Cuando baja la marea",
   "story.ch2.before.last":
     "Antes: una montaña se sentó. Luego el pozo se llenó de mar.",
+  "story.ch2.captainBarnacle": "Capitán Barnacle",
   "story.ch2.opening.place":
     "Bajíos Aguaperla. La marea tiene su horario. Últimamente, solo el suyo.",
   "story.ch2.opening.holdOn": "Buenas tardes. Te conviene agarrarte de algo.",

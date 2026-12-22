@@ -58,13 +58,16 @@ export interface ActorLeg {
 /** A painted picture a figure has with it (cast/thing-in-hand.ts). */
 export interface ThingInHand {
   picture: string;
-  /** Its middle, from the figure's feet, and its width, in rig units: a
-   *  champion is about 100 tall. */
+  /** Its middle, from where the figure's rig stands (a champion's chest, 22
+   *  over its feet; a villager's feet) as it faces right, and its width, in
+   *  rig units: a champion is about 85 tall. */
   x: number;
   up: number;
   width: number;
   /** Degrees. */
   tilt?: number;
+  /** Behind the figure: tucked under its arm. */
+  tucked?: boolean;
 }
 
 export interface ComicActor {

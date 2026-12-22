@@ -7,6 +7,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "물이 빠지면",
   "story.ch2.before.last":
     "지난 이야기: 산이 앉았어요. 그리고 우물에 바닷물이 가득 찼어요.",
+  "story.ch2.captainBarnacle": "Barnacle 선장",
   "story.ch2.opening.place":
     "진주물 여울. 밀물은 제시간이 있어요. 요즘은 자기 마음대로지만요.",
   "story.ch2.opening.holdOn": "좋은 오후예요. 뭐라도 꽉 잡는 게 좋을 거예요.",

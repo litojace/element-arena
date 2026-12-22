@@ -60,7 +60,7 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
 };
 
 /** A pet's part, or something it carries: `loose`, on no part of it. */
-type GuestPart = PetPart & { loose?: boolean };
+type GuestPart = PetPart & { loose?: boolean; turn?: number };
 type GuestParts = Record<PetView, GuestPart[]>;
 
 class PetGuest implements ComicRig {
@@ -189,7 +189,7 @@ class PetGuest implements ComicRig {
       const bone = part.loose ? undefined : mats[part.layer];
       const unit = part.w / part.image.width;
       const d = decompose(
-        mul(bone ? mul(base, bone) : base, [unit, 0, 0, unit, part.x, part.y]),
+        mul(bone ? mul(base, bone) : base, partMatrix(part, unit)),
       );
       const image = this.images.get(part)!;
       image
@@ -205,6 +205,21 @@ class PetGuest implements ComicRig {
   }
 }
 
+/** Where a part's picture lies on its joint, `unit` art units a pixel. */
+function partMatrix({ x, y, w, h, turn = 0 }: GuestPart, unit: number): Mat {
+  if (!turn) return [unit, 0, 0, unit, x, y];
+  const c = Math.cos(turn),
+    s = Math.sin(turn);
+  return [
+    c * unit,
+    s * unit,
+    -s * unit,
+    c * unit,
+    x + w / 2 - (c * w - s * h) / 2,
+    y + h / 2 - (s * w + c * h) / 2,
+  ];
+}
+
 /** `parts` with what the villager carries over them, in each view. */
 async function withCarried(
   parts: PetParts,
@@ -213,7 +228,7 @@ async function withCarried(
   if (!carries.length) return parts;
   const pictures = await loadPictures(carries.map((c) => c.picture));
   const carried = (view: PetView): GuestPart[] =>
-    carries.flatMap(({ picture, on, at }) => {
+    carries.flatMap(({ picture, on, at, turn }) => {
       const source = pictures.get(picture);
       const box = at[view];
       if (!source || !box) return [];
@@ -221,13 +236,21 @@ async function withCarried(
       return {
         layer: on ?? "accTop",
         loose: !on,
+        turn,
         image,
         ...box,
         h: (box.w * image.height) / image.width,
       };
     });
+  // The flipper that holds something up is in front of the body, too.
+  const holding = new Set(carries.flatMap((c) => (c.held && c.on) ?? []));
+  const ordered = (view: PetView): GuestPart[] => [
+    ...parts[view].filter((p) => !holding.has(p.layer)),
+    ...parts[view].filter((p) => holding.has(p.layer)),
+    ...carried(view),
+  ];
   return Object.fromEntries(
-    PET_VIEWS.map((view) => [view, [...parts[view], ...carried(view)]]),
+    PET_VIEWS.map((view) => [view, ordered(view)]),
   ) as GuestParts;
 }
 

@@ -7,6 +7,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.title": "潮が引くとき",
   "story.ch2.before.last":
     "前回：山が座った。そして井戸が海でいっぱいになった。",
+  "story.ch2.captainBarnacle": "Barnacle 船長",
   "story.ch2.opening.place":
     "パールウォーター浅瀬。潮には潮の時間がある。最近は、自分の都合だけ。",
   "story.ch2.opening.holdOn": "ごきげんよう。何かにつかまっておくといいぞ。",

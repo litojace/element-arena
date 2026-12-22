@@ -10,7 +10,7 @@ import type { Guest } from "./guest";
  * it carries, if anything (carried.ts).
  */
 export const villager = (
-  name: string,
+  name: Guest["name"],
   element: string,
   skin: string,
   carries: readonly Carried[] = [],
