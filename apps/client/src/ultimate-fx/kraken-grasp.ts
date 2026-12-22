@@ -174,16 +174,20 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
 ) => {
   // From where the caster is drawn, not the server's older position.
   const fx = fxFor(scene),
-    origin = at?.() ?? { x: x0, y: y0 },
-    arms = roots(a, origin.x, origin.y, angle).sort((p, q) => p.y - q.y),
+    // A copy: `at` may hand out the one point its caster is moved by.
+    begun = { x: x0, y: y0, ...at?.() },
+    arms = roots(a, begun.x, begun.y, angle).sort((p, q) => p.y - q.y),
     seconds = fx.reduced ? 0.6 : UNDER + 0.1,
     half = spreadOf(a);
   fx.ultimate(color, 800, true);
   fx.shake(260, 0.008);
   for (const arm of arms) splash(fx, arm.x, arm.y, 4);
+  let origin = begun;
   shot(seconds * 1000, (k) => {
-    const t = k * seconds,
-      { x, y } = origin,
+    const t = k * seconds;
+    // It walks with its caster, who carries the catch, until the throw.
+    if (t < FLUNG) origin = at?.() ?? origin;
+    const { x, y } = origin,
       time = fx.reduced ? 0 : fx.time,
       // The pool drains into its middle as the arms go under.
       drain = fx.reduced ? 0 : smoothstep(FLUNG + 0.18, UNDER + 0.1, t),
@@ -191,7 +195,8 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     reachEdge(fx, a, x, y, angle, color, 0.3, 1 - smoothstep(0.2, 0.55, t));
     inkPool(fx, x, y, a.range, angle, half, 1 - drain, stay, 3);
     catching(fx, a, x, y, angle, color, t);
-    for (const r of arms) {
+    for (const arm of arms) {
+      const r = { ...arm, x: arm.x + x - begun.x, y: arm.y + y - begun.y };
       const pose = fx.reduced
         ? { ...gripping(r, SHUT, a.range, 0), sunk: 0 }
         : gripping(r, t, a.range, time);

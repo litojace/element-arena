@@ -70,6 +70,29 @@ describe("the raised ultimates draw the true edge", () => {
     expect(Math.max(...widths)).toBeCloseTo(2 * ability.explosion!, 5);
   });
 
+  it("shadopus: its arms walk with the ink and the caster", () => {
+    /** Where each ellipse of it is, the caster moving `step` a frame. */
+    const drawn = (step: number) => {
+      const { scene, ellipses } = fakeScene(),
+        // One point, moved in place, as a scene may keep it.
+        caster = { x: 500, y: 400 };
+      let asked = 0;
+      const at = () => {
+        if (asked++) caster.y += step;
+        return caster;
+      };
+      const ability = ultimate("shadopus");
+      playCast(scene, ability, 500, 400, 0, 0x7b5be0, false, at);
+      return ellipses.map(([, y]) => y);
+    };
+    const still = drawn(0),
+      moved = drawn(100).map((y, i) => Math.round(y - still[i]));
+    // Frame by frame, all of it has gone as far as the caster: no part lags.
+    expect(moved.length).toBeGreaterThan(20);
+    expect(Math.max(...moved)).toBeGreaterThanOrEqual(100);
+    expect(moved).toEqual([...moved].sort((p, q) => p - q));
+  });
+
   for (const wide of [190, 250])
     it(`tidefin: both sides of a lane ${2 * wide} wide`, () => {
       const ability = { ...ultimate("tidefin"), radius: wide },
