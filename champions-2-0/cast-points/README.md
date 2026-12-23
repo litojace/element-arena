@@ -95,6 +95,10 @@ the side and is now in front. Tidefin's is its fin blade's tip, measured against
 paw. Coilemur's tail curls over, and its spark hangs in the curl, about 7 px in and 20
 down from today's light (read off the picture).
 
+From the side, in the basic attack and skill 1, Halcyra's wing hangs down, so its tip (`armR`)
+is right over its feet. The point is on the tip; the rig's own casting light is on the wing's
+front edge, about -2, 9 in the basic attack (read off the picture).
+
 Everything else moved less than 10 px. Every number is in [full-table.md](full-table.md),
 every position in `cast-points.json` (`[x, y]` from the fighter's middle in the
 picture, y down).
