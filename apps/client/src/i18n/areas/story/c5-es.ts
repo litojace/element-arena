@@ -83,11 +83,11 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.aRainbow":
     "¡Un arcoíris! ¡Hace semanas que no había ninguno!",
   "story.ch5.mirrors.oneGrayStripe": "…¿Por qué una franja es gris?",
-  "story.ch5.mirrors.hush": "Shh, pimpollo. De eso no se habla.",
+  "story.ch5.mirrors.hush": "Shh, florecita. De eso no se habla.",
   "story.ch5.mirrors.youSaid":
     "Usted dijo que nadie sabe por qué no baja la luz.",
   "story.ch5.mirrors.nobodyAsked":
-    "…Es que nadie se lo ha preguntado, pimpollo.",
+    "…Es que nadie se lo ha preguntado, florecita.",
   "story.ch5.mirrors.thatNight":
     "Esa noche, el arcoíris de Prismell se puso gris. Entero. Por un segundo.",
   "story.ch5.mirrors.beingKind":
@@ -150,7 +150,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.nobodyCanLook":
     "…No brilla para presumir. Brilla para que nadie pueda mirar.",
   "story.ch5.shade.allAlone":
-    "Y dejé que Prismell lo hiciera a solas. Por semanas. …Vamos.",
+    "Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos.",
   "story.ch5.doorstep.thatsMine":
     "Esa lente es mía. Con ella me reviso el pico al pulirlo.",
   "story.ch5.doorstep.findersKeepers":
@@ -274,7 +274,7 @@ const lines: Lines<typeof storyC5> = {
     "La fuente se detiene a cada rato. Va de mal en peor.",
   "story.ch5.night.next": "Capítulo 6 · Ven, baja · Muy pronto",
   "story.keeper.shining": "{title} · BRILLANDO",
-  "story.line.c5Sharing": "Lumoth: ¡Compartir es querer!",
+  "story.line.c5Sharing": "Lumoth: ¡Compartir es vivir!",
   "story.line.c5LanesCut": "Halcyra: ¿Rayos? Cortados. De nada.",
   "story.line.c5WontDim":
     "¡Prismell no puede parar! Pasen la luz de mano en mano hasta el vitral.",

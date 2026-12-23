@@ -7,7 +7,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.title": "주인공은 나야 나",
   "story.ch5.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
-  "story.ch5.before.count": "키퍼 넷이 자기 음을 찾았어요.",
+  "story.ch5.before.count": "키퍼 넷이 자기 음을 되찾았어요.",
   "story.ch5.before.hunt":
     "그런데 어딘가에 틀린 음이 숨어 있어요. 우리가 찾아낼 거예요.",
   "story.ch5.previously":
@@ -56,7 +56,7 @@ const lines: Lines<typeof storyC5> = {
     "…근데 어둠이 없어요. 아무도 제가 필요 없죠. 그래서 램프만 봐요.",
   "story.ch5.dojo.soPretty": "게다가 저 빛은 진짜 너무너무 예뻐요.",
   "story.ch5.dojo.echoes":
-    "에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요.",
+    "에코다! 예전 대련이 남긴 복제본이에요. 빛나는 건 다 좋아해요.",
   "story.ch5.dojo.wakeItUp": "근데 한가운데 누가 떠 있어요. 깨워야 할까요?",
   "story.ch5.dojo.notWorried": "깨어 있어요. 그냥 걱정이 안 될 뿐이에요.",
   "story.ch5.dojo.aBitWorried":
@@ -79,11 +79,11 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.oohAMirror": "…와, 거울이다.",
   "story.ch5.mirrors.aRainbow": "무지개다! 몇 주 만이에요!",
   "story.ch5.mirrors.oneGrayStripe": "…왜 한 줄만 회색이에요?",
-  "story.ch5.mirrors.hush": "쉿, 꽃잎아. 그 얘기는 안 하는 거예요.",
+  "story.ch5.mirrors.hush": "쉿, 우리 꽃잎. 그 얘기는 안 하는 거예요.",
   "story.ch5.mirrors.youSaid":
     "Prismell이 왜 빛을 안 줄이는지 아무도 모른다면서요.",
   "story.ch5.mirrors.nobodyAsked":
-    "…아무도 Prismell한테 안 물어봤거든요, 꽃잎아.",
+    "…아무도 Prismell한테 안 물어봤거든요, 우리 꽃잎.",
   "story.ch5.mirrors.thatNight":
     "그날 밤, Prismell의 무지개가 전부 회색이 됐어요. 딱 1초 동안요.",
   "story.ch5.mirrors.beingKind":
@@ -229,7 +229,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.colorOfDark":
     "어두워졌어요. 다들 어둠 색깔이 참 곱다고 했어요.",
   "story.ch5.noteBack":
-    "“솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요.",
+    "“솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯. 둘이 남았어요.",
   "story.ch5.night.inMyEyes":
     "틀린 음이 어디로 갔는지는 못 봤어요, 자기. 제 빛에 눈이 부셔서요.",
   "story.ch5.night.askTheOne":
@@ -256,13 +256,13 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.gettingWorse": "분수가 자꾸 멈춰요. 점점 심해지고 있어요.",
   "story.ch5.night.next": "6장 · 내려와요 · 곧 공개",
   "story.keeper.shining": "{title} · 빛나는 중",
-  "story.line.c5Sharing": "Lumoth: 나누면 사랑이지!",
-  "story.line.c5LanesCut": "Halcyra: 빛줄기? 잘랐어. 고맙단 말은 됐어.",
+  "story.line.c5Sharing": "Lumoth: 나누면 사랑이죠!",
+  "story.line.c5LanesCut": "Halcyra: 빛줄기요? 잘랐어요. 인사는 됐어요.",
   "story.line.c5WontDim":
     "Prismell은 혼자 못 멈춰요. 친구끼리 빛을 이어서 큰 창문까지!",
-  "story.line.c5NotLooking": "Lumoth: 안 본다. 안 본다. 버틴다.",
-  "story.line.c5Again": "Halcyra: 빗나갔네. 조준하고, 숨 쉬고, 다시.",
-  "story.line.c5Dims": "Prismell의 빛이 잦아든다.",
+  "story.line.c5NotLooking": "Lumoth: 안 봐요. 안 봐요. 버텨요.",
+  "story.line.c5Again": "Halcyra: 빗나갔네요. 조준하고, 숨 쉬고, 다시.",
+  "story.line.c5Dims": "Prismell의 빛이 잦아들어요.",
   "story.why.c5-t1": "Lumoth는 나를 램프로 알아요. 늘 하던 대로 인사해요.",
   "story.why.c5-t2": "에코 둘이 Sunbara의 연못을 노려요. Sunbara는 태평하고요.",
   "story.why.c5-t3": "거울을 돌려요. 거울에 푹 빠진 에코들을 조심해요.",
@@ -272,12 +272,12 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2": "Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요.",
   "story.why.c5-t8": "Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.",
   "story.win.c5-t8":
-    "천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요.",
+    "천창의 빛을 Prismell의 심장까지 이어 방패를 깨요. 그다음 큰 창문을 계속 비춰요.",
   "story.name.c5-t1": "와, 반짝반짝",
   "story.name.c5-t2": "섬광",
   "story.name.c5-t3": "거울 정원",
   "story.name.c5-t4": "스포트라이트",
-  "story.name.c5-t5": "프리즘 창",
+  "story.name.c5-t5": "프리즘 빛줄기",
   "story.name.c5-t6": "아주 먼 곳에서",
   "story.name.c5-t8": "주인공은 나야 나",
   "story.name.c5-s2": "의상 체인지",

@@ -21,7 +21,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.nobodysSlept":
     "Auralynx dặn tìm nơi mấy tuần nay không ai ngủ được. Vậy đúng chỗ này rồi.",
   "story.ch5.opening.sunglasses":
-    "Nửa đêm mà sáng tới mức đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi.",
+    "Nửa đêm mà sáng tới mức phải đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi.",
   "story.ch5.opening.seesEverything":
     "Ánh sáng lớn cỡ đó chắc thấy hết mọi thứ. Mình tới đó hỏi về nốt sai đi.",
   "story.ch5.opening.tooBright":
@@ -137,7 +137,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.letsSayIWon":
     "Coi như mình thắng nha. …Không hả? Thôi được, bạn thắng. Đừng kể Gilt nghe.",
   "story.ch5.shade.polishedDaily":
-    "Mỏ pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không?",
+    "Mỏ mình là pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không?",
   "story.ch5.shade.wholeShell":
     "Prismell đó. Prismell đánh bóng nguyên cái vỏ. Không sót ngày nào.",
   "story.ch5.shade.scaredOfASmudge":
@@ -277,7 +277,8 @@ const lines: Lines<typeof storyC5> = {
   "story.line.c5LanesCut": "Halcyra: Làn? Cắt rồi. Khỏi cảm ơn.",
   "story.line.c5WontDim":
     "Prismell không tự tắt được! Chuyền ánh sáng cho nhau, đưa tới ô kính lớn!",
-  "story.line.c5NotLooking": "Lumoth: Không nhìn. Không nhìn. Giữ đây.",
+  "story.line.c5NotLooking":
+    "Lumoth: Không nhìn. Không nhìn. Mình vẫn giữ đây.",
   "story.line.c5Again": "Halcyra: Trượt rồi. Ngắm, hít thở, lại nào.",
   "story.line.c5Dims": "Prismell dịu lại.",
   "story.why.c5-t1":
@@ -293,7 +294,7 @@ const lines: Lines<typeof storyC5> = {
     "Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra.",
   "story.why.c5-t8": "Prismell không chịu giảm sáng, mà cũng không nói vì sao.",
   "story.win.c5-t8":
-    "Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.",
+    "Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.",
   "story.name.c5-t1": "Ồ, Lấp Lánh",
   "story.name.c5-t2": "Chói Lòa",
   "story.name.c5-t3": "Vườn Gương",
