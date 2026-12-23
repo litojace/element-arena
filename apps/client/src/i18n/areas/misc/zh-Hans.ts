@@ -103,14 +103,14 @@ const lines: Lines<typeof misc> = {
   "misc.share.victory": "胜利 {mine}–{best}",
   "misc.share.foughtHard": "拼尽全力 {mine}–{best}",
   "misc.share.won":
-    "我刚在 TussleTails 里以 {mine}–{best} 赢了 {versus}。你觉得你能赢我吗？",
+    "我刚在 TussleTails 里以 {mine}–{best} 赢了 {versus}。你能赢我吗？",
   "misc.share.wonWith":
-    "我刚在 TussleTails 里用 {fighter} 以 {mine}–{best} 赢了 {versus}。你觉得你能赢我吗？",
+    "我刚在 TussleTails 里用 {fighter} 以 {mine}–{best} 赢了 {versus}。你能赢我吗？",
   "misc.share.lost":
-    "在 TussleTails 里和 {versus} 打得好接近（{mine}–{best}）。来跟我再战！",
+    "在 TussleTails 里和 {versus} 打得难解难分（{mine}–{best}）。再来一场？",
   "misc.share.you": "你",
   "misc.share.stats": "{dmg} 伤害 · {kos} 击倒",
-  "misc.share.statsRounds": "{rounds} 回合 · {dmg} 伤害 · {kos} 击倒",
+  "misc.share.statsRounds": "{rounds} 局 · {dmg} 伤害 · {kos} 击倒",
   "misc.share.mvp": "{stats} · MVP",
   "misc.share.playFree": "免费玩 · {site}",
   "misc.share.scan": "扫码来玩",
@@ -129,11 +129,11 @@ const lines: Lines<typeof misc> = {
 
   "misc.app.outTitle": "新版本来啦",
   "misc.app.outText":
-    "TussleTails {version} 已上架 App Store，带来最新的斗士、技能和修复。你的金币和进度都会保留。",
+    "TussleTails {version} 已上架 App Store，带来最新的英雄、技能和修复。你的金币和进度都会保留。",
   "misc.app.update": "更新",
   "misc.app.comingTitle": "更新在路上",
   "misc.app.comingText":
-    "游戏有了这个版本的应用还不认识的新技能。你可以继续玩，但对战中看不到它们。新版应用很快就来。",
+    "游戏出了新技能，这个版本的应用还显示不了。你可以继续玩，但对战中看不到这些技能。新版应用很快就来。",
   "misc.iphoneApp.kicker": "现已上线",
   "misc.iphoneApp.title": "应用来啦！",
   "misc.iphoneApp.text":
@@ -163,10 +163,10 @@ const lines: Lines<typeof misc> = {
   "misc.moved.room": "游戏已更新到新版本：请重新打开或加入房间。",
   "misc.records.failed": "这局没能存进你的战绩。",
   "misc.credits.title": "制作名单",
-  "misc.credits.tagline": "来自 Elemental Plaza 的实时生物对决。",
+  "misc.credits.tagline": "来自元素广场的实时生物对决。",
   "misc.credits.world": "生物与世界",
   "misc.credits.worldText":
-    "{n} 只原创生物，每只都是带关节和阴影的矢量骨架，有正面、背面和侧面视角，还有广场和斗技场。",
+    "{n} 只原创生物，每只都是带关节和阴影的矢量骨架，有正面、背面和侧面视角，还有广场和竞技场。",
   "misc.credits.music": "音乐",
   "misc.credits.musicText":
     "原创音乐，使用 {vcsl} 和 {vsco} 的乐器录音演奏（CC0 公有领域）。",
@@ -175,6 +175,6 @@ const lines: Lines<typeof misc> = {
   "misc.photo.pick": "选一张照片（图片文件）。",
   "misc.photo.big": "这张照片超过 10 MB。换一张小点的吧。",
   "misc.photo.open": "这张照片打不开。换一张试试。",
-  "misc.photo.small": "这张照片缩不到够小。换一张试试。",
+  "misc.photo.small": "这张照片压缩后还是太大。换一张试试。",
 };
 export default lines;
