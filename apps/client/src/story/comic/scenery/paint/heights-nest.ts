@@ -1,9 +1,11 @@
 /**
  * The Nest (chapter 4, from panel 9 on): Snoozaku's Cloud Deck from the foot
  * of its stairs, as world-art/cloud-deck.ts paints it from above. A landing
- * of marble in front, five steps, the deck with its medallion and gilded
- * balustrade, and on it the round cushion under the crescent, heaped with
- * pillows. Nobody is painted in it. One painter for the night, the dawn and
+ * of marble in front, a few steps, the deck with its medallion, and on it the
+ * round cushion under the crescent, heaped with pillows. The gilded
+ * balustrade runs round the back and the sides and ends at a lamp post each
+ * side: the front is open, so whoever stands on the deck has nothing of it
+ * drawn in front of them. Nobody is painted in it. One painter for the night, the dawn and
  * the evening after: the light is data.
  */
 import { starPath, crescent } from "../../../../world-art/cloud-deck-parts";
@@ -20,16 +22,18 @@ import { step } from "./heights-stones";
 const { w: W, h: H } = FRAME;
 const X = W / 2;
 
-/** The deck's top, a flat round seen from a little over it. */
-export const DECK = { y: 622, rx: 960, ry: 84, face: 58 } as const;
+/** The deck's top, a flat round seen from a little over it. In front of the
+ *  bed it leaves a clear strip of floor for a row to stand on
+ *  (backdrops/dozy-heights-ground.ts, `nestDeck`). */
+export const DECK = { y: 640, rx: 960, ry: 116, face: 58 } as const;
 /** The stairs: half as wide at the deck and at the landing; its foot. */
-const STAIRS = { top: 300, foot: 372, y: 846, steps: 5 } as const;
+const STAIRS = { top: 372, foot: 424, y: 822, steps: 4 } as const;
 /** Where the party arrives. */
-export const LANDING = { y: 856, rx: 640, ry: 44, face: 30 } as const;
+export const LANDING = { y: 846, rx: 760, ry: 54, face: 30 } as const;
 /** The cushion Snoozaku lies on: its top, and how thick. */
 export const BED = { y: 572, rx: 268, ry: 34, thick: 50 } as const;
 /** The deck's medallion, in front of the bed (Astrabun's mortar stands on it). */
-export const MEDALLION = { y: 668, rx: 214, ry: 24 } as const;
+export const MEDALLION = { y: 702, rx: 214, ry: 26 } as const;
 const RAIL_UP = 92;
 
 /** A point of the deck's rim, `a` radians round from the right. */
@@ -38,14 +42,12 @@ const rim = (a: number, grow = 1): [number, number] => [
   DECK.y + Math.sin(a) * DECK.ry * grow,
 ];
 
-/** The balustrade's stretches: from, to (radians round the rim), and size. */
-const stairsEdge = Math.acos((STAIRS.top + 26) / DECK.rx);
-type Stretch = readonly [from: number, to: number, size: number];
-const BACK_RAIL: Stretch = [Math.PI * 1.02, Math.PI * 1.98, 0.86];
-const FRONT_RAILS: readonly Stretch[] = [
-  [stairsEdge, Math.PI * 0.01, 1],
-  [Math.PI - stairsEdge, Math.PI * 0.99, 1],
-];
+/** The balustrade: from one lamp post round the back to the other, radians
+ *  round the rim, ending a little past where the floor turns toward us. */
+const RAIL = { from: Math.PI * 0.95, to: Math.PI * 2.05 } as const;
+/** How large what stands at `y` on the deck is: smaller at the back. */
+const sizeAt = (y: number) =>
+  0.84 + 0.16 * Math.min(1, (y - DECK.y + DECK.ry) / DECK.ry);
 
 /** `dark`: how far night has taken its colours (what gives light keeps its own). */
 export function nest(c: Ctx, light: HeightsLight, dark = 0) {
@@ -54,16 +56,15 @@ export function nest(c: Ctx, light: HeightsLight, dark = 0) {
   step(c, X - 1370, 880, 230, light);
   belly(c, light);
   bloom(c, X, 330, 420, 330, HEIGHTS.goldLit, 0.16 + 0.16 * light.lamps);
-  balustrade(c, light, BACK_RAIL);
   deckTop(c, light);
+  balustrade(c, light);
   crescentHeadboard(c, X, 322, 206, light);
   bed(c, light);
   face(c, light);
   landing(c, light);
   stairs(c, light);
-  for (const rail of FRONT_RAILS) balustrade(c, light, rail);
   if (dark) nightfall(c, W, H, dark);
-  for (const rail of [BACK_RAIL, ...FRONT_RAILS]) lanterns(c, light, rail);
+  lanterns(c, light);
   for (const [x, y, s] of [
     [X - 1000, 900, 96],
     [X - 820, 930, 80],
@@ -150,6 +151,12 @@ function deckTop(c: Ctx, light: HeightsLight) {
       Math.PI * 2,
     );
     s.fill();
+    // Under the pillows that lie on the floor either side of it.
+    for (const side of [-1, 1]) {
+      s.beginPath();
+      s.ellipse(X + side * 278, BED.y + 11, 52, 9, 0, 0, Math.PI * 2);
+      s.fill();
+    }
   });
 }
 
@@ -213,6 +220,8 @@ function face(c: Ctx, light: HeightsLight) {
     const a = (i / 28) * Math.PI;
     const x = X + Math.cos(a) * DECK.rx,
       y = DECK.y + Math.sin(a) * DECK.ry + DECK.face * 0.52;
+    // (None half hidden by the stairs.)
+    if (Math.abs(x - X) < STAIRS.top + 40) continue;
     const wide = Math.sin(a) ** 0.5;
     c.save();
     c.translate(x, y);
@@ -319,48 +328,62 @@ function stairs(c: Ctx, light: HeightsLight) {
   }
 }
 
-/** Where a stretch's balusters and posts stand, the far ones first. */
-function standing([from, to, size]: Stretch) {
-  const n = Math.max(4, Math.round((Math.abs(to - from) * DECK.rx * 0.9) / 34));
-  const at = (i: number) => rim(from + ((to - from) * i) / n, 0.985);
-  const order = Array.from({ length: n + 1 }, (_, i) => i).sort(
-    (a, b) => at(a)[1] - at(b)[1],
-  );
-  const isPost = (i: number) => i % 6 === 0 || i === n;
-  return {
-    n,
-    at,
-    up: RAIL_UP * size,
-    posts: order.filter(isPost).map(at),
-    balusters: order.filter((i) => !isPost(i)).map(at),
-  };
-}
+/** One upright of the balustrade: its foot, height and size. */
+type Upright = { x: number; y: number; up: number; k: number };
 
-/** A stretch of the gilded balustrade round the rim. */
-function balustrade(c: Ctx, light: HeightsLight, rail: Stretch) {
-  const [, , size] = rail;
-  const { n, at, up, posts, balusters } = standing(rail);
-  for (const [x, y] of balusters) baluster(c, x, y, up, size, light);
-  const line = (lift: number): [number, number][] =>
-    Array.from({ length: n + 1 }, (_, i) => {
-      const [x, y] = at(i);
-      return [x, y - lift];
-    });
+/** Every upright of the balustrade, from one lamp post round to the other. */
+const UPRIGHTS: readonly Upright[] = (() => {
+  const n = 96;
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const [x, y] = rim(RAIL.from + ((RAIL.to - RAIL.from) * i) / n, 0.985);
+    const k = sizeAt(y);
+    return { x, y, up: RAIL_UP * k, k };
+  });
+})();
+const LAMP_POSTS = [UPRIGHTS[0], UPRIGHTS[UPRIGHTS.length - 1]].map((u) => ({
+  ...u,
+  up: u.up * 1.24,
+  k: u.k * 1.24,
+}));
+const isPost = (i: number) => i % 8 === 0;
+const farFirst = (a: Upright, b: Upright) => a.y - b.y;
+/** The posts that carry a lantern, the lamp posts last (they are nearest). */
+const POSTS = [
+  ...UPRIGHTS.slice(1, -1)
+    .filter((_, i) => isPost(i + 1))
+    .sort(farFirst),
+  ...LAMP_POSTS,
+];
+
+/** The gilded balustrade round the back and the sides of the deck. */
+function balustrade(c: Ctx, light: HeightsLight) {
+  // The shade it drops on the floor, along its foot.
+  duskShade(c, (s) => {
+    s.beginPath();
+    for (const { x, y } of UPRIGHTS) s.lineTo(x, y - 2);
+    for (const { x, y } of [...UPRIGHTS].reverse()) s.lineTo(x, y + 9);
+    s.fill();
+  });
+  for (const { x, y, up, k } of UPRIGHTS.filter((_, i) => !isPost(i)).sort(
+    farFirst,
+  ))
+    baluster(c, x, y, up, k, light);
+  /** The rail's edge, `down` under its top. */
+  const edge = (down: number) =>
+    UPRIGHTS.map(({ x, y, up, k }): [number, number] => [x, y - up + down * k]);
   solid(
     c,
-    [...line(up), ...line(up - 13 * size).reverse()],
+    [...edge(0), ...edge(13).reverse()],
     mix(HEIGHTS.marble, HEIGHTS.cream, 0.3),
     light,
     { line: 2, grain: 0.3, round: 0.6, seed: 51 },
   );
-  solid(
-    c,
-    [...line(up - 13 * size), ...line(up - 18 * size).reverse()],
-    HEIGHTS.gold,
-    light,
-    { line: 1.4, grain: 0.2, round: 0.6 },
-  );
-  for (const [x, y] of posts) newel(c, x, y, up, size, light);
+  solid(c, [...edge(13), ...edge(18).reverse()], HEIGHTS.gold, light, {
+    line: 1.4,
+    grain: 0.2,
+    round: 0.6,
+  });
+  for (const { x, y, up, k } of POSTS) newel(c, x, y, up, k, light);
 }
 
 export function baluster(
@@ -443,15 +466,13 @@ export function newel(
   );
 }
 
-/** The round lanterns on a stretch's posts, lit or not. */
-function lanterns(c: Ctx, light: HeightsLight, rail: Stretch) {
-  const [, , size] = rail;
-  const { up, posts } = standing(rail);
-  const r = 11 * size;
-  for (const [x, y] of posts) {
+/** The round lanterns on the posts, lit or not. */
+function lanterns(c: Ctx, light: HeightsLight) {
+  for (const { x, y, up, k } of POSTS) {
     // (Those behind the bed are out of sight.)
     if (y < DECK.y && Math.abs(x - X) < BED.rx * 1.3) continue;
-    const ly = y - up - 12 * size - r;
+    const r = 11 * k;
+    const ly = y - up - 12 * k - r;
     c.beginPath();
     c.arc(x, ly, r, 0, Math.PI * 2);
     c.fillStyle = css(mix(HEIGHTS.marbleShade, HEIGHTS.lampCore, light.lamps));

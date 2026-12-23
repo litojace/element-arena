@@ -3,6 +3,7 @@
  * small again; and up in the dome a second Mystowl, huge and see-through,
  * reads its stars over the real one, which has nodded off on you.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { lavenderAsleep } from "./chapter-4-field";
 
@@ -12,7 +13,7 @@ const lookingUp = (who: ComicActor["who"], x: number): ComicActor => ({
   pose: "idle",
   facing: "right",
   mood: "normal",
-  spot: { x, bottom: 4, height: 26 },
+  spot: { x, bottom: HEIGHTS_GROUND.observatory, height: 26 },
 });
 /** The Echo of it, reading its chart up on the stand. */
 const itsEcho: ComicActor = {
@@ -98,14 +99,14 @@ export const CHAPTER_4_CAPTAIN: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 800, pose: "jump" }],
-              spot: { x: 57.6, bottom: 8, height: 24 },
+              spot: { x: 57.6, bottom: HEIGHTS_GROUND.fieldFront, height: 24 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               mood: "normal",
-              spot: { x: 66, bottom: 6.5, height: 24 },
+              spot: { x: 66, bottom: HEIGHTS_GROUND.fieldFront, height: 24 },
             },
           ],
           props: [

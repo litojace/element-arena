@@ -3,6 +3,7 @@
  * docs/story/chapter-4.md on claude/story-design (section 10, "Opening",
  * with its drawing and motion notes).
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
 import { humSoFar } from "../hum-so-far";
 import { previously } from "../previously";
@@ -17,7 +18,7 @@ const SKYE: ComicActor = {
   facing: "right",
   layer: "mid",
   tilt: 11,
-  spot: { x: 31.4, bottom: 18.6, height: 21 },
+  spot: { x: 31.4, bottom: HEIGHTS_GROUND.deck, height: 21 },
 };
 /** Its logbook, open on the barrel behind it, and a pencil at work. */
 const WRITING_ITSELF: PictureProp[] = [
@@ -297,7 +298,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mood: "normal",
               layer: "mid",
               reach: { by: -1.2, at: 900 },
-              spot: { x: 41.5, bottom: 15.5, height: 22 },
+              spot: { x: 40.6, bottom: HEIGHTS_GROUND.deck, height: 22 },
             },
           ],
           props: WRITING_ITSELF,

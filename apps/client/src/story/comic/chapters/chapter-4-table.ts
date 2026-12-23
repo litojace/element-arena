@@ -7,6 +7,7 @@
  * The player says nothing here, on any page: that silence is its mistake,
  * and chapter 7 pays for it.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type {
   ComicActor,
   ComicBubble,
@@ -17,14 +18,14 @@ import type {
 
 type Seat =
   "you" | "wombolder" | "tidefin" | "astrabun" | "auralynx" | "mystowl";
-/** Their places on the Nest's deck, round the mortar (heights-nest.ts). */
-const SEATS: Record<Seat, { x: number; bottom: number }> = {
-  you: { x: 19.5, bottom: 25.5 },
-  wombolder: { x: 28, bottom: 24 },
-  tidefin: { x: 39.5, bottom: 22.6 },
-  astrabun: { x: 60.5, bottom: 22.6 },
-  auralynx: { x: 72, bottom: 24 },
-  mystowl: { x: 80.5, bottom: 25.5 },
+/** Their places across the Nest's deck, three each side of the mortar. */
+const SEATS: Record<Seat, number> = {
+  you: 21.7,
+  wombolder: 30.5,
+  tidefin: 40.5,
+  astrabun: 59.5,
+  auralynx: 69.5,
+  mystowl: 78.3,
 };
 /** The mochi they were given, held at the chest. */
 const mochi: ThingInHand = {
@@ -36,10 +37,10 @@ const mochi: ThingInHand = {
 const seated = (who: Seat, more: Partial<ComicActor> = {}): ComicActor => ({
   who,
   pose: "sit",
-  facing: SEATS[who].x < 50 ? "right" : "left",
+  facing: SEATS[who] < 50 ? "right" : "left",
   mood: "normal",
   has: mochi,
-  spot: { ...SEATS[who], height: 21 },
+  spot: { x: SEATS[who], bottom: HEIGHTS_GROUND.nestDeck, height: 21 },
   ...more,
 });
 /** Everyone in their seat, some of them doing something. */
@@ -69,12 +70,12 @@ const onTheTable: PictureProp[] = [
   {
     picture: "heights-mortar",
     front: true,
-    spot: { x: 50, bottom: 21.6, height: 15 },
+    spot: { x: 50, bottom: HEIGHTS_GROUND.nestMortar, height: 15 },
   },
   {
     picture: "heights-tea",
     front: true,
-    spot: { x: 77.1, bottom: 24, height: 4.4 },
+    spot: { x: 74.4, bottom: HEIGHTS_GROUND.nestDeck - 1.2, height: 4.4 },
   },
 ];
 
@@ -83,10 +84,10 @@ const onTheTable: PictureProp[] = [
  * of the moon-bed, the last two either side of the moon.
  */
 const CLUES = [
-  { picture: "clue-mountain", x: 20, bottom: 75 },
-  { picture: "clue-sea", x: 37, bottom: 76.5 },
-  { picture: "clue-cats", x: 63, bottom: 76.5 },
-  { picture: "clue-nest", x: 81, bottom: 75 },
+  { picture: "clue-mountain", x: 16, bottom: 69.5 },
+  { picture: "clue-sea", x: 35, bottom: 72 },
+  { picture: "clue-cats", x: 64.5, bottom: 72 },
+  { picture: "clue-nest", x: 84, bottom: 69.5 },
 ] as const;
 const CLUE_HEIGHT = 16.5;
 /** The first `n` clues over the table, the last of them coming in at `at`. */
@@ -99,7 +100,7 @@ const clues = (n: number, at?: number): PictureProp[] =>
     ...(at !== undefined && i === n - 1 ? { at, over: 900 } : {}),
   }));
 
-const WHOLE_TABLE = { x: 0, y: 7, zoom: 1.3 } as const;
+const WHOLE_TABLE = { x: 0, y: 4, zoom: 1.2 } as const;
 const NEST = { backdrop: "heights-nest", width: 1 } as const;
 /** A clue comes up this long after its bubble. */
 const CLUE_AFTER = 1000;
@@ -137,7 +138,7 @@ export const notTheMountain: ComicPanel = {
   caption: "story.ch4.evening.thatNight",
   captionAt: 200,
   // Past the clue, up on the left.
-  captionLeft: 17,
+  captionLeft: 13,
 };
 export const notTheSea = clueTold(
   2,
@@ -171,7 +172,7 @@ export const inMyMouth: ComicPanel = {
   cues: [{ at: 2600, cue: "chime", volume: 0.35 }],
   camera: {
     from: WHOLE_TABLE,
-    to: { x: 0, y: 11.5, zoom: 1.4 },
+    to: { x: 0, y: 4, zoom: 1.24 },
     ms: 3000,
   },
   actors: [{ ...awake, moods: [{ at: 1200, mood: "hurt" }] }, ...round()],
@@ -222,8 +223,8 @@ export const hearNothing: ComicPanel = {
   ...NEST,
   ms: 5600,
   camera: {
-    from: { x: 0, y: 9, zoom: 1.4 },
-    to: { x: 0, y: 14, zoom: 1.6 },
+    from: { x: 0, y: -2, zoom: 1.36 },
+    to: { x: 0, y: -8, zoom: 1.6 },
     ms: 5200,
   },
   actors: [
@@ -260,8 +261,8 @@ export const nothingAtAll: ComicPanel = {
   ...NEST,
   ms: 4600,
   camera: {
-    from: { x: 40, y: -5, zoom: 2.1 },
-    to: { x: 44, y: -7, zoom: 2.3 },
+    from: { x: 40, y: -20, zoom: 2.1 },
+    to: { x: 44, y: -26, zoom: 2.3 },
     ms: 4400,
   },
   actors: [
@@ -288,8 +289,8 @@ export const weFindIt: ComicPanel = {
   ...NEST,
   ms: 4400,
   camera: {
-    from: { x: 12, y: 10, zoom: 1.5 },
-    to: { x: 14, y: 11, zoom: 1.6 },
+    from: { x: 12, y: -5, zoom: 1.5 },
+    to: { x: 14, y: -8, zoom: 1.6 },
     ms: 4000,
   },
   actors: [
@@ -321,13 +322,13 @@ export const weFindIt: ComicPanel = {
 };
 
 /** Where the page on what is out there leaves the camera, its next's start. */
-const NEAR_THE_TEA = { x: -14, y: 11, zoom: 1.6 };
+const NEAR_THE_TEA = { x: -14, y: -8, zoom: 1.6 };
 /** Auralynx says what is out there … */
 export const everySong: ComicPanel = {
   ...NEST,
   ms: 3800,
   camera: {
-    from: { x: -12, y: 10, zoom: 1.5 },
+    from: { x: -12, y: -5, zoom: 1.5 },
     to: NEAR_THE_TEA,
     ms: 3600,
   },
@@ -384,19 +385,14 @@ export const theWrongNote: ComicPanel = {
   ],
 };
 
-/** Up on its feet behind you, a paw in the air: it is in. */
-const cheering = (
-  who: Seat,
-  x: number,
-  bottom: number,
-  by = 1.9,
-): ComicActor => ({
+/** Up on its feet in a row with you, a paw in the air: it is in. */
+const cheering = (who: Seat, x: number, by = 1.9): ComicActor => ({
   who,
   pose: "idle",
   facing: "down",
   mood: "happy",
   reach: { by, at: -600, free: true },
-  spot: { x, bottom, height: 24 },
+  spot: { x, bottom: HEIGHTS_GROUND.nestDeck, height: 24 },
 });
 /**
  * Close on the one that doesn't cheer. And beside it you look at your own
@@ -406,25 +402,25 @@ export const areYouIn: ComicPanel = {
   ...NEST,
   ms: 5600,
   camera: {
-    from: { x: -20, y: -1, zoom: 1.5 },
+    from: { x: 0, y: -5, zoom: 1.5 },
     // (All of Tidefin still in it, its gills too.)
-    to: { x: -24, y: -7, zoom: 1.72 },
+    to: { x: 0, y: -11, zoom: 1.72 },
     at: 1800,
     ms: 2600,
   },
   actors: [
     asleep,
-    cheering("tidefin", 42.5, 26),
-    cheering("wombolder", 50.5, 20),
-    cheering("astrabun", 57.5, 26),
-    cheering("auralynx", 64.5, 27, 2.2),
+    cheering("tidefin", 28.5),
+    cheering("wombolder", 36.5),
+    cheering("astrabun", 43.5),
+    cheering("auralynx", 56, 2.2),
     {
       who: "you",
       pose: "idle",
       facing: "down",
       mood: "normal",
       reach: { by: 1.3, at: -600, free: true },
-      spot: { x: 72, bottom: 23, height: 25 },
+      spot: { x: 63.5, bottom: HEIGHTS_GROUND.nestDeck, height: 25 },
     },
     {
       who: "mystowl",
@@ -432,11 +428,10 @@ export const areYouIn: ComicPanel = {
       facing: "left",
       mood: "normal",
       turns: [{ at: 3000, facing: "down" }],
-      spot: { x: 81.5, bottom: 24, height: 25 },
+      spot: { x: 72.5, bottom: HEIGHTS_GROUND.nestDeck, height: 25 },
     },
   ],
-  // Behind them now: they have stepped in front of it.
-  props: [{ ...onTheTable[0], front: false }],
+  props: [onTheTable[0]],
   bubbles: [
     {
       who: "tidefin",

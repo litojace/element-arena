@@ -2,6 +2,7 @@
  * Chapter 4, panel 5: a pillow roof, after the first stage. You caught
  * Astrabun, and Zest's dream has leaked: it comes down on the only bridge.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicPanel } from "../comic-types";
 import { atTheCrossing, zestAsleep } from "./chapter-4-crossing";
 
@@ -30,7 +31,7 @@ const inTheWay = {
       facing: "right",
       mood: "happy",
       layer: "mid",
-      spot: { x: 36.6, bottom: 17.4, height: 21 },
+      spot: { x: 36.6, bottom: HEIGHTS_GROUND.crossing, height: 21 },
     },
     {
       who: "you",
@@ -38,7 +39,7 @@ const inTheWay = {
       facing: "right",
       mood: "normal",
       layer: "mid",
-      spot: { x: 33, bottom: 16.2, height: 21 },
+      spot: { x: 33, bottom: HEIGHTS_GROUND.crossing, height: 21 },
     },
     {
       who: "mystowl",
@@ -46,7 +47,7 @@ const inTheWay = {
       facing: "right",
       mood: "normal",
       layer: "mid",
-      spot: { x: 40.2, bottom: 17.8, height: 21 },
+      spot: { x: 40.2, bottom: HEIGHTS_GROUND.crossing, height: 21 },
     },
   ],
   props: [
@@ -120,7 +121,7 @@ export const CHAPTER_4_ROOF: Comic = {
               pose: "sit",
               mood: "happy",
               layer: "mid",
-              spot: { x: 46, bottom: 13.8, height: 21 },
+              spot: { x: 46, bottom: HEIGHTS_GROUND.roof, height: 21 },
             },
             {
               who: "you",
@@ -128,7 +129,7 @@ export const CHAPTER_4_ROOF: Comic = {
               facing: "left",
               mood: "normal",
               layer: "mid",
-              spot: { x: 51, bottom: 13.8, height: 21 },
+              spot: { x: 51, bottom: HEIGHTS_GROUND.roof, height: 21 },
             },
             {
               // Asleep on the ridge beside you; awake for a word; asleep.
@@ -139,7 +140,7 @@ export const CHAPTER_4_ROOF: Comic = {
                 { at: 2000, mood: "normal" },
                 { at: 3500, mood: "happy" },
               ],
-              spot: { x: 57.2, bottom: 12.8, height: 20 },
+              spot: { x: 57.2, bottom: HEIGHTS_GROUND.roof, height: 20 },
             },
           ],
           props: [

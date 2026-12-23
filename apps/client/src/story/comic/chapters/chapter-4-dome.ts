@@ -3,6 +3,7 @@
  * at the moon, close, says one true thing and leaves in a hurry; then
  * Mystowl, whose own dream you just beat.
  */
+import { HEIGHTS_GROUND } from "../backdrops/dozy-heights-ground";
 import type { Comic, ComicActor } from "../comic-types";
 
 const nebula: ComicActor = {
@@ -22,7 +23,7 @@ const looking: ComicActor = {
   spot: { x: 61.7, bottom: 44.4, height: 25 },
 };
 const atTheTelescope = { backdrop: "heights-observatory", width: 1 } as const;
-const AT_THE_STAND = { x: 1, y: 3, zoom: 1.06 };
+const AT_THE_STAND = { x: 1, y: 0, zoom: 1.06 };
 
 export const CHAPTER_4_DOME: Comic = {
   id: "ch4.dome",
@@ -161,7 +162,7 @@ export const CHAPTER_4_DOME: Comic = {
               pose: "idle",
               mood: "hurt",
               moods: [{ at: 1500, mood: "normal" }],
-              spot: { x: 20.4, bottom: 3.6, height: 28 },
+              spot: { x: 20.4, bottom: HEIGHTS_GROUND.observatory, height: 28 },
             },
           ],
           props: [

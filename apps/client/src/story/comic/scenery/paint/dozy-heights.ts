@@ -3,11 +3,13 @@
  * there are, and their sizes. Each view's painter is a file of its own; the
  * light they are painted in is data (heights-light.ts).
  */
+import { SHIP_SIDE } from "../../backdrops/dozy-heights-ground";
 import { FRAME } from "../vale-frame";
 import type { Ctx } from "./brush";
 import {
   balcony,
   balconyAtNight,
+  nearSide,
   glare,
   GLARE_BOX,
   townFromNest,
@@ -199,6 +201,12 @@ export const DOZY_HEIGHTS_SET = {
     "heights-nest-dawn": big((c) => nest(c, DAWN)),
     "heights-town-dawn": big((c) => townFromNest(c, DAWN)),
     "heights-balcony": big((c) => balcony(c, DAWN)),
+    "heights-hull": {
+      w: SHIP_SIDE.w,
+      h: SHIP_SIDE.h,
+      scale: DEN_SCALE,
+      paint: (c) => nearSide(c, DAWN),
+    },
     "heights-tea": {
       ...TEA_BOX,
       scale: 2,
