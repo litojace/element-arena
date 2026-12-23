@@ -26,3 +26,5 @@ Compared layer by layer, front, side and back, at rest. Every champion's ground 
 - **Wombolder** (2 of 29): nova-vanguard, saturnine
 
 Added in 24ccf742b: the back ring of Duskveil Goldmend and Duskveil Eclipse in profile (an effect, not a layer).
+
+Changed in 5b8c992ec: halcyra-arirang, mystowl-arirang, shadopus-grand-prix, terradon-world-shell, mossloth-moonbloom (cord-mic-horns-4x.png).
