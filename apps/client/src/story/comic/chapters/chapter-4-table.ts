@@ -137,7 +137,7 @@ export const notTheMountain: ComicPanel = {
   caption: "story.ch4.evening.thatNight",
   captionAt: 200,
   // Past the clue, up on the left.
-  captionLeft: 22,
+  captionLeft: 17,
 };
 export const notTheSea = clueTold(
   2,
