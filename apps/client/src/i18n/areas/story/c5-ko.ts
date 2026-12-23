@@ -272,7 +272,7 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-s2": "Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요.",
   "story.why.c5-t8": "Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.",
   "story.win.c5-t8":
-    "천창의 빛을 Prismell의 심장까지 이어 방패를 깨요. 그다음 큰 창문을 계속 비춰요.",
+    "천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요.",
   "story.name.c5-t1": "와, 반짝반짝",
   "story.name.c5-t2": "섬광",
   "story.name.c5-t3": "거울 정원",
