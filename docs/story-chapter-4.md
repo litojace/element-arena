@@ -123,6 +123,23 @@ beat nobody (at x1.7 Easy won 54 of 54).
 (Both measured 23 Dec 2026: no raid trait on the trail, a random one in the
 Encore, as `story-keeper.ts` gives them.)
 
+**To change when `main` comes in:** #1607 lowers the health each extra raider adds
+to Snoozaku from 1,000 to 650, and gives a party 10 s for a dream instead of 9.
+The Encore counts two people, so it gets easier; the trail counts one and stays
+the same (215 of 216 wins, 159 s, both ways). Then set `encore` to 3.5, which
+wins as often as today's x2.5. Measured on a trial merge with main 09d92f3a3
+(23 Dec 2026, `STORY_SEED=50000`, 432 games each), wins and win time:
+
+| Encore health   | Easy        | Normal      | Human-like  | Hard        |
+| --------------- | ----------- | ----------- | ----------- | ----------- |
+| x2.5, before    | not run     | not run     | 69% (297 s) | 69% (303 s) |
+| x3.0, after     | not run     | not run     | 79% (299 s) | 77% (305 s) |
+| **x3.5, after** | 53% (423 s) | 59% (399 s) | 68% (341 s) | 69% (344 s) |
+| x3.7, after     | 47% (443 s) | 56% (418 s) | 69% (359 s) | 64% (367 s) |
+
+At x3.5 the hardest hit was 93% of a full bar, never all of it. The fight is
+about 40 s longer than before.
+
 Its hardest hit is the tail: 73% of an Astrabun, 79% with the first step of
 rage. It warns for 1.25 s, and about 80 px of walking leaves it. A failed
 dream's nightmare hits as hard and can't be walked out of (64% seen); its 13 s
