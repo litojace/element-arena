@@ -121,7 +121,7 @@ Two readers read the same lines blind: [ja.md](ja.md) (first reader, account 2) 
 
 ### For the merge of the branches
 
-- **`story.goal.feat.gloomshade` has two versions.** The code counts a copy hit by anyone (`decoyHits` in `apps/server/src/raid-gloomshade.ts`, the same on chapter 3's head), so keep 誰も分身を叩かない, "Nobody hits a copy". The version on chapters 3 to 7 ("Never hit a copy yourself") is wrong in every language.
+- **`story.goal.feat.gloomshade` has two versions.** Keep chapter 3's 自分は一度も分身を叩かない, "Never hit a copy yourself", in all six languages: in that chapter's fight only the player's own hits burst a copy (`story/keepers/inkpurr/lights-on.ts`, `stepCopies`), and an ally's never count (`raid-gloomshade.ts`, `stepHits`). 誰も分身を叩かない, "Nobody hits a copy", on `story-kit-2`, `story-chapter-2-next` and `story-finale` is the older line.
 - **`story.encore.c2-t8` has two versions.** Keep chapter 2's 攻撃が50%強くなる; the chapter 5 and 7 heads carry an older 攻撃が50%痛い.
 - **Old copies of chapter 2** on the chapter 5, 6 and 7 heads and the finale give `story.ch2.pearls.stillOut` another sentence. Take chapter 2's own head, with the change above.
 - **In the English too:** `story.goal.landsUnder` ("Let it land within {s} seconds") and `story.goal.bumpBack` ("Bump back within half a second") don't say what lands or after what. The Japanese lines above now do.
