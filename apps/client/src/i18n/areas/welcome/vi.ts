@@ -60,7 +60,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.problem.wrong":
     "Email hoặc mật khẩu chưa đúng. Kiểm tra lại cả hai nha.",
   "welcome.auth.problem.inUse":
-    "Email này đã có tài khoản rồi. Đăng nhập bằng email này, hoặc dùng email khác nha.",
+    "Email này đã có tài khoản rồi. Đăng nhập, hoặc dùng email khác nha.",
   "welcome.auth.problem.weak":
     "Mật khẩu này dễ đoán quá. Đặt dài hơn, hoặc thêm số và ký hiệu nha.",
   "welcome.auth.problem.leaked":
@@ -68,7 +68,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.problem.samePassword":
     "Đây là mật khẩu bạn đang dùng. Chọn mật khẩu mới nha.",
   "welcome.auth.problem.email":
-    "Không dùng được email này. Xem lại có gõ sai không, hoặc dùng email khác nha.",
+    "Không dùng được email này. Xem lại chính tả, hoặc dùng email khác nha.",
   "welcome.auth.problem.tries":
     "Bạn thử nhiều lần quá rồi. Nghỉ tay vài phút rồi thử lại nha.",
   "welcome.auth.problem.emails":

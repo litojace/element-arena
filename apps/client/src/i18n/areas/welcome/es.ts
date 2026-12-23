@@ -59,21 +59,21 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.wait": "Un momentito…",
   "welcome.auth.created": "Cuenta creada. Ya iniciaste sesión.",
   "welcome.auth.problem.wrong":
-    "El correo o la contraseña no coinciden. Revisa los dos e inténtalo otra vez.",
+    "El email o la contraseña no coinciden. Revísalos e inténtalo otra vez.",
   "welcome.auth.problem.inUse":
-    "Ese correo ya tiene una cuenta. Inicia sesión con él o usa otro correo.",
+    "Ese email ya tiene una cuenta. Inicia sesión o usa otro.",
   "welcome.auth.problem.weak":
-    "Esa contraseña es muy fácil de adivinar. Hazla más larga o agrega números y símbolos.",
+    "Contraseña fácil de adivinar. Alárgala o agrega números y símbolos.",
   "welcome.auth.problem.leaked":
-    "Esa contraseña apareció en una filtración de datos y no es segura. Elige otra.",
+    "Esa contraseña se filtró en internet y no es segura. Elige otra.",
   "welcome.auth.problem.samePassword":
     "Esa es la contraseña que ya tienes. Elige una nueva.",
   "welcome.auth.problem.email":
-    "Ese correo no sirve aquí. Revisa que esté bien escrito o usa otro.",
+    "Ese email no sirve aquí. Revisa que esté bien escrito o usa otro.",
   "welcome.auth.problem.tries":
-    "Demasiados intentos. Tómate un descanso y prueba otra vez en unos minutos.",
+    "Demasiados intentos. Descansa unos minutos y prueba otra vez.",
   "welcome.auth.problem.emails":
-    "Demasiados correos seguidos. Espera un rato y vuelve a intentarlo.",
+    "Demasiados emails seguidos. Espera un rato y vuelve a intentarlo.",
   "welcome.auth.reset.needLink":
     "Primero abre el enlace de recuperación de tu email.",
   "welcome.auth.reset.done": "Contraseña actualizada.",

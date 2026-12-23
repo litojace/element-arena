@@ -73,11 +73,11 @@ export const welcome = {
   "welcome.auth.problem.wrong":
     "Email or password doesn't match. Check both and try again.",
   "welcome.auth.problem.inUse":
-    "That email already has an account. Log in with it, or use another email.",
+    "That email already has an account. Log in, or use another email.",
   "welcome.auth.problem.weak":
-    "That password is too easy to guess. Make it longer, or mix in numbers and symbols.",
+    "Easy to guess! Make your password longer, or add numbers and symbols.",
   "welcome.auth.problem.leaked":
-    "That password has shown up in a data leak, so it isn't safe. Pick a different one.",
+    "That password was in a data leak, so it isn't safe. Pick another.",
   "welcome.auth.problem.samePassword":
     "That's the password you already have. Pick a new one.",
   "welcome.auth.problem.email":
