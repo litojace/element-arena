@@ -46,7 +46,7 @@ from the raid's own drawing): paint it again if Prismell's drawing changes.
 
 ## Where its comics stop
 
-Eleven stops: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
+Eleven stops, 68 pages: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
 T5 (dome), T6 (bridge) and T7 (Nest); before and after S1 (edge); after T8
 the morning and the evening. The evening's hunt, the pages round the mortar,
 is in `chapter-4-table.ts`; the opening's dock is in `chapter-4-dock.ts`, and
@@ -89,7 +89,7 @@ in 7 of 936 fights at x0.75, when both ultimates land together. Some champions
 find it harder: Pangrove won 1 of 20 in the human-like bot's hands.
 
 T8, the Keeper: on the trail (x2.6 health) Easy, Normal and the human-like bot
-won 36 of 36 each, in 165, 157 and 131 s, nearly always with all three stars:
+won 36 of 36 each, in 167, 157 and 138 s, 86 to 92% of them with the third star:
 bots read every dream right, so this says how long it takes, not how hard it is
 for a person. Watch it once people play. Its Encore has numbers of its own (`SNOOZAKU`,
 `keepers/snoozaku.ts`): x2.5 health, and hits 1.9 times as hard, as health alone
@@ -97,12 +97,16 @@ beat nobody (at x1.7 Easy won 54 of 54).
 
 | T8's Encore | Easy  | Normal | Human-like | Hard  |
 | ----------- | ----- | ------ | ---------- | ----- |
-| Games       | 36    | 36     | 108        | 36    |
-| Wins        | 53%   | 67%    | 60%        | 69%   |
-| Median win  | 376 s | 340 s  | 288 s      | 284 s |
+| Games       | 36    | 36     | 36         | 36    |
+| Wins        | 50%   | 72%    | 78%        | 78%   |
+| Third star  | 28%   | 44%    | 67%        | 56%   |
+| Win time    | 384 s | 354 s  | 293 s      | 307 s |
 
-Its hardest hit is the tail: 73% of an Astrabun (54 games, every champion three
-times). It warns for 1.25 s, and about 80 px of walking leaves it. A failed
+(Both measured 23 Dec 2026: no raid trait on the trail, a random one in the
+Encore, as `story-keeper.ts` gives them.)
+
+Its hardest hit is the tail: 73% of an Astrabun, 79% with the first step of
+rage. It warns for 1.25 s, and about 80 px of walking leaves it. A failed
 dream's nightmare hits as hard and can't be walked out of (64% seen); its 13 s
 to answer are the warning. Rage starts at 300 s and adds 8% a step; at the
 fourth, from 390 s, the tail would take 96% of an Astrabun, never all of it
