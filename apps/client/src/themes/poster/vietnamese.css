@@ -50,6 +50,15 @@
   padding-top: 0.2em;
   margin-top: -0.2em;
 }
+/* A level's reward in the Journey: a name of one or two lines, cut after the
+   second. Its line of 1.15 cut the marks of ế and ổ ("Kết màn Sao Băng",
+   "Ra sân Sao Chổi") by up to 1.1 px and left a title's two lines 0.5 px
+   apart; at 1.25 they keep 1.6 (tests/visual/clamped-marks.ts). */
+:root[data-ui="poster"]:lang(vi) .journey-prize b {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+  line-height: 1.25;
+}
 /* An open seat's word (INVITE, "Mời"): the room goes as the word does, on
    a seat too small for it (lobby.css: its max-height closes to 0 there, and
    room left above would show the word's marks). */

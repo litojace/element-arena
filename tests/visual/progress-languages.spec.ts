@@ -3,6 +3,7 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { namesRoom } from "./clamped-marks";
 import { expectMarksWhole } from "./marks-cut";
 
 // Missions (with the daily gift on top), the Journey's three tabs and the
@@ -145,9 +146,15 @@ const tilesOverfull = (page: Page) =>
     tiles
       .filter((tile) => {
         const box = tile.getBoundingClientRect();
-        const parts = Array.from(tile.children, (c) =>
-          c.getBoundingClientRect(),
-        );
+        // From its words: a name's room for its marks lies over the line
+        // above it (themes/poster/vietnamese.css).
+        const parts = Array.from(tile.children, (c) => {
+          const { top, bottom } = c.getBoundingClientRect();
+          return {
+            top: top + parseFloat(getComputedStyle(c).paddingTop),
+            bottom,
+          };
+        });
         return parts.some(
           (p, i) =>
             p.top < box.top ||
@@ -157,6 +164,13 @@ const tilesOverfull = (page: Page) =>
       })
       .map((tile) => tile.querySelector("b")?.textContent),
   );
+
+/** The rewards' names with less than 1 px round their marks: over the
+ *  highest, under the lowest dot, or between two lines. */
+const tightNames = async (page: Page) =>
+  (await namesRoom(page, ".journey-prize b"))
+    .filter((n) => Math.min(n.above, n.below, n.between) < 1)
+    .map((n) => JSON.stringify(n));
 
 /**
  * How far the Missions title's lowest ink stays above the masthead's cream
@@ -302,6 +316,8 @@ for (const lang of LANGS)
           ]);
           await check(page, ".journey-room", o, `Journey, ${tab}`);
           await expectMarksWhole(page, name(`journey-${tab}`));
+          if (tab === "levels" && lang === "vi")
+            expect.soft(await tightNames(page), "marks of names").toEqual([]);
           await snap(page, info, name(`journey-${tab}`));
           // An iPad is as wide as a small desktop, its reward tiles
           // narrower: "Marco Maestro Elemental" lost its end there.
@@ -312,6 +328,8 @@ for (const lang of LANGS)
               await check(page, ".journey-room", o, at);
               expect(await tilesOverfull(page), `${at}: tiles`).toEqual([]);
               await expectMarksWhole(page, name(at));
+              if (lang === "vi")
+                expect.soft(await tightNames(page), `${at}: marks`).toEqual([]);
               await snap(page, info, name(at));
             }
             await page.setViewportSize({
