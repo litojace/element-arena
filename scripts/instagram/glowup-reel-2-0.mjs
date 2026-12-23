@@ -35,6 +35,9 @@ const champ = (id) => ({ ...CHARACTERS[id], id, el: EL[CHARACTERS[id].element.to
 /** The champions, one at a time (only those whose arms stay in 2.0; LEAD,
  * 23 Dec). The first opens the Reel. */
 const FEATURED = ["pyranda", "mystowl", "sunbara", "halcyra", "duskveil"];
+/** Those whose beat ends back on the idle (LEAD, 23 Dec: Duskveil's Victory
+ * fades it to a ghost at the end). */
+const END_ON_IDLE = ["duskveil"];
 /** Seconds: each champion, the grid of all 18, the end card. */
 const BEAT = 3;
 const GRID = 4;
@@ -138,8 +141,8 @@ h1 { position: absolute; left: 84px; right: 140px; margin: 0; font: 400 108px/1.
 .plate span { display: block; transform: skewX(10deg); font: 400 120px/1.1 Anton; text-transform: uppercase; color: var(--el); }
 .say { position: absolute; left: 84px; right: 140px; margin: 0; font: 400 96px/1.12 Anton; text-transform: uppercase; color: var(--ink); }
 .label { position: absolute; top: ${FEET + 24}px; text-align: center; font: 400 46px/1.1 Anton; text-transform: uppercase; color: var(--ink); transform: translateX(-50%); white-space: nowrap; }
-.grid { position: absolute; left: 60px; right: 120px; top: 380px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 0; }
-.grid img { width: 100%; height: 188px; object-fit: contain; object-position: center bottom; }
+.grid { position: absolute; left: 60px; right: 120px; top: 430px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 0; }
+.grid img { width: 100%; height: 300px; object-fit: contain; object-position: center bottom; }
 .play { position: absolute; left: 84px; top: 740px; background: #ffd65b; padding: 18px 56px; transform: skewX(-10deg); box-shadow: 10px 10px 0 var(--hot); }
 .play span { display: block; transform: skewX(10deg); font: 400 64px/1.1 Anton; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 p { position: absolute; left: 84px; right: 140px; margin: 0; font: 600 44px/1.3 Archivo; color: #d8d8de; }
@@ -163,7 +166,12 @@ function beat(id, t, first) {
   const CX = 195; // the corner's
   const oldBig = figure(`${id}-today`, frameUrl(id, "today", nOld), X, big, `opacity:${1 - into}`);
   const oldSmall = figure(`${id}-today`, frameUrl(id, "today", nOld), CX, SMALL, `opacity:${0.7 * corner};filter:saturate(.6)`);
-  const fresh = figure(`${id}-new`, frameUrl(id, "new", nNew), X, big, `opacity:${into}`);
+  // A Victory that ends badly for a still (Duskveil fades to a ghost):
+  // the beat ends back on the idle, crossfaded.
+  const back = END_ON_IDLE.includes(id) ? rise(t, BEAT - 0.7, 0.3) : 0;
+  const fresh =
+    figure(`${id}-new`, frameUrl(id, "new", nNew), X, big, `opacity:${into * (1 - back)}`) +
+    (back > 0 ? figure(`${id}-new`, frameUrl(id, "new", idleFrame(id, "new", n)), X, big, `opacity:${back}`) : "");
   // The sweep: a soft light band across the new figure only (masked to it).
   const src = frameUrl(id, "new", nNew);
   const sweep = into > 0 && into < 1
@@ -186,16 +194,23 @@ function frame(t) {
     const o = i === 0 ? 1 : rise(t, from);
     parts.push(`<div class="layer" style="opacity:${o}">${beat(id, t - from, i === 0)}</div>`);
   });
-  // All 18 new looks, three a row, a row at a time (stills here; the live
-  // idles once every champion's 2.0 arms are final).
+  // All 18 new looks: two pages of nine, 3 a row, 2 s each (stills here;
+  // the live idles once every champion's 2.0 arms are final). Mossloth is
+  // on the second page, with its line.
   const g0 = FEATURED.length * BEAT;
-  if (t >= g0) {
-    const ids = Object.keys(CHARACTERS);
-    const cells = ids
-      .map((id, k) => `<img style="opacity:${rise(t, g0 + 0.3 + Math.floor(k / 3) * 0.35, 0.5)}" src="${url(`instagram-clips/glowup/${id}-new.png`)}">`)
+  const ids = Object.keys(CHARACTERS);
+  [ids.slice(0, 9), ids.slice(9)].forEach((page, p) => {
+    const from = g0 + p * (GRID / 2);
+    if (t < from || t >= from + GRID / 2 + FADE) return;
+    const cells = page
+      .map((id, k) => `<img style="opacity:${rise(t, from + 0.15 + Math.floor(k / 3) * 0.25, 0.4)}" src="${url(`instagram-clips/glowup/${id}-new.png`)}">`)
       .join("");
-    parts.push(`<div class="layer" style="opacity:${rise(t, g0)}"><div class="layer ink"></div><h1 style="top:250px;font-size:84px;opacity:${1 - rise(t, g0 + 2.3, 0.4)}">All ${ids.length} got a glow-up.</h1><h1 style="top:250px;font-size:84px;opacity:${rise(t, g0 + 2.5, 0.4)}">Even Mossloth woke up.</h1><div class="grid">${cells}</div></div>`);
-  }
+    const words =
+      p === 0
+        ? `<h1 style="top:250px;font-size:84px">All ${ids.length} got a glow-up.</h1>`
+        : `<h1 style="top:250px;font-size:84px;opacity:${1 - rise(t, from + 0.9, 0.3)}">All ${ids.length} got a glow-up.</h1><h1 style="top:250px;font-size:84px;opacity:${rise(t, from + 1.0, 0.3)}">Even Mossloth woke up.</h1>`;
+    parts.push(`<div class="layer" style="opacity:${rise(t, from)}"><div class="layer ink"></div>${words}<div class="grid">${cells}</div></div>`);
+  });
   // Where to play.
   const e0 = g0 + GRID;
   if (t >= e0)
@@ -227,8 +242,9 @@ const STILLS = {
   "4-mystowl-old": BEAT + 0.6,
   "5-mystowl-new": BEAT + 2.6,
   "6-duskveil-new": 4 * BEAT + 2.0,
-  "7-all-18": FEATURED.length * BEAT + 2.0,
-  "8-mossloth": FEATURED.length * BEAT + 3.6,
+  "6b-duskveil-end": 4 * BEAT + 2.8,
+  "7-all-18-a": FEATURED.length * BEAT + 1.5,
+  "8-all-18-b-mossloth": FEATURED.length * BEAT + 3.7,
   "9-end": LENGTH - 0.3,
 };
 for (const [name, t] of Object.entries(STILLS)) {

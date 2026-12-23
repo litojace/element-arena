@@ -9,7 +9,7 @@ crossfades and a soft light sweep masked to the figure, no flash.
 |---|---|
 | 0–3 | Old Pyranda big in the middle, alive from the first frame, with "Same squad." over it. At 1.0 s the new Pyranda comes in on the same spot (0.6 s crossfade with a light sweep) and "New glow-up." appears. The new one plays its Victory; the old one then shows small and dimmed in the corner. |
 | 3–15 | Mystowl, Sunbara, Halcyra, Duskveil, 3 s each, the same way, with name plate and element. "Old look" / "New look" labels. |
-| 15–19 | "All 18 got a glow-up.": 3 a row, 6 rows, fading in row by row, then "Even Mossloth woke up for this." (stills here; live idles once all the arms are final) |
+| 15–19 | "All 18 got a glow-up.": two pages of 3x3 (figures about 300 px), 2 s each; on the second page the heading becomes "Even Mossloth woke up." (stills here; live idles once all the arms are final) |
 | 19–21.5 | "Pick your main." / "Free on the App Store and in your browser." / gold PLAY FREE · LINK IN BIO |
 
 - Figures are about 60% of the width, on one ground line (the shadow's bottom) at y 1380.
