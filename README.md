@@ -53,3 +53,10 @@ changed when the feet were lined up, before on the left.
 trail/: chapter 4's trail in English at four sizes, one screen for each place it
 stops at, from a local merge of 29471dc4c with claude/story-ch4-trail-scenes
 (aa53b7e01). Not merged into the chapter's branch yet.
+
+Round of 23 Dec, 21:00 UTC (claude/story-chapter-4 at 5915a7801): strips/ holds
+all eleven comics as frames 0.2 s apart, 844x390, Vietnamese and English.
+first/: every comic with its first answers. second/: ch4.bridge and ch4.nest
+with the other answers. tails-before-after-vi.webp: four of the eight pages
+whose camera and bubbles were timed again, before above, after below.
+ch4.dome will be filmed again with page 28's new line.
