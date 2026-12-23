@@ -1,2 +1,2 @@
 cd /home/user/element-arena; export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome; S=/tmp/claude-0/s/602880262297/scratchpad
-OUT=$S/feet/ COMIC=${1:-$(cat $S/ch4ids)} npx playwright test --config tests/visual/playwright.config.ts tests/visual/zz-feet.spec.ts --trace off --workers=3 --reporter=line 2>&1 | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' > $S/feet.log; grep -aE "passed|failed|Error" $S/feet.log | head
+OUT=${OUT:-$S/feet/} COMIC=${1:-$(cat $S/ch4ids)} npx playwright test --config tests/visual/playwright.config.ts tests/visual/zz-feet.spec.ts --trace off --workers=3 --reporter=line 2>&1 | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' > $S/feet.log; grep -aE "passed|failed|Error" $S/feet.log | head
