@@ -299,6 +299,7 @@ export const CABIN: RoomMap = {
       id: "air-mid",
       kind: "air",
       box: [536, 206, 1010, 440],
+      before: ["chimney", "mantel"],
       depth: 0,
       known: "drawn",
       why: "Free air under the mittens, from the stocking to the curtain, warm from the fire.",

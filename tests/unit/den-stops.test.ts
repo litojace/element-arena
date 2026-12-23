@@ -26,7 +26,7 @@ describe("one that is tapped on its way", () => {
         },
         0,
         undefined,
-        { at: 30_000, sight: SIGHTS["852x393/4"] },
+        [{ at: 30_000, sight: SIGHTS["852x393/4"] }],
       );
     }
     expect(held).toBeGreaterThan(0);
