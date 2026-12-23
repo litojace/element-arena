@@ -18,7 +18,7 @@ const lines: Lines<typeof spire> = {
   "spire.card.label": "Spire, tầng {floor}, mốc {checkpoint}",
   "spire.card.labelLocked": "Spire, đang khóa: qua {boss} trước",
   "spire.card.floors": "{n} tầng",
-  "spire.card.foot": "Leo tháp · phước lành · phần thưởng",
+  "spire.card.foot": "Leo Spire · phước lành · phần thưởng",
   "spire.tab.climb": "Leo",
   "spire.tab.floors": "Các tầng",
   "spire.tab.blessings": "Phước lành",
@@ -205,14 +205,14 @@ const lines: Lines<typeof spire> = {
   "spire.pick.cardLabelChosen": "{name}. {text} Đã chọn.",
   "spire.paused.title": "Một đồng đội mất kết nối",
   "spire.paused.text": "Lượt leo tạm dừng trong lúc họ kết nối lại.",
-  "spire.end.summit": "Chinh phục khu {zone} — Spire là của bạn!",
-  "spire.end.conquered": "Chinh phục khu {zone}!",
+  "spire.end.summit": "Đã chinh phục khu {zone} — Spire là của bạn!",
+  "spire.end.conquered": "Đã chinh phục khu {zone}!",
   "spire.end.cleared": "Qua tầng {floor}!",
   "spire.end.bossHeld": "{boss} giữ chân bạn ở tầng {floor}",
   "spire.end.echoesHeld": "Các Echo giữ chân bạn ở tầng {floor}",
   "spire.end.saving": "Đang lưu các tầng của bạn…",
   "spire.end.saveFailed":
-    "Một số tầng chưa lưu được. Kỷ lục leo tháp của bạn chưa được cập nhật.",
+    "Một số tầng chưa lưu được. Kỷ lục leo Spire của bạn chưa được cập nhật.",
   "spire.end.saved.one": "✓ Đã lưu {n} tầng vào tài khoản.",
   "spire.end.saved.other": "✓ Đã lưu {n} tầng vào tài khoản.",
   "spire.end.firstClears": "Lần đầu qua",
@@ -294,7 +294,7 @@ const lines: Lines<typeof spire> = {
   "spire.zone.5.ascendant": "Prismell Thăng Hoa",
   "spire.zone.5.guide": "Raid của Prismell, từng bước",
   "spire.zone.5.bossLead":
-    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, bấm Xoay gương để xoay gương, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời giếng trời (chuyền lại từ ô cửa mới), Lăng Kính Bóng Tối chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn.",
+    "Prismell, phiên bản tiến hóa. Luật raid của nó vẫn y nguyên (chuyền tia nắng từ người này sang người kia, bấm Xoay gương để xoay gương, mang ánh sáng vào tim nó để phá khiên, quay mặt đi khi nó Chói Lòa), nhưng gắt hơn: Nhật Thực dời giếng trời (chuyền lại từ giếng mới), Lăng Kính Bóng Tối chỉ được thanh tẩy bằng ánh sáng chuyền từ đồng đội đứng sát bên, combo và ít sơ hở hơn.",
   "spire.zone.5.bossReads":
     "Vầng hào quang khép lại đúng chỗ bạn hay né tới, đứng yên để đánh là ăn một Giáo Lăng Kính, Giáo Lăng Kính có thể uốn thành Vòng Hào Quang Siết (hiện rõ hết), và nó săn ai quỳ xuống hồi sinh đồng đội.",
   "spire.zone.6.name": "Thiên Đài",
@@ -376,7 +376,7 @@ const lines: Lines<typeof spire> = {
   "spire.floor.69.name": "Cầu Thang Bão Tố",
   "spire.floor.5.description":
     "Đội trưởng Echo Wombolder · quân tiếp viện và phun trào",
-  "spire.floor.10.description": "Chiêu mới: Lở Tuyết Lao Tới, Dậm Đôi",
+  "spire.floor.10.description": "Chiêu mới: Lở Đá Lao Tới, Dậm Đôi",
   "spire.floor.15.description":
     "Đội trưởng Echo Glacelle · quân tiếp viện và loạt bong bóng",
   "spire.floor.20.description": "Chiêu mới: Tường Sóng, Hàng Mạch Phun",
@@ -390,7 +390,7 @@ const lines: Lines<typeof spire> = {
     "Đội trưởng Echo Halcyra · quân tiếp viện và giáo lăng kính",
   "spire.floor.50.description": "Chiêu mới: Nhật Thực, Lăng Kính Bóng Tối",
   "spire.floor.55.description":
-    "Đội trưởng Echo Cindrake · quân tiếp viện và cú bổ nhào than hồng",
+    "Đội trưởng Echo Cindrake · quân tiếp viện và cú Bổ Nhào",
   "spire.floor.60.description": "Chiêu mới: Gió Dập Lửa, Bấc Nối",
   "spire.floor.65.description":
     "Đội trưởng Echo Coilemur · quân tiếp viện và dấu phân cực",
@@ -399,13 +399,13 @@ const lines: Lines<typeof spire> = {
   "spire.role.caster": "Pháp sư",
   "spire.role.skirmisher": "Du kích",
   "spire.blessing.keen.name": "Lưỡi Sắc",
-  "spire.blessing.keen.text": "Gây thêm {v} dame lên Echo và boss.",
-  "spire.blessing.keen.tag": "Dame",
+  "spire.blessing.keen.text": "Gây thêm {v} sát thương lên Echo và boss.",
+  "spire.blessing.keen.tag": "Sát thương",
   "spire.blessing.stoneskin.name": "Da Đá",
-  "spire.blessing.stoneskin.text": "Nhận ít hơn {v} dame.",
+  "spire.blessing.stoneskin.text": "Chịu ít hơn {v} sát thương.",
   "spire.blessing.stoneskin.tag": "Phòng thủ",
   "spire.blessing.leech.name": "Đòn Hút Máu",
-  "spire.blessing.leech.text": "Hồi máu bằng {v} dame bạn gây ra.",
+  "spire.blessing.leech.text": "Hồi máu bằng {v} sát thương bạn gây ra.",
   "spire.blessing.leech.tag": "Hồi máu",
   "spire.blessing.fleet.name": "Bước Gió",
   "spire.blessing.fleet.text": "Lướt hồi lại sớm hơn {v}.",
@@ -428,8 +428,8 @@ const lines: Lines<typeof spire> = {
   "spire.blessing.bastion.tag": "Phòng thủ",
   "spire.blessing.wake.name": "Vệt Tĩnh Điện",
   "spire.blessing.wake.text":
-    "Lướt để lại vệt điện lách tách: Echo chạm vào mất {v} dame.",
-  "spire.blessing.wake.tag": "Dame",
+    "Lướt để lại vệt điện lách tách: Echo chạm vào chịu {v} sát thương.",
+  "spire.blessing.wake.tag": "Sát thương",
   "spire.mechanic.eruption.borrowed": "phun trào của Cragmuff",
   "spire.mechanic.eruption.hint": "chúng đuổi theo bạn: cứ di chuyển liên tục",
   "spire.mechanic.eruption.cue": "Phun trào đuổi theo kìa — chạy liên tục nha!",
@@ -449,10 +449,10 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.lances.hint":
     "ba làn đỏ tỏa ra từ đội trưởng, một làn nhắm bạn: né ngang vào khe hở trước khi nó bắn",
   "spire.mechanic.lances.cue": "Giáo Lăng Kính — né khỏi làn đỏ!",
-  "spire.mechanic.dive.borrowed": "cú bổ nhào than hồng của Lumiwick",
+  "spire.mechanic.dive.borrowed": "cú Bổ Nhào của Lumiwick",
   "spire.mechanic.dive.hint":
     "đội trưởng khóa một làn đỏ xuyên qua bạn rồi bổ nhào theo nó: bước khỏi làn trước khi nó lao",
-  "spire.mechanic.dive.cue": "Bổ Nhào Than Hồng — bước khỏi làn đỏ!",
+  "spire.mechanic.dive.cue": "Bổ Nhào — bước khỏi làn đỏ!",
   "spire.mechanic.polarity.borrowed": "phân cực của Storm Twins",
   "spire.mechanic.polarity.hint":
     "ai cũng bị đánh dấu + hoặc −: đứng cạnh người mang dấu ngược lại (đi một mình thì bước lên ô dấu ngược) trước khi nó phóng điện",
