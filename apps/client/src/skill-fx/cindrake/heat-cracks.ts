@@ -28,9 +28,18 @@ const CLOSES = 0.45,
   BEAT = 0.3,
   SETTLES = 420;
 
+/** The gaps last cut for a place, kept while the place and its reach stay. */
+interface Cut {
+  cut?: Pt & { r: number; gaps: Gap[] };
+}
 /** Where its reach has been, and when (ms): what is cracked behind it. */
-interface Been extends Pt {
+interface Been extends Pt, Cut {
   at: number;
+}
+/** What a floor remembers: where its reach has been, and where it is. */
+interface Split {
+  path: Been[];
+  here: Cut;
 }
 /** How far it goes before the floor behind it is kept as another. */
 const APART = 22;
@@ -131,9 +140,18 @@ function gapsWithin(at: Pt, r: number): Gap[] {
     };
   });
 }
+/** The same, cut again only when the reach has moved or grown. */
+function gapsAt(kept: Cut, at: Pt, r: number): Gap[] {
+  const { cut } = kept;
+  if (cut && cut.x === at.x && cut.y === at.y && cut.r === r) return cut.gaps;
+  const gaps = gapsWithin(at, r);
+  kept.cut = { x: at.x, y: at.y, r, gaps };
+  return gaps;
+}
 /** Draws them as they are cracked now. */
 function cracks(
   fx: Fx,
+  kept: Cut,
   at: Pt,
   r: number,
   { open, heat }: Cracks,
@@ -141,7 +159,7 @@ function cracks(
 ) {
   const g = fx.floorSolid,
     fire = Math.min(1, heat);
-  for (const { line, free, bends, thick } of gapsWithin(at, r)) {
+  for (const { line, free, bends, thick } of gapsAt(kept, at, r)) {
     const cut = Math.min(TAPERS, Math.floor((line.length - 1) / 2)),
       [first, last] = free.map((is) => (is ? cut : 0)),
       body = line.slice(first, line.length - last),
@@ -165,10 +183,10 @@ function cracks(
   }
 }
 /** The floor it has left: the same gaps, dark, closing behind it. */
-function leftBehind(fx: Fx, path: Been[], r: number, tones: FireTones) {
+function leftBehind(fx: Fx, { path }: Split, r: number, tones: FireTones) {
   for (const p of path) {
     const open = 1 - (fx.time - p.at) / (CLOSES * 1000);
-    if (open < 1) cracks(fx, p, r, { open: 0.75 * open, heat: 0 }, tones);
+    if (open < 1) cracks(fx, p, p, r, { open: 0.75 * open, heat: 0 }, tones);
   }
 }
 
@@ -203,17 +221,24 @@ const edge = (fx: Fx, z: Zone, tones: FireTones, alpha: number) =>
     alpha,
   );
 
-const splitFloors = drawnMemory<Zone, Been[]>(
+const splitFloors = drawnMemory<Zone, Split>(
   (z) => String(z.id),
-  () => [],
+  () => ({ path: [], here: {} }),
   // It is over: the fire goes out of the gaps and they close.
-  (scene, z, path) =>
+  (scene, z, split) =>
     shotOn(scene)(SETTLES, (k) => {
       const fx = fxFor(scene),
         tones = fireTones(z.color),
         heat = edgeLeft((k * SETTLES) / 1000);
-      leftBehind(fx, path, z.radius, tones);
-      cracks(fx, z, z.radius, { open: 1 - smoothstep(0.1, 1, k), heat }, tones);
+      leftBehind(fx, split, z.radius, tones);
+      cracks(
+        fx,
+        split.here,
+        z,
+        z.radius,
+        { open: 1 - smoothstep(0.1, 1, k), heat },
+        tones,
+      );
       edge(fx, z, tones, heat);
     }),
 );
@@ -226,18 +251,19 @@ function burning(g: G, z: Zone, progress: number) {
     age = progress * (a.duration || 2.5),
     since = age - (a.tickDelay ?? 0.2),
     beat = since < 0 ? Infinity : since % every,
-    path = splitFloors.of(g.scene, z),
+    split = splitFloors.of(g.scene, z),
     // It runs out from under Cindrake as it splits.
     splits = fx.reduced ? 1 : smoothstep(-0.2, 1, age / 0.16),
     swell = smoothstep(0, 0.06, beat) * (1 - smoothstep(0.08, BEAT, beat));
-  walked(path, z, fx.time);
-  leftBehind(fx, path, z.radius, tones);
+  walked(split.path, z, fx.time);
+  leftBehind(fx, split, z.radius, tones);
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(tones.deep, 0.13 + 0.08 * swell)
       .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2 * SQ, 56);
     cracks(
       fx,
+      split.here,
       z,
       (z.radius - 3) * splits,
       { open: splits, heat: 1 + (fx.reduced ? 0.4 : swell) },
