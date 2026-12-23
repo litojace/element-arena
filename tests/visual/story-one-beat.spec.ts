@@ -26,7 +26,7 @@ const SIZES = [
 ];
 const READS: Record<string, { bar: string; ring: string }> = {
   es: { bar: "A DESTIEMPO", ring: "Los Gemelos suenan juntos." },
-  vi: { bar: "LỆCH NHỊP", ring: "Cặp Song Sinh ngân cùng lúc." },
+  vi: { bar: "LỆCH NHỊP", ring: "Cặp Song Sinh cùng ngân lên." },
 };
 
 async function openBeat(

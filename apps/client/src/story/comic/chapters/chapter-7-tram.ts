@@ -45,13 +45,13 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 9, bottom: 14, height: 34 },
+              spot: { x: 13, bottom: 14, height: 34 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "right",
-              spot: { x: 28.5, bottom: 14, height: 34 },
+              spot: { x: 32.5, bottom: 14, height: 34 },
             },
             {
               who: "voltkit",
@@ -59,7 +59,7 @@ export const CHAPTER_7_TRAM: Comic = {
               facing: "right",
               mood: "focus",
               moods: [{ at: 1300, mood: "happy" }],
-              spot: { x: 20, bottom: 14, height: 30 },
+              spot: { x: 24, bottom: 14, height: 30 },
             },
             {
               who: "ampere",
@@ -116,20 +116,20 @@ export const CHAPTER_7_TRAM: Comic = {
               who: "you",
               pose: "idle",
               facing: "right",
-              spot: { x: 9, bottom: 14, height: 34 },
+              spot: { x: 13, bottom: 14, height: 34 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "right",
-              spot: { x: 28.5, bottom: 14, height: 34 },
+              spot: { x: 32.5, bottom: 14, height: 34 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 20, bottom: 14, height: 30 },
+              spot: { x: 24, bottom: 14, height: 30 },
             },
             {
               who: "ampere",

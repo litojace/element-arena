@@ -54,18 +54,21 @@ for (const { id } of COMICS)
   test(`every figure of ${id} fits its cell`, async ({ page }) => {
     await bootRigs(page, id);
     const reaching = await page.evaluate(async (src) => {
-      const { ROOM } = await import(
-        /* @vite-ignore */ `/@fs${src}still-sheet.ts`
+      const { roomOf } = await import(
+        /* @vite-ignore */ `/@fs${src}cast/index.ts`
       );
       const { rigGame } = window as unknown as { rigGame: RigGame };
       return [...rigGame.paintStills()]
-        .filter(
-          ([, { picture: box }]) =>
-            box.left <= -ROOM.left ||
-            box.right >= ROOM.right ||
-            box.top <= -ROOM.top ||
-            box.bottom >= ROOM.bottom,
-        )
+        .filter(([key, { picture: box }]) => {
+          // (A pose's key starts with who it is: comic-actors.ts, poseKey.)
+          const room = roomOf({ who: key.split("|")[0] });
+          return (
+            box.left <= -room.left ||
+            box.right >= room.right ||
+            box.top <= -room.top ||
+            box.bottom >= room.bottom
+          );
+        })
         .map(([key, { picture: box }]) => `${key} ${JSON.stringify(box)}`);
     }, SRC);
     expect(reaching).toEqual([]);
