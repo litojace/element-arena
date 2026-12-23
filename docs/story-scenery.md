@@ -45,8 +45,8 @@ the hash alone).
 
 The game never paints scenery: `ComicStage.open` downloads and decodes the
 pictures its comic's backdrops show, together with the cast, before the
-comic opens, and keeps them for the next opening ("Memory", below). Nothing is fetched while
-it plays. A picture that fails to load leaves its panel's paper and names
+comic opens, and lets them go when it closes ("Memory", below). Nothing is
+fetched while it plays. A picture that fails to load leaves its panel's paper and names
 itself in the console.
 
 ## The pictures
@@ -165,27 +165,37 @@ comparison pictures: `scenery2-memory/` and `scenery2b/` on the data branch
 | Pictures 720 px tall, `DEN_SCALE` (this) | +39.1, +39.1                     | +32.9, +44.4         |
 
 The old backdrops, canvases painted when the comic opened (4d95e19), took
-`canvas` +71 to +126 MB and the GPU process +41 to +102 MB. Closing the
-comic keeps the decoded pictures (for the next opening), but they are
-discardable: a memory-pressure signal drops them to nothing. Emptying their
-sources on close changed nothing measured, so it isn't done. At 844 × 390
+`canvas` +71 to +126 MB and the GPU process +41 to +102 MB. At 844 × 390
 3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
 the signpost, the oak and the pines).
 
-Letting the pictures go when a comic closes was measured again on 22 Dec
-and is worse. The whole browser (PSS of all its processes), three comics of
-chapter 1 read twice each, 844 × 390 at 3×, 30 s after the last one closed,
-two runs each; the Lobby before them took 846 to 866 MB:
+**A closed comic lets its pictures go** (`letPicturesGo`, 23 Dec). Kept, they
+stay for as long as the page lives: one comic's take up to 145 MB decoded
+(width × height × 4), all the comics' together about 1.5 GB. Only comics take
+pictures from there, so the next screen loses nothing: a fight has its own,
+and the map's are backgrounds that go with it. "Watch again" opens in 1.3 to
+1.4 s instead of 0.85 to 0.95. `story-comic-lets-go.spec.ts` counts what is
+left after three comics: none (46 before).
 
-| On close                   | MB after   |
-| -------------------------- | ---------- |
-| Pictures kept (as shipped) | 989, 988   |
-| Pictures let go            | 1114, 1126 |
+In Chromium this saves nothing, and costs some when comics are read again.
+The whole browser (PSS of all its processes), three comics of chapter 1 read
+twice each, 844 × 390 at 3×, on 23 Dec:
 
-Reopened, a comic that let go loads fresh copies. Not checked: an iPhone,
-and several chapters read in a row. If memory grows with each chapter, let
-go of the chapter before, not of each comic. The cast is another matter:
-its rig game is let go at every close (`story-comic-lets-go.spec.ts`).
+| On close        | Lobby before | 30 s after the last | After a low-memory signal |
+| --------------- | ------------ | ------------------- | ------------------------- |
+| Pictures kept   | 936 to 947   | 1351 to 1368        | 879 to 893                |
+| Pictures let go | 938, 941     | 1490, 1481          | 905, 883                  |
+
+(MB; four runs and two. 22 Dec measured the same difference, and kept the
+pictures for it.) Chromium keeps decoded copies of its own, a second set for
+a comic opened again, and gives both back when memory runs short.
+
+It is done for the iPhone, where a web view that grows too large is closed.
+**Nobody has measured one**: whether Safari gives back what a page still
+holds is not known here. Before `STORY_MODE_ON` is turned on, a whole chapter
+and then its Keeper's stage must be played on a real iPhone.
+
+The cast is let go at every close too (the same spec).
 
 ## Motion
 

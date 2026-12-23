@@ -29,6 +29,7 @@ import {
   paintedProp,
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
+import { letPicturesGo } from "./scenery/pictures";
 import {
   armsAtRest,
   cameraOf,
@@ -227,5 +228,6 @@ export class ComicStage {
     this.stills.clear();
     for (const c of this.props.values()) c.width = c.height = 0;
     this.props.clear();
+    letPicturesGo();
   }
 }
