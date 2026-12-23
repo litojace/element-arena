@@ -50,23 +50,24 @@ picture (about 2 screens at High), and the bosses' attacks hardly show in it:
 
 | Attack                       | High                      | Medium                    | Low                       |
 | ---------------------------- | ------------------------- | ------------------------- | ------------------------- |
-| Dive & Surface ★, tail sweep | 0.09 / 0.06 → 0.22 / 0.17 | 0.08 / 0.04 → 0.22 / 0.17 | 0.08 / 0.04 → 0.15 / 0.05 |
+| Dive & Surface ★, tail sweep | 0.09 / 0.06 → 0.22 / 0.17 | 0.08 / 0.04 → 0.22 / 0.17 | 0.08 / 0.04 → 0.15 / 0.06 |
 | Tidal Wave, high             | 0.03 / 0.02 → 0.16 / 0.16 | 0.03 / 0.02 → 0.16 / 0.16 | 0.02 / 0.01 → 0.14 / 0.14 |
-| Tidal Wave, low              | 0.03 / 0.02 → 0.10 / 0.09 | 0.03 / 0.02 → 0.10 / 0.09 | 0.02 / 0.01 → 0.09 / 0.09 |
-| Bubble Barrage               | 0.14 / 0.09 → 0.02 / 0.01 | 0.14 / 0.07 → 0.02 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 |
-| High Tide                    | 0.02 / 0.01 → 0.14 / 0.09 | 0.02 / 0.01 → 0.14 / 0.09 | 0.02 / 0.01 → 0.08 / 0.05 |
-| Undertow                     | 0.03 / 0.02 → 0.12 / 0.11 | 0.03 / 0.01 → 0.11 / 0.11 | 0.03 / 0.01 → 0.07 / 0.06 |
+| Tidal Wave, low              | 0.03 / 0.02 → 0.10 / 0.09 | 0.03 / 0.02 → 0.09 / 0.09 | 0.02 / 0.01 → 0.09 / 0.09 |
+| Bubble Barrage               | 0.14 / 0.09 → 0.02 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 | 0.14 / 0.07 → 0.01 / 0.01 |
+| High Tide                    | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.15 / 0.08 | 0.02 / 0.01 → 0.09 / 0.04 |
+| Undertow                     | 0.03 / 0.02 → 0.11 / 0.10 | 0.03 / 0.01 → 0.10 / 0.09 | 0.03 / 0.01 → 0.06 / 0.05 |
 | Bubble prison                | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 | 0.02 / 0.01 → 0.02 / 0.01 |
 | An island sinks              | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 |
-| New chapter                  | 0.00 / 0.00 → 0.14 / 0.09 | 0.00 / 0.00 → 0.14 / 0.09 | 0.00 / 0.00 → 0.08 / 0.05 |
-| Beaten                       | 0.06 / 0.03 → 0.14 / 0.11 | 0.04 / 0.02 → 0.12 / 0.09 | 0.03 / 0.02 → 0.09 / 0.07 |
-| Breaker Wall (Ascendant)     | 0.06 / 0.04 → 0.11 / 0.11 | 0.06 / 0.04 → 0.11 / 0.11 | 0.06 / 0.04 → 0.11 / 0.11 |
-| Geyser Line (Ascendant)      | 0.11 / 0.08 → 0.11 / 0.08 | 0.09 / 0.07 → 0.09 / 0.07 | 0.08 / 0.07 → 0.09 / 0.07 |
+| New chapter                  | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.03 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 |
+| Beaten                       | 0.06 / 0.03 → 0.07 / 0.04 | 0.04 / 0.02 → 0.05 / 0.02 | 0.03 / 0.02 → 0.04 / 0.02 |
+| Breaker Wall (Ascendant)     | 0.06 / 0.04 → 0.12 / 0.12 | 0.06 / 0.04 → 0.12 / 0.12 | 0.06 / 0.04 → 0.09 / 0.09 |
+| Geyser Line (Ascendant)      | 0.11 / 0.08 → 0.11 / 0.08 | 0.09 / 0.07 → 0.11 / 0.08 | 0.08 / 0.07 → 0.08 / 0.06 |
 
-Three go past the ordinary ceiling, because a wall of water must fill the
-strip that hits: the high wave (0.16, and 0.14 at Low), the low wave at Low
-(0.09) and the Breaker Wall at Low (0.11). The defeat and the geysers are 0.09
-at Low. All of it is painted pictures, with no particles.
+A wall of water must fill the strip that hits, so these stay over the ordinary
+ceiling: the high wave (0.16, measured again at Low below), and at Low the low
+wave (0.09, of which 0.08 is the strip itself) and the Breaker Wall (0.09, of
+which 0.02 is the boss's own light). High Tide is 0.09 at Low for a moment and
+0.04 over its heaviest second. All of it is painted pictures, with no particles.
 
 With four raiders all casting:
 
