@@ -15,6 +15,8 @@ export interface BurntSpot {
   x: number;
   y: number;
   at: number;
+  /** Its place along the way: it picks the spot's tears, each in its turn. */
+  nth: number;
   burns?: Burn[];
 }
 /** How long a burnt spot stays (ms), and how long it glows. */
@@ -28,8 +30,9 @@ const SIZES = [
   { least: 0.38, more: 0.12 },
   { least: 0.15, more: 0.1 },
 ];
-/** How many different burns there are of each size: each is seen both ways
- * round and a little wider or narrower, so none near another looks alike. */
+/** How many different burns there are of each size. They take turns, so none
+ * lies near its own twin, and each is seen both ways round and a little
+ * wider or narrower. */
 const TEARS = 6;
 /** What nobody sees missing from a burn's soft edge (a share of the
  * pillar's radius: 0.2 world units). */
@@ -38,7 +41,12 @@ const UNSEEN = 0.2 / 90;
 export function walked(path: BurntSpot[], z: Zone, now: number) {
   const last = path[path.length - 1];
   if (!last || Math.hypot(z.x - last.x, z.y - last.y) > z.radius * 0.5)
-    path.push({ x: z.x, y: z.y, at: now });
+    path.push({
+      x: z.x,
+      y: z.y,
+      at: now,
+      nth: last ? last.nth + 1 : Math.floor(hash(z.id) * TEARS),
+    });
   while (path.length && now - path[0].at > BURNT) path.shift();
 }
 
@@ -105,7 +113,7 @@ function burnsOf(p: BurntSpot, r: number, seed: number): Burn[] {
         x: p.x + (n ? 0.5 : 0.12) * off * r,
         y: p.y + (n ? Math.sign(off) * 0.5 : 0.3 * off) * r * SQ,
       },
-      tear: tearOf(n, Math.floor(hash(own * 0.53) * TEARS)),
+      tear: tearOf(n, p.nth % TEARS),
       wide: r * (least + more * big),
       way: hash(own * 0.29) < 0.5 ? 1 : -1,
       leaves: BURNT * (0.55 + 0.45 * hash(p.at * 0.7 + n * 3)),
