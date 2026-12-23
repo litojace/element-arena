@@ -63,7 +63,8 @@ of a kind overlapping a little, the nearer in front:
 - One light: the low western sun. Every prop has a contact shadow falling
   east, longer farther off, all cast in one soft layer.
 - Scenery follows the road. Tall things stand on its far shoulder, and the
-  near shoulder keeps to low things that never hide the road or a stop.
+  near shoulder keeps to low things that never hide the road or a stop, nor
+  reach up into the line the game draws along the road's middle.
 - Each stop has a clear zone (its disc with its picked ring, its stars and
   its token) that no prop enters. Each scene keeps to its span, halfway to
   its neighbours less a gap of plain land. A landmark (a tent, a column, the
@@ -106,6 +107,28 @@ The game never paints a trail: the world map starts decoding each open
 chapter's pictures as it opens, and a trail shows only once its pictures
 are decoded, fading in (never ink before the painting).
 
+## A place that turns with its story
+
+Some places look otherwise until their story changes them: every lantern of
+the Gardens is out until Inkpurr is won (the leads, 23 Dec). It is data, not
+a branch for one chapter:
+
+- `trail-turns.ts` names the stage that turns a chapter's place
+  (`TRAIL_TURNS`). Any star on it, and the place has turned for good, also
+  while earlier stages are played again.
+- The chapter's land gives a `before` (`paint/land.ts`): the painters of the
+  layers that look otherwise until then. The script saves each as
+  `trail-<c>-<layer>-before`; a layer without one is the same all along.
+- The game loads only the pictures it shows. The first time the player
+  comes back after the win it loads both, and the new ones fade in over a
+  second once the stars are in (`trail-turning.ts`). With Reduce motion they
+  are simply there.
+
+In the Gardens' dark picture the moon lights the houses and the road, and
+the hedges' and the copies' eyes show; every window and lantern is out.
+`tests/unit/story-trail-turns.test.ts` and
+`tests/visual/story-trail-turn.spec.ts` hold it.
+
 ## The pictures
 
 | Picture            | Saved at (619 px tall)  | What                                                            |
@@ -132,6 +155,10 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
    is listed there.
 
 ## At the next painting
+
+Two of chapter 2's crates (at its opening comic and side stage 2) reach a little up into the line
+the game draws along the road's middle (`LINE_KNOWN` in
+`tests/unit/story-trail-paint.test.ts`): set them farther before the road.
 
 Chapter 1's trail is the oldest. When it is next painted for another
 reason, do these two with it (23 Dec):

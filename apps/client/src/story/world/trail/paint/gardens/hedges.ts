@@ -139,7 +139,7 @@ export function hedgeWall(
   sprigs(c, s, { x0: x0 + 6, x1: x0 + w - 6, y0: lip, y1: s.y });
   const e = 0.3 + hash01(s.seed) * 0.4;
   if (watched)
-    s.burner?.light(catEyes(c, x0 + w * e, s.y - face * 0.52, 6 * s.k));
+    s.burner?.glow(catEyes(c, x0 + w * e, s.y - face * 0.52, 6 * s.k));
 }
 
 /** How tall the maze's hedges stand, and how much of that is their face. */
