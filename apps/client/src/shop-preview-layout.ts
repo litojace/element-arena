@@ -163,6 +163,63 @@ export function previewZoom(action: string) {
     : 1;
 }
 
+/**
+ * The most canvas pixels a preview draws: the Lobby's champion at 2× on a
+ * 13" iPad, the largest screen it fills, with its room for a move and an
+ * entrance (4.2 million). A bigger stage, on a 4K desktop, draws softer.
+ */
+const PREVIEW_PIXEL_BUDGET = 4_500_000;
+/** A preview's canvas (px), and its pixels per framing pixel. */
+export interface PreviewCanvas {
+  width: number;
+  height: number;
+  resolution: number;
+}
+/**
+ * The canvas for a framing shown in `box` (CSS px) at `density`: exactly the
+ * screen's pixels there. One more or fewer, and the browser stretches the
+ * whole picture by it, which softens every line. A box a little off the
+ * framing's shape, as the Lobby's is, is filled whole, with a hair more of
+ * the scene at its sides; one of another shape holds the framing's own.
+ * Fewer pixels past the budget.
+ */
+export function previewCanvas(
+  framing: { width: number; height: number },
+  box: { width: number; height: number },
+  density: number,
+): PreviewCanvas {
+  const across = box.width / framing.width,
+    down = box.height / framing.height,
+    wanted = Math.min(across, down) * density,
+    most = Math.sqrt(PREVIEW_PIXEL_BUDGET / (framing.width * framing.height)),
+    drawn = density * Math.min(1, most / wanted);
+  const shape =
+    Math.abs(across / down - 1) < 0.02
+      ? box
+      : {
+          width: framing.width * Math.min(across, down),
+          height: framing.height * Math.min(across, down),
+        };
+  const width = Math.max(1, Math.round(shape.width * drawn)),
+    height = Math.max(1, Math.round(shape.height * drawn));
+  return {
+    width,
+    height,
+    resolution: Math.min(width / framing.width, height / framing.height),
+  };
+}
+/**
+ * How finely a rig's parts are painted (texture pixels per art unit) where
+ * the rig, which draws an art unit at half its scale, stands `rigScale`
+ * canvas pixels tall per unit: as many as the canvas shows, in quarter
+ * steps up. Battles paint 1.
+ */
+export function previewTextureScale(rigScale: number) {
+  const wanted = rigScale * 0.5;
+  // A little stretch (the Shop's 1.05 at 1×) isn't worth more memory.
+  return wanted <= 1.1 ? 1 : Math.ceil(wanted * 4) / 4;
+}
+
 /** Full-height preview cameras reserve breathing room for ears and crests. */
 export function shopPreviewZoom(action: string, height: number) {
   return previewZoom(action) * Math.min(1, height / 320);

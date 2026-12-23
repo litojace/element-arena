@@ -104,7 +104,9 @@ To hide it again, remove the variable (or set it to anything but `on`) and redep
 
 Players delete their own account from their player card: **Delete account** at the bottom, then type `DELETE`. Guests can too. It needs [migration 109](../supabase/migrations/109_delete_my_account.sql) (after 108). The App Store requires it for any app where people make accounts (App Review Guideline 5.1.1(v)).
 
-- The login and everything the player owns go at once: profile, records, titles, coins, skins, friends, preferences. Matches and raids they played stay for the other players, with the deleted player shown as "Deleted player" and no account id. Reports they sent stay for the admins without their name.
+- The login and everything the player owns go at once: profile, records, titles, coins, skins, friends, preferences. Matches, raids and Spire climbs they played stay for the other players, with the deleted player shown as "Deleted player" and no account id. Reports they sent stay for the admins without their name.
+- An admin's **Delete** does the same. Both go through `arena_forget_player` ([20261222150000](../supabase/migrations/20261222150000_forget_deleted_players.sql)), which rewrites every record other players keep that names a player outside a foreign key. A new JSON or uuid column that can hold an account id goes there too: `tests/integration/delete-my-account.test.ts` fails until the column is listed.
+- Two things still name a deleted player: a report **about** them (kept with what was reported), and `arena_admin_audit`, the admins' own log.
 - Their open games drop them: the game server checks the login again straight away, and the client signs out.
 - Administrators can't delete themselves here (their audit entries point at them, and it would lock the dashboard). Remove an admin from `arena_admins` in SQL first.
 - **Sign in with Apple:** Apple also asks apps to revoke the player's Apple tokens when the account is deleted. Supabase doesn't keep the Apple token needed for that, so the game server keeps its own when a player signs in with Apple in the iPhone app ([migration 111](../supabase/migrations/111_apple_tokens.sql)), and revokes it before deleting the account; see [the iPhone app](ios-app.md#account-deletion-and-apple). Players who only signed in with Apple on the website have no kept token: the deletion still goes through (as Apple asks), and the game tells them how to remove TussleTails under **Sign in with Apple** in their Apple Account settings.
@@ -175,7 +177,11 @@ Supabase limits anonymous sign-ins to 30 per hour per IP address by default (adj
 Guest accounts can't be recovered once the guest logs out or clears the browser (the game warns them first). Old ones aren't removed automatically; in the SQL Editor you can tidy guests inactive for 30 days:
 
 ```sql
+begin;
+-- First out of the records other players keep, then the logins.
+select public.arena_forget_player(id) from auth.users where is_anonymous is true and created_at < now() - interval '30 days';
 delete from auth.users where is_anonymous is true and created_at < now() - interval '30 days';
+commit;
 ```
 
 Their profiles and match history rows are removed with them.
