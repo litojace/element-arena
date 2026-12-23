@@ -1,11 +1,17 @@
-# The 20 paintings of TussleTails 2.0: what to paste in ChatGPT
+# The 13 loading paintings of TussleTails 2.0: what to paste in ChatGPT
 
-The 13 loading scenes and the 7 raid splashes the game shows today, painted
-again with the 2.0 bodies. Same scenes, same skins, same composition: only
-the creatures change. Nothing here goes live before 2.0 does.
+The 13 loading scenes the game shows today, painted again with the 2.0
+bodies. Same scenes, same skins, same composition: only the creatures change. Nothing here goes live before 2.0 does.
 
 **The cute look comes first.** If a painting is grand but its creatures are
 less cute than their references, ask again.
+
+The 7 raid splashes stay as they are: each already shows its 2.0 boss (same
+creature, marks and colors).
+
+**Wait before making more than one:** ten champions are getting new resting
+arms, so their references will be drawn again. `rest-picnic` can be tried
+first.
 
 ## The ready folders
 
@@ -17,11 +23,10 @@ python3 scripts/loading-art/paintings-package.py <folder>
 ```
 
 The references are drawn by the game from the 2.0 bodies. After a champion's
-or a boss's drawing changes, make them again:
+drawing changes, make them again:
 
 ```bash
-VISUAL_PORT=4291 npx vite --config tests/visual/vite.config.ts   # for the bosses
-npx tsx scripts/loading-art/references.ts                         # or: skins, bosses
+npx tsx scripts/loading-art/references.ts skins
 python3 scripts/loading-art/shrink-references.py
 ```
 
@@ -35,22 +40,12 @@ python3 scripts/loading-art/shrink-references.py
    Shop misleads buyers.
 4. If something is off, use a line from "When something is off" below.
 5. Save it at full size (1536 x 1024) under the painting's name
-   (`duel-corsairs.png`, `raid-grumblecrag.png`).
-
-Order: the 13 loading scenes first. The bosses' paintings already show the
-2.0 bosses closely (same creature, marks and colors; the eyes are smaller and
-the bodies more realistic), so repainting them is polish, not a correction.
+   (`duel-corsairs.png`).
 
 ## Putting them in the game
 
-- **Loading scenes:** `python3 scripts/import-loading-art.py <folder> --check`,
-  then without `--check`. Look at each on the curtain at 667 x 375
-  (`localStorage["ea-next-art"] = "<scene id>"`).
-- **Raid splashes:** save as WebP over
-  `apps/client/src/art/raid-splash/<boss id>-lower.webp`, cut the card and
-  thumbnail with `docs/ui-remodel/tools/boss-art.py`, then set the boss's
-  focal points in `apps/client/src/boss-frames.ts`. Snoozaku also has
-  `somnara-mobile.webp`.
+`python3 scripts/import-loading-art.py <folder> --check`, then without
+`--check`. Look at each on the curtain at 667 x 375 (`localStorage["ea-next-art"] = "<scene id>"`).
 
 ## Style block: loading scenes
 
@@ -71,6 +66,8 @@ The creatures, most important:
   outfit, hat and props. Do not copy the old bodies from the first picture;
   take only each one's place, size and action from it. Do not add, remove or
   restyle any piece.
+- Arms and paws follow the scene's action, not the resting pose of the
+  reference.
 - Turn and pose them for the scene. Show the side or back the way the
   reference shows it. Two arms, two feet and one tail at most, unless the
   reference shows otherwise.
@@ -92,40 +89,6 @@ The picture:
 - No text, letters, numbers, logos, buttons or watermarks. A small mark on
   an outfit in a reference may stay.
 - Original creatures only, unlike any other game, film or brand.
-
-The scene:
-```
-
-## Style block: raid splashes
-
-```text
-Repaint the first attached picture for my mobile game TussleTails, a game of
-cute elemental creatures. It is the poster of a raid boss. Keep its scenery,
-camera, light, colors and composition. Replace the boss with its NEW design,
-shown in the second attached picture from the front, three-quarter, the side
-and the back (the plain background and round shadow there are not part of
-it).
-
-The boss, most important:
-- CUTE FIRST. It is big and mighty, and still a soft, round, huggable
-  creature players fall in love with: big glossy eyes, soft blush, simple
-  rounded shapes. Never scary, gross or realistic.
-- Follow the new design exactly: body shape, face, eyes, markings, colors and
-  every piece it wears. Do not add, remove or restyle any piece.
-- Paint it with the same brush and light as the scenery, its material rich
-  and touchable, with a soft shadow or reflection on the ground. It must
-  belong in the scene, not look pasted on.
-
-The picture:
-- Hand-painted fantasy illustration, rich brushwork, cinematic light, real
-  materials.
-- Landscape, 1536 x 1024. The boss keeps the place and size it has in the
-  first picture, whole, with nothing cut by the edge. The bottom quarter is
-  calm ground: the game puts words there.
-- Nothing against nature: everything stands on or hangs from something, and
-  shadows fall away from the light.
-- No text, letters, numbers, logos, buttons or watermarks.
-- Original creature only, unlike any other game, film or brand.
 
 The scene:
 ```
@@ -336,100 +299,6 @@ small leaf shield beside it; and Glacelle, a blue ice sprite with peach-pink
 ears and fin-like wings, no feet and a pointed tail tip, a cap of snow with
 small ice crystals and an icicle collar, floats next to it. Two heroes after a
 long day, golden light on their edges.
-```
-
-## Raid splashes
-
-### raid-grumblecrag
-
-Attach: grumblecrag
-
-```text
-Cragmuff, a huge fluffy ram the color of sandstone, with amber spiral horns, a
-white curly forelock, heavy white brows, a pout and a small glowing amber
-crescent on its chest. It has just stamped: thin glowing cracks and a little
-dust around its hooves. A cracked stone coliseum with amber crystals, blue
-banners without words and mountains in golden light. It is grumpy the way a
-toddler is grumpy: more adorable than angry.
-```
-
-### raid-tidewyrm
-
-Attach: tidewyrm
-
-```text
-Tidelotl, a giant round teal axolotl with darker speckles, a pale belly, six
-feathery coral-pink gills, a pink leaf-shaped tail fin, very big gentle eyes
-and a pearl in a coral shell on its forehead. It floats at the surface of a
-clear turquoise lagoon, half in the water, a big friendly wave curling up
-behind it. Sunken masonry, small sand islands and pink coral around. The
-sweetest smile in the sea.
-```
-
-### raid-gloomshade
-
-Attach: gloomshade
-
-```text
-Inkpurr, a big cat made of glossy violet ink, with golden eyes, a gold diamond
-on its brow, blushing cheeks, two tiny fangs and a long ink tail holding a
-golden crescent moon. It hovers over a rippling ink puddle and holds out one
-round paw, a few drops falling. A night courtyard with lanterns, wet paving
-and violet flowers on the walls; small playful shadow paws peek from the
-edges. A cheeky smile: it is about to play a trick.
-```
-
-### raid-somnara
-
-Attach: somnara
-
-```text
-Snoozaku, a big purple dream tapir with a cream band round its middle, a short
-soft trunk, sleepy half-closed eyes, a round little tail and a floppy violet
-nightcap with gold stars, a twisted cream brim and a pompom. It pads across a
-lavender marble terrace above the clouds, gold star inlays and four softly
-glowing circles in the floor, small waterfalls, white flowers, a ribbon of
-dream light curling round it. So sleepy, so soft.
-```
-
-### raid-prismatail
-
-Attach: prismatail
-
-```text
-Prismell, a big pearl-lilac snail with soft sparkly skin, large violet eyes,
-rosy cheeks, two violet ball-tipped feelers and a shining spiral shell of
-pastel crystal with gold seams and a clear crystal heart in its center.
-Sunbeams enter a white and gold crystal hall, pass from mirror to mirror and
-through the shell, and leave small rainbows on the polished floor. Gentle,
-proud and a little shy.
-```
-
-### raid-emberwing
-
-Attach: emberwing
-
-```text
-Lumiwick, a big glowing paper sky lantern with a kind face, long lashes, rosy
-cheeks, a small flame on its brass cap, a red studded band with two red paper
-ribbons for arms, and a red tassel under a little heart of light. It floats
-above a volcanic stone terrace with three burning braziers, red banners
-without words, thin lava falls and a far volcano at dusk. Its warm light falls
-on the floor. It looks like it is about to sing.
-```
-
-### raid-storm-twins
-
-Attach: storm-twins
-
-```text
-The Storm Twins, two jellyfish made of soft glowing jelly, each with a curled
-topknot and curly tentacles, close together like a pair. Upper left: Buzz,
-golden yellow, laughing with closed happy eyes. Lower right: Fizz, sky blue,
-unimpressed, with half-closed eyes and a tiny wavy mouth. A thin ribbon of
-gold and blue lightning loops round both. A rainy night arena with four brass
-pylons, wet reflecting stone and broken arches. One is thrilled, one is so
-done: that is the joke.
 ```
 
 ## When something is off

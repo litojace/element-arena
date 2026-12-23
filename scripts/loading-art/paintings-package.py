@@ -11,38 +11,15 @@ Needs Pillow (pip install pillow).
 import re
 import sys
 from pathlib import Path
-from typing import NamedTuple
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs/pictures-2-0-paintings.md"
-ART = ROOT / "apps/client/src/art"
-
-
-class Kind(NamedTuple):
-    """One family of paintings: its headings on the page and its pictures."""
-
-    style: str
-    scenes: str
-    references: Path
-    painting: str
-
-
-KINDS = [
-    Kind(
-        "Style block: loading scenes",
-        "Loading scenes",
-        ROOT / "docs/loading-art-references",
-        "loading-art/startup-art-{id}.webp",
-    ),
-    Kind(
-        "Style block: raid splashes",
-        "Raid splashes",
-        ROOT / "docs/raid-splash-references",
-        "raid-splash/{id}-lower.webp",
-    ),
-]
+ART = ROOT / "apps/client/src/art/loading-art"
+STYLE = "Style block: loading scenes"
+SCENES = "Loading scenes"
+REFERENCES = ROOT / "docs/loading-art-references"
 SCENE = re.compile(r"^### (\S+)\n\nAttach: ([^\n]+)\n\n```text\n(.+?)```", re.M | re.S)
 
 
@@ -65,17 +42,17 @@ def save_jpeg(source: Path, target: Path) -> None:
     Image.open(source).convert("RGB").save(target, quality=95, subsampling=0)
 
 
-def lay_out(kind: Kind, page: str, out: Path) -> int:
-    style = style_block(page, kind.style)
-    scenes = SCENE.findall(section(page, kind.scenes))
+def lay_out(page: str, out: Path) -> int:
+    style = style_block(page, STYLE)
+    scenes = SCENE.findall(section(page, SCENES))
     for name, attach, words in scenes:
         folder = out / name
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "prompt.txt").write_text(style + words, encoding="utf-8")
-        painting = ART / kind.painting.format(id=name.removeprefix("raid-"))
+        painting = ART / f"startup-art-{name}.webp"
         save_jpeg(painting, folder / "1-painting-today.jpg")
         for n, creature in enumerate(attach.split(", "), 2):
-            source = kind.references / f"{creature}.webp"
+            source = REFERENCES / f"{creature}.webp"
             save_jpeg(source, folder / f"{n}-{creature}.jpg")
         print(f"{name}: {len(attach.split(', '))} references")
     return len(scenes)
@@ -85,7 +62,7 @@ def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     page = PAGE.read_text(encoding="utf-8")
-    total = sum(lay_out(kind, page, Path(sys.argv[1])) for kind in KINDS)
+    total = lay_out(page, Path(sys.argv[1]))
     print(f"{total} paintings")
 
 
