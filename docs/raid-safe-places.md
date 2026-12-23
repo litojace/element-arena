@@ -13,6 +13,21 @@ A place that helps now holds a raider whose middle **or** feet are inside
 - Lumiwick: the braziers' rings;
 - Storm Twins: the pad that takes a charge away.
 
+Four of these places have a ring drawn a little outside of their own circle.
+What is drawn as safe is safe: while the ring is there, the place holds out to
+the outer edge of its line. `SAFE_RING` in the same file has one number a ring,
+read by the rules and by the drawing, so the two can't drift apart:
+
+| Ring                                           | Past the place's edge | While it is drawn                |
+| ---------------------------------------------- | --------------------- | -------------------------------- |
+| Tidelotl's gold ring, then the surf            | 12 px                 | High Tide's warning and flood    |
+| The ring round the flame a Snuffing Gale is at | 12.5 px               | the gale's warning, that brazier |
+| Bound Wicks' gold rings                        | 8 px                  | the wick burns, the bound two    |
+| The bezel of the Storm Twins' pad              | 5 px                  | always (it is the pad)           |
+
+The app's own checks (the pips over an island, a brazier's shield and "about to
+go out" ring, the callouts) use the same rule from the same file.
+
 Areas that hurt are judged by the middle alone, as before. So are the dream's
 rune pads, where stepping on the wrong one counts against you, and the lit tiles
 of Grasping Hands, whose dark neighbors hurt. Cragmuff and Prismell have no such
@@ -24,56 +39,72 @@ there by its feet alone gets a slot that is left, never somebody else's.
 
 ## What the 1.0 and 1.1 apps draw, and what is safe
 
-Only the server changed, so both apps draw every place as they do today. What
-follows is read from main's drawing code (not from the shipped builds), and
-measured from a raider's feet, where a player sees it stand. The
-safe ground is now the place's own circle, plus the same circle 21 px lower.
+Both apps keep drawing every place as they do today; the server decides what is
+safe, so they gain this too. What follows is read from main's drawing code (not
+from the shipped builds), and measured from a raider's feet, where a player sees
+it stand. The safe ground is the place's circle, out to its ring where it has
+one, plus the same circle 21 px lower.
 
-| Place                                   | Its edge as drawn | Safe at the feet, above and at the sides | Below  |
-| --------------------------------------- | ----------------- | ---------------------------------------- | ------ |
-| Tidelotl's islands, dry                 | R                 | R                                        | R + 21 |
-| The same, High Tide's gold ring         | **R + 10**        | R                                        | R + 21 |
-| Inkpurr's moonlight, lantern light      | R                 | R                                        | R + 21 |
-| Snoozaku's Quiet Zone                   | R                 | R                                        | R + 21 |
-| Snoozaku's awake pad                    | R                 | R                                        | R + 21 |
-| Lumiwick's braziers                     | R                 | R                                        | R + 21 |
-| The same, Snuffing Gale's outer ring    | **R + 10**        | R                                        | R + 21 |
-| The same, Bound Wicks' gold ring        | **R + 6**         | R                                        | R + 21 |
-| Storm Twins' pad, the bezel's outer lip | **R + 5**         | R                                        | R + 21 |
+| Place                                 | Its edge as drawn | Safe at the feet, above and at the sides | Below    |
+| ------------------------------------- | ----------------- | ---------------------------------------- | -------- |
+| Tidelotl's islands, dry               | R                 | R                                        | R + 21   |
+| The same, High Tide's gold ring       | R + 12            | R + 12                                   | R + 33   |
+| Inkpurr's moonlight, lantern light    | R                 | R                                        | R + 21   |
+| Snoozaku's Quiet Zone                 | R                 | R                                        | R + 21   |
+| Snoozaku's awake pad                  | R                 | R                                        | R + 21   |
+| Lumiwick's braziers                   | R                 | R                                        | R + 21   |
+| The same, Snuffing Gale's outer ring  | R + 12.5          | R + 12.5                                 | R + 33.5 |
+| The same, Bound Wicks' gold ring      | R + 8             | R + 8                                    | R + 29   |
+| Storm Twins' pad, the bezel's own lip | R + 5             | R + 5                                    | R + 26   |
 
-**Four marks are drawn a little outside of what is safe** above the place and at
-its sides, by 5 to 10 px. They are today's drawings, and the gap was wider
-before: feet had to be 21 px inside the circle from above.
+No ring is drawn wider than what is safe any more. In the flood itself the gold
+ring gives way to surf breaking at R + 10, whose loose foam runs on to about
+R + 19: that is the water's edge, not a mark to stand on.
 
-The apps also judge three things by the middle alone, so with only the feet in
-they say too little, never too much: the pips over an island, the shield and
-"about to go out" ring at a brazier, and the cue that says so.
+An app from before this change judges three things by the middle alone, on the
+place's own circle, so near the edge it says too little, never too much: the
+pips over an island, the shield and "about to go out" ring at a brazier, and the
+callout that says so. It also predicts a Snuffing Gale's push for its own raider
+that way: one sheltered by the feet or by the ring alone may see itself start to
+slide, and be put back.
 
 ## Win rates
 
-`scripts/balance/raid-sim.ts`, 60 raids a cell with the same seeds, Peril 3,
-main → this change. Raids have no Expert or human-like bot (those play duels):
-the three columns are stand-ins that react after 0.5, 0.35 and 0.15 s.
+`scripts/balance/raid-sim.ts`, Peril 3, the same seeds both ways, main → this
+change. Raids have no Expert or human-like bot (those play duels): three
+stand-ins react after 0.5, 0.35 and 0.15 s, a third of the raids each.
 
-| Boss                  | Solo 0.5 s | Solo 0.35 s | Solo 0.15 s | Pair 0.5 s | Pair 0.35 s | Pair 0.15 s |
-| --------------------- | ---------- | ----------- | ----------- | ---------- | ----------- | ----------- |
-| Tidelotl              | 73% → 72%  | 87% → 83%   | 85% → 85%   | 83% → 85%  | 95% → 100%  | 87% → 95%   |
-| Ascendant Tidelotl    | 32% → 25%  | 28% → 32%   | 30% → 28%   | 38% → 37%  | 33% → 35%   | 38% → 33%   |
-| Inkpurr               | 77% → 77%  | 68% → 73%   | 68% → 67%   | 92% → 92%  | 88% → 90%   | 93% → 92%   |
-| Ascendant Inkpurr     | 40% → 43%  | 33% → 33%   | 28% → 28%   | 58% → 62%  | 68% → 67%   | 58% → 60%   |
-| Snoozaku              | 93% → 95%  | 85% → 85%   | 82% → 82%   | 87% → 87%  | 88% → 88%   | 87% → 87%   |
-| Ascendant Snoozaku    | 27% → 27%  | 18% → 20%   | 25% → 25%   | 45% → 47%  | 38% → 40%   | 40% → 38%   |
-| Lumiwick              | 70% → 72%  | 62% → 62%   | 67% → 73%   | 87% → 90%  | 90% → 95%   | 87% → 88%   |
-| Ascendant Lumiwick    | 10% → 18%  | 18% → 15%   | 15% → 15%   | 45% → 50%  | 28% → 38%   | 42% → 50%   |
-| Storm Twins           | 10% → 10%  | 17% → 17%   | 12% → 12%   | 55% → 52%  | 50% → 50%   | 60% → 60%   |
-| Ascendant Storm Twins | 10% → 8%   | 7% → 7%     | 12% → 15%   | 18% → 18%  | 28% → 25%   | 27% → 28%   |
+### The three bosses with a ring round a safe place
 
-Ascendant Lumiwick in pairs looked easier (45, 28 and 42% → 50, 38 and 50%), so
-it was run again with 240 other raids a cell: 41.5% → 41.4% of 720.
+With their rings holding as far as their line, 360 raids a cell. The three
+that first moved by more than 2 points (marked °) were played again with 720
+other raids; both runs are counted together, 1,080 a cell.
 
-All together: solo 773 → 782 wins of 1,800, pairs 1,101 → 1,127 of 1,800. One
-cell moves by about 6 points either way by chance alone, so no boss gets
-measurably easier. Measured before a full island kept its slots
-for raiders whose middle is on it, which can't matter to one or two raiders.
-Stand-ins walk to the middle of a safe place; people, who
-stop at its edge, gain more fairness than this shows.
+| Boss                  | Solo            | Pair            |
+| --------------------- | --------------- | --------------- |
+| Tidelotl              | 82.6% → 83.9% ° | 92.5% → 90.6%   |
+| Ascendant Tidelotl    | 23.6% → 24.4%   | 40.6% → 39.2% ° |
+| Lumiwick              | 66.7% → 67.8%   | 91.9% → 90.0%   |
+| Ascendant Lumiwick    | 11.9% → 13.2% ° | 39.4% → 37.8%   |
+| Storm Twins           | 10.6% → 11.1%   | 56.1% → 56.7%   |
+| Ascendant Storm Twins | 6.9% → 8.3%     | 23.6% → 23.6%   |
+
+Every cell is within 2 points. By chance alone one moves by 3 to 4 points either
+way with 1,080 raids and by 4 to 7 with 360, so a change of a point or two
+could hide in here; a large one could not.
+
+### The other two bosses with a safe place
+
+Standing in it by the feet or the middle, before the rings: 60 raids at each
+reaction time, 180 a cell.
+
+| Boss               | Solo          | Pair          |
+| ------------------ | ------------- | ------------- |
+| Inkpurr            | 71.1% → 72.2% | 91.1% → 91.1% |
+| Ascendant Inkpurr  | 33.9% → 35.0% | 61.7% → 62.8% |
+| Snoozaku           | 86.7% → 87.2% | 87.2% → 87.2% |
+| Ascendant Snoozaku | 23.3% → 23.9% | 41.1% → 41.7% |
+
+Measured before a full island kept its slots for raiders whose middle is on it,
+which can't matter to one or two raiders. Stand-ins walk to the middle of a safe
+place; people, who stop at its edge, gain more fairness than this shows.
