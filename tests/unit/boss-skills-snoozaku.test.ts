@@ -26,6 +26,7 @@ import {
   SNOOZAKU_TIP_LIGHT,
   SNOOZAKU_TRUNK,
 } from "../../apps/client/src/boss-snoozaku-rig";
+import { DREAM } from "../../apps/client/src/boss-skills/snoozaku/palette";
 import { drawTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk";
 import { paintFurryTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk-fur";
 import {
@@ -136,6 +137,68 @@ describe("Trunk Slam", () => {
     paintFurryTrunk(pen as never, nodes, false);
     expect(alphas[0]).toBe(0);
     expect(Math.max(...alphas)).toBe(1);
+  });
+  it("closes its underside where it hangs past the chin in profile", () => {
+    const grows = { root: 20, tip: 15, lower: 29, furry: true },
+      /** How solid its ink is, at its root: under it, and over it. */
+      inked = (faces: number, tx: number, ty: number) => {
+        const nodes = trunkLine(
+            { ...face, faces },
+            { ...lane, tx, ty },
+            1,
+            1,
+            0,
+            grows,
+          ),
+          [root] = nodes,
+          seen = { under: [] as number[], over: [] as number[] },
+          asked: { color: number[]; alpha: number[] } = {
+            color: [],
+            alpha: [],
+          },
+          pen: object = new Proxy(
+            {},
+            {
+              get:
+                (_t, name) =>
+                (...a: number[]) => {
+                  if (name === "fillGradientStyle") {
+                    asked.color = a.slice(0, 4);
+                    asked.alpha = a.slice(4);
+                  }
+                  if (name === "fillTriangle" && asked.color.length)
+                    [0, 1, 2].forEach((k) => {
+                      const [x, y] = [a[2 * k], a[2 * k + 1]];
+                      // Only what lies behind its first node: inside the face.
+                      if (
+                        asked.color[k] === DREAM.line &&
+                        (x - root.x) * Math.cos(faces) +
+                          (y - root.y) * Math.sin(faces) <
+                          -4
+                      )
+                        seen[y > root.y ? "under" : "over"].push(
+                          asked.alpha[k],
+                        );
+                    });
+                  if (name === "fillStyle") asked.color = [];
+                  return pen;
+                },
+            },
+          );
+        paintFurryTrunk(pen as never, nodes, false);
+        return seen;
+      };
+    for (const [faces, tx] of [
+      [0, 940],
+      [Math.PI, 260],
+    ]) {
+      const { under, over } = inked(faces, tx, 450);
+      expect(Math.min(...under)).toBeGreaterThan(0.8);
+      expect(Math.max(...over)).toBeLessThan(0.05);
+    }
+    // From the front both its sides melt into the cheeks.
+    const { under, over } = inked(Math.PI / 2, 600, 800);
+    expect(Math.max(0, ...under, ...over)).toBeLessThan(0.3);
   });
   describe.each([
     ["today's", ON_TODAY],

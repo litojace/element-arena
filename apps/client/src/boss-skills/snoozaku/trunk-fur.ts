@@ -56,6 +56,12 @@ const on = ({ x, y, r, way }: Rib, across: number, more = 0): Point => {
   const far = r * across + Math.sign(across) * more;
   return { x: x - Math.sin(way) * far, y: y + Math.cos(way) * far };
 };
+/**
+ * How much of its root is closed there. In profile it hangs past the chin, so
+ * its underside has its own fur and line all round; elsewhere it melts in.
+ */
+const closedAt = ({ way }: Rib, across: number) =>
+  smooth((across * Math.cos(way) - 0.15) / 0.55);
 /** How much light falls there, 0 to 1: it turns away from us at its sides. */
 function lightAt({ way }: Rib, across: number) {
   const up = Math.sqrt(Math.max(0, 1 - across ** 2));
@@ -249,7 +255,10 @@ export function paintFurryTrunk(
       ...on(rib, across, more),
       color,
       // Its line and its edges begin at the crease: on the face they'd be seen.
-      alpha: Math.abs(across) === 1 && rib.seen < 1 ? 0 : rib.seen,
+      alpha: Math.max(
+        Math.abs(across) === 1 && rib.seen < 1 ? 0 : rib.seen,
+        closedAt(rib, across),
+      ),
     });
   if (tipped) end(g, ribs[ribs.length - 1]);
   tufts(g, ribs, low);
