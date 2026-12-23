@@ -22,6 +22,7 @@ import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
+import { layOver, washOf } from "./figure-wash";
 import { el, placedFigure } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type { ComicActor, ComicPanel, ComicSound } from "./comic-types";
@@ -35,6 +36,13 @@ export interface PanelCast {
    * is the art kit's sprite instead, any other thing is left out.
    */
   prop?: PropPicture;
+}
+
+/** The wash its live figure has, over an actor's still. */
+function layWash(figure: HTMLCanvasElement, a: ComicActor) {
+  const wash = washOf(a);
+  const sheet = figure.getContext("2d");
+  if (wash && sheet) layOver(sheet, wash);
 }
 
 function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
@@ -67,7 +75,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
-    if (a.echo) figure.dataset.echo = "";
+    // (Not the real one: a bubble's tail goes to that one first.)
+    if (a.echo || a.copy) figure.dataset.echo = "";
+    if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = "";
     if (a.on) figure.dataset.on = a.on;
