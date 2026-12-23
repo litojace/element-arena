@@ -75,7 +75,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.sort": "Xếp",
   "fighters.sort.label": "Xếp tướng",
   "fighters.sort.name": "Tên",
-  "fighters.empty.title": "Hổng có tướng nào khớp",
+  "fighters.empty.title": "Không có tướng nào khớp",
   "fighters.empty.text": "Thử hệ hoặc tầm đánh khác nha.",
   "fighters.empty.showAll": "Hiện hết",
 
@@ -254,7 +254,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.count.skin.other": "{n} skin",
   "fighters.count.mythical.one": "{n} Thần thoại",
   "fighters.count.mythical.other": "{n} Thần thoại",
-  "fighters.noMatch.title": "Hổng có gì khớp",
+  "fighters.noMatch.title": "Không có gì khớp",
   "fighters.noMatch.text": "Thử tướng khác, hoặc xóa bộ lọc nha.",
   "fighters.noMatch.clear": "Xóa bộ lọc",
   "fighters.fighter": "Tướng",
@@ -403,7 +403,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.wearLook": "Trang bị bộ này luôn",
   "fighters.confirm.testing": "Đang test: mua không tốn xu.",
 
-  "fighters.toast.failed": "Hổng được rồi. Thử lại nha.",
+  "fighters.toast.failed": "Chưa được rồi. Thử lại nha.",
   "fighters.toast.moment": "Chờ xíu rồi thử lại nha.",
   "fighters.toast.it": "Món này",
   "fighters.toast.yours": "{name} là của bạn rồi.",
