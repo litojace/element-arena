@@ -4,11 +4,11 @@ import { openLobby } from "./helpers";
 // A fighter on the Lobby's stage is never cut while it moves (owner, 5 Dec:
 // "coi chừng tướng bị lẹm chi tiết khi chuyển động"). Each rig draws on its
 // own canvas, so what a greeting or a move throws past the canvas's edge is
-// sliced off; the canvas makes room for the entrance the fighter wears while
-// it plays (lobbyPad in shop-preview-layout.ts, stage-room.ts). An edge past
-// the screen's own cuts nothing anyone sees, so it isn't counted. Every entrance in the game, worn by
-// friends who join, greets with no ink on its canvas's edge, and so do your
-// own fighter's moves.
+// sliced off; it makes room for the fighter's own moves (lobbyPad in
+// shop-preview-layout.ts), and the entrance the fighter wears plays on a
+// canvas of its own with the room it needs (scene-canvas.ts). Every
+// entrance in the game, worn by friends who join, greets with no ink cut at
+// an edge the screen shows, and so do your own fighter's moves.
 const ENTRANCES = [
   // The Shop's collections.
   "candy-entrance",
@@ -64,11 +64,15 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
         const w = window as any;
         w.__edges = {};
         w.__states = {};
-        w.__edgeTimer = setInterval(() => {
+        const look = () => {
           for (const art of document.querySelectorAll<HTMLElement>(
             ".lobby-party > :not([hidden]) :is(.lobby-member-art, .lobby-fighter-art)",
           )) {
-            const c = art.querySelector("canvas");
+            // The scene's own canvas while one plays: what leaves the
+            // fighter's there goes on on it (scene-canvas.spec.ts).
+            const c =
+              art.querySelector<HTMLCanvasElement>(".stage-scene") ??
+              art.querySelector("canvas");
             if (!c?.width || !art.classList.contains("is-ready")) continue;
             const { width: cw, height: ch } = c;
             const d = c.getContext("2d")!.getImageData(0, 0, cw, ch).data;
@@ -93,7 +97,18 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
             w.__edges[name] = Math.max(w.__edges[name] ?? 0, ink);
             (w.__states[name] ??= []).push(art.dataset.rigState);
           }
-        }, 60);
+        };
+        // Right after a frame is painted, so it is read as the player sees
+        // it: a seat may have moved since, for a friend who just joined, with
+        // its canvas following in the next frame.
+        const painted = new MessageChannel();
+        painted.port1.onmessage = () => {
+          look();
+          w.__edgeTimer = setTimeout(next, 60);
+        };
+        const next = () =>
+          requestAnimationFrame(() => painted.port2.postMessage(0));
+        next();
       });
       await page.evaluate(
         ([me, group, characters]) =>
@@ -135,7 +150,7 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
         }
       const edges = await page.evaluate(() => {
         const w = window as any;
-        clearInterval(w.__edgeTimer);
+        clearTimeout(w.__edgeTimer);
         return w.__edges as Record<string, number>;
       });
       expect(Object.keys(edges).sort()).toEqual([...group, "you"].sort());

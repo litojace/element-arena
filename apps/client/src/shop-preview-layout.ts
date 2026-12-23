@@ -143,8 +143,8 @@ export function lobbyPad(look: PlayedLook = {}, moves = false): LobbyPad {
 /**
  * The Lobby's stage (lobby-screen.ts): the selection framing with room for
  * the fighter's own moves. What it wears isn't in it: canvas pixels cost
- * every frame, and a scene's room comes and goes with the scene
- * (stage-room.ts). The fighter stands where it does in SELECTION_PREVIEW
+ * every frame, and a scene plays on a canvas of its own
+ * (scene-canvas.ts). The fighter stands where it does in SELECTION_PREVIEW
  * (the same world, the same centre across); the canvas sees `pad` more on
  * each side, and lobby.css grows its box by the same share (the rig writes
  * the pad on its stage: --pad-x, --pad-top, --pad-bottom), so the fighter
@@ -178,10 +178,10 @@ export function previewZoom(action: string) {
 }
 
 /**
- * The most canvas pixels a preview draws at rest: the Lobby's champion at 2×
- * on a 13" iPad, the largest screen it fills, with its room for a move (4.2
- * million). A bigger stage, on a 4K desktop, draws softer. A scene's room
- * comes on top while it plays, at the same sharpness (stage-room.ts).
+ * The most canvas pixels a preview draws: the Lobby's champion at 2× on a
+ * 13" iPad, the largest screen it fills, with its room for a move (4.2
+ * million). A bigger stage, on a 4K desktop, draws softer. So does a scene
+ * larger than this on its own canvas (sceneDensityFor).
  */
 const PREVIEW_PIXEL_BUDGET = 4_500_000;
 /** A preview's canvas (px), and its pixels per framing pixel. */
@@ -222,6 +222,22 @@ export function previewCanvas(
     height,
     resolution: Math.min(width / framing.width, height / framing.height),
   };
+}
+/**
+ * How finely a worn scene is drawn on its own canvas (canvas pixels a CSS
+ * px; scene-canvas.ts): the screen's density, or what the pixel budget
+ * leaves a scene with this much room, the framing's pixels `unit` CSS px
+ * each. Judged on the whole scene, not on the part a screen shows, so a
+ * scene is as fine wherever its fighter stands.
+ */
+export function sceneDensityFor(
+  scene: LobbyPad,
+  unit: number,
+  density: number,
+) {
+  const width = (SELECTION_PREVIEW.width + 2 * scene.x) * unit,
+    height = (SELECTION_PREVIEW.height + scene.top + scene.bottom) * unit;
+  return Math.min(density, Math.sqrt(PREVIEW_PIXEL_BUDGET / (width * height)));
 }
 /**
  * How finely a rig's parts are painted (texture pixels per art unit) where

@@ -12,6 +12,7 @@ import {
 } from "../creature-profile";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { expressionFor, squashFor } from "./expression";
@@ -279,9 +280,12 @@ export class FighterRig {
    * where the court has room.
    */
   fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
-  /** The same for an entrance's own burst (`held`), whose canvas grows while
-   *  it plays (stage-room.ts); `fadeBounds` where unset. */
-  burstBounds?: FighterRig["fadeBounds"];
+  /**
+   * Where the entrance or victory it wears is drawn, on a stage that plays it
+   * on a canvas of its own (scene-canvas.ts), and that canvas's edges, for
+   * the entrance's burst (`held`). Unset elsewhere: the rig's own layers.
+   */
+  worn?: SceneLayers & { bounds: NonNullable<FighterRig["fadeBounds"]> };
   /** Rig units from the feet line down to this champion's ground (ground.ts):
    * where its shadow and aura lie, so its floor effects (skin rings, the
    * ultimate-ready ring, entrance and victory floors) lie there too. */
@@ -415,8 +419,7 @@ export class FighterRig {
   }
   /**
    * Of what it wears, what plays now: an entrance until the last of its
-   * burst is gone, a victory while it is held. The Lobby's canvas makes room
-   * for it (stage-room.ts).
+   * burst is gone, a victory while it is held (scene-canvas.ts).
    */
   playing(look: PlayedLook): PlayedLook {
     const { state } = this.controller;
@@ -1243,6 +1246,8 @@ export class FighterRig {
     this.effects.clear();
     this.under.clear();
     this.halo.clear();
+    this.worn?.behind.clear();
+    this.worn?.front.clear();
     this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
     if (reduced) {
@@ -1782,6 +1787,8 @@ export class FighterRig {
     // ---- Shop collection pieces: entrance burst and victory finale.
     // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
     const floor = ground - FEET * sc;
+    // On layers of their own where the stage has some (scene-canvas.ts).
+    const { behind = under, front = g } = this.worn ?? {};
     if (state === "wave" && this.fxState !== "wave" && pose.look?.entrance)
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
@@ -1796,20 +1803,20 @@ export class FighterRig {
     // what lies on the ground's near half (a season's ring) in front of it.
     if (state === "wave" && pose.look?.entrance)
       drawCollectionEntrance(
-        under,
+        behind,
         pose.look.entrance,
         x,
         floor,
         sc,
         t,
-        g,
+        front,
         this.groundFlat,
         pose.plain,
       );
     if (state === "victory" && pose.look?.victory)
       drawCollectionVictory(
-        g,
-        under,
+        front,
+        behind,
         (p) => this.emit(p),
         (rate, d) => this.chance(rate, d),
         pose.look.victory,
@@ -1827,7 +1834,9 @@ export class FighterRig {
     for (const p of this.particles) stepParticle(p, dt);
     this.particles = this.particles.filter((p) => p.age < p.life);
     for (const p of this.particles) {
-      const bounds = (p.held ? this.burstBounds : undefined) ?? this.fadeBounds;
+      // An entrance's burst is part of its scene, with the scene's room.
+      const worn = p.held ? this.worn : undefined,
+        bounds = worn?.bounds ?? this.fadeBounds;
       let fade = 1 - p.age / p.life;
       if (bounds) {
         // Room for the particle itself (grown, and its halo), then 28 units
@@ -1860,7 +1869,11 @@ export class FighterRig {
         fade *= Math.max(0, Math.min(1, room / 28));
         if (fade <= 0) continue;
       }
-      drawAnyParticle(p.behind ? under : g, p, fade);
+      drawAnyParticle(
+        p.behind ? (worn?.behind ?? under) : (worn?.front ?? g),
+        p,
+        fade,
+      );
     }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat")

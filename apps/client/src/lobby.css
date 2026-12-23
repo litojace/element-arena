@@ -345,9 +345,9 @@
    shop-preview-layout.ts, in the framing's pixels: the frame is 480 by
    500; the rig writes it on its stage as --pad-x, --pad-top and
    --pad-bottom). The box grows by the same share, so the fighter stays
-   where the art stands. While a wide scene plays, the canvas has more room
-   on each side, in whole pixels (stage-room.ts writes --room-left and the
-   rest on the canvas): the box grows by exactly that. */
+   where the art stands. A worn entrance or victory plays on a second canvas
+   (scene-canvas.ts): the same box with the scene's room on each side, in
+   CSS px (--room-left and the rest, written on it). */
 /* That room reaches past the screen's bottom edge on a tablet or desktop
    (33 px at 1280 by 720), and anything that reaches past the Lobby layer
    gives it that much to scroll: bringing a row of an open panel into view
@@ -422,6 +422,11 @@
 .lobby-member-art.is-ready > canvas {
   opacity: 1;
   z-index: 1;
+}
+/* The scene behind the fighter's canvas, over the still art's shadow. */
+.lobby-fighter-art.is-ready > canvas.stage-scene,
+.lobby-member-art.is-ready > canvas.stage-scene {
+  z-index: 0;
 }
 /* Its own compositing layer: each frame the browser takes the canvas as it
    is, instead of repainting the Lobby around it (the glow, the podium, the
