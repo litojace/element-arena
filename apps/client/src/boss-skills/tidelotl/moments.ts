@@ -3,7 +3,7 @@
 import type { Moment, MomentKind } from "../kit/moments";
 import { clamp, easeOut, mix, smooth } from "../kit/motion";
 import type { Stage } from "../kit/stage";
-import { drawRingOut } from "./swell";
+import { drawThrownOut } from "./swell";
 import { drawPearls, drops, foamRing, streaks, throwPearls } from "./water";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
@@ -46,9 +46,9 @@ function chapter(stage: Stage, m: Moment, y: number) {
   );
   if (age < held) return;
   const out = age - held;
-  drawRingOut(stage, { x: m.x, y, seed: m.seed }, out / 1.05, {
+  drawThrownOut(stage, { x: m.x, y, seed: m.seed }, out / 1.05, {
     reach: [70, 330],
-    high: 34,
+    high: 44,
   });
   shed(stage, { ...m, age: out }, stage.low ? 5 : 12, 1.25);
 }
@@ -71,10 +71,22 @@ export function drawMoment(stage: Stage, m: Moment) {
       m.seed,
     );
   } else {
-    drawRingOut(stage, { x: m.x, y, seed: m.seed }, m.age / 1.1, {
-      reach: [54, 190],
-      high: 40,
-    });
+    // One last splash, and the rings it leaves on the water.
+    shed(stage, m, low ? 8 : 20, 1.45);
+    for (const [i, starts] of (low ? [0, 0.3] : [0, 0.22, 0.48]).entries()) {
+      const u = (m.age - starts) / (1.5 - 0.3 * i);
+      if (u > 0 && u < 1)
+        foamRing(
+          stage,
+          m.x,
+          y,
+          mix(56, 200 - 34 * i, easeOut(u)),
+          11 - 3 * i,
+          smooth(u / 0.12) * (1 - u),
+          u,
+          m.seed + i * 40,
+        );
+    }
     drawPearls(stage, throwPearls(m.x, y, 60, low ? 5 : 10, m.seed), m.age);
   }
 }

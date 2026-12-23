@@ -233,8 +233,11 @@ describe("Dream Tide", () => {
       expect(rows).toHaveLength(2);
       const row = along.filter((p) => p.y === rows[0]);
       row.slice(1).forEach((p, i) => {
-        const long = 240 * p.scaleX * pictureOf(boss, "bank-along-0").cell[6];
-        expect(p.x - row[i].x).toBeCloseTo(long, 3);
+        const long = 480 * p.scaleX * pictureOf(boss, "bank-along-0").cell[6];
+        // A hair into each other, or the floor shows between them.
+        const joint = long - (p.x - row[i].x);
+        expect(joint).toBeGreaterThan(1);
+        expect(joint).toBeLessThan(2);
       });
     }
   });

@@ -64,13 +64,13 @@ const float LIP=5.;
 vec3 barrel(float h){float r=h*ROUND;return vec3(AHEAD,h-r-LIP*1.6,r);}
 /** How far round the lip has come (an angle; 0 is level with the middle). */
 float reach(float s){return .02-.42*sway(s,4.);}
-float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);
+float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s)*stands(p.x);
  vec3 b=barrel(h);vec2 q=vec2(u-b.x,z-b.y);
  // Its back, rising in one long curve, cut away in front.
- float d=(z-h*smoothstep(-FRONT-RAMP,b.x+4.,u))*.6;
+ float d=(z-h*smoothstep(-FRONT-RAMP,b.x+4.-STEEP,u))*.6;
  d=smax(d,u-b.x-2.,8.);d=smax(d,b.z-length(q),5.);
  // The foot of the hollow runs out to the front.
- d=smin(d,max(z-3.-10.*(1.-smoothstep(0.,26.,u)),u-FRONT+2.),8.);
+ d=smin(d,max(max(z-3.-10.*(1.-smoothstep(0.,26.,u)),u-FRONT+2.),-u),8.);
  d=smax(d,abs(u)-FRONT,2.);
  // The lip.
  float a=atan(q.y,q.x),e=reach(s),k=clamp((1.7-a)/(1.7-e),0.,1.);
@@ -81,20 +81,21 @@ float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);
  d=smin(d,arc,5.);gId=1.;
  // Its edge breaks into foam, thicker here and thinner there.
  vec2 tip=vec2(cos(e),sin(e))*(b.z+LIP*.5);
- float bead=length(q-tip)-(3.6+1.8*sway(s,9.)+2.2*froth(vec2(p.x,z*1.3)));
+ float bead=length(q-tip)-(3.6+1.8*sway(s,9.)+2.2*froth(vec2(p.x,z*1.3)))*FOAMS;
  if(bead<d){d=bead;gId=2.;}
+ d=smax(d,ends(p),3.);
  // Spray off the top, blown back.
  for(int i=0;i<SPRAY;i++){float n=26.+float(i)*7.,g=floor(p.x/SPAN*n+.5),gi=mod(g,n);
   vec3 r=h33(vec3(gi,float(i)*3.,5.));
   float fly=fract(r.z+uT);
   vec3 c=vec3((g+(r.x-.5)*.7)/n*SPAN,b.x-6.-26.*fly*r.y,h+1.+20.*r.x*sin(fly*3.14159)+3.*fly);
   float drop=length(p-c)-(.6+1.9*r.y*r.y)*(1.-.6*fly);
-  if(drop<d){d=drop;gId=3.;}}
+  if(drop<d&&stands(c.x)>.4){d=drop;gId=3.;}}
  return max(d*.8,-z);}
 vec4 paint(vec3 w,vec3 n,vec3 v,float id){
- vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s);vec3 b=barrel(h);
+ vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s)*stands(p.x);vec3 b=barrel(h);
  // Above the ground it hits it thins toward the top: only the band is danger.
- float over=ALONG>0.?(-FRONT-(w.y-.86*w.z))/(h*.86-4.):0.,thin=mix(1.,.4,smoothstep(.0,.9,over));
+ float over=ALONG>0.?(-FRONT-(w.y-.86*w.z))/(h*.86-4.):0.,thin=mix(1.,THIN,smoothstep(.0,.9,over));
  if(id>2.5)return vec4(FOAM,.95);
  if(id>1.5)return vec4(mix(SHALLOW,FOAM,.45+.55*froth(vec2(p.x+2.,z+2.))),mix(1.,thin,.6));
  vec2 q=vec2(u-b.x,z-b.y);float in0=length(q);
@@ -127,14 +128,74 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
   col=mix(col,FOAM,lines(s,u<b.x?u*.7+z*.3:-z*.8,2.)*.8*(1.-smoothstep(0.,.3,over)));
  }
  f=max(f,max(foot(p.x,u)*(1.-smoothstep(9.,16.,z)),torn(p.x,u)));
+ f=max(f,spent(p));
  return vec4(mix(col,mix(SHALLOW,FOAM,.55+.45*froth(vec2(p.x+2.,u+2.))),f),thin);}`;
 
 /**
  * Seen from its end a wave would be a ribbon: the high one leans back, so its
  * crest, its lip and the hollow under it show within what hits.
  */
-const SIDE_LEAN = 0.34;
-type Way = "near" | "far" | "side";
+export const SIDE_LEAN = 0.34;
+export type Way = "near" | "far" | "side";
+interface Measures {
+  way: Way;
+  /** How tall it stands, how long a stretch is, how far each way it hits (px). */
+  tall: number;
+  span: number;
+  front: number;
+}
+/** What every wave's form is written in, and which way it lies. */
+const measures = ({ way, tall, span, front }: Measures, lean: number) => `
+const float H0=${tall.toFixed(1)},SPAN=${span.toFixed(1)},HALF=${(span / 2).toFixed(1)},FRONT=${front.toFixed(1)},ALONG=${way === "side" ? "0." : "1."};
+/** How far up the picture a px of height goes, across the wave. */
+const float SEEN=${way === "side" ? SIDE_LEAN : 0.86};
+/** Along the wave (x), the way it runs (y), up (z). */
+vec3 local(vec3 p){return ${
+  way === "near"
+    ? "p"
+    : way === "far"
+      ? "vec3(p.x,-p.y,p.z)"
+      : `vec3(p.y,p.x+${lean.toFixed(2)}*p.z,p.z)`
+};}
+`;
+/** One with no ends: a stretch runs on into the next. */
+const ENDLESS = `
+float stands(float x){return 1.;}
+float ends(vec3 p){return -1e3;}
+float spent(vec3 p){return 0.;}
+`;
+/** How the high wave curls. */
+const CURL = {
+  /** The hollow: its size (a share of the height), and how far ahead (px). */
+  ROUND: 0.33,
+  AHEAD: 1,
+  /** Its back: how far behind what hits it starts, how much sooner it is up. */
+  RAMP: 8,
+  STEEP: 0,
+  /** How thick the foam on its lip is. */
+  FOAMS: 1,
+};
+/** A wave that curls over the way it runs, a dark hollow under its lip. */
+export const curl = (
+  o: Measures & {
+    /** Rows of drops blown back off its top. */
+    spray: number;
+    /** How much of it shows where it covers floor it doesn't hit. */
+    thin?: number;
+    /**
+     * How it ends (GLSL): \`stands(x)\` how much of it is up, \`ends(p)\` cuts it
+     * off, \`spent(p)\` how much of it is foam there (each 0 to 1 but \`ends\`).
+     */
+    ends?: string;
+    curls?: Partial<typeof CURL>;
+  },
+) =>
+  `${measures(o, SIDE_LEAN)}
+const int SPRAY=${o.spray};
+const float THIN=${(o.thin ?? 0.4).toFixed(2)};
+${Object.entries({ ...CURL, ...o.curls })
+  .map(([name, n]) => `const float ${name}=${n.toFixed(2)};\n`)
+  .join("")}${FLOW}${FOOT}${o.ends ?? ENDLESS}${HIGH}`;
 /**
  * How tall each stands (px). Low's phones draw the short one, not the high,
  * and no spray off its top: a picture costs its whole box.
@@ -162,20 +223,17 @@ const wave = (way: Way, height: keyof typeof TALL): Sculpture => {
     inkWidth: 0.8,
     endless: true,
     frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 3 })),
-    form: `
-const float H0=${tall.toFixed(1)},SPAN=${span.toFixed(1)},HALF=${(span / 2).toFixed(1)},FRONT=${front.toFixed(1)},ROUND=.33,AHEAD=1.,RAMP=8.,ALONG=${way === "side" ? "0." : "1."};
-const int SPRAY=${height === "high" ? 3 : 0};
-/** How far up the picture a px of height goes, across the wave. */
-const float SEEN=${way === "side" ? SIDE_LEAN : 0.86};
-/** Along the wave (x), the way it runs (y), up (z). */
-vec3 local(vec3 p){return ${
-      way === "near"
-        ? "p"
-        : way === "far"
-          ? "vec3(p.x,-p.y,p.z)"
-          : `vec3(p.y,p.x+${(high ? SIDE_LEAN : 0).toFixed(2)}*p.z,p.z)`
-    };}
-${FLOW}${FOOT}${high ? HIGH : LOW}`,
+    form: high
+      ? curl({
+          way,
+          tall,
+          span,
+          front,
+          spray: height === "high" ? 3 : 0,
+          // Seen from behind: a back with no way through to the hollow.
+          curls: way === "far" ? { RAMP: 0, STEEP: 22 } : {},
+        })
+      : `${measures({ way, tall, span, front }, 0)}${FLOW}${FOOT}${LOW}`,
   };
 };
 export const waves = [

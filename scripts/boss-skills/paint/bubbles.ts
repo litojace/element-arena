@@ -1,5 +1,5 @@
 // Tidelotl's bubbles: heavy ones it blows, a pearl in each, and the thick one
-// that holds a raider. Seen through: the film shows most at its rim.
+// that holds a raider, seen through: the film shows most at its rim.
 import type { Sculpture } from "./sculptor";
 
 const FILM = /* glsl */ `
@@ -22,15 +22,21 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  // Light bounced inside, low on the far side.
  float glowed=smoothstep(.62,.72,r)*(1.-smoothstep(.8,.88,r))*smoothstep(.55,.95,cos(a-(-.85)));
  c=mix(c,vec3(1.),glowed*.8);alpha=max(alpha,glowed*.7);
+ // A band of white light just inside its dark rim, so it shows on any floor.
+ float bright=smoothstep(BRIGHT,BRIGHT+.06,r)*(1.-smoothstep(.93,.97,r))*BODY;
+ c=mix(c,vec3(1.),bright);alpha=max(alpha,bright);
+ // A heavy one has a body: pink milk, deeper on the side away from the light.
+ vec3 milk=mix(vec3(1.,.80,.93),vec3(.79,.58,.93),smoothstep(-.7,.8,dot(s,vec2(.6,-.8))));
+ c=mix(c,milk,BODY*(1.-bright)*.62);alpha=max(alpha,BODY*.92);
  vec4 o=vec4(c,alpha);
  // The pearl hanging in it.
- vec2 m=(s+vec2(0.,.1+.03*sin(uT*TURN)))/max(PEARL,.01);float mr=length(m);
+ vec2 m=(s+vec2(-.12,.34+.03*sin(uT*TURN)))/max(PEARL,.01);float mr=length(m);
  if(PEARL>0.&&mr<1.){
   vec3 pn=vec3(m,sqrt(1.-mr*mr));float l=clamp(dot(pn,normalize(vec3(-.5,.62,.6)))*.55+.45,0.,1.);
   vec3 pc=mix(vec3(.80,.60,.80),vec3(1.,.95,.97),steps(clamp(l*1.1,0.,.999),4.));
   pc=mix(pc,film(mr*.8+.1),.35*smoothstep(.5,.95,mr));
   pc=mix(pc,vec3(1.),1.-smoothstep(.16,.24,length(m-vec2(-.32,.38))));
-  pc=mix(pc,vec3(.42,.36,.58),smoothstep(.86,.93,mr)*.8);
+  pc=mix(pc,vec3(.42,.36,.58),smoothstep(.86,.93,mr)*mix(.8,.3,BODY));
   o=vec4(mix(pc,c,.14),1.);}
  // The window of light on the front of the film.
  vec2 w=(s-vec2(-.42,.46))*rot(.75);
@@ -43,7 +49,13 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
 const bubbleOf = (
   name: string,
   radius: number,
-  look: { pearl: number; clear: number; wobble: number },
+  look: {
+    pearl: number;
+    clear: number;
+    wobble: number;
+    /** 1: it can be seen from afar, a body and a firm rim. 0: thin film. */
+    body: 0 | 1;
+  },
 ): Sculpture => {
   const box = Math.ceil(radius * 2.3);
   return {
@@ -52,21 +64,23 @@ const bubbleOf = (
     height: box,
     ax: box / 2,
     ay: box / 2,
-    ink: [0.1, 0.36, 0.5, 0.75],
-    inkWidth: 1,
+    ink: look.body ? [0.24, 0.1, 0.42, 1] : [0.1, 0.36, 0.5, 0.75],
+    inkWidth: look.body ? 1.7 : 1,
     frames: [0, 1 / 3, 2 / 3].map((t) => ({ t, seed: 1 })),
     form: `
-const float R=${radius.toFixed(1)},PEARL=${look.pearl.toFixed(2)},CLEAR=${look.clear.toFixed(2)},WOB=${look.wobble.toFixed(3)};
+const float R=${radius.toFixed(1)},PEARL=${look.pearl.toFixed(2)},CLEAR=${look.clear.toFixed(2)},BODY=${look.body}.,BRIGHT=.8,WOB=${look.wobble.toFixed(3)};
 ${FILM}`,
   };
 };
 export const bubble = bubbleOf("bubble", 24, {
-  pearl: 0.4,
+  pearl: 0.34,
   clear: 0.2,
   wobble: 0.02,
+  body: 1,
 });
 export const cell = bubbleOf("cell", 52, {
   pearl: 0,
   clear: 0.1,
   wobble: 0.035,
+  body: 0,
 });

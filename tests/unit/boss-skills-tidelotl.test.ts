@@ -19,7 +19,7 @@ function barrage(count: number, far: number) {
 
 it("a barrage is big and small bubbles, not one long string", () => {
   for (const count of [7, 9, 11])
-    for (const far of [80, 140, 220]) {
+    for (const far of [80, 140]) {
       const all = barrage(count, far),
         sizes = all.map((b) => swellOf(b, all));
       for (let i = 1; i < sizes.length; i++)
@@ -39,6 +39,18 @@ it("leaves no hole a raider could take for a way through", () => {
             b.radius * swellOf(b, all),
           real = Math.hypot(a.x - b.x, a.y - b.y) - a.radius - b.radius;
         expect(hole).toBeLessThanOrEqual(Math.max(1, real));
+      }
+    }
+});
+
+it("is drawn nearly as big as it hits from the start, and as big once two only touch", () => {
+  for (const count of [7, 9, 11])
+    for (let far = 40; far < 620; far += 20) {
+      const all = barrage(count, far),
+        apart = Math.hypot(all[1].x - all[0].x, all[1].y - all[0].y);
+      for (const b of all) {
+        expect(swellOf(b, all)).toBeGreaterThan(0.7);
+        if (apart >= 2 * b.radius) expect(swellOf(b, all)).toBe(1);
       }
     }
 });

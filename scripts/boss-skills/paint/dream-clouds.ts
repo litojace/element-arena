@@ -74,16 +74,17 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){float r,mark=0.;
 };
 
 /** How long a stretch of the bank is before it repeats, and how wide (px). */
-const STRETCH = 240,
+const STRETCH = { along: 480, down: 400 },
   BANK = 104;
 /**
- * The bank of the Dream Tide: one long cloud, its heads run into each other.
- * Every stretch goes on into the next, along the court or down it.
+ * The bank of the Dream Tide: one long heap of cloud, great heads at its back
+ * and small ones at its foot, no two the same size. Every stretch goes on into
+ * the next, along the court or down it.
  */
 const bank = (way: "along" | "down"): Sculpture => ({
   name: `bank-${way}`,
-  width: way === "along" ? STRETCH : BANK + 12,
-  height: way === "along" ? BANK + 32 : STRETCH,
+  width: way === "along" ? STRETCH.along : BANK + 12,
+  height: way === "along" ? BANK + 32 : STRETCH.down,
   ax: way === "along" ? 0 : BANK / 2 + 6,
   ay: way === "along" ? BANK / 2 + 28 : 0,
   ink: LINE,
@@ -91,23 +92,28 @@ const bank = (way: "along" | "down"): Sculpture => ({
   endless: true,
   frames: [{ t: 0, seed: way === "along" ? 1 : 2 }],
   form: `${DREAM}
-const float LONG=${STRETCH}.;
-/** Five great heads down its middle, and ten small ones along its two sides. */
-const int HEADS=15;
+const float LONG=${STRETCH[way]}.,GREAT=${way === "along" ? "7." : "6."},SMALL=${way === "along" ? "11." : "14."};
+const int HEADS=${way === "along" ? 18 : 20};
 vec3 at(int i,out float r){float f=float(i),w=h31(vec3(f,uSeed,8.)),v=h31(vec3(f,uSeed,3.));
- bool great=i<5;float side=mod(f,2.)*2.-1.;
- r=great?26.+8.*w:17.+11.*w;
- float off=great?(v-.5)*22.:side*(${BANK / 2}.-r-1.-5.*v),
-  on=great?(f+.5+.5*(v-.5))/5.*LONG:(f-5.+.5+.5*(w-.5))/10.*LONG;
- return ${way === "along" ? "vec3(on,off,great?18.:r*.55)" : "vec3(off,on,great?18.:r*.55)"};}
+ bool great=f<GREAT;
+ // Big beside small: every other one is great or slight by turns.
+ float turn=mod(f,2.);
+ r=great?mix(31.,39.,turn)+6.*w:17.+11.*w;
+ float off=great?${way === "along" ? "-8.+6.*(v-.5)" : "10.*(v-.5)"}:${way === "along" ? "1." : "mix(-1.,1.,turn)"}*(${BANK / 2}.-r-1.-5.*v),
+  on=great?(f+.5+.4*(v-.5))/GREAT*LONG:(f-GREAT+.5+.5*(v-.5))/SMALL*LONG;
+ float up=great?14.:r*.45;
+ return ${way === "along" ? "vec3(on,off,up)" : "vec3(off,on,up)"};}
 vec3 again(float k){return ${way === "along" ? "vec3(k*LONG,0.,0.)" : "vec3(0.,k*LONG,0.)"};}
-float map(vec3 p){float r,d=length(vec2(${way === "along" ? "p.y" : "p.x"},p.z-6.))-20.;gId=1.;
+float map(vec3 p){float r,d=length(vec2(${way === "along" ? "p.y-2." : "p.x"},(p.z-4.)*1.2))-24.;gId=1.;
  for(int i=0;i<HEADS;i++){vec3 c=at(i,r);
-  for(int k=-1;k<=1;k++)d=smin(d,length(even(p-c-again(float(k))))-r,7.);}
+  for(int k=-1;k<=1;k++)d=smin(d,length(even(p-c-again(float(k))))-r,6.);}
  return max(d*.8,-p.z);}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){float r,mark=0.;
- for(int i=0;i<HEADS;i+=2){vec3 c=at(i,r);
+ for(int i=1;i<int(GREAT);i+=2){vec3 c=at(i,r);
   for(int k=-1;k<=1;k++){vec3 o=c+again(float(k));if(length(even(p-o))<r+1.5)mark=max(mark,curl(p,o,r*.72));}}
- return vec4(mix(cotton(n,vec3(1.)),MID,mark*.8),1.);}`,
+ vec3 c=cotton(n,vec3(1.));
+ // Heavy below, where it lies on the deck.
+ c=mix(mix(c,LOW,.5),c,smoothstep(0.,26.,p.z));
+ return vec4(mix(c,MID,mark*.8),1.);}`,
 });
 export const banks = [bank("along"), bank("down")];

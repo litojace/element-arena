@@ -24,27 +24,35 @@ const ROWS = 4,
 /** Whether something `size` across would reach the pad that stays awake. */
 const nearPad = (awake: Awake, x: number, y: number, size: number) =>
   Math.hypot(x - awake.x, y - awake.y) < R + size;
-/** The bank as it is drawn: how long a stretch of it is, how wide, and how
- * many stretches run along and down the court, and the size of its corners. */
-const STRETCH = 240,
+/** The bank as painted: how long a stretch of it is, and how wide. */
+const STRETCH = { along: 480, down: 400 },
   BANK = 104,
-  ALONG = 7,
-  DOWN = 4,
-  CORNER = 1.45;
+  /** The cloud heaped over each corner, beside the bank's own size. */
+  CORNER = 1.75,
+  /** Stretches reach this far into each other, or a hair of floor shows. */
+  JOINT = 1.5;
+/**
+ * How big the bank is of its painted size, and how many stretches run along
+ * and down the court. It fills its whole box, so a Low phone's is slimmer.
+ */
+const FULL = { size: 0.72, along: 4, down: 3 },
+  SLIM = { size: 0.46, along: 6, down: 4 };
 /**
  * The bank that rolls in, its inner side `inset` px from the court's edge: one
  * cloud all the way round, squeezed as the ring of it gets shorter. Its
  * stretches meet and never lie on each other, so it fades as one picture.
  */
 function bank(stage: Stage, inset: number, alpha: number) {
-  const lie = { alpha, depth: LYING + 0.02 },
-    middle = inset - BANK / 2,
-    long = (1600 - 2 * middle) / ALONG,
-    tall = (900 - 2 * middle) / DOWN,
-    wide = long / STRETCH,
-    bob = 1 + 0.03 * Math.sin(stage.sway * 2.4);
+  const { size, along, down } = stage.low ? SLIM : FULL,
+    lie = { alpha, depth: LYING + 0.02 },
+    middle = inset - (BANK * size) / 2,
+    long = (1600 - 2 * middle) / along,
+    tall = (900 - 2 * middle) / down,
+    wide = (long + JOINT) / STRETCH.along,
+    deep = (tall + JOINT) / STRETCH.down,
+    bob = size * (1 + 0.03 * Math.sin(stage.sway * 2.4));
   for (const y of [middle, 900 - middle])
-    for (let i = 0; i < ALONG; i++) {
+    for (let i = 0; i < along; i++) {
       const x = middle + i * long;
       if (stage.sees(x + long / 2, y, long / 2, BANK))
         stage.put("bank-along-0", x, y, 0, {
@@ -54,18 +62,22 @@ function bank(stage: Stage, inset: number, alpha: number) {
         });
     }
   for (const x of [middle, 1600 - middle]) {
-    for (let i = 0; i < DOWN; i++) {
+    for (let i = 0; i < down; i++) {
       const y = middle + i * tall;
       if (stage.sees(x, y + tall / 2, BANK, tall / 2))
-        stage.put("bank-down-0", x, y, 0, { ...lie, tall: tall / STRETCH });
+        stage.put("bank-down-0", x, y, 0, {
+          ...lie,
+          scale: size,
+          tall: deep / size,
+        });
     }
-    // One head heaped over each corner, where the two run into each other.
+    // One cloud heaped over each corner, where the two run into each other.
     for (const y of [middle, 900 - middle])
       if (stage.sees(x, y, 90, 90))
-        drawPuff(stage, x, y + 34, 0, x + y, {
+        drawPuff(stage, x, y + 44 * size, 0, x + y, {
           ...lie,
           depth: LYING + 0.021,
-          scale: CORNER,
+          scale: CORNER * size,
         });
   }
 }

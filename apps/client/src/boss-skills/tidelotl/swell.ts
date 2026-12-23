@@ -27,6 +27,14 @@ export interface Swell {
   arc: number;
   /** How high a part of it stands: 0 its end, 1 its head. A share of `high`. */
   shape?: (along: number) => number;
+  /** Thrown water: how each part of it stands apart from the next (by angle). */
+  uneven?: (angle: number) => {
+    /** A share of `high`. */
+    up: number;
+    /** How far its top leans outward, and its foot runs ahead (px). */
+    lean: number;
+    ahead: number;
+  };
   seed: number;
 }
 /** Its outline: from its outer foot, up its face, over the lip, down its back. */
@@ -51,6 +59,8 @@ const STRIPS = [
   WATER.deep,
 ];
 const LIP = 3;
+/** Lower than this there is no water there (px). */
+const TORN = 1.5;
 /** Layers it is drawn on, one for each so many px down the court. */
 const BAND = 44;
 
@@ -64,14 +74,17 @@ function slice(s: Swell, along: number, i: number): Slice {
     // Whole turns only, so a ring's end meets its start.
     chop =
       1 + 0.08 * Math.sin(a * 5 + s.seed) + 0.06 * Math.sin(a * 11 - s.seed),
-    up = s.high * chop * (s.shape?.(along) ?? 1),
+    own = s.uneven?.(a),
+    up = s.high * chop * (s.shape?.(along) ?? 1) * (own?.up ?? 1),
+    radius = s.radius + (own?.ahead ?? 0),
+    lean = own?.lean ?? 0,
     // A low one is not as deep.
     deep = Math.min(1, 0.25 + up / 34);
   return {
     a,
     up,
     pts: OUTLINE.map(({ out, up: v }) => {
-      const r = Math.max(0, s.radius + out * deep);
+      const r = Math.max(0, radius + out * deep + lean * v ** 1.6);
       return {
         x: s.x + Math.cos(a) * r,
         y: s.y + Math.sin(a) * r - v * up * RISE,
@@ -102,8 +115,10 @@ export function drawSwell(stage: Stage, s: Swell, alpha: number) {
     { floorSolid } = stage.fx;
   for (const i of order) {
     const a = slices[i],
-      b = slices[i + 1],
-      way = mid(i),
+      b = slices[i + 1];
+    // Torn here: nothing is left of it.
+    if (a.up < TORN && b.up < TORN) continue;
+    const way = mid(i),
       toward = Math.sin(way),
       ground = s.y + toward * s.radius,
       // Whoever it passes stays in front of it.
@@ -197,5 +212,46 @@ export function drawRingOut(
       arc: TAU,
     },
     1 - smooth((u - 0.55) / 0.45),
+  );
+}
+
+/**
+ * How thrown water stands, by angle: thick toward us and low behind, with
+ * tongues that lean out ahead, and holes once it is `torn` (0 to 1).
+ */
+export const thrownShape = (seed: number, torn: number) => (a: number) => {
+  // Whole turns only, so its end meets its start.
+  const tongue = clamp(
+      0.55 * Math.sin(a * 7 + seed) +
+        0.4 * Math.sin(a * 4 - seed * 2) +
+        0.3 * Math.sin(a * 11 + seed * 3),
+    ),
+    thick = 0.5 + 0.5 * Math.sin(a * 5 + seed * 3) * Math.sin(a * 2 + seed),
+    holds = clamp((thick + 0.35 * tongue + 0.75 - 1.35 * torn) * 3);
+  return {
+    up: mix(0.4, 1, (Math.sin(a) + 1) / 2) * (0.62 + 0.95 * tongue) * holds,
+    lean: 6 + 34 * tongue,
+    ahead: 16 * Math.sin(a * 3 + seed) + 14 * tongue,
+  };
+};
+/** Water thrown outward from something big, that tears as it spreads (`u` 0 to 1). */
+export function drawThrownOut(
+  stage: Stage,
+  from: { x: number; y: number; seed: number },
+  u: number,
+  o: { reach: readonly [number, number]; high: number },
+) {
+  if (u <= 0 || u >= 1) return;
+  drawSwell(
+    stage,
+    {
+      ...from,
+      radius: mix(...o.reach, easeOut(u)),
+      high: o.high * smooth(u / 0.1) * (1 - 0.6 * smooth(u)),
+      head: 0,
+      arc: TAU,
+      uneven: thrownShape(from.seed, smooth((u - 0.22) / 0.6)),
+    },
+    1 - smooth((u - 0.6) / 0.4),
   );
 }

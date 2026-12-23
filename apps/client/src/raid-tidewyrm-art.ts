@@ -166,8 +166,9 @@ export function drawLagoon(
     L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
     L.put("flood", FLOOD.x, FLOOD.y, { a: 0.8 * rise });
     // Rolling swell rows across the flood (the same 180 px drift as before).
+    // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
-    for (let j = 0; j < 7; j++)
+    for (let j = 0; j < 7 && !drawnAnew(); j++)
       L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
   }
   const N = lagoonName;

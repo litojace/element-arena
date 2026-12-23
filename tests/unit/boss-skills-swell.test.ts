@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   drawRingOut,
   drawSwell,
+  drawThrownOut,
+  thrownShape,
 } from "../../apps/client/src/boss-skills/tidelotl/swell";
 import {
   drawSweep,
@@ -50,7 +52,7 @@ describe("Tidelotl's rings of water", () => {
     expect(triangles.length).toBeGreaterThan(300);
     expect(Math.min(...touched.values())).toBeGreaterThanOrEqual(3);
   });
-  it("the ring of a new chapter runs out once, and is gone", () => {
+  it("a ring of water runs out once, and is gone", () => {
     const reach = (u: number) =>
       Math.max(
         0,
@@ -67,6 +69,34 @@ describe("Tidelotl's rings of water", () => {
     expect(seen).toEqual([...seen].sort((a, b) => a - b));
     expect(seen.at(-1)).toBeLessThanOrEqual(330);
     expect(reach(1)).toBe(0);
+  });
+  const thrown = (u: number) =>
+    drawn((stage) =>
+      drawThrownOut(stage, { ...C, seed: 931 }, u, {
+        reach: [70, 330],
+        high: 44,
+      }),
+    ).triangles;
+  it("water thrown outward is no hoop: a wall toward us, low behind", () => {
+    for (const seed of [931, 962, 993]) {
+      const shape = thrownShape(seed, 0),
+        high = (from: number) => {
+          const ups = Array.from(
+            { length: 60 },
+            (_, i) => shape(from + (i / 60) * Math.PI).up,
+          );
+          return ups.reduce((a, b) => a + b) / ups.length;
+        };
+      // Down the screen is toward us.
+      expect(high(0)).toBeGreaterThan(high(Math.PI) * 1.4);
+      expect(shape(0).up).toBeCloseTo(shape(TAU).up);
+    }
+  });
+  it("and it tears as it spreads", () => {
+    const parts = [0.2, 0.5, 0.7].map((u) => thrown(u).length);
+    expect(parts[1]).toBeLessThanOrEqual(parts[0]);
+    expect(parts[2]).toBeLessThan(parts[0] * 0.8);
+    expect(parts[2]).toBeGreaterThan(0);
   });
   const sweep = (age: number, calm = false) =>
     drawn(

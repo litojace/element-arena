@@ -135,23 +135,21 @@ function outOfMouth(stage: Stage, b: Thing) {
     up: Math.max(0, boss.y - mouth.y) * near,
   };
 }
-/** The least of its size a bubble is drawn at: a big one, and one between. */
-const LEAST = { big: 0.75, small: 0.42 };
+/** How small a bubble is ever drawn: a big one, and one between two. */
+const LEAST = { big: 1, small: 0.72 };
 /**
- * How big a bubble looks beside the next one, of its full size. They leave the
- * mouth shoulder to shoulder: every other one stays small until there is room
- * for it, so they are bubbles and never one long string.
+ * How big a bubble looks beside the next one, of the size that hits. They leave
+ * the mouth shoulder to shoulder: every other one is a little smaller until
+ * the two only touch, so they are bubbles and never one long string.
  */
 export function swellOf(b: Thing, others: readonly Thing[]) {
   let room = Infinity;
   for (const o of others)
     if (o !== b && o.kind === "bubble")
       room = Math.min(room, Math.hypot(o.x - b.x, o.y - b.y));
-  const full = b.radius,
-    big = clamp(room / full, LEAST.big, 1);
   return Number(b.key.slice(7)) % 2
-    ? clamp(room / full - big, LEAST.small, 1)
-    : big;
+    ? clamp(room / b.radius - 1, LEAST.small, LEAST.big)
+    : LEAST.big;
 }
 export function drawBubbles(stage: Stage, now: readonly Thing[]) {
   const raid = stage.state.raid!;

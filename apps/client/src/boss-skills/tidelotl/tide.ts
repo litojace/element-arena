@@ -75,7 +75,31 @@ export function drawTide(stage: Stage) {
     },
     1.7,
   );
+  // Little waves between them, no two alike: small ones most, a few big.
+  streaks(
+    stage,
+    stage.low ? 12 : 34,
+    0.9 * smooth((floodUntil - stage.time) / 0.5),
+    (i, life, round) => {
+      const at = anywhere(stage, i + 40, round),
+        s = i * 13 + round * 7,
+        long = LITTLE[Math.floor(hash(s) ** 1.8 * LITTLE.length)],
+        x = at.x + life * 60;
+      return wet(x, at.y)
+        ? {
+            x,
+            y: at.y,
+            way: Math.PI + 0.3 * (hash(s + 1) - 0.5),
+            long,
+            bend: long * 0.17,
+          }
+        : undefined;
+    },
+    2.3,
+  );
 }
+/** How long the little waves on it are (px). */
+const LITTLE = [34, 52, 78];
 /** A length of the water's edge as painted (px), and how far it spreads. */
 const SHORE = { long: 320, deep: 68 };
 
