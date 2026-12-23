@@ -467,7 +467,7 @@ export const CRESCENT_BOW: DrawnVictory = {
       const free = moonSpace(t),
         pen = outOf(under, s.at({ x: 0, y: SURFACE + 3 }).y);
       // Its tip fades as the ink closes over it.
-      const tip = faded(under, smoothstep(0.03, 0.2, riseAt(t)));
+      const tip = faded(under, smoothstep(0.11, 0.26, riseAt(t)));
       moon(outOf(tip, s.at({ x: 0, y: SURFACE + 3 }).y), s, free, plain);
       drops(under, s, free, t, plain);
       inkpurr(under, pen, s, free, t, plain);
