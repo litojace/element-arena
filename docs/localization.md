@@ -317,7 +317,30 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Blessing                 | phước lành                  | bendición                            | 祝福               | 加護                           | 축복                 |
 | Rite (raid)              | phù chú                     | rito                                 | 秘仪               | 秘儀                           | 의식                 |
 | Revive                   | hồi sinh                    | reanimar                             | 复活               | 復活                           | 부활                 |
-| Ascendant (boss form)    | Thăng Hoa                   | Ascendido                            | 升格               | 覚醒                           | 각성                 |
+| Ascendant (boss form)    | Thăng Hoa                   | Ascendido                            | 觉醒               | 覚醒                           | 각성                 |
+
+### Simplified Chinese: names settled by the native read
+
+A native read of every Chinese line (23 Dec 2026,
+[docs/native-review/zh-Hans.md](native-review/zh-Hans.md)) found some things
+under two names. Use these, on every screen:
+
+| English                | zh-Hans  | Not                          |
+| ---------------------- | -------- | ---------------------------- |
+| Spire                  | 尖塔     | Spire, 高塔                  |
+| Climb (the Spire)      | 登塔     | 攀登                         |
+| Echo                   | 回响     | 回声                         |
+| Bot                    | 人机     | 机器人, AI                   |
+| Boss                   | 首领     | Boss                         |
+| Void Shard             | 虚空碎片 | Void Shards                  |
+| Golden Hour            | 黄金时段 | Golden Hour                  |
+| Entrance (cosmetic)    | 登场特效 | 入场                         |
+| Victory (cosmetic)     | 胜利特效 | 胜利姿势, 胜利动作, 终结特效 |
+| Stagger (raid)         | 硬直     | 失衡                         |
+| Ready (party)          | 已准备   | 就绪                         |
+| Friend or join request | 申请     | 请求                         |
+| Mochi                  | 麻薯     | 麻糬                         |
+| Mystowl's Hush         | 噤声     | 嘘声                         |
 
 ## Review
 
