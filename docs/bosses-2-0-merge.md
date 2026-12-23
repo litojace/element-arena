@@ -81,6 +81,11 @@ machine without a graphics chip. Try the collecting branch on a weak Android
 phone, on Low, before it is turned on: Nightfall and Dream Tide alone against
 the boss, and any raid with four raiders. The final bodies are d05bbf05e.
 
+**Left as today: the end with Reduce motion.** A beaten boss goes straight to
+its last pose there, and Tidelotl is gone in one frame, while the effects round
+it fade. The poses (`boss-<name>.ts`) are shared with today's game, so a fade
+is a change of its own, for both looks.
+
 An installed game downloads more: the bosses' nine pages are 5.4 MB and the
 skills' sheets 3.7 MB, all under `assets/*.webp`, which the service worker
 keeps. In a fight only that raid's boss and sheets are in memory.
