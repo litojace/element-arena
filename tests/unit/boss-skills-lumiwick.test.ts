@@ -258,6 +258,31 @@ describe("what it stands up", () => {
     );
     expect(flat.circles).toContainEqual({ x: 700, y: 500, r: 140 });
   });
+  it("breaks the seal with half the pictures at Low, over all of the same circle", () => {
+    const broken = (low: boolean) => {
+      const { placed, flat } = draw(
+        {},
+        (s) =>
+          drawSealBreak(s, {
+            cast: cast("heat-mark", { x: 700, y: 500, radius: 140 }),
+            age: 0.2,
+            landed: 9.8,
+            kept: {},
+          }),
+        { low },
+      );
+      expect(flat.circles).toContainEqual({ x: 700, y: 500, r: 140 });
+      return {
+        flames: named(placed, "flame").length,
+        seal: named(placed, "seal")[0].scaleX,
+      };
+    };
+    const low = broken(true),
+      high = broken(false);
+    expect(low.flames).toBeGreaterThan(0);
+    expect(low.flames).toBeLessThanOrEqual(high.flames / 2);
+    expect(low.seal).toBeLessThan(high.seal);
+  });
   it("lands the dart in a crown at the end of its lane", () => {
     const { placed } = draw({}, (s) =>
       drawDive(s, {

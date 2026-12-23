@@ -18,6 +18,8 @@ export const SEAL_LIFE = 1.5;
 const STAMPS = 0.16;
 /** How big the seal is as it is stamped, and once it is struck. */
 const SEAL = { warned: 1.23, struck: 1.4 };
+/** The flames along the rim: how many, and how big. */
+const RIM = { full: { count: 12, size: 1 }, low: { count: 5, size: 0.8 } };
 /** The candle's top as painted, tall and burnt down (px). */
 const CANDLE = { tall: 68, burnt: 12 };
 
@@ -100,13 +102,17 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
   // All of its circle at once; the seal stays in it, its stamp still sharp.
   drawMelted(stage, c, set, left);
   stage.put("seal-0", c.x, c.y, 0, {
-    scale: SEAL.warned + (SEAL.struck - SEAL.warned) * easeOut(age / 0.2),
+    scale: mix(
+      SEAL.warned,
+      stage.low ? SEAL.warned : SEAL.struck,
+      easeOut(age / 0.2),
+    ),
     alpha: left,
     tint: blend(0xffffff, 0x7d7072, set),
     turn: hash(c.id) - 0.5,
     depth: ON_FLOOR_DRAWING,
   });
-  const n = stage.low ? 7 : 12,
+  const { count: n, size } = stage.low ? RIM.low : RIM.full,
     high = smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34));
   for (let i = 0; i < n; i++) {
     const a = ((i + 0.3 * hash(c.id + i)) / n) * TAU;
@@ -116,7 +122,7 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
       c.y + Math.sin(a) * c.radius * 0.93 + 6,
       0,
       {
-        size: (1 + 0.4 * hash(c.id + i * 3)) * high,
+        size: size * (1 + 0.4 * hash(c.id + i * 3)) * high,
         tall: 0.8 + 0.4 * high,
         lean: Math.cos(a) * 0.22,
         seed: i,
