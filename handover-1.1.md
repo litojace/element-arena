@@ -9,6 +9,7 @@
 - Số build mới: ____________ (LEAD điền)
 
 **Đang ở đâu:** chờ LEAD báo commit mới. Chưa bấm Start Build. Từ bước 7 đến 20, làm theo `steps-7-20.md`. Trang này giữ lại danh sách thử và phần giải thích.
+
 **Còn chờ, đủ danh sách:**
 
 - 20 màn ra sân và ăn mừng (#1611)
