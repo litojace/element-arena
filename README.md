@@ -58,3 +58,15 @@ All of chapter 3's comics, to read from first page to last: 68 pages, in Vietnam
 ## 22-strips
 
 Every comic of chapter 3 as it plays, frames 0.2 s apart, read left to right and top to bottom, 30 to a sheet: `<language>/<reading order>-<comic>-<sheet>.webp`. In Vietnamese and English at 844x390, from the game. The gate, the maze and the teahouse are filmed on `claude/story-chapter-3` at `991abe643`, the others at `b64558f89` (nothing they show with motion on has changed since).
+
+The gardener, Wick, the teahouse, the gate, "Exactly one shadow" and the boat were filmed again after YOU came back to their pages; their sheets are 35 frames each, with the time over each frame.
+
+## 23-clips-with-sound
+
+- `chapter-3-vi.mp4` (6:14) and `chapter-3-en.mp4` (5:56): all 17 comics in reading order, one gain for the whole film, peaks -2.1 and -2.6 dBFS.
+- `<language>/<reading order>-<comic>.mp4`: each comic alone, 844x390 at twice the pixels, 30 frames a second, with the game's own sounds.
+- Filmed on `claude/story-chapter-3`: the shadow at `00bccfd93`, Wick at `cd3367b0a`, the gardener, the gate, the boat and the teahouse at `269a02239`, the others at `991abe643` (nothing they show has changed since).
+
+## 24-where-you-are
+
+Each page changed so YOU stand where YOU stood a page earlier, or so that a bubble no longer hangs over somebody else: `<language>/<page>-<comic>-<panel>.webp` at 844x390 (twice the pixels), and `sheet-<language>.webp` with all twelve. From the game at `00bccfd93`.
