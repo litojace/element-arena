@@ -145,6 +145,20 @@ describe("the comics' data", () => {
         }
     }
   });
+  it("has a title of its own for each comic of a chapter, in every language", () => {
+    // The Notebook lists a chapter's comics by title: fifteen rows with the
+    // same words can't be told apart.
+    const shared = STORY_CHAPTERS.flatMap(({ id }) => {
+      const comics = COMICS.filter((c) => c.id.startsWith(`ch${id.slice(1)}.`));
+      return LOCALES.flatMap(({ id: lang }) => {
+        const titles = comics.map((c) => MESSAGES[lang][c.title]);
+        return titles
+          .filter((title, i) => titles.indexOf(title) !== i)
+          .map((title) => `${id} ${lang}: "${title}"`);
+      });
+    });
+    expect(shared).toEqual([]);
+  });
   it("is whole: speakers, pages, replies and sizes", () => {
     for (const c of COMICS) {
       expect(new Set(c.pages.map((p) => p.id)).size, c.id).toBe(c.pages.length);

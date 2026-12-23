@@ -22,6 +22,8 @@ import {
 import { trailPan, type TrailPan } from "./trail-pan";
 import { loadTrailPictures } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
+import { hasTurned } from "./trail-turns";
+import { coverWithBefore } from "./trail-turning";
 import { TRAIL_RATES } from "./trail-view";
 import { wayLayout } from "./trail-way";
 
@@ -59,11 +61,19 @@ export function mountTrail(
   let edges = "";
 
   const now = trailNow(o.stops, o.token);
-  const news = still() ? null : trailNews(readSeen(o.chapter), now);
+  const seen = readSeen(o.chapter);
+  const news = still() ? null : trailNews(seen, now);
   writeSeen(o.chapter, now);
   const tokenTo = o.token ? o.stops.indexOf(o.token) : -1;
 
-  const pictures = loadTrailPictures(o.chapter);
+  const turned = hasTurned(o.chapter, now.stars);
+  // Won since the last look: the place turns while the player watches.
+  const turning = !!news && turned && !hasTurned(o.chapter, seen!.stars);
+  const before = turning ? coverWithBefore(root, o.chapter) : null;
+  const pictures = Promise.all([
+    loadTrailPictures(o.chapter, turned),
+    turning && loadTrailPictures(o.chapter, false),
+  ]);
   let settle!: () => void;
   const settled = new Promise<void>((r) => (settle = r)).then(() => {
     root.dataset.settled = "";
@@ -172,7 +182,16 @@ export function mountTrail(
   };
 
   const scene: ArrivalScene | null = news
-    ? { root, layout, ids, news, tokenTo, pan, height: () => height }
+    ? {
+        root,
+        layout,
+        ids,
+        news,
+        tokenTo,
+        pan,
+        height: () => height,
+        turn: before?.fade,
+      }
     : null;
   if (scene) stageBefore(scene);
 

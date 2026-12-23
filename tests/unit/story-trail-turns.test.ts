@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { freshStoryState } from "../../apps/client/src/story/world/world-model";
+import { trailPictureUrls } from "../../apps/client/src/story/world/trail/trail-pictures";
+import {
+  TRAIL_TURNS,
+  chapterTurned,
+  hasTurned,
+} from "../../apps/client/src/story/world/trail/trail-turns";
+
+// A trail's place can look otherwise until a stage of it is won (chapter 3's
+// lanterns are out until Inkpurr gives the light back; owner's lead, 23 Dec).
+describe("a trail's place turning with its story", () => {
+  const c3 = STORY_CHAPTERS.find((c) => c.id === "c3")!;
+  const keeper = TRAIL_TURNS.c3;
+
+  it("turns once its stage has a star, whatever the others have", () => {
+    const others = Object.fromEntries(
+      c3.stages.filter((s) => s.id !== keeper).map((s) => [s.id, 7]),
+    );
+    expect(hasTurned("c3", {})).toBe(false);
+    expect(hasTurned("c3", { ...others, [keeper]: 0 })).toBe(false);
+    expect(hasTurned("c3", { [keeper]: 1 })).toBe(true);
+    // An earlier stage played again changes nothing.
+    expect(hasTurned("c3", { ...others, [keeper]: 1 })).toBe(true);
+  });
+
+  it("reads the same from the state the server sends", () => {
+    const [state] = freshStoryState([c3]).chapters;
+    expect(chapterTurned(state)).toBe(false);
+    const won = state.stages.map((s) =>
+      s.id === keeper ? { ...s, stars: 1 } : s,
+    );
+    expect(chapterTurned({ ...state, stages: won })).toBe(true);
+  });
+
+  it("a place nothing turns shows its own pictures all along", () => {
+    for (const { id } of STORY_CHAPTERS.filter((c) => !TRAIL_TURNS[c.id])) {
+      expect(hasTurned(id, {}), id).toBe(true);
+      expect(trailPictureUrls(id, false), id).toEqual(
+        trailPictureUrls(id, true),
+      );
+    }
+  });
+
+  it("only the ground is another picture before chapter 3 turns", () => {
+    const before = trailPictureUrls("c3", false)!;
+    const after = trailPictureUrls("c3", true)!;
+    expect(before.ground).toContain("trail-c3-ground-before");
+    expect(after.ground).not.toContain("before");
+    expect(before.far).toBe(after.far);
+  });
+});

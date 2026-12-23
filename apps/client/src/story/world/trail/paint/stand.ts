@@ -11,6 +11,8 @@ export interface Burner {
   on: boolean;
   /** Light these: each shines there and then, in the paint order. */
   light(...lamps: Lamp[]): void;
+  /** What shows by itself in any dark (eyes), whether the lamps burn or not. */
+  glow(...lamps: Lamp[]): void;
 }
 
 export interface Stand {

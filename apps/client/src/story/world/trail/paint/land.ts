@@ -15,9 +15,14 @@ import type { Ctx } from "../../../comic/scenery/paint/brush";
 import { FRAME } from "../../../comic/scenery/vale-frame";
 import type { TrailFrame } from "./trail-frame";
 
-export interface TrailLand {
+interface TrailLayers {
   far(c: Ctx): void;
   ground(c: Ctx, frame: TrailFrame): void;
+}
+export interface TrailLand extends TrailLayers {
+  /** The layers that look otherwise until the stage that turns the place is
+   *  won (../trail-turns.ts). */
+  before?: Partial<TrailLayers>;
 }
 
 /** The far layer's width in painting units: the comic's frame. */
