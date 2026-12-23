@@ -101,28 +101,51 @@ describe("a place that keeps a raider safe", () => {
         },
       };
     }));
-  it("Tidelotl: a full island turns away the last to arrive, feet only or not", () => {
+  // The app counts a full island's raiders by their middles, so one who stands
+  // there by its feet alone may take a free slot, never somebody else's.
+  for (const [name, order] of [
+    ["last", ["first", "second", "feet"]],
+    ["before the others", ["feet", "first", "second"]],
+  ] as const)
+    it(`Tidelotl: a full island turns away the one there by its feet, who came ${name}`, () => {
+      const a = raid("tidewyrm", { phase: 2, size: 3 });
+      const [island] = a.raid.islands,
+        [first, second, feet] = a.heroes(),
+        raiders = { first, second, feet };
+      feetInsideTop(feet, island, 4);
+      const top = feet.y;
+      for (const p of a.heroes()) Object.assign(p, { x: 60, y: 60 });
+      const arrive = {
+        first: island.y - 10,
+        second: island.y + 10,
+        feet: top,
+      };
+      for (const who of order) {
+        Object.assign(raiders[who], { x: island.x, y: arrive[who] });
+        a.time += 1;
+        a.trackIslands();
+      }
+      a.raid.floodUntil = a.time + 1;
+      a.stepFlood(DT, a.boss());
+      expect([first, second, feet].map((p) => a.onIsland(p))).toEqual([
+        true,
+        true,
+        false,
+      ]);
+      expect([hurt(first), hurt(second)]).toEqual([0, 0]);
+      expect(hurt(feet)).toBeGreaterThan(0);
+    });
+  it("Tidelotl: an island with a slot left holds one by its feet", () => {
     const a = raid("tidewyrm", { phase: 2, size: 3 });
     const [island] = a.raid.islands,
-      [first, second, third] = a.heroes();
-    const arrive = (p: Fighter, y: number) => {
-      Object.assign(p, { x: island.x, y, vx: 0, vy: 0 });
-      a.time += 1;
-      a.trackIslands();
-    };
-    arrive(first, island.y - 10);
-    arrive(second, island.y + 10);
-    feetInsideTop(third, island, 4);
-    arrive(third, third.y);
+      [first, away, feet] = a.heroes();
+    Object.assign(away, { x: 60, y: 60 });
+    Object.assign(first, { x: island.x, y: island.y });
+    feetInsideTop(feet, island, 4);
+    a.trackIslands();
     a.raid.floodUntil = a.time + 1;
     a.stepFlood(DT, a.boss());
-    expect([first, second, third].map((p) => a.onIsland(p))).toEqual([
-      true,
-      true,
-      false,
-    ]);
-    expect([hurt(first), hurt(second)]).toEqual([0, 0]);
-    expect(hurt(third)).toBeGreaterThan(0);
+    expect([hurt(first), hurt(feet)]).toEqual([0, 0]);
   });
 
   it("Inkpurr: a pool of moonlight at Nightfall", () =>

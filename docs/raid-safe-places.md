@@ -18,8 +18,36 @@ rune pads, where stepping on the wrong one counts against you, and the lit tiles
 of Grasping Hands, whose dark neighbors hurt. Cragmuff and Prismell have no such
 place.
 
-Only the server changed. The places keep their size and position, so the 1.0
-and 1.1 apps draw them as they do today, and are fair with it.
+A full island (two fit) keeps its slots for raiders whose middle is on it, in
+the order they came, as before: that is how the apps count them. One who stands
+there by its feet alone gets a slot that is left, never somebody else's.
+
+## What the 1.0 and 1.1 apps draw, and what is safe
+
+Only the server changed, so both apps draw every place as they do today. What
+follows is read from main's drawing code (not from the shipped builds), and
+measured from a raider's feet, where a player sees it stand. The
+safe ground is now the place's own circle, plus the same circle 21 px lower.
+
+| Place                                   | Its edge as drawn | Safe at the feet, above and at the sides | Below  |
+| --------------------------------------- | ----------------- | ---------------------------------------- | ------ |
+| Tidelotl's islands, dry                 | R                 | R                                        | R + 21 |
+| The same, High Tide's gold ring         | **R + 10**        | R                                        | R + 21 |
+| Inkpurr's moonlight, lantern light      | R                 | R                                        | R + 21 |
+| Snoozaku's Quiet Zone                   | R                 | R                                        | R + 21 |
+| Snoozaku's awake pad                    | R                 | R                                        | R + 21 |
+| Lumiwick's braziers                     | R                 | R                                        | R + 21 |
+| The same, Snuffing Gale's outer ring    | **R + 10**        | R                                        | R + 21 |
+| The same, Bound Wicks' gold ring        | **R + 6**         | R                                        | R + 21 |
+| Storm Twins' pad, the bezel's outer lip | **R + 5**         | R                                        | R + 21 |
+
+**Four marks are drawn a little outside of what is safe** above the place and at
+its sides, by 5 to 10 px. They are today's drawings, and the gap was wider
+before: feet had to be 21 px inside the circle from above.
+
+The apps also judge three things by the middle alone, so with only the feet in
+they say too little, never too much: the pips over an island, the shield and
+"about to go out" ring at a brazier, and the cue that says so.
 
 ## Win rates
 
@@ -40,7 +68,12 @@ the three columns are stand-ins that react after 0.5, 0.35 and 0.15 s.
 | Storm Twins           | 10% → 10%  | 17% → 17%   | 12% → 12%   | 55% → 52%  | 50% → 50%   | 60% → 60%   |
 | Ascendant Storm Twins | 10% → 8%   | 7% → 7%     | 12% → 15%   | 18% → 18%  | 28% → 25%   | 27% → 28%   |
 
+Ascendant Lumiwick in pairs looked easier (45, 28 and 42% → 50, 38 and 50%), so
+it was run again with 240 other raids a cell: 41.5% → 41.4% of 720.
+
 All together: solo 773 → 782 wins of 1,800, pairs 1,101 → 1,127 of 1,800. One
 cell moves by about 6 points either way by chance alone, so no boss gets
-measurably easier. Stand-ins walk to the middle of a safe place; people, who
+measurably easier. Measured before a full island kept its slots
+for raiders whose middle is on it, which can't matter to one or two raiders.
+Stand-ins walk to the middle of a safe place; people, who
 stop at its edge, gain more fairness than this shows.

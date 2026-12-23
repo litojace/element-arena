@@ -667,7 +667,7 @@ export class TidewyrmArena extends RaidArena {
   private trackIslands() {
     const islands = this.raid.islands ?? [];
     for (const p of this.heroes()) {
-      const at = this.islandUnder(p);
+      const at = this.islandAt(p.x, p.y);
       const index = at ? islands.indexOf(at) : -1;
       const known = this.onIslandSince.get(p.id);
       if (index < 0) this.onIslandSince.delete(p.id);
@@ -886,15 +886,17 @@ export class TidewyrmArena extends RaidArena {
       return;
     }
     // Two fit on an island; later arrivals get pushed off (solo: no limit).
+    // The apps count them by their middles, so one there by its feet alone
+    // comes last: it never costs a raider the app shows as safe its place.
+    const arrival = (p: Fighter) =>
+      this.islandAt(p.x, p.y)
+        ? (this.onIslandSince.get(p.id)?.since ?? 0)
+        : Number.MAX_VALUE;
     if (r.partySize > 1)
       for (const island of this.dryIslands()) {
         const on = this.heroes()
           .filter((p) => p.hp > 0 && this.islandUnder(p) === island)
-          .sort(
-            (a, b) =>
-              (this.onIslandSince.get(a.id)?.since ?? 0) -
-              (this.onIslandSince.get(b.id)?.since ?? 0),
-          );
+          .sort((a, b) => arrival(a) - arrival(b));
         for (const p of on.slice(T.islandCapacity)) {
           const d = normalize(p.x - island.x || 1, p.y - island.y);
           p.x = island.x + d.x * (island.radius + RULES.radius + 6);
