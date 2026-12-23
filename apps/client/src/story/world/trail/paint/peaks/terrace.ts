@@ -34,12 +34,7 @@ import {
 } from "../../../../comic/scenery/paint/round-floor";
 import { cutDeck, stepsOf, type CornerSteps } from "../corner-steps";
 import type { TrailFrame } from "../trail-frame";
-<<<<<<< HEAD
-import type { Placement } from "../trail-placement";
 import { planeAt } from "../trail-camera";
-=======
-import { planeAt } from "./high-steps";
->>>>>>> 8956e2472574c4a66e1c955bb364f7dc859640e6
 import type { Zone } from "./zones";
 
 const BRONZE: RGB = hex("#b98a4e");
