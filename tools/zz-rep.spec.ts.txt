@@ -1,0 +1,9 @@
+import { test } from "@playwright/test";
+import { openComic } from "./comic-reading";
+test("x", async ({ browser }) => {
+  const L = "story.ch5.dojo.aBitWorried";
+  const { page } = await openComic(browser, { id: "test.r", place: { before: "t1" }, element: "light", kicker: "story.ch5.kicker", title: "story.ch5.title", pages: [{ id: "a", replies: [{ id: "a", line: L }, { id: "b", line: L }], panels: [{ backdrop: "close", width: 1, ms: 100, actors: [] }] }] } as never, "vi", { width: 667, height: 375, phone: true });
+  await page.waitForTimeout(1500);
+  console.log(JSON.stringify(await page.evaluate(() => [".sc-back", ".sc-reply", ".sc-reply span", ".sc-foot", ".sc-pages"].map((s) => { const e = document.querySelector(".story-comic " + s)!; const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return [s, r.x, r.y, r.width, r.height, c.height, c.minHeight, c.maxHeight, c.padding, c.lineHeight, c.display]; })), null, 0));
+  await page.screenshot({ path: process.env.OUT! });
+});

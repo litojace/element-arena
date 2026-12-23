@@ -1,0 +1,10 @@
+import { test } from "@playwright/test";
+import { openComic, showWholePage } from "./comic-reading";
+test("nan", async ({ browser }) => {
+  const { page } = await openComic(browser, "ch5.photo", "en", { width: 667, height: 375, phone: true });
+  page.on("console", (m) => m.text().includes("ZZ") && console.log(m.text()));
+  await page.waitForTimeout(3500);
+  await showWholePage(page);
+  await page.waitForTimeout(1500);
+  console.log("ZZ", await page.evaluate(() => { const w = window as any; const f = w.__fs as number[][]; const i = w.__at?.[0] ?? 0; return JSON.stringify({ at: w.__at, first: f.slice(0, 5), around: f.slice(Math.max(0, i - 4), i + 4), back: f.filter((x, k) => k && x[0] < f[k - 1][0]).slice(0, 5) }, null, 1); }));
+});

@@ -1,0 +1,53 @@
+import { test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { standingFeet } from "./comic-feet";
+import { openComic, showWholePage, stepOnce, pageProblems, type Size } from "./comic-reading";
+const OUT = process.env.OUT!;
+const ID = process.env.COMIC!;
+const RUNS = (process.env.RUNS ?? "vi:667x375,es:1440x900").split(",");
+for (const run of RUNS)
+  test(run, async ({ browser }) => {
+    test.setTimeout(400_000);
+    const [lang, wh] = run.split(":");
+    const [width, height] = wh.split("x").map(Number);
+    const size: Size = { width, height, phone: width < 1000 };
+    mkdirSync(OUT, { recursive: true });
+    const { page, errors, context } = await openComic(browser, ID, lang as never, size, { saved: process.env.LOW ? { "ea-graphics": "low" } : {} });
+    for (let i = 0; ; i++) {
+      await showWholePage(page);
+      await page.waitForTimeout(Number(process.env.WAIT ?? 6000));
+      const id = await page.locator(".story-comic").getAttribute("data-page");
+      const bad = await pageProblems(page, size);
+      if (bad.length) console.log(run, id, JSON.stringify(bad, null, 1));
+      await page.screenshot({ path: `${OUT}/${lang}-${wh}-${i}-${id}.png` });
+      if (process.env.LINES) {
+        const feet = await standingFeet(page);
+        await page.evaluate((all) => {
+          const panels = document.querySelectorAll(".story-comic .sc-page.is-current .sc-panel.is-shown");
+          all.forEach(({ feet }, i) => {
+            const shot = panels[i].querySelector(".sc-shot")!.getBoundingClientRect();
+            for (const f of feet) {
+              const y = shot.bottom - (f.bottom / 100) * shot.height, x = shot.left + (f.x / 100) * shot.width;
+              const l = document.createElement("div");
+              l.className = "zz-line";
+              l.style.cssText = `position:fixed;z-index:99999;left:${x - 45}px;width:90px;top:${y - 0.5}px;height:1px;background:#f0f;`;
+              const w = document.createElement("div");
+              w.className = "zz-line";
+              w.textContent = f.who + " " + f.bottom.toFixed(1) + (f.on ? " on" : "");
+              w.style.cssText = `position:fixed;z-index:99999;left:${x - 30}px;top:${y + 1}px;font:9px sans-serif;color:#f0f;background:#fffb`;
+              document.body.append(l, w);
+            }
+          });
+        }, feet);
+        await page.screenshot({ path: `${OUT}/${lang}-${wh}-${i}-${id}-lines.png` });
+        await page.evaluate(() => document.querySelectorAll(".zz-line").forEach((n) => n.remove()));
+      }
+      const reply = page.locator(".story-comic .sc-reply");
+      if (await reply.count()) await reply.first().click();
+      else if (await page.locator(".story-comic .sc-next").isVisible())
+        await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+      if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
+    }
+    if (errors.length) console.log(errors);
+    await context.close();
+  });

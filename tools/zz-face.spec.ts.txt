@@ -1,0 +1,24 @@
+import { test } from "@playwright/test";
+const SRC = new URL("../../apps/client/src/story/comic/", import.meta.url).pathname;
+test("box", async ({ page }) => {
+  await page.goto("/");
+  const out = await page.evaluate(async (src) => {
+    const { ComicRigGame } = await import(/* @vite-ignore */ `/@fs${src}comic-rig-game.ts`);
+    const mk = (facing: string) => ({ who: "prismell", skin: null, pose: "idle", at: 1, facing, shell: false });
+    const g = await ComicRigGame.boot([mk("down"), mk("left"), mk("right")], 3);
+    const all: unknown[] = [];
+    for (const [k, p] of g.paintStills()) {
+      const u = 3, f = p.figure, q = p.picture;
+      const c = document.createElement("canvas");
+      c.width = (f.right - f.left) * u; c.height = (f.bottom - f.top) * u;
+      c.getContext("2d")!.drawImage(p.canvas, (f.left - q.left) * u, (f.top - q.top) * u, c.width, c.height, 0, 0, c.width, c.height);
+      const x = c.getContext("2d")!; x.strokeStyle = "#f0f6"; x.fillStyle = "#f0f"; x.font = "9px sans-serif";
+      for (let i = 1; i < 10; i++) { x.beginPath(); x.moveTo(c.width * i / 10, 0); x.lineTo(c.width * i / 10, c.height); x.moveTo(0, c.height * i / 10); x.lineTo(c.width, c.height * i / 10); x.stroke(); x.fillText("." + i, c.width * i / 10, 9); x.fillText("." + i, 0, c.height * i / 10); }
+      c.style.cssText = "background:#ccc;margin:8px"; document.body.prepend(c); all.push(k.slice(0, 40));
+    }
+    document.body.querySelectorAll(":scope > :not(canvas)").forEach((n) => ((n as HTMLElement).style.display = "none"));
+    return all;
+  }, SRC);
+  console.log(out);
+  await page.screenshot({ path: process.env.OUT! });
+});

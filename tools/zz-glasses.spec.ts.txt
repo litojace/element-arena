@@ -1,0 +1,35 @@
+import { test } from "@playwright/test";
+import { CHARACTERS } from "@arena/shared";
+const OUT = process.env.OUT!;
+const VIEW = process.env.VIEW ?? "down";
+test("glasses on everyone", async ({ page }) => {
+  test.setTimeout(400_000);
+  await page.goto("/");
+  const png = await page.evaluate(
+    async ({ ids, view }) => {
+      const imp = (p: string) => import(/* @vite-ignore */ p);
+      const { ComicRigGame } = await imp("/@fs/tmp/claude-0/s/029914424873/scratchpad/wt-comic/apps/client/src/story/comic/comic-rig-game.ts");
+      const { poseKey } = await imp("/@fs/tmp/claude-0/s/029914424873/scratchpad/wt-comic/apps/client/src/story/comic/comic-actors.ts");
+      const pairs = ["gold", "coral", "lilac", "mint"];
+      const orders = ids.map((who: string, i: number) => ({
+        who, skin: null, pose: "idle", at: 0.3, facing: view, shell: false,
+        glasses: { pair: pairs[i % 4], slipped: i % 6 === 5 ? 0.5 : 0 },
+        mood: i % 3 ? "happy" : undefined,
+      }));
+      const g = await ComicRigGame.boot(orders, 4);
+      const stills = g.paintStills();
+      const c = document.createElement("canvas");
+      c.width = 6 * 330; c.height = Math.ceil(ids.length / 6) * 420;
+      const x = c.getContext("2d")!;
+      x.fillStyle = "#ecd2a0"; x.fillRect(0, 0, c.width, c.height);
+      orders.forEach((o: unknown, i: number) => {
+        const p = stills.get(poseKey(o)).canvas;
+        const k = Math.min(320 / p.width, 410 / p.height);
+        x.drawImage(p, (i % 6) * 330, Math.floor(i / 6) * 420, p.width * k, p.height * k);
+      });
+      return c.toDataURL("image/png");
+    },
+    { ids: [...Object.keys(CHARACTERS), "acorn", "cocoa", "plod"], view: VIEW },
+  );
+  (await import("node:fs")).writeFileSync(OUT, Buffer.from(png.split(",")[1], "base64"));
+});

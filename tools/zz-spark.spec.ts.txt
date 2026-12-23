@@ -1,0 +1,27 @@
+import { test } from "@playwright/test";
+const S = "/@fs/tmp/claude-0/s/029914424873/scratchpad/wt-comic/apps/client/src/story/comic/";
+test("what draws the bolts", async ({ page }) => {
+  await page.goto("/");
+  const out = await page.evaluate(async (S) => {
+    const imp = (p: string) => import(/* @vite-ignore */ p);
+    const { ComicStage } = await imp(S + "comic-stage.ts");
+    const { COMICS } = await imp(S + "comics.ts");
+    const comic = COMICS.find((c: any) => c.id === "ch5.opening");
+    const you = { champion: "voltkit", skin: { skin: "voltkit-stormcrown", stage: 2 } };
+    const stage: any = await ComicStage.open(comic, you);
+    const panel = comic.pages.find((p: any) => p.id === "hi").panels[0];
+    const node = document.createElement("div");
+    node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
+    document.body.append(node);
+    stage.play(panel, node, false);
+    const g = stage.rigs.game, seen: Record<string, number> = {};
+    const t0 = performance.now();
+    for (let i = 0; i < 120; i++) {
+      g.step(t0 + i * 33, 33);
+      const all = [...stage.rigs.scene.children.list];
+      for (const o of all) { all.push(...(o.list ?? [])); const k = o.type + ":" + (o.texture?.key ?? "") ; seen[k] = (seen[k] ?? 0) + (o.commandBuffer ? o.commandBuffer.length : 1); }
+    }
+    return seen;
+  }, S);
+  console.log(JSON.stringify(out, null, 1));
+});

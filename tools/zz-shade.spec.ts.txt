@@ -1,0 +1,29 @@
+import { test } from "@playwright/test";
+import { openComic, showWholePage, stepOnce } from "./comic-reading";
+for (const id of process.env.COMICS!.split(","))
+  test(id, async ({ browser }) => {
+    test.setTimeout(400_000);
+    const { page, context } = await openComic(browser, id, "en", { width: 667, height: 375, phone: true });
+    for (;;) {
+      await showWholePage(page);
+      await page.waitForTimeout(3500);
+      console.log(id, await page.locator(".story-comic").getAttribute("data-page"), await page.evaluate(() => {
+        const you = document.querySelector<HTMLCanvasElement>('.sc-page.is-current .sc-actor[data-who="you"]');
+        const shade = document.querySelector<HTMLElement>('.sc-page.is-current .sc-shade[data-who="you"]');
+        if (!you || !shade) return "none";
+        const { width: w, height: h } = you, px = you.getContext("2d")!.getImageData(0, 0, w, h).data;
+        const rows = Array.from({ length: h }, (_, y) => { const xs: number[] = []; for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] >= 200) xs.push(x); return xs; });
+        const own = (r: number[]) => r.length >= Math.max(3, w * 0.04);
+        const last = rows.findLastIndex(own) + 1, tall = last - rows.findIndex(own), from = Math.floor(last - tall * 0.04);
+        const box = you.getBoundingClientRect(), s = shade.getBoundingClientRect(), k = box.width / w;
+        const c = (s.x + s.width / 2 - box.x) / k;
+        const runs = rows.slice(from, last).map((r) => { const out: string[] = []; let a = -9, b = -9; for (const x of r) { if (x !== b + 1) { if (a >= 0) out.push(`${a}-${b}`); a = x; } b = x; } if (a >= 0) out.push(`${a}-${b}`); return out.join(","); });
+        return JSON.stringify({ facing: you.dataset.facing, live: you.className, w, h, last, from, shadeAt: +c.toFixed(1), shadeW: +(s.width / k).toFixed(1), style: shade.getAttribute("style")!.match(/--aside: [^;]+/)?.[0], runs });
+      }));
+      const reply = page.locator(".story-comic .sc-reply");
+      if (await reply.count()) await reply.first().click();
+      else if (await page.locator(".story-comic .sc-next").isVisible()) await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+      if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
+    }
+    await context.close();
+  });
