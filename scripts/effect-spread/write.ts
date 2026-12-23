@@ -13,18 +13,21 @@ import { measureSpread, wornEffects } from "./measure";
 const FILE = "apps/client/src/skins/effect-spreads.ts";
 const rows = (["entrance", "victory"] as const).flatMap((slot) =>
   wornEffects(slot).map(
-    (id) => `  ${JSON.stringify(id)}: [${measureSpread(slot, id).join(", ")}],`,
+    (id) =>
+      `  ${JSON.stringify(id)}: ${JSON.stringify(measureSpread(slot, id))},`,
   ),
 );
 writeFileSync(
   FILE,
-  `/**
- * How far left of the fighter each entrance and victory is seen on the
- * Lobby's stage, in rig units, for each tenth of a second (effect-spread.ts).
- * Measured from the drawings by scripts/effect-spread/write.ts: never
- * written by hand.
+  `import type { Spread } from "./effect-spread";
+
+/**
+ * How far to each side of the fighter each entrance and victory is seen on
+ * the Lobby's stage, in rig units: for each row of heights (SPREAD_ROWS),
+ * each tenth of a second (effect-spread.ts). Measured from the drawings by
+ * scripts/effect-spread/write.ts: never written by hand.
  */
-export const EFFECT_SPREADS: Record<string, readonly number[]> = {
+export const EFFECT_SPREADS: Record<string, Spread> = {
 ${rows.join("\n")}
 };
 `,

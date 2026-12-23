@@ -5,7 +5,11 @@ import {
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
-import { SPREAD_STEP } from "../../apps/client/src/skins/effect-spread";
+import {
+  SPREAD_ROWS,
+  SPREAD_STEP,
+  type Spread,
+} from "../../apps/client/src/skins/effect-spread";
 import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import {
   drawAnyParticle,
@@ -15,7 +19,8 @@ import {
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { recorder } from "../../tests/unit/fx-recorder";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { outlineRecorder } from "./outline";
 
 export type EffectSlot = "entrance" | "victory";
 type Particle = FxParticle & { age: number };
@@ -29,6 +34,25 @@ const PLAYS = 6;
 /** What a burst leaves in the air after the move is followed this long. */
 const AFTER = 0.8;
 const { scale } = SELECTION_PREVIEW;
+/** Each row's top and bottom in the drawing (y, the fighter at 0). */
+const ROWS = SPREAD_ROWS.map((top, row) => [
+  (WORLD_ART.fighterFeet - top) * scale,
+  row ? (WORLD_ART.fighterFeet - SPREAD_ROWS[row - 1]) * scale : Infinity,
+]);
+const SIDES = ["left", "right"] as const;
+/** Widens `a` to hold `b` too, step by step. */
+const widen = (a: Spread, b: Spread) => {
+  for (const side of SIDES)
+    b[side].forEach((steps, row) =>
+      steps.forEach((reach, step) => {
+        a[side][row][step] = Math.max(a[side][row][step] ?? 0, reach);
+      }),
+    );
+};
+const empty = () => ({
+  left: ROWS.map((): number[] => []),
+  right: ROWS.map((): number[] => []),
+});
 
 /** Every entrance or victory a fighter can wear, sold or earned. */
 export const wornEffects = (slot: EffectSlot) => [
@@ -56,11 +80,11 @@ function seeded<T>(seed: number, run: () => T): T {
   }
 }
 
-/** One play on the Lobby's stage: the leftmost ink of each step, in rig units. */
+/** One play on the Lobby's stage: how far its ink goes in each step, in rig units. */
 function play(slot: EffectSlot, id: string) {
   const seconds =
       fighterMoveMs(slot === "entrance" ? "wave" : "victory", id) / 1000,
-    left: number[] = [];
+    seen = empty();
   let particles: Particle[] = [],
     random = false;
   const emit = (p: FxParticle) => {
@@ -71,7 +95,7 @@ function play(slot: EffectSlot, id: string) {
     playCollectionEntrance(emit, id, 0, 0, scale);
   for (let frame = 0; frame * FRAME < seconds + AFTER; frame++) {
     const t = frame * FRAME,
-      r = recorder(FAINTEST),
+      r = outlineRecorder(FAINTEST),
       g = r.g as never;
     if (t < seconds) {
       if (slot === "entrance") drawCollectionEntrance(g, id, 0, 0, scale, t, g);
@@ -94,22 +118,28 @@ function play(slot: EffectSlot, id: string) {
     particles = particles.filter((p) => p.age < p.life);
     for (const p of particles) drawAnyParticle(g, p, 1 - p.age / p.life);
     const step = Math.floor(t / SPREAD_STEP + 1e-6);
-    left[step] = Math.max(left[step] ?? 0, -r.bounds().minX / scale);
+    for (const side of SIDES)
+      ROWS.forEach(([top, bottom], row) => {
+        const reach = r.reach(top, bottom)[side] / scale;
+        seen[side][row][step] = Math.max(seen[side][row][step] ?? 0, reach);
+      });
   }
-  return { left, random };
+  return { seen, random };
 }
 
-/** How far left of the fighter an effect is seen in each step, in whole rig units. */
-export function measureSpread(slot: EffectSlot, id: string): number[] {
-  const widest: number[] = [];
+/** How far to each side an effect is seen in each row and step, in whole rig units. */
+export function measureSpread(slot: EffectSlot, id: string): Spread {
+  const widest = empty();
   for (let run = 1; run <= PLAYS; run++) {
-    const { left, random } = seeded(run, () => play(slot, id));
-    left.forEach((reach, step) => {
-      widest[step] = Math.max(widest[step] ?? 0, reach);
-    });
+    const { seen, random } = seeded(run, () => play(slot, id));
+    widen(widest, seen);
     // A scene without particles plays the same every time.
     if (!random) break;
   }
-  while (widest.length && !(widest.at(-1)! > 0)) widest.pop();
-  return widest.map(Math.ceil);
+  for (const side of SIDES)
+    for (const steps of widest[side]) {
+      while (steps.length && !(steps.at(-1)! > 0)) steps.pop();
+      steps.forEach((reach, step) => (steps[step] = Math.ceil(reach)));
+    }
+  return widest;
 }

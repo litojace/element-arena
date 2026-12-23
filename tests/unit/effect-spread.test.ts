@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  SPREAD_ROWS,
   SPREAD_STEP,
   spreadPast,
 } from "../../apps/client/src/skins/effect-spread";
@@ -9,15 +10,15 @@ import {
   wornEffects,
 } from "../../scripts/effect-spread/measure";
 
-// The Lobby's menu makes way for what this table says is wide
-// (lobby/menu-aside.ts), so the table must match the drawings.
+// The Lobby's menu and INVITE make way for what this table says is wide
+// (lobby/stage-aside.ts), so the table must match the drawings.
 const worn = (["entrance", "victory"] as const).flatMap((slot) =>
   wornEffects(slot).map((id) => [slot, id] as const),
 );
 
 describe("effect spreads", () => {
   it.each(worn)(
-    "%s %s is seen as far left as its table says",
+    "%s %s is seen as far as its table says",
     (slot, id) => {
       // Behind the drawing? npx tsx scripts/effect-spread/write.ts
       expect(measureSpread(slot, id)).toEqual(EFFECT_SPREADS[id]);
@@ -35,24 +36,44 @@ describe("effect spreads", () => {
 
 describe("spreadPast", () => {
   const id = "galaxy-victory",
-    steps = EFFECT_SPREADS[id];
+    { left, right } = EFFECT_SPREADS[id],
+    widest = (rows: number[][]) => Math.max(...rows.flat());
 
   it("gives the time from the first step past the room to the last", () => {
     const room = 150,
-      past = spreadPast(id, room)!;
-    const seen = steps.map((left, i) => ({ left, at: i * SPREAD_STEP }));
+      past = spreadPast(id, { side: "left", room, tall: Infinity })!;
     expect(past.from).toBeGreaterThan(0);
-    for (const { left, at } of seen)
-      if (left > room) {
-        expect(at).toBeGreaterThanOrEqual(past.from - 1e-9);
-        expect(at + SPREAD_STEP).toBeLessThanOrEqual(past.to + 1e-9);
-      }
-    expect(steps[Math.round(past.from / SPREAD_STEP)]).toBeGreaterThan(room);
+    for (const steps of left)
+      steps.forEach((reach, step) => {
+        if (reach <= room) return;
+        expect(step * SPREAD_STEP).toBeGreaterThanOrEqual(past.from - 1e-9);
+        expect((step + 1) * SPREAD_STEP).toBeLessThanOrEqual(past.to + 1e-9);
+      });
+    const first = Math.round(past.from / SPREAD_STEP);
+    expect(Math.max(...left.map((steps) => steps[first] ?? 0))).toBeGreaterThan(
+      room,
+    );
   });
 
-  it("gives nothing for an effect that stays inside, or none", () => {
-    expect(spreadPast(id, Math.max(...steps))).toBeUndefined();
-    expect(spreadPast(null, 0)).toBeUndefined();
-    expect(spreadPast("an-entrance-from-tomorrow", 0)).toBeUndefined();
+  it("looks no higher than the thing beside the fighter stands", () => {
+    // Wider over INVITE's head than beside it.
+    const [low] = SPREAD_ROWS,
+      high = Object.entries(EFFECT_SPREADS).find(
+        ([, { right }]) => widest(right.slice(1)) > widest([right[0]]) + 5,
+      )!,
+      room = widest([high[1].right[0]]);
+    const past = (tall: number) =>
+      spreadPast(high[0], { side: "right", room, tall });
+    expect(past(low)).toBeUndefined();
+    expect(past(Infinity)).toBeDefined();
+  });
+
+  it("gives nothing for an effect that stays clear, or none", () => {
+    const beside = { side: "right", tall: Infinity } as const;
+    expect(spreadPast(id, { ...beside, room: widest(right) })).toBeUndefined();
+    expect(spreadPast(null, { ...beside, room: 0 })).toBeUndefined();
+    expect(
+      spreadPast("an-entrance-from-tomorrow", { ...beside, room: 0 }),
+    ).toBeUndefined();
   });
 });

@@ -1,8 +1,23 @@
 import { bubbleMarkup } from "./bubble-phrases";
+import { DUR, uiMotion } from "../ui/motion";
 
+/** A move the fighter starts now. */
+export interface Leap {
+  /** When its head is down again, and when the move ends (ms from now). */
+  lands: number;
+  ends: number;
+  /** How far over its place at rest the head still goes after that (px). */
+  rise: number;
+}
 /** The bubble over the Lobby's fighter: a line it says when tapped. */
 export interface SpeechBubble {
+  /**
+   * Say a line for `ms`. In the middle of a leap it waits until the fighter
+   * has landed: it hung over the face in every jump (owner, 22 Dec 2026).
+   */
   say(text: string, ms: number): void;
+  /** Call as the move starts, while the rig still shows the fighter at rest. */
+  leap(move: Leap): void;
   destroy(): void;
 }
 
@@ -13,7 +28,10 @@ export function mountSpeechBubble(
 ): SpeechBubble {
   const figureEl = layer.querySelector<HTMLElement>("#lobby-fighter")!,
     bubble = layer.querySelector<HTMLElement>("#lobby-emote-bubble")!;
-  let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
+  let bubbleTimer: ReturnType<typeof setTimeout> | undefined,
+    landTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The last leap: its times (performance.now ms), the head's top (px). */
+  let leaping = { lands: 0, ends: 0, head: undefined as number | undefined };
   /**
    * Where a line's bubble goes (px from the figure's top): its tail just
    * above the fighter's head, which starts anywhere from the top of its
@@ -27,7 +45,10 @@ export function mountSpeechBubble(
     const figure = figureEl.getBoundingClientRect();
     const row = layer.querySelector(".lobby-party")!.getBoundingClientRect();
     const tail = 8;
-    const head = headTop() ?? figure.top;
+    // In a move, where the head was at rest: the canvas is full of its scene.
+    const head =
+      (performance.now() < leaping.ends ? leaping.head : headTop()) ??
+      figure.top;
     // Its exact width, not offsetWidth's whole pixels, and the left edge it
     // gets from the rounded `left` below: a bubble a fraction of a pixel
     // into the column of a top-bar box goes under that box, as it shows
@@ -69,7 +90,24 @@ export function mountSpeechBubble(
       ),
     };
   };
-  const say = (text: string, ms: number) => {
+  let fading: Animation | undefined;
+  const clearFade = () => {
+    fading?.cancel();
+    fading = undefined;
+  };
+  /** The bubble goes with a short fade. */
+  const hide = () => {
+    clearTimeout(bubbleTimer);
+    if (bubble.hidden || fading) return;
+    if (!uiMotion()) return void (bubble.hidden = true);
+    fading = bubble.animate([{ opacity: 1 }, { opacity: 0 }], DUR.leave);
+    fading.onfinish = () => {
+      bubble.hidden = true;
+      fading = undefined;
+    };
+  };
+  const show = (text: string, ms: number) => {
+    clearFade();
     bubble.innerHTML = bubbleMarkup(text);
     bubble.classList.add("is-line");
     bubble.hidden = false;
@@ -82,10 +120,29 @@ export function mountSpeechBubble(
     void bubble.offsetWidth;
     bubble.classList.add("is-popping");
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => (bubble.hidden = true), ms);
+    bubbleTimer = setTimeout(hide, ms);
   };
   return {
-    say,
-    destroy: () => clearTimeout(bubbleTimer),
+    say(text, ms) {
+      clearTimeout(landTimer);
+      const wait = leaping.lands - performance.now();
+      if (wait <= 0) return show(text, ms);
+      landTimer = setTimeout(() => show(text, ms), wait);
+    },
+    leap({ lands, ends, rise }) {
+      const now = performance.now(),
+        top = headTop();
+      leaping = {
+        lands: now + lands,
+        ends: now + ends,
+        head: top === undefined ? undefined : top - rise,
+      };
+      if (lands > 0) hide();
+    },
+    destroy() {
+      clearTimeout(bubbleTimer);
+      clearTimeout(landTimer);
+      clearFade();
+    },
   };
 }

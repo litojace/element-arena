@@ -2,17 +2,46 @@ import { EFFECT_SPREADS } from "./effect-spreads";
 
 /** One step of a spread, in seconds. */
 export const SPREAD_STEP = 0.1;
+/**
+ * The heights a spread is measured in: each row's top, in rig units over the
+ * floor. INVITE stands within the first alone and the second in a party.
+ */
+export const SPREAD_ROWS = [60, 90, Infinity] as const;
+
+/** For each row, how far each step is seen from the fighter's middle. */
+export interface Spread {
+  left: number[][];
+  right: number[][];
+}
+
+/** Where something stands beside the fighter, in rig units. */
+export interface Beside {
+  side: keyof Spread;
+  /** How far from the fighter's middle it starts. */
+  room: number;
+  /** How high over the floor it goes. */
+  tall: number;
+}
 
 /**
- * When an entrance or victory is seen further left of the fighter than
- * `room` (rig units): seconds from its start, from the first step to the end
- * of the last one. Undefined when it stays inside. A dip in between counts
- * as past it, so whoever makes way does so once.
+ * When an entrance or victory is seen where something stands: seconds from
+ * its start, from the first step to the end of the last one. Undefined when
+ * it stays clear. A dip in between counts as reaching it, so whoever makes
+ * way does so once.
  */
-export function spreadPast(id: string | null | undefined, room: number) {
-  const past = (EFFECT_SPREADS[id ?? ""] ?? []).flatMap((left, step) =>
-    left > room ? [step] : [],
-  );
+export function spreadPast(
+  id: string | null | undefined,
+  { side, room, tall }: Beside,
+) {
+  const rows = EFFECT_SPREADS[id ?? ""]?.[side] ?? [];
+  const past = rows
+    .filter((_, row) => row === 0 || tall > SPREAD_ROWS[row - 1])
+    .flatMap((steps) =>
+      steps.flatMap((reach, step) => (reach > room ? [step] : [])),
+    );
   if (!past.length) return undefined;
-  return { from: past[0] * SPREAD_STEP, to: (past.at(-1)! + 1) * SPREAD_STEP };
+  return {
+    from: Math.min(...past) * SPREAD_STEP,
+    to: (Math.max(...past) + 1) * SPREAD_STEP,
+  };
 }

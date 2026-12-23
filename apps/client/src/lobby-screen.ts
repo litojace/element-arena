@@ -17,6 +17,7 @@ import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
+import { landing } from "./animation/move-rise";
 import { fighterMoveMs, playedEffect } from "./lobby/fighter-move";
 import { mountSpeechBubble } from "./lobby/speech-bubble";
 import { pickQuip } from "./lobby-quips";
@@ -43,7 +44,7 @@ import { t } from "./i18n";
 import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
-import { mountMenuAside } from "./lobby/menu-aside";
+import { mountStageAside } from "./lobby/stage-aside";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -872,11 +873,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let champion: CharacterId | undefined;
   /** What it wears: your look, or your leader's while they stand there. */
   let centreWears: RaidLoadout | undefined;
-  const menuAside = mountMenuAside(
-    layer,
-    layer.querySelector<HTMLElement>(".lobby-rail")!,
-    layer.querySelector<HTMLElement>(".lobby-menu-edge")!,
-  );
+  const stageAside = mountStageAside(layer);
   let lastQuip: string | undefined;
   /** Recent taps on the fighter: four within three seconds is a poke. */
   let taps: number[] = [];
@@ -886,16 +883,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** A tap on your fighter: it moves and says something. */
   const poke = () => {
     if (!champion) return;
-    menuAside.tapped();
+    stageAside.tapped();
     const now = performance.now();
     taps = [...taps.filter((t) => now - t < 3000), now];
     const quip = pickQuip(champion, lastQuip, taps.length >= 4);
     lastQuip = quip.text;
-    speech.say(
-      quip.text,
-      Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
-    );
-    if (now < movingUntil || options.reduced) return;
+    const say = () =>
+      speech.say(
+        quip.text,
+        Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
+      );
+    if (now < movingUntil || options.reduced) return say();
     const effect = playedEffect(quip.move, centreWears),
       ms = fighterMoveMs(quip.move, effect);
     movingUntil = now + ms;
@@ -904,10 +902,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
     if (rig?.play(quip.move, ms)) {
-      const at = rig.stagePoint();
-      if (at) menuAside.makeWay(effect, at);
-      return;
+      const at = rig.stagePoint(),
+        down = landing(quip.move, champion, centreWears?.victory, ms / 1000);
+      speech.leap({
+        lands: down.at * 1000,
+        ends: ms,
+        rise: down.rise * (at?.unit ?? 0),
+      });
+      if (at) stageAside.makeWay(effect, at);
+      return say();
     }
+    say();
     const art = $("lobby-fighter-art");
     art.classList.remove("is-hopping");
     void art.offsetWidth;
@@ -1051,8 +1056,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
       ),
     );
-    // A screen over or beside the stage: the menu is back for it.
-    if (covered || layer.classList.contains("has-panel")) menuAside.back();
+    // A screen over or beside the stage: the menu and INVITE are back for it.
+    if (covered || layer.classList.contains("has-panel")) stageAside.back();
     // A screen opened while the corner was still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
@@ -1717,7 +1722,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       for (const seat of seatRigs.splice(0)) seat?.();
       speech.destroy();
       clearTimeout(hopTimer);
-      menuAside.destroy();
+      stageAside.destroy();
       clearTimeout(armTimer);
       coverWatch.disconnect();
       watchStar?.disconnect();
