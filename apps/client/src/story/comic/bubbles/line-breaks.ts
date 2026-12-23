@@ -5,6 +5,7 @@
  * one, with no closing mark at a line's start and no opening one at its end.
  */
 import { spanAt } from "./oval";
+import { WHOLE_WORDS } from "./whole-words";
 
 export interface Broken {
   lines: string[];
@@ -23,8 +24,7 @@ const COMMA = /[、，]\s*$/u;
 /** Little words that lean on the one before them (never over its mark), */
 const LEANS_BACK: Record<string, RegExp> = {
   ja: /^[ぁ-ゖー]{1,4}$/u,
-  // (糬 is only ever the end of 麻糬, which the segmenter cuts in two.)
-  "zh-Hans": /^[的了着过吗呢吧啊呀嘛地得们糬]$/u,
+  "zh-Hans": /^[的了着过吗呢吧啊呀嘛地得们]$/u,
 };
 /** and those that lean on the one after (この子, もう一回, お日さま,
  *  那个). */
@@ -74,6 +74,23 @@ function joinWhere(
       pieces.splice(i - 1, 2, pieces[i - 1] + pieces[i]);
 }
 
+/** The pieces, with none ending inside a word that stays whole. */
+function keepWhole(pieces: readonly string[], words: readonly string[]) {
+  const text = pieces.join("");
+  const inside = new Set<number>();
+  for (const word of words)
+    for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1))
+      for (let i = 1; i < word.length; i++) inside.add(at + i);
+  const out: string[] = [];
+  let at = 0;
+  for (const piece of pieces) {
+    if (inside.has(at)) out[out.length - 1] += piece;
+    else out.push(piece);
+    at += piece.length;
+  }
+  return out;
+}
+
 /** The smallest runs of text a line may start or end with. */
 export function piecesOf(text: string, locale: string): string[] {
   const back = LEANS_BACK[locale];
@@ -112,7 +129,7 @@ export function piecesOf(text: string, locale: string): string[] {
     const pause = out.pop()!;
     out[out.length - 1] += pause;
   }
-  return out;
+  return keepWhole(out, WHOLE_WORDS[locale] ?? []);
 }
 
 /** What bad breaks cost, as shares of the whole text's width. */
