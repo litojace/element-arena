@@ -184,11 +184,9 @@ interface Particle {
 
 /**
  * Add a particle to a rig's list; when it is full, the oldest one that
- * isn't part of an entrance's burst (`held`) makes room. An entrance is
- * fitted to the whole rig (ENTRANCE_BUDGET), so until 4 Dec 2026 the next
- * spark or puff a skin gave off dropped its first particles: Skyfall's
- * column of light went 0.1 s in, leaving its ribbons over a short column
- * that looked cut off (owner, 4 Dec). While only a burst's particles are
+ * isn't part of an entrance's burst (`held`) makes room. An entrance's
+ * burst may fill the whole rig, so until 4 Dec 2026 the next spark or puff
+ * a skin gave off dropped its first particles (owner, 4 Dec). While only a burst's particles are
  * left, a new one waits for room instead.
  */
 export function addParticle<T extends { held?: boolean }>(

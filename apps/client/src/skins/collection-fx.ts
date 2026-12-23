@@ -4,7 +4,7 @@ import type Phaser from "phaser";
 import { clamp01, easeOut, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
-import { auraFlourish, entranceFlourish } from "./tier-fx";
+import { auraFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
@@ -373,43 +373,14 @@ export function drawCollectionAura(g: G, id: string, x: number, y: number, now: 
   return true;
 }
 /**
- * How many particles one entrance may emit: the fighter's rig keeps 48 and
- * drops the oldest for each new one (rig.ts MAX_PARTICLES). Emitting more
- * lost the piece's own burst, which goes first: a Mythical entrance's
- * flourish alone is 50, so Galaxy's star tunnel and Borealis's ribbons
- * never showed, and both looked the same.
+ * What an entrance throws from the body when the greeting starts, for the
+ * one that throws anything (Rainbow's stars). The rest are all drawn, and no
+ * entrance shares a burst with another. Returns false if the id is unknown.
  */
-export const ENTRANCE_BUDGET = 48;
-const STRUCTURAL = new Set(["shock", "beam", "ring"]);
-/** Every n-th of a list, evenly spread, so rings of particles stay rings. */
-const spread = <T,>(a: T[], n: number) => (n >= a.length ? a : Array.from({ length: n }, (_, i) => a[Math.floor((i * a.length) / n)]));
-/**
- * Fit a burst into the budget: shockwaves, pillars and rings always stay;
- * the rest is thinned evenly, the piece's own burst ahead of its flourish.
- */
-export function fitEntrance(own: FxParticle[], extra: FxParticle[], budget = ENTRANCE_BUDGET): FxParticle[] {
-  if (own.length + extra.length <= budget) return [...own, ...extra];
-  const keep = (a: FxParticle[]) => a.filter((p) => STRUCTURAL.has(p.shape));
-  const rest = (a: FxParticle[]) => a.filter((p) => !STRUCTURAL.has(p.shape));
-  const [keepO, keepE, restO, restE] = [keep(own), keep(extra), rest(own), rest(extra)];
-  const room = Math.max(0, budget - keepO.length - keepE.length);
-  const nO = Math.min(restO.length, Math.max(Math.ceil(room * 0.6), room - restE.length));
-  return [...keepO, ...spread(restO, nO), ...keepE, ...spread(restE, Math.min(restE.length, room - nO))];
-}
-/** Entrances whole without their rarity's shared ring, beam and star burst. */
-const OWN_ARRIVAL = new Set(["rainbow-entrance"]);
-/** A one-off burst when the round greeting starts, plus its rarity flourish. */
 export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number) {
-  // An entrance that is all drawn: no burst, no shared flourish.
   if (id in SIGNATURE_ENTRANCES || id in RAID_DRAWN_ENTRANCES) return true;
-  // A soft halo under each particle, unless it says otherwise (big pieces
-  // such as a gift box's walls would turn into a blur).
-  const own: FxParticle[] = [],
-    extra: FxParticle[] = [];
-  const known = baseEntrance((p) => own.push({ glow: true, ...p }), id, x, y, sc);
-  if (known && !OWN_ARRIVAL.has(id)) entranceFlourish((p) => extra.push({ glow: true, ...p }), id, x, y, sc);
-  for (const p of fitEntrance(own, extra)) emit0(p);
-  return known;
+  // A soft halo under each particle, unless it says otherwise.
+  return baseEntrance((p) => emit0({ glow: true, ...p }), id, x, y, sc);
 }
 /** Rainbow entrance's arch, in seconds from the greeting. */
 const ARCH = {
