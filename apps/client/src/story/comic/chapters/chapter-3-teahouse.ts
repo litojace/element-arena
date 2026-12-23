@@ -39,7 +39,7 @@ const duskveil: ComicActor = {
   who: "duskveil",
   pose: "idle",
   facing: "right",
-  spot: { x: 24, bottom: 5, height: 45 },
+  spot: { x: 24, bottom: 7, height: 45 },
 };
 /** A regular by the window; the singing sends it over to the kettle. */
 const matcha: ComicActor = {
@@ -50,7 +50,7 @@ const matcha: ComicActor = {
 };
 const matchaHiding: ComicActor = {
   ...matcha,
-  spot: { x: 12, bottom: 5, height: 28 },
+  spot: { x: 12, bottom: 7, height: 28 },
 };
 
 /** One of T5's two Echoes, just inside the door, hopping as it sings from
@@ -186,7 +186,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               facing: "left",
               mood: "normal",
               beats: [{ at: 4400, pose: "blink" }],
-              spot: { x: 78, bottom: 4, height: 60 },
+              spot: { x: 78, bottom: 7, height: 60 },
             },
           ],
           cues: [

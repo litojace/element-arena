@@ -28,6 +28,7 @@ const tidefin = {
   pose: "sit",
   facing: "down",
   noShadow: true,
+  on: "the boat",
   spot: { x: 27.4, bottom: 10, height: 21 },
 } satisfies ComicActor;
 
@@ -47,6 +48,7 @@ const shadopus = {
   pose: "sit",
   facing: "right",
   noShadow: true,
+  on: "the boat",
   spot: { x: 19, bottom: 10, height: 20 },
 } satisfies ComicActor;
 /** The other one, for as long as anybody took it for an oar. */

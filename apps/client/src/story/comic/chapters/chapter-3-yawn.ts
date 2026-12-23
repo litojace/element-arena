@@ -28,6 +28,7 @@ const outside = (
   facing,
   mood: "happy",
   noShadow: true,
+  on: "the door's sill",
   spot: { x, bottom: 29, height },
 });
 

@@ -15,6 +15,8 @@ const inkpurr = {
   pose: "sit",
   light: 0.75,
   noShadow: true,
+  // (Its picture's lowest pixels: onTheLine puts its body on the row's line.)
+  on: "its own shadow",
 } satisfies Partial<ComicActor>;
 
 /** Its spot with its body on the line at `bottom`: its box holds the shadow it
@@ -374,7 +376,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           ms: 4600,
           camera: {
             from: { x: 0, y: -3, zoom: 1.25 },
-            to: { x: 7, y: -7, zoom: 1.5 },
+            to: { x: 7, y: -12, zoom: 1.5 },
             ms: 3600,
           },
           actors: [

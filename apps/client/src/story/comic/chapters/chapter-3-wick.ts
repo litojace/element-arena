@@ -31,6 +31,7 @@ export const CHAPTER_3_WICK: Comic = {
               who: "wick",
               pose: "idle",
               facing: "down",
+              on: "the doorstep",
               spot: { x: 50, bottom: 18.5, height: 41 },
             },
             {
@@ -38,6 +39,7 @@ export const CHAPTER_3_WICK: Comic = {
               who: "glim",
               pose: "idle",
               facing: "left",
+              on: "the doorstep",
               spot: { x: 57, bottom: 18.5, height: 24 },
             },
           ],
@@ -174,6 +176,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               pose: "idle",
               facing: "down",
               leaves: { at: 900, ms: 700 },
+              on: "the doorstep",
               spot: { x: 50, bottom: 18.5, height: 41 },
             },
             {
@@ -182,6 +185,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               facing: "down",
               mood: "happy",
               comes: { at: 900, ms: 700 },
+              on: "the doorstep",
               spot: { x: 50, bottom: 18.5, height: 41 },
             },
             {
@@ -190,6 +194,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               facing: "left",
               mood: "happy",
               holds: [{ at: 1900, pose: "victory" }],
+              on: "the doorstep",
               spot: { x: 57, bottom: 18.5, height: 24 },
             },
             {
