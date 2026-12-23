@@ -17,24 +17,24 @@ Rules used for every choice:
 A key with two "today" lines reads differently on two branches; both become
 the new line.
 
-| Part    | Lines to change | Both readers alike | First reader's | Second reader's | Merged | From the story set |
-| ------- | --------------- | ------------------ | -------------- | --------------- | ------ | ------------------ |
-| Story   | 94              | 9                  | 20             | 51              | 0      | 14                 |
-| Game    | 373             | 105                | 169            | 76              | 23     | 0                  |
-| Website | 27              | 11                 | 9              | 5               | 2      | 0                  |
-| **All** | **494**         | **125**            | **198**        | **132**         | **25** | **14**             |
+| Part    | Lines to change | Both readers alike | First reader's | Second reader's | Merged | Story set, six languages |
+| ------- | --------------- | ------------------ | -------------- | --------------- | ------ | ------------------------ |
+| Story   | 95              | 9                  | 20             | 51              | 0      | 15                       |
+| Game    | 377             | 105                | 168            | 75              | 22     | 7                        |
+| Website | 27              | 11                 | 9              | 5               | 2      | 0                        |
+| **All** | **499**         | **125**            | **197**        | **131**         | **24** | **22**                   |
 
 ## Part 1: the story
 
 Three lists: part 1 of `ko.md` (35 lines), part 1 of `ko-2.md` (70 lines) and the set
-the story-languages session settled from both on `claude/story-languages` (2b781050,
+the story-languages session settled from both on `claude/story-languages` (78352875,
 `docs/story/read-through/*-words.txt`). The chapter sessions are already putting that set
 in, so **the set is what goes in**, and this part follows it. 63 of the lines were word for
 word the same when settled here apart from it; the rest are taken from it.
 
-**94 lines change, 3 proposed lines stay. Four lines need the set to change** (marked
-"against the set" and under "Kept as today"): the shield round Prismell's heart is 보호막, and
-stage 5-5 keeps the attack's name, 프리즘 창.
+**95 lines change, 3 proposed lines stay. Three lines need the set to change**: the
+shield round Prismell's heart is 보호막, not 방패, in `story.goal.pillars.prismatail`,
+`story.goal.feat.prismatail` and `story.win.c5-t8`.
 
 "Today" was read on `story-ch1-panels` f690c8d2, `story-chapter-3` 3f7cb5b6, `story-chapter-4` ecb8dec6, `story-chapter-5-comic` 3c752083, `story-chapter-6` f302fad0, `story-chapter-7` 3ef766c7, `story-finale` b038b0c6.
 
@@ -498,6 +498,12 @@ stage 5-5 keeps the attack's name, 프리즘 창.
   - today: Lumoth: 안 본다. 안 본다. 버틴다.
   - new: Lumoth: 안 봐요. 안 봐요. 버텨요.
 
+**the story set** · A boss attack keeps the raid's name (`raid.attack.falling-stars`).
+
+- `story.name.c4-t5`
+  - today: 떨어지는 별
+  - new: 별똥별
+
 **the story set** · From the story session, not from either reader. Read here as a native: all six are right.
 
 - `story.goal.roundFromBelow`
@@ -522,15 +528,15 @@ stage 5-5 keeps the attack's name, 프리즘 창.
 ### Kept as today
 
 - `story.win.c5-t8` (set: 보호막 → 방패). **Ask the story session to leave it.** Both readers settled 보호막 for the glow round Prismell's heart in the raid (part 2), and the two goals above change to match.
-- `story.name.c5-t5` (set: 프리즘 창 → 프리즘 빛줄기). **Ask the story session to leave it.** A boss attack keeps the raid's name in the story, and `raid.attack.prism-lance` is 프리즘 창 in every raid line.
+- `story.name.c5-t5` (second: 프리즘 창 → 프리즘 빛줄기). A boss attack keeps the raid's name in the story (`raid.attack.prism-lance`); the set now says so too.
 - `story.ch7.lastNote.next` (first: 최종장 → 마지막 장). 최종장 won (see the results above).
 
 ## Part 2: the game
 
 Compared: part 2 of `ko.md` (86 findings, 319 lines) and part 2 of `ko-2.md` at
-fac3fc45 (233 lines). "Today" is main at 636c1d02.
+f40339a8 (233 lines). "Today" is main at 636c1d02.
 
-**373 lines change, 1 proposed line stays.** 105 of them both readers wrote word for
+**377 lines change, 1 proposed line stays.** 105 of them both readers wrote word for
 word the same. The `storymap.*` lines are in part 1.
 
 ### The raid and the Spire
@@ -773,12 +779,6 @@ word the same. The `storymap.*` lines are in part 1.
 
 ### Every other screen
 
-**merged** · The second reader's 방해 (nobody contests the hill), the first reader's ending.
-
-- `progress.journey.arcade.crown-chase.text`
-  - today: 움직이는 언덕을 쫓아가세요. 아무도 없이 18초 버티거나, 상대편을 쓰러뜨리면 돼요.
-  - new: 움직이는 언덕을 쫓아가세요. 상대의 방해 없이 18초 동안 차지하거나, 상대편을 쓰러뜨리면 이겨요.
-
 **first reader** · Glossary: 매치.
 
 - `players.cup.when`
@@ -878,9 +878,38 @@ word the same. The `storymap.*` lines are in part 1.
   - today: 가요! 아, PLAY는 먼저 눌러 주세요.
   - new: 가요! 아, “시작”은 먼저 눌러 주세요.
 
+### Lines that change in all six languages
+
+**six languages** · The Korean line of `six-languages.md` on `claude/story-languages` (78352875), where the English changes too. Read here as a native; the reasons are there.
+
+- `progress.journey.arcade.crown-chase.text`
+  - today: 움직이는 언덕을 쫓아가세요. 아무도 없이 18초 버티거나, 상대편을 쓰러뜨리면 돼요.
+  - new: 움직이는 금색 원을 쫓아가세요. 상대의 방해 없이 18초 동안 차지하거나, 상대편을 쓰러뜨리면 돼요.
+- `match.arena.shifting-ruins.tip`
+  - today: 가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 먼저 흔들리니 엄폐물이 생겼다 사라져요.
+  - new: 가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 흔들리면 곧 다시 올라온다는 신호예요.
+- `raid.how.prismatail.3.action`
+  - today: 심장 열림이 뜨자마자 가장 센 스킬을 써요.
+  - new: 심장 노출이 뜨자마자 가장 센 스킬을 써요.
+- `shop.reward.void-frame.text`
+  - today: 흑강철, 보라 룬, 교차한 검. 공허의 기사 16개를 모두 모아요
+  - new: 흑강철, 보라 룬, 교차한 검. 공허의 기사를 모두 모아요
+- `shop.reward.cyber-frame.text`
+  - today: 크롬 판, 네온 회로와 V핀. 사이버 메카 16개를 모두 모아요
+  - new: 크롬 판, 네온 회로와 V핀. 사이버 메카를 모두 모아요
+- `shop.reward.element-master-frame.text`
+  - today: 8가지 원소 보석을 모두 박은 무지갯빛 왕관
+  - new: 원소 보석을 박은 무지갯빛 왕관
+
+**six languages** · The picture will read its number from the code, so the line takes {s}.
+
+- `raid.art.standInside`
+  - today: 안에 서기 · 1.5초
+  - new: 안에 서기 · {s}초
+
 ### Both readers wrote the same line
 
-**both readers** · Found by each reader alone, word for word the same.
+**both readers** · Word for word the same in both lists. The `raid.skill.*` lines go away once raids read `skills.name.*` (`six-languages.md`); until then, these.
 
 - `raid.skill.facet-guard`
   - today: 면 방패
@@ -1410,12 +1439,6 @@ word the same. The `storymap.*` lines are in part 1.
   - today: 반짝이는 가루를 흩뿌리는 복슬복슬 나방이에요. 어떤 거리에서도 균형 잡혀 있고, 점화로 압박을 스피드 승부로 바꿔요.
   - new: 반짝이는 가루를 흩뿌리는 복슬복슬 나방이에요. 어떤 거리에서도 균형 잡혀 있고, 점화를 켜면 모든 싸움이 스피드 승부가 돼요.
 
-**second reader** · 흔들리니 makes the shaking the cause of the cover.
-
-- `match.arena.shifting-ruins.tip`
-  - today: 가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 먼저 흔들리니 엄폐물이 생겼다 사라져요.
-  - new: 가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 움직이기 전엔 흔들려요. 엄폐물이 생겼다 사라져요.
-
 **second reader** · "One rival" word for word.
 
 - `match.result.aRival`
@@ -1513,12 +1536,6 @@ word the same. The `storymap.*` lines are in part 1.
 - `raid.cue.eclipse`
   - today: 일식! 햇빛 낙하에서 나가요! 빛은 금색 창에서 열려요.
   - new: 일식! 햇빛이 떨어지는 원에서 나가요! 빛은 금색 천창에서 열려요.
-
-**first reader** · G14 in [ko.md](ko.md).
-
-- `raid.how.prismatail.3.action`
-  - today: 심장 열림이 뜨자마자 가장 센 스킬을 써요.
-  - new: “심장 노출”이 뜨자마자 가장 센 스킬을 써요.
 
 **first reader** · G15 in [ko.md](ko.md).
 
@@ -2042,10 +2059,11 @@ word the same. The `storymap.*` lines are in part 1.
 
 ## Part 3: the website
 
-Compared: part 3 of `ko.md` (22 lines) and part 3 of `ko-2.md` at fac3fc45 (19
+Compared: part 3 of `ko.md` (22 lines) and part 3 of `ko-2.md` at f40339a8 (19
 lines). "Today" is `apps/site/i18n/ko.json` on main at 636c1d02; the key is the
 English line. The site also takes lines straight from the game, so rebuild it after
-part 2 goes in.
+part 2 goes in. Its tables also get two words they lack: Close (a champion's reach) 근거리
+and Support (the role) 서포터, as the game says them (`six-languages.md`).
 
 **27 lines change.**
 
@@ -2182,8 +2200,6 @@ part 2 goes in.
 - `A raid on Inkpurr in the game: Inkpurr looms over the climbers as ink hands rise from the red-marked tiles`
   - today: 게임 속 Inkpurr 레이드: Inkpurr가 도전자들 위로 드리우고, 빨간 표시 타일에서 먹물 손이 솟아올라요
   - new: 게임 속 Inkpurr 레이드: Inkpurr가 도전자들을 내려다보고, 빨간 표시 타일에서 먹물 손이 솟아올라요
-
-### Kept as today
 
 ## Before it goes in
 
