@@ -174,12 +174,50 @@ describe("where an effect leaves its caster", () => {
     const stuck = fx.follow("hider");
     expect(stuck()).toBeUndefined();
     hidden.clear();
-    expect(stuck()).toBe(hider);
+    const told = stuck();
+    expect(told).toEqual({ x: 90, y: 20 });
     hidden.add("hider");
     hider.x = 200;
     expect(stuck()).toEqual({ x: 90, y: 20 });
+    // Nor does a place it was told before move with them.
+    expect(told).toEqual({ x: 90, y: 20 });
     hider.x = 90;
     hidden.delete("hider");
     expect([...fx.fighters()]).toEqual([near, hider]);
+  });
+
+  it("leaves River Dash's river where he stopped, though he walks on", () => {
+    const dash = movesOf("tidefin").find((a) => a.id === "river-dash")!,
+      stops = 200 + dash.range,
+      /** The river once he has stopped there and gone `on` (px). */
+      river = (on: number) => {
+        const { scene, outlines } = fakeScene(),
+          fx = fxFor(scene),
+          me = { x: 200, y: 300 };
+        fx.setFighters(new Map([["me", me]]));
+        let draw: (k: number) => void = () => undefined;
+        effectKit.cast[dash.id](
+          scene,
+          dash,
+          200,
+          300,
+          0,
+          0x4fc3f7,
+          (_ms, frame) => {
+            draw = frame;
+          },
+          fx.follow("me"),
+        );
+        draw(0);
+        me.x = stops;
+        // The last moment he still runs, then one well after.
+        draw(0.1);
+        me.x += on;
+        outlines.length = 0;
+        draw(0.7);
+        return structuredClone(outlines);
+      };
+    expect(river(0)).not.toEqual([]);
+    expect(river(90)).toEqual(river(0));
   });
 });
