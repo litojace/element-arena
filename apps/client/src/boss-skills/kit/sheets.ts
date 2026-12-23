@@ -18,7 +18,9 @@ import tidelotlCells from "../sheets/tidelotl.json";
 import tidelotl from "../sheets/tidelotl.webp";
 import lagoonCells from "../sheets/tidelotl-lagoon.json";
 import lagoon from "../sheets/tidelotl-lagoon.webp";
+import type { BattleQuality } from "../../battle-quality";
 import { bossSkillsOf, type RedrawnBoss } from "../switch";
+import { SHEET_SHARE, shrunk, spotOf } from "./sheet-size";
 
 /** x, y, width, height, the ground point within it, and texels a world px. */
 export type Cell = [number, number, number, number, number, number, number];
@@ -45,23 +47,48 @@ const SHEETS: Record<RedrawnBoss, readonly Sheet[]> = {
   emberwing: [sheet("lumiwick", lumiwick, lumiwickCells)],
   "storm-twins": [sheet("storm-twins", twins, twinsCells)],
 };
-/** A picture by its name: the texture it is on, and where. */
+/** How large each sheet is held (kit/sheet-size.ts), by its texture's name. */
+const heldAt = new Map<string, number>();
+/**
+ * A picture by its name: the texture it is on, where it was painted, and how
+ * many of the texture's px one painted px got, across and down.
+ */
 export function pictureOf(boss: RedrawnBoss, name: string) {
   const on = SHEETS[boss].find((s) => name in s.cells);
   if (!on) throw Error(`no picture "${name}" on the ${boss} sheets`);
-  return { texture: on.key, cell: on.cells[name] };
+  const cell = on.cells[name],
+    [, , w, h] = spotOf(cell, heldAt.get(on.key) ?? 1);
+  return { texture: on.key, cell, across: w / cell[2], down: h / cell[3] };
 }
 
-/** In a scene's preload: the boss's sheets, when its new attacks are on. */
-export function queueBossSkillSheet(scene: Phaser.Scene, id: RaidBossId) {
+/**
+ * In a scene's preload: the boss's sheets, when its new attacks are on, as
+ * large as the fight's graphics level asks for.
+ */
+export function queueBossSkillSheet(
+  scene: Phaser.Scene,
+  id: RaidBossId,
+  level: BattleQuality,
+) {
   if (!bossSkillsOf(id)) return;
   for (const { key, url, cells } of SHEETS[id]) {
     if (scene.textures.exists(key)) continue;
-    scene.load.once(`filecomplete-image-${key}`, () => {
+    const share = SHEET_SHARE[level],
+      loads = share < 1 ? `${key}-painted` : key;
+    scene.load.once(`filecomplete-image-${loads}`, () => {
+      if (share < 1) {
+        const painted = scene.textures.get(loads).getSourceImage();
+        scene.textures.addCanvas(
+          key,
+          shrunk(painted as HTMLImageElement, cells, share),
+        );
+        scene.textures.remove(loads);
+      }
+      heldAt.set(key, share);
       const texture = scene.textures.get(key);
-      for (const [name, [x, y, w, h]] of Object.entries(cells))
-        texture.add(name, 0, x, y, w, h);
+      for (const [name, cell] of Object.entries(cells))
+        texture.add(name, 0, ...spotOf(cell, share));
     });
-    scene.load.image(key, url);
+    scene.load.image(loads, url);
   }
 }

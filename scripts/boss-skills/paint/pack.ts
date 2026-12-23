@@ -11,6 +11,12 @@ export interface Place {
 }
 /** Widths are tried this far apart (px). */
 const STEP = 64;
+/**
+ * Every picture starts on a multiple of this, so the sheet comes apart into
+ * whole pixels at three quarters and at half its size too (kit/sheet-size.ts).
+ */
+const GRID = 4;
+const onGrid = (px: number) => Math.ceil(px / GRID) * GRID;
 interface Box extends Size, Place {}
 
 const ORDERS: ((a: Size, b: Size) => number)[] = [
@@ -79,19 +85,23 @@ const packOn = (width: number, sizes: readonly Size[]) =>
  * the smallest sheet no more than `most` px wide or tall.
  */
 export function pack(sizes: readonly Size[], most: number, gap: number) {
-  const padded = sizes.map(({ w, h }) => ({ w: w + gap, h: h + gap })),
-    needs = Math.max(...padded.map((s) => s.w)) + gap;
+  const padded = sizes.map(({ w, h }) => ({
+      w: onGrid(w + gap),
+      h: onGrid(h + gap),
+    })),
+    edge = onGrid(gap),
+    needs = Math.max(...padded.map((s) => s.w)) + edge;
   if (needs > most) throw Error(`${needs} px across is over a sheet's ${most}`);
   let best: { places: Place[]; width: number; height: number } | undefined;
   for (let width = most; width >= needs; width -= STEP) {
-    const { places, height } = packOn(width - gap, padded),
-      now = { places, width, height: height + gap };
+    const { places, height } = packOn(width - edge, padded),
+      now = { places, width, height: height + edge };
     if (now.height > most) continue;
     if (!best || width * now.height < best.width * best.height) best = now;
   }
   if (!best) throw Error(`${sizes.length} pictures do not fit ${most}x${most}`);
   return {
     ...best,
-    places: best.places.map(({ x, y }) => ({ x: x + gap, y: y + gap })),
+    places: best.places.map(({ x, y }) => ({ x: x + edge, y: y + edge })),
   };
 }

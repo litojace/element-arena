@@ -241,6 +241,21 @@ export class RaidPlayer {
       flat: layers.reduce((sum, layer) => sum + flatCover(layer, view), 0),
     };
   }
+  /** What every texture of the fight takes in memory (MB). */
+  textures(): Promise<number> {
+    return this.page.evaluate(() => {
+      const { textures } = (window as any).__game,
+        seen = new Set<unknown>();
+      let bytes = 0;
+      for (const key of textures.getTextureKeys())
+        for (const source of textures.get(key).source) {
+          if (seen.has(source.image)) continue;
+          seen.add(source.image);
+          bytes += source.width * source.height * 4;
+        }
+      return bytes / 2 ** 20;
+    });
+  }
   level(): Promise<string> {
     return this.page.evaluate(() => (window as any).__arenaPerf.quality());
   }

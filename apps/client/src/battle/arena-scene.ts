@@ -1467,7 +1467,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (state?.raid) {
       kit.queueBossArt(this, state.raid.boss);
       kit.queueBossSpellArt(this);
-      kit.queueBossSkillSheet(this, state.raid.boss);
+      kit.queueBossSkillSheet(this, state.raid.boss, battleQuality.current());
     }
     // Only the fighters in this room: the rest load if they ever appear.
     // Their layers rasterized ahead (fighter-prepaint.ts) are added now;

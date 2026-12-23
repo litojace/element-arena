@@ -216,7 +216,7 @@ export class Stage {
   }
   /** Stands a picture's ground point on (x, y), `up` px off the floor. */
   put(name: string, x: number, y: number, up: number, o: Put = {}) {
-    const { texture, cell } = pictureOf(this.sheet, name),
+    const { texture, cell, across, down } = pictureOf(this.sheet, name),
       [, , w, h, ax, ay, density] = cell,
       p = this.at.transformPoint(x, y - up) as { x: number; y: number },
       scale = (o.scale ?? 1) / density,
@@ -248,8 +248,8 @@ export class Stage {
       y: p.y,
       originX: ax / w,
       originY: ay / h,
-      scaleX: scale * this.at.scaleX * (o.flip ? -1 : 1),
-      scaleY: tall * this.at.scaleY,
+      scaleX: (scale / across) * this.at.scaleX * (o.flip ? -1 : 1),
+      scaleY: (tall / down) * this.at.scaleY,
       rotation: o.turn,
       alpha: (o.alpha ?? 1) * seen * this.show,
       tint: o.tint,

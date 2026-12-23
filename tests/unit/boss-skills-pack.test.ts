@@ -32,11 +32,15 @@ it("lays every picture clear of the others, inside the sheet", () => {
         ).toBe(true);
   }
 });
+it("starts every picture on whole pixels at three quarters and half size", () => {
+  for (const { x, y } of pack(sizes, 2048, GAP).places)
+    expect([x % 4, y % 4]).toEqual([0, 0]);
+});
 it("leaves little of the sheet empty", () => {
   const { width, height } = pack(sizes, 2048, GAP),
     used = sizes.reduce((sum, { w, h }) => sum + w * h, 0);
   expect(used / (width * height)).toBeGreaterThan(0.88);
 });
 it("says so when a picture is wider than a sheet may be", () => {
-  expect(() => pack([{ w: 300, h: 40 }], 256, GAP)).toThrow("304 px across");
+  expect(() => pack([{ w: 300, h: 40 }], 256, GAP)).toThrow("308 px across");
 });
