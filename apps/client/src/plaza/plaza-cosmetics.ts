@@ -16,9 +16,8 @@
  * Sized as everywhere, from the game's one aura size (aura-size.ts),
  * against the fighter's art as the Plaza draws it. On Low graphics an aura keeps its ring and
  * items but not its rarity flourish, and Colors draw no particles; with
- * reduced motion everything holds still, an entrance or a victory is one
- * still picture that fades in and out, and a skin's effects (which only
- * move) don't draw at all, as in a match.
+ * reduced motion everything holds still, and a skin's effects, entrances
+ * and victories (which only move) don't draw at all, as in a match.
  *
  * A crowd costs a phone's GPU: only you and the few nearest to you
  * (WornOptions.full) get a skin's ambient particles and play victory
@@ -46,7 +45,6 @@ import {
   playCollectionEntrance,
 } from "../skins/collection-fx";
 import { rigEntrance } from "../skins/rig-piece-fx";
-import { drawStillEntrance, drawStillVictory } from "../skins/still-scenes";
 import { wornArt } from "../skins/skin-art";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
@@ -333,29 +331,6 @@ const HEAD_TOP_ART = 55;
  *  step's bob and the jump taken back out, which artPoint adds. */
 const standing = (b: Wearer) =>
   plazaGroundY(b) - (artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0) + b.z);
-/** With less motion: the worn entrance or victory as a still picture that
- *  fades in and out (still-scenes.ts), for you and the nearest few. */
-function stillScene(b: Wearer, s: SkinFxState, o: WornOptions) {
-  if (s.greet) s.greetAt = o.now;
-  s.greet = s.cheerFirst = false;
-  const sc = PLAZA_RIG_SCALE,
-    at = {
-      x: artPoint(b, RIG_ART.x, RIG_ART.y).x,
-      y: plazaGroundY(b) - WORLD_ART.fighterFeet * sc,
-      sc,
-    };
-  const plays = (
-    from: number | null,
-    draw: (t: number) => boolean,
-  ): number | null =>
-    from != null && o.full && draw((o.now - from) / 1000) ? from : null;
-  s.greetAt = plays(s.greetAt, (t) =>
-    drawStillEntrance(s.back, undefined, b.entrance ?? "", at, t),
-  );
-  s.cheerAt = plays(s.cheerAt, (t) =>
-    drawStillVictory(s.back, b.victory ?? "", at, t),
-  );
-}
 /** Runs a skin's effects, entrance and victory for this frame: draws the
  *  back layer, keeps the front layer's calls for skinFxFront. */
 function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
@@ -367,8 +342,10 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   const s = state(g, b, o.now);
   if (o.reduced) {
     s.particles.length = 0;
+    s.greet = false;
+    s.greetAt = null;
+    s.cheerAt = null;
     s.at = o.now;
-    stillScene(b, s, o);
     return;
   }
   const dt = Math.min(0.05, Math.max(0, (o.now - s.at) / 1000));
