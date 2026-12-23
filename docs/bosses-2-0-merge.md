@@ -75,6 +75,12 @@ tests/unit/boss-skills*`).
    `claude/bosses-2-0-pictures`, `final-5/`; it needs both branches).
 5. The README's raid pictures, and the full lane: battle files change.
 
+**Open: a real phone.** Nothing here was measured on one. What the bodies and
+attacks cost so far ([bosses-2-0-cost.md](bosses-2-0-cost.md)) comes from a
+machine without a graphics chip. Try the collecting branch on a weak Android
+phone, on Low, before it is turned on: Nightfall and Dream Tide alone against
+the boss, and any raid with four raiders. The final bodies are d05bbf05e.
+
 An installed game downloads more: the bosses' nine pages are 5.4 MB and the
 skills' sheets 3.7 MB, all under `assets/*.webp`, which the service worker
 keeps. In a fight only that raid's boss and sheets are in memory.

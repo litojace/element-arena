@@ -10,6 +10,9 @@ twice, and each frame's drawing is timed. The percentage is the middle of the
 frame-by-frame differences. "Heaviest second" compares the costliest second of
 each. Today's game against itself came out 0.1% apart.
 
+Heat Mark and Mirror Charge were drawn lighter after that (6b0a41354), so
+their rows are a little high.
+
 **How far to trust it:** this machine has no graphics chip and draws every
 pixel on its processor, at 844 × 390 and one pixel to a pixel. Only the two of
 a pair can be compared, not milliseconds with a phone's, nor one row with
