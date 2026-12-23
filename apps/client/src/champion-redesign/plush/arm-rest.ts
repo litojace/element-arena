@@ -163,6 +163,8 @@ const pawOf = ({ spine }: RestingArm) => {
   const [{ x, y }] = alongSpine(spine, 1, [0.92, 0.92]);
   return [f(x), f(y)] as const;
 };
+/** The palm of a raised arm, as it is drawn (raised-arm.ts). */
+const PALM = { down: [113.8, 156], left: [90, 151] } as const;
 /** Where the skins' small held things go, at rest and on a raised palm. */
 export function seatsOf(rest: ArmRest) {
   const seat = (arm: RestingArm, raised: ArmSeat["raised"], turn: number) => ({
@@ -171,19 +173,20 @@ export function seatsOf(rest: ArmRest) {
     turn,
   });
   return {
-    down: seat(armIn(rest, "down"), [113.8, 156], 95),
-    left: seat(armIn(rest, "left"), [90, 151], -90),
+    down: seat(armIn(rest, "down"), PALM.down, 95),
+    left: seat(armIn(rest, "left"), PALM.left, -90),
   };
 }
 /** Where a cast's light starts: at the paw, or between both as they rise. */
 export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
-  const hand = (arm: RestingArm): CastHand => ({
+  const hand = (arm: RestingArm, raised?: ArmSeat["raised"]): CastHand => ({
     part: "armR",
     at: pawOf(arm),
+    raised,
   });
   return {
-    down: { ...hand(rest.front), both: true },
-    left: hand(armIn(rest, "left")),
+    down: { ...hand(rest.front, PALM.down), both: true },
+    left: hand(armIn(rest, "left"), PALM.left),
     up: { ...hand(rest.front), out: 26 },
   };
 }

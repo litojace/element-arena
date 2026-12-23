@@ -222,7 +222,7 @@ export const astrabunPolished: Redesign = {
   ...PAWS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   propArm: {
     front: 0.05,
     side: 0,

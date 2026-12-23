@@ -1,6 +1,9 @@
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
-import { castingHands } from "../../apps/client/src/champion-redesign/cast-light";
+import {
+  castingHands,
+  handAt,
+} from "../../apps/client/src/champion-redesign/cast-light";
 import { trialCast } from "../../apps/client/src/champion-redesign/plush/arm-trial";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import {
@@ -96,6 +99,14 @@ describe("a raised drawing in profile", () => {
   );
 });
 
+it("a hanging arm only swings out from behind: a raised palm would be hidden", () => {
+  for (const id of NINE) {
+    useRedesign(id, OWN[id]!);
+    expect(raisedDrawingsOf(id, "up"), id).toEqual([]);
+    expect(raisedDrawingsOf(id, "down"), id).toHaveLength(1);
+  }
+});
+
 describe("the light of a cast", () => {
   it("is between the paws when both rise toward the viewer", () => {
     const [near, far] = castingHands(OWN.lumoth!, "down");
@@ -106,6 +117,15 @@ describe("the light of a cast", () => {
   });
   it("stays at the one hand of a champion that holds something", () => {
     expect(castingHands(OWN.astrabun!, "down")).toHaveLength(1);
+  });
+  it("follows a paw into the raised arm's drawing", () => {
+    const hands = castingHands(OWN.lumoth!, "down");
+    const down = { armL: false, armR: false };
+    for (const hand of hands) {
+      expect(handAt(hand, down)).toEqual(hand.at);
+      expect(handAt(hand, { armL: true, armR: true })).toEqual(hand.raised);
+    }
+    expect(hands[1].raised![0]).toBeCloseTo(200 - hands[0].raised![0]);
   });
   it("is at the near paw from the side", () => {
     expect(castingHands(OWN.lumoth!, "left")).toHaveLength(1);

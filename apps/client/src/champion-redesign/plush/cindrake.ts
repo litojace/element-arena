@@ -310,7 +310,7 @@ export const cindrakePolished: Redesign = {
   ...PAWS,
   tailLift: 0.12,
   wingSpread: 1.06,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   crestForward: 13,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,

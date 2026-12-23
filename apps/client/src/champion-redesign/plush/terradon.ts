@@ -264,7 +264,7 @@ export const terradonPolished: Redesign = {
     accent: "#7e6a55",
   },
   ...PAWS,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [122, 159] }),

@@ -1,4 +1,5 @@
 import type { CreaturePart } from "../creature-design";
+import type { RaisedArms } from "./rig-limbs";
 import type { CastHand, Redesign, RedesignView } from "./registry";
 
 /** What it draws with: a rig's effects, or a test's record of them. */
@@ -25,9 +26,24 @@ const OTHER_HAND: Partial<Record<CreaturePart, CreaturePart>> = {
 export function castingHands(design: Redesign, view: RedesignView): CastHand[] {
   const hand = castingHand(design, view),
     other = hand.both && OTHER_HAND[hand.part];
-  const [x, y] = hand.at;
-  return other ? [hand, { part: other, at: [200 - x, y] }] : [hand];
+  const across = ([x, y]: Point): Point => [200 - x, y];
+  return other
+    ? [
+        hand,
+        {
+          part: other,
+          at: across(hand.at),
+          raised: hand.raised && across(hand.raised),
+        },
+      ]
+    : [hand];
 }
+/** Where a hand is in the drawing its arm shows now. */
+export const handAt = (
+  { part, at, raised }: CastHand,
+  arms: RaisedArms,
+): Point =>
+  ((part === "armL" || part === "armR") && arms[part] && raised) || at;
 /** The point in the middle of some. */
 export const midpoint = (
   points: readonly { x: number; y: number }[],

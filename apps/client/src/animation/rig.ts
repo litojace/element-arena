@@ -58,6 +58,7 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import {
   castingHands,
+  handAt,
   drawHandLight,
   lightOver,
   midpoint,
@@ -1998,9 +1999,10 @@ export class FighterRig {
       const view = dir === "right" ? "left" : dir,
         hands = castingHands(redesign, view),
         [x0, y0] = midpoint(
-          hands.map(({ part, at: [hx, hy] }) =>
-            at(part, dir === "right" ? 200 - hx : hx, hy),
-          ),
+          hands.map((hand) => {
+            const [hx, hy] = handAt(hand, this.raised);
+            return at(hand.part, dir === "right" ? 200 - hx : hx, hy);
+          }),
         );
       drawHandLight(
         g,

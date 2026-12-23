@@ -285,7 +285,7 @@ export const pangrovePolished: Redesign = {
   ...PAWS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [116, 152] }),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve, rest }) {

@@ -16,6 +16,8 @@ export type RedesignView = "down" | "left" | "up";
 export interface CastHand {
   part: CreaturePart;
   at: readonly [x: number, y: number];
+  /** The same hand in the arm's raised drawing, if it is elsewhere there. */
+  raised?: readonly [x: number, y: number];
   /** Both hands rise, the other mirroring this one: it starts between them. */
   both?: true;
   /**
@@ -108,10 +110,9 @@ export interface Redesign {
   /**
    * The design draws its arms a second time for when they are raised
    * (RedesignContext.arms); the rig changes over by the arm's angle.
-   * "facing": only seen from the front or behind, since in profile the arm
-   * never turns that far.
+   * In these views: in the others the resting arm serves, however it swings.
    */
-  raisedArms?: true | "facing";
+  raisedArms?: readonly RedesignView[];
   /**
    * The most a tail turns down toward the floor (radians), for a fat tail that
    * lies low and would sink into it.
@@ -201,8 +202,8 @@ export function raisedArmsOf(
   dir: Facing,
 ): ("armL" | "armR")[] {
   const design = redesignOf(id);
-  if (!design?.raisedArms) return [];
-  if (design.raisedArms === "facing" && isLateral(dir)) return [];
+  const view = dir === "right" ? "left" : dir;
+  if (!design?.raisedArms?.includes(view)) return [];
   return design.propArm ? ["armL"] : ["armL", "armR"];
 }
 /**

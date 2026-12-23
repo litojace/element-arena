@@ -317,7 +317,7 @@ export const wombolderPolished: Redesign = {
   ...PAWS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   armSeat: IN_PAWS,
   pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve, rest }) {

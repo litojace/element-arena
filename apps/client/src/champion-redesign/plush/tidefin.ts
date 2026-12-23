@@ -315,7 +315,7 @@ export const tidefinPolished: Redesign = {
     accent: "#27386f",
   },
   ...PAWS,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   propArm: {

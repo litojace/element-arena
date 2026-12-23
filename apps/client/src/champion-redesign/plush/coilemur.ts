@@ -373,7 +373,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     accent: "#d67334",
   },
   ...PAWS,
-  raisedArms: true,
+  raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
