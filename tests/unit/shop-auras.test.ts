@@ -13,6 +13,7 @@ import {
   area,
   drawnBy,
   FLOORS,
+  HEADS,
   hidesFeet,
   likeness,
   reach,
@@ -69,6 +70,24 @@ it("no two auras share a silhouette, on any floor", () => {
         ).toBeLessThan(0.9);
     });
   }
+});
+
+it("no lantern hangs from a chin: a gap to every champion's head, all round", () => {
+  const GAP = 3,
+    touching = new Set<string>();
+  for (const on of moments(150))
+    for (const { at, alpha } of drawnBy("festival-aura", on)) {
+      // Its glow is only light.
+      if (alpha < 0.6) continue;
+      for (let i = 0; i < 6; i += 2) {
+        const [x, up] = [at[i], -at[i + 1]];
+        if (up < 30) continue; // Under every head.
+        for (const { who, lowest } of HEADS)
+          if (up > lowest(x) - GAP)
+            touching.add(`${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
+      }
+    }
+  expect([...touching]).toEqual([]);
 });
 
 describe.each(IDS)("%s", (id) => {

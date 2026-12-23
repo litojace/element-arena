@@ -46,6 +46,9 @@ Lobby, the Wardrobe, the Shop and its cards.
   front of a ring lies at the toes. So every aura leans toward them a little
   (`LEAST_FLAT`), and what passes in front of the fighter is smaller the
   flatter the floor (`passerSize`), full size in a fight.
+- **Nothing hangs from a chin.** In profile a head sticks out over the ring.
+  What hangs in the air (Lantern) keeps a gap to every champion's measured
+  head, from every side (`HEADS` in `tests/unit/aura-shapes.ts`).
 - **Seamless.** Everything repeats without a jump, and fades in and out.
 - **Richer with rarity.** An aura carries its own richness: the shared rarity
   flourish (`tier-fx.ts`) is not laid over it.

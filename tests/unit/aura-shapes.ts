@@ -1,3 +1,11 @@
+import type { CharacterId } from "../../packages/shared/src";
+import { AURA_ART_SCALE } from "../../apps/client/src/aura-size";
+import { groundEllipse } from "../../apps/client/src/creature-design";
+import { footprintScale } from "../../apps/client/src/ground";
+import {
+  HEAD_ROW_STEP,
+  HEAD_SHAPE,
+} from "../../apps/client/src/skins/head-shape";
 import {
   TRIANGLES,
   type AuraStage,
@@ -131,6 +139,27 @@ export function hidesFeet(drawn: Drawn[]) {
     }
   return on / all;
 }
+/** Every champion's head from every side, in aura units round the floor's
+ *  middle: how low it hangs at `x`, or Infinity where there is none. */
+export const HEADS = Object.entries(HEAD_SHAPE).flatMap(([id, views]) => {
+  const champion = id as CharacterId,
+    unit = AURA_ART_SCALE * footprintScale(champion),
+    ground = groundEllipse(champion).cy;
+  return Object.entries(views).map(([view, { top, rows }]) => {
+    const spans = rows.split(" ").map((row) => row.split(",").map(Number));
+    return {
+      who: `${id}, ${view}`,
+      lowest(x: number) {
+        const art = 100 + x * unit,
+          row = spans.findLastIndex(([a, b]) => b > a && art >= a && art <= b);
+        return row < 0
+          ? Infinity
+          : (ground - (top + row * HEAD_ROW_STEP)) / unit;
+      },
+    };
+  });
+});
+
 /** How much of two silhouettes is the same: 1 for one and the same. */
 export function likeness(a: Set<number>, b: Set<number>) {
   let both = 0;
