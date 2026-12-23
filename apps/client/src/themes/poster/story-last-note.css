@@ -157,24 +157,6 @@
   .sc-sound.is-sung.is-sung {
   animation: sc-sung 5600ms linear var(--at) both;
 }
-/* "bonk." goes before the note does, with Reduce motion too (it only
-   fades there). */
-:root[data-ui="poster"]
-  .story-comic:not(.is-moving)
-  .sc-panel.has-rings.is-shown
-  .sc-sound.is-drift {
-  animation: sc-bonk-still 1900ms linear var(--at) both;
-}
-@keyframes sc-bonk-still {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  10%,
-  60% {
-    opacity: 1;
-  }
-}
 @keyframes sc-sung {
   0% {
     opacity: 0;

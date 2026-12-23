@@ -37,30 +37,41 @@ const THE_POND: PictureProp = {
   spot: { x: 80.56, bottom: 12.22, height: 16.67 },
 };
 
+/**
+ * Where feet are, % up the painting. Its floor meets the hills 44 % up (the
+ * eye line); the houses' walls meet the grass at about 28, the pond's far rim
+ * lies at 24.
+ */
+const FEET = {
+  /** The front row, before the fountain and the pond. */
+  near: 12,
+  /** The row behind, on the grass before the houses. */
+  far: 26,
+  /** The giants', on the grass behind the houses. */
+  giants: 36,
+} as const;
+
 /** How tall one stands with their feet `bottom` up the painting: as they
  *  would on its floor (scenery/paint/plaza-view.ts). */
 const tall = (bottom: number) => Math.round(((44 - bottom) / 28.4) * 225) / 10;
-/** Somebody of the crowd, in their place on the square. */
+/** Somebody of the crowd, in their row on the square. */
 const round = (
   who: CharacterId,
   x: number,
-  bottom: number,
+  row: "near" | "far",
   facing: ComicActor["facing"],
-  more: Partial<ComicActor> = {},
 ): ComicActor => ({
   who,
   pose: "idle",
   facing,
   mood: "happy",
   layer: "mid",
-  spot: { x, bottom, height: tall(bottom) },
-  ...more,
+  spot: { x, bottom: FEET[row], height: tall(FEET[row]) },
 });
-/** A Keeper, past the roofs, trying to look small. */
+/** A Keeper standing past the houses, trying to look small. */
 const beyond = (
   who: ComicActor["who"],
   x: number,
-  bottom: number,
   height: number,
   more: Partial<ComicActor> = {},
 ): ComicActor => ({
@@ -69,49 +80,56 @@ const beyond = (
   facing: "right",
   layer: "far",
   noShadow: true,
-  spot: { x, bottom, height },
+  spot: { x, bottom: FEET.giants, height },
+  ...more,
+});
+/** Somebody up in the air. */
+const floats = (
+  who: ComicActor["who"],
+  spot: ComicActor["spot"],
+  more: Partial<ComicActor> = {},
+): ComicActor => ({
+  who,
+  pose: "idle",
+  facing: "left",
+  layer: "mid",
+  noShadow: true,
+  spot,
   ...more,
 });
 
 const KEEPERS: readonly ComicActor[] = [
-  beyond("prismell", 23.4, 46, 48),
-  beyond("cragmuff", 35.8, 40, 44),
-  beyond("snoozaku", 63, 38, 46, { pose: "sit", facing: "left" }),
-  beyond("lumiwick", 80.4, 67, 15, { facing: "left" }),
-  beyond("inkpurr", 72.5, 60, 14, { layer: "mid", facing: "left" }),
+  beyond("prismell", 20, 46),
+  beyond("cragmuff", 33.4, 42),
+  beyond("snoozaku", 65.6, 42, { pose: "sit", facing: "left" }),
+  floats("lumiwick", { x: 80.4, bottom: 67, height: 15 }, { layer: "far" }),
+  floats("inkpurr", { x: 72.5, bottom: 60, height: 14 }),
   // The string of lights hangs between them.
-  beyond("crackle", 41.4, 46, 13, { layer: "mid" }),
-  beyond("fizz", 58.6, 46, 13, { layer: "mid" }),
-  {
-    // In the pond, its water in front of it (THE_POND).
-    who: "tidelotl",
-    pose: "idle",
-    facing: "left",
-    layer: "mid",
-    noShadow: true,
-    spot: { x: 81.6, bottom: 12.6, height: 32 },
-  },
+  floats("crackle", { x: 41.4, bottom: 46, height: 13 }, { facing: "right" }),
+  floats("fizz", { x: 58.6, bottom: 46, height: 13 }, { facing: "right" }),
+  // In the pond, its water in front of it (THE_POND).
+  floats("tidelotl", { x: 81.6, bottom: 12.6, height: 32 }),
 ];
 
 const FRIENDS: readonly ComicActor[] = [
   // The left of the square, far row then near.
-  round("duskveil", 9.8, 27, "right"),
-  round("pangrove", 16.3, 26, "right"),
-  round("astrabun", 22.9, 27, "right"),
-  round("mystowl", 29.5, 26, "right"),
-  round("lumoth", 35.4, 25, "right"),
-  round("tidefin", 13, 8, "right"),
-  round("coilemur", 19.6, 9, "right"),
-  round("pyranda", 26.2, 8, "right"),
-  round("cindrake", 32.6, 9, "right"),
-  round("auralynx", 38.4, 13, "right"),
+  round("sunbara", 3.6, "far", "right"),
+  round("duskveil", 8.4, "far", "right"),
+  round("pangrove", 14.8, "far", "right"),
+  round("astrabun", 21.2, "far", "right"),
+  round("mystowl", 27.6, "far", "right"),
+  round("lumoth", 33.7, "far", "right"),
+  round("tidefin", 11.6, "near", "right"),
+  round("coilemur", 18, "near", "right"),
+  round("pyranda", 24.4, "near", "right"),
+  round("cindrake", 30.8, "near", "right"),
+  round("auralynx", 36.6, "near", "right"),
   // … and the right.
-  round("shadopus", 62.6, 26, "left"),
-  round("sunbara", 75.4, 24, "left"),
-  round("halcyra", 93, 22, "left"),
-  round("wombolder", 57, 10, "left"),
-  round("voltkit", 61.8, 14, "left"),
-  round("glacelle", 89.6, 11, "left"),
+  round("shadopus", 86.6, "far", "left"),
+  round("halcyra", 93, "far", "left"),
+  round("wombolder", 57, "near", "left"),
+  round("voltkit", 61.8, "near", "left"),
+  round("glacelle", 92, "near", "left"),
 ];
 
 /** On the bench, side by side, the same way round as ever. */
@@ -133,7 +151,7 @@ const AT_THE_EDGE: readonly ComicActor[] = [
     facing: "right",
     mood: "happy",
     layer: "mid",
-    spot: { x: 46.5, bottom: 16, height: 22 },
+    spot: { x: 44, bottom: 16, height: 22 },
   },
   {
     who: "fawnfare",
@@ -142,7 +160,7 @@ const AT_THE_EDGE: readonly ComicActor[] = [
     mood: "happy",
     layer: "mid",
     ...TUNED,
-    spot: { x: 50, bottom: 7, height: 19 },
+    spot: { x: 47.5, bottom: 9, height: 19 },
   },
 ];
 
@@ -159,6 +177,14 @@ const SCENE = {
   props: [...EIGHT, BENCH, THE_POND],
   actors: EVERYBODY,
 } satisfies Partial<ComicPanel>;
+/**
+ * The same by the bench: near enough that every giant is out of the picture,
+ * past its top, and those up in the air with them.
+ */
+const BY_THE_BENCH = {
+  ...SCENE,
+  actors: EVERYBODY.filter(({ spot }) => spot.bottom < FEET.giants),
+};
 
 const eightJets: ComicPanel = {
   // Panel 21 · establishing · eye level: across the whole crowd.
@@ -169,8 +195,8 @@ const eightJets: ComicPanel = {
     { at: 300, cue: "eighthNote", volume: 0.3 },
   ],
   camera: {
-    from: { x: 7, y: 4, zoom: 1.14 },
-    to: { x: -7, y: 4, zoom: 1.14 },
+    from: { x: 7, y: -6.5, zoom: 1.14 },
+    to: { x: -7, y: -6.5, zoom: 1.14 },
     ms: 7000,
   },
   caption: "story.finale.eightJets",
@@ -179,12 +205,12 @@ const eightJets: ComicPanel = {
 
 const onTheBenchTheySay: ComicPanel = {
   // … and it rests on the bench.
-  ...SCENE,
+  ...BY_THE_BENCH,
   ms: 6000,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -31, y: -13, zoom: 1.62 },
-    to: { x: -33, y: -14, zoom: 1.68 },
+    from: { x: -50.8, y: -47.5, zoom: 2.02 },
+    to: { x: -51, y: -48.5, zoom: 2.06 },
     ms: 6000,
   },
   bubbles: [
@@ -212,12 +238,12 @@ const mosslothSays = (
   line: MessageKey,
   { x, y, zoom }: { x: number; y: number; zoom: number },
 ): ComicPanel => ({
-  ...SCENE,
+  ...BY_THE_BENCH,
   ms: 3800,
   cues: [{ at: 0, cue: "fountain", volume: 0.5 }],
   camera: {
     from: { x, y, zoom },
-    to: { x: x - 1, y: y - 1, zoom: zoom + 0.1 },
+    to: { x: x - 1, y: y - 1, zoom: zoom + 0.08 },
     ms: 3800,
   },
   bubbles: [{ who: "mossloth", line, left: 26, right: 44, top: 10, at: 700 }],
@@ -229,8 +255,8 @@ const howBig: ComicPanel = {
   ms: 3600,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -10, y: 4, zoom: 1.24 },
-    to: { x: -11.5, y: 3.5, zoom: 1.28 },
+    from: { x: -10, y: -7.4, zoom: 1.24 },
+    to: { x: -10.5, y: -7.8, zoom: 1.26 },
     ms: 3600,
   },
   bubbles: [
@@ -259,7 +285,11 @@ export const FINALE_EVENING: Comic = {
       // Nearer; and Terradon has no answer to that.
       id: "was-i-wrong",
       panels: [
-        mosslothSays("story.finale.wasIWrong", { x: -33, y: -14, zoom: 1.9 }),
+        mosslothSays("story.finale.wasIWrong", {
+          x: -49.4,
+          y: -50.6,
+          zoom: 2.3,
+        }),
       ],
     },
     { id: "how-big", panels: [howBig] },
@@ -267,9 +297,9 @@ export const FINALE_EVENING: Comic = {
       id: "wake-me",
       panels: [
         mosslothSays("story.finale.wakeMeForThat", {
-          x: -34,
-          y: -17,
-          zoom: 2.2,
+          x: -52.8,
+          y: -52.8,
+          zoom: 2.42,
         }),
       ],
     },

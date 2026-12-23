@@ -19,6 +19,8 @@ import { DIRT_IN_MY_EYE, WHAT_DO_WE_CALL_IT } from "./finale-name";
 /** It walks this long, then bows: everything answers when its brow lands. */
 const WALK_MS = 1500;
 const TOUCH = WALK_MS + BOW_MS;
+/** The note is lettered once "bonk." is read and gone. */
+const DO_AT = TOUCH + 700;
 
 export const FINALE_BUMP: Comic = {
   id: "c8.bump",
@@ -31,15 +33,15 @@ export const FINALE_BUMP: Comic = {
       id: "note",
       panels: [
         {
-          // Panel 17 · full bleed · low angle · 6 s from the touch.
+          // Panel 17 · full bleed · low angle · 6.3 s from the touch.
           backdrop: "meet",
           width: 1,
-          ms: TOUCH + 6000,
+          ms: TOUCH + 6300,
           cues: [{ at: TOUCH, cue: "eighthNote", carried: true }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
-            ms: TOUCH + 6000,
+            ms: TOUCH + 6300,
           },
           shake: { at: TOUCH, strength: "light" },
           rings: { x: 40, bottom: 28 },
@@ -90,8 +92,8 @@ export const FINALE_BUMP: Comic = {
               tilt: -4,
               size: "soft",
               at: TOUCH,
-              // It goes first: DO! is the last word of the panel.
-              drift: true,
+              // Gone before DO! comes: that is the last word of the panel.
+              until: DO_AT - 300,
               carried: true,
             },
             {
@@ -100,7 +102,7 @@ export const FINALE_BUMP: Comic = {
               bottom: 43,
               tilt: -5,
               size: "sung",
-              at: TOUCH,
+              at: DO_AT,
             },
           ],
         },

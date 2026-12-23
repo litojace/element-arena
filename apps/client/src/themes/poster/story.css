@@ -51,6 +51,10 @@
   gap: 10px;
   min-width: 0;
   flex: 1;
+  transition: opacity 400ms ease-out;
+}
+:root[data-ui="poster"] .story-comic.is-title .sc-heading {
+  opacity: 0;
 }
 :root[data-ui="poster"] .story-comic .sc-kicker {
   flex: none;

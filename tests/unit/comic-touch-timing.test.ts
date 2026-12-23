@@ -38,7 +38,9 @@ describe("the bump's panel", () => {
     expect(at(touch - BOW_MS - 1).held).toBe("walk");
     expect(at(touch - BOW_MS).held).toBe("basic");
     expect(panel.cues!.map((c) => c.at)).toEqual([touch]);
-    expect(panel.sounds!.map((s) => s.at)).toEqual([touch, touch]);
+    // "bonk." at the touch; DO! is lettered once that has gone
+    // (finale-words.test.ts).
+    expect(panel.sounds!.map((s) => s.at)).toEqual([touch, touch + 700]);
   });
 });
 

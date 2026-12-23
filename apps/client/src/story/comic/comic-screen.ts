@@ -263,6 +263,11 @@ function showComic(
           .join("")
       : "";
     layer.dataset.page = page.id;
+    // A page that is the title says it once: the head's words leave.
+    layer.classList.toggle(
+      "is-title",
+      page.panels.some((panel) => panel.heading),
+    );
     layer.dataset.shown = String(state.shown);
     music.follow(state, playNewest());
     scheduleAuto();

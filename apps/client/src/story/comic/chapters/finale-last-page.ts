@@ -118,7 +118,7 @@ const itsManners: ComicPanel = {
       tilt: -4,
       size: "soft",
       at: BONK,
-      drift: true,
+      until: SUNG - 300,
     },
     {
       text: { line: "story.finale.sung" },
