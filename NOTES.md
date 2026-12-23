@@ -198,6 +198,8 @@ PR #1633 (on main as 655efd6cf, 23 Dec) adds word tests that chapter 6 fails onc
 
 The story's newest words are on `claude/story-languages`: compare before the PR.
 
-### Which trail branch
+### Which trail branch: the lit one
 
-`claude/story-trail-c6-lit` (20ee6c7c0) is one commit on from 89f6db111: the braziers burn once Lumiwick is won. It fits the landing comic (the three round the circle lit, the parapet's cold). The LEAD has not said yet which of the two goes in with the PR: ask before merging. Not run here; its session reports 88 of 88 visual tests.
+The LEAD chose `claude/story-trail-c6-lit` (20ee6c7c0; 23 Dec). It contains 89f6db111, so merge only this one, when the PR is prepared. The braziers burn once Lumiwick is won, as in the landing comic: the three round the circle lit, the parapet's cold. Not run here; its session reports 88 of 88 visual tests, so run story-trail and story-map on the merged head.
+
+After the merge, if a painter or the chapter's stages changed, repaint all the trails once (`inputs.json`) before the last commit. The trails session offers to do that merge and repaint if told the head.
