@@ -292,8 +292,9 @@ it is drawn on top. Nobody stands inside a thing.
 | `silhouette`, `haze` | only its shape, with that much night air before it                        |
 
 A backdrop's `sun` says from which side a low sun shines, and `lamp` is the one
-light of a dark place, drawn live over everybody (`panel-lamp.ts`). A picture
-prop with a `layer` belongs to the scenery like somebody of a layer, and
+light of a dark place, drawn live over everybody (`panel-lamp.ts`); its `glow`
+is how much of its warmth falls on them (all of it turns a dark coat beside it
+grey). A picture prop with a `layer` belongs to the scenery like somebody of a layer, and
 `runs` makes it running water: a second picture fading in and out over it.
 
 A touch out of a fight has two times: `touch.at`, the knock, and `rings.at`,
@@ -376,6 +377,11 @@ hum into a well). One that doesn't drift stays: keep two apart. The letters
 are the same in every language:
 `text: "KRUMP!"`. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
+
+Their ink edge is an SVG outline under each line (`story/lettering.ts`,
+`--edge` for its width), round at every corner: a text stroke's corners are
+mitred, and Chromium has no other join for HTML words, so a Vietnamese mark
+grew spikes. The words over a story's fight (`story-word.ts`) use it too.
 
 ## Quick to open
 
