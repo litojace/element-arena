@@ -86,7 +86,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.attacks.mini": "{name}: {summary}",
   "raid.attacks.howTo": "Cách xử nó",
   "raid.rewards.soon":
-    "Mỗi boss có danh hiệu, skin, hào quang, màn ra sân, khung và dáng chiến thắng riêng.",
+    "Mỗi boss có danh hiệu, skin, hào quang, màn ra sân, khung và kết màn riêng.",
   "raid.rewards.loading": "Đang tải tiến độ…",
   "raid.rewards.login": "Đăng nhập để xem tiến độ của bạn.",
   "raid.rewards.earned": "Đã nhận {earned}/{total}",
