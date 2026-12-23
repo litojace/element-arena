@@ -255,7 +255,8 @@ export const HUA: Record<CharacterId, Design> = {
         torso(k, coat, mandarin(k, GOLD, GOLD) + coins(k, k.B - 4, GOLD)),
       );
       // The string hangs from its paw (the arm part, so it swings with it).
-      if (k.side) k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
+      if (k.side && !redesignOf(k.id))
+        k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
       else putInPaw(k, (x, y) => string(x + 2, y - 8, 6));
     }
     const x = hx(k),
