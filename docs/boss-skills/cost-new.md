@@ -71,11 +71,11 @@ twentieth more (cover at its highest, **today → new**):
 | Tidelotl: Dive ★, with geysers         | 0.09 → 0.24     | 0.08 → **0.17** |
 | Tidelotl: High Tide, with the dive ★   | 0.10 → 0.23     | 0.10 → **0.17** |
 | Tidelotl: Undertow, with waves         | 0.06 → 0.14     | 0.05 → **0.12** |
-| Tidelotl: Breaker Wall, with geysers   | 0.10 → **0.16** | 0.10 → **0.12** |
+| Tidelotl: Breaker Wall, with geysers   | 0.11 → **0.16** | 0.10 → **0.12** |
 | Inkpurr: Mirror Split ★                | 0.07 → 0.25     | 0.07 → **0.17** |
 | Inkpurr: Grasping Hands                | 0.06 → **0.18** | 0.04 → 0.07     |
 | Inkpurr: Nightfall, with the pounce    | 0.04 → **0.16** | 0.04 → **0.15** |
-| Inkpurr: Shade Pounce, with the hands  | 0.00 → **0.16** | 0.04 → **0.11** |
+| Inkpurr: Shade Pounce, with the hands  | 0.06 → **0.16** | 0.04 → **0.11** |
 | Snoozaku: Dream Tide (agreed)          | 0.01 → **0.25** | 0.01 → **0.14** |
 | Lumiwick: Dive Bomb, twice             | 0.08 → 0.09     | 0.04 → **0.09** |
 | Lumiwick: Ember Rain (Chapter 6)       | 0.04 → 0.10     | 0.02 → **0.09** |
@@ -284,6 +284,18 @@ are flat, lit shapes, where today's are glow. The Light Relay is the signature,
 and today it has next to nothing: the heart opens, and a rainbow stands over the
 shell. "Cleansed" is the Ascendant's own relay, with the same rainbow. At Low both
 keep the rainbow and the opening shell, and drop the light under it.
+
+With four raiders all casting (cover at its highest):
+
+| Attack        | High: today → new | Medium: today → new | Low: today → new |
+| ------------- | ----------------- | ------------------- | ---------------- |
+| Prism Lance   | 0.90 → 0.93       | 0.78 → 0.78         | 0.67 → 0.67      |
+| Refraction    | 0.66 → 0.64       | 0.56 → 0.57         | 0.49 → 0.49      |
+| Fan Display   | 0.95 → 1.00       | 0.92 → 0.96         | 0.78 → 0.81      |
+| Halo Crush    | 0.70 → 0.67       | 0.62 → 0.61         | 0.56 → 0.55      |
+| Light Relay ★ | 1.11 → 1.03       | –                   | 0.72 → 0.69      |
+| Eclipse       | 0.91 → 0.95       | 0.80 → 0.91         | 0.68 → 0.69      |
+| Umbral Prism  | 0.75 → 0.75       | 0.69 → 0.67         | 0.59 → 0.56      |
 
 None of the attacks throws particles (today's throw up to 28); "Beaten" keeps
 today's own burst. Draw calls: one to two fewer a hit, two more for the relay.
