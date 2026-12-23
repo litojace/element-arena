@@ -1,0 +1,24 @@
+/* The left menu makes way for a wide entrance or victory (lobby/menu-aside.ts):
+   its buttons, the ink slab and the slab's cream edge fade together, 0.2 s
+   out and 0.3 s back in. Opacity only: a hidden button still takes the tap
+   and is still read out. */
+:root[data-ui="poster"] .lobby-layer .lobby-rail,
+:root[data-ui="poster"] .lobby-layer .lobby-backdrop::after,
+:root[data-ui="poster"] .lobby-layer::after {
+  transition: opacity 0.3s ease;
+}
+:root[data-ui="poster"] .lobby-layer.is-menu-aside .lobby-rail,
+:root[data-ui="poster"] .lobby-layer.is-menu-aside .lobby-backdrop::after,
+:root[data-ui="poster"] .lobby-layer.is-menu-aside::after {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+/* Where the slab's cream edge ends, from the top of the screen (its right
+   side) to the bottom (its left side): what an effect has to pass. */
+:root[data-ui="poster"] .lobby-layer .lobby-menu-edge {
+  inset-block: 0;
+  left: calc(var(--slab-x) + var(--slab-bottom) + 12px);
+  width: calc(var(--slab-top) - var(--slab-bottom));
+  visibility: hidden;
+  pointer-events: none;
+}

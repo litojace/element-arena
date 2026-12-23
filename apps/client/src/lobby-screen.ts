@@ -17,7 +17,7 @@ import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
-import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
+import { QUIP_MOVE_MS, pickQuip, type QuipMove } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
   GOLDEN_HOUR,
@@ -41,6 +41,7 @@ import { t } from "./i18n";
 import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
+import { mountMenuAside } from "./lobby/menu-aside";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -472,6 +473,13 @@ const POSTER_FIELD: Partial<Record<string, string>> = { voltkit: "#f3e53b" };
 
 const lookData = (look: RaidLoadout | undefined) =>
   encodeURIComponent(JSON.stringify(look ?? {}));
+/** The entrance or victory a move brings with it, for a fighter in `look`. */
+const playedEffect = (move: QuipMove, look: RaidLoadout | undefined) =>
+  move === "wave"
+    ? look?.entrance
+    : move === "victory"
+      ? look?.victory
+      : undefined;
 /**
  * The one way to invite a friend from the stage (owner, 4 Dec): a single
  * INVITE beside the party's last member, on its own podium. Anyone in the
@@ -604,6 +612,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     ([id, label, icon]) =>
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
   ).join("")}</nav>
+<i class="lobby-menu-edge" aria-hidden="true"></i>
 <section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
   <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-chip" id="lobby-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="lobby-party-chip-faces"></span><span class="lobby-party-chip-count" id="lobby-party-chip-count"></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
@@ -938,6 +947,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   /** The champion on the stage now. */
   let champion: CharacterId | undefined;
+  /** What your own fighter there wears; undefined while a leader stands there. */
+  let ownLook: RaidLoadout | undefined;
+  const menuAside = mountMenuAside(
+    layer,
+    layer.querySelector<HTMLElement>(".lobby-rail")!,
+    layer.querySelector<HTMLElement>(".lobby-menu-edge")!,
+  );
   let lastQuip: string | undefined;
   /** Recent taps on the fighter: four within three seconds is a poke. */
   let taps: number[] = [];
@@ -947,6 +963,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** A tap on your fighter: it moves and says something. */
   const poke = () => {
     if (!champion) return;
+    menuAside.tapped();
     const now = performance.now();
     taps = [...taps.filter((t) => now - t < 3000), now];
     const quip = pickQuip(champion, lastQuip, taps.length >= 4);
@@ -962,7 +979,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     pet.play(taps.length >= 4 ? "cheer" : "hop");
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
-    if (rig?.play(quip.move, ms)) return;
+    if (rig?.play(quip.move, ms)) {
+      const at = rig.stagePoint();
+      if (at) menuAside.makeWay(playedEffect(quip.move, ownLook), at);
+      return;
+    }
     const art = $("lobby-fighter-art");
     art.classList.remove("is-hopping");
     void art.offsetWidth;
@@ -1106,6 +1127,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
       ),
     );
+    // A screen over or beside the stage: the menu is back for it.
+    if (covered || layer.classList.contains("has-panel")) menuAside.back();
     // A screen opened while the corner was still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
@@ -1452,6 +1475,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const character = host?.character ?? view.character;
       const skin = host ? (host.skin ?? null) : wornSkin(view.character);
       const centreLook = host ? host.look : view.look;
+      ownLook = host ? undefined : view.look;
       const look = lookData(centreLook);
       const key = `${host ? `host:${host.name}` : "me"}|${character}|${skin?.skin ?? ""}|${skin?.stage ?? 1}|${look}`;
       // Only your own fighter steps through the roster from here. The
@@ -1769,6 +1793,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       for (const seat of seatRigs.splice(0)) seat?.();
       clearTimeout(bubbleTimer);
       clearTimeout(hopTimer);
+      menuAside.destroy();
       clearTimeout(armTimer);
       coverWatch.disconnect();
       watchStar?.disconnect();

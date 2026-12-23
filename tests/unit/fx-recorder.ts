@@ -18,8 +18,11 @@ function asStrictAsPhaser<T extends object>(g: T): T {
   return g;
 }
 
-/** A 2D context that records what is drawn and where. */
-export function recorder() {
+/**
+ * A 2D context that records what is drawn and where. `faintest`: paint
+ * weaker than this alpha is left out of the bounds (a halo nobody sees).
+ */
+export function recorder(faintest = 0) {
   const calls: string[] = [];
   let minX = Infinity,
     maxX = -Infinity,
@@ -37,6 +40,7 @@ export function recorder() {
     if (alpha > 0.02)
       for (const [x0, y0, x1, y1] of path)
         points.push([(x0 + x1) / 2, (y0 + y1) / 2]);
+    if (alpha < faintest) path = [];
     for (const [x0, y0, x1, y1] of path) {
       minX = Math.min(minX, x0 - pad);
       maxX = Math.max(maxX, x1 + pad);
