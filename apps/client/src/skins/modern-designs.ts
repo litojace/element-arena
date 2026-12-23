@@ -85,6 +85,25 @@ export const CLOTH_DEFS =
   `<linearGradient id="epic-cloth-h" x1="0" y1="0" x2="1" y2="0">` +
   `<stop offset="0" stop-color="#000000" stop-opacity=".26"/><stop offset=".24" stop-color="#000000" stop-opacity="0"/>` +
   `<stop offset=".76" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".26"/></linearGradient></defs>`;
+/**
+ * How dark a back panel's edges, seams and folds are. White cloth on a
+ * redesigned champion takes a light shade: the full one read as dirt on it.
+ */
+const CLOTH_SHADE = { fill: "epic-cloth", edge: 0.25, yoke: 0.3, seam: 0.24, fold: 0.16, collar: 0.28 };
+const PALE_SHADE: typeof CLOTH_SHADE = { fill: "epic-pale", edge: 0.07, yoke: 0.2, seam: 0.16, fold: 0.1, collar: 0.1 };
+const PALE_DEFS =
+  `<defs><linearGradient id="epic-pale-v" x1="0" y1="0" x2="0" y2="1">` +
+  `<stop offset=".62" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".12"/></linearGradient>` +
+  `<linearGradient id="epic-pale-h" x1="0" y1="0" x2="1" y2="0">` +
+  `<stop offset="0" stop-color="#000000" stop-opacity=".09"/><stop offset=".24" stop-color="#000000" stop-opacity="0"/>` +
+  `<stop offset=".76" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".09"/></linearGradient></defs>`;
+/** A white or near-white cloth (its darkest channel at least this bright). */
+const PALE = 0xd4;
+const isPale = (color: string) => {
+  const hex = color.length === 4 ? color.replace(/[0-9a-f]/gi, "$&$&") : color;
+  return [1, 3, 5].every((i) => parseInt(hex.slice(i, i + 2), 16) >= PALE);
+};
+const shadeOf = (k: Kit, color: string) => (redesignOf(k.id) && isPale(color) ? PALE_SHADE : CLOTH_SHADE);
 /** Shading, seams and a stitched hem over a front or profile garment's
  * base cloth (inside its clip, under the design's own pieces). */
 export function tailorFront(k: Kit) {
@@ -104,6 +123,8 @@ export function tailorFront(k: Kit) {
     `<path d="M${k.L} ${k.B - 2.4}H${k.R}" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="1.8 1.5"/>`
   );
 }
+/** An opacity as the drawings write it: ".25". */
+const opacity = (v: number) => String(v).replace(/^0/, "");
 /** The box of an SVG path's points. Paths here use absolute commands; H and
  * V break the x y pairing, so only the M/L/Q/C/T points are read. */
 function pathBox(d: string) {
@@ -134,19 +155,20 @@ export function tailorBack(k: Kit, svg: string) {
     c = (x0 + x1) / 2,
     w = x1 - x0,
     h = y1 - y0;
+  const shade = shadeOf(k, m[2]);
   const overlay =
-    CLOTH_DEFS +
+    (shade === PALE_SHADE ? PALE_DEFS : CLOTH_DEFS) +
     `<defs><clipPath id="${id}"><path d="${m[1]}"/></clipPath></defs><g clip-path="url(#${id})">` +
-    `<path d="${m[1]}" fill="url(#epic-cloth-v)"/><path d="${m[1]}" fill="url(#epic-cloth-h)"/>` +
+    `<path d="${m[1]}" fill="url(#${shade.fill}-v)"/><path d="${m[1]}" fill="url(#${shade.fill}-h)"/>` +
     // A yoke across the shoulders and a centre back seam below it.
-    `<path d="M${x0} ${y0 + h * 0.2}Q${c} ${y0 + h * 0.28} ${x1} ${y0 + h * 0.2}" fill="none" stroke="#000000" stroke-opacity=".3" stroke-width="1"/>` +
+    `<path d="M${x0} ${y0 + h * 0.2}Q${c} ${y0 + h * 0.28} ${x1} ${y0 + h * 0.2}" fill="none" stroke="#000000" stroke-opacity="${opacity(shade.yoke)}" stroke-width="1"/>` +
     `<path d="M${x0} ${y0 + h * 0.2 + 1.6}Q${c} ${y0 + h * 0.28 + 1.6} ${x1} ${y0 + h * 0.2 + 1.6}" fill="none" stroke="#ffffff" stroke-opacity=".4" stroke-width=".7" stroke-dasharray="1.8 1.5"/>` +
-    `<path d="M${c} ${y0 + h * 0.26}V${y1}" stroke="#000000" stroke-opacity=".24" stroke-width=".9"/>` +
+    `<path d="M${c} ${y0 + h * 0.26}V${y1}" stroke="#000000" stroke-opacity="${opacity(shade.seam)}" stroke-width=".9"/>` +
     // Fold lines falling from the yoke to the hem.
-    [-1, 1].map((s) => `<path d="M${c + s * w * 0.22} ${y0 + h * 0.34}Q${c + s * w * 0.28} ${y0 + h * 0.7} ${c + s * w * 0.3} ${y1}" fill="none" stroke="#000000" stroke-opacity=".16" stroke-width="1.6"/>`).join("") +
+    [-1, 1].map((s) => `<path d="M${c + s * w * 0.22} ${y0 + h * 0.34}Q${c + s * w * 0.28} ${y0 + h * 0.7} ${c + s * w * 0.3} ${y1}" fill="none" stroke="#000000" stroke-opacity="${opacity(shade.fold)}" stroke-width="1.6"/>`).join("") +
     // Topstitching just inside the edge.
     `<path d="${m[1]}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>` +
-    `<path d="${m[1]}" fill="none" stroke="#000000" stroke-opacity=".25" stroke-width="6.4"/></g>`;
+    `<path d="${m[1]}" fill="none" stroke="#000000" stroke-opacity="${opacity(shade.edge)}" stroke-width="6.4"/></g>`;
   const at = (m.index ?? 0) + m[0].length;
   return svg.slice(0, at) + overlay + svg.slice(at);
 }
@@ -156,7 +178,7 @@ const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
       ? // Tailored: sloped shoulders, a hem that curves and a collar.
         k.path(epicBackCut(k, hem), color) +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="${color}" stroke="${k.ink}" stroke-width=".9" stroke-linejoin="round"/>` +
-          `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity=".28" stroke="none"/>` +
+          `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity="${opacity(shadeOf(k, color).collar)}" stroke="none"/>` +
           sewnOnEpicBack(k, hem, extra)
       : // Cut from the champion's own back pattern (fashion-fits.ts), the
         // shape its front and profile are cut from, with the same edge.

@@ -1,6 +1,14 @@
 import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
-import { definitions, dot, flat, group, line, mirrored } from "../kit";
+import {
+  definitions,
+  dot,
+  flat,
+  group,
+  line,
+  mirrored,
+  onItsSide,
+} from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { furOf, headOf } from "./base";
 import { blush, lampLight, underHead, type Kit } from "./soft";
@@ -250,7 +258,7 @@ export const glacellePolished: Redesign = {
           ? ""
           : side
             ? group(snowcap(k, t), "translate(-3 0)")
-            : snowcap(k, t),
+            : onItsSide(snowcap(k, t), dir),
       },
       defs: k.take(),
     };

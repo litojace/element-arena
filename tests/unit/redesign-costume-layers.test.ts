@@ -3,9 +3,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
+  creatureSvg,
   creatureSvgRenderer,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
+import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 
 type View = "down" | "left" | "up";
 const part = (id: CharacterId, skin: string, dir: View, name: CreaturePart) =>
@@ -178,8 +181,13 @@ describe("costumes on the redesigned champions", () => {
       expect(patches("up", "head"), id).toContain("matrix(-1 0 0 1 200 0)");
       expect(patches("down", "head"), id).not.toContain("matrix(-1");
       expect(patches("left", "head"), id).not.toContain("matrix(-1");
-      // The arms' whole layers are turned over from behind already.
-      expect(patches("up", "armL"), id).not.toContain("matrix(-1");
+      // Its tail's whole layer is turned over from behind already, and the
+      // arms of those who hold something (REAR_ARMS_MIRRORED).
+      if (id !== "astrabun")
+        expect(patches("up", "tail"), id).not.toContain("matrix(-1");
+      const arms = expect(patches("up", "armL"), id);
+      if (REAR_ARMS_MIRRORED.has(id)) arms.not.toContain("matrix(-1");
+      else arms.toContain("matrix(-1");
     }
   });
 
@@ -189,5 +197,104 @@ describe("costumes on the redesigned champions", () => {
       part("pangrove", "starlight-idol", "down", "flame"),
     )!;
     expect(Number(flower[1])).toBeGreaterThan(110);
+  });
+
+  it("Tidefin's koi hat is one koi, lying the same way from behind", () => {
+    useRedesign("tidefin", POLISHED.tidefin!);
+    const mouth = (dir: View) => {
+      const [, x] = /<ellipse cx="([\d.]+)"[^>]*rx="3.4"/.exec(
+        part("tidefin", "wa-no-kokoro", dir, "flame"),
+      )!;
+      return Number(x);
+    };
+    expect(mouth("down")).toBeLessThan(80);
+    expect(mouth("up")).toBeCloseTo(200 - mouth("down"), 0);
+  });
+
+  it.each(["hon-viet", "wa-no-kokoro"])(
+    "Astrabun's moon hangs at one height in every view: %s",
+    (skin) => {
+      useRedesign("astrabun", POLISHED.astrabun!);
+      const [front, side, back] = (["down", "left", "up"] as const).map(
+        (dir) =>
+          /data-backdrop="[\d.]+ ([-\d.]+)/.exec(
+            part("astrabun", skin, dir, "wings"),
+          )![1],
+      );
+      expect(side).toBe(front);
+      expect(back).toBe(front);
+    },
+  );
+
+  it("Astrabun's pampas has inked plumes", () => {
+    useRedesign("astrabun", POLISHED.astrabun!);
+    const plumes = part("astrabun", "wa-no-kokoro", "down", "flame").match(
+      /data-plume="1"[^>]*stroke="#[^"]+" stroke-width/g,
+    );
+    expect(plumes).toHaveLength(2);
+  });
+
+  it("Pangrove's golden sap has one stem, not the body's sprout too", () => {
+    useRedesign("pangrove", POLISHED.pangrove!);
+    const top = part("pangrove", "golden-sap", "down", "flame");
+    expect(top).toContain("#2f7a2f");
+    expect(top.match(/M100 5[23]Q/g)).toBeNull();
+  });
+
+  it("a jetpack's painted stripe ends inside its outline", () => {
+    for (const id of CHAMPIONS) {
+      useRedesign(id, POLISHED[id]!);
+      const skin = Object.keys(SKIN_ART).find(
+        (s) =>
+          s.startsWith(`${id}-`) &&
+          SKIN_ART[s].accessories?.includes("mecha-pack"),
+      )!;
+      for (const dir of ["down", "left", "up"] as const) {
+        const svg = creatureSvg(id, dir, undefined, undefined, "normal", {
+          skin,
+          stage: 1,
+        });
+        // Each thruster: its shell, then the stripe across it.
+        const shells = [
+          ...svg.matchAll(
+            /<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+L[^"]*" fill="#dfe6f0"(?:(?!fill="#dfe6f0").)*?d="M([\d.]+) [\d.]+H([\d.]+)" fill="none" stroke="[^"]+" stroke-width="2.4"/g,
+          ),
+        ];
+        expect(shells.length, `${skin} ${dir}`).toBeGreaterThan(1);
+        for (const [, x0, x1, a, b] of shells) {
+          // Half the stripe's round end, half the outline.
+          expect(+a - 1.5, `${skin} ${dir}`).toBeGreaterThanOrEqual(+x0 - 0.7);
+          expect(+b + 1.5, `${skin} ${dir}`).toBeLessThanOrEqual(+x1 + 0.7);
+        }
+      }
+    }
+  });
+
+  it("white cloth is shaded lightly from behind", () => {
+    for (const [id, skin] of [
+      ["astrabun", "starlight-idol"],
+      ["glacelle", "starlight-idol"],
+      ["cindrake", "neon-campus"],
+    ] as const) {
+      useRedesign(id, POLISHED[id]!);
+      const back = part(id, skin, "up", "body") + part(id, skin, "up", "scarf");
+      expect(back, `${id} ${skin}`).toContain("url(#epic-pale-h)");
+      expect(back, `${id} ${skin}`).not.toContain("url(#epic-cloth-h)");
+    }
+    const dark = creatureSvg("tidefin", "up", undefined, undefined, "normal", {
+      skin: "tidefin-hero-squad",
+      stage: 1,
+    });
+    expect(dark).toContain("url(#epic-cloth-h)");
+  });
+
+  it("the peak of Pangrove's shako grows from the hat in profile", () => {
+    useRedesign("pangrove", POLISHED.pangrove!);
+    const top = part("pangrove", "neon-campus", "left", "flame");
+    // The crown's foot, then the peak's inner end.
+    const [, foot] = /A[\d.]+ [\d.]+ 0 0 1 [\d.]+ ([\d.]+)Z/.exec(top)!;
+    const [, inner] =
+      /<path d="M[^"]* ([\d.]+)Z" fill="#2a2a36"(?![^]*#2a2a36)/.exec(top)!;
+    expect(Number(inner)).toBeLessThan(Number(foot) + 2.5);
   });
 });

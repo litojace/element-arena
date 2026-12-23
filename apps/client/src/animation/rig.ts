@@ -40,6 +40,7 @@ import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
   raisedArt,
+  wornLayers,
   raisedKey,
   parts,
   partsFor,
@@ -72,6 +73,7 @@ import {
   reachLimbs,
   type RaisedArms,
   rootCrest,
+  sewOn,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
 import { hexToNumber, wornArt } from "../skins/skin-art";
@@ -388,6 +390,13 @@ export class FighterRig {
     };
     return { armL: has("armL"), armR: has("armR") };
   }
+  /** Whether a layer carries a piece of a costume on a redesigned champion. */
+  private wears(dir: Facing, part: Part) {
+    return (
+      !!redesignOf(this.character) &&
+      wornLayers.has(rigKey(this.character, dir, part, this.suffix))
+    );
+  }
   private raisedArt(dir: Facing, arm: "armL" | "armR") {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
@@ -644,7 +653,8 @@ export class FighterRig {
     const rigidHeadwear =
       this.character === "voltkit" ||
       this.character === "tidefin" ||
-      this.character === "auralynx";
+      this.character === "auralynx" ||
+      this.wears(dir, "flame");
     const livingFlame = !reduced && this.character === "cindrake";
     flame.setScale(
       0.5 + (livingFlame ? Math.sin(now / 90) * 0.04 : 0),
@@ -1188,6 +1198,7 @@ export class FighterRig {
       }
     } else if (reduced) this.springs.clear();
     if (redesign) settleTail(redesign, tail, dir);
+    if (this.wears(dir, "scarf")) sewOn(scarf);
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     // Mountainborn entrance: a burst of pebbles as the round's greeting starts.
@@ -1215,6 +1226,7 @@ export class FighterRig {
       .setRotation(ears.rotation)
       .setScale(ears.scaleX, ears.scaleY);
     flame.setPosition(ears.x, ears.y);
+    if (this.wears(dir, "flame")) flame.setScale(0.5);
     flame.rotation = rigidHeadwear
       ? head.rotation
       : flame.rotation + head.rotation;

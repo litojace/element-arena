@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
+import { REAR_ARMS_MIRRORED } from "../creature-profile";
 import {
   PATTERN_PARTS,
   patternSvg,
@@ -51,8 +52,10 @@ const coveredParts = ({
 
 /** Patterns of a few patches, which a player can follow round the body. */
 const PATCHES: ReadonlySet<PatternKind> = new Set(["koi", "spots"]);
-/** From behind these layers are turned over whole (creature-profile.ts). */
-const ARMS: ReadonlySet<CreaturePart> = new Set(["armL", "armR"]);
+/** From behind these layers are turned over whole (creature-design.ts). */
+const turnedWhole = (id: CharacterId, part: CreaturePart) =>
+  part === "tail" ||
+  (REAR_ARMS_MIRRORED.has(id) && (part === "armL" || part === "armR"));
 
 /**
  * A skin's pattern laid over the parts it covers (all the body's by
@@ -120,7 +123,7 @@ export function layPattern(
           color2 ?? color,
           stage,
         )
-      : ARMS.has(part)
+      : turnedWhole(id, part)
         ? wallpaper
         : turned;
     if (!art) continue;

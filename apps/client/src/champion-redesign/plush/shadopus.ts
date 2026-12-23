@@ -199,18 +199,10 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
         "M66 94Q80 98 92 100M108 100Q122 98 134 94",
         "M61 101Q100 113 139 101",
       ) +
-      path(
-        "M97 102Q84 112 80 128Q87 126 92 131Q100 118 102 104Z",
-        t.cloth,
-        ' stroke-width="1.8"',
-      ) +
-      path(
-        "M99 102Q113 110 120 124Q112 124 108 130Q100 116 97 104Z",
-        t.clothLit,
-        ' stroke-width="1.8"',
-      ) +
-      oval(100, 102, 6.6, 6, t.clothLit, ' stroke-width="1.8"') +
-      line("M96.6 99.6Q100 98 103 100", t.stitch, 1.6, 0.8)
+      // Tied at the side its ends blow out of in front.
+      mirroredPathArt(knot(t, 60, 96)) +
+      oval(134.5, 97, 7.4, 7, t.clothLit, ' stroke-width="1.8"') +
+      line("M130.6 95Q134.4 92.6 138 95.4", t.stitch, 1.6, 0.9)
     );
   const side = dir === "left";
   return (

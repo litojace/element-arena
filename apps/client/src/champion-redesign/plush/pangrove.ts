@@ -1,6 +1,14 @@
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
-import { alongSpine, definitions, dot, flat, line, path } from "../kit";
+import {
+  alongSpine,
+  definitions,
+  dot,
+  flat,
+  line,
+  onItsSide,
+  path,
+} from "../kit";
 import { tailOf } from "../limbs";
 import { leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
@@ -313,7 +321,9 @@ export const pangrovePolished: Redesign = {
         earFar: "",
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(80) : look(79) + look(121),
-        flame: replaced.includes("flame") ? "" : sprout(t, side ? 101 : 100),
+        flame: replaced.includes("flame")
+          ? ""
+          : onItsSide(sprout(t, side ? 101 : 100), dir),
       },
       defs: k.take(),
     };

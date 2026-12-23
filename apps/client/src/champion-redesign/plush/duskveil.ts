@@ -3,7 +3,15 @@ import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { duskveilSleeves, nearShoulder, nearSleeve } from "../duskveil-dress";
 import { lantern, litEye } from "../duskveil-light";
-import { definitions, dot, flat, group, line, path } from "../kit";
+import {
+  definitions,
+  dot,
+  flat,
+  group,
+  line,
+  mirroredPath,
+  path,
+} from "../kit";
 import { sided } from "../limbs";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { metal, star } from "./materials";
@@ -81,13 +89,14 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const side = dir === "left",
     back = dir === "up";
   const folds = back
-    ? "M103 30Q98 74 100 122M84 60Q70 84 74 112M118 60Q132 84 126 112"
+    ? "M97 30Q102 74 100 122M82 60Q68 84 74 112M116 60Q130 84 126 112"
     : side
       ? "M104 34Q112 74 116 114M118 56Q132 82 128 106"
       : "M103 30Q100 44 101 58M66 74Q59 90 61 104M134 74Q141 90 139 104";
   return (
     k.form(
-      side ? HOOD.side : HOOD.front,
+      // Its tip leans one way: seen from behind, the other way.
+      side ? HOOD.side : back ? mirroredPath(HOOD.front) : HOOD.front,
       cloth(k, t, "hood", [86, 58, 74]),
       flat("M44 108Q100 146 156 106V136H44Z", t.deep, 0.4) +
         line(folds, t.deep, 2.6, 0.4) +
