@@ -44,6 +44,7 @@ import {
   skillColorOf,
 } from "./scene-draw";
 import { fighterPack } from "../animation/pack-config";
+import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
@@ -124,7 +125,14 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
   if (!echo) battlePerf.moment(fightMoment(event, myId));
   // Which sound, how loud and where: battle-sounds.ts.
   const listener = state?.players.find((p) => p.id === myId);
-  audio.event(event, { me: myId, x: listener?.x, y: listener?.y, echo });
+  audio.event(event, {
+    me: myId,
+    x: listener?.x,
+    y: listener?.y,
+    echo,
+    raid: !!state?.raid,
+    round: event.kind === "round" ? roundOutcome(state, myId) : undefined,
+  });
   if (
     this.animationLive &&
     event.kind === "cast" &&

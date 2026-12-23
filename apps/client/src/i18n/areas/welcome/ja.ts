@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "キャンセル",
-  "welcome.requestFailed": "リクエストに失敗したよ。",
   "welcome.age.month": "月",
   "welcome.age.year": "年",
   "welcome.age.cancel": "キャンセル",
@@ -59,9 +58,24 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "その名前は使えないよ。別の名前にしてね。",
   "welcome.auth.wait": "ちょっと待ってね…",
   "welcome.auth.created": "アカウントができたよ。ログイン済み！",
+  "welcome.auth.problem.wrong":
+    "メールかパスワードが違うみたい。両方見直してもう一度試してね。",
+  "welcome.auth.problem.inUse":
+    "このメールはもう登録されてるよ。ログインするか別のを使ってね。",
+  "welcome.auth.problem.weak":
+    "このパスワードは簡単すぎるよ。長くするか、数字や記号を混ぜてね。",
+  "welcome.auth.problem.leaked":
+    "このパスワードは過去に流出したことがあって危険だよ。別のものにしてね。",
+  "welcome.auth.problem.samePassword":
+    "それは今のパスワードだよ。新しいものにしてね。",
+  "welcome.auth.problem.email":
+    "このメールは使えないよ。入力を見直すか、別のを使ってね。",
+  "welcome.auth.problem.tries":
+    "試しすぎちゃったみたい。数分休んでからもう一度試してね。",
+  "welcome.auth.problem.emails":
+    "メールの送信が多すぎるよ。しばらく待ってから、また試してね。",
   "welcome.auth.reset.needLink": "先にメールの再設定リンクを開いてね。",
   "welcome.auth.reset.done": "パスワードを更新したよ。",
-  "welcome.auth.failed": "ログインに失敗したよ。",
   "welcome.auth.profileFailed": "プロフィールを読み込めなかったよ。",
   "welcome.nav.shopCoins": "ショップ：{coins}コイン",
   "welcome.nav.shopUnlimited": "ショップ：コイン無制限",
@@ -98,12 +112,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "ありがとう。写真を通報したよ。",
   "welcome.party.unavailable": "パーティーは今使えないよ。",
   "welcome.invites.unavailable": "ここでは招待できないよ。",
-  "welcome.raids.unavailable": "レイドの記録はまだ使えないよ。",
-  "welcome.pets.failed": "ペットを読み込めなかったよ。",
+  "welcome.raids.unavailable":
+    "レイドの記録を読み込めなくて、ボスがロック中に見えるかも。一度出て入り直してね。",
   "welcome.fit.raidsFailed":
     "レイド報酬を読み込めなかったよ。閉じてもう一度開いてみてね。",
-  "welcome.journey.unavailable": "レベルとシーズンはまだ使えないよ。",
-  "welcome.missions.unavailable": "ミッションはまだ使えないよ。",
+  "welcome.fit.shopFailed":
+    "ショップのシャッターが引っかかったみたい。「再試行」でもう一押ししてね。",
+  "welcome.journey.unavailable":
+    "レベルとシーズンが迷子になったみたい。「もう一回」で呼んでみてね。",
+  "welcome.missions.unavailable":
+    "ミッションがちょっと遅刻してるみたい。「もう一回」で急かしてね。",
   "welcome.accounts.unavailable": "アカウントは今使えないよ。",
   "welcome.records.failed": "今は記録を読み込めなかったよ。",
   "welcome.ranks.failed": "ランキングを読み込めなかったよ。",
