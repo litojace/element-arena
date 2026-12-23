@@ -36,7 +36,7 @@ export const PEAKS_SCENES = {
     far("scorch", -196, 6, 0.8),
     before("scorch", -180, 34, 0.95),
     before("scorch", 176, 30, 0.9),
-    before("redRock", 146, 4, 0.8),
+    before("redRock", 146, 18, 0.8),
   ],
   // The Wish Wall, Granny Maple's chair before it with nobody in it.
   wishWall: [
@@ -44,13 +44,13 @@ export const PEAKS_SCENES = {
     far("candles", 160, 18, 1.25, "candles"),
     far("obsidian", 204, 34, 0.9),
     before("basaltRock", -190, 22, 0.8),
-    before("candles", 188, 32, 0.7),
+    before("candles", 188, 42, 0.7),
   ],
   // The village square with its first hearth alight.
   firstHearth: [
     far("hearthHouse", -184, 12, 1),
     far("honeyHouse", 184, 10, 0.94),
-    before("candles", 180, 32, 0.8),
+    before("candles", 180, 68, 0.75),
   ],
   // The chestnut grove, Pyranda's count laid out in rows.
   chestnutGrove: [
@@ -63,8 +63,8 @@ export const PEAKS_SCENES = {
   brazierRing: [
     far("candles", -168, 60, 1.1),
     far("festivalPole", -205, 14, 1.15),
-    before("obsidian", -202, 40, 0.8),
-    before("candles", 206, 40, 0.75),
+    before("obsidian", -202, 48, 0.8),
+    before("candles", 206, 56, 0.75),
   ],
   // The Terrace stair, a cold brazier on each side of it.
   terraceStair: [
