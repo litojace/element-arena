@@ -1,7 +1,7 @@
 # How to merge the new speech bubbles (claude/story-bubbles)
 
 Merge `origin/claude/story-bubbles` into your chapter's branch. The final
-commit is **60315f70** (on top of 36268bbd, never rebased). Your panels work
+commit is **b51fe845** (on top of 36268bbd, never rebased). Your panels work
 as they are.
 
 Tried on 23 Dec, 04:41 UTC, against each branch's latest commit: chapter 1
@@ -20,6 +20,8 @@ not looked at. Chapter 5 was not tried.
   (`tests/visual/comic-on-the-way.ts`): a tenth of it, for a second or more.
 - A no-break space holds, a plan keeps its letter, more Japanese and Chinese
   words stay whole, and a line may always break after 、.
+- Japanese and Chinese words no line may break inside: one table,
+  `bubbles/whole-words.ts`. Add a word there when you see one cut.
 - A dark crowd in a scenery layer is scenery; a shadow on the stage itself is
   kept in sight.
 
