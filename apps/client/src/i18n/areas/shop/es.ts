@@ -850,7 +850,8 @@ const lines: Lines<typeof shop> = {
     "Armadura de madera podrida, cuernos de carnero, cresta de cristal y runas menta",
 
   "shop.look.candy-aura": "Aura de Chispitas",
-  "shop.look.candy-aura.text": "Un aro de chispitas arcoíris",
+  "shop.look.candy-aura.text":
+    "Una dona rosa gigante a tus pies, llena de chispitas",
   "shop.look.candy-entrance": "Entrada Caja de Regalo",
   "shop.look.candy-entrance.text": "La caja se abre sola. ¿El regalo? Tú.",
   "shop.look.candy-frame": "Marco Galleta",
@@ -858,7 +859,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-victory": "Final Pastel",
   "shop.look.candy-victory.text": "Un pastel de confeti estalla detrás de ti",
   "shop.look.galaxy-aura": "Aura Nebulosa",
-  "shop.look.galaxy-aura.text": "Un aro de nebulosa que brilla lento",
+  "shop.look.galaxy-aura.text": "Tu propia galaxia espiral, con planeta y luna",
   "shop.look.galaxy-entrance": "Entrada Túnel Estelar",
   "shop.look.galaxy-entrance.text": "Llega por un túnel de estrellas",
   "shop.look.galaxy-frame": "Marco Anillo Planetario",
@@ -866,7 +867,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.galaxy-victory": "Final Supernova",
   "shop.look.galaxy-victory.text": "Una supernova florece detrás de ti",
   "shop.look.retro-aura": "Aura Corazón Pixel",
-  "shop.look.retro-aura.text": "Un aro de corazones pixelados",
+  "shop.look.retro-aura.text":
+    "Corazones pixelados saltan a tu alrededor, uno por uno",
   "shop.look.retro-entrance": "Entrada Player One",
   "shop.look.retro-entrance.text": "Un spawn de píxeles cuadrados",
   "shop.look.retro-frame": "Marco Cartucho",
@@ -874,7 +876,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.retro-victory": "Final Level Up",
   "shop.look.retro-victory.text": "LEVEL UP! en píxeles gigantes",
   "shop.look.festival-aura": "Aura de Farolillos",
-  "shop.look.festival-aura.text": "Farolillos de papel flotando",
+  "shop.look.festival-aura.text":
+    "Cuatro farolillos de seda flotan y dan luz cálida",
   "shop.look.festival-entrance": "Entrada Petardo",
   "shop.look.festival-entrance.text": "Llega con un estallido de petardos",
   "shop.look.festival-frame": "Marco de Borlas",
@@ -882,7 +885,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.festival-victory": "Final Fuegos Artificiales",
   "shop.look.festival-victory.text": "Un gran final de fuegos artificiales",
   "shop.look.garden-aura": "Aura de Pétalos",
-  "shop.look.garden-aura.text": "Un aro de pétalos a la deriva",
+  "shop.look.garden-aura.text": "Dos ramas en flor rodean tus pies",
   "shop.look.garden-entrance": "Entrada Floración",
   "shop.look.garden-entrance.text": "Brota de una flor",
   "shop.look.garden-frame": "Marco de Enredadera",
@@ -890,7 +893,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.garden-victory": "Final Lluvia de Flores",
   "shop.look.garden-victory.text": "Llueven flores a tu alrededor",
   "shop.look.winter-aura": "Aura Copo de Nieve",
-  "shop.look.winter-aura.text": "Un aro de copos de nieve",
+  "shop.look.winter-aura.text":
+    "Un cristal de hielo gigante, con copitos girando encima",
   "shop.look.winter-entrance": "Entrada Ventisca",
   "shop.look.winter-entrance.text": "Llega en una ráfaga de nieve",
   "shop.look.winter-frame": "Marco Carámbano",
@@ -900,7 +904,7 @@ const lines: Lines<typeof shop> = {
     "Una esfera de nieve se agita a tu alrededor",
   "shop.look.seaside-aura": "Aura de Caracolas",
   "shop.look.seaside-aura.text":
-    "Caracolas y estrellas de mar giran en un aro de espuma",
+    "Una olita a tus pies, con caracolas y una estrella de mar",
   "shop.look.seaside-entrance": "Entrada Castillo de Arena",
   "shop.look.seaside-entrance.text": "Sal de un castillo de arena",
   "shop.look.seaside-frame": "Marco de Caracolas",
@@ -911,7 +915,7 @@ const lines: Lines<typeof shop> = {
     "El sol se pone sobre las olas detrás de ti",
   "shop.look.steamworks-aura": "Aura de Engranes",
   "shop.look.steamworks-aura.text":
-    "Engranes de latón giran alrededor de una carátula de reloj",
+    "Un reloj en el piso; sus engranes ruedan por el borde",
   "shop.look.steamworks-entrance": "Entrada de Cuerda",
   "shop.look.steamworks-entrance.text": "Llega entre vapor y engranes",
   "shop.look.steamworks-frame": "Marco Engrane",
@@ -920,7 +924,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-victory": "Final Torre del Reloj",
   "shop.look.steamworks-victory.text": "Un gran reloj da las doce a tu lado",
   "shop.look.borealis-aura": "Aura Aurora Boreal",
-  "shop.look.borealis-aura.text": "Cortinas de luz se alzan a tu alrededor",
+  "shop.look.borealis-aura.text":
+    "Un témpano envuelto en una cortina de aurora boreal",
   "shop.look.borealis-entrance": "Entrada Cielo que Cae",
   "shop.look.borealis-entrance.text": "Cintas de luz caen del cielo",
   "shop.look.borealis-frame": "Marco Estrella Polar",
@@ -929,11 +934,10 @@ const lines: Lines<typeof shop> = {
   "shop.look.borealis-victory": "Final Telón Celeste",
   "shop.look.borealis-victory.text": "Todo el cielo ondula de luz detrás de ti",
   "shop.look.firefly-aura": "Aura de Luciérnagas",
-  "shop.look.firefly-aura.text":
-    "Luciérnagas flotan a tu alrededor parpadeando en oro",
+  "shop.look.firefly-aura.text": "Un aro de pasto con honguitos y luciérnagas",
   "shop.look.crystal-aura": "Aura de Cristal",
   "shop.look.crystal-aura.text":
-    "Cristales violetas orbitan a tu alrededor y atrapan la luz",
+    "Una corona de cristales violeta y azul hielo a tus pies",
   "shop.look.bubble-entrance": "Entrada Burbuja",
   "shop.look.bubble-entrance.text":
     "Llega flotando en una burbuja que revienta",
@@ -949,10 +953,10 @@ const lines: Lines<typeof shop> = {
   "shop.look.meteor-victory.text": "Meteoros cruzan el cielo detrás de ti",
   "shop.look.music-aura": "Aura Musical",
   "shop.look.music-aura.text":
-    "Notas musicales rebotan a tu alrededor al ritmo",
+    "Un disco gira bajo tus pies y las notas saltan al ritmo",
   "shop.look.rune-aura": "Aura de Runas",
   "shop.look.rune-aura.text":
-    "Un círculo de runas brillantes gira bajo tus pies",
+    "Losas de piedra flotantes; sus runas se encienden por turnos",
   "shop.look.smoke-entrance": "Entrada Bomba de Humo",
   "shop.look.smoke-entrance.text":
     "Aparece en una nube de humo ninja y hojas que giran",
