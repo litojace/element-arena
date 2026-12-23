@@ -2,7 +2,6 @@
 // over the deck. Only the pad that stays awake is left, lit, in a clearing.
 import {
   ASCENDANT_SNOOZAKU,
-  SOMNARA,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
 import { TIDE_AWAKE_COLOR } from "../../ascendant-snoozaku-art";
@@ -11,6 +10,7 @@ import { easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import { drawMass, drawPuff, type Round, shade } from "./clouds";
 import { DREAM } from "./palette";
+import { offRunes } from "./runes";
 
 export const TIDE_LIFE = 1.3;
 /** How far round itself a pad keeps the tide off (px). */
@@ -113,12 +113,7 @@ export function drawTide(stage: Stage, hit: Landing<{ awake: Awake }>) {
     if (!stage.sees(x, y, 90, 110)) continue;
     if (awake && nearPad(awake, x, y, 45 * size)) continue;
     // Never over a rune: which one it was is still to be seen.
-    if (
-      pads.some(
-        (p) => Math.hypot(p.x - x, p.y - y) < SOMNARA.padRadius + 42 * size,
-      )
-    )
-      continue;
+    if (!offRunes(pads, x, y, size)) continue;
     drawPuff(stage, x + 26 * age, y, 0, s, {
       scale: size * grown * (1 - 0.4 * smooth((age - 0.45) / 0.7)),
       alpha: over,

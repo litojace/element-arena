@@ -1,6 +1,7 @@
 // The Dream Sequence as a constellation: each right step sends a star to its
 // place on the ring round Snoozaku. Solved, they all rush to its heart; a
 // wrong step puts them out, and the Nightmare breaks over the court.
+import { somnaraPads } from "../../../../../packages/shared/src/raid";
 import type { Fx } from "../../fx-engine";
 import { CONSTELLATION } from "../../raid-cloud-deck-pieces";
 import { correctStepPad } from "../../raid-somnara-art";
@@ -11,6 +12,7 @@ import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
 import { drawRollOut, drawSparks, turning } from "./clouds";
 import { DREAM } from "./palette";
+import { offRunes } from "./runes";
 
 /** How long a star takes to its place, and what comes after a dream (s). */
 const FLIES = 0.55,
@@ -297,6 +299,7 @@ function nightmare(
       true,
     );
   }
+  const pads = somnaraPads(stage.state.raid!.variant);
   // Two rows roll on it, the one behind in the gaps of the one in front.
   for (const [row, back] of [24, 74].entries()) {
     if (stage.low && row) break;
@@ -305,6 +308,7 @@ function nightmare(
       size: [0.7, row ? 1.2 : 1.6],
       tint: DREAM.ash[1],
       seed: 11 + row * 60,
+      seen: (px, py, scale) => offRunes(pads, px, py, scale),
     });
   }
 }

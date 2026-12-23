@@ -11,13 +11,14 @@ const LONG = 250,
    * As a Low phone draws it when it goes up the court: seen from behind it
    * covers the floor above what it hits, so it stands lower.
    */
-  SHORT = 60,
+  SHORT = 50,
   /** What hits: this far each side of its middle. */
   HALF_DEEP = 45,
   /** Seen from its end it leans back, or it would be a ribbon. */
   SIDE_LEAN = 0.42,
-  /** Room for what flies off it. */
-  ROOM = 26;
+  /** Room for what flies off it: less flies off the short one. */
+  ROOM = 26,
+  SHORT_ROOM = 10;
 type Way = "near" | "far" | "side";
 
 /** A point along the wave (x), the way it runs (y), up (z). */
@@ -28,7 +29,7 @@ const LOCAL: Record<Way, string> = {
 };
 const form = (way: Way, high: number) =>
   `${WATER}
-const float HALF=${LONG / 2}.,H0=${high}.,FRONT=${HALF_DEEP}.,CREST=2.;
+const float HALF=${LONG / 2}.,H0=${high}.,FRONT=${HALF_DEEP}.,CREST=2.,TOSS=${(high / HIGH).toFixed(3)};
 vec3 local(vec3 p){return ${LOCAL[way]};}
 float moment(){return uT*TURN;}
 /** How much of it stands here: none at its two ends. */
@@ -59,9 +60,9 @@ float map(vec3 w){vec3 p=local(w);
  for(int i=0;i<26;i++){float fi=float(i),fly=fract(h31(vec3(fi,2.,3.))+uT);
   vec3 r=vec3(h31(vec3(fi,5.,1.)),h31(vec3(fi,8.,4.)),h31(vec3(fi,1.,6.)));
   bool end=i<12;float side=mod(fi,2.)*2.-1.;
-  vec3 c=end?vec3(side*(HALF-34.+30.*r.x+10.*fly),mix(-20.,28.,r.y),8.+(20.+38.*r.z)*sin(fly*3.14159)*(1.2-r.x*.7))
+  vec3 c=end?vec3(side*(HALF-34.+30.*r.x+10.*fly),mix(-20.,28.,r.y),8.+TOSS*(20.+38.*r.z)*sin(fly*3.14159)*(1.2-r.x*.7))
    :vec3((r.x-.5)*LONG1,CREST+20.+20.*fly*r.y,0.);
-  if(!end)c.z=height(c.x)+3.+17.*r.z*sin(fly*3.14159)-7.*fly;
+  if(!end)c.z=height(c.x)+3.+TOSS*17.*r.z*sin(fly*3.14159)-7.*fly;
   float drop=length(p-c)-(1.1+3.*r.y*r.y)*(1.-.55*fly);
   if(drop<d){d=drop;gId=3.;}}
  // Foam heaped along the foot, thickest at the ends where it falls in.
@@ -100,13 +101,14 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
 
 const breaker = (way: Way, high = HIGH): Sculpture => {
   const side = way === "side",
-    deep = HALF_DEEP * 2 + 2 * ROOM,
-    up = Math.round(high * 0.86) + ROOM;
+    room = high === SHORT ? SHORT_ROOM : ROOM,
+    deep = HALF_DEEP * 2 + 2 * room,
+    up = Math.round(high * 0.86) + room;
   return {
     name: `wave-${way}-${high === SHORT ? "short-" : ""}breaker`,
-    width: side ? deep + Math.round(high * SIDE_LEAN) : LONG + 2 * ROOM,
-    height: side ? LONG + up + ROOM : HALF_DEEP * 2 + up,
-    ax: side ? deep / 2 + Math.round(high * SIDE_LEAN) : LONG / 2 + ROOM,
+    width: side ? deep + Math.round(high * SIDE_LEAN) : LONG + 2 * room,
+    height: side ? LONG + up + room : HALF_DEEP * 2 + up,
+    ax: side ? deep / 2 + Math.round(high * SIDE_LEAN) : LONG / 2 + room,
     ay: side ? LONG / 2 + up : HALF_DEEP + up,
     ink: INK,
     inkWidth: 0.9,

@@ -128,8 +128,8 @@ export function drawRollOut(
     size: readonly [number, number];
     tint?: number;
     seed: number;
-    /** How much of one is seen where it is (0 to 1). */
-    seen?: (x: number, y: number) => number;
+    /** How much of one is seen where it is, at its scale (0 to 1). */
+    seen?: (x: number, y: number, scale: number) => number;
   },
 ) {
   if (u <= 0 || u >= 1) return;
@@ -141,9 +141,13 @@ export function drawRollOut(
       px = x + Math.cos(a) * far,
       py = y + Math.sin(a) * far;
     if (!stage.sees(px, py, 80, 100)) continue;
+    const scale = mix(...o.size, u) * (0.8 + 0.4 * hash(s + 3));
     drawPuff(stage, px, py, 5 * Math.sin(u * 9 + s), s, {
-      scale: mix(...o.size, u) * (0.8 + 0.4 * hash(s + 3)),
-      alpha: smooth(u / 0.1) * smooth((1 - u) / 0.4) * (o.seen?.(px, py) ?? 1),
+      scale,
+      alpha:
+        smooth(u / 0.1) *
+        smooth((1 - u) / 0.4) *
+        (o.seen?.(px, py, scale) ?? 1),
       tint: o.tint,
     });
   }

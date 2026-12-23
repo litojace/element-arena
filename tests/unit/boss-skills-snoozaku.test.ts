@@ -10,7 +10,10 @@ import { TIDE_AWAKE_COLOR } from "../../apps/client/src/ascendant-snoozaku-art";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
-import { Dreams } from "../../apps/client/src/boss-skills/snoozaku/dreams";
+import {
+  drawDream,
+  Dreams,
+} from "../../apps/client/src/boss-skills/snoozaku/dreams";
 import { drawRings } from "../../apps/client/src/boss-skills/snoozaku/lullaby";
 import { drawSlam } from "../../apps/client/src/boss-skills/snoozaku/slam";
 import { snoreWarning } from "../../apps/client/src/boss-skills/snoozaku/snore";
@@ -222,6 +225,21 @@ describe("The Dream Sequence", () => {
       expect(dreams.ending?.how).toBe(how);
       for (let t = 0.06; t < 2; t += 0.05) dreams.follow(at(more, []), t);
       expect(dreams.ending).toBeUndefined();
+    }
+  });
+  it("never rolls its black cloud over a rune", () => {
+    const dreams = new Dreams();
+    dreams.length = 3;
+    for (let age = 0.05; age < 0.7; age += 0.05) {
+      dreams.ending = { how: "nightmare", age, stars: [], length: 3 };
+      const placed = pictured(false, { boss }, (stage) =>
+        drawDream(stage, dreams),
+      ).filter((p) => (p.alpha ?? 1) > 0.02);
+      for (const p of placed)
+        for (const pad of somnaraPads())
+          expect(Math.hypot(p.x - pad.x, p.y - pad.y)).toBeGreaterThan(
+            SOMNARA.padRadius,
+          );
     }
   });
 });
