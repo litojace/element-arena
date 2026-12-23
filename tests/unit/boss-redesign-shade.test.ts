@@ -1,8 +1,14 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  FLOATING,
+  falloff,
   overShade,
   type FloorShade,
 } from "../../apps/client/src/boss-redesign/kit/shade";
+import { VIEWS, vec } from "../../apps/client/src/boss-redesign/kit/view";
+import { paintShade } from "../../apps/client/src/boss-redesign/prismell/body";
+import { HEM } from "../../apps/client/src/boss-redesign/prismell/shape";
 import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
 import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
@@ -37,7 +43,7 @@ describe("The soft shade under a redesigned boss", () => {
     }
   });
 
-  it("lies under everything, at the size and place of the oval", () => {
+  it("lies under everything, at the place of the oval and a little larger", () => {
     const oval: FloorShade = { y: 26, w: 184, h: 44, alpha: 0.27 },
       body = {
         key: "body",
@@ -55,11 +61,71 @@ describe("The soft shade under a redesigned boss", () => {
       const [shade, ...rest] = overShade([body], oval, unit);
       expect(rest).toEqual([body]);
       expect(shade.z).toBeLessThan(body.z);
-      expect(shade.y * unit).toBeCloseTo(oval.y);
-      // Its box has a little room round it for the soft edge.
+      expect(shade.y * unit).toBeGreaterThan(oval.y);
+      expect(shade.y * unit).toBeLessThan(oval.y + 10);
+      // Stouter feet than today's: at the oval's own size they cover it.
       const across = (wide[2] - wide[0]) * shade.sx * unit;
-      expect(across).toBeGreaterThanOrEqual(oval.w);
-      expect(across).toBeLessThan(oval.w * 1.1);
+      expect(across).toBeGreaterThan(oval.w * 1.1);
+      expect(across).toBeLessThan(oval.w * 1.25);
+    }
+  });
+
+  it("is darker and further below a boss in the air", () => {
+    const oval: FloorShade = { y: 4, w: 150, h: 40, alpha: 0.3 },
+      [stands] = overShade([], oval),
+      [floats] = overShade([], oval, 1, FLOATING);
+    expect(floats.alpha).toBeGreaterThan(stands.alpha * 1.2);
+    expect(floats.y).toBeGreaterThan(stands.y + 3);
+    for (const { id, rig } of [
+      { id: "lumiwick", rig: "boss-lumiwick-rig.ts" },
+      { id: "twins", rig: "boss-vector-twins-rig.ts" },
+    ])
+      expect(
+        readFileSync(`apps/client/src/${rig}`, "utf8"),
+        `${id} is in the air`,
+      ).toMatch(/overShade\([^)]*FLOATING\)/);
+  });
+
+  it("is dark to half way out, or the feet on it hide all that shows", () => {
+    const dark = falloff("#000000", 1).map(([at, color]) => ({
+      at,
+      alpha: Number(color.match(/([\d.]+)\)$/)![1]),
+    }));
+    for (const { at, alpha } of dark)
+      if (at <= 0.5) expect(alpha, `${at} out`).toBeCloseTo(1);
+    expect(dark.at(-1)!.alpha).toBe(0);
+  });
+
+  it("reaches out from under Prismell's foot from every side", () => {
+    for (const view of VIEWS) {
+      let nearest = -Infinity;
+      paintShade(
+        {
+          save() {},
+          restore() {},
+          beginPath() {},
+          arc() {},
+          fill() {},
+          createRadialGradient: () => ({ addColorStop() {} }),
+          // Where the oval's rim comes nearest to us.
+          transform: (
+            _a: number,
+            b: number,
+            _c: number,
+            d: number,
+            _e: number,
+            f: number,
+          ) => (nearest = f + Math.hypot(b, d)),
+        } as unknown as CanvasRenderingContext2D,
+        view.index,
+        { shade: "#101a2d" } as never,
+      );
+      const foot = Math.max(
+        ...HEM.flatMap(([z, out]) =>
+          [-1, 1].map((side) => view.at(vec(side * out, 0, z)).y),
+        ),
+      );
+      expect(nearest - foot, `view ${view.index}`).toBeGreaterThan(14);
     }
   });
 });

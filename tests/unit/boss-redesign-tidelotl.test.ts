@@ -277,4 +277,39 @@ describe("what dips into the water", () => {
     expect(cuts().some((cut) => cut !== undefined)).toBe(true);
     expect(cuts(TIDELOTL_A.build).every((cut) => cut === undefined)).toBe(true);
   });
+
+  it("has a whole hip on a leg behind its body: melted, the ground showed through", () => {
+    const whole = [0, 1, 2, 3, 4].map((view) =>
+      (["F", "B"] as const).flatMap((fb) =>
+        (["L", "R"] as const)
+          .filter((side) =>
+            TIDELOTL_A.build
+              .leg(view, side, fb, "stand")
+              .piece.endsWith("Behind"),
+          )
+          .map((side) => fb + side),
+      ),
+    );
+    // By view, from the front round to the back.
+    expect(whole).toEqual([
+      ["BL", "BR"],
+      ["FL", "BL", "BR"],
+      ["FL", "BL"],
+      ["FL", "FR", "BL"],
+      ["FL", "FR"],
+    ]);
+    const melted = TIDELOTL_A.pieces("raid")
+      .filter((piece) => piece.name.startsWith("leg") && piece.fades)
+      .map((piece) => piece.name);
+    expect(melted).toEqual(["leg", "legSide"]);
+  });
+
+  it("hangs its near gills over its near legs: they showed through the hip", () => {
+    const { placements } = frame({ stranded: true }, 2, { wet: false }),
+      last = (what: RegExp) =>
+        placements.findLastIndex((p) => what.test(p.key)),
+      near = placements.findIndex((p) => p.key === "gillR0");
+    expect(last(/^leg/)).toBeGreaterThan(-1);
+    expect(near).toBeGreaterThan(last(/^leg/));
+  });
 });
