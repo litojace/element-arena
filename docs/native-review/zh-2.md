@@ -1519,3 +1519,139 @@ Sentences that follow the English word for word; each needed a second reading.
 | `settings/zh-Hans.ts` | `settings.graphics.note.autoLow` | 自动已为这台设备的广场选了{level}画质（{why}）。对战会自己调整。想再试试就选高。 | 已自动把这台设备的广场画质设为{level}（{why}）。对战画质会自己调整。想再试试就选高。 |
 | `chat/zh-Hans.ts` | `chat.mail.left.soon` | 1 小时内结束 | 不到 1 小时过期 |
 | `battle/zh-Hans.ts` | `battle.touch.noFullscreen` | 用“添加到主屏幕”就能独立窗口畅玩。这个浏览器不支持全屏。 | 这个浏览器不支持全屏。把游戏添加到主屏幕，就能全屏玩。 |
+
+## Part 3: the website
+
+Read: 241 lines, `apps/site/i18n/zh-Hans.json` on `origin/main` 636c1d02.
+Kept: 10 findings, 31 lines, all UNNATURAL; no wrong meaning found. Gone
+over twice. The page was not opened in a browser.
+
+**Overall.** The best of the three parts: it reads like a Chinese game's
+own page (操作秀翻好友, 低调但超有排面, 绝不加战力), the numbers before a
+measure word work (50 人同在一个广场), and skins, pets, dens, courts and
+places have the game's names. What is left is mostly the game's own
+two-name problems showing through, so **settle G29, G30, G36, G37 and G38
+first** and give the website the same words. The skill names on the
+website are generated from the game (`apps/site/tools/gen-data.ts`):
+regenerate them after G35.
+
+**Mentioned, no edit proposed**
+- Legal and store words: the file holds only the link 隐私, the badge text
+  App Store 下载 and the install steps; nothing wrong in them.
+- Mossloth's passive is 苔藓 on the skill card and 苔藓花园 here, because the
+  English differs too (Moss / Moss garden, `champion-data.ts`).
+- “安装应用” is quoted with “ ”, 开打 and 周末冠军 with 「」.
+
+Looked at twice and dropped as taste: 新内容一直在上, 用爱打造, 和搭档贴紧点,
+挑战者 for climbers, 属性 for elements, skin names without marks in the
+picture descriptions.
+
+### W1. Free-for-all, team fights — UNNATURAL
+
+The game's word is 混战 (G29). The page title then uses 混战 for “team fights”, which is the opposite: everyone for themselves.
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Real-time creature battles with your friends: 18 original creatures, 9 elements, duels, 2v2s, free-for-alls and raid bosses. Free on the App Store and in your browser. | 和好友来一场实时萌兽对战：18 只原创萌兽、9 种属性，单挑、2v2、大乱斗，还有团本首领。App Store 和浏览器里都能免费玩。 | 和好友来一场实时萌兽对战：18 只原创萌兽、9 种属性，单挑、2v2、混战，还有团本首领。App Store 和浏览器里都能免费玩。 |
+| A free-for-all in the game in Sweet Kitchen: Pyranda, Shadopus, Halcyra and Lumoth trade skills between stove burners and a giant mixing bowl | 游戏里的一场大乱斗，在甜蜜厨房：Pyranda、Shadopus、Halcyra 和 Lumoth 在灶台和巨型搅拌碗之间互放技能 | 游戏里的一场混战，在甜蜜厨房：Pyranda、Shadopus、Halcyra 和 Lumoth 在灶台和巨型搅拌碗之间互放技能 |
+| 18 original creatures, 9 elements, live duels, team fights and raid bosses. Free on the App Store and in your browser. | 18 只原创萌兽、9 种属性，实时单挑、组队混战和团本首领。App Store 和浏览器里都能免费玩。 | 18 只原创萌兽、9 种属性，实时单挑、组队对战和团本首领。App Store 和浏览器里都能免费玩。 |
+
+### W2. Duels — UNNATURAL
+
+Heading and picture say 对决; the line above them on the same page, and the game, say 单挑 (G30).
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Duels | 对决 | 单挑 |
+| A duel in the game on the Bamboo Dojo court: Halcyra fires her Skyline Lance beam past a stone lantern at Coilemur through a storm of lightning | 游戏里的一场对决，在竹林道场：Halcyra 的天际长枪光束擦过石灯笼，穿过漫天雷电射向 Coilemur | 游戏里的一场单挑，在竹林道场：Halcyra 的天际长枪光束擦过石灯笼，穿过漫天雷电射向 Coilemur |
+
+### W3. Coliseum — UNNATURAL
+
+竞技场 in the game (G38).
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| TussleTails: Coilemur and Halcyra clash in a sunset coliseum | TussleTails：Coilemur 和 Halcyra 在夕阳下的斗技场正面交锋 | TussleTails：Coilemur 和 Halcyra 在夕阳下的竞技场正面交锋 |
+| Coilemur dodges a beam of light from Halcyra in a coliseum at sunset | Coilemur 在夕阳下的斗技场里躲开 Halcyra 射来的一道光束 | Coilemur 在夕阳下的竞技场里躲开 Halcyra 射来的一道光束 |
+| Voltkit and Tidefin, dressed as sky pirates, clash lightning against water in a coliseum at sunset | 换上天空海盗装扮的 Voltkit 和 Tidefin 在夕阳下的斗技场里雷电对水流，正面硬刚 | 换上天空海盗装扮的 Voltkit 和 Tidefin 在夕阳下的竞技场里雷电对水流，正面硬刚 |
+
+### W4. Skins: entrance and victory — UNNATURAL
+
+Follows the game's one name for each slot (G36, G37). Today the page alone has 胜利姿势, 胜利动作 and 终结 for one thing. If G37 is not taken, use whichever word the Shop keeps.
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Every boss has 1 trick to crack. Start with Cragmuff: beat it once and the other 6 unlock, with outfits, auras and victory poses up for grabs. | 每个首领都有 1 个机制要破解。先打 Cragmuff：打赢一次就解锁另外 6 个，还有装扮、光环和胜利姿势等你来拿。 | 每个首领都有 1 个机制要破解。先打 Cragmuff：打赢一次就解锁另外 6 个，还有装扮、光环和胜利庆祝等你来拿。 |
+| Skins with their own entrance and victory, a pet sidekick and a den to call home. Try anything on in the fitting room first: every piece is a glow-up, never extra power. | 皮肤自带专属入场和胜利动作，再配一只宠物小跟班、一间属于你的小窝。先进试衣间随便试：每件都只是颜值升级，绝不加战力。 | 皮肤自带专属登场特效和胜利庆祝，再配一只宠物小跟班、一间属于你的小窝。先进试衣间随便试：每件都只是颜值升级，绝不加战力。 |
+| Cinder Medic in the game's fitting room, playing its victory | 余烬医者在游戏试衣间里展示胜利动作 | 余烬医者在游戏试衣间里展示胜利庆祝 |
+| Comes with its own entrance and victory. | 自带专属入场和胜利动作。 | 自带专属登场特效和胜利庆祝。 |
+| Storm Corsair in the game's fitting room, playing its victory | 风暴私掠者在游戏试衣间里展示胜利动作 | 风暴私掠者在游戏试衣间里展示胜利庆祝 |
+| Sun Sovereign in the game's fitting room, playing its victory | 太阳君王在游戏试衣间里展示胜利动作 | 太阳君王在游戏试衣间里展示胜利庆祝 |
+| Victory for every fighter | 全英雄通用胜利动作 | 全英雄通用胜利庆祝 |
+| Chim Lạc Đông Sơn in the game's fitting room, playing its victory | Chim Lạc Đông Sơn 在游戏试衣间里展示胜利动作 | Chim Lạc Đông Sơn 在游戏试衣间里展示胜利庆祝 |
+| Maneki Neko in the game's fitting room, playing its victory | Maneki Neko 在游戏试衣间里展示胜利动作 | Maneki Neko 在游戏试衣间里展示胜利庆祝 |
+| Seonbi in the game's fitting room, playing its victory | Seonbi 在游戏试衣间里展示胜利动作 | Seonbi 在游戏试衣间里展示胜利庆祝 |
+| Wu Long in the game's fitting room, playing its victory | 舞龙在游戏试衣间里展示胜利动作 | 舞龙在游戏试衣间里展示胜利庆祝 |
+| Luchador in the game's fitting room, playing its victory | Luchador 在游戏试衣间里展示胜利动作 | Luchador 在游戏试衣间里展示胜利庆祝 |
+| playing its victory | 展示胜利动作 | 展示胜利庆祝 |
+| {name}, the Classic look, playing its entrance and then its victory | {name}，经典造型，先展示入场，再展示胜利动作 | {name}，经典造型，先展示登场，再展示胜利庆祝 |
+| Sky-curtain victory in the game's fitting room, playing on Voltkit | 天幕终结在游戏试衣间里，由 Voltkit 演示 | 「天幕庆祝」在游戏试衣间里，由 Voltkit 演示 |
+| A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. 3 kinds, 63 looks to dress them in, and a free day to try each one. A Mythical look brings its own entrance, aura and signature move. | 一只小跟班跟着你的英雄进战斗、逛广场，陪你一起做表情，你方赢下一局时还会跳舞。3 种宠物、63 款造型随你打扮，每种都能免费试一天。神话造型还自带专属入场、光环和招牌动作。 | 一只小跟班跟着你的英雄进战斗、逛广场，陪你一起做表情，你方赢下一局时还会跳舞。3 种宠物、63 款造型随你打扮，每种都能免费试一天。神话造型还自带专属登场特效、光环和招牌动作。 |
+
+### W5. 2v2 card — UNNATURAL
+
+从技能更快到回血都有 is “from … to …” in English grammar, with a sentence stuck inside. 把队伍公开到房间里: Rooms is a screen, so it needs its marks.
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Stick with your duo: every element pairs up for a bonus, from faster skills to healing. Bring a party of 2 or 3 and bots fill the empty seats, or open your party in Rooms so anyone can hop in. | 和搭档贴紧点：每种属性组合都有加成，从技能更快到回血都有。带 2 或 3 人的队伍来，空位由人机补上；也可以把队伍公开到房间里，谁都能加入。 | 和搭档贴紧点：每种属性组合都有自己的加成，有的让技能更快，有的能回血。带 2 或 3 人的队伍来，空位由人机补上；也可以在「房间」里公开队伍，谁都能加入。 |
+
+### W6. Free-for-all card — UNNATURAL
+
+最后站着的 is “last one standing” word for word; the game says 活到最后. 手气好？ asks “are you lucky?”; the offer is 想碰碰运气？
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Everyone vs everyone, last one standing takes the round. Feeling lucky? Roulette hands everyone a random fighter every round. | 人人皆是对手，最后站着的拿下这局。手气好？英雄轮盘每局给每人随机发一位英雄。 | 人人皆是对手，活到最后就拿下这局。想碰碰运气？英雄轮盘每局给每人随机发一位英雄。 |
+
+### W7. Golden Hour card — UNNATURAL
+
+每场对真人的对战 has 对 twice and stops the reader.
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Every match against real players in Golden Hour (Fri, Sat and Sun, 6 to 9 PM Pacific) counts for the weekend table: 3 points for a win, 1 for a loss. Play 3 to get on the board, the top 10 show in Ranks, and #1 takes the title Weekend Champion plus the Weekend Cup frame: gold laurels, a red ribbon and the Cup on top. Only the Cup gives it, so it's lowkey iconic. | 黄金时段（周五、周六、周日，太平洋时间晚 6 点到 9 点）里每场对真人的对战都计入周末榜：赢一场 3 分，输一场 1 分。打满 3 场就能上榜，前 10 名显示在段位里，第 1 名拿下称号「周末冠军」和周末杯头像框：金色月桂、红丝带，顶上还有奖杯。只有周末杯能拿到，低调但超有排面。 | 黄金时段（周五、周六、周日，太平洋时间晚 6 点到 9 点）里，每场真人对战都计入周末榜：赢一场 3 分，输一场 1 分。打满 3 场就能上榜，前 10 名显示在段位里，第 1 名拿下称号「周末冠军」和周末杯头像框：金色月桂、红丝带，顶上还有奖杯。只有周末杯能拿到，低调但超有排面。 |
+
+### W8. Dens — UNNATURAL
+
+“选好你的大厅窝在哪间屋” has to be read twice: 窝 is the verb “to curl up”, right before 小窝, the noun.
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Pick the room your Lobby chills in. 8 dens: 3 free, 3 that unlock as you level up and 2 more in the Shop. Your party hangs in the leader's den. | 选好你的大厅窝在哪间屋。8 个小窝：3 个免费，3 个随等级解锁，还有 2 个在商店。组队时大家都在队长的小窝里玩。 | 给你的大厅挑间喜欢的屋子。8 个小窝：3 个免费，3 个随等级解锁，还有 2 个在商店。组队时大家都在队长的小窝里玩。 |
+
+### W9. Mobile — UNNATURAL
+
+横屏手机 is a kind of phone that doesn't exist; it is the phone held sideways.
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| Made for phones held sideways, with controls made for thumbs. TussleTails for iPhone and iPad is free on the App Store: same account, same progress. On Android, install it straight from Chrome: no store, no wait. | 专为横屏手机打造，操作贴合拇指。TussleTails 的 iPhone 和 iPad 版已登陆 App Store，免费下载：同一账号，同一进度。Android 用户直接从 Chrome 安装就行：不用应用商店，也不用等。 | 专为手机横屏打造，操作贴合拇指。TussleTails 的 iPhone 和 iPad 版已登陆 App Store，免费下载：同一账号，同一进度。Android 用户直接从 Chrome 安装就行：不用应用商店，也不用等。 |
+| The game on a phone held sideways: a duel, a raid, the Plaza and a 2v2, with the touch controls under the thumbs | 横屏手机上的游戏画面：单挑、团本、广场和 2v2，触屏按键就在拇指下 | 手机横屏玩游戏的画面：单挑、团本、广场和 2v2，触屏按键就在拇指下 |
+
+### W10. Plaza, the TOP DASH board — UNNATURAL
+
+The board's own sign in the Plaza says 冲刺榜.
+
+| English (the key) | Today | New |
+| --- | --- | --- |
+| The TOP DASH board with this week's fastest laps beside the track | 跑道旁的冲刺排行榜，列着本周最快圈速 | 跑道旁的冲刺榜，列着本周最快圈速 |
+
+## Total
+
+| Part | Lines read | Findings kept | Lines to change |
+| --- | --- | --- | --- |
+| Story | 1,542 | 54 | 94 |
+| Game | 6,844 | 64 | 379 |
+| Website | 241 | 10 | 31 |
+| All | 8,627 | 128 | 504 |
