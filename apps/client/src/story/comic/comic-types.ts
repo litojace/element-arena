@@ -40,6 +40,12 @@ export interface PanelSpot {
    * reaches both at every panel shape (the Storm Twins' ribbon).
    */
   width?: number;
+  /**
+   * How far in from each end of `width` it stops, in percent of the panel's
+   * height: with `width` the distance between the two that hold it, how far
+   * their arms reach toward each other (spot-width.ts).
+   */
+  inset?: number;
 }
 
 /** Which way a figure looks (ComicActor.facing). */

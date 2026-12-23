@@ -389,8 +389,11 @@ the pose it holds (dragged by its tail). A thing that rolls in takes
 
 A figure's size follows the panel's height, but two figures stand apart by its
 width, so a thing held between them fits one panel shape only. Give its spot a
-`width`, in percent of the panel's width: how far apart they stand (the Storm
-Twins' ribbon). List it before them, so they stand over its ends.
+`width`, in percent of the panel's width: how far apart they stand, middle to
+middle, and `x` halfway (the Storm Twins' ribbon). Their arms grow with its
+height, so say how far those reach toward each other as `inset`, in percent of
+the panel's height: the thing stops that far in from each end
+(`spot-width.ts`). List it before them, so they stand over its ends.
 
 ## Lying down, upside down, dropping in
 

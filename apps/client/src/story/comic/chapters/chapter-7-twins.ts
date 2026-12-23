@@ -34,7 +34,7 @@ export const TOGETHER: ComicActor[] = [
     pose: "idle",
     mood: "happy",
     noShadow: true,
-    spot: { x: 50, bottom: 43, height: 7, width: 11.6 },
+    spot: { x: 50, bottom: 43, height: 7, width: 18, inset: 8 },
   },
   {
     who: "fizz",

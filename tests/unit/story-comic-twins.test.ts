@@ -8,9 +8,16 @@ import {
   threadAt,
   threadPath,
 } from "../../apps/client/src/story/comic/cast/storm-ribbon-fray";
-import { ribbonLine } from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
+import {
+  glowParts,
+  ribbonLine,
+} from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
 import { TWIN_MOODS } from "../../apps/client/src/story/comic/cast/storm-twins-rig";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import {
+  spotWidth,
+  spotWidthCss,
+} from "../../apps/client/src/story/comic/spot-width";
 
 const FRAME = 1 / 60;
 /** 12 s of frames. */
@@ -71,6 +78,18 @@ describe("the Storm Twins' ribbon in a comic", () => {
     }
   });
 
+  // It ended in a straight edge across the backdrop, at its full strength.
+  it("lights up little by little from each end", () => {
+    const line = ribbonLine(0, 0);
+    const over = (at: number) =>
+      glowParts(line).filter(({ part }) => part.includes(line[at])).length;
+    expect(over(0)).toBe(1);
+    for (let at = 1; at <= 10; at++)
+      expect(over(at) - over(at - 1), `point ${at}`).toBeLessThan(2);
+    expect(over(10)).toBeGreaterThan(4);
+    expect(over(10)).toBe(over(30));
+  });
+
   it("is as long as its panel asks, its threads never stretched", () => {
     expect(ribbonLine(0, 0, 3)[0].x).toBeCloseTo(3 * ribbonLine(0, 0)[0].x);
     const long = (wide: number) => {
@@ -123,20 +142,49 @@ describe("where a comic's panels lay the ribbon", () => {
         continue;
       }
       held++;
-      // In the curl of the arm that holds it, out beside the bell: as far
-      // from its middle as the twin is big, in percent of the panel's width.
+      // From one's middle to the other's, less how far each one's arm
+      // reaches: its curl is out beside its bell, as far as it is big.
       for (const [twin, side] of [
         [fizz!, 1],
         [crackle!, -1],
       ] as const) {
         expect(twin.grips, `${where}: ${twin.who} holds on`).toBe(side);
-        const reach = side * (ribbon.x - side * half - twin.spot.x);
-        const share = (reach * panel.width) / twin.spot.height;
-        expect(share, `${where}: ${twin.who}'s curl`).toBeGreaterThan(0.05);
-        expect(share, `${where}: ${twin.who}'s curl`).toBeLessThan(0.2);
+        expect(ribbon.x - side * half, `${where}: ${twin.who}`).toBeCloseTo(
+          twin.spot.x,
+          1,
+        );
+        const share = (ribbon.inset ?? 0) / twin.spot.height;
+        expect(share, `${where}: ${twin.who}'s curl`).toBeGreaterThan(0.29);
+        expect(share, `${where}: ${twin.who}'s curl`).toBeLessThan(0.41);
       }
     }
     expect(held).toBeGreaterThan(3);
+  });
+});
+
+describe("a thing held between two figures", () => {
+  // 852 by 393 and 1440 by 900: the ribbon sized by the panel's width alone
+  // stuck out of a hand on one or stopped short of it on the other.
+  it("ends as far from each of them at every panel shape", () => {
+    const spot = { width: 52, inset: 21.6 };
+    for (const panel of [
+      { width: 700, height: 249 },
+      { width: 1404, height: 576 },
+    ]) {
+      const apart = 0.52 * panel.width;
+      const reach = (apart - spotWidth(spot, panel)!) / 2;
+      expect(reach / panel.height).toBeCloseTo(0.216);
+    }
+    expect(spotWidth({}, { width: 700, height: 249 })).toBeUndefined();
+  });
+
+  it("asks a still for the same, with a plain width under it", () => {
+    expect(spotWidthCss({ width: 52, inset: 20 }, 2)).toEqual([
+      "72%",
+      "calc(104% - 80cqh)",
+    ]);
+    expect(spotWidthCss({ width: 38 })).toEqual(["38%"]);
+    expect(spotWidthCss({})).toEqual([]);
   });
 });
 

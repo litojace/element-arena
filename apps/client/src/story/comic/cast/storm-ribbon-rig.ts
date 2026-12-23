@@ -43,6 +43,24 @@ export function ribbonLine(
   });
 }
 
+/** In how many steps its light comes up from each end. */
+const GLOW_STEPS = 6;
+/**
+ * What its light is laid along: each half again and again, a little shorter
+ * at its outer end each time, so it fades there too. (One stroke a half
+ * ended in a straight edge across the backdrop.)
+ */
+export function glowParts(line: readonly RibbonPoint[]) {
+  const middle = (line.length - 1) / 2;
+  return Array.from({ length: GLOW_STEPS }, (_, step) => [
+    { part: line.slice(step, middle + 1), color: RIBBON_COLORS.fizz },
+    {
+      part: line.slice(middle, line.length - step),
+      color: RIBBON_COLORS.crackle,
+    },
+  ]).flat();
+}
+
 function paintRibbon(
   g: Phaser.GameObjects.Graphics,
   mood: Mood | undefined,
@@ -64,8 +82,11 @@ function paintRibbon(
       [26, 0.12],
       [17, 0.2],
     ])
-      for (const { part, color } of halves)
-        g.lineStyle(width, color, alpha * light).strokePoints(part, false);
+      for (const { part, color } of glowParts(line))
+        g.lineStyle(width, color, (alpha * light) / GLOW_STEPS).strokePoints(
+          part,
+          false,
+        );
   if (strained) {
     paintFraying(g, line, light, time);
     return;

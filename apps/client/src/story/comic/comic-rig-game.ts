@@ -38,6 +38,7 @@ import { championRig, poseAssets } from "./cast/champion";
 import { withThing } from "./cast/thing-in-hand";
 import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
+import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
@@ -393,12 +394,11 @@ export class ComicRigGame {
   private wideOf(
     { painted: { figure }, actor: { spot } }: LiveActor,
     scale: number,
-    width: number,
+    panel: { width: number; height: number },
   ) {
-    if (spot.width === undefined) return 1;
-    return (
-      ((spot.width / 100) * width) / (scale * (figure.right - figure.left))
-    );
+    const width = spotWidth(spot, panel);
+    if (width === undefined) return 1;
+    return width / (scale * (figure.right - figure.left));
   }
 
   /** Each part of the cast's art from as many pixels as it fills, once. */
@@ -431,7 +431,7 @@ export class ComicRigGame {
       const { spot } = c.actor;
       const tall = (spot.height / 100) * p.height;
       const scale = this.scaleOf(c, p.height);
-      const wide = this.wideOf(c, scale, p.width);
+      const wide = this.wideOf(c, scale, p);
       const x =
         (spot.x / 100) * p.width -
         (scale * wide * (figure.left + figure.right)) / 2 +

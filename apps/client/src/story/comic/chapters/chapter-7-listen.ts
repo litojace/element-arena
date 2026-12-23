@@ -68,7 +68,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               who: "ribbon",
               pose: "idle",
               noShadow: true,
-              spot: { x: 50, bottom: 45.8, height: 6.4, width: 38 },
+              spot: { x: 50, bottom: 45.8, height: 6.4, width: 48, inset: 14 },
             },
             {
               who: "fizz",

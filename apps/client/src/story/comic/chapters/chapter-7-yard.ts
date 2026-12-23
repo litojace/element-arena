@@ -209,7 +209,7 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 59.8, bottom: 26, height: 7, width: 16.4 },
+              spot: { x: 60, bottom: 26, height: 7, width: 24, inset: 9.5 },
             },
             {
               who: "fizz",
