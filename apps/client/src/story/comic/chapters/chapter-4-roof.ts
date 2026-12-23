@@ -161,11 +161,12 @@ export const CHAPTER_4_ROOF: Comic = {
           ],
           sounds: [
             {
-              // Mystowl's, off again mid-word.
+              // Mystowl's, off again mid-word: over its crest, on the side its
+              // bubble leaves free in every language.
               text: "z",
               layer: "mid",
-              x: 60.2,
-              bottom: 33,
+              x: 52.5,
+              bottom: 29,
               tilt: 8,
               size: "soft",
               at: 3500,

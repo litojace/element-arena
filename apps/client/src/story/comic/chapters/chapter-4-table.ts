@@ -28,13 +28,23 @@ const SEATS: Record<Seat, number> = {
   auralynx: 69.5,
   mystowl: 78.3,
 };
-/** The mochi they were given, held at the chest. */
-const mochi: ThingInHand = {
-  picture: "heights-mochi-dawn",
-  x: 13,
-  up: -5,
-  width: 13,
+/** Where each one's mochi is, from its chest as it faces right: on its near
+ *  paw, or on the deck before one with wings. */
+const MOCHI_AT: Record<Seat, Pick<ThingInHand, "x" | "up">> = {
+  you: { x: 10, up: -7 },
+  wombolder: { x: 14, up: -10 },
+  tidefin: { x: 10, up: -6 },
+  astrabun: { x: 12, up: -5 },
+  auralynx: { x: 11, up: -5 },
+  mystowl: { x: 20, up: -19 },
 };
+/** The mochi they were given, and nothing else in those hands. */
+const mochiOf = (who: Seat): ThingInHand => ({
+  picture: "heights-mochi-dawn",
+  width: 13,
+  ...MOCHI_AT[who],
+  ...(who === "you" ? {} : { fillsHands: true }),
+});
 /** Listeners look at who speaks; who speaks, and all of them if it is
  *  Snoozaku, look at the middle of the table. */
 const looksAt = (who: Seat, speaker?: Seat): Facing => {
@@ -45,7 +55,7 @@ const seated = (who: Seat, more: Partial<ComicActor> = {}): ComicActor => ({
   who,
   pose: "sit",
   mood: "normal",
-  has: mochi,
+  has: mochiOf(who),
   spot: { x: SEATS[who], bottom: HEIGHTS_GROUND.nestDeck, height: 21 },
   ...more,
 });

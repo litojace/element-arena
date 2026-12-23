@@ -3,6 +3,7 @@ import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { openHub, openPlayModes, skipTour } from "./helpers";
+import { comicsRead } from "./story-comics-read";
 
 // Every chapter's trail, open to walk, for the specs that look at all of
 // them (story-side-cards.spec.ts, story-trail.spec.ts).
@@ -46,6 +47,8 @@ export async function openWorld(page: Page, lang = "en") {
     },
     { state: ALL_OPEN, lang },
   );
+  // None opens itself over the trail.
+  await comicsRead(page);
   await openHub(page);
   await openPlayModes(page);
   await page.locator('.play-modes [data-play="story"]').click();

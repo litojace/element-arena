@@ -201,9 +201,10 @@ export const CHAPTER_4_NEST: Comic = {
               layer: "mid",
             },
             {
+              // Low enough that it fades out under the first bubble, not behind it.
               text: "ZZZZ…",
-              x: 17,
-              bottom: 46,
+              x: 15,
+              bottom: 36,
               tilt: -7,
               size: "loud",
               tinted: true,
