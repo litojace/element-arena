@@ -32,7 +32,7 @@ const old = (who: OldOne, x: number, looks: "left" | "down"): ComicActor[] => {
   const seat = {
     who,
     pose: "sit",
-    echo: "old",
+    echo: true,
     noShadow: true,
     spot: { x, bottom: 15, height: 34 },
   } as const;
@@ -48,7 +48,7 @@ const onItsFeet = (who: OldOne, x: number, at: number): ComicActor => ({
   pose: "sit",
   holds: [{ at, pose: "idle" }],
   facing: "left",
-  echo: "old",
+  echo: true,
   noShadow: true,
   has: MOSS[who].side,
   spot: { x, bottom: 7, height: 47 },

@@ -264,10 +264,15 @@ export interface ComicActor {
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number; stillThere?: true };
   /**
-   * An off-key Echo: see-through, as one figure. "old": one so old that it is
-   * nearly solid again, so whoever it was reads against what is behind it.
+   * An Echo: see-through, as one figure, in the violet it has in a fight
+   * (figure-wash.ts).
    */
-  echo?: boolean | "old";
+  echo?: boolean;
+  /**
+   * Somebody's copy of it that is no Echo (Inkpurr's, chapter 3):
+   * see-through, in its own colours.
+   */
+  copy?: boolean;
 }
 
 /**

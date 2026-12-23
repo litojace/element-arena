@@ -171,6 +171,11 @@ All of these are optional:
 | `from`     | Which of the panel's actors, by its place in their list, when several are the same one. The real one is taken before an Echo (`echo: true`) without it.                                                                                            |
 | `until`    | When the bubble fades out again while its panel plays on, ms.                                                                                                                                                                                      |
 
+An Echo (`echo: true` on its actor) is see-through and violet, as the one a
+player then fights (`figure-wash.ts`). Somebody's copy that is no Echo
+(Inkpurr's, chapter 3) takes `copy: true` instead: see-through, in its own
+colours.
+
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,
@@ -284,7 +289,6 @@ it is drawn on top. Nobody stands inside a thing.
 | `looms`              | a crowd as tall as it looks to someone small, then its own size           |
 | `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does |
 | `leaves.stillThere`  | the still keeps somebody whose going is what the panel is about           |
-| `echo: "old"`        | an Echo so old that it is nearly solid                                    |
 | `silhouette`, `haze` | only its shape, with that much night air before it                        |
 
 A backdrop's `sun` says from which side a low sun shines, and `lamp` is the one

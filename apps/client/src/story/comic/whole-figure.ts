@@ -8,23 +8,13 @@
  * the comic's game uses (comic-rig-game.ts).
  */
 import type Phaser from "phaser";
+import { layOver, type Wash } from "./figure-wash";
 
 type CanvasRenderer = Phaser.Renderer.Canvas.CanvasRenderer;
 
 /** Phaser's extern draws nothing on a canvas; this is its drawing step. */
 interface CanvasMark extends Phaser.GameObjects.Extern {
   renderCanvas(renderer: CanvasRenderer): void;
-}
-
-/** Everything drawn on `sheet` so far, black. */
-function blacken(sheet: CanvasRenderingContext2D) {
-  sheet.save();
-  sheet.setTransform(1, 0, 0, 1, 0, 0);
-  sheet.globalAlpha = 1;
-  sheet.globalCompositeOperation = "source-in";
-  sheet.fillStyle = "#000";
-  sheet.fillRect(0, 0, sheet.canvas.width, sheet.canvas.height);
-  sheet.restore();
 }
 
 export class WholeFigure {
@@ -37,14 +27,14 @@ export class WholeFigure {
   private panel?: CanvasRenderingContext2D;
 
   /**
-   * For all that is drawn over depth `from` and under `to`. `silhouette`:
-   * only its shape, black (its still: story.css, .is-silhouette).
+   * For all that is drawn over depth `from` and under `to`, with `wash`
+   * laid over it: an Echo's pale violet, a silhouette's black.
    */
   constructor(
     scene: Phaser.Scene,
     from: number,
     to: number,
-    private readonly silhouette = false,
+    private readonly wash?: Wash,
   ) {
     const mark = (
       depth: number,
@@ -62,7 +52,7 @@ export class WholeFigure {
   }
 
   private begin(renderer: CanvasRenderer) {
-    if (this.alpha >= 1 && this.floor === Infinity && !this.silhouette) return;
+    if (this.alpha >= 1 && this.floor === Infinity && !this.wash) return;
     const panel = renderer.currentContext;
     const { width, height } = panel.canvas;
     // (Setting a canvas's size also clears it.)
@@ -81,7 +71,7 @@ export class WholeFigure {
     const { panel } = this;
     if (!panel) return;
     this.panel = undefined;
-    if (this.silhouette) blacken(renderer.currentContext);
+    if (this.wash) layOver(renderer.currentContext, this.wash);
     renderer.currentContext = panel;
     panel.save();
     panel.setTransform(1, 0, 0, 1, 0, 0);

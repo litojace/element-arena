@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { eyeSpans } from "../../apps/client/src/story/comic/cast/closed-eyes";
+import {
+  eyeSpans,
+  lidLine,
+} from "../../apps/client/src/story/comic/cast/closed-eyes";
 
 /** A picture from rows of text: "#" painted, "." clear, "o" too faint. */
 const alphaOf = (rows: string[]) => (x: number, y: number) =>
@@ -22,5 +25,15 @@ describe("a sleeper's closed eyes", () => {
       [0, 2],
       [4, 6],
     ]);
+  });
+});
+
+describe("a closed eye's line", () => {
+  const width = 20;
+  it("sags in sleep and arches in a smile, never flat", () => {
+    const asleep = lidLine("asleep", 0, width, 40);
+    const smiling = lidLine("smiling", 0, width, 40);
+    expect(asleep.middle - asleep.ends).toBeGreaterThan(width / 2);
+    expect(smiling.ends - smiling.middle).toBeGreaterThan(width / 2);
   });
 });

@@ -15,7 +15,7 @@ const sitsDown = (who: OldOne, x: number, at: number): ComicActor => ({
   pose: "idle",
   holds: [{ at, pose: "sit" }],
   facing: "left",
-  echo: "old",
+  echo: true,
   noShadow: true,
   has: MOSS[who].side,
   spot: { x, bottom: 15, height: 34 },

@@ -232,16 +232,19 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 /** Which way an actor looks once its panel has played (what its still shows). */
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
-/** How much of an Echo shows: any, and one that has sat there for ages. */
-export const ECHO_ALPHA = 0.65,
-  OLD_ECHO_ALPHA = 0.82;
+/** How much of an Echo shows: enough to stand there, the wall still through. */
+export const ECHO_ALPHA = 0.72;
+/** How much of a copy that is no Echo shows. */
+export const COPY_ALPHA = 0.65;
 /** How dark a silhouette lies on its wall. */
 const SILHOUETTE_ALPHA = 0.66;
-/** How much of a figure shows: less of an Echo, or of a shadow on a wall. (One
- *  in the night air is as solid as its crowd, whatever the air.) */
-function solidity({ echo, silhouette, haze }: ComicActor) {
-  if (echo) return echo === "old" ? OLD_ECHO_ALPHA : ECHO_ALPHA;
-  return silhouette && haze === undefined ? SILHOUETTE_ALPHA : 1;
+/** How much of an actor shows when all of it is there: less of an Echo, a
+ *  copy, or a shadow on a wall. (A shape in the night air is as solid as its
+ *  crowd, whatever the air.) */
+export function ownAlpha(a: ComicActor) {
+  if (a.echo) return ECHO_ALPHA;
+  if (a.copy) return COPY_ALPHA;
+  return a.silhouette && a.haze === undefined ? SILHOUETTE_ALPHA : 1;
 }
 
 /** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
@@ -249,7 +252,7 @@ export function alphaAt(a: ComicActor, ms: number): number {
   const part = (s: { at: number; ms: number }) =>
     Math.min(1, Math.max(0, (ms - s.at) / s.ms));
   return (
-    solidity(a) *
+    ownAlpha(a) *
     (a.comes ? part(a.comes) : 1) *
     (a.leaves ? 1 - part(a.leaves) : 1)
   );

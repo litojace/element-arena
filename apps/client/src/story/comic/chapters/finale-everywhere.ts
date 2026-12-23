@@ -55,7 +55,7 @@ const oldEcho = (who: OldOne, side: 1 | -1): ComicActor => ({
   who,
   pose: "sit",
   facing: side > 0 ? "right" : "left",
-  echo: "old",
+  echo: true,
   noShadow: true,
   has: MOSS[who].side,
   mood: "normal",

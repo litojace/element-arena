@@ -182,21 +182,66 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
     const replies = [...root.querySelectorAll(".sc-reply")].map(R);
     if (replies.some((r) => Math.abs(r.width - replies[0].width) > 0.5))
       out.push(`replies differ in width: ${replies.map((r) => r.width)}`);
-    // How far down a painted figure its crown is: the first row with a
-    // real run of solid pixels (sparkles drawn around a figure are a few
-    // pixels across).
-    const crownShare = (canvas: HTMLCanvasElement) => {
+    /** Solid pixels in each row of a painted figure. */
+    const solidRows = (canvas: HTMLCanvasElement) => {
       const { width, height } = canvas;
       const pixels = canvas
         .getContext("2d")!
         .getImageData(0, 0, width, height).data;
-      for (let y = 0; y < height; y++) {
+      return Array.from({ length: height }, (_, y) => {
         let n = 0;
         for (let x = 0; x < width; x++)
           if (pixels[(y * width + x) * 4 + 3] >= 200) n++;
-        if (n >= Math.max(3, width * 0.04)) return y / height;
-      }
-      return 0;
+        return n;
+      });
+    };
+    // How far down a painted figure its crown is: the first row with a
+    // real run of solid pixels (sparkles drawn around a figure are a few
+    // pixels across).
+    const crownShare = (canvas: HTMLCanvasElement) => {
+      const rows = solidRows(canvas);
+      const crown = rows.findIndex(
+        (n) => n >= Math.max(3, canvas.width * 0.04),
+      );
+      return Math.max(0, crown) / rows.length;
+    };
+    /** A figure's face: the middle of its top, down from where its head is
+     *  two thirds as wide as it gets (leaves or a crest are no face). */
+    const faceOf = (f: HTMLCanvasElement) => {
+      const at = R(f);
+      const crown = crownShare(f);
+      const chin = crown + (1 - crown) * 0.4;
+      const head = solidRows(f).slice(0, Math.ceil(f.height * chin));
+      const brow =
+        head.findIndex((n) => n >= (Math.max(...head) * 2) / 3) / f.height;
+      return new DOMRect(
+        at.left + at.width * 0.2,
+        at.top + at.height * brow,
+        at.width * 0.6,
+        at.height * (chin - brow),
+      );
+    };
+    /** All a drifting sound passes over, from its animation's own frames. */
+    const driftOf = (sfx: HTMLElement) => {
+      const drift = sfx
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === "sc-drift");
+      if (!drift) return R(sfx);
+      const { delay = 0, duration = 0 } = drift.effect!.getTiming();
+      const was = drift.currentTime;
+      const boxes = [0.16, 0.6, 0.9].map((share) => {
+        drift.currentTime = delay + Number(duration) * share;
+        return R(sfx);
+      });
+      drift.currentTime = was;
+      const left = Math.min(...boxes.map((b) => b.left));
+      const top = Math.min(...boxes.map((b) => b.top));
+      return new DOMRect(
+        left,
+        top,
+        Math.max(...boxes.map((b) => b.right)) - left,
+        Math.max(...boxes.map((b) => b.bottom)) - top,
+      );
     };
     for (const panel of root.querySelectorAll(
       ".sc-page.is-current .sc-panel",
@@ -224,6 +269,26 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
+      // A soft one never drifts over a face, from where it starts to where
+      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      for (const sfx of panel.querySelectorAll<HTMLElement>(
+        ".sc-sound.is-drift",
+      )) {
+        const path = driftOf(sfx);
+        for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
+          ".sc-actor",
+        )) {
+          const at = faceOf(fig);
+          const w =
+            Math.min(path.right, at.right) - Math.max(path.left, at.left);
+          const h =
+            Math.min(path.bottom, at.bottom) - Math.max(path.top, at.top);
+          if (w > 4 && h > 4)
+            out.push(
+              `sound drifts over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
+            );
+        }
+      }
       // "You" under your fighter: its top clear of the feet, and over the
       // live figures' canvas, which would cover a capital's mark (Spanish
       // "TÚ" read "TU", 19 Dec).

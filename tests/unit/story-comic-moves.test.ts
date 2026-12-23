@@ -9,8 +9,8 @@ import {
   uniquePoses,
 } from "../../apps/client/src/story/comic/comic-actors";
 import {
+  COPY_ALPHA,
   ECHO_ALPHA,
-  OLD_ECHO_ALPHA,
   actorFrame,
   alphaAt,
   asleepAt,
@@ -20,6 +20,7 @@ import {
   stillAlpha,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { washOf } from "../../apps/client/src/story/comic/figure-wash";
 import type {
   ComicActor,
   ComicPanel,
@@ -140,11 +141,6 @@ describe("how a figure shows and looks", () => {
     expect(alphaAt(echo, 1400)).toBe(0);
     expect(alphaAt(echo, 1800)).toBeCloseTo(ECHO_ALPHA / 2);
     expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
-    // One so old that it is nearly solid again: more of it shows, never all.
-    const old = alphaAt({ ...echo, echo: "old" }, Infinity);
-    expect(old).toBe(OLD_ECHO_ALPHA);
-    expect(old).toBeGreaterThan(ECHO_ALPHA);
-    expect(old).toBeLessThan(1);
   });
 
   it("nods off when its time comes, and its still sleeps", () => {
@@ -168,7 +164,8 @@ describe("how a figure shows and looks", () => {
       silhouette: true,
       spot: SPOT,
     };
-    expect(alphaAt(shade, 0)).toBeGreaterThan(ECHO_ALPHA);
+    // (Dark enough to be a shape on its own.)
+    expect(alphaAt(shade, 0)).toBeGreaterThan(0.6);
     expect(alphaAt(shade, 0)).toBeLessThan(1);
     const order = {
       who: "voltkit",
@@ -286,5 +283,37 @@ describe("the poses a comic paints", () => {
       expect(poses).toHaveLength(1);
       expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
     }
+  });
+});
+
+describe("the wash over a figure", () => {
+  const RED = 1,
+    GREEN = 3,
+    BLUE = 5;
+  const part = (color: string, at: number) =>
+    parseInt(color.slice(at, at + 2), 16);
+
+  it("lays violet over an Echo, and lets its face and clothes through", () => {
+    const { color, alpha } = washOf({ echo: true })!;
+    expect(part(color, BLUE)).toBeGreaterThan(part(color, RED));
+    expect(part(color, RED)).toBeGreaterThan(part(color, GREEN));
+    expect(alpha).toBeGreaterThan(0.3);
+    expect(alpha).toBeLessThan(0.6);
+  });
+  it("leaves a copy that is no Echo in its own colours, see-through", () => {
+    // Inkpurr's, chapter 3: a player must not take it for an Echo.
+    const copy: ComicActor = {
+      who: "shadopus",
+      pose: "idle",
+      copy: true,
+      spot: SPOT,
+    };
+    expect(washOf(copy)).toBeUndefined();
+    expect(alphaAt(copy, Infinity)).toBe(COPY_ALPHA);
+    expect(COPY_ALPHA).toBeLessThan(1);
+  });
+  it("leaves only a silhouette's shape, and everyone else as they are", () => {
+    expect(washOf({ silhouette: true })).toEqual({ color: "#000", alpha: 1 });
+    expect(washOf({})).toBeUndefined();
   });
 });
