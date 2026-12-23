@@ -125,7 +125,7 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.noNoteMissed": "Không trật nốt nào",
-  "story.goal.bumpBack": "Húc chào lại trong nửa giây",
+  "story.goal.bumpBack": "Húc chào lại trong nửa giây sau cú húc của bạn ấy",
   "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",
   "story.goal.championOf": "Thắng bằng {names}",
 };

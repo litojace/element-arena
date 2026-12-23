@@ -234,6 +234,8 @@ export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
 /** How much of an Echo shows: enough to stand there, the wall still through. */
 export const ECHO_ALPHA = 0.72;
+/** One before a busy wall: more, so the wall's lines don't cross its face. */
+export const DENSE_ECHO_ALPHA = 0.9;
 /** How much of a copy that is no Echo shows. */
 export const COPY_ALPHA = 0.65;
 /** How dark a silhouette lies on its wall. */
@@ -242,7 +244,7 @@ const SILHOUETTE_ALPHA = 0.66;
  *  copy, or a shadow on a wall. (A shape in the night air is as solid as its
  *  crowd, whatever the air.) */
 export function ownAlpha(a: ComicActor) {
-  if (a.echo) return ECHO_ALPHA;
+  if (a.echo) return a.echo === "dense" ? DENSE_ECHO_ALPHA : ECHO_ALPHA;
   if (a.copy) return COPY_ALPHA;
   return a.silhouette && a.haze === undefined ? SILHOUETTE_ALPHA : 1;
 }

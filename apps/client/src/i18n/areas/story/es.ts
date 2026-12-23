@@ -135,7 +135,7 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
   "story.goal.dodgeBorrowed": "Que el movimiento prestado de la élite no te dé",
   "story.goal.noNoteMissed": "No falles ni una nota",
-  "story.goal.bumpBack": "Devuelve el topetazo en medio segundo",
+  "story.goal.bumpBack": "Devuelve el topetazo antes de medio segundo",
   "story.goal.landsUnder": "Recibe su topetazo en menos de {s} s",
   "story.goal.championOf": "Gana con {names}",
 };
