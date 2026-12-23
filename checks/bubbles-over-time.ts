@@ -143,7 +143,12 @@ export async function readsBack(page: Page, panel: ComicPanel) {
     .evaluate((p) =>
       [...p.querySelectorAll(".sc-bubble")].map((e) => {
         const r = e.getBoundingClientRect();
-        return { x: r.left + r.width / 2, t: r.top, b: r.bottom };
+        return {
+          x: r.left + r.width / 2,
+          t: r.top,
+          b: r.bottom,
+          w: r.width,
+        };
       }),
     );
   const out: string[] = [];
@@ -151,7 +156,13 @@ export async function readsBack(page: Page, panel: ComicPanel) {
     for (let j = i + 1; j < b.length; j++) {
       if ((panel.bubbles![i].until ?? Infinity) <= (panel.bubbles![j].at ?? 0))
         continue;
-      if (b[j].x < b[i].x - 24 && b[j].t < b[i].t + 0.7 * (b[i].b - b[i].t))
+      const left = b[i].x - b[j].x;
+      // Clearly beside it: any shared row is enough to be read first.
+      const beside = left > 0.35 * (b[i].w + b[j].w) && b[j].t < b[i].b - 4;
+      // Mostly over one another: a good part of the first's height.
+      const barelyLower =
+        left > 24 && b[j].t < b[i].t + 0.7 * (b[i].b - b[i].t);
+      if (beside || barelyLower)
         out.push(
           `READS BACK ${panel.bubbles![j].line} ${Math.round(b[i].x - b[j].x)} px left of ${panel.bubbles![i].line}, only ${Math.round(b[j].t - b[i].t)} px lower`,
         );

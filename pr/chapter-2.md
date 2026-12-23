@@ -6,7 +6,7 @@ Everything stays behind `STORY_MODE_ON` and `STORY_ENABLED`, both still off, and
 ## What is in it
 - Eight stages (six on the trail, two side), their rules, goals, first-clear pay and Encores: `packages/shared/src/story/chapters/c2.ts`.
 - The Keeper's lost-and-tried-again phase, "Nobody Leaves": `apps/server/src/story/keepers/`.
-- The comic: 63 pages (counted along one path of replies) in six languages, its painted backdrops, residents and recorded sounds.
+- The comic: 70 pages (counted along one path of replies) in six languages, its painted backdrops, residents and recorded sounds.
 - Stage 2's gems are drawn as Coral's pearls. The rule, its numbers and every other room's gems are unchanged.
 
 ## Is it winnable? (trail, share of wins)
