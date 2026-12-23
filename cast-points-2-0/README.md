@@ -31,6 +31,9 @@ In `landmarks-2-0.patch`, with the 2.0 bodies:
   something else keeps it: only a held piece whose drawing marks a head
   (`data-held="head"`) is a mallet.
 - The big mallet starts in the paw (it left a gap of 3 px the small one used to hide).
+- Seen from behind, the big mallet is swung from the paw that held the small one
+  (`astrabun-from-behind.webp`). By the end of a basic attack the swing has gone round to
+  her right, so the handle passes in front of her and shows on that side.
 - Alma Mexicana's ribbons are marked as part of its mallet (`skins/modern-mex.ts`), so they
   go with it. The two `rig-bounds` input files follow that mark; the crops are the same.
 - Tidefin's two drops leave the paw in Stars & Stripes, which has no blade
