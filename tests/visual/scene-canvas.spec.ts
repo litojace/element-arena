@@ -294,10 +294,10 @@ for (const d of DEVICES)
   }) => {
     test.setTimeout(150_000);
     const { context, page, errors } = await open(browser, d, WORN);
-    // In each frame, as it is painted: every champion on show is drawn (making room
-    // for a friend resizes its canvas, which empties it), and every scene's
-    // canvas against its fighter's, with the opaque pixels on its edges the
-    // screen shows.
+    // In each frame, as it is painted: every champion on show is drawn
+    // (making room for a friend resizes its canvas, which empties it), and
+    // every scene's canvas against its fighter's, with the opaque pixels on
+    // its edges the screen shows.
     await page.evaluate((least) => {
       const w = window as any;
       w.__scenes = { most: 0, apart: 0, cut: [], blank: [] };
