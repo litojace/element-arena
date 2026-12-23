@@ -71,7 +71,7 @@ async function play(
   }
   for (let f = first; f < last; f++)
     for (const i of f % 2 ? [0, 1] : [1, 0])
-      times[i].push(mean(await lanes[i].time(f)));
+      times[i].push(await lanes[i].time(f));
   return { today: times[0], now: times[1] };
 }
 function summary({ today, now }: Pair) {
