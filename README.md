@@ -8,8 +8,8 @@ two goals (`c3-t2`) and the longest reason any chapter has. Before is
 - `card-667-vi.webp`: 667x375, Vietnamese, before the first win
 - `card-852-es.webp`: 852x393 with the island, Spanish, won
 
-- `notebook-667-en.webp`: the Notebook's star chests, 667x375, English, before
-  (`e5569768d`, the same as main) and after (`295cd23a2`), from
-  `tests/visual/story-map.spec.ts`
+- `notebook-667.webp`: the Notebook at 667x375, before (`e5569768d`, the same as
+  main) and after (`95d095a57`): 17 comics as test data, chapters 1 and 3 as they
+  are on `claude/story-on-new-cast`, the list scrolled, and "So far"
 
 Pictures only: this branch is never merged.
