@@ -22,6 +22,7 @@ const read = (lang: keyof typeof LINES) => {
   return {
     hiding: lines["story.keeper.hiding"].replace("{title} · ", ""),
     stop: lines["story.line.c3StopHitting"],
+    youCarry: lines["story.line.c3YouCarry"],
     carry: lines["story.keeper.light.carry"],
     hang: lines["story.keeper.light.hang"],
     stay: lines["story.keeper.light.stay"],
@@ -107,10 +108,12 @@ for (const lang of ["es", "vi"] as const)
         await page.waitForTimeout(500);
         await expectMarksWhole(page, name("stop"));
         await snap(page, info, name("stop"));
-        // Duskveil's lantern is in your hands, and its line has been read.
+        // Duskveil's lantern is in your hands; its line is seen, then read.
         await handed(page);
         await calm(page);
-        await run(page, 5, MIDDLE);
+        await run(page, 2.5, MIDDLE);
+        await cue(says.youCarry);
+        await run(page, 3.2, MIDDLE);
         await cue(says.carry);
         await page.waitForTimeout(500);
         await expectMarksWhole(page, name("carry"));
