@@ -83,7 +83,10 @@ export function splat(
   });
 }
 
-/** The lump of foam a splash leaves on what it hit, breaking up at once. */
+/** Seconds the foam a splash leaves holds, and until it has faded. */
+const HOLDS = 0.12,
+  FOAMS = 0.32;
+/** The lump of foam a splash leaves on what it hit, sliding apart. */
 export function lather(
   g: G,
   x: number,
@@ -92,16 +95,16 @@ export function lather(
   t: number,
   seed: number,
 ) {
-  const lump = r * (0.32 - 0.9 * t) * smoothstep(-0.02, 0.03, t);
-  if (lump <= 1) return;
+  if (t >= FOAMS) return;
+  const lump = r * 0.3 * smoothstep(-0.02, 0.03, t);
   foamBank(
     g,
     [-0.9, 0.95, 0.1].map((off, i) => ({
-      x: x + off * lump * (1 + 5 * t),
+      x: x + off * lump * (1 + 1.6 * t),
       y: y - (i === 2 ? lump * 0.5 : 0),
       r: lump * (0.8 + 0.3 * hash(seed + i)),
     })),
-    smoothstep(1, 2.4, lump),
+    1 - smoothstep(HOLDS, FOAMS, t),
   );
 }
 

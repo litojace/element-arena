@@ -10,7 +10,7 @@ import { facetTones } from "./splinters";
 /**
  * Facet Guard: six pointed crystals stand round her feet, hip high, and
  * turn while the guard holds, catching the light in turn. The moment it is
- * over they stop, drop flat and fade. They stay under her chin.
+ * over they stop where they are and fade, standing. They stay under her chin.
  */
 const PANES = 6;
 /** Half the ring they walk, across and down, round her `FEET`. */
@@ -19,8 +19,8 @@ const WIDE = 36,
   FEET = 18;
 const HIGH = 29,
   HALF = 9;
-/** Seconds to drop and fade, and to turn once round. */
-const GOES = 0.38,
+/** Seconds to fade, and to turn once round. */
+const GOES = 0.3,
   ROUND = 2.6;
 
 /** One crystal on its foot at `at`: `face` is how much of it we see. */
@@ -71,8 +71,7 @@ function drawGuard(fx: Fx, { held, age, gone }: Moment<Guard>) {
   const up = smoothstep(-0.04, 0.1, age),
     // They stop turning as it ends.
     turned = fx.reduced ? 0.4 : age - gone * GOES,
-    drop = smoothstep(0, 0.45, gone),
-    alpha = up * (1 - smoothstep(0.55, 1, gone)),
+    alpha = up * (1 - smoothstep(0, 1, gone)),
     { at, color } = held;
   Array.from({ length: PANES }, (_, i) => {
     const a = (i / PANES + turned / ROUND) * TAU;
@@ -80,19 +79,18 @@ function drawGuard(fx: Fx, { held, age, gone }: Moment<Guard>) {
   })
     .sort((p, q) => p.near - q.near)
     .forEach(({ i, a, near }) => {
-      const out = 1.25 - 0.25 * up + 0.12 * drop,
-        lands = 9 * drop,
+      const out = 1.25 - 0.25 * up,
         // A gleam passes over whichever faces the light.
         shine = 0.75 * Math.max(0, Math.cos(a - Math.PI * 1.15)) ** 8;
       pane(
         fx,
         {
           x: at.x + Math.cos(a) * WIDE * out,
-          y: at.y + FEET + near * DEEP * out + lands * 0.4,
+          y: at.y + FEET + near * DEEP * out,
         },
         near,
-        HIGH * up * (1 - 0.82 * drop),
-        shine * (1 - drop),
+        HIGH * up,
+        shine,
         facetTones(color, i),
         alpha,
       );

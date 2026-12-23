@@ -4,6 +4,7 @@ import { landmark } from "../../fx-bits/landmarks";
 import {
   WATER,
   bead,
+  crown,
   foamBank,
   waterRope,
   type Stretch,
@@ -18,15 +19,28 @@ import { soaked } from "./splat";
  * Gill Siphon: "Tether the enemy nearest your aim, draining it." A hose of
  * water hangs between them, heavy enough to sag. It sucks at the enemy with a
  * mouth of foam, and gulps bulge along it to Tidefin's gills, one for each
- * tick of damage. Let go, it parts in the middle and both ends drop.
+ * tick of damage. Let go, it parts in the middle: both ends drop and fade at
+ * their full thickness, and a few drops fall from the break and splash.
  */
 /** Seconds: across to the enemy, between gulps, along the hose, and gone. */
 const REACHES = 0.12,
   EVERY = 0.3,
   TRAVELS = 0.62,
-  GOES = 0.42;
+  GOES = 0.48;
 /** How far over the floor its lowest point hangs (px). */
 const CLEARS = 11;
+/** How far along from the middle the break opens, each way. */
+const PARTS = 0.26;
+/** What falls from the break: [along from the middle, size, seconds later]. */
+const SPILT = [
+  [0.02, 4.4, 0],
+  [-0.12, 3, 0.03],
+  [0.17, 3.5, 0.05],
+  [-0.21, 2.3, 0.07],
+] as const;
+/** How a spilt drop falls (px a second, squared), and how long its splash is. */
+const FALLS = 900,
+  SPLASHES = 0.15;
 const GILLS = ["gillL", "gillR"] as const;
 
 interface Hose {
@@ -67,8 +81,8 @@ function drawHose(fx: Fx, { held, age, gone }: Moment<Hose>) {
       ) * reach,
     time = fx.reduced ? 0 : fx.time / 1000,
     // The two ends fall away from where it parted.
-    gap = 0.5 * smoothstep(0, 0.9, gone),
-    alpha = 1 - smoothstep(0.6, 1, gone),
+    gap = fx.reduced ? 0 : PARTS * smoothstep(0, 0.6, gone),
+    alpha = 1 - smoothstep(0.35, 0.95, gone),
     at = (t: number) => ({
       x: gill.x + (to.x - gill.x) * t,
       y: Math.min(
@@ -83,43 +97,63 @@ function drawHose(fx: Fx, { held, age, gone }: Moment<Hose>) {
       const n = Math.max(3, Math.round(((till - from) * long) / 5));
       return Array.from({ length: n + 1 }, (_, i) => {
         const t = from + ((till - from) * i) / n,
-          torn = gone
+          torn = gap
             ? smoothstep(0, 0.14, Math.abs(t - 0.5) - gap)
             : // A round end while it is still on its way.
               reach < 1
               ? Math.sqrt(1 - Math.max(0, (t - 0.9) / 0.1) ** 2)
               : 1;
-        return { ...at(t), w: thickness(t, age) * torn * (1 - 0.3 * gone) };
+        return { ...at(t), w: thickness(t, age) * torn };
       });
     };
   shadow(fx, held, to, 0.26 * alpha * (1 - gone));
   // Out from behind his head, over whatever it reaches.
   const g = foe.y > held.ground + 14 ? fx.solid : fx.stand(held.ground - 5);
-  if (!gone) {
-    waterRope(g, stretch(0, 1), color);
-    if (reach === 1) inside(g, stretch(0, 1), held.color, age, time);
-  } else {
-    if (gap < 0.44) {
-      waterRope(g, stretch(0, 0.5 - gap), color, alpha);
-      waterRope(g, stretch(0.5 + gap, 1), color, alpha);
-    }
-    // What was in the gap comes down as beads, no lower than the ground.
-    for (let i = 0; i < 6; i++) {
-      const t = 0.5 + (i - 2.5) * 0.09,
-        late = Math.min(1, Math.max(0, gone * 1.5 - Math.abs(t - 0.5)));
-      if (Math.abs(t - 0.5) >= gap) continue;
-      const p = at(t);
-      bead(
-        fx.solid,
-        p.x + 5 * (hash(i + 8) - 0.5),
-        Math.min(floor(t), p.y + (14 + 22 * hash(i)) * late * late),
-        1.8 + 1.8 * hash(i + 3),
+  if (gap) {
+    waterRope(g, stretch(0, 0.5 - gap), color, alpha);
+    waterRope(g, stretch(0.5 + gap, 1), color, alpha);
+    SPILT.forEach(([off, r, late]) => {
+      const t = 0.5 + off,
+        from = gill.y + (to.y - gill.y) * t + Math.sin(Math.PI * t) * sag;
+      spill(
+        fx,
+        { x: gill.x + (to.x - gill.x) * t, y: Math.min(from, floor(t)) },
+        floor(t),
+        r,
         color,
-        alpha,
+        gone * GOES - late,
       );
-    }
+    });
+  } else {
+    waterRope(g, stretch(0, 1), color, alpha);
+    if (reach === 1 && !gone) inside(g, stretch(0, 1), color, age, time);
   }
   if (reach > 0.9) mouth(fx, to, time, alpha * (1 - gone));
+}
+
+/** One drop from the break, `t` seconds in: it falls, and splashes once. */
+function spill(
+  fx: Fx,
+  from: { x: number; y: number },
+  ground: number,
+  r: number,
+  color: number,
+  t: number,
+) {
+  if (t < 0) return;
+  const lands = Math.sqrt((2 * (ground - from.y)) / FALLS),
+    k = (t - lands) / SPLASHES;
+  if (k < 0) bead(fx.solid, from.x, from.y + (FALLS * t * t) / 2, r, color);
+  else if (k < 1)
+    crown(
+      fx.solid,
+      from.x,
+      ground,
+      r * (2.1 + 0.9 * k),
+      r * 2.6 * smoothstep(-0.4, 0.3, k),
+      color,
+      1 - smoothstep(0.35, 1, k),
+    );
 }
 
 /** What is in it: light broken up along its top, and air in each gulp. */
