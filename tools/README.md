@@ -11,10 +11,8 @@ Kept here so that a fresh container can take the pictures again. Never merged.
 
 ## Still open (LEAD, 23 Dec)
 
-- Chinese, Japanese and Korean over all 14 comics; look by eye at Vietnamese and
-  Spanish at 667x375 too.
-- The last small commit on the shared comic head (`fillsHands`, `dense`): take it
-  with the next merge of main.
+- Chinese, Japanese and Korean over all 14 comics. (Vietnamese and Spanish at
+  667x375 were looked at on 1624d0666.)
 - The seven known red unit tests (four in story-trail-paint, story-briefing-line,
   story-why, story-win) must be green or explained before the pull request.
 - No pull request until chapter 2's comic is on main and LEAD writes.
