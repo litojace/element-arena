@@ -16,34 +16,47 @@ import {
  *  large: with `shape`, `strip` and what is made of them, no blends. */
 export type Pose = (g: G, s: AuraStage, a: number, k: number) => void;
 
-/** Poses in a whole turn: under a degree apart, too fine to see it step. A prime,
- *  so things spread round the ring don't all step in one frame.
- *  Each takes about 3 KB. */
-const POSES = 431;
+/** Poses in a whole turn: a quarter of a degree apart, so what turns moves
+ *  under a tenth of a unit between two, and is never seen to step. A prime, so things
+ *  spread round the ring don't all step in one frame. Each takes 1 to 2 KB. */
+const POSES = 1499;
+/** How finely a pose keeps its corners, in parts of a unit. */
+const PARTS = 128;
 /** One pose's triangles, round its own middle at its own size. */
 interface Kept {
-  /** Three numbers a color: the color, how strong, where its corners end. */
-  tones: number[];
-  corners: Float32Array;
+  /** Each color in turn, how strong it is and where its corners end. */
+  colors: Uint32Array;
+  alphas: Float32Array;
+  ends: Uint16Array;
+  corners: Int16Array;
 }
 
 function keep(draw: (g: G) => void): Kept {
-  const tones: number[] = [],
+  const colors: number[] = [],
+    alphas: number[] = [],
+    ends: number[] = [],
     corners: number[] = [];
   const g = {
     ...TRIANGLES,
     fillStyle(color: number, alpha = 1) {
-      tones.push(color, alpha, corners.length);
+      colors.push(color);
+      alphas.push(alpha);
+      ends.push(corners.length);
       return g;
     },
     fillTriangle(...at: number[]) {
-      corners.push(...at);
-      tones[tones.length - 1] = corners.length;
+      for (const v of at) corners.push(Math.round(v * PARTS));
+      ends[ends.length - 1] = corners.length;
       return g;
     },
   };
   draw(g as unknown as G);
-  return { tones, corners: Float32Array.from(corners) };
+  return {
+    colors: Uint32Array.from(colors),
+    alphas: Float32Array.from(alphas),
+    ends: Uint16Array.from(ends),
+    corners: Int16Array.from(corners),
+  };
 }
 
 /** Make it once, beside the drawing. It is put at `p`, `k` times as large. */
@@ -59,20 +72,21 @@ export function posed(draw: Pose) {
     let poses = floors.get(s.flat);
     if (!poses) floors.set(s.flat, (poses = []));
     const n = ((Math.round((a / TAU) * POSES) % POSES) + POSES) % POSES,
-      { tones, corners } = (poses[n] ??= keep((to) =>
+      { colors, alphas, ends, corners } = (poses[n] ??= keep((to) =>
         draw(to, { ...s, x: 0, y: 0 }, (n / POSES) * TAU, 1),
       ));
+    const size = k / PARTS;
     let i = 0;
-    for (let t = 0; t < tones.length; t += 3) {
-      g.fillStyle(tones[t], tones[t + 1]);
-      for (; i < tones[t + 2]; i += 6)
+    for (let c = 0; c < colors.length; c++) {
+      g.fillStyle(colors[c], alphas[c]);
+      for (; i < ends[c]; i += 6)
         g.fillTriangle(
-          p.x + corners[i] * k,
-          p.y + corners[i + 1] * k,
-          p.x + corners[i + 2] * k,
-          p.y + corners[i + 3] * k,
-          p.x + corners[i + 4] * k,
-          p.y + corners[i + 5] * k,
+          p.x + corners[i] * size,
+          p.y + corners[i + 1] * size,
+          p.x + corners[i + 2] * size,
+          p.y + corners[i + 3] * size,
+          p.x + corners[i + 4] * size,
+          p.y + corners[i + 5] * size,
         );
     }
   };

@@ -44,8 +44,16 @@ const GOLD: Matter = {
 };
 const STRIPE = { pink: 0xff8cc4, cream: 0xfff1e2, dark: 0x4a3a86 };
 const SKIRT = 0x7a5fd0;
-/** How thick the platform is, and where its gold rim lies. */
-const FLOOR = { r: 54, rim: 49.8, hub: 27, thick: 6, stripes: 16 };
+/** How thick the platform is, and where its gold rim, its hub and its ponies
+ *  are. */
+const FLOOR = {
+  r: 52,
+  rim: 47.9,
+  hub: 26,
+  ponies: 41.5,
+  thick: 6,
+  stripes: 16,
+};
 
 interface Pony {
   coat: Matter;
@@ -82,8 +90,8 @@ const BODY = slab(
   ),
   NECK = slab(
     [
-      [3.4, 6],
-      [9, 4],
+      [3.8, 8.4],
+      [8.6, 6],
       [12.6, 13],
       [7.4, 17],
     ],
@@ -116,7 +124,7 @@ const LEGS: Limb[] = [
   [[-5.6, 2.2, 2.6], [-5, 2.2, -7], 1.5],
 ];
 const TAIL: Limb = [[-9.4, 0, 6.6], [-15.6, 0, -0.6], 2.3],
-  MANE: Limb = [[3.6, 0, 7.6], [8.6, 0, 18.4], 2.6];
+  MANE: Limb = [[4.6, 0, 10], [8.6, 0, 18.4], 2.6];
 /** Pony `i` at angle `a`, its belly's middle on the stage's. */
 const gallop = ({ coat, hair, saddle }: Pony) =>
   posed((g, s, a, k) => {
@@ -139,24 +147,19 @@ const gallop = ({ coat, hair, saddle }: Pony) =>
     for (const part of [BODY, NECK, HEAD]) solidInk(g, on, part, INK, 1.2 * k);
     for (const [n, leg] of LEGS.entries())
       limb(leg, 0, n < 2 ? coat.shade : coat.base);
-    // Its head is nearer the camera than its tail, or farther.
-    const front = () => {
-        limb(MANE, 0, hair.base);
-        solidFaces(g, on, NECK, coat);
-        solidFaces(g, on, HEAD, coat);
-      },
-      back = () => {
-        limb(TAIL, 0, hair.base);
-        solidFaces(g, on, BODY, coat);
-        solidFaces(g, on, SADDLE, saddle);
-      },
-      away = Math.cos(a) < 0;
-    if (away) front();
-    back();
-    if (!away) front();
-    const side = Math.sin(a);
-    if (Math.abs(side) > 0.2 || !away)
-      bead(g, on.at([12, side > 0 ? 2.8 : -2.8, 14.4]), 1.3 * k, INK);
+    limb(TAIL, 0, hair.base);
+    solidFaces(g, on, BODY, coat);
+    solidFaces(g, on, SADDLE, saddle);
+    // Its neck stands up out of its back: over it from every side.
+    limb(MANE, 0, hair.base);
+    solidFaces(g, on, NECK, coat);
+    solidFaces(g, on, HEAD, coat);
+    // An eye on each cheek, that comes and goes softly as it turns.
+    for (const cheek of [-1, 1]) {
+      const seen = cheek * Math.sin(a) + 0.45 * Math.cos(a),
+        r = 1.3 * k * Math.min(1, seen / 0.35);
+      if (r > 0.05) bead(g, on.at([12, cheek * 2.8, 14.4]), r, INK);
+    }
   });
 const HERD = PONIES.map(gallop);
 
@@ -176,7 +179,7 @@ function pony(s: AuraStage, i: number, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
     k = mix(1.14, 0.91, near) * passerSize(s) ** 1.4,
-    foot = spot(s, a, 43, FLOOR.thick),
+    foot = spot(s, a, FLOOR.ponies, FLOOR.thick),
     // Each rides up and down in its own time.
     up = mix(10, 6.5, near) + 3.2 * swing(s, 3000, i / 3),
     belly = { x: foot.x, y: foot.y - up * k },
@@ -192,12 +195,12 @@ function pony(s: AuraStage, i: number, a: number) {
 const platform = still((g, s) => {
   const { r, rim, hub, thick } = FLOOR,
     side = (h: number, out = r) =>
-      line((a) => spot(s, a, out, h), -0.02, Math.PI + 0.02, corners(g, 12));
+      line((a) => spot(s, a, out, h), -0.02, Math.PI + 0.02, corners(g, 10));
   floorShade(s, r, 0.42);
   strip(g, side(-1.8, r + 1), side(0), INK);
   strip(g, side(-0.4), side(thick), SKIRT);
-  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: corners(g, 22) });
-  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: corners(g, 22) });
+  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: corners(g, 20) });
+  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: corners(g, 20) });
   flatRing(g, s, [rim + 1.4, r - 0.6], thick, GOLD.lit, {
     from: 0.95 * Math.PI,
     to: 1.7 * Math.PI,
@@ -225,7 +228,7 @@ const stripes = turning(
     }),
   })),
 );
-const LAMPS = 14;
+const LAMPS = 12;
 function lamps(g: G, s: AuraStage, turn: number) {
   for (let i = 0; i < LAMPS; i++) {
     const a = turn + ((i + 0.5) / LAMPS) * TAU,

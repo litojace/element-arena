@@ -53,7 +53,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   "solar-aura": { draw: drawSolar, card: { side: 70, up: 81, down: 29 } },
   "season-astral-aura": {
     draw: drawSeasonAstral,
-    card: { side: 57, up: 67, down: 26 },
+    card: { side: 55, up: 63, down: 25 },
   },
 };
 /**

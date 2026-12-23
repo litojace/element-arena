@@ -104,7 +104,7 @@ function trailSheets(finer: number): Sheet[] {
 const trail = turning(trailSheets(1), trailSheets(2));
 
 /** The shell: a brilliant standing on its edge, `u` along the snail. */
-const SHELL = { u: -2.5, h: 15.5, r: 13.5, cap: 8, half: 6.6, sides: 6 };
+const SHELL = { u: -4.5, h: 15.5, r: 13.5, cap: 8, half: 6.6, sides: 6 };
 const shellRing = (r: number, v: number) =>
   Array.from({ length: SHELL.sides * 2 }, (_, i): Corner3 => {
     const a = (i / (SHELL.sides * 2)) * TAU;
@@ -146,10 +146,11 @@ const FOOT = loft(
   slice(10, 5, 5),
   slice(17, 2.6, 1.6),
 );
-/** Its neck's root and its round head, and the eyes on their stalks. */
-const NECK: Corner3 = [10, 0, 4],
-  HEAD = { at: [15.6, 0, 11.6] as Corner3, r: 5.4 },
-  EYES = [-1, 1].map((side): Corner3 => [17.4, side * 4.4, 22.5]);
+/** Its neck's root and its round head, and the eyes on their stalks. From the
+ *  side they are clear of the shell: that is where one goes behind the other. */
+const NECK: Corner3 = [12, 0, 4],
+  HEAD = { at: [17.4, 0, 11.6] as Corner3, r: 5.4 },
+  EYES = [-1, 1].map((side): Corner3 => [18.8, side * 4.4, 22.5]);
 
 /** A bar from `p` to `q`, `w` to each side of it. */
 function bar(g: G, p: Pt, q: Pt, w: number, color: number) {
@@ -167,9 +168,9 @@ function head(g: G, on: Stand, k: number, facing: number) {
     bar(g, at, eye, 2.1 * k, BODY.ink);
     bead(g, eye, 4.3 * k, BODY.ink);
   }
-  bar(g, neck, at, 6 * k, BODY.ink);
+  bar(g, neck, at, 5.4 * k, BODY.ink);
   bead(g, at, r + 1.3, BODY.ink);
-  bar(g, neck, at, 4.6 * k, BODY.base);
+  bar(g, neck, at, 4 * k, BODY.base);
   bead(g, at, r, BODY.base);
   // Light on its brow.
   bead(g, { x: at.x - r * 0.28, y: at.y - r * 0.34 }, r * 0.52, BODY.lit);
