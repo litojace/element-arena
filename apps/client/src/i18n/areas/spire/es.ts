@@ -96,7 +96,7 @@ const lines: Lines<typeof spire> = {
   "spire.route.zone": "Zona {zone}",
   "spire.route.cleared": "{n} / {total} superados",
   "spire.route.label": "Ver un piso",
-  "spire.route.camp": "Campamento",
+  "spire.route.camp": "Refugio",
   "spire.route.floor": "Piso {floor}, {kind}, {state}",
   "spire.route.floorCheckpoint":
     "Piso {floor}, {kind}, {state}, punto de control",

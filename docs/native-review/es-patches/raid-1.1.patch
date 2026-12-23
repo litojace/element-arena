@@ -1,4 +1,4 @@
-From 1b289622941fe39191c9b58c14b28d0e23fcbbbc Mon Sep 17 00:00:00 2001
+From 403cbf063d1f1ddcf0d37fa0cd21e61493e6d7f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:05:04 +0000
 Subject: [PATCH] Raids and the Spire in Latin American Spanish, and a test
@@ -1201,7 +1201,7 @@ index fadf8599..9ce6c880 100644
    "raid.playHow.solo.revive": "Puedes reanimarte una vez si caes.",
    "raid.playHow.solo.pause": "Si pierdes la conexión, la partida te espera.",
 diff --git a/apps/client/src/i18n/areas/spire/es.ts b/apps/client/src/i18n/areas/spire/es.ts
-index c36785f3..6b20bf84 100644
+index c36785f3..15c59533 100644
 --- a/apps/client/src/i18n/areas/spire/es.ts
 +++ b/apps/client/src/i18n/areas/spire/es.ts
 @@ -96,7 +96,7 @@ const lines: Lines<typeof spire> = {
@@ -1209,7 +1209,7 @@ index c36785f3..6b20bf84 100644
    "spire.route.cleared": "{n} / {total} superados",
    "spire.route.label": "Ver un piso",
 -  "spire.route.camp": "Campo",
-+  "spire.route.camp": "Campamento",
++  "spire.route.camp": "Refugio",
    "spire.route.floor": "Piso {floor}, {kind}, {state}",
    "spire.route.floorCheckpoint":
      "Piso {floor}, {kind}, {state}, punto de control",
