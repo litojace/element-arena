@@ -70,8 +70,9 @@ The live game's own files (main at b50c885ab, 23 Dec), with test data in place o
 
 ## 15-wardrobe-tablet
 
-The Wardrobe and the Shop on an iPad, main (f62416ff9) on the left and `claude/wardrobe-tablet-words` (ba1e999f4) on the right, from the game's own screens in the visual harness, with test data.
+The Wardrobe and the Shop on an iPad, main (c2547c10d) on the left and `claude/wardrobe-tablet-words` (9af7b9422) on the right, from the game's own screens in the visual harness, with test data.
 
 - `wardrobe-vi-ja.webp`: the Wardrobe at 1024x768 with one of the longest names, in Vietnamese and Japanese.
 - `wardrobe-es-en.webp`: the Wardrobe in Spanish at 1133x744 (iPad mini) and in English at 1180x820.
 - `shop-vi-es.webp`: the Shop's Skins tab and its bar at 1024x768, in Vietnamese and Spanish.
+- `shop-earn-coins.webp`: the Shop's bar at 1024x768 for an item the player can't afford yet.
