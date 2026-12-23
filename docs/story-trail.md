@@ -14,20 +14,51 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
 - `trail/paint/`: the painters, build-time only.
   - `trail-frame.ts`: the chapter's stops and layout in painting units.
   - `trail-camera.ts`: the one camera (see "Perspective").
-  - `scene-specs.ts`: each place's items as data: kind, side of the road,
-    offset along it, setback, size, overlap group.
+  - `scene-item.ts`: how an item is laid along the road, as data: kind,
+    side of the road, offset along it, setback, size, overlap group.
   - `trail-placement.ts`: sets the items on the road's own curve, sized by
     depth, out of every stop's clear zone and inside each scene's span.
     Pure, so the test checks the same places the painter draws.
-  - `trail-props.ts`: each kind's footprint; `prop-paint.ts` paints each
-    kind, farthest first, with its contact shadow; `props/` holds the
-    built things, rock and materials.
-  - `trail-land.ts`: the far layer and the ground; `trail-road.ts` the
-    road and the Keeper's apron; `props/coliseum.ts` the Keeper's
-    Coliseum.
+  - `prop-paint.ts` paints each placed thing, farthest first, with its
+    contact shadow; `trail-road.ts` the road, in its place's material.
+  - `lands.ts`: which place each chapter's trail is painted in. A place is
+    a folder (`vale/`): `land.ts` the far layer and the ground,
+    `road-look.ts` what the road is made of, `shapes.ts` its kinds'
+    footprints, `draw.ts` how each kind is drawn, `scenes.ts` each scene's
+    items, and the built things of its own (`vale/coliseum.ts`, the
+    Keeper's Coliseum, `vale/apron.ts`, its paved walk).
   - All of it borrows the comic's painters and palette
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
+- `trail/paint/shallows/`: Pearlwater Shallows (chapter 2): the Flats at
+  low tide, Driftdock's boardwalk turning to the Idol Causeway, and
+  Tidelotl's idol on its steps, all from the comic's Shallows painters.
+- `trail/paint/gardens/`: Inkwell Gardens (chapter 3), by night: painted
+  once in daylight's colours, then lit by the moon and every lantern on the
+  way (`night.ts`, as the comic does). What burns hands its lamps to the
+  `burner` it stands with (`stand.ts`); a comic house carries its own from
+  the sheet it is painted on (`gardens/lit-art.ts`).
+- `trail/paint/peaks/`: Candlewax Peaks (chapter 6), at dusk: `zones.ts`
+  says where each stop's own land runs, so the ground (`cover.ts`), the
+  road and what rises behind them (`slopes.ts`, `wish-wall.ts`) all change
+  at the same places; `high-steps.ts` and `terrace.ts` are its built things.
+- `trail/paint/coilworks/`: Coilworks (chapter 7), one night under the
+  split storm: `town.ts` the sky, the Conductor Ring far off and the rows of
+  houses (lit, dark after the surge, lit again); `built.ts` the depot roof's
+  parapet, the tram's track and the works hall; `yard.ts`, `ring-wall.ts`
+  and `deck.ts` the Magnet Yard, the Ring's wall with its stair, and its
+  deck. West is blue and east yellow, as in the comic (`zones.ts`).
+- `trail/paint/heights/`: Dozy Heights (chapter 4), at dusk: five floating
+  stones over a sea of cloud (`stones.ts`, which stops each carries, as
+  data), rope bridges and marble steps between them (`ways.ts`), more of
+  the town far off (`afar.ts`), and the Cloud Nest at the end (`nest.ts`).
+  Everything that stands has turf under it
+  (`tests/unit/story-trail-heights.test.ts`).
+- `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
+  on, and small things about the ground, for any place.
+- `trail/paint/zones.ts`, `laid-ground.ts`, `courses.ts`: where each stop's
+  own land runs, the ground laid over it, and how flags and setts lie, for
+  any place whose ground changes from stop to stop (chapters 6 and 7).
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
   hash and the stops each trail was painted for (its opening comic and its
   stages).
@@ -108,7 +139,13 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
 
 ## Adding a chapter
 
-Give its opening comic and each of its stages a place in `TRAIL_SCENES`. For a new place, add
-its items in `scene-specs.ts`, and any new kind of thing in
-`trail-props.ts` and `prop-paint.ts`. Then paint, and run the test: an item
-that finds no room clear of the stops is listed there.
+1. Give its opening comic and each of its stages a place in
+   `TRAIL_SCENES`.
+2. Make its place's folder in `trail/paint/` (as `vale/`), and name it in
+   `lands.ts`. Its kinds join `trail-props.ts` and `prop-paint.ts`, its
+   scenes `scene-specs.ts`, one line each. A comic prop is painted at its
+   own size and drawn down (`comic-prop.ts`).
+3. Name what moves over its sky in `trail-pictures.ts` (`OVERHEAD`): its
+   comic's clouds, birds by day.
+4. Paint, and run the test: an item that finds no room clear of the stops
+   is listed there.

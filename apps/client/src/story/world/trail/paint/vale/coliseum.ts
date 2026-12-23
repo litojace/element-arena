@@ -26,7 +26,7 @@ import {
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
 import { VALE } from "../../../../comic/scenery/paint/palette";
-import type { Stand } from "./built";
+import type { Stand } from "../stand";
 
 type Pt = readonly [number, number];
 
