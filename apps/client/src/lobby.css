@@ -46,14 +46,6 @@
     center 42% / cover no-repeat;
   transform: scale(1.04);
 }
-/* The fighter's name behind the stage: only a look that shows it draws it
-   (themes/poster). */
-.lobby-layer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
 .lobby-layer > :not(.lobby-backdrop) {
   position: absolute;
   z-index: 1;
