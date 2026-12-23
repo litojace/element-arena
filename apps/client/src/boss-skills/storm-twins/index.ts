@@ -20,17 +20,15 @@ import {
   ZAP_LIFE,
 } from "./field";
 import {
-  BURST_LIFE,
-  drawBurst,
   drawHoopGone,
   drawHoops,
   drawMirrorSigns,
   type Hoop,
   HOOP_GONE,
   hoopsNow,
-  overloadWarning,
 } from "./mirror";
 import { drawMoment, MOMENT_LIFE } from "./moments";
+import { BURST_LIFE, drawBurst, overloadWarning } from "./overload";
 import {
   drawHalfGone,
   drawPolarity,
