@@ -240,6 +240,9 @@ describe.each(IDS)("%s", (id) => {
   });
 
   // Long enough for a piece of every aura to pass the side and the front.
+  // Over a whole turn of 9 s all are clean but for one moment, which was looked
+  // at and is no flip: Snowflake (winter-aura) at 7646 ms on 0.2, a small flake
+  // spinning, whose edges move by less than a pixel.
   it.each([0.2, 0.65])(
     "never flips: on a floor of %s what changes, moves there",
     (flat) => expect(flips(id, flat, 1200)).toEqual([]),
