@@ -18,6 +18,8 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   left and back, in a match at 844x390 with `claude/battle-shadow`
 - `6-shadow/`: Petal, Pixel-heart and Crystal on the light court, with main's
   fighter shadow and with PR #1616's
+  first one; `soft-rim.webp`: the new sizes over the shadow #1616 ships
+  (d87615b68), on a light and a dark court
 - `clips/`: one whole turn (9 s) of each in a match, today beside new, then
   the same close up; one wearer stands, one walks
   `frames-*.webp`: six moments of each turn
@@ -25,4 +27,4 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   (23 Dec): the Lobby, the Plaza (whole auras 1.35 times larger there) and a
   match on #1616's floor (0.65), scaled so the fighter is the same size. Real
   game pictures; the moments of a turn differ. The match pictures in 2 to 4,
-  the pictures in 5 and 6 and the clips are from before this rule.
+  those in 5 and the older one in 6 are from before this rule.
