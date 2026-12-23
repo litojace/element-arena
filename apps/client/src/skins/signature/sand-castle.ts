@@ -286,13 +286,13 @@ function heaps(g: G, s: Stage, t: number, plain: boolean) {
         1,
         span(
           t,
-          1.36 + 0.16 * j * (j === 2 ? 0.5 : 1),
-          1.86 + 0.16 * j * (j === 2 ? 0.5 : 1),
+          1.34 + 0.12 * j * (j === 2 ? 0.5 : 1),
+          1.84 + 0.12 * j * (j === 2 ? 0.5 : 1),
         ),
       ),
       h = o.h * grown * (1 - wash),
       w = o.w * mix(0.7, 1, grown) * (1 + 0.16 * wash),
-      a = 1 - smoothstep(0.5, 0.95, wash);
+      a = 1 - smoothstep(0.2, 0.7, wash);
     if (h <= 0.4 || a <= 0) continue;
     const n = 15,
       line = Array.from({ length: n }, (_, i) => {
@@ -403,85 +403,93 @@ function clods(g: G, s: Stage, t: number, plain: boolean) {
 
 /**
  * The wave: a thin sheet of water that slides in over the floor behind a
- * foamy lip and drains back. Its tail thins out to nothing.
+ * foamy lip and drains back, thinning out toward where it came from.
  */
 function wave(g: G, s: Stage, t: number, flat: number, plain: boolean) {
   const go = smoothstep(0, 1, span(t, 1.18, 1.68)),
     back = smoothstep(0, 1, span(t, 1.76, 2.32)),
-    a = Math.min(1, go * 4) * (1 - smoothstep(0.35, 1, back));
+    a = Math.min(1, go * 4) * (1 - smoothstep(0.3, 1, back));
   if (a <= 0) return;
-  const tail = mix(-78, -46, go * 0.4) + 10 * back,
-    lipAt = mix(-60, 76, go) - 40 * back,
+  const lipAt = mix(-52, 74, go) - 46 * back,
+    tail = -78,
     long = lipAt - tail,
-    deep = 40 * Math.max(0.35, flat),
-    n = plain ? 8 : 12,
-    curve = plain ? 14 : 26,
+    deep = 50 * Math.max(0.35, flat),
+    n = plain ? 9 : 17,
+    /** Its lip at `v` across (-1 far, 1 near): a bow of three foam lobes. */
+    lip = (v: number, in_: number) =>
+      lipAt -
+      in_ -
+      24 * v ** 4 -
+      6 * Math.abs(Math.sin(v * 4.2 + 0.7 + t * 0.6)) -
+      2 * Math.sin(v * 9 - t * 5),
+    /** A point of the sheet; its near and far edges wander as water does. */
+    wet = (x: number, v: number, in_: number): Pt => ({
+      x,
+      y:
+        5 +
+        v *
+          (deep - in_ * 0.12) *
+          (0.88 +
+            0.09 * Math.sin(x * 0.075 + v * 2) +
+            0.03 * Math.sin(x * 0.2)),
+    }),
+    across = Array.from({ length: n }, (_, i) => (i / (n - 1)) * 2 - 1),
+    along = plain ? [0.3, 0.7] : [0.15, 0.3, 0.45, 0.6, 0.75, 0.9],
     /** The sheet from `from` of its length to `in_` behind its lip. */
     sheet = (from: number, in_: number) => {
-      const x0 = tail + long * from,
-        x1 = Math.max(x0 + 4, lipAt - in_),
-        bow = Math.min(36, long * 0.45),
-        half = (f: number) =>
-          (deep - in_ * 0.3) *
-          Math.sin((Math.PI / 2) * Math.min(1, 0.1 + 0.95 * f)),
-        near = Array.from({ length: n }, (_, i) => {
-          const f = i / n;
-          return {
-            x: mix(x0, x1 - bow, f),
-            y: 5 + half(from + (1 - from) * f) * Math.min(1, f * 3 + 0.05),
-          };
-        }),
-        // Its lip: a wide bow in shallow scallops.
-        front = Array.from({ length: curve + 1 }, (_, i) => {
-          const b = Math.PI / 2 - (i / curve) * Math.PI,
-            scallop =
-              1 +
-              0.045 * Math.abs(Math.sin(i * 0.8 + 1)) -
-              0.03 * Math.sin(b * 5 + t * 4);
-          return {
-            x: x1 - bow + Math.cos(b) * bow * scallop,
-            y: 5 + Math.sin(b) * half(1) * scallop,
-          };
-        });
+      const x0 = (v: number) =>
+          tail + long * from + 5 * Math.sin(v * 3 + from * 9) + 26 * v * v,
+        side = (v: number, ks: number[]) =>
+          ks.map((k) => wet(mix(x0(v), lip(v, in_), k), v, in_));
       return [
-        ...near,
-        ...front,
-        ...near.map((q) => ({ x: q.x, y: 10 - q.y })).reverse(),
+        ...across.map((v) => wet(lip(v, in_), v, in_)),
+        ...side(1, [...along].reverse()),
+        ...across.map((v) => wet(x0(v), v, in_)).reverse(),
+        ...side(-1, along),
       ].map(s.at);
     };
-  if (long < 22) return;
-  g.fillStyle(SEA.ink, 0.4 * a).fillPoints(sheet(0.42, -1.4), true);
-  // Fuller and fuller toward the lip.
-  for (const from of plain ? [0.1, 0.45] : [0, 0.14, 0.28, 0.42])
-    g.fillStyle(SEA.foam, (plain ? 0.5 : 0.34) * a).fillPoints(
+  if (long < 34) return;
+  g.fillStyle(SEA.ink, 0.34 * a).fillPoints(sheet(0.55, -1.6), true);
+  // Thin where it came from, fuller and fuller toward the lip.
+  const layers = plain
+    ? [0, 0.2, 0.4]
+    : [0, 0.07, 0.14, 0.21, 0.28, 0.35, 0.42, 0.49];
+  for (const from of layers)
+    g.fillStyle(SEA.foam, (plain ? 0.36 : 0.2) * a).fillPoints(
       sheet(from, 0),
       true,
     );
-  for (const from of plain ? [0.05, 0.4] : [0.02, 0.18, 0.34, 0.5])
-    g.fillStyle(SEA.base, (plain ? 0.6 : 0.42) * a).fillPoints(
+  for (const from of layers)
+    g.fillStyle(SEA.base, (plain ? 0.4 : 0.22) * a).fillPoints(
       sheet(from, 5),
       true,
     );
-  g.fillStyle(SEA.deep, 0.3 * a).fillPoints(sheet(0.5, 17), true);
-  // Lace behind the lip, and the sand it carries.
+  g.fillStyle(SEA.deep, 0.28 * a).fillPoints(sheet(0.5, 18), true);
+  // The foam it left a moment ago, lace behind it, and the sand it carries.
+  if (!plain)
+    g.lineStyle(1.6 * s.u, SEA.foam, 0.6 * a).strokePoints(
+      Array.from({ length: n }, (_, i) => {
+        const v = ((i / (n - 1)) * 2 - 1) * 0.86;
+        return s.at(wet(lip(v, 15 + 3 * Math.sin(v * 6)), v, 15));
+      }),
+    );
   for (let i = 0; i < (plain ? 5 : 12); i++) {
-    const f = hash(i + 4) * 2 - 1,
-      k = 0.25 + 0.68 * hash(i + 14) ** 0.7,
+    const v = hash(i + 4) * 1.7 - 0.85,
+      k = 0.2 + 0.7 * hash(i + 14) ** 0.7,
       p = s.at({
-        x: tail + (long - 14) * k + 4 * Math.sin(t * 4 + i),
-        y: 5 + f * deep * 0.55,
+        x: tail + (long - 20) * k + 4 * Math.sin(t * 4 + i),
+        y: 5 + v * deep,
       }),
       w = mix(6, 15, hash(i + 24)) * s.u;
-    g.fillStyle(i % 3 ? SEA.foam : SAND.base, 0.55 * a * k).fillEllipse(
+    g.fillStyle(i % 3 ? SEA.foam : SAND.base, 0.6 * a * k).fillEllipse(
       p.x,
       p.y,
       w,
-      w * 0.2,
+      w * 0.22,
       10,
     );
   }
 }
-
 export const SAND_CASTLE: DrawnEntrance = {
   length: LENGTH,
   still: 0.42,
