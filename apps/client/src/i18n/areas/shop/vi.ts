@@ -841,7 +841,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-aura": "Hào quang Cốm Màu",
   "shop.look.candy-aura.text": "Vòng cốm cầu vồng",
   "shop.look.candy-entrance": "Ra sân Hộp Quà",
-  "shop.look.candy-entrance.text": "Nhảy ra từ hộp quà",
+  "shop.look.candy-entrance.text": "Hộp quà tự mở. Quà là gì? Là bạn đó!",
   "shop.look.candy-frame": "Khung Bánh Quy",
   "shop.look.candy-frame.text": "Viền bánh quy phủ kem",
   "shop.look.candy-victory": "Kết màn Bánh Kem",

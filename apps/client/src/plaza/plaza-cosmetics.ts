@@ -47,7 +47,6 @@ import {
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../skins/collection-fx";
-import { rigEntrance } from "../skins/rig-piece-fx";
 import { wornArt, type SkinArt } from "../skins/skin-art";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
@@ -462,8 +461,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
   if (o.reduced) return holdWorn(g, b, o, s, { x, y: floor, sc });
   if (greeting && b.entrance) {
-    const rig = rigEntrance(emit, b.entrance, x, ground, sc);
-    playCollectionEntrance(emit, b.entrance, x, floor, sc, rig);
+    playCollectionEntrance(emit, b.entrance, x, floor, sc);
     s.greetAt = o.now;
   }
   // An entrance that draws (Rainbow's arch), behind the fighter: like a

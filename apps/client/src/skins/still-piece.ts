@@ -1,5 +1,4 @@
 import type Phaser from "phaser";
-import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import {
   DRAWN_ENTRANCES,
   drawCollectionEntrance,
@@ -9,7 +8,6 @@ import {
   victoryStill,
 } from "./collection-fx";
 import { eased } from "../animation/presence-fade";
-import { rigEntrance } from "./rig-piece-fx";
 import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
 
 /**
@@ -101,9 +99,7 @@ function shedUntil(
 function stillEntrance(id: string): StillPiece {
   const at = DRAWN_ENTRANCES[id]?.still ?? HELD_AT.entrance;
   const shed = shedUntil(at, (t, emit) => {
-    if (t > 0) return;
-    const rig = rigEntrance(emit, id, 0, WORLD_ART.fighterFeet);
-    playCollectionEntrance(emit, id, 0, 0, 1, rig);
+    if (t === 0) playCollectionEntrance(emit, id, 0, 0, 1);
   });
   return {
     lift: 0,

@@ -698,7 +698,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.thundercell": "Célula de Trueno",
   "raid.reward.lightning-strike": "Entrada Relámpago",
   "raid.reward.lightning-strike.description":
-    "Llega entre dos rayos de luz amarilla y azul",
+    "Fizz y Crackle giran una cuerda de saltar de rayos para ti",
   "raid.reward.eye-of-the-storm": "Ojo de la Tormenta",
   "raid.reward.conductor-frame": "Marco Conductor",
   "raid.reward.conductor-frame.description":
@@ -742,7 +742,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dawn-colors": "Cazador del Alba",
   "raid.reward.prismatic-skin": "Corazón de Prisma",
   "raid.reward.sunburst": "Entrada Estallido Solar",
-  "raid.reward.sunburst.description": "Llega en un estallido de rayos dorados",
+  "raid.reward.sunburst.description":
+    "Un prisma convierte un rayo de sol en un arcoíris a tus pies",
   "raid.reward.sunshatter": "Rompesoles",
   "raid.reward.stained-glass": "Marco Vidriera",
   "raid.reward.stained-glass.description":
@@ -765,7 +766,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.cragstone": "Roca Viviente",
   "raid.reward.mountainborn": "Entrada Hijo de la Montaña",
   "raid.reward.mountainborn.description":
-    "Llega en un estallido de piedrecitas cada ronda",
+    "Una gran mano de piedra sale a saludar cada ronda",
   "raid.reward.mountain-conqueror": "Conquistador de Montañas",
   "raid.reward.conqueror": "Marco Conquistador",
   "raid.reward.conqueror.description":
