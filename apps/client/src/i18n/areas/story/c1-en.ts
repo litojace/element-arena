@@ -225,7 +225,6 @@ export const storyC1 = {
   "story.ch1.oneNight.downAgain":
     "That night, Acorn hummed down the well again.",
   "story.ch1.oneNight.hummedBack": "This time, it hummed back.",
-  "story.ch1.oneNight.next": "Chapter 2 · Tide's Out · Coming soon",
   "story.ch1.goodbye.notOnlyOurs":
     "Rocks fall here, and there's sea in our well. So it isn't only our note.",
   "story.ch1.goodbye.staying":

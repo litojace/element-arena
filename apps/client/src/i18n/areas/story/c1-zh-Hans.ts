@@ -184,7 +184,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.whosRoyal": "……哪来的王室？",
   "story.ch1.oneNight.downAgain": "那天夜里，小Acorn又对着井哼了起来。",
   "story.ch1.oneNight.hummedBack": "这一次，井里传来了回应的哼唱声。",
-  "story.ch1.oneNight.next": "第2章 · 退潮的时候 · 敬请期待",
   "story.ch1.goodbye.notOnlyOurs":
     "这边掉石头，那边井里冒海水。看来跑调的，不止我们这一个音。",
   "story.ch1.goodbye.staying":

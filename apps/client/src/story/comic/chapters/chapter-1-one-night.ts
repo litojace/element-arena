@@ -5,6 +5,7 @@
  * night the ground answers. Then what comes next.
  */
 import type { Comic } from "../comic-types";
+import { nextChapterPage } from "../comic-caption";
 import { noteBack } from "../hum-so-far";
 import { KEEPER_NOTES } from "../cues/notes";
 
@@ -847,32 +848,16 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
         },
       ],
     },
-    {
-      // What comes next: chapter 2's Keeper, only its shape.
-      id: "next",
-      panels: [
+    // What comes next: chapter 2's Keeper, only its shape.
+    nextChapterPage(2, {
+      element: "water",
+      cues: [{ at: 200, cue: "water", volume: 0.8 }],
+      props: [
         {
-          backdrop: "close",
-          element: "water",
-          width: 1,
-          ms: 2500,
-          cues: [{ at: 200, cue: "water", volume: 0.8 }],
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 2500,
-          },
-          props: [
-            {
-              picture: "tidelotl-shape",
-              spot: { x: 50, bottom: 6, height: 66 },
-            },
-          ],
-          actors: [],
-          caption: "story.ch1.oneNight.next",
-          captionAt: 500,
+          picture: "tidelotl-shape",
+          spot: { x: 50, bottom: 6, height: 66 },
         },
       ],
-    },
+    }),
   ],
 };

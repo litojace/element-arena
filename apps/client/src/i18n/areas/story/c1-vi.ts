@@ -224,7 +224,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.whosRoyal": "…Hoàng gia nào vậy?",
   "story.ch1.oneNight.downAgain": "Đêm đó, bé Acorn lại ngân nga xuống giếng.",
   "story.ch1.oneNight.hummedBack": "Lần này, giếng ngân nga đáp lại.",
-  "story.ch1.oneNight.next": "Chương 2 · Lúc Triều Rút · Sắp ra mắt",
   "story.ch1.goodbye.notOnlyOurs":
     "Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch.",
   "story.ch1.goodbye.staying":

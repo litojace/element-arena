@@ -225,7 +225,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.downAgain":
     "Esa noche, Acorn volvió a tararearle al pozo.",
   "story.ch1.oneNight.hummedBack": "Esta vez, el pozo respondió tarareando.",
-  "story.ch1.oneNight.next": "Capítulo 2 · Cuando baja la marea · Muy pronto",
   "story.ch1.goodbye.notOnlyOurs":
     "Aquí caen rocas y del pozo sale agua de mar. No es solo nuestra nota.",
   "story.ch1.goodbye.staying":

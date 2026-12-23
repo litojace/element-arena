@@ -219,7 +219,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.whosRoyal": "…王家って、どこの？",
   "story.ch1.oneNight.downAgain": "その夜、Acornはまた井戸に向かって歌った。",
   "story.ch1.oneNight.hummedBack": "今度は、井戸が歌で返事をした。",
-  "story.ch1.oneNight.next": "第2章 · 潮が引くとき · 近日公開",
   "story.ch1.goodbye.notOnlyOurs":
     "ここは落石、井戸には海の水。ずれてるのは、この谷の音だけじゃない。",
   "story.ch1.goodbye.staying":

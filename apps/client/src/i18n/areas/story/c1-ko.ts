@@ -214,7 +214,6 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.downAgain":
     "그날 밤, Acorn은 또 우물에 대고 흥얼거렸어요.",
   "story.ch1.oneNight.hummedBack": "이번에는 우물이 흥얼거리며 대답했어요.",
-  "story.ch1.oneNight.next": "2장 · 물이 빠지면 · 곧 공개",
   "story.ch1.goodbye.notOnlyOurs":
     "여긴 바위가 떨어지고, 우물엔 바닷물. 우리 음만 어긋난 게 아닌가 봐.",
   "story.ch1.goodbye.staying":
