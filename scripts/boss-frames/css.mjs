@@ -4,12 +4,14 @@
 //   pictures  name → SVG on the frame's canvas (kit.mjs CANVAS)
 //   levels    0 to 5 stars, each:
 //     still     pictures stacked in ::before, front first: painted once
-//     ornament  the small picture under or over the portrait (::after)
+//     ornament  the small picture at the portrait's foot (::after); none
+//               for a frame whose sign is on its crown
 //     parts     up to PARTS pictures of their own, which may move:
 //                 art     the picture
 //                 move    a name in MOVES, played when its turn comes
 //                 behind  true: behind the ring; else in front of the rim
 //                 rest    its opacity when still (1)
+//                 origin  the point it turns or grows from (kit originAt)
 //
 // Every picture is still at first. PLAYS lists the few places, one portrait
 // each, where parts move; everywhere else (a room, a party, results,
@@ -44,6 +46,18 @@ const MOVES = {
     25: "transform: rotate(-1.8deg);",
     75: "transform: rotate(1.8deg);",
   },
+  // A thing that hangs or droops: more of a swing, from its own origin.
+  nod: {
+    25: "transform: rotate(-5deg);",
+    75: "transform: rotate(4deg);",
+  },
+  flicker: {
+    20: "transform: scale(1.05, 1.12);",
+    45: "transform: scale(0.98, 0.95);",
+    72: "transform: scale(1.03, 1.08);",
+  },
+  // Light that is only there in its turn.
+  flash: { 30: "opacity: 1;", 60: "opacity: 0.55;" },
   swim: {
     45: "transform: translate(-5%, -2%); opacity: 0;",
     46: "transform: translate(5%, 2%); opacity: 0;",
@@ -136,6 +150,16 @@ ${steps.join("\n")}
     .join("");
 }
 
+/** The foot's ornament: it moves until the frame has parts that do. */
+const ornamentCss = (x, sel) => `${sel}::after {
+  ${x.ornamentPlace}
+  animation: none;
+}
+body:not(.battle-active) :is(${PLAYS.join(", ")}) ${sel}${quietLevels(x)}::after {
+  animation: ${x.ornamentMove};
+}
+`;
+
 /** One frame's own rules. `url(name, svg)` writes a picture and names it. */
 export function frameCss(x, url) {
   const sel = frame(x.id);
@@ -148,7 +172,7 @@ export function frameCss(x, url) {
     Object.keys(x.pictures).map((name) => [name, art(name)]),
   );
   const ornaments = Object.fromEntries(
-    Object.entries(x.ornaments).map(([name, svg]) => [
+    Object.entries(x.ornaments ?? {}).map(([name, svg]) => [
       name,
       url(`${x.id}-${name}`, svg),
     ]),
@@ -167,23 +191,25 @@ ${sel} {
   --frame-glow: ${x.glow};
   --frame-disc: ${x.disc};
 }
-${sel}::after {
-  ${x.ornamentPlace}
-  animation: none;
-}
-/* The ornament moves until the frame has parts that do. */
-body:not(.battle-active) :is(${PLAYS.join(", ")}) ${sel}${quietLevels(x)}::after {
-  animation: ${x.ornamentMove};
+`;
+  css += x.ornamentPlace
+    ? ornamentCss(x, sel)
+    : `${sel}::after {
+  content: none;
 }
 `;
   x.levels.forEach((level, stars) => {
-    const at = stars ? `${sel}[data-frame-stars="${stars}"]` : sel;
-    css += `${at}::before {
+    const at = `${sel}${
+      stars
+        ? `[data-frame-stars="${stars}"]`
+        : `:is(:not([data-frame-stars]), [data-frame-stars="0"])`
+    }`;
+    css += `${stars ? at : sel}::before {
   background-image: ${level.still.map((name) => named(urls, name)).join(", ")};
 }
 `;
     const before = x.levels[stars - 1]?.ornament;
-    if (level.ornament !== before)
+    if (level.ornament && level.ornament !== before)
       css += `${sel}${stars ? `:is(${x.levels.flatMap((l, n) => (n >= stars && l.ornament === level.ornament ? [`[data-frame-stars="${n}"]`] : [])).join(", ")})` : ""}::after {
   background-image: ${named(ornaments, level.ornament)};
 }

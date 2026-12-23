@@ -2,7 +2,7 @@
 // rock in its seams, then the ram himself, star by star: his wool, his
 // amber, his horns, his gold, and at five stars the mountain he stands on.
 import {
-  arc,
+  GOLD,
   at,
   band,
   bead,
@@ -13,6 +13,7 @@ import {
   f,
   fleece,
   glow,
+  hoop,
   horn,
   lit,
   pathOf,
@@ -28,12 +29,6 @@ const STONE_WARM = {
   mid: "#a58c6c",
   dark: "#5a4533",
   ink: INK,
-};
-const GOLD = {
-  light: "#fff0b4",
-  mid: "#f2a92c",
-  dark: "#9a4d10",
-  ink: "#3a1c08",
 };
 const HORN = {
   light: "#ffe7a3",
@@ -53,6 +48,7 @@ const AMBER = {
   dark: "#d4660f",
   ink: "#4a1f06",
 };
+const SNOW = { light: "#ffffff", dark: "#b9cbe6" };
 const LAVA = "#ff7a1a";
 const LAVA_HOT = "#ffd36b";
 
@@ -90,13 +86,6 @@ function stones(stone, bound = null) {
   }
   return b;
 }
-/** A gold hoop round the stones, inside and out. */
-const hoops = () => {
-  const hoop = (r, w) =>
-    `<circle r='${r}' fill='none' stroke='${GOLD.ink}' stroke-width='${w + 1.4}'/><circle r='${r}' fill='none' stroke='${GOLD.dark}' stroke-width='${w}'/>` +
-    `<path d='${arc(r, 190, 350)}' fill='none' stroke='${GOLD.mid}' stroke-width='${w}'/><path d='${arc(r, 215, 325)}' fill='none' stroke='${GOLD.light}' stroke-width='${f(w * 0.55)}'/>`;
-  return hoop(50.8, 1.7);
-};
 /** Molten light over every other seam: two of these take turns. */
 function seamGlow(odd) {
   let b = "";
@@ -206,12 +195,13 @@ function hornBands() {
 /** A peak of the mountain on its foot at 0,0: a lit face, a shaded one. */
 function peak(h, w, m = STONE_WARM) {
   const top = `${f(-w * 0.12)} ${-h}`;
-  const ridge = `L${f(w * 0.14)} ${f(-h * 0.66)}L${f(-w * 0.06)} ${f(-h * 0.4)}L${f(w * 0.16)} 4`;
   return (
     `<path d='M${-w} 4L${f(-w * 0.7)} ${f(-h * 0.42)}L${f(-w * 0.44)} ${f(-h * 0.54)}L${top}L${f(w * 0.34)} ${f(-h * 0.7)}L${f(w * 0.62)} ${f(-h * 0.46)}L${w} 4Z' fill='${m.mid}' stroke='${m.ink}' stroke-width='1.6' stroke-linejoin='round'/>` +
     `<path d='M${top}L${f(w * 0.34)} ${f(-h * 0.7)}L${f(w * 0.62)} ${f(-h * 0.46)}L${w} 4H${f(w * 0.16)}L${f(-w * 0.06)} ${f(-h * 0.4)}L${f(w * 0.14)} ${f(-h * 0.66)}Z' fill='${m.dark}'/>` +
     `<path d='M${top}L${f(-w * 0.44)} ${f(-h * 0.54)}L${f(-w * 0.24)} ${f(-h * 0.6)}L${f(-w * 0.1)} ${f(-h * 0.5)}L${f(w * 0.14)} ${f(-h * 0.66)}Z' fill='${m.light}'/>` +
-    `<path d='M${top}${ridge}' fill='none' stroke='${LAVA_HOT}' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/>`
+    // Snow on the summit: it is what a small portrait shows of the peak.
+    `<path d='M${top}L${f(-w * 0.4)} ${f(-h * 0.6)}L${f(-w * 0.2)} ${f(-h * 0.54)}L${f(-w * 0.04)} ${f(-h * 0.66)}L${f(w * 0.12)} ${f(-h * 0.56)}L${f(w * 0.36)} ${f(-h * 0.7)}Z' fill='${SNOW.light}' stroke='${m.ink}' stroke-width='.8' stroke-linejoin='round'/><path d='M${top}L${f(w * 0.06)} ${f(-h * 0.62)}L${f(w * 0.12)} ${f(-h * 0.56)}L${f(w * 0.36)} ${f(-h * 0.7)}Z' fill='${SNOW.dark}'/>` +
+    `<path d='M${f(-w * 0.06)} ${f(-h * 0.4)}L${f(w * 0.16)} 4' fill='none' stroke='${LAVA_HOT}' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/>`
   );
 }
 /** The mountain behind the crown, and its rocks beside the foot. */
@@ -269,12 +259,12 @@ export const conqueror = {
   disc: "radial-gradient(circle at 50% 40%, #3a3128, #15110e 85%)",
   pictures: {
     stone: picture(stones(STONE)),
-    bound: picture(stones(STONE_WARM, GOLD) + hoops()),
+    bound: picture(stones(STONE_WARM, GOLD) + hoop(50.8, 1.7, GOLD)),
     gilded: picture(
       stones(
         { light: "#ffe2a0", mid: "#c98527", dark: "#6e3a12", ink: INK },
         GOLD,
-      ) + hoops(),
+      ) + hoop(50.8, 1.7, GOLD),
     ),
     topknot: picture(topknot()),
     amber: picture(both(amber(-42, SHOULDER))),

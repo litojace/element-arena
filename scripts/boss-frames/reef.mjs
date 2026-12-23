@@ -13,6 +13,7 @@ import {
   lit,
   mirror,
   mix,
+  on,
   pathOf,
   picture,
   polar,
@@ -132,7 +133,6 @@ function coral(m, s = 1) {
 const weed = (h, bend) =>
   `<path d='M-2 2C${f(-3 + bend * 0.2)} ${f(-h * 0.4)} ${f(bend * 0.2)} ${f(-h * 0.7)} ${bend} ${-h}C${f(bend * 0.8 + 2)} ${f(-h * 0.6)} 3 ${f(-h * 0.35)} 2.4 2Z' fill='${WEED.mid}' stroke='${WEED.ink}' stroke-width='1.1' stroke-linejoin='round'/><path d='M-.4 1C${f(-1 + bend * 0.2)} ${f(-h * 0.4)} ${f(bend * 0.3)} ${f(-h * 0.7)} ${f(bend * 0.9)} ${f(-h * 0.9)}' fill='none' stroke='${WEED.light}' stroke-width='1' stroke-linecap='round'/>`;
 
-const on = (a, turn, body, r = 58) => at(...pt(r, a), a + 90 + turn, body);
 /** The coral of the first frame: a branch each side, grass above it. */
 const reefFoot = () =>
   both(on(38, 0, coral(CORAL, 0.92)) + on(12, 6, weed(10, 4))) +
@@ -192,10 +192,12 @@ function gill(len, bend) {
   const root = `<path d='M0 2L${stem(0.35).map(f).join(" ")}' stroke-linecap='round'`;
   return `<g fill='none' stroke-linecap='round'><path d='${spine}' stroke='${GILL.ink}' stroke-width='4.6'/>${root} stroke='${GILL.ink}' stroke-width='7.4'/>${ink}<path d='${spine}' stroke='${GILL.dark}' stroke-width='2.8'/>${root} stroke='${GILL.mid}' stroke-width='5'/>${shade}${light}<path d='${spine}' stroke='${GILL.light}' stroke-width='1.1'/></g>`;
 }
+/** Rooted well under the ring, so no sway bares a stalk's end. */
+const ROOT = 50;
 const GILLS = {
-  high: () => both(on(-57, -4, gill(25, 4), 57)),
-  middle: () => both(on(-34, -24, gill(26, 4), 57)),
-  low: () => both(on(-11, -40, gill(16, 3), 56)),
+  high: () => both(on(-57, -4, gill(32, 4), ROOT)),
+  middle: () => both(on(-32, -20, gill(32, 4), ROOT)),
+  low: () => both(on(-9, -34, gill(22, 3), ROOT)),
 };
 
 /** A scallop: ribs fanning from its hinge at 0,0, lit along each one. */
@@ -349,10 +351,10 @@ export const reef = {
     "gills-low": picture(GILLS.low()),
     wave: picture(wave()),
     "bubbles-a": picture(bubbles(5, 8)),
-    "bubbles-b": picture(bubbles(23, 8)),
+    "bubbles-b": picture(bubbles(23, 5)),
     fish: picture(
-      fish(-60, -8, 0.95, YELLOW) +
-        fish(61, 8, 0.8, { ...VIOLET, ink: "#341a5c" }),
+      fish(-58, -6, 1.3, YELLOW) +
+        fish(57, 10, 1.15, { ...VIOLET, ink: "#341a5c" }),
     ),
     shine: picture(glow("p", 0, -64, 19, "#fff", 0.8)),
   },

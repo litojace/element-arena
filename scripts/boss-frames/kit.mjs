@@ -33,6 +33,18 @@ export const arc = (r, from, to, step = 2) =>
 export const band = (outer, inner, paint) =>
   `<path d='${circle(outer)} ${circle(inner)}' fill-rule='evenodd' ${paint}/>`;
 
+/** Something growing out of the ring at angle `a`, from radius `r`. */
+export const on = (a, turn, body, r = 58) =>
+  at(...pt(r, a), a + 90 + turn, body);
+
+/** Gold is the same metal on every frame. */
+export const GOLD = {
+  light: "#fff0b4",
+  mid: "#f2a92c",
+  dark: "#9a4d10",
+  ink: "#3a1c08",
+};
+
 /** A picture on the frame's canvas. */
 export const picture = (body) =>
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${CANVAS.x} ${CANVAS.y} ${CANVAS.w} ${CANVAS.h}'>${body}</svg>`;
@@ -174,3 +186,88 @@ export function bead(m, r) {
 /** A soft round light. `id` must be the picture's own. */
 export const glow = (id, x, y, r, color, strength = 0.8) =>
   `<radialGradient id='${id}'><stop offset='0' stop-color='${color}' stop-opacity='${strength}'/><stop offset='1' stop-color='${color}' stop-opacity='0'/></radialGradient><circle cx='${f(x)}' cy='${f(y)}' r='${r}' fill='url(#${id})'/>`;
+
+/** Where a canvas point is in the picture's own box, for transform-origin. */
+export const originAt = (x, y) =>
+  `${f(((x - CANVAS.x) / CANVAS.w) * 100)}% ${f(((y - CANVAS.y) / CANVAS.h) * 100)}%`;
+
+/** A smooth ring lit from above, in short slices. `tint(a, light)` colors
+    each one; a material alone is lit by where it faces. */
+export function ring(ri, ro, m, tint = null, step = 5) {
+  let b = band(ro + 1, ri - 0.6, `fill='${m.ink}'`);
+  for (let a = -90; a < 270; a += step) {
+    const up = -Math.sin(R(a + step / 2));
+    const slice = [
+      ...polar(() => ro, a, a + step + 0.5, step / 2),
+      ...polar(() => ri, a, a + step + 0.5, step / 2).reverse(),
+    ];
+    b += `<path d='${pathOf(slice)}' fill='${tint ? tint(a, up) : lit(m, up * 0.75)}'/>`;
+  }
+  return b;
+}
+
+/** A metal hoop: dark below, bright where it faces the light. */
+export const hoop = (r, w, m) =>
+  `<circle r='${r}' fill='none' stroke='${m.ink}' stroke-width='${f(w + 1.4)}'/><circle r='${r}' fill='none' stroke='${m.dark}' stroke-width='${w}'/>` +
+  `<path d='${arc(r, 184, 356)}' fill='none' stroke='${m.mid}' stroke-width='${w}'/><path d='${arc(r, 210, 330)}' fill='none' stroke='${m.light}' stroke-width='${f(w * 0.55)}'/>`;
+
+/** A round tube along a path: ink edge, shaded below, a lit line on top. */
+export const tube = (d, m, w) => {
+  const line = (color, width, dy = 0) =>
+    `<path d='${d}' transform='translate(0 ${f(dy)})' stroke='${color}' stroke-width='${f(width)}'/>`;
+  return `<g fill='none' stroke-linecap='round' stroke-linejoin='round'>${line(m.ink, w + 2.4)}${line(m.dark, w)}${line(m.mid, w * 0.74, -w * 0.12)}${line(m.light, w * 0.26, -w * 0.24)}</g>`;
+};
+
+/** A crescent round 0,0, open to the right: radius r, bitten by a circle of
+    radius k whose center is d to the right. Its horns are where they meet. */
+export function crescent(r, k, d) {
+  const x = (r * r - k * k + d * d) / (2 * d);
+  const y = Math.sqrt(r * r - x * x);
+  return `M${f(x)} ${f(-y)}A${f(r)} ${f(r)} 0 ${x > 0 ? 1 : 0} 0 ${f(x)} ${f(y)}A${f(k)} ${f(k)} 0 ${x > d ? 1 : 0} 1 ${f(x)} ${f(-y)}Z`;
+}
+/** A moon with a body: shaded rim, lit face, two craters. */
+export const moon = (m, r, bite = 0.8, off = 0.46) =>
+  `<path d='${crescent(r, r * bite, r * off)}' fill='${m.dark}' stroke='${m.ink}' stroke-width='${f(Math.min(1.7, r * 0.13))}' stroke-linejoin='round'/>` +
+  `<path d='${crescent(r * 0.9, r * bite * 1.02, r * off)}' fill='${m.mid}'/>` +
+  `<path d='${crescent(r * 0.8, r * bite * 1.0, r * off * 0.86)}' fill='${m.light}'/>` +
+  `<circle cx='${f(-r * 0.62)}' cy='${f(r * 0.16)}' r='${f(r * 0.09)}' fill='${m.mid}'/><circle cx='${f(-r * 0.5)}' cy='${f(r * 0.48)}' r='${f(r * 0.07)}' fill='${m.mid}'/>`;
+
+/** A star with `n` points at x,y. */
+export const star = (x, y, r, paint, n = 5, inner = 0.46) =>
+  `<path d='${pathOf(
+    Array.from({ length: n * 2 }, (_, i) => {
+      const [px, py] = pt(i % 2 ? r * inner : r, -90 + (i * 180) / n);
+      return [x + px, y + py];
+    }),
+  )}' ${paint}/>`;
+
+/** A soft cloud: puffs under one ink edge, lit from above, no locks. */
+export function cloud(spots, m, ink = 1.2) {
+  const disc = (x, y, r, color) =>
+    `<circle cx='${f(x)}' cy='${f(y)}' r='${f(r)}' fill='${color}'/>`;
+  return (
+    spots.map(([x, y, s]) => disc(x, y, s + ink, m.ink)).join("") +
+    spots.map(([x, y, s]) => disc(x, y, s, m.dark)).join("") +
+    spots.map(([x, y, s]) => disc(x, y - s * 0.16, s * 0.86, m.mid)).join("") +
+    spots
+      .map(([x, y, s]) => disc(x - s * 0.08, y - s * 0.32, s * 0.62, m.light))
+      .join("")
+  );
+}
+
+/** A flame standing on 0,0, `h` tall: red, orange, gold, white at heart. */
+export const flame = (h, w = h * 0.36, lean = 0) => {
+  const tongue = (k, dy, color, edge = "") =>
+    `<path d='M0 ${f(dy)}C${f(-w * 1.25 * k)} ${f(dy)} ${f(-w * 1.15 * k)} ${f(-h * 0.36 * k)} ${f(-w * 0.45 * k)} ${f(-h * 0.56 * k)}C${f(-w * 0.2 * k)} ${f(-h * 0.7 * k)} ${f(-w * 0.1 * k + lean * k)} ${f(-h * 0.84 * k)} ${f(lean * k)} ${f(-h * k)}C${f(w * 0.3 * k + lean * k)} ${f(-h * 0.74 * k)} ${f(w * 1.2 * k)} ${f(-h * 0.5 * k)} ${f(w * 1.05 * k)} ${f(-h * 0.22 * k)}C${f(w * 0.96 * k)} ${f(-h * 0.04 * k)} ${f(w * 0.6 * k)} ${f(dy)} 0 ${f(dy)}Z' fill='${color}' ${edge}/>`;
+  return (
+    tongue(
+      1,
+      1,
+      "#e23a1a",
+      "stroke='#5e1408' stroke-width='1.3' stroke-linejoin='round'",
+    ) +
+    tongue(0.8, 0.4, "#ff7a1f") +
+    tongue(0.58, 0, "#ffc63a") +
+    tongue(0.34, -0.4, "#fff6cf")
+  );
+};
