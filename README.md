@@ -48,3 +48,7 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `59-trail-c6-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged.
 - `60-trail-finale-dim.jpg`: the finale's trail, the painting itself (its chapter isn't in the catalog, so no map controls), west to east in three rows, until First Tussle is won; first draft at claude/story-trail-finale ab328f920.
 - `61-trail-finale-lit.jpg`: the same once it is won.
+- `62-trail-finale-dim.jpg`: the finale's trail after the LEAD's five changes, until First Tussle is won: the painting itself, west to east in four rows that overlap; second draft at claude/story-trail-finale 1bf4d4a65.
+- `63-trail-finale-lit.jpg`: the same once it is won.
+- `64-trail-finale-close-2x.jpg`: the tunnel, the paved ring and the Spire's foot, enlarged 2x: before the win (left), after it (right).
+- `65-trail-c6-braziers.jpg`: chapter 6's roof on the real map, before Lumiwick is won (left) and after (right), at 667x375 and 1440x900; claude/story-trail-c6-lit 20ee6c7c0.
