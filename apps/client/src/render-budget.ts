@@ -126,19 +126,16 @@ export function sceneDensity(
 }
 /**
  * The screen density a fighter preview (the Lobby, the roster, the Shop's
- * fitting room: shop-preview.ts) draws its canvas at: up to 3×, and at most
- * 2× on iPhones and smaller iPads. A 3× iPhone drew the Lobby's fighter on a
- * 1080 × 1125 canvas with parts rasterized 4× bigger, every frame on the 2D
- * canvas, and the phone ran hot with an uneven idle (owner, iPhone 17 Pro
- * Max, 17 Nov 2026). At 2× the same fighter is 720 × 750 (55% fewer pixels)
- * with 3× parts (44% less texture memory), still sharper than a battle's
- * 1.5×. A large iPad keeps 3×.
+ * fitting room: shop-preview.ts) draws its canvas at: the screen's own, up
+ * to 3×, on every device. iPhones and smaller iPads drew at most 2× from
+ * 17 Nov 2026 (a 3× iPhone 17 Pro Max ran hot in the Lobby). What cost then
+ * was not the pixels: every part was an SVG image, whose vectors the canvas
+ * drew again each frame. Since 15 Dec 2026 each part is painted once
+ * (animation/rig-raster.ts), and 3× costs less than that 2× did
+ * (docs/network-performance.md, section 32).
  */
 export function previewDensity(
   dpr = typeof devicePixelRatio === "number" ? devicePixelRatio : 1,
-  ios = isIOSDevice(),
-  large = largeIPad(ios),
 ) {
-  const cap = ios && !large ? 2 : 3;
-  return Math.max(1, Math.min(cap, Number.isFinite(dpr) ? dpr : 1));
+  return Math.max(1, Math.min(3, Number.isFinite(dpr) ? dpr : 1));
 }
