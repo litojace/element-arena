@@ -4,7 +4,7 @@ import type { storymap } from "./en";
 
 const lines: Lines<typeof storymap> = {
   "storymap.kicker": "ストーリー",
-  "storymap.title": "八番目の音",
+  "storymap.title": "八つ目の音",
   "storymap.tab.map": "マップ",
   "storymap.tab.notebook": "手帳",
   "storymap.tabs": "マップか手帳",
@@ -39,6 +39,8 @@ const lines: Lines<typeof storymap> = {
   // A comic's last page: the chapter that comes next.
   "storymap.nextChapter": "次は 第{n}章 · {title}",
   "storymap.nextChapter.soon": "第{n}章 · {title} · 近日公開",
+  "storymap.nextFinale": "次は 最終章 · 八つ目の音",
+  "storymap.nextFinale.soon": "最終章 · 八つ目の音 · 近日公開",
   "storymap.locked.date": "{date} 公開",
   "storymap.locked.update": "この章は新しいバージョンが必要です",
   "storymap.offline":
@@ -66,7 +68,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "初回クリア",
   "storymap.reward.paid": "初回クリア · 受け取り済み",
 
-  "storymap.book.sofar": "ここまで",
+  "storymap.book.sofar": "これまでのお話",
   "storymap.book.stamp": "章のスタンプ",
   "storymap.book.stamp.got": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",

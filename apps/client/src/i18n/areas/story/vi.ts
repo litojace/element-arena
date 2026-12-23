@@ -6,6 +6,7 @@ import c6 from "./c6-vi";
 import c2 from "./c2-vi";
 import c3 from "./c3-vi";
 import c4 from "./c4-vi";
+import c5 from "./c5-vi";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -15,6 +16,7 @@ const lines: Lines<typeof story> = {
   ...c2,
   ...c3,
   ...c4,
+  ...c5,
 
   "story.comic.label": "Cốt truyện",
   "story.comic.skip": "Bỏ qua",
@@ -46,7 +48,7 @@ const lines: Lines<typeof story> = {
   "story.rule.speed": "Ai cũng chạy nhanh hơn hẳn.",
   "story.rule.giants": "Ai cũng to đùng. Tầm đánh vẫn như cũ.",
   "story.rule.rush": "Nhặt đá quý rồi mang về nhà.",
-  "story.rule.crown-chase": "Giữ một mình vòng tròn di động để thắng hiệp.",
+  "story.rule.crown-chase": "Một mình giữ vòng tròn di động để thắng hiệp.",
   "story.rule.meteor-mayhem": "Sao đang rơi. Né mấy vòng tròn báo trước nha!",
   "story.rule.ultimate-overload": "Tuyệt chiêu nạp nhanh gấp bốn.",
 
@@ -87,7 +89,7 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "Dính bẫy sân tối đa {n} lần",
   "story.goal.hazardNone": "Không dính bẫy sân lần nào",
   "story.goal.hazardOnEnemy": "Cho đối thủ dính bẫy sân ×{n}",
-  "story.goal.pillars.grumblecrag": "Dụ cú húc vào {n} cột",
+  "story.goal.pillars.grumblecrag": "Dụ Cragmuff húc vào {n} cột",
   "story.goal.pillars.tidewyrm": "Cho Tidelotl mắc cạn trên đảo ×{n}",
   "story.goal.pillars.gloomshade": "Tự thắp lại đèn ×{n}",
   "story.goal.pillars.somnara": "Tự bước đúng rune ×{n}",
@@ -102,7 +104,7 @@ const lines: Lines<typeof story> = {
   "story.goal.feat.emberwing":
     "Kéo Lumiwick xuống trong 20 giây sau khi cất cánh, 3 lần",
   "story.goal.feat.storm-twins": "Hạ cả hai đứa cách nhau không quá 2 giây",
-  "story.goal.firstTry": "Vượt chiêu cuối của Thú Giữ Nốt ngay lần đầu",
+  "story.goal.firstTry": "Vượt thử thách cuối của Thú Giữ Nốt ngay lần đầu",
   "story.goal.answer.bubbles": "Bắn vỡ bong bóng của đội trưởng ×{n}",
   "story.goal.answer.polarity": "Hóa giải phân cực cạnh đồng đội ×{n}",
   "story.goal.answer.dive": "Đánh trúng đội trưởng ngay sau cú bổ nhào ×{n}",
@@ -113,17 +115,17 @@ const lines: Lines<typeof story> = {
   "story.goal.skillHitsRound.one": "Thắng một hiệp, dính {skill} tối đa 1 lần",
   "story.goal.skillHitsRound.other":
     "Thắng một hiệp, dính {skill} tối đa {n} lần",
-  "story.goal.bankGems": "Tự cất {n} ngọc trong một hiệp",
+  "story.goal.bankGems": "Tự cất {n} viên đá quý trong một hiệp",
   "story.goal.bankGemsKept":
-    "Tự cất {n} ngọc trong một hiệp, không rớt viên nào",
+    "Tự cất {n} viên đá quý trong một hiệp, không rớt viên nào",
   "story.goal.orbs": "Nhặt {n} viên ngọc",
   "story.goal.orbsRound": "Nhặt {n} viên ngọc trong một hiệp",
   "story.goal.noDash": "Thắng mà không lướt",
   "story.goal.noDashRound": "Thắng một hiệp mà không lướt",
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
-  "story.goal.roundElements": "Thắng hiệp bằng {n} hệ khác nhau",
+  "story.goal.roundElements": "Thắng {n} hiệp, mỗi hiệp một hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ nó luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
   "story.goal.dodgeBorrowed": "Không dính chiêu mượn của tinh anh",
   "story.goal.championOf": "Thắng bằng {names}",
 };

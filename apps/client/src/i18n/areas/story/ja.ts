@@ -6,6 +6,7 @@ import c6 from "./c6-ja";
 import c2 from "./c2-ja";
 import c3 from "./c3-ja";
 import c4 from "./c4-ja";
+import c5 from "./c5-ja";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
@@ -15,6 +16,7 @@ const lines: Lines<typeof story> = {
   ...c2,
   ...c3,
   ...c4,
+  ...c5,
 
   "story.comic.label": "ストーリー",
   "story.comic.skip": "スキップ",
@@ -38,8 +40,8 @@ const lines: Lines<typeof story> = {
   "story.brief.waves.other":
     "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.rule.noUltimate": "ここでは必殺技なし。",
-  "story.rule.turbo": "スキルの回復が2倍速い。",
-  "story.rule.glass": "どの攻撃も50%痛い。",
+  "story.rule.turbo": "スキルのクールダウンが2倍速く終わる。",
+  "story.rule.glass": "どの攻撃もダメージ50%アップ。",
   "story.rule.orbs": "オーブが2倍出る。",
   "story.rule.crown": "真ん中の円を独り占めするとラウンド勝利。",
   "story.rule.random": "サプライズ！毎ラウンド、ランダムなキャラ。",
@@ -87,14 +89,15 @@ const lines: Lines<typeof story> = {
   "story.goal.hazardHits.other": "ステージの罠に当たるのは{n}回まで",
   "story.goal.hazardNone": "ステージの罠に一度も当たらない",
   "story.goal.hazardOnEnemy": "ステージの罠を敵に{n}回当てる",
-  "story.goal.pillars.grumblecrag": "突進を柱に{n}回ぶつけさせる",
+  "story.goal.pillars.grumblecrag": "Cragmuffの突進を{n}回、柱に誘導する",
   "story.goal.pillars.tidewyrm": "Tidelotlを島に{n}回座礁させる",
   "story.goal.pillars.gloomshade": "自分でランタンを{n}回灯し直す",
   "story.goal.pillars.somnara": "自分で正しいルーンを{n}回踏む",
   "story.goal.pillars.prismatail": "シールドを砕く光を{n}回つなぐ",
   "story.goal.pillars.emberwing": "自分でかがり火を{n}回灯す",
-  "story.goal.pillars.storm-twins": "自分の極性の印を{n}回打ち消す",
-  "story.goal.feat.grumblecrag": "突進を全部柱にぶつける（3回以上）",
+  "story.goal.pillars.storm-twins": "自分の極性の記号を{n}回打ち消す",
+  "story.goal.feat.grumblecrag":
+    "Cragmuffの突進を全部、柱に誘導する（3回以上）",
   "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
   "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
@@ -109,9 +112,10 @@ const lines: Lines<typeof story> = {
   "story.goal.skillHits.one": "{skill}に当たるのは1回まで",
   "story.goal.skillHits.other": "{skill}に当たるのは{n}回まで",
   "story.goal.skillHitsRound.none": "{skill}に当たらずに1ラウンド勝つ",
-  "story.goal.skillHitsRound.one": "{skill}に当たるのは1回までで1ラウンド勝つ",
+  "story.goal.skillHitsRound.one":
+    "{skill}に当たるのを1回までに抑えて1ラウンド勝つ",
   "story.goal.skillHitsRound.other":
-    "{skill}に当たるのは{n}回までで1ラウンド勝つ",
+    "{skill}に当たるのを{n}回までに抑えて1ラウンド勝つ",
   "story.goal.bankGems": "1ラウンドで自分がジェムを{n}個預ける",
   "story.goal.bankGemsKept":
     "1ラウンドで自分がジェムを{n}個預け、1個も落とさない",
@@ -120,7 +124,7 @@ const lines: Lines<typeof story> = {
   "story.goal.noDash": "ダッシュなしで勝つ",
   "story.goal.noDashRound": "ダッシュなしで1ラウンド勝つ",
   "story.goal.kosWithin": "敵{n}人を{s}秒以内に続けて倒す",
-  "story.goal.roundElements": "{n}種類の属性でラウンドに勝つ",
+  "story.goal.roundElements": "違う属性のキャラで{n}ラウンド勝つ",
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
   "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
   "story.goal.dodgeBorrowed": "エリートの借り技に当たらない",
