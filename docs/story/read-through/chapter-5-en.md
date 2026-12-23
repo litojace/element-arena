@@ -626,6 +626,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Win Trinket's parade, and Halcyra's lens goes home. |
 | card | _same_ | It won't turn down, and it won't say why. |
 
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| goal | _(new)_ | Light up Prismell's heart to break its shield. Then hold the light on the big window. |
+
 ### In the Keeper's fight, and the Notebook
 
 | Who | English, today | English, new |

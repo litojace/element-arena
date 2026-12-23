@@ -661,7 +661,7 @@ ko: 어떤 얼룩이요?
 == Shade · after stage T6 · a-gray-one
 = story.ch5.shade.aGrayOne | Lumoth
 en: A gray one! The stripe on the hedge! THAT was the smudge!
-vi: Vết màu xám! Cái sọc trên hàng rào cây đó! Vết bẩn là NÓ!
+vi: Vết màu xám! Cái sọc trên hàng rào cây đó! Thì ra NÓ mới là vết bẩn!
 es: ¡Una gris! ¡La franja del seto! ¡ESA era la mancha!
 zh: 灰色的！树篱上那道灰！那就是污渍！
 ja: 灰色のだ！生け垣に映ってた、あのすじ！あれがくもりだったんだ！
@@ -1403,6 +1403,14 @@ es: Prismell no quiere bajar la luz ni decir por qué.
 zh: Prismell不肯调暗，也不肯说为什么。
 ja: Prismellは光を弱めない。わけも言わない。
 ko: Prismell은 빛을 줄이지도, 이유를 말하지도 않아요.
+== What wins the Keeper's stage, its briefing's goal
+= +story.win.c5-t8 | goal
+en: Light up Prismell's heart to break its shield. Then hold the light on the big window.
+vi: Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn.
+es: Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral.
+zh: 把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。
+ja: 天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。
+ko: 천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요.
 == In the Keeper's fight, and the Notebook
 = story.line.c5WontDim | caption in the fight
 en: It can't stop. Pass its light on, friend to friend, to the big window!

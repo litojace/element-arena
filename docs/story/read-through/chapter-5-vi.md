@@ -305,7 +305,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | _same_ | Vết màu xám! Cái sọc trên hàng rào cây đó! Vết bẩn là NÓ! |
+| Lumoth | Vết màu xám! Cái sọc trên hàng rào cây đó! Vết bẩn là NÓ! | Vết màu xám! Cái sọc trên hàng rào cây đó! Thì ra NÓ mới là vết bẩn! |
 | Halcyra | _same_ | …Prismell không hề khoe. Sáng chói vậy là để không ai nhìn được. |
 
 ### Shade · after stage T6 · come-on
@@ -625,6 +625,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Halcyra muốn biết ai sẽ cùng mình vào gặp Prismell. |
 | card | _same_ | Thắng buổi diễu hành của Trinket, lấy lại thấu kính cho Halcyra. |
 | card | _same_ | Prismell không chịu giảm sáng, mà cũng không nói vì sao. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | Tiếng Việt, today | Tiếng Việt, new |
+| --- | --- | --- |
+| goal | _(new)_ | Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. |
 
 ### In the Keeper's fight, and the Notebook
 

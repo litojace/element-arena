@@ -626,6 +626,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Gana el desfile de Trinket y la lente vuelve con Halcyra. | _same_ | 赢下Trinket的换装游行，拿回Halcyra的镜片。 |
 | card | _same_ | Prismell no quiere bajar la luz ni decir por qué. | _same_ | Prismell不肯调暗，也不肯说为什么。 |
 
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
+| --- | --- | --- | --- | --- |
+| goal | _(new)_ | Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral. | _(new)_ | 把天窗的光引到Prismell的心脏，打破护盾。然后让光一直照着大窗户。 |
+
 ### In the Keeper's fight, and the Notebook
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |

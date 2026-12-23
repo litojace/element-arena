@@ -626,6 +626,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Trinketのパレードで勝って、Halcyraのレンズを取り戻そう。 | _same_ | Trinket의 퍼레이드에서 이겨 Halcyra의 렌즈를 되찾아요. |
 | card | _same_ | Prismellは光を弱めない。わけも言わない。 | _same_ | Prismell은 빛을 줄이지도, 이유를 말하지도 않아요. |
 
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
+| --- | --- | --- | --- | --- |
+| goal | _(new)_ | 天窓の光をPrismellの心臓に届けて、シールドを壊そう。次は、大きな窓を照らし続けよう。 | _(new)_ | 천창의 빛을 Prismell의 심장까지 이어 보호막을 깨요. 그다음 큰 창문을 계속 비춰요. |
+
 ### In the Keeper's fight, and the Notebook
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
