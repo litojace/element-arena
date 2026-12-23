@@ -20,7 +20,7 @@ is about 1.25 screens for as long as an attack lasts and 1.5 for under 0.3 s,
 and never more at Low than at High. That is a judgment, not a measurement on a
 weak phone.
 
-Cragmuff, Tidelotl, Inkpurr and Snoozaku are measured on their new bodies
+Cragmuff, Tidelotl, Inkpurr, Snoozaku and the Storm Twins are measured on their new bodies
 (Bosses 2.0), whose anger levels add light of their own: it is in the new
 numbers, not in today's. The clear lane and the closing ring are measured on
 today's body.
@@ -145,3 +145,28 @@ Falling Stars is at the 0.15 of the other attacks for the moment it lands.
 The Lullaby's stave is as wide as what hits: the server hits from 22 px inside
 each ring to 22 px outside of it (`SOMNARA.lullaby.width`, `raid-somnara.ts`),
 and the dark band under the lines is that wide.
+
+## Storm Twins
+
+| Attack                    | High                      | Medium                    | Low                       | Flat color, High |
+| ------------------------- | ------------------------- | ------------------------- | ------------------------- | ---------------- |
+| Link Beam ★               | 0.03 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.02 / 0.02 | 0.04 → 0.02      |
+| Twin Rush                 | 0.06 / 0.04 → 0.03 / 0.02 | 0.06 / 0.04 → 0.03 / 0.02 | 0.06 / 0.04 → 0.03 / 0.02 | 0.10 → 0.09      |
+| Chain Lightning           | 0.11 / 0.07 → 0.03 / 0.02 | 0.11 / 0.07 → 0.03 / 0.02 | 0.11 / 0.07 → 0.03 / 0.02 | 0.11 → 0.10      |
+| Static Field              | 0.10 / 0.06 → 0.08 / 0.07 | 0.10 / 0.06 → 0.08 / 0.07 | 0.10 / 0.06 → 0.08 / 0.07 | 0.07 → 0.10      |
+| Thunderclap               | 0.10 / 0.07 → 0.09 / 0.09 | 0.10 / 0.07 → 0.09 / 0.09 | 0.10 / 0.07 → 0.09 / 0.08 | 0.10 → 0.22      |
+| Polarity                  | 0.00 / 0.00 → 0.00 / 0.00 | 0.00 / 0.00 → 0.00 / 0.00 | 0.00 / 0.00 → 0.00 / 0.00 | 0.01 → 0.01      |
+| New chapter               | 0.01 / 0.01 → 0.02 / 0.02 | 0.01 / 0.01 → 0.02 / 0.02 | 0.01 / 0.01 → 0.02 / 0.02 | 0.02 → 0.02      |
+| One twin falls            | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.00 / 0.00 | 0.01 → 0.01      |
+| Beaten                    | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.00 / 0.00 → 0.01 / 0.01 | 0.01 → 0.01      |
+| Mirror Charge (Ascendant) | 0.20 / 0.16 → 0.06 / 0.06 | 0.20 / 0.16 → 0.06 / 0.06 | 0.20 / 0.16 → 0.06 / 0.06 | 0.19 → 0.35      |
+| Short Circuit (Ascendant) | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 / 0.03 → 0.04 / 0.04 | 0.03 → 0.03      |
+
+At Low every attack is under today's number, or under 0.08 where today is.
+Most of Thunderclap's number is the Static Field cast before it, whose filings
+still lie there (0.07 of cover and 0.06 of flat color before the clap is even
+announced); the clap itself adds about 0.02. Mirror Charge's flat color is
+today's until it bursts: 0.35 for one frame, as the strike comes over the last
+of the warning, then 0.20.
+Four raiders inside the attacks add nothing to
+these numbers.
