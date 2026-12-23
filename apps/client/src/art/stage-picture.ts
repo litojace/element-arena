@@ -127,8 +127,7 @@ function pictureMarkup(svg: string, p: Picture) {
 }
 
 /** Inline drawings waiting for `p`, swapped for it where they stand, with
- *  their attributes as they are now (a viewBox a stage set since) and the
- *  wearer's cosmetics behind and in front of it (still-cosmetics.ts). */
+ *  their attributes as they are now (a viewBox a stage set since). */
 function swapIn(p: Picture) {
   for (const old of Array.from(
     document.querySelectorAll<SVGSVGElement>(
@@ -139,10 +138,6 @@ function swapIn(p: Picture) {
     for (const a of Array.from(old.attributes))
       if (a.name !== "data-stage-picture") box.setAttribute(a.name, a.value);
     box.innerHTML = imageMarkup(p);
-    const worn = (side: string) =>
-      old.querySelector(`:scope > .still-fx[data-still-fx$="-${side}"]`);
-    box.prepend(...[worn("behind")].filter((n) => n !== null));
-    box.append(...[worn("front")].filter((n) => n !== null));
     old.replaceWith(box);
   }
 }

@@ -83,7 +83,6 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stagePicture } from "../art/stage-picture";
-import { withStillCosmetics } from "../art/still-cosmetics";
 import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
@@ -721,8 +720,6 @@ function stillFighter(
   skin: SkinLook | null,
   action: string,
   scope: string,
-  /** The Aura on it; none for the champion as it comes. */
-  aura?: string | null,
 ) {
   const svg = scopeIds(
     creatureSvg(
@@ -738,12 +735,9 @@ function stillFighter(
     scope,
   );
   if (!lowGraphics()) return svg;
-  return withStillCosmetics(
-    stagePicture(
-      `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
-      svg,
-    ),
-    { champion, skin, aura },
+  return stagePicture(
+    `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
+    svg,
   );
 }
 const elVar = (c: CharacterId) =>
@@ -801,13 +795,7 @@ function stageMarkup(view: FitView, d: FitData) {
     }
   } else {
     const look = outfit.skin;
-    const still = stillFighter(
-      view.champion,
-      look,
-      view.action,
-      "fit-stage",
-      outfit.look.aura,
-    );
+    const still = stillFighter(view.champion, look, view.action, "fit-stage");
     live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback">${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, view.action, "fit-original")}</div>` : ""}</div>`;
   }
   // Top: the animations that only play on the stage. (No portrait frame

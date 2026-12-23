@@ -14,7 +14,6 @@ import {
 } from "./fighter-art";
 import { STAGE_FLOOR_Y } from "./ground";
 import { stagePicture } from "./art/stage-picture";
-import { withStillCosmetics } from "./art/still-cosmetics";
 import { lowGraphics } from "./graphics-quality";
 import { CREATURE_VIEWBOX } from "./creature-design";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
@@ -80,13 +79,9 @@ export function fighterStageArt(
   // Above Low the live rig draws the fighter and the still's own parts
   // step aside by class (style.css, lobby.css), its shadow staying: inline.
   if (!lowGraphics()) return svg;
-  // The Aura and the skin's effects, which the live rig draws, go with it.
-  return withStillCosmetics(
-    stagePicture(
-      `${id} ${JSON.stringify(skin ?? null)} ${JSON.stringify(look ?? {})} ${floor}`,
-      svg,
-    ),
-    { champion: id, skin, aura: look?.aura },
+  return stagePicture(
+    `${id} ${JSON.stringify(skin ?? null)} ${JSON.stringify(look ?? {})} ${floor}`,
+    svg,
   );
 }
 /** The live rig's `data-preview-look`: the equipped shared looks. */
