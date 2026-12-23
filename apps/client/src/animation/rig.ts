@@ -70,6 +70,7 @@ import {
   hasOwnFinale,
   playCollectionEntrance,
 } from "../skins/collection-fx";
+import { drawStillEntrance, drawStillVictory } from "../skins/still-scenes";
 
 /** Skinned texture sets already requested, per scene (loaded on first sight). */
 const requested = new WeakMap<Phaser.Scene, Map<string, string[]>>();
@@ -1228,6 +1229,7 @@ export class FighterRig {
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
     if (reduced) {
       this.particles.length = 0;
+      this.drawStillScene(pose, state, x, ground, t);
       // The ultimate being ready is a signal in play: it shows with less
       // motion too, as a still ring.
       this.drawUltReady(pose, state, x, ground, now, dt, true);
@@ -1249,6 +1251,31 @@ export class FighterRig {
       dir,
     );
     this.lastProgress = progress;
+  }
+
+  /**
+   * With less motion, the worn entrance or victory as one still picture that
+   * fades in and out (still-scenes.ts), where the moving one would stand.
+   */
+  private drawStillScene(
+    pose: AnimationPose,
+    state: AnimationState,
+    x: number,
+    ground: number,
+    t: number,
+  ) {
+    const sc = this.baseX,
+      at = {
+        x,
+        y: ground - FEET * sc,
+        sc,
+        flat: this.groundFlat,
+        plain: pose.plain,
+      };
+    if (state === "wave" && pose.look?.entrance)
+      drawStillEntrance(this.under, this.effects, pose.look.entrance, at, t);
+    if (state === "victory" && pose.look?.victory)
+      drawStillVictory(this.under, pose.look.victory, at, t);
   }
 
   /**

@@ -3,7 +3,7 @@ import { above, TAU, type G, type Pt } from "./shapes";
 /**
  * Pens that change everything drawn with them, so a drawing needn't know it
  * is on its way out: one hides what is under the floor, one lets it fade.
- * They answer the calls the signature drawings make; any other call throws.
+ * They answer the calls the drawings make; any other call throws.
  */
 type Calls = Pick<
   G,
@@ -76,47 +76,46 @@ export function aboveFloor(g: G, floor: number): G {
   return pen as unknown as G;
 }
 
+/** The calls that draw with the tones already set, for a pen to pass on. */
+const SHAPES = [
+  "beginPath",
+  "moveTo",
+  "lineTo",
+  "arc",
+  "closePath",
+  "fillPath",
+  "strokePath",
+  "fillPoints",
+  "strokePoints",
+  "fillEllipse",
+  "strokeEllipse",
+  "fillCircle",
+  "strokeCircle",
+  "fillTriangle",
+  "strokeTriangle",
+  "fillRect",
+  "lineBetween",
+] as const satisfies readonly (keyof G)[];
+type Draw = (...args: unknown[]) => unknown;
+
 /** Draws everything `share` (0 to 1) as strongly. */
 export function faded(g: G, share: number): G {
   if (share >= 1) return g;
-  const pen: Record<keyof Calls, (...args: never[]) => unknown> = {
-    fillStyle: (tone: number, alpha = 1) => {
-      g.fillStyle(tone, alpha * share);
+  const to = g as unknown as Record<string, Draw>,
+    pen: Record<string, Draw> = {
+      fillStyle: (tone, alpha = 1) => {
+        g.fillStyle(tone as number, (alpha as number) * share);
+        return pen;
+      },
+      lineStyle: (wide, tone, alpha = 1) => {
+        g.lineStyle(wide as number, tone as number, (alpha as number) * share);
+        return pen;
+      },
+    };
+  for (const shape of SHAPES)
+    pen[shape] = (...args) => {
+      to[shape](...args);
       return pen;
-    },
-    lineStyle: (wide: number, tone: number, alpha = 1) => {
-      g.lineStyle(wide, tone, alpha * share);
-      return pen;
-    },
-    fillPoints: (pts: Pt[], close?: boolean, end?: boolean) => {
-      g.fillPoints(pts, close, end);
-      return pen;
-    },
-    strokePoints: (pts: Pt[], close?: boolean, end?: boolean) => {
-      g.strokePoints(pts, close, end);
-      return pen;
-    },
-    fillTriangle: (
-      x0: number,
-      y0: number,
-      x1: number,
-      y1: number,
-      x2: number,
-      y2: number,
-    ) => {
-      g.fillTriangle(x0, y0, x1, y1, x2, y2);
-      return pen;
-    },
-    fillEllipse: (
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      corners?: number,
-    ) => {
-      g.fillEllipse(x, y, w, h, corners);
-      return pen;
-    },
-  };
+    };
   return pen as unknown as G;
 }
