@@ -17,9 +17,9 @@ test("a closed comic's drawings leave the page", async ({ browser }) => {
   const cdp = await context.newCDPSession(page);
   /** The page's documents (an SVG image is one), once their number holds:
    *  a drawing let go is gone some collections later. */
-  const documents = async () => {
+  const documents = async (held = 3) => {
     let seen = Infinity;
-    for (let same = 0; same < 3;) {
+    for (let same = 0; same < held;) {
       await page.waitForTimeout(300);
       await cdp.send("HeapProfiler.collectGarbage");
       const { documents: now } = await cdp.send("Memory.getDOMCounters");
@@ -34,7 +34,9 @@ test("a closed comic's drawings leave the page", async ({ browser }) => {
     await expect(page.locator(".story-comic")).toHaveCount(0);
   };
   await close();
-  const before = await documents();
+  // The game goes on loading behind a first comic: for ten seconds on a busy
+  // machine its number goes up and down (99 for a second, then 95).
+  const before = await documents(10);
   for (let reading = 0; reading < 3; reading++) {
     await openOver(page, "ch1.goodWhile");
     // Its cast is on several sheets (animation/part-sheet.ts).
