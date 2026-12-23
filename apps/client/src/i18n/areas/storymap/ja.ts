@@ -4,7 +4,7 @@ import type { storymap } from "./en";
 
 const lines: Lines<typeof storymap> = {
   "storymap.kicker": "ストーリー",
-  "storymap.title": "八番目の音",
+  "storymap.title": "八つ目の音",
   "storymap.tab.map": "マップ",
   "storymap.tab.notebook": "手帳",
   "storymap.tabs": "マップか手帳",
