@@ -126,21 +126,25 @@ export function bubbleProblems(page: Page) {
           r.width,
           r.height,
         );
-      const faces = [
-        ...panel.querySelectorAll<HTMLCanvasElement>("canvas.sc-actor"),
-      ].filter(
-        (f) =>
-          !f.classList.contains("is-silhouette") &&
-          !f.classList.contains("is-faded") &&
-          f.dataset.faceless === undefined,
-      );
       const stays = (f: HTMLElement) => Number(f.style.opacity || 1) >= 0.1;
       // One who has gone by the panel's end, but spoke, is where it stood.
-      const spokeAndWent = (f: HTMLElement) =>
-        bubbles.some((b) => b.dataset.who === f.dataset.who) &&
-        !faces.some((o) => o.dataset.who === f.dataset.who && stays(o));
-      const heads = faces
-        .filter((f) => stays(f) || spokeAndWent(f))
+      const spokeAndWent = ({ dataset: { who } }: HTMLElement) =>
+        bubbles.some((b) => b.dataset.who === who) &&
+        ![
+          ...panel.querySelectorAll<HTMLElement>(
+            `.sc-actor[data-who="${who}"]`,
+          ),
+        ].some(stays);
+      const heads = [
+        ...panel.querySelectorAll<HTMLCanvasElement>("canvas.sc-actor"),
+      ]
+        .filter(
+          (f) =>
+            !f.classList.contains("is-silhouette") &&
+            !f.classList.contains("is-faded") &&
+            f.dataset.faceless === undefined &&
+            (stays(f) || spokeAndWent(f)),
+        )
         .map((f) => headOf(f, panel))
         .filter((h) => h !== undefined);
 
@@ -202,6 +206,8 @@ export function bubbleProblems(page: Page) {
         list.length ? list.filter(inside).length / list.length : 0;
       const holds = (r: DOMRect) => (p: Point) =>
         p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+      const around = (r: DOMRect, px: number) =>
+        new DOMRect(r.x - px, r.y - px, r.width + 2 * px, r.height + 2 * px);
       /** Points all over a box, a few px apart. */
       const over = (r: DOMRect) => {
         const points: Point[] = [];
@@ -280,8 +286,8 @@ export function bubbleProblems(page: Page) {
             : b.paper;
           if (other.lines.some((l) => over(l).some(onIt)))
             problem(`covers "${other.text}"`);
-          if (other.name && over(other.name).some(b.paper))
-            problem(`covers the name over "${other.text}"`);
+          if (other.name && over(around(other.name, 1)).some(b.paper))
+            problem(`touches the name over "${other.text}"`);
           if (
             j > i &&
             !joined &&

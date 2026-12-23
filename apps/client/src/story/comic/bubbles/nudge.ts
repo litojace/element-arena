@@ -4,6 +4,7 @@
  * to another is turned a little round it. The search (placement.ts) only
  * knows the places it kept; this finds the ones between.
  */
+import type { Sliced } from "./in-slices";
 import { apart, stepAt } from "./oval";
 import type { PanelMap } from "./panel-map";
 import {
@@ -44,11 +45,11 @@ function groupsOf(speeches: readonly Speech[]) {
   return groups;
 }
 
-export function nudged(
+export function* nudged(
   start: Start,
   speeches: Speech[],
   map: PanelMap,
-): Placement {
+): Sliced<Placement> {
   const alone = ({ body, fit }: Way, i: number) =>
     aloneCost(body, fit, speeches[i], !speeches[i + 1]?.follows, map);
   /** What joining a line and breaking its words cost, wherever it goes. */
@@ -94,7 +95,7 @@ export function nudged(
     best = placed;
     ways = tried;
   };
-  STEPS.forEach((step, fineness) => {
+  for (const [fineness, step] of STEPS.entries()) {
     for (let round = 0; round < ROUNDS; round++) {
       const before = best.cost;
       for (const lines of groups) {
@@ -105,9 +106,10 @@ export function nudged(
           if (k && turns(line))
             for (const turn of [TURNS[fineness], -TURNS[fineness]])
               keepBetter(turned(ways, lines.slice(k), turn));
+        yield;
       }
       if (best.cost === before) break;
     }
-  });
+  }
   return best;
 }

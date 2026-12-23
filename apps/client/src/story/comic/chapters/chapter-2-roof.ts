@@ -158,43 +158,44 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
         },
         actors: [
           {
-            who: "barnacle",
+            // Looking up at the boat, past its captain: a report. First to
+            // speak, so on the left.
+            who: "bosun",
             pose: "idle",
-            facing: "down",
-            spot: { x: 22, bottom: 17, height: 32 },
+            facing: "right",
+            beats: [{ at: 2300, pose: "blink" }],
+            spot: { x: 18, bottom: 14, height: 31 },
           },
           {
             who: "you",
             pose: "idle",
-            facing: "right",
-            spot: { x: 42, bottom: 15, height: 34 },
+            facing: "left",
+            turns: [{ at: 3000, facing: "right" }],
+            spot: { x: 38, bottom: 15, height: 34 },
           },
           {
-            // Up at the boat, then to its captain: a report.
-            who: "bosun",
+            who: "barnacle",
             pose: "idle",
-            facing: "right",
-            turns: [{ at: 700, facing: "left" }],
-            beats: [{ at: 2300, pose: "blink" }],
-            spot: { x: 62, bottom: 14, height: 31 },
+            facing: "down",
+            spot: { x: 57, bottom: 17, height: 32 },
           },
         ],
         bubbles: [
           {
             who: "bosun",
             line: "story.ch2.roof.clear",
-            // Left of the boat it speaks of, which stays in sight.
             left: 3,
-            right: 37,
+            right: 63,
             top: 5,
             at: 900,
           },
           {
             who: "barnacle",
             line: "story.ch2.roof.ringTheBell",
-            left: 14,
-            right: 46,
-            top: 27,
+            // Left of the boat they speak of, which stays in sight.
+            left: 34,
+            right: 35,
+            top: 14,
             at: 3200,
           },
         ],

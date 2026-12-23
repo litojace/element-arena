@@ -85,12 +85,6 @@ const picturesOf = (panel: ComicPanel): PictureTiming[] => [
   ...(panel.props ?? []).filter((p) => "picture" in p),
 ];
 
-/** How long a bubble takes to come in or go, ms (story.css). */
-const BUBBLE_MS = 340;
-/** When the last of the panel's bubbles is up, ms. */
-export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
-  Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
-
 /** When everything in the panel has started and landed (its motion ends). */
 export function motionEnds(panel: ComicPanel) {
   const ends = [panel.ms];
@@ -114,6 +108,12 @@ export function motionEnds(panel: ComicPanel) {
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
 }
+
+/** How long a bubble takes to come in, ms (story.css; motionEnds). */
+const BUBBLE_MS = 340;
+/** When the last of the panel's bubbles is up, ms. */
+export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
+  Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
 /** A figure this high up (percent of the panel) has half its shadow left. */
 const SHADE_HALF_UP = 14;
