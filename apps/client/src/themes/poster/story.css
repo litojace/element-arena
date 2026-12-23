@@ -417,13 +417,11 @@
   font: 400 17px / 1.35 var(--font-display);
   letter-spacing: 0.03em;
   text-align: center;
-}
-/* Japanese and Chinese break a line at a mark, never leaving one word alone. */
-:root[data-ui="poster"] .story-comic .sc-caption:lang(ja),
-:root[data-ui="poster"] .story-comic .sc-caption:lang(zh) {
+  /* Two even lines, never a word alone on the second; Japanese, Chinese and
+     Korean break after a mark or a space, unless a clause is too long. */
+  text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 /* The story's title, on the last page (ComicPanel.heading): ink on cream. */
 :root[data-ui="poster"] .story-comic .sc-finale-title {

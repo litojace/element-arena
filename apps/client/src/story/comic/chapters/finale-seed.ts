@@ -317,8 +317,8 @@ export const FINALE_SEED: Comic = {
           sounds: [
             {
               text: "mm~",
-              x: 60,
-              bottom: 46,
+              x: 55,
+              bottom: 50,
               tilt: 6,
               size: "soft",
               at: 400,
@@ -326,8 +326,8 @@ export const FINALE_SEED: Comic = {
             },
             {
               text: "mm~",
-              x: 57,
-              bottom: 48,
+              x: 53,
+              bottom: 51,
               tilt: -4,
               size: "soft",
               at: 2600,

@@ -402,13 +402,13 @@ export const FINALE_REVEAL: Comic = {
           sounds: [
             {
               text: { line: "story.finale.comeOutEcho" },
-              // Clear of the shout, and whole on the narrowest phone.
-              x: 80,
-              bottom: 25,
+              // Back from down there, past the last of them, and gone into it.
+              x: 82.5,
+              bottom: 14,
               tilt: -4,
               size: "soft",
               at: 1800,
-              drift: true,
+              drift: "down",
             },
           ],
           bubbles: [

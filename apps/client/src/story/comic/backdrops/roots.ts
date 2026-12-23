@@ -49,6 +49,10 @@ const TUNNEL_FLOOR: Floor = {
   things: [{ what: "the dug earth", from: 840, to: 1480, foot: 22 }],
 };
 
+/** The hall's light, on its floor. Half its glow falls on the cast: all of it
+ *  turned a dark coat beside it grey. */
+const HALL_LAMP = { x: 50, bottom: 29, glow: 0.5 };
+
 const hall = (
   across: number,
   { carried, sevenLit }: { carried?: { glow: number }; sevenLit?: true } = {},
@@ -62,7 +66,7 @@ const hall = (
   },
   ground: "painted",
   floor: HALL_FLOOR,
-  lamp: { x: 50, bottom: 29, ...(carried && { carried: true, ...carried }) },
+  lamp: { ...HALL_LAMP, ...(carried && { carried: true, ...carried }) },
 });
 
 /** When Snoozaku, on its cloud, sets out from the roof and how long it takes. */
@@ -98,7 +102,7 @@ export const ROOTS_BACKDROPS = {
     },
     ground: "painted",
     floor: HALL_FLOOR,
-    lamp: { x: 50, bottom: 29 },
+    lamp: HALL_LAMP,
   },
   "root-west": hall(22),
   "root-east": hall(78),
@@ -114,7 +118,7 @@ export const ROOTS_BACKDROPS = {
     ground: "painted",
     floor: HALL_FLOOR,
     // Nobody had left it there yet: only the old picture's own light.
-    lamp: { x: 50, bottom: 29, comes: BACK_TO_NOW },
+    lamp: { ...HALL_LAMP, comes: BACK_TO_NOW },
   },
   "root-tunnel": {
     layers: {
@@ -126,7 +130,7 @@ export const ROOTS_BACKDROPS = {
     ground: "painted",
     floor: TUNNEL_FLOOR,
     // Cindrake's flame.
-    lamp: { x: 50, bottom: 29, carried: true },
+    lamp: { ...HALL_LAMP, carried: true },
   },
   "root-ridge": {
     layers: { mid: [{ picture: "roots-ridge", across: 42 }] },
