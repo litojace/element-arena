@@ -504,7 +504,7 @@
   color: #b8b8c0;
   font-family: var(--font-body);
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
 }
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet table.recap tr {
   background: transparent;
