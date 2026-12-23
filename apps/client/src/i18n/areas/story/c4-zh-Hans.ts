@@ -7,7 +7,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.title": "食梦兽会做什么梦",
   "story.ch4.before.hum": "共鸣是藏在万物里的一首歌，由七只守音兽守着。",
   "story.ch4.before.count":
-    "如今它跑调了。三只守音兽已经找回了音，可还是没好多少。",
+    "如今它跑调了。三只守音兽已经找回了自己的音，可还是没好多少。",
   "story.ch4.previously": "上回：灯笼又亮了。然后大家全睡着了。",
   "story.ch4.before.mystowlSaw": "Mystowl在茶里看见了什么，却不肯说。",
   "story.ch4.opening.higher":
@@ -24,10 +24,10 @@ const lines: Lines<typeof storyC4> = {
     "共鸣跑调以后，噩梦多得很。它吃得太撑，醒不过来。",
   "story.ch4.opening.goUp":
     "它是我们的守音兽。它不醒，谁都清醒不了多久。上去叫醒它吧。",
-  "story.ch4.opening.lastWord": "共鸣听起来，像一句话少了最后一个词。",
+  "story.ch4.opening.lastWord": "共鸣听起来，像一句话少了最后一个字。",
   "story.ch4.opening.explain":
     "上去的路我知道！为什么我老是跳来跳去？说来话长。",
-  "story.ch4.opening.anyway": "不说这个！一眨眼我就不见了。字面意思。",
+  "story.ch4.opening.anyway": "不说这个！一眨眼，我就没影了。真的没影哦。",
   "story.ch4.opening.catchMe": "抓到我就告诉你！",
   "story.ch4.roof.title": "漏出来了",
   "story.ch4.roof.caughtMe": "好吧，被你抓到了。回头再说。我保证。",
@@ -51,8 +51,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.dew": "小镇边上，Dew照看着大家的好梦。",
   "story.ch4.edge.goodDreams": "那些好梦都——",
   "story.ch4.edge.gettingAway": "——飘走了。对不起。我平时起得很早的。",
-  "story.ch4.edge.echoesToo":
-    "而且回响正在追它们，就是以前切磋留下来的那种分身。",
+  "story.ch4.edge.echoesToo": "而且回响正在追它们，就是以前切磋留下来的残影。",
   "story.ch4.edge.bringBack": "能帮我把好梦带回来吗？",
   "story.ch4.edge.dontLook": "别往下看。我老是往下看。",
   "story.ch4.edge.allFive": "五个都在！这个是我的，梦见自己准时醒来。",
@@ -79,11 +78,11 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.goAndAsk": "我看不出Astrabun为什么老是跳走。你去问问它吧。",
   "story.ch4.bridge.home": "我说过会解释的。喏，那是我家。在那上面。",
   "story.ch4.bridge.sitStill": "一坐下来，我就想家。所以我不坐下来。",
-  "story.ch4.bridge.toMakeMochi": "可是做麻糬，就得坐得住。",
+  "story.ch4.bridge.toMakeMochi": "可是做麻薯，就得坐得住。",
   "story.ch4.bridge.anythingNice": "而且，从来没有谁给Snoozaku带过好吃的。",
-  "story.ch4.bridge.guardMortar": "所以我要捣麻糬，捣一整晚。帮我守着石臼？",
+  "story.ch4.bridge.guardMortar": "所以我要捣麻薯，捣一整晚。帮我守着石臼？",
   "story.ch4.bridge.nightmares":
-    "我预见到噩梦。它们闻到麻糬香了。一个不落，全来了。",
+    "我预见到噩梦。它们闻到麻薯香了。一个不落，全来了。",
   "story.ch4.bridge.done": "做好了！我坐了整整一晚！别告诉别人。",
   "story.ch4.nest.title": "再来一个噩梦",
   "story.ch4.nest.oneMore": "唔……再来一个……噩梦……",
@@ -91,7 +90,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.getOut": "……不能醒……一醒……它们就全跑出来了……",
   "story.ch4.nest.walksThrough": "只要有人穿过它的梦，它就会醒。",
   "story.ch4.nest.theDreamer": "那个梦，我看不透。所以你来带路。你就是梦主。",
-  "story.ch4.nest.bringMochi": "我带麻糬！",
+  "story.ch4.nest.bringMochi": "我带麻薯！",
   "story.ch4.nest.illLead": "我来带路。",
   "story.ch4.nest.whyMe": "为什么是我？",
   "story.ch4.nest.spoilTheEnding":
@@ -101,7 +100,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.anyoneHungry": "……唔。早上好。还有谁饿了吗？",
   "story.ch4.morning.gotOut":
     "噩梦都跑出来了。可它们小小的。是我把它们想大了。",
-  "story.ch4.morning.tryThis": "尝尝这个，是麻糬。",
+  "story.ch4.morning.tryThis": "尝尝这个，是麻薯。",
   "story.ch4.morning.justNice": "没别的意思。就是好吃而已。",
   "story.ch4.morning.firstInWeeks":
     "好几个星期以来，它第一次吃到不是噩梦的东西。",
@@ -109,11 +108,12 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.loudWrong": "很吵。是错的。",
   "story.ch4.morning.itHid": "我一嚼，它就躲起来了。",
   "story.ch4.morning.smelledMochi":
-    "在山谷那边就闻到麻糬香了，我就挖上来了。呃，飞上来的。",
-  "story.ch4.morning.inShifts": "晃的那块地方别担心。村里人轮班坐着呢。",
+    "在山谷那边就闻到麻薯香了，我就挖上来了。呃，飞上来的。",
+  "story.ch4.morning.inShifts":
+    "那块会晃的地方不用担心，村里人正轮班坐在上面压着呢。",
   "story.ch4.morning.gotHungry": "我等飞艇来着。等着等着就饿了。",
   "story.ch4.morning.note": "发~",
-  "story.ch4.noteBack": "“发”的守音兽找回了音。这是第四只，还有三只。",
+  "story.ch4.noteBack": "“发”的守音兽找回了自己的音。这是第四只，还有三只。",
   "story.ch4.morning.restingEyes":
     "大家一下子全醒了。个个都说自己只是闭了会儿眼。",
   "story.ch4.morning.finishedBoo":
@@ -132,7 +132,7 @@ const lines: Lines<typeof storyC4> = {
     "那总有一天，你跟人切磋，却再也听不见对方的音。",
   "story.ch4.evening.nothingAtAll": "……一个音都没有？一丁点都没有？",
   "story.ch4.evening.weFindIt":
-    "有什么东西到处跑，把共鸣弄跑调了。那咱们就去找到它。",
+    "有什么东西到处跑，把共鸣弄跑调了。那咱们就去把它找出来。",
   "story.ch4.evening.weStopIt": "然后让它停下。",
   "story.ch4.evening.outThere": "每首歌都有音。外面有一个，是错的。",
   "story.ch4.evening.theWrongNote": "……错音。",
@@ -147,7 +147,7 @@ const lines: Lines<typeof storyC4> = {
   "story.encore.c4-t8": "这里的Snoozaku打人疼将近一倍。没有金币，只有荣耀。",
   "story.keeper.dreaming": "{title} · 梦中",
   // The last step of its dream, for a screen reader: a shape no pad has.
-  "story.keeper.mochi": "一团麻糬",
+  "story.keeper.mochi": "一团麻薯",
   "story.line.c4TooMany": "Snoozaku：唔……太多了……噩梦……",
   "story.line.c4CantSeeIn": "Mystowl：那是它自己的梦。我看不透。",
   "story.line.c4Again": "Astrabun：再来！我捣得更响。",
@@ -160,7 +160,7 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-s1": "五个好梦掉下云去了。把它们带回来。",
   "story.why.c4-t5": "这个Mystowl清醒得很，还往你头上扔星星。",
   "story.why.c4-t6": "Mystowl知道你会怎么做。那就换个做法。",
-  "story.why.c4-t7": "别让噩梦碰到麻糬。守一整晚。",
+  "story.why.c4-t7": "别让噩梦碰到麻薯。守一整晚。",
   "story.why.c4-t8": "穿过它的梦。带好同伴，看好点心。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c4-t8":
@@ -170,7 +170,7 @@ const lines: Lines<typeof storyC4> = {
   "story.name.c4-t1": "一眨眼",
   "story.name.c4-t2": "变强的梦",
   "story.name.c4-t4": "变大的梦",
-  "story.name.c4-t5": "星星掉下来",
+  "story.name.c4-t5": "流星雨",
   "story.name.c4-t6": "先知",
   "story.name.c4-t7": "捣上一整晚",
   "story.name.c4-t8": "食梦兽会做什么梦",
