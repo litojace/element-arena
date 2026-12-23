@@ -398,7 +398,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Coilemur | _same_ | If either of you lets go, it snaps. |
+| Coilemur | _same_ | Oh. …If either of you lets go, it snaps. |
 | Fizz and Crackle | _same_ | WE KNOW. |
 
 ### Before stage T8 · We Know · tussle-first
@@ -595,3 +595,42 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | fight line | _same_ | Coilemur: Electromagnet! Everybody, group hug! |
 | fight line | _same_ | Voltkit: Zzt! Mine! |
 | the health bar of the Storm Twins | _same_ | {title} · OUT OF SYNC |
+
+### The stages' names, at the end of a briefing's first line
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| name | _(new)_ | Attached |
+| name | _(new)_ | The Surge |
+| name | _(new)_ | Power's Back |
+| name | _(new)_ | Plus and Minus |
+| name | _(new)_ | Two Captains, One Lever |
+| name | _(new)_ | So Many Stairs |
+| name | _(new)_ | Two Hearts, One Storm |
+| name | _(new)_ | Sound Check |
+
+### Why this fight, one line on each stage card
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| card | _(new)_ | Voltkit wants to lead. Win, and you lead the way. |
+| card | _(new)_ | The surge woke every Echo in the street. Get through them. |
+| card | _(new)_ | Two Echoes sit by the tram's pole. Clear the roof and start it. |
+| card | _(new)_ | An Echo guards the way with the Twins' trick. Mind the marks. |
+| card | _(new)_ | The band's front row is all Echoes. Give it its show back. |
+| card | _(new)_ | Two Echo Captains hold the lever that lights the stair. Take it. |
+| card | _(new)_ | Every shout shakes Echoes off the Ring. Climb past them. |
+| card | _(new)_ | Fizz and Crackle can't hear each other. Get them on one beat. |
+
+### What wins the Keeper's stage, its briefing's goal
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| goal | _(new)_ | Wear both Twins down. Then hit Fizz when their ribbon glows brightest, three times. |
+
+### The Notebook, "So far"
+
+| Who | English, today | English, new |
+| --- | --- | --- |
+| Notebook | _(new)_ | Fizz and Crackle couldn't hear each other. Now they keep one beat. |
+| Notebook | _(new)_ | Something answered the seventh note. It came from where you first set out. |
