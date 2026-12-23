@@ -7,19 +7,20 @@ import { floorCone } from "../../fx-bits/floor-cone";
 import { landmark } from "../../fx-bits/landmarks";
 import {
   fireTones,
-  flameTongue,
+  flameTail,
   type FireTones,
+  type FlameShape,
 } from "../../ultimate-fx/flames";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import { hold } from "../../ultimate-fx/held";
-import type { Pt } from "../../ultimate-fx/lightning";
+import { SQ, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 
 /**
  * Cindrake · Crest Flare: the flame on its head is thrown forward. Tongues of
- * it come down in front of Cindrake and roll out over the floor, growing as
- * they go, as far as they burn.
+ * it come down in front of Cindrake and roll out over the floor, fanned over
+ * the whole opening and growing as they go, as far as they burn.
  */
 /** A tongue's way from the crest to the end of the reach (s). */
 const ROLLS = 0.3,
@@ -27,6 +28,7 @@ const ROLLS = 0.3,
   GOES = 0.22,
   /** By this share of its way it is on the floor. */
   LANDS = 0.32;
+const SHAPES: readonly FlameShape[] = ["lick", "fork", "curl"];
 
 interface Breath extends Pt {
   a: Ability;
@@ -59,23 +61,26 @@ function tongue(
   const side = ((n * 0.618) % 1) * 2 - 1,
     way = b.angle + side * Math.acos(b.a.arc ?? 0.7) * 0.88,
     size = smoothstep(0, 0.2, u) * (1 - smoothstep(0.78, 1, u)),
-    tall = (34 + 40 * u) * (0.75 + 0.5 * hash(n * 3.1)) * size,
-    blown = Math.cos(way) * tall * 0.75,
-    out = 22 + (b.a.range - 34) * u - Math.abs(blown) * u,
+    long = (36 + 46 * u) * (0.7 + 0.6 * hash(n * 3.1)) * size,
+    // Its tip never past the reach.
+    out = 22 + (b.a.range - 22 - long * 1.2) * u,
     air = (1 - Math.min(1, u / LANDS)) ** 2,
     p = {
       x: b.x + Math.cos(way) * out + (crest.x - b.x) * air,
       y: b.y + Math.sin(way) * out + (crest.y - b.y) * air,
     };
-  flameTongue(
+  flameTail(
     fx.stand(behindWhoItBurns(fx, p, u < LANDS ? b : undefined)),
     p.x,
-    p.y + 6,
-    (8 + 13 * u) * (0.8 + 0.4 * hash(n * 7.7)) * size,
-    tall,
+    p.y,
+    (8 + 11 * u) * (0.75 + 0.5 * hash(n * 7.7)) * size,
+    long,
+    // Outward over the floor, its tip lifting a little as fire does.
+    Math.atan2(Math.sin(way) * SQ - 0.22, Math.cos(way)),
     fx.reduced ? n : u * 5 + n * 1.9,
     alpha,
-    { tones, blown },
+    tones,
+    SHAPES[n % SHAPES.length],
   );
 }
 

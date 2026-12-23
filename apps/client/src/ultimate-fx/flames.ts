@@ -41,41 +41,82 @@ interface Way {
   y: number;
 }
 const UP = { x: 0, y: -1 };
-/** One tongue's outline: a fat foot at (x, y) drawn out to a bent tip. */
-function tongue(x: number, y: number, wide: number, way: Way, lean: number) {
-  const left: { x: number; y: number }[] = [],
-    right: { x: number; y: number }[] = [],
-    steps = 6;
-  for (let i = 0; i <= steps; i++) {
-    const k = i / steps,
-      // Fullest a fifth of the way up, then drawn out to its point.
-      w = wide * (k < 0.2 ? 0.72 + 1.4 * k : 1 - ((k - 0.2) / 0.8) ** 1.25),
-      bend = lean * k * k,
-      at = (side: number) => ({
-        x: x + way.x * way.long * k - way.y * (bend + side),
-        y: y + way.y * way.long * k + way.x * (bend + side),
-      });
-    left.push(at(-w));
-    right.push(at(w));
-  }
-  return [...left, ...right.reverse()];
+/**
+ * How a flame is shaped: one `lick`; a `fork` of two tips from one foot; a
+ * `curl` that bends one way and back.
+ */
+export type FlameShape = "lick" | "fork" | "curl";
+interface Bend {
+  /** How far aside its tip is, and how far its middle swings the other way. */
+  lean: number;
+  curl: number;
+}
+/** Where along a flame its outline is drawn: closest where it is round. */
+const ALONG = [0.035, 0.11, 0.22, 0.42, 0.62, 0.82];
+const FULLEST = 0.22;
+/** One tongue's outline: a round foot at (x, y) drawn out to a bent tip. */
+function tongue(
+  x: number,
+  y: number,
+  wide: number,
+  way: Way,
+  { lean, curl }: Bend,
+) {
+  const at = (k: number, side: number) => {
+      const bend = lean * k * k + curl * Math.sin(k * Math.PI * 1.5) * k + side;
+      return {
+        x: x + way.x * way.long * k - way.y * bend,
+        y: y + way.y * way.long * k + way.x * bend,
+      };
+    },
+    half = (k: number) =>
+      wide *
+      (k < FULLEST
+        ? Math.sqrt(1 - (1 - k / FULLEST) ** 2)
+        : 1 - ((k - FULLEST) / (1 - FULLEST)) ** 1.25);
+  return [
+    at(0, 0),
+    ...ALONG.map((k) => at(k, -half(k))),
+    at(1, 0),
+    ...ALONG.map((k) => at(k, half(k))).reverse(),
+  ];
 }
 
 /** The tones a flame is laid in: share of its width, share of its length. */
-function layers(
+const LAYERS = [
+  ["ink", 1.24, 1.1],
+  ["deep", 1, 1],
+  ["body", 0.76, 0.8],
+  ["gold", 0.5, 0.56],
+  ["pale", 0.26, 0.34],
+] as const;
+/** A flame of any shape from its foot, laid tone over tone. */
+function flame(
   g: G,
+  x: number,
+  y: number,
+  wide: number,
+  way: Way,
+  lean: number,
+  shape: FlameShape,
   tones: FireTones,
-  long: number,
   alpha: number,
-  shape: (wide: number, tall: number) => { x: number; y: number }[],
 ) {
-  const layer = (color: number, w: number, k: number) =>
-    g.fillStyle(color, alpha).fillPoints(shape(w, k), true);
-  layer(tones.ink, 1.24, 1.1);
-  layer(tones.deep, 1, 1);
-  layer(tones.body, 0.76, 0.8);
-  layer(tones.gold, 0.5, 0.56);
-  if (long > 22) layer(tones.pale, 0.26, 0.34);
+  const curl = shape === "curl" ? -Math.sign(lean || 1) * wide * 0.9 : 0,
+    // A fork's second tip: shorter, and off to the other side.
+    second = -Math.sign(lean || 1) * wide * 1.7;
+  for (const [tone, w, k] of LAYERS) {
+    if (tone === "pale" && way.long <= 22) continue;
+    // Each tone's foot sits inside the one under it.
+    const inset = (1 - w) * wide * 0.5,
+      [fx, fy] = [x + way.x * inset, y + way.y * inset],
+      draw = (across: number, long: number, bend: Bend) =>
+        g.fillPoints(tongue(fx, fy, across, { ...way, long }, bend), true);
+    g.fillStyle(tones[tone], alpha);
+    if (shape === "fork" && tone !== "pale")
+      draw(wide * w * 0.74, way.long * k * 0.68, { lean: second * k, curl: 0 });
+    draw(wide * w, way.long * k, { lean: lean * k, curl: curl * k });
+  }
 }
 
 /**
@@ -95,12 +136,10 @@ export function flameTongue(
   if (alpha <= 0 || tall <= 1) return;
   const h = tall * (1 + 0.16 * Math.sin(beat)),
     lean = blown + wide * 0.9 * Math.sin(beat * 0.7 + 1);
-  layers(g, tones, tall, alpha, (w, k) =>
-    tongue(x, y, wide * w, { ...UP, long: h * k }, lean * k),
-  );
+  flame(g, x, y, wide, { ...UP, long: h }, lean, "lick", tones, alpha);
 }
 
-/** Fire drawn out behind something that flies: from (x, y) back along `way`. */
+/** Fire drawn out along `way` from (x, y): behind what flies, or blown on. */
 export function flameTail(
   g: G,
   x: number,
@@ -111,12 +150,11 @@ export function flameTail(
   beat: number,
   alpha = 1,
   tones: FireTones = FIRE,
+  shape: FlameShape = "lick",
 ) {
   if (alpha <= 0 || long <= 1) return;
   const h = long * (1 + 0.12 * Math.sin(beat)),
     lean = wide * 0.8 * Math.sin(beat * 0.7 + 1),
-    to = { x: Math.cos(way), y: Math.sin(way) };
-  layers(g, tones, long, alpha, (w, k) =>
-    tongue(x, y, wide * w, { ...to, long: h * k }, lean * k),
-  );
+    to = { x: Math.cos(way), y: Math.sin(way), long: h };
+  flame(g, x, y, wide, to, lean, shape, tones, alpha);
 }

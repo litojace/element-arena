@@ -20,7 +20,11 @@ const LANDMARKS = {
     pawR: ["armR", 128, 150, { side: [110, 151], back: [124, 151] }],
   },
   coilemur: { tail: ["tail", 165, 69, { back: [42, 69] }] },
-  cindrake: { crest: ["flame", 104, 30] },
+  cindrake: {
+    crest: ["flame", 104, 30],
+    /** The flame at the tip of its tail. */
+    tail: ["tail", 161, 118, { side: [162, 121], back: [42, 133] }],
+  },
   /** The flame at the tip. */
   pyranda: { tail: ["tail", 150, 92, { side: [149, 92], back: [51, 92] }] },
   sunbara: { yuzu: ["flame", 101, 28, { side: [97, 28] }] },

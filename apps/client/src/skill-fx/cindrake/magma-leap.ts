@@ -6,12 +6,14 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
 import {
   fireTones,
-  flameTongue,
+  flameTail,
   type FireTones,
+  type FlameShape,
 } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
 import { lavaFloor } from "../../ultimate-fx/sunfire-pillar";
+import { landmark } from "../../fx-bits/landmarks";
 import type { MoveFx } from "../move";
 import { crustSlab } from "./crust-slab";
 import { scorched } from "../scorched";
@@ -26,13 +28,25 @@ const ERUPTS = 900,
   /** The pit's share of the blast. */
   PIT = 0.6;
 
-/** Fire streams off its back for as long as it flies. */
+/** The fire off its tail: a long tongue between two shorter, all to a point. */
+const STREAMS: readonly {
+  /** Which side of the middle one. */
+  aside: number;
+  wide: number;
+  long: number;
+  shape: FlameShape;
+}[] = [
+  { aside: -1, wide: 7, long: 48, shape: "curl" },
+  { aside: 1, wide: 7, long: 56, shape: "lick" },
+  { aside: 0, wide: 12, long: 88, shape: "fork" },
+];
+/** Fire streams off the flame on its tail for as long as it flies. */
 function takeOff(
   scene: Phaser.Scene,
   a: Ability,
   x: number,
   y: number,
-  _angle: number,
+  angle: number,
   color: number,
   shot: Shot,
   at?: Follow,
@@ -40,7 +54,8 @@ function takeOff(
   const fx = fxFor(scene),
     tones = fireTones(color);
   let was = { ...(at?.() ?? { x, y }) },
-    streams = 0;
+    streams = 0,
+    back = angle + Math.PI;
   fx.burst({
     x,
     y,
@@ -65,18 +80,22 @@ function takeOff(
     // It burns up as it moves and goes out as it stops.
     streams += ((moved > 2 ? 1 : 0) - streams) * 0.4;
     if (streams < 0.05 || fx.reduced) return;
-    const back =
-      moved > 2 ? { x: -dx / moved, y: -dy / moved } : { x: 0, y: 0 };
-    for (let i = 0; i < 4; i++)
-      flameTongue(
+    if (moved > 2) back = Math.atan2(-dy, -dx);
+    // The tail is where it was last drawn: a step behind this one.
+    const tail = landmark(at, "cindrake", "tail"),
+      from = tail ? { x: tail.x + dx, y: tail.y + dy } : me;
+    for (const { aside, wide, long, shape } of STREAMS)
+      flameTail(
         fx.stand(me.y - 2),
-        me.x + back.x * 14 + (i - 1.5) * 11 * Math.abs(back.y),
-        me.y + 12 - i * 8 * Math.abs(back.x) + back.y * 10,
-        10,
-        (34 + 16 * hash(i * 3.3)) * streams,
-        fx.time / 60 + i * 2,
+        from.x - Math.sin(back) * aside * 9,
+        from.y + Math.cos(back) * aside * 9,
+        wide,
+        long * streams,
+        back + aside * 0.16,
+        fx.time / 60 + aside * 2,
         1,
-        { tones, blown: back.x * 44 * streams },
+        tones,
+        shape,
       );
   });
 }

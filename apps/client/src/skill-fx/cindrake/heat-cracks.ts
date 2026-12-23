@@ -41,6 +41,8 @@ function walked(path: Been[], z: Zone, now: number) {
   while (path.length && now - path[0].at > CLOSES * 1000) path.shift();
 }
 
+/** How far `p` is from `at` over the floor. */
+const out = (p: Pt, at: Pt) => Math.hypot(p.x - at.x, (p.y - at.y) / SQ);
 /** How many steps a gap is drawn in: it is cut at the edge by leaving out
  * those past it, so it never bends as the edge goes by. */
 const STEPS = 10;
@@ -56,7 +58,28 @@ function gapWithin(q: Pt, s: Pt, at: Pt, r: number): Pt[] {
     const k = (i / STEPS) * 2,
       [a, b, u] = k < 1 ? [q, m, k] : [m, s, k - 1];
     return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
-  }).filter((p) => Math.hypot(p.x - at.x, (p.y - at.y) / SQ) < r);
+  }).filter((p) => out(p, at) < r);
+}
+
+/** Steps of a gap that narrow to a point where the reach cuts it. */
+const TAPERS = 4;
+/** The end of a gap, `wide` across at its last point and shut at its first. */
+function taper(g: G, line: Pt[], wide: number) {
+  const base = line.length - 1,
+    side = (i: number, to: number) => {
+      const [p, q] = [line[Math.max(0, i - 1)], line[Math.min(base, i + 1)]],
+        long = Math.hypot(q.x - p.x, q.y - p.y) || 1,
+        half = (to * wide * i) / base / 2;
+      return {
+        x: line[i].x - ((q.y - p.y) / long) * half,
+        y: line[i].y + ((q.x - p.x) / long) * half,
+      };
+    },
+    mid = Math.ceil(base / 2);
+  g.fillPoints(
+    [line[0], side(mid, 1), side(base, 1), side(base, -1), side(mid, -1)],
+    true,
+  );
 }
 
 /** How the floor is cracked inside a reach. */
@@ -66,7 +89,48 @@ interface Cracks {
   /** The fire in them: 0 out, 1 at rest, 2 on the beat. */
   heat: number;
 }
+interface Gap {
+  line: Pt[];
+  /** Whether it ends free at its first and its last point, joining no other. */
+  free: [boolean, boolean];
+  /** Its ends where it meets just one other: the bend is rounded there. */
+  bends: Pt[];
+  /** Its own share of the usual width. */
+  thick: number;
+}
+const spot = (p: Pt) => `${Math.round(p.x)},${Math.round(p.y)}`;
 /** The gaps between the plates within `r` of `at`, cut off at that edge. */
+function gapsWithin(at: Pt, r: number): Gap[] {
+  const gaps = platesNear(at.x, at.y, r + PLATE)
+      // Three of a plate's sides: the others are its neighbours'.
+      .flatMap(({ corners }) =>
+        [0, 1, 2].map((i) => {
+          const [q, s] = [corners[i], corners[i + 1]];
+          return {
+            line: gapWithin(q, s, at, r),
+            thick: 0.8 + 0.4 * hash(q.x + s.y),
+          };
+        }),
+      )
+      .filter(({ line }) => line.length >= 4),
+    ends = new Map<string, number>(),
+    tips = (line: Pt[]) => [line[0], line[line.length - 1]].map(spot);
+  for (const tip of gaps.flatMap(({ line }) => tips(line)))
+    ends.set(tip, (ends.get(tip) ?? 0) + 1);
+  return gaps.map((gap) => {
+    const { line } = gap,
+      [first, last] = tips(line).map((tip) => ends.get(tip));
+    return {
+      ...gap,
+      free: [first === 1, last === 1],
+      bends: [
+        ...(first === 2 ? [line[0]] : []),
+        ...(last === 2 ? [line[line.length - 1]] : []),
+      ],
+    };
+  });
+}
+/** Draws them as they are cracked now. */
 function cracks(
   fx: Fx,
   at: Pt,
@@ -76,25 +140,28 @@ function cracks(
 ) {
   const g = fx.floorSolid,
     fire = Math.min(1, heat);
-  for (const { corners } of platesNear(at.x, at.y, r + PLATE))
-    // Three of a plate's sides: the others are its neighbours'.
-    for (let i = 0; i < 3; i++) {
-      const [q, s] = [corners[i], corners[i + 1]],
-        line = gapWithin(q, s, at, r);
-      if (line.length < 3) continue;
-      const wide = open * (0.7 + 0.3 * heat) * (0.8 + 0.4 * hash(q.x + s.y)),
-        seam = (across: number, tone: number, alpha: number) =>
-          g.lineStyle(across * wide, tone, alpha).strokePoints(line, false);
-      if (heat <= 0) {
-        seam(7, tones.ink, 0.45 * open);
-        continue;
-      }
-      seam(11, tones.ink, 0.9 * open);
-      seam(7.5, tones.deep, open * fire);
-      seam(4.6, tones.body, open * fire);
-      seam(2.2, tones.gold, open * fire);
-      if (heat > 1) seam(3.4, tones.pale, open * (heat - 1));
+  for (const { line, free, bends, thick } of gapsWithin(at, r)) {
+    const cut = Math.min(TAPERS, Math.floor((line.length - 1) / 2)),
+      [first, last] = free.map((is) => (is ? cut : 0)),
+      body = line.slice(first, line.length - last),
+      wide = open * (0.7 + 0.3 * heat) * thick,
+      seam = (across: number, tone: number, alpha: number) => {
+        g.lineStyle(across * wide, tone, alpha).strokePoints(body, false);
+        g.fillStyle(tone, alpha);
+        if (first) taper(g, line.slice(0, first + 1), across * wide);
+        for (const p of bends) g.fillCircle(p.x, p.y, (across * wide) / 2);
+        if (last) taper(g, line.slice(-last - 1).reverse(), across * wide);
+      };
+    if (heat <= 0) {
+      seam(7, tones.ink, 0.45 * open);
+      continue;
     }
+    seam(11, tones.ink, 0.9 * open);
+    seam(7.5, tones.deep, open * fire);
+    seam(4.6, tones.body, open * fire);
+    seam(2.2, tones.gold, open * fire);
+    if (heat > 1) seam(3.4, tones.pale, open * (heat - 1));
+  }
 }
 /** The floor it has left: the same gaps, dark, closing behind it. */
 function leftBehind(fx: Fx, path: Been[], r: number, tones: FireTones) {
@@ -110,7 +177,7 @@ function spits(fx: Fx, z: Zone, beat: number, turn: number, tones: FireTones) {
   if (up <= 0) return;
   const spots = platesNear(z.x, z.y, z.radius)
     .map(({ corners, seed }) => corners[(((seed + turn) % 6) + 6) % 6])
-    .filter((p) => Math.hypot(p.x - z.x, (p.y - z.y) / SQ) < z.radius - 12)
+    .filter((p) => out(p, z) < z.radius - 12)
     .slice(0, fx.lavish ? 8 : 4);
   for (const [i, p] of spots.entries())
     flameTongue(
