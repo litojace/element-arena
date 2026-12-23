@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
+import { INTERPOLATION } from "../../apps/client/src/networking/interpolation";
 import { riverDash } from "../../apps/client/src/skill-fx/tidefin/river-dash";
 import { fakeScene } from "./ultimate-scene";
 
@@ -69,10 +70,16 @@ describe("River Dash's river", () => {
     expect(riverEnd(dashed(frames))).toBeCloseTo(STOPS, 0);
   });
 
-  it("reaches him when he is drawn a moment behind his cast", () => {
-    const drawn = dashed(every(1 / 60), { late: 0.1 });
-    expect(riverEnd(drawn, RUNS + 0.46)).toBeCloseTo(STOPS, 0);
-  });
+  const { min, max } = INTERPOLATION;
+  it.each([min, max])(
+    "reaches an opponent drawn %fs behind his cast",
+    (late) => {
+      for (const fps of [60, 30, 20]) {
+        const drawn = dashed(every(1 / fps), { late });
+        expect(riverEnd(drawn, RUNS + late + 0.36)).toBeCloseTo(STOPS, 0);
+      }
+    },
+  );
 
   it("stays there though he walks on", () => {
     const still = riverEnd(dashed(every(1 / 60))),

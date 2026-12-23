@@ -4,6 +4,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { WATER, foamBank } from "../../fx-bits/water";
 import { fxFor, type Fx } from "../../fx-engine";
 import { hash, type Follow, type G } from "../../fx-kits";
+import { INTERPOLATION } from "../../networking/interpolation";
 import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { soaked } from "./splat";
@@ -185,12 +186,15 @@ function bowSide(
   );
 }
 
-/** Longest he is still followed after his run should be over, in seconds. */
-const LATE = 0.15;
+/**
+ * Longest he is still followed after his run should be over, in seconds: an
+ * opponent is drawn up to `INTERPOLATION.max` behind his cast.
+ */
+const LATE = INTERPOLATION.max + 0.05;
 /**
  * Follows him until he has come to a stop, which the clock can't tell: a slow
- * frame can swallow the end of his run, and he can be drawn a moment behind
- * his cast. Called with each frame's time; says where his run has got to and
+ * frame can swallow the end of his run, and an opponent is drawn a moment
+ * behind his cast. Called with each frame's time; says where his run has got to and
  * how long ago it ended.
  */
 function runOf(a: Ability, start: Pt, angle: number, at?: Follow) {
