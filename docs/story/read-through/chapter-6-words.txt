@@ -1287,9 +1287,9 @@ ko: 북쪽에서, 하늘이 말다툼을 시작했어요.
 == After stage T8 · All the Way Up · Goodbye at the village's edge: the whole village will hold the string
 = story.ch6.festival.goOnAhead | Cindrake
 en: Trouble up north! Go on ahead. We'll catch up!
-vi: Phía bắc có chuyện rồi! Bạn với Pyranda đi trước đi. Mình theo sau!
-es: ¡Hay problemas al norte! Adelántense. ¡Yo voy detrás!
-zh: 北边出事了！你们先走。我们随后就到！
+vi: Phía bắc có chuyện rồi! Bạn đi trước đi. Tụi mình theo sau!
+es: ¡Hay problemas al norte! Adelántate. ¡Ya te alcanzamos!
+zh: 北边出事了！你先走。我们随后就到！
 ja: 北で何か起きてる！先に行って。すぐ追いつくから！
 ko: 북쪽에 큰일 났어요! 먼저 가요. 금방 따라갈게요!
 = story.ch6.festival.whoHolds | Pyranda

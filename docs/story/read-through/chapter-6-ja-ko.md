@@ -638,7 +638,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | 火の粉の雨 | _same_ | 불씨 비 |
 | name | _same_ | 火の粉を家まで | _same_ | 불씨를 집으로 |
 | name | _same_ | かがり火の輪 | _same_ | 축제 모닥불 터 |
-| name | 階段の残り火ダイブ | 階段のダイブボム | 계단 앞 불씨 급강하 | 계단 앞 급강하 폭격 |
+| name | _same_ | 階段のダイブボム | _same_ | 계단 앞 급강하 폭격 |
 | name | _same_ | おりておいで | _same_ | 내려와요 |
 | name | _same_ | まだ届かない願い | _same_ | 보내지 못한 소원 |
 | name | _same_ | 47この栗 | _same_ | 알밤 마흔일곱 개 |

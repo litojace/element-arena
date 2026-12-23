@@ -28,14 +28,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Flash | _same_ | Chào mừng tới Đại Lộ! Có ba người thôi à? Nè, kính râm. Đeo đi, tin mình. |
-| Tidefin | _same_ | Astrabun ở lại nấu bữa sáng rồi. Giờ Snoozaku hễ thức dậy là đói. |
+| Tidefin | Astrabun ở lại nấu bữa\u00a0sáng rồi. Giờ Snoozaku hễ thức dậy là đói. | Astrabun ở lại nấu bữa sáng rồi. Giờ Snoozaku hễ thức dậy là đói. |
 
 ### Opening · before stage T1 · sunglasses
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Auralynx dặn tìm nơi mấy tuần nay không ai ngủ được. Vậy đúng chỗ này rồi. |
-| Tidefin | Nửa đêm mà sáng tới mức đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi. | Nửa đêm mà sáng tới mức phải đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi. |
+| Tidefin | _same_ | Nửa đêm mà sáng tới mức phải đeo kính râm. Ở đây chắc có ai thấy nốt sai rồi. |
 
 ### Opening · before stage T1 · ask-the-light
 
@@ -48,7 +48,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Với lại đài phun nước vẫn còn lỡ nhịp. Phải có ai về canh chừng nó chứ. |
+| Wombolder | Với lại đài phun\u00a0nước vẫn còn lỡ nhịp. Phải có ai về canh\u00a0chừng nó chứ. | Với lại đài phun nước vẫn còn lỡ nhịp. Phải có ai về canh chừng nó chứ. |
 | Tidefin | _same_ | Wombolder, mình về cùng bạn. …Đi chậm cỡ bạn cũng được. |
 
 ### Opening · before stage T1 · madame-sunny
@@ -56,7 +56,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Madame Sunny | _same_ | Chào buổi tối. Hay trưa nhỉ? Bà là Madame Sunny. Bà luôn quay về phía mặt trời. |
-| Madame Sunny | _same_ | Kia đâu phải mặt trời, con. Đó là Prismell, Thú Giữ Nốt ở đây. |
+| Madame Sunny | Kia đâu phải mặt\u00a0trời, con. Đó là Prismell, Thú\u00a0Giữ\u00a0Nốt ở đây. | Kia đâu phải mặt trời, con. Đó là Prismell, Thú Giữ Nốt ở đây. |
 | Madame Sunny | _same_ | Prismell giữ nốt của ánh sáng. |
 
 ### Opening · before stage T1 · nobody-knows-why
@@ -92,29 +92,29 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | _same_ | Được đó! Bạn tỏa sáng hơn mình tưởng. Cho bạn bay cùng. |
-| Lumoth | _same_ | Ánh sáng kia không chịu giảm. Mấy tuần nay không ai ngủ được. |
+| Lumoth | Được đó! Bạn tỏa\u00a0sáng hơn mình tưởng. Cho bạn bay cùng. | Được đó! Bạn tỏa sáng hơn mình tưởng. Cho bạn bay cùng. |
+| Lumoth | Ánh sáng kia không chịu giảm. Mấy tuần nay không ai ngủ được. | Ánh sáng kia không chịu giảm. Đến cả trăng cũng bỏ cuộc rồi. |
 | Lumoth | _same_ | Mấy cây cọ còn rám nắng luôn. |
 
 ### Dojo · after stage T1 · night-light
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | _same_ | Mình là đèn ngủ mà. “Sợ tối hả? Có mình đây rồi.” |
+| Lumoth | Mình là đèn\u00a0ngủ mà. “Sợ tối hả? Có mình đây rồi.” | Mình là đèn ngủ mà. “Sợ tối hả? Có mình đây rồi.” |
 | Lumoth | _same_ | …Mà giờ đâu còn bóng tối. Không ai cần mình. Nên mình ngắm đèn. |
 
 ### Dojo · after stage T1 · so-pretty
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | _same_ | Mà cái ánh sáng kia thì ĐẸP ơi là đẹp. |
+| Lumoth | Mà cái ánh\u00a0sáng kia thì ĐẸP\u00a0ơi\u00a0là\u00a0đẹp. | Mà cái ánh sáng kia thì ĐẸP ơi là đẹp. |
 
 ### Dojo · after stage T1 · someone-in-the-pond
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Lumoth | _same_ | Echo kìa! Bản sao mấy trận cũ để lại đó. Cái gì phát sáng là tụi nó mê. |
-| Lumoth | _same_ | Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không? |
+| Lumoth | Mà có ai đang nổi ở giữa ao kìa. Mình gọi\u00a0dậy không? | Mà có ai đang nổi ở giữa ao kìa. Mình gọi dậy không? |
 
 ### Dojo · after stage T1 · not-worried
 
@@ -135,7 +135,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Lumoth | _same_ | Sao bạn không đeo kính râm? |
-| Sunbara | _same_ | Ai cũng trốn ánh sáng đó hết. |
+| Sunbara | Ai cũng trốn ánh\u00a0sáng đó hết. | Ai cũng trốn ánh sáng đó hết. |
 | Sunbara | _same_ | Mình thì nghĩ, chắc ánh sáng đó cô đơn. |
 
 ### Pond · after stage T2 · the-plan
@@ -194,7 +194,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Gilt | _same_ | Bạn là người đánh thức Snoozaku đúng không? Cho mình xin chữ ký nha! |
+| Gilt | Bạn là người đánh\u00a0thức Snoozaku đúng không? Cho mình xin chữ ký nha! | Bạn là người đánh thức Snoozaku đúng không? Cho mình xin chữ ký nha! |
 
 ### Photo · before stage T4 · ta-daa
 
@@ -285,14 +285,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | Mỏ pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không? | Mỏ mình là pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không? |
-| Halcyra | _same_ | Prismell đó. Prismell đánh bóng nguyên cái vỏ. Không sót ngày nào. |
+| Halcyra | Mỏ mình là pha\u00a0lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không? | Mỏ mình là pha lê, ngày nào cũng đánh bóng. Bạn biết ai dạy mình không? |
+| Halcyra | Prismell đó. Prismell đánh\u00a0bóng nguyên cái vỏ. Không sót ngày nào. | Prismell đó. Prismell đánh bóng nguyên cái vỏ. Không sót ngày nào. |
 
 ### Shade · after stage T6 · a-smudge
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | _same_ | Không ai làm tới mức đó, trừ khi sợ người ta thấy một vết bẩn. |
+| Halcyra | Không ai làm tới mức\u00a0đó, trừ khi sợ người\u00a0ta thấy một vết bẩn. | Không ai làm tới mức đó, trừ khi sợ người ta thấy một vết bẩn. |
 
 ### Shade · after stage T6 · you-saw-it
 
@@ -318,7 +318,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Halcyra | _same_ | Khoan, thấu kính đó của mình! Mình hay soi nó để đánh bóng mỏ. |
+| Halcyra | Khoan, thấu\u00a0kính đó của mình! Mình hay soi nó để đánh bóng mỏ. | Khoan, thấu kính đó của mình! Mình hay soi nó để đánh bóng mỏ. |
 | Trinket | _same_ | Ai nhặt được thì giữ! Mình là Trinket mà, cái gì lấp lánh là mình giữ. |
 
 ### Doorstep · before side stage S2 · a-show
@@ -346,7 +346,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Halcyra | _same_ | Thấy ô kính kia không? Chim bói cá đó là mình. Tự tay Prismell mài kính đó. |
-| Halcyra | _same_ | Thấu kính này cũng là Prismell cho. Còn dặn: người ta đã nhìn thì cứ tỏa sáng. |
+| Halcyra | Thấu kính này cũng là Prismell cho. Còn dặn: người\u00a0ta đã nhìn thì cứ tỏa sáng. | Thấu kính này cũng là Prismell cho. Còn dặn: người ta đã nhìn thì cứ tỏa sáng. |
 
 ### Window · after side stage S2 · obviously
 
@@ -358,7 +358,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Sir Gleam | _same_ | Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm. |
+| Sir Gleam | Đứng lại! Ta canh ánh\u00a0sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm. | Đứng lại! Ta canh ánh sáng này mấy tuần rồi. Ta thấy bốn vị… và cả đống đốm. |
 | Lumoth | _same_ | Tụi mình ở đằng này mà. |
 
 ### Atrium · before stage T8 · it-sounded-sad
@@ -393,7 +393,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Sunbara | _same_ | Ai cũng mệt rồi. Bạn giảm sáng một chút được không? |
+| Sunbara | Ai cũng mệt rồi. Bạn giảm sáng một\u00a0chút được không? | Ai cũng mệt rồi. Bạn giảm sáng một chút được không? |
 | Prismell | _same_ | Giảm sáng? Để cho ai cũng THẤY hết à? |
 
 ### Atrium · before stage T8 · see-what
@@ -409,7 +409,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Halcyra | _same_ | Prismell không chịu nói. Vậy thì giao lưu. Đó là cách để nghe được nhau. |
 | Halcyra | _same_ | Lumoth. Tập trung. |
-| Lumoth | _same_ | Mình ĐANG tập trung mà. Tập trung vào ánh sáng đó, mới khổ. |
+| Lumoth | Mình ĐANG tập\u00a0trung mà. Tập trung vào ánh\u00a0sáng đó, mới khổ. | Mình ĐANG tập trung mà. Tập trung vào ánh sáng đó, mới khổ. |
 
 ### Gray · after stage T8 · dont-look
 
@@ -577,13 +577,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Nó từ rìa phố đi vào. Có một mình. |
-| Wombolder | _same_ | …Nó có gương mặt y hệt bạn. |
+| Wombolder | …Nó có gương\u00a0mặt y hệt bạn. | …Nó có gương mặt y hệt bạn. |
 
 ### Night · after stage T8 · listening
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Tidefin | _same_ | Chắc là Echo. Trận giao lưu nào cũng để lại một đứa, mà mình đánh nhiều rồi. |
+| Tidefin | Chắc là Echo. Trận giao\u00a0lưu nào cũng để lại một\u00a0đứa, mà mình đánh nhiều rồi. | Chắc là Echo. Trận giao lưu nào cũng để lại một đứa, mà mình đánh nhiều rồi. |
 | Wombolder | _same_ | Nó không muốn đánh. Nó đang lắng nghe. |
 | Tidefin | _same_ | Nghe gì? |
 
@@ -630,7 +630,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| goal | Dẫn nắng giếng trời tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. | Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. |
+| goal | _same_ | Chuyền tia nắng tới tim Prismell để phá khiên. Rồi giữ ánh sáng trên ô kính lớn. |
 
 ### In the Keeper's fight, and the Notebook
 

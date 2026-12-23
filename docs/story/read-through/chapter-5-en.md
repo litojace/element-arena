@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Auralynx said to start where nobody's slept in weeks. Well. Nobody's slept. |
-| Tidefin | _same_ | Sunglasses. At midnight. Somebody here saw something. |
+| Tidefin | Sunglasses. At midnight. Somebody here saw something. | Sunglasses. At midnight. With this much light, somebody saw something. |
 
 ### Opening · before stage T1 · ask-the-light
 
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Lumoth | _same_ | Okay! You're brighter than you look. You can fly with me. |
-| Lumoth | _same_ | It won't turn down. Nobody's slept in weeks. |
+| Lumoth | It won't turn down. Nobody's slept in weeks. | It won't turn down. Even the moon gave up. |
 | Lumoth | _same_ | The palms have a tan. |
 
 ### Dojo · after stage T1 · night-light

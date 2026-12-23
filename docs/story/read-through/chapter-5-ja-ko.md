@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 四人は、元の音に戻った。 | 키퍼 넷이 자기 음을 찾았어요. | 키퍼 넷이 자기 음을 되찾았어요. |
+| caption | _same_ | 四人は、元の音に戻った。 | _same_ | 키퍼 넷이 자기 음을 되찾았어요. |
 | caption | _same_ | でも、どこかに、まちがった音が隠れている。みんなで見つけに行く。 | _same_ | 그런데 어딘가에 틀린 음이 숨어 있어요. 우리가 찾아낼 거예요. |
 
 ### Opening · before stage T1 · previously
@@ -35,7 +35,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _same_ | Auralynxは「何週間も誰も眠れてない所から探して」って。うん、ここだな。 | _same_ | Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네. |
-| Tidefin | _same_ | 真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。 | _same_ | 한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요. |
+| Tidefin | _same_ | 真夜中にサングラス。こんなに明るいなら、誰かが何か見てるはず。 | 한밤중에 선글라스라니. 여기 누군가는 뭔가 봤을 거예요. | 한밤중에 선글라스라니. 이렇게 밝으면 누군가는 뭔가 봤을 거예요. |
 
 ### Opening · before stage T1 · ask-the-light
 
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _same_ | よし！見た目より、ずっと明るいね。いっしょに飛んでいいよ。 | _same_ | 좋아요! 그쪽, 보기보다 밝네요. 저랑 같이 날아도 돼요. |
-| Lumoth | _same_ | あの光、暗くなってくれないの。何週間も、誰も寝てない。 | _same_ | 저 빛은 도무지 안 어두워져요. 몇 주째 아무도 못 잤어요. |
+| Lumoth | あの光、暗くなってくれないの。何週間も、誰も寝てない。 | あの光、暗くなってくれないの。お月さまもあきらめちゃった。 | 저 빛은 도무지 안 어두워져요. 몇 주째 아무도 못 잤어요. | 저 빛은 도무지 안 어두워져요. 달님도 포기했어요. |
 | Lumoth | _same_ | ヤシの木まで日焼けしてる。 | _same_ | 야자수까지 새까맣게 선탠했어요. |
 
 ### Dojo · after stage T1 · night-light
@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | エコーだ！前の手合わせが残した分身。光るものが大好きなの。 | エコーだ！前の手合わせが残したコピー。光るものが大好きなの。 | 에코다! 예전 대련이 남긴 분신이에요. 빛나는 건 다 좋아해요. | 에코다! 예전 대련이 남긴 복제본이에요. 빛나는 건 다 좋아해요. |
+| Lumoth | _same_ | エコーだ！前の手合わせが残したコピー。光るものが大好きなの。 | _same_ | 에코다! 예전 대련이 남긴 복제본이에요. 빛나는 건 다 좋아해요. |
 | Lumoth | _same_ | しかも、まん中に誰か浮いてる。起こしたほうがいい？ | _same_ | 근데 한가운데 누가 떠 있어요. 깨워야 할까요? |
 
 ### Dojo · after stage T1 · not-worried
@@ -172,9 +172,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Madame Sunny | _same_ | しーっ、いい子ね。その話はしないの。 | 쉿, 꽃잎아. 그 얘기는 안 하는 거예요. | 쉿, 우리 꽃잎. 그 얘기는 안 하는 거예요. |
+| Madame Sunny | _same_ | しーっ、いい子ね。その話はしないの。 | _same_ | 쉿, 우리 꽃잎. 그 얘기는 안 하는 거예요. |
 | Waltz | _same_ | でも、光を弱めないわけは誰も知らないって、言ってたよね。 | _same_ | Prismell이 왜 빛을 안 줄이는지 아무도 모른다면서요. |
-| Madame Sunny | _same_ | …誰も、本人に聞かなかったのよ。 | …아무도 Prismell한테 안 물어봤거든요, 꽃잎아. | …아무도 Prismell한테 안 물어봤거든요, 우리 꽃잎. |
+| Madame Sunny | _same_ | …誰も、本人に聞かなかったのよ。 | _same_ | …아무도 Prismell한테 안 물어봤거든요, 우리 꽃잎. |
 
 ### Mirrors · after stage T3 · being-kind
 
@@ -530,7 +530,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。 | “솔”의 키퍼가 자기 음을 찾았어요. 이제 다섯. 둘이 남았어요. | “솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯. 둘이 남았어요. |
+| caption | _same_ | 「ソ」のキーパーが元の音に戻った。これで五人。残りは二人。 | _same_ | “솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯. 둘이 남았어요. |
 
 ### Night · after stage T8 · didnt-see
 

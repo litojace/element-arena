@@ -613,7 +613,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Phía bắc có chuyện rồi! Bạn với Pyranda đi trước đi. Mình theo sau! |
+| Cindrake | Phía bắc có chuyện rồi! Bạn với Pyranda đi trước đi. Mình theo sau! | Phía bắc có chuyện rồi! Bạn đi trước đi. Tụi mình theo sau! |
 | Pyranda | _same_ | Nhưng ai sẽ giữ dây? |
 | Granny Maple | _same_ | Cả làng giữ. Tất cả luôn. Đi đi con, gan dạ lên. |
 
@@ -638,7 +638,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Mưa Than |
 | name | _same_ | Mang Lửa Về Nhà |
 | name | _same_ | Vòng Lửa Lễ Hội |
-| name | Bổ Nhào Than Hồng Ở Cầu Thang | Bổ Nhào Ở Cầu Thang |
+| name | _same_ | Bổ Nhào Ở Cầu Thang |
 | name | _same_ | Xuống Đây Đi |
 | name | _same_ | Điều Ước Chưa Gửi |
 | name | _same_ | Bốn Mươi Bảy Hạt Dẻ |

@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _same_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _same_ | Cuatro Guardianes ya volvieron a afinar. | 四只守音兽已经找回了音。 | 四只守音兽已经找回了自己的音。 |
+| caption | _same_ | Cuatro Guardianes ya volvieron a afinar. | _same_ | 四只守音兽已经找回了自己的音。 |
 | caption | _same_ | Pero en algún lugar se esconde una nota equivocada. La vamos a encontrar. | _same_ | 可是有个错音躲在某个地方。我们要把它找出来。 |
 
 ### Opening · before stage T1 · previously
@@ -93,7 +93,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Lumoth | _same_ | ¡Bien! Brillas más de lo que parece. Puedes volar conmigo. | _same_ | 好！你比看上去还要亮。可以跟我一起飞。 |
-| Lumoth | _same_ | Esa luz no quiere bajar. Nadie duerme hace semanas. | _same_ | 那道光就是不肯变暗。好几个星期没人睡觉了。 |
+| Lumoth | Esa luz no quiere bajar. Nadie duerme hace semanas. | Esa luz no quiere bajar. La luna ya se rindió. | 那道光就是不肯变暗。好几个星期没人睡觉了。 | 那道光就是不肯变暗。月亮都认输了。 |
 | Lumoth | _same_ | Hasta las palmeras se broncearon. | _same_ | 连棕榈树都晒黑了。 |
 
 ### Dojo · after stage T1 · night-light
@@ -113,7 +113,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumoth | _same_ | ¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla. | 是回响！以前切磋留下来的分身。会发光的它们都喜欢。 | 是回响！以前切磋留下来的残影。会发光的它们都喜欢。 |
+| Lumoth | _same_ | ¡Ecos! Son copias que dejan los amistosos. Les encanta todo lo que brilla. | _same_ | 是回响！以前切磋留下来的残影。会发光的它们都喜欢。 |
 | Lumoth | _same_ | Y hay alguien flotando en medio. ¿Estará durmiendo? | _same_ | 中间还漂着一位。要不要叫醒它？ |
 
 ### Dojo · after stage T1 · not-worried
@@ -172,9 +172,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Madame Sunny | Shh, pimpollo. De eso no se habla. | Shh, florecita. De eso no se habla. | _same_ | 嘘，小花瓣。这事咱们不提。 |
+| Madame Sunny | _same_ | Shh, florecita. De eso no se habla. | _same_ | 嘘，小花瓣。这事咱们不提。 |
 | Waltz | _same_ | Usted dijo que nadie sabe por qué no baja la luz. | _same_ | 可您说过，没人知道它为什么不肯调暗。 |
-| Madame Sunny | …Es que nadie se lo ha preguntado, pimpollo. | …Es que nadie se lo ha preguntado, florecita. | _same_ | ……因为谁也没去问过它，小花瓣。 |
+| Madame Sunny | _same_ | …Es que nadie se lo ha preguntado, florecita. | _same_ | ……因为谁也没去问过它，小花瓣。 |
 
 ### Mirrors · after stage T3 · being-kind
 
@@ -201,7 +201,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Gilt | _same_ | ¡Es HALCYRA! ¡HALCYRA en persona! ¡Olvida el autógrafo! | _same_ | 是HALCYRA！就是那位HALCYRA！签名不用了！ |
-| Halcyra | _same_ | Perdón por la tardanza. Andaba de ícono en otro lado. | 抱歉来晚了。刚才在别处经典着呢。 | 抱歉来晚了。刚才在别处当经典呢。 |
+| Halcyra | _same_ | Perdón por la tardanza. Andaba de ícono en otro lado. | _same_ | 抱歉来晚了。刚才在别处当经典呢。 |
 | Halcyra | Mayor alcance de la arena. Icónico, lo sé. | El mayor alcance de todos. Icónico, lo sé. | _same_ | 全场射程最远。我知道，很经典。 |
 
 ### Photo · before stage T4 · one-photo
@@ -292,7 +292,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | _same_ | Nadie se pule tanto si no teme que le vean una mancha. | 天天擦成这样……准是怕被谁看见哪怕一点污渍。 | 天天擦成这样……准是生怕谁看见一丁点污渍。 |
+| Halcyra | _same_ | Nadie se pule tanto si no teme que le vean una mancha. | _same_ | 天天擦成这样……准是生怕谁看见一丁点污渍。 |
 
 ### Shade · after stage T6 · you-saw-it
 
@@ -312,7 +312,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Halcyra | Y dejé que Prismell lo hiciera a solas. Por semanas. …Vamos. | Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos. | _same_ | 我却让它独自撑着。好几个星期。……走吧。 |
+| Halcyra | _same_ | Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos. | _same_ | 我却让它独自撑着。好几个星期。……走吧。 |
 
 ### Doorstep · before side stage S2 · my-lens
 
@@ -326,27 +326,27 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Trinket | _same_ | A menos que… haya función. Hace semanas que no veo ninguna. | _same_ | 除非……有表演看。我都好几个星期没看过表演了。 |
-| Trinket | _same_ | ¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo! | 换装游行！每一回合，大家都变成别人！ | 换装游行！每一局，大家都变成别人！ |
+| Trinket | _same_ | ¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo! | _same_ | 换装游行！每一局，大家都变成别人！ |
 
 ### Doorstep · before side stage S2 · how-many
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _same_ | …¿Cuántos trajes? | _same_ | ……要换几套衣服？ |
-| Trinket | _same_ | TODOS. | 每一套。 | 全都换！ |
+| Trinket | _same_ | TODOS. | _same_ | 全都换！ |
 
 ### Window · after side stage S2 · a-deal
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Trinket | _same_ | ¡La mejor función en semanas! Toma. Pero me quedo con tus lentes de sol. | 几个星期来最棒的表演！说话算话。不过墨镜归我了。 | 几个星期来最棒的表演！说话算话，镜片还你。不过墨镜归我了。 |
+| Trinket | _same_ | ¡La mejor función en semanas! Toma. Pero me quedo con tus lentes de sol. | _same_ | 几个星期来最棒的表演！说话算话，镜片还你。不过墨镜归我了。 |
 
 ### Window · after side stage S2 · the-kingfisher
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _same_ | ¿Ves ese vitral? El martín pescador soy yo. El vidrio lo pulió Prismell. | _same_ | 看见那扇窗了吗？上面的翠鸟就是我。玻璃是Prismell亲自磨的。 |
-| Halcyra | _same_ | También me dio esta lente. Me dijo: si te van a mirar, brilla. | 这块镜片也是它送的。它说：既然都看着你，那就亮给大家看。 | 这块镜片也是它送的。它说：既然大家都看着你，那就亮给他们看。 |
+| Halcyra | _same_ | También me dio esta lente. Me dijo: si te van a mirar, brilla. | _same_ | 这块镜片也是它送的。它说：既然大家都看着你，那就亮给他们看。 |
 
 ### Window · after side stage S2 · obviously
 
@@ -469,7 +469,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Halcyra | _same_ | Entonces esa es la nota equivocada. Dejó gris a Prismell. | _same_ | 原来那就是错音。是它让Prismell变灰的。 |
-| Halcyra | _same_ | Hay que encontrarla. Antes de que arruine algo más. | 那就去找到它。别让它再毁掉别的。 | 那就去把它找出来。别让它再毁掉别的。 |
+| Halcyra | _same_ | Hay que encontrarla. Antes de que arruine algo más. | _same_ | 那就去把它找出来。别让它再毁掉别的。 |
 
 ### Dusk · after stage T8 · bedtime
 
@@ -530,7 +530,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Guardián del SOL volvió a afinar. Van cinco. Faltan dos. | “索”的守音兽找回了音。这是第五只，还有两只。 | “索”的守音兽找回了自己的音。这是第五只，还有两只。 |
+| caption | _same_ | El Guardián del SOL volvió a afinar. Van cinco. Faltan dos. | _same_ | “索”的守音兽找回了自己的音。这是第五只，还有两只。 |
 
 ### Night · after stage T8 · didnt-see
 
@@ -608,8 +608,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | El destello | _same_ | 强光 |
 | name | _same_ | El jardín de los espejos | _same_ | 镜子花园 |
 | name | _same_ | Bajo el reflector | _same_ | 聚光灯下 |
-| name | Lanzas de prisma | Lanzas prisma | 棱镜长枪 | 棱光长枪 |
-| name | _same_ | Desde muy, muy lejos | 来自很远的地方 | 隔着老远 |
+| name | _same_ | Lanzas prisma | _same_ | 棱光长枪 |
+| name | _same_ | Desde muy, muy lejos | _same_ | 隔着老远 |
 | name | _same_ | Energía de protagonista | _same_ | 主角光环 |
 | name | _same_ | Cambio de vestuario | _same_ | 换装时间 |
 
