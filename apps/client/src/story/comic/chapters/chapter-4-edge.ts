@@ -49,7 +49,7 @@ const youBeside = (facing: ComicActor["facing"]): ComicActor => ({
   facing,
   mood: "normal",
   layer: "mid",
-  spot: { x: 42.6, bottom: 41, height: 22.5 },
+  spot: { x: 42.6, bottom: leaningOut.spot.bottom, height: 22.5 },
 });
 const itsBell: PictureProp = {
   picture: "heights-hand-bell",
@@ -88,7 +88,7 @@ const afterThem = [
   anEcho("halcyra", "left", { x: 66.5, bottom: 49, height: 12 }),
 ];
 /** Where the camera ends up: down after the dreams. */
-const OVER_THE_EDGE = { x: -4, y: -4, zoom: 1.25 };
+const OVER_THE_EDGE = { x: 1, y: 7, zoom: 1.25 };
 
 export const CHAPTER_4_EDGE: Comic = {
   id: "ch4.edge",
@@ -108,7 +108,7 @@ export const CHAPTER_4_EDGE: Comic = {
           ms: 5400,
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
-            from: { x: 2, y: 12, zoom: 1.25 },
+            from: { x: 5, y: 12, zoom: 1.25 },
             to: OVER_THE_EDGE,
             at: 300,
             ms: 1900,
@@ -240,8 +240,8 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
               [
                 ["stars", 24.4, 39, 12],
                 ["moon", 27.4, 54, 13],
-                ["tree", 41.3, 66, 12],
-                ["home", 46.2, 63.5, 11],
+                ["tree", 40.8, 68.5, 12],
+                ["home", 46.4, 66, 11],
                 ["sheep", 39.6, 28.5, 11],
               ] as const
             ).map(([of, x, bottom, height]): PictureProp => ({
