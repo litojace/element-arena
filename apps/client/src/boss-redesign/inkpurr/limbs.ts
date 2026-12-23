@@ -13,6 +13,7 @@ import {
   type Node,
 } from "../kit/brush";
 import { VIEWS, add, vec, type Pt, type Vec, type View } from "../kit/view";
+import { paintRunning } from "./gilt";
 import { boundsOf, current, lightEdges, pour } from "./liquid";
 import { paintMoon } from "./moon";
 import type { Materials } from "./palette";
@@ -219,11 +220,21 @@ export function underTail(view: View, t: TailShape): Pt {
 }
 const tailNodes = (view: View, t: TailShape) =>
   tube(t.curve, view, (s) => lerp(t.thick[0], t.thick[1], Math.pow(s, 0.75)));
+/** Where along the tail gold starts to show, and where it has filled it. */
+const TAIL_GOLD: [number, number] = [0.05, 0.6];
 export function paintTail(ctx: Ctx, view: View, t: TailShape, m: Materials) {
   const nodes = tailNodes(view, t),
-    shape = ribbon(nodes),
-    b = boundsOf(nodes),
     end = nodes[nodes.length - 1];
+  paintRunning(ctx, nodes, TAIL_GOLD, m, (m) => pourTail(ctx, nodes, t, m));
+  ctx.save();
+  ctx.translate(end.x, end.y);
+  ctx.scale(t.moon, t.moon);
+  paintMoon(ctx, m);
+  ctx.restore();
+}
+function pourTail(ctx: Ctx, nodes: Node[], t: TailShape, m: Materials) {
+  const shape = ribbon(nodes),
+    b = boundsOf(nodes);
   pour(ctx, shape, b, m);
   inside(ctx, shape, () => {
     const lane = (off: number, from: number, to: number) =>
@@ -241,9 +252,4 @@ export function paintTail(ctx: Ctx, view: View, t: TailShape, m: Materials) {
     current(ctx, lane(0.02, 9, 22), t.thick[0] * 0.12, m, 0.7);
   });
   lightEdges(ctx, shape, b, m, 2);
-  ctx.save();
-  ctx.translate(end.x, end.y);
-  ctx.scale(t.moon, t.moon);
-  paintMoon(ctx, m);
-  ctx.restore();
 }

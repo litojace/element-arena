@@ -24,6 +24,8 @@ const COPIES = [
   [-160, -230],
   [-330, 120],
 ];
+/** Copies nobody asked for (its later chapters bring their own) stand this much farther off. */
+const ASIDE = 1.7;
 /** From the boss: the climbers, and the point it looks at, three-quarters on. */
 const CLIMBERS = [
   [-75, 215],
@@ -57,11 +59,15 @@ export async function stageRaid({ boss, phase, form, copies }: BossForm) {
     arena.raid.warnings = [];
     // Awake: in a dream Snoozaku's face is asleep whatever its temper.
     arena.raid.dream = undefined;
-    if (copies)
-      arena.raid.decoys = COPIES.slice(0, copies).map(([dx, dy], i) => ({
+    // The boss is held in its place, so its copies are too: left to drift,
+    // one could stand in it.
+    const out = copies ?? arena.raid.decoys?.length ?? 0,
+      far = copies ? 1 : ASIDE;
+    if (out)
+      arena.raid.decoys = COPIES.slice(0, out).map(([dx, dy], i) => ({
         id: i + 1,
-        x: x + dx,
-        y: y + dy,
+        x: x + dx * far,
+        y: y + dy * far,
       }));
     arena.heroes().forEach((hero: any, i: number) => {
       hero.x = x + CLIMBERS[i][0];

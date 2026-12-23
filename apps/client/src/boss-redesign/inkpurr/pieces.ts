@@ -215,15 +215,18 @@ export const deepened = (view: number, phase: number) =>
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
   body: 1.12,
-  soft: 0.45,
+  /** In a later chapter's dark, where its lines show less. */
+  deepened: 1.04,
+  soft: 0.35,
+  shadow: 0.35,
   face: 1.55,
-  arm: 0.95,
+  arm: 0.93,
   tail: 1,
   ear: 1.3,
   boil: 0.9,
   drip: 1.3,
   puddle: 1.1,
-  melt: 0.88,
+  melt: 0.74,
   core: 1.5,
   glow: 0.75,
 };
@@ -258,7 +261,7 @@ function piecesOf(d: Measures): PieceSpec[] {
       paintBody(c, v, d),
     );
     for (const phase of DEEPENED)
-      add(deepened(v, phase), [-150, -170, 150, 120], QUALITY.body, (c) => {
+      add(deepened(v, phase), [-150, -170, 150, 120], QUALITY.deepened, (c) => {
         paintBody(c, v, d);
         layer(c, DEEP_BY_PHASE[phase], (own) => paintDeep(own, v, d));
       });
@@ -380,7 +383,7 @@ function piecesOf(d: Measures): PieceSpec[] {
   add(
     "castShadow",
     [-40, -110, 240, 110],
-    0.6,
+    QUALITY.shadow,
     (c) => paintCastShadow(c, d),
     false,
   );

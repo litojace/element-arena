@@ -18,6 +18,8 @@ import {
   SPAN,
 } from "../../apps/client/src/boss-redesign/twins/face";
 import { TWINS_A } from "../../apps/client/src/boss-redesign/twins/design-a";
+import { LEAPS } from "../../apps/client/src/boss-redesign/twins/parts";
+import { bellOf } from "../../apps/client/src/boss-redesign/twins/shape";
 import { AT_REST, MOVES } from "../../scripts/boss-redesign/page/twins-moves";
 
 const STILL: TwinCue = { ...AT_REST, clock: 1 };
@@ -175,6 +177,30 @@ describe("the twins' anger", () => {
           [...lightning(t, still).keys()].some((k) => k.startsWith("arc")),
         ).toBe(false);
     }
+  });
+
+  it("roots each little bolt on the bell's edge and turns it outward", () => {
+    for (const { pre } of TWINS)
+      for (const { key, from, drift, rot } of LEAPS) {
+        const inside = bellOf(pre).radius(-from.y, 1.5) - Math.abs(from.x);
+        expect(inside, `${pre} ${key}`).toBeGreaterThan(-2);
+        expect(inside, `${pre} ${key}`).toBeLessThan(8);
+        expect(Math.cos(rot) * from.x, `${pre} ${key}`).toBeGreaterThan(0);
+        expect(drift).toEqual({ x: 0, y: 0 });
+      }
+  });
+
+  it("gives a bolt another shape each time it leaps", () => {
+    const shapes = new Map<string, string[]>();
+    for (let clock = 1; clock < 7; clock += 1 / 30)
+      for (const { key, piece } of frame({ phase: 3, clock }).placements) {
+        if (!key.startsWith("arc")) continue;
+        const seen = shapes.get(key) ?? [];
+        if (seen.at(-1) !== piece) shapes.set(key, [...seen, piece]);
+      }
+    expect(shapes.size).toBe(LEAPS.length);
+    for (const seen of shapes.values())
+      expect(new Set(seen).size).toBeGreaterThan(2);
   });
 
   it("leaves an attack's own pose alone once it winds up", () => {

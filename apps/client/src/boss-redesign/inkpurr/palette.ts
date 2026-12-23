@@ -22,6 +22,8 @@ export interface Materials {
   tongue: string;
   dark: string;
   line: string;
+  /** The ink this one wells up in: what a limb of it starts as. */
+  within?: Materials;
 }
 export const NIGHT: Materials = {
   ink: ["#170a3a", "#28125c", "#40208c", "#5f31b4", "#8450d8", "#ab7ef4"],
@@ -51,4 +53,5 @@ export const MOLTEN: Materials = {
   gloss: "#fffdf0",
   dark: "#4a2204",
   line: "#3a1a04",
+  within: NIGHT,
 };

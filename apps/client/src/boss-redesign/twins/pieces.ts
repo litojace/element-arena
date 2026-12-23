@@ -18,7 +18,7 @@ import { COLORS, MOODS } from "./palette";
 import { TWIN_VIEWS, type Pre } from "./shape";
 import { CHAPTERS } from "./temper";
 import { REACHES, halvesOf, TENT_BOX, paintTentacle, seamOf } from "./tentacle";
-import { ARC_BOX, VEINS, VEINS_BOX, paintArc, paintVeins } from "./veins";
+import { ARC_BOX, ARCS, VEINS, VEINS_BOX, paintArc, paintVeins } from "./veins";
 
 /** Page pixels per unit: the face sharpest, the glows least. */
 const QUALITY = {
@@ -134,7 +134,7 @@ function twinPiecesOf(pre: Pre): PieceSpec[] {
       q: QUALITY.veins,
       paint: (c) => paintVeins(c, pre, n),
     });
-  for (const n of [0, 1])
+  for (const n of ARCS)
     add({
       name: `arc_${n}`,
       box: ARC_BOX,

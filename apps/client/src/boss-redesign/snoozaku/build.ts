@@ -6,6 +6,7 @@ import { VIEWS } from "../kit/view";
 import { POM, capPivot, capTip } from "./cap";
 import { earAt, type Side } from "./ears";
 import { eyesAt } from "./eyes";
+import { inGold } from "./gilt";
 import { JOINTS } from "./shape";
 import type { SnoozakuBuild, SnoozakuPart } from "./skeleton";
 import { TEMPER } from "./temper";
@@ -119,6 +120,7 @@ export const BUILD: SnoozakuBuild = {
   temper: TEMPER,
   shade: true,
   ownGold: true,
+  gilded: inGold,
   // Round the cap's brim, clear of the eyes.
   dizzy: { up: 50, wide: 72 },
 };

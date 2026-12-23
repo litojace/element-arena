@@ -196,6 +196,16 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   `gilt` on the pose and its placements pick the gold pieces (`gilt.ts` in each
   folder, the shared metal in `kit/gold.ts`). A few pieces that are one color
   anyway are still tinted (`temper.gilt`).
+- Gilded has to read at a glance at phone size: trims and drops alone did not.
+  Inkpurr's tail and crest turn from ink to molten gold on their way out
+  (`paintRunning` in `inkpurr/gilt.ts`); Snoozaku has a cap of cloth of gold
+  with violet stars, a gold pompom and gold claws (`snoozaku/gilt.ts`).
+- The twins' little bolts are rooted on the bell's edge and end in one thin
+  tip, in three shapes that take turns. Forked and loose in the air, one read
+  as a letter.
+- One of Inkpurr's copies can drift through him, today and in the redesign
+  alike: they glide straight between their spots. `raid-shot.ts` stands the
+  copies clear of him.
 - Lumiwick's anger goes into the flame's width and light, never its height: a
   taller one ran into the raid's hint line on a phone. In the air it also hangs
   28 units lower than today's (`LOWER` in `lumiwick/temper.ts`).
@@ -243,11 +253,11 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | --------- | ------- | ------- | ------- | ---------- | -------- |
 | Cragmuff  | −0.12   | −0.12   | −0.02   | 5.38 MB    | 5.11 MB  |
 | Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 6.03 MB  |
-| Inkpurr   | +0.07   | −0.03   | +0.06   | 5.98 MB    | 5.98 MB  |
-| Snoozaku  | −0.14   | −0.18   | −0.10   | 6.91 MB    | 4.43 MB  |
+| Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.94 MB  |
+| Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.78 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
 | Lumiwick  | −0.19   | −0.56   | −0.45   | 5.41 MB    | 5.00 MB  |
-| The twins | −0.19   | −0.10   | −0.21   | 1.96 MB    | 1.89 MB  |
+| The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
 
 Inkpurr's is the number of small pieces that move (22 images at rest for
 today's 11). Taking it away means ears that don't move on their own (0.04 ms)

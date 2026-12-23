@@ -32,9 +32,3 @@ export const DREAM = {
   spark: "#fff0a8",
 } satisfies Record<string, Ramp | string>;
 export type Materials = typeof DREAM;
-/** A gilded one's: its cap's twist and pompom spun of gold, over its own violet. */
-export const GILDED: Materials = {
-  ...DREAM,
-  wool: ["#8a4a0c", "#c9831a", "#f3b52e", "#ffdc74", "#fff6cc"],
-  gold: ["#a8600e", "#e09a1c", "#ffd23e", "#ffee9a", "#fffce4"],
-};

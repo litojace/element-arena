@@ -39,7 +39,8 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       1: "Sleepy eyes, a smug grin.",
       2: "Ears going back, narrow pupils, one fang out. The first tongues of ink climb off his back.",
       3: "Ears flat, slit pupils, a hiss. A crest of boiling ink, and hot light rising inside him.",
-      "3gilded": "The same temper, dripping gold ink.",
+      "3gilded":
+        "The same temper, molten gold welling up through his tail and crest.",
       "3ascendant": "The same temper in the Ascendant's fight, with its ring.",
     },
   },
@@ -64,7 +65,8 @@ export const WORDS: Partial<Record<RaidBossId, BossWords>> = {
       1: "Half asleep, smiling.",
       2: "One eye opens: somebody woke it. Its hackles rise and a dream cloud turns to storm.",
       3: "Wide awake and cross: teeth bared, fur on end along its back, a constellation burning on its coat.",
-      "3gilded": "The same temper in gold.",
+      "3gilded":
+        "The same temper in a nightcap of cloth of gold, with gold claws.",
     },
   },
   prismatail: {

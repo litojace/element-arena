@@ -62,6 +62,8 @@ export interface SnoozakuBuild {
   shade?: boolean;
   /** Its gilded one wears gold of its own: no gold light is laid over it. */
   ownGold?: boolean;
+  /** The piece a gilded one wears in this one's place. */
+  gilded?(piece: string): string;
   /** Its ring of dizzy stars: how far over the head's middle, how wide. */
   dizzy: { up: number; wide: number };
 }

@@ -10,10 +10,11 @@ import { CAP_BOX, POM_BOX, paintCap, paintPom } from "./cap";
 import { CLOUD_BOX, paintCloud, paintSpark, paintStorm } from "./clouds";
 import { EAR_BOX, earAt, paintEar, type Side } from "./ears";
 import { EYE_LOOKS, paintEyes } from "./eyes";
+import { CAP, CLAWS, inGold, POMPOM } from "./gilt";
 import { HEART_BOX, paintHeart } from "./heart";
 import { HIP, LEG_BOX, paintLeg } from "./legs";
 import { MOUTH_NAMES, paintMouth } from "./mouth";
-import { DREAM as m, GILDED } from "./palette";
+import { DREAM as m, type Materials } from "./palette";
 import { PAWS_BOX, paintPaws } from "./paws";
 import { paintStars } from "./stars";
 import { TAIL_BOX, paintTail } from "./tail";
@@ -35,16 +36,19 @@ const QUALITY = {
 };
 const LINE = 1.7;
 const TODAYS = /^(note|bubble|zz|star_|glow_)/;
-const outline = { color: m.line, width: LINE },
-  /** Its nightcap: its own, and a gilded one's. */
-  WORN = [
-    { suffix: "", materials: m },
-    { suffix: "_gilt", materials: GILDED },
-  ];
+const outline = { color: m.line, width: LINE };
 
 export function snoozakuPieces(): PieceSpec[] {
   const pieces: PieceSpec[] = [];
   const add = (p: PieceSpec) => pieces.push(p);
+  /** A piece it wears: its own, and a gilded one's in its place. */
+  const wear = (
+    gold: Materials,
+    piece: (materials: Materials) => PieceSpec,
+  ) => {
+    const worn = piece(gold);
+    pieces.push(piece(m), { ...worn, name: inGold(worn.name) });
+  };
   for (const { index: v } of VIEWS) {
     add({
       name: `body_${v}`,
@@ -54,21 +58,21 @@ export function snoozakuPieces(): PieceSpec[] {
       paint: (c) => paintBody(c, v, m),
     });
     for (const far of [false, true])
-      add({
+      wear(CLAWS, (materials) => ({
         name: `leg_${v}_${far ? 1 : 0}`,
         box: LEG_BOX,
         q: QUALITY.leg,
         outline,
         fades: far ? undefined : [HIP],
-        paint: (c) => paintLeg(c, v, far, m),
-      });
-    add({
+        paint: (c) => paintLeg(c, v, far, materials),
+      }));
+    wear(CLAWS, (materials) => ({
       name: `paws_${v}`,
       box: PAWS_BOX,
       q: QUALITY.leg,
       outline,
-      paint: (c) => paintPaws(c, v, m),
-    });
+      paint: (c) => paintPaws(c, v, materials),
+    }));
     for (const phase of [2, 3] as const)
       add({
         name: `stars_${v}_${phase}`,
@@ -93,14 +97,13 @@ export function snoozakuPieces(): PieceSpec[] {
       outline,
       paint: (c) => paintHead(c, v, m),
     });
-    for (const { suffix, materials } of WORN)
-      add({
-        name: `cap_${v}${suffix}`,
-        box: CAP_BOX,
-        q: QUALITY.cap,
-        outline,
-        paint: (c) => paintCap(c, v, materials),
-      });
+    wear(CAP, (materials) => ({
+      name: `cap_${v}`,
+      box: CAP_BOX,
+      q: QUALITY.cap,
+      outline,
+      paint: (c) => paintCap(c, v, materials),
+    }));
     for (const side of [1, -1] as Side[])
       if (earAt(v, side))
         add({
@@ -142,14 +145,13 @@ export function snoozakuPieces(): PieceSpec[] {
     outline: { ...outline, width: 1.2 },
     paint: (c) => paintTail(c, m),
   });
-  for (const { suffix, materials } of WORN)
-    add({
-      name: `pom${suffix}`,
-      box: POM_BOX,
-      q: QUALITY.small,
-      outline: { color: materials.wool[0], width: 1 },
-      paint: (c) => paintPom(c, materials),
-    });
+  wear(POMPOM, (materials) => ({
+    name: "pom",
+    box: POM_BOX,
+    q: QUALITY.small,
+    outline: { color: materials.wool[0], width: 1 },
+    paint: (c) => paintPom(c, materials),
+  }));
   add({
     name: "heart",
     box: HEART_BOX,

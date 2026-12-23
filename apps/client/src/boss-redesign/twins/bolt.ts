@@ -49,11 +49,13 @@ export function forked(from: Pt, to: Pt, seed: number, wide = 1): Bolt[] {
   });
   return [{ at: trunk, wide }, ...forks];
 }
+/** `rooted`: they start at their full width, on what they leap from. */
 export function paintBolts(
   ctx: Ctx,
   bolts: Bolt[],
   glow: string,
   core: string,
+  rooted = false,
 ) {
   const layers: [string, number][] = [
     [alpha(glow, 0.2), 6.5],
@@ -62,17 +64,24 @@ export function paintBolts(
   ];
   for (const [color, width] of layers) {
     ctx.fillStyle = color;
-    for (const { at, wide } of bolts) ctx.fill(tapered(at, width * wide));
+    for (const { at, wide } of bolts)
+      ctx.fill(tapered(at, width * wide, rooted));
   }
 }
-/** Along a bolt, at its full width by the second bend and to a point at each end. */
-function tapered(at: Pt[], width: number) {
+/**
+ * Along a bolt, at its full width by the second bend and to a point at each
+ * end; a rooted one is widest where it starts and thins all the way.
+ */
+function tapered(at: Pt[], width: number, rooted: boolean) {
   const last = at.length - 1,
     sides = at.map((p, i) => {
       const before = at[Math.max(0, i - 1)],
         after = at[Math.min(last, i + 1)],
         long = Math.hypot(after.x - before.x, after.y - before.y) || 1,
-        half = (width / 2) * clamp(Math.min(i, last - i) * 0.6 + 0.12);
+        full = rooted
+          ? 1.5 * (1 - i / last) + 0.1
+          : clamp(Math.min(i, last - i) * 0.6 + 0.12),
+        half = (width / 2) * full;
       return {
         p,
         x: (-(after.y - before.y) / long) * half,

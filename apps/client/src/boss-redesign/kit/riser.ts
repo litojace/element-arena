@@ -24,6 +24,9 @@ export interface Riser {
   glow?: boolean;
 }
 
+/** Which round a riser is in, so each can look a little different. */
+export const roundOf = (r: Riser, clock: number) =>
+  Math.floor(clock / r.every + r.late);
 /** Where a riser is in its round at a moment, or null between two. */
 export function risen(r: Riser, clock: number) {
   const u = (((clock / r.every + r.late) % 1) * r.every) / r.lasts;

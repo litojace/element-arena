@@ -5,6 +5,7 @@ import { alpha, clamp, lerp, smooth } from "../kit/color";
 import { dot, inside, ribbon, type Ctx, type Node } from "../kit/brush";
 import { rim, topside, type Mass } from "../kit/mass";
 import { VIEWS, type Pt, type Vec } from "../kit/view";
+import { paintRunning } from "./gilt";
 import { boundsOf, current, lightEdges, pour } from "./liquid";
 import type { Materials } from "./palette";
 
@@ -15,6 +16,8 @@ export type Tongue = [from: 2 | 3, set: BoilSet, over: Vec, height: number];
 /** How deep its root goes into the body, which is drawn over it. */
 const ROOTED = 24;
 const NODES = 24;
+/** Where up a tongue gold starts to show, and where it has filled it. */
+const GOLD: [number, number] = [0.25, 0.7];
 /** They leave him on top, this far out at most: lower down they would stand clear of him. */
 const SPREAD = 0.6;
 
@@ -50,11 +53,13 @@ function paintTongue(
   });
   const shape = ribbon(nodes),
     b = boundsOf(nodes);
-  pour(ctx, shape, b, m);
-  inside(ctx, shape, () =>
-    current(ctx, nodes.slice(3, NODES - 4), root * 0.42, m, 0.95),
-  );
-  lightEdges(ctx, shape, b, m, 1.6);
+  paintRunning(ctx, nodes, GOLD, m, (m) => {
+    pour(ctx, shape, b, m);
+    inside(ctx, shape, () =>
+      current(ctx, nodes.slice(3, NODES - 4), root * 0.42, m, 0.95),
+    );
+    lightEdges(ctx, shape, b, m, 1.6);
+  });
 }
 
 /** Where a view's tongues leave the body, by chapter and set. */

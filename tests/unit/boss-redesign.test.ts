@@ -82,6 +82,20 @@ describe("the bosses' redesign", () => {
     expect([...missing]).toEqual([]);
   });
 
+  it("runs gold through a gilded Inkpurr's tail and crest, never his face", () => {
+    const gold = inkFrame({ phase: 3 })
+      .placements.map((p) => inGold(p.piece))
+      .filter((piece) => piece.endsWith("_gilt"));
+    for (const part of [/^tail_/, /^boil_/, /^puddle/])
+      expect(
+        gold.some((piece) => part.test(piece)),
+        `${part}`,
+      ).toBe(true);
+    expect(gold.some((piece) => /^(body|eyes|ear|arm)_/.test(piece))).toBe(
+      false,
+    );
+  });
+
   it.each(["raid", "ascendant"] as const)(
     "paints every piece Cragmuff A moves with, in every chapter (%s)",
     (look) => {

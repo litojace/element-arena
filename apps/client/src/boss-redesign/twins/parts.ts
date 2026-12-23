@@ -2,12 +2,12 @@
 import { headView } from "../../boss-vector-face";
 import type { TwinExpr } from "../../boss-vector-twins";
 import { clamp, lerp, smooth } from "../kit/color";
-import { risen, type Riser } from "../kit/riser";
+import { risen, roundOf, type Riser } from "../kit/riser";
 import type { TwinBuild, TwinStage } from "./skeleton";
 import { slideOf, type Pre } from "./shape";
 import { CHAPTERS, type Chapter } from "./temper";
 import { halvesOf, jointAt, type Reach } from "./tentacle";
-import { VEINS } from "./veins";
+import { ARCS, VEINS } from "./veins";
 
 const PRE: Pre[] = ["fz", "ck"];
 const chapterOf = (q: TwinStage["q"]) => CHAPTERS[(q.phase ?? 1) - 1];
@@ -110,18 +110,22 @@ function veins(stage: TwinStage) {
   lay("veins", from, lit * (1 - k), 0.01);
   lay("veinsNext", from + 1, lit * k, 0.011);
 }
-/** Little arcs that leap off its skin, each fading as it goes. */
-const ARCS: (Riser & { rot: number })[] = [
-  { x: -38, y: -14, rot: -1 },
-  { x: 40, y: -6, rot: 1.35 },
-  { x: -30, y: 36, rot: 0.7 },
-  { x: 28, y: 40, rot: -0.6 },
+/**
+ * Little bolts that leap off its skin, each fading as it reaches out: where on
+ * the bell's edge one is rooted, and which way it goes from there.
+ */
+export const LEAPS: (Riser & { rot: number })[] = [
+  { x: -35, y: -8, rot: Math.PI + 0.45 },
+  { x: 38, y: 2, rot: -0.3 },
+  { x: -37, y: 18, rot: Math.PI - 0.35 },
+  { x: 32, y: -14, rot: -0.75 },
 ].map(({ x, y, rot }, i) => ({
   key: `arc${i}`,
-  piece: `arc_${i % 2}`,
+  piece: "arc",
   from: { x, y },
-  drift: { x: x * 0.16, y: y * 0.14 },
-  size: [0.75, 1.05],
+  // It stays rooted, and grows out from there.
+  drift: { x: 0, y: 0 },
+  size: [0.65, 1.1],
   strong: 1,
   every: 1.5,
   lasts: 0.62,
@@ -134,14 +138,17 @@ function arcs(stage: TwinStage) {
   if (q.look === "closed") return;
   const now = chapterOf(q).arcs,
     was = CHAPTERS[Math.max(0, (q.phase ?? 1) - 2)].arcs;
-  ARCS.forEach((arc, i) => {
+  LEAPS.forEach((arc, i) => {
     const steady = q.stir ? lerp(was[i] ?? 0, now[i] ?? 0, q.turned ?? 1) : 0,
       strong = Math.max(steady, q.spark),
-      at = strong > 0.02 && risen(arc, q.clock + twin * 0.7);
+      clock = q.clock + twin * 0.7,
+      at = strong > 0.02 && risen(arc, clock),
+      // Another shape each time.
+      shape = (roundOf(arc, clock) + i) % ARCS.length;
     if (at)
       raw(
         arc.key,
-        `${sparksOf(stage)}_${arc.piece}`,
+        `${sparksOf(stage)}_${arc.piece}_${shape}`,
         arc.from.x + at.x,
         arc.from.y + at.y,
         {

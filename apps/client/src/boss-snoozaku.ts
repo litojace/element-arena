@@ -564,15 +564,14 @@ export function snoozakuPlacements(
     ),
   );
   const items = on(head, build.face(v, P));
-  const worn = (piece: string) => (P.gilt ? `${piece}_gilt` : piece);
-  const cap = [place("cap", worn(capPiece), capM)];
+  const cap = [place("cap", capPiece, capM)];
   let pom = ap(capM, capPom.x, capPom.y);
   if (hangs) {
     const swung = mul(
       capM,
       mul(moved(hangs.at.x, hangs.at.y), turned(P.swing ?? 0)),
     );
-    cap.push(place("pom", worn(hangs.piece), swung));
+    cap.push(place("pom", hangs.piece, swung));
     pom = ap(swung, capPom.x - hangs.at.x, capPom.y - hangs.at.y);
   }
   if (v >= 3) {
@@ -734,9 +733,12 @@ export function snoozakuPlacements(
         ),
       );
     }
-  const eyes = build.eyes[v].map((e) => ap(head, e.x, e.y));
+  const eyes = build.eyes[v].map((e) => ap(head, e.x, e.y)),
+    images = [...back, ...out];
+  if (P.gilt && build.gilded)
+    for (const p of images) p.piece = build.gilded(p.piece);
   return {
-    images: [...back, ...out],
+    images,
     glows,
     head: hc,
     eyes,

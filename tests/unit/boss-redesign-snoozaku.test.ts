@@ -75,6 +75,25 @@ describe("Snoozaku's redesign", () => {
   });
 });
 
+describe("a gilded Snoozaku", () => {
+  it("wears its gold cap, pompom and claws in every view, and only then", () => {
+    for (let facing = 0; facing < 8; facing++) {
+      const gilded = pieces(frame({ gilded: true }, facing));
+      for (const worn of [/^cap_\d_gilt$/, /^pom_gilt$/, /^leg_\d_\d_gilt$/])
+        expect(
+          gilded.some((p) => worn.test(p)),
+          `${worn}`,
+        ).toBe(true);
+      expect(gilded.some((p) => /^(cap_\d|pom|leg_\d_\d)$/.test(p))).toBe(
+        false,
+      );
+      expect(
+        pieces(frame({}, facing)).filter((p) => p.includes("gilt")),
+      ).toEqual([]);
+    }
+  });
+});
+
 describe("Snoozaku's anger", () => {
   it("wakes one eye, then both, and turns its clouds to storm", () => {
     const [calm, annoyed, furious] = [1, 2, 3].map((phase) => frame({ phase }));

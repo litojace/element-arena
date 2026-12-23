@@ -1,8 +1,11 @@
 // The lightning in a bell: three ways it runs, one fading into the next.
 import type { Ctx } from "../kit/brush";
+import type { Pt } from "../kit/view";
 import { forked, paintBolts, type Bolt } from "./bolt";
 import { COLORS } from "./palette";
 import { bellPath, type Pre } from "./shape";
+
+const pt = (x: number, y: number): Pt => ({ x, y });
 
 export const VEINS_BOX: [number, number, number, number] = [-46, -38, 46, 32];
 export const VEINS = [0, 1, 2];
@@ -44,13 +47,24 @@ export function paintVeins(ctx: Ctx, pre: Pre, n: number) {
   );
 }
 
-export const ARC_BOX: [number, number, number, number] = [-22, -14, 22, 14];
-/** A little arc that jumps off its skin. */
+export const ARC_BOX: [number, number, number, number] = [-6, -16, 34, 16];
+/**
+ * The little bolts that leap off its skin, from their root at (0, 0) outward
+ * along x: the bends of each. None of them forks: a forked one alone in the
+ * air reads as a letter.
+ */
+const LEAPS: Pt[][] = [
+  [pt(-3, 0), pt(5, -3), pt(8, 2), pt(16, -3), pt(19, 1), pt(31, -4)],
+  [pt(-3, 1), pt(7, 4), pt(10, -1), pt(18, 3), pt(31, 1)],
+  [pt(-3, 0), pt(4, 3), pt(9, -3), pt(14, 1), pt(22, -5), pt(30, -5)],
+];
+export const ARCS = LEAPS.map((_, n) => n);
 export function paintArc(ctx: Ctx, pre: Pre, n: number) {
   paintBolts(
     ctx,
-    forked({ x: -14, y: 3 }, { x: 14, y: -2 }, n ? 71 : 57, 0.9),
+    [{ at: LEAPS[n], wide: 1.1 }],
     COLORS[pre].glow,
     "#ffffff",
+    true,
   );
 }
