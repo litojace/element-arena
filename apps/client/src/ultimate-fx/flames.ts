@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
+import { BandShape } from "../graphics-list/band-shape";
 import type { G } from "../fx-kits";
 
 /**
@@ -53,10 +54,12 @@ interface Bend {
   curl: number;
 }
 /** Where along a flame its outline is drawn: closest where it is round. */
-const ALONG = [0.035, 0.11, 0.22, 0.42, 0.62, 0.82];
+const ALONG = [0, 0.035, 0.11, 0.22, 0.42, 0.62, 0.82, 1];
 const FULLEST = 0.22;
-/** One tongue's outline: a round foot at (x, y) drawn out to a bent tip. */
-function tongue(
+const tongue = new BandShape();
+/** One tongue: a round foot at (x, y) drawn out to a bent tip. */
+function fillTongue(
+  g: G,
   x: number,
   y: number,
   wide: number,
@@ -75,12 +78,12 @@ function tongue(
       (k < FULLEST
         ? Math.sqrt(1 - (1 - k / FULLEST) ** 2)
         : 1 - ((k - FULLEST) / (1 - FULLEST)) ** 1.25);
-  return [
-    at(0, 0),
-    ...ALONG.map((k) => at(k, -half(k))),
-    at(1, 0),
-    ...ALONG.map((k) => at(k, half(k))).reverse(),
-  ];
+  tongue.begin();
+  for (const k of ALONG) {
+    const [p, q] = [at(k, -half(k)), at(k, half(k))];
+    tongue.add(p.x, p.y, q.x, q.y);
+  }
+  tongue.fill(g);
 }
 
 /** The tones a flame is laid in: share of its width, share of its length. */
@@ -112,7 +115,7 @@ function flame(
     const inset = (1 - w) * wide * 0.5,
       [fx, fy] = [x + way.x * inset, y + way.y * inset],
       draw = (across: number, long: number, bend: Bend) =>
-        g.fillPoints(tongue(fx, fy, across, { ...way, long }, bend), true);
+        fillTongue(g, fx, fy, across, { ...way, long }, bend);
     g.fillStyle(tones[tone], alpha);
     if (shape === "fork" && tone !== "pale")
       draw(wide * w * 0.74, way.long * k * 0.68, { lean: second * k, curl: 0 });

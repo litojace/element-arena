@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
-import { COMMAND, FOLLOWED_BY } from "./commands";
 import { arcSegments } from "./arc-segments";
+import { COMMAND, numbersAfter } from "./commands";
+import { meshOf } from "./stills";
 
 /**
  * How much shape a Graphics layer holds: the points of every path it fills
@@ -43,8 +44,20 @@ export function drawnPoints(
       case COMMAND.FILL_TRIANGLE:
       case COMMAND.STROKE_TRIANGLE:
         drawn += 3;
+        break;
+      case COMMAND.FILL_ELLIPSE:
+        // Its points are the fifth number after it.
+        drawn += commands[i + 5];
+        break;
+      case COMMAND.FILL_BAND:
+        // Two points a station.
+        drawn += commands[i + 1] * 2;
+        break;
+      case COMMAND.STILL:
+        // Cut once, but its triangles are still written every frame.
+        drawn += (meshOf(commands[i + 1])?.vertices ?? 0) / 3;
     }
-    const follows = FOLLOWED_BY[command];
+    const follows = numbersAfter(commands, i);
     if (follows === undefined)
       throw new Error(
         `drawnPoints: unknown graphics command ${command} at ${i} of ${commands.length}`,

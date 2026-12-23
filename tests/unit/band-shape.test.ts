@@ -1,0 +1,85 @@
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { BandShape } from "../../apps/client/src/graphics-list/band-shape";
+import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
+import { setStillCutter } from "../../apps/client/src/graphics-list/stills";
+import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
+
+const draw = commandDrawer(phaserLib);
+beforeAll(() => setStillCutter(phaserLib, draw));
+afterAll(() => setStillCutter(phaserLib));
+
+/** A band that bends and swells: a path round it is not convex. */
+const band = new BandShape();
+const upper: { x: number; y: number }[] = [],
+  lower: { x: number; y: number }[] = [];
+for (let i = 0; i < 9; i++) {
+  const mid = 20 * Math.sin(i * 0.7),
+    half = 3 + 2 * Math.sin(i * 1.3);
+  upper.push({ x: i * 12, y: mid - half });
+  lower.push({ x: i * 12 + 2, y: mid + half });
+  band.add(i * 12, mid - half, i * 12 + 2, mid + half);
+}
+const layer = (type: number) =>
+  ({
+    commandBuffer: [] as number[],
+    scene: { sys: { game: { renderer: { type } } } },
+    fillPoints: vi.fn(),
+  }) as any;
+/** The floor a list's triangles cover, in the layer's own units. */
+function covered(list: number[]) {
+  const { p, flushed } = pipeline();
+  draw(list, p, new TransformMatrix(2, 0, 0, 2, 30, 40), 1);
+  p.flush();
+  let sum = 0;
+  for (const { vertices } of flushed) {
+    const at = new Float32Array(Uint32Array.from(vertices).buffer);
+    for (let i = 0; i < at.length; i += 21)
+      sum += Math.abs(
+        (at[i + 7] - at[i]) * (at[i + 15] - at[i + 1]) -
+          (at[i + 14] - at[i]) * (at[i + 8] - at[i + 1]),
+      );
+  }
+  return sum / 2 / 4;
+}
+
+it("covers what a path round the same points covers", () => {
+  const g = layer(2);
+  band.fill(g, 5, -3);
+  expect(g.fillPoints).not.toHaveBeenCalled();
+  const path = [...upper, ...[...lower].reverse()].flatMap((p, i) => [
+    i ? 4 : 5,
+    p.x,
+    p.y,
+  ]);
+  expect(covered(g.commandBuffer)).toBeCloseTo(covered([1, ...path, 2, 8]), 1);
+});
+
+it("is a path where Phaser's own renderer reads the list", () => {
+  const g = layer(1);
+  band.fill(g, 5, -3);
+  expect(g.commandBuffer).toEqual([]);
+  expect(g.fillPoints).toHaveBeenCalledWith(
+    [...upper, ...[...lower].reverse()].map((p) => ({
+      x: p.x + 5,
+      y: p.y - 3,
+    })),
+    true,
+  );
+});
+
+it("starts over, and takes as many stations as it is given", () => {
+  const long = new BandShape(),
+    g = layer(2);
+  for (const stations of [100, 40]) {
+    long.begin();
+    for (let i = 0; i < stations; i++) long.add(i, 0, i, 4);
+    g.commandBuffer.length = 0;
+    long.fill(g);
+    expect(long.stations).toBe(stations);
+    expect(covered(g.commandBuffer)).toBeCloseTo((stations - 1) * 4, 2);
+  }
+  long.begin().add(0, 0, 0, 4);
+  g.commandBuffer.length = 0;
+  long.fill(g);
+  expect(g.commandBuffer, "one station is no shape").toEqual([]);
+});

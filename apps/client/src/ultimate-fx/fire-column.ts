@@ -1,3 +1,4 @@
+import { BandShape } from "../graphics-list/band-shape";
 import { hash, type G } from "../fx-kits";
 import { FIRE, flameTongue } from "./flames";
 
@@ -35,42 +36,44 @@ function lick(h: number, time: number, seed: number) {
   );
 }
 
-/** The whole shape at `share` of its width, foot to top. */
-function silhouette(
+const whole = new BandShape();
+/** Fill the whole shape at `share` of its width, foot to top. */
+function fillWhole(
+  g: G,
   look: ColumnLook,
   share: number,
   seed: number,
   grow = 0,
-): Pt[] {
+) {
   const high = look.foot - look.top,
-    n = Math.max(2, Math.ceil(high / (look.rich ? SLICE : SLICE * 2))),
-    left: Pt[] = [],
-    right: Pt[] = [];
+    n = Math.max(2, Math.ceil(high / (look.rich ? SLICE : SLICE * 2)));
+  whole.begin();
   for (let i = 0; i <= n; i++) {
     const h = (high * i) / n,
       // It spreads where it stands on the floor and opens toward the sky.
       skirt = 0.3 * Math.exp(-h / 30),
       w = look.wide * share * (0.8 + skirt + 0.22 * (i / n)),
-      sway = look.wide * 0.09 * Math.sin(h / 78 - look.time / 170),
-      y = look.foot - h;
-    left.push({
-      x: look.x + sway - w * (1 + lick(h, look.time, seed)) - grow,
-      y,
-    });
-    right.push({
-      x: look.x + sway + w * (1 + lick(h, look.time, seed + 0.47)) + grow,
-      y,
-    });
+      mid = look.x + look.wide * 0.09 * Math.sin(h / 78 - look.time / 170),
+      y = look.foot - h,
+      left = mid - w * (1 + lick(h, look.time, seed)) - grow,
+      right = mid + w * (1 + lick(h, look.time, seed + 0.47)) + grow;
+    // A round foot, so it stands in the floor and not on a line.
+    if (i === 0)
+      for (const k of [0.5, 0.25]) {
+        const down = y + look.wide * share * 0.3 * Math.sin(k * Math.PI) - grow;
+        whole.add(
+          left + (right - left) * k,
+          down,
+          right - (right - left) * k,
+          down,
+        );
+      }
+    whole.add(left, y, right, y);
   }
-  // A round foot, so it stands in the floor and not on a line.
-  const foot = { ...right[0] },
-    round: Pt[] = [0.25, 0.5, 0.75].map((k) => ({
-      x: foot.x + (left[0].x - foot.x) * k,
-      y: look.foot + look.wide * share * 0.3 * Math.sin(k * Math.PI) - grow,
-    }));
-  return [...left, ...right.reverse(), ...round];
+  whole.fill(g);
 }
 
+const flick = new BandShape();
 /** One braid winding up the front of the column, thick in its middle. */
 function braid(
   g: G,
@@ -89,8 +92,7 @@ function braid(
     base < high;
     base += lap
   ) {
-    const over: Pt[] = [],
-      under: Pt[] = [];
+    flick.begin();
     for (let i = 0; i <= 10; i++) {
       const k = i / 10,
         h = base + k * lap * 0.62,
@@ -99,20 +101,19 @@ function braid(
         half = thick * 2.1 * Math.sqrt(k) * (1 - k) ** 1.1,
         x = look.x - Math.cos(k * Math.PI) * w;
       if (h < -4 || h > high) continue;
-      over.push({ x, y: look.foot - h - half });
-      under.push({ x, y: look.foot - h + half * 0.7 });
+      flick.add(x, look.foot - h - half, x, look.foot - h + half * 0.7);
     }
-    if (over.length > 1)
-      g.fillStyle(color, alpha).fillPoints([...over, ...under.reverse()], true);
+    g.fillStyle(color, alpha);
+    flick.fill(g);
   }
 }
 
 export function fireColumn(g: G, look: ColumnLook, alpha = 1) {
   if (look.foot - look.top < 4 || look.wide < 1 || alpha <= 0) return;
-  const layer = (color: number, share: number, seed: number, grow = 0) =>
-    g
-      .fillStyle(color, alpha)
-      .fillPoints(silhouette(look, share, seed, grow), true);
+  const layer = (color: number, share: number, seed: number, grow = 0) => {
+    g.fillStyle(color, alpha);
+    fillWhole(g, look, share, seed, grow);
+  };
   layer(FIRE.ink, 1, 0.13, 3.5);
   layer(FIRE.deep, 1, 0.13);
   layer(FIRE.body, 0.76, 0.34);

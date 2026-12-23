@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import type { G } from "../fx-kits";
+import { StillDrawings } from "../graphics-list/still-drawings";
 
 /**
  * A pair of moth's wings, drawn in light: a dark rim with gold spots, the
@@ -49,6 +50,39 @@ const LOWER = soft(
     [0.14, 0.52],
   ]),
 );
+/**
+ * An outline without the points nobody misses: it stays within `off` of it
+ * (Douglas-Peucker). Its ends stay.
+ */
+function sparser(line: Pt[], off: number): Pt[] {
+  const a = line[0],
+    b = line[line.length - 1],
+    long = Math.hypot(b.x - a.x, b.y - a.y);
+  let far = 0,
+    most = 0;
+  for (let i = 1; i < line.length - 1; i++) {
+    const p = line[i],
+      d = long
+        ? Math.abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / long
+        : Math.hypot(p.x - a.x, p.y - a.y);
+    if (d > most) [most, far] = [d, i];
+  }
+  if (most <= off) return [a, b];
+  return [
+    ...sparser(line.slice(0, far + 1), off).slice(0, -1),
+    ...sparser(line.slice(far), off),
+  ];
+}
+/** The widest of the small moths (`span`): their rims take fewer points. */
+const SMALL = 12;
+/** A small moth's rim, a quarter of a pixel off at most at the 2 to 3 screen
+ * pixels a unit that phones draw. */
+const smallRim = (shape: Pt[]) =>
+  sparser([...shape, shape[0]], 0.25 / (3 * SMALL)).slice(0, -1);
+const RIMS = new Map([
+  [UPPER, smallRim(UPPER)],
+  [LOWER, smallRim(LOWER)],
+]);
 const EYES = { upper: { x: 0.66, y: -0.38 }, lower: { x: 0.48, y: 0.42 } };
 
 /** Under this span (world pixels) every other point is enough to look round. */
@@ -135,6 +169,29 @@ export interface WingLook {
   gold: number;
 }
 
+/** The wings' colours, each wing 1 long: a few champions' and the lantern's.
+ * Still drawings are never turned, so a moth on its way is drawn anew. */
+const wings = new StillDrawings<string>(24);
+/** One wing inside its rim: dark at the edge, pale at the root. */
+function wingFill(
+  g: G,
+  shape: Pt[],
+  { ink, wing, light }: WingLook,
+  alpha: number,
+  /** Where a point of it goes, a share of its way out. */
+  put = (p: Pt, k: number): Pt => ({ x: p.x * k, y: p.y * k }),
+) {
+  for (const [color, k] of [
+    [mixColour(wing, ink, 0.35), 1],
+    [wing, 0.86],
+    [mixColour(wing, light, 0.6), 0.5],
+  ])
+    g.fillStyle(color, alpha).fillPoints(
+      shape.map((p) => put(p, k)),
+      true,
+    );
+}
+
 /**
  * The pair round (x, y), `span` from body to tip. `open`: 0 shut to 1 flat;
  * `flat`: how much the ground's view squashes them (1 in the air); `turn`:
@@ -153,7 +210,7 @@ export function mothWings(
 ) {
   if (alpha <= 0 || open <= 0) return;
   const deep = mixColour(look.wing, look.ink, 0.35),
-    pale = mixColour(look.wing, look.light, 0.6),
+    own = `${look.wing} ${look.ink} ${look.light}`,
     tiny = span < TINY,
     [lower, upper] = tiny ? [SMALL_LOWER, SMALL_UPPER] : [LOWER, UPPER];
   for (const side of [-1, 1]) {
@@ -163,20 +220,24 @@ export function mothWings(
       [lower, EYES.lower],
       [upper, EYES.upper],
     ] as const) {
-      const edge = shape.map((p) => put(p));
+      const rim = (span <= SMALL && RIMS.get(shape)) || shape,
+        edge = rim.map((p) => put(p));
       g.lineStyle(Math.max(2.4, span * 0.045), look.ink, alpha).strokePoints(
         edge,
         true,
       );
-      g.fillStyle(deep, alpha).fillPoints(edge, true);
-      g.fillStyle(look.wing, alpha).fillPoints(
-        shape.map((p) => put(p, 0.86)),
-        true,
-      );
-      g.fillStyle(pale, alpha).fillPoints(
-        shape.map((p) => put(p, 0.5)),
-        true,
-      );
+      if (turn) wingFill(g, shape, look, alpha, put);
+      else
+        wings.put(
+          g,
+          `${shape === upper ? "upper" : "lower"} ${shape.length} ${own}`,
+          x,
+          y,
+          alpha,
+          (g, alpha) => wingFill(g, shape, look, alpha),
+          side * open * span,
+          span * flat,
+        );
       // Light spots along the dark rim, when it is big enough to see them.
       if (span > 80)
         for (let i = 8; i < shape.length * 0.72; i += 4) {

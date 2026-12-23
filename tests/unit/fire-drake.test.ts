@@ -26,8 +26,16 @@ function outline(head: number) {
         ? (c: number) => ((color = c), g)
         : name === "fillPoints"
           ? (points: Pt[]) => {
-              if (color === FIRE.ink && points.length === 4)
-                lengths.push(points);
+              // A band: down its one edge and back up its other.
+              const last = points.length - 1;
+              if (color === FIRE.ink && points.length % 2 === 0)
+                for (let i = 1; i <= last - i; i++)
+                  lengths.push([
+                    points[i - 1],
+                    points[i],
+                    points[last - i],
+                    points[last - i + 1],
+                  ]);
               return g;
             }
           : () => g,

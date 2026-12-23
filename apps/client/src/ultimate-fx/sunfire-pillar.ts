@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
+import { StillDrawings } from "../graphics-list/still-drawings";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -101,7 +102,11 @@ function carvedSun(
   });
 }
 
-/** Floor that has melted: molten inside, crusting toward its edge. */
+const lava = new StillDrawings<string>(12);
+/**
+ * The floor it stands on: melted inside, crusting toward the edge. It only
+ * changes shape while it cools.
+ */
 export function lavaFloor(
   fx: Fx,
   x: number,
@@ -110,9 +115,36 @@ export function lavaFloor(
   hot: number,
   alpha: number,
   seed: number,
+  /** How much of its size it has opened to. */
+  grown = 1,
 ) {
   const g = fx.floorSolid,
-    n = 26,
+    plates = fx.lavish ? 9 : 5;
+  if (hot > 0 && hot < 1)
+    meltedFloor(g, x, y, r * grown, hot, plates, alpha, seed);
+  else
+    lava.put(
+      g,
+      `${seed} ${r} ${hot} ${plates}`,
+      x,
+      y,
+      alpha,
+      (g, alpha) => meltedFloor(g, 0, 0, r, hot, plates, alpha, seed),
+      grown,
+      grown,
+    );
+}
+function meltedFloor(
+  g: G,
+  x: number,
+  y: number,
+  r: number,
+  hot: number,
+  plates: number,
+  alpha: number,
+  seed: number,
+) {
+  const n = 26,
     // A shore with bays in it, never out past the edge that burns.
     pool = (share: number, bay: number) =>
       Array.from({ length: n }, (_, i) =>
@@ -138,7 +170,7 @@ export function lavaFloor(
       true,
     );
   // Plates of crust adrift on it; as it cools they grow and close.
-  for (let i = 0; i < (fx.lavish ? 9 : 5); i++) {
+  for (let i = 0; i < plates; i++) {
     const a = (i / 9) * TAU + hash(seed + i) * 0.8,
       d = r * (0.46 + 0.36 * hash(seed + i * 5)),
       p = onRing(x, y, d, a),
@@ -256,27 +288,33 @@ function burnsOf(p: BurntSpot, r: number, seed: number): Burn[] {
   });
 }
 
+/** Each burn's edges as they are drawn, by the edges themselves. */
+const torn = new StillDrawings<Pt[] | Pt[][]>(96);
+
 /** One burn in the floor: soot with a torn edge, darker toward its middle. */
 function drawBurn(fx: Fx, burn: Burn, alpha: number, hot: number) {
   if (alpha <= 0) return;
   const g = fx.floorSolid,
-    { at } = burn,
-    placed = (edge: Pt[], grown = 1) =>
-      edge.map((p) => ({ x: at.x + p.x * grown, y: at.y + p.y * grown }));
-  for (const [layer, edge] of burn.soot.entries())
-    g.fillStyle(INK, (0.1 + 0.022 * layer) * alpha).fillPoints(
-      placed(edge),
-      true,
-    );
+    { x, y } = burn.at,
+    glow = (edge: Pt[], color: number, share: number, grown: number) =>
+      torn.put(
+        g,
+        edge,
+        x,
+        y,
+        share * hot * alpha,
+        (g, alpha) => g.fillStyle(color, alpha).fillPoints(edge, true),
+        grown,
+        grown,
+      );
+  torn.put(g, burn.soot, x, y, alpha, (g, alpha) =>
+    burn.soot.forEach((edge, layer) =>
+      g.fillStyle(INK, (0.1 + 0.022 * layer) * alpha).fillPoints(edge, true),
+    ),
+  );
   if (hot <= 0) return;
-  g.fillStyle(FIRE.deep, 0.85 * hot * alpha).fillPoints(
-    placed(burn.deep),
-    true,
-  );
-  g.fillStyle(FIRE.gold, 0.8 * hot * alpha).fillPoints(
-    placed(burn.gold, hot),
-    true,
-  );
+  glow(burn.deep, FIRE.deep, 0.85, 1);
+  glow(burn.gold, FIRE.gold, 0.8, hot);
 }
 
 /** The way it came: burns of their own sizes, each going out in its place. */
