@@ -14,6 +14,27 @@ speeds) are starting points, to be measured with the balance bots
 
 ## Build list
 
+### As built
+
+The chapter is on `claude/story-chapter-2` (e821cb983, 23 Dec), not on main yet. Its
+foes and stars were balanced with the bots, so **where the rows and stage
+tables below differ from this, the code is right**
+(`packages/shared/src/story/chapters/c2.ts`). A slash parts the waves.
+
+| Stage | Foes, as built                                                                                             | New star goals                                                           |
+| ----- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| T1    | Tidefin easy; Encore health ×0.8                                                                           | `under { seconds: 70 }` and `hazard-on-enemy { times: 1 }`               |
+| T2    | Tidefin normal, Mossloth easy; Encore health ×0.6                                                          | as below                                                                 |
+| T3    | Front easy / Front easy, Caster easy / Front normal, Caster normal, Skirmisher normal; Encore health ×1.15 | `each-wave-under { seconds: 32 }`                                        |
+| T4    | Glacelle easy, Pangrove easy; Encore health ×1.1                                                           | `round-from-below { health: 0.8 }`                                       |
+| T5    | Glacelle hard, Tidefin normal; Encore health ×1.7                                                          | `no-down` and `answer-borrowed { times: 9 }`                             |
+| T8    | as below                                                                                                   | `pillars { times: 5 }` and `skill-hits { skill: riptide-wave, most: 3 }` |
+| S1    | Terradon normal, Wombolder normal; Encore health ×0.75                                                     | as below                                                                 |
+| S2    | Front easy / Caster easy / Front easy, Skirmisher easy / Front easy, Caster easy; Encore health ×1.4       | `each-wave-under { seconds: 40 }` and `orbs-taken { times: 7 }`          |
+
+The prize items
+in the chests and the friendship deeds below aren't in the built rows yet.
+
 One page for the session that builds this. R, G and C numbers are the rows
 of [08-missing-rules.md](08-missing-rules.md).
 

@@ -15,6 +15,27 @@ are starting points, to be measured with the balance bots
 
 ## Build list
 
+### As built
+
+The chapter is on `claude/story-chapter-4` (59b4262b2, 23 Dec), not on main yet. Its
+foes and stars were balanced with the bots, so **where the rows and stage
+tables below differ from this, the code is right**
+(`packages/shared/src/story/chapters/c4.ts`). A slash parts the waves.
+
+| Stage | Foes, as built                                                                                                          | New star goals                                 |
+| ----- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| T1    | Astrabun easy                                                                                                           | `under { seconds: 60 }`                        |
+| T2    | Astrabun easy, Auralynx easy; Encore health ×0.75; in the Encore Astrabun normal                                        | `ultimate { times: 6 }`                        |
+| T4    | Astrabun easy, Mystowl easy; Encore health ×1.15                                                                        | as below                                       |
+| T5    | Mystowl easy, Astrabun easy; Encore health ×0.75                                                                        | `skill-hits { skill: third-eye-ray, most: 1 }` |
+| T6    | Mystowl easy; Encore health ×0.85                                                                                       | as below                                       |
+| T7    | Front easy / Skirmisher easy, Caster easy / Front easy, Skirmisher easy / Front easy, Caster easy; Encore health ×0.8   | `last-wave-under { seconds: 20 }`              |
+| S1    | Skirmisher easy / Caster easy / Front easy / Caster easy, Skirmisher easy / Front easy, Caster easy; Encore health ×0.7 | `ultimate { times: 6 }`                        |
+
+T8 is as below. The prize items
+in the chests and the friendship deeds below aren't in the built rows yet. T2's
+arcade event is `ultimate-overload` in the code.
+
 One page for the session that builds this. R, G and C numbers are the rows
 of [08-missing-rules.md](08-missing-rules.md).
 
@@ -160,9 +181,7 @@ The trail: t1 → t2 → t4 → t5 → t6 → t7 → t8.
 | T8    | the raid, the party rule, `pillars` (runes you step right)        | the phase, hints and lines below; `keeper-feat` (G10); `pillars`' words for Snoozaku |
 | S1    | waves, both goals                                                 | `turbo` in a Spire room (R2)                                                         |
 
-**The mortar** (T7): 600 health (300 was too little: the kit's session
-measured the human-like bot winning 7 of 24 at 300 and 24 of 36 at 600,
-`STORY_ESCORTS` on `claude/story-kit-phase`); one foe in two targets it; it never moves
+**The mortar** (T7): 1,000 health as built (`STORY_ESCORTS`; 300, then 600, were too little: with this stage's foes an Easy bot won 34 of 72 at 1,000 and a Normal one 55); one foe in two targets it; it never moves
 and can't be pushed; at 0 the stage is lost. Astrabun sits at it and pounds,
 drawn as scenery: it doesn't fight and can't be hit.
 

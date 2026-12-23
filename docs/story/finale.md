@@ -13,7 +13,7 @@ player's to sound, every stage stands without its comic, every Keeper and
 champion has a moment, and the new prizes are in.
 
 **As built, 23 Dec.** All five stages and the comic are on
-`claude/story-finale` (adc2bb0d9), the prizes on `claude/story-finale-prizes`
+`claude/story-finale` (44b15eab6), the prizes on `claude/story-finale-prizes`
 (8035da7db); neither is on main. The rows, numbers and prizes below follow
 that code. The comic grew from 23 panels to **71 pages** in the read-through
 both accounts agreed on issue #320: section 10 starts with the list of pages,
@@ -107,7 +107,8 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
 ] }
 ```
 
-`stickers-finale` is made (High Note stickers / Sticker Nốt Cao, on `claude/story-stickers`, e19c9fb22), but the built 5-star chest still pays its coins only: which prize slot the pack takes is LEAD's to answer (23 Dec). The `friends` rows aren't in the built chapter yet either.
+`stickers-finale` is made (High Note stickers / Sticker Nốt Cao, on `claude/story-stickers`, e19c9fb22), and the built 5-star chest pays it with its
+80 coins. The `friends` rows aren't in the built chapter yet either.
 
 **Friendship** (`StoryChapter.friends`, in #1552, not on main yet). These
 three close the list: with them all eighteen champions have both deeds.
@@ -643,6 +644,14 @@ then the note, **DO!**, the first ring, the coat and the shake on one frame.
 Coming straight from the fight, which has lettered **bonk.** already, the page
 opens on the note, and **DO!** stays.
 
+**You stay in the picture** when you are spoken to. Four wide pages gained you
+on 23 Dec: `mystowl`, `what-do-we-call-it`, `fan-fawn-fawnfare` and
+`sniper-rule` (the last two still go to LEAD).
+
+**Each comic after the first has its own title**, seen on the map before it is
+read, so it never says who the eighth note is: The Old Ones, The Wrong Note,
+Then I Sat Down, Nobody Look, Hello, It Sorted Itself Out.
+
 ### The script, first version
 
 Twenty-two main panels and two replies. † marks a Lobby line the champion
@@ -1012,8 +1021,7 @@ Motion: strips light one after another (0 s, 2.4 s, 4.8 s), and the same
 **DO~** (vi **ĐÔ~**) crosses all three as one line. 1.0 s: the caption. 3.4 s:
 DJ Spike's bubble. Nothing points at Acorn. Sound: the chord arriving three
 times, nearer each time, always in tune.
-EN: _Caption:_ Everywhere, all at once, everybody stopped wincing. <br> **DJ
-Spike:** Ohhh. So THAT'S whose chair that is.
+EN: _Caption:_ Everywhere, all at once, everybody stopped wincing. <br> **DJ Spike:** Ohhh. So THAT'S who the eighth chair is for.
 VI: _Chú thích:_ Khắp nơi, cùng một lúc, ai nấy đều thôi nhăn mặt. <br> **DJ
 Spike:** Àaa. Ra là ghế của NÓ.
 
@@ -1021,8 +1029,7 @@ Spike:** Àaa. Ra là ghế của NÓ.
 
 Draw: the Hall, everybody lying about on the floor, happy, too tired to go
 up. Fawnfare asleep in the middle across three champions, one of them
-Astrabun, who has never stayed anywhere this long and is not moving a whisker;
-a mochi waits by Fawnfare's nose. Snoozaku, for a cushion, behind them all. Voltkit counting on
+Astrabun, who has never stayed anywhere this long and is not moving a whisker. Snoozaku, for a cushion, behind them all. Voltkit counting on
 its claws. Auralynx, sitting, for once looking straight at **us**.
 Motion: camera pushes in very slowly on Auralynx (8 s). 1.4 s: Fawnfare
 twitches; one small gray dream comes up off it; Snoozaku, eyes shut, eats it,
@@ -1104,7 +1111,8 @@ Draw: the Plaza gate, a little later, lamps lit. Someone small has just come
 in with a suitcase, looking up at everything: a Shellkin in no look at all,
 the plain one. Across the cobbles, very
 determined, comes Fawnfare. Far behind it, at the fountain, out of focus, a
-row of eighteen friends has noticed, and nobody moves to stop it.
+row of eighteen friends has noticed, and nobody moves to stop it. You stand in
+front of them, on the ground the two meet on, looking at them; no name tag.
 Motion: camera holds. 0.6 s: the newcomer blinks. 1.4 s to 3.0 s: Fawnfare
 trots the whole way (walk, tuned: its legs agree now), stops, wobbles,
 aims. 3.6 s: headbutt. Lettered **bonk.** 4.2 s: a small **DO!** (vi **ĐÔ!**)

@@ -14,6 +14,26 @@ are starting points, to be measured with the balance bots
 
 ## Build list
 
+### As built
+
+The chapter is on `claude/story-chapter-3` (400119c5f, 23 Dec), not on main yet. Its
+foes and stars were balanced with the bots, so **where the rows and stage
+tables below differ from this, the code is right**
+(`packages/shared/src/story/chapters/c3.ts`). A slash parts the waves.
+
+| Stage | Foes, as built                                                                                                 | New star goals                                                  |
+| ----- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| T1    | Duskveil easy; Encore health ×0.8                                                                              | `skill-hits { skill: ghostfire, most: 1 }`                      |
+| T2    | Duskveil easy, Shadopus easy, Mystowl easy; health ×0.85; Encore health ×0.75                                  | `round-elements { times: 3 }` and `round-above { health: 0.8 }` |
+| T4    | Mystowl normal, Lumoth normal; Encore health ×0.8                                                              | `under { seconds: 35 }`                                         |
+| T5    | Shadopus normal, Duskveil easy; Encore health ×0.65                                                            | `round-above { health: 0.7 }`                                   |
+| T7    | Duskveil easy, Shadopus easy; health ×0.8; Encore health ×0.6                                                  | `under { seconds: 50 }`                                         |
+| S1    | Front normal / Skirmisher normal / Front normal, Caster normal / Caster normal, Skirmisher normal; health ×0.9 | as below                                                        |
+| S2    | You normal, Mystowl normal; Encore health ×0.85                                                                | as below                                                        |
+
+T8 is as below. The prize items
+in the chests and the friendship deeds below aren't in the built rows yet.
+
 One page for the session that builds this. R, G and C numbers are the rows
 of [08-missing-rules.md](08-missing-rules.md).
 
