@@ -74,8 +74,8 @@ function sky(g: G, s: Stage, k: number, plain: boolean) {
     g.fillStyle(tone, (plain ? 0.115 : 0.052) * (1 + 0.4 * (1 - f))).fillPoints(
       arc(
         c,
-        mix(30, 98, f),
-        mix(30, 100, f),
+        mix(28, 92, f),
+        mix(26, 72, f),
         Math.PI,
         Math.PI * 2,
         plain ? 16 : 26,
@@ -178,7 +178,7 @@ function sea(
   deep: number,
   plain: boolean,
 ) {
-  const steps = plain ? 7 : 20,
+  const steps = plain ? 9 : 20,
     tone = evening(SEA, k);
   for (let i = 0; i < steps; i++) {
     const f = 1 - 0.66 * (i / steps),
@@ -202,7 +202,7 @@ function sea(
       ];
     g.fillStyle(
       mixColour(tone, SEA.violet, 0.7 * (1 - f)),
-      plain ? 0.26 : 0.115,
+      plain ? 0.21 : 0.115,
     ).fillPoints(sheet.map(s.at), true);
   }
   // The horizon, bright under the sun and lost at its ends.
@@ -218,7 +218,7 @@ function sea(
       ].map(s.at),
     );
   // Swells: short curved lines, longer and wider apart toward us.
-  const n = plain ? 9 : 26;
+  const n = plain ? 11 : 26;
   for (let i = 0; i < n; i++) {
     const f = (i + 0.5) / n,
       y = HORIZON + 3 + (deep - 9) * f ** 1.5,
@@ -247,7 +247,7 @@ function path(
   bright: number,
   plain: boolean,
 ) {
-  const n = plain ? 9 : 17;
+  const n = plain ? 11 : 17;
   for (let i = 0; i < n; i++) {
     const f = i / (n - 1),
       y = HORIZON + 1.6 + (deep - 8) * f ** 1.35,
@@ -480,7 +480,7 @@ function star(g: G, s: Stage, t: number) {
 export const SEA_SUNSET: DrawnVictory = {
   length: LENGTH,
   still: 1.15,
-  reach: { w: 300, h: 190, feet: 0.74 },
+  reach: { w: 300, h: 190, feet: 0.7 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc, SIZE),

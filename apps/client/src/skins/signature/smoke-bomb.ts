@@ -87,7 +87,7 @@ function smoke(
   plain: boolean,
 ) {
   if (a <= 0 || !puffs.length) return;
-  const n = plain ? 40 : 66,
+  const n = plain ? 50 : 66,
     // A heap is seen from its middle `c`; a long roll has none.
     edge = (ps: Puff[], grow: number) =>
       c ? cloudEdge(ps, c.x, c.y, grow, n) : rollEdge(ps, grow, n >> 1),
@@ -170,7 +170,7 @@ function puffsAt(t: number, wind: number): Puff[] {
       x:
         mix(AT.x, p.x * keep, out) +
         1.6 * Math.cos(roll) +
-        (24 + 26 * (-p.y / 70)) * k,
+        (10 + 16 * (-p.y / 70)) * k,
       y: mix(AT.y - 8, p.y * keep, out) + 1.6 * Math.sin(roll) - 14 * k,
       // The outer ones go first.
       r:
@@ -185,7 +185,7 @@ function wisps(g: G, s: Stage, t: number, plain: boolean) {
   for (let i = 0; i < 3; i++) {
     const k = span(t, 0.85 + 0.14 * i, 1.5 + 0.14 * i);
     if (k <= 0 || k >= 1) continue;
-    const c = { x: mix(18, 56, easeOut(k)), y: -[74, 26, 52][i] - 9 * k },
+    const c = { x: mix(18, 46, easeOut(k)), y: -[74, 26, 52][i] - 9 * k },
       r = mix(8, 11, k) * [1, 1.1, 0.8][i];
     smoke(
       g,
@@ -263,7 +263,7 @@ function leaves(g: G, s: Stage, t: number, plain: boolean) {
       k = span(t, born, born + mix(1.15, 1.5, hash(i + 3)));
     if (k <= 0 || k >= 1) continue;
     const a = i * 2.1 + t * mix(5.2, 6.6, hash(i)),
-      wide = mix(38, 60, easeOut(Math.min(1, k * 2))),
+      wide = mix(38, 54, easeOut(Math.min(1, k * 2))),
       wind = smoothstep(0.42, 1, k),
       p = {
         x: Math.cos(a) * wide * (1 - 0.5 * wind) + 34 * wind,
@@ -311,7 +311,9 @@ function bomb(g: G, s: Stage, t: number) {
   disc(g.fillStyle(0xfff0a8), f.x, f.y, 2.5 * s.u);
 }
 
-const LOG = { x: -45, y: -3, r: 12.5, high: 46, down: 1.28, flat: 1.52 };
+const LOG = { x: -41, y: -3, r: 12.5, high: 44, down: 1.28, flat: 1.52 };
+/** The log's middle on the floor, as it lies. */
+const LYING = LOG.x - LOG.r - LOG.high / 2;
 /** How far it has toppled (0 upright, 1 flat), with a wobble before it. */
 function lean(t: number) {
   const wob = 0.13 * Math.sin((t - 0.75) * 15) * span(t, 0.75, 1.2),
@@ -454,28 +456,28 @@ function lastPuff(g: G, s: Stage, t: number, plain: boolean) {
     g,
     s,
     [
-      { x: -96, y: -12, r: 15 },
-      { x: -78, y: -19, r: 19 },
-      { x: -58, y: -14, r: 17 },
-      { x: -44, y: -9, r: 10 },
+      { x: LYING - 15, y: -12, r: 13 },
+      { x: LYING - 2, y: -31, r: 22 },
+      { x: LYING + 15, y: -17, r: 17 },
+      { x: LYING + 30, y: -9, r: 10 },
     ].map((p, i) => ({
       x: mix(LYING, p.x, out) + 8 * thin,
       y: mix(-8, p.y, out) - 7 * thin,
       r: p.r * mix(0.3, 1, out) * (1 - 0.3 * thin) + Math.sin(t * 5 + i),
     })),
-    { x: -74 + 8 * thin, y: -13 - 7 * thin },
+    { x: LYING + 2 + 8 * thin, y: -16 - 7 * thin },
     1 - thin,
     plain,
   );
 }
 
 const LENGTH = 2.45;
-/** The log's middle on the floor, as it lies. */
-const LYING = LOG.x - LOG.r - LOG.high / 2;
+/** Drawn a little larger than it shows, to keep to a Rare's room. */
+const SIZE = 0.875;
 export const SMOKE_BOMB: DrawnEntrance = {
   length: LENGTH,
   still: 1.12,
-  reach: { w: 190, h: 160, feet: 0.8 },
+  reach: { w: 190, h: 160, feet: 0.63 },
   draw(
     under,
     x,
@@ -487,7 +489,7 @@ export const SMOKE_BOMB: DrawnEntrance = {
     plain = false,
   ) {
     if (t <= 0 || t >= LENGTH) return;
-    const s = stageAt(x, y, sc),
+    const s = stageAt(x, y, sc, SIZE),
       steps = plain ? 4 : 8,
       wind = span(t, 0.58, 1.45),
       thick = 1 - smoothstep(0.8, 1.45, t);
@@ -497,7 +499,7 @@ export const SMOKE_BOMB: DrawnEntrance = {
     softPool(
       under,
       s,
-      { x: mix(AT.x, 0, out) + 24 * wind, y: 2, w: 130 * out, flat },
+      { x: mix(AT.x, 0, out) + 8 * wind, y: 2, w: 118 * out, flat },
       SHADE,
       0.36 * thick,
       steps,
@@ -507,7 +509,7 @@ export const SMOKE_BOMB: DrawnEntrance = {
       softPool(
         under,
         s,
-        { x: mix(LOG.x, LYING, over), y: 0, w: mix(44, 66, over), flat },
+        { x: mix(LOG.x, LYING, over), y: 0, w: mix(44, 54, over), flat },
         SHADE,
         0.4,
         steps,
@@ -519,7 +521,7 @@ export const SMOKE_BOMB: DrawnEntrance = {
       s,
       puffsAt(t, wind),
       {
-        x: mix(AT.x, 0, out) + 34 * smoothstep(0, 1, wind),
+        x: mix(AT.x, 0, out) + 18 * smoothstep(0, 1, wind),
         y: -24 - 10 * wind,
       },
       thick,
@@ -536,7 +538,7 @@ export const SMOKE_BOMB: DrawnEntrance = {
         front,
         s,
         FRONT.map((p) => ({
-          x: mix(AT.x, p.x, out) + 26 * wind,
+          x: mix(AT.x, p.x, out) + 14 * wind,
           y: p.y,
           r: p.r * out * (1 - 0.35 * wind),
         })),

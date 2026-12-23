@@ -61,7 +61,7 @@ const OUTER: Petal[] = [
   [1.57, 0],
 ].map(([a, at], i) => ({
   a,
-  at: 0.32 + at * 1.6,
+  at: 0.26 + at * 1.6,
   open: 1,
   long: mix(66, 72, hash(i + 3)),
   wide: 17,
@@ -74,9 +74,9 @@ const INNER: Petal[] = [
   [-0.29, 0.1],
 ].map(([a, at], i) => ({
   a,
-  at: 0.42 + at * 1.6,
+  at: 0.36 + at * 1.6,
   open: 0.46,
-  long: mix(70, 76, hash(i + 13)),
+  long: mix(57, 62, hash(i + 13)),
   wide: 15.5,
 }));
 
@@ -214,12 +214,10 @@ function leaves(g: G, s: Stage, o: number, plain: boolean) {
         w * s.u * Math.sin(Math.PI * Math.min(1, 0.08 + 0.92 * k)) ** 0.8,
       n = plain ? 7 : 11,
       all = limb(line, half, n),
-      mid = all
-        .slice(0, n + 1)
-        .map((q, i) => ({
-          x: (q.x + all[all.length - 1 - i].x) / 2,
-          y: (q.y + all[all.length - 1 - i].y) / 2,
-        }));
+      mid = all.slice(0, n + 1).map((q, i) => ({
+        x: (q.x + all[all.length - 1 - i].x) / 2,
+        y: (q.y + all[all.length - 1 - i].y) / 2,
+      }));
     solidShape(g, all, GREEN.base, GREEN.ink, 1.7 * s.u);
     g.fillStyle(way < 0 ? GREEN.shade : GREEN.lit, 0.75).fillPoints(
       [...all.slice(0, n + 1), ...mid.slice().reverse()],
@@ -306,10 +304,10 @@ function pollen(g: G, s: Stage, t: number, plain: boolean) {
 export const FLOWER_BUD: DrawnEntrance = {
   length: LENGTH,
   still: 1.15,
-  reach: { w: 190, h: 172, feet: 0.78 },
+  reach: { w: 170, h: 172, feet: 0.67 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
-    const s = stageAt(x, y, sc),
+    const s = stageAt(x, y, sc, 1),
       steps = plain ? 4 : 8,
       up = easeOut(span(t, 0.02, 0.3)),
       fold = smoothstep(1.55, 2.0, t),
@@ -329,12 +327,15 @@ export const FLOWER_BUD: DrawnEntrance = {
       bed: Stage = { ...s, at: (p) => s.at({ x: p.x, y: p.y + below }) },
       pen =
         below > 0.01
-          ? aboveFloor(under, s.at({ x: 0, y: ROOT.y + 3 }).y)
+          ? faded(
+              aboveFloor(under, s.at({ x: 0, y: ROOT.y + 3 }).y),
+              1 - smoothstep(2.05, 2.22, t),
+            )
           : under;
     softPool(
       under,
       s,
-      { x: 0, y: 2, w: mix(58, 140, wide), flat },
+      { x: 0, y: 2, w: mix(58, 128, wide), flat },
       0x17132b,
       0.5 * ground,
       steps,

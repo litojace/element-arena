@@ -111,7 +111,11 @@ function rowAt(row: number, t: number) {
     // Its blocks slide in from both sides in turn, and out the same way.
     slide:
       (row % 2 ? 1 : -1) * PX * Math.round(3 * ((1 - inn) ** 2 + out ** 2)),
-    a: Math.min(1, inn * 2.5) * (1 - smoothstep(0.25, 1, out)),
+    a:
+      Math.min(1, inn * 2.5) *
+      (1 - smoothstep(0.1, 0.75, out)) *
+      // The last rows fade together: none is left alone.
+      (1 - smoothstep(1.98, 2.12, t)),
   };
 }
 
@@ -223,10 +227,10 @@ function tiles(g: G, s: Stage, t: number, flat: number, plain: boolean) {
 export const ARCADE_CABINET: DrawnEntrance = {
   length: LENGTH,
   still: 1.35,
-  reach: { w: 180, h: 160, feet: 0.8 },
+  reach: { w: 190, h: 160, feet: 0.72 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
-    const s = stageAt(x, y, sc),
+    const s = stageAt(x, y, sc, 0.97),
       steps = plain ? 4 : 8,
       mid = FOOT.x + 8 * PX,
       here = smoothstep(0, 0.2, t) * (1 - smoothstep(1.95, 2.3, t)),

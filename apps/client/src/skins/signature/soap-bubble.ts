@@ -109,7 +109,10 @@ function bubble(
     whole = hole <= 0,
     // Thick at the upper left and lower right, thin between, as film is.
     thick = (a: number) => 0.075 + 0.085 * Math.cos(a - 0.75) ** 2,
-    parts = Math.max(6, Math.round((plain ? 20 : 40) * (1 - hole)));
+    parts = Math.max(
+      6,
+      Math.round((b.rx < 12 ? 13 : plain ? 28 : 40) * (1 - hole)),
+    );
   if (whole) {
     g.fillStyle(0xe4f6ff, 0.12 * alpha).fillPoints(
       Array.from({ length: plain ? 24 : 36 }, (_, i) =>
@@ -118,7 +121,7 @@ function bubble(
       true,
     );
     // Bands that swirl inside it, fainter the farther in.
-    for (let i = 0; i < (plain ? 2 : 5); i++) {
+    for (let i = 0; i < (plain ? 3 : 5); i++) {
       const a0 = i * 1.35 + t * 0.7,
         long = 1.5 + 0.5 * Math.sin(i * 2),
         deep = 0.9 - 0.1 * (i % 3);
@@ -197,8 +200,8 @@ function bubble(
       ),
       true,
     );
-  pane(1.1, 1.36, 0.83, 0.12, 0.9);
-  pane(1.42, 1.49, 0.83, 0.1, 0.75);
+  pane(1.1, 1.36, 0.83, 0.12, 0.7);
+  pane(1.4, 1.47, 0.83, 0.1, 0.55);
   pane(0.17, 0.31, 0.85, 0.06, 0.55);
 }
 
@@ -223,16 +226,16 @@ const DROPS: Drop[] = Array.from({ length: 24 }, (_, i) => {
   const k = hash(i + 61) ** 1.5,
     side = i % 2 ? 1 : -1,
     a = TEAR + side * Math.PI * k,
-    push = mix(150, 40, k) * mix(0.55, 1.15, hash(i + 5)),
+    push = mix(150, 78, k) * mix(0.45, 1.2, hash(i + 5)),
     // The torn film snaps back the way it runs.
-    along = side * mix(10, 46, k);
+    along = side * mix(8, 34, k);
   return {
     a,
     born: POP + RUN * k,
     out: mix(0.72, 1.04, hash(i + 13)),
-    vx: Math.cos(a) * push * 0.55 - Math.sin(a) * along,
+    vx: Math.cos(a) * push * 0.42 - Math.sin(a) * along,
     vy: Math.sin(a) * push * 0.8 + Math.cos(a) * along - 20,
-    r: mix(0.9, 3.4, hash(i + 9) ** 2),
+    r: mix(0.8, 2.9, hash(i + 9) ** 2.4),
     ground: mix(-9, 12, hash(i + 40)),
     tone: mixColour(0xf4fcff, FILM[i % 5], 0.28),
   };
@@ -256,8 +259,8 @@ function drop(
           y = Math.sin(a) * r * k * (c < 0 ? 1 - 0.8 * c * c : 1);
         return { x: p.x + x * cos - y * sin, y: p.y + x * sin + y * cos };
       });
-  g.fillStyle(INK, 0.5).fillPoints(shape(1.32), true);
-  g.fillStyle(tone, 0.95).fillPoints(shape(1), true);
+  g.fillStyle(INK, 0.34).fillPoints(shape(1.28), true);
+  g.fillStyle(tone, 0.62).fillPoints(shape(1), true);
   disc(g.fillStyle(WHITE), p.x - r * 0.28, p.y - r * 0.32, r * 0.42);
 }
 function drops(g: G, s: Stage, b: Ball, t: number, plain: boolean) {
@@ -294,8 +297,8 @@ function drops(g: G, s: Stage, b: Ball, t: number, plain: boolean) {
 }
 
 /** The pot (its middle on the floor) and the wand's ring once it is up. */
-const POT_AT: Pt = { x: -60, y: -3 },
-  RING = { x: -60, y: -72, rx: 13, ry: 18 },
+const POT_AT: Pt = { x: -56, y: -3 },
+  RING = { x: -56, y: -72, rx: 13, ry: 18 },
   MOUTH = { y: -29, w: 17, h: 5 };
 /** Its open mouth: drawn before the wand, which stands in it. */
 function mouth(g: G, s: Stage) {
@@ -441,13 +444,13 @@ function swelling(g: G, s: Stage, b: Ball, t: number) {
     [...top, ...low.slice().reverse()].map(s.at),
     true,
   );
-  for (const [i, line] of [top, low].entries()) {
-    g.lineStyle(3.4 * s.u, INK, 0.35).strokePoints(line.map(s.at));
-    g.lineStyle(2.5 * s.u, filmTone(i * 2 + t * 2), 0.8).strokePoints(
-      line.map(s.at),
-    );
-    g.lineStyle(0.9 * s.u, WHITE, 0.8).strokePoints(line.map(s.at));
-  }
+  // Its two edges, clear where they leave the ring, brighter at the ball.
+  for (const line of [top, low])
+    for (const [from, a] of [
+      [2, 0.25],
+      [5, 0.35],
+    ])
+      g.lineStyle(1.1 * s.u, WHITE, a).strokePoints(line.slice(from).map(s.at));
 }
 /** A smooth line through three points. */
 const limbEdge = ([p, q, r]: Pt[]): Pt[] =>
@@ -482,15 +485,15 @@ function ballAt(t: number): Ball {
   };
 }
 const SMALL = [
-  { x: 54, y: -70, r: 6.5, at: 0.7 },
-  { x: 64, y: -32, r: 4.6, at: 0.84 },
+  { x: 52, y: -70, r: 6.5, at: 0.7 },
+  { x: 60, y: -32, r: 4.6, at: 0.84 },
   { x: 40, y: -90, r: 3.6, at: 0.94 },
 ];
 
 export const SOAP_BUBBLE: DrawnEntrance = {
   length: LENGTH,
   still: 1.08,
-  reach: { w: 190, h: 168, feet: 0.8 },
+  reach: { w: 190, h: 168, feet: 0.73 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
@@ -505,7 +508,7 @@ export const SOAP_BUBBLE: DrawnEntrance = {
     softPool(
       under,
       s,
-      { x: POT_AT.x, y: 0, w: 50, flat },
+      { x: POT_AT.x, y: 0, w: 44, flat },
       SHADE,
       0.5 * there,
       steps,

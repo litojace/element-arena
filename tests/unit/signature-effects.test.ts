@@ -87,20 +87,36 @@ const CORNERS = { high: 6000, low: 4000 };
 /** Drops, sparks and soft edges may pass the room by this much. */
 const SPARE = 1.12;
 
-/** Which cells of a grid round the fighter a scene draws in, over its life. */
+/** Fainter than this is a glow or a shade: light in the air, not a shape. */
+const SHAPE = 0.2;
+type Cells = Set<string>;
+/**
+ * Which cells of a grid round the fighter a scene draws in, over its life:
+ * `all` it paints, and its `solid` shapes alone.
+ */
 function silhouette(scene: Scene) {
-  const cells = new Set<string>();
-  for (const share of [0.15, 0.3, 0.45, 0.6]) {
-    const { under } = scene.at(scene.length * share);
-    for (const [x, y] of under.points())
-      cells.add(`${share}:${Math.round(x / 12)}:${Math.round(y / 12)}`);
-  }
-  return cells;
+  const all: Cells = new Set(),
+    solid: Cells = new Set();
+  for (const share of [0.15, 0.3, 0.45, 0.6])
+    for (const [x, y, alpha] of scene.at(scene.length * share).under.points()) {
+      const cell = `${share}:${Math.round(x / 12)}:${Math.round(y / 12)}`;
+      all.add(cell);
+      if (alpha > SHAPE) solid.add(cell);
+    }
+  return { all, solid };
 }
-const alike = (a: Set<string>, b: Set<string>) => {
+const overlap = (a: Cells, b: Cells) => {
   const both = [...a].filter((c) => b.has(c)).length;
   return both / (a.size + b.size - both);
 };
+/**
+ * How alike two scenes are, 0 to 1. A copy matches with its glows and
+ * without; two wide glows over different shapes match in the glow alone.
+ */
+const alike = (
+  a: ReturnType<typeof silhouette>,
+  b: ReturnType<typeof silhouette>,
+) => Math.min(overlap(a.all, b.all), overlap(a.solid, b.solid));
 
 describe("signature effects", () => {
   it.each(ALL.map((s) => [s.id, s] as const))(

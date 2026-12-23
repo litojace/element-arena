@@ -96,8 +96,8 @@ function stage(entrance: string) {
   return { rig, play, burst, rewind: () => (now = 0) };
 }
 
-/** An entrance of particles alone: the drawn scenes burst none. */
-const BURSTS = "candy-entrance";
+/** An entrance that bursts into particles: the signature scenes have none. */
+const BURSTS = "lightning-strike";
 
 describe("a replayed entrance bursts again", () => {
   for (const entrance of [BURSTS, "rainbow-entrance"])

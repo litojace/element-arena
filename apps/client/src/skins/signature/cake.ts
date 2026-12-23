@@ -1,7 +1,7 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeOut, hash, mix, span } from "../fx-timing";
-import { aboveFloor } from "./pens";
+import { aboveFloor, faded } from "./pens";
 import {
   arc,
   contactShadow,
@@ -409,7 +409,7 @@ function sprinkles(g: G, s: Stage, t: number, n: number) {
       since = t - born;
     if (since <= 0) continue;
     const left = i % 2 === 0,
-      vx = left ? -mix(20, 186, hash(i + 3)) : mix(-14, 78, hash(i + 3)),
+      vx = left ? -mix(20, 186, hash(i + 3)) : mix(-14, 62, hash(i + 3)),
       vy = -mix(52, 205, hash(i + 9)) * (left && vx < -60 ? 0.62 : 1),
       pull = 420,
       ground = mix(-6, 17, hash(i + 21)),
@@ -491,7 +491,7 @@ function curls(g: G, s: Stage, t: number, n: number, per: number) {
 export const CAKE: DrawnVictory = {
   length: LENGTH,
   still: 1.62,
-  reach: { w: 290, h: 190, feet: 0.84 },
+  reach: { w: 296, h: 190, feet: 0.68 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc, SIZE),
@@ -501,7 +501,9 @@ export const CAKE: DrawnVictory = {
       there = up * (1 - smoothstep(0.55, 1, sink)),
       down: Stage = { ...s, at: (p) => s.at({ x: p.x, y: p.y + deep }) },
       floor = s.at({ x: 0, y: 3 }).y,
-      pen = deep > 0.01 ? aboveFloor(under, floor) : under,
+      // The last of it fades as it goes under: no strip is left.
+      last = 1 - smoothstep(2.64, 2.82, t),
+      pen = deep > 0.01 ? faded(aboveFloor(under, floor), last) : under,
       glow = span(t, 0.95, 1.3) * (1 - sink);
     softPool(
       under,

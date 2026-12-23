@@ -26,6 +26,8 @@ import {
  * down at 0.72, paper out by 0.95; it sinks 1.75–2.3.
  */
 const LENGTH = 2.35;
+/** Drawn a little larger than it shows, to keep to a Rare's room. */
+const SIZE = 0.95;
 
 const CARD = {
   ink: 0x6d1440,
@@ -48,8 +50,8 @@ const PAPER = [
 ];
 
 /** The box: half its width, its height, the line its front stands on. */
-const HALF = 51,
-  HIGH = 62,
+const HALF = 44,
+  HIGH = 78,
   LINE = -5,
   DEEP = 17;
 /** A point of the box: `x` across, `up` the front, `d` of the way back. */
@@ -354,7 +356,7 @@ function lid(g: G, s: Stage, at: At, loose: number, plain: boolean) {
 /** Where the lid is: on the box, in the air, then leaning at its side. */
 function lidAt(s: Stage, t: number, land: number): At {
   const k = span(t, 0.42, 0.86),
-    rest = { x: 63, y: -31, turn: 1.18 },
+    rest = { x: 56, y: -31, turn: 1.18 },
     knock =
       0.07 * Math.sin(span(t, 0.86, 1.1) * TAU) * (1 - span(t, 0.86, 1.1)),
     turn =
@@ -423,12 +425,12 @@ function curls(g: G, s: Stage, t: number, plain: boolean) {
   const n = plain ? 6 : 12;
   for (let i = 0; i < n; i++) {
     const born = 0.62 + 0.025 * (i % 5),
-      fly = mix(0.55, 0.8, hash(i + 31)),
+      fly = mix(0.75, 1.05, hash(i + 31)),
       k = span(t, born, born + fly);
     if (k <= 0) continue;
     const tone = PAPER[i % 3],
       side = i % 2 ? 1 : -1,
-      to = { x: side * mix(20, 70, hash(i + 7)), y: mix(2, 15, hash(i + 17)) },
+      to = { x: side * mix(44, 76, hash(i + 7)), y: mix(2, 15, hash(i + 17)) },
       p = {
         x: mix(side * 14, to.x, k),
         y:
@@ -457,10 +459,10 @@ function curls(g: G, s: Stage, t: number, plain: boolean) {
 export const GIFT_BOX: DrawnEntrance = {
   length: LENGTH,
   still: 1.0,
-  reach: { w: 190, h: 168, feet: 0.8 },
+  reach: { w: 168, h: 156, feet: 0.71 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
-    const s = stageAt(x, y, sc),
+    const s = stageAt(x, y, sc, SIZE),
       steps = plain ? 4 : 8,
       down = span(t, 0, 0.16),
       land =
@@ -471,14 +473,14 @@ export const GIFT_BOX: DrawnEntrance = {
     softPool(
       under,
       s,
-      { x: 2, y: LINE + 2, w: 132, flat },
+      { x: 2, y: LINE + 2, w: 112, flat },
       0x17132b,
       0.5 * here * down,
       steps,
     );
     contactShadow(under, s, { x: 0, y: LINE, w: 2 * HALF * 0.86 }, here * down);
     const fall =
-      span(t, 0.5, 0.72) ** 1.8 -
+      span(t, 0.54, 0.76) ** 1.8 -
       0.05 * Math.sin(span(t, 0.72, 0.84) * Math.PI);
     if (fall > 0.6)
       front(faded(under, 1 - smoothstep(1.7, 2.05, t)), s, fall, plain);
@@ -490,7 +492,8 @@ export const GIFT_BOX: DrawnEntrance = {
       },
       pen = faded(
         sink > 0 ? aboveFloor(under, s.at({ x: 0, y: LINE + 1 }).y) : under,
-        come,
+        // The last of it fades as it goes under: no strip is left.
+        come * (1 - smoothstep(1.98, 2.17, t)),
       );
     if (t > 0.4) {
       inside(pen, box, plain);
@@ -502,7 +505,7 @@ export const GIFT_BOX: DrawnEntrance = {
       contactShadow(
         under,
         s,
-        { x: 64, y: 2, w: 26 },
+        { x: 57, y: 2, w: 26 },
         1 - smoothstep(1.7, 2.05, t),
       );
     lid(

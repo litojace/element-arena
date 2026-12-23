@@ -25,6 +25,8 @@ import {
  * 1.25–1.7 and out by 2.3.
  */
 const LENGTH = 2.35;
+/** Drawn a little larger than it shows, to keep to a Rare's room. */
+const SIZE = 0.91;
 
 const SAND = {
   ink: 0x7a4a1e,
@@ -112,12 +114,13 @@ function mass(
     });
   if (up < 1) return;
   solidShape(g, [...crown, ...round].map(s.at), SAND.base, SAND.ink, 1.9 * s.u);
-  // Round: lit at its left, in shade at its right.
+  // Round: lit at its left, in shade at its right, below any broken edge.
+  const lip = down > 0.02 ? 0.66 : 0.94;
   const strip = (a: number, b: number, tone: number, alpha = 1) =>
     g
       .fillStyle(tone, alpha)
       .fillPoints(
-        [p(a, 0.02), p(a, 0.94), p(b, 0.94), p(b, 0.02)].map(s.at),
+        [p(a, 0.02), p(a, lip), p(b, lip), p(b, 0.02)].map(s.at),
         true,
       );
   strip(-0.9, -0.55, SAND.lit, 0.85);
@@ -289,7 +292,7 @@ function heaps(g: G, s: Stage, t: number, plain: boolean) {
       ),
       h = o.h * grown * (1 - wash),
       w = o.w * mix(0.7, 1, grown) * (1 + 0.16 * wash),
-      a = 1 - smoothstep(0.8, 1, wash);
+      a = 1 - smoothstep(0.5, 0.95, wash);
     if (h <= 0.4 || a <= 0) continue;
     const n = 15,
       line = Array.from({ length: n }, (_, i) => {
@@ -469,7 +472,7 @@ function wave(g: G, s: Stage, t: number, flat: number, plain: boolean) {
         y: 5 + f * deep * 0.55,
       }),
       w = mix(6, 15, hash(i + 24)) * s.u;
-    g.fillStyle(i % 3 ? SEA.foam : SAND.base, 0.75 * a * k).fillEllipse(
+    g.fillStyle(i % 3 ? SEA.foam : SAND.base, 0.55 * a * k).fillEllipse(
       p.x,
       p.y,
       w,
@@ -482,10 +485,10 @@ function wave(g: G, s: Stage, t: number, flat: number, plain: boolean) {
 export const SAND_CASTLE: DrawnEntrance = {
   length: LENGTH,
   still: 0.42,
-  reach: { w: 190, h: 168, feet: 0.8 },
+  reach: { w: 176, h: 168, feet: 0.71 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
-    const s = stageAt(x, y, sc),
+    const s = stageAt(x, y, sc, SIZE),
       steps = plain ? 4 : 8,
       up = easeOut(span(t, 0, 0.3)),
       rise = 108 * (1 - up),
