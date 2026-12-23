@@ -52,3 +52,10 @@ The Shop's deal of the day, main on the left and the fix on the right, from the 
 
 - `before-after-ipad.webp`: 1024x768 in Vietnamese and Spanish, 1180x820 in English.
 - `before-after-large.webp`: 1440x900 in English, 1366x1024 in Vietnamese.
+
+## 13-deal-card-phone
+
+The same card on phones, main on the left and the fix on the right, from the game's own Shop screen.
+
+- `longest-names.webp`: 667x375, the longest names in Vietnamese, Japanese and Spanish.
+- `other-kinds-and-sizes.webp`: an entrance, a frame and a Legendary skin at 667x375; 844x390 in Vietnamese and 852x393 in Japanese.
