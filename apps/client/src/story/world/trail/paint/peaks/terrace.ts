@@ -34,7 +34,6 @@ import {
 } from "../../../../comic/scenery/paint/round-floor";
 import { cutDeck, stepsOf, type CornerSteps } from "../corner-steps";
 import type { TrailFrame } from "../trail-frame";
-import type { Placement } from "../trail-placement";
 import { planeAt } from "./high-steps";
 import type { Zone } from "./zones";
 
@@ -127,26 +126,6 @@ function parapet(c: Ctx, z: Zone, end: number) {
     brazier(c, x, BACK + 3, PARAPET * 3.3, 731 + i, DUSK, 0.03);
 }
 
-/** A ring set in the floor round a brazier: the mark the fight lights. */
-function mark(c: Ctx, z: Zone, p: Placement) {
-  const plane = planeAt(z.x, z.y);
-  const { gx, gz } = onFloor(plane, p.x, p.y - 4);
-  for (const [k, w, a] of [
-    [0.052, 2.6, 0.9],
-    [0.043, 1.3, 0.7],
-  ] as const) {
-    trace(c, circleOn(plane, gx, gz, k));
-    if (w > 2) {
-      c.fillStyle = css(aired(DUSK, PEAKS.glass, -0.2), 0.36);
-      c.fill();
-      ink(c, 3.6, 0.5);
-    }
-    c.lineWidth = pen(w);
-    c.strokeStyle = css(aired(DUSK, PEAKS.glassLit, 0.3), a);
-    c.stroke();
-  }
-}
-
 /** The circle's bronze band, let into its stones, worn duller in places. */
 function bronzeBand(c: Ctx, z: Zone) {
   const band = circleOn(planeAt(z.x, z.y), 0, 1, BAND);
@@ -203,12 +182,7 @@ function deckSteps(c: Ctx, steps: CornerSteps) {
 }
 
 /** The whole deck, from its steps to the trail's end. */
-export function skyTerrace(
-  c: Ctx,
-  frame: TrailFrame,
-  z: Zone,
-  placements: readonly Placement[],
-) {
+export function skyTerrace(c: Ctx, frame: TrailFrame, z: Zone) {
   const x0 = deckX(z),
     end = frame.w;
   const front = FRONT + HIGH;
@@ -238,5 +212,4 @@ export function skyTerrace(
   c.fill();
   ink(c, 1.5, 0.7);
   parapet(c, z, end);
-  for (const p of placements) if (p.kind === "terraceBrazier") mark(c, z, p);
 }
