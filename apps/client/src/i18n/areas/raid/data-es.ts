@@ -848,7 +848,7 @@ const lines: Lines<typeof raidData> = {
     "Notas musicales flotantes giran bajo tu luchador",
   "raid.reward.sweet-dreams": "Dulces Sueños",
   "raid.reward.sweet-dreams.description":
-    "Un baku soñador duerme en una nube estrellada tras de ti",
+    "Un baku soñador duerme en una nube estrellada detrás de ti",
   "raid.reward.sweet-dreams.goal":
     "Hazaña: resuelve un sueño y gana sin runas equivocadas ni tiempos agotados",
   "raid.reward.daydream-dash": "Sprint Soñador",
