@@ -125,3 +125,9 @@ Holds. The stuck pair and the Twins mirror each other, and it lands ("They're ho
 
 ## Finale (word only, from chapter 7)
 - "So THAT'S whose chair that is": the chair is spoken of only in chapter 7's side stage, which a player can skip. Vietnamese already says "the eighth chair". The others: "Ohhh. So THAT'S who the eighth chair is for."
+
+## Finale (71 pages, vi and en, story-finale-pictures 63b359923; head cb9eaddad) — read cold 23 Dec 2 PM PT
+Holds, and it answers everything the seven chapters left open: what the wrong note is (14–17), why the Keepers went off key (31–34), the gardener (24–29), why the well shook (37–38), what Lumiwick asked for (18, 39), the eighth chair (53), who holds Aura (55–57), and why Echoes follow you (22–23). Every fight has its reason and its reaction. Strongest turn: 13–15, eighteen fighters and one hiccup, "…I brought everybody." Warmest: 20–21, 43–48, where chapter 1's "It's manners" comes back in YOUR mouth. Funniest: "I was going to water it. …Then I sat down.", "Rule two: not today.", "Cindrake Two.", "I've got dirt in my eye." Good last page: somebody new walks in, and now Fawnfare says hello first.
+- Pages 55–57: a white oval lies at YOUR feet. It is Astrabun's foot, drawn past YOUR body with the rest of it hidden, and it reads as an egg. Move the two apart a little.
+- Page 69: YOU can't be found in the crowd that watches Fawnfare's first hello. This is the story's last scene: YOU belong in its front row.
+Nothing else. No word changes.
