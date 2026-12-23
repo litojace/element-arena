@@ -188,3 +188,12 @@ Also after the approval, from claude/story-on-new-cast (f899194b6): on the grove
 The head for the PR is 6e181b69b. Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
 
 Checked on 89f6db111 in its own checkout (23 Dec): types pass; story-trail and story-map visual specs, 77 passed; story unit tests, 653 passed and 8 failed. The 8 are the known ones waiting on other chapters; the 3 story-trail-paint reds turn green with it.
+
+## Two word fixes when main comes in
+
+PR #1633 (on main as 655efd6cf, 23 Dec) adds word tests that chapter 6 fails once it takes main in. Make both changes in the same step as that merge, for the PR:
+
+1. `apps/client/src/i18n/areas/story/c6-es.ts`, `story.name.c6-t2`: "Lluvia de Brasas", with a capital B, as the raid's own attack is named (`raid.attack.ember-rain`; `tests/unit/i18n-one-name.test.ts`).
+2. `tests/unit/spanish-latam.test.ts`, `NOUNS`: add "terquedad" (`story.ch1.askWhy.stubborn`) and "fríos" (`story.ch6.opening.waxedShut`), unless another chapter has already added them. The lines are right and stay as they are.
+
+The story's newest words are on `claude/story-languages`: compare before the PR.
