@@ -25,6 +25,30 @@ const awake: ComicActor = {
   on: "the bed",
   spot: { x: 50, bottom: 36.2, height: 34 },
 };
+/** You and the two who came along, on the deck before it. */
+const party: ComicActor[] = [
+  {
+    who: "you",
+    pose: "idle",
+    facing: "right",
+    mood: "happy",
+    spot: { x: 33, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
+  },
+  {
+    who: "astrabun",
+    pose: "idle",
+    facing: "right",
+    mood: "happy",
+    spot: { x: 40, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
+  },
+  {
+    who: "mystowl",
+    pose: "idle",
+    facing: "left",
+    mood: "happy",
+    spot: { x: 60, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
+  },
+];
 /** On the medallion (heights-nest.ts MEDALLION), stepped in. */
 const mortar: PictureProp = {
   picture: "heights-mortar-dawn",
@@ -57,30 +81,7 @@ const firstLight: ComicPanel = {
     to: { x: 0, y: 1, zoom: 1.22 },
     ms: 1,
   },
-  actors: [
-    { ...awake, beats: [{ at: 100, pose: "victory" }] },
-    {
-      who: "you",
-      pose: "idle",
-      facing: "right",
-      mood: "happy",
-      spot: { x: 33, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
-    },
-    {
-      who: "astrabun",
-      pose: "idle",
-      facing: "right",
-      mood: "happy",
-      spot: { x: 40, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
-    },
-    {
-      who: "mystowl",
-      pose: "idle",
-      facing: "left",
-      mood: "happy",
-      spot: { x: 60, bottom: HEIGHTS_GROUND.nestDeck, height: 22 },
-    },
-  ],
+  actors: [{ ...awake, beats: [{ at: 100, pose: "victory" }] }, ...party],
   props: [
     lastWisp(41, 52, 20, 1000),
     lastWisp(58.5, 56, 23, 1400),
@@ -114,11 +115,11 @@ const firstLight: ComicPanel = {
 
 /** The bad dreams it held, let out: how small they were all along. */
 const LET_OUT: readonly [number, number, number][] = [
-  [39, 45, 9],
+  [45, 46, 8.5],
   [43.5, 58, 7.5],
   [57, 60, 8.5],
   [61.5, 47, 9.5],
-  [37, 38, 8],
+  [27.5, 37, 8.5],
 ];
 /** Panel 11a · they go one by one, in the light. */
 const gotOut: ComicPanel = {
@@ -135,7 +136,7 @@ const gotOut: ComicPanel = {
     to: { x: 4, y: 0, zoom: 1.44 },
     ms: 5000,
   },
-  actors: [{ ...awake, moods: [{ at: 1200, mood: "happy" }] }],
+  actors: [{ ...awake, moods: [{ at: 1200, mood: "happy" }] }, ...party],
   props: [
     ...LET_OUT.map(([x, bottom, height], i): PictureProp => ({
       picture: "heights-nightmare-small",
@@ -153,7 +154,7 @@ const gotOut: ComicPanel = {
       line: "story.ch4.morning.gotOut",
       left: 1,
       right: 62,
-      top: 24,
+      top: 12,
       at: 700,
     },
   ],
@@ -269,7 +270,7 @@ const justNice: ComicPanel = {
   captionAt: 2200,
 };
 
-/** Snoozaku with a bad taste in its mouth, the two beside it watching. */
+/** Snoozaku with a bad taste in its mouth, the three beside it watching. */
 const troubled: Pick<ComicPanel, "backdrop" | "width" | "actors"> = {
   backdrop: "heights-nest-dawn",
   width: 1,
@@ -283,6 +284,13 @@ const troubled: Pick<ComicPanel, "backdrop" | "width" | "actors"> = {
       mood: "normal",
       // Clear of the trunk's tip.
       spot: { ...giving.spot, x: 42.4 },
+    },
+    {
+      who: "you",
+      pose: "idle",
+      facing: "right",
+      mood: "normal",
+      spot: { x: 34, bottom: HEIGHTS_GROUND.nestDeck, height: 25 },
     },
     {
       who: "mystowl",

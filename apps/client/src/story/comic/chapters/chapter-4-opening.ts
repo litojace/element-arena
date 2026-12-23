@@ -304,6 +304,16 @@ export const CHAPTER_4_OPENING: Comic = {
               reach: { by: -1.2, at: 1700 },
               spot: { x: 40.6, bottom: HEIGHTS_GROUND.deck, height: 22 },
             },
+            {
+              // Sitting up where it landed, looking at who flies this.
+              who: "you",
+              pose: "sit",
+              facing: "left",
+              mood: "normal",
+              layer: "mid",
+              on: "the coil of rope",
+              spot: { x: 47.6, bottom: 21.5, height: 21 },
+            },
           ],
           props: WRITING_ITSELF,
           bubbles: [

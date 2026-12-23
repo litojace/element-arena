@@ -14,6 +14,14 @@ const nebula: ComicActor = {
   layer: "mid",
   spot: { x: 37.4, bottom: HEIGHTS_GROUND.observatory, height: 17 },
 };
+/** You, by the wall where you fought, looking at whoever speaks. */
+const you: ComicActor = {
+  who: "you",
+  pose: "idle",
+  facing: "right",
+  mood: "normal",
+  spot: { x: 11, bottom: HEIGHTS_GROUND.observatory, height: 28 },
+};
 /** On the stand, its eye to the telescope. */
 const looking: ComicActor = {
   who: "astrabun",
@@ -51,6 +59,7 @@ export const CHAPTER_4_DOME: Comic = {
           },
           actors: [
             nebula,
+            you,
             { ...looking, moods: [{ at: 2900, mood: "normal" }] },
           ],
           bubbles: [
@@ -110,6 +119,7 @@ export const CHAPTER_4_DOME: Comic = {
           camera: { from: AT_THE_STAND, to: AT_THE_STAND, ms: 1 },
           actors: [
             nebula,
+            you,
             {
               ...looking,
               mood: "normal",
@@ -158,9 +168,11 @@ export const CHAPTER_4_DOME: Comic = {
           },
           actors: [
             nebula,
+            you,
             {
               who: "mystowl",
               pose: "idle",
+              facing: "left",
               mood: "hurt",
               moods: [{ at: 1500, mood: "normal" }],
               spot: { x: 20.4, bottom: HEIGHTS_GROUND.observatory, height: 28 },
