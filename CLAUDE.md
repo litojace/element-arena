@@ -474,6 +474,15 @@ pot, and four friends in a row had their feet at three heights ("soi kỹ chỗ
 đứng của từng nhân vật"). In every comic panel, and any picture with figures
 on a ground:
 
+- **Read the scene's perspective before you place anyone** (owner, 22 Dec:
+  "Nhớ phân tích khung cảnh để hiểu rõ perspective trước khi đặt nhân vật").
+  For each backdrop, note first: where its eye line (horizon) is, where the
+  walls meet the floor, which strip of floor is open to stand on, and the
+  foot of every pillar, pot, step and bench in it. Then place: feet only on
+  the open strip, and size by depth: a figure's height goes with how far its
+  feet are below the eye line, so the same champion further back is higher
+  up AND smaller by that much. Keep the notes beside the backdrop, so the
+  next page reads them. A flat, head-on scene with no depth takes one row.
 - **One row, one line.** Figures side by side share the same `spot.bottom`.
   A different height is allowed only when it is meant to be seen: a second
   row clearly further back (higher up the floor, drawn smaller, behind the
