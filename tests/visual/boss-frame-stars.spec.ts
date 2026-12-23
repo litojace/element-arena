@@ -317,10 +317,6 @@ for (const { width, height } of [PHONE, { width: 844, height: 390 }])
               portrait.right + portrait.width * 0.2 - column.right,
             ),
             overPick: Math.max(0, art.right - portrait.left),
-            overStage:
-              stars.left < stage.left
-                ? Math.max(0, stars.right - stage.left)
-                : 0,
           };
         }),
       );
