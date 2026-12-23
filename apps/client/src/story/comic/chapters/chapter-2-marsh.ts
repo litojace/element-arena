@@ -54,6 +54,8 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             slide: { from: { x: 9, y: 7 }, at: 0, ms: 900 },
             until: 700,
             over: 110,
+            // The line is about it: seen with Reduce motion too.
+            always: true,
           },
         ],
         actors: FACE_TO_FACE,
