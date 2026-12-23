@@ -56,18 +56,29 @@ Xem `steps-7-20.md`.
 
 **Thử lại build mới**
 
-iPad, sau khi cài đè
-- TestFlight ghi đúng số build mới ở đầu trang.
-- Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
-- 2 trận Vs AI: hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
-- Raid **Prismell**: đủ hai nút Turn mirror và Look away, đúng hình bạn đã duyệt, quanh Dash, không đè nút nào.
-  - Đứng cạnh gương, chạm Turn mirror một cái: gương xoay một nấc ngay lúc chạm, tướng KHÔNG ra đòn. Chạm thật nhanh 8 cái: gương xoay đủ một vòng, về lại hướng cũ. Vừa giữ joystick vừa chạm nút: vẫn xoay. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
-  - Giữ Look away: nút đổi sang màu kem và tướng quay lưng lại boss; thả ra thì hết.
-- Raid **Lumiwick**: lò than mới, thấy rõ lúc tắt và lúc cháy.
-- Raid **Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
-- Chữ báo chiêu trong raid: đọc rõ, không bị cắt (thử thêm tiếng Tây Ban Nha).
-- Wardrobe hoặc Shop: xem thử vài màn ra sân và ăn mừng (Skyfall, Tidal Voyage, Ember Festival): cảnh mới, không bị cắt ở mép.
-- Chọn den: Snow Cabin ghi "Lv 15"; tài khoản cấp 15 trở lên đứng vào được, không mất coins.
+iPad, sau khi cài đè. Làm từ trên xuống. Mục có dấu ⏳ là phần chưa vào `main` lúc viết (23/12, giờ PT); LEAD xóa dấu khi nó vào, hoặc xóa cả mục nếu 1.1 không có nó.
+
+1. **Số build:** TestFlight ghi đúng số ở đầu trang.
+2. **Turn mirror** (raid Prismell): đứng cạnh gương, chạm một cái: gương xoay một nấc ngay lúc chạm, tướng KHÔNG ra đòn. Chạm thật nhanh 8 cái: đủ một vòng, về lại hướng cũ. Vừa giữ joystick vừa chạm: vẫn xoay. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
+3. **Look away** (cùng raid): giữ nút thì nút màu kem, tướng quay lưng lại boss; thả ra thì hết. Hai nút quanh Dash, không đè nút nào.
+4. **Lobby, tướng:** nét như con pet đứng cạnh. Xoay iPad sang chiều ngang bên kia: vẫn nét, không nháy. ⏳ (#1620)
+5. **Lobby, để yên 5 phút:** máy không nóng bất thường. Thử cả trên iPhone, vì iPhone vẽ nặng hơn trước nhiều nhất. ⏳ (#1620)
+6. **Nhạc Lobby và Plaza:** bài mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc phát tiếp.
+7. **Tiếng menu:** bấm nút có tiếng; kéo danh sách bắt đầu từ một nút thì KHÔNG kêu. ⏳ (#1595)
+8. **Chọn den:** Snow Cabin ghi "Lv 15"; tài khoản cấp 15 trở lên đứng vào được, không mất coins.
+9. **Khung boss** (Wardrobe): bấm xem khung của một boss: mỗi sao thêm một thứ mới; đứng một mình thì chuyển động nhẹ, trong danh sách thì đứng yên. ⏳ (#1619)
+10. **Hào quang** (Shop): xem Northern-lights, Nebula, Lantern: vòng quanh chân, thấy được giày, không che mặt. ⏳ (13 hào quang)
+11. **Màn ra sân** (Shop): xem Portal, Firecracker, Flurry, Wind-up: không bị cắt ở mép. ⏳ (#1611)
+12. **Màn ăn mừng** (Shop): xem Clock-tower, Snow-globe, Balloon, Disco: không bị cắt ở mép, kết thúc gọn. ⏳ (#1611)
+13. **2 trận Vs AI:** hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
+14. **Tiếng trong trận:** skill, đòn trúng, cảnh báo cạnh bẫy đều nghe rõ; sân không có tiếng nền. ⏳ (#1595)
+15. **Độ mượt:** 2 trận 2v2 nguyên trận ở đồ họa High, rồi 2 trận ở Low: không giật lúc nhiều chiêu cuối nổ cùng lúc, hình không thiếu mảng nào. ⏳ (#1617)
+16. **Raid Lumiwick:** lò than mới, thấy rõ lúc tắt và lúc cháy.
+17. **Raid Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
+18. **Chữ báo chiêu trong raid:** đọc rõ, không bị cắt (thử thêm tiếng Tây Ban Nha). Mỗi boss có tiếng cảnh báo riêng. ⏳ (phần tiếng: #1595)
+19. **Kết quả raid:** hàng sao dưới khung boss đọc đủ, không bị khung của người trên che. ⏳ (#1619)
+20. **Spire từ tầng 51** (nếu đã leo tới): bản sao Echo nhìn rõ trên nền lửa.
+21. **Missions, Friends, Wardrobe:** vài chữ và icon có màu (đồng hồ xanh dương, dấu tick xanh lá), vẫn đọc rõ.
 
 iPhone (sau khi xong kiểm tra bản 1.0 ở bước 18, hoặc ngay nếu có máy thứ ba)
 - 1 trận Vs AI và Lobby: vào bình thường, có nhạc, không báo lỗi. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
