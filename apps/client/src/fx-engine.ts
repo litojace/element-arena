@@ -6,7 +6,7 @@ import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";
 import { smoothstep } from "./animation/fade-curves";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
-import type { Follow, PartPoint } from "./fx-kits";
+import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -387,13 +387,13 @@ export class Fx {
   }
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
-  private drawnAt: ReadonlyMap<string, { x: number; y: number }> = new Map();
+  private drawnAt: ReadonlyMap<string, Drawn> = new Map();
   /** Who this screen must not show: enemies in stealth, read live. */
   private hidden: ReadonlySet<string> = new Set();
   private partPoint: PartPoint = () => undefined;
   private follows = new Map<string, Follow>();
   setFighters(
-    drawnAt: ReadonlyMap<string, { x: number; y: number }>,
+    drawnAt: ReadonlyMap<string, Drawn>,
     partPoint: PartPoint = () => undefined,
     hidden: ReadonlySet<string> = new Set(),
   ) {
@@ -422,6 +422,8 @@ export class Fx {
           this.hidden.has(id)
             ? undefined
             : this.partPoint(id, part, ax, ay)) as Follow["part"],
+        looks: () =>
+          this.hidden.has(id) ? undefined : this.drawnAt.get(id)?.looks,
       });
       this.follows.set(id, follow);
     }

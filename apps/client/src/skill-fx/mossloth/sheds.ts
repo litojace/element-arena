@@ -2,6 +2,7 @@ import type { Ability } from "@arena/shared";
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
+import { inBackOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { ease, type Follow, type G, type Shot } from "../../fx-kits";
 import { clump, mossOf } from "./moss";
@@ -41,11 +42,11 @@ export const sheds =
   ) => {
     const fx = fxFor(scene),
       piece = pieceOf(color),
-      { x, y } = { ...(at?.() ?? { x: x0, y: y0 }) },
-      floor = y + WORLD_ART.fighterFeet;
+      { x, y } = { ...(at?.() ?? { x: x0, y: y0 }) };
     shot(fx.reduced ? 220 : LASTS, (k) => {
       const t = fx.reduced ? 1 : Math.min(1, k * 1.6),
-        g = fx.stand(floor + 4),
+        // Off its back: never over a snout turned to the side.
+        g = fx.stand(inBackOf(y)),
         alpha = 1 - smoothstep(0.55, 1, k);
       DROPS.forEach((d, i) =>
         piece(

@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import type { Part } from "./animation/assets";
+import type { Facing } from "./animation/controller";
 /**
  * Per-fighter effect kits. Each element module fills in the moves it draws;
  * skill-effects.ts looks a move up here first and falls back to its classic
@@ -42,6 +43,10 @@ export const shotOn =
   (ms, draw) =>
     drawEachFrame(scene, ms, draw);
 type Point = { x: number; y: number };
+/** Where a fighter is drawn now, and which way its art faces (once drawn). */
+export interface Drawn extends Point {
+  looks?: Facing;
+}
 /** Where a landmark of a fighter's art is drawn now (FighterRig.partPoint). */
 export type PartPoint = (
   id: string,
@@ -59,6 +64,8 @@ export interface Follow {
    * loads: fall back to the body.
    */
   part?: (part: Part, ax: number, ay: number) => Point | undefined;
+  /** Which way its art faces now: a caster may turn while its move plays. */
+  looks?: () => Facing | undefined;
 }
 export interface FxKit {
   projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;

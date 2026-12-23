@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import type { Zone } from "@arena/shared";
+import { describe, expect, it, vi } from "vitest";
+import type { Facing } from "../../apps/client/src/animation/controller";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import type { Follow } from "../../apps/client/src/fx-kits";
 import { mosslothFx } from "../../apps/client/src/skill-fx/mossloth";
@@ -154,6 +156,58 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(drawnAt(0.8, 150)).toEqual([]);
   });
 
+  /** The tongue's root and its layer, hauled `step` a frame at 45° down-left. */
+  const hauled = (looks: Facing, step: number) => {
+    const { scene, outlines } = stage(),
+      a = move("pangrove", "tongue-grapple"),
+      stand = vi.spyOn(fxFor(scene), "stand"),
+      where = { ...AT },
+      at: Follow = Object.assign(() => ({ ...where }), {
+        part: () => ({ x: where.x, y: where.y - 5 }),
+        looks: () => looks,
+      }),
+      args = [scene, a, AT.x, AT.y] as const,
+      color = colorOf("pangrove");
+    pangroveFx["tongue-grapple"].cast!(...args, 0, color, shotAt(), at);
+    let from = 0;
+    pangroveFx["tongue-grapple"].beam!(
+      ...args,
+      AT.x - 141,
+      AT.y + 141,
+      color,
+      (_ms, draw) => {
+        draw(0.3);
+        where.x -= step;
+        where.y += step;
+        from = outlines.length;
+        stand.mockClear();
+        draw(0.4);
+      },
+    );
+    // After its shade on the floor: the tongue, down one side and back.
+    const tongue = outlines.slice(from)[1],
+      root = [tongue[0], tongue.at(-1)!];
+    return {
+      depth: stand.mock.calls[0][0] - where.y,
+      x: (root[0].x + root[1].x) / 2 - where.x,
+      y: (root[0].y + root[1].y) / 2 - where.y,
+    };
+  };
+
+  it("licks from behind a head in profile, however it aims", () => {
+    expect(hauled("left", 0).depth).toBeLessThan(0);
+    expect(hauled("up", 0).depth).toBeLessThan(0);
+    expect(hauled("down", 0).depth).toBeGreaterThan(0);
+  });
+
+  it("keeps the tongue's root at the mouth while it is hauled in", () => {
+    // It is drawn before Pangrove is moved on: a step ahead of where it was.
+    const still = hauled("left", 0),
+      moving = hauled("left", 14);
+    expect(moving.x - still.x).toBeCloseTo(-14);
+    expect(moving.y - still.y).toBeCloseTo(14);
+  });
+
   it.each([
     [pangroveFx, "pangrove", "scale-shrapnel"],
     [mosslothFx, "mossloth", "seed-spit"],
@@ -261,6 +315,49 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(ellipses[0][2]).toBeCloseTo(a.radius * 2);
     for (const e of ellipses.slice(1)) expect(e[2]).toBeLessThan(20);
   });
+
+  it("keeps Sloth Time's bubble and leaves behind whoever stands on it", () => {
+    const { scene, graphics } = stage(),
+      fx = fxFor(scene),
+      over = vi.spyOn(fx, "solid", "get"),
+      stand = vi.spyOn(fx, "stand"),
+      a = move("mossloth", "sloth-time");
+    mosslothFx["sloth-time"].zone!(
+      graphics(),
+      {
+        id: 4,
+        owner: "me",
+        ...AT,
+        radius: a.radius,
+        until: 99,
+        ability: a,
+        color: colorOf("mossloth"),
+      } as unknown as Zone,
+      0.3,
+      800,
+    );
+    expect(over).not.toHaveBeenCalled();
+    expect(stand).not.toHaveBeenCalled();
+  });
+
+  it.each(["sloth-time", "lazy-swap", "seedling"])(
+    "sheds what drops off Mossloth for %s from its back, not over its snout",
+    (ability) => {
+      const { scene } = stage(),
+        cast = mosslothFx[ability].cast!,
+        stand = vi.spyOn(fxFor(scene), "stand");
+      cast(
+        scene,
+        move("mossloth", ability),
+        AT.x,
+        AT.y,
+        0,
+        colorOf("mossloth"),
+        shotAt(0.2),
+      );
+      for (const [depth] of stand.mock.calls) expect(depth).toBeLessThan(AT.y);
+    },
+  );
 
   it("opens Lazy Swap's leaves clear of whoever is inside", () => {
     const { scene, outlines } = stage(),

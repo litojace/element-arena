@@ -165,6 +165,8 @@ function bubble(
   rim(fx, z, r, tones, seen);
   clock(fx, z, r, age, seen);
   // The bubble over it: a round skin and its shines, nothing across its middle.
+  // All of it stays behind the fighters: its caster often stands on its rim,
+  // where the skin would run across that face for as long as it lasts.
   const skin = (from: number, to: number, size: number, n: number) =>
     Array.from({ length: n + 1 }, (_, i) => {
       const a = Math.PI * (from + ((to - from) * i) / n);
@@ -173,7 +175,7 @@ function bubble(
         y: z.y + Math.sin(a) * r * size,
       };
     });
-  fx.solid
+  fx.floorSolid
     .lineStyle(2.2, tones.sap, 0.7 * seen)
     .strokePoints(skin(1, 2, 0.995, 28), false);
   /** A shine: thin at both ends, thickest in its middle. */
@@ -182,7 +184,7 @@ function bubble(
       const w = 1 - (thick * Math.sin((i / 12) * Math.PI)) / (r * 0.95);
       return { x: z.x + (p.x - z.x) * w, y: z.y + (p.y - z.y) * w };
     });
-    fx.solid
+    fx.floorSolid
       .fillStyle(tones.shine, 0.75 * seen)
       .fillPoints([...skin(from, to, 0.95, 12), ...inner.reverse()], true);
   };
@@ -202,7 +204,7 @@ function bubble(
       at = { x: p.x + rock * 5, y: p.y - high };
     fx.floorSolid.fillStyle(0x17132b, 0.16 * seen).fillEllipse(p.x, p.y, 12, 6);
     leaf(
-      fx.solid,
+      fx.floorSolid,
       { x: at.x - dx * 1.2, y: at.y - dy * 1.2 },
       { x: at.x + dx * 1.25, y: at.y + dy * 1.25 },
       5.4,
@@ -211,7 +213,7 @@ function bubble(
       0.3,
     );
     leaf(
-      fx.solid,
+      fx.floorSolid,
       { x: at.x - dx, y: at.y - dy },
       { x: at.x + dx, y: at.y + dy },
       3.8,

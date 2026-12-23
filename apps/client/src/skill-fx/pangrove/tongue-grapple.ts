@@ -144,7 +144,6 @@ function lick(
     told = casters.get(scene),
     at = told && Math.hypot(told.x - x, told.y - y) < 40 ? told.at : undefined,
     way = Math.atan2(ty - y, tx - x),
-    looks = facing(way),
     reach = Math.hypot(tx - x, ty - y),
     // As far as it goes: it caught nobody and no wall.
     missed = reach >= a.range - 9,
@@ -154,18 +153,27 @@ function lick(
     end = { x: tx, y: ty - 12 };
   // The least of it left out since it landed: what is swallowed stays so.
   let landed = false,
-    unswallowed = Infinity;
+    unswallowed = Infinity,
+    was: Pt = { x, y };
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
-      body = at?.() ?? { x, y },
-      mouth = landmark(
-        at,
-        "pangrove",
-        looks === "left" || looks === "right" ? "snout" : "mouth",
-      ) ?? {
-        x: body.x + Math.cos(way) * 18,
-        y: body.y - 8,
-      },
+      drawn = at?.() ?? was,
+      // This is drawn before the fighters are, so where one is hauled to now
+      // is a step past where it was last drawn.
+      step = { x: drawn.x - was.x, y: drawn.y - was.y },
+      stepped = (p: Pt) => ({ x: p.x + step.x, y: p.y + step.y }),
+      body = stepped(drawn),
+      looks = at?.looks?.() ?? facing(way),
+      mouth = stepped(
+        landmark(
+          at,
+          "pangrove",
+          looks === "left" || looks === "right" ? "snout" : "mouth",
+        ) ?? {
+          x: drawn.x + Math.cos(way) * 18,
+          y: drawn.y - 8,
+        },
+      ),
       out = fx.reduced ? 1 : ease(clamp01(t / OUT)),
       back = missed ? ease(clamp01((t - OUT) / BACK)) : 0,
       far = out * (1 - back),
@@ -179,6 +187,7 @@ function lick(
         (tip.x - of.x) * Math.cos(way) + (tip.y - of.y) * Math.sin(way),
       left = Math.min(ahead(mouth), ahead(body) - SNOUT),
       stuck = missed ? 0 : pop(clamp01((t - OUT * 0.9) / 0.08));
+    was = { x: drawn.x, y: drawn.y };
     if (t >= OUT) unswallowed = Math.min(unswallowed, left);
     // Swallowed as Pangrove gets there, never seen through its face.
     const alpha =
@@ -196,8 +205,7 @@ function lick(
       { x: tip.x, y: body.y + (ty - body.y) * far + FEET - 4 },
       alpha,
     );
-    // It comes out from behind the snout, but for one turned to the camera:
-    // hauled in, Pangrove is ahead of the mouth its rig last told of.
+    // It comes out from behind the snout, but for one turned to the camera.
     tongue(
       fx.stand(looks === "down" ? inFrontOf(body.y) : inBackOf(body.y)),
       mouth,

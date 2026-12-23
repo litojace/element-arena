@@ -51,6 +51,7 @@ import {
 } from "./answer-bearing";
 import { RIG_TIER, petDepth } from "../animation/rig-depth";
 import { rigAssets, skinSuffix } from "../animation/assets";
+import { facing } from "../animation/controller";
 import {
   FighterLoading,
   type FighterLook,
@@ -58,6 +59,7 @@ import {
 } from "../animation/fighter-loading";
 import { fighterPack } from "../animation/pack-config";
 import type { FighterVisual } from "../animation/pipeline";
+import type { Drawn } from "../fx-kits";
 import {
   connected,
   exArmedUntil,
@@ -1094,7 +1096,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       )
     );
   }
-  positions = new Map<string, { x: number; y: number }>();
+  positions = new Map<string, Drawn>();
   /** Enemies in stealth, by id: not drawn, and no effect may tell of them. */
   private unseen = new Set<string>();
   labels = new Map<string, HTMLElement>();
@@ -2963,12 +2965,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
           pose.charging;
+        const turned =
+          pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle;
+        pos.looks = facing(turned);
         rig.render(
-          {
-            ...pose,
-            angle:
-              pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
-          },
+          { ...pose, angle: turned },
           x,
           y - jump,
           this.feelClock,
