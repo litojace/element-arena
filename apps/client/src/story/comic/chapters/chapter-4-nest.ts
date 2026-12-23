@@ -72,12 +72,12 @@ export const CHAPTER_4_NEST: Comic = {
   title: "story.ch4.nest.title",
   pages: [
     {
-      // On the bridge, at the end of the night: a bowl of round mochi, and
+      // On the bridge, at the end of the night, the sky already paling: a bowl of round mochi, and
       // somebody who sat still.
       id: "done",
       panels: [
         {
-          backdrop: "heights-bridge",
+          backdrop: "heights-bridge-first-light",
           width: 1,
           ms: 4000,
           cues: [
@@ -242,6 +242,7 @@ export const CHAPTER_4_NEST: Comic = {
             {
               who: "snoozaku",
               line: "story.ch4.nest.getOut",
+              voice: "whisper",
               left: 14,
               right: 14,
               top: 4,

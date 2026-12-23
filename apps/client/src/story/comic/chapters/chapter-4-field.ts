@@ -9,16 +9,17 @@ import { atTheCrossing, zestAsleep } from "./chapter-4-crossing";
 /** The dream: its two pictures and who is dreamt of rise and sink as one. */
 const DREAM = { x: 64.7, bottom: 20, height: 71 } as const;
 
+/** Leaning on its crook, asleep, and counting all the same. */
+export const lavenderAsleep: ComicActor = {
+  who: "lavender",
+  pose: "idle",
+  asleep: true,
+  layer: "mid",
+  tilt: -9,
+  spot: { x: 41, bottom: 13.6, height: 19 },
+};
 const inTheField: ComicActor[] = [
-  {
-    // Leaning on its crook, asleep, and counting all the same.
-    who: "lavender",
-    pose: "idle",
-    asleep: true,
-    layer: "mid",
-    tilt: -9,
-    spot: { x: 41, bottom: 13.6, height: 19 },
-  },
+  lavenderAsleep,
   {
     // Afloat on a pond that isn't there.
     who: "lotus",

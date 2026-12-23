@@ -125,7 +125,7 @@ const inTheDark: ComicPanel = {
       tilt: 0,
       size: "soft",
       at: 400,
-      until: 1250,
+      until: 1050,
     },
     {
       text: "mm~",
@@ -134,7 +134,7 @@ const inTheDark: ComicPanel = {
       tilt: 3,
       size: "soft",
       at: 1400,
-      until: 2200,
+      until: 2050,
     },
     {
       text: "m",

@@ -34,7 +34,13 @@ import {
   portEdge,
 } from "./heights-edge";
 import { eyepiece } from "./heights-eyepiece";
-import { DAWN, DUSK, NIGHT, type HeightsLight } from "./heights-light";
+import {
+  DAWN,
+  DUSK,
+  FIRST_LIGHT,
+  NIGHT,
+  type HeightsLight,
+} from "./heights-light";
 import {
   CLOSE_BOX,
   LOGBOOK_BOX,
@@ -170,6 +176,7 @@ export const DOZY_HEIGHTS_SET = {
     "heights-eyepiece": { ...big(eyepiece, true), scale: 1.2 },
     "heights-sparks": { ...SPARKS_BOX, scale: 1.4, paint: starSparks },
     "heights-night": big((c) => nightSky(c, NIGHT), true),
+    "heights-first-light": big((c) => nightSky(c, FIRST_LIGHT), true),
     "heights-bridge": big((c) => nightBridge(c, NIGHT)),
     "heights-mortar": {
       ...MORTAR_BOX,

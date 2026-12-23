@@ -336,10 +336,12 @@ export const CHAPTER_4_OPENING: Comic = {
               words: {
                 line: "story.ch4.opening.logbook",
                 at: 900,
-                left: 53,
-                top: 25,
-                width: 28,
-                height: 36,
+                // On the paper, whose right edge leans in at the top, and
+                // three lines in every language.
+                left: 52,
+                top: 28,
+                width: 25.5,
+                height: 26,
               },
             },
             {

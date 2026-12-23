@@ -46,18 +46,19 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "清醒过头",
   "story.ch4.field.smallAgain":
     "呼，变回小个子了。刚才我跳不起来，只能……咚咚咚地走。",
-  "story.ch4.captain.wayUp": "上去的路要穿过天文台。走吧！",
+  "story.ch4.captain.wayUp": "往上走，得穿过天文台。走吧！",
   "story.ch4.edge.title": "别往下看",
-  "story.ch4.edge.dew": "在镇子的边上，Dew照看着大家的好梦。",
+  "story.ch4.edge.dew": "小镇边上，Dew照看着大家的好梦。",
   "story.ch4.edge.goodDreams": "那些好梦都——",
   "story.ch4.edge.gettingAway": "——飘走了。对不起。我平时起得很早的。",
   "story.ch4.edge.echoesToo": "而且回响正在追它们。能帮我把好梦带回来吗？",
   "story.ch4.edge.dontLook": "别往下看。我老是往下看。",
-  "story.ch4.edge.allFive": "五个都在！这个是我的。梦见了一张更大的网。",
+  "story.ch4.edge.allFive": "五个都在！这个是我的，梦见自己准时醒来。",
   "story.ch4.dome.foresee": "我预见到一颗星星。砸中你。三秒后。",
   "story.ch4.dome.isThatWhat": "Mystowl醒着的时候就是这样吗？",
   "story.ch4.dome.theStars": "那是回响，学会了Snoozaku的落星。别停下脚步！",
   "story.ch4.dome.title": "风景不错",
+  "story.ch4.dome.nebulaSlept": "Nebula教授一直在睡，什么都不知道。",
   "story.ch4.dome.niceView": "……哇。风景不错。",
   "story.ch4.dome.otherMallet": "我另一根木槌落在那儿了。",
   "story.ch4.dome.anyway": "不说这个！",
@@ -78,7 +79,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.toMakeMochi": "可是做麻糬，就得坐得住。",
   "story.ch4.bridge.anythingNice": "而且，从来没有谁给Snoozaku带过好吃的。",
   "story.ch4.bridge.guardMortar": "所以我要捣麻糬，捣一整晚。帮我守着石臼？",
-  "story.ch4.bridge.nightmares": "我预见到噩梦了。它们闻到麻糬了。全都闻到了。",
+  "story.ch4.bridge.nightmares":
+    "我预见到噩梦。它们闻到麻糬香了。一个不落，全来了。",
   "story.ch4.bridge.done": "做好了！我坐了整整一晚！别告诉别人。",
   "story.ch4.nest.title": "再来一个噩梦",
   "story.ch4.nest.oneMore": "唔……再来一个……噩梦……",
@@ -113,7 +115,9 @@ const lines: Lines<typeof storyC4> = {
     "大家一下子全醒了。个个都说自己只是闭了会儿眼。",
   "story.ch4.morning.finishedBoo":
     "花园里，Duskveil把那声“哇”喊完了。可已经没人在了。",
-  "story.ch4.evening.title": "错音",
+  "story.ch4.evening.title": "四条线索",
+  "story.ch4.evening.thatNight":
+    "当晚，大家说起各自听到的事。到底是什么，让共鸣跑了调？",
   "story.ch4.evening.notMountain": "老Cragmuff说，不是山的问题。",
   "story.ch4.evening.notSea": "Tidelotl说，不是海的问题。",
   "story.ch4.evening.hidesBetter": "Inkpurr说，它比一百只猫还会躲。",
@@ -157,7 +161,7 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t8": "穿过它的梦。带好同伴，看好点心。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c4-t8":
-    "先消耗Snoozaku的体力。等它做梦时，按顺序踩符文，同伴会跟着你。",
+    "先耗光Snoozaku的力气。等它做梦时，按顺序踩符文，同伴会跟着你。",
   "story.sofar.c4.one": "四只守音兽都说“不是我”。那就是别的什么东西。",
   "story.sofar.c4.two": "我们叫它错音，要去把它找出来。Mystowl却不说话了。",
   "story.name.c4-t1": "一眨眼",

@@ -67,12 +67,14 @@ const lines: Lines<typeof storyC4> = {
     "Y los Ecos los persiguen. ¿Podrías traerlos de vuelta?",
   "story.ch4.edge.dontLook": "No mires abajo. Yo siempre miro abajo.",
   "story.ch4.edge.allFive":
-    "¡Los cinco! Este es mío. Trata de una red más grande.",
+    "¡Los cinco! Este es mío: sueño que me despierto a tiempo.",
   "story.ch4.dome.foresee": "Preveo una estrella. Sobre ti. En tres.",
   "story.ch4.dome.isThatWhat": "¿Así es Mystowl cuando no duerme?",
   "story.ch4.dome.theStars":
     "Es un Eco, y aprendió la lluvia de estrellas de Snoozaku. ¡No pares!",
   "story.ch4.dome.title": "Bonita vista",
+  "story.ch4.dome.nebulaSlept":
+    "Profe Nebula ni se enteró: durmió todo el rato.",
   "story.ch4.dome.niceView": "…Vaya. Bonita vista.",
   "story.ch4.dome.otherMallet": "Dejé allá mi otro mazo.",
   "story.ch4.dome.anyway": "¡En fin!",
@@ -144,7 +146,9 @@ const lines: Lines<typeof storyC4> = {
     "Todos despertaron a la vez. Todos dijeron que solo descansaban los ojos.",
   "story.ch4.morning.finishedBoo":
     "En los jardines, Duskveil terminó su “Bu”. Ya no había nadie.",
-  "story.ch4.evening.title": "La nota equivocada",
+  "story.ch4.evening.title": "Cuatro pistas",
+  "story.ch4.evening.thatNight":
+    "Esa noche, cada quien contó lo que oyó. ¿Qué hace que el Son desafine?",
   "story.ch4.evening.notMountain":
     "El viejo Cragmuff dijo que no era la montaña.",
   "story.ch4.evening.notSea": "Tidelotl dijo que no era el mar.",
@@ -199,7 +203,7 @@ const lines: Lines<typeof storyC4> = {
     "Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c4-t8":
-    "Desgasta a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te siguen.",
+    "Cansa a Snoozaku. Cuando sueñe, pisa las runas en orden. Tus amigos te seguirán.",
   "story.sofar.c4.one":
     "Cuatro Guardianes, y los cuatro dijeron “no soy yo”. Entonces es otra cosa.",
   "story.sofar.c4.two":
@@ -209,7 +213,7 @@ const lines: Lines<typeof storyC4> = {
   "story.name.c4-t4": "El sueño de ser grande",
   "story.name.c4-t5": "Estrellas que caen",
   "story.name.c4-t6": "Quien todo lo ve",
-  "story.name.c4-t7": "Mazo toda la noche",
+  "story.name.c4-t7": "Mochi toda la noche",
   "story.name.c4-t8": "Con qué sueña el comesueños",
   "story.name.c4-s1": "Cinco sueños perdidos",
 };

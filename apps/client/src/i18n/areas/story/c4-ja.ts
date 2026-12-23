@@ -53,7 +53,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.captain.title": "ぱっちり",
   "story.ch4.field.smallAgain":
     "ふう、小さくなった。さっきは跳ねられなくて、ただ…ドスンって。",
-  "story.ch4.captain.wayUp": "上への道は、天文台の中だよ。行こう！",
+  "story.ch4.captain.wayUp": "上へ行くには、天文台の中を通るんだよ。行こう！",
   "story.ch4.edge.title": "下は見ないで",
   "story.ch4.edge.dew": "町のはずれで、Dewはみんなのいい夢の番をしている。",
   "story.ch4.edge.goodDreams": "いい夢がみんな—",
@@ -63,12 +63,13 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.dontLook":
     "下は見ないで。…って言いながら、いつも見ちゃうんだけど。",
   "story.ch4.edge.allFive":
-    "五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。",
+    "五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。",
   "story.ch4.dome.foresee": "星が見える。きみの上に。三秒後。",
   "story.ch4.dome.isThatWhat": "起きてるときのMystowlって、あんな感じ？",
   "story.ch4.dome.theStars":
     "あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！",
   "story.ch4.dome.title": "いい眺め",
+  "story.ch4.dome.nebulaSlept": "Nebula教授は、ずっと眠ったままだった。",
   "story.ch4.dome.niceView": "…へえ。いい眺め。",
   "story.ch4.dome.otherMallet": "もう一本の杵、あそこに置いてきちゃった。",
   "story.ch4.dome.anyway": "それはさておき！",
@@ -96,7 +97,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.guardMortar":
     "だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？",
   "story.ch4.bridge.nightmares":
-    "悪い夢が来るのが見える。おもちの匂いに気づいた。ぜんぶ。",
+    "悪い夢が来るのが見える。おもちの匂いに気づいたんだ。ひとつ残らず。",
   "story.ch4.bridge.done":
     "できた！ひと晩じゅう、じっとしてたんだよ！誰にも言わないでね。",
   "story.ch4.nest.title": "悪い夢、もうひとつ",
@@ -138,7 +139,9 @@ const lines: Lines<typeof storyC4> = {
     "みんな一斉に目を覚ました。全員、目を休めてただけだと言った。",
   "story.ch4.morning.finishedBoo":
     "庭ではDuskveilが「ばあっ」を言い終えた。もう、誰もいなかった。",
-  "story.ch4.evening.title": "まちがった音",
+  "story.ch4.evening.title": "四つの手がかり",
+  "story.ch4.evening.thatNight":
+    "その夜、みんなで聞いた話を持ち寄った。ひびきがずれるのは、何のせい？",
   "story.ch4.evening.notMountain": "Cragmuffは、山のせいじゃないって言ってた。",
   "story.ch4.evening.notSea": "Tidelotlは、海のせいじゃないって。",
   "story.ch4.evening.hidesBetter":
@@ -188,7 +191,7 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-t8": "夢の中を進もう。仲間を連れて。おやつも守って。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c4-t8":
-    "Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番にふもう。仲間がついてくるよ。",
+    "Snoozakuを弱らせよう。夢を見はじめたら、ルーンを順番に踏もう。仲間がついてくるよ。",
   "story.sofar.c4.one":
     "会ったキーパーは四人とも「自分じゃない」と言った。なら、別の何かだ。",
   "story.sofar.c4.two":

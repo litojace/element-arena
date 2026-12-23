@@ -9,6 +9,7 @@
  */
 import type {
   ComicActor,
+  ComicBubble,
   ComicPanel,
   PictureProp,
   ThingInHand,
@@ -100,27 +101,24 @@ const clues = (n: number, at?: number): PictureProp[] =>
 
 const WHOLE_TABLE = { x: 0, y: 7, zoom: 1.3 } as const;
 const NEST = { backdrop: "heights-nest", width: 1 } as const;
-/** When a clue comes up, just after its bubble. */
-const CLUE_AT = 1500;
+/** A clue comes up this long after its bubble. */
+const CLUE_AFTER = 1000;
 
 const clueTold = (
   n: number,
-  bubble: NonNullable<ComicPanel["bubbles"]>[number],
+  bubble: ComicBubble & { at: number },
   actors: ComicActor[],
 ): ComicPanel => ({
   ...NEST,
-  ms: 3800,
-  cues: [
-    ...(n === 1 ? [{ at: 0, cue: "breeze" as const, volume: 0.5 }] : []),
-    { at: CLUE_AT, cue: "chime", volume: 0.35 },
-  ],
+  ms: bubble.at + 3300,
+  cues: [{ at: bubble.at + CLUE_AFTER, cue: "chime", volume: 0.35 }],
   camera: { from: WHOLE_TABLE, to: WHOLE_TABLE, ms: 1 },
   actors,
-  props: [...onTheTable, ...clues(n, CLUE_AT)],
+  props: [...onTheTable, ...clues(n, bubble.at + CLUE_AFTER)],
   bubbles: [bubble],
 });
 
-export const notTheMountain = clueTold(
+const firstClue = clueTold(
   1,
   {
     who: "wombolder",
@@ -128,10 +126,19 @@ export const notTheMountain = clueTold(
     left: 3,
     right: 56,
     top: 35,
-    at: 500,
+    at: 2600,
   },
   [awake, ...round()],
 );
+/** Before the first answer, the question they are all here for. */
+export const notTheMountain: ComicPanel = {
+  ...firstClue,
+  cues: [{ at: 0, cue: "breeze", volume: 0.5 }, ...(firstClue.cues ?? [])],
+  caption: "story.ch4.evening.thatNight",
+  captionAt: 200,
+  // Past the clue, up on the left.
+  captionLeft: 22,
+};
 export const notTheSea = clueTold(
   2,
   {
@@ -173,8 +180,8 @@ export const inMyMouth: ComicPanel = {
     {
       who: "snoozaku",
       line: "story.ch4.evening.inMyMouth",
-      left: 56,
-      right: 3,
+      left: 58,
+      right: 20,
       top: 35,
       at: 600,
     },

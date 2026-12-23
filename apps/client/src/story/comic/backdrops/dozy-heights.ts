@@ -21,7 +21,8 @@
  * heights-observatory is the inside of the dome, its slit open on a sky of
  * its own (heights-slit-sky); heights-eyepiece is what its telescope shows,
  * the moon.
- * heights-bridge is the bridge to the Nest at night, under the moon.
+ * heights-bridge is the bridge to the Nest at night, under the moon;
+ * heights-bridge-first-light the same at the night's end, the east paling.
  * heights-nest is the Nest, by night and at dawn; heights-balcony is its
  * balcony at dawn, the airship at it and the town behind, and
  * heights-lookout the same balcony at night (the light on the horizon is a
@@ -95,6 +96,15 @@ export const DOZY_HEIGHTS_BACKDROPS = {
   "heights-bridge": {
     layers: {
       far: [{ picture: "heights-night" }],
+      mid: [{ picture: "heights-bridge" }],
+    },
+    ground: "painted",
+    light: "moon",
+    sun: "right",
+  },
+  "heights-bridge-first-light": {
+    layers: {
+      far: [{ picture: "heights-first-light" }],
       mid: [{ picture: "heights-bridge" }],
     },
     ground: "painted",

@@ -80,13 +80,14 @@ export const storyC4 = {
     "And the Echoes are chasing them. Could you bring them back?",
   "story.ch4.edge.dontLook": "Don't look down. I always look down.",
   "story.ch4.edge.allFive":
-    "All five! This one's mine. It's about a bigger net.",
+    "All five! This one's mine. It's about waking up on time.",
   "story.ch4.dome.foresee": "I foresee a star. On you. In three.",
   "story.ch4.dome.isThatWhat": "Is that what Mystowl's like when it's awake?",
   "story.ch4.dome.theStars":
     "It's an Echo, and it learned Snoozaku's falling stars. Keep moving!",
   // After T5 (panel 7): the Observatory.
   "story.ch4.dome.title": "Nice View",
+  "story.ch4.dome.nebulaSlept": "Professor Nebula slept through all of it.",
   "story.ch4.dome.niceView": "…Huh. Nice view.",
   "story.ch4.dome.otherMallet": "I left my other mallet there.",
   "story.ch4.dome.anyway": "Anyway!",
@@ -162,7 +163,9 @@ export const storyC4 = {
   "story.ch4.morning.finishedBoo":
     "In the gardens, Duskveil finished its “Boo”. Nobody was there.",
   // The cliffhanger (panels 15 and 16): the wrong note, home.
-  "story.ch4.evening.title": "The Wrong Note",
+  "story.ch4.evening.title": "Four Clues",
+  "story.ch4.evening.thatNight":
+    "That night, everyone shared what they'd heard. What's making the Hum go wrong?",
   "story.ch4.evening.notMountain": "Old Cragmuff said it wasn't the mountain.",
   "story.ch4.evening.notSea": "Tidelotl said it wasn't the sea.",
   "story.ch4.evening.hidesBetter":

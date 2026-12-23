@@ -141,7 +141,8 @@ of it), `cotton` (one heap: at a post's foot, in a dream, seen from above) and
 `wisp` (the run a stone's foot sinks in). The comic asks for `loose: 1`, which
 makes crests uneven: a panel shows them larger than the trail does, where an
 even crest reads as a string of beads. After a change, look at dusk
-(`heights-dusk`), night (`heights-night`) and dawn (`heights-dawn`).
+(`heights-dusk`), night (`heights-night`), its end (`heights-first-light`) and
+dawn (`heights-dawn`).
 
 ## The fountain
 
@@ -170,7 +171,7 @@ is the one out of the top bowl. A new colour is a line in `JETS`
 | actor `asleep`                   | a pet's eyes closed in soft curves                                      |
 | actor `blinkOff`                 | gone in a blink, as Astrabun's Moon Hop leaves                          |
 | prop `motion: "whirl"`           | a whirl lying flat turns                                                |
-| prop `motion: "sink"`, `"pop"`   | a lost dream sinks; a bubble pops                                       |
+| prop `motion: "sink"`            | a lost dream sinks                                                      |
 | prop `motion: "seep"`, `"fade"`  | a wisp leaks out and back; sparks go out                                |
 | prop `motion: "eaten"`           | a bite is taken (`via`) and goes to a mouth (`to`)                      |
 | prop `motion: "brighten"`        | a far light comes up slowly, and stays                                  |

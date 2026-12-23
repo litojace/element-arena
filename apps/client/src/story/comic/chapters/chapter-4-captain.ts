@@ -4,6 +4,7 @@
  * reads its stars over the real one, which has nodded off on you.
  */
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
+import { lavenderAsleep } from "./chapter-4-field";
 
 /** On the floor under the stand, looking up. */
 const lookingUp = (who: ComicActor["who"], x: number): ComicActor => ({
@@ -64,7 +65,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
   title: "story.ch4.captain.title",
   pages: [
     {
-      // Out of the dream, in the field; Lotus sleeps on.
+      // Out of the dream, in the field; Lavender and Lotus sleep on.
       id: "small-again",
       panels: [
         {
@@ -81,6 +82,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
             ms: 3400,
           },
           actors: [
+            lavenderAsleep,
             {
               who: "lotus",
               pose: "idle",

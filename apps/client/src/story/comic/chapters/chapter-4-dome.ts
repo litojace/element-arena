@@ -32,23 +32,24 @@ export const CHAPTER_4_DOME: Comic = {
   title: "story.ch4.dome.title",
   pages: [
     {
-      // Up the telescope to Astrabun on the stand, its eye to it; it goes
-      // still.
+      // From the Professor, asleep on its cushion, up the telescope to
+      // Astrabun on the stand, its eye to it; it goes still.
       id: "nice-view",
       panels: [
         {
           ...atTheTelescope,
-          ms: 3400,
+          ms: 5200,
           // "The telescope creaking."
-          cues: [{ at: 250, cue: "creak", volume: 0.7 }],
+          cues: [{ at: 1900, cue: "creak", volume: 0.7 }],
           camera: {
-            from: { x: 8, y: -28, zoom: 1.6 },
+            from: { x: 36, y: -44, zoom: 2 },
             to: AT_THE_STAND,
+            at: 1700,
             ms: 1500,
           },
           actors: [
             nebula,
-            { ...looking, moods: [{ at: 1200, mood: "normal" }] },
+            { ...looking, moods: [{ at: 2900, mood: "normal" }] },
           ],
           bubbles: [
             {
@@ -57,9 +58,11 @@ export const CHAPTER_4_DOME: Comic = {
               left: 66,
               right: 3,
               top: 8,
-              at: 1600,
+              at: 3400,
             },
           ],
+          caption: "story.ch4.dome.nebulaSlept",
+          captionAt: 200,
         },
       ],
     },

@@ -242,12 +242,12 @@ export const CHAPTER_4_BRIDGE: Comic = {
       ],
     },
     {
-      // Down from the moon to the mortar.
+      // Down from the moon to the mortar: why, and what it takes.
       id: "to-make-mochi",
       panels: [
         {
           ...atThePost,
-          ms: 3600,
+          ms: 4600,
           camera: {
             from: UNDER_THE_MOON,
             to: { x: -30, y: -4, zoom: 1.7 },
@@ -258,11 +258,19 @@ export const CHAPTER_4_BRIDGE: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.bridge.toMakeMochi",
+              line: "story.ch4.bridge.anythingNice",
               left: 4,
-              right: 34,
-              top: 8,
-              at: 900,
+              right: 50,
+              top: 3,
+              at: 700,
+            },
+            {
+              who: "astrabun",
+              line: "story.ch4.bridge.toMakeMochi",
+              left: 40,
+              right: 12,
+              top: 6,
+              at: 2300,
             },
           ],
         },
@@ -308,19 +316,11 @@ export const CHAPTER_4_BRIDGE: Comic = {
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.bridge.anythingNice",
-              left: 30,
-              right: 8,
-              top: 3,
-              at: 1100,
-            },
-            {
-              who: "astrabun",
               line: "story.ch4.bridge.guardMortar",
               left: 30,
               right: 8,
-              top: 17,
-              at: 2300,
+              top: 8,
+              at: 1100,
             },
           ],
         },
