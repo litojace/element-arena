@@ -137,7 +137,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.which": "무슨 결말이요?",
   "story.ch3.teahouse.hush": "네. 그리고 쉿. 찻집 규칙이에요.",
   "story.ch3.teahouse.oldFights":
-    "저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요.",
+    "저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요.",
   "story.ch3.workshop.title": "두고 간 것",
   "story.ch3.workshop.goodSide": "너무하네요. 그쪽보다 저쪽이 더 잘 나왔어요.",
   "story.ch3.roof.title": "길 잃은 아이",

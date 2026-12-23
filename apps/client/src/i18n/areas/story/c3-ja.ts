@@ -141,7 +141,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.which": "結末って、なんの？",
   "story.ch3.teahouse.hush": "うん。あと、しーっ。茶屋のルール。",
   "story.ch3.teahouse.oldFights":
-    "あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。",
+    "あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。",
   "story.ch3.workshop.title": "わすれもの",
   "story.ch3.workshop.goodSide":
     "失礼しちゃうよね。きみより、かっこよく決まってる。",

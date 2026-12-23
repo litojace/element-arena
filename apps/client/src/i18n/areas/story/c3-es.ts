@@ -124,7 +124,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.opening.notAww":
     "¡Nada de “qué lindo”! ¡Soy lo que acecha en la oscuridad!",
   "story.ch3.opening.beingNice": "¿En serio? …Lo dices por ser amable.",
-  "story.ch3.opening.tussle": "Un amistoso conmigo. Ya verás lo que es miedo.",
+  "story.ch3.opening.tussle": "Hagamos un amistoso. ¡A ver si así te asusto!",
   "story.ch3.row.title": "Puerta equivocada",
   "story.ch3.row.moved":
     "Las copias movieron todo. Nadie encuentra su propia puerta.",
@@ -143,10 +143,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.which": "¿Cuál partida?",
   "story.ch3.teahouse.hush": "Sí. Y silencio. Reglas de la casa de té.",
   "story.ch3.teahouse.oldFights":
-    "Esos son Ecos, restos de peleas viejas. No son copias de Inkpurr.",
+    "Esos son Ecos: los dejaron viejos amistosos. No son copias de Inkpurr.",
   "story.ch3.workshop.title": "Se te quedó",
   "story.ch3.workshop.goodSide": "Qué descaro. Se quedó con tu mejor ángulo.",
-  "story.ch3.roof.title": "Lo que se pierde",
+  "story.ch3.roof.title": "Quien se perdió",
   "story.ch3.roof.never": "Nadie me ha tenido miedo nunca. Ni una vez.",
   "story.ch3.roof.lost":
     "Quería ser lo que acecha en la oscuridad. No quien se pierde en ella.",
@@ -155,7 +155,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.oh": "…Ah.",
   "story.ch3.roof.aBit": "¡¿Un poquito?!",
   "story.ch3.roof.lamplighter":
-    "Mira. Ya volvieron a encenderse unos cuantos faroles.",
+    "Mira. Wick ya volvió a encender unos cuantos faroles.",
   "story.ch3.roof.lostOnce":
     "Una vez me perdí en el laberinto. Encendí este farol y esperé a alguien.",
   "story.ch3.yard.title": "¿Cuál?",

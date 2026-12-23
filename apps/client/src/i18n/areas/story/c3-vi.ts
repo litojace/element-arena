@@ -153,7 +153,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.hush":
     "Rồi bạn sẽ biết. Còn giờ thì suỵt. Luật của quán trà.",
   "story.ch3.teahouse.oldFights":
-    "Đó là Echo do mấy trận cũ để lại. Không phải bản sao của Inkpurr.",
+    "Đó là Echo do mấy trận giao lưu cũ để lại. Không phải bản sao của Inkpurr.",
   "story.ch3.workshop.title": "Bị Bỏ Quên",
   "story.ch3.workshop.goodSide":
     "Quá đáng ghê. Nó giành luôn góc mặt đẹp nhất của bạn rồi.",

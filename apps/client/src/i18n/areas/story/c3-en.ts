@@ -165,7 +165,7 @@ export const storyC3 = {
   "story.ch3.teahouse.which": "Which match?",
   "story.ch3.teahouse.hush": "Yes. Also, hush. Teahouse rules.",
   "story.ch3.teahouse.oldFights":
-    "Those are Echoes, left by old fights. Not Inkpurr's copies.",
+    "Those are Echoes, left by old tussles. Not Inkpurr's copies.",
   // Panel 6a: the Workshop's wall.
   "story.ch3.workshop.title": "Left Behind",
   "story.ch3.workshop.goodSide": "Rude. It has your good side.",

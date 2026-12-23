@@ -116,7 +116,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.which": "哪一局？",
   "story.ch3.teahouse.hush": "对。还有，嘘。茶馆规矩。",
   "story.ch3.teahouse.oldFights":
-    "那是回响，是以前的打斗留下来的。不是Inkpurr的分身。",
+    "那是回响，是以前的切磋留下来的。不是Inkpurr的分身。",
   "story.ch3.workshop.title": "落下的影子",
   "story.ch3.workshop.goodSide": "真过分。它把你最好看的角度占了。",
   "story.ch3.roof.title": "迷路的那个",
