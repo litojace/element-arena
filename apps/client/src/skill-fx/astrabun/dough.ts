@@ -3,6 +3,8 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fluff } from "../../fx-bits/fluff";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type G } from "../../fx-kits";
+import { BandShape } from "../../graphics-list/band-shape";
+import { StillDrawings } from "../../graphics-list/still-drawings";
 import { MOONLIT } from "../../ultimate-fx/full-moon";
 import type { Pt } from "../../ultimate-fx/solids";
 import type { HitFx } from "../move";
@@ -53,6 +55,7 @@ export function lump(
   );
 }
 
+const ribbon = new BandShape();
 /** A string of dough from `from` to `to`, thin in the middle. */
 export function stretch(
   g: G,
@@ -66,21 +69,28 @@ export function stretch(
   const tones = doughTones(color),
     [dx, dy] = [to.x - from.x, to.y - from.y],
     long = Math.max(1, Math.hypot(dx, dy)),
-    side = (s: number, grow: number) =>
-      Array.from({ length: 7 }, (_, i) => {
+    fill = (tone: number, strong: number, grow: number) => {
+      ribbon.begin();
+      for (let i = 0; i <= 6; i++) {
         const u = i / 6,
-          w = s * (thick * (0.32 + 0.68 * (2 * u - 1) ** 2) + grow);
-        return {
-          x: from.x + dx * u - (dy / long) * w,
-          y: from.y + dy * u + (dx / long) * w,
-        };
-      }),
-    ribbon = (grow: number) => [...side(1, grow), ...side(-1, grow).reverse()];
-  g.fillStyle(tones.ink, alpha ** 2).fillPoints(ribbon(1.5), true);
-  g.fillStyle(tones.top, alpha).fillPoints(ribbon(0), true);
+          w = thick * (0.32 + 0.68 * (2 * u - 1) ** 2) + grow,
+          x = from.x + dx * u,
+          y = from.y + dy * u,
+          [wx, wy] = [(-dy / long) * w, (dx / long) * w];
+        ribbon.add(x + wx, y + wy, x - wx, y - wy);
+      }
+      ribbon.fill(g.fillStyle(tone, strong));
+    };
+  fill(tones.ink, alpha ** 2, 1.5);
+  fill(tones.top, alpha, 0);
 }
 
-/** Dough thrown flat on the floor round `at`: a splat with soft lobes. */
+/** The splats lying on the floor: their ink, and the dough on it. */
+const lying = new StillDrawings<string>(24);
+/**
+ * Dough thrown flat on the floor round `at`: a splat with soft lobes. It
+ * keeps its shape once it is all there (`landed` 1).
+ */
 export function splat(
   g: G,
   at: Pt,
@@ -88,8 +98,31 @@ export function splat(
   color: number,
   alpha: number,
   seed: number,
+  landed: number,
 ) {
-  if (half < 2 || alpha <= 0) return;
+  if (landed < 1)
+    return flatDough(g, at, half * landed, color, alpha ** 2, alpha, seed);
+  // Its ink goes sooner than its dough: a drawing each.
+  const name = `${half} ${color} ${seed}`,
+    put = (part: string, strong: number, ink: number, dough: number) =>
+      lying.put(g, `${part} ${name}`, at.x, at.y, strong, (g, own) =>
+        flatDough(g, HERE, half, color, ink * own, dough * own, seed),
+      );
+  put("ink", alpha ** 2, 1, 0);
+  put("dough", alpha, 0, 1);
+}
+const HERE: Pt = { x: 0, y: 0 };
+/** A splat drawn out, its ink `ink` strong and its dough `dough`. */
+function flatDough(
+  g: G,
+  at: Pt,
+  half: number,
+  color: number,
+  ink: number,
+  dough: number,
+  seed: number,
+) {
+  if (half < 2) return;
   const tones = doughTones(color),
     shape = (grow: number, up: number) =>
       Array.from({ length: 40 }, (_, i) => {
@@ -105,9 +138,10 @@ export function splat(
           y: at.y - up + Math.sin(a) * r * 0.5,
         };
       });
-  g.fillStyle(tones.ink, alpha ** 2).fillPoints(shape(1.8, 0), true);
-  g.fillStyle(tones.shade, alpha).fillPoints(shape(0, 0), true);
-  g.fillStyle(tones.top, alpha).fillPoints(shape(-3, 1.4), true);
+  if (ink > 0) g.fillStyle(tones.ink, ink).fillPoints(shape(1.8, 0), true);
+  if (dough <= 0) return;
+  g.fillStyle(tones.shade, dough).fillPoints(shape(0, 0), true);
+  g.fillStyle(tones.top, dough).fillPoints(shape(-3, 1.4), true);
 }
 
 /** Puffs of flour rolling out from `foot` over `spread` px, low. */

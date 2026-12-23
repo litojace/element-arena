@@ -6,6 +6,7 @@ import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { G } from "../../fx-kits";
 import { BandShape } from "../../graphics-list/band-shape";
+import { StillDrawings } from "../../graphics-list/still-drawings";
 import { clamp01, mix, pop } from "../../skins/fx-timing";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import { MIND } from "../../ultimate-fx/mind-maze";
@@ -220,42 +221,66 @@ function cloak(fx: Fx, { held, age, gone }: Moment<Lasting>) {
     g = fx.stand(shut > 0.7 ? inFrontOf(ground) : inBackOf(ground));
   // The left one first: the right one's tips lie over it.
   for (const side of [-1, 1]) {
-    const on = (open: Pt, folded: Pt): Pt => ({
-      x: x + side * (mix(open.x, folded.x, shut) * grown + breath),
-      y: y + mix(open.y, folded.y, shut) * grown,
-    });
-    const curve = (open: Curve, folded: Curve): Curve => [
-      on(open[0], folded[0]),
-      on(open[1], folded[1]),
-      on(open[2], folded[2]),
-    ];
-    // The lowest first, so each lies over the one below it like tiles.
-    [...LONG].reverse().forEach((f, i) => {
-      feather(
-        g,
-        curve(f.open, f.shut),
-        shut,
-        mixColour(color, MIND.violet, 0.62 - 0.12 * i),
-        alpha,
+    const at = { x: x + side * breath, y };
+    if (gone <= 0 && (fx.reduced || age >= SETTLED))
+      resting.put(g, `${side} ${color}`, at.x, at.y, alpha, (g, own) =>
+        wing(g, HERE, side, 1, 1, color, own),
       );
-    });
-    // They swell out of the roots as the wing folds.
-    if (shut > 0.35)
-      OVER.forEach((c, i) =>
-        covert(
-          g,
-          curve(c.open, c.shut),
-          c.half * shut,
-          mixColour(color, i ? MIND.pale : MIND.violet, 0.22),
-          alpha * smoothstep(0.35, 0.8, shut),
-        ),
-      );
-    eyespot(g, on(pt(30, -11), pt(12, 8)), 4.6 * clamp01(grown), color, alpha);
+    else wing(g, at, side, grown, shut, color, alpha);
   }
 }
+
+/** Wings once folded: for as long as the guard stands they only breathe. */
+const resting = new StillDrawings<string>(12);
+const HERE = pt(0, 0);
+/** One wing, `side` -1 its left or 1 its right, `grown` and `shut` so far. */
+function wing(
+  g: G,
+  { x, y }: Pt,
+  side: number,
+  grown: number,
+  shut: number,
+  color: number,
+  alpha: number,
+) {
+  const on = (open: Pt, folded: Pt): Pt => ({
+    x: x + side * (mix(open.x, folded.x, shut) * grown),
+    y: y + mix(open.y, folded.y, shut) * grown,
+  });
+  const curve = (open: Curve, folded: Curve): Curve => [
+    on(open[0], folded[0]),
+    on(open[1], folded[1]),
+    on(open[2], folded[2]),
+  ];
+  // The lowest first, so each lies over the one below it like tiles.
+  [...LONG].reverse().forEach((f, i) => {
+    feather(
+      g,
+      curve(f.open, f.shut),
+      shut,
+      mixColour(color, MIND.violet, 0.62 - 0.12 * i),
+      alpha,
+    );
+  });
+  // They swell out of the roots as the wing folds.
+  if (shut > 0.35)
+    OVER.forEach((c, i) =>
+      covert(
+        g,
+        curve(c.open, c.shut),
+        c.half * shut,
+        mixColour(color, i ? MIND.pale : MIND.violet, 0.22),
+        alpha * smoothstep(0.35, 0.8, shut),
+      ),
+    );
+  eyespot(g, on(pt(30, -11), pt(12, 8)), 4.6 * clamp01(grown), color, alpha);
+}
+/** Seconds they give for, and when they have settled. */
+const GIVES = 0.14,
+  SETTLED = WRAPPED - 0.02 + GIVES;
 /** A small give as the wings clap shut. */
 const bump = (age: number) =>
-  Math.sin(clamp01((age - WRAPPED + 0.02) / 0.14) * Math.PI);
+  Math.sin(clamp01((age - WRAPPED + 0.02) / GIVES) * Math.PI);
 
 /** Feathers shaken loose as the wings clap shut. */
 const cast: MoveFx["cast"] = (scene, _a, x, y, _angle, color, shot) => {
