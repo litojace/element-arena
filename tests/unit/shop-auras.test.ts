@@ -11,7 +11,10 @@ import {
   SHOP_AURAS,
 } from "../../apps/client/src/skins/auras";
 import { AURA_ROOM, type G } from "../../apps/client/src/skins/auras/aura-kit";
-import { drawCollectionAuraBase } from "../../apps/client/src/skins/collection-fx";
+import {
+  drawCollectionAura,
+  drawCollectionAuraBase,
+} from "../../apps/client/src/skins/collection-fx";
 import {
   area,
   besideFaces,
@@ -104,10 +107,11 @@ it("no lantern hangs from a chin: a gap to every champion's head, all round", ()
   expect([...touching]).toEqual([]);
 });
 
-it("nothing of an earned aura stands beside a face, all round", () => {
-  const beside = new Set<string>();
-  for (const id of Object.keys(EARNED_AURAS))
-    for (const on of moments(150))
+it.each(Object.keys(EARNED_AURAS))(
+  "nothing of %s stands beside a face, all round",
+  (id) => {
+    const beside = new Set<string>();
+    for (const on of moments(300))
       for (const { front, at, alpha } of drawnBy(id, on)) {
         // In front it stays under the face (below), and a glow is only light.
         if (front || alpha < 0.6) continue;
@@ -115,11 +119,13 @@ it("nothing of an earned aura stands beside a face, all round", () => {
           const [x, up] = [at[i], -at[i + 1]];
           if (up < 30) continue; // Under every head.
           for (const who of besideFaces(x, up))
-            beside.add(`${id}, ${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
+            beside.add(`${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
         }
       }
-  expect([...beside]).toEqual([]);
-}, 60_000);
+    expect([...beside]).toEqual([]);
+  },
+  60_000,
+);
 
 it("the doughnut is as thick on every floor", () => {
   // Where it reaches farthest to a side, the floor adds nothing to its height.
@@ -209,6 +215,15 @@ describe.each(IDS)("%s", (id) => {
     expect(layers.size).toBe(2);
   });
 
+  it("is drawn whole on one layer, for a fighter that has no front one", () => {
+    const [both, back]: Drawn[][] = [[], []];
+    const at = (g: G, front?: G) =>
+      drawCollectionAura(g, id, 0, 0, 1200, false, front, 0.65);
+    at(layer(false, both), layer(true, both));
+    at(layer(false, back));
+    expect(back).toHaveLength(both.length);
+  });
+
   it("fits its card", () => {
     const { card } = AURAS[id],
       far = { side: 0, up: 0, down: 0 };
@@ -249,8 +264,8 @@ describe.each(IDS)("%s", (id) => {
     60_000,
   );
 
-  it("stands still under Reduce motion, whole", () => {
-    const at = (now: number) => {
+  it("moves, and stands still under Reduce motion, whole", () => {
+    const at = (now: number, reduced = true) => {
       const calls: string[] = [];
       const g: unknown = new Proxy(
         {},
@@ -264,9 +279,10 @@ describe.each(IDS)("%s", (id) => {
                 },
         },
       );
-      drawCollectionAuraBase(g as never, id, 0, 0, now, true);
+      drawCollectionAuraBase(g as never, id, 0, 0, now, reduced);
       return calls;
     };
+    expect(at(1800, false)).not.toEqual(at(1000, false));
     expect(at(4321)).toEqual(at(0));
     expect(
       likeness(
