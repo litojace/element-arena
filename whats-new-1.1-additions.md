@@ -18,7 +18,7 @@ build, its line goes too.
 Left out on purpose, too small for a line: match history rows, Missions' top
 line, the level strip's contrast.
 
-## Dòng đề xuất, CHƯA duyệt (23 Dec)
+## Dòng đề xuất, CHƯA duyệt (22 Dec, giờ PT)
 
 Không nằm trong `whats-new-1.1.txt`. Chỉ thêm khi bạn duyệt và #1595 có trong build.
 
