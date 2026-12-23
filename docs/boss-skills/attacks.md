@@ -3,7 +3,8 @@
 The owner asked (22 Dec) for all the raid bosses' skills to be redrawn,
 grander and more beautiful. This is the list of what they are today, what
 each costs, what looks weak, and one line on what it could become. It ships
-with version 2.0 behind a switch that is off. No design here is approved.
+with version 2.0 behind a switch that is off. Which designs are
+approved: the State column of [one-object.md](one-object.md).
 
 ## How this was looked at and measured
 
