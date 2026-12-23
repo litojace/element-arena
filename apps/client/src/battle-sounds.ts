@@ -297,6 +297,8 @@ function hitCall(
     priority:
       role === "taken" && !chip ? 3 : role === "other" && !event.ko ? 1 : 2,
     vary: true,
+    // A blinded miss keeps its synthesized sound.
+    ...(miss && { recorded: undefined }),
   };
 }
 /** A hit on you: a poke 2.5 dB under the usual, a big one 1 dB over. */
