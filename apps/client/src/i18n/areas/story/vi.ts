@@ -29,7 +29,7 @@ const lines: Lines<typeof story> = {
     "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.brief.waves.other":
     "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
-  "story.rule.noUltimate": "Màn này không tuyệt chiêu.",
+  "story.rule.noUltimate": "Màn này không dùng tuyệt chiêu.",
   "story.rule.turbo": "Chiêu hồi nhanh gấp đôi.",
   "story.rule.glass": "Đòn nào cũng đau hơn 50%.",
   "story.rule.orbs": "Ngọc rơi nhiều gấp đôi.",
