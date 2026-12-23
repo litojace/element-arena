@@ -1,8 +1,9 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaRoots } from "./antenna-hang";
-import { putInPaw } from "./arm-seat";
+import { inPawOr, putInPaw } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { brimVeil } from "./hat-veil";
+import { sideKnot } from "./one-side";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -11,9 +12,10 @@ import {
   torso,
   type Design,
   type Kit,
+  onBackX,
 } from "./modern-designs";
 import { threadedLamp } from "./hung-lights";
-import { bladeLine, lanternSpot } from "./legend-details";
+import { bladeLine, lanternSpot, poleInHand } from "./legend-details";
 import { coneOn, headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -243,20 +245,23 @@ export const HUA: Record<CharacterId, Design> = {
             "#fff36a",
           ),
       ).join("");
-    if (k.back)
+    const inPaw = (x: number, y: number) => string(x + 2, y - 8, 6);
+    if (k.back) {
       backUnder(
         k,
         coat,
         coins(k, k.B - 6, GOLD) + cloud(k, k.C, k.T + 18, 4, GOLD),
       );
-    else {
+      putInPaw(k, inPaw);
+    } else {
       k.put(
         "body",
         torso(k, coat, mandarin(k, GOLD, GOLD) + coins(k, k.B - 4, GOLD)),
       );
       // The string hangs from its paw (the arm part, so it swings with it).
-      if (k.side) k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
-      else putInPaw(k, (x, y) => string(x + 2, y - 8, 6));
+      if (k.side && !redesignOf(k.id))
+        k.put("body", string(cx(k) - k.side * 10, k.T + 4, 5));
+      else putInPaw(k, inPaw);
     }
     const x = hx(k),
       y = k.ht + 14,
@@ -347,56 +352,45 @@ export const HUA: Record<CharacterId, Design> = {
         "body",
         torso(k, vest, waves(k, k.B - 4, WHITE) + mandarin(k, WHITE, RED)),
       );
-    // The paddle, held where its fin-blade was (SkinArt.heldOff): a shaft
-    // from the paw and a red blade with a painted dragon eye that glows.
-    if (!k.back) {
+    // A red blade with a painted dragon eye that glows, its neck at (bx, by).
+    const paddle = (bx: number, by: number, turn: number) =>
+      `<g transform="rotate(${f(turn)} ${f(bx)} ${f(by)})">` +
+      k.path(
+        `M${f(bx - 9)} ${f(by)}Q${f(bx)} ${f(by + 34)} ${f(bx + 9)} ${f(by)}Q${f(bx)} ${f(by - 4)} ${f(bx - 9)} ${f(by)}Z`,
+        RED,
+        k.ink,
+        0.7,
+      ) +
+      k.circle(bx, by + 11, 4.2, WHITE, k.ink, 0.5) +
+      k.lume(
+        "pulse",
+        k.circle(bx, by + 11, 2.2, "#2a6ad0", "none", 0),
+        3,
+        "#7fd0ff",
+      ) +
+      "</g>";
+    // Held where its fin-blade was (SkinArt.heldOff): up on its shaft in a
+    // redesigned paw, in every view; today grip up, its blade past the paw.
+    if (redesignOf(k.id))
+      poleInHand(k, "paddle", paddle, (d) => k.line(d, WOOD, 2.4));
+    else if (!k.back) {
       const { hx: px, hy: py, tx, ty } = bladeLine(k);
-      // Grip up at the blade's tip, the paddle's blade down past the paw;
-      // held out in front of a redesigned body, the paddle's blade leads.
-      const leads = !!k.side && !!redesignOf("tidefin");
-      const [from, to] = leads
-        ? [
-            [px, py],
-            [tx, ty],
-          ]
-        : [
-            [tx, ty],
-            [px, py],
-          ];
-      const dx = to[0] - from[0],
-        dy = to[1] - from[1],
-        len = Math.hypot(dx, dy),
-        ux = dx / len,
-        uy = dy / len;
-      const past = leads ? -20 : 6;
-      const bx = to[0] + ux * past,
-        by = to[1] + uy * past;
+      const len = Math.hypot(px - tx, py - ty),
+        ux = (px - tx) / len,
+        uy = (py - ty) / len;
+      const bx = px + ux * 6,
+        by = py + uy * 6;
       const ang = (Math.atan2(uy, ux) * 180) / Math.PI - 90;
       k.put(
         "armR",
-        k.line(`M${from.join(" ")}L${f(bx)} ${f(by)}`, WOOD, 2.4) +
-          `<g transform="rotate(${f(ang)} ${f(bx)} ${f(by)})">` +
-          k.path(
-            `M${f(bx - 9)} ${f(by)}Q${f(bx)} ${f(by + 34)} ${f(bx + 9)} ${f(by)}Q${f(bx)} ${f(by - 4)} ${f(bx - 9)} ${f(by)}Z`,
-            RED,
-            k.ink,
-            0.7,
-          ) +
-          k.circle(bx, by + 11, 4.2, WHITE, k.ink, 0.5) +
-          k.lume(
-            "pulse",
-            k.circle(bx, by + 11, 2.2, "#2a6ad0", "none", 0),
-            3,
-            "#7fd0ff",
-          ) +
-          "</g>",
+        k.line(`M${tx} ${ty}L${f(bx)} ${f(by)}`, WOOD, 2.4) +
+          paddle(bx, by, ang),
       );
     }
     const x = hx(k),
       y = k.ht + 20,
       w = k.side ? 34 : 40;
-    const s = k.side ? -k.side : 1,
-      kx = k.back ? x : k.side ? x - k.side * w * 0.9 : x + w - 4;
+    const { x: kx, s } = sideKnot(k, x, { front: w - 4, behind: w * 0.9 });
     k.put(
       "flame",
       band(k, y, w, RED) +
@@ -503,10 +497,18 @@ export const HUA: Record<CharacterId, Design> = {
             plum(k.R - 6, k.T + 26),
         ),
       );
-      const bx = cx(k) + (k.side ? k.side * 6 : 8),
-        by = k.B - 8;
+    }
+    const bowl = inPawOr(
+      k,
+      [3, -4],
+      k.back
+        ? null
+        : { part: "body", x: cx(k) + (k.side ? k.side * 6 : 8), y: k.B - 8 },
+    );
+    if (bowl) {
+      const { part, x: bx, y: by } = bowl;
       k.put(
-        "body",
+        part,
         k.path(
           `M${bx - 7} ${by - 3}H${bx + 7}Q${bx + 6} ${by + 5} ${bx} ${by + 5}Q${bx - 6} ${by + 5} ${bx - 7} ${by - 3}Z`,
           WHITE,
@@ -750,10 +752,18 @@ export const HUA: Record<CharacterId, Design> = {
       );
     else {
       k.put("body", torso(k, coat, fur(k.B - 2) + mandarin(k, RED, RED_D)));
-      const bx = cx(k) + (k.side ? k.side * 6 : -10),
-        by = k.B - 12;
+    }
+    const ball = inPawOr(
+      k,
+      [4, 3],
+      k.back
+        ? null
+        : { part: "body", x: cx(k) + (k.side ? k.side * 6 : -10), y: k.B - 12 },
+    );
+    if (ball) {
+      const { part, x: bx, y: by } = ball;
       k.put(
-        "body",
+        part,
         k.lume("pulse", k.circle(bx, by, 5, RED, RED_D, 0.7), 2, "#ff8a7a") +
           k.path(
             `M${bx - 3} ${by - 3}q3 3 6 0M${bx - 3} ${by + 3}q3 -3 6 0`,
@@ -1080,9 +1090,29 @@ export const HUA: Record<CharacterId, Design> = {
   // leather ball at the hip whose stitches light up.
   wombolder(k) {
     const coat = "#a83a8a";
-    if (k.back)
+    // The ball, held in its paw (front) or at the hip (profile).
+    const ball = (bx: number, by: number) =>
+      k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
+      k.lume(
+        "chase",
+        k.line(
+          `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
+          "#fff3a8",
+          0.9,
+        ),
+        1,
+        "#fff3a8",
+      ) +
+      // Its feather, on today's ball: over a paw's it stood on nothing.
+      (redesignOf(k.id)
+        ? ""
+        : k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4));
+    const inPaw = (x: number, y: number, ahead: number) =>
+      ball(x + ahead * 12, y);
+    if (k.back) {
       backUnder(k, coat, k.line(`M${k.L} ${k.B - 12}H${k.R}`, GOLD, 3));
-    else {
+      putInPaw(k, inPaw);
+    } else {
       k.put(
         "body",
         torso(
@@ -1092,22 +1122,9 @@ export const HUA: Record<CharacterId, Design> = {
             k.line(`M${k.L - 2} ${k.B - 12}H${k.R + 2}`, GOLD, 3),
         ),
       );
-      // The ball, held in its paw (front) or at the hip (profile).
-      const ball = (bx: number, by: number) =>
-        k.circle(bx, by, 8, "#c8823a", k.ink, 0.8) +
-        k.lume(
-          "chase",
-          k.line(
-            `M${bx - 8} ${by}H${bx + 8}M${bx} ${by - 8}V${by + 8}`,
-            "#fff3a8",
-            0.9,
-          ),
-          1,
-          "#fff3a8",
-        ) +
-        k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
-      if (k.side) k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
-      else putInPaw(k, ball);
+      if (k.side && !redesignOf(k.id))
+        k.put("body", ball(cx(k) + k.side * 6, k.B - 6));
+      else putInPaw(k, inPaw);
     }
     const x = hx(k),
       y = k.ht + 14,
@@ -1201,37 +1218,38 @@ export const HUA: Record<CharacterId, Design> = {
   // glow, and a cone hat tied with a ribbon.
   pangrove(k) {
     const coat = "#c8823a";
+    // The tea basket on its back, `half` as wide as it is seen from there.
+    const basket = (x: number, half: number) =>
+      k.path(
+        `M${x - half} ${k.T}H${x + half}L${x + half * (11 / 14)} ${k.T + 26}H${x - half * (11 / 14)}Z`,
+        "#c8a060",
+        k.ink,
+        0.8,
+      ) +
+      k.line(
+        `M${x - half + 1} ${k.T + 8}H${x + half - 1}M${x - half + 2} ${k.T + 16}H${x + half - 2}`,
+        "#8a6a2a",
+        0.7,
+      ) +
+      [-8, -2, 4, 9]
+        .map((d, i) =>
+          k.lume(
+            "chase",
+            k.path(
+              `M${x + (d * half) / 14} ${k.T}q-3 -6 0 -9q3 3 0 9Z`,
+              "#7ac84a",
+              k.ink,
+              0.4,
+            ),
+            i,
+            "#b8f07a",
+          ),
+        )
+        .join("");
+    if (k.side && redesignOf(k.id)) k.put("wings", basket(onBackX(k, 9), 8));
     if (k.back) {
       backUnder(k, coat);
-      k.put(
-        "scarf",
-        k.path(
-          `M${k.C - 14} ${k.T}H${k.C + 14}L${k.C + 11} ${k.T + 26}H${k.C - 11}Z`,
-          "#c8a060",
-          k.ink,
-          0.8,
-        ) +
-          k.line(
-            `M${k.C - 13} ${k.T + 8}H${k.C + 13}M${k.C - 12} ${k.T + 16}H${k.C + 12}`,
-            "#8a6a2a",
-            0.7,
-          ) +
-          [-8, -2, 4, 9]
-            .map((d, i) =>
-              k.lume(
-                "chase",
-                k.path(
-                  `M${k.C + d} ${k.T}q-3 -6 0 -9q3 3 0 9Z`,
-                  "#7ac84a",
-                  k.ink,
-                  0.4,
-                ),
-                i,
-                "#b8f07a",
-              ),
-            )
-            .join(""),
-      );
+      k.put("scarf", basket(k.C, 14));
     } else {
       k.put(
         "body",

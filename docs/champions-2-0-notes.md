@@ -129,6 +129,36 @@ Level with today: one cast's own rounds differ by 2 to 34%.
   `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are
   worse than today, most of them the Abyssal helmet).
 
+### Where a costume's pieces go in each view
+
+- **One side of the body in every view.** What is on one side in front is on the other side
+  of the picture from behind (`skins/one-side.ts`; costumes that draw a piece the same both
+  ways are listed in `skins/one-side-costumes.ts`). `redesign-one-side.test.ts` looks for the
+  rest on every costume, with its exceptions named.
+- **The far shoulder.** What a champion carries on its right goes on `FAR_SHOULDER` in profile:
+  behind the body, the near arm, a near wing and a shell (`redesign-far-shoulder.test.ts`).
+- **Long lines stay on one part.** Veins, glowing cracks and circuit traces are drawn on each
+  part (`skins/line-prints.ts`), under its outline and what is set in it.
+- **A coat's patches too.** Koi and spot patterns change sides from behind
+  (`PATCHES`, `art/pattern-over.ts`). The tail doesn't, nor the arms of those who hold something
+  (`REAR_ARMS_MIRRORED`): their layers are turned over whole.
+- **What is held or worn shows from every side.** A blade, a cutlass and a lamp in the paw show
+  from behind (`bladeUnseen`, `skins/legend-details.ts`), a pack or a ukulele shows edge-on in
+  profile (`onBackX`), and Astrabun's moon is over its head from behind. The moon hangs at one
+  height in every view (`backdropBehindHead`).
+- **Round ears are over a band.** Pangrove's are in front too, and only what is tucked at an
+  ear (`overEar`, `skins/band-round-ear.ts`) lies over it.
+- **A body's own one-sided parts too.** Duskveil's hood tip, the sprouts, Glacelle's snow,
+  Sunbara's leaf, Wombolder's pebble and Shadopus's knot change sides from behind (`onItsSide`,
+  `champion-redesign/kit.ts`), and what a costume pins on them follows. After changing a head's
+  outline, run `npx tsx scripts/skins/measure-heads.ts --redesign`.
+- **White cloth has a light shade.** An Epic's back panel in white or near-white takes
+  `PALE_SHADE` (`skins/modern-designs.ts`); the full shade read as dirt.
+- **What is worn stays put in motion.** A layer that carries a costume's piece (`wornLayers`,
+  `animation/assets.ts`) moves with what it is worn on: headwear rides the head, and a cape or
+  a pack on the scarf's layer gives about 4 degrees (`sewOn`, `champion-redesign/rig-limbs.ts`).
+  A champion's own crest and scarf still swing. The Plaza has its own rig, not changed here.
+
 ### Goldmend on the new bodies
 
 Goldmend has no costume of its own to refit: it gilds the champion's own shapes. It

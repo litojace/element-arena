@@ -210,6 +210,10 @@ export const artWidths = new Map<string, number>();
  * keep the default crop's fractions and be drawn tens of units off its joint.
  */
 export const artOrigins = new Map<string, readonly [number, number]>();
+/** A piece a skin puts on a part, as creature-design.ts marks it. */
+const WORN = /class="skin-(accessory|awakening)/;
+/** The layers, by texture key, that carry a piece of the look's costume. */
+export const wornLayers = new Set<string>();
 /** The drawing behind the asset just made (for its light layers). */
 let lastSvg = "";
 function asset(
@@ -230,6 +234,7 @@ function asset(
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
   lastSvg = svg;
+  if (WORN.test(svg)) wornLayers.add(key);
   return {
     key,
     url: "data:image/svg+xml;base64," + btoa(svg),
@@ -480,8 +485,6 @@ export interface RaisedArt {
 }
 /** Each arm that can be raised, by its `raisedKey`. */
 export const raisedArt = new Map<string, RaisedArt>();
-/** A piece a skin puts on a part, as creature-design.ts marks it. */
-const WORN = /class="skin-(accessory|awakening)/;
 /** In profile the arm toward the viewer: the other keeps its resting drawing. */
 const NEAR_ARM = "armR";
 /**

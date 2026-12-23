@@ -19,6 +19,9 @@ import { RACING_ART } from "./racing-art";
 import { GOLDMEND_ART } from "./goldmend-art";
 import { pirateOutfit } from "./pirate-fashion";
 import { modernOutfit, type ModernTheme } from "./modern-fashion";
+import { sideKnot, turnedRound } from "./one-side";
+import { onTheirSide } from "./one-side-costumes";
+import { BACK_TRAIT } from "./modern-designs";
 import { vanguardOutfit } from "./vanguard-equipment";
 import { FASHION_ART } from "./fashion-art";
 import { fashionOutfit, type FashionAccessory } from "./fashion-outfits";
@@ -169,6 +172,8 @@ export interface SkinArt {
    * kerchief...) come off, and the skin's armour takes their place.
    */
   replaces?: CreaturePart[];
+  /** The same for a redesigned champion only (champion-redesign/). */
+  replacesRedesigned?: CreaturePart[];
   /**
    * The colours of a champion's held weapon (Astrabun's mochi mallet: its
    * wooden handle and head), so a skin re-forges it. Its band takes the
@@ -2055,6 +2060,8 @@ export const SKIN_ART: Record<string, SkinArt> = {
     },
     pattern: { kind: "veins", color: "#fff0a8", opacity: 0.8 },
     accessories: ["stem"],
+    // Its stem grows where the body's sprout does.
+    replacesRedesigned: ["flame"],
     trail: { kind: "coin", colors: [0xffd65b, 0xffb02e] },
     skill: 0xffc93d,
     detail: "glint",
@@ -2608,8 +2615,18 @@ export function patternSvg(
   return out.join("");
 }
 
-/** Accessory art for a facing, as [part layer, svg] in art units. */
-export function accessorySvg(
+/**
+ * Accessory art of a skin for a facing, as [part layer, svg] in art units:
+ * what is worn on one side is on that side from behind too (one-side.ts).
+ */
+export const accessorySvg = (
+  a: Accessory,
+  id: CharacterId,
+  dir: Facing,
+  p: Palette,
+  skin: string,
+) => onTheirSide(id, dir, skin, drawnAccessory(a, id, dir, p));
+function drawnAccessory(
   a: Accessory,
   id: CharacterId,
   dir: Facing,
@@ -2764,7 +2781,8 @@ export function accessorySvg(
     case "knit-scarf":
       return [
         [
-          "scarf",
+          // Round the neck, so under a redesigned champion's shell or pack.
+          back && redesignOf(id) && BACK_TRAIT[id] ? "body" : "scarf",
           `<path d="M76 124Q100 134 124 124L126 134Q100 144 74 134Z" fill="#c0262a" stroke="${ink}"/><path d="M80 128v4M88 130v5M96 131v5M104 131v5M112 130v5M120 128v4" stroke="#ffd2d2" stroke-width="1.4"/>${back ? "" : `<path d="M112 132l6 22l-10 0l-2 -20z" fill="#c0262a" stroke="${ink}"/>`}`,
         ],
       ];
@@ -2906,14 +2924,25 @@ function newAccessorySvg(
     }
     case "headband": {
       const y = top + 20;
+      // The knot at the side of the head and its two ends.
+      const { x: knot, s: out } = sideKnot({ id, side, back }, cx, {
+        front: 31,
+        behind: 26,
+      });
+      const tie =
+        `<path d="M${knot} ${y + 4}q${out * 12} -2 ${out * 16} -12l${out * 3} 4q${-out * 2} 10 ${-out * 15} 10zM${knot} ${y + 5}q${out * 12} 4 ${out * 13} 16l${out * 4} -2q${-out * 1} -12 ${-out * 15} -15z" fill="#ffffff" stroke="${ink}" stroke-width="1.2"/>` +
+        `<circle cx="${knot}" cy="${y + 4}" r="4.5" fill="#e0262f" stroke="${ink}" stroke-width="1.2"/>`;
+      if (turnedRound({ id, back }))
+        return flame(
+          `<path d="M${cx - 33} ${y}Q${cx} ${y + 6} ${cx + 33} ${y}L${cx + 33} ${y + 7}Q${cx} ${y + 13} ${cx - 33} ${y + 7}Z" fill="#ffffff" stroke="${ink}"/>` +
+            tie,
+        );
       if (back)
         return flame(
           `<path d="M${cx - 33} ${y}Q${cx} ${y + 6} ${cx + 33} ${y}L${cx + 33} ${y + 7}Q${cx} ${y + 13} ${cx - 33} ${y + 7}Z" fill="#ffffff" stroke="${ink}"/>` +
             `<path d="M${cx - 2} ${y + 6}q-10 10 -6 22l5 -2q-2 -10 5 -18zM${cx + 2} ${y + 6}q10 10 6 22l-5 -2q2 -10 -5 -18z" fill="#ffffff" stroke="${ink}" stroke-width="1.2"/>` +
             `<circle cx="${cx}" cy="${y + 5}" r="4.5" fill="#e0262f" stroke="${ink}" stroke-width="1.2"/>`,
         );
-      const knot = cx + (side ? -side * 26 : 31),
-        out = side ? -side : 1;
       const twist = Array.from(
         { length: 8 },
         (_, i) => `M${cx - 28 + i * 8} ${y + 1}l4 6`,
@@ -2921,8 +2950,7 @@ function newAccessorySvg(
       return flame(
         `<path d="M${cx - 33} ${y}Q${cx} ${y - 6} ${cx + 33} ${y}L${cx + 33} ${y + 8}Q${cx} ${y + 2} ${cx - 33} ${y + 8}Z" fill="#ffffff" stroke="${ink}"/>` +
           `<path d="${twist}" stroke="#e0262f" stroke-width="2" stroke-linecap="round"/>` +
-          `<path d="M${knot} ${y + 4}q${out * 12} -2 ${out * 16} -12l${out * 3} 4q${-out * 2} 10 ${-out * 15} 10zM${knot} ${y + 5}q${out * 12} 4 ${out * 13} 16l${out * 4} -2q${-out * 1} -12 ${-out * 15} -15z" fill="#ffffff" stroke="${ink}" stroke-width="1.2"/>` +
-          `<circle cx="${knot}" cy="${y + 4}" r="4.5" fill="#e0262f" stroke="${ink}" stroke-width="1.2"/>`,
+          tie,
       );
     }
     case "flower-crown": {

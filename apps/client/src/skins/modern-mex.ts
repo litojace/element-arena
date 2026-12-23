@@ -1,3 +1,4 @@
+import { redesignOf } from "../champion-redesign/registry";
 import { putInPaw } from "./arm-seat";
 import { pastNewHead } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
@@ -423,40 +424,35 @@ export const MEX: Record<CharacterId, Design> = {
     else k.put("body", torso(k, blouse, huipil(k, 5) + flowers(k, k.B - 4, 4)));
     const x = hx(k),
       y = k.ht + 8;
-    const crown = [-24, -14, -4, 6, 16, 26]
-      .map((d, i) =>
-        k.lume(
-          "chase",
-          [0, 1, 2, 3, 4]
-            .map((j) => {
-              const a = (j / 5) * Math.PI * 2;
-              return k.circle(
-                x + d + Math.cos(a) * 2.6,
-                y - Math.abs(d) * 0.2 + Math.sin(a) * 2.6,
-                2,
-                FIESTA[i],
-                k.ink,
-                0.25,
-              );
-            })
-            .join("") +
-            k.circle(x + d, y - Math.abs(d) * 0.2, 1.2, GOLD, "none", 0),
-          i,
-          FIESTA[i],
-        ),
-      )
-      .join("");
-    k.put(
-      "flame",
-      (k.side ? "" : crown) +
-        (k.side
-          ? [-6, 4, 14]
-              .map((d, i) =>
-                k.circle(x - k.side * d, y, 3.4, FIESTA[i], k.ink, 0.3),
-              )
-              .join("")
-          : ""),
-    );
+    const flower = (at: number, up: number, i: number) =>
+      k.lume(
+        "chase",
+        [0, 1, 2, 3, 4]
+          .map((j) => {
+            const a = (j / 5) * Math.PI * 2;
+            return k.circle(
+              at + Math.cos(a) * 2.6,
+              up + Math.sin(a) * 2.6,
+              2,
+              FIESTA[i],
+              k.ink,
+              0.25,
+            );
+          })
+          .join("") + k.circle(at, up, 1.2, GOLD, "none", 0),
+        i,
+        FIESTA[i],
+      );
+    const crown = !k.side
+      ? [-24, -14, -4, 6, 16, 26].map((d, i) =>
+          flower(x + d, y - Math.abs(d) * 0.2, i),
+        )
+      : redesignOf(k.id)
+        ? [-22, -12, -2, 8, 18].map((d, i) => flower(x - k.side * d, y, i))
+        : [-6, 4, 14].map((d, i) =>
+            k.circle(x - k.side * d, y, 3.4, FIESTA[i], k.ink, 0.3),
+          );
+    k.put("flame", crown.join(""));
   },
   // Mariachi: a black charro suit with silver botonadura buttons down the
   // sides that glint in a run, a wide red bow tie, a violin on the back,
@@ -538,7 +534,8 @@ export const MEX: Record<CharacterId, Design> = {
         ? fly(hx(k) + k.side * 6, k.ht + 8, 0)
         : fly(hx(k) - 24, k.ht + 8, 0) + fly(hx(k) + 24, k.ht + 8, 1),
     );
-    if (!k.back)
+    // A marigold on each wing, on both its faces for a redesigned one.
+    if (!k.back || redesignOf(k.id))
       k.put(
         "wings",
         (k.side

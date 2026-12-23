@@ -23,6 +23,7 @@ function fakeObject(calls?: Drawn[]) {
     alpha: 1,
     depth: 0,
     texture: { key: "" },
+    list: [],
     frame: { source: { resolution: 1 } },
   };
   const object: any = new Proxy(own, {

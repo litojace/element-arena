@@ -508,6 +508,8 @@ export function coneOn(
   };
 }
 
+/** How far back Astrabun's redesigned ears reach in profile where a moon hangs. */
+const EARS_BACK = 31;
 /**
  * Where a round backdrop of radius `r` (a full moon) sits behind the head,
  * so in profile the head and its ears never hide more than about a third
@@ -527,7 +529,9 @@ export function backdropBehindHead(
 ): { x: number; y: number; mark: string } {
   let x = k.hx,
     y = frontY;
-  if (k.side) {
+  // Behind a redesigned head it hangs at one height in every view.
+  if (k.side && redesignOf(k.id)) x -= k.side * (EARS_BACK + r / 3);
+  else if (k.side) {
     y = headOutline(k).brow;
     const [left, right] = headSpan(k, y);
     x = k.side < 0 ? right + r / 3 : left - r / 3;

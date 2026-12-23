@@ -14,7 +14,6 @@ import {
   ribbonEdge,
 } from "../kit";
 import { sided } from "../limbs";
-import { SOFT_PAW } from "../cast-light";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import { EAR_ROOT } from "./base";
 import { metal, rounded, type Spine } from "./materials";
@@ -33,12 +32,12 @@ import {
   type Fur,
   type Kit,
 } from "./soft";
-import { jointsOf } from "./joints";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { PAWS } from "./limb-motion";
+import { HANGING } from "./limb-motion";
 import { armIn, restingArm, wristOf } from "./arm-rest";
 import { RAISED_WRIST, raisedArms } from "./raised-arm";
-import { restingSleeves } from "./sleeve";
 
 /**
  * Coilemur, cute first: a silly little lemur, tongue out, whose fat ringed
@@ -358,12 +357,6 @@ const cuff = (t: Tones, x: number, y: number, half: number, angle: number) => {
   }</g>`;
 };
 
-/** Up the forearm, so a paw shows past it: middle, half width, angle. */
-const COIL = {
-  front: [126, 145, 7.4, -52],
-  side: [98, 141, 7.6, 40],
-} as const;
-
 const coilemurIn = (b: Build, top: number): Redesign => ({
   palette: {
     light: "#fff7e9",
@@ -372,34 +365,19 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     glow: "#ffd84a",
     accent: "#d67334",
   },
-  ...PAWS,
-  raisedArms: ["down", "left", "up"],
+  ...ownArms(ARM_POSES.coilemur, HANGING, {
+    tail: [106, 157],
+    side: { tail: [112, 157] },
+  }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  pivots: jointsOf({ tail: [106, 157], side: { tail: [112, 157] } }),
-  castHand: { ...SOFT_PAW, up: { ...SOFT_PAW.up, out: 12.5 } },
   draw(ctx) {
-    const { dir, eye, prefix, rest } = ctx;
+    const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),
       t = tonesOf(ctx);
     const { fur } = t;
     const { eye: e, figure } = b;
     const { foot } = figure;
-    const limb = (name: string, edge: string) =>
-      k.form(
-        `${edge}Z`,
-        k.linear(
-          name,
-          [0, 118, 0, 158],
-          [
-            [0, fur.mid],
-            [0.5, fur.coat],
-            [1, fur.mid],
-          ],
-        ),
-        "",
-        { outline: edge },
-      );
     const look = (x: number) => lowered(eye(x, "#ffb02e", e.w, e.h), e.dy);
     // Its copper coils close a sleeve in a cuff's place: the trim runs round
     // the cloth instead, so that front, sleeve and coils stay apart.
@@ -408,10 +386,9 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
       trim: null,
       piping: ctx.sleeve.trim,
     };
-    const sleeves: Layers = sleeve ? restingSleeves(k, dir, sleeve) : {};
     /** An arm in its own pose, its coils round the wrist. */
     const resting = (name: "armL" | "armR") => {
-      const arm = armIn(rest!, dir, name === "armL"),
+      const arm = armIn(ARM_POSES.coilemur, dir, name === "armL"),
         { x, y, angle } = wristOf(arm);
       return restingArm(k, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle);
     };
@@ -426,11 +403,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           ball(k, "body", fur, [100, 152, 36]),
           dot(80, 148, 16, 22, t.cream, 0.95) + underHead(k, fur.deep),
         ),
-        armR: rest
-          ? resting("armR")
-          : limb("arm", figure.arm.side) +
-            (sleeves.armR ?? "") +
-            cuff(t, ...COIL.side),
+        armR: resting("armR"),
         earFar:
           ear(k, t, b, "earFar", shift(b.ear.far)) +
           ear(k, t, b, "earNear", shift(b.ear.near)),
@@ -440,16 +413,6 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
       };
     } else {
       const back = dir === "up";
-      const paw = (out: number) =>
-        limb(`arm${out}`, sided(out)(figure.arm.front)) +
-        ((out < 0 ? sleeves.armL : sleeves.armR) ?? "") +
-        cuff(
-          t,
-          100 + out * (COIL.front[0] - 100),
-          COIL.front[1],
-          COIL.front[2],
-          out * COIL.front[3],
-        );
       layers = {
         tail: magnet(k, t, b.tail.front, b.tail.turns, back),
         legL: stub(k, fur, 100 - foot.out, foot.half),
@@ -460,8 +423,8 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           (back ? backTicks(fur.deep) : dot(100, 150, 21, 21, t.cream, 0.95)) +
             underHead(k, fur.deep),
         ),
-        armL: rest ? resting("armL") : paw(-1),
-        armR: rest ? resting("armR") : paw(1),
+        armL: resting("armL"),
+        armR: resting("armR"),
         earFar:
           ear(k, t, b, "ear-1", sided(-1), back) +
           ear(k, t, b, "ear1", sided(1), back),

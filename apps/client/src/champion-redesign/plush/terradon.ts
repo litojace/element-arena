@@ -1,15 +1,16 @@
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
-import { definitions, dot, flat, line, oval, path } from "../kit";
+import { definitions, dot, flat, line, onItsSide, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { moss } from "./garden";
 import { matte } from "./materials";
 import { blush, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
+import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { RAISED_NAILS, raisedArms } from "./raised-arm";
 import { roundClaws } from "./arm-rest";
@@ -263,12 +264,10 @@ export const terradonPolished: Redesign = {
     glow: "#8ed066",
     accent: "#7e6a55",
   },
-  ...PAWS,
-  raisedArms: ["down", "left", "up"],
+  ...ownArms(ARM_POSES.terradon, HANGING, { tail: [122, 159] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  pivots: jointsOf({ tail: [122, 159] }),
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve, rest }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -287,7 +286,7 @@ export const terradonPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
-          rest,
+          rest: ARM_POSES.terradon,
           marks: { down: plastron(100), left: plastron(80) },
           onArm: {
             left: back ? "" : pauldron(k, t, 75, 126, "stoneL"),
@@ -300,9 +299,7 @@ export const terradonPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
-            under: rest?.front.claws
-              ? roundClaws(RAISED_NAILS, t.fur, rest.front.claws.tone)
-              : "",
+            under: roundClaws(RAISED_NAILS, t.fur, "horn"),
             worn: back ? "" : pauldron(k, t, 0, 0, "stone"),
           })),
         tail: back
@@ -316,7 +313,9 @@ export const terradonPolished: Redesign = {
         wings: shell(k, t, dir, skin),
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(78) : look(79) + look(121),
-        flame: replaced.includes("flame") ? "" : sprout(t, side ? 97 : 100),
+        flame: replaced.includes("flame")
+          ? ""
+          : onItsSide(sprout(t, side ? 97 : 100), dir),
       },
       defs: k.take(),
     };

@@ -8,7 +8,8 @@ import { bodyOf, furOf, headOf, napeTicks } from "./base";
 import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
 import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { ONE_HANGS } from "./limb-motion";
+import { ARM_POSES } from "./arm-poses";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -219,10 +220,9 @@ export const astrabunPolished: Redesign = {
     glow: "#ffe9a3",
     accent: "#8a5cff",
   },
-  ...PAWS,
+  ...ONE_HANGS,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: ["down", "left", "up"],
   propArm: {
     front: 0.05,
     side: 0,
@@ -242,7 +242,7 @@ export const astrabunPolished: Redesign = {
     left: { part: "armR", at: [82, 147] },
     up: { part: "armR", at: [60, 148] },
   },
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve, rest }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left";
@@ -256,7 +256,7 @@ export const astrabunPolished: Redesign = {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
-          rest,
+          rest: ARM_POSES.astrabun,
           fur: t.fur,
           belly: t.white,
           held,

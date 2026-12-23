@@ -1,3 +1,4 @@
+import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { sleeveOf } from "./skins/sleeves";
 import { headSeat } from "./skins/head-seat";
@@ -1264,7 +1265,7 @@ export function creatureLayers(
     feeling: moodEye,
     solid: !!art?.solid,
     skin: look?.skin ?? null,
-    replaced: art?.replaces ?? [],
+    replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
     crowned: !!art?.mythic,
     arms,
     sleeve: sleeveOf(id, art, p),
@@ -1338,9 +1339,8 @@ function dressLayers(
       layers[part] = layers[part]
         .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
         .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
-  const side = dir === "left" || dir === "right";
   if (art.pattern && !flat && !art.pattern.overCostume)
-    layPattern(layers, art.pattern, look, prefix, side);
+    layPattern(id, layers, art.pattern, look, prefix, dir);
   const stage = look.stage ?? 1;
   const extras = [
     ...(art.accessories ?? []),
@@ -1349,10 +1349,10 @@ function dressLayers(
       .map((s) => s.accessory),
   ];
   for (const a of extras)
-    for (const [own, svg] of accessorySvg(a, id, dir, p)) {
+    for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
       // spins with a ring (skinPieceLayer).
-      const part = skinPieceLayer(id, own, svg);
+      const part = underEarLayer(id, dir, a, skinPieceLayer(id, own, svg), svg);
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;
@@ -1385,7 +1385,7 @@ function dressLayers(
   // Cracks in porcelain run over its clothes too, off their trim and the
   // stage's emblems (a Goldmend's).
   if (art.pattern && !flat && art.pattern.overCostume)
-    layPattern(layers, art.pattern, look, prefix, side);
+    layPattern(id, layers, art.pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")

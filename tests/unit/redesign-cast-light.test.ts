@@ -68,8 +68,12 @@ describe("where a redesigned champion casts from", () => {
   });
 });
 
-/** From behind, their hand or wing is out past the body, light and all. */
-const HAND_OUT: CharacterId[] = ["mossloth", "duskveil", "coilemur"];
+/**
+ * From behind, their hand or wing is out past the body, light and all. A paw
+ * that hangs at the side (plush/arm-poses.ts) has its light behind it, glowing
+ * round it.
+ */
+const HAND_OUT: CharacterId[] = ["mossloth", "duskveil"];
 type Move = "basic" | "skill1" | "skill3";
 /** Facing away, up the court. */
 const BACK = -Math.PI / 2;
@@ -129,7 +133,6 @@ describe("a redesigned champion's cast", () => {
   });
   it.each([
     ["mossloth", "skill1"],
-    ["coilemur", "skill1"],
     ["duskveil", "skill3"],
   ] as const)(
     "%s: %s holds the hand in, so its light is behind",

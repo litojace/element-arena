@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   reachLimbs,
+  sewOn,
   type RaisedArms,
 } from "../../apps/client/src/champion-redesign/rig-limbs";
 import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
@@ -51,5 +52,22 @@ describe("a redesigned champion's raised arms", () => {
       armR: false,
     });
     expect(turned.armR.scaleY).toBeGreaterThan(1);
+  });
+});
+
+describe("a costume's pieces on the swinging scarf layer", () => {
+  it("give a little with the wearer but never slide off its back", () => {
+    for (const swing of [-0.55, -0.25, 0.3, 0.8]) {
+      const cape = { rotation: swing };
+      sewOn(cape);
+      expect(Math.sign(cape.rotation)).toBe(Math.sign(swing));
+      expect(Math.abs(cape.rotation)).toBeLessThan(0.08);
+    }
+  });
+
+  it("move as freely as before in small sways", () => {
+    const cape = { rotation: 0.02 };
+    sewOn(cape);
+    expect(cape.rotation).toBeCloseTo(0.02, 2);
   });
 });

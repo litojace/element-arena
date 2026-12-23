@@ -45,47 +45,6 @@ export const GOLDMEND: Fight[] = FIGHTS.map((fight) => ({
   ...fight,
   skins: { name: "goldmend", ids: fight.cast.map((id) => `${id}-goldmend`) },
 }));
-/**
- * The four of the arm trial (plush/arm-trial.ts) at rest, bare and dressed.
- * The player, who looks where the page's own input aims, stands apart.
- */
-const ARM_CAST: CharacterId[] = [
-  "sunbara",
-  "voltkit",
-  "cindrake",
-  "terradon",
-  "lumoth",
-];
-const ROW: Record<keyof typeof COURTS, NonNullable<Fight["standing"]>> = {
-  "frostbite-lake": { x: 780, y: 800 },
-  "lantern-yard": { x: 700, y: 560 },
-};
-export const ARM_TRIAL: Fight[] = Object.entries(ROW).flatMap(([court, row]) =>
-  [undefined, "goldmend", "wa-no-kokoro"].map((name) => ({
-    mode: "teams" as const,
-    court,
-    cast: ARM_CAST,
-    standing: row,
-    ...(name && {
-      skins: { name, ids: ARM_CAST.map((id) => `${id}-${name}`) },
-    }),
-  })),
-);
-/** Six of the champions whose arms the trial changes, all in one fight. */
-const SIX: CharacterId[] = [
-  "voltkit",
-  "cindrake",
-  "terradon",
-  "lumoth",
-  "coilemur",
-  "wombolder",
-];
-export const ARM_COST: Fight[] = [undefined, "goldmend"].map((name) => ({
-  mode: "ffa" as const,
-  court: "frostbite-lake",
-  cast: SIX,
-  ...(name && { skins: { name, ids: SIX.map((id) => `${id}-${name}`) } }),
-}));
 /** What each fighter of a fight wears. */
 export const looksOf = ({ cast, skins }: Fight): RigLook[] =>
   cast.map((id, i) => {

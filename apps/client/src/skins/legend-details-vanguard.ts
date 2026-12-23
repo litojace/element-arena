@@ -6,13 +6,16 @@ import {
   malletHead,
   lanternSpot,
   bladeLine,
+  bladeUnseen,
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import {
+  hexShieldSpot,
   riptideVisor,
-  staffLampSpot,
+  putStaffLamp,
   stoneCirclet,
+  towerSpot,
   vaneSpot,
   sunCrown,
   VANGUARD_LOOK,
@@ -329,14 +332,8 @@ const DETAILS: Details = {
         )
       );
     };
-    k.put(
-      "body",
-      k.back
-        ? shield(k.C + 42, k.B - 12, 1)
-        : k.side
-          ? shield(k.C - k.side * 22, k.B - 6, 0.75)
-          : shield(k.C - 42, k.B - 12, 1),
-    );
+    const { part, x, y, z } = hexShieldSpot(k);
+    k.put(part, shield(x, y, z));
     const base = k.ht + 9;
     // Facets on a shard: a ridge of light and a shaded far half.
     const facet = (x: number, tall: number, lean: number) =>
@@ -436,8 +433,7 @@ const DETAILS: Details = {
       k.rect(x - 2, y + 14, 4, 2.4, 0.8, GOLD, GOLD_D, 0.5) +
       k.rect(x - 2, y + 30, 4, 2.4, 0.8, GOLD, GOLD_D, 0.5) +
       k.path(`M${x} ${y + 64}l-2.4 2.6l2.4 3.4l2.4 -3.4Z`, GOLD, GOLD_D, 0.5);
-    // On the lamp's own layer: from behind the nearest (`scarf`).
-    k.put(k.back ? "scarf" : "flame", lamp(...staffLampSpot(k)));
+    putStaffLamp(k, lamp);
   },
   // Night Cartographer: the star map gets gilt corner brackets, a faint
   // grid and a compass point, and a brass projector at the hip casting it
@@ -564,14 +560,8 @@ const DETAILS: Details = {
         )
       );
     };
-    if (k.back) k.put("body", tower(k.C - 44, k.B - 14, 13));
-    else
-      k.put(
-        "body",
-        k.side
-          ? tower(k.C + k.side * 4, k.B - 10, 7)
-          : tower(k.C + 44, k.B - 14, 13),
-      );
+    const at = towerSpot(k);
+    k.put(at.part, tower(at.x, at.y, at.w));
     const y = k.ht + 12;
     const sprout = (x: number, yy: number, lean: number) =>
       k.line(
@@ -1359,7 +1349,7 @@ DETAILS.astrabun = (k) => {
 const ownRiptide = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownRiptide?.(k);
-  if (k.back) return;
+  if (bladeUnseen(k)) return;
   const { hx, hy, tx, ty } = bladeLine(k);
   const len = Math.hypot(tx - hx, ty - hy),
     ux = (tx - hx) / len,
