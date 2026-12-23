@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Dew | _same_ | 五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。 | _same_ | 다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠. |
+| Dew | 五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。 | 五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。 | 다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠. | 다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -220,18 +220,18 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。 | _same_ | “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요. |
 
-### The Wrong Note · four clues (new first page)
+### Four Clues · four clues (new first page)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | まちがった音 | _same_ | 틀린 음 |
+| title | まちがった音 | 四つの手がかり | 틀린 음 | 네 가지 단서 |
 | Wombolder | _same_ | Cragmuffは、山のせいじゃないって言ってた。 | _same_ | Cragmuff는 산 때문이 아니랬어. |
 | Tidefin | _same_ | Tidelotlは、海のせいじゃないって。 | _same_ | Tidelotl은 바다 때문이 아니랬어요. |
 | Mystowl | _same_ | Inkpurrが言うには、それは猫百匹より隠れるのがうまい。 | _same_ | Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요. |
 | Snoozaku | _same_ | 口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。 | _same_ | 제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠. |
 | Wombolder | _same_ | じゃあ、キーパーの誰でもない。別の何かだ。 | _same_ | 그럼 키퍼들은 아니네. 뭔가 다른 거야. |
 
-### The Wrong Note · if it gets worse (its own page)
+### Four Clues · if it gets worse (its own page)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
@@ -239,7 +239,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | いつか、誰かと手合わせしても、何も聞こえなくなる。 | _same_ | 언젠가는 대련을 해도 아무것도 안 들리게 돼요. |
 | Wombolder | _same_ | …何も？まったく？ | _same_ | …아무것도? 하나도? |
 
-### The Wrong Note · it gets its name
+### Four Clues · it gets its name
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
@@ -248,7 +248,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | 歌は音の集まり。そのどこかに、まちがった音がひとつ混じってる。 | _same_ | 노래에는 음이 있죠. 저 밖 어딘가에 틀린 게 하나 있어요. |
 | Astrabun | _same_ | …まちがった音。 | _same_ | …틀린 음. |
 
-### The Wrong Note · the one who doesn't cheer (new panel)
+### Four Clues · the one who doesn't cheer (new panel)
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |

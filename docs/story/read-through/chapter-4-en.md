@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| Dew | _same_ | All five! This one's mine. It's about a bigger net. |
+| Dew | All five! This one's mine. It's about a bigger net. | All five! This one's mine. It's about waking up on time. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -220,18 +220,18 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | caption | _same_ | FA's Keeper is back in tune. Four so far. Three to go. |
 
-### The Wrong Note · four clues (new first page)
+### Four Clues · four clues (new first page)
 
 | Who | English, today | English, new |
 | --- | --- | --- |
-| title | _same_ | The Wrong Note |
+| title | The Wrong Note | Four Clues |
 | Wombolder | _same_ | Old Cragmuff said it wasn't the mountain. |
 | Tidefin | _same_ | Tidelotl said it wasn't the sea. |
 | Mystowl | _same_ | Inkpurr said it hides better than a hundred cats. |
 | Snoozaku | _same_ | And I had it in my mouth. Loud. Wrong. Then it hid. |
 | Wombolder | _same_ | So it isn't any of the Keepers. It's something else. |
 
-### The Wrong Note · if it gets worse (its own page)
+### Four Clues · if it gets worse (its own page)
 
 | Who | English, today | English, new |
 | --- | --- | --- |
@@ -239,7 +239,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | Then one day you tussle somebody, and hear nothing. |
 | Wombolder | _same_ | …Nothing? At all? |
 
-### The Wrong Note · it gets its name
+### Four Clues · it gets its name
 
 | Who | English, today | English, new |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | Every song has notes. Something out there is a wrong one. |
 | Astrabun | _same_ | …The wrong note. |
 
-### The Wrong Note · the one who doesn't cheer (new panel)
+### Four Clues · the one who doesn't cheer (new panel)
 
 | Who | English, today | English, new |
 | --- | --- | --- |

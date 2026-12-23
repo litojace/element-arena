@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Dew | _same_ | ¡Los cinco! Este es mío. Trata de una red más grande. | _same_ | 五个都在！这个是我的。梦见了一张更大的网。 |
+| Dew | ¡Los cinco! Este es mío. Trata de una red más grande. | ¡Los cinco! Este es mío: sueño que me despierto a tiempo. | 五个都在！这个是我的。梦见了一张更大的网。 | 五个都在！这个是我的，梦见自己准时醒来。 |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -220,18 +220,18 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | caption | _same_ | El Guardián del FA volvió a afinar. Van cuatro. Faltan tres. | _same_ | “发”的守音兽找回了音。这是第四只，还有三只。 |
 
-### The Wrong Note · four clues (new first page)
+### Four Clues · four clues (new first page)
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | La nota equivocada | _same_ | 错音 |
+| title | La nota equivocada | Cuatro pistas | 错音 | 四条线索 |
 | Wombolder | _same_ | El viejo Cragmuff dijo que no era la montaña. | _same_ | 老Cragmuff说，不是山的问题。 |
 | Tidefin | _same_ | Tidelotl dijo que no era el mar. | _same_ | Tidelotl说，不是海的问题。 |
 | Mystowl | _same_ | Inkpurr dijo que eso se esconde mejor que cien gatos. | _same_ | Inkpurr说，它比一百只猫还会躲。 |
 | Snoozaku | _same_ | Y yo lo tuve en la boca. Ruidoso. Equivocado. Y se escondió. | _same_ | 我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。 |
 | Wombolder | _same_ | Entonces no es ningún Guardián. Es otra cosa. | _same_ | 所以，不是哪只守音兽。是别的什么东西。 |
 
-### The Wrong Note · if it gets worse (its own page)
+### Four Clues · if it gets worse (its own page)
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
@@ -239,7 +239,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | Entonces, un día chocarás con alguien y no oirás nada. | _same_ | 那总有一天，你跟人切磋，却再也听不见对方的音。 |
 | Wombolder | _same_ | …¿Nada? ¿Nada de nada? | _same_ | ……一个音都没有？一丁点都没有？ |
 
-### The Wrong Note · it gets its name
+### Four Clues · it gets its name
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
@@ -248,7 +248,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | Toda canción tiene notas. Allá afuera hay una equivocada. | _same_ | 每首歌都有音。外面有一个，是错的。 |
 | Astrabun | _same_ | …La nota equivocada. | _same_ | ……错音。 |
 
-### The Wrong Note · the one who doesn't cheer (new panel)
+### Four Clues · the one who doesn't cheer (new panel)
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |

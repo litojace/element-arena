@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Dew | _same_ | Đủ năm cái! Cái này là mình mơ có lưới to hơn. |
+| Dew | Đủ năm cái! Cái này là mình mơ có lưới to hơn. | Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -220,18 +220,18 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | caption | _same_ | Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba. |
 
-### The Wrong Note · four clues (new first page)
+### Four Clues · four clues (new first page)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| title | _same_ | Nốt Sai |
+| title | Nốt Sai | Bốn Manh Mối |
 | Wombolder | _same_ | Bác Cragmuff nói không phải tại ngọn núi. |
 | Tidefin | _same_ | Tidelotl nói không phải tại biển. |
 | Mystowl | _same_ | Inkpurr nói cái thứ đó trốn giỏi hơn cả trăm con mèo. |
 | Snoozaku | Còn ta từng ngậm nó trong miệng. Rất ồn. Rất sai. Rồi nó trốn mất. | Còn ta từng ngậm nó trong miệng. Ồn. Sai. Rồi nó trốn mất. |
 | Wombolder | _same_ | Vậy là không phải Thú Giữ Nốt nào hết. Là một thứ khác. |
 
-### The Wrong Note · if it gets worse (its own page)
+### Four Clues · if it gets worse (its own page)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
@@ -239,7 +239,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. |
 | Wombolder | _same_ | …Không nghe gì hết? Một chút cũng không? |
 
-### The Wrong Note · it gets its name
+### Four Clues · it gets its name
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | Bài hát nào cũng có nốt nhạc. Ngoài kia có một nốt bị sai. |
 | Astrabun | _same_ | …Nốt sai. |
 
-### The Wrong Note · the one who doesn't cheer (new panel)
+### Four Clues · the one who doesn't cheer (new panel)
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |

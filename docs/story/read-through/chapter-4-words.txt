@@ -278,12 +278,12 @@ ja: 下は見ないで。…って言いながら、いつも見ちゃうんだ�
 ko: 아래 보지 마요. 저는 맨날 보지만요.
 == After side stage S1
 = story.ch4.edge.allFive | Dew
-en: All five! This one's mine. It's about a bigger net.
-vi: Đủ năm cái! Cái này là mình mơ có lưới to hơn.
-es: ¡Los cinco! Este es mío. Trata de una red más grande.
-zh: 五个都在！这个是我的。梦见了一张更大的网。
-ja: 五つぜんぶ！これ、わたしの。もっと大きな網の夢なんだ。
-ko: 다섯 개 다 있네요! 이건 제 꿈이에요. 더 큰 그물 꿈이죠.
+en: All five! This one's mine. It's about waking up on time.
+vi: Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ.
+es: ¡Los cinco! Este es mío: sueño que me despierto a tiempo.
+zh: 五个都在！这个是我的，梦见自己准时醒来。
+ja: 五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。
+ko: 다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠.
 == Before stage T5 · that isn't Mystowl (new page)
 = story.ch4.captain.title | title
 en: Wide Awake
@@ -669,14 +669,14 @@ es: El Guardián del FA volvió a afinar. Van cuatro. Faltan tres.
 zh: “发”的守音兽找回了音。这是第四只，还有三只。
 ja: 「ファ」のキーパーが元の音に戻った。これで四人。残りは三人。
 ko: “파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요.
-== The Wrong Note · four clues (new first page)
+== Four Clues · four clues (new first page)
 = story.ch4.evening.title | title
-en: The Wrong Note
-vi: Nốt Sai
-es: La nota equivocada
-zh: 错音
-ja: まちがった音
-ko: 틀린 음
+en: Four Clues
+vi: Bốn Manh Mối
+es: Cuatro pistas
+zh: 四条线索
+ja: 四つの手がかり
+ko: 네 가지 단서
 = story.ch4.evening.notMountain | Wombolder
 en: Old Cragmuff said it wasn't the mountain.
 vi: Bác Cragmuff nói không phải tại ngọn núi.
@@ -712,7 +712,7 @@ es: Entonces no es ningún Guardián. Es otra cosa.
 zh: 所以，不是哪只守音兽。是别的什么东西。
 ja: じゃあ、キーパーの誰でもない。別の何かだ。
 ko: 그럼 키퍼들은 아니네. 뭔가 다른 거야.
-== The Wrong Note · if it gets worse (its own page)
+== Four Clues · if it gets worse (its own page)
 = story.ch4.evening.gettingWorse | Tidefin
 en: And if it keeps getting worse?
 vi: Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao?
@@ -734,7 +734,7 @@ es: …¿Nada? ¿Nada de nada?
 zh: ……一个音都没有？一丁点都没有？
 ja: …何も？まったく？
 ko: …아무것도? 하나도?
-== The Wrong Note · it gets its name
+== Four Clues · it gets its name
 = story.ch4.evening.weFindIt | Wombolder
 en: Something's going around making the Hum wrong. So we find it.
 vi: Có thứ gì đó đi khắp nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó.
@@ -763,7 +763,7 @@ es: …La nota equivocada.
 zh: ……错音。
 ja: …まちがった音。
 ko: …틀린 음.
-== The Wrong Note · the one who doesn't cheer (new panel)
+== Four Clues · the one who doesn't cheer (new panel)
 = story.ch4.evening.youIn | Tidefin
 en: Mystowl? Are you in?
 vi: Mystowl? Bạn cũng đi chứ?
