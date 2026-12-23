@@ -13,6 +13,7 @@ import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
 import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
+import { PLAZA_BACKDROPS } from "./plaza-fountain";
 import { ROOTS_BACKDROPS } from "./roots";
 import { SHALLOWS_BACKDROPS } from "./shallows";
 import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
@@ -32,6 +33,7 @@ export const BACKDROP_FILES = [
   HOLLOW_BACKDROPS,
   HUM_BACKDROPS,
   PLAIN_BACKDROPS,
+  PLAZA_BACKDROPS,
   ROOTS_BACKDROPS,
   SHALLOWS_BACKDROPS,
   SPIRE_VIEW_BACKDROPS,
@@ -51,6 +53,7 @@ const ALL = {
   ...HOLLOW_BACKDROPS,
   ...HUM_BACKDROPS,
   ...PLAIN_BACKDROPS,
+  ...PLAZA_BACKDROPS,
   ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,
   ...VALE_BACKDROPS,

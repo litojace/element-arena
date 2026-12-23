@@ -62,7 +62,8 @@ export interface SceneBox {
  * so is this one, with lamps in it at the left, which light its cast from
  * that side (cast-light.ts). In all but "late" a caption is cream, not ink.
  */
-export type SceneLight = "late" | "dim" | "night" | "moon" | "lanterns";
+export type SceneLight =
+  "late" | "dusk" | "dim" | "night" | "moon" | "lanterns";
 
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
@@ -74,6 +75,11 @@ export interface Backdrop {
    */
   ground: "painted" | "strip" | "none";
   light?: SceneLight;
+  /**
+   * The side a low sun stands on: the cast's shades reach away from it, as
+   * the picture's own do. None: they lie under the feet.
+   */
+  sun?: "left" | "right";
   /**
    * A dark place with one light in it, drawn live over everybody (never
    * painted in; panel-lamp.ts): where it stands, in percent of its middle

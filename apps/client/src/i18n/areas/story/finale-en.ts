@@ -163,4 +163,12 @@ export const storyFinale = {
   "story.finale.neverANote": "No one. Aura was never a note.",
   "story.finale.twoNotesMeet": "It's what you hear when two notes meet.",
   "story.finale.sinceHello": "You've been making it since your first hello.",
+  // That evening.
+  "story.finale.eightJets":
+    "That evening. Eight jets, and not one of them missed a beat.",
+  "story.finale.sortItselfOut": "Told you it would sort itself out.",
+  "story.finale.hundredYearsAgo": "You said that a hundred years ago.",
+  "story.finale.wasIWrong": "And was I wrong?",
+  "story.finale.howBig": "HOW BIG DOES IT GET?!",
+  "story.finale.wakeMeForThat": "…Wake me up for that one.",
 };

@@ -304,7 +304,14 @@ export function shadowProblems(page: Page) {
         return;
       }
       const s = shade.getBoundingClientRect();
-      const dx = s.x + s.width / 2 - body.middle;
+      // A low sun's shades reach away from it, 22% of their own width off the
+      // feet (story-scenery.css .is-sun-left, .is-sun-right).
+      const away = panel.classList.contains("is-sun-left")
+        ? 0.22
+        : panel.classList.contains("is-sun-right")
+          ? -0.22
+          : 0;
+      const dx = s.x + s.width * (0.5 - away) - body.middle;
       const dy = s.y + s.height / 2 - body.foot;
       if (Math.abs(dx) > s.width * 0.1)
         out.push(`panel ${i}: shadow ${dx.toFixed(1)} px off your middle`);

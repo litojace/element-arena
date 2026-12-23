@@ -39,6 +39,8 @@ import { HOLES_SET } from "./holes";
 import { HOLLOW_SET } from "./hollow";
 import { LANDING_SET } from "./landing";
 import { PEBBLES_SET } from "./pebbles";
+import { PLAZA_SET } from "./plaza";
+import { PLAZA_EVENING_SET } from "./plaza-evening";
 import { RUBBLE_SET } from "./rubble";
 import { SEVEN_CARDS_SET } from "./seven-cards";
 import { SHUTTERS_SET } from "./shutters";
@@ -92,6 +94,8 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   HOLES_SET,
   LANDING_SET,
   PEBBLES_SET,
+  PLAZA_SET,
+  PLAZA_EVENING_SET,
   RUBBLE_SET,
   SEVEN_CARDS_SET,
   SHUTTERS_SET,

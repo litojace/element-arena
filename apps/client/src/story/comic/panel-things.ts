@@ -5,7 +5,7 @@
  */
 import { t } from "../../i18n";
 import { GFX } from "../../hub-art/gfx";
-import type { ComicProp, ComicPuff } from "./comic-types";
+import type { ComicProp, ComicPuff, PictureProp } from "./comic-types";
 import { el, placed } from "./panel-nodes";
 import { timed } from "./timed-picture";
 
@@ -14,6 +14,43 @@ export type PropPicture = (prop: ComicProp) => HTMLCanvasElement | undefined;
 
 /** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
 const ROCK_UNITS = 90;
+
+/** A box in a picture's place that the picture fills, for more to lie on it. */
+function boxOf(picture: HTMLElement, { width, height }: HTMLCanvasElement) {
+  const box = el("div", `${picture.className} is-stack`);
+  box.style.cssText = picture.style.cssText;
+  box.style.aspectRatio = `${width} / ${height}`;
+  picture.className = "sc-prop-art";
+  picture.style.cssText = "";
+  box.append(picture);
+  return box;
+}
+/** Another picture filling the same box (a copy: a node is in one place). */
+function copyOver(over: HTMLCanvasElement, className: string) {
+  const copy = el("canvas", `sc-prop-art ${className}`);
+  copy.width = over.width;
+  copy.height = over.height;
+  copy.getContext("2d")?.drawImage(over, 0, 0);
+  return copy;
+}
+
+/**
+ * Running water's box: the picture, and over it the other one that fades in
+ * and out (PictureProp.runs).
+ */
+function running(
+  picture: HTMLElement,
+  over: HTMLCanvasElement | undefined,
+  { beat, breathes }: NonNullable<PictureProp["runs"]>,
+  source: HTMLCanvasElement,
+) {
+  const box = boxOf(picture, source);
+  box.classList.add("is-running");
+  box.style.setProperty("--beat", `${-beat}ms`);
+  box.classList.toggle("is-breathing", !!breathes);
+  if (over) box.append(copyOver(over, "is-over"));
+  return box;
+}
 
 /**
  * A prop, set to come, move and go, with its words lettered on it. The
@@ -37,14 +74,15 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
+  if (p.runs) {
+    const over = painted?.({ picture: p.runs.picture, spot: p.spot });
+    return [running(picture, over, p.runs, source)];
+  }
   if (!p.words) return [picture];
   // Words ride on the picture: one box the picture fills moves them both.
   const { line, at, left, top, width, height } = p.words;
-  const box = el("div", `${picture.className} is-lettered`);
-  box.style.cssText = picture.style.cssText;
-  box.style.aspectRatio = `${source.width} / ${source.height}`;
-  picture.className = "sc-prop-art";
-  picture.style.cssText = "";
+  const box = boxOf(picture, source);
+  box.classList.add("is-lettered");
   const words = el("span", "sc-lettered", {
     left: `${left}%`,
     top: `${top}%`,
@@ -56,7 +94,7 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   inner.textContent = t(line);
   inner.dataset.line = line;
   words.append(inner);
-  box.append(picture, words);
+  box.append(words);
   return [box];
 }
 

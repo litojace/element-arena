@@ -85,7 +85,7 @@ export interface ThingInHand {
 }
 
 /** A backdrop layer someone can stand in (ComicActor.layer). */
-export type SceneryLayer = Extract<LayerName, "mid" | "near">;
+export type SceneryLayer = LayerName;
 
 export interface ComicActor {
   who: ComicCast;
@@ -355,14 +355,23 @@ export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
   /** In front of the cast (a bucket hanging near the eye). */
   front?: boolean;
+  /** Part of the scenery, its spot in that layer's picture (ComicActor.layer). */
+  layer?: SceneryLayer;
+  /**
+   * Water, running: a second picture in the same box that fades in and out
+   * over it. `beat`: where in its rhythm it starts, ms, so no two agree.
+   */
+  runs?: { picture: string; beat: number; breathes?: boolean };
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, pebbles hop on ground that
-   * hums, a column tips over to its `tilt` (story-scenery.css).
+   * hums, a column tips over to its `tilt`, a jet of water dips low and
+   * rises again, falling water thins out and runs again (story-scenery.css).
    */
   motion?: {
-    kind: "wobble" | "shiver" | "bob" | "swing" | "hop" | "tip";
+    kind:
+      "wobble" | "shiver" | "bob" | "swing" | "hop" | "tip" | "dip" | "falter";
     at: number;
   };
   /**

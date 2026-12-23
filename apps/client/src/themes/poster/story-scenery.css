@@ -269,6 +269,9 @@
 :root[data-ui="poster"] .story-comic .is-light-late .sc-light {
   background: rgba(255, 150, 70, 0.13);
 }
+:root[data-ui="poster"] .story-comic .is-light-dusk .sc-light {
+  background: rgba(96, 52, 128, 0.1);
+}
 :root[data-ui="poster"] .story-comic .is-light-dim .sc-light {
   background: rgba(46, 24, 44, 0.2);
 }
@@ -300,6 +303,7 @@
 :root[data-ui="poster"]
   .story-comic
   :is(
+    .is-light-dusk,
     .is-light-dim,
     .is-light-night,
     .is-light-moon,
@@ -311,6 +315,16 @@
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);
+}
+
+/* A low sun: each shade starts under the feet and reaches away from it. */
+:root[data-ui="poster"] .story-comic .is-sun-left .sc-shade {
+  aspect-ratio: 8 / 1;
+  translate: -28% 40%;
+}
+:root[data-ui="poster"] .story-comic .is-sun-right .sc-shade {
+  aspect-ratio: 8 / 1;
+  translate: -72% 40%;
 }
 
 /* ── things that move on their own (comic-types.ts PictureProp.motion):
@@ -462,6 +476,90 @@
   }
   100% {
     transform: none;
+  }
+}
+
+/* Water, running (PictureProp.runs): the light in it fades in and out, and a
+   jet stands a little higher and lower. For as long as a panel is read. */
+:root[data-ui="poster"] .story-comic .sc-prop.is-stack .sc-prop-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .story-comic .sc-prop.is-running .is-over {
+  opacity: 0.5;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-running
+  .is-over {
+  animation: sc-prop-run 0.45s ease-in-out var(--beat) 60 alternate both;
+}
+:root[data-ui="poster"] .story-comic .sc-prop.is-breathing {
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-breathing
+  .sc-prop-art {
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-breathing
+  .sc-prop-art:not(.is-over) {
+  animation: sc-prop-breathe 0.7s ease-in-out var(--beat) 40 alternate both;
+}
+@keyframes sc-prop-run {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sc-prop-breathe {
+  from {
+    transform: scaleY(0.96);
+  }
+  to {
+    transform: scaleY(1.03);
+  }
+}
+/* The fountain misses a beat: 0.6 s down, 0.5 s low, 0.8 s up. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-dip {
+  animation: sc-prop-dip 1.9s ease-in-out var(--at) both;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-prop.is-falter {
+  animation: sc-prop-falter 1.9s ease-in-out var(--at) both;
+}
+/* Reduce motion: it is the story, so it still falters, as a slow fade. */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.is-shown
+  .sc-prop:is(.is-dip, .is-falter) {
+  animation: sc-prop-falter 3s ease-in-out var(--at) both;
+}
+@keyframes sc-prop-dip {
+  31.6%,
+  57.9% {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes sc-prop-falter {
+  31.6%,
+  57.9% {
+    opacity: 0.12;
   }
 }
 

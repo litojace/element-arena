@@ -35,7 +35,12 @@ import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
 import { thrownNode } from "./panel-shades";
 import { ringsNode } from "./panel-rings";
-import type { ComicActor, ComicPanel, ComicSound } from "./comic-types";
+import type {
+  ComicActor,
+  ComicPanel,
+  ComicProp,
+  ComicSound,
+} from "./comic-types";
 
 /** What a panel needs from the opened comic: each actor's painted pose. */
 export interface PanelCast {
@@ -189,6 +194,9 @@ function sound(s: ComicSound) {
   return node;
 }
 
+/** The scenery layer a prop is part of, if any. */
+const layerOf = (p: ComicProp) => ("picture" in p ? p.layer : undefined);
+
 /**
  * A backdrop layer's slot, filled once the panel has its size
  * (comic-stage.ts), with whoever stands in its picture over it.
@@ -205,10 +213,15 @@ function layer(
   const people = panel.actors.flatMap((a, i) =>
     a.layer === name ? actor(a, i, cast, place) : [],
   );
-  if (people.length) {
+  const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
+  if (people.length || things.length) {
     // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
     const figures = el("div", "sc-figures");
+    for (const p of things)
+      if (!isFront(p)) figures.append(...propNodes(p, cast.prop));
     figures.append(...people);
+    for (const p of things)
+      if (isFront(p)) figures.append(...propNodes(p, cast.prop));
     slot.append(figures);
   }
   return slot;
@@ -238,6 +251,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
   if (light) figure.classList.add(`is-light-${light}`);
+  if (place.sun) figure.classList.add(`is-sun-${place.sun}`);
   if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
@@ -250,7 +264,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   for (const name of layers)
     if (name !== "near") shot.append(layer(name, panel, cast, place));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
-  const props = panel.props ?? [];
+  const props = (panel.props ?? []).filter((p) => !layerOf(p));
   for (const p of props)
     if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
