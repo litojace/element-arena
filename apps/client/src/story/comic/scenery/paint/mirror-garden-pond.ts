@@ -13,6 +13,7 @@ import {
   mix,
   pen,
   rng,
+  shadowLayer,
   texture,
   tone,
   valueNoise,
@@ -208,6 +209,9 @@ export function floatLap(c: Ctx) {
   }
 }
 
+/** Shade on water is a deeper blue, not the ground's warm one ("r,g,b"). */
+const UNDER_WATER = "14,58,76";
+
 /**
  * The shade of somebody in the air, on the water: soft, darkest in the
  * middle, and broken by the ripples that cross it.
@@ -216,14 +220,16 @@ export function hoverShade(c: Ctx) {
   const { w, h } = GARDEN_BOXES.hoverShade;
   const cx = w / 2,
     cy = h / 2;
-  castShade(
+  shadowLayer(
     c,
     (g) => {
       g.beginPath();
       g.ellipse(cx, cy, w * 0.31, h * 0.27, 0, 0, TAU);
       g.fill();
     },
+    0.42,
     11,
+    UNDER_WATER,
   );
   // [from the middle, down, half its length, how strong]
   for (const [dx, dy, half, a] of [

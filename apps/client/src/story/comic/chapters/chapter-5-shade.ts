@@ -260,7 +260,7 @@ const comeOn: ComicPanel = {
       who: "lumoth",
       pose: "idle",
       facing: "right",
-      spot: { x: 26, bottom: 13, height: 36 },
+      spot: { x: 22, bottom: 11, height: 36 },
     },
     {
       who: "halcyra",
@@ -268,9 +268,9 @@ const comeOn: ComicPanel = {
       facing: "right",
       has: { ...CLOTH, x: 19, up: -10, until: 1500 },
       holds: [{ at: 2700, pose: "idle" }],
-      begins: { x: -14, up: 14 },
+      begins: { x: -13, up: 14 },
       legs: [
-        { at: 2700, ms: 420, to: { x: -8, up: 0 }, leap: 5 },
+        { at: 2700, ms: 420, to: { x: -9, up: 0 }, leap: 5 },
         { at: 3500, ms: 1100, to: { x: 0 }, gait: "walk" },
       ],
       spot: { x: 63, bottom: 11, height: 38 },
@@ -278,7 +278,7 @@ const comeOn: ComicPanel = {
     {
       ...YOU,
       facing: "right",
-      spot: { x: 42, bottom: 14, height: 40 },
+      spot: { x: 34, bottom: 14, height: 40 },
     },
   ],
   bubbles: [
