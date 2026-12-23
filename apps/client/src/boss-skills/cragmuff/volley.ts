@@ -1,5 +1,5 @@
 // Rock Volley: a handful of great rocks fills the cone. All land as it
-// strikes and stay there, a third of each in the floor it broke. What it hits
+// strikes and plunge into the floor, so what lies there is low. What it hits
 // is the cone: its floor scoured, its edges chipped, up to what a pillar hides.
 import type { BossCast } from "../../boss-performance";
 import { pillarStop } from "../../grumble-attack-fx";
@@ -112,7 +112,7 @@ export function volleyWarning(stage: Stage, w: RaidWarning) {
     });
   }
 }
-/** It lies where it struck, sunk in the floor, and settles there. */
+/** It lies where it struck, most of it in the floor, and settles there. */
 function drawSunk(stage: Stage, b: Boulder, age: number, fade: number) {
   stage.fx.floorSolid
     .fillStyle(0x1c0f08, 0.34 * fade)

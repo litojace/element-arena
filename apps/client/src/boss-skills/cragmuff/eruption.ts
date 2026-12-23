@@ -91,21 +91,21 @@ interface Erupted {
   columns: (Heaved & { picture: string })[];
   stones: Throw[];
 }
-/** A low clump in the middle and those that stand shoulder to shoulder round it. */
+/** Clumps that stand shoulder to shoulder round the rim. The middle is left to
+ * whoever it came up under: broken floor, pale, so they show against it. */
 export function columnsIn(low: boolean, { cast }: Landing, seed: number) {
   const round = low ? 4 : 5;
-  return Array.from({ length: round + 1 }, (_, i) => {
-    const s = seed + i * 7,
+  return Array.from({ length: round }, (_, i) => {
+    const s = seed + 7 + i * 7,
       // One right in front: those beside the raider stand clear of them.
-      angle = TAU / 4 + ((i + 0.12 * hash(s)) / round) * TAU,
-      far = i ? cast.radius * 0.65 : 0;
+      angle = TAU / 4 + ((i + 1 + 0.12 * hash(s)) / round) * TAU,
+      far = cast.radius * 0.65;
     return {
       x: cast.x + Math.cos(angle) * far,
-      // The middle one is behind whoever it came up under.
-      y: cast.y + (i ? Math.sin(angle) * far : 4),
+      y: cast.y + Math.sin(angle) * far,
       angle,
-      scale: (cast.radius / 100) * (i ? 0.84 : 0.8),
-      rises: i ? 0.02 + 0.05 * hash(s + 3) : 0,
+      scale: (cast.radius / 100) * 0.84,
+      rises: 0.02 + 0.05 * hash(s + 3),
       sinks: 0.62 + 0.2 * hash(s + 4),
       seed: s,
       picture: `basalt-${s % 3}`,

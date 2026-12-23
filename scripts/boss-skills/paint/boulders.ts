@@ -27,7 +27,8 @@ float map(vec3 p){gId=1.;return .75*crag(local(p));}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(raw(local(p),n),1.);}`,
 };
 
-/** Where it came down: a third of it is in the floor, which broke round it. */
+/** Where it came down: more than half of it is in the floor, which broke round
+ * it, so what is left is low, and never looks like something to hide behind. */
 export const sunk: Sculpture = {
   name: "sunk",
   width: 136,
@@ -38,14 +39,14 @@ export const sunk: Sculpture = {
   inkWidth: 1.5,
   frames: [0, 1, 2].map((i) => ({ t: i / 3, seed: 91 + i * 4 })),
   form: `${STONE}${BROKEN}${CRAG}
-vec3 local(vec3 p){p.z-=3.;p.xz=rot(.35+uT)*p.xz;p.xy=rot(.6+uT*4.)*p.xy;return p;}
+vec3 local(vec3 p){p.z+=19.;p.xz=rot(.35+uT)*p.xz;p.xy=rot(.6+uT*4.)*p.xy;return p;}
 const float RIM=1.;
 /** The court's floor, tipped up all round it: its broken edge hides the foot. */
 float rim(vec3 p){
  float d=1e3;
  for(int i=0;i<9;i++){float f=float(i)+3.,a=(float(i)+.5*h11(f))/9.*6.28318;
-  vec3 c=p;c.xy=rot(-a)*c.xy;c-=vec3(37.+3.*h11(f+4.),0.,5.);
-  c.xz=rot(RIM*(.55+.3*h11(f+8.)))*c.xz;
+  vec3 c=p;c.xy=rot(-a)*c.xy;c-=vec3(36.+3.*h11(f+4.),0.,1.5);
+  c.xz=rot(RIM*(.3+.22*h11(f+8.)))*c.xz;
   vec3 b=vec3(9.+4.*h11(f+2.),11.+5.*h11(f+6.),3.2);
   d=min(d,max(box(c,b),dot(c.xy,normalize(vec2(.5,h11(f+9.)-.5)))-7.));}
  return d+(fbm(p*.2)-.5)*1.6;}

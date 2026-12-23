@@ -5,6 +5,7 @@ import cragmuff from "../../apps/client/src/boss-skills/sheets/cragmuff.json";
 import tidelotl from "../../apps/client/src/boss-skills/sheets/tidelotl.json";
 import lagoon from "../../apps/client/src/boss-skills/sheets/tidelotl-lagoon.json";
 import {
+  clearOfMarks,
   clearOfPillars,
   heavedRings,
 } from "../../apps/client/src/boss-skills/cragmuff/rock";
@@ -173,11 +174,12 @@ describe("Ground Slam", () => {
   it("stands out to the circle that hits, never past it", () => {
     for (const rings of [SLABS, FEW_SLABS]) {
       for (const seed of [3, 77, 1202]) {
+        // To its foot's outer side, 27 px out from its middle at size 1.
         const far = heavedRings(800, 450, 240, rings, RING_DELAY, 1, seed).map(
-          (h) => Math.hypot(h.x - 800, h.y - 450),
+          (h) => Math.hypot(h.x - 800, h.y - 450) + 27 * h.scale,
         );
         expect(Math.max(...far)).toBeLessThanOrEqual(240);
-        expect(Math.max(...far)).toBeGreaterThan(240 * 0.82);
+        expect(Math.max(...far)).toBeGreaterThan(240 * 0.88);
       }
     }
   });
@@ -192,6 +194,32 @@ describe("Ground Slam", () => {
     expect(kept).not.toContain(rock[7]);
     expect(kept.length).toBeGreaterThan(rock.length - 4);
     expect(clearOfPillars(rock, [{ ...through, broken: true }])).toEqual(rock);
+  });
+  it("never stands on the Twin Slam's second warning, or hides its edge", () => {
+    const rock = heavedRings(1230, 450, 245, SLABS, 0, 1, 9),
+      drawn = (h: (typeof rock)[number], x: number, y: number) =>
+        Math.abs(x - h.x) < 50 * h.scale &&
+        y > h.y - 90 * h.scale &&
+        y < h.y + 50 * h.scale;
+    // A raider's width off, and squeezed onto the first by a wall.
+    for (const [x, kept] of [
+      [1230 - 492, rock.length],
+      [1230 - 300, rock.length - 1],
+    ] as const) {
+      const second = { x, y: 450, radius: 185 },
+        left = clearOfMarks(rock, [second]);
+      expect(left.length).toBeGreaterThan(rock.length / 2);
+      expect(left.length).toBeLessThanOrEqual(kept);
+      for (const h of left)
+        for (let a = 0; a < 6.28; a += 0.05)
+          expect(
+            drawn(
+              h,
+              second.x + Math.cos(a) * second.radius,
+              second.y + Math.sin(a) * second.radius,
+            ),
+          ).toBe(false);
+    }
   });
   it("cracks the floor inside the circle", () => {
     const { cracks, plates } = fracture(0, 0, 240, 11, 12, 9);

@@ -10,6 +10,7 @@ import { thrownRound, type Throw } from "../kit/thrown";
 import {
   breakLight,
   breakLook,
+  clearOfMarks,
   clearOfPillars,
   drawBillow,
   drawBroken,
@@ -32,13 +33,14 @@ interface Broken {
 type Slam = Landing<Broken>;
 
 /** Rings of slabs, the lip of a crater: [share of the radius, how many, size],
- * for a circle of 270; a smaller one has room for fewer. */
+ * for a circle of 270; a smaller one has room for fewer. Their feet stay
+ * inside what it hits. */
 export const SLABS: [number, number, number][] = [
-  [0.47, 6, 0.66],
-  [0.85, 15, 1],
+  [0.46, 6, 0.66],
+  [0.8, 15, 1],
 ];
 /** The same on Low: fewer. */
-export const FEW_SLABS: typeof SLABS = [[0.85, 7, 1.05]];
+export const FEW_SLABS: typeof SLABS = [[0.8, 7, 1.05]];
 /** Between one ring and the next (s): all up within a tenth of the hit. */
 export const RING_DELAY = 0.045;
 /** They stand this long before they sink back (s). */
@@ -89,17 +91,23 @@ export function drawSlam(stage: Stage, hit: Slam) {
     seed = cast.id * 17,
     { fx, low, chapter } = stage;
   kept.floor ??= fracture(x, y, radius, low ? 8 : 11, 11 + chapter * 2, seed);
-  kept.rock ??= clearOfPillars(
-    heavedRings(
-      x,
-      y,
-      radius,
-      ringsFor(radius, low ? FEW_SLABS : SLABS),
-      RING_DELAY,
-      HOLDS,
-      seed,
+  kept.rock ??= clearOfMarks(
+    clearOfPillars(
+      heavedRings(
+        x,
+        y,
+        radius,
+        ringsFor(radius, low ? FEW_SLABS : SLABS),
+        RING_DELAY,
+        HOLDS,
+        seed,
+      ),
+      stage.state.raid!.pillars,
     ),
-    stage.state.raid!.pillars,
+    // The Twin Slam's second ring is on the floor already.
+    stage.state.raid!.warnings.filter(
+      (w) => w.at > stage.state.time && w.kind === cast.kind,
+    ),
   );
   kept.stones ??= thrownRound(
     x,

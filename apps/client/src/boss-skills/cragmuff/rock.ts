@@ -95,6 +95,26 @@ export const clearOfPillars = (
           h.y < p.y + PILLAR.below,
       ),
   );
+/** How far a slab's picture reaches from its ground point, at its size 1 (px). */
+const SLAB = { across: 58, up: 93, down: 55 };
+/** Rock that would stand on another warning's circle, or hide its edge, stays
+ * down: the next blow is what matters now. */
+export const clearOfMarks = (
+  rock: readonly Heaved[],
+  marks: readonly { x: number; y: number; radius: number }[],
+) =>
+  rock.filter(
+    ({ x, y, scale }) =>
+      !marks.some((m) => {
+        const dx = Math.max(0, Math.abs(m.x - x) - SLAB.across * scale),
+          dy = Math.max(
+            0,
+            y - SLAB.up * scale - m.y,
+            m.y - y - SLAB.down * scale,
+          );
+        return Math.hypot(dx, dy) < m.radius;
+      }),
+  );
 /** The tint of rock whose heat has gone: dull, so it reads as harmless. */
 export const COLD = 0xa39a98;
 /** The slab that leans as this piece does. */

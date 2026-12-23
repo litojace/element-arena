@@ -122,6 +122,8 @@ it("the basalt is never above the feet of who stands in its middle", () => {
     for (let id = 1; id < 30; id++) {
       const at = { ...cast("eruption", { x: 0, y: 0, radius: 100 }), id };
       for (const c of columnsIn(low, { cast: at } as Landing, id * 17)) {
+        // The middle is pale floor, so a dark raider shows on it.
+        expect(Math.hypot(c.x, c.y) - 38 * c.scale).toBeGreaterThan(24);
         // What is behind the raider hides nothing of them.
         if (c.y <= WORLD_ART.fighterFeet) continue;
         if (Math.abs(c.x) > 24 + 38 * c.scale) continue;
