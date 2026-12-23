@@ -188,8 +188,14 @@ const spiral = stillThing((g, p) => {
     const [x0, x1, w] = t,
       body = [x0 + 0.5, x1 - 0.5, w] as unknown as (typeof TURNS)[number];
     shape(g, put(p, barrel(body, -1, 1)), SPIRAL.base);
-    shape(g, put(p, barrel(body, -0.92, -0.35)), SPIRAL.lit);
-    shape(g, put(p, barrel(body, 0.4, 1)), SPIRAL.shade);
+    // Bands that follow its curve: edge to edge, as they aren't convex.
+    for (const [top, low, tone] of [
+      [-0.92, -0.35, SPIRAL.lit],
+      [0.4, 1, SPIRAL.shade],
+    ]) {
+      const round = put(p, barrel(body, top, low));
+      strip(g, round.slice(0, 3), round.slice(3).reverse(), tone);
+    }
   }
   // Its mouth.
   const mouth = (by: number): Corner[] =>
