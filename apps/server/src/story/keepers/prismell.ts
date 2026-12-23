@@ -89,10 +89,11 @@ const lanceAt = ({ arena }: RaidStoryContext, p: Fighter) =>
 /**
  * Chapter 5's Keeper stage (keepers.ts). Its health is measured
  * (docs/balance-runs/story-c5.md): the trail for a fight of just under four
- * minutes, the Encore for about three wins in four by the human-like bot.
+ * minutes, the Encore for about two wins in three by the human-like bot.
  */
 export const PRISMELL: StoryKeeper = {
-  health: { trail: 1.1, encore: 1.4 },
+  health: { trail: 2.3, encore: 1.8 },
+  encoreDamage: 1.4,
   phase: grayIsAColor,
   hint: prismellAllies,
 };

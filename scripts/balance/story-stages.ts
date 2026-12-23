@@ -17,7 +17,8 @@
  * STORY_SEED (default 9000) picks another set of seeded games;
  * STORY_ALLY_OVERRIDE (JSON, e.g. {"targetWeight":0.2}) tries other numbers
  * for the ally rule (packages/shared/src/story/allies.ts) in this run, and
- * STORY_KEEPER_OVERRIDE (e.g. {"health":1.5}) for the Keeper stage's;
+ * STORY_KEEPER_OVERRIDE (e.g. {"health":1.5,"encoreHealth":2}) for the
+ * Keeper stage's, a Keeper's own numbers too (server story/keepers/);
  * STORY_STAGE_OVERRIDE (JSON, stage id to fields, e.g.
  * {"c1-t3":{"foes":[…]}}) tries other rows for a stage.
  */
@@ -27,6 +28,7 @@ import {
   STORY_ALLY,
   STORY_KEEPER,
 } from "../../packages/shared/src/story/allies.ts";
+import { STORY_KEEPERS } from "../../apps/server/src/story/keepers/keepers.ts";
 import { storyRoomPlan } from "../../packages/shared/src/story/room-plan.ts";
 import { BotBrain, type BotLevel } from "../../apps/server/src/bot.ts";
 import {
@@ -44,10 +46,20 @@ const only = listed?.length ? listed : undefined;
 const encore = process.argv[5] === "encore";
 const base = +(process.env.STORY_SEED ?? 9000);
 Object.assign(STORY_ALLY, JSON.parse(process.env.STORY_ALLY_OVERRIDE ?? "{}"));
-Object.assign(
-  STORY_KEEPER,
-  JSON.parse(process.env.STORY_KEEPER_OVERRIDE ?? "{}"),
-);
+const keeperRow = JSON.parse(process.env.STORY_KEEPER_OVERRIDE ?? "{}") as {
+  health?: number;
+  encoreHealth?: number;
+  encoreDamage?: number;
+};
+Object.assign(STORY_KEEPER, keeperRow);
+for (const keeper of Object.values(STORY_KEEPERS)) {
+  if (keeper.health)
+    keeper.health = {
+      trail: keeperRow.health ?? keeper.health.trail,
+      encore: keeperRow.encoreHealth ?? keeper.health.encore,
+    };
+  keeper.encoreDamage = keeperRow.encoreDamage ?? keeper.encoreDamage;
+}
 const rows = JSON.parse(process.env.STORY_STAGE_OVERRIDE ?? "{}") as Record<
   string,
   object
