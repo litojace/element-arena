@@ -109,3 +109,25 @@ were last made lighter):
 | Nightmare Pulse | 1.94 → 2.00       | 2.02 → 2.10         | 1.58 → 1.62      |
 | Nightfall       | 2.29 → 2.16       | 2.23 → 2.31         | 1.68 → 1.65      |
 | Shade Pounce    | 2.46 → 2.43       | 2.51 → 2.50         | 1.80 → 1.77      |
+
+## Snoozaku
+
+| Attack                 | High                      | Medium                    | Low                       |
+| ---------------------- | ------------------------- | ------------------------- | ------------------------- |
+| Lullaby                | 0.01 / 0.00 → 0.03 / 0.03 | 0.01 / 0.00 → 0.03 / 0.03 | 0.01 / 0.00 → 0.02 / 0.01 |
+| Trunk Slam             | 0.07 / 0.04 → 0.08 / 0.05 | 0.07 / 0.04 → 0.16 / 0.06 | 0.05 / 0.03 → 0.10 / 0.03 |
+| Dream Bubbles          | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 | 0.02 / 0.01 → 0.01 / 0.01 |
+| Falling Stars          | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.15 / 0.07 | 0.11 / 0.09 → 0.08 / 0.05 |
+| Whale Song ★           | 0.10 / 0.01 → 0.30 / 0.23 | 0.10 / 0.01 → 0.30 / 0.23 | 0.10 / 0.01 → 0.15 / 0.11 |
+| Dream solved           | 0.01 / 0.00 → 0.03 / 0.01 | 0.01 / 0.00 → 0.05 / 0.02 | 0.01 / 0.00 → 0.03 / 0.01 |
+| Nightmare              | 0.08 / 0.04 → 0.16 / 0.06 | 0.08 / 0.04 → 0.16 / 0.06 | 0.08 / 0.04 → 0.08 / 0.03 |
+| New chapter            | 0.01 / 0.01 → 0.16 / 0.09 | 0.01 / 0.01 → 0.16 / 0.09 | 0.01 / 0.01 → 0.07 / 0.04 |
+| Beaten                 | 0.08 / 0.06 → 0.07 / 0.06 | 0.07 / 0.05 → 0.06 / 0.06 | 0.06 / 0.05 → 0.04 / 0.04 |
+| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.16 / 0.12 | 0.00 / 0.00 → 0.15 / 0.12 | 0.00 / 0.00 → 0.08 / 0.07 |
+
+Trunk Slam was made lighter after Medium was measured, so Medium's number is
+from before that. Thunder Snore is the signature: 0.30 at High and Medium and
+0.15 at Low are its ceilings. A new chapter and Dream Tide have nothing to be
+compared with today. Falling Stars and Nightmare are at the 0.15 of the other
+attacks, or a hair over, for the moment they land. The dark that Thunder Snore
+and Dream Tide lay over the court isn't in these numbers.
