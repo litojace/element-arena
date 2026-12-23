@@ -147,15 +147,16 @@ export const tear: Sculpture = {
   frames: [0.3, 0.65, 1].map((t) => ({ t, seed: 2 })),
   form: `${CABLE_FORM}
 float lip(vec3 p){float saw=abs(fract(p.y/17.+.2*sign(p.x))-.5)*2.;return mix(14.,47.,uT)+(saw-.5)*17.-abs(p.y)*.12;}
+/** Which of its fine wires this is over, wound round it at a slant. */
+float wire(vec3 p){return p.y/7.4+p.x/22.;}
 float map(vec3 p){float open=lip(p)-abs(p.x),d=max(hull(p),open*.6);gId=1.;
- // Seven strands of copper, twisted, the outer ones sprung.
- for(int i=0;i<7;i++){float f=float(i)-3.,mid=1.-pow(clamp(abs(p.x)/60.,0.,1.),2.);
-  float y=f*9.6+sin(p.x*.11+f*1.7)*2.4+f*mid*1.3*uT,z=5.+3.*cos(p.x*.11+f*1.7)+mid*uT*(3.-abs(f)*.4);
-  float s=max((length(vec2(p.y-y,p.z-z))-4.5)*.8,-open-5.);if(s<d){d=s;gId=2.;}}
+ float y=abs(p.y)/(H-7.),round_=7.*pow(max(0.,1.-pow(y,3.)),.6),f=fract(wire(p))-.5,
+  core=max(max(p.z-round_-2.6*sqrt(max(0.,1.-3.6*f*f)),-p.z-.5),abs(p.y)-H+7.)*.5;
+ if(core<d){d=core;gId=2.+mod(floor(wire(p)),2.);}
  return d;}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  if(id>1.5){vec3 c=metal(n,v,COPPER0,COPPER1,COPPER2,COPPER3);
-  return vec4(mix(c,SPARK,smoothstep(30.,0.,abs(p.x))*.35*uT),1.);}
+  return vec4(mix(c,SPARK,smoothstep(30.,0.,abs(p.x))*.3*uT)*(id>2.5?.9:1.),1.);}
  vec3 c=rubber(n,v);float in_=abs(p.x)-lip(p);
  return vec4(mix(c,RUBBER3,smoothstep(5.,2.,in_)*.8),1.);}`,
 };

@@ -376,6 +376,17 @@ describe("Mirror Charge", () => {
         expect(Math.abs(at.x - twin.x), `${dx}`).toBeGreaterThan(80);
     }
   });
+  it("keeps the two signs apart as the twins pass, and never jumps", () => {
+    let was: number | undefined;
+    for (let dx = -200; dx <= 200; dx += 4) {
+      const p = { x: 800, y: 300 },
+        other = { x: 800 + dx, y: 312 },
+        [a, b] = [twinSignAt(p, other), twinSignAt(other, p)];
+      expect(Math.hypot(a.x - b.x, a.y - b.y), `${dx}`).toBeGreaterThan(75);
+      if (was !== undefined) expect(Math.abs(a.y - was)).toBeLessThan(14);
+      was = a.y;
+    }
+  });
   it.each([0, 1, 4, 6])("has a hoop for each hit it needs after %i", (hits) => {
     const { placed } = shown(
       false,

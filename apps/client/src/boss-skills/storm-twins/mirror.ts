@@ -115,13 +115,23 @@ function tether(stage: Stage, from: Point, to: Point, sign: number) {
 }
 /** Where a twin's half hangs: beside its head, its face clear (px). */
 const BESIDE = { x: 92, y: -92, over: 70 };
+/** Two signs with their countdowns, side by side (px). */
+const SIGNS_APART = 76;
 /** On the side away from the other twin; over its head as they pass. */
-export function twinSignAt(p: Point, other: Point | undefined): Point {
+function besideHead(p: Point, other: Point | undefined): Point {
   const turn = smooth(((other?.x ?? p.x + 60) - p.x + 60) / 120) * Math.PI;
   return {
     x: p.x + BESIDE.x * Math.cos(turn),
     y: p.y + BESIDE.y - BESIDE.over * Math.sin(turn),
   };
+}
+/** Its own place, and over the front twin's sign where the two would meet. */
+export function twinSignAt(p: Point, other: Point | undefined): Point {
+  const own = besideHead(p, other);
+  if (!other || p.y > other.y || (p.y === other.y && p.x > other.x)) return own;
+  const front = besideHead(other, p),
+    clear = Math.sqrt(Math.max(0, SIGNS_APART ** 2 - (own.x - front.x) ** 2));
+  return { x: own.x, y: Math.min(own.y, front.y - clear) };
 }
 /** Everybody's sign, and whom each has to hit (once, for both twins). */
 export function drawMirrorSigns(stage: Stage, m: StormMirror) {
