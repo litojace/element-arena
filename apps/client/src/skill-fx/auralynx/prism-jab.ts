@@ -50,19 +50,24 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       fx.floorSolid
         .fillStyle(0x2c2358, 0.22 * whole)
         .fillEllipse(nose.x - dx * 15, nose.y + 12, 42, 9);
-      // Where it came through, thin and gone before it breaks.
+      // Where it came through: light fanned from her paw, thin, and gone
+      // before it breaks.
       const fades = 1 - smoothstep(0.04, BREAKS, t);
       for (let i = 0; i < 3; i++)
         leaf(
           g,
           {
-            x: paw.x - dy * (i - 1) * 6,
-            y: paw.y + dx * (i - 1) * 6,
+            x: paw.x - dy * (i - 1) * 2,
+            y: paw.y + dx * (i - 1) * 2,
           },
-          { x: nose.x - dx * 34, y: nose.y - dy * 34 },
+          {
+            x: nose.x - dx * 34 - dy * (i - 1) * 5,
+            y: nose.y - dy * 34 + dx * (i - 1) * 5,
+          },
           4,
           PRISM[i],
           0.8 * fades,
+          0,
         );
       POINTS.forEach(({ back, long, half, turn, hue }, i) =>
         shard(
