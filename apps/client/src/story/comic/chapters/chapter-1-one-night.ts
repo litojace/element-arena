@@ -98,9 +98,9 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             },
             {
               text: "mm~",
-              // Under the acorn, clear of Mayor Plod's bubble over it.
-              x: 84,
-              bottom: 1,
+              // Beside the acorn, clear of its face and of the bubble over it.
+              x: 89,
+              bottom: 5,
               tilt: -6,
               size: "soft",
               at: 4600,
