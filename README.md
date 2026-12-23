@@ -11,6 +11,15 @@ The code and the attack table are on `claude/boss-skills-2-0`
   moves, in the order Cragmuff, Tidelotl, Inkpurr, Snoozaku, Prismell,
   Lumiwick, the twins.
 
+## On the new bodies: `<boss>/new-body-before-after.webp`
+
+Start here for Cragmuff, Tidelotl, Snoozaku and Inkpurr. The new attacks on the
+bosses' new bodies (Bosses 2.0, `claude/bosses-2-0`), and under each row
+today's attack on today's body, at the same moments of the same recorded fight:
+High, 844×390. Five moments: 0.1 s before the strike, then 0.05, 0.25, 0.6 and
+1.2 s after it. A new chapter, a defeat, a solved dream and an island that sinks
+have no strike: their five are spread evenly.
+
 ## Pilot, finished: `pilot-final/`
 
 The two directions chosen on 22 Dec: Cragmuff's Broken Court and Tidelotl's
