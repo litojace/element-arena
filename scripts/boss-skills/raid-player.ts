@@ -44,7 +44,10 @@ export interface FrameCost {
   particles: number;
   /** Painted effect pictures' area, in screens (the engine's and the flipbook's). */
   pictures: number;
-  /** Flat color's area, in screens (flat-cover.ts). */
+  /**
+   * What lies over the court in one layer, in screens: flat color
+   * (flat-cover.ts), and the part in view of a picture wider than the view.
+   */
   flat: number;
   draws: number;
   /** The game's own step, its drawing waited for (ms, this machine's). */
@@ -217,7 +220,7 @@ export class RaidPlayer {
   async step(frame: number): Promise<FrameCost> {
     await this.push(frame);
     await this.page.clock.runFor(1000 / FPS);
-    const { layers, view, ...cost } = await this.page.evaluate(() => {
+    const { layers, wide, view, ...cost } = await this.page.evaluate(() => {
       const w = window as any,
         s = w.__arenaPerf.fx(),
         steps = w.__steps.splice(0),
@@ -225,9 +228,27 @@ export class RaidPlayer {
         { zoom } = scene.cameras.main,
         screen = scene.scale.width * scene.scale.height;
       let pictures = s.pictureCover ?? 0;
-      for (const o of scene.children.list)
+      const sight = scene.cameras.main.worldView,
+        wide: number[] = [];
+      for (const o of scene.children.list) {
+        if (
+          o.visible &&
+          o.texture?.key?.startsWith("boss-skills-") &&
+          o.displayWidth * o.displayHeight > sight.width * sight.height
+        ) {
+          pictures -= (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
+          const box = o.getBounds(),
+            seen = (from: number, to: number, a: number, b: number) =>
+              Math.max(0, Math.min(to, b) - Math.max(from, a));
+          wide.push(
+            (seen(box.x, box.right, sight.x, sight.right) *
+              seen(box.y, box.bottom, sight.y, sight.bottom)) /
+              (sight.width * sight.height),
+          );
+        }
         if (o.visible && o.texture?.key === "raid-spell-flipbook")
           pictures += (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
+      }
       return {
         glow: s.glowCover,
         essential: s.essentialCover,
@@ -243,6 +264,7 @@ export class RaidPlayer {
             o.__wiped = false;
             return o.commandBuffer.map(Number);
           }) as number[][],
+        wide,
         view: (({ x, y, width, height }) => ({ x, y, width, height }))(
           scene.cameras.main.worldView,
         ) as View,
@@ -250,7 +272,9 @@ export class RaidPlayer {
     });
     return {
       ...cost,
-      flat: layers.reduce((sum, layer) => sum + flatCover(layer, view), 0),
+      flat:
+        layers.reduce((sum, layer) => sum + flatCover(layer, view), 0) +
+        wide.reduce((sum, cover) => sum + cover, 0),
     };
   }
   /** What every texture of the fight takes in memory (MB). */
