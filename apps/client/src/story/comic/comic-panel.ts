@@ -13,7 +13,7 @@
  * Reduce motion turns it off in one place.
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, isFaceless } from "./cast";
+import { faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { panelCaption } from "./comic-caption";
 import { t, type MessageKey } from "../../i18n";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
@@ -28,7 +28,7 @@ import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
 import { layOver, washOf } from "./figure-wash";
 import { shadeStyle, standOf } from "./figure-shade";
-import { el, placedFigure, restShade } from "./panel-nodes";
+import { el, feetShare, placedFigure, restShade } from "./panel-nodes";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import type { ComicActor, ComicPanel, ComicSound } from "./comic-types";
 
@@ -98,6 +98,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
+    // (Its picture's lowest part is its shadow, not its feet.)
+    if (a.light && hasOwnShadow(a.who))
+      figure.dataset.feet = String(feetShare(painted));
     figure.style.opacity = String(alphaAt(a, Infinity));
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     out.push(figure);

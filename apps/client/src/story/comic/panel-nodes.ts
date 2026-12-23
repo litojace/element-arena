@@ -59,6 +59,10 @@ export function restShade(shade: HTMLElement, a: ComicActor) {
   leaveShade(shade, a.floats ?? 0, alphaAt(a, Infinity));
 }
 
+/** How far down a pose's picture its body ends, as a share of it. */
+export const feetShare = ({ picture, figure }: PaintedPose) =>
+  (figure.bottom - picture.top) / (picture.bottom - picture.top);
+
 /**
  * A painted pose placed by its figure: the body is `spot.height` tall and
  * stands at `spot.bottom`, its sparks and glow round it wherever they fall
