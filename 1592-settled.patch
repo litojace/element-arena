@@ -1,0 +1,228 @@
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+remerge CONFLICT (content): Merge conflict in apps/client/src/animation/rig.ts
+index f0c228ba6..5db176284 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -65,6 +65,7 @@ import { StillMoment, type MomentAsked } from "./still-moment";
+ import { runUp, stillHold } from "../skins/still-skin";
+ import { strokeGroundRing } from "../skins/fx-ground";
+ import { pileHeight } from "../skins/signature/rockslide";
++import { heldAt } from "../skins/still-piece";
+ import { riseThenThin } from "./fade-curves";
+ import {
+   drawCollectionEntrance,
+@@ -1017,14 +1018,10 @@ export class FighterRig {
+     this.pileT = flexing ? t : 0;
+     this.pile = 0;
+     if (flexing) {
+-<<<<<<< 00f8f3fd7 (trial: claude/battle-shadow)
+-      this.pile = pileHeight(t);
+-=======
+-      const rise = Math.min(1, t / 0.35);
+-      const sink = t > 2.6 ? Math.max(0, 1 - (t - 2.6) / 0.4) : 1;
+-      this.pile =
+-        ROCK_PILE * (reduced ? this.moment.lit : (1 - (1 - rise) ** 3) * sink);
+->>>>>>> 86e1fa610 (Step 4: Auto says when it lowers the graphics; Settings' notes match the rules)
++      // Held still, the pile stands as high as in the moment shown.
++      this.pile = reduced
++        ? pileHeight(heldAt("victory", "rockslide-flex")) * this.moment.lit
++        : pileHeight(t);
+       offsetX = 0;
+       offsetY -= this.pile;
+       if (reduced ? this.pile > 0 : t > 0.4 && t < 2.6) {
+@@ -1253,18 +1250,12 @@ export class FighterRig {
+     this.halo.clear();
+     this.rings?.begin();
+     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
+-<<<<<<< 00f8f3fd7 (trial: claude/battle-shadow)
+-=======
+-    if (this.pile > 0) this.drawPile(x, ground, reduced ? this.moment.lit : 1);
+->>>>>>> 86e1fa610 (Step 4: Auto says when it lowers the graphics; Settings' notes match the rules)
+     if (reduced) {
+       this.castLit = 0;
+       this.holdEffects(pose, state, x, y, ground, dir);
+       this.moment.show(x, ground - FEET * this.baseX, this.baseX, !!asked, {
+         flat: this.groundFlat,
+         plain: pose.plain,
+-        // Its own pile, raised under the fighter (drawPile).
+-        ownPile: true,
+       });
+       // The ultimate being ready is a signal in play: it shows with less
+       // motion too, as a still ring.
+@@ -1511,66 +1502,6 @@ export class FighterRig {
+       1.5,
+     );
+   }
+-<<<<<<< 00f8f3fd7 (trial: claude/battle-shadow)
+-=======
+-  /** The Rockslide Flex pile: chunky stones stacked on the ground at
+-   * `ground`, under the fighter's feet. */
+-  private drawPile(x: number, ground: number, alpha = 1) {
+-    const g = this.under,
+-      sc = this.baseX,
+-      base = ground,
+-      h = this.pile * sc,
+-      w = 30 * sc;
+-    const stones: [number, number, number, number, number][] = [
+-      // x offset, y (0 = ground, 1 = top), width, height, colour
+-      [-0.62, 0.12, 0.62, 0.42, 0x6f6152],
+-      [0.6, 0.1, 0.6, 0.4, 0x7c6d5d],
+-      [-0.05, 0.05, 0.8, 0.5, 0x8a7a68],
+-      [-0.32, 0.55, 0.58, 0.42, 0x9b8a75],
+-      [0.34, 0.6, 0.55, 0.4, 0x8a7a68],
+-      [0.0, 0.92, 0.66, 0.34, 0xa99782],
+-    ];
+-    g.fillStyle(0x000000, 0.25 * alpha).fillEllipse(
+-      x,
+-      base + 2 * sc,
+-      w * 2.3,
+-      9 * sc,
+-    );
+-    for (const [ox, oy, sw, sh, color] of stones) {
+-      const cx = x + ox * w,
+-        cy = base - oy * h,
+-        rw = sw * w,
+-        rh = Math.max(2, sh * h);
+-      g.fillStyle(color, alpha).fillRoundedRect(
+-        cx - rw / 2,
+-        cy - rh / 2,
+-        rw,
+-        rh,
+-        Math.min(rw, rh) * 0.35,
+-      );
+-      g.lineStyle(1.5 * sc, 0x3d342b, 0.9 * alpha).strokeRoundedRect(
+-        cx - rw / 2,
+-        cy - rh / 2,
+-        rw,
+-        rh,
+-        Math.min(rw, rh) * 0.35,
+-      );
+-      g.fillStyle(0xffffff, 0.12).fillRect(
+-        cx - rw * 0.3,
+-        cy - rh * 0.4,
+-        rw * 0.35,
+-        Math.max(1, rh * 0.15),
+-      );
+-    }
+-    // A thin amber glint.
+-    g.lineStyle(1.4 * sc, 0xffc46b, 0.8).lineBetween(
+-      x - 6 * sc,
+-      base - h * 0.55,
+-      x + 2 * sc,
+-      base - h * 0.35,
+-    );
+-  }
+->>>>>>> 86e1fa610 (Step 4: Auto says when it lowers the graphics; Settings' notes match the rules)
+ 
+   /** The arm angle that keeps an upright prop standing (UPRIGHT_PROP_ARM). */
+   private propHold() {
+diff --git a/apps/client/src/plaza/plaza-cosmetics.ts b/apps/client/src/plaza/plaza-cosmetics.ts
+remerge CONFLICT (content): Merge conflict in apps/client/src/plaza/plaza-cosmetics.ts
+index bd5516aa7..db1cca8ae 100644
+--- a/apps/client/src/plaza/plaza-cosmetics.ts
++++ b/apps/client/src/plaza/plaza-cosmetics.ts
+@@ -47,13 +47,8 @@ import {
+   drawCollectionVictory,
+   playCollectionEntrance,
+ } from "../skins/collection-fx";
+-<<<<<<< 00f8f3fd7 (trial: claude/battle-shadow)
+ import { rigEntrance } from "../skins/rig-piece-fx";
+-import { wornArt } from "../skins/skin-art";
+-=======
+-import { rigEntrance, rigVictory } from "../skins/rig-piece-fx";
+ import { wornArt, type SkinArt } from "../skins/skin-art";
+->>>>>>> 86e1fa610 (Step 4: Auto says when it lowers the graphics; Settings' notes match the rules)
+ import { auraScale } from "../aura-size";
+ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
+ import { CHARACTERS, type CharacterId } from "@arena/shared";
+diff --git a/apps/client/src/skins/still-piece.ts b/apps/client/src/skins/still-piece.ts
+index 30afa5dd9..badbff96f 100644
+--- a/apps/client/src/skins/still-piece.ts
++++ b/apps/client/src/skins/still-piece.ts
+@@ -8,7 +8,7 @@ import {
+   victoryStill,
+ } from "./collection-fx";
+ import { eased } from "../animation/presence-fade";
+-import { rigEntrance, rigVictory } from "./rig-piece-fx";
++import { rigEntrance } from "./rig-piece-fx";
+ import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
+ 
+ /**
+@@ -27,8 +27,6 @@ export interface StillView {
+   flat?: number;
+   /** Low graphics: the object itself, without its extras. */
+   plain?: boolean;
+-  /** The caller draws Rockslide Flex's rocks itself (rig.ts). */
+-  ownPile?: boolean;
+ }
+ export interface StillPiece {
+   /**
+@@ -42,6 +40,10 @@ export interface StillPiece {
+  *  yet thinned; a finale at its best, by 0.9 s (docs/signature-effects.md,
+  *  "Three beats": at 1.2 Splashdown's wave had already gone). */
+ const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
++/** The moment a piece is held at (s): its own, or its slot's. */
++export const heldAt = (slot: PieceSlot, id: string) =>
++  (slot === "entrance" ? DRAWN_ENTRANCES[id]?.still : victoryStill(id)) ??
++  HELD_AT[slot];
+ /** The steps a burst is run in up to its moment. */
+ const STEP_S = 0.05;
+ 
+@@ -98,7 +100,7 @@ function shedUntil(
+ }
+ 
+ function stillEntrance(id: string): StillPiece {
+-  const at = DRAWN_ENTRANCES[id]?.still ?? HELD_AT.entrance;
++  const at = heldAt("entrance", id);
+   const shed = shedUntil(at, (t, emit) => {
+     if (t > 0) return;
+     const rig = rigEntrance(emit, id, 0, WORLD_ART.fighterFeet);
+@@ -113,7 +115,7 @@ function stillEntrance(id: string): StillPiece {
+ }
+ 
+ function stillVictory(id: string): StillPiece {
+-  const at = victoryStill(id) ?? HELD_AT.victory;
++  const at = heldAt("victory", id);
+   const play = (
+     under: G,
+     front: G,
+@@ -140,8 +142,7 @@ function stillVictory(id: string): StillPiece {
+   const shed = shedUntil(at, (t, emit) => play(NONE, NONE, t, STEP_S, emit));
+   return {
+     draw(under, front, view) {
+-      if (!play(under, front, at, 0, () => {}, view) && !view.ownPile)
+-        rigVictory(under, id, 0, WORLD_ART.fighterFeet, 1, at);
++      play(under, front, at, 0, () => {}, view);
+       drawShed(shed, under, front);
+     },
+   };
+diff --git a/docs/network-performance.md b/docs/network-performance.md
+remerge CONFLICT (content): Merge conflict in docs/network-performance.md
+index 61d131d33..c26ac40fd 100644
+--- a/docs/network-performance.md
++++ b/docs/network-performance.md
+@@ -2210,7 +2210,6 @@ let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
+ (a rig's tiers: a halo's picture over the halo's layer and under the
+ pet's, a side's pictures in the order they were placed).
+ 
+-<<<<<<< 00f8f3fd7 (trial: claude/battle-shadow)
+ ### 31. What a drawn shape costs the processor (22 Dec 2026)
+ 
+ Skill effects are Phaser Graphics: lists of commands that `graphics-render.ts`
+@@ -2323,7 +2322,7 @@ grows, the way back from a match, the Shop, the Wardrobe and the Fighters page),
+ `tests/unit/rig-raster.test.ts`, `shop-preview.test.ts`,
+ `shop-preview-layout.test.ts` and `render-budget.test.ts`. The measuring
+ scripts and the pictures: branch `data/lobby-sharp` (never merged).
+-=======
++
+ ### 31. What each graphics level keeps (22 Dec 2026)
+ 
+ The owner's rules (CLAUDE.md, "Cosmetics show at every graphics level"):
+@@ -2420,7 +2419,6 @@ Reduce motion: `tests/unit/still-piece.test.ts`, `rig-still.test.ts`,
+ `tests/visual/own-cosmetics-low.spec.ts`, `own-first.test.ts`; Auto's line:
+ `auto-lowered.test.ts`. Pictures of every screen at every level:
+ `scripts/cosmetic-levels/`.
+->>>>>>> 86e1fa610 (Step 4: Auto says when it lowers the graphics; Settings' notes match the rules)
+ 
+ ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
+ 
