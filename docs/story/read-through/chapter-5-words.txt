@@ -531,7 +531,7 @@ zh: Halcyra？那边有个家伙在学你。光比你的还亮。
 ja: Halcyra？あっちで誰かがきみの真似してる。しかも、光はもっと派手。
 ko: Halcyra? 저기서 누가 그쪽 흉내를 내요. 조명은 더 크고요.
 = story.ch5.picture.anEchoOfMe | Halcyra
-en: An Echo of ME? With Prismell's lances? Without asking?!
+en: An Echo of ME? With Prismell's lances of light? Without asking?!
 vi: Echo của MÌNH? Xài tia sáng của Prismell? Mà không hỏi một tiếng?!
 es: ¿Un Eco MÍO? ¿Con los rayos de Prismell? ¡¿Sin pedir permiso?!
 zh: 我的回响？还用着Prismell的光束？问都不问一声？！

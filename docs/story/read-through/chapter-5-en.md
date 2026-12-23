@@ -238,7 +238,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | English, today | English, new |
 | --- | --- | --- |
 | Sunbara | _same_ | Halcyra? Somebody down there is doing you. With bigger lights. |
-| Halcyra | _same_ | An Echo of ME? With Prismell's lances? Without asking?! |
+| Halcyra | _same_ | An Echo of ME? With Prismell's lances of light? Without asking?! |
 
 ### Picture · after stage T4 · they-pick-things-up
 
