@@ -1,6 +1,8 @@
 /** Japanese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-ja";
+import c7 from "./c7-ja";
+import c6 from "./c6-ja";
 import c2 from "./c2-ja";
 import c3 from "./c3-ja";
 import c4 from "./c4-ja";
@@ -9,6 +11,8 @@ import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...c7,
+  ...c6,
   ...c2,
   ...c3,
   ...c4,

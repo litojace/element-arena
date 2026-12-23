@@ -49,6 +49,8 @@ import { TriggeredMove } from "./triggered-move";
 const PAINT = PET_PAINT_RES[2];
 /** The art's feet: the middle of its 100 units, 92 down. */
 const FEET = { x: 50, y: 92 };
+/** How far its rim light reaches past it, art units: over and to the right. */
+const RIM = { x: 1.1, y: -1.5 };
 /** How far (art units) and how slowly one in a bubble bobs. */
 const ADRIFT = { by: 2.6, ms: 2800 };
 /** How far (radians) and how slowly it paddles there, each foot in its turn. */
@@ -91,6 +93,8 @@ class PetGuest implements ComicRig {
   private readonly anim: PetAnimator;
   private readonly move = new TriggeredMove();
   private readonly mats: Partial<Record<PetBone, Mat>> = {};
+  /** Each part again in the rim's one color, behind them all. */
+  private readonly rims = new Map<GuestPart, Phaser.GameObjects.Image>();
   private readonly order: GuestPart[] = [];
   private last = 0;
   lift = 0;
@@ -107,6 +111,7 @@ class PetGuest implements ComicRig {
     skin: PetSkin,
     private readonly painted: GuestParts,
     private readonly carries: readonly Carried[],
+    rim: string | undefined,
   ) {
     this.anim = new PetAnimator(skin);
     this.floats = carries.some((c) => !c.on);
@@ -114,9 +119,12 @@ class PetGuest implements ComicRig {
     // (Two villagers of one look may carry different things.)
     this.look = [skin.id, ...carries.map((c) => c.picture)].join("+");
     for (const view of PET_VIEWS)
-      painted[view].forEach((part, i) =>
-        this.images.set(part, this.image(part, `${view}-${i}-${part.layer}`)),
-      );
+      painted[view].forEach((part, i) => {
+        const name = `${view}-${i}-${part.layer}`;
+        this.images.set(part, this.image(part, name));
+        if (rim)
+          this.rims.set(part, this.image(inOneColor(part, rim), `${name}-rim`));
+      });
   }
   /** A part's image, its texture made once however many panels show it. */
   private image(part: GuestPart, name: string) {
@@ -213,7 +221,8 @@ class PetGuest implements ComicRig {
     // under its spot when it lands (23 Dec: Coral waved off the boardwalk).
     const pose =
       trick && ms !== undefined ? trickPose(trick, p, now / 1000) : STANDING;
-    this.place(pose);
+    const tilt = tiltOf(order);
+    this.place(pose, tilt);
     this.lift = pose.lift;
     const adrift = this.floats
       ? ADRIFT.by * Math.sin((now / ADRIFT.ms) * Math.PI * 2)
@@ -222,12 +231,17 @@ class PetGuest implements ComicRig {
       .setPosition(x, y + adrift * scale)
       .setScale(scale)
       .setAlpha(alpha);
-    const tilt = tiltOf(order);
     if (tilt)
       turnAbout(this.root, { x, y }, { x, y: y - FIGURE_MIDDLE * scale }, tilt);
   }
   /** Each part by its joint's matrix, back to front (as pet-follow.ts). */
-  private place(pose: { lift: number; tilt: number; sx: number; sy: number }) {
+  private place(
+    pose: { lift: number; tilt: number; sx: number; sy: number },
+    tilt: number,
+  ) {
+    // Lit from over it whichever way up it is.
+    const rimX = RIM.x * Math.cos(tilt) + RIM.y * Math.sin(tilt),
+      rimY = RIM.y * Math.cos(tilt) - RIM.x * Math.sin(tilt);
     const c = Math.cos(pose.tilt),
       s = Math.sin(pose.tilt),
       ax = this.anim.face * pose.sx,
@@ -241,10 +255,11 @@ class PetGuest implements ComicRig {
       -pose.lift - (s * ax * FEET.x + c * ay * FEET.y),
     ];
     const mats = this.anim.matrices(this.mats);
-    for (const image of this.images.values()) image.setVisible(false);
-    for (const made of Object.values(this.lids))
-      for (const image of made.values()) image.setVisible(false);
+    for (const images of [this.images, this.rims, ...Object.values(this.lids)])
+      for (const image of images.values()) image.setVisible(false);
+    // (The rim's copies lie under every part.)
     let index = 0;
+    for (const image of this.rims.values()) this.root.moveTo(image, index++);
     for (const part of partsInOrder(
       this.painted[this.anim.view],
       this.anim,
@@ -262,6 +277,12 @@ class PetGuest implements ComicRig {
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy);
       this.root.moveTo(image, index++);
+      this.rims
+        .get(part)
+        ?.setVisible(true)
+        .setPosition(d.x + rimX, d.y + rimY)
+        .setRotation(d.rotation)
+        .setScale(d.sx, d.sy);
     }
   }
   /** (None from behind: a villager seen so wears none yet.) */
@@ -290,6 +311,21 @@ class PetGuest implements ComicRig {
   destroy() {
     this.root.destroy(true);
   }
+}
+
+/** A part's outline filled with one color. */
+function inOneColor(part: GuestPart, color: string): GuestPart {
+  const image = document.createElement("canvas");
+  image.width = part.image.width;
+  image.height = part.image.height;
+  const g = image.getContext("2d");
+  if (!g)
+    throw new Error(`pet-guest-rig: no 2D context for ${part.layer}'s rim`);
+  g.drawImage(part.image, 0, 0);
+  g.globalCompositeOperation = "source-in";
+  g.fillStyle = color;
+  g.fillRect(0, 0, image.width, image.height);
+  return { ...part, image };
 }
 
 /** Where a part's picture lies on its joint, `unit` art units a pixel. */
@@ -343,12 +379,13 @@ async function withCarried(
 
 /**
  * Paint a look's parts, in its own colours but for `colors`, and load what
- * it carries, then make villagers of it.
+ * it carries, then make villagers of it (`rim`: villagers.ts).
  */
 export async function preparePet(
   skinId: string,
   carries: readonly Carried[] = [],
   colors?: Partial<PetColors>,
+  rim?: string,
 ): Promise<RigMaker> {
   const own = PET_SKIN_BY_ID[skinId];
   if (!own) throw new Error(`pet-guest-rig: no pet look "${skinId}"`);
@@ -363,5 +400,5 @@ export async function preparePet(
   const parts = await paintPetParts(skin, PAINT);
   if (!parts) throw new Error(`pet-guest-rig: ${skinId} didn't paint`);
   const all = await withCarried(parts, carries);
-  return (scene, depth) => new PetGuest(scene, depth, skin, all, carries);
+  return (scene, depth) => new PetGuest(scene, depth, skin, all, carries, rim);
 }

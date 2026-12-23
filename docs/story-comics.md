@@ -104,6 +104,11 @@ previously(CHAPTER_2_ENDING, "went-dark", {
 `then` puts up to two more lines under a "Previously" caption; any panel can
 do the same with `captionThen`.
 
+Once a chapter's Keeper is healed and its note is heard, the same picture says
+it plainly, on a page of its own: `noteBack({ tuned: 2, line: "story.ch2.noteBack" })` ("RE's
+Keeper is back in tune. Two so far. Five to go."). The number is the
+chapter's own, so its light is the one that catches.
+
 ## A new sound
 
 | What                  | Where                                                          | Index                   |
@@ -261,6 +266,15 @@ to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
 lantern hangs on a post).
 
+**A guest stays inside its cell.** Every pose is painted once in a square of
+200 rig units, eight to a sheet, and cut out from there: art over its cell's
+edge shows in the next figure's picture. Check all of a guest's poses, tilted
+too (`tests/visual/story-comic-rig-game.spec.ts`). A sheet holds eight because
+an iPhone's canvas stops at 4096 × 4096: one sheet for a long comic draws
+nothing there (`still-sheet.ts`, `splitSheets`).
+
+**A champion loads only the sides its panels show** (`cast/champion.ts`,
+`facingAssets`), from the comic's own data. Nothing to list by hand.
 `asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
 on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
 a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
@@ -447,6 +461,23 @@ of **that layer's picture**:
 They keep their still, breathe slowly, and move with the layer. A painted thing that moves takes `layer` too
 (`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
 
+## Coming in from the side
+
+`walkIn: { from, ms, at, how }` brings an actor in from `from` percent of the
+panel to its side, starting at `at`: on foot, at a `run`, or `pulled` along in
+the pose it holds (dragged by its tail). A thing that rolls in takes
+`motion: { kind: "arrive", at }` (the tram, from the right).
+
+## Held between two figures
+
+A figure's size follows the panel's height, but two figures stand apart by its
+width, so a thing held between them fits one panel shape only. Give its spot a
+`width`, in percent of the panel's width: how far apart they stand, middle to
+middle, and `x` halfway (the Storm Twins' ribbon). Their arms grow with its
+height, so say how far those reach toward each other as `inset`, in percent of
+the panel's height: the thing stops that far in from each end
+(`spot-width.ts`). List it before them, so they stand over its ends.
+
 ## Lying down, upside down, dropping in
 
 `tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
@@ -477,6 +508,12 @@ at every size: over one sleeper at a time.
 A place with a low sun says which side it is on (`sun: "left"` in its
 backdrop): the cast's shades then reach away from it, as the painted ones
 do.
+
+## Which bubble is read first
+
+Left to right, then down. An answer that stands left of the line it answers
+starts well below it (14% of the panel or more), or it is read first. Two
+bubbles in a row by one speaker are joined.
 
 ## Lettered sound
 

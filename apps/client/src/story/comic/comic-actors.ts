@@ -45,6 +45,8 @@ export interface PoseOrder {
   mirrored?: boolean;
   /** The side an arm holds on at (ComicActor.grips). */
   grips?: 1 | -1;
+  /** In a dark edge (ComicActor.edged). */
+  edged?: true;
   /** How far its crest leans at rest (ComicActor.crest). */
   crest?: number;
   /** Its arms at the panel's end, if one is held out to the last. */
@@ -63,6 +65,14 @@ export interface PoseOrder {
   asleep?: boolean;
 }
 
+/** Every way a pose's figure looks while its panel plays. */
+export const facingsOf = ({
+  facing,
+  turnsFrom = [],
+}: Pick<PoseOrder, "facing" | "turnsFrom">): Facing[] => [
+  ...new Set([facing, ...turnsFrom]),
+];
+
 /** `order` in the champion's own look and no stars: what it is sized by. */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
@@ -71,12 +81,6 @@ export const inOwnLook = (order: PoseOrder): PoseOrder => ({
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) => !!order.skin || !!order.stars;
-
-/** Every way it looks in its panel: at the end, and before each turn. */
-export const facingsOf = (order: PoseOrder): readonly Facing[] => [
-  order.facing,
-  ...(order.turnsFrom ?? []),
-];
 
 /** The same pose is painted once, however many panels show it. */
 export const poseKey = (p: PoseOrder) =>
@@ -96,6 +100,8 @@ export const poseKey = (p: PoseOrder) =>
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
     p.grips ?? "",
+    p.asleep ? "asleep" : "",
+    p.edged ? "edged" : "",
     p.crest ?? "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
@@ -104,7 +110,6 @@ export const poseKey = (p: PoseOrder) =>
       : "",
     p.stars ? "stars" : "",
     p.mood ?? "",
-    p.asleep ? "asleep" : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 

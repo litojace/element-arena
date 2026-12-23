@@ -17,15 +17,18 @@ const YOU: ComicYou = { champion: "halcyra", skin: null };
 
 /** What is drawn: a figure's parts lie in containers. */
 interface Drawn {
+  x: number;
+  y: number;
+  rotation: number;
   texture?: { key: string };
   list?: Drawn[];
 }
-/** The rig game while it plays a panel, its clock in the test's hands. */
+/** The live game inside a stage, which hands it to nobody. */
 interface LiveGame {
   playing: { start: number };
   game: {
     canvas: HTMLCanvasElement;
-    step(time: number, delta: number): void;
+    step(now: number, delta: number): void;
   };
   scene: { children: { list: Drawn[] } };
 }
@@ -66,7 +69,7 @@ for (const comic of COMICS)
       const { rigGame } = window as unknown as { rigGame: RigGame };
       return [...rigGame.paintStills()]
         .filter(([key, { picture: box }]) => {
-          // (A pose's key starts with who it is.)
+          // (A pose's key starts with who it is: comic-actors.ts, poseKey.)
           const room = roomOf({ who: key.split("|")[0] });
           return (
             box.left <= -room.left ||
@@ -107,8 +110,8 @@ for (const comic of COMICS)
 // black with green lines, and nothing else says so (chapter 6: Pyranda's
 // back, on the page before one she faces us in). So each comic is opened
 // cold, and every panel played from its first moment to its last.
-for (const { id } of COMICS)
-  test(`every figure of ${id} is drawn in its own art, all through`, async ({
+for (const comic of COMICS)
+  test(`every figure of ${comic.id} is drawn in its own art, all through`, async ({
     page,
   }) => {
     // (Why a cast didn't paint is only said in the console: comic-stage.ts.)
@@ -117,16 +120,14 @@ for (const { id } of COMICS)
     });
     await page.goto("/");
     const missing = await page.evaluate(
-      async ({ src, id, you }) => {
-        const [{ COMICS }, { ComicStage }, { motionEnds }] = await Promise.all([
-          import(/* @vite-ignore */ `/@fs${src}comics.ts`),
+      async ({ src, comic, you }) => {
+        const [{ ComicStage }, { motionEnds }] = await Promise.all([
           import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
           import(/* @vite-ignore */ `/@fs${src}comic-timing.ts`),
         ]);
-        const comic = COMICS.find((c: { id: string }) => c.id === id) as Comic;
         const stage = await ComicStage.open(comic, you);
         const { rigs } = stage as unknown as { rigs?: LiveGame };
-        if (!rigs) throw new Error(`${id}: its cast didn't paint`);
+        if (!rigs) throw new Error(`${comic.id}: its cast didn't paint`);
         const node = document.createElement("div");
         node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
         document.body.append(node);
@@ -148,7 +149,7 @@ for (const { id } of COMICS)
         stage.close();
         return [...found];
       },
-      { src: SRC, id, you: YOU },
+      { src: SRC, comic, you: YOU },
     );
     expect(missing).toEqual([]);
   });
@@ -160,22 +161,20 @@ for (const { id } of COMICS)
 // spring and sways by when its panel began, so two plays begun a moment apart
 // and jumped to their end differ by the sway alone. Both have the same luck,
 // or one blinks, tilts its head or throws a spark where the other doesn't.
-for (const { id } of COMICS)
-  test(`the figures of ${id} stand where they stood when a panel plays again`, async ({
+for (const comic of COMICS)
+  test(`the figures of ${comic.id} stand where they stood when a panel plays again`, async ({
     page,
   }) => {
     await page.goto("/");
     const moved = await page.evaluate(
-      async ({ src, id, you }) => {
-        const [{ COMICS }, { ComicStage }, { motionEnds }] = await Promise.all([
-          import(/* @vite-ignore */ `/@fs${src}comics.ts`),
+      async ({ src, comic, you }) => {
+        const [{ ComicStage }, { motionEnds }] = await Promise.all([
           import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
           import(/* @vite-ignore */ `/@fs${src}comic-timing.ts`),
         ]);
-        const comic = COMICS.find((c: { id: string }) => c.id === id) as Comic;
         const stage = await ComicStage.open(comic, you);
         const { rigs } = stage as unknown as { rigs?: LiveGame };
-        if (!rigs) throw new Error(`${id}: its cast didn't paint`);
+        if (!rigs) throw new Error(`${comic.id}: its cast didn't paint`);
         const node = document.createElement("div");
         node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
         document.body.append(node);
@@ -226,10 +225,11 @@ for (const { id } of COMICS)
         stage.close();
         return found;
       },
-      { src: SRC, id, you: YOU },
+      { src: SRC, comic, you: YOU },
     );
     expect(moved).toEqual([]);
   });
+
 // Waking the game draws a frame at once, and the browser stamps the frame
 // after it with a moment earlier: a panel's clock ran back as it opened, and
 // Halcyra's head, looking about from before its cheer began, stayed in the
@@ -237,20 +237,6 @@ for (const { id } of COMICS)
 test("a frame stamped before the last one leaves every figure whole", async ({
   page,
 }) => {
-  /** What is drawn: a figure's parts lie in containers. */
-  interface Drawn {
-    x: number;
-    y: number;
-    rotation: number;
-    texture?: { key: string };
-    list?: Drawn[];
-  }
-  /** The live game inside the stage, which hands it to nobody. */
-  interface Live {
-    playing: { start: number };
-    game: { step(now: number, delta: number): void };
-    scene: { children: { list: Drawn[] } };
-  }
   await page.goto("/");
   const lost = await page.evaluate(
     async ({ src, you }) => {
@@ -272,7 +258,7 @@ test("a frame stamped before the last one leaves every figure whole", async ({
         { ...CHAPTER_1_OPENING, pages: [{ id: "cheer", panels: [cheer] }] },
         you,
       );
-      const { rigs } = stage as unknown as { rigs?: Live };
+      const { rigs } = stage as unknown as { rigs?: LiveGame };
       if (!rigs) throw new Error("the cheer: its cast didn't paint");
       const node = document.createElement("div");
       node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;

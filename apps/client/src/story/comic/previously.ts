@@ -24,6 +24,8 @@ import {
 } from "./comic-timing";
 
 export interface Recap {
+  /** The page's own id, in a comic that looks back more than once. */
+  id?: string;
   /** What happened and what is open, in the narrator's voice. */
   caption: MessageKey;
   /** More lines under it, two at most, each once the last is read. */
@@ -49,9 +51,30 @@ const LINE_MS = 1800;
  * too); what moves it in its panel, and the "You" tag, go.
  */
 function ended(actor: ComicActor): ComicActor {
-  const { beats, holds, moods, walkIn, rise, tag, crest, bears, ...rest } =
-    actor;
-  const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
+  const {
+    beats,
+    holds,
+    moods,
+    walkIn,
+    rise,
+    fall,
+    tag,
+    crest,
+    bears,
+    ...rest
+  } = actor;
+  const {
+    has,
+    dashOff,
+    blinkOff,
+    begins,
+    legs,
+    turns,
+    comes,
+    leaves,
+    asleep,
+    ...stays
+  } = rest;
   const { x, up } = wayAt(actor, Infinity);
   const { spot } = actor;
   return {
@@ -126,7 +149,7 @@ export function previously(
       `previously: ${comic.id}'s page "${page}" has no picture "${without}" to leave out`,
     );
   return {
-    id: "previously",
+    id: recap.id ?? "previously",
     panels: [
       {
         ...memoryOf(panel, recap),

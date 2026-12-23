@@ -9,7 +9,8 @@
  * - the boss bar's title, and the phase's count in place of the boss's
  *   health (raid-hud.ts);
  * - a circle's lit pips (raid-ui.ts);
- * - where the green answer arrow points (battle/answer-bearing.ts).
+ * - where the green answer arrow points (battle/answer-bearing.ts);
+ * - what a phone's camera keeps in view (raid-camera.ts).
  *
  * The callout is the phase's line (story-lines.ts); what the phase paints,
  * keepers/keeper-drawings.ts.
@@ -94,3 +95,6 @@ export const keeperAnswer = (
   raid: RaidState,
   from: AnswerFrom,
 ): { x: number; y: number } | undefined => viewOf(raid)?.answer?.(raid, from);
+
+/** What a phone's camera keeps in view during the phase, or nothing of its own. */
+export const keeperStage = (raid: RaidState) => viewOf(raid)?.stage;

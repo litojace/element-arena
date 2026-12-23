@@ -98,8 +98,15 @@ export function motionEnds(panel: ComicPanel) {
   // drift on under the words.)
   const ends = [panel.ms, camera.at ? camera.at + camera.ms : 0];
   for (const a of panel.actors) {
-    if (a.walkIn) ends.push(a.walkIn.ms);
-    for (const s of [a.rise, a.fall, a.comes, a.leaves, ...(a.legs ?? [])])
+    for (const s of [
+      a.walkIn && { at: 0, ...a.walkIn },
+      a.rise,
+      a.fall,
+      a.dashOff,
+      a.comes,
+      a.leaves,
+      ...(a.legs ?? []),
+    ])
       if (s) ends.push(s.at + s.ms);
     if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const t of a.turns ?? []) ends.push(t.at);
@@ -376,7 +383,10 @@ export function wayAt(a: ComicActor, ms: number) {
 
 /** When an actor is where it stays, ms: it has walked in, its legs are done. */
 export const arrivesAt = (a: ComicActor) =>
-  Math.max(a.walkIn?.ms ?? 0, ...(a.legs ?? []).map((l) => l.at + l.ms));
+  Math.max(
+    (a.walkIn?.at ?? 0) + (a.walkIn?.ms ?? 0),
+    ...(a.legs ?? []).map((l) => l.at + l.ms),
+  );
 
 /** An actor's pose once its panel has played (what its still shows). */
 export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
@@ -386,6 +396,8 @@ export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
 /** Rig units a second a walk and a run play their cycles at. */
 const SPEED = { walk: 180, run: 320 };
+/** And someone running flat out, in or away. */
+const DASH_SPEED = 420;
 /** A blink off: the figure's own fade, and until its stars have landed. */
 const BLINK_FADE_MS = 200;
 const BLINK_MS = 1500;
@@ -433,11 +445,14 @@ export function actorFrame(
     if (enters && ms < enters) frame.alpha = 0;
     return frame;
   }
-  if (a.walkIn && ms < a.walkIn.ms) {
-    const k = Math.max(0, ms) / a.walkIn.ms;
-    frame.dx = (a.walkIn.from / 100) * (1 - k);
-    frame.held = "walk";
-    frame.speed = SPEED.walk;
+  if (a.walkIn) {
+    const { from, at = 0, how = "walk" } = a.walkIn;
+    const k = (ms - at) / a.walkIn.ms;
+    if (k < 1) frame.dx = (from / 100) * (1 - Math.max(0, k));
+    if (k >= 0 && k < 1 && how !== "pulled") {
+      frame.held = how;
+      frame.speed = how === "run" ? DASH_SPEED : SPEED.walk;
+    }
   }
   if (a.legs || a.begins) {
     const way = wayAt(a, ms);
@@ -462,6 +477,14 @@ export function actorFrame(
     frame.dy -= high / a.spot.height;
     frame.aloft += high;
     if (ms < a.fall.at) frame.alpha = 0;
+  }
+  if (a.dashOff && ms >= a.dashOff.at) {
+    const k = Math.min(1, (ms - a.dashOff.at) / a.dashOff.ms);
+    frame.dx += (a.dashOff.to / 100) * k * k;
+    frame.held = "run";
+    frame.speed = DASH_SPEED;
+    // Whole until it is well away, then thinner and thinner.
+    frame.alpha *= Math.min(1, 3 * (1 - k));
   }
   if (a.pounds) {
     const { up } = poundAt(a, ms);

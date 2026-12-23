@@ -774,6 +774,13 @@
     sc-stamp 300ms cubic-bezier(0.2, 1.2, 0.4, 1) var(--at) both,
     sc-leave 300ms ease-in var(--until) forwards;
 }
+/* Whoever dashes off takes their shadow along. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-shade.is-leaving {
+  animation: sc-leave 160ms ease-in var(--until) forwards;
+}
 /* One that never finishes dims at its time instead, and trembles there. */
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-sound.is-lingering {
   animation:

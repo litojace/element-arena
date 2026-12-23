@@ -1,6 +1,8 @@
 /** Vietnamese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-vi";
+import c7 from "./c7-vi";
+import c6 from "./c6-vi";
 import c2 from "./c2-vi";
 import c3 from "./c3-vi";
 import c4 from "./c4-vi";
@@ -9,6 +11,8 @@ import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...c7,
+  ...c6,
   ...c2,
   ...c3,
   ...c4,

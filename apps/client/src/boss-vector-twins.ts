@@ -1120,6 +1120,65 @@ export function paintTwinPieces(
 }
 
 // ───────────────────────── a whole picture (briefing diagrams) ─────────────────────────
+/** The twins calm, or `exposed`: startled, their cores open. */
+export const twinsStill = (exposed = false) =>
+  ([0, 1] as TwinIndex[]).map((i) => {
+    const q = twinIdle(i, 1.3, 1, true);
+    if (exposed) Object.assign(q, { look: "wide", mouth: "o", droop: 0.5 });
+    return twinPlacements(q, i ? -0.5 : 0.5, i);
+  });
+/**
+ * Draw both twins, each over its `xs` with the floor at `cy`, `k` times their
+ * rig's size. False where there is no drawing surface.
+ */
+export function drawTwinsStill(
+  ctx: Ctx,
+  placed: ReturnType<typeof twinsStill>,
+  at: { xs: number[]; cy: number; k: number },
+) {
+  const { xs, cy, k } = at;
+  const pk = Math.max(2, Math.ceil(k));
+  // only the pieces this pose uses, on a CPU canvas
+  const packed = packTwinPieces(
+    1,
+    pk,
+    new Set(placed.flatMap((pl) => pl.placements.map((q) => q.piece))),
+  );
+  const sheet = document.createElement("canvas");
+  sheet.width = packed.width;
+  sheet.height = Math.max(1, packed.height);
+  const sctx = sheet.getContext("2d", { willReadFrequently: true });
+  if (!sctx) return false;
+  paintTwinPieces(sctx, packed.spots, pk);
+  const spot = new Map(packed.spots.map((s) => [s.piece.name, s]));
+  placed.forEach((pl, i) => {
+    for (const p of pl.placements) {
+      if (p.glow) continue;
+      const s = spot.get(p.piece);
+      if (!s) continue;
+      const pw = s.piece.w * pk,
+        ph = s.piece.h * pk;
+      ctx.save();
+      ctx.globalAlpha = clamp(p.alpha);
+      ctx.translate(xs[i] + p.x * k, cy + p.y * k);
+      ctx.rotate(p.rot);
+      ctx.scale((p.sx * k) / pk, (p.sy * k) / pk);
+      ctx.drawImage(
+        sheet,
+        s.x + 1,
+        s.y + 1,
+        pw,
+        ph,
+        -s.piece.ox * pw,
+        -s.piece.oy * ph,
+        pw,
+        ph,
+      );
+      ctx.restore();
+    }
+  });
+  return true;
+}
 let guideUrls: Partial<Record<"calm" | "exposed", string>> = {};
 /**
  * Both twins as an image URL for the briefing diagrams (drawn once per look),
@@ -1133,11 +1192,7 @@ export function twinsGuideImage(exposed = false, paint = true) {
     cy = 236,
     xs = [118, 242];
   const key = exposed ? "exposed" : "calm";
-  const placed = ([0, 1] as TwinIndex[]).map((i) => {
-    const q = twinIdle(i, 1.3, 1, true);
-    if (exposed) Object.assign(q, { look: "wide", mouth: "o", droop: 0.5 });
-    return twinPlacements(q, i ? -0.5 : 0.5, i);
-  });
+  const placed = twinsStill(exposed);
   if (
     paint &&
     !guideUrls[key] &&
@@ -1145,50 +1200,11 @@ export function twinsGuideImage(exposed = false, paint = true) {
     typeof document.createElement === "function"
   ) {
     try {
-      const pk = 2;
-      // only the pieces this pose uses, on CPU canvases (read back into a PNG anyway)
-      const packed = packTwinPieces(
-        1,
-        pk,
-        new Set(placed.flatMap((pl) => pl.placements.map((q) => q.piece))),
-      );
-      const sheet = document.createElement("canvas");
-      sheet.width = packed.width;
-      sheet.height = Math.max(1, packed.height);
-      const sctx = sheet.getContext("2d", { willReadFrequently: true });
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (sctx && ctx) {
-        paintTwinPieces(sctx, packed.spots, pk);
-        const spot = new Map(packed.spots.map((s) => [s.piece.name, s]));
-        placed.forEach((pl, i) => {
-          for (const p of pl.placements) {
-            if (p.glow) continue;
-            const s = spot.get(p.piece);
-            if (!s) continue;
-            const pw = s.piece.w * pk,
-              ph = s.piece.h * pk;
-            ctx.save();
-            ctx.globalAlpha = clamp(p.alpha);
-            ctx.translate(xs[i] + p.x * k, cy + p.y * k);
-            ctx.rotate(p.rot);
-            ctx.scale((p.sx * k) / pk, (p.sy * k) / pk);
-            ctx.drawImage(
-              sheet,
-              s.x + 1,
-              s.y + 1,
-              pw,
-              ph,
-              -s.piece.ox * pw,
-              -s.piece.oy * ph,
-              pw,
-              ph,
-            );
-            ctx.restore();
-          }
-        });
+      if (ctx && drawTwinsStill(ctx, placed, { xs, cy, k })) {
         guideUrls[key] = canvas.toDataURL("image/png");
       }
     } catch {

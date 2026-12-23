@@ -32,6 +32,7 @@ import {
   twinsPieces,
   type TwinCue,
   type TwinIndex,
+  type TwinPose,
 } from "./boss-vector-twins";
 
 /** World pixels per rig unit: as tall as the painted twins were. */
@@ -50,6 +51,8 @@ export interface VectorTwinLook extends Omit<TwinCue, "clock"> {
   gilded: boolean;
   /** Its shade on the floor, for a design that has its own. */
   shade?: FloorShade;
+  /** Held over the pose the cue gives (a comic's figure: its face, its lights). */
+  pose?: Partial<TwinPose>;
 }
 
 type Sorted = Phaser.GameObjects.Image & { vz: number };
@@ -191,7 +194,7 @@ export function paintVectorTwin(
   rig.facing = turn.facing;
   rig.yaw = turn.yaw;
   rig.clock = o.clock;
-  const P = twinPose({ ...o, clock: o.clock });
+  const P = { ...twinPose({ ...o, clock: o.clock }), ...o.pose };
   const build = design()?.build;
   build?.temper?.settle(P, { ...o, lavish: fxFor(scene).lavish });
   const placed = twinPlacements(P, rig.yaw, twin, rig.view, build);

@@ -98,6 +98,38 @@ square's houses) is in a plan of its own they both read (`arena-plan.ts`,
 | `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
 | `tidelotl-shape`                 | 552 × 456              | Tidelotl seen through deep water, from the raid's own drawing                       |
 
+Chapter 6's places. `peaks`, `hearthhollow`, `hearthhollow-kitchen`,
+`hearthhollow-woodpile`, `hearthhollow-sky`, `canyon`, `wish-wall`,
+`high-steps`, `sky-terrace`, `festival-things` and `storm-twins-shape`
+paint the pictures. They share `peaks-light` (colours and the dusk light,
+low from the left, with the lava's glow from below), `peaks-sky`,
+`peaks-rock`, `peaks-houses`, `peaks-props`, `peaks-wax` and
+`peaks-terrace`, with `hearthhollow-parts`, `sandstorm-rock`, `sandstorm-props`,
+`round-floor`, `teapot` and `sky-terrace-fire`. Houses, hearths and
+braziers are painted cold: a fire is a light picture of its own, laid over
+the place when the story lights it (docs/scenery-style.md, 3).
+
+| Picture                                           | Saved at              | What                                                                                                   |
+| ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `peaks-far`, `-mid`; `peaks-urn`                  | 2880 × 720; 336 × 720 | Candlewax Peaks from the road in: the slope, its cold houses, the Terrace; the offering urn            |
+| `hearthhollow-far`, `-mid`, `-hearth`             | 2880 × 720            | the square at dusk; the first house's fire                                                             |
+| `hearthhollow-night-far`, `-night-mid`            | 2880 × 720            | the square by night                                                                                    |
+| `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
+| `hearthhollow-kitchen`                            | 2880 × 720            | the soup kitchen, inside                                                                               |
+| `hearthhollow-teapot`, `-steam`                   | 496 × 720             | the big near teapot; its steam                                                                         |
+| `hearthhollow-dusk`, `-woodpile`, `-grove`        | 2880 × 720            | the sky behind both; the woodpile; the Chestnut Grove                                                  |
+| `hearthhollow-logs`, `-chestnuts`                 | 570 × 200, 700 × 220  | the pile's front row, over who hides in it; the counted chestnuts                                      |
+| `hearthhollow-sky-up`, `-sky-roofs`               | 2880 × 720            | the sky between the chimneys, looked up at                                                             |
+| `hearthhollow-storm`, `-fork-gold`, `-fork-blue`  | 2880 × 720            | the storm on the horizon; its two forks apart, each struck when the panel says                         |
+| `sandstorm-far`, `-mid`; `sandstorm-rock`         | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
+| `wish-wall-dawn`, `-night` (`-far` each)          | 2880 × 720            | the Wish Wall in two lights                                                                            |
+| `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
+| `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
+| `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
+| `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |
+| `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
+| `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
+
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
 heights and the road lies where the cast's feet do (`vale-frame.ts`:
@@ -140,20 +172,32 @@ sources on close changed nothing measured, so it isn't done. At 844 × 390
 3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
 the signpost, the oak and the pines).
 
-Letting the pictures go when a comic closes was measured again on 22 Dec
-and is worse. The whole browser (PSS of all its processes), three comics of
-chapter 1 read twice each, 844 × 390 at 3×, 30 s after the last one closed,
-two runs each; the Lobby before them took 846 to 866 MB:
+Letting the pictures go when a comic closes was measured on 22 Dec and
+again on 23 Dec, and is no better. The whole browser (PSS of all its
+processes, MB), three comics of chapter 1 read twice each, 844 × 390 at 3×:
 
-| On close                   | MB after   |
-| -------------------------- | ---------- |
-| Pictures kept (as shipped) | 989, 988   |
-| Pictures let go            | 1114, 1126 |
+| On close                | Lobby before | 30 s after the last | After a low-memory signal |
+| ----------------------- | ------------ | ------------------- | ------------------------- |
+| 22 Dec, kept (2 runs)   | 846 to 866   | 989, 988            | not measured              |
+| 22 Dec, let go (2 runs) | 846 to 866   | 1114, 1126          | not measured              |
+| 23 Dec, kept (4 runs)   | 936 to 947   | 1351 to 1368        | 879 to 893                |
+| 23 Dec, let go (2 runs) | 938, 941     | 1490, 1481          | 905, 883                  |
 
-Reopened, a comic that let go loads fresh copies. Not checked: an iPhone,
-and several chapters read in a row. If memory grows with each chapter, let
-go of the chapter before, not of each comic. The cast is another matter:
-its rig game is let go at every close (`story-comic-lets-go.spec.ts`).
+Reopened, a comic that let go loads fresh copies beside the ones Chromium
+still keeps: about 125 MB more. Either way Chromium gives them back when
+memory runs short. So the pictures stay, as shipped. All the comics' together
+are about 1.5 GB decoded (width × height × 4), one comic's up to 145 MB; the
+53 comics of chapters 1 to 4 in a row took the browser from 722 to 1356 MB,
+and 737 after the signal.
+
+**No iPhone has been measured.** Safari may not give back a picture the page
+still holds, and iOS closes a web view that grows too large. Before
+`STORY_MODE_ON` is turned on, a whole chapter and then its Keeper's stage
+must be played on a real iPhone. If its memory is the trouble, the change is
+ready, with its test, on `claude/story-comic-lets-go` (ec030760f).
+
+The cast is another matter: its rig game is let go at every close
+(`story-comic-lets-go.spec.ts`).
 
 ## Motion
 

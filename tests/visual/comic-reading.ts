@@ -11,6 +11,7 @@ import {
 } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
@@ -27,6 +28,16 @@ export type Size = {
 };
 export const label = (s: Size) =>
   `${s.width}x${s.height}${s.inset ? "-island" : ""}`;
+
+/** The game's comics by their chapter ("ch7"), in the trail's order. */
+export function comicsByChapter(): Map<string, Comic[]> {
+  const chapters = new Map<string, Comic[]>();
+  for (const comic of COMICS) {
+    const chapter = comic.id.split(".")[0]!;
+    chapters.set(chapter, [...(chapters.get(chapter) ?? []), comic]);
+  }
+  return chapters;
+}
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
@@ -170,6 +181,21 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
     const replies = [...root.querySelectorAll(".sc-reply")].map(R);
     if (replies.some((r) => Math.abs(r.width - replies[0].width) > 0.5))
       out.push(`replies differ in width: ${replies.map((r) => r.width)}`);
+    // Chapter 5, 22 Dec: a long Vietnamese reply ran over Back.
+    const buttons = [
+      ...root.querySelectorAll<HTMLElement>(".sc-foot .ui-btn"),
+    ].filter((b) => R(b).width);
+    for (const [i, one] of buttons.entries())
+      for (const two of buttons.slice(i + 1)) {
+        const [p, q] = [R(one), R(two)];
+        if (
+          p.left < q.right - 0.5 &&
+          q.left < p.right - 0.5 &&
+          p.top < q.bottom - 0.5 &&
+          q.top < p.bottom - 0.5
+        )
+          out.push(`${words(one)} runs over ${words(two)}`);
+      }
     /** Solid pixels in each row of a painted figure. */
     const solidRows = (canvas: HTMLCanvasElement) => {
       const { width, height } = canvas;

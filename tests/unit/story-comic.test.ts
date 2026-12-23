@@ -39,6 +39,7 @@ import {
 } from "../../apps/client/src/story/comic/comic-timing";
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
+import type { ScenePiece } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type {
   ComicActor,
@@ -223,10 +224,17 @@ describe("a panel playing (motion comic)", () => {
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
         if (!("layer" in it) || !it.layer) continue;
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
-        expect(
-          BACKDROPS[panel.backdrop].layers[it.layer]?.length,
-          where,
-        ).toBeGreaterThan(0);
+        // (Two in a layer lie on each other, as a town that changes does, so
+        // a spot in one is the same spot in the other, unless one is
+        // placed on its own.)
+        const pictures: readonly ScenePiece[] =
+          BACKDROPS[panel.backdrop].layers[it.layer] ?? [];
+        expect(pictures.length, where).toBeGreaterThan(0);
+        if (pictures.length > 1)
+          expect(
+            pictures.filter((p) => p.anchor || p.box),
+            where,
+          ).toEqual([]);
         const { x, bottom, height } = it.spot;
         expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
         expect(bottom + height, where).toBeLessThan(100);
@@ -264,6 +272,27 @@ describe("a panel playing (motion comic)", () => {
     expect(actorFrame(you, 300, 284, heldMove).trigger).toBeUndefined();
     expect(actorFrame(you, 333, 300, heldMove).trigger).toBe("hurt");
     expect(actorFrame(you, 350, 333, heldMove).trigger).toBeUndefined();
+  });
+  it("walks, runs or is pulled in from the side, waiting there until its time", () => {
+    const comingIn = (how?: "run" | "pulled"): ComicActor => ({
+      who: "you",
+      pose: "idle",
+      spot: { x: 50, bottom: 10, height: 30 },
+      walkIn: { from: -40, at: 500, ms: 1000, how },
+    });
+    const at = (ms: number, how?: "run" | "pulled") =>
+      actorFrame(comingIn(how), ms, ms - 16, heldMove);
+    for (const how of [undefined, "run", "pulled"] as const) {
+      expect(at(200, how).dx, `${how} before`).toBeCloseTo(-0.4);
+      expect(at(1000, how).dx, `${how} halfway`).toBeCloseTo(-0.2);
+      expect(at(1500, how).dx, `${how} there`).toBe(0);
+      expect(at(200, how).held, `${how} before`).toBe("idle");
+      expect(at(1500, how).held, `${how} there`).toBe("idle");
+    }
+    expect(at(1000).held).toBe("walk");
+    expect(at(1000, "run").held).toBe("run");
+    // Dragged along, it keeps the pose it holds.
+    expect(at(1000, "pulled").held).toBe("idle");
   });
   it("a triggered pose with no beat plays from the start; a held one never triggers", () => {
     const flinch: ComicActor = {
@@ -613,6 +642,22 @@ describe("the comic's sounds", () => {
     expect(calls[0].cut).toBeUndefined();
     expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
   });
+  // Written in seconds, a cut hum stopped before it was heard (chapter 7, 22 Dec).
+  it("lets a sound that is cut off be heard first, in every comic", () => {
+    const cut = COMICS.flatMap((c) =>
+      c.pages.flatMap((page) =>
+        page.panels.flatMap((panel) =>
+          (panel.cues ?? []).flatMap(({ cue, cutAfter }) =>
+            cutAfter === undefined
+              ? []
+              : [{ where: `${c.id}/${page.id}: ${cue}`, cutAfter }],
+          ),
+        ),
+      ),
+    );
+    expect(cut.length).toBeGreaterThan(0);
+    expect(cut.filter(({ cutAfter }) => cutAfter < 100)).toEqual([]);
+  });
   it("drops what was still to come on the next panel, a finish or a close", async () => {
     const { vi } = await import("vitest");
     const { ComicCues } =
@@ -631,6 +676,7 @@ describe("the comic's sounds", () => {
         holdMusic: (on) => held.push(on),
         prepareSounds: async () => {},
         prepare: () => {},
+        prepareSounds: async () => {},
         cueSong: () => true,
         endSong: () => {},
       });

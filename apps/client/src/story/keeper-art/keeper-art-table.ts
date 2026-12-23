@@ -49,6 +49,12 @@ export const KEEPER_ART = {
     rig: "boss-snoozaku-rig",
     paint: ["prepaintCloseAtlas"],
   },
+  lumiwick: {
+    boss: "emberwing",
+    key: "emberwing",
+    rig: "boss-lumiwick-rig",
+    paint: ["prepaintLumiwick"],
+  },
 } satisfies Record<string, KeeperArt>;
 
 export type KeeperArtId = keyof typeof KEEPER_ART;

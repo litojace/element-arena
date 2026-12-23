@@ -11,6 +11,7 @@ import {
 import { RaidBossMotion, type RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { drawAscendantLumiwickWarning } from "./ascendant-lumiwick-art";
+import { landingState, lanternDescent } from "./story/keepers/lumiwick";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 function flame(g: G, x: number, y: number, size: number, alpha = 1) {
@@ -151,6 +152,8 @@ export function drawEmberwingWarning(g: G, state: Snapshot, w: RaidWarning) {
 interface LumiState {
   motion: RaidBossMotion;
   flight: number;
+  /** 0-1: up out of reach in its story phase, eased. */
+  climb: number;
   clock: number;
   airborne: boolean;
   /** When the braziers last brought it down, and when it last took off (battle seconds). */
@@ -182,6 +185,7 @@ export function drawEmberwing(
     c = {
       motion: new RaidBossMotion(),
       flight: r.airborne ? 1 : 0,
+      climb: landingState(r) ? 1 : 0,
       clock,
       airborne: !!r.airborne,
       groundedAt: -10,
@@ -199,6 +203,8 @@ export function drawEmberwing(
   c.flight = reduced
     ? target
     : c.flight + Math.max(-dt * 3, Math.min(dt * 3, target - c.flight));
+  c.climb = !landingState(r) ? 0 : reduced ? 1 : Math.min(1, c.climb + dt);
+  const { at = boss, settle, alpha } = lanternDescent(state, reduced);
   const t = life.time;
   const exposed = !!r.permanentGround || r.exposedUntil > state.time;
   if (exposed && !c.exposed) c.groundedAt = t;
@@ -219,8 +225,8 @@ export function drawEmberwing(
   };
   if (!lumiwickCastsShade())
     g.fillStyle(0x10192a, shade.alpha).fillEllipse(
-      boss.x,
-      boss.y + shade.y,
+      at.x,
+      at.y + shade.y,
       shade.w,
       shade.h,
     );
@@ -237,10 +243,14 @@ export function drawEmberwing(
   const cast = life.action.casts[life.action.casts.length - 1];
   const drawn = paintLumiwick(g, {
     shade,
-    x: boss.x,
-    y: boss.y,
+    x: at.x,
+    y: at.y,
+    alpha,
+    climb: c.climb,
+    settle,
     // it turns to where it floats, and to its attack's aim
-    angle: life.heading,
+    // (in its story phase, to the court: its face is the story's)
+    angle: landingState(r) ? Math.PI / 2 : life.heading,
     clock: t,
     phase: r.phase,
     reduced,
@@ -262,8 +272,8 @@ export function drawEmberwing(
   // where its attack effects start from (lumiwick-attack-fx.ts)
   if (drawn)
     noteLumiwick(g.scene, {
-      hem: { x: boss.x + drawn.hem.x, y: boss.y + drawn.hem.y },
-      eyes: drawn.eyes.map((e) => ({ x: boss.x + e.x, y: boss.y + e.y })),
+      hem: { x: at.x + drawn.hem.x, y: at.y + drawn.hem.y },
+      eyes: drawn.eyes.map((e) => ({ x: at.x + e.x, y: at.y + e.y })),
       flame: drawn.flame,
       lit: drawn.lit,
     });

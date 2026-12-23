@@ -150,12 +150,14 @@ import {
   RaidCamera,
   raidDreaming,
   raidThreatsNear,
+  STAGE_TAG,
   underControls,
 } from "../raid-camera";
 import {
   keeperHeadroom,
   keeperPlate,
   keeperPlateBelow,
+  keeperStage,
 } from "../story/keeper-phase";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
@@ -1966,6 +1968,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       feelNow,
       reducedMotion,
     );
+    const raidStage = state?.raid && keeperStage(state.raid);
     let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
@@ -1992,6 +1995,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             : undefined,
           raidDreaming(state.raid, state.time),
           raidFocus ? raidThreatsNear(state.raid.warnings, raidFocus) : [],
+          raidStage && { ...raidStage, tag: STAGE_TAG / this.scale.zoom },
         )
       : this.followCamera.update(
           this.scale.width,

@@ -136,6 +136,11 @@ export interface Guest {
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
   keeper?: true;
   /**
+   * How tall it is drawn at its flattest, in rig units, where that is under
+   * a figure's least (painted-size.ts): a ribbon stretched tight.
+   */
+  shortest?: number;
+  /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
    * a long shadow.
    */

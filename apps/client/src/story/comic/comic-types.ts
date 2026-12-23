@@ -158,10 +158,10 @@ export interface ComicActor {
   /** A skin of the Shop's it wears (a costume parade). Never "you". */
   wears?: string;
   /**
-   * One arm holds on to something at its right on screen (1) or its left
-   * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
+   * Far off and small: a dark edge round it, so it isn't lost in a sky of
+   * its own colours. Lumiwick only (cast/lumiwick-rig.ts).
    */
-  grips?: 1 | -1;
+  edged?: true;
   /** What it holds or has under its arm. */
   has?: ThingInHand;
   spot: PanelSpot;
@@ -253,6 +253,26 @@ export interface ComicActor {
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
   /**
+   * Coming in from `from` percent of the panel to the side, `ms` long from
+   * `at` (0: at once): on foot, at a run, or `pulled` in the pose it holds
+   * (dragged by a tail).
+   */
+  walkIn?: {
+    from: number;
+    ms: number;
+    at?: number;
+    how?: "walk" | "run" | "pulled";
+  };
+  rise?: { at: number; ms: number };
+  /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
+  fall?: { at: number; ms: number };
+  /**
+   * Dashing off, `to` percent of the panel to the side, faster and faster,
+   * faded out by the end. Its still, and Reduce motion, keep it: its words
+   * are still on the page, pointing at it.
+   */
+  dashOff?: { at: number; ms: number; to: number };
+  /**
    * A lamp behind it, `lamp` percent across the panel: the figure throws its
    * own shape along the ground, away from it (cast-shadow.ts). Only for one
    * that stays where it stands.
@@ -263,10 +283,11 @@ export interface ComicActor {
    * its shadow lies that far under it, smaller and paler.
    */
   floats?: number;
-  walkIn?: { from: number; ms: number };
-  rise?: { at: number; ms: number };
-  /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
-  fall?: { at: number; ms: number };
+  /**
+   * One arm holds on to something at its right on screen (1) or its left
+   * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
+   */
+  grips?: 1 | -1;
   /**
    * Gone in a blink where it stands, as Astrabun's Moon Hop takes off in a
    * fight (panel-blink.ts): its words then point at the stars it left.
@@ -374,13 +395,13 @@ export interface ComicSound {
   drift?: boolean | "down";
   /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
   until?: number;
-  /** At `until` it only dims, and trembles there: a word that never finishes. */
-  lingers?: boolean;
   /**
    * It belongs to the scenery: placed in percent of this layer's picture
    * (its first one), so it stays by whoever sleeps there at every size.
    */
   layer?: SceneryLayer;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
 }
 
 interface PropPlace {
@@ -408,8 +429,9 @@ export interface PictureProp extends PropPlace, PictureTiming {
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
    * on the water, a bucket swings on its rope, pebbles hop on ground that
-   * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble at a nose swells and shrinks with its breath,
-   * a whirl lying flat turns, a lost dream sinks, sparks fade
+   * hums, a column tips over to its `tilt`, a sleeper stirs, a sleep bubble
+   * at a nose swells and shrinks with its breath, a tram arrives from the
+   * right, a whirl lying flat turns, a lost dream sinks (and one pops), sparks fade
    * out, a far light brightens and stays, a jet of water dips low and rises again,
    * falling water thins out and runs again, a pencil writes by itself
    * (story-scenery.css). `to`, for "eaten": the mouth it is taken to, in
@@ -426,6 +448,7 @@ export interface PictureProp extends PropPlace, PictureTiming {
       | "tip"
       | "stir"
       | "snooze"
+      | "arrive"
       | "whirl"
       | "sink"
       | "seep"

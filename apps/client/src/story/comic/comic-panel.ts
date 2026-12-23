@@ -80,6 +80,7 @@ function shadows(
     if (stand.up && a.afloat)
       setAfloat(shade, { height: parseFloat(shade.style.height) });
     if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
+    if (a.dashOff) leaveAt(shade, a.dashOff.at);
     // (Its live figure takes it along as it goes: comic-rig-game.ts.)
     shade.dataset.actor = String(index);
     restShade(shade, a);
@@ -95,8 +96,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
   if (painted) {
     const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
-    figure.dataset.actor = String(index);
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";
+    figure.dataset.actor = String(index);
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
