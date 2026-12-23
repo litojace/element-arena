@@ -128,19 +128,7 @@ function encode(ctx: CanvasRenderingContext2D) {
   const { data } = ctx.getImageData(0, 0, width, height);
   return new Promise<Blob | null>((done) => {
     if (new Uint32Array(data.buffer).every((pixel) => pixel === 0)) done(null);
-    else if (queue.hurrying()) done(encodedNow(ctx.canvas));
     else ctx.canvas.toBlob(done);
-  });
-}
-
-/** The canvas as a PNG at once, holding the page up. `toBlob` leaves the
- *  page smooth, but took seconds a picture while the game was starting: only
- *  for behind the loading curtain, where nothing can be seen to stop. */
-function encodedNow(canvas: HTMLCanvasElement) {
-  const url = canvas.toDataURL("image/png");
-  const bytes = atob(url.slice(url.indexOf(",") + 1));
-  return new Blob([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], {
-    type: "image/png",
   });
 }
 
