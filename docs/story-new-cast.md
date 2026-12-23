@@ -35,7 +35,7 @@ needed no change; one bubble did (chapter 7, listen-06).
 ## The heads in it now
 
 Champions `1a7f574ad`, bosses `254c5a700`; chapters 3 `716460f80`, 4
-`0c2d51e70`, 5 `9fe748ebf`, 6 `2f28a018d`. Chapters 1, 2 and 7 have since merged
+`fa5364ed9`, 5 `9fe748ebf`, 6 `6e181b69b`. Chapters 1, 2 and 7 have since merged
 newer versions of main or of the story kit, which this trial does not carry:
 their comic commits were taken one by one (`4bc1ec893`, `a72acc528`,
 `8fc676196`, the Vietnamese lines), not their heads (`fb0f5ef0a`, `a72acc528`,
@@ -203,16 +203,16 @@ since its flame and tassel count in it: left so. The words describe no old body.
 
 Heads: chapter 7 `bbcb05aa3`, champions `751605dde`, bosses `f0273f3c8`. 90 pages.
 
-| Page                                                                         | What was wrong on the new body                                 | The change                                                                                                 | For  |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- |
-| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye          | the two stand farther apart                                                                                | 2.0  |
-| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth        | Voltkit stands farther out                                                                                 | 2.0  |
-| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it         | Voltkit stands about 1 farther out; the pair still touches at the tail                                     | 2.0  |
-| yard-05, 06                                                                  | your nose lay on Voltkit's tail                                | Coilemur and Voltkit stand farther from you                                                                | 2.0  |
-| answer-01                                                                    | the two heads lay over each other in the middle strip          | Coilemur stands farther right                                                                              | 2.0  |
-| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge           | Voltkit stands 3 farther in                                                                                | 2.0  |
-| listen-06                                                                    | the bubble brushed the tip of Auralynx's ear in Vietnamese     | a little to the right                                                                                      | Both |
-| listen-05, roof-02                                                           | the tail lay over Voltkit's nose, its mouth at the tail's edge | Voltkit is drawn in front, as on every other close page (listen-03, 04, 10, yard-02, 06, ring-05, beat-02) | 2.0  |
+| Page                                                                         | What was wrong on the new body                                      | The change                                                                                                 | For  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---- |
+| listen-05                                                                    | Coilemur's head and curled tail covered Voltkit's eye               | the two stand farther apart                                                                                | 2.0  |
+| listen-03, 04, roof-02, beat-02, ring-05                                     | the curl of the tail lay over Voltkit's cheek and mouth             | Voltkit stands farther out                                                                                 | 2.0  |
+| opening-11, 14 to 16, roof-03, listen-10, marks-02, 03, yard-01, 02, beat-01 | Voltkit's longer nose lay on the tail, as if biting it              | Voltkit stands about 1 farther out; the pair still touches at the tail                                     | 2.0  |
+| yard-05, 06                                                                  | your nose lay on Voltkit's tail                                     | Coilemur and Voltkit stand farther from you                                                                | 2.0  |
+| answer-01                                                                    | the two heads lay over each other in the middle strip               | Coilemur stands farther right                                                                              | 2.0  |
+| lastNote-16                                                                  | Voltkit's head was cut by the last panel's left edge                | Voltkit stands 3 farther in                                                                                | 2.0  |
+| listen-06                                                                    | the bubble lay on the tip of Auralynx's ear (English) or brushed it | it starts past the ears                                                                                    | Both |
+| listen-05, roof-02                                                           | the tail lay over Voltkit's nose, its mouth at the tail's edge      | Voltkit is drawn in front, as on every other close page (listen-03, 04, 10, yard-02, 06, ring-05, beat-02) | 2.0  |
 
 Looked at and left: Voltkit upside down on the tail (opening-12, 13) and lying
 by it (roof-01); the ribbon meets the Twins' arms on every page that shows it;
