@@ -2,6 +2,7 @@
  * Chapter 7 after stage 6: under the Ring, after two Captains, Coilemur sees
  * what the Twins need. Then the plan, and the climb.
  */
+import { CLIMB_LIGHTS } from "../backdrops/conductor-ring";
 import type { Comic } from "../comic-types";
 
 export const CHAPTER_7_BEAT: Comic = {
@@ -153,6 +154,7 @@ export const CHAPTER_7_BEAT: Comic = {
           ms: 6200,
           cues: [
             { at: 100, cue: "lever", volume: 0.7 },
+            ...CLIMB_LIGHTS.map((at) => ({ at, cue: "breaker" as const })),
             { at: 2000, cue: "thunder", volume: 0.6 },
             { at: 2300, cue: "muffled", volume: 0.6 },
           ],

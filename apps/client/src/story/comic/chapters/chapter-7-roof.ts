@@ -150,8 +150,7 @@ export const CHAPTER_7_ROOF: Comic = {
           ms: 6600,
           cues: [
             { at: 300, cue: "static" },
-            { at: 1700, cue: "current" },
-            { at: 2000, cue: "powerDown", volume: 0.5 },
+            { at: 1500, cue: "surge" },
           ],
           shake: { at: 2100, strength: "light" },
           camera: {

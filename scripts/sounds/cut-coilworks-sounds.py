@@ -25,6 +25,11 @@ HIGH_DO = 523.25
 BELL_HZ = 266.35
 
 
+def peak(y):
+    """At full height, for mixing by share."""
+    return y / np.max(np.abs(y))
+
+
 def loop(y, times, cross=0.06):
     """A short loop run on, each turn crossfaded into the next."""
     step = len(y) / SR - cross
@@ -69,6 +74,24 @@ save("story-fray", mix(*[(fade(speed(load("spark.wav", 0.1, 0.33), f), 0.0, 0.05
 # Switch three's lever, thrown home.
 save("story-lever", mix((fade(speed(load("clank1.wav", 0.05, 0.5), 0.75), 0.0, 0.2), 0.0, 0.8),
                         (fade(speed(load("thud3.wav"), 0.8), 0.0, 0.2), 0.2, 1.0)))
+# The stair's lights, one flight at a time: a breaker's clack.
+save("story-breaker", fade(load("x-Circuit Breaker/switch on.wav", 0.47, 0.7), 0.0, 0.1))
+# The surge, a line of light along the ground: it swells, low.
+save("story-surge", fade(load("charge.wav", 2.5, 4.1), 0.5, 0.25))
+# The tram's pole on its wire: a snap, then the power coming up.
+near_spark = highpass(load("spark.wav", 0.1, 0.33), 900)
+snap = fade(speed(near_spark, 0.8), 0.0, 0.05)
+power_up = fade(load("powerup.wav", 0.05, 1.3), 0.05, 0.5)
+save("story-on-the-wire", mix((peak(snap), 0.0, 0.9), (peak(power_up), 0.12, 0.8)))
+# SPROING: Voltkit flies off the tail.
+spring = load("x-door_springs/door springs/door spring - Region #2.wav", 0.12, 1.8)
+save("story-sproing", fade(speed(spring, 1.15), 0.0, 0.5))
+# A ball of lightning, thrown: a swish with sparks. And caught: a soft bump.
+# (Slowed, the swish has a deep push under it that only headphones play.)
+swish = peak(highpass(speed(load("x-swishes/swishes/swish-9.wav"), 0.55), 250))
+crackling = peak(fade(lowpass(load("continuousspark.wav"), 6000), 0.03, 0.12))
+save("story-spark-throw", mix((swish, 0.0, 1.0), (crackling, 0.06, 0.35)))
+save("story-spark-catch", mix((peak(load("bung_01.mp3", 0.0, 0.25)), 0.0, 1.0), (peak(near_spark), 0.02, 0.4)))
 # A long tail reeled in over a roof, paw over paw.
 pull = lowpass(load("x-sfx_loops/saw.ogg", 0.49, 0.74), 2400)
 save("story-tail-slide", mix(*[(fade(speed(pull, f), 0.12, 0.22), at, g) for at, f, g in ((0.0, 0.5, 0.8), (0.62, 0.55, 1.0), (1.2, 0.45, 0.7))]))
@@ -77,7 +100,8 @@ save("story-rain", fade(load("x-Rain OGG/1.ogg", 2.0, 5.2), 0.7, 0.9))
 save("story-rain-ends", fade(load("x-Rain OGG/1.ogg", 8.0, 11.6), 0.1, 3.2))
 # Amp tries a chord. The stage gives it back a second late (the panel's cue).
 strum = load("guitar-1.wav", 0.36, 1.0)
-save("story-guitar", fade(load("guitar-1.wav", 1.0, 2.6), 0.005, 0.7))
+chord = peak(fade(load("guitar-1.wav", 1.395, 2.62), 0.012, 0.6))
+save("story-strum", chord)
 
 
 def band():
@@ -96,6 +120,16 @@ def band():
 
 
 save("story-band", fade(band(), 0.0, 0.2))
+
+
+def drum(name, end):
+    """One drum's hit, over after `end` seconds."""
+    return peak(fade(load(f"{DRUMS}/{name}.ogg", 0.0, end), 0.0, end * 0.6))
+
+
+# The same chord with the drums under it: everybody on one beat.
+save("story-band-chord", mix((chord, 0.0, 1.0), (drum("kick0", 0.35), 0.0, 0.7),
+                             (drum("snare0", 0.3), 0.0, 0.3), (drum("cymbal0", 0.65), 0.0, 0.25)))
 
 
 def even(y, window=0.12):

@@ -23,8 +23,7 @@ export const CHAPTER_7_TRAM: Comic = {
           ms: 3600,
           cues: [
             { at: 200, cue: "static", volume: 0.7 },
-            { at: 1150, cue: "buzz" },
-            { at: 1400, cue: "current", volume: 0.6 },
+            { at: 1150, cue: "onTheWire" },
             { at: 1900, cue: "tramBell", volume: 0.7 },
           ],
           shake: { at: 1200, strength: "light" },

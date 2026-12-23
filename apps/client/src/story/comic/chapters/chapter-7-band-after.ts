@@ -20,7 +20,7 @@ export const CHAPTER_7_BAND_AFTER: Comic = {
           width: 1,
           ms: 5200,
           cues: [
-            { at: 300, cue: "guitar" },
+            { at: 300, cue: "bandChord" },
             { at: 1300, cue: "band", volume: 0.5 },
           ],
           camera: {

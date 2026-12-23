@@ -254,7 +254,7 @@ export const CHAPTER_7_MARKS: Comic = {
           width: 1,
           ms: 4600,
           cues: [
-            { at: 700, cue: "boing" },
+            { at: 700, cue: "sproing" },
             { at: 750, cue: "whoosh", volume: 0.6 },
             { at: 1500, cue: "static", volume: 0.6 },
           ],

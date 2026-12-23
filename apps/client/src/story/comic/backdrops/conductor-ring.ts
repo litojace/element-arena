@@ -55,6 +55,9 @@ const SOUTH_DECK: Floor = {
   things: [{ what: "the chair", from: 1035, to: 1145, foot: 25 }],
 };
 
+/** When each flight of the great stair lights up, ms, from the foot up. */
+export const CLIMB_LIGHTS = [400, 800, 1200, 1600];
+
 export const CONDUCTOR_RING_BACKDROPS = {
   /** The great stair, the lever thrown: its lamps come on flight by flight. */
   "ring-climb": {
@@ -62,9 +65,9 @@ export const CONDUCTOR_RING_BACKDROPS = {
       far: [{ picture: "coilworks-far" }],
       mid: [
         { picture: "ring-climb" },
-        ...[1, 2, 3, 4].map((flight) => ({
-          picture: `ring-climb-lit-${flight}`,
-          at: 400 * flight,
+        ...CLIMB_LIGHTS.map((at, flight) => ({
+          picture: `ring-climb-lit-${flight + 1}`,
+          at,
           over: 240,
         })),
       ],

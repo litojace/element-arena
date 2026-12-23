@@ -385,8 +385,8 @@ export const CHAPTER_7_ANSWER: Comic = {
           width: 1,
           ms: 4600,
           cues: [
-            { at: 700, cue: "whoosh", volume: 0.6 },
-            { at: 1500, cue: "static", volume: 0.6 },
+            { at: 700, cue: "sparkThrow" },
+            { at: 1450, cue: "sparkCatch" },
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },

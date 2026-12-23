@@ -2,7 +2,7 @@
  * Coilworks' sounds, from chapter 7's sound notes
  * (docs/story/chapter-7.md on claude/story-design). Any comic may play them.
  * The bubbles' soft pops are the screen's (screen.ts); far voices are the
- * Heights' `muffled`, a spring its `boing`; the wind is the Vale's `breeze`;
+ * Heights' `muffled`, a small spring its `boing`; the wind is the Vale's `breeze`;
  * the hidden hum and the Keepers' TI are everyone's (notes.ts).
  */
 import type { ToneLayer } from "../../../sfx";
@@ -45,6 +45,13 @@ const hold = (
   hold: 0.5,
   level,
 });
+
+/** Amp's chord: three strings, one after the other. */
+const CHORD = [
+  ring(0, 247, 0.2, 1.4),
+  ring(0.02, 330, 0.16, 1.3),
+  ring(0.04, 494, 0.14, 1.1),
+];
 
 export const COILWORKS_CUES = {
   // Fizz's thunder: one sharp clap, near.
@@ -147,6 +154,60 @@ export const COILWORKS_CUES = {
       thump(0.2, 240, 0.3),
     ),
   },
+  // A flight of the stair's lamps, switched on.
+  breaker: {
+    recording: "story-breaker",
+    recipe: recipe(
+      -12,
+      rush(0.05, 2600, 1700, 0.24, { attack: 0.003 }),
+      thump(0.01, 300, 0.2, 0.1),
+    ),
+  },
+  // The surge: a line of light along the ground, swelling.
+  surge: {
+    recording: "story-surge",
+    recipe: recipe(
+      -12,
+      hold("sawtooth", 90, 180, 1.5, 0.14),
+      rush(1.5, 900, 1800, 0.1, { attack: 0.8 }),
+    ),
+  },
+  // The tram's pole on its wire: a snap, and its power comes up.
+  onTheWire: {
+    recording: "story-on-the-wire",
+    recipe: recipe(-4, spark(0, 0.24, 0.1), {
+      ...hold("sawtooth", 80, 420, 1.2, 0.14),
+      at: 0.12,
+    }),
+  },
+  // SPROING: Voltkit flies off the tail, off a real door's spring.
+  sproing: {
+    recording: "story-sproing",
+    recipe: recipe(-10, {
+      tone: "triangle",
+      from: 260,
+      to: 190,
+      length: 1.3,
+      attack: 0.003,
+      level: 0.3,
+      wobble: { rate: 14, depth: 0.3 },
+    }),
+  },
+  // A ball of lightning, thrown: a swish with sparks in it.
+  sparkThrow: {
+    recording: "story-spark-throw",
+    recipe: recipe(
+      -2,
+      rush(0.35, 700, 2200, 0.24),
+      spark(0.08, 0.06),
+      spark(0.18, 0.08),
+    ),
+  },
+  // And caught: a soft bump, and one spark.
+  sparkCatch: {
+    recording: "story-spark-catch",
+    recipe: recipe(-14, thump(0, 320, 0.3, 0.2), spark(0.02, 0.1)),
+  },
   // A long tail reeled in over a roof.
   tailSlide: {
     recording: "story-tail-slide",
@@ -167,14 +228,19 @@ export const COILWORKS_CUES = {
     recording: "story-rain-ends",
     recipe: recipe(-13, rush(1.6, 3000, 1600, 0.24, { attack: 0.05 })),
   },
-  // Amp's chord; the stage gives it back, late and quieter.
-  guitar: {
-    recording: "story-guitar",
+  // Amp's chord, one strum; the stage gives it back, late and quieter.
+  strum: {
+    recording: "story-strum",
+    recipe: recipe(-16, ...CHORD),
+  },
+  // The whole band on that chord, on one beat.
+  bandChord: {
+    recording: "story-band-chord",
     recipe: recipe(
-      -16,
-      ring(0, 247, 0.2, 1.4),
-      ring(0.02, 330, 0.16, 1.3),
-      ring(0.04, 494, 0.14, 1.1),
+      -15,
+      ...CHORD,
+      thump(0, 130, 0.3),
+      rush(0.12, 1800, 1400, 0.1, { attack: 0.003 }),
     ),
   },
   // The band: one bar a little apart, one in time.

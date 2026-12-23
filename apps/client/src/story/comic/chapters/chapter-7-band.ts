@@ -21,9 +21,8 @@ export const CHAPTER_7_BAND: Comic = {
           width: 0.5,
           ms: 3200,
           cues: [
-            { at: 500, cue: "guitar" },
-            { at: 1300, cue: "guitar", volume: 0.5 },
-            { at: 1400, cue: "powerDown", volume: 0.3 },
+            { at: 500, cue: "strum" },
+            { at: 1500, cue: "strum", volume: 0.8 },
           ],
           camera: {
             from: { x: -9.5, y: 0, zoom: 1.2 },
@@ -94,8 +93,8 @@ export const CHAPTER_7_BAND: Comic = {
           width: 1,
           ms: 3400,
           cues: [
-            { at: 1100, cue: "guitar" },
-            { at: 2100, cue: "guitar", volume: 0.5 },
+            { at: 1100, cue: "strum" },
+            { at: 2100, cue: "strum", volume: 0.8 },
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },

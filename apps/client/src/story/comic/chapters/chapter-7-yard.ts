@@ -188,8 +188,8 @@ export const CHAPTER_7_YARD: Comic = {
           ms: 6800,
           cues: [
             { at: 300, cue: "breeze", volume: 0.5 },
-            { at: 900, cue: "whoosh", volume: 0.4 },
-            { at: 1900, cue: "static", volume: 0.5 },
+            { at: 900, cue: "sparkThrow" },
+            { at: 1850, cue: "sparkCatch" },
           ],
           props: [
             { picture: "fizz-shade", spot: { x: 51.4, bottom: 0, height: 18 } },
