@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openLobby } from "./helpers";
-import { eachFrame } from "./painted-frames";
+import { readFrames } from "./painted-frames";
 
 // A fighter on the Lobby's stage is never cut while it moves (owner, 5 Dec:
 // "coi chừng tướng bị lẹm chi tiết khi chuyển động"). Each rig draws on its
@@ -67,7 +67,7 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
       await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
         timeout: 30_000,
       });
-      await eachFrame(page);
+      await readFrames(page);
       // Every 60 ms in the page, as a frame is painted: the opaque pixels on
       // each canvas's outer 2 px ring, the most seen per fighter, and the rig
       // states seen.

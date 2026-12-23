@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
-import { eachFrame } from "./painted-frames";
+import { readFrames } from "./painted-frames";
 
 /**
  * A fighter who wears a wide entrance or victory stands as sharp as any
@@ -22,6 +22,8 @@ const DEVICES = [
 ];
 type Device = (typeof DEVICES)[number];
 const ART = "#lobby-fighter-art";
+/** The least of its canvas a standing or leaping fighter fills. */
+const DRAWN = 0.05;
 const WORN = { entrance: "nova-entrance", victory: "galaxy-victory" };
 
 async function open(browser: Browser, d: Device, look: object) {
@@ -49,6 +51,7 @@ async function open(browser: Browser, d: Device, look: object) {
   }, look);
   const errors = await openLobby(page);
   await expect(page.locator(ART)).toHaveClass(/is-ready/, { timeout: 60_000 });
+  await readFrames(page);
   return { context, page, errors };
 }
 
@@ -59,8 +62,8 @@ interface Frame {
   fighter: number[];
   /** Its canvas pixels a screen pixel. */
   sharp: number;
-  /** Opaque pixels in the middle of the fighter: 0 is a blank frame. */
-  ink: number;
+  /** How much of the fighter's canvas is drawn (0: a blank frame). */
+  drawn: number;
   scene?: {
     /** Canvas pixels over the whole screen's. */
     screens: number;
@@ -103,9 +106,6 @@ const watch = (page: Page, move: string, ms: number) =>
       };
       const read = () => {
         const box = fighter.getBoundingClientRect(),
-          own = host.getBoundingClientRect(),
-          cx = Math.round((own.left + own.width / 2 - box.left) * dpr),
-          cy = Math.round((own.top + own.height * 0.55 - box.top) * dpr),
           scene = host.querySelector<HTMLCanvasElement>(
             ":scope > .stage-scene",
           );
@@ -120,11 +120,7 @@ const watch = (page: Page, move: string, ms: number) =>
             box.height * dpr,
           ],
           sharp: fighter.width / (box.width * dpr),
-          ink: opaque(
-            fighter.getContext("2d")!.getImageData(cx - 40, cy - 40, 80, 80)
-              .data,
-            200,
-          ),
+          drawn: (window as any).__drawnOn(fighter),
           ...(scene ? { scene: readScene(scene) } : {}),
         });
       };
@@ -163,7 +159,7 @@ for (const d of DEVICES)
       for (const f of frames) {
         const told = JSON.stringify(f);
         expect(f.sharp, told).toBeCloseTo(1, 3);
-        expect(f.ink, told).toBeGreaterThan(300);
+        expect(f.drawn, told).toBeGreaterThan(DRAWN);
         expect(f.fighter, told).toEqual(frames[0].fighter);
       }
       // The scene's: only while it plays, no more of it than a little past
@@ -302,8 +298,7 @@ for (const d of DEVICES)
     // for a friend resizes its canvas, which empties it), and every scene's
     // canvas against its fighter's, with the opaque pixels on its edges the
     // screen shows.
-    await eachFrame(page);
-    await page.evaluate(() => {
+    await page.evaluate((least) => {
       const w = window as any;
       w.__scenes = { most: 0, apart: 0, cut: [], blank: [] };
       w.__eachFrame(() => {
@@ -313,11 +308,7 @@ for (const d of DEVICES)
         for (const c of document.querySelectorAll<HTMLCanvasElement>(
           ".lobby-party .is-ready > canvas:not(.stage-scene)",
         )) {
-          // Its body, a little under the canvas's middle.
-          const { data } = c
-            .getContext("2d")!
-            .getImageData(c.width / 2 - 20, c.height * 0.6 - 20, 40, 40);
-          if (!data.some((v, i) => i % 4 === 3 && v > 200))
+          if (w.__drawnOn(c) < least)
             w.__scenes.blank.push(
               c.parentElement!.dataset.previewChampion ?? "?",
             );
@@ -352,7 +343,7 @@ for (const d of DEVICES)
           line(box.right < innerWidth, "right", cw - 1, 0, 1, ch);
         }
       });
-    });
+    }, DRAWN);
     const party = (
       friends: { name: string; character: string; look: object }[],
     ) =>
