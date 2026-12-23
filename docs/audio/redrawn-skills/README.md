@@ -87,14 +87,29 @@ Picture: `claude/skills-upgrade-b` at 60c101f44.
 
 ## Mossloth (`mossloth.patch`)
 
-Picture: `claude/skills-upgrade-c` at af147ef65. Seedling and Sloth Time are
-not compared yet: their look is not approved.
+Picture: `claude/skills-upgrade-c` at af147ef65.
 
 - **Lazy Swap:** the big leaves the two come out of rustle open from 0.05 s
   and flop flat by 0.25 s, under the bloop.
 - **Seed Spit:** no change. The nut's hop and roll stay silent on a hit and on
   a miss: he spits every 0.3 s, and no champion's basic attack sounds where it
   lands (the hit's own sound plays).
+- **Seedling:** no change. It starts to grow on the frame of each grow sound,
+  and its jaws shut on the crack, 0.05 s after somebody steps on it.
+- **Sloth Time:** no change. The clock of leaves in sap already ticks, slowly,
+  under syrup, and the bubble pops as it fades.
+
+## Duskveil (`duskveil.patch`)
+
+Picture: `claude/skills-upgrade-c` at af147ef65. Shade Crawl and Lantern Wisp
+are being redrawn, so they are not compared yet.
+
+- **Ghostfire:** each of the three little ghosts goes "poof" into a cloud
+  wherever it lands, on somebody or not. A miss had no landing sound. Two that
+  land in the same moment make one "poof".
+- **Haunted Lantern:** it shoots paper bats now, so three soft beats of paper
+  wings follow the clink and the "oo". The creak, the flame and its going out
+  fall on their pictures.
 
 ## Mystowl: no change so far
 
@@ -110,12 +125,13 @@ Each move with the approved sound, then the new one:
 - `terradon-voltkit-tidefin.mp4` (26.4 s): four moves.
 - `wombolder-auralynx.mp4` (17 s): four moves, Prism Shot on a hit and on a
   miss.
-- `lazy-swap.mp4` (3.2 s): one move, waiting to be joined with the next ones.
+- `mossloth-duskveil.mp4` (16.8 s): three moves, Ghostfire on a hit and on a
+  miss.
 
 ## Applying the patches
 
 `git am` on `claude/for-1-1-sounds` (checked at f581e3f38), in this order:
 `mind-maze/mind-maze-walls.patch`, `redrawn-ultimates/three-ultimates.patch`,
 then in `redrawn-skills/`: `terradon.patch`, `voltkit.patch`, `tidefin.patch`,
-`wombolder.patch`, `auralynx.patch`, `mossloth.patch`. Each of those in
-`redrawn-skills/` also goes on alone.
+`wombolder.patch`, `auralynx.patch`, `mossloth.patch`, `duskveil.patch`. Each
+of those in `redrawn-skills/` also goes on alone.
