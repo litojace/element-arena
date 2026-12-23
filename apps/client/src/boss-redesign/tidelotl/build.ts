@@ -5,10 +5,16 @@ import { moved, mul, scaled, turned, type Affine } from "../kit/affine";
 import { DEG, VIEWS, add, vec, type Pt, type Vec } from "../kit/view";
 import { frondTip } from "./gill";
 import { GILLS } from "./gills";
-import { LEG } from "./legs";
+import { LEG, legPiece } from "./legs";
 import { onHead, pearlLie } from "./place";
 import { HEAD_VIEWS, JOINTS, MOUTH, PEARL } from "./shape";
-import type { LotlBuild, LotlFrond, LotlGill, LotlSide } from "./skeleton";
+import {
+  legDepth,
+  type LotlBuild,
+  type LotlFrond,
+  type LotlGill,
+  type LotlSide,
+} from "./skeleton";
 import { LEAF, STALK } from "./tail";
 import { TEMPER } from "./temper";
 
@@ -156,7 +162,7 @@ export const BUILD: LotlBuild = {
       sideways = view > 0 && view < 4 && pose !== "splay";
     return {
       key: `leg${fb}${side}`,
-      piece: sideways ? "legSide" : "leg",
+      piece: legPiece(sideways, legDepth(hip.z) < 0),
       m: mul(
         moved(hip.x, hip.y),
         mul(

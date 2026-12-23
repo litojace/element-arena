@@ -72,6 +72,9 @@ export interface LotlBuild {
   temper?: LotlTemper;
 }
 
+/** How near a leg is drawn, from its hip's: under 0 it is behind the body. */
+export const legDepth = (hipZ: number) => hipZ - 4;
+
 const NONE = scaled(1);
 const FLIP = scaled(-1, 1);
 const HEAD_PARTS = VIEW_YAW.map((yaw) => {
