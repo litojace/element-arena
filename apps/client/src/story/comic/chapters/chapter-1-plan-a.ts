@@ -186,9 +186,9 @@ export const CHAPTER_1_PLAN_A: Comic = {
           sounds: [
             {
               text: "hmmMMmm~",
-              // Out of the ground, between them.
-              x: 54,
-              bottom: 5,
+              // Out of the ground, between them, clear of both their feet.
+              x: 51,
+              bottom: 3,
               tilt: -4,
               size: "soft",
               at: 300,
