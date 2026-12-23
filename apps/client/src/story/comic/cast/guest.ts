@@ -109,6 +109,11 @@ export interface Guest {
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */
   keeper?: true;
+  /**
+   * How tall it is drawn at its flattest, in rig units, where that is under
+   * a figure's least (painted-size.ts): a ribbon stretched tight.
+   */
+  shortest?: number;
   /** How much wider than a champion it stands, for its shadow on the ground. */
   girth?: number;
   /**

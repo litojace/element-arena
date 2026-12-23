@@ -32,6 +32,7 @@ export const STORM_TWINS = {
     name: "Fizz & Crackle",
     element: "electric",
     room: RIBBON_ROOM,
+    shortest: 12,
     prepare: async () => (await import("./storm-ribbon-rig")).makeRibbon,
   },
 } satisfies Record<string, Guest>;

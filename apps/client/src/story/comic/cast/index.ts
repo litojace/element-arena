@@ -55,6 +55,13 @@ export function girthOf(who: string): number {
   return girth;
 }
 
+/** The shortest someone is drawn, in rig units, if they say (cast/guest.ts). */
+export function shortestOf(who: string): number | undefined {
+  if (!isGuest(who)) return undefined;
+  const { shortest }: Guest = GUESTS[who];
+  return shortest;
+}
+
 /** Whether someone is a Keeper (cast/guest.ts). */
 export function isKeeper(who: string): boolean {
   if (!isGuest(who)) return false;
