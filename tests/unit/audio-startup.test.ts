@@ -2,6 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
+import type {
+  ClipCall,
+  ClipVoice,
+} from "../../apps/client/src/skill-audio/skill-audio";
+import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchSounds } from "../../apps/client/src/battle-music";
 import {
@@ -95,6 +100,7 @@ function quiet() {
   const audio = new AudioManager();
   audio.tracks = new MusicLibrary(null);
   audio.sounds = new SoundLibrary(null);
+  audio.game = new GameAudio(() => undefined, null);
   return audio;
 }
 /** Recordings that download at once; the bytes name their file. */
@@ -105,6 +111,7 @@ function recorded() {
   );
   // The recorded sounds off, unless a test gives them their files.
   audio.sounds = new SoundLibrary(null);
+  audio.game = new GameAudio(() => undefined, null);
   return audio;
 }
 const flush = async () => {
@@ -543,4 +550,86 @@ it("leaves the recordings alone with the effects off, and fetches those asked fo
   await flush();
   await flush();
   expect(audio.sounds.decoded().sort()).toEqual(["star-1", "star-2"]);
+});
+
+/** The game's own recordings (game-audio/), with their files. */
+function withGameSheets() {
+  const audio = recorded();
+  audio.game = new GameAudio(
+    () => undefined,
+    async (url) => new TextEncoder().encode(url).buffer as ArrayBuffer,
+  );
+  return audio;
+}
+const saved = (settings: Record<string, string>) =>
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => settings[key] ?? null,
+    setItem: vi.fn(),
+  });
+it("has the fight's and the menus' recordings with the music off", async () => {
+  saved({ "arena-music": "0" });
+  allowed = true;
+  const audio = withGameSheets();
+  audio.start();
+  await flush();
+  expect(audio.game.settled()).toBe(true);
+  expect(audio.game.has({ sheet: "fight", part: "taken" })).toBe(true);
+  expect(audio.game.has({ sheet: "menus", part: "tap" })).toBe(true);
+});
+it("fetches them when the effects come up", async () => {
+  saved({ "arena-effects": "0" });
+  allowed = true;
+  const audio = withGameSheets();
+  audio.start();
+  await flush();
+  expect(audio.game.has({ sheet: "fight", part: "taken" })).toBe(false);
+  audio.set("effects", 0.6);
+  await flush();
+  expect(audio.game.has({ sheet: "fight", part: "taken" })).toBe(true);
+});
+it("keeps the boss's recordings when the effects are turned up or down in its raid", async () => {
+  allowed = true;
+  const audio = withGameSheets();
+  audio.start();
+  for (let i = 0; i < 6; i++) await flush();
+  audio.prepareBoss("grumblecrag");
+  await flush();
+  expect(audio.game.hasBoss("grumblecrag")).toBe(true);
+  audio.set("effects", 0.3);
+  await flush();
+  expect(audio.game.hasBoss("grumblecrag")).toBe(true);
+});
+
+/** The champions' recorded skills (skill-audio/) share the effects' voices. */
+it("keeps room for others' skills over their basics, and for yours over both", () => {
+  allowed = true;
+  const audio = recorded();
+  audio.start();
+  const ctx = contexts[0];
+  ctx.state = "running";
+  const game = audio as unknown as {
+    playClip: (call: ClipCall) => ClipVoice | undefined;
+  };
+  let n = 0;
+  /** How many of 20 more such clips get a voice. */
+  const started = (priority: 1 | 2, basic: boolean) =>
+    Array.from({ length: 20 }, () =>
+      game.playClip({
+        buffer: {} as AudioBuffer,
+        gain: 1,
+        rate: 1,
+        pan: 0,
+        key: `clip-${n++}`,
+        gap: 0,
+        priority,
+        basic,
+      }),
+    ).filter(Boolean).length;
+  expect(started(1, true)).toBe(9);
+  expect(started(1, false)).toBe(3);
+  expect(started(2, true)).toBe(2);
+  // Muted: none at all.
+  audio.set("effects", 0);
+  ctx.sources.forEach((s) => (s.onended as (() => void) | null)?.());
+  expect(started(2, false)).toBe(0);
 });
