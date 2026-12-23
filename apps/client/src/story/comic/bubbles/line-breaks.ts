@@ -36,6 +36,15 @@ const LEANS_ON: Record<string, RegExp> = {
 const NUMBER = /[\d一二三四五六七八九十百千万何几两数]$/u;
 const COUNTED = /^(?:\p{Script=Han}|[一二三四五六七八九十百千万]+)$/u;
 
+/** After a space, but never a no-break one (Kế hoạch B). */
+const BREAKING_SPACE = /(?<=[^\S\u00a0])/u;
+/** A plan's letter and its plan (プランA, A计划). */
+const LETTER = /^[A-Z]$/u;
+const lettered = (last: string, segment: string, locale: string) =>
+  locale === "ja"
+    ? LETTER.test(segment) && /\p{Script=Katakana}$/u.test(last)
+    : LETTER.test(last) && /^\p{Script=Han}/u.test(segment);
+
 /** A polite お begins its word: it never leans back on the one before. */
 const POLITE = /^お$/u;
 
@@ -67,7 +76,7 @@ function joinWhere(
 /** The smallest runs of text a line may start or end with. */
 export function piecesOf(text: string, locale: string): string[] {
   const back = LEANS_BACK[locale];
-  if (!back) return text.split(/(?<=\s)/u).filter(Boolean);
+  if (!back) return text.split(BREAKING_SPACE).filter(Boolean);
   const out: string[] = [];
   const words = new Intl.Segmenter(locale, { granularity: "word" });
   for (const { segment } of words.segment(text)) {
@@ -88,6 +97,7 @@ export function piecesOf(text: string, locale: string): string[] {
         LEANS_ON[locale].test(last) ||
         (NUMBER.test(last) && COUNTED.test(segment)) ||
         (VERB.test(last) && CANNOT.test(segment)) ||
+        lettered(last, segment, locale) ||
         (back.test(segment) &&
           !POLITE.test(segment) &&
           !SENTENCE_END.test(last)));

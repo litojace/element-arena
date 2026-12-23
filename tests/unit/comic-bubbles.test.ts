@@ -129,6 +129,19 @@ describe("where a bubble's words break", () => {
     expect(cut("まいごのほう", "ja")).toBe("まいごのほう");
   });
 
+  // Chapter 1's plans, 23 Dec: Kế hoạch / B, プラン / A, A / 计划.
+  it("keeps a plan with its letter", () => {
+    const plan = "Kế\u00a0hoạch\u00a0B";
+    for (const locale of ["en", "es", "vi", "ko"])
+      expect(piecesOf(`Tới ${plan} thôi.`, locale)).toEqual([
+        "Tới ",
+        `${plan} `,
+        "thôi.",
+      ]);
+    expect(piecesOf("プランAで行く。", "ja").join("|")).toContain("プランA");
+    expect(piecesOf("启动A计划。", "zh-Hans").join("|")).toContain("A计划");
+  });
+
   it("starts a line with a new sentence where that costs little", () => {
     expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
   });
