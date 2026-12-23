@@ -39,7 +39,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.reveal.title": "틀린 음",
   "story.finale.seed.title": "그러다 잠깐 앉았죠",
   "story.finale.shy.title": "아무도 보지 마라",
-  "story.finale.bump.title": "안녕",
+  "story.finale.bump.title": "첫인사",
   "story.finale.evening.title": "저절로 나아졌어요",
   "story.finale.previously.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
