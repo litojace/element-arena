@@ -929,6 +929,8 @@ export class Arena {
     for (const p of this.players)
       if (id === undefined || p.id === id) delete p.held;
   }
+  /** A fighter asks for its basic attack this tick, whether it is ready or not. */
+  protected basicPressed(_p: Fighter) {}
   /** Apply this tick's queued inputs. Call before tick(). */
   drainInputs() {
     if (this.phase !== "playing") {
@@ -4141,6 +4143,7 @@ export class Arena {
       }
       // Silenced (Hush): no skills (a buffered one waits for it to end).
       if (this.has(p, "silence")) input.skill = -1;
+      if (!disabled && input.basic) this.basicPressed(p);
       if (!disabled && this.time >= p.recoveryUntil && !p.charge) {
         const character = CHARACTERS[p.character];
         const kit = this.kit(p);

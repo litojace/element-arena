@@ -242,7 +242,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t8": "Bước vào vòng tròn, cùng nhau đỡ lấy ngọn núi.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "Dụ Cragmuff húc cột đá cho đuối sức. Khi nó ngừng đánh, bước vào vòng tròn của nó.",
+    "Dụ Cragmuff húc vào cột đá cho đuối sức. Khi Cragmuff ngừng đánh, bước vào vòng tròn.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one":
     "Cragmuff từng đỡ ngọn núi một mình. Giờ đã có bạn đỡ chung.",

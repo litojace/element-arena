@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { easeOut, hash, pop, span } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 
@@ -23,15 +24,6 @@ type G = Phaser.GameObjects.Graphics;
 type Pt = { x: number; y: number };
 type Emit = (p: FxParticle) => void;
 const TAU = Math.PI * 2;
-const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
-const span = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
-const easeOut = (k: number) => 1 - (1 - k) ** 3;
-const pop = (k: number) =>
-  k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
-const hash = (n: number) => {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 /** Crossed `at` this frame. */
 const crossed = (t: number, dt: number, at: number) => t >= at && t - dt < at;
