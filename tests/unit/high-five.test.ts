@@ -9,6 +9,9 @@ import type { G, Pt } from "../../apps/client/src/skins/signature/shapes";
  */
 const GOLD = 0xffd65b;
 const FURS = { bear: 0x5eead4, cat: 0xff8fa8 };
+/** A cloud's body, and the tones of its lumps. */
+const CLOUD = 0xf4f1fb;
+const CLOUDS = new Set([CLOUD, 0xd9d3ea, 0xffffff]);
 /** Fainter than this it is nearly gone. */
 const SEEN = 0.15;
 
@@ -71,6 +74,20 @@ describe.each([
     for (const t of ENDING) {
       const wide = burst(t);
       if (wide > 0) expect(wide, `${t.toFixed(2)} s`).toBeGreaterThan(50);
+    }
+  });
+
+  it("its clouds fade as one picture", () => {
+    // Two see-through shapes over each other show the lines where they meet.
+    for (const t of ENDING.filter((t) => t < HIGH_FIVE.length)) {
+      const fading = shapesAt(t, plain).filter(
+        (s) => CLOUDS.has(s.tone) && s.alpha < 1,
+      );
+      const solid = shapesAt(t, plain).some(
+        (s) => s.tone === CLOUD && s.alpha === 1,
+      );
+      if (!solid)
+        expect(fading.length, `${t.toFixed(2)} s`).toBeLessThanOrEqual(1);
     }
   });
 

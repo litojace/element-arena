@@ -118,26 +118,46 @@ function poseAt(f: Friend, t: number): Pose {
   };
 }
 
-/** The puff each arm comes out of, on the floor. */
-function puff(g: G, s: Stage, t: number, f: Friend, near: boolean, a: number) {
-  const k = pop(span(t, 0, 0.22));
-  if (k <= 0.02) return;
-  const lump = (dx: number, dy: number, rx: number, ry: number, seed: number) =>
-    billow(rx * ARM * k, ry * ARM * k, seed, { roll: t * 0.8, n: 30 }).map(
-      (p) =>
-        s.at({
-          x: f.under.x + f.back * dx * ARM + p.x,
-          y: Math.min(3, (-9 + dy) * ARM * k + p.y),
+/** The puff each arm comes out of, on the floor: its lumps' outlines. */
+function puffAt(s: Stage, t: number, f: Friend) {
+  const k = pop(span(t, 0, 0.22)),
+    lump = (dx: number, dy: number, rx: number, ry: number, seed: number) =>
+      billow(rx * ARM * k, ry * ARM * k, seed, { roll: t * 0.8, n: 30 }).map(
+        (p) =>
+          s.at({
+            x: f.under.x + f.back * dx * ARM + p.x,
+            y: Math.min(3, (-9 + dy) * ARM * k + p.y),
+          }),
+      );
+  return {
+    far: lump(0, -4, 19, 11, 2),
+    // The near half, in front of the arm: it is inside the cloud.
+    near: lump(0, 2, 22, 9, 5),
+    light: lump(4, -1, 13, 5, 7),
+  };
+}
+
+/** One outline round `shapes` that lie side by side: their top and bottom. */
+function outlineOf(shapes: Pt[][], columns = 48): Pt[] {
+  const xs = shapes.flat().map((p) => p.x),
+    from = Math.min(...xs),
+    to = Math.max(...xs),
+    top: Pt[] = [],
+    bottom: Pt[] = [];
+  for (let i = 0; i <= columns; i++) {
+    const x = mix(from, to, i / columns),
+      ys = shapes.flatMap((pts) =>
+        pts.flatMap((p, n) => {
+          const q = pts[(n + 1) % pts.length];
+          if (p.x === q.x || (p.x - x) * (q.x - x) > 0) return [];
+          return [mix(p.y, q.y, (x - p.x) / (q.x - p.x))];
         }),
-    );
-  if (!near) {
-    solidShape(g, lump(0, -4, 19, 11, 2), CLOUD.far, CLOUD.ink, 1.6 * s.u, a);
-    return;
+      );
+    if (!ys.length) continue;
+    top.push({ x, y: Math.min(...ys) });
+    bottom.push({ x, y: Math.max(...ys) });
   }
-  // The near half, in front of the arm: it is inside the cloud.
-  const front = lump(0, 2, 22, 9, 5);
-  solidShape(g, front, CLOUD.near, CLOUD.ink, 1.6 * s.u, a);
-  g.fillStyle(0xffffff, a).fillPoints(lump(4, -1, 13, 5, 7), true);
+  return [...top, ...bottom.reverse()];
 }
 
 /** The arm from its cloud to the wrist, with its bracelet. */
@@ -375,7 +395,10 @@ export const HIGH_FIVE: DrawnVictory = {
     const s = stageAt(x, y, sc),
       // The arms are whole all the time: the clouds hide what is in them.
       out = aboveFloor(under, s.at({ x: 0, y: CLOUD_LINE }).y),
-      clouds = 1 - span(t, 2.75, LENGTH),
+      // The clouds go as one picture: first their lines and lumps melt into
+      // a single shape, then that shape fades.
+      lines = 1 - span(t, 2.74, 2.82),
+      cloud = 1 - span(t, 2.82, LENGTH),
       squash = Math.max(0, 1 - Math.abs(t - CLAP - 0.02) / 0.09),
       glow =
         span(t, CLAP, CLAP + 0.15) * (1 - span(t, LEAVE - 0.2, LEAVE + 0.3));
@@ -387,21 +410,38 @@ export const HIGH_FIVE: DrawnVictory = {
       0.6 * glow,
       plain ? 4 : 11,
     );
-    const friends = [BEAR, CAT].map((f) => ({ f, pose: poseAt(f, t) }));
+    const friends = [BEAR, CAT].map((f) => ({
+      f,
+      pose: poseAt(f, t),
+      puff: puffAt(s, t, f),
+    }));
     for (const { f } of friends)
       contactShadow(
         under,
         s,
         { x: f.under.x, y: FLOOR, w: 40 },
-        span(t, 0, 0.22) * clouds,
+        span(t, 0, 0.22) * cloud,
       );
     burst(under, s, t, plain);
     confetti(under, s, t, plain);
-    for (const { f, pose } of friends) {
-      puff(under, s, t, f, false, clouds);
+    if (lines < 1)
+      under
+        .fillStyle(CLOUD.near, cloud)
+        .fillPoints(
+          outlineOf(friends.flatMap(({ puff }) => [puff.far, puff.near])),
+          true,
+        );
+    const lump = (pts: Pt[], tone: number) =>
+      solidShape(under, pts, tone, CLOUD.ink, 1.6 * s.u, lines);
+    for (const { f, pose, puff } of friends) {
+      if (lines > 0) lump(puff.far, CLOUD.far);
       arm(out, s, f, pose, plain);
     }
     for (const { f, pose } of friends) paw(out, s, f, pose, squash);
-    for (const { f } of friends) puff(under, s, t, f, true, clouds);
+    if (lines > 0)
+      for (const { puff } of friends) {
+        lump(puff.near, CLOUD.near);
+        under.fillStyle(0xffffff, lines).fillPoints(puff.light, true);
+      }
   },
 };
