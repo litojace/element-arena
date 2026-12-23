@@ -368,6 +368,23 @@
     123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500
   ) !important;
 }
+/* Whole CSS pixels: the browser shows a canvas on whole pixels anyway, and a
+   box of 347.7 by 441.1 shown as 348 by 441 stretched the picture by part of
+   a pixel, which softened every line in its middle (shop-preview.ts draws
+   exactly the box's pixels; docs/network-performance.md, section 32). */
+@supports (width: round(1.5px, 1px)) {
+  .lobby-fighter-art > canvas,
+  .lobby-member-art > canvas {
+    width: round(
+      calc(120% * (480 + 2 * var(--pad-x, 0)) / 480),
+      1px
+    ) !important;
+    height: round(
+      calc(123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500),
+      1px
+    ) !important;
+  }
+}
 /* The live rig (lobby-screen.ts): a canvas over the artwork, in the same box,
    shown once its first pose is drawn. Then it moves on its own, so the CSS
    bob stops, and the aura's front half is drawn again above the canvas, as
