@@ -24,6 +24,7 @@ Only the arms differ.
 | `arms-4-moves-front.png`, `-side`, `-back` | The nine on the game's rig: idle, walk (3), basic (2), skill 1 (2), skill 3 (2), ultimate (2), hurt, greeting, victory |
 | `arms-1-poses.png`, `arms-2-dressed.png`, `arms-3-*.png` | The trial on four: 2.0 before, A and B |
 | `arms-clip.mp4`, `arms-clip-goldmend.mp4` | The same four moving, front (left half) and side (right half) |
+| `arms-clip-more.mp4` | The other five moving: 2.0 before above, B below |
 | `strip-*.png` | The same moves as still frames, one champion each |
 | `cost.txt` | Width, texture area and SVG size of each version |
 
