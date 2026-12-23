@@ -3,7 +3,6 @@
  * black. The live figure (whole-figure.ts) and its still (comic-panel.ts)
  * take the same one, so nothing changes colour when the motion ends.
  */
-import { ECHO_SKILL_COLOR } from "../../spire-art";
 import type { ComicActor } from "./comic-types";
 
 export interface Wash {
@@ -14,13 +13,10 @@ export interface Wash {
 }
 
 /**
- * The violet of an Echo's ring and skills in a fight, so it is known by it
- * there too; it shows on a dark cave and on a bright road alike.
+ * An Echo's violet: a fight's (its ring, its dark shade: spire-art.ts), in
+ * between, so it shows on a dark cave and on a bright road alike.
  */
-const ECHO_WASH: Wash = {
-  color: `#${ECHO_SKILL_COLOR.toString(16).padStart(6, "0")}`,
-  alpha: 0.42,
-};
+const ECHO_WASH: Wash = { color: "#5637b8", alpha: 0.42 };
 /** Only its shape shows (its still: story.css, .is-silhouette). */
 const SHAPE_WASH: Wash = { color: "#000", alpha: 1 };
 

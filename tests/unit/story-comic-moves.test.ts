@@ -11,6 +11,7 @@ import {
   poseKey,
 } from "../../apps/client/src/story/comic/comic-actors";
 import {
+  COPY_ALPHA,
   ECHO_ALPHA,
   actorFrame,
   alphaAt,
@@ -21,7 +22,6 @@ import {
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import { washOf } from "../../apps/client/src/story/comic/figure-wash";
-import { ECHO_SKILL_COLOR } from "../../apps/client/src/spire-art";
 import type {
   ComicActor,
   ComicPanel,
@@ -149,7 +149,8 @@ describe("how a figure shows and looks", () => {
       silhouette: true,
       spot: SPOT,
     };
-    expect(alphaAt(shade, 0)).toBeGreaterThan(ECHO_ALPHA);
+    // (Dark enough to be a shape on its own.)
+    expect(alphaAt(shade, 0)).toBeGreaterThan(0.6);
     expect(alphaAt(shade, 0)).toBeLessThan(1);
     const order = {
       who: "voltkit",
@@ -271,12 +272,30 @@ describe("the poses a comic paints", () => {
 });
 
 describe("the wash over a figure", () => {
-  it("shows an Echo in the violet it has in a fight, not its own colours", () => {
-    const wash = washOf({ echo: true })!;
-    expect(wash.color).toBe(`#${ECHO_SKILL_COLOR.toString(16)}`);
-    // (Its face and what it wears still show through.)
-    expect(wash.alpha).toBeGreaterThan(0.3);
-    expect(wash.alpha).toBeLessThan(0.6);
+  const RED = 1,
+    GREEN = 3,
+    BLUE = 5;
+  const part = (color: string, at: number) =>
+    parseInt(color.slice(at, at + 2), 16);
+
+  it("lays violet over an Echo, and lets its face and clothes through", () => {
+    const { color, alpha } = washOf({ echo: true })!;
+    expect(part(color, BLUE)).toBeGreaterThan(part(color, RED));
+    expect(part(color, RED)).toBeGreaterThan(part(color, GREEN));
+    expect(alpha).toBeGreaterThan(0.3);
+    expect(alpha).toBeLessThan(0.6);
+  });
+  it("leaves a copy that is no Echo in its own colours, see-through", () => {
+    // Inkpurr's, chapter 3: a player must not take it for an Echo.
+    const copy: ComicActor = {
+      who: "shadopus",
+      pose: "idle",
+      copy: true,
+      spot: SPOT,
+    };
+    expect(washOf(copy)).toBeUndefined();
+    expect(alphaAt(copy, Infinity)).toBe(COPY_ALPHA);
+    expect(COPY_ALPHA).toBeLessThan(1);
   });
   it("leaves only a silhouette's shape, and everyone else as they are", () => {
     expect(washOf({ silhouette: true })).toEqual({ color: "#000", alpha: 1 });

@@ -74,10 +74,9 @@ function actor(a: ComicActor, index: number, cast: PanelCast, ground: boolean) {
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
-    if (a.echo) {
-      figure.dataset.echo = "";
-      layWash(figure, a);
-    }
+    // (Not the real one: a bubble's tail goes to that one first.)
+    if (a.echo || a.copy) figure.dataset.echo = "";
+    if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
     if (a.on) figure.dataset.on = a.on;
     figure.style.opacity = String(alphaAt(a, Infinity));
