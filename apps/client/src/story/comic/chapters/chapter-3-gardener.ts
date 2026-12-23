@@ -223,7 +223,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               mood: "happy",
               moods: [{ at: 2600, mood: "normal" }],
               beats: [{ at: 500, pose: "wave" }],
-              spot: { x: 38, bottom: -5, height: 54 },
+              spot: { x: 38, bottom: 6, height: 47 },
             },
           ],
           bubbles: [

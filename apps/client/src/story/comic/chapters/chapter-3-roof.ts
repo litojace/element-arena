@@ -144,7 +144,7 @@ export const CHAPTER_3_ROOF: Comic = {
               begins: { up: -8 },
               legs: [{ at: 600, ms: 260, to: { up: 0 }, leap: 9 }],
               beats: [{ at: 700, pose: "skill0" }],
-              spot: { x: 50, bottom: -7, height: 80 },
+              spot: { x: 50, bottom: 7, height: 70 },
             },
           ],
           sounds: [
