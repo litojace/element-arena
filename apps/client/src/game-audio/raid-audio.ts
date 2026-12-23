@@ -78,12 +78,9 @@ export class RaidAudio {
       case "open":
         return void this.party("open", cue, ear, 1);
       case "down":
-        return void this.party(
-          cue.who === me ? "down-you" : "down-mate",
-          cue,
-          ear,
-          1,
-        );
+        // Only your own: a teammate's fall is seen.
+        if (cue.who === me) this.party("down-you", cue, ear, 1);
+        return;
       case "reviving":
         // Only for who is being helped up, and who helps.
         if (cue.who === me || (ear && apart(cue, ear) < BESIDE))
