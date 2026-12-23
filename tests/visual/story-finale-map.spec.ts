@@ -158,6 +158,12 @@ for (const { id: lang } of LOCALES)
     await pickStop(page, LAST);
     await expect(page.locator(".wm-card.is-stop .wm-kick")).toHaveText(label);
     await looks("stage");
+    // Its prizes' names have room: nothing slides under Play.
+    expect(
+      await page
+        .locator(".wm-card.is-stop")
+        .evaluate((card) => card.scrollHeight - card.clientHeight),
+    ).toBeLessThanOrEqual(0);
     await page.click(".wm-card.is-stop .wm-prize.is-title");
     await expect(page.locator(".item-preview .ip-kicker")).toHaveText(label);
     await settle(page);

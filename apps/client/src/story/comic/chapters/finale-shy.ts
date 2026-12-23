@@ -171,8 +171,8 @@ export const FINALE_SHY: Comic = {
             {
               who: "halcyra",
               line: "quips.halcyra.sniper",
-              left: 26,
-              right: 26,
+              left: 31,
+              right: 21,
               top: 7,
               // (Said as Halcyra comes under it: its tail points at the speaker.)
               at: 1700,
@@ -180,8 +180,8 @@ export const FINALE_SHY: Comic = {
             {
               who: "halcyra",
               line: "story.finale.notToday",
-              left: 40,
-              right: 12,
+              left: 42,
+              right: 10,
               top: 12,
               at: 4100,
             },

@@ -720,6 +720,13 @@ export const FINALE_REVEAL: Comic = {
               facing: "left",
               spot: { x: 59, bottom: HALL_ROW.near, height: 44 },
             },
+            {
+              // It is you who are listening now.
+              who: "you",
+              pose: "idle",
+              facing: "right",
+              spot: { x: 15, bottom: HALL_ROW.near, height: 44 },
+            },
           ],
           bubbles: [
             {

@@ -146,13 +146,13 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
         lamp: { from: 1 },
         cues: [{ at: 400, cue: "mm", semitones: 4, cutAfter: 700 }],
         actors: [
-          leansIn("snoozaku", 44, 24, 5),
+          leansIn("snoozaku", 50, 24, 5),
           leansIn("inkpurr", 61, 24, -7),
           {
             who: "wombolder",
             pose: "idle",
             facing: "right",
-            spot: { x: 13, bottom: HALL_ROW.near, height: 48 },
+            spot: { x: 11, bottom: HALL_ROW.near, height: 48 },
           },
           {
             who: "cindrake",
@@ -160,7 +160,14 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             facing: "right",
             mood: "happy",
             beats: [{ at: 2700, pose: "victory" }],
-            spot: { x: 31, bottom: HALL_ROW.near, height: 45 },
+            spot: { x: 26.5, bottom: HALL_ROW.near, height: 45 },
+          },
+          {
+            who: "you",
+            pose: "sit",
+            facing: "right",
+            mood: "happy",
+            spot: { x: 41.5, bottom: HALL_ROW.near, height: 40 },
           },
           {
             // Dizzy still, and humming its own note to itself.
@@ -190,8 +197,8 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
           {
             who: "cindrake",
             line: "story.finale.cindrakeTwo",
-            left: 28,
-            right: 52,
+            left: 23,
+            right: 57,
             top: 13,
             at: 2700,
           },
