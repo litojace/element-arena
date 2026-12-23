@@ -59,6 +59,8 @@ interface PlazaLimbs {
  *   here it swings out to the side, under the hood's hem, and its other paw
  *   stays on the lantern's pole.
  * - Sunbara's paws, raised high, are behind its hair: here they stay beside it.
+ * - Halcyra's wings hang further out over a costume (halcyra.ts, OPEN), so the
+ *   same raise took them behind its cheeks: here they stay beside them.
  * - Mystowl has no arms, and both its wings are one drawing that only beats:
  *   here each wing is its own piece and moves as that side's arm.
  * - Astrabun's mallet and Tidefin's blade, held high, are behind the head.
@@ -70,6 +72,7 @@ const PLAZA_LIMBS: Partial<Record<CharacterId, PlazaLimbs>> = {
     armReach: { slide: 3, length: 1.55 },
   },
   sunbara: { free: beside(0.5) },
+  halcyra: { free: beside(0.4) },
   mystowl: { free: beside(0.3), armReach: { slide: 1.5, length: 1 } },
   astrabun: { held: heldUnder(0.2) },
   tidefin: { held: heldUnder(0.2) },

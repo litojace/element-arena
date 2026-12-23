@@ -132,12 +132,12 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     },
   );
 
-  it("Duskveil's sleeve and Mystowl's wing stop beside the head, still waving", () => {
-    for (const id of ["duskveil", "mystowl"] as const) {
+  it("Duskveil's sleeve and the two birds' wings stop beside the head, still waving", () => {
+    for (const id of ["duskveil", "mystowl", "halcyra"] as const) {
       const turns = play(id, "👋")
         .slice(20, 90)
         .map((f) => f.armL.rotation);
-      expect(Math.max(...turns)).toBeLessThan(1.45);
+      expect(Math.max(...turns), id).toBeLessThan(1.45);
       expect(Math.max(...turns) - Math.min(...turns)).toBeGreaterThan(0.15);
     }
   });
