@@ -1,6 +1,7 @@
 // Lumiwick's frame: the Brazier. A bronze ring with fire on its crown, then
 // the lantern it is, star by star: its wire bail, its ribbons, its glowing
-// paper, its tassels, and at five stars a night of lanterns set loose.
+// paper, its tassels, and at five stars a crown of fire and two more lanterns
+// hung from its handle.
 import {
   GOLD,
   arc,
@@ -124,19 +125,41 @@ const tassel = () =>
   at(0, 3.4, 0, bead(GOLD, 4));
 const tassels = () => both(at(62.4, 0, 0, tassel()));
 
-/** The fire let loose: a crown of it from shoulder to shoulder. */
-const fireCrown = () =>
-  glow("c", 0, -57, 26, "#ffb14a", 0.8) +
+/** The fire let loose: three tall flames in front of the handle, cut along
+    the ring they burn behind, and lower ones to each shoulder. */
+const tallFires = () =>
+  `<clipPath id='o'><path clip-rule='evenodd' d='M-70 -84H70V70H-70ZM-60.8 0A60.8 60.8 0 1 0 60.8 0A60.8 60.8 0 1 0 -60.8 0Z'/></clipPath><g clip-path='url(#o)'>` +
+  glow("c", 0, -60, 22, "#ffb14a", 0.8) +
+  both(on(-66, -14, flame(23, 9, -1), 57)) +
+  at(0, -58, 0, flame(25, 11, 1)) +
+  "</g>";
+const shoulderFires = () =>
   both(
-    on(-34, -40, flame(15, 6.6, -2), 59) +
-      on(-49, -28, flame(19, 8, -2), 59) +
-      on(-67, -14, flame(22, 9, -1), 59),
-  ) +
-  crownFlame(22, 11);
+    on(-34, -40, flame(15, 6.6, -2), 59) + on(-49, -28, flame(19, 8, -2), 59),
+  );
 
-/** A small lantern set loose into the night. */
-const skyLantern = (x, y, s) =>
-  glow("g", x, y, 9.4, "#ffc45a", 0.8) + at(x, y - 9 * s, 0, lantern(s));
+/** Two gold arms curling off the bail, and where each one's hook is. */
+const HOOK = [59.6, -65];
+const arms = () =>
+  both(
+    tube(
+      `M37 -62.4C42 -71 ${HOOK[0] - 1} -73.6 ${HOOK[0]} ${HOOK[1]}`,
+      GOLD,
+      3.4,
+    ) + at(37.4, -62.6, 0, bead(GOLD, 3)),
+  );
+/** A small lantern hanging from the hook on one side (-1 left, 1 right). */
+const hungLantern = (side) => {
+  const [x, y] = [side * HOOK[0], HOOK[1]];
+  return (
+    glow("g", x, y + 8.4, 9.4, "#ffc45a", 0.8) +
+    at(x, y + 1.6, 0, lantern(0.86))
+  );
+};
+const swinging = (side) => ({
+  move: "nod",
+  origin: originAt(side * HOOK[0], HOOK[1]),
+});
 
 /** The fire bowl under the portrait. */
 const bowl = () =>
@@ -157,7 +180,7 @@ const TAILS = { art: "bow-tails", move: "wave", origin: originAt(0, -36) };
 
 export const brazier = {
   id: "brazier-frame",
-  note: "Brazier (Lumiwick, id emberwing): riveted bronze with fire on its crown, then the bail, silk bows, glowing paper, tassels and a night of lanterns.",
+  note: "Brazier (Lumiwick, id emberwing): riveted bronze with fire on its crown, then the bail, silk bows, glowing paper, tassels and lanterns hung from its handle.",
   tier: ["#ff5a1f", "#ffd27a", "#c2260f", "#ffb33c"],
   glow: "#ff7a1faa",
   disc: "radial-gradient(circle at 50% 90%, #5a2410, #1a1012 70%)",
@@ -174,9 +197,11 @@ export const brazier = {
     paper: picture(paperRing()),
     "gold-rim": picture(goldRim()),
     tassels: picture(tassels()),
-    "fire-crown": picture(fireCrown()),
-    "lantern-a": picture(skyLantern(-59.6, -61, 1)),
-    "lantern-b": picture(skyLantern(59.6, -61, 1)),
+    arms: picture(arms()),
+    "tall-fires": picture(tallFires()),
+    "shoulder-fires": picture(shoulderFires()),
+    "lantern-a": picture(hungLantern(-1)),
+    "lantern-b": picture(hungLantern(1)),
   },
   ornaments: { bowl: bowl() },
   ornamentPlace:
@@ -202,13 +227,21 @@ export const brazier = {
       parts: [{ ...FLAME, art: "tall-flame" }, TAILS],
     },
     {
-      still: ["bows", "tassels", "gold-rim", "paper"],
+      still: [
+        "bows",
+        "arms",
+        "bail",
+        "tassels",
+        "gold-rim",
+        "paper",
+        "shoulder-fires",
+      ],
       ornament: "bowl",
       parts: [
-        { ...FLAME, art: "fire-crown" },
+        { ...FLAME, art: "tall-fires", behind: false },
         TAILS,
-        { art: "lantern-a", move: "rise" },
-        { art: "lantern-b", move: "rise" },
+        { art: "lantern-a", ...swinging(-1) },
+        { art: "lantern-b", ...swinging(1) },
       ],
     },
   ],

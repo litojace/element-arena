@@ -31,15 +31,15 @@ Each of the seven raid boss frames gains something with every star (owner,
 amber, his horns, his gold and at five stars his mountain. No level is a shared
 sparkle in another color.
 
-|             | 0                       | 1                  | 2                      | 3 (Legendary)               | 4                            | 5 (Mythical)                 |
-| ----------- | ----------------------- | ------------------ | ---------------------- | --------------------------- | ---------------------------- | ---------------------------- |
-| Cragmuff    | cut stone, core gem     | wool topknot       | amber at the shoulders | gold clasps, ram horns      | banded horns, crystals, mane | the mountain                 |
-| Tidelotl    | sea water, foam, coral  | shell and pearl    | a pair of gills        | mother-of-pearl             | three pairs, coral garden    | the wave, two fish           |
-| Inkpurr     | night band, gold moon   | cat ears           | tail lifts the moon    | glossy ink, drops           | two lit lanterns             | the full moon, ink kittens   |
-| Snoozaku    | cut glass, clouds, moon | knitted brim       | starry nightcap        | glass full of night         | clouds up the sides          | a big sleeping moon, stars   |
-| Prismell    | rose window, prism      | gold seams, points | beaded feelers         | opal ring, spiral shell     | crystal spikes               | the rainbow                  |
-| Lumiwick    | bronze, crown of fire   | wire bail          | silk bows              | glowing paper               | gold rim, tassels            | fire set loose, sky lanterns |
-| Storm Twins | copper coil, orb        | plus and minus     | two curls              | a coil each, an arc between | both jellies                 | storm cloud and bolts        |
+|             | 0                       | 1                  | 2                      | 3 (Legendary)                        | 4                            | 5 (Mythical)                 |
+| ----------- | ----------------------- | ------------------ | ---------------------- | ------------------------------------ | ---------------------------- | ---------------------------- |
+| Cragmuff    | cut stone, core gem     | wool topknot       | amber at the shoulders | gold clasps, ram horns               | banded horns, crystals, mane | the mountain                 |
+| Tidelotl    | sea water, foam, coral  | shell and pearl    | a pair of gills        | mother-of-pearl                      | three pairs, coral garden    | the wave, two fish           |
+| Inkpurr     | night band, gold moon   | cat ears           | tail lifts the moon    | glossy ink, drops                    | two lit lanterns             | the full moon, ink kittens   |
+| Snoozaku    | cut glass, clouds, moon | knitted brim       | starry nightcap        | glass full of night                  | clouds up the sides          | a big sleeping moon, stars   |
+| Prismell    | rose window, prism      | gold seams, points | beaded feelers         | pearl inside the glass, spiral shell | crystal spikes               | the rainbow                  |
+| Lumiwick    | bronze, crown of fire   | wire bail          | silk bows              | glowing paper                        | gold rim, tassels            | tall fire, two hung lanterns |
+| Storm Twins | copper coil, orb        | plus and minus     | two curls              | a coil each, an arc between          | both jellies                 | storm cloud and bolts        |
 
 **Drawing one.** `scripts/boss-frames/<name>.mjs` holds a frame's pictures and
 its six levels; `kit.mjs` has the shared brushes (light always from above) and
@@ -54,6 +54,9 @@ every level, on dark and light and in the places a frame is worn, with
   2.5% of that portrait's pixels.
 - **Everything is held by something:** root a part under the ring, deep enough
   that its sway never bares its end.
+- **A star only adds.** When the ring changes at three stars, keep something of
+  the old one (Prismell's glass petals stay round the pearl), or the new level
+  reads as a loss.
 - **Nothing crosses the face,** and no filter tints the avatar.
 - **Nothing touches the canvas's edge** (20% of the portrait at the sides, 34%
   above, 20% below), or it is cut flat. The same spec checks every picture.

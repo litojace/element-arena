@@ -362,20 +362,17 @@
     transform: none;
   }
 }
-@keyframes frame-rise-4 {
-  12.5% {
-    transform: translateY(-14%);
-    opacity: 0;
+@keyframes frame-nod-4 {
+  6.25% {
+    transform: rotate(-5deg);
   }
-  12.75% {
-    transform: translateY(8%);
-    opacity: 0;
+  18.75% {
+    transform: rotate(4deg);
   }
   0%,
   25%,
   100% {
     transform: none;
-    opacity: var(--rest);
   }
 }
 @keyframes frame-nod-2 {
@@ -401,17 +398,20 @@
     opacity: var(--rest);
   }
 }
-@keyframes frame-nod-4 {
-  6.25% {
-    transform: rotate(-5deg);
+@keyframes frame-rise-4 {
+  12.5% {
+    transform: translateY(-14%);
+    opacity: 0;
   }
-  18.75% {
-    transform: rotate(4deg);
+  12.75% {
+    transform: translateY(8%);
+    opacity: 0;
   }
   0%,
   25%,
   100% {
     transform: none;
+    opacity: var(--rest);
   }
 }
 @keyframes frame-hover-2 {
@@ -696,7 +696,7 @@ body:not(.battle-active)
   animation: frame-breathe-3 10.8s ease-in-out 7.2s infinite;
 }
 
-/* Brazier (Lumiwick, id emberwing): riveted bronze with fire on its crown, then the bail, silk bows, glowing paper, tassels and a night of lanterns. */
+/* Brazier (Lumiwick, id emberwing): riveted bronze with fire on its crown, then the bail, silk bows, glowing paper, tassels and lanterns hung from its handle. */
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"] {
   --frame-a: #ff5a1f;
   --frame-b: #ffd27a;
@@ -888,18 +888,21 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="5"]::before {
   background-image:
     url("./frames/boss-brazier-frame-bows.svg"),
+    url("./frames/boss-brazier-frame-arms.svg"),
+    url("./frames/boss-brazier-frame-bail.svg"),
     url("./frames/boss-brazier-frame-tassels.svg"),
     url("./frames/boss-brazier-frame-gold-rim.svg"),
-    url("./frames/boss-brazier-frame-paper.svg");
+    url("./frames/boss-brazier-frame-paper.svg"),
+    url("./frames/boss-brazier-frame-shoulder-fires.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="5"]
   > .frame-part[data-part="1"] {
   display: block;
-  z-index: 0;
+
   transform-origin: 50% 14.94%;
   --rest: 1;
   opacity: var(--rest);
-  background-image: url("./frames/boss-brazier-frame-fire-crown.svg");
+  background-image: url("./frames/boss-brazier-frame-tall-fires.svg");
 }
 body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
@@ -926,6 +929,7 @@ body:not(.battle-active)
   > .frame-part[data-part="3"] {
   display: block;
 
+  transform-origin: 7.43% 12.34%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-lantern-a.svg");
@@ -934,12 +938,13 @@ body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
   .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="5"]
   > .frame-part[data-part="3"] {
-  animation: frame-rise-4 14.4s ease-in-out 7.2s infinite;
+  animation: frame-nod-4 14.4s ease-in-out 7.2s infinite;
 }
 .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="5"]
   > .frame-part[data-part="4"] {
   display: block;
 
+  transform-origin: 92.57% 12.34%;
   --rest: 1;
   opacity: var(--rest);
   background-image: url("./frames/boss-brazier-frame-lantern-b.svg");
@@ -948,7 +953,7 @@ body:not(.battle-active)
   :is(.account-avatar, .fit-frame-avatar, .pf-card-avatar, .ip-worn-frame)
   .raid-cosmetic-preview[data-cosmetic="brazier-frame"][data-frame-stars="5"]
   > .frame-part[data-part="4"] {
-  animation: frame-rise-4 14.4s ease-in-out 10.8s infinite;
+  animation: frame-nod-4 14.4s ease-in-out 10.8s infinite;
 }
 
 /* Crescent (Inkpurr, id gloomshade): a night band in gold under a whole moon, then ears, tail, glossy ink, lanterns and the full moon. */
@@ -1484,7 +1489,9 @@ body:not(.battle-active)
 .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="3"]::before {
   background-image:
     url("./frames/boss-stained-glass-shell.svg"),
-    url("./frames/boss-stained-glass-opal.svg");
+    url("./frames/boss-stained-glass-opal.svg"),
+    url("./frames/boss-stained-glass-points.svg"),
+    url("./frames/boss-stained-glass-petals.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="3"]
   > .frame-part[data-part="1"] {
@@ -1519,7 +1526,9 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-stained-glass-shell.svg"),
     url("./frames/boss-stained-glass-opal.svg"),
-    url("./frames/boss-stained-glass-spikes.svg");
+    url("./frames/boss-stained-glass-spikes.svg"),
+    url("./frames/boss-stained-glass-points.svg"),
+    url("./frames/boss-stained-glass-petals.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="4"]
   > .frame-part[data-part="1"] {
@@ -1554,7 +1563,9 @@ body:not(.battle-active)
   background-image:
     url("./frames/boss-stained-glass-shell.svg"),
     url("./frames/boss-stained-glass-opal.svg"),
-    url("./frames/boss-stained-glass-spikes.svg");
+    url("./frames/boss-stained-glass-spikes.svg"),
+    url("./frames/boss-stained-glass-points.svg"),
+    url("./frames/boss-stained-glass-petals.svg");
 }
 .raid-cosmetic-preview[data-cosmetic="stained-glass"][data-frame-stars="5"]
   > .frame-part[data-part="1"] {

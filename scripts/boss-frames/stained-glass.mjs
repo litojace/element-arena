@@ -62,6 +62,8 @@ const BODY = {
 };
 
 const N = 16;
+/** How far out the pearl reaches: the window's petals stand clear of it. */
+const PEARL_TO = 57.4;
 /** One pane: its color deep below, bright above, a streak of light in it. */
 function pane(ri, ro, a0, a1, hue, edge) {
   const c = (a0 + a1) / 2;
@@ -80,14 +82,19 @@ function pane(ri, ro, a0, a1, hue, edge) {
     `<path d='${arc((ri + ro) / 2 + 0.9, a0 + 4, c + 3)}' fill='none' stroke='#fff' stroke-width='1.2' stroke-linecap='round' opacity='${f(0.45 + 0.35 * Math.max(0, up))}'/>`
   );
 }
-/** The rose window: two rows of panes in seams of `metal`, cusps outside. */
-function rose(edge) {
+/** The window's petals: a cusp of glass outside each pane. */
+function petals(edge) {
   let b = "";
   for (let i = 0; i < N; i++) {
     const [a0, a1] = [(i * 360) / N, ((i + 1) * 360) / N];
     const hue = HUES[(i + 4) % 8];
-    b += `<path d='M${pt(58, a0 + 1).join(" ")}Q${pt(64, a0 + 4).join(" ")} ${pt(66.4, (a0 + a1) / 2).join(" ")}Q${pt(64, a1 - 4).join(" ")} ${pt(58, a1 - 1).join(" ")}Z' fill='${hue}' stroke='${edge}' stroke-width='1.3' stroke-linejoin='round'/><path d='M${pt(60.6, a0 + 6).join(" ")}Q${pt(63, a0 + 7.4).join(" ")} ${pt(64.4, a0 + 10.4).join(" ")}' fill='none' stroke='#fff' stroke-width='1' stroke-linecap='round' opacity='.7'/>`;
+    b += `<path d='M${pt(56.6, a0 + 1).join(" ")}Q${pt(64, a0 + 4).join(" ")} ${pt(66.4, (a0 + a1) / 2).join(" ")}Q${pt(64, a1 - 4).join(" ")} ${pt(56.6, a1 - 1).join(" ")}Z' fill='${hue}' stroke='${edge}' stroke-width='1.3' stroke-linejoin='round'/><path d='M${pt(60.6, a0 + 6).join(" ")}Q${pt(63, a0 + 7.4).join(" ")} ${pt(64.4, a0 + 10.4).join(" ")}' fill='none' stroke='#fff' stroke-width='1' stroke-linecap='round' opacity='.7'/>`;
   }
+  return b;
+}
+/** The rose window: its petals, two rows of panes in seams of `edge`. */
+function rose(edge) {
+  let b = petals(edge);
   for (let i = 0; i < N; i++) {
     const a0 = (i * 360) / N;
     b += pane(49.6, 54.6, a0, a0 + 360 / N, HUES[i % 8], edge);
@@ -138,7 +145,7 @@ const feelers = () =>
 
 /** The opal ring: pale bands that lean like a shell's, never one color. */
 function opalRing() {
-  let b = band(61.6, 48.8, `fill='${OPAL.ink}'`);
+  let b = band(PEARL_TO + 1.2, 48.8, `fill='${OPAL.ink}'`);
   const n = 40;
   for (let i = 0; i < n; i++) {
     const [a0, a1] = [(i * 360) / n, ((i + 1) * 360) / n];
@@ -151,13 +158,15 @@ function opalRing() {
     };
     const lean = 7;
     const side = (a) =>
-      [0, 0.5, 1].map((t) => pt(49.8 + 10.6 * t, a + lean * t * t));
+      [0, 0.5, 1].map((t) =>
+        pt(49.8 + (PEARL_TO - 49.8) * t, a + lean * t * t),
+      );
     b += `<path d='${pathOf([...side(a0), ...side(a1 + 0.4).reverse()])}' fill='${lit(m, up * 0.8)}'/>`;
     if (i % 5 === 0)
       b += `<path d='${pathOf(side(a0), false)}' fill='none' stroke='${GOLD.mid}' stroke-width='1.5' stroke-linecap='round'/>`;
   }
-  b += `<path d='${arc(57.6, 200, 250)}' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' opacity='.95'/>`;
-  return b + hoop(50, 1.7, GOLD) + hoop(61, 1.4, GOLD);
+  b += `<path d='${arc(55, 200, 250)}' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' opacity='.95'/>`;
+  return b + hoop(50, 1.7, GOLD) + hoop(PEARL_TO + 0.6, 1.2, GOLD);
 }
 /** The snail's shell on the crown: an opal spiral, two of its colors
     running along the coil, a gold seam's knot at its heart. */
@@ -223,6 +232,9 @@ const FEELERS = {
   origin: originAt(0, -30),
 };
 const SHINE = { art: "shell-shine", move: "breathe", rest: 0.3 };
+/** From three stars: pearl inside the window's petals, so the
+    glass stays and the shell only adds. */
+const PEARL = ["opal", "points", "petals"];
 const PRISM = { art: "prism", move: "hover" };
 
 export const stainedGlass = {
@@ -238,6 +250,7 @@ export const stainedGlass = {
     points: picture(goldPoints()),
     feelers: picture(feelers()),
     opal: picture(opalRing()),
+    petals: picture(petals(GOLD.dark)),
     shell: picture(shell()),
     "shell-shine": picture(shellShine()),
     spikes: picture(spikes()),
@@ -247,10 +260,13 @@ export const stainedGlass = {
     { still: ["window"], parts: [PRISM] },
     { still: ["gold-window", "points"], parts: [PRISM] },
     { still: ["gold-window", "points"], parts: [PRISM, FEELERS] },
-    { still: ["shell", "opal"], parts: [FEELERS, SHINE] },
-    { still: ["shell", "opal", "spikes"], parts: [FEELERS, SHINE] },
+    { still: ["shell", ...PEARL], parts: [FEELERS, SHINE] },
     {
-      still: ["shell", "opal", "spikes"],
+      still: ["shell", "opal", "spikes", "points", "petals"],
+      parts: [FEELERS, SHINE],
+    },
+    {
+      still: ["shell", "opal", "spikes", "points", "petals"],
       parts: [
         { art: "rainbow", move: "breathe", behind: true, rest: 0.94 },
         FEELERS,
