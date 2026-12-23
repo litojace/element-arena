@@ -14,6 +14,7 @@ import {
 import { Landings } from "../../apps/client/src/boss-skills/kit/landings";
 import { Moments } from "../../apps/client/src/boss-skills/kit/moments";
 import { Vanished } from "../../apps/client/src/boss-skills/kit/vanished";
+import { drawLumiwickSkills } from "../../apps/client/src/boss-skills/lumiwick";
 import { drawPrismellSkills } from "../../apps/client/src/boss-skills/prismell";
 import { drawSnoozakuSkills } from "../../apps/client/src/boss-skills/snoozaku";
 import {
@@ -184,6 +185,18 @@ it("has Snoozaku's own trunk back before its body turns from the lane", () => {
     expect(lentAt(age), `${age.toFixed(2)} s after the hit`).toBe(false);
   // While the long one is still faint, the everyday one shows: never none.
   expect(lentAt(0)).toBe(false);
+});
+
+it("shows the dive's crown once Lumiwick lands in it, not before", () => {
+  const calm = played("emberwing", drawLumiwickSkills, "dive-bomb", true),
+    // 400 px down its lane at the server's 2400 px/s.
+    lands = LANDS + 400 / 2400,
+    crowns = calm.filter((f) =>
+      f.placed.some((p) => p.frame.startsWith("crown")),
+    );
+  expect(crowns.length).toBeGreaterThan(10);
+  expect(crowns[0].time).toBeGreaterThanOrEqual(lands);
+  expect(crowns[0].time).toBeLessThan(lands + 0.1);
 });
 
 it("fades every pen of the engine, and nothing else about it", () => {

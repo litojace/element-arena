@@ -44,11 +44,16 @@ export function drawAttacks(
     clock,
     (kind) => attacks[kind]?.life,
   )) {
-    const { life, still, hit: draw } = attacks[hit.cast.kind]!;
+    const { life, still, hit: draw } = attacks[hit.cast.kind]!,
+      // A held picture waits for its boss; one that moves shows it coming.
+      from = (stage.calm && still?.from?.(hit.cast)) || 0,
+      ends = stage.calm
+        ? Math.min(life, goneBy(clearsAt(hit, stage.state)))
+        : life;
     play(
       stage,
-      hit,
-      stage.calm ? Math.min(life, goneBy(clearsAt(hit, stage.state))) : life,
+      from ? { ...hit, age: hit.age - from } : hit,
+      ends - from,
       still?.hit ?? STILL.hit,
       draw,
       still?.over,

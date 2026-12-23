@@ -6,7 +6,7 @@ import { type Attacks, drawAttacks } from "../kit/attacks";
 import { playMoment } from "../kit/calm";
 import type { Follow } from "../kit/follow";
 import type { Stage } from "../kit/stage";
-import { DIVE_LIFE, diveWarning, drawDive } from "./dive";
+import { DIVE_LIFE, diveLands, diveWarning, drawDive } from "./dive";
 import { drawGale, GALE_LIFE, galeWarning } from "./gale";
 import { drawGust, GUST_LIFE, gustWarning } from "./gust";
 import { drawMoment, MOMENT_LIFE } from "./moments";
@@ -36,7 +36,7 @@ const ATTACKS: Attacks = {
   "dive-bomb": {
     life: DIVE_LIFE,
     // The dart at the head of its lane, then the crown it lands in.
-    still: { warning: 1, hit: 0.75 },
+    still: { warning: 1, hit: 0.75, from: diveLands },
     warning: diveWarning,
     hit: drawDive,
   },

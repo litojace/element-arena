@@ -2,6 +2,7 @@
 // where it strikes, stays a moment, melts into what is left once it is over
 // (cold, dull) and fades out; nothing leaps, turns or spreads. What the fight itself moves (a wave, a bubble) moves as it does.
 import type Phaser from "phaser";
+import type { BossCast } from "../../boss-performance";
 import type { Fx } from "../../fx-engine";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clamp, smooth, swell } from "./motion";
@@ -19,6 +20,8 @@ export interface Still {
   hit?: number | boolean;
   /** The age that shows it over: what glowed is out, what stood is down. */
   over?: number;
+  /** When its strike arrives, where the boss has to get there first (s). */
+  from?: (cast: BossCast) => number;
 }
 export const STILL = { warning: 0.7, hit: 0.3 } as const;
 /** A boss's own moments. Hurt comes many times a second: never held. */

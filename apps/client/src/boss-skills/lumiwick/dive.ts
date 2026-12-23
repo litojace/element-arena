@@ -1,6 +1,7 @@
 // Dive: Lumiwick folds itself into a paper dart, shoots down its lane and
 // lands nose first in a crown of hot wax, which slumps and sets.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import type { BossCast } from "../../boss-performance";
 import { clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, mix, smooth } from "../kit/motion";
@@ -11,6 +12,9 @@ import { drawBeads, drawScraps, hemOf } from "./lantern";
 export const DIVE_LIFE = 1.7;
 /** How fast it goes (px/s): the server's own. */
 const SPEED = 2400;
+/** How long after its cast it lands (s). */
+export const diveLands = (c: BossCast) =>
+  Math.min(0.4, Math.hypot(c.tx - c.x, c.ty - c.y) / SPEED);
 /** How high off the floor the dart flies (px). */
 const HIGH = 46;
 /** The crown as painted, half across at its foot (px), and as it lands. */
@@ -77,8 +81,7 @@ export function drawDive(
   hit: Landing<{ beads: Throw[]; scraps: Throw[] }>,
 ) {
   const { cast: c, age, kept } = hit,
-    long = Math.hypot(c.tx - c.x, c.ty - c.y),
-    lands = Math.min(0.4, long / SPEED),
+    lands = diveLands(c),
     k = clamp(age / lands),
     since = age - lands;
   // It opens out again once it is down.
