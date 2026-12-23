@@ -20,6 +20,6 @@ in `battle/this-screen.ts`. Anything new drawn at a fighter asks `hiddenFrom`
 first; an effect that follows one takes its place from `fx.follow(id)`
 (`fx-engine.ts`), which reads `whereSeen`, a line to one its end from `rayEnd`. Tests: `tests/unit/stealth-on-screen.test.ts`,
 `tests/unit/tethers.test.ts`, `tests/unit/tether-stealth.test.ts`,
-`tests/unit/hit-stealth.test.ts` and
+`tests/unit/hit-stealth.test.ts`, `tests/unit/fx-follow.test.ts` and
 `tests/unit/stealth-events.test.ts` (which
 also holds that the events of a hidden fighter reach the sounds).
