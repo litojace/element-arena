@@ -171,3 +171,10 @@ Pictures in `last-fixes/`, 667x375.
 
 Tools: `tools/zz-lines.spec.ts.txt` (copy to tests/visual as zz-lines.spec.ts; OUT, RUNS=vi:667x375) writes every bubble's lines; `breaks.py` lists the breaks; `hold.py <lines.tsv> <c6-vi.ts> [--write]` holds the compounds in its list.
 Red unit tests left, all waiting for chapters 2 to 5 and the trails: story-briefing-line, story-catalog, story-comic-cast (2: chapter 3's opening, Tidelotl), story-hum-lights, story-scenery, story-trail-paint (3), story-why, story-win.
+
+## Approved, and what is left (23 Dec)
+
+LEAD approved chapter 6 at `e54cf247e` on claude/story-chapter-6, with `shadows/` and `last-fixes/`.
+
+- The three desktop tails that touch Lumiwick's flame (terrace where-it-hides, hide-in-the-sky, your-flame) stay as they are on that branch, LEAD's decision: the story turns on with the 2.0 cast, and claude/story-on-new-cast already has the fix (`aim`, 54fd28baf). Don't change the shared bubble code for them.
+- The pull request comes after chapters 2 to 5, when LEAD calls it. Before it, on the final head: the full comic specs once, the unit suite with the 11 red tests above, the build, the raid specs and the reading check.
