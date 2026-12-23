@@ -57,7 +57,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 26, bottom: 17, height: 34 },
+              spot: { x: 18, bottom: 17, height: 34 },
             },
             {
               who: "wombolder",

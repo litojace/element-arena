@@ -321,7 +321,7 @@ export const CHAPTER_1_ACORN: Comic = {
               tag: true,
               facing: "right",
               walkIn: { from: -14, ms: 900 },
-              spot: { x: 27, bottom: 15, height: 37 },
+              spot: { x: 19, bottom: 15, height: 37 },
             },
           ],
           sounds: [
@@ -339,8 +339,8 @@ export const CHAPTER_1_ACORN: Comic = {
             {
               who: "cocoa",
               line: "story.ch1.rule.stop",
-              left: 3,
-              right: 55,
+              left: 12,
+              right: 48,
               top: 8,
               at: 600,
             },

@@ -579,14 +579,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              spot: { x: 50, bottom: 15, height: 41 },
+              spot: { x: 52, bottom: 15, height: 41 },
             },
             {
               who: "you",
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 28, bottom: 15, height: 36 },
+              spot: { x: 22, bottom: 15, height: 36 },
             },
             {
               who: "terradon",
@@ -600,8 +600,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.goodbye.notOnlyOurs",
-              left: 3,
-              right: 54,
+              left: 12,
+              right: 48,
               top: 7,
               at: 500,
             },
