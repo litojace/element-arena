@@ -4,7 +4,7 @@
  * and what each gives this one now. Changes nobody.
  */
 import { overlap } from "../rooms/fits";
-import type { Slot } from "../rooms/slots";
+import { BEHIND_A_HEAD, type Slot } from "../rooms/slots";
 import type { Box } from "../rooms/types";
 import {
   behindFighters,
@@ -91,8 +91,11 @@ function nearness(lives: readonly Life[], who: BodyId, slot: Slot) {
   return Math.max(0, 1 - far / 600);
 }
 
-/** Between a head and the feet over it, less than this reads as one on the other. */
-const HEADROOM = 24;
+/**
+ * Between a head and the feet over it, less than this reads as one on the
+ * other (what a top's place takes ends that much above its feet already).
+ */
+const HEADROOM = 24 + BEHIND_A_HEAD;
 /** Whether one at `box` would seem to stand on another's back, or bear it. */
 export const stacked = (box: Box, others: readonly Box[]) =>
   others.some((b) => {
@@ -100,7 +103,7 @@ export const stacked = (box: Box, others: readonly Box[]) =>
       up = Math.max(b[1] - box[3], box[1] - b[3]);
     return side > (box[2] - box[0]) * 0.15 && Math.abs(up) < HEADROOM;
   });
-const STACKED = 1;
+const STACKED = 2;
 const HIDES = 0.3;
 
 /** How well a place suits it now. */

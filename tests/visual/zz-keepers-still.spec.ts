@@ -1,6 +1,6 @@
 // Dev only: every room with all eight at rest, for looking at.
 import { test } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { DEN_KEEPER_IDS } from "../../packages/shared/src/den-keepers";
 import { openAt, party, restAll, SIZES } from "./den-keepers-stage";
 const OUT = process.env.STILLS!; mkdirSync(OUT, { recursive: true });
@@ -15,5 +15,11 @@ for (const den of process.env.KEEPER_DENS!.split(",")) for (const w of (process.
     if (process.env.LIVE) await page.waitForTimeout(Number(process.env.LIVE)); else await restAll(page);
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/${den}-${w}-${n}.png` });
+    const at = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#lobby-keepers .dk")].map((e) => {
+      const f = e.querySelector<HTMLElement>(".dk-at")!.getBoundingClientRect(), wall = ["wall", "peek"].includes(e.dataset.view!);
+      const r = { left: f.left - 20, right: f.left + 20, top: f.top - (wall ? 20 : 45), bottom: f.top + (wall ? 20 : 5) };
+      return { id: e.dataset.keeper, box: r && [r.left, r.top, r.right, r.bottom] };
+    }));
+    writeFileSync(`${OUT}/${den}-${w}-${n}.json`, JSON.stringify(at));
     await context.close();
   });

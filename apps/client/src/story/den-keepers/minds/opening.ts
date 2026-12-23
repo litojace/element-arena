@@ -3,12 +3,13 @@
  * fighters"). Those who can only be on the floor first, side by side as
  * well as they fit (./packing.ts); then those in the air and on the walls
  * round them: places are tried a few times over, and the arrangement that
- * hides least of them is kept.
+ * hides least of them, with none on another's head, is kept.
  */
 import { behindFighters, mayRest, type Sight } from "../sight";
 import type { Slot } from "../rooms/slots";
+import type { Box } from "../rooms/types";
 import { UP } from "../moves/gaits";
-import { APART, choose, score, type Choices } from "./choices";
+import { APART, choose, score, stacked, type Choices } from "./choices";
 import type { Life } from "./life";
 import { packed } from "./packing";
 
@@ -19,6 +20,10 @@ const TRIES_ON = 150;
 const NO_PLACE = 100;
 /** Two a little hidden rather than one out of sight. */
 const HIDDEN = { atAll: 1, whole: 10 };
+/** As if standing on another's head: no worse than hidden a little. */
+const ON_A_HEAD = 1;
+/** Those on the floor move over for one above so many times, then it must do. */
+const MAKE_ROOM = 3;
 /** The same on the floor while arrangements are tried, to try more. */
 const LOOSE = 0.3;
 
@@ -31,8 +36,15 @@ const hidden = (sight: Sight, { box }: Slot) => {
   return hides && HIDDEN.atAll + HIDDEN.whole * hides ** 4;
 };
 
-/** Everyone on the floor; where there is no room at all, all but the last. */
-export function onTheFloor(asked: Choices, lives: readonly Life[]): Places {
+/**
+ * Everyone on the floor, clear of the feet `above`; where there is no room
+ * at all, all but the last.
+ */
+export function onTheFloor(
+  asked: Choices,
+  lives: readonly Life[],
+  above: readonly Box[] = [],
+): Places {
   if (!lives.length) return new Map();
   const { sight } = asked;
   const row = lives.map((who) => ({
@@ -43,36 +55,51 @@ export function onTheFloor(asked: Choices, lives: readonly Life[]): Places {
         place,
         left: place.box[0],
         right: place.box[2],
-        cost: hidden(sight, place) - 0.3 * score(asked, who, place, [], who.at),
+        cost:
+          hidden(sight, place) +
+          (stacked(place.takes, above) ? ON_A_HEAD : 0) -
+          0.3 * score(asked, who, place, [], who.at),
       })),
   }));
-  return packed(row, APART) ?? onTheFloor(asked, lives.slice(0, -1));
+  return packed(row, APART) ?? onTheFloor(asked, lives.slice(0, -1), above);
 }
 
 export function firstPlaces(
   { sight, random }: Omit<Choices, "lives">,
   everyone: readonly Life[],
 ): Places {
-  const floor = onTheFloor(
-    { sight, random, lives: [] },
-    everyone.filter(floorOnly),
-  );
+  const settled = (above?: readonly Box[]) =>
+    onTheFloor({ sight, random, lives: [] }, everyone.filter(floorOnly), above);
+  const hiddenOf = (at: Places) =>
+    [...at.values()].reduce((sum, s) => sum + hidden(sight, s), 0);
+  let floor = settled();
+  // No arrangement hides less than the floor by itself does.
+  const best = hiddenOf(floor);
+  let again = MAKE_ROOM;
   const others = everyone.filter((l) => !floorOnly(l));
   let kept = floor,
     least = Infinity;
   const tries = () => (least >= NO_PLACE ? TRIES_ON : TRIES);
-  for (let i = 0; i < tries() && least > 0; i++) {
+  for (let i = 0; i < tries() && least > best; i++) {
     const at: Places = new Map(floor),
       // Whoever chooses first has the best of it: each in its turn.
       turn = i % Math.max(1, others.length);
-    let bad = 0;
+    const above: Box[] = [];
+    let bad = hiddenOf(floor);
     for (const who of [...others.slice(turn), ...others.slice(0, turn)]) {
       const lives = [...at].map(([l, slot]) => Object.assign(l, { at: slot }));
       const place = choose({ sight, random, lives }, who, undefined, LOOSE);
       if (place) at.set(who, place);
       bad += place ? hidden(sight, place) : NO_PLACE;
+      if (place && place.surface.kind !== "air") {
+        const below = [...floor.values()].map((s) => s.takes);
+        if (stacked(place.takes, below)) above.push(place.takes);
+      }
     }
+    bad += above.length * ON_A_HEAD;
     if (bad < least) [kept, least] = [at, bad];
+    // Those below make room for the next try.
+    if (above.length && again-- > 0) floor = settled(above);
   }
   return kept;
 }

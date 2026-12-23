@@ -22,6 +22,7 @@ import {
   type BodyId,
 } from "../../apps/client/src/story/den-keepers/who";
 import { BODIES } from "../../apps/client/src/story/den-keepers/rooms/bodies";
+import { slotsOf } from "../../apps/client/src/story/den-keepers/rooms/slots";
 import { placed } from "./planned";
 import { ROOM_PLANS } from "./room-plans";
 import type {
@@ -145,8 +146,11 @@ function plannedArt(den: (typeof DEN_IDS)[number], labels: Labels) {
 }
 
 const letter = (i: number) => String.fromCharCode(65 + i);
+/** Those given a place there, not only those it would bear. */
 const names = (room: RoomMap, s: Surface) =>
-  BODY_IDS.filter((id) => reachRefusal(id, room, s) === null).map(nameOf);
+  BODY_IDS.filter((id) => slotsOf(id, room).some((p) => p.surface === s)).map(
+    nameOf,
+  );
 
 function surfaceArt(room: RoomMap, s: Surface, i: number, labels: Labels) {
   const c = KIND[s.kind],

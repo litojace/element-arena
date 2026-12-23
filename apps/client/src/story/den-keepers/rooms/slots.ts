@@ -82,7 +82,7 @@ function points(id: BodyId, s: Surface): [number, number][] {
 }
 
 /** So much of someone on a top may be behind a head on the floor before it. */
-const BEHIND_A_HEAD = 26;
+export const BEHIND_A_HEAD = 26;
 const takenBy = ({ kind }: Surface, box: Box): Box =>
   kind === "top" ? [box[0], box[1], box[2], box[3] - BEHIND_A_HEAD] : box;
 
