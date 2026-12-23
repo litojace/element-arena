@@ -162,13 +162,14 @@ for (const size of SIZES)
 type SeenModule = typeof import("./harness/den-keeper-seen");
 /** Party changes on one screen, one after the other. */
 const PARTIES = [4, 1, 2, 3, 1] as const;
-for (const [size, graphics] of [
-  [SIZES[0], "high"],
-  [SIZES[0], "low"],
-  [SIZES[2], "high"],
-  [SIZES[4], "high"],
+for (const [den, size, graphics] of [
+  ["club", SIZES[0], "high"],
+  ["club", SIZES[0], "low"],
+  ["tree", SIZES[0], "high"],
+  ["club", SIZES[2], "high"],
+  ["club", SIZES[4], "high"],
 ] as const)
-  test(`friends come in and go: a second on, nobody is behind one or on a head (${label(size)}, ${graphics})`, async ({
+  test(`friends come in and go: a second on, nobody is behind one or on a head (${den}, ${label(size)}, ${graphics})`, async ({
     browser,
   }) => {
     const { context, page, errors } = await openAt(
@@ -176,7 +177,7 @@ for (const [size, graphics] of [
       size,
       SEVEN,
       "en",
-      "club",
+      den,
       (page) =>
         page.addInitScript(
           (level) => localStorage.setItem("ea-graphics", level),
@@ -190,7 +191,7 @@ for (const [size, graphics] of [
       for (const seats of PARTIES) {
         if (seats === 1)
           await page.evaluate(() => (window as any).__sock.fire("party", null));
-        else await party(page, seats, DEN_KEEPER_IDS, "club");
+        else await party(page, seats, DEN_KEEPER_IDS, den);
         await page.waitForTimeout(1000);
         const seen = await page.evaluate(
           async (m) => ((await import(m)) as SeenModule).keepersSeen(),
@@ -203,6 +204,7 @@ for (const [size, graphics] of [
           expect.soft(k.shows, what).toBe(1);
           expect.soft(k.worn, what).toBe(false);
           expect.soft(k.hidden, what).toBeLessThanOrEqual(0.55);
+          expect.soft(k.face, what).toBeLessThanOrEqual(0.25);
         }
         // Long enough for some to set out again.
         await page.waitForTimeout(3500);

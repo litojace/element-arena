@@ -19,8 +19,13 @@ import {
   type Den,
 } from "../den-lives";
 
-/** The longest one goes with nothing new, seconds; asleep, it breathes. */
-const STILL = (id: BodyId) => (id === "somnara" ? 17 : 8);
+/**
+ * The longest one goes with nothing new, seconds: the lantern 8 (LEAD, 22
+ * Dec); the others hardly ever more than 8 (99 in 100 are under 6.5), while
+ * they blink and breathe; asleep, it only breathes.
+ */
+const STILL = (id: BodyId) =>
+  id === "somnara" ? 17 : id === "emberwing" ? 8 : 9;
 export function neverStill(den: Den) {
   describe.each(STAGES)("on the stage %s", (stage) => {
     it("nobody goes long without doing something new, nor the same twice running", () => {

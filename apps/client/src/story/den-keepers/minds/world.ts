@@ -9,6 +9,7 @@ import { HABITS } from "../habits";
 import { fromThere, type Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
 import { behindFighters, feetShow, mayRest, type Sight } from "../sight";
+import { mustLook, type Way } from "../faces";
 import { ALONG, SPEED, turnsIn } from "../moves/gaits";
 import type { Leg } from "../moves/paths";
 import { rideMs } from "../moves/ride";
@@ -100,6 +101,8 @@ export type Happening =
       id: BodyId;
       legs: readonly Leg[];
       to: Slot;
+      /** The only way it may look there, a friend before the other side. */
+      looks?: Way;
       scoots?: true;
     }
   /** It does something, turned to something or as it is. */
@@ -123,6 +126,8 @@ export type Happening =
 export interface Reseated {
   id: BodyId;
   at?: Slot;
+  /** The only way it may look there. */
+  looks?: Way;
 }
 export interface WorldAsked {
   room: RoomMap;
@@ -180,6 +185,9 @@ export function createWorld({
   const full = (now: number, but?: Life) =>
     going().length >= moves || (strict && active(now, but) >= acts);
 
+  /** The only way this one may look where it is, or is going. */
+  const looksAt = ({ id, at }: Life) => mustLook(asked.sight, id, at);
+
   const stay = (life: Life, now: number) => {
     life.due = now + between(NATURES[life.id].stays, random) * 1000;
   };
@@ -189,6 +197,8 @@ export function createWorld({
     Object.assign(life, {
       at: slot,
       home: HABITS[life.id].seat && slot,
+      looks:
+        HABITS[life.id].seat && (mustLook(asked.sight, life.id, slot) ?? 1),
       slots: fromThere(life.everywhere, slot),
       going: false,
       legs: [],
@@ -247,7 +257,14 @@ export function createWorld({
     });
     life.pull = undefined;
     if (scoots) life.home = to;
-    return { kind: "go", id: life.id, legs, to, ...(scoots && { scoots }) };
+    return {
+      kind: "go",
+      id: life.id,
+      legs,
+      to,
+      looks: looksAt(life),
+      ...(scoots && { scoots }),
+    };
   }
 
   /** Whoever lights up for others does as one comes by. */
@@ -483,7 +500,10 @@ export function createWorld({
   return {
     /** Where each is now. */
     places: () =>
-      lives.map(({ id, at, home, going }) => ({ id, at, home, going })),
+      lives.map((life) => {
+        const { id, at, home, going } = life;
+        return { id, at, home, going, looks: looksAt(life) };
+      }),
     moving: () => going().length,
 
     /** What happens now, if anything: call it a few times a second. */
@@ -563,7 +583,7 @@ export function createWorld({
      * The stage shows something else now. Whoever would be hidden there, or
      * look worn, is at another place at once, as is whoever was on its way;
      * and whoever has no place in it isn't there till the next change.
-     * Returns those the stage has to put elsewhere, or take away.
+     * Returns those the stage has to put elsewhere, turn round or take away.
      */
     changes(next: Sight, now: number): Reseated[] {
       asked.sight = next;
@@ -575,7 +595,8 @@ export function createWorld({
         kept = new Map(
           [...was].filter(
             (stood): stood is [Life, Slot] =>
-              stood[1] !== undefined && isSeen(next, stood[1]),
+              stood[1] !== undefined &&
+              isSeen(next, { id: stood[0].id }, stood[1]),
           ),
         ),
         at = placesFor(asked, everyone, kept);
@@ -584,11 +605,15 @@ export function createWorld({
         const slot = at.get(life);
         if (!slot) return was.has(life) ? [{ id: life.id }] : [];
         // Out of its tub, close by, it is seen as well as at home.
-        if (was.get(life)?.id === slot.id && life.at.id === slot.id) return [];
+        if (was.get(life)?.id === slot.id && life.at.id === slot.id) {
+          const looks = looksAt(life);
+          if (life.home) life.looks = looks ?? life.looks;
+          return looks ? [{ id: life.id, at: slot, looks }] : [];
+        }
         put(life, slot, now);
         life.busy = now + COMES_IN;
         life.stirs = life.busy + random() * 3000;
-        return [{ id: life.id, at: slot }];
+        return [{ id: life.id, at: slot, looks: looksAt(life) }];
       });
     },
 

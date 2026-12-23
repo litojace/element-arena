@@ -107,12 +107,15 @@ fighters, every control and name. `sight.ts` judges places with it:
   by one (`worn.ts`): a nightcap that shows over a friend's head, someone who
   seems to stand on it. A small gap is kept to every head, its antennae and
   horns too (LEAD, 23 Dec).
+- A friend may hide a part of one, never its face (`faces.ts`). At rest it
+  looks to the side that is clear, in its tub or on its cloud too, which are
+  turned with it; a place where neither side is clear is none.
 - Whoever has no such place isn't there: better seven seen well than one hat
   on somebody's head (LEAD, 23 Dec). Alone with you all eight always are. On
-  phones and desktops with friends in Snoozaku is away on a few stages, and
-  Cragmuff too with four on the Roof at 1440x900; on a 4:3 tablet with
-  friends one to four of those on the floor are (`mayBeAway` in
-  `tests/unit/helpers/den-suites/seen.ts`).
+  phones and desktops with friends in Snoozaku is away on some stages, and
+  Cragmuff too with four on the Roof and two in the Treehouse at 1440x900; on
+  a 4:3 tablet with friends one to three of those on the floor are
+  (`mayBeAway` in `tests/unit/helpers/den-suites/seen.ts`).
 - The lantern's flame stays a hand's width off everyone (`FLAME_APART`).
 - They pass behind a fighter and never stop there. A turn round the room
   turns back in the open, nearby or in the next gap: not behind a fighter,
@@ -156,7 +159,7 @@ changes again.
   friends (`reseat` in `puppet.ts`). Low graphics and Reduce motion cut to the
   new stage, so there they only fade in.
 - Nobody sets out for the next 2.5 seconds.
-- Choosing takes the frame it is done in 9 ms at the median and about 50 ms at most
+- Choosing takes the frame it is done in 12 ms at the median and about 50 ms at most
   in Node on the cloud container (384 changes, eight dens). Not measured on a
   phone.
 
@@ -381,6 +384,7 @@ when three are in (`story/den-keepers/prize.ts`).
   and Reduce motion.
 - `tests/unit/den-stops.test.ts`: who stops behind one that is tapped.
 - `tests/unit/den-worn.test.ts`: what looks worn, and the flame's room.
+- `tests/unit/den-faces.test.ts`: which way one looks beside a friend.
 - `tests/unit/den-sight.test.ts`: what hides whom, signs and feet.
 - `tests/unit/den-order.test.ts`, `den-doings.test.ts`, `den-minds.test.ts`:
   the rules those suites stand on, one at a time.
@@ -398,7 +402,7 @@ when three are in (`story/den-keepers/prize.ts`).
   every frame; a tapped one keeps
   all its parts; lines in the longest languages, one bubble at a time; the
   leader's in a party; a second after friends come in or go nobody is behind
-  one or on a head; still when asked; no layout and no restyle added to
+  one, its face least of all, or on a head; still when asked; no layout and no restyle added to
   the Lobby's frames.
 - `tests/visual/den-keepers-prize.spec.ts`: the den sheet's row and the
   Keeper stage's card.

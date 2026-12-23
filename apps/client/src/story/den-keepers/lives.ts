@@ -51,7 +51,8 @@ export function createLives(
     if (!found) throw new Error(`den keepers: ${id} isn't on the stage`);
     return found;
   };
-  const placeOf = (id: BodyId) => world!.places().find((p) => p.id === id)!.at;
+  const whereabouts = (id: BodyId) => world!.places().find((p) => p.id === id)!;
+  const placeOf = (id: BodyId) => whereabouts(id).at;
 
   /** A machine's screen plays along: slow pulses, never a flash. */
   function lightUp(of: string) {
@@ -90,9 +91,15 @@ export function createLives(
       caller = call && puppetOf(call.id),
       whereIs = (id: BodyId) =>
         id === call?.id ? call.there.to[0] : placeOf(id).x;
-    const goes = async (leg: Leg) =>
-      (await caller!.travel(rideOf(call!.id, [leg]), placeOf(call!.id))) &&
-      world === mine;
+    const goes = async (leg: Leg) => {
+      const { at, looks } = whereabouts(call!.id),
+        // Up to its friend it looks at that one; home, as it may there.
+        way = leg === call!.back ? looks : undefined;
+      return (
+        (await caller!.travel(rideOf(call!.id, [leg]), at, way)) &&
+        world === mine
+      );
+    };
     if (call && !(await goes(call.there))) return;
     await Promise.all([
       a.face(whereIs(second), whereIs(first)),
@@ -109,12 +116,13 @@ export function createLives(
   async function fades(h: Happening, mine: World) {
     if (h.kind === "act") return look(puppetOf(h.id).el, h.does);
     if (h.kind === "look")
-      return puppetOf(h.id).fadeTo(undefined, h.x < placeOf(h.id).x ? -1 : 1);
+      return puppetOf(h.id).fadeRound(h.x < placeOf(h.id).x ? -1 : 1);
     if (h.kind === "meet") return undefined;
     // Out and back is only to look the other way.
     const { from } = h.legs[0],
       stays = from[0] === h.to.x && from[1] === h.to.y;
-    const there = await puppetOf(h.id).fadeTo(stays ? undefined : h.to);
+    const puppet = puppetOf(h.id),
+      there = await (stays ? puppet.fadeRound() : puppet.fadeTo(h.to, h.looks));
     if (!there || world !== mine) return;
     const next = mine.arrived(h.id, now);
     if (next) happens(next, mine);
@@ -127,7 +135,7 @@ export function createLives(
     else if (h.kind === "look") void puppetOf(h.id).face(h.x, placeOf(h.id).x);
     else
       void puppetOf(h.id)
-        .travel(rideOf(h.id, h.legs), h.to)
+        .travel(rideOf(h.id, h.legs), h.to, h.looks)
         .then((there) => {
           if (!there || world !== mine) return;
           const next = mine.arrived(h.id, now);
@@ -170,8 +178,8 @@ export function createLives(
       const places = world.places();
       puppets = ids.map((id) => {
         const p = createPuppet(id, room, box),
-          at = places.find((place) => place.id === id)?.at;
-        if (at) p.rest(at);
+          place = places.find((place) => place.id === id);
+        if (place) p.rest(place.at, place.looks);
         else p.leaves();
         return p;
       });
@@ -183,9 +191,9 @@ export function createLives(
      */
     changes(sight: Sight, cut: boolean) {
       if (!world) return;
-      for (const { id, at } of world.changes(sight, now))
+      for (const { id, at, looks } of world.changes(sight, now))
         puppetOf(id)
-          .reseat(at, cut)
+          .reseat(at, looks, cut)
           .catch(failed(`${id}'s new place`));
     },
     /** Someone new to look at, at `x`. */

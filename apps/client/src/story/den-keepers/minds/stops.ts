@@ -32,7 +32,7 @@ export function openTrack(
     air = inTheAir(lives, life);
   return onTrackOf(life.id, room, floor, STEP).filter(
     (slot) =>
-      isSeen(sight, slot) &&
+      isSeen(sight, life, slot) &&
       behindFighters(sight, slot.box) <= SEEN_SITTING &&
       stoodBefore(slot.box, resting) <= TURNS_CLEAR &&
       !air.some((b) => overlap(b, slot.box)),
@@ -62,7 +62,7 @@ export function outOfTheWay(asked: Choices, life: Life): Slot | undefined {
   const { sight } = asked,
     most = sight.fighters.length > 1 ? 1 : WELL_SEEN;
   return freeFor(asked, life, life.at)
-    .filter((s) => s.surface.kind === "floor" && isSeen(sight, s))
+    .filter((s) => s.surface.kind === "floor" && isSeen(sight, life, s))
     .map((slot) => ({ slot, hides: hiding(sight, slot) }))
     .reduce<{ slot?: Slot; hides: number }>(
       (a, b) => (b.hides < a.hides ? b : a),

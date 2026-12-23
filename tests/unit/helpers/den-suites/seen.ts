@@ -18,6 +18,9 @@ const CROWDED: Partial<Record<Den, Record<string, number>>> = {
   tree: { "1024x768/1": 0.42, "1440x900/1": 0.4 },
 };
 
+/** Where two of those on the floor have no place on a desktop. */
+const FULL = ["roof 1440x900/4", "tree 1440x900/2"];
+
 /**
  * Those who may have no place on a stage: with friends in, the largest
  * fighters leave no floor for the sleeper on some, and on a 4:3 tablet not
@@ -27,8 +30,8 @@ export function mayBeAway(den: Den, stage: string): readonly BodyId[] {
   if (stage.endsWith("/1")) return [];
   if (stage.startsWith("1024"))
     return ["somnara", "grumblecrag", "tidewyrm", "prismatail"];
-  // Four of the largest leave the snail no gap either.
-  return den === "roof" && stage === "1440x900/4"
+  // Some leave no gap for the ram either.
+  return FULL.includes(`${den} ${stage}`)
     ? ["somnara", "grumblecrag"]
     : ["somnara"];
 }

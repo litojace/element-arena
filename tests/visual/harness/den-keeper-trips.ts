@@ -94,6 +94,20 @@ export async function sendAndHoldOver(
   mine.hold("test");
 }
 
+/** It turns round, and is put back as its other side has just come out. */
+export async function turnCutShort() {
+  const { el } = puppet!,
+    { x } = at!,
+    turned = () =>
+      el
+        .querySelector<HTMLElement>(".dk-view.is-on")!
+        .style.transform.includes("scaleX(-1)");
+  const over = puppet!.face(x - 200, x);
+  while (!turned()) await new Promise(requestAnimationFrame);
+  puppet!.rest(at!);
+  await over;
+}
+
 const boxOf = (parts: readonly Element[]): Drawn["box"] => {
   const rects = parts
     .filter((p) => Number(getComputedStyle(p).opacity) > 0.5)

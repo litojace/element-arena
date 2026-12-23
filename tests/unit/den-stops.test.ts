@@ -9,7 +9,7 @@ describe("one that is tapped on its way", () => {
     // Every pair on the move at once, in a few lives.
     let held = 0,
       pairs = 0;
-    for (const seed of [1, 2, 3, 4, 5, 6]) {
+    for (const seed of Array.from({ length: 16 }, (_, i) => i + 1)) {
       const world = worldIn("club", "852x393/1", seed * 7919);
       live(
         world,

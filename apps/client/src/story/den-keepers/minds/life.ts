@@ -6,6 +6,7 @@
 import { isFront, slotsOf, type Slot } from "../rooms/slots";
 import type { Box, RoomMap } from "../rooms/types";
 import type { Leg } from "../moves/paths";
+import type { Way } from "../faces";
 import type { BodyId } from "../who";
 import { ALONG, UP } from "../moves/gaits";
 import { NATURES, NEEDS, type Needs } from "./natures";
@@ -57,6 +58,8 @@ export interface Life {
   lately: string[];
   /** Where its tub or its cloud stands, if it has one to come home to. */
   home?: Slot;
+  /** Which way that place is turned: it lies in it looking there. */
+  looks?: Way;
   /** It hasn't been out since the den opened: before those who have. */
   stayedIn?: boolean;
   /** It sits in the way of one who has waited long: off the track with it. */

@@ -143,3 +143,26 @@ test("no Keeper jumps in size or place as its pictures change, there or back", a
     await context.close();
   }
 });
+
+// Seen as the Dojo was filmed, 23 Dec: friends came in as the ram turned.
+test("a turn that is cut short throws nothing", async ({ browser }) => {
+  const { context, page, errors } = await openAt(browser, SIZES[0], {
+    friends: [],
+    home: [],
+  });
+  try {
+    for (const id of ["grumblecrag", "prismatail"])
+      await page.evaluate(
+        async ([m, id, place]) => {
+          const { put, turnCutShort } = (await import(m)) as Trips;
+          await put(id as Parameters<Trips["put"]>[0], place);
+          await turnCutShort();
+        },
+        [MODULE, id, lane(1000)] as const,
+      );
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

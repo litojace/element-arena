@@ -35,9 +35,10 @@ function allSeen(world: World, stage: string, what: string) {
   for (const { id, at, home, going } of places) {
     expect(going, `${id} walks, ${what}`).toBe(false);
     for (const slot of new Set([at, home ?? at]))
-      expect(isSeen(SIGHTS[stage], slot), `${id} at ${slot.id}, ${what}`).toBe(
-        true,
-      );
+      expect(
+        isSeen(SIGHTS[stage], { id }, slot),
+        `${id} at ${slot.id}, ${what}`,
+      ).toBe(true);
   }
   return places;
 }

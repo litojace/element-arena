@@ -19,6 +19,7 @@ import {
 } from "../sight";
 import { looksWorn } from "../worn";
 import { BODIES } from "../rooms/bodies";
+import { waysToLook } from "../faces";
 import { ALONG, UP } from "../moves/gaits";
 import type { BodyId } from "../who";
 import { flightTo } from "./flights";
@@ -67,12 +68,20 @@ export const illSeen = (sight: Sight, { box, feet }: Slot) =>
   badlySeen(sight, box) || !feetShow(sight, feet);
 /** More of it behind the fighters than this, and it is hidden. */
 const HALF = 0.5;
-/** A place to be found at: in sight, its feet too, and on nobody's head. */
-export const isSeen = (sight: Sight, slot: Slot) =>
+/**
+ * A place for this one to be found at: in sight, its face and its feet too,
+ * and on nobody's head. In a place it keeps it can't turn (`looks`).
+ */
+export const isSeen = (
+  sight: Sight,
+  { id, looks }: Pick<Life, "id" | "looks">,
+  slot: Slot,
+) =>
   mayRest(sight, slot.shown) &&
   feetShow(sight, slot.feet) &&
   hiding(sight, slot) <= HALF &&
-  !looksWorn(sight, slot.box);
+  !looksWorn(sight, slot.box) &&
+  waysToLook(sight, id, slot).some((way) => !looks || way === looks);
 /** The others in the air: no way goes through them. */
 export const inTheAir = (lives: readonly Life[], me: Life): Box[] =>
   lives
@@ -232,14 +241,15 @@ export const boxedIn = (asked: Choices, life: Life) =>
  */
 function goodOf(
   sight: Sight,
+  life: Life,
   free: readonly Slot[],
   slack: number,
   from?: Slot,
-  /** It has walls to be on: on the floor only where nothing hides it. */
-  climbs = false,
 ) {
-  const places = free
-      .filter((s) => isSeen(sight, s))
+  /** It has walls to be on: on the floor only where nothing hides it. */
+  const climbs = UP[life.id] !== undefined,
+    places = free
+      .filter((s) => isSeen(sight, life, s))
       .map((slot) => ({ slot, hides: hiding(sight, slot) })),
     least = Math.min(...places.map((p) => p.hides)),
     here = from && hiding(sight, from),
@@ -264,7 +274,7 @@ export function choose(
 ): Slot | undefined {
   const others = taken(asked.lives, life),
     free = freeFor(asked, life, from);
-  return goodOf(asked.sight, free, slack, from, UP[life.id] !== undefined)
+  return goodOf(asked.sight, life, free, slack, from)
     .map((slot) => ({ slot, s: score(asked, life, slot, others, from) }))
     .sort((a, b) => b.s - a.s)
     .find(({ slot }) => canGet(asked, life, slot, from))?.slot;

@@ -24,6 +24,7 @@ import {
   type Pictured,
 } from "./moves/swaps";
 import { createPosing } from "./posing";
+import type { Way } from "./faces";
 import { BODIES } from "./rooms/bodies";
 import { restingView, type Slot } from "./rooms/slots";
 import type { RoomMap } from "./rooms/types";
@@ -68,7 +69,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   left.className = flies(id) ? "dk-ground is-far" : "dk-seat";
   const leaves = flies(id) || seat !== undefined;
   if (seat)
-    left.innerHTML = `<span class="dk-ground"></span>${seatMarkup(id, seat)}`;
+    left.innerHTML = `<span class="dk-ground"></span><span class="dk-group">${seatMarkup(id, seat)}</span>`;
   if (leaves) box.append(left);
   box.append(el);
 
@@ -84,17 +85,20 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   };
   /** The view on show, and which way it looks (1: as painted, to the right). */
   let shown: View | null = null,
-    dir: 1 | -1 = 1;
+    dir: Way = 1;
   /** Its trip's animations: held and let go together. */
   let going: Animation[] = [];
   const holds = new Set<string>();
   let trip = 0,
     gone = false;
 
-  /** Where it was put last (rest). */
+  /** Where it was last at rest. */
   let here: Slot | undefined;
-  /** Where the place it keeps stands: a tub, a cloud. */
-  let home: string | undefined;
+  /** The only way its face shows there; undefined: either. */
+  let only: Way | undefined;
+  /** Where the place it keeps stands, a tub or a cloud, and how turned. */
+  let home: string | undefined,
+    homeWay: Way = 1;
   /** Its button and drawing round its feet, or round its middle on a wall. */
   const stand = (onWall: boolean) => {
     const up = onWall ? 0 : MIDDLE;
@@ -112,7 +116,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     el.style.transform = placed(x, y);
     if (flies(id)) left.style.transform = shadow(x, y);
   };
-  const looks = (view: HTMLElement, to: 1 | -1, down = 0) => {
+  const looks = (view: HTMLElement, to: Way, down = 0) => {
     const name = view.dataset.view as View;
     view.style.transform = `translateY(${px(down)}px)${to < 0 && !flat(name) ? " scaleX(-1)" : ""}`;
   };
@@ -136,7 +140,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   };
 
   /** Another picture of it, at once; `null` is none at all. */
-  function show(to: View | null, way: 1 | -1 = dir) {
+  function show(to: View | null, way: Way = dir) {
     if (seat && shown === "rest" && to !== "rest") leaveSeat();
     if (shown) viewOf(shown).classList.remove("is-on");
     dir = way;
@@ -169,7 +173,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
    * To a view, looking one way: it gathers, is the other, and opens out. In
    * the place it keeps it turns by itself (`looks`), the place doesn't.
    */
-  async function turn(to: View, way: 1 | -1, looks: 1 | -1 = 1) {
+  async function turn(to: View, way: Way, looks: Way = 1) {
     if (to === shown && way === dir) return;
     if (!shown) return show(to, way);
     const from = shown,
@@ -188,7 +192,9 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       ...(off && { under: "goes" }),
     });
     show(to, way);
-    const out = horned && horns(to, "out", ms.open);
+    const out = horned ? horns(to, "out", ms.open) : undefined;
+    // Called off, the pose under way beside it says so.
+    out?.catch(() => {});
     const opened = pose(to, opens, ms.open, {
       looks: on ? looks : 1,
       ...(on && { under: "comes" }),
@@ -201,7 +207,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     await out;
   }
   /** Round in its tub: only itself. Returns how to let go of it. */
-  async function turnInPlace(from: 1 | -1, to: 1 | -1) {
+  async function turnInPlace(from: Way, to: Way) {
     const whole = pictured("rest", 0),
       { gathers, opens, ms } = swapOf(whole, whole);
     const letGo = await pose("rest", gathers, ms.gather, { looks: from }),
@@ -227,7 +233,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   }
 
   /** From the floor onto the wall, or back: it turns where it is. */
-  async function mount(stretch: Stretch, next: View | null, way: 1 | -1) {
+  async function mount(stretch: Stretch, next: View | null, way: Way) {
     const [a] = stretch.samples,
       b = stretch.samples[stretch.samples.length - 1],
       up = !flat(shown),
@@ -304,7 +310,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       throw new Error(`den keepers: ${id} goes ${way} unseen`);
     await move.finished;
   }
-  const facing = (s: Stretch): 1 | -1 => {
+  const facing = (s: Stretch): Way => {
     const dx = s.samples[s.samples.length - 1].x - s.samples[0].x;
     return Math.abs(dx) < 2 ? dir : dx < 0 ? -1 : 1;
   };
@@ -318,8 +324,8 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       })
     : undefined;
 
-  /** At a place, at once: how the den opens. */
-  function rest(slot: Slot, way: 1 | -1 = 1) {
+  /** At a place, at once, looking one way: what it keeps is turned with it. */
+  function restLooking(slot: Slot, way: Way) {
     trip++;
     here = slot;
     el.classList.remove("is-going");
@@ -327,6 +333,9 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     going = [];
     if (seat) {
       home = slot.id;
+      homeWay = way;
+      left.querySelector<HTMLElement>(".dk-group")!.style.transform =
+        way < 0 ? "scaleX(-1)" : "";
       left.classList.remove("is-on");
     }
     raise(0);
@@ -342,6 +351,8 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     el.style.zIndex = String(flies(id) ? AIR_Y : Math.round(slot.y));
     put(slot.x, slot.y);
   }
+  /** The way it looks at rest at a place where it may only look `looks`. */
+  const wayAt = (looks: Way | undefined) => looks ?? (seat ? homeWay : dir);
 
   /** Not on the stage: it has no place there now. */
   let away = false;
@@ -353,7 +364,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   /** Out by a fade, and in at `slot`, if there is one; false: called off. */
   async function fades(
     slot: Slot | undefined,
-    way: 1 | -1,
+    way: Way,
     ms: { out: number; in: number },
   ) {
     const mine = ++trip,
@@ -371,7 +382,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
     if (off()) return false;
     setAway(!slot);
     if (!slot) return true;
-    rest(slot, seat ? 1 : way);
+    restLooking(slot, way);
     // It isn't there before it is seen: the next one waits for that.
     const there = trip;
     await fade(0, 1, ms.in);
@@ -379,8 +390,9 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   }
 
   /** The whole trip; true once it is there, false when it was called off. */
-  async function travel(stretches: readonly Stretch[], to: Slot) {
+  async function travel(stretches: readonly Stretch[], to: Slot, looks?: Way) {
     const mine = ++trip;
+    only = undefined;
     el.classList.add("is-going");
     const off = () => gone || mine !== trip;
     going = [];
@@ -408,7 +420,7 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
             const turned =
               seat && shown === "rest" ? await getUp(way) : undefined;
             if (off()) return false;
-            await turn(view, way, turned ? way : 1);
+            await turn(view, way, turned ? -1 : 1);
             turned?.();
           }
           if (off()) return false;
@@ -418,7 +430,10 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
       }
       going = [];
       const view = restingView(to, home);
-      if (shown !== view) await settle(view);
+      here = to;
+      only = looks;
+      const turns = only !== undefined && only !== dir && !flat(view);
+      if (shown !== view || turns) await settle(view);
       if (off()) return false;
       el.style.zIndex = String(flies(id) ? AIR_Y : Math.round(to.y));
       going = [];
@@ -455,24 +470,24 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
    * Out of the place it keeps: up on it, or round in it to where it goes.
    * Returns how to let go of that turn, if it had to.
    */
-  async function getUp(way: 1 | -1) {
+  async function getUp(way: Way) {
     if (seat?.up) {
       act(el, seat.up);
       // It is another picture before the act has quite ended.
       await wait(lasts(habit.acts[seat.up]) - GETS_UP_EARLY);
       return undefined;
     }
-    return way < 0 ? turnInPlace(1, way) : undefined;
+    return way !== homeWay ? turnInPlace(1, -1) : undefined;
   }
   /** As it is at a place, there: in its tub or on its cloud it looks out. */
   async function settle(view: View) {
-    if (!seat || view !== "rest") return turn(view, dir);
+    if (!seat || view !== "rest") return turn(view, only ?? dir);
     // It stands on its cloud: round first, a moment, and down.
     if (seat.up) {
-      await turn(shown!, 1);
+      await turn(shown!, homeWay);
       await wait(STANDS_MS);
     }
-    await turn(view, 1, dir);
+    await turn(view, homeWay, dir === homeWay ? 1 : -1);
   }
   /** The loop its place goes on with, whoever is in it. */
   const breath = (of: HTMLElement) =>
@@ -517,28 +532,46 @@ export function createPuppet(id: BodyId, room: RoomMap, box: HTMLElement) {
   return {
     el,
     id,
-    rest,
+    /** At a place, at once: how the den opens. */
+    rest(slot: Slot, looks?: Way) {
+      only = looks;
+      restLooking(slot, looks ?? 1);
+    },
     travel,
     /** The stage has no place for it, from the start. */
     leaves: () => setAway(true),
     /** Turn to look at something, where it stands. */
     async face(x: number, from: number) {
+      const way = x < from ? -1 : 1;
       if (seat || shown !== "rest" || Math.abs(x - from) < 12) return;
-      await turn("rest", x < from ? -1 : 1).catch(() => {});
+      if (only && way !== only) return;
+      await turn("rest", way).catch(() => {});
     },
-    /** Gone by a fade and there again, elsewhere or turned round: no move. */
-    async fadeTo(slot?: Slot, way?: 1 | -1) {
-      const turned = way ?? (slot ? dir : dir === 1 ? -1 : 1);
+    /** Gone by a fade and there again, elsewhere: no move. */
+    fadeTo(slot: Slot, looks?: Way) {
+      only = looks;
+      return fades(slot, wayAt(looks), FADES);
+    },
+    /** The same where it is, turned round, or to look `way`. */
+    async fadeRound(way: Way = dir === 1 ? -1 : 1) {
       // What it keeps, or what hangs on a wall, has no other side.
-      if (!slot && (seat || shown !== "rest" || turned === dir)) return true;
-      return fades(slot ?? here!, turned, FADES);
+      if (seat || shown !== "rest" || way === dir) return true;
+      return only && way !== only ? true : fades(here!, way, FADES);
     },
     /**
      * The stage has changed: at another place, or nowhere, all at once. When
      * the room itself is another in one frame (`cut`), it is nowhere first.
+     * Where it was, it is only turned round, if a friend is before its face.
      */
-    reseat: (slot: Slot | undefined, cut: boolean) =>
-      fades(slot, dir, cut ? { ...RESEATS, out: 0 } : RESEATS),
+    async reseat(slot: Slot | undefined, looks: Way | undefined, cut: boolean) {
+      const way = wayAt(looks),
+        // Off from there already, it is brought back.
+        travels = el.classList.contains("is-going"),
+        stays = !away && !travels && slot !== undefined && slot.id === here?.id;
+      only = looks;
+      if (stays && way === (seat ? homeWay : dir)) return true;
+      return fades(slot, way, cut ? { ...RESEATS, out: 0 } : RESEATS);
+    },
     /** Where it is for a while, between two stretches; false: called off. */
     async stays(ms: number) {
       const mine = trip;

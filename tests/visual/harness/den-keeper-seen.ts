@@ -3,6 +3,7 @@
  * are drawn on the page this moment (../den-keepers.spec.ts), judged by the
  * game's own measure of what is hidden and what looks worn.
  */
+import { faceIn } from "../../../apps/client/src/story/den-keepers/faces";
 import {
   figureBoxes,
   type PageBox,
@@ -11,11 +12,15 @@ import { boxOf } from "../../../apps/client/src/story/den-keepers/rooms/fits";
 import type { Box } from "../../../apps/client/src/story/den-keepers/rooms/types";
 import {
   behindFighters,
+  grown,
   type Sight,
 } from "../../../apps/client/src/story/den-keepers/sight";
 import { FIGHTERS } from "../../../apps/client/src/story/den-keepers/stage-boxes";
 import type { BodyId } from "../../../apps/client/src/story/den-keepers/who";
 import { looksWorn } from "../../../apps/client/src/story/den-keepers/worn";
+
+/** A fighter's ears go up and down so far as it breathes, units. */
+const BREATHES = 6;
 
 export interface Seen {
   id: string;
@@ -25,6 +30,8 @@ export interface Seen {
   shows: number;
   /** So much of it is behind the fighters, 0 to 1. */
   hidden: number;
+  /** The same of its face, whichever way it is drawn looking. */
+  face: number;
   worn: boolean;
 }
 
@@ -55,13 +62,17 @@ export function keepersSeen(): Seen[] {
     .map((el) => {
       const { e: x, f: y } = new DOMMatrix(getComputedStyle(el).transform),
         id = el.dataset.keeper as BodyId,
-        box = boxOf(id, el.classList.contains("is-on-wall"), x, y);
+        spread = el.classList.contains("is-on-wall"),
+        box = boxOf(id, spread, x, y),
+        view = el.querySelector(".dk-view.is-on")!,
+        way = new DOMMatrix(getComputedStyle(view).transform).a < 0 ? -1 : 1;
       return {
         id,
         going: el.classList.contains("is-going"),
         shows: Number(getComputedStyle(el.querySelector(".dk-at")!).opacity),
         hidden: behindFighters(sight, box),
-        worn: looksWorn(sight, box),
+        face: behindFighters(sight, faceIn(id, spread, box, way)),
+        worn: looksWorn(sight, grown(box, -BREATHES)),
       };
     });
 }

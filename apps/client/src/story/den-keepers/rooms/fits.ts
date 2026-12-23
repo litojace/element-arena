@@ -47,6 +47,8 @@ export function heightOf(room: RoomMap, s: Surface) {
 }
 
 const onWall = (s: Surface) => s.kind === "wall" || s.kind === "glass";
+/** Whether one there is round its middle: on a wall, or peeping out. */
+export const isSpread = (s: Surface) => onWall(s) || s.kind === "inside";
 
 /** Between a flame and cloth: a hand's width, units. */
 const FLAME_CLEAR = 20;
@@ -78,8 +80,7 @@ export const sizeAt = (y: number) =>
  * its middle there.
  */
 export const bodyBox = (id: BodyId, s: Surface, x: number, y: number) =>
-  // One that peeps out has its middle there too: puppet.ts draws it so.
-  boxOf(id, onWall(s) || s.kind === "inside", x, y);
+  boxOf(id, isSpread(s), x, y);
 /** The same of one spread on a wall, or standing. */
 export function boxOf(id: BodyId, spread: boolean, x: number, y: number): Box {
   const { flat } = BODIES[id];
@@ -93,7 +94,7 @@ export function boxOf(id: BodyId, spread: boolean, x: number, y: number): Box {
 /** The same with its tail, on whichever side: what the screen's edge may not cut. */
 export function shownBox(id: BodyId, s: Surface, x: number, y: number): Box {
   const [x0, y0, x1, y1] = bodyBox(id, s, x, y),
-    tail = onWall(s) || s.kind === "inside" ? 0 : (BODIES[id].tail ?? 0);
+    tail = isSpread(s) ? 0 : (BODIES[id].tail ?? 0);
   return [x0 - tail, y0, x1 + tail, y1];
 }
 

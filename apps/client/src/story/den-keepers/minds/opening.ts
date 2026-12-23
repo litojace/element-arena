@@ -96,7 +96,7 @@ function sideBySide(
           .filter(
             (s) =>
               (s.surface.kind === "floor" || s.surface.kind === "top") &&
-              isSeen(sight, s),
+              isSeen(sight, { id: who.id }, s),
           )
           .map((place) => ({
             place,
@@ -146,7 +146,7 @@ export function placesFor(
     everyone
       .filter((l) => !floorOnly(l))
       .map((who): [Life, Life] => {
-        const slots = who.everywhere.filter((s) => isSeen(sight, s));
+        const slots = who.everywhere.filter((s) => isSeen(sight, who, s));
         return [who, { ...who, home: undefined, slots }];
       }),
   );

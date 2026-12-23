@@ -5,7 +5,7 @@
  * what it stands on.
  */
 import type { BodyId } from "../who";
-import type { SurfaceKind } from "./types";
+import type { Box, SurfaceKind } from "./types";
 
 export interface KeeperBody {
   /** What touches the surface: width and depth. */
@@ -13,6 +13,8 @@ export interface KeeperBody {
   /** Its whole picture, for air and headroom, up from its feet. */
   w: number;
   h: number;
+  /** Its face as it looks to the right, in its picture: 0 to 1 each way. */
+  face: Box;
   /** On a wall or glass, seen from above: round its middle, head up. */
   flat?: { w: number; h: number };
   /** Its tail, with the moon on it, so far past `w`: it may touch, not be cut. */
@@ -33,6 +35,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 76, d: 50 },
     w: 108,
     h: 95,
+    face: [0.7, 0.2, 1, 0.6],
     on: ["floor", "top"],
     climbs: 45,
   },
@@ -41,6 +44,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 100, d: 100 },
     w: 104,
     h: 96,
+    face: [0.53, 0.35, 0.93, 0.68],
     on: ["floor"],
     climbs: 0,
   },
@@ -50,6 +54,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     w: 76,
     tail: 12,
     h: 83,
+    face: [0.5, 0.58, 0.92, 0.9],
     flat: { w: 88, h: 92 },
     on: ["floor", "top", "wall", "glass", "inside"],
     climbs: ANY_HEIGHT,
@@ -59,6 +64,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 110, d: 70 },
     w: 110,
     h: 104,
+    face: [0.6, 0.4, 0.96, 0.78],
     on: ["floor", "top"],
     climbs: 90,
   },
@@ -67,6 +73,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 80, d: 36 },
     w: 104,
     h: 97,
+    face: [0.62, 0.55, 0.95, 0.78],
     on: ["floor"],
     climbs: 0,
   },
@@ -75,6 +82,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 60, d: 60 },
     w: 124,
     h: 85,
+    face: [0.47, 0.33, 0.73, 0.65],
     flame: { w: 60 },
     on: ["air"],
     climbs: ANY_HEIGHT,
@@ -84,6 +92,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 60, d: 50 },
     w: 76,
     h: 81,
+    face: [0.45, 0.22, 0.78, 0.48],
     on: ["air"],
     climbs: ANY_HEIGHT,
   },
@@ -91,6 +100,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
     foot: { w: 60, d: 50 },
     w: 76,
     h: 81,
+    face: [0.45, 0.22, 0.78, 0.48],
     on: ["air"],
     climbs: ANY_HEIGHT,
   },
