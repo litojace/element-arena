@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { ComicRigGame as RigGame } from "../../apps/client/src/story/comic/comic-rig-game";
+import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
 import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 // The comic's rig game (comic-rig-game.ts) on its own, with no comic open.
@@ -10,21 +12,22 @@ const SRC = new URL("../../apps/client/src/story/comic/", import.meta.url)
 /** The player's champion: the one whose art reaches furthest. */
 const YOU: ComicYou = { champion: "halcyra", skin: null };
 
-/** Load comic `id`'s cast into a rig game, left at `window.rigGame`. */
-async function bootRigs(page: Page, id: string) {
+/** Most px a rig unit the figures are painted at here. */
+const FULL = 3;
+
+/** Load the comic's cast into a rig game, left at `window.rigGame`. */
+async function bootRigs(page: Page, comic: Comic) {
   await page.goto("/");
   await page.evaluate(
-    async ({ src, id, you }) => {
-      const [{ COMICS }, { ordersOf }, { ComicRigGame }] = await Promise.all([
-        import(/* @vite-ignore */ `/@fs${src}comics.ts`),
+    async ({ src, comic, you, full }) => {
+      const [{ ordersOf }, { ComicRigGame }] = await Promise.all([
         import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
         import(/* @vite-ignore */ `/@fs${src}comic-rig-game.ts`),
       ]);
-      const comic = COMICS.find((c: { id: string }) => c.id === id);
       (window as unknown as { rigGame: RigGame }).rigGame =
-        await ComicRigGame.boot(ordersOf(comic, you), 3);
+        await ComicRigGame.boot(ordersOf(comic, you), full);
     },
-    { src: SRC, id, you: YOU },
+    { src: SRC, comic, you: YOU, full: FULL },
   );
 }
 
@@ -33,10 +36,11 @@ async function bootRigs(page: Page, id: string) {
 // holds. Art that spills over its cell lands in the next one, and that
 // figure is drawn small (chapter 7: the Twins' feet halved Coilemur). So no
 // picture may reach its cell's edge: neither the one that spills nor the one
-// it lands on.
-for (const { id } of COMICS)
-  test(`every figure of ${id} fits its cell`, async ({ page }) => {
-    await bootRigs(page, id);
+// it lands on. And each is painted from as many pixels as it fills where it
+// stands biggest (painted-size.ts), or it is blurred there.
+for (const comic of COMICS)
+  test(`every figure of ${comic.id} fits its cell, sharp`, async ({ page }) => {
+    await bootRigs(page, comic);
     const reaching = await page.evaluate(async (src) => {
       const { ROOM } = await import(
         /* @vite-ignore */ `/@fs${src}still-sheet.ts`
@@ -53,6 +57,29 @@ for (const { id } of COMICS)
         .map(([key, { picture: box }]) => `${key} ${JSON.stringify(box)}`);
     }, SRC);
     expect(reaching).toEqual([]);
+    const blurred = await page.evaluate(
+      async ({ src, comic, you, full }) => {
+        const [{ ordersOf }, { poseKey }, { paintedSizes }] = await Promise.all(
+          ["comic-stage", "comic-actors", "painted-size"].map(
+            (file) => import(/* @vite-ignore */ `/@fs${src}${file}.ts`),
+          ),
+        );
+        const { rigGame } = window as unknown as { rigGame: RigGame };
+        const orders: PoseOrder[] = ordersOf(comic, you);
+        const sizes = paintedSizes(orders, full);
+        const stills = rigGame.paintStills();
+        return orders.flatMap((o) => {
+          const { figure } = stills.get(poseKey(o))!;
+          const fills = (o.tall! * full * 100) / (figure.bottom - figure.top);
+          const size = sizes.get(o.who);
+          return size >= Math.min(full, fills) - 1e-6
+            ? []
+            : [`${poseKey(o)}: painted at ${size}, fills ${fills}`];
+        });
+      },
+      { src: SRC, comic, you: YOU, full: FULL },
+    );
+    expect(blurred).toEqual([]);
   });
 
 // Waking the game draws a frame at once, and the browser stamps the frame
@@ -118,4 +145,32 @@ test("a frame stamped before the last one leaves every figure whole", async ({
     { src: SRC, you: YOU },
   );
   expect(lost).toEqual([]);
+});
+
+// Mystowl tilts its head now and then, and a rig plans the first time as it
+// is made. A still is drawn at second 5 of its clock: once a cast loaded in
+// under a second, some of its stills were caught mid-tilt (23 Dec).
+test("no still is caught in a head tilt", async ({ page }) => {
+  await page.goto("/");
+  const [soon, late] = await page.evaluate(async () => {
+    const path = "/comic-figures.ts";
+    const { comicFigures } = (await import(
+      /* @vite-ignore */ path
+    )) as typeof import("./harness/comic-figures");
+    const { random } = Math;
+    const seen = [];
+    try {
+      // (The first loads the game's code: only then is a cast quick.)
+      for (const luck of [0.999, 0, 0.999]) {
+        Math.random = () => luck;
+        seen.push(
+          await comicFigures([{ who: "mystowl", skin: null, pose: "idle" }]),
+        );
+      }
+    } finally {
+      Math.random = random;
+    }
+    return seen.slice(1);
+  });
+  expect(soon).toEqual(late);
 });

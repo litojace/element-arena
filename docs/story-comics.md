@@ -274,6 +274,14 @@ lantern hangs on a post).
   are whole arena entrances and finales. A mood on `idle` says it.
 - **A close panel** moves the camera to a figure (`zoom` 1.5 to 2), which
   stays where it stood, so its place comes nearer with it.
+- **Feet on one line** (owner, 22 Dec). Figures in one row share one
+  `spot.bottom`, at a height that leaves room for "you"'s name: lift the row,
+  never one figure. A second row is at least 4 % away, and smaller if it is
+  further back. Read the backdrop's `floor` first (`backdrops/backdrop.ts`: its
+  eye line, where the floor ends, the foot of each pillar), and give a new
+  backdrop one. A figure that is up on something says so (`on: "the step"`).
+  `tests/visual/comic-feet.ts` checks every page at rest; look at walks
+  yourself.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 
@@ -321,6 +329,16 @@ captions cream.
 `tests/unit/story-comic-moves.test.ts` holds the figures' side,
 `tests/visual/story-comic-timed.spec.ts` the pictures'.
 
+## Held between two figures
+
+A figure's size follows the panel's height, but two figures stand apart by its
+width, so a thing held between them fits one panel shape only. Give its spot a
+`width`, in percent of the panel's width: how far apart they stand, middle to
+middle, and `x` halfway (the Storm Twins' ribbon). Their arms grow with its
+height, so say how far those reach toward each other as `inset`, in percent of
+the panel's height: the thing stops that far in from each end
+(`spot-width.ts`). List it before them, so they stand over its ends.
+
 ## Filming a comic
 
 ```bash
@@ -355,6 +373,40 @@ hum into a well). One that doesn't drift stays: keep two apart. The letters
 are the same in every language:
 `text: "KRUMP!"`. For the few that are written in each (a note's name, a
 sign), `text: { line: "story.ch1…" }`.
+
+## Quick to open
+
+A comic paints its whole cast before its first page shows, so a big crowd
+is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
+844 × 390, from `open` to the first page, the finale's evening took 15.8 s
+and chapter 1's opening 1.2 s. Four things keep it short, and
+a chapter gets them for free:
+
+- **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
+  image a page holds is a small document, and Chromium looks after each of
+  them at every task: 6 µs a task with none, 960 µs with 1,000. The finale
+  loaded up to 1,000 (a head, an arm, each pair of eyes). This was nearly
+  all of it: the opening went from 9.0 to 1.5 s, the evening to 5 to 6 s.
+  Never load a comic's art as one SVG image a part.
+- **A figure is painted as big as its panels show it** (`painted-size.ts`),
+  and a view of it nobody sees at its smallest.
+  `story-comic-rig-game.spec.ts` checks that none is blurred.
+- **Few pixels are read back** (`cut-out.ts`, `figure-box.ts`): a pose is
+  found on a half-size copy of its cell, and measured only about there.
+
+- **The Keepers come painted** (`story/keeper-art/`). Their raids paint them
+  in code behind the loading screen: about 2.5 s for all of them. A script
+  runs that same painting once and saves it, every pixel kept, so the comics
+  only load it; if a picture can't be had, the Keeper is painted as before.
+  After changing a Keeper's drawing or rig (`boss-<keeper>*.ts`), run
+  `npx playwright test --config scripts/keeper-paint/playwright.config.ts`
+  (`KEEPERS=inkpurr` for one) and commit `story/keeper-art/painted/`:
+  `tests/unit/keeper-art.test.ts` fails until then. A Keeper is added in
+  `keeper-art-table.ts` and in its guest's `prepare`.
+
+`prepareComic` can do all of this before the comic is asked for.
+
+A real phone and Safari have not been measured.
 
 ## Rules the owner set for every comic
 

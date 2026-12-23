@@ -113,12 +113,25 @@ const atRest = (page: Page, index: number): Promise<AtRest> =>
       };
     });
 
-/** The camera `ms` in (story.css eases it; near enough to this). */
-function shotAt(panel: ComicPanel, ms: number) {
+/** How far along the camera is, `time` (0-1) through its move: story.css's
+ *  cubic-bezier(0.3, 0, 0.3, 1). */
+function eased(time: number) {
+  const on = (s: number, p: number, q: number) =>
+    3 * s * (1 - s) ** 2 * p + 3 * s ** 2 * (1 - s) * q + s ** 3;
+  let [low, high] = [0, 1];
+  for (let i = 0; i < 20; i++) {
+    const s = (low + high) / 2;
+    if (on(s, 0.3, 0.3) < time) low = s;
+    else high = s;
+  }
+  return on(low, 0, 1);
+}
+
+/** Where the camera is `ms` into the panel. */
+export function shotAt(panel: ComicPanel, ms: number) {
   const { from, to, ms: takes } = cameraOf(panel);
-  const share = takes ? Math.min(1, ms / takes) : 1;
-  const eased = share * share * (3 - 2 * share);
-  const between = (a: number, b: number) => a + (b - a) * eased;
+  const share = eased(takes ? Math.min(1, ms / takes) : 1);
+  const between = (a: number, b: number) => a + (b - a) * share;
   return {
     x: between(from.x, to.x),
     y: between(from.y, to.y),

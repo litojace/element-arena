@@ -1,6 +1,7 @@
 /** The two ways a comic's panel makes an element (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
 import type { PanelSpot } from "./comic-types";
+import { spotWidthCss } from "./spot-width";
 
 /** An element with a class and its style, custom properties included. */
 export function el<K extends keyof HTMLElementTagNameMap>(
@@ -21,6 +22,7 @@ export function placed(
   className: string,
   spot: PanelSpot,
   tilt = 0,
+  widths = spotWidthCss(spot),
 ) {
   // A copy: the same pose may stand in two panels, and a node is in one place.
   const copy = el("canvas", className, {
@@ -29,6 +31,7 @@ export function placed(
     height: `${spot.height}%`,
     "--tilt": `${tilt}deg`,
   });
+  for (const width of widths) copy.style.setProperty("width", width);
   copy.width = source.width;
   copy.height = source.height;
   copy.getContext("2d")?.drawImage(source, 0, 0);
@@ -49,11 +52,18 @@ export function placedFigure(
   turned = 0,
 ) {
   const perUnit = spot.height / (figure.bottom - figure.top);
-  const node = placed(canvas, className, {
-    x: spot.x,
-    bottom: spot.bottom - perUnit * (picture.bottom - figure.bottom),
-    height: perUnit * (picture.bottom - picture.top),
-  });
+  const stretch = (picture.right - picture.left) / (figure.right - figure.left);
+  const node = placed(
+    canvas,
+    className,
+    {
+      x: spot.x,
+      bottom: spot.bottom - perUnit * (picture.bottom - figure.bottom),
+      height: perUnit * (picture.bottom - picture.top),
+    },
+    0,
+    spotWidthCss(spot, stretch),
+  );
   const middle = (figure.left + figure.right) / 2 - picture.left;
   node.style.translate = `${(-100 * middle) / (picture.right - picture.left)}% 0`;
   if (turned) {
