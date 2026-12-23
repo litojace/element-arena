@@ -11,6 +11,7 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { launchBrowser } from "./browser";
+import { flatCover, type View } from "./flat-cover";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 
 /** The visual harness (tests/visual/vite.config.ts) this draws in. */
@@ -43,6 +44,8 @@ export interface FrameCost {
   particles: number;
   /** Painted effect pictures' area, in screens (the engine's and the flipbook's). */
   pictures: number;
+  /** Flat color's area, in screens (flat-cover.ts). */
+  flat: number;
   draws: number;
   /** The game's own step, its drawing waited for (ms, this machine's). */
   ms: number;
@@ -166,6 +169,15 @@ export class RaidPlayer {
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
         w.__steps.push({ ms: w.__realNow() - from, draws: w.__draws - drawn });
       });
+      const { list } = w.__game.scene.getScene("arena").children,
+        prototype = Object.getPrototypeOf(
+          list.find((o: any) => o.commandBuffer),
+        ),
+        { clear } = prototype;
+      prototype.clear = function () {
+        this.__wiped = true;
+        return clear.call(this);
+      };
     });
   }
   private push(frame: number) {
@@ -193,7 +205,7 @@ export class RaidPlayer {
   async step(frame: number): Promise<FrameCost> {
     await this.push(frame);
     await this.page.clock.runFor(1000 / FPS);
-    return this.page.evaluate(() => {
+    const { layers, view, ...cost } = await this.page.evaluate(() => {
       const w = window as any,
         s = w.__arenaPerf.fx(),
         steps = w.__steps.splice(0),
@@ -212,8 +224,22 @@ export class RaidPlayer {
         pictures,
         draws: Math.max(0, ...steps.map((x: any) => x.draws)),
         ms: Math.max(0, ...steps.map((x: any) => x.ms)),
+        // What is wiped and drawn again every frame: the effects, not the court.
+        layers: scene.children.list
+          .filter((o: any) => o.visible && o.__wiped)
+          .map((o: any) => {
+            o.__wiped = false;
+            return o.commandBuffer.map(Number);
+          }) as number[][],
+        view: (({ x, y, width, height }) => ({ x, y, width, height }))(
+          scene.cameras.main.worldView,
+        ) as View,
       };
     });
+    return {
+      ...cost,
+      flat: layers.reduce((sum, layer) => sum + flatCover(layer, view), 0),
+    };
   }
   level(): Promise<string> {
     return this.page.evaluate(() => (window as any).__arenaPerf.quality());

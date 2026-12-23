@@ -8,9 +8,8 @@ import {
 } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
-import { LYING, type Stage } from "../kit/stage";
+import type { Stage } from "../kit/stage";
 import {
-  drawPoof,
   drawPuff,
   drawRising,
   drawRollOut,
@@ -26,8 +25,9 @@ const BREATH = 1,
   ROLLS = 1.25;
 /** How long a bolt is seen (s): one or two to a breath, never quicker. */
 const BOLT = 0.34;
-/** In how many steps the dark thins out toward the eye as it clears. */
-const THINS = 5;
+/** In how many steps the dark thins out toward the eye as it clears: each is
+ * a wash over the whole court, so few. */
+const THINS = { low: 1, else: 3 };
 /** Where the heads of the storm stand: round the court, clear of its middle. */
 const HEADS = [
   [190, 170],
@@ -166,12 +166,13 @@ export function drawClears(stage: Stage, { age, warning }: Landing) {
     u = age / CLEARS_LIFE,
     out = 260 * easeOut(u);
   // The dark draws back from the eye, with no edge to it any more.
-  for (let i = 0; i < THINS; i++)
+  const thins = stage.low ? THINS.low : THINS.else;
+  for (let i = 0; i < thins; i++)
     shade(
       stage,
-      { ...eye, radius: eye.radius + out * (0.15 + 0.25 * i) },
+      { ...eye, radius: eye.radius + out * (0.15 + 0.4 * i) },
       DREAM.night[0],
-      (0.46 / THINS) * (1 - smooth(u * 1.5)),
+      (0.46 / thins) * (1 - smooth(u * 1.5)),
     );
   const count = stage.low ? 6 : 12;
   for (let i = 0; i < count; i++) {
@@ -183,9 +184,17 @@ export function drawClears(stage: Stage, { age, warning }: Landing) {
       drawPuff(stage, x, y + 12, 18 * u, i * 5, {
         scale: 0.8 * (1 - 0.75 * u),
         alpha: 1 - smooth(u * 1.2),
+        tint: DREAM.storm,
       });
   }
+  // Each head of the storm thins out and shrinks as it stands.
+  const goes = smooth(u * 1.15);
   for (const [i, [x, y]] of HEADS.entries())
-    if (!(stage.low && i % 2) && stage.sees(x, y, 110, 110))
-      drawPoof(stage, x, y - 20, 92, age / 0.6, { depth: LYING + 0.004 });
+    if (!(stage.low && i % 2) && stage.sees(x, y, 130, 160))
+      stage.put(`head-${i % 3}`, x, y - 10 * goes, 0, {
+        scale: (stage.low ? 0.8 : 0.94) * (1 - 0.4 * goes),
+        flip: i % 2 > 0,
+        alpha: (1 - goes) * clearOf(eye, x, y - 50, 100),
+        tint: DREAM.storm,
+      });
 }

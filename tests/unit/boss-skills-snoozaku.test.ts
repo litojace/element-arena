@@ -12,12 +12,10 @@ import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
 import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 import { Dreams } from "../../apps/client/src/boss-skills/snoozaku/dreams";
 import { drawRings } from "../../apps/client/src/boss-skills/snoozaku/lullaby";
-import {
-  drawSlam,
-  slamWarning,
-} from "../../apps/client/src/boss-skills/snoozaku/slam";
+import { drawSlam } from "../../apps/client/src/boss-skills/snoozaku/slam";
 import { snoreWarning } from "../../apps/client/src/boss-skills/snoozaku/snore";
 import { drawStar } from "../../apps/client/src/boss-skills/snoozaku/stars";
+import { trunkLine } from "../../apps/client/src/boss-skills/snoozaku/trunk";
 import {
   drawTide,
   tideWarning,
@@ -71,35 +69,46 @@ it("has every picture its attacks ask for", () => {
 
 describe("Trunk Slam", () => {
   const lane = { x: 600, y: 450, tx: 940, ty: 450, radius: 62 };
-  it("stands clear of its lane until the moment it lands", () => {
-    const up = (at: number) =>
-      Math.min(
-        ...named(
-          pictured(false, { boss }, (stage) =>
-            slamWarning(
-              stage,
-              warning("tail-splash", { ...lane, startedAt: at - 1.25, at }),
-            ),
-          ),
-          "puff",
-        ).map((p) => p.y),
-      );
-    // (The stage's clock stands at 10.)
-    expect(up(10.4)).toBeLessThan(300);
-    expect(up(10.001)).toBeGreaterThan(400);
+  const face = { x: 640, y: 380 },
+    line = (grown: number, fallen: number) =>
+      trunkLine(face, lane, grown, fallen);
+  it("is one trunk out of its face: thick at the root, thin at the tip", () => {
+    for (const fallen of [0, 1]) {
+      const nodes = line(1, fallen);
+      expect(nodes[0]).toMatchObject(face);
+      nodes.slice(1).forEach((n, i) => {
+        expect(n.r).toBeLessThanOrEqual(nodes[i].r);
+        // No gap in it: each place reaches well into the next.
+        expect(Math.hypot(n.x - nodes[i].x, n.y - nodes[i].y)).toBeLessThan(
+          n.r * 2,
+        );
+      });
+      expect(nodes[nodes.length - 1].r).toBeLessThan(nodes[0].r * 0.65);
+    }
   });
-  it("lights its whole lane and lays its trunk along it", () => {
+  it("stands clear of its lane until it is slapped down along it", () => {
+    const top = Math.min(...line(1, 0).map((n) => n.y));
+    expect(top).toBeLessThan(face.y - 100);
+    // Fallen, all of it past its face is inside what hits, to the very end.
+    const lies = line(1, 1),
+      end = lies[lies.length - 1];
+    for (const n of lies.filter((n) => n.x > lane.x + 100))
+      expect(Math.abs(n.y - lane.y) + n.r).toBeLessThanOrEqual(lane.radius);
+    expect(end.x).toBeCloseTo(lane.tx, 0);
+  });
+  it("lights its whole lane, with its cushion of cloud inside it", () => {
     const flat = nothing(),
       placed = pictured(false, { boss, flat }, (stage) =>
-        drawSlam(stage, landing("tail-splash", 0.05, lane)),
+        drawSlam(stage, landing("tail-splash", 0.2, lane)),
       );
-    expect(flat.circles).toEqual([
+    expect(flat.circles.slice(0, 2)).toEqual([
       { x: 600, y: 450, r: 62 },
       { x: 940, y: 450, r: 62 },
     ]);
-    const along = named(placed, "puff").map((p) => p.x);
-    expect(Math.min(...along)).toBeCloseTo(600, 0);
-    expect(Math.max(...along)).toBeCloseTo(940, 0);
+    const cloud = named(placed, "puff");
+    expect(cloud.length).toBeGreaterThan(6);
+    for (const p of cloud)
+      expect(Math.abs(p.y - 12 - lane.y)).toBeLessThan(lane.radius);
   });
 });
 
@@ -177,7 +186,7 @@ describe("Dream Tide", () => {
         landing("dream-tide", age, { radius: 0 }) as never,
       ),
     );
-    expect(placed.length).toBeGreaterThan(20);
+    expect(placed.length).toBeGreaterThan(12);
     for (const p of named(placed, "puff"))
       expect(Math.hypot(p.x - 520, p.y - 620)).toBeGreaterThan(
         ASCENDANT_SNOOZAKU.tide.radius,

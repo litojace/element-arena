@@ -1,0 +1,46 @@
+// The boss films' own measure of flat color (scripts/boss-skills/flat-cover.ts).
+import { describe, expect, it } from "vitest";
+import { flatCover } from "../../scripts/boss-skills/flat-cover";
+
+const view = { x: 100, y: 0, width: 200, height: 100 },
+  color = [7, 0xffffff, 1];
+describe("how much of the screen flat color covers", () => {
+  it("counts a wash over the whole court as one screen, whatever lies outside", () => {
+    expect(flatCover([...color, 3, 0, 0, 1600, 900], view)).toBeCloseTo(1);
+  });
+  it("adds up what is drawn over itself, and skips what can't be seen", () => {
+    const half = [3, 100, 0, 100, 100];
+    expect(flatCover([...color, ...half, ...half], view)).toBeCloseTo(1);
+    expect(flatCover([7, 0, 0.01, ...half], view)).toBe(0);
+  });
+  it("counts a circle, a line and a hole in a wash", () => {
+    const circle = [1, 0, 200, 50, 20, 0, Math.PI * 2, 0, 0, 8];
+    expect(flatCover([...color, ...circle], view)).toBeCloseTo(
+      (Math.PI * 400) / 20000,
+      2,
+    );
+    const line = [6, 10, 0, 1, 1, 5, 100, 50, 4, 300, 50, 9];
+    expect(flatCover(line, view)).toBeCloseTo(0.1);
+    // Round the view, in to a square clearing, round it, and back out.
+    const outline = [
+      [100, 0],
+      [300, 0],
+      [300, 100],
+      [100, 100],
+      [100, 0],
+      [150, 25],
+      [150, 75],
+      [250, 75],
+      [250, 25],
+      [150, 25],
+    ].flatMap(([x, y], i) => [i ? 4 : 5, x, y]);
+    expect(flatCover([...color, 1, ...outline, 2, 8], view)).toBeCloseTo(0.75);
+  });
+  it("follows a layer that is moved, turned and scaled", () => {
+    const turned = [14, 16, 200, 50, 18, Math.PI / 2, 17, 2, 2],
+      square = [3, -10, -10, 20, 20];
+    expect(
+      flatCover([...color, ...turned, ...square, 15, ...square], view),
+    ).toBeCloseTo(1600 / 20000);
+  });
+});

@@ -16,4 +16,6 @@ export const DREAM = {
   /** And gone out. */
   ash: [0x4a3f7c, 0x7568ab],
   rose: 0xf7b0cb,
+  /** Its own fur: the side away from the sun, the fur, and the sun on it. */
+  fur: [0x5a489f, 0x8071d2, 0xc3b4f5],
 } as const;

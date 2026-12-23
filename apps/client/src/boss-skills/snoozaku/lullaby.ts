@@ -13,8 +13,10 @@ import { DREAM } from "./palette";
 export const LULLABY_LIFE = 1.3;
 const WIDE = SOMNARA.lullaby.width;
 /** Notes are this far apart along a ring, and never more than this many (px). */
-const APART = 190,
-  MOST = 14;
+const APART = 215,
+  MOST = 12;
+/** The five lines of its stave: how far apart, from the ribbon's middle out (px). */
+const LINES = [-2, -1, 0, 1, 2].map((n) => n * 0.44 * WIDE);
 
 /** The first notes gather at its trunk. */
 export function lullabyWarning(stage: Stage, w: RaidWarning) {
@@ -40,24 +42,34 @@ export function drawLullaby(stage: Stage, { age }: Landing) {
     way: stage.boss.angle ?? 0,
   });
 }
-/** The ribbon of night, its two edges and the lines ruled on it. */
-function ribbon(
-  { fx, low }: Stage,
-  x: number,
-  y: number,
-  r: number,
-  a: number,
-) {
+/** The ribbon of night, its edge and the five lines ruled on it. */
+function ribbon({ fx }: Stage, x: number, y: number, r: number, a: number) {
   const g = fx.floorSolid,
     inner = Math.max(0, r - WIDE);
   if (inner)
     g.lineStyle(WIDE * 2, DREAM.night[1], 0.72 * a).strokeCircle(x, y, r);
   else g.fillStyle(DREAM.night[1], 0.72 * a).fillCircle(x, y, r + WIDE);
-  for (const line of low ? [0] : [-11, 0, 11])
+  for (const line of LINES)
     if (r + line > 4)
-      g.lineStyle(1.6, DREAM.cloud[1], 0.75 * a).strokeCircle(x, y, r + line);
-  g.lineStyle(4.5, DREAM.cloud[2], a).strokeCircle(x, y, r + WIDE - 2);
-  if (inner) g.lineStyle(3, DREAM.cloud[1], a).strokeCircle(x, y, inner + 1.5);
+      g.lineStyle(1.1, DREAM.cloud[2], 0.5 * a).strokeCircle(x, y, r + line);
+  g.lineStyle(4, DREAM.cloud[2], a).strokeCircle(x, y, r + WIDE - 2);
+}
+/** A bar line: across the five lines, and no further. */
+function bar(
+  { fx }: Stage,
+  x: number,
+  y: number,
+  r: number,
+  at: number,
+  a: number,
+) {
+  const c = Math.cos(at),
+    s = Math.sin(at),
+    inner = r + LINES[0],
+    outer = r + LINES[LINES.length - 1];
+  fx.floorSolid
+    .lineStyle(2, DREAM.cloud[2], 0.7 * a)
+    .lineBetween(x + c * inner, y + s * inner, x + c * outer, y + s * outer);
 }
 export function drawRings(stage: Stage) {
   for (const ring of stage.state.raid!.dreamRings ?? []) {
@@ -73,7 +85,10 @@ export function drawRings(stage: Stage) {
         Math.max(4, Math.round((r * TAU) / APART)),
       ),
       // They keep their places as the ring grows: more come in between.
-      spin = hash(ring.id) * TAU + stage.sway * 0.12;
+      spin = hash(ring.id) * TAU + stage.sway * 0.12,
+      bars = Math.max(1, Math.round(count / 4));
+    for (let i = 0; i < bars; i++)
+      bar(stage, x, y, r, spin + ((i + 0.12) / bars) * TAU, show);
     for (let i = 0; i < count; i++) {
       const a = spin + (i / count) * TAU,
         nx = x + Math.cos(a) * r,
@@ -81,7 +96,7 @@ export function drawRings(stage: Stage) {
       if (!stage.sees(nx, ny, 40, 60)) continue;
       const beat = Math.abs(Math.sin(stage.sway * 5.2 + i * 1.3));
       stage.put(`note-${i % 2}`, nx, ny + 4, 4 + 9 * beat, {
-        scale: 0.72,
+        scale: 0.92,
         tall: 0.94 + 0.12 * beat,
         turn: 0.16 * Math.sin(stage.sway * 5.2 + i * 2),
         alpha: show,

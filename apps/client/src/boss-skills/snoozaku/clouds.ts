@@ -28,6 +28,34 @@ export const drawPuff = (
       ...o,
     });
 };
+/**
+ * One mass of cloud out of many rounds, however they lie over each other: one
+ * outline round it all, its shade, and the light on each head from the upper
+ * left. Flat, so it may be as long as a court's edge.
+ */
+export function drawMass(
+  { fx, low }: Stage,
+  rounds: readonly Round[],
+  alpha: number,
+) {
+  if (alpha <= 0.01) return;
+  const g = fx.floorSolid;
+  for (const [grow, shift, color] of [
+    [3, 0, DREAM.line],
+    [0, 0, DREAM.cloud[1]],
+    [-0.12, 0.12, DREAM.cloud[2]],
+    [-0.4, 0.3, DREAM.cloud[3]],
+  ] as const) {
+    if (low && grow === -0.4) continue;
+    g.fillStyle(color, alpha);
+    for (const { x, y, radius } of rounds)
+      g.fillCircle(
+        x - radius * shift * 0.5,
+        y - radius * shift,
+        grow > 0 ? radius + grow : radius * (1 + grow),
+      );
+  }
+}
 /** How far the burst reaches as painted (px), and when each picture shows (0 to 1). */
 const REACH = 100,
   SHOWS = [0, 0.14, 0.32, 0.54, 0.76];

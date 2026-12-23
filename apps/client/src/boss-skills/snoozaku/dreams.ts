@@ -19,11 +19,9 @@ const FLIES = 0.55,
   HELD = { solved: 0.95, nightmare: 0.3 };
 /** How far out the Nightmare breaks (px): the server's own ring. */
 const NIGHTMARE = 500;
-/** The dark torn off under its cloud: how far in it hangs (px), and how dark. */
-const TATTERS = [
-  { deep: 78, dark: 0.5 },
-  { deep: 150, dark: 0.26 },
-];
+/** Its torn wisps: how many, how long, and how thick at the cloud (px). */
+const WISPS = { low: 12, else: 22 },
+  WISP = { long: [90, 190], thick: [11, 20] } as const;
 
 interface Star {
   /** The pad it rises from, and its place among the dream's. */
@@ -229,22 +227,31 @@ function solved(
     0.95,
   );
 }
-/** A ring of dark whose inner side hangs in rags, never the same length. */
-function tattered(x: number, y: number, r: number, deep: number, seed: number) {
-  const n = 96,
-    at = (i: number, far: number) => {
-      const a = (i / n) * TAU;
-      return { x: x + Math.cos(a) * far, y: y + Math.sin(a) * far };
-    },
-    // Every other point is a rag's end.
-    rag = (i: number) =>
-      deep * (i % 2 ? 0.55 : 0.75 + 0.75 * hash(seed + (i % n)));
-  return [
-    ...Array.from({ length: n + 1 }, (_, i) => at(i, r)),
-    ...Array.from({ length: n + 1 }, (_, i) =>
-      at(n - i, Math.max(0, r - rag(n - i))),
-    ),
-  ];
+/**
+ * A wisp torn off the ring of cloud at the angle `a` and drawn in toward the
+ * middle, bending as it goes: thick where it leaves, nothing at its end.
+ */
+function wisp(
+  x: number,
+  y: number,
+  r: number,
+  a: number,
+  long: number,
+  thick: number,
+) {
+  const n = 8,
+    side = (way: number) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const u = i / n,
+          far = Math.max(0, r - long * u),
+          turn = a + 0.42 * u ** 1.5,
+          half = (way * thick * (1 - u) ** 0.8) / Math.max(40, far);
+        return {
+          x: x + Math.cos(turn + half) * far,
+          y: y + Math.sin(turn + half) * far,
+        };
+      });
+  return [...side(-1), ...side(1).reverse()];
 }
 /** The stars go out and fall; a black cloud breaks out of it over everyone. */
 function nightmare(
@@ -275,17 +282,26 @@ function nightmare(
       ? NIGHTMARE
       : mix(50, NIGHTMARE, easeOut(u) * 0.6 + u * 0.4),
     left = 1 - smooth((u - 0.35) / 0.65);
-  for (const [i, { deep, dark }] of TATTERS.entries())
-    if (!i || !stage.low)
-      g.fillStyle(DREAM.night[0], dark * left).fillPoints(
-        tattered(x, y, r, deep, 40 + i),
-        true,
-      );
+  const count = stage.low ? WISPS.low : WISPS.else;
+  for (let i = 0; i < count; i++) {
+    const seed = 40 + i * 9;
+    g.fillStyle(DREAM.ash[1], (0.3 + 0.25 * hash(seed + 2)) * left).fillPoints(
+      wisp(
+        x,
+        y,
+        r,
+        ((i + 0.7 * hash(seed)) / count) * TAU,
+        Math.min(r * 0.8, mix(...WISP.long, hash(seed + 1))),
+        mix(...WISP.thick, hash(seed + 3)),
+      ),
+      true,
+    );
+  }
   // Two rows roll on it, the one behind in the gaps of the one in front.
   for (const [row, back] of [24, 74].entries()) {
     if (stage.low && row) break;
     drawRollOut(stage, x, y + 14, [50, NIGHTMARE - back], u, {
-      count: stage.low ? 11 : 15,
+      count: stage.low ? 11 : 13,
       size: [0.7, row ? 1.2 : 1.6],
       tint: DREAM.ash[1],
       seed: 11 + row * 60,
