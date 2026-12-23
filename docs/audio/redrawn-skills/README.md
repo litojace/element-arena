@@ -2,8 +2,8 @@
 
 Only the moves whose new picture shows something the approved sound lacks.
 The approved sound stays, nothing is louder at its peak, and each addition
-waits for the owner's yes, unless its section says it has it. The clip plays each move twice on its new picture:
-the approved sound first, then the new one.
+waits for the owner's yes, unless its section says it has it. "Hear them" below
+has the clips, "Picture against sound" the times.
 
 ## Terradon (`terradon.mp4`, `terradon.patch`)
 
@@ -36,7 +36,8 @@ Picture: `claude/skills-upgrade-b` at f66a612f5.
 - **Tide Double:** the double slumps and drops back into its puddle, a small
   splash 0.2 s after the pop.
 - **Tide Needle, Gill Siphon, River Dash:** no change. The siphon's sips come
-  every 0.3 s, as its gulps do; the river it leaves behind only lies and dries.
+  every 0.3 s, as its gulps do, and it lets go with a wet pop at the same moment
+  as before (f536ec1f4, not filmed); the river it leaves behind only lies and dries.
 
 ## Glacelle: no change
 
@@ -82,7 +83,8 @@ ends since, at 4738984f9; nothing moved).
 - **Prism Shot:** the prism breaks wherever it lands, on somebody or not, with
   its colours ringing. A miss had no landing sound.
 - **Shatter Paw:** the crystal paw breaks up 0.2 s after it lands.
-- **Prism Jab, Facet Guard:** no change. The guard folds as its crystals sink.
+- **Prism Jab, Facet Guard:** no change. The guard folds with a click and
+  two notes as its crystals fade where they stand (f536ec1f4, not filmed).
 
 ## Astrabun: no change
 
@@ -114,8 +116,8 @@ Picture: `claude/skills-upgrade-c` at af147ef65.
 
 Approved by the owner on 22 Dec (Ghostfire and Haunted Lantern).
 
-Picture: `claude/skills-upgrade-c` at 29a2f1a47. Shade Crawl is still being
-redrawn, so it is not compared yet.
+Picture: `claude/skills-upgrade-c` at 29a2f1a47; Shade Crawl, in
+`shade-crawl.patch`, still waits for the owner.
 
 - **Ghostfire:** each of the three little ghosts goes "poof" into a cloud
   wherever it lands, on somebody or not. A miss had no landing sound. Two that
@@ -126,6 +128,9 @@ redrawn, so it is not compared yet.
   the "poof".
 - **Lantern Wisp:** no change. The puff is on the frame the wisp leaves the
   lantern.
+- **Shade Crawl:** the hand pops up out of its pool and hugs their feet on the
+  hit, at any distance: a soft grab there. The whisper's own snap is always
+  0.29 s after the cast. A miss is as before.
 
 ## Cindrake (`cindrake.patch`)
 
@@ -180,15 +185,23 @@ Picture: `claude/skills-upgrade-c` at af147ef65; Ink Cloud with its eyes at
 - **Tentacle Lash, Ink Strike, Ink Cloud:** no change. The hush lasts as long
   as Shadopus is hidden, past the cloud, as before.
 
-## Pyranda and Sunbara: no change so far
+## Sunbara (`sunbara.patch`)
+
+Picture: `claude/skills-upgrade-a` at 96f5e9650; Sunseed and Yuzu Toss at
+9cd59b1c0.
+
+- **Warm Spring:** flat stones roll out and lie down round the water by 0.3 s:
+  a few small clacks under the plop and the motif.
+- **Daybreak:** no change. The petals open on the frame of the burst.
+- **Sunseed, Yuzu Toss:** no change. The yuzu's splash is where it bursts.
+
+## Pyranda: no change
 
 Picture: `claude/skills-upgrade-a` at 9cd59b1c0.
 
 - **Ember Lob, Chestnut Mortar, Hot Coals, Ember Curtain:** the burr splits on
   the pop, the coals flare after each of their pops, and the cloth falls open
   under the "fwoom".
-- **Sunseed, Yuzu Toss:** the yuzu's splash is where it bursts. Warm Spring
-  and Daybreak are still being changed, so they are not compared yet.
 
 ## Mystowl: no change so far
 
@@ -202,19 +215,38 @@ Cloak at 407d16092.
 - **Hush:** the push of air is on the press, as the down bursts out, and the
   "shhh" dies away while it rolls to the edge and lies down.
 
-## The joined clips
+## Hear them
 
-Each move with the approved sound, then the new one:
+Approved clips, each move with the approved sound, then the new one:
+`terradon-voltkit-tidefin.mp4` (26.4 s), `wombolder-auralynx.mp4` (17 s) and
+`mossloth-duskveil.mp4` (16.8 s).
 
-- `terradon-voltkit-tidefin.mp4` (26.4 s): four moves.
-- `wombolder-auralynx.mp4` (17 s): four moves, Prism Shot on a hit and on a
-  miss.
-- `mossloth-duskveil.mp4` (16.8 s): three moves, Ghostfire on a hit and on a
-  miss.
-- `cindrake-coilemur-lumoth.mp4` (20.6 s): four moves, Wing Dust on a hit and
-  on a miss.
-- `halcyra-pangrove-shadopus.mp4` (17.8 s): four moves, Pinning Quill on a
-  miss, Ink Jet on a hit and on a miss.
+Waiting for the owner, the new sound only, each move on nobody and on a hit
+where the new sound plays, to its last piece:
+
+- `cindrake-coilemur-lumoth-sunbara.mp4` (15.8 s): Magma Leap, Static Clamp
+  (it needs somebody to clamp), Wing Dust, Kindle, Warm Spring.
+- `halcyra-pangrove-shadopus-duskveil.mp4` (13.6 s): Pinning Quill (new only
+  on a miss), Focus Shot, Scale Shrapnel, Ink Jet, Shade Crawl (new only on a
+  hit).
+
+## Picture against sound
+
+Seconds after the press, from those two clips. A frame is 0.033 s.
+
+| Move           | What is seen                           | Seen         | Heard         |
+| -------------- | -------------------------------------- | ------------ | ------------- |
+| Magma Leap     | slabs drop, then lie (on a hit)        | 0.57 to 0.67 | 0.57 and 0.65 |
+| Magma Leap     | slabs drop, then lie (on nobody)       | 0.70 to 0.80 | 0.70 and 0.78 |
+| Static Clamp   | the clips come down and lie            | 1.13 to 1.17 | 1.18          |
+| Wing Dust      | the first puff (on a hit; on nobody)   | 0.17; 0.10   | 0.17; 0.11    |
+| Kindle         | the lantern opens; folds away          | 0.00; 0.43   | 0.02; 0.43    |
+| Warm Spring    | the stones roll out and lie            | 0.10 to 0.23 | 0.17 to 0.28  |
+| Pinning Quill  | the nib chips (on a miss)              | 0.33         | 0.35          |
+| Focus Shot     | the glass splits, 0.1 s after it fires | 0.53         | 0.54          |
+| Scale Shrapnel | the first plates land                  | 0.17; 0.13   | 0.17; 0.14    |
+| Ink Jet        | the blot (on a hit; on nobody)         | 0.13; 0.40   | 0.14; 0.41    |
+| Shade Crawl    | the hand comes up; it is shut          | 0.13; 0.27   | 0.14; 0.20    |
 
 ## Applying the patches
 
@@ -223,7 +255,8 @@ Each move with the approved sound, then the new one:
 then in `redrawn-skills/`: `landing-count.patch`, `terradon.patch`,
 `voltkit.patch`, `tidefin.patch`, `wombolder.patch`, `auralynx.patch`,
 `mossloth.patch`, `duskveil.patch`, `cindrake.patch`, `coilemur.patch`,
-`lumoth.patch`, `halcyra.patch`, `pangrove.patch`, `shadopus.patch`.
+`lumoth.patch`, `halcyra.patch`, `pangrove.patch`, `shadopus.patch`,
+`shade-crawl.patch`, `sunbara.patch`.
 
 Each of those in `redrawn-skills/` also goes on alone, except:
 
@@ -231,6 +264,7 @@ Each of those in `redrawn-skills/` also goes on alone, except:
   `three-ultimates.patch` first: a champion's sounds are one file, and that
   patch makes the same two files. Without it, bake the two again from their
   sheets.
+- `shade-crawl.patch` goes on after `duskveil.patch`: both make Duskveil's file.
 - `duskveil.patch`, `lumoth.patch` and `pangrove.patch` need
   `landing-count.patch` for their unit test: it teaches the test that a skill
   can land several shots.

@@ -1,6 +1,6 @@
-From 7b0bc35941a01ee77ebf46cf13effb443e47948c Mon Sep 17 00:00:00 2001
+From e14ae8dc1ec83ed7825c964badd226e2afb84eb4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:58:06 +0000
+Date: Wed, 23 Dec 2026 03:11:17 +0000
 Subject: [PATCH] Coilemur: Static Clamp's clips clink where they fall
 
 The redrawn blast throws the two clips wide; they land 0.27 s after it.

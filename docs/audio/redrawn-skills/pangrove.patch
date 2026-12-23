@@ -1,6 +1,6 @@
-From 34972f30324413eed004214a04db3f35b8c54d77 Mon Sep 17 00:00:00 2001
+From 436e1357bd6d9d9426d717bd6a308a0b352f2337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:58:07 +0000
+Date: Wed, 23 Dec 2026 03:11:18 +0000
 Subject: [PATCH] Pangrove: Scale Shrapnel's plates stick in the floor
 
 The redrawn plates drop and stick 0.09 s after they land, on somebody or not:

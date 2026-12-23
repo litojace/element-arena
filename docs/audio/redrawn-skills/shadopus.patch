@@ -1,6 +1,6 @@
-From be1a4f6ac1d1980ab0e3fd027869e682fea58eca Mon Sep 17 00:00:00 2001
+From 97d8fd718d54f25c3cc8be1f9785254874c0e8af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 01:58:07 +0000
+Date: Wed, 23 Dec 2026 03:11:18 +0000
 Subject: [PATCH] Shadopus: Ink Jet goes "splat" where it lands
 
 The redrawn jet bursts into a blot wherever it lands, on somebody or not. A
