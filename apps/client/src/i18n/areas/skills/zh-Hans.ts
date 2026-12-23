@@ -83,12 +83,12 @@ const lines: Lines<typeof skills> = {
     "一圈水晶在你周围升起 2.5 秒：任何东西都无法穿过。圈内敌人会受到伤害并被拉向中心。",
   "skills.combo.auralynx": "蓄势",
   "skills.combo.auralynx.text":
-    "用棱面守护折射一发攻击，让碎裂爪进入蓄势：伤害提高 40%，眩晕更久。",
+    "用棱面守护反弹一发攻击，让碎裂爪进入蓄势：伤害提高 40%，眩晕更久。",
 
   // Lumoth
   "skills.role.lumoth": "全能战士",
   "skills.bio.lumoth":
-    "会撒发光粉的毛茸茸小飞蛾。各种距离都能打；点燃一开，压力直接变竞速。",
+    "会撒发光粉的毛茸茸小飞蛾。各种距离都能打；点燃一开，每场战斗都变成抢时间。",
   "skills.name.glint": "闪光",
   "skills.text.glint": "一道发光的星光弹。",
   "skills.name.wing-dust": "翅鳞粉",
@@ -106,12 +106,12 @@ const lines: Lines<typeof skills> = {
   // Mystowl
   "skills.role.mystowl": "高爆决斗者",
   "skills.bio.mystowl":
-    "漂浮的三眼猫头鹰。攻击慢而沉重；用第三眼射线、让人沉默的嘘声和羽翼斗篷掌控空间。",
+    "漂浮的三眼猫头鹰。攻击慢而沉重；用第三眼射线、让人放不出技能的噤声和羽翼斗篷掌控空间。",
   "skills.name.mind-dart": "心灵飞镖",
   "skills.text.mind-dart": "一道心灵能量弹。",
   "skills.name.third-eye-ray": "第三眼射线",
   "skills.text.third-eye-ray": "朝瞄准方向射出瞬发光束。减速。会被墙挡住。",
-  "skills.name.hush": "嘘声",
+  "skills.name.hush": "噤声",
   "skills.text.hush": "推开附近的敌人并让他们沉默：1.2 秒内无法使用技能。",
   "skills.name.wing-cloak": "羽翼斗篷",
   "skills.text.wing-cloak": "3 秒内抵挡 60% 的伤害。",
@@ -120,7 +120,7 @@ const lines: Lines<typeof skills> = {
     "在瞄准处展开迷宫：被困的敌人受到伤害并陷入混乱，移动方向颠倒。",
   "skills.combo.mystowl": "恍惚",
   "skills.combo.mystowl.text":
-    "嘘声使敌人恍惚。心灵迷宫对恍惚目标多造成 40% 伤害。",
+    "噤声使敌人恍惚。心灵迷宫对恍惚目标多造成 40% 伤害。",
 
   // Terradon
   "skills.role.terradon": "防御坦克",
@@ -154,7 +154,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.shade-crawl":
     "你的影子缠住第一个碰到的敌人：造成伤害并短暂定身（无法移动或冲刺）。",
   "skills.name.ghostfire": "鬼火",
-  "skills.text.ghostfire": "三团鬼火，灼烧并照亮目标（照亮）。",
+  "skills.text.ghostfire": "三团鬼火，灼烧目标并附加「照亮」。",
   "skills.name.haunted-lantern": "闹鬼灯笼",
   "skills.text.haunted-lantern":
     "把灯笼挂在瞄准处：4 秒内它会射击光照范围内最近的敌人。",
@@ -201,7 +201,7 @@ const lines: Lines<typeof skills> = {
     "在瞄准处横着拉起一道余烬帷幕 3 秒：烧掉敌人的飞行攻击，并灼烧、击退站在上面的敌人。",
   "skills.name.chestnut-storm": "栗子风暴",
   "skills.text.chestnut-storm":
-    "五次栗子爆炸沿瞄准方向推进，越过墙壁：伤害、灼烧加一次推击。",
+    "五次栗子爆炸沿瞄准方向推进，能越过墙壁：造成伤害、灼烧并推开敌人。",
   "skills.combo.pyranda": "烤焦",
   "skills.combo.pyranda.text":
     "炽热炭火把敌人烤焦。栗子迫击炮对烤焦目标多造成 30% 伤害。",
@@ -221,7 +221,8 @@ const lines: Lines<typeof skills> = {
   "skills.text.frost-breath":
     "持续 1 秒的冰冷锥形吐息，造成减速。连续四口就能把敌人冻成冰块。",
   "skills.name.whiteout": "白茫暴雪",
-  "skills.text.whiteout": "在瞄准处刮起 2.6 秒暴雪：第一阵风冰冻，之后的刺痛。",
+  "skills.text.whiteout":
+    "在瞄准处刮起 2.6 秒暴雪：第一阵风冻住敌人，之后的风雪持续造成伤害。",
   "skills.combo.glacelle": "冰寒",
   "skills.combo.glacelle.text":
     "黑冰带来冰寒。霜花绽放对冰寒目标伤害提高 30%，冰冻时间更长。",
@@ -269,21 +270,21 @@ const lines: Lines<typeof skills> = {
 
   // Astrabun
   "skills.role.astrabun": "闪现决斗者",
-  "skills.bio.astrabun": "拿着麻糬木槌的月兔。穿越空间跳跃，正好砸在你头顶上。",
+  "skills.bio.astrabun": "拿着麻薯木槌的月兔。穿越空间跳跃，正好砸在你头顶上。",
   "skills.name.mallet-bop": "木槌敲敲",
-  "skills.text.mallet-bop": "用麻糬木槌敲一下。",
+  "skills.text.mallet-bop": "用麻薯木槌敲一下。",
   "skills.name.moon-hop": "月跃",
   "skills.text.moon-hop": "朝瞄准方向瞬移（不能穿墙），落点产生小爆炸。",
-  "skills.name.mochi-pound": "捣麻糬",
+  "skills.name.mochi-pound": "捣麻薯",
   "skills.text.mochi-pound":
     "三连木槌：1.4 秒内再次施放打出下一下。第三下眩晕并击退。",
-  "skills.name.sticky-mochi": "黏黏麻糬",
+  "skills.name.sticky-mochi": "黏黏麻薯",
   "skills.text.sticky-mochi":
-    "黏糊糊的麻糬：第一个被击中的敌人被禁足 0.9 秒（无法冲刺或跳跃）。",
+    "黏糊糊的麻薯：第一个被击中的敌人被禁足 0.9 秒（无法冲刺或跳跃）。",
   "skills.name.full-moon": "满月",
   "skills.text.full-moon": "腾空而起，然后带着巨大冲击波砸向瞄准处。",
   "skills.combo.astrabun": "月光",
-  "skills.combo.astrabun.text": "月跃后 2 秒内的第一下捣麻糬多造成 35% 伤害。",
+  "skills.combo.astrabun.text": "月跃后 2 秒内的第一下捣麻薯多造成 35% 伤害。",
 
   // Wombolder
   "skills.role.wombolder": "冲锋手",
@@ -370,7 +371,7 @@ const lines: Lines<typeof skills> = {
     "带着负面状态的敌人（在树懒时间里、被换位减速、被定身）触发幼苗时，伤害提高 40%。",
 
   // Passives
-  "skills.passive.plates": "叶甲",
+  "skills.passive.plates": "叶片护甲",
   "skills.passive.plates.text":
     "背上有三块叶片护甲。10 点或以上的伤害会打碎一块，且只有 40% 的伤害能穿透。2.5 秒未受伤后护甲开始长回，每 2 秒一块。鳞片飞刃会消耗护甲；从遁地钻出会长回一块。",
   "skills.passive.moss": "苔藓",
@@ -444,8 +445,8 @@ const lines: Lines<typeof skills> = {
   "skills.rite.lumoth-dazzle.text": "眼斑闪眩晕 0.9s，原本 0.5s。",
   "skills.rite.mystowl-far-sight": "远视",
   "skills.rite.mystowl-far-sight.text": "第三眼射线距离增加 20%。",
-  "skills.rite.mystowl-deep-hush": "深沉嘘声",
-  "skills.rite.mystowl-deep-hush.text": "嘘声范围扩大 20%。",
+  "skills.rite.mystowl-deep-hush": "深度噤声",
+  "skills.rite.mystowl-deep-hush.text": "噤声范围扩大 20%。",
   "skills.rite.mystowl-long-cloak": "长斗篷",
   "skills.rite.mystowl-long-cloak.text": "羽翼斗篷持续 4s，原本 3s。",
   "skills.rite.mystowl-heavy-dart": "重飞镖",
@@ -541,10 +542,10 @@ const lines: Lines<typeof skills> = {
   "skills.rite.sunbara-long-summer.text": "阳光连结持续 5.5s，原本 4s。",
   "skills.rite.astrabun-far-hop": "远跃",
   "skills.rite.astrabun-far-hop.text": "月跃距离 7.6 m，原本 6 m。",
-  "skills.rite.astrabun-sticky-mochi": "超黏麻糬",
-  "skills.rite.astrabun-sticky-mochi.text": "捣麻糬眩晕 0.7s，原本 0.45s。",
-  "skills.rite.astrabun-gooey-mochi": "软糯麻糬",
-  "skills.rite.astrabun-gooey-mochi.text": "黏黏麻糬禁足 1.5 秒，原本 0.9。",
+  "skills.rite.astrabun-sticky-mochi": "超黏麻薯",
+  "skills.rite.astrabun-sticky-mochi.text": "捣麻薯眩晕 0.7s，原本 0.45s。",
+  "skills.rite.astrabun-gooey-mochi": "软糯麻薯",
+  "skills.rite.astrabun-gooey-mochi.text": "黏黏麻薯禁足 1.5 秒，原本 0.9。",
   "skills.rite.astrabun-big-bop": "大力敲",
   "skills.rite.astrabun-big-bop.text": "木槌敲敲造成 16 点伤害，原本 14。",
   "skills.rite.astrabun-double-hop": "连跳",
@@ -581,7 +582,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.pangrove-sharp-plates": "锋利护甲",
   "skills.rite.pangrove-sharp-plates.text":
     "鳞片飞刃每片造成 7 点伤害，原本 6。",
-  "skills.rite.pangrove-deep-tunnel": "深地道",
+  "skills.rite.pangrove-deep-tunnel": "深层遁地",
   "skills.rite.pangrove-deep-tunnel.text": "遁地最多持续 1.4s，原本 1s。",
   "skills.rite.pangrove-sharp-scales": "锋利鳞片",
   "skills.rite.pangrove-sharp-scales.text": "鳞片横扫造成 17 点伤害，原本 15。",
