@@ -35,6 +35,15 @@ export const storyFinale = {
   "story.notes.sound": "Sound the last note: {note}",
   "story.finale.kicker": "The finale",
   "story.finale.title": "The Eighth Note",
+  // Before T1: the Hum so far, and last time.
+  "story.finale.previously.hum":
+    "Seven Keepers hold the Hum, the song under everything.",
+  "story.finale.previously.count": "All seven are in tune.",
+  "story.finale.previously.stillWrong": "And it still sounds wrong.",
+  "story.finale.previously.answered":
+    "Last time: something answered. The wrong note is right where you started.",
+  "story.finale.previously.everybody":
+    "On the way back, we picked up everybody.",
   "story.finale.sung": "DO!",
   "story.finale.sameRoad": "Stonewool Vale. Same road. A lot more feet.",
   "story.finale.sneaking": "EVERYBODY QUIET! WE'RE SNEAKING!",

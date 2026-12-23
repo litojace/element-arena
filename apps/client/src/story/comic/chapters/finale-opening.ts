@@ -4,12 +4,13 @@
  * finale.md on claude/story-read-through): panels 1 and 2. The season's
  * first shot again, at night, with everybody behind you; the spot where
  * Wombolder said hello; Terradon in the road, again; and seven Echoes, who
- * hate noise. "Previously" goes before them with chapter 7.
+ * hate noise. "Previously" goes before them (finale-previously.ts).
  */
 import type { CharacterId } from "@arena/shared";
 import type { Comic, ComicActor, Facing, PanelSpot } from "../comic-types";
 import { CHAPTER_1_OPENING } from "./chapter-1-opening";
 import { hunt } from "./finale-hunt";
+import { FINALE_PREVIOUSLY } from "./finale-previously";
 
 /** Chapter 1's first panel: the finale's stands on its camera and its spot. */
 const FIRST = CHAPTER_1_OPENING.pages[0].panels[0];
@@ -65,6 +66,7 @@ export const FINALE_OPENING: Comic = {
   kicker: "story.finale.kicker",
   title: "story.finale.title",
   pages: [
+    ...FINALE_PREVIOUSLY,
     {
       id: "road",
       panels: [

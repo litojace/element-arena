@@ -4,7 +4,7 @@
  * rock, the leaf Pangrove's sprout opens; the mochi by Fawnfare's nose, its
  * last gray dream, and the ring of light where two of them touch.
  */
-import { bloom, css, grain, ink, mix, type Ctx, type RGB } from "./brush";
+import { bloom, css, grain, ink, mix, pen, type Ctx, type RGB } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 
 const YUZU = { w: 150, h: 150 } as const;
@@ -168,12 +168,12 @@ function auraRing(c: Ctx) {
     turn.addColorStop(i / 8, `hsl(${(i * 45) % 360} 90% 84%)`);
   c.strokeStyle = turn;
   for (const [width, alpha] of [
-    [22, 0.12],
-    [12, 0.22],
-    [4.5, 0.95],
+    [30, 0.12],
+    [16, 0.22],
+    [6, 0.95],
   ] as const) {
     c.globalAlpha = alpha;
-    c.lineWidth = width;
+    c.lineWidth = pen(width);
     c.beginPath();
     c.arc(120, 120, 100, 0, Math.PI * 2);
     c.stroke();

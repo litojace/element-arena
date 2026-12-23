@@ -168,8 +168,8 @@ const eightJets: ComicPanel = {
     { at: 300, cue: "eighthNote", volume: 0.3 },
   ],
   camera: {
-    from: { x: 7, y: 0, zoom: 1.14 },
-    to: { x: -7, y: 0, zoom: 1.14 },
+    from: { x: 7, y: 4, zoom: 1.14 },
+    to: { x: -7, y: 4, zoom: 1.14 },
     ms: 7000,
   },
   caption: "story.finale.eightJets",
@@ -182,8 +182,8 @@ const onTheBenchTheySay: ComicPanel = {
   ms: 8000,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -31, y: -13, zoom: 1.5 },
-    to: { x: -33, y: -14, zoom: 1.58 },
+    from: { x: -31, y: -13, zoom: 1.62 },
+    to: { x: -33, y: -14, zoom: 1.68 },
     ms: 8000,
   },
   bubbles: [
@@ -220,8 +220,8 @@ const howBig: ComicPanel = {
   ms: 5600,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -21, y: 1, zoom: 1.22 },
-    to: { x: -23, y: 0.5, zoom: 1.26 },
+    from: { x: -17, y: 4, zoom: 1.34 },
+    to: { x: -18.5, y: 3.5, zoom: 1.38 },
     ms: 5600,
   },
   bubbles: [

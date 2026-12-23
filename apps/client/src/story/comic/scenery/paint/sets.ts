@@ -33,6 +33,7 @@ import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
 import { COLUMNS_SET } from "./columns";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
+import { MAP_NIGHT_SET } from "./map-night";
 import { FINALE_GOODBYES_SET } from "./finale-goodbyes";
 import { GATE_SET } from "./gate";
 import { HEIGHTS_SET } from "./heights";
@@ -92,6 +93,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   DUSK_WELL_SET,
   GATE_SET,
   FINALE_GOODBYES_SET,
+  MAP_NIGHT_SET,
   HEIGHTS_SET,
   HOLES_SET,
   LANDING_SET,
