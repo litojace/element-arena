@@ -1,6 +1,8 @@
 # Earned auras: pictures for review
 
-Never merged. The code is on `claude/reward-auras` (9ea68f9). "Before" is
+Never merged. The code is on `claude/reward-auras`. The sheets in this folder
+and `4-levels-seasons/` were taken at 1d702e3f; `2-pilots/` and `3-raids/` are
+older, from before the Lobby's name plate moved. "Before" is
 `claude/shop-auras` at 2803e77, where these 14 are still as on main.
 
 - `fight-and-menus-one-size.webp`: all 14 after, on the review bench, "fight"
@@ -21,8 +23,8 @@ Never merged. The code is on `claude/reward-auras` (9ea68f9). "Before" is
 
 ## 5-two-changed (commit 3cc0e82)
 
-Aurora Trails and Ember Festival after the last two changes; their rows in
-the older sheets are out of date.
+Aurora Trails and Ember Festival after the last two changes to their look (the
+other sheets show them too now).
 
 - `match-whole-turn.webp`: a whole turn (nine seconds) in six moments, on
   three courts, High, at 3x, on Voltkit.
