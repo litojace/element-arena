@@ -16,6 +16,7 @@ import {
 } from "../fx-kits";
 import { fireColumn } from "./fire-column";
 import { fireDrake } from "./fire-drake";
+import { standHidingNoOne } from "./fighter-spots";
 import { FIRE, flameTongue } from "./flames";
 import { edgeLeft, floorEdge } from "./floor-edge";
 import { rounded } from "./rounded";
@@ -422,11 +423,21 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   burntPath(fx, kept.path, r, z.id);
   burning(fx, scene, z, t - waits, life - t, now);
 }
+/** Where the pillar stands: whoever is behind it is seen in front of it. */
+const standsAt = (fx: Fx, z: Zone, top: number, half: number) => {
+  const foot = z.y - z.radius * BACK;
+  return standHidingNoOne(fx.fighters(), foot, {
+    left: z.x - half,
+    right: z.x + half,
+    top,
+    bottom: foot,
+  });
+};
 /** Sunlight narrows onto the carved sun before the fire comes down it. */
 function sunbeam(fx: Fx, scene: Phaser.Scene, z: Zone, k: number) {
   const top = viewTop(scene, z.y),
     foot = z.y - z.radius * BACK,
-    g = fx.stand(foot);
+    g = fx.stand(standsAt(fx, z, top, z.radius * 1.1));
   for (const [share, a] of [
     [1, 0.16],
     [0.6, 0.22],
@@ -467,13 +478,15 @@ function burning(
   fx.essential(() => goldRim(fx, z.x, z.y, r, 1));
   fx.glow(z.x, z.y, r * 1.25, z.color, 0.4 * (1 - go), true);
   flameLip(fx, z, r, "far", grown * lip, time);
-  const g = fx.stand(foot),
+  const round = r * 0.62,
     size = (1.12 * r) / 90,
+    // As wide as the drake's coils.
+    g = fx.stand(standsAt(fx, z, top, round + 14 * size)),
     path = {
       x: z.x,
       foot: foot + 6,
       top: Math.max(top, skyOver(scene, z.y, 420, 200) - 60),
-      round: r * 0.62,
+      round,
       turns: 2.4,
       start: Math.PI,
     },

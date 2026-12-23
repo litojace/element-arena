@@ -27,6 +27,8 @@ export function fakeScene({ held = false } = {}) {
     arcs: number[] = [],
     lines: number[][] = [],
     ellipses: number[][] = [],
+    /** Each filled circle, noted as an ellipse is. */
+    circles: number[][] = [],
     outlines: { x: number; y: number }[][] = [],
     /** Each ellipse stroked: how wide, and how strong its line. */
     rings: { wide: number; alpha: number }[] = [],
@@ -46,6 +48,8 @@ export function fakeScene({ held = false } = {}) {
                   rings.push({ wide: a[2], alpha: line });
                 }
                 if (key === "fillEllipse") ellipses.push(a);
+                if (key === "fillCircle")
+                  circles.push([a[0], a[1], a[2] * 2, a[2] * 2]);
                 if (key === "fillPoints") outlines.push(a[0]);
                 if (key === "arc") arcs.push(a[2]);
                 if (key === "lineBetween") lines.push(a);
@@ -78,7 +82,17 @@ export function fakeScene({ held = false } = {}) {
       runThrough(next);
   };
   return {
-    ...{ scene, graphics, widths, arcs, lines, ellipses, outlines, rings },
+    ...{
+      scene,
+      graphics,
+      widths,
+      arcs,
+      lines,
+      ellipses,
+      circles,
+      outlines,
+      rings,
+    },
     runHeld,
   };
 }

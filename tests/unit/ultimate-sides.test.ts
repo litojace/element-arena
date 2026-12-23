@@ -1,9 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
-import { CHARACTERS, ULT_SLOT, type Zone } from "@arena/shared";
+import {
+  CHARACTERS,
+  ULT_SLOT,
+  type CharacterId,
+  type Zone,
+} from "@arena/shared";
 import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
 import { inBackOf, inFrontOf } from "../../apps/client/src/fx-bits/around";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { CHESTNUT_STORM } from "../../apps/client/src/ultimate-fx/chestnut-storm";
+import { standHidingNoOne } from "../../apps/client/src/ultimate-fx/fighter-spots";
+import { moonWindup } from "../../apps/client/src/ultimate-fx/full-moon";
+import { mindMaze } from "../../apps/client/src/ultimate-fx/mind-maze";
+import { SUNFIRE_PILLAR } from "../../apps/client/src/ultimate-fx/sunfire-pillar";
 import { THUNDERSTORM } from "../../apps/client/src/ultimate-fx/thunderstorm";
 import { WRAITH_HUNT } from "../../apps/client/src/ultimate-fx/wraith-hunt";
 import { fakeScene } from "./ultimate-scene";
@@ -12,21 +21,64 @@ import { fakeScene } from "./ultimate-scene";
 const HEIGHTS = Array.from({ length: 16 }, (_, i) => 300 + i);
 const storm = CHARACTERS.pyranda.skills[ULT_SLOT];
 
-/** Every piece stood on the floor while `draw` ran: its depth and its lines. */
+/**
+ * Every piece `draw` stands on the floor, or lays over everyone: its depth and
+ * its shapes.
+ */
 function stoodPieces(draw: (scene: any) => void) {
-  const { scene, lines } = fakeScene(),
+  const { scene, lines, outlines, ellipses, circles } = fakeScene(),
     fx = fxFor(scene),
-    pieces: { depth: number; from: number }[] = [],
-    stand = fx.stand.bind(fx);
+    pieces: { depth: number; from: number[] }[] = [],
+    begins = (depth: number) =>
+      pieces.push({
+        depth,
+        from: [lines, outlines, ellipses, circles].map((all) => all.length),
+      }),
+    stand = fx.stand.bind(fx),
+    over = fx.solid;
   vi.spyOn(fx, "stand").mockImplementation((y) => {
-    pieces.push({ depth: fx.standDepth(y), from: lines.length });
+    begins(fx.standDepth(y));
     return stand(y);
   });
+  vi.spyOn(fx, "solid", "get").mockImplementation(() => {
+    begins(Infinity);
+    return over;
+  });
   draw(scene);
-  return pieces.map(({ depth, from }, i) => ({
-    depth,
-    lines: lines.slice(from, pieces[i + 1]?.from),
-  }));
+  return pieces.map(({ depth, from }, i) => {
+    const next = pieces[i + 1]?.from,
+      own = <T>(all: T[], n: number) => all.slice(from[n], next?.[n]);
+    return {
+      depth,
+      lines: own(lines, 0),
+      outlines: own(outlines, 1),
+      round: [...own(ellipses, 2), ...own(circles, 3)],
+    };
+  });
+}
+type Piece = ReturnType<typeof stoodPieces>[number];
+
+/** Whether a filled shape of this piece runs over (x, y). */
+function covers({ outlines, round }: Piece, x: number, y: number) {
+  const inside = (path: { x: number; y: number }[]) => {
+    let odd = false;
+    path.forEach((p, i) => {
+      const q = path[(i || path.length) - 1];
+      if (
+        p.y > y !== q.y > y &&
+        x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x
+      )
+        odd = !odd;
+    });
+    return odd;
+  };
+  return (
+    outlines.some(inside) ||
+    round.some(
+      ([cx, cy, w, h]) =>
+        ((x - cx) / (w / 2)) ** 2 + ((y - cy) / (h / 2)) ** 2 < 1,
+    )
+  );
 }
 
 describe("what goes behind a fighter does so wherever they stand", () => {
@@ -71,6 +123,107 @@ describe("what goes behind a fighter does so wherever they stand", () => {
     );
     expect(pieces.length).toBeGreaterThan(0);
     for (const { depth } of pieces) expect(depth).toBeLessThan(fighterDepth(y));
+  });
+});
+
+describe("nothing tall hides whoever stands behind it", () => {
+  const X = 400,
+    zoneOf = (id: CharacterId, y: number) => {
+      const ability = CHARACTERS[id].skills[ULT_SLOT];
+      return {
+        id: 4,
+        owner: "me",
+        ability,
+        color: 0xff8800,
+        x: X,
+        y,
+        radius: ability.radius || ability.explosion || 105,
+        born: 0,
+        until: ability.duration || 1,
+        nextTick: 0.5,
+      } as unknown as Zone;
+    },
+    // Each at the moment its tall part is over a fighter that far behind it.
+    tall: [string, number, (scene: any, y: number) => void][] = [
+      [
+        "Cindrake's pillar",
+        190,
+        (scene, y) =>
+          SUNFIRE_PILLAR.zone(
+            { scene } as any,
+            zoneOf("cindrake", y),
+            0.5,
+            1500,
+          ),
+      ],
+      [
+        "Pyranda's falling burr",
+        190,
+        (scene, y) =>
+          CHESTNUT_STORM.zone(
+            { scene } as any,
+            zoneOf("pyranda", y),
+            0.64,
+            500,
+          ),
+      ],
+      [
+        "Duskveil's wraith",
+        60,
+        (scene, y) =>
+          WRAITH_HUNT.zone({ scene } as any, zoneOf("duskveil", y), 0.5, 1500),
+      ],
+      [
+        "Mystowl's great eye",
+        190,
+        (scene, y) => mindMaze({ scene } as any, zoneOf("mystowl", y), 0.5),
+      ],
+      [
+        "Astrabun's falling moon",
+        260,
+        (scene, y) =>
+          moonWindup(
+            { scene } as any,
+            CHARACTERS.astrabun.skills[ULT_SLOT],
+            X,
+            y - 200,
+            Math.PI / 2,
+            X,
+            y,
+            0xffaaff,
+            0.86,
+          ),
+      ],
+    ];
+
+  it.each(tall)("%s", (_name, behind, draw) => {
+    for (const y of HEIGHTS) {
+      const foot = y + behind,
+        face = [X, y - 20] as const,
+        over = (known: boolean) =>
+          stoodPieces((scene) => {
+            if (known) fxFor(scene).setFighters(new Map([["me", { x: X, y }]]));
+            draw(scene, foot);
+          }).filter(
+            (piece) => covers(piece, ...face) && piece.depth > fighterDepth(y),
+          );
+      // It does run over them: only knowing they are there keeps it off.
+      expect(over(false).length).toBeGreaterThan(0);
+      expect(over(true)).toEqual([]);
+    }
+  });
+
+  it("gives way only to those it would cover, and goes behind them all", () => {
+    const over = { left: 380, right: 420, top: 100, bottom: 500 },
+      stands = (...at: [number, number][]) =>
+        standHidingNoOne(
+          at.map(([x, y]) => ({ x, y })),
+          500,
+          over,
+        );
+    expect(stands()).toBe(500);
+    expect(stands([300, 300], [400, 40], [400, 600])).toBe(500);
+    expect(stands([400, 300], [410, 200])).toBe(inBackOf(200));
   });
 });
 

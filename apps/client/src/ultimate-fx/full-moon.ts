@@ -4,6 +4,7 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, type G, type Shot } from "../fx-kits";
+import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, landingOf, type Pt } from "./solids";
 
 /**
@@ -170,9 +171,17 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
   if (k <= 0) return;
   const up = HIGH * (1 - k * k),
     c = { x: at.x, y: at.y - up },
-    // Before the rocks behind that ground, behind everyone on it.
-    g = fx.stand(at.y - r * SQ),
-    ball = r * ROUND;
+    ball = r * ROUND,
+    // Before the rocks behind that ground, behind everyone on it, and never
+    // over whoever it flies past.
+    g = fx.stand(
+      standHidingNoOne(fx.fighters(), at.y - r * SQ, {
+        left: c.x - ball,
+        right: c.x + ball,
+        top: c.y - ball,
+        bottom: c.y + ball,
+      }),
+    );
   // The light it drags behind it, falling away to nothing.
   if (!fx.reduced)
     for (const [w, long] of [

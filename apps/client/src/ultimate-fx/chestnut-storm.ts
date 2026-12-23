@@ -14,6 +14,7 @@ import {
 } from "../fx-kits";
 import { burr, huskQuarter, roastedNut } from "./burr";
 import { drawnMemory } from "./drawn-memory";
+import { standHidingNoOne } from "./fighter-spots";
 import { FIRE, flameTongue } from "./flames";
 import { floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
@@ -29,7 +30,9 @@ import { SQ, onRing, type Pt } from "./solids";
  * server's radius, and a ring that closes as its burr comes down.
  */
 const RADIUS = 25,
-  HIGH = 430;
+  HIGH = 430,
+  /** The fire over a falling burr. */
+  FIRE_TAIL = 86;
 /**
  * After it lands (seconds): the fire is out and the husks are dark, so floor
  * that is over never looks as if it still burns; and all of it is gone.
@@ -170,16 +173,23 @@ function zone(g: G, z: Zone, progress: number, now: number) {
 
 /**
  * The burr on its way down, fire and smoke drawn out above it. It falls
- * behind whoever it falls on, so it never hides them.
+ * behind whoever it falls on or past, so it never hides them.
  */
 function falling(fx: Fx, z: Zone, k: number, time: number) {
-  const g = fx.stand(inBackOf(z.y)),
-    drift = (kk: number): Pt => ({
+  const drift = (kk: number): Pt => ({
       x: z.x + 58 * (1 - kk),
       y: z.y - 12 - HIGH * (1 - kk ** 2.1),
     }),
     p = drift(k),
     from = drift(Math.max(0, k - 0.1)),
+    g = fx.stand(
+      standHidingNoOne(fx.fighters(), inBackOf(z.y), {
+        left: p.x - RADIUS,
+        right: p.x + RADIUS,
+        top: p.y - FIRE_TAIL,
+        bottom: p.y + RADIUS,
+      }),
+    ),
     fast = Math.min(1, k * 2.2);
   if (!fx.reduced) {
     // Smoke: round heads of it hanging where the burr has been.

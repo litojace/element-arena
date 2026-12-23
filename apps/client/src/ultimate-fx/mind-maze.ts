@@ -4,6 +4,7 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, skyOver, type G } from "../fx-kits";
 import { clamp01 } from "../skins/fx-timing";
+import { standHidingNoOne } from "./fighter-spots";
 import { hold, type Moment } from "./held";
 import {
   SQ,
@@ -302,9 +303,16 @@ function greatEye(
   alpha: number,
 ) {
   if (alpha <= 0) return;
-  const g = fx.solid,
-    w = 84,
+  const w = 84,
     h = 40 * open,
+    // Over the court, but behind whoever it opens on.
+    behind = standHidingNoOne(fx.fighters(), Infinity, {
+      left: x - w,
+      right: x + w,
+      top: y - h - 30,
+      bottom: y + h,
+    }),
+    g = behind < Infinity ? fx.stand(behind) : fx.solid,
     lid = (dir: number, grow = 0) =>
       Array.from({ length: 13 }, (_, i) => {
         const t = i / 12 - 0.5;
