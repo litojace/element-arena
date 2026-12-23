@@ -110,12 +110,15 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
     });
   }
 }
-/** The first of it: a flash of hot wax under the lantern. */
+/**
+ * The first of it: a crown of flames, and hot wax under it. Without the crown
+ * the wax would lie there bare, a flat oval; the ring itself is start enough.
+ */
 export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
-  const show = 1 - smooth(age / 0.4);
-  if (stage.grand) drawCrown(stage, c, age);
+  if (!stage.grand) return;
+  drawCrown(stage, c, age);
   stage.fx.floorSolid
-    .fillStyle(LANTERN.flame[2], 0.6 * show)
+    .fillStyle(LANTERN.flame[1], 0.6 * (1 - smooth(age / 0.4)))
     .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
 }
 /** A ring whose line wavers, `wave` px each way, about 130 px at a time. */

@@ -26,6 +26,8 @@ export const depthAt = (y: number) => 2 + y / 10000;
 /** What a flat drawing on the floor covered (three-cornered panes if asked for). */
 export interface Flat {
   circles: { x: number; y: number; r: number }[];
+  /** Filled ovals, if asked for (a round one is a circle too). */
+  ovals?: { w: number; h: number }[];
   boxes: { x: number; y: number; w: number; h: number }[];
   /** Those of them on fx.ground, under every mark on the floor, if asked for. */
   ground?: { x: number; y: number; r: number }[];
@@ -96,8 +98,10 @@ export function pictured(
         flat.circles.push({ x, y, r }),
       strokeCircle,
       // A dot or a ring of kit/round.ts; anything longer one way is no circle.
-      fillEllipse: (x: number, y: number, w: number, h: number) =>
-        void (w === h && flat.circles.push({ x, y, r: w / 2 })),
+      fillEllipse: (x: number, y: number, w: number, h: number) => {
+        flat.ovals?.push({ w, h });
+        if (w === h) flat.circles.push({ x, y, r: w / 2 });
+      },
       strokeEllipse: (x: number, y: number, w: number, h: number) =>
         void (w === h && strokeCircle(x, y, w / 2)),
       beginPath: () => void (path = []),

@@ -15,6 +15,7 @@ import { drawDive } from "../../apps/client/src/boss-skills/lumiwick/dive";
 import { galeWarning } from "../../apps/client/src/boss-skills/lumiwick/gale";
 import {
   drawRing,
+  drawRingStart,
   wreath,
 } from "../../apps/client/src/boss-skills/lumiwick/ring";
 import {
@@ -63,6 +64,7 @@ const draw = (
     pens: [],
     lines: [],
     triangles: [],
+    ovals: [],
   };
   const { low = false, ...rest } = more;
   const placed = pictured(low, { boss: "emberwing", flat, raid, ...rest }, go);
@@ -173,6 +175,24 @@ describe("wax that burns", () => {
   });
 });
 describe("the Flame Ring", () => {
+  it("lays hot wax under its crown only, never a bare oval on the floor", () => {
+    const start = (more: { low?: boolean; calm?: boolean }) =>
+      draw(
+        {},
+        (s) =>
+          drawRingStart(s, {
+            cast: cast("flame-ring", { x: 800, y: 450 }),
+            landed: 10,
+            age: 0.05,
+          }),
+        more,
+      );
+    const high = start({});
+    expect(high.flat.ovals).toHaveLength(1);
+    expect(high.placed.length).toBeGreaterThan(8);
+    for (const more of [{ low: true }, { calm: true }])
+      expect(start(more).flat.ovals).toEqual([]);
+  });
   it("draws both of its edges where it hits", () => {
     for (const low of [false, true]) {
       const { flat } = draw(
