@@ -10,7 +10,7 @@ import {
   CHAMPION_SKINS,
   type ChampionSkin,
 } from "../../../packages/shared/src/shop";
-import { attackRange, basicDps } from "../../client/src/fighter-facts";
+import { attackRange, basicDps } from "../../client/src/screens/fighter-facts";
 import { MESSAGES } from "../../client/src/i18n/all";
 import { skillSlug } from "./skill-icons";
 

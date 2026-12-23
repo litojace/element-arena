@@ -34,7 +34,7 @@ import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import { abilityIcon } from "../ability-icons";
 import { fighterPortrait } from "../fighter-art";
 import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
-import { attackRange } from "../fighter-facts";
+import { attackRange } from "./fighter-facts";
 import { stageLight } from "../stage-light";
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { t } from "../i18n";

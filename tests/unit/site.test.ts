@@ -11,7 +11,7 @@ import {
 import { APP_STORE_ID, APP_STORE_URL } from "../../apps/server/src/app-store";
 import { fighterStats } from "../../apps/client/src/screens/roster-view";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
-import { attackRange } from "../../apps/client/src/fighter-facts";
+import { attackRange } from "../../apps/client/src/screens/fighter-facts";
 import {
   siteChampions,
   type SiteChampion,

@@ -41,7 +41,7 @@ import {
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { elementIcon } from "../element-icons";
 import { fighterArt, fighterPortrait, svgBackdrop } from "../fighter-art";
-import { attackRange, basicDps } from "../fighter-facts";
+import { attackRange, basicDps } from "./fighter-facts";
 import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
 import { stageLight } from "../stage-light";
 import { itemPicture } from "../shop-ui";

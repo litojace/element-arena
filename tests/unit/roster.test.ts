@@ -14,7 +14,7 @@ import {
   stepFighter,
   type RosterData,
 } from "../../apps/client/src/screens/roster-view";
-import { attackRange } from "../../apps/client/src/fighter-facts";
+import { attackRange } from "../../apps/client/src/screens/fighter-facts";
 
 // The roster (UI remodel step 3): filters, sort, mastery, looks, the
 // fighter detail's tabs and the main button.
