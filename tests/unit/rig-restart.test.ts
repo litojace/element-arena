@@ -60,7 +60,7 @@ class Image {
   }
 }
 
-function stage(entrance: string) {
+function stage(entrance: string, flags: Partial<AnimationPose> = {}) {
   const graphics: any = new Proxy({}, { get: () => () => graphics });
   const scene = {
     time: { now: 0 },
@@ -82,6 +82,7 @@ function stage(entrance: string) {
     look: { entrance },
     ambient: false,
     greet,
+    ...flags,
   });
   let now = 0;
   /** Plays `ms` of the stage, a frame every 16 ms. */
@@ -132,4 +133,19 @@ describe("a replayed entrance bursts again", () => {
     s.rig.restart();
     expect((s.rig as any).particles).toHaveLength(0);
   });
+});
+
+// Two flags once shared the name `plain`: Low graphics (fewer extras) and a
+// story comic's silhouette (none of the skin's effects). Merged, git saw no
+// conflict, and every fighter at Low lost its entrance (22 Dec 2026).
+describe("an entrance at Low", () => {
+  for (const entrance of ["portal-entrance", "rainbow-entrance"])
+    it(`${entrance} still bursts; a silhouette's doesn't`, () => {
+      const low = stage(entrance, { plain: true });
+      low.play(32);
+      expect(low.burst()).toBeGreaterThan(0);
+      const silhouette = stage(entrance, { noEffects: true });
+      silhouette.play(32);
+      expect(silhouette.burst()).toBe(0);
+    });
 });
