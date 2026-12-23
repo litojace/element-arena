@@ -24,7 +24,7 @@ const LONG = 46,
  * nothing. Solid, so it shows on a light court as on a dark one. */
 function streak(fx: Fx, head: Pt, angle: number, long: number, color: number) {
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)],
-    parts = 5;
+    parts = fx.lavish ? 5 : 3;
   for (const [wide, tone, strength] of [
     [11, color, 0.75],
     [4.6, 0xffffff, 0.95],

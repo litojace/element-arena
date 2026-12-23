@@ -41,13 +41,17 @@ interface Fang {
   /** How far its point curves aside. */
   hook: number;
 }
-/** A fang from its root to its point; `heat` lights it from the point down. */
+/**
+ * A fang from its root to its point; `heat` lights it from the point down.
+ * `fine` adds the tone and the light that Low goes without.
+ */
 function fang(
   g: G,
   { root, tip, half, hook }: Fang,
   heat: number,
   tones: FireTones,
   alpha: number,
+  fine: boolean,
 ) {
   const dx = tip.x - root.x,
     dy = tip.y - root.y,
@@ -74,13 +78,18 @@ function fang(
     };
   g.lineStyle(4.4, tones.ink, alpha).strokePoints(part(0, 1), true, true);
   g.fillStyle(COAL, alpha).fillPoints(part(0, 1), true);
+  if (fine)
+    g.fillStyle(tones.deep, alpha).fillPoints(
+      part(0.5 - 0.3 * heat, 0.86),
+      true,
+    );
   for (const [from, thin, tone] of [
-    [0.5 - 0.3 * heat, 0.86, tones.deep],
     [0.62 - 0.28 * heat, 0.72, tones.body],
     [0.76 - 0.26 * heat, 0.56, tones.gold],
     [0.88 - 0.22 * heat, 0.36, tones.pale],
   ])
     g.fillStyle(tone, alpha).fillPoints(part(from, thin), true);
+  if (!fine) return;
   // The light falls from the upper left, on the side turned to it.
   const lit = dy - dx > 0 ? 1 : -1;
   g.lineStyle(1.8, COAL_LIT, alpha).strokePoints(
@@ -135,6 +144,7 @@ function jaw(
         heat,
         tones,
         alpha,
+        fx.lavish,
       );
       // The gum they grow from: one ridge of coal, fire along its crack.
       for (const [across, tone] of [

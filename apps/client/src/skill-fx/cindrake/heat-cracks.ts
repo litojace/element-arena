@@ -158,7 +158,7 @@ function cracks(
       continue;
     }
     seam(11, tones.ink, 0.9 * open);
-    seam(7.5, tones.deep, open * fire);
+    if (fx.lavish) seam(7.5, tones.deep, open * fire);
     seam(4.6, tones.body, open * fire);
     seam(2.2, tones.gold, open * fire);
     if (heat > 1) seam(3.4, tones.pale, open * (heat - 1));
