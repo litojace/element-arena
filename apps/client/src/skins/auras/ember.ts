@@ -28,8 +28,8 @@ const WAX = {
   warm: 0xffd27a,
 };
 const FLAME = { ink: 0xd9781c, base: 0xffb63d, core: 0xfff6c9, wick: 0x5a3018 };
-/** Each candle: where, how tall and how wide. Tall ones only behind; those in
- *  front have burned down to stubs. */
+/** Each candle: where, how tall and how wide. Tall ones only behind, their
+ *  flames short of every chin; those in front have burned down to stubs. */
 interface Candle {
   a: number;
   high: number;
@@ -40,13 +40,13 @@ const HONEY = { shade: 0xdb9a4c, base: 0xffcf86 },
   PEACH = { shade: 0xe3a079, base: 0xffd6b4 };
 const CANDLES: Candle[] = (
   [
-    [262, 17, 7.7, PEACH],
-    [206, 22, 7.7, WAX],
-    [333, 23, 7.7, WAX],
-    [174, 14, 7.3, HONEY],
-    [8, 13, 7.5, PEACH],
-    [142, 9, 7.7, WAX],
-    [42, 8, 7.7, HONEY],
+    [262, 16, 7.7, PEACH],
+    [203, 15, 7.7, WAX],
+    [337, 16, 7.7, WAX],
+    [174, 10, 7.3, HONEY],
+    [9, 9.5, 7.5, PEACH],
+    [142, 7.5, 7.7, WAX],
+    [42, 7, 7.7, HONEY],
     [106, 5.5, 7.1, PEACH],
   ] as const
 )
@@ -160,7 +160,7 @@ export function drawEmber(s: AuraStage) {
     const near = nearness(one.a) > 0.01,
       g = near ? s.front : s.back;
     // Soft light round the tall ones.
-    if (s.lavish && one.high > 20)
+    if (s.lavish && one.high > 12)
       glow(g, spot(s, one.a, R, one.high + 7), 11, FLAME.base, 0.3);
     flame(g, s, one, i);
   }

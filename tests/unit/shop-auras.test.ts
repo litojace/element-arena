@@ -107,6 +107,25 @@ it("no lantern hangs from a chin: a gap to every champion's head, all round", ()
   expect([...touching]).toEqual([]);
 });
 
+it("no candle of Lumiwick's burns under a chin, on any floor", () => {
+  const GAP = 1,
+    /** Nearer the middle a candle stands hidden behind the body. */
+    BODY = 26,
+    burning = new Set<string>();
+  for (const on of moments(300))
+    for (const { front, at, alpha } of drawnBy("ember-aura", on)) {
+      if (front || alpha < 0.6) continue;
+      for (let i = 0; i < 6; i += 2) {
+        const [x, up] = [at[i], -at[i + 1]];
+        if (up < 30 || Math.abs(x) < BODY) continue;
+        for (const { who, lowest } of HEADS)
+          if (up > lowest(x) - GAP)
+            burning.add(`${who}: ${up.toFixed(0)} up at ${x.toFixed(0)}`);
+      }
+    }
+  expect([...burning]).toEqual([]);
+}, 60_000);
+
 it.each(Object.keys(EARNED_AURAS))(
   "nothing of %s stands beside a face, all round",
   (id) => {
