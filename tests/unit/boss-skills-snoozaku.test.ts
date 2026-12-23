@@ -112,8 +112,10 @@ describe("Trunk Slam", () => {
   });
   it("grows as its body says: thinner, lower and furry on the redrawn one", () => {
     const grows = { root: 20, tip: 15, lower: 29, furry: true },
-      [today] = line(1, 1),
-      nodes = trunkLine(face, lane, 1, 1, 0, grows);
+      // From the front, where it could cover both.
+      front = { ...face, faces: Math.PI / 2 },
+      [today] = trunkLine(front, lane, 1, 1),
+      nodes = trunkLine(front, lane, 1, 1, 0, grows);
     expect(nodes[0].r).toBe(20);
     expect(nodes[nodes.length - 1].r).toBe(15);
     // Its top edge is under both eyes, which are level with its root.

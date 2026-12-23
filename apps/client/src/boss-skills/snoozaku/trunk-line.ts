@@ -45,7 +45,7 @@ const BENDS = 1.3;
 const FACE = 40,
   CHEEK = 46;
 /** How much of its body's `lower` it needs when its face is seen in profile. */
-const IN_PROFILE = 0.7;
+const IN_PROFILE = 0.75;
 /** Lying, it steers for its lane's middle so far ahead (px). */
 const AHEAD = 60;
 
