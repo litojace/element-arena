@@ -11,11 +11,17 @@ export const AURALYNX_SOUNDS: ChampionSounds = {
     "prism-jab": {
       cast: { clips: ["jab-1", "jab-2", "jab-3"], db: LEVEL.basic },
     },
-    // A shard rings and flies off.
+    // A shard rings and flies off; it breaks on whatever it meets.
     "prism-shot": {
       cast: { clips: ["shard-fling"], db: LEVEL.skill },
+      shots: {
+        land: {
+          clips: ["shard-break-1", "shard-break-2"],
+          db: LEVEL.landing - 8,
+        },
+      },
     },
-    // Thud and crack together, shards tinkling down.
+    // Thud and crack together; the paw breaks up, shards tinkling down.
     "shatter-paw": {
       cast: { clips: ["paw-smash"], db: LEVEL.skill },
     },

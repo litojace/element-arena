@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CHARACTERS,
+  PLATES,
   type Ability,
   type CharacterId,
   type Snapshot,
@@ -94,6 +95,9 @@ const near = (found: number[], wanted: number[], within: number) => {
     expect(Math.abs(t - wanted[i])).toBeLessThanOrEqual(within + 1e-6),
   );
 };
+
+/** How many shots a press throws; blades come from plates too, all of them on. */
+const shotsOf = (a: Ability) => (a.count ?? 1) + (a.perPlate ?? 0) * PLATES.max;
 
 for (const id of CHAMPIONS)
   describe(`${CHARACTERS[id].name}'s recorded skills`, () => {
@@ -211,9 +215,11 @@ for (const id of CHAMPIONS)
           `${ability.name}: a sound where it lands (%s)`,
           (scene) => {
             const { run, cues } = heard(id, press, scene);
-            const lands = run.events.filter((e) => e.kind === "impact");
-            expect(lands).toHaveLength(1);
-            near(times(cues, "land"), [lands[0].at], START);
+            const lands = run.events
+              .filter((e) => e.kind === "impact")
+              .map((e) => e.at);
+            expect(lands).toHaveLength(shotsOf(ability));
+            near(times(cues, "land"), lands, START);
           },
         );
 

@@ -11,11 +11,13 @@ export const VOLTKIT_SOUNDS: ChampionSounds = {
     "spark-dart": {
       cast: { clips: ["dart-1", "dart-2", "dart-3"], db: LEVEL.basic },
     },
-    // "TZEW", and "bip-bip!" when it catches somebody.
+    // "TZEW", and "bip-bip!" when it catches somebody. Wherever it lands, it
+    // sticks in the floor and splits, quietly.
     "static-lance": {
       cast: { clips: ["lance"], db: LEVEL.skill },
       shots: {
         hit: { clips: ["lance-hit-1", "lance-hit-2"], db: LEVEL.landing },
+        land: { clips: ["lance-stand-1", "lance-stand-2"], db: -22 },
       },
     },
     // Clink; the wire hums for as long as the rod stands; a zap each time

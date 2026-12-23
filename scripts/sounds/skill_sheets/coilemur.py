@@ -90,6 +90,9 @@ def make(cut):
         (tone(760, 130, 0.22, 0.002, 0.2, "square"), 0, 0.5),
         (fade(speed(zaps, 0.8), 0, 0.15), 0.02, 0.5),
         (buzz(HIGH, 0.1), 0.02, 0.2),
+        # The two clips are thrown wide, and land.
+        (speed(clank, 1.8), 0.26, 1.5),
+        (speed(clank, 2.1), 0.31, 1.1),
     ))
 
     # A hook of current is thrown.

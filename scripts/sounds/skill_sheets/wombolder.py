@@ -37,14 +37,18 @@ def make(cut):
     pebbles = [cut.load(BREAKING + f"bfh1_rock_{n}.ogg")
                for n in ("falling_02", "falling_04", "falling_07", "falling_08", "hit_01")]
     dirt = [fade(cut.load(SPELLS + f"stones_0{n}.ogg", 0, 0.25), 0.005, 0.12) for n in (1, 3, 4)]
+    # The same, dull and evenly loud: loose earth, falling back.
+    crumbs = [level * lowpass(y, 5000) for y, level in zip(dirt, (1.0, 1.0, 0.6))]
     leaves = clean(cut.load(RUSTLES + "rustle07.flac"))
 
-    # A fluffy "bwump".
-    for i, rate in enumerate((1.0, 1.12, 0.9)):
+    # A fluffy "bwump", and the earth it shoves out crumbles at 0.12 s (the
+    # second recording opens on 0.07 s of near silence).
+    for i, (rate, slumps) in enumerate(((1.0, 0.12), (1.12, 0.05), (0.9, 0.12))):
         sheet.once(f"rump-{i + 1}", mix(
             (speed(thump, rate), 0, 0.7),
             (tone(330 * rate, 150 * rate, 0.14, 0.004, 0.12, "reed"), 0, 0.6),
             (noise(500, 1500, 0.1, 0.005, 0.08), 0, 0.2),
+            (crumbs[i], slumps, 0.9),
         ))
 
     # Claws in: off it goes.
@@ -67,11 +71,14 @@ def make(cut):
     )[: int(1.6 * SR)]
     # Both ends of the crossfade on the same claw.
     sheet.bed("rush-dig", loop(highpass(digging, 250), 1.28, 0.3))
-    # A solid bump on whoever it meets.
+    # A solid bump on whoever it meets; the earth it pushed falls back in
+    # clods.
     for i, rate in enumerate((1.0, 1.1)):
         sheet.once(f"rush-bump-{i + 1}", mix(
             (speed(lowpass(cut.load(BREAKING + "bfh1_hit_01.ogg"), 5000), 0.95 * rate), 0, 0.8),
             (knock(rate), 0, 0.7),
+            (crumbs[i], 0.12, 1.0),
+            (lowpass(pebbles[i], 5000), 0.26, 1.2),
         ))
 
     # The bush leaves its paw.

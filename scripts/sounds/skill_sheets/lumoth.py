@@ -2,10 +2,10 @@
 bells. Its motif is a twinkling major third, E6 and G#6."""
 import numpy as np
 
-from skill_sheet import Sheet, bell, loop, noise, tone
+from skill_sheet import Sheet, bell, dice_after, loop, noise, tone
 from sound_cut import SR, fade, mix, speed
 
-from .recordings import PAPER, SWISHES
+from .recordings import PAPER, SFX, SWISHES
 
 LOW, HIGH = 1318.5, 1661.2
 
@@ -66,6 +66,9 @@ def make(cut):
         (tone(330, 660, 0.36, 0.2, 0.3, "soft"), 0, 0.4),
         (bell(LOW, 0.4), 0.1, 0.55),
         (bell(HIGH, 0.45), 0.2, 0.6),
+        # A paper lantern unfolds, and folds away once it is lit.
+        (fade(cut.load(SFX + "paper_01.ogg", 0.06, 0.16), 0.01, 0.08), 0, 4),
+        (fade(cut.load(SFX + "paper_04.ogg", 0.08, 0.16), 0.01, 0.08), 0.42, 8),
     ))
     # A warm flutter while it is lit: barely there.
     n = 2.6
@@ -132,4 +135,14 @@ def make(cut):
         (fade(speed(scraps, 1.6), 0.02, 0.06), 0.5, 0.2),
         *((bell(hz * 2, 0.12, 0.1), 0.34 + 0.08 * i, 0.07) for i, hz in enumerate((HIGH, LOW * 1.5, LOW))),
     ))
+
+    # Wing Dust's moths of powder go up in a puff. (Made last, with dice of
+    # its own: its noise is the approved one, whatever the clips before use.)
+    dice = dice_after(217413)
+    for i, rate in enumerate((1.0, 1.14, 0.9)):
+        sheet.once(f"dust-puff-{i + 1}", mix(
+            (noise(700 * rate, 2600 * rate, 0.15, 0.03, 0.13, to=0.55, dice=dice), 0, 0.8),
+            (tone(430 * rate, 240 * rate, 0.1, 0.02, 0.08, "soft"), 0, 0.3),
+            (bell(HIGH * rate, 0.12, 0.2), 0.02, 0.12),
+        ))
     return sheet

@@ -37,6 +37,14 @@ def make(cut):
         (tone(300, 190, 0.16, 0.02, 0.13, "reed", (21, 0.12)), 0.1, 0.45),
     ))
 
+    # It bursts into a blot: a fat wet splat.
+    for i, rate in enumerate((1.0, 1.12)):
+        sheet.once(f"ink-splat-{i + 1}", mix(
+            (fade(speed(cut.load(WATER + "slime_16.ogg"), 1.1 * rate), 0, 0.15), 0, 0.7),
+            (fade(speed(cut.load(WATER + "slime_13.ogg", 0, 0.3), rate), 0, 0.2), 0.01, 0.6),
+            (tone(420 * rate, 190 * rate, 0.14, 0.003, 0.12, "reed"), 0, 0.35),
+        ))
+
     # A swish, a sneaky stab, eight suckers popping off.
     sheet.once("strike", mix(
         (speed(cut.load(SWISHES + "swish-12.wav"), 1.1), 0, 0.6),

@@ -54,6 +54,14 @@ def make(cut):
         (tone(1568, 1480, 0.32, 0.003, 0.28, "soft", (24, 0.03)), 0.03, 0.4),
     ))
 
+    # Its nib chips and a feather comes loose, wherever it lands.
+    nib = cut.load(BREAKING + "bfh1_glass_hit_01.ogg")
+    for i, rate in enumerate((0.85, 0.96)):
+        sheet.once(f"pin-chip-{i + 1}", mix(
+            (fade(speed(cut.load(WOOD_METAL + "wood_hit_08.ogg"), 1.2 * rate), 0, 0.1), 0, 0.6),
+            (lowpass(speed(nib, rate), 6500), 0.01, 0.35),
+        ))
+
     # She aims: a line, narrowing.
     sheet.once("focus-aim", narrowing(620, 2350, 0.39))
     # A crack, and a zing.
@@ -62,6 +70,9 @@ def make(cut):
         (tone(620, 230, 0.1, 0.002, 0.09, "reed"), 0, 0.5),
         (tone(2900, 1300, 0.26, 0.002, 0.22, "soft"), 0.005, 0.5),
         (bell(2093, 0.3, 0.2), 0.02, 0.2),
+        # The needle of glass splits at 0.1 s, and its pieces drop.
+        (fade(cut.load(BREAKING + "bfh1_glass_breaking_01.ogg"), 0, 0.3), 0.1, 0.9),
+        (speed(cut.load(BREAKING + "bfh1_glass_falling_01.ogg"), 1.1), 0.31, 0.6),
     ))
 
     # A shimmer played backwards, then "kee-kee" where she lands.
