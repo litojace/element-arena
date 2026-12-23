@@ -258,7 +258,9 @@ None reads as a copy. The nearest, all from what the champion already is today:
   look from front, side and back; only a glow's edge fainter than 9% may pass.
 - A costume leaves the face clear: `tests/visual/face-clear.spec.ts` draws every look with and
   without its pieces and fails on more than 3 square art units changed on the muzzle, mouth or
-  eyes. What belongs on a face (glasses, masks, mics) is named in `tests/visual/face-worn.ts`.
+  eyes (5 on the eyes, which count nearly to their rim). What belongs on a face (glasses, masks,
+  mics) is named in `tests/visual/face-worn.ts`. A line that hangs over a face ends in
+  something, a bead or a mic (`tests/unit/redesign-loose-ends.test.ts`).
 - Shoulder pads go through `shoulderPads` (`skins/shoulder-seat.ts`): on a redesigned body they
   lie on the arms, behind the head, along the sleeve (`shoulders` in a design), and stay at the
   shoulder when an arm is raised.

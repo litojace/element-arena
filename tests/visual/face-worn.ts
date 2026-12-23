@@ -27,8 +27,10 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "shadopus-grand-prix": "a headset mic",
   "shadopus-masquerade": "a masquerade mask, its holes round the eyes",
   "sunbara-sky-pirates": "the parrot on its near shoulder leans on the cheek",
+  "sunbara-stars-stripes": "star-shaped glasses",
   "sunbara-sun-dynasty": "the headdress's side flaps",
   "voltkit-neon-campus": "headphones over the ears",
   "voltkit-stars-stripes": "a helmet's headset mic",
+  "wombolder-moonlit-tea": "the hairpin's beads hang before its brow",
   "wombolder-stars-stripes": "the neck cloth of its cap",
 };

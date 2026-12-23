@@ -34,6 +34,7 @@ import { eyeDepthFor, irisColour, irisDepthSvg } from "./skins/eye-depth";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
+import { creatureParts, frontPartOrder } from "./creature-part-order";
 import { UNDER } from "./skins/rare-fashion";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
@@ -115,24 +116,7 @@ export function skinPieceLayer(
  * (scripts/skins/head-shape-measure.ts).
  */
 export const HEAD_MARK = 'data-head-mark="1"';
-export const creatureParts: CreaturePart[] = [
-  "tail",
-  "wings",
-  "backpiece",
-  "legL",
-  "legR",
-  "body",
-  "armL",
-  "armR",
-  // Drawn behind the head in front too: ears that tuck behind it (Pyranda).
-  "earFar",
-  "head",
-  "ears",
-  "eyes",
-  "scarf",
-  "flame",
-  "hat",
-];
+export { creatureParts, frontPartOrder };
 export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
   tail: FRAME,
   wings: FRAME,
@@ -1362,7 +1346,9 @@ function dressLayers(
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
-      layers[part] += `<g class="skin-awakening">${svg}</g>`;
+      const under = svg.startsWith(UNDER);
+      const g = `<g class="skin-awakening">${under ? svg.slice(UNDER.length) : svg}</g>`;
+      layers[part] = under ? g + layers[part] : layers[part] + g;
     }
   if (art.goldmend) {
     const seat = headSeat(id, dir);
@@ -1449,7 +1435,7 @@ export function creatureSvgRenderer(
     [...order].reverse().findIndex((p) => FACE_PARTS.includes(p));
   const lowerParts: CreaturePart[] =
     dir === "down"
-      ? ["tail", "wings", "backpiece", "legL", "legR", "body", "armL", "armR"]
+      ? frontPartOrder(id).slice(0, creatureParts.indexOf("earFar"))
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);

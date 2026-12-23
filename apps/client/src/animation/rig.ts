@@ -42,7 +42,6 @@ import {
   raisedArt,
   wornLayers,
   raisedKey,
-  parts,
   partsFor,
   rigAnchorsFor,
   rigKey,
@@ -55,7 +54,12 @@ import {
   type Part,
   type RigAsset,
 } from "./assets";
-import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
+import {
+  frontPartOrder,
+  HOVERING,
+  paletteFor,
+  type SkinLook,
+} from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import {
   castingHands,
@@ -563,7 +567,9 @@ export class FighterRig {
     if (dir !== this.dir) {
       this.dir = dir;
       const order = (
-        dir === "down" ? parts : profilePartOrder(dir, this.character)
+        dir === "down"
+          ? frontPartOrder(this.character)
+          : profilePartOrder(dir, this.character)
       ).filter((part) => this.images.has(part));
       order.forEach((part, index) =>
         this.root.moveTo(this.images.get(part)!, index),
