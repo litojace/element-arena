@@ -7,7 +7,7 @@ const lines: Lines<typeof results> = {
   "results.pending.noXp":
     "Sin XP · juega activamente al menos 20 segundos para que cuente.",
   "results.pending.unavailable":
-    "No se pudo guardar la XP. Revisa tu conexión y la actualización de la base de datos.",
+    "No se pudo guardar la XP. Revisa tu conexión.",
   "results.pending.updating": "Actualizando tu XP…",
   "results.list.separator": ", ",
 
