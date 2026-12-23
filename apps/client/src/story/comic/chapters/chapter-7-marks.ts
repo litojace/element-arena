@@ -121,7 +121,7 @@ export const CHAPTER_7_MARKS: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 38, bottom: 14, height: 30 },
+              spot: { x: 37, bottom: 14, height: 30 },
             },
             {
               who: "coilemur",
@@ -229,7 +229,7 @@ export const CHAPTER_7_MARKS: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 26, bottom: 14, height: 30 },
+              spot: { x: 25, bottom: 14, height: 30 },
             },
           ],
           bubbles: [

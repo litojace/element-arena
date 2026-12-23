@@ -376,7 +376,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "focus",
               moods: [{ at: 5200, mood: "happy" }],
               noShadow: "cut off",
-              spot: { x: 62, bottom: -13, height: 52 },
+              spot: { x: 64.5, bottom: -13, height: 52 },
             },
           ],
           bubbles: [

@@ -880,7 +880,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               facing: "right",
               mood: "normal",
               noShadow: "cut off",
-              spot: { x: 15, bottom: -10, height: 46 },
+              spot: { x: 18, bottom: -10, height: 46 },
             },
             {
               who: "mystowl",

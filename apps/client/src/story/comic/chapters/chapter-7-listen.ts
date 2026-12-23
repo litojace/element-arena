@@ -138,7 +138,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               facing: "left",
               noShadow: "cut off",
-              spot: { x: 55, bottom: -9, height: 52 },
+              spot: { x: 57.5, bottom: -9, height: 52 },
             },
           ],
           bubbles: [
@@ -189,7 +189,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               facing: "left",
               noShadow: "cut off",
-              spot: { x: 55, bottom: -9, height: 52 },
+              spot: { x: 57.5, bottom: -9, height: 52 },
             },
           ],
           bubbles: [
@@ -224,14 +224,14 @@ export const CHAPTER_7_LISTEN: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: "cut off",
-              spot: { x: 67, bottom: -8, height: 58 },
+              spot: { x: 74, bottom: -8, height: 58 },
             },
             {
               who: "coilemur",
               pose: "idle",
               facing: "left",
               noShadow: "cut off",
-              spot: { x: 35, bottom: -8, height: 64 },
+              spot: { x: 32, bottom: -8, height: 64 },
             },
           ],
           bubbles: [
@@ -558,7 +558,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "left",
-              spot: { x: 74, bottom: 14, height: 30 },
+              spot: { x: 75, bottom: 14, height: 30 },
             },
           ],
           bubbles: [

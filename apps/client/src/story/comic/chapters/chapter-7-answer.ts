@@ -74,7 +74,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               at: 0.3,
               noShadow: "cut off",
               beats: [{ at: 60, pose: "basic" }],
-              spot: { x: 50, bottom: -6, height: 54 },
+              spot: { x: 52, bottom: -6, height: 54 },
             },
             {
               who: "voltkit",
@@ -82,7 +82,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: "cut off",
-              spot: { x: 40.5, bottom: -6, height: 46 },
+              spot: { x: 39.7, bottom: -6, height: 46 },
             },
             {
               who: "ribbon",

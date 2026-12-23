@@ -93,7 +93,7 @@ export const CHAPTER_7_ROOF: Comic = {
               mood: "focus",
               moods: [{ at: 4600, mood: "happy" }],
               noShadow: "cut off",
-              spot: { x: 53, bottom: -9, height: 55 },
+              spot: { x: 56.5, bottom: -9, height: 55 },
             },
             {
               who: "coilemur",
@@ -186,7 +186,7 @@ export const CHAPTER_7_ROOF: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 26, bottom: 14, height: 30 },
+              spot: { x: 25.2, bottom: 14, height: 30 },
             },
             {
               who: "you",

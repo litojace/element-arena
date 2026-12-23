@@ -49,7 +49,7 @@ export const CHAPTER_7_BEAT: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 61, bottom: 14, height: 30 },
+              spot: { x: 62.2, bottom: 14, height: 30 },
             },
           ],
           bubbles: [
@@ -113,7 +113,7 @@ export const CHAPTER_7_BEAT: Comic = {
               facing: "right",
               mood: "focus",
               noShadow: "cut off",
-              spot: { x: 36, bottom: -9, height: 53 },
+              spot: { x: 33.5, bottom: -9, height: 53 },
             },
             {
               who: "you",

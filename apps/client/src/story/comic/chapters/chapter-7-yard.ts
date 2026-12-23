@@ -52,7 +52,7 @@ export const CHAPTER_7_YARD: Comic = {
                 { at: 1800, mood: "normal" },
               ],
               walkIn: { from: 42, at: 350, ms: 850, how: "run" },
-              spot: { x: 64, bottom: 14, height: 30 },
+              spot: { x: 65.2, bottom: 14, height: 30 },
             },
           ],
           sounds: [
@@ -105,7 +105,7 @@ export const CHAPTER_7_YARD: Comic = {
               facing: "left",
               mood: "normal",
               moods: [{ at: 1900, mood: "happy" }],
-              spot: { x: 64, bottom: 14, height: 30 },
+              spot: { x: 65.2, bottom: 14, height: 30 },
             },
           ],
           bubbles: [
@@ -286,13 +286,13 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              spot: { x: 73, bottom: 14, height: 35 },
+              spot: { x: 70.8, bottom: 14, height: 35 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "left",
-              spot: { x: 81.5, bottom: 14, height: 30 },
+              spot: { x: 80.3, bottom: 14, height: 30 },
             },
             {
               who: "you",
@@ -359,14 +359,14 @@ export const CHAPTER_7_YARD: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              spot: { x: 73, bottom: 14, height: 35 },
+              spot: { x: 70.8, bottom: 14, height: 35 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 81.5, bottom: 14, height: 30 },
+              spot: { x: 80.3, bottom: 14, height: 30 },
             },
             {
               who: "you",

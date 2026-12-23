@@ -384,7 +384,7 @@ export const CHAPTER_7_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 950, mood: "dizzy" }],
               walkIn: { from: 46, ms: 950, how: "run" },
-              spot: { x: 62.5, bottom: 14, height: 31 },
+              spot: { x: 63.5, bottom: 14, height: 31 },
             },
           ],
           sounds: [
@@ -564,7 +564,7 @@ export const CHAPTER_7_OPENING: Comic = {
               facing: "left",
               mood: "focus",
               moods: [{ at: 3000, mood: "happy" }],
-              spot: { x: 64, bottom: 14, height: 31 },
+              spot: { x: 65, bottom: 14, height: 31 },
             },
           ],
           bubbles: [
@@ -612,7 +612,7 @@ export const CHAPTER_7_OPENING: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "left",
-              spot: { x: 61.8, bottom: 18, height: 27 },
+              spot: { x: 63, bottom: 18, height: 27 },
             },
             {
               who: "you",
@@ -655,7 +655,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              spot: { x: 61.8, bottom: 18, height: 27 },
+              spot: { x: 63, bottom: 18, height: 27 },
             },
             {
               who: "you",
