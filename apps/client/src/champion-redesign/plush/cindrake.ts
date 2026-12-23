@@ -16,6 +16,7 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
+import { armIn, wristOf } from "./arm-rest";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -305,11 +306,17 @@ export const cindrakePolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf(),
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, rest, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
       side = dir === "left";
+    /** The bracer on the wrist of an arm at rest; `folded`: on a folded one. */
+    const worn = (left: boolean, folded: [number, number, number]) => {
+      if (!rest) return bracer(k, t, ...folded);
+      const { x, y, angle } = wristOf(armIn(rest, dir, left));
+      return bracer(k, t, x, y, angle);
+    };
     // Raised beside the head, as today's are.
     const wings = group(
       wing(k, t),
@@ -321,6 +328,7 @@ export const cindrakePolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          rest,
           torso: NECKED,
           marks: {
             down: throat(t, 100, 92) + scales(t, 100, 18),
@@ -328,8 +336,9 @@ export const cindrakePolished: Redesign = {
             up: backMark("plates", plates(k, t), skin),
           },
           onArm: {
-            left: back ? "" : bracer(k, t, 81, 147, -58),
-            side: bracer(k, t, 88.5, 146, 58),
+            left: back ? "" : worn(true, [81, 147, -58]),
+            ...(rest && !back && { right: worn(false, [0, 0, 0]) }),
+            side: worn(false, [88.5, 146, 58]),
           },
         }),
         ...(arms === "raised" &&
@@ -343,10 +352,7 @@ export const cindrakePolished: Redesign = {
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
           ? // The far horn grows from behind the flames.
-            k.tucked(
-              group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)"),
-              { bottom: 66 },
-            )
+            group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)")
           : horn(k, t, shift(0), "hornR") +
             mirrored(horn(k, t, shift(0), "hornL")),
         ears: side

@@ -37,6 +37,23 @@ export const LOW_PAWS: Motion = {
       ? inProfile(turn, pose.casting, LOW_FORWARD)
       : PAWS.limbSwing!(turn, pose),
 };
+/** How far a hanging arm swings in profile: on a walk, and toward a target. */
+const STROLL = 0.5,
+  STRIKE = 1.15;
+/**
+ * Arms that hang down at rest. A brace that folded the paws on the belly would
+ * cross these low over the feet, so it lifts them out to the sides instead;
+ * they are as long as they get.
+ */
+export const HANGING: Motion = {
+  limbSwing(turn, pose) {
+    const { up, casting, lateral } = pose;
+    if (lateral) return inProfile(turn, casting, casting ? STRIKE : STROLL);
+    return PAWS.limbSwing!(casting ? up * Math.abs(turn) : turn, pose);
+  },
+  armReach: { slide: 3, length: 1.1 },
+  tailDrop: LOW_TAIL,
+};
 /** Folded wings: in profile a strike spreads them back, where paws reach. */
 export const WINGS: Motion = {
   ...PAWS,

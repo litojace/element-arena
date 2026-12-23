@@ -2,6 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import { REDESIGNS } from "../../../apps/client/src/champion-redesign/index";
 import { POLISHED } from "../../../apps/client/src/champion-redesign/plush/index";
+import { trialCast } from "../../../apps/client/src/champion-redesign/plush/arm-trial";
 import {
   useRedesign,
   useRedesignCrops,
@@ -10,8 +11,18 @@ import {
 import { RIG_BOUNDS as POLISHED_BOUNDS } from "../../../apps/client/src/animation/rig-bounds.polished.data";
 import type { RigBoundsData } from "../../../apps/client/src/animation/rig-bounds";
 
-/** The first sketches, or direction A ("polished"). */
-const CASTS = { sketch: REDESIGNS, polished: POLISHED };
+/**
+ * The first sketches, direction A ("polished"), and the trials of how four of
+ * its champions rest their arms (arm-trial.ts; "one": one drawing for both
+ * the resting and the raised arm).
+ */
+const CASTS = {
+  sketch: REDESIGNS,
+  polished: POLISHED,
+  "arms-down": trialCast("down"),
+  "arms-down-one": trialCast("down", true),
+  "arms-own": trialCast("own"),
+};
 export type RedesignCast = keyof typeof CASTS;
 /** Their measured crops (scripts/rig-bounds), where a cast has been measured. */
 const BOUNDS: Partial<Record<RedesignCast, RigBoundsData>> = {
