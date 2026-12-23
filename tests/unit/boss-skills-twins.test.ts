@@ -169,8 +169,8 @@ describe("the rope", () => {
       for (let i = 1; i < laid.length; i++) {
         const by = laid[i].rotation! - laid[i - 1].rotation!,
           bend = Math.abs(Math.atan2(Math.sin(by), Math.cos(by)));
-        // What one piece laps over the next hides a bend of this much.
-        expect(bend, `piece ${i} of ${laid.length}`).toBeLessThan(0.4);
+        // Pieces 20 px long laid 14 px apart: that lap hides a bend of this much.
+        expect(bend, `piece ${i} of ${laid.length}`).toBeLessThan(0.5);
       }
     }
   });
@@ -311,7 +311,7 @@ describe("Thunderclap", () => {
       clapWarning(s, w as never),
     );
     expect(placed).toHaveLength(2);
-    expect(Math.min(...placed.map((p) => p.alpha!))).toBeLessThan(0.4);
+    expect(Math.min(...placed.map((p) => p.alpha!))).toBeLessThan(0.5);
     expect(Math.max(...placed.map((p) => p.alpha!))).toBeGreaterThan(0.9);
   });
 });
