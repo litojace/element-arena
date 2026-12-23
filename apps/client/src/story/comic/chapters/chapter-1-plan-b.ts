@@ -259,7 +259,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.planB.over",
-              left: 47,
+              left: 38,
               right: 8,
               top: 8,
               at: 500,

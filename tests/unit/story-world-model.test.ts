@@ -157,7 +157,9 @@ describe("Continue", () => {
       { id: "side-won", place: { after: side.id } },
     ];
     const upTo = (n: number, ...more: string[]) => ({
-      stages: [...main.slice(0, n).map((s) => s.id), ...more].map((id) => won(id)),
+      stages: [...main.slice(0, n).map((s) => s.id), ...more].map((id) =>
+        won(id),
+      ),
       claims: [],
     });
     const past = main.findIndex((s) => s.id === side.follows) + 1;
