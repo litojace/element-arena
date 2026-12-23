@@ -708,10 +708,15 @@
 }
 /* A small phone held sideways: eight name plates don't fit round the
    Spire, so a locked region shows its art and note only; the card beside
-   the map names the one picked. */
+   the map names the one picked. The finale has no name to show, and stands
+   lowest: its stars take the room. */
 @media (max-height: 420px) and (max-width: 900px) {
-  :root[data-ui="poster"] .wm-region.is-locked .wm-name {
+  :root[data-ui="poster"] .wm-region:is(.is-locked, .is-finale) .wm-name {
     display: none;
+  }
+  /* Clear of the ring round it when it is picked (7 px). */
+  :root[data-ui="poster"] .wm-region.is-finale .wm-count {
+    margin-top: 8px;
   }
 }
 /* A desktop: the same map, larger (mobile landscape is the size it is

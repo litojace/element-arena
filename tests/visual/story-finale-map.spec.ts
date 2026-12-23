@@ -78,11 +78,21 @@ for (const { id: lang } of LOCALES)
     await expect(page.locator(".wm-card .wm-card-title")).toHaveText(
       words["story.finale.title"],
     );
-    // Its stars stand lowest on the map: whole, clear of the screen's edge.
+    // Its stars stand lowest on the map: whole, between the ring round it
+    // (picked; a shadow, 7 px wide) and the screen's edge.
     const room = await page
-      .locator('.wm-map [data-wm-region="8"] .wm-count')
-      .evaluate((e) => innerHeight - e.getBoundingClientRect().bottom);
-    expect(room, "room under its stars").toBeGreaterThanOrEqual(4);
+      .locator('.wm-map [data-wm-region="8"]')
+      .evaluate((region) => {
+        const box = (part: string) =>
+          region.querySelector(part)!.getBoundingClientRect();
+        const stars = box(".wm-count");
+        return {
+          above: stars.top - box(".wm-disc").bottom,
+          below: innerHeight - stars.bottom,
+        };
+      });
+    expect(room.above, "from its ring to its stars").toBeGreaterThanOrEqual(8);
+    expect(room.below, "under its stars").toBeGreaterThanOrEqual(4);
     await looks("region");
 
     await page.click("[data-wm-tab='notebook']");

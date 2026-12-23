@@ -153,7 +153,7 @@ function discArt(c: RegionCard, open: boolean) {
 
 function medallion(c: RegionCard, picked: boolean) {
   const open = c.status.kind === "open";
-  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="left:${c.region.at[0]}%;top:${c.region.at[1]}%;--k:${keeperColor(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(regionName(c.region.order))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
+  return `<button type="button" class="wm-region${open ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}${picked ? " is-picked" : ""}" data-wm-region="${c.region.order}" style="left:${c.region.at[0]}%;top:${c.region.at[1]}%;--k:${keeperColor(c)}" aria-pressed="${picked}"><span class="wm-disc">${discArt(c, open)}</span><span class="wm-name">${esc(regionName(c.region.order))}</span>${open ? count(c.stars, c.most) : ""}</button>`;
 }
 
 /** The trail from the Plaza through the regions. */
