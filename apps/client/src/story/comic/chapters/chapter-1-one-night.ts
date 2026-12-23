@@ -424,19 +424,29 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           props: [
             {
               picture: "rubble-fall-late",
-              spot: { x: 12, bottom: 18, height: 34 },
-              at: 1130,
+              spot: { x: 12, bottom: -22, height: 34 },
+              until: 1810,
               over: 120,
-              until: 1880,
-              slide: { from: { x: 0, y: -80 }, at: 1130, ms: 640, falls: true },
+              slide: {
+                from: { x: 0, y: -135 },
+                at: 940,
+                ms: 860,
+                falls: true,
+                lands: 14,
+              },
             },
             {
               picture: "rubble-fall-late",
-              spot: { x: 88, bottom: 18, height: 34 },
-              at: 1210,
+              spot: { x: 88, bottom: -22, height: 34 },
+              until: 1890,
               over: 120,
-              until: 1960,
-              slide: { from: { x: 0, y: -80 }, at: 1210, ms: 640, falls: true },
+              slide: {
+                from: { x: 0, y: -135 },
+                at: 1020,
+                ms: 860,
+                falls: true,
+                lands: 14,
+              },
             },
           ],
           actors: [

@@ -95,8 +95,9 @@ export const CHAPTER_1_PLAN_A: Comic = {
           sounds: [
             {
               text: "hmmMMmm~",
+              // Out of the ground, below both their feet.
               x: 50,
-              bottom: 20,
+              bottom: 6,
               tilt: -4,
               size: "soft",
               at: 3700,
@@ -371,24 +372,24 @@ export const CHAPTER_1_PLAN_A: Comic = {
               spot: { x: 61, bottom: 15, height: 50 },
             },
             {
+              // Down past the houses, and into the dust behind its heap.
+              picture: "rubble-fall",
+              spot: { x: 49, bottom: -40, height: 46 },
+              until: 2960,
+              over: 120,
+              slide: {
+                from: { x: 0, y: -150 },
+                at: 2050,
+                ms: 900,
+                falls: true,
+                lands: 10,
+              },
+            },
+            {
               picture: "rubble-heap",
               spot: { x: 48, bottom: 8, height: 17 },
               at: 2850,
               over: 260,
-            },
-            {
-              // Down past the houses, and on the ground in a heap of dust.
-              picture: "rubble-fall",
-              spot: { x: 49, bottom: 16, height: 46 },
-              at: 2300,
-              over: 120,
-              until: 3150,
-              slide: {
-                from: { x: 0, y: -90 },
-                at: 2300,
-                ms: 700,
-                falls: true,
-              },
             },
           ],
           puffs: [

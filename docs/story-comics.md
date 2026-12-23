@@ -268,7 +268,8 @@ same for a champion whose own look holds something, which would lie over it.
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
   place. `front` puts it over the cast; `motion` moves it once or a few
   times (`wobble`, `shiver`, `bob`, `swing`, `hop`; `tip` leans it over to its
-  `tilt`); `slide` brings it in, faster and faster with `falls`; `words` letters a line on it
+  `tilt`); `slide` brings it in, faster and faster with `falls`, and into the
+  ground's dust with `lands` (a fall that then goes never stops in the air); `words` letters a line on it
   in the player's language, never in the picture.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
