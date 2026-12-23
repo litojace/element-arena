@@ -37,6 +37,8 @@ export interface JourneyHooks {
   wardrobe(): void;
   /** Start this week's arcade: "arcade-bot", "arcade-duel" or "arcade-teams". */
   play(mode: string): void;
+  /** Ask the server again, after it couldn't answer. */
+  retry(): void;
   onClose?(): void;
 }
 export interface JourneyScreen {
@@ -202,6 +204,7 @@ export function openJourney(
         preview = openItemPreview(p);
       }
     } else if (d.journeyEquip) void equip(d.journeyEquip);
+    else if (d.journeyRetry !== undefined) hooks.retry();
     else if (d.journeyWardrobe !== undefined) {
       panel.close();
       hooks.wardrobe();

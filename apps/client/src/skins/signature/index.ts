@@ -1,6 +1,8 @@
 import type { DrawnEntrance } from "../raid-entrance-fx";
+import { ARCADE_CABINET } from "./arcade-cabinet";
 import { AURORA_FOX } from "./aurora-fox";
 import { BALLOONS_UP } from "./balloons";
+import { CAKE } from "./cake";
 import { CLOCK_TOWER } from "./clock-tower";
 import { CRACKER_STRINGS } from "./cracker-strings";
 import { CRESCENT_BOW } from "./crescent-bow";
@@ -10,7 +12,9 @@ import { EMBER_BONFIRE } from "./ember-bonfire";
 import { FEATHER_FALL } from "./feather-fall";
 import { FIREBIRD } from "./firebird";
 import { FIREWORKS } from "./fireworks";
+import { FLOWER_BUD } from "./flower-bud";
 import { FLOWER_SHOWER } from "./flower-shower";
+import { GIFT_BOX } from "./gift-box";
 import { LEVEL_UP } from "./level-up";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
@@ -18,10 +22,14 @@ import { PAPER_BOAT } from "./paper-boat";
 import { PORTAL_DOOR } from "./portal-door";
 import { RAINBOW_FAN } from "./rainbow-fan";
 import { ROCKSLIDE } from "./rockslide";
+import { SAND_CASTLE } from "./sand-castle";
+import { SEA_SUNSET } from "./sea-sunset";
 import { SKY_CURTAIN } from "./sky-curtain";
 import { SKYFALL } from "./skyfall";
+import { SMOKE_BOMB } from "./smoke-bomb";
 import { SNOW_GLOBE } from "./snow-globe";
 import { SNOW_WHIRL } from "./snow-whirl";
+import { SOAP_BUBBLE } from "./soap-bubble";
 import { SPLASHDOWN } from "./splashdown";
 import { STAR_POPCORN } from "./star-popcorn";
 import { STAR_TRAIL } from "./star-trail";
@@ -55,6 +63,12 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   "festival-entrance": CRACKER_STRINGS,
   "winter-entrance": SNOW_WHIRL,
   "steamworks-entrance": WIND_UP_KEY,
+  "candy-entrance": GIFT_BOX,
+  "retro-entrance": ARCADE_CABINET,
+  "garden-entrance": FLOWER_BUD,
+  "seaside-entrance": SAND_CASTLE,
+  "bubble-entrance": SOAP_BUBBLE,
+  "smoke-entrance": SMOKE_BOMB,
 };
 export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "eclipse-finale": ECLIPSE,
@@ -81,4 +95,6 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "disco-victory": DISCO,
   "retro-victory": LEVEL_UP,
   "winter-victory": SNOW_GLOBE,
+  "candy-victory": CAKE,
+  "seaside-victory": SEA_SUNSET,
 };

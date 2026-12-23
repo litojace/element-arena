@@ -95,3 +95,11 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it            |
 | Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow     |
 | Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage      |
+| Gift-box (`candy-entrance`)                      | entrance | a tied box loses its bow and lid; its front falls open flat        |
+| Player One (`retro-entrance`)                    | entrance | an arcade cabinet stacks up in big pixels and takes a coin         |
+| Bloom (`garden-entrance`)                        | entrance | a bud taller than you peels open into a water lily                 |
+| Sandcastle (`seaside-entrance`)                  | entrance | a bucket castle cracks and slumps; a wave takes the sand           |
+| Bubble (`bubble-entrance`)                       | entrance | a bubble swells from a wand, closes round you and tears            |
+| Smoke-bomb (`smoke-entrance`)                    | entrance | a bomb bursts; a log in a headband stands there, topples           |
+| Cake (`candy-victory`)                           | victory  | three tiers drop on a stand, candles light, the lid flips          |
+| Sunset (`seaside-victory`)                       | victory  | the sun goes down in a calm sea by a palm islet, a boat            |

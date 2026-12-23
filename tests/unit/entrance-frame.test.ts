@@ -23,9 +23,9 @@ import { REWARD_ITEMS } from "../../packages/shared/src/journey";
  *
  * What must show whole: a column of light (a beam: it stands its whole
  * life at one height), and at the still a catalogue tile draws (0.2 s,
- * FROZEN_AT) every shockwave, ring and falling ribbon, and the Gift box's
- * lid and bow. Sparks, stars, leaves, confetti and steam may fly out of the
- * tile: that is a burst.
+ * FROZEN_AT) every shockwave, ring and falling ribbon. Sparks and stars may
+ * fly out of the tile: that is a burst. The drawn scenes' own check is
+ * drawn-entrance.test.ts.
  */
 const STILL = 0.2;
 const STEP = 0.05;
@@ -124,20 +124,6 @@ describe("entrance thumbnails", () => {
     }
   });
 
-  it("show the Gift box's lid and bow whole as they pop off", () => {
-    // The box stands at the still (collection-fx.ts candy-entrance); its
-    // lid and bow fly up off it, and its confetti may fly out of the tile.
-    const reach = entranceReach("candy-entrance");
-    const top = -reach.h * reach.feet;
-    for (let run = 0; run < 12; run++)
-      for (const p of play("candy-entrance", STILL).now)
-        if (p.shape !== "confetti")
-          expect(
-            p.y - p.size,
-            `${p.shape} at ${p.x.toFixed(0)},${p.y.toFixed(0)}`,
-          ).toBeGreaterThanOrEqual(top);
-  });
-
   it("keep the usual frame unless a burst needs more, and never shrink it", () => {
     for (const id of entrances) {
       const r = entranceReach(id);
@@ -151,6 +137,5 @@ describe("entrance thumbnails", () => {
     // Skyfall shows its drapes whole, from the sky to the floor.
     const sky = entranceReach("borealis-entrance");
     expect(sky.h * sky.feet).toBeGreaterThanOrEqual(163);
-    expect(entranceReach("garden-entrance")).toBe(ENTRANCE_FRAME);
   });
 });
