@@ -67,7 +67,11 @@ its ability id, and nothing else has to know:
   recolour their wearer's moves (`tests/unit/skill-fx-colour.test.ts`);
 - what lies on the floor goes on `fx.ground`, under fighters' shadows, rings
   and warnings; what is in the air stays above its own shadow; what sticks to
-  whoever is hit follows them (`at` in `hit`);
+  whoever is hit follows them (`at` in `hit`). Never read where a fighter is
+  some other way: `fx.follow(id)` and `fx.fighters()` leave out whoever this
+  screen hides, so no effect shows the way to a fighter in stealth;
+- a beam ends at the edge of whoever stops it: `hit: drawnByBeam` and
+  `reachInto` (`skill-fx/struck.ts`) draw it on into them;
 - a move the server keeps on its caster (a tether, a double, a guard) draws
   itself in `lasting`, called every frame it lasts. The server says nothing at
   its end, so the drawing holds itself with `hold()`
