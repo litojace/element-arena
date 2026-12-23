@@ -112,7 +112,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Đẹp Ghê |
 | Astrabun | _same_ | …Ồ. Cảnh đẹp ghê. |
-| Astrabun | _same_ | Mình để quên cái chày kia ở trên đó. |
+| Astrabun | Mình để quên cái chày kia ở trên đó. | Mình còn một cái chày nữa, để quên ở trên đó. |
 | Astrabun | _same_ | Mà thôi! |
 
 ### After stage T5 · prove me wrong

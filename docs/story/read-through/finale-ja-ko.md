@@ -79,7 +79,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | _same_ | 今の見た？お互いに、助け起こしてたぞ。 | _same_ | 봤어요? 서로 일으켜 주고 있었어요. |
+| Cindrake | 今の見た？お互いに、助け起こしてたぞ。 | 今の見た？助け合って、起き上がってたぞ。 | _same_ | 봤어요? 서로 일으켜 주고 있었어요. |
 | Auralynx | _same_ | あれは、ふたりのはじめての手合わせだね。見ればわかるよ。 | _same_ | 저 둘의 첫 대련이었어요. 보면 딱 알아요. |
 
 ### c8.reveal · come-out
@@ -118,14 +118,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Pyranda | _same_ | Lumiwickに言われたの。「あれを、消させないで」って。意味がわからなかった。 | _same_ | Lumiwick이 그걸 끄지 못하게 해 달랬어요. 그땐 무슨 뜻인지 몰랐어요. |
+| Pyranda | _same_ | Lumiwickに言われたの。「あれを、消させないで」って。意味がわからなかった。 | Lumiwick이 그걸 끄지 못하게 해 달랬어요. 그땐 무슨 뜻인지 몰랐어요. | Lumiwick이 그랬어요. 아무도 그걸 못 끄게 하라고. 그땐 무슨 뜻인지 몰랐어요. |
 | Cindrake | _same_ | …誰も、何も消さないよ。 | _same_ | …아무도, 아무것도 안 꺼요. |
 
 ### c8.reveal · mystowl
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 世界が揺れるのは自分のせいだと思っている。だから、息を止めている。 | _same_ | 세상이 흔들리는 게 자기 때문인 줄 알아요. 그래서 숨을 참고 있어요. |
+| caption | 世界が揺れるのは自分のせいだと思っている。だから、息を止めている。 | この子は、世界が揺れるのは自分のせいだと思って、息を止めている。 | 세상이 흔들리는 게 자기 때문인 줄 알아요. 그래서 숨을 참고 있어요. | 아기는 세상이 자기 때문에 흔들리는 줄 알아요. 그래서 숨을 참고 있어요. |
 | Mystowl | _same_ | わたし、言わなかった。 | _same_ | 제가 말을 안 했어요. |
 | Mystowl | _same_ | 言っても、聞かなかったでしょ。 | _same_ | 말해도 안 들었을 거예요. |
 | Mystowl | _same_ | 今は、聞いてくれてる。 | _same_ | 이제는 듣고 있네요. |
@@ -178,16 +178,16 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Terradon | _same_ | そしたら、ずれが止まったんじゃ！おまえさんが直したと思うたぞ。 | _same_ | 그러더니 멀쩡해졌지! 나는 자네가 다 고친 줄 알았네. |
+| Terradon | そしたら、ずれが止まったんじゃ！おまえさんが直したと思うたぞ。 | そしたら、ずれがおさまったんじゃ！おまえさんが直したと思うたぞ。 | _same_ | 그러더니 멀쩡해졌지! 나는 자네가 다 고친 줄 알았네. |
 | Mossloth | _same_ | 直したよ。どれくらいかかるか、言わなかっただけ。 | _same_ | 고쳤어요. 얼마나 걸리는지 말을 안 했을 뿐이죠. |
-| Mossloth | _same_ | 水をやるつもりだったの。…それで、ちょっと座ったら。 | _same_ | 물을 주려고 했어요. …그러다 잠깐 앉았죠. |
+| Mossloth | 水をやるつもりだったの。…それで、ちょっと座ったら。 | 水をやるつもりだったの。…で、ちょっと座ったら、そのまま。 | _same_ | 물을 주려고 했어요. …그러다 잠깐 앉았죠. |
 
 ### c8.seed · ask-the-gardener
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Terradon | _same_ | 自分にメモを残したんじゃ。「庭師に聞け」とな。 | _same_ | 내가 쪽지도 적어 뒀지. “정원사에게 물어볼 것.” |
-| Terradon | _same_ | 誰が庭師かは、書き忘れた。 | _same_ | 그런데 정원사가 누군지를 안 적었지 뭔가. |
+| Terradon | 誰が庭師かは、書き忘れた。 | 誰が庭師かは、書き忘れてしもうた。 | _same_ | 그런데 정원사가 누군지를 안 적었지 뭔가. |
 
 ### c8.seed · very-polite
 
@@ -214,7 +214,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Pyranda | _same_ | じゃあ、やっぱりこの子だったの？ | _same_ | 그럼 그 틀린 음, 정말 아기가 낸 거였어요? |
-| Auralynx | _same_ | 百年、眠ってたの。この季節に目を覚ましたら、歌が聞こえた。 | _same_ | 백 년을 잤어요. 이번 계절에 깨어나 보니, 노래가 들린 거예요. |
+| Auralynx | 百年、眠ってたの。この季節に目を覚ましたら、歌が聞こえた。 | 百年、眠ってたの。最近やっと目を覚ましたら、歌が聞こえた。 | _same_ | 백 년을 잤어요. 이번 계절에 깨어나 보니, 노래가 들린 거예요. |
 | Auralynx | _same_ | だから、一緒に歌ったんだよ。 | _same_ | 그래서 따라 부른 거죠. |
 | Fizz | _(new)_ | 一緒に歌ってたんだ！ずっと、ずっと！ | _(new)_ | 따라 부른 거였어! 그동안 내내! |
 
@@ -228,13 +228,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | そこへ、わたしたちが大声で来た。だまろうとしても、新しい子には無理なの。 | _(new)_ | 그러다 우리가 떠들며 왔죠. 참아 보려 했지만, 갓 태어나면 그게 안 돼요. |
+| Auralynx | _(new)_ | そこへ、わたしたちが大声で来た。だまりたくても、生まれたてには無理なの。 | _(new)_ | 그러다 우리가 떠들며 왔죠. 아기는 참아 보려 했지만, 갓 태어나면 그게 안 돼요. |
 
 ### c8.seed · seven-leaned-in
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | やっとだまると、今度はみんなが身を乗り出して、続きを待った。 | _(new)_ | 그러다 조용해지면, 다들 몸을 기울이고 다음 음을 기다렸고요. |
+| Auralynx | _(new)_ | やっとだまると、今度は七人が身を乗り出して、続きを待った。 | _(new)_ | 그래도 가끔 조용해지면, 일곱이 다 몸을 기울이고 다음 음을 기다렸고요. |
 | Coilemur | _(new)_ | 音を待ってる時は、まっすぐ立っていられないんだ。 | _(new)_ | 음을 기다릴 때는 똑바로 서 있을 수가 없죠. |
 
 ### c8.seed · just-new
@@ -249,7 +249,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Cragmuff | _(new)_ | ずっと、われの真下にいたのか。われは、この子の屋根を支えていたのだな。 | _(new)_ | 줄곧 내 발밑에 있었군. 나는 이 아이의 지붕을 받치고 있었던 거다. |
-| Wombolder | _(new)_ | じゃあ、みんなで座った、あの揺れてたところは… | _(new)_ | 그럼 우리가 다 같이 앉았던 그 흔들리는 자리는… |
+| Wombolder | _(new)_ | じゃあ、みんなで座った、あの揺れてたところは… | _(new)_ | 그럼 우리가 다 같이 앉았을 때 흔들리던 건… |
 | Cragmuff | _(new)_ | …この子が蹴っていたのだ。 | _(new)_ | …이 아이의 발길질이었군. |
 
 ### c8.seed · small-light
@@ -278,7 +278,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Crackle | _(new)_ | …はずかしいんだ。 | _(new)_ | …부끄러운가 봐. |
+| Crackle | _(new)_ | …はずかしがってる。 | _(new)_ | …부끄러운가 봐. |
 
 ### c8.shy · nobody-look
 
@@ -332,7 +332,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Terradon | _(new)_ | わしと同じ音じゃ。もっと高いがの。 | _(new)_ | 나와 같은 음이구나. 더 높을 뿐. |
+| Terradon | _(new)_ | わしと同じ音じゃ。ずっと高いがの。 | _(new)_ | 나와 같은 음이구나. 더 높을 뿐. |
 | Terradon | _(new)_ | 種が山を動かすとは、こういうことじゃ。 | _(new)_ | 씨앗이 산을 움직인다는 게 이런 거란다. |
 | Wombolder | _(new)_ | 目に土が入っちゃった。 | _(new)_ | 눈에 흙이 들어갔어. |
 | Cragmuff | _(new)_ | …フン。われもだ。 | _(new)_ | …흥. 나도다. |
@@ -373,7 +373,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Auralynx | _(new)_ | 誰も。オーラは、もともと音じゃないの。 | _(new)_ | 아무도요. 오라는 원래 음이 아니에요. |
 | Auralynx | _(new)_ | ふたつの音が出会った時に、聞こえるものだよ。 | _(new)_ | 두 음이 만날 때 들리는 소리예요. |
-| Auralynx | _(new)_ | きみは、最初のあいさつの時から、ずっと鳴らしてたんだよ。 | _(new)_ | 처음 인사한 날부터 쭉, 직접 만들어 온 거예요. |
+| Auralynx | _(new)_ | きみは、最初のあいさつの時から、ずっと鳴らしてたんだよ。 | _(new)_ | 우리한테 처음 인사한 날부터 쭉, 그 소리를 내 왔잖아요. |
 
 ### c8.evening · eight-jets
 
@@ -400,7 +400,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Tidelotl | _(new)_ | 王の命令である：みな、たがいに遊びに行くこと。…その、おねがい。 | _(new)_ | 왕실의 명이다: 모두 서로 놀러 다녀라. …그러니까, 제발. |
+| Tidelotl | _(new)_ | 王の命令である：みな、たがいに遊びに行くこと。…その、おねがい。 | _(new)_ | 왕실의 명이다: 모두 서로 놀러 다녀라. …아니, 부탁이다. |
 | Lumiwick | _(new)_ | 遊びに来るよ。毎週火曜。ハッ。 | _(new)_ | 놀러 올게요. 화요일마다. 하. |
 
 ### c8.evening · dont-knock
@@ -429,7 +429,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Wombolder | _(new)_ | 道は空いたよ。闘技場は、きみの貸し切りだ。 | _(new)_ | 길 뚫렸어. 콜로세움은 이제 네 거야. |
-| Wombolder | _(new)_ | Cragmuffが言ってた。やっぱり、一度だけだってさ。 | _(new)_ | Cragmuff가 그러는데, 이번에도 딱 한 판이래. |
+| Wombolder | _(new)_ | Cragmuffが言ってた。手合わせは、やっぱり一度だけだってさ。 | _(new)_ | Cragmuff가 그러는데, 이번에도 딱 한 판이래. |
 | the player's reply | _(new)_ | 前は、村のみんなでやったよね。 | _(new)_ | 저번엔 온 마을이 다 했잖아요. |
 | the player's reply | _(new)_ | どっちが先に着くか、競争！ | _(new)_ | 누가 먼저 가나 시합해요! |
 
@@ -437,7 +437,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | _(new)_ | 遅かったね。待ってるよ。…もう、待つのは得意なんだ。 | _(new)_ | 한참 걸렸네요. 기다릴게요. …이젠 기다리는 거 잘해요. |
+| Tidefin | _(new)_ | 遅いなあ。待ってるよ。…もう、待つのは得意なんだ。 | _(new)_ | 한참 걸리네요. 기다릴게요. …이젠 기다리는 거 잘해요. |
 
 ### c8.evening · its-manners
 
@@ -502,7 +502,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _(new)_ | 忍び足だった。でも、うるさかった。エコー七人から話があるって。 | _(new)_ | 살금살금 갔는데 시끄러웠어요. 에코 일곱이 할 말이 있대요. |
 | card | _(new)_ | とても古いエコーがふたり、下への道を守っている。 | _(new)_ | 아주 오래된 에코 둘이 내려가는 길을 지켜요. |
 | card | _(new)_ | 小さくて、こわがってる。前に立って、守ってあげよう。 | _(new)_ | 작고, 겁먹었어요. 앞에 서서 지켜 줘요. |
-| card | _(new)_ | 七つの音と、ひとつのすき間。この子の場所を教えてあげよう。 | _(new)_ | 음 일곱과 빈자리 하나. 어디가 제자리인지 알려 줘요. |
+| card | _(new)_ | 七つの音と、ひとつのすき間。この子に、居場所を教えてあげよう。 | _(new)_ | 음 일곱과 빈자리 하나. 어디가 제자리인지 알려 줘요. |
 | card | _(new)_ | 新顔だよ。どうすればいいか、もう知ってるよね。 | _(new)_ | 새로 온 친구예요. 어떻게 하는지 알죠? |
 
 ### The Notebook, "So far"

@@ -16,7 +16,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | caption | _(new)_ | Lần trước: có gì đó đáp lại. Nốt sai ở ngay nơi bạn bắt đầu chuyến đi. |
-| caption | _(new)_ | Trên đường quay về, tụi mình rủ theo đủ hết mọi người. |
+| caption | _(new)_ | Trên đường quay về, tụi mình rủ hết mọi người đi cùng. |
 
 ### c8.opening · road
 
@@ -80,7 +80,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Cindrake | _same_ | Thấy không? Hai Echo đó đỡ nhau đứng dậy. |
-| Auralynx | _same_ | Đó là lần đầu hai người họ giao lưu. Nhìn là biết liền. |
+| Auralynx | Đó là lần đầu hai người họ giao lưu. Nhìn là biết liền. | Đó là lần giao lưu đầu tiên của hai người nào đó. Nhìn là biết liền. |
 
 ### c8.reveal · come-out
 
@@ -171,7 +171,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Terradon | _same_ | Bạn già trồng đúng bữa hai ta quen nhau. Bữa đó Tiếng Ngân cũng bị lệch. |
+| Terradon | Bạn già trồng đúng bữa hai ta quen nhau. Bữa đó Tiếng Ngân cũng bị lệch. | Bạn già trồng bé đúng bữa mình quen nhau. Bữa đó Tiếng Ngân cũng bị lệch. |
 | Mossloth | _same_ | Tiếng Ngân muốn có thêm một nốt. Nên mình trồng một nốt. |
 
 ### c8.seed · wobble-stopped
@@ -216,13 +216,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Pyranda | _same_ | Vậy Tiếng Ngân lệch ĐÚNG là do bé hả? |
 | Auralynx | _same_ | Bé ngủ suốt một trăm năm. Mùa này bé thức dậy, nghe Tiếng Ngân đang hát. |
 | Auralynx | _same_ | Nên bé hát theo. |
-| Fizz | _(new)_ | Vậy là bé HÁT THEO! Suốt từ hồi đó tới giờ! |
+| Fizz | _(new)_ | Vậy là bé HÁT CHUNG với bọn ta! Suốt từ hồi đó tới giờ! |
 
 ### c8.seed · seven-wobbled
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auralynx | _(new)_ | Giọng mới, còn run lắm. Vậy là bảy giọng lớn cũng run theo. |
+| Auralynx | _(new)_ | Giọng mới, còn run lắm. Nên bảy giọng lớn cũng run theo. |
 
 ### c8.seed · tried-to-hush
 
@@ -234,7 +234,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auralynx | _(new)_ | Mà hễ bé nín được là ai cũng nghiêng người tới, chờ nghe tiếp. |
+| Auralynx | _(new)_ | Mà hễ bé nín được là cả bảy cùng nghiêng tới, chờ nghe tiếp. |
 | Coilemur | _(new)_ | Đang chờ một nốt thì đâu ai đứng thẳng được. |
 
 ### c8.seed · just-new
@@ -290,16 +290,16 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Prismell | _(new)_ | Run sân khấu đó cưng. Ai trong bọn ta cũng từng bị. |
-| Prismell | _(new)_ | …Ta cũng từng bị. |
+| Prismell | _(new)_ | Lên sân khấu ai mà không run, cưng. Bọn ta ai cũng từng run. |
+| Prismell | _(new)_ | …Ta cũng từng run. |
 
 ### c8.shy · scared-to-sing
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Voltkit | _same_ | Mà nếu bé sợ hát thì làm sao tìm ra nốt của bé? |
-| Pyranda | _same_ | Giống mình hồi đó. C-có ai đụng vào một cái là nghe ra nốt liền. |
-| Auralynx | _same_ | Bé chưa từng đụng ai hết. |
+| Pyranda | Giống mình hồi đó. C-có ai đụng vào một cái là nghe ra nốt liền. | Giống mình hồi đó. C-có ai va trúng một cái là nghe ra nốt liền. |
+| Auralynx | Bé chưa từng đụng ai hết. | Mà bé thì chưa từng được ai va trúng hết. |
 
 ### c8.shy · sniper-rule
 
@@ -332,7 +332,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Terradon | _(new)_ | Cùng một nốt với cụ. Mà cao hơn. |
+| Terradon | _(new)_ | Cùng nốt ĐÔ với cụ. Mà cao hơn. |
 | Terradon | _(new)_ | Một hạt giống lay được cả ngọn núi là vậy đó. |
 | Wombolder | _(new)_ | Đất bay vô mắt tui rồi. |
 | Cragmuff | _(new)_ | …Hừ. Ta cũng vậy. |
@@ -343,22 +343,22 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Wombolder | _(new)_ | Vậy đặt tên cho bé là gì đây? |
 | Cindrake | _(new)_ | Cindrake Hai. |
-| Prismell | _(new)_ | Bé cần một màn ra mắt chứ cưng. Một khúc nhạc chào: fanfare. |
+| Prismell | _(new)_ | Bé cần một màn ra mắt chứ cưng. Phải có kèn fanfare đàng hoàng! |
 
 ### c8.bump · fan-fawn-fawnfare
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Crackle | _(new)_ | …Bé là nai con. Là fawn. |
-| Fizz | _(new)_ | FAN! FAWN! FAWNFARE! |
+| Fizz | _(new)_ | FAN! FAWN! TÊN BÉ LÀ FAWNFARE! |
 
 ### c8.bump · stopped-wincing
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | lettered sound | _(new)_ | ĐÔ~ |
-| caption | _(new)_ | Khắp mọi nơi, cùng một lúc, không còn ai nhăn mặt nữa. |
-| Spike | _(new)_ | Ồ. Thì ra cái ghế đó là của BÉ. |
+| caption | _(new)_ | Cùng một lúc, ở khắp mọi nơi, không còn ai nhăn mặt nữa. |
+| Spike | _(new)_ | Ồ. Thì ra cái ghế thứ tám là của BÉ. |
 
 ### c8.bump · nobody-move
 
@@ -373,13 +373,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Auralynx | _(new)_ | Không ai hết. Hào Quang chưa bao giờ là một nốt. |
 | Auralynx | _(new)_ | Đó là thứ mình nghe được khi hai nốt gặp nhau. |
-| Auralynx | _(new)_ | Bạn đã tạo ra nó từ lời chào đầu tiên tới giờ. |
+| Auralynx | _(new)_ | Từ lời chào đầu tiên tới giờ, bạn vẫn luôn tạo ra nó đó. |
 
 ### c8.evening · eight-jets
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | _(new)_ | Tối hôm đó. Tám tia nước, không tia nào lỡ nhịp. |
+| caption | _(new)_ | Tối hôm đó, ở đài phun nước. Tám tia, không tia nào lỡ nhịp. |
 
 ### c8.evening · the-bench
 
@@ -400,29 +400,29 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Tidelotl | _(new)_ | Lệnh hoàng gia: ai cũng phải tới thăm nhau. …Ý trẫm là, làm ơn. |
+| Tidelotl | _(new)_ | Lệnh hoàng gia: ai cũng phải tới thăm nhau. …Ờ thì, trẫm xin đó. |
 | Lumiwick | _(new)_ | Ta sẽ ghé chơi. Mỗi thứ Ba. HA. |
 
 ### c8.evening · dont-knock
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Snoozaku | _(new)_ | ưm. Mấy tuần rồi mới ngủ ngon vậy. Không ai mơ thấy ác mộng. |
-| Cragmuff | _(new)_ | …Hừ. Muốn lên lúc nào thì lên. Khỏi gõ cửa. Ta cảm nhận được. |
+| Snoozaku | _(new)_ | ưm. Mấy tuần rồi mới ngủ ngon vậy. Không ai gặp ác mộng hết. |
+| Cragmuff | _(new)_ | …Hừ. Muốn lên lúc nào thì lên. Khỏi gõ cửa. Bước chân tới là ta biết. |
 
 ### c8.evening · i-exit
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Inkpurr | _(new)_ | …chỉ có một ta ra về. đúng ta thật. |
-| Prismell | _(new)_ | Ta không bao giờ nói tạm biệt, cưng à. Ta rời sân khấu. |
+| Inkpurr | _(new)_ | …chỉ có một ta ra về thôi. ta thật đó. |
+| Prismell | _(new)_ | Ta không nói tạm biệt đâu cưng. Ta chỉ rời sân khấu thôi. |
 
 ### c8.evening · just-off
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Crackle | _(new)_ | Bọn ta đi đây. |
-| Fizz | _(new)_ | LÀ ĐI VỀ NHA! KHÔNG PHẢI ĐI LỆCH TÔNG ĐÂU! |
+| Fizz | _(new)_ | ĐI THẲNG VỀ NHÀ! HẾT LỆCH TÔNG RỒI! |
 
 ### c8.evening · roads-open
 
@@ -430,14 +430,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Wombolder | _(new)_ | Đường thông rồi. Đấu Trường giờ là của bạn đó. |
 | Wombolder | _(new)_ | Bác Cragmuff nói vẫn chỉ MỘT trận thôi đó. |
-| the player's reply | _(new)_ | Lần trước là cả làng luôn mà. |
+| the player's reply | _(new)_ | Lần trước là cả làng cùng lên luôn mà. |
 | the player's reply | _(new)_ | Đua coi ai tới trước! |
 
 ### c8.evening · good-at-waiting
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Tidefin | _(new)_ | Bạn lâu quá đó. Mình chờ cho. …Giờ mình chờ giỏi rồi. |
+| Tidefin | _(new)_ | Bạn lâu quá đó. Để mình chờ. …Giờ mình chờ giỏi rồi. |
 
 ### c8.evening · its-manners
 
@@ -463,10 +463,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | caption in the fight | Đứng ngay dưới nó. | Đứng ngay bên dưới. |
 | caption in the fight | Chọc bể nó. Ba cái. | Chọc vỡ bong bóng. Đánh ba cái. |
-| caption in the fight | Bắt cái đèn có bóng. | Bắt cái đèn lồng có bóng. |
+| caption in the fight | Bắt cái đèn có bóng. | Bắt cái đèn lồng có bóng đổ. |
 | caption in the fight | Bước lên ấn vừa thấy. | Bước lên rune bạn vừa thấy. |
 | caption in the fight | Nhận ánh sáng. Nhắm qua Lumoth. | Đón lấy ánh sáng. Rọi về phía Lumoth. |
-| caption in the fight | Giữ vòng. Đi ngược gió. | Giữ vòng tròn. Đi ngược gió. |
+| caption in the fight | Giữ vòng. Đi ngược gió. | Đứng vững trong vòng. Đi ngược gió. |
 | caption in the fight | _same_ | Đánh Fizz lúc dải sét sáng nhất. |
 | caption in the fight | _(new)_ | Cindrake: Bé trốn rồi. Không sao. Làm lại nha. Nhẹ hơn chút. |
 | caption in the fight | _same_ | Halcyra: Ngắm, thở, chờ… chờ… bây giờ! |
@@ -480,7 +480,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | bark | _same_ | Nặng. Tốt. |
 | bark | Trẫm CỐ TÌNH chui vô đó! | Trẫm CỐ Ý chui vào mà! |
-| bark | Cái đó. …Giỏi. | cái đó. …giỏi lắm. |
+| bark | Cái đó. …Giỏi. | đúng cái đó. …giỏi lắm. |
 | bark | _same_ | ưm… xong rồi ăn vặt nha… |
 | bark | Đừng giữ một mình nha cưng. | Đừng giữ một mình chứ cưng. |
 | bark | HA! Bám chắc vô! | HA! Bám cho chắc! |

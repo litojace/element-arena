@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _(new)_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _(new)_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _(new)_ | Los siete ya volvieron a afinar. | _(new)_ | 七只守音兽都找回了音。 |
+| caption | _(new)_ | Los siete ya volvieron a afinar. | _(new)_ | 七只守音兽都找回了自己的音。 |
 | caption | _(new)_ | Y el Son sigue sonando mal. | _(new)_ | 可共鸣听起来还是不对。 |
 
 ### c8.opening · where-you-started
@@ -118,7 +118,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Pyranda | _same_ | Lumiwick me dijo: no dejes que la apaguen. Y yo no entendí. | _same_ | Lumiwick跟我说：别让他们把它弄灭。当时我没听懂。 |
+| Pyranda | _same_ | Lumiwick me dijo: no dejes que la apaguen. Y yo no entendí. | Lumiwick跟我说：别让他们把它弄灭。当时我没听懂。 | Lumiwick跟我说过：别让谁把它弄灭。当时我没听懂。 |
 | Cindrake | _same_ | …Aquí nadie apaga nada. | _same_ | ……谁也不会弄灭它。 |
 
 ### c8.reveal · mystowl
@@ -126,7 +126,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Cree que el mundo tiembla por su culpa. Por eso aguanta la respiración. | _same_ | 它以为世界摇晃都是因为自己，所以一直屏着呼吸。 |
-| Mystowl | _same_ | No les dije nada. | _same_ | 我没有说。 |
+| Mystowl | _same_ | No les dije nada. | 我没有说。 | 我没告诉你们。 |
 | Mystowl | _same_ | No me habrían escuchado. | _same_ | 说了，你们也不会听。 |
 | Mystowl | _same_ | Ahora sí escuchan. | _same_ | 现在，你们在听了。 |
 
@@ -222,19 +222,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | Una voz nueva. Temblorosa. Y siete voces grandes temblaron con ella. | _(new)_ | 新嗓子，唱得颤颤的。七个大嗓子也跟着颤了起来。 |
+| Auralynx | _(new)_ | Una voz nueva. Temblorosa. Y siete voces grandes temblaron con ella. | _(new)_ | 一个新的声音，颤颤的。七个大大的声音，也跟着颤了起来。 |
 
 ### c8.seed · tried-to-hush
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | Luego llegamos a gritos. Quiso callarse. Pero un recién nacido no puede. | _(new)_ | 后来我们吵吵嚷嚷地来了。它想忍住不唱。可刚学会唱，哪忍得住。 |
+| Auralynx | _(new)_ | Luego llegamos a gritos. El bebé quiso callarse, pero no aguantaba mucho. | _(new)_ | 后来我们吵吵嚷嚷地来了。它想忍住不唱。可刚学会唱，哪忍得住。 |
 
 ### c8.seed · seven-leaned-in
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Auralynx | _(new)_ | Y cada vez que lo lograba, todos se inclinaban a esperar la nota. | _(new)_ | 可它每次一安静，大家就都探过身去，等着听。 |
+| Auralynx | _(new)_ | Y cada vez que se callaba, los siete se inclinaban a esperar la nota. | _(new)_ | 可它每次一安静，那七只就都探过身去，等着听。 |
 | Coilemur | _(new)_ | Nadie puede estar derecho mientras espera una nota. | _(new)_ | 等着一个音的时候，谁也站不直。 |
 
 ### c8.seed · just-new
@@ -256,7 +256,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Lumiwick | _(new)_ | Una luz pequeña con miedo a apagarse. Las reconozco al instante. | _(new)_ | 一点小小的光，害怕熄灭。这种光，我一眼就认得出。 |
+| Lumiwick | _(new)_ | Una luz pequeña con miedo a apagarse. A esas las reconozco al instante. | _(new)_ | 一点小小的光，害怕熄灭。这种光，我一眼就认得出。 |
 | Pyranda | _(new)_ | No la apagamos. | _(new)_ | 我们没有把它弄灭。 |
 | Lumiwick | _(new)_ | …JA. Bien. | _(new)_ | ……哈。很好。 |
 
@@ -373,13 +373,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Auralynx | _(new)_ | Nadie. El Aura nunca fue una nota. | _(new)_ | 谁也不用守。灵气从来就不是一个音。 |
 | Auralynx | _(new)_ | Es lo que se oye cuando dos notas se encuentran. | _(new)_ | 那是两个音相遇时，你听见的声音。 |
-| Auralynx | _(new)_ | La creas desde tu primer saludo. | _(new)_ | 从你第一次打招呼起，你就一直在奏响它。 |
+| Auralynx | _(new)_ | La vienes creando desde tu primer saludo. | _(new)_ | 从你第一次打招呼起，你就一直在奏响它。 |
 
 ### c8.evening · eight-jets
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _(new)_ | Esa noche. Ocho chorros, y ninguno perdió el compás. | _(new)_ | 那天傍晚。八道水柱，一拍都没漏。 |
+| caption | _(new)_ | Esa noche. Ocho chorros de agua, y ninguno perdió el compás. | _(new)_ | 那天傍晚。八道水柱，一拍都没漏。 |
 
 ### c8.evening · the-bench
 
@@ -408,7 +408,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Snoozaku | _(new)_ | mm. La mejor siesta en semanas. Nadie soñó nada malo. | _(new)_ | 唔。几个星期来最香的一觉。谁都没做噩梦。 |
-| Cragmuff | _(new)_ | …Hmpf. Sube cuando quieras. No toques. Lo voy a sentir. | _(new)_ | ……哼。想来随时上来。不用敲门。我感觉得到。 |
+| Cragmuff | _(new)_ | …Hmpf. Sube cuando quieras. Sin tocar la puerta. Siento tus pasos. | _(new)_ | ……哼。想来随时上来。不用敲门。我感觉得到。 |
 
 ### c8.evening · i-exit
 
@@ -437,7 +437,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Tidefin | _(new)_ | Cuánto tardaste. Yo espero. …Ahora se me da bien. | _(new)_ | 你可真慢。我等你。……现在我很会等了。 |
+| Tidefin | _(new)_ | Cuánto tardas. Yo te espero. …Ahora se me da bien. | _(new)_ | 你可真慢。我等你。……现在我很会等了。 |
 
 ### c8.evening · its-manners
 
@@ -466,19 +466,19 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption in the fight | _same_ | Atrapa el farol que tiene sombra. | _same_ | 接住有影子的那盏灯笼。 |
 | caption in the fight | _same_ | Pisa la runa que viste. | _same_ | 踩上刚才看到的符文。 |
 | caption in the fight | _same_ | Toma la luz. Apúntala a Lumoth. | 接住光，瞄准 Lumoth。 | 接住光，照向Lumoth。 |
-| caption in the fight | _same_ | Aguanta en el círculo. Camina contra el viento. | _same_ | 守住圈，顶着风走。 |
+| caption in the fight | _same_ | Aguanta en el círculo. Camina contra el viento. | 守住圈，顶着风走。 | 守在圈里，顶着风走。 |
 | caption in the fight | Dale a Fizz cuando la cinta brille más. | Dale a Fizz cuando más brille su cinta. | 丝带最亮时打 Fizz。 | 趁带子最亮的时候打Fizz。 |
 | caption in the fight | _(new)_ | Cindrake: Se escondió. No pasa nada. Otra vez. Más suave. | _(new)_ | Cindrake：它躲起来了。没关系。再来。轻一点。 |
 | caption in the fight | _same_ | Halcyra: Apunta, respira, espera… espera… ¡ya! | _same_ | Halcyra：瞄准，呼吸，等…等…就是现在。 |
 | caption in the fight | Wombolder: Podrías quedarte quieto, ¿eh? Son modales. | Wombolder: También puedes no moverte, ¿eh? Es de buena educación. | Wombolder：你站着别动也行啊。这是规矩。 | Wombolder：你站着别动也行啊。这是礼貌。 |
-| caption in the fight | _same_ | Auralynx: Hacen falta dos. | Auralynx：要两个人才响。 | Auralynx：得有两个才行。 |
+| caption in the fight | _same_ | Auralynx: Hacen falta dos. | Auralynx：要两个人才响。 | Auralynx：得两个一起，才会响。 |
 | caption in the fight | La ronda: empate. | Amistoso: empate. | 过招：平局。 | 切磋：平局。 |
 
 ### The Octave, stage T4: what each Keeper says
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| bark | _same_ | Pesa. Bien. | _same_ | 沉。很好。 |
+| bark | _same_ | Pesa. Bien. | 沉。很好。 | 真沉。很好。 |
 | bark | _same_ | ¡Me metí A PROPÓSITO! | _same_ | 朕是故意钻进去的！ |
 | bark | Ese. …Bien hecho. | ese. …bien hecho. | 就是那盏。……干得好。 | 就是那个。……干得好。 |
 | bark | mm… y luego un snack… | mm… y luego un bocadito… | 嗯……然后吃点零食…… | 唔……然后吃点点心…… |
@@ -510,4 +510,4 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Notebook | _(new)_ | Buscábamos la nota equivocada. Era un bebé que aguantaba la respiración. | _(new)_ | 我们一路追着错音跑。原来是个屏着呼吸的小宝宝。 |
-| Notebook | _(new)_ | No era una nota equivocada. Era nueva. A las nuevas les toca un amistoso. | _(new)_ | 它不是错的，只是新来的。新来的都要先切磋一场。 |
+| Notebook | _(new)_ | No era una nota equivocada. Era nueva. Y a las caras nuevas, un amistoso. | _(new)_ | 它不是错的，只是新来的。新来的都要先切磋一场。 |

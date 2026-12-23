@@ -12,7 +12,7 @@ ko: 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예�
 en: All seven are in tune.
 vi: Cả bảy Thú Giữ Nốt đều đã đúng nốt trở lại.
 es: Los siete ya volvieron a afinar.
-zh: 七只守音兽都找回了音。
+zh: 七只守音兽都找回了自己的音。
 ja: 七人とも、元の音に戻った。
 ko: 키퍼 일곱이 모두 자기 음을 찾았어요.
 = +story.finale.previously.stillWrong | caption
@@ -32,7 +32,7 @@ ja: 前回：何かが返事をした。まちがった音は、きみが旅を�
 ko: 지난 이야기: 뭔가가 대답했어요. 틀린 음은 내가 처음 출발한 곳에 있어요.
 = +story.finale.previously.everybody | caption
 en: On the way back, we picked up everybody.
-vi: Trên đường quay về, tụi mình rủ theo đủ hết mọi người.
+vi: Trên đường quay về, tụi mình rủ hết mọi người đi cùng.
 es: De regreso, fuimos sumando a todo el mundo.
 zh: 回来的路上，我们把大家都带上了。
 ja: 帰り道で、みんなを連れてきた。
@@ -170,11 +170,11 @@ en: Did you see that? They were helping each other up.
 vi: Thấy không? Hai Echo đó đỡ nhau đứng dậy.
 es: ¿Viste eso? Se ayudaban a levantarse.
 zh: 看见了吗？它们在互相扶着站起来。
-ja: 今の見た？お互いに、助け起こしてたぞ。
+ja: 今の見た？助け合って、起き上がってたぞ。
 ko: 봤어요? 서로 일으켜 주고 있었어요.
 = story.finale.firstTussle | Auralynx
 en: That was a first tussle. You can always tell.
-vi: Đó là lần đầu hai người họ giao lưu. Nhìn là biết liền.
+vi: Đó là lần giao lưu đầu tiên của hai người nào đó. Nhìn là biết liền.
 es: Fue el primer amistoso de esos dos. Siempre se nota.
 zh: 那是它们俩第一次切磋。这种事，一看就知道。
 ja: あれは、ふたりのはじめての手合わせだね。見ればわかるよ。
@@ -238,9 +238,9 @@ ko: 이거예요. 이게 그 틀린 음이에요. 처음부터 이게 다였어�
 en: Lumiwick told me: don't let them snuff it. I didn't know what it meant.
 vi: Lumiwick dặn mình: đừng để ai dập tắt nốt đó. Lúc đó mình không hiểu.
 es: Lumiwick me dijo: no dejes que la apaguen. Y yo no entendí.
-zh: Lumiwick跟我说：别让他们把它弄灭。当时我没听懂。
+zh: Lumiwick跟我说过：别让谁把它弄灭。当时我没听懂。
 ja: Lumiwickに言われたの。「あれを、消させないで」って。意味がわからなかった。
-ko: Lumiwick이 그걸 끄지 못하게 해 달랬어요. 그땐 무슨 뜻인지 몰랐어요.
+ko: Lumiwick이 그랬어요. 아무도 그걸 못 끄게 하라고. 그땐 무슨 뜻인지 몰랐어요.
 = story.finale.nobodysSnuffing | Cindrake
 en: …Nobody's snuffing anything.
 vi: …Không ai dập tắt gì hết.
@@ -254,13 +254,13 @@ en: It thinks the world shakes because of it. So it holds its breath.
 vi: Bé tưởng vì bé mà cả thế giới rung. Nên bé nín thở.
 es: Cree que el mundo tiembla por su culpa. Por eso aguanta la respiración.
 zh: 它以为世界摇晃都是因为自己，所以一直屏着呼吸。
-ja: 世界が揺れるのは自分のせいだと思っている。だから、息を止めている。
-ko: 세상이 흔들리는 게 자기 때문인 줄 알아요. 그래서 숨을 참고 있어요.
+ja: この子は、世界が揺れるのは自分のせいだと思って、息を止めている。
+ko: 아기는 세상이 자기 때문에 흔들리는 줄 알아요. 그래서 숨을 참고 있어요.
 = story.finale.didntSay | Mystowl
 en: I didn't say.
 vi: Mình biết từ lâu rồi, mà không nói.
 es: No les dije nada.
-zh: 我没有说。
+zh: 我没告诉你们。
 ja: わたし、言わなかった。
 ko: 제가 말을 안 했어요.
 = story.finale.wouldnt | Mystowl
@@ -369,7 +369,7 @@ ko: 네가 심은 거야?!
 == c8.seed · day-we-met
 = story.finale.dayWeMet | Terradon
 en: You planted it the day we met. The Hum had a wobble that day, too.
-vi: Bạn già trồng đúng bữa hai ta quen nhau. Bữa đó Tiếng Ngân cũng bị lệch.
+vi: Bạn già trồng bé đúng bữa mình quen nhau. Bữa đó Tiếng Ngân cũng bị lệch.
 es: Lo sembraste el día que nos conocimos. Ese día el Son también desafinaba.
 zh: 是你在我们认识那天种的。那天，共鸣也跑调了。
 ja: 出会った日に、おまえさんが植えたんじゃ。あの日も、ひびきがずれておった。
@@ -387,7 +387,7 @@ en: And the wobble stopped! I thought you'd fixed it.
 vi: Rồi hết lệch thật! Tôi cứ tưởng bạn già sửa xong rồi.
 es: ¡Y dejó de desafinar! Creí que ya lo habías arreglado.
 zh: 后来真的不跑调了！我还以为你修好了。
-ja: そしたら、ずれが止まったんじゃ！おまえさんが直したと思うたぞ。
+ja: そしたら、ずれがおさまったんじゃ！おまえさんが直したと思うたぞ。
 ko: 그러더니 멀쩡해졌지! 나는 자네가 다 고친 줄 알았네.
 = story.finale.didFixIt | Mossloth
 en: I did fix it. I just didn't say how long it takes.
@@ -401,7 +401,7 @@ en: I was going to water it. …Then I sat down.
 vi: Mình định đi tưới nước. …Rồi mình ngồi xuống nghỉ một chút.
 es: Iba a regarla. …Y entonces me senté.
 zh: 本来要给它浇水的。……然后，我就坐下了。
-ja: 水をやるつもりだったの。…それで、ちょっと座ったら。
+ja: 水をやるつもりだったの。…で、ちょっと座ったら、そのまま。
 ko: 물을 주려고 했어요. …그러다 잠깐 앉았죠.
 == c8.seed · ask-the-gardener
 = story.finale.askGardener | Terradon
@@ -416,7 +416,7 @@ en: I forgot to write who.
 vi: Mà quên ghi người làm vườn là ai.
 es: Olvidé poner quién era.
 zh: 可我忘了写园丁是谁。
-ja: 誰が庭師かは、書き忘れた。
+ja: 誰が庭師かは、書き忘れてしもうた。
 ko: 그런데 정원사가 누군지를 안 적었지 뭔가.
 == c8.seed · very-polite
 = story.finale.rightPastYou | Tidefin
@@ -503,7 +503,7 @@ en: It slept for a hundred years. This season it woke up, and heard a song.
 vi: Bé ngủ suốt một trăm năm. Mùa này bé thức dậy, nghe Tiếng Ngân đang hát.
 es: Durmió cien años. Esta temporada despertó y oyó una canción.
 zh: 它睡了一百年。这个季节，它醒了，听见了一首歌。
-ja: 百年、眠ってたの。この季節に目を覚ましたら、歌が聞こえた。
+ja: 百年、眠ってたの。最近やっと目を覚ましたら、歌が聞こえた。
 ko: 백 년을 잤어요. 이번 계절에 깨어나 보니, 노래가 들린 거예요.
 = story.finale.sangAlong | Auralynx
 en: So it sang along.
@@ -514,7 +514,7 @@ ja: だから、一緒に歌ったんだよ。
 ko: 그래서 따라 부른 거죠.
 = +story.finale.singingAlong | Fizz
 en: It was singing ALONG! All that time!
-vi: Vậy là bé HÁT THEO! Suốt từ hồi đó tới giờ!
+vi: Vậy là bé HÁT CHUNG với bọn ta! Suốt từ hồi đó tới giờ!
 es: ¡Cantaba CON NOSOTROS! ¡Todo este tiempo!
 zh: 原来它是在跟着唱！从头到尾都是！
 ja: 一緒に歌ってたんだ！ずっと、ずっと！
@@ -522,27 +522,27 @@ ko: 따라 부른 거였어! 그동안 내내!
 == c8.seed · seven-wobbled
 = +story.finale.newVoice | Auralynx
 en: New voice. Wobbly. And seven big ones wobbled with it.
-vi: Giọng mới, còn run lắm. Vậy là bảy giọng lớn cũng run theo.
+vi: Giọng mới, còn run lắm. Nên bảy giọng lớn cũng run theo.
 es: Una voz nueva. Temblorosa. Y siete voces grandes temblaron con ella.
-zh: 新嗓子，唱得颤颤的。七个大嗓子也跟着颤了起来。
+zh: 一个新的声音，颤颤的。七个大大的声音，也跟着颤了起来。
 ja: はじめての、ふるえる声。大きな七つの声も、つられてふるえたの。
 ko: 처음 내는, 떨리는 목소리. 그래서 큰 목소리 일곱도 같이 떨렸어요.
 == c8.seed · tried-to-hush
 = +story.finale.triedToHush | Auralynx
 en: Then we came, shouting. It tried to hush. You can't, when you're new.
 vi: Rồi tụi mình la hét kéo tới. Bé ráng nín. Mà mới biết hát thì đâu nín nổi.
-es: Luego llegamos a gritos. Quiso callarse. Pero un recién nacido no puede.
+es: Luego llegamos a gritos. El bebé quiso callarse, pero no aguantaba mucho.
 zh: 后来我们吵吵嚷嚷地来了。它想忍住不唱。可刚学会唱，哪忍得住。
-ja: そこへ、わたしたちが大声で来た。だまろうとしても、新しい子には無理なの。
-ko: 그러다 우리가 떠들며 왔죠. 참아 보려 했지만, 갓 태어나면 그게 안 돼요.
+ja: そこへ、わたしたちが大声で来た。だまりたくても、生まれたてには無理なの。
+ko: 그러다 우리가 떠들며 왔죠. 아기는 참아 보려 했지만, 갓 태어나면 그게 안 돼요.
 == c8.seed · seven-leaned-in
 = +story.finale.leanedIn | Auralynx
 en: And every time it did hush, everybody leaned in, waiting.
-vi: Mà hễ bé nín được là ai cũng nghiêng người tới, chờ nghe tiếp.
-es: Y cada vez que lo lograba, todos se inclinaban a esperar la nota.
-zh: 可它每次一安静，大家就都探过身去，等着听。
-ja: やっとだまると、今度はみんなが身を乗り出して、続きを待った。
-ko: 그러다 조용해지면, 다들 몸을 기울이고 다음 음을 기다렸고요.
+vi: Mà hễ bé nín được là cả bảy cùng nghiêng tới, chờ nghe tiếp.
+es: Y cada vez que se callaba, los siete se inclinaban a esperar la nota.
+zh: 可它每次一安静，那七只就都探过身去，等着听。
+ja: やっとだまると、今度は七人が身を乗り出して、続きを待った。
+ko: 그래도 가끔 조용해지면, 일곱이 다 몸을 기울이고 다음 음을 기다렸고요.
 = +story.finale.standStraight | Coilemur
 en: You can't stand up straight when you're waiting for a note.
 vi: Đang chờ một nốt thì đâu ai đứng thẳng được.
@@ -579,7 +579,7 @@ vi: Vậy chỗ bị rung mà cả đám mình ngồi lên…
 es: Entonces, eso que temblaba cuando nos sentamos todos…
 zh: 那我们大家坐过的、一直晃的那块地方……
 ja: じゃあ、みんなで座った、あの揺れてたところは…
-ko: 그럼 우리가 다 같이 앉았던 그 흔들리는 자리는…
+ko: 그럼 우리가 다 같이 앉았을 때 흔들리던 건…
 = +story.finale.wasKicking | Cragmuff
 en: …Was kicking.
 vi: …Là bé đang đạp.
@@ -591,7 +591,7 @@ ko: …이 아이의 발길질이었군.
 = +story.finale.smallLight | Lumiwick
 en: A small light, scared of going out. I know one when I see one.
 vi: Một đốm sáng nhỏ, sợ bị tắt. Ta nhìn là nhận ra liền.
-es: Una luz pequeña con miedo a apagarse. Las reconozco al instante.
+es: Una luz pequeña con miedo a apagarse. A esas las reconozco al instante.
 zh: 一点小小的光，害怕熄灭。这种光，我一眼就认得出。
 ja: 消えるのがこわい、小さな光。そういうのは、ひと目でわかるよ。
 ko: 꺼질까 봐 무서워하는 작은 빛. 그런 건 보면 딱 알아요.
@@ -645,7 +645,7 @@ en: …It's shy.
 vi: …Bé mắc cỡ.
 es: …Le da vergüenza.
 zh: ……它害羞了。
-ja: …はずかしいんだ。
+ja: …はずかしがってる。
 ko: …부끄러운가 봐.
 == c8.shy · nobody-look
 = +story.finale.nobodyLook | Tidelotl
@@ -658,14 +658,14 @@ ko: 아무도 보지 마라! 왕실의 명이다!
 == c8.shy · had-it-too
 = +story.finale.stageFright | Prismell
 en: Stage fright, darling. We've all had it.
-vi: Run sân khấu đó cưng. Ai trong bọn ta cũng từng bị.
+vi: Lên sân khấu ai mà không run, cưng. Bọn ta ai cũng từng run.
 es: Pánico escénico, cariño. A todos nos ha pasado.
 zh: 这叫怯场，亲爱的。我们都有过。
 ja: あがってるのよ、ダーリン。誰にでもあることよ。
 ko: 무대 공포증이에요, 자기. 다들 겪어 봤죠.
 = +story.finale.iveHadIt | Prismell
 en: …I've had it.
-vi: …Ta cũng từng bị.
+vi: …Ta cũng từng run.
 es: …A mí también.
 zh: ……我也有过。
 ja: …わたしにも、あったわ。
@@ -680,14 +680,14 @@ ja: 歌うのがこわかったら、どうやって自分の音を見つける�
 ko: 노래하는 게 무서우면, 자기 음을 어떻게 찾아요?
 = story.finale.sameAsIDid | Pyranda
 en: Same as I did. S-somebody bumps into you, and there it is.
-vi: Giống mình hồi đó. C-có ai đụng vào một cái là nghe ra nốt liền.
+vi: Giống mình hồi đó. C-có ai va trúng một cái là nghe ra nốt liền.
 es: Como me pasó a mí. A-alguien choca contigo, y ahí está.
 zh: 跟我那时候一样。有、有谁撞你一下，音就响了。
 ja: わたしのときと同じだよ。だ、誰かがぶつかってきて、そしたら鳴るの。
 ko: 저도 그랬어요. 누, 누가 와서 부딪히면, 바로 들려요.
 = story.finale.neverBumped | Auralynx
 en: It's never bumped into anybody.
-vi: Bé chưa từng đụng ai hết.
+vi: Mà bé thì chưa từng được ai va trúng hết.
 es: Nunca ha chocado con nadie.
 zh: 它还从来没跟谁撞过。
 ja: この子、まだ誰ともぶつかったことがないの。
@@ -748,10 +748,10 @@ ko: 도!
 == c8.bump · dirt-in-my-eye
 = +story.finale.sameNoteHigher | Terradon
 en: Same note as mine. Higher.
-vi: Cùng một nốt với cụ. Mà cao hơn.
+vi: Cùng nốt ĐÔ với cụ. Mà cao hơn.
 es: La misma nota que la mía. Más aguda.
 zh: 跟我是同一个音。只是更高。
-ja: わしと同じ音じゃ。もっと高いがの。
+ja: わしと同じ音じゃ。ずっと高いがの。
 ko: 나와 같은 음이구나. 더 높을 뿐.
 = +story.finale.seedToAMountain | Terradon
 en: That's what a seed does to a mountain.
@@ -791,7 +791,7 @@ ja: Cindrake二号。
 ko: Cindrake 2호요.
 = +story.finale.needsAnEntrance | Prismell
 en: It needs an entrance, darling. A fanfare.
-vi: Bé cần một màn ra mắt chứ cưng. Một khúc nhạc chào: fanfare.
+vi: Bé cần một màn ra mắt chứ cưng. Phải có kèn fanfare đàng hoàng!
 es: Merece una gran entrada, cariño. Con trompetas. Una fanfare.
 zh: 得有个隆重的登场，亲爱的。吹起号来，来段fanfare。
 ja: 登場は華やかにしなきゃ、ダーリン。ファンファーレ、fanfareよ。
@@ -806,7 +806,7 @@ ja: …子鹿だよ。fawnだ。
 ko: …아기 사슴이야. fawn.
 = +story.finale.fanFawnFawnfare | Fizz
 en: FAN! FAWN! FAWNFARE!
-vi: FAN! FAWN! FAWNFARE!
+vi: FAN! FAWN! TÊN BÉ LÀ FAWNFARE!
 es: ¡FAN! ¡FAWN! ¡FAWNFARE!
 zh: FAN！FAWN！FAWNFARE！
 ja: FAN！FAWN！FAWNFARE！
@@ -821,14 +821,14 @@ ja: ド〜
 ko: 도~
 = +story.finale.stoppedWincing | caption
 en: Everywhere, all at once, everybody stopped wincing.
-vi: Khắp mọi nơi, cùng một lúc, không còn ai nhăn mặt nữa.
+vi: Cùng một lúc, ở khắp mọi nơi, không còn ai nhăn mặt nữa.
 es: En todas partes, a la vez, se acabaron las muecas.
 zh: 到处都一样。就在同一刻，大家紧皱的眉头都松开了。
 ja: あちこちで、いっせいに、みんなのしかめっ面が消えた。
 ko: 온 세상에서, 한꺼번에, 다들 찡그린 얼굴을 폈어요.
 = +story.finale.whoseChair | Spike
 en: Ohhh. So THAT'S whose chair that is.
-vi: Ồ. Thì ra cái ghế đó là của BÉ.
+vi: Ồ. Thì ra cái ghế thứ tám là của BÉ.
 es: Ahhh. Conque ESA silla era para el bebé.
 zh: 哦——原来那把椅子是它的。
 ja: ああ。あのいす、この子のだったんだ。
@@ -865,16 +865,16 @@ ja: ふたつの音が出会った時に、聞こえるものだよ。
 ko: 두 음이 만날 때 들리는 소리예요.
 = +story.finale.sinceHello | Auralynx
 en: You've been making it since your first hello.
-vi: Bạn đã tạo ra nó từ lời chào đầu tiên tới giờ.
-es: La creas desde tu primer saludo.
+vi: Từ lời chào đầu tiên tới giờ, bạn vẫn luôn tạo ra nó đó.
+es: La vienes creando desde tu primer saludo.
 zh: 从你第一次打招呼起，你就一直在奏响它。
 ja: きみは、最初のあいさつの時から、ずっと鳴らしてたんだよ。
-ko: 처음 인사한 날부터 쭉, 직접 만들어 온 거예요.
+ko: 우리한테 처음 인사한 날부터 쭉, 그 소리를 내 왔잖아요.
 == c8.evening · eight-jets
 = +story.finale.eightJets | caption
 en: That evening. Eight jets, and not one of them missed a beat.
-vi: Tối hôm đó. Tám tia nước, không tia nào lỡ nhịp.
-es: Esa noche. Ocho chorros, y ninguno perdió el compás.
+vi: Tối hôm đó, ở đài phun nước. Tám tia, không tia nào lỡ nhịp.
+es: Esa noche. Ocho chorros de agua, y ninguno perdió el compás.
 zh: 那天傍晚。八道水柱，一拍都没漏。
 ja: その日の夕方。八本の噴水は、一拍もとばさなかった。
 ko: 그날 저녁. 물줄기 여덟이 한 박자도 놓치지 않았어요.
@@ -918,11 +918,11 @@ ko: …그땐 꼭 깨워 줘요.
 == c8.evening · everybody-visits
 = +story.finale.byRoyalOrder | Tidelotl
 en: By royal order: everybody visits everybody. …I mean, please.
-vi: Lệnh hoàng gia: ai cũng phải tới thăm nhau. …Ý trẫm là, làm ơn.
+vi: Lệnh hoàng gia: ai cũng phải tới thăm nhau. …Ờ thì, trẫm xin đó.
 es: Por orden de la Corona: todos visitan a todos. …Digo, por favor.
 zh: 王室有令：大家都要互相串门。……朕是说，拜托了。
 ja: 王の命令である：みな、たがいに遊びに行くこと。…その、おねがい。
-ko: 왕실의 명이다: 모두 서로 놀러 다녀라. …그러니까, 제발.
+ko: 왕실의 명이다: 모두 서로 놀러 다녀라. …아니, 부탁이다.
 = +story.finale.tuesdays | Lumiwick
 en: I'll drop by. Tuesdays. HAH.
 vi: Ta sẽ ghé chơi. Mỗi thứ Ba. HA.
@@ -933,29 +933,29 @@ ko: 놀러 올게요. 화요일마다. 하.
 == c8.evening · dont-knock
 = +story.finale.bestNap | Snoozaku
 en: mm. Best nap in weeks. Nobody dreamed anything bad.
-vi: ưm. Mấy tuần rồi mới ngủ ngon vậy. Không ai mơ thấy ác mộng.
+vi: ưm. Mấy tuần rồi mới ngủ ngon vậy. Không ai gặp ác mộng hết.
 es: mm. La mejor siesta en semanas. Nadie soñó nada malo.
 zh: 唔。几个星期来最香的一觉。谁都没做噩梦。
 ja: んむ。何週間ぶりかの、いいお昼寝。誰も悪い夢を見なかった。
 ko: 음. 몇 주 만에 제일 잘 잤어요. 아무도 악몽을 안 꿨어요.
 = +story.finale.dontKnock | Cragmuff
 en: …Hmph. You can come up any time. Don't knock. I'll feel it.
-vi: …Hừ. Muốn lên lúc nào thì lên. Khỏi gõ cửa. Ta cảm nhận được.
-es: …Hmpf. Sube cuando quieras. No toques. Lo voy a sentir.
+vi: …Hừ. Muốn lên lúc nào thì lên. Khỏi gõ cửa. Bước chân tới là ta biết.
+es: …Hmpf. Sube cuando quieras. Sin tocar la puerta. Siento tus pasos.
 zh: ……哼。想来随时上来。不用敲门。我感觉得到。
 ja: …フン。いつでも来い。ノックはいらん。揺れでわかる。
 ko: …흥. 언제든 올라와라. 노크는 필요 없다. 느껴질 테니.
 == c8.evening · i-exit
 = +story.finale.onlyOneOfMe | Inkpurr
 en: …only one of me is leaving. the right one.
-vi: …chỉ có một ta ra về. đúng ta thật.
+vi: …chỉ có một ta ra về thôi. ta thật đó.
 es: …solo se va uno de mí. el de verdad.
 zh: ……走的只有一个我。是真的那个。
 ja: …帰るぼくは、ひとりだけ。本物のぼく。
 ko: …가는 나는 하나뿐이야. 진짜 나.
 = +story.finale.iExit | Prismell
 en: I never say goodbye, darling. I exit.
-vi: Ta không bao giờ nói tạm biệt, cưng à. Ta rời sân khấu.
+vi: Ta không nói tạm biệt đâu cưng. Ta chỉ rời sân khấu thôi.
 es: Yo nunca me despido, cariño. Yo salgo de escena.
 zh: 我从不说再见，亲爱的。我只谢幕。
 ja: さよならは言わないわ、ダーリン。退場するだけ。
@@ -970,7 +970,7 @@ ja: じゃ、このへんで席を外すよ。
 ko: 우린 이만 나갈게.
 = +story.finale.notOffKey | Fizz
 en: NOT OFF-KEY! JUST OFF!
-vi: LÀ ĐI VỀ NHA! KHÔNG PHẢI ĐI LỆCH TÔNG ĐÂU!
+vi: ĐI THẲNG VỀ NHÀ! HẾT LỆCH TÔNG RỒI!
 es: ¡NOS VAMOS! ¡PERO NO DE TONO!
 zh: 是走了！不是走调！
 ja: 外すのは席だけ！音は外さない！
@@ -988,11 +988,11 @@ en: Cragmuff says you still get ONE match.
 vi: Bác Cragmuff nói vẫn chỉ MỘT trận thôi đó.
 es: Cragmuff dice que sigue siendo UN solo amistoso.
 zh: Cragmuff说了，还是只能打一场。
-ja: Cragmuffが言ってた。やっぱり、一度だけだってさ。
+ja: Cragmuffが言ってた。手合わせは、やっぱり一度だけだってさ。
 ko: Cragmuff가 그러는데, 이번에도 딱 한 판이래.
 = +story.finale.wholeVillage | the player's reply
 en: It was the whole village.
-vi: Lần trước là cả làng luôn mà.
+vi: Lần trước là cả làng cùng lên luôn mà.
 es: La otra vez fue toda la aldea.
 zh: 上次可是全村都上了。
 ja: 前は、村のみんなでやったよね。
@@ -1007,11 +1007,11 @@ ko: 누가 먼저 가나 시합해요!
 == c8.evening · good-at-waiting
 = +story.finale.goodAtWaiting | Tidefin
 en: Took you long enough. I'll wait. …I'm good at it now.
-vi: Bạn lâu quá đó. Mình chờ cho. …Giờ mình chờ giỏi rồi.
-es: Cuánto tardaste. Yo espero. …Ahora se me da bien.
+vi: Bạn lâu quá đó. Để mình chờ. …Giờ mình chờ giỏi rồi.
+es: Cuánto tardas. Yo te espero. …Ahora se me da bien.
 zh: 你可真慢。我等你。……现在我很会等了。
-ja: 遅かったね。待ってるよ。…もう、待つのは得意なんだ。
-ko: 한참 걸렸네요. 기다릴게요. …이젠 기다리는 거 잘해요.
+ja: 遅いなあ。待ってるよ。…もう、待つのは得意なんだ。
+ko: 한참 걸리네요. 기다릴게요. …이젠 기다리는 거 잘해요.
 == c8.evening · its-manners
 = +story.finale.itsManners | caption
 en: It's manners.
@@ -1053,7 +1053,7 @@ ja: 割ろう。3回当てて。
 ko: 터뜨려요. 세 번 쳐요.
 = story.line.finaleNoteMi | caption in the fight
 en: Catch the one with a shadow.
-vi: Bắt cái đèn lồng có bóng.
+vi: Bắt cái đèn lồng có bóng đổ.
 es: Atrapa el farol que tiene sombra.
 zh: 接住有影子的那盏灯笼。
 ja: 影のあるランタンをつかまえよう。
@@ -1074,9 +1074,9 @@ ja: 光を受けて、Lumothに向けよう。
 ko: 빛을 받아 Lumoth에게 비춰요.
 = story.line.finaleNoteLa | caption in the fight
 en: Hold the ring. Walk into the wind.
-vi: Giữ vòng tròn. Đi ngược gió.
+vi: Đứng vững trong vòng. Đi ngược gió.
 es: Aguanta en el círculo. Camina contra el viento.
-zh: 守住圈，顶着风走。
+zh: 守在圈里，顶着风走。
 ja: 輪の中で耐えて。風に向かって歩こう。
 ko: 원 안에서 버텨요. 바람을 향해 걸어요.
 = story.line.finaleNoteTi | caption in the fight
@@ -1111,7 +1111,7 @@ ko: Wombolder: 가만히 있어도 돼. 그게 예의야.
 en: Auralynx: It takes two.
 vi: Auralynx: Phải có hai người mới được.
 es: Auralynx: Hacen falta dos.
-zh: Auralynx：得有两个才行。
+zh: Auralynx：得两个一起，才会响。
 ja: Auralynx：ふたりいないと、鳴らないの。
 ko: Auralynx: 둘이 있어야 울려요.
 = story.line.finaleDraw | caption in the fight
@@ -1126,7 +1126,7 @@ ko: 대련: 무승부.
 en: Heavy. Good.
 vi: Nặng. Tốt.
 es: Pesa. Bien.
-zh: 沉。很好。
+zh: 真沉。很好。
 ja: 重い。よし。
 ko: 무겁다. 좋다.
 = story.octave.bark.re | bark
@@ -1138,7 +1138,7 @@ ja: わざと入ったのだ！
 ko: 일부러 들어간 거다!
 = story.octave.bark.mi | bark
 en: That one. …Well done.
-vi: cái đó. …giỏi lắm.
+vi: đúng cái đó. …giỏi lắm.
 es: ese. …bien hecho.
 zh: 就是那个。……干得好。
 ja: それだ。…よくやった。
@@ -1227,7 +1227,7 @@ en: Seven notes, one gap. Show it where it goes.
 vi: Bảy nốt, một chỗ trống. Chỉ cho bé biết chỗ của bé.
 es: Siete notas y un hueco. Muéstrale cuál es su lugar.
 zh: 七个音，一个空位。告诉它，它的位置在哪儿。
-ja: 七つの音と、ひとつのすき間。この子の場所を教えてあげよう。
+ja: 七つの音と、ひとつのすき間。この子に、居場所を教えてあげよう。
 ko: 음 일곱과 빈자리 하나. 어디가 제자리인지 알려 줘요.
 = +story.why.finale-t5 | card
 en: It's new. You know what to do.
@@ -1247,7 +1247,7 @@ ko: 틀린 음을 쫓아갔더니, 숨을 참고 있는 아기였어요.
 = +story.sofar.finale.two | Notebook
 en: It wasn't wrong. It was new. New ones get a tussle.
 vi: Bé không sai. Bé là nốt mới. Mới tới thì phải giao lưu một trận.
-es: No era una nota equivocada. Era nueva. A las nuevas les toca un amistoso.
+es: No era una nota equivocada. Era nueva. Y a las caras nuevas, un amistoso.
 zh: 它不是错的，只是新来的。新来的都要先切磋一场。
 ja: まちがいじゃなくて、新しい音だった。はじめましては、まず手合わせ。
 ko: 틀린 게 아니라 새로 온 거였어요. 새로 오면 대련 한판이죠.

@@ -330,7 +330,7 @@ ja: …へえ。いい眺め。
 ko: …와. 경치 좋네요.
 = story.ch4.dome.otherMallet | Astrabun
 en: I left my other mallet there.
-vi: Mình để quên cái chày kia ở trên đó.
+vi: Mình còn một cái chày nữa, để quên ở trên đó.
 es: Dejé allá mi otro mazo.
 zh: 我另一根木槌落在那儿了。
 ja: もう一本の杵、あそこに置いてきちゃった。
