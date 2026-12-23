@@ -23,6 +23,7 @@ import {
 import {
   drawHoops,
   hoopsNow,
+  twinSignAt,
 } from "../../apps/client/src/boss-skills/storm-twins/mirror";
 import { meetingPlace } from "../../apps/client/src/boss-skills/storm-twins/moments";
 import {
@@ -302,6 +303,16 @@ describe("Polarity", () => {
 });
 
 describe("Mirror Charge", () => {
+  it("hangs each twin's sign beside its head, off its own face and the other's", () => {
+    for (const dx of [-400, -150, -90, 90, 150, 400]) {
+      const p = { x: 800, y: 300 },
+        other = { x: 800 + dx, y: 320 },
+        at = twinSignAt(p, other);
+      // A bell is about 60 px to each side of its middle, its sign about 32.
+      for (const twin of [p, other])
+        expect(Math.abs(at.x - twin.x), `${dx}`).toBeGreaterThan(80);
+    }
+  });
   it.each([0, 1, 4, 6])("has a hoop for each hit it needs after %i", (hits) => {
     const { placed } = shown(
       false,

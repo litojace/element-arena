@@ -113,6 +113,16 @@ function tether(stage: Stage, from: Point, to: Point, sign: number) {
     }
   }
 }
+/** Where a twin's half hangs: beside its head, its face clear (px). */
+const BESIDE = { x: 92, y: -92, over: 70 };
+/** On the side away from the other twin; over its head as they pass. */
+export function twinSignAt(p: Point, other: Point | undefined): Point {
+  const turn = smooth(((other?.x ?? p.x + 60) - p.x + 60) / 120) * Math.PI;
+  return {
+    x: p.x + BESIDE.x * Math.cos(turn),
+    y: p.y + BESIDE.y - BESIDE.over * Math.sin(turn),
+  };
+}
 /** Everybody's sign, and whom each has to hit (once, for both twins). */
 export function drawMirrorSigns(stage: Stage, m: StormMirror) {
   const now = stage.state.time,
@@ -144,15 +154,16 @@ export function drawMirrorSigns(stage: Stage, m: StormMirror) {
   for (const t of m.twins) {
     const p = twinAt(stage, t.id);
     if (!p) continue;
-    const y = p.y + TWIN_BADGE.y,
+    const other = m.twins.find((o) => o.id !== t.id),
+      { x, y } = twinSignAt(p, other && twinAt(stage, other.id)),
       done = t.hits >= t.need;
-    drawBattery(stage, halfOf(t.sign), p.x, y, {
+    drawBattery(stage, halfOf(t.sign), x, y, {
       scale: 1.1,
       age,
       alpha: done ? 0.6 : 1,
     });
-    if (done) drawCheck(stage, p.x + 24, y + 16);
-    else countdown(stage, p.x, y, TWIN_BADGE.r + 8, left, STORM.cream);
+    if (done) drawCheck(stage, x + 24, y + 16);
+    else countdown(stage, x, y, TWIN_BADGE.r + 8, left, STORM.cream);
   }
 }
 
