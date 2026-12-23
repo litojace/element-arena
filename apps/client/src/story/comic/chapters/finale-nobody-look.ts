@@ -86,7 +86,8 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           },
         ],
         actors: [
-          ...holding(),
+          // (Tidefin would stand behind Crackle, under its words.)
+          ...holding().filter(({ who }) => who !== "tidefin"),
           {
             who: "cragmuff",
             pose: "idle",
@@ -133,9 +134,9 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           {
             who: "crackle",
             line: "story.finale.itsShy",
-            left: 72,
-            right: 9,
-            top: 18,
+            left: 66,
+            right: 14,
+            top: 20,
             at: 5400,
           },
         ],
@@ -160,10 +161,11 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           },
         ],
         actors: [
-          // (Glacelle would stand under Tidelotl's words, Mystowl behind
-          // Shadopus.)
+          // (Cindrake and Glacelle would stand under Tidelotl's words, Mystowl
+          // behind Shadopus.)
           ...holding("up").filter(
-            ({ who }) => who !== "glacelle" && who !== "mystowl",
+            ({ who }) =>
+              who !== "cindrake" && who !== "glacelle" && who !== "mystowl",
           ),
           ...TWINS_AWAY,
           {
@@ -232,7 +234,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             line: "story.finale.nobodyLook",
             left: 10,
             right: 52,
-            top: 6,
+            top: 1,
             at: DECREE,
             voice: "shout",
           },
@@ -275,16 +277,16 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           {
             who: "prismell",
             line: "story.finale.stageFright",
-            left: 12,
-            right: 50,
+            left: 16,
+            right: 46,
             top: 6,
             at: 900,
           },
           {
             who: "prismell",
             line: "story.finale.iveHadIt",
-            left: 18,
-            right: 56,
+            left: 24,
+            right: 50,
             top: 28,
             at: 4200,
           },

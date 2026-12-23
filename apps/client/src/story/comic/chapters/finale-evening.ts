@@ -108,7 +108,7 @@ const KEEPERS: readonly ComicActor[] = [
   floats("inkpurr", { x: 72.5, bottom: 60, height: 14 }),
   // The string of lights hangs between them.
   floats("crackle", { x: 41.4, bottom: 46, height: 13 }, { facing: "right" }),
-  floats("fizz", { x: 58.6, bottom: 46, height: 13 }, { facing: "right" }),
+  floats("fizz", { x: 64, bottom: 46, height: 13 }, { facing: "right" }),
   // In the pond, its water in front of it (THE_POND).
   floats("tidelotl", { x: 81.6, bottom: 12.6, height: 32 }, { on: "the pond" }),
 ];
@@ -121,6 +121,7 @@ const FRIENDS: readonly ComicActor[] = [
   round("astrabun", 21.2, "far", "right"),
   round("mystowl", 27.6, "far", "right"),
   round("lumoth", 33.7, "far", "right"),
+  round("halcyra", 5.4, "near", "right"),
   round("tidefin", 11.6, "near", "right"),
   round("coilemur", 18, "near", "right"),
   round("pyranda", 24.4, "near", "right"),
@@ -128,7 +129,6 @@ const FRIENDS: readonly ComicActor[] = [
   round("auralynx", 36.6, "near", "right"),
   // … and the right.
   round("shadopus", 73.6, "far", "left"),
-  round("halcyra", 64.3, "far", "left"),
   round("wombolder", 57, "near", "left"),
   round("voltkit", 61.8, "near", "left"),
   round("glacelle", 92, "near", "left"),
@@ -221,8 +221,8 @@ const onTheBenchTheySay: ComicPanel = {
     {
       who: "mossloth",
       line: "story.finale.sortItselfOut",
-      left: 10,
-      right: 58,
+      left: 26,
+      right: 44,
       top: 6,
       at: 500,
     },
@@ -270,8 +270,8 @@ const howBig: ComicPanel = {
       who: "fizz",
       line: "story.finale.howBig",
       voice: "shout",
-      left: 48,
-      right: 34,
+      left: 34,
+      right: 42,
       top: 4,
       at: 500,
     },

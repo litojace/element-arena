@@ -90,8 +90,8 @@ const SETTLES = { at: 2000, ms: 800 };
  * have something to say nearest.
  */
 const THE_HUNT: readonly Standing[] = [
-  ["wombolder", 25, HALL_ROW.far, 27],
-  ["glacelle", 28.3, HALL_ROW.far, 27],
+  ["wombolder", 25.7, HALL_ROW.far, 27],
+  ["glacelle", 28.8, HALL_ROW.far, 27],
   ["auralynx", 31.4, HALL_ROW.far, 27],
   ["lumoth", 55, HALL_ROW.far, 27],
   ["halcyra", 64.6, HALL_ROW.far, 27],
@@ -155,7 +155,6 @@ const FAR_SIDE: readonly (readonly [...Standing, nth: number])[] = [
   ["coilemur", 53, 49, 17.5, 4],
   ["astrabun", 58.5, 49, 17.5, 3],
   ["halcyra", 63, 42, 18.5, 2],
-  ["duskveil", 35.4, 42, 18.5, 7],
 ];
 const turnsRound = ([
   who,
@@ -907,7 +906,7 @@ export const FINALE_REVEAL: Comic = {
               line: "story.finale.halfRight",
               left: 2,
               right: 67,
-              top: 9,
+              top: 2,
               at: 1900,
             },
             {
