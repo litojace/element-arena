@@ -8,7 +8,7 @@
 import { HABITS } from "../habits";
 import { fromThere, type Slot } from "../rooms/slots";
 import type { RoomMap } from "../rooms/types";
-import { behindFighters, feetShow, mayRest, type Sight } from "../sight";
+import { behindFighters, feetShow, type Sight } from "../sight";
 import { mustLook, type Way } from "../faces";
 import { ALONG, SPEED, turnsIn } from "../moves/gaits";
 import type { Leg } from "../moves/paths";
@@ -21,6 +21,7 @@ import {
   givesAt,
   illSeen,
   isSeen,
+  isUncovered,
   inTheAir,
   NEAR,
   taken,
@@ -312,7 +313,7 @@ export function createWorld({
   }
 
   const muchBetter = (to: Slot, than: Slot) =>
-    !mayRest(asked.sight, than.shown) ||
+    !isUncovered(asked.sight, than) ||
     !feetShow(asked.sight, than.feet) ||
     behindFighters(asked.sight, to.box) <
       behindFighters(asked.sight, than.box) - 0.1;

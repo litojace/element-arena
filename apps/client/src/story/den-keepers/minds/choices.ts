@@ -4,13 +4,14 @@
  * and what each gives this one now. Changes nobody.
  */
 import { overlap } from "../rooms/fits";
-import { BEHIND_A_HEAD, type Slot } from "../rooms/slots";
+import { BEHIND_A_HEAD, restingView, type Slot } from "../rooms/slots";
 import type { Box } from "../rooms/types";
 import {
   badlySeen,
   behindFighters,
   feetShow,
   grown,
+  hangsClear,
   mayRest,
   openAir,
   underSigns,
@@ -63,9 +64,15 @@ export const taken = (lives: readonly Life[], me?: Life): Box[] =>
 /** How much of one here is behind something, 0 to 1. */
 export const hiding = (sight: Sight, { box }: Slot) =>
   behindFighters(sight, box) + underSigns(sight, box);
+/** Whether no control is over a place, but for a little of one on the floor. */
+export const isUncovered = (sight: Sight, slot: Slot) =>
+  mayRest(sight, slot.shown) &&
+  (restingView(slot) !== "wall" || hangsClear(sight, slot.shown));
 /** Not where one should be found: hidden, or with a fighter under its feet. */
-export const illSeen = (sight: Sight, { box, feet }: Slot) =>
-  badlySeen(sight, box) || !feetShow(sight, feet);
+export const illSeen = (sight: Sight, slot: Slot) =>
+  badlySeen(sight, slot.box) ||
+  !isUncovered(sight, slot) ||
+  !feetShow(sight, slot.feet);
 /** More of it behind the fighters than this, and it is hidden. */
 const HALF = 0.5;
 /**
@@ -77,7 +84,7 @@ export const isSeen = (
   { id, looks }: Pick<Life, "id" | "looks">,
   slot: Slot,
 ) =>
-  mayRest(sight, slot.shown) &&
+  isUncovered(sight, slot) &&
   feetShow(sight, slot.feet) &&
   hiding(sight, slot) <= HALF &&
   !looksWorn(sight, slot.box) &&
@@ -152,16 +159,21 @@ export function overAHead(a: Slot, b: Slot) {
   return side > HAIR && down.takes[1] - up.takes[3] < HEADROOM;
 }
 const STACKED = 2;
-/** With a whole wall free nobody hangs by a fighter's ear or hand. */
-const TOUCHES = 0.8;
 /** Between it on a wall and a fighter, units. */
 const CLEAR_OF = 10;
 /** Whether it would be at a fighter's side there, on a wall. */
-const touches = ({ fighters }: Sight, { surface, box }: Slot) =>
-  surface.kind === "wall" &&
+const touches = ({ fighters }: Sight, slot: Slot) =>
+  restingView(slot) === "wall" &&
   fighters.some(({ parts }) =>
-    parts.some((p) => overlap(p, grown(box, CLEAR_OF))),
+    parts.some((p) => overlap(p, grown(slot.box, CLEAR_OF))),
   );
+/** With a whole wall free nobody hangs by a fighter's ear or hand. */
+function besideNobody(sight: Sight, places: readonly Slot[]) {
+  const apart = places.filter((s) => !touches(sight, s));
+  return apart.some((s) => restingView(s) === "wall") ? apart : places;
+}
+/** And where none is free, rather on the floor or a ledge. */
+const TOUCHES = 2;
 const HIDES = 0.3;
 
 /** How well a place suits it now. */
@@ -266,15 +278,18 @@ function goodOf(
     least = Math.min(...places.map((p) => p.hides)),
     here = from && hiding(sight, from),
     most = here === undefined ? Infinity : Math.max(WELL_SEEN, here);
-  return places
-    .filter(({ slot, hides }) =>
-      slot.surface.kind === "floor"
-        ? least > 0 && here !== 0 && !climbs
-          ? hides <= Math.min(most, least + slack)
-          : hides === 0
-        : hides <= Math.min(most, Math.max(A_CORNER, least + SLACK)),
-    )
-    .map((p) => p.slot);
+  return besideNobody(
+    sight,
+    places
+      .filter(({ slot, hides }) =>
+        slot.surface.kind === "floor"
+          ? least > 0 && here !== 0 && !climbs
+            ? hides <= Math.min(most, least + slack)
+            : hides === 0
+          : hides <= Math.min(most, Math.max(A_CORNER, least + SLACK)),
+      )
+      .map((p) => p.slot),
+  );
 }
 
 /** The best place for it now, other than where it is. */

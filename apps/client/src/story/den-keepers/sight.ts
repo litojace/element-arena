@@ -168,6 +168,21 @@ export const openAir = (sight: Sight, box: Box) => {
   );
 };
 
+/**
+ * What floats in the room: cards, names and buttons. The menu's slab reaches
+ * the screen's edge: it is the picture's frame, and one may be next to it.
+ */
+export const floating = ({ controls, view }: Sight) =>
+  controls.filter(([x0]) => x0 > view[0] + 1);
+/**
+ * Whether one flat on a wall at `box` keeps as far from what floats there as
+ * fliers do: right under a card it would seem to hang from it.
+ */
+export const hangsClear = (sight: Sight, box: Box) => {
+  const room = grown(box, sight.berth);
+  return !floating(sight).some((c) => overlap(room, c));
+};
+
 /** Room to be at `box` for a moment, in the middle of something. */
 export const roomFor = (sight: Sight, box: Box) =>
   covered(box, sight.view) > 1 - 1e-6 && !isPressed(sight, box);

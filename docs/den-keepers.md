@@ -123,11 +123,12 @@ fighters, every control and name. `sight.ts` judges places with it:
   turns back in the open, nearby or in the next gap: not behind a fighter,
   off the screen or behind the menu, nor behind a Keeper at rest where there
   is room not to.
-- Nobody rests under a control. Walking past behind one is fine: the
-  control takes the tap. The invite sign is bare words with a wider box to
-  press round them that nobody sees: one may stand behind less than half of
-  that box, never behind its plus or word, and never with its own middle
-  there, where a finger aims (`BEHIND_SIGN`).
+- Nobody rests under a control: on the floor a little of one may be behind
+  it, on a wall or a window it keeps 12 px from every card, name and button.
+  Walking past behind one is fine: the control takes the tap. The invite sign
+  is bare words with a wider box to press round them that nobody sees: one
+  may stand behind less than half of that box, never behind its plus or word,
+  and never with its own middle there, where a finger aims (`BEHIND_SIGN`).
 - Nobody rests on a raised top (an alcove, a sill, a cap) where a fighter
   hides its feet: it would read as standing on the fighter (`feetShow`). Nor
   on one right over another small Keeper's head (`overAHead`).
