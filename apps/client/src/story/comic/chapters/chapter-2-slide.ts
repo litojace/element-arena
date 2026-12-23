@@ -139,7 +139,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           {
             text: "mm~",
             // From Flurry's mouth, off every face.
-            x: 28.5,
+            x: 31,
             bottom: 13,
             tilt: -6,
             size: "soft",
