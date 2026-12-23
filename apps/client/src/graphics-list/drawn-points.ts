@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
-import { COMMAND, FOLLOWED_BY } from "./graphics-commands";
-import { arcSegments } from "./graphics-render";
+import { COMMAND, FOLLOWED_BY } from "./commands";
+import { arcSegments } from "../graphics-render";
 
 /**
  * How much shape a Graphics layer holds: the points of every path it fills

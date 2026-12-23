@@ -1,8 +1,11 @@
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { drawnPoints } from "../../apps/client/src/fx-drawn-points";
+import { drawnPoints } from "../../apps/client/src/graphics-list/drawn-points";
 import { Fx } from "../../apps/client/src/fx-engine";
-import { COMMAND, FOLLOWED_BY } from "../../apps/client/src/graphics-commands";
+import {
+  COMMAND,
+  FOLLOWED_BY,
+} from "../../apps/client/src/graphics-list/commands";
 import { arcSegments } from "../../apps/client/src/graphics-render";
 
 const layer = (...commands: number[]) => ({ commandBuffer: commands }) as never;

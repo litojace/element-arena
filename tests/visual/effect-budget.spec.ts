@@ -58,7 +58,7 @@ const LIMITS = {
   /** Live particles (the engine's hard cap is 700). */
   particles: 450,
   /**
-   * Points of the shapes drawn on the effect layers (fx-drawn-points.ts):
+   * Points of the shapes drawn on the effect layers (graphics-list/drawn-points.ts):
    * about twice Mossloth's 19,514 of 22 Dec 2026, the heaviest ultimate.
    */
   points: 40_000,
@@ -117,7 +117,7 @@ type Peak = {
   softCover: number;
   particles: number;
   glows: number;
-  /** Points of the shapes drawn (fx-drawn-points.ts). */
+  /** Points of the shapes drawn (graphics-list/drawn-points.ts). */
   points: number;
 };
 /** What went over `limits`, in words. */
