@@ -65,7 +65,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "初回クリア",
   "storymap.reward.paid": "初回クリア · 受け取り済み",
 
-  "storymap.book.sofar": "ここまで",
+  "storymap.book.sofar": "これまでのお話",
   "storymap.book.stamp": "章のスタンプ",
   "storymap.book.stamp.got": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",

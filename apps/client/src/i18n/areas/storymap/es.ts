@@ -60,7 +60,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.encore.opens": "Encore con 3 estrellas",
   "storymap.encore.won": "Encore · superado",
   "storymap.encore.line":
-    "La misma fase, mucho más difícil. Sin monedas, pura gloria.",
+    "La misma etapa, mucho más difícil. Sin monedas, pura gloria.",
   "storymap.reward": "Primera vez",
   "storymap.reward.paid": "Primera vez · cobrado",
 
