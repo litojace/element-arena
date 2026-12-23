@@ -12,6 +12,21 @@ export const storyC2 = {
   // Its name, over every page.
   "story.ch2.kicker": "Chapter 2",
   "story.ch2.title": "Tide's Out",
+  // Each comic's own, in the order they come.
+  "story.ch2.pearls.title": "A Game of Marbles",
+  "story.ch2.wreck.title": "Alone, Obviously",
+  "story.ch2.roof.title": "The Whole Fleet",
+  "story.ch2.roofClear.title": "All Clear",
+  "story.ch2.slide.title": "Oops",
+  "story.ch2.rules.title": "That's the Rules",
+  "story.ch2.ice.title": "Don't Tell Puddle",
+  "story.ch2.reeds.title": "Just Some Moss",
+  "story.ch2.came.title": "Better Late",
+  "story.ch2.stuck.title": "Somebody Very Rude",
+  "story.ch2.marsh.title": "Say That Slower",
+  "story.ch2.practice.title": "The Ice Road",
+  "story.ch2.idol.title": "By Royal Order",
+  "story.ch2.ending.title": "Who Stays",
   // Previously (panel 0).
   "story.ch2.before.hum":
     "Seven Keepers hold the Hum, the song under everything.",
@@ -198,8 +213,7 @@ export const storyC2 = {
   "story.why.c2-t1": "Keep up with Tidefin, or it goes alone.",
   "story.why.c2-t2":
     "The gems are Coral's pearls. Beat the tide and Echoes to them.",
-  "story.why.c2-s2":
-    "Two Echoes in the Captain's boat, on a roof. Clear them off.",
+  "story.why.c2-s2": "Echoes in the Captain's boat, on a roof. Clear them off.",
   "story.why.c2-t3": "Echoes are riding the tide in. Everything's faster.",
   "story.why.c2-t4": "The winner slides first. Glacelle wants to slide first.",
   "story.why.c2-s1":

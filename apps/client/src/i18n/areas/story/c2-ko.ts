@@ -5,6 +5,21 @@ import type { storyC2 } from "./c2-en";
 const lines: Lines<typeof storyC2> = {
   "story.ch2.kicker": "2장",
   "story.ch2.title": "물이 빠지면",
+  // Each comic's own, in the order they come.
+  "story.ch2.pearls.title": "구슬치기",
+  "story.ch2.wreck.title": "당연히 혼자서",
+  "story.ch2.roof.title": "함대 전체",
+  "story.ch2.roofClear.title": "정리 끝",
+  "story.ch2.slide.title": "앗",
+  "story.ch2.rules.title": "그게 규칙이에요",
+  "story.ch2.ice.title": "Puddle한테는 비밀",
+  "story.ch2.reeds.title": "그냥 이끼",
+  "story.ch2.came.title": "늦게라도",
+  "story.ch2.stuck.title": "아주 무례한 애",
+  "story.ch2.marsh.title": "천천히 다시 말해 줘요",
+  "story.ch2.practice.title": "얼음길",
+  "story.ch2.idol.title": "왕실의 명",
+  "story.ch2.ending.title": "누가 남을까",
   "story.ch2.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
   "story.ch2.before.count":
@@ -182,7 +197,7 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t2":
     "보석이 바로 Coral의 진주예요! 밀물과 에코보다 먼저 모아요.",
   "story.why.c2-s2":
-    "지붕 위 Barnacle 선장의 배에 에코가 둘 있어요. 내려오게 해요.",
+    "지붕 위 Barnacle 선장의 배에 에코들이 있어요. 내려오게 해요.",
   "story.why.c2-t3": "에코들이 밀물을 타고 와요. 모든 게 더 빨라져요.",
   "story.why.c2-t4": "이기면 먼저 타요. Glacelle도 먼저 타고 싶대요.",
   "story.why.c2-s1":
