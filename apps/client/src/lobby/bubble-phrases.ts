@@ -1,4 +1,4 @@
-import { esc } from "./ui/components";
+import { esc } from "../ui/components";
 
 /**
  * A spoken line cut after each clause's punctuation, for the Lobby

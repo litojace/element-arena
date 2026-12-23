@@ -7,7 +7,7 @@ import {
   POKED_QUIPS,
   type Quip,
 } from "../../apps/client/src/lobby-quips";
-import { bubbleMarkup } from "../../apps/client/src/bubble-phrases";
+import { bubbleMarkup } from "../../apps/client/src/lobby/bubble-phrases";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
@@ -77,7 +77,7 @@ async function measureAll(page: Page, lines: string[]) {
           })
           .map((phrase) => phrase.textContent);
       const out = lines.map(({ line, markup }) => {
-        // As the game fills it (bubble-phrases.ts).
+        // As the game fills it (lobby/bubble-phrases.ts).
         copy.innerHTML = markup;
         const r = copy.getBoundingClientRect();
         return {

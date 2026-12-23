@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   bubbleMarkup,
   bubblePhrases,
-} from "../../apps/client/src/bubble-phrases";
+} from "../../apps/client/src/lobby/bubble-phrases";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 
 it("cuts a line after each clause, its marks kept with the words before", () => {

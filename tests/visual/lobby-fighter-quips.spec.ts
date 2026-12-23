@@ -1,4 +1,4 @@
-import { bubbleMarkup } from "../../apps/client/src/bubble-phrases";
+import { bubbleMarkup } from "../../apps/client/src/lobby/bubble-phrases";
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
