@@ -30,3 +30,5 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   match on #1616's floor (0.65), scaled so the fighter is the same size. Real
   game pictures; the moments of a turn differ. The match pictures in 2 to 4,
   those in 5 and the older one in 6 are from before this rule.
+- `8-rune/`: Rune before and after its triangles were cut by a quarter, in a
+  match on #1616's floor and in the Lobby (the moments of a turn differ a little)
