@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { showAskedCast } from "./cast";
+import { showAskedCast, VISUAL_CAST } from "./cast";
+import { REDESIGN_HEAD_SHAPE } from "../../apps/client/src/champion-redesign/head-shape";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import { RACERS } from "../../apps/client/src/skins/modern-racing";
 import {
@@ -237,10 +238,11 @@ test("the head outline table matches each champion's art", async ({ page }) => {
   await page.evaluate("window.__name = (f) => f");
   const ids = Object.keys(CHARACTERS) as CharacterId[];
   const now = await page.evaluate(measureHeads, headShapeArt(ids));
+  const table = VISUAL_CAST ? REDESIGN_HEAD_SHAPE : HEAD_SHAPE;
   const off: string[] = [];
   for (const id of ids)
     for (const v of ["down", "left", "right", "up"] as const) {
-      const was = HEAD_SHAPE[id][v],
+      const was = table[id][v],
         is = now[`${id}/${v}`];
       const rows = was.rows.split(" ").map((p) => p.split(",").map(Number));
       const worst = Math.max(

@@ -12,6 +12,7 @@ import {
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { headOutline } from "../../apps/client/src/skins/head-fit";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import { withoutMarks } from "./head-shape-measure";
 
 export const HEADWEAR_VIEWS: Facing[] = ["down", "left", "right", "up"];
 /** Parts whose skin pieces are worn on the head. */
@@ -57,7 +58,7 @@ export interface HeadwearArt {
   facing: number;
   top: number;
   brow: number;
-  /** The champion's own skull (no skin). */
+  /** The champion's own skull (no skin), without a tuft: a hat takes its place. */
   skull: string;
   /** Every part drawn after the skull, in order, as the skin wears it. */
   over: { part: string; head: boolean; svg: string }[];
@@ -94,7 +95,7 @@ export function headwearArt(
     facing: dir === "left" ? -1 : dir === "right" ? 1 : 0,
     top: shape.top,
     brow: shape.brow,
-    skull: base("head", viewBox),
+    skull: withoutMarks(base("head", viewBox)),
     // The head's own layer too: a skin's pieces on it lie over the skull.
     over,
   };

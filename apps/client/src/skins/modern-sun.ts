@@ -12,7 +12,13 @@ import {
 import { lanternSpot, malletHead } from "./legend-details";
 import { redesignOf } from "../champion-redesign/registry";
 import { fullHeadwear, type FullHeadwear } from "./full-headwear";
-import { bandFront, curveThrough, wrapBand } from "./head-fit";
+import {
+  bandFront,
+  curveThrough,
+  headSpan,
+  layerX,
+  wrapBand,
+} from "./head-fit";
 
 /**
  * Sun Dynasty (Legendary): the court of a desert kingdom in gold and lapis.
@@ -477,10 +483,6 @@ const scales = (k: Kit, y0: number, y1: number, color: string) => {
 function band(k: Kit, y: number, _w: number, fill = GOLD, h = 5) {
   return wrapBand(k, y - 3, h, fill, GOLD_D, 0.7);
 }
-/**
- * A gold band round a hat or headcloth at y, w wide: it follows the hat's
- * own lower edge, not the head (a crown wider or narrower than the head).
- */
 /** The turns of a turban wound round the whole head, each crossing the last. */
 const crossedFolds = (on: FullHeadwear) =>
   [
@@ -496,9 +498,15 @@ const crossedFolds = (on: FullHeadwear) =>
       return curveThrough(points);
     })
     .join("");
+/** How much narrower a hat's band is drawn in profile. */
+const PROFILE_BAND = 0.85;
+/**
+ * A gold band round a hat or headcloth at y, w wide: it follows the hat's
+ * own lower edge, not the head (a crown wider or narrower than the head).
+ */
 function hatBand(k: Kit, y: number, w: number, fill = GOLD, h = 5) {
   const x = hx(k),
-    ww = k.side ? w * 0.85 : w;
+    ww = k.side ? w * PROFILE_BAND : w;
   return k.path(
     `M${x - ww} ${y + 2}Q${x} ${y - 8} ${x + ww} ${y + 2}L${x + ww - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - ww + 1} ${y + 2 + h}Z`,
     fill,
@@ -512,13 +520,27 @@ const brow = (k: Kit, y: number, _w: number) => {
   return { x, y: yy - 1 };
 };
 /**
+ * Half a headcloth's width. On a redesigned head: the head's own where the
+ * lappets hang, so that they fall outside eyes set wider apart than today's;
+ * in profile, as far as the back of the head, so that no corner stands out
+ * past it and no scalp or ear shows behind.
+ */
+function clothWidth(k: Kit, y: number, least: number) {
+  if (!redesignOf(k.id)) return least;
+  const [left, right] = headSpan(k, y + (k.side ? 2 : 8));
+  if (!k.side) return Math.max(least, (right - left) / 2);
+  return Math.abs(layerX(k, k.side < 0 ? right : left) - hx(k)) + 1;
+}
+/**
  * A striped headcloth: the cloth over the head-top in stripes, a gold brow
  * band, and from the front the two lappets falling beside the head, outside
  * the eyes; in profile one lappet behind the cheek, from behind its gathered
  * tail down the nape.
  */
-function headcloth(k: Kit, y: number, w: number, a: string, b: string) {
+function headcloth(k: Kit, y: number, least: number, a: string, b: string) {
   const x = hx(k);
+  const w = clothWidth(k, y, least);
+  const clothBand = redesignOf(k.id) ? w / PROFILE_BAND : w;
   const top = y - 30;
   const stripes = (x0: number, x1: number) => {
     let d = "";
@@ -573,7 +595,7 @@ function headcloth(k: Kit, y: number, w: number, a: string, b: string) {
       ) +
       crown +
       stripes(x - w + 6, x + w - 6) +
-      hatBand(k, y, w + 1, GOLD, 4)
+      hatBand(k, y, clothBand + 1, GOLD, 4)
     );
   return (
     lappet(-1) +
@@ -603,12 +625,11 @@ function tallCap(
     finial
   );
 }
-/** A wrapped turban: a dome in folds, the end tucked, a jewelled brooch. */
 /** A linen hood over a redesigned head, a gold band with beads at its edge. */
 function beadedHood(k: Kit, on: FullHeadwear, linen: string, fold: string) {
   const beads = Array.from({ length: 9 }, (_, i) => {
     const [x, y] = on.at(-0.88 + (i * 1.76) / 8, 0);
-    const bead = k.circle(x, f(y + 2.4), 1.5, GOLD, GOLD_D, 0.4);
+    const bead = k.circle(x, f(y + 1.9), 1.5, GOLD, GOLD_D, 0.4);
     return i % 2 ? k.lume("chase", bead, i >> 1, GOLD_L) : bead;
   }).join("");
   return on.wrap(
@@ -619,6 +640,7 @@ function beadedHood(k: Kit, on: FullHeadwear, linen: string, fold: string) {
       (k.back ? "" : beads),
   );
 }
+/** A wrapped turban: a dome in folds, the end tucked, a jewelled brooch. */
 function turban(k: Kit, y: number, w: number, fill: string, fold: string) {
   const full = fullHeadwear(k, { nape: 0.42, thick: 3.4 });
   if (full)

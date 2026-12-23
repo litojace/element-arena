@@ -1,3 +1,4 @@
+import { redesignOf } from "../champion-redesign/registry";
 import { putInPaw } from "./arm-seat";
 import type { Kit } from "./modern-designs";
 import {
@@ -1164,7 +1165,8 @@ const DETAILS: Details = {
   // Briar Bastion: a circlet of two twined briars with thorns and a rose
   // bud lit on the brow; leaves and buds on its thorned pauldrons.
   pangrove(k) {
-    const y = k.ht + 16;
+    // A redesigned face has its eyes higher: the briar sits clear above them.
+    const y = k.ht + (redesignOf(k.id) ? 10 : 16);
     const bud = (x: number, yy: number, r: number, i: number) =>
       k.path(
         `M${x - r * 1.1} ${yy + r * 0.6}Q${x} ${yy + r * 1.7} ${x + r * 1.1} ${yy + r * 0.6}Z`,
