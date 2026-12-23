@@ -104,7 +104,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.thisOne": "就是这扇。我几乎能肯定。",
   "story.ch3.row.winThemBack": "赢了，它们就把脸还给我们。准备好了吗？",
   "story.ch3.maze.title": "晕开了",
-  "story.ch3.maze.echoesOnRoof": "屋顶上有回响！先切磋一场，再找那只不笑的。",
+  "story.ch3.maze.echoesOnRoof":
+    "是以前切磋留下的回响。先跟它们打一场，再找那只不笑的。",
   "story.ch3.wick.title": "点灯的",
   "story.ch3.wick.scared": "我是点灯的。我怕黑。",
   "story.ch3.wick.why": "所以我才当了点灯的。",

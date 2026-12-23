@@ -132,7 +132,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.winThemBack": "Si ganamos, nos devuelven la cara. ¿Vamos?",
   "story.ch3.maze.title": "Tinta corrida",
   "story.ch3.maze.echoesOnRoof":
-    "¡Ecos en el techo! Primero el amistoso. Luego buscamos al que no sonríe.",
+    "Ecos de algún amistoso viejo. Primero ellos. Luego, el que no sonríe.",
   "story.ch3.wick.title": "Quien enciende los faroles",
   "story.ch3.wick.scared": "Yo enciendo los faroles. Me da miedo la oscuridad.",
   "story.ch3.wick.why": "Por eso enciendo los faroles.",

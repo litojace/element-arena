@@ -151,7 +151,7 @@ export const storyC3 = {
   // Panel 5: the maze.
   "story.ch3.maze.title": "Smudged",
   "story.ch3.maze.echoesOnRoof":
-    "Echoes on the roof! Tussle first, then we find the one not grinning.",
+    "Echoes, left by some old tussle. Them first. Then the one not grinning.",
   // Panel 5a: Wick's door.
   "story.ch3.wick.title": "The Lamplighter",
   "story.ch3.wick.scared": "I'm the lamplighter. I'm scared of the dark.",

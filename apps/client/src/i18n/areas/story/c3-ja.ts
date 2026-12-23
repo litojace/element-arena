@@ -129,7 +129,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.winThemBack": "勝てば、顔を返してくれるって。準備はいい？",
   "story.ch3.maze.title": "にじんでる",
   "story.ch3.maze.echoesOnRoof":
-    "屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。",
+    "前の手合わせが残したエコーだ。まずはあっち。それから、笑ってない子を探そう。",
   "story.ch3.wick.title": "あかり係",
   "story.ch3.wick.scared": "灯りをともす係だよ。暗いのがこわいの。",
   "story.ch3.wick.why": "だから、この係になったの。",

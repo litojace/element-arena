@@ -141,7 +141,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Thắng là tụi nó trả mặt lại cho mình. Sẵn sàng chưa?",
   "story.ch3.maze.title": "Nhòe Rồi",
   "story.ch3.maze.echoesOnRoof":
-    "Trên mái có Echo! Giao lưu trước đã, rồi mình tìm đứa không cười.",
+    "Echo do trận cũ nào đó để lại. Giao lưu trước đã, rồi tìm đứa không cười.",
   "story.ch3.wick.title": "Người Thắp Đèn",
   "story.ch3.wick.scared": "Mình là người thắp đèn. Mình sợ bóng tối.",
   "story.ch3.wick.why": "Vì vậy mình mới làm người thắp đèn.",

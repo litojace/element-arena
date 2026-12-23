@@ -126,7 +126,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.winThemBack": "이기면 얼굴을 돌려준대요. 준비됐어요?",
   "story.ch3.maze.title": "번졌다",
   "story.ch3.maze.echoesOnRoof":
-    "지붕에 에코가 있어요! 먼저 대련하고, 안 웃는 쪽을 찾아요.",
+    "옛 대련이 남긴 에코예요. 먼저 대련하고, 그다음 안 웃는 쪽을 찾아요.",
   "story.ch3.wick.title": "등불지기",
   "story.ch3.wick.scared": "저는 등불지기예요. 어둠이 무서워요.",
   "story.ch3.wick.why": "그래서 등불지기가 됐어요.",
