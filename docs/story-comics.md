@@ -196,6 +196,18 @@ measured on a real phone.
 - Whoever speaks first stands left of who answers. The other way round the
   first bubble has to be fitted over the second, and its tail is long.
 
+**Read in the order said** (`tests/visual/comic-reading-order.ts`, and the
+same rule in `bubbles/place-costs.ts`, `readFrom`): an answer stands clear to
+the right of what it answers, or begins at least half a bubble lower and no
+further left, or waits under the whole of it. No name stands on another
+bubble. Where a page can't, its cast stands in the wrong order, or it says
+too much.
+
+**Bubbles are placed by where everyone ends up.** Somebody who walks in late
+may stand under one till then: `tests/visual/comic-on-the-way.ts` finds a head
+a tenth covered for a second or more. The cure is in the staging: they wait
+somewhere else, or the line comes once they have gone.
+
 A page's replies come once its last bubble is up (or at a tap, which brings
 the whole page up at once), so nobody answers a line not said yet. Their
 room is kept till then, and it is the same with Reduce motion. On a page
@@ -204,8 +216,8 @@ answered before they are there at once.
 **Every comic in the list is read by a test**, in six languages at 667×375
 and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`):
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
-under a bubble, a tail or a name, bubbles in reading order
-(`tests/visual/comic-bubble-problems.ts` measures them from what is drawn).
+under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
+measures them from what is drawn), and the two rules above.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.
