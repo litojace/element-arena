@@ -19,6 +19,7 @@ import { stopId, type TrailStop } from "../world-model";
 import { roadPath, TRAIL_SHOWN, type TrailLayout } from "./trail-layout";
 import { trailPictureUrls } from "./trail-pictures";
 import { trailNow } from "./trail-seen";
+import { hasTurned } from "./trail-turns";
 import { isPainted, wayLayout } from "./trail-way";
 
 /** Parallax rates: the sky and far land drift slower than the ground. */
@@ -64,8 +65,11 @@ function roadMarks(layout: TrailLayout, walked: number) {
 
 export function trailMarkup(p: TrailParts) {
   const layout = wayLayout(p.stops);
-  const pictures = trailPictureUrls(p.chapter.id);
-  const walked = trailNow(p.stops, p.token).reach;
+  const { reach: walked, stars } = trailNow(p.stops, p.token);
+  const pictures = trailPictureUrls(
+    p.chapter.id,
+    hasTurned(p.chapter.id, stars),
+  );
   const tokenAt = p.token ? p.stops.indexOf(p.token) : -1;
   const token =
     tokenAt >= 0
