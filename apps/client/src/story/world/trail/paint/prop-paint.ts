@@ -72,11 +72,16 @@ export function paintOrder<T extends Pick<Placement, "kind" | "y">>(
   return [...placements].sort((a, b) => standing(a) - standing(b) || a.y - b.y);
 }
 
-/** Every prop, in that order, its lamps (if any) handed to `burner`. */
+/**
+ * Every prop, in that order, its lamps (if any) handed to `burner`; `own`
+ * is how some kinds look in this picture alone (a place that has turned).
+ */
 export function paintProps(
   c: Ctx,
   placements: readonly Placement[],
   burner?: Burner,
+  own: Partial<Record<PropKind, (c: Ctx, s: Stand) => void>> = {},
 ) {
-  for (const p of paintOrder(placements)) DRAW[p.kind](c, stand(p, burner));
+  for (const p of paintOrder(placements))
+    (own[p.kind] ?? DRAW[p.kind])(c, stand(p, burner));
 }

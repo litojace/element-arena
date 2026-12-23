@@ -7,9 +7,10 @@
 import { far, near, type SceneItem } from "../scene-item";
 import type { PropKind } from "../trail-props";
 
-/** Standing on the deck, just inside its near edge. */
+/** Standing on the deck, just inside its near edge: low enough that nothing
+ *  on it reaches up into the line the game draws along the road. */
 const deck = (kind: PropKind, along: number, size = 1, group?: string) =>
-  near(kind, along, -9, size, group);
+  near(kind, along, -3, size, group);
 /** Out on the sand before the deck, `past` its edge. */
 const sand = (kind: PropKind, along: number, past: number, size = 1) =>
   near(kind, along, 34 + past, size);
@@ -21,8 +22,8 @@ export const SHALLOWS_SCENES = {
     far("harborHouse", -190, 8, 1, "houses"),
     far("lampPost", 145, 0, 1),
     far("boatHouse", 178, 70, 0.95, "houses"),
-    deck("crate", -165, 1, "cargo"),
-    deck("crabPot", -208, 1, "cargo"),
+    deck("crate", -165, 0.86, "cargo"),
+    deck("crabPot", -205, 0.95, "cargo"),
     near("mooring", 178, -3, 0.9),
   ],
   // The lily pans under the boardwalk, where Tidefin waits.
@@ -48,7 +49,7 @@ export const SHALLOWS_SCENES = {
     far("bakery", -182, 6, 1),
     far("harborHouse", 196, 60, 0.8, "houses"),
     far("lampPost", 146, 0, 0.95),
-    deck("crate", 141, 0.88, "cargo"),
+    deck("crate", 141, 0.82, "cargo"),
     deck("crabPot", 171, 0.73, "cargo"),
   ],
   // The current: a pool the turning tide runs through, reef in it. The

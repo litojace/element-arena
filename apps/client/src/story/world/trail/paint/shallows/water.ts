@@ -186,6 +186,12 @@ const PADS = [
 export function lilyPan(c: Ctx, s: Stand) {
   const p = poolOf(s, "lilyPan");
   water(c, p, still(p));
+  floatingPads(c, s);
+}
+
+/** The pan's pads and lilies by themselves, on whatever water is there. */
+export function floatingPads(c: Ctx, s: Stand) {
+  const p = poolOf(s, "lilyPan");
   const r = rng(s.seed);
   PADS.forEach(([u, v, size], i) => {
     const x = p.cx + u * p.rx,

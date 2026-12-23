@@ -11,6 +11,8 @@
 import type { StoryChapterState } from "../../../../../../packages/shared/src/story/progress";
 
 export const TRAIL_TURNS: Readonly<Record<string, string>> = {
+  // The Flats lie dry until Tidelotl gives the tide back.
+  c2: "c2-t8",
   // Every lantern of the Gardens is out until Inkpurr gives the light back.
   c3: "c3-t8",
 };
