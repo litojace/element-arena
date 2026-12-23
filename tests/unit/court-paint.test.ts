@@ -7,13 +7,20 @@ import {
   groundBudget,
 } from "../../apps/client/src/court-paint/ground-textures";
 import {
+  floorIdOf,
   isPaintedFloor,
   isRaidArtwork,
   paintJobDensity,
   paintJobKey,
   paintJobSize,
+  worldRound,
   type PaintJob,
+  type ShownGround,
 } from "../../apps/client/src/court-paint/jobs";
+import {
+  SPIRE_LAGOON_SUMMIT_FLOOR,
+  SPIRE_SUMMIT_FLOOR,
+} from "../../apps/client/src/spire-court-rig";
 
 /*
  * A match's ground is painted across frames (court-paint/,
@@ -21,6 +28,58 @@ import {
  * show of a court used to paint and upload its floor and the pieces round
  * it in one frame on the page (3.6 s frozen at a 4x CPU throttle, #1391).
  */
+describe("the pictures a ground shows", () => {
+  const ground = (on: Partial<ShownGround>): ShownGround => ({
+    arena: "classic",
+    raid: false,
+    courtRaid: false,
+    laid: "",
+    spire: false,
+    ...on,
+  });
+  const of = (on: Partial<ShownGround>) => [
+    floorIdOf(ground(on)),
+    worldRound(ground(on)),
+  ];
+  it("are a duel court's own floor, as laid out, and no world", () => {
+    expect(of({ laid: "classic-2" })).toEqual(["court-classic-2", undefined]);
+  });
+  it("are the Coliseum's in a raid on a duel court", () => {
+    expect(of({ raid: true, courtRaid: true })).toEqual([
+      "raid-coliseum",
+      { kind: "raid-world", world: "raid-coliseum" },
+    ]);
+  });
+  it("are the raid's own arena's elsewhere", () => {
+    expect(of({ arena: "lagoon", raid: true })).toEqual([
+      "lagoon",
+      { kind: "raid-world", world: "lagoon" },
+    ]);
+  });
+  it("are the Spire's floors, under its own sky", () => {
+    const wave = { zone: 2, floor: 11, kind: "wave" } as const;
+    expect(of({ raid: true, spire: true, spireCourt: wave })).toEqual([
+      "spire-z2",
+      undefined,
+    ]);
+    expect(of({ arena: "lagoon", raid: true, spire: true })).toEqual([
+      SPIRE_LAGOON_SUMMIT_FLOOR,
+      undefined,
+    ]);
+    expect(of({ raid: true, courtRaid: true, spire: true })).toEqual([
+      SPIRE_SUMMIT_FLOOR,
+      undefined,
+    ]);
+  });
+  it("are a story court's, floor and world", () => {
+    const roots = { zone: 1, floor: 1, kind: "wave", look: "roots" } as const;
+    expect(of({ raid: true, spire: true, spireCourt: roots })).toEqual([
+      "story-roots",
+      { kind: "story-world", court: "roots" },
+    ]);
+  });
+});
+
 describe("court-paint jobs", () => {
   it("keep the texture keys and sizes the scene and tests have always used", () => {
     const at = (job: PaintJob) => ({

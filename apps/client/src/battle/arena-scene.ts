@@ -610,26 +610,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (id === this.floorArena || !this.floor || !this.ground) return;
     const courtRaid = !!court && raid;
     const standsOn = !!court && !raid;
-    const floorId = spireCourt
-      ? kit.spireFloorId(spireCourt)
-      : spire && (courtRaid || kit.hasSpireSummitArena(arena))
-        ? kit.spireSummitFloorOf(arena)
-        : courtRaid
-          ? "raid-coliseum"
-          : court
-            ? `court-${laid}`
-            : arena;
-    const raidWorld = courtRaid
-      ? "raid-coliseum"
-      : kit.isIllustratedRaidFloor(arena)
-        ? arena
-        : undefined;
+    const shown = { arena, raid, courtRaid, laid, spire: !!spire, spireCourt };
+    const floorId = kit.floorIdOf(shown);
+    const world = kit.worldRound(shown);
     const look = spireCourt?.look;
-    const world: WorldJob | undefined = look
-      ? { kind: "story-world", court: look }
-      : raid && !spire && raidWorld
-        ? { kind: "raid-world", world: raidWorld }
-        : undefined;
     // A story court is a painting: its pictures load first (story/court/).
     if (look && !kit.storyCourtLoaded(look)) return;
     // Every picture of this ground is painted across frames (court-paint/):

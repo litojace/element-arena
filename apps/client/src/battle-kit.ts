@@ -69,23 +69,17 @@ export { lastNote } from "./story/finale/last-note";
 export { touchPoint } from "./story/finale/touch-point";
 export {
   SpireCourtRig,
-  hasSpireSummitArena,
   isSpireFloorId,
   isSpireSummitFloorId,
   nextSpireCourtView,
   paintSpireFloorId,
   prewarmSpireCourt,
   spireCourtView,
-  spireFloorId,
   spireSummitArt,
   spireSummitFloorId,
-  spireSummitFloorOf,
 } from "./spire-court-rig";
 export { spireFloorTint } from "./spire-court-art";
-export {
-  isIllustratedRaidFloor,
-  paintIllustratedRaidFloor,
-} from "./raid-arena-art";
+export { paintIllustratedRaidFloor } from "./raid-arena-art";
 export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
   courtBlockFrame,
@@ -116,4 +110,6 @@ export {
   paintJobDensity,
   paintJobKey,
   worldEdge,
+  floorIdOf,
+  worldRound,
 } from "./court-paint/jobs";

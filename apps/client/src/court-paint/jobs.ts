@@ -1,4 +1,10 @@
-import { ARENAS, RULES, type CourtLayout, type Rect } from "@arena/shared";
+import {
+  ARENAS,
+  RULES,
+  type ArenaId,
+  type CourtLayout,
+  type Rect,
+} from "@arena/shared";
 import {
   COURT_APRON,
   COURT_BEYOND,
@@ -22,10 +28,14 @@ import {
   paintIllustratedRaidFloor,
 } from "../raid-arena-art";
 import {
+  hasSpireSummitArena,
   isSpireFloorId,
   isSpireSummitFloorId,
   paintSpireFloorId,
+  spireFloorId,
   spireSummitArt,
+  spireSummitFloorOf,
+  type SpireCourtView,
 } from "../spire-court-rig";
 import { drawCourtPicture } from "../story/court/court-pictures";
 import {
@@ -77,6 +87,39 @@ export type WorldJob = Extract<
   PaintJob,
   { kind: "raid-world" | "story-world" }
 >;
+/** The ground a match shows (arena-scene.ts showArena). */
+export interface ShownGround {
+  arena: ArenaId;
+  raid: boolean;
+  /** A raid fought on a duel court (the Coliseum). */
+  courtRaid: boolean;
+  /** A duel court's layout key; "" in a raid and where there is no court. */
+  laid: string;
+  /** On the Spire, or in a story room built like it. */
+  spire: boolean;
+  /** The Spire's or the story's own court, where the room has one. */
+  spireCourt?: SpireCourtView;
+}
+/** The floor it stands on (floorTexture's id). */
+export function floorIdOf(on: ShownGround): string {
+  const { arena, courtRaid, laid, spireCourt } = on;
+  if (spireCourt) return spireFloorId(spireCourt);
+  if (on.spire && (courtRaid || hasSpireSummitArena(arena)))
+    return spireSummitFloorOf(arena);
+  if (courtRaid) return "raid-coliseum";
+  return laid ? `court-${laid}` : arena;
+}
+/** The world round it: a story court's own, a raid's, or none (the Spire
+ *  keeps its sky). */
+export function worldRound(on: ShownGround): WorldJob | undefined {
+  const { arena, spireCourt } = on;
+  if (spireCourt?.look) return { kind: "story-world", court: spireCourt.look };
+  if (!on.raid || on.spire) return undefined;
+  if (on.courtRaid) return { kind: "raid-world", world: "raid-coliseum" };
+  return isIllustratedRaidFloor(arena)
+    ? { kind: "raid-world", world: arena }
+    : undefined;
+}
 /** The colour a world ends in: the camera's background past it. */
 export const worldEdge = (job: WorldJob) =>
   job.kind === "raid-world"
