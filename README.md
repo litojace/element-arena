@@ -41,5 +41,9 @@ replace the wave, rod and Mythical sheets above.
   waving, with Halcyra's wing now beside its cheek.
 - `final/wave-18-three-views.png`, `final/fishing-rod-18.png`.
 
-Not final yet: Arirang, Shadopus Grand Prix, Terradon World Shell (in
-`mythicals-36.png`).
+On the final head, 607a13b5d (claude/plaza-2-0 at d288af2): the nine costumes
+that changed last, and with them `mythicals-36.png` and `pads-collars-4x.png`.
+In those two, only the costumes that changed were taken again.
+
+- `final/last-costumes-4x.png`: at rest and at the top of the wave.
+- `final/last-costumes-plaza.png`: in the live Plaza, front, side and back.
