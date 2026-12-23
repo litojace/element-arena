@@ -60,6 +60,8 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
 const HIGH = /* glsl */ `
 float H(float s){return H0*(.93+.1*sway(s,1.));}
 const float LIP=5.;
+/** Its tongues stand this far ahead of its lip (px): seen over it from behind. */
+const float OVER=9.;
 /** The hollow under the lip: its middle, and its size. */
 vec3 barrel(float h){float r=h*ROUND;return vec3(AHEAD,h-r-LIP*1.6,r);}
 /** How far round the lip has come (an angle; 0 is level with the middle). */
@@ -84,6 +86,19 @@ float map(vec3 w){vec3 p=local(w);float s=S(p.x),u=p.y,z=p.z,h=H(s)*stands(p.x);
  float bead=length(q-tip)-(3.6+1.8*sway(s,9.)+2.2*froth(vec2(p.x,z*1.3)))*FOAMS;
  if(bead<d){d=bead;gId=2.;}
  d=smax(d,ends(p),3.);
+ // Tongues of water flicked up off the crest: the wind hooks them all one way.
+ if(TONGUES>0.){float near=1e3;
+  for(int i=-1;i<=1;i++){float g=floor(p.x/SPAN*TONGUES+.5)+float(i);
+   vec3 r=h33(vec3(mod(g,TONGUES),2.,9.));
+   float x=(g+(r.x-.5)*.45)/TONGUES*SPAN,top=H(S(x))*stands(x);
+   if(stands(x)<.5)continue;
+   float flick=1.+.25*sin((uT+r.y)*6.28318),tall=(11.+15.*r.y)*flick;
+   vec3 A=vec3(x-6.,b.x+OVER*.4,top-7.),B=vec3(x-1.,b.x+OVER,top+tall*1.2),C=vec3(x+13.+10.*r.y,b.x+OVER,top+tall*.8);
+   for(int k=0;k<5;k++){float u0=float(k)/5.,u1=u0+.2;
+    vec3 m=mix(mix(A,B,u0),mix(B,C,u0),u0),e=mix(mix(A,B,u1),mix(B,C,u1),u1)-m;
+    float w=clamp(dot(p-m,e)/dot(e,e),0.,1.);
+    near=min(near,length(p-m-e*w)-(5.2+3.*r.z)*mix(1.,.3,u0+w*.2));}}
+  d=smin(d,near,7.);}
  // Spray off the top, blown back.
  for(int i=0;i<SPRAY;i++){float n=26.+float(i)*7.,g=floor(p.x/SPAN*n+.5),gi=mod(g,n);
   vec3 r=h33(vec3(gi,float(i)*3.,5.));
@@ -132,7 +147,7 @@ vec4 paint(vec3 w,vec3 n,vec3 v,float id){
   float bend=(p.x*(1.-.25*k)+30.*sin(k*1.5)+4.*sin(p.x*.05+k*3.))/13.,own=h31(vec3(floor(bend),4.,2.));
   float run=fract(k*.8-uT+own),wide=(.1+.2*own)*sin(run*3.14159);
   float pull=(1.-smoothstep(wide-.05,wide+.05,abs(fract(bend)-.5)*2.))*step(.3,own)*smoothstep(.1,.35,k);
-  f=max(f,CRESTED*max(pull*.75,smoothstep(.88,.95,k+.14*(froth(vec2(p.x*1.2,z*1.4))-.5)+.05*sin(p.x*.13))));
+  f=max(f,CRESTED*max(pull*.75,smoothstep(.93,1.,k+.16*(froth(vec2(p.x*1.2,z*1.4))-.5)+.05*sin(p.x*.13))));
  }
  f=max(f,max(foot(p.x,u)*(1.-smoothstep(9.,16.,z)),torn(p.x,u)));
  f=max(f,spent(p));
@@ -181,6 +196,8 @@ const CURL = {
   STEEP: 0,
   /** How thick the foam on its lip is. */
   FOAMS: 1,
+  /** Tongues of water flicked off its crest, so many to a stretch. */
+  TONGUES: 0,
   /** 1: its whole crest is white, with water drawn up its back. */
   CRESTED: 0,
 };

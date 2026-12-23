@@ -17,16 +17,16 @@ const LONG = 250,
   HALF_DEEP = 45,
   /** Room for what flies off its top: nothing does off the short one. */
   ROOM = 40,
-  SHORT_ROOM = 8,
+  SHORT_ROOM = 18,
   /** Room at its foot. */
   UNDER = 6;
 
 const ENDS = `
 /** How much of it stands here: none at its two ends. */
 float stands(float x){float k=(x/HALF+1.)*.5+.02*sin(x*.06+uT*6.28318);
- // It breaks from one end: up at once to its peak, then falling away in steps.
- float up=smoothstep(.0,.30,k),down=1.-.62*smoothstep(.36,.86,k)-.34*smoothstep(.84,1.,k);
- return .04+.96*pow(up,1.1)*down*(1.+.05*sin(x*.16+uT*6.28318));}
+ // A long crest, nearly level; it tumbles in at one end before the other.
+ float up=smoothstep(.0,.24,k),down=1.-.16*smoothstep(.4,.74,k)-.80*smoothstep(.76,1.,k);
+ return .04+.96*pow(up,1.1)*down*(1.+.035*sin(x*.085+uT*6.28318));}
 /** Less than nothing within what hits: its corners are rounded off, and ragged. */
 float ends(vec3 p){vec2 q=max(abs(p.xy)-vec2(HALF,FRONT)+30.,0.);
  return length(q)-30.+7.*noise(vec3(p.xy*.11,uT*2.))*step(1.,q.x);}
@@ -64,6 +64,7 @@ const breaker = (way: Way, high = HIGH): Sculpture => {
         RAMP: 0,
         STEEP: 22,
         FOAMS: 1.6,
+        TONGUES: way === "far" ? 8 : 0,
         CRESTED: way === "far" ? 1 : 0,
       },
     }),
