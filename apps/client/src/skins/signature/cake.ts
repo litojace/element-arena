@@ -490,7 +490,7 @@ function curls(g: G, s: Stage, t: number, n: number, per: number) {
 
 export const CAKE: DrawnVictory = {
   length: LENGTH,
-  still: 1.62,
+  still: 1.2,
   reach: { w: 296, h: 190, feet: 0.68 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
