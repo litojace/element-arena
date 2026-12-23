@@ -162,7 +162,7 @@ function ribbon(
         (thick / 2) *
         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
         clamp01((0.95 - off) / 0.12) *
-        (0.12 + 0.88 * clearOfFighters(fx.fighters, x, y));
+        (0.12 + 0.88 * clearOfFighters(fx.fighters(), x, y));
     seen = Math.max(seen, half);
     upper.push({
       x: x + Math.sin(heading) * half,
@@ -240,7 +240,7 @@ function driven(
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
         force *
-        (0.2 + 0.8 * clearOfFighters(fx.fighters, x, y));
+        (0.2 + 0.8 * clearOfFighters(fx.fighters(), x, y));
     // A dark edge under each, or white would be lost on the snow.
     if (i % 4) {
       const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
@@ -280,7 +280,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
       strength *
         Math.sin(k * Math.PI) *
         0.5 *
-        clearOfFighters(fx.fighters, x, y),
+        clearOfFighters(fx.fighters(), x, y),
       0.7,
     );
   }

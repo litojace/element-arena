@@ -36,9 +36,9 @@ export const raidData = {
     "The ring closes around the marked point. Move through the teal gap or dash clear.",
   "raid.attack.light-relay": "Light Relay",
   "raid.attack.light-relay.summary":
-    "Connect skylight → raider → mirrors → heart. Hit a mirror to turn its arrow.",
+    "Connect skylight → raider → mirrors → heart. Press Turn mirror to turn an arrow.",
   "raid.attack.light-relay.tip":
-    "Stand between the skylight and a mirror. Hit mirrors to rotate them 45°. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
+    "Stand between the skylight and a mirror. Press Turn mirror beside one to turn it 45°. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
   "raid.attack.dive-bomb": "Dive Bomb",
   "raid.attack.dive-bomb.summary":
     "A locked lane marks the dive. Step sideways; avoid the burning trail.",
@@ -252,7 +252,7 @@ export const raidData = {
     "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it's small.",
   "raid.attack.dream-sequence": "Dream Sequence",
   "raid.attack.dream-sequence.summary":
-    "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    "Read your private sequence and step on the pads in order. Solo gives you 13 seconds.",
   "raid.attack.dream-sequence.tip":
     "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
   "raid.attack.twin-dream": "Twin Dream",
@@ -381,7 +381,7 @@ export const raidData = {
   "raid.chapter.somnara.2.objective":
     "Remember the stars. Follow the Quiet Zone.",
   "raid.chapter.somnara.2.detail":
-    "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+    "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 13 seconds.",
   "raid.chapter.somnara.3": "Waking Dream",
   "raid.chapter.somnara.3.objective":
     "Call clearly. Solve the dream through the attacks.",
@@ -391,7 +391,7 @@ export const raidData = {
   "raid.chapter.prismatail.1.objective":
     "Carry skylight through mirrors into the shielded heart.",
   "raid.chapter.prismatail.1.detail":
-    "Stand within the skylight ring to take the beam. Light travels up to 6 m between raiders and mirror posts, and 5.2 m into the heart. Hit a mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
+    "Stand within the skylight ring to take the beam. Light travels up to 6 m between raiders and mirror posts, and 5.2 m into the heart. Beside a mirror, press Turn mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
   "raid.chapter.prismatail.2": "High Noon",
   "raid.chapter.prismatail.2.objective":
     "Follow reflected lanes. Escape through the halo gap.",

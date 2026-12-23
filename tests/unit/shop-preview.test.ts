@@ -75,6 +75,7 @@ vi.mock("phaser", () => ({
       };
       game = {
         canvas: mock.canvas,
+        renderer: { on: vi.fn() },
         events: {
           once: (_: string, fn: () => void) => {
             mock.postRenderCallbacks.push(fn);

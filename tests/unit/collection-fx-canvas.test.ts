@@ -1,8 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-
-/** The signature entrances and victories, a file each. */
-const SCENES = "apps/client/src/skins/signature";
 
 /**
  * The Look effects draw on Phaser Graphics in a match and on the canvas
@@ -15,7 +12,7 @@ it("draws Look effects only with calls the thumbnail canvas has", () => {
     "apps/client/src/skins/collection-fx.ts",
     "apps/client/src/skins/raid-entrance-fx.ts",
     "apps/client/src/skins/raid-aura-fx.ts",
-    ...readdirSync(SCENES).map((f) => `${SCENES}/${f}`),
+    "apps/client/src/skins/raid-victory-fx.ts",
   ]
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");
