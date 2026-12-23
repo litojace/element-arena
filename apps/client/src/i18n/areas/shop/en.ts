@@ -863,7 +863,7 @@ export const shop = {
   "shop.look.candy-aura": "Sprinkle aura",
   "shop.look.candy-aura.text": "A ring of rainbow sprinkles",
   "shop.look.candy-entrance": "Gift-box entrance",
-  "shop.look.candy-entrance.text": "Pop out of a gift box",
+  "shop.look.candy-entrance.text": "The box unwraps itself. The gift? You.",
   "shop.look.candy-frame": "Cookie frame",
   "shop.look.candy-frame.text": "A frosted-cookie border",
   "shop.look.candy-victory": "Cake victory",

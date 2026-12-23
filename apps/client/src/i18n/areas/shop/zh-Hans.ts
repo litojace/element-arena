@@ -776,7 +776,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-aura": "彩糖光环",
   "shop.look.candy-aura.text": "一圈彩虹糖粒",
   "shop.look.candy-entrance": "礼盒登场",
-  "shop.look.candy-entrance.text": "从礼物盒里蹦出来",
+  "shop.look.candy-entrance.text": "礼盒自己拆开了，礼物就是你！",
   "shop.look.candy-frame": "曲奇头像框",
   "shop.look.candy-frame.text": "糖霜曲奇边框",
   "shop.look.candy-victory": "蛋糕终结",
