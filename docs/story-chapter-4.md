@@ -109,36 +109,27 @@ danger is the nightmare a wrong step brings, about three a game at 20%. The bots
 have no such chance of missing a jump or a warning beyond their level's own, and
 the mistake rate is a guess until people play.
 
-Its Encore has numbers of its own (`SNOOZAKU`,
-`keepers/snoozaku.ts`): x2.5 health, and hits 1.9 times as hard, as health alone
-beat nobody (at x1.7 Easy won 54 of 54).
+Its Encore has numbers of its own (`SNOOZAKU`, `keepers/snoozaku.ts`): x3.5
+health, and hits 1.9 times as hard, as health alone beat nobody (at x1.7 Easy won
+54 of 54). It was x2.5 until `main`'s #1607 lowered the health each extra raider
+adds to Snoozaku (1,000 to 650) and gave a party 10 s for a dream instead of 9.
+The Encore counts two people, so x2.5 and even x3.0 became too easy (79% for the
+human-like bot). At x3.5, with #1607 in (23 Dec 2026):
 
-| T8's Encore | Easy  | Normal | Human-like | Hard  |
-| ----------- | ----- | ------ | ---------- | ----- |
-| Games       | 36    | 36     | 36         | 36    |
-| Wins        | 50%   | 72%    | 78%        | 78%   |
-| Third star  | 28%   | 44%    | 67%        | 56%   |
-| Win time    | 384 s | 354 s  | 293 s      | 307 s |
+| T8's Encore at x3.5 | Easy  | Normal | Human-like | Hard  |
+| ------------------- | ----- | ------ | ---------- | ----- |
+| Games               | 432   | 432    | 2,592      | 1,296 |
+| Wins                | 58%   | 59%    | 70%        | 70%   |
+| Third star          | 40%   | 41%    | 50%        | 51%   |
+| Win time            | 422 s | 396 s  | 339 s      | 347 s |
 
-(Both measured 23 Dec 2026: no raid trait on the trail, a random one in the
-Encore, as `story-keeper.ts` gives them.)
-
-**To change when `main` comes in:** #1607 lowers the health each extra raider adds
-to Snoozaku from 1,000 to 650, and gives a party 10 s for a dream instead of 9.
-The Encore counts two people, so it gets easier; the trail counts one and stays
-the same (215 of 216 wins, 159 s, both ways). Then set `encore` to 3.5, which
-wins as often as today's x2.5. Measured on a trial merge with main 09d92f3a3
-(23 Dec 2026, `STORY_SEED=50000`, 432 games each), wins and win time:
-
-| Encore health   | Easy        | Normal      | Human-like  | Hard        |
-| --------------- | ----------- | ----------- | ----------- | ----------- |
-| x2.5, before    | not run     | not run     | 69% (297 s) | 69% (303 s) |
-| x3.0, after     | not run     | not run     | 79% (299 s) | 77% (305 s) |
-| **x3.5, after** | 53% (423 s) | 59% (399 s) | 68% (341 s) | 69% (344 s) |
-| x3.7, after     | 47% (443 s) | 56% (418 s) | 69% (359 s) | 64% (367 s) |
-
-At x3.5 the hardest hit was 93% of a full bar, never all of it. The fight is
-about 40 s longer than before.
+That is the top of what an Encore aims at (55 to 70% for the human-like bot, six
+minutes at most). At x3.7 it won 69% in 359 s, so more health makes it longer
+before it makes it harder. A run of 432 games moves by up to 5 points either way,
+with one `STORY_SEED` too: the same games don't come out twice. The hardest hit
+was 96% of a full bar, never all of it. The trail counts one person and stays the
+same: 215 of 216 won, 160 s for Normal and 137 s for the human-like bot. (No raid
+trait on the trail, a random one in the Encore, as `story-keeper.ts` gives them.)
 
 Its hardest hit is the tail: 73% of an Astrabun, 79% with the first step of
 rage. It warns for 1.25 s, and about 80 px of walking leaves it. A failed
