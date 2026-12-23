@@ -2,6 +2,7 @@ import {
   cutAt,
   floorShade,
   line,
+  nearness,
   spot,
   spread,
   strip,
@@ -119,17 +120,16 @@ function face(finer: number): Sheet[] {
 }
 const run = turning(face(1), face(2));
 
-/** The bubbles it rests on, each as large as its place asks. */
+/** The bubbles it rests on: whole behind, and under its near edge in front. */
 const BUBBLES = 10;
-function bubbles(s: AuraStage, front: boolean) {
-  for (let i = 0; i < BUBBLES; i++) {
+const bubbles = still((g, s) => {
+  const all = Array.from({ length: BUBBLES }, (_, i) => {
     const a = ((i + 0.5) / BUBBLES) * TAU;
-    if (Math.sin(a) > 0 !== front) continue;
-    const r = [6.6, 5, 5.8][i % 3] * (1 + 0.05 * swing(s, 2600, i * 0.37)),
-      p = spot(s, a, front ? 57 : 47, r * 0.9);
-    bubble(s.back, p, r);
-  }
-}
+    return { a, r: [6.6, 5, 5.8][i % 3] };
+  }).sort((p, q) => nearness(p.a) - nearness(q.a));
+  for (const { a, r } of all)
+    bubble(g, spot(s, a, nearness(a) > 0 ? 57 : 47, r * 0.9), r);
+});
 function bubble(g: G, p: Pt, r: number) {
   bead(g, p, r + 1, WATER.ink, { few: 8 });
   bead(g, p, r, WATER.lit, { few: 8 });
@@ -215,8 +215,7 @@ const axolotl = posed((g, s, a, k) => {
 export function drawTidal(s: AuraStage) {
   const turn = turnAt(s);
   floorShade(s, STREAM.out - 2, 0.45);
-  bubbles(s, false);
-  bubbles(s, true);
+  bubbles(s.back, s);
   bed(s.back, s);
   run(s.back, s, turn);
   for (const { i, a } of spread(2, turn + 1.2)) {

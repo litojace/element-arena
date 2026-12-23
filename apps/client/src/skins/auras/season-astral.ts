@@ -48,8 +48,8 @@ const SKIRT = 0x7a5fd0;
 /** How thick the platform is, and where its gold rim, its hub and its ponies
  *  are. */
 const FLOOR = {
-  r: 52,
-  rim: 47.9,
+  r: 51,
+  rim: 46.9,
   hub: 26,
   ponies: 41.5,
   thick: 6,
@@ -200,8 +200,8 @@ function pony(s: AuraStage, i: number, a: number) {
   pole(g, foot.x, foot.y, belly.y, k);
   HERD[i](g, s, belly, a, k);
   pole(g, foot.x, belly.y - 9 * k, top.y, k);
-  bead(g, top, 3.6 * k, GOLD.ink);
-  bead(g, top, 2.4 * k, GOLD.lit);
+  bead(g, top, 3.6 * k, GOLD.ink, { few: 5 });
+  bead(g, top, 2.4 * k, GOLD.lit, { few: 5 });
 }
 
 /** The platform's skirt, seen under its near edge, and its rim. */
@@ -212,16 +212,11 @@ const platform = still((g, s) => {
   floorShade(s, r, 0.42);
   strip(g, side(-1.8, r + 1), side(0), INK);
   strip(g, side(-0.4), side(thick), SKIRT);
-  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: corners(g, 20) });
-  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: corners(g, 20) });
-  flatRing(g, s, [rim + 1.4, r - 0.6], thick, GOLD.lit, {
-    from: 0.95 * Math.PI,
-    to: 1.7 * Math.PI,
-    n: corners(g, 7),
-  });
+  flatRing(g, s, [r - 0.6, r + 1.2], thick, INK, { n: corners(g, 18) });
+  flatRing(g, s, [rim - 0.4, r], thick, GOLD.base, { n: corners(g, 18) });
   shape(
     g,
-    line((a) => spot(s, a, hub + 0.4, thick), 0, TAU, corners(g, 16)).slice(1),
+    line((a) => spot(s, a, hub + 0.4, thick), 0, TAU, corners(g, 14)).slice(1),
     STRIPE.dark,
   );
 });
@@ -241,7 +236,7 @@ const stripes = turning(
     }),
   })),
 );
-const LAMPS = 12;
+const LAMPS = 10;
 function lamps(g: G, s: AuraStage, turn: number) {
   for (let i = 0; i < LAMPS; i++) {
     const a = turn + ((i + 0.5) / LAMPS) * TAU,
@@ -250,7 +245,9 @@ function lamps(g: G, s: AuraStage, turn: number) {
     if (!seen) continue;
     const p = spot(s, a, FLOOR.r + 0.6, FLOOR.thick * 0.46),
       lit = 0.5 + 0.5 * swing(s, 2400, (i * 2) / LAMPS);
-    bead(g, p, 2.3 * seen, lerpColor(0xffa63d, 0xfffbe0, lit));
+    bead(g, p, 2.3 * seen, lerpColor(0xffa63d, 0xfffbe0, lit), {
+      few: 5,
+    });
   }
 }
 
