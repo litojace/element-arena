@@ -1,5 +1,5 @@
 /* The review page of the startup curtain (loading-preview.ts). */
-/* refs: one transparent box per skin, for reference pictures */
+/* roster: one transparent box per look */
 .lp-refs {
   display: flex;
   flex-wrap: wrap;
