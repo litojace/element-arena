@@ -378,7 +378,8 @@ const nobodyKnowsWhy: ComicPanel = {
         { at: 1900, facing: "down" },
         { at: 3000, facing: "right" },
       ],
-      spot: { x: 36, bottom: 15.5, height: 31 },
+      // (Both feet on the step: its end is near.)
+      spot: { x: 39, bottom: 15.5, height: 31 },
     },
   ],
   cues: [{ at: 1800, cue: "creak", volume: 0.6 }],
