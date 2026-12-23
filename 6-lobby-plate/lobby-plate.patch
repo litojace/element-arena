@@ -1,5 +1,5 @@
 diff --git a/apps/client/src/lobby-screen.ts b/apps/client/src/lobby-screen.ts
-index c95c4b39..07619399 100644
+index c95c4b39..f457e271 100644
 --- a/apps/client/src/lobby-screen.ts
 +++ b/apps/client/src/lobby-screen.ts
 @@ -737,7 +737,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
@@ -16,28 +16,89 @@ index c95c4b39..07619399 100644
      }
      return at;
    };
+@@ -1566,12 +1571,19 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
+           rig.prepare(neighbours);
+         } else mountRig();
+       }
+-      // The party changed size: everyone glides to their new place.
++      // The party changed size, or the middle's aura came or went (it lifts
++      // the stage clear of the name plate: themes/poster/lobby.css): everyone
++      // glides to their new place.
+       const count = 1 + Math.min(3, view.party.length);
++      const resized = count !== stageCount;
++      const row = layer.querySelector<HTMLElement>(".lobby-party")!;
++      const aura = !!centreLook?.aura;
++      const lifts = aura !== row.classList.contains("has-aura");
+       const before =
+-        stageCount && count !== stageCount && uiMotion() && !options.reduced
+-          ? standing()
++        stageCount && (resized || lifts) && uiMotion() && !options.reduced
++          ? standing(!resized)
+           : undefined;
++      row.classList.toggle("has-aura", aura);
+       // Only a seat whose friend (or look) changed is drawn again.
+       for (let i = 0; i < 3; i++) {
+         const member = view.party[i];
+@@ -1597,7 +1609,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
+       // With friends the row makes room for each pet: a little more of it
+       // on the left of everyone who has one (themes/poster/lobby-pet.css).
+       const pets = (pet.shown ? 1 : 0) + seatPets.filter(Boolean).length;
+-      const row = layer.querySelector<HTMLElement>(".lobby-party")!;
+       row.classList.toggle("has-pet", pets > 0);
+       row.style.setProperty("--pets", String(pets));
+       // Graphics may have changed since (Auto settling on Low elsewhere).
+@@ -1616,7 +1627,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
+       // One line (lineup()): you alone in the middle with the invite beside
+       // you; with friends, everyone the same size, the invite at the open
+       // end until the party is full. Friends can also invite from Friends.
+-      if (count !== stageCount) {
++      if (resized) {
+         const at = places();
+         const order = lineup(count);
+         for (const [name, el] of Object.entries(at)) {
+@@ -1626,8 +1637,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
+           el.hidden = i < 0;
+           el.style.order = i < 0 ? "" : String(i);
+         }
+-        layer.querySelector<HTMLElement>(".lobby-party")!.dataset.count =
+-          String(count);
++        row.dataset.count = String(count);
+         // The rail folds while friends share the stage (and
+         // while your party waits in Rooms: below).
+         layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
+@@ -1637,8 +1647,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
+         stageCount = count;
+         // The camera dollies with the glide, measured before it starts.
+         aimCamera();
+-        if (before) glide(before);
+       }
++      if (before) glide(before);
+       // In a party the nameplate folds away: the crown and name stand under
+       // the middle fighter, as each friend's name stands under theirs.
+       setInner(
 diff --git a/apps/client/src/themes/poster/lobby.css b/apps/client/src/themes/poster/lobby.css
-index de4d16f8..d61474b7 100644
+index de4d16f8..5cb0420e 100644
 --- a/apps/client/src/themes/poster/lobby.css
 +++ b/apps/client/src/themes/poster/lobby.css
-@@ -438,6 +438,35 @@
+@@ -438,6 +438,36 @@
    position: relative;
    z-index: 2;
  }
 +/* Alone, a champion's aura is in sight whole, its front edge too: the
 +   lowest (the storm cloud under Wombolder) reaches 8.4% of the fighter's
 +   frame past the frame's bottom, and the plate cut it there. So the plate
-+   stands 6 px lower, its tags on PLAY's bottom line, and the fighter up to 6%
-+   of its frame higher, in the frame's empty top band (11%): on a phone only
-+   what clears the plate by 2 px, so its feet stay well on the den's rug.
-+   --floor lifts what stands beside it as much. Nothing is smaller. */
++   stands 6 px lower, its tags on PLAY's bottom line, and a fighter that wears
++   an aura (.has-aura, lobby-screen.ts) up to 6% of its frame higher, in the
++   frame's empty top band (11%): on a phone only what clears the plate by
++   2 px, so its feet stay on the den's rug. --floor lifts what stands beside
++   it as much. Without an aura nothing is lifted. Nothing is smaller. */
 +:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-stage {
 +  bottom: var(--lobby-bottom);
 +}
 +:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-nameplate {
 +  margin-top: 6px;
 +}
-+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-party > * {
++:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-party.has-aura > * {
 +  --lift: max(
 +    0px,
 +    min(
@@ -49,7 +110,7 @@ index de4d16f8..d61474b7 100644
 +}
 +:root[data-ui="poster"]
 +  .lobby-layer:not(.is-folded)
-+  .lobby-party
++  .lobby-party.has-aura
 +  > .lobby-fighter {
 +  top: calc(-1 * var(--lift));
 +}

@@ -39,8 +39,9 @@ The Lobby's name plate no longer cuts an aura's front edge. Main at ba7c8f5e
   lowest under.
 - `tallest-with-pet.webp`: the same aura on Auralynx, with a Sproutling.
   Both show the proposal's 6% lift; phones were built with less (below).
-- `feet-in-every-den.webp`: main | built at 667x375, 2x, the feet on each
-  den's rug.
-- `built-cases.webp`: Spanish, Vietnamese, 568x320, no aura and no pet, the
-  Founder's aura.
+- `feet-in-every-den.webp`: main without an aura | built without one | built
+  with the storm cloud, at 667x375, 2x. Only a fighter that wears an aura is
+  lifted.
+- `built-cases.webp`: Spanish, Vietnamese, 568x320, no aura and no pet (taken
+  before the lift was for auras only), the Founder's aura.
 - `lobby-plate.patch`: the change as built.
