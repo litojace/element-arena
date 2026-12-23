@@ -10,16 +10,16 @@ main was 9c8fa80f. Ask the story languages session about any line.
 
 ## Sources
 
-| Language | Take                                                                                   | State                                                                                                                                |
-| -------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| es       | `claude/native-read-es` cb829a6a                                                       | settled between both readers                                                                                                         |
-| zh-Hans  | `claude/native-read-zh` d64b6820                                                       | settled between both readers                                                                                                         |
-| ko       | `docs/native-review/ko-agreed.md` on `claude/native-review-ko` c6e4244d, parts 2 and 3 | settled; a list, not code: 378 game lines, 27 website lines                                                                          |
-| vi       | `claude/native-read-vi`                                                                | not yet: 80e6cb19 still has "dame" 64 times. Its reader is comparing with `vi-2.md` and will name the commit                         |
-| ja       | `docs/native-review/ja-agreed.md` on `claude/native-review-ja`                         | not yet: only the story part is there. Account 2's reader merges the game and website parts and names the commit on the issue (#320) |
+| Language | Take                                                                                   | State                                                                                                                                                                       |
+| -------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| es       | `claude/native-read-es` cb829a6a                                                       | settled between both readers                                                                                                                                                |
+| zh-Hans  | `claude/native-read-zh` d64b6820                                                       | settled between both readers                                                                                                                                                |
+| ko       | `docs/native-review/ko-agreed.md` on `claude/native-review-ko` c6e4244d, parts 2 and 3 | settled; a list, not code: 378 game lines, 27 website lines                                                                                                                 |
+| vi       | `claude/native-read-vi` 0fd81a92                                                       | settled between both readers; "sát thương" everywhere, no "dame" left. Two small fixes in code come with it, each with a test: `screens/match-history.css`, `share-card.ts` |
+| ja       | `docs/native-review/ja-agreed.md` on `claude/native-review-ja`                         | not yet: only the story part is there. Account 2's reader merges the game and website parts and names the commit on the issue (#320)                                        |
 
-Start with the code, es, zh-Hans and ko. Vietnamese and Japanese follow as
-their own commits. Read both commits at their source before taking them.
+Start with the code, es, zh-Hans, ko and vi. Japanese follows as its own
+commit. Read both commits at their source before taking them.
 
 ## Order of commits
 
