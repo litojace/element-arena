@@ -72,19 +72,19 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hero-squad.skinText":
     "능력이 보이는 오리지널 히어로 슈트, 빛나는 가슴 엠블럼, 빛나는 장비",
   "shop.collection.neon-campus.skinText":
-    "나만의 동아리, 동아리 소품과 빛나는 포인트",
+    "캐릭터마다 다른 동아리, 동아리 소품과 빛나는 포인트",
   "shop.collection.stars-stripes.skinText":
     "미국 감성 의상에 빛나는 디테일, 명예의 거리 등장과 불꽃놀이 승리 연출",
   "shop.collection.starlight-idol.skinText":
-    "나만의 무대, 시퀸과 큐빅, 의상에 어울리는 무대 조명과 별 궤적",
+    "캐릭터마다 다른 무대, 시퀸과 큐빅, 의상에 어울리는 무대 조명과 별 궤적",
   "shop.collection.rainy-day.skinText":
-    "우비와 나만의 비 가리개, 대시하면 빗방울 자국",
+    "우비와 캐릭터마다 다른 비 가리개, 대시하면 빗방울 자국",
   "shop.collection.grand-prix.skinText":
     "팀 컬러 레이싱 슈트, 빛나는 레이스 번호, 전용 헤드기어와 타이어 연기",
   "shop.collection.sun-dynasty.skinText":
     "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 날개 달린 일출 승리 연출",
   "shop.collection.wa-no-kokoro.skinText":
-    "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 하나비 불꽃놀이 승리 연출",
+    "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 불꽃놀이 승리 연출",
   "shop.collection.arirang.skinText":
     "이야기 속 소품을 든 한복 차림의 한국 전통 캐릭터, 빛나는 노리개나 청사초롱, 보자기 착지와 상모 리본 승리 연출",
   "shop.collection.hua-yun.skinText":
@@ -92,7 +92,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.alma-mexicana.skinText":
     "이야기 속 소품을 든 멕시코 전통 풀코스튬 캐릭터, 빛나는 자수와 파펠 피카도, 금잔화 착지와 파펠 피카도 승리 연출",
   "shop.collection.goldmend.skinText":
-    "금 테를 두른 하얀 도자기, 오히려 더 예뻐짐: 자기 소품은 도자기와 금으로 새로, 각성 II에 자기 몸 일부가 천사처럼, III에 금빛이 반짝",
+    "금 테를 두르고 오히려 더 예뻐진 하얀 도자기: 소품까지 도자기와 금으로 새로, 각성 II엔 몸 일부가 천사처럼, III엔 금빛이 반짝",
 
   "shop.skin.voltkit-wayfarer": "호박색 탐색자",
   "shop.skin.voltkit-moonlit-tea": "유자차",
@@ -180,7 +180,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.halcyra-nova-vanguard": "돌풍 대장",
   "shop.skin.sunbara-nova-vanguard": "새벽 수호자",
   "shop.skin.astrabun-nova-vanguard": "혜성 질주자",
-  "shop.skin.wombolder-nova-vanguard": "지진 원수",
+  "shop.skin.wombolder-nova-vanguard": "지진 사령관",
   "shop.skin.shadopus-nova-vanguard": "심연의 신탁",
   "shop.skin.pangrove-nova-vanguard": "가시 요새",
   "shop.skin.mossloth-nova-vanguard": "구름 지킴이",
@@ -343,7 +343,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rainy-day": "개구리 날씨",
   "shop.skin.astrabun-rainy-day": "구름 호퍼",
   "shop.skin.wombolder-rainy-day": "진흙투성이",
-  "shop.skin.shadopus-rainy-day": "우산 꼭대기",
+  "shop.skin.shadopus-rainy-day": "우산 모자",
   "shop.skin.pangrove-rainy-day": "버섯 쉼터",
   "shop.skin.mossloth-rainy-day": "꾸벅꾸벅 이슬비",
   "shop.skin.voltkit-grand-prix": "번개 랩",
@@ -366,13 +366,13 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mossloth-grand-prix": "저속 차선",
   "shop.skin.voltkit-sun-dynasty": "폭풍 전차병",
   "shop.skin.cindrake-sun-dynasty": "불사조 왕자",
-  "shop.skin.tidefin-sun-dynasty": "강의 도선사",
+  "shop.skin.tidefin-sun-dynasty": "강의 뱃길잡이",
   "shop.skin.auralynx-sun-dynasty": "신전 고양이",
   "shop.skin.lumoth-sun-dynasty": "등잔 지킴이",
   "shop.skin.mystowl-sun-dynasty": "궁정 천문관",
   "shop.skin.terradon-sun-dynasty": "오벨리스크 장인",
   "shop.skin.duskveil-sun-dynasty": "달의 재상",
-  "shop.skin.coilemur-sun-dynasty": "사구 대상",
+  "shop.skin.coilemur-sun-dynasty": "사막 대상단",
   "shop.skin.pyranda-sun-dynasty": "향신료 약사",
   "shop.skin.glacelle-sun-dynasty": "신기루 무희",
   "shop.skin.halcyra-sun-dynasty": "매의 전령",
@@ -491,7 +491,7 @@ const lines: Lines<typeof shop> = {
     "금빛 도색의 크롬, V핀 헤드셋, 아크 코어 목걸이와 제트팩",
   "shop.skin.voltkit-stormcrown": "폭풍 망령",
   "shop.skin.voltkit-stormcrown.text":
-    "보랏빛 번개가 튀는 흑강철, 번개 왕관과 고글과 스카프를 지키는 목 갑옷",
+    "보랏빛 번개가 튀는 흑강철, 번개 왕관, 그리고 고글과 스카프 대신 목 갑옷",
   "shop.skin.cindrake-ashen": "잿빛",
   "shop.skin.cindrake-ashen.text": "숯색 몸, 불씨 볏",
   "shop.skin.cindrake-coral": "코랄",
@@ -508,13 +508,13 @@ const lines: Lines<typeof shop> = {
     "대장장이 고글과 녹은 금속, 타격하면 모루 불꽃",
   "shop.skin.cindrake-reactor": "리액터",
   "shop.skin.cindrake-reactor.text":
-    "빨간 장갑, 불꽃 대신 크롬 볏 핀과 리액터 코어",
+    "빨간 장갑판, 불꽃 대신 크롬 볏 핀과 리액터 코어",
   "shop.skin.cindrake-sunforged": "지옥불 대장간",
   "shop.skin.cindrake-sunforged.text": "흑철 뿔과 검은 지옥불 볏",
   "shop.skin.tidefin-bubblegum": "풍선껌",
   "shop.skin.tidefin-bubblegum.text": "클래식 핑크에 마젠타 아가미",
   "shop.skin.tidefin-abyss": "심연",
-  "shop.skin.tidefin-abyss.text": "깊은 네이비에 틸 아가미",
+  "shop.skin.tidefin-abyss.text": "깊은 네이비에 청록 아가미",
   "shop.skin.tidefin-sandbar": "모래톱",
   "shop.skin.tidefin-sandbar.text": "모래색과 바다 초록",
   "shop.skin.tidefin-koi-pond": "잉어 연못",
@@ -525,7 +525,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.tidefin-glacier.text": "수정 얼음 몸, 스킬이 얼음과 눈으로",
   "shop.skin.tidefin-hydro-frame": "하이드로 프레임",
   "shop.skin.tidefin-hydro-frame.text":
-    "틸 선체 장갑, 볏 핀 헤드셋과 마젠타 추진기",
+    "청록 선체 장갑판, 볏 핀 헤드셋과 마젠타 추진기",
   "shop.skin.tidefin-moontide": "심연의 약탈자",
   "shop.skin.tidefin-moontide.text": "강철 등지느러미와 조수 빛 룬의 심해 갑옷",
   "shop.skin.auralynx-snowshoe": "스노슈",
@@ -544,7 +544,7 @@ const lines: Lines<typeof shop> = {
     "스테인드글라스 주먹과 도복, 타격하면 유리 조각",
   "shop.skin.auralynx-prism-mech": "프리즘 메카",
   "shop.skin.auralynx-prism-mech.text":
-    "페리윙클 장갑, V핀 헤드셋, 시안 프리즘 코어",
+    "페리윙클 장갑판, V핀 헤드셋, 시안 프리즘 코어",
   "shop.skin.auralynx-celestial-sage": "망령 파수꾼",
   "shop.skin.auralynx-celestial-sage.text":
     "밤하늘빛 판금과 보석 위의 망령 칼날 왕관",
@@ -561,7 +561,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-aurora": "오로라",
   "shop.skin.lumoth-aurora.text": "오로라 빛으로 일렁이는 날개",
   "shop.skin.lumoth-photon": "포톤",
-  "shop.skin.lumoth-photon.text": "민트 장갑, 노랗게 빛나는 두 더듬이와 제트팩",
+  "shop.skin.lumoth-photon.text":
+    "민트 장갑판, 노랗게 빛나는 두 더듬이와 제트팩",
   "shop.skin.lumoth-starweaver": "타락한 빛의 사절",
   "shop.skin.lumoth-starweaver.text":
     "빛바랜 갑옷, 더듬이 사이 칼날 왕관과 금빛 룬",
@@ -577,8 +578,9 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mystowl-witchs-familiar.text": "뾰족 모자와 물약 거품",
   "shop.skin.mystowl-clockwork": "태엽 장치",
   "shop.skin.mystowl-clockwork.text": "황동 톱니와 금빛 시곗바늘 제3의 눈 광선",
-  "shop.skin.mystowl-psi-core": "사이 코어",
-  "shop.skin.mystowl-psi-core.text": "핑크 장갑, 센서 더듬이와 시안 사이 코어",
+  "shop.skin.mystowl-psi-core": "사이킥 코어",
+  "shop.skin.mystowl-psi-core.text":
+    "핑크 장갑판, 센서 더듬이와 시안 사이킥 코어",
   "shop.skin.mystowl-oracle": "공허의 심문관",
   "shop.skin.mystowl-oracle.text":
     "어두운 판금, 칼날 왕관, 절대 감기지 않는 제3의 눈",
@@ -597,7 +599,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-geode.text": "빛나는 자수정 틈, 수정 기둥과 지진",
   "shop.skin.terradon-tank-mk2": "탱크 Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "올리브 장갑, 새싹 대신 레이더와 주황 불빛",
+    "올리브 장갑판, 새싹 대신 레이더와 주황 불빛",
   "shop.skin.terradon-world-shell": "흑요석 방벽",
   "shop.skin.terradon-world-shell.text":
     "양 뿔, 새싹 대신 흑요석과 가시 등딱지",
@@ -605,8 +607,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-ember.text": "주황 불꽃, 숯색 후드",
   "shop.skin.duskveil-ghost-white": "고스트 화이트",
   "shop.skin.duskveil-ghost-white.text": "옅은 후드와 파란 불꽃",
-  "shop.skin.duskveil-teal-spirit": "틸 정령",
-  "shop.skin.duskveil-teal-spirit.text": "틸 불꽃, 네이비 후드",
+  "shop.skin.duskveil-teal-spirit": "청록 정령",
+  "shop.skin.duskveil-teal-spirit.text": "청록 불꽃, 네이비 후드",
   "shop.skin.duskveil-pumpkin-lantern": "호박 등불",
   "shop.skin.duskveil-pumpkin-lantern.text":
     "속을 판 호박 불빛, 대시하면 가을 낙엽",
@@ -615,14 +617,14 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-candlelight": "촛불",
   "shop.skin.duskveil-candlelight.text": "녹아내린 양초 후드, 촛불 유령불",
   "shop.skin.duskveil-phantom-os": "팬텀 OS",
-  "shop.skin.duskveil-phantom-os.text": "보라 장갑, 후드 더듬이와 초록 코어",
+  "shop.skin.duskveil-phantom-os.text": "보라 장갑판, 후드 더듬이와 초록 코어",
   "shop.skin.duskveil-eclipse": "진홍의 군주",
   "shop.skin.duskveil-eclipse.text":
     "뿔 달린 검은 후드, 진홍빛 눈과 룬 목 갑옷",
   "shop.skin.coilemur-sifaka": "시파카",
   "shop.skin.coilemur-sifaka.text": "눈처럼 하얀 털, 초코 마스크",
   "shop.skin.coilemur-copper-wire": "구리선",
-  "shop.skin.coilemur-copper-wire.text": "구릿빛 털, 틸 불꽃",
+  "shop.skin.coilemur-copper-wire.text": "구릿빛 털, 청록 불꽃",
   "shop.skin.coilemur-blackout": "정전",
   "shop.skin.coilemur-blackout.text": "숯색 털, 라임 불꽃",
   "shop.skin.coilemur-firecracker": "폭죽",
@@ -632,7 +634,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.coilemur-frost-fuse.text": "얼음 털과 방울 모자, 대시하면 눈송이",
   "shop.skin.coilemur-tesla-coil": "테슬라 코일",
   "shop.skin.coilemur-tesla-coil.text":
-    "빛나는 회로의 건메탈 털, 틸 스킬과 찌릿찌릿 전기",
+    "빛나는 회로의 건메탈 털, 청록 스킬과 찌릿찌릿 전기",
   "shop.skin.coilemur-tesla-frame": "테슬라 프레임",
   "shop.skin.coilemur-tesla-frame.text":
     "헤어라인 강철, 코일 더듬이와 노란 테슬라 불빛",
@@ -655,7 +657,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-fireside-knit.text":
     "꽈배기 니트 스웨터, 코코아 골드 스킬과 일렁이는 불씨",
   "shop.skin.pyranda-afterburner": "애프터버너",
-  "shop.skin.pyranda-afterburner.text": "녹빛 장갑, V핀과 시안 애프터버너",
+  "shop.skin.pyranda-afterburner.text":
+    "녹슨 주황빛 장갑판, V핀과 시안 애프터버너",
   "shop.skin.pyranda-harvest-moon": "재의 장군",
   "shop.skin.pyranda-harvest-moon.text": "잿빛 무늬, 불씨 룬과 검은 불꽃 왕관",
   "shop.skin.glacelle-deep-sea": "심해",
@@ -674,12 +677,12 @@ const lines: Lines<typeof shop> = {
   "shop.skin.glacelle-deep-glow.text": "네온 반점의 심해 몸과 마젠타 스킬",
   "shop.skin.glacelle-cryo-unit": "크라이오 유닛",
   "shop.skin.glacelle-cryo-unit.text":
-    "얼음빛 하얀 장갑, V핀과 핑크 크라이오 불빛",
+    "얼음빛 하얀 장갑판, V핀과 핑크 크라이오 불빛",
   "shop.skin.glacelle-polaris": "서리의 재앙",
   "shop.skin.glacelle-polaris.text": "검은 얼음 왕관과 서리로 반짝이는 룬",
-  "shop.skin.halcyra-teal-wing": "틸 날개",
-  "shop.skin.halcyra-teal-wing.text": "틸 깃털, 옅은 황갈색 가슴",
-  "shop.skin.halcyra-pied": "얼룩",
+  "shop.skin.halcyra-teal-wing": "청록 날개",
+  "shop.skin.halcyra-teal-wing.text": "청록 깃털, 옅은 황갈색 가슴",
+  "shop.skin.halcyra-pied": "흑백 무늬",
   "shop.skin.halcyra-pied.text": "흑백 깃털",
   "shop.skin.halcyra-sunset": "노을",
   "shop.skin.halcyra-sunset.text": "코랄과 골드",
@@ -693,7 +696,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.halcyra-paper-crane.text":
     "종이접기 깃털, 진홍 스킬과 반짝이는 볏",
   "shop.skin.halcyra-sniper-drone": "스나이퍼 드론",
-  "shop.skin.halcyra-sniper-drone.text": "코발트 장갑, 레이더와 주황 추진기",
+  "shop.skin.halcyra-sniper-drone.text": "코발트 장갑판, 레이더와 주황 추진기",
   "shop.skin.halcyra-starfletch": "밤의 깃털",
   "shop.skin.halcyra-starfletch.text": "한밤의 깃털, 칼날 왕관과 룬 외알 안경",
   "shop.skin.sunbara-cocoa": "코코아",
@@ -712,7 +715,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-sunflower.text": "해바라기 꽃, 금빛 스킬과 반짝임",
   "shop.skin.sunbara-solar-mech": "솔라 메카",
   "shop.skin.sunbara-solar-mech.text":
-    "황갈색 장갑, 유자 대신 레이더와 틸 태양 코어",
+    "황갈색 장갑판, 유자 대신 레이더와 청록 태양 코어",
   "shop.skin.sunbara-daybreak": "일식 기사",
   "shop.skin.sunbara-daybreak.text": "유자 자리에 칼날 코로나를 두른 검은 태양",
   "shop.skin.astrabun-nightfall": "해질녘",
@@ -731,7 +734,7 @@ const lines: Lines<typeof shop> = {
     "안테나 달린 별무늬 슈트, 시안 스킬과 반짝임",
   "shop.skin.astrabun-warp-unit": "워프 유닛",
   "shop.skin.astrabun-warp-unit.text":
-    "라일락 장갑, 귀 사이 V핀과 핑크 워프 제트",
+    "라일락 장갑판, 귀 사이 V핀과 핑크 워프 제트",
   "shop.skin.astrabun-full-moon": "균열의 결투가",
   "shop.skin.astrabun-full-moon.text": "보라 룬, 균열 보석과 귀 사이 칼날 왕관",
   "shop.skin.wombolder-sandy": "샌디",
@@ -739,7 +742,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.wombolder-coal": "석탄",
   "shop.skin.wombolder-coal.text": "숯빛 회색 털, 초록 빛",
   "shop.skin.wombolder-ochre": "황토",
-  "shop.skin.wombolder-ochre.text": "황토와 녹빛",
+  "shop.skin.wombolder-ochre.text": "황토색과 녹슨 갈색",
   "shop.skin.wombolder-mushroom-hollow": "버섯 굴",
   "shop.skin.wombolder-mushroom-hollow.text":
     "물방울무늬 버섯 모자, 대시하면 나뭇잎이 떨어져요",
@@ -750,13 +753,13 @@ const lines: Lines<typeof shop> = {
   "shop.skin.wombolder-gold-rush.text": "광부 램프 헬멧, 금맥 털과 금빛 스킬",
   "shop.skin.wombolder-bulldozer": "불도저",
   "shop.skin.wombolder-bulldozer.text":
-    "갈색 작업 장갑, 돌 대신 볏 핀과 라임 불빛",
-  "shop.skin.wombolder-saturnine": "강철 거수",
+    "갈색 중장비 장갑판, 돌 대신 볏 핀과 라임 불빛",
+  "shop.skin.wombolder-saturnine": "강철 저거너트",
   "shop.skin.wombolder-saturnine.text": "뿔 달린 리벳 철투구와 산성 초록 룬",
   "shop.skin.shadopus-coral-reef": "산호초",
   "shop.skin.shadopus-coral-reef.text": "코랄 오렌지와 크림",
   "shop.skin.shadopus-deep-blue": "딥 블루",
-  "shop.skin.shadopus-deep-blue.text": "깊은 파랑과 틸",
+  "shop.skin.shadopus-deep-blue.text": "깊은 파랑과 청록",
   "shop.skin.shadopus-mimic": "미믹",
   "shop.skin.shadopus-mimic.text": "모래색과 갈색",
   "shop.skin.shadopus-masquerade": "가면무도회",
@@ -765,10 +768,11 @@ const lines: Lines<typeof shop> = {
   "shop.skin.shadopus-tide-pool.text":
     "바위 얼룩과 불가사리 핀, 대시하면 거품이 보글보글",
   "shop.skin.shadopus-anglerlight": "아귀 불빛",
-  "shop.skin.shadopus-anglerlight.text": "빛나는 미끼, 심연 틸 스킬과 깜빡임",
+  "shop.skin.shadopus-anglerlight.text":
+    "빛나는 미끼, 심해 청록빛 스킬과 깜빡임",
   "shop.skin.shadopus-stealth-mk": "스텔스 Mk",
   "shop.skin.shadopus-stealth-mk.text":
-    "남색 스텔스 장갑, 더듬이와 빨간 센서 불빛",
+    "남색 스텔스 장갑판, 더듬이와 빨간 센서 불빛",
   "shop.skin.shadopus-nebula": "심연 추적자",
   "shop.skin.shadopus-nebula.text": "검은 키틴, 칼날 왕관과 마젠타 룬",
   "shop.skin.pangrove-autumn": "가을",
@@ -788,9 +792,9 @@ const lines: Lines<typeof shop> = {
     "수액 줄무늬 호박색 비늘, 금빛 줄기, 금빛 스킬과 반짝임",
   "shop.skin.pangrove-scaleroller": "스케일 롤러",
   "shop.skin.pangrove-scaleroller.text":
-    "초록 장갑 비늘, V핀 헤드셋과 라임 추진기",
+    "초록 장갑판 비늘, V핀 헤드셋과 라임 추진기",
   "shop.skin.pangrove-evergrove": "가시 파수꾼",
-  "shop.skin.pangrove-evergrove.text": "검은 가시 장갑, 칼날 왕관과 라임 룬",
+  "shop.skin.pangrove-evergrove.text": "검은 가시 장갑판, 칼날 왕관과 라임 룬",
   "shop.skin.mossloth-cinnamon": "시나몬",
   "shop.skin.mossloth-cinnamon.text": "따뜻한 시나몬색 털",
   "shop.skin.mossloth-snowy": "스노위",
@@ -1045,7 +1049,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-festival": "봄 축제",
   "shop.pet.pet-sproutling-festival.text": "깡충 뛸 때마다 꽃이 흩날려요.",
   "shop.pet.pet-sproutling-sunflower": "해바라기 군주",
-  "shop.pet.pet-sproutling-sunflower.text": "태양처럼 너를 향해 고개를 돌려요.",
+  "shop.pet.pet-sproutling-sunflower.text": "해를 보듯 늘 나를 바라봐요.",
   "shop.pet.pet-sproutling-worldseed": "세계의 씨앗",
   "shop.pet.pet-sproutling-worldseed.text":
     "모든 숲이 시작된 씨앗. 잎에서 별이 자라요.",
@@ -1070,7 +1074,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-quillpup-pilot.text": "고글 장착, 귀는 뒤로, 이륙 준비 완료.",
   "shop.pet.pet-quillpup-knight": "꼬마 기사",
   "shop.pet.pet-quillpup-knight.text":
-    "한 캐릭터를 지키기로 맹세했어요. 바로 너.",
+    "한 캐릭터를 지키기로 맹세했어요. 바로 내 캐릭터요.",
   "shop.pet.pet-quillpup-party": "파티 강아지",
   "shop.pet.pet-quillpup-party.text": "아무도 안 부른 파티에 차려입었어요.",
   "shop.pet.pet-quillpup-dj": "DJ 스파이크",
@@ -1132,23 +1136,23 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-fortress": "황금 요새",
   "shop.pet.pet-shellkin-fortress.text": "보석 박힌 순금 등딱지.",
   "shop.pet.pet-shellkin-moontide": "달의 조수",
-  "shop.pet.pet-shellkin-moontide.text": "그 달 지팡이가 밀물과 썰물을 불러요.",
+  "shop.pet.pet-shellkin-moontide.text": "달 지팡이로 밀물과 썰물을 불러요.",
   "shop.pet.pet-shellkin-nebula": "성운 등딱지",
   "shop.pet.pet-shellkin-nebula.text": "등에 은하 하나, 그리고 별 왕관.",
-  "shop.pet.pet-shellkin-leviathan": "태고의 리바이어선",
+  "shop.pet.pet-shellkin-leviathan": "태고의 리바이어던",
   "shop.pet.pet-shellkin-leviathan.text":
     "바다에서 제일 나이 많은 거북. 등딱지는 보석 산호초.",
 
   "shop.title.mastery": "{fighter} 마스터",
   "shop.title.tier": "{tier} 칭호",
-  "shop.title.echo-breaker": "메아리 파괴자",
-  "shop.title.earthshaker-of-the-spire": "첨탑의 대지 흔들이",
-  "shop.title.tidecaller-of-the-spire": "첨탑의 조수 부름이",
-  "shop.title.lanternbane-of-the-spire": "첨탑의 등불 끄기",
-  "shop.title.dreambreaker-of-the-spire": "첨탑의 꿈 파괴자",
-  "shop.title.sunbreaker-of-the-spire": "첨탑의 태양 파괴자",
-  "shop.title.flamebreaker-of-the-spire": "첨탑의 불꽃 파괴자",
-  "shop.title.stormbreaker-of-the-spire": "첨탑의 폭풍 파괴자",
+  "shop.title.echo-breaker": "에코 파괴자",
+  "shop.title.earthshaker-of-the-spire": "Spire의 대지를 흔드는 자",
+  "shop.title.tidecaller-of-the-spire": "Spire의 밀물을 부르는 자",
+  "shop.title.lanternbane-of-the-spire": "Spire의 랜턴 천적",
+  "shop.title.dreambreaker-of-the-spire": "Spire의 꿈 파괴자",
+  "shop.title.sunbreaker-of-the-spire": "Spire의 태양 파괴자",
+  "shop.title.flamebreaker-of-the-spire": "Spire의 불꽃 파괴자",
+  "shop.title.stormbreaker-of-the-spire": "Spire의 폭풍 파괴자",
   "shop.title.rising-spark": "떠오르는 불꽃",
   "shop.title.arena-vanguard": "아레나 선봉장",
   "shop.title.elemental-legend": "원소의 전설",
@@ -1187,11 +1191,11 @@ const lines: Lines<typeof shop> = {
   "shop.title.master": "마스터",
   "shop.title.international-master": "인터내셔널 마스터",
   "shop.title.grandmaster": "그랜드마스터",
-  "shop.title.international-grandmaster": "인터내셔널 GM",
+  "shop.title.international-grandmaster": "인터내셔널 그랜드마스터",
   "shop.title.legendary-grandmaster": "전설의 그랜드마스터",
   "shop.title.wingbreaker": "날개 파괴자",
   "shop.title.lone-phoenix": "고독한 불사조",
-  "shop.title.green-thumb": "초록 손",
+  "shop.title.green-thumb": "식물 금손",
   "shop.title.master-grower": "재배의 달인",
   "shop.title.harvest-legend": "수확의 전설",
   "shop.title.elemental-farmer": "원소 농부",

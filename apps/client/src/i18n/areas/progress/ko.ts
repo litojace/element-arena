@@ -15,7 +15,7 @@ const lines: Lines<typeof progress> = {
   "progress.coinChip.title": "코인 무제한 · 구매해도 코인이 줄지 않아요",
 
   "progress.missions.title": "미션",
-  "progress.missions.kicker": "일일 · {time} 후 새로 고침",
+  "progress.missions.kicker": "일일 · {time} 후 새 미션",
   "progress.missions.tier.easy": "쉬움",
   "progress.missions.tier.medium": "보통",
   "progress.missions.tier.hard": "어려움",
@@ -24,7 +24,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.change": "이 미션 바꾸기: {mission}",
   "progress.missions.howTo": "달성 방법: {mission}",
   "progress.missions.saveNote":
-    "매치나 레이드를 끝까지 마쳐야 진행도가 저장돼요. 솔로 테스트 모드는 인정되지 않아요.",
+    "매치나 레이드를 끝까지 마쳐야 진행도가 저장돼요. 솔로 연습은 인정되지 않아요.",
   "progress.missions.rowLabel": "{mission}: {target} 중 {n}. 달성 방법 보기",
   "progress.missions.progress": "{mission} 진행도",
   "progress.missions.withOthers": "함께하기",
@@ -100,7 +100,7 @@ const lines: Lines<typeof progress> = {
   "progress.mission.raids-3": "레이드 3번 클리어",
   "progress.mission.raid-solo-p2": "아무도 안 쓰러지고 레이드 2번 클리어",
   "progress.mission.minutes-30": "30분 플레이",
-  "progress.mission.ffa-win": "난투전 1승",
+  "progress.mission.ffa-win": "개인전 1승",
 
   "progress.missionHelp.or": "{a} 또는 {b}",
   "progress.missionHelp.unknown":
@@ -146,7 +146,7 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-party":
     "보스 레이드 방을 만들고 친구 목록에서 한 명을 초대해 함께 보스를 처치하세요.",
   "progress.missionHelp.ffa-wins":
-    "난투전을 골라 봇 없이 다른 플레이어와 싸워 끝까지 이기세요. 매치는 20초 이상이어야 해요. 1v1과 2v2 승리는 인정되지 않아요.",
+    "개인전을 골라 봇 없이 다른 플레이어와 싸워 끝까지 이기세요. 매치는 20초 이상이어야 해요. 1v1과 2v2 승리는 인정되지 않아요.",
 
   "progress.journey.title": "여정",
   "progress.journey.kicker": "시즌 · {season}",
@@ -196,13 +196,13 @@ const lines: Lines<typeof progress> = {
   "progress.journey.allLevelRewards": "레벨 보상을 모두 받았어요.",
   "progress.journey.seasonRoad": "시즌 로드",
   "progress.journey.seasonRoadNote":
-    "{tiers}티어 · 코스튬 {cosmetics}개 · 티어마다 {coins}코인",
+    "{tiers}티어 · 꾸미기 아이템 {cosmetics}개 · 티어마다 {coins}코인",
   "progress.journey.seasonRoadLabel": "시즌 로드, 티어 {tier}/{tiers}",
   "progress.journey.weeklyGoals": "주간 목표",
   "progress.journey.goalXpEach": "각 +{xp} XP",
   "progress.journey.resetsIn": "{time} 후 초기화",
   "progress.journey.seasonNote":
-    "계정에서 얻은 XP는 모두 이번 시즌도 올려 줘요. 보상은 자동으로 들어오고, 얻은 코스튬은 계속 내 거예요. 돌아온 테마에서 겹친 코스튬은 100코인으로 바뀌어요.",
+    "계정에서 얻은 XP는 모두 이번 시즌도 올려 줘요. 보상은 자동으로 들어오고, 얻은 꾸미기 아이템은 계속 내 거예요. 돌아온 테마에서 겹친 아이템은 100코인으로 바뀌어요.",
   "progress.journey.prize.earned": "✓ 달성",
   "progress.journey.prize.title": "칭호",
   "progress.journey.prize.reward": "보상",
@@ -214,7 +214,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.earn.rules":
     "결과에는 20초 이상의 플레이와 참여가 필요해요. 연습과 중간에 나간 매치는 XP가 없어요. 보상은 자동으로 들어와요.",
   "progress.journey.levelsNote":
-    "레벨마다 30코인, 레벨 50부터 {max}까지는 100코인. 목표를 달성하면 코스튬과 칭호를 받아요. 레벨은 전투 능력치를 바꾸지 않아요.",
+    "레벨마다 30코인, 레벨 50부터 {max}까지는 100코인. 목표를 달성하면 꾸미기 아이템과 칭호를 받아요. 레벨은 전투 능력치를 바꾸지 않아요.",
   "progress.journey.arcade.kicker": "이번 주 아케이드",
   "progress.journey.arcade.motto.crown-chase": "왕관을 쫓아라",
   "progress.journey.arcade.motto.meteor-mayhem": "하늘을 조심해",
@@ -231,7 +231,7 @@ const lines: Lines<typeof progress> = {
     "궁극기가 네 배 빨리 차요. 에너지 오브와 짧은 라운드로 내내 꿀잼 긴장감!",
   "progress.journey.arcade.ultimate-overload.tip":
     "양쪽 다 궁극기가 쏟아져요. 큰 공격을 피할 대시는 아껴 두세요.",
-  "progress.journey.arcade.move": "이제 내 차례",
+  "progress.journey.arcade.move": "도전해 봐요",
   "progress.journey.arcade.way": "내 스타일대로",
   "progress.journey.arcade.wayText":
     "AI 상대에게 도전하거나, 비공개 1v1 코드를 공유하거나, 친구 셋과 2v2를 해요. 아케이드로 XP와 주간 목표 진행도를 얻어요. PvP 점수는 따로 계산돼요.",
@@ -303,7 +303,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "{pet}의 능력",
   "progress.pets.wakeGroup": "능력 깨우기",
   "progress.pets.fair":
-    "능력은 봇, 보스, 스파이어에서 통해요. 봇도 같은 종류의 펫을 데려와요. 사람과 싸울 때 펫은 그냥 귀여운 동행이에요. 능력이 잠들어도 펫은 계속 내 거고, 스킨도 영원히 내 거예요.",
+    "능력은 봇, 보스, Spire에서 통해요. 봇도 같은 종류의 펫을 데려와요. 사람과 싸울 때 펫은 그냥 귀여운 동행이에요. 능력이 잠들어도 펫은 계속 내 거고, 스킨도 영원히 내 거예요.",
   "progress.pets.power.mend": "치유",
   "progress.pets.power.mend.text": "공격받을 때: 10% 확률로 체력 5% 회복.",
   "progress.pets.power.thorns": "가시",

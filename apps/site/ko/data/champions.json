@@ -50,7 +50,7 @@
   "ultimate": {
    "name": "썬더스톰",
    "icon": "thunderstorm",
-   "description": "조준점에서 가장 가까운 적에게 코트 어디든 번개 네 번이 내리쳐요. 번개마다 마비시켜요.",
+   "description": "조준점에서 가장 가까운 적에게, 아레나 어디에 있든 번개가 네 번 내리쳐요. 번개마다 마비시켜요.",
    "kind": "storm",
    "damage": 14,
    "cooldown": 20,
@@ -165,7 +165,7 @@
   "element": "불",
   "elementId": "fire",
   "role": "폭딜형",
-  "description": "살아 있는 불꽃 볏을 단 통통한 마그마 영원이에요. 화상을 쌓고, 가까이 붙을수록 제일 아프게 때려요.",
+  "description": "살아 있는 불꽃 볏을 단 통통한 마그마 도롱뇽이에요. 화상을 쌓고, 가까이 붙을수록 제일 아프게 때려요.",
   "color": "#ff7a4f",
   "health": 150,
   "speed": 240,
@@ -182,7 +182,7 @@
    {
     "name": "볏 불꽃",
     "icon": "crest-flare",
-    "description": "0.5초 동안 짧은 원뿔 모양 불길이에요. 화상을 입혀요.",
+    "description": "0.5초 동안 짧은 원뿔 모양으로 불을 뿜어요. 화상을 입혀요.",
     "kind": "cone",
     "damage": 4,
     "cooldown": 8,
@@ -245,7 +245,7 @@
   "element": "불",
   "elementId": "fire",
   "role": "포격수",
-  "description": "꼬리 끝에 불꽃이 달린 수줍은 레서판다, “불여우”예요. 뒷줄에서 불타는 밤을 던지고, 잡히면 꼬리 속으로 동그랗게 말려요.",
+  "description": "꼬리 끝에 불꽃이 달린 수줍은 레서판다예요. 영어 별명은 ‘파이어폭스’. 뒷줄에서 불타는 밤을 던지고, 잡히면 꼬리 속으로 동그랗게 말려요.",
   "color": "#ff8a3d",
   "health": 158,
   "speed": 235,
@@ -326,7 +326,7 @@
   "element": "물",
   "elementId": "water",
   "role": "민첩한 암살자",
-  "description": "강물 띠를 두른 아홀로틀 결투가예요. 제일 빠른 캐릭터! 찌르고, 빠지고, 재생하고, 마무리해요.",
+  "description": "강물 띠를 두른 우파루파 결투가예요. 제일 빠른 캐릭터! 찌르고, 빠지고, 재생하고, 마무리해요.",
   "color": "#4fd6e6",
   "health": 136,
   "speed": 285,
@@ -369,7 +369,7 @@
   "ultimate": {
    "name": "격류 파도",
    "icon": "riptide-wave",
-   "description": "물의 벽 두 개가 조준 방향으로 벽을 넘어 코트를 휩쓸며 적을 실어 가요. 벽에 부딪힌 적은 기절해요.",
+   "description": "물의 벽 두 개가 조준 방향으로 벽을 넘어 아레나를 휩쓸며 적을 실어 가요. 벽에 부딪힌 적은 기절해요.",
    "kind": "wave",
    "damage": 18,
    "cooldown": 20,
@@ -591,7 +591,7 @@
    {
     "name": "집중 사격",
     "icon": "focus-shot",
-    "description": "잠깐 조준한 뒤 코트를 가로지르는 즉발 광선을 쏴요. 멀수록 피해가 커요. 벽에 막혀요.",
+    "description": "잠깐 조준한 뒤 아레나를 가로지르는 즉발 광선을 쏴요. 멀수록 피해가 커요. 벽에 막혀요.",
     "kind": "beam",
     "damage": 25,
     "cooldown": 12
@@ -608,7 +608,7 @@
   "ultimate": {
    "name": "지평선 창",
    "icon": "skyline-lance",
-   "description": "길게 충전한 뒤 오라의 창이 코트 전체를 꿰뚫어요. 벽과 미끼에 막혀요.",
+   "description": "길게 충전한 뒤 오라의 창이 아레나 전체를 꿰뚫어요. 벽과 미끼에 막혀요.",
    "kind": "beam",
    "damage": 40,
    "cooldown": 20
@@ -643,7 +643,7 @@
   "element": "빛",
   "elementId": "light",
   "role": "만능형",
-  "description": "반짝이는 가루를 흩뿌리는 복슬복슬 나방이에요. 어떤 거리에서도 균형 잡혀 있고, 점화로 압박을 스피드 승부로 바꿔요.",
+  "description": "반짝이는 가루를 흩뿌리는 복슬복슬 나방이에요. 어떤 거리에서도 균형 잡혀 있고, 점화를 켜면 모든 싸움이 스피드 승부가 돼요.",
   "color": "#86f0c0",
   "health": 141,
   "speed": 265,
@@ -914,7 +914,7 @@
    {
     "name": "쫀득 떡",
     "icon": "sticky-mochi",
-    "description": "쫀득쫀득한 떡! 처음 맞은 적은 0.9초 동안 이동기 봉인(대시도 점프도 불가)돼요.",
+    "description": "쫀득쫀득한 떡! 처음 맞은 적은 0.9초 동안 이동기가 봉인돼요(대시도 점프도 불가).",
     "kind": "projectile",
     "damage": 8,
     "cooldown": 13,
@@ -959,7 +959,7 @@
   "element": "땅",
   "elementId": "earth",
   "role": "방어 탱커",
-  "description": "땅 자체를 움직이는 졸린 바위 거북이에요. 등껍질 속에서 벽을 튕겨 다니고, 코트를 흔들고, 걸어 다니는 산으로 깨어나요.",
+  "description": "땅 자체를 움직이는 졸린 바위 거북이에요. 등껍질 속에서 벽을 튕겨 다니고, 아레나를 흔들고, 걸어 다니는 산으로 깨어나요.",
   "color": "#c79a5b",
   "health": 186,
   "speed": 222,
@@ -1092,7 +1092,7 @@
   "skins": [
    {
     "id": "wombolder-saturnine",
-    "name": "강철 거수",
+    "name": "강철 저거너트",
     "rarity": "mythical"
    },
    {
@@ -1102,7 +1102,7 @@
    },
    {
     "id": "wombolder-nova-vanguard",
-    "name": "지진 원수",
+    "name": "지진 사령관",
     "rarity": "legendary"
    },
    {
@@ -1276,13 +1276,13 @@
   "name": "Pangrove",
   "element": "자연",
   "elementId": "nature",
-  "role": "장갑 굴착꾼",
-  "description": "비늘이 살아 있는 잎사귀인 천산갑이에요. 장갑판 세 장이 공격을 받아 내요. 혀로 달라붙고, 코트 아래로 땅굴을 파서 발밑에서 솟아오르고, 장갑판을 칼날로 날리고, 폭풍처럼 휘몰아쳐요.",
+  "role": "갑옷 굴착꾼",
+  "description": "비늘이 살아 있는 잎사귀인 천산갑이에요. 장갑판 세 장이 공격을 받아 내요. 혀로 달라붙고, 바닥 아래로 땅굴을 파서 발밑에서 솟아오르고, 장갑판을 칼날로 날리고, 폭풍처럼 휘몰아쳐요.",
   "color": "#7fcf6a",
   "health": 137,
   "speed": 245,
   "reach": 150,
-  "passive": "잎사귀 장갑",
+  "passive": "잎사귀 장갑판",
   "basic": {
    "name": "비늘 할퀴기",
    "icon": "scale-swipe",
