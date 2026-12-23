@@ -344,7 +344,7 @@ export interface CrackLine {
 /**
  * The lines of a part's cracks, in its own units: spread round the part,
  * each a golden angle on from the last, the first of a few tries that
- * keeps CRACK_GAP from those already drawn (branches included); none
+ * keeps `gap` (CRACK_GAP) from those already drawn (branches included); none
  * that does, and the crack is left out. The same `seed` draws the same
  * first cracks whatever the count.
  */
@@ -353,6 +353,7 @@ export function crackLines(
   shape: Oval,
   count: number,
   seed: string,
+  gap = CRACK_GAP,
 ): CrackLine[] {
   const random = seeded(`${seed}:${part}`);
   const drawn: CrackLine[] = [];
@@ -383,10 +384,7 @@ export function crackLines(
           (d) =>
             apart(pts, lines(d)) >=
             CRACK.edge +
-              Math.max(
-                SPACING,
-                CRACK_GAP * Math.min(len, lengthOf(rounded(d.main))),
-              ),
+              Math.max(SPACING, gap * Math.min(len, lengthOf(rounded(d.main)))),
         );
       if (clear) {
         drawn.push(c);

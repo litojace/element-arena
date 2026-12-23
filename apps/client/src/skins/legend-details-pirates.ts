@@ -1,5 +1,6 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { tiedRound } from "./head-stretch";
+import { FAR_SHOULDER, sideKnot, turnedRound } from "./one-side";
 import { putInPaw } from "./arm-seat";
 import {
   legendDetails,
@@ -14,7 +15,9 @@ import {
   KRAKEN_SPOTS,
   krakenHat,
   lookoutLantern,
+  anchorLine,
   sailorCap,
+  wardenAnchor,
 } from "./modern-pirates";
 
 /**
@@ -859,10 +862,8 @@ const DETAILS: Details = {
     }
     // Doubloons on the ends of the knot's tails.
     const w = 37;
-    const kx = tiedRound(k, y + 1, [x - w, x + w]).at(
-      k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4,
-    );
-    const d = k.back ? 1 : k.side ? -k.side : 1;
+    const { x: at, s: d } = sideKnot(k, x, { front: w - 4, behind: w - 2 });
+    const kx = tiedRound(k, y + 1, [x - w, x + w]).at(at);
     const ky = y + 1;
     band += [
       [kx + d * 6, ky + 22],
@@ -1229,7 +1230,7 @@ const DETAILS: Details = {
         .replace("<rect", `<rect transform="rotate(${-d * 42} ${sx} ${sy})"`) +
       k.circle(sx, sy, 2.2, GOLD, k.ink, 0.6) +
       k.circle(sx - d * 5.6, sy + 5.2, 2.4, GOLD, k.ink, 0.6);
-    const kx = k.back ? x : k.side ? x - k.side * (w - 2) : x + w - 4;
+    const { x: kx } = sideKnot(k, x, { front: w - 4, behind: w - 2 });
     // Monkey's fist on the knot: a rope ball, its turns crossing.
     const fist =
       k.circle(kx, y + 3, 4.4, "#d8b27a", k.ink, 0.8) +
@@ -1682,7 +1683,7 @@ const DETAILS: Details = {
     const navy = "#1f2f5c";
     const { x, y, tilt } = sailorCap(k);
     // The ribbons fall from the back of the cap: to the side away from its
-    // tip from the front, behind it in profile, down the middle from behind.
+    // tip from the front and from behind, behind it in profile.
     const ribbons = (rx: number, ry: number, d: number, down: number) =>
       [0, 1]
         .map((i) => {
@@ -1704,11 +1705,13 @@ const DETAILS: Details = {
           );
         })
         .join("");
-    const tails = k.back
-      ? ribbons(x - 4, y + 2, -1, 14) + ribbons(x + 4, y + 2, 1, 12)
-      : k.side
-        ? ribbons(x - k.side * 16, y, -k.side, 12)
-        : ribbons(x - 16, y + 1, -1, 9);
+    const tails = turnedRound(k)
+      ? ribbons(x + 16, y + 1, 1, 9)
+      : k.back
+        ? ribbons(x - 4, y + 2, -1, 14) + ribbons(x + 4, y + 2, 1, 12)
+        : k.side
+          ? ribbons(x - k.side * 16, y, -k.side, 12)
+          : ribbons(x - 16, y + 1, -1, 9);
     k.put("flame", rot(tilt, x, y, tails), true);
     let cap = k.line(
       `M${x - 21} ${y + 1.6}Q${x} ${y + 7.4} ${x + 21} ${y + 1.6}`,
@@ -1880,13 +1883,11 @@ const DETAILS: Details = {
       }
       return svg;
     };
-    if (k.back)
-      k.put("scarf", work(k.R + 4, k.T - 16, k.L + 12, k.B + 2, true));
-    else if (k.side)
-      k.put(
-        "body",
-        work(k.C - k.side * 34, k.T - 8, k.C - k.side * 14, k.B + 6, true),
-      );
+    const worked = () => work(...anchorLine(k), true);
+    if (k.back) k.put("scarf", worked());
+    else if (k.side && redesignOf(k.id))
+      k.put(FAR_SHOULDER, wardenAnchor(k) + worked(), true);
+    else if (k.side) k.put("body", worked());
   },
 
   // Jungle Corsair: the hibiscus over a split monstera leaf with a second
@@ -1896,9 +1897,8 @@ const DETAILS: Details = {
   pangrove(k) {
     const bx = k.hx + k.side * 2,
       by = k.ht + 11;
-    const kx = k.back ? bx : k.side ? bx - k.side * 34 : bx + 33;
+    const { x: kx, s: d } = sideKnot(k, bx, { front: 33, behind: 34 });
     const leafC = "#3f9a4a";
-    const d = k.back ? 1 : k.side ? -k.side : 1;
     const monstera =
       k.path(
         `M${kx} ${by - 2}Q${kx + d * 6} ${by - 16} ${kx + d * 16} ${by - 14}Q${kx + d * 18} ${by - 4} ${kx} ${by - 2}Z`,

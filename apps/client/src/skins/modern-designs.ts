@@ -6,6 +6,7 @@ import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
+import { turnedRound } from "./one-side";
 
 /**
  * Per-champion designs for the modern collections: inside one collection,
@@ -225,13 +226,14 @@ export function aoDaiFront(k: Kit, c: number, silk: string, top: string, low = "
 export function overShoulder(k: Pick<Kit, "id" | "side" | "back" | "C">, out: { side: number; front: number }, s: number, at: number, reach: number) {
   return clearOfHead(k, k.C + s * (k.side ? out.side : out.front), at, s, reach);
 }
-/** On a redesigned champion a piece leans out as far from behind as in front, at one height. */
-const mirrored = (k: Pick<Kit, "id" | "back">) => k.back && !!redesignOf(k.id);
-/** Where `onPole` hangs its item in this view, and on which part. */
+/**
+ * Where `onPole` hangs its item in this view, and on which part. A redesigned
+ * champion's leans out as far from behind as in front, at one height.
+ */
 export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : mirrored(k) ? -1 : 1;
+  const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
   const part = k.back ? ("scarf" as const) : ("body" as const);
-  if (k.back && !mirrored(k)) return { x: k.C - s * 34, y: k.T - 34, s, part };
+  if (k.back && !turnedRound(k)) return { x: k.C - s * 34, y: k.T - 34, s, part };
   const y = k.T - 46;
   // Its middle 12 past the head: most of an item about 30 wide shows.
   return { x: overShoulder(k, { side: 30, front: 64 }, s, y - 4, 12), y, s, part };
@@ -242,10 +244,19 @@ export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
  * the side it rises on.
  */
 export function swordHiltSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : mirrored(k) ? 1 : -1;
-  if (k.back && !mirrored(k)) return { x: k.C - 20, y: k.T - 20, s };
+  const s = k.side ? -k.side : turnedRound(k) ? 1 : -1;
+  if (k.back && !turnedRound(k)) return { x: k.C - 20, y: k.T - 20, s };
   const y = k.T - 28;
   return { x: overShoulder(k, { side: 30, front: 54 }, s, y - 6, 4), y, s };
+}
+/**
+ * Where Tidefin's surfboard has its middle (Stars & Stripes), and the side it
+ * leans to: the side away from the tail.
+ */
+export function surfboardSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
+  const s = k.side ? -k.side : turnedRound(k) ? 1 : -1;
+  if (k.back && !turnedRound(k)) return { x: k.C, y: k.T + 4, s };
+  return { x: k.C + s * (k.side ? 34 : 58), y: k.T - 10, s };
 }
 /**
  * Marks a piece carried over the shoulder (`overShoulder`) for
@@ -257,7 +268,7 @@ export const slungProp = (name: string, svg: string) => `<g data-prop="${name}">
 export function onPole(k: Kit, item: (x: number, y: number) => string) {
   const { x, y, s } = poleSpot(k);
   const held = slungProp("pole", item(x, y));
-  if (k.back && !mirrored(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
+  if (k.back && !turnedRound(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
   else k.put(k.back ? "scarf" : "body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, !k.back);
 }
 /**
@@ -864,11 +875,11 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
           k.line(`M${c - 10} ${k.T}Q${c} ${k.T + 8} ${c + 10} ${k.T}`, "#5a3a22", 0.8) + k.path(`M${c - 2} ${k.T + 4}L${c + 2} ${k.T + 4}L${c} ${k.T + 10}Z`, "#f7f4ee", k.ink, 0.5)));
       }
       // The surfboard behind, its stripe lit, on the side away from the tail.
-      const s = k.side ? -k.side : -1;
+      const { x: boardX, y: boardY, s } = surfboardSpot(k);
       const board = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="30" fill="#f7f4ee" stroke="${k.ink}" stroke-width="1.1" transform="rotate(${s * 18} ${x} ${y})"/>` +
         k.lume("pulse", `<line x1="${x}" y1="${y - 26}" x2="${x}" y2="${y + 26}" stroke="${neon}" stroke-width="2.2" transform="rotate(${s * 18} ${x} ${y})"/>`, 0, neon);
-      if (k.back) k.put("scarf", board(k.C, k.T + 4));
-      else k.put("body", board(k.C + s * (k.side ? 34 : 58), k.T - 10), true);
+      if (k.back) k.put("scarf", board(boardX, boardY));
+      else k.put("body", board(boardX, boardY), true);
       // Neon shades up on the head.
       if (!k.back) {
         const y = k.ht + 8;

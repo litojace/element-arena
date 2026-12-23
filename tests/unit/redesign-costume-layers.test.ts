@@ -55,7 +55,9 @@ describe("costumes on the redesigned champions", () => {
     (id, own) => {
       useRedesign(id, POLISHED[id]!);
       const heights = (["down", "left", "up"] as const).map((dir) => {
-        const svg = part(id, "rainy-day", dir, dir === "up" ? "scarf" : "body");
+        // In front behind the body, in profile on the far shoulder.
+        const layer = { down: "body", left: "wings", up: "scarf" } as const;
+        const svg = part(id, "rainy-day", dir, layer[dir]);
         const held =
           /<g transform="rotate\(-?\d+ [\d.-]+ ([\d.]+)\)">(?:(?!<\/g>)[\s\S])*?stroke="#7a5a3a"[\s\S]*?fill="(#\w+)"/.exec(
             svg,

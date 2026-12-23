@@ -2,6 +2,7 @@ import { asideOnBack } from "./aside-on-back";
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns, lanternThread } from "./antenna-hang";
+import { turnedRound } from "./one-side";
 import {
   DESIGNS,
   aoDaiBack,
@@ -51,8 +52,8 @@ export function danBauLine(
 }
 /** Wombolder's gùi basket on its back (Hồn Việt): its rim's middle, over the shoulder. */
 export function guiSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C, y: k.T - 2, s };
+  const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
+  if (k.back && !turnedRound(k)) return { x: k.C, y: k.T - 2, s };
   const y = k.T - 14;
   return { x: overShoulder(k, { side: 20, front: 44 }, s, y + 4, 8), y, s };
 }

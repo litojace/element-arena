@@ -2,7 +2,9 @@ import { redesignOf } from "../champion-redesign/registry";
 import { inPawOr, type PropSpot } from "./arm-seat";
 import { clearOfHead } from "./head-fit";
 import { pastNewHead, tiedRound } from "./head-stretch";
+import { FAR_SHOULDER } from "./one-side";
 import type { CharacterId } from "@arena/shared";
+import type { CreaturePart } from "../creature-design";
 import { DESIGNS, torso, type Design, type Kit } from "./modern-designs";
 import type { Tint } from "./fashion-art";
 
@@ -346,7 +348,25 @@ export const VANGUARD_LOOK: Record<CharacterId, Look> = {
   },
 };
 
-export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
+export /**
+ * Auralynx's hex shield, at its right side: the viewer's left from the front,
+ * right from behind, and the far side in our profile, so behind a redesigned
+ * champion's body there.
+ */
+function hexShieldSpot(k: Kit): {
+  part: CreaturePart;
+  x: number;
+  y: number;
+  z: number;
+} {
+  if (!k.side)
+    return { part: "body", x: k.C + (k.back ? 42 : -42), y: k.B - 12, z: 1 };
+  return redesignOf(k.id)
+    ? { part: FAR_SHOULDER, x: k.C - k.side * 34, y: k.B - 14, z: 0.9 }
+    : { part: "body", x: k.C - k.side * 22, y: k.B - 6, z: 0.75 };
+}
+
+const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
   // Pulse Courier: a chevron plate, a satchel on its left hip with a
   // heartbeat line across the flap, and a headset antenna that blinks.
   voltkit(k) {
@@ -683,14 +703,8 @@ export const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         )
         .join("");
     // The shield at its right side: viewer's left from the front, right from behind.
-    k.put(
-      "body",
-      k.back
-        ? shield(k.C + 42, k.B - 12)
-        : k.side
-          ? shield(k.C - k.side * 22, k.B - 6, 0.75)
-          : shield(k.C - 42, k.B - 12),
-    );
+    const { part, x, y, z } = hexShieldSpot(k);
+    k.put(part, shield(x, y, z));
     // The brow gem and its shards: forehead only, out over the eye in profile.
     if (!k.back) {
       const base = k.ht + 9;

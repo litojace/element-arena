@@ -1,3 +1,4 @@
+import { redesignOf } from "../champion-redesign/registry";
 import { putInPaw } from "./arm-seat";
 import { pastNewHead } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
@@ -538,7 +539,8 @@ export const MEX: Record<CharacterId, Design> = {
         ? fly(hx(k) + k.side * 6, k.ht + 8, 0)
         : fly(hx(k) - 24, k.ht + 8, 0) + fly(hx(k) + 24, k.ht + 8, 1),
     );
-    if (!k.back)
+    // A marigold on each wing, on both its faces for a redesigned one.
+    if (!k.back || redesignOf(k.id))
       k.put(
         "wings",
         (k.side

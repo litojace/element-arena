@@ -122,7 +122,10 @@ const BOULDER: Record<RedesignView, Boulder> = {
     mossLit: "M113.3 101.6Q122.6 90 135.3 91.1Q149.2 86.5 155 96.9",
   },
 };
-/** An ammonite, half out of the stone: a groove round a ribbed coil. */
+/**
+ * An ammonite, half out of the stone: a groove round a ribbed coil. Set in the
+ * stone (`data-inset`), so a vein in it runs under (skins/line-prints.ts).
+ */
 const fossil = (k: Kit, t: Tones, x: number, y: number, r: number) => {
   const ribs = Array.from({ length: 12 }, (_, i) => {
     const a = (i * Math.PI) / 6,
@@ -130,7 +133,7 @@ const fossil = (k: Kit, t: Tones, x: number, y: number, r: number) => {
         `${(x + Math.cos(a + turn) * out).toFixed(1)} ${(y + Math.sin(a + turn) * out).toFixed(1)}`;
     return `M${at(r * 0.66)}L${at(r * 0.97, 0.16)}`;
   }).join("");
-  return (
+  const coil =
     dot(x + 1, y + 1.4, r + 3.4, r + 3.4, t.rockDeep) +
     oval(
       x,
@@ -153,8 +156,8 @@ const fossil = (k: Kit, t: Tones, x: number, y: number, r: number) => {
       "#ffffff",
       2,
       0.9,
-    )
-  );
+    );
+  return `<g data-inset="1">${coil}</g>`;
 };
 const sprig = (t: Tones, x: number, y: number) =>
   leaf([x, y], [x - 9, y - 12], 3.6, {

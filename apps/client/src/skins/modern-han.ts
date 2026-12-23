@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { antennaRoots } from "./antenna-hang";
 import { tiedRound } from "./head-stretch";
+import { sideKnot, turnedRound } from "./one-side";
 import {
   DESIGNS,
   backUnder,
@@ -554,9 +555,9 @@ export const HAN: Record<CharacterId, Design> = {
     const x = hx(k),
       y = k.ht + 20,
       w = k.side ? 34 : 40;
-    const s = k.side ? -k.side : 1,
+    const { x: at, s } = sideKnot(k, x, { front: w - 4, behind: w * 0.9 }),
       tied = tiedRound(k, y + 4, [x - w, x + w]),
-      kx = tied.at(k.back ? x : k.side ? x - k.side * w * 0.9 : x + w - 4);
+      kx = tied.at(at);
     k.put(
       "flame",
       tied.fit(
@@ -1490,7 +1491,26 @@ export const HAN: Record<CharacterId, Design> = {
   mossloth(k) {
     const robe = "#e8dcc8",
       clay = "#7a4a2a";
-    if (k.back) {
+    // A small jar at its left hip, from the front, the side and, on a
+    // redesigned champion, from behind (one-side.ts).
+    const hipJar = (jx: number, jy: number) =>
+      k.path(
+        `M${jx - 7} ${jy - 14}Q${jx - 12} ${jy - 4} ${jx - 6} ${jy + 4}H${jx + 6}Q${jx + 12} ${jy - 4} ${jx + 7} ${jy - 14}Z`,
+        clay,
+        k.ink,
+        0.8,
+      ) +
+      k.lume(
+        "pulse",
+        `<ellipse cx="${jx}" cy="${jy - 14}" rx="7" ry="2" fill="#c8a060" stroke="${k.ink}" stroke-width=".5"/>`,
+        2,
+        "#ffe08a",
+      ) +
+      k.line(`M${jx - 8} ${jy - 6}q3 -2 5 0t5 0t5 0`, "#a87a4a", 0.7);
+    if (turnedRound(k)) {
+      backUnder(k, robe);
+      k.put("scarf", hipJar(k.C - k.W - 14, k.B - 2));
+    } else if (k.back) {
       backUnder(k, robe);
       k.put(
         "scarf",
@@ -1533,24 +1553,7 @@ export const HAN: Record<CharacterId, Design> = {
             k.circle(k.R - 12, k.T + 22, 1.6, clay, "none", 0),
         ),
       );
-      const jx = k.side ? cx(k) - k.side * 22 : k.R + 14,
-        jy = k.B - 2;
-      k.put(
-        "body",
-        k.path(
-          `M${jx - 7} ${jy - 14}Q${jx - 12} ${jy - 4} ${jx - 6} ${jy + 4}H${jx + 6}Q${jx + 12} ${jy - 4} ${jx + 7} ${jy - 14}Z`,
-          clay,
-          k.ink,
-          0.8,
-        ) +
-          k.lume(
-            "pulse",
-            `<ellipse cx="${jx}" cy="${jy - 14}" rx="7" ry="2" fill="#c8a060" stroke="${k.ink}" stroke-width=".5"/>`,
-            2,
-            "#ffe08a",
-          ) +
-          k.line(`M${jx - 8} ${jy - 6}q3 -2 5 0t5 0t5 0`, "#a87a4a", 0.7),
-      );
+      k.put("body", hipJar(k.side ? cx(k) - k.side * 22 : k.R + 14, k.B - 2));
     }
     // The band round the moss, high on the head: Mossloth's head-top
     // anchor sits well below its skull, so it measures from the skull.

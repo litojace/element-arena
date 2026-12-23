@@ -1,3 +1,4 @@
+import { turnedRound } from "./one-side";
 import { redesignOf } from "../champion-redesign/registry";
 import { inPawOr, putInPaw } from "./arm-seat";
 import {
@@ -6,7 +7,7 @@ import {
   lanternSpot,
   type Details,
 } from "./legend-details";
-import { SHERIFF_HAT, onPole, type Kit } from "./modern-designs";
+import { SHERIFF_HAT, onPole, surfboardSpot, type Kit } from "./modern-designs";
 import { hatOn } from "./head-fit";
 // Registers the costumes these details are drawn over.
 import { STARS_HATS, milkshakeSpot } from "./modern-stars";
@@ -559,8 +560,9 @@ const DETAILS: Details = {
       "#ffffff",
       1.3,
     );
-    // The rosette on the champion's right.
-    const rx = onRight(k, 12);
+    // The rosette on the champion's right; a redesigned one's whole hat is
+    // turned round from behind (one-side-costumes.ts), the rosette with it.
+    const rx = turnedRound(k) ? -12 : onRight(k, 12);
     const ros = (() => {
       if (rx === null) return "";
       const cx0 = x + rx,
@@ -1038,9 +1040,7 @@ const DETAILS: Details = {
       k.put("flame", arm + xs.map(lens).join("") + studs);
     }
     // The surfboard: drawn where the costume draws it, in its tilt.
-    const s = k.side ? -k.side : -1;
-    const bx = k.back ? k.C : k.C + s * (k.side ? 34 : 58),
-      by = k.back ? k.T + 4 : k.T - 10;
+    const { x: bx, y: by, s } = surfboardSpot(k);
     const board =
       `<g transform="rotate(${s * 18} ${bx} ${by})">` +
       `<ellipse cx="${bx}" cy="${by}" rx="6" ry="27.4" fill="none" stroke="#ff8a3a" stroke-width="1.8"/>` +

@@ -6,6 +6,7 @@ import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import { HEAD, type Palette } from "./skin-art";
 import { stretchedToHead } from "./head-stretch";
+import { turnedRound } from "./one-side";
 
 export type NewEpicCollection = "abyssal-expedition" | "dream-carnival";
 // Completely new construction, independent of the Rare coat/obi patterns.
@@ -330,7 +331,14 @@ export function epicFashion(
       accent,
       3,
     );
-    collar += gauge(cx + (side ? -side * 14 : width - 5), 130, 4);
+    collar += gauge(
+      cx +
+        (side
+          ? -side * 14
+          : (width - 5) * (turnedRound({ id, back }) ? -1 : 1)),
+      130,
+      4,
+    );
     if (role === "buoy" || role === "rescue")
       collar +=
         ellipse(cx, 131, side ? 20 : 29, 9, accent) +

@@ -3,6 +3,7 @@ import { antennaRoots } from "./antenna-hang";
 import { inPawOr, putInPaw } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { brimVeil } from "./hat-veil";
+import { sideKnot } from "./one-side";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -398,8 +399,7 @@ export const HUA: Record<CharacterId, Design> = {
     const x = hx(k),
       y = k.ht + 20,
       w = k.side ? 34 : 40;
-    const s = k.side ? -k.side : 1,
-      kx = k.back ? x : k.side ? x - k.side * w * 0.9 : x + w - 4;
+    const { x: kx, s } = sideKnot(k, x, { front: w - 4, behind: w * 0.9 });
     k.put(
       "flame",
       band(k, y, w, RED) +
@@ -1112,7 +1112,10 @@ export const HUA: Record<CharacterId, Design> = {
         1,
         "#fff3a8",
       ) +
-      k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4);
+      // Its feather, on today's ball: over a paw's it stood on nothing.
+      (redesignOf(k.id)
+        ? ""
+        : k.path(`M${bx} ${by - 8}l-3 -7l3 2l3 -2Z`, WHITE, k.ink, 0.4));
     const inPaw = (x: number, y: number, ahead: number) =>
       ball(x + ahead * 12, y);
     if (k.back) {

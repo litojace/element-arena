@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import { clearOfHead, headSpan, type Hat, type HatOptions } from "./head-fit";
 import { tiedRound } from "./head-stretch";
+import { FAR_SHOULDER } from "./one-side";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
 /**
@@ -97,7 +98,7 @@ const LEAN = { turn: 48, rim: 98, shaft: 72, clear: 19 };
  * A redesigned champion rests it on a shoulder, leaning out: its shaft down
  * the back and what it holds beside the head at one height in every view,
  * clear of a crest or horns. From the front it is on the side away from the
- * tail and what a paw holds.
+ * tail and what a paw holds: its right, the far shoulder in our profiles.
  */
 function overShoulderInRain(k: Kit, item: (x: number, y: number) => string) {
   const s = k.side ? -k.side : k.back ? 1 : -1;
@@ -105,7 +106,7 @@ function overShoulderInRain(k: Kit, item: (x: number, y: number) => string) {
     x = clearOfHead(k, k.C + s * 40, y, s, LEAN.clear);
   const svg = `<g transform="rotate(${s * LEAN.turn} ${r1(x)} ${r1(y)})">${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, k.ink, 3.8)}${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, "#7a5a3a", 2.2)}${item(r1(x), r1(y))}</g>`;
   if (k.back) k.put("scarf", svg);
-  else k.put("body", svg, true);
+  else k.put(k.side ? FAR_SHOULDER : "body", svg, true);
 }
 const r1 = (v: number) => Math.round(v * 10) / 10;
 /** A drop of rain, its point up. */

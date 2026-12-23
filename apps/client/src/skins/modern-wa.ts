@@ -1,3 +1,4 @@
+import { turnedRound } from "./one-side";
 import { fullHeadwear } from "./full-headwear";
 import { tiedRound } from "./head-stretch";
 import { putInPaw } from "./arm-seat";
@@ -1921,8 +1922,8 @@ export const WA: Record<CharacterId, Design> = {
       "flame",
       hood + hachimaki(k, y - 3, w + 2, "#5a4a8a", "#8a7ac8") + plate,
     );
-    // The long scarf trailing behind.
-    const s = k.side ? -k.side : 1;
+    // The long scarf trailing behind, off its left shoulder.
+    const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
     k.put(
       "body",
       k.path(
