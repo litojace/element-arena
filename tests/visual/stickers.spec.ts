@@ -10,6 +10,7 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import {
+  allowBrowse,
   createRoom,
   exposeBattleGame,
   openHub,
@@ -77,6 +78,7 @@ async function battle(page: Page, size: Size) {
   await page.evaluate(() =>
     (window as any).__room("pvp", { mode: "teams", phase: "playing" }),
   );
+  await allowBrowse(page);
   await listen(page);
   await openPlayPanel(page);
   await pickRoomMode(page, "teams");
@@ -386,6 +388,7 @@ for (const size of RAID_SIZES)
         w.__room("raid");
         w.__snap.raid.partySize = 2;
       });
+      await allowBrowse(page);
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
