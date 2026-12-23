@@ -162,6 +162,19 @@ describe("raid lines follow the shared data", () => {
       expect(en[`raid.rune.${rune}`]).toBe(DREAM_RUNE_NAMES[rune]);
   });
 
+  it("opens a Spanish exclamation at the words said, not at who says them", () => {
+    const es = MESSAGES.es as Record<string, string>;
+    expect(
+      fill(es["raid.cue.ping"], {
+        name: "Kai",
+        signal: es["raid.ping.bait.prismatail"],
+      }),
+    ).toBe("Kai: ¡Relevo aquí!");
+    const early = Object.entries(es).filter(([, line]) =>
+      /[¡¿]\{\w+\}:/.test(line),
+    );
+    expect(early).toEqual([]);
+  });
   it("names the Ascendant forms as the data does", () => {
     const forms = {
       grumblecrag: ASCENDANT_CRAGMUFF,

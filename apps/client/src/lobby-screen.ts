@@ -17,6 +17,7 @@ import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
+import { bubbleMarkup } from "./lobby/bubble-phrases";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
@@ -893,7 +894,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const say = (text: string, ms: number) => {
     keepers.hush();
     const bubble = $<HTMLOutputElement>("lobby-emote-bubble");
-    bubble.textContent = text;
+    bubble.innerHTML = bubbleMarkup(text);
     bubble.classList.add("is-line");
     bubble.hidden = false;
     // Measured at its full size: a pop still playing scales it down.
