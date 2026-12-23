@@ -77,3 +77,10 @@ From `claude/story-chapter-7`, the commits after abf72b9cd.
   852 and 1440 with today's Twins and with the 2.0 drawing (a throwaway merge).
 - `ribbon-ends-gathered-3x.png`, `ribbon-tug-both-drawings.png`: the ribbon runs
   thin into each curl; top rows today, bottom rows the 2.0 Twins.
+
+## round-11
+
+- `t8-low-left-high-right.png`: stage T8 at 844x390, Low on the left, High on the right.
+- `twins-in-the-fight-low-high-6x.png`: the Twins from the first pair, 6x.
+- `comics-on-low-844.png`: chapter 3's waving shadow and two chapter 7 comics on Low.
+- `three-new-lines-*.png`: the Ring, the nine elements and the lever, in six languages at 667x375.
