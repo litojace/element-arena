@@ -4,7 +4,29 @@
  * one turning into the other; and at dawn once more, its lanterns taken down
  * into the festival's kiosk (scenery/paint/festival-kiosk.ts).
  */
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor } from "./backdrop";
+
+/** The bench, up to the foot of the Wall. */
+const FLOOR: Floor = {
+  eye: 44,
+  wall: 22,
+  things: [
+    { what: "the crystals", from: 390, to: 470, foot: 12 },
+    { what: "the candles", from: 620, to: 785, foot: 15 },
+    { what: "the candles", from: 2430, to: 2510, foot: 19.5 },
+    { what: "the candles", from: 2870, to: 3060, foot: 14.5 },
+    { what: "the crystals", from: 3190, to: 3310, foot: 13 },
+  ],
+};
+
+/** The same with the kiosk on it, nearer than anyone (its box, below). */
+const FLOOR_WITH_KIOSK: Floor = {
+  ...FLOOR,
+  things: [
+    ...FLOOR.things!,
+    { what: "the kiosk", from: 2060, to: 2960, foot: 5.5 },
+  ],
+};
 
 /** The first light comes up over the night. */
 const DAYBREAK = { at: 200, over: 1000 } as const;
@@ -16,6 +38,7 @@ export const WISH_WALL_BACKDROPS = {
       mid: [{ picture: "wish-wall-night" }],
     },
     ground: "painted",
+    floor: FLOOR,
     light: "dim",
   },
   "wish-wall-dawn": {
@@ -24,6 +47,7 @@ export const WISH_WALL_BACKDROPS = {
       mid: [{ picture: "wish-wall-dawn" }],
     },
     ground: "painted",
+    floor: FLOOR,
   },
   "wish-wall-cleared": {
     layers: {
@@ -34,6 +58,7 @@ export const WISH_WALL_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR_WITH_KIOSK,
   },
   "wish-wall-daybreak": {
     layers: {
@@ -47,5 +72,6 @@ export const WISH_WALL_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: FLOOR,
   },
 } satisfies Record<string, Backdrop>;

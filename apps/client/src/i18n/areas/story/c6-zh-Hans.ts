@@ -64,7 +64,7 @@ const lines: Lines<typeof storyC6> = {
     "你们在这儿啊！Lumiwick又往峡谷里扔火星了。可烫了！",
   "story.ch6.canyon.butterfingers": "哎呀！手滑了！哦，不对！我没有手！",
   "story.ch6.canyon.twoEchoes":
-    "里面还有两个回响在玩。就是切磋完会留下来的那种。",
+    "里面还有两个回响在玩。就是切磋完会留下来的那种分身。",
   "story.ch6.canyon.clearThemOut": "帮我把它们赶走。然后我要冲着天空大吼。",
   "story.ch6.canyon.niceDodging": "哈！躲得不错嘛！还是说，你们在跳舞？",
   "story.ch6.canyon.sayThat": "有本事下来说！",

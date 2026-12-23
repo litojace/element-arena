@@ -4,6 +4,7 @@ import {
   checkEveryPage,
   label,
   openComic,
+  openOver,
   showWholePage,
   shownPanels,
   stepOnce,
@@ -249,10 +250,7 @@ for (const lang of ["en", "vi", "es"] as const)
         );
         expect(pages).toEqual(PAGES);
         // The pictures, page by page (reopened, each page whole).
-        await page.evaluate(() => {
-          const w = window as any;
-          w.__comicDone = w.__storyComic.open("ch1.opening");
-        });
+        await openOver(page, COMIC);
         for (const id of PAGES) {
           await expect(page.locator(".story-comic")).toHaveAttribute(
             "data-page",

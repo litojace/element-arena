@@ -75,7 +75,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.canyon.butterfingers":
     "¡UPS! ¡SE ME FUE DE LAS MANOS! ¡AY, CIERTO! ¡NO TENGO MANOS!",
   "story.ch6.canyon.twoEchoes":
-    "Y ahí juegan dos Ecos. Ya sabes, los que dejan nuestros amistosos.",
+    "Y ahí juegan dos Ecos. Ya sabes, las copias que dejan nuestros amistosos.",
   "story.ch6.canyon.clearThemOut":
     "Ayúdame a sacarlos. Después le voy a gritar al cielo.",
   "story.ch6.canyon.niceDodging": "¡JA! ¡Qué bien esquivan! ¿O era un baile?",

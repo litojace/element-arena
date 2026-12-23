@@ -9,9 +9,11 @@ import {
   label,
   openComic,
   openOver,
+  showWholePage,
   stepOnce,
   type Size,
 } from "./comic-reading";
+import { hiddenOnTheWay, shotAt } from "./comic-on-the-way";
 import { askReducedMotion } from "./helpers";
 
 // The comics' speech bubbles (owner, 22 Dec: "chuyên nghiệp và gọn đẹp như
@@ -23,7 +25,7 @@ type Said = Omit<ComicBubble, "left" | "right" | "top"> &
   Partial<Pick<ComicBubble, "left" | "right" | "top">>;
 const SPOTS = {
   wombolder: { x: 20, bottom: 6, height: 34 },
-  cragmuff: { x: 52, bottom: 4, height: 44 },
+  cragmuff: { x: 52, bottom: 6, height: 44 },
   plod: { x: 82, bottom: 6, height: 26 },
 } as const;
 const cast = (...who: (keyof typeof SPOTS)[]) =>
@@ -157,6 +159,7 @@ const BUBBLES: Comic = {
         { id: "no", line: BRING_IT },
       ],
     },
+    page("answered", cast("wombolder"), wombolder({ line: EVERYONE })),
   ],
 };
 const PHONE: Size = { width: 667, height: 375, phone: true };
@@ -235,6 +238,143 @@ test("a tail goes to the real one, not their Echo, to a head that has turned, an
     const stood = await across(1);
     expect(stood).toBeGreaterThan(-0.1);
     expect(stood).toBeLessThan(1.1);
+  } finally {
+    await context.close();
+  }
+});
+
+// The finale's ring, 23 Dec: with the camera guessed slower than it is, a
+// head that shows was called hidden.
+test("the check of who is hidden knows where the camera is", async ({
+  browser,
+}) => {
+  const [first] = page("pulls-back", cast("cragmuff"), {
+    who: "cragmuff",
+    line: FACE,
+  }).panels;
+  const panel = {
+    ...first,
+    camera: {
+      from: { x: 4, y: -10, zoom: 1.4 },
+      to: { x: 0, y: 0, zoom: 1 },
+      ms: 3000,
+    },
+  };
+  const comic: Comic = {
+    ...BUBBLES,
+    id: "test.camera",
+    pages: [{ id: "pulls-back", panels: [panel] }],
+  };
+  const { context, page: tab } = await openComic(browser, comic, "en", PHONE);
+  try {
+    for (const ms of [500, 1100, 2000, 3000]) {
+      await heldAt(tab, ms);
+      const real = await tab
+        .locator(".story-comic .is-current .sc-shot")
+        .evaluate((shot: HTMLElement) => {
+          const { a, e, f } = new DOMMatrix(getComputedStyle(shot).transform);
+          return {
+            zoom: a,
+            x: (e / shot.offsetWidth) * 100,
+            y: (f / shot.offsetHeight) * 100,
+          };
+        });
+      const said = shotAt(panel, ms);
+      for (const part of ["zoom", "x", "y"] as const)
+        expect(said[part], `${part} at ${ms} ms`).toBeCloseTo(real[part], 1);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+// The finale's road, 23 Dec: fourteen dark shapes behind the cast sent the
+// bubbles over whoever stood in the light, on tails right across them.
+test("a dark crowd in the scenery is no reason to stand far off", async ({
+  browser,
+}) => {
+  const crowd = Array.from({ length: 12 }, (_, i): ComicActor => ({
+    who: "wombolder",
+    pose: "idle",
+    facing: "right",
+    layer: "mid",
+    silhouette: true,
+    noShadow: true,
+    spot: { x: 4 + i * 8, bottom: 30, height: 60 },
+  }));
+  const comic: Comic = {
+    ...BUBBLES,
+    id: "test.crowd",
+    pages: [
+      page("crowd", [...crowd, ...cast("cragmuff")], {
+        who: "cragmuff",
+        line: EVERYONE,
+        left: 30,
+      }),
+      page("alone", cast("cragmuff"), {
+        who: "cragmuff",
+        line: EVERYONE,
+        left: 30,
+      }),
+    ],
+  };
+  const { context, page: tab } = await openComic(browser, comic, "en", PHONE);
+  const middle = async () => {
+    await showWholePage(tab);
+    const at = await tab
+      .locator(".story-comic .sc-page.is-current .sc-bubble")
+      .boundingBox();
+    return { x: at!.x + at!.width / 2, y: at!.y + at!.height / 2 };
+  };
+  try {
+    const crowded = await middle();
+    await turnTo(tab, "alone");
+    const alone = await middle();
+    expect(Math.hypot(crowded.x - alone.x, crowded.y - alone.y)).toBeLessThan(
+      20,
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+// Chapter 2's pearls, 22 Dec: Coral's bubble hid half of Tidefin's face for
+// five seconds, till Tidefin ran past; the page at rest showed nothing.
+test("the check of a page finds a face a bubble hides on its way", async ({
+  browser,
+}) => {
+  /** Wombolder waits up on the left, under Cragmuff's bubble, then runs. */
+  const waits = (goesAt: number): ComicActor => ({
+    who: "wombolder",
+    pose: "idle",
+    facing: "right",
+    begins: { x: -60, up: 40 },
+    legs: [{ at: goesAt, ms: 200, to: { x: 0, up: 0 } }],
+    spot: { x: 84, bottom: 6, height: 40 },
+  });
+  const cragmuff = {
+    ...cast("cragmuff")[0],
+    spot: { ...SPOTS.cragmuff, x: 20 },
+  };
+  const comic: Comic = {
+    ...BUBBLES,
+    id: "test.on-the-way",
+    pages: [2500, 0].map((goesAt) =>
+      page(`runs-at-${goesAt}`, [cragmuff, waits(goesAt)], {
+        who: "cragmuff",
+        line: FACE,
+      }),
+    ),
+  };
+  const { context, page: tab } = await openComic(browser, comic, "en", PHONE);
+  try {
+    await showWholePage(tab);
+    const found = await hiddenOnTheWay(tab, comic.pages[0].panels);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain(`wombolder's head is under "${FACE}"`);
+    await turnTo(tab, "runs-at-0");
+    await showWholePage(tab);
+    expect(await hiddenOnTheWay(tab, comic.pages[1].panels)).toEqual([]);
   } finally {
     await context.close();
   }
@@ -326,17 +466,29 @@ test("replies come once the last bubble is up, or at a tap, and their room is ke
     expect(await asked()).toEqual({ ...before, up: [true, true], said: 1 });
     await page.locator(".story-comic .sc-pages").click();
     await expect(comic).toHaveAttribute("data-page", "asks");
-    // Reduce motion: at once.
+    // Reduce motion: they wait as long.
     await page.keyboard.press("Escape");
     await askReducedMotion(page, true);
     await openOver(page, BUBBLES);
     await turnTo(page, "asks");
-    const waits = await comic.evaluate((layer) =>
-      [...layer.querySelectorAll(".sc-reply")].map(
-        (r) => getComputedStyle(r).animationDelay,
-      ),
-    );
-    expect(waits).toEqual(["0s", "0.26s"]);
+    const waits = () =>
+      comic.evaluate((layer) =>
+        [...layer.querySelectorAll(".sc-reply")].map((r) =>
+          parseFloat(getComputedStyle(r).animationDelay),
+        ),
+      );
+    const last = LAST_AT / 1000 + 0.34;
+    expect(await waits()).toEqual([
+      expect.closeTo(last),
+      expect.closeTo(last + 0.26),
+    ]);
+    // Answered before: at once.
+    await page.locator(".story-comic .sc-pages").click();
+    await page.locator(".sc-reply").first().click();
+    await expect(comic).toHaveAttribute("data-page", "answered");
+    await page.locator(".sc-back").click();
+    await expect(comic).toHaveAttribute("data-page", "asks");
+    expect(await waits()).toEqual([0, 0.26]);
   } finally {
     await context.close();
   }
@@ -406,6 +558,7 @@ test("a name shows at a speaker's first line, and is read on every one", async (
       "Acorn",
       "Wombolder",
       "Mayor Plod",
+      "Wombolder",
       "Wombolder",
       "Wombolder",
       "Wombolder",

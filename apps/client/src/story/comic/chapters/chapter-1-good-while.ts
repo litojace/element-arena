@@ -54,27 +54,27 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "dizzy",
               light: 0.3,
-              spot: { x: 62, bottom: 9, height: 55 },
+              spot: { x: 62, bottom: 15.5, height: 55 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              spot: { x: 26, bottom: 11, height: 36 },
+              spot: { x: 26, bottom: 15.5, height: 36 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 12, bottom: 14, height: 33 },
+              spot: { x: 12, bottom: 15.5, height: 33 },
             },
             {
               who: "terradon",
               pose: "idle",
               mood: "happy",
               facing: "left",
-              spot: { x: 87, bottom: 13, height: 38 },
+              spot: { x: 87, bottom: 15.5, height: 38 },
             },
           ],
           bubbles: [
@@ -127,13 +127,13 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.3,
-              spot: { x: 62, bottom: 9, height: 55 },
+              spot: { x: 62, bottom: 15.5, height: 55 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              spot: { x: 26, bottom: 11, height: 36 },
+              spot: { x: 26, bottom: 15.5, height: 36 },
             },
           ],
           bubbles: [
@@ -167,27 +167,27 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.3,
-              spot: { x: 62, bottom: 9, height: 55 },
+              spot: { x: 62, bottom: 15.5, height: 55 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              spot: { x: 26, bottom: 11, height: 36 },
+              spot: { x: 26, bottom: 15.5, height: 36 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 12, bottom: 14, height: 33 },
+              spot: { x: 12, bottom: 15.5, height: 33 },
             },
             {
               who: "terradon",
               pose: "idle",
               mood: "happy",
               facing: "left",
-              spot: { x: 87, bottom: 13, height: 38 },
+              spot: { x: 87, bottom: 15.5, height: 38 },
             },
           ],
           bubbles: [
@@ -230,14 +230,13 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.3,
-              spot: { x: 62, bottom: 9, height: 55 },
+              spot: { x: 62, bottom: 15.5, height: 55 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              moods: [{ at: 3300, mood: "happy" }],
-              spot: { x: 26, bottom: 11, height: 36 },
+              spot: { x: 26, bottom: 15.5, height: 36 },
             },
             {
               who: "you",
@@ -251,7 +250,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 87, bottom: 13, height: 38 },
+              spot: { x: 87, bottom: 15.5, height: 38 },
             },
           ],
           bubbles: [
@@ -276,12 +275,12 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
       ],
     },
     {
-      // By the wall now, in the late light. Next, the quiet page: the same four,
-      // in the same places.
+      // By the wall now, still in daylight. Next, the quiet page: the same four,
+      // in the same places, and the sun has gone down on them.
       id: "then-dont",
       panels: [
         {
-          backdrop: "arena-late",
+          backdrop: "arena-day",
           width: 1,
           ms: 5000,
           camera: {
@@ -295,7 +294,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.2,
-              spot: { x: 56, bottom: 16, height: 56 },
+              spot: { x: 56, bottom: 17, height: 56 },
             },
             {
               who: "wombolder",
@@ -357,7 +356,7 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
               pose: "sit",
               mood: "normal",
               light: 0.2,
-              spot: { x: 56, bottom: 16, height: 56 },
+              spot: { x: 56, bottom: 17, height: 56 },
             },
             {
               who: "wombolder",

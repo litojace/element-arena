@@ -75,7 +75,7 @@ const lines: Lines<typeof storyC6> = {
     "Đây rồi! Lumiwick lại thả tàn lửa xuống hẻm núi. Nóng lắm đó!",
   "story.ch6.canyon.butterfingers": "ÚI! TUỘT TAY! À QUÊN! TA LÀM GÌ CÓ TAY!",
   "story.ch6.canyon.twoEchoes":
-    "Có hai Echo đang nghịch trong đó. Mấy trận giao lưu hay để lại Echo mà.",
+    "Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó.",
   "story.ch6.canyon.clearThemOut":
     "Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời.",
   "story.ch6.canyon.niceDodging": "HA! Né giỏi đó! Hay là đang nhảy múa vậy?",

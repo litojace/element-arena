@@ -11,6 +11,7 @@ const CINDRAKE: ComicActor = {
   pose: "sit",
   facing: "right",
   mood: "happy",
+  on: "the stair",
   spot: { x: 26, bottom: 15.3, height: 36 },
 };
 const YOU: ComicActor = {
@@ -18,6 +19,7 @@ const YOU: ComicActor = {
   pose: "idle",
   facing: "right",
   tag: true,
+  on: "the stair",
   spot: { x: 48, bottom: 15.3, height: 36 },
 };
 const PYRANDA: ComicActor = {
@@ -25,6 +27,7 @@ const PYRANDA: ComicActor = {
   pose: "sit",
   facing: "right",
   mood: "focus",
+  on: "the stair",
   spot: { x: 70, bottom: 15.3, height: 36 },
 };
 
@@ -102,6 +105,7 @@ export const CHAPTER_6_STEPS: Comic = {
               pose: "idle",
               mood: "happy",
               edged: true,
+              on: "the air",
               noShadow: true,
               spot: { x: 92, bottom: 70, height: 10 },
             },
@@ -173,6 +177,7 @@ export const CHAPTER_6_STEPS: Comic = {
                 { at: 3300, mood: "normal" },
                 { at: 4800, mood: "happy" },
               ],
+              on: "the stair",
               spot: { x: 34, bottom: 15.3, height: 37 },
             },
             {
@@ -180,6 +185,7 @@ export const CHAPTER_6_STEPS: Comic = {
               pose: "sit",
               facing: "left",
               mood: "focus",
+              on: "the stair",
               spot: { x: 64, bottom: 15.3, height: 37 },
             },
           ],
@@ -224,6 +230,7 @@ export const CHAPTER_6_STEPS: Comic = {
               facing: "right",
               mood: "normal",
               moods: [{ at: 2000, mood: "happy" }],
+              on: "the stair",
               spot: { x: 36, bottom: 15.3, height: 39 },
             },
             {
@@ -231,6 +238,7 @@ export const CHAPTER_6_STEPS: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
+              on: "the stair",
               spot: { x: 62, bottom: 15.3, height: 37 },
             },
           ],

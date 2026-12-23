@@ -186,6 +186,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
+              on: "the stair",
               spot: { x: 25, bottom: 15.3, height: 38 },
             },
             {
@@ -194,6 +195,7 @@ export const CHAPTER_6_RING: Comic = {
               facing: "down",
               mood: "happy",
               echo: true,
+              on: "the stair",
               spot: { x: 45, bottom: 44, height: 34 },
             },
             {
@@ -201,6 +203,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
+              on: "the stair",
               spot: { x: 73, bottom: 15.3, height: 36 },
             },
             {
@@ -208,6 +211,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
+              on: "the stair",
               spot: { x: 60, bottom: 15.3, height: 36 },
             },
           ],
@@ -252,6 +256,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
+              on: "the stair",
               spot: { x: 25, bottom: 15.3, height: 38 },
             },
             {
@@ -261,6 +266,7 @@ export const CHAPTER_6_RING: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 1400, pose: "jump" }],
+              on: "the stair",
               spot: { x: 45, bottom: 44, height: 34 },
             },
             {
@@ -268,6 +274,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
+              on: "the stair",
               spot: { x: 73, bottom: 15.3, height: 36 },
             },
             {
@@ -275,6 +282,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "up",
               tag: true,
+              on: "the stair",
               spot: { x: 60, bottom: 15.3, height: 36 },
             },
           ],
@@ -312,6 +320,7 @@ export const CHAPTER_6_RING: Comic = {
               facing: "right",
               mood: "happy",
               turns: [{ at: 300, facing: "down" }],
+              on: "the stair",
               spot: { x: 24, bottom: 15.3, height: 40 },
             },
             {
@@ -319,6 +328,7 @@ export const CHAPTER_6_RING: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
+              on: "the stair",
               spot: { x: 50, bottom: 15.3, height: 38 },
             },
           ],

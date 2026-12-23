@@ -74,7 +74,7 @@ const lines: Lines<typeof storyC6> = {
     "여기 있었네요! Lumiwick이 또 협곡에 불씨를 떨어뜨려요. 엄청 뜨거워요!",
   "story.ch6.canyon.butterfingers": "앗! 손이 미끄러졌네요! 아 참! 손이 없죠!",
   "story.ch6.canyon.twoEchoes":
-    "게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 애들 있잖아요.",
+    "게다가 에코 둘이 거기서 놀고 있어요. 대련하고 나면 남는 분신 있잖아요.",
   "story.ch6.canyon.clearThemOut":
     "쫓아내는 것 좀 도와줘요. 그다음엔 하늘에 대고 소리칠 거예요.",
   "story.ch6.canyon.niceDodging": "하! 잘 피하네요! 아니면 춤춘 거예요?",

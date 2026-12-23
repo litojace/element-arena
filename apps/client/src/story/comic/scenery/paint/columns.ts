@@ -100,7 +100,7 @@ function mid(c: Ctx) {
       900 + i,
     );
   // The near colonnade, both sides of the way, tall past the frame's top.
-  column(c, { x: W * 0.205, y: H * 0.86, h: 690, r: 66, seed: 3 });
+  column(c, { x: W * 0.205, y: H * 0.82, h: 654, r: 64, seed: 3 });
   column(c, {
     x: W * 0.31,
     y: H * 0.8,
@@ -118,14 +118,15 @@ function mid(c: Ctx) {
   });
   column(c, {
     x: W * 0.8,
-    y: H * 0.88,
-    h: 300,
-    r: 68,
+    y: H * 0.82,
+    h: 280,
+    r: 64,
     seed: 6,
     broken: true,
   });
-  fallenDrum(c, W * 0.625, H * 0.87, 170, 52, 7);
-  fallenDrum(c, W * 0.385, H * 0.9, 120, 46, 8);
+  // Their feet are behind the cast's, who stand from 0.83 of the height down.
+  fallenDrum(c, W * 0.252, H * 0.815, 120, 42, 8);
+  fallenDrum(c, W * 0.63, H * 0.805, 170, 46, 7);
   rock(c, W * 0.265, H * 0.885, 26, 61);
   rock(c, W * 0.745, H * 0.9, 30, 62);
   tufts(c, H * 0.9, H + 12, 900, 35, 34);
