@@ -124,7 +124,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               mood: "happy",
               light: 0.4,
               noShadow: true,
-              spot: { x: 50, bottom: 18.8, height: 17, width: 40, inset: 18.5 },
+              spot: { x: 50, bottom: 17.1, height: 17, width: 40, inset: 19 },
             },
             {
               who: "fizz",
@@ -243,7 +243,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 50, bottom: 19.8, height: 15, width: 46, inset: 19 },
+              spot: { x: 50, bottom: 18.1, height: 15, width: 46, inset: 19.5 },
             },
             {
               who: "fizz",
