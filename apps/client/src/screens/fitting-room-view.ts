@@ -125,7 +125,7 @@ import {
   type RarityName,
 } from "../ui/components";
 import { t, translated } from "../i18n";
-import { founderCard } from "../iap/founder-card";
+import { founderCard, founderRestoreRow } from "../iap/founder-card";
 import { fitPlacesMarkup } from "./fit-places";
 
 /** A mastery tier's name (Bronze…) in the player's language. */
@@ -1204,8 +1204,9 @@ function todayBody(view: FitView, d: FitData) {
         "fit-picks",
       )}`
     : "";
-  // The Founder pack (iap/founder-card.ts): only where it is on sale.
-  return `${founderCard(view.champion)}${featured}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}`;
+  // The Founder pack (iap/founder-card.ts): only where it is on sale, its
+  // Restore row alone while the store gives no price.
+  return `${founderCard(view.champion)}${featured}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}${founderRestoreRow()}`;
 }
 /** What a set holds, in a few words. */
 export function setNote(id: string) {
@@ -1673,7 +1674,7 @@ function wardrobeBody(view: FitView, d: FitData) {
     ([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
-      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}">${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b></button>`;
+      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}"${id ? ` data-rarity="${rarityOf(id, starsOf(id, d))}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b></button>`;
     },
   ).join("")}</div>`;
   const items = ownedFor(view.slot, view.champion, e, d.progress);

@@ -6,12 +6,16 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <!-- Safari on an iPhone or iPad offers the app itself (Apple's Smart App
+         Banner). The website only: the game has its own offer
+         (apps/client/src/iphone-app-offer.ts). -->
+    <meta name="apple-itunes-app" content="app-id=6834571864" />
     <title>
       TussleTails: batallas de criaturas en tiempo real en tu navegador
     </title>
     <meta
       name="description"
-      content="Batallas de criaturas en tiempo real con tus amigos: 18 criaturas originales, 9 elementos, duelos, 2v2, todos contra todos y jefes de raid. Gratis en tu navegador."
+      content="Batallas de criaturas en tiempo real con tus amigos: 18 criaturas originales, 9 elementos, duelos, 2v2, todos contra todos y jefes de raid. Gratis en la App Store y en tu navegador."
     />
     <link rel="canonical" href="https://tussletails.com/es/" />
     <!-- alternates:start -->
@@ -45,7 +49,7 @@
     />
     <meta
       property="og:description"
-      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en tu navegador."
+      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en la App Store y en tu navegador."
     />
     <meta property="og:url" content="https://tussletails.com/es/" />
     <meta property="og:image" content="https://tussletails.com/og.jpg" />
@@ -62,7 +66,7 @@
     />
     <meta
       name="twitter:description"
-      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en tu navegador."
+      content="18 criaturas originales, 9 elementos, duelos en vivo, peleas en equipo y jefes de raid. Gratis en la App Store y en tu navegador."
     />
     <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
 
@@ -93,6 +97,7 @@
     <link rel="stylesheet" href="../polish.css" />
     <link rel="stylesheet" href="../lang.css" />
     <script src="../lang.js"></script>
+    <script src="../device.js"></script>
     <script src="../site.js" defer></script>
     <script src="../backdrop.js" defer></script>
     <script src="../count-up.js" defer></script>
@@ -105,9 +110,10 @@
         "name": "TussleTails",
         "url": "https://tussletails.com/",
         "image": "https://tussletails.com/og.jpg",
-        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "installUrl": "https://apps.apple.com/app/id6834571864",
+        "description": "Real-time creature battles on iPhone, iPad and in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
         "genre": ["Action", "Fighting", "Multiplayer"],
-        "gamePlatform": ["Web browser"],
+        "gamePlatform": ["Web browser", "iOS", "iPadOS"],
         "playMode": ["MultiPlayer", "SinglePlayer"],
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -144,8 +150,19 @@
           <a href="#mobile">Celular</a>
           <a class="nav-wide" href="/account/">Cuenta</a>
         </nav>
-        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+        <!-- The bar's one gold button: the App Store on an iPhone or iPad,
+             the game itself everywhere else (device.js). -->
+        <a
+          class="btn btn-play btn-sm"
+          href="https://play.tussletails.com/"
+          data-not-ios
           >Jugar ya</a
+        >
+        <a
+          class="btn btn-play btn-sm"
+          href="https://apps.apple.com/app/id6834571864"
+          data-ios
+          >Consigue la app</a
         >
       </div>
     </header>
@@ -565,25 +582,46 @@
             2v2, raids y la Spire.
           </p>
           <div class="cta">
-            <a class="btn btn-play" href="https://play.tussletails.com/"
+            <!-- Each device's way in first (device.js): the badge on an
+                 iPhone or iPad, Play now elsewhere with the badge beside it. -->
+            <a
+              class="btn btn-play"
+              href="https://play.tussletails.com/"
+              data-not-ios
               >Jugar ya
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
+            <!-- Apple's official badge, its file unchanged, the page's only
+                 one (docs/website.md, "The iPhone and iPad app").
+                 site-i18n.ts puts in each language's own. -->
+            <a
+              class="store-badge"
+              href="https://apps.apple.com/app/id6834571864"
+              ><img
+                src="../badges/app-store-es.svg"
+                alt="Descárgalo en el App Store"
+                width="120"
+                height="40"
+            /></a>
             <a
               class="btn btn-ghost"
-              href="#champions"
-              data-not-ios
-              data-not-android
-              >Campeones</a
+              href="https://play.tussletails.com/"
+              data-ios
+              >Juega en tu navegador</a
             >
-            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
-                 of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >Beta para iPhone</a
-            >
-            <a class="btn btn-ghost" href="#android-install" data-android hidden
+            <a class="btn btn-ghost" href="#android-install" data-android
               >App Android</a
             >
+            <!-- On a computer with room for it (site.css): the badge's link
+                 for the phone in the reader's hand (tools/app-qr.ts). -->
+            <p class="app-qr" data-not-ios data-not-android>
+              <img
+                src="../img/app-qr.svg"
+                alt="Código QR a TussleTails en la App Store"
+                width="41"
+                height="41"
+              /><span>Escanéalo con tu iPhone o iPad</span>
+            </p>
           </div>
         </div>
         <!-- What's new, each pointing at where the page shows it (site.js
@@ -600,9 +638,9 @@
           </ul>
         </div>
         <p class="fine">
-          Gratis en tu navegador en celular, tablet o computadora, sin descargar
-          nada. Siempre llegan cosas nuevas, y tu progreso sigue siendo tuyo en
-          cada actualización.
+          Gratis en la App Store para iPhone y iPad, y gratis en tu navegador en
+          todo lo demás. Siempre llegan cosas nuevas, y tu progreso sigue siendo
+          tuyo en cada actualización.
         </p>
       </section>
 
@@ -3921,7 +3959,7 @@
                 <h3>Una guarida propia</h3>
                 <p>
                   Elige el cuarto donde se relaja tu Lobby. 8 guaridas: 3
-                  gratis, 2 que se desbloquean al subir de nivel y 3 más en la
+                  gratis, 3 que se desbloquean al subir de nivel y 2 más en la
                   Tienda. Tu grupo se junta en la guarida del líder.
                 </p>
               </div>
@@ -4123,7 +4161,7 @@
                       />
                     </picture>
                     <figcaption>
-                      <b>Cabaña nevada</b><span>En la Tienda</span>
+                      <b>Cabaña nevada</b><span>Se abre en el nivel 15</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -4353,32 +4391,35 @@
           <div class="app-tx">
             <header class="head" data-n="04">
               <p class="eyebrow">Celular</p>
-              <h2 id="mobile-title">Ya en beta en iPhone</h2>
+              <h2 class="lines-marks" id="mobile-title">¡La app ya salió!</h2>
               <p class="sub">
                 Hecho para celulares en horizontal, con controles pensados para
-                tus pulgares. TussleTails para iPhone está en beta en
-                TestFlight, la app de Apple para probar apps nuevas: entra,
-                juégalo como app y dinos qué arreglar. En Android, instálalo
+                tus pulgares. TussleTails para iPhone y iPad está gratis en la
+                App Store: misma cuenta, mismo progreso. En Android, instálalo
                 directo desde Chrome: sin tienda y sin esperas.
               </p>
             </header>
             <div class="cta">
-              <a class="btn btn-play" href="https://play.tussletails.com/"
+              <!-- Gold is this device's main way in, as in the hero. -->
+              <a
+                class="btn btn-play"
+                href="https://apps.apple.com/app/id6834571864"
+                data-ios
+                >Consigue la app</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://play.tussletails.com/"
+                data-ios
                 >Juega en tu navegador</a
               >
               <a
-                class="btn btn-ghost"
-                href="/iphone/"
-                id="iphone-beta"
-                data-not-android
-                >Únete a la beta de iPhone</a
+                class="btn btn-play"
+                href="https://play.tussletails.com/"
+                data-not-ios
+                >Juega en tu navegador</a
               >
-              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
-              <a
-                class="btn btn-ghost"
-                href="#android-install"
-                data-android
-                hidden
+              <a class="btn btn-ghost" href="#android-install" data-android
                 >Instalar en Android</a
               >
             </div>
@@ -4447,7 +4488,9 @@
               />
             </figure>
             <ul class="stores" aria-label="Consigue la app">
-              <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
+              <!-- On the App Store since 21 Dec 2026. A link in words: Apple
+                   allows one badge to a layout, and the hero has it
+                   (docs/website.md, "The iPhone and iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4457,13 +4500,13 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">Beta en TestFlight</span
-                ><span class="store-n">iPhone</span
+                <span class="store-k">Ya disponible</span
+                ><span class="store-n is-apple">iPhone</span
                 ><span class="store-d" data-i18n="block"
-                  >Instala TestFlight desde la App Store y luego
-                  <a href="https://testflight.apple.com/join/u7fQjwz3"
-                    >únete a la beta</a
-                  ></span
+                  >Consíguela
+                  <a href="https://apps.apple.com/app/id6834571864"
+                    >en la App Store</a
+                  >, gratis para iPhone y iPad</span
                 >
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
@@ -4558,6 +4601,13 @@
         <p class="copy">
           © 2026 TussleTails. All creatures, art and names are original to the
           game.
+        </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
         </p>
       </div>
     </footer>
