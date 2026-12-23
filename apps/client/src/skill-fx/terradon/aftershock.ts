@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
+import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import {
@@ -103,26 +104,29 @@ function thrown(
     }),
     shown = Math.min(1, hop / 4) * alpha;
   g.fillStyle(tones.pale, 0.3 * shown).fillPoints(top, true);
-  // Its sides toward the camera: broken stone, and the dark hole under it.
+  // Its sides toward the camera: broken stone, and the dark hole under it. The
+  // stone is as strong as if the dark lay under it too, which it needn't.
+  const dark = 0.95 * shown,
+    solid = dark * (2 - dark),
+    stone = mixColour(tones.ink, tones.shade, 1 / (2 - dark));
   for (let i = 0; i < c.length; i++) {
     const j = (i + 1) % c.length,
       [a, b, up, across] = [c[i], c[j], top[i], top[j]];
     if (a.x <= b.x + 2) continue;
-    const thick = Math.min(4.5, a.y - up.y, b.y - across.y),
-      quad = (color: number, high: number) =>
-        g
-          .fillStyle(color, 0.95 * shown)
-          .fillPoints(
-            [
-              up,
-              across,
-              { x: across.x, y: across.y + high },
-              { x: up.x, y: up.y + high },
-            ],
-            true,
-          );
-    quad(tones.ink, Math.max(a.y - up.y, b.y - across.y));
-    quad(tones.shade, thick);
+    const deep = Math.max(a.y - up.y, b.y - across.y),
+      thick = Math.min(4.5, a.y - up.y, b.y - across.y),
+      band = (color: number, strong: number, from: number, to: number) =>
+        g.fillStyle(color, strong).fillPoints(
+          [
+            { x: up.x, y: up.y + from },
+            { x: across.x, y: across.y + from },
+            { x: across.x, y: across.y + to },
+            { x: up.x, y: up.y + to },
+          ],
+          true,
+        );
+    band(stone, solid, 0, thick);
+    band(tones.ink, dark, thick, deep);
     g.lineStyle(1.8, tones.pale, 0.9 * shown).lineBetween(
       up.x,
       up.y - 1.4,
