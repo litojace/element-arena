@@ -28,8 +28,8 @@ const OUT = 0.1;
 const BEGUN = 0.25;
 /** Slurped back in this long when it caught nothing (seconds). */
 const BACK = 0.2;
-/** One slow frame (seconds): how far on it may be hauled before this is seen. */
-const STEP = 1 / 30;
+/** Aimed at least this steeply down, it leaves by the jaw (sine). */
+const DOWNWARD = 0.35;
 /** How far ahead of its middle its mouth is. */
 const SNOUT = 24;
 /** Half its width where it leaves the throat, and how far on it is full (px). */
@@ -197,32 +197,28 @@ function lick(
     // It holds as long as the pull takes, however far that is.
     pulls = missed ? BACK : reach / Math.max(1, a.speed) + 0.08,
     lasts = OUT + pulls,
-    end = { x: tx, y: ty - 12 };
+    end = { x: tx, y: ty - 12 },
+    profile = Math.sin(way) > DOWNWARD ? "jaw" : "snout";
   // The least of it left out since it landed: what is swallowed stays so.
   let landed = false,
     unswallowed = Infinity,
-    was: Pt = { x, y };
-  shot(lasts * 1000, (k) => {
+    body: Pt = { x, y };
+  const draw = (k: number) => {
+    const now = at?.() ?? body,
+      // One long frame can haul it all the way in as it casts: that frame
+      // shows the tongue it came along, from where it stood.
+      gone =
+        k === 0 &&
+        (tx - now.x) * Math.cos(way) + (ty - now.y) * Math.sin(way) < reach / 2;
+    body = gone ? { x, y } : now;
     const t = k * lasts,
-      drawn = at?.() ?? was,
-      // This is drawn before the fighters are, so where one is hauled to now
-      // is a step past where it was last drawn.
-      step = { x: drawn.x - was.x, y: drawn.y - was.y },
-      stepped = (p: Pt) => ({ x: p.x + step.x, y: p.y + step.y }),
-      body = stepped(drawn),
-      // The cast turns it to its aim, but it is told of the turn late: until
-      // the tongue is out it faces its aim.
-      looks = (t > OUT && at?.looks?.()) || facing(way),
-      mouth = stepped(
+      looks = at?.looks?.() ?? facing(way),
+      mouth = (!gone &&
         landmark(
           at,
           "pangrove",
-          looks === "left" || looks === "right" ? "snout" : "mouth",
-        ) ?? {
-          x: drawn.x + Math.cos(way) * 18,
-          y: drawn.y - 8,
-        },
-      ),
+          looks === "left" || looks === "right" ? profile : "mouth",
+        )) || { x: body.x + Math.cos(way) * 18, y: body.y - 8 },
       out = fx.reduced ? 1 : ease(clamp01(BEGUN + ((1 - BEGUN) * t) / OUT)),
       back = missed ? ease(clamp01((t - OUT) / BACK)) : 0,
       far = out * (1 - back),
@@ -231,12 +227,10 @@ function lick(
         y: mouth.y + (end.y - mouth.y) * far,
       },
       // How far it is out ahead of the mouth: none once the mouth is past it.
-      // Hauled in, the body is ahead of the mouth its rig last told of.
       ahead = (of: Pt) =>
         (tip.x - of.x) * Math.cos(way) + (tip.y - of.y) * Math.sin(way),
       left = Math.min(ahead(mouth), ahead(body) - SNOUT),
       stuck = missed ? 0 : pop(clamp01((t - OUT * 0.9) / 0.08));
-    was = { x: drawn.x, y: drawn.y };
     if (t >= OUT) unswallowed = Math.min(unswallowed, left);
     // Swallowed as Pangrove gets there, never seen through its face.
     const alpha =
@@ -255,11 +249,8 @@ function lick(
       alpha,
     );
     // It comes out from behind the snout, but for one turned to the camera.
-    const over = looks === "down",
-      // Hauled down the screen it may already be drawn a step further on: in
-      // front of it there too, but not of what it caught.
-      next = Math.max(body.y, Math.min(body.y + a.speed * STEP, ty - 2)),
-      layer = fx.stand(over ? inFrontOf(next) : inBackOf(body.y));
+    const over = looks === "down" && !gone,
+      layer = fx.stand(over ? inFrontOf(body.y) : inBackOf(body.y));
     if (over) gape(layer, mouth, alpha);
     tongue(layer, mouth, tip, 9 * (1 - clamp01(t / (OUT * 1.5))), alpha);
     pad(
@@ -270,7 +261,9 @@ function lick(
       a.radius * 0.82,
       alpha,
     );
-  });
+  };
+  // Its root is in the mouth as the head is drawn this very frame.
+  shot(lasts * 1000, (k) => fx.afterFighters(() => draw(k)));
 }
 
 export const tongueGrapple: MoveFx = {

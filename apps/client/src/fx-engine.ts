@@ -358,6 +358,7 @@ export class Fx {
       this.frame > 0 && Number.isFinite(gap) && gap > 0 ? gap / 1000 : 0;
     this.time = time;
     this.frame++;
+    this.late = [];
     this.used = 0;
     this.usedFloor = 0;
     this.usedSoft = 0;
@@ -502,7 +503,27 @@ export class Fx {
       : depth;
   }
 
+  /** What waits for this frame's fighters to be moved; none between frames. */
+  private late: (() => void)[] | undefined;
+  /**
+   * Draw once the scene has moved the fighters this frame. Effects are drawn
+   * before that, so where a fighter stands, how it is posed and which way it
+   * looks are a frame old: too old for what must meet the body of one who is
+   * hauled fast (a tongue in its mouth). Between frames it draws at once.
+   */
+  afterFighters(draw: () => void) {
+    if (this.late) this.late.push(draw);
+    else draw();
+  }
+  private drawLate() {
+    const late = this.late ?? [];
+    this.late = undefined;
+    this.at(null);
+    for (const draw of late) draw();
+  }
+
   private end() {
+    this.drawLate();
     // Births/trails follow wall time, so lifetimes must too. Phaser clamps
     // delta to 16.7 ms during warm-up/blur and replaces >200 ms stalls with
     // an older delta: using it lets particles pile up even at Low. Only

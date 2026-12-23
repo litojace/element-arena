@@ -26,7 +26,11 @@ function battle() {
     if (hides) unseen.add("foe");
     else unseen.delete("foe");
   };
-  return { fx, frame };
+  /** The scene moves the fighter on, effects of this frame asked for already. */
+  const move = (x: number) => void (place.x = x);
+  /** The frame's end, when the scene is done moving fighters. */
+  const end = () => heard.get("postupdate")!(time);
+  return { fx, frame, move, end };
 }
 
 describe("whom an effect stays with", () => {
@@ -46,5 +50,25 @@ describe("whom an effect stays with", () => {
     frame(160, true);
     frame(400, true);
     expect(fx.follow("foe")()?.x).toBe(150);
+  });
+});
+
+describe("what meets a fighter's body", () => {
+  it("is drawn where they are moved to in the same frame, once", () => {
+    const { fx, frame, move, end } = battle(),
+      seen: (number | undefined)[] = [];
+    const draw = () => void seen.push(fx.follow("foe")()?.x);
+    frame(150);
+    end();
+    // Asked for between frames: there is nothing to wait for.
+    fx.afterFighters(draw);
+    expect(seen).toEqual([150]);
+    frame(150);
+    fx.afterFighters(draw);
+    move(200);
+    expect(seen).toEqual([150]);
+    end();
+    end();
+    expect(seen).toEqual([150, 200]);
   });
 });
