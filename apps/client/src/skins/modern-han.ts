@@ -184,6 +184,9 @@ const gatHat = (k: Kit, w = 27, h = 20) =>
   });
 function gat(k: Kit, w = 27, h = 20, c = BLACK) {
   const hat = gatHat(k, w, h);
+  // Where the bead string leaves the brim. A redesigned head is wider: past
+  // its edge in front, behind the eye in profile.
+  const from = redesignOf(k.id) ? (k.side ? 0 : 0.84) : 0.6;
   // The brim: dark and see-through, its rim catching light.
   return (
     hat.wrap(
@@ -197,7 +200,7 @@ function gat(k: Kit, w = 27, h = 20, c = BLACK) {
       ? ""
       : hat.drape(
           k.line(
-            `M${f(hat.x - hat.brimR * 0.6)} ${f(hat.y + 3)}Q${f(hat.x - hat.brimR * 0.72)} ${f(hat.y + 22)} ${f(hat.x - hat.brimR * 0.52)} ${f(hat.y + 40)}`,
+            `M${f(hat.x - hat.brimR * from)} ${f(hat.y + 3)}Q${f(hat.x - hat.brimR * (from + 0.12))} ${f(hat.y + 22)} ${f(hat.x - hat.brimR * (from - 0.08))} ${f(hat.y + 40)}`,
             "#e8d0a0",
             1,
           ),

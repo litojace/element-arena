@@ -267,6 +267,7 @@ export const terradonPolished: Redesign = {
   ...ownArms(ARM_POSES.terradon, HANGING, { tail: [122, 159] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
+  groundDrop: 4.2,
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),

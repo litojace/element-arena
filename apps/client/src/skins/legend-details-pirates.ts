@@ -1948,12 +1948,14 @@ const DETAILS: Details = {
       k.circle(kx, by - 2, 1.6, "#ffd65b", "none", 0) +
       k.line(`M${kx} ${by - 2}l${d * 4} -5`, "#ffd65b", 0.8) +
       k.circle(kx + d * 4.4, by - 7.4, 1, "#ff3a3a", "none", 0);
+    // A redesigned head's eyes reach under the knot: the drop hangs past them.
+    const drop = kx + d * (redesignOf(k.id) ? 7 : 2);
     const tucked =
       monstera +
       bloom(kx - d * 5, by + 3.5, 2.2, "#ff9a3a") +
       hib +
-      k.line(`M${kx + d * 2} ${by + 8}V${by + 12}`, "#8a6a3a", 0.7) +
-      gem(k, kx + d * 2, by + 13.6, 1.5, "#2fbf7a");
+      k.line(`M${drop} ${by + 8}V${by + 12}`, "#8a6a3a", 0.7) +
+      gem(k, drop, by + 13.6, 1.5, "#2fbf7a");
     // By the ear, over it; the band itself goes round the head under it.
     const overIt = redesignOf(k.id);
     if (overIt) k.put("flame", overEar(tucked));

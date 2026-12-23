@@ -42,6 +42,8 @@ export interface VoidKnight {
   horns?: "demon" | "ram" | "spike";
   /** Horn roots, from the head centre and top. */
   hornAt?: [number, number];
+  /** How much higher crown and horns sit on a redesigned head: off its eyes. */
+  newLift?: number;
   /** The gorget's top edge (final art units). */
   neck?: number;
   /** The cape's hem; false for no cape. */
@@ -106,6 +108,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [22, 12],
     horns: "ram",
     hornAt: [34, 30],
+    newLift: 4,
     cape: false,
     extra: "shell-spikes",
   },
@@ -190,6 +193,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [24, 12],
     horns: "spike",
     hornAt: [30, 18],
+    newLift: 3,
     cape: 156,
   },
   "blight-sentinel": {
@@ -233,7 +237,7 @@ export function awakeningSvg(
     dir,
     side: dir === "left" ? -1 : dir === "right" ? 1 : 0,
     back: dir === "up",
-    lowMuzzle: dir !== "down" && dir !== "up" && !!redesignOf(champion),
+    lowHead: !!redesignOf(champion),
   };
   // Head pieces go on the crest layer, unless the champion's own crest sits
   // behind its head in this view (Cindrake): then on the head itself.
@@ -264,14 +268,19 @@ type View = {
   dir: Facing;
   side: number;
   back: boolean;
-  /** In profile, a redesigned head's muzzle hangs over the near shoulder. */
-  lowMuzzle: boolean;
+  /** A redesigned head hangs lower, its muzzle over the near shoulder. */
+  lowHead: boolean;
 };
 /** A pauldron's two spikes (root, bend, tip, width), out from its middle. */
 const PAULDRON_SPIKES = {
   up: [
     [[2, -2], [8, -10], [13, -17], 6],
     [[9, 1], [15, -4], [20, -8], 5],
+  ],
+  // Out past a head that hangs low.
+  out: [
+    [[3, -3], [11, -8], [19, -10], 6],
+    [[9, 1], [16, -2], [23, -3], 5],
   ],
   // Swept forward under the chin.
   forward: [
@@ -322,11 +331,12 @@ function spike(
 
 // ---------------------------------------------------------------- the helm
 /** A crest on a curved band across the head top (the champion's own piece is gone). */
+const liftOf = ({ k, lowHead }: View) => (lowHead ? (k.newLift ?? 0) : 0);
 function crest(v: View, h: { cx: number; top: number }) {
   const { k, stage, side, back } = v;
   if (k.crest === "none") return "";
   const [W, drop] = k.band ?? [24, 12];
-  const by = h.top + drop;
+  const by = h.top + drop - liftOf(v);
   const sx = side ? 0.72 : 1,
     ox = h.cx + side * 4;
   const X = (d: number) => ox + d * sx;
@@ -546,7 +556,7 @@ function horns(v: View, h: { cx: number; top: number }) {
   return [-1, 1]
     .map((s) => {
       const bx = h.cx + side * 4 + s * hx * sx,
-        by = h.top + hy;
+        by = h.top + hy - liftOf(v);
       const X = (d: number) => bx + s * d * sx;
       if (k.horns === "ram")
         // Curling back and down beside the head.
@@ -632,16 +642,18 @@ function faceExtra(v: View, h: { cx: number; top: number }) {
 /** Paired pieces narrow in profile, as the torso does. */
 const P = (v: View, d: number) => 100 + v.side * 5 + d * (v.side ? 0.72 : 1);
 
+/** How much lower it sits under a redesigned head, clear of the chin. */
+const UNDER_CHIN = 5;
 /** A plate gorget under the chin; stage II adds spiked pauldrons. */
 function gorget(v: View) {
-  const { k, stage, side, back, lowMuzzle } = v;
-  const y = k.neck ?? 124;
+  const { k, stage, side, back, lowHead } = v;
+  const y = (k.neck ?? 124) + (lowHead ? UNDER_CHIN : 0);
   let out = "";
   if (stage >= 2)
     for (const s of [-1, 1]) {
       const cx = P(v, s * 30);
       const X = (d: number) => cx + s * d * (side ? 0.72 : 1);
-      const sweep = lowMuzzle && s === side ? "forward" : "up",
+      const sweep = !lowHead ? "up" : s === side ? "forward" : "out",
         at = ([dx, dy]: readonly [number, number]): [number, number] => [
           X(dx),
           y + dy,

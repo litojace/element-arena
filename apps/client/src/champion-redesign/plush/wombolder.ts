@@ -322,6 +322,7 @@ export const wombolderPolished: Redesign = {
   ...ownArms(ARM_POSES.wombolder, HANGING),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
+  groundDrop: 4.9,
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
