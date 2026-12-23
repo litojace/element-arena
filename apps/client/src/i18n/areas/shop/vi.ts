@@ -839,7 +839,8 @@ const lines: Lines<typeof shop> = {
     "Giáp gỗ mục, sừng cừu, mào pha lê và cổ tự bạc hà",
 
   "shop.look.candy-aura": "Hào quang Cốm Màu",
-  "shop.look.candy-aura.text": "Vòng cốm cầu vồng",
+  "shop.look.candy-aura.text":
+    "Đứng giữa chiếc donut hồng khổng lồ phủ cốm cầu vồng",
   "shop.look.candy-entrance": "Ra sân Hộp Quà",
   "shop.look.candy-entrance.text": "Hộp quà tự mở. Quà là gì? Là bạn đó!",
   "shop.look.candy-frame": "Khung Bánh Quy",
@@ -847,7 +848,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-victory": "Kết màn Bánh Kem",
   "shop.look.candy-victory.text": "Bánh kem hoa giấy nổ tung sau lưng bạn",
   "shop.look.galaxy-aura": "Hào quang Tinh Vân",
-  "shop.look.galaxy-aura.text": "Vòng tinh vân phát sáng chầm chậm",
+  "shop.look.galaxy-aura.text":
+    "Cả một thiên hà xoắn ốc, có hành tinh lẫn mặt trăng",
   "shop.look.galaxy-entrance": "Ra sân Đường Hầm Sao",
   "shop.look.galaxy-entrance.text": "Dịch chuyển qua đường hầm sao",
   "shop.look.galaxy-frame": "Khung Vành Hành Tinh",
@@ -855,7 +857,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.galaxy-victory": "Kết màn Siêu Tân Tinh",
   "shop.look.galaxy-victory.text": "Siêu tân tinh bung nở sau lưng bạn",
   "shop.look.retro-aura": "Hào quang Tim Pixel",
-  "shop.look.retro-aura.text": "Vòng tim pixel",
+  "shop.look.retro-aura.text":
+    "Mấy trái tim pixel mũm mĩm thay nhau nhảy quanh bạn",
   "shop.look.retro-entrance": "Ra sân Player One",
   "shop.look.retro-entrance.text": "Xuất hiện kiểu pixel vuông vức",
   "shop.look.retro-frame": "Khung Băng Game",
@@ -863,7 +866,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.retro-victory": "Kết màn Lên Cấp",
   "shop.look.retro-victory.text": "LEVEL UP! bằng pixel to đùng",
   "shop.look.festival-aura": "Hào quang Đèn Lồng",
-  "shop.look.festival-aura.text": "Đèn lồng giấy lơ lửng",
+  "shop.look.festival-aura.text":
+    "Bốn chiếc đèn lồng lụa lơ lửng, tỏa sáng ấm áp",
   "shop.look.festival-entrance": "Ra sân Pháo Nổ",
   "shop.look.festival-entrance.text": "Xuất hiện cùng tiếng pháo nổ",
   "shop.look.festival-frame": "Khung Tua Rua",
@@ -871,7 +875,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.festival-victory": "Kết màn Pháo Hoa",
   "shop.look.festival-victory.text": "Màn pháo hoa hoành tráng",
   "shop.look.garden-aura": "Hào quang Cánh Hoa",
-  "shop.look.garden-aura.text": "Vòng cánh hoa bay lượn",
+  "shop.look.garden-aura.text": "Hai cành hoa nở rộ uốn quanh chân bạn",
   "shop.look.garden-entrance": "Ra sân Nở Hoa",
   "shop.look.garden-entrance.text": "Nở ra từ một bông hoa",
   "shop.look.garden-frame": "Khung Dây Leo",
@@ -879,7 +883,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.garden-victory": "Kết màn Mưa Hoa",
   "shop.look.garden-victory.text": "Hoa rơi như mưa quanh bạn",
   "shop.look.winter-aura": "Hào quang Bông Tuyết",
-  "shop.look.winter-aura.text": "Vòng bông tuyết",
+  "shop.look.winter-aura.text":
+    "Một tinh thể băng khổng lồ, bông tuyết nhỏ lượn phía trên",
   "shop.look.winter-entrance": "Ra sân Bão Tuyết",
   "shop.look.winter-entrance.text": "Xuất hiện giữa cơn tuyết bay",
   "shop.look.winter-frame": "Khung Băng Nhũ",
@@ -887,7 +892,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.winter-victory": "Kết màn Quả Cầu Tuyết",
   "shop.look.winter-victory.text": "Quả cầu tuyết lắc quanh bạn",
   "shop.look.seaside-aura": "Hào quang Vỏ Sò",
-  "shop.look.seaside-aura.text": "Vỏ sò và sao biển xoay trên vòng bọt sóng",
+  "shop.look.seaside-aura.text":
+    "Con sóng nhỏ dưới chân, chở theo vỏ sò và sao biển",
   "shop.look.seaside-entrance": "Ra sân Lâu Đài Cát",
   "shop.look.seaside-entrance.text": "Phá tung lâu đài cát bước ra",
   "shop.look.seaside-frame": "Khung Vỏ Sò",
@@ -895,7 +901,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.seaside-victory": "Kết màn Hoàng Hôn",
   "shop.look.seaside-victory.text": "Mặt trời lặn trên sóng sau lưng bạn",
   "shop.look.steamworks-aura": "Hào quang Bánh Răng",
-  "shop.look.steamworks-aura.text": "Bánh răng đồng xoay quanh mặt đồng hồ",
+  "shop.look.steamworks-aura.text":
+    "Mặt đồng hồ dưới chân, bánh răng lăn quanh vành đồng",
   "shop.look.steamworks-entrance": "Ra sân Lên Dây Cót",
   "shop.look.steamworks-entrance.text": "Xuất hiện giữa hơi nước và bánh răng",
   "shop.look.steamworks-frame": "Khung Bánh Răng",
@@ -904,7 +911,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.steamworks-victory.text":
     "Đồng hồ lớn điểm mười hai giờ bên cạnh bạn",
   "shop.look.borealis-aura": "Hào quang Bắc Cực Quang",
-  "shop.look.borealis-aura.text": "Màn ánh sáng dâng lên quanh bạn",
+  "shop.look.borealis-aura.text":
+    "Tảng băng trong vắt, cực quang buông rèm quanh bạn",
   "shop.look.borealis-entrance": "Ra sân Trời Sa",
   "shop.look.borealis-entrance.text": "Dải ánh sáng rơi từ trời xuống",
   "shop.look.borealis-frame": "Khung Sao Bắc Cực",
@@ -913,10 +921,10 @@ const lines: Lines<typeof shop> = {
   "shop.look.borealis-victory.text":
     "Cả bầu trời gợn sóng ánh sáng sau lưng bạn",
   "shop.look.firefly-aura": "Hào quang Đom Đóm",
-  "shop.look.firefly-aura.text": "Đom đóm lượn quanh bạn, nhấp nháy vàng",
+  "shop.look.firefly-aura.text": "Vòng cỏ xanh có nấm nhỏ, đom đóm lượn quanh",
   "shop.look.crystal-aura": "Hào quang Pha Lê",
   "shop.look.crystal-aura.text":
-    "Pha lê tím xoay quanh bạn, bắt ánh sáng lấp lánh",
+    "Vương miện pha lê tím và xanh băng dưới chân bạn",
   "shop.look.bubble-entrance": "Ra sân Bong Bóng",
   "shop.look.bubble-entrance.text":
     "Ngồi trong bong bóng bay vào sân, rồi bụp, nhảy ra",
@@ -931,9 +939,10 @@ const lines: Lines<typeof shop> = {
   "shop.look.meteor-victory": "Kết màn Sao Băng",
   "shop.look.meteor-victory.text": "Sao băng vụt qua bầu trời sau lưng bạn",
   "shop.look.music-aura": "Hào quang Âm Nhạc",
-  "shop.look.music-aura.text": "Nốt nhạc nhún nhảy quanh bạn theo nhịp",
+  "shop.look.music-aura.text":
+    "Đĩa than xoay dưới chân, nốt nhạc nhún theo nhịp",
   "shop.look.rune-aura": "Hào quang Cổ Tự",
-  "shop.look.rune-aura.text": "Vòng cổ tự phát sáng xoay dưới chân bạn",
+  "shop.look.rune-aura.text": "Những phiến đá lơ lửng, cổ tự lần lượt sáng lên",
   "shop.look.smoke-entrance": "Ra sân Bom Khói",
   "shop.look.smoke-entrance.text": "Xuất hiện trong làn khói ninja và lá xoáy",
   "shop.look.rainbow-entrance": "Ra sân Cầu Vồng",
