@@ -1,17 +1,19 @@
 # Bàn giao 1.1 cho owner
 
-**Chỉ gắn build 581 vào trang 1.1, đừng bao giờ gắn 578, 579 hoặc 580.** 578 chỉ để thử. 579 hỏng trước khi build được gì (máy của Apple không cài được Node), đã sửa trong commit mới dưới đây.
+**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới còn lại trong Shop (#1611) và bản sửa nút Turn mirror của raid Prismell.
+
+**Đừng bao giờ gắn build 578, 579, 580 hoặc 581 vào trang 1.1.** Thử trên 581: bạn thấy nút Turn mirror bị lỗi, các phần còn lại bạn nói ổn.
 
 - Nhánh build mới: `release/ios-1.1`
-- Commit mới: `bc4f43641af1328df93327b99f7fc926fe440dca` (game giống hệt `ca940c4d9`, chỉ sửa script build)
-- Số build mới: **581**
+- Commit mới: ____________ (LEAD điền)
+- Số build mới: ____________ (LEAD điền)
 
-**Đang ở đâu:** build 581 đã xong, xanh hết (22/12, giờ PT). Bước 2, 3, 4 xong; giờ là bước 5: chờ nó hiện trong TestFlight rồi cài vào iPad. Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
-**Còn chờ:** build 581 hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
+**Đang ở đâu:** chờ LEAD báo commit mới. Chưa bấm Start Build. Từ bước 7 đến 20, làm theo `steps-7-20.md`. Trang này giữ lại danh sách thử và phần giải thích.
+**Còn chờ:** #1611, bản sửa nút Turn mirror, rồi build mới thử đạt trên iPad. What's New đã duyệt, giữ nguyên; nếu cần thêm một dòng về hiệu ứng mới thì sẽ hỏi bạn trước.
 
 ## A. Build
 
-Bước 1 đến 4 đã xong (build 581). Giờ làm bước 5.
+Bước 1 đã xong. Bước 2 đến 6 làm lại khi LEAD báo commit mới.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
@@ -33,7 +35,7 @@ Xem `steps-7-20.md`.
 **Thử lại build mới**
 
 iPad, sau khi cài đè
-- TestFlight ghi đúng số **581**.
+- TestFlight ghi đúng số build mới ở đầu trang.
 - Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
 - 2 trận Vs AI: hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
 - Raid **Prismell**: đủ hai nút Turn mirror và Look away, đúng hình bạn đã duyệt, quanh Dash, không đè nút nào.

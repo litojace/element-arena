@@ -1,10 +1,12 @@
 # 1.1: bước 7 đến 20
 
+**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới còn lại trong Shop (#1611) và bản sửa nút Turn mirror của raid Prismell. Bước 10 và bước 14 đến 20 đóng lại cho tới khi có build mới. Những gì đã lưu nháp trên trang 1.1 cứ để nguyên.
+
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
-- Commit của build: `bc4f43641af1328df93327b99f7fc926fe440dca`
-- Số build: **581** (KHÔNG BAO GIỜ chọn 578, 579 hoặc 580). Build đã xong, xanh hết. Chờ hiện trong TestFlight.
-- Zip ảnh: [tải ở đây](https://github.com/litojace/element-arena/raw/0c36c3d30d16172e0723dcc212996b6d45c6cc7a/app-store-screenshots-1.1.zip) (LEAD đã duyệt, tải lên được; đừng dùng các zip tải trước đó)
+- Commit của build: ____________ (chờ LEAD)
+- Số build: ____________ (chờ LEAD. KHÔNG BAO GIỜ chọn 578, 579, 580 hoặc 581)
+- Zip ảnh: [tải ở đây](https://github.com/litojace/element-arena/raw/0c36c3d30d16172e0723dcc212996b6d45c6cc7a/app-store-screenshots-1.1.zip) (LEAD đã duyệt, tải lên được; đừng dùng các zip tải trước đó) Sẽ kiểm lại với build mới.
 
 ## Điền trang 1.1 (chỉ lưu nháp)
 
@@ -16,7 +18,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 **Bước 9.** Ô **What's New in This Version**: dán nguyên file `whats-new-1.1.txt`.
 
-**Bước 10.** Chỉ làm khi build **581** đã hiện trong TestFlight và đã thử đạt trên iPad. Mục **Build** → **(+)** → chọn **581** → **Done** → **Save**.
+**Bước 10. (ĐANG ĐÓNG)** Chỉ làm khi build mới (số ở đầu trang) đã hiện trong TestFlight và đã thử đạt trên iPad. Mục **Build** → **(+)** → chọn đúng số đó → **Done** → **Save**.
 
 **Bước 11.** Mục **App Review Information**:
 - Bật **Sign-in required**, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder).
