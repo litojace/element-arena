@@ -5,7 +5,6 @@ import { EMBERWING as E } from "../../../../../packages/shared/src/raid";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
-import { dot } from "../kit/round";
 import { drawFlame, drawScraps, FOOT } from "./lantern";
 import { LANTERN } from "./palette";
 
@@ -26,6 +25,8 @@ const CROWN = 10,
   STANDS = 0.5;
 export const CROWN_LIFE = 1.1;
 
+/** Half as wide as a drop of hot wax is painted (px): an ember is a small one. */
+const BEAD = 7;
 /** One glowing crumb `up` px over (x, y). */
 function ember(
   stage: Stage,
@@ -36,9 +37,13 @@ function ember(
   alpha: number,
 ) {
   if (alpha < 0.02 || !stage.sees(x, y - up, 10)) return;
-  const at = { x, y: y - up };
-  dot(stage.fx.solid, LANTERN.flame[0], 0.7 * alpha, { ...at, r: size + 1.8 });
-  dot(stage.fx.solid, LANTERN.flame[2], alpha, { ...at, r: size });
+  stage.put("bead-0", x, y, up, {
+    scale: (size + 1.8) / BEAD,
+    alpha,
+    // Fire, not wax: warmer than the drop it is painted as.
+    tint: LANTERN.flame[1],
+    clear: true,
+  });
 }
 /** It draws breath: embers run in along the floor, and its foot grows bright. */
 export function drawBreath(stage: Stage, x: number, y: number, k: number) {
@@ -114,7 +119,7 @@ export function lightWreath(
   const r = mix(78, 46, spread);
   // The same ones as long as it runs, so its light never jumps.
   for (const f of flames)
-    if (hash(f.seed * 3) < 0.36)
+    if (hash(f.seed * 3) < 0.3)
       stage.glow(f.x, f.y, r, LANTERN.flame[1], 0.42 * f.size * high, true);
 }
 /** Embers let up where it ran, each staying where it was dropped. */

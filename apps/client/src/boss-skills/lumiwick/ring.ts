@@ -121,7 +121,7 @@ export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
 /** A ring whose line wavers, `wave` px each way, about 130 px at a time. */
 function running(x: number, y: number, r: number, wave: number, at: number) {
   const waves = Math.max(4, Math.round((TAU * r) / 130)),
-    count = Math.min(240, waves * 8);
+    count = waves * 6;
   return Array.from({ length: count }, (_, i) => {
     const a = (i / count) * TAU,
       R = r + wave * Math.sin(a * waves + at);
@@ -135,10 +135,10 @@ function strokeFading(
   line: Line,
   width: number,
   color: number,
-  alphaAt: (y: number) => number,
+  alphaAt: (at: Line[number]) => number,
 ) {
   const STEPS = 5,
-    levels = line.map((p) => Math.round(alphaAt(p.y) * STEPS));
+    levels = line.map((p) => Math.round(alphaAt(p) * STEPS));
   // Runs of one strength, each drawn whole.
   for (let from = 0, i = 1; i <= line.length; i++) {
     if (i < line.length && levels[i] === levels[from]) continue;
@@ -162,18 +162,17 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
   for (const [behind, wide, alpha] of stage.low
     ? [[46, 34, 0.26]]
     : [
-        [38, 26, 0.34],
-        [66, 26, 0.2],
-        [92, 22, 0.1],
+        [40, 30, 0.32],
+        [70, 30, 0.14],
       ])
     if (R > behind + wide / 2)
-      drawBand(g, r.x, r.y, R - behind, wide, LANTERN.soot, alpha);
+      drawBand(stage, r.x, r.y, R - behind, wide, LANTERN.soot, alpha);
   // The wax it stands in: exactly what hits, from edge to edge.
   stage.fx.essential(() => {
     const inner = Math.max(0, R - half),
       mid = (inner + R + half) / 2,
       wide = R + half - inner;
-    drawBand(g, r.x, r.y, mid, wide, LANTERN.paper[0], 0.95);
+    drawBand(stage, r.x, r.y, mid, wide, LANTERN.paper[0], 0.95);
     // It runs on in waves inside of its edges, brightest where it is deepest.
     for (const [part, color] of [
       [0.6, LANTERN.melt[0]],
@@ -185,7 +184,8 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
         wide * part,
         color,
         // Dark behind the words that say when to jump; its front never is.
-        (y) => smooth((y - stage.underNotice) / 40),
+        ({ x, y }) =>
+          stage.sees(x, y, 40) ? smooth((y - stage.underNotice) / 40) : 0,
       );
     if (inner) g.lineStyle(3, LANTERN.line, 0.8).strokeCircle(r.x, r.y, inner);
     // Its front is what a raider jumps: the brightest line there is.
@@ -199,7 +199,7 @@ export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
 export function drawRingGone(stage: Stage, g: Gone) {
   const left = 1 - smooth(g.age / GUTTERS);
   drawBand(
-    stage.fx.floorSolid,
+    stage,
     g.x,
     g.y,
     g.radius,

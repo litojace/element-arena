@@ -44,10 +44,10 @@ export function drawLullaby(stage: Stage, { age }: Landing) {
   });
 }
 /** The ribbon of night, its edge and the five lines ruled on it. */
-function ribbon({ fx }: Stage, x: number, y: number, r: number, a: number) {
-  const g = fx.floorSolid,
+function ribbon(stage: Stage, x: number, y: number, r: number, a: number) {
+  const g = stage.fx.floorSolid,
     inner = Math.max(0, r - WIDE);
-  if (inner) drawBand(g, x, y, r, WIDE * 2, DREAM.night[1], 0.72 * a);
+  if (inner) drawBand(stage, x, y, r, WIDE * 2, DREAM.night[1], 0.72 * a);
   else g.fillStyle(DREAM.night[1], 0.72 * a).fillCircle(x, y, r + WIDE);
   for (const line of LINES)
     if (r + line > 4)

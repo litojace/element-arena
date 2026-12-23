@@ -8,9 +8,12 @@ type Pen = Phaser.GameObjects.Graphics;
 /** A side may stray this far from the true curve (px of the court). */
 const STRAY = 0.12;
 
-/** How many sides make a curve of radius `r` look round, over `sweep`. */
-export const sidesOf = (r: number, sweep = TAU) =>
-  Math.max(3, Math.ceil(sweep / (2 * Math.acos(1 - Math.min(0.2, STRAY / r)))));
+/**
+ * How many sides make a curve of radius `r` look round, over `sweep`, no side
+ * further from it than `stray`.
+ */
+export const sidesOf = (r: number, sweep = TAU, stray = STRAY) =>
+  Math.max(3, Math.ceil(sweep / (2 * Math.acos(1 - Math.min(0.2, stray / r)))));
 
 /** A small filled circle. */
 export function dot(

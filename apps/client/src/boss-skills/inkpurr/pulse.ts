@@ -64,7 +64,7 @@ function band(
 ) {
   if (alpha <= 0.01) return;
   const g = stage.fx.floorSolid;
-  drawBand(g, x, y, radius - wide / 2, wide, INK.body[1], 0.85 * alpha);
+  drawBand(stage, x, y, radius - wide / 2, wide, INK.body[1], 0.85 * alpha);
   g.lineStyle(3.5, INK.lilac, 0.9 * alpha).strokeCircle(
     x,
     y,

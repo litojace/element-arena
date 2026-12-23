@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { drawBand } from "../../apps/client/src/boss-skills/kit/band";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
 
 type Corners = [number, number, number, number, number, number];
-function pieces(middle: number, wide: number) {
+function pieces(
+  middle: number,
+  wide: number,
+  sees = (_x: number, _y: number, _across: number) => true,
+) {
   const drawn: Corners[] = [];
   const g = {
     fillStyle: () => g,
     fillTriangle: (...at: Corners) => drawn.push(at),
   };
-  drawBand(g as never, 300, 200, middle, wide, 0x201c4a, 0.7);
+  const stage = { fx: { floorSolid: g }, sees } as unknown as Stage;
+  drawBand(stage, 300, 200, middle, wide, 0x201c4a, 0.7);
   return drawn;
 }
 const areaOf = ([ax, ay, bx, by, cx, cy]: Corners) =>
@@ -37,6 +43,19 @@ describe("a see-through ring on the floor", () => {
         expect(far).toBeGreaterThan(99.9);
         expect(far).toBeLessThan(140.1);
       }
+  });
+  it("draws what is on screen whole, and little of what is not", () => {
+    // The screen's right edge cuts the ring in two.
+    const edge = 300,
+      whole = pieces(400, 48),
+      drawn = pieces(400, 48, (x, _y, across) => x < edge + across),
+      onScreen = (t: Corners) => Math.min(t[0], t[2], t[4]) < edge;
+    expect(drawn.filter(onScreen)).toEqual(whole.filter(onScreen));
+    expect(drawn.length).toBeLessThan(whole.length * 0.6);
+  });
+  it("takes no more pieces than its curve needs", () => {
+    // Two triangles a piece; it took 192 at any size past 330 px.
+    expect(pieces(400, 48).length).toBeLessThanOrEqual(132);
   });
   it("is a full disc while it is too small to have a hole", () => {
     expect(total(pieces(10, 60)) / (Math.PI * 40 ** 2)).toBeGreaterThan(0.98);

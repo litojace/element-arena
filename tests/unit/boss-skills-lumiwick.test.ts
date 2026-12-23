@@ -205,9 +205,17 @@ describe("the Flame Ring", () => {
     expect(wide.rings!.map((r) => r.r)).toContain(400 + E.ring.width);
     // Clear of them it is one whole line, at full strength.
     expect(ring(200).lines!.map((l) => l.alpha)).toEqual([1, 1]);
-    // Every point of it is still drawn over or under, with no gap below them.
-    const seen = wide.lines!.flatMap((l) => l.points).filter((p) => p.y > 300);
-    expect(new Set(seen.map((p) => Math.round(p.x))).size).toBeGreaterThan(60);
+    // No gap in it anywhere else on screen, and nothing drawn far off screen.
+    const drawn = wide.lines!.flatMap((l) => l.points);
+    for (let a = 0; a < 2 * Math.PI; a += 0.05) {
+      const at = { x: 800 + 400 * Math.cos(a), y: 450 + 400 * Math.sin(a) };
+      if (at.y > 300 && at.y < view.height)
+        expect(
+          Math.min(...drawn.map((p) => Math.hypot(p.x - at.x, p.y - at.y))),
+          `at ${a.toFixed(2)}`,
+        ).toBeLessThan(28);
+    }
+    expect(Math.max(...drawn.map((p) => p.y))).toBeLessThan(view.height + 70);
   });
   it("stands tall on High and as before on Low, lit all the way round", () => {
     const flames = (low: boolean) => {

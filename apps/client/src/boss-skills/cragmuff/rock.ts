@@ -264,7 +264,7 @@ export function drawShock(
     [5, 0.75],
   ])
     drawBand(
-      stage.fx.floorSolid,
+      stage,
       x,
       y,
       r - wide / 2,
