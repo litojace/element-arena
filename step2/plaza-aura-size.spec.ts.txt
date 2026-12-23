@@ -1,0 +1,29 @@
+// Every aura on a walking fighter on the Plaza: grass, stone, night.
+import { test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { openPlayer, SIZES } from "./player";
+import { openPlaza, skipTour } from "../../tests/visual/helpers";
+import { EARNED_AURAS, SHOP_AURAS } from "../../apps/client/src/skins/auras";
+const OUT = process.env.OUT!;
+const IDS = [...Object.keys(SHOP_AURAS), ...Object.keys(EARNED_AURAS), "founder-aura"].filter((id) => !process.env.ONLY || process.env.ONLY.split(",").includes(id));
+const WHERE = { grass: [1210, 1450, 0.42], stone: [1450, 1100, 0.42], night: [1450, 1100, 0.95], nightgrass: [1210, 1450, 0.95] } as const;
+for (const size of SIZES) for (const [where, [x, y, tod]] of Object.entries(WHERE))
+  test(`${where} ${size.width}`, async ({ browser }) => {
+    test.setTimeout(900000); mkdirSync(OUT, { recursive: true });
+    const page = await openPlayer(browser, "high", size); await skipTour(page); await openPlaza(page);
+    await page.evaluate((t) => (window as any).__plaza.setTod(t), tod);
+    await page.waitForTimeout(3000);
+    for (const id of IDS) {
+      await page.evaluate(([id, x, y]) => { const w = window as any, p = w.__plaza; w.__plazaPosition(x, y); p.place({ x, y, face: 1 }); p.P.aura = id; p.others.clear(); }, [id, x, y] as const);
+      await page.waitForTimeout(700);
+      await page.keyboard.down("ArrowLeft"); await page.waitForTimeout(450);
+      const at = await page.evaluate((id) => { const p = (window as any).__plaza; const c = p.worldClient(p.P.x, p.P.y); return { x: c.x, y: c.y, z: p.view().z, walk: p.P.wWalk, aura: p.P.aura }; }, id);
+      const shot = { x: Math.round(at.x - 75), y: Math.round(at.y - 85), width: 150, height: 125 };
+      await page.screenshot({ path: join(OUT, `${where}-${id}-${size.width}.png`), clip: shot });
+      await page.keyboard.up("ArrowLeft");
+      if (at.aura !== id || !(at.walk > 0.3)) console.log(where, id, JSON.stringify(at));
+    }
+    await page.screenshot({ path: join(OUT, `${where}-whole-${size.width}.png`) });
+    await page.context().close();
+  });

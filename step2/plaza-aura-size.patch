@@ -1,0 +1,22 @@
+diff --git a/apps/client/src/plaza/plaza-cosmetics.ts b/apps/client/src/plaza/plaza-cosmetics.ts
+index bc652fc9..c801ec89 100644
+--- a/apps/client/src/plaza/plaza-cosmetics.ts
++++ b/apps/client/src/plaza/plaza-cosmetics.ts
+@@ -76,14 +76,9 @@ const ART_W = Number(CREATURE_VIEWBOX.split(" ")[2]);
+ const ART_H = Number(CREATURE_VIEWBOX.split(" ")[3]);
+ /** Plaza px per art unit. */
+ export const PLAZA_PX_PER_ART = PLAZA_SPRITE_PX / ART_W;
+-/** Plaza px per aura unit: the game's one aura size (aura-size.ts). */
+-/**
+- * The Plaza shows fighters small (a crowd on a phone), so its auras are
+- * drawn this much bigger than the game's one size, to be seen (the owner
+- * chose 1.35 over 1.7, 18 Nov 2026: clear, and still tidy in a crowd).
+- */
+-export const PLAZA_AURA_BOOST = 1.35;
+-export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART) * PLAZA_AURA_BOOST;
++/** Plaza px per aura unit: the game's one aura size (aura-size.ts), as in
++ *  the menus (owner, 23 Dec 2026; it was 1.35 times that before). */
++export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART);
+ /**
+  * The Plaza's ground is seen from above, as the court is: the battle's
+  * flatness (ground.ts), shadow and aura alike.
