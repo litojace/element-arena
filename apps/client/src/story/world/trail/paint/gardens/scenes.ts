@@ -81,7 +81,7 @@ export const GARDENS_SCENES = {
   workshop: [
     far("workshop", -182, 12, 1.02, "houses"),
     far("lanternLine", 181, 8, 1),
-    inGap(tree("cherry", -234, 156, 0.7)),
+    inGap(tree("cherry", -237, 156, 0.7)),
     tree("evergreen", 200, 180, 0.95),
     lawn("shrub", -170),
     lantern(170),
