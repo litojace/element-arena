@@ -5,6 +5,7 @@
  * and what they call it.
  */
 import type { ComicActor, ComicPage } from "../comic-types";
+import { HALL_ROW } from "./hall-rows";
 
 /** Its coat is the tuned one from the first moment on. */
 export const TUNED = { changes: { at: -1, ms: 1 } } as const;
@@ -39,7 +40,7 @@ export const DIRT_IN_MY_EYE: ComicPage = {
           },
           changes: LEAF,
           noShadow: true,
-          spot: { x: 46, bottom: 34, height: 29 },
+          spot: { x: 46, bottom: HALL_ROW.far, height: 28 },
         },
         {
           // Awake, both eyes, standing up straight.
@@ -47,13 +48,13 @@ export const DIRT_IN_MY_EYE: ComicPage = {
           pose: "idle",
           facing: "right",
           mood: "happy",
-          spot: { x: 14, bottom: 14, height: 56 },
+          spot: { x: 14, bottom: HALL_ROW.near, height: 54 },
         },
         {
           who: "cragmuff",
           pose: "idle",
           facing: "left",
-          spot: { x: 89, bottom: 13, height: 48 },
+          spot: { x: 89, bottom: HALL_ROW.near, height: 52 },
         },
         {
           who: "wombolder",
@@ -63,14 +64,14 @@ export const DIRT_IN_MY_EYE: ComicPage = {
             { at: SOB, ms: 260, to: { up: 1.8 } },
             { at: SOB + 260, ms: 340, to: { up: 0 } },
           ],
-          spot: { x: 72, bottom: 9, height: 41 },
+          spot: { x: 72, bottom: HALL_ROW.near, height: 43 },
         },
         {
           who: "you",
           pose: "sit",
           facing: "right",
           mood: "happy",
-          spot: { x: 36, bottom: 6, height: 40 },
+          spot: { x: 36, bottom: HALL_ROW.near, height: 40 },
         },
         {
           who: "fawnfare",
@@ -78,7 +79,7 @@ export const DIRT_IN_MY_EYE: ComicPage = {
           mood: "happy",
           facing: "left",
           ...TUNED,
-          spot: { x: 58, bottom: 6, height: 33 },
+          spot: { x: 58, bottom: HALL_ROW.near, height: 33 },
         },
       ],
       bubbles: [
@@ -132,7 +133,7 @@ const leansIn = (
   lean,
   layer: "mid",
   noShadow: true,
-  spot: { x, bottom: 33, height },
+  spot: { x, bottom: HALL_ROW.far, height },
 });
 
 /** F9, over two pages: nobody has a name for it; the Twins disagree on one. */
@@ -148,12 +149,12 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
         cues: [{ at: 400, cue: "mm", semitones: 4, cutAfter: 700 }],
         actors: [
           leansIn("snoozaku", 44, 24, 5),
-          leansIn("inkpurr", 62.5, 24, -7),
+          leansIn("inkpurr", 61, 24, -7),
           {
             who: "wombolder",
             pose: "idle",
             facing: "right",
-            spot: { x: 13, bottom: 9, height: 47 },
+            spot: { x: 13, bottom: HALL_ROW.near, height: 48 },
           },
           {
             who: "cindrake",
@@ -161,7 +162,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             facing: "right",
             mood: "happy",
             beats: [{ at: 2700, pose: "victory" }],
-            spot: { x: 31, bottom: 10, height: 42 },
+            spot: { x: 31, bottom: HALL_ROW.near, height: 45 },
           },
           {
             // Dizzy still, and humming its own note to itself.
@@ -170,13 +171,13 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             facing: "left",
             mood: "happy",
             ...TUNED,
-            spot: { x: 57, bottom: 7, height: 34 },
+            spot: { x: 57, bottom: HALL_ROW.near, height: 34 },
           },
           {
             who: "prismell",
             pose: "idle",
             facing: "left",
-            spot: { x: 84, bottom: 9, height: 54 },
+            spot: { x: 84, bottom: HALL_ROW.near, height: 54 },
           },
         ],
         bubbles: [
@@ -219,8 +220,8 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
         shake: { at: 2600, strength: "light" },
         cues: [{ at: 5200, cue: "mm", semitones: 4 }],
         actors: [
-          leansIn("tidelotl", 62, 25, -6),
-          leansIn("lumiwick", 36, 25, 6),
+          leansIn("tidelotl", 60, 27, -6),
+          leansIn("lumiwick", 33, 27, 6),
           {
             who: "fawnfare",
             pose: "sit",
@@ -229,13 +230,13 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             // That one. It likes that one.
             moods: [{ at: 4600, mood: "happy" }],
             ...TUNED,
-            spot: { x: 74, bottom: 7, height: 44 },
+            spot: { x: 74, bottom: HALL_ROW.near, height: 44 },
           },
           {
             who: "crackle",
             pose: "idle",
             facing: "right",
-            spot: { x: 15, bottom: 13, height: 40 },
+            spot: { x: 15, bottom: HALL_ROW.near, height: 42 },
           },
           {
             who: "fizz",
@@ -243,7 +244,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             facing: "right",
             mood: "happy",
             beats: [{ at: 2600, pose: "victory" }],
-            spot: { x: 36, bottom: 12, height: 41 },
+            spot: { x: 36, bottom: HALL_ROW.near, height: 43 },
           },
         ],
         sounds: [

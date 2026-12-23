@@ -38,7 +38,7 @@ const STAYING: readonly ComicActor[] = [
     pose: "idle",
     facing: "up",
     ...TUNED,
-    spot: { x: 56, bottom: 5, height: 27 },
+    spot: { x: 56, bottom: 6, height: 27 },
   },
 ];
 
@@ -63,6 +63,7 @@ export const GOING_HOME: readonly ComicPage[] = [
         mood: "happy",
       }),
       keeper("lumiwick", { x: 80, bottom: 34, height: 38 }, "left", {
+        on: "the air",
         noShadow: true,
         // Up, and away.
         legs: [{ at: 6000, ms: 1600, to: { x: 6, up: 14 } }],
@@ -122,8 +123,8 @@ export const GOING_HOME: readonly ComicPage[] = [
     [
       ...STAYING,
       // Two of it. The right one goes.
-      keeper("inkpurr", { x: 12, bottom: 13, height: 40 }, "right"),
-      keeper("inkpurr", { x: 29, bottom: 13, height: 40 }, "right", {
+      keeper("inkpurr", { x: 12, bottom: 12, height: 40 }, "right"),
+      keeper("inkpurr", { x: 29, bottom: 12, height: 40 }, "right", {
         mood: "happy",
       }),
       keeper("prismell", { x: 77, bottom: 12, height: 60 }, "right", {
@@ -157,10 +158,12 @@ export const GOING_HOME: readonly ComicPage[] = [
     [
       ...STAYING,
       keeper("crackle", { x: 33, bottom: 44, height: 28 }, "right", {
+        on: "the air",
         noShadow: true,
         legs: [{ at: 3600, ms: 1800, to: { up: 6 } }],
       }),
       keeper("fizz", { x: 67, bottom: 44, height: 28 }, "left", {
+        on: "the air",
         noShadow: true,
         mood: "happy",
         legs: [{ at: 3600, ms: 1800, to: { up: 6 } }],
@@ -208,7 +211,7 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "happy",
-            spot: { x: 24, bottom: 9, height: 46 },
+            spot: { x: 24, bottom: 8, height: 46 },
           },
           {
             who: "you",

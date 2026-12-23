@@ -7,6 +7,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Comic, ComicActor } from "../comic-types";
 import { MOSS, type OldOne } from "./finale-old-ones";
+import { HALL_ROW } from "./hall-rows";
 
 /** An old Echo that has fought its first tussle: down on its moss again. */
 const sitsDown = (who: OldOne, x: number, at: number): ComicActor => ({
@@ -21,7 +22,7 @@ const sitsDown = (who: OldOne, x: number, at: number): ComicActor => ({
 });
 
 type Standing = readonly [
-  who: CharacterId,
+  who: CharacterId | "you",
   x: number,
   bottom: number,
   height: number,
@@ -83,76 +84,78 @@ const crest = (): ComicActor[] =>
  * are as big as they are, and somebody's friends.
  */
 const SETTLES = { at: 2000, ms: 800 };
-/** (Not Terradon and Mossloth: they come down in their own time, c8.seed.) */
-const FRIENDS: readonly Standing[] = [
-  ["glacelle", 28, 40, 27],
-  ["auralynx", 34, 41, 27],
-  ["halcyra", 38.6, 41, 27],
-  ["coilemur", 46.5, 42, 27],
-  ["lumoth", 55, 42, 26],
-  ["astrabun", 65.5, 41, 27],
-  ["sunbara", 72.5, 40, 27],
-  ["shadopus", 31, 35, 30],
-  ["pangrove", 37, 35, 30],
-  ["voltkit", 68.5, 35, 30],
-  ["wombolder", 25, 33, 32],
-  ["tidefin", 75.5, 33, 32],
+/**
+ * All of them but Terradon and Mossloth, who come down in their own time
+ * (c8.seed): far row first, spread so that every face is seen, those who
+ * have something to say nearest.
+ */
+const THE_HUNT: readonly Standing[] = [
+  ["wombolder", 25, HALL_ROW.far, 27],
+  ["glacelle", 28.3, HALL_ROW.far, 27],
+  ["auralynx", 31.4, HALL_ROW.far, 27],
+  ["lumoth", 55, HALL_ROW.far, 27],
+  ["halcyra", 64.6, HALL_ROW.far, 27],
+  ["astrabun", 70.6, HALL_ROW.far, 27],
+  ["sunbara", 78, HALL_ROW.far, 27],
+  ["shadopus", 34, HALL_ROW.back, 33],
+  ["pangrove", 41.5, HALL_ROW.back, 33],
+  ["coilemur", 58, HALL_ROW.back, 33],
+  ["voltkit", 67.6, HALL_ROW.back, 33],
+  ["tidefin", 73.6, HALL_ROW.back, 33],
+  ["duskveil", 37.8, HALL_ROW.mid, 38],
+  ["pyranda", 45, HALL_ROW.mid, 39],
+  ["you", 50, HALL_ROW.mid, 40],
+  ["cindrake", 61.5, HALL_ROW.mid, 39],
 ];
-/** Those in front, who have something to say: live, once they are seen. */
-const IN_FRONT = {
-  duskveil: { x: 26, bottom: 27, height: 35 },
-  pyranda: { x: 39, bottom: 25, height: 36 },
-  you: { x: 51, bottom: 25, height: 38 },
-  cindrake: { x: 64, bottom: 25, height: 36 },
-} as const;
 const lit = (x: number): ComicActor["facing"] =>
-  x < 46 ? "right" : x > 54 ? "left" : "down";
-const asFriends = (): ComicActor[] =>
-  FRIENDS.map(([who, x, bottom, height]) => ({
+  x < 47 ? "right" : x > 53 ? "left" : "down";
+const inTheHall = ([who, x, bottom, height]: Standing) =>
+  ({
     who,
     pose: "idle",
     facing: lit(x),
     layer: "mid",
     noShadow: true,
-    comes: SETTLES,
     spot: { x, bottom, height },
+  }) as const;
+/** As they are, once the light is lower. */
+const asFriends = (): ComicActor[] =>
+  THE_HUNT.map((one) => ({
+    ...inTheHall(one),
+    comes: SETTLES,
+    ...(one[0] === "cindrake" && {
+      // Its fists come down.
+      moods: [
+        { at: 0, mood: "focus" },
+        { at: 4000, mood: "normal" },
+      ],
+    }),
+    ...(one[0] === "duskveil" && { mood: "hurt" }),
   }));
+/** In front of them till then. */
 const asGiants = (): ComicActor[] =>
-  [
-    ...FRIENDS.map(([who, x, bottom, height]) => ({
-      who,
-      spot: { x, bottom, height },
-    })),
-    // (A panel is narrower than the picture its layer stands in.)
-    ...Object.entries(IN_FRONT).map(([who, { x, bottom, height }]) => ({
-      who: who as keyof typeof IN_FRONT,
-      spot: { x: 50 + (x - 50) * 0.72, bottom, height },
-    })),
-  ].map(({ who, spot }) => ({
-    who,
-    spot,
-    pose: "idle",
-    facing: lit(spot.x),
-    layer: "mid",
+  THE_HUNT.map((one) => ({
+    ...inTheHall(one),
     silhouette: true,
-    haze: spot.bottom > 38 ? 0.35 : 0,
-    noShadow: true,
+    haze: one[2] === HALL_ROW.far ? 0.35 : 0,
     looms: { from: 1.9, about: { x: 50, y: 66 }, ...SETTLES },
     leaves: { at: SETTLES.at + 350, ms: SETTLES.ms },
   }));
 
 /**
  * Panel 9, the hall from above: the hunt stands in a ring round the light,
- * looking in, and from 5.2 s turns its back on it, one after another.
+ * looking in, and from 5.2 s turns its back on it, one after another. Seen
+ * from up there all are about as tall, and everybody's feet, theirs and the
+ * Echoes', are on lines 7 apart.
  */
 const OUTWARD = { from: 5200, each: 130, ms: 160 };
 /** The ring's far side, stills of the picture: whom, where, when it turns. */
 const FAR_SIDE: readonly (readonly [...Standing, nth: number])[] = [
-  ["lumoth", 46.5, 50, 17, 5],
-  ["coilemur", 53, 50.5, 17.5, 4],
+  ["lumoth", 46.5, 49, 17, 5],
+  ["coilemur", 53, 49, 17.5, 4],
   ["astrabun", 58.5, 49, 17.5, 3],
-  ["halcyra", 63, 45, 18.5, 2],
-  ["duskveil", 35.4, 45, 18.5, 7],
+  ["halcyra", 63, 42, 18.5, 2],
+  ["duskveil", 35.4, 42, 18.5, 7],
 ];
 const turnsRound = ([
   who,
@@ -192,13 +195,13 @@ const ringAndMiddle = (): ComicActor[] => {
       pose: "idle",
       facing: "down",
       turns: [{ at: at(6), facing: "up" }],
-      spot: { x: 38, bottom: 45, height: 19 },
+      spot: { x: 38, bottom: 42, height: 19 },
     },
     {
       who: "you",
       pose: "idle",
       facing: "right",
-      spot: { x: 46, bottom: 27, height: 23 },
+      spot: { x: 46, bottom: 28, height: 23 },
     },
     {
       who: "fawnfare",
@@ -206,14 +209,14 @@ const ringAndMiddle = (): ComicActor[] => {
       facing: "down",
       mood: "dizzy",
       noShadow: true,
-      spot: { x: 53.5, bottom: 27, height: 17 },
+      spot: { x: 53.5, bottom: 28, height: 17 },
     },
     {
       who: "tidefin",
       pose: "idle",
       facing: "right",
       turns: [{ at: at(9), facing: "left" }],
-      spot: { x: 23, bottom: 25, height: 24 },
+      spot: { x: 29, bottom: 28, height: 24 },
     },
     {
       who: "cindrake",
@@ -221,21 +224,21 @@ const ringAndMiddle = (): ComicActor[] => {
       facing: "left",
       turns: [{ at: at(0), facing: "right" }],
       moods: [{ at: at(0), mood: "focus" }],
-      spot: { x: 77, bottom: 25, height: 23 },
+      spot: { x: 71, bottom: 28, height: 23 },
     },
     {
       who: "pangrove",
       pose: "idle",
       facing: "up",
       turns: [{ at: at(10), facing: "down" }],
-      spot: { x: 50.5, bottom: 1, height: 24 },
+      spot: { x: 50.5, bottom: 0, height: 24 },
     },
     {
       who: "pyranda",
       pose: "idle",
       facing: "up",
       turns: [{ at: at(3), facing: "down" }],
-      spot: { x: 63, bottom: 5, height: 25 },
+      spot: { x: 63, bottom: 7, height: 25 },
     },
     {
       // Last: it had the rail to draw first.
@@ -244,7 +247,7 @@ const ringAndMiddle = (): ComicActor[] => {
       facing: "up",
       beats: [{ at: 4200, pose: "basic" }],
       turns: [{ at: at(11), facing: "down" }],
-      spot: { x: 38, bottom: 5, height: 25 },
+      spot: { x: 38, bottom: 7, height: 25 },
     },
   ];
 };
@@ -255,27 +258,27 @@ const ringAndMiddle = (): ComicActor[] => {
  */
 const ECHOES: readonly (readonly [CharacterId, x: number, bottom: number])[] = [
   ["voltkit", 26, 42],
-  ["sunbara", 74.5, 41],
-  ["terradon", 21.5, 37],
-  ["auralynx", 79, 37],
-  ["duskveil", 24.5, 27],
-  ["coilemur", 74, 27],
-  ["lumoth", 20.5, 22],
+  ["sunbara", 74.5, 42],
+  ["terradon", 21.5, 35],
+  ["auralynx", 79, 35],
+  ["duskveil", 24.5, 28],
+  ["coilemur", 74, 28],
+  ["lumoth", 20.5, 21],
   ["pyranda", 79, 21],
   ["sunbara", 25.5, 14],
-  ["voltkit", 74.5, 13],
-  ["coilemur", 21, 8],
-  ["duskveil", 79.5, 6],
+  ["voltkit", 74.5, 14],
+  ["coilemur", 21, 7],
+  ["duskveil", 79.5, 7],
   ["auralynx", 26, 0],
-  ["terradon", 73.5, -1],
+  ["terradon", 73.5, 0],
   ["pyranda", 16.5, 42],
-  ["lumoth", 84, 43],
+  ["lumoth", 84, 42],
   ["voltkit", 16.5, 28],
   ["terradon", 84.5, 28],
-  ["auralynx", 16, 13],
-  ["sunbara", 84.5, 13],
-  ["duskveil", 16, -1],
-  ["coilemur", 85, -1],
+  ["auralynx", 16, 14],
+  ["sunbara", 84.5, 14],
+  ["duskveil", 16, 0],
+  ["coilemur", 85, 0],
 ];
 const echoesComing = (): ComicActor[] =>
   ECHOES.map(([who, x, bottom], i): ComicActor => ({
@@ -492,26 +495,9 @@ export const FINALE_REVEAL: Comic = {
           ms: 6000,
           lamp: { from: 0.55, to: 0.85, ...SETTLES },
           actors: [
-            // (Those who speak come first: a bubble points at the first of a name.)
-            ...(["duskveil", "pyranda", "cindrake", "you"] as const).map(
-              (who): ComicActor => ({
-                who,
-                pose: "idle",
-                facing: lit(IN_FRONT[who].x),
-                comes: SETTLES,
-                spot: IN_FRONT[who],
-                ...(who === "cindrake" && {
-                  // Its fists come down.
-                  moods: [
-                    { at: 0, mood: "focus" },
-                    { at: 4000, mood: "normal" },
-                  ],
-                }),
-                ...(who === "duskveil" && { mood: "hurt" }),
-              }),
-            ),
-            ...asGiants(),
+            // (The friends first: a bubble points at the first of a name.)
             ...asFriends(),
+            ...asGiants(),
             {
               who: "fawnfare",
               pose: "hurt",
@@ -568,7 +554,7 @@ export const FINALE_REVEAL: Comic = {
                 { at: 2900, facing: "right" },
               ],
               legs: [{ at: 1900, ms: 950, to: { x: -8 }, gait: "walk" }],
-              spot: { x: 30, bottom: 11, height: 50 },
+              spot: { x: 30, bottom: HALL_ROW.near, height: 50 },
             },
             {
               who: "fawnfare",
@@ -577,7 +563,7 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "left",
               shade: { aside: 0.1, width: 0.5 },
-              spot: { x: 55, bottom: 14, height: 30 },
+              spot: { x: 55, bottom: HALL_ROW.near, height: 32 },
             },
           ],
           bubbles: [
@@ -605,7 +591,7 @@ export const FINALE_REVEAL: Comic = {
           lamp: { from: 0.85 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
-            to: { x: 0, y: 2, zoom: 1.22 },
+            to: { x: 0, y: -7, zoom: 1.22 },
             ms: 4200,
           },
           puffs: [
@@ -622,14 +608,14 @@ export const FINALE_REVEAL: Comic = {
               moods: [{ at: 800, mood: "hurt" }],
               facing: "right",
               shade: { aside: -0.1, width: 0.5 },
-              spot: { x: 36, bottom: 12, height: 40 },
+              spot: { x: 36, bottom: HALL_ROW.near, height: 42 },
               beats: [{ at: 820, pose: "blink" }],
             },
             {
               who: "auralynx",
               pose: "sit",
               facing: "left",
-              spot: { x: 63, bottom: 11, height: 50 },
+              spot: { x: 63, bottom: HALL_ROW.near, height: 52 },
             },
           ],
           sounds: [
@@ -669,7 +655,7 @@ export const FINALE_REVEAL: Comic = {
               who: "pyranda",
               pose: "idle",
               facing: "right",
-              spot: { x: 27, bottom: 11, height: 48 },
+              spot: { x: 27, bottom: HALL_ROW.near, height: 49 },
               beats: [{ at: 2200, pose: "blink" }],
             },
             {
@@ -679,13 +665,13 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "left",
               shade: { aside: 0.1, width: 0.5 },
-              spot: { x: 46, bottom: 14, height: 30 },
+              spot: { x: 46, bottom: HALL_ROW.near, height: 32 },
             },
             {
               who: "cindrake",
               pose: "idle",
               facing: "left",
-              spot: { x: 80, bottom: 11, height: 45 },
+              spot: { x: 80, bottom: HALL_ROW.near, height: 46 },
               // It looks at its own flame, then away from it.
               turns: [{ at: 3300, facing: "down" }],
             },
@@ -722,7 +708,7 @@ export const FINALE_REVEAL: Comic = {
           lamp: { from: 0.62, to: 0.8, at: 400, ms: 3000 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 2, zoom: 1.1 },
+            to: { x: 0, y: 0, zoom: 1.1 },
             ms: 3000,
           },
           actors: [
@@ -734,13 +720,13 @@ export const FINALE_REVEAL: Comic = {
               facing: "right",
               // Crouched, its feet are behind its middle.
               shade: { aside: -0.1, width: 0.5 },
-              spot: { x: 36, bottom: 15, height: 30 },
+              spot: { x: 36, bottom: HALL_ROW.near, height: 32 },
             },
             {
               who: "mystowl",
               pose: "sit",
               facing: "left",
-              spot: { x: 59, bottom: 13, height: 42 },
+              spot: { x: 59, bottom: HALL_ROW.near, height: 44 },
             },
           ],
           bubbles: [
@@ -791,21 +777,21 @@ export const FINALE_REVEAL: Comic = {
               mood: "hurt",
               facing: "down",
               noShadow: true,
-              spot: { x: 60, bottom: 22, height: 34 },
+              spot: { x: 60, bottom: HALL_ROW.back, height: 34 },
             },
             {
               // Not looking at anybody.
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              spot: { x: 13, bottom: 9, height: 50 },
+              spot: { x: 13, bottom: HALL_ROW.near, height: 50 },
               beats: [{ at: 1700, pose: "blink" }],
             },
             {
               who: "tidefin",
               pose: "idle",
               facing: "left",
-              spot: { x: 84, bottom: 9, height: 50 },
+              spot: { x: 84, bottom: HALL_ROW.near, height: 50 },
             },
             {
               who: "you",
@@ -849,7 +835,7 @@ export const FINALE_REVEAL: Comic = {
           lamp: { from: 0.8, to: 0.95, at: 900, ms: 1200 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 1, zoom: 1.12 },
+            to: { x: 0, y: -1, zoom: 1.12 },
             ms: 3200,
           },
           actors: [
@@ -858,7 +844,7 @@ export const FINALE_REVEAL: Comic = {
               pose: "idle",
               holds: [{ at: 250, pose: "sit" }],
               facing: "right",
-              spot: { x: 38, bottom: 11, height: 50 },
+              spot: { x: 38, bottom: HALL_ROW.near, height: 50 },
             },
             {
               who: "fawnfare",
@@ -871,7 +857,7 @@ export const FINALE_REVEAL: Comic = {
               ],
               facing: "left",
               shade: { aside: 0.1, width: 0.5 },
-              spot: { x: 59, bottom: 12, height: 40 },
+              spot: { x: 59, bottom: HALL_ROW.near, height: 40 },
             },
           ],
           sounds: [
@@ -922,7 +908,7 @@ export const FINALE_REVEAL: Comic = {
               left: 2,
               right: 67,
               top: 9,
-              at: 800,
+              at: 1900,
             },
             {
               who: "wombolder",
@@ -930,7 +916,7 @@ export const FINALE_REVEAL: Comic = {
               left: 36,
               right: 35,
               top: 9,
-              at: 2800,
+              at: 3800,
             },
             {
               who: "cindrake",
@@ -938,7 +924,7 @@ export const FINALE_REVEAL: Comic = {
               left: 69,
               right: 2,
               top: 12,
-              at: 6000,
+              at: 6500,
             },
           ],
         },

@@ -14,6 +14,7 @@ import type {
   PanelSpot,
 } from "../comic-types";
 import { inCard } from "../scenery/seven-cards";
+import { HALL_ROW } from "./hall-rows";
 
 /** Each Keeper in its picture: how tall, and how far it leans, waiting. */
 const IN_PICTURES: readonly (readonly [
@@ -58,6 +59,7 @@ const pictured = (all: "wobble" | "tipped" | "lean"): ComicActor[] => {
         tipped: undefined,
         lean: { at: LISTENS.at, ms: LISTENS.ms },
       }[all],
+      on: "its picture",
       spot: { x: x + aside, bottom, height },
     };
   };
@@ -162,7 +164,12 @@ const dropped = (nth: number, from = 95): Partial<ComicActor> => ({
 
 /** Lumiwick over Lumoth, on its string: one x, so the string always meets. */
 const KITE = { x: 74.5, comes: { from: 34, ms: 1100 } } as const;
-const LUMOTH: PanelSpot = { x: KITE.x, aside: 0.62, bottom: 5, height: 30 };
+const LUMOTH: PanelSpot = {
+  x: KITE.x,
+  aside: 0.62,
+  bottom: HALL_ROW.near,
+  height: 30,
+};
 const LUMIWICK: PanelSpot = { x: KITE.x, bottom: 34, height: 34 };
 const kiteComes: Pick<ComicActor, "begins" | "legs"> = {
   begins: { x: KITE.comes.from },
@@ -186,7 +193,7 @@ const holdingItsRoof = {
       who: "cragmuff",
       pose: "sit",
       facing: "right",
-      spot: { x: 24, bottom: 6, height: 66 },
+      spot: { x: 24, bottom: HALL_ROW.near, height: 62 },
     },
     {
       who: "fawnfare",
@@ -194,19 +201,19 @@ const holdingItsRoof = {
       facing: "left",
       mood: "hurt",
       moods: [{ at: 3400, mood: "normal" }],
-      spot: { x: 54, bottom: 10, height: 32 },
+      spot: { x: 54, bottom: HALL_ROW.near, height: 32 },
     },
     {
       who: "you",
       pose: "idle",
       facing: "left",
-      spot: { x: 63, bottom: 7, height: 50 },
+      spot: { x: 63, bottom: HALL_ROW.near, height: 50 },
     },
     {
       who: "wombolder",
       pose: "idle",
       facing: "left",
-      spot: { x: 85, bottom: 9, height: 50 },
+      spot: { x: 85, bottom: HALL_ROW.near, height: 50 },
     },
   ],
   bubbles: [
@@ -285,13 +292,13 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         props: [
           {
             picture: "landing-puddle",
-            spot: { x: 36.5, bottom: 0.5, height: 11 },
+            spot: { x: 36.5, bottom: 3.5, height: 11 },
             at: lands(1) - 60,
             over: 260,
           },
           {
             picture: "landing-spotlight",
-            spot: { x: 61.5, bottom: 25, height: 90 },
+            spot: { x: 61.5, bottom: 22, height: 90 },
             at: lands(4) - 700,
             over: 500,
           },
@@ -320,29 +327,15 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             noShadow: true,
             begins: { up: CLOUD_COMES.from },
             legs: [{ at: CLOUD_COMES.at, ms: CLOUD_COMES.ms, to: { up: 0 } }],
+            on: "its cloud",
             spot: { x: 43, bottom: 50, height: 25 },
-          },
-          {
-            who: "fawnfare",
-            pose: "idle",
-            facing: "left",
-            mood: "hurt",
-            layer: "mid",
-            spot: { x: 51.8, bottom: 11, height: 21 },
-          },
-          {
-            who: "you",
-            pose: "idle",
-            facing: "left",
-            layer: "mid",
-            spot: { x: 49, bottom: 8, height: 34 },
           },
           {
             who: "inkpurr",
             pose: "idle",
             facing: "right",
             rise: { at: lands(2) - 500, ms: 700 },
-            spot: { x: 30, bottom: 29, height: 29 },
+            spot: { x: 30, bottom: HALL_ROW.far, height: 29 },
           },
           {
             who: "prismell",
@@ -350,7 +343,20 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             facing: "left",
             begins: { up: 90 },
             legs: [{ at: lands(4) - 800, ms: 800, to: { up: 0 } }],
-            spot: { x: 61.5, bottom: 31, height: 35 },
+            spot: { x: 61.5, bottom: HALL_ROW.far, height: 35 },
+          },
+          {
+            who: "fawnfare",
+            pose: "idle",
+            facing: "left",
+            mood: "hurt",
+            spot: { x: 51.8, bottom: HALL_ROW.near, height: 22 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "left",
+            spot: { x: 49, bottom: HALL_ROW.near, height: 35 },
           },
           {
             who: "fizz",
@@ -360,6 +366,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             ...dropped(6),
             floats: 9,
             shade: { aside: 0, width: 0.7 },
+            on: "the air",
             spot: { x: 84.5, bottom: 27, height: 21 },
           },
           {
@@ -369,6 +376,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             ...dropped(6),
             floats: 9,
             shade: { aside: 0, width: 0.7 },
+            on: "the air",
             spot: { x: 92.5, bottom: 25, height: 21 },
           },
           {
@@ -378,7 +386,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             facing: "right",
             begins: { x: -38 },
             legs: [{ at: 0, ms: lands(0), to: { x: 0 }, gait: "run" }],
-            spot: { x: 16, bottom: 7, height: 45 },
+            spot: { x: 16, bottom: HALL_ROW.near, height: 45 },
           },
           {
             who: "tidelotl",
@@ -386,7 +394,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             facing: "right",
             mood: "happy",
             ...dropped(1),
-            spot: { x: 36.5, bottom: 4, height: 34 },
+            spot: { x: 36.5, bottom: HALL_ROW.near, height: 34 },
           },
           {
             who: "lumiwick",
@@ -396,6 +404,7 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             // (A clear shadow, though it hangs high: a kite.)
             floats: 18,
             shade: { aside: 0, width: 0.9 },
+            on: "the air",
             spot: LUMIWICK,
           },
           {
@@ -425,13 +434,13 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             who: "fawnfare",
             pose: "idle",
             facing: "right",
-            spot: { x: 33, bottom: 10, height: 32 },
+            spot: { x: 33, bottom: HALL_ROW.near, height: 32 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "right",
-            spot: { x: 22, bottom: 7, height: 50 },
+            spot: { x: 22, bottom: HALL_ROW.near, height: 50 },
           },
           {
             who: "lumiwick",
@@ -442,13 +451,14 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             moods: [{ at: 7600, mood: "happy" }],
             begins: { up: 22 },
             legs: [{ at: 0, ms: 1500, to: { up: 0 } }],
-            spot: { x: 57, bottom: 9, height: 58 },
+            on: "the air",
+            spot: { x: 57, bottom: HALL_ROW.near, height: 58 },
           },
           {
             who: "pyranda",
             pose: "idle",
             facing: "left",
-            spot: { x: 84, bottom: 8, height: 48 },
+            spot: { x: 84, bottom: HALL_ROW.near, height: 48 },
           },
         ],
         bubbles: [
@@ -494,32 +504,32 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             who: "cragmuff",
             pose: "idle",
             facing: "right",
-            spot: { x: 18, bottom: 8, height: 56 },
+            spot: { x: 18, bottom: HALL_ROW.near, height: 56 },
           },
           {
             who: "fawnfare",
             pose: "idle",
             facing: "left",
-            spot: { x: 50.5, bottom: 11, height: 28 },
+            spot: { x: 50.5, bottom: HALL_ROW.near, height: 30 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "right",
-            spot: { x: 44, bottom: 8, height: 46 },
+            spot: { x: 44, bottom: HALL_ROW.near, height: 46 },
           },
           {
             who: "fizz",
             pose: "idle",
             facing: "left",
             mood: "happy",
-            spot: { x: 70, bottom: 10, height: 38 },
+            spot: { x: 70, bottom: HALL_ROW.near, height: 38 },
           },
           {
             who: "crackle",
             pose: "idle",
             facing: "left",
-            spot: { x: 87, bottom: 8, height: 38 },
+            spot: { x: 87, bottom: HALL_ROW.near, height: 38 },
           },
         ],
         bubbles: [
@@ -571,19 +581,19 @@ export const SEVEN_LAND: readonly ComicPage[] = [
             who: "cragmuff",
             pose: "idle",
             facing: "right",
-            spot: { x: 26, bottom: 5, height: 74 },
+            spot: { x: 26, bottom: HALL_ROW.near, height: 72 },
           },
           {
             who: "fawnfare",
             pose: "idle",
             facing: "left",
-            spot: { x: 75, bottom: 10, height: 32 },
+            spot: { x: 75, bottom: HALL_ROW.near, height: 34 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
-            spot: { x: 65, bottom: 6, height: 56 },
+            spot: { x: 65, bottom: HALL_ROW.near, height: 54 },
           },
         ],
         bubbles: [

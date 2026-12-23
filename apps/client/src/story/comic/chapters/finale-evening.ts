@@ -43,8 +43,8 @@ const THE_POND: PictureProp = {
  * lies at 24.
  */
 const FEET = {
-  /** The front row, before the fountain and the pond. */
-  near: 12,
+  /** The front row, before the fountain (its foot is at 8.5) and the pond. */
+  near: 8,
   /** The row behind, on the grass before the houses. */
   far: 26,
   /** The giants', on the grass behind the houses. */
@@ -80,6 +80,7 @@ const beyond = (
   facing: "right",
   layer: "far",
   noShadow: true,
+  on: "the grass behind the houses",
   spot: { x, bottom: FEET.giants, height },
   ...more,
 });
@@ -94,6 +95,7 @@ const floats = (
   facing: "left",
   layer: "mid",
   noShadow: true,
+  on: "the air",
   spot,
   ...more,
 });
@@ -108,7 +110,7 @@ const KEEPERS: readonly ComicActor[] = [
   floats("crackle", { x: 41.4, bottom: 46, height: 13 }, { facing: "right" }),
   floats("fizz", { x: 58.6, bottom: 46, height: 13 }, { facing: "right" }),
   // In the pond, its water in front of it (THE_POND).
-  floats("tidelotl", { x: 81.6, bottom: 12.6, height: 32 }),
+  floats("tidelotl", { x: 81.6, bottom: 12.6, height: 32 }, { on: "the pond" }),
 ];
 
 const FRIENDS: readonly ComicActor[] = [
@@ -125,8 +127,8 @@ const FRIENDS: readonly ComicActor[] = [
   round("cindrake", 30.8, "near", "right"),
   round("auralynx", 36.6, "near", "right"),
   // … and the right.
-  round("shadopus", 86.6, "far", "left"),
-  round("halcyra", 93, "far", "left"),
+  round("shadopus", 73.6, "far", "left"),
+  round("halcyra", 64.3, "far", "left"),
   round("wombolder", 57, "near", "left"),
   round("voltkit", 61.8, "near", "left"),
   round("glacelle", 92, "near", "left"),
@@ -140,6 +142,7 @@ const onTheBench = (who: CharacterId, aside: number): ComicActor => ({
   mood: "happy",
   layer: "mid",
   noShadow: true,
+  on: "the bench",
   spot: { x: BENCH_AT + aside, bottom: 9.5, height: 25 },
 });
 
@@ -151,6 +154,7 @@ const AT_THE_EDGE: readonly ComicActor[] = [
     facing: "right",
     mood: "happy",
     layer: "mid",
+    on: "the fountain's edge",
     spot: { x: 44, bottom: 16, height: 22 },
   },
   {
@@ -160,7 +164,7 @@ const AT_THE_EDGE: readonly ComicActor[] = [
     mood: "happy",
     layer: "mid",
     ...TUNED,
-    spot: { x: 47.5, bottom: 9, height: 19 },
+    spot: { x: 47.5, bottom: FEET.near, height: 20 },
   },
 ];
 
@@ -196,7 +200,7 @@ const eightJets: ComicPanel = {
   ],
   camera: {
     from: { x: 7, y: -6.5, zoom: 1.14 },
-    to: { x: -7, y: -6.5, zoom: 1.14 },
+    to: { x: -5.5, y: -6.5, zoom: 1.14 },
     ms: 7000,
   },
   caption: "story.finale.eightJets",
@@ -252,11 +256,13 @@ const mosslothSays = (
 const howBig: ComicPanel = {
   // Fizz, from over the lamps: and that is a question for another day.
   ...SCENE,
+  // (Lumiwick has floated on, out of a picture that would cut it in half.)
+  actors: EVERYBODY.filter(({ who }) => who !== "lumiwick"),
   ms: 3600,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -10, y: -7.4, zoom: 1.24 },
-    to: { x: -10.5, y: -7.8, zoom: 1.26 },
+    from: { x: -13, y: -7.4, zoom: 1.26 },
+    to: { x: -13.5, y: -7.8, zoom: 1.28 },
     ms: 3600,
   },
   bubbles: [
@@ -286,9 +292,9 @@ export const FINALE_EVENING: Comic = {
       id: "was-i-wrong",
       panels: [
         mosslothSays("story.finale.wasIWrong", {
-          x: -49.4,
-          y: -50.6,
-          zoom: 2.3,
+          x: -46.2,
+          y: -48.9,
+          zoom: 2.15,
         }),
       ],
     },
@@ -297,9 +303,9 @@ export const FINALE_EVENING: Comic = {
       id: "wake-me",
       panels: [
         mosslothSays("story.finale.wakeMeForThat", {
-          x: -52.8,
-          y: -52.8,
-          zoom: 2.42,
+          x: -48,
+          y: -51.2,
+          zoom: 2.2,
         }),
       ],
     },

@@ -71,6 +71,14 @@ export const VALE_BACKDROPS = {
       near: [{ picture: "vale-night-near", anchor: "left", motion: "sway" }],
     },
     ground: "painted",
+    floor: {
+      eye: 44,
+      wall: 42,
+      things: [
+        { what: "the pines", from: 140, to: 760, foot: 25 },
+        { what: "the well", from: 2580, to: 2715, foot: 25 },
+      ],
+    },
     light: "lanterns",
   },
   "vale-night-close": {

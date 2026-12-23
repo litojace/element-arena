@@ -8,6 +8,7 @@ import type { CharacterId } from "@arena/shared";
 import { BACK_TO_NOW } from "../backdrops/roots";
 import { arrived } from "./arrived";
 import { LEANED_IN, SEVEN_LAND } from "./finale-seven-land";
+import { HALL_ROW } from "./hall-rows";
 import type {
   Comic,
   ComicActor,
@@ -25,12 +26,10 @@ const RING: readonly (readonly [
   bottom: number,
   sits: number,
 ])[] = [
-  ["lumoth", 36.5, 33, 1150],
-  ["coilemur", 42, 36, 800],
-  ["duskveil", 49, 38, 500],
-  ["pyranda", 61, 37, 700],
-  ["halcyra", 66, 34, 1000],
-  ["sunbara", 71.5, 31, 1350],
+  ["coilemur", 41, HALL_ROW.far, 800],
+  ["duskveil", 51.5, HALL_ROW.far, 500],
+  ["pyranda", 59, HALL_ROW.far, 700],
+  ["halcyra", 64, HALL_ROW.far, 1000],
 ];
 /** It listens, its head to one side; then it is sitting. */
 const sitsToListen = ([who, x, bottom, at]: (typeof RING)[number]): [
@@ -43,12 +42,12 @@ const sitsToListen = ([who, x, bottom, at]: (typeof RING)[number]): [
     layer: "mid",
     echo: true,
     noShadow: true,
-    spot: { x, bottom, height: 23 },
+    spot: { x, bottom, height: 26 },
   } as const;
   const sits = { at, ms: 380 };
   return [
     { ...it, pose: "idle", lean: x < 50 ? 6 : -6, leaves: sits },
-    { ...it, pose: "sit", spot: { ...it.spot, height: 20 }, comes: sits },
+    { ...it, pose: "sit", spot: { ...it.spot, height: 23 }, comes: sits },
   ];
 };
 
@@ -76,7 +75,7 @@ const flatOutOn = (on: PanelSpot): PanelSpot => ({
 });
 /** At its own pace, and nobody helps. */
 const WALKS_IN = { from: 55, ms: 4000 };
-const RIDER_STOPS: PanelSpot = { x: 63, bottom: 8, height: 43 };
+const RIDER_STOPS: PanelSpot = { x: 63, bottom: HALL_ROW.near, height: 44 };
 
 /** The two of them by the nest and the watering can, the same way round as
  *  ever. (Nobody sits in the nest: it is the baby's.) */
@@ -88,7 +87,7 @@ const seated = (
   who,
   pose: "sit",
   facing: who === "terradon" ? "right" : "left",
-  spot: { x: SIDE_BY_SIDE[who], bottom: 10, height: 48 },
+  spot: { x: SIDE_BY_SIDE[who], bottom: HALL_ROW.near, height: 49 },
   ...(who === "mossloth" && { has: SNAIL }),
   ...more,
 });
@@ -104,7 +103,7 @@ const longAgo = (who: "terradon" | "mossloth", x: number): ComicActor => ({
   layer: "mid",
   faded: true,
   noShadow: true,
-  spot: { x, bottom: 14, height: 30 },
+  spot: { x, bottom: HALL_ROW.mid, height: 30 },
   leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over },
 });
 
@@ -129,10 +128,10 @@ const LEANS_IN = { at: sungAt(6) + 250, ms: 600 };
 
 /** Those in the ring's far half: stills, sitting. */
 const FAR_HALF: readonly (readonly [CharacterId, number, number])[] = [
-  ["tidefin", 37.5, 33],
-  ["halcyra", 57, 35],
-  ["shadopus", 62, 33],
-  ["pyranda", 67, 30],
+  ["tidefin", 34, HALL_ROW.far],
+  ["halcyra", 58.5, HALL_ROW.far],
+  ["shadopus", 75, HALL_ROW.far],
+  ["pyranda", 80, HALL_ROW.far],
 ];
 const farHalf = (): ComicActor[] =>
   FAR_HALF.map(([who, x, bottom]) => ({
@@ -141,7 +140,7 @@ const farHalf = (): ComicActor[] =>
     facing: x < 44 ? "right" : x > 56 ? "left" : ("down" as Facing),
     layer: "mid",
     noShadow: true,
-    spot: { x, bottom, height: 22 },
+    spot: { x, bottom, height: 23 },
   }));
 
 /** Panel 10, first half: it wakes, and has no idea. */
@@ -158,7 +157,7 @@ const itIsUp = {
       facing: "right",
       bareHead: true,
       mood: "happy",
-      spot: { x: 27.5, bottom: 13, height: 38 },
+      spot: { x: 27.5, bottom: HALL_ROW.near, height: 40 },
     },
     {
       who: "fawnfare",
@@ -166,19 +165,19 @@ const itIsUp = {
       facing: "right",
       asleep: true,
       has: { picture: "lent-yuzu", x: 8, up: 76, width: 23 },
-      spot: { x: 37, bottom: 11, height: 34 },
+      spot: { x: 37, bottom: HALL_ROW.near, height: 34 },
     },
     {
       who: "you",
       pose: "idle",
       facing: "right",
-      spot: { x: 45, bottom: 11, height: 48 },
+      spot: { x: 45, bottom: HALL_ROW.near, height: 48 },
     },
     {
       who: "wombolder",
       pose: "idle",
       facing: "right",
-      spot: { x: 14, bottom: 9, height: 50 },
+      spot: { x: 14, bottom: HALL_ROW.near, height: 50 },
     },
     {
       who: "terradon",
@@ -201,6 +200,7 @@ const itIsUp = {
       ],
       begins: { x: WALKS_IN.from },
       legs: [{ at: 0, ms: WALKS_IN.ms, to: { x: 0 }, rides: true }],
+      on: "Terradon's back",
       spot: flatOutOn(RIDER_STOPS),
     },
   ],
@@ -283,19 +283,19 @@ export const FINALE_SEED: Comic = {
               facing: "down",
               mood: "happy",
               shade: { aside: 0, width: 0.6 },
-              spot: { x: 56, bottom: 17, height: 27 },
+              spot: { x: 56, bottom: HALL_ROW.mid, height: 28 },
             },
             {
               who: "you",
               pose: "sit",
               facing: "right",
-              spot: { x: 45, bottom: 15, height: 34 },
+              spot: { x: 45, bottom: HALL_ROW.mid, height: 35 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 14, bottom: 9, height: 47 },
+              spot: { x: 14, bottom: HALL_ROW.near, height: 48 },
             },
             {
               // Its own Echo: the last one up.
@@ -305,13 +305,13 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               echo: true,
               noShadow: true,
-              spot: { x: 27.5, bottom: 13, height: 36 },
+              spot: { x: 27.5, bottom: HALL_ROW.near, height: 44 },
             },
             {
               who: "auralynx",
               pose: "sit",
               facing: "left",
-              spot: { x: 80, bottom: 9, height: 47 },
+              spot: { x: 80, bottom: HALL_ROW.near, height: 48 },
             },
           ],
           sounds: [
@@ -491,7 +491,7 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               mood: "hurt",
               beats: [{ at: 700, pose: "basic" }],
-              spot: { x: 20, bottom: 10, height: 48 },
+              spot: { x: 20, bottom: HALL_ROW.near, height: 49 },
             },
             seated("mossloth", { mood: "happy" }),
           ],
@@ -548,7 +548,7 @@ export const FINALE_SEED: Comic = {
               pose: "wave",
               facing: "down",
               mood: "happy",
-              spot: { x: 50, bottom: 30, height: 36 },
+              spot: { x: 50, bottom: HALL_ROW.back, height: 37 },
             },
             {
               // It can't stand it.
@@ -558,7 +558,7 @@ export const FINALE_SEED: Comic = {
               lean: 10,
               leans: LEANS_IN,
               legs: [{ at: 5100, ms: 420, to: { up: 7 }, gait: "run" }],
-              spot: { x: 10, bottom: 6, height: 36 },
+              spot: { x: 10, bottom: HALL_ROW.near, height: 38 },
             },
             {
               who: "wombolder",
@@ -566,7 +566,7 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               lean: 9,
               leans: LEANS_IN,
-              spot: { x: 26, bottom: 7, height: 38 },
+              spot: { x: 26, bottom: HALL_ROW.near, height: 38 },
             },
             {
               who: "you",
@@ -574,7 +574,7 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               lean: 9,
               leans: LEANS_IN,
-              spot: { x: 40, bottom: 4, height: 38 },
+              spot: { x: 40, bottom: HALL_ROW.near, height: 38 },
             },
             {
               who: "fawnfare",
@@ -582,7 +582,7 @@ export const FINALE_SEED: Comic = {
               facing: "down",
               mood: "dizzy",
               shade: { aside: 0, width: 0.6 },
-              spot: { x: 53, bottom: 5, height: 25 },
+              spot: { x: 53, bottom: HALL_ROW.near, height: 25 },
             },
             {
               who: "coilemur",
@@ -590,7 +590,7 @@ export const FINALE_SEED: Comic = {
               facing: "right",
               lean: 7,
               leans: LEANS_IN,
-              spot: { x: 66, bottom: 5, height: 38 },
+              spot: { x: 66, bottom: HALL_ROW.near, height: 38 },
             },
           ],
           sounds: names(),
@@ -622,27 +622,27 @@ export const FINALE_SEED: Comic = {
               who: "pyranda",
               pose: "idle",
               facing: "right",
-              spot: { x: 16, bottom: 10, height: 47 },
+              spot: { x: 16, bottom: HALL_ROW.near, height: 48 },
             },
             {
               who: "fawnfare",
               pose: "idle",
               facing: "left",
               mood: "dizzy",
-              spot: { x: 45, bottom: 13, height: 33 },
+              spot: { x: 45, bottom: HALL_ROW.near, height: 33 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
-              spot: { x: 37, bottom: 9, height: 49 },
+              spot: { x: 37, bottom: HALL_ROW.near, height: 49 },
             },
             {
               who: "auralynx",
               pose: "idle",
               facing: "left",
               mood: "happy",
-              spot: { x: 63, bottom: 9, height: 45 },
+              spot: { x: 63, bottom: HALL_ROW.near, height: 46 },
             },
           ],
           bubbles: [
@@ -705,14 +705,14 @@ export const FINALE_SEED: Comic = {
               who: "auralynx",
               pose: "idle",
               facing: "right",
-              spot: { x: 18, bottom: 10, height: 52 },
+              spot: { x: 18, bottom: HALL_ROW.near, height: 52 },
             },
             {
               who: "fawnfare",
               pose: "idle",
               facing: "right",
               mood: "dizzy",
-              spot: { x: 40, bottom: 11, height: 36 },
+              spot: { x: 40, bottom: HALL_ROW.near, height: 36 },
             },
             {
               who: "wombolder",
@@ -721,7 +721,7 @@ export const FINALE_SEED: Comic = {
               // Down, at the small one.
               lean: -5,
               leans: { at: 3200, ms: 600 },
-              spot: { x: 64, bottom: 8, height: 54 },
+              spot: { x: 64, bottom: HALL_ROW.near, height: 54 },
             },
           ],
           bubbles: [

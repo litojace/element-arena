@@ -5,14 +5,19 @@
  * anywhere staying put, and what Aura is.
  */
 import { TUNED } from "./finale-name";
-import type { ComicActor, ComicPage, ComicProp } from "../comic-types";
+import { HALL_ROW } from "./hall-rows";
+import type {
+  ComicActor,
+  ComicPage,
+  ComicPanel,
+  ComicProp,
+} from "../comic-types";
 
 /** Farther off, asleep where they sat down: stills of the hall's own. */
 const dozing = (
   who: ComicActor["who"],
   x: number,
-  bottom: number,
-  height = 21,
+  height = 23,
 ): ComicActor => ({
   who,
   pose: "sit",
@@ -20,7 +25,7 @@ const dozing = (
   facing: x < 50 ? "right" : "left",
   layer: "mid",
   noShadow: true,
-  spot: { x, bottom, height },
+  spot: { x, bottom: HALL_ROW.far, height },
 });
 
 /** Where they are heaped: past the hall's light, which would hang on a face. */
@@ -28,29 +33,28 @@ const HEAP_AT = 67;
 
 /** Everybody where they lie, on both pages. */
 const HEAP: readonly ComicActor[] = [
-  dozing("terradon", 44, 33, 26),
-  dozing("pangrove", 51.5, 34),
-  dozing("sunbara", 24, 32),
-  dozing("pyranda", 76, 31),
+  dozing("terradon", 43, 26),
+  dozing("pangrove", 51),
+  dozing("sunbara", 37),
   {
     // Everybody's cushion.
     who: "snoozaku",
     pose: "sit",
     facing: "right",
-    spot: { x: HEAP_AT, bottom: 23, height: 46 },
+    spot: { x: HEAP_AT, bottom: HALL_ROW.mid, height: 50 },
   },
   {
     who: "voltkit",
     pose: "idle",
     facing: "left",
-    spot: { x: 91, bottom: 9, height: 42 },
+    spot: { x: 91, bottom: HALL_ROW.near, height: 44 },
   },
   {
     who: "you",
     pose: "sit",
     facing: "right",
     mood: "happy",
-    spot: { x: HEAP_AT, bottom: 14, height: 37, aside: -0.58 },
+    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 40, aside: -0.58 },
   },
   {
     // Not moving a whisker.
@@ -58,14 +62,14 @@ const HEAP: readonly ComicActor[] = [
     pose: "sit",
     facing: "left",
     mood: "happy",
-    spot: { x: HEAP_AT, bottom: 17, height: 38, aside: 0.12 },
+    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 43, aside: 0.12 },
   },
   {
     who: "cindrake",
     pose: "sit",
     asleep: true,
     facing: "left",
-    spot: { x: HEAP_AT, bottom: 13, height: 35, aside: 0.76 },
+    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 39, aside: 0.76 },
   },
   {
     // Across all three.
@@ -74,7 +78,7 @@ const HEAP: readonly ComicActor[] = [
     asleep: true,
     facing: "left",
     ...TUNED,
-    spot: { x: HEAP_AT, bottom: 6, height: 29, aside: 0.16 },
+    spot: { x: HEAP_AT, bottom: HALL_ROW.near, height: 29, aside: 0.16 },
   },
 ];
 const MOCHI: ComicProp = {
@@ -91,8 +95,27 @@ const touching = (aside: number, bottom: number, nth: number): ComicProp => ({
   picture: "aura-ring",
   spot: { x: HEAP_AT, bottom, height: 13, aside },
   front: true,
-  at: 3300 + nth * 350,
+  at: 900 + nth * 350,
   over: 1000,
+});
+
+/** Auralynx, who knows: straight at us, for once. */
+const sheKnows = (
+  panel: Pick<ComicPanel, "camera" | "ms" | "props" | "bubbles">,
+): ComicPanel => ({
+  backdrop: "root-seven",
+  width: 1,
+  lamp: { from: 0.95 },
+  ...panel,
+  actors: [
+    ...HEAP,
+    {
+      who: "auralynx",
+      pose: "sit",
+      facing: "down",
+      spot: { x: 22, bottom: HALL_ROW.near, height: 45 },
+    },
+  ],
 });
 
 export const WHAT_AURA_IS: readonly ComicPage[] = [
@@ -110,14 +133,14 @@ export const WHAT_AURA_IS: readonly ComicPage[] = [
             who: "auralynx",
             pose: "sit",
             facing: "right",
-            spot: { x: 22, bottom: 9, height: 44 },
+            spot: { x: 22, bottom: HALL_ROW.near, height: 45 },
           },
         ],
         props: [
           MOCHI,
           {
             picture: "gray-dream",
-            spot: { x: HEAP_AT, bottom: 43, height: 11, aside: 2.1 },
+            spot: { x: HEAP_AT, bottom: 41, height: 11, aside: 2.1 },
             front: true,
             at: DREAM.at,
             over: 400,
@@ -149,61 +172,65 @@ export const WHAT_AURA_IS: readonly ComicPage[] = [
   {
     id: "two-notes-meet",
     panels: [
-      {
-        backdrop: "root-seven",
-        width: 1,
-        ms: 9800,
-        lamp: { from: 0.95 },
+      sheKnows({
         // Very slowly, to the one who knows.
         camera: {
           from: { x: 0, y: 0, zoom: 1 },
-          to: { x: 8, y: 0, zoom: 1.16 },
-          ms: 8000,
+          to: { x: 8, y: -7, zoom: 1.16 },
+          ms: 6500,
         },
-        actors: [
-          ...HEAP,
-          {
-            // Straight at us, for once.
-            who: "auralynx",
-            pose: "sit",
-            facing: "down",
-            spot: { x: 22, bottom: 9, height: 44 },
-          },
-        ],
-        props: [
-          MOCHI,
-          touching(-0.95, 15, 0),
-          touching(1.05, 13, 1),
-          touching(-0.45, 28, 2),
-          touching(1.25, 27, 3),
-        ],
+        ms: 6500,
+        props: [MOCHI],
         bubbles: [
           {
             who: "auralynx",
             line: "story.finale.neverANote",
             left: 3,
-            right: 74,
+            right: 60,
             top: 3,
             at: 600,
           },
           {
             who: "auralynx",
             line: "story.finale.twoNotesMeet",
-            left: 22,
-            right: 54,
+            left: 24,
+            right: 40,
             top: 5,
             at: 3200,
           },
+        ],
+      }),
+    ],
+  },
+  {
+    // What it is, seen: a ring wherever two of them touch.
+    id: "since-hello",
+    panels: [
+      sheKnows({
+        camera: {
+          from: { x: 8, y: -7, zoom: 1.16 },
+          to: { x: 8, y: -7, zoom: 1.16 },
+          ms: 1,
+        },
+        ms: 4800,
+        props: [
+          MOCHI,
+          touching(-0.95, 9, 0),
+          touching(1.05, 8, 1),
+          touching(-0.45, 23, 2),
+          touching(1.25, 22, 3),
+        ],
+        bubbles: [
           {
             who: "auralynx",
             line: "story.finale.sinceHello",
-            left: 42,
-            right: 32,
-            top: 7,
-            at: 6000,
+            left: 3,
+            right: 50,
+            top: 5,
+            at: 600,
           },
         ],
-      },
+      }),
     ],
   },
 ];

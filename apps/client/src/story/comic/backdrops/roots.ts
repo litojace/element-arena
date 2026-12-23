@@ -20,7 +20,34 @@
  * `root-hollow` (roots-hollow.ts), where Fawnfare hides, seen close; and
  * `root-above` (roots-above.ts), the hall looked down on.
  */
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor } from "./backdrop";
+
+/** The hall's floor, as it is painted (scenery/roots-frame.ts HALL). */
+const HALL_FLOOR: Floor = {
+  eye: 52,
+  wall: 34,
+  things: [
+    { what: "the Long Root", from: 600, to: 900, foot: 16 },
+    { what: "the Long Root's far tip", from: 900, to: 1155, foot: 19, top: 22 },
+    { what: "the Long Root's tip", from: 900, to: 1240, foot: 12, top: 18 },
+    {
+      what: "the Long Root's near tip",
+      from: 960,
+      to: 1180,
+      foot: 7.5,
+      top: 12,
+    },
+    { what: "the nest", from: 2400, to: 2760, foot: 9, top: 17 },
+    { what: "the watering can", from: 2760, to: 2930, foot: 15.5, top: 27 },
+    { what: "the slab", from: 2870, to: 3160, foot: 16.5, top: 27 },
+  ],
+};
+/** The tunnel's end, its floor going back under the two seats. */
+const TUNNEL_FLOOR: Floor = {
+  eye: 52,
+  wall: 30,
+  things: [{ what: "the dug earth", from: 840, to: 1480, foot: 22 }],
+};
 
 const hall = (
   across: number,
@@ -34,6 +61,7 @@ const hall = (
     ],
   },
   ground: "painted",
+  floor: HALL_FLOOR,
   lamp: { x: 50, bottom: 29, ...(carried && { carried }) },
 });
 
@@ -69,6 +97,7 @@ export const ROOTS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: HALL_FLOOR,
     lamp: { x: 50, bottom: 29 },
   },
   "root-west": hall(22),
@@ -83,6 +112,7 @@ export const ROOTS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: HALL_FLOOR,
     // Nobody had left it there yet: only the old picture's own light.
     lamp: { x: 50, bottom: 29, comes: BACK_TO_NOW },
   },
@@ -94,6 +124,7 @@ export const ROOTS_BACKDROPS = {
       ],
     },
     ground: "painted",
+    floor: TUNNEL_FLOOR,
     // Cindrake's flame.
     lamp: { x: 50, bottom: 29, carried: true },
   },

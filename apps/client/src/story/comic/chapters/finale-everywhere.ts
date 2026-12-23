@@ -162,9 +162,9 @@ export const EVERYWHERE: readonly ComicPage[] = [
         },
         actors: [
           onThePier("bosun", 74, 20, 24, "left"),
-          onThePier("flurry", 27, 18, 27, "right"),
-          onThePier("snowball", 13, 12, 29, "right"),
-          onThePier("barnacle", 50, 9, 36, "down"),
+          onThePier("flurry", 27, 20, 25, "right"),
+          onThePier("snowball", 13, 9, 30, "right"),
+          onThePier("barnacle", 50, 8.3, 36, "down"),
           onThePier("coral", 88, 9, 29, "left"),
         ],
         sounds: carries(36, 74),

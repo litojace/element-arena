@@ -6,7 +6,21 @@
  */
 import type { PictureProp } from "../comic-types";
 import { FRAME } from "../scenery/vale-frame";
-import type { Backdrop } from "./backdrop";
+import type { Backdrop, Floor, FloorThing } from "./backdrop";
+
+/** The square (scenery/paint/plaza-view.ts): the houses stand at its end. */
+const square = (...things: FloorThing[]): Floor => ({
+  eye: 44,
+  wall: 28,
+  things: [
+    { what: "the fountain", from: 1430, to: 2170, foot: 8.5 },
+    ...things,
+  ],
+});
+const GATE_FLOOR = square(
+  { what: "the gate", from: 470, to: 560, foot: 13 },
+  { what: "the gate", from: 838, to: 928, foot: 13 },
+);
 
 /** The Plaza from just inside its gate. */
 const BY_THE_GATE = {
@@ -24,6 +38,7 @@ export const PLAZA_BACKDROPS = {
       mid: [{ picture: "fountain-square" }],
     },
     ground: "painted",
+    floor: square(),
     light: "dusk",
     sun: "left",
   },
@@ -31,6 +46,7 @@ export const PLAZA_BACKDROPS = {
   "plaza-gate": {
     layers: BY_THE_GATE,
     ground: "painted",
+    floor: GATE_FLOOR,
     light: "dusk",
     sun: "left",
   },
@@ -40,6 +56,7 @@ export const PLAZA_BACKDROPS = {
       near: [{ picture: "cream", at: 200, over: 1500 }],
     },
     ground: "painted",
+    floor: GATE_FLOOR,
     sun: "left",
   },
   /** The evening after the finale: a pond by the houses, and a slide of ice
@@ -57,6 +74,12 @@ export const PLAZA_BACKDROPS = {
       ],
     },
     ground: "painted",
+    // (Round: its far rim is lower at the ends.)
+    floor: square(
+      { what: "the pond", from: 2700, to: 3040, foot: 13, top: 27 },
+      { what: "the pond's end", from: 2600, to: 2700, foot: 15, top: 25.5 },
+      { what: "the pond's end", from: 3040, to: 3140, foot: 15, top: 25.5 },
+    ),
     light: "dusk",
     sun: "left",
   },

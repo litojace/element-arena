@@ -51,7 +51,7 @@ const onItsFeet = (who: OldOne, x: number, at: number): ComicActor => ({
   echo: "old",
   noShadow: true,
   has: MOSS[who].side,
-  spot: { x, bottom: 9, height: 47 },
+  spot: { x, bottom: 7, height: 47 },
 });
 
 export const FINALE_TUNNEL: Comic = {
@@ -187,6 +187,7 @@ export const FINALE_TUNNEL: Comic = {
               pose: "idle",
               facing: "left",
               spot: { x: 54.5, bottom: HOLE.lip - 6.5, height: 32 },
+              on: "the hole",
               into: { bottom: HOLE.lip },
               begins: { up: 7.5 },
               noShadow: true,
@@ -202,6 +203,7 @@ export const FINALE_TUNNEL: Comic = {
               facing: "left",
               noShadow: true,
               spot: { x: 63, bottom: HOLE.lip - 38, height: 34 },
+              on: "the hole",
               into: { bottom: HOLE.lip },
               begins: { up: 39 },
               beats: [{ at: 100, pose: "skill0" }],
@@ -214,6 +216,7 @@ export const FINALE_TUNNEL: Comic = {
               facing: "left",
               spot: { x: 85, bottom: HOLE.bottom, height: 29 },
               // Cut off by the lip once it is over the hole.
+              on: "the hole",
               into: { bottom: HOLE.lip, at: LANDS - 260 },
               beats: [{ at: 2200, pose: "basic" }],
               legs: [
@@ -336,7 +339,7 @@ export const FINALE_TUNNEL: Comic = {
               who: "auralynx",
               pose: "idle",
               facing: "right",
-              spot: { x: 15, bottom: 5, height: 48 },
+              spot: { x: 15, bottom: 7, height: 47 },
               beats: [{ at: 1500, pose: "blink" }],
             },
             {
@@ -344,7 +347,7 @@ export const FINALE_TUNNEL: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              spot: { x: 40, bottom: 7, height: 42 },
+              spot: { x: 40, bottom: 7, height: 43 },
             },
           ],
           bubbles: [

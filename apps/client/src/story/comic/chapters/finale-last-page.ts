@@ -35,7 +35,7 @@ const BY_THE_FOUNTAIN: readonly CharacterId[] = [
   "pangrove",
   "mystowl",
 ];
-/** Two rows, the second in the first one's gaps. */
+/** Two rows past the fountain, the near one in the far one's gaps. */
 const watching = (who: CharacterId, i: number): ComicActor => {
   const row = i % 2;
   return {
@@ -44,12 +44,17 @@ const watching = (who: CharacterId, i: number): ComicActor => {
     facing: "left",
     layer: "mid",
     spot: {
-      x: 58.5 + i * 1.85,
+      x: 63.5 + i * 1.5,
       bottom: row ? 17 : 25.5,
       height: row ? 21 : 15.5,
     },
   };
 };
+
+/** The far row first: the near one stands before it. */
+const CROWD = BY_THE_FOUNTAIN.map(watching).sort(
+  (a, b) => b.spot.bottom - a.spot.bottom,
+);
 
 const GATE_SHOT = {
   backdrop: "plaza-gate",
@@ -85,13 +90,13 @@ const itsManners: ComicPanel = {
     reach: [0.45, 0.72],
   },
   actors: [
-    ...BY_THE_FOUNTAIN.map(watching),
+    ...CROWD,
     {
       who: "newcomer",
       pose: "idle",
       facing: "right",
       mood: "normal",
-      spot: { x: MEET, bottom: 9, height: 33 },
+      spot: { x: MEET, bottom: 8, height: 33 },
     },
     {
       who: "fawnfare",
@@ -153,15 +158,15 @@ const hm: ComicPanel = {
     { at: 1500, cue: "mm", volume: 0.5 },
   ],
   camera: {
-    from: { x: 20, y: -18, zoom: 1.6 },
-    to: { x: 22, y: -20, zoom: 1.7 },
+    from: { x: 20, y: -26, zoom: 1.6 },
+    to: { x: 22, y: -29, zoom: 1.7 },
     ms: 4600,
   },
   props: [
     ...GATE_SHOT.props,
     {
       picture: "suitcase-open",
-      spot: { x: 18, bottom: 11, height: 15 },
+      spot: { x: 18, bottom: 10, height: 15 },
     },
     {
       // Round its head: a pet's eyes can't go dizzy.
@@ -172,13 +177,13 @@ const hm: ComicPanel = {
     },
   ],
   actors: [
-    ...BY_THE_FOUNTAIN.map(watching),
+    // (The hunt is past the picture's edge.)
     {
       who: "newcomer",
       pose: "sit",
       facing: "right",
       mood: "normal",
-      spot: { x: 34, bottom: 9, height: 33 },
+      spot: { x: 34, bottom: 8, height: 33 },
     },
     {
       who: "fawnfare",

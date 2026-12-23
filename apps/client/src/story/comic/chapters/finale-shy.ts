@@ -5,6 +5,7 @@
  * notes and a gap, somebody too shy to fill it, and your line.
  */
 import { NOBODY_LOOK } from "./finale-nobody-look";
+import { HALL_ROW } from "./hall-rows";
 import type { Comic, ComicActor } from "../comic-types";
 
 /** Chapter 1's panel 3a: the camera, and where each of them stands in it. */
@@ -16,7 +17,7 @@ const OVER_YOUR_SHOULDER = {
   },
   // (A little left of there: the hall's light hangs in the middle.)
   you: { x: 17.5, bottom: -34, height: 92 },
-  whoSpeaks: { x: 62, bottom: 14 },
+  whoSpeaks: { x: 62, bottom: HALL_ROW.mid },
 } as const;
 
 /** Halcyra walks the whole way across to it, then goes down on its knees. */
@@ -29,17 +30,13 @@ const MEETING = 66;
 const TING = 1800;
 
 /** The others, watching from the pools of light: stills. */
-const onlooker = (
-  who: ComicActor["who"],
-  x: number,
-  bottom: number,
-): ComicActor => ({
+const onlooker = (who: ComicActor["who"], x: number): ComicActor => ({
   who,
   pose: "idle",
   facing: x < 50 ? "right" : "left",
   layer: "mid",
   noShadow: true,
-  spot: { x, bottom, height: 23 },
+  spot: { x, bottom: HALL_ROW.far, height: 25 },
 });
 
 export const FINALE_SHY: Comic = {
@@ -64,14 +61,14 @@ export const FINALE_SHY: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 14, bottom: 9, height: 46 },
+              spot: { x: 14, bottom: HALL_ROW.near, height: 47 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "right",
               turns: [{ at: 3000, facing: "left" }],
-              spot: { x: 34, bottom: 11, height: 45 },
+              spot: { x: 34, bottom: HALL_ROW.near, height: 47 },
             },
             {
               // Round behind you, both hooves over its mouth.
@@ -80,19 +77,19 @@ export const FINALE_SHY: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: 64, bottom: 12, height: 30 },
+              spot: { x: 64, bottom: HALL_ROW.near, height: 32 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
-              spot: { x: 57.5, bottom: 9, height: 47 },
+              spot: { x: 57.5, bottom: HALL_ROW.near, height: 48 },
             },
             {
               who: "auralynx",
               pose: "idle",
               facing: "left",
-              spot: { x: 84, bottom: 9, height: 47 },
+              spot: { x: 84, bottom: HALL_ROW.near, height: 48 },
             },
           ],
           bubbles: [
@@ -139,17 +136,22 @@ export const FINALE_SHY: Comic = {
             ms: CROSSES.ms,
           },
           actors: [
-            onlooker("tidefin", 24, 29),
-            onlooker("wombolder", 33, 33),
-            onlooker("shadopus", 41, 34),
-            onlooker("cindrake", 78, 30),
+            onlooker("tidefin", 26.5),
+            onlooker("wombolder", 33),
+            onlooker("shadopus", 41),
+            onlooker("cindrake", 76),
             {
               who: "fawnfare",
               pose: "hurt",
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: MEETING, bottom: 9, height: 33, aside: 0.45 },
+              spot: {
+                x: MEETING,
+                bottom: HALL_ROW.near,
+                height: 34,
+                aside: 0.45,
+              },
             },
             {
               who: "halcyra",
@@ -158,7 +160,12 @@ export const FINALE_SHY: Comic = {
               begins: { x: CROSSES.from },
               legs: [{ at: 0, ms: CROSSES.ms, to: { x: 0 }, gait: "walk" }],
               facing: "right",
-              spot: { x: MEETING, bottom: 9, height: 44, aside: -0.5 },
+              spot: {
+                x: MEETING,
+                bottom: HALL_ROW.near,
+                height: 46,
+                aside: -0.5,
+              },
             },
           ],
           bubbles: [

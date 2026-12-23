@@ -5,30 +5,30 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { ComicActor, ComicPage, Facing } from "../comic-types";
+import { HALL_ROW } from "./hall-rows";
 
 /**
  * Those who hold the notes down, two to a pool of light where there is room
  * (backdrops: root-seven): stills, watching the middle.
  */
-const HOLDING: readonly (readonly [CharacterId, x: number, bottom: number])[] =
-  [
-    ["cindrake", 31, 24],
-    ["glacelle", 34, 28],
-    ["voltkit", 39.5, 33],
-    ["mystowl", 43, 34],
-    ["sunbara", 56, 35],
-    ["duskveil", 59, 34],
-    ["tidefin", 62, 33],
-    ["astrabun", 65, 31],
-  ];
+const HOLDING: readonly (readonly [CharacterId, x: number])[] = [
+  ["cindrake", 31],
+  ["glacelle", 35],
+  ["voltkit", 39],
+  ["mystowl", 43],
+  ["sunbara", 58.5],
+  ["duskveil", 63],
+  ["tidefin", 67.5],
+  ["astrabun", 72],
+];
 const holding = (looks?: Facing): ComicActor[] =>
-  HOLDING.map(([who, x, bottom]) => ({
+  HOLDING.map(([who, x]) => ({
     who,
     pose: "idle",
     facing: looks ?? (x < 50 ? "right" : "left"),
     layer: "mid",
     noShadow: true,
-    spot: { x, bottom, height: 20 },
+    spot: { x, bottom: HALL_ROW.far, height: 25 },
   }));
 
 /** Tidelotl's decree, and the Keepers obeying it, one after another. */
@@ -41,16 +41,16 @@ const turnsAway = (nth: number): ComicActor["turns"] => [
 /** The Twins, their backs turned already: stills beyond the near ones. */
 const TWINS_AWAY: readonly ComicActor[] = (
   [
-    ["fizz", 57, 31],
-    ["crackle", 53, 32],
+    ["fizz", 53.5],
+    ["crackle", 49.5],
   ] as const
-).map(([who, x, bottom]) => ({
+).map(([who, x]) => ({
   who,
   pose: "idle",
   facing: "up",
   layer: "mid",
   noShadow: true,
-  spot: { x, bottom, height: 19 },
+  spot: { x, bottom: HALL_ROW.far, height: 22 },
 }));
 
 /** Its shadow goes over the small one like a blanket. */
@@ -91,25 +91,25 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             who: "cragmuff",
             pose: "idle",
             facing: "right",
-            spot: { x: 10, bottom: 8, height: 42 },
+            spot: { x: 10, bottom: HALL_ROW.near, height: 43 },
           },
           {
             who: "tidelotl",
             pose: "idle",
             facing: "right",
-            spot: { x: 28, bottom: 6, height: 33 },
+            spot: { x: 28, bottom: HALL_ROW.near, height: 33 },
           },
           {
             who: "prismell",
             pose: "idle",
             facing: "left",
-            spot: { x: 90, bottom: 14, height: 38 },
+            spot: { x: 90, bottom: HALL_ROW.near, height: 42 },
           },
           {
             who: "crackle",
             pose: "idle",
             facing: "left",
-            spot: { x: 77, bottom: 7, height: 28 },
+            spot: { x: 77, bottom: HALL_ROW.near, height: 28 },
           },
           {
             // A huge breath; nothing; and round behind you.
@@ -120,13 +120,13 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             moods: [{ at: 3700, mood: "hurt" }],
             turns: [{ at: 3800, facing: "right" }],
             legs: [{ at: 3800, ms: 700, to: { x: 14 }, gait: "run" }],
-            spot: { x: 45, bottom: 12, height: 25 },
+            spot: { x: 45, bottom: HALL_ROW.near, height: 27 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
-            spot: { x: 56, bottom: 9, height: 38 },
+            spot: { x: 56, bottom: HALL_ROW.near, height: 39 },
           },
         ],
         bubbles: [
@@ -154,28 +154,31 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
           {
             picture: "shadow-blanket",
             front: true,
-            spot: { x: 55, bottom: 4, height: 24 },
+            spot: { x: 55, bottom: 2, height: 24 },
             at: BLANKET.at,
             over: BLANKET.over,
           },
         ],
         actors: [
-          // (Glacelle would stand under Tidelotl's words.)
-          ...holding("up").filter(({ who }) => who !== "glacelle"),
+          // (Glacelle would stand under Tidelotl's words, Mystowl behind
+          // Shadopus.)
+          ...holding("up").filter(
+            ({ who }) => who !== "glacelle" && who !== "mystowl",
+          ),
           ...TWINS_AWAY,
           {
             who: "cragmuff",
             pose: "idle",
             facing: "right",
             turns: turnsAway(0),
-            spot: { x: 12, bottom: 8, height: 42 },
+            spot: { x: 12, bottom: HALL_ROW.near, height: 43 },
           },
           {
             // Not looking: asleep. (Its close art has no back.)
             who: "snoozaku",
             pose: "sit",
             facing: "right",
-            spot: { x: 88, bottom: 14, height: 36 },
+            spot: { x: 88, bottom: HALL_ROW.near, height: 42 },
           },
           {
             who: "lumiwick",
@@ -183,6 +186,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             facing: "left",
             turns: turnsAway(1),
             floats: 6,
+            on: "the air",
             spot: { x: 74, bottom: 20, height: 36 },
           },
           {
@@ -191,7 +195,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             pose: "hurt",
             stays: true,
             facing: "up",
-            spot: { x: 38, bottom: 22, height: 32 },
+            spot: { x: 38, bottom: HALL_ROW.mid, height: 37 },
           },
           {
             who: "tidelotl",
@@ -200,26 +204,26 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             mood: "focus",
             beats: [{ at: DECREE, pose: "basic" }],
             turns: turnsAway(2),
-            spot: { x: 28, bottom: 6, height: 37 },
+            spot: { x: 28, bottom: HALL_ROW.near, height: 37 },
           },
           {
             who: "fawnfare",
             pose: "sit",
             facing: "left",
             mood: "hurt",
-            spot: { x: 55, bottom: 9, height: 24 },
+            spot: { x: 55, bottom: HALL_ROW.near, height: 25 },
           },
           {
             who: "inkpurr",
             pose: "idle",
             facing: "left",
-            spot: { x: 66, bottom: 6, height: 34 },
+            spot: { x: 66, bottom: HALL_ROW.near, height: 34 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "left",
-            spot: { x: 47, bottom: 8, height: 40 },
+            spot: { x: 47, bottom: HALL_ROW.near, height: 40 },
           },
         ],
         bubbles: [
@@ -257,14 +261,14 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             facing: "right",
             mood: "hurt",
             moods: [{ at: 5200, mood: "normal" }],
-            spot: { x: 36, bottom: 9, height: 36 },
+            spot: { x: 36, bottom: HALL_ROW.near, height: 36 },
           },
           {
             who: "prismell",
             pose: "idle",
             facing: "left",
             light: 0,
-            spot: { x: 66, bottom: 6, height: 74 },
+            spot: { x: 66, bottom: HALL_ROW.near, height: 72 },
           },
         ],
         bubbles: [
