@@ -781,3 +781,26 @@ for (const mode of ["duel", "raid"] as const)
       .poll(() => sheetsAwaited(page, names), { timeout: 15_000 })
       .toEqual([]);
   });
+
+test("a browser with no AAC decoder gets silence, whoever wrapped it first", async ({
+  page,
+}) => {
+  // CI's Chromium, on any machine: nothing decodes.
+  await page.addInitScript(() => {
+    BaseAudioContext.prototype.decodeAudioData = () =>
+      Promise.reject(new DOMException("No AAC here", "EncodingError"));
+  });
+  await instrument(page);
+  await hearSheets(page);
+  await openHub(page);
+  const seconds = await page.evaluate(async () => {
+    const live = new AudioContext(),
+      small = new OfflineAudioContext(1, 1, 32000);
+    return Promise.all(
+      [live, small].map(
+        async (c) => (await c.decodeAudioData(new ArrayBuffer(8))).duration,
+      ),
+    );
+  });
+  expect(seconds).toEqual([1, 1]);
+});

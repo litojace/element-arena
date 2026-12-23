@@ -41,12 +41,8 @@ import {
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { elementIcon } from "../element-icons";
 import { fighterArt, fighterPortrait, svgBackdrop } from "../fighter-art";
-import {
-  attackRange,
-  fighterStageArt,
-  previewLook,
-  RIG_FRAME,
-} from "../fighter-selection";
+import { attackRange, basicDps } from "./fighter-facts";
+import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
 import { stageLight } from "../stage-light";
 import { itemPicture } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
@@ -205,10 +201,6 @@ export function mastery(matches: number) {
 }
 /** Health, speed and basic damage per second, with the roster's maxima. */
 export function fighterStats(c: CharacterId) {
-  const dps = (id: CharacterId) =>
-    Math.round(
-      CHARACTERS[id].basic.damage / (CHARACTERS[id].basic.interval ?? 0.3),
-    );
   const max = (f: (id: CharacterId) => number) => Math.max(...FIGHTERS.map(f));
   return [
     [
@@ -221,7 +213,7 @@ export function fighterStats(c: CharacterId) {
       CHARACTERS[c].speed,
       max((id) => CHARACTERS[id].speed),
     ],
-    [t("fighters.stat.dps"), dps(c), max(dps)],
+    [t("fighters.stat.dps"), basicDps(c), max(basicDps)],
   ] as const;
 }
 /** The fighter's tricks against raid bosses (RAID_BOSS_PERKS). */

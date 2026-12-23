@@ -68,10 +68,10 @@ const FRAME = PET_FX_FRAME;
 /** Where the ground is on the canvas, from its top (share of its height). */
 export const LOBBY_PET_GROUND = (92 - FRAME.y) / FRAME.size;
 /**
- * Never more pixels than this a side: as sharp per art unit as it was over
- * its old 130-unit frame at 480 (a desktop at 2×: still sharp enough).
+ * Never more pixels than this a side: the Lobby's pet at 2× on a 13" iPad,
+ * the largest it is shown there (470 points), as sharp as its champion.
  */
-const MAX_PX = Math.round((480 / 130) * FRAME.size);
+const MAX_PX = 960;
 /** How long it looks at you, and how long between looks (s). */
 /**
  * It stays in its one spot (owner, 5 Dec 2026: "đừng cho nó chạy lung
