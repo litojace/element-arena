@@ -1,8 +1,9 @@
 /**
  * The Plaza's floor at eye level: the round square of worn pavers in rings
- * about the fountain with the eight elements' star inlaid, its kerb, the
- * path south and the meadow round it. Colours: the Plaza's own
- * (plaza/plaza-ground-paint.ts, plaza/paint/ground.ts).
+ * about the fountain, its kerb, the path south and the meadow round it.
+ * Colours: the Plaza's own (plaza/plaza-ground-paint.ts,
+ * plaza/paint/ground.ts). The eight elements' star inlaid there is left out:
+ * from this low, a sliver of a ray or two shows, and it reads as a stain.
  */
 import { meadowAt } from "../../../../plaza/paint/ground";
 import { FRAME } from "../vale-frame";
@@ -32,18 +33,6 @@ const PAVER: readonly RGB[] = [
 ].map(hex);
 const GROUT = hex("#a08d6a");
 const KERB = hex("#b9a98a");
-/** The star's eight rays, each its element's colour. */
-const RAYS: readonly RGB[] = [
-  "#ffd84a",
-  "#ff7a45",
-  "#4fb3ff",
-  "#7fe7ff",
-  "#fff1a8",
-  "#c47dff",
-  "#c8955a",
-  "#8a6bff",
-].map(hex);
-
 /** One ring of pavers' width and a paver's length, in picture units. */
 const RING = 74;
 const PAVER_LONG = 112;
@@ -52,17 +41,7 @@ const PAVER_LONG = 112;
 const joint = (v: number, size: number, wide: number) =>
   clamp01(Math.min(v, size - v) / wide);
 
-/** The star: how far inside its ray (0 outside), and which. */
-function rayAt(r: number, angle: number) {
-  const turn = ((((angle / TAU) * 8) % 8) + 8) % 8;
-  const k = Math.floor(turn);
-  const off = Math.abs(turn - k - 0.5) * (TAU / 8) * r;
-  const to = 690;
-  const half = 46 * clamp01((to - r) / (to - SQUARE.basin)) ** 0.8;
-  return { k, inside: clamp01((half - off) / 5) };
-}
-
-function squareAt(x: number, z: number, s: number, star: boolean): RGB {
+function squareAt(x: number, z: number, s: number): RGB {
   const r = Math.hypot(x, z),
     angle = Math.atan2(z, x);
   // Far off the joints are thinner than a texel: let them pale away.
@@ -83,8 +62,6 @@ function squareAt(x: number, z: number, s: number, star: boolean): RGB {
   // Worn: each paver a little of its own, stains over many.
   col = mix(col, GROUT, 0.16 * fbm(x / 60, z / 60, 3, 3));
   col = mix(col, [104, 88, 60], clamp01(fbm(x / 210, z / 170, 9, 3) - 0.5));
-  const ray = rayAt(r, angle);
-  if (star && ray.inside > 0) col = mix(col, RAYS[ray.k], 0.46 * ray.inside);
   return mix(col, GROUT, (1 - j) * (0.25 + 0.55 * crisp));
 }
 
@@ -95,12 +72,8 @@ function squareAt(x: number, z: number, s: number, star: boolean): RGB {
 const meadowGround = (x: number, py: number, s: number): RGB =>
   meadowAt(x / PLAZA_UNIT, (py * 0.8) / Math.max(0.5, s));
 
-/**
- * Everything underfoot, from the horizon to the picture's foot. `star`: with
- * the elements' star in the paving. By night its colours are lost, and what
- * is left of them reads as stains.
- */
-export function plazaGround(c: Ctx, { star = true } = {}) {
+/** Everything underfoot, from the horizon to the picture's foot. */
+export function plazaGround(c: Ctx) {
   texture(c, 0, HY + 26, W, H - HY - 26, 1.25, (px, py) => {
     const { x, z, s } = floorAt(px, py);
     const r = Math.hypot(x, z);
@@ -108,7 +81,7 @@ export function plazaGround(c: Ctx, { star = true } = {}) {
     const onPath = Math.abs(x) < 150 && Math.abs(z) > SQUARE.r - 40;
     const col =
       inSquare || onPath
-        ? squareAt(x, inSquare ? z : z % 900, s, star)
+        ? squareAt(x, inSquare ? z : z % 900, s)
         : meadowGround(x, py, s);
     return [...col, 255] as [number, number, number, number];
   });

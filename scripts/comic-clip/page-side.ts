@@ -25,7 +25,9 @@ interface Heard {
   at: number;
   sound: SoundId;
   volume: number;
+  /** The ratio it plays at: a cue tuned to its note. */
   pitch: number;
+  /** Falls silent this many seconds in, when it is cut off. */
   cut?: number;
 }
 const heard: Heard[] = [];
@@ -36,6 +38,7 @@ const recorder: ComicAudio = {
   unlock() {},
   holdMusic() {},
   prepare() {},
+  // The soundtrack decodes what it needs itself.
   prepareSounds: async () => {},
   cueSong: () => false,
   endSong() {},

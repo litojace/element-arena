@@ -24,6 +24,7 @@ import { brass } from "./brass";
 import { PROM } from "./promenade-palette";
 import { TAU, glint } from "./promenade-props";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { rod } from "./gardens-build";
 
 type Spot = readonly [number, number];
 /** The lens in the frame: low, so words fit over it. */
@@ -62,12 +63,8 @@ function piece(c: Ctx, path: (c: Ctx) => void, col: RGB, lead = 6) {
 /** The lead between two pieces: dark, a hair of light along its ridge. */
 function leading(c: Ctx, w: number) {
   c.lineJoin = "round";
-  c.lineWidth = w;
-  c.strokeStyle = css(LEAD);
-  c.stroke();
-  c.lineWidth = w * 0.26;
-  c.strokeStyle = css(mix(LEAD, PROM.goldLit, 0.5), 0.8);
-  c.stroke();
+  rod(c, w, css(LEAD));
+  rod(c, w * 0.26, css(mix(LEAD, PROM.goldLit, 0.5), 0.8));
 }
 const shape = (pts: readonly Spot[]) => (c: Ctx) => trace(c, pts);
 
@@ -388,20 +385,17 @@ function ring(c: Ctx) {
   // Light split where the crystal is thick.
   PROM.prism.forEach((col, i) => {
     circle(r - 5 - i * 6);
-    c.lineWidth = 7;
-    c.strokeStyle = css(col, 0.42);
-    c.stroke();
+    rod(c, 7, css(col, 0.42));
   });
   // A curved shine across its upper left.
   c.beginPath();
   c.arc(0, 0, r * 0.86, Math.PI * 1.07, Math.PI * 1.36);
   c.lineCap = "round";
-  c.lineWidth = 24;
-  c.strokeStyle = css(PROM.white, 0.62);
-  c.stroke();
+  const shine = css(PROM.white, 0.62);
+  rod(c, 24, shine);
   c.beginPath();
   c.arc(0, 0, r * 0.86, Math.PI * 1.41, Math.PI * 1.45);
-  c.stroke();
+  rod(c, 24, shine);
   c.lineCap = "butt";
   c.beginPath();
   c.arc(0, 0, r + wide, 0, TAU);

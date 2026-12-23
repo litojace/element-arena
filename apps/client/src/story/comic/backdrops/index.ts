@@ -5,26 +5,30 @@
 import type { Backdrop } from "./backdrop";
 import { ARENA_BACKDROPS } from "./arena";
 import { CAMP_BACKDROPS } from "./camp";
+import { CANYON_BACKDROPS } from "./canyon";
 import { COLUMNS_BACKDROPS } from "./columns";
-import { HEIGHTS_BACKDROPS } from "./heights";
+import { DOZY_HEIGHTS_BACKDROPS } from "./dozy-heights";
 import { GARDENS_BACKDROPS } from "./gardens";
+import { GATE_BACKDROPS } from "./gate";
+import { HEIGHTS_BACKDROPS } from "./heights";
 import { HOLLOW_BACKDROPS } from "./hollow";
-import { MIRROR_GARDEN_BACKDROPS } from "./mirror-garden";
-import { ATRIUM_DOORS_BACKDROPS } from "./atrium-doors";
-import { ATRIUM_FRONT_BACKDROPS } from "./atrium-front";
 import { HUM_BACKDROPS } from "./hum";
 import { PLAIN_BACKDROPS } from "./plain";
 import { PLAZA_BACKDROPS } from "./plaza-fountain";
-import { PLAZA_NIGHT_BACKDROPS } from "./plaza-night";
 import { SHALLOWS_BACKDROPS } from "./shallows";
+import { SPIRE_VIEW_BACKDROPS } from "./spire-view";
 import { SQUARE_BACKDROPS } from "./square";
-import { PROMENADE_BACKDROPS } from "./promenade";
-import { DOJO_BACKDROPS } from "./dojo";
-import { LANCERS_COURT_BACKDROPS } from "./lancers-court";
-import { SHADE_BACKDROPS } from "./shade";
-import { SUN_ATRIUM_BACKDROPS } from "./sun-atrium";
 import { VALE_BACKDROPS } from "./vale";
 import { WELL_BACKDROPS } from "./well";
+import { ATRIUM_DOORS_BACKDROPS } from "./atrium-doors";
+import { ATRIUM_FRONT_BACKDROPS } from "./atrium-front";
+import { DOJO_BACKDROPS } from "./dojo";
+import { LANCERS_COURT_BACKDROPS } from "./lancers-court";
+import { MIRROR_GARDEN_BACKDROPS } from "./mirror-garden";
+import { PLAZA_NIGHT_BACKDROPS } from "./plaza-night";
+import { PROMENADE_BACKDROPS } from "./promenade";
+import { SHADE_BACKDROPS } from "./shade";
+import { SUN_ATRIUM_BACKDROPS } from "./sun-atrium";
 
 /** The files, apart, so a test can see no two use one name. */
 export const BACKDROP_FILES = [
@@ -35,45 +39,54 @@ export const BACKDROP_FILES = [
   SHALLOWS_BACKDROPS,
   ARENA_BACKDROPS,
   CAMP_BACKDROPS,
+  CANYON_BACKDROPS,
   COLUMNS_BACKDROPS,
-  HEIGHTS_BACKDROPS,
-  HOLLOW_BACKDROPS,
-  SQUARE_BACKDROPS,
+  DOZY_HEIGHTS_BACKDROPS,
   GARDENS_BACKDROPS,
-  MIRROR_GARDEN_BACKDROPS,
-  PROMENADE_BACKDROPS,
+  HOLLOW_BACKDROPS,
+  GATE_BACKDROPS,
+  HEIGHTS_BACKDROPS,
+  SPIRE_VIEW_BACKDROPS,
+  SQUARE_BACKDROPS,
+  WELL_BACKDROPS,
+  ATRIUM_DOORS_BACKDROPS,
+  ATRIUM_FRONT_BACKDROPS,
   DOJO_BACKDROPS,
   LANCERS_COURT_BACKDROPS,
+  MIRROR_GARDEN_BACKDROPS,
+  PLAZA_NIGHT_BACKDROPS,
+  PROMENADE_BACKDROPS,
   SHADE_BACKDROPS,
   SUN_ATRIUM_BACKDROPS,
-  ATRIUM_FRONT_BACKDROPS,
-  PLAZA_NIGHT_BACKDROPS,
-  WELL_BACKDROPS,
 ] as const;
 
 const ALL = {
   ...ARENA_BACKDROPS,
   ...CAMP_BACKDROPS,
+  ...CANYON_BACKDROPS,
   ...COLUMNS_BACKDROPS,
-  ...HEIGHTS_BACKDROPS,
+  ...DOZY_HEIGHTS_BACKDROPS,
   ...GARDENS_BACKDROPS,
+  ...GATE_BACKDROPS,
+  ...HEIGHTS_BACKDROPS,
   ...HOLLOW_BACKDROPS,
-  ...MIRROR_GARDEN_BACKDROPS,
   ...HUM_BACKDROPS,
   ...PLAIN_BACKDROPS,
   ...PLAZA_BACKDROPS,
-  ...PROMENADE_BACKDROPS,
-  ...DOJO_BACKDROPS,
-  ...LANCERS_COURT_BACKDROPS,
-  ...SHADE_BACKDROPS,
+  ...SPIRE_VIEW_BACKDROPS,
   ...SQUARE_BACKDROPS,
-  ...SUN_ATRIUM_BACKDROPS,
-  ...ATRIUM_DOORS_BACKDROPS,
-  ...ATRIUM_FRONT_BACKDROPS,
-  ...PLAZA_NIGHT_BACKDROPS,
   ...VALE_BACKDROPS,
   ...SHALLOWS_BACKDROPS,
   ...WELL_BACKDROPS,
+  ...ATRIUM_DOORS_BACKDROPS,
+  ...ATRIUM_FRONT_BACKDROPS,
+  ...DOJO_BACKDROPS,
+  ...LANCERS_COURT_BACKDROPS,
+  ...MIRROR_GARDEN_BACKDROPS,
+  ...PLAZA_NIGHT_BACKDROPS,
+  ...PROMENADE_BACKDROPS,
+  ...SHADE_BACKDROPS,
+  ...SUN_ATRIUM_BACKDROPS,
 } satisfies Record<string, Backdrop>;
 
 export type ComicBackdrop = keyof typeof ALL;

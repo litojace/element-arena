@@ -60,6 +60,8 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** Low graphics: entrances and finales without their extras. */
+  plain?: boolean;
   hp: number;
   speed: number;
   angle: number;
@@ -80,8 +82,15 @@ export interface AnimationPose {
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
    */
   skinGround?: boolean;
+  /**
+   * Only the champion and what it wears, none of its skin's effects: a
+   * shadow on a wall (a story comic).
+   */
+  noEffects?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** Asleep where it stands: its eyes stay shut (a story comic). */
+  asleep?: boolean;
   /** Sitting on the ground (a story comic; champion-sits.ts). */
   sit?: boolean;
   /**
@@ -94,6 +103,8 @@ export interface AnimationPose {
    * pose (a story comic: Astrabun holds its mallet out to someone).
    */
   reach?: number;
+  /** The same of its other arm, whose paw holds nothing of its own. */
+  offer?: number;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */

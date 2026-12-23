@@ -25,6 +25,7 @@ import {
   type MoveAccent,
   type MoveStage,
 } from "./champion-moves";
+import { plainWave } from "./plain-wave";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
 import {
@@ -68,6 +69,7 @@ import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
   drawCollectionVictory,
+  hasOwnFinale,
   playCollectionEntrance,
 } from "../skins/collection-fx";
 
@@ -654,7 +656,8 @@ export class FighterRig {
     flame.rotation = 0;
     scarf.rotation = reduced ? 0 : Math.sin(now / 200) * 0.06;
     // ---- Expression.
-    const mood = expressionFor(dir, state, pose);
+    // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
+    const mood = pose.asleep ? "normal" : expressionFor(dir, state, pose);
     const eyesKey = moodKey(this.character, dir, mood, this.suffix);
     if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
       eyes.setTexture(eyesKey);
@@ -665,7 +668,9 @@ export class FighterRig {
     const canBlink = mood === "normal" || mood === "focus";
     eyes.setScale(
       0.5,
-      canBlink && (state === "blink" || now < this.blinkUntil) ? 0.055 : 0.5,
+      pose.asleep || (canBlink && (state === "blink" || now < this.blinkUntil))
+        ? 0.055
+        : 0.5,
     );
     eyes.y = head.y - rigAnchors.eyesLift;
     const armL = this.images.get("armL")!,
@@ -966,7 +971,9 @@ export class FighterRig {
     // its own action (Rockslide Flex) replaces the champion's victory move.
     const ownMove =
       state === "wave"
-        ? ENTRANCES[this.character]
+        ? pose.noEffects
+          ? plainWave
+          : ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
           ? VICTORIES[this.character]
           : undefined;
@@ -1102,6 +1109,14 @@ export class FighterRig {
         );
     }
     if (pose.reach) armR.rotation += pose.reach;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
+    }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
     if (dir === "left") {
@@ -1817,7 +1832,12 @@ export class FighterRig {
         shape: "star",
       });
     }
-    if (state === "victory" && t < 1.2 && this.chance(18, dt)) {
+    if (
+      state === "victory" &&
+      t < 1.2 &&
+      !hasOwnFinale(pose.look?.victory) &&
+      this.chance(18, dt)
+    ) {
       const a = Math.random() * Math.PI * 2;
       this.emit({
         x: x + Math.cos(a) * 10 * sc,
@@ -1833,7 +1853,7 @@ export class FighterRig {
       });
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
-    if (art) {
+    if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
         g,
@@ -1882,7 +1902,12 @@ export class FighterRig {
     // ---- Shop collection pieces: entrance burst and victory finale.
     // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
     const floor = ground - FEET * sc;
-    if (state === "wave" && this.fxState !== "wave" && pose.look?.entrance)
+    if (
+      state === "wave" &&
+      this.fxState !== "wave" &&
+      pose.look?.entrance &&
+      !pose.noEffects
+    )
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
         pose.look.entrance,
@@ -1894,9 +1919,19 @@ export class FighterRig {
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
-    if (state === "wave" && pose.look?.entrance)
-      drawCollectionEntrance(under, pose.look.entrance, x, floor, sc, t, g);
-    if (state === "victory" && pose.look?.victory)
+    if (state === "wave" && pose.look?.entrance && !pose.noEffects)
+      drawCollectionEntrance(
+        under,
+        pose.look.entrance,
+        x,
+        floor,
+        sc,
+        t,
+        g,
+        this.groundFlat,
+        pose.plain,
+      );
+    if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
         g,
         under,
@@ -1909,6 +1944,8 @@ export class FighterRig {
         t,
         dt,
         this.fxState !== "victory",
+        this.groundFlat,
+        pose.plain,
       );
     this.fxState = state;
     // ---- Update and draw particles.

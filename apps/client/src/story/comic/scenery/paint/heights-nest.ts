@@ -13,7 +13,8 @@ import { crescentHeadboard, pillow } from "./heights-cushions";
 import { duskShade, form, lampLight, nightfall, solid } from "./heights-form";
 import { HEIGHTS, lit, type Cloth, type HeightsLight } from "./heights-light";
 import { rockFace } from "./heights-rock";
-import { cotton } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+
 import { step } from "./heights-stones";
 
 const { w: W, h: H } = FRAME;

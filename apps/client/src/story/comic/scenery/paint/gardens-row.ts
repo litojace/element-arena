@@ -5,9 +5,11 @@
  * hedge from the maze stands in the street with somebody's door leaning on
  * it, another door is up on a roof, a house is left with an open doorway.
  */
+import { ROW_LAMP } from "../gardens-lights";
 import { FRAME } from "../vale-frame";
 import { castShade, css, ink, trace, type Ctx } from "./brush";
-import { paperScreen, timber, timberPost } from "./gardens-build";
+import { duskveilLantern, OWN_FLAME } from "./duskveil-lantern";
+import { paperScreen, timber } from "./gardens-build";
 import { lanternString, stoneLantern } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
 import {
@@ -19,6 +21,7 @@ import {
   leafage,
   petals,
   shrub,
+  verge,
 } from "./gardens-plants";
 import {
   crescentMoon,
@@ -29,10 +32,13 @@ import {
 } from "./gardens-sky";
 import {
   KERB,
+  MOON_X,
+  eaveHook,
   emptyDoorway,
   house,
   houseShade,
   street,
+  thrown,
   type House,
 } from "./gardens-street";
 import {
@@ -100,15 +106,9 @@ function strayHedge(c: Ctx, x0: number, x1: number, y: number, h: number) {
   castShade(
     c,
     (s) => {
-      s.beginPath();
-      s.moveTo(x0 - 4, y - 6);
-      s.lineTo(x1, y - 6);
-      s.lineTo(x1 + 70, y + 44);
-      s.lineTo(x0 + 50, y + 44);
-      s.closePath();
-      s.fill();
+      thrown(s, x0, x1, y - 4, 40);
     },
-    10,
+    6,
   );
   const back = 26;
   const front = [
@@ -166,62 +166,143 @@ function strayDoor(
   c.restore();
 }
 
-/** Between and behind the houses: trees, and the maze's edge. */
+/** Another, lying on a roof's tiles where it slid to, its shade under it. */
+function doorOnRoof(c: Ctx, x: number, y: number, w: number, h: number) {
+  const laid = (g: Ctx, draw: () => void) => {
+    g.save();
+    // As steep as the tiles: its height is seen short, its top further back.
+    g.transform(1, 0.13, -0.24, 0.6, x, y);
+    draw();
+    g.restore();
+  };
+  castShade(
+    c,
+    (s) =>
+      laid(s, () => {
+        s.beginPath();
+        s.rect(-w / 2 - 1, -h + 4, w + 18, h + 14);
+        s.fill();
+      }),
+    3,
+  );
+  laid(c, () => {
+    timber(c, [
+      [-w / 2 - 7, 0],
+      [w / 2 + 7, 0],
+      [w / 2 + 7, 9],
+      [-w / 2 - 7, 9],
+    ]);
+    timber(c, [
+      [-w / 2 - 7, -h - 7],
+      [w / 2 + 7, -h - 7],
+      [w / 2 + 7, 0],
+      [-w / 2 - 7, 0],
+    ]);
+    paperScreen(c, -w / 2, -h, w * 0.72, h - 6, 4, 3);
+  });
+}
+
+/** Between and behind the houses: trees in the grass, shrubs along it. */
 function behind(c: Ctx) {
-  cloudTree(c, 640, KERB - 30, 430, 11, CHERRY, 1);
-  cloudTree(c, 1420, KERB - 40, 400, 12, EVERGREEN, -1);
-  cloudTree(c, 1600, KERB - 24, 330, 13, MAPLE, 1);
-  cloudTree(c, 2255, KERB - 34, 450, 14, CHERRY, -1);
-  cloudTree(c, 3035, KERB - 30, 410, 15, MAPLE, -1);
+  verge(c, 0, W, KERB - 4, 44, 60);
+  cloudTree(c, 640, KERB - 24, 430, 11, CHERRY, 1);
+  cloudTree(c, 1420, KERB - 26, 400, 12, EVERGREEN, -1);
+  cloudTree(c, 1600, KERB - 22, 330, 13, MAPLE, 1);
+  cloudTree(c, 2255, KERB - 26, 450, 14, CHERRY, -1);
+  cloudTree(c, 3035, KERB - 24, 410, 15, MAPLE, -1);
   for (const [x, s, seed] of [
-    [600, 70, 1],
+    [590, 70, 1],
     [1340, 62, 2],
-    [1520, 84, 3],
-    [1650, 58, 4],
-    [2240, 66, 5],
-    [3040, 74, 6],
+    [1514, 74, 3],
+    [1672, 52, 4],
+    [2205, 50, 5],
+    [3080, 60, 6],
   ] as const)
     shrub(c, x, KERB - 8, s, 30 + seed, EVERGREEN);
 }
 
-function daylight(c: Ctx, lamps: Lamps<"row">) {
+/**
+ * Duskveil's lantern set down on the cobbles (panel 4), the only light in
+ * the street: the lantern is a picture over its light, as in the Yard.
+ */
+const SET_DOWN = { x: ROW_LAMP.lantern.x + 60, y: 742, s: 3 };
+const setDown: Lamp = {
+  x: SET_DOWN.x,
+  y: SET_DOWN.y + 30,
+  reach: 520,
+  pool: { x: SET_DOWN.x, y: SET_DOWN.y + 68, rx: 430, ry: 74 },
+  power: 1,
+  halo: 170,
+  shine: () => {},
+};
+
+/** Wick's window, the first lit again: at the third house's right. */
+const WICKS = { house: 2, right: HOUSES[2].x1 };
+
+type Group = "row" | "set" | "window";
+
+function daylight(c: Ctx, lamps: Lamps<Group>) {
   const burn = (...l: Lamp[]) => lamps.add("row", ...l);
   behind(c);
   street(c);
   houseShade(c, HOUSES);
-  for (const h of HOUSES) house(c, h, burn);
-  // The post its neighbour's string hangs from, the gap being wide.
-  timberPost(c, 1650, KERB + 8, 282, 9);
+  HOUSES.forEach((h, i) =>
+    house(c, h, (lamp) => {
+      burn(lamp);
+      if (i === WICKS.house && lamp.x > WICKS.right - 130)
+        lamps.add("window", lamp);
+    }),
+  );
+  lamps.add("set", setDown);
   petals(c, 700, KERB + 60, 150, 26, 40, 5);
   petals(c, 2280, KERB + 70, 170, 28, 46, 6);
-  // Strings from house to house, over the gaps.
-  for (const [a, b, y, n, seed] of [
-    [1330, 1650, 400, 5, 1],
-    [2160, 2360, 452, 3, 2],
-    [2940, 3150, 452, 3, 3],
+  // Strings from eaves to eaves, over the gaps.
+  for (const [left, right, n, seed] of [
+    [1, 2, 5, 1],
+    [2, 3, 3, 2],
+    [3, 4, 3, 3],
   ] as const)
-    burn(...lanternString(c, [a, y], [b, y], 40, n, 17, seed));
-  for (const [x, h, seed] of [
-    [628, 176, 21],
-    [2262, 176, 22],
-    [3046, 170, 23],
-  ] as const)
-    burn(stoneLantern(c, x, KERB + 16, h, seed));
+    burn(
+      ...lanternString(
+        c,
+        eaveHook(c, HOUSES[left], 1, 12),
+        eaveHook(c, HOUSES[right], -1, 12),
+        18,
+        n,
+        15,
+        seed,
+      ),
+    );
+  // Low enough to stand clear of the strings.
+  const stones = [
+    [628, 21],
+    [2262, 22],
+    [3046, 23],
+  ] as const;
+  castShade(
+    c,
+    (s) => {
+      for (const [x] of stones) thrown(s, x - 22, x + 22, KERB + 14, 30);
+    },
+    5,
+  );
+  for (const [x, seed] of stones)
+    burn(stoneLantern(c, x, KERB + 16, 136, seed));
 }
 
 /** What the copies have moved: one door to a roof, one to a hedge. */
 function strays(c: Ctx) {
   emptyDoorway(c, HOUSES[1], 2);
-  strayDoor(c, 2010, KERB - 268, 62, 96, 0.16);
-  strayHedge(c, 1360, 1610, KERB + 44, 176);
-  strayDoor(c, 1440, KERB + 56, 84, 170, -0.07);
+  doorOnRoof(c, 2000, 428, 104, 84);
+  strayHedge(c, 1360, 1610, KERB + 44, 160);
+  strayDoor(c, 1440, KERB + 56, 84, 156, -0.07);
 }
 
-const SCENE: NightScene<"row"> = { w: W, h: H, daylight };
+const SCENE: NightScene<Group> = { w: W, h: H, daylight };
 
 const STRAYS: NightScene = { w: W, h: H, daylight: strays };
 
-const MOON = { x: W * 0.4, y: H * 0.15, r: 40 };
+const MOON = { x: MOON_X, y: H * 0.15, r: 40 };
 
 /** Far: the sky over the roofs, the moon behind them. */
 export function rowFar(c: Ctx) {
@@ -243,4 +324,17 @@ export function rowFar(c: Ctx) {
 
 export const rowUnlit = (c: Ctx) => paintMoonlit(c, SCENE);
 export const rowStrays = (c: Ctx) => paintMoonlit(c, STRAYS);
+/** The street with what was moved in it: a light on it falls on that too. */
+const STRAYED: NightScene<Group> = {
+  ...SCENE,
+  daylight(c, lamps) {
+    SCENE.daylight(c, lamps);
+    strays(c);
+  },
+};
+export const rowSetDown = (c: Ctx) => void paintLamplight(c, STRAYED, "set");
+export const setDownLantern = (c: Ctx) =>
+  duskveilLantern(c, SET_DOWN, { ...OWN_FLAME, throws: GARDEN.amber, air: 1 });
+/** Only Wick's window burning, in the whole dark street. */
+export const rowWindow = (c: Ctx) => void paintLamplight(c, SCENE, "window");
 export const rowLit = (c: Ctx) => void paintLamplight(c, SCENE, "row");

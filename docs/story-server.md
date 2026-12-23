@@ -51,15 +51,15 @@ chapters can be built side by side. Two that add their line at the same
 place conflict in git: keep both lines, in the story's order. `<n>` is the
 chapter's number, `<keeper>` its Keeper's name (`cragmuff`).
 
-| Its own file                                             | What it holds                                                    | One line in                                                      |
-| -------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests               | `STORY_CHAPTERS`, `story/catalog.ts`                             |
-| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`            | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
-| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers    | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
-| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
-| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)           | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
-| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, `story.line.<key>` for each line, its bar     | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
-| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                       | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
+| Its own file                                             | What it holds                                                                                        | One line in                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `packages/shared/src/story/chapters/c<n>.ts`             | the chapter's rows: stages, goals, rewards, chests                                                   | `STORY_CHAPTERS`, `story/catalog.ts`                             |
+| `packages/shared/src/story/lines/c<n>.ts`                | what its fights say, in English, keys starting `c<n>`                                                | `STORY_LINES_BY_CHAPTER`, `story/lines.ts`                       |
+| `apps/server/src/story/keepers/<keeper>.ts`              | a `StoryKeeper`: its phase, cues, ally hint, measured numbers                                        | `STORY_KEEPERS`, `keepers/keepers.ts`                            |
+| `apps/client/src/story/keepers/<keeper>.ts`              | a `KeeperView`: the boss bar's words, the answer arrow, the pips                                     | `KEEPER_VIEWS`, `keepers/keeper-views.ts`                        |
+| `apps/client/src/story/keepers/<keeper>-fx.ts`, if any   | what the phase paints on the court (a `KeeperDrawing`)                                               | `KEEPER_DRAWINGS`, `keepers/keeper-drawings.ts`                  |
+| `apps/client/src/i18n/areas/story/c<n>-<language>.ts` ×6 | its comic's words, its stages' and Keeper's (`story.name`, `why`, `win`, `sofar`), its fights' lines | a spread in each language's own file (`en.ts`, `vi.ts`…)         |
+| `apps/client/src/story/comic/chapters/chapter-<n>-*.ts`  | its comics                                                                                           | `COMICS`, `comic/comics.ts` ([story-comics.md](story-comics.md)) |
 
 Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
@@ -151,13 +151,61 @@ in Spanish and Vietnamese, the longest.
 One line for a player who skipped the comics: under the stage's name on its
 card, and in its briefing, whatever room it is in (`stageWhy`,
 `apps/client/src/story/stage-why.ts`). A chapter gives it as
-`story.why.<stage id>` for each of its stages, in one file,
-`i18n/areas/story/c<n>-why.ts`, joined in each language's own file as chapter
-1's is (`c1-why.ts`: English everywhere until the owner has approved the other
-languages' voice). At most 80 characters; up to about 64 it takes two lines on
+`story.why.<stage id>` for each of its stages, with its other words
+(`i18n/areas/story/c<n>-<language>.ts`). At most 80 characters; up to about 70 it takes two lines on
 the smallest phone, and past that three, which a card with a rule has no room
 for. A stage without a line shows nothing, and nothing moves;
 `tests/unit/story-why.test.ts` fails when a stage in the catalog has none.
+
+A Keeper's briefing also says what wins it, as its "Your goal":
+`story.win.<stage id>` (`stageWin`, `apps/client/src/story/stage-win.ts`), in
+place of the raid's goal, since a story phase ends the fight its own way. One
+line on the smallest phone is about 85 characters;
+`tests/unit/story-win.test.ts` fails when a Keeper has none.
+
+A match's briefing (the Reveal) also says the stage's own rules, in the words
+its card uses (`stageRuleLines`), in place of a weekly arcade event's tip and
+its "No rating change".
+
+### A briefing's first line and its stars
+
+Every kind of room's briefing opens the same: "Story · Chapter 1 · Stage 2 ·
+Don't Wake the Mountain" (`briefingKicker`,
+`apps/client/src/story/stage-label.ts`). A chapter names its stages as
+`story.name.<stage id>` in its `c<n>-<language>.ts` files, short: at 667×375
+the whole line is one line (`tests/visual/story-why.spec.ts`).
+`tests/unit/story-briefing-line.test.ts` fails when a stage in the catalog has
+no name. The Reveal has the stage's three stars in a row (`stageStars`); on a
+phone they take the place of its heading, "The Reveal".
+
+### A Keeper's luck
+
+A raid rolls a random trait, and one run in twenty its boss is Gilded. A
+Keeper's stage on the trail rolls neither, on the first try or a replay: the
+same fight under the same name each time. Its Encore rolls both, as an ordinary
+raid does (`StoryRoomPlan.rolls`; a row says nothing;
+`tests/integration/story-keeper-luck.test.ts`).
+
+### What happened so far
+
+The Notebook opens on "So far" once a chapter is finished: two lines a
+chapter, newest first, for whoever comes back and forgot (`soFar`,
+`apps/client/src/story/world/so-far.ts`). A chapter gives them as
+`story.sofar.<chapter id>.one` and `.two`, with its other words. At most
+80 characters each. A chapter that has none, isn't finished or is locked isn't
+there, and with none to tell the Notebook has no such page.
+
+### What comes next
+
+A chapter's last comic page is the same in every chapter:
+`nextChapterPage(<the next chapter's number>, <its panel>)`
+(`apps/client/src/story/comic/comic-caption.ts`). The chapter gives only its
+own of the panel: the next one's `element`, its Keeper's shape as a prop, a
+sound; the backdrop, the slow push in and the times are set there. Its caption is "Next:
+Chapter 3 · The One With the Shadow" when the player can open that chapter and
+"… · Coming soon" when not, in every language
+(`apps/client/src/story/next-chapter.ts`). A chapter this build doesn't have
+yet goes by its region's name. So no chapter writes a caption for it.
 
 `tests/integration/story-start-places.test.ts` opens every stage of the
 catalog and fails when a fighter first stands inside a stone: the player,
@@ -175,6 +223,10 @@ time the game is opened, not before every try, and never to a player who
 just read the comic to its end (`opening-heard.ts`). The room's clock waits
 for "ready" already, so the server has no part in it: every briefing's
 button says it through `sayReady` (`battle/say-ready.ts`).
+
+A player who walks in as the very champion they meet there also hears that
+champion's twin line (`TWIN_LINES`, the same file), after the opening or
+alone, once as well.
 
 ### Someone to keep alive
 
@@ -212,9 +264,6 @@ is what the phases of chapters 2–7 share. A chapter writes the go: what the
 player does, and what wins or loses it.
 
 ```ts
-- Its name over its health bar is `STORY_ESCORT_NAMES` (`story/names.ts`).
-  The finale's little one is a "?", and its star says "it": it has no name
-  until the comic after its fights gives it one.
 export const nobodyLeaves = (seats: KeeperSeats) =>
   phaseInGoes(seats, {
     at: 0.05, // the boss's health when it starts, and stays

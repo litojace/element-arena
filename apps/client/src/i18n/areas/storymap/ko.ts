@@ -36,6 +36,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.done": "챕터 클리어! 놓친 별 주우러 가자.",
   "storymap.locked.after": "{n}장을 클리어하면 열려요",
   "storymap.locked.soon": "곧 공개",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "다음: {n}장 · {title}",
+  "storymap.nextChapter.soon": "{n}장 · {title} · 곧 공개",
   "storymap.locked.date": "{date} 공개",
   "storymap.locked.update": "이 챕터는 새 버전이 필요해요",
   "storymap.offline": "별을 불러오지 못했어요. 새 지도를 보여 줄게요.",
@@ -61,6 +64,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "첫 클리어",
   "storymap.reward.paid": "첫 클리어 · 받음",
 
+  "storymap.book.sofar": "지금까지",
   "storymap.book.stamp": "챕터 도장",
   "storymap.book.stamp.got": "획득! 반짝반짝.",
   "storymap.book.stamp.todo": "키퍼를 이기면 이 페이지에 도장 쾅",

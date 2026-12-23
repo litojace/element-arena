@@ -8,11 +8,10 @@
  */
 import { FRAME } from "../vale-frame";
 import { clamp01, css, mix, rng, type Ctx } from "./brush";
-import { CREST, POND, QUAY, across, at, ground, shore } from "./gardens-hill";
+import { CREST, POND, QUAY, at, ground, shore } from "./gardens-hill";
 import { bridge, teahouse, yardWall } from "./gardens-houses";
 import { jetty, onWater } from "./gardens-jetty";
 import type { Depth, Garden } from "./gardens-lamps";
-import { glowPoint } from "./gardens-lanterns";
 import { MAZE, hedge } from "./gardens-maze";
 import { GARDEN } from "./gardens-palette";
 import { Planting } from "./gardens-planting";
@@ -107,28 +106,15 @@ function planting(on: Planting) {
   on.flowerBed(0.41, 1.95, 90, 3);
 
   on.crestShrubs(0.235, 0.675);
-  // None inside the maze.
+  // None inside the maze, or right behind a lantern (lit, it would glow).
   on.undergrowth(
-    (part, z) => part > 0.465 && part < 0.69 && z > 1.28 && z < 2.2,
+    (part, z) =>
+      (part > 0.465 && part < 0.69 && z > 1.28 && z < 2.2) ||
+      LANTERNS.some(
+        ([at, deep]) => Math.abs(part - at) < 0.02 && Math.abs(z - deep) < 0.2,
+      ),
   );
   on.pondStones();
-}
-
-/**
- * Glim, the kid who still glows a little, on the path to the teahouse: in
- * the dark, the only warm thing in the picture.
- */
-function glim(on: Planting, lamps: Garden) {
-  const z = 1.22;
-  const [x, y] = at(across(0.363, z), z);
-  on.add(z, () =>
-    lamps.add("always", {
-      ...glowPoint(x, y - 13, 13, 0.55),
-      reach: 150,
-      pool: { x, y, rx: 120, ry: 30 },
-      halo: 120,
-    }),
-  );
 }
 
 function daylight(c: Ctx, lamps: Garden) {
@@ -136,7 +122,6 @@ function daylight(c: Ctx, lamps: Garden) {
   const on = new Planting(c, lamps);
   buildings(c, on, lamps);
   planting(on);
-  glim(on, lamps);
   on.paint();
   shore(c);
   jetty(c);

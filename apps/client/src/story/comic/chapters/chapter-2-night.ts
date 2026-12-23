@@ -2,31 +2,8 @@
  * Chapter 2's last pages: panels 14 to 16, its note, what answers it in the
  * dark, and the cliffhanger; then what comes next (chapter-2-ending.ts).
  */
-import type { ComicActor, ComicPage } from "../comic-types";
+import type { ComicPage } from "../comic-types";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
-
-/** The three of them on the idol's crown, looking over the water (16). */
-const LOOKING_EAST: ComicActor[] = [
-  {
-    who: "glacelle",
-    pose: "idle",
-    facing: "right",
-    spot: { x: 28, bottom: 16, height: 29 },
-  },
-  {
-    who: "you",
-    pose: "idle",
-    facing: "right",
-    tag: true,
-    spot: { x: 40, bottom: 13, height: 28 },
-  },
-  {
-    who: "tidefin",
-    pose: "idle",
-    facing: "right",
-    spot: { x: 57, bottom: 13, height: 36 },
-  },
-];
 
 export const NIGHT: ComicPage[] = [
   {
@@ -266,170 +243,55 @@ export const NIGHT: ComicPage[] = [
     ],
   },
   {
-    // From the idol's crown, east, while every lantern still burns there.
-    id: "what-gardener",
-    panels: [
-      {
-        backdrop: "shallows-idol-top-lit",
-        width: 1,
-        ms: 6400,
-        camera: {
-          from: { x: 0, y: 0, zoom: 1.08 },
-          to: { x: 0, y: 0, zoom: 1.02 },
-          ms: 2400,
-        },
-        actors: LOOKING_EAST.map((a) =>
-          a.who === "tidefin"
-            ? {
-                ...a,
-                facing: "left",
-                turns: [{ at: 2900, facing: "right" }],
-                moods: [{ at: 4200, mood: "happy" }],
-              }
-            : a,
-        ),
-        bubbles: [
-          {
-            who: "tidefin",
-            line: "story.ch2.night.whatGardener",
-            left: 52,
-            right: 14,
-            top: 3,
-            at: 500,
-          },
-          {
-            who: "glacelle",
-            line: "story.ch2.night.overThere",
-            left: 3,
-            right: 52,
-            top: 22,
-            at: 2000,
-          },
-          {
-            who: "tidefin",
-            line: "story.ch2.night.easy",
-            left: 50,
-            right: 3,
-            top: 31,
-            at: 4200,
-          },
-        ],
-      },
-    ],
-  },
-  {
     // Panel 16 · wide · eye level · 5 s: the garden goes dark.
     id: "went-dark",
     panels: [
       {
         backdrop: "shallows-idol-top",
         width: 1,
-        ms: 5800,
+        ms: 6800,
         cues: [{ at: 4300, cue: "hum", volume: 0.5 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 0, y: 0, zoom: 1.02 },
           ms: 1000,
         },
-        actors: LOOKING_EAST,
-        caption: "story.ch2.night.wentDark",
-        captionAt: 4200,
-      },
-    ],
-  },
-  {
-    // Who goes, and who stays: Tidefin at the oars, a hand out to you.
-    id: "who-stays",
-    panels: [
-      {
-        backdrop: "shallows-night-boat",
-        width: 1,
-        ms: 8200,
-        cues: [
-          { at: 200, cue: "lap", volume: 0.8 },
-          { at: 3300, cue: "longBubble", volume: 0.6 },
-        ],
-        camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 2, y: 0, zoom: 1.08 },
-          ms: 6000,
-        },
-        props: [
-          {
-            picture: "shallows-boat-night",
-            spot: { x: 17, bottom: 9, height: 33 },
-            front: true,
-          },
-          {
-            picture: "shallows-afloat-night",
-            spot: { x: 41, bottom: -1, height: 15 },
-            front: true,
-          },
-        ],
         actors: [
           {
-            who: "tidefin",
+            who: "glacelle",
             pose: "idle",
             facing: "right",
-            mood: "normal",
-            moods: [{ at: 6200, mood: "happy" }],
-            holds: [{ at: 6000, pose: "wave" }],
-            noShadow: true,
-            spot: { x: 15, bottom: 25, height: 35 },
-          },
-          {
-            // In to its chin, as small as a king can look.
-            who: "tidelotl",
-            pose: "idle",
-            facing: "left",
-            mood: "focus",
-            moods: [{ at: 4500, mood: "hurt" }],
-            light: 0.5,
-            noShadow: true,
-            spot: { x: 41, bottom: 1, height: 35 },
+            spot: { x: 28, bottom: 16, height: 29 },
           },
           {
             who: "you",
             pose: "idle",
             facing: "right",
             tag: true,
-            turns: [{ at: 6400, facing: "left" }],
-            spot: { x: 58, bottom: 15, height: 32 },
+            spot: { x: 40, bottom: 13, height: 28 },
           },
           {
-            who: "glacelle",
+            // First, as always; then it waits for you.
+            who: "tidefin",
             pose: "idle",
-            facing: "left",
-            mood: "happy",
-            spot: { x: 75, bottom: 17, height: 37 },
+            facing: "right",
+            legs: [{ at: 4900, ms: 800, to: { x: 7 }, gait: "walk" }],
+            turns: [{ at: 5800, facing: "left" }],
+            spot: { x: 57, bottom: 13, height: 36 },
           },
         ],
         bubbles: [
           {
-            who: "glacelle",
-            line: "story.ch2.night.longerSlide",
-            left: 40,
-            right: 3,
-            top: 8,
-            at: 600,
-          },
-          {
-            who: "tidelotl",
-            line: "story.ch2.night.comeBack",
-            left: 28,
-            right: 30,
-            top: 34,
-            at: 3500,
-          },
-          {
             who: "tidefin",
             line: "story.ch2.night.coming",
-            left: 5,
-            right: 70,
-            top: 20,
-            at: 6300,
+            left: 54,
+            right: 10,
+            top: 26,
+            at: 6000,
           },
         ],
+        caption: "story.ch2.night.wentDark",
+        captionAt: 4200,
       },
     ],
   },

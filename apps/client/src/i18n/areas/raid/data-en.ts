@@ -36,9 +36,9 @@ export const raidData = {
     "The ring closes around the marked point. Move through the teal gap or dash clear.",
   "raid.attack.light-relay": "Light Relay",
   "raid.attack.light-relay.summary":
-    "Connect skylight → raider → mirrors → heart. Hit a mirror to turn its arrow.",
+    "Connect skylight → raider → mirrors → heart. Press Turn mirror to turn an arrow.",
   "raid.attack.light-relay.tip":
-    "Stand between the skylight and a mirror. Hit mirrors to rotate them 45°. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
+    "Stand between the skylight and a mirror. Press Turn mirror beside one to turn it 45°. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
   "raid.attack.dive-bomb": "Dive Bomb",
   "raid.attack.dive-bomb.summary":
     "A locked lane marks the dive. Step sideways; avoid the burning trail.",
@@ -391,7 +391,7 @@ export const raidData = {
   "raid.chapter.prismatail.1.objective":
     "Carry skylight through mirrors into the shielded heart.",
   "raid.chapter.prismatail.1.detail":
-    "Stand within the skylight ring to take the beam. Light travels up to 6 m between raiders and mirror posts, and 5.2 m into the heart. Hit a mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
+    "Stand within the skylight ring to take the beam. Light travels up to 6 m between raiders and mirror posts, and 5.2 m into the heart. Beside a mirror, press Turn mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
   "raid.chapter.prismatail.2": "High Noon",
   "raid.chapter.prismatail.2.objective":
     "Follow reflected lanes. Escape through the halo gap.",

@@ -8,6 +8,7 @@ import { echoAlpha } from "./echo-mist";
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import { BACKDROPS } from "./backdrops";
+import { panelCaption } from "./comic-caption";
 import type {
   ActorLeg,
   CameraShot,
@@ -40,10 +41,23 @@ export const shotCovers = (s: CameraShot) =>
   s.zoom >= 1 + (2 * Math.max(Math.abs(s.x), Math.abs(s.y))) / 100 - 1e-9;
 
 /** Ease in and out: gentle at both ends. */
-const easeInOut = (k: number) => {
+export const easeInOut = (k: number) => {
   const t = Math.min(1, Math.max(0, k));
   return t * t * (3 - 2 * t);
 };
+/**
+ * Where a point of the picture (px from the panel's top left, before the
+ * camera) shows on a panel of `width` by `height` px at `shot`: the camera
+ * zooms about the panel's middle, then slides (story.css, .sc-shot).
+ */
+export const throughCamera = (
+  point: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+  shot: CameraShot,
+) => ({
+  x: width / 2 + (point.x - width / 2) * shot.zoom + (shot.x / 100) * width,
+  y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
+});
 
 /** Ease out: quick start, gentle landing. */
 export const easeOut = (k: number) =>
@@ -65,8 +79,8 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
   const ends = [panel.ms];
   for (const b of panel.bubbles ?? [])
     ends.push((b.at ?? 0) + readingMs(words(b.line)));
-  if (panel.caption)
-    ends.push((panel.captionAt ?? 0) + readingMs(words(panel.caption)));
+  const caption = panelCaption(panel, words);
+  if (caption) ends.push((panel.captionAt ?? 0) + readingMs(caption.text));
   for (const { line, at } of panel.captionThen ?? [])
     ends.push(at + readingMs(words(line)));
   return Math.max(...ends);
@@ -86,25 +100,32 @@ export function motionEnds(panel: ComicPanel) {
   const ends = [panel.ms, camera.at ? camera.at + camera.ms : 0];
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
-    for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
+    for (const s of [a.rise, a.fall, a.comes, a.leaves, ...(a.legs ?? [])])
       if (s) ends.push(s.at + s.ms);
+    if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const t of a.turns ?? []) ends.push(t.at);
     if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
-    if (a.fall) ends.push(a.fall.at + a.fall.ms);
     if (a.glasses?.at) ends.push(a.glasses.at + GLASSES_MS);
-    if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
     for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
+    for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
-  if (panel.caption) ends.push((panel.captionAt ?? 0) + 300);
+  for (const b of panel.bubbles ?? []) ends.push((b.until ?? b.at ?? 0) + 340);
+  if (panel.caption || panel.nextChapter)
+    ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
 }
+
+/** How long a bubble takes to come in, ms (story.css; motionEnds). */
+const BUBBLE_MS = 340;
+/** When the last of the panel's bubbles is up, ms. */
+export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
+  Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
 /** A figure this high up (percent of the panel) has half its shadow left. */
 const SHADE_HALF_UP = 14;
@@ -129,12 +150,31 @@ export interface ActorFrame {
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
+  /** Its eyes are closed in sleep. */
+  asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
-  /** How far it holds out what is in its paw now, if the data says so. */
-  reach?: number;
+  /** How far its arms are held out now, if the data says so. */
+  arms?: Arms;
   /** How far its sunglasses have come into view, 0 to 1, if it wears any. */
   worn?: number;
+  /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
+  bears?: number;
+}
+
+/** How long looking up from what it bears, or going back down, takes, ms. */
+const BOW_MS = 420;
+
+/** How far down an actor is under what it bears at `ms`, 0 (up) to 1. */
+export function bearsAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.bears) return undefined;
+  let up = 0;
+  for (const lift of a.bears.lifts ?? []) {
+    const since = (ms - lift.at) / BOW_MS,
+      left = (lift.at + lift.ms + BOW_MS - ms) / BOW_MS;
+    up = Math.max(up, Math.min(1, since, left));
+  }
+  return 1 - up * up * (3 - 2 * up);
 }
 
 /** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
@@ -151,15 +191,29 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
   return a.crest.lean * k;
 }
 
+/** How far each arm swings out over its pose, radians (AnimationPose). */
+export interface Arms {
+  near: number;
+  free: number;
+}
+
+type Reach = NonNullable<ComicActor["reach"]>;
+/** An actor's arms once its panel is over: out, if nothing takes them back. */
+export function armsAtRest(a: ComicActor): Arms | undefined {
+  if (!a.reach || a.reach.until !== undefined) return undefined;
+  const { by, free } = a.reach;
+  return free ? { near: 0, free: by } : { near: by, free: 0 };
+}
+
 /** How long an arm takes to swing out, and back, ms. */
 const REACH_MS = 600;
 
-/** How far an actor's near arm is held out at `ms`. */
-export function reachAt(a: ComicActor, ms: number): number | undefined {
-  if (!a.reach) return undefined;
-  const { by, at, until } = a.reach;
+/** How far an arm is held out at `ms`. */
+function reachAt(reach: Reach, ms: number): number {
+  const { by, at, until } = reach;
   const out = easeInOut((ms - at) / REACH_MS);
-  const back = easeInOut((ms - until + REACH_MS) / REACH_MS);
+  const back =
+    until === undefined ? 0 : easeInOut((ms - until + REACH_MS) / REACH_MS);
   return by * (out - back);
 }
 
@@ -171,6 +225,16 @@ export function wornAt(a: ComicActor, ms: number): number | undefined {
   if (!a.glasses) return undefined;
   const { at } = a.glasses;
   return at === undefined ? 1 : easeInOut((ms - at) / GLASSES_MS);
+}
+
+/** How far an actor's arms are held out at `ms`. */
+function armsAt(a: ComicActor, ms: number, still: boolean): Arms | undefined {
+  if (still || !(a.reach || a.pounds)) return armsAtRest(a);
+  const out = a.reach ? reachAt(a.reach, ms) : 0;
+  const mallet = poundAt(a, ms).arm;
+  return a.reach?.free
+    ? { near: mallet, free: out }
+    : { near: mallet + out, free: 0 };
 }
 
 /** A blow of a mallet: raised, brought down, held in the dough, lifted, ms. */
@@ -215,6 +279,10 @@ export function moodAt(a: ComicActor, ms: number): Mood | undefined {
   return mood;
 }
 
+/** Whether an actor sleeps at `ms`: all along, or since it nodded off. */
+export const asleepAt = ({ asleep }: ComicActor, ms: number) =>
+  asleep === true || (!!asleep && asleep.at <= ms);
+
 /** The pose an actor holds at `ms`: its last change by then, or its first. */
 export function heldAt(a: ComicActor, ms: number): AnimationState {
   let pose = a.pose;
@@ -236,12 +304,16 @@ export function facingAt(a: ComicActor, ms: number): Facing {
 /** Which way an actor looks once its panel has played (what its still shows). */
 export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
 
+/** How dark a silhouette lies on its wall. */
+const SILHOUETTE_ALPHA = 0.66;
+
 /** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
 export function alphaAt(a: ComicActor, ms: number): number {
   const part = (s: { at: number; ms: number }) =>
     Math.min(1, Math.max(0, (ms - s.at) / s.ms));
   return (
     echoAlpha(a) *
+    (a.silhouette ? SILHOUETTE_ALPHA : 1) *
     (a.comes ? part(a.comes) : 1) *
     (a.leaves ? 1 - part(a.leaves) : 1)
   );
@@ -270,6 +342,10 @@ export function wayAt(a: ComicActor, ms: number) {
   way.up += leap;
   return way;
 }
+
+/** When an actor is where it stays, ms: it has walked in, its legs are done. */
+export const arrivesAt = (a: ComicActor) =>
+  Math.max(a.walkIn?.ms ?? 0, ...(a.legs ?? []).map((l) => l.at + l.ms));
 
 /** An actor's pose once its panel has played (what its still shows). */
 export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
@@ -309,9 +385,11 @@ export function actorFrame(
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
+    asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
-    reach: still ? undefined : reachAt(a, ms),
+    arms: armsAt(a, ms, still),
     worn: wornAt(a, ms),
+    bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
@@ -321,7 +399,7 @@ export function actorFrame(
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
   if (still) {
     const enters = a.rise?.at ?? (a.fall ? a.fall.at + a.fall.ms : 0);
-    if (ms < enters) frame.alpha = 0;
+    if (enters && ms < enters) frame.alpha = 0;
     return frame;
   }
   if (a.walkIn && ms < a.walkIn.ms) {
@@ -354,9 +432,7 @@ export function actorFrame(
     if (ms < a.fall.at) frame.alpha = 0;
   }
   if (a.pounds) {
-    const { arm, up } = poundAt(a, ms);
-    frame.reach = (frame.reach ?? 0) + arm;
-    frame.dy -= up;
+    frame.dy -= poundAt(a, ms).up;
   }
   if (a.blinkOff)
     frame.alpha *= Math.max(

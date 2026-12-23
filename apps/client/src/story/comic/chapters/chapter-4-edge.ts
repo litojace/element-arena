@@ -1,8 +1,9 @@
 /**
  * Chapter 4, panel 6a: the edge of Pillow Port, the side stage's own stop.
- * The good dreams have drifted over it, and go down one by one.
+ * The good dreams have drifted over it, and go down one by one; and after
+ * the stage, all five are back.
  */
-import type { Comic, PictureProp } from "../comic-types";
+import type { Comic, ComicActor, PictureProp } from "../comic-types";
 
 /** The lost dreams, in the order they sink: which, where each has got to. */
 const LOST: readonly [string, number, number, number, number][] = [
@@ -19,6 +20,42 @@ const lost: PictureProp[] = LOST.map(([of, x, bottom, height, at], i) => ({
   spot: { x, bottom, height },
   motion: { kind: i ? "sink" : "pop", at },
 }));
+
+const dew: ComicActor = {
+  // Asleep on its feet, its bell in its paw.
+  who: "dew",
+  pose: "idle",
+  asleep: true,
+  layer: "mid",
+  tilt: 7,
+  spot: { x: 35, bottom: 31.2, height: 17.5 },
+};
+const leaningOut: ComicActor = {
+  // On the very edge, leaning out.
+  who: "astrabun",
+  pose: "idle",
+  facing: "right",
+  mood: "normal",
+  layer: "mid",
+  tilt: 13,
+  // (Its shade is painted: it stops where the turf does.)
+  noShadow: true,
+  spot: { x: 48.2, bottom: 43.6, height: 22.5 },
+};
+const itsBell: PictureProp = {
+  picture: "heights-hand-bell",
+  layer: "mid",
+  front: true,
+  spot: { x: 33.45, bottom: 33.2, height: 6.4 },
+};
+const whirl: PictureProp = {
+  picture: "heights-whirl",
+  layer: "mid",
+  spot: { x: 64.7, bottom: 7.4, height: 91 },
+  motion: { kind: "whirl", at: 0 },
+};
+/** Where the camera ends up: down after the dreams. */
+const OVER_THE_EDGE = { x: -4, y: -4, zoom: 1.25 };
 
 export const CHAPTER_4_EDGE: Comic = {
   id: "ch4.edge",
@@ -43,72 +80,144 @@ export const CHAPTER_4_EDGE: Comic = {
           ],
           camera: {
             from: { x: 2, y: 12, zoom: 1.25 },
-            to: { x: -4, y: -4, zoom: 1.25 },
+            to: OVER_THE_EDGE,
             at: 1600,
             ms: 2000,
           },
-          actors: [
-            {
-              // Asleep on its feet, its bell in its paw.
-              who: "dew",
-              pose: "idle",
-              asleep: true,
-              layer: "mid",
-              tilt: 7,
-              spot: { x: 35, bottom: 31.2, height: 17.5 },
-            },
-            {
-              // On the very edge, leaning out.
-              who: "astrabun",
-              pose: "idle",
-              facing: "right",
-              mood: "normal",
-              layer: "mid",
-              tilt: 13,
-              // (Its shade is painted: it stops where the turf does.)
-              noShadow: true,
-              spot: { x: 48.2, bottom: 43.6, height: 22.5 },
-            },
-          ],
-          props: [
-            {
-              picture: "heights-whirl",
-              layer: "mid",
-              spot: { x: 64.7, bottom: 7.4, height: 91 },
-              motion: { kind: "whirl", at: 0 },
-            },
-            ...lost,
-            {
-              picture: "heights-hand-bell",
-              layer: "mid",
-              front: true,
-              spot: { x: 33.45, bottom: 33.2, height: 6.4 },
-            },
-          ],
+          actors: [dew, leaningOut],
+          props: [whirl, ...lost, itsBell],
+          caption: "story.ch4.edge.dew",
+          captionAt: 200,
+          captionLeft: 22,
           bubbles: [
             {
               who: "dew",
               line: "story.ch4.edge.goodDreams",
               left: 3,
               right: 62,
-              top: 4,
+              top: 20,
               at: 600,
             },
             {
               who: "dew",
               line: "story.ch4.edge.gettingAway",
-              left: 3,
-              right: 62,
-              top: 16,
+              left: 14,
+              right: 50,
+              top: 26,
               at: 1600,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Down there with them; and why it can't wait: something is after them.
+      id: "bring-them-back",
+      panels: [
+        {
+          backdrop: "heights-edge",
+          width: 1,
+          ms: 4800,
+          cues: [{ at: 100, cue: "breeze" }],
+          camera: {
+            from: OVER_THE_EDGE,
+            to: { x: 6, y: 7, zoom: 1.35 },
+            ms: 3000,
+          },
+          actors: [dew, { ...leaningOut, facing: "left" }],
+          props: [
+            whirl,
+            // The four that are still there, small and far down now.
+            ...LOST.slice(1).map(([of, x, bottom, height]): PictureProp => ({
+              picture: `heights-lost-${of}`,
+              layer: "mid",
+              spot: {
+                x: 64.7 + (x - 64.7) * 0.6,
+                bottom: 18 + (bottom - 18) * 0.5,
+                height: height * 0.55,
+              },
+            })),
+            itsBell,
+          ],
+          bubbles: [
+            {
+              who: "dew",
+              line: "story.ch4.edge.echoesToo",
+              left: 3,
+              right: 56,
+              top: 27,
+              at: 500,
             },
             {
               who: "astrabun",
               line: "story.ch4.edge.dontLook",
               left: 47,
               right: 3,
-              top: 6,
-              at: 2800,
+              top: 4,
+              at: 2900,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** After the side stage: all five round it, safe on the turf. */
+export const CHAPTER_4_BACK_AGAIN: Comic = {
+  id: "ch4.back-again",
+  place: { after: "c4-s1" },
+  element: "psychic",
+  kicker: "story.ch4.kicker",
+  title: "story.ch4.edge.title",
+  pages: [
+    {
+      id: "all-five",
+      panels: [
+        {
+          backdrop: "heights-edge",
+          width: 1,
+          ms: 4200,
+          cues: [
+            { at: 100, cue: "breeze" },
+            { at: 700, cue: "chime", volume: 0.4 },
+          ],
+          camera: {
+            from: { x: 14, y: 2, zoom: 1.4 },
+            to: { x: 16, y: 3, zoom: 1.5 },
+            ms: 3800,
+          },
+          actors: [
+            dew,
+            { ...leaningOut, facing: "left", tilt: 0, mood: "happy" },
+          ],
+          props: [
+            whirl,
+            ...(
+              [
+                ["stars", 24.4, 39, 12],
+                ["moon", 27.4, 54, 13],
+                ["tree", 40.2, 52, 13],
+                ["home", 44, 43, 12],
+                ["sheep", 41, 33, 11],
+              ] as const
+            ).map(([of, x, bottom, height]): PictureProp => ({
+              picture: `heights-lost-${of}`,
+              layer: "mid",
+              front: true,
+              afloat: true,
+              spot: { x, bottom, height },
+            })),
+            itsBell,
+          ],
+          bubbles: [
+            {
+              who: "dew",
+              line: "story.ch4.edge.allFive",
+              left: 6,
+              right: 26,
+              top: 4,
+              at: 700,
             },
           ],
         },

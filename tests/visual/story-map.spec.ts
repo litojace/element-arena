@@ -9,6 +9,7 @@ import {
   STORY_CONTENT,
   STORY_CONTENT_PARAM,
 } from "../../packages/shared/src/story/releases";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   openHub,
   openPlaza,
@@ -209,10 +210,20 @@ for (const size of SIZES)
 
       // Stages: the trail, what is next picked (T1–T3 are won).
       await page.click("[data-wm-trail]");
-      // Eight stages (the trim), the opening comic, and the small books of
-      // chapter 1's other eight comics between them.
-      await expect(page.locator(".wm-stop")).toHaveCount(17);
-      await expect(page.locator(".wm-stop.is-way")).toHaveCount(8);
+      // Its stages, the opening comic, and a small book on the way for each
+      // of the chapter's other comics.
+      const { stages } = STORY_CHAPTERS[0];
+      const comics = COMICS.filter(({ place }) =>
+        stages.some(
+          (s) => s.id === ("before" in place ? place.before : place.after),
+        ),
+      );
+      await expect(page.locator(".wm-stop")).toHaveCount(
+        stages.length + comics.length,
+      );
+      await expect(page.locator(".wm-stop.is-way")).toHaveCount(
+        comics.length - 1,
+      );
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
         "c1-t4",

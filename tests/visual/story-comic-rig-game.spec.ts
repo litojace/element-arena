@@ -13,9 +13,6 @@ const YOU: ComicYou = { champion: "halcyra", skin: null };
 
 /** What is drawn: a figure's parts lie in containers. */
 interface Drawn {
-  x: number;
-  y: number;
-  rotation: number;
   texture?: { key: string };
   list?: Drawn[];
 }
@@ -57,18 +54,21 @@ for (const { id } of COMICS)
   test(`every figure of ${id} fits its cell`, async ({ page }) => {
     await bootRigs(page, id);
     const reaching = await page.evaluate(async (src) => {
-      const { ROOM } = await import(
-        /* @vite-ignore */ `/@fs${src}still-sheet.ts`
+      const { roomOf } = await import(
+        /* @vite-ignore */ `/@fs${src}cast/index.ts`
       );
       const { rigGame } = window as unknown as { rigGame: RigGame };
       return [...rigGame.paintStills()]
-        .filter(
-          ([, { picture: box }]) =>
-            box.left <= -ROOM.left ||
-            box.right >= ROOM.right ||
-            box.top <= -ROOM.top ||
-            box.bottom >= ROOM.bottom,
-        )
+        .filter(([key, { picture: box }]) => {
+          // (A pose's key starts with who it is.)
+          const room = roomOf({ who: key.split("|")[0] });
+          return (
+            box.left <= -room.left ||
+            box.right >= room.right ||
+            box.top <= -room.top ||
+            box.bottom >= room.bottom
+          );
+        })
         .map(([key, { picture: box }]) => `${key} ${JSON.stringify(box)}`);
     }, SRC);
     expect(reaching).toEqual([]);
@@ -82,6 +82,10 @@ for (const { id } of COMICS)
   test(`every figure of ${id} is drawn in its own art, all through`, async ({
     page,
   }) => {
+    // (Why a cast didn't paint is only said in the console: comic-stage.ts.)
+    page.on("console", (m) => {
+      if (m.type() === "error") console.error(`${id}: ${m.text()}`);
+    });
     await page.goto("/");
     const missing = await page.evaluate(
       async ({ src, id, you }) => {
@@ -182,31 +186,54 @@ for (const { id } of COMICS)
     );
     expect(moved).toEqual([]);
   });
-
 // Waking the game draws a frame at once, and the browser stamps the frame
 // after it with a moment earlier: a panel's clock ran back as it opened, and
 // Halcyra's head, looking about from before its cheer began, stayed in the
-// panel's corner to the end (22 Dec, before c5-t4).
+// panel's corner to the end (chapter 5's photo spot, 22 Dec).
 test("a frame stamped before the last one leaves every figure whole", async ({
   page,
 }) => {
+  /** What is drawn: a figure's parts lie in containers. */
+  interface Drawn {
+    x: number;
+    y: number;
+    rotation: number;
+    texture?: { key: string };
+    list?: Drawn[];
+  }
+  /** The live game inside the stage, which hands it to nobody. */
+  interface Live {
+    playing: { start: number };
+    game: { step(now: number, delta: number): void };
+    scene: { children: { list: Drawn[] } };
+  }
   await page.goto("/");
   const lost = await page.evaluate(
     async ({ src, you }) => {
-      const [{ CHAPTER_5_PHOTO }, { ComicStage }] = await Promise.all([
-        import(/* @vite-ignore */ `/@fs${src}chapters/chapter-5-photo.ts`),
+      const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
+        import(/* @vite-ignore */ `/@fs${src}chapters/chapter-1-opening.ts`),
         import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
       ]);
-      const stage = await ComicStage.open(CHAPTER_5_PHOTO, you);
-      const { rigs } = stage as unknown as { rigs?: LiveGame };
-      if (!rigs) throw new Error("ch5.photo: its cast didn't paint");
+      const cheer = {
+        ...CHAPTER_1_OPENING.pages[0].panels[0],
+        actors: [
+          {
+            who: "halcyra",
+            pose: "victory",
+            spot: { x: 50, bottom: 10, height: 40 },
+          },
+        ],
+      };
+      const stage = await ComicStage.open(
+        { ...CHAPTER_1_OPENING, pages: [{ id: "cheer", panels: [cheer] }] },
+        you,
+      );
+      const { rigs } = stage as unknown as { rigs?: Live };
+      if (!rigs) throw new Error("the cheer: its cast didn't paint");
       const node = document.createElement("div");
       node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
       document.body.append(node);
-      const cheer = CHAPTER_5_PHOTO.pages.find(
-        (p: { id: string }) => p.id === "ta-daa",
-      );
-      stage.play(cheer.panels[0], node, false);
+      stage.play(cheer, node, false);
       const { start } = rigs.playing;
       for (const ms of [10, -60, 20, 40]) rigs.game.step(start + ms, 16);
       const drawn = [...rigs.scene.children.list];

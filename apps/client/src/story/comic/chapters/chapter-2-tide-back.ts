@@ -3,7 +3,6 @@
  * tide out, nobody leaving, and one more go (chapter-2-ending.ts).
  */
 import type { ComicPage } from "../comic-types";
-import { ORDER_ON_CHEST } from "./chapter-2";
 
 /** Where the four of them sit on the island (12). */
 const SIT = {
@@ -40,7 +39,6 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "normal",
-            has: ORDER_ON_CHEST,
             spot: { x: 22, bottom: 24, height: 27 },
           },
           {
@@ -119,7 +117,6 @@ export const TIDE_BACK: ComicPage[] = [
             ],
             turns: [{ at: 2300, facing: "right" }],
             holds: [{ at: 3500, pose: "sit" }],
-            has: ORDER_ON_CHEST,
             spot: SIT.tidefin,
           },
           {
@@ -150,90 +147,6 @@ export const TIDE_BACK: ComicPage[] = [
         ],
         caption: "story.ch2.tide.nobodyLeft",
         captionAt: 5700,
-      },
-    ],
-  },
-  {
-    // Not everybody's fault after all: a king says sorry, in his own way,
-    // and the order Tidefin carried all this way is only paper.
-    id: "sorry",
-    panels: [
-      {
-        backdrop: "shallows-island-tide",
-        width: 1,
-        ms: 7600,
-        cues: [
-          { at: 200, cue: "lap", volume: 0.8 },
-          { at: 1000, cue: "wobble", volume: 0.6 },
-        ],
-        camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 0, y: 1, zoom: 1.08 },
-          ms: 5000,
-        },
-        actors: [
-          {
-            who: "tidelotl",
-            pose: "sit",
-            facing: "down",
-            mood: "normal",
-            moods: [
-              { at: 900, mood: "focus" },
-              { at: 3300, mood: "hurt" },
-            ],
-            light: 0.4,
-            spot: SIT.tidelotl,
-          },
-          {
-            who: "tidefin",
-            pose: "sit",
-            facing: "right",
-            mood: "normal",
-            moods: [{ at: 4600, mood: "happy" }],
-            has: ORDER_ON_CHEST,
-            spot: SIT.tidefin,
-          },
-          {
-            who: "glacelle",
-            pose: "sit",
-            facing: "left",
-            beats: [{ at: 4300, pose: "blink" }],
-            spot: SIT.glacelle,
-          },
-          {
-            who: "you",
-            pose: "sit",
-            facing: "left",
-            tag: true,
-            spot: SIT.you,
-          },
-        ],
-        bubbles: [
-          {
-            who: "tidelotl",
-            line: "story.ch2.tide.stillWobbling",
-            left: 3,
-            right: 42,
-            top: 5,
-            at: 700,
-          },
-          {
-            who: "tidelotl",
-            line: "story.ch2.tide.sorry",
-            left: 3,
-            right: 42,
-            top: 19,
-            at: 3200,
-          },
-          {
-            who: "glacelle",
-            line: "story.ch2.tide.whatIsIt",
-            left: 62,
-            right: 2,
-            top: 24,
-            at: 5600,
-          },
-        ],
       },
     ],
   },
@@ -345,14 +258,14 @@ export const TIDE_BACK: ComicPage[] = [
             who: "puddle",
             pose: "victory",
             facing: "right",
-            spot: { x: 23.5, bottom: 13, height: 17 },
+            spot: { x: 25.5, bottom: 15, height: 17 },
           },
           {
             who: "flurry",
             pose: "victory",
             facing: "right",
             mood: "happy",
-            spot: { x: 30.3, bottom: 19, height: 19 },
+            spot: { x: 33, bottom: 19, height: 19 },
           },
           {
             who: "tidefin",

@@ -333,7 +333,7 @@ const turnItDown: ComicPanel = {
   width: 1,
   ms: 7600,
   camera: {
-    from: { x: 0, y: -2, zoom: 1.02 },
+    from: { x: 0, y: -2, zoom: 1.04 },
     to: { x: 0, y: -4, zoom: 1.08 },
     at: 3000,
     ms: 2600,

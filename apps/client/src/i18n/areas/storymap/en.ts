@@ -41,6 +41,9 @@ export const storymap = {
   "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
   "storymap.locked.after": "Clear chapter {n} to open it",
   "storymap.locked.soon": "Coming soon",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "Next: Chapter {n} · {title}",
+  "storymap.nextChapter.soon": "Chapter {n} · {title} · Coming soon",
   "storymap.locked.date": "Out {date}",
   "storymap.locked.update": "This chapter needs the new version",
   "storymap.offline": "Couldn't load your stars. Showing a fresh map.",
@@ -70,6 +73,7 @@ export const storymap = {
   "storymap.reward.paid": "First clear · paid",
 
   // The World Notebook: one spread a region.
+  "storymap.book.sofar": "So far",
   "storymap.book.stamp": "Chapter stamp",
   "storymap.book.stamp.got": "Yours. Shiny.",
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",

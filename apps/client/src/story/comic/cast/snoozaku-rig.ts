@@ -7,6 +7,7 @@ import type { Mood } from "../../../creature-design";
 import { SNOOZAKU_FEET, type SnoozakuPose } from "../../../boss-snoozaku";
 import { paintSnoozaku, prewarmCloseAtlas } from "../../../boss-snoozaku-rig";
 import { ANGLE } from "../comic-actors";
+import { easeInOut } from "../comic-timing";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
@@ -21,7 +22,7 @@ const LASTS: Partial<Record<AnimationState, number>> = {
   // A great yawn.
   victory: 1700,
   // Taking what it is given, then chewing it.
-  basic: 1400,
+  basic: 1800,
   skill1: 1800,
   // Lifting its nightcap.
   skill2: 2600,
@@ -63,8 +64,12 @@ export function snoozakuBody(move: AnimationState, k: number): Pose {
       sx: 1 - 0.03 * swell,
       capGlow: swell,
     };
-  // It leans its trunk out and takes what it is given.
-  if (move === "basic") return { nod: 0.2 * swell, headUp: -2 * swell };
+  // It leans right down until its trunk is on what it is given, and comes
+  // back up with it.
+  if (move === "basic") {
+    const down = easeInOut(k / 0.34) - easeInOut((k - 0.37) / 0.4);
+    return { nod: 0.42 * down, headUp: -26 * down };
+  }
   // Chewing: slow, its cheeks working.
   if (move === "skill1")
     return {

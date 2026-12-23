@@ -4,7 +4,8 @@
  * One panel's at a time: playing the next, finishing its motion at once
  * (a tap) or closing the comic drops what was still to come. A sound
  * already playing ends on its own envelope, never cut off.
- * Reduce motion keeps the sounds (it is about motion, not sound).
+ * Reduce motion keeps the sounds (it is about motion, not sound), but for
+ * those of a motion it doesn't show (`ofMotion`).
  */
 import type { SoundId } from "../../sounds/sound-files";
 import type { Comic, ComicPanel } from "./comic-types";
@@ -15,22 +16,26 @@ import type { CueTuning } from "./cues/cue";
 /** One sound of a panel: when (ms), which cue, its volume, its tuning. */
 type PanelCue = [number, ComicCue, number, CueTuning?];
 
-/** Everything a panel plays, in order. */
-export function panelCues(panel: ComicPanel): PanelCue[] {
+/** Everything a panel plays, in order: less with nothing `moving`. */
+export function panelCues(panel: ComicPanel, moving = true): PanelCue[] {
   const out: PanelCue[] = [[0, "turn", 1]];
-  for (const { at, cue, volume = 1, ...tuning } of panel.cues ?? [])
+  for (const { at, cue, volume = 1, ofMotion, ...tuning } of panel.cues ?? []) {
+    if (ofMotion && !moving) continue;
     out.push(
       Object.keys(tuning).length
         ? [at, cue, volume, tuning]
         : [at, cue, volume],
     );
+  }
   for (const b of panel.bubbles ?? []) out.push([b.at ?? 0, "pop", 1]);
   return out.sort((a, b) => a[0] - b[0]);
 }
 
 /** The recordings a comic plays, each once: all it needs, and only those. */
 export function comicRecordings(comic: Comic): SoundId[] {
-  const cues = comic.pages.flatMap((page) => page.panels.flatMap(panelCues));
+  const cues = comic.pages.flatMap((page) =>
+    page.panels.flatMap((panel) => panelCues(panel)),
+  );
   return [...new Set(cues.map(([, cue]) => COMIC_CUES[cue].recording))];
 }
 
@@ -73,10 +78,10 @@ export class ComicCues {
   }
 
   /** Play this panel's sounds from now (what was still to come is dropped). */
-  play(panel: ComicPanel) {
+  play(panel: ComicPanel, moving: boolean) {
     this.stop();
     if (!this.audio) return;
-    for (const [at, cue, volume, tuning] of panelCues(panel)) {
+    for (const [at, cue, volume, tuning] of panelCues(panel, moving)) {
       const play = () =>
         this.audio?.sfx(
           comicCall(cue, volume, tuning),

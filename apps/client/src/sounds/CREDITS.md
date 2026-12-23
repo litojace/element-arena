@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2, 4 and 5, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 2 to 5, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -51,6 +51,23 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 1 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-oars.m4a` | Tidefin's oars | `wood_hit_05.ogg` (from `100-CC0-wood-metal-SFX.zip`), `splash_08.ogg` and `splash_02.ogg` (from `water-splash-slime-sfx.zip`), run at 0.9, 0.7 and 0.6 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-copy-giggle.m4a` | A copy of Inkpurr, giggling | `group_giggling.ogg`, 0.1–1.3 s, 5 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/group-giggling> | CC0 |
+| `story-puff.m4a` | A lantern blown out | `ghostbreath.flac`, 1–1.45 s | qubodup | <https://opengameart.org/content/ghost-breath> | CC0 |
+| `story-whoosh.m4a` | Duskveil sweeping up out of the hedge | `ghostbreath.flac`, 0.6–2.2 s, run 1.7 times as fast | qubodup | <https://opengameart.org/content/ghost-breath> | CC0 |
+| `story-boo.m4a` | Duskveil's "boo" | `oooooooooo.ogg`, 0.12–0.77 s, 7 semitones up and climbing 4 more, over its own start with only what is under about 400 Hz | Nocturnal_Vanguard | <https://opengameart.org/content/oooooooooooooo> | CC0 |
+| `story-lantern-creak.m4a` | A lantern swinging on its handle | `wood_squeak_02.ogg` (from `100-CC0-wood-metal-SFX.zip`), run at 0.62, then at 0.78 | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
+| `story-knock-leaves.m4a` | A knock on a leaf that was a door | `wood_hit_07.ogg` (from `100-CC0-wood-metal-SFX.zip`), run 1.35 times as fast, twice, with `rustle12.flac` (from `qubodup-rustle.7z`) over it | rubberduck (knock); qubodup (rustle) | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx>, <https://opengameart.org/content/20-rustles-dry-leaves> | CC0 |
+| `story-wet-pop.m4a` | Shadopus peeling off a wall | `slime_01.ogg` (from `water-splash-slime-sfx.zip`), then `pop1.ogg`, run at 0.7 | rubberduck (slime); cogitollc (pop) | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>, <https://opengameart.org/content/pop-sounds> | CC0 |
+| `story-swallow.m4a` | A lamplighter swallowing | `swallow-01.flac` (from `qubodup-bottle-and-drink-sounds.7z`) | qubodup | <https://opengameart.org/content/liquid-bottle-drink-set> | CC0 |
+| `story-kettle.m4a` | The teahouse's kettle | `cooking_with_cover_01.ogg`, 0.4–3 s | TinyWorlds | <https://opengameart.org/content/boiling-water-loops> | CC0 |
+| `story-purrs.m4a` | All of Inkpurr, purring | `cat_purractive_loop.wav`, five times at 0.85 to 1.7, what is over about 300 Hz brought up | Kerzoven | <https://opengameart.org/content/cat-purr-meow> | CC0 |
+| `story-aww.m4a` | "Aww", from every copy at once | `battlecry1.ogg`, 0.12–0.62 s, four times at 0.45 to 0.64, without its highs | fvcalderan | <https://opengameart.org/content/tiny-creatures-sounds> | CC0 |
+| `story-breath.m4a` | A small breath out | `breath.ogg` (from `80-CC0-creature-SFX_0.zip`), 0–0.55 s | rubberduck | <https://opengameart.org/content/80-cc0-creature-sfx> | CC0 |
+| `story-flame.m4a` | The one flame left, up close | `fire-1.ogg`, 0.5–2.8 s | AntumDeluge | <https://opengameart.org/content/fire-crackling> | CC0 |
+| `story-pops.m4a` | Three copies, gone | `pop5.ogg`, `pop6.ogg` and `pop7.ogg`, run at 0.9, 1.1 and 1.3 | cogitollc | <https://opengameart.org/content/pop-sounds> | CC0 |
+| `story-lantern-catch.m4a` | A lantern catching | `spell_fire_07.ogg` (from `80-CC0-RPG-SFX.zip`), 0.06–0.55 s | rubberduck | <https://opengameart.org/content/80-cc0-rpg-sfx> | CC0 |
+| `story-tiny-bump.m4a` | Something small meeting something hard | `wood_hit_08.ogg` (from `100-CC0-wood-metal-SFX.zip`), run 1.9 times as fast | rubberduck | <https://opengameart.org/content/100-cc0-metal-and-wood-sfx> | CC0 |
 | `story-great-snore.m4a` | Snoozaku's enormous snore (chapter 4) | `Actions/Snorf.wav`, 0.08–0.95 s, run at 0.55, then `Actions/Sleep Snorf.wav`, 1.35–2.1 s, at 0.6 (both from `actions.7z`) | pauliuw | <https://opengameart.org/content/action-sounds> | CC0 |
 | `story-yawn.m4a` | Snoozaku waking | `sound/as_d_yawn.wav` (from `sound.zip`), 0.05–2.5 s, 3 semitones up | Roars Games | <https://opengameart.org/content/nhfea-sound> | CC0 |
 | `story-smack.m4a` | A pleased smack of the lips | `eat_03.ogg` (from `80-CC0-creature-SFX_0.zip`), twice | rubberduck | <https://opengameart.org/content/80-cc0-creature-sfx> | CC0 |
@@ -103,6 +120,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5) and `cut-shared-notes.py` (the notes every chapter tunes). `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-gardens-sounds.py` (chapter 3), `cut-heights-sounds.py` (chapter 4), `cut-promenade-sounds.py` (chapter 5) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

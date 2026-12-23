@@ -18,7 +18,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { onLayer, relight } from "./shallows-light";
+import { onLayer } from "./shallows-light";
 import { standIn } from "./shallows-mirror";
 import { SHALLOWS } from "./shallows-palette";
 import { slackRope, type Pt } from "./shallows-wood";
@@ -180,22 +180,4 @@ function ripples(c: Ctx, x: number, y: number, s: number, seed: number) {
       c.stroke();
     }
   }
-}
-
-export const BOAT_SIZE = { w: 460, h: 230 } as const;
-/** The captain's boat, near enough to step into: it goes over whoever is in
- *  it, in the light of `top` down to `foot`. */
-export function captainsBoat(
-  c: Ctx,
-  top = SHALLOWS.lateLight,
-  foot = SHALLOWS.lateShade,
-) {
-  boatOnWater(
-    c,
-    BOAT_SIZE.w / 2,
-    132,
-    400,
-    { band: SHALLOWS.paintBlue, seed: 211, bow: 1, nearSide: true },
-    (b) => relight(b, 0, BOAT_SIZE.h, top, foot),
-  );
 }

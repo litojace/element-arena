@@ -99,7 +99,7 @@ const SQUARE_BY_NIGHT: NightScene<"street"> = {
   always: ["street"],
   moon: () => 0.62,
   daylight(c, lamps) {
-    plazaGround(c, { star: false });
+    plazaGround(c);
     town(c);
     const { x, y } = onSquare(0, 0);
     castShade(c, (s) => {

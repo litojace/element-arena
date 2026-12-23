@@ -36,6 +36,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.done": "Qua chương rồi nha. Đi săn mấy ngôi sao còn sót đi.",
   "storymap.locked.after": "Qua chương {n} để mở",
   "storymap.locked.soon": "Sắp ra mắt",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "Tiếp theo: Chương {n} · {title}",
+  "storymap.nextChapter.soon": "Chương {n} · {title} · Sắp ra mắt",
   "storymap.locked.date": "Ra mắt {date}",
   "storymap.locked.update": "Chương này cần bản mới",
   "storymap.offline": "Không tải được sao của bạn. Đang hiện bản đồ mới tinh.",
@@ -62,6 +65,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.reward": "Lần đầu qua màn",
   "storymap.reward.paid": "Lần đầu qua màn · đã nhận",
 
+  "storymap.book.sofar": "Tóm tắt",
   "storymap.book.stamp": "Con dấu chương",
   "storymap.book.stamp.got": "Của bạn rồi. Lấp lánh ghê.",
   "storymap.book.stamp.todo": "Hạ Thú Giữ Nốt để đóng dấu trang này",

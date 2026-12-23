@@ -13,7 +13,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
       {
         backdrop: "shallows-wreck",
         width: 1,
-        ms: 6200,
+        ms: 5000,
         cues: [
           { at: 100, cue: "wave" },
           { at: FREEZES_AT, cue: "iceCrack" },
@@ -111,100 +111,6 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             right: 62,
             top: 34,
             at: 3400,
-          },
-          {
-            who: "glacelle",
-            line: "quips.glacelle.summerRumor",
-            left: 34,
-            right: 22,
-            top: 27,
-            at: 4500,
-          },
-        ],
-      },
-    ],
-  },
-]);
-
-/** Before T4: who goes down it first. */
-export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
-  {
-    // T4, a match everybody is in on.
-    id: "the-rules",
-    panels: [
-      {
-        backdrop: "shallows-wreck",
-        width: 1,
-        ms: 6000,
-        cues: [{ at: 300, cue: "iceSettle", volume: 0.6 }],
-        camera: {
-          from: { x: 0, y: 0, zoom: 1.04 },
-          to: { x: -3, y: 0, zoom: 1.08 },
-          ms: 4000,
-        },
-        props: [{ picture: "shallows-slide", spot: WAVE_AT }],
-        actors: [
-          {
-            who: "flurry",
-            pose: "idle",
-            facing: "right",
-            mood: "happy",
-            spot: { x: 10, bottom: 18, height: 22 },
-          },
-          {
-            who: "you",
-            pose: "idle",
-            facing: "right",
-            tag: true,
-            spot: { x: 22, bottom: 14, height: 33 },
-          },
-          {
-            // The referee: small, crowned, and not to be argued with.
-            who: "puddle",
-            pose: "idle",
-            facing: "right",
-            holds: [
-              { at: 2300, pose: "wave" },
-              { at: 4300, pose: "idle" },
-            ],
-            spot: { x: 40, bottom: 12, height: 23 },
-          },
-          {
-            // In front of its slide, arms out: nobody past.
-            who: "glacelle",
-            pose: "victory",
-            facing: "left",
-            mood: "focus",
-            holds: [{ at: 4400, pose: "idle" }],
-            moods: [{ at: 4400, mood: "normal" }],
-            beats: [{ at: 4500, pose: "blink" }],
-            spot: { x: 60, bottom: 13, height: 40 },
-          },
-        ],
-        bubbles: [
-          {
-            who: "glacelle",
-            line: "story.ch2.slide.iGoFirst",
-            left: 40,
-            right: 4,
-            top: 4,
-            at: 500,
-          },
-          {
-            who: "puddle",
-            line: "story.ch2.slide.rules",
-            left: 3,
-            right: 47,
-            top: 23,
-            at: 2200,
-          },
-          {
-            who: "glacelle",
-            line: "story.ch2.slide.acceptable",
-            left: 56,
-            right: 4,
-            top: 26,
-            at: 4600,
           },
         ],
       },

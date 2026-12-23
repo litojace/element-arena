@@ -7,7 +7,7 @@
  * Opacity 1 of the overlay is the lit scene, to the pixel; anything between
  * is an honest mix of the two. Build-time only.
  */
-import { clamp01, css, type Ctx } from "./brush";
+import { clamp01, css, type Ctx, type RGB } from "./brush";
 import { GARDEN } from "./gardens-palette";
 
 /** A flame: where it burns and what it throws light on. */
@@ -30,8 +30,20 @@ export interface Lamp {
 type Light = readonly [number, number, number];
 /** What the moon leaves of a colour: cool and violet, never black. */
 const MOON: Light = [0.5, 0.5, 0.84];
-/** What a lantern adds, times how near it is. */
-const LAMP: Light = [1.12, 0.75, 0.36];
+/** A colour by the moon alone, for what is painted straight to a picture. */
+export const moonlit = (col: RGB): RGB => [
+  col[0] * MOON[0],
+  col[1] * MOON[1],
+  col[2] * MOON[2],
+];
+/** What a lantern adds, times how near it is: amber. */
+const LAMP: Light = [1.2, 0.86, 0.36];
+/**
+ * How much of the moon a lamp at full strength drowns: near it a surface is
+ * amber, and only at its light's edge does it turn violet. The two simply
+ * added came out pink.
+ */
+const DROWNED = 0.8;
 
 /**
  * The lamps of a scene, as its painter comes to them. The painter calls
@@ -182,7 +194,8 @@ function lightScene<G extends string>(
         ) / 30,
       );
       for (let ch = 0; ch < 3; ch++) {
-        const under = d[i + ch] * (MOON[ch] * m + LAMP[ch] * near);
+        const moon = MOON[ch] * m * (1 - DROWNED * clamp01(near * 1.3));
+        const under = d[i + ch] * (moon + LAMP[ch] * near);
         o[i + ch] = under + (s[i + ch] - under) * own;
       }
       o[i + 3] = s[i + 3];

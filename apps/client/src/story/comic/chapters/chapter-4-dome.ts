@@ -1,9 +1,28 @@
 /**
  * Chapter 4, panel 7: the Observatory, after the fifth stage. Astrabun looks
- * at the moon, close, and leaves in a hurry; then Mystowl, whose own dream
- * you just beat. "Medium, then close": a page each.
+ * at the moon, close, says one true thing and leaves in a hurry; then
+ * Mystowl, whose own dream you just beat.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor } from "../comic-types";
+
+const nebula: ComicActor = {
+  who: "nebula",
+  pose: "idle",
+  asleep: true,
+  facing: "right",
+  layer: "mid",
+  spot: { x: 37.4, bottom: 6.4, height: 17 },
+};
+/** On the stand, its eye to the telescope. */
+const looking: ComicActor = {
+  who: "astrabun",
+  pose: "idle",
+  facing: "left",
+  mood: "happy",
+  spot: { x: 61.7, bottom: 44.4, height: 25 },
+};
+const atTheTelescope = { backdrop: "heights-observatory", width: 1 } as const;
+const AT_THE_STAND = { x: 1, y: 3, zoom: 1.06 };
 
 export const CHAPTER_4_DOME: Comic = {
   id: "ch4.dome",
@@ -13,41 +32,84 @@ export const CHAPTER_4_DOME: Comic = {
   title: "story.ch4.dome.title",
   pages: [
     {
+      // Up the telescope to Astrabun on the stand, its eye to it; it goes
+      // still.
       id: "nice-view",
       panels: [
         {
-          // Up the telescope to Astrabun on the stand, its eye to it; it
-          // goes still, then it goes.
-          backdrop: "heights-observatory",
-          width: 1,
-          ms: 4200,
-          // "The telescope creaking; a hop."
-          cues: [
-            { at: 250, cue: "creak", volume: 0.7 },
-            { at: 2900, cue: "hop" },
-          ],
+          ...atTheTelescope,
+          ms: 3400,
+          // "The telescope creaking."
+          cues: [{ at: 250, cue: "creak", volume: 0.7 }],
           camera: {
             from: { x: 8, y: -28, zoom: 1.6 },
-            to: { x: 1, y: 3, zoom: 1.06 },
+            to: AT_THE_STAND,
             ms: 1500,
           },
           actors: [
-            {
-              who: "nebula",
-              pose: "idle",
-              asleep: true,
-              facing: "right",
-              layer: "mid",
-              spot: { x: 37.4, bottom: 6.4, height: 17 },
-            },
+            nebula,
+            { ...looking, moods: [{ at: 1200, mood: "normal" }] },
+          ],
+          bubbles: [
             {
               who: "astrabun",
-              pose: "idle",
-              facing: "left",
-              mood: "happy",
-              moods: [{ at: 1200, mood: "focus" }],
-              spot: { x: 61.7, bottom: 44.4, height: 25 },
-              blinkOff: { at: 2900 },
+              line: "story.ch4.dome.niceView",
+              left: 66,
+              right: 3,
+              top: 8,
+              at: 1600,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // What it sees. It says it from out of the picture.
+      id: "in-the-eyepiece",
+      panels: [
+        {
+          backdrop: "heights-eyepiece",
+          width: 1,
+          ms: 5600,
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 2, y: -7, zoom: 1.55 },
+            at: 600,
+            ms: 4200,
+          },
+          actors: [],
+          bubbles: [
+            {
+              who: "astrabun",
+              line: "story.ch4.dome.otherMallet",
+              // Beside the eyepiece, out of the picture.
+              offstage: "left",
+              left: 0,
+              right: 60,
+              top: 6,
+              at: 2600,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Then it goes.
+      id: "anyway",
+      panels: [
+        {
+          ...atTheTelescope,
+          ms: 2800,
+          // "A hop."
+          cues: [{ at: 1700, cue: "hop" }],
+          camera: { from: AT_THE_STAND, to: AT_THE_STAND, ms: 1 },
+          actors: [
+            nebula,
+            {
+              ...looking,
+              mood: "normal",
+              moods: [{ at: 600, mood: "happy" }],
+              blinkOff: { at: 1700 },
             },
           ],
           sounds: [
@@ -57,25 +119,17 @@ export const CHAPTER_4_DOME: Comic = {
               bottom: 41,
               tilt: -9,
               size: "loud",
-              at: 2950,
+              at: 1750,
             },
           ],
           bubbles: [
             {
               who: "astrabun",
-              line: "story.ch4.dome.niceView",
-              left: 66,
-              right: 3,
-              top: 4,
-              at: 1600,
-            },
-            {
-              who: "astrabun",
               line: "story.ch4.dome.anyway",
               left: 66,
               right: 3,
-              top: 16,
-              at: 2400,
+              top: 10,
+              at: 600,
             },
           ],
         },
@@ -98,14 +152,7 @@ export const CHAPTER_4_DOME: Comic = {
             ms: 1000,
           },
           actors: [
-            {
-              who: "nebula",
-              pose: "idle",
-              asleep: true,
-              facing: "right",
-              layer: "mid",
-              spot: { x: 37.4, bottom: 6.4, height: 17 },
-            },
+            nebula,
             {
               who: "mystowl",
               pose: "idle",

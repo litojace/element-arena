@@ -1,9 +1,9 @@
 /**
- * A wisp of nightmare (chapter 4, from panel 9): a curl of dark smoke that
- * seeps out of Snoozaku in its sleep. A picture of its own; the comic makes
- * it drift out and back.
+ * Nightmares (chapter 4). Asleep, Snoozaku holds them in: a curl of dark
+ * smoke seeps out of it (from panel 9), and the comic makes it drift out and
+ * back. Let out in the morning, they are small.
  */
-import { css, fbm, mix, type Ctx } from "./brush";
+import { blob, css, fbm, mix, type Ctx, type RGB } from "./brush";
 import { HEIGHTS } from "./heights-light";
 
 export const WISP_BOX = { w: 200, h: 260 } as const;
@@ -38,4 +38,52 @@ export function nightmareWisp(c: Ctx) {
       c.fillStyle = g;
       c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
     }
+}
+
+export const SMALL_BOX = { w: 90, h: 84 } as const;
+/**
+ * The same smoke, let out (the morning after): no more than a round puff
+ * with a wisp of a tail, looking round it with two shy eyes.
+ */
+export function smallNightmare(c: Ctx) {
+  const body = (grow: number, col: RGB, a: number) => {
+    // A tail curling up off its back, thick to thin, then the puff.
+    const puffs = [
+      ...Array.from({ length: 12 }, (_, i) => {
+        const t = i / 11,
+          turn = t * 2.6;
+        return [
+          62 + Math.sin(turn) * 13,
+          46 - t * 26 - Math.cos(turn) * 3,
+          9 - t * 6,
+        ];
+      }),
+      [42, 52, 25],
+      [28, 60, 15],
+      [56, 61, 16],
+      [42, 66, 17],
+    ];
+    for (const [x, y, r] of puffs) {
+      const R = r + grow;
+      const g = c.createRadialGradient(x, y, R * 0.55, x, y, R);
+      g.addColorStop(0, css(col, a));
+      g.addColorStop(1, css(col, 0));
+      c.fillStyle = g;
+      c.fillRect(x - R, y - R, R * 2, R * 2);
+    }
+  };
+  // First a paler edge all round, so it shows on a dark sky; then it.
+  body(5, HEIGHTS.crystal, 0.32);
+  body(0, mix(HEIGHTS.plumDeep, HEIGHTS.rockDeep, 0.5), 0.92);
+  blob(c, 32, 40, 12, 7, HEIGHTS.crystal, 0.35);
+  for (const x of [34, 51]) {
+    c.beginPath();
+    c.ellipse(x, 54, 5, 6.4, 0, 0, Math.PI * 2);
+    c.fillStyle = css(HEIGHTS.cream);
+    c.fill();
+    c.beginPath();
+    c.ellipse(x + 1.2, 55.4, 2.5, 3.6, 0, 0, Math.PI * 2);
+    c.fillStyle = css(HEIGHTS.rockDeep);
+    c.fill();
+  }
 }

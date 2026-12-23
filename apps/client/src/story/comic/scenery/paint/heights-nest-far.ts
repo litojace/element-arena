@@ -20,24 +20,12 @@ export function nestFromAfar(
   far = 0.24,
 ) {
   const k = w / 600; // its own units: a deck 600 wide
-  nestHeap(c, x, y, k, light, far);
-  belly(c, x, y, w, k, light, far);
-  balustrade(c, x, y, w, k, light, far);
-}
-
-/** The nest itself: its cushions under the crescent, and its light. */
-export function nestHeap(
-  c: Ctx,
-  x: number,
-  y: number,
-  k: number,
-  light: HeightsLight,
-  far: number,
-) {
   // The crescent's light on the air behind it.
   bloom(c, x, y - 150 * k, 300 * k, 220 * k, HEIGHTS.goldLit, 0.4);
   crescentHeadboard(c, x, y - 165 * k, 122 * k, light, far);
   cushions(c, x, y - 34 * k, k, light, far);
+  belly(c, x, y, w, k, light, far);
+  balustrade(c, x, y, w, k, light, far);
 }
 
 /** Pillows heaped high, the biggest at the foot. */
@@ -108,8 +96,7 @@ function belly(
   ink(c, 2, 0.35);
 }
 
-/** The deck's carved face and its rail, open for `gap` each side of its middle (steps come up there). */
-export function balustrade(
+function balustrade(
   c: Ctx,
   x: number,
   y: number,
@@ -117,9 +104,7 @@ export function balustrade(
   k: number,
   light: HeightsLight,
   far: number,
-  gap = 0,
 ) {
-  const open = (px: number) => Math.abs(px - x) < gap;
   const slab = (
     dy: number,
     h: number,
@@ -152,7 +137,6 @@ export function balustrade(
   const n = 48;
   for (let i = 0; i <= n; i++) {
     const px = x + (i / n - 0.5) * w * 0.97;
-    if (open(px)) continue;
     c.beginPath();
     c.moveTo(px, y - 4 * k);
     c.lineTo(px, y - 34 * k);
@@ -167,19 +151,9 @@ export function balustrade(
     );
     c.stroke();
   }
-  // The handrail, in two runs when it opens.
-  c.save();
-  if (gap) {
-    c.beginPath();
-    c.rect(x - w, y - 60 * k, w - gap, 120 * k);
-    c.rect(x + gap, y - 60 * k, w - gap, 120 * k);
-    c.clip();
-  }
   slab(-42, 9, w * 0.5, HEIGHTS.marble, 1.6);
-  c.restore();
   for (let i = 0; i <= 6; i++) {
     const px = x + (i / 6 - 0.5) * w * 0.97;
-    if (open(px)) continue;
     form(
       c,
       (p) => {

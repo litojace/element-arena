@@ -28,7 +28,8 @@ describe("story room plans", () => {
     "%s has a room, with only its own rules",
     (_id, s) => {
       for (const encore of [false, true]) {
-        const plan = storyRoomPlan(s, encore, 7);
+        // (A pick, for a foe who is the player's own champion.)
+        const plan = storyRoomPlan(s, encore, 7, "voltkit");
         expect(plan.stageId).toBe(s.id);
         const own = (s.rules ?? []).flatMap((r) =>
           r.kind === "mutator" ? [r.id] : [],
@@ -40,7 +41,9 @@ describe("story room plans", () => {
           ).toBe(true);
         expect(plan.foes.every((f) => f.champion)).toBe(true);
         if (encore)
-          expect(plan.foes.every((f) => f.level === "hard")).toBe(true);
+          expect(plan.foes.map((f) => f.level)).toEqual(
+            s.foes.map((f) => f.encore ?? s.encore),
+          );
         expect(plan.allies.map((a) => a.champion)).toEqual(s.allies ?? []);
         expect(plan.allies.every((a) => a.level === STORY_ALLY.level)).toBe(
           true,

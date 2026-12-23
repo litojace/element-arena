@@ -19,14 +19,18 @@ import {
   grain,
   ink,
   mix,
+  texture,
+  tone,
   type Ctx,
+  type RGB,
 } from "./brush";
 import { DUSK, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { dryCourt, island, islands, returned } from "./shallows-lagoon";
 import { idolHead } from "./shallows-idol";
-import { onLayer, relight } from "./shallows-light";
+import { onLayer, relight, rimLight } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
 import {
+  depthOf,
   floor,
   lightOn,
   nosing,
@@ -34,9 +38,9 @@ import {
   riser,
   stair,
   stairTop,
+  type Stair,
 } from "./shallows-paving";
-import { AFLOAT_SIZE, afloat } from "./shallows-mirror";
-import { LANDING, PLINTH, againstSun } from "./shallows-way";
+import { standIn } from "./shallows-mirror";
 import { lapping } from "./shallows-tide";
 import { clearIce } from "./shallows-waves";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
@@ -65,6 +69,52 @@ const COLUMNS: { left: readonly Column[]; right: readonly Column[] } = {
     [0.888, HY + 170, 118, 4, 657],
   ],
 };
+
+/** The idol's base, five steps up out of the water. */
+const PLINTH: Stair = {
+  x: 44,
+  z: depthOf(HY + 172),
+  half: 144,
+  n: 5,
+  rise: 12.2,
+  run: 17,
+  seed: 660,
+  wet: 0.7,
+  sky: SHALLOWS.duskSun,
+  light: { tread: 0.3, riser: -0.06 },
+  edge: [SHALLOWS.duskSun, 0.8],
+};
+/** The landing the cast stands on: the first stone, wet. */
+const LANDING = {
+  x0: -700,
+  x1: 700,
+  near: depthOf(H - 66),
+  far: depthOf(HY + 208),
+  h: 0,
+  seed: 668,
+  light: 0.12,
+  wet: 0.9,
+  sky: SHALLOWS.duskSun,
+};
+
+/**
+ * What stands in the water with the sun behind it, lit along one side.
+ * `top` is the light at its top: the sky's glow, or the shade of its foot
+ * for what turns a broad face to us, away from the sun.
+ */
+function againstSun(
+  c: Ctx,
+  foot: (x: number) => number,
+  rim: number,
+  paint: (c: Ctx) => void,
+  top = SHALLOWS.backLight,
+) {
+  standIn(c, foot, 0.42, (s) => {
+    paint(s);
+    relight(s, HY - 260, HY + 180, top, SHALLOWS.backShade);
+    rimLight(s, { dx: rim, dy: 1.5, col: SHALLOWS.duskSun, a: 0.7 });
+  });
+}
 
 function throne(c: Ctx) {
   duskFlood(c);
@@ -222,6 +272,37 @@ function ramp(c: Ctx) {
   c.restore();
   // Evening on it, lightly: it is the one blue thing on the sand.
   relight(c, 0, RAMP_SIZE.h, [255, 238, 224], [204, 190, 224]);
+}
+
+const AFLOAT_SIZE = { w: 460, h: 120 } as const;
+/** The evening's own water, close to the eye (shallows-return). */
+const NEAR_WATER: RGB = [110, 146, 173];
+/**
+ * The water in front of someone afloat: over their belly from its waterline
+ * down, foam where they push it aside, gone into the sea around it.
+ */
+function afloat(c: Ctx) {
+  const { w, h } = AFLOAT_SIZE;
+  texture(c, 0, 0, w, h, 1, (x, y) => {
+    const u = (x - w / 2) / (w / 2);
+    const line = 14 + 20 * (1 - u * u) + (fbm(x / 26, 1, 680, 2) - 0.5) * 9;
+    const down = y - line;
+    if (down < 0) return [0, 0, 0, 0];
+    const swell = fbm(x / 70, y / 9, 681, 3) - 0.5;
+    const froth = fbm(x / 17, y / 5, 682, 3) - 0.5;
+    const col = mix(
+      tone(NEAR_WATER, swell * 0.5),
+      SHALLOWS.foam,
+      clamp01(1 - down / 9 + froth * 1.6) * 0.85,
+    );
+    const out = Math.hypot(u, down / (h - 24));
+    return [...col, 255 * clamp01((1 - out) * 3) * clamp01(down)] as [
+      number,
+      number,
+      number,
+      number,
+    ];
+  });
 }
 
 export const SHALLOWS_COURT_SET = {

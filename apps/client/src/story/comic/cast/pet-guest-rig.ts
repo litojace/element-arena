@@ -145,7 +145,13 @@ class PetGuest implements ComicRig {
     this.move.play(state, now, ms);
   }
   render(
-    { order, held, speed, mood }: Parameters<ComicRig["render"]>[0],
+    {
+      order,
+      held,
+      speed,
+      mood,
+      asleep = false,
+    }: Parameters<ComicRig["render"]>[0],
     x: number,
     y: number,
     now: number,
@@ -153,7 +159,6 @@ class PetGuest implements ComicRig {
     alpha: number,
   ) {
     const { view, flip } = VIEW[order.facing];
-    const asleep = !!order.asleep;
     const first = !this.last;
     const dt = first ? 0 : Math.min(0.05, (now - this.last) / 1000);
     this.last = now;

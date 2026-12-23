@@ -19,7 +19,13 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { paperScreen, stoneBlock, tileRoof, timber } from "./gardens-build";
+import {
+  paperScreen,
+  rod,
+  stoneBlock,
+  tileRoof,
+  timber,
+} from "./gardens-build";
 import { cobbleAt } from "./gardens-hill";
 import { paperLantern } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
@@ -28,6 +34,30 @@ import type { Lamp } from "./night";
 /** Eye level, and the kerb the houses stand on. */
 const EYE = 470;
 export const KERB = 668;
+/** The moon stands behind the row, over this place on the horizon. */
+export const MOON_X = FRAME.w * 0.4;
+
+/**
+ * The shade something from x0 to x1 throws, its foot at y, `reach` toward
+ * us: its sides run away from the moon.
+ */
+export function thrown(
+  s: Ctx,
+  x0: number,
+  x1: number,
+  y: number,
+  reach: number,
+) {
+  const spread = (x: number) =>
+    MOON_X + ((x - MOON_X) * (y + reach - EYE)) / (y - EYE);
+  trace(s, [
+    [x0, y],
+    [x1, y],
+    [spread(x1), y + reach],
+    [spread(x0), y + reach],
+  ]);
+  s.fill();
+}
 
 /** The street from the kerb to the picture's foot, a worn track in it. */
 export function street(c: Ctx) {
@@ -39,9 +69,6 @@ export function street(c: Ctx) {
     const { edge, id } = cobbleAt(x, d, 26);
     let col = tone(GARDEN.cobble, (id - 0.5) * 0.36 - 0.02);
     col = tone(col, (valueNoise(x / 5, d / 5, 19) - 0.5) * 0.2);
-    // Damp hollows between worn stones.
-    const wet = fbm(x / 190, d / 60, 23, 3);
-    if (wet > 0.56) col = mix(col, GARDEN.water, (wet - 0.56) * 1.6);
     if (edge < 0.16)
       col = mix(GARDEN.cobbleJoint, col, clamp01(edge / 0.16) * 0.8);
     if (edge < 0.13 && fbm(x / 70, d / 50, 29, 2) > 0.56)
@@ -102,8 +129,8 @@ function plaster(
   });
 }
 
-/** Short cloths over a door, `n` of them, swaying a little out of step. */
-function cloths(
+/** Short cloths over a door, swaying a little out of step. */
+export function cloths(
   c: Ctx,
   x: number,
   y: number,
@@ -172,11 +199,79 @@ export function emptyDoorway(c: Ctx, h: House, i: number) {
   c.beginPath();
   c.rect(x - 5, head - 5, wide + 10, foot - head + 6);
   c.clip();
-  c.fillStyle = css(GARDEN.timberDeep);
-  c.fillRect(x, head, wide, foot - head);
+  darkRoom(c, x - 4, head, wide + 8, foot - head);
   cloths(c, x - 4, head - 4, wide + 8, h.tall * 0.26, h.cloth, h.seed + i);
   underEaves(c, h);
   c.restore();
+}
+
+/** The room behind a doorway at night: its floor, its far wall, a table. */
+export function darkRoom(c: Ctx, x: number, y: number, w: number, h: number) {
+  const floor = y + h * 0.7,
+    foot = y + h,
+    side = w * 0.16;
+  const fill = (pts: readonly (readonly [number, number])[], col: RGB) => {
+    trace(c, pts);
+    c.fillStyle = css(col);
+    c.fill();
+  };
+  fill(
+    [
+      [x, y],
+      [x + w, y],
+      [x + w, foot],
+      [x, foot],
+    ],
+    tone(GARDEN.timber, -0.55),
+  );
+  // The far wall, its paper window dim.
+  const back = { x: x + side, y, w: w - side * 2, h: floor - y };
+  c.fillStyle = css(tone(GARDEN.plasterShade, -0.62));
+  c.fillRect(back.x, back.y, back.w, back.h);
+  const pane = {
+    x: back.x + back.w * 0.2,
+    y: y + h * 0.3,
+    w: back.w * 0.6,
+    h: h * 0.24,
+  };
+  c.fillStyle = css(tone(GARDEN.paperShade, -0.42));
+  c.fillRect(pane.x, pane.y, pane.w, pane.h);
+  c.beginPath();
+  c.rect(pane.x, pane.y, pane.w, pane.h);
+  for (const k of [1 / 3, 2 / 3]) {
+    c.moveTo(pane.x + pane.w * k, pane.y);
+    c.lineTo(pane.x + pane.w * k, pane.y + pane.h);
+  }
+  c.moveTo(pane.x, pane.y + pane.h / 2);
+  c.lineTo(pane.x + pane.w, pane.y + pane.h / 2);
+  ink(c, 1.4, 0.7);
+  // Floorboards toward the sill, lighter where the night comes in.
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const near = (k: number) => x + (w * k) / n,
+      far = (k: number) => back.x + (back.w * k) / n;
+    fill(
+      [
+        [far(i), floor],
+        [far(i + 1), floor],
+        [near(i + 1), foot],
+        [near(i), foot],
+      ],
+      tone(GARDEN.timberLit, -0.12 - hash01(i, 5) * 0.16),
+    );
+    ink(c, 1, 0.5);
+  }
+  const deep = c.createLinearGradient(0, floor, 0, foot);
+  deep.addColorStop(0, css(GARDEN.timberDeep, 0.6));
+  deep.addColorStop(1, css(GARDEN.timberDeep, 0));
+  c.fillStyle = deep;
+  c.fillRect(x, floor, w, foot - floor);
+  c.beginPath();
+  c.moveTo(back.x, y);
+  c.lineTo(back.x, floor);
+  c.lineTo(back.x + back.w, floor);
+  c.lineTo(back.x + back.w, y);
+  ink(c, 1.4, 0.6);
 }
 
 /** A lit window or doorway's light, spilt on the stones before it. */
@@ -296,21 +391,31 @@ function eaveShade(c: Ctx, x: number, y: number, w: number, deep: number) {
   c.fillRect(x, y, w, deep);
 }
 
-/** A house's shade on the street: the moon stands behind the row, left. */
+/** The houses' shade on the street, one to each, the gaps moonlit. */
 export const houseShade = (c: Ctx, houses: readonly House[]) =>
   castShade(
     c,
     (s) => {
-      for (const { x0, x1, tall } of houses) {
-        const reach = tall * 0.36;
-        s.beginPath();
-        s.moveTo(x0 - 20, KERB + 4);
-        s.lineTo(x1 + 20, KERB + 4);
-        s.lineTo(x1 + 20 + reach * 0.9, KERB + reach);
-        s.lineTo(x0 - 20 + reach * 0.9, KERB + reach);
-        s.closePath();
-        s.fill();
-      }
+      for (const { x0, x1, tall } of houses)
+        thrown(s, x0 - 14, x1 + 14, KERB + 2, tall * 0.34);
     },
-    12,
+    7,
   );
+
+/** The hook under a house's eaves a string is tied to, on its near side. */
+export function eaveHook(
+  c: Ctx,
+  h: House,
+  side: -1 | 1,
+  inward = 0,
+): readonly [number, number] {
+  const x = side < 0 ? h.x0 + inward : h.x1 - inward,
+    y = measure(h).top + 12;
+  c.beginPath();
+  c.moveTo(x, y - 3);
+  c.lineTo(x, y + 4);
+  c.arc(x, y + 7, 3, -Math.PI / 2, Math.PI * 0.9);
+  c.lineCap = "round";
+  rod(c, 2.4, css(GARDEN.iron));
+  return [x, y + 9];
+}

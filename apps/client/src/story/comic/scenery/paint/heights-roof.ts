@@ -2,13 +2,14 @@
  * Up on a pillow roof of Pillow Port (chapter 4, panel 5): its crown, wide
  * enough to sit on, a neighbour's chimney close by with a nightcap on it,
  * and the dock far down behind. The sky and the sea of cloud are
- * heights-far's.
+ * heights-dusk's.
  */
 import { FRAME } from "../vale-frame";
 import { css, ink, mix, type Ctx } from "./brush";
 import { duskShade, form, groundShade } from "./heights-form";
 import { HEIGHTS, type HeightsLight } from "./heights-light";
-import { cotton } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+
 import {
   flagPath,
   floatingStone,

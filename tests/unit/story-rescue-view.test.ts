@@ -69,6 +69,9 @@ function phase(tries = 0, king: NobodyLeavesState["king"] | null = null) {
   return { a, seal, view };
 }
 
+/** Where the plate's fighter is drawn: a sealed friend's doesn't ask. */
+const DRAWN = { fighter: { x: 0, y: 0 }, px: 1 };
+
 describe("Nobody Leaves on the HUD", () => {
   beforeEach(async () => {
     await setLocale("en");
@@ -134,7 +137,7 @@ describe("a sealed friend's name", () => {
         x: other,
       });
     a.time += since;
-    return keeperPlate(a.snapshot(), "p1");
+    return keeperPlate(a.snapshot(), "p1", DRAWN);
   };
 
   it("fades out as the bubble closes, and back in at its spot", () => {
@@ -152,7 +155,7 @@ describe("a sealed friend's name", () => {
 
   it("is always there for a friend who isn't sealed", () => {
     const { a } = phase();
-    expect(keeperPlate(a.snapshot(), "p1")).toBe(1);
+    expect(keeperPlate(a.snapshot(), "p1", DRAWN)).toBe(1);
   });
 
   it("go once the fifth island is up, and yours stays", () => {

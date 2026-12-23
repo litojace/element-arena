@@ -21,6 +21,7 @@ import { brassRail } from "./brass";
 import { PROM } from "./promenade-palette";
 import { TAU, glint } from "./promenade-props";
 import { inkAt } from "./promenade-view";
+import { rod } from "./gardens-build";
 
 export interface RackBox {
   x: number;
@@ -339,9 +340,7 @@ function hung(c: Ctx, x: number, y: number, costume: Costume, seed: number) {
   c.beginPath();
   c.moveTo(x - hem - 6, y + long - 9);
   c.quadraticCurveTo(x, y + long - 3, x + hem + 6, y + long - 9);
-  c.lineWidth = 9;
-  c.strokeStyle = css(trim, 0.92);
-  c.stroke();
+  rod(c, 9, css(trim, 0.92));
   if (seed % 2) {
     c.fillStyle = css(tone(trim, -0.1));
     c.fillRect(x - 40, y + 68, 80, 11);

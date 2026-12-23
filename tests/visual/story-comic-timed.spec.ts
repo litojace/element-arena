@@ -202,57 +202,53 @@ test("words said later cover nobody's earlier ones", async ({ browser }) => {
     "vi",
     PHONE,
   );
-  const [first, , last] = await page
+  const boxes = await page
     .locator(".story-comic .sc-bubble")
     .evaluateAll((all) =>
       all.map((b) => {
-        const slot = b.parentElement as HTMLElement;
-        const bubble = b as HTMLElement;
-        const top = slot.offsetTop + bubble.offsetTop;
-        const tag = bubble.querySelector<HTMLElement>(".sc-who");
-        return {
-          top: top + (tag?.offsetTop ?? 0),
-          foot: top + bubble.offsetHeight,
-          resumed: bubble.classList.contains("is-resumed"),
-        };
+        const { left, right, top, bottom } = b.getBoundingClientRect();
+        return { left, right, top, bottom };
       }),
     );
-  expect(last.top).toBeGreaterThanOrEqual(first.foot);
-  expect(first.resumed, "the first hands its tail to the later one").toBe(true);
+  expect(boxes).toHaveLength(3);
+  const apart = (a: (typeof boxes)[0], b: (typeof boxes)[0]) =>
+    a.right <= b.left ||
+    b.right <= a.left ||
+    a.bottom <= b.top ||
+    b.bottom <= a.top;
+  for (const [i, a] of boxes.entries())
+    for (const b of boxes.slice(i + 1)) expect(apart(a, b)).toBe(true);
   await context.close();
 });
 
-// Two Echoes sat in front of the boat they had taken (chapter 2).
-test("a scene's piece can stand before who is in its layer", async ({
+// A place's light grades its cast's colours with a filter; it once took the
+// one that makes a silhouette black, so "you" stood there in full colour
+// wherever the still shows: on Low graphics, and as a page turns.
+test("a shadow on the wall is black in its still too, under moonlight", async ({
   browser,
 }) => {
   const { context, page } = await openComic(
     browser,
     comicOf({
-      backdrop: "shallows-stowaways",
+      backdrop: "gardens-workshop",
       actors: [
         {
-          who: "tidefin",
+          who: "you",
           pose: "idle",
           facing: "right",
-          layer: "mid",
-          noShadow: true,
-          spot: { x: 64, bottom: 79, height: 13 },
+          silhouette: true,
+          spot: SPOT,
         },
       ],
     }),
     "en",
     PHONE,
+    { before: () => localStorage.setItem("ea-graphics", "low") },
   );
-  await expect(page.locator(".sc-layer.is-mid .sc-figures")).toHaveCount(1);
-  expect(
-    await page
-      .locator(".sc-panel.is-shown .sc-layer.is-mid")
-      .evaluate((layer) =>
-        [...layer.children].map(
-          (e) => (e as HTMLElement).dataset.picture ?? e.classList[0],
-        ),
-      ),
-  ).toEqual(["shallows-dock", "sc-figures", "shallows-roof-boat"]);
+  await expect(page.locator(".sc-panel.is-light-moon")).toHaveCount(1);
+  await expect(page.locator(".sc-actor.is-silhouette")).toHaveCSS(
+    "filter",
+    "brightness(0)",
+  );
   await context.close();
 });

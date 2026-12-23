@@ -507,24 +507,6 @@ export function lightsOf(o: House) {
   };
 }
 
-/** Its ridge, end to end: over the middle of the house's depth. */
-const ridgeOf = ({ x0, x1, ridge, deep }: House) =>
-  [back([x0, ridge], deep / 2), back([x1, ridge], deep / 2)] as const;
-
-/** Where the boat on its ridge has its keel, if there is one. */
-const keelOf = (o: House, at: number): readonly [number, number] => {
-  const [x, y] = lerp(...ridgeOf(o), at);
-  return [x, y - 6];
-};
-
-/** The boat on a house's roof alone, just as `stiltHouse` leaves it there:
- *  to lay over who sits in it. */
-export function boatOnRoof(c: Ctx, o: House) {
-  if (!o.boat) return;
-  const [x, y] = keelOf(o, o.boat.at);
-  rowboat(c, x, y - 1, o.boat.size, o.boat);
-}
-
 /** One house on its stilts, whole: legs, end wall, front, roof, fittings. */
 export function stiltHouse(c: Ctx, o: House) {
   const { x0, x1, floor, eave, ridge, sand, deep } = o;
@@ -691,7 +673,8 @@ export function stiltHouse(c: Ctx, o: House) {
   const over = 20;
   const ox0 = x0 - (right ? 12 : over),
     ox1 = x1 + (right ? over : 12);
-  const [r0, r1] = ridgeOf(o);
+  const r0 = back([x0, ridge], deep / 2),
+    r1 = back([x1, ridge], deep / 2);
   const drop = 15;
   shingles(c, r0, r1, [ox0, eave + drop], [ox1, eave + drop], {
     col: o.roof,
@@ -725,8 +708,9 @@ export function stiltHouse(c: Ctx, o: House) {
     { seed: o.seed + 14, width: 11, line: 2 },
   );
   if (o.boat) {
+    const at = lerp(r0, r1, o.boat.at);
     const slope: Pts = [r0, r1, [ox1, eave + drop], [ox0, eave + drop]];
-    parkedBoat(c, ...keelOf(o, o.boat.at), o.boat, slope);
+    parkedBoat(c, at[0], at[1] - 6, o.boat, slope);
   }
   // The sign on its bracket, over the end wall, clear of the door.
   if (o.sign) hangingSign(c, near + (right ? -46 : 46), eave + 34, wall * 0.29);

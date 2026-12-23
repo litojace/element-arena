@@ -19,6 +19,7 @@ import { pottedPalm } from "./promenade-planting";
 import { inkAt } from "./promenade-view";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { sunPanels } from "./sun-atrium-hall";
+import { rod } from "./gardens-build";
 
 const MIDDLE = 1800;
 /** Two leaves, ajar. */
@@ -117,14 +118,10 @@ function leaf(c: Ctx, side: -1 | 1) {
   const [rx, ry] = [inner + side * 38, top + (foot - top) * 0.56];
   c.beginPath();
   c.arc(rx, ry, 15, 0, Math.PI * 2);
-  c.strokeStyle = css(PROM.goldShade);
-  c.lineWidth = 8;
-  c.stroke();
+  rod(c, 8, css(PROM.goldShade));
   c.beginPath();
   c.arc(rx, ry - 1, 15, 0, Math.PI * 2);
-  c.strokeStyle = css(PROM.goldLit);
-  c.lineWidth = 4;
-  c.stroke();
+  rod(c, 4, css(PROM.goldLit));
 }
 
 /** Two broad steps up to them. */

@@ -35,7 +35,7 @@ import {
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
-import { GUESTS, isGuest } from "./cast";
+import { GUESTS, isGuest, roomOf } from "./cast";
 import { championAssets, championRig, facingAssets } from "./cast/champion";
 import { withStars } from "./cast/seeing-stars";
 import { glassesPictures, withGlasses } from "./cast/sunglasses";
@@ -47,7 +47,22 @@ import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import { restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
-import { ROOM, layOutStills, splitSheets } from "./still-sheet";
+import { layOutStills, splitSheets } from "./still-sheet";
+
+/** What stands in front of a panel's cast. */
+const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light";
+
+/**
+ * The first thing of the panel's camera layer in front of its cast. One that
+ * comes or slides is inside a wrapper (timed-picture.ts): then that. (A prop
+ * in front within a scenery layer is behind the cast with that layer.)
+ */
+const firstInFront = (host: HTMLElement) =>
+  Array.from(host.children).find(
+    (n) =>
+      n.matches(IN_FRONT) ||
+      (n.matches(".sc-timed") && n.querySelector(IN_FRONT)),
+  ) ?? null;
 
 /** An actor of the playing panel, with its pose's still picture. */
 export interface LiveActor {
@@ -229,13 +244,18 @@ export class ComicRigGame {
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 
-  /** Lets the figure at `index` fade or turn over as one, if it ever does. */
-  private whole({ echo, comes, leaves, turned }: ComicActor, index: number) {
-    if (!echo && !comes && !leaves && !turned) return undefined;
+  /** Lets the figure at `index` fade as one, if it ever isn't whole. */
+  private whole(a: ComicActor, index: number) {
+    if (!a.echo && !a.comes && !a.leaves && !a.silhouette) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
-    const whole = new WholeFigure(this.scene, middle - half, middle + half);
-    whole.misted = echo === "misted";
+    const whole = new WholeFigure(
+      this.scene,
+      middle - half,
+      middle + half,
+      a.silhouette,
+    );
+    whole.misted = a.echo === "misted";
     return whole;
   }
 
@@ -252,7 +272,7 @@ export class ComicRigGame {
   /** Poses painted `zoom` px a rig unit, by their keys: a frame a sheet. */
   private paint(orders: readonly PoseOrder[], zoom: number) {
     return new Map(
-      splitSheets(orders, () => ROOM, zoom).flatMap((sheet) =>
+      splitSheets(orders, roomOf, zoom).flatMap((sheet) =>
         this.paintSheet(sheet, zoom),
       ),
     );
@@ -264,7 +284,7 @@ export class ComicRigGame {
     zoom: number,
   ): [string, PaintedPose][] {
     const { game, scene } = this;
-    const { cells, width, height } = layOutStills(unique.map(() => ROOM));
+    const { cells, width, height } = layOutStills(unique.map(roomOf));
     game.scale.resize(width * zoom, height * zoom);
     scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     const rigs = unique.map((o, i) => this.rig(o, i));
@@ -318,7 +338,7 @@ export class ComicRigGame {
       width: rect.width,
       height: rect.height,
       closest,
-      watch: new ResizeObserver(() => this.fit()),
+      watch: new ResizeObserver(() => this.refit()),
       still,
     };
     this.playing = playing;
@@ -326,20 +346,27 @@ export class ComicRigGame {
     game.canvas.setAttribute("aria-hidden", "true");
     // Over the backdrop and the stills, under the near layer (a tuft, dirt
     // flying past), the front props and the scene's light, which stay in
-    // front of the cast. (The host's own: a prop in front within the middle
-    // layer is behind the cast with that layer.)
-    host.insertBefore(
-      game.canvas,
-      host.querySelector(
-        ":scope > .sc-layer.is-near, :scope > .is-front, :scope > .sc-light",
-      ),
-    );
+    // front of the cast.
+    host.insertBefore(game.canvas, firstInFront(host));
     this.fit();
     playing.watch.observe(host);
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {
       if (this.playing === playing) shown();
     });
     game.loop.wake();
+  }
+
+  /**
+   * The panel's box changed: the canvas follows. An observer also calls once
+   * as it starts to watch, the size unchanged: setting a canvas's size wipes
+   * it, and the panel would show its first frame empty.
+   */
+  private refit() {
+    const p = this.playing;
+    if (!p) return;
+    if (p.host.offsetWidth === p.width && p.host.offsetHeight === p.height)
+      return;
+    this.fit();
   }
 
   /** The canvas at the panel's size, sharp on this screen, its cast's art
@@ -421,8 +448,10 @@ export class ComicRigGame {
           speed: f.speed,
           mood: f.mood,
           crest: f.crest,
-          reach: f.reach,
+          arms: f.arms,
           worn: f.worn,
+          bears: f.bears,
+          asleep: f.asleep,
           ms,
         },
         x,
@@ -431,17 +460,7 @@ export class ComicRigGame {
         scale,
         c.whole ? 1 : f.alpha,
       );
-      if (c.whole) {
-        c.whole.alpha = f.alpha;
-        const { turned } = c.actor;
-        if (turned)
-          c.whole.turned = {
-            by: (turned * Math.PI) / 180,
-            // Its middle: where its still turns too (panel-nodes.ts).
-            x: (x + (scale * (figure.left + figure.right)) / 2) * this.density,
-            y: (y + (scale * (figure.top + figure.bottom)) / 2) * this.density,
-          };
-      }
+      if (c.whole) c.whole.alpha = f.alpha;
       if (c.shade) followShade(c.shade, f, p.width);
     }
   }

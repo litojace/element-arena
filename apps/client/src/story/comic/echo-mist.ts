@@ -6,7 +6,7 @@
 import type { ComicActor } from "./comic-types";
 
 /** How see-through an Echo is in the open, and with mist in it. */
-const ECHO_ALPHA = 0.58;
+export const ECHO_ALPHA = 0.65;
 const MISTED_ALPHA = 0.9;
 /** The mist: Promenade marble in the shade, over the figure's own colors. */
 const MIST = "rgba(232, 226, 232, 0.36)";

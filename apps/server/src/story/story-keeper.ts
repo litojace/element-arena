@@ -8,7 +8,7 @@
  * - The boss's health × STORY_KEEPER.health (its Encore: encoreHealth), or
  *   the Keeper's own numbers (StoryKeeper.health); in an Encore its hits
  *   may take more too (StoryKeeper.encoreDamage).
- * - No rites.
+ * - No rites; the raid's random trait, and a Gilded boss, in an Encore only.
  * - The Keeper's story phase, its cues and its allies' hint, from its own
  *   file (keepers/keepers.ts; a Keeper without one isn't built yet).
  *
@@ -77,6 +77,7 @@ export function keeperRules(arena: RaidArena, run: StoryRun) {
     health: plan.encore ? health.encore : health.trail,
     damage: plan.encore ? keeper?.encoreDamage : undefined,
     rites: false,
+    rolls: plan.rolls,
     companions: run.allyIds,
   };
   const seats = { playerId, allies: run.allyIds, encore: plan.encore };

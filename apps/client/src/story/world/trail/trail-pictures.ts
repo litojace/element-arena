@@ -2,8 +2,7 @@
  * The trails' painted pictures, as the game loads them (docs/story-trail.md):
  * WebP made by scripts/trail-paint from trail/paint/, never painted in the
  * game. `loadTrailPictures` downloads and decodes a chapter's pictures, and
- * the comic's clouds and birds its sky borrows (its place's own; none by
- * night), before its trail shows
+ * the comic's clouds and birds its sky borrows, before its trail shows
  * (so no ink flashes before the painting), and keeps them for the next
  * look.
  */
@@ -19,32 +18,20 @@ const URLS = import.meta.glob<string>("./painted/*.webp", {
 export interface TrailPictures {
   far: string;
   ground: string;
-  /** What drifts over the sky; none by night. */
-  clouds?: string;
-  birds?: string;
+  clouds: string;
+  birds: string;
 }
-
-/** The comic's pictures that move over each chapter's sky. */
-const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
-  {
-    c1: { clouds: "vale-clouds", birds: "vale-birds" },
-    // Dusk: its clouds are painted with the sky and the sea, no bird is up.
-    c4: {},
-    // The Glare: its clouds are washed into the sky, every bird indoors.
-    c5: {},
-  };
 
 /** The addresses of a chapter's pictures, or null when it has none yet. */
 export function trailPictureUrls(chapter: string): TrailPictures | null {
   const far = URLS[`./painted/trail-${chapter}-far.webp`];
   const ground = URLS[`./painted/trail-${chapter}-ground.webp`];
   if (!far || !ground) return null;
-  const { clouds, birds } = OVERHEAD[chapter] ?? {};
   return {
     far,
     ground,
-    ...(clouds && { clouds: comicPictureUrl(clouds) }),
-    ...(birds && { birds: comicPictureUrl(birds) }),
+    clouds: comicPictureUrl("vale-clouds"),
+    birds: comicPictureUrl("vale-birds"),
   };
 }
 

@@ -23,19 +23,14 @@ export interface WorldRegion {
   at: readonly [x: number, y: number];
 }
 
-/**
- * Placed so no name, note or star count covers another with every chapter
- * out, on every screen and in every language (tests/visual/
- * story-map.spec.ts, "every region open").
- */
 export const WORLD_REGIONS: readonly WorldRegion[] = [
   { order: 1, keeper: "grumblecrag", at: [17, 58] },
-  { order: 2, keeper: "tidewyrm", at: [4, 26] },
-  { order: 3, keeper: "gloomshade", at: [28.5, 8] },
-  { order: 4, keeper: "somnara", at: [54.5, 9] },
-  { order: 5, keeper: "prismatail", at: [79.5, 7] },
-  { order: 6, keeper: "emberwing", at: [86.5, 34] },
-  { order: 7, keeper: "storm-twins", at: [90.5, 68] },
+  { order: 2, keeper: "tidewyrm", at: [8, 26] },
+  { order: 3, keeper: "gloomshade", at: [25, 8] },
+  { order: 4, keeper: "somnara", at: [44, 9] },
+  { order: 5, keeper: "prismatail", at: [64, 16] },
+  { order: 6, keeper: "emberwing", at: [86, 33] },
+  { order: 7, keeper: "storm-twins", at: [89, 68] },
   { order: 8, keeper: null, at: [68, 84] },
 ];
 

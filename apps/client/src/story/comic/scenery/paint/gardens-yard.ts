@@ -14,6 +14,7 @@ import {
   css,
   fbm,
   hash01,
+  hex,
   ink,
   mix,
   rng,
@@ -23,10 +24,23 @@ import {
   valueNoise,
   type Ctx,
 } from "./brush";
+import {
+  duskveilLantern,
+  OWN,
+  OWN_FLAME,
+  type LanternFlame,
+} from "./duskveil-lantern";
 import { litPaper, stoneBlock, tileRoof, type Pt, rod } from "./gardens-build";
 import { glowPoint } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
-import { CHERRY, EVERGREEN, MAPLE, cloudTree, petals } from "./gardens-plants";
+import {
+  CHERRY,
+  EVERGREEN,
+  MAPLE,
+  cloudTree,
+  ivy,
+  petals,
+} from "./gardens-plants";
 import {
   crescentMoon,
   farHills,
@@ -48,7 +62,7 @@ const { w: W, h: H } = FRAME;
 type Group = "posts" | "hung";
 
 /** Eye level, and the wall's foot. */
-const EYE = 520,
+export const EYE = 520,
   FOOT = 628;
 
 /** The four posts: the far pair by the wall, the near pair at the sides. */
@@ -59,13 +73,17 @@ const POSTS: readonly { x: number; y: number; h: number }[] = [
   { x: 2750, y: 790, h: 348 },
 ];
 
+/** A flagstone's side, and the world units in one step of depth. */
+export const FLAG = 300,
+  DEEP = 700;
+
 /** The flagstones: big worn squares, a course of moss between them. */
-function flags(c: Ctx) {
+export function flags(c: Ctx) {
   texture(c, 0, FOOT - 6, W, H - FOOT + 6, 1, (px, py) => {
     const z = 250 / (py - EYE),
       x = (px - W / 2) * z,
-      d = z * 700;
-    const size = 300;
+      d = z * DEEP;
+    const size = FLAG;
     const wob = (fbm(x / 60, d / 60, 11, 2) - 0.5) * 16;
     const u = x / size + 0.5,
       v = d / size;
@@ -126,7 +144,7 @@ function niche(c: Ctx, x: number, y: number, s: number): Lamp {
 }
 
 /** The low wall: courses of stone, coping, pillars with pointed caps, ivy. */
-function wall(c: Ctx) {
+export function wall(c: Ctx) {
   const top = WALL_TOP + 26,
     rows = 4,
     rowH = (FOOT - top) / rows;
@@ -159,26 +177,18 @@ function wall(c: Ctx) {
     pillar(c, x, top);
     niche(c, x, FOOT - 74, 17);
   }
-  // Ivy over the coping, in hanging swags.
-  const r = rng(23);
-  for (const x of [330, 1000, 1210, 1700, 2180, 2560, 2930, 3330])
-    for (let k = 0; k < 90; k++) {
-      const t = r();
-      c.fillStyle = css(
-        mix(GARDEN.hedgeDeep, GARDEN.hedgeLit, r() * 0.75 * (1 - t * 0.5)),
-      );
-      c.beginPath();
-      c.ellipse(
-        x + (r() - 0.5) * 130 * (1 - t * 0.75) + Math.sin(t * 5 + x) * 12,
-        WALL_TOP + 24 + t * 112,
-        4 + r() * 4,
-        3 + r() * 3,
-        r() * 3,
-        0,
-        Math.PI * 2,
-      );
-      c.fill();
-    }
+  // Ivy grown over the coping from the garden behind.
+  [330, 1000, 1210, 1700, 2180, 2560, 2930, 3330].forEach((x, i) =>
+    ivy(
+      c,
+      x,
+      WALL_TOP + 8,
+      84 + ((i * 37) % 60),
+      130 + ((i * 29) % 40),
+      7,
+      230 + i,
+    ),
+  );
 }
 
 function pillar(c: Ctx, x: number, top: number) {
@@ -201,18 +211,19 @@ function pillar(c: Ctx, x: number, top: number) {
     [x + half + 12, top - 12],
   ];
   stoneBlock(c, cap, 77, 0.12, 0.03);
-  // Its far slope turns from the moon.
+  // The slope away from the moon, which stands over the yard's middle.
+  const away = x < W / 2 ? -1 : 1;
   trace(c, [
     [x, top - 62],
-    [x + half + 12, top - 12],
-    [x + 10, top - 12],
+    [x + away * (half + 12), top - 12],
+    [x + away * 10, top - 12],
   ]);
   c.fillStyle = css(GARDEN.stoneDeep, 0.4);
   c.fill();
 }
 
 /** The trees of the garden outside, over the wall. */
-function beyond(c: Ctx) {
+export function beyond(c: Ctx) {
   for (const [x, h, seed, crown, lean] of [
     [160, 330, 1, CHERRY, 1],
     [560, 260, 2, EVERGREEN, -1],
@@ -246,7 +257,17 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
     c,
     (g) => {
       g.beginPath();
-      g.ellipse(x + 5 * s, y, 21 * s, 4.6 * s, 0, 0, Math.PI * 2);
+      // Away from the moon in the middle, and from Duskveil's lantern.
+      const away = Math.sign(x - W / 2);
+      g.ellipse(
+        x + away * 8 * s,
+        y + 2 * s,
+        24 * s,
+        4.4 * s,
+        away * 0.08,
+        0,
+        Math.PI * 2,
+      );
       g.fill();
     },
     6,
@@ -304,48 +325,51 @@ function lanternPost(c: Ctx, x: number, y: number, h: number): Lamp {
 }
 
 /**
- * Duskveil's lantern (creature-design.ts, "duskveil") hung on the far post
- * at the left, by its crook's ring: the only light once the rest are out.
+ * Duskveil's lantern (duskveil-lantern.ts), hung on the far post at the
+ * left by an arm: the only light once the rest are out. What it throws is
+ * warm, as it has been all night; its flame is the champion's own teal, and
+ * turns amber once it hangs there (`hungWarm`, faded in by the comic).
  */
-const HUNG = { x: POSTS[0].x + 47, y: POSTS[0].y - 118, s: 2.5 };
+const HUNG = { x: POSTS[0].x + 64, y: POSTS[0].y - 100, s: 1.5 };
+/** The post's lower rim (lanternPost), where the arm is clamped on. */
+const RIM = { x: POSTS[0].x + 27, y: POSTS[0].y - 114 };
+
+function hungLantern(g: Ctx, flame: LanternFlame) {
+  const { x, s } = HUNG;
+  const frame = css(hex(OWN.dark));
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(RIM.x, RIM.y);
+  g.lineTo(RIM.x + 10, RIM.y);
+  g.quadraticCurveTo(x, RIM.y - 1, x, RIM.y + 9);
+  rod(g, 2.4 * s, frame);
+  // The clamp round the rim; the ring the lantern hangs by.
+  g.fillStyle = frame;
+  g.fillRect(RIM.x - 5, RIM.y - 7, 9, 14);
+  g.beginPath();
+  g.arc(x, RIM.y + 11, 2.6 * s, 0, Math.PI * 2);
+  rod(g, 1.3 * s, frame);
+  duskveilLantern(g, HUNG, flame);
+}
+
 const hung: Lamp = {
   x: HUNG.x,
-  y: HUNG.y + 30,
+  y: HUNG.y + 15,
   reach: 720,
-  pool: { x: HUNG.x + 170, y: POSTS[0].y + 74, rx: 620, ry: 132 },
-  power: 1.15,
+  pool: { x: HUNG.x + 24, y: POSTS[0].y + 40, rx: 640, ry: 128 },
+  power: 1.05,
   halo: 230,
-  shine: (g) => {
-    const { x, y, s } = HUNG;
-    const at = (dx: number, dy: number): Pt => [x + dx * s, y + dy * s];
-    const iron = css(tone(GARDEN.iron, -0.35));
-    g.lineCap = "round";
-    // The arm it hangs from, out of the post.
-    g.beginPath();
-    g.moveTo(POSTS[0].x + 6, y - 7 * s);
-    g.quadraticCurveTo(x - 6 * s, y - 13 * s, x, y - 5 * s);
-    rod(g, 2.4 * s, iron);
-    g.beginPath();
-    g.moveTo(...at(0, -5));
-    g.lineTo(...at(0, 2));
-    rod(g, 1.4 * s, iron);
-    trace(g, [at(-8, 2), at(8, 2), at(6, 25), at(-6, 25)]);
-    g.fillStyle = css(GARDEN.amberDeep);
-    g.fill();
-    g.save();
-    g.clip();
-    litPaper(g, x - 8 * s, y + 2 * s, 16 * s, 23 * s, 0.55);
-    g.restore();
-    trace(g, [at(-8, 2), at(8, 2), at(6, 25), at(-6, 25)]);
-    rod(g, 2 * s, iron);
-    g.beginPath();
-    g.moveTo(...at(-9, 1.5));
-    g.lineTo(...at(9, 1.5));
-    g.moveTo(...at(-7, 26));
-    g.lineTo(...at(7, 26));
-    rod(g, 3 * s, iron);
-  },
+  // The lantern itself is a picture over its light (`hungOwn`), so the glow
+  // in the air doesn't wash its black frame out.
+  shine: () => {},
 };
+
+/** The lantern as it is hung up, its flame the champion's own. */
+export const hungOwn = (c: Ctx) => hungLantern(c, OWN_FLAME);
+
+/** The same lantern with its flame gone amber, to lie over the teal one. */
+export const hungWarm = (c: Ctx) =>
+  hungLantern(c, { glow: GARDEN.amber, heart: GARDEN.flame, air: 1 });
 
 function daylight(c: Ctx, lamps: Lamps<Group>) {
   beyond(c);

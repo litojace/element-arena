@@ -12,6 +12,7 @@ import {
   clamp01,
   css,
   fbm,
+  hash01,
   ink,
   mix,
   pen,
@@ -22,14 +23,6 @@ import {
 } from "./brush";
 import { form } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
-import {
-  frontRim,
-  hang,
-  onTurf,
-  rockFoot,
-  rockUnder,
-  topRim,
-} from "./heights-outline";
 import { cracks, rockFace, root } from "./heights-rock";
 
 export interface Stone {
@@ -44,16 +37,6 @@ export interface Stone {
   crystals?: readonly Crystal[];
   /** A stretch of the front edge (0..1, and how far to each side) no root goes over: one right under a thing standing there reads as its tail. */
   bare?: { at: number; wide: number };
-  /** How square its top is: 1 (none said) an ellipse, less a fuller one, broad at its ends. */
-  full?: number;
-  /** Its east half runs straight, then rounds off over this far. */
-  cap?: number;
-  /**
-   * Seen whole, both ends of it: its rock follows the lip right out to them,
-   * roots hang only where there is rock behind them, and the grass over the
-   * lip runs on as one edge. (A picture's stones run out of the picture.)
-   */
-  whole?: boolean;
 }
 /** A cluster of amethysts in a stone's rock. */
 export interface Crystal {
@@ -71,12 +54,49 @@ export const on = (s: Stone, u: number, v: number): [number, number] => [
   s.y + v * s.ry,
 ];
 
+const EDGE = 44;
+/** The top's outline: an ellipse worn uneven. */
+function topRim(s: Stone): [number, number][] {
+  return Array.from({ length: EDGE }, (_, i) => {
+    const a = (i / EDGE) * Math.PI * 2;
+    const k =
+      0.95 +
+      (fbm(Math.cos(a) * 2 + 5, Math.sin(a) * 2, s.seed, 3) - 0.5) * 0.22;
+    return [s.x + Math.cos(a) * s.rx * k, s.y + Math.sin(a) * s.ry * k];
+  });
+}
+/** The front half of the rim, from the left end to the right. */
+function frontRim(s: Stone) {
+  return topRim(s)
+    .slice(0, EDGE / 2 + 1)
+    .reverse();
+}
+/** How far the rock hangs at `t` across the stone (0..1): roots of rock,
+ *  none past its `depth` (the clouds there hide every point). */
+function hang(s: Stone, t: number) {
+  const body = Math.sin(Math.PI * clamp01(t)) ** 0.75;
+  const spike = Math.abs(((t * 6.3 + hash01(s.seed) * 2) % 1) - 0.5) * 2;
+  const n = fbm(t * 7, 2, s.seed + 3, 3);
+  return (
+    s.depth * body * Math.min(1, 0.42 + 0.4 * n + 0.42 * spike * (0.5 + n))
+  );
+}
+
 /** The stone: its rock, its turf, tufts over the lip, a crystal seam. */
 export function floatingStone(c: Ctx, s: Stone, light: HeightsLight) {
   const front = frontRim(s);
   const x0 = front[0][0],
     x1 = front[front.length - 1][0];
-  const under = rockFoot(s, front);
+  const under: [number, number][] = [];
+  const N = 60;
+  for (let i = N; i >= 0; i--) {
+    const t = i / N;
+    // It draws in under the lip, then hangs.
+    const x =
+      s.x + (x0 + (x1 - x0) * t - s.x) * (0.985 - 0.1 * Math.sin(Math.PI * t));
+    const j = Math.min(front.length - 1, Math.round(t * (front.length - 1)));
+    under.push([x, front[j][1] + 4 + hang(s, t)]);
+  }
   const rock = [...front, ...under];
   const top = s.y - s.ry,
     bottom = s.y + s.ry + s.depth * 1.3;
@@ -113,29 +133,19 @@ export function floatingStone(c: Ctx, s: Stone, light: HeightsLight) {
   crystals(c, s, front, light);
   turf(c, s, light);
   // Roots that found their way over the edge.
-  for (const { x, y, long, seed } of rootsOf(s, front, under, r))
-    root(c, x, y + 3, long, seed, light);
-}
-
-/** How far down the rock behind it a root may reach, and the shortest one. */
-const ROOT_REACH = 0.7;
-const ROOT_LEAST = 18;
-
-/** The roots over its lip, a whole stone's only where rock is behind them. */
-export function rootsOf(
-  s: Stone,
-  front: readonly [number, number][],
-  foot: readonly [number, number][],
-  r: () => number,
-) {
-  const count = Math.max(2, Math.round(s.rx / 75));
-  return Array.from({ length: count }, (_, i) => {
-    const t = 0.16 + ((i + r() * 0.7) / count) * 0.7;
-    const [x, y] = front[Math.round(rootAt(s, t) * (front.length - 1))];
-    const long = 26 + hang(s, t) * (0.2 + r() * 0.3);
-    const most = s.whole ? rockUnder(foot, x, y) * ROOT_REACH : Infinity;
-    return { x, y, long: Math.min(long, most), seed: s.seed * 31 + i * 7 };
-  }).filter(({ long }) => long >= ROOT_LEAST);
+  const roots = Math.max(2, Math.round(s.rx / 75));
+  for (let i = 0; i < roots; i++) {
+    const t = 0.16 + ((i + r() * 0.7) / roots) * 0.7;
+    const [x, y] = along(rootAt(s, t));
+    root(
+      c,
+      x,
+      y + 3,
+      26 + hang(s, t) * (0.2 + r() * 0.3),
+      s.seed * 31 + i * 7,
+      light,
+    );
+  }
 }
 
 /** Where a root goes over the edge: `t` along it, or well to the side of what stands there. */
@@ -234,54 +244,25 @@ function turf(c: Ctx, s: Stone, light: HeightsLight) {
   ink(c, 2, 0.4);
   // Tufts hanging over the lip.
   const r = rng(s.seed + 13);
-  for (const { x, y, hangs, slope } of lipSpots(s, r)) {
-    const h = (5 + r() * 10) * hangs,
-      lean = (r() - 0.5) * 7 * hangs;
-    c.beginPath();
-    c.moveTo(x - 4, y - 2 - 4 * slope);
-    c.quadraticCurveTo(x - 2 + lean, y + h * 0.5, x + lean, y + h);
-    c.quadraticCurveTo(
-      x + 3 + lean * 0.5,
-      y + h * 0.5,
-      x + 4,
-      y - 2 + 4 * slope,
-    );
-    c.closePath();
-    const u = (x - s.x) / s.rx;
-    c.fillStyle = css(
-      lit(r() < 0.5 ? HEIGHTS.turf : HEIGHTS.turfDeep, light.side * u, light),
-    );
-    c.fill();
-  }
-}
-
-/** Between two blades over a whole stone's lip, in units along it. */
-const BLADE = 5.4;
-
-/**
- * Where the grass hangs over the lip, how freely (0..1), and how the lip
- * slopes there. Round a whole stone's ends it shortens to nothing as the
- * edge turns away: grass hangs down, not out from a side.
- */
-function* lipSpots(s: Stone, r: () => number) {
   const front = frontRim(s);
-  for (let i = 1; i < front.length - 1; i++) {
-    const [ax, ay] = front[i],
-      [bx, by] = front[i + 1];
-    const long = Math.hypot(bx - ax, by - ay);
-    const level = clamp01(((bx - ax) / long - 0.2) / 0.6);
-    const n = s.whole ? Math.floor(long / BLADE + r()) : Math.ceil(s.rx / 60);
-    if (s.whole && level < 0.35) continue;
-    for (let k = 0; k < n; k++) {
+  for (let i = 1; i < front.length - 1; i++)
+    for (let k = 0; k < Math.ceil(s.rx / 60); k++) {
       const t = r();
-      yield {
-        x: ax + (bx - ax) * t,
-        y: ay + (by - ay) * t,
-        hangs: s.whole ? level : 1,
-        slope: s.whole ? Math.max(-1, Math.min(1, (by - ay) / (bx - ax))) : 0,
-      };
+      const x = front[i][0] + (front[i + 1][0] - front[i][0]) * t,
+        y = front[i][1] + (front[i + 1][1] - front[i][1]) * t;
+      const h = 5 + r() * 10,
+        lean = (r() - 0.5) * 7;
+      c.beginPath();
+      c.moveTo(x - 4, y - 2);
+      c.quadraticCurveTo(x - 2 + lean, y + h * 0.5, x + lean, y + h);
+      c.quadraticCurveTo(x + 3 + lean * 0.5, y + h * 0.5, x + 4, y - 2);
+      c.closePath();
+      const u = (x - s.x) / s.rx;
+      c.fillStyle = css(
+        lit(r() < 0.5 ? HEIGHTS.turf : HEIGHTS.turfDeep, light.side * u, light),
+      );
+      c.fill();
     }
-  }
 }
 
 /** Paint only on a stone's top: a shade that reaches its edge stops there. */
@@ -293,19 +274,6 @@ export function onTop(c: Ctx, s: Stone, draw: () => void) {
   c.restore();
 }
 
-/** How far inside a whole stone's rim its tufts and flowers have their feet. */
-export const FOOT_IN = 6;
-
-/** Where the meadow's tufts grow: every foot on the turf of a whole stone. */
-export function meadowSpots(s: Stone, n: number, r: () => number) {
-  return Array.from({ length: n }, () => {
-    if (s.whole) return on(s, r() * 2 - 1, r() * 2 - 1);
-    const a = r() * Math.PI * 2,
-      d = Math.sqrt(r()) * 0.9;
-    return on(s, Math.cos(a) * d, Math.sin(a) * d);
-  }).filter(([x, y]) => !s.whole || onTurf(s, x, y, FOOT_IN));
-}
-
 /** Small tufts and pale flowers over a stone's top, clear of `keep`. */
 export function meadow(
   c: Ctx,
@@ -315,7 +283,11 @@ export function meadow(
   keep: (x: number, y: number) => boolean = () => true,
 ) {
   const r = rng(s.seed + 21);
-  const spots = meadowSpots(s, n, r).sort((a, b) => a[1] - b[1]);
+  const spots = Array.from({ length: n }, () => {
+    const a = r() * Math.PI * 2,
+      d = Math.sqrt(r()) * 0.9;
+    return on(s, Math.cos(a) * d, Math.sin(a) * d);
+  }).sort((a, b) => a[1] - b[1]);
   for (const [x, y] of spots) {
     const flower = r() < 0.2;
     const h = 5 + r() * 6,

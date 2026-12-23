@@ -7,7 +7,8 @@ import { FRAME } from "../vale-frame";
 import { css, ink, pen, type Ctx } from "./brush";
 import { duskShade, form, groundShade, nightfall } from "./heights-form";
 import { HEIGHTS, lit, type HeightsLight } from "./heights-light";
-import { cotton, type Moon } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+import { type Moon } from "./heights-sky";
 import {
   flagPath,
   floatingStone,

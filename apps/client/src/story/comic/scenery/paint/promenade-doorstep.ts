@@ -24,6 +24,7 @@ import { archHides, glasshouseDoor } from "./promenade-door";
 import { boards } from "./promenade-stall";
 import { costumeRack } from "./costume-rack";
 import { inkAt } from "./promenade-view";
+import { rod } from "./gardens-build";
 
 const plain = (col: RGB) => col;
 /** Marble in full light, its veins nearly washed out. */
@@ -227,9 +228,7 @@ function drawnAside(
     c.moveTo(top, y);
     c.quadraticCurveTo(x + k * (6 + i * 12), y + h * 0.42, x + k * 14, tie);
     c.quadraticCurveTo(x + k * (8 + i * 6), y + h * 0.8, foot, y + h);
-    c.lineWidth = 8;
-    c.strokeStyle = css(tone(col, i % 2 ? 0.26 : -0.26), 0.7);
-    c.stroke();
+    rod(c, 8, css(tone(col, i % 2 ? 0.26 : -0.26), 0.7));
   }
   c.restore();
   outline();

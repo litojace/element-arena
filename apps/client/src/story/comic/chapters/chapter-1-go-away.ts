@@ -1,5 +1,6 @@
 /**
- * Chapter 1, panel 11: inside the Coliseum, right before its Keeper.
+ * Chapter 1, panel 11 and the silent one before it (the read-through, P12):
+ * inside the Coliseum, right before its Keeper.
  */
 import type { Comic } from "../comic-types";
 
@@ -10,6 +11,97 @@ export const CHAPTER_1_GO_AWAY: Comic = {
   kicker: "story.ch1.kicker",
   title: "story.ch1.goAway.title",
   pages: [
+    {
+      // From the gate: Cragmuff, small, its horns to a pillar,
+      // shaking. It looks up; rocks fall; it pushes down again.
+      id: "alone",
+      panels: [
+        {
+          backdrop: "arena-day",
+          width: 1,
+          ms: 5600,
+          cues: [
+            { at: 200, cue: "hum", volume: 0.9 },
+            { at: 2200, cue: "rumble" },
+            { at: 2750, cue: "patter" },
+            { at: 3500, cue: "settle" },
+          ],
+          camera: {
+            from: { x: 0, y: 0, zoom: 1.02 },
+            to: { x: 0, y: 0, zoom: 1.16 },
+            ms: 5600,
+          },
+          shake: { at: 2700, strength: "light" },
+          puffs: [
+            {
+              of: "dust",
+              x: 28,
+              bottom: 14,
+              size: 22,
+              at: 2760,
+              ms: 2200,
+              blow: -10,
+            },
+            {
+              of: "dust",
+              x: 74,
+              bottom: 14,
+              size: 22,
+              at: 2820,
+              ms: 2200,
+              blow: 10,
+            },
+          ],
+          props: [
+            // Its picture is wide: the pillar is on its right.
+            {
+              picture: "arena-pillar",
+              spot: { x: 48, bottom: 16, height: 59 },
+            },
+            {
+              picture: "pebbles-a",
+              spot: { x: 36, bottom: 9, height: 9 },
+              motion: { kind: "hop", at: 900 },
+            },
+            {
+              picture: "pebbles-c",
+              spot: { x: 74, bottom: 8, height: 9 },
+              motion: { kind: "hop", at: 1250 },
+            },
+            {
+              picture: "rubble-fall-day",
+              spot: { x: 26, bottom: 18, height: 40 },
+              at: 2150,
+              over: 120,
+              until: 2900,
+              slide: { from: { x: 0, y: -80 }, at: 2150, ms: 640, falls: true },
+            },
+            {
+              picture: "rubble-fall-day",
+              spot: { x: 76, bottom: 18, height: 40 },
+              at: 2230,
+              over: 120,
+              until: 2960,
+              slide: { from: { x: 0, y: -80 }, at: 2230, ms: 640, falls: true },
+            },
+          ],
+          actors: [
+            {
+              who: "cragmuff",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              light: 0.85,
+              bears: { lifts: [{ at: 1900, ms: 500 }] },
+              spot: { x: 48, bottom: 17, height: 40 },
+            },
+          ],
+          caption: "story.ch1.goAway.holding",
+          // Once the stones are down: nothing falls across the words.
+          captionAt: 3300,
+        },
+      ],
+    },
     {
       id: "no",
       panels: [
@@ -82,6 +174,18 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               pose: "idle",
               facing: "up",
               spot: { x: 26, bottom: 5, height: 34 },
+            },
+            {
+              who: "you",
+              pose: "idle",
+              facing: "up",
+              spot: { x: 13, bottom: 6, height: 31 },
+            },
+            {
+              who: "terradon",
+              pose: "idle",
+              facing: "up",
+              spot: { x: 39, bottom: 3, height: 34 },
             },
           ],
           sounds: [

@@ -8,7 +8,8 @@ import { css, hex, mix, pen, trace, type Ctx } from "./brush";
 import { observatory } from "./heights-dome";
 import { sheepCloud } from "./heights-field";
 import { HEIGHTS, type HeightsLight } from "./heights-light";
-import { cotton, crescentMoon } from "./heights-sky";
+import { cotton } from "./cloud-sea";
+import { crescentMoon } from "./heights-sky";
 import { house, puffTree } from "./heights-town";
 
 export const DREAM_BOX = { w: 480, h: 480 } as const;
@@ -19,6 +20,15 @@ const round = (c: Ctx, r = R) => {
   c.beginPath();
   c.arc(C.x, C.y, r, 0, Math.PI * 2);
 };
+
+/** What `draw` paints, only inside the bubble. */
+export function inBubble(c: Ctx, draw: () => void) {
+  c.save();
+  round(c);
+  c.clip();
+  draw();
+  c.restore();
+}
 
 /** Behind who is dreamt of: a bright sky, a floor of cloud, one cloud up. */
 export function dreamInside(c: Ctx, light: HeightsLight) {

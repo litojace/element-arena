@@ -5,6 +5,7 @@
  */
 import { FRAME } from "../vale-frame";
 import { bloom, css, trace, type Ctx } from "./brush";
+import { rod } from "./gardens-build";
 import { PROM } from "./promenade-palette";
 
 /** The shape's picture: a shell's dome somewhere in the light. */
@@ -32,7 +33,6 @@ function outline(c: Ctx, grow: number) {
   c.fill();
   ball(x - 195, foot - 160, 105);
   c.lineCap = "round";
-  c.lineWidth = 22 + grow * 2;
   for (const [tx, ty] of [
     [-235, -345],
     [-165, -365],
@@ -40,7 +40,7 @@ function outline(c: Ctx, grow: number) {
     c.beginPath();
     c.moveTo(x - 195, foot - 230);
     c.quadraticCurveTo(x + tx + 14, foot - 290, x + tx, foot + ty);
-    c.stroke();
+    rod(c, 22 + grow * 2, String(c.strokeStyle));
     ball(x + tx, foot + ty, 21);
   }
 }

@@ -184,7 +184,9 @@
     calc(var(--i, 0) * var(--rw-step) + 1.4s);
 }
 
-/* What the level gave: one line under the tiles. */
+/* What the level gave: one line over the tiles. Under them it fell where a
+   phone's sheet fades into its foot, and could not be read. It arrives with
+   the XP tile's "Level up!". */
 #arena-overlay#arena-overlay .rw-levelup {
   display: flex;
   flex-wrap: wrap;
@@ -196,7 +198,7 @@
   font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.25;
   animation: rw-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  animation-delay: 1.9s;
+  animation-delay: 1.5s;
 }
 #arena-overlay#arena-overlay .rw-levelup b {
   font: 800 calc(15px * var(--text-scale, 1))/1 var(--font-display);

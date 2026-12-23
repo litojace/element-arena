@@ -22,6 +22,10 @@ export interface CopyPlace {
   facing: number;
   /** Paws thrown up, or resting. */
   paws: "up" | "rest";
+  /** Tipped over by this many radians, on its way off its perch. */
+  tilt?: number;
+  /** Sunk in a hedge's top, its leaves round the foot. */
+  nest?: true;
   /** When its grin shows, ms: the camera comes down from the moon. */
   at: number;
 }
@@ -31,17 +35,38 @@ export const COPIES: readonly CopyPlace[] = [
   { x: 1545, y: 207, size: 0.54, facing: 0, paws: "rest", at: 800 },
   { x: 2050, y: 246, size: 0.5, facing: 7, paws: "rest", at: 950 },
   { x: 1255, y: 246, size: 0.5, facing: 1, paws: "up", at: 1150 },
-  { x: 1662, y: 327, size: 0.52, facing: 7, paws: "rest", at: 1300 },
+  { x: 1662, y: 332, size: 0.52, facing: 7, paws: "rest", at: 1300 },
   { x: 985, y: 272, size: 0.56, facing: 0, paws: "rest", at: 1450 },
   { x: 2330, y: 246, size: 0.5, facing: 7, paws: "up", at: 1600 },
-  { x: 2225, y: 348, size: 0.6, facing: 7, paws: "rest", at: 1750 },
-  { x: 2570, y: 484, size: 0.66, facing: 0, paws: "up", at: 1900 },
-  { x: 2700, y: 452, size: 0.7, facing: 7, paws: "rest", at: 2050 },
-  { x: 1885, y: 402, size: 0.66, facing: 1, paws: "up", at: 2250 },
-  { x: 2330, y: 458, size: 0.78, facing: 7, paws: "rest", at: 2450 },
-  { x: 1795, y: 486, size: 0.7, facing: 0, paws: "rest", at: 2650 },
-  { x: 1400, y: 486, size: 0.76, facing: 1, paws: "rest", at: 2850 },
+  { x: 2225, y: 357, size: 0.6, facing: 7, paws: "rest", nest: true, at: 1750 },
+  { x: 2520, y: 490, size: 0.66, facing: 0, paws: "up", at: 1900 },
+  { x: 2716, y: 480, size: 0.7, facing: 7, paws: "rest", at: 2050 },
+  { x: 1885, y: 389, size: 0.66, facing: 1, paws: "up", nest: true, at: 2250 },
+  {
+    x: 2330,
+    y: 463,
+    size: 0.78,
+    facing: 7,
+    paws: "rest",
+    nest: true,
+    at: 2450,
+  },
+  { x: 1795, y: 493, size: 0.7, facing: 0, paws: "rest", at: 2650 },
+  { x: 1400, y: 493, size: 0.76, facing: 1, paws: "rest", at: 2850 },
 ];
+
+/** Any on the Yard's wall that spoils the line, by its place along it. */
+const ODD_ONES: Readonly<Record<number, Partial<CopyPlace>>> = {
+  // Slid off the wall, hanging on by its paws.
+  15: {
+    x: 2164,
+    y: WALL_TOP + 42,
+    size: 0.8,
+    facing: 0,
+    tilt: 0.09,
+    paws: "up",
+  },
+};
 
 /**
  * The Lantern Yard's wall in panel 8, shoulder to shoulder, some behind on
@@ -58,11 +83,12 @@ export const CROWD: readonly CopyPlace[] = Array.from(
     const up = Math.abs(along - pillar) < 62;
     return {
       x: Math.round(up ? pillar : along),
-      y: up ? WALL_TOP - 30 : WALL_TOP + 4,
+      y: up ? WALL_TOP - 30 : WALL_TOP + Math.round(vary(2) * 12),
       size: 0.58 + vary(5) * 0.28,
       facing: along < 1500 ? 1 : along > 2100 ? 7 : 0,
       paws: i % 4 === 2 ? "up" : "rest",
       at: 0,
+      ...ODD_ONES[i],
     };
   },
 );
@@ -72,7 +98,7 @@ export const CROWD_BOX: SceneBox = {
   x: 120,
   y: WALL_TOP - 190,
   w: 3380,
-  h: 220,
+  h: 290,
 };
 
 /** Room for one of size 1, its foot at the bottom's `FOOT`. */
@@ -80,11 +106,15 @@ const ROOM = { w: 220, h: 200 };
 export const FOOT = 20;
 
 /** The part of the frame a copy's picture covers. */
-export const copyBox = ({ x, y, size }: CopyPlace): SceneBox => ({
-  x: Math.round(x - (ROOM.w * size) / 2),
-  y: Math.round(y - (ROOM.h - FOOT) * size),
-  w: Math.round(ROOM.w * size),
-  h: Math.round(ROOM.h * size),
-});
+export function copyBox({ x, y, size, tilt }: CopyPlace): SceneBox {
+  // One tipped over swings its tail wide of where it would sit.
+  const spare = tilt ? 60 * size : 0;
+  return {
+    x: Math.round(x - (ROOM.w * size) / 2 - spare),
+    y: Math.round(y - (ROOM.h - FOOT) * size - spare),
+    w: Math.round(ROOM.w * size + spare * 2),
+    h: Math.round(ROOM.h * size + spare * 2),
+  };
+}
 
 export const copyPicture = (i: number) => `gardens-copy-${i + 1}`;

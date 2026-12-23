@@ -9,8 +9,8 @@
  *   picked region's card (Continue in gold).
  * - Map, a chapter's trail: its comic and its stages as stops in order,
  *   each with its three stars, and the picked stop's card (Play in gold).
- * - Notebook: the picked region's spread: its stamp, its star chests and
- *   its comics to read again.
+ * - Notebook: what happened so far (so-far.ts), and the picked region's
+ *   spread: its stamp, its star chests and its comics to read again.
  *
  * Words through t(); colour only through tokens (--mode-story, --el-*,
  * --gold, --tx-ok, the roster's colours). Styles:
@@ -20,7 +20,10 @@ import {
   CHARACTERS,
   type CharacterId,
 } from "../../../../../packages/shared/src/index";
-import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
+import {
+  RAID_BOSSES,
+  type RaidBossId,
+} from "../../../../../packages/shared/src/raid-roster";
 import { fighterAvatar } from "../../fighter-art";
 import { locale, t, type MessageKey } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
@@ -53,7 +56,9 @@ import {
   withEncore,
 } from "./encore";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
+import { noteOf, regionName } from "./region-words";
 import { rewardBits, rewardBlock } from "./reward-view";
+import { soFar, soFarChip, soFarPage } from "./so-far";
 import { stopSpot, trailMarkup } from "./trail/trail-view";
 
 /** Where leaving goes: PLAY when the map was opened from there. */
@@ -69,15 +74,14 @@ const pips = (bits: number, after = "") =>
 const count = (n: number, of: number) =>
   `<span class="wm-count">${star(true)}<span>${n} / ${of}</span></span>`;
 
-const regionName = (order: number) =>
-  order <= 7 ? t(`storymap.region.${order}` as MessageKey) : "???";
-const noteOf = (order: number) =>
-  order <= 7 ? t(`storymap.note.${order}` as MessageKey) : "?";
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
 const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
+/** A Keeper's note and its ring: its element's colour, as everywhere else. */
+const keeperToken = (keeper: RaidBossId) =>
+  elementToken(RAID_BOSSES[keeper].element);
 const keeperColor = (c: RegionCard) =>
-  c.region.keeper ? RAID_BOSSES[c.region.keeper].color : "var(--ink-3)";
+  c.region.keeper ? keeperToken(c.region.keeper) : "var(--ink-3)";
 
 /** A server date ("2026-12-26", US Pacific) as the player's language says a day. */
 function day(date: string) {
@@ -232,14 +236,16 @@ function stopMarkup(
   const label = withEncore(stageLabel(stop.stage.id, false), encore);
   // The Keeper's stop wears its boss's own colour (one thing, one colour:
   // its region's medallion wears it too).
-  const boss = keeper ? `;--k:${RAID_BOSSES[keeper].color}` : "";
+  const boss = keeper ? `;--k:${keeperToken(keeper)}` : "";
   return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : lock}</span>${pips(stop.state?.stars ?? 0, encoreMark(encore))}</button>`;
 }
 
 /** The picked stop's card: a stage's goals, reward and Play; a comic's Read. */
+const chapterLine = (element: string, chapterOrder: number) =>
+  t("storymap.chapter", { n: chapterOrder, element: elementName(element) });
 /** A card's kicker: the chapter and its element. */
 const cardKick = (element: string, chapterOrder: number) =>
-  `<small class="wm-kick">${esc(t("storymap.chapter", { n: chapterOrder, element: elementName(element) }))}</small>`;
+  `<small class="wm-kick">${esc(chapterLine(element, chapterOrder))}</small>`;
 /** A card's top edge in the chapter's element colour. */
 const cardEdge = (element: string) =>
   `style="--wm-edge:${elementToken(element)}"`;
@@ -288,10 +294,12 @@ function notebook(
   read: ReadonlySet<string>,
 ) {
   const picked = cards.find((c) => c.region.order === view.region) ?? cards[0];
+  const told = soFar(cards);
+  const telling = view.book === "sofar" && told.length > 0;
   const chips = cards
     .map(
       (c) =>
-        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}" data-wm-region="${c.region.order}" aria-pressed="${c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(noteOf(c.region.order))}</i></button>`,
+        `<button type="button" class="wm-chip${c.status.kind === "open" ? "" : " is-locked"}${c.region.keeper ? "" : " is-finale"}" data-wm-region="${c.region.order}" aria-pressed="${!telling && c === picked}" style="--k:${keeperColor(c)}" aria-label="${esc(regionName(c.region.order))}"><i>${esc(noteOf(c.region.order))}</i></button>`,
     )
     .join("");
   const s = picked.status;
@@ -318,7 +326,15 @@ function notebook(
             return `<li><span>${esc(comic ? t(comic.title) : "")}</span><button type="button" class="ui-btn wm-read" data-wm-read="${esc(stopId(x))}"><span>${esc(t("storymap.comic.read"))}</span></button></li>`;
           })
           .join("")}</ul></section></div>`;
-  return `<div class="wm-book" data-wm-place="notebook"><div class="wm-chips" role="group">${chips}</div><div class="wm-book-page" style="--wm-edge:${keeperColor(picked)}"><h3 class="wm-card-title">${esc(regionName(picked.region.order))}</h3>${page}</div></div>`;
+  const row = `<div class="wm-chips" role="group">${told.length ? soFarChip(telling) : ""}${chips}</div>`;
+  if (telling) {
+    const page = soFarPage(told, {
+      kick: (c) => chapterLine(c.element, c.order),
+      color: keeperColor,
+    });
+    return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page">${page}</div></div>`;
+  }
+  return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page" style="--wm-edge:${keeperColor(picked)}"><h3 class="wm-card-title">${esc(regionName(picked.region.order))}</h3>${page}</div></div>`;
 }
 
 /* ------------------------------------------------------------ the page */

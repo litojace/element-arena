@@ -537,7 +537,7 @@ const foldedWingArms: Restyle = (layer, c) => {
     .map((m) => {
       const pts = svgPoints(m.svg);
       const b = boxOf(pts);
-      const box: Box = { ...b, all: b, start: pts[0] };
+      const box: Box = { ...b, start: pts[0] };
       return wingArm({ box, k: c.k, id: c.id, grown: c.stage >= 3 });
     })
     .join("");
