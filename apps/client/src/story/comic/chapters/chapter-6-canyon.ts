@@ -203,7 +203,7 @@ export const CHAPTER_6_CANYON: Comic = {
               mood: "happy",
               edged: true,
               on: "the air",
-              noShadow: true,
+              noShadow: "in the air",
               beats: [{ at: 2700, pose: "basic" }],
               spot: { x: 86, bottom: 53, height: 12 },
             },

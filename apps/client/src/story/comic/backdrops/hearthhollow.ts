@@ -9,6 +9,7 @@
  * plain, where a storm comes up with its two forks (panel 18).
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { HIGH_LEFT } from "./ground-lights";
 
 const SKY = [{ picture: "hearthhollow-far" }] as const;
 const DUSK = [{ picture: "hearthhollow-dusk" }] as const;
@@ -71,6 +72,7 @@ const FESTIVAL: Backdrop = {
   },
   ground: "painted",
   floor: SQUARE,
+  shadows: HIGH_LEFT,
   light: "dim",
 };
 /** One fork of lightning: up and down in 0.4 s, never a blink. */
@@ -86,6 +88,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: { far: SKY, mid: [{ picture: "hearthhollow-mid" }] },
     ground: "painted",
     floor: SQUARE,
+    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-first-hearth": {
@@ -103,6 +106,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
     },
     ground: "painted",
     floor: SQUARE,
+    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-hearth-lit": {
@@ -115,6 +119,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
     },
     ground: "painted",
     floor: SQUARE,
+    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-festival": FESTIVAL,
@@ -160,12 +165,14 @@ export const HEARTHHOLLOW_BACKDROPS = {
     layers: { far: DUSK, mid: [{ picture: "hearthhollow-woodpile" }] },
     ground: "painted",
     floor: WOODPILE,
+    shadows: HIGH_LEFT,
     light: "late",
   },
   "hearthhollow-grove": {
     layers: { far: DUSK, mid: [{ picture: "hearthhollow-grove" }] },
     ground: "painted",
     floor: GROVE,
+    shadows: HIGH_LEFT,
     light: "late",
   },
 } satisfies Record<string, Backdrop>;

@@ -15,6 +15,7 @@
  */
 import { RING_CAP } from "../scenery/ring-cap";
 import type { Backdrop, Floor } from "./backdrop";
+import { LOW_RIGHT } from "./ground-lights";
 
 /** The deck at the foot of the great stair, up to the wall. */
 const CLIMB: Floor = {
@@ -146,7 +147,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
       mid: [{ picture: "ring-deck-close" }],
     },
     ground: "painted",
-    sun: "right",
+    shadows: LOW_RIGHT,
   },
   /** The south stair at dawn, the long road beyond it. */
   "ring-stair": {
@@ -157,6 +158,6 @@ export const CONDUCTOR_RING_BACKDROPS = {
     },
     ground: "painted",
     floor: SOUTH_DECK,
-    sun: "right",
+    shadows: LOW_RIGHT,
   },
 } satisfies Record<string, Backdrop>;

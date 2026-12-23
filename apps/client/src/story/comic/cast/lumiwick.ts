@@ -11,7 +11,6 @@ export const LUMIWICK_GUEST = {
     element: "fire",
     keeper: true,
     face: { front: FACE, side: FACE },
-    girth: 1.2,
     prepare: async () =>
       (
         await withKeeperArt("lumiwick", import("./lumiwick-rig"))
