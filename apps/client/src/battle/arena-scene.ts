@@ -78,6 +78,7 @@ import {
 } from "../app/app-state";
 import type { CourtId } from "../arena-courts";
 import type { GroundTextures } from "../court-paint/ground-textures";
+import type { EffectRehearsal } from "../rehearsal/effect-rehearsal";
 import type { PaintJob } from "../court-paint/jobs";
 import { PHONE_PVP_ZOOM } from "../arena-viewport";
 import { BattleInputClock } from "../battle-input-clock";
@@ -106,6 +107,8 @@ import {
   fighterDepth,
   type LookedFighter,
   lookOf,
+  performers,
+  rehearses,
   sceneFighters,
   sceneLooks,
   moveColorOf,
@@ -340,6 +343,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   floorPending = new Set<string>();
   /** Paints the ground across frames (court-paint/). */
   ground?: GroundTextures;
+  /** Plays the match's effects once, unseen, before the fight. */
+  private rehearsal?: EffectRehearsal;
   /** The ultimates' names on show, each ended by real time (ult-callout-board.ts). */
   callouts = new CalloutBoard();
   /**
@@ -355,6 +360,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return !!this.ground?.stalled(
       wanted,
       s.raid ? ` (raid boss ${s.raid.boss})` : "",
+    );
+  }
+  /** The effects of everyone on the court have been rehearsed, or it's too late. */
+  effectsReady(s: Snapshot) {
+    return (
+      !this.rehearsal ||
+      !rehearses(s) ||
+      this.rehearsal.ready(performers(s), battleQuality.knobs())
     );
   }
   /**
@@ -1179,6 +1192,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorPending.size,
       this.floorArena,
       pets,
+      this.rehearsal?.frames,
     ].join(" ");
   }
   /** How many of this snapshot's fighters are ready, of how many. */
@@ -1594,6 +1608,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorScale,
       this.floorPending,
     );
+    this.rehearsal = new kit.EffectRehearsal(this);
     // The ultimates' names: placed after each frame's camera, or ended.
     const calloutFrame = () => this.callouts.frame();
     this.events.on(Ph.Scenes.Events.POST_UPDATE, calloutFrame);
@@ -1604,6 +1619,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.ground?.destroy();
       this.ground = undefined;
       this.floorPending.clear();
+      this.rehearsal?.close();
+      this.rehearsal = undefined;
       delete $("game").dataset.ground;
       this.perfOverlay?.remove();
       this.perfOverlay = undefined;
@@ -1843,6 +1860,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.ground?.step(
       this.lastFrameAt ? performance.now() - this.lastFrameAt : 0,
     );
+    // So are the match's effects rehearsed, up to the fight itself.
+    if (state && !this.effectsReady(state))
+      this.rehearsal!.step(performance.now() - this.lastFrameAt);
+    else this.rehearsal?.close();
     // Art found blank goes first, so its fighter is asked for again below.
     this.runArtChecks(performance.now());
     // A fighter still loading is drawn as a stand-in (readyRig) while its

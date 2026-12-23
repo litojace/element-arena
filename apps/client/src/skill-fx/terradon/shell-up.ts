@@ -157,13 +157,18 @@ function flat(
   g.fillStyle(MOSS, alpha).fillPoints([h[0], h[1], h[2], inner[1]], true);
 }
 
-/** Shells shut now, so the burst can take over the very scutes that stand. */
 interface Shut {
-  scene: Phaser.Scene;
   at: Pt;
   burst: boolean;
 }
-const shut = new Set<Shut>();
+/** Shells shut now in each scene, so the burst can take over the very scutes
+ * that stand. */
+const shells = new WeakMap<Phaser.Scene, Set<Shut>>();
+function shutNow(scene: Phaser.Scene) {
+  const shut = shells.get(scene) ?? new Set();
+  shells.set(scene, shut);
+  return shut;
+}
 
 function shutIn(
   scene: Phaser.Scene,
@@ -179,7 +184,8 @@ function shutIn(
     tones = stoneOf(color),
     rests = (a.duration || 1.5) * 1000,
     total = rests + LATE + SINK,
-    mine: Shut = { scene, at: at?.() ?? { x: x0, y: y0 }, burst: false };
+    shut = shutNow(scene),
+    mine: Shut = { at: at?.() ?? { x: x0, y: y0 }, burst: false };
   shut.add(mine);
   dust(fx, mine.at.x, mine.at.y + FEET, 6, [50, 120], { size: [8, 13] });
   shot(total, (k) => {
@@ -232,9 +238,8 @@ function burstOpen(
   const fx = fxFor(scene),
     tones = stoneOf(color),
     r = a.burst?.radius ?? 140;
-  for (const s of shut)
-    if (s.scene === scene && Math.hypot(s.at.x - x, s.at.y - y) < 70)
-      s.burst = true;
+  for (const s of shutNow(scene))
+    if (Math.hypot(s.at.x - x, s.at.y - y) < 70) s.burst = true;
   rocks(fx, x, y + 10, 8, [140, 300], [120, 280], { size: [2, 4] });
   dust(fx, x, y + 10, 8, [120, 260], { size: [10, 17] });
   fx.shake(120, 0.004);

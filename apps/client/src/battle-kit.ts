@@ -50,6 +50,7 @@ export {
   playImpact,
   playRewindDive,
 } from "./skill-effects";
+export { EffectRehearsal } from "./rehearsal/effect-rehearsal";
 export { installGraphicsRenderer } from "./graphics-render";
 export { plateFx } from "./skill-fx-nature";
 export { drawLeafStorm } from "./ultimate-fx/leaf-storm";

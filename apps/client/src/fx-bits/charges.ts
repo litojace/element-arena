@@ -8,7 +8,6 @@ import { followRun } from "./run";
  * stop the trail where the fighter actually stopped. Cosmetic bookkeeping only.
  */
 export interface Charge {
-  scene: Phaser.Scene;
   id: string;
   x: number;
   y: number;
@@ -20,7 +19,13 @@ export interface Charge {
   metAt?: number;
   born: number;
 }
-const charges: Charge[] = [];
+/** By the scene they run in, and gone with it. */
+const running = new WeakMap<Phaser.Scene, Charge[]>();
+function chargesIn(scene: Phaser.Scene) {
+  const charges = running.get(scene) ?? [];
+  running.set(scene, charges);
+  return charges;
+}
 
 export function startCharge(
   scene: Phaser.Scene,
@@ -30,7 +35,6 @@ export function startCharge(
   angle: number,
 ): Charge {
   const charge = {
-    scene,
     id: a.id,
     x,
     y,
@@ -39,6 +43,7 @@ export function startCharge(
     hit: false,
     born: Date.now(),
   };
+  const charges = chargesIn(scene);
   charges.push(charge);
   if (charges.length > 16) charges.shift();
   return charge;
@@ -78,12 +83,13 @@ export function stopCharge(
   x: number,
   y: number,
 ): number | undefined {
-  const now = Date.now();
+  const now = Date.now(),
+    charges = chargesIn(scene);
   for (let i = charges.length - 1; i >= 0; i--)
     if (now - charges[i].born > 4000) charges.splice(i, 1);
   let best: { charge: Charge; along: number; off: number } | undefined;
   for (const c of charges) {
-    if (c.scene !== scene || c.id !== a.id || c.hit) continue;
+    if (c.id !== a.id || c.hit) continue;
     const dx = x - c.x,
       dy = y - c.y,
       along = dx * Math.cos(c.angle) + dy * Math.sin(c.angle),

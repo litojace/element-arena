@@ -322,6 +322,17 @@ async function loaded(page: Page, mode: Mode) {
   ).toBeEnabled({ timeout: 70_000 });
 }
 
+/** How many frames of effects were rehearsed by now (rehearsal/), and whether
+ *  anyone's still wait. */
+const rehearsed = (page: Page) =>
+  page.evaluate(() => {
+    const { rehearsal } = (window as any).__perfGame.scene.getScene("arena");
+    return {
+      waiting: rehearsal.waiting.length + (rehearsal.on ? 1 : 0),
+      frames: rehearsal.frames as number,
+    };
+  });
+
 /** The match's champions, a climb's Echoes among them. */
 const champions = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
@@ -544,6 +555,12 @@ for (const [mode, repaired] of [
         [],
       );
       await loaded(page, mode);
+      // Everyone's effects have been played once, a boss's and a bot's
+      // opponents and a climb's Echoes among them: five moves each, of some
+      // twenty frames.
+      const { waiting, frames } = await rehearsed(page);
+      expect(waiting, "champions still to rehearse").toBe(0);
+      expect(frames).toBeGreaterThan(75 * new Set(await champions(page)).size);
       // The loading screen has let go: all a match of this kind can play is
       // decoded, whether or not it comes up in the fight below (a court's
       // hazards, the round's end).
@@ -773,6 +790,8 @@ for (const mode of ["duel", "raid"] as const)
     // (No briefing here: the first snapshot is of the fight.)
     await openMatch(page, mode, true);
     await fight(page, mode);
+    // And starts at once: nothing is rehearsed in a fight.
+    expect(await rehearsed(page)).toEqual({ waiting: 0, frames: 0 });
     const names = [
       ...(await champions(page)),
       ...(mode === "raid" ? ["grumblecrag"] : []),
