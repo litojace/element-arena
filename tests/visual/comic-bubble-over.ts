@@ -11,7 +11,7 @@
  */
 import type { Page } from "@playwright/test";
 
-const HELD = ["ch4."];
+const HELD = ["ch4.", "c8."];
 /** A bubble's middle this near a figure's, in its widths, is over it. */
 const OVER = 0.3;
 

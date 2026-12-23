@@ -226,7 +226,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
         cues: [{ at: 5200, cue: "mm", semitones: 4 }],
         actors: [
           leansIn("tidelotl", 60, 27, -6),
-          leansIn("lumiwick", 33, 27, 6),
+          leansIn("lumiwick", 31.5, 27, 6),
           {
             who: "fawnfare",
             pose: "sit",
@@ -238,11 +238,18 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             spot: { x: 74, bottom: HALL_ROW.near, height: 44 },
           },
           {
+            who: "you",
+            pose: "sit",
+            facing: "left",
+            // (Clear of the hall's light, which would hang on a face.)
+            spot: { x: 46, bottom: HALL_ROW.near, height: 40 },
+          },
+          {
             who: "crackle",
             pose: "idle",
             facing: "right",
             floats: JUST_OFF,
-            spot: { x: 15, bottom: HALL_ROW.near, height: 42 },
+            spot: { x: 12, bottom: HALL_ROW.near, height: 42 },
           },
           {
             who: "fizz",
@@ -251,7 +258,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             mood: "happy",
             beats: [{ at: 2600, pose: "victory" }],
             floats: JUST_OFF,
-            spot: { x: 36, bottom: HALL_ROW.near, height: 43 },
+            spot: { x: 32, bottom: HALL_ROW.near, height: 43 },
           },
         ],
         sounds: [
@@ -276,8 +283,8 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
           {
             who: "fizz",
             line: "story.finale.fanFawnFawnfare",
-            left: 27,
-            right: 42,
+            left: 22,
+            right: 47,
             top: 6,
             voice: "shout",
             at: 2600,

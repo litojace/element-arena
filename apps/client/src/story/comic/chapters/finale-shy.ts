@@ -138,7 +138,13 @@ export const FINALE_SHY: Comic = {
             onlooker("tidefin", 26.5),
             onlooker("wombolder", 33),
             onlooker("shadopus", 41),
-            onlooker("cindrake", 76),
+            {
+              // Still by its side, as it was held a moment ago.
+              who: "you",
+              pose: "idle",
+              facing: "left",
+              spot: { x: 90, bottom: HALL_ROW.near, height: 40 },
+            },
             {
               who: "fawnfare",
               pose: "hurt",
