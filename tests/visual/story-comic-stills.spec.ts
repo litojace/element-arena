@@ -85,6 +85,7 @@ for (const [mode, saved] of MODES)
       return [...new Set(all)];
     };
     // Who stands in the scenery (the town, from the air) has only a still.
+    await readTo(page, "arrival");
     expect(await seen(".sc-figures .sc-actor")).toEqual(["visible"]);
     await readTo(page, "deck");
     expect(await seen(".sc-actor:not(.sc-figures *)")).toEqual([
