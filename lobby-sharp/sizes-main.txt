@@ -1,0 +1,5 @@
+ipad13 | first load | champ {"canvas":"1625x2063","pt":"910.0x1143.5","pxPerPt":1.8,"stretch":1.25,"real":1.44,"op":"1"} | pet {"canvas":"775x775","pt":"470.4x470.4","pxPerPt":1.65,"stretch":0.771,"real":1.65,"op":"1"}
+ipad11 | first load | champ {"canvas":"1625x2063","pt":"768.8x966.0","pxPerPt":2.14,"stretch":1.25,"real":1.71,"op":"1"} | pet {"canvas":"775x775","pt":"397.4x397.4","pxPerPt":1.95,"stretch":0.773,"real":1.95,"op":"1"}
+promax | first load | champ {"canvas":"975x1238","pt":"427.4x537.0","pxPerPt":2.31,"stretch":1,"real":2.31,"op":"1"} | pet {"canvas":"663x663","pt":"220.9x220.9","pxPerPt":3,"stretch":0.97,"real":3,"op":"1"}
+iphone16 | first load | champ {"canvas":"813x1031","pt":"351.0x441.1","pxPerPt":2.34,"stretch":1,"real":2.34,"op":"1"} | pet {"canvas":"543x543","pt":"181.4x181.4","pxPerPt":2.99,"stretch":0.786,"real":2.99,"op":"1"}
+se | first load | champ {"canvas":"650x825","pt":"321.8x404.3","pxPerPt":2.04,"stretch":1,"real":2.04,"op":"1"} | pet {"canvas":"332x332","pt":"166.3x166.3","pxPerPt":2,"stretch":0.964,"real":2,"op":"1"}

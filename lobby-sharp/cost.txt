@@ -1,0 +1,6 @@
+new | promax | own | frames/8s 481 | gpu ms/frame 6.2 | page ms/frame 12.4 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
+new | promax | voltkit-goldmend | frames/8s 476 | gpu ms/frame 6.4 | page ms/frame 15.6 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"1281x1611","resolution":1.9527272727272726,"textures":4}
+main | promax | own | frames/8s 481 | gpu ms/frame 6.2 | page ms/frame 10.2 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"975x1238","resolution":1.5,"textures":3}
+main | promax | voltkit-goldmend | frames/8s 468 | gpu ms/frame 6.2 | page ms/frame 12.4 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"975x1238","resolution":1.5,"textures":3}
+main-svg | promax | own | frames/8s 471 | gpu ms/frame 6.2 | page ms/frame 15.8 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"975x1238","resolution":1.5,"textures":3}
+main-svg | promax | voltkit-goldmend | frames/8s 208 | gpu ms/frame 15.0 | page ms/frame 42.2 | {"screenHz":0,"fps":0,"stepMs":0,"stepMaxMs":0,"late":0,"failed":"","canvas":"975x1238","resolution":1.5,"textures":3}
