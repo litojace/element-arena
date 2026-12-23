@@ -247,7 +247,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.aYes": "…だまってるってことは、合ってる。だよね？",
   "story.ch7.lastNote.allStarted":
     "ストーンウール谷へ戻ろう。すべてが始まった場所へ。",
-  "story.ch7.lastNote.next": "最終章 · 八番目の音 · 近日公開",
+  "story.ch7.lastNote.next": "最終章 · 八つ目の音 · 近日公開",
   "story.line.c7Together": "双子に同時に当てよう。ぴったり同じ瞬間に。",
   "story.line.c7YoursIsFizz":
     "Coilemur：Fizzはまかせた。Crackleはこっち。いちばん光った時にね。",
@@ -277,7 +277,7 @@ const lines: Lines<typeof storyC7> = {
   "story.sofar.c7.one":
     "FizzとCrackleは、相手の音が聞こえなかった。今は、拍がそろっている。",
   "story.sofar.c7.two":
-    "七つめの音に、何かが返事をした。きみが旅を始めた場所からだった。",
+    "七つ目の音に、何かが返事をした。きみが旅を始めた場所からだった。",
   "story.encore.c7-t8": "双子の攻撃が45%増しで痛い。",
 };
 export default lines;

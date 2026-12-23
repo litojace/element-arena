@@ -415,7 +415,7 @@ export const CHAPTER_7_OPENING: Comic = {
       panels: [
         {
           backdrop: "neon-roof-close",
-          width: 0.5,
+          width: 0.62,
           ms: 2200,
           cues: [{ at: 200, cue: "buzz", volume: 0.5 }],
           camera: {
