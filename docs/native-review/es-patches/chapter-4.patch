@@ -1,0 +1,13 @@
+diff --git a/apps/client/src/i18n/areas/story/c4-es.ts b/apps/client/src/i18n/areas/story/c4-es.ts
+index 6b5f22e..7070b8e 100644
+--- a/apps/client/src/i18n/areas/story/c4-es.ts
++++ b/apps/client/src/i18n/areas/story/c4-es.ts
+@@ -82,7 +82,7 @@ const lines: Lines<typeof storyC4> = {
+   "story.ch4.dome.thatWasMe":
+     "Así me pongo cuando lo veo todo. Hasta yo me caigo mal.",
+   "story.ch4.dome.proveMeWrong":
+-    "También sé lo que harás ahora. Demuéstrame que no. Por favor.",
++    "También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor.",
+   "story.ch4.bridge.title": "Eso no lo vio venir",
+   "story.ch4.bridge.lastBridge":
+     "Esa noche, en el último puente antes del nido de Snoozaku.",

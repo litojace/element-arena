@@ -1,0 +1,13 @@
+diff --git a/apps/client/src/i18n/areas/story/finale-es.ts b/apps/client/src/i18n/areas/story/finale-es.ts
+index c49caeb..0f94149 100644
+--- a/apps/client/src/i18n/areas/story/finale-es.ts
++++ b/apps/client/src/i18n/areas/story/finale-es.ts
+@@ -165,7 +165,7 @@ const lines: Lines<typeof storyFinale> = {
+   "story.finale.whatDoWeCallIt": "¿Y qué nombre le ponemos?",
+   "story.finale.cindrakeTwo": "Cindrake Dos.",
+   "story.finale.needsAnEntrance":
+-    "Merece una gran entrada, cariño. Con trompetas. Una fanfare.",
++    "Merece una gran entrada, cariño. Con trompetas. Una fanfarria.",
+   "story.finale.itsAFawn": "…Es un cervatillo. Un fawn.",
+   "story.finale.fanFawnFawnfare": "¡FAN! ¡FAWN! ¡FAWNFARE!",
+   "story.finale.doCarries": "DO~",

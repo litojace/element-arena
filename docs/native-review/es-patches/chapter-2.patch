@@ -1,0 +1,51 @@
+diff --git a/apps/client/src/i18n/areas/story/c1-es.ts b/apps/client/src/i18n/areas/story/c1-es.ts
+index 6c36ffd..f552616 100644
+--- a/apps/client/src/i18n/areas/story/c1-es.ts
++++ b/apps/client/src/i18n/areas/story/c1-es.ts
+@@ -10,10 +10,10 @@ const lines: Lines<typeof storyC1> = {
+   "story.name.c1-t1": "Hola.",
+   "story.name.c1-t2": "No despiertes a la montaña",
+   "story.name.c1-t3": "Ecos entre las columnas",
+-  "story.name.c1-t4": "Viejos conocidos",
++  "story.name.c1-t4": "Manos expertas",
+   "story.name.c1-t5": "Carrera de rocas",
+   "story.name.c1-t7": "Toc, toc",
+-  "story.name.c1-t8": "Una montaña no pregunta",
++  "story.name.c1-t8": "Una montaña no pide ayuda",
+   "story.name.c1-s2": "El trasero invicto",
+   "story.ch1.opening.place": "Valle Lanapiedra.",
+   "story.ch1.opening.came":
+diff --git a/apps/client/src/i18n/areas/story/c2-es.ts b/apps/client/src/i18n/areas/story/c2-es.ts
+index ccee85d..d3c7f58 100644
+--- a/apps/client/src/i18n/areas/story/c2-es.ts
++++ b/apps/client/src/i18n/areas/story/c2-es.ts
+@@ -137,7 +137,7 @@ const lines: Lines<typeof storyC2> = {
+     "Entonces el Son hace temblar el mar. ¿Y qué hace temblar al Son?",
+   "story.ch2.tide.notTheSea": "No viene del mar. El mar me lo habría dicho.",
+   "story.ch2.tide.everyWave": "Le pregunté a cada ola. Todas dijeron que no.",
+-  "story.ch2.tide.oneMoreGo": "Por orden de la Corona: otra bajada más.",
++  "story.ch2.tide.oneMoreGo": "Por orden de la Corona: una vez más.",
+   "story.ch2.tide.note": "RE~",
+   "story.ch2.noteBack":
+     "El Guardián del RE volvió a afinar. Van dos. Faltan cinco.",
+@@ -149,7 +149,7 @@ const lines: Lines<typeof storyC2> = {
+   "story.ch2.night.likeItNaps":
+     "Es la letra de Terradon. Se duerme hasta escribiendo.",
+   "story.ch2.night.bothWays":
+-    "Los pozos van en ambos sentidos. Esto vino desde el Valle.",
++    "Los pozos son de ida y vuelta. Esto vino desde el Valle.",
+   "story.ch2.night.whatGardener": "¿Qué jardinero?",
+   "story.ch2.night.overThere": "Ahí enfrente hay jardines.",
+   "story.ch2.night.easy":
+@@ -167,9 +167,9 @@ const lines: Lines<typeof storyC2> = {
+     "Deja varado a Tidelotl en una isla. Luego revienta las burbujas de tus amigos y del rey.",
+   "story.keeper.kingsBubble": "¡Burbuja del rey! Denle tres golpes cada quien.",
+   "story.line.c2TidefinHoldStill":
+-    "Tidefin: ¡Sigue machacando ataque! ¡Ya voy!",
++    "Tidefin: ¡Sigue dándole al ataque! ¡Ya voy!",
+   "story.line.c2GlacelleHoldStill":
+-    "Glacelle: Sigue machacando ataque. Yo me encargo.",
++    "Glacelle: Sigue dándole al ataque. Yo me encargo.",
+   "story.line.c2WhichOne": "Tidefin: Adivina cuál soy yo.",
+   "story.line.c2Pretty": "Glacelle: Qué bonito. Y ahora, sin moverse.",
+   "story.line.c2TideOut": "La marea se fue. Entera.",

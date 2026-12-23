@@ -1,0 +1,22 @@
+diff --git a/apps/client/src/i18n/areas/story/c1-es.ts b/apps/client/src/i18n/areas/story/c1-es.ts
+index 9cf9d17..5c15dcd 100644
+--- a/apps/client/src/i18n/areas/story/c1-es.ts
++++ b/apps/client/src/i18n/areas/story/c1-es.ts
+@@ -57,7 +57,7 @@ const lines: Lines<typeof storyC1> = {
+   "story.ch1.shh.onlyACopy":
+     "Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.",
+   "story.ch1.shh.gotLoose":
+-    "El Son desafina y andan sueltos. Gánales un amistoso y se calman.",
++    "El Son desafina y los Ecos andan sueltos. Gánales un amistoso y se calman.",
+ 
+   // Why stage 2's fight happens, on its card: for who skips the comics.
+   "story.why.c1-t2":
+@@ -126,7 +126,7 @@ const lines: Lines<typeof storyC1> = {
+     "El Eco de Wombolder tiene el título del campamento. Nunca ha perdido.",
+   "story.ch1.rump.charm": "Esa cosa tiene mi trasero, pero nada de mi encanto.",
+   "story.ch1.rump.beatMe": "Vamos, gáname. …A mi otro yo, digo.",
+-  "story.ch1.rumpWon.title": "Hay nuevo título",
++  "story.ch1.rumpWon.title": "Cambio de trono",
+   "story.ch1.rump.newChampion":
+     "¡El título cambia de manos! ¿Unas palabras para el Eco?",
+   "story.ch1.rump.nearlyWon": "Peleó como yo. Por eso casi gana.",

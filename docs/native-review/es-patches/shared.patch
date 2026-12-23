@@ -1,0 +1,67 @@
+diff --git a/apps/client/src/i18n/areas/story/es.ts b/apps/client/src/i18n/areas/story/es.ts
+index 13b0e9f..f4dd692 100644
+--- a/apps/client/src/i18n/areas/story/es.ts
++++ b/apps/client/src/i18n/areas/story/es.ts
+@@ -32,7 +32,7 @@ const lines: Lines<typeof story> = {
+   "story.hud.echoes.one": "Queda {n} Eco",
+   "story.hud.echoes.other": "Quedan {n} Ecos",
+   "story.hud.beat": "¡Vence a todos los Ecos!",
+-  "story.brief.label": "Briefing de la fase",
++  "story.brief.label": "Info de la fase",
+   "story.brief.waves.one":
+     "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
+   "story.brief.waves.other":
+@@ -111,7 +111,7 @@ const lines: Lines<typeof story> = {
+   "story.goal.firstTry": "Supera el último truco del Guardián a la primera",
+   "story.goal.answer.bubbles": "Revienta burbujas del capitán ×{n}",
+   "story.goal.answer.polarity": "Anula la polaridad junto a un aliado ×{n}",
+-  "story.goal.answer.dive": "Dale al capitán justo tras su picado ×{n}",
++  "story.goal.answer.dive": "Dale al capitán justo tras su picada ×{n}",
+   "story.goal.skillHits.none": "Que {skill} no te dé nunca",
+   "story.goal.skillHits.one": "Que {skill} te dé una vez como mucho",
+   "story.goal.skillHits.other": "Que {skill} te dé {n} veces como mucho",
+diff --git a/apps/client/src/i18n/areas/storymap/es.ts b/apps/client/src/i18n/areas/storymap/es.ts
+index 1c4ef33..0312367 100644
+--- a/apps/client/src/i18n/areas/storymap/es.ts
++++ b/apps/client/src/i18n/areas/storymap/es.ts
+@@ -32,7 +32,7 @@ const lines: Lines<typeof storymap> = {
+   "storymap.next": "Lo que sigue",
+   "storymap.start": "Empezar",
+   "storymap.continue": "Seguir",
+-  "storymap.stages": "Etapas",
++  "storymap.stages": "Fases",
+   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
+   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
+   "storymap.locked.soon": "Muy pronto",
+@@ -41,10 +41,11 @@ const lines: Lines<typeof storymap> = {
+   "storymap.nextChapter.soon": "Capítulo {n} · {title} · Muy pronto",
+   "storymap.locked.date": "Llega el {date}",
+   "storymap.locked.update": "Este capítulo necesita la nueva versión",
+-  "storymap.offline": "No cargaron tus estrellas. Te mostramos un mapa nuevo.",
++  "storymap.offline":
++    "No se cargaron tus estrellas. Por ahora el mapa sale sin ellas.",
+ 
+   "storymap.comic": "Cómic",
+-  "storymap.comic.line": "Así empieza todo. Trae botana.",
++  "storymap.comic.line": "Así empieza todo. Trae algo de picar.",
+   "storymap.comic.next": "Lo que pasó después. Sin peleas, solo leer.",
+   "storymap.comic.read": "Leer",
+   "storymap.kind.duel": "Duelo",
+@@ -54,7 +55,7 @@ const lines: Lines<typeof storymap> = {
+   "storymap.kind.elite": "Élite",
+   "storymap.kind.keeper": "Guardián",
+   "storymap.play": "Jugar",
+-  "storymap.locked.stage": "Supera antes la etapa anterior",
++  "storymap.locked.stage": "Supera antes la fase anterior",
+   "storymap.goals": "Tres estrellas",
+   "storymap.encore": "Encore",
+   "storymap.encore.play": "Encore",
+@@ -92,7 +93,7 @@ const lines: Lines<typeof storymap> = {
+   "storymap.prize.notYet": "Todavía no es tuyo",
+   "storymap.prize.only": "¿Dónde más?",
+   "storymap.prize.onlyLine":
+-    "En ningún sitio. Solo en el modo Historia, así que presume a tope.",
++    "En ningún otro lado. Solo en el modo Historia, así que presúmelo.",
+   "storymap.prize.what": "Qué es",
+ };
+ export default lines;
