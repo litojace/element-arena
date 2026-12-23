@@ -73,7 +73,11 @@ describe.each([
       shotAt(0, 0.1, 0.25, 0.5, 0.8),
     );
     const onHead = burst.mock.calls.filter(
-      ([b]) => Math.hypot(b.x - AT.x, b.y - (b.z ?? 0) - (AT.y - 12)) < 13,
+      // Itself, and its shadow on the floor under it.
+      ([b]) =>
+        [b.y - (b.z ?? 0), b.y].some(
+          (y) => Math.hypot(b.x - AT.x, y - (AT.y - 12)) < 16,
+        ),
     );
     expect(onHead).toEqual([]);
   });

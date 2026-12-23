@@ -175,7 +175,10 @@ function thrown(
     spread: 0.4,
     size: [7, 11],
   });
-  leaves(fx, x + Math.cos(angle) * 20, y + Math.sin(angle) * 20, 3);
+  // Aimed away from us they come loose past the head: they and their shadows
+  // are drawn over everyone.
+  const out = Math.sin(angle) < -0.3 ? 46 : 20;
+  leaves(fx, x + Math.cos(angle) * out, y + Math.sin(angle) * out, 3);
 }
 
 const KNOCK = 320;
