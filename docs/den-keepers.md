@@ -139,7 +139,8 @@ make room (`minds/making-room.ts`):
    for all together and a short way off. They keep their order along the
    wall, and change it only where someone would be out of sight otherwise
    and they can still get there one after another. Inkpurr goes up a wall,
-   or is given a place with them when no wall has one free where it is seen.
+   or is given a place with them when no wall has one free where it is seen,
+   feet and all.
 2. Whoever is out for a stroll turns round where it is, or a few steps on if
    it has only just set out (`minds/turning-back.ts`): the others would wait
    for its way.
@@ -152,7 +153,7 @@ make room (`minds/making-room.ts`):
 
 Replayed on 23 Dec for eight dens, fifteen changes of the stage and six
 lives each (1,721 hidden): half are out in 10 to 13 seconds, nine in ten in
-17 to 27, by den. 30 of them are still hidden after 90 seconds: 12 are
+17 to 28, by den. 25 of them are still hidden after 90 seconds: 12 are
 Snoozaku, on two stages with room for three on the floor.
 
 `tests/unit/fixtures/den-sights.json` holds twenty measured stages (five

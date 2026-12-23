@@ -1,7 +1,10 @@
 // Friends come in while the eight live in a den (docs/den-keepers.md,
 // "Friends come in"): whoever is behind them now comes out, and soon.
 import { expect, it } from "vitest";
-import { behindFighters } from "../../../../apps/client/src/story/den-keepers/sight";
+import {
+  behindFighters,
+  feetShow,
+} from "../../../../apps/client/src/story/den-keepers/sight";
 import type { BodyId } from "../../../../apps/client/src/story/den-keepers/who";
 import { live, SIGHTS, worldIn, type Den } from "../den-lives";
 
@@ -14,7 +17,8 @@ export function friendsComeIn(den: Den) {
   it(`${den}: whoever is behind the friends who come in is out in sight again`, () => {
     let hidden = 0,
       late = 0,
-      never = 0;
+      never = 0,
+      onAHead = 0;
     for (const size of SIZES)
       for (const fighters of [2, 3, 4])
         for (const seed of [7919, 15838, 23757]) {
@@ -52,11 +56,18 @@ export function friendsComeIn(den: Den) {
           );
           late += soon;
           never += waiting.size;
+          onAHead += world
+            .places()
+            .filter(
+              ({ at, going }) => !going && !feetShow(sight, at.feet),
+            ).length;
         }
     expect(hidden).toBeGreaterThan(50);
     // Two at a time go, and the snail is slow.
     expect(late / hidden, "still behind them after 30 s").toBeLessThan(0.2);
     // On a tablet two heads leave a little less floor than four need.
     expect(never / hidden, "still behind them after 90 s").toBeLessThan(0.1);
+    // Up on something with its feet behind a fighter, it stands on a head.
+    expect(onAHead, "standing on a fighter's head after 90 s").toBeLessThan(4);
   });
 }

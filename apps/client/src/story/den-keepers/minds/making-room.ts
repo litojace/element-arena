@@ -10,7 +10,7 @@ import type { Leg } from "../moves/paths";
 import type { Slot } from "../rooms/slots";
 import { behindFighters, type Sight } from "../sight";
 import { overlap } from "../rooms/fits";
-import { choose, type Choices } from "./choices";
+import { choose, illSeen, type Choices } from "./choices";
 import { floorOnly, sideBySide } from "./opening";
 import type { Life } from "./life";
 
@@ -68,11 +68,11 @@ export function inTurnThere(at: ReadonlyMap<Life, Slot>) {
   return true;
 }
 
-/** Down on the floor, or out of sight up there, and no other place is free. */
-const hasNoWall = (asked: Choices, life: Life) =>
+/** Down on the floor, or badly seen up there, and no other place is free. */
+export const hasNoWall = (asked: Choices, life: Life) =>
   !!UP[life.id] &&
   (livesAt(life).surface.kind === "floor" ||
-    behindFighters(asked.sight, livesAt(life).box) > OUT_OF_SIGHT) &&
+    illSeen(asked.sight, livesAt(life))) &&
   !choose(asked, life, life.at);
 
 /** The place each is to have now, for those who aren't there. */

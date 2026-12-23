@@ -44,7 +44,13 @@ import {
   NEEDS,
   REACTIONS,
 } from "./natures";
-import { inAGoal, inHaste, livesAt, roomForAll } from "./making-room";
+import {
+  hasNoWall,
+  inAGoal,
+  inHaste,
+  livesAt,
+  roomForAll,
+} from "./making-room";
 import { firstPlaces, floorOnly } from "./opening";
 import { PACES, type Pace } from "./paces";
 import { outOfTheWay, sittingPlace } from "./stops";
@@ -294,6 +300,10 @@ export function createWorld({
     behindFighters(asked.sight, to.box) <
       behindFighters(asked.sight, than.box) - 0.1;
 
+  /** Someone isn't in its new place yet, or has lost the wall it would go to. */
+  const stillCrowded = (now: number) =>
+    lives.some((l) => l.goal || (isFree(l, now) && hasNoWall(asked, l)));
+
   /** Who stands where now, those behind the fighters first of all. */
   function makeRoom(now: number) {
     const to = roomForAll(asked);
@@ -525,7 +535,10 @@ export function createWorld({
       for (const l of lives) grow(l, minutes);
       const happens: Happening[] = [];
       twins(now);
-      if (now > thinksAt && lives.some((l) => l.goal)) makeRoom(now);
+      if (now > thinksAt) {
+        thinksAt = now + THINKS_AGAIN;
+        if (stillCrowded(now)) makeRoom(now);
+      }
       const next = keptWaiting(now),
         making = lives.some((l) => l.goal);
       // Whoever is where another is to be has somewhere else to go first.
