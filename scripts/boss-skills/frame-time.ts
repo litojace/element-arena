@@ -63,3 +63,10 @@ const mean = (all: number[]) => all.reduce((a, b) => a + b, 0) / all.length,
 console.log(
   `${skill} at ${level}, ms a frame (heaviest second): today ${said(today)}, new ${said(drawnAnew)}`,
 );
+/** Where the time goes: each half second's own mean. */
+const halves = (all: number[]) =>
+  Array.from({ length: Math.ceil(all.length / (FPS / 2)) }, (_, i) =>
+    mean(all.slice((i * FPS) / 2, ((i + 1) * FPS) / 2)).toFixed(1),
+  ).join(" ");
+console.log(`  by half seconds: today ${halves(today)}`);
+console.log(`                     new ${halves(drawnAnew)}`);
