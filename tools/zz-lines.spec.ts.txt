@@ -1,0 +1,31 @@
+// Every bubble's and caption's lines as they are drawn, to see where words break.
+import { test } from "@playwright/test";
+import { appendFileSync } from "node:fs";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { label, openComic, showWholePage, stepOnce, type Size } from "./zz-reading";
+import { ISLAND } from "./ui-measure";
+const SIZES: Record<string, Size> = {
+  "667": { width: 667, height: 375, phone: true },
+  "852": { width: 852, height: 393, phone: true, inset: ISLAND },
+  "1440": { width: 1440, height: 900, phone: false },
+};
+for (const [name, size] of Object.entries(SIZES))
+  for (const { id } of COMICS.filter((c) => c.id.startsWith("ch4.")))
+    test(`${name} ${id}`, async ({ browser }) => {
+      test.setTimeout(400_000);
+      const { page, context } = await openComic(browser, id, (process.env.LANG2 ?? "vi") as never, size, {});
+      for (;;) {
+        await showWholePage(page);
+        const at = await page.locator(".story-comic").getAttribute("data-page");
+        const all = await page.evaluate(() =>
+          [...document.querySelectorAll(".story-comic .sc-page.is-current .sc-words")].map((w) =>
+            [...w.querySelectorAll(".sc-line")].map((l) => l.textContent).join(" / ")));
+        for (const words of all) appendFileSync(process.env.OUT!, `${name}\t${id}\t${at}\t${words}\n`);
+        const reply = page.locator(".story-comic .sc-reply");
+        if (await reply.count()) await reply.first().click();
+        else if (await page.locator(".story-comic .sc-next").isVisible())
+          await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+        if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
+      }
+      await context.close();
+    });
