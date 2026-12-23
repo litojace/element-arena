@@ -127,7 +127,7 @@ export const storyC5 = {
   "story.ch5.picture.doingYou":
     "Halcyra? Somebody down there is doing you. With bigger lights.",
   "story.ch5.picture.anEchoOfMe":
-    "An Echo of ME? With Prismell's lances? Without asking?!",
+    "An Echo of ME? With Prismell's lances of light? Without asking?!",
   "story.ch5.picture.pickThingsUp":
     "It stood in a Keeper's light too long. They pick things up.",
   "story.ch5.picture.illWatch":
