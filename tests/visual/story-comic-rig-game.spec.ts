@@ -1,8 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { ComicRigGame as RigGame } from "../../apps/client/src/story/comic/comic-rig-game";
 import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
+import type {
+  Comic,
+  ComicPanel,
+} from "../../apps/client/src/story/comic/comic-types";
 import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
-import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 // The comic's rig game (comic-rig-game.ts) on its own, with no comic open.
@@ -153,6 +156,10 @@ for (const { id } of COMICS)
 // Each part of a figure is drawn from a copy near the size it stands at
 // (animation/shrunk-texture.ts), made as its panel first plays. A panel that
 // plays again, after Back, starts from those copies: same figures, same place.
+// Both plays run on one clock, frame by frame: a flame or a tail hangs on a
+// spring and sways by when its panel began, so two plays begun a moment apart
+// and jumped to their end differ by the sway alone. Both have the same luck,
+// or one blinks, tilts its head or throws a spark where the other doesn't.
 for (const { id } of COMICS)
   test(`the figures of ${id} stand where they stood when a panel plays again`, async ({
     page,
@@ -172,11 +179,22 @@ for (const { id } of COMICS)
         const node = document.createElement("div");
         node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
         document.body.append(node);
-        const now = performance.now() + 60_000;
+        const BEGINS = 60_000,
+          FRAME = 40;
+        let clock = BEGINS;
+        performance.now = () => clock;
+        Math.random = () => 0.5;
+        /** Whether the panel has a live cast, now at its first moment. */
+        const plays = (panel: ComicPanel) => {
+          clock = BEGINS;
+          return stage.play(panel, node, false);
+        };
         /** The panel's columns and rows with something drawn, at its end. */
         const drawn = (ms: number) => {
-          rigs.playing.start = now - ms;
-          rigs.game.step(now, 16);
+          while (clock < BEGINS + ms) {
+            clock += FRAME;
+            rigs.game.step(clock, FRAME);
+          }
           const { width, height } = rigs.game.canvas;
           const d = rigs.game.canvas
             .getContext("2d")!
@@ -190,9 +208,9 @@ for (const { id } of COMICS)
         for (const page of comic.pages)
           for (const [i, panel] of page.panels.entries()) {
             const ms = motionEnds(panel) + 1000;
-            if (!stage.play(panel, node, false)) continue;
+            if (!plays(panel)) continue;
             const first = drawn(ms);
-            stage.play(panel, node, false);
+            plays(panel);
             const again = drawn(ms);
             let all = 0,
               off = 0;

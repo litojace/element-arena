@@ -246,8 +246,7 @@ export class ComicRigGame {
 
   /** Lets the figure at `index` fade or turn over as one, if it ever does. */
   private whole(a: ComicActor, index: number) {
-    const { comes, leaves, turned } = a;
-    if (!comes && !leaves && !turned && alphaAt(a, Infinity) === 1)
+    if (!a.comes && !a.leaves && !a.turned && alphaAt(a, Infinity) === 1)
       return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;

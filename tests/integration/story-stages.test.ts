@@ -773,6 +773,15 @@ it("drops the stage's first Shared Meteor on Terradon, with its line", async () 
   expect(lines).toContain(STORY_LINES.meteorShare);
 });
 
+it("hears a line another replaces in the same step", () => {
+  const raid = { message: "before" };
+  const said = linesOf({ raid } as Arena);
+  raid.message = "first";
+  raid.message = "second";
+  expect(said).toEqual(["first", "second"]);
+  expect({ ...raid }).toEqual({ message: "second" });
+});
+
 it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
   const { a, boss } = await keeper(s);
