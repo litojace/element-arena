@@ -10,6 +10,8 @@ import {
 } from "../../../animation/assets";
 
 const SVG = "data:image/svg+xml;base64,";
+/** A texture's drawing. */
+export const drawingOf = (a: RigAsset) => atob(a.url.slice(SVG.length));
 /** Each look's changed textures, by the key's ending. */
 const made = new WeakMap<RigAsset[], Map<string, RigAsset[]>>();
 
@@ -27,7 +29,7 @@ export function redrawnAssets(
   if (known) return known;
   let changed = false;
   const assets = own.map((a) => {
-    const svg = atob(a.url.slice(SVG.length)),
+    const svg = drawingOf(a),
       mine = redraw(svg);
     changed ||= mine !== svg;
     const key = a.key + suffix;

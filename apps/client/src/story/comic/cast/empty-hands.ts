@@ -7,7 +7,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { rigAssets, type RigAsset } from "../../../animation/assets";
-import { redrawnAssets } from "./redrawn-assets";
+import { drawingOf, redrawnAssets } from "./redrawn-assets";
 
 /** After a texture's key: the part without its held piece. */
 const EMPTY = "~empty-handed";
@@ -23,3 +23,17 @@ export const emptyHandedAssets = (champion: CharacterId): RigAsset[] =>
     (svg) => svg.replace(HELD, ""),
     `empty-hands: ${champion}'s art marks nothing it holds`,
   );
+
+/** Whether each look's art holds something: asked of every pose. */
+const holding = new WeakMap<RigAsset[], boolean>();
+
+/** Whether the champion's own look has anything in its hands to put away. */
+export function holdsSomething(champion: CharacterId): boolean {
+  const own = rigAssets(champion);
+  let holds = holding.get(own);
+  if (holds === undefined) {
+    holds = own.some((a) => drawingOf(a).includes('data-held="1"'));
+    holding.set(own, holds);
+  }
+  return holds;
+}

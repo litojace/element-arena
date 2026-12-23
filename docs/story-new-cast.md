@@ -71,3 +71,27 @@ stays. Nothing in this chapter's words describes an old body.
 
 `keeper-shape.ts` draws all three cards that were left on the old bosses:
 Tidelotl's here, Inkpurr's (chapter 2's last page) and Snoozaku's (chapter 3's).
+
+## Chapter 2: Tide's Out
+
+Champions `751605dde`, bosses `b1452621f`. 71 pages.
+
+| Page                                                                   | What was wrong on the new body                                                       | The change                                                                                                   | For  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---- |
+| opening-07 to ending-04, every page Tidefin carries the royal order on | its new fin-blade is in the same hand: it lay over the order and hid the king's seal | what a thing in hand needs the hands for, the champion's own piece makes room for (`ThingInHand.fillsHands`) | Both |
+| ending-10                                                              | the bottle, the same                                                                 | the same                                                                                                     | Both |
+| opening-07                                                             | the order, held up, lay over Tidefin's mouth                                         | its foot is under the arm, its head in front of the scroll (`ORDER_HELD_UP`)                                 | Both |
+| ending-09                                                              | two "mm~" lay on each other                                                          | the first one drifts off to the side                                                                         | Both |
+| ending-18                                                              | the "Chapter 3" card was the old Inkpurr                                             | drawn from the new design (chapter 1's list)                                                                 | 2.0  |
+
+Not this list's to change:
+
+- idol-01 to 04, Tidelotl has no shadow on the steps: the shadow patch for
+  chapters 2 and 3 (docs/story/read-through/shadows on
+  `claude/story-read-through`) takes the `noShadow` off. Not taken here yet.
+- pearls-04, Coral's tail of the bubble reaches between its eyes, more so as
+  it hops. The same on today's cast: Coral isn't redrawn.
+
+Looked at and right as it is: the stone idol, a plain carving,
+is still Tidelotl's likeness; ending-03 to 07, the new
+Tidelotl's gills are longer and pass behind Glacelle and Tidefin.

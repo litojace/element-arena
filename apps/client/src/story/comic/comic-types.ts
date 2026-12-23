@@ -93,6 +93,9 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** It takes the hands of who has it: what a champion's own look holds is
+   *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
+  fillsHands?: true;
   /**
    * It is handed over in the panel: in its hands only from, or until, this
    * many ms (none: all along). A still shows whose it is in the end.

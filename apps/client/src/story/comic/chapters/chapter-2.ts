@@ -26,6 +26,7 @@ export const ORDER_UNDER_ARM: ThingInHand = {
   width: 40,
   tilt: -10,
   tucked: true,
+  fillsHands: true,
 };
 /** The same scroll across its chest, for someone who shows they have it. */
 export const ORDER_ON_CHEST: ThingInHand = {
@@ -33,11 +34,10 @@ export const ORDER_ON_CHEST: ThingInHand = {
   x: 14,
   tilt: -20,
 };
-/** Held up to the light, to look at the seal. */
+/** Held up to the light, to look at the seal: its foot is under the arm. */
 export const ORDER_HELD_UP: ThingInHand = {
-  picture: "shallows-order",
-  x: 27,
-  up: 7,
-  width: 40,
-  tilt: -52,
+  ...ORDER_UNDER_ARM,
+  x: 21,
+  up: 0,
+  tilt: -36,
 };
