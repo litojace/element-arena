@@ -37,6 +37,8 @@ export interface RigFrame {
   bears?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
+  /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
+  noSparks?: boolean;
 }
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
