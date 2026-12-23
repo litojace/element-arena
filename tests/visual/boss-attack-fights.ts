@@ -41,7 +41,9 @@ const BEGIN: Partial<Record<RaidAttack, (arena: any) => void>> = {
 /** Is the attack still coming, or on its way across the court? */
 const busy = ({ raid, charging }: any) =>
   charging ||
-  [raid.warnings, raid.waves, raid.dreamRings].some((x) => x?.length);
+  [raid.warnings, raid.waves, raid.dreamRings, raid.flameRings].some(
+    (x) => x?.length,
+  );
 
 /** The same fight every run: where a paw or a block comes down is chance. */
 export function bossFight(...asked: Parameters<typeof play>): Recording {

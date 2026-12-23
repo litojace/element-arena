@@ -21,6 +21,10 @@ const BOWL = 34;
 const SAG = 16;
 /** How many flames the backdraft throws up, out of all the bowls together. */
 const TONGUES = 8;
+/** And how many scraps of paper fly, out of all of them together. */
+const SCRAPS = { high: 28, low: 12 };
+/** Three bowls share what two throw up, and give no light of their own. */
+const PAIR = 2;
 interface Point {
   x: number;
   y: number;
@@ -127,23 +131,25 @@ function drawBackdraft(
   const high = smooth(age / 0.07) * (1 - smooth((age - 0.14) / 0.36)),
     r = radius * mix(0.2, 0.62, easeOut(clamp(age / 0.3)));
   if (high < 0.02) return;
-  const tongues = Math.round(TONGUES / bowls);
+  const tongues = Math.round(TONGUES / bowls),
+    share = Math.sqrt(Math.min(1, PAIR / bowls));
   for (let i = 0; i < tongues; i++) {
     const a = ((i + 0.4 * hash(seed + i)) / tongues) * TAU;
     drawFlame(stage, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 0, {
-      size: (1.55 + 0.8 * hash(seed + i * 3)) * high,
+      size: (1.55 + 0.8 * hash(seed + i * 3)) * high * share,
       lean: Math.cos(a) * 0.55,
       seed: seed + i,
     });
   }
-  stage.glow(
-    x,
-    y,
-    (0.7 * radius) / Math.sqrt(bowls),
-    LANTERN.flame[1],
-    0.55 * high,
-    true,
-  );
+  if (bowls <= PAIR)
+    stage.glow(
+      x,
+      y,
+      (0.7 * radius) / Math.sqrt(bowls),
+      LANTERN.flame[1],
+      0.55 * high,
+      true,
+    );
 }
 export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
   const { cast: c, age, warning, kept } = hit,
@@ -184,7 +190,9 @@ export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
       b.x,
       b.y,
       30,
-      stage.low ? 6 : 14,
+      Math.round(
+        (stage.low ? SCRAPS.low : SCRAPS.high) / Math.max(PAIR, bound.length),
+      ),
       [170, 400],
       [80, 300],
       c.id + i * 50,

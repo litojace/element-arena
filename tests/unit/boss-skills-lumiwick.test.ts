@@ -539,8 +539,35 @@ describe("Bound Wicks", () => {
         ).length,
       ).toBeGreaterThan(3);
     // Three bowls share what two have, give or take a flame.
-    expect(flames({}, [0, 1, 2]).length).toBeLessThanOrEqual(high.length + 1);
+    const three = flames({}, [0, 1, 2]);
+    expect(three.length).toBeLessThanOrEqual(high.length + 1);
+    // How much of the screen they take: less than two bowls' own.
+    const cover = (all: typeof high) =>
+      all.reduce((sum, f) => sum + f.scaleX! ** 2, 0);
+    expect(cover(three)).toBeLessThan(cover(high) * 0.9);
     expect(flames({ low: true })).toEqual([]);
     expect(flames({ calm: true })).toEqual([]);
+  });
+  it("tears no more paper off three bowls than off two", () => {
+    const scraps = (bound: number[], low: boolean) => {
+      const kept: { scraps?: unknown[] } = {};
+      draw(
+        { braziers },
+        (s) =>
+          drawSnap(s, {
+            cast: cast("bound-wicks", { radius: 110 }),
+            warning: { braziers: bound } as never,
+            age: 0.02,
+            landed: 9.9,
+            kept: kept as never,
+          }),
+        { low },
+      );
+      return kept.scraps!.length;
+    };
+    for (const low of [false, true])
+      expect(scraps([0, 1, 2], low)).toBeLessThanOrEqual(
+        scraps([0, 1], low) + 1,
+      );
   });
 });

@@ -365,9 +365,11 @@ export function drawAscendantLumiwickFx(
       const b = braziers[i];
       if (!b) continue;
       fx.essential(() => {
-        // On Low the redrawn wick, which ends in a flame at each bowl, says it.
-        if (!anew || !low) glow(b.x, b.y, R * 1.05, GOLD, 0.16, true);
-        if (left < 1.6)
+        // The redrawn wick ends in a flame at each bowl, which says it.
+        if (!anew) glow(b.x, b.y, R * 1.05, GOLD, 0.16, true);
+        // Only a softer red under the circle's own fill and edge: three bowls
+        // of it are too much for an old phone.
+        if (left < 1.6 && !(anew && low))
           glow(
             b.x,
             b.y,

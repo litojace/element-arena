@@ -12,7 +12,7 @@ const LONG = 250,
    * As a Low phone draws it when it goes up the court: seen from behind it
    * covers the floor above what it hits, so it is a lower wave.
    */
-  SHORT = 58,
+  SHORT = 54,
   /** What hits: this far each side of its middle. */
   HALF_DEEP = 45,
   /** Room for what flies off its top: nothing does off the short one. */
