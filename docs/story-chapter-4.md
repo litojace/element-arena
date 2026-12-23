@@ -91,7 +91,25 @@ find it harder: Pangrove won 1 of 20 in the human-like bot's hands.
 T8, the Keeper: on the trail (x2.6 health) Easy, Normal and the human-like bot
 won 36 of 36 each, in 167, 157 and 138 s, 86 to 92% of them with the third star:
 bots read every dream right, so this says how long it takes, not how hard it is
-for a person. Watch it once people play. Its Encore has numbers of its own (`SNOOZAKU`,
+for a person.
+
+A person misreads and takes a while to read. With `STORY_DREAM_ERRORS`
+(`scripts/balance/dream-errors.ts`) the player's bot reads each new dream for
+2.5 s and has a chance of a wrong pad at every rune. On the trail, 72 games each
+(23 Dec 2026), wins and in brackets the third star (every dream right the first
+time):
+
+| Wrong step at a rune | 0%        | 5%        | 10%       | 20%      | 30%      |
+| -------------------- | --------- | --------- | --------- | -------- | -------- |
+| Easy                 | 96% (69%) | 92% (36%) | 86% (15%) | 67% (8%) | 46% (1%) |
+| Normal               | 99% (83%) | 90% (36%) | 81% (22%) | 60% (6%) | 36% (1%) |
+
+So the third star is a real goal and stays, and a careless player can lose: the
+danger is the nightmare a wrong step brings, about three a game at 20%. The bots
+have no such chance of missing a jump or a warning beyond their level's own, and
+the mistake rate is a guess until people play.
+
+Its Encore has numbers of its own (`SNOOZAKU`,
 `keepers/snoozaku.ts`): x2.5 health, and hits 1.9 times as hard, as health alone
 beat nobody (at x1.7 Easy won 54 of 54).
 
