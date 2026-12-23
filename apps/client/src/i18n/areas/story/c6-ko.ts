@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "불씨 비",
   "story.name.c6-t4": "불씨를 집으로",
   "story.name.c6-t5": "축제 모닥불 터",
-  "story.name.c6-t7": "계단 앞 불씨 급강하",
+  "story.name.c6-t7": "계단 앞 급강하 폭격",
   "story.name.c6-t8": "내려와요",
   "story.name.c6-s1": "보내지 못한 소원",
   "story.name.c6-s2": "알밤 마흔일곱 개",

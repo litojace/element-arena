@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "余烬雨",
   "story.name.c6-t4": "把火带回家",
   "story.name.c6-t5": "庆典的篝火圈",
-  "story.name.c6-t7": "台阶前的余烬俯冲",
+  "story.name.c6-t7": "台阶前的俯冲轰炸",
   "story.name.c6-t8": "下来吧",
   "story.name.c6-s1": "还没送出的愿望",
   "story.name.c6-s2": "四十七颗栗子",

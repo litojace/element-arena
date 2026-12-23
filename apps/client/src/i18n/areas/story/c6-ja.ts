@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "火の粉の雨",
   "story.name.c6-t4": "火の粉を家まで",
   "story.name.c6-t5": "かがり火の輪",
-  "story.name.c6-t7": "階段の残り火ダイブ",
+  "story.name.c6-t7": "階段のダイブボム",
   "story.name.c6-t8": "おりておいで",
   "story.name.c6-s1": "まだ届かない願い",
   "story.name.c6-s2": "47この栗",

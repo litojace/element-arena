@@ -23,7 +23,7 @@ export const storyC6 = {
   "story.name.c6-t2": "Ember Rain",
   "story.name.c6-t4": "Embers Home",
   "story.name.c6-t5": "The Brazier's Ring",
-  "story.name.c6-t7": "Ember Dive at the Stair",
+  "story.name.c6-t7": "Dive Bomb at the Stair",
   "story.name.c6-t8": "Come Down",
   "story.name.c6-s1": "Unsent Wishes",
   "story.name.c6-s2": "Forty-Seven Chestnuts",

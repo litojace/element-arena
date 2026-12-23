@@ -9,7 +9,7 @@ const lines: Lines<typeof storyC6> = {
   "story.name.c6-t2": "Lluvia de brasas",
   "story.name.c6-t4": "Brasas a casa",
   "story.name.c6-t5": "El círculo del brasero",
-  "story.name.c6-t7": "Picada de brasas en la escalera",
+  "story.name.c6-t7": "Picada en la escalera",
   "story.name.c6-t8": "Ven, baja",
   "story.name.c6-s1": "Deseos sin enviar",
   "story.name.c6-s2": "Cuarenta y siete castañas",
