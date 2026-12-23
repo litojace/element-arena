@@ -5,10 +5,17 @@
  * and the courier.
  */
 import type { Guest } from "./guest";
-import { villager } from "./villagers";
+import { VILLAGERS, villager } from "./villagers";
+
+/** Mayor Plod's kin: its shadow reaches four feet far apart, as his does. */
+const { girth, feetBehind } = VILLAGERS.plod;
 
 export const HEARTHHOLLOW_PEOPLE = {
-  ladle: villager("Auntie Ladle", "fire", "pet-shellkin-classic"),
+  ladle: {
+    ...villager("Auntie Ladle", "fire", "pet-shellkin-classic"),
+    girth,
+    feetBehind,
+  },
   puff: villager("Puff", "fire", "pet-quillpup-dragonling"),
   maple: villager("Granny Maple", "fire", "pet-sproutling-maple"),
   bellows: villager("Old Bellows", "fire", "pet-quillpup-inferno"),

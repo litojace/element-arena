@@ -6,7 +6,7 @@
 import type { Comic, ComicActor, ComicProp } from "../comic-types";
 
 /** The chair and its near side are two pictures, so she sits in between. */
-const CHAIR = { x: 42, bottom: 6.5, height: 40 };
+const CHAIR = { x: 42, bottom: 11.8, height: 40 };
 const HER_CHAIR: ComicProp[] = [
   { picture: "wish-wall-chair", spot: CHAIR },
   { picture: "wish-wall-chair-near", spot: CHAIR, front: true },
@@ -17,7 +17,7 @@ const MAPLE_IN_IT: ComicActor = {
   facing: "left",
   mood: "happy",
   noShadow: true,
-  spot: { x: 42, bottom: 23.5, height: 25.8 },
+  spot: { x: 42, bottom: 28.8, height: 25.8 },
 };
 const YOU: ComicActor = {
   who: "you",
@@ -127,7 +127,7 @@ export const CHAPTER_6_WISHES: Comic = {
           ms: 3600,
           camera: {
             from: { x: -4, y: -3, zoom: 1.14 },
-            to: { x: -6, y: -4, zoom: 1.2 },
+            to: { x: -6, y: -6.5, zoom: 1.2 },
             ms: 3600,
           },
           props: HER_CHAIR,
@@ -138,7 +138,7 @@ export const CHAPTER_6_WISHES: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 16, height: 37 },
+              spot: { x: 68, bottom: 13, height: 40 },
             },
           ],
           cues: [{ at: 300, cue: "chair" }],

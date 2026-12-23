@@ -46,7 +46,7 @@ export const CHAPTER_6_GROVE: Comic = {
               facing: "left",
               mood: "happy",
               moods: [{ at: 2500, mood: "focus" }],
-              spot: { x: 48, bottom: 12, height: 37 },
+              spot: { x: 48, bottom: 13, height: 37 },
             },
           ],
           cues: [{ at: 300, cue: "nut", volume: 0.6 }],
@@ -101,7 +101,7 @@ export const CHAPTER_6_GROVE: Comic = {
               facing: "right",
               mood: "focus",
               turns: [{ at: 2900, facing: "left" }],
-              spot: { x: 77, bottom: 15, height: 27 },
+              spot: { x: 77, bottom: 13, height: 24 },
             },
           ],
           puffs: [
@@ -231,7 +231,7 @@ export const CHAPTER_6_GROVE: Comic = {
           props: [
             {
               picture: "festival-chestnut",
-              spot: { x: 73, bottom: 46, height: 7 },
+              spot: { x: 69, bottom: 47, height: 7 },
               slide: { from: { x: -14, y: 6 }, at: 400, ms: 1400 },
             },
           ],
@@ -241,7 +241,7 @@ export const CHAPTER_6_GROVE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 33, bottom: 12, height: 37 },
+              spot: { x: 33, bottom: 13, height: 37 },
             },
             {
               who: "pyranda",
@@ -250,7 +250,7 @@ export const CHAPTER_6_GROVE: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 300, pose: "basic" }],
-              spot: { x: 52, bottom: 25, height: 22 },
+              spot: { x: 50, bottom: 20, height: 27 },
             },
             {
               who: "pyranda",
@@ -259,7 +259,7 @@ export const CHAPTER_6_GROVE: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 1700, pose: "basic" }],
-              spot: { x: 66, bottom: 26, height: 21 },
+              spot: { x: 63, bottom: 20, height: 27 },
             },
             {
               who: "pyranda",
@@ -268,7 +268,7 @@ export const CHAPTER_6_GROVE: Comic = {
               mood: "happy",
               echo: true,
               beats: [{ at: 3100, pose: "basic" }],
-              spot: { x: 80, bottom: 25, height: 22 },
+              spot: { x: 76, bottom: 20, height: 27 },
             },
             {
               who: "puff",
@@ -276,7 +276,7 @@ export const CHAPTER_6_GROVE: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 500, pose: "jump" }],
-              spot: { x: 15, bottom: 13, height: 26 },
+              spot: { x: 15, bottom: 13, height: 24 },
             },
           ],
           cues: [

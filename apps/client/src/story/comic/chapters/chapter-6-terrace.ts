@@ -47,7 +47,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               ],
               begins: { x: -46, up: 30 },
               legs: [{ at: 100, ms: 1100, to: { x: 0, up: 0 } }],
-              noShadow: true,
+              floats: 4,
               spot: { x: 55, bottom: 13, height: 47 },
             },
             {
@@ -55,14 +55,14 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 23, bottom: 9, height: 30 },
+              spot: { x: 23, bottom: 13, height: 30 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              spot: { x: 90, bottom: 9, height: 30 },
+              spot: { x: 90, bottom: 13, height: 30 },
             },
             {
               who: "you",
@@ -131,7 +131,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               mood: "happy",
               light: 0.22,
-              noShadow: true,
+              floats: 4,
               spot: { x: 66, bottom: 14, height: 38 },
             },
             {
@@ -139,14 +139,14 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 12, bottom: 15, height: 38 },
+              spot: { x: 12, bottom: 13, height: 38 },
             },
             {
               who: "cindrake",
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 29, bottom: 11, height: 42 },
+              spot: { x: 29, bottom: 13, height: 42 },
             },
             {
               who: "you",
@@ -197,7 +197,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "hurt",
-              spot: { x: 20, bottom: 15, height: 38 },
+              spot: { x: 20, bottom: 13, height: 38 },
             },
             {
               who: "cindrake",
@@ -205,7 +205,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 900, pose: "basic" }],
-              spot: { x: 42, bottom: 12, height: 42 },
+              spot: { x: 42, bottom: 13, height: 42 },
             },
           ],
           bubbles: [
@@ -231,7 +231,7 @@ export const CHAPTER_6_TERRACE: Comic = {
           ms: 4400,
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
-            to: { x: -7, y: 3, zoom: 1.34 },
+            to: { x: -7, y: -7, zoom: 1.34 },
             ms: 4000,
           },
           actors: [
@@ -244,9 +244,9 @@ export const CHAPTER_6_TERRACE: Comic = {
                 { at: 3300, mood: "happy" },
               ],
               light: 0.12,
-              noShadow: true,
+              floats: 4,
               beats: [{ at: 3300, pose: "basic" }],
-              spot: { x: 66, bottom: 15, height: 42 },
+              spot: { x: 66, bottom: 13, height: 42 },
             },
             {
               who: "pyranda",
@@ -256,7 +256,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               moods: [{ at: 900, mood: "focus" }],
               begins: { x: -16 },
               legs: [{ at: 100, ms: 900, to: { x: 0 }, gait: "walk" }],
-              spot: { x: 38, bottom: 15, height: 42 },
+              spot: { x: 38, bottom: 13, height: 42 },
             },
           ],
           cues: [
@@ -293,8 +293,8 @@ export const CHAPTER_6_TERRACE: Comic = {
           width: 1,
           ms: 8000,
           camera: {
-            from: { x: 0, y: -1, zoom: 1.3 },
-            to: { x: 0, y: -2, zoom: 1.4 },
+            from: { x: 0, y: -4, zoom: 1.3 },
+            to: { x: 0, y: -8, zoom: 1.4 },
             ms: 8000,
           },
           actors: [
@@ -303,7 +303,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               mood: "hurt",
               light: 0.1,
-              noShadow: true,
+              floats: 6,
               spot: { x: 60, bottom: 19, height: 33 },
             },
             {
@@ -311,7 +311,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 36, bottom: 15, height: 36 },
+              spot: { x: 36, bottom: 13, height: 36 },
             },
           ],
           cues: [
@@ -366,7 +366,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               mood: "happy",
               light: 0.3,
-              noShadow: true,
+              floats: 26,
               begins: { x: 0, up: -34 },
               legs: [{ at: 1700, ms: 1000, to: { x: 0, up: 0 } }],
               beats: [{ at: 2700, pose: "basic" }],
@@ -378,14 +378,14 @@ export const CHAPTER_6_TERRACE: Comic = {
               facing: "right",
               mood: "focus",
               beats: [{ at: 6000, pose: "skill1" }],
-              spot: { x: 14, bottom: 12, height: 36 },
+              spot: { x: 14, bottom: 13, height: 36 },
             },
             {
               who: "pyranda",
               pose: "idle",
               facing: "right",
               mood: "focus",
-              spot: { x: 40, bottom: 11, height: 34 },
+              spot: { x: 40, bottom: 13, height: 34 },
             },
             {
               who: "you",
@@ -441,7 +441,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               mood: "focus",
               turns: [{ at: 2500, facing: "down" }],
               beats: [{ at: 2700, pose: "skill1" }],
-              spot: { x: 38, bottom: 10, height: 35 },
+              spot: { x: 38, bottom: 13, height: 35 },
             },
             {
               who: "pyranda",
@@ -456,7 +456,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 87, bottom: 13.5, height: 35 },
+              spot: { x: 87, bottom: 13, height: 35 },
             },
           ],
           bubbles: [
@@ -500,7 +500,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               facing: "right",
               mood: "hurt",
               moods: [{ at: 2500, mood: "focus" }],
-              spot: { x: 62, bottom: 14, height: 27 },
+              spot: { x: 62, bottom: 13, height: 27 },
             },
           ],
           cues: [{ at: 100, cue: "rockWind", volume: 0.6 }],

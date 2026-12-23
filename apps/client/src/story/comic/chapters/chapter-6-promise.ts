@@ -42,7 +42,7 @@ export const CHAPTER_6_PROMISE: Comic = {
             {
               // From Pyranda's paws up to the lantern, going up with it.
               picture: "festival-string",
-              spot: { x: 53, bottom: 24, height: 44 },
+              spot: { x: 53, bottom: 26, height: 42 },
               slide: {
                 from: { x: 0, y: 18 },
                 at: 600,
@@ -63,31 +63,31 @@ export const CHAPTER_6_PROMISE: Comic = {
               legs: [{ at: 600, ms: 4600, to: { up: 0 } }],
               spot: { x: 53, bottom: 65, height: 19 },
             },
-            looksUp("ladle", 11, 19, 21, "right"),
-            looksUp("maple", 25, 18, 19, "right"),
-            looksUp("bellows", 77, 18, 19, "left"),
-            looksUp("petal", 84, 20, 17, "left"),
-            looksUp("zip", 91, 17, 17, "left"),
+            looksUp("ladle", 11, 20, 19, "right"),
+            looksUp("maple", 25, 20, 19, "right"),
+            looksUp("bellows", 77, 20, 18, "left"),
+            looksUp("petal", 84, 20, 15.5, "left"),
+            looksUp("zip", 91, 20, 15.5, "left"),
             {
               who: "cindrake",
               pose: "victory",
               facing: "down",
               mood: "happy",
-              spot: { x: 37, bottom: 11, height: 31 },
+              spot: { x: 37, bottom: 13, height: 31 },
             },
-            looksUp("puff", 45, 8, 14, "right"),
+            looksUp("puff", 45, 13, 14, "right"),
             {
               who: "pyranda",
               pose: "idle",
               facing: "up",
-              spot: { x: 53, bottom: 11, height: 31 },
+              spot: { x: 53, bottom: 13, height: 31 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 66, bottom: 13.5, height: 32 },
+              spot: { x: 66, bottom: 13, height: 32 },
             },
           ],
           sounds: [
@@ -129,6 +129,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               size: "soft",
               at: 0,
               until: 700,
+              lingers: true,
             },
           ],
           cues: [{ at: 3600, cue: "gasp", volume: 0.5 }],
@@ -144,15 +145,15 @@ export const CHAPTER_6_PROMISE: Comic = {
           width: 1,
           ms: 5000,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.2 },
-            to: { x: 0, y: 1, zoom: 1.26 },
+            from: { x: 0, y: -3, zoom: 1.2 },
+            to: { x: 0, y: -5, zoom: 1.26 },
             ms: 5000,
           },
           props: [
             {
               // Behind them both, as on the landing: no end hangs in the air.
               picture: "festival-string-slack",
-              spot: { x: 49.5, bottom: 11.5, height: 16.8 },
+              spot: { x: 49.5, bottom: 12.4, height: 16.8 },
               tilt: -16,
             },
           ],
@@ -167,7 +168,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 700, pose: "basic" },
                 { at: 2800, pose: "basic" },
               ],
-              spot: { x: 80, bottom: 22, height: 20 },
+              spot: { x: 80, bottom: 20, height: 30 },
             },
             {
               who: "puff",
@@ -178,7 +179,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 1000, pose: "basic" },
                 { at: 3100, pose: "basic" },
               ],
-              spot: { x: 73, bottom: 22, height: 10 },
+              spot: { x: 73, bottom: 20, height: 14 },
             },
             {
               who: "pyranda",
@@ -186,14 +187,14 @@ export const CHAPTER_6_PROMISE: Comic = {
               facing: "right",
               mood: "happy",
 
-              spot: { x: 38, bottom: 12, height: 44 },
+              spot: { x: 38, bottom: 13, height: 44 },
             },
             {
               who: "lumiwick",
               pose: "idle",
               mood: "focus",
               light: 0.42,
-              noShadow: true,
+              floats: 12,
               spot: { x: 59, bottom: 29, height: 25 },
             },
           ],
@@ -229,15 +230,15 @@ export const CHAPTER_6_PROMISE: Comic = {
           width: 1,
           ms: 3200,
           camera: {
-            from: { x: 4, y: 0, zoom: 1.26 },
-            to: { x: 6, y: 0, zoom: 1.32 },
+            from: { x: 0, y: -5, zoom: 1.26 },
+            to: { x: 0, y: -6.5, zoom: 1.3 },
             ms: 3200,
           },
           props: [
             {
               // Behind them both, as on the landing: no end hangs in the air.
               picture: "festival-string-slack",
-              spot: { x: 49.5, bottom: 11.5, height: 16.8 },
+              spot: { x: 49.5, bottom: 12.4, height: 16.8 },
               tilt: -16,
             },
           ],
@@ -252,7 +253,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 700, pose: "basic" },
                 { at: 2800, pose: "basic" },
               ],
-              spot: { x: 80, bottom: 22, height: 20 },
+              spot: { x: 80, bottom: 20, height: 30 },
             },
             {
               who: "puff",
@@ -263,7 +264,7 @@ export const CHAPTER_6_PROMISE: Comic = {
                 { at: 1000, pose: "basic" },
                 { at: 3100, pose: "basic" },
               ],
-              spot: { x: 73, bottom: 22, height: 10 },
+              spot: { x: 73, bottom: 20, height: 14 },
             },
             {
               who: "pyranda",
@@ -271,14 +272,14 @@ export const CHAPTER_6_PROMISE: Comic = {
               facing: "right",
               mood: "hurt",
 
-              spot: { x: 38, bottom: 12, height: 44 },
+              spot: { x: 38, bottom: 13, height: 44 },
             },
             {
               who: "lumiwick",
               pose: "idle",
               mood: "focus",
               light: 0.42,
-              noShadow: true,
+              floats: 12,
               spot: { x: 59, bottom: 29, height: 25 },
             },
           ],
@@ -316,7 +317,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               mood: "hurt",
               light: 0.42,
               noShadow: true,
-              spot: { x: 60, bottom: 9, height: 26 },
+              spot: { x: 60, bottom: 11, height: 26 },
             },
             {
               who: "pyranda",
@@ -361,7 +362,7 @@ export const CHAPTER_6_PROMISE: Comic = {
           props: [
             {
               picture: "festival-string",
-              spot: { x: 60, bottom: 24, height: 42 },
+              spot: { x: 60, bottom: 25, height: 41 },
             },
           ],
           actors: [
@@ -373,16 +374,16 @@ export const CHAPTER_6_PROMISE: Comic = {
               noShadow: true,
               spot: { x: 60, bottom: 62, height: 17 },
             },
-            looksUp("ladle", 71, 18, 22, "left"),
-            looksUp("maple", 82, 18, 20, "left"),
-            looksUp("bellows", 91, 17, 20, "left"),
+            looksUp("ladle", 73, 20, 21, "left"),
+            looksUp("maple", 84, 20, 22, "left"),
+            looksUp("bellows", 92, 20, 20, "left"),
             {
               who: "cindrake",
               pose: "idle",
               facing: "right",
               mood: "focus",
               beats: [{ at: 600, pose: "skill1" }],
-              spot: { x: 17, bottom: 12, height: 37 },
+              spot: { x: 17, bottom: 13, height: 37 },
             },
             {
               who: "pyranda",
@@ -390,7 +391,7 @@ export const CHAPTER_6_PROMISE: Comic = {
               facing: "left",
               mood: "hurt",
               moods: [{ at: 5400, mood: "happy" }],
-              spot: { x: 58, bottom: 12, height: 34 },
+              spot: { x: 58, bottom: 13, height: 34 },
             },
             {
               who: "you",

@@ -38,14 +38,14 @@ export const CHAPTER_6_OLD_RING: Comic = {
               facing: "right",
               mood: "happy",
 
-              spot: { x: 42, bottom: 14, height: 33 },
+              spot: { x: 42, bottom: 13, height: 36 },
             },
             {
               who: "you",
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 80, bottom: 13.5, height: 37 },
+              spot: { x: 80, bottom: 13, height: 37 },
             },
           ],
           cues: [{ at: 100, cue: "rockWind" }],
@@ -80,7 +80,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
           ms: 3600,
           camera: {
             from: { x: -3, y: -3, zoom: 1.2 },
-            to: { x: -3, y: 2, zoom: 1.14 },
+            to: { x: -3, y: -1, zoom: 1.14 },
             ms: 3600,
           },
           actors: [
@@ -97,7 +97,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 700, pose: "victory" }],
-              spot: { x: 50, bottom: 15, height: 37 },
+              spot: { x: 50, bottom: 13, height: 37 },
             },
           ],
           bubbles: [
@@ -183,7 +183,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               facing: "left",
               mood: "focus",
 
-              spot: { x: 87, bottom: 14, height: 36 },
+              spot: { x: 87, bottom: 13, height: 36 },
             },
             {
               who: "you",
@@ -262,7 +262,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              spot: { x: 78, bottom: 15, height: 36 },
+              spot: { x: 78, bottom: 14, height: 36 },
             },
             {
               who: "cindrake",
@@ -271,7 +271,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               mood: "happy",
               echo: true,
               comes: { at: 300, ms: 1000 },
-              spot: { x: 50, bottom: 41, height: 17 },
+              spot: { x: 50, bottom: 40, height: 21 },
             },
             {
               who: "lumoth",
@@ -280,7 +280,7 @@ export const CHAPTER_6_OLD_RING: Comic = {
               mood: "happy",
               echo: true,
               comes: { at: 900, ms: 1000 },
-              spot: { x: 34, bottom: 41, height: 15 },
+              spot: { x: 34, bottom: 40, height: 19 },
             },
             {
               who: "cindrake",
