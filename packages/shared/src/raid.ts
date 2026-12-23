@@ -2850,6 +2850,8 @@ export interface RaidState {
   permanentGround?: boolean;
   takeoffAt?: number;
   mirrors?: import("./raid-prismatail.js").PrismMirror[];
+  /** Each raider's last Turn mirror tap the mirrors' angles already carry. */
+  mirrorTurns?: Record<string, number>;
   lightLinks?: import("./raid-prismatail.js").LightLink[];
   /** Ascendant Prismell: where the skylights shine now (an Eclipse moves them; none: the raid's). */
   lightSources?: import("./raid-prismatail.js").LightPoint[];

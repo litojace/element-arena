@@ -23,6 +23,7 @@ import {
   prismRayEnd,
   prismRelayHold,
   prismMirrorNear,
+  type TurnMirrorTap,
   type RelayNode,
   type RaidAttack,
   type RaidWarning,
@@ -74,6 +75,8 @@ export function fanEscape(
         : dist * Math.sin(half - off) + RULES.radius + 2;
   return Math.min(out, side);
 }
+/** Seconds between a stand-in's steps: it reads the arrow after each one. */
+const STAND_IN_TURN = 0.4;
 export class PrismatailArena extends RaidArena {
   protected relayAt = 0;
   private burnAt = new Map<string, number>();
@@ -81,6 +84,7 @@ export class PrismatailArena extends RaidArena {
   protected arrivals: (number | undefined)[] = [];
   private rotateAt = new Map<number, number>();
   private presses = new TurnMirrorPresses();
+  private standInTurnAt = new Map<string, number>();
   private flareUntil = new Map<string, number>();
   private wardUntil = new Map<string, number>();
   private lastLanceHit = new Map<string, number>();
@@ -115,6 +119,7 @@ export class PrismatailArena extends RaidArena {
       ...m,
       angle: i === 1 ? Math.PI / 4 : i === 3 ? (Math.PI * 7) / 4 : 0,
     }));
+    this.raid.mirrorTurns = this.presses.done;
     this.raid.shieldBreaks = 0;
     this.raid.quickBreaks = 0;
     this.raid.blinded = {};
@@ -133,6 +138,7 @@ export class PrismatailArena extends RaidArena {
     this.arrivals = [];
     this.burnAt.clear();
     this.rotateAt.clear();
+    this.standInTurnAt.clear();
     this.presses.clear();
     this.flareUntil.clear();
     this.wardUntil.clear();
@@ -240,16 +246,17 @@ export class PrismatailArena extends RaidArena {
     const m = this.raid.mirrors?.[index];
     if (!m) return false;
     m.angle = (m.angle + Math.PI / 4) % (Math.PI * 2);
-    this.rotateAt.set(index, this.time + 0.4);
+    this.rotateAt.set(index, this.time + P.turn.step - 1e-6);
     this.event("raid-impact", m, 0xffdf8d, undefined, this.raid.bossId);
     this.events[this.events.length - 1].raidRadius = 35;
     return true;
   }
   /**
-   * The mirror a raider's Turn mirror button names, or -1. The button (and a
-   * stand-in) sends a basic attack aimed at the mirror's exact center, which
-   * is how the server tells it from an attack: auto-aim goes to enemies, and
-   * a mouse lands beside it. Apps already out send it this way, so it stays.
+   * The mirror an older app's Turn mirror button names, or -1. That button
+   * (and a stand-in) sends a basic attack aimed at the mirror's exact center,
+   * which is how the server tells it from an attack: auto-aim goes to enemies,
+   * and a mouse lands beside it. Those apps are still out, so it stays, attack
+   * and all: they hold the button until they see that attack.
    */
   private namedMirror(p: Fighter, input: Input) {
     if (!input.basic) return -1;
@@ -258,14 +265,25 @@ export class PrismatailArena extends RaidArena {
       (m) =>
         Math.abs(m.x - x) < 1e-6 &&
         Math.abs(m.y - y) < 1e-6 &&
-        // A step more than the button's reach: the server's place for the
-        // raider is a moment off the screen's.
-        prismMirrorNear(m, p, 30),
+        this.reaches(m, p),
     );
   }
+  /** A step more than the button's reach: the server's place for the raider
+   * is a moment off the screen's. */
+  private reaches(mirror: { x: number; y: number } | undefined, p: Fighter) {
+    return !!mirror && prismMirrorNear(mirror, p, 30);
+  }
+  /** A raider tapped Turn mirror ("turn-mirror"): one step, and no attack. */
+  turnMirror(id: string, tap: TurnMirrorTap) {
+    const p = this.heroes().find((hero) => hero.id === id);
+    if (this.phase !== "playing" || !p || p.hp <= 0) return;
+    this.engaged.add(id);
+    this.presses.tap(id, tap, this.time);
+  }
   /**
-   * Only Turn mirror turns a mirror: no basic attack or skill does. Presses
-   * are counted as each input arrives, and turned in `turnMirrors`.
+   * Only Turn mirror turns a mirror: no basic attack or skill does. An older
+   * app's presses are counted as each input arrives. All are turned in
+   * `turnMirrors`.
    */
   override submit(p: Fighter, input: Input) {
     const seen = p.ack;
@@ -277,14 +295,26 @@ export class PrismatailArena extends RaidArena {
   protected override basicPressed(p: Fighter) {
     if (!this.bots.has(p.id)) return;
     const index = this.namedMirror(p, p.lastInput);
-    if (index >= 0) this.turn(index);
+    if (
+      index >= 0 &&
+      this.time >= (this.standInTurnAt.get(p.id) ?? 0) &&
+      this.turn(index)
+    )
+      this.standInTurnAt.set(p.id, this.time + STAND_IN_TURN);
   }
   /** At once, even while the raider's basic attack is still cooling down. */
   private turnMirrors() {
     for (const p of this.heroes()) {
       if (p.hp <= 0) this.presses.drop(p.id);
-      else if (!DISABLING_STATUSES.some((kind) => this.has(p, kind)))
-        this.presses.step(p.id, this.time, (index) => this.turn(index));
+      else if (DISABLING_STATUSES.some((kind) => this.has(p, kind)))
+        this.presses.expire(p.id, this.time);
+      else
+        this.presses.step(
+          p,
+          this.time,
+          (index) => this.reaches(this.raid.mirrors?.[index], p),
+          (index) => this.turn(index),
+        );
     }
   }
   override cast(p: Fighter, a: Ability, ex = false) {
