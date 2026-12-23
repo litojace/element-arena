@@ -25,7 +25,7 @@ Each file is mono, 44.1 kHz:
 - set to peak at −1 dBFS, with a 5 ms ramp at each end so it never clicks;
 - encoded as AAC in .m4a at 96 kbps, which the iPhone plays.
 
-Its level in the game is its `gain` in `sound-files.ts`. Each was rendered offline in Chromium through the effects bus at the default sliders, like the synthesized recipe it stands in for, and fitted to that recipe's loudest 50 ms through a phone speaker's range (300 Hz to 9 kHz).
+Its level in the game is its `gain` in `files/`. Each was rendered offline in Chromium through the effects bus at the default sliders, like the synthesized recipe it stands in for, and fitted to that recipe's loudest 50 ms through a phone speaker's range (300 Hz to 9 kHz).
 
 Two exceptions:
 - **The hum's recipe** is two sine tones near 110 Hz, below what a phone speaker plays. It is fitted on the full range instead.

@@ -6,7 +6,7 @@ import { emberwingPattern } from "./raid-emberwing.js";
 export * from "./raid-emberwing.js";
 import { prismatailPattern } from "./raid-prismatail.js";
 export * from "./raid-prismatail.js";
-import { somnaraPattern, type DreamRune } from "./raid-somnara.js";
+import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
 import { inMeters } from "./units.js";
@@ -341,9 +341,9 @@ export const RAID_ATTACKS: Record<
     name: "Light Relay",
     view: "court",
     answer: "mirrors",
-    tip: "Stand between the skylight and a mirror. Hit mirrors to rotate them 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
+    tip: "Stand between the skylight and a mirror. Press Turn mirror beside one to turn it 45\u00b0. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
     summary:
-      "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Hit a mirror to turn its arrow.",
+      "Connect skylight \u2192 raider \u2192 mirrors \u2192 heart. Press Turn mirror to turn an arrow.",
   },
   "dive-bomb": {
     name: "Dive Bomb",
@@ -601,8 +601,7 @@ export const RAID_ATTACKS: Record<
     name: "Dream Sequence",
     view: "court",
     tip: "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
-    summary:
-      "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    summary: `Read your private sequence and step on the pads in order. Solo gives you ${SOMNARA.sequence.soloSeconds} seconds.`,
   },
   "twin-dream": {
     name: "Twin Dream",
@@ -825,6 +824,19 @@ export const TIDEWYRM = {
   /** Voltkit's Static Lance on a stranded Tidewyrm (water conducts). */
   lanceStagger: 15,
 } as const;
+/** How long High Tide lasts (s): longer for a Spring Tide Tidelotl. */
+export const highTideSeconds = (trait: RaidTrait | undefined) =>
+  trait === "spring-tide"
+    ? TIDEWYRM.highTide.springSeconds
+    : TIDEWYRM.highTide.seconds;
+/** How far High Tide's water is in at `time`: 0 as it starts to hurt, 1 (all in) 0.6 s later. */
+export const highTideRise = (
+  { floodUntil = 0, trait }: Pick<RaidState, "floodUntil" | "trait">,
+  time: number,
+) => {
+  const since = time - (floodUntil - highTideSeconds(trait));
+  return Math.min(1, Math.max(0, since / 0.6));
+};
 /**
  * Gloomshade's numbers (docs/raid-roster-design.md §5.2). Damage is before
  * the Peril multiplier.
@@ -833,9 +845,10 @@ export const GLOOMSHADE = {
   id: "gloomshade",
   // The internal id stays "gloomshade" (stats, progress, database rows); players see Inkpurr.
   name: "Inkpurr",
-  // Finding the real one costs a solo raider more time than a party, so
-  // more of its health comes with each extra raider than for the others.
-  health: { base: 1050, perExtraPlayer: 1000, gilded: 1.12 },
+  // Finding the real one costs a solo raider more time than a party, so its
+  // base is low. Each extra raider brings as much as keeps a pair's share at
+  // a solo raider's, never above it (tests/unit/raid-party-health.test.ts).
+  health: { base: 1050, perExtraPlayer: 730, gilded: 1.12 },
   perilDamage: [1, 1, 1.25, 1.5],
   cadence: { normal: 4.8, restless: 4.4, finalPhase: 0.85 },
   /** The Lantern Yard's four lanterns and how far their light reaches. */
@@ -1325,7 +1338,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       name: "Dawn",
       objective: "Carry skylight through mirrors into the shielded heart.",
       detail: inMeters(
-        "Stand within the skylight ring to take the beam. Light travels up to 300px between raiders and mirror posts, and 260px into the heart. Hit a mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
+        "Stand within the skylight ring to take the beam. Light travels up to 300px between raiders and mirror posts, and 260px into the heart. Beside a mirror, press Turn mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
       ),
     },
     {
@@ -1433,8 +1446,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     {
       name: "Deep Sleep",
       objective: "Remember the stars. Follow the Quiet Zone.",
-      detail:
-        "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+      detail: `Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you ${SOMNARA.sequence.soloSeconds} seconds.`,
     },
     {
       name: "Waking Dream",

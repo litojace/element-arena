@@ -702,6 +702,20 @@ body.battle-active #arena-overlay#arena-overlay.is-break:not(:empty) {
 body.battle-active #arena-overlay#arena-overlay.is-break:has(> .has-rites) {
   background: #071225a6;
 }
+/* After a knockout the court stays in view first (battle/knockout-pause.ts):
+   the whole screen then fades in over it, its dim and its field as well as
+   its card, and the touch controls have stepped aside for the fallen. */
+body.battle-active.knockout-end
+  #arena-overlay#arena-overlay:is(.is-break, .is-sheet):not(:empty) {
+  animation: rites-in 250ms ease-out both;
+}
+body.battle-active.knockout-end .touch-pad {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 180ms ease-out,
+    visibility 0s linear 180ms;
+}
 #arena-overlay#arena-overlay.is-break > .overlay-card.round-break {
   display: grid;
   justify-items: center;

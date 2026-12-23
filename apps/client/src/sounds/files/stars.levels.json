@@ -1,0 +1,32 @@
+{
+  "star-1": {
+    "phone": -30.0,
+    "full": -27.5,
+    "recipePhone": -33.7,
+    "recipeFull": -33.6
+  },
+  "star-2": {
+    "phone": -30.9,
+    "full": -27.9,
+    "recipePhone": -33.7,
+    "recipeFull": -33.7
+  },
+  "star-3": {
+    "phone": -33.1,
+    "full": -30.4,
+    "recipePhone": -33.7,
+    "recipeFull": -33.7
+  },
+  "star-fly": {
+    "phone": -23.5,
+    "full": -18.7,
+    "recipePhone": -45.1,
+    "recipeFull": -44.9
+  },
+  "stars-all": {
+    "phone": -25.8,
+    "full": -22.4,
+    "recipePhone": -23.9,
+    "recipeFull": -23.9
+  }
+}
