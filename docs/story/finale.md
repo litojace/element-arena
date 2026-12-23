@@ -13,7 +13,7 @@ player's to sound, every stage stands without its comic, every Keeper and
 champion has a moment, and the new prizes are in.
 
 **As built, 23 Dec.** All five stages and the comic are on
-`claude/story-finale` (18aef358b), the prizes on `claude/story-finale-prizes`
+`claude/story-finale` (adc2bb0d9), the prizes on `claude/story-finale-prizes`
 (8035da7db); neither is on main. The rows, numbers and prizes below follow
 that code. The comic grew from 23 panels to **71 pages** in the read-through
 both accounts agreed on issue #320: section 10 starts with the list of pages,
@@ -107,9 +107,7 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
 ] }
 ```
 
-`stickers-finale` is the id its session has named (22 Dec). The pack isn't
-made yet (`claude/story-stickers` had 1 to 4 on 23 Dec), so the built chest
-pays its coins only; the `friends` rows aren't in the built chapter yet either.
+`stickers-finale` is made (High Note stickers / Sticker Nốt Cao, on `claude/story-stickers`, e19c9fb22), but the built 5-star chest still pays its coins only: which prize slot the pack takes is LEAD's to answer (23 Dec). The `friends` rows aren't in the built chapter yet either.
 
 **Friendship** (`StoryChapter.friends`, in #1552, not on main yet). These
 three close the list: with them all eighteen champions have both deeds.
