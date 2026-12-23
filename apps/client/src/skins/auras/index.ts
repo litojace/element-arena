@@ -83,7 +83,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   // The story's finale (docs/story-rewards.md).
   "eighth-note-aura": {
     draw: drawEighthNote,
-    card: { side: 68, up: 52, down: 28 },
+    card: { side: 69, up: 50, down: 30 },
   },
   "season-aurora-aura": {
     draw: drawSeasonAurora,

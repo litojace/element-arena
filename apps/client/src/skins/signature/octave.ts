@@ -2,7 +2,7 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { EIGHTH_COLOUR, NOTE_COLOURS } from "../../story/octave/note-colours";
-import { leafNote, LEAF_NOTE } from "../leaf-note";
+import { leafNote, leafSeed, LEAF_NOTE } from "../leaf-note";
 import { hash, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
@@ -23,11 +23,11 @@ import {
  * sprouts into the eighth note, and all eight shine together.
  *
  * Seconds: the stumps are up by 0.55; the seed lands on the first at 0.42 and
- * on the eighth at 1.12, which has sprouted by 1.4; they sink away 2.0–2.5.
+ * on the eighth at 1.22, which has sprouted by 1.5; they sink away 2.0–2.5.
  */
 const LENGTH = 2.5;
 const FIRST = 0.42,
-  STEP = 0.1,
+  STEP = 0.115,
   LAST = FIRST + STEP * 7;
 
 const BARK = { ink: 0x24160f, deep: 0x4a3121, base: 0x7a5538, lit: 0xa67c50 };
@@ -202,16 +202,19 @@ function stump(
   }
 }
 
-/** The seed: in from the left, a hop to each stump, still on the eighth. */
-function seedAt(t: number): Pt {
+/** The seed's foot: in from the left, a hop to each stump, still on the
+ *  eighth. `squash`: flat as it lands (above 0), long in the air (below). */
+function seedAt(t: number): Pt & { squash: number } {
   const spot = (i: number) => {
     const { x, y, h } = STUMPS[i];
-    return { x, y: y - h * upAt(t, i) - 5 };
+    return { x, y: y - h * upAt(t, i) + 1 };
   };
   const k = (t - FIRST) / STEP,
     i = Math.min(7, Math.max(-1, Math.floor(k))),
     f = Math.min(1, k - i);
-  if (i >= 7) return spot(7);
+  const landed = (t - landsAt(Math.max(0, i))) / 0.07,
+    press = i < 0 || landed > 1 ? 0 : Math.sin(landed * Math.PI);
+  if (i >= 7) return { ...spot(7), squash: press };
   const from = i < 0 ? { x: STUMPS[0].x - 16, y: STUMPS[0].y - 78 } : spot(i),
     to = spot(i + 1),
     q = i < 0 ? span(t, FIRST - 0.24, FIRST) : f,
@@ -219,6 +222,7 @@ function seedAt(t: number): Pt {
   return {
     x: mix(from.x, to.x, q),
     y: mix(from.y, to.y, i < 0 ? q * q : q) - hop * 4 * q * (1 - q),
+    squash: press - 0.5 * Math.sin(q * Math.PI),
   };
 }
 
@@ -245,23 +249,20 @@ export const OCTAVE_ENTRANCE: DrawnEntrance = {
       stump(g, s, STUMPS[i], i, upAt(t, i), shineAt(t, i), plain),
     );
     const away = 1 - smoothstep(1.98, 2.2, t),
-      p = s.at(seedAt(t)),
+      where = seedAt(t),
+      p = s.at(where),
       seed = smoothstep(FIRST - 0.24, FIRST - 0.14, t) * away;
     if (grown <= 0) {
-      g.fillStyle(LEAF_NOTE.ink, seed);
-      disc(g, p.x, p.y, 7 * s.u);
-      g.fillStyle(LEAF_NOTE.base, seed);
-      disc(g, p.x, p.y, 5.4 * s.u);
-      g.fillStyle(LEAF_NOTE.lit, seed);
-      disc(g, p.x - 1.4 * s.u, p.y - 1.6 * s.u, 2.4 * s.u);
+      leafSeed(g, p.x, p.y, 8.4 * s.u, seed, where.squash);
       return;
     }
     if (!plain) {
       g.fillStyle(LEAF_NOTE.lit, 0.022 * all);
       for (let r = 8; r <= 40; r += 4)
-        disc(g, p.x + 4 * s.u, p.y - 14 * s.u, r * s.u);
+        disc(g, p.x + 4 * s.u, p.y - 20 * s.u, r * s.u);
     }
-    leafNote(g, p.x, p.y - 5 * s.u, 14 * s.u, away, {
+    leafNote(g, p.x, p.y - 10 * s.u, 14 * s.u, away, {
+      fine: 2,
       grown: pop(grown),
       sway: 0.05 * Math.sin((t - LAST) * 6),
     });

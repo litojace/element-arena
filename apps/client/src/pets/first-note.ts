@@ -112,3 +112,22 @@ export const twigFork = (
   p: Painted,
   { x, y, w }: { x: number; y: number; w: number },
 ) => twig(p, x - w * 0.36, y + 5, -1) + twig(p, x + w * 0.36, y + 5, 1);
+
+/** What the notes round the pet stay clear of (pet-art.ts, petKeepClear),
+ *  with a head `w` wide at (x, y): the fork, its leaves included, and the
+ *  leaf coat, where green notes would be lost. */
+export const firstNoteBoxes = ({
+  x,
+  y,
+  w,
+}: {
+  x: number;
+  y: number;
+  w: number;
+}) => {
+  const out = w * 0.36 + 18;
+  return [
+    { x0: x - out, x1: x + out, y0: y - 16, y1: y + 9 },
+    { x0: 24.5, x1: 75.5, y0: 50, y1: 88 },
+  ];
+};

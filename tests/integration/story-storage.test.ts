@@ -36,7 +36,7 @@ import { titleKnown } from "../../packages/shared/src/title-tier";
 // player reads only their own progress.
 const MIGRATION = "20261218120000_story_progress.sql";
 /** The last that writes arena_story_pay: it runs again after the first. */
-const FINALE_PRIZES = "20261223190000_story_finale_prizes.sql";
+const FINALE_PRIZES = "20261223220000_story_finale_prizes.sql";
 let db: PGlite;
 let mythic: CharacterId;
 let other: CharacterId;

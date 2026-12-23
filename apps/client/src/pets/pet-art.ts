@@ -9,7 +9,7 @@
  * species and sit on its own anchors (the head's top, the neck, the back
  * or the shell).
  */
-import { leafCoat, twigFork } from "./first-note";
+import { leafCoat, twigFork, firstNoteBoxes } from "./first-note";
 import { outlined, PET_LINE_MAX } from "../art-outline";
 import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
@@ -1638,8 +1638,8 @@ export const PARTICLE_RISE = { below: 6, above: 16, half: 7.8 } as const;
 const spotsBy = new Map<string, readonly (readonly [number, number])[]>();
 /**
  * What a skin's particles keep clear of in a view (art units): its face
- * (petFaceBox), and a Legendary's own piece standing out round it
- * (legend/index.ts legendBox).
+ * (petFaceBox), a Legendary's own piece standing out round it
+ * (legend/index.ts legendBox), and First Note's twigs and coat.
  */
 export function petKeepClear(skin: PetSkin, view: PetView) {
   const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
@@ -1649,7 +1649,12 @@ export function petKeepClear(skin: PetSkin, view: PetView) {
   const piece =
     skin.legend &&
     legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
-  if (piece) boxes.push({ ...piece, y0: piece.y0 + drop, y1: piece.y1 + drop });
+  const twigs =
+    skin.accessory === "twig-fork"
+      ? firstNoteBoxes(SHAPES[skin.species][view].head)
+      : [];
+  for (const box of [piece, ...twigs])
+    if (box) boxes.push({ ...box, y0: box.y0 + drop, y1: box.y1 + drop });
   return boxes;
 }
 /**

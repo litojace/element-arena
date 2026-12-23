@@ -29,7 +29,8 @@ const LEAF: readonly Pt[] = [
   { x: 2.3, y: -0.85 },
 ];
 const leafHalf = (k: number) => 0.5 * Math.sin(Math.PI * k ** 0.75);
-const LEAF_STEPS = 6;
+/** How many steps its curves are cut into: a match pays for each. */
+const CURVE = { leaf: 7, head: 14 };
 /** The head tips up to the right, as an engraved one does. */
 const TIP = -0.35;
 
@@ -43,9 +44,9 @@ const onLeaf = (k: number): Pt => {
 };
 /** A line along the leaf, `side` of its half width off its middle and `by`
  *  more, to `to` of its length. */
-function leafLine(side: number, by = 0, to = 1): Pt[] {
-  return Array.from({ length: LEAF_STEPS + 1 }, (_, i) => {
-    const k = (i / LEAF_STEPS) * to,
+function leafLine(steps: number, side: number, by = 0, to = 1): Pt[] {
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const k = (i / steps) * to,
       p = onLeaf(k),
       q = onLeaf(Math.min(1, k + 0.01)),
       o = onLeaf(Math.max(0, k - 0.01)),
@@ -61,7 +62,8 @@ function leafLine(side: number, by = 0, to = 1): Pt[] {
 /**
  * The note with its head's middle on (x, y), its head `r` to each side.
  * `grown`, 0 to 1: the head first, then the stem, then the leaf opens. `sway`
- * leans all of it, in radians.
+ * leans all of it, in radians. `fine` times as many steps in its curves, for
+ * one drawn large.
  */
 export function leafNote(
   g: G,
@@ -69,7 +71,11 @@ export function leafNote(
   y: number,
   r: number,
   alpha: number,
-  { grown = 1, sway = 0 }: { grown?: number; sway?: number } = {},
+  {
+    grown = 1,
+    sway = 0,
+    fine = 1,
+  }: { grown?: number; sway?: number; fine?: number } = {},
 ) {
   if (alpha <= 0 || r <= 0 || grown <= 0) return;
   const cos = Math.cos(sway),
@@ -84,6 +90,13 @@ export function leafNote(
     leaf = clamp01((grown - 0.5) / 0.5),
     band = (one: Pt[], other: Pt[], color: number) =>
       strip(g, one.map(at), other.map(at), color, alpha);
+  const opened = (line: Pt[]) =>
+    line.map((p) => ({
+      x: mix(LEAF[0].x, p.x, leaf),
+      y: mix(LEAF[0].y, p.y, leaf),
+    }));
+  const leafEdge = (side: number, by = 0, to = 1) =>
+    opened(leafLine(CURVE.leaf * fine, side, by, to));
   const pole = (by: number, color: number) => {
     const { foot, top, half } = STEM,
       up = mix(foot.y, top.y, stem) - by;
@@ -99,15 +112,9 @@ export function leafNote(
       color,
     );
   };
-  const opened = (line: Pt[]) =>
-    line.map((p) => ({
-      x: mix(LEAF[0].x, p.x, leaf),
-      y: mix(LEAF[0].y, p.y, leaf),
-    }));
   // All its ink, then its colors.
   if (stem > 0) pole(ink, LEAF_NOTE.ink);
-  if (leaf > 0)
-    band(opened(leafLine(1, ink)), opened(leafLine(-1, -ink)), LEAF_NOTE.ink);
+  if (leaf > 0) band(leafEdge(1, ink), leafEdge(-1, -ink), LEAF_NOTE.ink);
   const oval = (
     dx: number,
     dy: number,
@@ -115,7 +122,7 @@ export function leafNote(
     by: number,
     tone: number,
   ) => {
-    const n = 10,
+    const n = CURVE.head * fine,
       half = (from: number) =>
         Array.from({ length: n / 2 + 1 }, (_, i) => {
           const a = from * (i / n) * TAU,
@@ -133,15 +140,68 @@ export function leafNote(
   oval(0, 0, 1, 0, LEAF_NOTE.deep);
   oval(-0.08, -0.08, 0.84, 0, LEAF_NOTE.base);
   if (leaf > 0) {
-    band(opened(leafLine(1)), opened(leafLine(0)), LEAF_NOTE.base);
-    band(opened(leafLine(0)), opened(leafLine(-1)), LEAF_NOTE.deep);
-    band(
-      opened(leafLine(0, 0.07, 0.86)),
-      opened(leafLine(0, -0.05, 0.86)),
-      LEAF_NOTE.lit,
-    );
+    band(leafEdge(1), leafEdge(0), LEAF_NOTE.base);
+    band(leafEdge(0), leafEdge(-1), LEAF_NOTE.deep);
+    band(leafEdge(0, 0.07, 0.86), leafEdge(0, -0.05, 0.86), LEAF_NOTE.lit);
   }
   const shine = at({ x: -0.36, y: -0.2 });
   if (alpha > 0.5)
-    bead(g, shine, r * 0.24 * head, LEAF_NOTE.lit, { high: r * 0.17 * head });
+    bead(g, shine, r * 0.24 * head, LEAF_NOTE.lit, {
+      high: r * 0.17 * head,
+      few: 6 * fine,
+    });
+}
+
+/** The seed it sprouts from: round, warm brown, one new leaf on top. */
+const SEED = { ink: 0x3a2113, deep: 0xb07a45, base: 0xdba878, lit: 0xffeccb };
+
+/**
+ * The seed standing on (x, y), `r` to each side. `squash`: 1 pressed flat as
+ * it lands, below 0 stretched as it flies; it keeps its size.
+ */
+export function leafSeed(
+  g: G,
+  x: number,
+  y: number,
+  r: number,
+  alpha: number,
+  squash = 0,
+) {
+  if (alpha <= 0 || r <= 0) return;
+  const wide = 1 + 0.3 * squash,
+    rx = r * wide,
+    ry = r / wide,
+    ink = Math.max(1, r * 0.17),
+    top = { x, y: y - ry * 2 },
+    round = (dx: number, dy: number, k: number, by: number, tone: number) =>
+      g
+        .fillStyle(tone, alpha)
+        .fillEllipse(
+          x + dx * rx,
+          y - ry + dy * ry,
+          (rx * k + by) * 2,
+          (ry * k + by) * 2,
+          26,
+        ),
+    /** Its leaf, up and to the right; it lags as the seed lands. */
+    tip = { x: x + r * 1.15, y: top.y - r * (1.05 - 0.5 * squash) },
+    leaf = (side: number, by: number) =>
+      Array.from({ length: 11 }, (_, i): Pt => {
+        const k = i / 10,
+          half = side * 0.42 * r * Math.sin(Math.PI * k ** 0.8) + by;
+        return {
+          x: mix(top.x, tip.x, k) + half * 0.68,
+          y:
+            mix(top.y + r * 0.2, tip.y, k) +
+            half * 0.73 -
+            r * 0.22 * k * (1 - k),
+        };
+      });
+  strip(g, leaf(1, ink), leaf(-1, -ink), LEAF_NOTE.ink, alpha);
+  round(0, 0, 1, ink, SEED.ink);
+  strip(g, leaf(1, 0), leaf(0, 0), LEAF_NOTE.deep, alpha);
+  strip(g, leaf(0, 0), leaf(-1, 0), LEAF_NOTE.base, alpha);
+  round(0, 0, 1, 0, SEED.deep);
+  round(-0.09, -0.1, 0.85, 0, SEED.base);
+  round(-0.36, -0.4, 0.27, 0, SEED.lit);
 }
