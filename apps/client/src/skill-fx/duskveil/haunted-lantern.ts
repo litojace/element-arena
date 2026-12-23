@@ -18,12 +18,15 @@ import { coldFlame, coldOf, soot } from "./cold-flame";
  * What it shoots are the paper bats that live in it (paper-bat.ts).
  */
 const IRON = { ink: WRAITH.ink, dark: 0x2c2440, mid: 0x4d4169, lit: 0x9a8cc4 };
-/** The post grows out of the floor. At the end its flame dies down and is out
- * as the server takes the lantern away, with the sound of it; the whole
- * lantern then fades as it stands (seconds). */
+/** The post grows out of the floor. At the end its flame dies down, and goes
+ * out as the server takes the lantern away, with the sound of it: the drawing's
+ * clock runs a little ahead, so it can't say when that is. The whole lantern
+ * then fades as it stands (seconds; OUT is a share of FADES). */
 const GROWS = 0.22,
-  DIES_DOWN = 0.12,
-  FADES = 0.2;
+  DIES_DOWN = 0.15,
+  LOW_FLAME = 0.5,
+  FADES = 0.2,
+  OUT = 0.2;
 const HIGH = 62;
 
 /** The post's line from its foot, up and over into the hook, `up` 0 to 1. */
@@ -162,8 +165,10 @@ function hangs(fx: Fx, z: Zone, progress: number, gone: number) {
     tones = coldOf(z.color),
     up = fx.reduced ? 1 : pop(clamp01(age / GROWS)),
     alpha = clamp01(age / 0.08) * (1 - smoothstep(0, 1, gone)),
-    // Out at once if it is taken before its time.
-    lit = gone > 0 ? 0 : smoothstep(0, DIES_DOWN, lasts * (1 - progress)),
+    lit =
+      (LOW_FLAME +
+        (1 - LOW_FLAME) * smoothstep(0, DIES_DOWN, lasts * (1 - progress))) *
+      (1 - smoothstep(0, OUT, gone)),
     seconds = fx.reduced ? 0 : fx.time / 1000,
     // It rocks as it is hung, then only a little.
     swing =

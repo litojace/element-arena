@@ -136,10 +136,11 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
         standing = at(ends - 0.5);
       expect(standing.flame).toBeGreaterThan(0.9);
       expect(at(ends - 0.1).flame).toBeGreaterThan(0.8);
-      at(ends - 0.01); // the last frame that has it
-      const out = at(ends + 0.02);
+      // The last frame that has it, and the second without.
+      expect(at(ends - 0.001).flame).toBeGreaterThan(0.45);
+      const out = at(ends + 0.04);
       expect(out.flame).toBe(0);
-      expect(out.iron).toBeGreaterThan(0.9);
+      expect(out.iron).toBeGreaterThan(0.8);
       const fading = at(ends + 0.12);
       expect(fading.iron).toBeLessThan(0.6);
       expect(fading.post).toBeCloseTo(standing.post);
