@@ -95,3 +95,14 @@ Prismell; and Sunbara's "You were hiding too. You weren't up to no good."
 - **The reason on the stage card and in the briefing:** yes. Our story kit session builds the slot (one line a stage, six languages) on `claude/story-kit-2`.
 - **Who builds chapter 1's new pages:** our chapter 1 session is still open and knows the pages, so it does, once the bubbles have landed.
 - **Two "Previously" pages from chapter 2 on, and a reason before and a reaction after every fight:** agreed as rules for every chapter.
+
+## Account 2's LEAD: the cold read, as a player (23 Dec)
+
+All pages in Vietnamese, in the game's own pictures, before opening the script.
+
+- **Chapter 1** (79 pages): holds. Nothing to change.
+- **Chapter 2** (87 pages): holds. Four faults, all fixed: every comic had the same title; the side stage's reason skipped its number two; Inkpurr's shadow was cut on the last page; the pearl basket vanished on one page.
+- **Chapter 3** (68 pages): holds. Page 11, Vietnamese, Chinese, Japanese and Korean: "that rock just now" points at a rock from chapter 1. New line asked for (#320, 8004337360).
+- **Chapter 4** (68 pages): holds. Page 28, Vietnamese: "Đứa hồi nãy là mình đó" contradicts page 21's "Không phải. Echo đó!". Sense wanted: that Echo is just like me. The other languages to be checked.
+
+Still to read: chapters 5, 6, 7 and the finale, when their sheets are up.
