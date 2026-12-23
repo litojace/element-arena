@@ -41,61 +41,72 @@ interface Fang {
   /** How far its point curves aside. */
   hook: number;
 }
-/**
- * A fang from its root to its point; `heat` lights it from the point down.
- * `fine` adds the tone and the light that Low goes without.
- */
+/** A place on any fang: how far out, and how far aside as a share of `half`. */
+interface Spot {
+  along: number;
+  aside: number;
+}
+/** A fang's half width `u` of the way out: full at the root, then to a point. */
+const width = (u: number) => (1 - u) ** 0.72 * (1 + 0.25 * u);
+/** The outline of a fang's part `from` there to its point, `thin` as wide as
+ * the fang. One that glows starts in a point too, like fire up a coal. */
+function part(from: number, thin: number): Spot[] {
+  const steps = [0, 0.25, 0.5, 0.75].map((k) => from + (1 - from) * k),
+    side = (way: number) =>
+      steps.map((u) => ({ along: u, aside: way * width(u) * thin }));
+  return [
+    { along: Math.max(0, from - (from > 0 ? 0.22 : 0)), aside: 0 },
+    ...side(-1),
+    { along: 1, aside: 0 },
+    ...side(1).reverse(),
+  ];
+}
+const WHOLE = part(0, 1),
+  /** The light falls on one side of it: here on side 1. */
+  LIT = [0.04, 0.22, 0.42].map((u) => ({ along: u, aside: width(u) * 0.8 }));
+
+/** What glows in every fang of a bite, deepest first. */
+type Glow = { tone: number; outline: Spot[] }[];
+/** `heat` lights them from the point down. `fine` adds the tone that Low goes
+ * without. */
+const glowOf = (heat: number, tones: FireTones, fine: boolean): Glow => [
+  ...(fine
+    ? [{ tone: tones.deep, outline: part(0.5 - 0.3 * heat, 0.86) }]
+    : []),
+  { tone: tones.body, outline: part(0.62 - 0.28 * heat, 0.72) },
+  { tone: tones.gold, outline: part(0.76 - 0.26 * heat, 0.56) },
+  { tone: tones.pale, outline: part(0.88 - 0.22 * heat, 0.36) },
+];
+
+/** A fang from its root to its point; `fine` adds the light on its side. */
 function fang(
   g: G,
   { root, tip, half, hook }: Fang,
-  heat: number,
-  tones: FireTones,
+  glow: Glow,
+  ink: number,
   alpha: number,
   fine: boolean,
 ) {
   const dx = tip.x - root.x,
     dy = tip.y - root.y,
     long = Math.hypot(dx, dy) || 1,
-    at = (along: number, side: number): Pt => {
-      const off = side * half + hook * along * along;
-      return {
-        x: root.x + dx * along - (dy / long) * off,
-        y: root.y + dy * along + (dx / long) * off,
-      };
-    },
-    // Its half width `u` of the way out: full at the root, then to a point.
-    width = (u: number) => (1 - u) ** 0.72 * (1 + 0.25 * u),
-    // The part that glows starts in a point too, like fire up a coal.
-    part = (from: number, thin: number) => {
-      const steps = [0, 0.25, 0.5, 0.75].map((k) => from + (1 - from) * k),
-        w = (u: number) => width(u) * thin;
-      return [
-        at(Math.max(0, from - (from > 0 ? 0.22 : 0)), 0),
-        ...steps.map((u) => at(u, -w(u))),
-        at(1, 0),
-        ...steps.reverse().map((u) => at(u, w(u))),
-      ];
-    };
-  g.lineStyle(4.4, tones.ink, alpha).strokePoints(part(0, 1), true, true);
-  g.fillStyle(COAL, alpha).fillPoints(part(0, 1), true);
-  if (fine)
-    g.fillStyle(tones.deep, alpha).fillPoints(
-      part(0.5 - 0.3 * heat, 0.86),
-      true,
-    );
-  for (const [from, thin, tone] of [
-    [0.62 - 0.28 * heat, 0.72, tones.body],
-    [0.76 - 0.26 * heat, 0.56, tones.gold],
-    [0.88 - 0.22 * heat, 0.36, tones.pale],
-  ])
-    g.fillStyle(tone, alpha).fillPoints(part(from, thin), true);
+    placed = (outline: Spot[], way = 1): Pt[] =>
+      outline.map(({ along, aside }) => {
+        const off = way * aside * half + hook * along * along;
+        return {
+          x: root.x + dx * along - (dy / long) * off,
+          y: root.y + dy * along + (dx / long) * off,
+        };
+      }),
+    whole = placed(WHOLE);
+  g.lineStyle(4.4, ink, alpha).strokePoints(whole, true, true);
+  g.fillStyle(COAL, alpha).fillPoints(whole, true);
+  for (const { tone, outline } of glow)
+    g.fillStyle(tone, alpha).fillPoints(placed(outline), true);
   if (!fine) return;
   // The light falls from the upper left, on the side turned to it.
   const lit = dy - dx > 0 ? 1 : -1;
-  g.lineStyle(1.8, COAL_LIT, alpha).strokePoints(
-    [0.04, 0.22, 0.42].map((u) => at(u, lit * width(u) * 0.8)),
-    false,
-  );
+  g.lineStyle(1.8, COAL_LIT, alpha).strokePoints(placed(LIT, lit), false);
 }
 
 /** How the jaw stands now. */
@@ -114,6 +125,7 @@ function jaw(
   tones: FireTones,
 ) {
   const wide = Math.acos(a.arc ?? 0.35) * 0.9,
+    glow = glowOf(heat, tones, fx.lavish),
     at = (r: number, way: number): Pt => ({
       x: me.x + Math.cos(way) * r,
       y: me.y + Math.sin(way) * r,
@@ -141,8 +153,8 @@ function jaw(
           // They curve in toward the middle of the bite.
           hook: Math.sign(u) * Math.sign(row.long) * -9,
         },
-        heat,
-        tones,
+        glow,
+        tones.ink,
         alpha,
         fx.lavish,
       );

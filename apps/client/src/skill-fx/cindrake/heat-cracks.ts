@@ -3,7 +3,7 @@ import type Phaser from "phaser";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { hash, shotOn, type G } from "../../fx-kits";
-import { PLATE, platesNear } from "../../fx-bits/broken-floor";
+import { PLATE, platesNear, type Plate } from "../../fx-bits/broken-floor";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import {
   fireTones,
@@ -56,8 +56,8 @@ const out = (p: Pt, at: Pt) => Math.hypot(p.x - at.x, (p.y - at.y) / SQ);
 /** How many steps a gap is drawn in: it is cut at the edge by leaving out
  * those past it, so it never bends as the edge goes by. */
 const STEPS = 10;
-/** The gap from corner `q` to `s`, a kink in it, as far as it is in reach. */
-function gapWithin(q: Pt, s: Pt, at: Pt, r: number): Pt[] {
+/** The gap from corner `q` to `s`, a kink in it. */
+function gapLine(q: Pt, s: Pt): Pt[] {
   const n = Math.round(q.x * 1.3 + s.y),
     kink = 0.35 + 0.3 * hash(n),
     m = {
@@ -68,7 +68,27 @@ function gapWithin(q: Pt, s: Pt, at: Pt, r: number): Pt[] {
     const k = (i / STEPS) * 2,
       [a, b, u] = k < 1 ? [q, m, k] : [m, s, k - 1];
     return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
-  }).filter((p) => out(p, at) < r);
+  });
+}
+/** A gap as the court has it, whatever reaches it. */
+interface CourtGap {
+  line: Pt[];
+  /** Its own share of the usual width. */
+  thick: number;
+}
+const courtGaps = new WeakMap<Plate, CourtGap[]>();
+/** Three of a plate's gaps: the others are its neighbours'. The court's
+ * plates never move, so each is worked out once. */
+function gapsOf(plate: Plate): CourtGap[] {
+  let gaps = courtGaps.get(plate);
+  if (!gaps) {
+    gaps = [0, 1, 2].map((i) => {
+      const [q, s] = [plate.corners[i], plate.corners[i + 1]];
+      return { line: gapLine(q, s), thick: 0.8 + 0.4 * hash(q.x + s.y) };
+    });
+    courtGaps.set(plate, gaps);
+  }
+  return gaps;
 }
 
 /** Steps of a gap that narrow to a point where the reach cuts it. */
@@ -99,29 +119,21 @@ interface Cracks {
   /** The fire in them: 0 out, 1 at rest, 2 on the beat. */
   heat: number;
 }
-interface Gap {
-  line: Pt[];
+interface Gap extends CourtGap {
   /** Whether it ends free at its first and its last point, joining no other. */
   free: [boolean, boolean];
   /** Its ends where it meets just one other: the bend is rounded there. */
   bends: Pt[];
-  /** Its own share of the usual width. */
-  thick: number;
 }
 const spot = (p: Pt) => `${Math.round(p.x)},${Math.round(p.y)}`;
 /** The gaps between the plates within `r` of `at`, cut off at that edge. */
 function gapsWithin(at: Pt, r: number): Gap[] {
   const gaps = platesNear(at.x, at.y, r + PLATE)
-      // Three of a plate's sides: the others are its neighbours'.
-      .flatMap(({ corners }) =>
-        [0, 1, 2].map((i) => {
-          const [q, s] = [corners[i], corners[i + 1]];
-          return {
-            line: gapWithin(q, s, at, r),
-            thick: 0.8 + 0.4 * hash(q.x + s.y),
-          };
-        }),
-      )
+      .flatMap(gapsOf)
+      .map(({ line, thick }) => ({
+        line: line.filter((p) => out(p, at) < r),
+        thick,
+      }))
       .filter(({ line }) => line.length >= 4),
     ends = new Map<string, number>(),
     tips = (line: Pt[]) => [line[0], line[line.length - 1]].map(spot);
