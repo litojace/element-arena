@@ -45,8 +45,8 @@ to earn stay as they are, and each idea shows what its description says.
 | Star-tunnel, Mythical | A tunnel mouth opens far off at the upper left; star streaks stretch from it past you, growing towards the viewer, you shoot out of it, and it shuts to one star | a horn, wide at your side, narrow far off | **rush toward you** | deep violet, white streaks |
 | Skyfall, Mythical | Broad ribbons of aurora fall like stage curtains to the floor on both sides, sway, then part to show you | two curtains, floor to sky | **fall and part** | green to violet |
 | Nova, Mythical | Threads of light are pulled in from all round to one point behind you; a breath of dark; an eight-pointed star wider than two fighters bursts and leaves glowing dust | eight long points | **pull in, burst out** | white gold |
-| Lightning-strike, Rare | *Keep* | two jellies, two bolts | **strike** | yellow, blue |
-| Shadowstep, Rare | *Keep* | ink pool, cat, lanterns | **spread and peek** | ink |
+| Lightning-strike, Rare | The two thunder-jellies stand either side of you and turn a skipping rope of lightning behind you: over the head, down to the floor, three times | two jellies, a turning rope | **turn the rope** | yellow, blue |
+| Shadowstep, Rare | *Keep*, but its lanterns hang from posts of ink that grow out of the pool | ink pool, cat, two lamp posts | **spread and peek** | ink |
 | Sunburst, Rare | Keep the prism, beside the head where it is seen; the rays fan out over the floor in gold first, then the five colours | prism and fan | **bend and fan** | gold |
 | Firefall, Rare | A sky lantern folded of feathers opens like a flower; the feathers rock down to the floor and glow out together | lantern, then long feathers | **unfold, then flutter** | warm orange |
 | Mountainborn, Rare | A stone fist punches up beside you, opens, throws a handful of pebbles, waves, and sinks whole | standing hand | **punch, throw, wave** | stone, amber |
