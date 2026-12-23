@@ -24,13 +24,13 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun：おもち食べる？",
   "storystickers.face.c4-surprise": "Mystowl：ええっ？！",
   "storystickers.face.c4-help": "Astrabun：助けて",
-  "storystickers.pack.stickers-c1": "ストーンウールステッカー",
+  "storystickers.pack.stickers-c1": "もこもこステッカー",
   "storystickers.pack.stickers-c1.text":
     "第1章のコミックから4つの顔。チャット、バトル、プラザで使える。「フン」は無料サービス",
   "storystickers.pack.stickers-c2": "干潮ステッカー",
   "storystickers.pack.stickers-c2.text":
     "第2章のコミックから4つの顔。チャット、バトル、プラザで使える。だいたい王室の命令",
-  "storystickers.pack.stickers-c3": "ランタン広場ステッカー",
+  "storystickers.pack.stickers-c3": "ランタンステッカー",
   "storystickers.pack.stickers-c3.text":
     "第3章のコミックから4つの顔。チャット、バトル、プラザで使える。ひとつはかわいくない。本人談",
   "storystickers.pack.stickers-c4": "ゆめうつつステッカー",

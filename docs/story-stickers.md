@@ -23,6 +23,8 @@ kind and never rude. Faces need no words; the names above are only read out
 by screen readers (`i18n/areas/storystickers/`).
 A pack is called by its place's name in the player's language, the one the map,
 the raid and the Spire use, and a face says a thing the way the comic does.
+In Japanese and Chinese keep a pack's name to 10 characters, one line of its
+preview at 667x375: two Japanese packs go by a part of the place's name.
 
 A chapter whose data lands gives its pack in its first chest:
 `items: [{ id: stickerPackOf("c2").item, since: … }]`
