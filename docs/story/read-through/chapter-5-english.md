@@ -204,7 +204,7 @@ The Dojo's floor. Lumoth dizzy, grinning. A tanned palm leans over the fence.
 
 ### `night-light` · **NEW**
 
-Closer. The grin goes; it looks at its own glow.
+Closer, and it tells YOU. The grin goes; it looks at its own glow.
 
 | Key                         | Who    | English                                                          | Mark |
 | --------------------------- | ------ | ---------------------------------------------------------------- | ---- |
@@ -310,7 +310,8 @@ The drawn page: the glare swells and takes it.
 
 ### `being-kind` · **NEW**
 
-Madame Sunny alone, small under the hedge. No joke.
+Madame Sunny first, small under the hedge; then who she tells, YOU and Waltz. No
+joke.
 
 | Key                           | Who          | English                                                               | Mark |
 | ----------------------------- | ------------ | --------------------------------------------------------------------- | ---- |
@@ -638,7 +639,7 @@ The quiet panel, as scripted: the wash goes, and the first color is gray: one st
 
 ### `if-anyone-saw` · **NEW**
 
-Prismell in its shell up to the eyes.
+Prismell in its shell up to the eyes. YOU listen, here and on the next page.
 
 | Key                          | Who      | English                                                       | Mark     |
 | ---------------------------- | -------- | ------------------------------------------------------------- | -------- |
@@ -853,7 +854,7 @@ It turns its head to you. It is you. plip. Every jet dips.
 
 ### `listening` · **NEW**
 
-Under the lamp. The two of them, very still.
+Under the lamp. The two of them, very still, and YOU across the fountain.
 
 | Key                            | Who       | English                                    | Mark  |
 | ------------------------------ | --------- | ------------------------------------------ | ----- |
