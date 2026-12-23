@@ -61,7 +61,7 @@ describe("a sheet as the fight loads it", () => {
         textures: {
           exists: (name: string) => textures.has(name),
           get: (name: string) => textures.get(name),
-          addCanvas: (name: string) => textures.set(name, add(name)),
+          addImage: (name: string) => textures.set(name, add(name)),
           remove: (name: string) => held.delete(name),
         },
         load: {

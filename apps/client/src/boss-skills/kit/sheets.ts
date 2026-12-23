@@ -19,6 +19,7 @@ import tidelotl from "../sheets/tidelotl.webp";
 import lagoonCells from "../sheets/tidelotl-lagoon.json";
 import lagoon from "../sheets/tidelotl-lagoon.webp";
 import type { BattleQuality } from "../../battle-quality";
+import { addCanvasTexture } from "../../canvas-texture";
 import { bossSkillsOf, type RedrawnBoss } from "../switch";
 import { SHEET_SHARE, shrunk, spotOf } from "./sheet-size";
 
@@ -78,7 +79,8 @@ export function queueBossSkillSheet(
     scene.load.once(`filecomplete-image-${loads}`, () => {
       if (share < 1) {
         const painted = scene.textures.get(loads).getSourceImage();
-        scene.textures.addCanvas(
+        addCanvasTexture(
+          scene.textures,
           key,
           shrunk(painted as HTMLImageElement, cells, share),
         );
