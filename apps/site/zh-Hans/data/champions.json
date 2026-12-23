@@ -120,7 +120,7 @@
    {
     "name": "带电导线",
     "icon": "live-wire",
-    "description": "移速提高 30%，并用导线连住离瞄准点最近的敌人 2.5 秒。它跑得太远，导线就会把它拽回来并麻痹。",
+    "description": "移速提高 30%，并用导线连住离瞄准点最近的敌人 2.5 秒。它要是跑得太远，就会被导线拽回来并麻痹。",
     "kind": "tether",
     "damage": 3,
     "cooldown": 11
@@ -582,7 +582,7 @@
    {
     "name": "钉缚羽箭",
     "icon": "pinning-quill",
-    "description": "沉重的羽箭，拴住目标 1.4 秒：它无法离开被击中的地方太远。",
+    "description": "沉重的羽箭，把目标拴在被击中的地方 1.4 秒，走不远。",
     "kind": "projectile",
     "damage": 12,
     "cooldown": 8,

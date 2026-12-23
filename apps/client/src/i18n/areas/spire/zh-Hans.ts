@@ -14,7 +14,7 @@ const lines: Lines<typeof spire> = {
   "spire.card.floor": "第 {floor} 层",
   "spire.card.new": "新",
   "spire.card.line": "第 {floor} 层 · 检查点 {checkpoint}",
-  "spire.card.lineLocked": "一波波回响、精英和觉醒首领",
+  "spire.card.lineLocked": "一波波回响、精英和升格首领",
   "spire.card.label": "尖塔，第 {floor} 层，检查点 {checkpoint}",
   "spire.card.labelLocked": "尖塔，未解锁：先通关 {boss}",
   "spire.card.floors": "{n} 层",
@@ -107,7 +107,8 @@ const lines: Lines<typeof spire> = {
     "已登塔 {n} 次 · 检查点 {checkpoint}。预览楼层不会改变登塔起点。",
   "spire.how.title": "玩法说明",
   "spire.how.waves": "一波波回响。",
-  "spire.how.wavesText": "英雄的影子，技能一个不少。击败每一波就能打开楼梯。",
+  "spire.how.wavesText":
+    "英雄的紫色残影，技能一个不少。击败每一波就能打开楼梯。",
   "spire.how.blessing": "每层一个祝福。",
   "spire.how.blessingText":
     "每层结束后三选一。祝福可以叠加，一直持续到登塔结束。",
@@ -144,7 +145,7 @@ const lines: Lines<typeof spire> = {
   "spire.brief.floorLabel": "楼层简报",
   "spire.brief.bossLabel": "首领层简报",
   "spire.brief.lead":
-    "回响是英雄的影子，技能一个不少。像在对战里一样看清它们的前摇，击败每一波来打开楼梯。",
+    "回响是英雄的紫色残影，技能一个不少。像在对战里一样看清它们的前摇，击败每一波来打开楼梯。",
   "spire.brief.bossLead": "{zone}之巅：{lead}",
   "spire.brief.newAttacks": "新招式",
   "spire.brief.readsYou": "它会摸清你的走位。",
@@ -254,54 +255,54 @@ const lines: Lines<typeof spire> = {
   "spire.tip.bossHeld.other": "{boss} 依然屹立。从第 {from} 层再爬一次吧。",
   "spire.tip.top": "第 {floor} 层已通关——这是你目前的最高处。",
   "spire.zone.1.name": "团本竞技场",
-  "spire.zone.1.ascendant": "觉醒 Cragmuff",
+  "spire.zone.1.ascendant": "升格 Cragmuff",
   "spire.zone.1.guide": "Cragmuff 团本，分步讲解",
   "spire.zone.1.bossLead":
     "进化版 Cragmuff。团本的规则照旧（引它冲锋撞上石柱，核心打开时猛攻），但难度拉满：新招式、连招，破绽更少。",
   "spire.zone.1.bossReads":
-    "喷发会落在你常躲的位置，站着不动输出会招来践踏，重击可能中途变成别的招式（完整显示），它还会专盯正在复活队友的人。",
+    "喷发会落在你常躲的位置，站着不动输出会招来践踏，重击可能中途变成别的招式（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.2.name": "泻湖",
-  "spire.zone.2.ascendant": "觉醒 Tidelotl",
+  "spire.zone.2.ascendant": "升格 Tidelotl",
   "spire.zone.2.guide": "Tidelotl 团本，分步讲解",
   "spire.zone.2.bossLead":
     "进化版 Tidelotl。团本的规则照旧（把它的潜袭引到岛上，涨潮时大家分站各岛，戳破泡泡），但难度拉满：新招式、连招，破绽更少。",
   "spire.zone.2.bossReads":
-    "间歇泉会在你常躲的位置喷出，站着不动输出会招来间歇泉线，潜袭可能沉下去变成间歇泉（完整显示），它还会专盯正在复活队友的人。",
+    "间歇泉会在你常躲的位置喷出，站着不动输出会招来间歇泉线，潜袭可能沉下去变成间歇泉（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.3.name": "灯笼庭院",
-  "spire.zone.3.ascendant": "觉醒 Inkpurr",
+  "spire.zone.3.ascendant": "升格 Inkpurr",
   "spire.zone.3.guide": "Inkpurr 团本，分步讲解",
   "spire.zone.3.bossLead":
     "进化版 Inkpurr。团本的规则照旧（借灯笼光下的影子找出真身，保持灯笼点亮，绝不打分身），但难度拉满：新招式、连招，破绽更少。",
   "spire.zone.3.bossReads":
-    "猛扑会落在你常躲的位置，月光池则远离那里，站着不动输出会招来猛扑，冲刺可能沉入黑暗再变成猛扑（完整显示），它还会专盯正在复活队友的人。",
+    "猛扑会落在你常躲的位置，月光池则远离那里，站着不动输出会招来猛扑，突刺可能沉入黑暗再变成猛扑（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.4.name": "云端甲板",
-  "spire.zone.4.ascendant": "觉醒 Snoozaku",
+  "spire.zone.4.ascendant": "升格 Snoozaku",
   "spire.zone.4.guide": "Snoozaku 团本，分步讲解",
   "spire.zone.4.bossLead":
     "进化版 Snoozaku。团本的规则照旧（梦主喊出符文，按顺序踩踏板，跳起来躲摇篮曲光环，叫醒睡着的人），但难度拉满：两个梦主各看到一半符文；梦潮时只有被标记的人知道哪个踏板还醒着，由 TA 喊出来；还有连招，破绽更少。",
   "spire.zone.4.bossReads":
-    "星星会落在你常躲的位置，站着不动输出会招来星星，长鼻猛击可能变成流星雨（完整显示），它还会专盯正在复活队友的人。",
+    "星星会落在你常躲的位置，站着不动输出会招来星星，长鼻猛击可能变成流星雨（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.5.name": "太阳中庭",
-  "spire.zone.5.ascendant": "觉醒 Prismell",
+  "spire.zone.5.ascendant": "升格 Prismell",
   "spire.zone.5.guide": "Prismell 团本，分步讲解",
   "spire.zone.5.bossLead":
     "进化版 Prismell。团本的规则照旧（队友之间接力传递阳光，用「转动镜子」转动镜子，把光带进它的心脏击碎护盾，强光时别看它），但难度拉满：日蚀会移动天窗（接力从新窗口重新开始），暗影棱镜只能用身边一步之内的队友传来的光净化，还有连招，破绽更少。",
   "spire.zone.5.bossReads":
-    "光环会合拢在你常躲去的位置，站着不动输出会招来棱光长枪，棱光长枪可能弯成光环压缩（完整显示），它还会专盯正在复活队友的人。",
+    "光环会合拢在你常躲去的位置，站着不动输出会招来棱光长枪，棱光长枪可能弯成光环压缩（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.6.name": "天空露台",
-  "spire.zone.6.ascendant": "觉醒 Lumiwick",
+  "spire.zone.6.ascendant": "升格 Lumiwick",
   "spire.zone.6.guide": "Lumiwick 团本，分步讲解",
   "spire.zone.6.bossLead":
     "进化版 Lumiwick。团本的规则照旧（同时点亮三个火盆把它打下来，攻击露出的心脏，跳过火环，远离燃烧的地面），但难度拉满：熄焰狂风会吹灭火盆，除非有人站在火盆的圈里；连结灯芯把火盆绑在一起，只有每个被绑的圈都有人守着才会点燃；每次落地后它都会再飞起来，还有连招，破绽更少。",
   "spire.zone.6.bossReads":
-    "余烬会落在你常躲去的位置，站着不动输出会招来俯冲，俯冲可能变成熄焰狂风（完整显示），它还会专盯正在复活队友的人。",
+    "余烬会落在你常躲去的位置，站着不动输出会招来俯冲，俯冲可能变成熄焰狂风（变招后会重新给出完整预警），它还会专盯正在复活队友的人。",
   "spire.zone.7.name": "导电环",
-  "spire.zone.7.ascendant": "觉醒 Storm Twins",
+  "spire.zone.7.ascendant": "升格 Storm Twins",
   "spire.zone.7.guide": "Storm Twins 团本，分步讲解",
   "spire.zone.7.bossLead":
     "进化版 Fizz 和 Crackle。团本的规则照旧（让两条血量保持一致并同时击杀，跳起来躲连线光束，被极性标记时找相反符号配对），但难度拉满：镜像充能只有相反符号才能放电，所以队伍要分开应对双子；短路要全队一起站在光束上分担，还有连招，破绽更少。",
   "spire.zone.7.bossReads":
-    "连锁闪电会落在你常躲去的位置，站着不动输出会招来雷鸣，双子冲锋可能变成连线光束（完整显示），它们还会专盯正在复活队友的人。",
+    "连锁闪电会落在你常躲去的位置，站着不动输出会招来雷鸣，双子冲锋可能变成连线光束（变招后会重新给出完整预警），它们还会专盯正在复活队友的人。",
   "spire.floor.1.name": "回响之门",
   "spire.floor.2.name": "尘土长廊",
   "spire.floor.3.name": "页岩阶梯",
@@ -444,6 +445,6 @@ const lines: Lines<typeof spire> = {
   "spire.how.party.elite": "只有全员都打过精英层，队伍才能从它之后开始。",
   "spire.confirm.kicker": "单人登塔",
   "spire.confirm.ascendant":
-    "对战觉醒首领时无法自我复活：被击倒一次就结束登塔。",
+    "对战升格首领时无法自我复活：被击倒一次就结束登塔。",
 };
 export default lines;

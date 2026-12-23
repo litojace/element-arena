@@ -143,7 +143,7 @@ const lines: Lines<typeof raidUi> = {
 
   "raid.brief.kicker": "首领团本 · 合作",
   "raid.brief.name": "{trait}{boss}",
-  "raid.brief.ascendant": "觉醒 {boss}",
+  "raid.brief.ascendant": "升格 {boss}",
   "raid.brief.instructions": "团本说明",
   "raid.brief.extra": "你的英雄、队伍和词条",
   "raid.brief.signals": "队伍信号：{signals}（或用屏幕上的按钮）",
@@ -236,7 +236,7 @@ const lines: Lines<typeof raidUi> = {
     "站在镜子旁。用「转动镜子」把箭头对准下一根柱子，最后对准心脏。",
   "raid.how.prismatail.2.cue": "连成一条线：天窗 → 你 → 镜子 → 心脏。",
   "raid.how.prismatail.3": "护盾打开时进攻",
-  "raid.how.prismatail.3.action": "一出现「心脏打开」就用出最强的技能。",
+  "raid.how.prismatail.3.action": "一出现「心脏暴露」就用出最强的技能。",
   "raid.how.prismatail.3.cue": "护盾恢复后重新连光。",
   "raid.how.prismatail.avoid":
     "扇形：离开和徽记颜色、点数相同的那一块。强光：按住「转头」直到闪光结束。",
@@ -294,11 +294,11 @@ const lines: Lines<typeof raidUi> = {
   "raid.art.spread": "爆炸前散开",
   "raid.art.twoBars": "两条独立血条",
   "raid.art.signs": "相反符号抵消",
-  "raid.art.finish": "趁它复活前解决",
+  "raid.art.finish": "在它复活前解决",
 
   "raid.ping.stack": "来我这集合",
   "raid.ping.revive": "救我",
-  "raid.ping.bait": "在这里引",
+  "raid.ping.bait": "引到这里",
   "raid.ping.bait.tidewyrm": "这个岛",
   "raid.ping.bait.storm-twins": "集火这里",
   "raid.ping.bait.emberwing": "这个火盆",
@@ -322,7 +322,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.hud.elapsed": "团本用时",
   "raid.hud.stagger": "硬直",
   "raid.hud.staggerOpen": "硬直 · 核心暴露",
-  "raid.hud.paperTorn": "纸面破裂 · 心脏打开",
+  "raid.hud.paperTorn": "纸面破裂 · 心脏暴露",
   "raid.hud.airborne": "飞行中 · 火盆 {n}/3",
   "raid.hud.grounded": "坠地 · 心脏暴露",
   "raid.hud.heartExposed": "心脏暴露",
@@ -402,8 +402,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.stranded": "搁浅了，趁它在岸上猛打！",
   "raid.cue.found": "找到了，打发光的核心！",
   "raid.cue.armorBroken": "护甲碎了，打发光的核心！",
-  "raid.cue.bubbleTeam": "被困泡泡里！狂按攻击，队友会帮你戳破！",
-  "raid.cue.bubbleSolo": "被困泡泡里！狂按攻击冲出来！",
+  "raid.cue.bubbleTeam": "被困在泡泡里！狂按攻击，队友会帮你戳破！",
+  "raid.cue.bubbleSolo": "被困在泡泡里！狂按攻击冲出来！",
   "raid.cue.trapped": "{name} 被困了，戳破泡泡：打三下！",
   "raid.cue.highTideTeam": "涨潮！待在岛上，一岛两人！",
   "raid.cue.highTide": "涨潮！待在岛上！",
@@ -487,10 +487,10 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.wicksBoth": "连结灯芯！两个圈同时站！{n} 秒",
   "raid.cue.wicksAll": "连结灯芯！三个圈同时站！{n} 秒",
   "raid.cue.overload": "过载！离开 {twin} 的圈！",
-  "raid.cue.theTwin": "双子",
+  "raid.cue.theTwin": "其中一只",
   "raid.cue.shortHold": "短路！站稳在光束上！{on}/{all} 分摊中 · {n} 秒",
   "raid.cue.short": "短路！一起站到粗光束上！{on}/{all} 已站上 · {n} 秒",
-  "raid.cue.mirrorDone": "镜像充能：你对应的双子已放电。离远点 · {n} 秒",
+  "raid.cue.mirrorDone": "镜像充能：你要打的那只已放电。离远点 · {n} 秒",
   "raid.cue.mirror":
     "镜像充能：你是 {sign}，打 {twin}（{twinSign}）{hits}/{need} · {n} 秒",
   "raid.cue.mirrorFlip":
@@ -580,13 +580,13 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.revives": "复活",
   "raid.result.downs": "倒地",
   "raid.result.details": "团本详情",
-  "raid.result.disconnected": "有队友掉线了。回到大厅重新凑齐队伍吧。",
+  "raid.result.disconnected": "有队友掉线了。回到房间重新凑齐队伍吧。",
   "raid.tip.storm-twins":
     "先把两条血条都压低，再解决其中一个。配对相反的极性符号，然后在倒计时内解决两个。",
   "raid.tip.emberwing":
     "同时点燃三个火盆，把 Lumiwick 拉下来。单人时火焰烧得更久。热能标记时散开，把大招留给暴露的心脏。",
   "raid.tip.prismatail":
-    "站在天窗光圈里，连上镜柱，按「转动镜子」来转动箭头。把大招留给打开的心脏。",
+    "站在天窗光圈里，连上镜柱，按「转动镜子」来转动箭头。把大招留给暴露的心脏。",
   "raid.tip.somnara":
     "喊出符文，然后按顺序踩对应踏板。跳过光环，戳破梦泡泡，别让三层瞌睡把你哄睡。",
   "raid.tip.gloomshade.later":
@@ -662,7 +662,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.playHow.solo.title": "一个人挑战{boss}",
   "raid.playHow.solo.health": "首领血量按单人调整。",
   "raid.playHow.solo.revive": "被击倒时可自我复活一次。",
-  "raid.playHow.solo.pause": "断线时这一局会等你。",
+  "raid.playHow.solo.pause": "断线也不怕，这场团本会等你。",
   "raid.playHow.party.title": "{n}/{seats} 名队员",
   "raid.playHow.party.leader": "队长开局，大家跟进并准备。",
   "raid.playHow.party.revive": "队友倒地后还能爬动，站到旁边就能复活 TA。",

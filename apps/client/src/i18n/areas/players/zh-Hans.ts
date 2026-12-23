@@ -253,7 +253,7 @@ const lines: Lines<typeof players> = {
   "players.friends.noParties": "队伍功能暂时不可用。",
   "players.friends.askFailed": "申请没发出去，再试一次吧。",
   "players.friends.joinedParty": "你已加入队伍！",
-  "players.friends.askSent": "已申请，好友会在 TA 的屏幕上回复。",
+  "players.friends.askSent": "已申请，等好友回复吧。",
   "players.friends.inviteFailed": "邀请没发出去，再试一次吧。",
   "players.friends.roomInviteSent": "房间邀请已发送。",
   "players.friends.partyInviteSent": "组队邀请已发送。",
@@ -330,7 +330,7 @@ const lines: Lines<typeof players> = {
   "players.cup.preview.reward": "第 1 名奖励",
   "players.cup.preview.how": "怎么获得",
   "players.cup.preview.howText":
-    "在周末排名拿第 1：在黄金时段（周五至周日，太平洋时间晚上 6–9 点）和玩家对战，打满 {min} 场以上。",
+    "在周末排名拿第 1 名：在黄金时段（周五至周日，太平洋时间晚上 6–9 点）和玩家对战，打满 {min} 场以上。",
   "players.cup.preview.only": "独家",
   "players.cup.preview.onlyText":
     "商店永不出售：只有杯赛冠军才能戴。再次夺冠也只保留这一个。",

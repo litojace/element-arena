@@ -107,9 +107,9 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.pvp-wins":
     "在没有人机的房间里，完整赢下与其他玩家的对战。对战至少要持续20秒；赢人机和团本通关都不算。",
   "progress.missionHelp.skill-uses":
-    "在对战或团本中释放1–4号技能。成功释放（包括大招）会跨局累计。普通攻击不算。",
+    "在对战或团本中释放1–4号技能。每次成功释放都算，大招也算，可以跨场累计。普通攻击不算。",
   "progress.missionHelp.ults":
-    "攒满大招能量，然后在对战或团本中释放4号技能。可以跨多局累计，直到达成目标。EX技能不算大招。",
+    "攒满大招能量，然后在对战或团本中释放4号技能。可以跨场累计，直到达成目标。EX技能不算大招。",
   "progress.missionHelp.raid-clear":
     "选择首领团本并击败首领。单人和组队通关都算，失败不算。",
   "progress.missionHelp.raid-clear.as":
@@ -121,7 +121,7 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-flawless":
     "从头到尾没有任何人倒地，并击败首领。单人也能完成。受伤没关系；但只要有人倒过地，就算复活了也不算。",
   "progress.missionHelp.feat":
-    "赢下团本，同时完成该首领的特殊挑战。下面的挑战必须在同一次挑战内完成。",
+    "赢下团本，并完成这个首领的专属壮举。下面的条件要在同一场里达成。",
   "progress.missionHelp.hard-bot-win":
     "点「开打」，在「单人」页签的「人机」卡片上点「困难」，完整赢下对战。只要打完，打多久都算。简单和普通人机不算。",
   "progress.missionHelp.wins-with":
@@ -131,7 +131,7 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.bot-wins":
     "点「开打」，在「单人」页签的「人机」卡片上点「简单」「普通」或「困难」，完整赢下对战。只要打完，打多久都算。赢玩家不计入这个任务。",
   "progress.missionHelp.minutes":
-    "打完对战或团本。已完成对局的战斗时间会累计，短局剩下的秒数也算；进度按整分钟显示。菜单里的时间不算。不需要一局内达成目标。",
+    "打完对战或团本。已完成对局的战斗时间会累计，短局剩下的秒数也算；进度按整分钟显示。菜单里的时间不算。不用一场就达成目标。",
   "progress.missionHelp.raid-play":
     "打完一次团本：击败首领，或者打到失败结算。失败的话至少要持续20秒才算。中途退出不算。",
   "progress.missionHelp.raid-solo":
@@ -196,7 +196,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.goalXpEach": "每个+{xp} XP",
   "progress.journey.resetsIn": "{time}后重置",
   "progress.journey.seasonNote":
-    "你获得的所有账号XP都会计入本赛季。奖励自动到账；获得的外观永久归你。主题回归时，重复的外观会换成100金币。",
+    "你获得的所有账号XP都会计入本赛季。奖励自动到账；获得的外观永久归你。往期主题回归时，重复的外观会换成100金币。",
   "progress.journey.prize.earned": "✓ 已达成",
   "progress.journey.prize.title": "称号",
   "progress.journey.prize.reward": "奖励",

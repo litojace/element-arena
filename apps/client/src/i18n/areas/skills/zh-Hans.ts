@@ -179,7 +179,7 @@ const lines: Lines<typeof skills> = {
     "在面前的敌人身上夹一个电荷。片刻后引爆，造成麻痹并弹向附近的敌人。",
   "skills.name.live-wire": "带电导线",
   "skills.text.live-wire":
-    "移速提高 30%，并用导线连住离瞄准点最近的敌人 2.5 秒。它跑得太远，导线就会把它拽回来并麻痹。",
+    "移速提高 30%，并用导线连住离瞄准点最近的敌人 2.5 秒。它要是跑得太远，就会被导线拽回来并麻痹。",
   "skills.name.electromagnet": "电磁铁",
   "skills.text.electromagnet": "2 秒内把附近所有敌人拖向你并电击他们。",
   "skills.combo.coilemur": "磁化",
@@ -234,7 +234,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.aura-quill": "飞快的远程羽箭：飞得越远伤害越高，最多提高 50%。",
   "skills.name.pinning-quill": "钉缚羽箭",
   "skills.text.pinning-quill":
-    "沉重的羽箭，拴住目标 1.4 秒：它无法离开被击中的地方太远。",
+    "沉重的羽箭，把目标拴在被击中的地方 1.4 秒，走不远。",
   "skills.name.focus-shot": "聚焦射击",
   "skills.text.focus-shot":
     "瞄准片刻，然后射出贯穿场地的瞬发光束：距离越远伤害越高。会被墙挡住。",

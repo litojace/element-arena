@@ -93,7 +93,7 @@ const lines: Lines<typeof quips> = {
   "quips.tidefin.riverDash": "激流冲刺！直接穿过去，借过！",
   "quips.tidefin.smile": "六角恐龙永远在笑，打架也笑。",
   "quips.tidefin.sash": "喜欢我的腰带吗？河里捡的。",
-  "quips.tidefin.dry": "上面好干，谁来给我喷点水？",
+  "quips.tidefin.dry": "岸上好干，谁来给我喷点水？",
   "quips.tidefin.duel": "单挑吧。公平，而且要快。",
   "quips.tidefin.slippery": "抓不住我的，我滑溜溜。",
   "quips.tidefin.pink": "粉色最有气势，不信看记分板。",

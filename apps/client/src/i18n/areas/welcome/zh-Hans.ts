@@ -147,7 +147,7 @@ const lines: Lines<typeof welcome> = {
     "周末杯：第 {place} 名 · +{coins} 金币，+{shards} 虚空碎片",
   "welcome.cup.prizeChampion":
     "周末杯冠军！+{coins} 金币，+{shards} 虚空碎片，杯赛头像框到手啦",
-  "welcome.bounty.claimed": "领取悬赏：+{coins} 金币",
+  "welcome.bounty.claimed": "悬赏到手！+{coins} 金币",
   "welcome.bounty.onYou": "{wins} 连胜！你被悬赏了：{coins} 金币",
   "welcome.guide.title": "新手指引",
   "welcome.guide.kicker": "{count}/{total}",
@@ -158,7 +158,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "击败 Cragmuff",
   "welcome.guide.raid.hint": "你的第一个首领。单刷也行：有一次自我复活。",
   "welcome.guide.wear.title": "装备第一份奖励",
-  "welcome.guide.wear.hint": "Cragmuff 会送你一个登场动画。去衣橱穿上吧。",
+  "welcome.guide.wear.hint": "Cragmuff 会送你一个登场特效。去衣橱装备上吧。",
   "welcome.guide.lead": "花几分钟看看游戏里都有啥。顺序随意，想跳就跳。",
   "welcome.guide.leadDone": "搞定啦：新手需要的都试过了。玩得开心！",
   "welcome.guide.done": "完成",
@@ -201,10 +201,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.basics.lead": "元素英雄之间的实时对战。核心玩法都在这里。",
   "welcome.help.win.title": "赢下对战",
   "welcome.help.win.text":
-    "单挑和 2v2 是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。混战是先赢 {rounds} 局者胜，不限总局数。每局最长 {minutes} 分钟。",
+    "单挑和 2v2 是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。混战不限总局数，谁先赢 {rounds} 局谁获胜。每局最长 {minutes} 分钟。",
   "welcome.help.play.title": "点「开打」",
   "welcome.help.play.text":
-    "「开打」会开始上方栏里的模式。快速匹配会帮你找其他玩家，没人时会提供练习人机。",
+    "点「开打」，就会开始它上方那一栏里的模式。快速匹配会帮你找其他玩家，没人时会提供练习人机。",
   "welcome.help.fighter.title": "选个英雄",
   "welcome.help.fighter.text":
     "{count} 位英雄，每位都有普通攻击、三个技能和一个大招。在大厅用箭头切换；英雄页能看到所有技能组和连招。",
@@ -240,8 +240,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.controls": "操作",
   "welcome.help.controls.lead": "这台设备上的操作。切换可以看其他设备。",
   "welcome.help.modes": "模式",
-  "welcome.help.modes.lead":
-    "「开打」能开始的所有模式。在「开打」上方的栏里选择。",
+  "welcome.help.modes.lead": "「开打」能玩的所有模式，在它上方那一栏里选。",
   "welcome.help.quick.title": "快速匹配",
   "welcome.help.quick.text":
     "和其他玩家 1v1。如果没人在匹配，会给你一个人机陪练，边打边等。",

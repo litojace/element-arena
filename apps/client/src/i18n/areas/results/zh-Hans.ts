@@ -14,7 +14,7 @@ const lines: Lines<typeof results> = {
   "results.xp.from.firstWin": "首胜 {n}",
   "results.xp.from.missions": "任务 {n}",
   "results.xp.from.spark": "火花 {n}",
-  "results.xp.level": "Lv.{level}",
+  "results.xp.level": "Lv {level}",
   "results.xp.progress": "{into} / {needed} XP",
   "results.xp.max": "满级",
   "results.xp.gain": "+{n} XP",
