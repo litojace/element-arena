@@ -39,7 +39,7 @@ The nest's front without its railing, two trial pages: 53 (night) and 46
 `page-*-667.jpg` and `-1280.jpg` are the panels alone; `-words-` the pages
 with their bubbles, English and Vietnamese, at 667x375.
 
-Round of 23 Dec, 12:30 UTC (claude/story-chapter-4 at bcd988222, with the
+Round of 23 Dec, 11:30 UTC (claude/story-chapter-4 at bcd988222, with the
 shared comic head f690c8d2f, the Echo at 60% 5ed165461, chapter 3 at 08db3e1fb
 and the words agreed in six languages): pages-<language>/ hold all 68 pages in
 six languages at 667x375, English and Vietnamese at 844x390 too. Page 60 is
@@ -49,5 +49,5 @@ feet/before-after-{667,852,1280}-*.jpg: from the round before, the 57 pages
 whose picture changed when the feet were lined up, before on the left.
 
 trail/: chapter 4's trail in English at four sizes, one screen for each place it
-stops at, from a local merge of this head with claude/story-ch4-trail-scenes
+stops at, from a local merge of 29471dc4c with claude/story-ch4-trail-scenes
 (aa53b7e01). Not merged into the chapter's branch yet.
