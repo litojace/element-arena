@@ -1,5 +1,5 @@
 /**
- * Lets a figure of a playing panel fade as one picture. A rig is many
+ * Lets a figure of a playing panel fade, or turn over, as one picture. A rig is many
  * images one over another: each at half strength shows the ones under it
  * through itself (a leg through a body). So what is drawn between this
  * pair's two marks goes to a sheet of its own first, and the sheet to the
@@ -32,6 +32,8 @@ export class WholeFigure {
   alpha = 1;
   /** Pale mist fills it (an Echo before a busy wall: echo-mist.ts). */
   misted = false;
+  /** Turned over: by how much (radians), about which of the canvas's pixels. */
+  turned?: { by: number; x: number; y: number };
   private readonly sheet = document.createElement("canvas");
   private readonly marks: CanvasMark[];
   private panel?: CanvasRenderingContext2D;
@@ -62,7 +64,7 @@ export class WholeFigure {
   }
 
   private begin(renderer: CanvasRenderer) {
-    if (this.alpha >= 1 && !this.silhouette) return;
+    if (this.alpha >= 1 && !this.turned && !this.silhouette) return;
     const panel = renderer.currentContext;
     const { width, height } = panel.canvas;
     // (Setting a canvas's size also clears it.)
@@ -86,6 +88,12 @@ export class WholeFigure {
     renderer.currentContext = panel;
     panel.save();
     panel.setTransform(1, 0, 0, 1, 0, 0);
+    if (this.turned) {
+      const { by, x, y } = this.turned;
+      panel.translate(x, y);
+      panel.rotate(by);
+      panel.translate(-x, -y);
+    }
     panel.globalAlpha = this.alpha;
     panel.globalCompositeOperation = "source-over";
     panel.drawImage(this.sheet, 0, 0);

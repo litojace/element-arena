@@ -51,12 +51,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.dew": "小镇边上，Dew照看着大家的好梦。",
   "story.ch4.edge.goodDreams": "那些好梦都——",
   "story.ch4.edge.gettingAway": "——飘走了。对不起。我平时起得很早的。",
-  "story.ch4.edge.echoesToo": "而且回响正在追它们。能帮我把好梦带回来吗？",
+  "story.ch4.edge.echoesToo":
+    "而且回响正在追它们，就是以前切磋留下来的那种分身。",
+  "story.ch4.edge.bringBack": "能帮我把好梦带回来吗？",
   "story.ch4.edge.dontLook": "别往下看。我老是往下看。",
   "story.ch4.edge.allFive": "五个都在！这个是我的，梦见自己准时醒来。",
   "story.ch4.dome.foresee": "我预见到一颗星星。砸中你。三秒后。",
   "story.ch4.dome.isThatWhat": "Mystowl醒着的时候就是这样吗？",
-  "story.ch4.dome.theStars": "那是回响，学会了Snoozaku的落星。别停下脚步！",
+  "story.ch4.dome.theStars":
+    "……不对。那是回响，学会了Snoozaku的落星。别停下脚步！",
   "story.ch4.dome.title": "风景不错",
   "story.ch4.dome.nebulaSlept": "Nebula教授一直在睡，什么都不知道。",
   "story.ch4.dome.niceView": "……哇。风景不错。",
@@ -139,7 +142,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "从好几个星期没人睡着的地方开始。",
   "story.ch4.evening.midnightSun": "……都半夜了。那边怎么是大晴天？",
   "story.ch4.evening.missedABeat":
-    "而在广场，那个从不出岔子的地方，喷泉漏了一拍。",
+    "而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8": "这里的Snoozaku打人疼将近一倍。没有金币，只有荣耀。",
   "story.keeper.dreaming": "{title} · 梦中",

@@ -11,8 +11,8 @@ export const storyC3Why = {
   "story.why.c3-t4":
     "Echoes on the roof! Beat them, then find the cat not grinning.",
   "story.why.c3-t5": "Two loud Echoes. One quiet teahouse. No ultimates.",
-  "story.why.c3-s2": "Your shadow walked off. Go and get it back.",
+  "story.why.c3-s2": "You left your shadow behind. Go and get it back.",
   "story.why.c3-t7":
-    "It blocks the Lantern Yard's gate. Stay on the bright squares.",
+    "An Echo blocks the Yard's gate. Stay on the bright squares.",
   "story.why.c3-t8": "Dozens of cats. One shadow. Bring the light.",
 } as const;

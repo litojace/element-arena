@@ -247,6 +247,8 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff ngồi xuống.",
   "story.line.terradonBlocks": "Terradon: Ừm. Để cụ lo.",
   "story.line.wombolderRams": "Wombolder: Cây cột đó để tui!",
+
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1":
     "Màn này không tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).

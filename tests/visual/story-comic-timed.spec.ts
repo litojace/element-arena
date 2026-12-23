@@ -202,22 +202,65 @@ test("words said later cover nobody's earlier ones", async ({ browser }) => {
     "vi",
     PHONE,
   );
-  const boxes = await page
-    .locator(".story-comic .sc-bubble")
-    .evaluateAll((all) =>
-      all.map((b) => {
-        const { left, right, top, bottom } = b.getBoundingClientRect();
-        return { left, right, top, bottom };
-      }),
+  await expect(page.locator(".story-comic .sc-words")).toHaveCount(3);
+  // One's two bubbles join, rim over rim (bubbles/placement.ts); no later
+  // words lie on earlier ones.
+  const covered = await page.locator(".story-comic").evaluate((comic) => {
+    const all = [...comic.querySelectorAll<HTMLElement>(".sc-bubble")];
+    const words = all.map((b) => {
+      const range = document.createRange();
+      range.selectNodeContents(b.querySelector(".sc-words")!);
+      return range.getBoundingClientRect();
+    });
+    return words.flatMap((w, i) =>
+      words
+        .slice(i + 1)
+        .filter(
+          (l) =>
+            l.left < w.right &&
+            l.right > w.left &&
+            l.top < w.bottom &&
+            l.bottom > w.top,
+        )
+        .map(() => i),
     );
-  expect(boxes).toHaveLength(3);
-  const apart = (a: (typeof boxes)[0], b: (typeof boxes)[0]) =>
-    a.right <= b.left ||
-    b.right <= a.left ||
-    a.bottom <= b.top ||
-    b.bottom <= a.top;
-  for (const [i, a] of boxes.entries())
-    for (const b of boxes.slice(i + 1)) expect(apart(a, b)).toBe(true);
+  });
+  expect(covered).toEqual([]);
+  await context.close();
+});
+
+// Two Echoes sat in front of the boat they had taken (chapter 2).
+test("a scene's piece can stand before who is in its layer", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    comicOf({
+      backdrop: "shallows-stowaways",
+      actors: [
+        {
+          who: "tidefin",
+          pose: "idle",
+          facing: "right",
+          layer: "mid",
+          noShadow: true,
+          spot: { x: 64, bottom: 79, height: 13 },
+        },
+      ],
+    }),
+    "en",
+    PHONE,
+  );
+  await expect(page.locator(".sc-layer.is-mid .sc-figures")).toHaveCount(1);
+  expect(
+    await page
+      .locator(".sc-panel.is-shown .sc-layer.is-mid")
+      .evaluate((layer) =>
+        [...layer.children].map(
+          (e) => (e as HTMLElement).dataset.picture ?? e.classList[0],
+        ),
+      ),
+  ).toEqual(["shallows-dock", "sc-figures", "shallows-roof-boat"]);
   await context.close();
 });
 

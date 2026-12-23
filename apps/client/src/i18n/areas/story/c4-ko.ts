@@ -60,14 +60,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.gettingAway":
     "—도망가요. 미안해요. 원래는 일찍 일어나는데요.",
   "story.ch4.edge.echoesToo":
-    "게다가 에코들이 쫓고 있어요. 데려와 줄 수 있어요?",
+    "게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요.",
+  "story.ch4.edge.bringBack": "꿈들을 데려와 줄 수 있어요?",
   "story.ch4.edge.dontLook": "아래 보지 마요. 저는 맨날 보지만요.",
   "story.ch4.edge.allFive":
     "다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠.",
   "story.ch4.dome.foresee": "별이 보여요. 그쪽 머리 위에. 3초 뒤에.",
-  "story.ch4.dome.isThatWhat": "Mystowl이 깨어 있으면 저런 모습이군요.",
+  "story.ch4.dome.isThatWhat": "Mystowl은 깨어 있으면 저런 모습이에요?",
   "story.ch4.dome.theStars":
-    "저건 에코예요. Snoozaku의 별똥별을 배웠네요. 계속 움직여요!",
+    "…아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠어요. 계속 움직여요!",
   "story.ch4.dome.title": "경치 좋네요",
   "story.ch4.dome.nebulaSlept": "Nebula 교수는 내내 자느라 아무것도 몰라요.",
   "story.ch4.dome.niceView": "…와. 경치 좋네요.",
@@ -167,7 +168,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "몇 주째 아무도 못 잔 곳부터요.",
   "story.ch4.evening.midnightSun": "…지금 한밤중이잖아. 저긴 왜 해가 쨍쨍해?",
   "story.ch4.evening.missedABeat":
-    "아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
+    "모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "여기 Snoozaku는 거의 두 배로 아프게 때려요. 코인은 없고 영광뿐.",

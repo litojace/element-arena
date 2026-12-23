@@ -24,7 +24,7 @@ const BOW = { x: -19, up: -5 };
 const LANTERN = { x: 47, bottom: -23, height: 82 };
 const PHFF = { at: 1000, ms: 600 };
 
-const HEDGE = { x: 18, bottom: 7, height: 51 };
+const HEDGE = { x: 18, bottom: 9.3, height: 48.7 };
 
 /** Panel 3b, Duskveil close up; which of the two you get is your reply's. */
 const close = (
@@ -222,7 +222,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "left",
               mood: "happy",
               noShadow: true,
-              spot: { x: 80, bottom: 4, height: 34 },
+              spot: { x: 80, bottom: -3, height: 42 },
             },
             {
               who: "inkpurrCopy",
@@ -230,7 +230,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "down",
               mood: "happy",
               noShadow: true,
-              spot: { x: 94, bottom: -12, height: 46 },
+              spot: { x: 94, bottom: -3, height: 46 },
             },
             {
               // Over your shoulder: only the top of your head.
@@ -316,7 +316,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 7, bottom: 49, height: 21 },
+              spot: { x: 7, bottom: 53, height: 21 },
             },
             {
               who: "duskveil",
@@ -331,7 +331,9 @@ export const CHAPTER_3_OPENING: Comic = {
                 up: 2,
                 width: 34,
               },
-              begins: { up: -37 },
+              // Not there before it leaps: its hem swings out under the hedge.
+              comes: { at: 700, ms: 100 },
+              begins: { up: -30 },
               legs: [{ at: 800, ms: 600, to: { up: 0 } }],
               beats: [{ at: 1400, pose: "skill0" }],
               moods: [{ at: 2300, mood: "happy" }],
@@ -343,7 +345,7 @@ export const CHAPTER_3_OPENING: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 20, bottom: 53, height: 17 },
+              spot: { x: 20, bottom: 53, height: 19 },
             },
             {
               who: "you",
@@ -358,7 +360,7 @@ export const CHAPTER_3_OPENING: Comic = {
             {
               text: { line: "story.ch3.opening.boo" },
               x: 7,
-              bottom: 74,
+              bottom: 78,
               tilt: -8,
               size: "loud",
               at: 1400,

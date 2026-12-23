@@ -2,8 +2,9 @@
  * Chapter 2 after its fifth stage (T5): panels 8 and 9, a thank-you, and
  * what a popped Echo does to the ground (docs/story/chapter-2.md).
  */
+import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
-import { chapter2 } from "./chapter-2";
+import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** Tidefin close, looking at its feet; you in profile (8). */
 const FACE_TO_FACE: ComicActor[] = [
@@ -13,6 +14,7 @@ const FACE_TO_FACE: ComicActor[] = [
     facing: "right",
     mood: "focus",
     noShadow: true,
+    has: ORDER_ON_CHEST,
     spot: { x: 32, bottom: -38, height: 93 },
   },
   {
@@ -25,7 +27,7 @@ const FACE_TO_FACE: ComicActor[] = [
 ];
 
 /** Where the last Echo stands, and the wet sand its ring runs over (9). */
-const ECHO_AT = { x: 60, bottom: 15 } as const;
+const ECHO_AT = { x: 60, bottom: ROW.marsh } as const;
 const POP_AT = 700;
 
 export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
@@ -134,13 +136,13 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
       {
         backdrop: "shallows-marsh",
         width: 1,
-        ms: 6000,
+        ms: 7400,
         cues: [
           { at: POP_AT, cue: "blip" },
           { at: POP_AT + 60, cue: "chime" },
           { at: 1900, cue: "blip", volume: 0.6 },
           { at: 2250, cue: "blip", volume: 0.6 },
-          { at: 3000, cue: "wobble", volume: 0.8 },
+          { at: 4100, cue: "wobble", volume: 0.8 },
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
@@ -151,7 +153,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
           {
             // The light the Echo leaves runs out over the sand.
             picture: "shallows-ring",
-            spot: { x: ECHO_AT.x, bottom: 5, height: 24 },
+            spot: { x: ECHO_AT.x, bottom: ECHO_AT.bottom - 10, height: 24 },
             at: POP_AT,
             over: 160,
             grow: {
@@ -163,22 +165,22 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             until: 1500,
           },
           {
-            // A bubble with the royal seal, come to look: its one word is
-            // written, as its orders are.
+            // A bubble with the royal seal, come to look: what it says is
+            // written, as its orders are; then nobody says anything.
             picture: "well-bubble",
-            spot: { x: 50, bottom: 52, height: 44 },
-            motion: { kind: "bob", at: 3900 },
+            spot: { x: 53, bottom: 42, height: 57 },
+            motion: { kind: "bob", at: 5000 },
             words: {
               line: "story.ch2.marsh.see",
-              at: 4000,
+              at: 5100,
               left: 24,
               top: 32,
               width: 52,
               height: 31,
             },
-            at: 2700,
+            at: 3800,
             over: 300,
-            slide: { from: { x: 6, y: -50 }, at: 2700, ms: 1200 },
+            slide: { from: { x: 6, y: -60 }, at: 3800, ms: 1200 },
           },
         ],
         actors: [
@@ -186,7 +188,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             who: "glacelle",
             pose: "idle",
             facing: "right",
-            spot: { x: 16, bottom: 20, height: 34 },
+            spot: { x: 16, bottom: ROW.marsh, height: 34 },
           },
           {
             who: "tidefin",
@@ -194,7 +196,8 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             facing: "right",
             mood: "normal",
             moods: [{ at: 1900, mood: "focus" }],
-            spot: { x: 29, bottom: 14, height: 35 },
+            has: ORDER_ON_CHEST,
+            spot: { x: 29, bottom: ROW.marsh, height: 35 },
           },
           {
             who: "you",
@@ -202,7 +205,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             facing: "right",
             tag: true,
             beats: [{ at: 350, pose: "basic" }],
-            spot: { x: 45, bottom: 14, height: 33 },
+            spot: { x: 45, bottom: ROW.marsh, height: 33 },
           },
           {
             who: "tidefin",
@@ -223,8 +226,9 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
               { at: 2900, facing: "left" },
               { at: 3500, facing: "right" },
             ],
-            legs: [{ at: 3700, ms: 2200, to: { x: 5 }, gait: "walk" }],
-            spot: { x: 70, bottom: 20, height: 31 },
+            begins: { x: -5 },
+            legs: [{ at: 3700, ms: 2200, to: { x: 0 }, gait: "walk" }],
+            spot: { x: 74, bottom: ROW.marsh, height: 35 },
           },
           {
             who: "tidefin",
@@ -234,10 +238,11 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             comes: { at: 2050, ms: 800 },
             turns: [
               { at: 3200, facing: "right" },
-              { at: 4000, facing: "right" },
+              { at: 5100, facing: "right" },
             ],
-            legs: [{ at: 4200, ms: 1700, to: { x: 5 }, gait: "walk" }],
-            spot: { x: 88, bottom: 10, height: 34 },
+            begins: { x: -3 },
+            legs: [{ at: 4200, ms: 1700, to: { x: 0 }, gait: "walk" }],
+            spot: { x: 91, bottom: ROW.marsh, height: 36 },
           },
         ],
         sounds: [
@@ -249,6 +254,96 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             size: "loud",
             at: POP_AT,
             drift: true,
+          },
+        ],
+        bubbles: [
+          {
+            who: "tidefin",
+            line: "story.ch2.marsh.gotOne",
+            from: 1,
+            left: 4,
+            right: 62,
+            top: 8,
+            at: 1000,
+          },
+          {
+            who: "tidefin",
+            line: "story.ch2.marsh.nowTwo",
+            from: 1,
+            left: 4,
+            right: 62,
+            top: 22,
+            at: 2900,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // Why the king is half right, as far as anybody here can tell.
+    id: "left-two",
+    panels: [
+      {
+        backdrop: "shallows-marsh",
+        width: 1,
+        ms: 4800,
+        cues: [{ at: 300, cue: "chime", volume: 0.5 }],
+        camera: {
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 0, zoom: 1.08 },
+          ms: 4400,
+        },
+        actors: [
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            mood: "focus",
+            has: ORDER_ON_CHEST,
+            spot: { x: 18, bottom: ROW.marsh, height: 35 },
+          },
+          {
+            who: "you",
+            pose: "idle",
+            facing: "right",
+            tag: true,
+            spot: { x: 33, bottom: ROW.marsh, height: 33 },
+          },
+          {
+            who: "glacelle",
+            pose: "idle",
+            facing: "right",
+            turns: [{ at: 700, facing: "left" }],
+            spot: { x: 50, bottom: ROW.marsh, height: 36 },
+          },
+          // The two of them, squabbling over who is real.
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "right",
+            echo: true,
+            mood: "happy",
+            beats: [{ at: 1600, pose: "basic" }],
+            spot: { x: 73, bottom: ROW.marsh, height: 34 },
+          },
+          {
+            who: "tidefin",
+            pose: "idle",
+            facing: "left",
+            echo: true,
+            mood: "focus",
+            beats: [{ at: 2600, pose: "basic" }],
+            spot: { x: 90, bottom: ROW.marsh, height: 35 },
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
+            line: "story.ch2.marsh.leftTwo",
+            left: 20,
+            right: 34,
+            top: 6,
+            at: 900,
           },
         ],
       },

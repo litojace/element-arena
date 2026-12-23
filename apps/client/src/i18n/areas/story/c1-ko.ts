@@ -236,6 +236,8 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff가 자리에 앉아요.",
   "story.line.terradonBlocks": "Terradon: 흠. 맡겨 두렴.",
   "story.line.wombolderRams": "Wombolder: 저 기둥은 내가 맡을게!",
+
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "이 스테이지는 궁극기 금지. 쉿, 산을 깨우지 마.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder가 인사하는 중이에요. 원래 이렇게 인사해요.",

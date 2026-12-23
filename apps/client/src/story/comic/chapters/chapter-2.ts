@@ -14,7 +14,11 @@ export const chapter2 = (
   pages,
 });
 
-/** The royal order from Pillarfoot's well, damp, under your arm. */
+/**
+ * The royal order from Pillarfoot's well, damp, under your arm: until
+ * Tidefin takes it (its first page), then under Tidefin's, on every page up
+ * to the king's own "sorry" (chapter-2-tide-back.ts), when it is no use.
+ */
 export const ORDER_UNDER_ARM: ThingInHand = {
   picture: "shallows-order",
   x: 17,
@@ -28,4 +32,12 @@ export const ORDER_ON_CHEST: ThingInHand = {
   ...ORDER_UNDER_ARM,
   x: 14,
   tilt: -20,
+};
+/** Held up to the light, to look at the seal. */
+export const ORDER_HELD_UP: ThingInHand = {
+  picture: "shallows-order",
+  x: 27,
+  up: 7,
+  width: 40,
+  tilt: -52,
 };

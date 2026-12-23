@@ -117,6 +117,48 @@ describe("Lights On begins", () => {
     expect(arena.raid.message).toBe(STORY_LINES.c3Me);
   });
 
+  it("tells the player to stop hitting before anything else is asked of them", () => {
+    const { arena, me, wait, hold } = yard();
+    hold();
+    const [, , me3, stop, carry] = LIGHTS_ON.says;
+    wait(me3 + 0.1, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3Me);
+    wait(stop - me3, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
+    wait(carry - stop, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+  });
+
+  it("keeps saying so to a player who hits copies until they are Haunted", () => {
+    const { arena, me, wait, hold } = yard();
+    hold();
+    wait(LIGHTS_ON.says[3] + 0.1, me);
+    for (let i = 0; i < GLOOMSHADE.curse.haunted; i++) arena.popDecoy(0, me);
+    expect(arena.raid.curses!.me.hauntedUntil).toBeGreaterThan(arena.time);
+    expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
+  });
+
+  it("says so once more on the first hit after the line has gone", () => {
+    const { arena, me, boss, wait, hold } = yard();
+    const hit = () => {
+      arena.damage(boss, 10, "me", HIT);
+      wait(0.1, me);
+    };
+    hold();
+    const [, , , stop, carry] = LIGHTS_ON.says;
+    // While it still shows, a hit neither changes nor spends it.
+    wait(stop + 0.1, me);
+    hit();
+    wait(carry - stop, me);
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+    hit();
+    expect(arena.raid.message).toBe(STORY_LINES.c3StopHitting);
+    // Once: the next hit leaves whatever is being said.
+    arena.raid.message = STORY_LINES.c3YouCarry;
+    hit();
+    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
+  });
+
   it("has Duskveil light its lantern and bring it to the player", () => {
     const { arena, me, wait, allies, lantern, hold } = yard();
     hold();
@@ -124,7 +166,6 @@ describe("Lights On begins", () => {
     const far = { x: 1100, y: 640 };
     wait(LIGHTS_ON.lit[0] + 0.1, far);
     expect(lantern()?.held).toBe("dusk");
-    expect(arena.raid.message).toBe(STORY_LINES.c3YouCarry);
     wait(4, far);
     expect(lantern()?.held).toBe("me");
     // Its light goes with whoever carries it.

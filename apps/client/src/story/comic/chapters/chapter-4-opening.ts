@@ -205,6 +205,7 @@ export const CHAPTER_4_OPENING: Comic = {
               layer: "mid",
               tilt: 180,
               noShadow: "hanging",
+              on: "the mast's yard",
               spot: { x: 68.7, bottom: 54.9, height: 21 },
             },
             {

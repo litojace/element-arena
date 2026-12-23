@@ -204,6 +204,8 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuff坐了下来。",
   "story.line.terradonBlocks": "Terradon：嗯。交给我。",
   "story.line.wombolderRams": "Wombolder：那根柱子归我！",
+
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "本关不能用大招。嘘，别吵醒大山。",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder在跟你打招呼。它打招呼就这样。",

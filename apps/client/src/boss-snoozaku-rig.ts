@@ -9,6 +9,7 @@
 import type Phaser from "phaser";
 import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
+import { keepPrepainted, takePrepainted } from "./boss-prepaint";
 import { buildAtlas } from "./boss-snoozaku-art";
 import {
   keepPage,
@@ -114,6 +115,13 @@ export const prepaintAtlas = async () => {
   const page = designPage();
   if (page) await keepPage(page);
 };
+const CLOSE_KEY = "somnara:close";
+const paintClose = () => buildAtlas(2, CLOSE_NEEDS);
+/** Paint the close view ahead (boss-prepaint.ts); a design has the one page. */
+export const prepaintCloseAtlas = async () => {
+  if (design()) await prepaintAtlas();
+  else keepPrepainted(CLOSE_KEY, paintClose);
+};
 interface Sheet {
   key: string;
   find(piece: string): Frame | undefined;
@@ -132,7 +140,7 @@ function atlas(scene: Phaser.Scene, key: AtlasKey): Sheet {
   }
   if (scene.textures.exists(key)) return todays(key);
   const A = (
-    key === CLOSE_ATLAS ? buildAtlas(2, CLOSE_NEEDS) : buildAtlas(1)
+    key === CLOSE_ATLAS ? takePrepainted(CLOSE_KEY, paintClose) : buildAtlas(1)
   ) as {
     pages: HTMLCanvasElement[];
     pieces: Record<string, Frame & { sx: number; sy: number }>;

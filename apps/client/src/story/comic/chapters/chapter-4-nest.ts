@@ -11,6 +11,7 @@ const asleep: ComicActor = {
   who: "snoozaku",
   pose: "sit",
   facing: "down",
+  on: "the bed",
   spot: { x: 50, bottom: 36.2, height: 34 },
 };
 /** Its nightmares, out and back: behind it, and one over the bed's edge. */

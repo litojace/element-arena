@@ -1,4 +1,5 @@
 /** Snoozaku, chapter 4's Keeper: the raid boss's own art and rig. */
+import { withKeeperArt } from "../../keeper-art/keeper-art";
 import type { Guest } from "./guest";
 
 export const SNOOZAKU_GUEST = {
@@ -11,6 +12,9 @@ export const SNOOZAKU_GUEST = {
       front: { left: 0.2, right: 0.9, top: 0.3, bottom: 0.76 },
       side: { left: 0, right: 0.58, top: 0.3, bottom: 0.7 },
     },
-    prepare: async () => (await import("./snoozaku-rig")).prepareSnoozaku(),
+    prepare: async () =>
+      (
+        await withKeeperArt("snoozaku", import("./snoozaku-rig"))
+      ).prepareSnoozaku(),
   },
 } satisfies Record<string, Guest>;

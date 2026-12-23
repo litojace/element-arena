@@ -243,6 +243,8 @@ const lines: Lines<typeof storyC1> = {
   "story.line.sitsDown": "Cragmuffが腰を下ろした。",
   "story.line.terradonBlocks": "Terradon：うむ。わしに任せい。",
   "story.line.wombolderRams": "Wombolder：あの柱はオレの！",
+
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
   "story.rule.noUltimate.c1": "ここでは必殺技なし。しーっ、山を起こさないで。",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder流のあいさつは、まず手合わせ。",

@@ -20,10 +20,9 @@ champion's drawing changes.
 ## Champions and Keepers: live or painted
 
 Drawn live from the rig, so a new drawing shows by itself: every champion in
-every panel, "you", the shadow of you on the Workshop's wall, Inkpurr and its
-copies in the comic, Bramble the gardener (the Blueberry Quillpup pet, with
-leaves in its quills and shears in its lap), and Inkpurr, its shadow and the sixteen copies in
-"Lights On".
+every panel, "you", the shadow of you on the Workshop's wall, Bramble the
+gardener (the Blueberry Quillpup pet, with leaves in its quills and shears in
+its lap), and Inkpurr, its shadow and the sixteen copies in "Lights On".
 
 Painted into a picture by hand, so a new drawing needs the picture painted
 again (`scenery/painted/`):
@@ -38,6 +37,11 @@ again (`scenery/painted/`):
 | `snoozaku-shape`                                                        | Snoozaku's outline, on the card that says what is next                                                           | the last            |
 
 Run it with `npx playwright test --config scripts/story-paint/playwright.config.ts`.
+
+Inkpurr and its copies in the comic move live, on the raid's own art painted
+ahead by a script (`apps/client/src/story/keeper-art/`). When that drawing
+changes, `tests/unit/keeper-art.test.ts` fails: paint it again with
+`KEEPERS=inkpurr npx playwright test --config scripts/keeper-paint/playwright.config.ts`.
 
 ## Balance
 

@@ -14,8 +14,8 @@
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
 import { faceOf, isFaceless } from "./cast";
-import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
+import { t, type MessageKey } from "../../i18n";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { mistOver } from "./echo-mist";
 import { BACKDROPS } from "./backdrops";
@@ -85,7 +85,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
   if (painted) {
-    const figure = placedFigure(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot, a.turned);
     figure.dataset.who = a.who;
     figure.dataset.actor = String(index);
     if (Math.abs(a.tilt ?? 0) > 90) figure.dataset.over = "";

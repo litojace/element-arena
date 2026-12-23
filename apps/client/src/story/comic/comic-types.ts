@@ -277,6 +277,11 @@ export interface ComicActor {
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
+  /**
+   * Turned over by this many degrees about its own middle, as one figure,
+   * whatever it does: washed up on its head, or (180) its own reflection.
+   */
+  turned?: number;
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   leaves?: { at: number; ms: number };

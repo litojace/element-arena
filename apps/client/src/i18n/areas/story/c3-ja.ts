@@ -1,12 +1,12 @@
 /** Japanese: every line of c3-en.ts, and why each fight happens (c3-why.ts). */
-import { c3ToTranslate } from "./c3-to-translate";
 import type { Lines } from "../../define";
 import type { storyC3 } from "./c3-en";
 import type { storyC3SoFar } from "./c3-sofar";
 import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
-  ...c3ToTranslate,
+  "story.win.c3-t8":
+    "影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。",
   "story.ch3.gardener.title": "庭師",
   "story.ch3.teahouse.hintTitle": "ヒントをひとつ",
   "story.ch3.workshop.backOnTitle": "元どおり",
@@ -129,7 +129,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.winThemBack": "勝てば、顔を返してくれるって。準備はいい？",
   "story.ch3.maze.title": "にじんでる",
   "story.ch3.maze.echoesOnRoof":
-    "屋根にエコーがいる！まず手合わせ。それから、笑ってない子を探そう。",
+    "前の手合わせが残したエコーだ。まずはあっち。それから、笑ってない子を探そう。",
   "story.ch3.wick.title": "あかり係",
   "story.ch3.wick.scared": "灯りをともす係だよ。暗いのがこわいの。",
   "story.ch3.wick.why": "だから、この係になったの。",
@@ -152,7 +152,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.bitScary": "ちょっとこわかったよ。",
   "story.ch3.roof.oh": "…あ。",
   "story.ch3.roof.aBit": "ちょっとだけ？！",
-  "story.ch3.roof.lamplighter": "見て。あかり係が、またいくつか灯してくれた。",
+  "story.ch3.roof.lamplighter":
+    "見て。あかり係が、ランタンをまたいくつか灯してくれた。",
   "story.ch3.roof.lostOnce":
     "前に迷路で迷子になってね。これを灯して、誰か来るのを待ってたんだ。",
   "story.ch3.yard.title": "どれ？",
@@ -164,6 +165,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.yard.aww": "…かわいい〜。",
   "story.ch3.yard.shineTheLight":
     "答えないで。灯りを向けて。影があるのが本物だよ。",
+  "story.ch3.yard.litWhatICould":
+    "つけられるだけ、つけておいたよ。でも、すぐ消えちゃうんだ。",
   "story.ch3.shadow.title": "影はひとつ",
   "story.ch3.shadow.whichWasI": "…ぼくは、どれだっけ？",
   "story.ch3.shadow.copiesDont": "分身には、これがないの。",
@@ -203,6 +206,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOne": "Inkpurr：どれが—",
   "story.line.c3WhichOneIs": "Inkpurr：—どれが本物の—",
   "story.line.c3Me": "Inkpurr：—ぼく？",
+  "story.line.c3StopHitting":
+    "Shadopus：ぜんぶ消えた。攻撃はストップ。灯りを持ってきて！",
   "story.line.c3YouCarry":
     "Duskveil：きみが持って。こわがらせる係は、わたしがやるから。",
   "story.line.c3RealOne": "Shadopus：しーっ。それ、本物だよ。",
@@ -215,7 +220,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-t4": "屋根にエコーが！倒したら、笑っていない猫を探そう。",
   "story.why.c3-t5":
     "うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。",
-  "story.why.c3-s2": "影が勝手に行っちゃった。取り戻しに行こう。",
+  "story.why.c3-s2": "影を忘れてきちゃった。取り戻しに行こう。",
   "story.why.c3-t7":
     "エコーがランタン広場の門をふさいでる。明るいマスに立とう。",
   "story.why.c3-t8": "猫が何十匹。影はひとつ。灯りを持って行こう。",

@@ -20,6 +20,7 @@ const looking: ComicActor = {
   pose: "idle",
   facing: "left",
   mood: "happy",
+  on: "the telescope's stand",
   spot: { x: 61.7, bottom: 44.4, height: 25 },
 };
 const atTheTelescope = { backdrop: "heights-observatory", width: 1 } as const;
@@ -56,9 +57,9 @@ export const CHAPTER_4_DOME: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.dome.niceView",
-              left: 66,
+              left: 69,
               right: 3,
-              top: 8,
+              top: 18,
               at: 3400,
             },
           ],

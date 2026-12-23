@@ -38,6 +38,23 @@ const frames = (a: ComicActor, still = false) => {
 };
 
 describe("a figure's legs", () => {
+  // Its still stands at its spot, and is what a page fades out with: two that
+  // slid down a wave were back on its crest for a moment (23 Dec). It starts
+  // off its spot with `begins`, and its legs bring it there.
+  it("end at its spot, in every comic", () => {
+    const astray = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap((panel) =>
+          panel.actors
+            .map((a) => ({ who: a.who, ...wayAt(a, Infinity) }))
+            .filter(({ x, up }) => Math.abs(x) > 0.01 || Math.abs(up) > 0.01)
+            .map(({ who, x, up }) => `${c.id} ${p.id}: ${who} ${x}, ${up}`),
+        ),
+      ),
+    );
+    expect(astray).toEqual([]);
+  });
+
   // Panel 12: it walks two steps away, stops, comes back and sits.
   const leaver: ComicActor = {
     who: "tidefin",

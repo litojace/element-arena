@@ -65,14 +65,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.gettingAway":
     "—bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên.",
   "story.ch4.edge.echoesToo":
-    "Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha?",
+    "Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó.",
+  "story.ch4.edge.bringBack": "Bạn mang mấy giấc mơ về giùm mình nha?",
   "story.ch4.edge.dontLook": "Đừng nhìn xuống. Mình thì lúc nào cũng nhìn.",
   "story.ch4.edge.allFive":
     "Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ.",
   "story.ch4.dome.foresee": "Mình thấy sao sắp rơi trúng bạn. Ba giây nữa.",
   "story.ch4.dome.isThatWhat": "Mystowl lúc tỉnh là như vậy đó hả?",
   "story.ch4.dome.theStars":
-    "Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!",
+    "…Không phải. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!",
   "story.ch4.dome.title": "Đẹp Ghê",
   "story.ch4.dome.nebulaSlept": "Giáo sư Nebula ngủ say, chẳng hay biết gì.",
   "story.ch4.dome.niceView": "…Ồ. Cảnh đẹp ghê.",
@@ -177,7 +178,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy?",
   "story.ch4.evening.missedABeat":
-    "Còn ở Plaza, nơi chưa bao giờ có gì trục trặc, đài phun nước lỡ một nhịp.",
+    "Còn ở nhà, tại Plaza, nơi chưa bao giờ trục trặc, đài phun nước lỡ một nhịp.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Snoozaku ở đây đánh đau gần gấp đôi. Không có xu, chỉ có danh.",

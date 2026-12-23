@@ -59,7 +59,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.goodDreams": "いい夢がみんな—",
   "story.ch4.edge.gettingAway": "—逃げちゃう。ごめんね。いつもは早起きなの。",
   "story.ch4.edge.echoesToo":
-    "しかもエコーが追いかけてるの。連れ戻してきてくれる？",
+    "しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。",
+  "story.ch4.edge.bringBack": "夢を連れ戻してきてくれる？",
   "story.ch4.edge.dontLook":
     "下は見ないで。…って言いながら、いつも見ちゃうんだけど。",
   "story.ch4.edge.allFive":
@@ -67,7 +68,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.foresee": "星が見える。きみの上に。三秒後。",
   "story.ch4.dome.isThatWhat": "起きてるときのMystowlって、あんな感じ？",
   "story.ch4.dome.theStars":
-    "あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！",
+    "…ちがう。あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！",
   "story.ch4.dome.title": "いい眺め",
   "story.ch4.dome.nebulaSlept": "Nebula教授は、ずっと眠ったままだった。",
   "story.ch4.dome.niceView": "…へえ。いい眺め。",
@@ -166,7 +167,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…今、真夜中だよね。なんであっちだけ、お日さまが出てるんだ？",
   "story.ch4.evening.missedABeat":
-    "いつもは平和なプラザで、噴水が一拍とばした。",
+    "いつもは平和なわが家、プラザで、噴水が一拍とばした。",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "ここのSnoozakuは、攻撃が2倍近く強い。コインなし、名誉だけ。",

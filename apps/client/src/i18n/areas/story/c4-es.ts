@@ -64,14 +64,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.goodDreams": "Los sueños bonitos se—",
   "story.ch4.edge.gettingAway": "—están escapando. Perdón. Yo siempre madrugo.",
   "story.ch4.edge.echoesToo":
-    "Y los Ecos los persiguen. ¿Podrías traerlos de vuelta?",
+    "Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.",
+  "story.ch4.edge.bringBack": "¿Me ayudas a traer los sueños de vuelta?",
   "story.ch4.edge.dontLook": "No mires abajo. Yo siempre miro abajo.",
   "story.ch4.edge.allFive":
     "¡Los cinco! Este es mío: sueño que me despierto a tiempo.",
   "story.ch4.dome.foresee": "Preveo una estrella. Sobre ti. En tres.",
   "story.ch4.dome.isThatWhat": "¿Así es Mystowl cuando no duerme?",
   "story.ch4.dome.theStars":
-    "Es un Eco, y aprendió la lluvia de estrellas de Snoozaku. ¡No pares!",
+    "…No. Es un Eco. Aprendió la lluvia de estrellas de Snoozaku. ¡No pares!",
   "story.ch4.dome.title": "Bonita vista",
   "story.ch4.dome.nebulaSlept":
     "Profe Nebula ni se enteró: durmió todo el rato.",
@@ -174,7 +175,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.nobodysSlept": "Por donde nadie ha dormido en semanas.",
   "story.ch4.evening.midnightSun": "…Es medianoche. ¿Por qué hay sol allá?",
   "story.ch4.evening.missedABeat":
-    "Y en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
+    "Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "Aquí Snoozaku pega casi el doble. Sin monedas, pura gloria.",

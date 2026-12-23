@@ -22,6 +22,7 @@ const awake: ComicActor = {
   pose: "idle",
   facing: "down",
   mood: "normal",
+  on: "the bed",
   spot: { x: 50, bottom: 36.2, height: 34 },
 };
 /** On the medallion (heights-nest.ts MEDALLION), stepped in. */
@@ -164,6 +165,7 @@ const eating: ComicActor = {
   pose: "idle",
   facing: "left",
   mood: "normal",
+  on: "the bed",
   spot: { x: 53.4, bottom: HEIGHTS_GROUND.nestBed, height: 34 },
 };
 /**
@@ -175,6 +177,7 @@ const giving: ComicActor = {
   pose: "idle",
   facing: "down",
   mirrored: true,
+  on: "the bed",
   spot: { x: 44.2, bottom: HEIGHTS_GROUND.nestBed, height: 27 },
 };
 /** One mochi in the paw held out: behind it, so that the paw is round it. */
@@ -518,6 +521,7 @@ const theNote: ComicPanel = {
       who: "lavender",
       pose: "idle",
       layer: "mid",
+      on: "the field, far off",
       spot: { x: 58.8, bottom: 32.6, height: 7 },
     },
     {
@@ -525,6 +529,7 @@ const theNote: ComicPanel = {
       who: "dew",
       pose: "idle",
       layer: "mid",
+      on: "the port, far off",
       spot: { x: 48.4, bottom: 33, height: 7 },
     },
     {

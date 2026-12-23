@@ -186,7 +186,7 @@ import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
 import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
-import { diamond, drawCarriedGems } from "./rush-gems";
+import { drawRushGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
@@ -2550,14 +2550,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           RUSH.goalRadius,
         );
       });
-      const bob = reducedMotion ? 0 : Math.sin(_time / 200) * 3;
-      for (const gem of state.gems) {
-        const y = gem.y + bob;
-        g.fillStyle(0xc58cff, 0.22).fillCircle(gem.x, y, 22);
-        g.fillStyle(0xb06cff, 1).fillPoints(diamond(gem.x, y, 14), true);
-        g.lineStyle(2, 0xf1e2ff, 0.9).strokePoints(diamond(gem.x, y, 14), true);
-      }
-      drawCarriedGems(g, viewer, state.players);
+      drawRushGems(g, state, viewer, _time, reducedMotion);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -3664,7 +3657,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        `${Number(plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate))) * thinned}`,
+        String(
+          Math.round(
+            Number(plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate))) *
+              thinned *
+              100,
+          ) / 100,
+        ),
       );
     }
     // The raiders' signals over the plates just placed.
