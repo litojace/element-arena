@@ -93,13 +93,19 @@ const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
   mountainborn: { x: 120 },
   sunburst: { x: 155, top: 250 },
 };
-/** The room a signature scene needs: its own `reach`, at the stage's scale. */
+/** Air between a scene's ink and the canvas's edge, in the framing's pixels. */
+const SCENE_EDGE = 8;
+/**
+ * The room a signature scene needs: its own `reach`, at the stage's scale,
+ * and a little air. Some scenes fill their reach to the last hair (Wind-up's
+ * small cog), and ink on the canvas's edge reads as cut.
+ */
 function scenePad(scene?: { reach: { w: number; h: number; feet: number } }) {
   if (!scene) return undefined;
   const { w, h, feet } = scene.reach,
     { width, height, y, scale } = SELECTION_PREVIEW,
     past = (reach: number, room: number) =>
-      Math.max(0, Math.ceil(reach * scale - room));
+      Math.max(0, Math.ceil(reach * scale + SCENE_EDGE - room));
   return {
     x: past(w / 2, width / 2),
     top: past(h * feet, y),
