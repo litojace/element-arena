@@ -19,6 +19,7 @@ const CHAMPIONS = [
   "astrabun",
   "lumoth",
   "terradon",
+  "shadopus",
 ] as const;
 afterEach(() => {
   for (const id of CHAMPIONS) useRedesign(id, null);
@@ -163,5 +164,30 @@ describe("costumes on the redesigned champions", () => {
       const [, rim] = /M[\d.]+ ([\d.]+)Q[^"]*" fill="#d8283e"/.exec(prop)!;
       expect(Number(y), dir).toBeLessThan(Number(rim));
     }
+  });
+
+  it("a coat's patches are on the same side of the body from behind", () => {
+    for (const [id, skin] of [
+      ["tidefin", "koi-pond"],
+      ["astrabun", "clover"],
+      ["shadopus", "tide-pool"],
+    ] as const) {
+      useRedesign(id, POLISHED[id]!);
+      const patches = (dir: View, layer: CreaturePart) =>
+        part(id, skin, dir, layer).split(`-m-${layer})" stroke="none"`)[1]!;
+      expect(patches("up", "head"), id).toContain("matrix(-1 0 0 1 200 0)");
+      expect(patches("down", "head"), id).not.toContain("matrix(-1");
+      expect(patches("left", "head"), id).not.toContain("matrix(-1");
+      // The arms' whole layers are turned over from behind already.
+      expect(patches("up", "armL"), id).not.toContain("matrix(-1");
+    }
+  });
+
+  it("Pangrove's straw hat has its hibiscus on the side we see in profile", () => {
+    useRedesign("pangrove", POLISHED.pangrove!);
+    const flower = /cx="([\d.]+)"[^>]*fill="#ff5a8a"/.exec(
+      part("pangrove", "starlight-idol", "down", "flame"),
+    )!;
+    expect(Number(flower[1])).toBeGreaterThan(110);
   });
 });

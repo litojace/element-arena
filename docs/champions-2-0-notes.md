@@ -139,6 +139,13 @@ Level with today: one cast's own rounds differ by 2 to 34%.
   behind the body, the near arm, a near wing and a shell (`redesign-far-shoulder.test.ts`).
 - **Long lines stay on one part.** Veins, glowing cracks and circuit traces are drawn on each
   part (`skins/line-prints.ts`), under its outline and what is set in it.
+- **A coat's patches too.** Koi and spot patterns change sides from behind
+  (`PATCHES`, `art/pattern-over.ts`). The arms don't: their layers are turned over whole.
+- **What is held or worn shows from every side.** A blade, a cutlass and a lamp in the paw show
+  from behind (`bladeUnseen`, `skins/legend-details.ts`), a pack or a ukulele shows edge-on in
+  profile (`onBackX`), and Astrabun's moon is over its head from behind.
+- **Round ears are over a band.** Pangrove's are in front too, and only what is tucked at an
+  ear (`overEar`, `skins/band-round-ear.ts`) lies over it.
 - What a body itself has on one side (Duskveil's hood tip, the sprouts, Glacelle's tuft) keeps
   its place on the picture from behind.
 

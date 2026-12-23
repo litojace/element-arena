@@ -2,7 +2,13 @@ import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
-import { PATTERN_PARTS, patternSvg, type SkinArt } from "../skins/skin-art";
+import {
+  PATTERN_PARTS,
+  patternSvg,
+  type PatternKind,
+  type SkinArt,
+} from "../skins/skin-art";
+import { turnOver } from "../skins/one-side";
 import { faceCut } from "./face";
 import { costumeCut } from "./costume-cut";
 import { isLinePrint, withLines } from "../skins/line-prints";
@@ -43,6 +49,11 @@ const coveredParts = ({
     ? [...parts, "earFar" as const]
     : parts) ?? PATTERN_PARTS;
 
+/** Patterns of a few patches, which a player can follow round the body. */
+const PATCHES: ReadonlySet<PatternKind> = new Set(["koi", "spots"]);
+/** From behind these layers are turned over whole (creature-profile.ts). */
+const ARMS: ReadonlySet<CreaturePart> = new Set(["armL", "armR"]);
+
 /**
  * A skin's pattern laid over the parts it covers (all the body's by
  * default), each copy masked to its part's shape. A pattern that leaves the
@@ -73,6 +84,12 @@ export function layPattern(
   const lines = redesignOf(id) && isLinePrint(kind) ? kind : null;
   const wallpaper =
     share || lines ? "" : patternSvg(kind, color, color2, look.skin, stage);
+  // One side of the body in every view: from behind a redesigned champion's
+  // patches change sides in the picture.
+  const turned =
+    redesignOf(id) && dir === "up" && PATCHES.has(kind)
+      ? turnOver(wallpaper)
+      : wallpaper;
   const faceMask =
     avoidFace && layers.head
       ? faceCut(
@@ -103,7 +120,9 @@ export function layPattern(
           color2 ?? color,
           stage,
         )
-      : wallpaper;
+      : ARMS.has(part)
+        ? wallpaper
+        : turned;
     if (!art) continue;
     // Off the face on the head; off a costume's trim and emblems when laid
     // over the costume.
