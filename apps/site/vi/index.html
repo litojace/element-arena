@@ -6,12 +6,16 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <!-- Safari on an iPhone or iPad offers the app itself (Apple's Smart App
+         Banner). The website only: the game has its own offer
+         (apps/client/src/iphone-app-offer.ts). -->
+    <meta name="apple-itunes-app" content="app-id=6834571864" />
     <title>
       TussleTails: đại chiến sinh vật thời gian thực ngay trên trình duyệt
     </title>
     <meta
       name="description"
-      content="Đại chiến sinh vật thời gian thực cùng hội bạn: 18 sinh vật độc quyền, 9 hệ, đấu tay đôi, 2v2, Hỗn chiến và boss raid. Chơi miễn phí ngay trên trình duyệt."
+      content="Đại chiến sinh vật thời gian thực cùng hội bạn: 18 sinh vật độc quyền, 9 hệ, đấu tay đôi, 2v2, Hỗn chiến và boss raid. Miễn phí trên App Store và ngay trên trình duyệt."
     />
     <link rel="canonical" href="https://tussletails.com/vi/" />
     <!-- alternates:start -->
@@ -45,7 +49,7 @@
     />
     <meta
       property="og:description"
-      content="18 sinh vật độc quyền, 9 hệ, đấu tay đôi trực tiếp, đánh đồng đội và boss raid. Chơi miễn phí ngay trên trình duyệt."
+      content="18 sinh vật độc quyền, 9 hệ, đấu tay đôi trực tiếp, đánh đồng đội và boss raid. Miễn phí trên App Store và ngay trên trình duyệt."
     />
     <meta property="og:url" content="https://tussletails.com/vi/" />
     <meta property="og:image" content="https://tussletails.com/og.jpg" />
@@ -62,7 +66,7 @@
     />
     <meta
       name="twitter:description"
-      content="18 sinh vật độc quyền, 9 hệ, đấu tay đôi trực tiếp, đánh đồng đội và boss raid. Chơi miễn phí ngay trên trình duyệt."
+      content="18 sinh vật độc quyền, 9 hệ, đấu tay đôi trực tiếp, đánh đồng đội và boss raid. Miễn phí trên App Store và ngay trên trình duyệt."
     />
     <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
 
@@ -93,6 +97,7 @@
     <link rel="stylesheet" href="../polish.css" />
     <link rel="stylesheet" href="../lang.css" />
     <script src="../lang.js"></script>
+    <script src="../device.js"></script>
     <script src="../site.js" defer></script>
     <script src="../backdrop.js" defer></script>
     <script src="../count-up.js" defer></script>
@@ -105,9 +110,10 @@
         "name": "TussleTails",
         "url": "https://tussletails.com/",
         "image": "https://tussletails.com/og.jpg",
-        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "installUrl": "https://apps.apple.com/app/id6834571864",
+        "description": "Real-time creature battles on iPhone, iPad and in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
         "genre": ["Action", "Fighting", "Multiplayer"],
-        "gamePlatform": ["Web browser"],
+        "gamePlatform": ["Web browser", "iOS", "iPadOS"],
         "playMode": ["MultiPlayer", "SinglePlayer"],
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -144,8 +150,19 @@
           <a href="#mobile">Điện thoại</a>
           <a class="nav-wide" href="/account/">Tài khoản</a>
         </nav>
-        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+        <!-- The bar's one gold button: the App Store on an iPhone or iPad,
+             the game itself everywhere else (device.js). -->
+        <a
+          class="btn btn-play btn-sm"
+          href="https://play.tussletails.com/"
+          data-not-ios
           >Chơi ngay</a
+        >
+        <a
+          class="btn btn-play btn-sm"
+          href="https://apps.apple.com/app/id6834571864"
+          data-ios
+          >Tải app</a
         >
       </div>
     </header>
@@ -564,25 +581,46 @@
             lướt và tung combo trong đấu tay đôi trực tiếp, 2v2, raid và Spire.
           </p>
           <div class="cta">
-            <a class="btn btn-play" href="https://play.tussletails.com/"
+            <!-- Each device's way in first (device.js): the badge on an
+                 iPhone or iPad, Play now elsewhere with the badge beside it. -->
+            <a
+              class="btn btn-play"
+              href="https://play.tussletails.com/"
+              data-not-ios
               >Chơi ngay
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
+            <!-- Apple's official badge, its file unchanged, the page's only
+                 one (docs/website.md, "The iPhone and iPad app").
+                 site-i18n.ts puts in each language's own. -->
+            <a
+              class="store-badge"
+              href="https://apps.apple.com/app/id6834571864"
+              ><img
+                src="../badges/app-store-vi.svg"
+                alt="Tải về trên App Store"
+                width="120"
+                height="40"
+            /></a>
             <a
               class="btn btn-ghost"
-              href="#champions"
-              data-not-ios
-              data-not-android
-              >Tướng</a
+              href="https://play.tussletails.com/"
+              data-ios
+              >Chơi trên trình duyệt</a
             >
-            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
-                 of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >iPhone beta</a
-            >
-            <a class="btn btn-ghost" href="#android-install" data-android hidden
+            <a class="btn btn-ghost" href="#android-install" data-android
               >App Android</a
             >
+            <!-- On a computer with room for it (site.css): the badge's link
+                 for the phone in the reader's hand (tools/app-qr.ts). -->
+            <p class="app-qr" data-not-ios data-not-android>
+              <img
+                src="../img/app-qr.svg"
+                alt="Mã QR dẫn đến TussleTails trên App Store"
+                width="41"
+                height="41"
+              /><span>Quét bằng iPhone hoặc iPad nha</span>
+            </p>
           </div>
         </div>
         <!-- What's new, each pointing at where the page shows it (site.js
@@ -599,8 +637,8 @@
           </ul>
         </div>
         <p class="fine">
-          Chơi miễn phí trên trình duyệt của điện thoại, máy tính bảng hay máy
-          tính, khỏi tải gì luôn. Đồ mới ra liên tục, còn tiến độ của bạn thì
+          Miễn phí trên App Store cho iPhone và iPad, còn máy khác thì chơi miễn
+          phí ngay trên trình duyệt. Đồ mới ra liên tục, còn tiến độ của bạn thì
           giữ nguyên qua mọi bản cập nhật nha.
         </p>
       </section>
@@ -1175,7 +1213,10 @@
                   </div>
                 </div>
                 <div class="champ-info">
-                  <p class="champ-el" id="champ-el"></p>
+                  <p class="champ-tags">
+                    <span class="champ-el" id="champ-el"></span>
+                    <span class="champ-range" id="champ-range"></span>
+                  </p>
                   <h3 class="champ-name" id="champ-name"></h3>
                   <p class="champ-role" id="champ-role"></p>
                   <p class="champ-desc" id="champ-desc"></p>
@@ -3867,8 +3908,8 @@
               <div class="extra-tx">
                 <h3 class="lines-marks">Ổ của riêng bạn</h3>
                 <p>
-                  Chọn căn phòng cho sảnh của bạn chill. 8 ổ: 3 ổ miễn phí, 2 ổ
-                  mở khóa khi lên cấp và 3 ổ nữa trong Shop. Tổ đội của bạn sẽ
+                  Chọn căn phòng cho sảnh của bạn chill. 8 ổ: 3 ổ miễn phí, 3 ổ
+                  mở khóa khi lên cấp và 2 ổ nữa trong Shop. Tổ đội của bạn sẽ
                   tụ tập ở ổ của trưởng nhóm.
                 </p>
               </div>
@@ -4074,7 +4115,7 @@
                       />
                     </picture>
                     <figcaption>
-                      <b>Cabin tuyết</b><span>Ở Shop</span>
+                      <b>Cabin tuyết</b><span>Mở ở cấp 15</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -4304,34 +4345,35 @@
           <div class="app-tx">
             <header class="head" data-n="04">
               <p class="eyebrow">Điện thoại</p>
-              <h2 class="lines-marks" id="mobile-title">
-                Đang beta trên iPhone
-              </h2>
+              <h2 class="lines-marks" id="mobile-title">App ra mắt rồi nè!</h2>
               <p class="sub">
                 Làm riêng cho điện thoại cầm ngang, nút bấm vừa khít ngón cái.
-                TussleTails cho iPhone đang beta trên TestFlight, ứng dụng của
-                Apple để thử app mới: vào chơi như một app thật rồi kể tụi mình
-                nghe cần sửa gì nha. Trên Android thì cài thẳng từ Chrome luôn:
-                không cần store, khỏi phải chờ.
+                TussleTails cho iPhone và iPad có trên App Store rồi, miễn phí
+                luôn: vẫn tài khoản đó, vẫn tiến độ đó. Trên Android thì cài
+                thẳng từ Chrome luôn: không cần store, khỏi phải chờ.
               </p>
             </header>
             <div class="cta">
-              <a class="btn btn-play" href="https://play.tussletails.com/"
+              <!-- Gold is this device's main way in, as in the hero. -->
+              <a
+                class="btn btn-play"
+                href="https://apps.apple.com/app/id6834571864"
+                data-ios
+                >Tải app</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://play.tussletails.com/"
+                data-ios
                 >Chơi trên trình duyệt</a
               >
               <a
-                class="btn btn-ghost"
-                href="/iphone/"
-                id="iphone-beta"
-                data-not-android
-                >Tham gia beta iPhone</a
+                class="btn btn-play"
+                href="https://play.tussletails.com/"
+                data-not-ios
+                >Chơi trên trình duyệt</a
               >
-              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
-              <a
-                class="btn btn-ghost"
-                href="#android-install"
-                data-android
-                hidden
+              <a class="btn btn-ghost" href="#android-install" data-android
                 >Cài trên Android</a
               >
             </div>
@@ -4399,8 +4441,10 @@
                 decoding="async"
               />
             </figure>
-            <ul class="stores" aria-label="Tải game về máy">
-              <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
+            <ul class="stores" aria-label="Tải app">
+              <!-- On the App Store since 21 Dec 2026. A link in words: Apple
+                   allows one badge to a layout, and the hero has it
+                   (docs/website.md, "The iPhone and iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4410,13 +4454,13 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">Beta TestFlight</span
-                ><span class="store-n">iPhone</span
+                <span class="store-k">Ra mắt rồi</span
+                ><span class="store-n is-apple">iPhone</span
                 ><span class="store-d" data-i18n="block"
-                  >Cài TestFlight từ App Store, rồi
-                  <a href="https://testflight.apple.com/join/u7fQjwz3"
-                    >tham gia beta</a
-                  ></span
+                  >Tải
+                  <a href="https://apps.apple.com/app/id6834571864"
+                    >trên App Store</a
+                  >, miễn phí cho iPhone và iPad nha</span
                 >
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
@@ -4511,6 +4555,13 @@
           © 2026 TussleTails. All creatures, art and names are original to the
           game.
         </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
+        </p>
       </div>
     </footer>
     <script src="../to-top.js" defer></script>
@@ -4537,10 +4588,7 @@
         "Common": "Thường",
         "casting its ultimate at Stage III": "đang tung Tuyệt chiêu ở Giai đoạn III",
         "playing its victory": "đang diễn màn chiến thắng",
-        "Close": "Đóng",
-        "Mid": "Vừa",
-        "Long": "Xa",
-        "Basic": "Đánh thường",
+        "Basic": "Thường",
         "Skill {n}": "Chiêu {n}",
         "Ultimate": "Tuyệt chiêu",
         "{n} damage": "{n} dame",
@@ -4553,7 +4601,7 @@
         "Classic": "Gốc",
         "Health": "Máu",
         "Speed": "Tốc độ",
-        "Reach": "Tầm",
+        "Basic DPS": "DPS thường",
         "Passive: {text}": "Nội tại: {text}",
         "Ult": "Tuyệt",
         "Showing {shown} of {total} skins · see them all in the Shop": "Đang hiện {shown}/{total} skin · xem hết trong Shop nha"

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -7,7 +8,15 @@ import {
   RAID_BOSS_ORDER,
   RAID_REWARDS,
 } from "../../packages/shared/src/raid";
-import { siteChampions } from "../../apps/site/tools/champion-data";
+import { APP_STORE_ID, APP_STORE_URL } from "../../apps/server/src/app-store";
+import { fighterStats } from "../../apps/client/src/screens/roster-view";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { attackRange } from "../../apps/client/src/screens/fighter-facts";
+import {
+  siteChampions,
+  type SiteChampion,
+} from "../../apps/site/tools/champion-data";
+import { APPLE_CREDIT } from "../../apps/site/tools/site-locales";
 import { skillIconFile } from "../../apps/site/tools/skill-icons";
 import {
   ORB_SHOWER,
@@ -82,12 +91,71 @@ describe("website", () => {
       expect(existsSync(path.join(SITE, r.replace(/^\//, ""))), r).toBe(true);
   });
 
-  it("every Play button leads into the game", () => {
-    const plays = [
-      ...html.matchAll(/<a class="btn btn-play[^"]*" href="([^"]+)"/g),
-    ];
-    expect(plays.length).toBeGreaterThanOrEqual(3);
-    for (const [, href] of plays) expect(href).toBe(GAME);
+  // Apple's artwork licence: the files exactly as Apple gave them (the
+  // owner's download, 21 Dec 2026), never edited, recolored or redrawn. A
+  // new download from Apple brings new sums.
+  it("shows Apple's own badge, unchanged, once a page, with the credit line", () => {
+    const APPLE_BADGES = {
+      en: "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f",
+      es: "f5c911a6fb1861e0ba1007be5aa84162e8bc13ab6eebf953723ea3b282817be9",
+      ja: "988fe0a48015c5a56dac88172487a1f5cda96340b34d80fd94312d02e9f67865",
+      ko: "fc82d5344d0f2919a7ae697e677fc9c62872f1ee47bd70e24a581245423de9c1",
+      vi: "2389eefe10dfd8fbe777ef22814458620e88d23a25696159272aca23c70ebbc3",
+      "zh-Hans":
+        "65191b2d1182a194e510b27c9985b1367b60ed6ef565f86fc492f585a27bc932",
+    };
+    for (const [lang, sum] of Object.entries(APPLE_BADGES)) {
+      const file = readFileSync(
+        path.join(SITE, `badges/app-store-${lang}.svg`),
+      );
+      expect(createHash("sha256").update(file).digest("hex"), lang).toBe(sum);
+      const home = readFileSync(
+        path.join(SITE, lang === "en" ? "" : lang, "index.html"),
+        "utf8",
+      );
+      const shown = [...home.matchAll(/src="([^"]*badges\/[^"]+)"/g)];
+      expect(shown.map((m) => m[1])).toEqual([
+        `${lang === "en" ? "" : "../"}badges/app-store-${lang}.svg`,
+      ]);
+      // In the hero, the page's first screen (owner, 22 Dec 2026).
+      const hero = home.slice(
+        home.indexOf('<section class="hero"'),
+        home.indexOf('<section class="band" id="champions"'),
+      );
+      expect(hero, lang).toContain(shown[0][1]);
+      expect(home.replace(/\s+/g, " ").split(APPLE_CREDIT)).toHaveLength(2);
+    }
+  });
+
+  // Gold is the device's main action: the App Store on an iPhone or iPad,
+  // where only that device sees it, and the game everywhere else.
+  it("every gold button leads into the game, or an iPhone to the App Store", () => {
+    const gold = [...html.matchAll(/<a\s[^>]*class="btn btn-play[^>]*>/g)].map(
+      ([tag]) => ({
+        href: tag.match(/href="([^"]+)"/)![1],
+        ios: /\sdata-ios\b/.test(tag),
+      }),
+    );
+    expect(gold.length).toBeGreaterThanOrEqual(5);
+    for (const b of gold) expect(b.href).toBe(b.ios ? APP_STORE_URL : GAME);
+    // The bar's and the Mobile section's.
+    expect(gold.filter((b) => b.ios)).toHaveLength(2);
+  });
+
+  it("the QR code is built from its link (npx tsx apps/site/tools/app-qr.ts)", async () => {
+    const { APP_QR_FILE, APP_QR_LINK, appQrSvg } =
+      await import("../../apps/site/tools/app-qr");
+    expect(readFileSync(APP_QR_FILE, "utf8")).toBe(appQrSvg());
+    // The short link, which counts the visit and moves on to the listing.
+    expect(APP_QR_LINK).toBe("https://tussletails.com/iphone/?utm_source=qr");
+  });
+
+  it("names the device before anything is drawn (device.js, not deferred)", () => {
+    for (const lang of ["", "vi/", "es/", "zh-Hans/", "ja/", "ko/"])
+      expect(
+        readFileSync(path.join(SITE, `${lang}index.html`), "utf8"),
+        lang || "en",
+      ).toMatch(/<script src="(\.\.\/)?device\.js"><\/script>[\s\S]*<\/head>/);
   });
 
   it("uses only the game's own names, never another brand", () => {
@@ -156,8 +224,8 @@ describe("website", () => {
             !u.includes("sitemaps.org") &&
             // The game's Instagram: someone else's site, checked below.
             u !== INSTAGRAM &&
-            // The iPhone beta's TestFlight invitation (owner, 2 Dec 2026).
-            !u.startsWith("https://testflight.apple.com/join/"),
+            // The app's App Store listing, checked below.
+            u !== APP_STORE_URL,
         );
     const addresses = [
       ...own(html),
@@ -166,6 +234,35 @@ describe("website", () => {
     ];
     expect(addresses.length).toBeGreaterThan(5);
     for (const u of addresses) expect(u.startsWith(canonical), u).toBe(true);
+  });
+
+  // The app is on the App Store since 21 Dec 2026: every page leads to the
+  // listing the game server asks Apple about, none to the TestFlight beta.
+  it("sends iPhone and iPad players to the App Store, in every language", () => {
+    const page = (f: string) => readFileSync(path.join(SITE, f), "utf8");
+    const homes = ["", "vi/", "es/", "zh-Hans/", "ja/", "ko/"].map(
+      (l) => `${l}index.html`,
+    );
+    for (const f of [...homes, "iphone/index.html", "support/index.html"]) {
+      expect(page(f), f).toContain(`href="${APP_STORE_URL}"`);
+      expect(page(f), f).not.toMatch(/testflight\.apple\.com/i);
+    }
+    // Safari's own banner (Smart App Banner), on the website's home pages.
+    for (const f of homes)
+      expect(page(f), f).toContain(
+        `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}" />`,
+      );
+    // The short link moves on by itself.
+    expect(page("iphone/index.html")).toContain(
+      `content="1; url=${APP_STORE_URL}"`,
+    );
+    // The game has its own offer (iphone-app-offer.ts), so no banner there.
+    expect(
+      readFileSync(
+        path.resolve(__dirname, "../../apps/client/index.html"),
+        "utf8",
+      ),
+    ).not.toContain("apple-itunes-app");
   });
 
   it("links the game's one Instagram, in the footer, on Support and in the README", () => {
@@ -221,6 +318,40 @@ describe("website", () => {
       expectLoop(c.id);
       for (const s of c.skins) expectLoop(s.id);
       expect(html).toContain(`data-champion="${c.id}"`);
+    }
+  });
+
+  it("each champion's three stats and range are the game's own, in every language", () => {
+    for (const lang of ["en", "es", "vi", "ja", "ko", "zh-Hans"] as const) {
+      const file = lang === "en" ? "" : lang;
+      const saved: SiteChampion[] = JSON.parse(
+        readFileSync(path.join(SITE, file, "data/champions.json"), "utf8"),
+      );
+      expect(saved).toHaveLength(Object.keys(CHARACTERS).length);
+      for (const c of saved) {
+        expect([c.health, c.speed, c.dps], `${lang} ${c.id}`).toEqual(
+          fighterStats(c.id).map(([, value]) => value),
+        );
+        // The game's word for this range: "Close" once took a × button's
+        // ("Đóng", "Cerrar"), found by its English line (23 Dec).
+        expect(c.range, `${lang} ${c.id}`).toBe(
+          MESSAGES[lang][`fighters.range.${attackRange(c.id)}`],
+        );
+      }
+    }
+    // The three labels, in the game's order and words.
+    const js = readFileSync(path.join(SITE, "site.js"), "utf8");
+    expect(
+      [...js.matchAll(/\[T\("([^"]+)"\), "(?:health|speed|dps)"\]/g)].map(
+        (m) => m[1],
+      ),
+    ).toEqual(fighterStats("voltkit").map(([label]) => label));
+    for (const lang of ["es", "vi", "ja", "ko", "zh-Hans"] as const) {
+      const page = readFileSync(path.join(SITE, lang, "index.html"), "utf8");
+      for (const key of ["health", "speed", "dps"] as const)
+        expect(page, `${lang} ${key}`).toContain(
+          `"${MESSAGES.en[`fighters.stat.${key}`]}": "${MESSAGES[lang][`fighters.stat.${key}`]}"`,
+        );
     }
   });
 
@@ -655,7 +786,7 @@ describe("website", () => {
       "account/index.html",
       "privacy/index.html",
       "support/index.html",
-      // The iPhone beta's short link (owner, 3 Dec 2026).
+      // The App Store's short link.
       "iphone/index.html",
     ]) {
       const text = readFileSync(path.join(SITE, page), "utf8");

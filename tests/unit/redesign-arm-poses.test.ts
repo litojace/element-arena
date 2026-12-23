@@ -16,7 +16,7 @@ import {
   creatureSvgRenderer,
   proportioned,
 } from "../../apps/client/src/creature-design";
-import { drawnShapes } from "../../apps/client/src/skins/svg-points";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
 
 // Each champion's own way to rest its arms (the owner, 23 Dec).
 const OWN = trialCast("own");
@@ -36,7 +36,7 @@ const furthest = (id: CharacterId, cast = OWN) =>
 /** How low a drawing reaches; what is shaded inside an outline is clipped to it. */
 const lowest = (svg: string) =>
   Math.max(
-    ...[...drawnShapes(svg.replace(/<g clip-path=[^>]*>.*?<\/g>/gs, ""))]
+    ...[...shapesOf(svg.replace(/<g clip-path=[^>]*>.*?<\/g>/gs, ""))]
       .flat()
       .map(([, y]) => y),
   );

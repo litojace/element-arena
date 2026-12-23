@@ -14,7 +14,10 @@ import {
   raidPingLabel,
   type RaidPingKind,
 } from "../../packages/shared/src/raid";
-import { DREAM_RUNE_NAMES } from "../../packages/shared/src/raid-somnara";
+import {
+  DREAM_RUNE_NAMES,
+  SOMNARA,
+} from "../../packages/shared/src/raid-somnara";
 import {
   ASCENDANT_CRAGMUFF,
   ASCENDANT_INKPURR,
@@ -159,6 +162,19 @@ describe("raid lines follow the shared data", () => {
       expect(en[`raid.rune.${rune}`]).toBe(DREAM_RUNE_NAMES[rune]);
   });
 
+  it("opens a Spanish exclamation at the words said, not at who says them", () => {
+    const es = MESSAGES.es as Record<string, string>;
+    expect(
+      fill(es["raid.cue.ping"], {
+        name: "Kai",
+        signal: es["raid.ping.bait.prismatail"],
+      }),
+    ).toBe("Kai: ¡Relevo aquí!");
+    const early = Object.entries(es).filter(([, line]) =>
+      /[¡¿]\{\w+\}:/.test(line),
+    );
+    expect(early).toEqual([]);
+  });
   it("names the Ascendant forms as the data does", () => {
     const forms = {
       grumblecrag: ASCENDANT_CRAGMUFF,
@@ -173,6 +189,29 @@ describe("raid lines follow the shared data", () => {
       expect(
         fill(en["raid.brief.ascendant"], { boss: RAID_BOSSES[id].name }),
       ).toBe(forms[id].name);
+  });
+
+  it("tells a lone raider the dream's real seconds", () => {
+    // The words said 14 for weeks after the code went to 13.
+    const solo = `${SOMNARA.sequence.soloSeconds} seconds`;
+    expect(RAID_ATTACKS["dream-sequence"].summary).toContain(solo);
+    expect(raidChapters("somnara")[1].detail).toContain(solo);
+  });
+
+  it("keeps the data's numbers in every language", () => {
+    // One way: a language may write "6" where English spells "Six".
+    const numbers = (line: string) =>
+      (line.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", "."));
+    const lost: string[] = [];
+    for (const [locale, lines] of Object.entries(MESSAGES)) {
+      const all = lines as Record<string, string>;
+      for (const [k, english] of Object.entries(raidData)) {
+        const said = numbers(all[k]);
+        for (const n of numbers(english))
+          if (!said.includes(n)) lost.push(`${locale} ${k}: no ${n}`);
+      }
+    }
+    expect(lost).toEqual([]);
   });
 
   it("keeps every boss's name in each language's boss lines", () => {

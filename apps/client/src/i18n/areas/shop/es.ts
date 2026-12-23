@@ -978,7 +978,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trailblazer-aura.text": "Chispas de brújula orbitan tus pies",
   "shop.reward.meteor-finale": "Final Meteoro",
   "shop.reward.meteor-finale.text":
-    "Tres estrellas fugaces estallan en tu celebración",
+    "Tres estrellas fugaces caen al suelo y levantan chispas",
   "shop.reward.champion-laurel": "Laurel de Campeón",
   "shop.reward.champion-laurel.text":
     "Laureles dorados alrededor de un escudo azul real",
@@ -1009,22 +1009,35 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura": "Aura Senderos Aurora",
   "shop.reward.season-aura.text": "Diamantes en órbita y un halo de dos tonos",
   "shop.reward.season-aurora-entrance": "Entrada Senderos Aurora",
-  "shop.reward.season-entrance.text":
-    "Llega entre una lluvia de estrellas de esta temporada",
+  "shop.reward.season-aurora-entrance.text":
+    "Unas estrellas ruedan por senderos nevados y se detienen a tus pies",
   "shop.reward.season-aurora-victory": "Final Senderos Aurora",
-  "shop.reward.season-victory.text": "Una constelación de estrellas fugaces",
+  "shop.reward.season-aurora-victory.text":
+    "Las estrellas forman un zorro con cola de aurora boreal",
   "shop.reward.season-ember-frame": "Marco Feria de Brasas",
   "shop.reward.season-ember-aura": "Aura Feria de Brasas",
   "shop.reward.season-ember-entrance": "Entrada Feria de Brasas",
+  "shop.reward.season-ember-entrance.text":
+    "Estrellas fugaces avivan una hoguera de feria detrás de ti",
   "shop.reward.season-ember-victory": "Final Feria de Brasas",
+  "shop.reward.season-ember-victory.text":
+    "Un ave de fuego surge de las brasas y abre las alas",
   "shop.reward.season-tide-frame": "Marco Viaje de Mareas",
   "shop.reward.season-tide-aura": "Aura Viaje de Mareas",
   "shop.reward.season-tide-entrance": "Entrada Viaje de Mareas",
+  "shop.reward.season-tide-entrance.text":
+    "Una ola levanta un barco de papel detrás de ti",
   "shop.reward.season-tide-victory": "Final Viaje de Mareas",
+  "shop.reward.season-tide-victory.text":
+    "Una ballena de estrellas salta justo detrás de ti",
   "shop.reward.season-astral-frame": "Marco Carnaval Astral",
   "shop.reward.season-astral-aura": "Aura Carnaval Astral",
   "shop.reward.season-astral-entrance": "Entrada Carnaval Astral",
+  "shop.reward.season-astral-entrance.text":
+    "Un carrito de palomitas te prepara un balde entero de estrellas",
   "shop.reward.season-astral-victory": "Final Carnaval Astral",
+  "shop.reward.season-astral-victory.text":
+    "Una rueda de la fortuna se enciende a tu lado, estrella por estrella",
   "shop.reward.void-frame": "Marco Caballero del Vacío",
   "shop.reward.void-frame.text":
     "Acero negro, runas violeta y espadas cruzadas: consigue los dieciséis Caballeros del Vacío",
@@ -1248,7 +1261,7 @@ const lines: Lines<typeof shop> = {
     "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
-    "Una roca cae de golpe, estalla en lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
+    "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",
@@ -1290,7 +1303,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
   "shop.founder.failed":
     "No pudimos conectar con la tienda. Inténtalo en un momento.",
-  "shop.founder.noPrice": "Precio no disponible",
+  "shop.founder.already": "¿Ya compraste el Pack Fundador? Recupéralo aquí.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "¡Ya eres Miembro Fundador!",
   "shop.founder.thanks":

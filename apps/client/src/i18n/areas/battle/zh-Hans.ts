@@ -45,8 +45,8 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "选一个，再战马上开始。",
 
   "battle.prism.turn": "转动镜子",
-  "battle.prism.turn.title": "攻击附近的镜子，让它转 45°",
-  "battle.prism.away": "移开视线",
+  "battle.prism.turn.title": "让附近的镜子转 45°，攻击不会转动它",
+  "battle.prism.away": "转头",
   "battle.prism.away.title": "按住，在炫光期间把瞄准移开 Prismell",
 
   "battle.twins.group": "选择瞄准哪个双子",

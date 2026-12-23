@@ -9,8 +9,9 @@ import {
 import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
-import { keepRigPartsAsPixels } from "./animation/rig-raster";
-import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
+import { keepRigPartsAsPixels, type RigPixels } from "./animation/rig-raster";
+import { roundStrokeCorners } from "./animation/canvas-corners";
+import { sceneRoom, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
 import {
@@ -41,6 +42,9 @@ import {
   stageSideRoom,
   stageSideZoom,
   stageGroundPoint,
+  previewCanvas,
+  type PreviewCanvas,
+  previewTextureScale,
 } from "./shop-preview-layout";
 
 /** "lobby": the selection framing with room around the fighter (LOBBY_PREVIEW). */
@@ -97,21 +101,36 @@ type Framing = {
   scale: number;
   cameraY: number;
 };
-/** The Lobby's framing fits the entrance the fighter wears (lobbyFraming). */
-const framingFor = (
-  placement: PreviewPlacement,
-  entrance?: string | null,
-): Framing =>
+/** Before a look is known: the Lobby's then fits what the fighter wears. */
+const framingFor = (placement: PreviewPlacement): Framing =>
   placement === "lobby"
-    ? lobbyFraming(entrance)
+    ? lobbyFraming()
     : placement === "selection"
       ? SELECTION_PREVIEW
       : SHOP_PREVIEW;
 
-/** Shared idle rig for Shop and Home. Keep decoded textures when browsing. */
-/** The most canvas pixels a preview draws: 1600 × 2500, a big 2× stage. */
-const PIXEL_BUDGET = 4_000_000;
+/**
+ * The box an element shows in (CSS px), or undefined before it has one. Its
+ * laid-out size, not the one on screen: a panel still opening is scaled
+ * down, and nothing tells when that ends. (A stage kept scaled up counts as
+ * large as it is seen.)
+ */
+function shownBox(element: HTMLElement | undefined) {
+  if (!element) return undefined;
+  const seen = element.getBoundingClientRect();
+  if (!(seen.width > 0 && seen.height > 0)) return undefined;
+  const style =
+      typeof getComputedStyle === "function"
+        ? getComputedStyle(element)
+        : undefined,
+    width = parseFloat(style?.width ?? ""),
+    height = parseFloat(style?.height ?? "");
+  return width > 0 && height > 0 && seen.width < width * 1.02
+    ? { width, height }
+    : { width: seen.width, height: seen.height };
+}
 
+/** Shared idle rig for Shop and Home. Keep decoded textures when browsing. */
 export function mountShopPreview(
   initialPanel: HTMLElement,
   placement: PreviewPlacement = "shop",
@@ -169,51 +188,57 @@ export function mountShopPreview(
   /**
    * Canvas pixels per framing pixel. The framing is small (400 or 480 px
    * wide) and the canvas is shown much larger on a big stage or a sharp
-   * screen, which blurred the fighter. The canvas draws at the size it is
-   * shown times the screen's density (up to 3×, 2× on iPhones: see
-   * previewDensity), in quarter steps,
-   * within a generous pixel budget (a 4K screen's worth would be a waste);
-   * Low graphics stays at 1×. World coordinates don't change: only the
-   * camera zooms by this much.
+   * screen, which blurred the fighter. The canvas draws exactly the screen's
+   * pixels where it is shown (previewCanvas): one more or fewer, and the
+   * browser resamples the whole picture, which softens every line. Low
+   * graphics stays at 1×. World coordinates don't change: only the camera
+   * zooms by this much.
    */
   let resolution = 1;
   /** The frame-rate line's measurements (perf), once it asks. */
   let measure: PreviewPerf | undefined;
   /** The texture scale the last looks were loaded at. */
   let loadedScale = 1;
-  const resolutionFor = (height: number) => {
-    if (lowGraphics() || typeof window === "undefined") return 1;
-    const shown =
-      game?.canvas?.getBoundingClientRect().width ||
-      host.getBoundingClientRect().width;
-    // Up to 3×, at most 2× on iPhones (render-budget.ts).
-    const density = previewDensity(window.devicePixelRatio || 1);
-    const wanted = (shown * density) / framing.width,
-      budget = Math.sqrt(PIXEL_BUDGET / (framing.width * height));
-    // Rounded up to a quarter (never fewer canvas pixels than shown), and
-    // down to fit the budget.
-    const quarters = (n: number, round: (x: number) => number) =>
-      round(n * 4) / 4;
-    return Math.max(
-      1,
-      Math.min(quarters(wanted, Math.ceil), quarters(budget, Math.floor), 3),
-    );
+  const canvasFor = (height: number): PreviewCanvas => {
+    const plain = { width: framing.width, height, resolution: 1 };
+    if (lowGraphics() || typeof window === "undefined") return plain;
+    const box = shownBox(game?.canvas) ?? shownBox(host);
+    return box
+      ? previewCanvas(
+          { width: framing.width, height },
+          box,
+          previewDensity(window.devicePixelRatio || 1),
+        )
+      : plain;
   };
   /**
    * How much bigger than its art each rig texture is rasterized, so the
    * canvas's extra pixels show detail rather than a stretched bitmap. A part
    * is drawn at half its art size times the framing's scale (2 canvas pixels
-   * per art unit in the 480 px framing at 1×), times the canvas resolution.
-   * Up to 4×; Low graphics stays at 1×.
+   * per art unit in the 480 px framing at 1×), times the canvas resolution
+   * (previewTextureScale). Low graphics stays at 1×.
    */
-  const textureScaleFor = () => {
-    if (lowGraphics()) return 1;
-    // Measured now: the first look can load before the canvas has been
-    // resized to its stage.
-    const r = Math.max(resolution, resolutionFor(viewportHeight));
-    const wanted = framing.scale * 0.5 * r;
-    // A little stretch (the Shop's 1.05 at 1×) isn't worth more memory.
-    return wanted <= 1.25 ? 1 : Math.min(4, Math.ceil(wanted * 2) / 2);
+  const textureScaleFor = () =>
+    lowGraphics()
+      ? 1
+      : // Measured now: the first look can load before the canvas has been
+        // resized to its stage.
+        previewTextureScale(
+          framing.scale *
+            Math.max(resolution, canvasFor(viewportHeight).resolution),
+        );
+  /** The stage's rig parts as pixels, painted finer when it grows. */
+  let pixels: RigPixels | undefined;
+  /**
+   * The look on show drawn as fine as its canvas is now: its parts may have
+   * been painted for a smaller stage (a turned iPad, a wider window), or
+   * come from the cache of one.
+   */
+  const sharpen = () => {
+    const scale = textureScaleFor();
+    if (!ready || disposed || scale <= 1) return;
+    loadedScale = Math.max(loadedScale, scale);
+    void pixels?.sharpen([...layers, ...(worn ? assets(worn) : [])], scale);
   };
   /** The band at the canvas's top the fighter keeps clear of, in viewport
    *  units (the stage's --fit-drop: a phone's Entrance and Victory buttons;
@@ -223,19 +248,20 @@ export function mountShopPreview(
    *  units (stageSideRoom: a phone's stage hides the canvas's sides).
    *  Measured on resize. */
   let sideRoom = Infinity;
-  /** The zoom that keeps a drawn entrance's width on the stage (Rainbow's
+  /** The zoom that keeps a drawn scene's width on the stage (Rainbow's
    *  arch on a phone; stageSideZoom). */
-  const sideZoom = () =>
-    stageSideZoom(
-      sideRoom,
-      action === "entrance" && look.entrance
-        ? (DRAWN_ENTRANCES[look.entrance]?.reach.w ?? 0) / 2
-        : 0,
-    );
+  const sideZoom = () => stageSideZoom(sideRoom, sceneRoom(action, look).half);
+  const sceneTop = () => sceneRoom(action, look).top;
   const camera = () =>
     selection
       ? { zoom: previewZoom(action), centerY: framing.cameraY }
-      : shopPreviewCamera(action, viewportHeight, topBand, sideZoom());
+      : shopPreviewCamera(
+          action,
+          viewportHeight,
+          topBand,
+          sideZoom(),
+          sceneTop(),
+        );
   /** Moved into a new panel (updatePanel's keepPose): drawing waits for
    *  its first paint, and Phaser re-reads its parent at the first measure. */
   let settling = false,
@@ -269,25 +295,30 @@ export function mountShopPreview(
       topBand = (fitDrop(host) * framing.width) / width;
       sideRoom = stageSideRoom(host, host.closest(".fit-stage"));
     }
-    const nextResolution = resolutionFor(nextHeight);
+    const next = canvasFor(nextHeight);
     if (
       viewportHeight !== nextHeight ||
-      resolution !== nextResolution ||
-      game.scale.width !== Math.round(framing.width * nextResolution)
+      resolution !== next.resolution ||
+      game.scale.width !== next.width ||
+      game.scale.height !== next.height
     ) {
       viewportHeight = nextHeight;
-      resolution = nextResolution;
-      game.scale.resize(
-        Math.round(framing.width * resolution),
-        Math.round(viewportHeight * resolution),
-      );
+      resolution = next.resolution;
+      game.scale.resize(next.width, next.height);
+      sharpen();
     }
     // The still fighter and the stage light (stage-light.ts) follow the
     // camera's frame, so the light's disc stays under the rig's feet.
     // The still fighter is raised onto the light's floor as the rig is
     // (fighter-art.ts stageLift); the light stays.
     if (!selection) {
-      const frame = previewViewBox(action, viewportHeight, topBand, sideZoom());
+      const frame = previewViewBox(
+        action,
+        viewportHeight,
+        topBand,
+        sideZoom(),
+        sceneTop(),
+      );
       host
         .querySelector(":scope > .stage-light")
         ?.setAttribute("viewBox", frame);
@@ -541,15 +572,12 @@ export function mountShopPreview(
           ? { [piece.slot]: id }
           : {};
     action = host.dataset.previewAction!;
-    // The Lobby's canvas makes room for this look's entrance; its box grows
+    // The Lobby's canvas makes room for what this look plays; its box grows
     // to match (lobby.css reads the pad). The size observer, observing the
     // new host, resizes the canvas.
     lobbyBounds = undefined;
     if (placement === "lobby") {
-      const lobby = lobbyFraming(
-        look.entrance,
-        host.dataset.previewMoves !== undefined,
-      );
+      const lobby = lobbyFraming(look, host.dataset.previewMoves !== undefined);
       framing = lobby;
       lobbyBounds = {
         x0: lobby.x - lobby.width / 2,
@@ -670,7 +698,8 @@ export function mountShopPreview(
       scene = this;
       // A canvas renders an SVG image's vectors on every draw: each part
       // is painted once and drawn from its pixels (animation/rig-raster.ts).
-      keepRigPartsAsPixels(this);
+      pixels = keepRigPartsAsPixels(this);
+      roundStrokeCorners(this);
       this.floor = this.add.graphics().setDepth(0);
       this.aura = this.add
         .graphics()
@@ -728,6 +757,7 @@ export function mountShopPreview(
         rig = new FighterRig(this, champion, layers);
         ready = true;
         dirty = true;
+        sharpen();
         syncLoop();
       };
       if (!missing.length) {

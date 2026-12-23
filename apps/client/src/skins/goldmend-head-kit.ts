@@ -1,9 +1,9 @@
-import type { CharacterId } from "@arena/shared";
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import { headSpan, layerX, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 import type { Kit } from "./modern-designs";
-import { partShape } from "./goldmend-piece-kit";
+import { boxOf as boxOfPoints, type Pt, type Rect } from "./goldmend-piece-kit";
+import { mainShape } from "./svg-points";
 
 /**
  * What the Goldmend head pieces (goldmend-heads.ts) are drawn with: where
@@ -11,13 +11,7 @@ import { partShape } from "./goldmend-piece-kit";
  * angel's halo floating over it, its far arc behind the ears and its near
  * arc in front (CLAUDE.md, "Layer each piece by where it really is").
  */
-export type Pt = [number, number];
-export interface Rect {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
+export type { Pt, Rect };
 /** A head piece's parts by where they go: its own layer, over everything, under the ears. */
 export interface HeadPieces {
   flame: string;
@@ -37,19 +31,11 @@ export interface HeadCtx {
 
 /**
  * The box of the first shape in some art, in the picture's units: every
- * group round it (the head's proportions, a piece turned or moved) applied.
+ * group round it applied (the head's proportions, a view's mirror).
  */
-export function boxOf(svg: string, id: CharacterId): Rect | null {
-  const pts = partShape(svg, id);
-  if (!pts?.length) return null;
-  const xs = pts.map(([x]) => x),
-    ys = pts.map(([, y]) => y);
-  return {
-    x0: Math.min(...xs),
-    y0: Math.min(...ys),
-    x1: Math.max(...xs),
-    y1: Math.max(...ys),
-  };
+export function boxOf(svg: string): Rect | null {
+  const pts = mainShape(svg);
+  return pts?.length ? boxOfPoints(pts) : null;
 }
 
 /** A gold band round the head, `h` deep, its top's middle at y: ink, gold, a porcelain line, a dark gold line. */

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { creatureLayers } from "../../apps/client/src/creature-design";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
-import { drawnShapes } from "../../apps/client/src/skins/svg-points";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
 
 type Points = [number, number][];
 /** Points along a shape's own points, close enough to stand for its edge. */
@@ -28,11 +28,11 @@ describe("Tidefin's bandana in profile", () => {
     useRedesign("tidefin", POLISHED.tidefin!);
     const { flame, ears } = creatureLayers("tidefin", "left", "normal").layers;
     // The two tails and the knot over them, from where the ribbon begins.
-    const before = [...drawnShapes(flame.split("<g data-ribbon")[0])].length,
-      knot = [...drawnShapes(flame)].slice(before, before + 3);
+    const before = [...shapesOf(flame.split("<g data-ribbon")[0])].length,
+      knot = [...shapesOf(flame)].slice(before, before + 3);
     expect(flame).toContain("data-ribbon");
     expect(knot.length).toBe(3);
-    const gills = [...drawnShapes(ears)].filter((shape) => shape.length > 12);
+    const gills = [...shapesOf(ears)].filter((shape) => shape.length > 12);
     expect(gills.length).toBeGreaterThanOrEqual(2);
     // Clear by more than the lines round both, and than the gills sway.
     for (const piece of knot)

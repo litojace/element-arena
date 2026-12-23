@@ -76,32 +76,30 @@ function matrixOf(transform: string): Matrix {
   return m;
 }
 /**
- * Each shape of a layer (its paths, ellipses and circles, in the order they
- * are drawn) as points on the canvas: every group it is drawn in applied, a
- * limb mirrored or turned on its shoulder included.
+ * Each shape of a drawing (path, ellipse, circle) as its points on the
+ * canvas: every group it is drawn in applied, a view or a limb mirrored or
+ * turned included.
  */
-export function* drawnShapes(svg: string): Generator<[number, number][]> {
+export function* shapesOf(svg: string): Generator<[number, number][]> {
   const open: Matrix[] = [PLAIN];
   for (const [tag, name] of svg
     .replace(/<defs>.*?<\/defs>/gs, "")
     .matchAll(/<(\/?g|path|ellipse|circle)\b[^>]*>/g)) {
-    if (name === "/g") open.pop();
-    else {
-      const turn = /\stransform="([^"]*)"/.exec(tag)?.[1],
-        here = open[open.length - 1],
-        m = turn ? times(here, matrixOf(turn)) : here;
-      if (name === "g") open.push(m);
-      else
-        yield svgPoints(tag).map(([x, y]) => [
-          m[0] * x + m[2] * y + m[4],
-          m[1] * x + m[3] * y + m[5],
-        ]);
+    if (name === "/g") {
+      open.pop();
+      continue;
     }
+    const turn = /\stransform="([^"]*)"/.exec(tag)?.[1],
+      here = open[open.length - 1],
+      m = turn ? times(here, matrixOf(turn)) : here;
+    if (name === "g") open.push(m);
+    else
+      yield svgPoints(tag).map(([x, y]) => [
+        m[0] * x + m[2] * y + m[4],
+        m[1] * x + m[3] * y + m[5],
+      ]);
   }
 }
-/**
- * The points of a layer's main shape: the first one drawn. Null for a layer
- * with no shape.
- */
+/** The points of a layer's main shape, its first. Null for a layer with none. */
 export const mainShape = (svg: string): [number, number][] | null =>
-  drawnShapes(svg).next().value ?? null;
+  shapesOf(svg).next().value ?? null;

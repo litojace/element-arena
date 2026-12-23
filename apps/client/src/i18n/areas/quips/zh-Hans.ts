@@ -115,7 +115,7 @@ const lines: Lines<typeof quips> = {
   "quips.auralynx.purr": "武僧不会呼噜。…刚才那不是呼噜。",
   "quips.auralynx.sparkle": "阳光照到拳头，整个房间都闪闪的。",
 
-  "quips.lumoth.lamp": "哇，台灯！不行，专心。…哇，台灯！",
+  "quips.lumoth.lamp": "哇，灯！不行，专心。…哇，灯！",
   "quips.lumoth.sparkle": "翅鳞粉！闪粉人人有份，免费。",
   "quips.lumoth.wings": "小心翅膀！几乎全是绒毛。",
   "quips.lumoth.glow": "我开心就发光。现在正在发光。",
@@ -289,7 +289,7 @@ const lines: Lines<typeof quips> = {
   "quips.wombolder.armoured": "敲我后背，是装甲。手指疼不疼？",
   "quips.wombolder.rump": "全场最硬的屁屁，从没输过。",
   "quips.wombolder.bulldoze": "A计划：推平。B计划：使劲推平。",
-  "quips.wombolder.tunnel": "挖了条隧道来打招呼。嗨。",
+  "quips.wombolder.tunnel": "我专门挖了条地道来跟你打招呼。嗨！",
   "quips.wombolder.boomerang": "灌木回旋镖！会回来的，跟我一样。",
   "quips.wombolder.cantJump": "刚才那是跳。袋熊说算就算。",
   "quips.wombolder.landslide": "山崩！我没有刹车。",

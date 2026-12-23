@@ -23,7 +23,7 @@ import {
   stageSideRoom,
   stageSideZoom,
 } from "../shop-preview-layout";
-import { DRAWN_ENTRANCES } from "../skins/collection-fx";
+import { sceneRoom } from "../skins/collection-fx";
 import {
   cartArt,
   cartBill,
@@ -82,6 +82,7 @@ import {
   loadFounder,
   onFounderChange,
   restoreFounder,
+  watchFounderPrice,
   type FounderDeps,
 } from "../iap/founder-purchase";
 import { openItemPreview } from "../item-preview";
@@ -291,10 +292,16 @@ export function openFittingRoom(
   });
   const onCompact = () => render();
   // The Founder pack's card redraws as its purchase moves on; its state is
-  // asked for again each time the Shop opens.
-  const stopFounder = onFounderChange(() => {
+  // asked for again each time the Shop opens, and its price while it is
+  // open and the store hasn't given one.
+  const stopFounderRedraw = onFounderChange(() => {
     if (!closed) render();
   });
+  const stopFounderPrice = hooks.founder ? watchFounderPrice() : undefined;
+  const stopFounder = () => {
+    stopFounderRedraw();
+    stopFounderPrice?.();
+  };
   if (hooks.founder) void loadFounder(hooks.founder);
   let template: HTMLElement;
   let panel: HubPanel;
@@ -427,26 +434,26 @@ export function openFittingRoom(
     // A phone's band for Entrance and Victory (--fit-drop), as the rig reads it.
     const band = fitDrop(host);
     const action = host.dataset.previewAction ?? "idle";
-    // A drawn entrance as wide as the stage zooms the camera out (the rig's
+    // A drawn scene as wide as the stage zooms the camera out (the rig's
     // own camera: shop-preview.ts sideZoom).
-    let entrance: string | undefined;
+    let look: { entrance?: string; victory?: string };
     try {
-      entrance = JSON.parse(
+      look = JSON.parse(
         decodeURIComponent(host.dataset.previewLook ?? "%7B%7D"),
-      ).entrance;
+      );
     } catch {
-      entrance = undefined;
+      look = {};
     }
+    const scene = sceneRoom(action, look);
     const box = previewViewBox(
       action,
       Math.max(1, Math.round((SHOP_PREVIEW.width * height) / width)),
       (band * SHOP_PREVIEW.width) / width,
       stageSideZoom(
         stageSideRoom(host, host.closest(".fit-stage")),
-        action === "entrance" && entrance
-          ? (DRAWN_ENTRANCES[entrance]?.reach.w ?? 0) / 2
-          : 0,
+        scene.half,
       ),
+      scene.top,
     );
     host
       .querySelectorAll(":scope > .stage-light, .shop-preview-fallback > svg")

@@ -31,7 +31,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Updates, full screen help, invitations, sharing, Credits (`misc`)                               | translated |
 | Spire (climb, floors, blessings, briefings, battle HUD line, results)                           | translated |
 | PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)                   | translated |
-| Story mode (behind its flag): comics (`story.*`), the world map and Notebook (`storymap.*`)     | translated |
+| Story mode (behind its flag): chapters 1 and 5 (`story.*`), the map and Notebook (`storymap.*`) | translated |
 | The age gate's statements, account deletion messages                                            | English    |
 | Privacy policy, terms, store listings                                                           | English    |
 
@@ -115,7 +115,10 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
   sees. Ink on the edge of a neighbour's letters doesn't count: CI's
   Chromium can draw a heading's letter one pixel aside while the box under
-  it is lifted (`tests/visual/marks-cut.spec.ts` checks the check).
+  it is lifted. A box behind something solid (the Lobby's open seat under
+  an open comic or panel) is not judged: its words don't show, and what
+  moves over it is not its ink (`tests/visual/marks-cut.spec.ts` checks the
+  check).
 - **Room**: Spanish and Vietnamese run about a third longer than English,
   Japanese katakana words long too. Settings' buttons are one width (9.25em):
   a label must fit it. Look at every language at 667×375 before merging
@@ -213,8 +216,11 @@ What English lines must stay word for word (owner, 4 Dec 2026):
 
 ### Tiếng Việt (vi)
 
-Xưng "bạn", nói về đội ngũ là "tụi mình". Thân thiện, lầy nhẹ, dễ thương:
-_nè, nha, luôn, xíu, hổng, chill, xịn, full topping, cực cháy_. Nút ngắn:
+Xưng "bạn", nói về đội ngũ là "tụi mình". Rõ ràng, tự nhiên, ấm áp trước
+đã, vui sau: "xài từ ngữ genZ dân giã nhiều quá cũng ko tốt" (owner, 22 Dec).
+Viết _không, gì vậy, thật_, đừng viết _hổng, hông, dị, thiệt_; chỉ Wombolder
+xưng _tui_. Điểm nhẹ _nè, nha, luôn, xíu, chill, xịn_, đừng dồn nhiều từ vào
+một câu; cái vui đến từ tình huống và tính cách nhân vật. Nút ngắn:
 Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen dùng:
 Game, raid, fps. Không viết tắt kiểu chat (k, dc, ko) trong
 giao diện.
@@ -273,6 +279,8 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Mission                  | Nhiệm vụ                    | Misión                               | 任务               | ミッション                     | 미션                 |
 | Journey                  | Lộ trình                    | Travesía                             | 旅程               | 旅路                           | 여정                 |
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
+| The Hum (story)          | Tiếng Ngân                  | el Son                               | 共鸣               | ひびき                         | 울림                 |
+| The wrong note (story)   | Nốt sai                     | la nota equivocada                   | 错音               | まちがった音                   | 틀린 음              |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
 | Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |

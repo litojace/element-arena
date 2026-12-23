@@ -10,7 +10,7 @@ import {
   creatureSvgRenderer,
   proportioned,
 } from "../../apps/client/src/creature-design";
-import { drawnShapes } from "../../apps/client/src/skins/svg-points";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { fakeRig, type Drawn } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -59,7 +59,7 @@ describe("where a redesigned champion casts from", () => {
     for (const dir of ["down", "left", "up"] as const) {
       const { part, at } = castingHand(design, dir),
         [x, y] = proportioned(part, ...at),
-        reach = [...drawnShapes(creatureSvgRenderer(id, dir)(part))].flat();
+        reach = [...shapesOf(creatureSvgRenderer(id, dir)(part))].flat();
       const nearest = Math.min(
         ...reach.map(([px, py]) => Math.hypot(px - x, py - y)),
       );

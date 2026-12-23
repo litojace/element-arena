@@ -6,10 +6,14 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <!-- Safari on an iPhone or iPad offers the app itself (Apple's Smart App
+         Banner). The website only: the game has its own offer
+         (apps/client/src/iphone-app-offer.ts). -->
+    <meta name="apple-itunes-app" content="app-id=6834571864" />
     <title>TussleTails：ブラウザで遊べるリアルタイム・クリーチャーバトル</title>
     <meta
       name="description"
-      content="フレンドとリアルタイムでクリーチャーバトル！オリジナルキャラ18体、9つの属性、決闘・2v2・乱戦にレイドボスまで。ブラウザで無料で遊べるよ。"
+      content="フレンドとリアルタイムでクリーチャーバトル！オリジナルキャラ18体、9つの属性、決闘・2v2・乱戦にレイドボスまで。App Storeでもブラウザでも無料で遊べるよ。"
     />
     <link rel="canonical" href="https://tussletails.com/ja/" />
     <!-- alternates:start -->
@@ -43,7 +47,7 @@
     />
     <meta
       property="og:description"
-      content="オリジナルキャラ18体、9つの属性、リアルタイムの決闘にチーム戦、レイドボスも。ブラウザで無料で遊べるよ。"
+      content="オリジナルキャラ18体、9つの属性、リアルタイムの決闘にチーム戦、レイドボスも。App Storeでもブラウザでも無料で遊べるよ。"
     />
     <meta property="og:url" content="https://tussletails.com/ja/" />
     <meta property="og:image" content="https://tussletails.com/og.jpg" />
@@ -60,7 +64,7 @@
     />
     <meta
       name="twitter:description"
-      content="オリジナルキャラ18体、9つの属性、リアルタイムの決闘にチーム戦、レイドボスも。ブラウザで無料で遊べるよ。"
+      content="オリジナルキャラ18体、9つの属性、リアルタイムの決闘にチーム戦、レイドボスも。App Storeでもブラウザでも無料で遊べるよ。"
     />
     <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
 
@@ -91,6 +95,7 @@
     <link rel="stylesheet" href="../polish.css" />
     <link rel="stylesheet" href="../lang.css" />
     <script src="../lang.js"></script>
+    <script src="../device.js"></script>
     <script src="../site.js" defer></script>
     <script src="../backdrop.js" defer></script>
     <script src="../count-up.js" defer></script>
@@ -103,9 +108,10 @@
         "name": "TussleTails",
         "url": "https://tussletails.com/",
         "image": "https://tussletails.com/og.jpg",
-        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "installUrl": "https://apps.apple.com/app/id6834571864",
+        "description": "Real-time creature battles on iPhone, iPad and in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
         "genre": ["Action", "Fighting", "Multiplayer"],
-        "gamePlatform": ["Web browser"],
+        "gamePlatform": ["Web browser", "iOS", "iPadOS"],
         "playMode": ["MultiPlayer", "SinglePlayer"],
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -142,8 +148,19 @@
           <a href="#mobile">スマホ</a>
           <a class="nav-wide" href="/account/">アカウント</a>
         </nav>
-        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+        <!-- The bar's one gold button: the App Store on an iPhone or iPad,
+             the game itself everywhere else (device.js). -->
+        <a
+          class="btn btn-play btn-sm"
+          href="https://play.tussletails.com/"
+          data-not-ios
           >今すぐ遊ぶ</a
+        >
+        <a
+          class="btn btn-play btn-sm"
+          href="https://apps.apple.com/app/id6834571864"
+          data-ios
+          >アプリを入手</a
         >
       </div>
     </header>
@@ -562,25 +579,46 @@
             >つ、そして神プレイがいっぱい。リアルタイムの決闘、2v2、レイド、Spireで、よけて、ダッシュして、コンボを決めよう。
           </p>
           <div class="cta">
-            <a class="btn btn-play" href="https://play.tussletails.com/"
+            <!-- Each device's way in first (device.js): the badge on an
+                 iPhone or iPad, Play now elsewhere with the badge beside it. -->
+            <a
+              class="btn btn-play"
+              href="https://play.tussletails.com/"
+              data-not-ios
               >今すぐ遊ぶ
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
+            <!-- Apple's official badge, its file unchanged, the page's only
+                 one (docs/website.md, "The iPhone and iPad app").
+                 site-i18n.ts puts in each language's own. -->
+            <a
+              class="store-badge"
+              href="https://apps.apple.com/app/id6834571864"
+              ><img
+                src="../badges/app-store-ja.svg"
+                alt="App Storeからダウンロード"
+                width="109"
+                height="40"
+            /></a>
             <a
               class="btn btn-ghost"
-              href="#champions"
-              data-not-ios
-              data-not-android
-              >キャラ</a
+              href="https://play.tussletails.com/"
+              data-ios
+              >ブラウザで遊ぶ</a
             >
-            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
-                 of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >iPhoneベータ</a
-            >
-            <a class="btn btn-ghost" href="#android-install" data-android hidden
+            <a class="btn btn-ghost" href="#android-install" data-android
               >Android版</a
             >
+            <!-- On a computer with room for it (site.css): the badge's link
+                 for the phone in the reader's hand (tools/app-qr.ts). -->
+            <p class="app-qr" data-not-ios data-not-android>
+              <img
+                src="../img/app-qr.svg"
+                alt="App StoreのTussleTailsへのQRコード"
+                width="41"
+                height="41"
+              /><span>iPhoneかiPadで読み取ってね</span>
+            </p>
           </div>
         </div>
         <!-- What's new, each pointing at where the page shows it (site.js
@@ -597,7 +635,8 @@
           </ul>
         </div>
         <p class="fine">
-          スマホでもタブレットでもパソコンでも、ブラウザで無料。ダウンロード不要だよ。新しいものがどんどん来るし、アップデートしても進行状況はずっとあなたのもの。
+          iPhoneとiPadはApp
+          Storeで無料、それ以外はブラウザで無料で遊べるよ。新しいものがどんどん来るし、アップデートしても進行状況はずっとあなたのもの。
         </p>
       </section>
 
@@ -1171,7 +1210,10 @@
                   </div>
                 </div>
                 <div class="champ-info">
-                  <p class="champ-el" id="champ-el"></p>
+                  <p class="champ-tags">
+                    <span class="champ-el" id="champ-el"></span>
+                    <span class="champ-range" id="champ-range"></span>
+                  </p>
                   <h3 class="champ-name" id="champ-name"></h3>
                   <p class="champ-role" id="champ-role"></p>
                   <p class="champ-desc" id="champ-desc"></p>
@@ -3784,7 +3826,7 @@
               <div class="extra-tx">
                 <h3 class="lines-cjk">自分だけのアジト</h3>
                 <p>
-                  ロビーでまったりする部屋を選ぼう。アジトは8つ：無料が3つ、レベルアップで解放が2つ、ショップにさらに3つ。パーティーはリーダーのアジトに集まるよ。
+                  ロビーでまったりする部屋を選ぼう。アジトは8つ：無料が3つ、レベルアップで解放が3つ、ショップにさらに2つ。パーティーはリーダーのアジトに集まるよ。
                 </p>
               </div>
               <div class="plaza-show den-show">
@@ -3989,7 +4031,7 @@
                       />
                     </picture>
                     <figcaption>
-                      <b>雪のログハウス</b><span>ショップ</span>
+                      <b>雪のログハウス</b><span>レベル15で解放</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -4217,28 +4259,33 @@
           <div class="app-tx">
             <header class="head" data-n="04">
               <p class="eyebrow">スマホ</p>
-              <h2 class="lines-cjk" id="mobile-title">iPhoneでベータ配信中</h2>
+              <h2 class="lines-cjk" id="mobile-title">アプリ版、登場！</h2>
               <p class="sub">
-                スマホを横持ちで遊ぶために作った、親指にやさしい操作。iPhone版TussleTailsは、Appleの新作アプリお試し用アプリTestFlightでベータ配信中だよ：参加してアプリとして遊んで、直してほしいところを教えてね。AndroidならChromeから直接インストールできるよ。ストアいらずで待ち時間ゼロ！
+                スマホを横持ちで遊ぶために作った、親指にやさしい操作。iPhoneとiPad用のTussleTailsがApp
+                Storeで無料配信中：同じアカウント、同じ進行状況で遊べるよ。AndroidならChromeから直接インストールできるよ。ストアいらずで待ち時間ゼロ！
               </p>
             </header>
             <div class="cta">
-              <a class="btn btn-play" href="https://play.tussletails.com/"
+              <!-- Gold is this device's main way in, as in the hero. -->
+              <a
+                class="btn btn-play"
+                href="https://apps.apple.com/app/id6834571864"
+                data-ios
+                >アプリを入手</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://play.tussletails.com/"
+                data-ios
                 >ブラウザで遊ぶ</a
               >
               <a
-                class="btn btn-ghost"
-                href="/iphone/"
-                id="iphone-beta"
-                data-not-android
-                >iPhoneベータに参加</a
+                class="btn btn-play"
+                href="https://play.tussletails.com/"
+                data-not-ios
+                >ブラウザで遊ぶ</a
               >
-              <!-- On an Android phone (site.js), in place of the iPhone beta. -->
-              <a
-                class="btn btn-ghost"
-                href="#android-install"
-                data-android
-                hidden
+              <a class="btn btn-ghost" href="#android-install" data-android
                 >Androidにインストール</a
               >
             </div>
@@ -4307,7 +4354,9 @@
               />
             </figure>
             <ul class="stores" aria-label="アプリを入手">
-              <!-- Swap these for the official badges once the apps are live (Apple and Google only allow their badges on a live listing). The iPhone beta (owner, 2 Dec 2026): TestFlight's public link, 100 testers. -->
+              <!-- On the App Store since 21 Dec 2026. A link in words: Apple
+                   allows one badge to a layout, and the hero has it
+                   (docs/website.md, "The iPhone and iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4317,13 +4366,12 @@
                   height="56"
                   loading="lazy"
                 />
-                <span class="store-k">TestFlightでベータ</span
-                ><span class="store-n">iPhone</span
+                <span class="store-k">配信中</span
+                ><span class="store-n is-apple">iPhone</span
                 ><span class="store-d" data-i18n="block"
-                  >App StoreからTestFlightを入れて、<a
-                    href="https://testflight.apple.com/join/u7fQjwz3"
-                    >ベータに参加</a
-                  >してね</span
+                  ><a href="https://apps.apple.com/app/id6834571864"
+                    >App Store</a
+                  >でiPhoneとiPad用を無料でゲットしてね</span
                 >
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
@@ -4418,6 +4466,13 @@
           © 2026 TussleTails. All creatures, art and names are original to the
           game.
         </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
+        </p>
       </div>
     </footer>
     <script src="../to-top.js" defer></script>
@@ -4444,9 +4499,6 @@
         "Common": "コモン",
         "casting its ultimate at Stage III": "ステージIIIの必殺技を放つ",
         "playing its victory": "勝利演出を見せる",
-        "Close": "閉じる",
-        "Mid": "中距離",
-        "Long": "遠距離",
         "Basic": "通常",
         "Skill {n}": "スキル{n}",
         "Ultimate": "必殺技",
@@ -4460,7 +4512,7 @@
         "Classic": "クラシック",
         "Health": "体力",
         "Speed": "スピード",
-        "Reach": "範囲",
+        "Basic DPS": "通常DPS",
         "Passive: {text}": "パッシブ：{text}",
         "Ult": "必殺",
         "Showing {shown} of {total} skins · see them all in the Shop": "スキン{total}個中{shown}個を表示中 · 全部はショップで見てね"
