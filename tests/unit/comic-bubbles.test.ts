@@ -129,6 +129,14 @@ describe("where a bubble's words break", () => {
     expect(cut("まいごのほう", "ja")).toBe("まいごのほう");
   });
 
+  // Chapter 4 in Vietnamese, 23 Dec: nó trong miệng. Ồn. / Sai.
+  it("keeps the two words of a no-break space together", () => {
+    expect(piecesOf("Ồn.\u00a0Sai. Rồi", "vi")).toEqual([
+      "Ồn.\u00a0Sai. ",
+      "Rồi",
+    ]);
+  });
+
   // The finale in Japanese, 23 Dec: 種が / 山を動かすとは、こういうことじゃ。
   it("may always break after a comma", () => {
     const pieces = (text: string, locale: string) =>
