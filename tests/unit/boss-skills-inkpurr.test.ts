@@ -7,6 +7,10 @@ import {
 import { Bodies } from "../../apps/client/src/boss-skills/inkpurr/bodies";
 import { drawHands } from "../../apps/client/src/boss-skills/inkpurr/hands";
 import { drawAscendantInkWarning } from "../../apps/client/src/ascendant-inkpurr-art";
+import {
+  drawDrops,
+  throwDrops,
+} from "../../apps/client/src/boss-skills/inkpurr/ink";
 import { drawLunge } from "../../apps/client/src/boss-skills/inkpurr/lunge";
 import { drawMoment } from "../../apps/client/src/boss-skills/inkpurr/moments";
 import {
@@ -430,4 +434,17 @@ describe("the night closing in", () => {
     expect(dark(800, 450)).toHaveLength(1);
     expect(dark(800, 450)[0].a).toBeCloseTo(0.55);
   });
+});
+
+it.each([
+  [false, "drop-0"],
+  [true, "drop-1"],
+])("throws each drop as one picture, no shapes (gold: %s)", (gold, picture) => {
+  const flat = nothing(),
+    drops = throwDrops(800, 450, 40, 9, 1, 3),
+    placed = pictured(false, { boss, flat }, (stage) =>
+      drawDrops(stage, drops, 0.1, gold),
+    );
+  expect(placed.map((p) => p.frame)).toEqual(drops.map(() => picture));
+  expect(flat).toEqual(nothing());
 });

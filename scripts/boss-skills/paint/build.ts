@@ -13,6 +13,7 @@ import { down, dream, note, sheep, star, zee } from "./dream-things";
 import { ghost, kitten, mitt, reach } from "./ink-paws";
 import {
   climb,
+  drop,
   glade,
   lick,
   moon,
@@ -98,6 +99,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
     [lick, 1.4],
     ...swells.map((s): [Sculpture, number] => [s, 1.3]),
     [splat, 1.2],
+    [drop, 2.4],
     [print, 2.6],
     [climb, 1.4],
     [night, 1.2],

@@ -16,7 +16,6 @@ import {
   nth,
   throwDrops,
 } from "./ink";
-import { INK } from "./palette";
 
 export const MOMENT_LIFE: Record<MomentKind, number> = {
   chapter: 1.8,
@@ -52,7 +51,7 @@ function drawPop(stage: Stage, p: Popped) {
     stage,
     throwDrops(p.x, y, 34, stage.low ? 5 : 11, 1.1, p.seed),
     p.age,
-    p.found ? INK.gold : undefined,
+    p.found,
   );
 }
 /** The real one, found: the moon comes up in the ink under it. */
@@ -73,7 +72,7 @@ function drawFound(stage: Stage, found: NonNullable<Bodies["found"]>) {
     stage,
     throwDrops(x, y, 60, stage.low ? 6 : 14, 1.2, 55),
     age,
-    INK.gold,
+    true,
   );
 }
 /** All the yard's ink runs to it, and leaps. */
@@ -142,7 +141,7 @@ function beaten(stage: Stage, m: Moment) {
     stage,
     throwDrops(m.x, y, 50, stage.low ? 7 : 16, 1.3, m.seed),
     m.age,
-    INK.gold,
+    true,
   );
 }
 export function drawMoment(stage: Stage, m: Moment, bodies: Bodies) {

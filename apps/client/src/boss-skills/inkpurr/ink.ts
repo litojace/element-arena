@@ -7,6 +7,8 @@ import { INK } from "./palette";
 
 /** On Low the widest pictures are drawn a little smaller. */
 export const big = (stage: Stage) => (stage.low ? 0.84 : 1);
+/** How far a painted drop reaches from its middle (scripts/boss-skills/paint/ink-spills.ts). */
+const DROP_PAINTED = 6;
 /** Where its body meets the floor, below its middle; what it sorts by. */
 export const FOOT = 21,
   SORTS = 12;
@@ -91,30 +93,31 @@ export function drawDrops(
   stage: Stage,
   drops: readonly Throw[],
   age: number,
-  color: number = INK.body[2],
+  gold = false,
 ) {
   if (stage.calm || age < 0) return;
-  const { solid, floorSolid } = stage.fx;
+  const picture = `drop-${+gold}`;
   for (const d of drops) {
     const at = flight(d, age),
-      size = 2.6 + 3.4 * hash(d.seed + 6) ** 2;
-    if (at.landed) {
-      const u = (age - (2 * d.up) / 900) / 0.5;
-      if (u < 1)
-        floorSolid
-          .fillStyle(INK.body[0], 0.75 * (1 - u))
-          .fillEllipse(at.x, at.y, size * 3.2, size * 2.2);
+      size = 2.6 + 3.4 * hash(d.seed + 6) ** 2,
+      scale = size / DROP_PAINTED;
+    if (!at.landed) {
+      stage.put(picture, at.x, at.y, at.up, {
+        scale,
+        alpha: smooth(age / 0.05),
+        clear: true,
+      });
       continue;
     }
-    const y = at.y - at.up,
-      show = smooth(age / 0.05);
-    solid
-      .fillStyle(INK.line, show)
-      .fillCircle(at.x, y, size + 1.1)
-      .fillStyle(color, show)
-      .fillCircle(at.x, y, size)
-      .fillStyle(INK.gloss, 0.9 * show)
-      .fillCircle(at.x - size * 0.32, y - size * 0.34, size * 0.3);
+    // Where it fell, a spot that dries.
+    const u = (age - (2 * d.up) / 900) / 0.5;
+    if (u < 1)
+      stage.put("pool-0", at.x, at.y, 0, {
+        scale: (size * 3.2) / 170,
+        alpha: 0.75 * (1 - u),
+        depth: LYING,
+        clear: true,
+      });
   }
 }
 /**

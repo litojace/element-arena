@@ -68,6 +68,28 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  return vec4(mix(c,LILAC,flat_*sky*.8),1.);}`,
 };
 
+/** How big a drop is painted, across (px). */
+const DROP = 12;
+/** One drop in the air: of ink, or of the moon's gold. */
+export const drop: Sculpture = {
+  name: "drop",
+  width: 24,
+  height: 24,
+  ax: 12,
+  ay: 12,
+  ink: LINE,
+  inkWidth: 0.7,
+  frames: [0, 1].map((t) => ({ t, seed: 1 })),
+  form: `${INK}
+// Seen from above and in front at once, a true ball would look like an egg.
+float map(vec3 p){gId=1.;return (length(p*vec3(1.,1.4142,1.4142))-${DROP / 2}.)*.7;}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ float l=dot(n,LIGHT);
+ vec3 gold=mix(mix(GOLD,DEEP,.35),mix(GOLD,GLOSS,.35),smoothstep(-.2,.7,l));
+ gold=mix(gold,GLOSS,smoothstep(.93,.97,dot(reflect(v,n),LIGHT)));
+ return vec4(uT<.5?ink(n,v,p*4.):gold,1.);}`,
+};
+
 /** The full moon as a pool shows it: whole, then broken by a ripple. */
 export const moon: Sculpture = {
   name: "moon",
