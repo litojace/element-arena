@@ -1,6 +1,9 @@
 // What Prismell's light is cut from: clear glass that the fight tints in any
 // of its colors, and the black glass of its Ascendant form.
-import { GLASS as COLORS } from "../../../apps/client/src/boss-skills/prismell/palette";
+import {
+  GLASS as COLORS,
+  SPECTRUM,
+} from "../../../apps/client/src/boss-skills/prismell/palette";
 import { color, outline } from "./color";
 import { CRYSTAL } from "./crystal";
 import { FACING } from "./forms";
@@ -43,6 +46,37 @@ float map(vec3 p){vec3 q=facing(p,0.);q.xz=rot(uT*TURN/6.+.2)*q.xz;gId=1.;
  // A short girdle, a long point below and a cut-off one above.
  return max(across-15.,max(across*.78+q.y*.42-15.2,max(across*.8-q.y*.52-15.6,-q.y-27.)))*.8;}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(clear(p,n,v),.94);}`,
+};
+
+/**
+ * A prism standing on its foot in a gold shoe: clear (0), then with the light
+ * in it (1), white where it enters at the tip and six colors at the foot.
+ */
+export const prism: Sculpture = {
+  name: "prism",
+  width: 84,
+  height: 84,
+  ax: 42,
+  ay: 68,
+  ink: LINE,
+  inkWidth: 1.3,
+  frames: [0, 1].map((t) => ({ t, seed: 8 })),
+  form: `${GLASS}
+const vec3 RAY[6]=vec3[6](${SPECTRUM.map((c) => color(c)).join(",")});
+/** Its own place: x across, y down from its tip, z toward us. */
+vec3 own(vec3 p){vec3 q=facing(p,0.);q.y+=56.;q.xz=rot(-.3)*q.xz;return q;}
+float map(vec3 p){vec3 q=own(p);
+ float d=max(abs(q.x)*.875-q.y*.485,max(q.y-54.,abs(q.z)-8.));gId=1.;
+ float shoe=max(max(abs(q.x)-32.,abs(q.z)-10.5),abs(q.y-53.)-3.6);
+ if(shoe<d){d=shoe;gId=2.;}
+ return d*.8;}
+vec4 paint(vec3 p,vec3 n,vec3 v,float id){
+ if(id>1.5)return vec4(metal(n),1.);
+ vec3 q=own(p),c=clear(p*.8,n,v);
+ float l=level(n),down=clamp(q.y/52.,0.,1.),fan=clamp((q.x/max(q.y*.55,1.)+1.)*3.,0.,5.99);
+ vec3 ray=mix(RAY[int(fan)],WHITE,.18+.3*step(.72,l));
+ vec3 lit=mix(WHITE,ray*mix(.86,1.08,l),smoothstep(.2,.42,down));
+ return vec4(mix(c,lit,uT*.92),.96);}`,
 };
 
 /** Broken panes and splinters, four of them. */

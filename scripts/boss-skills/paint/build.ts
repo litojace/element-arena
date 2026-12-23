@@ -31,6 +31,7 @@ import {
   moon as blackMoon,
   pane,
   plume,
+  prism,
   shard,
   teeth,
 } from "./glass";
@@ -115,6 +116,7 @@ const SHEETS: Record<string, [Sculpture, number][]> = {
   ],
   prismell: [
     [gem, 1.6],
+    [prism, 1.6],
     [shard, 1.6],
     [teeth, 1.3],
     [plume, 1.4],

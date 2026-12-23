@@ -10,7 +10,10 @@ import {
   drawHalo,
   haloWarning,
 } from "../../apps/client/src/boss-skills/prismell/halo";
-import { drawLance } from "../../apps/client/src/boss-skills/prismell/lance";
+import {
+  drawLance,
+  lanceWarning,
+} from "../../apps/client/src/boss-skills/prismell/lance";
 import { Opening } from "../../apps/client/src/boss-skills/prismell/relay";
 import {
   drawCleared,
@@ -77,6 +80,7 @@ it("has every picture its attacks ask for", () => {
     pane: 3,
     moon: 2,
     cage: 4,
+    prism: 2,
   };
   for (const [name, count] of Object.entries(names))
     for (let i = 0; i < count; i++)
@@ -101,6 +105,43 @@ describe.each([false, true])("on Low: %s", (low) => {
     expect(farthest(corners)).toBeCloseTo(330);
     for (const { far, angle } of corners)
       if (far > 1) expect(off(angle, way)).toBeLessThan(Math.PI / 6 + 1e-6);
+  });
+  it("the fan's glass is out to its far edge by the frame after the hit", () => {
+    const at = (age: number) =>
+      farthest(
+        panes(low, (stage) =>
+          drawFan(
+            stage,
+            landing(
+              "fan-display",
+              age,
+              { radius: 650 },
+              { prismCount: 6, prismIndex: 2 },
+            ),
+          ),
+        ).corners,
+      );
+    expect(at(0.034)).toBeCloseTo(650);
+  });
+  it("a lance goes through a prism on its lane; a mirror's needs none", () => {
+    const w = {
+        ...{ id: 3, kind: "prism-lance", x: 800, y: 450, tx: 200, ty: 750 },
+        ...{ radius: 26, startedAt: 9, at: 10.2 },
+      } as RaidWarning,
+      raid = { mirrors: [{ x: 800, y: 450 }] };
+    const [prism] = named(
+      pictured(low, { boss }, (stage) => lanceWarning(stage, w)),
+      "prism",
+    );
+    // On the lane: as far down it as across, by its slope.
+    expect((prism.y - 6 - 450) / (800 - prism.x)).toBeCloseTo(0.5);
+    expect(800 - prism.x).toBeGreaterThan(60);
+    expect(
+      named(
+        pictured(low, { boss, raid }, (stage) => lanceWarning(stage, w)),
+        "prism",
+      ),
+    ).toEqual([]);
   });
   it("the halo's glass lies in its band and leaves its gap open", () => {
     const { radius, width, gap } = PRISMATAIL.halo,

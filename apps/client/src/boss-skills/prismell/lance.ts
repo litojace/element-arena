@@ -1,6 +1,6 @@
-// Prism Lance and Refraction: white light down the whole lane, that comes
-// apart into its colors as it goes out. Thrown on by a mirror, it is that
-// mirror's color.
+// Prism Lance and Refraction: light through a prism, white down the whole
+// lane, that comes apart into its colors as it goes out. Thrown on by a mirror,
+// it is that mirror's color.
 import {
   PRISM_COLORS,
   PRISMATAIL,
@@ -11,15 +11,8 @@ import type { Landing } from "../kit/landings";
 import { blend, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Throw } from "../kit/thrown";
-import {
-  breaks,
-  drawSplinters,
-  drawTeeth,
-  flare,
-  lit,
-  shellOf,
-  star,
-} from "./glass";
+import { breaks, drawSplinters, drawTeeth, flare, lit, star } from "./glass";
+import { prismShards, raisePrism, spendPrism } from "./prism";
 import { deep, GLASS, SPECTRUM } from "./palette";
 
 export const LANCE_LIFE = 1.3;
@@ -70,14 +63,12 @@ function stripe(
     true,
   );
 }
-/** Light runs together, into its heart or into the mirror that is next. */
+/** Light goes into the prism, or runs together in the mirror that is next. */
 export function lanceWarning(stage: Stage, w: RaidWarning) {
   const u = stage.progress(w),
     mirror = mirrorAt(stage, w),
     { solid } = stage.fx,
-    { heart } = shellOf(stage),
-    from = mirror < 0 ? heart : { x: w.x, y: w.y - MIRROR_UP },
-    color = mirror < 0 ? GLASS.sun[1] : PRISM_COLORS[mirror];
+    from = { x: w.x, y: w.y - MIRROR_UP };
   // A thin line of it already lies down the lane, and quivers.
   const reach = easeOut(u * 1.5),
     thin = {
@@ -86,6 +77,8 @@ export function lanceWarning(stage: Stage, w: RaidWarning) {
       ty: mix(w.y, w.ty, reach),
     };
   stripe(stage, thin, -0.1, 0.1, GLASS.white, 0.4 + 0.5 * u);
+  if (mirror < 0) return raisePrism(stage, w, u);
+  const color = PRISM_COLORS[mirror];
   if (u > 0.92) return void flare(solid, from.x, from.y, 26, color, 1);
   const count = stage.low ? 5 : 9;
   for (let i = 0; i < count; i++) {
@@ -98,7 +91,7 @@ export function lanceWarning(stage: Stage, w: RaidWarning) {
       from.y + Math.sin(a) * far * 0.85,
       5 + 5 * k,
       {
-        color: mirror < 0 ? deep(SPECTRUM[i % 6], 0.2) : color,
+        color,
         alpha: smooth(k * 4) * smooth((1 - k) * 5) * (0.5 + 0.5 * u),
         turn: a,
       },
@@ -106,7 +99,10 @@ export function lanceWarning(stage: Stage, w: RaidWarning) {
   }
   flare(solid, from.x, from.y, 8 + 15 * u, color, smooth(u * 3), u * 1.5);
 }
-export function drawLance(stage: Stage, hit: Landing<{ glass: Throw[] }>) {
+export function drawLance(
+  stage: Stage,
+  hit: Landing<{ glass: Throw[]; prism: Throw[] }>,
+) {
   const { cast, age, kept } = hit,
     mirror = mirrorAt(stage, cast),
     colors = colorsOf(mirror),
@@ -147,21 +143,26 @@ export function drawLance(stage: Stage, hit: Landing<{ glass: Throw[] }>) {
         { color: GLASS.white, alpha: 1 - out, turn: k * 3 },
       );
     }
-    const { heart } = shellOf(stage),
-      from = mirror < 0 ? heart : { x: cast.x, y: cast.y - MIRROR_UP };
-    flare(
-      stage.fx.solid,
-      from.x,
-      from.y,
-      (mirror < 0 ? 54 : 44) * (1 - out),
-      mirror < 0 ? GLASS.sun[1] : PRISM_COLORS[mirror],
-      1 - out,
-      0.4 * age,
-    );
+    if (mirror >= 0)
+      flare(
+        stage.fx.solid,
+        cast.x,
+        cast.y - MIRROR_UP,
+        44 * (1 - out),
+        PRISM_COLORS[mirror],
+        1 - out,
+        0.4 * age,
+      );
   }
   // What it met breaks out in crystal, and falls in splinters.
   const left = leftOf(age, Math.min(0.75, clearsAt(hit, stage.state))),
     { tx, ty } = cast;
+  if (mirror < 0)
+    spendPrism(stage, cast, age, {
+      holds: GONE,
+      left,
+      shards: (kept.prism ??= prismShards(stage, cast, seed)),
+    });
   kept.glass ??= breaks(stage, tx, ty, 14, 9, seed);
   drawTeeth(stage, tx, ty + 8, age, {
     scale: 0.72,

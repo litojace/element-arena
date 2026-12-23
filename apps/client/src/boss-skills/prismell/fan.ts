@@ -14,8 +14,11 @@ import { deep, GLASS } from "./palette";
 export const FAN_LIFE = 1.25;
 /** Where a feather's quill starts from its middle (px). */
 const QUILL = 46;
-/** When the light has reached the slice's far edge, and is gone (s). */
-const REACHES = 0.13,
+/**
+ * When the light has reached the slice's far edge, and is gone (s): on whoever
+ * stands in it by the first frames, as the hit is.
+ */
+const REACHES = 0.04,
   GONE = 0.7;
 
 const slotsOf = (w: RaidWarning | undefined) => ({
@@ -99,10 +102,10 @@ export function drawFan(stage: Stage, hit: Landing<{ glass: Throw[] }>) {
             : deep(color, 0.12 + 0.36 * chance),
         alpha: (far, chance) => {
           const since = age - far * REACHES;
-          return since < 0
+          return since < -0.03
             ? 0
             : 0.86 *
-                smooth(since / 0.05) *
+                smooth((since + 0.03) / 0.05) *
                 (1 - smooth((since - 0.1 - 0.16 * chance) / 0.3));
         },
       },
