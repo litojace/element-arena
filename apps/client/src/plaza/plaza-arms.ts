@@ -123,11 +123,14 @@ export function wingArms(
 }
 
 /** How far the free paw is raised to hold a rod out over the water, clear of
- *  the wide head: about level (more where a raise is held down, `beside`). */
+ *  the wide head: about level, more where a raise is held down (`beside`), and
+ *  not at all for fins and tentacles, which reach out as they rest. */
 const ROD_RAISE = 1.25,
   ROD_RAISE_BESIDE = 2.1;
-export const rodRaise = (id: CharacterId) =>
-  PLAZA_LIMBS[id]?.free ? ROD_RAISE_BESIDE : ROD_RAISE;
+export function rodRaise(id: CharacterId) {
+  if (PLAZA_LIMBS[id]?.free) return ROD_RAISE_BESIDE;
+  return redesignOf(id)?.armReach ? ROD_RAISE : 0;
+}
 
 /** The prop paw's range, for a champion that holds one (as rig.ts `propArm`). */
 export function plazaProp(id: CharacterId, redesign?: Redesign) {
