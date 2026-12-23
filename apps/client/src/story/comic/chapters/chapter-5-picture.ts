@@ -271,7 +271,7 @@ export const CHAPTER_5_PICTURE: Comic = {
   place: { after: "c5-t4" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.picture.title",
   pages: [
     { id: "all-white", panels: [allWhite] },
     { id: "thats-once", panels: [thatsOnce] },

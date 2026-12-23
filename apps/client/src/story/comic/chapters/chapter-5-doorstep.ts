@@ -172,7 +172,7 @@ export const CHAPTER_5_DOORSTEP: Comic = {
   place: { before: "c5-s2" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.doorstep.title",
   pages: [
     { id: "my-lens", panels: [myLens] },
     { id: "a-show", panels: [aShow] },

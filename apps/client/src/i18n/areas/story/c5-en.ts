@@ -57,6 +57,7 @@ export const storyC5 = {
   "story.ch5.opening.newOnes": "New ones get a tussle first, right? Right.",
   "story.ch5.opening.whoImFlyingWith": "That's how I hear who I'm flying with.",
   // ch5.dojo
+  "story.ch5.dojo.title": "The Night-Light",
   "story.ch5.dojo.flyWithMe":
     "Okay! You're brighter than you look. You can fly with me.",
   "story.ch5.dojo.wontTurnDown": "It won't turn down. Even the moon gave up.",
@@ -74,6 +75,7 @@ export const storyC5 = {
   "story.ch5.dojo.aBitWorried":
     "I'm a bit worried. In light this strong, every hit stings more.",
   // ch5.pond
+  "story.ch5.pond.title": "No Refunds",
   "story.ch5.pond.almostGotUp": "I'm Sunbara. Thanks. I almost got up.",
   "story.ch5.pond.whereAreYours": "Where are your sunglasses?",
   "story.ch5.pond.hiding": "Everyone's hiding from the light.",
@@ -90,6 +92,7 @@ export const storyC5 = {
   "story.ch5.pond.howMany": "How many are there?",
   "story.ch5.pond.oohAMirror": "…Ooh, a mirror.",
   // ch5.mirrors
+  "story.ch5.mirrors.title": "Nobody Asked",
   "story.ch5.mirrors.aRainbow": "A rainbow! We haven't had one in weeks!",
   "story.ch5.mirrors.oneGrayStripe": "…Why is one stripe gray?",
   "story.ch5.mirrors.hush": "Hush, petal. We don't talk about that.",
@@ -103,6 +106,7 @@ export const storyC5 = {
   "story.ch5.mirrors.photoBooth":
     "Walk where? The street's full. Is that… a photo booth?",
   // ch5.photo
+  "story.ch5.photo.title": "One Photo Left",
   "story.ch5.photo.autograph":
     "You're the one who woke Snoozaku! Can I have an autograph?",
   "story.ch5.photo.theHalcyra":
@@ -117,6 +121,7 @@ export const storyC5 = {
   "story.ch5.photo.lastOneStanding":
     "You're ALL in my shot. Fine. Last one standing gets the picture.",
   // ch5.picture
+  "story.ch5.picture.title": "That's Once",
   "story.ch5.picture.allWhite":
     "Here it comes… here it comes… It's… all white.",
   "story.ch5.picture.iLookGreat": "I look great.",
@@ -133,6 +138,7 @@ export const storyC5 = {
   "story.ch5.picture.illWatch":
     "It's in our way. Go on. I'll watch. From over there.",
   // ch5.court
+  "story.ch5.court.title": "That's Twice",
   "story.ch5.court.toasted": "One of those lances toasted my yuzu.",
   "story.ch5.court.yuzusFine": "It's fine. I grow more. And toasted is nice.",
   "story.ch5.court.twiceNow":
@@ -144,6 +150,7 @@ export const storyC5 = {
     "I'm going to see Prismell too. I want to know who I'm walking in with.",
   "story.ch5.court.duelMe": "So duel me. My way. From very far away.",
   // ch5.shade
+  "story.ch5.shade.title": "Polished Daily",
   "story.ch5.shade.letsSayIWon":
     "Let's say I won. …No? Fine. You won. Don't tell Gilt.",
   "story.ch5.shade.polishedDaily":
@@ -161,6 +168,7 @@ export const storyC5 = {
   "story.ch5.shade.allAlone":
     "And I let it do that alone. For weeks. …Come on.",
   // ch5.doorstep
+  "story.ch5.doorstep.title": "Finders Keepers",
   "story.ch5.doorstep.thatsMine":
     "That lens is mine. I polish my beak with it.",
   "story.ch5.doorstep.findersKeepers":
@@ -172,6 +180,7 @@ export const storyC5 = {
   "story.ch5.doorstep.howMany": "…How many costumes?",
   "story.ch5.doorstep.allOfThem": "ALL of them.",
   // ch5.window
+  "story.ch5.window.title": "The Kingfisher",
   "story.ch5.window.aDeal":
     "Best show in weeks! A deal's a deal. I'm keeping the sunglasses, though.",
   "story.ch5.window.theKingfisher":
@@ -181,6 +190,7 @@ export const storyC5 = {
   "story.ch5.window.obviously":
     "I didn't say thank you, that day. I said “obviously”.",
   // ch5.atrium
+  "story.ch5.atrium.title": "No Photos, Darling",
   "story.ch5.atrium.halt":
     "Halt! I've guarded this light for weeks. I see four of you. And spots.",
   "story.ch5.atrium.overHere": "We're over here.",
@@ -203,6 +213,7 @@ export const storyC5 = {
   "story.ch5.atrium.focus": "Lumoth. Focus.",
   "story.ch5.atrium.imFocusing": "I AM focusing. That's the problem.",
   // ch5.gray
+  "story.ch5.gray.title": "A Very Good Rock",
   "story.ch5.gray.dontLook": "Darling… don't look.",
   "story.ch5.gray.prettiest": "Oh. That's the prettiest one.",
   "story.ch5.gray.ifAnyoneSaw":
@@ -233,6 +244,7 @@ export const storyC5 = {
     "So that's the wrong note. It turned Prismell gray.",
   "story.ch5.gray.findIt": "Then we find it. Before it spoils anything else.",
   // ch5.dusk
+  "story.ch5.dusk.title": "Best Party Ever",
   "story.ch5.dusk.basket":
     "Sunglasses in the basket, please! Best party ever. Go to bed!",
   "story.ch5.dusk.aLeft": "Oh, that's better. I'd forgotten there was a left.",
@@ -254,6 +266,7 @@ export const storyC5 = {
     "It got dark. Everyone said it was a lovely color of dark.",
   "story.ch5.noteBack": "SOL's Keeper is back in tune. Five so far. Two to go.",
   // ch5.night
+  "story.ch5.night.title": "Sleep First",
   "story.ch5.night.inMyEyes":
     "I didn't see where it went, darling. The light was in my eyes.",
   "story.ch5.night.askTheOne": "Ask the one who sees everything from up there.",

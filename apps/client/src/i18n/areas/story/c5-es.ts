@@ -47,6 +47,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.newOnes":
     "A las caras nuevas les toca primero un amistoso, ¿no? Sí.",
   "story.ch5.opening.whoImFlyingWith": "Así oigo tu nota y sé con quién vuelo.",
+  "story.ch5.dojo.title": "La lamparita de noche",
   "story.ch5.dojo.flyWithMe":
     "¡Bien! Brillas más de lo que parece. Puedes volar conmigo.",
   "story.ch5.dojo.wontTurnDown":
@@ -64,6 +65,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.notWorried": "No duermo. Es que no me preocupo.",
   "story.ch5.dojo.aBitWorried":
     "A mí sí me preocupa un poco. Con tanta luz, cada golpe arde más.",
+  "story.ch5.pond.title": "Sin devolución",
   "story.ch5.pond.almostGotUp":
     "Soy Sunbara. Gracias. Casi me tuve que levantar.",
   "story.ch5.pond.whereAreYours": "¿Y tus lentes de sol?",
@@ -80,6 +82,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.canYou": "¿Y tú sí puedes?",
   "story.ch5.pond.howMany": "¿Cuántos son?",
   "story.ch5.pond.oohAMirror": "…¡Un espejo!",
+  "story.ch5.mirrors.title": "Nadie preguntó",
   "story.ch5.mirrors.aRainbow":
     "¡Un arcoíris! ¡Hace semanas que no había ninguno!",
   "story.ch5.mirrors.oneGrayStripe": "…¿Por qué una franja es gris?",
@@ -95,6 +98,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.mirrors.walkThrough": "Los espejos ya giraron. Podemos pasar.",
   "story.ch5.mirrors.photoBooth":
     "¿Por dónde? La calle está llena. ¿Eso es… un puesto de fotos?",
+  "story.ch5.photo.title": "Queda una foto",
   "story.ch5.photo.autograph":
     "¡Tú despertaste a Snoozaku! ¿Me das un autógrafo?",
   "story.ch5.photo.theHalcyra":
@@ -109,6 +113,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "Por cierto, ese es un Eco. Yo estoy acá.",
   "story.ch5.photo.lastOneStanding":
     "TODOS se metieron en mi foto. Bien: solo sale quien quede en pie.",
+  "story.ch5.picture.title": "Va una",
   "story.ch5.picture.allWhite": "Ya sale… ya sale… Salió… toda blanca.",
   "story.ch5.picture.iLookGreat": "Qué bien salí.",
   "story.ch5.picture.notOnePhoto":
@@ -123,6 +128,7 @@ const lines: Lines<typeof storyC5> = {
     "Pasó demasiado tiempo en la luz de un Guardián. Los Ecos aprenden cosas.",
   "story.ch5.picture.illWatch":
     "Nos tapa el camino. Ve tú. Yo miro. Desde allá.",
+  "story.ch5.court.title": "Van dos",
   "story.ch5.court.toasted": "Uno de esos rayos me tostó el yuzu.",
   "story.ch5.court.yuzusFine":
     "No pasa nada. Me crecen más. Y tostado es rico.",
@@ -135,6 +141,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.court.walkingInWith":
     "Yo también voy a ver a Prismell. Quiero saber con quién voy a entrar.",
   "story.ch5.court.duelMe": "Así que un duelo. A mi manera. Desde muy lejos.",
+  "story.ch5.shade.title": "Pulido a diario",
   "story.ch5.shade.letsSayIWon":
     "Digamos que gané yo. …¿No? Bien. Ganaste. No le digas a Gilt.",
   "story.ch5.shade.polishedDaily":
@@ -151,6 +158,7 @@ const lines: Lines<typeof storyC5> = {
     "…No brilla para presumir. Brilla para que nadie pueda mirar.",
   "story.ch5.shade.allAlone":
     "Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos.",
+  "story.ch5.doorstep.title": "Quien lo encuentra se lo queda",
   "story.ch5.doorstep.thatsMine":
     "Esa lente es mía. Con ella me reviso el pico al pulirlo.",
   "story.ch5.doorstep.findersKeepers":
@@ -161,6 +169,7 @@ const lines: Lines<typeof storyC5> = {
     "¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo!",
   "story.ch5.doorstep.howMany": "…¿Cuántos trajes?",
   "story.ch5.doorstep.allOfThem": "TODOS.",
+  "story.ch5.window.title": "El martín pescador",
   "story.ch5.window.aDeal":
     "¡La mejor función en semanas! Toma. Pero me quedo con tus lentes de sol.",
   "story.ch5.window.theKingfisher":
@@ -169,6 +178,7 @@ const lines: Lines<typeof storyC5> = {
     "También me dio esta lente. Me dijo: si te van a mirar, brilla.",
   "story.ch5.window.obviously":
     "Ese día no le di las gracias. Le dije “obvio”.",
+  "story.ch5.atrium.title": "Nada de fotos, cariño",
   "story.ch5.atrium.halt":
     "¡Alto! Llevo semanas cuidando esta luz. Veo a cuatro. Y muchas lucecitas.",
   "story.ch5.atrium.overHere": "Estamos acá.",
@@ -192,6 +202,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.atrium.focus": "Lumoth. Enfoque.",
   "story.ch5.atrium.imFocusing":
     "¡Si ya me enfoqué! En la luz. Ese es el problema.",
+  "story.ch5.gray.title": "Una piedra muy buena",
   "story.ch5.gray.dontLook": "Cariño… no mires.",
   "story.ch5.gray.prettiest": "Oh. Esa es la más bonita de todas.",
   "story.ch5.gray.ifAnyoneSaw":
@@ -223,6 +234,7 @@ const lines: Lines<typeof storyC5> = {
     "Entonces esa es la nota equivocada. Dejó gris a Prismell.",
   "story.ch5.gray.findIt":
     "Hay que encontrarla. Antes de que arruine algo más.",
+  "story.ch5.dusk.title": "Qué gran fiesta",
   "story.ch5.dusk.basket":
     "¡Lentes en la canasta, por favor! ¡Qué gran fiesta! Y ahora, ¡a dormir!",
   "story.ch5.dusk.aLeft":
@@ -245,6 +257,7 @@ const lines: Lines<typeof storyC5> = {
     "Oscureció. Todos dijeron que la noche tenía un color precioso.",
   "story.ch5.noteBack":
     "El Guardián del SOL volvió a afinar. Van cinco. Faltan dos.",
+  "story.ch5.night.title": "Primero, a dormir",
   "story.ch5.night.inMyEyes":
     "No vi adónde se fue esa nota, cariño. Me encandilaba mi propia luz.",
   "story.ch5.night.askTheOne":

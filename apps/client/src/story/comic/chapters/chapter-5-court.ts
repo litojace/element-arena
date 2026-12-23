@@ -203,7 +203,7 @@ export const CHAPTER_5_COURT: Comic = {
   place: { after: "c5-t5" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.court.title",
   pages: [
     { id: "yuzu", panels: [yuzu] },
     { id: "twice-now", panels: [twiceNow] },

@@ -490,7 +490,7 @@ export const CHAPTER_5_DUSK: Comic = {
   place: { after: "c5-t8" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.dusk.title",
   pages: [
     { id: "bedtime", panels: [bedtime] },
     { id: "we-saw", panels: [weSaw] },

@@ -485,7 +485,7 @@ export const CHAPTER_5_NIGHT: Comic = {
   place: { after: "c5-t8" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.night.title",
   pages: [
     { id: "didnt-see", panels: [didntSee] },
     { id: "up-there", panels: [upThere] },

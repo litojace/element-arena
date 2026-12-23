@@ -249,7 +249,7 @@ export const CHAPTER_5_MIRRORS: Comic = {
   place: { after: "c5-t3" },
   element: "light",
   kicker: "story.ch5.kicker",
-  title: "story.ch5.title",
+  title: "story.ch5.mirrors.title",
   pages: [
     { id: "rainbow", panels: [rainbow] },
     { id: "hush", panels: [hush] },

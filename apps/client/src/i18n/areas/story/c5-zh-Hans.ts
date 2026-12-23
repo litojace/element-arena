@@ -38,6 +38,7 @@ const lines: Lines<typeof storyC5> = {
     "你也亮闪闪的！你要去找那道大光？我也是！我认路。",
   "story.ch5.opening.newOnes": "新来的都得先切磋一场，对吧？对。",
   "story.ch5.opening.whoImFlyingWith": "这样我才听得出，跟我一起飞的是谁。",
+  "story.ch5.dojo.title": "小夜灯",
   "story.ch5.dojo.flyWithMe": "好！你比看上去还要亮。可以跟我一起飞。",
   "story.ch5.dojo.wontTurnDown": "那道光就是不肯变暗。月亮都认输了。",
   "story.ch5.dojo.palms": "连棕榈树都晒黑了。",
@@ -48,6 +49,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.wakeItUp": "中间还漂着一位。要不要叫醒它？",
   "story.ch5.dojo.notWorried": "我醒着呢。就是不担心。",
   "story.ch5.dojo.aBitWorried": "我有点担心。光这么强，中招会更疼。",
+  "story.ch5.pond.title": "不退不换",
   "story.ch5.pond.almostGotUp": "我是Sunbara。谢啦。差点就得站起来了。",
   "story.ch5.pond.whereAreYours": "你的墨镜呢？",
   "story.ch5.pond.hiding": "大家都躲着这道光。",
@@ -62,6 +64,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.pond.canYou": "那你走得动吗？",
   "story.ch5.pond.howMany": "有多少个？",
   "story.ch5.pond.oohAMirror": "……哇，镜子。",
+  "story.ch5.mirrors.title": "没人问过",
   "story.ch5.mirrors.aRainbow": "彩虹！好几个星期没见过了！",
   "story.ch5.mirrors.oneGrayStripe": "……怎么有一道是灰色的？",
   "story.ch5.mirrors.hush": "嘘，小花瓣。这事咱们不提。",
@@ -73,6 +76,7 @@ const lines: Lines<typeof storyC5> = {
     "大家都看见了，却谁也没说。我们还以为这样是体贴。",
   "story.ch5.mirrors.walkThrough": "镜子转过来了。可以走了。",
   "story.ch5.mirrors.photoBooth": "往哪儿走？街上全是人。那是……拍照的地方？",
+  "story.ch5.photo.title": "只剩一张",
   "story.ch5.photo.autograph": "把Snoozaku叫醒的就是你吧！能给我签个名吗？",
   "story.ch5.photo.theHalcyra": "是HALCYRA！就是那位HALCYRA！签名不用了！",
   "story.ch5.photo.sorryImLate": "抱歉来晚了。刚才在别处当经典呢。",
@@ -82,6 +86,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.notMe": "顺便说一声，那个是回响。我在这边。",
   "story.ch5.photo.lastOneStanding":
     "你们全挤进我的镜头了。行吧。谁站到最后，就拍谁。",
+  "story.ch5.picture.title": "抢风头，第一次",
   "story.ch5.picture.allWhite": "出来了……出来了……怎么……全是白的。",
   "story.ch5.picture.iLookGreat": "我真上镜。",
   "story.ch5.picture.notOnePhoto": "Prismell不把光调暗，我们一张照片都拍不成。",
@@ -93,6 +98,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.picture.pickThingsUp":
     "它在守音兽的光里待太久了。回响学东西很快。",
   "story.ch5.picture.illWatch": "它挡着路呢。你上吧。我看着。在那边看。",
+  "story.ch5.court.title": "抢风头，第二次",
   "story.ch5.court.toasted": "有道光束把我的柚子烤了。",
   "story.ch5.court.yuzusFine": "没关系。还会再长的。而且烤过的也不错。",
   "story.ch5.court.twiceNow":
@@ -103,6 +109,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.court.walkingInWith":
     "我也要去见Prismell。进门之前，我想知道跟我一起去的是谁。",
   "story.ch5.court.duelMe": "所以，来跟我单挑。按我的方式。隔得远远的。",
+  "story.ch5.shade.title": "天天抛光",
   "story.ch5.shade.letsSayIWon":
     "就当是我赢了。……不行？好吧，你赢了。别告诉Gilt。",
   "story.ch5.shade.polishedDaily": "水晶鸟喙，天天抛光。你知道是谁教我的吗？",
@@ -113,6 +120,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.aGrayOne": "灰色的！树篱上那道灰！那就是污渍！",
   "story.ch5.shade.nobodyCanLook": "……它不是在炫耀。它是想让谁都看不清。",
   "story.ch5.shade.allAlone": "我却让它独自撑着。好几个星期。……走吧。",
+  "story.ch5.doorstep.title": "谁捡到归谁",
   "story.ch5.doorstep.thatsMine":
     "咦，那块镜片是我的！我抛光喙，全靠它照着看。",
   "story.ch5.doorstep.findersKeepers":
@@ -121,6 +129,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.doorstep.parade": "换装游行！每一局，大家都变成别人！",
   "story.ch5.doorstep.howMany": "……要换几套衣服？",
   "story.ch5.doorstep.allOfThem": "全都换！",
+  "story.ch5.window.title": "翠鸟",
   "story.ch5.window.aDeal":
     "几个星期来最棒的表演！说话算话，镜片还你。不过墨镜归我了。",
   "story.ch5.window.theKingfisher":
@@ -128,6 +137,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.window.shine":
     "这块镜片也是它送的。它说：既然大家都看着你，那就亮给他们看。",
   "story.ch5.window.obviously": "那天我没说谢谢。我只说了句“那当然”。",
+  "story.ch5.atrium.title": "亲爱的，禁止拍照",
   "story.ch5.atrium.halt":
     "站住！我守着这道光好几个星期了。我看见四位，还有好多光斑。",
   "story.ch5.atrium.overHere": "我们在这边。",
@@ -147,6 +157,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.atrium.soWeTussle": "它不肯说。那就切磋吧。这样就能听见它的音。",
   "story.ch5.atrium.focus": "Lumoth。专心。",
   "story.ch5.atrium.imFocusing": "我很专心啊。就是太专心看它了。",
+  "story.ch5.gray.title": "很好很好的石头",
   "story.ch5.gray.dontLook": "亲爱的……别看。",
   "story.ch5.gray.prettiest": "啊。这道是最好看的。",
   "story.ch5.gray.ifAnyoneSaw": "有一晚，我的彩虹变成了灰色。七道全是。",
@@ -170,6 +181,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.thatsDifferent": "……那不一样，亲爱的。我是我。",
   "story.ch5.gray.thatsIt": "原来那就是错音。是它让Prismell变灰的。",
   "story.ch5.gray.findIt": "那就去把它找出来。别让它再毁掉别的。",
+  "story.ch5.dusk.title": "史上最棒的派对",
   "story.ch5.dusk.basket": "墨镜请放篮子里！史上最棒的派对。快去睡觉！",
   "story.ch5.dusk.aLeft": "哎呀，舒服多了。我都忘了自己还能往左转。",
   "story.ch5.dusk.weSaw": "那晚我们都看见了。早该告诉你的：灰色也很好看。",
@@ -186,6 +198,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.note": "索~",
   "story.ch5.dusk.colorOfDark": "天黑了。大家都说，黑也是种好看的颜色。",
   "story.ch5.noteBack": "“索”的守音兽找回了自己的音。这是第五只，还有两只。",
+  "story.ch5.night.title": "先睡一觉",
   "story.ch5.night.inMyEyes":
     "那个错音去了哪儿，我没看见，亲爱的。我自己的光太晃眼了。",
   "story.ch5.night.askTheOne": "去问问高处那位吧，它什么都看得见。",
