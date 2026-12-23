@@ -15,6 +15,8 @@ export const DREAM = {
   gold: [0xb8691b, 0xf3b93e, 0xffe08a, 0xfff8d6],
   /** And gone out. */
   ash: [0x4a3f7c, 0x7568ab],
+  /** The Quiet Zone's own teal, two steps deeper: its water, and its rim. */
+  quiet: [0x0c5f66, 0x2aa79b],
   rose: 0xf7b0cb,
   /** Its own fur: the side away from the sun, the fur, and the sun on it. */
   fur: [0x5a489f, 0x8071d2, 0xc3b4f5],

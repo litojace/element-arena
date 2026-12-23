@@ -434,6 +434,33 @@ describe("The dark of a Thunder Snore", () => {
   });
 });
 
+describe("The Quiet Zone of a Thunder Snore", () => {
+  const song = warning("whale-song", {
+      x: 800,
+      y: 450,
+      radius: 170,
+      at: 14,
+      startedAt: 10,
+    }),
+    drawn = (low: boolean) => {
+      const flat: Flat = { circles: [], boxes: [], rings: [] };
+      pictured(low, { boss, flat, time: 11, warnings: [song] }, (stage) =>
+        snoreWarning(stage, song),
+      );
+      return flat;
+    };
+  it("is deeper on Low, to its own edge and no further", () => {
+    const { circles, rings } = drawn(true);
+    expect(circles.map((c) => c.r)).toEqual([170]);
+    // The rim lies past the edge: all inside it is safe.
+    expect(rings!.map((c) => c.r)).toEqual([174.5]);
+  });
+  it("is the court's own where the storm's dark sets it off", () => {
+    const { circles, rings } = drawn(false);
+    expect([circles.length, rings!.length]).toEqual([0, 0]);
+  });
+});
+
 describe("Dream Tide", () => {
   it("rolls in as one sheet, its front where today's band has its edge", () => {
     for (const k of [0.1, 0.5, 1]) {

@@ -101,6 +101,21 @@ function bolt(
     fx.solid.strokePath();
   }
 }
+/**
+ * On Low no dark sets the Quiet Zone off, and its pale teal is lost on the
+ * pale court: there its water is deeper, inside a deep rim just past its edge.
+ */
+function deepenEye(stage: Stage, eye: Round, show: number) {
+  if (!stage.low) return;
+  const [deep, water] = DREAM.quiet;
+  stage.fx.essential(() =>
+    stage.fx.floorSolid
+      .fillStyle(water, 0.34 * show)
+      .fillCircle(eye.x, eye.y, eye.radius)
+      .lineStyle(5, deep, 0.9 * show)
+      .strokeCircle(eye.x, eye.y, eye.radius + 4.5),
+  );
+}
 export function snoreWarning(stage: Stage, w: RaidWarning) {
   const start = w.startedAt ?? w.at - SOMNARA.song.seconds,
     t = stage.time - start,
@@ -108,6 +123,7 @@ export function snoreWarning(stage: Stage, w: RaidWarning) {
     show = smooth(t / 0.3),
     surge = blowing(t);
   drawGloom(stage, eye, (0.46 + 0.14 * surge) * show);
+  deepenEye(stage, eye, show);
   for (const [i, [x, y]] of HEADS.entries()) {
     if (stage.low && i % 2) continue;
     const parted = clearOf(eye, x, y - 50, 100);
