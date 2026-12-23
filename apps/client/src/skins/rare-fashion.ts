@@ -1,4 +1,5 @@
 import { headSpan } from "./head-fit";
+import { turnedRound } from "./one-side";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
@@ -71,7 +72,7 @@ const DRAPE_IN = 14;
  * Redesigned champions whose far furisode drape hangs behind the body in
  * profile: their far arm shows no sleeve for it to belong to.
  */
-const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle"]);
+const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle", "cindrake", "coilemur"]);
 const tuckIn = (id: CharacterId) => (redesignOf(id) && TUCKED.has(id) ? DRAPE_IN : 0);
 /** How far inside the head's edge a hairpin's blossom sits. */
 const PIN_IN = 3;
@@ -266,11 +267,14 @@ export function rareFashion(
       else put("body", bow(C, obiY, 1.55), true);
       // Kanzashi: a cluster of blossoms at the side of the head with dangling
       // strands of petals.
-      const ks = side ? -side : 1;
-      const ky = Math.max(10, head.top) + (back ? 16 : 14),
+      const ks = side ? -side : turnedRound({ id, back }) ? -1 : 1;
+      const ky = Math.max(10, head.top) + (back ? 16 : 14);
+      let kx = head.cx + ks * (side ? 18 : 30);
+      if (redesignOf(id) && !side) {
         // Pinned to the head, however narrow a hood is there.
-        edge = redesignOf(id) && !side ? headSpan({ id, side, back }, ky)[1] - PIN_IN : Infinity,
-        kx = Math.min(head.cx + ks * (side ? 18 : 30), edge);
+        const [left, right] = headSpan({ id, side, back }, ky);
+        kx = Math.min(Math.max(kx, left + PIN_IN), right - PIN_IN);
+      }
       const blossom = (x: number, y: number, r: number, c: string) =>
         [0, 1, 2, 3, 4].map((i) => circle(x + Math.cos(i * 1.256 - 1.57) * r * 0.62, y + Math.sin(i * 1.256 - 1.57) * r * 0.62, r * 0.55, c, ink, 0.5)).join("") + circle(x, y, r * 0.3, cord, "none");
       put(

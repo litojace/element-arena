@@ -15,8 +15,8 @@ const EDGE =
   "M4 -7Q10 -3 8.6 6Q7.8 12 9.4 17Q13.6 22 12.4 28Q10.6 33.4 6 31.6Q4 37 0 36.8Q-4 37 -6 31.6Q-10.6 33.4 -12.4 28Q-13.6 22 -9.4 17Q-7.8 12 -8.6 6Q-10 -3 -4 -7";
 /** Where a band goes round the wrist, from the shoulder. */
 export const RAISED_WRIST = 15.5;
-/** Three digging claws at the ends of the toes. */
-export const RAISED_CLAWS = "M-8.6 31v5.6M0 35.4v6M8.6 31v5.6";
+/** Three digging claws at the ends of the toes, short and round. */
+export const RAISED_NAILS = "M-8.6 31v3.6M0 35.4v3.6M8.6 31v3.6";
 
 /**
  * Where the skins' small held things go (ArmSeat): between the paws folded on

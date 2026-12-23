@@ -1,4 +1,5 @@
 import { mark, type MarkKind } from "../art/marks";
+import type { RedesignView } from "./registry";
 /**
  * Drawing helpers for the redesigned champions: shapes with a form (a fill,
  * shading clipped inside it, then its outline), softly cut stone, ribbons
@@ -59,6 +60,13 @@ export const mirrored = (art: string) =>
   group(art, "translate(200 0) scale(-1 1)");
 
 /**
+ * A part the body has on one side only (a sprout's long leaf): drawn as from
+ * the front, it changes sides in the picture seen from behind.
+ */
+export const onItsSide = (art: string, dir: RedesignView) =>
+  dir === "up" ? mirrored(art) : art;
+
+/**
  * A path mirrored about x = 100 in its own numbers (absolute M, L, Q, C, Z
  * only), for a shape that other art measures where it is drawn.
  */
@@ -85,14 +93,15 @@ export const mirroredStrokes = (d: string) =>
 
 /** Collects the gradients and clips one view of a champion defines. */
 export function definitions(prefix: string) {
-  let defs = "";
+  /** Each once, though two shapes ask for the same gradient. */
+  const defs = new Set<string>();
   let clips = 0,
     tucks = 0;
   const url = (name: string) => `url(#${prefix}-${name})`;
   /** Art kept inside a path. */
   const cut = (art: string, d: string) => {
     const id = `${prefix}-tuck${tucks++}`;
-    defs += `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
+    defs.add(`<clipPath id="${id}"><path d="${d}"/></clipPath>`);
     return `<g clip-path="url(#${id})">${art}</g>`;
   };
   const stops = (list: readonly (readonly [number, string, number?])[]) =>
@@ -110,7 +119,9 @@ export function definitions(prefix: string) {
       [x1, y1, x2, y2]: readonly [number, number, number, number],
       list: readonly (readonly [number, string, number?])[],
     ) {
-      defs += `<linearGradient id="${prefix}-${name}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`;
+      defs.add(
+        `<linearGradient id="${prefix}-${name}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`,
+      );
       return url(name);
     },
     /** A round gradient at a point, in art units. */
@@ -119,7 +130,9 @@ export function definitions(prefix: string) {
       [cx, cy, r]: readonly [number, number, number],
       list: readonly (readonly [number, string, number?])[],
     ) {
-      defs += `<radialGradient id="${prefix}-${name}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`;
+      defs.add(
+        `<radialGradient id="${prefix}-${name}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`,
+      );
       return url(name);
     },
     /**
@@ -140,7 +153,7 @@ export function definitions(prefix: string) {
       }: { outline?: string; extra?: string; kind?: MarkKind } = {},
     ) {
       const id = `${prefix}-clip${clips++}`;
-      defs += `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
+      defs.add(`<clipPath id="${id}"><path d="${d}"/></clipPath>`);
       return `<path d="${d}" fill="${fill}" stroke="none"${extra}/><g clip-path="url(#${id})" stroke="none">${inner}</g>${outline ? edged(outline, kind) : ""}`;
     },
     /**
@@ -159,7 +172,7 @@ export function definitions(prefix: string) {
       return cut(art, `M${left} ${top}H300V${bottom}H${left}Z`);
     },
     cut,
-    take: () => `<defs>${defs}</defs>`,
+    take: () => `<defs>${[...defs].join("")}</defs>`,
   };
 }
 

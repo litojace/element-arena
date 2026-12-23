@@ -106,7 +106,7 @@ const TODAYS_BLADE = { hilt: [93, 152], tip: [101, 106] } as const;
 /**
  * Tidefin's fin-blade, held point-up in the right hand: its hilt and tip on
  * the arm part (front, and profile drawn for the left-facing view and
- * mirrored for the right). Not seen from behind.
+ * mirrored for the right). From behind: `bladeUnseen`.
  */
 export function bladeLine(k: { back: boolean; side: number }) {
   if (k.side) {
@@ -116,6 +116,13 @@ export function bladeLine(k: { back: boolean; side: number }) {
   }
   return { hx: 134, hy: 153, tx: 151, ty: 92 };
 }
+/**
+ * What a skin puts where the fin-blade was is not seen from behind today; a
+ * redesigned Tidefin holds it past its side, so it shows there too (the arm
+ * part is mirrored from behind, so its front line serves both).
+ */
+export const bladeUnseen = (k: { back: boolean }) =>
+  k.back && !redesignOf("tidefin");
 /**
  * Where Hoa Đăng's lotus lamp opens: the fin-blade's tip in each view
  * (measured; not seen from behind).
@@ -166,7 +173,8 @@ function redesignedSpot(
 export function poleInHand(
   k: Kit,
   name: string,
-  item: (x: number, y: number) => string,
+  /** `turn`: the way the stick points, in degrees from straight down. */
+  item: (x: number, y: number, turn: number) => string,
   /** The stick's own drawing along `d` (a wooden stick by default). */
   stick: (d: string) => string = (d) => k.line(d, "#7a5a3a", 2.2),
 ) {
@@ -192,5 +200,6 @@ export function poleInHand(
       "</g>",
     true,
   );
-  k.put("armR", slungProp(name, item(x, y)));
+  const turn = (Math.atan2(y - gy, x - gx) * 180) / Math.PI - 90;
+  k.put("armR", slungProp(name, item(x, y, turn)));
 }

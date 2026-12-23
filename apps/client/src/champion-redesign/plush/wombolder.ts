@@ -10,17 +10,20 @@ import {
   path,
   stone,
   type Pt,
+  onItsSide,
 } from "../kit";
 import { leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { bodyOf, claws, furOf, glossyNose, headOf, napeTicks } from "./base";
+import { bodyOf, furOf, glossyNose, headOf, napeTicks } from "./base";
 import { moss } from "./garden";
 import { matte, metal, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
-import { RAISED_CLAWS, raisedArms, IN_PAWS } from "./raised-arm";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
+import { HANGING } from "./limb-motion";
+import { RAISED_NAILS, raisedArms } from "./raised-arm";
+import { roundClaws } from "./arm-rest";
 
 /**
  * Wombolder, polished: the stubborn wombat with a boulder on its back. The
@@ -120,7 +123,10 @@ const BOULDER: Record<RedesignView, Boulder> = {
     mossLit: "M113.3 101.6Q122.6 90 135.3 91.1Q149.2 86.5 155 96.9",
   },
 };
-/** An ammonite, half out of the stone: a groove round a ribbed coil. */
+/**
+ * An ammonite, half out of the stone: a groove round a ribbed coil. Set in the
+ * stone (`data-inset`), so a vein in it runs under (skins/line-prints.ts).
+ */
 const fossil = (k: Kit, t: Tones, x: number, y: number, r: number) => {
   const ribs = Array.from({ length: 12 }, (_, i) => {
     const a = (i * Math.PI) / 6,
@@ -128,7 +134,7 @@ const fossil = (k: Kit, t: Tones, x: number, y: number, r: number) => {
         `${(x + Math.cos(a + turn) * out).toFixed(1)} ${(y + Math.sin(a + turn) * out).toFixed(1)}`;
     return `M${at(r * 0.66)}L${at(r * 0.97, 0.16)}`;
   }).join("");
-  return (
+  const coil =
     dot(x + 1, y + 1.4, r + 3.4, r + 3.4, t.rockDeep) +
     oval(
       x,
@@ -151,8 +157,8 @@ const fossil = (k: Kit, t: Tones, x: number, y: number, r: number) => {
       "#ffffff",
       2,
       0.9,
-    )
-  );
+    );
+  return `<g data-inset="1">${coil}</g>`;
 };
 const sprig = (t: Tones, x: number, y: number) =>
   leaf([x, y], [x - 9, y - 12], 3.6, {
@@ -183,7 +189,7 @@ const boulder = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
     ) +
     mark(line(b.cracks, t.p.dark, 2.2, 0.5), "seam") +
     (dir === "up"
-      ? sprig(t, 128, 101)
+      ? onItsSide(sprig(t, 128, 101), dir)
       : dir === "left"
         ? sprig(t, 153, 90)
         : sprig(t, 141, 101)) +
@@ -313,37 +319,29 @@ export const wombolderPolished: Redesign = {
     glow: "#96cf62",
     accent: "#939099",
   },
-  ...PAWS,
+  ...ownArms(ARM_POSES.wombolder, HANGING),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  raisedArms: true,
-  armSeat: IN_PAWS,
-  pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 6.6, 9);
-    const dig = (d: string) => claws(d, palette.dark);
     return {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
           fur: t.fur,
           belly: t.belly,
-          onArm: {
-            left: dig("M91 151l2.4 3.6M87 153.4l1.2 4.2M82 154l-.2 4.2"),
-            right: dig("M109 151l-2.4 3.6M113 153.4l-1.2 4.2M118 154l.2 4.2"),
-            side: dig("M79 149.6l-3.8 2.4M82.6 153l-2.8 3.6M88 154l-1 4.2"),
-          },
+          rest: ARM_POSES.wombolder,
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
             fur: t.fur,
             pad: t.belly,
             sleeve,
-            under: dig(RAISED_CLAWS),
+            under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         wings: boulder(k, t, dir, skin),
         earFar: side
@@ -361,7 +359,7 @@ export const wombolderPolished: Redesign = {
         eyes: back ? "" : side ? look(80) : look(77) + look(123),
         flame: replaced.includes("flame")
           ? ""
-          : pebble(k, t, back ? 88 : side ? 104 : 112),
+          : onItsSide(pebble(k, t, side ? 104 : 112), dir),
         scarf: back ? "" : belt(k, t, side),
       },
       defs: k.take(),

@@ -6956,6 +6956,13 @@ dialog :is(.help-layout) {
   object-fit: fill;
   visibility: hidden;
 }
+@supports (width: round(1.5px, 1px)) {
+  /* Whole pixels, as the Lobby's (lobby.css). */
+  .shop-live-stage canvas {
+    width: round(100%, 1px) !important;
+    height: round(100%, 1px) !important;
+  }
+}
 .shop-live-stage.is-ready canvas {
   visibility: visible;
 }

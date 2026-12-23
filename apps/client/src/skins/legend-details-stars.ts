@@ -1,15 +1,16 @@
+import { turnedRound } from "./one-side";
 import { redesignOf } from "../champion-redesign/registry";
-import { putInPaw } from "./arm-seat";
+import { inPawOr, putInPaw } from "./arm-seat";
 import {
   legendDetails,
   malletHead,
   lanternSpot,
   type Details,
 } from "./legend-details";
-import { SHERIFF_HAT, onPole, type Kit } from "./modern-designs";
+import { SHERIFF_HAT, onPole, surfboardSpot, type Kit } from "./modern-designs";
 import { hatOn } from "./head-fit";
 // Registers the costumes these details are drawn over.
-import { STARS_HATS } from "./modern-stars";
+import { STARS_HATS, milkshakeSpot } from "./modern-stars";
 
 /**
  * Stars & Stripes: each champion's own headwear and prop, worked up (see
@@ -559,8 +560,9 @@ const DETAILS: Details = {
       "#ffffff",
       1.3,
     );
-    // The rosette on the champion's right.
-    const rx = onRight(k, 12);
+    // The rosette on the champion's right; a redesigned one's whole hat is
+    // turned round from behind (one-side-costumes.ts), the rosette with it.
+    const rx = turnedRound(k) ? -12 : onRight(k, 12);
     const ros = (() => {
       if (rx === null) return "";
       const cx0 = x + rx,
@@ -751,9 +753,19 @@ const DETAILS: Details = {
     // The football, tucked at the right side.
     const c = k.C + k.side * 3;
     const side = onRight(k, 15);
-    if (side === null) return;
-    const fx = k.back ? k.C + k.W - 2 : c + (k.side ? k.side * 2 : side),
-      fy = k.B - 9,
+    const at = inPawOr(
+      k,
+      [6, 0],
+      side === null
+        ? null
+        : {
+            part: k.back ? "scarf" : "body",
+            x: k.back ? k.C + k.W - 2 : c + (k.side ? k.side * 2 : side),
+            y: k.B - 9,
+          },
+    );
+    if (!at) return;
+    const { part, x: fx, y: fy } = at,
       rot = k.back ? 30 : k.side ? k.side * -20 : -30;
     const ball =
       `<g transform="rotate(${rot} ${fx} ${fy})">` +
@@ -769,7 +781,7 @@ const DETAILS: Details = {
         .join("") +
       k.line(`M${fx - 4} ${fy + 2}q4 1.6 8 0`, "#b06a3a", 0.8) +
       "</g>";
-    k.put(k.back ? "scarf" : "body", ball);
+    k.put(part, ball);
   },
   // Space Ranger: mission-star caps on the headset's cups in chrome rings,
   // banded antenna, a mic boom with a lit tip; twin rocket tanks on the back
@@ -1028,9 +1040,7 @@ const DETAILS: Details = {
       k.put("flame", arm + xs.map(lens).join("") + studs);
     }
     // The surfboard: drawn where the costume draws it, in its tilt.
-    const s = k.side ? -k.side : -1;
-    const bx = k.back ? k.C : k.C + s * (k.side ? 34 : 58),
-      by = k.back ? k.T + 4 : k.T - 10;
+    const { x: bx, y: by, s } = surfboardSpot(k);
     const board =
       `<g transform="rotate(${s * 18} ${bx} ${by})">` +
       `<ellipse cx="${bx}" cy="${by}" rx="6" ry="27.4" fill="none" stroke="#ff8a3a" stroke-width="1.8"/>` +
@@ -1212,12 +1222,11 @@ const DETAILS: Details = {
             );
           })();
     k.put("flame", hat.wrap(cap + pin));
-    if (k.back) return;
-    const c = k.C + k.side * 3;
-    const mx = c + (k.side ? k.side * 5 : 11),
-      my = k.T + 12;
+    const glass = milkshakeSpot(k);
+    if (!glass) return;
+    const { part, x: mx, y: my } = glass;
     k.put(
-      "body",
+      part,
       [0.25, 0.55, 0.85]
         .map((t) =>
           k.line(

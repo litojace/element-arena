@@ -16,8 +16,10 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { armIn, wristOf } from "./arm-rest";
+import { ownArms } from "./own-arms";
+import { ARM_POSES } from "./arm-poses";
+import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { RAISED_WRIST, raisedArms } from "./raised-arm";
 
@@ -86,10 +88,19 @@ const wick = (k: Kit, t: Tones, x: number, y: number) =>
 
 // ----------------------------------------------------------------------- Rock
 /** A fat, blunt horn of dark rock, glowing toward its tip. */
-const horn = (k: Kit, t: Tones, place: (d: string) => string, name: string) => {
-  const d = place(
-    "M122 72Q135 67 141 54Q145 44 151 41Q157 45 154 58Q149 75 137 83Q128 87 122 80Q119 75 122 72Z",
-  );
+const HORN =
+  "M122 72Q135 67 141 54Q145 44 151 41Q157 45 154 58Q149 75 137 83Q128 87 122 80Q119 75 122 72Z";
+/** Without its foot, which the head hides: a smaller texture. */
+const HORN_FAR =
+  "M130 68Q138 63 141 54Q145 44 151 41Q157 45 154 58Q151 68 145 76H130Z";
+const horn = (
+  k: Kit,
+  t: Tones,
+  place: (d: string) => string,
+  name: string,
+  shape = HORN,
+) => {
+  const d = place(shape);
   return k.form(
     d,
     k.linear(
@@ -297,19 +308,22 @@ export const cindrakePolished: Redesign = {
     glow: "#ffd24d",
     accent: "#4b2620",
   },
-  ...PAWS,
+  ...ownArms(ARM_POSES.cindrake, HANGING),
   tailLift: 0.12,
   wingSpread: 1.06,
-  raisedArms: true,
   crestForward: 13,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  pivots: jointsOf(),
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
       side = dir === "left";
+    /** The bracer on the wrist of an arm at rest. */
+    const worn = (left: boolean) => {
+      const { x, y, angle } = wristOf(armIn(ARM_POSES.cindrake, dir, left));
+      return bracer(k, t, x, y, angle);
+    };
     // Raised beside the head, as today's are.
     const wings = group(
       wing(k, t),
@@ -321,6 +335,7 @@ export const cindrakePolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          rest: ARM_POSES.cindrake,
           torso: NECKED,
           marks: {
             down: throat(t, 100, 92) + scales(t, 100, 18),
@@ -328,8 +343,9 @@ export const cindrakePolished: Redesign = {
             up: backMark("plates", plates(k, t), skin),
           },
           onArm: {
-            left: back ? "" : bracer(k, t, 81, 147, -58),
-            side: bracer(k, t, 88.5, 146, 58),
+            left: back ? "" : worn(true),
+            right: back ? "" : worn(false),
+            side: side ? worn(false) : "",
           },
         }),
         ...(arms === "raised" &&
@@ -343,9 +359,9 @@ export const cindrakePolished: Redesign = {
         wings: side ? wings : wings + mirrored(wings),
         earFar: side
           ? // The far horn grows from behind the flames.
-            k.tucked(
-              group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)"),
-              { bottom: 66 },
+            group(
+              horn(k, t, shift(0), "hornFar", HORN_FAR),
+              "translate(-36 -9)",
             )
           : horn(k, t, shift(0), "hornR") +
             mirrored(horn(k, t, shift(0), "hornL")),

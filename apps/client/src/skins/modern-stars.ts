@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, onPole, torso, type Design, type Kit } from "./modern-designs";
 import type { HatOptions } from "./head-fit";
+import { inPawOr } from "./arm-seat";
 import { asideOnBack } from "./aside-on-back";
 import { hoodWorn, parkaHood } from "./parka-hood";
 import { footballHelmet } from "./football-helmet";
@@ -16,6 +17,9 @@ const RED = "#c8323a",
   CREAM = "#f7f1e1",
   GOLD = "#f2c14e";
 const cx = (k: Kit) => k.C + k.side * 3;
+/** The soda fountain's shake (Lumoth), its rim's middle; not on today's back. */
+export const milkshakeSpot = (k: Kit) =>
+  inPawOr(k, [4, -8], k.back ? null : { part: "body", x: cx(k) + (k.side ? k.side * 5 : 11), y: k.T + 12 });
 /**
  * The brimmed hats of the collection, worn on the head's own outline
  * (hatOn): legend-details-stars.ts draws their bands and pins from the same.
@@ -83,11 +87,13 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
     else {
       const c = cx(k);
       k.put("body", torso(k, dress, k.path(`M${c - 11} ${k.T + 4}H${c + 11}L${c + 13} ${k.B + 4}H${c - 13}Z`, "#ffffff", k.ink, 0.7) + k.path(`M${c - 9} ${k.T - 1}L${c} ${k.T + 6}L${c + 9} ${k.T - 1}Z`, "#ff6fae", k.ink, 0.6)));
+    }
+    const glass = milkshakeSpot(k);
+    if (glass) {
       // A sundae glass on its stem: a strawberry shake, whipped cream, a
       // cherry and the neon straw.
-      const mx = c + (k.side ? k.side * 5 : 11),
-        my = k.T + 12;
-      k.put("body", k.path(`M${mx - 5.4} ${my}h10.8l-2.6 9.6h-5.6Z`, "#ffb3cf", k.ink, 0.6) + k.line(`M${mx} ${my + 9.6}v2.6`, "#e8f4f6", 1.6) + `<ellipse cx="${mx}" cy="${my + 12.6}" rx="3.6" ry="1.2" fill="#e8f4f6" stroke="${k.ink}" stroke-width="0.5"/>` +
+      const { part, x: mx, y: my } = glass;
+      k.put(part, k.path(`M${mx - 5.4} ${my}h10.8l-2.6 9.6h-5.6Z`, "#ffb3cf", k.ink, 0.6) + k.line(`M${mx} ${my + 9.6}v2.6`, "#e8f4f6", 1.6) + `<ellipse cx="${mx}" cy="${my + 12.6}" rx="3.6" ry="1.2" fill="#e8f4f6" stroke="${k.ink}" stroke-width="0.5"/>` +
         k.path(`M${mx - 5.6} ${my}q0 -3.4 3 -3.4q1 -2.6 3 -2.4q2.4 -0.4 2.8 2.2q2.8 0.4 2.4 3.6Z`, "#fff6f0", k.ink, 0.6) + k.circle(mx + 1, my - 6.6, 1.8, RED, k.ink, 0.5) + k.line(`M${mx + 1.4} ${my - 8.2}q0.6 -2 2 -2.6`, "#3f8a4f", 0.7) +
         k.lume("pulse", k.line(`M${mx - 1.6} ${my - 1}l-2.6 -11`, "#59f0ff", 1.6), 0, "#59f0ff"));
     }

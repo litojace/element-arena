@@ -4,11 +4,16 @@ import { skinSuffix } from "../../../apps/client/src/animation/assets";
 import type { RigLook } from "../../../apps/client/src/animation/rig-drawings";
 
 export interface Fight {
-  mode: "duel" | "teams";
+  mode: "duel" | "teams" | "ffa";
   court: string;
   cast: CharacterId[];
   /** What they wear, in the cast's order (the first wins), at its last stage. */
   skins?: { name: string; ids: string[] };
+  /**
+   * They stand in a row from here on, clear of the court's props and the
+   * controls, and look at the player, to the left and away: no fight.
+   */
+  standing?: { x: number; y: number };
 }
 /** A pale court and a dark one. */
 export const COURTS = {
@@ -16,7 +21,7 @@ export const COURTS = {
   "lantern-yard": "Lantern Yard, a dark court",
 } as const;
 /** Colors close together in one fight, to see whether they get mixed up. */
-const CASTS: Record<Fight["mode"], CharacterId[]> = {
+const CASTS: Record<"duel" | "teams", CharacterId[]> = {
   duel: ["pyranda", "cindrake"],
   teams: ["glacelle", "tidefin", "astrabun", "duskveil"],
 };

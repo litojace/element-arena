@@ -10,8 +10,11 @@ import {
 import { RIG_BOUNDS as POLISHED_BOUNDS } from "../../../apps/client/src/animation/rig-bounds.polished.data";
 import type { RigBoundsData } from "../../../apps/client/src/animation/rig-bounds";
 
-/** The first sketches, or direction A ("polished"). */
-const CASTS = { sketch: REDESIGNS, polished: POLISHED };
+/** The first sketches, and direction A ("polished"). */
+const CASTS = {
+  sketch: REDESIGNS,
+  polished: POLISHED,
+};
 export type RedesignCast = keyof typeof CASTS;
 /** Their measured crops (scripts/rig-bounds), where a cast has been measured. */
 const BOUNDS: Partial<Record<RedesignCast, RigBoundsData>> = {

@@ -244,7 +244,10 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     const peak = k.back
       ? ""
       : k.side
-        ? k.path(`M${x + k.side * r * 0.5} ${y + sag * 0.9}Q${x + k.side * (r + 9)} ${y + 1} ${x + k.side * (r + 10)} ${y + 5}Q${x + k.side * r * 0.8} ${y + 5.5} ${x + k.side * r * 0.3} ${y + sag + 2}Z`, "#2a2a36")
+        ? redesignOf(k.id)
+          ? // From the foot of the hat's front, over a head that falls away.
+            k.path(`M${x + k.side * r} ${y - 2.5}Q${x + k.side * (r + 9)} ${y - 1} ${x + k.side * (r + 12)} ${y + 4.5}Q${x + k.side * r * 0.75} ${y + 4.5} ${x + k.side * r * 0.1} ${y + sag}Z`, "#2a2a36")
+          : k.path(`M${x + k.side * r * 0.5} ${y + sag * 0.9}Q${x + k.side * (r + 9)} ${y + 1} ${x + k.side * (r + 10)} ${y + 5}Q${x + k.side * r * 0.8} ${y + 5.5} ${x + k.side * r * 0.3} ${y + sag + 2}Z`, "#2a2a36")
         : k.path(`M${x - r + 2} ${y + sag * 0.5}Q${x} ${y + sag + 7} ${x + r - 2} ${y + sag * 0.5}Q${x} ${y + sag + 1.5} ${x - r + 2} ${y + sag * 0.5}Z`, "#2a2a36");
     k.put("flame", hat.wrap(
       k.path(`M${x} ${hat.top + 1}C${x - 6} ${hat.top - 7} ${x - 2} ${hat.top - 17} ${x + 4} ${hat.top - 19}C${x + 2} ${hat.top - 11} ${x + 6} ${hat.top - 5} ${x} ${hat.top + 1}Z`, "#ffffff") +

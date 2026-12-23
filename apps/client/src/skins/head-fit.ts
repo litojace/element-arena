@@ -509,6 +509,12 @@ export function coneOn(
 }
 
 /**
+ * How far behind the head's middle a redesigned Astrabun's moon hangs in
+ * profile, before a third of its radius: past the far ear, which hides 20 to
+ * 29% of it (measured; at 31 it hid more than half).
+ */
+const EARS_BACK = 40;
+/**
  * Where a round backdrop of radius `r` (a full moon) sits behind the head,
  * so in profile the head and its ears never hide more than about a third
  * of it (lead, 14 Dec: Astrabun's moon was 70–90% behind its head and ears
@@ -527,7 +533,9 @@ export function backdropBehindHead(
 ): { x: number; y: number; mark: string } {
   let x = k.hx,
     y = frontY;
-  if (k.side) {
+  // Behind a redesigned head it hangs at one height in every view.
+  if (k.side && redesignOf(k.id)) x -= k.side * (EARS_BACK + r / 3);
+  else if (k.side) {
     y = headOutline(k).brow;
     const [left, right] = headSpan(k, y);
     x = k.side < 0 ? right + r / 3 : left - r / 3;

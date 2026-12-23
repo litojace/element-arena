@@ -10,7 +10,7 @@ import {
   creatureSvgRenderer,
   proportioned,
 } from "../../apps/client/src/creature-design";
-import { drawnShapes } from "../../apps/client/src/skins/svg-points";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { fakeRig, type Drawn } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -59,7 +59,7 @@ describe("where a redesigned champion casts from", () => {
     for (const dir of ["down", "left", "up"] as const) {
       const { part, at } = castingHand(design, dir),
         [x, y] = proportioned(part, ...at),
-        reach = [...drawnShapes(creatureSvgRenderer(id, dir)(part))].flat();
+        reach = [...shapesOf(creatureSvgRenderer(id, dir)(part))].flat();
       const nearest = Math.min(
         ...reach.map(([px, py]) => Math.hypot(px - x, py - y)),
       );
@@ -68,8 +68,12 @@ describe("where a redesigned champion casts from", () => {
   });
 });
 
-/** From behind, their hand or wing is out past the body, light and all. */
-const HAND_OUT: CharacterId[] = ["mossloth", "duskveil", "coilemur"];
+/**
+ * From behind, their hand or wing is out past the body, light and all. A paw
+ * that hangs at the side (plush/arm-poses.ts) has its light behind it, glowing
+ * round it.
+ */
+const HAND_OUT: CharacterId[] = ["mossloth", "duskveil"];
 type Move = "basic" | "skill1" | "skill3";
 /** Facing away, up the court. */
 const BACK = -Math.PI / 2;
@@ -92,15 +96,43 @@ describe("a redesigned champion's cast", () => {
 
   it.each(IDS)("%s: shines from in front of its body, in every view", (id) => {
     useRedesign(id, POLISHED[id]!);
-    // Facing you or side on, the light is before the body; from behind the
-    // body, shell and tail are before the light, so it shows past the outline.
-    expect(over(id, Math.PI / 2), "front").toEqual([true]);
-    expect(over(id, 0), "side").toEqual([true]);
-    expect(over(id, BACK), "back").toEqual([HAND_OUT.includes(id)]);
+    // Facing you or side on, the light at the hand is before the body and the
+    // rest glows round it from behind; from behind the body, shell and tail
+    // are before the light, so it shows past the outline.
+    expect(over(id, Math.PI / 2), "front").toEqual([true, false]);
+    expect(over(id, 0), "side").toEqual([true, false]);
+    expect(over(id, BACK), "back").toEqual(
+      HAND_OUT.includes(id) ? [true, false] : [false],
+    );
+  });
+  // Voltkit's ultimate in Goldmend: a light as big as the move hid its chest,
+  // sleeves and costume for the whole of it.
+  it.each(IDS)("%s: a bigger move glows wider, not over the body", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    const reach = (move: Move, front: boolean) => {
+      const { frame, start, depth } = fakeRig(id);
+      frame(START - 16, { angle: Math.PI / 2 });
+      start(move, START);
+      frame(START + 90, { angle: Math.PI / 2 });
+      const drawn = frame(START + 110, { angle: Math.PI / 2 }).filter(
+        ([, , at]) => at > depth() === front,
+      );
+      const { color } = CHARACTERS[id];
+      return Math.max(
+        ...drawn.flatMap(([name, args], i) =>
+          name === "fillStyle" &&
+          args[0] === color &&
+          drawn[i + 1]?.[0] === "fillCircle"
+            ? [drawn[i + 1][1][2] as number]
+            : [],
+        ),
+      );
+    };
+    expect(reach("skill3", true)).toBeCloseTo(reach("basic", true), 1);
+    expect(reach("skill3", false)).toBeGreaterThan(1.4 * reach("basic", false));
   });
   it.each([
     ["mossloth", "skill1"],
-    ["coilemur", "skill1"],
     ["duskveil", "skill3"],
   ] as const)(
     "%s: %s holds the hand in, so its light is behind",
