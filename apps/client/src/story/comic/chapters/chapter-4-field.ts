@@ -141,8 +141,8 @@ export const CHAPTER_4_FIELD: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.field.popped",
-              left: 40,
-              right: 3,
+              left: 24,
+              right: 48,
               top: 8,
               at: 1900,
             },
