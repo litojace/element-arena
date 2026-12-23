@@ -10,3 +10,11 @@ Taken in the visual harness's Plaza with the 2.0 cast (VISUAL_CAST=polished),
 
 There are no before/after pairs of the painted Plaza: its 272 pictures are byte
 for byte the same with today's cast and with the 2.0 cast.
+
+## Raised arms (claude/plaza-2-0 at 1239da5)
+
+- `wave/wave-18-three-views.png`: the wave at 0.75 s, all 18, front, side and
+  back at the Plaza's own size (84 px sprite), then the hardest four at 4x.
+  Drawn by the Plaza's rig on a plain ground. The game plays emotes from the
+  front only.
+- `wave/fishing-rod-18.png`: all 18 fishing on the dock, cut from the Plaza.
