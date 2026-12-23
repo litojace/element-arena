@@ -14,10 +14,12 @@ import { redrawnAssets } from "./redrawn-assets";
 const EMPTY = "~empty-handed";
 /**
  * The held piece, and its light before it: a disc of the champion's shine, or
- * one marked as light, maybe with the cord the piece hangs by after it.
+ * one marked as light, maybe with the cord the piece hangs by after it. A
+ * mallet's head is marked apart from its handle (art/held-piece.ts): it goes
+ * too.
  */
 const HELD =
-  /(?:<(?:circle|ellipse)\b[^>]*(?:url\(#[^)]*shine\)|data-light="1")[^>]*\/>(<path\b[^>]*\/>)?)?<g data-held="1">[\s\S]*?<\/g>/g;
+  /(?:<(?:circle|ellipse)\b[^>]*(?:url\(#[^)]*shine\)|data-light="1")[^>]*\/>(<path\b[^>]*\/>)?)?<g data-held="(?:1|head)">[\s\S]*?<\/g>/g;
 
 /** The champion's own look, empty-handed: every facing's textures. */
 export const emptyHandedAssets = (champion: CharacterId): RigAsset[] =>

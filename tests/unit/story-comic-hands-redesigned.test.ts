@@ -2,6 +2,7 @@
 // order in the same hand: the blade lay over the order and hid its seal.
 import { afterEach, describe, expect, it } from "vitest";
 import { rigAssets } from "../../apps/client/src/animation/assets";
+import { astrabunPolished } from "../../apps/client/src/champion-redesign/plush/astrabun";
 import { duskveilPolished } from "../../apps/client/src/champion-redesign/plush/duskveil";
 import { tidefinPolished } from "../../apps/client/src/champion-redesign/plush/tidefin";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
@@ -73,5 +74,21 @@ describe("the 2.0 Duskveil without its lantern", () => {
     expect(empty).toContain(cord);
     expect(empty).not.toContain("data-light");
     expect(empty).not.toContain("data-held");
+  });
+});
+
+// Its mochi in its paw at the evening table, and the mallet's head still in
+// the air before its face: only the handle had gone.
+describe("the 2.0 Astrabun without its mallet", () => {
+  afterEach(() => useRedesign("astrabun", null));
+
+  it("has put away the mallet's head with its handle", () => {
+    useRedesign("astrabun", astrabunPolished);
+    const holds = (of: ReturnType<typeof rigAssets>, piece: string) =>
+      of.some((a) => drawingOf(a).includes(`data-held="${piece}"`));
+    expect(holds(rigAssets("astrabun"), "head")).toBe(true);
+    const empty = emptyHandedAssets("astrabun");
+    expect(holds(empty, "head")).toBe(false);
+    expect(holds(empty, "1")).toBe(false);
   });
 });
