@@ -37,8 +37,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.hall.rewardTotal": "{earned}/{total} premios",
   "raid.hall.filters": "Filtrar jefes",
   "raid.hall.loading": "Cargando tus récords de raid…",
-  "raid.hall.problem":
-    "{problem} Las raids se pueden jugar igual; guardar premios necesita la actualización de la base de datos (migraciones 007–009) y el almacenamiento del servidor configurado.",
   "raid.hall.login": "Inicia sesión para guardar victorias y premios.",
   "raid.hall.bosses": "Jefes",
   "raid.hall.emptyTitle": "Ya superaste a todos los jefes de aquí",

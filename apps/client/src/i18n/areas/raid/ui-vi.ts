@@ -37,8 +37,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.hall.rewardTotal": "{earned}/{total} phần thưởng",
   "raid.hall.filters": "Lọc boss",
   "raid.hall.loading": "Đang tải thành tích raid của bạn…",
-  "raid.hall.problem":
-    "{problem} Raid vẫn chơi được nha; phần thưởng được lưu cần bản cập nhật cơ sở dữ liệu (migration 007–009) và cấu hình lưu trữ trên máy chủ.",
   "raid.hall.login": "Đăng nhập để lưu lượt hạ boss và phần thưởng.",
   "raid.hall.bosses": "Boss",
   "raid.hall.emptyTitle": "Boss ở đây bạn hạ hết rồi",

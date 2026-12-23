@@ -1244,8 +1244,6 @@ const lines: Lines<typeof shop> = {
   "shop.title.grandmaster": "Đại Kiện Tướng",
   "shop.title.international-grandmaster": "Đại Kiện Tướng Quốc Tế",
   "shop.title.legendary-grandmaster": "Đại Kiện Tướng Huyền Thoại",
-  "shop.title.wingbreaker": "Bẻ Cánh",
-  "shop.title.lone-phoenix": "Phượng Hoàng Cô Độc",
   "shop.title.green-thumb": "Tay Xanh",
   "shop.title.master-grower": "Bậc Thầy Trồng Trọt",
   "shop.title.harvest-legend": "Huyền Thoại Mùa Gặt",

@@ -1278,8 +1278,6 @@ export const shop = {
   "shop.title.grandmaster": "Grandmaster",
   "shop.title.international-grandmaster": "International Grandmaster",
   "shop.title.legendary-grandmaster": "Legendary Grandmaster",
-  "shop.title.wingbreaker": "Wingbreaker",
-  "shop.title.lone-phoenix": "Lone Phoenix",
   "shop.title.green-thumb": "Green Thumb",
   "shop.title.master-grower": "Master Grower",
   "shop.title.harvest-legend": "Harvest Legend",
