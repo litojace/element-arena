@@ -196,6 +196,9 @@ line; say so, and it is looked at again.
   about 85. A Lobby line: 44. A stage's name: about 30.
 - A rule on a stage card fits one row at 667×375, about 36 letters in Spanish.
   Measure it on the card: characters alone misled us once.
+- A star goal's number stays with the word after it ("40 s"): the game holds
+  them together (`holdNumbers` in `story-goal-words.ts`, from
+  `goal-numbers.patch` here), so a goal is written with plain spaces.
 - No `<`, `>`, `"` or `&`. A fight line (`story.line.*`) starts with
   "Name: ", in the language's own colon.
 - `python3 docs/story/read-through/words.py chapter-N <branch>` checks the
