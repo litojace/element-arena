@@ -79,12 +79,6 @@ const RING_KNOWN: Record<string, string[]> = {
 /** Half the walked line's width and a hair, in painting units
  *  (story-trail.css). */
 const LINE_HALF = 4;
-/** What still reaches up into the line, by how much: to move at that
- *  chapter's next painting (docs/story-trail.md). */
-const LINE_KNOWN: Readonly<Record<string, readonly string[]>> = {
-  c2: ["ch2.opening: crate 5", "c2-s2: crate 1"],
-};
-
 describe("the story trails' painted pictures", () => {
   const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
 
@@ -292,7 +286,7 @@ describe("the story trails' painted pictures", () => {
             ? [`${frame.ids[stop]}: ${kind} ${Math.round(low - box.y0)}`]
             : [];
         });
-        expect(bad).toEqual(LINE_KNOWN[chapter.id] ?? []);
+        expect(bad).toEqual([]);
       });
 
       it("size everything by its depth: nearer is bigger", () => {
