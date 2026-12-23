@@ -59,6 +59,14 @@
   margin-top: -0.35em;
   line-height: 1.25;
 }
+/* A title's letters are filled by a gradient (plaza.css), painted only as
+   high as the font's own box: the second mark of Ấ, Ề and Ố, above it, was
+   never painted and "ĐẤU TRƯỜNG" read "ĐÂU TRƯỜNG"; the dot of Ị ended on
+   its lower edge. Room on inline words takes the paint with it and moves
+   nothing. */
+:root[data-ui="poster"]:lang(vi) .title-tag:is(.is-fit, .is-wrap) > span {
+  padding-block: 0.3em 0.15em;
+}
 /* An open seat's word (INVITE, "Mời"): the room goes as the word does, on
    a seat too small for it (lobby.css: its max-height closes to 0 there, and
    room left above would show the word's marks). */

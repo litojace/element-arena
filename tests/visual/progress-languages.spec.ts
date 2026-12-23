@@ -166,10 +166,11 @@ const tilesOverfull = (page: Page) =>
   );
 
 /** The rewards' names with less than 1 px round their marks: over the
- *  highest, under the lowest dot, or between two lines. */
+ *  highest, under the lowest dot, between two lines, or past a title's
+ *  gradient paint. */
 const tightNames = async (page: Page) =>
   (await namesRoom(page, ".journey-prize b"))
-    .filter((n) => Math.min(n.above, n.below, n.between) < 1)
+    .filter((n) => Math.min(n.above, n.below, n.between, n.paint) < 1)
     .map((n) => JSON.stringify(n));
 
 /**
