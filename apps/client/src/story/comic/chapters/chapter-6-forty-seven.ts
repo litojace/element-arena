@@ -51,7 +51,6 @@ export const CHAPTER_6_FORTY_SEVEN: Comic = {
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              moods: [{ at: 5400, mood: "happy" }],
               spot: { x: 76, bottom: 13, height: 24 },
             },
           ],
