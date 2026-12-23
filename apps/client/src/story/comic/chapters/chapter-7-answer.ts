@@ -124,7 +124,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               mood: "happy",
               light: 0.4,
               noShadow: true,
-              spot: { x: 50, bottom: 14, height: 18, width: 34 },
+              spot: { x: 50, bottom: 18, height: 17, width: 34 },
             },
             {
               who: "fizz",
@@ -133,7 +133,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               mood: "focus",
               moods: [{ at: 500, mood: "happy" }],
               noShadow: true,
-              spot: { x: 30, bottom: 2, height: 60 },
+              spot: { x: 30, bottom: 6.5, height: 57 },
             },
             {
               who: "crackle",
@@ -142,7 +142,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               mood: "normal",
               moods: [{ at: 2900, mood: "happy" }],
               noShadow: true,
-              spot: { x: 70, bottom: 2, height: 60 },
+              spot: { x: 70, bottom: 6.5, height: 57 },
             },
           ],
           bubbles: [
@@ -241,7 +241,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               pose: "idle",
               mood: "happy",
               noShadow: true,
-              spot: { x: 50, bottom: 10, height: 24, width: 44 },
+              spot: { x: 50, bottom: 12.1, height: 23.2, width: 44 },
             },
             {
               who: "fizz",
@@ -249,7 +249,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               facing: "right",
               mood: "happy",
               noShadow: true,
-              spot: { x: 27, bottom: 4, height: 56 },
+              spot: { x: 27, bottom: 6.3, height: 54 },
             },
             {
               who: "crackle",
@@ -257,7 +257,7 @@ export const CHAPTER_7_ANSWER: Comic = {
               facing: "left",
               mood: "hurt",
               noShadow: true,
-              spot: { x: 73, bottom: 4, height: 56 },
+              spot: { x: 73, bottom: 6.3, height: 54 },
             },
           ],
           bubbles: [

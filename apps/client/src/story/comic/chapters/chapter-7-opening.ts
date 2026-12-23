@@ -506,7 +506,7 @@ export const CHAPTER_7_OPENING: Comic = {
               moods: [{ at: 500, mood: "hurt" }],
               tilt: 168,
               noShadow: true,
-              spot: { x: 60, bottom: 16, height: 36 },
+              spot: { x: 60, bottom: 17, height: 36 },
             },
             {
               who: "coilemur",
@@ -514,7 +514,7 @@ export const CHAPTER_7_OPENING: Comic = {
               facing: "left",
               mood: "normal",
               noShadow: true,
-              spot: { x: 46.5, bottom: 4, height: 60 },
+              spot: { x: 46.5, bottom: 5, height: 60 },
             },
           ],
           bubbles: [

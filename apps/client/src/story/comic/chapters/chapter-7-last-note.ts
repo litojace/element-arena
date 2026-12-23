@@ -23,9 +23,9 @@ const HUNT: ComicActor[] = [
     mood: "happy",
     spot: { x: 12, bottom: 24, height: 20 },
   },
-  { who: "halcyra", pose: "idle", spot: { x: 19, bottom: 24, height: 20 } },
-  { who: "lumoth", pose: "idle", spot: { x: 26.5, bottom: 24, height: 19.5 } },
-  { who: "tidefin", pose: "idle", spot: { x: 35.4, bottom: 24, height: 20.5 } },
+  { who: "halcyra", pose: "idle", spot: { x: 20.5, bottom: 24, height: 20 } },
+  { who: "lumoth", pose: "idle", spot: { x: 27.8, bottom: 24, height: 19.5 } },
+  { who: "tidefin", pose: "idle", spot: { x: 36.3, bottom: 24, height: 20.5 } },
   {
     who: "you",
     pose: "idle",
@@ -583,8 +583,8 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
             { at: 900, cue: "breeze" },
           ],
           camera: {
-            from: { x: 10, y: 0, zoom: 1.24 },
-            to: { x: -7.5, y: 0, zoom: 1.24 },
+            from: { x: 12, y: -3, zoom: 1.24 },
+            to: { x: -7.5, y: -3, zoom: 1.24 },
             ms: 4000,
           },
           actors: [...HUNT],

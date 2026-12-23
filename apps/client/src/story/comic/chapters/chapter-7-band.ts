@@ -146,8 +146,8 @@ export const CHAPTER_7_BAND: Comic = {
           width: 1,
           ms: 5600,
           camera: {
-            from: { x: 14, y: 0, zoom: 1.42 },
-            to: { x: -22, y: 0, zoom: 1.46 },
+            from: { x: 14, y: -6, zoom: 1.42 },
+            to: { x: -22, y: -6, zoom: 1.46 },
             ms: 2600,
           },
           actors: [
@@ -206,28 +206,28 @@ export const CHAPTER_7_BAND: Comic = {
               pose: "idle",
               facing: "up",
               echo: true,
-              spot: { x: 20, bottom: 3, height: 46 },
+              spot: { x: 20, bottom: 6, height: 43 },
             },
             {
               who: "voltkit",
               pose: "idle",
               facing: "up",
               echo: true,
-              spot: { x: 35, bottom: 3, height: 41 },
+              spot: { x: 35, bottom: 6, height: 38 },
             },
             {
               who: "auralynx",
               pose: "idle",
               facing: "up",
               echo: true,
-              spot: { x: 50, bottom: 3, height: 46 },
+              spot: { x: 50, bottom: 6, height: 43 },
             },
             {
               who: "amp",
               pose: "idle",
               facing: "left",
               mood: "hurt",
-              spot: { x: 76, bottom: 9.5, height: 39 },
+              spot: { x: 76, bottom: 12.2, height: 36 },
             },
           ],
           bubbles: [
@@ -266,8 +266,7 @@ export const CHAPTER_7_BAND: Comic = {
               facing: "right",
               mood: "happy",
               layer: "near",
-              noShadow: true,
-              spot: { x: 27, bottom: 1, height: 48 },
+              spot: { x: 27, bottom: 10.5, height: 38 },
             },
           ],
           bubbles: [

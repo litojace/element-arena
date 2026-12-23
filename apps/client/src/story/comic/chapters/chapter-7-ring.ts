@@ -44,7 +44,7 @@ export const CHAPTER_7_RING: Comic = {
               mood: "happy",
               tilt: -24,
               noShadow: true,
-              spot: { x: 31, bottom: -3, height: 46 },
+              spot: { x: 34, bottom: 4.5, height: 44 },
             },
             {
               who: "you",
