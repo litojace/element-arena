@@ -1,6 +1,7 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { putInPaw } from "./arm-seat";
 import { pastNewHead } from "./head-stretch";
+import { turnedRound, turnOver } from "./one-side";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -729,24 +730,25 @@ export const MEX: Record<CharacterId, Design> = {
         return marigold(k, mx, my - 3.4, r);
       })
       .join("");
-    k.put(
-      "flame",
+    const worn =
       hat.wrap(
         k.path(hat.brim, BLACK, k.ink, 1) +
           k.path(hat.brimAt(0.8), "none", "#4a4460", 0.7) +
           k.path(hat.crown, BLACK, k.ink, 0.8) +
           k.line(hat.ring(3.4, -0.96, 0.96), PINK, 1.6),
       ) +
-        // The plume stands on the hat, the marigolds are heaped on its brim.
-        hat.drape(
-          k.path(
-            `M${px} ${py}Q${f(px + 18)} ${f(py - 24)} ${f(px + 34)} ${f(py - 16)}Q${f(px + 18)} ${f(py - 12)} ${f(px + 5)} ${f(py + 3)}Z`,
-            "#e8e0f0",
-            k.ink,
-            0.6,
-          ) + k.lume("pulse", heap, 0, "#ffc04a"),
-        ),
-    );
+      // The plume stands on the hat, the marigolds are heaped on its brim.
+      hat.drape(
+        k.path(
+          `M${px} ${py}Q${f(px + 18)} ${f(py - 24)} ${f(px + 34)} ${f(py - 16)}Q${f(px + 18)} ${f(py - 12)} ${f(px + 5)} ${f(py + 3)}Z`,
+          "#e8e0f0",
+          k.ink,
+          0.6,
+        ) + k.lume("pulse", heap, 0, "#ffc04a"),
+      );
+    // From behind it is turned round where it sits: the hood leans, so its
+    // middle there is not the head's.
+    k.put("flame", turnedRound(k) ? turnOver(worn, hat.on(0, 0)[0]) : worn);
     marigoldBasket(k);
   },
   // Luchador, the masked wrestler: a sparkly cape in lightning colours, a

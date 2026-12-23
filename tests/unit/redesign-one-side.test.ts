@@ -8,6 +8,7 @@ import {
   creatureSvg,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
+import { outlineSpan } from "../../apps/client/src/skins/head-fit";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { sameSideBehind } from "./one-sided-pieces";
 
@@ -165,6 +166,28 @@ describe("a thing worn on one side", () => {
     };
     expect(tip(down)).toBeGreaterThan(106);
     expect(tip(up)).toBeCloseTo(200 - tip(down), 0);
+  });
+
+  it("the blossoms of the moonlit tea are pinned to the head from behind", () => {
+    const loose: string[] = [];
+    let seen = 0;
+    for (const id of IDS) {
+      useRedesign(id, POLISHED[id]!);
+      const flame = creatureLayers(id, "up", "normal", {
+        skin: `${id}-moonlit-tea`,
+        stage: 1,
+      }).layers.flame;
+      // The heart of the larger blossom, drawn in place (not turned over).
+      const heart = /<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.95/.exec(flame);
+      if (!heart) continue;
+      seen++;
+      const [x, y] = [Number(heart[1]), Number(heart[2])];
+      const [left] = outlineSpan(REDESIGN_HEAD_SHAPE[id].up, y);
+      if (flame.includes("matrix(-1 0 0 1") || x < left || x > 100)
+        loose.push(`${id}: ${x} at ${y}, the head starts at ${left}`);
+    }
+    expect(loose).toEqual([]);
+    expect(seen).toBeGreaterThan(5);
   });
 
   it("Shadopus's mask is knotted on the side its ends blow from", () => {

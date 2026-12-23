@@ -12,11 +12,6 @@ import { UNDER } from "./rare-fashion";
  * placed in its own drawing instead.
  */
 
-/** What a collection puts on one side of every champion, by layer. */
-const COLLECTIONS: Record<string, readonly CreaturePart[]> = {
-  // The blossoms pinned at the side of the head.
-  "moonlit-tea": ["flame"],
-};
 /**
  * Costumes that draw a one-sided piece the same way in front and from behind,
  * by the layer it is on: a pin, a feather, an aerial, a hat's tilt.
@@ -39,7 +34,6 @@ const COSTUMES: Record<string, readonly CreaturePart[]> = {
   "terradon-bonsai": ["flame"],
   "terradon-hua-yun": ["flame"],
   "terradon-tank-mk2": ["flame"],
-  "duskveil-alma-mexicana": ["flame"],
   "duskveil-arirang": ["flame"],
   "duskveil-starlight-idol": ["flame"],
   "pyranda-chestnut-grove": ["flame"],
@@ -85,11 +79,8 @@ export function onTheirSide(
   skin: string,
   pieces: [CreaturePart, string][],
 ): [CreaturePart, string][] {
-  const parts = [
-    ...(COSTUMES[skin] ?? []),
-    ...(COLLECTIONS[skin.slice(id.length + 1)] ?? []),
-  ];
-  if (!parts.length || !turnedRound({ id, back: dir === "up" })) return pieces;
+  const parts = COSTUMES[skin];
+  if (!parts || !turnedRound({ id, back: dir === "up" })) return pieces;
   return pieces.map(([part, svg]) => {
     if (!parts.includes(part)) return [part, svg];
     const under = svg.startsWith(UNDER),
