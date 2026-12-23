@@ -12,4 +12,4 @@ checks() { for x in $G; do n=${x%%:*}; p=${x#*:}
 one() { n=$1; grep -qx "$n" $LIST && exit 0; rm -rf $S/clips/$n; bash $S/pics/tools/job.sh "$@"; [ "$(ls $S/clips/$n/frames 2>/dev/null | wc -l)" = 108 ] && echo $n >> $LIST; }
 export -f one; export S LIST SCRATCH=$S
 pairs | xargs -P3 -I{} bash -c 'one {}'; echo "G7 PAIRS" >> $S/clips/done.txt
-checks | xargs -P3 -I{} bash -c 'one {}'; echo "G7 CHECKS" >> $S/clips/done.txt
+checks | xargs -P${JOBS:-3} -I{} bash -c 'one {}'; echo "G7 CHECKS" >> $S/clips/done.txt

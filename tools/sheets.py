@@ -4,6 +4,7 @@ import json, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 22)
+T = Path(__file__).parent
 C = Path('clips'); O = Path('pics') / sys.argv[1]
 N = [(a.split(':')[0], a.split(':')[1], float(a.split(':')[2])) for a in sys.argv[2:]]
 COURTS = ('frostbite-lake', 'neon-rooftop')
@@ -19,7 +20,7 @@ def sheet(tiles, cols, out):
 two, ph, edge, stills = [], [], [], []
 for k, (n, name, t) in enumerate(N):
     for c in COURTS:
-        subprocess.run([sys.executable, 'strip.py', str(O / f'strip-{n}-{c}.webp'), f'{n}-{c}-new', *'-290 290 330 130 5 0.72 0 2.8 0.2'.split()], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, str(T / 'strip.py'), str(O / f'strip-{n}-{c}.webp'), f'{n}-{c}-new', *'-290 290 330 130 5 0.72 0 2.8 0.2'.split()], check=True, stdout=subprocess.DEVNULL)
     im, a = frame(n + '-two', t); x, y = int(a['x'] * 2), int(a['y'] * 2); l = max(0, min(im.width - 900, x - 340)); tp = max(0, min(im.height - 520, y - 300))
     two.append((name + ', two side by side', im.crop((l, tp, l + 900, tp + 520))))
     for size, (w, h) in (('667', (667, 375)), ('852', (852, 393))):
@@ -27,4 +28,4 @@ for k, (n, name, t) in enumerate(N):
     im, a = frame(n + '-edge', t); tp = max(0, int(a['y'] * 2) - 300); edge.append((name + ", at the court's edge", im.crop((0, tp, 900, tp + 520))))
     stills.append(f'{name}:{n}-{COURTS[k % 2]}-new:{t}')
 sheet(two, 2, 'two-at-once.webp'); sheet(ph, 2, 'phones.webp'); sheet(edge, 2, 'edge.webp')
-subprocess.run([sys.executable, 'stills.py', str(O / 'stills.webp'), *stills], check=True)
+subprocess.run([sys.executable, str(T / 'stills.py'), str(O / 'stills.webp'), *stills], check=True)
