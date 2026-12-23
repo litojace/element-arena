@@ -85,13 +85,7 @@ const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
   "retro-entrance": { top: 280 },
   "rainbow-entrance": { x: 275 },
   "bubble-entrance": { x: 130, top: 145, bottom: 110 },
-  dreamdrift: { x: 120 },
-  firefall: { x: 160, top: 380 },
-  "lightning-strike": { top: 200 },
-  riptide: { x: 175, top: 125 },
   shadowstep: { x: 160, top: 260 },
-  mountainborn: { x: 120 },
-  sunburst: { x: 155, top: 250 },
 };
 /** Air between a scene's ink and the canvas's edge, in the framing's pixels. */
 const SCENE_EDGE = 8;

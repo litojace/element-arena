@@ -184,7 +184,9 @@ frame by frame (80 ms to 2.3 s) and compared. Fixed:
   `playCollectionEntrance` now fits each burst into `ENTRANCE_BUDGET` (48):
   shockwaves, pillars and rings always stay, the rest is thinned evenly, the
   piece's own burst ahead of its flourish (`tests/unit/entrance-budget.test.ts`
-  replays the rig's queue). New entrances are drawn within the budget.
+  replays the rig's queue). Since 23 Dec 2026 entrances are scenes with no
+  shared flourish ([signature-effects.md](signature-effects.md)), so nothing
+  is fitted any more: only Rainbow throws stars, 12 of them.
 - **Candy's cake** stood below the fighter's feet and read as a pink step in
   front of it: now a three-tier cake behind the fighter, its base hidden by
   the feet, its candles lit above the head.

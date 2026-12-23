@@ -5,29 +5,24 @@ import {
   type CosmeticTier,
 } from "../../../../packages/shared/src/cosmetic-tier";
 import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
-import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
-import { floorShock } from "./entrance-floor";
 import { cycleColour } from "../animation/colour-cycle";
 
 /**
- * Rarity flourishes layered on top of each aura, entrance and victory, so a
- * pricier or harder-won piece looks grander at a glance (the idea behind
- * prestige effects in League of Legends or Fortnite's rarity tiers):
+ * Rarity flourishes layered on top of each aura, so a pricier or harder-won
+ * one looks grander at a glance (the idea behind prestige effects in League
+ * of Legends or Fortnite's rarity tiers). Entrances and victories have none:
+ * each is a scene of its own (skins/signature/).
  *
  *   Rare       a soft glow on the ground in the item's colour
- *   Epic       + a pulsing inner ring and rising motes / a shockwave
- *   Legendary  + sweeping light arcs and twinkles / a pillar of light,
- *              light rays behind a victory
- *   Mythic     + prismatic rings that shift colour, an orbiting comet /
- *              double shockwaves in two colours, a crown of light
+ *   Epic       + a pulsing inner ring and rising motes
+ *   Legendary  + sweeping light arcs and twinkles
+ *   Mythic     + prismatic rings that shift colour, an orbiting comet
  *
  * Shapes are plain Graphics calls (no filters), cheap enough for every
  * fighter on screen; the Shop thumbnails draw the same code.
  */
 type G = Phaser.GameObjects.Graphics;
-type Emit = (p: FxParticle) => void;
-const TAU = Math.PI * 2;
 
 /** Each piece's main and accent colours, taken from its own effect. */
 const PALETTE: Record<string, [number, number]> = {
@@ -147,28 +142,5 @@ export function auraFlourish(
     (near ? over : g)
       .fillStyle(i === 0 ? 0xffffff : PRISM[i % PRISM.length], (1 - i / 10) * 0.9)
       .fillCircle(x + Math.cos(a) * 62, y - 10 + Math.sin(a) * 62 * flat, 3.2 - i * 0.26);
-  }
-}
-
-/** Extra bursts when an entrance plays (call after the item's own). */
-export function entranceFlourish(emit: Emit, id: string, x: number, y: number, sc: number) {
-  const tier = cosmeticTier(id);
-  if (!at(tier, "epic")) return;
-  const [main, accent] = palette(id);
-  floorShock(emit, x, y, sc, { life: 0.55, size: 7 * sc, color: accent });
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * TAU;
-    emit({ x: x + Math.cos(a) * 20 * sc, y: y - 30 * sc, vx: Math.cos(a) * 70, vy: Math.sin(a) * 50 - 40, life: 0.8, size: 2.6 * sc, color: i % 2 ? main : 0xffffff, shape: "star" });
-  }
-  if (!at(tier, "legendary")) return;
-  emit({ x, y, vx: 0, vy: 0, life: 0.9, size: 9 * sc, color: main, shape: "beam" });
-  for (let i = 0; i < 10; i++)
-    emit({ x: x + (Math.random() - 0.5) * 30 * sc, y: y - Math.random() * 20 * sc, vx: (Math.random() - 0.5) * 20, vy: -120 - Math.random() * 80, life: 0.9, size: 2.4 * sc, color: i % 2 ? 0xffffff : accent, shape: "star" });
-  if (!at(tier, "mythic")) return;
-  floorShock(emit, x, y, sc, { life: 0.75, size: 5 * sc, color: PRISM[1] });
-  floorShock(emit, x, y, sc, { life: 1.0, size: 10 * sc, color: PRISM[3] });
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * TAU;
-    emit({ x, y: y - 40 * sc, vx: Math.cos(a) * 160, vy: Math.sin(a) * 120, life: 0.8, size: 3 * sc, color: PRISM[i % PRISM.length], shape: "spark" });
   }
 }
