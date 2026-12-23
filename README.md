@@ -23,6 +23,8 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
 - `clips/`: one whole turn (9 s) of each in a match, today beside new, then
   the same close up; one wearer stands, one walks
   `frames-*.webp`: six moments of each turn
+  Nine were filmed again at the one size (23 Dec). Snowflake, Petal, Rune and
+  Nebula did not change with it: theirs show an earlier fighter shadow.
 - `7-one-size/`: all 13 worn by Voltkit, before and after the owner's size rule
   (23 Dec): the Lobby, the Plaza (whole auras 1.35 times larger there) and a
   match on #1616's floor (0.65), scaled so the fighter is the same size. Real
