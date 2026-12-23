@@ -17,6 +17,7 @@ import {
   riteValue,
 } from "../../../packages/shared/src/raid.js";
 import { RaidArena, type RaidBossNumbers } from "./raid.js";
+import { standsIn } from "./raid-safe-place.js";
 import {
   driftPrison,
   heldInput,
@@ -168,8 +169,14 @@ export class TidewyrmArena extends RaidArena {
       (i) => Math.hypot(x - i.x, y - i.y) < i.radius,
     );
   }
+  /** The dry island a raider stands on: by its middle first, else its feet. */
+  private islandUnder(p: Fighter) {
+    let island: RaidIsland | undefined;
+    standsIn(p, (x, y) => !!(island = this.islandAt(x, y)));
+    return island;
+  }
   protected onIsland(p: Fighter) {
-    return !!this.islandAt(p.x, p.y);
+    return !!this.islandUnder(p);
   }
   protected override onMechanic(p: Fighter) {
     return this.onIsland(p);
@@ -660,7 +667,7 @@ export class TidewyrmArena extends RaidArena {
   private trackIslands() {
     const islands = this.raid.islands ?? [];
     for (const p of this.heroes()) {
-      const at = this.islandAt(p.x, p.y);
+      const at = this.islandUnder(p);
       const index = at ? islands.indexOf(at) : -1;
       const known = this.onIslandSince.get(p.id);
       if (index < 0) this.onIslandSince.delete(p.id);
@@ -882,11 +889,7 @@ export class TidewyrmArena extends RaidArena {
     if (r.partySize > 1)
       for (const island of this.dryIslands()) {
         const on = this.heroes()
-          .filter(
-            (p) =>
-              p.hp > 0 &&
-              Math.hypot(p.x - island.x, p.y - island.y) < island.radius,
-          )
+          .filter((p) => p.hp > 0 && this.islandUnder(p) === island)
           .sort(
             (a, b) =>
               (this.onIslandSince.get(a.id)?.since ?? 0) -

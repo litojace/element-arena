@@ -7,6 +7,7 @@ import {
   SLOWEST_RAIDER,
   type Point,
 } from "./raid-boss-aim.js";
+import { standsInRing } from "./raid-safe-place.js";
 import {
   normalize,
   RULES,
@@ -628,8 +629,7 @@ export class StormTwinsArena extends RaidArena {
       if (
         r.polarityPad &&
         r.polarityPad.sign !== m.sign &&
-        Math.hypot(p.x - r.polarityPad.x, p.y - r.polarityPad.y) <=
-          S.polarity.padRadius
+        standsInRing(p, r.polarityPad, S.polarity.padRadius)
       )
         cancel.add(p.id);
       for (const n of marks) {

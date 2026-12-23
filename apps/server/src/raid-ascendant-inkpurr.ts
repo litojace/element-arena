@@ -62,6 +62,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid-ai.js";
+import { standsIn } from "./raid-safe-place.js";
 
 type Point = { x: number; y: number };
 type Pool = { x: number; y: number; radius: number };
@@ -746,7 +747,11 @@ export function AscendantInkpurrRules<B extends InkClass>(Base: B) {
         const pools = w.pools ?? [];
         this.hitBy = "nightfall";
         for (const p of this.heroes())
-          if (p.hp > 0 && !inMoonPool(p.x, p.y, pools) && !this.lit(p.x, p.y)) {
+          if (
+            p.hp > 0 &&
+            !this.inLight(p) &&
+            !standsIn(p, (x, y) => inMoonPool(x, y, pools))
+          ) {
             this.damage(p, A.nightfall.damage, boss.id);
             this.addCurse(p);
           }

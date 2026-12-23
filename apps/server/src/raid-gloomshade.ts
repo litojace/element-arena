@@ -21,6 +21,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid.js";
+import { standsIn } from "./raid-safe-place.js";
 
 const G = GLOOMSHADE;
 /** Hits on the real Gloomshade from one raider count at most this often. */
@@ -155,7 +156,7 @@ export class GloomshadeArena extends RaidArena {
     return near >= 2 ? [{ kind: "pulse", score: 1 + 0.15 * near }] : [];
   }
   protected override onMechanic(p: Fighter) {
-    return this.lit(p.x, p.y);
+    return this.inLight(p);
   }
   /** Live raids: in a party, a lunge also goes at a second raider. */
   protected override pressured(kind: RaidAttack, alive: Fighter[]) {
@@ -201,6 +202,10 @@ export class GloomshadeArena extends RaidArena {
   }
 
   // ------------------------------------------------------------- Helpers
+  /** Is a raider standing in light that cleanses it and keeps it safe? */
+  protected inLight(p: Fighter) {
+    return standsIn(p, (x, y) => this.lit(x, y));
+  }
   /** Is a point in lantern (or temporary) light? */
   lit(x: number, y: number) {
     const r = this.raid;
@@ -642,7 +647,7 @@ export class GloomshadeArena extends RaidArena {
         this.cleanse(p);
     // Lamplighter: lantern light heals 1% a second (more in later chapters).
     for (const p of this.heroes())
-      if (p.hp > 0 && this.hasRite(p, "lamplighter") && this.lit(p.x, p.y)) {
+      if (p.hp > 0 && this.hasRite(p, "lamplighter") && this.inLight(p)) {
         const max = CHARACTERS[p.character].health;
         p.hp = Math.min(
           max,
@@ -779,7 +784,7 @@ export class GloomshadeArena extends RaidArena {
       this.lastSpot.set(p.id, { x: p.x, y: p.y });
       if (c && (c.stacks > 0 || c.hauntedUntil > this.time)) {
         // Lantern light cleanses it.
-        if (this.lit(p.x, p.y)) {
+        if (this.inLight(p)) {
           const t = (this.lightFor.get(p.id) ?? 0) + dt;
           this.lightFor.set(p.id, t);
           if (t >= G.curse.cleanseSeconds) {

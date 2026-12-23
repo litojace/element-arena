@@ -63,6 +63,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid-ai.js";
+import { standsInRing } from "./raid-safe-place.js";
 
 type Point = { x: number; y: number };
 const W = RULES.width,
@@ -839,7 +840,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
         if (!pad) return;
         this.hitBy = "dream-tide";
         for (const p of this.heroes())
-          if (p.hp > 0 && Math.hypot(p.x - pad.x, p.y - pad.y) > w.radius) {
+          if (p.hp > 0 && !standsInRing(p, pad, w.radius)) {
             this.damage(p, A.tide.damage, boss.id);
             this.addDrowsy(p);
           }
