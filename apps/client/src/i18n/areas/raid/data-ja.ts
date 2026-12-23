@@ -625,7 +625,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.static-colors": "静電チャージ",
   "raid.reward.thundercell": "サンダーセル",
   "raid.reward.lightning-strike": "落雷の登場演出",
-  "raid.reward.lightning-strike.description": "黄色と青の2本の光の間から登場",
+  "raid.reward.lightning-strike.description":
+    "FizzとCrackleが稲妻のなわとびを回してくれる",
   "raid.reward.eye-of-the-storm": "嵐の目",
   "raid.reward.conductor-frame": "コンダクターフレーム",
   "raid.reward.conductor-frame.description": "黄色と青のアークで結ばれた銅の角",
@@ -663,7 +664,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dawn-colors": "夜明けを追う者",
   "raid.reward.prismatic-skin": "プリズムハート",
   "raid.reward.sunburst": "サンバーストの登場演出",
-  "raid.reward.sunburst.description": "金色の光線がはじける中から登場",
+  "raid.reward.sunburst.description": "プリズムが陽の光を足元の虹に変える",
   "raid.reward.sunshatter": "太陽を砕く者",
   "raid.reward.stained-glass": "ステンドグラスフレーム",
   "raid.reward.stained-glass.description": "虹色クリスタルのフレーム",
@@ -682,7 +683,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.cragbound": "岩に結ばれし者",
   "raid.reward.cragstone": "生ける岩",
   "raid.reward.mountainborn": "山生まれの登場演出",
-  "raid.reward.mountainborn.description": "毎ラウンド小石がはじける中から登場",
+  "raid.reward.mountainborn.description":
+    "毎ラウンド大きな石の手が現れて手をふる",
   "raid.reward.mountain-conqueror": "山の征服者",
   "raid.reward.conqueror": "征服者フレーム",
   "raid.reward.conqueror.description": "光るコアのある彫刻石のフレーム",

@@ -1,11 +1,10 @@
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
-import { entranceFloor, floorShock } from "./entrance-floor";
 import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type Phaser from "phaser";
 import { clamp01, easeOut, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
-import { auraFlourish, entranceFlourish } from "./tier-fx";
+import { auraFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
@@ -344,58 +343,7 @@ const RAINBOW = [0xff4f5a, 0xff9f43, 0xffe066, 0x5fdc7a, 0x4fb6ff, 0xa77bff];
 
 /** A one-off burst when the round greeting starts. Returns false if unknown. */
 function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) {
-  const burst = (n: number, make: (i: number) => Omit<FxParticle, "x" | "y"> & { x?: number; y?: number }) => {
-    for (let i = 0; i < n; i++) {
-      const p = make(i);
-      emit({ x: x, y: y, ...p } as FxParticle);
-    }
-  };
-  if (id==='comet-arrival') {
-    burst(18,i=>({x:x+(i-9)*3*sc,y:y-60*sc,vx:(i-9)*9,vy:-40+Math.abs(i-9)*10,life:.7+(i%3)*.15,size:(i%4===0?5:2)*sc,color:i%2?0xffd991:0x9ff3d8,shape:'star',spin:i%2?2:-2}));
-    return true;
-  }
   switch (id) {
-    // The raid bosses' entrances draw too (raid-entrance-fx.ts); these are
-    // their bursts, on the floor where the feet stand.
-    case "lightning-strike": {
-      const gy = entranceFloor(y, sc);
-      floorShock(emit, x, y, sc, { life: 0.5, size: 8 * sc, color: 0xffe18b });
-      burst(12, (i) => {
-        const a = -Math.PI * (0.1 + (i / 11) * 0.8);
-        return { x: x + (i % 2 ? 8 : -8) * sc, y: gy - 4 * sc, vx: Math.cos(a) * rnd(120, 200), vy: Math.sin(a) * rnd(140, 220), life: rnd(0.35, 0.6), size: 3.2 * sc, color: i % 2 ? 0x8edfff : 0xffe18b, shape: "spark", drag: 2 };
-      });
-      return true;
-    }
-    case "firefall": {
-      const gy = entranceFloor(y, sc);
-      floorShock(emit, x, y, sc, { life: 0.6, size: 9 * sc, color: 0xffb347 });
-      burst(14, (i) => ({ x: x + rnd(-40, 40) * sc, y: gy - rnd(0, 30) * sc, vx: rnd(-20, 20), vy: rnd(-90, -40), life: rnd(1, 1.5), size: rnd(1.8, 2.8) * sc, color: i % 3 ? 0xffb347 : 0xfff1c2, shape: "dot", sway: 4, fadeIn: 0.2 }));
-      return true;
-    }
-    case "sunburst": {
-      const gy = entranceFloor(y, sc);
-      floorShock(emit, x, y, sc, { life: 0.6, size: 8 * sc, color: 0xffe27a });
-      burst(10, (i) => ({ x: x + rnd(-30, 30) * sc, y: gy - rnd(0, 20) * sc, vx: rnd(-30, 30), vy: rnd(-120, -60), life: rnd(0.9, 1.3), size: 2.8 * sc, color: [0xff7d9c, 0xffe27a, 0x8ff0b5, 0x7fd8ff, 0xb59bff][i % 5], shape: "star", drag: 1.2, fadeIn: 0.25 }));
-      return true;
-    }
-    case "dreamdrift": {
-      const gy = entranceFloor(y, sc);
-      floorShock(emit, x, y, sc, { life: 0.8, size: 8 * sc, color: 0xc9a3ff });
-      burst(10, (i) => ({ x: x + rnd(-36, 36) * sc, y: gy - rnd(10, 50) * sc, vx: rnd(-15, 15), vy: rnd(-40, -15), life: rnd(1.1, 1.6), size: 2.6 * sc, color: i % 2 ? 0xd1b2ff : 0xffd86b, shape: "star", fadeIn: 0.3, sway: 3 }));
-      return true;
-    }
-    case "riptide": {
-      const gy = entranceFloor(y, sc);
-      floorShock(emit, x, y, sc, { life: 0.6, size: 9 * sc, color: 0x7fe9ff });
-      burst(12, (i) => ({ x: x + (i - 5.5) * 12 * sc, y: gy - 4 * sc, vx: rnd(-20, 20), vy: rnd(-110, -50), life: rnd(0.8, 1.2), size: rnd(2, 3.4) * sc, color: 0xe6fbff, shape: "bubble", sway: 3 }));
-      return true;
-    }
-    case "shadowstep": {
-      const gy = entranceFloor(y, sc);
-      floorShock(emit, x, y, sc, { life: 0.6, size: 10 * sc, color: 0x8f7bd8 });
-      burst(8, (i) => ({ x: x + (i % 2 ? 58 : -58) * sc, y: gy - 92 * sc, vx: rnd(-25, 25), vy: rnd(-60, -20), life: rnd(0.8, 1.2), size: 2.4 * sc, color: 0xffd65b, shape: "spark", fadeIn: 0.45 }));
-      return true;
-    }
     case "rainbow-entrance":
       // The arch itself draws over the greeting (DRAWN_ENTRANCES): this is
       // the fighter's arrival under it, stars in every band's colour
@@ -425,43 +373,14 @@ export function drawCollectionAura(g: G, id: string, x: number, y: number, now: 
   return true;
 }
 /**
- * How many particles one entrance may emit: the fighter's rig keeps 48 and
- * drops the oldest for each new one (rig.ts MAX_PARTICLES). Emitting more
- * lost the piece's own burst, which goes first: a Mythical entrance's
- * flourish alone is 50, so Galaxy's star tunnel and Borealis's ribbons
- * never showed, and both looked the same.
+ * What an entrance throws from the body when the greeting starts, for the
+ * one that throws anything (Rainbow's stars). The rest are all drawn, and no
+ * entrance shares a burst with another. Returns false if the id is unknown.
  */
-export const ENTRANCE_BUDGET = 48;
-const STRUCTURAL = new Set(["shock", "beam", "ring"]);
-/** Every n-th of a list, evenly spread, so rings of particles stay rings. */
-const spread = <T,>(a: T[], n: number) => (n >= a.length ? a : Array.from({ length: n }, (_, i) => a[Math.floor((i * a.length) / n)]));
-/**
- * Fit a burst into the budget: shockwaves, pillars and rings always stay;
- * the rest is thinned evenly, the piece's own burst ahead of its flourish.
- */
-export function fitEntrance(own: FxParticle[], extra: FxParticle[], budget = ENTRANCE_BUDGET): FxParticle[] {
-  if (own.length + extra.length <= budget) return [...own, ...extra];
-  const keep = (a: FxParticle[]) => a.filter((p) => STRUCTURAL.has(p.shape));
-  const rest = (a: FxParticle[]) => a.filter((p) => !STRUCTURAL.has(p.shape));
-  const [keepO, keepE, restO, restE] = [keep(own), keep(extra), rest(own), rest(extra)];
-  const room = Math.max(0, budget - keepO.length - keepE.length);
-  const nO = Math.min(restO.length, Math.max(Math.ceil(room * 0.6), room - restE.length));
-  return [...keepO, ...spread(restO, nO), ...keepE, ...spread(restE, Math.min(restE.length, room - nO))];
-}
-/** Entrances whole without their rarity's shared ring, beam and star burst. */
-const OWN_ARRIVAL = new Set(["rainbow-entrance"]);
-/** A one-off burst when the round greeting starts, plus its rarity flourish. */
-export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number, flourishOnly = false) {
-  // A signature entrance is all drawn: no burst, no shared flourish.
-  if (id in SIGNATURE_ENTRANCES) return true;
-  // A soft halo under each particle, unless it says otherwise (big pieces
-  // such as a gift box's walls would turn into a blur).
-  const own: FxParticle[] = [],
-    extra: FxParticle[] = [];
-  const known = flourishOnly || baseEntrance((p) => own.push({ glow: true, ...p }), id, x, y, sc);
-  if (known && !OWN_ARRIVAL.has(id)) entranceFlourish((p) => extra.push({ glow: true, ...p }), id, x, y, sc);
-  for (const p of fitEntrance(own, extra)) emit0(p);
-  return known;
+export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number) {
+  if (id in SIGNATURE_ENTRANCES || id in RAID_DRAWN_ENTRANCES) return true;
+  // A soft halo under each particle, unless it says otherwise.
+  return baseEntrance((p) => emit0({ glow: true, ...p }), id, x, y, sc);
 }
 /** Rainbow entrance's arch, in seconds from the greeting. */
 const ARCH = {

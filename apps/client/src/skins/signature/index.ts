@@ -1,4 +1,5 @@
 import type { DrawnEntrance } from "../raid-entrance-fx";
+import type { DrawnVictory } from "./victory";
 import { ARCADE_CABINET } from "./arcade-cabinet";
 import { AURORA_FOX } from "./aurora-fox";
 import { BALLOONS_UP } from "./balloons";
@@ -10,6 +11,7 @@ import { DISCO } from "./disco";
 import { ECLIPSE } from "./eclipse";
 import { EMBER_BONFIRE } from "./ember-bonfire";
 import { FEATHER_FALL } from "./feather-fall";
+import { FEATHER_LANTERN } from "./feather-lantern";
 import { FIREBIRD } from "./firebird";
 import { FIREWORKS } from "./fireworks";
 import { FLOWER_BUD } from "./flower-bud";
@@ -20,30 +22,35 @@ import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
 import { PAPER_BOAT } from "./paper-boat";
 import { PORTAL_DOOR } from "./portal-door";
+import { PRISM_FAN } from "./prism-fan";
 import { RAINBOW_FAN } from "./rainbow-fan";
 import { ROCKSLIDE } from "./rockslide";
 import { SAND_CASTLE } from "./sand-castle";
 import { SEA_SUNSET } from "./sea-sunset";
 import { SKY_CURTAIN } from "./sky-curtain";
 import { SKYFALL } from "./skyfall";
+import { SLEEPY_CLOUD } from "./sleepy-cloud";
 import { SMOKE_BOMB } from "./smoke-bomb";
 import { SNOW_GLOBE } from "./snow-globe";
 import { SNOW_WHIRL } from "./snow-whirl";
 import { SOAP_BUBBLE } from "./soap-bubble";
 import { SPLASHDOWN } from "./splashdown";
+import { STAR_COMET } from "./star-comet";
 import { STAR_POPCORN } from "./star-popcorn";
 import { STAR_TRAIL } from "./star-trail";
 import { STAR_TUNNEL } from "./star-tunnel";
 import { STAR_WHEEL } from "./star-wheel";
+import { STONE_HAND } from "./stone-hand";
 import { SUPERNOVA } from "./supernova";
 import { SWEET_DREAMS } from "./sweet-dreams";
 import { THREE_FALLS } from "./three-falls";
+import { THUNDER_ROPE } from "./thunder-rope";
 import { TIDAL_WHALE } from "./tidal-whale";
 import { TRAILS_END } from "./trails-end";
 import { TROPHY } from "./trophy";
 import { TWIN_SPARK } from "./twin-spark";
+import { WATER_CROWN } from "./water-crown";
 import { WIND_UP_KEY } from "./wind-up-key";
-import type { DrawnVictory } from "./victory";
 
 /**
  * The signature effects (docs/signature-effects.md): each a scene of its
@@ -69,6 +76,13 @@ export const SIGNATURE_ENTRANCES: Record<string, DrawnEntrance> = {
   "seaside-entrance": SAND_CASTLE,
   "bubble-entrance": SOAP_BUBBLE,
   "smoke-entrance": SMOKE_BOMB,
+  "comet-arrival": STAR_COMET,
+  sunburst: PRISM_FAN,
+  firefall: FEATHER_LANTERN,
+  mountainborn: STONE_HAND,
+  riptide: WATER_CROWN,
+  "lightning-strike": THUNDER_ROPE,
+  dreamdrift: SLEEPY_CLOUD,
 };
 export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "eclipse-finale": ECLIPSE,

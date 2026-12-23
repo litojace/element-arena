@@ -638,7 +638,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.thundercell": "Pin Sấm Sét",
   "raid.reward.lightning-strike": "Màn ra sân Sét Đánh",
   "raid.reward.lightning-strike.description":
-    "Xuất hiện giữa hai tia sáng vàng và xanh",
+    "Fizz và Crackle quay dây nhảy bằng tia sét cho bạn",
   "raid.reward.eye-of-the-storm": "Mắt Bão",
   "raid.reward.conductor-frame": "Khung Dẫn Điện",
   "raid.reward.conductor-frame.description":
@@ -680,7 +680,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.dawn-colors": "Kẻ Đuổi Bình Minh",
   "raid.reward.prismatic-skin": "Trái Tim Lăng Kính",
   "raid.reward.sunburst": "Màn ra sân Nắng Bừng",
-  "raid.reward.sunburst.description": "Xuất hiện giữa chùm tia nắng vàng",
+  "raid.reward.sunburst.description":
+    "Lăng kính biến tia nắng thành cầu vồng dưới chân bạn",
   "raid.reward.sunshatter": "Kẻ Đập Vỡ Nắng",
   "raid.reward.stained-glass": "Khung Kính Màu",
   "raid.reward.stained-glass.description": "Khung avatar pha lê cầu vồng",
@@ -701,7 +702,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.cragbound": "Hồn Đá Núi",
   "raid.reward.cragstone": "Đá Núi Sống",
   "raid.reward.mountainborn": "Màn ra sân Con Của Núi",
-  "raid.reward.mountainborn.description": "Xuất hiện giữa chùm sỏi đá mỗi hiệp",
+  "raid.reward.mountainborn.description":
+    "Bàn tay đá khổng lồ trồi lên vẫy chào mỗi hiệp",
   "raid.reward.mountain-conqueror": "Kẻ Chinh Phục Núi",
   "raid.reward.conqueror": "Khung Chinh Phục",
   "raid.reward.conqueror.description":
