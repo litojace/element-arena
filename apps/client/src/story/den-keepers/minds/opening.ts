@@ -60,7 +60,7 @@ export function onTheFloor(
       .filter(
         (s) =>
           (s.surface.kind === "floor" || s.surface.kind === "top") &&
-          mayRest(sight, s.box) &&
+          mayRest(sight, s.shown) &&
           feetShow(sight, s.feet),
       )
       .map((place) => ({

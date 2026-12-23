@@ -214,7 +214,7 @@ function goodOf(
   climbs = false,
 ) {
   const places = free
-      .filter((s) => mayRest(sight, s.box) && feetShow(sight, s.feet))
+      .filter((s) => mayRest(sight, s.shown) && feetShow(sight, s.feet))
       .map((slot) => ({ slot, hides: hiding(sight, slot) })),
     least = Math.min(...places.map((p) => p.hides)),
     here = from && hiding(sight, from),

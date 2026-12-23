@@ -45,9 +45,9 @@ describe("behind a fighter", () => {
 describe("behind the sign of an open seat", () => {
   const under = (press: Box, words: Box[] = []) =>
     mayRest(stage({ signs: [{ press, words }] }), [...body]);
-  it("up to a quarter, its middle clear", () => {
-    expect(under([300, 390, 424, 490])).toBe(true);
-    expect(under([300, 390, 430, 490])).toBe(false);
+  it("the empty box round its word may lie over less than half, never the middle", () => {
+    expect(under([300, 390, 444, 490])).toBe(true);
+    expect(under([300, 390, 448, 490])).toBe(false);
     expect(under([440, 390, 460, 490])).toBe(false);
   });
   it("never under its word", () => {

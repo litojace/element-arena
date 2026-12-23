@@ -89,6 +89,13 @@ export function boxOf(id: BodyId, spread: boolean, x: number, y: number): Box {
   return [x - w / 2, y - h, x + w / 2, y];
 }
 
+/** The same with its tail, on whichever side: what the screen's edge may not cut. */
+export function shownBox(id: BodyId, s: Surface, x: number, y: number): Box {
+  const [x0, y0, x1, y1] = bodyBox(id, s, x, y),
+    tail = onWall(s) || s.kind === "inside" ? 0 : (BODIES[id].tail ?? 0);
+  return [x0 - tail, y0, x1 + tail, y1];
+}
+
 /** Why this Keeper can't be on this surface; null when it can. */
 export function refusal(id: BodyId, room: RoomMap, s: Surface): string | null {
   const body = BODIES[id];

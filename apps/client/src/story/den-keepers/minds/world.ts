@@ -270,7 +270,7 @@ export function createWorld({
   }
 
   const muchBetter = (to: Slot, than: Slot) =>
-    !mayRest(asked.sight, than.box) ||
+    !mayRest(asked.sight, than.shown) ||
     !feetShow(asked.sight, than.feet) ||
     behindFighters(asked.sight, to.box) <
       behindFighters(asked.sight, than.box) - 0.1;

@@ -10,25 +10,19 @@ import type { Den } from "../den-lives";
 /** Three fifths of the drawing at most. */
 const PARTY = 0.67;
 /**
- * No clear floor for the last of four who can only be on it: two wide heads
- * and the seat's words leave 210 units of a 4:3 screen, a body being 104; and
- * in the treehouse nobody stays under the backpack either.
+ * Alone there: nobody stays under the treehouse's backpack, and what is left
+ * of the floor on a screen this narrow is a little short for four.
  */
 const CROWDED: Partial<Record<Den, Record<string, number>>> = {
-  tree: {
-    "1024x768/1": 0.42,
-    "1440x900/1": 0.4,
-    "1024x768/2": 0.88,
-    "1440x900/2": 0.75,
-  },
-  dojo: { "1024x768/2": 0.78 },
+  tree: { "1024x768/1": 0.42, "1440x900/1": 0.4 },
 };
 
 export function mostHidden(den: Den, stage: string, at: Slot) {
-  const crowded = CROWDED[den]?.[stage];
-  if (!stage.endsWith("/1")) return crowded ?? PARTY;
+  if (!stage.endsWith("/1")) return PARTY;
   if (onTrack(at)) return SEEN_SITTING;
   // Alone everyone is well seen; in the air or on a wall it may be behind an
   // ear.
-  return at.surface.kind === "floor" ? (crowded ?? WELL_SEEN) : 0.6;
+  return at.surface.kind === "floor"
+    ? (CROWDED[den]?.[stage] ?? WELL_SEEN)
+    : 0.6;
 }

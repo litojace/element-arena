@@ -15,6 +15,8 @@ export interface KeeperBody {
   h: number;
   /** On a wall or glass, seen from above: round its middle, head up. */
   flat?: { w: number; h: number };
+  /** Its tail, with the moon on it, so far past `w`: it may touch, not be cut. */
+  tail?: number;
   /** A flame burns this wide in its middle. */
   flame?: { w: number };
   /** What it can be on by nature. */
@@ -46,6 +48,7 @@ export const BODIES: Record<BodyId, KeeperBody> = {
   gloomshade: {
     foot: { w: 56, d: 44 },
     w: 76,
+    tail: 12,
     h: 83,
     flat: { w: 88, h: 92 },
     on: ["floor", "top", "wall", "glass", "inside"],

@@ -160,7 +160,7 @@ function rightOut(
   away: (s: Slot) => number,
 ) {
   const near = seenAt(sight, places, WELL_SEEN).filter(
-      (s) => away(s) < STROLL && mayRest(sight, s.box),
+      (s) => away(s) < STROLL && mayRest(sight, s.shown),
     ),
     least = Math.min(...near.map(away));
   return near.length
@@ -222,7 +222,7 @@ function within(
 }
 /** Where one may stop; where there is none, where most of it shows. */
 function inSight(sight: Sight, places: readonly Slot[]) {
-  const clear = places.filter((s) => mayRest(sight, s.box));
+  const clear = places.filter((s) => mayRest(sight, s.shown));
   if (clear.length) return clear;
   const most = Math.min(HALF, ...places.map((s) => outOfSight(sight, s.box)));
   return places.filter((s) => outOfSight(sight, s.box) <= most);

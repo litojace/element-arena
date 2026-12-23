@@ -6,7 +6,7 @@
  */
 import type { BodyId } from "../who";
 import { BODIES } from "./bodies";
-import { bodyBox, overlap, restRefusal, WALL_FOOT } from "./fits";
+import { bodyBox, overlap, restRefusal, shownBox, WALL_FOOT } from "./fits";
 import { reachRefusal } from "./reach";
 import type { Box, Offer, RoomMap, Span, Surface } from "./types";
 
@@ -26,6 +26,8 @@ export interface Slot {
   x: number;
   y: number;
   box: Box;
+  /** With its tail: what the stage has to show whole. */
+  shown: Box;
   /** What of it nobody else may be in. */
   takes: Box;
   has: readonly AtHand[];
@@ -180,6 +182,7 @@ export function onTrackOf(
       x,
       y,
       box,
+      shown: shownBox(id, surface, x, y),
       takes: box,
       has: [],
     }));
@@ -203,6 +206,7 @@ export function slotsOf(id: BodyId, room: RoomMap, passing = false): Slot[] {
             x,
             y,
             box,
+            shown: shownBox(id, surface, x, y),
             takes: takenBy(surface, box),
             has: atHand(room, surface, box, x),
             feet: feetOf(id, surface, x, y),

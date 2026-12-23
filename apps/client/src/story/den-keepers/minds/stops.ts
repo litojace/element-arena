@@ -32,8 +32,8 @@ export function openTrack(
   const resting = inTheRow(lives, life),
     air = inTheAir(lives, life);
   return onTrackOf(life.id, room, floor, STEP).filter(
-    ({ box }) =>
-      mayRest(sight, box) &&
+    ({ box, shown }) =>
+      mayRest(sight, shown) &&
       behindFighters(sight, box) <= SEEN_SITTING &&
       stoodBefore(box, resting) <= TURNS_CLEAR &&
       !air.some((b) => overlap(b, box)),
@@ -63,7 +63,7 @@ export function outOfTheWay(asked: Choices, life: Life): Slot | undefined {
   const { sight } = asked,
     most = sight.fighters.length > 1 ? TOO_HIDDEN : WELL_SEEN;
   return freeFor(asked, life, life.at)
-    .filter((s) => s.surface.kind === "floor" && mayRest(sight, s.box))
+    .filter((s) => s.surface.kind === "floor" && mayRest(sight, s.shown))
     .map((slot) => ({ slot, hides: hiding(sight, slot) }))
     .reduce<{ slot?: Slot; hides: number }>(
       (a, b) => (b.hides < a.hides ? b : a),

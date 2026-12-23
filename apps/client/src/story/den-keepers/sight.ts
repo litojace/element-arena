@@ -48,8 +48,11 @@ export const covered = (a: Box, b: Box) => area(shared(a, b)) / area(a);
 
 /** A control takes at most this much of its picture, and none of its middle. */
 const BEHIND_CONTROL = 0.08;
-/** A sign's empty box takes at most this much of it, and its words none. */
-const BEHIND_SIGN = 0.25;
+/**
+ * A sign's plus and word take none of it. The box to press round them, which
+ * nobody sees, takes less than half: a tap on its middle is its own.
+ */
+const BEHIND_SIGN = 0.45;
 /** The screen's edge cuts at most this much of it: whole, but for a hair. */
 const PAST_THE_EDGE = 0.02;
 
@@ -133,6 +136,11 @@ export const middleHalf = ([x0, y0, x1, y1]: Box): Box => {
   return [x0 + w, y0 + h, x1 - w, y1 - h];
 };
 
+const middleOf = ([x0, y0, x1, y1]: Box) =>
+  [(x0 + x1) / 2, (y0 + y1) / 2] as const;
+const holds = ([x0, y0, x1, y1]: Box, [x, y]: readonly [number, number]) =>
+  x > x0 && x < x1 && y > y0 && y < y1;
+
 /**
  * Whether one may rest at `box`: whole on the screen and under no control.
  * How much a fighter hides is another matter (behindFighters).
@@ -142,9 +150,12 @@ export const mayRest = onceAStage((sight, box) => {
     controls = sight.controls.reduce((sum, c) => sum + covered(box, c), 0);
   return (
     out / PAST_THE_EDGE + controls / BEHIND_CONTROL < 1 &&
-    !pressed(sight).some((c) => covered(middleHalf(box), c) > 0) &&
+    !sight.controls.some((c) => covered(middleHalf(box), c) > 0) &&
     underSigns(sight, box) <= BEHIND_SIGN &&
-    !sight.signs.some((s) => s.words.some((w) => covered(box, w) > 0))
+    !sight.signs.some(
+      ({ press, words }) =>
+        holds(press, middleOf(box)) || words.some((w) => covered(box, w) > 0),
+    )
   );
 });
 /** How much of `box` the stage doesn't show: off the screen, or under a control. */
