@@ -1,9 +1,11 @@
 /**
  * The Shop's auras worn (README.md, "Auras"): in a match on COURT at three
  * moments, in the Lobby, on the Shop's stage and on its card. ONLY picks some;
- * SHOTS=match,lobby,shop picks where.
+ * SHOTS=match,lobby,shop picks where. SHOTS=wearers: each of WEARERS
+ * (champion or champion:skin) in a match from the front, the side and the
+ * back.
  */
-import { test } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
@@ -16,6 +18,7 @@ const COURT = process.env.COURT ?? "classic";
 const CHAMPION = process.env.CHAMPION ?? "voltkit";
 const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 const SHOTS = (process.env.SHOTS ?? "match").split(",");
+const WEARERS = (process.env.WEARERS ?? "voltkit").split(",");
 const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
@@ -31,6 +34,22 @@ const auras = LOOK_ITEMS.filter((i) => i.slot === "aura")
   .map((i) => i.id)
   .filter((id) => !ONLY.length || ONLY.includes(id));
 
+const seatId = (i: number) => (i ? `f${i}` : "me");
+/** A picture round the `i`th fighter's feet. */
+async function snapAt(page: Page, i: number, name: string) {
+  const p = await onPage(page, seatId(i));
+  await page.screenshot({
+    path: join(OUT, `${name}.png`),
+    animations: "allow",
+    clip: {
+      x: p.x - CROP.left * p.unit,
+      y: p.y - CROP.up * p.unitY,
+      width: CROP.width * p.unit,
+      height: CROP.height * p.unitY,
+    },
+  });
+}
+
 test.beforeAll(() => void mkdirSync(OUT, { recursive: true }));
 
 if (SHOTS.includes("match"))
@@ -41,11 +60,11 @@ if (SHOTS.includes("match"))
       await seat(
         page,
         trio.map((aura, i) => ({
-          id: i ? `f${i}` : "me",
+          id: seatId(i),
           champion: CHAMPION,
           dx: SPOTS[i],
           dy: 0,
-          front: true,
+          facing: "front",
           look: { aura },
         })),
         { court: COURT, at: clearLane(COURT, SPOTS[2]) },
@@ -56,22 +75,37 @@ if (SHOTS.includes("match"))
         await step(page, to - frame);
         frame = to;
         for (const [i, id] of trio.entries()) {
-          const p = await onPage(page, i ? `f${i}` : "me");
-          await page.screenshot({
-            path: join(OUT, `aura__${id}__${at.toFixed(2)}.png`),
-            animations: "allow",
-            clip: {
-              x: p.x - CROP.left * p.unit,
-              y: p.y - CROP.up * p.unitY,
-              width: CROP.width * p.unit,
-              height: CROP.height * p.unitY,
-            },
-          });
+          await snapAt(page, i, `aura__${id}__${at.toFixed(2)}`);
         }
       }
       await page.context().close();
     });
   }
+
+if (SHOTS.includes("wearers"))
+  for (const id of auras)
+    for (const wearer of WEARERS)
+      test(`${id} on ${wearer}`, async ({ browser }) => {
+        const [champion, skin] = wearer.split(":");
+        const page = await openMatch(browser);
+        const ways = ["front", "left", "back"] as const;
+        await seat(
+          page,
+          ways.map((facing, i) => ({
+            id: seatId(i),
+            champion,
+            skin,
+            dx: SPOTS[i],
+            dy: 0,
+            facing,
+            look: { aura: id },
+          })),
+          { court: COURT, at: clearLane(COURT, SPOTS[2]) },
+        );
+        for (const [i, way] of ways.entries())
+          await snapAt(page, i, `worn__${id}__${skin ?? champion}__${way}`);
+        await page.context().close();
+      });
 
 for (const where of ["lobby", "shop"].filter((w) => SHOTS.includes(w)))
   for (const id of auras)

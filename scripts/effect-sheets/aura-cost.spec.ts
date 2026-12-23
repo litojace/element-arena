@@ -34,7 +34,7 @@ async function sixFighters(page: Page) {
       champion: "voltkit",
       dx: (i % 3) * 125,
       dy: Math.floor(i / 3) * 110,
-      front: true,
+      facing: "front",
     })),
     { court: "classic", at: clearLane("classic", 250) },
   );

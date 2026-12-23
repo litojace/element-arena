@@ -62,7 +62,7 @@ function seats(): Seat[] {
       champion: CHAMPION,
       dx,
       dy,
-      front: true,
+      facing: "front",
       look,
     };
   });
