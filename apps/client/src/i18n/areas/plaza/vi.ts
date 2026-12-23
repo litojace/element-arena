@@ -58,7 +58,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.rarity.uncommon": "Ít gặp",
   "plaza.fish.rarity.rare": "Hiếm",
   "plaza.fish.rarity.legendary": "Truyền kỳ",
-  "plaza.fish.title": "Cần Thủ Đỉnh Cao",
+  "plaza.fish.title": "Cần Thủ Bậc Thầy",
   "plaza.pair.highfive": "Đập tay",
   "plaza.pair.hug": "Ôm",
   "plaza.pair.dance": "Nhảy cùng nhau",
