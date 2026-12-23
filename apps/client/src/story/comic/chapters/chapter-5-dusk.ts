@@ -295,15 +295,6 @@ const thankYou: ComicPanel = {
     to: { x: 0, y: -8, zoom: 1.22 },
     ms: 6400,
   },
-  props: [
-    {
-      picture: "polish-cloth-draped",
-      front: true,
-      spot: SHELL_CLOTH,
-      until: 2700,
-      over: 400,
-    },
-  ],
   actors: [
     {
       ...HALCYRA,

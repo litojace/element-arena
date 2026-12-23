@@ -351,7 +351,7 @@ const yourFace: ComicPanel = {
       // Nearest to us, before the fountain.
       ...ECHO,
       turns: [{ at: 1200, facing: "down" }],
-      leaves: { at: PLIP, ms: 500 },
+      leaves: { at: PLIP, ms: 500, inStills: true },
     },
   ],
   bubbles: [
