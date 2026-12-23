@@ -1,8 +1,8 @@
 diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
-index 8c84a14..3ba8357 100644
+index 47e3141..fb519b9 100644
 --- a/apps/client/src/animation/rig.ts
 +++ b/apps/client/src/animation/rig.ts
-@@ -1382,7 +1382,7 @@ export class FighterRig {
+@@ -1379,7 +1379,7 @@ export class FighterRig {
     * Light on glowing costume pieces: each light layer of a part (see
     * `lumeLayers`) rides just above it with additive blending, its strength
     * following the way it glows. Only fighters with the ambient budget get
@@ -71,10 +71,10 @@ index e64abea..aab3017 100644
      toastWait = 0;
      return;
 diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
-index a9564ae..bd33b50 100644
+index 1b64c18..6543c3f 100644
 --- a/apps/client/src/battle/arena-scene.ts
 +++ b/apps/client/src/battle/arena-scene.ts
-@@ -77,6 +77,7 @@ import {
+@@ -74,6 +74,7 @@ import {
    state,
    watching,
  } from "../app/app-state";
@@ -90,7 +90,7 @@ index a9564ae..bd33b50 100644
  import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
  import type { PillarRig } from "../raid-grumble-pillars-rig";
  import type { LayerAt } from "../raid-layers";
-@@ -238,6 +240,7 @@ import {
+@@ -243,6 +245,7 @@ import {
    renderScale,
    reportBattlePerf,
    reportBattleLoad,
@@ -98,7 +98,7 @@ index a9564ae..bd33b50 100644
  } from "./scene-deps";
  
  /*
-@@ -1351,6 +1354,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -1361,6 +1364,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     * Feed live-play frame times to the quality governor (never menus, hidden
     * tabs or rounds not being played) and apply its decoration knobs.
     */
@@ -106,7 +106,7 @@ index a9564ae..bd33b50 100644
    private applyBattleQuality(now: number) {
      const live =
        state?.phase === "playing" &&
-@@ -1364,8 +1368,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -1374,8 +1378,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
      // 17 Nov 2026); the Plaza measures itself.
      if (live) {
        netMeter.frame(performance.now());
@@ -148,7 +148,7 @@ index a9564ae..bd33b50 100644
      );
      const sampledAt = performance.now();
      // Out of play (a new round, the results), your fighter is drawn where
-@@ -3054,6 +3063,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+@@ -3044,6 +3053,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
            reduced: reducedMotion,
            fx,
            ambient: fx.density >= 0.6,
@@ -233,10 +233,10 @@ index 0000000..fa814c7
 +  reduced: boolean;
 +}): PetAura => (!o.mine && !o.room ? "none" : o.reduced ? "still" : "moving");
 diff --git a/apps/client/src/battle/scene-deps.ts b/apps/client/src/battle/scene-deps.ts
-index 78bfb21..d6586d0 100644
+index 6904d36..d14650b 100644
 --- a/apps/client/src/battle/scene-deps.ts
 +++ b/apps/client/src/battle/scene-deps.ts
-@@ -64,7 +64,8 @@ export let audio!: Deps["audio"],
+@@ -63,7 +63,8 @@ export let audio!: Deps["audio"],
    floorBake!: Deps["floorBake"],
    renderScale!: Deps["renderScale"],
    reportBattlePerf!: Deps["reportBattlePerf"],
@@ -246,7 +246,7 @@ index 78bfb21..d6586d0 100644
  export function bindArenaScene(deps: Deps) {
    ({
      audio,
-@@ -124,5 +125,6 @@ export function bindArenaScene(deps: Deps) {
+@@ -122,5 +123,6 @@ export function bindArenaScene(deps: Deps) {
      renderScale,
      reportBattlePerf,
      reportBattleLoad,
@@ -382,7 +382,7 @@ index c9545f4..28da200 100644
    "settings.graphics.why.fps": "광장이 {fps}fps로 돌아감",
    "settings.graphics.why.slow": "느리게 돌아감",
 diff --git a/apps/client/src/i18n/areas/settings/vi.ts b/apps/client/src/i18n/areas/settings/vi.ts
-index 1951d4a..caa5e32 100644
+index a1861c7..5896a7a 100644
 --- a/apps/client/src/i18n/areas/settings/vi.ts
 +++ b/apps/client/src/i18n/areas/settings/vi.ts
 @@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
@@ -446,10 +446,10 @@ index c8a2a62..f8a53c1 100644
    "settings.graphics.why.fps": "广场只跑到 {fps} 帧",
    "settings.graphics.why.slow": "运行有点卡",
 diff --git a/apps/client/src/main.ts b/apps/client/src/main.ts
-index dd31a53..b235b25 100644
+index edd5db2..944d21d 100644
 --- a/apps/client/src/main.ts
 +++ b/apps/client/src/main.ts
-@@ -1531,6 +1531,7 @@ const arenaSceneDeps = {
+@@ -1529,6 +1529,7 @@ const arenaSceneDeps = {
    renderScale,
    reportBattlePerf,
    reportBattleLoad,
@@ -5716,10 +5716,10 @@ index 861add2..6ea5d0e 100644
  
  ## Full-roster skin sets
 diff --git a/docs/network-performance.md b/docs/network-performance.md
-index ef7aeb4..40a5c24 100644
+index 57d1f0d..956b266 100644
 --- a/docs/network-performance.md
 +++ b/docs/network-performance.md
-@@ -2272,13 +2272,31 @@ Now nothing moves, and everything shows:
+@@ -2279,14 +2279,33 @@ Now nothing moves, and everything shows:
  - A Mythical pet's aura is held the same way (`pets/mythic-still.ts`), and at
    Low too, outside a fight.
  
@@ -5734,21 +5734,23 @@ index ef7aeb4..40a5c24 100644
 +wears neither pays nothing.
 +
 +**Auto says so.** When Auto lowers the level by itself, one line tells the
-+player (`battle/lowered-notice.ts`, `plaza/auto-low.ts`; in the Plaza under the header, clear of your fighter): a fight's at its next break, never over live play,
-+and not if the level has gone back up by then; the Plaza's at once. How Auto
++player (`battle/lowered-notice.ts`, `plaza/auto-low.ts`; in the Plaza under the
++header, clear of your fighter): a fight's at its next break, never over live
++play, and not if the level has gone back up by then; the Plaza's at once. How Auto
 +chooses is unchanged. Settings' notes for Auto, Low and Reduce motion say what
 +stays; phones have no room for them and don't show them.
 +
  `tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
  them at Low, also when graphics drop while the Lobby is open, that yours are
- there when the curtain lifts, that a swipe paints nothing until it stops, and
- that no skin's effects, ultimate, Aura, Entrance or Victory reaches the
- picture's edge. Reduce motion: `tests/unit/still-piece.test.ts`,
--`rig-still.test.ts`, `plaza-still.test.ts`, `mythic-still.test.ts`. Pictures of every screen at
+ there when the curtain lifts, also on a phone too busy to be idle or slow
+ to decode, that a swipe paints nothing until it stops, and that no skin's
+ effects, ultimate, Aura, Entrance or Victory reaches the picture's edge.
+ Reduce motion: `tests/unit/still-piece.test.ts`, `rig-still.test.ts`,
+-`plaza-still.test.ts`, `mythic-still.test.ts`. Pictures of every screen at
 -every level: `scripts/cosmetic-levels/`.
-+`rig-still.test.ts`, `plaza-still.test.ts`, `mythic-still.test.ts`. A fight at
-+Low: `tests/visual/own-cosmetics-low.spec.ts`, `own-first.test.ts`; Auto's
-+line: `auto-lowered.test.ts`. Pictures of every screen at every level:
++`plaza-still.test.ts`, `mythic-still.test.ts`. A fight at Low:
++`tests/visual/own-cosmetics-low.spec.ts`, `own-first.test.ts`; Auto's line:
++`auto-lowered.test.ts`. Pictures of every screen at every level:
 +`scripts/cosmetic-levels/`.
  
  ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
@@ -6121,6 +6123,19 @@ index f8cdc48..e41f92b 100644
      },
    );
    if (GPU) {
+diff --git a/tests/visual/graphics-quality.spec.ts b/tests/visual/graphics-quality.spec.ts
+index 39e49d0..fc69abb 100644
+--- a/tests/visual/graphics-quality.spec.ts
++++ b/tests/visual/graphics-quality.spec.ts
+@@ -151,7 +151,7 @@ test("Settings picks the Plaza's graphics; the Plaza reloads at once", async ({
+     "true",
+   );
+   await expect(page.locator(".prefs-graphics-note")).toContainText(
+-    "older phones",
++    "your whole look stay",
+   );
+   await snap(page, info, "settings-graphics-low");
+   await expect(page.locator(".plaza-layer")).toHaveAttribute(
 diff --git a/tests/visual/own-cosmetics-low.spec.ts b/tests/visual/own-cosmetics-low.spec.ts
 new file mode 100644
 index 0000000..e07922c

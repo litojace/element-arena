@@ -1,40 +1,3 @@
-From 7cef296349e4d131b3fea3fb12ab6c4ec76888e7 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 19:30:57 +0000
-Subject: [PATCH 1/5] Reduce motion shows entrances, victories and skin
- effects, still
-
-A fight's rig and the Plaza stopped before their effects with Reduce motion
-on, so what a player owned was missing. Each now shows held at one moment of
-its own drawing; an entrance or a victory fades in and out.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01DkYiJsScFxUekxwN9ui8WE
----
- apps/client/src/animation/controller.ts      |   3 +
- apps/client/src/animation/rig.ts             | 120 +++++++++++++--
- apps/client/src/animation/still-moment.ts    | 122 +++++++++++++++
- apps/client/src/art/still-cosmetics-paint.ts |  33 ++---
- apps/client/src/plaza/plaza-cosmetics.ts     | 119 +++++++++++----
- apps/client/src/plaza/plaza-still.ts         |  79 ++++++++++
- apps/client/src/shop-preview.ts              |   1 +
- apps/client/src/skins/still-piece.ts         | 147 +++++++++++++++++++
- apps/client/src/skins/still-skin.ts          |  25 ++++
- tests/unit/plaza-still.test.ts               |  72 +++++++++
- tests/unit/rig-restart.test.ts               |  50 +------
- tests/unit/rig-stage.ts                      |  48 ++++++
- tests/unit/rig-still.test.ts                 | 122 +++++++++++++++
- tests/unit/still-piece.test.ts               |  70 +++++++++
- 14 files changed, 899 insertions(+), 112 deletions(-)
- create mode 100644 apps/client/src/animation/still-moment.ts
- create mode 100644 apps/client/src/plaza/plaza-still.ts
- create mode 100644 apps/client/src/skins/still-piece.ts
- create mode 100644 apps/client/src/skins/still-skin.ts
- create mode 100644 tests/unit/plaza-still.test.ts
- create mode 100644 tests/unit/rig-stage.ts
- create mode 100644 tests/unit/rig-still.test.ts
- create mode 100644 tests/unit/still-piece.test.ts
-
 diff --git a/apps/client/src/animation/controller.ts b/apps/client/src/animation/controller.ts
 index eade5d4..45e4f46 100644
 --- a/apps/client/src/animation/controller.ts
@@ -50,19 +13,19 @@ index eade5d4..45e4f46 100644
    plain?: boolean;
    hp: number;
 diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
-index 7d353ab..8761958 100644
+index b77e139..47e3141 100644
 --- a/apps/client/src/animation/rig.ts
 +++ b/apps/client/src/animation/rig.ts
-@@ -60,6 +60,8 @@ import {
+@@ -61,6 +61,8 @@ import {
    type FxShape,
  } from "../skins/skin-fx";
  import { approach, eased } from "./presence-fade";
 +import { StillMoment, type MomentAsked } from "./still-moment";
-+import { runUp, STILL_AT_MS } from "../skins/still-skin";
++import { runUp, stillHold } from "../skins/still-skin";
  import { strokeGroundRing } from "../skins/fx-ground";
  import { riseThenThin } from "./fade-curves";
  import {
-@@ -266,6 +268,15 @@ export class FighterRig {
+@@ -267,6 +269,17 @@ export class FighterRig {
    /** The cast glyph's and the ultimate-ready ring's presence (0..1): they
     *  ease in and out rather than popping (presence-fade.ts). */
    private castLit = 0;
@@ -75,10 +38,12 @@ index 7d353ab..8761958 100644
 +  private shedding = false;
 +  /** What the skin shed, held still, by look and facing (heldSparks). */
 +  private held = new Map<string, Particle[]>();
++  /** Which of them it holds now. */
++  private holding = "";
    private castRadius = 6;
    private ultLit = 0;
    /** Height/width of the ground plane skin rings lie on. The fitting room's
-@@ -310,6 +321,7 @@ export class FighterRig {
+@@ -312,6 +325,7 @@ export class FighterRig {
      this.under = battleCurves(scene.add.graphics());
      this.halo = battleCurves(scene.add.graphics());
      if (drawnOnCanvas(scene)) this.rings = new RigRings(scene);
@@ -86,7 +51,7 @@ index 7d353ab..8761958 100644
      this.setDepth(2);
      for (const part of partsFor(character)) {
        const asset = this.layer("down", part)!;
-@@ -358,6 +370,7 @@ export class FighterRig {
+@@ -360,6 +374,7 @@ export class FighterRig {
      this.under.setVisible(visible);
      this.halo.setVisible(visible);
      this.rings?.setVisible(visible);
@@ -94,7 +59,7 @@ index 7d353ab..8761958 100644
    }
    /**
     * The layer drawn over the fighter (world coordinates), cleared at the
-@@ -382,6 +395,7 @@ export class FighterRig {
+@@ -384,6 +399,7 @@ export class FighterRig {
        halo: depth + RIG_TIER.halo,
        over: depth + RIG_TIER.front,
      });
@@ -102,7 +67,7 @@ index 7d353ab..8761958 100644
    }
    destroy() {
      this.root.destroy(true);
-@@ -389,6 +403,7 @@ export class FighterRig {
+@@ -391,6 +407,7 @@ export class FighterRig {
      this.under.destroy();
      this.halo.destroy();
      this.rings?.destroy();
@@ -110,7 +75,7 @@ index 7d353ab..8761958 100644
    }
    /** Kick every spring (a landing thump, a hit). */
    private kick(amount: number) {
-@@ -407,8 +422,10 @@ export class FighterRig {
+@@ -409,8 +426,10 @@ export class FighterRig {
      this.fxState = "idle";
      this.lastState = "idle";
      this.particles = [];
@@ -121,7 +86,7 @@ index 7d353ab..8761958 100644
      addParticle(this.particles, { ...p, age: 0 }, MAX_PARTICLES);
    }
    /** Spawn on average `rate` particles a second. */
-@@ -988,21 +1005,23 @@ export class FighterRig {
+@@ -990,21 +1009,23 @@ export class FighterRig {
      for (const [kind, count] of accents) this.moveAccent(kind, count, x, y);
      // Rockslide Flex (a Victory reward): a pile of rocks rises under the
      // fighter, who stands on top flexing while pebbles bounce away.
@@ -151,7 +116,7 @@ index 7d353ab..8761958 100644
          armL.rotation = 2.45 + pump * 0.18;
          // An upright prop is pumped beside the head instead (UPRIGHT_PROP_ARM).
          const held = this.propHold();
-@@ -1227,9 +1246,16 @@ export class FighterRig {
+@@ -1229,9 +1250,16 @@ export class FighterRig {
      this.halo.clear();
      this.rings?.begin();
      if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
@@ -170,7 +135,7 @@ index 7d353ab..8761958 100644
        // The ultimate being ready is a signal in play: it shows with less
        // motion too, as a still ring.
        this.drawUltReady(pose, state, x, ground, now, dt, true);
-@@ -1253,6 +1279,54 @@ export class FighterRig {
+@@ -1255,6 +1283,60 @@ export class FighterRig {
      this.lastProgress = progress;
    }
  
@@ -186,6 +151,10 @@ index 7d353ab..8761958 100644
 +    ground: number,
 +    dir: Facing,
 +  ) {
++    // A stage's Ultimate button (the menus' one frame): the skin's own
++    // strike, held. A fight's ultimates have their still art of their own.
++    const ultimate = !!pose.oneFrame && state === "skill3";
++    const hold = stillHold(pose.skin?.skin, ultimate);
 +    const draw = (now: number, dt: number) =>
 +      this.drawEffects(
 +        pose,
@@ -196,21 +165,22 @@ index 7d353ab..8761958 100644
 +        now,
 +        dt,
 +        0,
-+        0,
-+        -1,
++        hold.casts(now, dt) ? 0.3 : 0,
++        ultimate ? 3 : -1,
 +        false,
 +        false,
 +        dir,
 +      );
-+    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}`;
++    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}:${ultimate}`;
 +    let sparks = this.held.get(key);
-+    if (!sparks) {
-+      // What it sheds is run this once until some is in the air.
++    // What it sheds is run this once until some is in the air; an ultimate
++    // goes off again each time, since standing makes its effects forget it.
++    if (!sparks || (ultimate && key !== this.holding)) {
 +      this.particles = [];
 +      this.runningUp = true;
-+      runUp(draw);
++      runUp(draw, hold.at);
 +      this.runningUp = false;
-+      sparks = this.particles.map((p) => ({ ...p, x: p.x - x, y: p.y - y }));
++      sparks ??= this.particles.map((p) => ({ ...p, x: p.x - x, y: p.y - y }));
 +      this.held.set(key, sparks);
 +      this.effects.clear();
 +      this.under.clear();
@@ -218,14 +188,15 @@ index 7d353ab..8761958 100644
 +      this.rings?.begin();
 +    }
 +    this.particles = sparks.map((p) => ({ ...p, x: p.x + x, y: p.y + y }));
-+    draw(STILL_AT_MS, 0);
++    this.holding = key;
++    draw(hold.at, 0);
 +    this.particles = [];
 +  }
 +
    /**
     * The wash: each part's twin, just above it, in the wash colour (its
     * texture, frame, place and pose copied once the part is posed). Made the
-@@ -1428,7 +1502,7 @@ export class FighterRig {
+@@ -1425,7 +1507,7 @@ export class FighterRig {
    }
    /** The Rockslide Flex pile: chunky stones stacked on the ground at
     * `ground`, under the fighter's feet. */
@@ -234,7 +205,7 @@ index 7d353ab..8761958 100644
      const g = this.under,
        sc = this.baseX,
        base = ground,
-@@ -1443,20 +1517,25 @@ export class FighterRig {
+@@ -1440,20 +1522,25 @@ export class FighterRig {
        [0.34, 0.6, 0.55, 0.4, 0x8a7a68],
        [0.0, 0.92, 0.66, 0.34, 0xa99782],
      ];
@@ -263,7 +234,7 @@ index 7d353ab..8761958 100644
          cx - rw / 2,
          cy - rh / 2,
          rw,
-@@ -1812,7 +1891,9 @@ export class FighterRig {
+@@ -1809,7 +1896,9 @@ export class FighterRig {
          Math.max(this.scene.cameras.main.zoomX, this.scene.cameras.main.zoomY),
          now,
        );
@@ -273,7 +244,7 @@ index 7d353ab..8761958 100644
        // The rest of the frame draws over any ring picture it placed
        // (rig-rings.ts): on the layers the effects ended on.
        g = fx.g;
-@@ -1930,7 +2011,8 @@ export class FighterRig {
+@@ -1927,7 +2016,8 @@ export class FighterRig {
            .fillTriangle(sx, sy - s * 0.4, sx, sy + s * 0.4, sx + s * 1.2, sy);
        }
      }
@@ -283,7 +254,7 @@ index 7d353ab..8761958 100644
      // ---- Cast glyph: the element sigil where the move leaves. It eases in
      // over about 80 ms and out over 120 ms (keeping its size as it goes).
      const casting = attack || !!pose.charging;
-@@ -1976,6 +2058,18 @@ export class FighterRig {
+@@ -1973,6 +2063,18 @@ export class FighterRig {
    }
  }
  
@@ -430,44 +401,163 @@ index 0000000..a0b8bf8
 +    this.layers = undefined;
 +  }
 +}
+diff --git a/apps/client/src/art/painted-part.ts b/apps/client/src/art/painted-part.ts
+new file mode 100644
+index 0000000..f8b064e
+--- /dev/null
++++ b/apps/client/src/art/painted-part.ts
+@@ -0,0 +1,38 @@
++/** A rectangle of whole pixels. */
++export interface PixelBox {
++  x: number;
++  y: number;
++  w: number;
++  h: number;
++}
++
++/**
++ * The smallest rectangle holding every pixel of a picture that isn't clear,
++ * or null when all are. `data`: its RGBA bytes, `width` pixels a row.
++ */
++export function paintedPart(
++  data: Uint8ClampedArray,
++  width: number,
++): PixelBox | null {
++  const pixels = new Uint32Array(data.buffer, data.byteOffset, data.length / 4);
++  const height = pixels.length / width;
++  const blank = (row: number) => {
++    for (let i = row * width, end = i + width; i < end; i++)
++      if (pixels[i]) return false;
++    return true;
++  };
++  let top = 0,
++    bottom = height;
++  while (top < height && blank(top)) top++;
++  if (top === height) return null;
++  while (blank(bottom - 1)) bottom--;
++  let left = width,
++    right = 0;
++  for (let row = top; row < bottom; row++) {
++    const start = row * width;
++    for (let x = 0; x < left; x++) if (pixels[start + x]) left = x;
++    for (let x = width - 1; x >= right; x--)
++      if (pixels[start + x]) right = x + 1;
++  }
++  return { x: left, y: top, w: right - left, h: bottom - top };
++}
+diff --git a/apps/client/src/art/stage-picture.ts b/apps/client/src/art/stage-picture.ts
+index bf27446..b08dde6 100644
+--- a/apps/client/src/art/stage-picture.ts
++++ b/apps/client/src/art/stage-picture.ts
+@@ -140,9 +140,11 @@ function swapIn(p: Picture) {
+       if (a.name !== "data-stage-picture") box.setAttribute(a.name, a.value);
+     box.innerHTML = imageMarkup(p);
+     const worn = (side: string) =>
+-      old.querySelector(`:scope > .still-fx[data-still-fx$="-${side}"]`);
+-    box.prepend(...[worn("behind")].filter((n) => n !== null));
+-    box.append(...[worn("front")].filter((n) => n !== null));
++      Array.from(
++        old.querySelectorAll(`:scope > .still-fx[data-still-fx$="-${side}"]`),
++      );
++    box.prepend(...worn("behind"));
++    box.append(...worn("front"));
+     old.replaceWith(box);
+   }
+ }
 diff --git a/apps/client/src/art/still-cosmetics-paint.ts b/apps/client/src/art/still-cosmetics-paint.ts
-index 22f162b..67629d1 100644
+index 22f162b..7a194a8 100644
 --- a/apps/client/src/art/still-cosmetics-paint.ts
 +++ b/apps/client/src/art/still-cosmetics-paint.ts
 @@ -7,6 +7,7 @@ import { MENU_GROUND_FLAT, menuFootprintScale } from "../ground";
  import { drawCollectionAura } from "../skins/collection-fx";
  import { canvasGraphics } from "../skins/fx-canvas";
  import { wornArt } from "../skins/skin-art";
-+import { runUp, STILL_AT_MS } from "../skins/still-skin";
++import { runUp, stillHold } from "../skins/still-skin";
  import {
    drawAnyParticle,
    drawSkinFx,
-@@ -36,18 +37,6 @@ const RIG_ART = { x: 100, y: 130 },
-   RIG_UNIT = 2;
+@@ -29,6 +30,8 @@ export interface StillWearer {
+   champion: CharacterId;
+   skin?: SkinLook | null;
+   aura?: string | null;
++  /** The skin's ultimate is going off (the Wardrobe's Ultimate button). */
++  ultimate?: boolean;
+ }
+ 
+ /** The rig's origin in the art; a rig unit is two art units (rig.ts). */
+@@ -37,19 +40,25 @@ const RIG_ART = { x: 100, y: 130 },
  /** The head top in the art, where skin effects take the head's place. */
  const HEAD_TOP_ART = 55;
--/**
+ /**
 - * The moment held (ms of the effects' clock): a scan line is below the face
 - * and a pulse half open, and the glint that sweeps across the head is gone,
 - * which held still would be a white star stuck on the forehead (skin-fx.ts
 - * `detail`).
-- */
++ * `to` behind a switch, off at first: the steps before the moment held draw
++ * nothing. One object all through, because an effect remembers when its
++ * moment began by the layer it draws on.
+  */
 -export const STILL_AT_MS = 600;
 -/** What a skin sheds (snow, stars) is run this long first, in these steps,
 - *  so some of it is in the air. */
 -const RUN_UP_S = 0.8,
 -  STEP_S = 0.05;
 -
- /** Graphics that draw nothing: the steps before the moment held. */
- const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
+-/** Graphics that draw nothing: the steps before the moment held. */
+-const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
++function switched(to: G) {
++  let on = false;
++  const g: G = new Proxy({} as G, {
++    get:
++      (_t, name) =>
++      (...a: unknown[]) => {
++        if (on)
++          (to as unknown as Record<PropertyKey, (...a: unknown[]) => void>)[
++            name
++          ](...a);
++        return g;
++      },
++  });
++  return { g, turnOn: () => (on = true) };
++}
  
-@@ -109,17 +98,17 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
+ /**
+  * The part of the art the canvases cover: the stages' frame (RIG_FRAME) and
+@@ -59,6 +68,12 @@ const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
+  */
+ export const STILL_BOX = { x: -28, y: -48, w: 256, h: 266 } as const;
+ 
++/** With its ultimate going off, a skin reaches further (measured over every
++ *  Mythical and Legendary: -20 to 247 across, -93 to 215 down). */
++const ULTIMATE_BOX = { x: -60, y: -140, w: 350, h: 400 } as const;
++export const boxOf = (w: StillWearer) =>
++  w.ultimate ? ULTIMATE_BOX : STILL_BOX;
++
+ /** Whether this wearer has anything to draw (else no picture is made). */
+ export const hasStillCosmetics = (w: StillWearer) =>
+   !!w.aura || !!wornArt(w.champion, w.skin);
+@@ -103,23 +118,29 @@ function paintAura(
+   for (const c of [behind, front]) c.restore();
+ }
+ 
+-/** The skin's own effects at STILL_AT_MS, standing, facing the camera. */
+-function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
++/** The skin's own effects held still (still-skin.ts), facing the camera. */
++function paintSkin(
++  { under, g }: Layers,
++  { champion, skin, ultimate }: StillWearer,
++) {
+   const art = wornArt(champion, skin);
    if (!art) return;
    const groundY = menuShadow(champion).cy;
++  const hold = stillHold(skin?.skin, ultimate);
    const particles: (FxParticle & { age: number })[] = [];
 -  const frame = (now: number, to: Layers): FxContext => ({
-+  const frame = (now: number, dt: number, to: Layers): FxContext => ({
-     ...to,
+-    ...to,
++  const layers = [switched(under), switched(g)] as const;
++  const frame = (now: number, dt: number): FxContext => ({
++    under: layers[0].g,
++    g: layers[1].g,
      emit: (p) => particles.push({ ...p, age: 0 }),
 -    chance: (rate, dt) => Math.random() < rate * dt,
 +    chance: (rate, d) => Math.random() < rate * d,
@@ -482,7 +572,16 @@ index 22f162b..67629d1 100644
      angle: Math.PI / 2,
      moving: false,
      dashing: false,
-@@ -137,15 +126,11 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
+@@ -128,7 +149,7 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
+     greeting: false,
+     celebrating: false,
+     knockedOut: false,
+-    ultimate: false,
++    ultimate: hold.casts(now, dt),
+     // Low's own share: the ornaments, not the extra motes.
+     ambient: false,
+     mount: (_part, x, y) => ({ x, y }),
+@@ -137,17 +158,13 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
      groundY,
    });
    const stage = skin?.stage ?? 1;
@@ -496,13 +595,458 @@ index 22f162b..67629d1 100644
 -    if (!last) for (const p of particles) stepParticle(p, STEP_S);
 -  }
 +  runUp((now, dt) => {
-+    drawSkinFx(frame(now, dt, NOTHING), art, stage);
++    drawSkinFx(frame(now, dt), art, stage);
 +    for (const p of particles) stepParticle(p, dt);
-+  });
-+  drawSkinFx(frame(STILL_AT_MS, 0, { under, g }), art, stage);
++  }, hold.at);
++  for (const layer of layers) layer.turnOn();
++  drawSkinFx(frame(hold.at, 0), art, stage);
    for (const p of particles)
      if (p.age < p.life)
        drawAnyParticle(p.behind ? under : g, p, 1 - p.age / p.life);
+ }
+-const NOTHING: Layers = { under: NONE, g: NONE };
+diff --git a/apps/client/src/art/still-cosmetics.ts b/apps/client/src/art/still-cosmetics.ts
+index 2fe6450..4349e3c 100644
+--- a/apps/client/src/art/still-cosmetics.ts
++++ b/apps/client/src/art/still-cosmetics.ts
+@@ -1,12 +1,18 @@
+ import {
+-  STILL_BOX,
++  boxOf,
+   hasStillCosmetics,
+   paintStillCosmetics,
+   type StillWearer,
+ } from "./still-cosmetics-paint";
+ import { canvasPng } from "./canvas-png";
+ import { decodedPicture } from "./decoded-picture";
++import { paintedPart, type PixelBox } from "./painted-part";
+ import { createQuietQueue } from "./quiet-queue";
++import {
++  paintStillPiece,
++  PIECE_BOX,
++  type WornPiece,
++} from "./still-piece-paint";
+ 
+ /**
+  * Low's stages (the Lobby and its seats, the roster, the Wardrobe, the pick
+@@ -28,11 +34,29 @@ import { createQuietQueue } from "./quiet-queue";
+ const DENSITY = 2;
+ 
+ type Side = "behind" | "front";
++/** A part of the art, in its units. */
++type ArtBox = PixelBox;
++/** A pair of pictures to make: what is on it, where, and how. */
++interface Pair {
++  /** Names it for good: the same key, the same pictures. */
++  key: string;
++  /** The part of the art it is painted on. */
++  box: ArtBox;
++  draw(
++    behind: CanvasRenderingContext2D,
++    front: CanvasRenderingContext2D,
++  ): Iterable<void>;
++}
+ interface Pictures {
+   /** Marks the images waiting for these pictures. */
+   tag: string;
+   /** Unset until painted; null when that side has nothing on it. */
+-  url: Partial<Record<Side, string | null>>;
++  made: Partial<Record<Side, Made | null>>;
++}
++/** One picture, and the part of the art it covers. */
++interface Made {
++  url: string;
++  box: ArtBox;
+ }
+ /** How often a look is painted before the browser is taken at its word that
+  *  it can't show it; the next stage to draw that look starts over. */
+@@ -48,52 +72,74 @@ const canPaint = () =>
+ 
+ /**
+  * `svg` (a stage's still fighter, its root an `<svg>` in art units) with its
+- * wearer's cosmetics behind and in front of it; as it is when they wear none.
++ * wearer's cosmetics behind and in front of it, and the Entrance or Victory
++ * it is playing (`piece`); as it is when there is nothing to show.
+  */
+-export function withStillCosmetics(svg: string, wearer: StillWearer): string {
+-  if (!hasStillCosmetics(wearer) || !canPaint()) return svg;
++export function withStillCosmetics(
++  svg: string,
++  wearer: StillWearer,
++  piece?: WornPiece,
++): string {
++  // Outside in: the piece's scene behind, and its sparks before, all it wears.
++  const pairs = [
++    ...(piece ? [piecePair(piece, wearer)] : []),
++    ...(hasStillCosmetics(wearer) ? [wornPair(wearer)] : []),
++  ];
++  if (!pairs.length || !canPaint()) return svg;
+   const open = svg.match(/^<svg\b[^>]*>/)?.[0];
+   const end = svg.lastIndexOf("</svg>");
+   if (!open || end < 0) return svg;
+-  const pictures = picturesOf(wearer);
++  const side = (at: Side, order: Pair[]) =>
++    order.map((p) => imageMarkup(picturesOf(p), p.box, at)).join("");
+   return (
+     open +
+-    imageMarkup(pictures, "behind") +
++    side("behind", pairs) +
+     svg.slice(open.length, end) +
+-    imageMarkup(pictures, "front") +
++    side("front", [...pairs].reverse()) +
+     svg.slice(end)
+   );
+ }
+ 
++/** What the fighter wears round it. */
++const wornPair = (wearer: StillWearer): Pair => ({
++  key: JSON.stringify([
++    wearer.champion,
++    wearer.skin?.skin ?? null,
++    wearer.skin?.stage ?? 1,
++    wearer.aura ?? null,
++    !!wearer.ultimate,
++  ]),
++  box: boxOf(wearer),
++  draw: (behind, front) => paintStillCosmetics(behind, front, wearer),
++});
++/** The Entrance or Victory it plays, on that champion's ground. */
++const piecePair = (piece: WornPiece, { champion }: StillWearer): Pair => ({
++  key: JSON.stringify([champion, piece.slot, piece.id]),
++  box: PIECE_BOX,
++  *draw(behind, front) {
++    paintStillPiece(behind, front, piece, champion);
++  },
++});
++
+ /** Every still on the page wears its pictures: painted now, whatever the
+  *  player is doing. For a moment when nothing can be seen to stop. */
+ export const stillCosmeticsReady = () => queue.finish();
+ 
+-function picturesOf(wearer: StillWearer): Pictures {
+-  const { champion, skin, aura } = wearer;
+-  const key = JSON.stringify([
+-    champion,
+-    skin?.skin ?? null,
+-    skin?.stage ?? 1,
+-    aura ?? null,
+-  ]);
++function picturesOf(pair: Pair): Pictures {
++  const { key } = pair;
+   const kept = painted.get(key);
+   if (kept) return kept;
+-  const pictures: Pictures = { tag: `s${++tags}`, url: {} };
++  const pictures: Pictures = { tag: `s${++tags}`, made: {} };
+   painted.set(key, pictures);
+-  queuePainting(key, pictures, wearer, TRIES);
++  queuePainting(pictures, pair, TRIES);
+   return pictures;
+ }
+ 
+-function queuePainting(
+-  key: string,
+-  pictures: Pictures,
+-  wearer: StillWearer,
+-  tries: number,
+-) {
++function queuePainting(pictures: Pictures, pair: Pair, tries: number) {
++  const { key } = pair;
+   const again = () =>
+     tries > 1
+-      ? queuePainting(key, pictures, wearer, tries - 1)
++      ? queuePainting(pictures, pair, tries - 1)
+       : void painted.delete(key);
+   queue.add({
+     name: `still cosmetics ${key}`,
+@@ -101,23 +147,22 @@ function queuePainting(
+     wanted: () =>
+       !!document.querySelector(`image[data-still-fx^="${pictures.tag}-"]`) ||
+       (painted.delete(key), false),
+-    steps: paint(pictures, wearer, again),
++    steps: paint(pictures, pair, again),
+   });
+ }
+ 
+-function imageMarkup({ tag, url }: Pictures, side: Side) {
+-  const href = url[side];
+-  if (href === null) return "";
+-  const { x, y, w, h } = STILL_BOX;
+-  return `<image class="still-fx" data-still-fx="${tag}-${side}"${href ? ` href="${href}"` : ""} x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
++function imageMarkup({ tag, made }: Pictures, box: ArtBox, side: Side) {
++  const picture = made[side];
++  if (picture === null) return "";
++  const { x, y, w, h } = picture?.box ?? box;
++  return `<image class="still-fx" data-still-fx="${tag}-${side}"${picture ? ` href="${picture.url}"` : ""} x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+ }
+ 
+-/** A canvas over STILL_BOX, in art units. */
+-function artCanvas() {
+-  const { x, y, w, h } = STILL_BOX;
++/** A canvas over `box`, in art units. */
++function artCanvas({ x, y, w, h }: ArtBox) {
+   const canvas = document.createElement("canvas");
+-  canvas.width = w * DENSITY;
+-  canvas.height = h * DENSITY;
++  canvas.width = Math.ceil(w * DENSITY);
++  canvas.height = Math.ceil(h * DENSITY);
+   // Read back once to be encoded: kept in memory, not on the GPU.
+   const ctx = canvas.getContext("2d", { willReadFrequently: true });
+   if (!ctx) throw new Error("still cosmetics: this browser gave no canvas");
+@@ -129,57 +174,81 @@ function artCanvas() {
+  *  never disappears: a side that could not be made is painted `again`. */
+ function* paint(
+   pictures: Pictures,
+-  wearer: StillWearer,
++  pair: Pair,
+   again: () => void,
+ ): Generator<Promise<void> | void, void> {
+-  const missing = (side: Side) => pictures.url[side] === undefined;
++  const missing = (side: Side) => pictures.made[side] === undefined;
+   try {
+-    const behind = artCanvas(),
+-      front = artCanvas();
+-    yield* paintStillCosmetics(behind, front, wearer);
++    const behind = artCanvas(pair.box),
++      front = artCanvas(pair.box);
++    yield* pair.draw(behind, front);
+     yield;
+     // The browser decodes both at the same time: one after the other, each
+     // held the loading curtain a quarter of a second on a slow phone.
+-    const first = missing("behind") && make(pictures, "behind", behind);
++    const first = missing("behind") && make(pictures, "behind", behind, pair);
+     yield;
+-    const second = missing("front") && make(pictures, "front", front);
++    const second = missing("front") && make(pictures, "front", front, pair);
+     yield Promise.all([first, second]).then(() => {});
+   } finally {
+     if (missing("behind") || missing("front")) again();
+   }
+ }
+ 
+-/** Shows what `ctx` holds as that side's picture; the side stays unset when
+- *  the browser fails to make or decode it. */
++/** Shows what `ctx`, over `box`, holds as that side's picture: only the part
++ *  painted, so no empty room is kept in memory. The side stays unset when the
++ *  browser fails to make or decode it. */
+ async function make(
+   pictures: Pictures,
+   side: Side,
+   ctx: CanvasRenderingContext2D,
++  { box }: Pair,
+ ) {
+   const what = `still cosmetics (${side})`;
+   try {
+-    if (isEmpty(ctx)) return show(pictures, side, null);
+-    const png = await canvasPng(ctx.canvas, queue.onHurry);
++    const { width, height } = ctx.canvas;
++    const part = paintedPart(ctx.getImageData(0, 0, width, height).data, width);
++    // Nothing on it (a trail that shows only walking): no picture is kept.
++    if (!part) return show(pictures, side, null);
++    const png = await canvasPng(cutOut(ctx.canvas, part), queue.onHurry);
+     if (!png) throw new Error(`${what}: this browser made no picture`);
+-    show(pictures, side, await decodedPicture(png, what));
++    show(pictures, side, {
++      url: await decodedPicture(png, what),
++      box: {
++        x: box.x + part.x / DENSITY,
++        y: box.y + part.y / DENSITY,
++        w: part.w / DENSITY,
++        h: part.h / DENSITY,
++      },
++    });
+   } catch (error) {
+     console.warn(error);
+   }
+ }
+ 
+-/** Nothing on it (a trail that shows only walking): no picture is kept. */
+-function isEmpty(ctx: CanvasRenderingContext2D) {
+-  const { width, height } = ctx.canvas;
+-  const { data } = ctx.getImageData(0, 0, width, height);
+-  return new Uint32Array(data.buffer).every((pixel) => pixel === 0);
++/** `part` of `canvas`, on its own. */
++function cutOut(canvas: HTMLCanvasElement, part: PixelBox) {
++  const cut = document.createElement("canvas");
++  cut.width = part.w;
++  cut.height = part.h;
++  const ctx = cut.getContext("2d", { willReadFrequently: true });
++  if (!ctx) throw new Error("still cosmetics: this browser gave no canvas");
++  ctx.drawImage(canvas, -part.x, -part.y);
++  return cut;
+ }
+ 
+ /** A side is ready: every stage waiting for it shows it. */
+-function show(pictures: Pictures, side: Side, url: string | null) {
+-  pictures.url[side] = url;
++function show(pictures: Pictures, side: Side, made: Made | null) {
++  pictures.made[side] = made;
+   for (const image of Array.from(
+     document.querySelectorAll(`image[data-still-fx="${pictures.tag}-${side}"]`),
+-  ))
+-    if (url) image.setAttribute("href", url);
+-    else image.remove();
++  )) {
++    if (!made) {
++      image.remove();
++      continue;
++    }
++    const { x, y, w, h } = made.box;
++    for (const [name, value] of Object.entries({ x, y, width: w, height: h }))
++      image.setAttribute(name, String(value));
++    image.setAttribute("href", made.url);
++  }
+ }
+diff --git a/apps/client/src/art/still-piece-paint.ts b/apps/client/src/art/still-piece-paint.ts
+new file mode 100644
+index 0000000..66c20a2
+--- /dev/null
++++ b/apps/client/src/art/still-piece-paint.ts
+@@ -0,0 +1,50 @@
++import type Phaser from "phaser";
++import type { CharacterId } from "@arena/shared";
++import { WORLD_ART } from "../../../../packages/shared/src/world-art";
++import { menuShadow } from "../fighter-art";
++import { MENU_GROUND_FLAT } from "../ground";
++import { canvasGraphics } from "../skins/fx-canvas";
++import { stillPiece, type PieceSlot } from "../skins/still-piece";
++
++/**
++ * An Entrance or Victory on a still fighter, in art units: Low's Wardrobe
++ * shows it as one picture (still-cosmetics.ts), the same still moment as
++ * with Reduce motion (skins/still-piece.ts).
++ */
++type G = Phaser.GameObjects.Graphics;
++export interface WornPiece {
++  slot: PieceSlot;
++  id: string;
++}
++
++/** Art units in a rig unit, the pieces' own (rig.ts). */
++const RIG_UNIT = 2;
++/** The part of the art any piece takes, with room to spare (measured over
++ *  every one: -281 to 465 across, -391 to 265 down). Only what a piece
++ *  covers of it is kept (still-cosmetics.ts). */
++export const PIECE_BOX = { x: -330, y: -440, w: 860, h: 760 } as const;
++
++/** Where a piece's origin is in the art: `fighterFeet` above the ground. */
++const originOf = (champion: CharacterId) => {
++  const { cx, cy } = menuShadow(champion);
++  return { x: cx, y: cy - WORLD_ART.fighterFeet * RIG_UNIT };
++};
++
++/** Draws it on two canvases whose transforms already map art units. */
++export function paintStillPiece(
++  behind: CanvasRenderingContext2D,
++  front: CanvasRenderingContext2D,
++  { slot, id }: WornPiece,
++  champion: CharacterId,
++) {
++  const { x, y } = originOf(champion);
++  const [under, over] = [behind, front].map((c) => {
++    c.save();
++    c.translate(x, y);
++    c.scale(RIG_UNIT, RIG_UNIT);
++    return canvasGraphics(c) as unknown as G;
++  });
++  // With all its extras: painted once, it costs no frame.
++  stillPiece(slot, id).draw(under, over, { flat: MENU_GROUND_FLAT });
++  for (const c of [behind, front]) c.restore();
++}
+diff --git a/apps/client/src/pets/lobby-pet-rig.ts b/apps/client/src/pets/lobby-pet-rig.ts
+index 22dbd84..e3e0747 100644
+--- a/apps/client/src/pets/lobby-pet-rig.ts
++++ b/apps/client/src/pets/lobby-pet-rig.ts
+@@ -20,7 +20,6 @@
+  * painted, it is one still picture, drawn once.
+  */
+ import { PET_FX_FRAME, petFrameVars } from "./pet-frame";
+-import { PET_STILL_BOX } from "./pet-paint";
+ import type { PetSkin } from "../../../../packages/shared/src/pets";
+ import { lobbyPetSkin, type LobbyPetHandle } from "./lobby-pet";
+ import {
+@@ -43,6 +42,7 @@ import {
+ } from "./pet-fx";
+ import { mythicSprites, type MythicSprite } from "./mythic-fx";
+ import { drawWithMythic, standAt } from "./mythic-fx-canvas";
++import { drawStillPet } from "./mythic-still";
+ import { drawRigParts } from "./rig-canvas";
+ import { withEntrance, type WholePose } from "./mythic-entrance";
+ import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
+@@ -228,14 +228,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
+       );
+     } else if (still) {
+       // Facing straight ahead, as when it moves.
+-      // (Its room round it: PET_STILL_BOX.)
+-      c.drawImage(
+-        still,
+-        -50 + PET_STILL_BOX.x,
+-        -92 + PET_STILL_BOX.y,
+-        PET_STILL_BOX.size,
+-        PET_STILL_BOX.size,
+-      );
++      c.translate(-50, -92);
++      drawStillPet(c, skin, still, "front", sprites, {
++        ground: standAt(c, 1),
++        lift,
++      });
+     }
+     c.restore();
+     // ...and its particles round it, in front.
+diff --git a/apps/client/src/pets/mythic-still.ts b/apps/client/src/pets/mythic-still.ts
+new file mode 100644
+index 0000000..35b3a9e
+--- /dev/null
++++ b/apps/client/src/pets/mythic-still.ts
+@@ -0,0 +1,49 @@
++import type { PetSkin } from "../../../../packages/shared/src/pets";
++import type { PetView } from "./pet-art";
++import { mythicSprites, type MythicSprite } from "./mythic-fx";
++import { drawWithMythic, type PetStand } from "./mythic-fx-canvas";
++import { PET_STILL_BOX } from "./pet-paint";
++
++/**
++ * A pet as one still picture (Reduce motion, Low graphics), with a
++ * Mythical's aura and head sprites round it held at one moment: what a
++ * player owns never disappears, it only stops moving (owner, 22 Dec 2026).
++ */
++
++/**
++ * The moment held (s of the sprites' clock): every Mythical's show then,
++ * from the front and the side, none half faded in
++ * (`tests/unit/mythic-still.test.ts`).
++ */
++export const MYTHIC_STILL_S = 10.7;
++
++/** A Mythical's sprites at that moment, into `out`; none for another pet. */
++export const mythicStill = (
++  skin: PetSkin,
++  view: PetView,
++  out: MythicSprite[],
++) => mythicSprites(skin, MYTHIC_STILL_S, { view, moving: false }, out);
++
++/**
++ * Draws `picture` (pet-paint.ts paintPet, the pet in `view`) with those
++ * sprites round it, the canvas in the art's units. `stand`: where it stands,
++ * for what never moves with its pose (mythic-fx-canvas.ts).
++ */
++export function drawStillPet(
++  g: CanvasRenderingContext2D,
++  skin: PetSkin,
++  picture: CanvasImageSource,
++  view: PetView,
++  sprites: MythicSprite[],
++  stand?: PetStand,
++) {
++  const { x, y, size } = PET_STILL_BOX;
++  drawWithMythic(
++    g,
++    mythicStill(skin, view, sprites),
++    MYTHIC_STILL_S,
++    {},
++    () => g.drawImage(picture, x, y, size, size),
++    stand,
++  );
++}
 diff --git a/apps/client/src/plaza/plaza-cosmetics.ts b/apps/client/src/plaza/plaza-cosmetics.ts
 index 70c0c66..f51aa85 100644
 --- a/apps/client/src/plaza/plaza-cosmetics.ts
@@ -727,6 +1271,85 @@ index 70c0c66..f51aa85 100644
  }
  
  /** Whether the wearer drew a halo last frame (halo-mask.ts). */
+diff --git a/apps/client/src/plaza/plaza-pets.ts b/apps/client/src/plaza/plaza-pets.ts
+index b60a64d..1797b44 100644
+--- a/apps/client/src/plaza/plaza-pets.ts
++++ b/apps/client/src/plaza/plaza-pets.ts
+@@ -24,7 +24,6 @@ import { TIER_COLORS } from "../../../../packages/shared/src/cosmetic-tier";
+ import { plazaCollide } from "../../../../packages/shared/src/plaza";
+ import {
+   PET_PAINT_RES,
+-  PET_STILL_BOX,
+   paintPet,
+   paintPetParts,
+   type PetPart,
+@@ -44,6 +43,7 @@ import {
+ } from "../pets/pet-fx";
+ import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
+ import { drawWithMythic, type PetStand } from "../pets/mythic-fx-canvas";
++import { drawStillPet } from "../pets/mythic-still";
+ import { drawRigParts } from "../pets/rig-canvas";
+ import {
+   stepPlazaView,
+@@ -491,10 +491,10 @@ export class PlazaPet {
+     // Where it stands: its spot and facing, never its pose (its aura; the
+     // canvas is the Plaza's, s px to its 100 art units).
+     let stand: PetStand | undefined;
+-    if (rig) {
++    if (rig || this.skin.mythic) {
+       g.save();
+       g.translate(this.x, this.y);
+-      g.scale((this.anim.face * s) / 100, s / 100);
++      g.scale((face * s) / 100, s / 100);
+       g.translate(-50, -92);
+       stand = { ground: g.getTransform(), lift: (lift * 100) / s };
+       g.restore();
+@@ -509,8 +509,7 @@ export class PlazaPet {
+       g.scale(this.anim.face * sx * k, sy * k);
+       g.translate(-50, -92);
+       const m = this.anim.matrices(this.mats);
+-      // A Mythical's aura and head sprites round its parts (mythic-fx.ts);
+-      // none with Reduce motion.
++      // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
+       mythicSprites(
+         this.skin,
+         time,
+@@ -524,7 +523,6 @@ export class PlazaPet {
+         },
+         this.sprites,
+       );
+-      if (reduced) this.sprites.length = 0;
+       drawWithMythic(
+         g,
+         this.sprites,
+@@ -535,17 +533,17 @@ export class PlazaPet {
+         stand,
+       );
+     } else {
+-      g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
+-      // The art's feet are at 92% of its box (pet-art.ts).
+-      // (Its room round it: PET_STILL_BOX.)
+-      const B = PET_STILL_BOX,
+-        k = s / 100;
+-      g.drawImage(
++      // One picture, a Mythical's aura round it held still.
++      const k = s / 100;
++      g.scale(face * sx * k, sy * k);
++      g.translate(-50, -92);
++      drawStillPet(
++        g,
++        this.skin,
+         art,
+-        -s / 2 + B.x * k,
+-        -s * 0.92 + B.y * k,
+-        B.size * k,
+-        B.size * k,
++        turn?.view ?? this.view,
++        this.sprites,
++        stand,
+       );
+     }
+     g.restore();
 diff --git a/apps/client/src/plaza/plaza-still.ts b/apps/client/src/plaza/plaza-still.ts
 new file mode 100644
 index 0000000..b4748a2
@@ -812,1197 +1435,6 @@ index 0000000..b4748a2
 +}
 +/** Graphics that draw nothing: the side drawn at the other time. */
 +const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as Layer;
-diff --git a/apps/client/src/shop-preview.ts b/apps/client/src/shop-preview.ts
-index 9be75e8..54be7a1 100644
---- a/apps/client/src/shop-preview.ts
-+++ b/apps/client/src/shop-preview.ts
-@@ -873,6 +873,7 @@ export function mountShopPreview(
-         ambient: true,
-         greet: action === "entrance" && t < 3.5,
-         victory: action === "victory" && t < 3.5,
-+        oneFrame: paused,
-       };
-       const view = camera();
-       this.cameras.main
-diff --git a/apps/client/src/skins/still-piece.ts b/apps/client/src/skins/still-piece.ts
-new file mode 100644
-index 0000000..4e541e1
---- /dev/null
-+++ b/apps/client/src/skins/still-piece.ts
-@@ -0,0 +1,147 @@
-+import type Phaser from "phaser";
-+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
-+import {
-+  DRAWN_ENTRANCES,
-+  drawCollectionEntrance,
-+  drawCollectionVictory,
-+  playCollectionEntrance,
-+  victoryStill,
-+} from "./collection-fx";
-+import { eased } from "../animation/presence-fade";
-+import { rigEntrance, rigVictory } from "./rig-piece-fx";
-+import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
-+
-+/**
-+ * An Entrance or a Victory as one still moment of its own drawing, for
-+ * Reduce motion (docs/network-performance.md, "What each graphics level
-+ * keeps"): what would move is held where it reads best, and only fades in
-+ * and out. No piece has a hand-made copy here: a scene names its moment
-+ * itself (`still`), and a burst is run that far and stopped, so a new piece
-+ * has its still version the day it is added.
-+ */
-+type G = Phaser.GameObjects.Graphics;
-+export type PieceSlot = "entrance" | "victory";
-+
-+export interface StillView {
-+  /** How flat the ground is seen, where the caller knows it. */
-+  flat?: number;
-+  /** Low graphics: the object itself, without its extras. */
-+  plain?: boolean;
-+  /** The caller draws Rockslide Flex's rocks itself (rig.ts). */
-+  ownPile?: boolean;
-+}
-+export interface StillPiece {
-+  /**
-+   * Draws it round the origin at scale 1 (a rig unit), the same picture
-+   * every time: the caller moves, scales and fades its two layers.
-+   */
-+  draw(under: G, front: G, view: StillView): void;
-+}
-+
-+/** The moment held of a piece that names none (s): a burst opened but not
-+ *  yet thinned, a finale risen. */
-+const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 1.2 };
-+/** The steps a burst is run in up to its moment. */
-+const STEP_S = 0.05;
-+
-+/** How long a still piece shows, its fades included (s), and its fades. */
-+export const STILL_PIECE_S: Record<PieceSlot, number> = {
-+  entrance: 2,
-+  victory: 3,
-+};
-+export const STILL_FADE_MS = { in: 350, out: 450 } as const;
-+
-+/** How strong a still piece is `t` seconds after it began, 0..1. */
-+export function stillPieceAlpha(slot: PieceSlot, t: number) {
-+  const left = STILL_PIECE_S[slot] - t;
-+  const level = Math.min(
-+    (t * 1000) / STILL_FADE_MS.in,
-+    (left * 1000) / STILL_FADE_MS.out,
-+  );
-+  return eased(Math.max(0, Math.min(1, level)));
-+}
-+
-+/** Graphics that draw nothing: the steps before the moment held. */
-+const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
-+
-+const pieces = new Map<string, StillPiece>();
-+
-+/** The still version of a piece; the same one each time it is asked for. */
-+export function stillPiece(slot: PieceSlot, id: string): StillPiece {
-+  const key = `${slot}:${id}`;
-+  let piece = pieces.get(key);
-+  if (!piece) {
-+    piece = slot === "entrance" ? stillEntrance(id) : stillVictory(id);
-+    pieces.set(key, piece);
-+  }
-+  return piece;
-+}
-+
-+type Shed = (FxParticle & { age: number })[];
-+function drawShed(shed: Shed, under: G, front: G) {
-+  for (const p of shed)
-+    if (p.age < p.life)
-+      drawAnyParticle(p.behind ? under : front, p, 1 - p.age / p.life);
-+}
-+/** Runs what `emitAt` sheds up to `end`, in steps. */
-+function shedUntil(
-+  end: number,
-+  emitAt: (t: number, emit: (p: FxParticle) => void) => void,
-+): Shed {
-+  const shed: Shed = [];
-+  for (let t = 0; t < end - 1e-6; t += STEP_S) {
-+    emitAt(t, (p) => shed.push({ ...p, age: 0 }));
-+    for (const p of shed) stepParticle(p, STEP_S);
-+  }
-+  return shed;
-+}
-+
-+function stillEntrance(id: string): StillPiece {
-+  const at = DRAWN_ENTRANCES[id]?.still ?? HELD_AT.entrance;
-+  const shed = shedUntil(at, (t, emit) => {
-+    if (t > 0) return;
-+    const rig = rigEntrance(emit, id, 0, WORLD_ART.fighterFeet);
-+    playCollectionEntrance(emit, id, 0, 0, 1, rig);
-+  });
-+  return {
-+    draw(under, front, { flat, plain }) {
-+      drawCollectionEntrance(under, id, 0, 0, 1, at, front, flat, plain);
-+      drawShed(shed, under, front);
-+    },
-+  };
-+}
-+
-+function stillVictory(id: string): StillPiece {
-+  const at = victoryStill(id) ?? HELD_AT.victory;
-+  const play = (
-+    under: G,
-+    front: G,
-+    t: number,
-+    dt: number,
-+    emit: (p: FxParticle) => void,
-+    view: StillView = {},
-+  ) =>
-+    drawCollectionVictory(
-+      front,
-+      under,
-+      emit,
-+      (rate, d) => Math.random() < rate * d,
-+      id,
-+      0,
-+      0,
-+      1,
-+      t,
-+      dt,
-+      dt > 0 && t === 0,
-+      view.flat,
-+      view.plain,
-+    );
-+  const shed = shedUntil(at, (t, emit) => play(NONE, NONE, t, STEP_S, emit));
-+  return {
-+    draw(under, front, view) {
-+      if (!play(under, front, at, 0, () => {}, view) && !view.ownPile)
-+        rigVictory(under, id, 0, WORLD_ART.fighterFeet, 1, at);
-+      drawShed(shed, under, front);
-+    },
-+  };
-+}
-diff --git a/apps/client/src/skins/still-skin.ts b/apps/client/src/skins/still-skin.ts
-new file mode 100644
-index 0000000..f3a0fbd
---- /dev/null
-+++ b/apps/client/src/skins/still-skin.ts
-@@ -0,0 +1,25 @@
-+/**
-+ * A skin's own effects held at one moment (Reduce motion everywhere, and
-+ * Low's still fighters): which moment, and how what the skin sheds (snow,
-+ * stars, embers) gets into the air first. Some skins, a Stage I Mythical
-+ * among them, show nothing else.
-+ */
-+
-+/**
-+ * The moment held (ms of the effects' clock): a scan line is below the face
-+ * and a pulse half open, and the glint that sweeps across the head is gone,
-+ * which held still would be a white star stuck on the forehead (skin-fx.ts
-+ * `detail`).
-+ */
-+export const STILL_AT_MS = 600;
-+
-+/** How long the effects run before that moment, in these steps. */
-+const RUN_UP_S = 0.8,
-+  STEP_S = 0.05;
-+
-+/** Runs `frame` through the steps before the moment held: emit there, draw
-+ *  nothing, and move what was emitted on by `dt` seconds. */
-+export function runUp(frame: (now: number, dt: number) => void) {
-+  for (let left = Math.round(RUN_UP_S / STEP_S); left > 0; left--)
-+    frame(STILL_AT_MS - left * STEP_S * 1000, STEP_S);
-+}
-diff --git a/tests/unit/plaza-still.test.ts b/tests/unit/plaza-still.test.ts
-new file mode 100644
-index 0000000..1643651
---- /dev/null
-+++ b/tests/unit/plaza-still.test.ts
-@@ -0,0 +1,72 @@
-+import { describe, expect, it } from "vitest";
-+import {
-+  cheerWearer,
-+  drawWornBehind,
-+  drawWornFront,
-+  greetWearer,
-+  type Wearer,
-+} from "../../apps/client/src/plaza/plaza-cosmetics";
-+import { recorder } from "./fx-recorder";
-+
-+/**
-+ * Reduce motion on the Plaza: a skin's effects, entrances and victories used
-+ * to be missing. Now each is a still picture, and an entrance or a victory
-+ * fades in and out (plaza/plaza-still.ts).
-+ */
-+const wearer = (extra: Partial<Wearer>): Wearer => ({
-+  x: 500,
-+  y: 600,
-+  z: 0,
-+  character: "voltkit",
-+  ...extra,
-+});
-+/** What one frame paints, and the strength the canvas was set to. */
-+function frame(b: Wearer, now: number, low = false) {
-+  const r = recorder();
-+  const strengths: number[] = [];
-+  const ctx = new Proxy(r.ctx, {
-+    set(target, key, v) {
-+      if (key === "globalAlpha") strengths.push(v as number);
-+      return Reflect.set(target, key, v);
-+    },
-+    get: (target, key) =>
-+      key === "globalAlpha" ? 1 : Reflect.get(target, key),
-+  });
-+  const o = { now, reduced: true, low, full: true };
-+  drawWornBehind(ctx, b, o);
-+  drawWornFront(ctx, b, o);
-+  return { calls: r.calls, strength: Math.max(0, ...strengths) };
-+}
-+const frames = (b: Wearer, ms: number) =>
-+  Array.from({ length: Math.ceil(ms / 16) }, (_, i) => frame(b, 1000 + i * 16));
-+
-+describe("Plaza with Reduce motion", () => {
-+  it("shows a skin's effects, the same every frame", () => {
-+    for (const skin of [
-+      { skin: "voltkit-goldmend", stage: 3 },
-+      { skin: "voltkit-stormcrown", stage: 1 },
-+    ]) {
-+      const all = frames(wearer({ skin }), 400);
-+      expect(all[0].calls.length, skin.skin).toBeGreaterThan(0);
-+      expect(all.at(-1)!.calls, skin.skin).toEqual(all[0].calls);
-+    }
-+  });
-+
-+  it.each(["entrance", "victory"] as const)(
-+    "an %s fades in, holds and fades out",
-+    (slot) => {
-+      const b = wearer({
-+        entrance: "galaxy-entrance",
-+        victory: "meteor-finale",
-+      });
-+      if (slot === "entrance") greetWearer(b);
-+      else cheerWearer(b, 1000);
-+      const strength = frames(b, 4000).map((f) => f.strength);
-+      expect(Math.max(...strength)).toBe(1);
-+      expect(strength[0]).toBeLessThan(0.1);
-+      expect(strength.at(-1)).toBe(0);
-+      for (let i = 1; i < strength.length; i++)
-+        expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
-+    },
-+  );
-+});
-diff --git a/tests/unit/rig-restart.test.ts b/tests/unit/rig-restart.test.ts
-index 6279d9e..ae779e3 100644
---- a/tests/unit/rig-restart.test.ts
-+++ b/tests/unit/rig-restart.test.ts
-@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
- import { FighterRig } from "../../apps/client/src/animation/rig";
- import { rigAssets } from "../../apps/client/src/animation/assets";
- import type { AnimationPose } from "../../apps/client/src/animation/controller";
-+import { RigImage as Image } from "./rig-stage";
- 
- vi.mock("phaser", () => ({ default: {} }));
- 
-@@ -11,55 +12,6 @@ vi.mock("phaser", () => ({ default: {} }));
- // without its burst (Skyfall's column, borealis-entrance; Rainbow's
- // sparkles).
- 
--/** Just enough of a Phaser image for the rig to pose its parts. */
--class Image {
--  x = 0;
--  y = 0;
--  rotation = 0;
--  scaleX = 1;
--  scaleY = 1;
--  texture = { key: "" };
--  setRotation(value: number) {
--    this.rotation = value;
--    return this;
--  }
--  setAngle(value: number) {
--    return this.setRotation((value * Math.PI) / 180);
--  }
--  setPosition(x: number, y: number) {
--    this.x = x;
--    this.y = y;
--    return this;
--  }
--  setScale(x: number, y = x) {
--    this.scaleX = x;
--    this.scaleY = y;
--    return this;
--  }
--  setTexture(key: string) {
--    this.texture.key = key;
--    return this;
--  }
--  setOrigin() {
--    return this;
--  }
--  setDepth() {
--    return this;
--  }
--  setVisible() {
--    return this;
--  }
--  setAlpha() {
--    return this;
--  }
--  setTint() {
--    return this;
--  }
--  add() {
--    return this;
--  }
--}
--
- function stage(entrance: string) {
-   const graphics: any = new Proxy({}, { get: () => () => graphics });
-   const scene = {
-diff --git a/tests/unit/rig-stage.ts b/tests/unit/rig-stage.ts
-new file mode 100644
-index 0000000..f71ce30
---- /dev/null
-+++ b/tests/unit/rig-stage.ts
-@@ -0,0 +1,48 @@
-+/** Just enough of a Phaser image for the rig to pose its parts. */
-+export class RigImage {
-+  x = 0;
-+  y = 0;
-+  rotation = 0;
-+  scaleX = 1;
-+  scaleY = 1;
-+  texture = { key: "" };
-+  setRotation(value: number) {
-+    this.rotation = value;
-+    return this;
-+  }
-+  setAngle(value: number) {
-+    return this.setRotation((value * Math.PI) / 180);
-+  }
-+  setPosition(x: number, y: number) {
-+    this.x = x;
-+    this.y = y;
-+    return this;
-+  }
-+  setScale(x: number, y = x) {
-+    this.scaleX = x;
-+    this.scaleY = y;
-+    return this;
-+  }
-+  setTexture(key: string) {
-+    this.texture.key = key;
-+    return this;
-+  }
-+  setOrigin() {
-+    return this;
-+  }
-+  setDepth() {
-+    return this;
-+  }
-+  setVisible() {
-+    return this;
-+  }
-+  setAlpha() {
-+    return this;
-+  }
-+  setTint() {
-+    return this;
-+  }
-+  add() {
-+    return this;
-+  }
-+}
-diff --git a/tests/unit/rig-still.test.ts b/tests/unit/rig-still.test.ts
-new file mode 100644
-index 0000000..395d2ba
---- /dev/null
-+++ b/tests/unit/rig-still.test.ts
-@@ -0,0 +1,122 @@
-+import { describe, expect, it, vi } from "vitest";
-+import { FighterRig } from "../../apps/client/src/animation/rig";
-+import { rigAssets } from "../../apps/client/src/animation/assets";
-+import type { AnimationPose } from "../../apps/client/src/animation/controller";
-+import { RigImage } from "./rig-stage";
-+
-+vi.mock("phaser", () => ({ default: {} }));
-+
-+/**
-+ * Reduce motion in a fight (animation/rig.ts): the rig used to stop before
-+ * its effects, so an Entrance, a Victory and a skin's own effects were
-+ * missing. Now each shows still, and only fades.
-+ */
-+
-+/** A layer that keeps what is drawn on it, and how strong it shows. */
-+function layer() {
-+  const state = { drawn: [] as string[], alpha: 1, visible: true };
-+  const g: any = new Proxy(
-+    {},
-+    {
-+      get:
-+        (_t, name: string) =>
-+        (...a: number[]) => {
-+          if (name === "clear") state.drawn = [];
-+          else if (name === "setAlpha") state.alpha = a[0];
-+          else if (name === "setVisible") state.visible = !!a[0];
-+          else if (/^(fill|stroke|line)/.test(name))
-+            state.drawn.push(`${name} ${JSON.stringify(a)}`);
-+          return g;
-+        },
-+    },
-+  );
-+  return { g, state };
-+}
-+
-+function fight(pose: Partial<AnimationPose>) {
-+  const layers: ReturnType<typeof layer>[] = [];
-+  const scene = {
-+    time: { now: 0 },
-+    textures: { exists: () => true },
-+    add: {
-+      container: () => new RigImage(),
-+      graphics: () => {
-+        layers.push(layer());
-+        return layers.at(-1)!.g;
-+      },
-+      image: (x: number, y: number, key: string) =>
-+        new RigImage().setPosition(x, y).setTexture(key),
-+    },
-+  };
-+  const rig = new FighterRig(scene as any, "voltkit", rigAssets("voltkit"));
-+  const own = layers.length;
-+  let now = 16;
-+  return {
-+    /** Plays `ms`; what each frame showed: its own layers, and the still
-+     *  piece's strength. */
-+    play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
-+      const frames: { fx: string[]; piece: number }[] = [];
-+      for (const end = now + ms; now < end; now += 16) {
-+        const full: AnimationPose = {
-+          hp: 100,
-+          speed: 0,
-+          angle: Math.PI / 2,
-+          dash: false,
-+          jump: false,
-+          ...pose,
-+          ...change,
-+        };
-+        rig.render(full, at, 200, now, 1, true);
-+        const piece = layers
-+          .slice(own)
-+          .filter((l) => l.state.visible && l.state.drawn.length);
-+        frames.push({
-+          fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
-+          piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
-+        });
-+      }
-+      return frames;
-+    },
-+  };
-+}
-+
-+describe("Reduce motion in a fight", () => {
-+  it.each([
-+    ["entrance", "galaxy-entrance", { greet: true }],
-+    ["entrance", "festival-entrance", { greet: true }],
-+    ["victory", "trophy-victory", { victory: true }],
-+    ["victory", "meteor-finale", { victory: true }],
-+  ] as const)("shows a still %s (%s) that fades in and out", (slot, id, on) => {
-+    const { play } = fight({ look: { [slot]: id }, ...on });
-+    const strength = play(4000).map((f) => f.piece);
-+    expect(Math.max(...strength)).toBe(1);
-+    expect(strength[0]).toBeLessThan(0.2);
-+    expect(strength.at(-1)).toBe(0);
-+    for (let i = 1; i < strength.length; i++)
-+      expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
-+  });
-+
-+  it("fades out from where it was when the fighter walks off", () => {
-+    const { play } = fight({ look: { entrance: "galaxy-entrance" } });
-+    expect(play(800, { greet: true }).at(-1)!.piece).toBe(1);
-+    const after = play(1000, { greet: false, speed: 200 }).map((f) => f.piece);
-+    expect(after[0]).toBeGreaterThan(0.8);
-+    expect(after.at(-1)).toBe(0);
-+  });
-+
-+  it("holds the skin's own effects still, a Stage I Mythical's too", () => {
-+    for (const skin of [
-+      { skin: "voltkit-goldmend", stage: 3 },
-+      { skin: "voltkit-stormcrown", stage: 1 },
-+    ]) {
-+      const frames = fight({ skin }).play(1000);
-+      expect(frames[0].fx.length, skin.skin).toBeGreaterThan(0);
-+      expect(frames.at(-1)!.fx, skin.skin).toEqual(frames[0].fx);
-+    }
-+  });
-+
-+  it("draws nothing for a fighter who wears nothing", () => {
-+    for (const f of fight({ greet: true }).play(500))
-+      expect(f).toEqual({ fx: [], piece: 0 });
-+  });
-+});
-diff --git a/tests/unit/still-piece.test.ts b/tests/unit/still-piece.test.ts
-new file mode 100644
-index 0000000..8747143
---- /dev/null
-+++ b/tests/unit/still-piece.test.ts
-@@ -0,0 +1,70 @@
-+import { expect, it } from "vitest";
-+import { REWARD_ITEMS } from "../../packages/shared/src/journey";
-+import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-+import { RAID_COSMETICS } from "../../packages/shared/src/raid";
-+import {
-+  STILL_PIECE_S,
-+  stillPiece,
-+  stillPieceAlpha,
-+  type PieceSlot,
-+} from "../../apps/client/src/skins/still-piece";
-+import { recorder } from "./fx-recorder";
-+
-+/**
-+ * skins/still-piece.ts: with Reduce motion every Entrance and Victory shows
-+ * as a still moment of its own drawing, which fades in and out.
-+ */
-+type G = Parameters<ReturnType<typeof stillPiece>["draw"]>[0];
-+const drawn = (slot: PieceSlot, id: string) => {
-+  const under = recorder(),
-+    front = recorder();
-+  stillPiece(slot, id).draw(
-+    under.g as unknown as G,
-+    front.g as unknown as G,
-+    {},
-+  );
-+  return { calls: [...under.calls, ...front.calls], under, front };
-+};
-+const pieces = [
-+  ...LOOK_ITEMS,
-+  ...REWARD_ITEMS,
-+  ...Object.entries(RAID_COSMETICS).map(([id, v]) => ({ id, slot: v.slot })),
-+].flatMap(({ id, slot }) =>
-+  slot === "entrance" || slot === "victory"
-+    ? [{ id, slot: slot as PieceSlot }]
-+    : [],
-+);
-+
-+it("covers every entrance and victory in the catalogue", () => {
-+  expect(pieces.length).toBeGreaterThan(40);
-+});
-+
-+it.each(pieces.map((p) => [p.slot, p.id] as const))(
-+  "%s %s has a still version, the same picture each time",
-+  (slot, id) => {
-+    const first = drawn(slot, id);
-+    // (Pixels are drawn as squares, whose strength the recorder can't see.)
-+    if (!first.calls.includes("fillRect"))
-+      expect(
-+        Math.max(first.under.strongest(), first.front.strongest()),
-+        `${id} draws nothing anyone can see`,
-+      ).toBeGreaterThan(0.25);
-+    expect(drawn(slot, id).calls).toEqual(first.calls);
-+  },
-+);
-+
-+it("fades in and out, and never jumps", () => {
-+  for (const slot of ["entrance", "victory"] as const) {
-+    let before = stillPieceAlpha(slot, 0);
-+    expect(before).toBe(0);
-+    let full = 0;
-+    for (let t = 1 / 60; t <= STILL_PIECE_S[slot] + 0.1; t += 1 / 60) {
-+      const now = stillPieceAlpha(slot, t);
-+      expect(Math.abs(now - before)).toBeLessThan(0.09);
-+      if (now === 1) full += 1 / 60;
-+      before = now;
-+    }
-+    expect(before).toBe(0);
-+    expect(full).toBeGreaterThan(1);
-+  }
-+});
--- 
-2.43.0
-
-
-From 6d9ceaef38bd1f0fdd075f42cc96635b5e9b5d5a Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 19:55:13 +0000
-Subject: [PATCH 2/5] Low's Wardrobe plays Entrance, Victory and Ultimate as a
- still moment
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01DkYiJsScFxUekxwN9ui8WE
----
- apps/client/src/animation/rig.ts             |  26 ++-
- apps/client/src/art/painted-part.ts          |  38 ++++
- apps/client/src/art/stage-picture.ts         |   8 +-
- apps/client/src/art/still-cosmetics-paint.ts |  56 ++++--
- apps/client/src/art/still-cosmetics.ts       | 173 ++++++++++++++-----
- apps/client/src/art/still-piece-paint.ts     |  50 ++++++
- apps/client/src/screens/fitting-room-view.ts |  52 +++++-
- apps/client/src/skins/still-skin.ts          |  44 ++++-
- scripts/cosmetic-levels/menus.spec.ts        |  11 ++
- tests/unit/fitting-room.test.ts              |   9 +-
- tests/unit/painted-part.test.ts              |  36 ++++
- tests/unit/rig-still.test.ts                 |  36 +++-
- tests/visual/fitting-room.spec.ts            |  19 +-
- tests/visual/still-cosmetics.spec.ts         |  85 ++++++---
- 14 files changed, 526 insertions(+), 117 deletions(-)
- create mode 100644 apps/client/src/art/painted-part.ts
- create mode 100644 apps/client/src/art/still-piece-paint.ts
- create mode 100644 tests/unit/painted-part.test.ts
-
-diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
-index 8761958..8c84a14 100644
---- a/apps/client/src/animation/rig.ts
-+++ b/apps/client/src/animation/rig.ts
-@@ -61,7 +61,7 @@ import {
- } from "../skins/skin-fx";
- import { approach, eased } from "./presence-fade";
- import { StillMoment, type MomentAsked } from "./still-moment";
--import { runUp, STILL_AT_MS } from "../skins/still-skin";
-+import { runUp, stillHold } from "../skins/still-skin";
- import { strokeGroundRing } from "../skins/fx-ground";
- import { riseThenThin } from "./fade-curves";
- import {
-@@ -277,6 +277,8 @@ export class FighterRig {
-   private shedding = false;
-   /** What the skin shed, held still, by look and facing (heldSparks). */
-   private held = new Map<string, Particle[]>();
-+  /** Which of them it holds now. */
-+  private holding = "";
-   private castRadius = 6;
-   private ultLit = 0;
-   /** Height/width of the ground plane skin rings lie on. The fitting room's
-@@ -1291,6 +1293,10 @@ export class FighterRig {
-     ground: number,
-     dir: Facing,
-   ) {
-+    // A stage's Ultimate button (the menus' one frame): the skin's own
-+    // strike, held. A fight's ultimates have their still art of their own.
-+    const ultimate = !!pose.oneFrame && state === "skill3";
-+    const hold = stillHold(pose.skin?.skin, ultimate);
-     const draw = (now: number, dt: number) =>
-       this.drawEffects(
-         pose,
-@@ -1301,21 +1307,22 @@ export class FighterRig {
-         now,
-         dt,
-         0,
--        0,
--        -1,
-+        hold.casts(now, dt) ? 0.3 : 0,
-+        ultimate ? 3 : -1,
-         false,
-         false,
-         dir,
-       );
--    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}`;
-+    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}:${ultimate}`;
-     let sparks = this.held.get(key);
--    if (!sparks) {
--      // What it sheds is run this once until some is in the air.
-+    // What it sheds is run this once until some is in the air; an ultimate
-+    // goes off again each time, since standing makes its effects forget it.
-+    if (!sparks || (ultimate && key !== this.holding)) {
-       this.particles = [];
-       this.runningUp = true;
--      runUp(draw);
-+      runUp(draw, hold.at);
-       this.runningUp = false;
--      sparks = this.particles.map((p) => ({ ...p, x: p.x - x, y: p.y - y }));
-+      sparks ??= this.particles.map((p) => ({ ...p, x: p.x - x, y: p.y - y }));
-       this.held.set(key, sparks);
-       this.effects.clear();
-       this.under.clear();
-@@ -1323,7 +1330,8 @@ export class FighterRig {
-       this.rings?.begin();
-     }
-     this.particles = sparks.map((p) => ({ ...p, x: p.x + x, y: p.y + y }));
--    draw(STILL_AT_MS, 0);
-+    this.holding = key;
-+    draw(hold.at, 0);
-     this.particles = [];
-   }
- 
-diff --git a/apps/client/src/art/painted-part.ts b/apps/client/src/art/painted-part.ts
-new file mode 100644
-index 0000000..f8b064e
---- /dev/null
-+++ b/apps/client/src/art/painted-part.ts
-@@ -0,0 +1,38 @@
-+/** A rectangle of whole pixels. */
-+export interface PixelBox {
-+  x: number;
-+  y: number;
-+  w: number;
-+  h: number;
-+}
-+
-+/**
-+ * The smallest rectangle holding every pixel of a picture that isn't clear,
-+ * or null when all are. `data`: its RGBA bytes, `width` pixels a row.
-+ */
-+export function paintedPart(
-+  data: Uint8ClampedArray,
-+  width: number,
-+): PixelBox | null {
-+  const pixels = new Uint32Array(data.buffer, data.byteOffset, data.length / 4);
-+  const height = pixels.length / width;
-+  const blank = (row: number) => {
-+    for (let i = row * width, end = i + width; i < end; i++)
-+      if (pixels[i]) return false;
-+    return true;
-+  };
-+  let top = 0,
-+    bottom = height;
-+  while (top < height && blank(top)) top++;
-+  if (top === height) return null;
-+  while (blank(bottom - 1)) bottom--;
-+  let left = width,
-+    right = 0;
-+  for (let row = top; row < bottom; row++) {
-+    const start = row * width;
-+    for (let x = 0; x < left; x++) if (pixels[start + x]) left = x;
-+    for (let x = width - 1; x >= right; x--)
-+      if (pixels[start + x]) right = x + 1;
-+  }
-+  return { x: left, y: top, w: right - left, h: bottom - top };
-+}
-diff --git a/apps/client/src/art/stage-picture.ts b/apps/client/src/art/stage-picture.ts
-index bf27446..b08dde6 100644
---- a/apps/client/src/art/stage-picture.ts
-+++ b/apps/client/src/art/stage-picture.ts
-@@ -140,9 +140,11 @@ function swapIn(p: Picture) {
-       if (a.name !== "data-stage-picture") box.setAttribute(a.name, a.value);
-     box.innerHTML = imageMarkup(p);
-     const worn = (side: string) =>
--      old.querySelector(`:scope > .still-fx[data-still-fx$="-${side}"]`);
--    box.prepend(...[worn("behind")].filter((n) => n !== null));
--    box.append(...[worn("front")].filter((n) => n !== null));
-+      Array.from(
-+        old.querySelectorAll(`:scope > .still-fx[data-still-fx$="-${side}"]`),
-+      );
-+    box.prepend(...worn("behind"));
-+    box.append(...worn("front"));
-     old.replaceWith(box);
-   }
- }
-diff --git a/apps/client/src/art/still-cosmetics-paint.ts b/apps/client/src/art/still-cosmetics-paint.ts
-index 67629d1..7a194a8 100644
---- a/apps/client/src/art/still-cosmetics-paint.ts
-+++ b/apps/client/src/art/still-cosmetics-paint.ts
-@@ -7,7 +7,7 @@ import { MENU_GROUND_FLAT, menuFootprintScale } from "../ground";
- import { drawCollectionAura } from "../skins/collection-fx";
- import { canvasGraphics } from "../skins/fx-canvas";
- import { wornArt } from "../skins/skin-art";
--import { runUp, STILL_AT_MS } from "../skins/still-skin";
-+import { runUp, stillHold } from "../skins/still-skin";
- import {
-   drawAnyParticle,
-   drawSkinFx,
-@@ -30,6 +30,8 @@ export interface StillWearer {
-   champion: CharacterId;
-   skin?: SkinLook | null;
-   aura?: string | null;
-+  /** The skin's ultimate is going off (the Wardrobe's Ultimate button). */
-+  ultimate?: boolean;
- }
- 
- /** The rig's origin in the art; a rig unit is two art units (rig.ts). */
-@@ -37,8 +39,26 @@ const RIG_ART = { x: 100, y: 130 },
-   RIG_UNIT = 2;
- /** The head top in the art, where skin effects take the head's place. */
- const HEAD_TOP_ART = 55;
--/** Graphics that draw nothing: the steps before the moment held. */
--const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
-+/**
-+ * `to` behind a switch, off at first: the steps before the moment held draw
-+ * nothing. One object all through, because an effect remembers when its
-+ * moment began by the layer it draws on.
-+ */
-+function switched(to: G) {
-+  let on = false;
-+  const g: G = new Proxy({} as G, {
-+    get:
-+      (_t, name) =>
-+      (...a: unknown[]) => {
-+        if (on)
-+          (to as unknown as Record<PropertyKey, (...a: unknown[]) => void>)[
-+            name
-+          ](...a);
-+        return g;
-+      },
-+  });
-+  return { g, turnOn: () => (on = true) };
-+}
- 
- /**
-  * The part of the art the canvases cover: the stages' frame (RIG_FRAME) and
-@@ -48,6 +68,12 @@ const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
-  */
- export const STILL_BOX = { x: -28, y: -48, w: 256, h: 266 } as const;
- 
-+/** With its ultimate going off, a skin reaches further (measured over every
-+ *  Mythical and Legendary: -20 to 247 across, -93 to 215 down). */
-+const ULTIMATE_BOX = { x: -60, y: -140, w: 350, h: 400 } as const;
-+export const boxOf = (w: StillWearer) =>
-+  w.ultimate ? ULTIMATE_BOX : STILL_BOX;
-+
- /** Whether this wearer has anything to draw (else no picture is made). */
- export const hasStillCosmetics = (w: StillWearer) =>
-   !!w.aura || !!wornArt(w.champion, w.skin);
-@@ -92,14 +118,20 @@ function paintAura(
-   for (const c of [behind, front]) c.restore();
- }
- 
--/** The skin's own effects at STILL_AT_MS, standing, facing the camera. */
--function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
-+/** The skin's own effects held still (still-skin.ts), facing the camera. */
-+function paintSkin(
-+  { under, g }: Layers,
-+  { champion, skin, ultimate }: StillWearer,
-+) {
-   const art = wornArt(champion, skin);
-   if (!art) return;
-   const groundY = menuShadow(champion).cy;
-+  const hold = stillHold(skin?.skin, ultimate);
-   const particles: (FxParticle & { age: number })[] = [];
--  const frame = (now: number, dt: number, to: Layers): FxContext => ({
--    ...to,
-+  const layers = [switched(under), switched(g)] as const;
-+  const frame = (now: number, dt: number): FxContext => ({
-+    under: layers[0].g,
-+    g: layers[1].g,
-     emit: (p) => particles.push({ ...p, age: 0 }),
-     chance: (rate, d) => Math.random() < rate * d,
-     ...RIG_ART,
-@@ -117,7 +149,7 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
-     greeting: false,
-     celebrating: false,
-     knockedOut: false,
--    ultimate: false,
-+    ultimate: hold.casts(now, dt),
-     // Low's own share: the ornaments, not the extra motes.
-     ambient: false,
-     mount: (_part, x, y) => ({ x, y }),
-@@ -127,12 +159,12 @@ function paintSkin({ under, g }: Layers, { champion, skin }: StillWearer) {
-   });
-   const stage = skin?.stage ?? 1;
-   runUp((now, dt) => {
--    drawSkinFx(frame(now, dt, NOTHING), art, stage);
-+    drawSkinFx(frame(now, dt), art, stage);
-     for (const p of particles) stepParticle(p, dt);
--  });
--  drawSkinFx(frame(STILL_AT_MS, 0, { under, g }), art, stage);
-+  }, hold.at);
-+  for (const layer of layers) layer.turnOn();
-+  drawSkinFx(frame(hold.at, 0), art, stage);
-   for (const p of particles)
-     if (p.age < p.life)
-       drawAnyParticle(p.behind ? under : g, p, 1 - p.age / p.life);
- }
--const NOTHING: Layers = { under: NONE, g: NONE };
-diff --git a/apps/client/src/art/still-cosmetics.ts b/apps/client/src/art/still-cosmetics.ts
-index e9b69ed..796a569 100644
---- a/apps/client/src/art/still-cosmetics.ts
-+++ b/apps/client/src/art/still-cosmetics.ts
-@@ -1,10 +1,16 @@
- import {
--  STILL_BOX,
-+  boxOf,
-   hasStillCosmetics,
-   paintStillCosmetics,
-   type StillWearer,
- } from "./still-cosmetics-paint";
-+import { paintedPart, type PixelBox } from "./painted-part";
- import { createQuietQueue } from "./quiet-queue";
-+import {
-+  paintStillPiece,
-+  PIECE_BOX,
-+  type WornPiece,
-+} from "./still-piece-paint";
- 
- /**
-  * Low's stages (the Lobby and its seats, the roster, the Wardrobe, the pick
-@@ -26,11 +32,29 @@ import { createQuietQueue } from "./quiet-queue";
- const DENSITY = 2;
- 
- type Side = "behind" | "front";
-+/** A part of the art, in its units. */
-+type ArtBox = PixelBox;
-+/** A pair of pictures to make: what is on it, where, and how. */
-+interface Pair {
-+  /** Names it for good: the same key, the same pictures. */
-+  key: string;
-+  /** The part of the art it is painted on. */
-+  box: ArtBox;
-+  draw(
-+    behind: CanvasRenderingContext2D,
-+    front: CanvasRenderingContext2D,
-+  ): Iterable<void>;
-+}
- interface Pictures {
-   /** Marks the images waiting for these pictures. */
-   tag: string;
-   /** Unset until painted; null when that side has nothing on it. */
--  url: Partial<Record<Side, string | null>>;
-+  made: Partial<Record<Side, Made | null>>;
-+}
-+/** One picture, and the part of the art it covers. */
-+interface Made {
-+  url: string;
-+  box: ArtBox;
- }
- const painted = new Map<string, Pictures>();
- let tags = 0;
-@@ -43,38 +67,64 @@ const canPaint = () =>
- 
- /**
-  * `svg` (a stage's still fighter, its root an `<svg>` in art units) with its
-- * wearer's cosmetics behind and in front of it; as it is when they wear none.
-+ * wearer's cosmetics behind and in front of it, and the Entrance or Victory
-+ * it is playing (`piece`); as it is when there is nothing to show.
-  */
--export function withStillCosmetics(svg: string, wearer: StillWearer): string {
--  if (!hasStillCosmetics(wearer) || !canPaint()) return svg;
-+export function withStillCosmetics(
-+  svg: string,
-+  wearer: StillWearer,
-+  piece?: WornPiece,
-+): string {
-+  // Outside in: the piece's scene behind, and its sparks before, all it wears.
-+  const pairs = [
-+    ...(piece ? [piecePair(piece, wearer)] : []),
-+    ...(hasStillCosmetics(wearer) ? [wornPair(wearer)] : []),
-+  ];
-+  if (!pairs.length || !canPaint()) return svg;
-   const open = svg.match(/^<svg\b[^>]*>/)?.[0];
-   const end = svg.lastIndexOf("</svg>");
-   if (!open || end < 0) return svg;
--  const pictures = picturesOf(wearer);
-+  const side = (at: Side, order: Pair[]) =>
-+    order.map((p) => imageMarkup(picturesOf(p), p.box, at)).join("");
-   return (
-     open +
--    imageMarkup(pictures, "behind") +
-+    side("behind", pairs) +
-     svg.slice(open.length, end) +
--    imageMarkup(pictures, "front") +
-+    side("front", [...pairs].reverse()) +
-     svg.slice(end)
-   );
- }
- 
-+/** What the fighter wears round it. */
-+const wornPair = (wearer: StillWearer): Pair => ({
-+  key: JSON.stringify([
-+    wearer.champion,
-+    wearer.skin?.skin ?? null,
-+    wearer.skin?.stage ?? 1,
-+    wearer.aura ?? null,
-+    !!wearer.ultimate,
-+  ]),
-+  box: boxOf(wearer),
-+  draw: (behind, front) => paintStillCosmetics(behind, front, wearer),
-+});
-+/** The Entrance or Victory it plays, on that champion's ground. */
-+const piecePair = (piece: WornPiece, { champion }: StillWearer): Pair => ({
-+  key: JSON.stringify([champion, piece.slot, piece.id]),
-+  box: PIECE_BOX,
-+  *draw(behind, front) {
-+    paintStillPiece(behind, front, piece, champion);
-+  },
-+});
-+
- /** Every still on the page wears its pictures: painted now, whatever the
-  *  player is doing. For a moment when nothing can be seen to stop. */
- export const stillCosmeticsReady = () => queue.finish();
- 
--function picturesOf(wearer: StillWearer): Pictures {
--  const { champion, skin, aura } = wearer;
--  const key = JSON.stringify([
--    champion,
--    skin?.skin ?? null,
--    skin?.stage ?? 1,
--    aura ?? null,
--  ]);
-+function picturesOf(pair: Pair): Pictures {
-+  const { key } = pair;
-   const kept = painted.get(key);
-   if (kept) return kept;
--  const pictures: Pictures = { tag: `s${++tags}`, url: {} };
-+  const pictures: Pictures = { tag: `s${++tags}`, made: {} };
-   painted.set(key, pictures);
-   queue.add({
-     name: `still cosmetics ${key}`,
-@@ -82,24 +132,23 @@ function picturesOf(wearer: StillWearer): Pictures {
-     wanted: () =>
-       !!document.querySelector(`image[data-still-fx^="${pictures.tag}-"]`) ||
-       (painted.delete(key), false),
--    steps: paint(pictures, wearer),
-+    steps: paint(pictures, pair),
-   });
-   return pictures;
- }
- 
--function imageMarkup({ tag, url }: Pictures, side: Side) {
--  const href = url[side];
--  if (href === null) return "";
--  const { x, y, w, h } = STILL_BOX;
--  return `<image class="still-fx" data-still-fx="${tag}-${side}"${href ? ` href="${href}"` : ""} x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
-+function imageMarkup({ tag, made }: Pictures, box: ArtBox, side: Side) {
-+  const picture = made[side];
-+  if (picture === null) return "";
-+  const { x, y, w, h } = picture?.box ?? box;
-+  return `<image class="still-fx" data-still-fx="${tag}-${side}"${picture ? ` href="${picture.url}"` : ""} x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
- }
- 
--/** A canvas over STILL_BOX, in art units. */
--function artCanvas() {
--  const { x, y, w, h } = STILL_BOX;
-+/** A canvas over `box`, in art units. */
-+function artCanvas({ x, y, w, h }: ArtBox) {
-   const canvas = document.createElement("canvas");
--  canvas.width = w * DENSITY;
--  canvas.height = h * DENSITY;
-+  canvas.width = Math.ceil(w * DENSITY);
-+  canvas.height = Math.ceil(h * DENSITY);
-   // Read back once to be encoded: kept in memory, not on the GPU.
-   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-   ctx?.setTransform(DENSITY, 0, 0, DENSITY, -x * DENSITY, -y * DENSITY);
-@@ -109,35 +158,63 @@ function artCanvas() {
- /** Paints and shows one look, a short step at a time. */
- function* paint(
-   pictures: Pictures,
--  wearer: StillWearer,
-+  pair: Pair,
- ): Generator<Promise<void> | void, void> {
--  const behind = artCanvas(),
--    front = artCanvas();
-+  const behind = artCanvas(pair.box),
-+    front = artCanvas(pair.box);
-   if (!behind || !front) return;
--  yield* paintStillCosmetics(behind, front, wearer);
-+  yield* pair.draw(behind, front);
-   yield;
--  yield encode(behind).then((blob) => show(pictures, "behind", blob));
--  yield encode(front).then((blob) => show(pictures, "front", blob));
-+  for (const [side, ctx] of [
-+    ["behind", behind],
-+    ["front", front],
-+  ] as const)
-+    yield encode(ctx, pair.box).then((made) => show(pictures, side, made));
- }
- 
--/** What `ctx` holds as a picture; null when that is nothing (a trail that
-- *  shows only walking), so no empty picture is kept in memory. */
--function encode(ctx: CanvasRenderingContext2D) {
-+/** What `ctx`, over `box`, holds as a picture: only the part painted, so no
-+ *  empty room is kept in memory; null when that is nothing (a trail that
-+ *  shows only walking). */
-+async function encode(
-+  ctx: CanvasRenderingContext2D,
-+  box: ArtBox,
-+): Promise<Made | null> {
-   const { width, height } = ctx.canvas;
--  const { data } = ctx.getImageData(0, 0, width, height);
--  return new Promise<Blob | null>((done) => {
--    if (new Uint32Array(data.buffer).every((pixel) => pixel === 0)) done(null);
--    else ctx.canvas.toBlob(done);
--  });
-+  const part = paintedPart(ctx.getImageData(0, 0, width, height).data, width);
-+  if (!part) return null;
-+  const cut = document.createElement("canvas");
-+  cut.width = part.w;
-+  cut.height = part.h;
-+  cut
-+    .getContext("2d", { willReadFrequently: true })
-+    ?.drawImage(ctx.canvas, -part.x, -part.y);
-+  const blob = await new Promise<Blob | null>((done) => cut.toBlob(done));
-+  return (
-+    blob && {
-+      url: URL.createObjectURL(blob),
-+      box: {
-+        x: box.x + part.x / DENSITY,
-+        y: box.y + part.y / DENSITY,
-+        w: part.w / DENSITY,
-+        h: part.h / DENSITY,
-+      },
-+    }
-+  );
- }
- 
- /** A picture is ready: every stage waiting for it shows it. */
--function show(pictures: Pictures, side: Side, blob: Blob | null) {
--  const url = blob ? URL.createObjectURL(blob) : null;
--  pictures.url[side] = url;
-+function show(pictures: Pictures, side: Side, made: Made | null) {
-+  pictures.made[side] = made;
-   for (const image of Array.from(
-     document.querySelectorAll(`image[data-still-fx="${pictures.tag}-${side}"]`),
--  ))
--    if (url) image.setAttribute("href", url);
--    else image.remove();
-+  )) {
-+    if (!made) {
-+      image.remove();
-+      continue;
-+    }
-+    const { x, y, w, h } = made.box;
-+    for (const [name, value] of Object.entries({ x, y, width: w, height: h }))
-+      image.setAttribute(name, String(value));
-+    image.setAttribute("href", made.url);
-+  }
- }
-diff --git a/apps/client/src/art/still-piece-paint.ts b/apps/client/src/art/still-piece-paint.ts
-new file mode 100644
-index 0000000..66c20a2
---- /dev/null
-+++ b/apps/client/src/art/still-piece-paint.ts
-@@ -0,0 +1,50 @@
-+import type Phaser from "phaser";
-+import type { CharacterId } from "@arena/shared";
-+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
-+import { menuShadow } from "../fighter-art";
-+import { MENU_GROUND_FLAT } from "../ground";
-+import { canvasGraphics } from "../skins/fx-canvas";
-+import { stillPiece, type PieceSlot } from "../skins/still-piece";
-+
-+/**
-+ * An Entrance or Victory on a still fighter, in art units: Low's Wardrobe
-+ * shows it as one picture (still-cosmetics.ts), the same still moment as
-+ * with Reduce motion (skins/still-piece.ts).
-+ */
-+type G = Phaser.GameObjects.Graphics;
-+export interface WornPiece {
-+  slot: PieceSlot;
-+  id: string;
-+}
-+
-+/** Art units in a rig unit, the pieces' own (rig.ts). */
-+const RIG_UNIT = 2;
-+/** The part of the art any piece takes, with room to spare (measured over
-+ *  every one: -281 to 465 across, -391 to 265 down). Only what a piece
-+ *  covers of it is kept (still-cosmetics.ts). */
-+export const PIECE_BOX = { x: -330, y: -440, w: 860, h: 760 } as const;
-+
-+/** Where a piece's origin is in the art: `fighterFeet` above the ground. */
-+const originOf = (champion: CharacterId) => {
-+  const { cx, cy } = menuShadow(champion);
-+  return { x: cx, y: cy - WORLD_ART.fighterFeet * RIG_UNIT };
-+};
-+
-+/** Draws it on two canvases whose transforms already map art units. */
-+export function paintStillPiece(
-+  behind: CanvasRenderingContext2D,
-+  front: CanvasRenderingContext2D,
-+  { slot, id }: WornPiece,
-+  champion: CharacterId,
-+) {
-+  const { x, y } = originOf(champion);
-+  const [under, over] = [behind, front].map((c) => {
-+    c.save();
-+    c.translate(x, y);
-+    c.scale(RIG_UNIT, RIG_UNIT);
-+    return canvasGraphics(c) as unknown as G;
-+  });
-+  // With all its extras: painted once, it costs no frame.
-+  stillPiece(slot, id).draw(under, over, { flat: MENU_GROUND_FLAT });
-+  for (const c of [behind, front]) c.restore();
-+}
 diff --git a/apps/client/src/screens/fitting-room-view.ts b/apps/client/src/screens/fitting-room-view.ts
 index b64b39d..136c019 100644
 --- a/apps/client/src/screens/fitting-room-view.ts
@@ -2087,616 +1519,6 @@ index b64b39d..136c019 100644
    // Back to what you wear, while something you haven't equipped is on.
    const back = trying(view)
      ? button(t("fighters.yourLook"), {
-diff --git a/apps/client/src/skins/still-skin.ts b/apps/client/src/skins/still-skin.ts
-index f3a0fbd..11ace2b 100644
---- a/apps/client/src/skins/still-skin.ts
-+++ b/apps/client/src/skins/still-skin.ts
-@@ -1,3 +1,5 @@
-+import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
-+
- /**
-  * A skin's own effects held at one moment (Reduce motion everywhere, and
-  * Low's still fighters): which moment, and how what the skin sheds (snow,
-@@ -17,9 +19,43 @@ export const STILL_AT_MS = 600;
- const RUN_UP_S = 0.8,
-   STEP_S = 0.05;
- 
--/** Runs `frame` through the steps before the moment held: emit there, draw
-- *  nothing, and move what was emitted on by `dt` seconds. */
--export function runUp(frame: (now: number, dt: number) => void) {
-+/** One still of a skin: when, and in which step its ultimate goes off. */
-+export interface StillHold {
-+  at: number;
-+  casts(now: number, dt: number): boolean;
-+}
-+const STANDING: StillHold = { at: STILL_AT_MS, casts: () => false };
-+
-+/**
-+ * An ultimate's still has a moment of its own, long after the standing one:
-+ * effects remember when theirs began, and on one stopped clock the strike
-+ * would stay out once the fighter stands again. As far on as every look's
-+ * scan, pulse and glint (1.1, 1.8 and 2.4 s: skin-fx.ts `detail`) takes to be
-+ * where it was.
-+ */
-+const ULTIMATE_AT_MS = STILL_AT_MS + 79_200;
-+/** How long before that it goes off: a Mythical's strike is down and at its
-+ *  brightest; a Legendary's motif, which waits for the flash to pass, is out. */
-+const STRIKE_MS = 300,
-+  MOTIF_MS = 600;
-+
-+/** The still of a skin standing, or with its ultimate going off. */
-+export function stillHold(skin?: string | null, ultimate = false): StillHold {
-+  if (!ultimate) return STANDING;
-+  const mythical = !!skin && CHAMPION_SKIN_BY_ID[skin]?.rarity === "mythical";
-+  const goesOff = ULTIMATE_AT_MS - (mythical ? STRIKE_MS : MOTIF_MS);
-+  return {
-+    at: ULTIMATE_AT_MS,
-+    casts: (now, dt) => dt > 0 && Math.abs(now - goesOff) < STEP_S * 500,
-+  };
-+}
-+
-+/** Runs `frame` through the steps before the moment held (`at`): emit there,
-+ *  draw nothing, and move what was emitted on by `dt` seconds. */
-+export function runUp(
-+  frame: (now: number, dt: number) => void,
-+  at = STILL_AT_MS,
-+) {
-   for (let left = Math.round(RUN_UP_S / STEP_S); left > 0; left--)
--    frame(STILL_AT_MS - left * STEP_S * 1000, STEP_S);
-+    frame(at - left * STEP_S * 1000, STEP_S);
- }
-diff --git a/scripts/cosmetic-levels/menus.spec.ts b/scripts/cosmetic-levels/menus.spec.ts
-index f01254a..61510b7 100644
---- a/scripts/cosmetic-levels/menus.spec.ts
-+++ b/scripts/cosmetic-levels/menus.spec.ts
-@@ -49,6 +49,17 @@ const GO: Record<string, (page: Page) => Promise<void>> = {
-     await page.click(`[data-roster-details="${CHAMPION}"]`);
-   },
-   wardrobe: openWardrobe,
-+  // Its Entrance, Victory and Ultimate buttons, where the level has them.
-+  ...Object.fromEntries(
-+    ["entrance", "victory", "ultimate"].map((piece) => [
-+      `wardrobe-${piece}`,
-+      async (page: Page) => {
-+        await openWardrobe(page);
-+        const button = page.locator(`[data-fit-play="${piece}"]`);
-+        if (await button.count()) await button.click();
-+      },
-+    ]),
-+  ),
-   async pick(page) {
-     await page.evaluate(() =>
-       (window as any).__room("pvp", { mode: "duel", phase: "lobby" }),
-diff --git a/tests/unit/fitting-room.test.ts b/tests/unit/fitting-room.test.ts
-index cebcf08..4e12d04 100644
---- a/tests/unit/fitting-room.test.ts
-+++ b/tests/unit/fitting-room.test.ts
-@@ -571,7 +571,14 @@ describe("the stage", () => {
-     const low = fittingRoomParts(view, data(economy(), { low: true })).stage;
-     expect(low).toContain("is-still");
-     expect(low).toContain('class="shop-preview-fallback fit-original" hidden');
-+    // Entrance and Victory: only the ones worn, which show still.
-     expect(low).not.toContain("data-fit-play");
-+    const worn = fittingRoomParts(
-+      { ...view, tryOn: { ...view.tryOn, entrance: "galaxy-entrance" } },
-+      data(economy(), { low: true }),
-+    ).stage;
-+    expect(worn).toContain('data-fit-play="entrance"');
-+    expect(worn).not.toContain('data-fit-play="victory"');
-     // Low graphics: compare works without the rig, so the button is live.
-     expect(low).not.toMatch(/data-preview-compare="hold"[^>]*disabled/);
-     const high = fittingRoomParts(view, data()).stage;
-@@ -722,7 +729,7 @@ describe("Your look", () => {
-     expect(stage(wardrobe({ tryOn: { aura: null } }))).toContain(
-       "data-fit-revert",
-     );
--    // Low graphics has no Entrance or Victory, but still Your look.
-+    // Low graphics, with no Entrance or Victory worn, still has Your look.
-     expect(stage(shop({ tryOn: { champion: "voltkit-snowcap" } }))).toContain(
-       "data-fit-play",
-     );
-diff --git a/tests/unit/painted-part.test.ts b/tests/unit/painted-part.test.ts
-new file mode 100644
-index 0000000..4a0a678
---- /dev/null
-+++ b/tests/unit/painted-part.test.ts
-@@ -0,0 +1,36 @@
-+import { describe, expect, it } from "vitest";
-+import { paintedPart } from "../../apps/client/src/art/painted-part";
-+
-+/** A picture with these pixels painted, however faintly. */
-+function picture(width: number, height: number, at: [number, number][]) {
-+  const data = new Uint8ClampedArray(width * height * 4);
-+  for (const [x, y] of at) data[(y * width + x) * 4 + 3] = 1;
-+  return data;
-+}
-+
-+describe("the painted part of a picture", () => {
-+  it("is nothing when all of it is clear", () => {
-+    expect(paintedPart(picture(6, 4, []), 6)).toBeNull();
-+  });
-+  it("holds every painted pixel and no empty edge", () => {
-+    const data = picture(9, 7, [
-+      [4, 1],
-+      [2, 3],
-+      [7, 5],
-+    ]);
-+    expect(paintedPart(data, 9)).toEqual({ x: 2, y: 1, w: 6, h: 5 });
-+  });
-+  it("reaches the picture's own corners", () => {
-+    const data = picture(5, 3, [
-+      [0, 0],
-+      [4, 2],
-+    ]);
-+    expect(paintedPart(data, 5)).toEqual({ x: 0, y: 0, w: 5, h: 3 });
-+    expect(paintedPart(picture(5, 3, [[3, 1]]), 5)).toEqual({
-+      x: 3,
-+      y: 1,
-+      w: 1,
-+      h: 1,
-+    });
-+  });
-+});
-diff --git a/tests/unit/rig-still.test.ts b/tests/unit/rig-still.test.ts
-index 395d2ba..96b34d7 100644
---- a/tests/unit/rig-still.test.ts
-+++ b/tests/unit/rig-still.test.ts
-@@ -1,9 +1,15 @@
- import { describe, expect, it, vi } from "vitest";
-+import type { CharacterId } from "@arena/shared";
-+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
- import { FighterRig } from "../../apps/client/src/animation/rig";
- import { rigAssets } from "../../apps/client/src/animation/assets";
- import type { AnimationPose } from "../../apps/client/src/animation/controller";
- import { RigImage } from "./rig-stage";
- 
-+const LEGENDARY = CHAMPION_SKINS.find((s) => s.rarity === "legendary")!;
-+const championOf = (id: string) =>
-+  CHAMPION_SKINS.find((s) => s.id === id)!.champion;
-+
- vi.mock("phaser", () => ({ default: {} }));
- 
- /**
-@@ -33,7 +39,10 @@ function layer() {
-   return { g, state };
- }
- 
--function fight(pose: Partial<AnimationPose>) {
-+function fight(
-+  pose: Partial<AnimationPose>,
-+  champion: CharacterId = "voltkit",
-+) {
-   const layers: ReturnType<typeof layer>[] = [];
-   const scene = {
-     time: { now: 0 },
-@@ -48,10 +57,12 @@ function fight(pose: Partial<AnimationPose>) {
-         new RigImage().setPosition(x, y).setTexture(key),
-     },
-   };
--  const rig = new FighterRig(scene as any, "voltkit", rigAssets("voltkit"));
-+  const rig = new FighterRig(scene as any, champion, rigAssets(champion));
-   const own = layers.length;
-   let now = 16;
-   return {
-+    /** Its ultimate goes off now. */
-+    trigger: () => rig.trigger("skill3", now, 1300),
-     /** Plays `ms`; what each frame showed: its own layers, and the still
-      *  piece's strength. */
-     play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
-@@ -115,6 +126,27 @@ describe("Reduce motion in a fight", () => {
-     }
-   });
- 
-+  it("shows a stage's Ultimate still, and lets it go when the fighter stands", () => {
-+    // (Lightning zigzags at random each time it is drawn.)
-+    vi.spyOn(Math, "random").mockReturnValue(0.5);
-+    // A Mythical's strike, and a Legendary's motif.
-+    for (const skin of [
-+      { skin: "voltkit-goldmend", stage: 3 },
-+      { skin: "voltkit-stormcrown", stage: 3 },
-+      { skin: LEGENDARY.id, stage: 1 },
-+    ]) {
-+      const stage = fight({ skin, oneFrame: true }, championOf(skin.skin));
-+      const stands = stage.play(16)[0].fx;
-+      stage.trigger();
-+      const strikes = stage.play(200).at(-1)!.fx;
-+      expect(strikes, skin.skin).not.toEqual(stands);
-+      expect(stage.play(2500).at(-1)!.fx, skin.skin).toEqual(stands);
-+      stage.trigger();
-+      expect(stage.play(200).at(-1)!.fx, skin.skin).toEqual(strikes);
-+    }
-+    vi.restoreAllMocks();
-+  });
-+
-   it("draws nothing for a fighter who wears nothing", () => {
-     for (const f of fight({ greet: true }).play(500))
-       expect(f).toEqual({ fx: [], piece: 0 });
-diff --git a/tests/visual/fitting-room.spec.ts b/tests/visual/fitting-room.spec.ts
-index a0e36c2..8a6cd9d 100644
---- a/tests/visual/fitting-room.spec.ts
-+++ b/tests/visual/fitting-room.spec.ts
-@@ -473,7 +473,10 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
-   page,
- }, info) => {
-   await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
--  await shopServer(page);
-+  await shopServer(page, {
-+    owned: ["borealis-entrance", "meteor-victory"],
-+    loadout: { entrance: "borealis-entrance", victory: "meteor-victory" },
-+  });
-   const errors = await openLobby(page);
-   await page.click('.lobby-rail [data-lobby-action="shop"]');
-   const stage = page.locator(".fit-stage .shop-live-stage");
-@@ -486,7 +489,19 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
-   await expect(stage.locator("canvas")).toHaveCount(0);
-   // Low graphics draws the same stage light (gradients, no blur).
-   await expect(stage.locator(":scope > .stage-light")).toBeVisible();
--  await expect(page.locator("[data-fit-play]")).toHaveCount(0);
-+  // Its Entrance and Victory still have their buttons, and show as a picture.
-+  // (Off, only what the fighter wears is painted round it.)
-+  const painted = stage.locator(
-+    ".shop-preview-fallback:not([hidden]) image.still-fx[href]",
-+  );
-+  const worn = await painted.count();
-+  for (const piece of ["entrance", "victory"]) {
-+    await page.click(`[data-fit-play="${piece}"]`);
-+    await expect(stage).toHaveAttribute("data-preview-action", piece);
-+    await expect.poll(() => painted.count()).toBeGreaterThan(worn);
-+  }
-+  await page.click('[data-fit-play="victory"]');
-+  await expect(stage).toHaveAttribute("data-preview-action", "idle");
-   const compare = page.locator("[data-preview-compare]");
-   const shown = stage.locator(".shop-preview-fallback").first();
-   const original = stage.locator(".fit-original");
-diff --git a/tests/visual/still-cosmetics.spec.ts b/tests/visual/still-cosmetics.spec.ts
-index 1f50cc4..3a987f4 100644
---- a/tests/visual/still-cosmetics.spec.ts
-+++ b/tests/visual/still-cosmetics.spec.ts
-@@ -164,7 +164,7 @@ test("swiping through the fighters at Low paints nothing until you stop", async
-   expect(made.length).toBeLessThanOrEqual(2);
- });
- 
--test("no skin's effects or Aura are cut by the picture's edge", async ({
-+test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge", async ({
-   page,
- }) => {
-   test.setTimeout(240_000);
-@@ -177,7 +177,7 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
-   const found = await page.evaluate(async (root) => {
-     const from = (path: string) => import(`/@fs${root}/${path}`);
-     const paint = await from("apps/client/src/art/still-cosmetics-paint.ts");
--    const { x, y, w, h } = paint.STILL_BOX;
-+    const piece = await from("apps/client/src/art/still-piece-paint.ts");
-     const { SKIN_ART, isMythicArt } = await from(
-       "apps/client/src/skins/skin-art.ts",
-     );
-@@ -186,51 +186,80 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
-     const { RAID_COSMETICS } = await from("packages/shared/src/raid.ts");
-     const { JOURNEY_ITEMS } = await from("packages/shared/src/journey.ts");
-     const champions = Object.keys(CHARACTERS);
--    const auras = [
-+    const looks = [
-       ...LOOK_ITEMS,
-       ...Object.entries(RAID_COSMETICS).map(([id, c]) => ({
-         id,
-         slot: (c as { slot: string }).slot,
-       })),
-       ...JOURNEY_ITEMS,
--    ]
--      .filter((i: { slot: string }) => i.slot === "aura")
--      .map((i: { id: string }) => i.id);
--    const wearers = [
-+    ] as { slot: string; id: string }[];
-+    const auras = looks.filter((i) => i.slot === "aura").map((i) => i.id);
-+    // Sparks fly at random: the same way each time here.
-+    let seed = 1;
-+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-+    const GROUNDS = ["voltkit", "wombolder", "shadopus"];
-+    const worn = [
-       ...Object.keys(SKIN_ART).flatMap((skin) =>
--        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).map((stage) => ({
--          champion: champions.find((c) => skin.startsWith(`${c}-`)),
--          skin: { skin, stage },
--        })),
-+        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).flatMap((stage) =>
-+          // Standing, and with its ultimate going off.
-+          [false, true].map((ultimate) => ({
-+            champion: champions.find((c) => skin.startsWith(`${c}-`)),
-+            skin: { skin, stage },
-+            ultimate,
-+          })),
-+        ),
-       ),
-       // Every Aura, on the champions with the widest and the lowest ground.
-       ...auras.flatMap((aura) =>
--        ["voltkit", "wombolder", "shadopus"].map((champion) => ({
-+        GROUNDS.map((champion) => ({
-           champion,
-           aura,
-         })),
-       ),
-     ].filter((w) => w.champion);
-+    type Side = CanvasRenderingContext2D;
-+    const drawings = [
-+      ...worn.map((wearer) => ({
-+        name: JSON.stringify(wearer),
-+        must: "aura" in wearer,
-+        box: paint.boxOf(wearer),
-+        draw(behind: Side, front: Side) {
-+          for (const _ of paint.paintStillCosmetics(behind, front, wearer));
-+        },
-+      })),
-+      ...looks
-+        .filter((i) => i.slot === "entrance" || i.slot === "victory")
-+        .flatMap((look) =>
-+          GROUNDS.map((champion) => ({
-+            name: `${look.id} on ${champion}`,
-+            must: true,
-+            box: piece.PIECE_BOX,
-+            draw: (behind: Side, front: Side) =>
-+              piece.paintStillPiece(behind, front, look, champion),
-+          })),
-+        ),
-+    ];
-     // Painted with room all round, one pixel per art unit, and measured.
-     const M = 60;
--    const side = () => {
--      const canvas = document.createElement("canvas");
--      canvas.width = w + 2 * M;
--      canvas.height = h + 2 * M;
--      return canvas.getContext("2d", { willReadFrequently: true })!;
--    };
--    const both = [side(), side()];
-+    const both = [0, 1].map(() =>
-+      document
-+        .createElement("canvas")
-+        .getContext("2d", { willReadFrequently: true })!,
-+    );
-     let worst = "",
-       reach = -Infinity,
-       drawn = 0;
--    const blankAuras: string[] = [];
--    for (const wearer of wearers) {
-+    const blank: string[] = [];
-+    for (const { name, must, box, draw } of drawings) {
-+      const { x, y, w, h } = box;
-       for (const c of both) {
--        c.setTransform(1, 0, 0, 1, 0, 0);
--        c.clearRect(0, 0, w + 2 * M, h + 2 * M);
-+        // (A new size clears it.)
-+        c.canvas.width = w + 2 * M;
-+        c.canvas.height = h + 2 * M;
-         c.setTransform(1, 0, 0, 1, M - x, M - y);
-       }
--      for (const _ of paint.paintStillCosmetics(both[0], both[1], wearer));
-+      draw(both[0], both[1]);
-       let past = -Infinity;
-       for (const c of both) {
-         const d = c.getImageData(0, 0, w + 2 * M, h + 2 * M).data;
-@@ -242,16 +271,16 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
-         }
-       }
-       if (past > -Infinity) drawn++;
--      else if ("aura" in wearer) blankAuras.push(wearer.aura);
-+      else if (must) blank.push(name);
-       if (past > reach) {
-         reach = past;
--        worst = JSON.stringify(wearer);
-+        worst = name;
-       }
-     }
--    return { reach, worst, drawn, all: wearers.length, blankAuras };
-+    return { reach, worst, drawn, all: drawings.length, blank };
-   }, ROOT);
-   console.log(JSON.stringify(found));
--  expect(found.blankAuras).toEqual([]);
-+  expect(found.blank).toEqual([]);
-   expect(found.drawn).toBeGreaterThan(found.all / 2);
-   expect(found.reach, found.worst).toBeLessThan(0);
- });
--- 
-2.43.0
-
-
-From d89cdfcc747bbc312bbb92b2c36c79186096afba Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 20:00:17 +0000
-Subject: [PATCH 3/5] A Mythical pet keeps its aura, still, at Low and with
- Reduce motion
-
-In the Lobby, on the Shop's and My Pets stage and in the Plaza.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01DkYiJsScFxUekxwN9ui8WE
----
- apps/client/src/pets/lobby-pet-rig.ts      | 15 ++--
- apps/client/src/pets/mythic-still.ts       | 49 ++++++++++++
- apps/client/src/plaza/plaza-pets.ts        | 30 ++++----
- apps/client/src/screens/fitting-room.ts    | 14 +++-
- apps/client/src/screens/pet-stage-rig.ts   | 29 ++++---
- apps/client/src/screens/pet-stage-still.ts | 88 ++++++++++++++++++++++
- scripts/cosmetic-levels/menus.spec.ts      |  4 +
- tests/unit/mythic-still.test.ts            | 31 ++++++++
- tests/unit/pet-frame.test.ts               | 10 ++-
- 9 files changed, 229 insertions(+), 41 deletions(-)
- create mode 100644 apps/client/src/pets/mythic-still.ts
- create mode 100644 apps/client/src/screens/pet-stage-still.ts
- create mode 100644 tests/unit/mythic-still.test.ts
-
-diff --git a/apps/client/src/pets/lobby-pet-rig.ts b/apps/client/src/pets/lobby-pet-rig.ts
-index 22dbd84..e3e0747 100644
---- a/apps/client/src/pets/lobby-pet-rig.ts
-+++ b/apps/client/src/pets/lobby-pet-rig.ts
-@@ -20,7 +20,6 @@
-  * painted, it is one still picture, drawn once.
-  */
- import { PET_FX_FRAME, petFrameVars } from "./pet-frame";
--import { PET_STILL_BOX } from "./pet-paint";
- import type { PetSkin } from "../../../../packages/shared/src/pets";
- import { lobbyPetSkin, type LobbyPetHandle } from "./lobby-pet";
- import {
-@@ -43,6 +42,7 @@ import {
- } from "./pet-fx";
- import { mythicSprites, type MythicSprite } from "./mythic-fx";
- import { drawWithMythic, standAt } from "./mythic-fx-canvas";
-+import { drawStillPet } from "./mythic-still";
- import { drawRigParts } from "./rig-canvas";
- import { withEntrance, type WholePose } from "./mythic-entrance";
- import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
-@@ -228,14 +228,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
-       );
-     } else if (still) {
-       // Facing straight ahead, as when it moves.
--      // (Its room round it: PET_STILL_BOX.)
--      c.drawImage(
--        still,
--        -50 + PET_STILL_BOX.x,
--        -92 + PET_STILL_BOX.y,
--        PET_STILL_BOX.size,
--        PET_STILL_BOX.size,
--      );
-+      c.translate(-50, -92);
-+      drawStillPet(c, skin, still, "front", sprites, {
-+        ground: standAt(c, 1),
-+        lift,
-+      });
-     }
-     c.restore();
-     // ...and its particles round it, in front.
-diff --git a/apps/client/src/pets/mythic-still.ts b/apps/client/src/pets/mythic-still.ts
-new file mode 100644
-index 0000000..35b3a9e
---- /dev/null
-+++ b/apps/client/src/pets/mythic-still.ts
-@@ -0,0 +1,49 @@
-+import type { PetSkin } from "../../../../packages/shared/src/pets";
-+import type { PetView } from "./pet-art";
-+import { mythicSprites, type MythicSprite } from "./mythic-fx";
-+import { drawWithMythic, type PetStand } from "./mythic-fx-canvas";
-+import { PET_STILL_BOX } from "./pet-paint";
-+
-+/**
-+ * A pet as one still picture (Reduce motion, Low graphics), with a
-+ * Mythical's aura and head sprites round it held at one moment: what a
-+ * player owns never disappears, it only stops moving (owner, 22 Dec 2026).
-+ */
-+
-+/**
-+ * The moment held (s of the sprites' clock): every Mythical's show then,
-+ * from the front and the side, none half faded in
-+ * (`tests/unit/mythic-still.test.ts`).
-+ */
-+export const MYTHIC_STILL_S = 10.7;
-+
-+/** A Mythical's sprites at that moment, into `out`; none for another pet. */
-+export const mythicStill = (
-+  skin: PetSkin,
-+  view: PetView,
-+  out: MythicSprite[],
-+) => mythicSprites(skin, MYTHIC_STILL_S, { view, moving: false }, out);
-+
-+/**
-+ * Draws `picture` (pet-paint.ts paintPet, the pet in `view`) with those
-+ * sprites round it, the canvas in the art's units. `stand`: where it stands,
-+ * for what never moves with its pose (mythic-fx-canvas.ts).
-+ */
-+export function drawStillPet(
-+  g: CanvasRenderingContext2D,
-+  skin: PetSkin,
-+  picture: CanvasImageSource,
-+  view: PetView,
-+  sprites: MythicSprite[],
-+  stand?: PetStand,
-+) {
-+  const { x, y, size } = PET_STILL_BOX;
-+  drawWithMythic(
-+    g,
-+    mythicStill(skin, view, sprites),
-+    MYTHIC_STILL_S,
-+    {},
-+    () => g.drawImage(picture, x, y, size, size),
-+    stand,
-+  );
-+}
-diff --git a/apps/client/src/plaza/plaza-pets.ts b/apps/client/src/plaza/plaza-pets.ts
-index b60a64d..1797b44 100644
---- a/apps/client/src/plaza/plaza-pets.ts
-+++ b/apps/client/src/plaza/plaza-pets.ts
-@@ -24,7 +24,6 @@ import { TIER_COLORS } from "../../../../packages/shared/src/cosmetic-tier";
- import { plazaCollide } from "../../../../packages/shared/src/plaza";
- import {
-   PET_PAINT_RES,
--  PET_STILL_BOX,
-   paintPet,
-   paintPetParts,
-   type PetPart,
-@@ -44,6 +43,7 @@ import {
- } from "../pets/pet-fx";
- import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
- import { drawWithMythic, type PetStand } from "../pets/mythic-fx-canvas";
-+import { drawStillPet } from "../pets/mythic-still";
- import { drawRigParts } from "../pets/rig-canvas";
- import {
-   stepPlazaView,
-@@ -491,10 +491,10 @@ export class PlazaPet {
-     // Where it stands: its spot and facing, never its pose (its aura; the
-     // canvas is the Plaza's, s px to its 100 art units).
-     let stand: PetStand | undefined;
--    if (rig) {
-+    if (rig || this.skin.mythic) {
-       g.save();
-       g.translate(this.x, this.y);
--      g.scale((this.anim.face * s) / 100, s / 100);
-+      g.scale((face * s) / 100, s / 100);
-       g.translate(-50, -92);
-       stand = { ground: g.getTransform(), lift: (lift * 100) / s };
-       g.restore();
-@@ -509,8 +509,7 @@ export class PlazaPet {
-       g.scale(this.anim.face * sx * k, sy * k);
-       g.translate(-50, -92);
-       const m = this.anim.matrices(this.mats);
--      // A Mythical's aura and head sprites round its parts (mythic-fx.ts);
--      // none with Reduce motion.
-+      // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
-       mythicSprites(
-         this.skin,
-         time,
-@@ -524,7 +523,6 @@ export class PlazaPet {
-         },
-         this.sprites,
-       );
--      if (reduced) this.sprites.length = 0;
-       drawWithMythic(
-         g,
-         this.sprites,
-@@ -535,17 +533,17 @@ export class PlazaPet {
-         stand,
-       );
-     } else {
--      g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
--      // The art's feet are at 92% of its box (pet-art.ts).
--      // (Its room round it: PET_STILL_BOX.)
--      const B = PET_STILL_BOX,
--        k = s / 100;
--      g.drawImage(
-+      // One picture, a Mythical's aura round it held still.
-+      const k = s / 100;
-+      g.scale(face * sx * k, sy * k);
-+      g.translate(-50, -92);
-+      drawStillPet(
-+        g,
-+        this.skin,
-         art,
--        -s / 2 + B.x * k,
--        -s * 0.92 + B.y * k,
--        B.size * k,
--        B.size * k,
-+        turn?.view ?? this.view,
-+        this.sprites,
-+        stand,
-       );
-     }
-     g.restore();
 diff --git a/apps/client/src/screens/fitting-room.ts b/apps/client/src/screens/fitting-room.ts
 index 856b8a7..15fc03f 100644
 --- a/apps/client/src/screens/fitting-room.ts
@@ -2901,103 +1723,18 @@ index 0000000..8fe8e45
 +    stop: teardown,
 +  };
 +}
-diff --git a/scripts/cosmetic-levels/menus.spec.ts b/scripts/cosmetic-levels/menus.spec.ts
-index 61510b7..e2cab13 100644
---- a/scripts/cosmetic-levels/menus.spec.ts
-+++ b/scripts/cosmetic-levels/menus.spec.ts
-@@ -49,6 +49,10 @@ const GO: Record<string, (page: Page) => Promise<void>> = {
-     await page.click(`[data-roster-details="${CHAMPION}"]`);
-   },
-   wardrobe: openWardrobe,
-+  async pets(page) {
-+    await openWardrobe(page);
-+    await page.click('.fit-room [data-ui-mode="pets"]');
-+  },
-   // Its Entrance, Victory and Ultimate buttons, where the level has them.
-   ...Object.fromEntries(
-     ["entrance", "victory", "ultimate"].map((piece) => [
-diff --git a/tests/unit/mythic-still.test.ts b/tests/unit/mythic-still.test.ts
-new file mode 100644
-index 0000000..ac37885
---- /dev/null
-+++ b/tests/unit/mythic-still.test.ts
-@@ -0,0 +1,31 @@
-+import { describe, expect, it } from "vitest";
-+import { PET_SKIN_BY_ID, type PetSkin } from "../../packages/shared/src/pets";
-+import { mythicStill } from "../../apps/client/src/pets/mythic-still";
-+
-+/** Low graphics and Reduce motion: a Mythical pet keeps its aura, still. */
-+const SKINS = Object.values(PET_SKIN_BY_ID) as PetSkin[];
-+const mythical = SKINS.filter((s) => s.mythic);
-+
-+describe("a Mythical pet's still moment", () => {
-+  it.each(mythical.map((s) => [s.id, s] as const))(
-+    "%s shows its ring and its own effects, none faint",
-+    (_id, skin) => {
-+      for (const view of ["front", "side"] as const) {
-+        const sprites = mythicStill(skin, view, []);
-+        const ring = sprites.filter((s) => s.kind === "sigil");
-+        expect(ring).toHaveLength(1);
-+        expect(ring[0]!.alpha).toBeGreaterThan(0.6);
-+        // Its tier's ring aside, what only this skin has.
-+        const own = sprites.filter((s) => !s.space).map((s) => s.alpha);
-+        expect(own.length).toBeGreaterThan(0);
-+        expect(Math.max(...own)).toBeGreaterThan(0.6);
-+      }
-+    },
-+  );
-+  it("is the same each time, and nothing for another pet", () => {
-+    const again = () => JSON.stringify(mythicStill(mythical[0]!, "front", []));
-+    expect(again()).toBe(again());
-+    for (const skin of SKINS.filter((s) => !s.mythic))
-+      expect(mythicStill(skin, "front", [])).toEqual([]);
-+  });
-+});
-diff --git a/tests/unit/pet-frame.test.ts b/tests/unit/pet-frame.test.ts
-index ea9a10c..5bad0ee 100644
---- a/tests/unit/pet-frame.test.ts
-+++ b/tests/unit/pet-frame.test.ts
-@@ -143,11 +143,17 @@ describe("a pet's room on its canvas", () => {
-     const paintSrc = read("apps/client/src/pets/pet-paint.ts");
-     expect(paintSrc).toMatch(/viewBox="\$\{PET_STILL_BOX\.x\}/);
-     for (const f of [
--      "apps/client/src/pets/lobby-pet-rig.ts",
--      "apps/client/src/plaza/plaza-pets.ts",
-+      "apps/client/src/pets/mythic-still.ts",
-       "apps/client/src/pets/pet-follow.ts",
-     ])
-       expect(read(f), f).toMatch(/PET_STILL_BOX/);
-+    // (The canvases, by the one drawing of a still pet.)
-+    for (const f of [
-+      "apps/client/src/pets/lobby-pet-rig.ts",
-+      "apps/client/src/plaza/plaza-pets.ts",
-+      "apps/client/src/screens/pet-stage-still.ts",
-+    ])
-+      expect(read(f), f).toMatch(/drawStillPet\(/);
-     expect(read("apps/client/src/pets/lobby-pet-rig.ts")).not.toMatch(
-       /drawImage\(still, -50, -92, 100, 100\)/,
-     );
--- 
-2.43.0
-
-
-From 5eeb57059fb11c324f8ba8f137119d09382a0dc2 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 20:16:34 +0000
-Subject: [PATCH 4/5] Docs and tests: Reduce motion and Low show every piece,
- still
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01DkYiJsScFxUekxwN9ui8WE
----
- apps/client/src/skins/skin-fx.ts      |  4 +--
- docs/network-performance.md           | 24 ++++++++++++++-
- docs/pets.md                          |  6 +++-
- docs/signature-effects.md             |  4 ++-
- scripts/cosmetic-levels/fight.spec.ts | 10 +++++-
- tests/unit/plaza-skin-fx.test.ts      | 44 ++++++++++++++++-----------
- 6 files changed, 69 insertions(+), 23 deletions(-)
-
+diff --git a/apps/client/src/shop-preview.ts b/apps/client/src/shop-preview.ts
+index 9be75e8..54be7a1 100644
+--- a/apps/client/src/shop-preview.ts
++++ b/apps/client/src/shop-preview.ts
+@@ -873,6 +873,7 @@ export function mountShopPreview(
+         ambient: true,
+         greet: action === "entrance" && t < 3.5,
+         victory: action === "victory" && t < 3.5,
++        oneFrame: paused,
+       };
+       const view = camera();
+       this.cameras.main
 diff --git a/apps/client/src/skins/skin-fx.ts b/apps/client/src/skins/skin-fx.ts
 index 731694b..d924aa3 100644
 --- a/apps/client/src/skins/skin-fx.ts
@@ -3013,11 +1750,232 @@ index 731694b..d924aa3 100644
   */
  export type FxShape =
    | "dot"
+diff --git a/apps/client/src/skins/still-piece.ts b/apps/client/src/skins/still-piece.ts
+new file mode 100644
+index 0000000..30afa5d
+--- /dev/null
++++ b/apps/client/src/skins/still-piece.ts
+@@ -0,0 +1,148 @@
++import type Phaser from "phaser";
++import { WORLD_ART } from "../../../../packages/shared/src/world-art";
++import {
++  DRAWN_ENTRANCES,
++  drawCollectionEntrance,
++  drawCollectionVictory,
++  playCollectionEntrance,
++  victoryStill,
++} from "./collection-fx";
++import { eased } from "../animation/presence-fade";
++import { rigEntrance, rigVictory } from "./rig-piece-fx";
++import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
++
++/**
++ * An Entrance or a Victory as one still moment of its own drawing, for
++ * Reduce motion (docs/network-performance.md, "What each graphics level
++ * keeps"): what would move is held where it reads best, and only fades in
++ * and out. No piece has a hand-made copy here: a scene names its moment
++ * itself (`still`), and a burst is run that far and stopped, so a new piece
++ * has its still version the day it is added.
++ */
++type G = Phaser.GameObjects.Graphics;
++export type PieceSlot = "entrance" | "victory";
++
++export interface StillView {
++  /** How flat the ground is seen, where the caller knows it. */
++  flat?: number;
++  /** Low graphics: the object itself, without its extras. */
++  plain?: boolean;
++  /** The caller draws Rockslide Flex's rocks itself (rig.ts). */
++  ownPile?: boolean;
++}
++export interface StillPiece {
++  /**
++   * Draws it round the origin at scale 1 (a rig unit), the same picture
++   * every time: the caller moves, scales and fades its two layers.
++   */
++  draw(under: G, front: G, view: StillView): void;
++}
++
++/** The moment held of a piece that names none (s): a burst opened but not
++ *  yet thinned; a finale at its best, by 0.9 s (docs/signature-effects.md,
++ *  "Three beats": at 1.2 Splashdown's wave had already gone). */
++const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
++/** The steps a burst is run in up to its moment. */
++const STEP_S = 0.05;
++
++/** How long a still piece shows, its fades included (s), and its fades. */
++export const STILL_PIECE_S: Record<PieceSlot, number> = {
++  entrance: 2,
++  victory: 3,
++};
++export const STILL_FADE_MS = { in: 350, out: 450 } as const;
++
++/** How strong a still piece is `t` seconds after it began, 0..1. */
++export function stillPieceAlpha(slot: PieceSlot, t: number) {
++  const left = STILL_PIECE_S[slot] - t;
++  const level = Math.min(
++    (t * 1000) / STILL_FADE_MS.in,
++    (left * 1000) / STILL_FADE_MS.out,
++  );
++  return eased(Math.max(0, Math.min(1, level)));
++}
++
++/** Graphics that draw nothing: the steps before the moment held. */
++const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
++
++const pieces = new Map<string, StillPiece>();
++
++/** The still version of a piece; the same one each time it is asked for. */
++export function stillPiece(slot: PieceSlot, id: string): StillPiece {
++  const key = `${slot}:${id}`;
++  let piece = pieces.get(key);
++  if (!piece) {
++    piece = slot === "entrance" ? stillEntrance(id) : stillVictory(id);
++    pieces.set(key, piece);
++  }
++  return piece;
++}
++
++type Shed = (FxParticle & { age: number })[];
++function drawShed(shed: Shed, under: G, front: G) {
++  for (const p of shed)
++    if (p.age < p.life)
++      drawAnyParticle(p.behind ? under : front, p, 1 - p.age / p.life);
++}
++/** Runs what `emitAt` sheds up to `end`, in steps. */
++function shedUntil(
++  end: number,
++  emitAt: (t: number, emit: (p: FxParticle) => void) => void,
++): Shed {
++  const shed: Shed = [];
++  for (let t = 0; t < end - 1e-6; t += STEP_S) {
++    emitAt(t, (p) => shed.push({ ...p, age: 0 }));
++    for (const p of shed) stepParticle(p, STEP_S);
++  }
++  return shed;
++}
++
++function stillEntrance(id: string): StillPiece {
++  const at = DRAWN_ENTRANCES[id]?.still ?? HELD_AT.entrance;
++  const shed = shedUntil(at, (t, emit) => {
++    if (t > 0) return;
++    const rig = rigEntrance(emit, id, 0, WORLD_ART.fighterFeet);
++    playCollectionEntrance(emit, id, 0, 0, 1, rig);
++  });
++  return {
++    draw(under, front, { flat, plain }) {
++      drawCollectionEntrance(under, id, 0, 0, 1, at, front, flat, plain);
++      drawShed(shed, under, front);
++    },
++  };
++}
++
++function stillVictory(id: string): StillPiece {
++  const at = victoryStill(id) ?? HELD_AT.victory;
++  const play = (
++    under: G,
++    front: G,
++    t: number,
++    dt: number,
++    emit: (p: FxParticle) => void,
++    view: StillView = {},
++  ) =>
++    drawCollectionVictory(
++      front,
++      under,
++      emit,
++      (rate, d) => Math.random() < rate * d,
++      id,
++      0,
++      0,
++      1,
++      t,
++      dt,
++      dt > 0 && t === 0,
++      view.flat,
++      view.plain,
++    );
++  const shed = shedUntil(at, (t, emit) => play(NONE, NONE, t, STEP_S, emit));
++  return {
++    draw(under, front, view) {
++      if (!play(under, front, at, 0, () => {}, view) && !view.ownPile)
++        rigVictory(under, id, 0, WORLD_ART.fighterFeet, 1, at);
++      drawShed(shed, under, front);
++    },
++  };
++}
+diff --git a/apps/client/src/skins/still-skin.ts b/apps/client/src/skins/still-skin.ts
+new file mode 100644
+index 0000000..11ace2b
+--- /dev/null
++++ b/apps/client/src/skins/still-skin.ts
+@@ -0,0 +1,61 @@
++import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
++
++/**
++ * A skin's own effects held at one moment (Reduce motion everywhere, and
++ * Low's still fighters): which moment, and how what the skin sheds (snow,
++ * stars, embers) gets into the air first. Some skins, a Stage I Mythical
++ * among them, show nothing else.
++ */
++
++/**
++ * The moment held (ms of the effects' clock): a scan line is below the face
++ * and a pulse half open, and the glint that sweeps across the head is gone,
++ * which held still would be a white star stuck on the forehead (skin-fx.ts
++ * `detail`).
++ */
++export const STILL_AT_MS = 600;
++
++/** How long the effects run before that moment, in these steps. */
++const RUN_UP_S = 0.8,
++  STEP_S = 0.05;
++
++/** One still of a skin: when, and in which step its ultimate goes off. */
++export interface StillHold {
++  at: number;
++  casts(now: number, dt: number): boolean;
++}
++const STANDING: StillHold = { at: STILL_AT_MS, casts: () => false };
++
++/**
++ * An ultimate's still has a moment of its own, long after the standing one:
++ * effects remember when theirs began, and on one stopped clock the strike
++ * would stay out once the fighter stands again. As far on as every look's
++ * scan, pulse and glint (1.1, 1.8 and 2.4 s: skin-fx.ts `detail`) takes to be
++ * where it was.
++ */
++const ULTIMATE_AT_MS = STILL_AT_MS + 79_200;
++/** How long before that it goes off: a Mythical's strike is down and at its
++ *  brightest; a Legendary's motif, which waits for the flash to pass, is out. */
++const STRIKE_MS = 300,
++  MOTIF_MS = 600;
++
++/** The still of a skin standing, or with its ultimate going off. */
++export function stillHold(skin?: string | null, ultimate = false): StillHold {
++  if (!ultimate) return STANDING;
++  const mythical = !!skin && CHAMPION_SKIN_BY_ID[skin]?.rarity === "mythical";
++  const goesOff = ULTIMATE_AT_MS - (mythical ? STRIKE_MS : MOTIF_MS);
++  return {
++    at: ULTIMATE_AT_MS,
++    casts: (now, dt) => dt > 0 && Math.abs(now - goesOff) < STEP_S * 500,
++  };
++}
++
++/** Runs `frame` through the steps before the moment held (`at`): emit there,
++ *  draw nothing, and move what was emitted on by `dt` seconds. */
++export function runUp(
++  frame: (now: number, dt: number) => void,
++  at = STILL_AT_MS,
++) {
++  for (let left = Math.round(RUN_UP_S / STEP_S); left > 0; left--)
++    frame(at - left * STEP_S * 1000, STEP_S);
++}
 diff --git a/docs/network-performance.md b/docs/network-performance.md
-index 22dd1ef..ef7aeb4 100644
+index f71974b..57d1f0d 100644
 --- a/docs/network-performance.md
 +++ b/docs/network-performance.md
-@@ -2252,10 +2252,32 @@ that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
+@@ -2259,11 +2259,33 @@ that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
  main, which paints none, and no task over 50 ms after stopping
  (`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
  
@@ -3043,11 +2001,13 @@ index 22dd1ef..ef7aeb4 100644
 +
  `tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
  them at Low, also when graphics drop while the Lobby is open, that yours are
- there when the curtain lifts, that a swipe paints nothing until it stops, and
+ there when the curtain lifts, also on a phone too busy to be idle or slow
+-to decode, that a swipe paints nothing until it stops, and
 -that no skin's effects or Aura reach the picture's edge. Pictures of every screen at
-+that no skin's effects, ultimate, Aura, Entrance or Victory reaches the
-+picture's edge. Reduce motion: `tests/unit/still-piece.test.ts`,
-+`rig-still.test.ts`, `plaza-still.test.ts`, `mythic-still.test.ts`. Pictures of every screen at
++to decode, that a swipe paints nothing until it stops, and that no skin's
++effects, ultimate, Aura, Entrance or Victory reaches the picture's edge.
++Reduce motion: `tests/unit/still-piece.test.ts`, `rig-still.test.ts`,
++`plaza-still.test.ts`, `mythic-still.test.ts`. Pictures of every screen at
  every level: `scripts/cosmetic-levels/`.
  
  ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
@@ -3091,10 +2051,37 @@ index 4a3919d..8a94170 100644
     drawn at the ability's or the zone's own size, in `fx.essential`, at the
     same moments as before.
 diff --git a/scripts/cosmetic-levels/fight.spec.ts b/scripts/cosmetic-levels/fight.spec.ts
-index 9cb0629..88a5523 100644
+index 9cb0629..4697250 100644
 --- a/scripts/cosmetic-levels/fight.spec.ts
 +++ b/scripts/cosmetic-levels/fight.spec.ts
-@@ -150,7 +150,15 @@ for (const level of wanted("LEVELS", LEVELS))
+@@ -53,7 +53,7 @@ for (const level of wanted("LEVELS", LEVELS))
+       await createRoom(page);
+       await pushUntilBattle(page);
+       await page.evaluate(
+-        async ({ champion, skin, look, pet, friend }) => {
++        async ({ champion, skin, look, pet, friend, friendX }) => {
+           const w = window as any;
+           const m = await import("/rooms.ts" as string);
+           const a = new m.Arena("PVP123", "teams");
+@@ -76,7 +76,8 @@ for (const level of wanted("LEVELS", LEVELS))
+             pet: { species, skin: pet, power: false },
+           });
+           Object.assign(pal, {
+-            x: 930,
++            // (FRIEND_X: further off, to see one piece by itself.)
++            x: friendX,
+             y: 500,
+             team: 0,
+             raidLook: { ...friend.look, victory: "trophy-victory" },
+@@ -98,6 +99,7 @@ for (const level of wanted("LEVELS", LEVELS))
+           look: LOOK,
+           pet: PET,
+           friend: FRIEND,
++          friendX: Number(process.env.FRIEND_X ?? 930),
+         },
+       );
+       const step = async (frames: number) => {
+@@ -150,7 +152,15 @@ for (const level of wanted("LEVELS", LEVELS))
        const page = await openPlayer(browser, level, size);
        await skipTour(page);
        await openPlaza(page);
@@ -3111,6 +2098,163 @@ index 9cb0629..88a5523 100644
        await page.screenshot({
          path: join(OUT, `plaza__${level}__${size.width}.png`),
          animations: "allow",
+diff --git a/scripts/cosmetic-levels/menus.spec.ts b/scripts/cosmetic-levels/menus.spec.ts
+index f01254a..e2cab13 100644
+--- a/scripts/cosmetic-levels/menus.spec.ts
++++ b/scripts/cosmetic-levels/menus.spec.ts
+@@ -49,6 +49,21 @@ const GO: Record<string, (page: Page) => Promise<void>> = {
+     await page.click(`[data-roster-details="${CHAMPION}"]`);
+   },
+   wardrobe: openWardrobe,
++  async pets(page) {
++    await openWardrobe(page);
++    await page.click('.fit-room [data-ui-mode="pets"]');
++  },
++  // Its Entrance, Victory and Ultimate buttons, where the level has them.
++  ...Object.fromEntries(
++    ["entrance", "victory", "ultimate"].map((piece) => [
++      `wardrobe-${piece}`,
++      async (page: Page) => {
++        await openWardrobe(page);
++        const button = page.locator(`[data-fit-play="${piece}"]`);
++        if (await button.count()) await button.click();
++      },
++    ]),
++  ),
+   async pick(page) {
+     await page.evaluate(() =>
+       (window as any).__room("pvp", { mode: "duel", phase: "lobby" }),
+diff --git a/tests/unit/fitting-room.test.ts b/tests/unit/fitting-room.test.ts
+index cebcf08..4e12d04 100644
+--- a/tests/unit/fitting-room.test.ts
++++ b/tests/unit/fitting-room.test.ts
+@@ -571,7 +571,14 @@ describe("the stage", () => {
+     const low = fittingRoomParts(view, data(economy(), { low: true })).stage;
+     expect(low).toContain("is-still");
+     expect(low).toContain('class="shop-preview-fallback fit-original" hidden');
++    // Entrance and Victory: only the ones worn, which show still.
+     expect(low).not.toContain("data-fit-play");
++    const worn = fittingRoomParts(
++      { ...view, tryOn: { ...view.tryOn, entrance: "galaxy-entrance" } },
++      data(economy(), { low: true }),
++    ).stage;
++    expect(worn).toContain('data-fit-play="entrance"');
++    expect(worn).not.toContain('data-fit-play="victory"');
+     // Low graphics: compare works without the rig, so the button is live.
+     expect(low).not.toMatch(/data-preview-compare="hold"[^>]*disabled/);
+     const high = fittingRoomParts(view, data()).stage;
+@@ -722,7 +729,7 @@ describe("Your look", () => {
+     expect(stage(wardrobe({ tryOn: { aura: null } }))).toContain(
+       "data-fit-revert",
+     );
+-    // Low graphics has no Entrance or Victory, but still Your look.
++    // Low graphics, with no Entrance or Victory worn, still has Your look.
+     expect(stage(shop({ tryOn: { champion: "voltkit-snowcap" } }))).toContain(
+       "data-fit-play",
+     );
+diff --git a/tests/unit/mythic-still.test.ts b/tests/unit/mythic-still.test.ts
+new file mode 100644
+index 0000000..ac37885
+--- /dev/null
++++ b/tests/unit/mythic-still.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from "vitest";
++import { PET_SKIN_BY_ID, type PetSkin } from "../../packages/shared/src/pets";
++import { mythicStill } from "../../apps/client/src/pets/mythic-still";
++
++/** Low graphics and Reduce motion: a Mythical pet keeps its aura, still. */
++const SKINS = Object.values(PET_SKIN_BY_ID) as PetSkin[];
++const mythical = SKINS.filter((s) => s.mythic);
++
++describe("a Mythical pet's still moment", () => {
++  it.each(mythical.map((s) => [s.id, s] as const))(
++    "%s shows its ring and its own effects, none faint",
++    (_id, skin) => {
++      for (const view of ["front", "side"] as const) {
++        const sprites = mythicStill(skin, view, []);
++        const ring = sprites.filter((s) => s.kind === "sigil");
++        expect(ring).toHaveLength(1);
++        expect(ring[0]!.alpha).toBeGreaterThan(0.6);
++        // Its tier's ring aside, what only this skin has.
++        const own = sprites.filter((s) => !s.space).map((s) => s.alpha);
++        expect(own.length).toBeGreaterThan(0);
++        expect(Math.max(...own)).toBeGreaterThan(0.6);
++      }
++    },
++  );
++  it("is the same each time, and nothing for another pet", () => {
++    const again = () => JSON.stringify(mythicStill(mythical[0]!, "front", []));
++    expect(again()).toBe(again());
++    for (const skin of SKINS.filter((s) => !s.mythic))
++      expect(mythicStill(skin, "front", [])).toEqual([]);
++  });
++});
+diff --git a/tests/unit/painted-part.test.ts b/tests/unit/painted-part.test.ts
+new file mode 100644
+index 0000000..4a0a678
+--- /dev/null
++++ b/tests/unit/painted-part.test.ts
+@@ -0,0 +1,36 @@
++import { describe, expect, it } from "vitest";
++import { paintedPart } from "../../apps/client/src/art/painted-part";
++
++/** A picture with these pixels painted, however faintly. */
++function picture(width: number, height: number, at: [number, number][]) {
++  const data = new Uint8ClampedArray(width * height * 4);
++  for (const [x, y] of at) data[(y * width + x) * 4 + 3] = 1;
++  return data;
++}
++
++describe("the painted part of a picture", () => {
++  it("is nothing when all of it is clear", () => {
++    expect(paintedPart(picture(6, 4, []), 6)).toBeNull();
++  });
++  it("holds every painted pixel and no empty edge", () => {
++    const data = picture(9, 7, [
++      [4, 1],
++      [2, 3],
++      [7, 5],
++    ]);
++    expect(paintedPart(data, 9)).toEqual({ x: 2, y: 1, w: 6, h: 5 });
++  });
++  it("reaches the picture's own corners", () => {
++    const data = picture(5, 3, [
++      [0, 0],
++      [4, 2],
++    ]);
++    expect(paintedPart(data, 5)).toEqual({ x: 0, y: 0, w: 5, h: 3 });
++    expect(paintedPart(picture(5, 3, [[3, 1]]), 5)).toEqual({
++      x: 3,
++      y: 1,
++      w: 1,
++      h: 1,
++    });
++  });
++});
+diff --git a/tests/unit/pet-frame.test.ts b/tests/unit/pet-frame.test.ts
+index ea9a10c..5bad0ee 100644
+--- a/tests/unit/pet-frame.test.ts
++++ b/tests/unit/pet-frame.test.ts
+@@ -143,11 +143,17 @@ describe("a pet's room on its canvas", () => {
+     const paintSrc = read("apps/client/src/pets/pet-paint.ts");
+     expect(paintSrc).toMatch(/viewBox="\$\{PET_STILL_BOX\.x\}/);
+     for (const f of [
+-      "apps/client/src/pets/lobby-pet-rig.ts",
+-      "apps/client/src/plaza/plaza-pets.ts",
++      "apps/client/src/pets/mythic-still.ts",
+       "apps/client/src/pets/pet-follow.ts",
+     ])
+       expect(read(f), f).toMatch(/PET_STILL_BOX/);
++    // (The canvases, by the one drawing of a still pet.)
++    for (const f of [
++      "apps/client/src/pets/lobby-pet-rig.ts",
++      "apps/client/src/plaza/plaza-pets.ts",
++      "apps/client/src/screens/pet-stage-still.ts",
++    ])
++      expect(read(f), f).toMatch(/drawStillPet\(/);
+     expect(read("apps/client/src/pets/lobby-pet-rig.ts")).not.toMatch(
+       /drawImage\(still, -50, -92, 100, 100\)/,
+     );
 diff --git a/tests/unit/plaza-skin-fx.test.ts b/tests/unit/plaza-skin-fx.test.ts
 index 749fe11..2ffd139 100644
 --- a/tests/unit/plaza-skin-fx.test.ts
@@ -3174,71 +2318,479 @@ index 749fe11..2ffd139 100644
    });
  
    it("a skin for another champion shows nothing (as in a match)", () => {
--- 
-2.43.0
-
-
-From 19ae96deb7fb1876a2211f4f9a46c60df8a58acb Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 20:57:07 +0000
-Subject: [PATCH 5/5] A finale is held at its best moment (0.9 s), and the
- still pet's test checks it never changes
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01DkYiJsScFxUekxwN9ui8WE
----
- apps/client/src/skins/still-piece.ts  |  5 +++--
- scripts/cosmetic-levels/fight.spec.ts |  6 ++++--
- tests/visual/pets.spec.ts             | 27 +++++++++++++++++++++++++--
- 3 files changed, 32 insertions(+), 6 deletions(-)
-
-diff --git a/apps/client/src/skins/still-piece.ts b/apps/client/src/skins/still-piece.ts
-index 4e541e1..30afa5d 100644
---- a/apps/client/src/skins/still-piece.ts
-+++ b/apps/client/src/skins/still-piece.ts
-@@ -39,8 +39,9 @@ export interface StillPiece {
- }
+diff --git a/tests/unit/plaza-still.test.ts b/tests/unit/plaza-still.test.ts
+new file mode 100644
+index 0000000..1643651
+--- /dev/null
++++ b/tests/unit/plaza-still.test.ts
+@@ -0,0 +1,72 @@
++import { describe, expect, it } from "vitest";
++import {
++  cheerWearer,
++  drawWornBehind,
++  drawWornFront,
++  greetWearer,
++  type Wearer,
++} from "../../apps/client/src/plaza/plaza-cosmetics";
++import { recorder } from "./fx-recorder";
++
++/**
++ * Reduce motion on the Plaza: a skin's effects, entrances and victories used
++ * to be missing. Now each is a still picture, and an entrance or a victory
++ * fades in and out (plaza/plaza-still.ts).
++ */
++const wearer = (extra: Partial<Wearer>): Wearer => ({
++  x: 500,
++  y: 600,
++  z: 0,
++  character: "voltkit",
++  ...extra,
++});
++/** What one frame paints, and the strength the canvas was set to. */
++function frame(b: Wearer, now: number, low = false) {
++  const r = recorder();
++  const strengths: number[] = [];
++  const ctx = new Proxy(r.ctx, {
++    set(target, key, v) {
++      if (key === "globalAlpha") strengths.push(v as number);
++      return Reflect.set(target, key, v);
++    },
++    get: (target, key) =>
++      key === "globalAlpha" ? 1 : Reflect.get(target, key),
++  });
++  const o = { now, reduced: true, low, full: true };
++  drawWornBehind(ctx, b, o);
++  drawWornFront(ctx, b, o);
++  return { calls: r.calls, strength: Math.max(0, ...strengths) };
++}
++const frames = (b: Wearer, ms: number) =>
++  Array.from({ length: Math.ceil(ms / 16) }, (_, i) => frame(b, 1000 + i * 16));
++
++describe("Plaza with Reduce motion", () => {
++  it("shows a skin's effects, the same every frame", () => {
++    for (const skin of [
++      { skin: "voltkit-goldmend", stage: 3 },
++      { skin: "voltkit-stormcrown", stage: 1 },
++    ]) {
++      const all = frames(wearer({ skin }), 400);
++      expect(all[0].calls.length, skin.skin).toBeGreaterThan(0);
++      expect(all.at(-1)!.calls, skin.skin).toEqual(all[0].calls);
++    }
++  });
++
++  it.each(["entrance", "victory"] as const)(
++    "an %s fades in, holds and fades out",
++    (slot) => {
++      const b = wearer({
++        entrance: "galaxy-entrance",
++        victory: "meteor-finale",
++      });
++      if (slot === "entrance") greetWearer(b);
++      else cheerWearer(b, 1000);
++      const strength = frames(b, 4000).map((f) => f.strength);
++      expect(Math.max(...strength)).toBe(1);
++      expect(strength[0]).toBeLessThan(0.1);
++      expect(strength.at(-1)).toBe(0);
++      for (let i = 1; i < strength.length; i++)
++        expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
++    },
++  );
++});
+diff --git a/tests/unit/rig-restart.test.ts b/tests/unit/rig-restart.test.ts
+index 6279d9e..ae779e3 100644
+--- a/tests/unit/rig-restart.test.ts
++++ b/tests/unit/rig-restart.test.ts
+@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
+ import { FighterRig } from "../../apps/client/src/animation/rig";
+ import { rigAssets } from "../../apps/client/src/animation/assets";
+ import type { AnimationPose } from "../../apps/client/src/animation/controller";
++import { RigImage as Image } from "./rig-stage";
  
- /** The moment held of a piece that names none (s): a burst opened but not
-- *  yet thinned, a finale risen. */
--const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 1.2 };
-+ *  yet thinned; a finale at its best, by 0.9 s (docs/signature-effects.md,
-+ *  "Three beats": at 1.2 Splashdown's wave had already gone). */
-+const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
- /** The steps a burst is run in up to its moment. */
- const STEP_S = 0.05;
+ vi.mock("phaser", () => ({ default: {} }));
  
-diff --git a/scripts/cosmetic-levels/fight.spec.ts b/scripts/cosmetic-levels/fight.spec.ts
-index 88a5523..4697250 100644
---- a/scripts/cosmetic-levels/fight.spec.ts
-+++ b/scripts/cosmetic-levels/fight.spec.ts
-@@ -53,7 +53,7 @@ for (const level of wanted("LEVELS", LEVELS))
-       await createRoom(page);
-       await pushUntilBattle(page);
-       await page.evaluate(
--        async ({ champion, skin, look, pet, friend }) => {
-+        async ({ champion, skin, look, pet, friend, friendX }) => {
-           const w = window as any;
-           const m = await import("/rooms.ts" as string);
-           const a = new m.Arena("PVP123", "teams");
-@@ -76,7 +76,8 @@ for (const level of wanted("LEVELS", LEVELS))
-             pet: { species, skin: pet, power: false },
-           });
-           Object.assign(pal, {
--            x: 930,
-+            // (FRIEND_X: further off, to see one piece by itself.)
-+            x: friendX,
-             y: 500,
-             team: 0,
-             raidLook: { ...friend.look, victory: "trophy-victory" },
-@@ -98,6 +99,7 @@ for (const level of wanted("LEVELS", LEVELS))
-           look: LOOK,
-           pet: PET,
-           friend: FRIEND,
-+          friendX: Number(process.env.FRIEND_X ?? 930),
-         },
-       );
-       const step = async (frames: number) => {
+@@ -11,55 +12,6 @@ vi.mock("phaser", () => ({ default: {} }));
+ // without its burst (Skyfall's column, borealis-entrance; Rainbow's
+ // sparkles).
+ 
+-/** Just enough of a Phaser image for the rig to pose its parts. */
+-class Image {
+-  x = 0;
+-  y = 0;
+-  rotation = 0;
+-  scaleX = 1;
+-  scaleY = 1;
+-  texture = { key: "" };
+-  setRotation(value: number) {
+-    this.rotation = value;
+-    return this;
+-  }
+-  setAngle(value: number) {
+-    return this.setRotation((value * Math.PI) / 180);
+-  }
+-  setPosition(x: number, y: number) {
+-    this.x = x;
+-    this.y = y;
+-    return this;
+-  }
+-  setScale(x: number, y = x) {
+-    this.scaleX = x;
+-    this.scaleY = y;
+-    return this;
+-  }
+-  setTexture(key: string) {
+-    this.texture.key = key;
+-    return this;
+-  }
+-  setOrigin() {
+-    return this;
+-  }
+-  setDepth() {
+-    return this;
+-  }
+-  setVisible() {
+-    return this;
+-  }
+-  setAlpha() {
+-    return this;
+-  }
+-  setTint() {
+-    return this;
+-  }
+-  add() {
+-    return this;
+-  }
+-}
+-
+ function stage(entrance: string) {
+   const graphics: any = new Proxy({}, { get: () => () => graphics });
+   const scene = {
+diff --git a/tests/unit/rig-stage.ts b/tests/unit/rig-stage.ts
+new file mode 100644
+index 0000000..f71ce30
+--- /dev/null
++++ b/tests/unit/rig-stage.ts
+@@ -0,0 +1,48 @@
++/** Just enough of a Phaser image for the rig to pose its parts. */
++export class RigImage {
++  x = 0;
++  y = 0;
++  rotation = 0;
++  scaleX = 1;
++  scaleY = 1;
++  texture = { key: "" };
++  setRotation(value: number) {
++    this.rotation = value;
++    return this;
++  }
++  setAngle(value: number) {
++    return this.setRotation((value * Math.PI) / 180);
++  }
++  setPosition(x: number, y: number) {
++    this.x = x;
++    this.y = y;
++    return this;
++  }
++  setScale(x: number, y = x) {
++    this.scaleX = x;
++    this.scaleY = y;
++    return this;
++  }
++  setTexture(key: string) {
++    this.texture.key = key;
++    return this;
++  }
++  setOrigin() {
++    return this;
++  }
++  setDepth() {
++    return this;
++  }
++  setVisible() {
++    return this;
++  }
++  setAlpha() {
++    return this;
++  }
++  setTint() {
++    return this;
++  }
++  add() {
++    return this;
++  }
++}
+diff --git a/tests/unit/rig-still.test.ts b/tests/unit/rig-still.test.ts
+new file mode 100644
+index 0000000..96b34d7
+--- /dev/null
++++ b/tests/unit/rig-still.test.ts
+@@ -0,0 +1,154 @@
++import { describe, expect, it, vi } from "vitest";
++import type { CharacterId } from "@arena/shared";
++import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
++import { FighterRig } from "../../apps/client/src/animation/rig";
++import { rigAssets } from "../../apps/client/src/animation/assets";
++import type { AnimationPose } from "../../apps/client/src/animation/controller";
++import { RigImage } from "./rig-stage";
++
++const LEGENDARY = CHAMPION_SKINS.find((s) => s.rarity === "legendary")!;
++const championOf = (id: string) =>
++  CHAMPION_SKINS.find((s) => s.id === id)!.champion;
++
++vi.mock("phaser", () => ({ default: {} }));
++
++/**
++ * Reduce motion in a fight (animation/rig.ts): the rig used to stop before
++ * its effects, so an Entrance, a Victory and a skin's own effects were
++ * missing. Now each shows still, and only fades.
++ */
++
++/** A layer that keeps what is drawn on it, and how strong it shows. */
++function layer() {
++  const state = { drawn: [] as string[], alpha: 1, visible: true };
++  const g: any = new Proxy(
++    {},
++    {
++      get:
++        (_t, name: string) =>
++        (...a: number[]) => {
++          if (name === "clear") state.drawn = [];
++          else if (name === "setAlpha") state.alpha = a[0];
++          else if (name === "setVisible") state.visible = !!a[0];
++          else if (/^(fill|stroke|line)/.test(name))
++            state.drawn.push(`${name} ${JSON.stringify(a)}`);
++          return g;
++        },
++    },
++  );
++  return { g, state };
++}
++
++function fight(
++  pose: Partial<AnimationPose>,
++  champion: CharacterId = "voltkit",
++) {
++  const layers: ReturnType<typeof layer>[] = [];
++  const scene = {
++    time: { now: 0 },
++    textures: { exists: () => true },
++    add: {
++      container: () => new RigImage(),
++      graphics: () => {
++        layers.push(layer());
++        return layers.at(-1)!.g;
++      },
++      image: (x: number, y: number, key: string) =>
++        new RigImage().setPosition(x, y).setTexture(key),
++    },
++  };
++  const rig = new FighterRig(scene as any, champion, rigAssets(champion));
++  const own = layers.length;
++  let now = 16;
++  return {
++    /** Its ultimate goes off now. */
++    trigger: () => rig.trigger("skill3", now, 1300),
++    /** Plays `ms`; what each frame showed: its own layers, and the still
++     *  piece's strength. */
++    play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
++      const frames: { fx: string[]; piece: number }[] = [];
++      for (const end = now + ms; now < end; now += 16) {
++        const full: AnimationPose = {
++          hp: 100,
++          speed: 0,
++          angle: Math.PI / 2,
++          dash: false,
++          jump: false,
++          ...pose,
++          ...change,
++        };
++        rig.render(full, at, 200, now, 1, true);
++        const piece = layers
++          .slice(own)
++          .filter((l) => l.state.visible && l.state.drawn.length);
++        frames.push({
++          fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
++          piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
++        });
++      }
++      return frames;
++    },
++  };
++}
++
++describe("Reduce motion in a fight", () => {
++  it.each([
++    ["entrance", "galaxy-entrance", { greet: true }],
++    ["entrance", "festival-entrance", { greet: true }],
++    ["victory", "trophy-victory", { victory: true }],
++    ["victory", "meteor-finale", { victory: true }],
++  ] as const)("shows a still %s (%s) that fades in and out", (slot, id, on) => {
++    const { play } = fight({ look: { [slot]: id }, ...on });
++    const strength = play(4000).map((f) => f.piece);
++    expect(Math.max(...strength)).toBe(1);
++    expect(strength[0]).toBeLessThan(0.2);
++    expect(strength.at(-1)).toBe(0);
++    for (let i = 1; i < strength.length; i++)
++      expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
++  });
++
++  it("fades out from where it was when the fighter walks off", () => {
++    const { play } = fight({ look: { entrance: "galaxy-entrance" } });
++    expect(play(800, { greet: true }).at(-1)!.piece).toBe(1);
++    const after = play(1000, { greet: false, speed: 200 }).map((f) => f.piece);
++    expect(after[0]).toBeGreaterThan(0.8);
++    expect(after.at(-1)).toBe(0);
++  });
++
++  it("holds the skin's own effects still, a Stage I Mythical's too", () => {
++    for (const skin of [
++      { skin: "voltkit-goldmend", stage: 3 },
++      { skin: "voltkit-stormcrown", stage: 1 },
++    ]) {
++      const frames = fight({ skin }).play(1000);
++      expect(frames[0].fx.length, skin.skin).toBeGreaterThan(0);
++      expect(frames.at(-1)!.fx, skin.skin).toEqual(frames[0].fx);
++    }
++  });
++
++  it("shows a stage's Ultimate still, and lets it go when the fighter stands", () => {
++    // (Lightning zigzags at random each time it is drawn.)
++    vi.spyOn(Math, "random").mockReturnValue(0.5);
++    // A Mythical's strike, and a Legendary's motif.
++    for (const skin of [
++      { skin: "voltkit-goldmend", stage: 3 },
++      { skin: "voltkit-stormcrown", stage: 3 },
++      { skin: LEGENDARY.id, stage: 1 },
++    ]) {
++      const stage = fight({ skin, oneFrame: true }, championOf(skin.skin));
++      const stands = stage.play(16)[0].fx;
++      stage.trigger();
++      const strikes = stage.play(200).at(-1)!.fx;
++      expect(strikes, skin.skin).not.toEqual(stands);
++      expect(stage.play(2500).at(-1)!.fx, skin.skin).toEqual(stands);
++      stage.trigger();
++      expect(stage.play(200).at(-1)!.fx, skin.skin).toEqual(strikes);
++    }
++    vi.restoreAllMocks();
++  });
++
++  it("draws nothing for a fighter who wears nothing", () => {
++    for (const f of fight({ greet: true }).play(500))
++      expect(f).toEqual({ fx: [], piece: 0 });
++  });
++});
+diff --git a/tests/unit/still-piece.test.ts b/tests/unit/still-piece.test.ts
+new file mode 100644
+index 0000000..8747143
+--- /dev/null
++++ b/tests/unit/still-piece.test.ts
+@@ -0,0 +1,70 @@
++import { expect, it } from "vitest";
++import { REWARD_ITEMS } from "../../packages/shared/src/journey";
++import { LOOK_ITEMS } from "../../packages/shared/src/shop";
++import { RAID_COSMETICS } from "../../packages/shared/src/raid";
++import {
++  STILL_PIECE_S,
++  stillPiece,
++  stillPieceAlpha,
++  type PieceSlot,
++} from "../../apps/client/src/skins/still-piece";
++import { recorder } from "./fx-recorder";
++
++/**
++ * skins/still-piece.ts: with Reduce motion every Entrance and Victory shows
++ * as a still moment of its own drawing, which fades in and out.
++ */
++type G = Parameters<ReturnType<typeof stillPiece>["draw"]>[0];
++const drawn = (slot: PieceSlot, id: string) => {
++  const under = recorder(),
++    front = recorder();
++  stillPiece(slot, id).draw(
++    under.g as unknown as G,
++    front.g as unknown as G,
++    {},
++  );
++  return { calls: [...under.calls, ...front.calls], under, front };
++};
++const pieces = [
++  ...LOOK_ITEMS,
++  ...REWARD_ITEMS,
++  ...Object.entries(RAID_COSMETICS).map(([id, v]) => ({ id, slot: v.slot })),
++].flatMap(({ id, slot }) =>
++  slot === "entrance" || slot === "victory"
++    ? [{ id, slot: slot as PieceSlot }]
++    : [],
++);
++
++it("covers every entrance and victory in the catalogue", () => {
++  expect(pieces.length).toBeGreaterThan(40);
++});
++
++it.each(pieces.map((p) => [p.slot, p.id] as const))(
++  "%s %s has a still version, the same picture each time",
++  (slot, id) => {
++    const first = drawn(slot, id);
++    // (Pixels are drawn as squares, whose strength the recorder can't see.)
++    if (!first.calls.includes("fillRect"))
++      expect(
++        Math.max(first.under.strongest(), first.front.strongest()),
++        `${id} draws nothing anyone can see`,
++      ).toBeGreaterThan(0.25);
++    expect(drawn(slot, id).calls).toEqual(first.calls);
++  },
++);
++
++it("fades in and out, and never jumps", () => {
++  for (const slot of ["entrance", "victory"] as const) {
++    let before = stillPieceAlpha(slot, 0);
++    expect(before).toBe(0);
++    let full = 0;
++    for (let t = 1 / 60; t <= STILL_PIECE_S[slot] + 0.1; t += 1 / 60) {
++      const now = stillPieceAlpha(slot, t);
++      expect(Math.abs(now - before)).toBeLessThan(0.09);
++      if (now === 1) full += 1 / 60;
++      before = now;
++    }
++    expect(before).toBe(0);
++    expect(full).toBeGreaterThan(1);
++  }
++});
+diff --git a/tests/visual/fitting-room.spec.ts b/tests/visual/fitting-room.spec.ts
+index a0e36c2..8a6cd9d 100644
+--- a/tests/visual/fitting-room.spec.ts
++++ b/tests/visual/fitting-room.spec.ts
+@@ -473,7 +473,10 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
+   page,
+ }, info) => {
+   await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+-  await shopServer(page);
++  await shopServer(page, {
++    owned: ["borealis-entrance", "meteor-victory"],
++    loadout: { entrance: "borealis-entrance", victory: "meteor-victory" },
++  });
+   const errors = await openLobby(page);
+   await page.click('.lobby-rail [data-lobby-action="shop"]');
+   const stage = page.locator(".fit-stage .shop-live-stage");
+@@ -486,7 +489,19 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
+   await expect(stage.locator("canvas")).toHaveCount(0);
+   // Low graphics draws the same stage light (gradients, no blur).
+   await expect(stage.locator(":scope > .stage-light")).toBeVisible();
+-  await expect(page.locator("[data-fit-play]")).toHaveCount(0);
++  // Its Entrance and Victory still have their buttons, and show as a picture.
++  // (Off, only what the fighter wears is painted round it.)
++  const painted = stage.locator(
++    ".shop-preview-fallback:not([hidden]) image.still-fx[href]",
++  );
++  const worn = await painted.count();
++  for (const piece of ["entrance", "victory"]) {
++    await page.click(`[data-fit-play="${piece}"]`);
++    await expect(stage).toHaveAttribute("data-preview-action", piece);
++    await expect.poll(() => painted.count()).toBeGreaterThan(worn);
++  }
++  await page.click('[data-fit-play="victory"]');
++  await expect(stage).toHaveAttribute("data-preview-action", "idle");
+   const compare = page.locator("[data-preview-compare]");
+   const shown = stage.locator(".shop-preview-fallback").first();
+   const original = stage.locator(".fit-original");
 diff --git a/tests/visual/pets.spec.ts b/tests/visual/pets.spec.ts
 index 67664db..afe0d32 100644
 --- a/tests/visual/pets.spec.ts
@@ -3277,6 +2829,149 @@ index 67664db..afe0d32 100644
      expect((await box(page, ".pet-stage-show .pet-art")).width).toBeGreaterThan(
        80,
      );
--- 
-2.43.0
-
+diff --git a/tests/visual/still-cosmetics.spec.ts b/tests/visual/still-cosmetics.spec.ts
+index 1065998..a486c53 100644
+--- a/tests/visual/still-cosmetics.spec.ts
++++ b/tests/visual/still-cosmetics.spec.ts
+@@ -247,7 +247,7 @@ test("swiping through the fighters at Low paints nothing until you stop", async
+   expect(made.length).toBeLessThanOrEqual(2);
+ });
+ 
+-test("no skin's effects or Aura are cut by the picture's edge", async ({
++test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge", async ({
+   page,
+ }) => {
+   test.setTimeout(240_000);
+@@ -260,7 +260,7 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
+   const found = await page.evaluate(async (root) => {
+     const from = (path: string) => import(`/@fs${root}/${path}`);
+     const paint = await from("apps/client/src/art/still-cosmetics-paint.ts");
+-    const { x, y, w, h } = paint.STILL_BOX;
++    const piece = await from("apps/client/src/art/still-piece-paint.ts");
+     const { SKIN_ART, isMythicArt } = await from(
+       "apps/client/src/skins/skin-art.ts",
+     );
+@@ -269,51 +269,80 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
+     const { RAID_COSMETICS } = await from("packages/shared/src/raid.ts");
+     const { JOURNEY_ITEMS } = await from("packages/shared/src/journey.ts");
+     const champions = Object.keys(CHARACTERS);
+-    const auras = [
++    const looks = [
+       ...LOOK_ITEMS,
+       ...Object.entries(RAID_COSMETICS).map(([id, c]) => ({
+         id,
+         slot: (c as { slot: string }).slot,
+       })),
+       ...JOURNEY_ITEMS,
+-    ]
+-      .filter((i: { slot: string }) => i.slot === "aura")
+-      .map((i: { id: string }) => i.id);
+-    const wearers = [
++    ] as { slot: string; id: string }[];
++    const auras = looks.filter((i) => i.slot === "aura").map((i) => i.id);
++    // Sparks fly at random: the same way each time here.
++    let seed = 1;
++    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
++    const GROUNDS = ["voltkit", "wombolder", "shadopus"];
++    const worn = [
+       ...Object.keys(SKIN_ART).flatMap((skin) =>
+-        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).map((stage) => ({
+-          champion: champions.find((c) => skin.startsWith(`${c}-`)),
+-          skin: { skin, stage },
+-        })),
++        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).flatMap((stage) =>
++          // Standing, and with its ultimate going off.
++          [false, true].map((ultimate) => ({
++            champion: champions.find((c) => skin.startsWith(`${c}-`)),
++            skin: { skin, stage },
++            ultimate,
++          })),
++        ),
+       ),
+       // Every Aura, on the champions with the widest and the lowest ground.
+       ...auras.flatMap((aura) =>
+-        ["voltkit", "wombolder", "shadopus"].map((champion) => ({
++        GROUNDS.map((champion) => ({
+           champion,
+           aura,
+         })),
+       ),
+     ].filter((w) => w.champion);
++    type Side = CanvasRenderingContext2D;
++    const drawings = [
++      ...worn.map((wearer) => ({
++        name: JSON.stringify(wearer),
++        must: "aura" in wearer,
++        box: paint.boxOf(wearer),
++        draw(behind: Side, front: Side) {
++          for (const _ of paint.paintStillCosmetics(behind, front, wearer));
++        },
++      })),
++      ...looks
++        .filter((i) => i.slot === "entrance" || i.slot === "victory")
++        .flatMap((look) =>
++          GROUNDS.map((champion) => ({
++            name: `${look.id} on ${champion}`,
++            must: true,
++            box: piece.PIECE_BOX,
++            draw: (behind: Side, front: Side) =>
++              piece.paintStillPiece(behind, front, look, champion),
++          })),
++        ),
++    ];
+     // Painted with room all round, one pixel per art unit, and measured.
+     const M = 60;
+-    const side = () => {
+-      const canvas = document.createElement("canvas");
+-      canvas.width = w + 2 * M;
+-      canvas.height = h + 2 * M;
+-      return canvas.getContext("2d", { willReadFrequently: true })!;
+-    };
+-    const both = [side(), side()];
++    const both = [0, 1].map(() =>
++      document
++        .createElement("canvas")
++        .getContext("2d", { willReadFrequently: true })!,
++    );
+     let worst = "",
+       reach = -Infinity,
+       drawn = 0;
+-    const blankAuras: string[] = [];
+-    for (const wearer of wearers) {
++    const blank: string[] = [];
++    for (const { name, must, box, draw } of drawings) {
++      const { x, y, w, h } = box;
+       for (const c of both) {
+-        c.setTransform(1, 0, 0, 1, 0, 0);
+-        c.clearRect(0, 0, w + 2 * M, h + 2 * M);
++        // (A new size clears it.)
++        c.canvas.width = w + 2 * M;
++        c.canvas.height = h + 2 * M;
+         c.setTransform(1, 0, 0, 1, M - x, M - y);
+       }
+-      for (const _ of paint.paintStillCosmetics(both[0], both[1], wearer));
++      draw(both[0], both[1]);
+       let past = -Infinity;
+       for (const c of both) {
+         const d = c.getImageData(0, 0, w + 2 * M, h + 2 * M).data;
+@@ -325,16 +354,16 @@ test("no skin's effects or Aura are cut by the picture's edge", async ({
+         }
+       }
+       if (past > -Infinity) drawn++;
+-      else if ("aura" in wearer) blankAuras.push(wearer.aura);
++      else if (must) blank.push(name);
+       if (past > reach) {
+         reach = past;
+-        worst = JSON.stringify(wearer);
++        worst = name;
+       }
+     }
+-    return { reach, worst, drawn, all: wearers.length, blankAuras };
++    return { reach, worst, drawn, all: drawings.length, blank };
+   }, ROOT);
+   console.log(JSON.stringify(found));
+-  expect(found.blankAuras).toEqual([]);
++  expect(found.blank).toEqual([]);
+   expect(found.drawn).toBeGreaterThan(found.all / 2);
+   expect(found.reach, found.worst).toBeLessThan(0);
+ });
