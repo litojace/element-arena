@@ -95,15 +95,15 @@ function inside(g: G, s: Stage, plain: boolean) {
   );
   if (!plain)
     for (let i = 0; i < 6; i++) {
-      const x = -HALF + 8 + i * 17.2;
+      const x = HALF * (-0.86 + i * 0.31);
       quad(
         g,
         at,
         [
           inBox(x, 0, 1),
           inBox(x, HIGH, 1),
-          inBox(x + 7, HIGH, 1),
-          inBox(x + 7, 0, 1),
+          inBox(x + HALF * 0.14, HIGH, 1),
+          inBox(x + HALF * 0.14, 0, 1),
         ],
         CARD.base,
         0.55,
@@ -153,11 +153,11 @@ function spots(
   high: number,
   plain: boolean,
 ) {
-  const cols = plain ? 5 : 7;
+  const cols = plain ? 4 : 5;
   for (let row = 0; row < 3; row++)
     for (let i = 0; i < cols; i++) {
       const x = (i + (row % 2 ? 0.75 : 0.25)) / cols;
-      if (x > 0.97 || Math.abs(x - 0.5) < 0.09) continue;
+      if (x > 0.93 || Math.abs(x - 0.5) < 0.09) continue;
       const p = s.at(on(x, (row + 0.5) / 3));
       g.fillStyle(CARD.dot, 0.95).fillEllipse(
         p.x,
@@ -368,7 +368,7 @@ function lidAt(s: Stage, t: number, land: number): At {
       x: mix(0, rest.x, k),
       y:
         mix(LINE - HIGH - 1, rest.y, k * k) -
-        34 * Math.sin(Math.PI * k) * (1 - 0.3 * k) -
+        26 * Math.sin(Math.PI * k) * (1 - 0.3 * k) -
         land,
     },
     cos = Math.cos(turn),
@@ -466,7 +466,7 @@ export const GIFT_BOX: DrawnEntrance = {
       steps = plain ? 4 : 8,
       down = span(t, 0, 0.16),
       land =
-        26 * (1 - down * down) + 5 * Math.sin(span(t, 0.16, 0.3) * Math.PI),
+        16 * (1 - down * down) + 5 * Math.sin(span(t, 0.16, 0.3) * Math.PI),
       come = Math.min(1, t * 10),
       sink = smoothstep(1.75, 2.28, t),
       here = come * (1 - smoothstep(2.05, 2.3, t));
