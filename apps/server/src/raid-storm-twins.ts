@@ -215,7 +215,7 @@ export class StormTwinsArena extends RaidArena {
       const twin = this.twins().find((t) => t.id === owner);
       if (twin) {
         this.addBossStagger(twin, TRICKS.blockStagger);
-        this.raid.message = `${p.name} braces and stops ${twin.name}'s rush!`;
+        this.news(`${p.name} braces and stops ${twin.name}'s rush!`);
       }
       this.event("hit", p, 0xc9f4ff, 0, p.id);
       return;

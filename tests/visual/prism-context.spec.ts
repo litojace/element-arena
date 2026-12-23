@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   createRoom,
+  exposeBattleGame,
   openHub,
   openPlayPanel,
   pushUntilBattle,
@@ -364,6 +365,114 @@ test("a thumb that lands on Dash's edge still dashes, and just past it presses n
         neighbor.includes("turn") ? "turn" : "away",
       ]);
     }
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Turn mirror acts on the touch: one step at once, no attack, with the other thumb on the stick", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await exposeBattleGame(page, "__mirrorGame");
+    const errors = await openHub(page);
+    await page.evaluate(() =>
+      (window as any).__room("raid", { boss: "prismatail" }),
+    );
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    const mirror = await page.evaluate(
+      () => (window as any).__snap.raid.mirrors[2],
+    );
+    await setHero(page, mirror.x + 70, mirror.y + 40);
+    const button = page.locator("[data-prism-turn]");
+    await expect(button).toBeEnabled();
+    await settled(page);
+    await page.evaluate(() => {
+      const w = window as any,
+        before = w.__emit;
+      w.__turns = [];
+      w.__attacks = 0;
+      w.__moves = 0;
+      w.__emit = (event: string, data: any) => {
+        if (event === "turn-mirror") w.__turns.push(data);
+        if (event === "input" && data.basic) w.__attacks++;
+        if (event === "input" && (data.dx || data.dy)) w.__moves++;
+        before?.(event, data);
+      };
+    });
+    /** What the app sent, and how many steps the arrow stands from its start. */
+    const seen = () =>
+      page.evaluate((start) => {
+        const w = window as any,
+          floor = w.__mirrorGame.scene
+            .getScene("arena")
+            .children.list.find((o: any) => o.name === "atrium-floor"),
+          arrow = floor.list.filter(
+            (o: any) => o.name === "atrium-arrow" && o.visible,
+          )[2];
+        return {
+          turns: w.__turns.map((t: any) => [t.n, t.mirror]),
+          attacks: w.__attacks,
+          steps:
+            (Math.round((arrow.rotation - start) / (Math.PI / 4)) + 16) % 8,
+        };
+      }, mirror.angle);
+    const cdp = await context.newCDPSession(page);
+    const touch = (
+      type: "touchStart" | "touchEnd",
+      touchPoints: { x: number; y: number; id: number }[],
+    ) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const b = (await button.boundingBox())!;
+    const stick = { x: 130, y: 270, id: 1 },
+      thumb = { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 2 };
+    await touch("touchStart", [stick]);
+    await touch("touchStart", [stick, thumb]);
+    // Still down, and the server hasn't answered: it has turned already.
+    await expect.poll(seen).toEqual({ turns: [[1, 2]], attacks: 0, steps: 1 });
+    // The release (and its click) is not a second tap.
+    await touch("touchEnd", [stick]);
+    await page.waitForTimeout(400);
+    expect(await seen()).toEqual({ turns: [[1, 2]], attacks: 0, steps: 1 });
+    await touch("touchEnd", []);
+    // One thumb alone, whose tap ends in a click.
+    await page.touchscreen.tap(thumb.x, thumb.y);
+    await expect.poll(seen).toMatchObject({
+      turns: [
+        [1, 2],
+        [2, 2],
+      ],
+      attacks: 0,
+    });
+    // The keyboard has only the click.
+    await button.press("Enter");
+    await expect.poll(seen).toMatchObject({
+      turns: [
+        [1, 2],
+        [2, 2],
+        [3, 2],
+      ],
+      attacks: 0,
+    });
+    // The server's answer changes nothing on the screen.
+    const angle = mirror.angle + (Math.PI * 3) / 4;
+    await page.evaluate((angle) => {
+      const w = window as any;
+      w.__snap.raid.mirrors[2].angle = angle;
+      w.__snap.raid.mirrorTurns = { me: 3 };
+      w.__snap.time += 0.1;
+      w.__push();
+    }, angle);
+    await expect.poll(async () => (await seen()).steps).toBe(3);
+    await snap(page, test.info(), "prism-turned");
     expect(errors).toEqual([]);
   } finally {
     await context.close();

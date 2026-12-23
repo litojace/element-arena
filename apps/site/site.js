@@ -746,8 +746,6 @@
     const v = data.map((c) => c[key]);
     return [Math.min(...v), Math.max(...v)];
   };
-  const reachWord = (r) =>
-    r <= 200 ? T("Close") : r <= 500 ? T("Mid") : T("Long");
 
   const skillIcon = (m, cls) => {
     const img = el("img", cls);
@@ -844,16 +842,17 @@
     dialog.style.setProperty("--el", `var(--el-${c.elementId})`);
     $("#champ-big").textContent = c.name;
     $("#champ-el").textContent = c.element;
+    $("#champ-range").textContent = c.range;
     $("#champ-name").textContent = c.name;
     $("#champ-role").textContent = c.role;
     $("#champ-desc").textContent = c.description;
 
     const stats = $("#champ-stats");
     stats.replaceChildren();
-    for (const [label, key, text] of [
-      [T("Health"), "health", c.health],
-      [T("Speed"), "speed", c.speed],
-      [T("Reach"), "reach", `${reachWord(c.reach)} · ${c.reach}`],
+    for (const [label, key] of [
+      [T("Health"), "health"],
+      [T("Speed"), "speed"],
+      [T("Basic DPS"), "dps"],
     ]) {
       const [lo, hi] = range(key);
       const share = 0.18 + (0.82 * (c[key] - lo)) / (hi - lo || 1);
@@ -861,7 +860,7 @@
       const bar = el("span", "meter");
       bar.style.setProperty("--v", share.toFixed(3));
       bar.setAttribute("aria-hidden", "true");
-      row.append(el("dt", "", label), el("dd", "", String(text)), bar);
+      row.append(el("dt", "", label), bar, el("dd", "", String(c[key])));
       stats.append(row);
     }
     const passive = $("#champ-passive");
@@ -923,13 +922,14 @@
       li.append(b);
       skins.append(li);
     }
+    // The dot closes the first half: a line never opens with it.
     $("#champ-count").textContent = T(
       "Showing {shown} of {total} skins · see them all in the Shop",
       {
         shown: c.skins.length,
         total: c.skinCount,
       },
-    );
+    ).replace(" ·", "\u00a0·");
     wear(c, null);
     // Their element's colour washes over the stage (polish.css).
     const stage = $(".champ-stage");
