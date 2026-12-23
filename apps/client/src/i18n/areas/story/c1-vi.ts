@@ -31,7 +31,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "Đó là Tiếng Ngân, bài hát ẩn trong mọi thứ. Cả thế giới đều theo nhịp của nó.",
   "story.ch1.planA.ourNote":
-    "Bảy vùng, bảy nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.",
+    "Bảy vùng, bảy nốt, bảy Thú Giữ Nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.",
   "story.ch1.planA.itNaps": "Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm.",
   "story.ch1.planA.theKeeper":
     "Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy.",
@@ -49,7 +49,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.softly":
     "Nói khẽ giùm tôi. Tôi là trưởng làng. Ồn một chút là đá lăn xuống đó.",
   "story.ch1.shh.underground":
-    "Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Đừng tung tuyệt chiêu.",
+    "Vậy Kế\u00a0hoạch\u00a0A đi đường hầm. Tui đào, bạn theo sau. Cấm tung tuyệt chiêu. Ồn!",
   "story.ch1.shh.isThatMe": "…Khoan, kia là tui hả? Nhìn phong độ ghê.",
   "story.ch1.shh.anEcho":
     "À, Echo đó, tức là tiếng vang. Giao lưu thật hăng là để lại Echo.",

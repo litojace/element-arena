@@ -29,7 +29,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.",
   "story.ch1.planA.ourNote":
-    "일곱 고장에 음도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
+    "일곱 고장에 음도 일곱, 키퍼도 일곱. 여기는 그 첫 음, “도”를 맡았지.",
   "story.ch1.planA.itNaps": "맞아, 아까 그 바위야. 툭하면 낮잠을 자.",
   "story.ch1.planA.theKeeper":
     "Cragmuff가 “도”의 키퍼야. 아침마다 박치기로 산의 음을 맞추고 마을을 깨워.",
@@ -47,7 +47,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.softly":
     "조용히 해 주세요. 시끄러우면 바위가 떨어져요. 아, 저는 촌장이에요.",
   "story.ch1.shh.underground":
-    "그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지!",
+    "그럼 플랜\u00a0A는 땅 밑으로. 내가 팔 테니까 따라와. 궁극기는 금지, 시끄러워!",
   "story.ch1.shh.isThatMe": "…잠깐, 저거 나야? 멋진데.",
   "story.ch1.shh.anEcho":
     "아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼.",

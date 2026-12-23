@@ -25,7 +25,8 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.feelThat": "切磋得真痛快！先别动。脚底下，感觉到没？",
   "story.ch1.planA.theHum":
     "这叫“共鸣”，是藏在万物里的一首歌。整个世界都跟着它打拍子。",
-  "story.ch1.planA.ourNote": "七片土地，七个音。我们这儿守的是第一个：“哆”。",
+  "story.ch1.planA.ourNote":
+    "七片土地，七个音，七只守音兽。我们这儿守的是第一个音：“哆”。",
   "story.ch1.planA.itNaps": "对，就是刚才那块石头。它老爱打盹。",
   "story.ch1.planA.theKeeper":
     "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。",
@@ -39,7 +40,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.isThereB": "行。……有B计划吗？",
   "story.ch1.shh.softly": "嘘，小声点！我是村长。这阵子一吵就掉石头。",
   "story.ch1.shh.underground":
-    "那A计划改走地下。我来挖，你跟上，谁都别放大招。",
+    "那A计划改走地下。我来挖，你跟上，谁都别放大招，太吵。",
   "story.ch1.shh.isThatMe": "……等等，那不是我吗？真有型。",
   "story.ch1.shh.anEcho":
     "哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。",

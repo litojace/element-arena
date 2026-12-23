@@ -34,7 +34,7 @@ export const storyC1 = {
   "story.ch1.planA.theHum":
     "That's the Hum, the song under everything. The whole world keeps time to it.",
   "story.ch1.planA.ourNote":
-    "Seven lands, seven notes. Ours is the first one: DO.",
+    "Seven lands, seven notes, seven Keepers. Ours is the first note: DO.",
   "story.ch1.planA.itNaps": "Yep, that's the rock from before. It naps a lot.",
   "story.ch1.planA.theKeeper":
     "Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.",
@@ -52,7 +52,7 @@ export const storyC1 = {
   "story.ch1.shh.softly":
     "Softly, please. I'm the mayor. Loud noises bring the rocks down.",
   "story.ch1.shh.underground":
-    "Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates.",
+    "Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates. Too loud.",
   "story.ch1.shh.isThatMe": "…Wait, is that me? I look great.",
   "story.ch1.shh.anEcho":
     "Oh, that's an Echo. A big tussle leaves one behind, like a shout in a canyon.",

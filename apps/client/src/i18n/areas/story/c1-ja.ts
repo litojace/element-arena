@@ -32,7 +32,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "これが「ひびき」。いつも、どこでも流れてる歌。世界じゅうが、これに合わせて動く。",
   "story.ch1.planA.ourNote":
-    "土地は七つ、音も七つ。ここが守るのは最初の音、「ド」じゃ。",
+    "土地は七つ、音も七つ、キーパーも七人。ここが守るのは最初の音、「ド」じゃ。",
   "story.ch1.planA.itNaps": "そう、さっきの岩だよ。よく居眠りしてるんだ。",
   "story.ch1.planA.theKeeper":
     "Cragmuffは「ド」を守るキーパー。毎朝の頭突きで山の音が合って、村も目を覚ます。",
@@ -50,7 +50,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.softly":
     "お静かに。村長のPlodです。大きな音を立てると、岩が落ちてきます。",
   "story.ch1.shh.underground":
-    "じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなしね。",
+    "じゃあプランAは地下で。オレが掘るから、ついてきて。必殺技はなし、うるさいから。",
   "story.ch1.shh.isThatMe": "…待って、あれオレ？かっこいいじゃん。",
   "story.ch1.shh.anEcho":
     "ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。",

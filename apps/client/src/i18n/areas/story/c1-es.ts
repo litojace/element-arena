@@ -31,7 +31,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.theHum":
     "Es el Son, la canción de fondo del mundo. Todo sigue su ritmo.",
   "story.ch1.planA.ourNote":
-    "Siete regiones, siete notas. La nuestra es la primera: DO.",
+    "Siete regiones, siete notas, siete Guardianes. Nuestra nota es la primera: DO.",
   "story.ch1.planA.itNaps":
     "Sí, es la roca de hace rato. Se la pasa durmiendo.",
   "story.ch1.planA.theKeeper":
@@ -50,14 +50,14 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.softly":
     "Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas.",
   "story.ch1.shh.underground":
-    "Entonces el plan\u00a0A va por abajo. Yo cavo, tú me sigues. Y sin definitivas.",
+    "El plan\u00a0A va por abajo. Yo cavo, tú me sigues. Sin definitivas: hacen ruido.",
   "story.ch1.shh.isThatMe": "…Espera, ¿soy yo? Me veo genial.",
   "story.ch1.shh.anEcho":
     "Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.",
   "story.ch1.shh.onlyACopy":
     "Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.",
   "story.ch1.shh.gotLoose":
-    "El Son desafina y andan sueltos. Gánales un amistoso y se calman.",
+    "El Son desafina y los Ecos andan sueltos. Gánales un amistoso y se calman.",
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
   "story.why.c1-t2":
@@ -126,7 +126,7 @@ const lines: Lines<typeof storyC1> = {
     "El Eco de Wombolder tiene el título del campamento. Nunca ha perdido.",
   "story.ch1.rump.charm": "Esa cosa tiene mi trasero, pero nada de mi encanto.",
   "story.ch1.rump.beatMe": "Vamos, gáname. …A mi otro yo, digo.",
-  "story.ch1.rumpWon.title": "Hay nuevo título",
+  "story.ch1.rumpWon.title": "Cambio de trono",
   "story.ch1.rump.newChampion":
     "¡El título cambia de manos! ¿Unas palabras para el Eco?",
   "story.ch1.rump.nearlyWon": "Peleó como yo. Por eso casi gana.",
