@@ -1,0 +1,13 @@
+game/fight land: takes [0.01, 0.03, -0.01], apart 0.04 dB
+game/courts pond: takes [-0.01, 0.02, 0.03], apart 0.04 dB
+game/courts rails: takes [-0.02, 0.01, -0.04], apart 0.05 dB
+game/courts gust: takes [0.08, -0.25], apart 0.34 dB
+game/cragmuff debris-hit: takes [-0.03, 0.01, 0.02], apart 0.05 dB
+game/inkpurr lunge-hit: takes [-0.06, -0.0, 0.01], apart 0.07 dB
+game/inkpurr copy: takes [-0.04, 0.03, -0.02], apart 0.07 dB
+game/inkpurr pounce-hit: takes [0.02, -0.01, -0.05], apart 0.07 dB
+game/snoozaku ring: takes [-0.06, -0.03, -0.01], apart 0.05 dB
+game/snoozaku pop: takes [0.03, 0.01, 0.03], apart 0.02 dB
+game/twins chain-hit: takes [-0.04, -0.02], apart 0.01 dB
+skills/mossloth seed-snap: takes [-0.02, -0.14, -0.16], apart 0.14 dB
+skills/wombolder rush-bump: takes [-0.04, 0.0], apart 0.04 dB
