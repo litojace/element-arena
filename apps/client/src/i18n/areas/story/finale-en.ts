@@ -11,6 +11,7 @@ export const storyFinale = {
   "story.line.finaleNoteSol": "Take the light. Aim it at Lumoth.",
   "story.line.finaleNoteLa": "Hold the ring. Walk into the wind.",
   "story.line.finaleNoteTi": "Hit Fizz when the ribbon's brightest.",
+  "story.line.finaleHid": "Cindrake: It hid. It's okay. Again. Softer.",
   "story.line.finaleAim": "Halcyra: Aim, breathe, wait… wait… now.",
   "story.line.finaleHoldStill":
     "Wombolder: You could hold still, you know. It's manners.",
@@ -122,6 +123,8 @@ export const storyFinale = {
   "story.finale.neverBumped": "It's never bumped into anybody.",
   "story.finale.notToday": "Rule two: not today.",
   "story.finale.noWords": "…",
+  // Only said to somebody who skipped the comic before the last stage.
+  "story.finale.yourTurn": "First thing I ever said to you. Your turn.",
   // Written sounds: each language writes its own.
   "story.finale.hic": "hic",
   "story.finale.hm": "hm?",

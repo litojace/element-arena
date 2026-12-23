@@ -10,6 +10,7 @@ import {
   type Fighter,
 } from "../../packages/shared/src/index";
 import {
+  escortLostLine,
   STORY_ESCORTS,
   type StoryEscortId,
 } from "../../packages/shared/src/story/escort";
@@ -110,6 +111,9 @@ describe.each(["mortar", "fawnfare"] as const)("%s", (body) => {
     expect(arena.phase).toBe("finished");
     expect(run.status).toBe("lost");
     expect(run.facts.escortLowest).toBe(0);
+    const { lost } = STORY_ESCORTS[body];
+    if (lost) expect(arena.raid.message).toBe(lost);
+    expect(escortLostLine(arena.raid.message)).toBe(lost);
   });
 
   it("remembers its lowest health, and can't be hurt once the floor is won", () => {

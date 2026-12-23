@@ -7,7 +7,7 @@
  * lost. Each one's numbers are its row here, from its chapter's design.
  */
 import type { CharacterId, Fighter } from "../index.js";
-import type { StoryLine } from "./lines.js";
+import { STORY_LINES, type StoryLine } from "./lines.js";
 
 export type StoryEscortId = Extract<
   NonNullable<Fighter["body"]>,
@@ -82,9 +82,14 @@ export const STORY_ESCORTS: Record<StoryEscortId, EscortRow> = {
       calm: { near: 120, still: 0.5, quiet: 2, heals: 6 },
     },
     squeak: 0.4,
+    lost: STORY_LINES.finaleHid,
     guard: { champion: "auralynx", within: 120 },
   },
 };
+
+/** What was said as a stage was lost with its escort, if this is such a line. */
+export const escortLostLine = (message = ""): StoryLine | undefined =>
+  Object.values(STORY_ESCORTS).find(({ lost }) => lost === message)?.lost;
 
 /** What it is doing: `calm`, it hums and mends (only one that follows). */
 export type EscortStep = "stand" | "follow" | "calm";

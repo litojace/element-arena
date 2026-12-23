@@ -11,6 +11,8 @@ export const C8_LINES = {
   finaleNoteSol: "Take the light. Aim it at Lumoth.",
   finaleNoteLa: "Hold the ring. Walk into the wind.",
   finaleNoteTi: "Hit Fizz when the ribbon's brightest.",
+  /** "Shh" is lost: Fawnfare dived under the roots. */
+  finaleHid: "Cindrake: It hid. It's okay. Again. Softer.",
   /** Fawnfare missed for the first time. */
   finaleAim: "Halcyra: Aim, breathe, wait… wait… now.",
   /** It missed again: the player keeps stepping aside. */

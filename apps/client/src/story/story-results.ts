@@ -15,6 +15,7 @@
  */
 import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
+import { escortLostLine } from "../../../../packages/shared/src/story/escort";
 import { storyLineKey } from "../../../../packages/shared/src/story/lines";
 import {
   storyResultMessageSchema,
@@ -239,9 +240,11 @@ export function storyResultsMarkup(
   const seconds = result?.seconds ?? (raid ? raid.elapsed : state.time);
   const time = `<p class="story-time">${esc(t("story.result.time", { time: clock(seconds) }))}</p>`;
   // Whether the stars are kept: bare words, a tick or a sign before them
-  // in the state's colour (story-results.css); after a loss, a note.
+  // in the state's colour (story-results.css); after a loss, a note, or
+  // what a friend said as the stage was lost.
+  const lostTo = escortLostLine(raid?.message);
   const save = !won
-    ? `<p class="story-note">${esc(t("story.result.lostNote"))}</p>`
+    ? `<p class="story-note">${esc(lostTo ? storyLine(lostTo) : t("story.result.lostNote"))}</p>`
     : result?.status === "saved"
       ? `<p class="story-save is-saved" role="status">${esc(t("story.result.saved"))}</p>`
       : result?.status === "unavailable"
