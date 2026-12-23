@@ -104,6 +104,14 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   như bị bẻ quẹo ra sau"): shoulder in the middle of the body, elbow behind it,
   forearm and hand forward, holding or not. Only wings and fins trail back
   (`tests/unit/redesign-arms.test.ts` checks all 18).
+- **Arms rest each champion's own way** (owner, 23 Dec: too many folded their paws
+  on the belly). A pose is a spine per arm in `plush/arm-poses.ts`, given for the
+  front and for the near (and far) arm in profile: fists on the hips, elbows out,
+  heavy arms to the ground, one paw on a hip. Cuffs, sleeves, claws, what the paw
+  holds and the cast's light are read off the spine (`plush/arm-rest.ts`), and
+  `ownArms` gives the rig the rest. Fold the paws only with a reason: something held
+  there, a hug, a monk's calm. No two neighbors in the roster rest them the same way
+  (`scripts/champion-redesign/arms-cast-sheet.ts`), and no paw hangs below the feet.
 - **Fins and tentacles only beat** (`FLIPPERS`): they already reach out at rest.
 - **Feet and tail share one floor.** The curve of a fat tail lies on the line the
   feet stand on (y 174 to 176 in drawing units), never under it. It swings up

@@ -1,6 +1,6 @@
 import type { Redesign } from "../registry";
 
-type Motion = Pick<
+export type Motion = Pick<
   Redesign,
   "limbSwing" | "armReach" | "tailDrop" | "raisedArms"
 >;

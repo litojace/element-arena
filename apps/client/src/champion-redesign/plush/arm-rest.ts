@@ -177,7 +177,11 @@ export function seatsOf(rest: ArmRest) {
     left: seat(armIn(rest, "left"), PALM.left, -90),
   };
 }
-/** Where a cast's light starts: at the paw, or between both as they rise. */
+/**
+ * Where a cast's light starts: at the paw, or between both as they rise. From
+ * behind it stays under the paw: with a limit to be past (`CastHand.out`), a
+ * champion that shakes as it strikes made the light hop over and back.
+ */
 export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
   const hand = (arm: RestingArm, raised?: ArmSeat["raised"]): CastHand => ({
     part: "armR",
@@ -187,6 +191,6 @@ export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
   return {
     down: { ...hand(rest.front, PALM.down), both: true },
     left: hand(armIn(rest, "left"), PALM.left),
-    up: { ...hand(rest.front), out: 26 },
+    up: hand(rest.front),
   };
 }

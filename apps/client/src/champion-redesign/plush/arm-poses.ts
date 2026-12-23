@@ -1,45 +1,16 @@
-import type { CharacterId } from "@arena/shared";
 import type { ArmRest, RestingArm } from "./arm-rest";
 
-/**
- * How each champion rests its arms (arm-rest.ts), given on the viewer's right
- * from the front and facing left in profile. Pyranda (its chestnut), Sunbara
- * (a hug) and Auralynx (a monk) keep their paws folded.
- */
 /** Short digging claws, round at the end: dark horn, and pale. */
 const HORN: RestingArm["claws"] = { long: 3, tone: "horn" },
   IVORY: RestingArm["claws"] = { long: 3.4, tone: "ivory" };
 
-export const DOWN: ArmRest = {
-  front: {
-    spine: [
-      [116, 123, 7.6],
-      [126, 130, 7.8],
-      [132, 141, 7.4],
-      [134, 151, 8.4],
-      [133.6, 158, 6.6],
-    ],
-    wrist: 0.62,
-  },
-  side: {
-    spine: [
-      [105, 123, 7.8],
-      [104, 133, 8],
-      [101, 143, 7.4],
-      [98, 152, 8.4],
-      [96, 158.4, 6.6],
-    ],
-    wrist: 0.62,
-  },
-};
-/** The same under a bracer: a sleeve ends above it. */
-export const BRACED: ArmRest = {
-  front: { ...DOWN.front, wrist: 0.66, cuff: 0.44 },
-  side: { ...DOWN.side!, wrist: 0.66, cuff: 0.44 },
-};
-
-/** Each its own way. */
-export const OWN: Partial<Record<CharacterId, ArmRest>> = {
+/**
+ * How each champion rests its arms, its own way (the owner, 23 Dec: too many
+ * folded their paws on the belly), given on the viewer's right from the front
+ * and facing left in profile. Pyranda (its chestnut), Sunbara (a hug) and
+ * Auralynx (a monk) keep their paws folded, and have none here.
+ */
+export const ARM_POSES = {
   // Small fists out from the body, elbows bent: about to run.
   voltkit: {
     front: {
@@ -289,4 +260,4 @@ export const OWN: Partial<Record<CharacterId, ArmRest>> = {
       wrist: 0.62,
     },
   },
-};
+} satisfies Record<string, ArmRest>;
