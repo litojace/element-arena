@@ -127,26 +127,43 @@ test("a touch on the faded menu opens the button under it and brings the menu ba
   await page.context().close();
 });
 
-test("a friend's entrance as they join leaves the menu", async ({
-  browser,
-}) => {
-  const page = await lobbyWearing(browser, PHONE, {});
-  await page.evaluate(
-    ([me, pal, entrance]) =>
+const ME = "11111111-1111-4111-8111-111111111111",
+  PAL = "33333333-3333-4333-8333-333333333333";
+/** You and Pal, who wears the wide entrance, in a party led by `leader`. */
+const joinParty = (page: Page, leader: string) =>
+  page.evaluate(
+    ([leader, me, pal, entrance]) =>
       (window as any).__sock.fire("party", {
         code: "PARTYE",
-        leader: me,
+        leader,
         members: [
           { id: me, name: "tester", character: "voltkit" },
           { id: pal, name: "Pal", character: "tidefin", look: { entrance } },
         ],
       }),
-    [
-      "11111111-1111-4111-8111-111111111111",
-      "33333333-3333-4333-8333-333333333333",
-      WIDE,
-    ] as const,
+    [leader, ME, PAL, WIDE] as const,
   );
+
+test("in a party, the menu makes way for the leader's effect your tap plays", async ({
+  browser,
+}, info) => {
+  const page = await lobbyWearing(browser, PHONE, {});
+  await joinParty(page, PAL);
+  const middle = page.locator("#lobby-fighter-art");
+  await expect(middle).toHaveAttribute("data-preview-champion", "tidefin");
+  await expect(middle).toHaveClass(/is-ready/, { timeout: 40_000 });
+  await poke(page, "wave");
+  await expect.poll(() => menuOpacity(page)).toBe(0);
+  await snap(page, info, "lobby-menu-aside-party");
+  await expect.poll(() => menuOpacity(page), { timeout: 10_000 }).toBe(1);
+  await page.context().close();
+});
+
+test("a friend's entrance as they join leaves the menu", async ({
+  browser,
+}) => {
+  const page = await lobbyWearing(browser, PHONE, {});
+  await joinParty(page, ME);
   await expect(page.locator("#lobby-slot-0 .lobby-member-art")).toHaveAttribute(
     "data-rig-state",
     "wave",

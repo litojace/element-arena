@@ -2,7 +2,7 @@ import { spreadPast } from "../skins/effect-spread";
 
 /**
  * The Lobby's left menu makes way for a wide entrance or victory (owner,
- * 22 Dec 2026): a tap on your fighter plays one, and while it is seen where
+ * 22 Dec 2026): a tap on the fighter in the middle plays one, and while it is seen where
  * the menu is, the menu fades out (themes/poster/lobby-menu-aside.css). It
  * only fades: every button stays in place, takes taps and is read out.
  */
@@ -19,9 +19,9 @@ export interface StagePoint {
 }
 
 export interface MenuAside {
-  /** Your fighter was tapped (it may only talk). */
+  /** The fighter in the middle was tapped (it may only talk). */
   tapped(): void;
-  /** After that tap, your fighter plays this entrance or victory, at `at`. */
+  /** After that tap, it plays this entrance or victory, at `at`. */
   makeWay(id: string | null | undefined, at: StagePoint): void;
   /** Bring the menu back, and leave it for the rest of this effect. */
   back(): void;

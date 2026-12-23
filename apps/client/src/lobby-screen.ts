@@ -947,8 +947,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   /** The champion on the stage now. */
   let champion: CharacterId | undefined;
-  /** What your own fighter there wears; undefined while a leader stands there. */
-  let ownLook: RaidLoadout | undefined;
+  /** What it wears: your look, or your leader's while they stand there. */
+  let centreWears: RaidLoadout | undefined;
   const menuAside = mountMenuAside(
     layer,
     layer.querySelector<HTMLElement>(".lobby-rail")!,
@@ -981,7 +981,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     // before the rig is ready) hops.
     if (rig?.play(quip.move, ms)) {
       const at = rig.stagePoint();
-      if (at) menuAside.makeWay(playedEffect(quip.move, ownLook), at);
+      if (at) menuAside.makeWay(playedEffect(quip.move, centreWears), at);
       return;
     }
     const art = $("lobby-fighter-art");
@@ -1475,7 +1475,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const character = host?.character ?? view.character;
       const skin = host ? (host.skin ?? null) : wornSkin(view.character);
       const centreLook = host ? host.look : view.look;
-      ownLook = host ? undefined : view.look;
+      centreWears = centreLook;
       const look = lookData(centreLook);
       const key = `${host ? `host:${host.name}` : "me"}|${character}|${skin?.skin ?? ""}|${skin?.stage ?? 1}|${look}`;
       // Only your own fighter steps through the roster from here. The
