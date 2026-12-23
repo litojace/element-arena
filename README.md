@@ -29,3 +29,5 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `40-trail-c7-steps-puddles-3x.jpg`: chapter 7's last two stops and its puddles, before and after.
 - `41-trail-steps-whole-3x.jpg`: the two flights of steps whole, chapter 6 on the left, chapter 7 on the right.
 - `42-trail-braziers-puddles-3x.jpg`: the last two touches: chapter 6's braziers without the ovals (3x), and six of chapter 7's puddles (6x).
+- `43-trail-c2-667.jpg`: chapter 2's eight stages on the real map at 667x375, English, on claude/story-trail-c2 at 1ff4ea0e.
+- `44-trail-c2-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged 3x.
