@@ -21,13 +21,13 @@ export const COILWORKS_SCENES = {
     far("washingLine", 8, 32, 1),
     far("copperHouse", 186, 14, 1),
     before("laundryBasket", -176, 34, 1),
-    before("bluePuddle", 176, 40, 1),
+    before("bluePuddle", 182, 40, 1),
   ],
   // The depot's roof: tank and fans by the parapet.
   neonRoof: [
     far("waterTank", -182, 16, 1),
     far("acUnit", 172, 18, 1),
-    before("bluePuddle", -178, 44, 0.9),
+    before("bluePuddle", -182, 44, 1),
     before("warningCone", 158, 26, 1),
     before("cableSpool", 204, 36, 0.9),
   ],
@@ -36,14 +36,14 @@ export const COILWORKS_SCENES = {
     far("darkHouse", -184, 14, 1),
     far("darkCoilHouse", 188, 18, 1),
     far("deadLamp", 143, 4, 1),
-    before("bluePuddle", -172, 56, 0.9),
+    before("bluePuddle", -182, 56, 1),
     before("tinBucket", 164, 40, 0.9),
   ],
   // The depot: its transformer, and the tram back on the wire.
   tramDepot: [
     far("bigTransformer", -180, 10, 0.94),
     far("signalPost", 206, 2, 1),
-    before("bluePuddle", -172, 50, 0.9),
+    before("bluePuddle", -182, 50, 1),
     before("steelCrate", 182, 42, 0.9),
   ],
   // The works' floor, the band's eight chairs waiting on their stage.
@@ -56,8 +56,8 @@ export const COILWORKS_SCENES = {
     far("redMagnet", -182, 12, 1.06),
     far("blueMagnet", 182, 12, 1.06),
     before("tinBucket", -160, 36, 1),
-    before("goldPuddle", -186, 74, 0.8),
-    before("goldPuddle", 178, 50, 1),
+    before("goldPuddle", -182, 74, 1),
+    before("goldPuddle", 182, 50, 1),
   ],
   // The yard's far gate, and the lever that wakes the stair.
   yardGate: [
@@ -70,7 +70,7 @@ export const COILWORKS_SCENES = {
   ringStair: [
     far("capBank", -190, 6, 0.9),
     far("tinBucket", 158, 6, 1),
-    before("goldPuddle", -176, 46, 1),
+    before("goldPuddle", -182, 46, 1),
     before("warningCone", 160, 30, 1),
   ],
   // The Conductor Ring: its two great coils, live.

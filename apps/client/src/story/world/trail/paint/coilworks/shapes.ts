@@ -78,6 +78,6 @@ export const COILWORKS_SHAPES: Readonly<Record<CoilworksKind, PropShape>> = {
   capBank: { w: 60, h: 44 },
   tinBucket: { w: 24, h: 26 },
   warningCone: { w: 18, h: 24 },
-  bluePuddle: { w: 84, h: 22, flat: true },
-  goldPuddle: { w: 84, h: 22, flat: true },
+  bluePuddle: { w: 90, h: 32, flat: true },
+  goldPuddle: { w: 90, h: 32, flat: true },
 };

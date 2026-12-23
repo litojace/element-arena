@@ -11,11 +11,10 @@ import {
   type Prop,
 } from "../../../../../world-art/conductor-ring-parts";
 import {
-  bloom,
-  css,
+  clamp01,
   fbm,
-  ink,
   mix,
+  texture,
   type Ctx,
 } from "../../../../comic/scenery/paint/brush";
 import { laundryBasket } from "../../../../comic/scenery/paint/coilworks-basket";
@@ -158,34 +157,39 @@ const litLamp = (kind: "blueLamp" | "goldLamp") => (c: Ctx, s: Stand) => {
 const raid = (prop: Prop, middle: number, k: number) => (c: Ctx, s: Stand) =>
   machine(c, prop, s.x - middle * k * s.k, s.y, k * s.k);
 
-/** Rain lying in a low place, the storm's light on it. */
+/**
+ * Rain lying in a low place: flat, so no rim and no shade of its own. It
+ * mirrors the storm's sky, paler than the ground, whose joints show through
+ * it; the nearest light lies across it in one pale streak and its echo.
+ */
 const pool = (side: House["side"]) => (c: Ctx, s: Stand) => {
-  const w = 40 * s.k,
-    d = 10 * s.k,
+  const { w: wide, h: deep } = COILWORKS_SHAPES[`${GLOW[side]}Puddle`];
+  const w = (wide * s.k) / 2,
+    d = (deep * s.k) / 2,
     y = s.y - d;
-  const path = () => {
-    c.beginPath();
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2;
-      const [u, v] = [Math.cos(a), Math.sin(a)];
-      const r = 0.62 + 0.7 * fbm(u * 1.1 + s.x / 40, v * 1.1, 4, 2);
-      c.lineTo(s.x + u * w * r, y + v * d * r);
-    }
-    c.closePath();
-  };
-  c.save();
-  path();
-  c.clip();
-  const g = c.createLinearGradient(0, y - d, 0, y + d);
-  g.addColorStop(0, css(mix(COIL.night, COIL[side], 0.5)));
-  g.addColorStop(1, css(mix(COIL.night, COIL.haze, 0.5)));
-  c.fillStyle = g;
-  c.fillRect(s.x - w * 1.4, y - d * 1.4, w * 2.8, d * 2.8);
-  bloom(c, s.x - w * 0.2, y - d * 0.35, w * 0.55, d * 0.4, COIL.steelLit, 0.55);
-  c.restore();
-  path();
-  ink(c, 1.4, 0.35);
+  const sky = mix(COIL.haze, COIL.west, side === "west" ? 0.16 : 0.07),
+    pale = mix(sky, COIL.steelLit, 0.42),
+    light = mix(COIL[side], COIL.steelLit, 0.6);
+  texture(c, s.x - w, y - d, w * 2, d * 2, 1, (px, py) => {
+    const u = (px - s.x) / w,
+      v = (py - y) / d;
+    const far = Math.hypot(u, v) || 1;
+    // The shore bends in and out slowly, as the ground dips.
+    const shore =
+      0.52 + 0.62 * fbm((u / far) * 1.3 + s.seed, (v / far) * 1.3, 4, 2);
+    const inside = clamp01((Math.min(shore, 0.97) - far) / 0.1);
+    const streak = (at: number, thin: number, reach: number, own: number) =>
+      Math.exp(-(((v - at - u * 0.06) / thin) ** 2)) *
+      clamp01((reach - Math.abs(u + 0.1)) * 3) *
+      clamp01(0.2 + 1.5 * fbm(px / 13, 1, s.seed + own, 2));
+    const lit = clamp01(
+      streak(-0.16, 0.1, 0.5, 1) + 0.55 * streak(0.2, 0.07, 0.3, 2),
+    );
+    const water = mix(pale, sky, clamp01(v * 0.8 + 0.7));
+    return [...mix(water, light, lit * 0.9), inside * (128 + 90 * lit)];
+  });
 };
+const GLOW = { west: "blue", east: "gold" } as const;
 
 export const COILWORKS_DRAW: Readonly<
   Record<CoilworksKind, (c: Ctx, s: Stand) => void>

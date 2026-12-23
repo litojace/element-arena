@@ -20,7 +20,7 @@ import { road } from "../trail-road";
 import { coversAt, zoneOf } from "../zones";
 import { roofEdge, tramLine, worksHall } from "./built";
 import { groundAt } from "./cover";
-import { coilArcs, deckX, rampX, ringDeck } from "./deck";
+import { coilArcs, deckX, landingX, ringDeck } from "./deck";
 import { greatStair, ringWall } from "./ring-wall";
 import { coilworksRoad } from "./road-look";
 import { houses, overheadLine, ROWS, stormSky } from "./town";
@@ -97,7 +97,7 @@ function ground(c: Ctx, frame: TrailFrame) {
     placements,
     { n: 900, seed: 733, top: HORIZON_Y + 160 },
     (x, y, k, i) => {
-      if (deck && x > rampX(deck) - 20) return;
+      if (deck && x > landingX(deck) - 20) return;
       const [[cover]] = coversAt(zones, x, y);
       if (cover === "cinders") coilworksRoad(zones).litter(c, x, y, 2.4 * k, i);
     },

@@ -1,6 +1,6 @@
 /**
  * The Conductor Ring's deck, where Coilworks' road ends (story/comic/
- * scenery/paint/conductor-ring.ts): riveted plates up a steel ramp, the
+ * scenery/paint/conductor-ring.ts): riveted plates up a steel stair, the
  * copper ring let into them round the Keepers' stop, the copper barrier
  * with the storm past it, and the current leaping between its two coils.
  */
@@ -19,7 +19,6 @@ import {
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
 import {
-  plate,
   slab,
   stormShade,
 } from "../../../../comic/scenery/paint/coilworks-form";
@@ -30,10 +29,11 @@ import {
 import { COIL } from "../../../../comic/scenery/paint/coilworks-palette";
 import { lightning } from "../../../../comic/scenery/paint/coilworks-sky";
 import { circleOn } from "../../../../comic/scenery/paint/floor-plane";
+import { cutDeck, stepsOf, type CornerSteps } from "../corner-steps";
 import { flagAt, type FlagCut } from "../courses";
 import { planeAt } from "../trail-camera";
 import type { TrailFrame } from "../trail-frame";
-import { roadHalf, type Placement } from "../trail-placement";
+import type { Placement } from "../trail-placement";
 import { wet } from "./cover";
 import { COILWORKS_SHAPES } from "./shapes";
 import type { Zone } from "./zones";
@@ -41,14 +41,23 @@ import type { Zone } from "./zones";
 /** The deck's far and near edges, and how high it stands over the ground. */
 const BACK = 454;
 const FRONT = 700;
-const HIGH = 33;
+const HIGH = 46;
 const BARRIER = 46;
 /** The copper ring's radius, on the floor-plane's own scale. */
 const RING = 0.2;
 
-/** Where the ramp up to it starts, and where the deck itself does. */
-export const rampX = (z: Zone) => z.x0 - 66;
-export const deckX = (z: Zone) => z.x0 + 22;
+/** The deck's west corner, cut back for the steps from the road. */
+const stepsAt = (z: Zone): CornerSteps => ({
+  x: z.x0 - 62,
+  deckX: z.x0 + 26,
+  landing: 534,
+  foot: z.y + 52,
+  high: HIGH,
+  n: 4,
+});
+/** Where the landing starts, and where the whole deck does. */
+export const landingX = (z: Zone) => stepsAt(z).x;
+export const deckX = (z: Zone) => stepsAt(z).deckX;
 
 const PLATES: FlagCut = {
   rows: 7.5,
@@ -70,69 +79,26 @@ function plateAt(x: number, y: number): RGB {
   return mix(wet(mix(COIL.steel, COIL.night, 0.12), k), COIL.night, seam * 0.6);
 }
 
-/**
- * The ramp up from the road, as wide as it is and climbing east: a ridged
- * steel plate between two striped edges, its near side a wedge.
- */
-function ramp(c: Ctx, z: Zone) {
-  const [x0, x1] = [rampX(z), deckX(z)];
-  const half = roadHalf(z.y) + 8,
-    far = z.y + 8 - half,
-    near = z.y + 8 + half;
-  const rise = (x: number) => (HIGH * (x - x0)) / (x1 - x0);
-  stormShade(c, (g) => g.fillRect(x0 + 16, near - 7, x1 - x0 - 10, 14), 6);
-  plate(
-    c,
-    [
-      [x0, near],
-      [x1, near - HIGH],
-      [x1, near + 2],
-    ],
-    COIL.steelDeep,
-    { line: 1.7, foot: 0.4 },
-  );
-  plate(
-    c,
-    [
-      [x0, far],
-      [x1, far - HIGH],
-      [x1, near - HIGH],
-      [x0, near],
-    ],
-    COIL.steel,
-    {
-      line: 1.8,
-      brushed: "along",
-      foot: 0.1,
-      round: 0.1,
-      pattern: (p) => {
-        for (let x = x0 + 9; x < x1; x += 9)
-          for (const [dx, col, a] of [
-            [0, COIL.night, 0.5],
-            [1.8, COIL.steelLit, 0.6],
-          ] as const) {
-            p.beginPath();
-            p.moveTo(x + dx, far - rise(x));
-            p.lineTo(x + dx, near - rise(x));
-            p.lineWidth = pen(2.6);
-            p.strokeStyle = css(col, a);
-            p.stroke();
-          }
-        for (const edge of [far, near - 6])
-          for (let x = x0; x < x1; x += 12) {
-            trace(p, [
-              [x, edge - rise(x)],
-              [x + 12, edge - rise(x + 12)],
-              [x + 12, edge + 6 - rise(x + 12)],
-              [x, edge + 6 - rise(x)],
-            ]);
-            const yellow = Math.round((x - x0) / 12) % 2 === 0;
-            p.fillStyle = css(yellow ? COIL.hazard : COIL.night);
-            p.fill();
-          }
-      },
-    },
-  );
+/** The steps up to the landing, of the comic's steel (frontStair): dark
+ * risers under bright treads, each nosing a worn yellow line. */
+function deckSteps(c: Ctx, steps: CornerSteps) {
+  const { x, foot, landing } = steps,
+    w = steps.deckX - x;
+  const tread = mix(COIL.steel, COIL.steelLit, 0.3),
+    riser = mix(COIL.steelDeep, COIL.night, 0.35),
+    nosing = mix(COIL.hazard, COIL.steelLit, 0.25);
+  stormShade(c, (g) => g.fillRect(x - 4, foot - 5, w + 8, 12), 6);
+  for (const step of stepsOf(steps)) {
+    slab(c, x, step.riser.y, w, step.riser.h, riser, { line: 1.3, foot: 0.1 });
+    slab(c, x - 2, step.riser.y - 3, w + 2, 4, nosing, { line: 1.2 });
+    const t = step.tread;
+    if (!t) break;
+    slab(c, x, t.y, w, t.h - 3, tread, { line: 1.3, brushed: "along" });
+    stormShade(c, (g) => g.fillRect(x, t.y, w, 3.5), 2);
+  }
+  c.beginPath();
+  c.rect(x, landing, w, foot - landing);
+  ink(c, 1.7, 0.7);
 }
 
 /** The ring of copper in the floor: live, blue one side, yellow the other. */
@@ -154,22 +120,30 @@ function copperRing(c: Ctx, z: Zone) {
   }
 }
 
-/** The whole deck, from its ramp to the trail's end. */
+/** The whole deck, from its steps to the trail's end. */
 export function ringDeck(c: Ctx, frame: TrailFrame, z: Zone) {
   const x0 = deckX(z),
-    wide = frame.w - x0;
+    end = frame.w,
+    wide = end - x0;
+  const steps = stepsAt(z),
+    west = steps.x;
+  const top = cutDeck(steps, BACK, FRONT, end);
   const front = FRONT + HIGH;
   stormShade(c, (g) => g.fillRect(x0 - 8, front - 6, wide + 20, 18), 7);
-  c.beginPath();
-  c.rect(x0, BACK, wide, FRONT - BACK);
-  grain(c, { x: x0, y: BACK, w: wide, h: FRONT - BACK }, 1.3, (x, y) => [
-    ...plateAt(x, y),
-    255,
-  ]);
+  trace(c, top);
+  c.closePath();
+  grain(
+    c,
+    { x: west, y: BACK, w: end - west, h: FRONT - BACK },
+    1.3,
+    (x, y) => [...plateAt(x, y), 255],
+  );
   copperRing(c, z);
-  // The deck's west edge, then the ramp up to it.
-  slab(c, x0 - 2, BACK, 6, FRONT - BACK, COIL.steelLit, { line: 1.6 });
-  ramp(c, z);
+  // The deck's west edges, then the steps between them.
+  const edge = { line: 1.6 };
+  slab(c, west - 2, BACK, 5, steps.landing - BACK, COIL.steelLit, edge);
+  slab(c, x0 - 2, steps.landing, 5, FRONT - steps.landing, COIL.steelLit, edge);
+  deckSteps(c, steps);
   slab(c, x0, FRONT, wide + 8, HIGH, COIL.steelDeep, {
     line: 1.8,
     brushed: "along",
@@ -177,8 +151,8 @@ export function ringDeck(c: Ctx, frame: TrailFrame, z: Zone) {
     round: 0.4,
   });
   hazardBand(c, x0, FRONT - 5, wide + 8, 11);
-  stormShade(c, (g) => g.fillRect(x0, BACK - 2, wide, 12), 5);
-  copperBarrier(c, x0 + 6, BACK + 2, wide + 20, BARRIER, 11);
+  stormShade(c, (g) => g.fillRect(west, BACK - 2, end - west, 12), 5);
+  copperBarrier(c, west + 6, BACK + 2, end - west + 20, BARRIER, 11);
 }
 
 /** The current between the deck's two great coils, a colour from each. */
