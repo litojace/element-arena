@@ -27,10 +27,10 @@ Only the arms differ.
 | `arms-clip-more.mp4` | The other five moving: 2.0 before above, B below |
 | `strip-*.png` | The same moves as still frames, one champion each |
 | `cost.txt` | Width, texture area and SVG size of each version |
+| `cost-six-fighters.md` | What a frame costs with six of the nine fighting |
 
 ## Not done: it waits for the word on B
 
 The poses are in the trial cast only (`arms-own`), not in 2.0 itself. Still to
 do: the 252 costumes (28 each), the things held or worn on an arm, the crops,
-the cast points and `cast-points.png`, the frame cost with six fighters, and
-the visual run.
+the cast points and `cast-points.png`, and the visual run.
