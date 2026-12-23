@@ -617,10 +617,18 @@
   min-height: 32px;
   font: 700 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
 }
+/* What a chest pays ends at the column's right edge in every row, its prize
+   beside the coins; a prize too wide for that goes under them. */
 :root[data-ui="poster"] .wm-chest-pay {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+:root[data-ui="poster"] .wm-chests .wm-prizes {
+  flex-basis: auto;
+  justify-content: flex-end;
 }
 :root[data-ui="poster"] .wm-chest-pay .ui-price {
   color: var(--tx-coin);
@@ -866,10 +874,4 @@
 :root[data-ui="poster"] .wm-chest-line svg {
   width: 16px;
   height: 16px;
-}
-:root[data-ui="poster"] .wm-chest-pay {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
 }
