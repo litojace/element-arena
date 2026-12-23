@@ -34,6 +34,7 @@ function float(
   radius: number,
   alpha: number,
   seed: number,
+  under = false,
 ) {
   const swing = stage.sway * 5 + seed;
   stage.put(
@@ -46,6 +47,7 @@ function float(
       tall: 1 + 0.05 * Math.sin(swing * 1.3),
       alpha,
       clear: true,
+      under,
     },
   );
 }
@@ -137,6 +139,8 @@ function outOfMouth(stage: Stage, b: Thing) {
 }
 /** How small a bubble is ever drawn: a big one, and one between two. */
 const LEAST = { big: 1, small: 0.72 };
+/** Every other bubble gives way to its neighbors while they are packed. */
+const isSmall = (b: Thing) => Number(b.key.slice(7)) % 2 === 1;
 /**
  * How big a bubble looks beside the next one, of the size that hits. They leave
  * the mouth shoulder to shoulder: every other one is a little smaller until
@@ -147,9 +151,25 @@ export function swellOf(b: Thing, others: readonly Thing[]) {
   for (const o of others)
     if (o !== b && o.kind === "bubble")
       room = Math.min(room, Math.hypot(o.x - b.x, o.y - b.y));
-  return Number(b.key.slice(7)) % 2
+  return isSmall(b)
     ? clamp(room / b.radius - 1, LEAST.small, LEAST.big)
     : LEAST.big;
+}
+/**
+ * The ground a bubble stands on among the others: a small one is behind both
+ * its neighbors, so each big one is seen whole and not as a link of a chain.
+ */
+export function standsAt(b: Thing, others: readonly Thing[]) {
+  let y = b.y;
+  if (isSmall(b))
+    for (const o of others)
+      if (
+        o.kind === "bubble" &&
+        !isSmall(o) &&
+        Math.hypot(o.x - b.x, o.y - b.y) < b.radius * 2
+      )
+        y = Math.min(y, o.y);
+  return y;
 }
 export function drawBubbles(stage: Stage, now: readonly Thing[]) {
   const raid = stage.state.raid!;
@@ -169,16 +189,18 @@ export function drawBubbles(stage: Stage, now: readonly Thing[]) {
       const { x, up } = outOfMouth(stage, b),
         swell = swellOf(b, now),
         // A small one rides up between its neighbors.
-        over = b.radius * 0.6 * (1 - swell);
+        over = b.radius * 0.6 * (1 - swell),
+        ground = standsAt(b, now);
       float(
         stage,
         "bubble",
         x,
-        b.y,
-        up + over,
+        ground,
+        up + over - (b.y - ground),
         (b.radius + 1) * swell,
         1,
         seed,
+        isSmall(b),
       );
     }
   for (const p of raid.prisons ?? []) {

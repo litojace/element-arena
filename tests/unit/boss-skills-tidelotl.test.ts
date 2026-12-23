@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { swellOf } from "../../apps/client/src/boss-skills/tidelotl/bubbles";
+import {
+  standsAt,
+  swellOf,
+} from "../../apps/client/src/boss-skills/tidelotl/bubbles";
 import { TIDEWYRM } from "../../packages/shared/src/raid";
 
 /** A barrage as the server fires it, this far from Tidelotl. */
@@ -58,4 +61,18 @@ it("is drawn nearly as big as it hits from the start, and as big once two only t
 it("a bubble with room round it is drawn at the size it hits", () => {
   const all = barrage(7, 560);
   for (const b of all) expect(swellOf(b, all)).toBe(1);
+});
+
+it("each big bubble is whole: the small ones beside it stand behind it", () => {
+  for (const count of [7, 9, 11])
+    for (const far of [80, 140, 240]) {
+      const all = barrage(count, far);
+      all.forEach((b, i) => {
+        const small = Number(b.key.slice(7)) % 2 === 1;
+        if (!small) return expect(standsAt(b, all)).toBe(b.y);
+        for (const o of [all[i - 1], all[i + 1]])
+          if (o && Math.hypot(o.x - b.x, o.y - b.y) < 2 * b.radius)
+            expect(standsAt(b, all)).toBeLessThanOrEqual(o.y);
+      });
+    }
 });
