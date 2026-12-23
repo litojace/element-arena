@@ -260,6 +260,17 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
     const still = page.locator(".pet-stage-show .pet-stage-rig");
     await expect(still).toHaveCount(1);
     await expect(page.locator(".pet-stage-show .is-rigged")).toHaveCount(1);
+    // Paintings from here on, beside its pixels: a red run says whether it
+    // was drawn again or only read back differently.
+    await still.evaluate((c: HTMLCanvasElement) => {
+      const g = c.getContext("2d")!,
+        draw = g.drawImage as (...args: unknown[]) => void;
+      c.dataset.paintings = "0";
+      g.drawImage = ((...args: unknown[]) => {
+        c.dataset.paintings = String(Number(c.dataset.paintings) + 1);
+        draw.apply(g, args);
+      }) as typeof g.drawImage;
+    });
     const pixels = () =>
       still.evaluate((c: HTMLCanvasElement) => {
         const { data } = c
@@ -271,10 +282,11 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
           sum = (sum * 31 + data[i]) >>> 0;
           if (i % 4 === 3 && data[i]) painted++;
         }
-        return { sum, painted };
+        return { sum, painted, paintings: c.dataset.paintings };
       });
     const before = await pixels();
     expect(before.painted).toBeGreaterThan(1000);
+    expect(before.paintings).toBe("0");
     await page.waitForTimeout(1200);
     expect(await pixels()).toEqual(before);
     // Another rarity shows all it has in the svg: no canvas for it.
