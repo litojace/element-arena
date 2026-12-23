@@ -10,6 +10,15 @@ export const storyC1 = {
 
   // The opening, before stage 1.
   "story.ch1.title": "A Mountain Doesn't Ask",
+  // The stages' names, at the end of a briefing's first line (stage-label.ts).
+  "story.name.c1-t1": "Hi.",
+  "story.name.c1-t2": "Don't Wake the Mountain",
+  "story.name.c1-t3": "Echoes in the Columns",
+  "story.name.c1-t4": "Old Hands",
+  "story.name.c1-t5": "Rockfall Run",
+  "story.name.c1-t7": "Knock",
+  "story.name.c1-t8": "A Mountain Doesn't Ask",
+  "story.name.c1-s2": "The Undefeated Rump",
   "story.ch1.opening.place": "Stonewool Vale.",
   "story.ch1.opening.came":
     "You came for the Coliseum, the Vale's biggest arena. You even packed snacks.",
@@ -60,10 +69,6 @@ export const storyC1 = {
     "It's only a copy. Looks like me, fights like me, isn't me.",
   "story.ch1.shh.gotLoose":
     "The Hum's off, so they got loose. Win one tussle and they settle down.",
-
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "Echoes are purple copies of us. Quiet, or the roof falls!",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
@@ -247,4 +252,27 @@ export const storyC1 = {
   "story.line.sitsDown": "Cragmuff sits down.",
   "story.line.terradonBlocks": "Terradon: Mm. Got it.",
   "story.line.wombolderRams": "Wombolder: That pillar's mine!",
+  // Its stages without ultimates, on the hushed button (story/story-rules.ts).
+  "story.rule.noUltimate.c1":
+    "No ultimates here. Shh, don't wake the mountain.",
+  // Why each fight happens, on its card and in its briefing (stage-why.ts).
+  "story.why.c1-t1": "Wombolder is saying hi. This is how it says hi.",
+  "story.why.c1-t2":
+    "Echoes are purple copies of us. Quiet, or the roof falls!",
+  "story.why.c1-t3":
+    "Clear the Echoes out of Pangrove's twelve holes, then climb over.",
+  "story.why.c1-t4": "Show Coach Cocoa you can fight beside a friend.",
+  "story.why.c1-s2": "Take the camp title from Wombolder's own Echo.",
+  "story.why.c1-t5": "Run the canyon with Pangrove. Watch for falling rocks.",
+  "story.why.c1-t7":
+    "Stay in the ring till the pillar sings. That's how you knock.",
+  "story.why.c1-t8": "Cragmuff is in there, all alone. Go and see.",
+  // What wins the Keeper's stage, over its guide (stage-win.ts).
+  "story.win.c1-t8":
+    "Lead Cragmuff into pillars to wear it down. When it stops fighting, step into its circle.",
+  // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
+  "story.sofar.c1.one":
+    "Cragmuff was holding the mountain up alone. Now it has company.",
+  "story.sofar.c1.two":
+    "The Hum slipped again, and it isn't Cragmuff's fault. So whose is it?",
 };

@@ -469,7 +469,9 @@
   grid-auto-columns: minmax(0, 1fr);
   gap: 10px;
 }
-:root[data-ui="poster"] .story-comic .sc-reply {
+/* What the player says, in a comic or a stage's own opening. */
+:root[data-ui="poster"]
+  .ui-btn:is([data-comic="reply"], [data-opening="reply"]) {
   text-transform: none;
   font: 800 14px / 1.2 var(--font-body);
   letter-spacing: 0;
@@ -478,7 +480,8 @@
   white-space: normal;
   text-wrap: balance;
 }
-:root[data-ui="poster"] .story-comic .sc-reply::before {
+:root[data-ui="poster"]
+  .ui-btn:is([data-comic="reply"], [data-opening="reply"])::before {
   content: "▸";
   margin-right: 8px;
   color: var(--gold);

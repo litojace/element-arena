@@ -995,13 +995,25 @@ analytics services", and "Website visits" under Technical information).
   has no sign-in), so a determined person could inflate them; nobody but an
   admin can read them, and nobody can read the table directly.
 - **Reading them:** `tussletails.com/stats/` (`stats/index.html`,
-  `src/stats.ts` bundled to `stats/stats.js` by `tools/build-account.mjs`),
+  `src/stats.ts` and `src/stats/` bundled to `stats/stats.js` by `tools/build-account.mjs`),
   `noindex` and out of the sitemap. It uses the session the account page and
   the game share; signed out, it sends you to `/account/`. The database
   answers `site_visit_stats(days)` only for an account in `arena_admins`.
-  It shows visitors today, visitors and page views over 7, 30 or 90 days, a
-  bar per day (hover or focus a bar for its numbers), and the top pages and
-  sources.
+  It shows visitors today, then visitors, page views and visits to the App
+  Store over 7, 30 or 90 days, a bar per day from the first day counted
+  (hover or focus a bar for its numbers), and the sources and pages.
+- **How it looks** (owner, 23 Dec 2026: "màu sắc sinh động dễ đọc hơn"):
+  `stats/stats.css`, `src/stats/`. One thing, one color in every tile, bar,
+  icon and list, set once as `--stat-*`: today green, visitors blue, page
+  views violet, the game and its App Store page orange; sources by kind:
+  search teal, direct yellow, social pink, this site and other sites gray.
+  Color sits on numbers, icons and bars; words stay cream, cards ink, and
+  cream fills only the chosen period. Every color has its icon and word
+  beside it.
+- **Names** (`src/stats/names.ts`): one source's many addresses are one line
+  (`ig` and `l.instagram.com` are Instagram, `yandex.kz` and `ya.ru`
+  Yandex); a campaign tag it doesn't know (`ig-reel`) keeps its own. Hover a
+  name for the raw ones. Add new pages and sources there.
 - **Campaign links:** add `?utm_source=<name>` to a link you share (for
   example `https://tussletails.com/?utm_source=instagram`) and its
   visits show under that name: Instagram's in-app browser usually sends no
@@ -1012,7 +1024,8 @@ analytics services", and "Website visits" under Technical information).
   junk and the day's cap), `tests/visual/website-stats.spec.ts` (what each
   page sends, from the first sign of a person; robots, Claude and an
   admin's device sending nothing; and the stats page at phone and desktop
-  sizes) and
+  sizes), `tests/unit/site-stats.test.ts` (names, shares, averages, the
+  chart's days and axis) and
   `tests/unit/site.test.ts` (every page loads it; the bundle is current).
 
 ## What we took from big games' sites

@@ -7,9 +7,8 @@
    Colour (CLAUDE.md, rules 2 and 3): the kicker "Story" and the rays wear
    --mode-story, as the Story tile on PLAY does. Gold is Continue, Start,
    Play and Read, the stars and the coins. Cream is what is chosen (the
-   region's or stop's ring, the switch). Each region wears its Keeper's
-   roster colour (RAID_BOSSES[id].color), with its note beside it; a
-   chapter's card its element's (--el-*). Words are ink or cream. */
+   region's or stop's ring, the switch). A region, its Keeper's note and a
+   chapter's card all wear the Keeper's element (--el-*). Words are ink or cream. */
 :root[data-ui="poster"] .wm-screen {
   --rs: var(--mode-story);
   --wm-card-w: 236px;
@@ -44,6 +43,8 @@
 :root[data-ui="poster"] .wm-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--wm-card-w);
+  /* Never past the screen's foot: a card with more to say scrolls. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
   min-height: 0;
 }
@@ -291,6 +292,9 @@
 }
 :root[data-ui="poster"] .wm-stop {
   width: 64px;
+  /* A picked stop's cream ring reaches 7 px past its disc: the stars under
+     it stand clear of it (this and the strip's own 3 px). */
+  gap: 6px;
   transform: translate(-50%, -24px);
 }
 :root[data-ui="poster"] .wm-dot {
@@ -342,7 +346,8 @@
   flex-direction: column;
   gap: 8px;
   min-height: 0;
-  padding: 12px;
+  --wm-card-pad: 12px;
+  padding: var(--wm-card-pad);
   overflow-y: auto;
   background: var(--board-dots), var(--board);
   border-top: 4px solid var(--wm-edge, var(--paper));
@@ -490,6 +495,14 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: auto;
+  /* In sight while the card's words scroll under it, down to the card's
+     very foot. */
+  position: sticky;
+  bottom: calc(-1 * var(--wm-card-pad));
+  margin-bottom: calc(-1 * var(--wm-card-pad));
+  padding-bottom: var(--wm-card-pad);
+  z-index: 1;
+  background: var(--board);
 }
 :root[data-ui="poster"] .wm-acts.is-one {
   grid-template-columns: 1fr;
@@ -643,16 +656,27 @@
   min-height: 44px;
 }
 
-/* ── small phones held sideways: a narrower card ── */
+/* ── small phones held sideways: a narrower card, wide enough that a
+   stage's reason (story-why.css) takes two lines at most ── */
 @media (max-height: 420px) {
   :root[data-ui="poster"] .wm-screen {
-    --wm-card-w: 212px;
+    --wm-card-w: clamp(236px, 31vw, 264px);
   }
   :root[data-ui="poster"] .wm-card {
     gap: 6px;
-    padding: 10px;
+    --wm-card-pad: 10px;
   }
+  /* A stop's card keeps the room for its own words: its chapter was picked
+     a tap ago. */
+  :root[data-ui="poster"] .wm-card.is-stop .wm-kick {
+    display: none;
+  }
+  /* The fight's kind stands beside the stage's name where both fit. */
   :root[data-ui="poster"] .wm-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
     font-size: calc(16px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-disc {
@@ -661,6 +685,13 @@
   }
   :root[data-ui="poster"] .wm-region {
     transform: translate(-50%, -28px);
+  }
+}
+/* The smallest phones (667×375): a little less air between a card's parts. */
+@media (max-height: 380px) {
+  :root[data-ui="poster"] .wm-card.is-stop {
+    gap: 5px;
+    --wm-card-pad: 8px;
   }
 }
 /* Narrow screens (portrait, a split window): the card under the map. */
@@ -735,7 +766,7 @@
   :root[data-ui="poster"] .wm-card,
   :root[data-ui="poster"] .wm-book-page {
     gap: 12px;
-    padding: 18px;
+    --wm-card-pad: 18px;
   }
   :root[data-ui="poster"] .wm-card-title {
     font-size: calc(26px * var(--text-scale, 1));

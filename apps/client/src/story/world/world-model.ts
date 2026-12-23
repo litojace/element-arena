@@ -22,6 +22,7 @@ import type {
 } from "../../../../../packages/shared/src/story/types";
 import type { Comic, ComicPlace } from "../comic/comic-types";
 import { COMICS } from "../comic/comics";
+import { stageNumber } from "../stage-label";
 import { WORLD_REGIONS, type WorldRegion } from "./world-regions";
 
 /** Which page the screen shows. */
@@ -32,6 +33,8 @@ export interface WorldView {
   region: number;
   /** On the map: the eight regions, or the picked chapter's trail. */
   place: "world" | "trail";
+  /** In the Notebook: what happened so far, or the picked region's spread. */
+  book: "sofar" | "region";
   /** On the trail: the stop picked (a stage id, or a comic's id). */
   stop: string | null;
 }
@@ -149,13 +152,11 @@ export function trailStops(
 ): TrailStop[] {
   const sent = new Map(state.stages.map((s) => [s.id, s]));
   const known = chapter.stages.filter((s) => sent.has(s.id));
-  const number = (s: StoryStage) =>
-    known.filter((x) => x.trail === s.trail).indexOf(s) + 1;
   const stop = (stage: StoryStage): TrailStop => ({
     kind: "stage",
     stage,
     state: sent.get(stage.id),
-    n: number(stage),
+    n: stageNumber(chapter, stage),
   });
   const withComics = (stage: StoryStage): TrailStop[] => {
     const now = sent.get(stage.id);

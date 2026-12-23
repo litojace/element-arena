@@ -7,6 +7,7 @@
 import { selected } from "../../app/app-state";
 import { wornSkin } from "../../fighter-selection";
 import { storyScreensAllowed } from "../story-flag";
+import { comicClosed } from "../openings/opening-heard";
 import { comicById, COMICS } from "./comics";
 import { openComic, type ComicResult } from "./comic-screen";
 import type { ComicAudio } from "./comic-sounds";
@@ -29,16 +30,16 @@ export function readAsYou(
 }
 
 /** Open the comic `id`; rejects on an id no comic has, or with story screens off. */
-export function readComic(
+export async function readComic(
   id: string,
   audio?: ComicAudio,
 ): Promise<ComicResult> {
   const comic = comicById(id);
   if (!comic)
-    return Promise.reject(
-      new Error(
-        `read-comic: no comic "${id}" (have: ${COMICS.map((c) => c.id).join(", ")})`,
-      ),
+    throw new Error(
+      `read-comic: no comic "${id}" (have: ${COMICS.map((c) => c.id).join(", ")})`,
     );
-  return readAsYou(comic, audio);
+  const result = await readAsYou(comic, audio);
+  comicClosed(id, result.skipped);
+  return result;
 }

@@ -212,8 +212,8 @@ fully dark).
 - Hitting the real one 6 times in a row **exposes** it: all decoys vanish
   and the core is open for 5 seconds.
 
-**Health:** 1050, +1000 per extra raider (changed from 1300 + 870 after the
-bot check in §11.3).
+**Health:** 1050, +730 per extra raider (1300 + 870 before the bot check in
+§11.3, then +1000 until 22 Dec 2026: docs/raid-party-balance.md).
 
 | Attack                      | Warning                                                                 | How to beat it                                                                              | Dmg |
 | --------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --- |
@@ -390,8 +390,8 @@ Star, Moon, Wave) and soft cloud floor.
 - From chapter 3 on Peril 3, some sequences are shown **backwards** (an
   arrow says so), and the Dreamer has to call them in reverse.
 
-**Health:** 1050, +1000 per extra raider (changed from 1300 + 870 after the
-bot check in §11.3).
+**Health:** 1050, +650 per extra raider (1300 + 870 before the bot check in
+§11.3, then +1000 until 22 Dec 2026: docs/raid-party-balance.md).
 
 | Attack                     | Warning                                                          | How to beat it                                                                                                                              | Dmg        |
 | -------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -488,6 +488,15 @@ range is +60.
 
 - Turn mirror turns a post 45° a press (no attack does), and the posts
   plus you make the chain.
+- A tap on Turn mirror is a message of its own (`turn-mirror`), not an attack:
+  no cast, cooldown or leaving stealth (owner, 22 Dec 2026). It acts on the
+  touch, and the phone shows the step at once, on top of the server's angle,
+  until the snapshot that carries it (`RaidState.mirrorTurns`,
+  `battle/turn-mirror-taps.ts`). A post takes a step every 0.1 s (it was 0.4 s,
+  from when any attack could turn one); up to 12 taps wait. Stand-ins keep
+  0.4 s. Apps from before this still send an attack at the post's center, and
+  the server still turns it for them, attack and all: they hold the button
+  until they see that attack.
 - Split Light becomes one beam that must be held for 2 s.
 
 **Engine note:**

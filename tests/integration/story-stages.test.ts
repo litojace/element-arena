@@ -148,26 +148,6 @@ function until(done: () => boolean, seconds = 120) {
   for (let i = 0; i < seconds * RULES.tick && !done(); i++) server!.step();
   expect(done()).toBe(true);
 }
-/**
- * Every line the raid puts up from here on, in order. It shows one at a
- * time, and another may take a line's place in the same tick (Wombolder rams
- * Cragmuff as a meteor comes: 1 fight in 150, 23 Dec), so what is up at the
- * end of a tick doesn't tell what was said in it.
- */
-function linesOf(a: Arena) {
-  const lines: string[] = [];
-  let up = a.raid.message;
-  Object.defineProperty(a.raid, "message", {
-    configurable: true,
-    enumerable: true,
-    get: () => up,
-    set: (line: string) => {
-      up = line;
-      lines.push(line);
-    },
-  });
-  return lines;
-}
 const me = (a: Arena) => a.players.find((p) => !a.bots.has(p.id))!;
 const foes = (a: Arena) =>
   a.players.filter((p) => a.bots.has(p.id) && a.teamOf(p) !== a.teamOf(me(a)));
@@ -753,16 +733,36 @@ it("has the allies nudge the player in their own words when the circle lands wit
   );
 });
 
+/**
+ * Every line the room says from here on, in order. Two can come in one step
+ * (Wombolder's ram lands as the meteor is marked, 22 Dec), and then only the
+ * last is still up to read after it.
+ */
+function linesSaid(raid: { message: string }) {
+  const said: string[] = [];
+  let message = raid.message;
+  Object.defineProperty(raid, "message", {
+    configurable: true,
+    enumerable: true,
+    get: () => message,
+    set: (line: string) => {
+      message = line;
+      said.push(line);
+    },
+  });
+  return said;
+}
+
 it("drops the stage's first Shared Meteor on Terradon, with its line", async () => {
   const s = await start(TO_T8);
   const { a, allies, boss } = await keeper(s);
   const terradon = allies.find((p) => p.character === "terradon")!;
+  const said = linesSaid(a.raid);
   // Cragmuff's first chapter has no meteor: on to its second.
   // Terradon is kept standing and Cragmuff in that chapter while it waits:
   // the fight is random, and a meteor never marks a Terradon who is down
   // (cragmuffCues), which failed this test once in a full run (22 Dec).
   const full = CHARACTERS.terradon.health;
-  const lines = linesOf(a);
   until(() => {
     terradon.hp = full;
     boss.hp = a.raid.maxHp * 0.6;
@@ -770,12 +770,22 @@ it("drops the stage's first Shared Meteor on Terradon, with its line", async () 
   }, 90);
   const first = a.raid.warnings.find((w) => w.kind === "share")!;
   expect(first.targetId).toBe(terradon.id);
-  expect(lines).toContain(STORY_LINES.meteorShare);
+  expect(said).toContain(STORY_LINES.meteorShare);
+});
+
+it("hears a line another replaces in the same step", () => {
+  const raid = { message: "before" };
+  const said = linesSaid(raid);
+  raid.message = "first";
+  raid.message = "second";
+  expect(said).toEqual(["first", "second"]);
+  expect({ ...raid }).toEqual({ message: "second" });
 });
 
 it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
   const { a, boss } = await keeper(s);
+  const said = linesSaid(a.raid);
   // The player stands idle here: kept at full health so the fight goes on.
   const full = CHARACTERS[me(a).character].health;
   /**
@@ -798,12 +808,11 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
       );
     };
   };
-  const lines = linesOf(a);
   // Cragmuff's first chapter has no meteor: its first is chapter 2's.
   until(newMeteor(0.6), 90);
   expect(a.raid.phase).toBe(2);
-  expect(lines).toContain(STORY_LINES.meteorShare);
-  expect(lines).not.toContain(STORY_LINES.meteorSquish);
+  expect(said).toContain(STORY_LINES.meteorShare);
+  expect(said).not.toContain(STORY_LINES.meteorSquish);
   // The next chapter's first one has the next line (a second meteor in the
   // same chapter is quiet: tests/unit/story-cues.test.ts).
   boss.hp = a.raid.maxHp * 0.3;
@@ -817,7 +826,7 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   until(wait, 90);
   expect(a.raid.phase).toBe(3);
   expect(boss.hp / a.raid.maxHp).toBeGreaterThan(HOLD_THE_MOUNTAIN.at);
-  expect(lines).toContain(STORY_LINES.meteorSquish);
+  expect(said).toContain(STORY_LINES.meteorSquish);
 });
 
 it("stands a downed player up when the phase begins", async () => {

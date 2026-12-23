@@ -14,7 +14,8 @@
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
 import { faceOf, isFaceless } from "./cast";
-import { t } from "../../i18n";
+import { t, type MessageKey } from "../../i18n";
+import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
@@ -212,12 +213,13 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) figure.append(sound(s));
   figure.append(...bubblesLayer(panel.bubbles));
-  if (panel.caption) {
+  const words = panelCaption(panel, (line) => t(line as MessageKey));
+  if (words) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
     });
-    caption.textContent = t(panel.caption);
-    caption.dataset.line = panel.caption;
+    caption.textContent = words.text;
+    caption.dataset.line = words.line;
     for (const { line, at } of panel.captionThen ?? []) {
       const then = el("span", "sc-caption-then", { "--at": `${at}ms` });
       then.textContent = t(line);

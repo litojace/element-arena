@@ -136,6 +136,7 @@ const lines: Lines<typeof server> = {
   "server.story.locked": "先通关前面的关卡吧。",
   "server.story.update": "更新应用才能玩这个剧情关卡。",
   "server.story.encore": "先拿满三颗星，才能挑战返场。",
+  "server.story.noEncore": "这一关没有返场。",
   "server.story.again": "从剧情里重新进入这一关吧。",
   "server.story.choose": "请选择剧情关卡、英雄和昵称。",
   "server.story.signIn": "登录后才能玩剧情：星星会帮你存好。",

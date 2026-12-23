@@ -152,6 +152,7 @@ const lines: Lines<typeof server> = {
   "server.story.locked": "먼저 앞의 스테이지를 클리어해 주세요.",
   "server.story.update":
     "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
+  "server.story.noEncore": "이 스테이지엔 앙코르가 없어요.",
   "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
   "server.story.again": "다시 하려면 스토리에서 스테이지를 골라 주세요.",
   "server.story.choose": "스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.",

@@ -1,0 +1,301 @@
+/* The stats page (/stats/, admins only), after site.css.
+
+   Every colour names one thing, the same in a tile, the chart and the lists
+   (docs/website.md, "Visit counts and the stats page"): --mark is set by
+   data-metric (a number's own colour) or data-kind (where visitors came
+   from), and only marks, icons and the headline numbers wear it. Words stay
+   cream, cards stay ink; cream fills what is chosen (the period). */
+.st-page {
+  --stat-today: #3ee07a; /* the game's --tx-ok: happening now */
+  --stat-visitors: var(--el-water);
+  --stat-views: var(--el-psychic);
+  --stat-game: var(--el-fire); /* the game and its App Store page */
+  --stat-search: #5eead4;
+  --stat-direct: var(--el-electric);
+  --stat-social: var(--mode-ffa);
+  --stat-rest: var(--dim);
+  max-width: calc(1240px + var(--edge-l) + var(--edge-r));
+}
+/* A phone held sideways: the numbers fit the first screen. */
+@media (max-height: 480px) {
+  .st-page {
+    padding-top: calc(var(--bar-h) + 20px + env(safe-area-inset-top, 0px));
+    gap: 14px;
+  }
+  .st-page h1 {
+    font-size: 2.6rem;
+  }
+  .st-page .stats-on {
+    gap: 14px;
+  }
+}
+[data-metric="today"],
+.is-today {
+  --mark: var(--stat-today);
+}
+[data-metric="visitors"] {
+  --mark: var(--stat-visitors);
+}
+[data-metric="views"],
+[data-kind="page"] {
+  --mark: var(--stat-views);
+}
+[data-metric="game"],
+[data-kind="game"] {
+  --mark: var(--stat-game);
+}
+[data-kind="search"] {
+  --mark: var(--stat-search);
+}
+[data-kind="direct"] {
+  --mark: var(--stat-direct);
+}
+[data-kind="social"] {
+  --mark: var(--stat-social);
+}
+[data-kind="site"],
+[data-kind="other"] {
+  --mark: var(--stat-rest);
+}
+
+.stats-on {
+  display: grid;
+  gap: 18px;
+}
+/* Cream edges mean chosen; these cards are only read. */
+.stats-on .acct-card {
+  min-width: 0;
+  border-left: 0;
+}
+.st-icon {
+  display: grid;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.st-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--mark);
+}
+
+/* ---------- The period ---------- */
+.stats-range {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 420px;
+}
+/* .btn-sm's shadow would hide the ghost outline: keep it. */
+.stats-range .btn {
+  box-shadow: inset 0 0 0 2px var(--line-2);
+}
+.stats-range .btn[aria-pressed="true"] {
+  --btn-bg: var(--brand);
+  --btn-ink: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+/* ---------- The four numbers ---------- */
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.stats-on .stats-tile {
+  gap: 10px;
+  /* Label, number and note share the row's lines, so the numbers stay level
+     when one label or note wraps. */
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  padding: 14px 16px 16px;
+  border-top: 4px solid var(--mark);
+}
+.stats-label {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 8px;
+  font: 600 1rem/1.25 var(--body);
+}
+.stats-num {
+  color: var(--mark);
+  font: 400 clamp(2.6rem, 5vw, 4rem) / 1 var(--display);
+}
+.stats-tile-note {
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+@media (max-width: 599px) {
+  .stats-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Visitors a day ---------- */
+.stats-chart {
+  position: relative;
+}
+.stats-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.stats-chart .grid,
+.stats-chart .base {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.stats-chart .base {
+  stroke: var(--line-2);
+}
+.stats-chart text {
+  fill: var(--dim);
+  font: 500 13px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.stats-chart .ylab {
+  text-anchor: end;
+}
+.stats-chart .cap {
+  fill: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+}
+.stats-chart text.is-today {
+  fill: var(--mark);
+  font-weight: 700;
+}
+.stats-chart .hit {
+  fill: transparent;
+}
+.stats-chart .fill {
+  fill: var(--mark);
+}
+.stats-chart .bar {
+  outline: none;
+}
+.stats-chart .bar.on .hit {
+  fill: rgba(255, 255, 255, 0.08);
+}
+.stats-chart .bar:focus-visible .hit {
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.stats-tip {
+  position: absolute;
+  top: 14px;
+  display: grid;
+  gap: 4px;
+  transform: translate(-50%, -100%);
+  padding: 8px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 0.9rem/1.2 var(--body);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.stats-tip b {
+  font-size: 1.1rem;
+}
+.stats-foot,
+.stats-note {
+  font-size: 0.95rem;
+}
+.stats-note {
+  max-width: 78ch;
+}
+
+/* ---------- Sources and pages ---------- */
+.stats-lists {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 960px) {
+  .stats-lists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.st-split {
+  display: grid;
+  gap: 12px;
+}
+.st-split-bar {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+}
+.st-part {
+  flex: 0 1 0;
+  min-width: 3px;
+  background: var(--mark);
+}
+.st-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.st-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 1rem/1.25 var(--body);
+}
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.stats-table th,
+.stats-table td {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font: 500 1rem/1.3 var(--body);
+}
+.stats-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.stats-table thead th {
+  padding-top: 4px;
+  color: var(--dim);
+  font-size: 0.9rem;
+}
+.stats-table .num {
+  width: 4.6em;
+  color: var(--dim);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stats-table .num.is-lead {
+  color: var(--paper);
+  font-weight: 700;
+}
+/* The icon spans the name and, under it, the bar. */
+.st-line {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+.st-line .st-icon {
+  grid-row: span 2;
+}
+.st-name {
+  overflow-wrap: anywhere;
+}
+.st-track {
+  height: 6px;
+  background: var(--line);
+}
+.st-fill {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  background: var(--mark);
+}
+.stats-empty {
+  color: var(--dim);
+}

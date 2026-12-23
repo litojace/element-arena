@@ -6,6 +6,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Fighter, Snapshot } from "../../packages/shared/src/index";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import type { StoryStage } from "../../packages/shared/src/story/types";
+import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
+import { ANSWERED_MECHANICS } from "../../packages/shared/src/story/goal-fit";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { setLocale, t } from "../../apps/client/src/i18n";
@@ -55,7 +58,33 @@ const EVERY_GOAL: StarGoal[] = [
   { kind: "pillars", times: 2 },
   { kind: "dodge-borrowed" },
   { kind: "champion-of", ids: ["terradon", "wombolder", "pangrove"] },
+  { kind: "skill-hits", skill: "ghostfire", most: 0 },
+  { kind: "skill-hits", skill: "ghostfire", most: 1 },
+  { kind: "skill-hits", skill: "ghostfire", most: 3 },
+  { kind: "skill-hits", skill: "ghostfire", most: 0, inRound: true },
+  { kind: "skill-hits", skill: "ghostfire", most: 1, inRound: true },
+  { kind: "skill-hits", skill: "ghostfire", most: 3, inRound: true },
+  { kind: "bank-gems", times: 3 },
+  { kind: "bank-gems", times: 3, kept: true },
+  { kind: "orbs-taken", times: 10 },
+  { kind: "orbs-taken", times: 3, inRound: true },
+  { kind: "no-dash" },
+  { kind: "no-dash", inRound: true },
+  { kind: "kos-within", kos: 2, seconds: 5 },
+  { kind: "round-elements", times: 2 },
+  { kind: "answer-borrowed", times: 3 },
+  { kind: "keeper-feat" },
+  { kind: "first-try" },
+  { kind: "escort-above", health: 0.5 },
 ] as StarGoal[];
+
+/** A stage to say a goal of: a Keeper whose captain borrows, so any goal fits. */
+const STAGE = {
+  id: "c9-t1",
+  place: { raid: "grumblecrag" },
+  foes: [{ level: "normal", borrows: "bubbles" }],
+  rules: [{ kind: "escort", body: "mortar" }],
+} as unknown as StoryStage;
 
 describe("star goals in words", () => {
   it("has every kind's line in every language, its numbers filled in", async () => {
@@ -63,7 +92,7 @@ describe("star goals in words", () => {
     for (const { id } of LOCALES) {
       await setLocale(id);
       for (const goal of EVERY_GOAL) {
-        const line = goalText(goal);
+        const line = goalText(goal, STAGE);
         expect(line, `${id} ${goal.kind}`).not.toMatch(/story\.goal|\{|\}/);
         expect(line.trim().length, `${id} ${goal.kind}`).toBeGreaterThan(1);
       }
@@ -77,26 +106,29 @@ describe("star goals in words", () => {
       for (const stage of chapter.stages)
         for (const goal of stage.goals) {
           expect(kinds.has(goal.kind), `${stage.id} ${goal.kind}`).toBe(true);
-          expect(goalText(goal)).not.toMatch(/\{/);
+          expect(goalText(goal, stage)).not.toMatch(/\{/);
         }
   });
 
   it("reads health as the share you win from, and names champions as a list", async () => {
     const { goalText } = await words();
-    expect(goalText({ kind: "round-above", health: 0.5 })).toBe(
+    expect(goalText({ kind: "round-above", health: 0.5 }, STAGE)).toBe(
       "Win a round above 50% health",
     );
     // 0.7 lost is under 30% left.
-    expect(goalText({ kind: "round-from-below", health: 0.7 })).toBe(
+    expect(goalText({ kind: "round-from-below", health: 0.7 }, STAGE)).toBe(
       "Win a round from under 30% health",
     );
     expect(
-      goalText({
-        kind: "champion-of",
-        ids: ["terradon", "wombolder", "pangrove"],
-      } as StarGoal),
+      goalText(
+        {
+          kind: "champion-of",
+          ids: ["terradon", "wombolder", "pangrove"],
+        } as StarGoal,
+        STAGE,
+      ),
     ).toBe("Win as Terradon, Wombolder, or Pangrove");
-    expect(goalText({ kind: "hazard-hits", most: 0 })).toBe(
+    expect(goalText({ kind: "hazard-hits", most: 0 }, STAGE)).toBe(
       "Never get hit by the hazard",
     );
   });
@@ -105,27 +137,62 @@ describe("star goals in words", () => {
     const { goalText } = await words();
     const one = { kind: "hazard-hits", most: 1 } as StarGoal;
     const two = { kind: "hazard-hits", most: 2 } as StarGoal;
-    expect(goalText(one)).toBe("Get hit by the hazard once at most");
-    expect(goalText(two)).toBe("Get hit by the hazard 2 times at most");
+    expect(goalText(one, STAGE)).toBe("Get hit by the hazard once at most");
+    expect(goalText(two, STAGE)).toBe("Get hit by the hazard 2 times at most");
     await setLocale("es");
-    expect(goalText(one)).toBe("Que la trampa te dé una vez como mucho");
-    expect(goalText(two)).toBe("Que la trampa te dé 2 veces como mucho");
+    expect(goalText(one, STAGE)).toBe("Que la trampa te dé una vez como mucho");
+    expect(goalText(two, STAGE)).toBe("Que la trampa te dé 2 veces como mucho");
     // No line of any stage counts one in the plural, in any language.
     for (const { id } of LOCALES) {
       await setLocale(id);
       for (const chapter of STORY_CHAPTERS)
         for (const stage of chapter.stages)
           for (const goal of stage.goals)
-            expect(goalText(goal), `${id} ${stage.id}`).not.toMatch(
+            expect(goalText(goal, stage), `${id} ${stage.id}`).not.toMatch(
               /\b1 (times|veces|pillars|pilares)\b/,
             );
     }
+  });
+
+  it("says a Keeper's goals in its own words, and a borrowed move's own answer", async () => {
+    const { goalText } = await words();
+    for (const { id } of LOCALES) {
+      await setLocale(id);
+      for (const kind of ["pillars", "keeper-feat"] as const) {
+        const lines = RAID_BOSS_ORDER.map((raid) =>
+          goalText({ kind, times: 3 } as StarGoal, {
+            ...STAGE,
+            place: { raid },
+          }),
+        );
+        expect(new Set(lines).size, `${id} ${kind}`).toBe(
+          RAID_BOSS_ORDER.length,
+        );
+        for (const line of lines) expect(line).not.toMatch(/story\.goal|\{/);
+      }
+      const answers = ANSWERED_MECHANICS.map((borrows) =>
+        goalText(
+          { kind: "answer-borrowed", times: 3 },
+          { ...STAGE, foes: [{ level: "normal", borrows }] },
+        ),
+      );
+      expect(new Set(answers).size, id).toBe(ANSWERED_MECHANICS.length);
+    }
+  });
+
+  it("names a skill as the player's language does", async () => {
+    const { goalText } = await words();
+    const goal: StarGoal = { kind: "skill-hits", skill: "ghostfire", most: 1 };
+    expect(goalText(goal, STAGE)).toBe("Get hit by Ghostfire once at most");
+    await setLocale("vi");
+    expect(goalText(goal, STAGE)).toContain(t("skills.name.ghostfire"));
   });
 });
 
 describe("the stage's name", () => {
   it("counts main and side stages apart, and names an Encore", async () => {
-    const { stageLabel } = await results();
+    const { stageLabel } =
+      await import("../../apps/client/src/story/stage-label");
     expect(stageLabel("c1-t2", false)).toBe("Stage 2");
     const side = STORY_CHAPTERS[0]!.stages.find((s) => s.trail === "side");
     if (side) expect(stageLabel(side.id, false)).toBe("Side stage 1");
