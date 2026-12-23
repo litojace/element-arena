@@ -11,7 +11,9 @@ Its own screen and its side's show it as a ghost.
 - **Sounds are not hidden** (owner, 22 Dec 2026: "Vẫn nghe được"): stealth
   silences nothing that would be heard without it. Which sounds other players
   hear at all is `battle-sounds.ts`, the same for hidden and seen fighters: a
-  dash, a jump and a landing sound only for the player who makes them.
+  dash, a jump and a landing sound only for the player who makes them. That is
+  the owner's choice (22 Dec 2026: "Giữ im như giờ"): don't add them for
+  others.
 
 The rules live in `apps/client/src/battle/stealth.ts`, and whose screen it is
 in `battle/this-screen.ts`. Anything new drawn at a fighter asks `hiddenFrom`
