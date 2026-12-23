@@ -1,7 +1,10 @@
 /** Most distance (screen pixels) between an arc's segments and the true curve. */
 export const ARC_TOLERANCE = 0.25;
-/** Fewest and most segments for a whole circle (Phaser always used 100). */
-export const ARC_MIN_SEGMENTS = 12;
+/**
+ * Fewest and most segments for a whole circle (Phaser always used 100). Eight
+ * are within the tolerance up to 3 pixels of radius: a spark, a drop's glint.
+ */
+export const ARC_MIN_SEGMENTS = 8;
 export const ARC_MAX_SEGMENTS = 100;
 
 /**

@@ -14,7 +14,7 @@
  *
  * Here:
  * - an arc gets as many segments as its size on screen needs to stay within
- *   ARC_TOLERANCE of the true curve (12 for a spark, ~45 for a 100-pixel
+ *   ARC_TOLERANCE of the true curve (8 for a spark, ~45 for a 100-pixel
  *   ring, never more than Phaser's 100);
  * - path points go into one array, written over every frame
  *   (graphics-list/path-points.ts);

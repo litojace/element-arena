@@ -140,18 +140,19 @@ describe("arc segments", () => {
       const n = arcSegments(r);
       const sagitta = r * (1 - Math.cos(Math.PI / n));
       if (n < 100) expect(sagitta).toBeLessThanOrEqual(ARC_TOLERANCE + 1e-9);
-      expect(n).toBeGreaterThanOrEqual(12);
+      expect(n).toBeGreaterThanOrEqual(8);
       expect(n).toBeLessThanOrEqual(100);
     }
-    // A spark is a dozen segments, not Phaser's hundred.
-    expect(arcSegments(3)).toBe(12);
+    // A spark is eight segments, not Phaser's hundred.
+    expect(arcSegments(3)).toBe(8);
     expect(arcSegments(100)).toBeLessThan(50);
   });
 });
 
 describe("ellipse points", () => {
   it("gives a drop fewer than Phaser's 32, within the tolerance on a sharp screen", () => {
-    expect(ellipsePoints(3, 2)).toBe(12);
+    expect(ellipsePoints(1, 1)).toBe(8);
+    expect(ellipsePoints(3, 2)).toBe(11);
     expect(ellipsePoints(300, 100)).toBe(32);
     for (let width = 0.5; ellipsePoints(width, 4) < 32; width += 0.5) {
       const away = 1 - Math.cos(Math.PI / ellipsePoints(width, 4));
@@ -411,6 +412,15 @@ describe("rendering", () => {
     expect(large.tris.length).toBeGreaterThan(small.tris.length);
     // Never more than Phaser's 100.
     expect(draw(circle, 100).tris.length).toBeLessThanOrEqual(100);
+  });
+
+  it("writes no triangle where a filled path comes back to its first point", () => {
+    // A square, closed by a line to its first corner as fillPoints writes it.
+    const square = [1, 5, 0, 0, 4, 10, 0, 4, 10, 10, 4, 0, 10, 4, 0, 0, 8];
+    expect(draw(square).tris).toEqual([
+      [0, 0, 10, 0, 10, 10],
+      [0, 0, 10, 10, 0, 10],
+    ]);
   });
 
   it("keeps a slice's centre and an arc's start and end exactly", () => {
