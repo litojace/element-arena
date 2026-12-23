@@ -1,0 +1,28 @@
+import { writeFileSync } from "node:fs";
+import { test } from "@playwright/test";
+import { openComic } from "./zz-reading";
+import * as R from "./comic-reading";
+const { stepOnce, showWholePage } = R;
+for (const [lang, r] of [["en", 0.01], ["en", 0.02], ["en", 0.04], ["en", 0.999]] as const)
+  test(`gap ${r}`, async ({ browser }) => {
+    test.setTimeout(200_000);
+    const { context, page } = await openComic(browser, "ch4.opening", lang, { width: 667, height: 375, phone: true }, { before: r === 0.01 ? () => { let i = 0; Math.random = () => [0.01, 0.9, 0.5][i++ % 3]; } : r === 0.02 ? () => { let i = 0; Math.random = () => [0.01, 0.2, 0.9, 0.7][i++ % 4]; } : r === 0.04 ? () => { Math.random = () => 0.01; } : () => { Math.random = () => 0.999; } });
+    for (;;) {
+      await showWholePage(page);
+      const id = await page.locator(".story-comic").getAttribute("data-page");
+      if (id === "deck") break;
+      await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
+    }
+    const out = await page.evaluate(() => {
+      const panel = document.querySelector(".story-comic .sc-page.is-current .sc-panel.is-shown")!;
+      const you = panel.querySelector<HTMLCanvasElement>('.sc-actor[data-who="you"]')!, s = panel.querySelector('.sc-shade[data-who="you"]')!.getBoundingClientRect();
+      const { width, height } = you, px = you.getContext("2d")!.getImageData(0, 0, width, height).data, rows = new Uint32Array(height);
+      for (let k = 0; k < width * height; k++) if (px[k * 4 + 3] >= 200) rows[Math.floor(k / width)]++;
+      const last = rows.findLastIndex((n) => n >= Math.max(3, width * 0.04)) + 1, b = you.getBoundingClientRect();
+      return { url: you.toDataURL(), dy: s.bottom - (b.top + (b.height * last) / height), info: `${width}x${height} last ${last} box ${b.height.toFixed(1)} ${JSON.stringify(you.dataset)}` };
+    });
+    const n = `${r}-${test.info().repeatEachIndex}-${out.dy.toFixed(1)}`;
+    writeFileSync(`/tmp/claude-0/s/602880262297/scratchpad/gap2/${n}.png`, Buffer.from(out.url.split(",")[1], "base64"));
+    console.log("GAP", n, out.info);
+    await context.close();
+  });

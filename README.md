@@ -39,16 +39,16 @@ The nest's front without its railing, two trial pages: 53 (night) and 46
 `page-*-667.jpg` and `-1280.jpg` are the panels alone; `-words-` the pages
 with their bubbles, English and Vietnamese, at 667x375.
 
-Round of 23 Dec, 15:55 UTC (claude/story-chapter-4 at fa5364ed98, with chapter 3
-at 5fb7a834b, account 1's shadows and sitters.patch, and no Vietnamese word
-split at a line's end): pages-<language>/ hold all 68 pages in six languages at
-667x375, English and Vietnamese at 844x390 too.
+Round of 23 Dec, 18:50 UTC (claude/story-chapter-4 at 34c692850: chapter 3 at
+db2692f3c, chapter 2 at 3362208af, main at 09d92f3a3, account 1's trail):
+pages-<language>/ hold all 68 pages in six languages at 667x375, English and
+Vietnamese at 844x390 too. These replace every older page here.
+To read the chapter: sheet-667x375-1.jpg to -6.jpg in pages-vietnamese/ and
+pages-english/, twelve numbered pages to a sheet; each page alone is in
+667x375/ beside them, under the same number.
 shadows/before-after-667.webp: ten pages at 28773d1bb, before the shadows on
-the left. Page 60 is
-60-evening-we-find-it. Pages with an Echo: 20, 21 (Mystowl's) and 23
-(Lumoth's and Halcyra's). These replace every older page here.
-feet/before-after-{667,852,1280}-*.jpg: from the round before, the 57 pages
-whose picture changed when the feet were lined up, before on the left.
+the left. feet/before-after-{667,852,1280}-*.jpg: the 57 pages whose picture
+changed when the feet were lined up, before on the left.
 
 trail/: chapter 4's trail in English at four sizes, one screen for each place it
 stops at, from a local merge of 29471dc4c with claude/story-ch4-trail-scenes
