@@ -13,8 +13,8 @@ The code and the attack table are on `claude/boss-skills-2-0`
 
 ## On the new bodies: `<boss>/new-body-before-after.webp`
 
-Start here for Cragmuff, Tidelotl, Snoozaku, Inkpurr and the Storm Twins. The new attacks on the
-bosses' new bodies (Bosses 2.0, `claude/bosses-2-0`), and under each row
+Start here for Cragmuff, Tidelotl, Snoozaku, Inkpurr, the Storm Twins and
+Lumiwick. The new attacks on the bosses' new bodies (Bosses 2.0, `claude/bosses-2-0`), and under each row
 today's attack on today's body, at the same moments of the same recorded fight:
 High, 844×390. Five moments: 0.1 s before the strike, then 0.05, 0.25, 0.6 and
 1.2 s after it. A new chapter, a defeat, a solved dream and an island that sinks
@@ -32,6 +32,10 @@ More of each, all on the new bodies:
 - `storm-twins/rope-every-way.webp`: Link Beam's rope at every slope, round a
   post and snapped, High. `storm-twins/four-raiders.webp`: four raiders inside
   each attack; the captions say High or Low.
+- `lumiwick/endings.webp`: how each attack that leaves something ends, up to 3 s
+  after its hit, High then Reduce motion. Wax that still burns stays on top of
+  what a hit leaves. `lumiwick/four-raiders.webp`: four raiders inside the
+  attacks, High.
 - `tidelotl/high-wave-1x-and-3x.webp`: the high wave as a player sees it, and
   its crest, foot and ends at 3×.
 - `tidelotl/bubbles-1x-today-and-new.webp`: Bubble Barrage at 1×, today's on
