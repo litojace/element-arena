@@ -305,6 +305,10 @@ describe.each(IDS)("%s", (id) => {
     // rarity did before the redraw (docs/shop-auras.md, "What it costs").
     // `work` is what those timings came down to over all 13: how long its
     // triangles' edges are, and each triangle as much as 14 units of edge.
+    // The Legendary ones are just above the Ember aura (27,633), the heaviest:
+    // six on High took 3.13 ± 0.22 ms a frame, the old Nightmote 3.25 ± 0.20,
+    // taking turns on a cloud container (4 cores, 2.1 GHz, drawn on the CPU;
+    // 23 Dec 2026). Time a heavier one like that before raising a limit.
     const most = {
       rare: { triangles: 850, area: 18_500, work: 26_000 },
       epic: { triangles: 520, area: 15_000, work: 19_500 },
