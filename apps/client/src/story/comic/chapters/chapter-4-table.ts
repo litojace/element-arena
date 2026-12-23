@@ -253,8 +253,9 @@ export const hearNothing: ComicPanel = {
   ...NEST,
   ms: 5600,
   camera: {
-    from: { x: 0, y: -2, zoom: 1.36 },
-    to: { x: 0, y: -8, zoom: 1.6 },
+    // (Round all of them, to the last beak.)
+    from: { x: 0, y: 1, zoom: 1.26 },
+    to: { x: 0, y: -3, zoom: 1.4 },
     ms: 5200,
   },
   actors: [
@@ -326,8 +327,9 @@ export const weFindIt: ComicPanel = {
   ...NEST,
   ms: 4400,
   camera: {
-    from: { x: 12, y: -5, zoom: 1.5 },
-    to: { x: 14, y: -8, zoom: 1.6 },
+    // On the two who speak, up to Astrabun: Auralynx is out of the picture.
+    from: { x: 27, y: -7, zoom: 1.6 },
+    to: { x: 26, y: -10, zoom: 1.7 },
     ms: 4000,
   },
   actors: [
@@ -362,13 +364,14 @@ export const weFindIt: ComicPanel = {
 };
 
 /** Where the page on what is out there leaves the camera, its next's start. */
-const NEAR_THE_TEA = { x: -14, y: -8, zoom: 1.6 };
+const NEAR_THE_TEA = { x: -24.8, y: -10, zoom: 1.75 };
 /** Auralynx says what is out there … */
 export const everySong: ComicPanel = {
   ...NEST,
   ms: 3800,
   camera: {
-    from: { x: -12, y: -5, zoom: 1.5 },
+    // From Tidefin's tail to the lamps: Wombolder is out of the picture.
+    from: { x: -26.2, y: -7, zoom: 1.65 },
     to: NEAR_THE_TEA,
     ms: 3600,
   },
@@ -402,7 +405,7 @@ export const theWrongNote: ComicPanel = {
   cues: [{ at: 2900, cue: "cup" }],
   camera: {
     from: NEAR_THE_TEA,
-    to: { x: -20, y: -14, zoom: 1.85 },
+    to: { x: -23.4, y: -14, zoom: 1.85 },
     ms: 3800,
   },
   actors: [
