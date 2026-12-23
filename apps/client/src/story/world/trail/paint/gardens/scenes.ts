@@ -23,6 +23,8 @@ const lawn = (kind: PropKind, along: number, size = 1) =>
 /** A tree standing back from the road. */
 const tree = (kind: PropKind, along: number, back: number, size = 1) =>
   far(kind, along, back, size, "trees");
+/** Out past its house's end, in the gap between two scenes. */
+const inGap = (item: SceneItem): SceneItem => ({ ...item, between: true });
 
 export const GARDENS_SCENES = {
   // The jetty: Tidefin's boat tied up, the quay's first lantern.
@@ -79,7 +81,7 @@ export const GARDENS_SCENES = {
   workshop: [
     far("workshop", -182, 12, 1.02, "houses"),
     far("lanternLine", 181, 8, 1),
-    tree("cherry", -178, 130, 1.05),
+    inGap(tree("cherry", -237, 156, 0.7)),
     tree("evergreen", 200, 180, 0.95),
     lawn("shrub", -170),
     lantern(170),
@@ -88,7 +90,7 @@ export const GARDENS_SCENES = {
   teahouse: [
     far("teahouse", -250, 12, 1),
     far("bridge", 226, 32, 1.05),
-    tree("maple", -186, 96, 1.05),
+    tree("maple", -167, 164, 0.96),
     tree("cherry", 172, 78, 1.1),
     tree("evergreen", 200, 160, 0.95),
     lawn("lilyPond", 172, 0.9),
