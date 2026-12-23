@@ -200,8 +200,8 @@ export const CHAPTER_3_YARD: Comic = {
           width: 1,
           ms: 3800,
           camera: {
-            from: { x: 0, y: 0, zoom: 1.24 },
-            to: { x: 0, y: 0, zoom: 1.24 },
+            from: { x: 0, y: -9, zoom: 1.24 },
+            to: { x: 0, y: -9, zoom: 1.24 },
             ms: 3000,
           },
           actors: [

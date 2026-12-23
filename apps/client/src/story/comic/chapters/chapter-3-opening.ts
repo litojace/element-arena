@@ -24,7 +24,7 @@ const BOW = { x: -19, up: -5 };
 const LANTERN = { x: 47, bottom: -23, height: 82 };
 const PHFF = { at: 1000, ms: 600 };
 
-const HEDGE = { x: 18, bottom: 14, height: 44 };
+const HEDGE = { x: 18, bottom: 9.3, height: 48.7 };
 
 /** Panel 3b, Duskveil close up; which of the two you get is your reply's. */
 const close = (

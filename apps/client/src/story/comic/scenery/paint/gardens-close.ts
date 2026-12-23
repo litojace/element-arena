@@ -8,7 +8,7 @@
  *   the end of it; `-lit`: Duskveil's lantern behind it;
  *   `gardens-held-lantern`: that lantern, held up under its chin.
  */
-import { css, hex, rng, type Ctx, type RGB } from "./brush";
+import { css, hex, rng, tone, type Ctx, type RGB } from "./brush";
 import { duskveilLantern, OWN, OWN_FLAME } from "./duskveil-lantern";
 import { rod, type Pt } from "./gardens-build";
 import { stoneLantern } from "./gardens-lanterns";
@@ -58,11 +58,64 @@ const FLAME: ScenePicture = {
 /** The hedge's top at its left end, its right end, and how deep it is. */
 const HEDGE = { left: -20, right: 1700, top: 90, back: 44, foot: 452 };
 
+/** How far its end, cut square, goes back from us. */
+const END = 70;
+
+/** Its foot line at `x`, going back round the corner past its front end. */
+const footAt = (x: number) =>
+  HEDGE.foot - Math.max(0, ((x - HEDGE.right) / END) * HEDGE.back);
+
+/** Its own dark on the ground: deepest under the leaves, gone by the path. */
+function hedgeShade(c: Ctx) {
+  const { left, right } = HEDGE;
+  for (const [below, blur, a] of [
+    [38, 15, 0.5],
+    [14, 6, 0.75],
+  ] as const) {
+    c.save();
+    c.filter = `blur(${blur}px)`;
+    c.beginPath();
+    c.moveTo(left - 60, HEDGE.foot - 40);
+    c.lineTo(left - 60, HEDGE.foot + below);
+    c.lineTo(right, HEDGE.foot + below);
+    c.lineTo(right + END + below * 0.6, footAt(right + END) + below * 0.5);
+    c.lineTo(right + END, footAt(right + END) - 40);
+    c.closePath();
+    c.fillStyle = css(tone(GARDEN.hedgeDeep, -0.6), a);
+    c.fill();
+    c.restore();
+  }
+}
+
+/**
+ * Its foot in the grass, where the shears don't reach: low leaves past the
+ * line, then grass in two rows, the nearer one taller and further apart.
+ */
+function hedgeFoot(c: Ctx) {
+  const { left, right, foot } = HEDGE;
+  const corner: Pt = [right + END - 6, footAt(right + END) + 2];
+  sprigs(c, [left, foot + 4], [right, foot + 4], 26, 31, GARDEN.hedgeDeep);
+  sprigs(c, [right, foot + 4], corner, 24, 33, GARDEN.hedgeDeep);
+  const r = rng(21);
+  for (const { step, down, size } of [
+    { step: 13, down: 5, size: 22 },
+    { step: 29, down: 15, size: 32 },
+  ])
+    for (let x = left; x < right + END; x += step * (0.6 + r() * 0.8))
+      tuft(
+        c,
+        x,
+        footAt(x) + down + r() * 7,
+        size * (0.7 + r() * 0.6),
+        Math.floor(r() * 999),
+      );
+}
+
 function hedge(c: Ctx) {
   const { left, right, top, back, foot } = HEDGE;
-  // Its end is cut square and turns away from us.
-  const [dx, dy] = [70, back];
+  const [dx, dy] = [END, back];
   const at = (x: number, y: number): Pt => [x, y];
+  hedgeShade(c);
   grown(
     c,
     [
@@ -111,15 +164,11 @@ function hedge(c: Ctx) {
     15,
     GARDEN.hedgeDeep,
   );
-  // Grass against its foot, where the shears don't reach.
-  const r = rng(21);
-  for (let x = left; x < right + dx; x += 34) {
-    const y = foot + 4 - Math.max(0, ((x - right) / dx) * dy);
-    tuft(c, x + r() * 20, y + r() * 8, 20 + r() * 12, Math.floor(r() * 99));
-  }
+  hedgeFoot(c);
 }
 
-const PICTURE = { w: 1840, h: 470 };
+/** Room under its foot for its shade on the path. */
+const PICTURE = { w: 1840, h: 520 };
 /** Duskveil's lantern, low behind the hedge: only its light shows. */
 const BEHIND: Lamp = {
   x: 1280,
