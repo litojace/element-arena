@@ -6,6 +6,7 @@ import spireUrl from "./music/spire.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
+import { DECODES, type DecodeLine } from "./music/decode-line";
 import { pvpSong } from "./music/pvp-song";
 
 /**
@@ -95,8 +96,7 @@ export async function readSong(response: Response) {
  * the last. All of them would take about 229 MB: too much for an older
  * iPhone (docs/music.md, "Loading and memory").
  *
- * One song decodes at a time: iOS's WebKit has failed and crashed decoding
- * several at once (WebKit bug 227636), and a room asks for four. A decode
+ * One song decodes at a time (music/decode-line.ts), and a room asks for four. A decode
  * that fails at 32 kHz is tried again at the audio context's own rate. A
  * failed download or decode is tried again the next time it is asked for:
  * nothing turns the recordings off for good (it used to, and the iPhone
@@ -110,9 +110,10 @@ export class MusicLibrary {
   private failed = new Set<MusicTheme>();
   /** The battle track asked for last: the one kept. */
   private battle?: MusicTheme;
-  /** The decodes, one after another (the downloads run side by side). */
-  private queue: Promise<unknown> = Promise.resolve();
-  constructor(private fetcher: MusicFetcher = fetchBytes) {}
+  constructor(
+    private fetcher: MusicFetcher = fetchBytes,
+    private line: DecodeLine = DECODES,
+  ) {}
   /** Whether recordings can play here (a test turns them off). */
   get on() {
     return !!this.fetcher;
@@ -159,12 +160,10 @@ export class MusicLibrary {
         // Each download decodes after the ones that came before it; a
         // battle track no longer wanted by then (a raid room asked for the
         // raid's) isn't decoded at all.
-        const decoded = this.queue.then(() => {
+        return this.line.run(async () => {
           if (isBattleTheme(theme) && theme !== this.battle) throw UNWANTED;
           return decodeSong(context, data);
         });
-        this.queue = decoded.catch(() => undefined);
-        return decoded;
       })
       .then((buffer) => {
         this.keep(theme, buffer);

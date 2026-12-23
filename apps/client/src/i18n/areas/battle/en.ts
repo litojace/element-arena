@@ -54,7 +54,8 @@ export const battle = {
   "battle.picker.note": "Pick one to run it back with.",
 
   "battle.prism.turn": "Turn mirror",
-  "battle.prism.turn.title": "Attack the nearby mirror to rotate it 45°",
+  "battle.prism.turn.title":
+    "Turn the nearby mirror 45°. Attacks don't move it.",
   "battle.prism.away": "Look away",
   "battle.prism.away.title": "Hold to aim away from Prismell during Glare",
 

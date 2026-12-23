@@ -14130,15 +14130,29 @@ body.battle-active #arena-overlay#arena-overlay.is-countdown:not(:empty) {
 }
 #raid-prism-controls .prism-icon svg {
   display: block;
-  width: 1.15em;
-  height: 1.15em;
+  width: 1.6em;
+  height: 1.6em;
+}
+/* Each shape's ink edge, and the marks cut into its light shapes. */
+#raid-prism-controls .prism-edge {
+  fill: none;
+  stroke: var(--prism-ink, #14223b);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#raid-prism-controls .prism-pupil {
+  fill: var(--prism-ink, #14223b);
+}
+#raid-prism-controls .prism-tint {
+  fill: var(--prism-act, #14223b);
+  opacity: 0.55;
 }
 
 /* ── Contextual boss actions on phones (owner, 20 Nov 2026; moved and
-   both shown, 24 Nov 2026) ──
-   Prismatail's Turn mirror and Look away sit side by side in the court's
-   free top-right corner, left of the target button (mobile-input.ts
-   contextPair), both always showing. Turn mirror dims while no mirror is in
+   both shown, 24 Nov 2026; round Dash, 22 Dec 2026) ──
+   Prismatail's Turn mirror and Look away stand round Dash (mobile-input.ts
+   pairArc), or in a row left of the target button on a squat screen
+   (contextPair), both always showing. Turn mirror dims while no mirror is in
    reach; Look away lights up while Glare winds up, with the wind-up as a
    gold ring. Each icon is centred on its circle exactly (a drawn icon in a
    box over the whole button). */
@@ -14184,14 +14198,16 @@ body.battle-active.touch-mode.battle-raid
   background: #14223bf0;
   color: #ffebaf;
   font-size: 0;
+  /* Never see-through as the skills are: lit, it has to stand out. */
+  opacity: 1;
   pointer-events: auto;
   transition:
     background-color 0.15s ease-out,
     border-color 0.15s ease-out,
     box-shadow 0.15s ease-out;
 }
-/* A bigger screen (mobile-input.ts pairArc): round Dash, Look away in the
-   box's bottom-left corner and Turn mirror in its top-right one. */
+/* Round Dash (mobile-input.ts pairArc): Look away in the box's bottom-left
+   corner and Turn mirror in its top-right one. */
 body.battle-active.touch-mode.battle-raid
   .touch-context.is-arc
   #raid-prism-controls.is-context
@@ -14222,7 +14238,6 @@ body.battle-active.touch-mode.battle-raid
   #raid-prism-controls.is-context
   button:not([data-ready]) {
   --shown: 50%;
-  opacity: 1;
   border-color: color-mix(in srgb, #e5cc89 var(--shown), transparent);
   background: color-mix(in srgb, #14223bf0 var(--shown), transparent)
     padding-box;
@@ -14254,8 +14269,8 @@ body.battle-active.touch-mode.battle-raid
   #raid-prism-controls.is-context
   .prism-icon
   svg {
-  width: 48%;
-  height: 48%;
+  width: 68%;
+  height: 68%;
 }
 body.battle-active.touch-mode.battle-raid
   .touch-context
