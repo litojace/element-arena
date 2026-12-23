@@ -46,6 +46,14 @@ settled by the session that knows them.
   Read, not run here. `painted/inputs/` will conflict: take either side, then
   run `scripts/boss-redesign/pictures.ts` and commit what it writes.
 
+**Tried on 23 Dec:** main `64ad0eeb8`, Champions `d48e1a1b0` and this branch
+`d0d2416b9` in one copy: Bosses merged without a conflict, the typecheck is
+clean, and 8,758 unit tests pass. Two fail, both asking for painted or measured
+files to be made again after the merge: `plaza-painted` and
+`redesign-bounds-fresh` (132 champion looks). Each test prints its command. In
+`animation/rig-raster.ts`, take Champions' side: it replaces main's `handOver`
+on purpose.
+
 `scripts/merge-lane.mjs` and CI compare a branch with `origin/main`: a PR into
 the collecting branch may be judged on all of 2.0. Check that before the first.
 
