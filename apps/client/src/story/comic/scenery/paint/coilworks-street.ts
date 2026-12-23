@@ -176,7 +176,7 @@ const EAST = row("east", [
 const LAUNDRY = { x: 2800, y: 660, w: 560, h: 330 } as const;
 
 /** Auntie Rinse's laundry: a low vault, drums turning behind round glass. */
-function laundry(c: Ctx) {
+export function laundry(c: Ctx) {
   const { x, y, w, h } = LAUNDRY;
   const top = y - h;
   form(
@@ -344,7 +344,7 @@ const SOCKS: readonly (readonly [number, "west" | "east"])[] = [
 ];
 const SOCK = 62;
 
-function washing(c: Ctx) {
+export function washing(c: Ctx) {
   for (const [x, top] of [LINE_FROM, LINE_TO]) {
     stormShade(c, (s) => underfoot(s, x, 668, 60));
     pole(c, x, 668, 668 - top + 26, 15);

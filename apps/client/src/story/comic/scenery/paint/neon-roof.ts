@@ -36,7 +36,7 @@ import type { ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-const NEON = {
+export const NEON = {
   pink: [255, 58, 168] as RGB,
   cyan: [38, 226, 255] as RGB,
   amber: [255, 190, 64] as RGB,
@@ -185,7 +185,7 @@ const MARKS: Record<Mark, (p: Ctx, s: number) => void> = {
 };
 
 /** A sign on its frame, standing on the parapet: a dark board and its marks. */
-function sign(
+export function sign(
   c: Ctx,
   x: number,
   foot: number,
@@ -240,7 +240,7 @@ function sign(
   });
 }
 
-function parapet(c: Ctx) {
+export function parapet(c: Ctx) {
   slab(c, -10, CAP, W + 20, FOOT - CAP, mix(NEON.brick, COIL.night, 0.25), {
     line: 0,
     grain: 0.6,
@@ -399,7 +399,7 @@ function hatch(c: Ctx, x: number, y: number) {
 }
 
 /** The roof's water tank on its stand, as the court's. */
-function waterTank(c: Ctx, x: number, y: number, s: number) {
+export function waterTank(c: Ctx, x: number, y: number, s: number) {
   stormShade(c, (h) => underfoot(h, x, y, s * 1.1));
   for (const d of [-0.4, -0.14, 0.14, 0.4])
     slab(c, x + d * s - 6, y - s * 0.56, 12, s * 0.56, COIL.iron, {
@@ -441,7 +441,7 @@ function waterTank(c: Ctx, x: number, y: number, s: number) {
   );
 }
 
-function acUnit(c: Ctx, x: number, y: number, s: number) {
+export function acUnit(c: Ctx, x: number, y: number, s: number) {
   stormShade(c, (h) => footprint(h, x, y + 8, s * 1.05, 26));
   slab(c, x - s / 2, y - s * 0.72, s, s * 0.72, COIL.steel, {
     line: 2.5,

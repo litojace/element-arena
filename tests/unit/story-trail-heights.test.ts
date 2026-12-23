@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { freshStoryState } from "../../apps/client/src/story/world/world-model";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import {
+  spanOf,
+  standsOn,
+  stonesOf,
+} from "../../apps/client/src/story/world/trail/paint/heights/stones";
+import type { HeightsKind } from "../../apps/client/src/story/world/trail/paint/heights/shapes";
+import {
+  frontRim,
+  onTurf,
+  rockFoot,
+  rockUnder,
+} from "../../apps/client/src/story/comic/scenery/paint/heights-outline";
+import {
+  meadowSpots,
+  rootsOf,
+} from "../../apps/client/src/story/comic/scenery/paint/heights-stones";
+import { rng } from "../../apps/client/src/story/comic/scenery/paint/brush";
+import { LOOKOUT } from "../../apps/client/src/story/world/trail/paint/heights/land";
+import { trailStops } from "../../apps/client/src/story/world/world-model";
+import { wayLayout } from "../../apps/client/src/story/world/trail/trail-way";
+import {
+  trailFrame,
+  toUnits,
+} from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
+import type { PropKind } from "../../apps/client/src/story/world/trail/paint/trail-props";
+
+// Dozy Heights' road runs from one floating stone to the next: whatever
+// stands beside it must have turf under it, never cloud (the first painting
+// had trees and lamps out past the stones' ends).
+const AIRBORNE: readonly HeightsKind[] = ["airship", "perch"];
+/** What stands on the dock's planks, west of the first stone. */
+const ON_DOCK: readonly HeightsKind[] = ["bollard", "barrel", "coil"];
+const isOneOf = (kinds: readonly PropKind[], kind: PropKind) =>
+  kinds.includes(kind);
+
+describe("Dozy Heights' trail", () => {
+  const chapter = STORY_CHAPTERS.find((c) => c.id === "c4")!;
+  const frame = trailFrame(chapter);
+  const stones = stonesOf(frame);
+
+  it("stands every thing on a stone's turf", () => {
+    const adrift = placeScenes(frame)
+      .placements.filter(
+        (p) => !isOneOf(AIRBORNE, p.kind) && !isOneOf(ON_DOCK, p.kind),
+      )
+      .filter((p) => {
+        // What touches the ground is its middle: a tree's trunk, a wall.
+        const half = ((p.box.x1 - p.box.x0) / 2) * 0.4;
+        return !stones.some((s) => standsOn(s, p.x, p.y, half));
+      })
+      .map(
+        (p) =>
+          `${frame.ids[p.stop]}'s ${p.kind} at ${Math.round(p.x)}, ${Math.round(p.y)}`,
+      );
+    expect(adrift).toEqual([]);
+  });
+
+  // Chapter 4's comics after its Keeper stood at the island's very tip, on
+  // grass (22 Dec): the road and the turf run on past the last of them.
+  it("runs its road under every comic after the Keeper", () => {
+    const [state] = freshStoryState([chapter]).chapters;
+    const { spots, keeper } = wayLayout(trailStops(chapter, state, new Set()));
+    const last = stones[stones.length - 1];
+    expect(spots.length - 1).toBeGreaterThan(keeper);
+    for (const spot of spots.slice(keeper + 1)) {
+      const [x, y] = toUnits(spot);
+      expect(x + 60).toBeLessThan(toUnits(spots[keeper])[0] + LOOKOUT);
+      expect(standsOn(last, x, y, 60)).toBe(true);
+    }
+  });
+
+  // Grass stood in the sky past the last island's rim (22 Dec): the meadow
+  // was sown in an ellipse, the island's end was slimmer.
+  it("sows every tuft and flower inside its stone's own rim", () => {
+    // And in plain ovals, whose rim wears in the furthest.
+    const ovals = Array.from({ length: 12 }, (_, seed) => ({
+      ...stones[0],
+      full: 1,
+      seed,
+    }));
+    for (const s of [...stones, ...ovals]) {
+      const feet = meadowSpots(s, 900, rng(s.seed + 21));
+      expect(feet.length).toBeGreaterThan(400);
+      expect(feet.filter(([x, y]) => !onTurf(s, x, y, 4))).toEqual([]);
+    }
+  });
+
+  it("hangs every root over rock, never past where it has ended", () => {
+    for (const s of stones) {
+      const front = frontRim(s),
+        foot = rockFoot(s, front);
+      const roots = rootsOf(s, front, foot, rng(s.seed + 40));
+      expect(roots.length).toBeGreaterThan(1);
+      for (const { x, y, long } of roots)
+        expect(long).toBeLessThan(rockUnder(foot, x, y));
+      // Rock under the turf right out to both ends.
+      const [west, east] = [front[0][0], front[front.length - 1][0]];
+      expect(foot[foot.length - 1][0] - west).toBeLessThan(s.rx * 0.05);
+      expect(east - foot[0][0]).toBeLessThan(s.rx * 0.05);
+    }
+  });
+
+  it("leaves room for a bridge between every two stones", () => {
+    const spans = stones.map(spanOf);
+    spans.slice(1).forEach(([start], i) => {
+      expect(start - spans[i][1]).toBeGreaterThan(80);
+    });
+  });
+});

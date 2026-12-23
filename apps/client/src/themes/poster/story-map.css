@@ -705,12 +705,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* A small phone held sideways: eight name plates don't fit round the
-   Spire, so a locked region shows its art and note only; the card beside
-   the map names the one picked. */
+/* A small phone held sideways: seven name plates don't fit round the
+   Spire, so each region has one line under its art: the chosen one its
+   name (the card beside the map counts its stars), the others their
+   stars. */
 @media (max-height: 420px) and (max-width: 900px) {
-  :root[data-ui="poster"] .wm-region.is-locked .wm-name {
+  :root[data-ui="poster"] .wm-region:not(.is-picked) .wm-name,
+  :root[data-ui="poster"] .wm-region.is-picked .wm-count {
     display: none;
+  }
+  :root[data-ui="poster"] .wm-region.is-picked .wm-name {
+    max-width: none;
+    white-space: nowrap;
   }
 }
 /* A desktop: the same map, larger (mobile landscape is the size it is

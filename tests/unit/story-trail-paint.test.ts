@@ -17,7 +17,26 @@ import {
   placeScenes,
   sceneSpan,
 } from "../../apps/client/src/story/world/trail/paint/trail-placement";
-import { PROP_SHAPES } from "../../apps/client/src/story/world/trail/paint/trail-props";
+import { toUnits } from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import {
+  isPainted,
+  wayLayout,
+} from "../../apps/client/src/story/world/trail/trail-way";
+import {
+  freshStoryState,
+  trailStops,
+} from "../../apps/client/src/story/world/world-model";
+import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
+import {
+  bankAt,
+  banksOf,
+  billowsOf,
+} from "../../apps/client/src/story/world/trail/paint/heights/cloud-sea";
+import { cleatsOf } from "../../apps/client/src/story/world/trail/paint/heights/moorings";
+import {
+  PLACE_SHAPES,
+  PROP_SHAPES,
+} from "../../apps/client/src/story/world/trail/paint/trail-props";
 import { depthScale } from "../../apps/client/src/story/world/trail/paint/trail-camera";
 
 // The story trails' landscapes are painted once, by scripts/trail-paint, and
@@ -37,7 +56,66 @@ const tsFiles = (dir: string): string[] =>
         : [],
   );
 
+/** Older ones a small comic's ring touches: this list may only shrink. */
+const RING_KNOWN: Record<string, string[]> = {
+  c1: [
+    "stop 2: rock 42",
+    "stop 4: amber 17",
+    "stop 5: rock 27",
+    "stop 7: drum 21",
+    "stop 8: bush 22",
+    "stop 10: fence 15",
+    "stop 11: bush 23",
+    "stop 13: fence 15",
+    "stop 14: rock 16",
+    "stop 14: scree 49",
+    "stop 16: rock 23",
+    "stop 16: scree 51",
+    "stop 17: bush 19",
+    "stop 19: rock 25",
+  ],
+  // Laid before these chapters' comics were as many as they are now; their
+  // own branches move them at their next painting.
+  c2: [
+    "stop 4: scallop 57",
+    "stop 5: mooring 12",
+    "stop 11: reeds 47",
+    "stop 11: seedling 63",
+  ],
+  c3: [
+    "stop 2: shrub 47",
+    "stop 2: shrub 40",
+    "stop 2: topiaryCat 59",
+    "stop 4: topiaryCat 25",
+    "stop 5: topiaryCat 51",
+    "stop 5: lilyPond 50",
+    "stop 6: stoneLantern 3",
+    "stop 6: lilyPond 51",
+    "stop 8: shrub 54",
+    "stop 8: lilyPond 52",
+    "stop 10: stoneLantern 9",
+    "stop 10: shrub 20",
+    "stop 10: shrub 40",
+    "stop 11: shrub 20",
+    "stop 13: shrub 36",
+    "stop 15: lilyPond 50",
+    "stop 16: lilyPond 53",
+    "stop 16: topiaryCat 59",
+    "stop 17: topiaryCat 17",
+    "stop 19: shrub 19",
+    "stop 22: topiaryCat 0",
+  ],
+  c4: ["stop 6: cloudSheep 40"],
+};
+
 describe("the story trails' painted pictures", () => {
+  // Chapter 4's cloud sheep once took the meadow sheep's name, and would
+  // have stood in chapter 1's meadow at its next painting.
+  it("give each kind of prop to one place only", () => {
+    const kinds = PLACE_SHAPES.flatMap((shapes) => Object.keys(shapes));
+    expect(kinds.filter((kind, i) => kinds.indexOf(kind) !== i)).toEqual([]);
+  });
+
   const noted = JSON.parse(readFileSync(PAINTED_DIR + "inputs.json", "utf8"));
 
   it("are of the painters, layout and chapters as they are now", () => {
@@ -122,7 +200,7 @@ describe("the story trails' painted pictures", () => {
 
       it("keep each scene inside its own span, apart from its neighbours'", () => {
         for (const p of placements) {
-          const span = sceneSpan(frame, p.stop);
+          const span = sceneSpan(frame, p.stop, p.between);
           expect(
             p.box.x0,
             `${frame.ids[p.stop]} ${p.kind}`,
@@ -176,6 +254,26 @@ describe("the story trails' painted pictures", () => {
         expect(bad).toEqual([]);
       });
 
+      // A selected comic's ring is as big as a stop's (72 units out on a
+      // small phone): two sheep lay half under chapter 4's (22 Dec).
+      it("keep what stands before the road clear of the small comics' rings", () => {
+        const [state] = freshStoryState([chapter]).chapters;
+        const stops = trailStops(chapter, state, new Set());
+        const bad: string[] = [];
+        wayLayout(stops).spots.forEach((at, i) => {
+          if (isPainted(stops, i)) return;
+          const [x, y] = toUnits(at);
+          for (const { kind, box } of placements) {
+            if (box.y1 < y) continue;
+            const dx = Math.max(box.x0 - x, x - box.x1, 0),
+              dy = Math.max(box.y0 - y, 0);
+            const near = Math.hypot(dx, dy);
+            if (near < 66) bad.push(`stop ${i}: ${kind} ${Math.round(near)}`);
+          }
+        });
+        expect(bad).toEqual(RING_KNOWN[chapter.id] ?? []);
+      });
+
       it("size everything by its depth: nearer is bigger", () => {
         for (const p of placements) {
           const own = p.k / depthScale(p.y);
@@ -185,6 +283,55 @@ describe("the story trails' painted pictures", () => {
       });
     },
   );
+
+  // The ice boulder stands on the frozen pool, farther back than its near
+  // bank: painted by distance alone the pool covered the boulder's foot.
+  it("paints what lies flat before what stands on it", () => {
+    const boulder = { kind: "iceBoulder", y: 100 } as const;
+    const pool = { kind: "frostPool", y: 120 } as const;
+    const reeds = { kind: "reeds", y: 60 } as const;
+    expect(paintOrder([boulder, pool, reeds])).toEqual([pool, reeds, boulder]);
+  });
+
+  // Owner, 22 Dec, on the sea of cloud: "đỡ bị thành từng cục rời rạc" (no
+  // more separate lumps). Each bank is one unbroken mass across the trail,
+  // and mist or the next bank fills what lies between two.
+  it("runs every bank of the cloud sea unbroken across the trail", () => {
+    const w = 3000;
+    const banks = banksOf(306, 850);
+    for (const [i, bank] of banks.entries()) {
+      const billows = billowsOf(bank, 0, w);
+      for (let x = 0; x <= w; x += 4) {
+        const { foot, rise } = bankAt(bank, x);
+        // Solid from its crown to its foot: no sky, no dark gap in it.
+        for (const part of [0.55, 0.3, 0]) {
+          const y = foot - rise * part;
+          expect(
+            billows.some((b) => Math.hypot(x - b.x, y - b.y) < b.r),
+            `bank ${i} at x ${x}, ${part} up`,
+          ).toBe(true);
+        }
+      }
+    }
+  });
+
+  // Chapter 4's airship floated free beside its dock (22 Dec): it hangs from
+  // nothing, so a rope to a post on the deck says what holds it.
+  it("moors every airship to a post for each end of its gondola", () => {
+    for (const chapter of STORY_CHAPTERS) {
+      const { placements } = placeScenes(trailFrame(chapter));
+      const posts = placements
+        .filter((p) => p.kind === "bollard")
+        .sort((a, b) => a.x - b.x);
+      for (const ship of placements.filter((p) => p.kind === "airship"))
+        cleatsOf(ship).forEach(([x, y], i) => {
+          expect(posts[i], `${chapter.id}: post ${i}`).toBeDefined();
+          // Right under its end, near enough for the rope to hang.
+          expect(Math.abs(posts[i].x - x)).toBeLessThan(40);
+          expect(posts[i].y).toBeGreaterThan(y);
+        });
+    }
+  });
 
   it("the game never paints a trail itself", () => {
     // Only the script loads the painters: nothing the game loads imports them.

@@ -19,16 +19,8 @@ import {
   type RGB,
 } from "../../../../comic/scenery/paint/brush";
 import { VALE } from "../../../../comic/scenery/paint/palette";
+import type { Stand } from "../stand";
 import { amber, planks, redRock, stoneFace } from "./materials";
-
-export interface Stand {
-  x: number;
-  y: number;
-  k: number;
-  seed: number;
-  haze: number;
-  flip: boolean;
-}
 
 /** A column on its plinth: whole with its capital, or snapped off. */
 export function column(c: Ctx, s: Stand, broken: boolean) {

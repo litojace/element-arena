@@ -116,7 +116,7 @@ function wagon(c: Ctx, x: number, y: number, w: number, col: RGB) {
 export const LID = { x: W * 0.385, y: 372, w: 560 } as const;
 
 /** The big transformer, close: ribbed tank, bushings aside, a flat lid. */
-function bigTransformer(c: Ctx) {
+export function bigTransformer(c: Ctx) {
   const { x, y, w } = LID;
   const foot = H * ROAD_TOP - 18;
   stormShade(c, (s) => footprint(s, x, foot + 22, w * 1.16, 54));
