@@ -121,3 +121,10 @@ The two pages of Plan A that had no YOU in them, with YOU back (`648d3ab79`),
 at 667x375. `six-languages.webp`: the plan on top, "It's only a copy" below;
 Vietnamese, English, Spanish, then Japanese, Korean, Chinese. Pages 13 and 17
 of `26-whole-chapter/` are these too.
+
+`whose-words-1.webp`, `whose-words-2.webp`: every page changed so that no
+bubble without a tail of its own hangs over somebody else, at 667x375, in
+Vietnamese, English, Spanish, Japanese, Korean, Chinese. First sheet: Plan A's
+tunnel and first page, the gate, About Echoes. Second: the well at dusk, the
+opening's question, the canyon coach, Cragmuff. They replace the tunnel page
+in `six-languages.webp`.
