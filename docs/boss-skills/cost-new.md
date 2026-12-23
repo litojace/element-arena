@@ -203,3 +203,9 @@ and the braziers are Chapter 6's own drawings, listed so the table is whole.
 Heat Mark's flat color is 0.39 for one frame, as the wax of two marks comes over
 the last of their warnings, then 0.29. Bound Wicks' peak at High and Medium is
 the fire its bowls throw up as they pop; Low has none.
+
+With four raiders all casting:
+
+| Attack       | High: today → new | Low: today → new |
+| ------------ | ----------------- | ---------------- |
+| Flame Ring ★ | 0.89 → 1.05       | 0.68 → 0.72      |
