@@ -143,7 +143,7 @@ Heads: chapter 4 `bcd988222`, champions `751605dde`, bosses `f0273f3c8`. 68 page
 | bridge-03          | slivers of Astrabun at the panel's right edge, its ear and its head (today, its mallet)                    | the camera ends a little further left, on Mystowl                                      | Both |
 | dome-01, 03        | Astrabun's rounder head stood away from the telescope's eyepiece                                           | a step nearer                                                                          | 2.0  |
 | opening-04         | Mystowl's "Zzz" was cut by the panel's edge                                                                | under its head, whole                                                                  | Both |
-| bridge-04, nest-04 | a bubble lay on the star over Mystowl's ear                                                                | higher; on nest-04 it still touches the star at 667x375                                | 2.0  |
+| bridge-04, nest-04 | a bubble lay on the star over Mystowl's ear                                                                | higher, its tail between the two stars                                                 | 2.0  |
 
 Waiting for the new resting arms:
 

@@ -202,9 +202,9 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "mystowl",
               line: "story.ch4.bridge.goAndAsk",
-              left: 4,
-              right: 40,
-              top: 4,
+              left: 22,
+              right: 22,
+              top: 2,
               at: 500,
             },
           ],
