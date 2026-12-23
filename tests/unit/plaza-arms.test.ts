@@ -2,15 +2,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { risingArms } from "../../apps/client/src/animation/assets";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
-  redesignOf,
-  useRedesign,
-} from "../../apps/client/src/champion-redesign/registry";
-import {
+  freePaw,
   isArm,
   plazaArms,
   plazaDesign,
   plazaProp,
+  rodRaise,
   wingArms,
   type Arm,
   type ArmPose,
@@ -20,6 +19,8 @@ import {
   emotePose,
   restPose,
 } from "../../apps/client/src/plaza/plaza-emote-moves";
+import { gaitPose } from "../../apps/client/src/plaza/plaza-gait";
+import { rodHand } from "../../apps/client/src/plaza/plaza-rod-hand";
 import type { PlazaView } from "../../apps/client/src/plaza/plaza-view";
 
 // A 2.0 champion's arms are short and its head is wide: turned by the emote's
@@ -50,22 +51,6 @@ function play(id: CharacterId, key: string, view: PlazaView = "down") {
     );
   return frames;
 }
-/** Where the free (left) paw is, out from its shoulder at rest and down
- *  (art units); out is positive. */
-function freePaw(id: CharacterId, arm: ArmPose) {
-  const d = redesignOf(id)!,
-    paw = d.castHand?.down.at ?? d.armSeat!.down!.rest,
-    shoulder = d.pivots!.down!.armR!;
-  // The resting paw from its shoulder; the raised drawing hangs straight down.
-  const [out, down] = arm.raised
-    ? [0, 30]
-    : [paw[0] - shoulder[0], paw[1] - shoulder[1]];
-  const y = down * arm.scaleY,
-    cos = Math.cos(arm.rotation),
-    sin = Math.sin(arm.rotation);
-  return { out: out * cos + y * sin - arm.x * 2, down: y * cos - out * sin };
-}
-
 describe("a 2.0 champion's arms in a Plaza emote", () => {
   beforeEach(() => {
     for (const id of IDS) useRedesign(id, POLISHED[id]!);
@@ -86,19 +71,21 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     // (The designs are on only inside a test, so the list is made here.)
     const rising = IDS.filter((id) => risingArms(id, "down").includes("armL"));
     expect(rising.length).toBeGreaterThan(10);
-    for (const id of rising)
+    for (const id of rising) {
+      const redesign = plazaDesign(id)!;
       for (const key of Object.keys(EMOTE_MOVES)) {
         const arms = play(id, key).map((f) => f.armL);
         for (let i = 1; i < arms.length; i++) {
           if (arms[i].raised === arms[i - 1].raised) continue;
-          const a = freePaw(id, arms[i - 1]),
-            b = freePaw(id, arms[i]);
+          const a = freePaw(id, redesign, arms[i - 1])!,
+            b = freePaw(id, redesign, arms[i])!;
           expect(
-            Math.hypot(a.out - b.out, a.down - b.down),
+            Math.hypot(a.x - b.x, a.y - b.y),
             `${id} ${key}, frame ${i}`,
           ).toBeLessThan(16);
         }
       }
+    }
   });
 
   it.each(IDS)("%s: the drawings never flicker", (id) => {
@@ -167,6 +154,27 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     expect(cut("lumoth", "down")).toBeNull();
   });
 
+  it("holds the fishing rod in the free paw, clear of the head", () => {
+    for (const id of IDS) {
+      const hand = rodHand(id)!,
+        pose = gaitPose({
+          time: 0,
+          phase: 0,
+          walk: 0,
+          ground: 1,
+          view: "down",
+          id,
+          rod: true,
+        });
+      // Out past the cheek (about 20 px from the middle) and under it.
+      expect(hand.x, id).toBeGreaterThan(20);
+      expect(hand.x, id).toBeLessThan(36);
+      expect(hand.y, id).toBeGreaterThan(8);
+      expect(hand.y, id).toBeLessThan(26);
+      expect(pose.armL, id).toBe(rodRaise(id));
+    }
+  });
+
   it("the left view, which faces the other way, reaches the way it faces", () => {
     const pose = { ...restPose(), armR: 0.6 };
     const { armR } = plazaArms(
@@ -185,6 +193,7 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
 
 it("a champion that isn't redesigned turns its arms by the pose alone", () => {
   expect(plazaDesign("mystowl")).toBeUndefined();
+  expect(rodHand("voltkit")).toBeNull();
   for (const key of Object.keys(EMOTE_MOVES)) {
     const pose = emotePose(EMOTE_MOVES[key], 0.75, 1),
       arms = plazaArms(

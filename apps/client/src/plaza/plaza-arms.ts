@@ -122,6 +122,13 @@ export function wingArms(
   ];
 }
 
+/** How far the free paw is raised to hold a rod out over the water, clear of
+ *  the wide head: about level (more where a raise is held down, `beside`). */
+const ROD_RAISE = 1.25,
+  ROD_RAISE_BESIDE = 2.1;
+export const rodRaise = (id: CharacterId) =>
+  PLAZA_LIMBS[id]?.free ? ROD_RAISE_BESIDE : ROD_RAISE;
+
 /** The prop paw's range, for a champion that holds one (as rig.ts `propArm`). */
 export function plazaProp(id: CharacterId, redesign?: Redesign) {
   const prop: Redesign["propArm"] = redesign?.propArm ?? UPRIGHT_PROP_ARM[id];
@@ -153,17 +160,32 @@ const MOST_STRETCH = 1.25;
 /** From the shoulder to the palm of the raised drawing, which hangs straight
  *  down (art units; raised-arm.ts). */
 const RAISED_PALM = 30;
-/** Where the right paw rests from the front, seen from its shoulder: the angle
- *  out from straight down, and how far (of the raised drawing's length). */
-function restingPaw({ castHand, armSeat, pivots }: Redesign) {
+/** The right shoulder from the front, and its resting paw from there: how far
+ *  out and down (art units). */
+function restingPaw({ castHand, armSeat, pivots }: Redesign, id?: CharacterId) {
   const paw = castHand?.down.at ?? armSeat?.down?.rest,
-    shoulder = pivots?.down?.armR;
-  if (!paw || !shoulder) return null;
-  const dx = paw[0] - shoulder[0],
-    dy = paw[1] - shoulder[1];
+    shoulder = (id && WING_SHOULDER[id]) ?? pivots?.down?.armR;
+  return (
+    paw &&
+    shoulder && {
+      shoulder,
+      out: paw[0] - shoulder[0],
+      down: paw[1] - shoulder[1],
+    }
+  );
+}
+/** Where the free (left) paw of `arm` is from the front (art units). */
+export function freePaw(id: CharacterId, redesign: Redesign, arm: ArmPose) {
+  const rest = restingPaw(redesign, id);
+  if (!rest) return null;
+  const out = arm.raised ? 0 : rest.out,
+    down = (arm.raised ? RAISED_PALM : rest.down) * arm.scaleY,
+    cos = Math.cos(arm.rotation),
+    sin = Math.sin(arm.rotation);
   return {
-    angle: Math.atan2(dx, dy),
-    length: Math.min(MOST_STRETCH, Math.hypot(dx, dy) / RAISED_PALM),
+    // (Its slide is in rig units: two art units each.)
+    x: 2 * MIDDLE - rest.shoulder[0] + 2 * arm.x - (out * cos + down * sin),
+    y: rest.shoulder[1] + down * cos - out * sin,
   };
 }
 /** The raised drawing takes over with its paw where the resting one was, and
@@ -179,8 +201,14 @@ function meetRestingPaw(redesign: Redesign, arm: ArmPose, up: 1 | -1) {
         1,
         Math.max(0, (raise - RAISED_AT) / (RAISED_FULLY - RAISED_AT)),
       );
-  arm.rotation = up * (raise + rest.angle * left);
-  arm.scaleY = 1 + (rest.length - 1) * left;
+  // The raised drawing hangs straight down.
+  const angle = Math.atan2(rest.out, rest.down),
+    length = Math.min(
+      MOST_STRETCH,
+      Math.hypot(rest.out, rest.down) / RAISED_PALM,
+    );
+  arm.rotation = up * (raise + angle * left);
+  arm.scaleY = 1 + (length - 1) * left;
 }
 
 /** Both arms of `pose`. The pose keeps which are raised (`pose.raised`), so

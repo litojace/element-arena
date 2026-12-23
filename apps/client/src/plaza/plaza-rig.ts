@@ -565,6 +565,21 @@ export function plazaRigsRunning(on: boolean) {
     }
 }
 
+/** Art units → px from the feet, unmirrored (`s` and `top` as in
+ *  `drawPlazaRig`). */
+export function rigScale(s: number, top: number) {
+  const A = s / 200,
+    // Vertically, and the art y the feet sit on.
+    Ay = (s * PLAZA_SPRITE_TALL) / 202,
+    ground = -12 + (top * s) / Ay;
+  return {
+    A,
+    Ay,
+    tx: (ax: number) => (ax - 100) * A,
+    ty: (ay: number) => (ay - ground) * Ay,
+  };
+}
+
 /**
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
  * art's 200-unit width, `top` the sprite frame's top above the feet in
@@ -581,13 +596,8 @@ export function drawPlazaRig(
   top: number,
   face: number,
 ) {
-  const A = s / 200,
-    // Art units → px vertically, and the art y the feet sit on.
-    Ay = (s * PLAZA_SPRITE_TALL) / 202,
-    ground = -12 + (top * s) / Ay,
+  const { A, Ay, tx, ty } = rigScale(s, top),
     R = 2 * A; // a rig unit is half an art unit
-  const tx = (ax: number) => (ax - 100) * A,
-    ty = (ay: number) => (ay - ground) * Ay;
   g.save();
   g.translate(x, feet);
   if (face > 0) g.scale(-1, 1);

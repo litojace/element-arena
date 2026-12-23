@@ -81,7 +81,7 @@ export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART) * PLAZA_AURA_BOOST;
  */
 export const PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT;
 /** The champion a wearer's id names, if it names one. */
-const knownCharacter = (id?: string | null) =>
+export const knownCharacter = (id?: string | null) =>
   id && id in CHARACTERS ? (id as CharacterId) : undefined;
 /**
  * A champion's ground on the Plaza (ground.ts): how far below the feet its
