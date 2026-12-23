@@ -37,14 +37,16 @@ export function paintStillPiece(
   { slot, id }: WornPiece,
   champion: CharacterId,
 ) {
+  const piece = stillPiece(slot, id);
   const { x, y } = originOf(champion);
   const [under, over] = [behind, front].map((c) => {
     c.save();
-    c.translate(x, y);
+    // The fighter's own picture stays put, so what it stands on goes lower.
+    c.translate(x, y + piece.lift * RIG_UNIT);
     c.scale(RIG_UNIT, RIG_UNIT);
     return canvasGraphics(c) as unknown as G;
   });
   // With all its extras: painted once, it costs no frame.
-  stillPiece(slot, id).draw(under, over, { flat: MENU_GROUND_FLAT });
+  piece.draw(under, over, { flat: MENU_GROUND_FLAT });
   for (const c of [behind, front]) c.restore();
 }

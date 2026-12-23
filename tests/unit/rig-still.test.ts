@@ -44,11 +44,15 @@ function fight(
   champion: CharacterId = "voltkit",
 ) {
   const layers: ReturnType<typeof layer>[] = [];
+  const bodies: RigImage[] = [];
   const scene = {
     time: { now: 0 },
     textures: { exists: () => true },
     add: {
-      container: () => new RigImage(),
+      container: () => {
+        bodies.push(new RigImage());
+        return bodies.at(-1)!;
+      },
       graphics: () => {
         layers.push(layer());
         return layers.at(-1)!.g;
@@ -59,14 +63,15 @@ function fight(
   };
   const rig = new FighterRig(scene as any, champion, rigAssets(champion));
   const own = layers.length;
+  const body = bodies[0];
   let now = 16;
   return {
     /** Its ultimate goes off now. */
     trigger: () => rig.trigger("skill3", now, 1300),
-    /** Plays `ms`; what each frame showed: its own layers, and the still
-     *  piece's strength. */
+    /** Plays `ms`; what each frame showed: its own layers, the still
+     *  piece's strength, and where the body was. */
     play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
-      const frames: { fx: string[]; piece: number }[] = [];
+      const frames: { fx: string[]; piece: number; y: number }[] = [];
       for (const end = now + ms; now < end; now += 16) {
         const full: AnimationPose = {
           hp: 100,
@@ -84,6 +89,7 @@ function fight(
         frames.push({
           fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
+          y: body.y,
         });
       }
       return frames;
@@ -105,6 +111,17 @@ describe("Reduce motion in a fight", () => {
     expect(strength.at(-1)).toBe(0);
     for (let i = 1; i < strength.length; i++)
       expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
+  });
+
+  it("stands the winner on Rockslide's pile, and sets it down as it fades", () => {
+    const on = fight({ look: { victory: "rockslide-flex" }, victory: true });
+    const plain = fight({ look: { victory: "trophy-victory" }, victory: true });
+    const ys = on.play(4000).map((f) => f.y),
+      floor = plain.play(4000)[0].y;
+    expect(floor - Math.min(...ys)).toBeGreaterThan(10);
+    expect(ys.at(-1)).toBeCloseTo(floor, 5);
+    for (let i = 1; i < ys.length; i++)
+      expect(Math.abs(ys[i] - ys[i - 1])).toBeLessThan(2);
   });
 
   it("fades out from where it was when the fighter walks off", () => {
@@ -149,6 +166,6 @@ describe("Reduce motion in a fight", () => {
 
   it("draws nothing for a fighter who wears nothing", () => {
     for (const f of fight({ greet: true }).play(500))
-      expect(f).toEqual({ fx: [], piece: 0 });
+      expect(f).toMatchObject({ fx: [], piece: 0 });
   });
 });

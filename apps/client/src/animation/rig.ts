@@ -62,9 +62,10 @@ import {
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
 import { StillMoment, type MomentAsked } from "./still-moment";
+import { stillPiece } from "../skins/still-piece";
 import { runUp, stillHold } from "../skins/still-skin";
 import { strokeGroundRing } from "../skins/fx-ground";
-import { ROCKSLIDE, pileHeight } from "../skins/signature/rockslide";
+import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
@@ -1020,7 +1021,7 @@ export class FighterRig {
       // Still, the pile stands at its scene's own moment, and the fighter
       // comes up onto it as it fades in.
       this.pile = reduced
-        ? pileHeight(ROCKSLIDE.still) * this.moment.lit
+        ? stillPiece("victory", "rockslide-flex").lift * this.moment.lit
         : pileHeight(t);
       offsetX = 0;
       offsetY -= this.pile;
@@ -1174,9 +1175,10 @@ export class FighterRig {
       .setRotation(head.rotation)
       .setScale(0.5);
     if (reduced) {
-      // Poses only: no bobbing, lunging or squashing.
+      // Poses only: no bobbing, lunging or squashing. A pile it stands on
+      // still holds it up.
       offsetX = 0;
-      offsetY = 0;
+      offsetY = -this.pile;
       sx = 1;
       sy = 1;
     }

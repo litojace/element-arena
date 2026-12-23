@@ -5,6 +5,7 @@ import {
   drawCollectionEntrance,
   drawCollectionVictory,
   playCollectionEntrance,
+  victoryLift,
   victoryStill,
 } from "./collection-fx";
 import { eased } from "../animation/presence-fade";
@@ -34,6 +35,8 @@ export interface StillPiece {
    * every time: the caller moves, scales and fades its two layers.
    */
   draw(under: G, front: G, view: StillView): void;
+  /** How high it raises the fighter's feet, in rig units (Rockslide's pile). */
+  lift: number;
 }
 
 /** The moment held of a piece that names none (s): a burst opened but not
@@ -103,6 +106,7 @@ function stillEntrance(id: string): StillPiece {
     playCollectionEntrance(emit, id, 0, 0, 1, rig);
   });
   return {
+    lift: 0,
     draw(under, front, { flat, plain }) {
       drawCollectionEntrance(under, id, 0, 0, 1, at, front, flat, plain);
       drawShed(shed, under, front);
@@ -137,6 +141,7 @@ function stillVictory(id: string): StillPiece {
     );
   const shed = shedUntil(at, (t, emit) => play(NONE, NONE, t, STEP_S, emit));
   return {
+    lift: victoryLift(id, at),
     draw(under, front, view) {
       play(under, front, at, 0, () => {}, view);
       drawShed(shed, under, front);
