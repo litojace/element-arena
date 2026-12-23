@@ -1,28 +1,32 @@
 /**
  * Tidelotl's shape, for the card that says what comes next (chapter 1's
- * last page): the game's own drawing of the boss (boss-tidelotl.ts) seen
- * through deep water, its face only just there, so it is a promise and not
- * a picture.
+ * last page): the game's own drawing of the boss (boss-tidelotl.ts) as one
+ * dark, solid figure, its face only just there, so it is a promise and not
+ * a picture. Its spots and pale belly must not show: they read as the
+ * page's dots seen through it, and only an Echo is see-through.
  */
 import { drawTidelotlStill } from "../../../../boss-tidelotl";
 import { css, type RGB } from "./brush";
 import type { ScenerySet } from "./scene-picture";
 
 /** The sea where the light still reaches, and under it. */
-const SHALLOW: RGB = [31, 116, 134];
-const DEEP: RGB = [15, 58, 76];
+const SHALLOW: RGB = [22, 88, 104];
+const DEEP: RGB = [11, 44, 59];
 
 /** How much of the drawing the water hides. */
-const WATER = 0.8;
+const WATER = 0.92;
 
 /**
- * Where its legs meet its belly, in the briefing picture's units: the
- * drawing leaves a gap there, too small to see at its own size.
+ * Its hips and ankles, in the briefing picture's units, each an ellipse's
+ * middle and half sizes: the drawing leaves gaps at them, too small to see
+ * at its own size, and the page must not show through.
  */
-const HIPS = [
-  [71.5, 141],
-  [109, 148],
-  [158, 146],
+const JOINTS = [
+  [72.5, 138.5, 9.2, 8.2],
+  [109, 148, 8.75, 8],
+  [158, 146, 8.75, 8],
+  [72.3, 144.6, 9, 4.4],
+  [109.2, 154.2, 9.6, 4.8],
 ] as const;
 
 /** Times the briefing picture's size; its shape fills most of 360 × 300. */
@@ -43,9 +47,17 @@ export const TIDELOTL_SHAPE_SET: ScenerySet = {
         );
         c.globalCompositeOperation = "destination-over";
         c.fillStyle = css(SHALLOW);
-        for (const [x, y] of HIPS) {
+        for (const [x, y, rx, ry] of JOINTS) {
           c.beginPath();
-          c.ellipse(x * SCALE, y * SCALE, 21, 19, 0, 0, Math.PI * 2);
+          c.ellipse(
+            x * SCALE,
+            y * SCALE,
+            rx * SCALE,
+            ry * SCALE,
+            0,
+            0,
+            Math.PI * 2,
+          );
           c.fill();
         }
         // The sea's deep colour over its shape, from top to foot.
