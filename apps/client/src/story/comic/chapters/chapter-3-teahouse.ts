@@ -306,8 +306,8 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             {
               who: "duskveil",
               line: "story.ch3.teahouse.which",
-              left: 8,
-              right: 72,
+              left: 6,
+              right: 70,
               top: 6,
               at: 500,
             },
@@ -317,7 +317,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               left: 28,
               right: 52,
               top: 10,
-              at: 1700,
+              at: 2100,
             },
             {
               who: "oldPlum",
@@ -325,7 +325,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               left: 49,
               right: 25,
               top: 5,
-              at: 3000,
+              at: 3400,
             },
           ],
         },

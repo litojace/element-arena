@@ -82,7 +82,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.thatWasMe":
     "Así me pongo cuando lo veo todo. Hasta yo me caigo mal.",
   "story.ch4.dome.proveMeWrong":
-    "También sé lo que harás ahora. Demuéstrame que no. Por favor.",
+    "También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor.",
   "story.ch4.bridge.title": "Eso no lo vio venir",
   "story.ch4.bridge.lastBridge":
     "Esa noche, en el último puente antes del nido de Snoozaku.",
@@ -212,7 +212,7 @@ const lines: Lines<typeof storyC4> = {
   "story.name.c4-t1": "Parpadeo",
   "story.name.c4-t2": "Un sueño de poder",
   "story.name.c4-t4": "El sueño de ser grande",
-  "story.name.c4-t5": "Estrellas que caen",
+  "story.name.c4-t5": "Lluvia de estrellas",
   "story.name.c4-t6": "Quien todo lo ve",
   "story.name.c4-t7": "Mochi toda la noche",
   "story.name.c4-t8": "Con qué sueña el comesueños",

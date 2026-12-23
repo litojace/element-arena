@@ -278,7 +278,7 @@ const lines: Lines<typeof quips> = {
   "quips.astrabun.fullMoon": "满月！抬头看。真的，快抬头。",
   "quips.astrabun.malletBop": "木槌敲敲！敲得可爱一点。",
   "quips.astrabun.fromMoon": "我来自月亮。地球零食更好吃。",
-  "quips.astrabun.blink": "一眨眼我就不见了。字面意思。",
+  "quips.astrabun.blink": "一眨眼，我就没影了。真的没影哦。",
   "quips.astrabun.multitool": "这木槌能捣麻糬，也能赢。多功能。",
   "quips.astrabun.bruise": "喂！月兔很娇贵的！",
   "quips.astrabun.spotlight": "月光是我的聚光灯，别挡。",

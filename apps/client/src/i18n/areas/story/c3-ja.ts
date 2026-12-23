@@ -138,10 +138,10 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.thanks":
     "灯りがついた！ありがとう。もう、前ほどこわくないよ。",
   "story.ch3.teahouse.title": "しーっ",
-  "story.ch3.teahouse.which": "結末って、なんの？",
+  "story.ch3.teahouse.which": "なんの結末？Inkpurrのことを聞いたのに！",
   "story.ch3.teahouse.hush": "うん。あと、しーっ。茶屋のルール。",
   "story.ch3.teahouse.oldFights":
-    "あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。",
+    "あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。",
   "story.ch3.workshop.title": "わすれもの",
   "story.ch3.workshop.goodSide":
     "失礼しちゃうよね。きみより、かっこよく決まってる。",
@@ -193,7 +193,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "北の雲からあくびが流れてきた。誰も最後まで言えなかった。",
   "story.keeper.hiding": "{title} · 隠れ中",
   "story.keeper.light.fetch": "消える前にランタンを拾って！",
-  "story.keeper.light.carry": "灯りを持って探そう。影があるのは一つだけ。",
+  "story.keeper.light.carry": "灯りを持って探そう。影があるのは一匹だけ。",
   "story.keeper.light.hang": "いた！たたかないで。柱のそばでじっとして。",
   "story.keeper.light.stay": "灯りの中にいて。影のある子はたたかないで。",
   "story.keeper.light.back": "灯りの中へ戻って！",
@@ -224,7 +224,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-t7":
     "エコーがランタン広場の門をふさいでる。明るいマスに立とう。",
   "story.why.c3-t8": "猫が何十匹。影はひとつ。灯りを持って行こう。",
-  "story.encore.c3-t8": "Inkpurrの攻撃が60%増しで痛い。",
+  "story.encore.c3-t8": "Inkpurrの攻撃が60%強くなる。",
   "story.name.c3-t1": "ばあっ！",
   "story.name.c3-t2": "わたしはどれ？",
   "story.name.c3-t4": "かくれんぼ",

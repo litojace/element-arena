@@ -8,7 +8,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.before.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
   "story.ch4.before.count":
-    "지금은 어긋나 있어요. 키퍼 셋이 자기 음을 찾았는데도 별로 나아지지 않아요.",
+    "지금은 어긋나 있어요. 키퍼 셋이 자기 음을 되찾았는데도 별로 나아지지 않아요.",
   "story.ch4.previously":
     "지난 이야기: 등불이 다시 켜졌어요. 그리고 다들 스르르 잠들었어요.",
   "story.ch4.before.mystowlSaw":
@@ -41,7 +41,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요.",
   "story.ch4.roof.onTheBridge":
-    "게다가 우리 다리 위에 떡하니 앉았네요. 그러니 뚫고 가요.",
+    "게다가 하필 우리가 건널 다리에 앉았네요. 그러니 뚫고 가요.",
   "story.ch4.field.title": "또 까먹었어요",
   "story.ch4.field.popped":
     "펑! Zest가 이겼어요. 꿈속에서요. 저 웃는 얼굴 봐요.",
@@ -60,7 +60,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.gettingAway":
     "—도망가요. 미안해요. 원래는 일찍 일어나는데요.",
   "story.ch4.edge.echoesToo":
-    "게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요.",
+    "게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 복제본들이요.",
   "story.ch4.edge.bringBack": "꿈들을 데려와 줄 수 있어요?",
   "story.ch4.edge.dontLook": "아래 보지 마요. 저는 맨날 보지만요.",
   "story.ch4.edge.allFive":
@@ -137,7 +137,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.gotHungry": "비행선을 기다렸어요. 그러다 배가 고파졌고요.",
   "story.ch4.morning.note": "파~",
   "story.ch4.noteBack":
-    "“파”의 키퍼가 자기 음을 찾았어요. 이제 넷. 셋이 남았어요.",
+    "“파”의 키퍼가 자기 음을 되찾았어요. 이제 넷. 셋이 남았어요.",
   "story.ch4.morning.restingEyes":
     "모두 한꺼번에 깼어요. 다들 눈만 잠깐 감고 있었대요.",
   "story.ch4.morning.finishedBoo":
@@ -188,7 +188,7 @@ const lines: Lines<typeof storyC4> = {
   "story.why.c4-s1": "좋은 꿈 다섯 개가 떨어졌어요. 데려와요.",
   "story.why.c4-t5":
     "이 Mystowl은 말똥말똥 깨어 있어요. 게다가 별까지 떨어뜨려요.",
-  "story.why.c4-t6": "Mystowl은 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
+  "story.why.c4-t6": "Mystowl은 내가 뭘 할지 다 알아요. 그러니 다른 걸 해요.",
   "story.why.c4-t7": "악몽이 떡에 손대지 못하게 해요. 밤새요.",
   "story.why.c4-t8": "꿈속을 걸어요. 친구들을 이끌고요. 간식도 잘 챙겨요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
@@ -201,7 +201,7 @@ const lines: Lines<typeof storyC4> = {
   "story.name.c4-t1": "깜빡",
   "story.name.c4-t2": "강해지는 꿈",
   "story.name.c4-t4": "커다래지는 꿈",
-  "story.name.c4-t5": "떨어지는 별",
+  "story.name.c4-t5": "별똥별",
   "story.name.c4-t6": "앞날을 보는 눈",
   "story.name.c4-t7": "밤새 떡방아",
   "story.name.c4-t8": "꿈 먹는 맥은 무슨 꿈을 꿀까요",

@@ -16,7 +16,7 @@ export interface Wash {
  * An Echo's violet: a fight's (its ring, its dark shade: spire-art.ts), in
  * between, so it shows on a dark cave and on a bright road alike.
  */
-const ECHO_WASH: Wash = { color: "#5637b8", alpha: 0.42 };
+const ECHO_WASH: Wash = { color: "#5637b8", alpha: 0.6 };
 /** Only its shape shows (its still: story.css, .is-silhouette). */
 const SHAPE_WASH: Wash = { color: "#000", alpha: 1 };
 

@@ -44,7 +44,7 @@ const lines: Lines<typeof storyC4> = {
     "…Zestの夢だ。もれてきてる。あの中なら、誰でも必殺技がすぐ使える。",
   "story.ch4.roof.onTheBridge":
     "しかも、橋の真ん中に居座ってる。だから、中を通っていこう。",
-  "story.ch4.field.title": "またわからない",
+  "story.ch4.field.title": "何匹だっけ？",
   "story.ch4.field.popped": "ポン！Zestの勝ち。夢の中でね。見て、あの笑顔。",
   "story.ch4.field.counting": "三百十二匹、三百—",
   "story.ch4.field.lostCount": "—ああ、またわからなくなっちゃった。",
@@ -59,7 +59,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.edge.goodDreams": "いい夢がみんな—",
   "story.ch4.edge.gettingAway": "—逃げちゃう。ごめんね。いつもは早起きなの。",
   "story.ch4.edge.echoesToo":
-    "しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。",
+    "しかもエコーが追いかけてるの。ほら、手合わせのあとに残るコピー。",
   "story.ch4.edge.bringBack": "夢を連れ戻してきてくれる？",
   "story.ch4.edge.dontLook":
     "下は見ないで。…って言いながら、いつも見ちゃうんだけど。",
@@ -167,7 +167,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.midnightSun":
     "…今、真夜中だよね。なんであっちだけ、お日さまが出てるんだ？",
   "story.ch4.evening.missedABeat":
-    "いつもは平和なわが家、プラザで、噴水が一拍とばした。",
+    "帰ってきたプラザ。いつもは平和なのに、噴水が一拍だけ止まった。",
   // Its Encore on the map: its hits are what grows (keepers/snoozaku.ts).
   "story.encore.c4-t8":
     "ここのSnoozakuは、攻撃が2倍近く強い。コインなし、名誉だけ。",
@@ -200,7 +200,7 @@ const lines: Lines<typeof storyC4> = {
   "story.name.c4-t1": "まばたき",
   "story.name.c4-t2": "強くなる夢",
   "story.name.c4-t4": "大きくなる夢",
-  "story.name.c4-t5": "降ってくる星",
+  "story.name.c4-t5": "流れ星",
   "story.name.c4-t6": "お見通し",
   "story.name.c4-t7": "ひと晩じゅう、ぺったん",
   "story.name.c4-t8": "夢食いは、なんの夢を見る？",
