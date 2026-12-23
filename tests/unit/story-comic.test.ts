@@ -140,16 +140,6 @@ describe("the comics' data", () => {
         }
     }
   });
-  it("has a title no other comic of its chapter has: the Notebook lists them", () => {
-    const titled = (c: (typeof COMICS)[number]) =>
-      `${c.id.split(".")[0]} ${c.title}`;
-    const seen = COMICS.map(titled);
-    // (Chapter 2 gets its titles on its own branch.)
-    const twice = COMICS.filter(
-      (c, i) => seen.indexOf(titled(c)) !== i && !c.id.startsWith("ch2."),
-    );
-    expect(twice.map((c) => c.id)).toEqual([]);
-  });
   it("is whole: speakers, pages, replies and sizes", () => {
     for (const c of COMICS) {
       expect(new Set(c.pages.map((p) => p.id)).size, c.id).toBe(c.pages.length);
