@@ -2,39 +2,45 @@
 // its feet, and then its copper hoops burst out.
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
-import { easeOut, smooth, TAU } from "../kit/motion";
+import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
-import { drawSparks } from "./current";
+import { drawJump, drawSparks } from "./current";
 import { STORM } from "./palette";
 import { TWIN_FEET } from "./twins";
 
-export const BURST_LIFE = 1.1;
+type Cast = Landing["cast"];
+
+export const BURST_LIFE = 1.5;
+/** Where the inner hoop comes to rest, of its reach, and the arcs between. */
+const INNER = 0.66,
+  ARCS = 9;
 
 /** A twin left charged: its hoops burst out to the edge of the round, all of it. */
 export function drawBurst(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
   const { cast: c, age, warning, kept } = hit;
   if (!warning?.overload) return;
   const g = stage.fx.floorSolid,
+    grand = stage.fx.lavish && !stage.calm,
     hot = 1 - smooth(age / 0.5),
-    left = 1 - smooth((age - 0.45) / 0.5),
     out = stage.calm ? 1 : easeOut(age / 0.22);
+  if (!stage.low) drawScorch(stage, c, age);
   g.fillStyle(STORM.copper[2], 0.5 * hot).fillCircle(c.x, c.y, c.radius);
-  for (const at of stage.low ? [1] : [1, 0.66]) {
-    const r = c.radius * at * (0.36 + 0.64 * out);
-    for (const [width, color] of [
-      [13, STORM.line],
-      [9, STORM.copper[1]],
-      [5, STORM.copper[2]],
-    ])
-      g.lineStyle(width, color, left).strokeCircle(c.x, c.y, r - 5);
-    // Lit where it faces the light.
-    g.lineStyle(3, STORM.copper[3], left)
-      .beginPath()
-      .arc(c.x, c.y, r - 7, TAU * 0.46, TAU * 0.82)
-      .strokePath();
-  }
+  if (grand) drawRinging(stage, c, age);
+  for (const at of stage.low ? [1] : [1, INNER])
+    drawHoop(stage, c, c.radius * at * (0.36 + 0.64 * out), age);
   if (stage.calm) return;
+  if (grand) {
+    drawArcs(stage, c, age);
+    if (hot > 0.3)
+      stage.glow(
+        c.x,
+        c.y,
+        c.radius * 0.95,
+        STORM.copper[2],
+        0.7 * smooth((hot - 0.3) / 0.5),
+      );
+  }
   kept.sparks ??= thrownRound(
     c.x,
     c.y,
@@ -45,6 +51,81 @@ export function drawBurst(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
     c.id,
   );
   drawSparks(stage, kept.sparks, age, 0.8, "both", 30);
+}
+/** One copper hoop lying `r` from the middle, lit where it faces the light. */
+function drawHoop(stage: Stage, c: Cast, r: number, age: number) {
+  const g = stage.fx.floorSolid,
+    left = 1 - smooth((age - 0.45) / 0.5);
+  for (const [width, color] of [
+    [13, STORM.line],
+    [9, STORM.copper[1]],
+    [5, STORM.copper[2]],
+  ])
+    g.lineStyle(width, color, left).strokeCircle(c.x, c.y, r - 5);
+  g.lineStyle(3, STORM.copper[3], left)
+    .beginPath()
+    .arc(c.x, c.y, r - 7, TAU * 0.46, TAU * 0.82)
+    .strokePath();
+}
+/** They ring: thin waves go out through them, one after the other. */
+function drawRinging(stage: Stage, c: Cast, age: number) {
+  for (const late of [0.08, 0.17, 0.26]) {
+    const k = clamp((age - late) / 0.3),
+      show = smooth(k * 5) * (1 - k);
+    if (show > 0.01)
+      stage.fx.floorSolid
+        .lineStyle(5, STORM.copper[3], 0.9 * show)
+        .strokeCircle(c.x, c.y, c.radius * (0.3 + 0.68 * easeOut(k)));
+  }
+}
+/** Short arcs jump from the inner hoop to the outer, all the way round. */
+function drawArcs(stage: Stage, c: Cast, age: number) {
+  const show = smooth((age - 0.08) / 0.08) * (1 - smooth((age - 0.4) / 0.22));
+  if (show <= 0.01) return;
+  for (let i = 0; i < ARCS; i++) {
+    const beat = Math.floor(age / 0.1 + i / ARCS),
+      a = ((i + hash(c.id + i)) / ARCS) * TAU + beat * 0.35,
+      lean = (hash(beat * 7 + i) - 0.5) * 0.4,
+      at = (r: number, way: number) => ({
+        x: c.x + Math.cos(way) * r,
+        y: c.y + Math.sin(way) * r,
+      });
+    drawJump(
+      stage.fx.floorSolid,
+      at(c.radius * INNER - 5, a),
+      at(c.radius - 7, a + lean),
+      i % 2 > 0,
+      beat + i,
+      show,
+      5,
+    );
+  }
+}
+/** What it leaves: a ring burnt into the floor, copper run into it, cold. */
+function drawScorch(stage: Stage, c: Cast, age: number) {
+  const show = smooth(age / 0.2) * (1 - smooth((age - 0.95) / 0.5));
+  if (show <= 0.01) return;
+  const g = stage.fx.floor;
+  for (const [width, color, alpha] of [
+    [30, STORM.line, 0.4],
+    [17, STORM.line, 0.45],
+    [6, STORM.copper[0], 0.9],
+  ])
+    g.lineStyle(width, color, alpha * show).strokeCircle(
+      c.x,
+      c.y,
+      c.radius - 16,
+    );
+  // Drops of it, set hard.
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * TAU + hash(c.id + i) * 0.2,
+      r = c.radius - 16 + (hash(i * 5 + 1) - 0.5) * 20;
+    g.fillStyle(STORM.copper[1], 0.85 * show).fillCircle(
+      c.x + Math.cos(a) * r,
+      c.y + Math.sin(a) * r,
+      1.6 + 2.2 * hash(i * 3),
+    );
+  }
 }
 /** The overload's warning is today's own: its copper glows at the feet. */
 export function overloadWarning(stage: Stage, w: RaidWarning) {

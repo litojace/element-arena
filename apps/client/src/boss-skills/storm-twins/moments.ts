@@ -30,8 +30,8 @@ const SLAP = 0.42,
  * meet over their heads, so neither face is covered. */
 const CLOSE = 250,
   OVERHEAD = 190,
-  /** Under the boss's bar at the top of the screen. */
-  HIGHEST = 130;
+  /** Their fingertips under the notice below the boss's bar. */
+  HIGHEST = 165;
 /** Where the hands meet: a place on the ground and how high over it. */
 export function meetingPlace(a: Point, b: Point) {
   const near = smooth((CLOSE - Math.abs(a.x - b.x)) / 60),
@@ -111,7 +111,7 @@ function beaten(stage: Stage, m: Moment) {
   // The flat battery drops out and lies there.
   const now = flight(cell, m.age);
   stage.put("battery-2", now.x, now.y, now.up + 8, {
-    scale: 0.92,
+    scale: 0.84,
     turn: mix(0, TAU / 4 + 0.16, clamp(m.age / 0.7)),
     tint: 0x8390a8,
     alpha: left,

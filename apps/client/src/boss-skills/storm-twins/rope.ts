@@ -13,6 +13,7 @@ import type { Gone, Thing } from "../kit/vanished";
 import { drawCord, drawSparks, nodesBetween, type Node } from "./current";
 import { STORM } from "./palette";
 import { layRope, TURN } from "./rope-lay";
+import { drawRopeShow, drawSnap, whipped } from "./rope-show";
 import { between, chestsOf, type Point } from "./twins";
 
 /** How high it is off the floor: a raider's shins (px). */
@@ -138,12 +139,14 @@ export function drawRope(stage: Stage, rope: Rope) {
     age = S.link.seconds - (beam.until - stage.time),
     tight = stage.calm ? 1 : overshoot(age / TAUT),
     show = stage.calm ? smooth(age / 0.12) : 1,
-    nodes = strung(
+    lies = strung(
       rope.points,
       chestsOf(stage),
       SHIN * tight,
       stage.calm ? 0 : stage.time * 26 + 1,
-    );
+    ),
+    grand = stage.fx.lavish && !stage.calm,
+    nodes = grand ? whipped(lies, age) : lies;
   stage.fx.essential(() => band(stage, rope.points, show));
   layRope(stage, nodes, running(stage.sway), show);
   if (stage.calm) return;
@@ -162,6 +165,7 @@ export function drawRope(stage: Stage, rope: Rope) {
     mix(a.up, b.up, far - i),
     { scale: 0.86, clear: true },
   );
+  if (grand) drawRopeShow(stage, nodes, age);
 }
 /** Snapped in its middle: each half flies back to its own twin. */
 export function drawSnapped(stage: Stage, g: Gone & Rope) {
@@ -198,6 +202,8 @@ export function drawSnapped(stage: Stage, g: Gone & Rope) {
   }
   const middle =
     points.length > 2 ? points[1] : between(points[0], points[1], 0.5);
+  if (stage.fx.lavish)
+    drawSnap(stage, { x: middle.x, y: middle.y - SHIN }, age);
   drawSparks(
     stage,
     thrownRound(

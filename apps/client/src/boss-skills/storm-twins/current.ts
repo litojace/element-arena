@@ -102,13 +102,16 @@ export function nodesBetween(
   }));
 }
 
-/** Sparks thrown off something: short bright strokes that fall and go out. */
+/**
+ * Sparks thrown off something: short bright strokes that fall and go out. Of
+ * Fizz's current, Crackle's (`true`), both, or knocked off copper.
+ */
 export function drawSparks(
   stage: Stage,
   thrown: readonly Throw[],
   age: number,
   life: number,
-  blue: boolean | "both",
+  of: boolean | "both" | "copper",
   up = 0,
 ) {
   if (age <= 0 || age >= life) return;
@@ -119,7 +122,10 @@ export function drawSparks(
     const now = flight(t, age),
       was = flight(t, Math.max(0, age - 0.035)),
       high = (up * (1 - k) ** 2 + now.up) * (now.still ? 0 : 1),
-      [, , body, light] = currentOf(blue === "both" ? i % 2 > 0 : blue),
+      [, , body, light] =
+        of === "copper"
+          ? STORM.copper
+          : currentOf(of === "both" ? i % 2 > 0 : of),
       tail = { x: was.x, y: was.y - (up * (1 - k) ** 2 + was.up) },
       head = { x: now.x, y: now.y - high };
     if (Math.hypot(head.x - tail.x, head.y - tail.y) < 3) tail.x = head.x - 3;

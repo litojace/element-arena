@@ -13,6 +13,8 @@ export const HALF = {
   minus: "battery-1",
   whole: "battery-2",
 };
+/** From the middle of a whole one to the middle of each half, as painted (px). */
+export const HALF_OFF = 13.4;
 export const halfOf = (sign: number) => (sign > 0 ? HALF.plus : HALF.minus);
 export const signColor = (sign: number) =>
   sign > 0 ? STORM.gold[2] : STORM.blue[2];

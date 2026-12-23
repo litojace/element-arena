@@ -12,6 +12,7 @@ import {
   drawBattery,
   drawCheck,
   HALF,
+  HALF_OFF,
   halfOf,
   signColor,
 } from "./battery";
@@ -23,8 +24,8 @@ export const HALF_GONE = 0.6;
 /** The dock as painted, from its middle to its rim (px). */
 const DOCK = 58;
 /** A half and the ring round it (px). */
-const SIZE = 0.86,
-  RING = 31;
+const SIZE = 1.15,
+  RING = 34;
 
 export interface Held extends Thing {
   playerId: string;
@@ -86,9 +87,9 @@ export function drawPolarity(stage: Stage, gone: readonly Gone[]) {
       joins = stage.calm ? 1 : clamp(snapped / 0.13);
     if (joins < 1) {
       // The other half comes in to it, and in it clicks.
-      const off = 26 * (1 - joins ** 2);
-      drawBattery(stage, HALF.plus, x, y - 11 - off / 2, { scale: SIZE });
-      drawBattery(stage, HALF.minus, x, y + 11 + off / 2, { scale: SIZE });
+      const off = HALF_OFF * SIZE + 13 * (1 - joins ** 2);
+      drawBattery(stage, HALF.plus, x, y - off, { scale: SIZE });
+      drawBattery(stage, HALF.minus, x, y + off, { scale: SIZE });
     } else {
       const click = stage.calm ? 0 : 1 - easeOut((snapped - 0.13) / 0.2);
       drawBattery(stage, HALF.whole, x, y, {
@@ -97,7 +98,7 @@ export function drawPolarity(stage: Stage, gone: readonly Gone[]) {
       stage.fx.solid
         .lineStyle(3 + 3 * click, DONE, 0.95)
         .strokeCircle(x, y, RING + 5 + 7 * click);
-      drawCheck(stage, x + 21, y + 21, 0.9);
+      drawCheck(stage, x + 24, y + 24, 0.9);
     }
   }
 }
@@ -119,7 +120,7 @@ function drawDock(
   );
   // The half that is waiting there, over its spring.
   stage.put(halfOf(pad.sign), pad.x, pad.y, 34 + 5 * Math.sin(stage.sway * 3), {
-    scale: 0.95,
+    scale: 1.1,
     alpha: smooth(age / 0.3),
     clear: true,
   });

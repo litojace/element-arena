@@ -5,7 +5,7 @@ import { LINE, STORM } from "./storm";
 
 const BATTERY = `${STORM}
 /** How far along a cell facing us: from its − foot (0) to its + top. */
-const float R=17.,TALL=50.;
+const float R=17.,TALL=56.;
 `;
 /** The + half, the − half, and both as one. */
 export const battery: Sculpture = {
@@ -33,7 +33,7 @@ vec4 paint(vec3 p,vec3 n,vec3 v,float id){vec3 q=facing(p,0.);q.yz=rot(-.3)*q.yz
  if(id>1.5)return vec4(metal(n,v,IRON0,IRON1,IRON2,IRON3),1.);
  float up=step(TALL*.5,h);vec3 c=own(min(.999,l*1.05),1.-up);
  // Nothing written where only its end shows.
- if(q.z>4.){float s=signOn(vec2(q.x,h-TALL*(up>.5?.75:.26)),8.6,2.7,up);
+ if(q.z>4.){float s=signOn(vec2(q.x,h-TALL*(up>.5?.75:.27)),10.6,3.3,up);
   c=s>1.5?NIGHT:s>.5?CREAM:c;}
  if(uT>1.5)c=mix(c,SPARK,smoothstep(1.6,.8,abs(h-TALL*.5)));
  return vec4(c,1.);}`,

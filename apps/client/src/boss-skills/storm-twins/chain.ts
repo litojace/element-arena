@@ -70,6 +70,20 @@ function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
     {},
   );
 }
+/** Still there as it lands: anyone inside was near enough to be next. */
+function drawReach(stage: Stage, c: Landing["cast"], age: number) {
+  const show = 1 - smooth((age - 0.3) / 0.25);
+  if (show <= 0) return;
+  stage.fx.essential(() => {
+    for (const [width, color, alpha] of [
+      [7, STORM.line, 0.4],
+      [3, STORM.gold[3], 0.9],
+    ])
+      stage.fx.floorSolid
+        .lineStyle(width, color, alpha * show)
+        .strokeCircle(c.x, c.y, c.radius);
+  });
+}
 /** Who it runs through: the twin, then each raider it struck, in turn. */
 export function struck(stage: Stage, hit: Landing<{ through: Point[] }>) {
   const { cast: c, kept } = hit,
@@ -97,6 +111,7 @@ export function drawChain(
     high = 1 - fell ** 2 + (fell >= 1 ? hop(age - DOWN) : 0),
     left = 1 - smooth((age - 0.72) / 0.4),
     tint = blend(0xffffff, 0x4d5a75, dark);
+  drawReach(stage, c, age);
   let first = 0;
   for (let i = 1; i < through.length; i++) {
     // The throw itself got there with the hit; then it jumps on.

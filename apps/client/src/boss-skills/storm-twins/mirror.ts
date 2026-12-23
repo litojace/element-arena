@@ -143,11 +143,11 @@ export function drawMirrorSigns(stage: Stage, m: StormMirror) {
       x = p.x + RAIDER_SIGN.x,
       y = p.y + RAIDER_SIGN.y;
     if (body) tether(stage, p, body, sign);
-    drawBattery(stage, halfOf(sign), x, y, { scale: 0.72, age });
+    drawBattery(stage, halfOf(sign), x, y, { scale: 0.98, age });
     if (m.flipAt === undefined || now >= m.flipAt) continue;
     // Alone: the half it turns into, and how long until then.
-    const nx = x + RAIDER_SIGN.r * 1.9 + 4;
-    drawBattery(stage, halfOf(-sign), nx, y, { scale: 0.5, age });
+    const nx = x + RAIDER_SIGN.r * 2.1 + 4;
+    drawBattery(stage, halfOf(-sign), nx, y, { scale: 0.64, age });
     countdown(
       stage,
       nx,
@@ -164,11 +164,11 @@ export function drawMirrorSigns(stage: Stage, m: StormMirror) {
       { x, y } = twinSignAt(p, other && twinAt(stage, other.id)),
       done = t.hits >= t.need;
     drawBattery(stage, halfOf(t.sign), x, y, {
-      scale: 1.1,
+      scale: 1.36,
       age,
       alpha: done ? 0.6 : 1,
     });
-    if (done) drawCheck(stage, x + 24, y + 16);
-    else countdown(stage, x, y, TWIN_BADGE.r + 8, left, STORM.cream);
+    if (done) drawCheck(stage, x + 27, y + 20);
+    else countdown(stage, x, y, TWIN_BADGE.r + 9, left, STORM.cream);
   }
 }

@@ -98,9 +98,9 @@ float map(vec3 p){vec3 q=facing(p,0.);q.xz=rot(-.62)*q.xz;
   d=smin(d,rod(q,vec3(0.,-8.,f*9.2),vec3(1.,-31.+2.6*f*f,f*11.4),5.8,5.4),3.);}
  d=smin(d,rod(q,vec3(2.,10.,15.),vec3(5.,-6.,29.),5.8,5.2),4.);
  gId=1.;
- // Its cuff, and the current it is on the end of.
- float cuff=length(vec2(length(q.xz*vec2(1.3,1.))-14.,q.y-25.))-4.6;if(cuff<d){d=cuff;gId=2.;}
- float arm=rod(q,vec3(0.,26.,0.),vec3(-9.,43.,0.),9.,3.);if(arm<d){d=arm;gId=1.;}
+ // Its cuff: a short sleeve, rolled over at its end.
+ float round=length(q.xz*vec2(1.2,1.)),sleeve=smax(round-14.,abs(q.y-28.)-6.,3.);if(sleeve<d){d=sleeve;gId=2.;}
+ float roll=length(vec2(round-13.5,q.y-34.))-4.4;if(roll<d){d=roll;gId=2.;}
  return d*.8;}
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){
  if(id>1.5)return vec4(shaded(lightOn(n),IRON1,CREAM*.86,CREAM,SPARK),1.);

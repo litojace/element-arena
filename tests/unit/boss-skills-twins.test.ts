@@ -24,6 +24,7 @@ import {
 } from "../../apps/client/src/boss-skills/storm-twins/field";
 import {
   drawHoops,
+  drawMirrorSigns,
   hoopsNow,
   twinSignAt,
 } from "../../apps/client/src/boss-skills/storm-twins/mirror";
@@ -31,6 +32,7 @@ import {
   drawMoment,
   meetingPlace,
 } from "../../apps/client/src/boss-skills/storm-twins/moments";
+import { drawBurst } from "../../apps/client/src/boss-skills/storm-twins/overload";
 import {
   drawPolarity,
   halvesNow,
@@ -218,7 +220,55 @@ describe("the rope", () => {
   });
 });
 
+describe("the rope as it starts", () => {
+  const y = 450,
+    points = [
+      { x: 700, y },
+      { x: 1300, y },
+    ],
+    /** How high its highest piece is, so long after it pulled taut. */
+    highest = (age: number, low: boolean) =>
+      y -
+      Math.min(
+        ...shown(
+          low,
+          {
+            raid: {
+              stormBeam: { points, until: 10 + S.link.seconds - age },
+            },
+          },
+          (s) => drawRope(s, ropeNow(s)[0]),
+        )
+          // Between the twins, where it comes down from their chests no more.
+          .placed.filter(
+            (p) => /^(rope|bit)-/.test(p.frame) && p.x > 780 && p.x < 1220,
+          )
+          .map((p) => p.y),
+      );
+  it("whips up from both twins, then lies at the height to jump", () => {
+    expect(highest(0.18, false)).toBeGreaterThan(SHIN + 35);
+    for (const age of [0.6, 1.2, 2]) {
+      expect(highest(age, false)).toBeLessThan(SHIN + 8);
+    }
+  });
+  it("doesn't on Low", () => {
+    expect(highest(0.18, true)).toBeLessThan(SHIN + 14);
+  });
+});
+
 describe("Chain Lightning", () => {
+  it.each(LEVELS)(
+    "shows the reach that was warned as it lands on %s",
+    (_, low, calm) => {
+      const { flat } = shown(low, { calm }, (s) =>
+        drawChain(
+          s,
+          landed("chain-lightning", 0.05, { radius: S.chain.range }),
+        ),
+      );
+      expect(flat.rings!.map((r) => r.r)).toContain(S.chain.range);
+    },
+  );
   it("hangs from the twin to the last raider it struck, at most 26 links", () => {
     const points = [
         { x: 300, y: 300 },
@@ -328,6 +378,16 @@ describe("A new chapter", () => {
     const apart = meetingPlace({ x: 600, y: 300 }, { x: 1000, y: 300 });
     expect(apart.up).toBe(66);
   });
+  it("keeps the fingertips clear of the notice at the top of the screen", () => {
+    const [, , , high, , ay, density] = sheet["hand-0"];
+    for (const y of [150, 200, 260, 330, 450]) {
+      const at = meetingPlace({ x: 780, y }, { x: 830, y: y + 90 }),
+        // They come in 10 px higher than where they meet.
+        tips = at.y - at.up - 10 - (ay / density) * 1.15;
+      expect(high).toBeGreaterThan(ay);
+      expect(tips, `${y}`).toBeGreaterThan(80);
+    }
+  });
   it("sparks behind the two hands, never over them", () => {
     const stood: number[] = [];
     const { placed } = shown(false, {}, (s) => {
@@ -390,6 +450,71 @@ describe("Polarity", () => {
       },
     );
     expect(held).toEqual(["half-p2"]);
+  });
+});
+
+describe("the signs", () => {
+  /** Today's discs, across (raid-ring-pieces.ts, ascendant-storm-twins-art.ts). */
+  const POLARITY = 54,
+    ON_RAIDER = 42,
+    ON_TWIN = 58;
+  const across = (p: { frame: string; scaleX?: number }) => {
+    const [, , wide, high] = sheet[p.frame as keyof typeof sheet] as number[];
+    return Math.sqrt(wide * high) * Math.abs(p.scaleX!);
+  };
+  it("a half is about as big as the disc it takes the place of", () => {
+    const held = shown(
+      false,
+      {
+        raid: {
+          polarities: [
+            { playerId: "me", sign: 1, until: 12, cancelled: false },
+          ],
+        },
+      },
+      (s) => drawPolarity(s, []),
+    ).placed;
+    expect(across(held[0])).toBeGreaterThan(POLARITY * 0.85);
+    const { placed } = shown(
+      false,
+      {
+        raid: {
+          stormMirror: {
+            startedAt: 5,
+            until: 12,
+            signs: [{ playerId: "me", sign: -1 }],
+            twins: [{ id: "raid-boss", sign: 1, need: 6, hits: 0 }],
+          },
+        },
+      },
+      (s) => drawMirrorSigns(s, s.state.raid!.stormMirror!),
+    );
+    expect(across(placed[0])).toBeGreaterThan(ON_RAIDER * 0.85);
+    expect(across(placed.at(-1)!)).toBeGreaterThan(ON_TWIN * 0.85);
+  });
+});
+
+describe("Overload", () => {
+  it.each(LEVELS)("never bursts past its reach on %s", (_, low, calm) => {
+    for (let age = 0; age < 1.5; age += 0.03) {
+      const { flat } = shown(low, { calm }, (s) =>
+        drawBurst(s, {
+          ...landed("mirror-charge", age, { radius: 170 }),
+          warning: { overload: true } as never,
+        } as never),
+      );
+      for (const r of flat.rings!) expect(r.r).toBeLessThanOrEqual(170);
+    }
+  });
+  it("leaves nothing but a cold scorch after half a second", () => {
+    const glows: number[] = [];
+    shown(false, { glows }, (s) =>
+      drawBurst(s, {
+        ...landed("mirror-charge", 0.6, { radius: 170 }),
+        warning: { overload: true },
+      } as never),
+    );
+    expect(glows).toEqual([]);
   });
 });
 
