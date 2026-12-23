@@ -71,7 +71,7 @@ export function drawMeteor(stage: Stage, hit: Landing<Landed>) {
     { x, y, radius } = cast,
     { low, fx } = stage,
     seed = cast.id * 17;
-  kept.floor ??= fracture(x, y, radius, low ? 7 : 10, 13, seed);
+  kept.floor ??= fracture(x, y, radius, low ? 9 : 13, 6, seed);
   kept.stones ??= thrownRound(
     x,
     y,

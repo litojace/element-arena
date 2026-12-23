@@ -37,6 +37,8 @@ const FAR = [0.34, 0.6, 0.85],
 const BESIDE = 90;
 /** How far the cracks round one run (px): just past the plates it tipped up. */
 const CRATER = 58;
+/** How far out that rim is (px). */
+const RIM = 46;
 const aimOf = (w: Cone) => Math.atan2(w.ty - w.y, w.tx - w.x);
 
 /** Every place a boulder can reach, or where a pillar stops it. */
@@ -135,15 +137,21 @@ export function drawVolley(stage: Stage, hit: Landing<Burst>) {
   kept.craters ??= kept.boulders.map((b) =>
     fracture(b.to.x, b.to.y, CRATER * (0.8 + 0.3 * b.scale), 5, 6, b.seed),
   );
-  // Chips, as each one breaks.
+  // Chips of the floor, thrown up from the rim each one broke in it.
   kept.stones ??= kept.boulders.flatMap((b) =>
-    Array.from({ length: low ? 1 : 3 }, (_, i) => ({
-      from: b.to,
-      angle: aimOf(cast) + (hash(b.seed + i * 5) - 0.5) * 2.6,
-      speed: 40 + 60 * hash(b.seed + i * 3),
-      up: 150 + 160 * hash(b.seed + i * 7),
-      seed: b.seed + i * 19,
-    })),
+    Array.from({ length: low ? 1 : 3 }, (_, i) => {
+      const angle = aimOf(cast) + (hash(b.seed + i * 5) - 0.5) * 2.6;
+      return {
+        from: {
+          x: b.to.x + Math.cos(angle) * RIM * b.scale,
+          y: b.to.y + Math.sin(angle) * RIM * b.scale,
+        },
+        angle,
+        speed: 40 + 60 * hash(b.seed + i * 3),
+        up: 150 + 160 * hash(b.seed + i * 7),
+        seed: b.seed + i * 19,
+      };
+    }),
   );
   const clears = clearsAt(hit, stage.state),
     fade = leftOf(age, clears);
