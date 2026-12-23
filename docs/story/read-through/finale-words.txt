@@ -635,10 +635,10 @@ ko: …그리고 한 자리 비워 두자.
 = story.finale.walkItThrough | Cragmuff
 en: You. You've danced with all of us. Walk it through.
 vi: Nhóc. Nhóc giao lưu với cả bọn ta rồi. Dắt bé đi qua từng nốt đi.
-es: Tú. Ya bailaste con los siete. Acompáñalo nota por nota.
+es: Tú. Ya te mediste con los siete. Acompáñalo nota por nota.
 zh: 你。你跟我们每个都切磋过。带它一个音一个音走一遍。
-ja: おまえだ。われら全員と踊っただろう。一音ずつ、一緒に歩いてやれ。
-ko: 너. 우리 모두와 춤춰 봤지. 한 음씩, 같이 걸어 줘라.
+ja: おまえだ。われら全員と手合わせしただろう。一音ずつ、一緒に歩いてやれ。
+ko: 너. 우리 모두와 대련해 봤지. 한 음씩, 같이 걸어 줘라.
 == c8.shy · deep-breath
 = story.finale.itsShy | Crackle
 en: …It's shy.

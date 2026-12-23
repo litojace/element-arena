@@ -157,13 +157,6 @@ line; say so, and it is looked at again.
     even if you healed since; "different elements" counts rounds won, one
     element each; "everyone on your side" includes you.
 
-### Still open: a reader's view is welcome
-
-- **"You've danced with all of us"** (Cragmuff, `story.finale.walkItThrough`).
-  Spanish, Japanese and Korean say "danced"; Vietnamese and Chinese say
-  tussled (giao lưu, 切磋), because nobody calls the fights a dance before
-  that. Does the dance read as a fight in the first three?
-
 14. **ja, ko: an Echo is a コピー, a 복제본.** 分身 and 분신 are the names of
     Inkpurr's copies, in the raid and in chapter 3, which tells the two apart.
     The Spire already calls an Echo コピー in Japanese.
@@ -179,6 +172,11 @@ line; say so, and it is looked at again.
 18. **A stage named after a Keeper's attack has the attack's name in the raid**
     (`raid.attack.*`): chapter 4's Falling Stars, chapter 5's Prism Lances. If
     the raid's name changes, the stage's does too.
+19. **es: a story stage is an "etapa",** on the map, the card and the result.
+    "Fase" is a raid boss's phase (FASE 1/3), and a Keeper's.
+20. **"You've danced with all of us"** (Cragmuff, `story.finale.walkItThrough`)
+    is a tussle in the five other languages. Nobody calls the fights a dance
+    before it, so a real dance is what their readers saw.
 
 ## Limits a new line must keep
 

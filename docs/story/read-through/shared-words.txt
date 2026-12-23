@@ -295,6 +295,13 @@ es: Que el mortero no baje del {pct}% de vida
 zh: 让石臼的血量始终高于 {pct}%
 ja: 臼のHPをずっと{pct}%超に保つ
 ko: 절구 체력을 끝까지 {pct}% 넘게 지키기
+= story.goal.clear | shared
+en: Clear the stage
+vi: Qua màn
+es: Supera la etapa
+zh: 通关
+ja: ステージをクリア
+ko: 스테이지 클리어
 == Rule cards, the briefing and the result
 = story.rule.noUltimate | shared
 en: No ultimates here.
@@ -320,7 +327,7 @@ ko: 움직이는 원을 혼자 지키면 라운드 승리.
 = story.brief.label | shared
 en: Stage briefing
 vi: Giới thiệu màn
-es: Info de la fase
+es: Info de la etapa
 zh: 关卡简报
 ja: ステージの説明
 ko: 스테이지 안내
@@ -429,6 +436,27 @@ es: Haz que Cragmuff choque con los pilares. Cuando deje de pelear, entra al cí
 zh: 引Cragmuff撞上石柱，消耗它的体力。等它停手，就走进它的圆圈。
 ja: 柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。
 ko: 돌진을 기둥으로 유도해 지치게 해요. Cragmuff가 싸움을 멈추면 그 원 안으로 들어가요.
+= story.stage.main | shared
+en: Stage {n}
+vi: Màn {n}
+es: Etapa {n}
+zh: 第{n}关
+ja: ステージ{n}
+ko: 스테이지 {n}
+= story.stage.side | shared
+en: Side stage {n}
+vi: Màn phụ {n}
+es: Etapa extra {n}
+zh: 支线第{n}关
+ja: サブステージ{n}
+ko: 서브 스테이지 {n}
+= story.result.cleared | shared
+en: Stage cleared!
+vi: Qua màn!
+es: ¡Etapa superada!
+zh: 通关！
+ja: ステージクリア！
+ko: 스테이지 클리어!
 == Fight lines the chapter files don't hold
 = story.line.c5NotLooking | shared
 en: Lumoth: Not looking. Not looking. Holding.
@@ -483,14 +511,14 @@ ko: 별을 불러오지 못했어요. 지금은 별 없이 지도만 보여 줄�
 = storymap.stages | shared
 en: Stages
 vi: Các màn
-es: Fases
+es: Etapas
 zh: 关卡
 ja: ステージ
 ko: 스테이지
 = storymap.locked.stage | shared
 en: Clear the stage before it first
 vi: Qua màn trước đã
-es: Supera antes la fase anterior
+es: Supera antes la etapa anterior
 zh: 先通关前一关
 ja: 先に前のステージをクリアしてね
 ko: 앞 스테이지부터 클리어해요
@@ -662,3 +690,10 @@ es: ¿Dónde más?
 zh: 别处有吗
 ja: ほかで手に入る？
 ko: 다른 데서는?
+= storymap.encore.line | shared
+en: Same stage, way harder. No coins, just glory.
+vi: Vẫn màn này mà khó hơn hẳn. Không có xu, chỉ có danh.
+es: La misma etapa, mucho más difícil. Sin monedas, pura gloria.
+zh: 同一关，难度拉满。没有金币，只有荣耀。
+ja: 同じステージがずっと手ごわく。コインなし、名誉だけ。
+ko: 같은 스테이지, 훨씬 매운맛. 코인은 없고 영광뿐.

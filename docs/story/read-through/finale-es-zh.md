@@ -272,7 +272,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cragmuff | _same_ | Tú. Ya bailaste con los siete. Acompáñalo nota por nota. | _same_ | 你。你跟我们每个都切磋过。带它一个音一个音走一遍。 |
+| Cragmuff | Tú. Ya bailaste con los siete. Acompáñalo nota por nota. | Tú. Ya te mediste con los siete. Acompáñalo nota por nota. | _same_ | 你。你跟我们每个都切磋过。带它一个音一个音走一遍。 |
 
 ### c8.shy · deep-breath
 
