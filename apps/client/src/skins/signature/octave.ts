@@ -130,7 +130,7 @@ function stump(
   // Its colour runs down the bark from the top while it shines, and thins.
   if (shine > 0) {
     const reach = Math.min(34, h * up * 0.8),
-      bands = plain ? 2 : 5;
+      bands = plain ? 2 : 10;
     g.fillStyle(COLOURS[i], (0.62 / bands) * shine * a);
     for (let j = 1; j <= bands; j++) {
       const low = Array.from({ length: 9 }, (_, n) => {

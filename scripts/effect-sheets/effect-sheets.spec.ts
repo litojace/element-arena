@@ -16,7 +16,9 @@ const CHAMPION = process.env.CHAMPION ?? "voltkit";
 const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);
 /** Seconds into the effect. */
 const MOMENTS = {
-  entrance: (process.env.AT?.split(",").map(Number) ?? [0.1, 0.3, 0.55, 0.9, 1.4]),
+  entrance: process.env.AT?.split(",").map(Number) ?? [
+    0.1, 0.3, 0.55, 0.9, 1.4,
+  ],
   victory: [0.2, 0.6, 1.0, 1.7, 2.5],
 };
 const PHASE = { entrance: "countdown", victory: "intermission" } as const;
