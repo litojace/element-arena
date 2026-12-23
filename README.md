@@ -45,3 +45,10 @@ aura lies at the ratio fights will have; the fighter's shadow is that branch's.
   languages: Gear's in an item's preview at 667x375, Crystal's on the Shop's
   deal of the day on a desktop. That branch still draws the auras as they are
   on main; only the words are to be judged here.
+
+## 12-deal-card
+
+The Shop's deal of the day, main on the left and the fix on the right, from the game's own Shop screen.
+
+- `before-after-ipad.webp`: 1024x768 in Vietnamese and Spanish, 1180x820 in English.
+- `before-after-large.webp`: 1440x900 in English, 1366x1024 in Vietnamese.
