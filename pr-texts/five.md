@@ -40,7 +40,8 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Checks
 
-- On main at 7e1f17f merged in: unit and integration, 8,311 passed, 1 skipped (ede8581); `match-nothing-loads`, `finish-sounds` and `knockout-finish`, 20 passed, and the build (43cd139).
+- On b1a21d9 (main with 1.1, 5ba73a27, merged in): unit and integration, 8,633 passed, 1 skipped; both migrations run twice, alone and with every other open branch's.
+- On e690297, the same code before the first migration's new number: 196 visual tests passed (finishes, Wardrobe, Shop previews, story, round ends, `match-nothing-loads`, `effect-budget`).
 - On 769c83f (main at 017f681): `match-nothing-loads`, `finish-sounds`, `knockout-finish`, `knockout-pause`, `round-end-camera`, the Wardrobe and every story screen: 221 passed, 1 failed: `knockout-pause` at 852x393, the test clock's flaw that #1594 mends. `effect-budget` with `knockout-finish` again: 15 passed.
 
 **Lane: FULL** (a migration, the battle, shared rules, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.

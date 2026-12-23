@@ -22,7 +22,7 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Migration
 
-`20261222130000_knockout_finishes.sql`, run twice on an empty database without harm.
+`20261222180000_knockout_finishes.sql`, run twice on an empty database without harm.
 
 ## Design check
 
@@ -34,7 +34,8 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Checks
 
-- On cdbe83a (main at 7e1f17f merged in): unit and integration, 8,250 passed, 1 skipped; `match-nothing-loads`, 8 passed.
+- On 82b576a (main with 1.1, 5ba73a27, merged in): unit and integration, 8,572 passed, 1 skipped; the migration runs twice, alone and with every other open branch's.
+- On 378a99b, the same code before the migration's new number: the finishes', Wardrobe's, Shop previews', story's and round end's visual specs, no failure.
 - On 3d4806b (main at 017f681): `match-nothing-loads`, `finish-sounds`, `knockout-finish`, `knockout-pause`, `round-end-camera`, the Wardrobe and every story screen: 222 passed.
 - `effect-budget` ran on the five's branch, which holds these two as well: within every limit.
 
