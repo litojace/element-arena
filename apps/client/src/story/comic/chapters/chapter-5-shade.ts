@@ -110,7 +110,8 @@ const polishedDaily: ComicPanel = {
     { at: 1300, cue: "squeak", volume: 0.7 },
   ],
   actors: [
-    SUNBARA,
+    // (All of it past the edge once we are close.)
+    { ...SUNBARA, spot: { ...SUNBARA.spot, x: 7.5 } },
     { ...YOU, tag: false },
     { ...HALCYRA, facing: "right", has: CLOTH_ON_BEAK },
   ],
@@ -265,7 +266,7 @@ const comeOn: ComicPanel = {
       who: "lumoth",
       pose: "idle",
       facing: "right",
-      spot: { x: 22, bottom: 14, height: 36 },
+      spot: { x: 21, bottom: 14, height: 36 },
     },
     {
       who: "halcyra",
@@ -285,7 +286,7 @@ const comeOn: ComicPanel = {
     {
       ...YOU,
       facing: "right",
-      spot: { x: 34, bottom: 14, height: 40 },
+      spot: { x: 35, bottom: 14, height: 40 },
     },
   ],
   bubbles: [

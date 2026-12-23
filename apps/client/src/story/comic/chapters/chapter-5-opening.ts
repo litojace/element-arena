@@ -370,7 +370,7 @@ const nobodyKnowsWhy: ComicPanel = {
     {
       ...YOU_BY_THE_DOOR,
       tag: false,
-      spot: { x: 86, bottom: 14, height: 44 },
+      spot: { x: 83.5, bottom: 14, height: 44 },
     },
     {
       ...MADAME_SUNNY,
@@ -551,9 +551,11 @@ const aTussleFirst: ComicPanel = {
     a.who === "lumoth"
       ? {
           ...a,
+          // (It hovers where it ended: no way left to go.)
+          begins: undefined,
           legs: undefined,
-          spot: { x: 43, bottom: 14, height: 36 },
-          floats: 3,
+          spot: { x: 43, bottom: 23, height: 36 },
+          floats: 12,
         }
       : a,
   ),

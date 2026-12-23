@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/story/comic/comic-actors";
 import {
   COPY_ALPHA,
+  DENSE_ECHO_ALPHA,
   ECHO_ALPHA,
   actorFrame,
   alphaAt,
@@ -125,6 +126,14 @@ describe("how a figure shows and looks", () => {
     expect(alphaAt(echo, 1400)).toBe(0);
     expect(alphaAt(echo, 1800)).toBeCloseTo(ECHO_ALPHA / 2);
     expect(alphaAt(echo, Infinity)).toBe(ECHO_ALPHA);
+  });
+
+  it("an Echo before a busy wall shows more, in the same violet, and is still not whole", () => {
+    const dense: ComicActor = { ...echo, echo: "dense" };
+    expect(alphaAt(dense, Infinity)).toBe(DENSE_ECHO_ALPHA);
+    expect(DENSE_ECHO_ALPHA).toBeGreaterThan(ECHO_ALPHA);
+    expect(DENSE_ECHO_ALPHA).toBeLessThan(1);
+    expect(washOf(dense)).toEqual(washOf(echo));
   });
 
   it("nods off when its time comes, and its still sleeps", () => {

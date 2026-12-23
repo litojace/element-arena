@@ -93,7 +93,7 @@ const itSoundedSad: ComicPanel = {
     ms: 5600,
   },
   actors: [
-    ...atTheDoors(18.2, [54, 63, 73, 84]).map((a, i) => ({
+    ...atTheDoors(18.2, [52.5, 63.5, 74, 85]).map((a, i) => ({
       ...a,
       tag: false,
       begins: { x: 22 },
