@@ -442,7 +442,7 @@ test.describe("website", () => {
               r.right > play.left - 2 &&
               r.top < play.bottom + 2 &&
               r.bottom > play.top - 2;
-            for (const s of ["#champ-el", "#champ-name"])
+            for (const s of ["#champ-el", "#champ-range", "#champ-name"])
               if (hit(document.querySelector(s)!.getBoundingClientRect()))
                 out.push(`${who}: Play on ${s}`);
             // --el resolves to a colour, not to nothing.

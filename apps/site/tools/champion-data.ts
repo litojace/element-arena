@@ -10,6 +10,8 @@ import {
   CHAMPION_SKINS,
   type ChampionSkin,
 } from "../../../packages/shared/src/shop";
+import { attackRange, basicDps } from "../../client/src/fighter-facts";
+import { MESSAGES } from "../../client/src/i18n/all";
 import { skillSlug } from "./skill-icons";
 
 /** Roster order on the site: two per element, in the game's element order. */
@@ -41,6 +43,13 @@ const RARITY_RANK = { mythical: 0, legendary: 1, epic: 2, rare: 3, common: 4 };
 const PASSIVES = {
   plates: "Armor plates",
   moss: "Moss garden",
+} as const;
+
+/** The game's line for each range ("Ranged", "Close"). site-i18n.ts looks the
+ *  translation up by this key: by its English, "Close" is a × button's word. */
+export const RANGE_LINE = {
+  long: "fighters.range.long",
+  close: "fighters.range.close",
 } as const;
 
 const move = (a: Ability) => ({
@@ -79,8 +88,11 @@ export function siteChampions() {
       color: `#${c.color.toString(16).padStart(6, "0")}`,
       health: c.health,
       speed: c.speed,
-      /** The basic attack's reach, in game units (the court is 1600 wide). */
-      reach: c.basic.range,
+      /** The game's "Basic DPS" (its fighter screen's third stat). */
+      dps: basicDps(id),
+      /** Long or close, never translated, and the game's word for it. */
+      rangeId: attackRange(id),
+      range: MESSAGES.en[RANGE_LINE[attackRange(id)]],
       ...(c.passive ? { passive: PASSIVES[c.passive] } : {}),
       basic: move(c.basic),
       skills: c.skills.slice(0, ULT_SLOT).map(move),

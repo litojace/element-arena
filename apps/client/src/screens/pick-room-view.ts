@@ -33,12 +33,8 @@ import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import { abilityIcon } from "../ability-icons";
 import { fighterPortrait } from "../fighter-art";
-import {
-  attackRange,
-  fighterStageArt,
-  previewLook,
-  RIG_FRAME,
-} from "../fighter-selection";
+import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
+import { attackRange } from "../fighter-facts";
 import { stageLight } from "../stage-light";
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { t } from "../i18n";

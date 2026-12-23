@@ -9,7 +9,13 @@ import {
   RAID_REWARDS,
 } from "../../packages/shared/src/raid";
 import { APP_STORE_ID, APP_STORE_URL } from "../../apps/server/src/app-store";
-import { siteChampions } from "../../apps/site/tools/champion-data";
+import { fighterStats } from "../../apps/client/src/screens/roster-view";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { attackRange } from "../../apps/client/src/fighter-facts";
+import {
+  siteChampions,
+  type SiteChampion,
+} from "../../apps/site/tools/champion-data";
 import { APPLE_CREDIT } from "../../apps/site/tools/site-locales";
 import { skillIconFile } from "../../apps/site/tools/skill-icons";
 import {
@@ -312,6 +318,40 @@ describe("website", () => {
       expectLoop(c.id);
       for (const s of c.skins) expectLoop(s.id);
       expect(html).toContain(`data-champion="${c.id}"`);
+    }
+  });
+
+  it("each champion's three stats and range are the game's own, in every language", () => {
+    for (const lang of ["en", "es", "vi", "ja", "ko", "zh-Hans"] as const) {
+      const file = lang === "en" ? "" : lang;
+      const saved: SiteChampion[] = JSON.parse(
+        readFileSync(path.join(SITE, file, "data/champions.json"), "utf8"),
+      );
+      expect(saved).toHaveLength(Object.keys(CHARACTERS).length);
+      for (const c of saved) {
+        expect([c.health, c.speed, c.dps], `${lang} ${c.id}`).toEqual(
+          fighterStats(c.id).map(([, value]) => value),
+        );
+        // The game's word for this range: "Close" once took a × button's
+        // ("Đóng", "Cerrar"), found by its English line (23 Dec).
+        expect(c.range, `${lang} ${c.id}`).toBe(
+          MESSAGES[lang][`fighters.range.${attackRange(c.id)}`],
+        );
+      }
+    }
+    // The three labels, in the game's order and words.
+    const js = readFileSync(path.join(SITE, "site.js"), "utf8");
+    expect(
+      [...js.matchAll(/\[T\("([^"]+)"\), "(?:health|speed|dps)"\]/g)].map(
+        (m) => m[1],
+      ),
+    ).toEqual(fighterStats("voltkit").map(([label]) => label));
+    for (const lang of ["es", "vi", "ja", "ko", "zh-Hans"] as const) {
+      const page = readFileSync(path.join(SITE, lang, "index.html"), "utf8");
+      for (const key of ["health", "speed", "dps"] as const)
+        expect(page, `${lang} ${key}`).toContain(
+          `"${MESSAGES.en[`fighters.stat.${key}`]}": "${MESSAGES[lang][`fighters.stat.${key}`]}"`,
+        );
     }
   });
 
