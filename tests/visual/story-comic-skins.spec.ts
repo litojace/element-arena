@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { ROOM } from "../../apps/client/src/story/comic/still-sheet";
+import { showAskedCast } from "./cast";
 import type { FigureAsk } from "./harness/comic-figures";
 
 /**
@@ -19,15 +20,12 @@ const POSES = ["idle", "sit"] as const;
  * tucked away (animation/seat-cloth.ts), which leaves a cape's fringe.
  */
 const HEM = { idle: 6, sit: 2.5 } as const;
-/** Sitting, what isn't cloth: held in a paw that rests by the ground, the
- *  champion's own toes (too thin to count in its plain look), or one of the
- *  crystals that circle Auralynx, going by its foot. */
+/** Sitting, what isn't cloth: held in a paw that rests by the ground, or the
+ *  champion's own toes (too thin to count in its plain look). */
 const NOT_CLOTH: Record<string, string> = {
   "sunbara-hero-squad": "flames round its paws",
   "pangrove-sky-pirates": "a cutlass",
   "halcyra-sky-pirates": "its toes",
-  "auralynx-nova-vanguard": "a crystal going round it",
-  "auralynx-goldmend": "a crystal going round it",
 };
 /** The edges of the cell a pose is painted in, rig units from its anchor. */
 const TOP = -ROOM.top,
@@ -43,6 +41,7 @@ for (const who of FIGHTER_IDS)
       r.fulfill({ contentType: "text/html", body: "<body></body>" }),
     );
     await page.goto("/comic-figures-page");
+    await showAskedCast(page);
     const asks = [
       null,
       ...CHAMPION_SKINS.filter((s) => s.champion === who).map((s) => ({
