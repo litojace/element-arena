@@ -19,7 +19,7 @@ const lines: Lines<typeof party> = {
   "party.card.label": "和好友一起获胜",
   "party.card.kicker": "和好友一起",
   "party.card.today": "今天和好友的首胜",
-  "party.card.how": "一起通关团本或 Spire 的一层。",
+  "party.card.how": "一起通关团本或尖塔的一层。",
   "party.card.done": "今天已经和好友赢过啦！",
   "party.card.tomorrow": "明天还有 {n} 金币。",
   "party.card.play": "团本",
@@ -32,7 +32,7 @@ const lines: Lines<typeof party> = {
   "party.goal.days.one": "和好友赢一场",
   "party.goal.days.other": "在 {n} 个不同的日子和好友获胜",
   "party.goal.friends": "同时和 {n} 位好友一起获胜",
-  "party.goal.floor": "和好友通关 Spire 第 {n} 层",
+  "party.goal.floor": "和好友通关尖塔第 {n} 层",
   "party.goal.bosses": "和好友击败全部 {n} 个团本首领",
 };
 export default lines;
