@@ -111,7 +111,7 @@ function bubble(
     thick = (a: number) => 0.075 + 0.085 * Math.cos(a - 0.75) ** 2,
     parts = Math.max(
       6,
-      Math.round((b.rx < 12 ? 13 : plain ? 28 : 40) * (1 - hole)),
+      Math.round((b.rx < 12 ? 13 : plain ? 32 : 40) * (1 - hole)),
     );
   if (whole) {
     g.fillStyle(0xe4f6ff, 0.12 * alpha).fillPoints(
@@ -385,7 +385,7 @@ function wand(
   plain: boolean,
 ) {
   const c = { x: RING.x, y: RING.y + dip },
-    n = plain ? 20 : 30,
+    n = plain ? 24 : 30,
     loop = (d: number, a0 = 0, a1 = TAU + 0.3) =>
       arc(c, RING.rx + d, RING.ry + d, a0, a1, n).map(s.at),
     foot = { x: c.x, y: POT_AT.y + MOUTH.y + 3 },
@@ -493,7 +493,7 @@ const SMALL = [
 export const SOAP_BUBBLE: DrawnEntrance = {
   length: LENGTH,
   still: 1.08,
-  reach: { w: 190, h: 168, feet: 0.73 },
+  reach: { w: 180, h: 168, feet: 0.73 },
   draw(under, x, y, sc, t, _front, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
