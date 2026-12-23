@@ -1,0 +1,91 @@
+/*
+ * The cover between the Lobby and the Plaza (hub-cover.ts; owner, 7 Dec).
+ * Cream paper (the scene you chose) with its halftone dots, ink words, and
+ * the scene's mark in an ink disc, bouncing. Over the hub's layers, the top
+ * bar, the scene switch and the chat button; under the drawer, dialogs and
+ * toasts. It goes up at once and fades out once the scene is whole.
+ */
+:root[data-ui="poster"] .hub-cover {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-chat-button) + 1);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: max(16px, var(--safe-top, 0px)) max(16px, var(--safe-right, 0px))
+    max(16px, var(--safe-bottom, 0px)) max(16px, var(--safe-left, 0px));
+  /* Ink halftone on the paper (the board's dots are cream, for dark boards). */
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in oklab, var(--ink) 14%, transparent) 1.3px,
+        transparent 1.8px
+      )
+      0 0 / 10px 10px,
+    var(--paper);
+  color: var(--ink);
+  text-align: center;
+  opacity: 1;
+  transition: opacity 0.22s ease-out;
+}
+:root[data-ui="poster"] .hub-cover[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .hub-cover.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .hub-cover-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 6px 0 rgba(13, 13, 15, 0.18);
+  /* Not endless (only the title's turn and the den loop are: ui-theme
+   * test): 14 hops, 12.6 s, outlast the longest cover (HUB_COVER_MAX_MS). */
+  animation: hub-cover-hop 0.9s cubic-bezier(0.3, 0, 0.4, 1) 14;
+}
+:root[data-ui="poster"] .hub-cover-mark svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-ui="poster"] .hub-cover .hub-cover-words {
+  margin: 0;
+  color: var(--ink);
+  opacity: 1;
+  max-width: 22em;
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--text-scale, 1));
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+/* A gentle hop: up, a little squash on landing (transform only, so the
+ * compositor plays it while the Plaza paints its ground). */
+@keyframes hub-cover-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  40% {
+    transform: translateY(-12px) scale(0.97, 1.03);
+  }
+  70% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .hub-cover-mark {
+  animation: none;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .hub-cover {
+  transition: none;
+}

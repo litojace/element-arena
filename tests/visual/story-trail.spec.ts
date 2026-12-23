@@ -1,0 +1,467 @@
+import { expect, test, type Page } from "@playwright/test";
+import { buildStoryState } from "../../packages/shared/src/story/progress";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import {
+  nextStop,
+  trailStops,
+} from "../../apps/client/src/story/world/world-model";
+import { trailNow } from "../../apps/client/src/story/world/trail/trail-seen";
+import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
+import { ISLAND, setInsets, type Insets } from "./ui-measure";
+
+// A chapter's wide trail on the story map (apps/client/src/story/world/
+// trail/; owner, 21 Dec): a landscape a few screens wide, panned by drag,
+// wheel or keys, opening on the next stop; a drag is never a tap; after a
+// win the stars fill in, the road draws on and the token hops to the new
+// stop. The harness is a development build, so story screens show.
+
+type Size = {
+  name: string;
+  width: number;
+  height: number;
+  phone: boolean;
+  inset?: Insets;
+};
+const SIZES: Size[] = [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  { name: "844x390", width: 844, height: 390, phone: true },
+  {
+    name: "852x393-island",
+    width: 852,
+    height: 393,
+    phone: true,
+    inset: ISLAND,
+  },
+  { name: "1440x900", width: 1440, height: 900, phone: false },
+];
+
+const progress = (t3Stars: number) =>
+  buildStoryState(
+    {
+      stages: [
+        { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
+        { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
+        ...(t3Stars
+          ? [
+              {
+                id: "c1-t3",
+                stars: t3Stars,
+                bestSeconds: 140,
+                clears: 1,
+                encore: false,
+              },
+            ]
+          : []),
+      ],
+      claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
+    },
+    [{ chapter: "c1", released: true }],
+    STORY_CONTENT,
+    STORY_CHAPTERS,
+  );
+/** Now: T1–T3 won (T3 with two stars), T4 next. */
+const NOW = progress(3);
+/** What the player saw before winning T3: T3 open, not yet won. */
+const BEFORE = (() => {
+  const c1 = STORY_CHAPTERS[0];
+  const state = progress(0).chapters[0];
+  const stops = trailStops(c1, state);
+  return trailNow(stops, nextStop(stops));
+})();
+
+async function openTrail(
+  page: Page,
+  o: { seen?: unknown; still?: boolean; lang?: string; inset?: Insets } = {},
+) {
+  await skipTour(page);
+  await page.addInitScript(
+    ({ state, seen, still, lang }) => {
+      (window as any).__story = state;
+      if (lang) localStorage.setItem("ea-locale", lang);
+      if (seen)
+        localStorage.setItem("ea-story-trail-seen:c1", JSON.stringify(seen));
+      if (still) localStorage.setItem("ea-reduce-motion", "on");
+    },
+    { state: NOW, seen: o.seen ?? null, still: !!o.still, lang: o.lang ?? "" },
+  );
+  await openHub(page);
+  if (o.inset) await setInsets(page, o.inset);
+  await openPlayModes(page);
+  await page.locator('.play-modes [data-play="story"]').click();
+  await expect(page.locator(".wm-screen .wm-region").first()).toBeVisible();
+  await page.click("[data-wm-trail]");
+  await expect(page.locator(".wt-view")).toBeVisible();
+  // With news to play, the caller watches it; otherwise wait for the view.
+  if (!o.seen || o.still)
+    await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
+      timeout: 15000,
+    });
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** The world layer's x offset, from its transform. */
+const offset = (page: Page) =>
+  page
+    .locator(".wt-world")
+    .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+
+/**
+ * Stops (disc and stars) and the token showing over the card: none may.
+ * One reaching under it fades out (.is-under) until the trail pans it
+ * clear.
+ */
+async function underCard(page: Page) {
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const card = document.querySelector(".wm-card")?.getBoundingClientRect();
+    if (!card) return [];
+    return [...document.querySelectorAll(".wt-view .wm-stop, .wt-token")]
+      .filter((e) => Number(getComputedStyle(e).opacity) > 0.05)
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          r.right > card.left &&
+          r.left < card.right &&
+          r.bottom > card.top &&
+          r.top < card.bottom
+        );
+      })
+      .map((e) => e.getAttribute("data-wm-stop") ?? "token");
+  });
+}
+
+for (const size of SIZES)
+  test.describe(`the story trail at ${size.name}`, () => {
+    test.use({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+
+    test("wide, opens on the next stop, pans by drag, a drag is no tap", async ({
+      page,
+    }, info) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const view = await page.locator(".wt-view").boundingBox();
+      const world = await page.locator(".wt-world").boundingBox();
+      // Two to three screens of trail and more.
+      expect(world!.width / view!.width).toBeGreaterThan(1.8);
+      // The next stop (T4) is picked and sits in the middle of the view.
+      const next = page.locator(".wm-stop.is-picked");
+      await expect(next).toHaveAttribute("data-wm-stop", "c1-t4");
+      // The middle of what shows: left of the card floating over the trail.
+      const card = await page.locator(".wm-card").boundingBox();
+      const seen = card!.x - 12 - view!.x;
+      const dot = await next.locator(".wm-dot").boundingBox();
+      const mid = dot!.x + dot!.width / 2 - view!.x;
+      expect(Math.abs(mid - seen / 2)).toBeLessThan(seen * 0.12);
+      expect(await underCard(page), "showing over the card").toEqual([]);
+      await snap(page, info, `story-trail-start-${size.name}`);
+
+      // Drag left a little: the world follows.
+      const before = await offset(page);
+      const y = view!.y + view!.height * 0.9;
+      await page.mouse.move(view!.x + view!.width * 0.55, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 8; i++)
+        await page.mouse.move(view!.x + view!.width * (0.55 - 0.016 * i), y);
+      // Held still before letting go: no fling, the view stays mid-trail.
+      await page.waitForTimeout(200);
+      await page.mouse.up();
+      await page.waitForTimeout(900);
+      expect(await offset(page)).toBeLessThan(before - view!.width * 0.1);
+      expect(await underCard(page), "showing over the card").toEqual([]);
+      await snap(page, info, `story-trail-mid-${size.name}`);
+
+      // A drag that starts and ends on a stop doesn't pick it: the first
+      // stop, in view at the trail's start on every screen.
+      const first = page.locator(".wt-view .wm-stop").first();
+      const firstId = await first.getAttribute("data-wm-stop");
+      const t1 = first.locator(".wm-dot");
+      await page.locator(".wt-view").focus();
+      await page.keyboard.press("Home");
+      await page.waitForTimeout(700);
+      const b = await t1.boundingBox();
+      await page.mouse.move(b!.x + b!.width / 2, b!.y + b!.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(b!.x + b!.width / 2 + 30, b!.y + b!.height / 2, {
+        steps: 4,
+      });
+      await page.mouse.move(b!.x + b!.width / 2, b!.y + b!.height / 2, {
+        steps: 4,
+      });
+      await page.mouse.up();
+      await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+        "data-wm-stop",
+        "c1-t4",
+      );
+      // A tap does (back at the start: the drag may have flung the view).
+      await page.locator(".wt-view").focus();
+      await page.keyboard.press("Home");
+      await page.waitForTimeout(700);
+      await t1.click();
+      await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+        "data-wm-stop",
+        firstId!,
+      );
+
+      // The end of the trail, by key.
+      await page.locator(".wt-view").focus();
+      await page.keyboard.press("End");
+      await page.waitForTimeout(700);
+      // The end is the Keeper in the middle of what shows, not the empty
+      // land past it.
+      const keeper = await page
+        .locator(".wt-view .wm-stop.is-keeper .wm-dot")
+        .boundingBox();
+      const shows = (await page.locator(".wm-card").boundingBox())!.x - 12;
+      expect(
+        Math.abs(keeper!.x + keeper!.width / 2 - view!.x - shows / 2),
+      ).toBeLessThan(shows * 0.12);
+      expect(await underCard(page), "showing over the card").toEqual([]);
+      await snap(page, info, `story-trail-end-${size.name}`);
+    });
+
+    // Owner, 21 Dec: "bỏ luôn phần đồng cỏ ở phía dưới": the land in front
+    // ends just below the stops' stars, the painting fills the view, and
+    // nothing of a stop, its stars or the token is cut at the bottom.
+    test("fills the view, the lowest stars just above its foot", async ({
+      page,
+    }) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const view = (await page.locator(".wt-view").boundingBox())!;
+      const ground = (await page.locator(".wt-ground-pic").boundingBox())!;
+      expect(ground.y + ground.height).toBeGreaterThanOrEqual(
+        view.y + view.height - 1,
+      );
+      const boxes = await page
+        .locator(".wt-view .wm-stop, .wt-token")
+        .evaluateAll((els) =>
+          els.map((e) => {
+            const r = e.getBoundingClientRect();
+            return {
+              id: e.getAttribute("data-wm-stop") ?? "token",
+              top: r.top,
+              bottom: r.bottom,
+            };
+          }),
+        );
+      const lowest = Math.max(...boxes.map((b) => b.bottom));
+      for (const b of boxes) {
+        expect(b.bottom, `${b.id} cut at the bottom`).toBeLessThanOrEqual(
+          view.y + view.height - 2,
+        );
+        expect(b.top, `${b.id} cut at the top`).toBeGreaterThanOrEqual(view.y);
+      }
+      // No plain under the lowest stars: they sit just above the foot.
+      expect(view.y + view.height - lowest).toBeGreaterThan(18);
+      expect(view.y + view.height - lowest).toBeLessThan(
+        Math.max(40, view.height * 0.05),
+      );
+    });
+
+    // The chapter's star chests (chest-bar.ts; docs/story-rewards.md): a
+    // bar fixed in the sky, each chest a 44 px button clear of the card,
+    // the masthead and every stop; a tap shows what the chest holds.
+    test("its star chests: whole, clear, and a tap shows the prize", async ({
+      page,
+    }, info) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const chests = page.locator(".wt-chest");
+      await expect(chests).toHaveCount(STORY_CHAPTERS[0].chests.length);
+      const boxes = await chests.evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect),
+      );
+      const others = await page
+        .locator(".wm-card, .wm-head, .wt-view .wm-stop, .wt-token")
+        .evaluateAll((els) =>
+          els
+            .filter((e) => Number(getComputedStyle(e).opacity) > 0.05)
+            .map((e) => ({
+              id:
+                e.getAttribute("data-wm-stop") ??
+                e.className.toString().split(" ")[0],
+              r: e.getBoundingClientRect().toJSON() as DOMRect,
+            })),
+        );
+      for (const b of boxes) {
+        expect(b.width).toBeGreaterThanOrEqual(44);
+        expect(b.height).toBeGreaterThanOrEqual(44);
+        expect(b.left).toBeGreaterThanOrEqual(0);
+        expect(b.top).toBeGreaterThanOrEqual(0);
+        for (const o of others)
+          expect(
+            b.right <= o.r.left ||
+              b.left >= o.r.right ||
+              b.bottom <= o.r.top ||
+              b.top >= o.r.bottom,
+            `a chest over ${o.id}`,
+          ).toBe(true);
+      }
+      // The last chest: still to win, its card lists the prize.
+      const last = STORY_CHAPTERS[0].chests.at(-1)!;
+      await page.locator(`.wt-chest[data-wm-chest="${last.stars}"]`).click();
+      await expect(page.locator(".wm-card.is-chest")).toBeVisible();
+      await expect(
+        page.locator(`.wt-chest[data-wm-chest="${last.stars}"]`),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".wm-card.is-chest .wm-chest-line")).toHaveText(
+        new RegExp(String(last.stars - NOW.chapters[0].stars)),
+      );
+      await settle(page);
+      await snap(page, info, `story-trail-chest-${size.name}`);
+      // A stop picks back the stop's card.
+      await page.locator('.wt-view [data-wm-stop="c1-t4"]').click();
+      await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
+    });
+
+    test("after a win: stars fill, the road draws on, the token hops", async ({
+      page,
+    }, info) => {
+      await openTrail(page, { seen: BEFORE });
+      const trail = page.locator(".wt-view");
+      // At first: T4 not yet there, the token on T3.
+      await expect(page.locator('[data-wm-stop="c1-t4"]')).toHaveCSS(
+        "opacity",
+        "0",
+      );
+      await expect(page.locator(".wt-view[data-settled]")).toHaveCount(1, {
+        timeout: 15000,
+      });
+      await expect(page.locator('[data-wm-stop="c1-t4"]')).toHaveCSS(
+        "opacity",
+        "1",
+      );
+      await expect(
+        page.locator('[data-wm-stop="c1-t3"] .wm-star.is-lit'),
+      ).toHaveCount(2);
+      await snap(page, info, `story-trail-arrived-${size.name}`);
+      expect(await trail.count()).toBe(1);
+    });
+  });
+
+for (const lang of ["vi", "es"])
+  test.describe(`the story trail in ${lang} at 667x375`, () => {
+    test.use({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    test("its words and marks read whole over the painting", async ({
+      page,
+    }, info) => {
+      await openTrail(page, { lang });
+      await settle(page);
+      await snap(page, info, `story-trail-start-667x375-${lang}`);
+      await expectMarksWhole(page, `story-trail-${lang}`);
+    });
+  });
+
+test.describe("the story trail with Reduce motion", () => {
+  test.use({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("moves while it shows: clouds, birds, token and pulse loop", async ({
+    page,
+  }) => {
+    await openTrail(page);
+    const loops = await page.locator(".wt-view").evaluate((v) =>
+      v
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getTiming().iterations === Infinity)
+        .map((a) => (a as CSSAnimation).animationName)
+        .sort(),
+    );
+    expect(loops).toEqual(["wt-bob", "wt-drift", "wt-glide", "wt-pulse"]);
+  });
+
+  test("stands still: no win animation, no ambient motion", async ({
+    page,
+  }) => {
+    await openTrail(page, { seen: BEFORE, still: true });
+    await expect(page.locator(".wt-view.is-still")).toHaveCount(1);
+    // The new stop and stars are simply there, nothing running.
+    await expect(page.locator('[data-wm-stop="c1-t4"]')).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    const running = await page
+      .locator(".wt-view")
+      .evaluate(
+        (v) =>
+          v
+            .getAnimations({ subtree: true })
+            .filter((a) => a.playState === "running").length,
+      );
+    expect(running).toBe(0);
+  });
+});
+
+test.describe("the story trail's pan", () => {
+  test.use({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("reads no layout while it pans", async ({ page }) => {
+    await openTrail(page);
+    await settle(page);
+    // Count every layout read the story's own code makes from here on (the
+    // pan's frames). The Lobby behind the map keeps its own Phaser preview
+    // running, which reads its box each step: not the trail's.
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__layoutReads = 0;
+      const mine = () => /\/story\//.test(new Error().stack ?? "");
+      const count = (proto: any, name: string) => {
+        const d = Object.getOwnPropertyDescriptor(proto, name)!;
+        if (d.get)
+          Object.defineProperty(proto, name, {
+            ...d,
+            get() {
+              if (mine()) w.__layoutReads++;
+              return d.get!.call(this);
+            },
+          });
+        else
+          proto[name] = function (...a: unknown[]) {
+            if (mine()) w.__layoutReads++;
+            return d.value.apply(this, a);
+          };
+      };
+      count(Element.prototype, "getBoundingClientRect");
+      for (const n of [
+        "offsetWidth",
+        "offsetHeight",
+        "offsetLeft",
+        "offsetTop",
+      ])
+        count(HTMLElement.prototype, n);
+      for (const n of ["clientWidth", "clientHeight", "scrollWidth"])
+        count(Element.prototype, n);
+      const gcs = window.getComputedStyle;
+      window.getComputedStyle = (...a) => {
+        if (mine()) w.__layoutReads++;
+        return gcs(...a);
+      };
+    });
+    const view = (await page.locator(".wt-view").boundingBox())!;
+    const y = view.y + view.height * 0.9;
+    await page.mouse.move(view.x + view.width * 0.5, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++)
+      await page.mouse.move(view.x + view.width * (0.5 - 0.04 * i), y);
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as any).__layoutReads)).toBe(0);
+  });
+});

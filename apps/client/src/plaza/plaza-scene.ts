@@ -1,0 +1,7209 @@
+/*
+ * The Plaza scene (hub redesign phase 3). The painting, the props, the
+ * animals, the HUD and the touch model are ported from the approved
+ * prototype (docs/hub-redesign/prototype/app/plaza.js). What changed: the
+ * people are real players (plus four pitch bots and the townsfolk, NPCs who
+ * fill a quiet Plaza) that the game server moves;
+ * the ball, the Orb Shower, lap times, runway cheers, quests and Volt Boba
+ * all come from the server. The browser predicts only your own movement with
+ * the same shared step. Ported drawing code is not type-checked line by
+ * line; the typed entry point is plaza-screen.ts.
+ */
+import { onHidden, onWindowBlur } from "../app/lifecycle";
+import { riseThenThin } from "../animation/fade-curves";
+import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
+import type { ChatQuick } from "../../../../packages/shared/src/chat";
+import type { Reply } from "@arena/shared";
+import { photoIdOf } from "../../../../packages/shared/src/avatars";
+import { avatarSrc } from "../portraits";
+import { bubbleLines } from "../chat/bubble-text";
+import { iconLabel } from "../menu-icons";
+import { titleTag } from "../title-tag";
+/** A chat bubble's text is at most this wide; longer lines wrap. */
+const BUBBLE_TEXT_W = 150;
+import { syncHubGraphics } from "../hub-graphics";
+import { goldenLevel } from "../hub-art/day-light";
+import { NightLight } from "../world-light";
+import {
+  ORB_SHOWER,
+  PLAZA,
+  PLAZA_BENCHES,
+  PLAZA_DECOR,
+  PLAZA_BUSHES,
+  PLAZA_FLAG,
+  PLAZA_FLOODLIGHTS,
+  PLAZA_HOUSES,
+  PLAZA_LAP_RUN,
+  PLAZA_LAMPS,
+  PLAZA_PAIR,
+  PLAZA_PAIR_EMOTES,
+  PLAZA_PHOTO_CAMERA,
+  PLAZA_DOCK,
+  PLAZA_QUESTS,
+  PLAZA_PLACES,
+  plazaPlaceOf,
+  PLAZA_ROCKS,
+  PLAZA_FISH,
+  PLAZA_FISH_RARITY,
+  PLAZA_FISHING,
+  PLAZA_SPAWN,
+  PLAZA_TREES,
+  inLapLane,
+  inSquare,
+  orbHeight,
+  orbShower,
+  plazaBody,
+  plazaCollide,
+  plazaDash,
+  plazaDashWay,
+  plazaJump,
+  plazaPairOf,
+  plazaStep,
+  plazaStick,
+  PLAZA_STEP_MS,
+  PLAZA_GIFT,
+  plazaThanksCoins,
+} from "../../../../packages/shared/src/plaza";
+import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
+import { drawFountainLive } from "./plaza-fountain-water";
+import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
+import { lilyPad, pondWater } from "./plaza-pond-art";
+import { flowerArch, signWords } from "./plaza-props-art";
+import { floodMast, scoreboardArt } from "./plaza-pitch-art";
+import { GFX } from "../hub-art/gfx";
+import type { Sprite } from "../hub-art/gfx";
+import {
+  drawPlazaTitle,
+  plazaTitleArt,
+  PLAZA_TITLE_LIFT,
+  type PlazaTitleArt,
+} from "./plaza-title-art";
+import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
+import { createHudFade, screenBox } from "./plaza-hud-fade";
+import {
+  hubIcon as I,
+  hubIconImage as ICON_IMG,
+  textWithIcon,
+} from "../hub-art/icons";
+import {
+  FrameRateProbe,
+  graphicsSetting,
+  rememberAutoLow,
+} from "../graphics-quality";
+import {
+  ALBUM_LIMIT,
+  albumImages,
+  openAlbum,
+  photoDay,
+  pictureName,
+} from "./plaza-album";
+import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
+import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
+import { giftHint } from "./plaza-gift-hint";
+import { mapWalkToast } from "./plaza-map-walk";
+import type { BakedSprite } from "./plaza-sprite";
+import {
+  drawPlazaRig,
+  plazaRig,
+  plazaRigsRunning,
+  plazaRigsWait,
+} from "./plaza-rig";
+import {
+  EMOTE_MOVES,
+  PAIR_STEP,
+  emotePose,
+  restPose,
+} from "./plaza-emote-moves";
+import { gaitPose } from "./plaza-gait";
+import { shownView, stepPlazaView } from "./plaza-view";
+import type { PlazaView } from "./plaza-view";
+import type { PlazaRig } from "./plaza-rig";
+import type { Drawable } from "./plaza-depth";
+import type { EmoteMove } from "./plaza-emote-moves";
+import type { PlazaConfetti, PlazaFlash, PlazaFx } from "./plaza-gifts";
+import type { Flat, SkinLook } from "../creature-design";
+import type {
+  PlazaBody,
+  PlazaNews,
+  PlazaOrbs,
+  PlazaPairAsk,
+  PlazaGift,
+  PlazaGiftGone,
+  PlazaPairStart,
+  PlazaProfile,
+  PlazaProgress,
+  PlazaState,
+} from "../../../../packages/shared/src/plaza";
+import type { PlayOfDay } from "../../../../packages/shared/src/play-of-day";
+import type { AlbumPhoto } from "./plaza-album";
+import {
+  PLAY_OF_DAY,
+  playOfDaySchema,
+} from "../../../../packages/shared/src/play-of-day";
+import "./plaza.css";
+import { t } from "../i18n";
+import { EMOTE_KEYS, PLAZA_HTML } from "./plaza-markup";
+import {
+  fishTitle,
+  fishName,
+  fitText,
+  folkName,
+  ledHeading,
+  ledMode,
+  pairLabel,
+  placeBlurb,
+  placeName,
+  questText,
+  spotLabel,
+} from "./plaza-words";
+import { fadeIn } from "../ui/motion";
+import { setInner } from "../ui/patch";
+import { memoryConstrained, sceneDensity } from "../render-budget";
+import { FrameCap } from "../frame-cap";
+import { LowPace } from "./plaza-low-pace";
+import { PreviewPerf } from "../preview-perf";
+import { sceneLines, setPerfSource } from "../perf-hud";
+import { depthSort, slices, spot } from "./plaza-depth";
+import {
+  PET_MEET,
+  PET_RIG_MAX,
+  PET_STEP_MAX,
+  PET_TAG_SECONDS,
+  petFor,
+  petTrickFor,
+  petTrickForPair,
+} from "./plaza-pets";
+import { petBadge, petLine } from "../pets/pet-badge";
+import { petMoves } from "../pets/pet-rig";
+import { createFightView } from "./plaza-fight-view";
+import { plazaPath } from "./plaza-path";
+import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
+import { PlazaPrediction } from "./plaza-predict";
+import type { PlazaVerdict, Point } from "./plaza-predict";
+import { PlazaStepClock } from "./plaza-step-clock";
+import { BallPrediction, ServerClock, SnapTrack } from "./plaza-net";
+import {
+  PlazaGifts,
+  drawConfetti,
+  drawFlash,
+  stepConfetti,
+} from "./plaza-gifts";
+import { HUB_BUSY_ATTR, HUB_BUSY_EVENT } from "../pwa-policy";
+import {
+  FIGHT_IN_SECONDS,
+  fishingFrame,
+  fishingLineZone,
+  FISH_SPOT,
+  catchCard,
+  createFishing,
+  fishBook,
+} from "./plaza-fishing";
+import { drawGroundMarks } from "./plaza-ground-marks";
+import {
+  PLAZA_SPRITE_PX,
+  PLAZA_SPRITE_TOP,
+  cheerWearer,
+  drawWornBehind,
+  drawWornFront,
+  wearsHalo,
+  greetWearer,
+} from "./plaza-cosmetics";
+import { plazaHaloMask } from "./halo-mask";
+import {
+  PLAZA_MARGIN,
+  PLAZA_SCALE,
+  plazaCamClamp,
+  plazaZoomAt,
+  plazaZoomRange,
+  plazaZoomable,
+} from "./plaza-surround";
+import {
+  RIVER_LAMPS,
+  drawFieldLife,
+  drawRiver,
+  drawRiverLights,
+  liveDrawables,
+} from "./plaza-surround-art";
+import { canvasBody, canvasDisplay } from "../canvas-fonts";
+import { canvas2d } from "../app/canvas2d";
+import type { PlazaScreenOptions } from "./plaza-screen";
+import { paintGround, paintedMap } from "./plaza-painted";
+import {
+  BOARD,
+  CAFE,
+  FOUNT,
+  GATE,
+  GH,
+  GM,
+  GW,
+  H,
+  HSEG,
+  LED,
+  LEADER,
+  PADS,
+  PHOTO,
+  PITCH,
+  POND,
+  SQ,
+  STAGE,
+  STAGE_BULBS,
+  TRACK,
+  W,
+  WALK,
+  WALK_BULBS,
+  inRunway,
+} from "./plaza-scene-layout";
+
+import type {
+  Pt,
+  Spot,
+  AlbumShot,
+  Wanderer,
+  XY,
+  Box,
+  Bulb,
+  LightString,
+  PairEmote,
+  Joystick,
+  FighterImage,
+  Figure,
+} from "./plaza-scene-types";
+
+const esc = (s: unknown) =>
+  String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      (
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        }) as Record<string, string>
+      )[c],
+  );
+/** Each Plaza emote's quick-chat id (chat.ts). */
+const CHAT_EMOTE_OF = Object.fromEntries(
+  Object.entries(CHAT_EMOTES).map(([id, e]) => [e, id]),
+) as Record<string, ChatQuick | undefined>;
+
+export function openPlaza(options: PlazaScreenOptions) {
+  const layer = document.createElement("div");
+  layer.className = "plaza-layer";
+  layer.tabIndex = -1;
+  layer.innerHTML = PLAZA_HTML;
+  document.body.append(layer);
+  // Each hub scene (Lobby, Plaza) fades in as you switch to it.
+  fadeIn([layer], 260);
+  const screen = layer;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+    layer.querySelector<T>(`#${id}`);
+  /**
+   * An element the Plaza's own markup always has, where the code uses it
+   * straight away: a clear error naming it if it is missing (it used to be
+   * a TypeError at its first use). Lookups that allow for absence keep $().
+   */
+  const need = <T extends HTMLElement = HTMLElement>(id: string): T => {
+    const found = $<T>(id);
+    if (!found) throw new Error(`the Plaza has no #${id}`);
+    return found;
+  };
+  /**
+   * An element inside one of the Plaza's own (a panel's close button, the
+   * photo's buttons), where the code uses it straight away: like need(), a
+   * clear error naming it if it is missing (it used to be a TypeError at
+   * that same moment).
+   */
+  const within = <T extends Element = HTMLElement>(
+    el: ParentNode,
+    sel: string,
+  ): T => {
+    const found = el.querySelector<T>(sel);
+    if (!found) throw new Error(`the Plaza has no ${sel} inside its markup`);
+    return found;
+  };
+  const socket = options.socket;
+  const reduced = options.reduced;
+  /** Low graphics (slow phones): no ambient animals or night glow, a 1x
+   * canvas; as many frames as it holds (plaza-low-pace.ts). */
+  let low = !!options.low;
+  // The night's light map (not at Low). Shadows are the round ones under
+  // each thing: shadows cast from the sun (drawn at half resolution) blurred
+  // the edges beside every fighter, and were taken out.
+  const nightLight = new NightLight();
+  layer.dataset.graphics = low ? "low" : "high";
+  syncHubGraphics();
+  layer.dataset.frozen = "false";
+  // Auto (Settings → Graphics) watches the frame rate and may switch to Low.
+  let probe =
+    graphicsSetting() === "auto" && !low ? new FrameRateProbe() : undefined;
+  /**
+   * Draw at up to 2x on iPhones too (sceneDensity's `sharp`), so fighters
+   * and names are crisp. Where Auto finds that too slow, this device steps
+   * back to 1.5x for good (SOFT_KEY) before anything goes Low.
+   */
+  const SOFT_KEY = "ea-plaza-soft";
+  let sharp = (() => {
+    try {
+      return localStorage.getItem(SOFT_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  })();
+  const pzToast = (m: string) => options.toast(m);
+  /** The map's walk and its "Walking to…" toast (plaza-map-walk.ts). */
+  const mapWalk = mapWalkToast({
+    toast: pzToast,
+    dismiss: (m) => options.dismissToast(m),
+    walking: () => !!target,
+  });
+  // Signs' words (painted once; the board and the gantry repaint often).
+  const TOP_DASH = t("plaza.sign.topDash"),
+    THIS_WEEK = t("plaza.sign.thisWeek"),
+    LAP = t("plaza.lap.lap");
+  const lapBest = (best: number) =>
+    t("plaza.lap.best", { time: best.toFixed(2) });
+  const lapRun = (run: { lap: number; t: number }) =>
+    t("plaza.lap.run", {
+      n: run.lap,
+      max: PLAZA_LAP_RUN.laps,
+      time: run.t.toFixed(1),
+    });
+  const syncPhone = () => {
+    layer.classList.toggle("phone", innerHeight < 500);
+    layer.classList.toggle("coarse", matchMedia("(pointer: coarse)").matches);
+  };
+  syncPhone();
+
+  const cv = need<HTMLCanvasElement>("pz-cv"),
+    ctx = canvas2d(cv, "the Plaza");
+  // What of the HUD covers the canvas, for the name tags under it.
+  const hudCovers = watchHudCovers(cv, layer);
+  const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
+  let NW = 1280,
+    NH = 800,
+    PS = 1,
+    Z = 1,
+    cam: Pt = { x: SQ.x, y: SQ.y + 120 };
+  let running = false,
+    ready = false,
+    raf = 0,
+    last = 0,
+    T = 0;
+  const pick = <T>(a: readonly T[]): T =>
+    a[Math.floor(Math.random() * a.length)];
+
+  /* ---------- scenery sprites (positions from the shared layout) ---------- */
+  // Houses sized to the fighters: a door about as tall as one (PLAZA_SCALE).
+  const HOUSES = PLAZA_HOUSES.map((h) => ({
+    ...h,
+    spr: GFX.house({
+      ...h.o,
+      hgt: PLAZA_SCALE.houseWall,
+      doorH: PLAZA_SCALE.houseDoor,
+    }),
+  }));
+  const TREES = PLAZA_TREES.map((t, i) => ({
+    x: t.x,
+    y: t.y,
+    k: t.kind,
+    t: GFX.tree(t.kind, 11 + i, t.kind === "pine" ? 1 : 0.9 + (i % 3) * 0.08),
+    ph: i * 1.7,
+  }));
+  const BUSHES = PLAZA_BUSHES.map((b) => ({
+    x: b.x,
+    y: b.y,
+    spr: GFX.bush(b.kind, b.seed, b.size),
+  }));
+  const ROCKS = PLAZA_ROCKS.map((b) => ({
+    x: b.x,
+    y: b.y,
+    spr: GFX.rock(b.seed, b.size),
+  }));
+  const LAMPS = PLAZA_LAMPS,
+    BEDS: never[] = [],
+    BENCHES = PLAZA_BENCHES,
+    FLOOD = PLAZA_FLOODLIGHTS;
+
+  /* ---------- background prerender ---------- */
+  const bg = document.createElement("canvas");
+  /** Cancels the hidden Plaza's pending ground release (hide/show). */
+  let idleRelease: (() => void) | undefined;
+  const requestIdle = (run: () => void) => {
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(run, { timeout: 3000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 1000);
+    return () => clearTimeout(id);
+  };
+  bg.width = GW;
+  bg.height = GH;
+  /** The map board's small picture of the Plaza: made once, with the
+   * ground, while the Plaza opens (scaling the whole ground down is the
+   * costly part, too slow to do mid-frame on a slow phone). */
+  let boardPic: HTMLCanvasElement | HTMLImageElement | null = null;
+  function prep() {
+    paintGround(bg);
+    // Painted when the game was built; drawn here if it didn't load.
+    boardPic = paintedMap(264) ?? paintPlazaMap(bg, GM, 264);
+    // The animals' now-and-then poses (a duck's dabble, a flock's
+    // wingbeat), so none is baked mid-visit the first time it comes.
+    GFX.warmAnimalPoses();
+    ready = true;
+  }
+
+  /* ---------- people: you (predicted) and everyone the server shows ---------- */
+  const art = new Map<string, FighterImage>();
+  // The <img> (its src shows in cards and the feed) carries `sprite`, the
+  // bitmap the canvas draws once it is painted (see plaza-sprite.ts).
+  const imageFor = (character: string, skin: SkinLook | null) => {
+    const key = `${character}:${skin?.skin ?? ""}:${skin?.stage ?? 1}`;
+    let im = art.get(key);
+    if (!im) {
+      im = new Image() as FighterImage;
+      im.decoding = "async";
+      im.src = options.art(character, skin, false);
+      im.sprite = null;
+      bakeSprite(im, options.art(character, skin, true)).then(
+        (sprite) => ((im as FighterImage).sprite = sprite),
+        () => {},
+      );
+      // The back and side views, painted the first time someone shows them
+      // (plaza-view.ts): most fighters on screen stand facing the camera.
+      im.views = new Map();
+      im.look = [character, skin];
+      art.set(key, im);
+    }
+    return im;
+  };
+  // Back and side views wait their turn: one painted at a time, when the
+  // page is idle. Each is an SVG drawn into a bitmap on the main thread; a
+  // crowd turning at once (the townsfolk on their rounds) painted several
+  // back to back, frames a CPU-drawn canvas (CI, an old phone) can't spare:
+  // the fishing fight's slow-frame test and the Photo Spot's ran out of
+  // time on CI after #809.
+  const viewQueue: {
+    v: { sprite: BakedSprite | null };
+    art: (flat: Flat) => string;
+  }[] = [];
+  let viewBusy = false;
+  const whenIdle = (fn: () => void) =>
+    typeof requestIdleCallback === "function"
+      ? requestIdleCallback(fn, { timeout: 1500 })
+      : setTimeout(fn, 60);
+  const paintNextView = () => {
+    if (viewBusy || !running) return;
+    const job = viewQueue.shift();
+    if (!job) return;
+    viewBusy = true;
+    whenIdle(() =>
+      bakeView(job.art)
+        .then(
+          (sprite) => (job.v.sprite = sprite),
+          () => {},
+        )
+        .finally(() => {
+          viewBusy = false;
+          paintNextView();
+        }),
+    );
+  };
+  /** What to draw for a body this frame: its view's sprite, or the front
+   *  until that one is painted (also when the view can't be painted). */
+  const spriteOf = (b: { img: FighterImage; view?: PlazaView }) => {
+    const im = b.img;
+    if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
+    let v = im.views.get(b.view);
+    if (!v) {
+      v = { sprite: null };
+      im.views.set(b.view, v);
+      const [character, skin] = im.look,
+        view = b.view;
+      viewQueue.push({
+        v,
+        art: (flat: Flat) => options.art(character, skin, flat, view),
+      });
+      paintNextView();
+    }
+    return v.sprite ?? im.sprite;
+  };
+  const decorate = <B extends object>(b: B) =>
+    Object.assign(b, {
+      vx: 0,
+      vy: 0,
+      z: 0,
+      air: 0,
+      dash: 0,
+      stun: 0,
+      face: 1 as const,
+      emote: null,
+      emoteT: 0,
+      sp: 0,
+      trail: [],
+      dance: 0,
+      buff: 0,
+    });
+  const P: PlazaBody & Figure = Object.assign(
+    plazaBody(PLAZA_SPAWN.x, PLAZA_SPAWN.y),
+    {
+      me: true,
+      name: options.playerName(),
+      character: options.character,
+      skin: null,
+      img: imageFor(options.character, null),
+      emote: null,
+      emoteT: 0,
+      sp: 0,
+      trail: [],
+      dance: 0,
+      buff: 0,
+    },
+  );
+  /**
+   * You, as stepped: whole steps of PLAZA_STEP_MS on the grid the server
+   * steps its copy of you on (plaza-step-clock.ts), so both run the very
+   * same steps. Everything that moves you writes here. `P` is this body as
+   * drawn, at the frame's own moment: the part of a step still to come is
+   * stepped on P alone, afresh each frame (showBody), so you glide between
+   * steps. Everything that looks at you reads P.
+   */
+  const C = plazaBody(P.x, P.y);
+  const BODY = Object.keys(C) as (keyof PlazaBody)[];
+  const showBody = () => {
+    for (const k of BODY) P[k] = C[k] as never;
+    const rest = steps.rest;
+    if (rest > 1e-6) plazaStep(P, plazaStick(sent.x, sent.y), rest);
+  };
+  let meId = 0;
+  /** Everyone else in view: profile id → body (smoothed toward the server). */
+  const others = new Map<number, Figure & { id: number }>();
+  const profiles = new Map<number, PlazaProfile>();
+  const nameOf = (id: number) =>
+    id === meId ? P.name : (profiles.get(id)?.name ?? t("plaza.someone"));
+  const imgOf = (id: number) =>
+    id === meId ? P.img : (others.get(id)?.img ?? P.img);
+  const BODIES = () => [P, ...others.values()];
+  /** Who draws a skin's ambient particles this frame (pickFullFx). */
+  const FULL_FX_NEAREST = 5;
+  let fullFx = new Set<Figure>();
+  /** Who walks and breathes on their rig this frame (gaitMove): you and
+   *  the nearest five, on Low the nearest two; the rest bob as sprites. */
+  const GAIT_NEAREST_LOW = 2;
+  let gaitSet = new Set<Figure>();
+  function pickFullFx() {
+    const near = [...others.values()]
+      .map((b) => [Math.hypot(b.x - P.x, b.y - P.y), b] as const)
+      .sort((a, b) => a[0] - b[0])
+      .slice(0, FULL_FX_NEAREST)
+      .map((e) => e[1]);
+    fullFx = new Set([P, ...near]);
+    gaitSet = low ? new Set([P, ...near.slice(0, GAIT_NEAREST_LOW)]) : fullFx;
+  }
+  /**
+   * Titles over heads never pile up (owner, 22 Nov: nothing overlaps):
+   * yours shows first, then the nearest to you; a title that would cross
+   * one already shown waits (the name stays, and the player's card still
+   * shows it) until there is room. Each title's place is worked out from
+   * where its player stands now, as drawBody places it, so the first frame
+   * a crowd is drawn is already right.
+   */
+  function pickTitles(photo: boolean) {
+    const shown: number[][] = [];
+    const titled = BODIES()
+      .filter((b) => b.title)
+      .map((b) => [b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y), b] as const)
+      .sort((a, b) => a[0] - b[0]);
+    for (const [, b] of titled) {
+      const w = plazaTitleArt(
+          b.title as string,
+          b.titleColor,
+          photo ? 2 : PS * Z,
+        ).pw,
+        y = titleCentreY(b);
+      const r = [b.x - w / 2 - 2, y - 7, b.x + w / 2 + 2, y + 7];
+      const free = !shown.some(
+        (o) => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3],
+      );
+      b.titleShown = free;
+      if (free) shown.push(r);
+    }
+  }
+  /** Where a title's middle sits over its player (drawBody). */
+  const titleCentreY = (b: Figure) =>
+    b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
+  /** Entrances play for who arrives while you're here, not for everyone
+   *  already in the Plaza when you join (a burst for the whole crowd). */
+  const enteredAt = performance.now();
+  const ARRIVAL_MS = 4000;
+  function greetArrival(b: Figure) {
+    if (b.greeted || performance.now() > (b.arrived ?? 0) + ARRIVAL_MS) return;
+    if (!b.entrance && !b.skin?.skin) return;
+    b.greeted = true;
+    greetWearer(b);
+  }
+  /** The server's latest position for you, to correct the prediction. */
+  let srv: (Point & { flags: number; acked?: boolean }) | null = null;
+  /** Your sticks, jumps and dashes go out numbered and timed on this clock
+   * (real ms: the steps run and the time that passed with none,
+   * plaza-step-clock.ts), and the server's position is compared with where
+   * you were that long after (plaza-predict.ts). */
+  const predict = new PlazaPrediction();
+  const steps = new PlazaStepClock();
+  /** Number and time the next stick, jump or dash: from where the next
+   * step starts (the grid, PLAZA_STEP_MS: the server plays it from the same
+   * step). */
+  const stamp = () => {
+    const t = steps.core;
+    return { s: predict.send(t), t };
+  };
+  /** How far the server's corrections have moved you this visit (px, tests). */
+  let corrected = 0;
+  /** The server has you too far off to ease there: go to its spot. */
+  const goIfFar = (r: PlazaVerdict | undefined) => {
+    if (!r?.snap) return;
+    corrected += Math.hypot(r.x - C.x, r.y - C.y);
+    predict.shift(r.x - C.x, r.y - C.y);
+    C.x = r.x;
+    C.y = r.y;
+  };
+  /** Server clock: Date.now() + offset. */
+  let offset = 0;
+  const serverNow = () => Date.now() + offset;
+  const ball: {
+    x: number;
+    y: number;
+    z: number;
+    tx: number | null;
+    ty: number | null;
+    tz: number;
+    r: number;
+    spin: number;
+    lock: number;
+  } = {
+    x: (PITCH.x0 + PITCH.x1) / 2,
+    y: (PITCH.y0 + PITCH.y1) / 2,
+    z: 0,
+    tx: null,
+    ty: null,
+    tz: 0,
+    r: 22,
+    spin: 0,
+    lock: 0,
+  };
+  /** Smooth others and a ball you can kick at once (plaza-net.ts). */
+  const net: {
+    clock: ServerClock;
+    tracks: Map<number, SnapTrack>;
+    ball: BallPrediction | null;
+    lag: number;
+  } = {
+    clock: new ServerClock(),
+    tracks: new Map(),
+    ball: null,
+    /** The last network lag measured (ms): a phone's usual until then. */
+    lag: 150,
+  };
+  let score = [0, 0];
+  const FX: PlazaFx[] = [];
+  /** The fishing line's run (rod tip to bobber), and how far east of the
+   * bobber the ducks' paths end (a duck's half width and the ripples). */
+  const LINE_ZONE = fishingLineZone(),
+    DUCK_CLEAR = 75;
+  /** Two ducks, a drake and a hen (owner: four kept swimming over each
+   * other). They go round together, half a turn apart on paths of
+   * different sizes, so they never meet; when one stops to dabble both
+   * slow down, keeping the gap. */
+  const DUCKS = [
+    { k: "drake", off: 0, r: 0.54 },
+    { k: "hen", off: Math.PI, r: 0.42 },
+  ].map((d) => ({
+    ...d,
+    a: d.off,
+    s: 0.12,
+    x: 0,
+    y: 0,
+    face: 1,
+    dab: 0,
+  }));
+  const FISH = [0, 1, 2].map(
+    (
+      i,
+    ): {
+      a: number;
+      x: number;
+      y: number;
+      s: number;
+      jump: number;
+      c: string;
+      ang?: number;
+    } => ({
+      a: i * 2,
+      x: POND.x,
+      y: POND.y,
+      s: 0.3 + i * 0.1,
+      jump: 0,
+      c: ["#ff8a3d", "#ffffff", "#ffd65b"][i],
+    }),
+  );
+  const PIGEONS = Array.from(
+    { length: 9 },
+    (
+      _,
+      i,
+    ): Wanderer & {
+      z: number;
+      fly: number;
+      kind: string;
+    } => {
+      const a = i * 0.7 + 1,
+        r = 0.35 + (i % 3) * 0.18,
+        x = SQ.x + Math.cos(a) * SQ.rx * r;
+      let y = SQ.y + Math.sin(a) * SQ.ry * r + 30;
+      // Never placed in the fountain's basin (one of the nine was, and only
+      // stepped out on its first update: on a slow first frame it stood in
+      // the water). The same ellipse as inFount, with a margin.
+      const fy = FOUNT.y + FOUNT.wall / 2,
+        fry = FOUNT.ry + FOUNT.wall / 2 + 16;
+      if (((x - FOUNT.x) / (FOUNT.rx + 16)) ** 2 + ((y - fy) / fry) ** 2 < 1)
+        y = FOUNT.y + FOUNT.wall + FOUNT.ry + 24;
+      return {
+        x,
+        y,
+        z: 0,
+        st: "idle",
+        face: i % 2 ? 1 : -1,
+        tx: null,
+        ty: null,
+        wait: Math.random() * 3,
+        fly: 0,
+        kind: i === 4 ? "sparrow" : "pigeon",
+      };
+    },
+  );
+  const BUTTER = Array.from({ length: 7 }, (_, i) => {
+    const h = [...BEDS, ...BUSHES][(i * 2) % (BEDS.length + BUSHES.length)];
+    return {
+      hx: h.x,
+      hy: h.y - 40,
+      x: h.x,
+      y: h.y - 40,
+      ph: i * 1.3,
+      c: [
+        "#ffd65b",
+        "#ffb3d1",
+        "#bfe3ff",
+        "#ffffff",
+        "#c9a3ff",
+        "#ffd65b",
+        "#ff9b6a",
+      ][i],
+    };
+  });
+  let flock: { birds: { x: number; y: number; o: number }[] } | null = null;
+  const CAT = { b: BENCHES[2], awake: 0 };
+  // The corgi has no owner here: it trots between spots round the square.
+  const PET: Wanderer & { breed: string; bark: number } = {
+    x: SQ.x,
+    y: SQ.y + 100,
+    face: 1,
+    st: "idle",
+    breed: "corgi",
+    bark: 0,
+    tx: null,
+    ty: null,
+    wait: 2,
+  };
+  const SMOKE: { x: number; y: number; vx: number; t: number; life: number }[] =
+    [];
+  let sized = false;
+  /** Low graphics: the ambient animals go; the people, ball and orbs stay. */
+  function goLow() {
+    low = true;
+    layer.dataset.graphics = "low";
+    syncHubGraphics();
+    for (const list of [DUCKS, FISH, PIGEONS, BUTTER, SMOKE]) list.length = 0;
+    flock = null;
+    // Redraw at 1x (before the first resize, that sizes it anyway).
+    if (sized) resize();
+  }
+  if (low) goLow();
+  let claps = 0,
+    runwayOn = false,
+    bannerT = 0;
+  // Time of day follows the device clock; the clock button previews day or night for 2 minutes.
+  const realTod = () => {
+    const d = new Date();
+    return (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
+  };
+  let tod = realTod(),
+    todHold = 0;
+
+  /* ---------- the Orb Shower (server orbs) ---------- */
+  const ORB_COLORS = [
+    "#ffd84a",
+    "#ff7a45",
+    "#4fb3ff",
+    "#7fe7ff",
+    "#c47dff",
+    "#8a6bff",
+  ];
+  /** The Orb Shower's orbs in play: dropping (`z` above the ground) or landed. */
+  const orbs = new Map<
+    number,
+    {
+      id: number;
+      x: number;
+      y: number;
+      at: number;
+      z: number;
+      c: string;
+      landed: boolean;
+    }
+  >();
+  let shower: string | null = null,
+    caughtThisShower = 0;
+  const ev = {
+    get on() {
+      return orbShower(serverNow()).on;
+    },
+    get orbs() {
+      return [...orbs.values()];
+    },
+  };
+  socket.on("plaza-orbs", onOrbs);
+  function onOrbs(o: PlazaOrbs) {
+    if (o.reset || o.shower !== shower) {
+      if (o.shower !== shower) caughtThisShower = 0;
+      shower = o.shower;
+      if (o.reset) orbs.clear();
+    }
+    for (const [id, x, y, at] of o.add)
+      orbs.set(id, {
+        id,
+        x,
+        y,
+        at,
+        z: ORB_SHOWER.height,
+        c: pick(ORB_COLORS),
+        landed: false,
+      });
+    for (const [id, who] of o.gone) {
+      const orb = orbs.get(id);
+      orbs.delete(id);
+      if (!orb || !who) continue;
+      burst(orb.x, orb.y, 20, "✦", 6, orb.c, 0.6);
+      if (who === meId) {
+        caughtThisShower++;
+        if (
+          caughtThisShower <= ORB_SHOWER.perShower &&
+          (progress?.orbsToday ?? 0) < ORB_SHOWER.perDay
+        )
+          FX.push({
+            text: "+1",
+            icon: "orb",
+            x: orb.x,
+            y: orb.y - 40,
+            t: 0,
+            life: 0.9,
+            small: 1,
+          });
+      }
+    }
+  }
+
+  /* ---------- Plaza today (quests) and TOP DASH, from the server ---------- */
+  let progress: PlazaProgress | null = null;
+  /**
+   * Plaza today: a round button, as the Lobby rail's Missions, with the
+   * quests still to do on a blue badge and the day's progress as a ring
+   * round it. A tap opens the list over it, wide enough that a quest reads
+   * on one line, its progress and coins beside it; a row still to do walks
+   * you to its place (owner, 22 Nov: the folded pill and its narrow rows
+   * broke quests over three lines).
+   */
+  let questsOpen = false;
+  function renderQuests() {
+    const box = need("pz-quests");
+    const q = progress?.quests;
+    const total = PLAZA_QUESTS.length;
+    const done = q ? PLAZA_QUESTS.filter((x) => q[x.id]?.done).length : 0;
+    const left = PLAZA_QUESTS.filter((x) => !q?.[x.id]?.done).reduce(
+      (a, x) => a + x.coins,
+      0,
+    );
+    const todo = total - done;
+    box.classList.toggle("open", questsOpen);
+    // For the HUD's middle (plaza.css): on a phone the open
+    // list runs under where the event chip is.
+    layer.classList.toggle("quests-open", questsOpen);
+    const rows = PLAZA_QUESTS.map((x) => {
+      const n = Math.min(q?.[x.id]?.n ?? 0, x.max),
+        paid = !!q?.[x.id]?.done,
+        place = plazaPlaceOf(x.id),
+        shown = paid ? x.max : n;
+      const inner = `<span class="ic" aria-hidden="true">${I(place?.icon ?? "star")}</span><span class="tx"><b>${esc(questText(x))}</b><span class="pg"><span class="bar"><i style="width:${(shown / x.max) * 100}%"></i></span><small>${shown}/${x.max}</small></span></span><span class="rw">${paid ? `<span class="ok">✓</span>` : `+${x.coins}${I("coin", "coin")}`}</span>`;
+      // Go: walk to where it is done (the map's places, shared data).
+      return place && !paid
+        ? `<li class="pz-q"><button type="button" class="row" data-go="${place.id}" aria-label="${esc(t("plaza.today.row", { quest: questText(x), n: shown, max: x.max, coins: x.coins, place: placeName(place) }))}">${inner}<i class="go" aria-hidden="true"></i></button></li>`
+        : `<li class="pz-q${paid ? " done" : ""}"><div class="row">${inner}</div></li>`;
+    }).join("");
+    setInner(
+      box,
+      `<button type="button" class="pz-round pz-qbtn" data-qopen aria-expanded="${questsOpen}" aria-controls="pz-qpanel" aria-label="${left ? t("plaza.today.aria", { done, total, coins: left }) : t("plaza.today.ariaDone", { done, total })}" title="${t("plaza.today.title")}"><i class="pz-qring" style="--p:${done / total}" aria-hidden="true"></i>${I("quests")}<small>${t("plaza.today.button")}</small><b class="pz-qbadge${todo ? "" : " ok"}" aria-hidden="true">${todo || "✓"}</b></button><section class="pz-qpanel glass" id="pz-qpanel" aria-label="${t("plaza.today.title")}"${questsOpen ? "" : " hidden"}><header><h5><span class="t">${t("plaza.today.title")}</span><span class="n">${done}/${total}</span></h5>${left ? `<span class="c">+${left}${I("coin", "coin")}<small>${t("plaza.today.toEarn")}</small></span>` : `<span class="c ok">${t("plaza.today.allDone")}</span>`}<button type="button" class="x" data-qclose aria-label="${t("plaza.today.close")}">✕</button></header><ul class="pz-qlist">${rows}</ul></section>`,
+    );
+  }
+  function showQuests(on = !questsOpen) {
+    if (questsOpen === on) return;
+    questsOpen = on;
+    renderQuests();
+    if (on) toggleWheel(false);
+  }
+  need("pz-quests").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    if (e.target.closest("[data-qopen]")) showQuests();
+    else if (e.target.closest("[data-qclose]")) showQuests(false);
+    const go = e.target.closest<HTMLElement>("[data-go]");
+    if (go) {
+      showQuests(false);
+      goToPlace(go.dataset.go);
+    }
+  });
+  function setProgress(p: PlazaProgress | null) {
+    if (!p?.quests) return;
+    const before = progress;
+    progress = p;
+    if (typeof p.gifts === "number") setGifts(p.gifts);
+    let paid = false;
+    // Gift boxes (PLAZA_GIFT): thanks for orbs others caught from yours, a
+    // lucky coin orb, a whole Orb Shower caught.
+    if (before) {
+      const thanks = plazaThanksCoins(p.giftThanks ?? 0),
+        thanked = plazaThanksCoins(before.giftThanks ?? 0);
+      if (thanks > thanked) {
+        feed(
+          null,
+          t("plaza.feed.thanks", {
+            coins: thanks - thanked,
+            coin: I("coin", "coin"),
+          }),
+        );
+        pzToast(t("plaza.toast.thanks", { coins: thanks - thanked }));
+        paid = true;
+      }
+      if ((p.lucky ?? 0) > (before.lucky ?? 0)) {
+        feed(
+          null,
+          t("plaza.feed.lucky", {
+            coins: PLAZA_GIFT.luckyCoins,
+            coin: I("coin", "coin"),
+          }),
+        );
+        pzToast(t("plaza.toast.lucky", { coins: PLAZA_GIFT.luckyCoins }));
+        paid = true;
+      }
+      if ((p.showerGifts ?? 0) > (before.showerGifts ?? 0)) {
+        feed(
+          null,
+          t("plaza.feed.shower", {
+            gift: `<b>${t("plaza.feed.showerGift")}</b>`,
+          }),
+        );
+        pzToast(t("plaza.toast.shower"));
+      }
+    }
+    if (before)
+      for (const x of PLAZA_QUESTS)
+        if (p.quests[x.id]?.done && !before.quests[x.id]?.done) {
+          feed(
+            null,
+            t("plaza.feed.quest", {
+              quest: `<b>${esc(questText(x))}</b>`,
+              coins: x.coins,
+              coin: I("coin", "coin"),
+            }),
+          );
+          pzToast(t("plaza.coins", { coins: x.coins }));
+          paid = true;
+        }
+    // Fishing: a first catch pays coins once; the whole book earns a title.
+    if (before) {
+      for (const f of PLAZA_FISH)
+        if (
+          p.fishBook?.[f.id] !== undefined &&
+          before.fishBook?.[f.id] === undefined
+        ) {
+          const c = PLAZA_FISH_RARITY[f.rarity].firstCoins;
+          feed(
+            null,
+            t("plaza.feed.firstCatch", {
+              fish: `<b>${esc(fishName(f))}</b>`,
+              coins: c,
+              coin: I("coin", "coin"),
+            }),
+          );
+          paid = true;
+        }
+      if (p.fishTitle && !before.fishTitle) {
+        feed(
+          null,
+          t("plaza.feed.title", { title: `<b>${esc(fishTitle())}</b>` }),
+        );
+        pzToast(t("plaza.toast.bookDone", { title: fishTitle() }));
+      }
+    }
+    // Quests pay coins on the server: the top bar's balance follows.
+    if (paid) options.onCoins?.();
+    renderQuests();
+    if (fishing.active) renderFishHud();
+    if (!need("pz-fishbook").hidden) renderFishBook();
+  }
+  socket.on("plaza-progress", setProgress);
+  const bestLap = () =>
+    progress?.bestLapMs ? progress.bestLapMs / 1000 : null;
+  /** TOP DASH rows for the board: [name, seconds, me]. */
+  const boardRows = () =>
+    (progress?.board ?? []).map((r) => [r.name, r.ms / 1000, !!r.me] as const);
+
+  /* ---------- feed / banner ---------- */
+  function feed(id: number | null | undefined, html: string) {
+    const box = need("pz-feed"),
+      d = document.createElement("div");
+    const im = id == null ? P.img : imgOf(id);
+    d.innerHTML = `<img src="${im?.src ?? ""}" alt=""><span>${html}</span>`;
+    box.prepend(d);
+    while (box.children.length > 4) (box.lastChild as ChildNode).remove();
+    setTimeout(() => d.classList.add("out"), 5200);
+    setTimeout(() => d.remove(), 6000);
+  }
+  /** An event's headline for a moment: its name between two glowing orbs,
+   * popping in, and its line rising under it (themes/poster/plaza.css). */
+  function banner(name: string, sub: string, color: string) {
+    const b = need("pz-banner");
+    b.style.setProperty("--zc", color);
+    const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
+    b.innerHTML = `<span class="pz-banner-row">${orb}<b>${name}</b>${orb}</span><i></i><span class="pz-banner-sub">${sub}</span>`;
+    b.classList.add("on");
+    clearTimeout(bannerT);
+    bannerT = setTimeout(() => b.classList.remove("on"), 2800);
+  }
+  socket.on("plaza-news", onNews);
+  function onNews(n: PlazaNews) {
+    const bot = profiles.get(n.id);
+    const who = `<b>${esc(bot?.bot ? bot.name : n.name)}</b>`;
+    // Scoring and finishing a lap play the Victory slot (and the skin's
+    // celebration), as winning a match does.
+    if (n.kind === "goal" || n.kind === "lap") {
+      const b = n.id === meId ? P : others.get(n.id);
+      if (b) cheerWearer(b, performance.now());
+    }
+    if (n.kind === "goal") {
+      FX.push({
+        text: t("plaza.fx.goal"),
+        x: ball.x,
+        y: ball.y - 50,
+        t: 0,
+        life: 1.5,
+      });
+      burst(
+        ball.x,
+        ball.y,
+        20,
+        "✦",
+        22,
+        n.side === 0 ? "#5ab0ff" : "#ff5d6c",
+        1.3,
+      );
+      if (n.id === meId) pzToast(t("plaza.toast.goal"));
+      else feed(n.id, t("plaza.feed.goal", { name: who }));
+    } else if (n.kind === "lap") {
+      const secs = n.ms / 1000,
+        best = bestLap(),
+        pb = n.id === meId && (best == null || secs < best);
+      if (n.id === meId) {
+        lapShown = { t: secs, until: performance.now() + 2500 };
+        pzToast(
+          t(pb ? "plaza.toast.lapRecord" : "plaza.toast.lap", {
+            s: secs.toFixed(2),
+          }),
+        );
+        burst(P.x, P.y, 50, "★", 16, "#ffd65b");
+      }
+      const time = `<b>${t("plaza.seconds", { s: secs.toFixed(2) })}</b>`;
+      feed(
+        n.id,
+        n.id !== meId
+          ? t("plaza.feed.lap", { name: who, time })
+          : t(pb ? "plaza.feed.lapMeRecord" : "plaza.feed.lapMe", { time }),
+      );
+    } else if (n.kind === "runway" && n.id !== meId)
+      feed(n.id, t("plaza.feed.runway", { name: who }));
+  }
+
+  /* ---------- zoom: pinch (tablets), the wheel, + and − ---------- */
+  /** The player's zoom against the usual one (kept on this device). */
+  let zoomF = 1;
+  /** The zoom the player chose, and fishing mode's extra on top of it. */
+  let zBase = 1,
+    fz = 1;
+  try {
+    zoomF = Number(localStorage.getItem("ea-plaza-zoom")) || 1;
+  } catch {
+    /* no storage */
+  }
+  /** Phones always show the usual zoom (plazaZoomable); a zoom kept from
+   *  before is left in storage but not used there. */
+  const zoomable = () =>
+    plazaZoomable(matchMedia("(pointer: coarse)").matches, NW, NH);
+  function setZoom(f: number, keep = true) {
+    if (!zoomable()) {
+      // Fishing's frame stays on top (fz), so turning a phone mid-fishing
+      // keeps the fishing zoom.
+      zBase = plazaZoomAt(NW, NH, 1);
+      Z = zBase * fz;
+      cam = plazaCamClamp(cam.x, cam.y, NW, NH, Z);
+      return;
+    }
+    const r = plazaZoomRange(NW, NH);
+    zBase = plazaZoomAt(NW, NH, f);
+    // What was asked for past a limit is not kept: a wider screen later
+    // starts from what was really shown.
+    zoomF = zBase / r.base;
+    // Fishing mode's frame on top (fz eases to fishingFrame's zoom).
+    Z = zBase * fz;
+    // Inside at once (the camera eases after this): zooming or resizing
+    // never shows past what is painted.
+    cam = plazaCamClamp(cam.x, cam.y, NW, NH, Z);
+    if (keep)
+      try {
+        localStorage.setItem("ea-plaza-zoom", String(zoomF));
+      } catch {
+        /* no storage */
+      }
+  }
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault();
+    start();
+    setZoom(
+      zoomF * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0015),
+    );
+  };
+  cv.addEventListener("wheel", onWheel, { passive: false });
+  /** Two fingers on the playground: pinch to zoom. */
+  const fingers = new Map<number, Pt>();
+  let pinchFrom = 0,
+    pinchF = 1;
+  const spread = () => {
+    const [a, b] = [...fingers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  cv.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch" || !zoomable()) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2) {
+      pinchFrom = spread();
+      pinchF = zoomF;
+    }
+  });
+  const pinchMove = (e: PointerEvent) => {
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    f.x = e.clientX;
+    f.y = e.clientY;
+    if (fingers.size === 2 && pinchFrom > 20)
+      setZoom(pinchF * (spread() / pinchFrom));
+  };
+  const pinchEnd = (e: PointerEvent) => {
+    fingers.delete(e.pointerId);
+    if (fingers.size < 2) pinchFrom = 0;
+  };
+  addEventListener("pointermove", pinchMove, true);
+  addEventListener("pointerup", pinchEnd, true);
+  addEventListener("pointercancel", pinchEnd, true);
+
+  /* ---------- input ---------- */
+  const keys = new Set<string>();
+  let joy: Joystick = { x: 0, y: 0, id: null },
+    target: Pt | null = null;
+  function onKey(e: KeyboardEvent) {
+    if (!running) return;
+    if (
+      e.target instanceof Element &&
+      e.target.closest("input, textarea, select")
+    )
+      return;
+    // A hub screen over the Plaza (your card) keeps its keys: Space presses
+    // its buttons, Escape closes it.
+    if (e.target instanceof Element && e.target.closest(".ui-panel-host"))
+      return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    const albumOpen = !need("pz-album").hidden,
+      photoOpen = !need("pz-photo").hidden;
+    // Over the album or a polaroid, Space and Enter press the focused button.
+    const onButton =
+      (albumOpen || photoOpen) &&
+      e.target instanceof Element &&
+      e.target.closest("button, a[href]");
+    if (
+      !onButton &&
+      [
+        "arrowup",
+        "arrowdown",
+        "arrowleft",
+        "arrowright",
+        " ",
+        "shift",
+      ].includes(k)
+    )
+      e.preventDefault();
+    if (albumOpen) {
+      if (k === "escape") albumBack();
+      else if (k === "tab") keepTabInAlbum(e);
+      return;
+    }
+    if (mapOpen()) {
+      if (k === "escape" || k === "m") hideMap();
+      return;
+    }
+    // Esc folds Plaza today away (walking keys still walk).
+    if (questsOpen && k === "escape") {
+      showQuests(false);
+      return;
+    }
+    if (!need("pz-fishbook").hidden) {
+      if (k === "escape") hideFishBook();
+      else if (k === "tab") {
+        // Its only button: Tab stays on it, not on the HUD behind.
+        e.preventDefault();
+        within(need("pz-fishbook"), '[data-fb="close"]').focus();
+      }
+      return;
+    }
+    // Fishing mode: its own keys. E, Space or Enter casts and reels; Esc
+    // or a step leaves.
+    if (fishing.active) {
+      if (!onButton) e.preventDefault();
+      if (e.repeat) return;
+      if (k === "e" || k === " " || k === "enter") {
+        if (fishing.phase === "fight") fishing.hold(true);
+        else fishing.act();
+      } else if (
+        [
+          "escape",
+          "w",
+          "a",
+          "s",
+          "d",
+          "arrowup",
+          "arrowdown",
+          "arrowleft",
+          "arrowright",
+        ].includes(k)
+      )
+        exitFishing();
+      else if (k === "b") showFishBook();
+      return;
+    }
+    if (photoOpen) {
+      if (k === "escape" || k === "e") closePhoto();
+      return;
+    }
+    start();
+    // + and − (or =) zoom in and out.
+    if (k === "+" || k === "=" || k === "-" || k === "_") {
+      setZoom(zoomF * (k === "-" || k === "_" ? 1 / 1.15 : 1.15));
+      return;
+    }
+    if (
+      e.repeat &&
+      ![
+        "w",
+        "a",
+        "s",
+        "d",
+        "arrowup",
+        "arrowdown",
+        "arrowleft",
+        "arrowright",
+      ].includes(k)
+    )
+      return;
+    keys.add(k);
+    // A movement key takes back a walk that Go or a click started; jumping,
+    // dashing, emotes and gift boxes don't.
+    if (MOVE_KEYS.includes(k)) cancelWalk();
+    if (k === " ") jump();
+    if (k === "shift" || k === "j") dash();
+    if (k === "e") interact();
+    if (k === "q") toggleWheel();
+    if (k === "t") tossGift();
+    if (k === "m") showMap();
+    if (k === "b") showFishBook();
+    if ("12345678".includes(k) && k.length === 1) emote(EMOTE_KEYS[+k - 1]);
+  }
+  screen.addEventListener("keydown", onKey);
+  screen.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    keys.delete(k);
+    // Letting go of the reel key in a fight gives line.
+    if (k === "e" || k === " " || k === "enter") fishing.hold(false);
+  });
+  screen.addEventListener("blur", () => keys.clear());
+  function start() {
+    need("pz-start").hidden = true;
+  }
+  need("pz-start").onclick = () => {
+    start();
+    screen.focus({ preventScroll: true });
+  };
+  /**
+   * An action button that works while the other thumb holds the joystick: it
+   * acts on the press itself. Phones send a second finger pointer events but
+   * often no click, so Jump and Dash did nothing while moving. Enter or
+   * Space on the focused button still clicks (a click with no pointer
+   * press, detail 0); a pointer press has already acted on its own click.
+   */
+  function onPress(el: HTMLElement, act: () => void) {
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      act();
+    });
+    el.addEventListener("click", (e) => {
+      if (e.detail === 0) act();
+    });
+  }
+  onPress(need("pz-jump"), () => {
+    start();
+    jump();
+    screen.focus({ preventScroll: true });
+  });
+  onPress(need("pz-dash"), () => {
+    start();
+    dash();
+    screen.focus({ preventScroll: true });
+  });
+  onPress(need("pz-interact"), () => {
+    interact();
+    screen.focus({ preventScroll: true });
+  });
+  onPress(need("pz-treat"), () => {
+    start();
+    tossGift();
+    screen.focus({ preventScroll: true });
+  });
+  need("pz-album-btn").onclick = () => {
+    start();
+    void showAlbum();
+  };
+  // The Emote button, beside the gift box: one tap opens the wheel by the
+  // button, one more sends the emote (owner, 2 Dec: it came back, since a
+  // phone had no quick way to wave at the players and townsfolk nearby).
+  need("pz-emote-btn").onclick = (e) => {
+    start();
+    toggleWheel(undefined, e.currentTarget as HTMLElement);
+  };
+  // The Fish book opens from fishing's Book (or with B): the map's and
+  // the HUD's buttons went, to keep the screens short (owner, 22 Nov).
+  need("pz-wheel").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLElement>("[data-emote]");
+    if (b) {
+      emote(b.dataset.emote as string);
+      toggleWheel(false);
+      screen.focus({ preventScroll: true });
+    }
+  });
+  /**
+   * The emote wheel: from the Emote button beside the gift box (`from`:
+   * it opens by the button, clear of its row), or from Q (or 1-8 straight
+   * away) on a keyboard, over you. Either way it stays under the header
+   * and inside the screen. The Chat button's quick chips send the same
+   * emotes.
+   */
+  function toggleWheel(on?: boolean, from?: HTMLElement) {
+    const w = need("pz-wheel"),
+      show = on ?? w.hidden,
+      // The wheel's radius as drawn (phones draw it smaller: plaza.css),
+      // read while it is closed: its opening animation scales it.
+      ws = getComputedStyle(w),
+      rad = (parseFloat(ws.width) / 2) * (parseFloat(ws.scale) || 1);
+    w.hidden = !show;
+    // The Emote button lights up while its wheel is open (plaza.css).
+    need("pz-emote-btn").setAttribute("aria-expanded", String(show));
+    if (!show) return;
+    const sr = within(need("pz"), ".pz-hud").getBoundingClientRect(),
+      // Under the header's row (the player card, the coins), above the
+      // screen's bottom edge, inside its sides.
+      top =
+        (document.getElementById("account-profile")?.getBoundingClientRect()
+          .bottom ?? sr.top + 52) -
+        sr.top +
+        8,
+      clamp = (v: number, lo: number, hi: number) =>
+        Math.max(lo, Math.min(hi, v));
+    let x = sr.width / 2,
+      y = sr.height / 2 - 70;
+    if (from) {
+      // By the button, clear of its row of buttons: above a row that has
+      // room over it (desktop), else beside the row toward the screen's
+      // middle (a phone's row over Dash and Jump, a tablet's column).
+      const r = from.getBoundingClientRect(),
+        row = (from.parentElement as HTMLElement).getBoundingClientRect(),
+        rowTop = row.top - sr.top,
+        across = row.width > row.height;
+      if (across && rowTop - 2 * rad - 8 >= top) {
+        x = r.left + r.width / 2 - sr.left;
+        y = rowTop - rad - 8;
+      } else {
+        const right = row.left + row.width / 2 - sr.left > sr.width / 2;
+        x = right
+          ? row.left - sr.left - rad - 10
+          : row.right - sr.left + rad + 10;
+        y = r.top + r.height / 2 - sr.top;
+      }
+    }
+    w.style.left = `${clamp(x, rad + 8, sr.width - rad - 8)}px`;
+    w.style.top = `${clamp(y, top + rad, sr.height - rad - 8)}px`;
+  }
+  // A press anywhere outside the emote wheel or a player's card closes it
+  // (the Emote button toggles its own wheel). On the Plaza itself that press
+  // only closes it: it doesn't also walk you there or open another card.
+  layer.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!(e.target instanceof Element)) return;
+      const t = e.target,
+        quests = questsOpen && !t.closest("#pz-quests"),
+        wheel =
+          !need("pz-wheel").hidden && !t.closest("#pz-wheel, #pz-emote-btn"),
+        card = !need("pz-card").hidden && !t.closest("#pz-card");
+      if (quests) showQuests(false);
+      if (wheel) toggleWheel(false);
+      if (card) hideCard();
+      if ((quests || wheel || card) && t === cv) {
+        e.stopPropagation();
+        screen.focus({ preventScroll: true });
+      }
+    },
+    true,
+  );
+  need("pz-clock").onclick = (e) => {
+    e.stopPropagation();
+    tod = tod > 0.3 && tod < 0.7 ? 0.86 : 0.42;
+    todHold = 120;
+  };
+  function toWorld(cx: number, cy: number) {
+    const r = cv.getBoundingClientRect();
+    const vx = ((cx - r.left) / r.width) * NW,
+      vy = ((cy - r.top) / r.height) * NH;
+    return { x: (vx - NW / 2) / Z + cam.x, y: (vy - NH / 2) / Z + cam.y };
+  }
+  cv.addEventListener("pointerdown", (e) => {
+    start();
+    screen.focus({ preventScroll: true });
+    // Tap someone to see who they are (and befriend or invite them); a
+    // townsperson's card only has the pair emotes (they say yes).
+    const w = toWorld(e.clientX, e.clientY);
+    // Tap a pet: it does a trick for you and shows its name (only on your
+    // screen; plaza-pets.ts).
+    const pet = BODIES()
+      .map((b) => b.pet)
+      .find(
+        (p) =>
+          p?.ready &&
+          Math.abs(p.x - w.x) < 24 &&
+          w.y > p.y - p.lift - 48 &&
+          w.y < p.y + 10,
+      );
+    if (pet) {
+      // Its own moves (pets/pet-rig.ts petMoves): a Mythical's signature, a Quillpup
+      // curls into a ball, a Shellkin tucks into its shell.
+      const taps = petMoves(pet.skin).tap;
+      pet.play(taps[tapTrick++ % taps.length]);
+      pet.tagT = PET_TAG_SECONDS;
+      burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
+      return;
+    }
+    // Of those standing close together, the one the tap is nearest (the
+    // middle of their body): it used to be whoever came to the Plaza
+    // first, so a townsperson strolling by took a tap on the player next
+    // to them.
+    const near = (b: Figure) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
+    const who = [...others.values()]
+      .filter(
+        (b) =>
+          Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
+      )
+      .sort((a, b) => near(a) - near(b))[0];
+    if (who) {
+      // A finger's tap opens the card under it, and the browser's click
+      // for that tap comes after: it pressed whatever button of the card
+      // had opened under the finger (a hug sent, the card shut). That
+      // click is let go (the card's click handler).
+      openTap =
+        e.pointerType === "mouse"
+          ? null
+          : { x: e.clientX, y: e.clientY, t: performance.now() };
+      return who.bot ? showBotCard(who) : showCard(who);
+    }
+    hideCard();
+    // Fishing: the playground doesn't take you anywhere (Leave does).
+    if (fishing.active) return;
+    // A click walks you there, round whatever is in the way (plaza-path.ts).
+    if (e.pointerType === "mouse") walkTo(w, true);
+  });
+  /**
+   * The bodies with a pet to draw, each marked whether its pet moves part
+   * by part: the nearest PET_RIG_MAX to you (yours first); the rest of a
+   * crowd are one picture each.
+   */
+  function petsNear() {
+    const list = BODIES().filter((b) => b.pet?.ready);
+    const near =
+      list.length > PET_RIG_MAX
+        ? new Set(
+            [...list]
+              .sort(
+                (a, b) =>
+                  (a === P ? -1 : Math.hypot(a.x - P.x, a.y - P.y)) -
+                  (b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y)),
+              )
+              .slice(0, PET_RIG_MAX),
+          )
+        : null;
+    for (const b of list) b.petRig = !near || near.has(b);
+    return list as (Figure & { pet: NonNullable<Figure["pet"]> })[];
+  }
+  /** Taps so far: a tapped pet does its species' tap moves in turn (never a spin). */
+  let tapTrick = 0;
+  /** The rest of the way after `target`, and where it ends. */
+  const MOVE_KEYS = [
+    "w",
+    "a",
+    "s",
+    "d",
+    "arrowup",
+    "arrowdown",
+    "arrowleft",
+    "arrowright",
+  ];
+  /** Stop a walk Go or a click started: you're steering yourself now. */
+  function cancelWalk() {
+    mapWalk.stopped();
+    target = null;
+    route = [];
+    routeEnd = null;
+    walkGoal = null;
+    if (clickMark?.ok) clickMark = null;
+  }
+  let route: Pt[] = [],
+    routeEnd: Pt | null = null,
+    replannedAt = 0;
+  /**
+   * Where the last walk was going (its way's last point), kept once it
+   * ends: on a slow device a frame a second long can carry you past it,
+   * the walk ends there, and the server's copy, a frame behind, then pulls
+   * you back to wherever its own stick took it (the dock walk stopped up
+   * to 40 px short at 8x CPU throttle, 1 run in 3; CI runners, 4 Dec). So
+   * once you stand still away from it, where the server has you too, the
+   * walk goes again, twice at most (inputDir). The keys, the stick or
+   * another walk forget it.
+   */
+  let walkGoal: Pt | null = null,
+    walkEnd: Pt | null = null,
+    walkAgain = 0;
+  function walkTo(w: Pt, click = false, again = false) {
+    // Another walk takes the map's walk over; the same one found again
+    // (held up on the way, or ended short) carries on.
+    if (!again && w !== routeEnd) mapWalk.stopped();
+    routeEnd = w;
+    route = plazaPath(P, w);
+    const end = route[route.length - 1];
+    walkEnd = end ? { x: end.x, y: end.y } : null;
+    walkGoal = null;
+    if (!again) walkAgain = 0;
+    target = route.shift() ?? null;
+    replannedAt = performance.now();
+    // The click marker (as in MOBAs and ARPGs): where you're going, or a
+    // red cross where there is no way.
+    if (click)
+      clickMark = end
+        ? { x: end.x, y: end.y, t: 0, ok: true }
+        : { x: w.x, y: w.y, t: 0, ok: false };
+  }
+  /** The click marker: where a click sent you (drawn on the ground). */
+  let clickMark: (Pt & { t: number; ok: boolean }) | null = null;
+  const MARK_BURST = 0.45;
+  function drawClickMark(g: CanvasRenderingContext2D, time: number) {
+    const m = clickMark;
+    if (!m) return;
+    m.t = m.t ? m.t : time;
+    const age = time - m.t;
+    // Arrived (or walked off with the keys): the marker goes.
+    const going = m.ok && routeEnd && target;
+    if (age > MARK_BURST && !going) {
+      if (age > MARK_BURST + 0.25 || m.ok) clickMark = null;
+      if (!clickMark) return;
+    }
+    g.save();
+    g.translate(m.x, m.y);
+    g.scale(1, 0.42);
+    g.lineCap = "round";
+    if (!m.ok) {
+      // No way there: a red cross, fading.
+      const a = Math.max(0, 1 - age / (MARK_BURST + 0.25));
+      g.scale(1, 1 / 0.42);
+      g.strokeStyle = `rgba(20,8,12,${0.5 * a})`;
+      g.lineWidth = 7;
+      g.beginPath();
+      g.moveTo(-9, -6);
+      g.lineTo(9, 6);
+      g.moveTo(9, -6);
+      g.lineTo(-9, 6);
+      g.stroke();
+      g.strokeStyle = `rgba(255,90,100,${a})`;
+      g.lineWidth = 4;
+      g.stroke();
+      g.restore();
+      return;
+    }
+    const k = Math.min(1, age / MARK_BURST),
+      ease = 1 - (1 - k) ** 3;
+    // Gold with a dark edge and a white core, so it stands out on the
+    // grass, the stones and the track alike (pale blue sank into them).
+    const line = (a: number, w = 1) => {
+      g.strokeStyle = `rgba(28,18,8,${0.75 * a})`;
+      g.lineWidth = 8 * w;
+      g.stroke();
+      g.strokeStyle = `rgba(255,206,48,${a})`;
+      g.lineWidth = 4.5 * w;
+      g.stroke();
+      g.strokeStyle = `rgba(255,250,220,${0.9 * a})`;
+      g.lineWidth = 1.5 * w;
+      g.stroke();
+    };
+    if (k < 1 && !reduced) {
+      // The burst: a ring closing in and four chevrons pointing to the spot.
+      const r = 50 - 32 * ease,
+        a = 1 - k * 0.5;
+      g.beginPath();
+      g.arc(0, 0, r, 0, Math.PI * 2);
+      line(a);
+      for (let i = 0; i < 4; i++) {
+        g.save();
+        g.rotate((i * Math.PI) / 2 + Math.PI / 4);
+        g.translate(r + 14, 0);
+        g.beginPath();
+        g.moveTo(12, -12);
+        g.lineTo(0, 0);
+        g.lineTo(12, 12);
+        line(a);
+        g.restore();
+      }
+    }
+    // While you walk there: a ring pulsing on the spot, a dot in it.
+    const p = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(time * 6);
+    g.beginPath();
+    g.arc(0, 0, 15 + 3 * p, 0, Math.PI * 2);
+    line(0.8 + 0.2 * p, 0.85);
+    g.beginPath();
+    g.arc(0, 0, 5.5, 0, Math.PI * 2);
+    g.fillStyle = "rgba(28,18,8,.7)";
+    g.fill();
+    g.beginPath();
+    g.arc(0, 0, 3.8, 0, Math.PI * 2);
+    g.fillStyle = "#ffce30";
+    g.fill();
+    g.restore();
+  }
+  /** The player card: name, level, title; add friend, invite to party. */
+  let cardFor: PlazaProfile | null = null;
+  function showCard(b: Figure & { id: number }) {
+    const p = profiles.get(b.id);
+    if (!p?.accountId) return;
+    cardFor = p;
+    const card = need("pz-card");
+    // Who they are: their avatar (docs/hidden-picks.md, "Avatars").
+    const photo = photoIdOf(p.avatar);
+    card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? t("players.card.lv", { level: p.level }) : ""}${cardPetLine(p, !!p.level)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${cardPet(p)}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", t("plaza.card.addFriend"))}</button><button type="button" data-pc="party">${iconLabel("friends", t("plaza.card.invite"))}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", t("plaza.card.reportPicture"))}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", t("plaza.card.report"))}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", t("plaza.card.block"))}</button></div>`;
+    card.hidden = false;
+  }
+  /** The pet that follows them (pets/pet-badge.ts), on its own row; on a
+   *  phone held sideways, in one line beside their level instead (no room
+   *  for the row: themes/poster/pets.css). */
+  const cardPet = (p: PlazaProfile) =>
+    p.pet ? `<div class="pc-pet">${petBadge(p.pet, "pz-card")}</div>` : "";
+  const cardPetLine = (p: PlazaProfile, after: boolean) =>
+    p.pet
+      ? `<span class="pc-pet-line">${after ? '<span aria-hidden="true"> · </span>' : ""}${petLine(p.pet, "pz-card")}</span>`
+      : "";
+  const pairButtons = () =>
+    `<div class="pc-acts pc-pair">${PLAZA_PAIR_EMOTES.map((e) => `<button type="button" data-pc="pair" data-kind="${e.id}"><span class="pc-emo" aria-hidden="true">${e.icon}</span>${pairLabel(e)}</button>`).join("")}</div>`;
+  /** A townsperson's card: who they are (their fighter, not an account)
+   *  and the pair emotes, which they take (apps/server/src/plaza.ts,
+   *  FOLK_SOCIAL). No friend, party, report or block: nobody plays them. */
+  function showBotCard(b: Figure & { id: number }) {
+    const p = profiles.get(b.id);
+    if (!p) return;
+    cardFor = p;
+    const card = need("pz-card");
+    card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>${t("plaza.card.local")}${cardPetLine(p, true)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${cardPet(p)}${pairButtons()}`;
+    card.hidden = false;
+  }
+  function hideCard() {
+    cardFor = null;
+    need("pz-card").hidden = true;
+  }
+  /** The tap that opened the card (its click is not a press on the card). */
+  let openTap: (Pt & { t: number }) | null = null;
+  need("pz-card").addEventListener("click", async (e) => {
+    const tap = openTap;
+    openTap = null;
+    if (
+      tap &&
+      performance.now() - tap.t < 800 &&
+      Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 16
+    )
+      return;
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLButtonElement>("[data-pc]");
+    if (!b) return;
+    if (b.dataset.pc === "close" || !cardFor) return hideCard();
+    if (b.dataset.pc === "pair") {
+      askPair(cardFor.id, b.dataset.kind);
+      hideCard();
+      screen.focus({ preventScroll: true });
+      return;
+    }
+    b.disabled = true;
+    let close = false;
+    try {
+      close = !!(await options.onPlayer(
+        b.dataset.pc as Parameters<PlazaScreenOptions["onPlayer"]>[0],
+        cardFor.accountId as string,
+        cardFor.name,
+        cardFor.avatar,
+      ));
+    } finally {
+      b.disabled = false;
+    }
+    if (close) hideCard();
+    screen.focus({ preventScroll: true });
+  });
+  const joyEl = need("pz-joy"),
+    ring = need("pz-ring"),
+    knob = need("pz-knob");
+  // Joystick that can't get stuck: the origin is set before pointer capture (which some browsers refuse),
+  // moves/releases are also heard at the window, and lost focus / hidden page / rotation reset it.
+  joyEl.addEventListener("pointerdown", (e) => {
+    start();
+    const r = joyEl.getBoundingClientRect(),
+      k = r.width / joyEl.offsetWidth || 1;
+    joy = { x: 0, y: 0, id: e.pointerId, ox: e.clientX, oy: e.clientY, k };
+    ring.style.display = "block";
+    ring.style.left = `${(e.clientX - r.left) / k}px`;
+    ring.style.top = `${(e.clientY - r.top) / k}px`;
+    knob.style.transform = "";
+    // How far the knob may go: half the ring, which is bigger on tablets
+    // (plaza.css --pz-joy). Read once per press, not per move.
+    joy.max = ring.offsetWidth / 2 || 55;
+    try {
+      joyEl.setPointerCapture(e.pointerId);
+    } catch {
+      /* window listeners below still track this finger */
+    }
+  });
+  const joyMove = (e: PointerEvent) => {
+    if (joy.id == null || e.pointerId !== joy.id) return;
+    const dx = (e.clientX - joy.ox) / joy.k,
+      dy = (e.clientY - joy.oy) / joy.k,
+      m = Math.hypot(dx, dy),
+      max = joy.max || 55,
+      k = m > max ? max / m : 1;
+    joy.x = (dx / max) * k;
+    joy.y = (dy / max) * k;
+    // Moving the stick takes back a walk that Go or a tap started (it used
+    // to carry on toward it as soon as the stick was let go).
+    if (Math.hypot(joy.x, joy.y) > 0.2) cancelWalk();
+    if (
+      !Number.isFinite(joy.x) ||
+      !Number.isFinite(joy.y) ||
+      Math.hypot(joy.x, joy.y) < 0.15
+    )
+      joy.x = joy.y = 0;
+    knob.style.transform = `translate(${dx * k || 0}px, ${dy * k || 0}px)`;
+  };
+  const joyReset = () => {
+    joy = { x: 0, y: 0, id: null };
+    ring.style.display = "none";
+  };
+  const joyEnd = (e: PointerEvent) => {
+    if (joy.id != null && e.pointerId === joy.id) joyReset();
+  };
+  const stopForHidden = () => {
+    joyReset();
+    keys.clear();
+    // The stop goes out now: no frame runs while the page is hidden, and
+    // the server walked you on with the stick it had (into a wall, for as
+    // long as the tab was away) and jumped you there when you came back.
+    // (A computer's tab: a phone closes its connection when it leaves,
+    // background-exit.ts.) A Go walk carries on from where you stand.
+    if (!arrive && (sent.x || sent.y)) {
+      socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
+      sent = { x: 0, y: 0 };
+      sentAt = performance.now();
+    }
+  };
+  addEventListener("pointermove", joyMove, true);
+  addEventListener("pointerup", joyEnd, true);
+  addEventListener("pointercancel", joyEnd, true);
+  const stopBlur = onWindowBlur(joyReset);
+  addEventListener("orientationchange", joyReset);
+  const stopHidden = onHidden(stopForHidden);
+
+  /* ---------- actions: predicted here, decided by the server ---------- */
+  /**
+   * A jump or dash asked for since the last frame. It starts in the next
+   * frame's own steps, after the catch-up, and is stamped there, as the
+   * stick is (step, `startAsked`). Started and stamped at the key press,
+   * it began on the clock as of the frame before, and when the frame the
+   * press fell in ran past a second the browser stepped it that much late
+   * (the time past a second goes on the clock first,
+   * plaza-step-clock.ts): the server's dash was eased in on top of your
+   * own, a second dash length on, and then taken back (9 Dec: with the
+   * press in a 1.3 s frame you were drawn out to 222 px and slid back to
+   * 122).
+   */
+  const asked = { jump: false, dash: false };
+  function jump() {
+    asked.jump = true;
+  }
+  function dash() {
+    asked.dash = true;
+  }
+  /** Start what was asked for, at the step the frame has reached. */
+  function startAsked() {
+    if (asked.jump && plazaJump(C)) socket.emit("plaza-jump", stamp());
+    if (asked.dash) {
+      // Send the way you dash (the server's last stick can be a step old),
+      // and dash the way you send: to the last decimal the server's way.
+      const way = plazaDashWay(C);
+      if (plazaDash(C, plazaStick(way.x, way.y)))
+        socket.emit("plaza-dash", { dx: way.x, dy: way.y, ...stamp() });
+    }
+    asked.jump = asked.dash = false;
+  }
+  let emoteAt = 0;
+  function emote(e: string) {
+    const now = performance.now();
+    if (now - emoteAt < 1000) return;
+    emoteAt = now;
+    showEmote(P, e);
+    // Through chat (Nearby): the server pops it over your head for everyone
+    // in the Plaza, as before, and it shows in the chat's Nearby tab.
+    const quick = e === "GG" ? "gg" : CHAT_EMOTE_OF[e];
+    if (options.quickChat && quick) options.quickChat(quick);
+    else socket.emit("plaza-emote", { emote: e });
+  }
+  /**
+   * A Nearby line said by someone here: a bubble over their head. Your own
+   * comes back from the server after the Emote button has already shown it
+   * (emote()): the same bubble, still fresh, isn't started again.
+   */
+  function say(accountId: string, text: string) {
+    if (accountId === options.myAccountId?.()) {
+      if (P.emote === text && P.emoteT > PLAZA.emoteSeconds - 1.5) return;
+      return showEmote(P, text);
+    }
+    for (const [id, b] of others)
+      if (profiles.get(id)?.accountId === accountId) return showEmote(b, text);
+  }
+  function showEmote(b: Figure, e: string) {
+    b.emote = e;
+    b.emoteT = PLAZA.emoteSeconds;
+    // An emote with a move plays on the fighter's parts (plaza-rig.ts),
+    // painted the first time this look emotes.
+    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, "down", true);
+    // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
+    // heart, a giggle, a dance as long as theirs, a cheer for the rest.
+    b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
+    if (e === "💃") {
+      // (As long as the bubble: the dance on the rig ends with it.)
+      b.dance = PLAZA.emoteSeconds;
+      // A dance shows off the Victory slot (and the skin's celebration).
+      cheerWearer(b, performance.now());
+    }
+  }
+  /* ---------- pair emotes (asked from a player's card) ---------- */
+  /** Play pair emote `pair` (PLAZA_PAIR_EMOTES) on body `b`. */
+  function startPair(b: Figure, pair: PairEmote) {
+    if ((b.pairT as number) > 0 && b.pairKind === pair.id) return;
+    b.pairKind = pair.id;
+    b.pairT = PLAZA_PAIR.playSeconds;
+    b.partner = null;
+    if (EMOTE_MOVES[pair.id])
+      b.rig = plazaRig(b.character, b.skin, "down", true);
+    b.emote = pair.icon;
+    b.emoteT = PLAZA_PAIR.playSeconds;
+    b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
+    b.pet?.play(
+      petTrickForPair(pair.id),
+      pair.id === "dance" ? PLAZA_PAIR.playSeconds : undefined,
+    );
+    burst(b.x + b.face * 22, b.y, 70, pair.icon, low ? 2 : 4, null, 0.5);
+  }
+  function askPair(to: number, kind: string | undefined) {
+    const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === kind);
+    if (!pair) return;
+    socket
+      .timeout(5000)
+      .emit("plaza-pair-ask", { to, kind }, (err: Error | null, r?: Reply) => {
+        if (err) return pzToast(t("plaza.pair.failed"));
+        if (!r?.ok) return pzToast(r?.error ?? t("plaza.pair.cantAsk"));
+        pzToast(t(`plaza.pair.asked.${pair.id}`, { name: nameOf(to) }));
+      });
+  }
+  /** A request to you: a small prompt, open for its few seconds. */
+  let askFrom: number | null = null,
+    askTimer = 0;
+  function hideAsk() {
+    askFrom = null;
+    clearTimeout(askTimer);
+    need("pz-ask").hidden = true;
+  }
+  const onPairAsk = (a: PlazaPairAsk) => {
+    const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === a?.kind);
+    if (!pair || typeof a.from !== "number") return;
+    const acc = profiles.get(a.from)?.accountId;
+    if (acc && options.isBlocked?.(acc)) return;
+    askFrom = a.from;
+    const el = need("pz-ask");
+    el.innerHTML = `<span class="pa-emo" aria-hidden="true">${pair.icon}</span><p>${t(`plaza.pair.wants.${pair.id}`, { name: `<b>${esc(a.name)}</b>` })}</p><button type="button" data-pa="yes">${t("plaza.pair.accept")}</button><button type="button" class="x" data-pa="no" aria-label="${t("plaza.pair.noThanks")}">✕</button>`;
+    el.hidden = false;
+    clearTimeout(askTimer);
+    askTimer = setTimeout(hideAsk, Math.max(1000, Math.min(a.ms || 0, 10_000)));
+  };
+  need("pz-ask").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLElement>("[data-pa]");
+    if (!b || askFrom == null) return;
+    const yes = b.dataset.pa === "yes";
+    socket
+      .timeout(5000)
+      .emit(
+        "plaza-pair-answer",
+        { from: askFrom, yes },
+        (err: Error | null, r?: Reply) => {
+          if (yes && (err || !r?.ok))
+            pzToast(
+              err
+                ? t("plaza.pair.failedShort")
+                : (r?.error ?? t("plaza.pair.ended")),
+            );
+        },
+      );
+    hideAsk();
+    screen.focus({ preventScroll: true });
+  });
+  /** Both players: face each other and play it now (others see it in the next snapshot). */
+  const onPair = (m: PlazaPairStart) => {
+    const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === m?.kind);
+    if (!pair) return;
+    const body = (id: number): Figure | undefined =>
+      id === meId ? P : others.get(id);
+    const a = body(m.a),
+      b = body(m.b);
+    if (a && b) {
+      a.face = b.x >= a.x ? 1 : -1;
+      b.face = -a.face as 1 | -1;
+    }
+    if (a) startPair(a, pair);
+    if (b) startPair(b, pair);
+  };
+  const onPairNo = (m: { name?: string } | undefined) =>
+    pzToast(
+      m?.name
+        ? t("plaza.pair.later", { name: m.name })
+        : t("plaza.pair.laterThey"),
+    );
+  socket.on("plaza-pair-ask", onPairAsk);
+  socket.on("plaza-pair", onPair);
+  socket.on("plaza-pair-no", onPairNo);
+  function burst(
+    x: number,
+    y: number,
+    z: number,
+    glyph: string,
+    n = 12,
+    color?: string | null,
+    spd = 1,
+  ) {
+    if (reduced) n = Math.ceil(n / 3);
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+      FX.push({
+        g: glyph,
+        x,
+        y,
+        z,
+        vx: Math.cos(a) * (110 + Math.random() * 90) * spd,
+        vy: Math.sin(a) * (70 + Math.random() * 60) * spd,
+        vz: 170 + Math.random() * 120,
+        t: 0,
+        life: 1.1,
+        c: color,
+      });
+    }
+  }
+
+  /* interactables */
+  const SPOTS: Spot[] = [
+    {
+      id: "photo",
+      x: PHOTO.x,
+      y: PHOTO.y + 30,
+      r: 90,
+      label: t("plaza.spot.photo"),
+      icon: "camera",
+      act: takePhoto,
+    },
+    {
+      id: "cafe",
+      x: CAFE.x,
+      y: CAFE.y + 40,
+      r: 110,
+      label: t("plaza.interact.cafe"),
+      icon: "boba",
+      act: buyTea,
+    },
+    {
+      id: "board",
+      x: BOARD.x,
+      y: BOARD.y + 30,
+      r: 100,
+      label: t("plaza.spot.board"),
+      icon: "map",
+      act: () => showMap(),
+    },
+    // The story's Trailhead, at the south gate (docs/story/04-systems.md
+    // on claude/story-design, section 8): only while story screens are
+    // allowed, when the hub hands over openStory.
+    ...(options.openStory
+      ? [
+          {
+            id: "story",
+            x: GATE.x,
+            y: GATE.y - 40,
+            r: 100,
+            label: t("storymap.kicker"),
+            icon: "signpost",
+            act: options.openStory,
+          },
+        ]
+      : []),
+    {
+      id: "leader",
+      x: LEADER.x,
+      y: LEADER.y + 30,
+      r: 110,
+      label: t("plaza.spot.leader"),
+      icon: "trophy",
+      act: () => {
+        const rows = boardRows();
+        pzToast(
+          rows.length
+            ? t("plaza.board.week", {
+                rows: rows
+                  .slice(0, 3)
+                  .map(([n, s]) =>
+                    t("plaza.board.row", { name: n, s: s.toFixed(2) }),
+                  )
+                  .join(" · "),
+              })
+            : t("plaza.board.none"),
+        );
+      },
+    },
+  ];
+  // Fishing at the pond (plaza-fishing.ts): a mode with its own buttons, the
+  // camera in close; the server picks the bite and the fish.
+  let catchTimer = 0;
+  const fishing = createFishing({
+    socket,
+    toast: pzToast,
+    low: () => low,
+    changed: () => renderFishHud(),
+    isNew: (f) => progress?.fishBook?.[f.id] === undefined,
+    caught: (f, first) => {
+      // Your pet cheers your catch.
+      P.pet?.play("cheer");
+      // Low graphics: the name only, no splash of particles.
+      if (!low)
+        burst(
+          PLAZA_FISHING.bobber.x,
+          PLAZA_FISHING.bobber.y,
+          20,
+          "●",
+          10,
+          f.color,
+        );
+      // The fish itself, drawn in full, for a moment over the Plaza.
+      const card = need("pz-catch");
+      // New to the book: its first-catch coins (the server pays them).
+      card.innerHTML = catchCard(f, first);
+      card.hidden = false;
+      clearTimeout(catchTimer);
+      catchTimer = setTimeout(() => (card.hidden = true), 2600);
+    },
+  });
+  const fightView = createFightView();
+  /** Where the fight's gauge stands: over the Leave button (measured once
+   * as the fight starts, never per frame). */
+  let fightRoom = { gx: 0, gy0: 0, gy1: 0 };
+  SPOTS.push({
+    ...FISH_SPOT,
+    label: spotLabel(FISH_SPOT),
+    act: () => enterFishing(),
+  });
+  /** Walking out onto the dock for fishing: turn to the water on arrival. */
+  let toDock = false;
+  function enterFishing() {
+    if (fishing.active) return;
+    standStill();
+    toggleWheel(false);
+    hideCard();
+    showQuests(false);
+    fishing.enter();
+    // Out onto the dock, a little past its middle (PLAZA_DOCK.stand), as
+    // the camera comes in, so you fish from its planks rather than from wherever you
+    // pressed Fish.
+    const S = PLAZA_DOCK.stand;
+    if (Math.hypot(P.x - S.x, P.y - S.y) > 6) walkTo({ x: S.x, y: S.y });
+    toDock = true;
+    screen.focus({ preventScroll: true });
+  }
+  function exitFishing() {
+    fishing.exit();
+    screen.focus({ preventScroll: true });
+  }
+  /* ---------- busy: the update ask waits (pwa.ts) ---------- */
+  // Any of the Plaza's own screens open (map, album, Fish book, a player's
+  // card, the photo, a pair request) or fishing in any phase: the update
+  // ask would cover its buttons (a bite you can't reel in), so it waits,
+  // as it does for a Lobby screen. So it does while a lap's timer shows:
+  // the ask heads the row under the header (plaza.css), over the timer.
+  // Read from the DOM on a change, never per frame (so the per-frame
+  // updates write `hidden` only when it changes: each write was a change).
+  const BUSY_OPEN =
+    "[role=dialog]:not([hidden]), [role=alertdialog]:not([hidden])";
+  function syncBusy() {
+    // A lap being timed (on a phone its time takes the event chip's place:
+    // plaza.css). Here, because this runs on each change of
+    // a `hidden` in the layer, not per frame.
+    layer.classList.toggle("lap-timing", !need("pz-timer").hidden);
+    const busy =
+      fishing.active ||
+      !!layer.querySelector(BUSY_OPEN) ||
+      !need("pz-timer").hidden;
+    if (layer.hasAttribute(HUB_BUSY_ATTR) === busy) return;
+    layer.toggleAttribute(HUB_BUSY_ATTR, busy);
+    document.dispatchEvent(new Event(HUB_BUSY_EVENT));
+  }
+  const busyWatch = new MutationObserver(syncBusy);
+  busyWatch.observe(layer, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
+  /** The fishing HUD, from the mode's phase (only when it changes). */
+  function renderFishHud() {
+    const on = fishing.active;
+    syncBusy();
+    layer.classList.toggle("fishing", on);
+    need("pz-fishhud").hidden = !on;
+    if (!on) return;
+    // A new cast puts the last catch's card away (it would hide the "!").
+    if (fishing.phase === "cast") {
+      clearTimeout(catchTimer);
+      need("pz-catch").hidden = true;
+    }
+    const b = fishing.button(),
+      act = need<HTMLButtonElement>("pz-fish-act");
+    need("pz-fishhud").dataset.phase = fishing.phase;
+    if (fishing.phase === "fight" && act.dataset.kind !== "fight") {
+      fightView.reset();
+      const r = need("pz-fish-exit").getBoundingClientRect(),
+        l = layer.getBoundingClientRect(),
+        top = r.top - l.top;
+      fightRoom = {
+        gx: r.left - l.left + 22,
+        gy0: Math.max(84, top - 34 - Math.min(230, NH * 0.5)),
+        gy1: top - 34,
+      };
+    }
+    if (b.kind !== "fight") act.classList.remove("held");
+    act.dataset.kind = b.kind;
+    within(act, "b").textContent = b.label;
+    act.disabled = b.kind === "busy";
+    need("pz-fish-hint").textContent = fishing.hint();
+    need("pz-fish-hint").dataset.kind = fishing.phase;
+    const caught = Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
+      today = `${caught}/${PLAZA_FISHING.perDay}`;
+    if (need("pz-fish-today").dataset.n !== today) {
+      need("pz-fish-today").dataset.n = today;
+      need("pz-fish-today").innerHTML =
+        `<b>${caught}<i>/${PLAZA_FISHING.perDay}</i></b><small>${t("plaza.fish.today")}</small>`;
+    }
+  }
+  onPress(need("pz-fish-act"), () => {
+    if (fishing.phase !== "fight") fishing.act();
+  });
+  // In a fight the button is held: down reels, up (or the finger sliding
+  // off, or the page losing it) gives line.
+  {
+    const act = need<HTMLButtonElement>("pz-fish-act");
+    act.addEventListener("pointerdown", (e) => {
+      if (fishing.phase !== "fight" || e.button !== 0) return;
+      act.setPointerCapture?.(e.pointerId);
+      fishing.hold(true);
+      act.classList.add("held");
+    });
+    const up = () => {
+      fishing.hold(false);
+      act.classList.remove("held");
+    };
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
+      act.addEventListener(ev, up);
+    act.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+  need("pz-fish-exit").onclick = exitFishing;
+  need("pz-fish-book2").onclick = () => showFishBook();
+  const onFish = (note: Parameters<typeof fishing.onNote>[0]) =>
+    fishing.onNote(note);
+  socket.on("plaza-fish", onFish);
+  function renderFishBook() {
+    const b = fishBook(progress?.fishBook);
+    need("pz-fishbook-count").textContent = `${b.caught} / ${b.total}`;
+    setInner(need("pz-fishbook-list"), b.html);
+    need("pz-fishbook-note").textContent = t(
+      progress?.fishTitle ? "plaza.fish.noteEarned" : "plaza.fish.noteGoal",
+      {
+        title: fishTitle(),
+        total: b.total,
+        n: Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
+        max: PLAZA_FISHING.perDay,
+      },
+    );
+  }
+  function showFishBook() {
+    toggleWheel(false);
+    hideCard();
+    need("pz-fishbook").hidden = false;
+    renderFishBook();
+    within(need("pz-fishbook"), '[data-fb="close"]').focus();
+  }
+  function hideFishBook() {
+    need("pz-fishbook").hidden = true;
+    screen.focus({ preventScroll: true });
+  }
+  within(need("pz-fishbook"), '[data-fb="close"]').onclick = hideFishBook;
+
+  /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
+  let mapPic: HTMLCanvasElement | HTMLImageElement | null = null,
+    mapDotsAt = 0;
+  const mapOpen = () => !need("pz-map").hidden;
+  /** Today's unfinished quests done at a place. */
+  const questsAt = (place: (typeof PLAZA_PLACES)[number]) =>
+    PLAZA_QUESTS.filter(
+      (x) => place.quests.includes(x.id) && !progress?.quests?.[x.id]?.done,
+    );
+  function renderMap() {
+    if (!mapPic) mapPic = paintedMap(900) ?? paintPlazaMap(bg, GM, 900);
+    const cvm = need<HTMLCanvasElement>("pz-map-cv");
+    if (cvm.width !== mapPic.width) {
+      cvm.width = mapPic.width;
+      cvm.height = mapPic.height;
+      canvas2d(cvm, "the Plaza map").drawImage(mapPic, 0, 0);
+    }
+    setInner(
+      need("pz-map-pins"),
+      mapPinsHtml(PLAZA_PLACES, I, (p) => questsAt(p).length > 0),
+    );
+    setInner(
+      need("pz-map-list"),
+      PLAZA_PLACES.map((p) => {
+        const q = questsAt(p)[0];
+        const line = q
+          ? `<small class="q">${esc(questText(q))} · +${q.coins} ${I("coin", "coin")}</small>`
+          : `<small>${esc(placeBlurb(p))}</small>`;
+        return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(placeName(p))}</b>${line}</span><i aria-hidden="true">${t("plaza.map.go")}</i></button></li>`;
+      }).join(""),
+    );
+    renderMapDots();
+  }
+  /** You and the other players on the map (every quarter second while open). */
+  function renderMapDots() {
+    mapDotsAt = performance.now();
+    const dot = (b: Pt, cls: string) => {
+      const { fx, fy } = mapFrac(b.x, b.y);
+      return `<i class="${cls}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy * 100).toFixed(2)}%"></i>`;
+    };
+    let html = "";
+    for (const b of others.values()) if (!b.bot) html += dot(b, "pl");
+    need("pz-map-dots").innerHTML = html + dot(P, "me");
+  }
+  function showMap() {
+    toggleWheel(false);
+    hideCard();
+    standStill();
+    need("pz-map").hidden = false;
+    renderMap();
+    within(need("pz-map"), '[data-map="close"]').focus();
+  }
+  function hideMap() {
+    need("pz-map").hidden = true;
+    screen.focus({ preventScroll: true });
+  }
+  /** Walk to a place on the map (round whatever is in the way). */
+  function goToPlace(id: string | undefined) {
+    const p = PLAZA_PLACES.find((x) => x.id === id);
+    if (!p) return;
+    start();
+    if (mapOpen()) hideMap();
+    if (fishing.active) exitFishing();
+    walkTo({ x: p.x, y: p.y }, true);
+    mapWalk.started(t("plaza.map.walking", { place: placeName(p) }));
+  }
+  within(need("pz-map"), '[data-map="close"]').onclick = hideMap;
+  need("pz-map").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLElement>("[data-place]");
+    if (b) goToPlace(b.dataset.place);
+  });
+  need("pz-map-btn").onclick = () => {
+    start();
+    showMap();
+  };
+  let near: Spot | null = null;
+  function interact() {
+    if (near) near.act();
+  }
+  /* gift boxes (PLAZA_GIFT): tossed ahead, they burst open, and their
+     orbs are for everyone else nearby (plaza-gifts.ts) */
+  let giftsLeft = 0,
+    giftBusy = false;
+  function setGifts(n: number) {
+    giftsLeft = Math.max(0, n | 0);
+    need("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
+    need("pz-treat").classList.toggle("empty", giftsLeft < 1);
+    if (giftsLeft > 0) hint.ask();
+  }
+  /** Once per device, with boxes to toss: what they are for. */
+  const hint = giftHint(
+    (cb) => readyWaiters.push(cb),
+    () => {
+      feed(
+        null,
+        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
+      );
+      // Phones show no feed.
+      pzToast(t("plaza.gift.hintToast"));
+    },
+    () => options.onScreen(),
+  );
+  function tossGift() {
+    if (giftBusy) return;
+    if (giftsLeft < 1) return pzToast(t("plaza.gift.none"));
+    giftBusy = true;
+    socket
+      .timeout(5000)
+      .emit(
+        "plaza-gift",
+        {},
+        (err: Error | null, r?: Reply & { gifts?: number }) => {
+          giftBusy = false;
+          if (err) return pzToast(t("plaza.gift.failed"));
+          if (typeof r?.gifts === "number") setGifts(r.gifts);
+          if (!r?.ok) return pzToast(r?.error ?? t("plaza.gift.cant"));
+          pzToast(
+            t(
+              r.rainbow
+                ? "plaza.gift.rainbow"
+                : r.golden
+                  ? "plaza.gift.golden"
+                  : "plaza.gift.tossed",
+            ),
+          );
+        },
+      );
+  }
+  const gifts = new PlazaGifts({
+    fx: FX,
+    me: () => meId,
+    now: () => serverNow(),
+    low: () => low,
+    reduced: () => reduced,
+    caught: (x, y, lucky) => {
+      if (lucky)
+        FX.push({
+          text: t("plaza.fx.lucky"),
+          icon: "coin",
+          x,
+          y: y - 40,
+          t: 0,
+          life: 1.2,
+          small: 1,
+        });
+      else if ((progress?.orbsToday ?? 0) < ORB_SHOWER.perDay)
+        FX.push({
+          text: "+1",
+          icon: "orb",
+          x,
+          y: y - 40,
+          t: 0,
+          life: 0.9,
+          small: 1,
+        });
+    },
+    posOf: (id) => {
+      const b = id === meId ? P : others.get(id);
+      return b ? { x: b.x, y: b.y, character: b.character } : null;
+    },
+    bodies: () => [
+      { id: meId, x: P.x, y: P.y },
+      ...[...others].map(([id, b]) => ({ id, x: b.x, y: b.y })),
+    ],
+    thanked: (who, gift) => {
+      feed(who, t("plaza.gift.caught", { name: `<b>${esc(nameOf(who))}</b>` }));
+      // Phones show no feed: a toast for the box's first catch.
+      if (!toastedGifts.has(gift)) {
+        toastedGifts.add(gift);
+        if (toastedGifts.size > 20)
+          toastedGifts.delete(toastedGifts.values().next().value as number);
+        pzToast(t("plaza.gift.caught", { name: nameOf(who) }));
+      }
+    },
+  });
+  const toastedGifts = new Set<number>();
+  const onGift = (g: PlazaGift) => gifts.add(g);
+  const onGiftList = (list: unknown) => {
+    if (Array.isArray(list)) for (const g of list) gifts.add(g);
+  };
+  const onGiftGone = (list: PlazaGiftGone) => gifts.gone(list);
+  socket.on("plaza-gift", onGift);
+  socket.on("plaza-gifts", onGiftList);
+  socket.on("plaza-gift-gone", onGiftGone);
+  // The LED wall's play of the day (migration 20261202160000): sent as you
+  // arrive and whenever it changes; null takes it down.
+  let potd: PlayOfDay | null = null;
+  const onPotd = (p: unknown) => {
+    const r = playOfDaySchema.safeParse(p);
+    potd = r.success ? r.data : null;
+  };
+  socket.on("plaza-potd", onPotd);
+  let bobaBusy = false;
+  function buyTea() {
+    if (P.boost > 0) return pzToast(t("plaza.boba.active"));
+    if (bobaBusy) return;
+    bobaBusy = true;
+    socket
+      .timeout(5000)
+      .emit("plaza-act", { spot: "cafe" }, (err: Error | null, r?: Reply) => {
+        bobaBusy = false;
+        if (err) return pzToast(t("plaza.boba.failed"));
+        if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
+        // The server's cup is a network trip older than this answer, in your
+        // own timeline (net.lag): yours runs out when its does. Counted from
+        // now, you ran on at Boba speed that much longer than the server's
+        // copy of you, and it drew you back when the drink ended.
+        C.boost = P.boost = Math.max(
+          0,
+          PLAZA.boba.seconds - (net.lag ?? 0) / 1000,
+        );
+        burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
+        pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
+      });
+  }
+
+  /* photo mode */
+  /** The polaroid on screen: its canvas and words, for Save to album. */
+  let shot: AlbumShot | null = null;
+  /** Stop walking on the server too (the scene pauses behind the polaroid). */
+  function standStill() {
+    keys.clear();
+    mapWalk.stopped();
+    target = null;
+    walkGoal = null;
+    joyReset();
+    if (sent.x || sent.y) {
+      socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
+      sent = { x: 0, y: 0 };
+      sentAt = performance.now();
+    }
+  }
+  function takePhoto() {
+    socket.emit("plaza-act", { spot: "photo" }, () => {});
+    standStill();
+    const fl = document.createElement("div");
+    fl.className = "flash";
+    need("pz").append(fl);
+    setTimeout(() => fl.remove(), 600);
+    const o = document.createElement("canvas"),
+      w = 640,
+      h = 420;
+    o.width = w;
+    o.height = h;
+    const g = canvas2d(o, "a Plaza photo"),
+      z = 1.15;
+    g.translate(w / 2, h / 2);
+    g.scale(z, z);
+    g.translate(-P.x, -(P.y - 50));
+    drawWorld(g, T, true);
+    const people = [...others.values()]
+      .filter(
+        (n) => !n.bot && Math.abs(n.x - P.x) < 300 && Math.abs(n.y - P.y) < 200,
+      )
+      .map((n) => n.name);
+    // Your pet is in the picture too: its name with yours.
+    const you = P.pet
+      ? t("plaza.photo.youAndPet", { you: P.name, pet: P.pet.label })
+      : P.name;
+    const caption = people.length
+      ? t(people.length > 3 ? "plaza.photo.withMore" : "plaza.photo.with", {
+          you,
+          people: people.slice(0, 3).join(", "),
+          more: people.length - 3,
+        })
+      : t("plaza.photo.at", { you });
+    const place = `Elemental Plaza · ${clockText()}`;
+    const at = Date.now();
+    const url = o.toDataURL("image/jpeg", 0.9);
+    const mine = { canvas: o, caption, place, at };
+    setTimeout(() => {
+      shot = mine;
+      const box = need("pz-photo");
+      box.hidden = false;
+      box.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${t("plaza.photo.alt")}"><p title="${esc(caption)}">${esc(caption)}</p><small>${esc(place)}</small></div><div class="acts"><button type="button" class="pz-main" data-ph="album">${iconLabel("save", t("plaza.photo.save"))}</button><a data-ph="keep" href="${url}" download="${pictureName(at)}">${t("plaza.photo.keep")}</a><button type="button" data-ph="close">${iconLabel("cancel", t("plaza.photo.close"))}</button></div></div>`;
+      within(box, '[data-ph="album"]').onclick = (e) =>
+        keepInAlbum(mine, e.currentTarget as HTMLButtonElement);
+      within(box, '[data-ph="keep"]').onclick = () =>
+        setTimeout(closePhoto, 100);
+      within(box, '[data-ph="close"]').onclick = closePhoto;
+    }, 160);
+  }
+  /** A tap on an overlay's dimmed background (pressed and let go there, not
+   * a drag out of its card) calls `back`. */
+  function onBackdrop(
+    el: HTMLElement,
+    isBackdrop: (t: Element) => boolean,
+    back: () => void,
+  ) {
+    let pressed = false;
+    el.addEventListener(
+      "pointerdown",
+      (e) => (pressed = isBackdrop(e.target as Element)),
+    );
+    el.addEventListener("click", (e) => {
+      const was = pressed;
+      pressed = false;
+      if (was && isBackdrop(e.target as Element)) back();
+    });
+  }
+  function closePhoto() {
+    shot = null;
+    need("pz-photo").hidden = true;
+    screen.focus({ preventScroll: true });
+  }
+  // A tap on the dimmed background around the polaroid puts it away.
+  onBackdrop(need("pz-photo"), (t) => t.id === "pz-photo", closePhoto);
+  onBackdrop(need("pz-fishbook"), (t) => t.id === "pz-fishbook", hideFishBook);
+  onBackdrop(need("pz-map"), (t) => t.id === "pz-map", hideMap);
+
+  /* the photo album: on this device only (plaza-album.ts, PLAN.md) */
+  const album = openAlbum();
+  let albumPhotos: AlbumPhoto[] = [],
+    albumState = "loading",
+    albumLoad = 0,
+    viewing: { photo: AlbumPhoto; url: string } | null = null,
+    sureT = 0;
+  /** Object URLs of the grid's thumbnails, by photo id. */
+  const thumbUrls = new Map<number, string>();
+  async function keepInAlbum(mine: AlbumShot, btn: HTMLButtonElement) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = t("plaza.photo.saving");
+    try {
+      const { image, thumb } = await albumImages(mine.canvas);
+      const r = await album.add({
+        at: mine.at,
+        caption: mine.caption,
+        place: mine.place,
+        image,
+        thumb,
+      });
+      pzToast(
+        r.dropped
+          ? t("plaza.photo.savedDropped")
+          : t("plaza.photo.saved", { n: r.count, max: ALBUM_LIMIT }),
+      );
+      if (shot === mine) closePhoto();
+    } catch {
+      btn.disabled = false;
+      btn.textContent = t("plaza.photo.save");
+      pzToast(t("plaza.photo.cantKeep"));
+    }
+  }
+  async function showAlbum() {
+    toggleWheel(false);
+    hideCard();
+    const box = need("pz-album");
+    box.hidden = false;
+    closeShot();
+    albumState = "loading";
+    renderAlbum();
+    within(need("pz-album"), '[data-al="close"]').focus();
+    const token = ++albumLoad;
+    try {
+      const list = await album.list();
+      if (token !== albumLoad || box.hidden) return;
+      albumPhotos = list;
+      albumState = "ready";
+    } catch {
+      if (token !== albumLoad || box.hidden) return;
+      albumPhotos = [];
+      albumState = "error";
+    }
+    renderAlbum();
+  }
+  function hideAlbum() {
+    albumLoad++;
+    closeShot();
+    need("pz-album").hidden = true;
+    for (const url of thumbUrls.values()) URL.revokeObjectURL(url);
+    thumbUrls.clear();
+    albumPhotos = [];
+    screen.focus({ preventScroll: true });
+  }
+  /** Tab goes round the album's buttons, not to the HUD behind it. */
+  function keepTabInAlbum(e: KeyboardEvent) {
+    const all = Array.from(
+      need("pz-album").querySelectorAll<HTMLButtonElement>("button, a[href]"),
+    ).filter((el) => el.offsetParent !== null && !el.disabled);
+    if (!all.length) return;
+    const i = all.indexOf(document.activeElement as HTMLButtonElement),
+      last = all.length - 1;
+    if (i === -1 || (e.shiftKey ? i === 0 : i === last)) {
+      e.preventDefault();
+      all[e.shiftKey ? last : 0].focus();
+    }
+  }
+  /** Escape or Back: from a photo to the grid, from the grid out. */
+  function albumBack() {
+    if (viewing) {
+      const id = viewing.photo.id;
+      closeShot();
+      need("pz-album-grid")
+        .querySelector<HTMLElement>(`[data-id="${id}"]`)
+        ?.focus();
+    } else hideAlbum();
+  }
+  function renderAlbum() {
+    const n = albumPhotos.length;
+    need("pz-album-count").textContent = `${n} / ${ALBUM_LIMIT}`;
+    // Thumbnails: keep the URLs of photos still here, let go of the rest.
+    const keep = new Set(albumPhotos.map((p) => p.id));
+    for (const [id, url] of thumbUrls)
+      if (!keep.has(id)) {
+        URL.revokeObjectURL(url);
+        thumbUrls.delete(id);
+      }
+    let html = "";
+    for (let i = 0; i < ALBUM_LIMIT; i++) {
+      const p = albumPhotos[i];
+      if (!p) {
+        html += `<span class="slot empty"></span>`;
+        continue;
+      }
+      if (!thumbUrls.has(p.id))
+        thumbUrls.set(p.id, URL.createObjectURL(p.thumb));
+      html += `<button type="button" class="slot" data-id="${p.id}" aria-label="${esc(t("plaza.album.open", { caption: p.caption }))}"><img src="${thumbUrls.get(p.id)}" alt=""></button>`;
+    }
+    if (albumState === "ready" && !n)
+      html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.emptyTitle")}</b><span>${t("plaza.album.emptyText")}</span></div>`;
+    else if (albumState === "error")
+      html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.errorTitle")}</b><span>${t("plaza.album.errorText")}</span></div>`;
+    need("pz-album-grid").innerHTML = html;
+  }
+  function openShot(id: number) {
+    const photo = albumPhotos.find((p) => p.id === id);
+    if (!photo) return;
+    closeShot();
+    const url = URL.createObjectURL(photo.image);
+    viewing = { photo, url };
+    const view = need("pz-album-view");
+    view.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${esc(photo.caption)}"><p title="${esc(photo.caption)}">${esc(photo.caption)}</p><small>${esc(photo.place)} · ${photoDay(photo.at)}</small></div><div class="acts"><a class="pz-main" data-al="save" href="${url}" download="${pictureName(photo.at)}">${t("plaza.photo.keep")}</a><button type="button" class="pz-delete" data-al="delete">${t("plaza.album.delete")}</button><button type="button" data-al="back">${t("plaza.album.back")}</button></div></div>`;
+    need("pz-album-panel").hidden = true;
+    view.hidden = false;
+    within(view, '[data-al="back"]').focus();
+  }
+  function closeShot() {
+    clearTimeout(sureT);
+    if (viewing) URL.revokeObjectURL(viewing.url);
+    viewing = null;
+    const view = need("pz-album-view");
+    view.hidden = true;
+    view.innerHTML = "";
+    need("pz-album-panel").hidden = false;
+  }
+  async function deleteShot(btn: HTMLButtonElement) {
+    if (!viewing || btn.disabled) return;
+    // First press asks; a second within 3 s deletes.
+    if (btn.dataset.sure !== "1") {
+      btn.dataset.sure = "1";
+      btn.textContent = t("plaza.album.deleteSure");
+      clearTimeout(sureT);
+      sureT = setTimeout(() => {
+        btn.dataset.sure = "";
+        btn.textContent = t("plaza.album.delete");
+      }, 3000);
+      return;
+    }
+    clearTimeout(sureT);
+    btn.disabled = true;
+    const id = viewing.photo.id;
+    try {
+      await album.remove(id);
+    } catch {
+      btn.disabled = false;
+      return pzToast(t("plaza.album.deleteFailed"));
+    }
+    // The grid and the count change in place (the count is read out), so no
+    // toast covers the album.
+    if (need("pz-album").hidden) return;
+    albumPhotos = albumPhotos.filter((p) => p.id !== id);
+    if (viewing?.photo.id === id) {
+      closeShot();
+      within(need("pz-album"), '[data-al="close"]').focus();
+    }
+    renderAlbum();
+  }
+  // A tap on the dimmed background, outside the album or the photo, goes
+  // back: from a photo to the grid, from the grid out of the album.
+  onBackdrop(
+    need("pz-album"),
+    (t) => t.id === "pz-album" || t.id === "pz-album-view",
+    albumBack,
+  );
+  need("pz-album").addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const b = e.target.closest<HTMLButtonElement>("[data-al], [data-id]");
+    if (!b) return;
+    if (b.dataset.id) return openShot(Number(b.dataset.id));
+    const act = b.dataset.al;
+    if (act === "close") hideAlbum();
+    else if (act === "back") albumBack();
+    else if (act === "delete") void deleteShot(b);
+  });
+
+  /* ---------- your movement ---------- */
+  /** The walk's last stretch, as time at full speed (ms): its stop is
+   *  stamped ahead (`arrive`), well inside what the server holds an input
+   *  for (PLAZA_INPUT.holdMs, 400) with room for a network's jitter. */
+  const ARRIVE_MS = 250;
+  /** How long the last frame really took (s, up to 5): the next is likely
+   *  as long, and the stick you send now is played that long, by the
+   *  server too (it plays real time; your step is capped at 1 s). */
+  let frameDt = 1 / 60,
+    /** How much of full speed the walk's stick asks for (1 but near a turn). */
+    steerK = 1;
+  /** Where you stood last frame, for the walk's current target (inputDir). */
+  const endGap: { to: unknown; x: number; y: number } = {
+    to: null,
+    x: 0,
+    y: 0,
+  };
+  /**
+   * The walk's arrival, stamped ahead (#1026): within ARRIVE_MS of the end
+   * of a walk, the stick goes out at full speed with a stop stamped for the
+   * moment you reach the end, and you stop at that moment, as the server
+   * does. A stick sized to arrive within the last frame was held for the
+   * whole next one, by the browser and the server alike, so after a long
+   * frame (CI's renderer, a slow phone) both walked past the end and back:
+   * the dock walk swung 20-60 px off the dock's end. Until that moment no
+   * other stick goes out; what you press meanwhile is sent stamped for it
+   * (`next`), so the server plays it when you do.
+   */
+  let arrive: {
+    at: number;
+    target: unknown;
+    next: { x: number; y: number };
+  } | null = null;
+  /** This frame's walk is on its last stretch (set by inputDir). */
+  let approach: { d: number } | null = null;
+  function inputDir() {
+    approach = null;
+    let x = 0,
+      y = 0;
+    if (keys.has("a") || keys.has("arrowleft")) x--;
+    if (keys.has("d") || keys.has("arrowright")) x++;
+    if (keys.has("w") || keys.has("arrowup")) y--;
+    if (keys.has("s") || keys.has("arrowdown")) y++;
+    if (Number.isFinite(joy.x) && Number.isFinite(joy.y)) {
+      x += joy.x;
+      y += joy.y;
+    }
+    if (arrive) {
+      // Pressed while the arrival is due: played from that moment.
+      const m = Math.hypot(x, y),
+        nx = Math.round((m > 1 ? x / m : x) * 100) / 100,
+        ny = Math.round((m > 1 ? y / m : y) * 100) / 100;
+      if (nx !== arrive.next.x || ny !== arrive.next.y) {
+        arrive.next = { x: nx, y: ny };
+        socket.emit("plaza-input", {
+          dx: nx,
+          dy: ny,
+          s: predict.send(arrive.at),
+          t: arrive.at,
+        });
+      }
+      return { ...sent };
+    }
+    if (!target) route = [];
+    // A walk that ended away from where it was going (walkGoal): again,
+    // once you stand still where the server has you too (its pull back
+    // comes after the walk ends), so a long frame's overshoot and that
+    // pull don't leave you short of the dock's end.
+    if (
+      !x &&
+      !y &&
+      !target &&
+      walkGoal &&
+      C.speed < 1 &&
+      (!srv || Math.hypot(srv.x - C.x, srv.y - C.y) < 4)
+    ) {
+      const far = Math.hypot(C.x - walkGoal.x, C.y - walkGoal.y) > 12;
+      if (far && walkAgain < 2) {
+        walkAgain++;
+        walkTo(walkGoal, false, true);
+      } else walkGoal = null;
+    }
+    steerK = 1;
+    // Held up on the way (someone in it, a bump): find the way again.
+    if (
+      !x &&
+      !y &&
+      target &&
+      routeEnd &&
+      (P.stuckT as number) > 0.5 &&
+      performance.now() - replannedAt > 1000
+    )
+      walkTo(routeEnd);
+    // A turn passed hands the frame on to the next part of the way, in this
+    // same frame: the stick used to be still for the frame that reached a
+    // turn, which a slow device held for a second or more (#791).
+    for (let hop = 0; hop < 4 && !x && !y && target; hop++) {
+      // From where you are stepped to (C): the walk's sticks and its stop
+      // are counted in whole steps from there.
+      const dx = target.x - C.x,
+        dy = target.y - C.y,
+        d = Math.hypot(dx, dy);
+      // The last stretch: full speed, and a stop stamped for the moment you
+      // get there (`arrive`, sent with the stick in the frame loop).
+      const speed = PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1);
+      if (
+        !route.length &&
+        d >= 0.5 &&
+        d <= (speed * ARRIVE_MS) / 1000 &&
+        (P.stuckT as number) <= 0.12 &&
+        C.dash <= 0
+      ) {
+        approach = { d };
+        x = dx / d;
+        y = dy / d;
+        break;
+      }
+      // Walked past the end of the way: since last frame you went toward
+      // it, and now it is behind you. On a slow device one long frame can
+      // carry you past it (the stick is held for the whole frame), and
+      // turning back carried you past it the other way, and so on: a walk
+      // to the dock's end swung 50 px back and forth at 20x CPU throttle.
+      // Stop where you came to instead.
+      const prev = endGap.to === target ? { x: endGap.x, y: endGap.y } : null;
+      endGap.to = target;
+      endGap.x = C.x;
+      endGap.y = C.y;
+      let passed = false;
+      if (prev && !route.length && d < 48) {
+        const mx = C.x - prev.x,
+          my = C.y - prev.y;
+        passed =
+          mx * (target.x - prev.x) + my * (target.y - prev.y) > 0 &&
+          mx * dx + my * dy < 0;
+      }
+      // A turn on the way is passed a little early, so you round it.
+      if (passed || d < (route.length ? 18 : 10)) {
+        target = route.shift() ?? null;
+        if (!target) {
+          routeEnd = null;
+          walkGoal = walkEnd;
+        }
+      } else {
+        // Slower as you come in, so a long frame (a slow device, under 20
+        // fps) doesn't carry you past the turn and back again: the stick
+        // is held for the whole frame, by the browser and the server. Half
+        // the way left per frame, not all of it: the server walks a frame
+        // behind where you see yourself, and aiming for all of it with
+        // frames a second or more apart swung you past and back for good
+        // (#791). At 60 fps that is the last few px, and unseen.
+        const reach =
+            PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1) * frameDt,
+          k = 2 * reach > d ? d / (2 * reach) : 1;
+        steerK = k;
+        x = (dx / d) * k;
+        y = (dy / d) * k;
+        if ((P.stuckT as number) > 0.12) {
+          const c = Math.cos(1.2),
+            s = Math.sin(1.2);
+          [x, y] = [x * c - y * s, x * s + y * c];
+        }
+      }
+    }
+    const m = Math.hypot(x, y);
+    return m > 1 ? { x: x / m, y: y / m } : { x, y };
+  }
+  /** Send the stick when it changes (at most every 50 ms), and once a second
+   *  while moving. You walk with the stick as sent, so the server, playing
+   *  the same sticks at the same moments, walks you the same way. */
+  let sent = { x: 0, y: 0 },
+    sentAt = 0;
+  /** Returns whether `dir` is the stick in effect (sent now or before). */
+  function sendInput(dir: Pt, now: number) {
+    const x = Math.round(dir.x * 100) / 100,
+      y = Math.round(dir.y * 100) / 100,
+      changed = x !== sent.x || y !== sent.y;
+    if ((changed && now - sentAt >= 50) || ((x || y) && now - sentAt >= 1000)) {
+      socket.emit("plaza-input", { dx: x, dy: y, ...stamp() });
+      sent = { x, y };
+      sentAt = now;
+      return true;
+    }
+    return !changed;
+  }
+  /** Schedule the walk's stop for when its last stretch ends (`arrive`). */
+  function scheduleArrival() {
+    // As far as you walk with it: a stick's length counts up to 1 (run).
+    const m = Math.min(1, Math.hypot(sent.x, sent.y));
+    if (!approach || !target || m < 0.5) return;
+    // In whole steps from the one the stick starts with (PLAZA_STEP_MS).
+    const speed = PLAZA.speed * (C.boost > 0 ? PLAZA.boba.speed : 1) * m,
+      at =
+        steps.core +
+        Math.round(((approach.d / speed) * 1000) / PLAZA_STEP_MS) *
+          PLAZA_STEP_MS;
+    arrive = { at, target, next: { x: 0, y: 0 } };
+    socket.emit("plaza-input", { dx: 0, dy: 0, s: predict.send(at), t: at });
+  }
+
+  /** Set markup only when it changed, and then only the part that did
+   *  (no relayout every frame; ui/patch.ts). */
+  const setHtml = (el: HTMLElement, html: string) => setInner(el, html);
+  const setClass = (el: Element, cls: string) => {
+    if (el.className !== cls) el.className = cls;
+  };
+  /* ---------- the server's view ---------- */
+  socket.on("plaza-profiles", onProfiles);
+  function onProfiles(list: PlazaProfile[]) {
+    for (const p of list) {
+      // Townsfolk and pitch bots are named for their role: in your language.
+      if (p.bot) p.name = folkName(p.name);
+      profiles.set(p.id, p);
+      const b = others.get(p.id);
+      if (b) {
+        Object.assign(b, {
+          name: p.name,
+          title: p.title ?? null,
+          titleColor: p.titleColor ?? null,
+          bot: !!p.bot,
+          character: p.character,
+          skin: p.skin,
+          aura: p.look?.aura ?? null,
+          entrance: p.look?.entrance ?? null,
+          victory: p.look?.victory ?? null,
+          img: imageFor(p.character, p.skin),
+          pet: petFor(b.pet, p.pet),
+        });
+        // Their wardrobe comes a moment after they do.
+        greetArrival(b);
+      }
+      // Your own fighter and skins come from your saved wardrobe (look()), at
+      // once: the server's copy starts bare until it has read the wardrobe.
+      if (p.id === meId) {
+        // Your pet as the server read it (the Shop's Take along saves it).
+        P.pet = petFor(P.pet, p.pet);
+        P.name = p.name;
+        P.title = p.title ?? null;
+        P.titleColor = p.titleColor ?? null;
+      }
+    }
+  }
+  socket.on("plaza-state", onState);
+  /** When the last snapshot came (tests: a stalled stream). */
+  let stateAt = 0,
+    /** …and when one last had you in it (tests). */
+    stateMeAt = 0;
+  function onState(s: PlazaState) {
+    stateAt = performance.now();
+    meId = s.me;
+    {
+      // Your own title, as the server verified it (the profiles can come
+      // before the first snapshot says which one is you).
+      const mine = profiles.get(meId);
+      if (mine) {
+        P.pet = petFor(P.pet, mine.pet);
+        P.title = mine.title ?? null;
+        P.titleColor = mine.titleColor ?? null;
+      }
+    }
+    offset = s.now - Date.now();
+    net.clock.sample(s.now, performance.now());
+    {
+      const lag = predict.lag(s.ack, steps.now);
+      if (lag !== undefined && lag < 1500) net.lag = lag;
+    }
+    score = s.score;
+    if (s.claps > claps && runwayOn)
+      for (let i = 0; i < Math.min(4, s.claps - claps); i++) {
+        const a = Math.random() * Math.PI;
+        FX.push({
+          heart: 1,
+          x: P.x + Math.cos(a) * 420,
+          y: P.y + 260,
+          z: 60,
+          tx: P.x,
+          ty: P.y,
+          t: 0,
+          life: 0.9 + i * 0.15,
+        });
+      }
+    claps = s.claps;
+    lapState = s.lap ?? null;
+    if (s.ball && s.ball.length >= 7) {
+      // Velocity and the post-goal wait too: run it in your timeline.
+      const [x, y, z, vx, vy, vz, lock] = s.ball as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+      const srvBall = { x, y, z, vx, vy, vz, lock };
+      if (!net.ball) net.ball = new BallPrediction(srvBall);
+      net.ball.server(srvBall, net.lag, performance.now());
+      ball.tx = x;
+      ball.ty = y;
+      ball.tz = z;
+    } else if (s.ball) {
+      if (
+        ball.tx == null ||
+        Math.hypot(s.ball[0] - ball.x, s.ball[1] - ball.y) > 300
+      ) {
+        ball.x = s.ball[0];
+        ball.y = s.ball[1];
+      }
+      ball.tx = s.ball[0];
+      ball.ty = s.ball[1];
+      ball.tz = s.ball[2];
+    }
+    const seen = new Set();
+    for (const [id, x, y, z, face, flags, emoteIdx, speed] of s.walkers) {
+      if (id === s.me) {
+        stateMeAt = performance.now();
+        srv = { x, y, flags };
+        // Too far to ease (a new spot on joining, a lost stream): go there.
+        if (s.ack) goIfFar(predict.server(srv, s.ack, C));
+        srv.acked = !!s.ack;
+        if (!(flags & PLAZA_FLAG.boost)) C.boost = 0;
+        continue;
+      }
+      const p = profiles.get(id);
+      // Players you blocked aren't drawn, tappable or heard (their emotes).
+      if (p?.accountId && options.isBlocked?.(p.accountId)) continue;
+      seen.add(id);
+      let b = others.get(id);
+      if (!b) {
+        b = decorate({
+          id,
+          x,
+          y,
+          name: p?.name ?? "",
+          title: p?.title ?? null,
+          titleColor: p?.titleColor ?? null,
+          bot: !!p?.bot,
+          character: p?.character ?? "voltkit",
+          skin: p?.skin ?? null,
+          aura: p?.look?.aura ?? null,
+          entrance: p?.look?.entrance ?? null,
+          victory: p?.look?.victory ?? null,
+          // Arrived while you're here (not in the crowd you joined).
+          arrived: performance.now() - enteredAt > 1500 ? performance.now() : 0,
+          img: imageFor(p?.character ?? "voltkit", p?.skin ?? null),
+          pet: petFor(null, p?.pet),
+          emoteIdx: 0,
+        });
+        others.set(id, b);
+        greetArrival(b);
+      }
+      {
+        let tr = net.tracks.get(id);
+        if (!tr) net.tracks.set(id, (tr = new SnapTrack()));
+        const nw = tr.newest;
+        if (!nw || Math.hypot(nw.x - x, nw.y - y) > 300)
+          tr.reset(s.now, x, y, z);
+        else tr.push(s.now, x, y, z);
+      }
+      b.tx = x;
+      b.ty = y;
+      b.tz = z;
+      b.face = face;
+      b.flags = flags;
+      b.sp = speed;
+      b.dash = flags & PLAZA_FLAG.dash ? 1 : 0;
+      b.stun = flags & PLAZA_FLAG.stun ? 1 : 0;
+      b.buff = flags & PLAZA_FLAG.boost ? 1 : 0;
+      const pair = plazaPairOf(emoteIdx, flags),
+        ek = pair ? -emoteIdx : emoteIdx;
+      if (ek !== b.emoteIdx) {
+        b.emoteIdx = ek;
+        if (pair) startPair(b, pair);
+        else if (emoteIdx) showEmote(b, EMOTE_KEYS[emoteIdx - 1]);
+      }
+    }
+    for (const id of others.keys())
+      if (!seen.has(id)) {
+        others.delete(id);
+        net.tracks.delete(id);
+      }
+  }
+  let lapState: PlazaState["lap"] | null = null,
+    lapShown: { t: number; until: number } | null = null,
+    /** The lap (its start time) you ran off the lane in: gone from the
+     * screen at once, before the server's word arrives a trip later. */
+    lapLeft: number | null = null;
+  function updateRun() {
+    const el = need("pz-timer"),
+      best = bestLap();
+    if (lapShown && performance.now() < lapShown.until) {
+      el.hidden = false;
+      setHtml(
+        el,
+        `${lapShown.t.toFixed(2)}<small>${best ? lapBest(best) : LAP}</small>`,
+      );
+      return;
+    }
+    if (lapState && !inLapLane(P.x, P.y)) lapLeft = lapState[0];
+    if (!lapState || lapState[0] === lapLeft) {
+      if (!el.hidden) el.hidden = true;
+      return;
+    }
+    const t = Math.max(0, (serverNow() - lapState[0]) / 1000);
+    el.hidden = false;
+    // Today's lap quest still to do: which lap of the run this is and the
+    // run's time so far, against PLAZA_LAP_RUN (3 in a row in 30 s).
+    const run =
+      lapState.length >= 4 && progress?.quests && !progress.quests.lap?.done
+        ? {
+            lap: (lapState as [number, number, number, number])[3],
+            t: Math.max(
+              0,
+              (serverNow() -
+                (lapState as [number, number, number, number])[2]) /
+                1000,
+            ),
+          }
+        : null;
+    const over = !!run && run.t * 1000 >= PLAZA_LAP_RUN.ms;
+    el.classList.toggle("over", over);
+    setHtml(
+      el,
+      run
+        ? `${t.toFixed(2)}<small>${lapRun(run)}</small>`
+        : `${t.toFixed(2)}<small>${Math.min(3, Math.floor(lapState[1] * 4))}/4${best ? ` · ${lapBest(best)}` : ""}</small>`,
+    );
+  }
+  function updateRunway() {
+    const on = inRunway(P),
+      rc = need("pz-runcard");
+    if (on !== runwayOn) {
+      runwayOn = on;
+      if (on) {
+        const skin = starSkin(P) || null;
+        rc.innerHTML = `<img src="${P.img.src}" alt=""><div><small>${t("plaza.runway.on")}</small><b>${esc(P.name)}</b><em>${esc(skin ?? t("fighters.look.original"))} · ${esc(options.fighterName(P.character))}</em></div><span class="claps">${I("heart")}<b id="pz-claps">${claps}</b></span>`;
+        rc.className = "pz-runcard glass";
+        rc.hidden = false;
+      } else rc.hidden = true;
+    }
+    if (on) {
+      const c = $("pz-claps");
+      if (c && c.textContent !== String(claps)) c.textContent = String(claps);
+    }
+  }
+  function updateEvent() {
+    const el = need("pz-event"),
+      s = orbShower(serverNow()),
+      now = serverNow();
+    if (!s.on) {
+      const next = Math.max(0, (s.startsAt - now) / 1000);
+      el.hidden = false;
+      setClass(el, "pz-event soon");
+      setHtml(
+        el,
+        `<span class="ic">${I("orb")}</span><span>${t("plaza.event.soon", { time: `<b>${next >= 60 ? `${Math.floor(next / 60)}:${String(Math.floor(next % 60)).padStart(2, "0")}` : t("plaza.secondsShort", { s: Math.max(0, Math.ceil(next)) })}</b>` })}</span><small>${t("plaza.event.where")}</small>`,
+      );
+      if (wasOn) wasOn = false;
+      return;
+    }
+    if (!wasOn) {
+      wasOn = true;
+      banner(t("plaza.event.banner"), t("plaza.event.bannerSub"), "#c047ff");
+      // Sparkles off the fountain as the shower starts (fewer on Low and
+      // with Reduce motion, as every burst).
+      burst(FOUNT.x, FOUNT.y, 60, "✦", low ? 6 : 16, "#c047ff", 0.9);
+    }
+    // Shown here too: arriving mid-shower, the pill had never been unhidden.
+    el.hidden = false;
+    setClass(el, "pz-event");
+    setHtml(
+      el,
+      `<span class="ic">${I("orb")}</span><span>${t("plaza.event.on", { time: `<b>${t("plaza.secondsShort", { s: Math.max(0, Math.ceil((s.endsAt - now) / 1000)) })}</b>` })}</span><small>${t("plaza.event.onSub")}</small>`,
+    );
+    for (const o of orbs.values()) {
+      const z = orbHeight(now - o.at);
+      if (z === 0 && !o.landed) {
+        o.landed = true;
+        FX.push({ ring: 1, x: o.x, y: o.y, t: 0, life: 0.4, c: o.c });
+      }
+      o.z = z;
+    }
+  }
+  let wasOn = false;
+
+  /* ---------- draw ---------- */
+  function clockText() {
+    const m = Math.floor(tod * 24 * 60),
+      h = Math.floor(m / 60),
+      mm = m % 60;
+    return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  }
+  function night() {
+    // 0 day .. 1 night
+    const t = tod;
+    if (t > 0.3 && t < 0.7) return 0;
+    if (t >= 0.7 && t < 0.8) return (t - 0.7) / 0.1;
+    if (t >= 0.2 && t <= 0.3) return 1 - (t - 0.2) / 0.1;
+    return 1;
+  }
+  /**
+   * The night's light map: each lamp, floodlight and lit window lifts the
+   * darkness around it, so what it lights keeps its colours.
+   */
+  /** Pools 15% stronger, to read on the painted ground (LEAD, 21 Dec). */
+  const NIGHT_LIFT = 1.15;
+  /** A soft disc of one colour for the night's glows, made once. */
+  const GLOW_DISCS = new Map();
+  function glowDisc(c: string) {
+    let d = GLOW_DISCS.get(c);
+    if (!d) {
+      d = document.createElement("canvas");
+      d.width = d.height = 64;
+      const q = canvas2d(d, "a glow disc"),
+        gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, `rgba(${c},1)`);
+      gr.addColorStop(1, `rgba(${c},0)`);
+      q.fillStyle = gr;
+      q.fillRect(0, 0, 64, 64);
+      GLOW_DISCS.set(c, d);
+    }
+    return d;
+  }
+  function drawNightMap(
+    g: CanvasRenderingContext2D,
+    n: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
+    nightLight.begin(g, [255 - 150 * n, 255 - 132 * n, 255 - 62 * n]);
+    nightLight.follow(g);
+    const L = (x: number, y: number, r: number, k: number, flat: number) => {
+      if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
+      nightLight.light(x, y, r, Math.min(1, k * NIGHT_LIFT) * n, flat);
+    };
+    for (const l of LAMPS) L(l.x, l.y - 6, 150, 0.48, 0.6);
+    for (const f of FLOOD) L(f.x, f.y - 40, 320, 0.45, 0.66);
+    L((PITCH.x0 + PITCH.x1) / 2, (PITCH.y0 + PITCH.y1) / 2, 520, 0.3, 0.7);
+    L((LED.x0 + LED.x1) / 2, LED.y1 + 40, 380, 0.35, 0.6);
+    L(CAFE.x, CAFE.y - 30, 220, 0.5, 0.7);
+    L(FOUNT.x, FOUNT.y - 10, 230, 0.3, 0.7);
+    for (const h of HOUSES)
+      for (const [wx, wy, ww, wh] of h.spr.win ?? [])
+        L(h.x + (wx + ww / 2) * HK, h.y + (wy + wh) * HK, 100, 0.4, 0.8);
+    for (const h of HOUSES)
+      if (h.spr.lamp) L(h.x + h.spr.lamp[0] * HK, h.y + 6, 60, 0.35, 0.8);
+    for (const l of RIVER_LAMPS) L(l.x, l.y - 6, 150, 0.48, 0.6);
+    for (const o of ev.orbs) L(o.x, o.y - 10, 90, 0.5, 0.8);
+    nightLight.end(g);
+  }
+  function drawLamp(g: CanvasRenderingContext2D, l: (typeof LAMPS)[number]) {
+    GFX.blit(g, GFX.lamp(), l.x, l.y + 4, PLAZA_SCALE.lamp);
+  }
+  /** A lamp's head above its foot (the lamp sprite, scaled). */
+  const LAMP_HEAD = 78 * PLAZA_SCALE.lamp;
+  function drawFountain(g: CanvasRenderingContext2D, time: number) {
+    // The stonework is baked (plaza-fountain-art.ts); the water, the jet
+    // and the gem move round it (plaza-fountain-water.ts). As big as bodies
+    // keep clear of (PLAZA_FOUNTAIN, PLAZA_OBSTACLES).
+    const { x, y } = FOUNT;
+    GFX.blit(g, fountainBasin(FOUNT), x, y);
+    drawFountainLive(
+      g,
+      x,
+      y,
+      FOUNT,
+      time,
+      { low, reduced, glints: night() < 0.5 },
+      () => GFX.blit(g, fountainTiers(), x, y),
+    );
+  }
+  /** The screen's words, painted again only when they change. */
+  const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
+  /** What the wall shows: "star", "best" (the play of the day) or "idle". */
+  let ledShown = "idle";
+  function drawLED(g: CanvasRenderingContext2D, time: number) {
+    const { x0, x1, y0, y1 } = LED,
+      w = x1 - x0,
+      h = y1 - y0;
+    // The truss, its towers, the bezel and the speakers (baked).
+    GFX.blit(g, ledRig(x0, y0, x1, y1, STAGE.y0), x0, y0);
+    // The light cans, pulsing.
+    for (let i = 0; i < 6; i++) {
+      const x = x0 + 30 + (i * (w - 60)) / 5;
+      g.fillStyle = `rgba(255,240,200,${low ? 0.75 : 0.5 + 0.5 * Math.sin(time * 3 + i)})`;
+      g.beginPath();
+      g.ellipse(x, y0 - 12, 5, 4, 0, 0, 7);
+      g.fill();
+    }
+    // The screen's slowly shifting colour: one flat fill (no gradient
+    // made a frame); the baked glass below darkens it toward the bottom.
+    const hshift = low ? 0 : (time * 30) % 360;
+    g.fillStyle = `hsl(${(280 + hshift) % 360} 80% 30%)`;
+    g.fillRect(x0, y0, w, h);
+    GFX.blit(g, ledShade(w, h), x0, y0);
+    const star = runwayOn ? P : [...others.values()].find((n) => inRunway(n));
+    const spr = star?.img?.sprite;
+    // With no one on the runway and no Orb Shower, the wall takes turns
+    // between its own screen and the play of the day (PLAY_OF_DAY.showMs).
+    const best =
+      !(star && spr) &&
+      !ev.on &&
+      potd &&
+      Math.floor((time * 1000) / PLAY_OF_DAY.showMs) % 2 === 1
+        ? potd
+        : null;
+    const bestSpr = best ? imageFor(best.character, null).sprite : null;
+    const words =
+      star && spr
+        ? `star|${star.name}|${starSkin(star)}|${star.me ? claps : ""}|${(ICON_IMG("heart") as HTMLImageElement).complete}`
+        : best
+          ? `best|${best.name}|${best.character}|${best.kos}|${best.mode}|${best.span}|${bestSpr ? bestSpr.width : 0}`
+          : `idle|${ev.on}`;
+    ledShown = words.slice(0, words.indexOf("|"));
+    // (Painted again once the fonts have loaded, too.)
+    const pic = ledPic(
+      `${words}|${spr ? spr.width : 0}|${document.fonts?.status}`,
+      (q) => {
+        if (best) {
+          // The fighter, then who, and what they did.
+          if (bestSpr) cardSprite(q, bestSpr, 20, 6, h * 0.99, h * 1.0);
+          const room = w - h - 54;
+          q.textAlign = "left";
+          q.fillStyle = "#ff9bd2";
+          const heading = ledHeading(best.span);
+          q.fillText(
+            heading,
+            h + 34,
+            40,
+            fitText(
+              q,
+              heading,
+              (s) => `800 ${s}px ${canvasBody()}`,
+              16,
+              12,
+              room,
+            ),
+          );
+          q.fillStyle = "#fff";
+          // The whole name, smaller if it must be (20 letters at most).
+          let size = 46;
+          const name = String(best.name).toUpperCase();
+          do {
+            q.font = `400 ${size}px ${canvasDisplay()}`;
+          } while (q.measureText(name).width > room && --size > 24);
+          q.fillText(name, h + 34, 86);
+          q.fillStyle = "#ffd65b";
+          const what = `${t(best.kos === 1 ? "plaza.led.ko.one" : "plaza.led.ko.many", { n: best.kos })} · ${options.fighterName(best.character)} · ${ledMode(best.mode)}`;
+          q.fillText(
+            what,
+            h + 34,
+            118,
+            fitText(q, what, (s) => `700 ${s}px ${canvasBody()}`, 20, 15, room),
+          );
+        } else if (star && spr) {
+          cardSprite(q, spr, 20, 6, h * 0.99, h * 1.0);
+          q.textAlign = "left";
+          q.fillStyle = "#ff9bd2";
+          const room = w - h - 54,
+            heading = t("plaza.runway.on");
+          q.fillText(
+            heading,
+            h + 34,
+            40,
+            fitText(
+              q,
+              heading,
+              (s) => `800 ${s}px ${canvasBody()}`,
+              16,
+              12,
+              room,
+            ),
+          );
+          q.fillStyle = "#fff";
+          q.font = `400 46px ${canvasDisplay()}`;
+          q.fillText(String(star.name).toUpperCase(), h + 34, 86);
+          q.fillStyle = "#ffd65b";
+          q.font = `700 20px ${canvasBody()}`;
+          q.fillText(starSkin(star), h + 34, 118);
+          if (star.me) {
+            const sw = q.measureText(starSkin(star)).width,
+              hi = ICON_IMG("heart");
+            if ((hi as HTMLImageElement).complete)
+              q.drawImage(hi as HTMLImageElement, h + 46 + sw, 101, 22, 22);
+            q.fillText(String(claps), h + 72 + sw, 118);
+          }
+        } else {
+          q.textAlign = "center";
+          q.fillStyle = "#fff";
+          const title = t("plaza.led.runway"),
+            sub = t(ev.on ? "plaza.led.shower" : "plaza.led.idle");
+          q.fillText(
+            title,
+            w / 2,
+            84,
+            fitText(
+              q,
+              title,
+              (s) => `400 ${s}px ${canvasDisplay()}`,
+              64,
+              40,
+              w - 40,
+            ),
+          );
+          q.fillStyle = "#ff9bd2";
+          q.fillText(
+            sub,
+            w / 2,
+            118,
+            fitText(
+              q,
+              sub,
+              (s) => `700 ${s}px ${canvasBody()}`,
+              18,
+              13,
+              w - 40,
+            ),
+          );
+        }
+      },
+    );
+    GFX.blit(g, pic, x0, y0);
+    // Scanlines, the glass's sheen and its darker edges (baked).
+    GFX.blit(g, ledGlass(w, h), x0, y0);
+  }
+  /**
+   * A goal runs away from the viewer (along y), so it is drawn in slices
+   * (plaza-depth.ts): someone in its mouth stands between its far post and
+   * its near one, the crossbar passing in front of or behind them.
+   */
+  const GOAL_SLICES = 6;
+  function goalDrawables(
+    g: CanvasRenderingContext2D,
+    x: number,
+    left: boolean,
+  ) {
+    const y0 = PITCH.gy0,
+      y1 = PITCH.gy1,
+      d = left ? -46 : 46,
+      hgt = PLAZA_SCALE.goal;
+    return slices(
+      Math.min(x, x + d),
+      Math.max(x, x + d),
+      y0,
+      y1,
+      GOAL_SLICES,
+      hgt,
+      (ya, yb, i) => {
+        // The net's light shadow on the grass inside the goal.
+        g.fillStyle = "rgba(40,100,50,.14)";
+        g.fillRect(Math.min(x, x + d), ya, Math.abs(d), yb - ya);
+        // The mesh: strands across the back and the roof every 8 px.
+        g.strokeStyle = "rgba(255,255,255,.32)";
+        g.lineWidth = 0.8;
+        g.beginPath();
+        for (let yy = Math.ceil(ya / 8) * 8; yy < yb; yy += 8) {
+          g.moveTo(x, yy - hgt);
+          g.lineTo(x + d, yy - hgt * 0.6);
+          g.lineTo(x + d, yy);
+        }
+        for (let k = 1; k < 8; k++) {
+          const hh = (hgt * 0.6 * k) / 8;
+          g.moveTo(x + d, ya - hh);
+          g.lineTo(x + d, yb - hh);
+        }
+        for (let k = 1; k < 4; k++) {
+          const t = k / 4;
+          g.moveTo(x + d * t, ya - hgt + hgt * 0.4 * t);
+          g.lineTo(x + d * t, yb - hgt + hgt * 0.4 * t);
+        }
+        g.stroke();
+        g.strokeStyle = "rgba(255,255,255,.55)";
+        g.lineWidth = 1;
+        g.beginPath();
+        // The net's rib at this slice's far edge (and the last one's near edge).
+        for (const yy of i === GOAL_SLICES - 1 ? [ya, yb] : [ya]) {
+          g.moveTo(x, yy - hgt);
+          g.lineTo(x + d, yy - hgt * 0.6);
+          g.lineTo(x + d, yy);
+        }
+        // The net's long strands along this slice, at the back and the top.
+        for (let k = 0; k <= 4; k++) {
+          const hh = (hgt * k) / 4;
+          g.moveTo(x, ya - hh);
+          g.lineTo(x, yb - hh);
+        }
+        g.moveTo(x + d, ya - hgt * 0.6);
+        g.lineTo(x + d, yb - hgt * 0.6);
+        g.moveTo(x + d, ya);
+        g.lineTo(x + d, yb);
+        g.stroke();
+        // The posts: white, with a grey shaded side and a lit edge.
+        g.lineCap = "round";
+        for (const [w, c, dx] of [
+          [6, "#b9c2cc", 0.8],
+          [4.6, "#ffffff", 0],
+          [1.4, "#ffffff", -1.4],
+        ] as const) {
+          g.strokeStyle = c;
+          g.lineWidth = w;
+          g.beginPath();
+          if (i === 0) {
+            g.moveTo(x + dx, y0);
+            g.lineTo(x + dx, y0 - hgt);
+          }
+          if (i === GOAL_SLICES - 1) {
+            g.moveTo(x + dx, y1);
+            g.lineTo(x + dx, y1 - hgt);
+          }
+          g.stroke();
+        }
+        g.lineCap = "butt";
+        // The crossbar, in the team's colour.
+        g.strokeStyle = left ? "#5ab0ff" : "#ff5d6c";
+        g.lineWidth = 6;
+        g.beginPath();
+        g.moveTo(x, ya - hgt);
+        g.lineTo(x, yb - hgt);
+        g.stroke();
+      },
+      { name: left ? "goal-left" : "goal-right" },
+    );
+  }
+  /** A corner flag: a white pole and a pennant in the side's colour,
+   * rippling in the breeze (a still pennant on Low graphics). */
+  function drawCornerFlag(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    i: number,
+    time: number,
+  ) {
+    GFX.shadow(g, x, y + 1, 6, 2.2);
+    g.fillStyle = "#f6f6f6";
+    g.fillRect(x - 1.5, y - 44, 3, 44);
+    g.fillStyle = "#c9c9c9";
+    g.fillRect(x + 0.5, y - 44, 1, 44);
+    const c = x < (PITCH.x0 + PITCH.x1) / 2 ? "#4fb3ff" : "#ef4f61",
+      t = low ? 0 : time * 6 + i * 1.7;
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(x + 1.5, y - 44);
+    for (let k = 1; k <= 4; k++)
+      g.lineTo(x + 1.5 + k * 4.5, y - 44 + Math.sin(t + k) * k * 0.6 + k * 0.5);
+    for (let k = 4; k >= 1; k--)
+      g.lineTo(x + 1.5 + k * 4.5, y - 32 + Math.sin(t + k) * k * 0.6 - k * 0.9);
+    g.lineTo(x + 1.5, y - 31);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#ffd65b";
+    g.beginPath();
+    g.arc(x, y - 45, 2.4, 0, 7);
+    g.fill();
+  }
+  /** Dragonflies over the pond: they hover, then dart to a new spot. */
+  const DRAGONFLIES = [0, 1, 2].map(
+    (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
+      x: POND.x - 80 + i * 70,
+      y: POND.y - 30 + i * 18,
+      tx: POND.x,
+      ty: POND.y,
+      wait: i * 0.7,
+      c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
+    }),
+  );
+  let dragonT = 0;
+  /**
+   * Petals drifting down from the cherry trees and leaves from the autumn
+   * ones: a few each, on a loop worked out from the time (nothing kept),
+   * swaying as they fall and fading as they land.
+   */
+  const SHEDDERS = TREES.filter((t) => t.k === "cherry" || t.k === "autumn");
+  function drawFalling(
+    g: CanvasRenderingContext2D,
+    time: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
+    for (const t of SHEDDERS) {
+      if (
+        t.x + 160 < vx0 ||
+        t.x - 160 > vx1 ||
+        t.y + 40 < vy0 ||
+        t.y - 220 > vy1
+      )
+        continue;
+      const cols =
+        t.k === "cherry"
+          ? ["#ffd0e2", "#ffffff", "#ff9fc4"]
+          : ["#f2a33a", "#e8742e", "#ffd06a"];
+      for (let i = 0; i < 6; i++) {
+        const life = 5 + (i % 3),
+          k = ((time + i * 1.37 + t.ph) % life) / life,
+          sx = t.x - 60 + ((i * 47 + t.ph * 13) % 120),
+          x = sx + Math.sin(time * 1.6 + i * 2.1) * 14 + k * 30,
+          y = t.y - 150 + k * 170,
+          a = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
+        g.globalAlpha = a * 0.9;
+        g.fillStyle = cols[i % 3];
+        g.beginPath();
+        g.ellipse(
+          x,
+          y,
+          3.2,
+          1.6 + Math.abs(Math.sin(time * 4 + i)) * 1.4,
+          time * 2 + i,
+          0,
+          7,
+        );
+        g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  function drawDragonflies(g: CanvasRenderingContext2D, time: number) {
+    const dt = Math.min(0.05, Math.max(0, time - dragonT));
+    dragonT = time;
+    for (const d of DRAGONFLIES) {
+      if ((d.wait -= dt) <= 0) {
+        // A new spot over the water or the reeds by the dock.
+        const a = Math.random() * Math.PI * 2,
+          r = 0.3 + Math.random() * 0.75;
+        d.tx = POND.x + Math.cos(a) * POND.rx * r;
+        d.ty = POND.y + Math.sin(a) * POND.ry * r;
+        d.wait = 1.2 + Math.random() * 2.5;
+      }
+      const k = Math.min(1, dt * 4);
+      d.x += (d.tx - d.x) * k;
+      d.y += (d.ty - d.y) * k;
+      const hx = d.x + Math.sin(time * 3 + d.c.length) * 2,
+        hy = d.y - 34 + Math.sin(time * 5 + d.x) * 2,
+        face = d.tx >= d.x ? 1 : -1;
+      GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
+      // Eyes, a ringed body and four veined wings (gfx-animals.ts).
+      GFX.dragonfly(g, time, hx, hy, face, d.c);
+    }
+  }
+  /** How each kind of PLAZA_DECOR is drawn: its picture, footprint half
+   * width, height, and ground shadow (none for reeds and pots). */
+  const DECOR_ART: Record<
+    string,
+    {
+      spr: (seed: number) => Sprite;
+      foot: number;
+      h: number;
+      shadow?: number[];
+      sw?: number;
+    }
+  > = {
+    rodrack: { spr: () => GFX.rodRack(), foot: 26, h: 90, shadow: [26, 5] },
+    bucket: { spr: () => GFX.bucket(), foot: 14, h: 50, shadow: [14, 5] },
+    tackle: { spr: () => GFX.tackleBox(), foot: 14, h: 50, shadow: [14, 5] },
+    rowboat: { spr: () => GFX.rowboat(), foot: 56, h: 50, shadow: [58, 9] },
+    reeds: { spr: (seed: number) => GFX.reeds(seed), foot: 14, h: 70 },
+    chalkboard: {
+      spr: () => GFX.chalkboard(),
+      foot: 30,
+      h: 104,
+      shadow: [28, 6],
+    },
+    parasol: {
+      spr: () => GFX.parasol(),
+      foot: 34,
+      h: 118,
+      shadow: [40, 9],
+      sw: 56,
+    },
+    pot: {
+      spr: (seed: number) => GFX.flowerPot(seed),
+      foot: 12,
+      h: 44,
+      shadow: [11, 4],
+    },
+  };
+  function drawFlood(
+    g: CanvasRenderingContext2D,
+    f: (typeof FLOOD)[number],
+    n: number,
+  ) {
+    // Baked mast, lit at night (plaza-pitch-art.ts).
+    GFX.blit(g, floodMast(n > 0.3), f.x, f.y);
+  }
+  function drawScoreboard(g: CanvasRenderingContext2D) {
+    // Baked, painted again only when the score changes (plaza-pitch-art.ts).
+    GFX.blit(
+      g,
+      scoreboardArt(score[0], score[1]),
+      (PITCH.x0 + PITCH.x1) / 2,
+      PITCH.y0 - 10,
+    );
+  }
+  /**
+   * The lap gantry spans the lane from its outer edge to its inner one,
+   * along the view's depth, so in this front-and-above view its posts,
+   * beam and sign stack into one column over the start line. Drawn part by
+   * part in depth order, the beam's near half and the near post striped
+   * whoever stood on the line, name tag and all, and the beam cut through
+   * its own sign. It is one picture instead, standing at the lane's far
+   * edge: a runner anywhere on the line, or in front of it, is drawn over
+   * it; someone beyond the far edge, under it. The sign is painted last,
+   * so nothing of the gantry crosses it. `below` lets its box on screen
+   * reach the near post's foot; `always`, because its foot (the far edge)
+   * can be above the view while the near post is in it.
+   */
+  function gantryDrawables(g: CanvasRenderingContext2D) {
+    const x = TRACK.cx,
+      ya = TRACK.cy - TRACK.ro[1] - 4,
+      yb = TRACK.cy - TRACK.ri[1] + 4;
+    return [
+      {
+        x0: x - 10,
+        x1: x + 10,
+        y0: ya - 2,
+        y1: ya,
+        h: 172,
+        sw: 96,
+        below: yb - ya + 2,
+        always: true,
+        name: "gantry",
+        draw: () => drawGantry(g, x, ya, yb),
+      },
+    ];
+  }
+  function drawGantry(
+    g: CanvasRenderingContext2D,
+    x: number,
+    ya: number,
+    yb: number,
+  ) {
+    g.fillStyle = "#2a2f42";
+    g.fillRect(x - 6, ya - 150, 12, 152);
+    // The beam, seen from above: a strip from its far end to its near one.
+    g.fillStyle = "#11131d";
+    g.fillRect(x - 10, ya - 170, 20, yb - ya + 1);
+    g.fillStyle = "#2a2f42";
+    g.fillRect(x - 6, yb - 150, 12, 152);
+    drawGantrySign(g, x, ya, yb);
+  }
+  function drawGantrySign(
+    g: CanvasRenderingContext2D,
+    x: number,
+    ya: number,
+    yb: number,
+  ) {
+    g.save();
+    g.translate(x, (ya + yb) / 2 - 160);
+    g.fillStyle = "#0b0d16";
+    g.fillRect(-96, -26, 192, 52);
+    g.fillStyle = "#1c2448";
+    g.fillRect(-90, -20, 180, 40);
+    g.textAlign = "center";
+    g.fillStyle = "#ffd65b";
+    const words = lapState
+      ? ((serverNow() - lapState[0]) / 1000).toFixed(2)
+      : bestLap()
+        ? t("plaza.sign.best", { time: (bestLap() as number).toFixed(2) })
+        : TOP_DASH;
+    g.font = `400 26px ${canvasDisplay()}`;
+    g.fillText(words, 0, 9, 172);
+    g.restore();
+  }
+  /**
+   * A hurdle never moves: drawn once into its own picture (twice the
+   * resolution) and copied after, so its thin dashed bar doesn't shimmer
+   * as the camera glides a fraction of a pixel each frame. Kept by the
+   * hurdle's number (one picture each): keyed by its [p0, p1] pair, the
+   * depth order's fresh pair every frame never matched, and each frame made
+   * and kept a new picture per hurdle in view (two a frame where you
+   * start on an iPhone, about 120 a second at 60 fps, never let go;
+   * 19 Nov 2026).
+   */
+  const hurdlePics = new Map<
+    number,
+    { c: HTMLCanvasElement; x0: number; y0: number; w: number; h: number }
+  >();
+  function drawHurdle(g: CanvasRenderingContext2D, i: number) {
+    const seg = HSEG[i];
+    const [p0, p1] = seg;
+    let pic = hurdlePics.get(i);
+    if (!pic) {
+      const pad = 12,
+        k = 2,
+        x0 = Math.min(p0.x, p1.x) - pad,
+        y0 = Math.min(p0.y, p1.y) - PLAZA_SCALE.hurdle - pad,
+        x1 = Math.max(p0.x, p1.x) + pad,
+        y1 = Math.max(p0.y, p1.y) + pad;
+      const c = document.createElement("canvas");
+      c.width = Math.ceil((x1 - x0) * k);
+      c.height = Math.ceil((y1 - y0) * k);
+      const cg = canvas2d(c, "a hurdle");
+      cg.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+      paintHurdle(cg, seg);
+      pic = { c, x0, y0, w: x1 - x0, h: y1 - y0 };
+      hurdlePics.set(i, pic);
+    }
+    g.drawImage(pic.c, pic.x0, pic.y0, pic.w, pic.h);
+  }
+  function paintHurdle(
+    g: CanvasRenderingContext2D,
+    [p0, p1]: readonly [Pt, Pt],
+  ) {
+    g.strokeStyle = "rgba(0,0,0,.3)";
+    g.lineWidth = 8;
+    g.beginPath();
+    g.moveTo(p0.x, p0.y + 4);
+    g.lineTo(p1.x, p1.y + 4);
+    g.stroke();
+    const hb = PLAZA_SCALE.hurdle;
+    g.fillStyle = "#e6e6ee";
+    [p0, p1].forEach((p) => g.fillRect(p.x - 3, p.y - hb - 2, 6, hb + 4));
+    g.lineCap = "butt";
+    g.strokeStyle = "#fff";
+    g.lineWidth = 9;
+    g.beginPath();
+    g.moveTo(p0.x, p0.y - hb);
+    g.lineTo(p1.x, p1.y - hb);
+    g.stroke();
+    g.strokeStyle = "#ef4f61";
+    g.setLineDash([14, 14]);
+    g.beginPath();
+    g.moveTo(p0.x, p0.y - hb);
+    g.lineTo(p1.x, p1.y - hb);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  /**
+   * The TOP DASH board: a stadium scoreboard on two legs, a gold header with
+   * the trophy, medals for the top three, your row lit, and bulbs along its
+   * top. Painted into a sprite whenever the week's rows change (not every
+   * frame); the bulbs twinkle live.
+   */
+  let leaderSpr: Sprite | null = null,
+    leaderKey = "",
+    leaderTry: Sprite | null = null,
+    leaderAt = 0;
+  function leaderSprite() {
+    const rows = boardRows().slice(0, 5);
+    const key = rows.map(([n, t, m]) => `${n}|${t}|${m}`).join(";");
+    const ready = ICON_IMG("trophy")?.complete;
+    if (leaderSpr && key === leaderKey) return leaderSpr;
+    // Before the trophy has loaded: the last one, again at most twice a second.
+    if (leaderTry && key === leaderKey && performance.now() - leaderAt < 500)
+      return leaderTry;
+    leaderAt = performance.now();
+    const R = 2,
+      w = 200,
+      h = 262,
+      ax = 100,
+      ay = 254;
+    const c = document.createElement("canvas");
+    c.width = w * R;
+    c.height = h * R;
+    const g = canvas2d(c, "the leaderboard");
+    g.scale(R, R);
+    g.translate(ax, ay);
+    // Stone footings, a cross brace between the legs, then the legs.
+    for (const lx of [-66, 58]) {
+      g.fillStyle = "#8f8a80";
+      g.beginPath();
+      g.roundRect(lx - 9, -9, 26, 11, 3);
+      g.fill();
+      g.fillStyle = "#b8b2a6";
+      g.fillRect(lx - 7, -8, 22, 2);
+    }
+    g.strokeStyle = "#2a2f42";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-62, -86);
+    g.lineTo(62, -30);
+    g.moveTo(62, -86);
+    g.lineTo(-62, -30);
+    g.stroke();
+    for (const lx of [-66, 58]) {
+      const lg = g.createLinearGradient(lx, 0, lx + 8, 0);
+      lg.addColorStop(0, "#4a5068");
+      lg.addColorStop(1, "#262a3a");
+      g.fillStyle = lg;
+      g.fillRect(lx, -110, 8, 110);
+      g.fillStyle = "#1c2030";
+      g.beginPath();
+      g.roundRect(lx - 6, -6, 20, 7, 2);
+      g.fill();
+    }
+    // The cabinet: a bevelled steel frame round a navy screen.
+    g.fillStyle = "rgba(0,0,0,.3)";
+    g.beginPath();
+    g.roundRect(-92, -246, 190, 146, 10);
+    g.fill();
+    const fr = g.createLinearGradient(0, -250, 0, -100);
+    fr.addColorStop(0, "#5a6280");
+    fr.addColorStop(0.5, "#2f3550");
+    fr.addColorStop(1, "#1f2438");
+    g.fillStyle = fr;
+    g.beginPath();
+    g.roundRect(-94, -250, 188, 146, 10);
+    g.fill();
+    g.fillStyle = "#0d1226";
+    g.beginPath();
+    g.roundRect(-86, -242, 172, 130, 6);
+    g.fill();
+    for (const [bx, by] of [
+      [-88, -244],
+      [88, -244],
+      [-88, -110],
+      [88, -110],
+    ]) {
+      g.fillStyle = "#8a92b0";
+      g.beginPath();
+      g.arc(bx, by, 2, 0, 7);
+      g.fill();
+    }
+    // Gold header band with the trophy.
+    const hb = g.createLinearGradient(0, -240, 0, -214);
+    hb.addColorStop(0, "#ffe58a");
+    hb.addColorStop(1, "#e0a020");
+    g.fillStyle = hb;
+    g.beginPath();
+    g.roundRect(-84, -240, 168, 26, 5);
+    g.fill();
+    const tr = ICON_IMG("trophy");
+    if (tr?.complete) g.drawImage(tr, -78, -238, 22, 22);
+    g.fillStyle = "#3a2406";
+    // The week's words first, then the board's name in the room left.
+    g.textBaseline = "middle";
+    g.textAlign = "right";
+    fitText(g, THIS_WEEK, (s) => `800 ${s}px ${canvasBody()}`, 10, 8, 70);
+    const weekW = Math.min(70, g.measureText(THIS_WEEK).width);
+    g.fillText(THIS_WEEK, 78, -226, 70);
+    g.textAlign = "left";
+    const nameRoom = 78 - weekW - 6 + 52;
+    g.fillText(
+      TOP_DASH,
+      -52,
+      -226,
+      fitText(
+        g,
+        TOP_DASH,
+        (s) => `400 ${s}px ${canvasDisplay()}`,
+        19,
+        14,
+        nameRoom,
+      ),
+    );
+    // Bulbs round the cabinet's frame, a glint on the glass, and a
+    // little gold plate under the screen.
+    for (let bx = -86; bx <= 86; bx += 14)
+      for (const by of [-247, -107]) {
+        g.fillStyle = "#15102a";
+        g.beginPath();
+        g.arc(bx, by, 2.4, 0, 7);
+        g.fill();
+        g.fillStyle = "#fff4c2";
+        g.beginPath();
+        g.arc(bx, by, 1.5, 0, 7);
+        g.fill();
+      }
+    g.fillStyle = "rgba(255,255,255,.06)";
+    g.beginPath();
+    g.moveTo(-86, -212);
+    g.lineTo(-20, -212);
+    g.lineTo(-70, -112);
+    g.lineTo(-86, -112);
+    g.closePath();
+    g.fill();
+    // Rows: medals for the top three, your row lit.
+    const MEDAL = ["#ffd65b", "#d6dbe6", "#e0995a"];
+    if (!rows.length) {
+      g.textAlign = "center";
+      g.fillStyle = "#a0afc8";
+      const none = t("plaza.sign.noLaps"),
+        first = t("plaza.sign.beFirst");
+      g.fillText(
+        none,
+        0,
+        -176,
+        fitText(g, none, (s) => `700 ${s}px ${canvasBody()}`, 13, 10, 160),
+      );
+      g.fillStyle = "#ffd65b";
+      g.fillText(
+        first,
+        0,
+        -156,
+        fitText(g, first, (s) => `800 ${s}px ${canvasBody()}`, 13, 10, 160),
+      );
+    }
+    rows.forEach(([n, t, mine], i) => {
+      const ry = -198 + i * 20;
+      if (i % 2) {
+        g.fillStyle = "rgba(255,255,255,.04)";
+        g.fillRect(-84, ry - 10, 168, 20);
+      }
+      if (mine) {
+        g.fillStyle = "rgba(255,214,91,.16)";
+        g.fillRect(-84, ry - 10, 168, 20);
+        g.fillStyle = "#ffd65b";
+        g.fillRect(-84, ry - 10, 3, 20);
+      }
+      if (i < 3) {
+        g.fillStyle = MEDAL[i];
+        g.beginPath();
+        g.arc(-70, ry, 7.5, 0, 7);
+        g.fill();
+        g.fillStyle = "rgba(0,0,0,.55)";
+        g.font = `800 10px ${canvasBody()}`;
+        g.textAlign = "center";
+        g.fillText(String(i + 1), -70, ry + 0.5);
+      } else {
+        g.fillStyle = "#7f8bb0";
+        g.font = `800 11px ${canvasBody()}`;
+        g.textAlign = "center";
+        g.fillText(String(i + 1), -70, ry + 0.5);
+      }
+      g.textAlign = "left";
+      g.fillStyle = mine ? "#ffd65b" : "#e6ecff";
+      g.font = `700 13px ${canvasBody()}`;
+      let name = String(n);
+      while (name.length > 3 && g.measureText(name).width > 100)
+        name = name.slice(0, -2) + "…";
+      g.fillText(name, -56, ry + 0.5);
+      g.textAlign = "right";
+      g.font = `800 13px ${canvasBody()}`;
+      g.fillText(t.toFixed(2), 78, ry + 0.5);
+    });
+    // Empty places, so a short week doesn't leave a dark hole: each a dim
+    // number and a dotted line, waiting for a runner.
+    if (rows.length)
+      for (let i = rows.length; i < 5; i++) {
+        const ry = -198 + i * 20;
+        if (i % 2) {
+          g.fillStyle = "rgba(255,255,255,.04)";
+          g.fillRect(-84, ry - 10, 168, 20);
+        }
+        g.fillStyle = "#4a5578";
+        g.font = `800 11px ${canvasBody()}`;
+        g.textAlign = "center";
+        g.fillText(String(i + 1), -70, ry + 0.5);
+        g.strokeStyle = "rgba(127,139,176,.35)";
+        g.lineWidth = 1;
+        g.setLineDash([2, 3]);
+        g.beginPath();
+        g.moveTo(-56, ry + 1);
+        g.lineTo(78, ry + 1);
+        g.stroke();
+        g.setLineDash([]);
+      }
+    g.textBaseline = "alphabetic";
+    const spr = { c, w, h, ax, ay };
+    leaderKey = key;
+    if (ready) leaderSpr = spr;
+    else leaderSpr = null;
+    return (leaderTry = spr);
+  }
+  function drawLeader(g: CanvasRenderingContext2D, time: number) {
+    const { x, y } = LEADER;
+    GFX.blit(g, leaderSprite(), x, y);
+    // Bulbs along the top, chasing.
+    for (let i = 0; i < 9; i++) {
+      const bx = x - 80 + i * 20,
+        on = low ? 1 : 0.55 + 0.45 * Math.sin(time * 4 - i * 0.8);
+      g.fillStyle = `rgba(255,236,170,${on})`;
+      g.beginPath();
+      g.arc(bx, y - 254, 2.6, 0, 7);
+      g.fill();
+    }
+  }
+  /** The Photo Spot's camera, seen from behind: it stands in front of the
+   * arch on its own feet (not against a post) and points at the spot. */
+  function drawCamera(g: CanvasRenderingContext2D) {
+    const { x: cx, y: cy } = PLAZA_PHOTO_CAMERA;
+    g.save();
+    g.fillStyle = "rgba(0,0,0,.18)";
+    g.beginPath();
+    g.ellipse(cx, cy + 1, 18, 5, 0, 0, 7);
+    g.fill();
+    g.strokeStyle = "#2c3348";
+    g.lineWidth = 3;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(cx, cy - 46);
+    g.lineTo(cx - 14, cy);
+    g.moveTo(cx, cy - 46);
+    g.lineTo(cx + 14, cy);
+    g.moveTo(cx, cy - 46);
+    g.lineTo(cx + 3, cy - 6);
+    g.stroke();
+    // The lens, toward the arch (up and to the right), behind the body.
+    g.fillStyle = "#1f2536";
+    g.beginPath();
+    g.roundRect(cx + 4, cy - 76, 14, 12, 3);
+    g.fill();
+    g.fillStyle = "#2c3348";
+    g.beginPath();
+    g.roundRect(cx - 16, cy - 66, 32, 22, 5);
+    g.fill();
+    // Its back: the screen, and the red light while it is ready.
+    g.fillStyle = "#8fd0ff";
+    g.beginPath();
+    g.roundRect(cx - 11, cy - 62, 17, 13, 2);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,.5)";
+    g.fillRect(cx - 9, cy - 60, 6, 3);
+    g.fillStyle = "#ef4f61";
+    g.beginPath();
+    g.arc(cx + 11, cy - 60, 2.5, 0, 7);
+    g.fill();
+    g.restore();
+  }
+  function drawPhoto(g: CanvasRenderingContext2D, time: number) {
+    const { x, y } = PHOTO;
+    // The two bushes stand together west of the arch, clear of its posts,
+    // the tripod, the stage and the lane in front (they used to sit on both
+    // posts' feet, half hiding them).
+    // The arch and its sign, baked (plaza-props-art.ts).
+    GFX.blit(g, flowerArch(80, 150, true), x, y);
+    GFX.blit(g, signWords(t("plaza.sign.photo"), 22), x, y - 246);
+  }
+  function drawCafe(g: CanvasRenderingContext2D) {
+    GFX.blit(g, GFX.foodTruck(), CAFE.x, CAFE.y + 4);
+  }
+  /**
+   * The Plaza map board ("you are here"): the same painted map as the Map
+   * dialog, framed on two posts under a little roof, with a red pin where
+   * the board stands. Painted once, the first time it is drawn.
+   */
+  let boardSpr: Sprite | null = null,
+    boardTry: Sprite | null = null,
+    boardTryAt = 0;
+  function mapBoard() {
+    if (boardSpr) return boardSpr;
+    // Not all drawn yet: the last try, again at most twice a second.
+    if (boardTry && performance.now() - boardTryAt < 500) return boardTry;
+    boardTryAt = performance.now();
+    const R = 2,
+      w = 168,
+      h = 190,
+      ax = 84,
+      ay = 182;
+    const c = document.createElement("canvas");
+    c.width = w * R;
+    c.height = h * R;
+    const g = canvas2d(c, "the map board");
+    g.scale(R, R);
+    g.translate(ax, ay);
+    // Posts.
+    for (const x of [-66, 58]) {
+      const pg = g.createLinearGradient(x, 0, x + 8, 0);
+      pg.addColorStop(0, "#8a5a30");
+      pg.addColorStop(1, "#5a3a1e");
+      g.fillStyle = pg;
+      g.beginPath();
+      g.roundRect(x, -150, 8, 150, 3);
+      g.fill();
+    }
+    // The frame and the map in it.
+    g.fillStyle = "rgba(0,0,0,.3)";
+    g.beginPath();
+    g.roundRect(-72, -138, 148, 102, 8);
+    g.fill();
+    const fg = g.createLinearGradient(0, -142, 0, -40);
+    fg.addColorStop(0, "#c98d52");
+    fg.addColorStop(1, "#8f5a2c");
+    g.fillStyle = fg;
+    g.beginPath();
+    g.roundRect(-74, -142, 148, 102, 8);
+    g.fill();
+    g.strokeStyle = "#4e2c12";
+    g.lineWidth = 2.5;
+    g.stroke();
+    const mw = 132,
+      mh = Math.round((mw * H) / W),
+      mx = -mw / 2,
+      my = -134;
+    g.drawImage(boardPic as CanvasImageSource, mx, my, mw, mh);
+    g.strokeStyle = "rgba(60,30,10,.6)";
+    g.lineWidth = 1.5;
+    g.strokeRect(mx, my, mw, mh);
+    // The places' icons, small, and the red "you are here" pin.
+    for (const p of PLAZA_PLACES) {
+      const im = ICON_IMG(p.icon);
+      const px = mx + (p.x / W) * mw,
+        py = my + (p.y / H) * mh;
+      g.fillStyle = "rgba(255,255,255,.9)";
+      g.beginPath();
+      g.arc(px, py, 5.5, 0, 7);
+      g.fill();
+      if (im?.complete) g.drawImage(im, px - 4.5, py - 4.5, 9, 9);
+    }
+    {
+      const px = mx + (BOARD.x / W) * mw,
+        py = my + (BOARD.y / H) * mh;
+      g.fillStyle = "#ef4f61";
+      g.strokeStyle = "#fff";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(px, py);
+      g.bezierCurveTo(px - 7, py - 7, px - 5, py - 13, px, py - 13);
+      g.bezierCurveTo(px + 5, py - 13, px + 7, py - 7, px, py);
+      g.fill();
+      g.stroke();
+    }
+    // The roof and its sign.
+    g.beginPath();
+    g.moveTo(-86, -140);
+    g.lineTo(0, -170);
+    g.lineTo(86, -140);
+    g.closePath();
+    const rg = g.createLinearGradient(0, -170, 0, -140);
+    rg.addColorStop(0, "#4fb3a8");
+    rg.addColorStop(1, "#1f6b6a");
+    g.fillStyle = rg;
+    g.fill();
+    g.strokeStyle = "#143f40";
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = "#fff4d6";
+    g.strokeStyle = "#2a1f12";
+    g.lineWidth = 3.5;
+    const mapWords = t("plaza.sign.map");
+    const mapRoom = fitText(
+      g,
+      mapWords,
+      (s) => `400 ${s}px ${canvasDisplay()}`,
+      17,
+      13,
+      120,
+    );
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    g.strokeText(mapWords, 0, -150, mapRoom);
+    g.fillText(mapWords, 0, -150, mapRoom);
+    // Kept once its icons have drawn (data pictures, a moment after load;
+    // until then it is put together again at most twice a second, from the
+    // map picture made once in prep, never from the whole ground).
+    const done = PLAZA_PLACES.every((p) => ICON_IMG(p.icon)?.complete);
+    const spr = { c, w, h, ax, ay };
+    if (done) boardSpr = spr;
+    return (boardTry = spr);
+  }
+  function drawBoard(g: CanvasRenderingContext2D) {
+    GFX.blit(g, mapBoard(), BOARD.x, BOARD.y + 4);
+  }
+  function drawGate(g: CanvasRenderingContext2D) {
+    // The flower arch, baked (plaza-props-art.ts); while the story is
+    // open, its name over the arch, as the Photo Spot's sign.
+    GFX.blit(g, flowerArch(70, 112), GATE.x, GATE.y);
+    if (options.openStory)
+      trailSign.draw(g, signWords(t("storymap.kicker"), 22));
+  }
+  const trailSign = createHudFade(GATE.x, GATE.y - 206, viewOf); // HUD fade
+  const HK = PLAZA_SCALE.house;
+  function drawHouse(
+    g: CanvasRenderingContext2D,
+    h: (typeof HOUSES)[number],
+    n: number,
+  ) {
+    GFX.blit(g, h.spr, h.x, h.y, HK);
+    if (n > 0.05 && h.spr.win)
+      h.spr.win.forEach(([wx, wy, ww, wh]) => {
+        g.fillStyle = `rgba(255,214,120,${0.85 * n})`;
+        g.beginPath();
+        g.roundRect(h.x + wx * HK, h.y + wy * HK, ww * HK, wh * HK, 3 * HK);
+        g.fill();
+      });
+    // The porch lantern by the door, lit at dusk.
+    if (n > 0.05 && h.spr.lamp) {
+      const [lx, ly] = h.spr.lamp;
+      g.fillStyle = `rgba(255,236,170,${0.9 * n})`;
+      g.beginPath();
+      g.arc(h.x + lx * HK, h.y + ly * HK, 3.2 * HK, 0, 7);
+      g.fill();
+    }
+  }
+  /**
+   * A tag's alpha this frame: it eases out while its box on the screen
+   * (the name, and the title over it) sits under the HUD, and back in once
+   * clear (plaza-hud-cover.ts). The name's width is measured once per name.
+   */
+  function tagAlpha(
+    g: CanvasRenderingContext2D,
+    b: Figure,
+    ny: number,
+    art: PlazaTitleArt | null,
+    time: number,
+  ) {
+    if (b.tagFor !== b.name) {
+      b.tagFor = b.name;
+      b.tagW = g.measureText(b.name).width;
+    }
+    const half =
+        Math.max(b.tagW ?? 0, art && b.titleShown !== false ? art.w : 0) / 2,
+      top = art && b.titleShown !== false ? ny - 16 - art.h / 2 : ny - 13,
+      covered = underCover(
+        screenBox(viewOf(), b.x - half, top, b.x + half, ny + 4),
+        hudCovers.rects(),
+      ),
+      dt = b.tagAt === undefined ? 1 : time - b.tagAt;
+    b.tagAt = time;
+    b.tagCovered = covered;
+    b.tagAlpha = stepTagAlpha(b.tagAlpha ?? (covered ? 0 : 1), covered, dt);
+    return b.tagAlpha;
+  }
+  function drawBody(
+    g: CanvasRenderingContext2D,
+    b: Figure,
+    time: number,
+    photo: boolean,
+  ) {
+    const s = PLAZA_SPRITE_PX;
+    // Its shadow and your ring, on the champion's ground point and
+    // footprint, where its Aura lies (plaza-ground-marks.ts).
+    drawGroundMarks(g, b, { me: !!b.me && !photo, buff: b.buff, time });
+    const sp = spriteOf(b);
+    if (!sp) return;
+    const move = rigMove(b);
+    b.rigged = !!move;
+    const { bob, rot, sq } = bodyPose(b, time);
+    b.bob = bob;
+    const gait = move ? null : gaitMove(b, time, rot, sq);
+    b.gait = !!gait;
+    // The view this frame really shows (effects follow it, not the turn).
+    b.shown = shownView(b.view, !!gait || sp !== b.img?.sprite);
+    // What they wear shows here as everywhere: the Aura's ring, the Colors'
+    // motif, a skin's own effects, entrances and victories behind, their
+    // near half in front (plaza-cosmetics.ts).
+    const worn = { now: time * 1000, reduced, low, full: fullFx.has(b) };
+    drawWornBehind(g, b, worn);
+    for (const tr of b.trail) {
+      g.globalAlpha = 0.32 * (1 - tr.t / 0.3);
+      drawSprite(g, sp, tr.x, tr.y - tr.z, s, b.face, 0, 0);
+    }
+    g.globalAlpha = 1;
+    // The body itself, kept for whatever draws it again this frame (the
+    // runway's night relight). A pair steps toward each other (drawn only:
+    // where they stand doesn't change), so a hug reaches and a high five
+    // meets.
+    b.look = {
+      time,
+      sprite: sp,
+      rig: move
+        ? { rig: b.rig as PlazaRig, pose: move.pose }
+        : gait && { rig: gait.rig, pose: gait.pose },
+      x: b.x + (move ? move.step * b.face : 0),
+      feet: b.y - b.z - bob,
+      face: b.face,
+      rot,
+      sq,
+    };
+    drawFigure(g, b.look);
+    drawWornFront(g, b, worn);
+    // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
+    // tag, so nobody mistakes them for players.
+    g.font = b.bot
+      ? `italic 600 12px ${canvasBody()}`
+      : `700 13px ${canvasBody()}`;
+    g.textAlign = "center";
+    // A thin, even outline: round joins (the default mitre joins left
+    // spikes on A, M, N, V and W) and 2.6 px, not 3.5 (owner, 22 Nov).
+    g.lineWidth = 2.6;
+    g.miterLimit = 2;
+    g.strokeStyle = "rgba(11,16,32,.8)";
+    g.fillStyle = b.me ? "#ffd65b" : b.bot ? "#aebbe0" : "#fff";
+    const ny = b.y - b.z - s * 0.92 - 6;
+    g.lineJoin = "round";
+    // Their title, over the name (plaza-title-art.ts): painted once, then
+    // stamped. What moves in a high tier's plays for you and the nearest
+    // few only, never on Low graphics or with Reduce motion.
+    const art = b.title
+      ? plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z)
+      : null;
+    // Under a piece of HUD the tag (name and title) fades out, and back in
+    // once clear (plaza-hud-cover.ts); a photo shows every tag.
+    const tagA = photo ? 1 : tagAlpha(g, b, ny, art, time);
+    g.globalAlpha = tagA;
+    if (tagA > 0) {
+      g.strokeText(b.name, b.x, ny);
+      g.fillText(b.name, b.x, ny);
+    }
+    let lift = 0;
+    if (b.title && art) {
+      lift = PLAZA_TITLE_LIFT;
+      const moving = !photo && !low && !reduced && fullFx.has(b);
+      if (b.titleShown !== false && tagA > 0)
+        drawPlazaTitle(g, art, b.x, ny - 16, time, moving);
+      // What was drawn (tests); a title waiting for room (pickTitles)
+      // keeps its tier.
+      b.titleTier = art.tier;
+      b.titleMoving = moving;
+      b.titleY = ny - 16;
+      b.titleW = art.pw;
+    } else {
+      if (b.titleTier) b.titleTier = null;
+      b.titleY = null;
+    }
+    g.globalAlpha = 1;
+    if (b.emoteT > 0) {
+      const a = Math.max(
+        0,
+        Math.min(1, b.emoteT / 0.3, (2.6 - b.emoteT) / 0.15),
+      );
+      g.globalAlpha = a;
+      const by = ny - 26 - lift;
+      g.font =
+        (b.emote as string).length > 2
+          ? `400 17px ${canvasDisplay()}`
+          : "19px sans-serif";
+      // Sized to its text (wrapped past BUBBLE_TEXT_W), so a phrase never
+      // runs out of the bubble; worked out once per line said.
+      if (b.bubbleFor !== b.emote) {
+        b.bubbleFor = b.emote;
+        b.bubbleLines = bubbleLines(
+          b.emote as string,
+          (t) => g.measureText(t).width,
+          BUBBLE_TEXT_W,
+        );
+        b.bubbleW = Math.max(
+          46,
+          Math.ceil(
+            Math.max(...b.bubbleLines.map((t) => g.measureText(t).width)),
+          ) + 22,
+        );
+      }
+      const rows = (b.bubbleLines as string[]).length,
+        bw = b.bubbleW as number,
+        bh = 32 + (rows - 1) * 18,
+        top = by + 13 - bh;
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.roundRect(b.x - bw / 2, top, bw, bh, 11);
+      g.fill();
+      g.beginPath();
+      g.moveTo(b.x - 5, by + 13);
+      g.lineTo(b.x + 5, by + 13);
+      g.lineTo(b.x, by + 19);
+      g.fill();
+      g.fillStyle = "#111";
+      for (let i = 0; i < rows; i++)
+        g.fillText((b.bubbleLines as string[])[i], b.x, top + 23 + i * 18);
+      g.globalAlpha = 1;
+    }
+  }
+  /** How a body bobs, sways and squashes this frame (walk, dance, stun). */
+  function bodyPose(b: Figure, time: number) {
+    // Each body breathes on its own phase, fixed once. (It was `b.x`: in a
+    // running jump x moves ~4 px a frame, so the phase leapt and the body
+    // shook ±1.2 px every frame in the air, owner 23 Nov.)
+    b.breathPh ??= Math.random() * Math.PI * 2;
+    // Blend weights, eased over ~80 ms: walking (vs standing) and on the
+    // ground (vs in the air, where the jump's arc carries the body). The
+    // bob used to switch in one frame at take-off, landing, starting and
+    // stopping: up to 4 px, a visible jerk.
+    const dtb = b.bobT === undefined ? 1 : Math.max(0, time - b.bobT);
+    b.bobT = time;
+    const ek = 1 - Math.exp(-dtb / 0.08);
+    const walking = b.sp > 10 ? 1 : 0,
+      grounded = b.air ? 0 : 1;
+    b.wWalk ??= walking;
+    b.wGround ??= grounded;
+    b.wWalk += (walking - b.wWalk) * ek;
+    b.wGround += (grounded - b.wGround) * ek;
+    const walkBob = Math.abs(Math.sin(time * 12 + b.breathPh)) * 4,
+      idleBob = Math.sin(time * 2.4 + b.breathPh) * 1.2;
+    let bob = (idleBob + (walkBob - idleBob) * b.wWalk) * b.wGround,
+      rot = 0,
+      sq = 0;
+    // (A body on its rig moves its own limbs: rigMove.)
+    if (b.dance > 0 && !b.rigged) {
+      bob = Math.abs(Math.sin(time * 9)) * 10;
+      rot = Math.sin(time * 9) * 0.14;
+      sq = Math.sin(time * 18) * 0.06;
+    }
+    if (b.stun > 0) rot = Math.sin(time * 30) * 0.12;
+    if ((b.pairT as number) > 0 && b.pairKind !== "dance" && !b.rigged) {
+      // A high five or a hug: lean in toward the other (`face`), and a
+      // high five hops on the slap.
+      const u = PLAZA_PAIR.playSeconds - (b.pairT as number),
+        k = Math.min(1, u / 0.25, (b.pairT as number) / 0.25);
+      rot = b.face * (b.pairKind === "hug" ? 0.16 : 0.24) * k;
+      if (b.pairKind === "hug") sq = -0.04 * k + Math.sin(time * 5) * 0.02;
+      else bob += Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
+    }
+    return { bob, rot, sq };
+  }
+  /**
+   * The emote move a body plays on its rig this frame, or null to draw its
+   * sprite: an emote or pair emote with a move (plaza-emote-moves.ts), its
+   * parts painted, seen from the front. On Low graphics only you and the
+   * nearest few get it (the others bob as before).
+   */
+  function rigMove(b: Figure) {
+    const rig = b.rig;
+    if (!rig?.ready || b.view !== "down" || (low && !fullFx.has(b)))
+      return null;
+    let m: EmoteMove, age: number, left: number;
+    if ((b.pairT as number) > 0 && EMOTE_MOVES[b.pairKind as string]) {
+      m = EMOTE_MOVES[b.pairKind as string];
+      age = PLAZA_PAIR.playSeconds - (b.pairT as number);
+      left = b.pairT as number;
+    } else if (b.emoteT > 0 && EMOTE_MOVES[b.emote as string]) {
+      m = EMOTE_MOVES[b.emote as string];
+      age = PLAZA.emoteSeconds - b.emoteT;
+      left = b.emoteT;
+    } else return null;
+    b.pose = emotePose(m, age, left, reduced, rig.prop, b.pose);
+    let step = 0;
+    if (m.meet && (b.pairT as number) > 0) {
+      // The partner: the nearest body playing the same pair emote.
+      if (!b.partner || !((b.partner.pairT as number) > 0)) {
+        let best = PLAZA_PAIR.reach + PLAZA_PAIR.slack + 40;
+        b.partner = null;
+        for (const o of BODIES())
+          if (o !== b && (o.pairT as number) > 0 && o.pairKind === b.pairKind) {
+            const d = Math.hypot(o.x - b.x, o.y - b.y);
+            if (d < best) [best, b.partner] = [d, o];
+          }
+      }
+      const o = b.partner;
+      if (o) {
+        const gap = Math.abs(o.x - b.x),
+          k = Math.min(1, age / 0.35, left / 0.4);
+        step =
+          Math.min(PAIR_STEP, Math.max(0, (gap - m.meet) / 2)) *
+          Math.max(0, k) *
+          (reduced ? 0.5 : 1);
+      }
+    }
+    b.rigStep = step; // (tests)
+    return { pose: b.pose, step };
+  }
+  /**
+   * A body walking or standing on its rig this frame (plaza-gait.ts), or
+   * null to draw its sprite: only you and the nearest few (gaitSet), only
+   * once that view's parts are painted, and never while the sprite itself
+   * sways or squashes (a dance, a stun, a hug without a move).
+   */
+  function gaitMove(b: Figure, time: number, rot: number, sq: number) {
+    if (rot || sq || !gaitSet.has(b)) return null;
+    const view = b.view ?? "down",
+      // (Yours first: others' parts wait their turn.)
+      rig = plazaRig(b.character, b.skin, view, b === P);
+    if (!rig.ready) return null;
+    b.gaitPose = gaitPose(
+      {
+        time,
+        phase: b.breathPh as number,
+        walk: b.wWalk as number,
+        ground: b.wGround as number,
+        view,
+        id: rig.id,
+        calm: reduced,
+        prop: rig.prop,
+      },
+      b.gaitPose ?? restPose(),
+    );
+    return { rig, pose: b.gaitPose };
+  }
+  function drawBall(g: CanvasRenderingContext2D) {
+    if (ball.lock > 0 && ball.lock < 1.3) return;
+    g.fillStyle = "rgba(0,0,0,.3)";
+    g.beginPath();
+    g.ellipse(
+      ball.x,
+      ball.y + ball.r * 0.6,
+      ball.r * (1 - ball.z / 400),
+      ball.r * 0.32,
+      0,
+      0,
+      7,
+    );
+    g.fill();
+    const y = ball.y - 4 - ball.z,
+      gr = g.createRadialGradient(ball.x - 7, y - 9, 3, ball.x, y, ball.r);
+    gr.addColorStop(0, "#fff");
+    gr.addColorStop(0.5, "#dccfff");
+    gr.addColorStop(1, "#7a55ff");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(ball.x, y, ball.r, 0, 7);
+    g.fill();
+    g.strokeStyle = "#4a2fc0";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(ball.x, y, ball.r * 0.68, ball.spin, ball.spin + 2.2);
+    g.stroke();
+    g.beginPath();
+    g.arc(ball.x, y, ball.r * 0.68, ball.spin + 3.1, ball.spin + 5.3);
+    g.stroke();
+  }
+  /** Lily pads (clear of the dock's end, PLAZA_DOCK): x, y, radius. */
+  const LILIES = [
+    [-110, -55, 22],
+    [100, 40, 18],
+    [30, -60, 16],
+    [-60, 55, 20],
+    [140, -20, 13],
+  ];
+  /** Where rings spread on the pond now and then (a fish rising). */
+  const POND_RINGS = [
+    [-40, 10],
+    [70, -30],
+    [-130, 20],
+    [120, 60],
+  ];
+  function drawPond(g: CanvasRenderingContext2D, time: number) {
+    const { x, y, rx, ry } = POND;
+    // What lies under the water and the light on it (baked).
+    GFX.blit(g, pondWater(rx, ry), x, y);
+    g.save();
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, 0, 0, 7);
+    g.clip();
+    // Fish under the water: half seen, and a little blue with the depth.
+    g.globalAlpha = 0.82;
+    FISH.forEach((f) => {
+      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang as number, f.c);
+    });
+    g.globalAlpha = 1;
+    if (!low) {
+      // Sunlight wavering on the bottom: pale shapes that drift and breathe.
+      g.fillStyle = "rgba(210,255,255,.1)";
+      for (let i = 0; i < 9; i++) {
+        const px = x + Math.sin(time * 0.3 + i * 2.3) * rx * 0.6,
+          py = y + Math.cos(time * 0.25 + i * 1.9) * ry * 0.55,
+          s = 1 + 0.3 * Math.sin(time * 1.3 + i);
+        g.beginPath();
+        g.ellipse(px, py, 16 * s, 6 * s, Math.sin(time * 0.4 + i) * 0.4, 0, 7);
+        g.fill();
+      }
+      // Rings spreading where a fish rose, one after another.
+      for (let i = 0; i < POND_RINGS.length; i++) {
+        const k = (time * 0.35 + i * 0.27) % 1,
+          [ox, oy] = POND_RINGS[i];
+        if (k > 0.75) continue;
+        g.strokeStyle = `rgba(255,255,255,${0.5 * riseThenThin(k / 0.75)})`;
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.ellipse(x + ox, y + oy, 4 + k * 40, 2 + k * 16, 0, 0, 7);
+        g.stroke();
+      }
+    }
+    // Ripples: short broken arcs drifting across, not lines edge to edge.
+    g.strokeStyle = "rgba(255,255,255,.3)";
+    g.lineWidth = 1.5;
+    g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i < 18; i++) {
+      const yy = y - ry + 16 + ((i * 37) % (ry * 2 - 30)),
+        xx = x - rx + ((i * 97 + time * (8 + (i % 3) * 3)) % (rx * 2)),
+        w = 14 + (i % 4) * 6;
+      g.moveTo(xx - w, yy);
+      g.quadraticCurveTo(
+        xx,
+        yy - 3 - Math.sin(time * 1.5 + i) * 1.5,
+        xx + w,
+        yy,
+      );
+    }
+    g.stroke();
+    // The lily pads, bobbing.
+    LILIES.forEach(([px, py, r], i) => {
+      const b = low ? 0 : Math.sin(time * 1.2 + i) * 1.5;
+      GFX.blit(g, lilyPad(r, i % 2 === 0), x + px, y + py + b);
+    });
+    // Glints of sun on the surface, coming and going (by day).
+    if (!low && night() < 0.5) {
+      g.fillStyle = "#ffffff";
+      for (let i = 0; i < 8; i++) {
+        const tw = Math.sin(time * 2.6 + i * 2.1);
+        if (tw < 0.55) continue;
+        const gx = x - rx * 0.7 + ((i * 61) % (rx * 1.4)),
+          gy = y - ry * 0.6 + ((i * 43) % (ry * 1.2));
+        g.globalAlpha = (tw - 0.55) * 2;
+        g.fillRect(gx - 3.5, gy - 0.6, 7, 1.2);
+        g.fillRect(gx - 0.6, gy - 2.2, 1.2, 4.4);
+      }
+      g.globalAlpha = 1;
+    }
+    g.restore();
+    FISH.forEach((f) => {
+      if (f.jump) {
+        GFX.fish(
+          g,
+          time,
+          f.x,
+          f.y,
+          f.ang as number,
+          f.c,
+          Math.sin(f.jump * Math.PI) * 50,
+        );
+        if (f.jump > 0.9) {
+          g.strokeStyle = "rgba(255,255,255,.7)";
+          g.lineWidth = 2;
+          g.beginPath();
+          g.ellipse(f.x, f.y, 16, 6, 0, 0, 7);
+          g.stroke();
+        }
+      }
+    });
+    DUCKS.forEach((d) =>
+      GFX.duck(
+        g,
+        d.k,
+        d.dab > 0 ? "dabble" : "swim",
+        time + d.a,
+        d.x,
+        d.y,
+        1.25,
+        d.face,
+        true,
+      ),
+    );
+  }
+  /**
+   * The fountain's basin, rim to foot, with some room round it: animals
+   * keep out of it as bodies do (PLAZA_OBSTACLES). They used to check only
+   * where they were going, so a straight walk crossed the basin (owner).
+   */
+  const inFount = (x: number, y: number, pad = 14) =>
+    ((x - FOUNT.x) / (FOUNT.rx + pad)) ** 2 +
+      ((y - (FOUNT.y + FOUNT.wall / 2)) / (FOUNT.ry + FOUNT.wall / 2 + pad)) **
+        2 <
+    1;
+  /** A straight walk from a to b that keeps clear of the basin. */
+  const clearWalk = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    pad: number,
+  ) => {
+    for (let k = 0; k <= 12; k++) {
+      const t = k / 12;
+      if (inFount(ax + (bx - ax) * t, ay + (by - ay) * t, pad)) return false;
+    }
+    return true;
+  };
+  function updateAnimals(dt: number) {
+    // The first duck leads; the other keeps half a turn behind it.
+    const lead = DUCKS[0];
+    lead.a += lead.s * dt * (DUCKS.some((d) => d.dab > 0) ? 0.2 : 1);
+    DUCKS.forEach((d) => {
+      d.a = lead.a + d.off;
+      // Round a point east of the middle, on an egg-shaped path: the
+      // half toward the dock is drawn in so its end stays DUCK_CLEAR east
+      // of the bobber, so ducks keep clear of the line and the bobber
+      // (owner: the line was drawn across a duck). Smooth all round.
+      const cx = POND.x + 80,
+        rx = Math.min(110, POND.rx * d.r * 1.2),
+        c = Math.cos(d.a),
+        nx =
+          cx +
+          c *
+            (c < 0
+              ? // Each duck by its own path's size, so they don't bunch.
+                Math.min(rx, (cx - (LINE_ZONE.bx + DUCK_CLEAR)) * (d.r / 0.55))
+              : rx),
+        ny = POND.y + Math.sin(d.a) * POND.ry * d.r * 1.1;
+      d.face = nx > d.x ? 1 : -1;
+      d.x = nx;
+      d.y = ny;
+      if (d.dab > 0) d.dab -= dt;
+      else if (Math.random() < dt * 0.07) d.dab = 2;
+    });
+    FISH.forEach((f) => {
+      if (f.jump) {
+        f.jump += dt * 1.4;
+        if (f.jump >= 1) f.jump = 0;
+        return;
+      }
+      f.a += f.s * dt;
+      const nx = POND.x + Math.cos(f.a) * POND.rx * 0.55,
+        ny = POND.y + Math.sin(f.a * 1.3) * POND.ry * 0.5;
+      f.ang = Math.atan2(ny - f.y, nx - f.x);
+      f.x = nx;
+      f.y = ny;
+      if (Math.random() < dt * 0.03) f.jump = 0.01;
+    });
+    PIGEONS.forEach((b) => {
+      // (One standing in the basin, as placed at the start, steps out.)
+      if (!(b.fly > 0) && inFount(b.x, b.y, 2))
+        b.y = FOUNT.y + FOUNT.wall + FOUNT.ry + 24;
+      const threat =
+        BODIES().some(
+          (n) =>
+            Math.hypot(n.x - b.x, n.y - b.y) <
+            (n.dash > 0 || n.sp > 200 ? 110 : 55),
+        ) || Math.hypot(PET.x - b.x, PET.y - b.y) < 70;
+      if (b.fly > 0) {
+        b.fly -= dt;
+        const dx = (b.tx as number) - b.x,
+          dy = (b.ty as number) - b.y,
+          d = Math.hypot(dx, dy) || 1;
+        b.x += (dx / d) * Math.min(d, 260 * dt);
+        b.y += (dy / d) * Math.min(d, 260 * dt);
+        b.face = dx > 0 ? 1 : -1;
+        b.z =
+          b.fly > 0.6
+            ? Math.min(90, b.z + 200 * dt)
+            : Math.max(0, b.z - 160 * dt);
+        if (b.fly <= 0) {
+          b.z = 0;
+          b.st = "idle";
+          b.wait = 1;
+        }
+        return;
+      }
+      if (threat) {
+        // Fly off and land somewhere on the square, never in the basin.
+        for (let k = 0; k < 8; k++) {
+          const a = Math.random() * Math.PI * 2,
+            r = 0.3 + Math.random() * 0.6;
+          b.tx = SQ.x + Math.cos(a) * SQ.rx * r;
+          b.ty = SQ.y + Math.sin(a) * SQ.ry * r;
+          if (!inFount(b.tx, b.ty, 10)) break;
+        }
+        if (inFount(b.tx as number, b.ty as number, 10))
+          b.ty = FOUNT.y + FOUNT.wall + FOUNT.ry + 40;
+        b.fly = 2.2;
+        return;
+      }
+      if (b.wait > 0) {
+        b.wait -= dt;
+        return;
+      }
+      if (b.tx == null || b.st !== "walk") {
+        const r = Math.random();
+        if (r < 0.35) {
+          b.st = "peck";
+          b.wait = 1 + Math.random() * 1.5;
+          b.tx = null;
+          return;
+        }
+        if (r < 0.5) {
+          b.st = "idle";
+          b.wait = 1 + Math.random() * 2;
+          b.tx = null;
+          return;
+        }
+        b.tx = b.x + (Math.random() - 0.5) * 120;
+        b.ty = b.y + (Math.random() - 0.5) * 70;
+        if (
+          !inSquare(b.tx, b.ty, 0.95) ||
+          !clearWalk(b.x, b.y, b.tx, b.ty, 10)
+        ) {
+          b.tx = null;
+          return;
+        }
+        b.st = "walk";
+      }
+      const dx = (b.tx as number) - b.x,
+        dy = (b.ty as number) - b.y,
+        d = Math.hypot(dx, dy);
+      if (d < 3) {
+        b.tx = null;
+        b.st = "idle";
+        b.wait = 0.3 + Math.random();
+        return;
+      }
+      b.face = dx > 0 ? 1 : -1;
+      const px = b.x + (dx / d) * 34 * dt,
+        py = b.y + (dy / d) * 34 * dt;
+      // (A walker that finds itself at the basin stops and picks again.)
+      if (inFount(px, py, 6)) {
+        b.tx = null;
+        b.st = "idle";
+        b.wait = 0.3;
+        return;
+      }
+      b.x = px;
+      b.y = py;
+    });
+    BUTTER.forEach((b) => {
+      b.ph += dt;
+      b.x = b.hx + Math.sin(b.ph * 0.7) * 50 + Math.sin(b.ph * 1.9) * 14;
+      b.y = b.hy + Math.cos(b.ph * 0.9) * 24 - 10 + Math.sin(b.ph * 3) * 6;
+    });
+    if (!flock && Math.random() < dt * 0.04) {
+      const y = 200 + Math.random() * 900;
+      flock = {
+        birds: Array.from({ length: 6 }, (_, i) => ({
+          x: -60 - (i % 3) * 40 - i * 12,
+          y: y + ((i * 37) % 60) - 30,
+          o: i * 0.7,
+        })),
+      };
+    }
+    if (flock) {
+      flock.birds.forEach((b) => {
+        b.x += 240 * dt;
+        b.y += Math.sin(T * 2 + b.o) * 0.3;
+      });
+      if (flock.birds.every((b) => b.x > W + 100)) flock = null;
+    }
+    CAT.awake =
+      Math.hypot(P.x - CAT.b.x, P.y - CAT.b.y) < 120
+        ? 1
+        : Math.max(0, CAT.awake - dt * 0.5);
+    // The corgi trots between spots round the square and barks now and then.
+    if (inFount(PET.x, PET.y, 4)) PET.y = FOUNT.y + FOUNT.wall + FOUNT.ry + 30;
+    if (PET.wait > 0) {
+      PET.wait -= dt;
+      if (PET.bark > 0) {
+        PET.bark -= dt;
+        PET.st = "bark";
+      } else PET.st = PET.wait > 2 ? "sit" : "idle";
+      if (Math.random() < dt * 0.05) PET.bark = 0.8;
+    } else {
+      if (PET.tx == null) {
+        const a = Math.random() * Math.PI * 2,
+          r = 0.45 + Math.random() * 0.5;
+        PET.tx = SQ.x + Math.cos(a) * SQ.rx * r;
+        PET.ty = SQ.y + Math.sin(a) * SQ.ry * r + 20;
+        if (!clearWalk(PET.x, PET.y, PET.tx, PET.ty, 24)) PET.tx = null;
+      }
+      if (PET.tx != null) {
+        const dx = PET.tx - PET.x,
+          dy = (PET.ty as number) - PET.y,
+          d = Math.hypot(dx, dy);
+        if (d < 6) {
+          PET.tx = null;
+          PET.wait = 2 + Math.random() * 4;
+        } else {
+          const sp = 120,
+            px = PET.x + (dx / d) * Math.min(d, sp * dt),
+            py = PET.y + (dy / d) * Math.min(d, sp * dt);
+          if (inFount(px, py, 16)) {
+            PET.tx = null;
+            PET.wait = 0.5;
+            return;
+          }
+          PET.x = px;
+          PET.y = py;
+          PET.face = dx > 0 ? 1 : -1;
+          PET.st = "walk";
+        }
+      }
+    }
+    // (No chimney smoke: the owner took it out, 22 Nov.)
+    SMOKE.forEach((m) => {
+      m.t += dt;
+      m.x += m.vx * dt;
+      m.y -= 22 * dt;
+    });
+    for (let i = SMOKE.length - 1; i >= 0; i--)
+      if (SMOKE[i].t > SMOKE[i].life) SMOKE.splice(i, 1);
+  }
+  /** The night relight's stamp: each star put together whole, then lit. */
+  const relight = figureStamp();
+  /** Where the runway's spotlights hang and what they follow: whoever is
+   *  on the runway, or two slow idle sweeps of the stage. */
+  function spotRig(time: number) {
+    const stars = BODIES().filter((b) => inRunway(b));
+    const heads = [LED.x0 + 40, (LED.x0 + LED.x1) / 2, LED.x1 - 40],
+      hy = LED.y0 - 14;
+    const targets = stars.length
+      ? stars.map((b) => ({ x: b.x, y: b.y, z: b.z || 0, on: 1 }))
+      : [0, 1].map((k) => ({
+          x: (STAGE.x0 + STAGE.x1) / 2 + Math.sin(time * 0.7 + k * 2.4) * 150,
+          y: STAGE.y0 + 50 + Math.cos(time * 0.9 + k) * 22,
+          z: 0,
+          on: 0.55,
+        }));
+    const headOf = (k: number) =>
+      heads[stars.length ? (k === 0 ? 1 : k % 2 ? 0 : 2) : k ? 2 : 0];
+    return { stars, heads, hy, targets, headOf };
+  }
+  /** A cone of light from (hx, hy) to a pool around t. */
+  function spotCone(
+    g: CanvasRenderingContext2D,
+    hx: number,
+    hy: number,
+    t: Pt & { on: number },
+    w: number,
+    a0: number,
+    a1: number,
+  ) {
+    const gr = g.createLinearGradient(hx, hy, t.x, t.y);
+    gr.addColorStop(0, `rgba(255,246,210,${a0})`);
+    gr.addColorStop(1, `rgba(255,246,210,${a1})`);
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(hx - 8, hy);
+    g.lineTo(hx + 8, hy);
+    g.lineTo(t.x + w, t.y);
+    g.ellipse(t.x, t.y, w, w * 0.38, 0, 0, Math.PI);
+    g.lineTo(t.x - w, t.y);
+    g.closePath();
+    g.fill();
+  }
+  /** After the night grading: the spotlights shine (they were drawn with
+   *  everything else and darkened with it), and whoever stands in one is
+   *  lit — the body as drawn this frame (its `look`: sprite or rig, posed)
+   *  again over the darkened one, part way to daylight, so they read
+   *  clearly without glaring. */
+  function drawSpotlightsNight(
+    g: CanvasRenderingContext2D,
+    time: number,
+    n: number,
+  ) {
+    const { stars, hy, targets, headOf } = spotRig(time);
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    targets.forEach((t, k) => {
+      const hx = headOf(k),
+        w = 58;
+      spotCone(g, hx, hy, t, w, 0.16 * n * t.on, 0.05 * n * t.on);
+      const pool = g.createRadialGradient(t.x, t.y, 4, t.x, t.y, w * 1.25);
+      pool.addColorStop(0, `rgba(255,244,205,${0.3 * n * t.on})`);
+      pool.addColorStop(1, "rgba(255,244,205,0)");
+      g.fillStyle = pool;
+      g.beginPath();
+      g.ellipse(t.x, t.y, w * 1.25, w * 0.52, 0, 0, 7);
+      g.fill();
+      g.fillStyle = `rgba(255,250,225,${0.75 * n * t.on})`;
+      g.beginPath();
+      g.arc(hx, hy + 2, 6, 0, 7);
+      g.fill();
+    });
+    g.globalCompositeOperation = "source-over";
+    for (const b of [...stars].sort((a, c) => a.y - c.y)) {
+      // (Not drawn this frame: nothing to light.) One picture, put
+      // together whole, so the parts of a body on its rig stay solid.
+      if (b.look?.time === time) relight.stamp(g, b.look, 0.6 * n);
+    }
+    g.restore();
+  }
+  function drawSpotlights(g: CanvasRenderingContext2D, time: number) {
+    const { heads, hy, targets, headOf } = spotRig(time);
+    // The moving heads hang under the truss bar, in front of the screen.
+    heads.forEach((hx) => {
+      g.fillStyle = "#1a1a24";
+      g.fillRect(hx - 2, hy - 10, 4, 6);
+      g.fillStyle = "#2b2b38";
+      g.beginPath();
+      g.roundRect(hx - 9, hy - 6, 18, 13, 4);
+      g.fill();
+    });
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    targets.forEach((t, k) => {
+      const hx = headOf(k),
+        w = 58;
+      spotCone(g, hx, hy, t, w, 0.28 * t.on, 0.06 * t.on);
+      const pool = g.createRadialGradient(t.x, t.y, 4, t.x, t.y, w * 1.2);
+      pool.addColorStop(0, `rgba(255,248,215,${0.32 * t.on})`);
+      pool.addColorStop(1, "rgba(255,248,215,0)");
+      g.fillStyle = pool;
+      g.beginPath();
+      g.ellipse(t.x, t.y, w * 1.2, w * 0.5, 0, 0, 7);
+      g.fill();
+      for (let i = 0; i < 6; i++) {
+        const f = (time * 0.3 + i / 6 + k * 0.13) % 1,
+          px = hx + (t.x - hx) * f + Math.sin(time * 2 + i * 3) * 12 * f,
+          py = hy + (t.y - hy) * f;
+        g.fillStyle = `rgba(255,255,240,${0.5 * t.on * (1 - Math.abs(f - 0.5) * 2)})`;
+        g.beginPath();
+        g.arc(px, py, 1.6, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = `rgba(255,250,225,${0.9 * t.on})`;
+      g.beginPath();
+      g.arc(hx, hy + 2, 7, 0, 7);
+      g.fill();
+    });
+    g.restore();
+  }
+  /* ---------- string lights ----------
+     LED strings on wires: the square's ring between its lamps (as before),
+     a garland on the stage truss and lights wound round its legs, festoons
+     from the square out along the south and east paths, and bulbs on the
+     Photo Spot and south gate arches and along the stage's edge. At night
+     each bulb glows with a pre-painted halo (one image draw a bulb) and
+     twinkles; Low graphics keeps the bulbs and drops the halos, and
+     reduced motion holds them steady. */
+  const BULB = [
+    "#ffd65b",
+    "#ff8fb8",
+    "#7fe7ff",
+    "#b6f36b",
+    "#c9a3ff",
+    "#fff3c4",
+  ];
+  const HALO = BULB.map((c) => {
+    const s = document.createElement("canvas");
+    s.width = s.height = 64;
+    const hg = canvas2d(s, "a string-light halo"),
+      gr = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, c + "ff");
+    gr.addColorStop(0.22, c + "8c");
+    gr.addColorStop(1, c + "00");
+    hg.fillStyle = gr;
+    hg.fillRect(0, 0, 64, 64);
+    return s;
+  });
+  /** Wired strings: a curve (a → b through control c) or a chain of points. */
+  const STRINGS: LightString[] = [];
+  /** Bulbs on props (arches, the stage's edge): lit at night only. */
+  const SPARKS: {
+    x: number;
+    y: number;
+    c: number;
+    r: number;
+    ph?: number;
+    chase?: number;
+  }[] = [];
+  const bez = (a: XY, c: XY, b: XY, t: number): XY => [
+    (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0],
+    (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1],
+  ];
+  const boxOf = (pts: XY[]): Box => [
+    Math.min(...pts.map((p) => p[0])) - 24,
+    Math.min(...pts.map((p) => p[1])) - 24,
+    Math.max(...pts.map((p) => p[0])) + 24,
+    Math.max(...pts.map((p) => p[1])) + 24,
+  ];
+  function swag(
+    a: XY,
+    b: XY,
+    {
+      sag = 22,
+      n,
+      cols = [0, 1, 2, 3],
+      c,
+    }: { sag?: number; n?: number; cols?: number[]; c?: XY } = {},
+  ) {
+    c ??= [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag * 2];
+    n ??= Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 24));
+    const i = STRINGS.length,
+      bulbs: Bulb[] = [];
+    for (let k = 1; k <= n; k++) {
+      const [x, y] = bez(a, c, b, k / (n + 1));
+      // No coloured bulb where the wire crosses in front of the catwalk:
+      // it lay over the catwalk's pink bulbs, two kinds mixed.
+      if (
+        x > WALK.x0 - 14 &&
+        x < WALK.x1 + 14 &&
+        y > WALK.y0 - 10 &&
+        y < WALK.y1 + 24
+      )
+        continue;
+      bulbs.push({
+        x,
+        y,
+        c: cols[(k + i) % cols.length],
+        ph: k * 1.7 + i * 2.3,
+      });
+    }
+    STRINGS.push({ a, c, b, bulbs, box: boxOf([a, b, c]) });
+  }
+  function chain(pts: XY[], cols: number[]) {
+    const i = STRINGS.length;
+    STRINGS.push({
+      pts,
+      bulbs: pts.map(([x, y], k) => ({
+        x,
+        y,
+        c: cols[k % cols.length],
+        ph: k * 1.3 + i * 2.3,
+      })),
+      box: boxOf(pts),
+    });
+  }
+  {
+    const top = (l: Pt): XY => [l.x, l.y - 74];
+    // The square's ring, exactly as before (8 spans of 7 bulbs).
+    for (let i = 0; i < 8; i++) {
+      const a = LAMPS[i],
+        b = LAMPS[(i + 1) % 8];
+      swag(top(a), top(b), {
+        n: 7,
+        c: [(a.x + b.x) / 2, (a.y + b.y) / 2 - 30],
+      });
+    }
+    // The stage: a warm garland along the truss, lights round both legs.
+    const tx0 = LED.x0 - 24,
+      tx1 = LED.x1 + 24,
+      ty = LED.y0 - 33;
+    for (let k = 0; k < 6; k++)
+      swag(
+        [tx0 + ((tx1 - tx0) * k) / 6, ty],
+        [tx0 + ((tx1 - tx0) * (k + 1)) / 6, ty],
+        { sag: 8, n: 3, cols: [5, 0, 5, 1] },
+      );
+    for (const cx of [LED.x0 - 17, LED.x1 + 17]) {
+      const pts: XY[] = [];
+      for (let y = LED.y0 - 8, k = 0; y < STAGE.y0 - 4; y += 16, k++)
+        pts.push([cx + (k % 2 ? 6 : -6), y]);
+      chain(pts, [5, 1, 4]);
+    }
+    // Festoons from the square down the south path and across it twice.
+    const [S1, S2, S3, S4] = LAMPS.slice(8, 12);
+    swag(top(LAMPS[2]), top(S1), { sag: 26 });
+    swag(top(LAMPS[1]), top(S2), { sag: 26 });
+    swag(top(S1), top(S2), { sag: 20, cols: [0, 4, 2, 1] });
+    swag(top(S3), top(S4), { sag: 20, cols: [1, 2, 4, 0] });
+    // …and out along the east path.
+    const [E1, E2] = LAMPS.slice(12, 14);
+    swag(top(LAMPS[7]), top(E1), { sag: 16 });
+    swag(top(LAMPS[0]), top(E2), { sag: 16 });
+    // Arches: between the Photo Spot's flowers and the south gate's balls.
+    for (let i = 0; i < 14; i++) {
+      const a = Math.PI + ((i + 0.5) / 14) * Math.PI;
+      SPARKS.push({
+        x: PHOTO.x + Math.cos(a) * 80,
+        y: PHOTO.y - 150 + Math.sin(a) * 80,
+        c: [5, 1, 0][i % 3],
+        ph: i * 0.9,
+        r: 12,
+      });
+    }
+    for (let i = 0; i < 11; i++) {
+      const a = Math.PI + ((i + 0.5) / 11) * Math.PI;
+      SPARKS.push({
+        x: GATE.x + Math.cos(a) * 70,
+        y: GATE.y - 112 + Math.sin(a) * 70,
+        c: [0, 5, 1][i % 3],
+        ph: i * 1.1,
+        r: 12,
+      });
+    }
+    // The stage's edge and the catwalk's sides (painted bulbs) light up and
+    // chase toward the front.
+    STAGE_BULBS.forEach(([x, y], k) =>
+      SPARKS.push({ x, y, c: 5, chase: k, r: 9 }),
+    );
+    WALK_BULBS.forEach(([x, y], i) =>
+      SPARKS.push({ x, y, c: 1, chase: (i >> 1) + 4, r: 9 }),
+    );
+  }
+  /** The strings, wires and bulbs; at night (n > 0) lit, with halos. */
+  function drawStringLights(
+    g: CanvasRenderingContext2D,
+    time: number,
+    n: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) {
+    const seen = (b: Box) =>
+      b[2] > vx0 && b[0] < vx1 && b[3] > vy0 && b[1] < vy1;
+    const strings = STRINGS.filter((st) => seen(st.box));
+    g.save();
+    g.strokeStyle = n > 0 ? "rgba(40,30,20,.6)" : "rgba(40,30,20,.45)";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    for (const st of strings) {
+      if (st.pts) {
+        g.moveTo(st.pts[0][0], st.pts[0][1]);
+        for (const p of st.pts.slice(1)) g.lineTo(p[0], p[1]);
+      } else {
+        g.moveTo(st.a[0], st.a[1]);
+        g.quadraticCurveTo(st.c[0], st.c[1], st.b[0], st.b[1]);
+      }
+    }
+    g.stroke();
+    const tw = (ph: number) =>
+      reduced ? 1 : 0.72 + 0.28 * Math.sin(time * 2.4 + ph);
+    const lit = [];
+    for (const st of strings)
+      for (const b of st.bulbs) lit.push({ ...b, k: tw(b.ph), r: 13 });
+    if (n > 0)
+      for (const s of SPARKS) {
+        if (
+          s.x < vx0 - 20 ||
+          s.x > vx1 + 20 ||
+          s.y < vy0 - 20 ||
+          s.y > vy1 + 20
+        )
+          continue;
+        const k =
+          s.chase == null
+            ? tw(s.ph as number)
+            : reduced
+              ? 0.85
+              : 0.45 + 0.55 * Math.max(0, Math.sin(time * 4 - s.chase * 0.7));
+        lit.push({ ...s, k });
+      }
+    if (n > 0 && !low) {
+      g.globalCompositeOperation = "lighter";
+      for (const b of lit) {
+        g.globalAlpha = Math.min(1, 0.62 * n * b.k);
+        g.drawImage(HALO[b.c], b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+      }
+      g.globalCompositeOperation = "source-over";
+    }
+    for (const b of lit) {
+      if (n <= 0 && b.chase != null) continue;
+      g.fillStyle = BULB[b.c];
+      g.globalAlpha = n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45;
+      g.beginPath();
+      g.arc(b.x, b.y, b.chase != null ? 2.8 : 3.2, 0, 7);
+      g.fill();
+    }
+    if (n > 0) {
+      // A white-hot centre makes them read as lit LEDs.
+      g.fillStyle = "#fff";
+      for (const b of lit) {
+        g.globalAlpha = 0.85 * n * b.k;
+        g.beginPath();
+        g.arc(b.x, b.y, 1.3, 0, 7);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  function drawWorld(g: CanvasRenderingContext2D, time: number, photo = false) {
+    // What this canvas shows of the world, so only that much is drawn.
+    const inv = g.getTransform().inverse(),
+      c0 = inv.transformPoint({ x: 0, y: 0 }),
+      c1 = inv.transformPoint({ x: g.canvas.width, y: g.canvas.height }),
+      vx0 = Math.max(-PLAZA_MARGIN, Math.floor(c0.x) - 2),
+      vy0 = Math.max(-PLAZA_MARGIN, Math.floor(c0.y) - 2),
+      vx1 = Math.min(W + PLAZA_MARGIN, Math.ceil(c1.x) + 2),
+      vy1 = Math.min(H + PLAZA_MARGIN, Math.ceil(c1.y) + 2);
+    {
+      // The river's water first, under the meadow's hole for it; then the
+      // meadow (the Plaza and the world around it, one picture).
+      if (vy0 < 0) drawRiver(g, time, night(), low, vx0, vy0, vx1);
+      const bx0 = Math.max(-GM, vx0),
+        by0 = Math.max(-GM, vy0),
+        bx1 = Math.min(W + GM, vx1),
+        by1 = Math.min(H + GM, vy1);
+      if (bx1 > bx0 && by1 > by0)
+        g.drawImage(
+          bg,
+          bx0 + GM,
+          by0 + GM,
+          bx1 - bx0,
+          by1 - by0,
+          bx0,
+          by0,
+          bx1 - bx0,
+          by1 - by0,
+        );
+      drawFieldLife(g, time, reduced, vx0, vy1, vx1);
+    }
+    // Where a click sent you, on the ground under everyone.
+    if (!photo) drawClickMark(g, time);
+    // pad glow, runway spotlight
+    PADS.forEach(([x, y]) => {
+      g.fillStyle = `rgba(159,208,255,${0.18 + Math.sin(time * 3 + x) * 0.1})`;
+      g.beginPath();
+      g.ellipse(x, y, 46, 29, 0, 0, 7);
+      g.fill();
+    });
+
+    drawPond(g, time);
+    fishing.drawWater(g, time);
+    FX.filter((f) => f.ring || f.dust).forEach((f) => {
+      const k = f.t / f.life;
+      g.strokeStyle = f.dust
+        ? `rgba(255,255,255,${0.5 * (1 - k)})`
+        : f.c
+          ? f.c +
+            Math.round((1 - k) * 255)
+              .toString(16)
+              .padStart(2, "0")
+          : `rgba(255,255,255,${1 - k})`;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.ellipse(
+        f.x,
+        f.y,
+        (f.dust ? 14 : 22) + k * (f.dust ? 20 : 60),
+        (f.dust ? 6 : 14) + k * (f.dust ? 8 : 38),
+        0,
+        0,
+        7,
+      );
+      g.stroke();
+    });
+    gifts.shadows(g, time);
+    // orbs shadows
+    ev.orbs.forEach((o) => {
+      g.fillStyle = "rgba(0,0,0,.25)";
+      g.beginPath();
+      g.ellipse(o.x, o.y, 12 * (1 - o.z / 500), 5, 0, 0, 7);
+      g.fill();
+    });
+    // A skin's ambient particles: you and the nearest few only (a crowd
+    // costs a phone's GPU; plaza-cosmetics.ts).
+    if (!photo) pickFullFx();
+    pickTitles(photo);
+    // Everything standing, each with its footprint on the ground, drawn in
+    // depth order (plaza-depth.ts): long things (hurdles, goals, the
+    // gantry, the food truck) behind or in front of each walker where they
+    // actually meet, not by one number each.
+    const bodies = new Map(
+      BODIES().map((b) => [
+        b as object,
+        spot(b.x, b.y, 12, 84, () => drawBody(g, b, time, photo), {
+          z: b.z || 0,
+          sw: 44,
+          name: b === P ? "me" : "body",
+        }),
+      ]),
+    );
+    const drawPet = (b: ReturnType<typeof petsNear>[number], to = g) =>
+      b.pet.draw(to, time, reduced, low || !b.petRig);
+    const pets = new Map(
+      petsNear().map((b) => [
+        spot(b.pet.x, b.pet.y, 8, 50, () => drawPet(b), {
+          sw: 24,
+          name: b === P ? "my-pet" : "their-pet",
+        }),
+        b,
+      ]),
+    );
+    const items: (Drawable & { always?: boolean; sw?: number })[] = [
+      ...TREES.map((o) => {
+        const crown = o.t.pine ? o.t.pine.w / 2 : o.t.canopy.w / 2;
+        return spot(
+          o.x,
+          o.y,
+          18,
+          o.t.pine ? o.t.pine.ay : o.t.h + o.t.canopy.ay,
+          // (Still things' shades are baked: plaza-still-shadows.ts.)
+          () => GFX.drawTree(g, o.t, o.x, o.y, time, o.ph, 0),
+          { sw: crown, name: "tree" },
+        );
+      }),
+      ...BUSHES.map((o) =>
+        spot(
+          o.x,
+          o.y,
+          26,
+          60,
+          () => {
+            GFX.blit(g, o.spr, o.x, o.y + 4);
+          },
+          { sw: o.spr.w / 2, name: "bush" },
+        ),
+      ),
+      ...ROCKS.map((o) =>
+        spot(
+          o.x,
+          o.y,
+          16,
+          34,
+          () => {
+            GFX.blit(g, o.spr, o.x, o.y + 4);
+          },
+          { sw: o.spr.w / 2, name: "rock" },
+        ),
+      ),
+      ...PLAZA_DECOR.map((o) => {
+        const d = DECOR_ART[o.kind];
+        return spot(
+          o.x,
+          o.y,
+          d.foot,
+          d.h,
+          () => {
+            if (d.shadow) GFX.shadow(g, o.x, o.y + 2, d.shadow[0], d.shadow[1]);
+            GFX.blit(g, d.spr(o.seed as number), o.x, o.y + 4);
+          },
+          { sw: d.sw ?? 0, name: o.kind },
+        );
+      }),
+      ...LAMPS.map((o) =>
+        spot(o.x, o.y, 9, 110 * PLAZA_SCALE.lamp, () => drawLamp(g, o), {
+          sw: 24,
+          name: "lamp",
+        }),
+      ),
+      ...BENCHES.map((o) => ({
+        x0: o.x - 42,
+        x1: o.x + 42,
+        y0: o.y - 14,
+        y1: o.y,
+        h: 60,
+        name: "bench",
+        draw: () => {
+          GFX.blit(g, GFX.bench(), o.x, o.y + 4);
+          if (o === CAT.b)
+            GFX.cat(
+              g,
+              CAT.awake > 0 ? "awake" : "sleep",
+              time,
+              o.x - 14,
+              o.y - 18,
+              1.15,
+              1,
+            );
+        },
+      })),
+      ...HOUSES.map((h) => ({
+        x0: h.x - 94,
+        x1: h.x + 132,
+        y0: h.y - 50,
+        y1: h.y,
+        h: 290,
+        name: "house",
+        draw: () => drawHouse(g, h, night()),
+      })),
+      ...PIGEONS.map((b) =>
+        spot(
+          b.x,
+          b.y,
+          8,
+          26,
+          () => {
+            if (b.z > 2) {
+              GFX.shadow(g, b.x, b.y, 10, 3, 0.2);
+              GFX.bird(
+                g,
+                b.kind,
+                "fly",
+                time + b.x,
+                b.x,
+                b.y - b.z,
+                1.05,
+                b.face,
+              );
+            } else
+              GFX.bird(
+                g,
+                b.kind,
+                b.st,
+                time + b.x * 0.01,
+                b.x,
+                b.y,
+                1.05,
+                b.face,
+              );
+          },
+          { z: b.z > 2 ? b.z : 0, name: "pigeon" },
+        ),
+      ),
+      ...(low
+        ? []
+        : [
+            spot(
+              PET.x,
+              PET.y,
+              14,
+              50,
+              () => {
+                GFX.dog(
+                  g,
+                  PET.breed,
+                  PET.st,
+                  time,
+                  PET.x,
+                  PET.y,
+                  0.8,
+                  PET.face,
+                  {
+                    collar: "#4fb3ff",
+                    pant: PET.st === "idle",
+                  },
+                );
+              },
+              { name: "pet" },
+            ),
+          ]),
+      // Corner flags on the pitch, waving (still on Low graphics).
+      ...[
+        [PITCH.x0, PITCH.y0],
+        [PITCH.x1, PITCH.y0],
+        [PITCH.x0, PITCH.y1],
+        [PITCH.x1, PITCH.y1],
+      ].map(([x, y], i) =>
+        spot(x, y, 4, 48, () => drawCornerFlag(g, x, y, i, time), {
+          sw: 20,
+          name: "corner-flag",
+        }),
+      ),
+      ...FLOOD.map((o) =>
+        spot(o.x, o.y, 6, 256, () => drawFlood(g, o, night()), {
+          sw: 28,
+          name: "flood",
+        }),
+      ),
+      // The basin's foot on the ground: someone in front of the wall is
+      // drawn over it, someone behind the rim under it.
+      {
+        x0: FOUNT.x - FOUNT.rx,
+        x1: FOUNT.x + FOUNT.rx,
+        y0: FOUNT.y + FOUNT.wall - FOUNT.ry,
+        y1: FOUNT.y + FOUNT.wall + FOUNT.ry,
+        h: 230,
+        name: "fountain",
+        draw: () => drawFountain(g, time),
+      },
+      {
+        x0: LED.x0,
+        x1: LED.x1,
+        y0: LED.y1 - 20,
+        y1: LED.y1,
+        h: 340,
+        name: "led",
+        draw: () => drawLED(g, time),
+      },
+      // The spotlights hang from the truss in front of the screen and shine
+      // down on the stage: drawn after the screen, before anyone standing
+      // on the stage. Always drawn: the camera may see only the beams' end.
+      {
+        x0: LED.x0,
+        x1: LED.x1,
+        y0: LED.y1 + 0.5,
+        y1: LED.y1 + 0.5,
+        h: 340,
+        always: true,
+        name: "spotlights",
+        draw: () => drawSpotlights(g, time),
+      },
+      spot(
+        (PITCH.x0 + PITCH.x1) / 2,
+        PITCH.y0 - 10,
+        6,
+        150,
+        () => drawScoreboard(g),
+        { sw: 120, name: "scoreboard" },
+      ),
+      ...goalDrawables(g, PITCH.x0, true),
+      ...goalDrawables(g, PITCH.x1, false),
+      ...HSEG.map(([p0, p1], i) => ({
+        x0: p0.x,
+        y0: p0.y,
+        x1: p1.x,
+        y1: p1.y,
+        line: true,
+        h: PLAZA_SCALE.hurdle + 8,
+        name: `hurdle-${i}`,
+        draw: () => drawHurdle(g, i),
+      })),
+      ...gantryDrawables(g),
+      {
+        x0: LEADER.x - 90,
+        x1: LEADER.x + 90,
+        y0: LEADER.y - 4,
+        y1: LEADER.y,
+        h: 252,
+        name: "leader",
+        draw: () => drawLeader(g, time),
+      },
+      {
+        x0: PHOTO.x - 86,
+        x1: PHOTO.x + 86,
+        y0: PHOTO.y - 4,
+        y1: PHOTO.y,
+        h: 262,
+        name: "photo-arch",
+        draw: () => drawPhoto(g, time),
+      },
+      // The arch's two bushes, each standing on its own spot.
+      spot(
+        PHOTO.x - 160,
+        PHOTO.y - 50,
+        30,
+        60,
+        () =>
+          GFX.blit(g, GFX.bush("flower", 31, 70), PHOTO.x - 160, PHOTO.y - 50),
+        { sw: 43, name: "bush" },
+      ),
+      spot(
+        PHOTO.x - 235,
+        PHOTO.y - 30,
+        30,
+        60,
+        () =>
+          GFX.blit(g, GFX.bush("rose", 32, 70), PHOTO.x - 235, PHOTO.y - 30),
+        { sw: 43, name: "bush" },
+      ),
+      spot(
+        PLAZA_PHOTO_CAMERA.x,
+        PLAZA_PHOTO_CAMERA.y,
+        14,
+        80,
+        () => drawCamera(g),
+        { name: "camera" },
+      ),
+      // The food truck is long: its footprint runs its whole length.
+      {
+        x0: CAFE.x - 130,
+        x1: CAFE.x + 130,
+        y0: CAFE.y - 50,
+        y1: CAFE.y,
+        h: 190,
+        name: "cafe",
+        draw: () => drawCafe(g),
+      },
+      {
+        x0: CAFE.x - 212,
+        x1: CAFE.x - 128,
+        y0: CAFE.y + 56,
+        y1: CAFE.y + 70,
+        h: 60,
+        name: "bench",
+        draw: () => GFX.blit(g, GFX.bench(), CAFE.x - 170, CAFE.y + 70),
+      },
+      {
+        x0: BOARD.x - 70,
+        x1: BOARD.x + 70,
+        y0: BOARD.y - 6,
+        y1: BOARD.y,
+        h: 190,
+        name: "board",
+        draw: () => drawBoard(g),
+      },
+      {
+        x0: GATE.x - 80,
+        x1: GATE.x + 80,
+        y0: GATE.y - 4,
+        y1: GATE.y,
+        h: 195,
+        name: "gate",
+        draw: () => drawGate(g),
+      },
+      spot(ball.x, ball.y, ball.r || 14, 40, () => drawBall(g), {
+        z: ball.z || 0,
+        name: "ball",
+      }),
+      ...gifts.drawables().map((d) =>
+        spot(d.x, d.y, 14, 50, () => d.draw(g, time), {
+          z: d.z,
+          sw: 24,
+          name: d.name,
+        }),
+      ),
+      ...ev.orbs.map((o) =>
+        spot(
+          o.x,
+          o.y,
+          12,
+          60,
+          () => {
+            const y = o.y - 22 - o.z + Math.sin(time * 5 + o.x) * 3,
+              gr = g.createRadialGradient(o.x, y, 2, o.x, y, 28);
+            gr.addColorStop(0, "#fff");
+            gr.addColorStop(0.3, o.c);
+            gr.addColorStop(1, o.c + "00");
+            g.fillStyle = gr;
+            g.beginPath();
+            g.arc(o.x, y, 28, 0, 7);
+            g.fill();
+            g.fillStyle = "#fff";
+            g.beginPath();
+            g.arc(o.x, y, 7, 0, 7);
+            g.fill();
+            if (o.z > 0) {
+              g.strokeStyle = o.c + "88";
+              g.lineWidth = 4;
+              g.beginPath();
+              g.moveTo(o.x, y - 10);
+              g.lineTo(o.x, y - 60);
+              g.stroke();
+            }
+          },
+          { z: o.z, sw: 28, name: "orb" },
+        ),
+      ),
+      ...liveDrawables(g, time, vx0, vx1),
+      ...bodies.values(),
+      // Pets stand on the ground beside their people, sorted with them.
+      ...pets.keys(),
+    ];
+    // Only what can reach the view (things reach up to ~340 px).
+    const shown = items.filter(
+      (i) =>
+        i.always ||
+        (Math.max(i.y0, i.y1) > vy0 - 40 &&
+          Math.min(i.y0, i.y1) < vy1 + 360 &&
+          Math.max(i.x0, i.x1) + (i.sw ?? 0) > vx0 - 40 &&
+          Math.min(i.x0, i.x1) - (i.sw ?? 0) < vx1 + 40),
+    );
+    const sorted = depthSort(shown);
+    if (debugOrder) debugOrder = sorted.map((i) => i.name ?? "?");
+    // A pet behind its person (sorted first) is kept clear of their halo,
+    // which is drawn over or round them (halo-mask.ts).
+    plazaHaloMask.beginFrame();
+    for (const [d, b] of pets) {
+      const body = bodies.get(b);
+      if (body && wearsHalo(b) && sorted.indexOf(d) < sorted.indexOf(body))
+        d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
+    }
+    for (const i of sorted) i.draw();
+    if (!photo) fishing.drawRod(g, P);
+    BUTTER.forEach((b) => GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3));
+    if (!low) drawDragonflies(g, time);
+    if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
+    SMOKE.forEach((m) => {
+      g.fillStyle = `rgba(240,240,245,${0.45 * (1 - m.t / m.life)})`;
+      g.beginPath();
+      g.arc(m.x, m.y, 6 + m.t * 8, 0, 7);
+      g.fill();
+    });
+    if (flock)
+      flock.birds.forEach((b) => {
+        GFX.shadow(g, b.x, b.y + 160, 8, 2.5, 0.15);
+        GFX.bird(g, "sparrow", "fly", time + b.o, b.x, b.y, 0.9, 1);
+      });
+    for (const f of FX) {
+      const k = f.t / f.life;
+      if (f.text) {
+        g.font = f.small
+          ? `400 24px ${canvasDisplay()}`
+          : `400 72px ${canvasDisplay()}`;
+        g.textAlign = "center";
+        g.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4;
+        g.lineWidth = f.small ? 4 : 7;
+        g.strokeStyle = "#0b1020";
+        g.strokeStyle = "#0b1020";
+        g.fillStyle = "#ffd65b";
+        if (f.icon)
+          textWithIcon(g, f.text, f.icon, f.x, f.y - k * 50 - 8, 24, true);
+        else {
+          g.lineJoin = "round";
+          g.strokeText(f.text, f.x, f.y - k * 50);
+          g.fillText(f.text, f.x, f.y - k * 50);
+        }
+        g.globalAlpha = 1;
+      } else if (f.heart) {
+        const x = f.x + ((f.tx as number) - f.x) * k,
+          y =
+            f.y +
+            ((f.ty as number) - f.y) * k -
+            Math.sin(k * Math.PI) * 120 -
+            60;
+        g.globalAlpha = 1 - k * 0.5;
+        g.fillStyle = "#ff6fae";
+        {
+          const hi = ICON_IMG("heart");
+          if ((hi as HTMLImageElement).complete)
+            g.drawImage(hi as HTMLImageElement, x - 13, y - 24, 26, 26);
+        }
+        g.globalAlpha = 1;
+      } else if (f.cf) {
+        drawConfetti(g, f as PlazaConfetti);
+      } else if (f.flash) {
+        drawFlash(g, f as PlazaFlash);
+      } else if (f.g) {
+        // A glyph rises in over its first frames, then fades (never pops).
+        g.globalAlpha = riseThenThin(k, 0.12);
+        g.fillStyle = f.c || "#fff";
+        g.font = "800 20px sans-serif";
+        g.textAlign = "center";
+        g.fillText(f.g, f.x, f.y - (f.z as number));
+        g.globalAlpha = 1;
+      }
+    }
+    if (!photo) fishing.drawCatch(g, P);
+    // day / night grading and lights
+    const n = night();
+    // Golden hour: the late sun warms the whole square.
+    const gold = low ? 0 : goldenLevel(tod) * (1 - n);
+    if (gold > 0.01) {
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = "soft-light";
+      const cw = g.canvas.width,
+        chh = g.canvas.height,
+        sg = g.createLinearGradient(0, 0, cw * 0.7, chh);
+      sg.addColorStop(0, `rgba(255,190,80,${0.7 * gold})`);
+      sg.addColorStop(0.65, `rgba(255,140,70,${0.45 * gold})`);
+      sg.addColorStop(1, `rgba(200,90,110,${0.4 * gold})`);
+      g.fillStyle = sg;
+      g.fillRect(0, 0, cw, chh);
+      g.restore();
+    }
+    if (n > 0) {
+      if (!low) drawNightMap(g, n, vx0, vy0, vx1, vy1);
+      else {
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = "multiply";
+        // A little lighter than it was, so the night reads as lit, not dark.
+        g.fillStyle = `rgba(${Math.round(255 - 150 * n)},${Math.round(255 - 132 * n)},${Math.round(255 - 62 * n)},1)`;
+        g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+        g.restore();
+      }
+      drawSpotlightsNight(g, time, n);
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      // Each glow is a soft disc of its colour, painted once and stamped
+      // at its size and strength (it made a gradient per glow per frame:
+      // 40 fireflies, the lamps and the floodlights).
+      const glow = (x: number, y: number, r: number, c: string, a: number) => {
+        if (low || a <= 0.005) return;
+        if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
+        g.globalAlpha = Math.min(1, a);
+        g.drawImage(glowDisc(c), x - r, y - r, r * 2, r * 2);
+        g.globalAlpha = 1;
+      };
+      LAMPS.forEach((l) => {
+        glow(l.x, l.y - LAMP_HEAD, 90, "255,214,140", 0.55 * n);
+        glow(l.x, l.y, 110, "255,200,120", (low ? 0.18 : 0.08) * n);
+      });
+      FLOOD.forEach((f) => glow(f.x, f.y - 240, 120, "255,250,220", 0.5 * n));
+      glow(
+        (PITCH.x0 + PITCH.x1) / 2,
+        (PITCH.y0 + PITCH.y1) / 2,
+        420,
+        "220,235,255",
+        0.16 * n,
+      );
+      glow((LED.x0 + LED.x1) / 2, LED.y1, 340, "200,120,255", 0.22 * n);
+      glow(CAFE.x, CAFE.y - 120, 160, "255,200,140", 0.35 * n);
+      glow(FOUNT.x, FOUNT.y - 40, 170, "120,220,255", 0.22 * n);
+      for (const l of RIVER_LAMPS)
+        glow(l.x, l.y - LAMP_HEAD, 90, "255,214,140", 0.55 * n);
+      // The porch lanterns by the houses' doors.
+      for (const h of HOUSES)
+        if (h.spr.lamp)
+          glow(
+            h.x + h.spr.lamp[0] * HK,
+            h.y + h.spr.lamp[1] * HK,
+            26,
+            "255,214,140",
+            0.7 * n,
+          );
+      if (!low && vy0 < 0) drawRiverLights(g, time, n, vx0, vx1);
+      for (let i = 0; i < 40; i++) {
+        const t = TREES[i % TREES.length];
+        const x = t.x + Math.sin(time * 0.7 + i * 3.1) * 70,
+          y = t.y - 80 + Math.cos(time * 0.9 + i * 1.7) * 50;
+        glow(
+          x,
+          y,
+          9,
+          "210,255,140",
+          (0.5 + 0.5 * Math.sin(time * 3 + i)) * 0.8 * n,
+        );
+      }
+      if (ev.orbs.length)
+        ev.orbs.forEach((o) =>
+          glow(o.x, o.y - 18 - o.z, 40, "220,170,255", 0.5 * n),
+        );
+      gifts.glows(glow, n);
+      g.restore();
+      drawStringLights(g, time, n, vx0, vy0, vx1, vy1);
+    } else {
+      // daytime: string lights unlit, butterflies
+      drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);
+      for (let i = 0; i < 10; i++) {
+        const t = TREES[(i * 5) % TREES.length],
+          x = t.x + Math.sin(time * 0.8 + i) * 60,
+          y = t.y - 40 + Math.sin(time * 1.3 + i * 2) * 30,
+          f = Math.abs(Math.sin(time * 14 + i));
+        g.fillStyle = ["#fff6b8", "#ffb3d1", "#bfe3ff"][i % 3];
+        g.beginPath();
+        g.ellipse(x - 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
+        g.ellipse(x + 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
+        g.fill();
+      }
+    }
+  }
+  function starSkin(b: Figure) {
+    return b.skin?.skin ? (options.skinName(b.skin.skin) ?? "") : "";
+  }
+
+  /* ---------- loop ---------- */
+  // No title card for each area you walk into (Fountain Square, Dash
+  // Track…): the places are signposted in the painting, and the cards
+  // repeated them every time you crossed a border. The banner is kept for
+  // events (the Orb Shower).
+  const DASH_EVERY = PLAZA.dashEvery;
+  /** How far the frames got (tests' failure reports, __plaza.health()):
+   * called, drawn (past the frame cap), stepped (you moved), spotted (the
+   * nearest spot looked up), each a count and the last time (ms). */
+  const reached = {
+    called: [0, 0],
+    drawn: [0, 0],
+    stepped: [0, 0],
+    spotted: [0, 0],
+  };
+  const reach = (k: keyof typeof reached) => {
+    reached[k][0]++;
+    reached[k][1] = performance.now();
+  };
+  /** The last frame's drawing order, once a test asks for it. */
+  let debugOrder: string[] | false = false;
+  // A 120 Hz phone: about 60 frames a second, as everywhere (frame-cap.ts).
+  const cap = new FrameCap();
+  const lowPace = new LowPace((t) => cap.draw(t)); // Low: as fast as it holds
+  // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
+  const drawn = new PreviewPerf();
+  setPerfSource("plaza", () =>
+    running
+      ? sceneLines("plaza", drawn, cv, probe) +
+        (low ? `\n${lowPace.describe()}` : "")
+      : undefined,
+  );
+  /**
+   * Waiting for the Plaza to be whole on screen (the hub's cover between
+   * the Lobby and the Plaza, hub-cover.ts): called once a frame has been
+   * drawn since it opened or came back, with the ground painted and your
+   * own fighter's picture in it.
+   */
+  let readyWaiters: (() => void)[] = [];
+  let drawnAtShow = 0;
+  function step(now: number) {
+    raf = requestAnimationFrame(step);
+    reach("called");
+    if (
+      readyWaiters.length &&
+      ready &&
+      reached.drawn[0] > drawnAtShow &&
+      P.img?.sprite
+    ) {
+      const waiting = readyWaiters;
+      readyWaiters = [];
+      for (const w of waiting) w();
+    }
+    if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
+      return;
+    reach("drawn");
+    drawn.draw(now, 0);
+    if (probe) {
+      if (covered() || document.hidden) probe.pause();
+      else {
+        const verdict = probe.frame(performance.now());
+        if (verdict === "low" && sharp && sceneDensity(NW, NH) < PS) {
+          // First a step back to 1.5x (as before 22 Nov), watched afresh.
+          sharp = false;
+          try {
+            localStorage.setItem(SOFT_KEY, "1");
+          } catch {
+            /* private mode: soft for this visit only */
+          }
+          resize();
+          probe = new FrameRateProbe(0);
+        } else if (verdict === "low") {
+          rememberAutoLow(`Plaza ran at ${Math.round(probe.lastFps)} fps`);
+          probe = undefined;
+          goLow();
+        } else if (verdict === "ok")
+          // Keep watching: a busier Plaza later can still be too much.
+          probe = new FrameRateProbe(0);
+      }
+    }
+    // The Shop, Settings or a drawer fills the screen: stop drawing behind it
+    // (once you've stopped walking) and wake when it closes.
+    if (hidden()) {
+      coveredAt ??= performance.now();
+      if (performance.now() - coveredAt > 300 && !sent.x && !sent.y) {
+        coveredAt = undefined;
+        freeze();
+        return;
+      }
+    } else coveredAt = undefined;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    // You (and the ball you kick) move by the time that really passed, in
+    // the server's own 0.05 s steps, up to a second a frame (the server's
+    // own limit: past it, the two clocks would part, and the server, which
+    // places your stamped inputs on its own clock, would play them late).
+    // With only the capped dt, a device under 20 fps moved you less than
+    // the server did with the same stick: a Go walk stopped where the
+    // browser had you while the server's copy walked on (past the dock's
+    // end on a slow CI runner), and every correction pulled you after it.
+    const moveDt = Math.max(0, Math.min(1, (now - last) / 1000));
+    frameDt = Math.max(1 / 120, Math.min(5, (now - last) / 1000));
+    last = now;
+    T = now / 1000;
+    if (!ready) return;
+    const photo = !need("pz-photo").hidden;
+    if (mapOpen() && now - mapDotsAt > 250) renderMapDots();
+    // (Behind the polaroid you stand: nothing asked for starts after it.)
+    if (photo) asked.jump = asked.dash = false;
+    if (!photo) {
+      if (todHold > 0) todHold -= dt;
+      else tod = realTod();
+      reach("stepped");
+      // You: the same step as the server, then a gentle pull toward where it says you are.
+      const ox = P.x,
+        oy = P.y;
+      const ev2: {
+        bounced?: number;
+        landed?: boolean;
+        tripped?: boolean;
+      } = {};
+      /** Walk `span` seconds on: the whole steps that end by then
+       *  (PLAZA_STEP_MS; what is left of one is only drawn, showBody). */
+      const run = (span: number) => {
+        const until = steps.now + span * 1000;
+        // The stick as the server reads it (plazaStick: a length up to 1).
+        // Rounded to hundredths, a diagonal's length comes to 1.007: walked
+        // with as sent, you ran 0.7% faster than the server's copy of you,
+        // and every few seconds of a long run it drew you back the 4 px.
+        let stick = plazaStick(sent.x, sent.y);
+        while (steps.due(until)) {
+          // The walk's stamped arrival: from this step on you stand (or
+          // walk with what was pressed meanwhile), as the server plays it.
+          if (arrive && steps.core >= arrive.at) {
+            sent = arrive.next;
+            if (target === arrive.target) {
+              target = null;
+              route = [];
+              routeEnd = null;
+              walkGoal = walkEnd;
+            }
+            arrive = null;
+            stick = plazaStick(sent.x, sent.y);
+          }
+          const at = steps.core,
+            e = plazaStep(C, stick, PLAZA_STEP_MS / 1000);
+          steps.stepped();
+          // The path the server's snapshots are compared with, step by step.
+          predict.record(steps.core, C.x, C.y);
+          if (e.bounced !== undefined) ev2.bounced = e.bounced;
+          if (e.landed) ev2.landed = true;
+          if (e.tripped) {
+            ev2.tripped = true;
+            // Tell the server, with the step it happened in and the
+            // stumbling left after it: its own hurdles are lenient
+            // (PLAZA_HURDLE), and it runs that step by your rule, so it
+            // falls where your screen does.
+            socket.emit("plaza-trip", {
+              left: C.stun,
+              s: predict.send(at),
+              t: at,
+              g: 1,
+            });
+          }
+        }
+        steps.ran(span);
+      };
+      // The time that passed with no step (asleep behind the Shop, the
+      // polaroid, a frame past a second) goes on the clock your inputs are
+      // stamped with: it runs with the server's (plaza-step-clock.ts).
+      if (steps.frame(now, moveDt)) predict.record(steps.core, C.x, C.y);
+      // A long frame (under 20 fps): the time that passed beyond one step
+      // was walked, on the server, with the stick it already had.
+      const catchUp = Math.max(0, moveDt - 0.05);
+      run(catchUp);
+      // A jump or dash asked for since the last frame starts here.
+      startAsked();
+      let dir = inputDir();
+      if (covered()) {
+        keys.clear();
+        mapWalk.stopped();
+        target = null;
+        dir = { x: 0, y: 0 };
+      }
+      // While an arrival is due, nothing else goes out (inputDir sends what
+      // you press, stamped for that moment).
+      if (!arrive && sendInput(dir, now)) scheduleArrival();
+      // The frame's own steps with the stick as sent now.
+      run(moveDt - catchUp);
+      if (ev2.bounced !== undefined)
+        FX.push({
+          ring: 1,
+          x: PADS[ev2.bounced][0],
+          y: PADS[ev2.bounced][1],
+          t: 0,
+          life: 0.5,
+          c: "#9fd0ff",
+        });
+      if (ev2.landed) FX.push({ dust: 1, x: C.x, y: C.y, t: 0, life: 0.4 });
+      if (ev2.tripped) {
+        showEmote(P, "💫");
+        pzToast(t("plaza.tripped"));
+      }
+      // What follows the server or a clock goes by the time that really
+      // passed (moveDt), like your step above and the camera below: with
+      // the capped dt it fell behind under 20 fps. Only what is just to look
+      // at (particles, animals, emotes) keeps the capped dt and slows down.
+      // So does the Go walk's stuck timer, on purpose: on real time, one
+      // long frame slowed at a rail (0.3 s at a few fps) passed its 0.12 s
+      // at once and turned the walk aside, off the dock's end (1 of 6 runs
+      // of the dock walk at 6x CPU throttle, 0 of 6 on the capped dt).
+      P.stuckT =
+        target && C.speed < PLAZA.speed * 0.5 * steerK && C.dash <= 0
+          ? (P.stuckT || 0) + dt
+          : Math.max(0, (P.stuckT || 0) - dt * 0.5);
+      // A snapshot that showed a moment these steps have now reached (it
+      // came during a long frame: plaza-predict.ts).
+      if (srv?.acked) goIfFar(predict.caughtUp(C));
+      if (srv?.acked) {
+        // Ease in what the server disagreed on (plaza-predict.ts). Only
+        // when something is owed: between two things that overlap (a bench
+        // by a tree), plazaCollide moves a body again each time it is
+        // asked, and the server asks once a step. Asked every frame, you
+        // crept out of such a corner while the server's copy stayed.
+        const c = predict.ease(moveDt);
+        if (c.x || c.y) {
+          const bx = C.x,
+            by = C.y;
+          C.x += c.x;
+          C.y += c.y;
+          plazaCollide(C);
+          predict.shift(C.x - bx, C.y - by);
+          corrected += Math.hypot(C.x - bx, C.y - by);
+        }
+      } else if (srv && !predict.awaitingFirst(steps.core)) {
+        // Before you have sent anything (you have just come in): to the
+        // server's spot, and onto it to the last decimal, so the two start
+        // every walk from one point. Not while your first stick or dash is
+        // on its way: the server's spot is from before it, and following
+        // it drew you back toward where you stood (plaza-predict.ts,
+        // awaitingFirst). Its answer comes with the path to compare.
+        const err = Math.hypot(srv.x - C.x, srv.y - C.y),
+          moving = Math.hypot(dir.x, dir.y) > 0.05 || C.dash > 0;
+        if (err > 160 || (!moving && err < 0.05)) {
+          C.x = srv.x;
+          C.y = srv.y;
+        } else if (moving ? err > 100 : err > 0) {
+          const k = 1 - Math.exp(-moveDt / (moving ? 0.8 : 0.15));
+          C.x += (srv.x - C.x) * k;
+          C.y += (srv.y - C.y) * k;
+        }
+      }
+      predict.record(steps.core, C.x, C.y);
+      // You as drawn: stepped that far, and the part of a step to now.
+      showBody();
+      // The ball you run into (plaza-net.ts) meets you as drawn, through
+      // the time the frame took: a long frame in steps of the server's
+      // length, along the way you came (unless you were put somewhere
+      // else: a correction's jump doesn't sweep the pitch).
+      if (net.ball) {
+        const n = Math.max(1, Math.ceil(moveDt / 0.05 - 1e-9)),
+          came = Math.hypot(P.x - ox, P.y - oy),
+          walked = came <= PLAZA.dashSpeed * moveDt * 1.5 + 10;
+        for (let i = 1; i <= n; i++) {
+          const k = i / n,
+            at =
+              i === n || !walked
+                ? P
+                : { ...P, x: ox + (P.x - ox) * k, y: oy + (P.y - oy) * k };
+          net.ball.step(at, moveDt / n, performance.now());
+        }
+      }
+      P.sp = P.speed;
+      P.buff = P.boost;
+      if (P.dash > 0 && Math.random() < 0.8)
+        P.trail.push({ x: ox, y: oy, z: P.z, t: 0 });
+      // Everyone else: drawn a moment in the past, between the server's
+      // snapshots around it (plaza-net.ts), or smoothed toward the newest
+      // before the server's clock is known.
+      const k = 1 - Math.exp(-moveDt / 0.09);
+      const seenT = net.clock.now(performance.now()),
+        seenDelay = net.clock.delay();
+      for (const b of others.values()) {
+        const px = b.x,
+          py = b.y;
+        const at =
+          seenT !== null && net.tracks.get(b.id)?.at(seenT - seenDelay);
+        if (at) {
+          b.x = at.x;
+          b.y = at.y;
+          // Their jump's height from the same moment in the past (it chased
+          // the newest snapshot, ten a second, so a jump rose in steps).
+          b.z = at.z;
+        } else {
+          b.x += ((b.tx as number) - b.x) * k;
+          b.y += ((b.ty as number) - b.y) * k;
+          b.z += ((b.tz as number) - b.z) * Math.min(1, k * 1.6);
+        }
+        if (moveDt > 0) {
+          b.vx = (b.x - px) / moveDt;
+          b.vy = (b.y - py) / moveDt;
+        }
+        b.air = b.z > 1 ? 1 : 0;
+        if (b.dash && Math.random() < 0.8)
+          b.trail.push({ x: px, y: py, z: b.z, t: 0 });
+      }
+      for (const b of BODIES()) {
+        if (b.emoteT > 0) b.emoteT -= dt;
+        if (b.dance > 0) b.dance -= dt;
+        if ((b.pairT as number) > 0) (b as { pairT: number }).pairT -= dt;
+        // Face, back or side by how they move; a high five, a hug and a
+        // dance keep the front their animation was made for.
+        b.view = stepPlazaView(
+          b,
+          dt,
+          (b.pairT as number) > 0 ||
+            b.dance > 0 ||
+            (b.emoteT > 0 &&
+              !!EMOTE_MOVES[b.emote as string] &&
+              !!b.rig?.ready),
+        );
+        b.trail.forEach((t) => (t.t += dt));
+        b.trail = b.trail.filter((t) => t.t < 0.3);
+        // Their pet trots after them (plaza-pets.ts), by the time that
+        // really passed as they walk by it: on the capped dt, under 20 fps,
+        // it fell behind, stopped and turned its face to you while its
+        // person walked on (up to PET_STEP_MAX a frame).
+        if (b.pet) b.pet.step(b, Math.min(moveDt, PET_STEP_MAX), T, reduced);
+      }
+      // Your pet says hello to a pet it meets: both turn to each other
+      // with a heart (once in a while each).
+      const mine = P.pet;
+      if (mine?.ready && !mine.busy && mine.greetCd <= 0)
+        for (const b of others.values()) {
+          const o = b.pet;
+          if (!o?.ready || o.busy || o.greetCd > 0) continue;
+          if (Math.hypot(o.x - mine.x, o.y - mine.y) > PET_MEET.reach) continue;
+          mine.play("love", undefined, o.x);
+          o.play("love", undefined, mine.x);
+          mine.greetCd = o.greetCd = PET_MEET.every;
+          burst(
+            (mine.x + o.x) / 2,
+            (mine.y + o.y) / 2,
+            54,
+            "❤",
+            low ? 1 : 3,
+            "#ff6b9a",
+            0.4,
+          );
+          break;
+        }
+      if (net.ball) {
+        // Your kicks move it at once; the server's ball keeps it honest.
+        const ox2 = ball.x,
+          oy2 = ball.y;
+        // (Stepped with you above.)
+        const nb = net.ball.ball,
+          vis = net.ball.vis;
+        ball.x = nb.x + vis.x;
+        ball.y = nb.y + vis.y;
+        ball.z = nb.z;
+        ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
+      } else if (ball.tx != null) {
+        const ox2 = ball.x,
+          oy2 = ball.y;
+        ball.x += (ball.tx - ball.x) * Math.min(1, k * 1.4);
+        ball.y += ((ball.ty as number) - ball.y) * Math.min(1, k * 1.4);
+        ball.z += (ball.tz - ball.z) * Math.min(1, k * 1.6);
+        ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
+      }
+      updateRun();
+      updateRunway();
+      updateEvent();
+      gifts.update();
+      FX.forEach((f) => {
+        f.t += dt;
+        if (f.cf) stepConfetti(f as PlazaConfetti, dt);
+        else if (f.g) {
+          f.x += (f.vx as number) * dt;
+          f.y += (f.vy as number) * dt;
+          (f as { vz: number }).vz -= 500 * dt;
+          f.z = Math.max(0, (f.z as number) + (f.vz as number) * dt);
+        }
+      });
+      for (let i = FX.length - 1; i >= 0; i--)
+        if (FX[i].t > FX[i].life) FX.splice(i, 1);
+      if (!low) updateAnimals(dt);
+      near =
+        SPOTS.find((s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r) ||
+        null;
+      reach("spotted");
+      const ib = need("pz-interact");
+      // The fight steps at the server's pace (PLAZA_FIGHT.tickMs), and the
+      // server lets a hooked fish go after maxTicks of real time: with the
+      // capped dt, a fight under 20 fps ran slow and a long one timed out.
+      fishing.update(moveDt);
+      if (toDock && (!fishing.active || !target)) {
+        // On the dock: face the water, where the line goes.
+        if (fishing.active) P.face = PLAZA_FISHING.bobber.x >= P.x ? 1 : -1;
+        toDock = false;
+      }
+      if (near) {
+        if (ib.dataset.id !== near.id) {
+          ib.dataset.id = near.id;
+          ib.innerHTML = `${I(near.icon)}<span>${near.label}</span><kbd>E</kbd>`;
+        }
+        if (ib.hidden) ib.hidden = false;
+      } else if (!ib.hidden) {
+        ib.hidden = true;
+        ib.dataset.id = "";
+      }
+      const dcd = need("pz-dash");
+      dcd.classList.toggle("cd", P.dashCd > 0);
+      const cd = String(
+        Math.round(Math.max(0, (1 - P.dashCd / DASH_EVERY) * 100)),
+      );
+      if ((dcd as HTMLElement & { __cd?: string }).__cd !== cd) {
+        (dcd as HTMLElement & { __cd?: string }).__cd = cd;
+        dcd.style.setProperty("--cd", cd);
+      }
+      const lead = { x: P.vx * 0.25, y: P.vy * 0.2 };
+      // Follows you a little past the Plaza's edges, onto the river, the
+      // woods and the fields, never past what is painted (plaza-surround.ts).
+      // Fishing: the angler and the whole pond, centred, as big as fits
+      // between fishing's buttons (fishingFrame).
+      const frame = fishing.active ? fishingFrame(NW, NH) : null;
+      const fzWant = frame ? frame.z / zBase : 1;
+      // The camera and the zoom ease by the time that really passed (up to
+      // a second, as you move), not the frame's capped 0.05 s: under 20 fps
+      // they fell behind in real time, so after a teleport, a correction
+      // from the server or a hitch, you stayed off the screen for seconds
+      // at a few frames a second (a CI runner drew you nowhere for 2 s).
+      const camK = (rate: number) => 1 - Math.exp(-moveDt * rate);
+      if (Math.abs(fz - fzWant) > 0.001) {
+        fz += (fzWant - fz) * camK(4);
+        Z = zBase * fz;
+      }
+      const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };
+      const want = plazaCamClamp(look.x, look.y, NW, NH, Z);
+      cam.x += (want.x - cam.x) * camK(5);
+      cam.y += (want.y - cam.y) * camK(5);
+      {
+        const nt = night() > 0.5,
+          ck = need("pz-clock");
+        if (ck.dataset.k !== `${nt}${clockText()}`) {
+          ck.dataset.k = `${nt}${clockText()}`;
+          ck.innerHTML = `${I(nt ? "moon" : "sun")}<span>${clockText()}</span>`;
+        }
+      }
+    }
+    ctx.setTransform(PS, 0, 0, PS, 0, 0);
+    ctx.imageSmoothingQuality = "high";
+    // A hooked fish's fight: its close-up comes in over the Plaza, then
+    // stands in for it (one scene to paint, not two).
+    const fv = fishing.fightView();
+    if (fv && fv.t >= FIGHT_IN_SECONDS) {
+      fightView.draw(ctx, fv, NW, NH, T, low, fightRoom, 1, PS, night());
+      return;
+    }
+    ctx.fillStyle = "#24452a";
+    ctx.fillRect(0, 0, NW, NH);
+    ctx.save();
+    ctx.translate(NW / 2, NH / 2);
+    ctx.scale(Z, Z);
+    ctx.translate(-cam.x, -cam.y);
+    drawWorld(ctx, T);
+    ctx.restore();
+    const vg = ctx.createRadialGradient(
+      NW / 2,
+      NH / 2,
+      NH * 0.45,
+      NW / 2,
+      NH / 2,
+      NH * 0.95,
+    );
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(5,10,25,.35)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, NW, NH);
+    if (fv)
+      fightView.draw(
+        ctx,
+        fv,
+        NW,
+        NH,
+        T,
+        low,
+        fightRoom,
+        fv.t / FIGHT_IN_SECONDS,
+        PS,
+        night(),
+      );
+  }
+
+  /* ---------- size, enter, leave ---------- */
+  function resize() {
+    syncPhone();
+    const nw = Math.max(1, layer.clientWidth),
+      nh = Math.max(1, layer.clientHeight),
+      // Low graphics draws one pixel per CSS pixel; iPhones and iPads keep
+      // within a pixel budget (render-budget.ts).
+      ps = low
+        ? 1
+        : sceneDensity(nw, nh, undefined, undefined, undefined, sharp);
+    NW = nw;
+    NH = nh;
+    PS = ps;
+    // The player's zoom, within what this screen may show (never more than
+    // is built: an ultrawide monitor zooms in until it fills).
+    setZoom(zoomF, false);
+    cv.width = Math.round(nw * ps);
+    cv.height = Math.round(nh * ps);
+    renderQuests();
+    sized = true;
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(layer);
+  resize();
+  prep();
+  renderQuests();
+  try {
+    if (
+      localStorage.getItem("ea-plaza-help") !== "1" &&
+      !matchMedia("(pointer: coarse)").matches
+    ) {
+      need("pz-start").hidden = false;
+      localStorage.setItem("ea-plaza-help", "1");
+    }
+  } catch {
+    /* no storage: no first-visit help */
+  }
+  /* ---------- panels over the Plaza ---------- */
+  // What covers the Plaza, looked up once per DOM change, not every frame.
+  let cover: { covered: boolean; hides: boolean } | null | undefined;
+  const COVERS = "dialog, .home-drawer, .ui-panel-host";
+  const coverWatch = new MutationObserver((records) => {
+    if (!cover) return;
+    for (const r of records) {
+      if (r.type === "attributes") return void (cover = undefined);
+      for (const list of [r.addedNodes, r.removedNodes])
+        for (const node of Array.from(list))
+          if (
+            node instanceof Element &&
+            (node.matches(COVERS) || node.querySelector(COVERS))
+          )
+            return void (cover = undefined);
+    }
+  });
+  coverWatch.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["open", "hidden", "data-ui-leaving"],
+  });
+  // The album counts too: you stand still, and the Plaza behind it rests.
+  const coverNow = () =>
+    (cover ??= {
+      covered: !!document.querySelector(
+        "dialog[open], .home-drawer:not([hidden]), .plaza-layer .pz-album:not([hidden]), .plaza-layer > .ui-panel-host:not([data-ui-leaving])",
+      ),
+      hides: !!document.querySelector(
+        "dialog[open], .home-drawer:not([hidden]), .plaza-layer .pz-album:not([hidden])",
+      ),
+    });
+  /** A panel or menu is open over the Plaza: it gets the keys, you stand still. */
+  function covered() {
+    return coverNow().covered;
+  }
+  /** A dialog or drawer fills the screen: nothing of the Plaza shows. */
+  function hidden() {
+    return coverNow().hides;
+  }
+  let coveredAt,
+    frozen = false;
+  function freeze() {
+    // Nothing asked for before the sleep starts when it ends.
+    asked.jump = asked.dash = false;
+    frozen = true;
+    layer.dataset.frozen = "true";
+    cancelAnimationFrame(raf);
+    probe?.pause();
+  }
+  function wake() {
+    if (!frozen || !running || hidden() || document.hidden) return;
+    frozen = false;
+    layer.dataset.frozen = "false";
+    last = performance.now();
+    raf = requestAnimationFrame(step);
+  }
+  const thaw = new MutationObserver(wake);
+  thaw.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["open", "hidden"],
+  });
+  // Safety net: while asleep, look again each second without the cache.
+  const thawCheck = setInterval(() => {
+    if (!frozen) return;
+    cover = undefined;
+    wake();
+  }, 1000);
+
+  running = true;
+  last = performance.now();
+  raf = requestAnimationFrame(step);
+  screen.focus({ preventScroll: true });
+  // Your own fighter's parts, painted when the page is idle, so your first
+  // emote already moves its limbs (plaza-rig.ts).
+  // ... once the scene's own pictures are painted: the ground and your
+  // sprite, and for others' rigs every side or back view waiting its turn
+  // (plaza-rig.ts).
+  plazaRigsWait(
+    () => running && (!ready || !P.img?.sprite),
+    () => running && (viewBusy || viewQueue.length > 0),
+  );
+  plazaRigsRunning(true);
+  P.rig = plazaRig(P.character, P.skin, "down", true);
+  // ... and the side and back it walks in (plaza-gait.ts).
+  plazaRig(P.character, P.skin, "left", true);
+  plazaRig(P.character, P.skin, "up", true);
+  options
+    .loadProgress()
+    .then(setProgress)
+    .catch(() => {});
+  // (The bots' random emotes, drawn here and different on every screen, are
+  // gone: the townsfolk emote on the server now, at the players near them.)
+
+  let away = false;
+  return {
+    /** Behind the Lobby: stop drawing and walking, kept as it is
+     *  (the screen leaves the Plaza on the server meanwhile). */
+    hide() {
+      if (away) return;
+      away = true;
+      running = false;
+      cancelAnimationFrame(raf);
+      hint.pause();
+      mapWalk.stopped();
+      joyReset();
+      keys.clear();
+      probe?.pause();
+      layer.style.display = "none";
+      // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
+      // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
+      // the Lobby.
+      // (Once the page is idle, not in the tap that switched tabs.)
+      if (memoryConstrained())
+        idleRelease = requestIdle(() => {
+          if (!away) return;
+          bg.width = bg.height = 0;
+        });
+    },
+    /** Back: drawn at once as you left it; the server's state follows. */
+    show() {
+      if (!away) return;
+      away = false;
+      drawnAtShow = reached.drawn[0];
+      idleRelease?.();
+      idleRelease = undefined;
+      if (!bg.width) {
+        bg.width = GW;
+        bg.height = GH;
+        paintGround(bg);
+      }
+      // Already baked unless a battle let the Plaza's art go
+      // (releaseHubArt): then baked again now, not mid-visit.
+      GFX.warmAnimalPoses();
+      layer.style.display = "";
+      running = true;
+      // Views that waited while the Plaza was hidden.
+      paintNextView();
+      frozen = false;
+      layer.dataset.frozen = "false";
+      last = performance.now();
+      raf = requestAnimationFrame(step);
+      screen.focus({ preventScroll: true });
+      options
+        .loadProgress()
+        .then(setProgress)
+        .catch(() => {});
+    },
+    say,
+    /** Your fighter or skin changed. */
+    look(
+      character: string,
+      skin: SkinLook | null,
+      aura: string | null = null,
+      entrance: string | null = null,
+      victory = null,
+    ) {
+      P.character = character;
+      P.skin = skin ?? null;
+      // Your Aura shows at once; others' come with their profiles.
+      P.aura = aura ?? null;
+      P.entrance = entrance ?? null;
+      P.victory = victory ?? null;
+      P.img = imageFor(character, skin ?? null);
+      P.rig = plazaRig(character, skin ?? null, "down", true);
+      for (const view of ["left", "up"] as const)
+        plazaRig(character, skin ?? null, view, true);
+      // Arriving, or changing fighter or outfit: your entrance plays.
+      greetWearer(P);
+    },
+    close() {
+      setPerfSource("plaza", undefined);
+      running = false;
+      plazaRigsRunning(false);
+      cancelAnimationFrame(raf);
+      hint.stop();
+      mapWalk.stopped();
+      clearInterval(thawCheck);
+      coverWatch.disconnect();
+      thaw.disconnect();
+      ro.disconnect();
+      hudCovers.dispose();
+      socket.off("plaza-orbs", onOrbs);
+      socket.off("plaza-progress", setProgress);
+      socket.off("plaza-news", onNews);
+      socket.off("plaza-profiles", onProfiles);
+      socket.off("plaza-state", onState);
+      socket.off("plaza-gift", onGift);
+      socket.off("plaza-gifts", onGiftList);
+      socket.off("plaza-potd", onPotd);
+      socket.off("plaza-gift-gone", onGiftGone);
+      socket.off("plaza-fish", onFish);
+      clearTimeout(catchTimer);
+      fishing.reset();
+      socket.off("plaza-pair-ask", onPairAsk);
+      socket.off("plaza-pair", onPair);
+      socket.off("plaza-pair-no", onPairNo);
+      clearTimeout(askTimer);
+      removeEventListener("pointermove", pinchMove, true);
+      removeEventListener("pointerup", pinchEnd, true);
+      removeEventListener("pointercancel", pinchEnd, true);
+      removeEventListener("pointermove", joyMove, true);
+      removeEventListener("pointerup", joyEnd, true);
+      removeEventListener("pointercancel", joyEnd, true);
+      stopBlur();
+      removeEventListener("orientationchange", joyReset);
+      stopHidden();
+      hideAlbum();
+      album.close();
+      busyWatch.disconnect();
+      layer.remove();
+      document.dispatchEvent(new Event(HUB_BUSY_EVENT));
+      syncHubGraphics();
+    },
+    /** `cb` once the Plaza is whole on screen (see readyWaiters). */
+    whenWhole(cb: () => void) {
+      readyWaiters.push(cb);
+    },
+    /** Whether coming back draws it at once (its ground still painted). */
+    keptPainted() {
+      return bg.width > 0;
+    },
+    _dbg: {
+      /** What the LED wall shows, and the play of the day it has (tests). */
+      get led() {
+        return ledShown;
+      },
+      get potd() {
+        return potd;
+      },
+      /** The painted ground's colour at a world point (tests). */
+      groundAt(x: number, y: number) {
+        return [
+          ...canvas2d(bg, "the Plaza's ground").getImageData(
+            Math.round(x) + GM,
+            Math.round(y) + GM,
+            1,
+            1,
+          ).data,
+        ];
+      },
+      /** Where a world point is on the page (tests). */
+      worldClient(x: number, y: number) {
+        const r = cv.getBoundingClientRect();
+        return {
+          x: r.left + (((x - cam.x) * Z + NW / 2) / NW) * r.width,
+          y: r.top + (((y - cam.y) * Z + NH / 2) / NH) * r.height,
+        };
+      },
+      /** The order things were last drawn in (tests; starts recording). */
+      drawOrder() {
+        const o = debugOrder === false ? [] : debugOrder;
+        debugOrder = debugOrder || [];
+        return o;
+      },
+      trailSign: trailSign.state, // the Trailhead's name (tests)
+      /** The HUD's boxes over the canvas, and how often they were
+       *  measured (tests; plaza-hud-cover.ts). */
+      hudCovers: () => ({
+        rects: hudCovers.rects(),
+        measures: hudCovers.measures(),
+      }),
+      /** The view in world px, and the zoom (tests). */
+      view: () => ({
+        x0: cam.x - NW / 2 / Z,
+        y0: cam.y - NH / 2 / Z,
+        x1: cam.x + NW / 2 / Z,
+        y1: cam.y + NH / 2 / Z,
+        z: Z,
+      }),
+      /** The square's animals on the ground now (tests). */
+      animals: () => ({
+        pet: { x: PET.x, y: PET.y },
+        pigeons: PIGEONS.map((b) => ({ x: b.x, y: b.y, fly: b.fly > 0 })),
+      }),
+      /** Tests: put the corgi somewhere, walking toward a point. */
+      sendPet(x: number, y: number, tx: number, ty: number) {
+        Object.assign(PET, { x, y, tx, ty, wait: 0 });
+      },
+      /** The click marker now (tests). */
+      clickMark: () => (clickMark ? { ...clickMark } : null),
+      /** Tests: zoom to a factor of the usual (as a pinch or the wheel). */
+      setZoom: (f: number) => setZoom(f),
+      zoomRange: () => plazaZoomRange(NW, NH),
+      /** Tests: hold the time of day (0.42 = midday). */
+      setTod(t: number) {
+        tod = t;
+        todHold = 1e9;
+      },
+      P,
+      /** You as stepped (P is this body as drawn: showBody). */
+      C,
+      /** Tests: how far the server's corrections have moved you (px). */
+      corrected: () => corrected,
+      /** Tests: put or pose you (x, y, face …), as stepped and as drawn. */
+      place(patch: Partial<PlazaBody>) {
+        Object.assign(C, patch);
+        Object.assign(P, patch);
+      },
+      others,
+      /** Tests: show an emote, or play a pair emote, on body `b`. */
+      showEmote: (b: Figure, e: string) => showEmote(b, e),
+      startPair: (b: Figure, id: string) =>
+        startPair(b, PLAZA_PAIR_EMOTES.find((p) => p.id === id) as PairEmote),
+      /** Tests: whether body `b` draws on its rig this frame (rigMove). */
+      rigged: (b: Figure) => !!b.rigged,
+      rigReady: (b: Figure) => !!b.rig?.ready,
+      /**
+       * Tests: body `b`'s sprite and its rig, drawn side by side into a
+       * canvas `k` times the Plaza's size, at rest (or `age` seconds into a
+       * wave, to show the check sees a pose). Put together at rest, the
+       * rig must be the sprite. They are compared in blocks two Plaza
+       * pixels wide: the parts are painted on grids a fraction of a pixel
+       * off the sprite's, so their outlines' anti-aliasing differs a
+       * little everywhere (a thin monocle most), while a part out of place
+       * moves whole blocks. Resolves the picture, the blocks that differ
+       * and the blocks either paints.
+       */
+      rigVsSprite(
+        b:
+          | string
+          | {
+              face: number;
+              img: FighterImage;
+              rig?: PlazaRig;
+              view?: PlazaView;
+            },
+        k = 3,
+        age = 0,
+        view: PlazaView = "down",
+        skin: SkinLook | null = null,
+      ) {
+        // A body, or a fighter by id (its own look, or `skin`), in `view`.
+        if (typeof b === "string")
+          b = {
+            face: 1,
+            img: imageFor(b, skin),
+            rig: plazaRig(b, skin, view),
+            view,
+          };
+        const sp = spriteOf(b),
+          s = PLAZA_SPRITE_PX;
+        // (A side or back view: its own sprite, once painted.)
+        if (b.view !== "down" && !b.img.views.get(b.view as PlazaView)?.sprite)
+          return null;
+        if (!sp || !b.rig?.ready) return null;
+        const w = s * k,
+          h = Math.round(s * 1.1) * k,
+          c = document.createElement("canvas");
+        c.width = w * 2;
+        c.height = h;
+        const g = canvas2d(c, "a rig check", { willReadFrequently: true });
+        g.scale(k, k);
+        drawSprite(g, sp, s / 2, s, s, b.face, 0, 0);
+        drawPlazaRig(
+          g,
+          b.rig,
+          emotePose(EMOTE_MOVES["👋"], age, 2),
+          s * 1.5,
+          s,
+          s,
+          PLAZA_SPRITE_TOP,
+          b.face,
+        );
+        const a = g.getImageData(0, 0, w, h).data,
+          r = g.getImageData(w, 0, w, h).data,
+          B = 2 * k;
+        let painted = 0,
+          off = 0;
+        for (let by = 0; by + B <= h; by += B)
+          for (let bx = 0; bx + B <= w; bx += B) {
+            // Each block's mean alpha and premultiplied colour.
+            const m = [0, 0, 0, 0, 0, 0, 0, 0];
+            for (let y = by; y < by + B; y++)
+              for (let x = bx; x < bx + B; x++) {
+                const i = (y * w + x) * 4;
+                for (const [j, d] of [a, r].entries()) {
+                  const al = d[i + 3] / 255;
+                  m[j * 4] += d[i] * al;
+                  m[j * 4 + 1] += d[i + 1] * al;
+                  m[j * 4 + 2] += d[i + 2] * al;
+                  m[j * 4 + 3] += d[i + 3];
+                }
+              }
+            const n = B * B;
+            if (m[3] / n < 20 && m[7] / n < 20) continue;
+            painted++;
+            if (
+              Math.abs(m[3] - m[7]) / n > 48 ||
+              (Math.abs(m[0] - m[4]) +
+                Math.abs(m[1] - m[5]) +
+                Math.abs(m[2] - m[6])) /
+                n >
+                72
+            )
+              off++;
+          }
+        return { url: c.toDataURL(), off, painted };
+      },
+      /**
+       * Tests: a strip of a move's frames for any fighter, drawn `k` times
+       * the Plaza's size: `key` an emote or pair emote id, `ages` seconds
+       * into it. Null until that fighter's parts are painted (ask again).
+       */
+      rigStrip(
+        character: string,
+        key: string,
+        ages: number[],
+        k = 3,
+        calm = false,
+        skin: SkinLook | null = null,
+      ) {
+        const rig = plazaRig(character, skin),
+          m = EMOTE_MOVES[key],
+          s = PLAZA_SPRITE_PX;
+        if (!rig.ready || !m) return null;
+        const total = m.loop ? PLAZA.emoteSeconds : PLAZA_PAIR.playSeconds,
+          cw = s * 1.3,
+          ch = s * 1.25,
+          c = document.createElement("canvas");
+        c.width = cw * k * ages.length;
+        c.height = ch * k;
+        const g = canvas2d(c, "a rig strip");
+        g.fillStyle = "#e9dfc9";
+        g.fillRect(0, 0, c.width, c.height);
+        g.scale(k, k);
+        ages.forEach((age, i) =>
+          drawPlazaRig(
+            g,
+            rig,
+            emotePose(m, age, total - age, calm, rig.prop),
+            cw * i + cw / 2,
+            ch - 8,
+            s,
+            PLAZA_SPRITE_TOP,
+            1,
+          ),
+        );
+        return c.toDataURL();
+      },
+      /**
+       * Tests and the owner's review: frames of a fighter walking (`walk`
+       * 1) or standing (0) in `view`, at `times` seconds, drawn `k` times
+       * the Plaza's size, facing right when `face` > 0. Null until that
+       * view's parts are painted (ask again).
+       */
+      gaitStrip(
+        character: string,
+        view: PlazaView,
+        times: number[],
+        { walk = 1, k = 3, calm = false, skin = null, face = 1 } = {},
+      ) {
+        const rig = plazaRig(character, skin, view),
+          s = PLAZA_SPRITE_PX;
+        if (!rig.ready) return null;
+        const cw = s * 1.3,
+          ch = s * 1.25,
+          c = document.createElement("canvas");
+        c.width = cw * k * times.length;
+        c.height = ch * k;
+        const g = canvas2d(c, "a rig strip");
+        g.fillStyle = "#e9dfc9";
+        g.fillRect(0, 0, c.width, c.height);
+        g.scale(k, k);
+        times.forEach((time, i) => {
+          const pose = gaitPose({
+            time,
+            phase: 0,
+            walk,
+            ground: 1,
+            view,
+            id: rig.id,
+            calm,
+            prop: rig.prop,
+          });
+          // The walk's bob, as bodyPose gives it.
+          const bob = calm
+            ? 0
+            : walk
+              ? Math.abs(Math.sin(time * 12)) * 4 * walk
+              : Math.sin(time * 2.4) * 1.2;
+          drawPlazaRig(
+            g,
+            rig,
+            pose,
+            cw * i + cw / 2,
+            ch - 8 - bob,
+            s,
+            PLAZA_SPRITE_TOP,
+            face,
+          );
+        });
+        return c.toDataURL();
+      },
+      /** Tests: whether body `b` walks or breathes on its rig this frame. */
+      gaited: (b: Figure) => !!b.gait,
+      gaitSet: () => gaitSet,
+      /**
+       * Tests: what drawing body `b` costs, ms per fighter, as its sprite
+       * and on its rig mid-emote (`n` of each into a Plaza-sized canvas).
+       */
+      rigCost(b: Figure, n = 200) {
+        const sp = spriteOf(b);
+        if (!sp || !b.rig?.ready) return null;
+        const c = document.createElement("canvas");
+        c.width = cv.width;
+        c.height = cv.height;
+        const g = canvas2d(c, "a rig cost probe"),
+          s = PLAZA_SPRITE_PX,
+          pose = emotePose(EMOTE_MOVES["💃"], 0.6, 1, false, b.rig.prop),
+          at = (i: number) => [
+            40 + ((i * 53) % (c.width - 80)),
+            120 + ((i * 31) % (c.height - 140)),
+          ];
+        g.scale(2, 2);
+        const t0 = performance.now();
+        for (let i = 0; i < n; i++) {
+          const [x, y] = at(i);
+          drawSprite(g, sp, x / 2, y / 2, s, 1, 0.1, 0.03);
+        }
+        g.getImageData(0, 0, 1, 1);
+        const t1 = performance.now();
+        for (let i = 0; i < n; i++) {
+          const [x, y] = at(i);
+          drawPlazaRig(g, b.rig, pose, x / 2, y / 2, s, PLAZA_SPRITE_TOP, 1);
+        }
+        g.getImageData(0, 0, 1, 1);
+        const t2 = performance.now();
+        return { sprite: (t1 - t0) / n, rig: (t2 - t1) / n };
+      },
+      /** Who gets the full effects this frame: you and the nearest five,
+       *  townsfolk included (pickFullFx; tests). */
+      fullFx: () => fullFx,
+      orbs,
+      ball,
+      /** Smoothing and ball prediction state (plaza-net.ts; tests). */
+      net,
+      get score() {
+        return score;
+      },
+      get progress() {
+        return progress;
+      },
+      /** Gift boxes in the air or open, and confetti flying (tests). */
+      gifts: () => gifts.list(),
+      /** Sparkling from a rainbow box (profile id; tests). */
+      sparkling: (id: number) => gifts.sparkling(id),
+      /** The feed's lines, newest first (tests). */
+      feed: () =>
+        Array.from(need("pz-feed").children).map((d) => d.textContent),
+      /** Why the Plaza might not be moving on (tests' failure reports):
+       * asleep, covered, how long since a snapshot, and you as drawn. */
+      health: () => ({
+        frozen,
+        running,
+        cover: { ...coverNow() },
+        stateAgeMs: Math.round(performance.now() - stateAt),
+        stateMeAgeMs: stateMeAt
+          ? Math.round(performance.now() - stateMeAt)
+          : -1,
+        me: { x: Math.round(P.x), y: Math.round(P.y) },
+        near: near?.id ?? null,
+        dialog: document.querySelector("dialog[open]")?.className ?? null,
+        // Each: [count, ms since the last] (-1: never).
+        frames: Object.fromEntries(
+          Object.entries(reached).map(([k, [n, at]]) => [
+            k,
+            [n, n ? Math.round(performance.now() - at) : -1],
+          ]),
+        ),
+        srv: srv && { x: srv.x, y: srv.y, acked: !!srv.acked },
+        low,
+        photo: !need("pz-photo").hidden,
+        hidden: document.hidden,
+        visibility: document.visibilityState,
+      }),
+      confetti: () => FX.filter((f) => f.cf).length,
+      SPOTS,
+      /** Fishing's line now: null, "cast", "wait" or "bite" (tests). */
+      get fishing() {
+        return fishing.state;
+      },
+      /** Fishing mode: on, its phase and the camera's extra zoom (tests). */
+      /** The pond's ducks (live: a test may turn them round their path)
+       * and the fishing line's run (tests). */
+      ducks: () => DUCKS,
+      lineZone: LINE_ZONE,
+      /** A fight that is over waits to land while held (tests judge its
+       * clock past the fish's escape: plaza-fishing.spec.ts). */
+      holdFishLanding: (on: boolean) => fishing.holdLanding(on),
+      get fishingMode() {
+        return {
+          active: fishing.active,
+          phase: fishing.phase,
+          fz,
+          fight: fishing.fightView(),
+          // What the camera shows, in Plaza coordinates.
+          view: {
+            x0: cam.x - NW / 2 / Z,
+            y0: cam.y - NH / 2 / Z,
+            x1: cam.x + NW / 2 / Z,
+            y1: cam.y + NH / 2 / Z,
+          },
+        };
+      },
+      /** The photo album's store (tests fill it). */
+      album,
+    },
+  };
+}

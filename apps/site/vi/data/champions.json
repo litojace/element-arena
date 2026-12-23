@@ -1,0 +1,1435 @@
+[
+ {
+  "id": "voltkit",
+  "name": "Voltkit",
+  "element": "Điện",
+  "elementId": "electric",
+  "role": "Tốc độ tầm xa",
+  "description": "Bé sóc bay tích tĩnh điện trong cặp râu. Lượn qua mọi rắc rối và bắn tầm xa cực cháy.",
+  "color": "#ffd65b",
+  "health": 135,
+  "speed": 270,
+  "reach": 680,
+  "basic": {
+   "name": "Phi Tiêu Điện",
+   "icon": "spark-dart",
+   "description": "Một tia điện bay nhanh.",
+   "kind": "projectile",
+   "damage": 6,
+   "interval": 0.27
+  },
+  "skills": [
+   {
+    "name": "Thương Tĩnh Điện",
+    "icon": "static-lance",
+    "description": "Một tia điện cực nhanh về hướng ngắm. Gây tê liệt trong chốc lát.",
+    "kind": "projectile",
+    "damage": 20,
+    "cooldown": 8,
+    "status": "paralysis"
+   },
+   {
+    "name": "Cột Thu Lôi",
+    "icon": "lightning-rod",
+    "description": "Cắm cột ở chỗ ngắm trong 3 giây: địch băng qua đường nối từ bạn tới cột bị đánh và tê liệt. Tường cắt đứt đường nối.",
+    "kind": "zone",
+    "damage": 10,
+    "cooldown": 10,
+    "status": "paralysis"
+   },
+   {
+    "name": "Lượn Tĩnh Điện",
+    "icon": "static-glide",
+    "description": "Một cú nổ đẩy lùi và làm chậm địch quanh bạn, rồi bạn lượn: bay trên không và nhanh hơn 30%.",
+    "kind": "buff",
+    "damage": 0,
+    "cooldown": 12,
+    "status": "haste"
+   }
+  ],
+  "ultimate": {
+   "name": "Bão Sấm",
+   "icon": "thunderstorm",
+   "description": "Bốn tia sét giáng xuống địch gần chỗ ngắm nhất, ở đâu trên sân cũng được. Tia nào cũng gây tê liệt.",
+   "kind": "storm",
+   "damage": 14,
+   "cooldown": 20,
+   "status": "paralysis"
+  },
+  "skins": [
+   {
+    "id": "voltkit-stormcrown",
+    "name": "Bão Tố Hồi Sinh",
+    "rarity": "mythical"
+   },
+   {
+    "id": "voltkit-goldmend",
+    "name": "Men Sấm Sét",
+    "rarity": "mythical"
+   },
+   {
+    "id": "voltkit-nova-vanguard",
+    "name": "Bưu Tá Xung Điện",
+    "rarity": "legendary"
+   },
+   {
+    "id": "voltkit-sky-pirates",
+    "name": "Hải Tặc Bão Tố",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "coilemur",
+  "name": "Coilemur",
+  "element": "Điện",
+  "elementId": "electric",
+  "role": "Kéo bắt",
+  "description": "Chú vượn cáo đuôi khoang có cái đuôi sọc là nam châm điện sống. Giật kẻ chạy trốn về, rồi không buông nữa.",
+  "color": "#f2c94c",
+  "health": 150,
+  "speed": 250,
+  "reach": 140,
+  "basic": {
+   "name": "Quét Cuộn Điện",
+   "icon": "coil-swipe",
+   "description": "Một cú quét lách tách ngay trước mặt.",
+   "kind": "melee",
+   "damage": 12,
+   "interval": 0.36
+  },
+  "skills": [
+   {
+    "name": "Roi Nam Châm",
+    "icon": "magnet-lash",
+    "description": "Quất đuôi về hướng ngắm: địch đầu tiên trúng đòn bị kéo về phía bạn.",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 11
+   },
+   {
+    "name": "Kẹp Tĩnh Điện",
+    "icon": "static-clamp",
+    "description": "Kẹp một cục điện lên địch phía trước. Chốc lát sau nó nổ, gây tê liệt và phóng điện sang địch gần đó.",
+    "kind": "clamp",
+    "damage": 28,
+    "cooldown": 12,
+    "status": "paralysis"
+   },
+   {
+    "name": "Dây Điện Sống",
+    "icon": "live-wire",
+    "description": "Chạy nhanh hơn 30% và nối dây vào địch gần chỗ ngắm nhất trong 2,5 giây. Nó chạy xa quá là dây giật về và làm nó tê liệt.",
+    "kind": "tether",
+    "damage": 3,
+    "cooldown": 11
+   }
+  ],
+  "ultimate": {
+   "name": "Nam Châm Điện",
+   "icon": "electromagnet",
+   "description": "Trong 2 giây, kéo mọi địch quanh bạn lại gần và giật điện chúng.",
+   "kind": "zone",
+   "damage": 7,
+   "cooldown": 20,
+   "status": "paralysis"
+  },
+  "skins": [
+   {
+    "id": "coilemur-cometcaller",
+    "name": "Đao Phủ Điện Áp",
+    "rarity": "mythical"
+   },
+   {
+    "id": "coilemur-goldmend",
+    "name": "Men Hồ Quang",
+    "rarity": "mythical"
+   },
+   {
+    "id": "coilemur-nova-vanguard",
+    "name": "Chạy Dòng Từ",
+    "rarity": "legendary"
+   },
+   {
+    "id": "coilemur-sky-pirates",
+    "name": "Leo Dây Buồm",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "cindrake",
+  "name": "Cindrake",
+  "element": "Lửa",
+  "elementId": "fire",
+  "role": "Dồn dame",
+  "description": "Chú kỳ nhông dung nham chắc nịch với chiếc mào lửa sống. Chồng bỏng liên tục và đánh đau nhất ở cự ly gần.",
+  "color": "#ff7a4f",
+  "health": 150,
+  "speed": 240,
+  "reach": 170,
+  "basic": {
+   "name": "Đớp Tàn Lửa",
+   "icon": "cinder-snap",
+   "description": "Một luồng lửa ngắn ngay trước mặt.",
+   "kind": "melee",
+   "damage": 14,
+   "interval": 0.5
+  },
+  "skills": [
+   {
+    "name": "Mào Lửa Bùng",
+    "icon": "crest-flare",
+    "description": "Một hình nón lửa ngắn trong nửa giây. Gây bỏng.",
+    "kind": "cone",
+    "damage": 4,
+    "cooldown": 8,
+    "status": "burn"
+   },
+   {
+    "name": "Nhảy Dung Nham",
+    "icon": "magma-leap",
+    "description": "Nhảy về hướng ngắm, vượt qua đòn dưới đất, và phun trào chỗ đáp. Gây bỏng.",
+    "kind": "leap",
+    "damage": 16,
+    "cooldown": 13,
+    "status": "burn"
+   },
+   {
+    "name": "Nứt Nhiệt",
+    "icon": "heat-cracks",
+    "description": "Các vết nứt trên người bạn toác ra trong 2,5 giây, thiêu địch đứng gần.",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Cột Lửa Mặt Trời",
+   "icon": "sunfire-pillar",
+   "description": "Một cột lửa bám theo hướng ngắm của bạn trong 3 giây. Gây bỏng.",
+   "kind": "steer",
+   "damage": 6,
+   "cooldown": 20,
+   "status": "burn"
+  },
+  "skins": [
+   {
+    "id": "cindrake-sunforged",
+    "name": "Lò Rèn Địa Ngục",
+    "rarity": "mythical"
+   },
+   {
+    "id": "cindrake-goldmend",
+    "name": "Tim Lò Nung",
+    "rarity": "mythical"
+   },
+   {
+    "id": "cindrake-nova-vanguard",
+    "name": "Thợ Rèn Mặt Trời",
+    "rarity": "legendary"
+   },
+   {
+    "id": "cindrake-sky-pirates",
+    "name": "Cướp Biển Tro Lửa",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "pyranda",
+  "name": "Pyranda",
+  "element": "Lửa",
+  "elementId": "fire",
+  "role": "Pháo binh",
+  "description": "Bé gấu trúc đỏ nhút nhát, “cáo lửa” với ngọn lửa ở chóp đuôi. Ném hạt dẻ cháy từ hàng sau và cuộn tròn trong đuôi khi bị tóm.",
+  "color": "#ff8a3d",
+  "health": 158,
+  "speed": 235,
+  "reach": 760,
+  "basic": {
+   "name": "Ném Tàn Lửa",
+   "icon": "ember-lob",
+   "description": "Một tàn lửa bay xa. Đẩy lùi địch trúng đòn ở cự ly gần.",
+   "kind": "projectile",
+   "damage": 10,
+   "interval": 0.43
+  },
+  "skills": [
+   {
+    "name": "Pháo Hạt Dẻ",
+    "icon": "chestnut-mortar",
+    "description": "Ném hạt dẻ cháy qua tường tới chỗ ngắm. Gây bỏng.",
+    "kind": "zone",
+    "damage": 22,
+    "cooldown": 8,
+    "status": "burn"
+   },
+   {
+    "name": "Than Hồng",
+    "icon": "hot-coals",
+    "description": "Rải than hồng trong 4 giây, ai đứng lên cũng bị bỏng.",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 12,
+    "status": "burn"
+   },
+   {
+    "name": "Màn Tàn Lửa",
+    "icon": "ember-curtain",
+    "description": "Một bức màn tàn lửa chắn ngang chỗ ngắm trong 3 giây: đốt cháy đạn của địch, thiêu và đẩy lùi địch đứng trên nó.",
+    "kind": "screen",
+    "damage": 7,
+    "cooldown": 10,
+    "status": "burn"
+   }
+  ],
+  "ultimate": {
+   "name": "Bão Hạt Dẻ",
+   "icon": "chestnut-storm",
+   "description": "Năm vụ nổ hạt dẻ lan dần theo hướng ngắm, qua cả tường: dame, bỏng và một cú đẩy.",
+   "kind": "creep",
+   "damage": 26,
+   "cooldown": 20,
+   "status": "burn"
+  },
+  "skins": [
+   {
+    "id": "pyranda-harvest-moon",
+    "name": "Lãnh Chúa Tro Tàn",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pyranda-goldmend",
+    "name": "Lò Than Hồng",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pyranda-nova-vanguard",
+    "name": "Y Sĩ Tro Lửa",
+    "rarity": "legendary"
+   },
+   {
+    "id": "pyranda-sky-pirates",
+    "name": "Cướp Biển Gia Vị",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "tidefin",
+  "name": "Tidefin",
+  "element": "Nước",
+  "elementId": "water",
+  "role": "Sát thủ nhanh nhẹn",
+  "description": "Chàng kỳ giông axolotl đeo dải lụa sông. Tướng nhanh nhất: chọc, chuồn, hồi máu, rồi kết liễu.",
+  "color": "#4fd6e6",
+  "health": 136,
+  "speed": 285,
+  "reach": 640,
+  "basic": {
+   "name": "Kim Thủy Triều",
+   "icon": "tide-needle",
+   "description": "Một tia nước bay nhanh.",
+   "kind": "projectile",
+   "damage": 5,
+   "interval": 0.24
+  },
+  "skills": [
+   {
+    "name": "Mang Hút",
+    "icon": "gill-siphon",
+    "description": "Nối dây vào địch gần chỗ ngắm nhất trong 2 giây và hút máu: bạn hồi một nửa lượng dame gây ra.",
+    "kind": "tether",
+    "damage": 3,
+    "cooldown": 10
+   },
+   {
+    "name": "Lướt Sông",
+    "icon": "river-dash",
+    "description": "Lướt theo hướng ngắm, xuyên thẳng qua địch. Xuyên qua một địch là hồi chiêu chỉ còn 3 giây.",
+    "kind": "surf",
+    "damage": 20,
+    "cooldown": 9
+   },
+   {
+    "name": "Phân Thân Nước",
+    "icon": "tide-double",
+    "description": "Để lại một phân thân đỡ được một phát bắn, rồi bạn phóng đi nhanh hơn và hồi chút máu.",
+    "kind": "clone",
+    "damage": 0,
+    "cooldown": 15,
+    "status": "haste"
+   }
+  ],
+  "ultimate": {
+   "name": "Sóng Dữ",
+   "icon": "riptide-wave",
+   "description": "Hai bức tường nước cuộn qua sân theo hướng ngắm, vượt cả tường, cuốn địch theo. Bị cuốn vào tường là choáng luôn.",
+   "kind": "wave",
+   "damage": 18,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "tidefin-moontide",
+    "name": "Kẻ Cướp Vực Sâu",
+    "rarity": "mythical"
+   },
+   {
+    "id": "tidefin-goldmend",
+    "name": "Sóng Men Ngọc",
+    "rarity": "mythical"
+   },
+   {
+    "id": "tidefin-nova-vanguard",
+    "name": "Kiểm Lâm Sóng Dữ",
+    "rarity": "legendary"
+   },
+   {
+    "id": "tidefin-sky-pirates",
+    "name": "Đô Đốc Thủy Triều",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "glacelle",
+  "name": "Glacelle",
+  "element": "Nước",
+  "elementId": "water",
+  "role": "Khống chế băng",
+  "description": "Bé thiên thần biển lơ lửng đến từ thềm băng. Làm chậm, rồi đóng băng bạn cứng ngắc; tướng duy nhất có Đóng Băng thật sự.",
+  "color": "#9fe8ff",
+  "health": 158,
+  "speed": 255,
+  "reach": 660,
+  "basic": {
+   "name": "Mảnh Sương Giá",
+   "icon": "rime-shard",
+   "description": "Một mảnh băng nhỏ.",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.325
+  },
+  "skills": [
+   {
+    "name": "Băng Đen",
+    "icon": "black-ice",
+    "description": "Băng đen ở chỗ ngắm trong 2 giây: địch đứng trên trượt lung tung và nhận dame.",
+    "kind": "zone",
+    "damage": 3,
+    "cooldown": 13,
+    "status": "float"
+   },
+   {
+    "name": "Hoa Băng",
+    "icon": "frost-bloom",
+    "description": "Hoa băng nở ở chỗ ngắm và, sau một chốc, đóng băng mọi người bên trong.",
+    "kind": "zone",
+    "damage": 14,
+    "cooldown": 12,
+    "status": "freeze"
+   },
+   {
+    "name": "Hơi Thở Băng",
+    "icon": "frost-breath",
+    "description": "Một hình nón băng giá trong 1 giây, làm chậm. Bốn hơi liên tiếp là địch đóng băng cứng ngắc.",
+    "kind": "cone",
+    "damage": 4,
+    "cooldown": 12,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "Bão Tuyết Trắng",
+   "icon": "whiteout",
+   "description": "Một cơn bão tuyết ở chỗ ngắm trong 2,6 giây: đợt gió đầu đóng băng, các đợt sau buốt rát.",
+   "kind": "zone",
+   "damage": 6,
+   "cooldown": 20,
+   "status": "freeze"
+  },
+  "skins": [
+   {
+    "id": "glacelle-polaris",
+    "name": "Diệt Sương Giá",
+    "rarity": "mythical"
+   },
+   {
+    "id": "glacelle-goldmend",
+    "name": "Men Sương Giá",
+    "rarity": "mythical"
+   },
+   {
+    "id": "glacelle-nova-vanguard",
+    "name": "Thợ Dệt Băng",
+    "rarity": "legendary"
+   },
+   {
+    "id": "glacelle-sky-pirates",
+    "name": "Tư Lược Băng Giá",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "auralynx",
+  "name": "Auralynx",
+  "element": "Hào quang",
+  "elementId": "aura",
+  "role": "Chuyên phản đòn",
+  "description": "Chú linh miêu võ tăng với nắm đấm pha lê. Lì đòn, kiên nhẫn và cực gắt với ai ra đòn ẩu.",
+  "color": "#7f9cff",
+  "health": 170,
+  "speed": 235,
+  "reach": 130,
+  "basic": {
+   "name": "Đấm Lăng Kính",
+   "icon": "prism-jab",
+   "description": "Một cú đấm năng lượng tầm gần.",
+   "kind": "melee",
+   "damage": 12,
+   "interval": 0.345
+  },
+  "skills": [
+   {
+    "name": "Bắn Lăng Kính",
+    "icon": "prism-shot",
+    "description": "Phóng một mảnh pha lê làm chậm.",
+    "kind": "projectile",
+    "damage": 28,
+    "cooldown": 6,
+    "status": "slow"
+   },
+   {
+    "name": "Vuốt Vỡ Vụn",
+    "icon": "shatter-paw",
+    "description": "Một cú vả vuốt: đẩy lùi cực mạnh và choáng chốc lát.",
+    "kind": "melee",
+    "damage": 28,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "Khiên Mặt Ngọc",
+    "icon": "facet-guard",
+    "description": "Bật về hướng ngắm. Trong 1,6 giây, phát bắn chỉ gây nửa dame và bị phản lại 35%; đòn cận chiến gây ít hơn 30%.",
+    "kind": "counter",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Lồng Pha Lê",
+   "icon": "crystal-cage",
+   "description": "Một vòng pha lê mọc lên quanh bạn trong 2,5 giây: không gì vượt qua được. Địch bên trong nhận dame và bị hút vào.",
+   "kind": "cage",
+   "damage": 20,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "auralynx-celestial-sage",
+    "name": "Hộ Vệ U Linh",
+    "rarity": "mythical"
+   },
+   {
+    "id": "auralynx-goldmend",
+    "name": "Hộp Thánh Lăng Kính",
+    "rarity": "mythical"
+   },
+   {
+    "id": "auralynx-nova-vanguard",
+    "name": "Lính Gác Lăng Kính",
+    "rarity": "legendary"
+   },
+   {
+    "id": "auralynx-sky-pirates",
+    "name": "Hoa Tiêu Lăng Kính",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "halcyra",
+  "name": "Halcyra",
+  "element": "Hào quang",
+  "elementId": "aura",
+  "role": "Xạ thủ",
+  "description": "Chim bói cá dồn hào quang qua chiếc mỏ pha lê. Tầm bắn xa nhất đấu trường, và thân hình mỏng manh nhất.",
+  "color": "#6f8dff",
+  "health": 141,
+  "speed": 260,
+  "reach": 760,
+  "basic": {
+   "name": "Lông Vũ Hào Quang",
+   "icon": "aura-quill",
+   "description": "Một lông vũ bay nhanh, tầm xa: càng bay xa càng thêm dame, tối đa 50%.",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.37
+  },
+  "skills": [
+   {
+    "name": "Lông Vũ Ghim",
+    "icon": "pinning-quill",
+    "description": "Một lông vũ nặng xích mục tiêu trong 1,4 giây: nó không đi xa được khỏi chỗ trúng đòn.",
+    "kind": "projectile",
+    "damage": 12,
+    "cooldown": 8,
+    "status": "leash"
+   },
+   {
+    "name": "Phát Bắn Tập Trung",
+    "icon": "focus-shot",
+    "description": "Ngắm một chút, rồi bắn một tia tức thì xuyên sân: càng xa càng nhiều dame. Tường chặn được.",
+    "kind": "beam",
+    "damage": 25,
+    "cooldown": 12
+   },
+   {
+    "name": "Tua Ngược",
+    "icon": "halcyon-rewind",
+    "description": "Lao về chỗ bạn đứng 2 giây trước và lấy lại một phần máu đã mất từ lúc đó.",
+    "kind": "rewind",
+    "damage": 0,
+    "cooldown": 17
+   }
+  ],
+  "ultimate": {
+   "name": "Thương Chân Trời",
+   "icon": "skyline-lance",
+   "description": "Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và mồi nhử chặn được.",
+   "kind": "beam",
+   "damage": 40,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "halcyra-starfletch",
+    "name": "Lông Đêm",
+    "rarity": "mythical"
+   },
+   {
+    "id": "halcyra-goldmend",
+    "name": "Sứ Giả Hào Quang",
+    "rarity": "mythical"
+   },
+   {
+    "id": "halcyra-nova-vanguard",
+    "name": "Đội Trưởng Cuồng Phong",
+    "rarity": "legendary"
+   },
+   {
+    "id": "halcyra-sky-pirates",
+    "name": "Ách Chòi Canh",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "lumoth",
+  "name": "Lumoth",
+  "element": "Ánh sáng",
+  "elementId": "light",
+  "role": "Đa năng",
+  "description": "Bé bướm đêm lông xù rắc bụi phát sáng. Tầm nào cũng ổn; Nhóm Lửa biến thế ép thành một cuộc đua.",
+  "color": "#86f0c0",
+  "health": 141,
+  "speed": 265,
+  "reach": 700,
+  "basic": {
+   "name": "Lấp Lánh",
+   "icon": "glint",
+   "description": "Một tia sao phát sáng.",
+   "kind": "projectile",
+   "damage": 6,
+   "interval": 0.31
+  },
+  "skills": [
+   {
+    "name": "Bụi Cánh",
+    "icon": "wing-dust",
+    "description": "Năm hạt bụi cánh bắn tỏa ra.",
+    "kind": "barrage",
+    "damage": 8,
+    "cooldown": 8
+   },
+   {
+    "name": "Mắt Cánh Lóe",
+    "icon": "eyespot-flash",
+    "description": "Đánh địch đứng gần; đứa nào đang ngắm bạn thì bị choáng.",
+    "kind": "gaze",
+    "damage": 8,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "Nhóm Lửa",
+    "icon": "kindle",
+    "description": "Trong 5 giây, gây thêm 25% dame và đánh nhanh hơn 30%.",
+    "kind": "buff",
+    "damage": 0,
+    "cooldown": 13
+   }
+  ],
+  "ultimate": {
+   "name": "Pháo Sáng Rực",
+   "icon": "radiant-flare",
+   "description": "Pháo sáng ở chỗ ngắm hút địch gần đó vào trong 2 giây, rồi nổ tung và gây choáng.",
+   "kind": "lure",
+   "damage": 24,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "lumoth-starweaver",
+    "name": "Sứ Giả Ánh Sáng Sa Ngã",
+    "rarity": "mythical"
+   },
+   {
+    "id": "lumoth-goldmend",
+    "name": "Thánh Tích Ánh Sáng",
+    "rarity": "mythical"
+   },
+   {
+    "id": "lumoth-nova-vanguard",
+    "name": "Hộ Vệ Ánh Sáng",
+    "rarity": "legendary"
+   },
+   {
+    "id": "lumoth-sky-pirates",
+    "name": "Canh Gác Đèn Lồng",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "sunbara",
+  "name": "Sunbara",
+  "element": "Ánh sáng",
+  "elementId": "light",
+  "role": "Hỗ trợ",
+  "description": "Bé capybara tắm nắng với quả yuzu phát sáng trên đầu. Bạn của mọi người; hồi máu đồng đội từ xa.",
+  "color": "#ffc26b",
+  "health": 203,
+  "speed": 240,
+  "reach": 620,
+  "basic": {
+   "name": "Hạt Nắng",
+   "icon": "sunseed",
+   "description": "Một hạt ánh sáng ấm áp.",
+   "kind": "projectile",
+   "damage": 7,
+   "interval": 0.335
+  },
+  "skills": [
+   {
+    "name": "Ném Yuzu",
+    "icon": "yuzu-toss",
+    "description": "Một quả yuzu nổ tung: bạn hồi một phần năm lượng dame nó gây ra.",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 7
+   },
+   {
+    "name": "Suối Ấm",
+    "icon": "warm-spring",
+    "description": "Mở một suối ấm ở chỗ ngắm trong 3,5 giây: hồi máu đồng đội bên trong, và bạn được một nửa.",
+    "kind": "zone",
+    "damage": 0,
+    "cooldown": 12
+   },
+   {
+    "name": "Bình Minh",
+    "icon": "daybreak",
+    "description": "Một tia sáng lóe quanh bạn, gây choáng chốc lát.",
+    "kind": "nova",
+    "damage": 10,
+    "cooldown": 15,
+    "status": "stun"
+   }
+  ],
+  "ultimate": {
+   "name": "Dây Nắng",
+   "icon": "sunlink",
+   "description": "Nối ánh nắng với đồng đội gần chỗ ngắm nhất, hồi máu cho họ trong 4 giây. Không có đồng đội trong tầm thì bạn tự hồi (ít hơn).",
+   "kind": "tether",
+   "damage": 0,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "sunbara-daybreak",
+    "name": "Hiệp Sĩ Nhật Thực",
+    "rarity": "mythical"
+   },
+   {
+    "id": "sunbara-goldmend",
+    "name": "Men Bình Minh",
+    "rarity": "mythical"
+   },
+   {
+    "id": "sunbara-nova-vanguard",
+    "name": "Hộ Vệ Bình Minh",
+    "rarity": "legendary"
+   },
+   {
+    "id": "sunbara-sky-pirates",
+    "name": "Lái Tàu Hoàng Hôn",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "mystowl",
+  "name": "Mystowl",
+  "element": "Tâm linh",
+  "elementId": "psychic",
+  "role": "Đấu sĩ hạng nặng",
+  "description": "Bé cú ba mắt lơ lửng. Đánh chậm mà nặng; giữ khoảng trống bằng tia mắt thứ ba, cú suỵt câm lặng và áo choàng cánh.",
+  "color": "#ff79d2",
+  "health": 138,
+  "speed": 255,
+  "reach": 700,
+  "basic": {
+   "name": "Phi Tiêu Tâm Trí",
+   "icon": "mind-dart",
+   "description": "Một tia tâm linh.",
+   "kind": "projectile",
+   "damage": 8,
+   "interval": 0.39
+  },
+  "skills": [
+   {
+    "name": "Tia Mắt Thứ Ba",
+    "icon": "third-eye-ray",
+    "description": "Một tia sáng tức thì về hướng ngắm. Làm chậm. Tường chặn được.",
+    "kind": "beam",
+    "damage": 15,
+    "cooldown": 8,
+    "status": "slow"
+   },
+   {
+    "name": "Suỵt",
+    "icon": "hush",
+    "description": "Đẩy lùi địch quanh bạn và Câm Lặng chúng: không dùng chiêu được trong 1,2 giây.",
+    "kind": "nova",
+    "damage": 10,
+    "cooldown": 12,
+    "status": "silence"
+   },
+   {
+    "name": "Áo Choàng Cánh",
+    "icon": "wing-cloak",
+    "description": "Chặn 60% dame trong 3 giây.",
+    "kind": "barrier",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Mê Cung Tâm Trí",
+   "icon": "mind-maze",
+   "description": "Một mê cung ở chỗ ngắm: địch dính vào nhận dame và bị Rối Trí, đi ngược hết cả.",
+   "kind": "zone",
+   "damage": 24,
+   "cooldown": 20,
+   "status": "confuse"
+  },
+  "skins": [
+   {
+    "id": "mystowl-oracle",
+    "name": "Phán Quan Hư Không",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mystowl-goldmend",
+    "name": "Sứ Tiên Tri",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mystowl-nova-vanguard",
+    "name": "Họa Đồ Bóng Đêm",
+    "rarity": "legendary"
+   },
+   {
+    "id": "mystowl-sky-pirates",
+    "name": "Quản Kho Hải Đồ",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "astrabun",
+  "name": "Astrabun",
+  "element": "Tâm linh",
+  "elementId": "psychic",
+  "role": "Đấu sĩ dịch chuyển",
+  "description": "Thỏ ngọc với cây búa giã mochi. Nhảy xuyên không gian để đáp ngay trên đầu bạn.",
+  "color": "#d78bff",
+  "health": 132,
+  "speed": 262,
+  "reach": 145,
+  "basic": {
+   "name": "Búa Cốc",
+   "icon": "mallet-bop",
+   "description": "Một cú cốc bằng búa giã mochi.",
+   "kind": "melee",
+   "damage": 14,
+   "interval": 0.41
+  },
+  "skills": [
+   {
+    "name": "Nhảy Trăng",
+    "icon": "moon-hop",
+    "description": "Dịch chuyển về hướng ngắm (không xuyên tường), nổ nhẹ chỗ đáp.",
+    "kind": "blink",
+    "damage": 12,
+    "cooldown": 7
+   },
+   {
+    "name": "Giã Mochi",
+    "icon": "mochi-pound",
+    "description": "Ba cú giã: dùng lại trong 1,4 giây để ra cú tiếp. Cú thứ ba gây choáng và đẩy lùi.",
+    "kind": "pound",
+    "damage": 10,
+    "cooldown": 12,
+    "status": "stun"
+   },
+   {
+    "name": "Mochi Dính",
+    "icon": "sticky-mochi",
+    "description": "Mochi dính dính: địch đầu tiên trúng đòn bị Dính Đất 0,9 giây (không lướt, không nhảy).",
+    "kind": "projectile",
+    "damage": 8,
+    "cooldown": 13,
+    "status": "grounded"
+   }
+  ],
+  "ultimate": {
+   "name": "Trăng Tròn",
+   "icon": "full-moon",
+   "description": "Bay lên, rồi đập xuống chỗ ngắm bằng một sóng xung kích cực to.",
+   "kind": "blink",
+   "damage": 36,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "astrabun-full-moon",
+    "name": "Kiếm Khách Khe Nứt",
+    "rarity": "mythical"
+   },
+   {
+    "id": "astrabun-goldmend",
+    "name": "Thánh Tích Ánh Sao",
+    "rarity": "mythical"
+   },
+   {
+    "id": "astrabun-nova-vanguard",
+    "name": "Sải Bước Sao Chổi",
+    "rarity": "legendary"
+   },
+   {
+    "id": "astrabun-sky-pirates",
+    "name": "Thủy Thủ Buồm Trăng",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "terradon",
+  "name": "Terradon",
+  "element": "Đất",
+  "elementId": "earth",
+  "role": "Đỡ đòn",
+  "description": "Cụ rùa tảng đá ngái ngủ điều khiển cả mặt đất: rụt mai bật tường, rung chuyển cả sân và thức dậy thành một ngọn núi biết đi.",
+  "color": "#c79a5b",
+  "health": 186,
+  "speed": 222,
+  "reach": 150,
+  "basic": {
+   "name": "Quét Tảng Đá",
+   "icon": "boulder-swipe",
+   "description": "Một cú quét rộng phía trước.",
+   "kind": "melee",
+   "damage": 15,
+   "interval": 0.6
+  },
+  "skills": [
+   {
+    "name": "Mai Rùa Bật Tường",
+    "icon": "shell-ricochet",
+    "description": "Rụt mai phóng theo hướng ngắm, bật tối đa 2 bức tường và hất văng địch sang bên.",
+    "kind": "surf",
+    "damage": 16,
+    "cooldown": 8
+   },
+   {
+    "name": "Rụt Mai",
+    "icon": "shell-up",
+    "description": "Rụt vào mai 1,5 giây (không đi được): nhận ít hơn 45% dame, dội lại 40% phát bắn và hồi máu, rồi bật ra, đẩy văng địch.",
+    "kind": "rest",
+    "damage": 0,
+    "cooldown": 16,
+    "status": "shell"
+   },
+   {
+    "name": "Dư Chấn",
+    "icon": "aftershock",
+    "description": "Mặt đất quanh bạn rung trong 3 giây: địch nào di chuyển bị đánh và làm chậm; lướt hay nhảy là choáng luôn.",
+    "kind": "zone",
+    "damage": 6,
+    "cooldown": 14,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "Núi Thức Giấc",
+   "icon": "mountain-wake",
+   "description": "Hóa thành núi trong 4 giây: nhanh hơn 40%, to hơn và không thể cản. Địch bạn đi trúng bị hất văng.",
+   "kind": "buff",
+   "damage": 18,
+   "cooldown": 20,
+   "status": "giant"
+  },
+  "skins": [
+   {
+    "id": "terradon-world-shell",
+    "name": "Thành Lũy Hắc Diện",
+    "rarity": "mythical"
+   },
+   {
+    "id": "terradon-goldmend",
+    "name": "Núi Hàn Vàng",
+    "rarity": "mythical"
+   },
+   {
+    "id": "terradon-nova-vanguard",
+    "name": "Lũy Rừng Thép",
+    "rarity": "legendary"
+   },
+   {
+    "id": "terradon-sky-pirates",
+    "name": "Thuyền Trưởng Vỏ Sắt",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "wombolder",
+  "name": "Wombolder",
+  "element": "Đất",
+  "elementId": "earth",
+  "role": "Lao húc",
+  "description": "Chú gấu túi mũi trần có cái mông như tảng đá. Ủi thẳng vào, đỡ đòn bằng mông, và đào hoài không nghỉ.",
+  "color": "#b08a62",
+  "health": 173,
+  "speed": 232,
+  "reach": 140,
+  "basic": {
+   "name": "Huých Mông",
+   "icon": "rump-bump",
+   "description": "Một cú huých mông rộng.",
+   "kind": "melee",
+   "damage": 16,
+   "interval": 0.535
+  },
+  "skills": [
+   {
+    "name": "Lao Đào Hang",
+    "icon": "burrow-rush",
+    "description": "Lao về hướng ngắm: địch đầu tiên trúng đòn bị đẩy lùi và choáng, đập vào tường còn đau hơn.",
+    "kind": "rush",
+    "damage": 16,
+    "cooldown": 9,
+    "status": "stun"
+   },
+   {
+    "name": "Boomerang Bụi Cây",
+    "icon": "bush-boomerang",
+    "description": "Một chiếc boomerang đánh địch lúc bay đi và đánh lần nữa lúc bay về.",
+    "kind": "projectile",
+    "damage": 11,
+    "cooldown": 8
+   },
+   {
+    "name": "Dậm Hằn Học",
+    "icon": "grudge-thump",
+    "description": "Khiêu khích địch quanh bạn trong 1,1 giây: chúng phải đi về phía bạn. Bạn Trụ Vững: không bị đẩy lùi hay kéo.",
+    "kind": "taunt",
+    "damage": 8,
+    "cooldown": 14,
+    "status": "taunt"
+   }
+  ],
+  "ultimate": {
+   "name": "Lở Đất",
+   "icon": "landslide",
+   "description": "Một cú lao dài không thể cản, phun trào khi va chạm. Đập vào tường càng thêm dame.",
+   "kind": "rush",
+   "damage": 30,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "wombolder-saturnine",
+    "name": "Cỗ Máy Sắt",
+    "rarity": "mythical"
+   },
+   {
+    "id": "wombolder-goldmend",
+    "name": "Thánh Tích Đá Gốc",
+    "rarity": "mythical"
+   },
+   {
+    "id": "wombolder-nova-vanguard",
+    "name": "Thống Lĩnh Địa Chấn",
+    "rarity": "legendary"
+   },
+   {
+    "id": "wombolder-sky-pirates",
+    "name": "Giữ Mỏ Neo",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "duskveil",
+  "name": "Duskveil",
+  "element": "Bóng tối",
+  "elementId": "shadow",
+  "role": "Tinh quái / khống chế vùng",
+  "description": "Đốm ma trùm mũ cầm lồng đèn. Treo lồng đèn ma ám để giữ đất, và từ trong bóng tối đánh lén bất cứ ai lửa ma soi sáng.",
+  "color": "#9c6bff",
+  "health": 148,
+  "speed": 260,
+  "reach": 700,
+  "basic": {
+   "name": "Đóm Lồng Đèn",
+   "icon": "lantern-wisp",
+   "description": "Một tia ma quái.",
+   "kind": "projectile",
+   "damage": 9,
+   "interval": 0.345
+  },
+  "skills": [
+   {
+    "name": "Bóng Bò",
+    "icon": "shade-crawl",
+    "description": "Cái bóng của bạn trói địch đầu tiên nó chạm tới: dame và Trói Chân ngắn (không đi, không lướt được).",
+    "kind": "projectile",
+    "damage": 14,
+    "cooldown": 8,
+    "status": "root"
+   },
+   {
+    "name": "Lửa Ma",
+    "icon": "ghostfire",
+    "description": "Ba ngọn lửa ma thiêu đốt và soi sáng mục tiêu (Bị Soi).",
+    "kind": "barrage",
+    "damage": 6,
+    "cooldown": 12,
+    "status": "burn"
+   },
+   {
+    "name": "Lồng Đèn Ma Ám",
+    "icon": "haunted-lantern",
+    "description": "Treo lồng đèn ở chỗ ngắm: trong 4 giây nó bắn địch gần nhất trong vùng sáng.",
+    "kind": "zone",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Oan Hồn Săn Mồi",
+   "icon": "wraith-hunt",
+   "description": "Một oan hồn săn địch gần nhất trong 3 giây, xuyên cả tường. Địch dưới 20% máu là bị hạ gục luôn.",
+   "kind": "hunt",
+   "damage": 5,
+   "cooldown": 20
+  },
+  "skins": [
+   {
+    "id": "duskveil-eclipse",
+    "name": "Quân Vương Đỏ Thẫm",
+    "rarity": "mythical"
+   },
+   {
+    "id": "duskveil-goldmend",
+    "name": "Bình Trăng Khuyết",
+    "rarity": "mythical"
+   },
+   {
+    "id": "duskveil-nova-vanguard",
+    "name": "Đèn Hiệu Vọng Âm",
+    "rarity": "legendary"
+   },
+   {
+    "id": "duskveil-sky-pirates",
+    "name": "Hồn Tàu Ma",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "shadopus",
+  "name": "Shadopus",
+  "element": "Bóng tối",
+  "elementId": "shadow",
+  "role": "Sát thủ tàng hình",
+  "description": "Bạch tuộc nửa đêm biến mất trong mực của chính mình. Mỏng manh, nhanh nhảu, và biến mất trước khi bạn kịp quay lại.",
+  "color": "#7b5cff",
+  "health": 132,
+  "speed": 278,
+  "reach": 150,
+  "basic": {
+   "name": "Quất Xúc Tu",
+   "icon": "tentacle-lash",
+   "description": "Một cú quất xúc tu thật nhanh.",
+   "kind": "melee",
+   "damage": 11,
+   "interval": 0.305
+  },
+  "skills": [
+   {
+    "name": "Phun Mực",
+    "icon": "ink-jet",
+    "description": "Mực vào mắt: Mù 0,7 giây, đòn đánh thường của chúng trượt hết.",
+    "kind": "projectile",
+    "damage": 9,
+    "cooldown": 11,
+    "status": "blind"
+   },
+   {
+    "name": "Đòn Mực",
+    "icon": "ink-strike",
+    "description": "Một cú đánh tám tay sắc lẹm ngay trước mặt.",
+    "kind": "melee",
+    "damage": 24,
+    "cooldown": 12
+   },
+   {
+    "name": "Mây Mực",
+    "icon": "ink-cloud",
+    "description": "Tàng hình 2,5 giây kèm một cú tăng tốc. Dùng chiêu hay bị đánh là lộ; đòn đầu tiên sau đó gây thêm 30% dame.",
+    "kind": "veil",
+    "damage": 0,
+    "cooldown": 15
+   }
+  ],
+  "ultimate": {
+   "name": "Kraken Tóm",
+   "icon": "kraken-grasp",
+   "description": "Tóm địch phía trước và quăng nó về hướng ngắm. Đập vào tường càng thêm dame; địch ở chỗ nó rơi nhận một nửa.",
+   "kind": "throw",
+   "damage": 32,
+   "cooldown": 20,
+   "status": "stun"
+  },
+  "skins": [
+   {
+    "id": "shadopus-nebula",
+    "name": "Kẻ Rình Vực Thẳm",
+    "rarity": "mythical"
+   },
+   {
+    "id": "shadopus-goldmend",
+    "name": "Men Mực",
+    "rarity": "mythical"
+   },
+   {
+    "id": "shadopus-nova-vanguard",
+    "name": "Tiên Tri Vực Sâu",
+    "rarity": "legendary"
+   },
+   {
+    "id": "shadopus-sky-pirates",
+    "name": "Thuyền Trưởng Kraken",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "pangrove",
+  "name": "Pangrove",
+  "element": "Tự nhiên",
+  "elementId": "nature",
+  "role": "Đào hầm bọc giáp",
+  "description": "Chú tê tê có vảy là lá sống. Ba tấm giáp đỡ đòn; nó phóng lưỡi móc tới, đào hầm dưới sân để trồi lên ngay dưới chân bạn, bắn vảy thành lưỡi dao, và quất chúng thành cơn bão.",
+  "color": "#7fcf6a",
+  "health": 137,
+  "speed": 245,
+  "reach": 150,
+  "passive": "Giáp Lá",
+  "basic": {
+   "name": "Quét Vảy",
+   "icon": "scale-swipe",
+   "description": "Một cú quét vảy lá ngay trước mặt.",
+   "kind": "melee",
+   "damage": 15,
+   "interval": 0.455
+  },
+  "skills": [
+   {
+    "name": "Lưỡi Móc",
+    "icon": "tongue-grapple",
+    "description": "Một chiếc lưỡi dính: địch đầu tiên trúng đòn bị làm chậm và bạn vút tới nó. Trúng tường thì bạn vút tới tường.",
+    "kind": "grapple",
+    "damage": 14,
+    "cooldown": 8,
+    "status": "slow"
+   },
+   {
+    "name": "Vảy Bắn Tung",
+    "icon": "scale-shrapnel",
+    "description": "Bắn hai tấm giáp thành một rẻ quạt lưỡi dao: càng nhiều giáp càng nhiều lưỡi. Giáp mọc lại sau.",
+    "kind": "shrapnel",
+    "damage": 6,
+    "cooldown": 11
+   },
+   {
+    "name": "Đào Hầm",
+    "icon": "tunnel",
+    "description": "Chui xuống đất tối đa 1 giây (dùng lại để trồi lên): không gì đánh trúng bạn. Trồi lên hất văng địch gần đó và mọc lại một tấm giáp.",
+    "kind": "tunnel",
+    "damage": 12,
+    "cooldown": 14
+   }
+  ],
+  "ultimate": {
+   "name": "Bão Lá",
+   "icon": "leaf-storm",
+   "description": "Ba lưỡi lá xoay quanh bạn trong 2,5 giây, làm chậm và đẩy địch, rồi nổ tung. Không gì đẩy lùi được bạn.",
+   "kind": "cyclone",
+   "damage": 4,
+   "cooldown": 20,
+   "status": "slow"
+  },
+  "skins": [
+   {
+    "id": "pangrove-evergrove",
+    "name": "Hộ Vệ Gai Đen",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pangrove-goldmend",
+    "name": "Men Hoa Nở",
+    "rarity": "mythical"
+   },
+   {
+    "id": "pangrove-nova-vanguard",
+    "name": "Thành Gai Bụi",
+    "rarity": "legendary"
+   },
+   {
+    "id": "pangrove-sky-pirates",
+    "name": "Hải Tặc Rừng Rậm",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ },
+ {
+  "id": "mossloth",
+  "name": "Mossloth",
+  "element": "Tự nhiên",
+  "elementId": "nature",
+  "role": "Thợ vườn thời gian",
+  "description": "Bé lười ba ngón cõng cả vườn rêu trên lưng. Đứng yên là rêu mọc; nó trồng hạt biết lớn, làm chậm cả thời gian, và lười biếng đổi chỗ.",
+  "color": "#9bd36a",
+  "health": 146,
+  "speed": 240,
+  "reach": 640,
+  "passive": "Vườn rêu",
+  "basic": {
+   "name": "Nhổ Hạt",
+   "icon": "seed-spit",
+   "description": "Nhổ một hạt cứng.",
+   "kind": "projectile",
+   "damage": 9,
+   "interval": 0.3
+  },
+  "skills": [
+   {
+    "name": "Mầm Cây",
+    "icon": "seedling",
+    "description": "Trồng một hạt ở chỗ ngắm (tối đa 3). Địch đầu tiên giẫm lên bị đánh và Trói Chân, mầm càng lớn càng đau.",
+    "kind": "seedling",
+    "damage": 28,
+    "cooldown": 5,
+    "status": "root"
+   },
+   {
+    "name": "Giờ Lười",
+    "icon": "sloth-time",
+    "description": "Một bong bóng ở chỗ ngắm trong 3 giây: địch và đạn của chúng bên trong chỉ còn một phần ba tốc độ.",
+    "kind": "timewarp",
+    "damage": 0,
+    "cooldown": 9
+   },
+   {
+    "name": "Đổi Chỗ Lười",
+    "icon": "lazy-swap",
+    "description": "Đổi chỗ với địch hoặc mầm cây của bạn gần chỗ ngắm nhất. Địch bị đổi chỗ thì bị làm chậm.",
+    "kind": "swap",
+    "damage": 0,
+    "cooldown": 11,
+    "status": "slow"
+   }
+  ],
+  "ultimate": {
+   "name": "Mọc Um Tùm",
+   "icon": "overgrowth",
+   "description": "Một khu vườn hoang ở chỗ ngắm trong 2,5 giây làm chậm địch đứng trên, và trói chân đứa nào còn đứng đó lúc kết thúc. Mầm cây của bạn nở hoa.",
+   "kind": "garden",
+   "damage": 5,
+   "cooldown": 20,
+   "status": "root"
+  },
+  "skins": [
+   {
+    "id": "mossloth-moonbloom",
+    "name": "Lính Gác Úa Tàn",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mossloth-goldmend",
+    "name": "Thánh Tích Hoa Sen",
+    "rarity": "mythical"
+   },
+   {
+    "id": "mossloth-nova-vanguard",
+    "name": "Người Giữ Mây",
+    "rarity": "legendary"
+   },
+   {
+    "id": "mossloth-sky-pirates",
+    "name": "Hải Tặc Võng Đung Đưa",
+    "rarity": "legendary"
+   }
+  ],
+  "skinCount": 28
+ }
+]

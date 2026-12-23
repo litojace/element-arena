@@ -1,0 +1,366 @@
+import { backMark } from "../back-mark";
+import { mixHex } from "../../champion-markings";
+import {
+  alongSpine,
+  definitions,
+  dot,
+  flat,
+  group,
+  line,
+  mirrored,
+  path,
+  ribbon,
+  ribbonEdge,
+} from "../kit";
+import type { Redesign, RedesignView } from "../registry";
+import { bodyOf, furOf, headOf } from "./base";
+import { fire, matte, metal, rounded, type Spine } from "./materials";
+import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { PAWS } from "./limb-motion";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { RAISED_WRIST, raisedArms } from "./raised-arm";
+
+/**
+ * Cindrake, polished: the little magma drake whose hair is a fire. Its
+ * horns and plates are dark rock that still glows inside.
+ */
+const BLUSH = "#ff7d6a";
+type Tones = ReturnType<typeof tonesOf>;
+const tonesOf = (p: Redesign["palette"]) => ({
+  p,
+  fur: furOf(p, 0.3),
+  belly: mixHex(p.light, p.mid, 0.12),
+  /** The cool edge of its fire. */
+  ember: mixHex(p.mid, p.dark, 0.1),
+  rock: p.accent,
+  rockLit: mixHex(p.accent, p.light, 0.26),
+});
+
+// ----------------------------------------------------------------------- Fire
+/** The crest: a coat of flame, a gold heart in it and a white-hot root. */
+const CREST = {
+  front: {
+    edge: "M76 65Q63 52 69 38Q74 29 73 20Q84 26 88 38Q86 18 105 3Q105 17 112 25Q117 31 116 39Q123 34 124 24Q138 40 129 55Q127 62 123 66Q117 72 112 65Q107 74 100 67Q93 74 88 65Q82 71 76 65Z",
+    heart:
+      "M82 63Q74 53 79 41Q87 45 92 51Q90 35 103 22Q103 32 108 38Q111 44 110 51Q117 48 120 41Q126 52 118 62Q113 66 110 61Q105 69 100 63Q94 69 90 61Q86 66 82 63Z",
+    core: "M90 61Q87 52 93 46Q96 51 98 53Q99 45 102 40Q107 48 106 54Q111 53 110 60Q105 66 100 61Q94 66 90 61Z",
+  },
+  left: {
+    edge: "M69 66Q64 50 77 38Q79 46 85 48Q86 26 110 8Q109 22 118 31Q126 27 137 17Q143 40 130 57Q127 66 119 65Q112 72 105 64Q98 73 90 65Q82 74 76 66Q72 69 69 66Z",
+    heart:
+      "M75 63Q73 54 81 48Q85 54 91 54Q93 38 107 25Q108 36 117 42Q125 39 131 33Q132 47 122 58Q117 65 112 60Q105 68 98 61Q91 68 85 62Q79 67 75 63Z",
+    core: "M86 60Q85 54 91 57Q97 57 98 50Q100 43 106 39Q107 47 114 50Q117 55 112 59Q105 65 98 59Q91 65 86 60Z",
+  },
+};
+const crest = (k: Kit, t: Tones, dir: RedesignView) => {
+  const { edge, heart, core } = CREST[dir === "left" ? "left" : "front"];
+  const art =
+    path(edge, fire(k, "fire", [70, 8], t.p.glow, t.ember)) +
+    flat(
+      heart,
+      k.linear(
+        "heart",
+        [0, 66, 0, 24],
+        [
+          [0, "#fff6cf"],
+          [0.5, t.p.glow],
+          [1, t.p.glow, 0.35],
+        ],
+      ),
+    ) +
+    flat(core, "#fffbea", 0.92);
+  return dir === "up" ? mirrored(art) : art;
+};
+/** The small flame at the end of the tail. */
+const wick = (k: Kit, t: Tones, x: number, y: number) =>
+  lampLight(k, "wick", t.p.glow, [x, y - 12, 14], 0.6) +
+  path(
+    `M${x - 6} ${y + 2}Q${x - 13} ${y - 8} ${x - 6} ${y - 19}Q${x - 3} ${y - 14} ${x - 1} ${y - 13}Q${x} ${y - 22} ${x + 7} ${y - 28}Q${x + 14} ${y - 13} ${x + 8} ${y - 2}Q${x + 3} ${y + 5} ${x - 6} ${y + 2}Z`,
+    fire(k, "wickfire", [y + 4, y - 27], t.p.glow, t.ember),
+  ) +
+  flat(
+    `M${x - 3} ${y}Q${x - 7} ${y - 7} ${x - 3} ${y - 11}Q${x + 1} ${y - 8} ${x + 5} ${y - 15}Q${x + 9} ${y - 7} ${x + 4} ${y - 1}Q${x + 1} ${y + 2} ${x - 3} ${y}Z`,
+    "#fff3b8",
+  );
+
+// ----------------------------------------------------------------------- Rock
+/** A fat, blunt horn of dark rock, glowing toward its tip. */
+const horn = (k: Kit, t: Tones, place: (d: string) => string, name: string) => {
+  const d = place(
+    "M122 72Q135 67 141 54Q145 44 151 41Q157 45 154 58Q149 75 137 83Q128 87 122 80Q119 75 122 72Z",
+  );
+  return k.form(
+    d,
+    k.linear(
+      name,
+      [126, 80, 158, 40],
+      [
+        [0, t.rock],
+        [0.6, t.rockLit],
+        [1, mixHex(t.p.glow, t.ember, 0.45)],
+      ],
+    ),
+    line(
+      place("M136 61Q144 68 152 68M129 67Q137 75 145 78"),
+      t.p.glow,
+      2.4,
+      0.75,
+    ) + line(place("M143 56Q146 48 151 47"), "#fff2d0", 2.2, 0.7),
+  );
+};
+/** A stubby drake wing: rock along its arm, ember skin between. */
+const wing = (k: Kit, t: Tones) => {
+  const d =
+    "M122 126Q137 111 156 107Q163 107 162 113Q167 125 158 135Q151 131 146 140Q139 137 133 145Q128 141 123 138Q119 132 122 126Z";
+  return k.form(
+    d,
+    k.linear(
+      "wing",
+      [124, 140, 164, 104],
+      [
+        [0, mixHex(t.ember, t.p.dark, 0.35)],
+        [0.6, t.ember],
+        [1, t.p.glow],
+      ],
+    ),
+    line("M118 131Q136 113 160 109", t.rock, 10) +
+      line("M124 123Q139 112 156 107.6", t.rockLit, 2.6) +
+      line("M142 117Q149 126 158 135M135 121Q142 131 146 140", t.rock, 3),
+    { kind: "lobe" },
+  );
+};
+/**
+ * Rounded plates from its nape down its back, each with fire showing under
+ * it: where it lies, and half its width.
+ */
+const PLATES = [
+  [98, 7],
+  [111, 8.6],
+  [124, 10],
+  [138, 8.2],
+  [151, 6.4],
+] as const;
+const plates = (k: Kit, t: Tones) =>
+  PLATES.map(([y, half], i) => {
+    const under = `M${100 - half} ${y + 9}Q100 ${y + 14} ${100 + half} ${y + 9}`;
+    return (
+      line(under, t.p.glow, 5, 0.9) +
+      path(
+        `${under}Q${100 + half} ${y + 1} 100 ${y - 4}Q${100 - half} ${y + 1} ${100 - half} ${y + 9}Z`,
+        matte(k, `plate${i}`, [94, y - 4, 106, y + 12], t.rockLit, t.p.dark),
+        ` stroke="${t.p.dark}" stroke-width="1.7"`,
+      )
+    );
+  }).join("");
+/** The belly's cream running up the front of the neck, scale by scale. */
+const throat = (t: Tones, x: number, top: number) =>
+  flat(
+    `M${x - 14} 142Q${x - 9} 120 ${x - 9} 86H${x + 9}Q${x + 9} 120 ${x + 14} 142Z`,
+    t.belly,
+    0.95,
+  ) +
+  line(
+    [top + 8, top + 18, top + 28]
+      .map((y) => `M${x - 8} ${y}q8 3.4 16 0`)
+      .join(""),
+    t.p.mid,
+    2,
+    0.5,
+  );
+/** The belly's own two rows. */
+const scales = (t: Tones, x: number, half: number) =>
+  line(
+    `M${x - half} 141Q${x} 146 ${x + half} 141M${x - half - 1} 151Q${x} 156 ${x + half + 1} 151`,
+    t.p.mid,
+    2.4,
+    0.55,
+  );
+const seams = (t: Tones, d: string) =>
+  line(d, t.ember, 5, 0.35) + line(d, t.p.glow, 2.2, 0.95);
+const bracer = (k: Kit, t: Tones, x: number, y: number, angle: number) =>
+  `<g transform="translate(${x} ${y}) rotate(${angle})">${
+    path(
+      "M-8 -5Q0 -2.6 8 -5L8 4Q0 6.6 -8 4Z",
+      metal(k, "bracer", [-8, -5, 8, 5], t.rockLit, t.p.dark),
+      ' stroke-width="1.8"',
+    ) + dot(0, 0.6, 2.7, 2.7, t.p.glow)
+  }</g>`;
+
+// ----------------------------------------------------------------- Tail, head
+/** It sweeps out past the wings, so its flame stands clear of them. */
+const TAIL: Spine = [
+  [108, 156, 9],
+  [131, 163, 12],
+  [153, 160, 11.5],
+  [168, 149, 9],
+  [172, 137, 5.6],
+];
+/** Where the tail's flame stands. */
+const wickAt = () => {
+  const [tip] = alongSpine(TAIL, 1, [1, 1]);
+  return { x: tip.x, y: tip.y - 2 };
+};
+/** Points all over the tail's flame, for the check that nothing hides it. */
+export const tailFlame = (): [number, number][] => {
+  const { x, y } = wickAt();
+  return (
+    [
+      [6, -25],
+      [-7, -15],
+      [3, -17],
+      [10, -15],
+      [-9, -8],
+      [0, -8],
+      [9, -6],
+      [-6, 0],
+      [4, -1],
+    ] as const
+  ).map(([dx, dy]) => [x + dx, y + dy]);
+};
+const tail = (k: Kit, t: Tones, back: boolean) => {
+  return (
+    k.form(
+      ribbon(TAIL),
+      k.linear(
+        "tail",
+        [120, 168, 168, 128],
+        [
+          [0, t.fur.deep],
+          [0.6, t.fur.mid],
+          [1, t.fur.coat],
+        ],
+      ),
+      rounded(TAIL, 11, t.p.dark),
+      { outline: back ? ribbon(TAIL) : ribbonEdge(TAIL, [0, 0]) },
+    ) + wick(k, t, wickAt().x, wickAt().y)
+  );
+};
+/** A crooked little smile with one fang. */
+const smirk = (t: Tones, x: number) =>
+  path(
+    `M${x - 4.4} 109.4L${x - 2.8} 114L${x - 0.6} 109.8Z`,
+    "#ffffff",
+    ' stroke-width="1.1"',
+  ) + line(`M${x - 8} 107.6Q${x} 112.8 ${x + 8} 106.4`, t.p.dark, 2.2);
+const nostril = (t: Tones, x: number) => dot(x, 102, 1.5, 1.2, t.p.dark, 0.7);
+const head = (k: Kit, t: Tones, dir: RedesignView) => {
+  const firelight = lampLight(k, "firelight", t.p.glow, [100, 56, 34], 0.75);
+  if (dir === "up")
+    return headOf(
+      k,
+      t.fur,
+      "front",
+      firelight + seams(t, "M100 76L94 85L103 93L98 103"),
+    );
+  if (dir === "left")
+    return (
+      headOf(
+        k,
+        t.fur,
+        "muzzle",
+        firelight +
+          seams(t, "M127 80L120 88L127 96L122 104") +
+          blush(k, [[100, 107]], BLUSH, [10, 6.4]),
+      ) +
+      nostril(t, 58) +
+      smirk(t, 66)
+    );
+  return (
+    headOf(
+      k,
+      t.fur,
+      "front",
+      firelight +
+        seams(t, "M62 74L68 81L63 88M138 74L132 81L137 88") +
+        blush(
+          k,
+          [
+            [66, 108],
+            [134, 108],
+          ],
+          BLUSH,
+          [10, 6.4],
+        ),
+    ) +
+    nostril(t, 97) +
+    nostril(t, 103) +
+    smirk(t, 100)
+  );
+};
+
+export const cindrakePolished: Redesign = {
+  palette: {
+    light: "#ffe0b0",
+    mid: "#f8693c",
+    dark: "#5a2015",
+    glow: "#ffd24d",
+    accent: "#4b2620",
+  },
+  ...PAWS,
+  tailLift: 0.12,
+  wingSpread: 1.06,
+  raisedArms: true,
+  crestForward: 13,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
+  pivots: jointsOf(),
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
+    const k = definitions(prefix),
+      t = tonesOf(palette),
+      back = dir === "up",
+      side = dir === "left";
+    // Raised beside the head, as today's are.
+    const wings = group(
+      wing(k, t),
+      "rotate(-24 122 130) translate(18.3 19.5) scale(.85)",
+    );
+    return {
+      layers: {
+        ...bodyOf(k, dir, {
+          fur: t.fur,
+          belly: t.belly,
+          sleeve,
+          torso: NECKED,
+          marks: {
+            down: throat(t, 100, 92) + scales(t, 100, 18),
+            left: throat(t, 84, 84) + scales(t, 78, 18),
+            up: backMark("plates", plates(k, t), skin),
+          },
+          onArm: {
+            left: back ? "" : bracer(k, t, 81, 147, -58),
+            side: bracer(k, t, 88.5, 146, 58),
+          },
+        }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.belly,
+            sleeve,
+            worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
+          })),
+        tail: tail(k, t, back),
+        wings: side ? wings : wings + mirrored(wings),
+        earFar: side
+          ? // The far horn grows from behind the flames.
+            k.tucked(
+              group(horn(k, t, shift(0), "hornFar"), "translate(-36 -9)"),
+              { bottom: 66 },
+            )
+          : horn(k, t, shift(0), "hornR") +
+            mirrored(horn(k, t, shift(0), "hornL")),
+        ears: side
+          ? group(horn(k, t, shift(0), "hornNear"), "translate(-17 -8)")
+          : "",
+        head: head(k, t, dir),
+        eyes: back
+          ? ""
+          : side
+            ? eye(78, palette.glow, 9, 11)
+            : eye(79, palette.glow, 9, 11) + eye(121, palette.glow, 9, 11),
+        flame: replaced.includes("flame") ? "" : crest(k, t, dir),
+      },
+      defs: k.take(),
+    };
+  },
+};

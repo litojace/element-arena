@@ -1,0 +1,109 @@
+# Story mode on the server: data, progress, rewards, app versions
+
+Step 3 and step 0.5 of story mode ("The Eighth Note"; the design is
+`docs/story/` on the branch `claude/story-design`: 04-systems.md sections 1
+and 2, 05-rewards.md, 06-review.md point 5). Nothing here is visible to
+players yet: story mode is behind a server switch that is off on
+production, and no chapter is released.
+
+## The switches
+
+| Switch                                        | Where                               | On production |
+| --------------------------------------------- | ----------------------------------- | ------------- |
+| `STORY_ENABLED=on`, read once at start        | the game server's environment       | not set: off  |
+| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | empty         |
+
+Off, `GET /api/story` answers 404 like an unknown endpoint, before it
+looks at the login, and no stage starts or is saved. Turning it on in
+production is the owner's call. A release row names a chapter, whether it
+is out, its planned day (US Pacific, shown on the world map while it
+isn't out: "Chapter 3 · out next Friday") and, if a build drew it wrong,
+the content version apps need for it. A chapter is released, in a pull
+request, once Apple has approved the build that carries it. The server
+refuses to start with rows out of story order, a released row after one
+that isn't, or a date that isn't a day.
+
+## Content is data
+
+`packages/shared/src/story/`, one job a file:
+
+- `types.ts`: a chapter, its stages (kind, court, foes, allies, rules,
+  three star goals, prerequisites, first-clear reward) and star chests;
+- `star-goals.ts`: the goals a stage's stars ask for, and star bits;
+- each stage also names its Encore's bot level: the stage again, at Hard,
+  once its three stars are won, paying no coins or XP of its own;
+- `chapters/c1.ts`: chapter 1's rows (a draft until it ships);
+- `catalog.ts`: every chapter, lookups, and `storyCatalogProblems`, the
+  rules every catalog is held to (`tests/unit/story-catalog.test.ts`);
+- `rewards.ts`: the ref each reward is paid under and the receipt the
+  game server sends the database;
+- `progress.ts`: saved progress, what is open, and the state an app is
+  sent;
+- `releases.ts`: which app knows which content (below).
+
+Ids are stable and never renamed: saved progress and the reward ledgers
+point at them.
+
+## Progress and rewards (migration `20261218120000_story_progress.sql`)
+
+- `arena_story_stages` (player, stage): star bits (only ever more), best
+  time, clears;
+- a won Encore is kept on the stage's row (`encore_at`), only once the
+  stage has three stars, and pays nothing;
+- `arena_story_claims` (player, ref): one row per reward ever paid.
+
+A won stage is saved by `arena_story_record_stage` (service role only),
+called by the stage's room on the game server through
+`server.story.recordStage` (`apps/server/src/story/service.ts`). There is
+no route a client can call to save a stage. The service checks the stage
+is released and open in the player's progress, and the stars are a win;
+the database checks the receipt's shape and bounds, adds the stars, then
+pays the first clear and every chest the chapter's stars now reach.
+
+Each reward is paid once per account, ever, behind two guards: its claim
+row, and the ledger it pays through (`arena_grant` for coins,
+`arena_add_xp` for XP, `arena_grant_shards` for shards, all with reason or
+source `story`). A replay, with the same champion or another, pays
+nothing; `tests/integration/story-storage.test.ts` shows it, and fails if
+either guard is removed. A title or item reward that doesn't exist in the
+database refuses the whole stage, so nothing is half paid.
+
+A player reads only their own progress, through `arena_story_state`
+(`GET /api/story`); the tables are closed to players. Both tables cascade
+from `arena_profiles`, so deleting an account removes them.
+
+## What the player's game is told
+
+- Every snapshot of a story room names its stage (`story`: the stage id,
+  whether it is the Encore, and the rules the screen shows, as
+  `StorySnapshot` in `packages/shared/src/story/room-plan.ts`), so a game
+  that joins late or reloads still knows it is in a story stage.
+- When the stage ends, the player's games get `story-result`
+  (`storyResultMessageSchema` in `packages/shared/src/story/result.ts`):
+  lost at once; a win's stars at once (`saving`), then, once saved, the
+  stage's stars now, the ones this fight added and what was paid, or
+  `unavailable` when it couldn't be saved. The client checks it against the schema and draws
+  the stage's own results (`apps/client/src/story/story-results.ts`): the
+  three goals, the time, the pay, the save line, Play again and Leave.
+  Play again leaves the room and asks for the stage again: a story room
+  refuses a rematch.
+
+## App versions (step 0.5)
+
+The iPhone app carries its own copy of the game, so the server meets apps
+that don't know a chapter, a stage or a reward item. Each build carries
+`STORY_CONTENT` and sends it with every story request
+(`GET /api/story?content=<n>`). Every chapter, stage and reward item
+names the version that first carried it (`since`). The server shows an
+app only rows no newer than its version (and the chapter's release row's
+`minContent`), and checks the same before a stage starts
+(`server.story.stageToStart`). An app that sends no version, every app
+built before story mode, is shown no chapter. The chapters out that an
+app can't show come as their numbers only (`needsUpdate`), for a "needs
+the new version" card, and those announced as their numbers and days
+(`upcoming`): never their ids.
+
+The rule: a change that adds a row an app must draw raises
+`STORY_CONTENT` and gives the row that version. A row an app build has
+shipped with never changes what an app must draw; a changed stage is a
+new stage id.

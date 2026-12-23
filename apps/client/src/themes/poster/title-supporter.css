@@ -1,0 +1,49 @@
+/* A supporter's title (title-tier.ts `titleLook`: the Founder pack's
+   "Founder"; owner's pick, 15 Dec 2026, docs/founder/). It is Legendary and
+   plays its tier's glint, three times rather than two, then rests (Reduce
+   motion and the still places stop it as any title's, plaza.css). What
+   differs is the paint: the title's own colour, never the tier's gold
+   (gold is what to press and coins), lit pale at the top and the foot, and
+   a heart at each end where the tier has a star, drawn as a mask so no
+   font is asked for one. Plaza's canvas paints the same
+   (plaza-title-art.ts). */
+:root[data-ui="poster"] .title-tag[data-tier][data-look="supporter"] > span {
+  background-image:
+    linear-gradient(100deg, transparent 42%, #fff 50%, transparent 58%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--title) 30%, #fff),
+      var(--title) 55%,
+      color-mix(in srgb, var(--title) 80%, #fff) 100%
+    );
+  animation-iteration-count: 3;
+}
+:root[data-ui="poster"] .title-tag[data-look="supporter"] > .title-heart {
+  display: inline-block;
+  flex: none;
+  /* The heart at the size it always had (0.0425 em a unit), in a box that
+     holds all of it. */
+  width: 0.87em;
+  height: 0.78em;
+  background: var(--title);
+  -webkit-mask: var(--heart-mark) center / contain no-repeat;
+  mask: var(--heart-mark) center / contain no-repeat;
+  /* Each lobe is a half circle of radius 5.1 across its 10.2-unit chord, so
+     its top is at y = -1.1 and its outer side at x = -0.1 (and 20.1): the
+     view box starts above and beside them, or the mask cuts the lobes flat
+     (owner, 15 Dec: "bị cắt lẹm khúc trên"; tests/visual/title-heart.spec.ts). */
+  --heart-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.2 -1.2 20.4 18.4'%3E%3Cpath d='M10 17C2 11 0 7.5 0 5A5.1 5.1 0 0 1 10 3A5.1 5.1 0 0 1 20 5C20 7.5 18 11 10 17Z'/%3E%3C/svg%3E");
+}
+/* On a scene (a fighter's nameplate): the ring under the ink outline is
+   the title's colour, lit, as Epic's, not Legendary's gold; the hearts get
+   the ink edge as a drop shadow (a mask has no text shadow). */
+:root[data-ui="poster"]
+  .title-tag.is-scene[data-tier][data-look="supporter"]
+  > .title-edge::before {
+  -webkit-text-stroke: 0.38em color-mix(in srgb, var(--title) 85%, #fff);
+}
+:root[data-ui="poster"]
+  .title-tag.is-scene[data-look="supporter"]
+  > .title-heart {
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink));
+}

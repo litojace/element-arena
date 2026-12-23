@@ -1,0 +1,602 @@
+/* A chapter's wide trail on the story map (story/world/trail/; owner,
+   21 Dec: "kiểu rộng rộng kéo qua lại được có hiệu ứng animation", and
+   "mỗi móc sẽ là map + khung cảnh khác nhau"): its painted landscape
+   behind the whole screen, each stop in its own scene, panned by drag,
+   wheel or keys, the player's token at the next stop. The masthead and the
+   stop's card float over it. The landscape is pictures painted when the
+   game is built (docs/story-trail.md); here they only sit and move.
+
+   Colour (CLAUDE.md, rules 2 and 3): the next stop to play wears gold
+   (what to press), the picked one cream (chosen); a locked stop takes the
+   chapter's element (--trail-land, an --el-* token); the token's ring is
+   the story's own colour (--mode-story); the road walked so far is cream.
+
+   Units: the trail's height is --trail-h (trail-mount.ts measures it);
+   positions are --x in heights and --y a share of the height. */
+:root[data-ui="poster"] .wm-map.wt-view {
+  --trail-h: 375px;
+  --dot: clamp(48px, calc(var(--trail-h) * 0.105), 100px);
+  --hero: calc(var(--dot) * 1.22);
+  --trail-dirt: color-mix(in oklab, var(--trail-land) 70%, var(--paper));
+  /* The whole screen behind the masthead and the card. */
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: auto;
+  height: auto;
+  align-self: auto;
+  margin: 0;
+  /* Clip, not hidden: a focused stop must never scroll the window behind
+     the pan's back (trail-mount.ts glides to it instead). */
+  overflow: hidden;
+  overflow: clip;
+  background: var(--ink-2);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+/* What floats over the trail; the card keeps its column on the right. */
+:root[data-ui="poster"] .wm-screen :is(.wm-head, .wm-card) {
+  position: relative;
+  z-index: 1;
+}
+@media (min-width: 601px) {
+  :root[data-ui="poster"] .wm-body > .wt-view + .wm-card {
+    grid-column: 2;
+    /* As tall as what it holds, PLAY under the rewards: over the trail an
+       empty band reads as a hole in the card. */
+    align-self: start;
+  }
+}
+:root[data-ui="poster"] .wm-map.wt-view.is-dragging {
+  cursor: grabbing;
+}
+
+/* A soft ink fade down from the top, under the masthead: its cream words
+   read on the painted sky. */
+:root[data-ui="poster"] .wt-view::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: 24%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--ink) 55%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+/* Until its pictures are decoded the trail stays hidden, then fades in:
+   never ink before the painting. */
+:root[data-ui="poster"] .wt-view > * {
+  transition: opacity 0.3s ease-out;
+}
+:root[data-ui="poster"] .wt-view.is-loading > * {
+  opacity: 0;
+}
+:root[data-ui="poster"] .wt-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* The whole trail's height: the view shows its top --trail-shown. */
+  height: var(--trail-h);
+  width: calc(var(--trail-w) * var(--trail-h));
+  will-change: transform;
+}
+:root[data-ui="poster"] .wt-far {
+  pointer-events: none;
+}
+/* The painted pictures: the far land and the ground, both painted down to
+   the shown share of the trail's height; the clouds over the sky. */
+:root[data-ui="poster"] .wt-layer > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .wt-far-pic {
+  height: calc(var(--trail-h) * var(--trail-shown));
+  width: auto;
+}
+:root[data-ui="poster"] .wt-ground-pic {
+  width: 100%;
+  height: calc(var(--trail-h) * var(--trail-shown));
+}
+:root[data-ui="poster"] .wt-clouds {
+  height: 46%;
+  width: auto;
+  opacity: 0.95;
+  animation: wt-drift 97s linear;
+}
+@keyframes wt-drift {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(calc(var(--trail-h) * -0.9));
+    opacity: 0;
+  }
+}
+/* A few birds glide across now and then, fading in and out. */
+:root[data-ui="poster"] .wt-birds {
+  top: 14%;
+  height: calc(var(--trail-h) * 0.09);
+  width: auto;
+  opacity: 0;
+  animation: wt-glide 23s ease-in-out;
+  animation-delay: -6s;
+}
+@keyframes wt-glide {
+  0% {
+    transform: translate(calc(var(--trail-h) * 0.2), 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  55% {
+    opacity: 0.85;
+  }
+  65%,
+  100% {
+    transform: translate(
+      calc(var(--trail-h) * 2.2),
+      calc(var(--trail-h) * -0.04)
+    );
+    opacity: 0;
+  }
+}
+
+/* ── the road's marks over the painted road: the dots still ahead and the
+   cream line walked so far (drawn on by trail-arrival.ts) ── */
+:root[data-ui="poster"] .wt-road-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+:root[data-ui="poster"] :is(.wt-road-ahead, .wt-road-walk) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-ui="poster"] .wt-road-ahead {
+  stroke: color-mix(in oklab, var(--ink) 35%, transparent);
+  stroke-width: 0.7;
+  stroke-dasharray: 1.4 2.6;
+}
+:root[data-ui="poster"] .wt-road-walk {
+  stroke: var(--paper);
+  stroke-width: 0.9;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+:root[data-ui="poster"] .wt-road-walk.is-walked {
+  stroke-dashoffset: 0;
+}
+
+/* ── the stops along the road (their faces and pips: story-map.css) ── */
+:root[data-ui="poster"] .wt-view .wm-stop {
+  left: calc(var(--x) * var(--trail-h));
+  top: calc(var(--y) * 100%);
+  z-index: 2;
+  width: calc(var(--dot) + 20px);
+  transform: translate(-50%, calc(var(--dot) / -2));
+  transform-origin: 50% calc(var(--dot) / 2);
+}
+:root[data-ui="poster"] .wt-view .wm-dot {
+  width: var(--dot);
+  height: var(--dot);
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-side .wm-dot {
+  width: calc(var(--dot) * 0.84);
+  height: calc(var(--dot) * 0.84);
+  margin: calc(var(--dot) * 0.08) 0;
+}
+:root[data-ui="poster"] .wt-view .wm-dot b {
+  font-size: calc(var(--dot) * 0.4 * var(--text-scale, 1));
+}
+/* A soft shadow on the ground under each stop. */
+:root[data-ui="poster"] .wt-view .wm-stop::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: calc(var(--dot) * 0.82);
+  width: calc(var(--dot) * 1.05);
+  height: calc(var(--dot) * 0.34);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--ink) 50%, transparent),
+    transparent
+  );
+}
+/* Locked: closed, not grey: the land's own colour behind the lock, which
+   stands alone (the card names the stop). */
+:root[data-ui="poster"] .wt-view .wm-stop.is-locked .wm-dot b {
+  opacity: 0;
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-locked .wm-dot {
+  background: color-mix(in oklab, var(--trail-land) 48%, var(--ink-2));
+  --k: color-mix(in oklab, var(--paper) 62%, var(--trail-land));
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-locked .wm-dot img {
+  filter: grayscale(0.55) brightness(0.8);
+}
+/* The Keeper's stop: the boss set piece at the trail's end, larger, in its
+   boss's own colour (its region's medallion wears it too), even locked. */
+:root[data-ui="poster"] .wt-view .wm-stop.is-keeper {
+  --dot: clamp(64px, calc(var(--trail-h) * 0.15), 132px);
+  --hero: calc(var(--dot) * 1.08);
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-keeper .wm-dot {
+  --k: inherit;
+  border-width: 5px;
+}
+/* The next stop to play: the trail's hero, larger, ringed in gold (what to
+   press), a soft ring breathing out from it, fading in and out. */
+:root[data-ui="poster"] .wt-view .wm-stop.is-next {
+  width: calc(var(--hero) + 20px);
+  transform: translate(-50%, calc(var(--hero) / -2));
+  transform-origin: 50% calc(var(--hero) / 2);
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-next .wm-dot {
+  width: var(--hero);
+  height: var(--hero);
+  border-width: 4px;
+  --k: var(--gold);
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-next .wm-dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  opacity: 0;
+  animation: wt-pulse 2s ease-out;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-next::before {
+  top: calc(var(--hero) * 0.82);
+  width: calc(var(--hero) * 1.05);
+}
+@keyframes wt-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+/* A stop (and the token on it) reaching under the card fades out until the
+   trail pans it clear (trail-mount.ts): never half a stop showing. */
+:root[data-ui="poster"] .wt-view :is(.wm-stop, .wt-token) {
+  transition: opacity 0.2s ease-out;
+}
+:root[data-ui="poster"] .wt-view :is(.wm-stop, .wt-token).is-under {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── the player's token: their champion, standing over the next stop ── */
+:root[data-ui="poster"] .wt-token {
+  --tk: clamp(40px, calc(var(--dot) * 0.86), 70px);
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--x) * var(--trail-h));
+  top: calc(var(--y) * 100%);
+  width: var(--tk);
+  height: calc(var(--tk) + 10px);
+  margin: calc(var(--hero) / -2 - var(--tk) - 18px) 0 0 calc(var(--tk) / -2);
+  pointer-events: none;
+}
+:root[data-ui="poster"] .wt-token-pin {
+  position: relative;
+  display: block;
+  width: var(--tk);
+  height: var(--tk);
+  border-radius: 50%;
+  border: 3px solid var(--mode-story);
+  background: var(--ink-2);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    3px 4px 0 2px rgba(0, 0, 0, 0.45);
+  animation: wt-bob 2.4s ease-in-out alternate;
+}
+:root[data-ui="poster"] .wt-token-pin > svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+/* Its point, down to the stop. */
+:root[data-ui="poster"] .wt-token-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 12px;
+  height: 9px;
+  margin: 1px 0 0 -6px;
+  background: var(--mode-story);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+@keyframes wt-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+/* ── the win's little effects (trail-fx.ts): dust where the token lands,
+   a ring where a stop opens; each fades out as it grows ── */
+:root[data-ui="poster"] .wt-fx {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--x) * var(--trail-h));
+  top: calc(var(--y) * 100%);
+  pointer-events: none;
+}
+:root[data-ui="poster"] .wt-fx.is-dust {
+  width: 10px;
+  height: 10px;
+  /* At the token's feet, on top of the stop's disc. */
+  margin: calc(var(--hero) / -2 - 9px) 0 0 -5px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--trail-dirt) 70%, var(--paper));
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+:root[data-ui="poster"] .wt-fx.is-ring {
+  width: var(--hero);
+  height: var(--hero);
+  margin: calc(var(--hero) / -2) 0 0 calc(var(--hero) / -2);
+  border-radius: 50%;
+  border: 4px solid var(--gold);
+}
+
+/* Low graphics and Reduce motion: the trail stands still. */
+:root[data-ui="poster"] .wt-view.is-still :is(.wt-clouds, .wt-token-pin) {
+  animation: none;
+}
+:root[data-ui="poster"] .wt-view.is-still :is(.wm-stop, .wt-token) {
+  transition: none;
+}
+:root[data-ui="poster"] .wt-view.is-still .wt-birds {
+  display: none;
+}
+:root[data-ui="poster"] .wt-view.is-still .wm-stop.is-next .wm-dot::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* ── the left edge: a soft shade while there is more trail beyond it (the
+   scroll-edge hint; no seam or shadow in the painting) ── */
+:root[data-ui="poster"] .wt-edge {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ink) 35%, transparent),
+    transparent
+  );
+  transition: opacity 0.25s ease-out;
+}
+:root[data-ui="poster"] .wt-view.can-left .wt-edge {
+  opacity: 1;
+}
+
+/* A narrow screen (portrait, a split window): the trail in its box above
+   the card, as the rest of the map is laid out there. */
+@media (max-width: 600px) {
+  :root[data-ui="poster"] .wm-map.wt-view {
+    position: relative;
+    inset: auto;
+    border: 3px solid var(--ink);
+  }
+}
+
+/* The trail's ambient motion loops for as long as it shows (owner, 21 Dec:
+   "có hiệu ứng animation"; docs/ui-themes.md): the clouds, the birds, the
+   token's bob and the next stop's pulse, all fading, only transform and
+   opacity. The one endless rule tests/unit/ui-theme.test.ts allows here;
+   .is-still (Low graphics, Reduce motion) stops them all above. */
+:root[data-ui="poster"] .wt-view :is(.wt-clouds, .wt-birds, .wt-token-pin),
+:root[data-ui="poster"] .wt-view .wm-stop.is-next .wm-dot::after {
+  animation-iteration-count: infinite;
+}
+
+/* The chapter's star chests (chest-bar.ts; docs/story-rewards.md): a slim
+   bar over the sky under the masthead, fixed while the trail pans, so it
+   never passes over a stop. The stars fill it in gold (progress), each
+   chest still to win is gold (a prize), an opened one cream (got), the
+   picked one ringed in cream (chosen), as a picked stop is. The count is
+   bare words (rule 4); the chests are buttons, 44 px each. */
+:root[data-ui="poster"] .wm-body > .wt-chests {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 0 4px;
+}
+:root[data-ui="poster"] .wt-chests-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+  font: 800 calc(14px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .wt-chests-count .wm-star {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink));
+}
+:root[data-ui="poster"] .wt-chests-track {
+  position: relative;
+  width: clamp(200px, 26vw, 320px);
+  height: 44px;
+  /* Room on the right for the last chest, centred on the end. */
+  margin-right: 22px;
+}
+:root[data-ui="poster"] .wt-chests-track::before,
+:root[data-ui="poster"] .wt-chests-fill {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 8px;
+  transform: translateY(-50%);
+  border-radius: 4px;
+}
+:root[data-ui="poster"] .wt-chests-track::before {
+  right: 0;
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+:root[data-ui="poster"] .wt-chests-fill {
+  width: calc(var(--fill) * 100%);
+  background: var(--gold);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 30%, transparent);
+}
+:root[data-ui="poster"] .wt-chest {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  width: 44px;
+  height: 44px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .wt-chest-art {
+  width: 32px;
+  height: 28px;
+  margin-top: -6px;
+  overflow: visible;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.45));
+}
+:root[data-ui="poster"] .wt-chest-art path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  fill: var(--gold);
+}
+:root[data-ui="poster"] .wt-chest-art .wt-chest-band {
+  fill: none;
+}
+:root[data-ui="poster"] .wt-chest-art .wt-chest-lock {
+  fill: var(--paper);
+  stroke-width: 1.5;
+}
+:root[data-ui="poster"] .wt-chest-art.is-open path {
+  fill: var(--paper);
+}
+:root[data-ui="poster"] .wt-chest-art.is-open .wt-chest-mouth {
+  fill: var(--ink);
+}
+:root[data-ui="poster"] .wt-chest-art.is-open .wt-chest-glint {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .wt-chest b {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  transform: translateX(-50%);
+  color: var(--paper);
+  font: 800 calc(11px * var(--text-scale, 1)) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .wt-chest.is-picked {
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 6px var(--paper);
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+:root[data-ui="poster"] .wt-chest:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  :root[data-ui="poster"] .wm-body > .wt-chests {
+    margin: 8px 0 0 10px;
+  }
+}
+/* A large screen: the bar grows with the map's words (story-map.css). */
+@media (min-width: 1100px) and (min-height: 640px) {
+  :root[data-ui="poster"] .wm-body > .wt-chests {
+    gap: 16px;
+    margin-top: 8px;
+  }
+  :root[data-ui="poster"] .wt-chests-count {
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wt-chests-count .wm-star {
+    width: 20px;
+    height: 20px;
+  }
+  :root[data-ui="poster"] .wt-chests-track {
+    width: 380px;
+    height: 60px;
+    margin-right: 30px;
+  }
+  :root[data-ui="poster"] .wt-chests-track::before,
+  :root[data-ui="poster"] .wt-chests-fill {
+    height: 10px;
+  }
+  :root[data-ui="poster"] .wt-chest {
+    width: 60px;
+    height: 60px;
+  }
+  :root[data-ui="poster"] .wt-chest-art {
+    width: 44px;
+    height: 38px;
+    margin-top: -8px;
+  }
+  :root[data-ui="poster"] .wt-chest b {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}

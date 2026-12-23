@@ -1,0 +1,148 @@
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  castingHand,
+  drawCastLight,
+} from "../../apps/client/src/champion-redesign/cast-light";
+import {
+  creatureSvgRenderer,
+  proportioned,
+} from "../../apps/client/src/creature-design";
+import { drawnShapes } from "../../apps/client/src/skins/svg-points";
+import { fakeRig, type Drawn } from "./fake-rig";
+
+vi.mock("phaser", () => ({ default: {} }));
+const IDS = Object.keys(CHARACTERS) as CharacterId[];
+afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
+
+const START = 50_000;
+/** Every frame of a basic attack, from just before it to well after. */
+function basic(id: CharacterId) {
+  const { frame, start } = fakeRig(id);
+  frame(START - 16);
+  start("basic", START);
+  return Array.from({ length: 40 }, (_, at) => frame(START + at * 16));
+}
+/** Today's pale ring where a move leaves. */
+const rings = (frame: Drawn[]) =>
+  frame.filter(([name]) => name === "strokeCircle").length;
+/**
+ * How bright the light at its hand is: the white heart of a stack of fills
+ * round one point, the outermost in the champion's own color.
+ */
+function light(frame: Drawn[], color: number) {
+  const fills = frame.flatMap(([name, args], i) =>
+    name === "fillStyle" && frame[i + 1]?.[0] === "fillCircle"
+      ? [{ color: args[0], alpha: args[1], at: frame[i + 1][1].join() }]
+      : [],
+  );
+  const where = (at: string) => at.split(",").slice(0, 2).join();
+  return fills.reduce(
+    (most, fill) =>
+      fill.color === 0xffffff &&
+      fills.some((f) => f.color === color && where(f.at) === where(fill.at))
+        ? Math.max(most, fill.alpha)
+        : most,
+    0,
+  );
+}
+
+/** The furthest a hand's light may start from a drawn edge of its part. */
+const NEAR = 8;
+
+describe("where a redesigned champion casts from", () => {
+  it.each(IDS)("%s: is on its hand, fin, wing or grip in every view", (id) => {
+    const design = POLISHED[id]!;
+    useRedesign(id, design);
+    for (const dir of ["down", "left", "up"] as const) {
+      const { part, at } = castingHand(design, dir),
+        [x, y] = proportioned(part, ...at),
+        reach = [...drawnShapes(creatureSvgRenderer(id, dir)(part))].flat();
+      const nearest = Math.min(
+        ...reach.map(([px, py]) => Math.hypot(px - x, py - y)),
+      );
+      expect(nearest, `${dir}: from its ${part}`).toBeLessThan(NEAR);
+    }
+  });
+});
+
+/** From behind, their hand or wing is out past the body, light and all. */
+const HAND_OUT: CharacterId[] = ["mossloth", "duskveil", "coilemur"];
+type Move = "basic" | "skill1" | "skill3";
+/** Facing away, up the court. */
+const BACK = -Math.PI / 2;
+
+describe("a redesigned champion's cast", () => {
+  /** Whether its light lies over the body, under it or both, mid-cast. */
+  const over = (id: CharacterId, angle: number, move: Move = "basic") => {
+    const { frame, start, depth } = fakeRig(id);
+    frame(START - 16, { angle });
+    start(move, START);
+    frame(START + 90, { angle });
+    const drawn = frame(START + 110, { angle });
+    return [true, false].filter((front) =>
+      light(
+        drawn.filter(([, , at]) => at > depth() === front),
+        CHARACTERS[id].color,
+      ),
+    );
+  };
+
+  it.each(IDS)("%s: shines from in front of its body, in every view", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    // Facing you or side on, the light is before the body; from behind the
+    // body, shell and tail are before the light, so it shows past the outline.
+    expect(over(id, Math.PI / 2), "front").toEqual([true]);
+    expect(over(id, 0), "side").toEqual([true]);
+    expect(over(id, BACK), "back").toEqual([HAND_OUT.includes(id)]);
+  });
+  it.each([
+    ["mossloth", "skill1"],
+    ["coilemur", "skill1"],
+    ["duskveil", "skill3"],
+  ] as const)(
+    "%s: %s holds the hand in, so its light is behind",
+    (id, move) => {
+      useRedesign(id, POLISHED[id]!);
+      expect(over(id, BACK, move)).toEqual([false]);
+    },
+  );
+
+  it.each([6, 9, 12])(
+    "radius %i: is one soft light, with no bands",
+    (radius) => {
+      const sizes: number[] = [],
+        alphas: number[] = [];
+      const brush = {
+        fillStyle: (_: number, alpha: number) => (alphas.push(alpha), brush),
+        fillCircle: (_x: number, _y: number, r: number) => (
+          sizes.push(r),
+          brush
+        ),
+      };
+      drawCastLight(brush, [0, 0], { color: 0xff6633, radius, lit: 1 });
+      // Each step is under a pixel wide; the edge starts from almost nothing.
+      for (let i = 1; i < sizes.length; i++)
+        expect(sizes[i - 1] - sizes[i]).toBeLessThan(1);
+      expect(alphas[0]).toBeLessThan(0.03);
+    },
+  );
+
+  it.each(IDS)("%s: has a light at the hand in place of the ring", (id) => {
+    const today = basic(id);
+    useRedesign(id, POLISHED[id]!);
+    const now = basic(id);
+    expect(Math.max(...today.map(rings))).toBeGreaterThan(
+      Math.max(...now.map(rings)),
+    );
+    const { color } = CHARACTERS[id],
+      lit = now.map((frame) => light(frame, color));
+    expect(Math.max(...lit)).toBeGreaterThan(0.3);
+    // It swells and fades, and is gone after.
+    for (let i = 1; i < lit.length; i++)
+      expect(Math.abs(lit[i] - lit[i - 1])).toBeLessThan(0.25);
+    expect(lit.at(-1)).toBe(0);
+  });
+});

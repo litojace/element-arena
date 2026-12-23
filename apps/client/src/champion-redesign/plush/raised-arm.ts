@@ -1,0 +1,104 @@
+import { dot, group, line } from "../kit";
+import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
+import { raisedSleeve } from "./sleeve";
+import type { Fur, Kit } from "./soft";
+
+/**
+ * A paw raised in a cheer, a wave or a throw. At rest the soft champions fold
+ * their arms on their bellies, and a folded arm that turns outward lets its
+ * paw hang; so a raised arm has its own drawing, straight, the paw open. The
+ * rig changes over by the arm's angle (rig-limbs.ts, `reachLimbs`).
+ *
+ * Drawn from the shoulder at (0, 0) down to the toes.
+ */
+const EDGE =
+  "M4 -7Q10 -3 8.6 6Q7.8 12 9.4 17Q13.6 22 12.4 28Q10.6 33.4 6 31.6Q4 37 0 36.8Q-4 37 -6 31.6Q-10.6 33.4 -12.4 28Q-13.6 22 -9.4 17Q-7.8 12 -8.6 6Q-10 -3 -4 -7";
+/** Where a band goes round the wrist, from the shoulder. */
+export const RAISED_WRIST = 15.5;
+/** Three digging claws at the ends of the toes. */
+export const RAISED_CLAWS = "M-8.6 31v5.6M0 35.4v6M8.6 31v5.6";
+
+/**
+ * Where the skins' small held things go (ArmSeat): between the paws folded on
+ * the belly, and up on the open palm. A raised arm turns about this far, so
+ * what it holds is turned back as much.
+ */
+export const IN_PAWS: NonNullable<Redesign["armSeat"]> = {
+  down: { rest: [100, 150], raised: [113.8, 156], turn: 95 },
+  left: { rest: [78, 146], raised: [90, 151], turn: -90 },
+};
+
+interface RaisedArm {
+  fur: Pick<Fur, "lit" | "coat" | "mid" | "ink">;
+  /** The soft pad in the palm. */
+  pad: string;
+  /** Worn or grown on the arm, in its own space: the shoulder at (0, 0). */
+  worn?: string;
+  /** A costume's sleeve, under what is worn on it. */
+  sleeve?: Sleeve | null;
+  /** Behind the paw: claws. */
+  under?: string;
+  /** The shoulder from the front, on the viewer's right, and in profile. */
+  shoulder?: {
+    front: readonly [number, number];
+    side: readonly [number, number];
+  };
+  /** How big, beside the shared build's. */
+  size?: number;
+}
+/** In profile the resting paw lies forward: the raised arm starts from there. */
+const SIDE_TURN = 38;
+
+/** Both arms as they look raised, for one view. */
+export function raisedArms(
+  k: Kit,
+  dir: RedesignView,
+  {
+    fur,
+    pad,
+    worn = "",
+    sleeve,
+    under = "",
+    shoulder = { front: [116, 126], side: [105, 126] },
+    size = 1,
+  }: RaisedArm,
+): Layers {
+  const coat = k.linear(
+    "raised",
+    [0, -8, 0, 36],
+    [
+      [0, fur.mid],
+      [0.55, fur.coat],
+      [1, fur.lit],
+    ],
+  );
+  // The palm faces the viewer from the front only.
+  const palm =
+    dir !== "down"
+      ? ""
+      : dot(0, 25.4, 4.8, 3.9, pad, 0.95) +
+        dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
+        dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
+  const arm =
+    under +
+    k.form(
+      `${EDGE}Z`,
+      coat,
+      palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
+      { outline: EDGE },
+    ) +
+    (sleeve ? raisedSleeve(k, sleeve) : "") +
+    worn;
+  const [x, y] = shoulder.front;
+  if (dir === "left")
+    return {
+      armR: group(
+        arm,
+        `translate(${shoulder.side.join(" ")}) rotate(${SIDE_TURN}) scale(${size})`,
+      ),
+    };
+  return {
+    armL: group(arm, `translate(${200 - x} ${y}) scale(${-size} ${size})`),
+    armR: group(arm, `translate(${x} ${y}) scale(${size})`),
+  };
+}
