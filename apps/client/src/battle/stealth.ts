@@ -43,14 +43,12 @@ export const showsHidden = (
  * screen has seen it.
  */
 export function whereSeen(
-  viewer: () => Viewer,
-  fighter: () => Fighter | undefined,
+  hidden: () => boolean,
   drawnAt: () => Vec | undefined,
 ): () => Vec | undefined {
   let seen: Vec | undefined;
   return () => {
-    const p = fighter();
-    if (p && hiddenFrom(viewer(), p)) return seen;
+    if (hidden()) return seen;
     const at = drawnAt();
     // Copied: the scene keeps moving the fighter's own place while it hides.
     seen = at && { x: at.x, y: at.y };
@@ -59,8 +57,9 @@ export function whereSeen(
 }
 
 /**
- * Where a healing ray ends: at the ally it is tied to, or at `from` when its
- * caster heals itself. Nowhere when this screen does not show that ally.
+ * Where a line from a caster to who it holds ends (a healing ray, a stream, a
+ * wire): at that fighter, or at `from` when its caster heals itself. Nowhere
+ * when this screen does not show them.
  */
 export function rayEnd(
   viewer: Viewer,

@@ -45,7 +45,7 @@ import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
-import { showsHidden, whereSeen } from "./stealth";
+import { hiddenFrom, showsHidden, whereSeen } from "./stealth";
 import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
@@ -291,8 +291,10 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       // Where the caster is drawn now (smoothed, and predicted for you).
       caster
         ? whereSeen(
-            thisScreen,
-            () => state?.players.find((p) => p.id === caster),
+            () => {
+              const p = state?.players.find((q) => q.id === caster);
+              return !!p && hiddenFrom(thisScreen(), p);
+            },
             () => this.positions.get(caster),
           )
         : undefined,

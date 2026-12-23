@@ -178,10 +178,11 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
-import { hiddenFrom, linkedPair, rayEnd } from "./stealth";
+import { hiddenFrom, linkedPair } from "./stealth";
 import { thisScreen } from "./this-screen";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
+import { drawTether } from "./tethers";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -3292,57 +3293,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           live,
         );
       }
-      // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
-      // Sunlink: the ray of sun to the ally it heals.
-      const linked =
-        serverPlayer.tether &&
-        CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
-      const wire = linked?.yank;
-      if (serverPlayer.tether && linked?.ally) {
-        const { target } = serverPlayer.tether,
-          to = rayEnd(
-            viewer,
-            serverPlayer,
-            { x, y: y - jump },
-            state.players.find((ally) => ally.id === target),
-            this.positions,
-          );
-        if (to)
-          kit.drawSunlink(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
-      } else if (serverPlayer.tether && wire) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawLiveWire(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-            Math.hypot(to.x - x, to.y - y) / wire.at,
-          );
-      } else if (serverPlayer.tether) {
-        const to = this.positions.get(serverPlayer.tether.target);
-        if (to)
-          kit.drawSiphon(
-            this,
-            x,
-            y - jump,
-            to.x,
-            to.y,
-            reducedMotion ? 0 : _time,
-            CHARACTERS[p.character].color,
-          );
-      }
+      drawTether(this, {
+        viewer,
+        caster: serverPlayer,
+        at: { x, y },
+        lift: jump,
+        now: reducedMotion ? 0 : _time,
+      });
       // Mind Maze: little question marks circling its head while confused.
       if (
         serverPlayer.statuses.some(
