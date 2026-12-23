@@ -13,7 +13,7 @@
     <title>TussleTails：在浏览器里开打的实时萌兽对战</title>
     <meta
       name="description"
-      content="和好友来一场实时萌兽对战：18 只原创萌兽、9 种属性，单挑、2v2、大乱斗，还有团本首领。浏览器里免费玩。"
+      content="和好友来一场实时萌兽对战：18 只原创萌兽、9 种属性，单挑、2v2、大乱斗，还有团本首领。App Store 和浏览器里都能免费玩。"
     />
     <link rel="canonical" href="https://tussletails.com/zh-Hans/" />
     <!-- alternates:start -->
@@ -44,7 +44,7 @@
     <meta property="og:title" content="TussleTails：实时萌兽对战" />
     <meta
       property="og:description"
-      content="18 只原创萌兽、9 种属性，实时单挑、组队混战和团本首领。浏览器里免费玩。"
+      content="18 只原创萌兽、9 种属性，实时单挑、组队混战和团本首领。App Store 和浏览器里都能免费玩。"
     />
     <meta property="og:url" content="https://tussletails.com/zh-Hans/" />
     <meta property="og:image" content="https://tussletails.com/og.jpg" />
@@ -58,7 +58,7 @@
     <meta name="twitter:title" content="TussleTails：实时萌兽对战" />
     <meta
       name="twitter:description"
-      content="18 只原创萌兽、9 种属性，实时单挑、组队混战和团本首领。浏览器里免费玩。"
+      content="18 只原创萌兽、9 种属性，实时单挑、组队混战和团本首领。App Store 和浏览器里都能免费玩。"
     />
     <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
 
@@ -89,6 +89,7 @@
     <link rel="stylesheet" href="../polish.css" />
     <link rel="stylesheet" href="../lang.css" />
     <script src="../lang.js"></script>
+    <script src="../device.js"></script>
     <script src="../site.js" defer></script>
     <script src="../backdrop.js" defer></script>
     <script src="../count-up.js" defer></script>
@@ -101,9 +102,10 @@
         "name": "TussleTails",
         "url": "https://tussletails.com/",
         "image": "https://tussletails.com/og.jpg",
-        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "installUrl": "https://apps.apple.com/app/id6834571864",
+        "description": "Real-time creature battles on iPhone, iPad and in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
         "genre": ["Action", "Fighting", "Multiplayer"],
-        "gamePlatform": ["Web browser"],
+        "gamePlatform": ["Web browser", "iOS", "iPadOS"],
         "playMode": ["MultiPlayer", "SinglePlayer"],
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -140,8 +142,19 @@
           <a href="#mobile">手机版</a>
           <a class="nav-wide" href="/account/">账号</a>
         </nav>
-        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+        <!-- The bar's one gold button: the App Store on an iPhone or iPad,
+             the game itself everywhere else (device.js). -->
+        <a
+          class="btn btn-play btn-sm"
+          href="https://play.tussletails.com/"
+          data-not-ios
           >马上开玩</a
+        >
+        <a
+          class="btn btn-play btn-sm"
+          href="https://apps.apple.com/app/id6834571864"
+          data-ios
+          >获取 App</a
         >
       </div>
     </header>
@@ -562,25 +575,46 @@
             里闪避、冲刺，打出你的连招。
           </p>
           <div class="cta">
-            <a class="btn btn-play" href="https://play.tussletails.com/"
+            <!-- Each device's way in first (device.js): the badge on an
+                 iPhone or iPad, Play now elsewhere with the badge beside it. -->
+            <a
+              class="btn btn-play"
+              href="https://play.tussletails.com/"
+              data-not-ios
               >马上开玩
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
+            <!-- Apple's official badge, its file unchanged, the page's only
+                 one (docs/website.md, "The iPhone and iPad app").
+                 site-i18n.ts puts in each language's own. -->
+            <a
+              class="store-badge"
+              href="https://apps.apple.com/app/id6834571864"
+              ><img
+                src="../badges/app-store-zh-Hans.svg"
+                alt="App Store 下载"
+                width="109"
+                height="40"
+            /></a>
             <a
               class="btn btn-ghost"
-              href="#champions"
-              data-not-ios
-              data-not-android
-              >英雄</a
+              href="https://play.tussletails.com/"
+              data-ios
+              >在浏览器里玩</a
             >
-            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
-                 of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden
-              >获取 App</a
-            >
-            <a class="btn btn-ghost" href="#android-install" data-android hidden
+            <a class="btn btn-ghost" href="#android-install" data-android
               >Android 版</a
             >
+            <!-- On a computer with room for it (site.css): the badge's link
+                 for the phone in the reader's hand (tools/app-qr.ts). -->
+            <p class="app-qr" data-not-ios data-not-android>
+              <img
+                src="../img/app-qr.svg"
+                alt="前往 App Store 下载 TussleTails 的二维码"
+                width="41"
+                height="41"
+              /><span>用 iPhone 或 iPad 扫一扫</span>
+            </p>
           </div>
         </div>
         <!-- What's new, each pointing at where the page shows it (site.js
@@ -597,7 +631,8 @@
           </ul>
         </div>
         <p class="fine">
-          手机、平板、电脑的浏览器里都能免费玩，不用下载。新内容一直在上，每次更新你的进度都稳稳保留。
+          iPhone 和 iPad 上 App Store
+          免费下载，其他设备打开浏览器就能免费玩。新内容一直在上，每次更新你的进度都稳稳保留。
         </p>
       </section>
 
@@ -3783,8 +3818,8 @@
               <div class="extra-tx">
                 <h3 class="lines-cjk">你的专属小窝</h3>
                 <p>
-                  选好你的大厅窝在哪间屋。8 个小窝：3 个免费，2
-                  个随等级解锁，还有 3 个在商店。组队时大家都在队长的小窝里玩。
+                  选好你的大厅窝在哪间屋。8 个小窝：3 个免费，3
+                  个随等级解锁，还有 2 个在商店。组队时大家都在队长的小窝里玩。
                 </p>
               </div>
               <div class="plaza-show den-show">
@@ -3981,7 +4016,7 @@
                       />
                     </picture>
                     <figcaption>
-                      <b>雪山小屋</b><span>商店有售</span>
+                      <b>雪山小屋</b><span>Lv 15 解锁</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -4217,16 +4252,26 @@
               </p>
             </header>
             <div class="cta">
-              <a class="btn btn-play" href="https://play.tussletails.com/"
-                >在浏览器里玩</a
+              <!-- Gold is this device's main way in, as in the hero. -->
+              <a
+                class="btn btn-play"
+                href="https://apps.apple.com/app/id6834571864"
+                data-ios
+                >获取 App</a
               >
-              <!-- On an Android phone only (site.js). An iPhone has the App
-                   Store badge below. -->
               <a
                 class="btn btn-ghost"
-                href="#android-install"
-                data-android
-                hidden
+                href="https://play.tussletails.com/"
+                data-ios
+                >在浏览器里玩</a
+              >
+              <a
+                class="btn btn-play"
+                href="https://play.tussletails.com/"
+                data-not-ios
+                >在浏览器里玩</a
+              >
+              <a class="btn btn-ghost" href="#android-install" data-android
                 >在 Android 上安装</a
               >
             </div>
@@ -4295,9 +4340,9 @@
               />
             </figure>
             <ul class="stores" aria-label="获取 App">
-              <!-- On the App Store since 21 Dec 2026: Apple's official badge,
-                   its file unchanged (docs/website.md, "The iPhone and iPad
-                   app"). site-i18n.ts puts in each language's own. -->
+              <!-- On the App Store since 21 Dec 2026. A link in words: Apple
+                   allows one badge to a layout, and the hero has it
+                   (docs/website.md, "The iPhone and iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4309,16 +4354,13 @@
                 />
                 <span class="store-k">现已上线</span
                 ><span class="store-n is-apple">iPhone</span
-                ><a
-                  class="store-badge"
-                  href="https://apps.apple.com/app/id6834571864"
-                  ><img
-                    src="../badges/app-store-zh-Hans.svg"
-                    alt="App Store 下载"
-                    width="109"
-                    height="40"
-                    loading="lazy"
-                /></a>
+                ><span class="store-d" data-i18n="block"
+                  >在
+                  <a href="https://apps.apple.com/app/id6834571864"
+                    >App Store</a
+                  >
+                  免费下载 iPhone 和 iPad 版</span
+                >
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
                    as a web app (docs/mobile-pwa.md), so two steps, no store. -->

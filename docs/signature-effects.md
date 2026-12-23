@@ -35,10 +35,6 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 | Timing curves (fades, pops, eases)            | `skins/fx-timing.ts`               |
 | Ultimates redrawn as scenes, a file each      | `apps/client/src/ultimate-fx/`     |
 
-Rockslide Flex is the one scene that moves the fighter: the rig lifts the body
-by the pile's own height (`pileHeight` in `signature/rockslide.ts`), so the feet
-stay on its top slab.
-
 Shared pieces are tools, never the finished look. A new entrance is a
 `DrawnEntrance` (`length`, `still` for its thumbnail, `reach`, `draw`), a new
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
@@ -66,10 +62,6 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it                         |
 | Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float                             |
 | Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                                        |
-| Portal (`portal-entrance`)                       | entrance | an upright door of light screws open beside you                                            |
-| Firecracker (`festival-entrance`)                | entrance | red cracker strings on bamboo poles pop from the bottom up                                 |
-| Flurry (`winter-entrance`)                       | entrance | a whirl of snow spins down into a drift round your feet                                    |
-| Wind-up (`steamworks-entrance`)                  | entrance | a toy key winds two brass cogs, click by click, till steam blows                           |
 | Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                                       |
 | Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                                          |
 | Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool                               |
@@ -78,21 +70,6 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps                                |
 | Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater                               |
 | Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor                            |
-| Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot                                   |
-| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk                                   |
-| Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks                             |
-| Twin Spark (`twin-spark`)                        | victory  | two thunder-jellies bump heads, spark, and bounce apart, dizzy                             |
-| Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away                           |
-| Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl                           |
-| Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows                         |
-| Fireworks (`festival-victory`)                   | victory  | two rockets climb out of paper tubes: a red peony, a gold willow                           |
-| Flower-shower (`garden-victory`)                 | victory  | whole blossoms twirl down, heap at the feet, blow away                                     |
-| Clock-tower (`steamworks-victory`)               | victory  | a brick clock tower grinds up; at twelve its bell rings thrice                             |
-| Trophy (`trophy-victory`)                        | victory  | a gold cup with silk ribbons rises and brims with stars                                    |
-| Balloon (`balloon-victory`)                      | victory  | two bunches of balloons bob up, are let go and get small                                   |
-| Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it                                    |
-| Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow                             |
-| Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage                              |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                         |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor  |
 | Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a braided column melts it, a drake winding up it  |

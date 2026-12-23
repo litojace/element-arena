@@ -3,7 +3,7 @@
 // Echo's name, an ally's title; and an ally's line mid-fight stays in the
 // callout for a few seconds, then gives the row back.
 import { beforeEach, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   recentStoryLine,
@@ -14,7 +14,10 @@ import {
 import { localizeStoryNames } from "../../apps/client/src/story/story-names";
 import { setLocale } from "../../apps/client/src/i18n";
 import { LOCALES } from "../../apps/client/src/i18n/all";
-import { STORY_LINES } from "../../packages/shared/src/story/lines";
+import {
+  STORY_LINES,
+  STORY_LINES_BY_CHAPTER,
+} from "../../packages/shared/src/story/lines";
 import {
   STORY_ALLY_TITLE,
   storyEchoName,
@@ -39,16 +42,28 @@ describe("the story's lines", () => {
     }
   });
 
+  it("share no key and no words between chapters", () => {
+    // A line is known by its words, and its translation by its key.
+    const entries = STORY_LINES_BY_CHAPTER.flatMap((c) => Object.entries(c));
+    const keys = entries.map(([key]) => key);
+    const words = entries.map(([, line]) => line);
+    expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
+    expect(words.filter((w, i) => words.indexOf(w) !== i)).toEqual([]);
+  });
+
   it("are the words the server sends (no line written out by hand)", () => {
-    const server = readFileSync(
-      join(__dirname, "../../apps/server/src/raid-story-cragmuff.ts"),
-      "utf8",
+    const folder = join(__dirname, "../../apps/server/src/story/keepers");
+    const files = readdirSync(folder).map((name) =>
+      readFileSync(join(folder, name), "utf8"),
     );
-    // Every message the phase and the allies send comes from STORY_LINES.
-    expect(server).not.toMatch(/message = ["`]/);
-    expect(server).not.toMatch(/say\([^;]*["`][^"`]*: [^"`]*["`]\);/);
+    // Every message a Keeper and its allies send comes from STORY_LINES.
+    for (const server of files) {
+      expect(server).not.toMatch(/message = ["`]/);
+      expect(server).not.toMatch(/say\([^;]*["`][^"`]*: [^"`]*["`]\);/);
+    }
+    const all = files.join("\n");
     for (const key of Object.keys(STORY_LINES))
-      expect(server, key).toContain(`STORY_LINES.${key}`);
+      expect(all, key).toContain(`STORY_LINES.${key}`);
   });
 
   it("stay in the callout a few seconds after an ally says one, then give it back", async () => {
