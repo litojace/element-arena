@@ -299,7 +299,7 @@ const lines: Lines<typeof storyC5> = {
   "story.name.c5-t2": "El destello",
   "story.name.c5-t3": "El jardín de los espejos",
   "story.name.c5-t4": "Bajo el reflector",
-  "story.name.c5-t5": "Lanzas de prisma",
+  "story.name.c5-t5": "Lanzas prisma",
   "story.name.c5-t6": "Desde muy, muy lejos",
   "story.name.c5-t8": "Energía de protagonista",
   "story.name.c5-s2": "Cambio de vestuario",

@@ -277,7 +277,7 @@ const lines: Lines<typeof storyC5> = {
   "story.name.c5-t2": "섬광",
   "story.name.c5-t3": "거울 정원",
   "story.name.c5-t4": "스포트라이트",
-  "story.name.c5-t5": "프리즘 빛줄기",
+  "story.name.c5-t5": "프리즘 창",
   "story.name.c5-t6": "아주 먼 곳에서",
   "story.name.c5-t8": "주인공은 나야 나",
   "story.name.c5-s2": "의상 체인지",

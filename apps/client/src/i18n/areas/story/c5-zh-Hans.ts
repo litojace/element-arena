@@ -228,7 +228,7 @@ const lines: Lines<typeof storyC5> = {
   "story.name.c5-t2": "强光",
   "story.name.c5-t3": "镜子花园",
   "story.name.c5-t4": "聚光灯下",
-  "story.name.c5-t5": "棱镜长枪",
+  "story.name.c5-t5": "棱光长枪",
   "story.name.c5-t6": "隔着老远",
   "story.name.c5-t8": "主角光环",
   "story.name.c5-s2": "换装时间",
