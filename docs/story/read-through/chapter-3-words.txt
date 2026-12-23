@@ -402,9 +402,9 @@ ko: 뭐든 다 아는 부엉이를 알아요. 안 알려 줘서 문제지만요.
 = story.ch3.teahouse.title | title
 en: Hush
 vi: Suỵt
-es: Silencio
-zh: 嘘
-ja: しーっ
+es: Shhh
+zh: 噤声
+ja: シーッ
 ko: 쉿
 = story.ch3.teahouse.ask | Duskveil
 en: Mystowl! Which one's the real Inkpurr? And who's the gardener?

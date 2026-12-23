@@ -8,7 +8,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _same_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _same_ | Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho. | 如今它跑调了。三只守音兽已经找回了音，可还是没好多少。 | 如今它跑调了。三只守音兽已经找回了自己的音，可还是没好多少。 |
+| caption | _same_ | Ahora desafina. Tres Guardianes ya volvieron a afinar. No sirve de mucho. | _same_ | 如今它跑调了。三只守音兽已经找回了自己的音，可还是没好多少。 |
 
 ### Opening · Previously, page 2
 
@@ -40,14 +40,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Auralynx | _same_ | Snoozaku bostezó. Se ha estado comiendo las pesadillas de todos. | _same_ | Snoozaku打了个哈欠。它一直在吃大家的噩梦。 |
 | Auralynx | _same_ | Desde que el Son desafina, hay muchas. Comió tanto que no puede despertar. | _same_ | 共鸣跑调以后，噩梦多得很。它吃得太撑，醒不过来。 |
 | Auralynx | _same_ | Es nuestro Guardián. Mientras duerma, el sueño nos gana. Ve a despertarlo. | _same_ | 它是我们的守音兽。它不醒，谁都清醒不了多久。上去叫醒它吧。 |
-| Auralynx | _same_ | El Son suena como una frase a la que le falta la última palabra. | 共鸣听起来，像一句话少了最后一个词。 | 共鸣听起来，像一句话少了最后一个字。 |
+| Auralynx | _same_ | El Son suena como una frase a la que le falta la última palabra. | _same_ | 共鸣听起来，像一句话少了最后一个字。 |
 
 ### Opening · catch me
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Astrabun | _same_ | ¡Sé por dónde subir! ¿Que por qué siempre ando a saltos? Larga historia. | _same_ | 上去的路我知道！为什么我老是跳来跳去？说来话长。 |
-| Astrabun | _same_ | ¡En fin! Parpadeas y ya no estoy. Literal. | 不说这个！一眨眼我就不见了。字面意思。 | 不说这个！一眨眼，我就没影了。真的没影哦。 |
+| Astrabun | _same_ | ¡En fin! Parpadeas y ya no estoy. Literal. | _same_ | 不说这个！一眨眼，我就没影了。真的没影哦。 |
 | Astrabun | _same_ | ¡Atrápame y te lo explico! | _same_ | 抓到我就告诉你！ |
 
 ### After stage T1 · It Leaked
@@ -88,7 +88,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | Al borde del pueblo, Dew cuida los sueños bonitos de todos. | _same_ | 小镇边上，Dew照看着大家的好梦。 |
 | Dew | _same_ | Los sueños bonitos se— | _same_ | 那些好梦都—— |
 | Dew | _same_ | —están escapando. Perdón. Yo siempre madrugo. | _same_ | ——飘走了。对不起。我平时起得很早的。 |
-| Dew | _same_ | Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos. | 而且回响正在追它们，就是以前切磋留下来的那种分身。 | 而且回响正在追它们，就是以前切磋留下来的残影。 |
+| Dew | _same_ | Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos. | _same_ | 而且回响正在追它们，就是以前切磋留下来的残影。 |
 | Dew | _same_ | ¿Me ayudas a traer los sueños de vuelta? | _same_ | 能帮我把好梦带回来吗？ |
 | Astrabun | _same_ | No mires abajo. Yo siempre miro abajo. | _same_ | 别往下看。我老是往下看。 |
 
@@ -122,7 +122,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Mystowl | _same_ | Así me pongo cuando lo veo todo. Hasta yo me caigo mal. | _same_ | 刚才那个就是我，什么都看得见。连我自己都嫌烦。 |
-| Mystowl | También sé lo que harás ahora. Demuéstrame que no. Por favor. | También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor. | _same_ | 你接下来要做什么，我也知道。让我猜错一次吧。拜托。 |
+| Mystowl | _same_ | También sé lo que harás ahora. Demuéstrame que me equivoco. Por favor. | _same_ | 你接下来要做什么，我也知道。让我猜错一次吧。拜托。 |
 
 ### After stage T6 · Didn't See That Coming
 
@@ -144,10 +144,10 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Astrabun | _same_ | Dije que te lo explicaría. Bueno. Esa es mi casa. Allá arriba. | _same_ | 我说过会解释的。喏，那是我家。在那上面。 |
 | Astrabun | _same_ | Si paro, la extraño. Así que no paro. | _same_ | 一坐下来，我就想家。所以我不坐下来。 |
-| Astrabun | _same_ | Pero el mochi no se hace a saltos. Alguien tiene que quedarse. | 可是做麻糬，就得坐得住。 | 可是做麻薯，就得坐得住。 |
+| Astrabun | _same_ | Pero el mochi no se hace a saltos. Alguien tiene que quedarse. | _same_ | 可是做麻薯，就得坐得住。 |
 | Astrabun | _same_ | Y nadie le ha llevado nunca nada rico a Snoozaku. | _same_ | 而且，从来没有谁给Snoozaku带过好吃的。 |
-| Astrabun | _same_ | Así que voy a hacer mochi. Toda la noche. ¿Me cuidas el mortero? | 所以我要捣麻糬，捣一整晚。帮我守着石臼？ | 所以我要捣麻薯，捣一整晚。帮我守着石臼？ |
-| Mystowl | _same_ | Preveo pesadillas. Olieron el mochi. Todas. | 我预见到噩梦。它们闻到麻糬香了。一个不落，全来了。 | 我预见到噩梦。它们闻到麻薯香了。一个不落，全来了。 |
+| Astrabun | _same_ | Así que voy a hacer mochi. Toda la noche. ¿Me cuidas el mortero? | _same_ | 所以我要捣麻薯，捣一整晚。帮我守着石臼？ |
+| Mystowl | _same_ | Preveo pesadillas. Olieron el mochi. Todas. | _same_ | 我预见到噩梦。它们闻到麻薯香了。一个不落，全来了。 |
 
 ### After stage T7 · done (new panel)
 
@@ -170,7 +170,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | Mystowl | _same_ | Despierta cuando alguien camina por su sueño. | _same_ | 只要有人穿过它的梦，它就会醒。 |
 | Mystowl | _same_ | En ese no puedo ver. Así que guías tú. Tú eres el Soñador. | _same_ | 那个梦，我看不透。所以你来带路。你就是梦主。 |
-| Astrabun | _same_ | ¡Yo llevo el mochi! | 我带麻糬！ | 我带麻薯！ |
+| Astrabun | _same_ | ¡Yo llevo el mochi! | _same_ | 我带麻薯！ |
 | your reply | _same_ | Yo guío. | _same_ | 我来带路。 |
 | your reply | _same_ | ¿Por qué yo? | _same_ | 为什么是我？ |
 | Mystowl | _same_ | Sin saber el final, me pierdo. Y Astrabun no sabe caminar derecho. | _same_ | 看不到剧透，我就会迷路。Astrabun呢，又走不了直线。 |
@@ -188,7 +188,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Astrabun | _same_ | Prueba esto. Es mochi. | 尝尝这个，是麻糬。 | 尝尝这个，是麻薯。 |
+| Astrabun | _same_ | Prueba esto. Es mochi. | _same_ | 尝尝这个，是麻薯。 |
 | Astrabun | _same_ | No significa nada. Solo está rico. | _same_ | 没别的意思。就是好吃而已。 |
 | caption | _same_ | Era lo primero que comía en semanas que no fuera una pesadilla. | _same_ | 好几个星期以来，它第一次吃到不是噩梦的东西。 |
 
@@ -204,8 +204,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | Olí el mochi desde el Valle. Así que cavé hacia arriba. Bueno, volé. | 在山谷那边就闻到麻糬香了，我就挖上来了。呃，飞上来的。 | 在山谷那边就闻到麻薯香了，我就挖上来了。呃，飞上来的。 |
-| Wombolder | _same_ | ¿La parte que tiembla? La aldea se turna para sentarse ahí. | 晃的那块地方别担心。村里人轮班坐着呢。 | 那块会晃的地方不用担心，村里人正轮班坐在上面压着呢。 |
+| Wombolder | _same_ | Olí el mochi desde el Valle. Así que cavé hacia arriba. Bueno, volé. | _same_ | 在山谷那边就闻到麻薯香了，我就挖上来了。呃，飞上来的。 |
+| Wombolder | _same_ | ¿La parte que tiembla? La aldea se turna para sentarse ahí. | _same_ | 那块会晃的地方不用担心，村里人正轮班坐在上面压着呢。 |
 | Tidefin | _same_ | Esperé el dirigible. Luego me dio hambre. | _same_ | 我等飞艇来着。等着等着就饿了。 |
 
 ### After stage T8 · the note
@@ -220,7 +220,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Guardián del FA volvió a afinar. Van cuatro. Faltan tres. | “发”的守音兽找回了音。这是第四只，还有三只。 | “发”的守音兽找回了自己的音。这是第四只，还有三只。 |
+| caption | _same_ | El Guardián del FA volvió a afinar. Van cuatro. Faltan tres. | _same_ | “发”的守音兽找回了自己的音。这是第四只，还有三只。 |
 
 ### Four Clues · four clues (new first page)
 
@@ -246,7 +246,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Wombolder | _same_ | Algo anda por ahí desafinando el Son. Así que hay que encontrarlo. | 有什么东西到处跑，把共鸣弄跑调了。那咱们就去找到它。 | 有什么东西到处跑，把共鸣弄跑调了。那咱们就去把它找出来。 |
+| Wombolder | _same_ | Algo anda por ahí desafinando el Son. Así que hay que encontrarlo. | _same_ | 有什么东西到处跑，把共鸣弄跑调了。那咱们就去把它找出来。 |
 | Tidefin | _same_ | Y detenerlo. | _same_ | 然后让它停下。 |
 | Auralynx | _same_ | Toda canción tiene notas. Allá afuera hay una equivocada. | _same_ | 每首歌都有音。外面有一个，是错的。 |
 | Astrabun | _same_ | …La nota equivocada. | _same_ | ……错音。 |
@@ -278,7 +278,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | label | _same_ | Aquí Snoozaku pega casi el doble. Sin monedas, pura gloria. | _same_ | 这里的Snoozaku打人疼将近一倍。没有金币，只有荣耀。 |
 | label | _same_ | {title} · SOÑANDO | _same_ | {title} · 梦中 |
-| screen reader | _same_ | una bolita de mochi | 一团麻糬 | 一团麻薯 |
+| screen reader | _same_ | una bolita de mochi | _same_ | 一团麻薯 |
 | Snoozaku | _same_ | Snoozaku: mm… demasiadas… pesadillas… | _same_ | Snoozaku：唔……太多了……噩梦…… |
 | Mystowl | _same_ | Mystowl: Ese sueño es solo suyo. No veo nada ahí. | _same_ | Mystowl：那是它自己的梦。我看不透。 |
 | Astrabun | _same_ | Astrabun: ¡Otra vez! Machaco más fuerte. | _same_ | Astrabun：再来！我捣得更响。 |
@@ -296,7 +296,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | card | _same_ | Cinco sueños bonitos se cayeron por la borda. Tráelos de vuelta. | _same_ | 五个好梦掉下云去了。把它们带回来。 |
 | card | _same_ | Este Eco de Mystowl no tiene sueño y te lanza estrellas. | _same_ | 这个Mystowl清醒得很，还往你头上扔星星。 |
 | card | _same_ | Mystowl sabe lo que harás. Haz otra cosa. | _same_ | Mystowl知道你会怎么做。那就换个做法。 |
-| card | _same_ | Que las pesadillas no toquen el mochi. En toda la noche. | 别让噩梦碰到麻糬。守一整晚。 | 别让噩梦碰到麻薯。守一整晚。 |
+| card | _same_ | Que las pesadillas no toquen el mochi. En toda la noche. | _same_ | 别让噩梦碰到麻薯。守一整晚。 |
 | card | _same_ | Cruza el sueño de Snoozaku. Guía a tus amigos. Y cuida el mochi. | _same_ | 穿过它的梦。带好同伴，看好点心。 |
 
 ### What wins the Keeper's stage, its briefing's goal
@@ -313,7 +313,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Un sueño de poder | _same_ | 变强的梦 |
 | name | _same_ | El sueño de ser grande | _same_ | 变大的梦 |
 | name | _same_ | Cinco sueños perdidos | _same_ | 五个走丢的梦 |
-| name | Estrellas que caen | Lluvia de estrellas | 星星掉下来 | 流星雨 |
+| name | Lluvia de estrellas | Lluvia de Estrellas | _same_ | 流星雨 |
 | name | _same_ | Quien todo lo ve | _same_ | 先知 |
 | name | _same_ | Mochi toda la noche | _same_ | 捣上一整晚 |
 | name | _same_ | Con qué sueña el comesueños | _same_ | 食梦兽会做什么梦 |

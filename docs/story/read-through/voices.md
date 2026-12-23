@@ -173,11 +173,20 @@ line; say so, and it is looked at again.
     (`raid.attack.*`): chapter 4's Falling Stars, chapter 5's Prism Lances,
     chapter 6's Dive Bomb (it was "Ember Dive", the Spire's old name). If
     the raid's name changes, the stage's does too.
+    `tests/unit/i18n-one-name.test.ts` holds any line whose English is only a
+    skill's or an attack's name to the game's name, capitals included. So the
+    Spanish stages are "Lluvia de Estrellas" and "Lluvia de Brasas", and
+    chapter 3's comic "Hush" has the name of Mystowl's skill: "Shhh", 噤声,
+    シーッ. Inside a sentence, "Hush!" stays the everyday word (¡Shh!, 嘘,
+    しーっ).
 19. **es: a story stage is an "etapa",** on the map, the card and the result.
     "Fase" is a raid boss's phase (FASE 1/3), and a Keeper's.
 20. **"You've danced with all of us"** (Cragmuff, `story.finale.walkItThrough`)
     is a tussle in the five other languages. Nobody calls the fights a dance
     before it, so a real dance is what their readers saw.
+21. **es: "terquedad" (chapter 1) and "fríos" (chapter 6) are right.** They only
+    end like Spain's orders, so `tests/unit/spanish-latam.test.ts` needs both
+    in its `NOUNS`, in the branch that brings the lines.
 
 ## Limits a new line must keep
 

@@ -990,7 +990,7 @@ ko: 길 잃은 꿈 다섯 개
 = story.name.c4-t5 | name
 en: Falling Stars
 vi: Sao Rơi
-es: Lluvia de estrellas
+es: Lluvia de Estrellas
 zh: 流星雨
 ja: 流れ星
 ko: 별똥별

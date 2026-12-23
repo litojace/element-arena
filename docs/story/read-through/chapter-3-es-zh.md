@@ -14,13 +14,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | Siete Guardianes sostienen el Son, la canción de fondo del mundo. | _same_ | 共鸣是藏在万物里的一首歌，由七只守音兽守着。 |
-| caption | _same_ | Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco. | 如今它跑调了。两只守音兽已经找回了音。还有五只。 | 如今它跑调了。两只守音兽已经找回了自己的音。还有五只。 |
+| caption | _same_ | Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco. | _same_ | 如今它跑调了。两只守音兽已经找回了自己的音。还有五只。 |
 
 ### Opening · Previously, page 2
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”. | 上回：潮水回家了。旧字条上说，曾有位园丁修好过共鸣。 | 上回：潮水回家了。旧纸条上说，曾有位园丁修好过共鸣。 |
+| caption | _same_ | La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”. | _same_ | 上回：潮水回家了。旧纸条上说，曾有位园丁修好过共鸣。 |
 | caption | _same_ | Los jardines de enfrente quedaron a oscuras. Cruzaste a buscar al jardinero. | _same_ | 对岸的花园暗了下来。你划船过去，找那位园丁。 |
 
 ### Opening · the jetty
@@ -49,7 +49,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | your reply | _same_ | Ay, qué lindo. | _same_ | 好可爱哦。 |
 | Duskveil | _same_ | ¿En serio? …Lo dices por ser amable. | _same_ | 真的？……你是在客气吧。 |
 | Duskveil | _same_ | ¡Nada de “qué lindo”! ¡Soy lo que acecha en la oscuridad! | _same_ | 什么可爱！我可是黑暗里吓人的那个！ |
-| Duskveil | Un amistoso conmigo. Ya verás lo que es miedo. | Hagamos un amistoso. ¡A ver si así te asusto! | _same_ | 来跟我切磋一场。让你见识见识什么叫吓人。 |
+| Duskveil | _same_ | Hagamos un amistoso. ¡A ver si así te asusto! | _same_ | 来跟我切磋一场。让你见识见识什么叫吓人。 |
 
 ### After stage T1 · who all these cats are
 
@@ -67,7 +67,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Duskveil | _same_ | Las copias movieron todo. Nadie encuentra su propia puerta. | _same_ | 分身把东西全挪了。谁都找不到自家的门。 |
 | Ash, to a hedge | _same_ | Es esta. Casi seguro. | _same_ | 就是这扇。我几乎能肯定。 |
 | Shadopus | _same_ | ¿Esa roca era yo? Quizás. Quizás no. | _same_ | 刚才那块石头是我吗？也许哦。 |
-| Shadopus | _same_ | Soy Shadopus. Ocho brazos, cero testigos. | 我是Shadopus。八只手，零个目击者。 | 我是Shadopus。八只手，零目击者。 |
+| Shadopus | _same_ | Soy Shadopus. Ocho brazos, cero testigos. | _same_ | 我是Shadopus。八只手，零目击者。 |
 | Shadopus | _same_ | Dicen que lograste que una montaña se sentara. | _same_ | 原来让大山坐下的就是你啊。 |
 | Shadopus | _same_ | Las copias quieren jugar. Cambian las caras de todos. Adivina cuál eres. | _same_ | 分身们想玩游戏：把大家的脸换来换去，猜猜哪个是你。 |
 | Shadopus | _same_ | Si ganamos, nos devuelven la cara. ¿Vamos? | _same_ | 赢了，它们就把脸还给我们。准备好了吗？ |
@@ -76,7 +76,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Duskveil | _same_ | Uf. Ya soy yo otra vez. | 呼，我又是我了。 | 呼，我变回自己了。 |
+| Duskveil | _same_ | Uf. Ya soy yo otra vez. | _same_ | 呼，我变回自己了。 |
 | Duskveil | _same_ | ¿Buscas a un jardinero? Hay uno en el laberinto. ¡Vamos! | _same_ | 你在找园丁？迷宫里就有一位。走吧！ |
 | Duskveil | _same_ | Quédate en mi luz. Aquí todos se pierden. | _same_ | 跟紧我的灯光，这迷宫里谁都会迷路。 |
 | Shadopus | _same_ | Hasta el laberinto. | _same_ | 连迷宫自己都会。 |
@@ -90,7 +90,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | Tinta corrida | Bordes borrosos | _same_ | 晕开了 |
+| title | _same_ | Bordes borrosos | _same_ | 晕开了 |
 | Shadopus | _same_ | Mira esa copia. Se le están corriendo los bordes. | _same_ | 看那个分身，边缘在晕开。 |
 | Shadopus | _same_ | Yo me escondo por diversión. Inkpurr no se está divirtiendo. | _same_ | 我躲起来是为了好玩。Inkpurr可不是在玩。 |
 | Shadopus | _same_ | Así que no las perseguimos. Nos escondemos en los techos y vendrán solas. | _same_ | 所以别追它们。我们躲到屋顶上，它们自己会来。 |
@@ -101,9 +101,9 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | Quien enciende los faroles | 点灯的 | 点灯人 |
-| Wick | _same_ | Yo enciendo los faroles. Me da miedo la oscuridad. | 我是点灯的。我怕黑。 | 我是点灯人。我怕黑。 |
-| Wick | _same_ | Por eso enciendo los faroles. | 所以我才当了点灯的。 | 所以我才当了点灯人。 |
+| title | _same_ | Quien enciende los faroles | _same_ | 点灯人 |
+| Wick | _same_ | Yo enciendo los faroles. Me da miedo la oscuridad. | _same_ | 我是点灯人。我怕黑。 |
+| Wick | _same_ | Por eso enciendo los faroles. | _same_ | 所以我才当了点灯人。 |
 | Wick | _same_ | Prendo mi lámpara en el fogón. Pero a los Ecos les encanta una ventana con luz. | _same_ | 我可以从炉子上借火点灯。可回响最喜欢亮着的窗户了。 |
 | Wick | _same_ | ¿Me cuidas la ventana? Solo un ratito. | _same_ | 能帮我守一下窗户吗？一小会儿就好。 |
 
@@ -112,7 +112,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | Wick | _same_ | ¡Encendió! Gracias. Ya me da menos miedo. | _same_ | 灯亮了！谢谢你。我没那么怕了。 |
-| Wick | _same_ | Soy Wick. Enciendo los faroles. | 我是Wick，点灯的。 | 我是Wick，点灯人。 |
+| Wick | _same_ | Soy Wick. Enciendo los faroles. | _same_ | 我是Wick，点灯人。 |
 | Wick | _same_ | No enciendo faroles para ver. Es para que quien se pierda me encuentre. | _same_ | 我点灯不是为了自己看得见，是为了让迷路的能找到我。 |
 | Duskveil | _same_ | …Vaya. | _same_ | ……这样啊。 |
 
@@ -127,13 +127,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | Silencio | _same_ | 嘘 |
+| title | Silencio | Shhh | 嘘 | 噤声 |
 | Duskveil | _same_ | ¡Mystowl! ¿Cuál es el Inkpurr de verdad? ¿Y quién es el jardinero? | _same_ | Mystowl！哪个才是真的Inkpurr？还有，园丁是谁？ |
 | Mystowl | _same_ | Sin spoilers, pero esta partida acaba bien. | _same_ | 不剧透，但这局结局很好。 |
-| Duskveil | ¿Cuál partida? | ¿Cuál partida? ¡Pregunté por Inkpurr! | 哪一局？ | 哪一局？我问的是Inkpurr！ |
+| Duskveil | _same_ | ¿Cuál partida? ¡Pregunté por Inkpurr! | _same_ | 哪一局？我问的是Inkpurr！ |
 | Mystowl | _same_ | Sí. Y silencio. Reglas de la casa de té. | _same_ | 对。还有，嘘。茶馆规矩。 |
 | Old Plum | _same_ | Llevo nueve días esperando mi té. Y ahora, encima, cantan. | _same_ | 我这杯茶都等了九天了。这下倒好，还有人唱起歌来了。 |
-| Mystowl | Esos son Ecos, restos de peleas viejas. No son copias de Inkpurr. | Esos son Ecos: los dejaron viejos amistosos. No son copias de Inkpurr. | 那是回响，是以前的打斗留下来的。不是Inkpurr的分身。 | 那是回响，是以前的切磋留下来的。不是Inkpurr的分身。 |
+| Mystowl | _same_ | Esos son Ecos: los dejaron viejos amistosos. No son copias de Inkpurr. | _same_ | 那是回响，是以前的切磋留下来的。不是Inkpurr的分身。 |
 | Mystowl | _same_ | Pidámosles a esos dos que se vayan. En silencio. Sin definitivas. | _same_ | 我们请那两位出去吧。轻一点。不许放大招。 |
 
 ### After stage T5 · one hint
@@ -171,12 +171,12 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| title | Lo que se pierde | Quien se perdió | _same_ | 迷路的那个 |
+| title | _same_ | Quien se perdió | _same_ | 迷路的那个 |
 | Duskveil | _same_ | Nadie me ha tenido miedo nunca. Ni una vez. | _same_ | 从来没有谁怕过我。一次都没有。 |
 | Duskveil | _same_ | Quería ser lo que acecha en la oscuridad. No quien se pierde en ella. | _same_ | 我想当黑暗里吓人的那个，不想当迷路的那个。 |
 | your reply | _same_ | Tu farol me encontró primero. | _same_ | 可你的灯笼先找到了我。 |
 | your reply | _same_ | Sí dabas un poquito de miedo. | _same_ | 你是有一点点吓人啦。 |
-| Duskveil | Mira. Ya volvieron a encenderse unos cuantos faroles. | Mira. Wick ya volvió a encender unos cuantos faroles. | 看，点灯的又点亮了几盏。 | 看，点灯人又点亮了几盏。 |
+| Duskveil | _same_ | Mira. Wick ya volvió a encender unos cuantos faroles. | _same_ | 看，点灯人又点亮了几盏。 |
 | Duskveil | _same_ | Una vez me perdí en el laberinto. Encendí este farol y esperé a alguien. | _same_ | 我有一次在迷宫里迷了路，就点上这盏灯，等着有谁来。 |
 | Duskveil | _same_ | …Ah. | _same_ | ……哦。 |
 | Duskveil | _same_ | ¡¿Un poquito?! | _same_ | 才一点点？！ |
@@ -255,7 +255,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | El Guardián del MI volvió a afinar. Van tres. Faltan cuatro. | “咪”的守音兽找回了音。这是第三只，还有四只。 | “咪”的守音兽找回了自己的音。这是第三只，还有四只。 |
+| caption | _same_ | El Guardián del MI volvió a afinar. Van tres. Faltan cuatro. | _same_ | “咪”的守音兽找回了自己的音。这是第三只，还有四只。 |
 
 ### After stage T8 · the boat (new page)
 
@@ -294,8 +294,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | goal | _same_ | Quédate en la luz y no le pegues al que tiene sombra. | _same_ | 待在光里，别打有影子的那个。 |
 | goal | _same_ | ¡Vuelve a la luz! | _same_ | 回到光里来！ |
 | Duskveil | _same_ | Bu. …Ah, ¡si soy yo! | _same_ | 哇。……哦，是我自己。 |
-| Shadopus | _same_ | Ocho brazos, dieciséis brazos. Cero testigos. | 八只手，十六只手。零个目击者。 | 八只手，十六只手。零目击者。 |
-| rule | _same_ | Las copias eligen por ti. ¡Alguien distinto en cada ronda! | 分身们替你选英雄，每回合换一个！ | 分身们替你选英雄，每局换一个！ |
+| Shadopus | _same_ | Ocho brazos, dieciséis brazos. Cero testigos. | _same_ | 八只手，十六只手。零目击者。 |
+| rule | _same_ | Las copias eligen por ti. ¡Alguien distinto en cada ronda! | _same_ | 分身们替你选英雄，每局换一个！ |
 | rule | _same_ | Reglas de la casa de té: sin definitivas. ¡Shh! | _same_ | 茶馆规矩：不许放大招。嘘！ |
 | Duskveil | _same_ | Duskveil: Farol colgado. Busca la sombra. | _same_ | Duskveil：灯笼挂好了。找影子。 |
 | Shadopus | _same_ | Shadopus: Ahora me ves. Ahora no. | _same_ | Shadopus：刚才还在。现在不见咯。 |
@@ -318,7 +318,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | name | _same_ | Silencio en la casa de té | _same_ | 嘘。茶馆的规矩。 |
 | name | _same_ | Manos en el portón | _same_ | 门口的手 |
 | name | _same_ | El que tiene sombra | _same_ | 有影子的那个 |
-| name | _same_ | Quien enciende los faroles | 点灯的 | 点灯人 |
+| name | _same_ | Quien enciende los faroles | _same_ | 点灯人 |
 | name | _same_ | Se te quedó | _same_ | 落下的影子 |
 
 ### Why this fight, one line on each stage card
@@ -338,7 +338,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| goal | Pega al que tiene sombra. Al apagarse todo, no pegues: llévale luz y quédate con él. | Pégale al que tiene sombra. Si se apaga todo, no pegues: llévale luz y no te alejes. | _same_ | 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。 |
+| goal | _same_ | Pégale al que tiene sombra. Si se apaga todo, no pegues: llévale luz y no te alejes. | _same_ | 打有影子的那只。灯笼全灭后就停手：拿灯照亮它，站在它身边。 |
 
 ### The Notebook, "So far"
 
@@ -362,4 +362,4 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| card | _same_ | Inkpurr pega un 60% más fuerte. | Inkpurr 的每一击伤害都多 60%。 | Inkpurr的每一击伤害都多 60%。 |
+| card | _same_ | Inkpurr pega un 60% más fuerte. | _same_ | Inkpurr的每一击伤害都多 60%。 |

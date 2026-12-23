@@ -54,13 +54,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| title | Rỉ Ra Rồi | Tràn Ra Rồi |
+| title | _same_ | Tràn Ra Rồi |
 | Astrabun | _same_ | Được rồi, bạn bắt được mình. Lát nữa mình kể. Hứa đó. |
 | Mystowl | _same_ | Mọi chuyện mình đều thấy trước rồi. Chỉ trừ— |
 | Mystowl | _same_ | —giấc ngủ này. Khò… |
 | Zest | _same_ | …mạnh nhất… khắp bầu trời… |
-| Mystowl | …Giấc mơ của Zest rỉ ra đó. Trong đó ai cũng có sẵn tuyệt chiêu. | …Giấc mơ của Zest tràn ra ngoài đó. Trong đó ai cũng có sẵn tuyệt chiêu. |
-| Mystowl | Mà nó nằm chắn ngay trên cầu. Nên mình phải đi xuyên qua. | Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qua. |
+| Mystowl | _same_ | …Giấc mơ của Zest tràn ra ngoài đó. Trong đó ai cũng có sẵn tuyệt chiêu. |
+| Mystowl | _same_ | Mà nó nằm chắn ngay trên cầu. Nên tụi mình phải đi xuyên qua. |
 
 ### After stage T2 · Lost Count
 
@@ -68,7 +68,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Lại Đếm Lộn |
 | Astrabun | _same_ | Bụp! Zest thắng rồi. Trong mơ thôi. Nhìn bạn ấy cười kìa. |
-| Lavender | _same_ | Ba trăm mười hai, ba trăm mười— |
+| Lavender | Ba\u00a0trăm\u00a0mười\u00a0hai, ba\u00a0trăm\u00a0mười— | Ba trăm mười hai, ba trăm mười— |
 | Lavender | _same_ | —trời ơi, lại đếm lộn nữa rồi. |
 | Lotus | _same_ | …nhìn nè… mình cao hơn cả cái tháp… |
 | Astrabun | _same_ | Giấc mơ của em nhỏ đó. Trong đó ai cũng khổng lồ. Vào thôi! |
@@ -78,7 +78,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Astrabun | _same_ | Phù. Nhỏ lại rồi. Hồi nãy mình nhảy không nổi. Đi bước nào… RẦM bước đó. |
-| Astrabun | _same_ | Muốn lên trên thì phải đi xuyên qua đài thiên văn. Đi nào! |
+| Astrabun | Muốn lên trên thì phải đi xuyên\u00a0qua đài thiên văn. Đi nào! | Muốn lên trên thì phải đi xuyên qua đài thiên văn. Đi nào! |
 
 ### Before side stage S1 · Don't Look Down
 
@@ -86,17 +86,17 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Đừng Nhìn Xuống |
 | caption | _same_ | Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người. |
-| Dew | _same_ | Mấy giấc mơ đẹp— |
+| Dew | Mấy giấc\u00a0mơ đẹp— | Mấy giấc mơ đẹp— |
 | Dew | _same_ | —bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên. |
-| Dew | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó. | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó. |
+| Dew | _same_ | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao do trận giao lưu cũ để lại đó. |
 | Dew | _same_ | Bạn mang mấy giấc mơ về giùm mình nha? |
-| Astrabun | _same_ | Đừng nhìn xuống. Mình thì lúc nào cũng nhìn. |
+| Astrabun | Đừng nhìn xuống. Mình thì lúc\u00a0nào cũng nhìn. | Đừng nhìn xuống. Mình thì lúc nào cũng nhìn. |
 
 ### After side stage S1
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Dew | Đủ năm cái! Cái này của mình. Mơ thấy mình dậy đúng giờ. | Đủ năm giấc mơ! Giấc này của mình. Mơ thấy mình dậy đúng giờ. |
+| Dew | _same_ | Đủ năm giấc mơ! Giấc này của mình. Mơ thấy mình dậy đúng giờ. |
 
 ### Before stage T5 · that isn't Mystowl (new page)
 
@@ -136,7 +136,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Mystowl | _same_ | …Khò. |
 | your reply | _same_ | Bạn đâu có ngủ. |
 | Mystowl | _same_ | …Nói ra thì bạn sẽ làm sai. Mình thấy trước rồi. |
-| Mystowl | _same_ | Mình không thấy được vì sao Astrabun cứ nhảy đi hoài. Bạn hỏi thử đi. |
+| Mystowl | Mình không thấy được vì\u00a0sao Astrabun cứ nhảy đi hoài. Bạn hỏi thử đi. | Mình không thấy được vì sao Astrabun cứ nhảy đi hoài. Bạn hỏi thử đi. |
 
 ### After stage T6 · guard my mortar
 
@@ -153,7 +153,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Astrabun | _same_ | Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha. |
+| Astrabun | Xong! Mình ngồi\u00a0yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha. | Xong! Mình ngồi yên SUỐT ĐÊM luôn. Đừng kể ai nghe nha. |
 
 ### Before stage T8 · One More Bad Dream
 
@@ -190,13 +190,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Astrabun | _same_ | Ăn thử đi. Bánh mochi đó. |
 | Astrabun | _same_ | Không có ý gì đâu. Chỉ là món ngon thôi. |
-| caption | Suốt mấy tuần, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng. | Mấy tuần rồi, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng. |
+| caption | _same_ | Mấy tuần rồi, đây là món đầu tiên Snoozaku ăn mà không phải ác mộng. |
 
 ### After stage T8 · the one it can't shake
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Snoozaku | _same_ | Có một giấc mơ cứ bám lấy ta. Không phải của ai hết. |
+| Snoozaku | Có một giấc\u00a0mơ cứ bám lấy ta. Không phải của ai hết. | Có một giấc mơ cứ bám lấy ta. Không phải của ai hết. |
 | Snoozaku | _same_ | Ồn. Sai. |
 | Snoozaku | _same_ | Ta vừa nhai là nó trốn mất. |
 
@@ -205,14 +205,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Wombolder | _same_ | Ở tận Thung Lũng mà tui còn nghe mùi mochi. Nên tui đào lên. À, bay lên. |
-| Wombolder | _same_ | Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên. |
+| Wombolder | Chỗ bị rung thì khỏi lo. Dân làng đang thay\u00a0phiên nhau ngồi lên. | Chỗ bị rung thì khỏi lo. Dân làng đang thay phiên nhau ngồi lên. |
 | Tidefin | _same_ | Mình đợi tàu bay. Đợi một hồi thì đói. |
 
 ### After stage T8 · the note
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| lettering | FA~ | PHA~ |
+| lettering | _same_ | PHA~ |
 | caption | _same_ | Mọi người tỉnh dậy cùng lúc. Ai cũng nói mình chỉ nhắm mắt một chút thôi. |
 | caption | _same_ | Ở khu vườn, Duskveil hù cho xong tiếng “Hù”. Chẳng còn ai ở đó. |
 
@@ -220,7 +220,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| caption | Thú Giữ Nốt FA đã đúng nốt trở lại. Được bốn rồi. Còn ba. | Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. Còn ba. |
+| caption | _same_ | Thú Giữ Nốt PHA đã đúng nốt trở lại. Được bốn rồi. Còn ba. |
 
 ### Four Clues · four clues (new first page)
 
@@ -239,14 +239,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Tidefin | _same_ | Lỡ Tiếng Ngân cứ lệch thêm hoài thì sao? |
-| Auralynx | Thì một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. | Thì tới một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. |
+| Auralynx | _same_ | Thì tới một ngày, bạn giao lưu với ai đó mà không nghe được nốt nào hết. |
 | Wombolder | _same_ | …Không nghe gì hết? Một chút cũng không? |
 
 ### Four Clues · it gets its name
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Có thứ gì đó đi khắp nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó. |
+| Wombolder | Có thứ gì đó đi khắp\u00a0nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó. | Có thứ gì đó đi khắp nơi làm Tiếng Ngân lệch. Vậy tụi mình đi tìm nó. |
 | Tidefin | _same_ | Và ngăn nó lại. |
 | Auralynx | _same_ | Bài hát nào cũng có nốt nhạc. Ngoài kia có một nốt bị sai. |
 | Astrabun | _same_ | …Nốt sai. |
@@ -262,7 +262,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Wombolder | _same_ | Vậy bắt đầu từ đâu? |
+| Wombolder | Vậy bắt\u00a0đầu từ đâu? | Vậy bắt đầu từ đâu? |
 | Auralynx | _same_ | Bắt đầu từ nơi mấy tuần nay không ai ngủ được. |
 | Wombolder | _same_ | …Nửa đêm rồi mà. Sao bên kia lại nắng chang chang vậy? |
 

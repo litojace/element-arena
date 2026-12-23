@@ -14,7 +14,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | caption | _same_ | 七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。 | _same_ | 일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요. |
-| caption | _same_ | 今は、ずれている。二人は元の音に戻った。残りは五人。 | 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 찾았어요. 다섯이 남았어요. | 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았어요. 다섯이 남았어요. |
+| caption | _same_ | 今は、ずれている。二人は元の音に戻った。残りは五人。 | _same_ | 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았어요. 다섯이 남았어요. |
 
 ### Opening · Previously, page 2
 
@@ -69,7 +69,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | さっきの岩、わたしだった？かもね。 | _same_ | 아까 그 바위, 저였을까요? 글쎄요. |
 | Shadopus | _same_ | Shadopusだよ。腕は8本、目撃者はゼロ。 | _same_ | 저는 Shadopus예요. 팔은 여덟, 목격자는 없음. |
 | Shadopus | _same_ | 山を座らせたのって、きみだよね。 | _same_ | 산을 앉힌 게 그쪽이군요. |
-| Shadopus | _same_ | 分身たちが遊びたいって。みんなの顔を入れかえるから、自分を当ててみて。 | 분신들이 놀재요. 모두의 얼굴을 바꿔 놓을 테니 자기를 찾아보래요. | 분신들이 놀재요. 모두 얼굴을 바꿔 놓을 테니, 각자 자기를 찾아보래요. |
+| Shadopus | _same_ | 分身たちが遊びたいって。みんなの顔を入れかえるから、自分を当ててみて。 | _same_ | 분신들이 놀재요. 모두 얼굴을 바꿔 놓을 테니, 각자 자기를 찾아보래요. |
 | Shadopus | _same_ | 勝てば、顔を返してくれるって。準備はいい？ | _same_ | 이기면 얼굴을 돌려준대요. 준비됐어요? |
 
 ### After stage T2 · the gardener (new comic)
@@ -127,13 +127,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| title | _same_ | しーっ | _same_ | 쉿 |
+| title | しーっ | シーッ | _same_ | 쉿 |
 | Duskveil | _same_ | Mystowl！本物のInkpurrはどれ？それと、庭師って誰？ | _same_ | Mystowl! 진짜 Inkpurr는 어느 쪽이에요? 그리고 정원사는 누구예요? |
 | Mystowl | _same_ | ネタバレなしで言うと、いい結末だよ。 | _same_ | 스포 안 할게요. 근데 결말 좋아요. |
-| Duskveil | 結末って、なんの？ | なんの結末？Inkpurrのことを聞いたのに！ | 무슨 결말이요? | 무슨 결말이요? Inkpurr 얘길 물었는데요! |
+| Duskveil | _same_ | なんの結末？Inkpurrのことを聞いたのに！ | _same_ | 무슨 결말이요? Inkpurr 얘길 물었는데요! |
 | Mystowl | _same_ | うん。あと、しーっ。茶屋のルール。 | _same_ | 네. 그리고 쉿. 찻집 규칙이에요. |
 | Old Plum | _same_ | お茶を待って、もう九日。おまけに今度は、歌まで聞こえるよ。 | _same_ | 차를 아흐레나 기다렸는데. 이젠 노래까지 들리는구먼. |
-| Mystowl | あれはエコー。昔の戦いが残していったもの。Inkpurrの分身じゃないよ。 | あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。 | 저건 옛 싸움이 남긴 에코예요. Inkpurr의 분신이 아니에요. | 저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요. |
+| Mystowl | _same_ | あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。 | _same_ | 저건 옛 대련이 남긴 에코예요. Inkpurr의 분신이 아니에요. |
 | Mystowl | _same_ | あの二人に出てもらおう。静かにね。必殺技はなしで。 | _same_ | 저 둘을 내보내죠. 조용히요. 궁극기 없이. |
 
 ### After stage T5 · one hint
@@ -148,7 +148,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | title | _same_ | わすれもの | _same_ | 두고 간 것 |
 | Shadopus | _same_ | あれ、きみの影？ここに忘れてったよ。 | _same_ | 저거 그쪽 그림자예요? 여기 두고 갔네요. |
-| Shadopus | _same_ | 失礼しちゃうよね。きみより、かっこよく決まってる。 | 너무하네요. 그쪽보다 저쪽이 더 잘 나왔어요. | 너무하네요. 본인보다 그림자가 더 잘 나왔어요. |
+| Shadopus | _same_ | 失礼しちゃうよね。きみより、かっこよく決まってる。 | _same_ | 너무하네요. 본인보다 그림자가 더 잘 나왔어요. |
 | Shadopus | _same_ | 手合わせしたいって。まあ、そうだよね。きみなんだから。 | _same_ | 대련하고 싶대요. 뭐, 당연하죠. 그쪽이니까요. |
 
 ### After side stage S2
@@ -197,7 +197,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
 | Duskveil | _same_ | ずっと持ってたよ。「ばあっ」も言わなかった。 | _same_ | 끝까지 들고 있었어요. “왁”도 안 했어요. |
-| Shadopus | _same_ | 見てたよ。ぜんぶの目で。 | 봤어요. 제 눈 전부로요. | 봤어요. 눈이란 눈은 다 뜨고요. |
+| Shadopus | _same_ | 見てたよ。ぜんぶの目で。 | _same_ | 봤어요. 눈이란 눈은 다 뜨고요. |
 
 ### Before stage T8 · Which One?
 
@@ -249,13 +249,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | lettering | _same_ | ミ〜 | _same_ | 미~ |
 | Shadopus | _same_ | 腕8本。ランタン8個。やあ、目撃者のみんな。 | _same_ | 팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕. |
-| caption | _same_ | ランタンは全部ともった。影も、ひとりにひとつずつ。 | 등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩. | 랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩. |
+| caption | _same_ | ランタンは全部ともった。影も、ひとりにひとつずつ。 | _same_ | 랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩. |
 
 ### The count · its own page, the seven lights
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| caption | _same_ | 「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。 | “미”의 키퍼가 자기 음을 찾았어요. 이제 셋. 넷이 남았어요. | “미”의 키퍼가 자기 음을 되찾았어요. 이제 셋. 넷이 남았어요. |
+| caption | _same_ | 「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。 | _same_ | “미”의 키퍼가 자기 음을 되찾았어요. 이제 셋. 넷이 남았어요. |
 
 ### After stage T8 · the boat (new page)
 
@@ -289,7 +289,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- | --- | --- |
 | label | _same_ | {title} · 隠れ中 | _same_ | {title} · 숨는 중 |
 | goal | _same_ | 消える前にランタンを拾って！ | _same_ | 꺼지기 전에 랜턴을 주워요! |
-| goal | 灯りを持って探そう。影があるのは一つだけ。 | 灯りを持って探そう。影があるのは一匹だけ。 | _same_ | 빛을 들고 찾아요. 그림자는 하나뿐이에요. |
+| goal | _same_ | 灯りを持って探そう。影があるのは一匹だけ。 | _same_ | 빛을 들고 찾아요. 그림자는 하나뿐이에요. |
 | goal | _same_ | いた！たたかないで。柱のそばでじっとして。 | _same_ | 저기! 때리지 마요. 기둥 옆에 가만히 서요. |
 | goal | _same_ | 灯りの中にいて。影のある子はたたかないで。 | _same_ | 빛 안에 있어요. 그림자 있는 쪽은 때리지 마요. |
 | goal | _same_ | 灯りの中へ戻って！ | _same_ | 다시 빛 안으로! |
@@ -338,7 +338,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| goal | _same_ | 影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。 | 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 멈추고, 빛을 비추며 곁에 있어요. | 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 그만 때리고, 빛을 비추며 곁을 지켜요. |
+| goal | _same_ | 影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。 | _same_ | 그림자 있는 쪽을 때려요. 랜턴이 다 꺼지면 그만 때리고, 빛을 비추며 곁을 지켜요. |
 
 ### The Notebook, "So far"
 
@@ -362,4 +362,4 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | 日本語, today | 日本語, new | 한국어, today | 한국어, new |
 | --- | --- | --- | --- | --- |
-| card | Inkpurrの攻撃が60%増しで痛い。 | Inkpurrの攻撃が60%強くなる。 | _same_ | Inkpurr의 공격이 60% 더 아파요. |
+| card | _same_ | Inkpurrの攻撃が60%強くなる。 | _same_ | Inkpurr의 공격이 60% 더 아파요. |

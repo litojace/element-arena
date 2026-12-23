@@ -613,7 +613,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
-| Cindrake | ¡Hay problemas al norte! Adelántense. ¡Yo voy detrás! | ¡Hay problemas al norte! Adelántate. ¡Ya te alcanzamos! | 北边出事了！你们先走。我们随后就到！ | 北边出事了！你先走。我们随后就到！ |
+| Cindrake | _same_ | ¡Hay problemas al norte! Adelántate. ¡Ya te alcanzamos! | _same_ | 北边出事了！你先走。我们随后就到！ |
 | Pyranda | _same_ | ¿Pero quién va a sujetar la cuerda? | _same_ | 可是谁来拉绳子呢？ |
 | Granny Maple | _same_ | Nosotros. Todos. Ve a ser valiente, mi vida. | _same_ | 我们来拉。大家一起。去吧，勇敢的小家伙。 |
 
@@ -635,7 +635,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Español, today | Español, new | 简体中文, today | 简体中文, new |
 | --- | --- | --- | --- | --- |
 | name | _same_ | Perdón, perdón | _same_ | 对不起，对不起 |
-| name | _same_ | Lluvia de brasas | _same_ | 余烬雨 |
+| name | Lluvia de brasas | Lluvia de Brasas | _same_ | 余烬雨 |
 | name | _same_ | Brasas a casa | _same_ | 把火带回家 |
 | name | _same_ | El círculo del brasero | _same_ | 庆典的篝火圈 |
 | name | _same_ | Picada en la escalera | _same_ | 台阶前的俯冲轰炸 |

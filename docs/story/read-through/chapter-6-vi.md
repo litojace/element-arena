@@ -43,7 +43,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auntie Ladle | _same_ | Con là người hay giúp mấy Thú Giữ Nốt phải không? Nhìn con đói quá. |
+| Auntie Ladle | Con là người hay giúp mấy Thú\u00a0Giữ\u00a0Nốt phải không? Nhìn con đói quá. | Con là người hay giúp mấy Thú Giữ Nốt phải không? Nhìn con đói quá. |
 
 ### Before stage T1 · Come Down · up between the chimneys
 
@@ -55,14 +55,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auntie Ladle | _same_ | Lumiwick đó con, Thú Giữ Nốt ở đây. Từ trên đó, nó nhìn thấy cả thế giới. |
+| Auntie Ladle | Lumiwick đó con, Thú\u00a0Giữ\u00a0Nốt ở đây. Từ trên đó, nó nhìn\u00a0thấy cả thế giới. | Lumiwick đó con, Thú Giữ Nốt ở đây. Từ trên đó, nó nhìn thấy cả thế giới. |
 | Auntie Ladle | _same_ | Đêm Tiếng Ngân bị lệch, nó bay lên đó. Tới giờ vẫn chưa xuống. |
 
 ### Before stage T1 · Come Down · Closer, by a cold hearth: what it did to the village
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Auntie Ladle | _same_ | Cũng từ đêm đó, trong làng không bếp nào giữ được lửa. |
+| Auntie Ladle | Cũng từ đêm\u00a0đó, trong làng không bếp nào giữ được lửa. | Cũng từ đêm đó, trong làng không bếp nào giữ được lửa. |
 | Cindrake | _same_ | Bạn có chuyện muốn hỏi hả? Xếp hàng đi. Mình có cả một danh sách đây. |
 
 ### Before stage T1 · Come Down · The foot of the climb, under its old wax. "I'm going to fight the sky." lands first; the last bubble waits a beat
@@ -70,8 +70,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Auntie Ladle | _same_ | Đường lên núi bị sáp bịt kín rồi. Bếp còn lạnh thì sáp chưa chảy đâu. |
-| Cindrake | _same_ | Mình sẽ đánh nhau với bầu trời. |
-| Cindrake | _same_ | Nhưng trước hết, tới gặp cái đuôi gan dạ nhất làng đã. |
+| Cindrake | Mình sẽ đánh\u00a0nhau với bầu trời. | Mình sẽ đánh nhau với bầu trời. |
+| Cindrake | Nhưng trước\u00a0hết, tới gặp cái đuôi gan\u00a0dạ nhất làng đã. | Nhưng trước hết, tới gặp cái đuôi gan dạ nhất làng đã. |
 
 ### Before stage T1 · Come Down · a tail in the woodpile
 
@@ -84,7 +84,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Giao lưu một trận thay lời chào đi, để nghe nốt của nhau. Bạn ấy mê lắm. |
+| Cindrake | Giao lưu một trận thay lời\u00a0chào đi, để nghe nốt của nhau. Bạn ấy mê lắm. | Giao lưu một trận thay lời chào đi, để nghe nốt của nhau. Bạn ấy mê lắm. |
 | Pyranda | _same_ | Đ-đúng vậy. Xin lỗi. Xin lỗi trước nha. |
 
 ### After stage T1 · Eleven Sorries · pushing in on Pyranda
@@ -100,7 +100,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Pyranda | _same_ | …Bạn nói lại lần nữa được không? Cái đuôi mình chưa nghe thấy. |
+| Pyranda | …Bạn nói lại lần\u00a0nữa được không? Cái đuôi mình chưa nghe thấy. | …Bạn nói lại lần nữa được không? Cái đuôi mình chưa nghe thấy. |
 
 ### After stage T1 · Eleven Sorries · after "You said sorry eleven times": it kept count too
 
@@ -112,7 +112,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Đây rồi! Lumiwick lại thả tàn lửa xuống hẻm núi. Nóng lắm đó! |
+| Cindrake | Đây rồi! Lumiwick lại thả tàn\u00a0lửa xuống hẻm núi. Nóng lắm đó! | Đây rồi! Lumiwick lại thả tàn lửa xuống hẻm núi. Nóng lắm đó! |
 | Lumiwick | _same_ | ÚI! TUỘT TAY! À QUÊN! TA LÀM GÌ CÓ TAY! |
 
 ### After stage T1 · Eleven Sorries · and who is at play in it: two Echoes, see-through, behind
@@ -127,7 +127,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Một Đốm Sáng Nhỏ |
-| Lumiwick | _same_ | HA! Né giỏi đó! Hay là đang nhảy múa vậy? |
+| Lumiwick | HA! Né giỏi đó! Hay là đang nhảy\u00a0múa vậy? | HA! Né giỏi đó! Hay là đang nhảy múa vậy? |
 
 ### After stage T2 · One Small Light · pushing in a little on Pyranda
 
@@ -140,14 +140,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Ờ. Bất lịch sự ghê. |
+| Cindrake | Ờ. Bất lịch\u00a0sự ghê. | Ờ. Bất lịch sự ghê. |
 | Pyranda | _same_ | Lumiwick đâu có nhìn tụi mình. Bạn ấy đang nhìn chỗ khác, xa hơn nhiều. |
 
 ### After stage T2 · One Small Light · The last ember, up off the sand and into a tail: it keeps glowing
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Khỏi nhặt. Tàn lửa lúc nào cũng tắt trước khi mang được về nhà. |
+| Cindrake | Khỏi nhặt. Tàn lửa lúc\u00a0nào cũng tắt trước khi mang được về nhà. | Khỏi nhặt. Tàn lửa lúc nào cũng tắt trước khi mang được về nhà. |
 | Pyranda | _same_ | …Cái này thích đuôi mình nè. |
 
 ### After stage T2 · One Small Light · up to keep it company
@@ -167,7 +167,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Lumoth | _same_ | Suốt đêm bạn ấy không cười lần nào. Chỉ nhìn mãi vào một chỗ. |
+| Lumoth | Suốt đêm bạn\u00a0ấy không cười lần nào. Chỉ nhìn mãi vào một chỗ. | Suốt đêm bạn ấy không cười lần nào. Chỉ nhìn mãi vào một chỗ. |
 | Lumoth | _same_ | Mình hỏi ở đó có gì. Bạn ấy cứ ngân nga cho tới lúc mình đi về. |
 
 ### After stage T2 · One Small Light · Cindrake has caught up; somebody says what it means
@@ -216,7 +216,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | title | _same_ | Không Một Nếp Nhăn |
-| Granny Maple | _same_ | An toàn hết rồi. Không điều ước nào bị nhăn. Cảm ơn con. |
+| Granny Maple | An toàn hết rồi. Không điều\u00a0ước nào bị nhăn. Cảm ơn con. | An toàn hết rồi. Không điều ước nào bị nhăn. Cảm ơn con. |
 | Granny Maple | _same_ | Cái này để nhiều năm rồi. Có người không chịu cho bà gửi lên. |
 | Granny Maple | _same_ | Bà biết là của ai. Mà bà không nói đâu. |
 
@@ -254,14 +254,14 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Bốn Mươi Sáu |
 | Pyranda | _same_ | Ngày nào mình gan dạ, bà cho mình một hạt dẻ. Mình giữ hết. |
-| Pyranda | _same_ | Lúc nào hồi hộp thì mình đếm. Lần nào cũng đủ bốn mươi bảy. |
+| Pyranda | Lúc nào hồi\u00a0hộp thì mình đếm. Lần nào cũng đủ bốn mươi bảy. | Lúc nào hồi hộp thì mình đếm. Lần nào cũng đủ bốn mươi bảy. |
 
 ### Before side stage S2 · Forty-Six · forty six
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Pyranda | _same_ | Bốn mươi bốn. Bốn mươi lăm. Bốn mươi sáu. |
-| Pyranda | _same_ | B-bốn mươi sáu? |
+| Pyranda | B-bốn\u00a0mươi sáu? | B-bốn mươi sáu? |
 | Puff | _same_ | Em chỉ định nướng nó thôi mà. |
 
 ### Before side stage S2 · Forty-Six · Puff, close: a would-be dragon owns up
@@ -304,7 +304,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Pyranda | _same_ | Rồi Lumiwick mang điều ước của tụi mình lên, còn cả làng cùng giữ dây. |
+| Pyranda | Rồi Lumiwick mang điều\u00a0ước của tụi mình lên, còn cả làng cùng giữ dây. | Rồi Lumiwick mang điều ước của tụi mình lên, còn cả làng cùng giữ dây. |
 
 ### Before stage T5 · The Old Fire Ring · What didn't happen this year
 
@@ -343,13 +343,13 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Cindrake | _same_ | Nhưng bạn đứng được chín giây. |
-| Pyranda | _same_ | …Chín giây có tính là gan dạ không? |
+| Pyranda | …Chín giây có tính là gan\u00a0dạ không? | …Chín giây có tính là gan dạ không? |
 
 ### After stage T5 · Nine Seconds · An answer that is simply true
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Nhiều hơn hôm qua chín giây đó. |
+| Cindrake | Nhiều hơn hôm\u00a0qua chín giây đó. | Nhiều hơn hôm qua chín giây đó. |
 
 ### After stage T5 · Nine Seconds · The stair is open; somebody big stands across it
 
@@ -377,8 +377,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Lại cười nữa kìa. Nghe vênh váo ghê. |
-| Pyranda | _same_ | Không phải vênh váo đâu. Kiểu cười đó mình biết. |
+| Cindrake | Lại cười nữa kìa. Nghe vênh\u00a0váo ghê. | Lại cười nữa kìa. Nghe vênh váo ghê. |
+| Pyranda | Không phải vênh\u00a0váo đâu. Kiểu cười đó mình biết. | Không phải vênh váo đâu. Kiểu cười đó mình biết. |
 | Pyranda | _same_ | Mình cười kiểu đó để không ai hỏi gì hết. |
 
 ### After stage T7 · That Laugh · The question, after a beat. The plan turns: ask first
@@ -392,7 +392,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | …Thôi được. Hỏi trước. RỒI mình mới đánh nhau với bầu trời. |
+| Cindrake | …Thôi được. Hỏi trước. RỒI mình mới đánh\u00a0nhau với bầu trời. | …Thôi được. Hỏi trước. RỒI mình mới đánh nhau với bầu trời. |
 
 ### Before stage T8 · What For? Soup? · it swoops over the party
 
@@ -415,7 +415,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Không nói hả? Vậy tụi mình đánh tới khi nào chịu nói thì thôi. |
+| Cindrake | Không nói hả? Vậy tụi mình đánh tới khi\u00a0nào chịu nói thì thôi. | Không nói hả? Vậy tụi mình đánh tới khi nào chịu nói thì thôi. |
 
 ### Before stage T8 · What For? Soup? · then close: Pyranda steps out, and the laugh comes late
 
@@ -429,7 +429,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
 | Pyranda | _same_ | Ngọn lửa của bạn đang run kìa. Bạn có ổn không? |
-| Lumiwick | _same_ | …Nó từng chập chờn một lần. Đêm Tiếng Ngân bị lệch. |
+| Lumiwick | …Nó từng chập\u00a0chờn một lần. Đêm Tiếng\u00a0Ngân bị lệch. | …Nó từng chập chờn một lần. Đêm Tiếng Ngân bị lệch. |
 | Lumiwick | _same_ | …Lỡ ta xuống, rồi lửa tắt thì sao? |
 
 ### Before stage T8 · What For? Soup? · Up it goes again, and the plan: three cold braziers, three of you
@@ -450,7 +450,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Pyranda | _same_ | Mình phải giữ một m-mình hả? |
+| Pyranda | Mình phải giữ một\u00a0m-mình hả? | Mình phải giữ một m-mình hả? |
 | Pyranda | _same_ | …Được. Chín giây thì mình làm được. |
 
 ### After stage T8 · Hold the String · Three tall fires; and Pyranda, still counting
@@ -523,7 +523,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | _same_ | Vậy thì tụi mình tự tìm. Rồi tụi mình SẼ dập tắt nó! |
+| Cindrake | Vậy thì tụi\u00a0mình tự tìm. Rồi tụi\u00a0mình SẼ dập tắt nó! | Vậy thì tụi mình tự tìm. Rồi tụi mình SẼ dập tắt nó! |
 | Cindrake | _same_ | …Để mình đi kiếm thêm dây đã. |
 
 ### After stage T8 · Hold the String · to you alone
@@ -532,7 +532,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | Lumiwick | _same_ | Ngươi chưa từng nói là sẽ dập tắt nó. Ta để ý rồi. |
 | Lumiwick | _same_ | Nên chuyện này ta chỉ nói cho ngươi biết. |
-| Lumiwick | _same_ | …Ngay bên dưới nơi ngươi bắt đầu chuyến đi. |
+| Lumiwick | …Ngay bên\u00a0dưới nơi ngươi bắt\u00a0đầu chuyến đi. | …Ngay bên dưới nơi ngươi bắt đầu chuyến đi. |
 
 ### After stage T8 · Back On · Every window lit. The soup joke lands last
 
@@ -559,7 +559,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Granny Maple | _same_ | Mỗi ngày gan dạ là một hạt dẻ, con à. Vậy là bốn mươi tám hạt. |
+| Granny Maple | Mỗi ngày gan dạ là một hạt dẻ, con à. Vậy là bốn\u00a0mươi tám hạt. | Mỗi ngày gan dạ là một hạt dẻ, con à. Vậy là bốn mươi tám hạt. |
 | Pyranda | _same_ | Hôm nay mình gan dạ thật. |
 | Pyranda | _same_ | …Mà lần này mình không cần hỏi ai hết! |
 
@@ -613,7 +613,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 
 | Who | Tiếng Việt, today | Tiếng Việt, new |
 | --- | --- | --- |
-| Cindrake | Phía bắc có chuyện rồi! Bạn với Pyranda đi trước đi. Mình theo sau! | Phía bắc có chuyện rồi! Bạn đi trước đi. Tụi mình theo sau! |
+| Cindrake | _same_ | Phía bắc có chuyện rồi! Bạn đi trước đi. Tụi mình theo sau! |
 | Pyranda | _same_ | Nhưng ai sẽ giữ dây? |
 | Granny Maple | _same_ | Cả làng giữ. Tất cả luôn. Đi đi con, gan dạ lên. |
 

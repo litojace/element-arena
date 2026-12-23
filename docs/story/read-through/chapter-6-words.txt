@@ -1374,7 +1374,7 @@ ko: 미안해요, 미안해요
 = story.name.c6-t2 | name
 en: Ember Rain
 vi: Mưa Than
-es: Lluvia de brasas
+es: Lluvia de Brasas
 zh: 余烬雨
 ja: 火の粉の雨
 ko: 불씨 비
