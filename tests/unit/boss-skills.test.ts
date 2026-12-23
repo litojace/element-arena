@@ -328,6 +328,36 @@ describe("a boss's own moments", () => {
     fall(1.4);
     expect(fall(1.5)).toEqual([["beaten", 1]]);
   });
+  it("lets go of a new chapter before the next attack lands, once it was seen", () => {
+    // How much of the chapter that opened at 30 s shows at each age.
+    const shown = (hits: number[]) => {
+      const moments = new Moments(),
+        left = new Map<number, number>();
+      moments.follow(at(29.97, 1, {}, { warnings: [] }), boss(9), 1, life);
+      for (let i = 0; i < 60; i++) {
+        const time = 30 + i / 30,
+          warnings = hits
+            .filter((h) => h > time || h < 30)
+            .map((h) => ({ at: h })),
+          [chapter] = moments
+            .follow(at(time, 2, {}, { warnings }), boss(9), 1.03 + i / 30, life)
+            .filter((m) => m.kind === "chapter");
+        left.set(i, chapter ? lasting(chapter) : 0);
+      }
+      return (age: number) => left.get(Math.round(age * 30))!;
+    };
+    // Gone as the hit lands; whole until just before.
+    expect(shown([31.3])(0.95)).toBe(1);
+    expect(shown([31.3])(1.3)).toBeLessThan(0.05);
+    // A hit in its first moments doesn't take the new chapter from anyone.
+    expect(shown([30.3])(0.6)).toBe(1);
+    expect(shown([30.3])(1.5)).toBe(1);
+    expect(shown([31])(0.85)).toBe(1);
+    // With nothing coming it plays out.
+    expect(shown([])(1.5)).toBe(1);
+    // Nor for ground that has been burning since before it.
+    expect(shown([28])(1.5)).toBe(1);
+  });
   it("plays its fall out though the fight's clock has stopped", () => {
     const moments = new Moments();
     moments.follow(at(30, 3), boss(5), 1, life);

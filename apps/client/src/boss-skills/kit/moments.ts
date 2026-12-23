@@ -12,14 +12,16 @@ export interface Moment {
   x: number;
   y: number;
   seed: number;
-  /** How long ago the boss fell in the middle of it, if it did (s). */
+  /** How long ago it gave way to its fall or its next hit, if it did (s). */
   cut?: number;
 }
-/** What was still going on when the boss fell is let go of over this long (s). */
+/** What gives way to its fall, or to its next hit, is let go of over this long (s). */
 const LETS_GO = 0.3;
 /** How much of it is still to be seen (1 to 0). */
 export const lasting = (m: Moment) =>
   m.cut === undefined ? 1 : 1 - smooth(m.cut / LETS_GO);
+/** By this age a new chapter was seen: it may give way to an attack (s). */
+const CHAPTER_SEEN = 0.9;
 /** Hits come many a second: one in this long shows (s). */
 const HURT_EVERY = 0.45;
 
@@ -66,6 +68,13 @@ export class Moments {
               Math.min(m.age + step, state.time - m.landed + 0.1),
             );
     }
+    // Nothing of a new chapter hangs before the boss's face as it strikes.
+    const strikes = r.warnings?.some(
+      (w) => w.at >= state.time && w.at - state.time <= LETS_GO,
+    );
+    if (strikes)
+      for (const m of this.all)
+        if (m.kind === "chapter" && m.age >= CHAPTER_SEEN) m.cut ??= 0;
     const was = this.seen ?? now;
     this.seen = now;
     for (const kind of this.happened(was, now, state)) {
