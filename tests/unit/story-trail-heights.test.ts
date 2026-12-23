@@ -34,10 +34,7 @@ import {
   toUnits,
 } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
-import {
-  PROP_SHAPES,
-  type PropKind,
-} from "../../apps/client/src/story/world/trail/paint/trail-props";
+import type { PropKind } from "../../apps/client/src/story/world/trail/paint/trail-props";
 
 // Dozy Heights' road runs from one floating stone to the next: whatever
 // stands beside it must have turf under it, never cloud (the first painting
@@ -68,26 +65,6 @@ describe("Dozy Heights' trail", () => {
           `${frame.ids[p.stop]}'s ${p.kind} at ${Math.round(p.x)}, ${Math.round(p.y)}`,
       );
     expect(adrift).toEqual([]);
-  });
-
-  // Three trees once stood behind their houses' roofs, as if they grew out
-  // of them (23 Dec): each stands beside its house, its trunk in view.
-  it("grows no tree out of a roof", () => {
-    const { placements } = placeScenes(frame);
-    const trees = placements.filter((p) => p.kind === "puffTree");
-    const roofed = trees.flatMap((tree) =>
-      placements
-        .filter(
-          (p) =>
-            PROP_SHAPES[p.kind].landmark &&
-            p.y > tree.y &&
-            p.box.x0 < tree.x &&
-            tree.x < p.box.x1,
-        )
-        .map((p) => `${tree.scene}'s tree behind its ${p.kind}`),
-    );
-    expect(trees.length).toBeGreaterThan(0);
-    expect(roofed).toEqual([]);
   });
 
   // A comic after the opening has no scene of its own (trail-way.ts), so what

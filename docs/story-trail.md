@@ -144,3 +144,14 @@ its loop's ends) and `vale-birds` (gliding across every 23 s). Decoded size
    comic's clouds, birds by day.
 4. Paint, and run the test: an item that finds no room clear of the stops
    is listed there.
+
+## At the next painting
+
+Chapter 1's trail is the oldest. When it is next painted for another
+reason, do these two with it (23 Dec):
+
+- Carry its road on past the Keeper, as the later chapters' (`road` with all
+  of `layout.bends`): its last comic stands on the grass.
+- Soften two straight edges across its grass, seen in a very wide window
+  (`vale/land.ts`, `ground`): the dusk by the Keeper starts on a level line
+  at the horizon, and the near plain has a level top edge.
