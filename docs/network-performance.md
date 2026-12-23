@@ -2332,24 +2332,24 @@ three runs of 6 s, software raster, the den and the pet hidden: compare the
 columns, not with a phone; runs differ by a tenth to a quarter), and the
 canvas pixels held, in millions (4 MB each). Before → now:
 
-| Device            | Worn        | Standing, ms | Scene, ms | Standing, M px | Scene, M px |
-| ----------------- | ----------- | ------------ | --------- | -------------- | ----------- |
-| iPad Pro 13"      | Nova        | 39 → 44      | 55 → 78   | 4.5 → 4.2      | 4.5 → 6.5   |
-| iPad Pro 13"      | Snow Whirl  | 37 → 48      | 48 → 81   | 4.5 → 4.2      | 4.5 → 8.2   |
-| iPad Pro 13"      | Supernova   | 38 → 52      | 68 → 102  | 4.5 → 4.2      | 4.5 → 6.5   |
-| iPad Pro 13"      | Balloons Up | 37 → 45      | 49 → 72   | 4.5 → 4.2      | 4.5 → 8.3   |
-| iPad 11"          | Nova        | 32 → 31      | 45 → 58   | 4.5 → 3.0      | 4.5 → 5.5   |
-| iPad 11"          | Snow Whirl  | 37 → 33      | 48 → 60   | 4.5 → 3.0      | 4.5 → 6.9   |
-| iPad 11"          | Supernova   | 32 → 34      | 61 → 75   | 4.5 → 3.0      | 4.5 → 5.4   |
-| iPad 11"          | Balloons Up | 42 → 30      | 56 → 55   | 4.5 → 3.0      | 4.5 → 7.2   |
-| iPhone 17 Pro Max | Nova        | 27 → 19      | 40 → 38   | 4.5 → 2.1      | 4.5 → 5.7   |
-| iPhone 17 Pro Max | Snow Whirl  | 25 → 22      | 37 → 37   | 3.4 → 2.1      | 3.4 → 5.1   |
-| iPhone 17 Pro Max | Supernova   | 26 → 21      | 56 → 60   | 4.5 → 2.1      | 4.5 → 5.6   |
-| iPhone 17 Pro Max | Balloons Up | 27 → 23      | 37 → 43   | 3.4 → 2.1      | 3.4 → 5.0   |
-| iPhone 16         | Nova        | 23 → 18      | 34 → 39   | 4.0 → 1.4      | 4.0 → 4.5   |
-| iPhone 16         | Snow Whirl  | 18 → 21      | 26 → 29   | 2.3 → 1.4      | 2.3 → 3.4   |
-| iPhone 16         | Supernova   | 23 → 19      | 47 → 50   | 4.1 → 1.4      | 4.1 → 4.6   |
-| iPhone 16         | Balloons Up | 20 → 18      | 26 → 28   | 2.3 → 1.4      | 2.3 → 3.3   |
+| Device            | Worn      | Standing, ms | Scene, ms | Standing, M px | Scene, M px |
+| ----------------- | --------- | ------------ | --------- | -------------- | ----------- |
+| iPad Pro 13"      | Nova      | 39 → 44      | 55 → 78   | 4.5 → 4.2      | 4.5 → 6.5   |
+| iPad Pro 13"      | Flurry    | 37 → 48      | 48 → 81   | 4.5 → 4.2      | 4.5 → 8.2   |
+| iPad Pro 13"      | Supernova | 38 → 52      | 68 → 102  | 4.5 → 4.2      | 4.5 → 6.5   |
+| iPad Pro 13"      | Balloon   | 37 → 45      | 49 → 72   | 4.5 → 4.2      | 4.5 → 8.3   |
+| iPad 11"          | Nova      | 32 → 31      | 45 → 58   | 4.5 → 3.0      | 4.5 → 5.5   |
+| iPad 11"          | Flurry    | 37 → 33      | 48 → 60   | 4.5 → 3.0      | 4.5 → 6.9   |
+| iPad 11"          | Supernova | 32 → 34      | 61 → 75   | 4.5 → 3.0      | 4.5 → 5.4   |
+| iPad 11"          | Balloon   | 42 → 30      | 56 → 55   | 4.5 → 3.0      | 4.5 → 7.2   |
+| iPhone 17 Pro Max | Nova      | 27 → 19      | 40 → 38   | 4.5 → 2.1      | 4.5 → 5.7   |
+| iPhone 17 Pro Max | Flurry    | 25 → 22      | 37 → 37   | 3.4 → 2.1      | 3.4 → 5.1   |
+| iPhone 17 Pro Max | Supernova | 26 → 21      | 56 → 60   | 4.5 → 2.1      | 4.5 → 5.6   |
+| iPhone 17 Pro Max | Balloon   | 27 → 23      | 37 → 43   | 3.4 → 2.1      | 3.4 → 5.0   |
+| iPhone 16         | Nova      | 23 → 18      | 34 → 39   | 4.0 → 1.4      | 4.0 → 4.5   |
+| iPhone 16         | Flurry    | 18 → 21      | 26 → 29   | 2.3 → 1.4      | 2.3 → 3.4   |
+| iPhone 16         | Supernova | 23 → 19      | 47 → 50   | 4.1 → 1.4      | 4.1 → 4.6   |
+| iPhone 16         | Balloon   | 20 → 18      | 26 → 28   | 2.3 → 1.4      | 2.3 → 3.3   |
 
 Standing, an iPhone holds about half the canvas it did and works no harder. A
 13" iPad works 15 to 40% harder: that is the sharpness, on the same canvas as
