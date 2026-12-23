@@ -4,27 +4,28 @@ For LEAD (23 Dec 2026). Real comic pages, still. Nothing here is on a chapter br
 
 ## The patches: one per chapter, each the whole change
 
-A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was checked there.
+A patch holds the shared drawing and that chapter's own data. Apply it with `git apply` on the commit named; each was applied there and gives exactly the files that were checked. Every head below has the shared comic head f690c8d2f (purple Echoes, smiling villagers).
 
-| Patch                                     | On                                          | Checked                                                                                                                      |
-| ----------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `chapter-1.patch`                         | `claude/story-chapter-1` at fd62cbce5       | its comic specs: 95 passed (before the last two shared commits: the front edge, the least width)                             |
-| `chapter-3.patch` (chapter 2's pages too) | `claude/story-chapter-3` at df11f224e       | types, 97 unit tests                                                                                                         |
-| `chapter-4.patch`                         | `claude/story-chapter-4` at 49d007e61       | types, 106 unit tests                                                                                                        |
-| `chapter-5.patch`                         | `claude/story-chapter-5-comic` at c49471e76 | types, 132 unit tests                                                                                                        |
-| `chapter-6.patch`                         | `claude/story-chapter-6` at d55624b8a       | types, 98 of 100 unit tests; the two that fail also fail there without it (chapter 3's old opening, and Tidelotl on no page) |
+| Patch             | On                                          | Story and comic unit tests      |
+| ----------------- | ------------------------------------------- | ------------------------------- |
+| `chapter-1.patch` | `claude/story-ch1-panels` at b59a78bc8      | all pass                        |
+| `chapter-2.patch` | `claude/story-chapter-2` at 76ced2cdc       | all pass                        |
+| `chapter-3.patch` | `claude/story-chapter-3` at 08db3e1fb       | 4 fail, the same 4 without it   |
+| `chapter-4.patch` | `claude/story-chapter-4` at 29471dc4c       | 4 fail, the same 4 without it   |
+| `chapter-5.patch` | `claude/story-chapter-5-comic` at e5ca14ec2 | 7 fail, the same 7 without it   |
+| `chapter-6.patch` | `claude/story-chapter-6` at 71fb62058       | 11 fail, the same 11 without it |
+| `chapter-7.patch` | `claude/story-chapter-7` at 505f95b53       | 9 fail, the same 9 without it   |
+| `finale.patch`    | `claude/story-finale` at f60fb55fc          | 13 fail, the same 13 without it |
 
-Chapter 2's own branch lacks chapter 1's shared head, so its shadows ride on chapter 3's branch, which holds chapter 2.
+The tests that fail are of the trail, the stage catalog and the painters: work each branch still waits for.
 
-**Not run:** the visual specs on chapters 3 to 6 with these patches; 844x390 and 852x393 by eye; a shadow by eye while its figure walks or hops.
-
-**Still to do:** the finale (in work), chapter 7.
+**The visual reads on these heads (English at 667x375, Vietnamese at 852x393) and the whole cast's check are running;** this file says so when they are done.
 
 **For chapter 6's session:** Granny Maple's rocking chair has no shadow under it (the wish wall, the festival). It is a picture, so its shadow belongs in the picture, like the patched lantern's.
 
 ## The sheets
 
-`chapter-1.webp` to `chapter-6.webp`: the page at 667x375 on the left, its feet at 3x on the right. Only pages where someone isn't on plain floor. Every page of the six chapters was looked at. The pictures were taken before the least width below, except chapter 3 page 57 and chapter 5 page 30, retaken since.
+`chapter-1.webp` to `chapter-7.webp` and `finale.webp`: the page at 667x375 on the left, its feet at 3x on the right. Only pages where someone isn't on plain floor. The sheets of chapters 1 to 6 are older than the width rule below.
 
 ## What the patches add since the six pages
 
@@ -34,6 +35,11 @@ Chapter 2's own branch lacks chapter 1's shared head, so its shadows ride on cha
 - **High up:** wide, level and pale, with no dark middle.
 - **`noEffects`** on a figure: without its skin's smoke and sparks ("you" on the Atrium's white pages).
 - **`noShadow` says why:** "cut off", "in the air", "in the water", "behind a thing", "in a dream", "hanging", "the ground tips", "painted", "all light", and for chapter 3 "a copy" and "left behind". `tests/unit/story-comic-shadows.test.ts` fails on one with no reason, on a "cut off" whose feet are in the frame, and on a figure standing on a backdrop with no ground. With chapter 3's patch no chapter is excused.
+
+- **As wide as the body near the ground** (LEAD's rule), read from the painted pixels, so it holds for the 2.0 cast too. Only a narrower thing under the figure cuts it.
+- **It goes with the figure.** A hop draws it in and pales it, and so does a pound. A figure falling in from above has none at first; it gathers as the figure lands. Someone gone down a hole has none.
+- **It stays under the feet on sunlit pages.** The old rules for a sun at the left or right dropped `--aside`, so shadows slid out from under the feet (the finale's `its-manners`). Those rules are gone, and `tests/unit/shade-styles.test.ts` fails if a rule drops it again.
+- **The whole cast is measured** (`tests/visual/story-comic-cast-shadows.spec.ts`): every champion, Keeper and villager, front, side and back.
 
 ## Chapter 3's gate: why the big Echo had hardly any shadow
 
