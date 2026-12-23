@@ -64,7 +64,7 @@ Notes:
 
 ## Leave out
 
-- **`storymap.*`** and every other story line, though six-languages.md and the
+- **`storymap.*`, `server.story.*`** and every other story line, though six-languages.md and the
   Chinese branch hold some: they reach main with the story's own pull requests
   (#1596 and the chapters), which take them from
   `docs/story/read-through/shared-words.txt`. Story mode is off.

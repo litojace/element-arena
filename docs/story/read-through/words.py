@@ -85,7 +85,7 @@ def lines_today(ref, keys):
     today = {lang: {} for lang in LANGS}
     for lang, code in LANGS.items():
         for name in files:
-            if not re.search(rf"/(story|storymap|quips)/(\w+-)?{code}\.ts$", name):
+            if not re.search(rf"/(story|storymap|quips|server)/(\w+-)?{code}\.ts$", name):
                 continue
             source = subprocess.check_output(["git", "show", f"{ref}:{name}"], text=True)
             for key, double, single in LINE.findall(source):

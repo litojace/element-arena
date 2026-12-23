@@ -725,3 +725,67 @@ es: Estrellas que faltan: {n}
 zh: 还差 {n} 颗星
 ja: あとスター{n}個
 ko: 남은 별: {n}개
+== What the server says about the story
+= server.story.notOut | shared
+en: That story stage isn't out yet.
+vi: Màn cốt truyện này chưa ra mắt đâu.
+es: Esa etapa de la historia todavía no ha salido.
+zh: 这个剧情关卡还没上线。
+ja: そのストーリーステージはまだ公開されてないよ。
+ko: 그 스토리 스테이지는 아직 나오지 않았어요.
+= server.story.locked | shared
+en: Clear the stages before this one first.
+vi: Qua các màn trước đã rồi mới tới màn này nha.
+es: Primero supera las etapas anteriores.
+zh: 先通关前面的关卡吧。
+ja: 先に前のステージをクリアしてね。
+ko: 먼저 앞의 스테이지를 클리어해 주세요.
+= server.story.update | shared
+en: Update the app to play this story stage.
+vi: Cập nhật app để chơi màn cốt truyện này nha.
+es: Actualiza la app para jugar esta etapa de la historia.
+zh: 更新应用才能玩这个剧情关卡。
+ja: このストーリーステージを遊ぶにはアプリを更新してね。
+ko: 이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.
+= server.story.noEncore | shared
+en: This stage has no Encore.
+vi: Màn này không có Encore.
+es: Esta etapa no tiene Encore.
+zh: 这一关没有返场。
+ja: このステージにアンコールはないよ。
+ko: 이 스테이지엔 앙코르가 없어요.
+= server.story.encore | shared
+en: Win all three stars first to play the Encore.
+vi: Lấy đủ ba sao trước rồi mới chơi Encore nha.
+es: Consigue las tres estrellas para jugar el Encore.
+zh: 先拿满三颗星，才能挑战返场。
+ja: スターを3つとも取ったらアンコールに挑めるよ。
+ko: 별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.
+= server.story.again | shared
+en: Play the stage again from the story.
+vi: Muốn chơi lại thì vào màn đó từ cốt truyện nha.
+es: Vuelve a jugar la etapa desde la historia.
+zh: 从剧情里重新进入这一关吧。
+ja: もう一度遊ぶならストーリーからステージを選んでね。
+ko: 다시 하려면 스토리에서 스테이지를 골라 주세요.
+= server.story.choose | shared
+en: Choose a story stage, a fighter and a display name.
+vi: Chọn màn cốt truyện, tướng và tên hiển thị nha.
+es: Elige una etapa de la historia, un luchador y un nombre.
+zh: 请选择剧情关卡、英雄和昵称。
+ja: ストーリーステージ、キャラ、表示名を選んでね。
+ko: 스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.
+= server.story.signIn | shared
+en: Sign in to play the story: it saves your stars.
+vi: Đăng nhập để chơi cốt truyện nha: sao của bạn được lưu lại đó.
+es: Inicia sesión para jugar la historia: así se guardan tus estrellas.
+zh: 登录后才能玩剧情：星星会帮你存好。
+ja: ストーリーを遊ぶにはログインしてね：スターがちゃんと保存されるよ。
+ko: 스토리를 하려면 로그인해 주세요: 별이 저장돼요.
+= server.story.notReady | shared
+en: This story stage isn't ready to play yet.
+vi: Màn cốt truyện này chưa chơi được đâu nha.
+es: Esta etapa de la historia aún no se puede jugar.
+zh: 这个剧情关卡还不能玩哦。
+ja: このストーリーステージはまだ遊べないよ。
+ko: 이 스토리 스테이지는 아직 플레이할 수 없어요.
