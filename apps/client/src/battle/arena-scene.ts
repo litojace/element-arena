@@ -179,6 +179,7 @@ import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
 import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
+import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -2527,27 +2528,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         );
       });
       const bob = reducedMotion ? 0 : Math.sin(_time / 200) * 3;
-      const diamond = (x: number, y: number, r: number) => [
-        { x, y: y - r },
-        { x: x + r * 0.7, y },
-        { x, y: y + r },
-        { x: x - r * 0.7, y },
-      ];
       for (const gem of state.gems) {
         const y = gem.y + bob;
         g.fillStyle(0xc58cff, 0.22).fillCircle(gem.x, y, 22);
         g.fillStyle(0xb06cff, 1).fillPoints(diamond(gem.x, y, 14), true);
         g.lineStyle(2, 0xf1e2ff, 0.9).strokePoints(diamond(gem.x, y, 14), true);
       }
-      for (const p of state.players) {
-        if (hiddenFrom(viewer, p)) continue;
-        const n = Math.min(p.gems ?? 0, 6);
-        for (let i = 0; i < n; i++)
-          g.fillStyle(0xb06cff, 1).fillPoints(
-            diamond(p.x - ((n - 1) * 9) / 2 + i * 9, p.y - 62, 6),
-            true,
-          );
-      }
+      drawCarriedGems(g, viewer, state.players);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
