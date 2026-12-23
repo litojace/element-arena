@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC1> = {
     "Bảy vùng, bảy nốt, bảy Thú Giữ Nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.",
   "story.ch1.planA.itNaps": "Phải, tảng đá hồi nãy đó. Cụ hay ngủ lắm.",
   "story.ch1.planA.theKeeper":
-    "Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột: núi đúng tông, làng dậy.",
+    "Bác Cragmuff là Thú Giữ Nốt ĐÔ. Mỗi sáng bác húc cột là núi đúng tông, làng dậy.",
   "story.ch1.planA.thisWeek":
     "Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống.",
   "story.ch1.planA.wonky":

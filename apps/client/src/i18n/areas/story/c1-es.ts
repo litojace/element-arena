@@ -116,7 +116,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.coach.title": "Sobre los Ecos",
   "story.ch1.coach.notMonsters": "¿Los Ecos? No son monstruos.",
   "story.ch1.coach.spire":
-    "Cada amistoso hace sonar La Spire, esa torre. Y a veces el sonido no se apaga.",
+    "Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga.",
   "story.ch1.coach.stillGoing":
     "Eso es un Eco: un amistoso tan bueno que todavía sigue sonando.",
 
@@ -221,7 +221,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.downAgain":
     "Esa noche, Acorn volvió a tararearle al pozo.",
   "story.ch1.oneNight.hummedBack": "Esta vez, el pozo respondió tarareando.",
-  "story.ch1.oneNight.next": "Capítulo 2 · Marea baja · Muy pronto",
+  "story.ch1.oneNight.next": "Capítulo 2 · Cuando baja la marea · Muy pronto",
   "story.ch1.goodbye.notOnlyOurs":
     "Aquí caen rocas y del pozo sale agua de mar. No es solo nuestra nota.",
   "story.ch1.goodbye.staying":

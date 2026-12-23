@@ -329,7 +329,7 @@ about an Echo says what it is in half a line, in the same words everywhere:
 
 |                  | en                     | vi                   | es                      | zh-Hans      | ja                   | ko                 |
 | ---------------- | ---------------------- | -------------------- | ----------------------- | ------------ | -------------------- | ------------------ |
-| a copy           | copy                   | bản sao              | copia                   | 分身         | 分身                 | 분신               |
+| a copy           | copy                   | bản sao              | copia                   | 残影         | コピー               | 복제본             |
 | tussles leave it | our tussles leave them | trận giao lưu để lại | los dejan los amistosos | 切磋后留下的 | 手合わせのあとに残る | 대련하고 나면 남는 |
 | purple           | purple                 | màu tím              | morado                  | 紫色         | 紫色                 | 보라색             |
 | it calms down    | they settle down       | tụi nó yên           | se calman               | 就安静了     | おとなしくなる       | 얌전해져요         |

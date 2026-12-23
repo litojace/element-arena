@@ -55,12 +55,12 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.shh.anEcho":
     "ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。",
   "story.ch1.shh.onlyACopy":
-    "ただの分身だよ。顔も戦い方もオレそっくり。でも、オレじゃない。",
+    "ただのコピーだよ。顔も戦い方もオレそっくり。でも、オレじゃない。",
   "story.ch1.shh.gotLoose":
     "ひびきがずれて、あちこちに出てきたんだ。一回勝てば、おとなしくなるよ。",
 
   // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2": "エコーは紫色の分身。静かに戦わないと、天井が落ちる！",
+  "story.why.c1-t2": "エコーは紫色のコピー。静かに戦わないと、天井が落ちる！",
 
   // After stage 2.
   "story.ch1.planB.title": "プランB",
@@ -98,7 +98,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…かまれたりしない？",
   "story.ch1.acorn.headbutts": "いえいえ。頭突きだけです。",
   "story.ch1.acorn.forThem":
-    "子どもたちの代わりに、お願いします。Cragmuffのひづめに、じかにどうぞ。",
+    "子どもたちの代わりに、お願いします。Cragmuffのひづめに、直接渡してください。",
   "story.ch1.rule.stop":
     "止まって！あの峡谷は、目立ちたがりを食べちゃうよ。一人じゃ行かせない。",
   "story.ch1.rule.show":
@@ -110,7 +110,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.coach.title": "エコーの話",
   "story.ch1.coach.notMonsters": "エコー？モンスターじゃないよ。",
   "story.ch1.coach.spire":
-    "手合わせのたび、遠くのSpireが鳴る。たまに、その音がいつまでも鳴りやまない。",
+    "手合わせのたび、遠くの塔、Spireが鳴る。たまに、その音がいつまでも鳴りやまない。",
   "story.ch1.coach.stillGoing":
     "それがエコー。誰かのいい手合わせが、今も鳴りつづけてるのさ。",
 
@@ -139,7 +139,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.askWhy.hereIGo": "いくぞー！",
   "story.ch1.askWhy.gateWins": "…いてて。門の勝ち。",
   "story.ch1.askWhy.threePlans":
-    "もうプランCだよ！どうやったら、Cragmuffに会いに入れるの？",
+    "もうプランCだよ！どうやったら中に入って、Cragmuffに会えるの？",
   "story.ch1.askWhy.ask":
     "ちびよ、入り方ばかり聞くでない。あやつが出てこんわけを聞くのじゃ。",
   "story.ch1.askWhy.stubborn": "…頑固だから？",
