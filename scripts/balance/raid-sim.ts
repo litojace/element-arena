@@ -25,6 +25,7 @@
  *   threat  share of combat time with a live damaging warning or hazard
  *   free    share of combat time the boss is exposed (free damage)
  */
+import { prng, repeatDice } from "../repeatable-dice";
 import { writeFileSync } from "node:fs";
 import {
   FIGHTER_IDS,
@@ -55,36 +56,6 @@ const REACTIONS = reactionArg.split(",").map(Number);
 const RUNS = +runsArg;
 const BASE_SEED = +(process.env.RAID_SIM_SEED ?? 1);
 const DT = 1 / 30;
-
-/** A small repeatable PRNG (mulberry32). */
-function prng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-/** The raid seeds itself through Web Crypto: make that repeatable here. */
-function seedCrypto(seed: number) {
-  const rand = prng(seed);
-  const c = globalThis.crypto as Crypto;
-  Object.defineProperty(c, "getRandomValues", {
-    configurable: true,
-    value: <T extends ArrayBufferView | null>(array: T): T => {
-      if (array instanceof Uint32Array)
-        for (let i = 0; i < array.length; i++)
-          array[i] = Math.floor(rand() * 2 ** 32);
-      else if (array instanceof Uint8Array)
-        for (let i = 0; i < array.length; i++)
-          array[i] = Math.floor(rand() * 256);
-      return array;
-    },
-  });
-  Math.random = prng(seed ^ 0x5bd1e995);
-}
 
 type Run = {
   boss: string;
@@ -127,7 +98,7 @@ function play(
   reaction: number,
   seed: number,
 ): Run {
-  seedCrypto(seed * 7919 + size * 131 + Math.round(reaction * 1000));
+  repeatDice(seed * 7919 + size * 131 + Math.round(reaction * 1000));
   const rand = prng(seed * 31 + size);
   const team: CharacterId[] = [];
   while (team.length < size) {
