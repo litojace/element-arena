@@ -538,7 +538,7 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
-              noShadow: true,
+              floats: 4,
               spot: { x: 57, bottom: 18.3, height: 23 },
             },
             {

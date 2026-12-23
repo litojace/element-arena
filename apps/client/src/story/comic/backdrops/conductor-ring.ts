@@ -82,7 +82,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
       far: [{ picture: "coilworks-far-soft" }],
       mid: [{ picture: "ring-top-soft" }],
     },
-    ground: "none",
+    ground: "painted",
     light: "moon",
   },
   "ring-clear-close": {
@@ -90,7 +90,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
       far: [{ picture: "coilworks-far-clear-soft" }],
       mid: [{ picture: "ring-top-soft" }],
     },
-    ground: "none",
+    ground: "painted",
     light: "moon",
   },
   /** Close on a face on that stair's deck. */

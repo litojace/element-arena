@@ -8,10 +8,7 @@ import {
   threadAt,
   threadPath,
 } from "../../apps/client/src/story/comic/cast/storm-ribbon-fray";
-import {
-  heldUp,
-  ribbonLine,
-} from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
+import { ribbonLine } from "../../apps/client/src/story/comic/cast/storm-ribbon-rig";
 import { TWIN_MOODS } from "../../apps/client/src/story/comic/cast/storm-twins-rig";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
@@ -74,16 +71,6 @@ describe("the Storm Twins' ribbon in a comic", () => {
     }
   });
 
-  // Its end left Fizz's bell at the mouth, as if bitten (the lead, 22 Dec).
-  it("draws only its ends up under the bells when it is about to snap", () => {
-    const line = ribbonLine(0, 1.3);
-    const held = heldUp(line);
-    const raised = line.map((p, i) => p.y - held[i].y);
-    expect(raised[0]).toBeGreaterThan(8);
-    expect(raised.at(-1)).toBeCloseTo(raised[0]);
-    for (let i = 4; i <= line.length - 5; i++) expect(raised[i]).toBeCloseTo(0);
-  });
-
   it("is as long as its panel asks, its threads never stretched", () => {
     expect(ribbonLine(0, 0, 3)[0].x).toBeCloseTo(3 * ribbonLine(0, 0)[0].x);
     const long = (wide: number) => {
@@ -115,17 +102,14 @@ describe("where a comic's panels lay the ribbon", () => {
   it("reaches both twins at every panel shape", () => {
     let held = 0;
     for (const { panel, where } of panels) {
-      const spot = (who: string) =>
-        panel.actors.find((a) => a.who === who && !a.layer)?.spot;
-      const ribbon = spot("ribbon");
+      const cast = (who: string) =>
+        panel.actors.find((a) => a.who === who && !a.layer);
+      const ribbon = cast("ribbon")?.spot;
       if (!ribbon) continue;
       expect(ribbon.width, `${where}: its spot's width`).toBeDefined();
       const half = ribbon.width! / 2;
-      const fizz = spot("fizz");
-      const crackle = spot("crackle");
-      // A half bell, of the panel's width: under it, never past its middle.
-      // Its arms sway, so an end that only they held came loose.
-      const bell = 4;
+      const fizz = cast("fizz");
+      const crackle = cast("crackle");
       const bars =
         panel.props?.filter(
           (p) => "picture" in p && p.picture === "split-gutter",
@@ -139,8 +123,18 @@ describe("where a comic's panels lay the ribbon", () => {
         continue;
       }
       held++;
-      expect(Math.abs(ribbon.x - half - fizz!.x), where).toBeLessThan(bell);
-      expect(Math.abs(ribbon.x + half - crackle!.x), where).toBeLessThan(bell);
+      // In the curl of the arm that holds it, out beside the bell: as far
+      // from its middle as the twin is big, in percent of the panel's width.
+      for (const [twin, side] of [
+        [fizz!, 1],
+        [crackle!, -1],
+      ] as const) {
+        expect(twin.grips, `${where}: ${twin.who} holds on`).toBe(side);
+        const reach = side * (ribbon.x - side * half - twin.spot.x);
+        const share = (reach * panel.width) / twin.spot.height;
+        expect(share, `${where}: ${twin.who}'s curl`).toBeGreaterThan(0.05);
+        expect(share, `${where}: ${twin.who}'s curl`).toBeLessThan(0.2);
+      }
     }
     expect(held).toBeGreaterThan(3);
   });

@@ -2,7 +2,8 @@
  * The Storm Twins' ribbon drawn in a comic, in the fight's own colors
  * (story/keepers/storm-twins-fx.ts): gold from Fizz's side, on the left in
  * every panel, blue from Crackle's. Taut as a rope; about to snap
- * (`focus`, storm-ribbon-fray.ts); or slack in a loose loop (`happy`).
+ * (`focus`, storm-ribbon-fray.ts); or slack in a loose loop (`happy`). Each
+ * end lies in the curl of the arm its twin holds it with (ComicActor.grips).
  * `light` brightens it.
  */
 import type Phaser from "phaser";
@@ -18,10 +19,6 @@ const POINTS = 40;
 /** How low a slack ribbon hangs, and how far a taut one trembles. */
 const SLACK = 46;
 const TREMBLE = 1.6;
-/** About to snap, each end rises this far under its twin's bell, over this
- *  part of its length: it hangs below their mouths, its ends out of sight. */
-const LIFT = 12;
-const LIFTED = 0.1;
 
 /**
  * Its line, end to end, at `time` (s): hung by `slack` (0 taut, 1 loose),
@@ -46,14 +43,6 @@ export function ribbonLine(
   });
 }
 
-/** `line` with both its ends drawn up under the bells that hold it. */
-export const heldUp = (line: readonly RibbonPoint[]): RibbonPoint[] =>
-  line.map(({ x, y }, i) => {
-    const u = i / (line.length - 1);
-    const near = Math.max(0, 1 - Math.min(u, 1 - u) / LIFTED);
-    return { x, y: y - LIFT * near ** 2 };
-  });
-
 function paintRibbon(
   g: Phaser.GameObjects.Graphics,
   mood: Mood | undefined,
@@ -62,8 +51,7 @@ function paintRibbon(
   wide: number,
 ) {
   const strained = mood === "focus";
-  const hung = ribbonLine(mood === "happy" ? 1 : 0, time, wide);
-  const line = strained ? heldUp(hung) : hung;
+  const line = ribbonLine(mood === "happy" ? 1 : 0, time, wide);
   const middle = POINTS / 2;
   const halves = [
     { part: line.slice(0, middle + 1), color: RIBBON_COLORS.fizz },

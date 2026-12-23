@@ -505,7 +505,7 @@ export const CHAPTER_7_OPENING: Comic = {
               mood: "normal",
               moods: [{ at: 500, mood: "hurt" }],
               tilt: 168,
-              noShadow: true,
+              floats: 12,
               spot: { x: 60, bottom: 17, height: 36 },
             },
             {
@@ -513,7 +513,6 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               mood: "normal",
-              noShadow: true,
               spot: { x: 46.5, bottom: 5, height: 60 },
             },
           ],

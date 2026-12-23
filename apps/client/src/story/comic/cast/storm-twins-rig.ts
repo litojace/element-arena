@@ -74,6 +74,7 @@ export const prepareTwin =
           pose: {
             ...TWIN_MOODS[twin][mood ?? "normal"],
             glow: order.light ?? 0,
+            holds: order.grips,
           },
         });
       },

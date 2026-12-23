@@ -51,7 +51,6 @@ export const CHAPTER_7_ROOF: Comic = {
               mood: "dizzy",
               moods: [{ at: 400, mood: "happy" }],
               tilt: 90,
-              noShadow: true,
               spot: { x: 53.5, bottom: 14, height: 22 },
               walkIn: { from: 26, at: 1000, ms: 1700, how: "pulled" },
             },

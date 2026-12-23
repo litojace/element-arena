@@ -68,7 +68,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               who: "ribbon",
               pose: "idle",
               noShadow: true,
-              spot: { x: 50, bottom: 40, height: 9.6, width: 46 },
+              spot: { x: 50, bottom: 45.8, height: 6.4, width: 38 },
             },
             {
               who: "fizz",
@@ -76,6 +76,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               mood: "hurt",
               noShadow: true,
               tilt: -16,
+              grips: 1,
               spot: { x: 26, bottom: 24, height: 42 },
             },
             {
@@ -84,6 +85,7 @@ export const CHAPTER_7_LISTEN: Comic = {
               mood: "hurt",
               noShadow: true,
               tilt: 16,
+              grips: -1,
               spot: { x: 74, bottom: 24, height: 42 },
             },
           ],
@@ -258,7 +260,6 @@ export const CHAPTER_7_LISTEN: Comic = {
               pose: "idle",
               mood: "happy",
               layer: "mid",
-              noShadow: true,
               spot: { x: 37.8, bottom: 57, height: 19 },
             },
           ],
@@ -298,7 +299,6 @@ export const CHAPTER_7_LISTEN: Comic = {
               who: "auralynx",
               pose: "idle",
               mood: "happy",
-              noShadow: true,
               spot: { x: 37, bottom: 57, height: 19 },
             },
             {

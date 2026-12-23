@@ -215,6 +215,11 @@ export interface ComicActor {
    */
   floats?: number;
   /**
+   * One arm holds on to something at its right on screen (1) or its left
+   * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
+   */
+  grips?: 1 | -1;
+  /**
    * Gone in a blink where it stands, as Astrabun's Moon Hop takes off in a
    * fight (panel-blink.ts): its words then point at the stars it left.
    * With Reduce motion it stays, and there are none.
