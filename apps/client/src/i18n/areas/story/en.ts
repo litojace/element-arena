@@ -35,8 +35,30 @@ export const story = {
   "story.echo.name": "{name} Echo",
   // A Keeper's phase that counts, read aloud with its "4/9" (raid-hud.ts).
   "story.keeper.count": "Phase progress",
+  // A wave or elite stage: its battle HUD and briefing (story/story-floor.ts, story-floor-card.ts).
+  "story.hud.wave.one": "Wave {wave}/{waves} · {n} Echo",
+  "story.hud.wave.other": "Wave {wave}/{waves} · {n} Echoes",
+  "story.hud.echoes.one": "{n} Echo left",
+  "story.hud.echoes.other": "{n} Echoes left",
+  "story.hud.beat": "Beat every Echo!",
+  "story.brief.label": "Stage briefing",
+  "story.brief.waves.one":
+    "One pack of Echoes: copies of the champions, whole kits included. Send them all packing.",
+  "story.brief.waves.other":
+    "{n} waves of Echoes: copies of the champions, whole kits included. Send them all packing.",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here.",
+  "story.rule.turbo": "Skills come back twice as fast.",
+  "story.rule.glass": "Every hit hurts 50% more.",
+  "story.rule.orbs": "Orbs drop twice as often.",
+  "story.rule.crown": "Hold the centre circle alone to win the round.",
+  "story.rule.random": "Surprise! A random fighter every round.",
+  "story.rule.speed": "Everyone runs way faster.",
+  "story.rule.giants": "Everyone looks huge. Hits stay the same.",
+  "story.rule.rush": "Grab gems and carry them home.",
+  "story.rule.crown-chase": "Hold the moving circle alone to win the round.",
+  "story.rule.meteor-mayhem": "Stars are falling. Dodge the marked circles!",
+  "story.rule.ultimate-overload": "Ultimates charge four times faster.",
 
   // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
@@ -114,7 +136,7 @@ export const story = {
   "story.goal.kosWithin": "KO {n} foes within {s}s of each other",
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
-  "story.goal.escortAbove.fawnfare": "Keep Fawnfare above {pct}% health",
+  "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
   "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };

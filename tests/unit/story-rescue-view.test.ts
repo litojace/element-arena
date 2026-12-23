@@ -11,16 +11,29 @@ import {
   tidelotlPose,
   type LotlCue,
 } from "../../apps/client/src/boss-tidelotl";
-import { keeperAnswer } from "../../apps/client/src/story/keeper-phase";
-import { pipOrder } from "../../apps/client/src/story/keepers/tidelotl-fx";
 import {
+  keeperAnswer,
+  keeperHeadroom,
+  keeperPlate,
+} from "../../apps/client/src/story/keeper-phase";
+import {
+  KING_BUBBLE,
+  pipOrder,
+} from "../../apps/client/src/story/keepers/tidelotl-fx";
+import {
+  KING_HEADROOM,
   RESCUE_ARROW_AFTER,
   toPop,
 } from "../../apps/client/src/story/keepers/tidelotl";
+import { edgeAt } from "../../apps/client/src/story/keepers/tidelotl-shore";
+import { FLOOD } from "../../apps/client/src/raid-lagoon-pieces";
 import { resetStoryLines } from "../../apps/client/src/story/story-lines";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
-import type { NobodyLeavesState } from "../../packages/shared/src/story/nobody-leaves";
+import {
+  NOBODY_LEAVES,
+  type NobodyLeavesState,
+} from "../../packages/shared/src/story/nobody-leaves";
 
 /** A Tidelotl raid with the phase's state laid on it. */
 function phase(tries = 0, king: NobodyLeavesState["king"] | null = null) {
@@ -64,6 +77,15 @@ describe("Nobody Leaves on the HUD", () => {
     resetStoryLines();
   });
 
+  // The bar went on reading PANICKING over a king at peace.
+  it("reads SAFE AND SOUND once the king sits on the fifth island", () => {
+    const { a, view } = phase();
+    a.raid.story!.rescue!.king = undefined;
+    expect(view().title).toBe("TIDELOTL · PANICKING");
+    a.raid.story!.rescue!.islandAt = a.time;
+    expect(view().title).toBe("TIDELOTL · SAFE AND SOUND");
+  });
+
   it("reads PANICKING and the phase's line, then whom to pop", () => {
     const { a, seal, view } = phase();
     seal(1200, 300);
@@ -99,10 +121,104 @@ describe("Nobody Leaves on the HUD", () => {
   });
 });
 
+describe("a sealed friend's name", () => {
+  const { spots } = NOBODY_LEAVES.friends;
+  /** How much of p1's name shows, sealed at (x, y) for `since` seconds. */
+  const shows = (x: number, y: number, since: number, other?: number) => {
+    const { a, seal } = phase();
+    seal(x, y);
+    if (other !== undefined)
+      a.raid.prisons!.push({
+        ...a.raid.prisons![0],
+        playerId: "p2",
+        x: other,
+      });
+    a.time += since;
+    return keeperPlate(a.snapshot(), "p1");
+  };
+
+  it("fades out as the bubble closes, and back in at its spot", () => {
+    expect(shows(1200, 180, 0)).toBe(1);
+    expect(shows(1200, 180, 0.1)).toBeCloseTo(0.5, 1);
+    expect(shows(1200, 180, 0.3)).toBe(0);
+    expect(shows(spots[1].x + 45, spots[1].y, 1)).toBeCloseTo(0.5, 1);
+    expect(shows(spots[1].x, spots[1].y, 2)).toBe(1);
+  });
+
+  it("waits while the other friend's bubble is beside it", () => {
+    expect(shows(spots[1].x, spots[1].y, 2, spots[1].x - 40)).toBe(0);
+    expect(shows(spots[1].x, spots[1].y, 2, spots[0].x)).toBe(1);
+  });
+
+  it("is always there for a friend who isn't sealed", () => {
+    const { a } = phase();
+    expect(keeperPlate(a.snapshot(), "p1")).toBe(1);
+  });
+
+  it("go once the fifth island is up, and yours stays", () => {
+    const { a } = phase();
+    const rescue = a.raid.story!.rescue!;
+    a.raid.prisons = [];
+    const plate = (id: string) => keeperPlate(a.snapshot(), id);
+    expect(plate("p1")).toBe(1);
+    rescue.king = undefined;
+    rescue.islandAt = a.time;
+    expect(plate("p1")).toBe(1);
+    a.time += 0.2;
+    expect(plate("p1")).toBeCloseTo(0.5);
+    a.time += 1;
+    expect(plate("p1")).toBe(0);
+    expect(plate(rescue.you)).toBe(1);
+  });
+});
+
+describe("the water's edge", () => {
+  const along = Array.from({ length: FLOOD.w / 4 }, (_, i) => edgeAt(i * 4));
+
+  it("keeps to the line the king must not cross", () => {
+    for (const y of along)
+      expect(Math.abs(FLOOD.y + y - NOBODY_LEAVES.reefY)).toBeLessThan(22);
+  });
+
+  it("is uneven, and no stretch of it comes again", () => {
+    expect(Math.max(...along) - Math.min(...along)).toBeGreaterThan(12);
+    const piece = 40;
+    const off = (shift: number) =>
+      along
+        .slice(0, piece)
+        .reduce((sum, y, i) => sum + Math.abs(y - along[i + shift]), 0) / piece;
+    for (let shift = piece; shift + piece < along.length; shift++)
+      expect(
+        off(shift),
+        `like the start again at ${shift * 4}`,
+      ).toBeGreaterThan(0.8);
+  });
+});
+
 describe("the king's pips", () => {
   it("stand yours in the middle", () => {
     expect(pipOrder(["me", "a", "b"], "me")).toEqual(["a", "me", "b"]);
     expect(pipOrder(["a", "b"], "me")).toEqual(["a", "b"]);
+  });
+
+  it("fit in the room the camera keeps for them", () => {
+    const { lift, pips } = KING_BUBBLE;
+    const reach = lift + NOBODY_LEAVES.king.radius + pips.out + pips.r;
+    expect(KING_HEADROOM).toBeGreaterThan(reach);
+    expect(KING_HEADROOM).toBeLessThan(reach + 20);
+  });
+
+  it("stay in view with the foam line, from the ebb until the king is out", () => {
+    const { a } = phase();
+    const rescue = a.raid.story!.rescue!;
+    const topAt = (y: number) => y - keeperHeadroom(a.raid);
+    expect(topAt(420)).toBeLessThan(NOBODY_LEAVES.reefY);
+    rescue.king!.y = 210;
+    expect(topAt(210)).toBe(210 - KING_HEADROOM);
+    rescue.king = undefined;
+    expect(topAt(NOBODY_LEAVES.mosaic.y)).toBeLessThan(NOBODY_LEAVES.reefY);
+    rescue.islandAt = a.time;
+    expect(keeperHeadroom(a.raid)).toBe(0);
   });
 });
 

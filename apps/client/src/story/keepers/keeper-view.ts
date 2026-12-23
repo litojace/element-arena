@@ -25,11 +25,20 @@ export interface AnswerFrom {
 export interface KeeperView {
   /** The boss bar's title while it holds, with `{title}` ("{title} · HOLDING"). */
   holding: MessageKey;
+  /** The title it has instead once the phase's worst is over, still holding. */
+  settled?: { title: MessageKey; when: (raid: RaidState) => boolean };
   /**
    * What the callout says once the phase's last line has been read, or none
    * (then the line stays).
    */
   cue?: (state: Snapshot, myId: string) => string | undefined;
+  /**
+   * How far over the Keeper's feet the phase draws what players must read
+   * (px): a phone's camera keeps it below the HUD while you still fit.
+   */
+  headroom?: (raid: RaidState) => number | undefined;
+  /** How much of a fighter's name plate shows (0 to 1; none: all of it). */
+  plate?: (state: Snapshot, id: string) => number | undefined;
   /** Where the answer arrow points from `from` (you), or none. */
   answer?: (
     raid: RaidState,

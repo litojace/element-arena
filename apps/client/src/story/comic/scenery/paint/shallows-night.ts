@@ -7,8 +7,11 @@
  * - `shallows-lantern`: one lantern's light, laid over each of `LANTERNS`;
  * - `shallows-idol-steps`: the Idol Steps at the lowest ebb, moonlit;
  * - `shallows-idol-top`: the idol's crown underfoot, its frills at the sides;
+ * - `shallows-boat-night`, `shallows-afloat-night`: the captain's boat, and
+ *   the water round a chin, by moonlight;
  * - `shallows-bottle`, `shallows-letter`: the note, corked, and its paper.
  */
+import { LANTERN_SIZE } from "../shallows-lanterns";
 import { FRAME, HORIZON } from "../vale-frame";
 import {
   bloom,
@@ -25,8 +28,11 @@ import {
   texture,
   tone,
   type Ctx,
+  type RGB,
 } from "./brush";
-import { LANTERN_SIZE, gardenShore, lanternGlow } from "./shallows-garden";
+import { AFLOAT_SIZE, afloat } from "./shallows-mirror";
+import { BOAT_SIZE, captainsBoat } from "./shallows-boats";
+import { gardenShore, lanternGlow } from "./shallows-garden";
 import { idolHead } from "./shallows-idol";
 import { onLayer, relight, rimLight } from "./shallows-light";
 import { mossed } from "./shallows-moss";
@@ -48,10 +54,12 @@ import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-const MOON = [W * 0.335, 128] as const;
+// Under where the caption runs, and clear of every head.
+const MOON = [W * 0.335, 214] as const;
 
-const moonlit = (c: Ctx) =>
-  relight(c, HY - 60, H, [150, 172, 222], SHALLOWS.nightShade);
+/** What the moon leaves of a daylit colour, lit side and shade. */
+const MOONLIT: [RGB, RGB] = [[150, 172, 222], SHALLOWS.nightShade];
+const moonlit = (c: Ctx) => relight(c, HY - 60, H, ...MOONLIT);
 
 function night(c: Ctx) {
   const g = c.createLinearGradient(0, 0, 0, HY);
@@ -392,6 +400,12 @@ function letter(c: Ctx) {
   ink(c, 3, 0.8);
 }
 
+/** The water round someone up to the chin, by night. */
+function afloatByNight(c: Ctx) {
+  afloat(c);
+  relight(c, 0, AFLOAT_SIZE.h, ...MOONLIT);
+}
+
 export const SHALLOWS_NIGHT_SET = {
   id: "shallows-night",
   pictures: {
@@ -405,6 +419,16 @@ export const SHALLOWS_NIGHT_SET = {
     "shallows-lantern": { ...LANTERN_SIZE, paint: lanternGlow },
     "shallows-idol-steps": { w: W, h: H, scale: DEN_SCALE, paint: idolSteps },
     "shallows-idol-top": { w: W, h: H, scale: DEN_SCALE, paint: idolTop },
+    "shallows-boat-night": {
+      ...BOAT_SIZE,
+      scale: DEN_SCALE,
+      paint: (c) => captainsBoat(c, ...MOONLIT),
+    },
+    "shallows-afloat-night": {
+      ...AFLOAT_SIZE,
+      scale: DEN_SCALE,
+      paint: afloatByNight,
+    },
     "shallows-bottle": { ...BOTTLE_SIZE, scale: DEN_SCALE, paint: bottle },
     "shallows-letter": { ...LETTER_SIZE, scale: DEN_SCALE, paint: letter },
   },

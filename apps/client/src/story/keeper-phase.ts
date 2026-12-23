@@ -35,7 +35,9 @@ const viewOf = (raid: RaidState) =>
 /** The boss bar's title: `title`, marked as the Keeper's phase words it while it holds. */
 export function keeperTitle(raid: RaidState, title: string) {
   const view = viewOf(raid);
-  return view ? t(view.holding, { title }) : title;
+  if (!view) return title;
+  const { holding, settled } = view;
+  return t(settled?.when(raid) ? settled.title : holding, { title });
 }
 
 /**
@@ -68,6 +70,14 @@ export function keeperCue(state: Snapshot, myId: string): string | undefined {
   // Between its lines and its cues it says nothing: never the raid's own.
   return recentStoryLine(raid.message, state.time) ?? cue(state, myId) ?? "";
 }
+
+/** What the phase draws over the Keeper for players to read (px over its feet). */
+export const keeperHeadroom = (raid: RaidState) =>
+  viewOf(raid)?.headroom?.(raid) ?? 0;
+
+/** How much of a raider's name plate the phase lets show, 0 to 1. */
+export const keeperPlate = (state: Snapshot, id: string) =>
+  (state.raid && viewOf(state.raid)?.plate?.(state, id)) ?? 1;
 
 /** Where the answer arrow points during the phase, or none. */
 export const keeperAnswer = (

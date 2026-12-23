@@ -17,12 +17,8 @@ import {
   type NobodyLeavesState,
 } from "../../../../../packages/shared/src/story/nobody-leaves";
 import type { Fx } from "../../fx-engine";
-import {
-  drawPops,
-  popBubble,
-  soapBubble,
-  type Pop,
-} from "../../battle/tide-bubbles-art";
+import { soapBubble } from "../../world-art/tide-bubbles";
+import { burstKing, drawKingBurst, type KingBurst } from "./tidelotl-burst";
 
 const { king: KING } = NOBODY_LEAVES;
 type King = NonNullable<NobodyLeavesState["king"]>;
@@ -47,7 +43,7 @@ const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 interface Memo {
   /** The king's bubble last frame, to burst it where it was. */
   king?: { x: number; y: number };
-  pops: Pop[];
+  burst?: KingBurst;
 }
 const memos = new WeakMap<Fx, Memo>();
 
@@ -59,18 +55,14 @@ export function drawRescue(
   reduced: boolean,
 ) {
   let memo = memos.get(fx);
-  if (!memo) memos.set(fx, (memo = { pops: [] }));
+  if (!memo) memos.set(fx, (memo = {}));
   const rescue = state.raid?.story?.rescue;
   const t = state.time;
   const king = rescue?.king;
   if (memo.king && !king && rescue)
-    popBubble(
-      fx.solid,
-      memo,
-      memo.king.x,
-      memo.king.y,
-      KING.radius,
-      t,
+    memo.burst = burstKing(
+      fx,
+      { ...memo.king, r: KING.radius, at: t },
       reduced,
     );
   if (king) {
@@ -89,7 +81,7 @@ export function drawRescue(
     drawPips(fx, state, king, at, grown, rescue!.you);
     memo.king = at;
   } else memo.king = undefined;
-  drawPops(fx.solid, memo, t);
+  if (memo.burst && !drawKingBurst(fx, memo.burst, t)) memo.burst = undefined;
 }
 
 /** Whose pips stand where, left to right: yours in the middle. */

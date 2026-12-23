@@ -204,9 +204,31 @@ const ALLY_TRICKS: Partial<Record<Fighter["character"], AllyTrick>> = {
   },
 };
 
+/**
+ * Tidelotl's health against its solo raid's (scripts/balance/
+ * story-stages.ts, 22 Dec). On the trail as chapter 1's Keeper: ×1.7 was
+ * won by all 144 bots of four levels, in 138 s (human-like) to 180 s (Easy).
+ * Its Encore at chapter 1's ×1 was no fight at all, and health mostly makes
+ * it longer:
+ *
+ * | Encore | Human-like bot | Win time |
+ * | ×1     | 24 of 24       | 158 s    |
+ * | ×1.6   | 22 of 24       | 229 s    |
+ * | ×2     | 41 of 48       | 290 s    |
+ * | ×2.2   | 20 of 24       | 326 s    |
+ * | ×3     | 12 of 24       | 419 s    |
+ *
+ * So ×2: the hardest that still ends within five minutes.
+ */
+const HEALTH = { trail: 1.7, encore: 2 };
+/** How much harder it hits in the Encore (docs/story-chapter-2.md, "Balance"). */
+const ENCORE_DAMAGE = 1.5;
+
 /** Chapter 2's Keeper stage (keepers.ts). */
 export const TIDELOTL: StoryKeeper = {
   phase: nobodyLeaves,
   cues: tidelotlCues,
   hint: tidelotlAllies,
+  health: HEALTH,
+  encoreDamage: ENCORE_DAMAGE,
 };

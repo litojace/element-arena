@@ -77,7 +77,7 @@ export const STORM_TWINS = {
 export function twinKillWindow(
   peril: number,
   partySize: number,
-  trait: string,
+  trait: string | undefined,
 ) {
   return (
     ([15, 15, 12, 7][peril] ?? 7) +

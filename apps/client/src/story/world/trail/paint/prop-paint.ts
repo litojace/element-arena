@@ -31,12 +31,13 @@ const stand = (p: Placement): Stand => ({
 export function contactShadows(c: Ctx, placements: readonly Placement[]) {
   castShade(c, (s) => {
     for (const p of placements) {
-      if (PROP_SHAPES[p.kind].flat) continue;
+      const shape = PROP_SHAPES[p.kind];
+      if (shape.flat || shape.shaded) continue;
       const w = (p.box.x1 - p.box.x0) / 2;
       // Longer the farther off: the sun is low, the ground recedes.
       const reach = 1 + hazeAt(p.y) * 1.5;
       // A building with a footprint (the Coliseum) shades round its own.
-      const depth = (PROP_SHAPES[p.kind].footDepth ?? 0) * p.k;
+      const depth = (shape.footDepth ?? 0) * p.k;
       s.beginPath();
       s.ellipse(
         p.x + w * 0.3 * reach,

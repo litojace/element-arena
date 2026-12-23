@@ -17,9 +17,11 @@ import {
   BACKDROPS,
   BACKDROP_FILES,
 } from "../../apps/client/src/story/comic/backdrops";
+import { GUESTS, type GuestId } from "../../apps/client/src/story/comic/cast";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
@@ -98,6 +100,42 @@ describe("the story comic's painted scenery", () => {
           );
   });
 
+  it("shows every picture that is painted", () => {
+    // The well's bucket was painted, shipped and never hung (22 Dec): each
+    // picture is in a backdrop, in a panel of some comic, or in the hands of
+    // somebody in one (a snack bundle, a guard's spear).
+    const shown = new Set([
+      ...Object.values(BACKDROPS).flatMap(({ layers }) =>
+        Object.values(layers).flatMap((pieces) =>
+          (pieces ?? []).map((piece) => piece.picture),
+        ),
+      ),
+      ...COMICS.flatMap(propPicturesFor),
+      ...COMICS.flatMap((c) =>
+        c.pages.flatMap((page) => page.panels.flatMap((p) => p.actors)),
+      ).flatMap((a) => [
+        ...(a.has ? [a.has.picture] : []),
+        ...(a.who in GUESTS ? (GUESTS[a.who as GuestId].pictures ?? []) : []),
+      ]),
+    ]);
+    expect(made.filter((name) => !shown.has(name))).toEqual([]);
+  });
+
+  it("a thing that hangs, or is struck, comes to rest upright", () => {
+    // Its motion ends with the still's pose: a rope hangs straight.
+    const css = readFileSync(
+      CLIENT + "themes/poster/story-scenery.css",
+      "utf8",
+    );
+    for (const kind of ["wobble", "shiver", "swing", "hop", "tip"]) {
+      const [, frames = ""] =
+        css.match(
+          new RegExp(`@keyframes sc-prop-${kind} \\{([\\s\\S]*?)\\n\\}`),
+        ) ?? [];
+      expect(frames, kind).toMatch(/100% \{\s*transform: none;/);
+    }
+  });
+
   it("paints the boulder the opening's panels place, at the rock's height", () => {
     for (const name of Object.values(PAINTED_ROCKS))
       expect(made, name).toContain(name);
@@ -154,5 +192,25 @@ describe("the story comic's painted scenery", () => {
       "utf8",
     );
     expect(backdrops).not.toMatch(/getContext|createElement\("canvas"\)/);
+  });
+});
+
+// Chapter 2's last night: panel 15 showed the garden dark before panel 16
+// put its lanterns out.
+describe("the garden's lanterns across the water", () => {
+  const lanterns = (id: keyof typeof BACKDROPS) =>
+    BACKDROPS[id].layers.far!.filter((p) => p.picture === "shallows-lantern");
+
+  it("burn at the idol's steps until they go out, one after another", () => {
+    const out = lanterns("shallows-idol-top").map((p) => p.until!);
+    expect(out).toHaveLength(8);
+    expect(out).toEqual([...new Set(out)].sort((a, b) => a - b));
+    for (const lit of ["shallows-idol-steps", "shallows-idol-note"] as const) {
+      expect(lanterns(lit), lit).toHaveLength(out.length);
+      expect(
+        lanterns(lit).every((p) => p.until === undefined),
+        lit,
+      ).toBe(true);
+    }
   });
 });

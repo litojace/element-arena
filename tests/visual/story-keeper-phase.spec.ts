@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { storyC1 } from "../../apps/client/src/i18n/areas/story/c1-en";
+import esWords from "../../apps/client/src/i18n/areas/story/c1-es";
+import viWords from "../../apps/client/src/i18n/areas/story/c1-vi";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import {
@@ -30,31 +33,19 @@ const SIZES = [
 ];
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
+/** The bar's title while it holds, by language. */
+const HOLDING = { en: "HOLDING", es: "SOSTENIENDO", vi: "ĐANG GẮNG ĐỠ" };
+/** The story's own words, by language: a new wording needs no change here. */
+const WORDS = { en: storyC1, es: esWords, vi: viWords };
 /**
- * What each language's bar and callout read (i18n/areas/story): the
- * allies' nudge after one go without you (Terradon), then after two
- * (Wombolder).
+ * What each language's bar and callout read: the allies' nudge after one go
+ * without you (Terradon), then after two (Wombolder).
  */
-const READS: Record<
-  string,
-  { holding: string; again: string; againTwice: string }
-> = {
-  es: {
-    holding: "AGUANTANDO",
-    again: "Terradon: …Cabe uno más.",
-    againTwice: "Wombolder: ¿Vienes o qué?",
-  },
-  vi: {
-    holding: "ĐANG GỒNG",
-    again: "Terradon: …Còn chỗ cho một đứa nữa nè.",
-    againTwice: "Wombolder: Bạn có vô hông dị?",
-  },
-  en: {
-    holding: "HOLDING",
-    again: "Terradon: …Room for one more.",
-    againTwice: "Wombolder: You coming or what?",
-  },
-};
+const wordsFor = (lang: keyof typeof WORDS) => ({
+  holding: HOLDING[lang],
+  again: WORDS[lang]["story.line.roomForOne"],
+  againTwice: WORDS[lang]["story.line.comingOrWhat"],
+});
 
 /** The raid scene, then the Keeper's story room in its place. */
 async function openKeeper(
@@ -248,8 +239,8 @@ for (const lang of ["es", "vi"] as const)
         // One go without you: no arrow yet (the allies look at you).
         await toGoes(page, 1);
         let r = await reads(page);
-        expect(r.title).toContain(READS[lang].holding);
-        expect(r.cue).toBe(READS[lang].again);
+        expect(r.title).toContain(wordsFor(lang).holding);
+        expect(r.cue).toBe(wordsFor(lang).again);
         expect(r.arrow?.shown ?? false).toBe(false);
         await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
         // Two goes: the green arrow points at the circle, on every screen.
@@ -258,7 +249,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
-        expect(r.cue).toBe(READS[lang].againTwice);
+        expect(r.cue).toBe(wordsFor(lang).againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",
@@ -514,11 +505,51 @@ for (const lang of ["es", "vi"] as const)
 
 // The allies' title and their lines on cue, in your language (story/
 // story-names.ts, story-lines.ts): "Ally" over their names, and Wombolder's
-// "Pillar! Mine!" in the callout row for a few seconds.
+// "That pillar's mine!" in the callout row for a few seconds.
 const ALLY: Record<string, { title: string; line: string }> = {
-  es: { title: "Aliado", line: "Wombolder: ¡Pilar! ¡Mío!" },
-  vi: { title: "Đồng minh", line: "Wombolder: Cột! Của tui!" },
+  es: { title: "Aliado", line: "Wombolder: ¡Ese pilar es mío!" },
+  vi: { title: "Đồng minh", line: "Wombolder: Cây cột đó để tui!" },
 };
+/**
+ * Waits until the name plates stand still: moved fighters take the camera
+ * about a second to frame, more on a busy machine, and on the way there a
+ * plate passes over others. Still: none moved for ten drawn frames in a row,
+ * over 300 ms or more.
+ */
+const platesStill = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done, fail) => {
+        const began = performance.now();
+        let last: number[] = [],
+          frames = 0,
+          since = began;
+        const look = () => {
+          const now = performance.now(),
+            at = Array.from(
+              document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+            ).flatMap((e) => {
+              const r = e.getBoundingClientRect();
+              return [r.left, r.top, r.width];
+            });
+          if (
+            at.length === last.length &&
+            at.every((v, i) => Math.abs(v - last[i]!) < 0.25)
+          )
+            frames++;
+          else {
+            frames = 0;
+            since = now;
+          }
+          last = at;
+          if (frames >= 10 && now - since >= 300) return done();
+          if (now - began > 20_000)
+            return fail(new Error("the name plates never stood still in 20 s"));
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`the allies' title and lines (${lang} at ${size.name})`, async ({
@@ -538,7 +569,7 @@ for (const lang of ["es", "vi"] as const)
         // title: LEAD's review, 19 Dec), below the lower pillars.
         await page.evaluate(() => {
           const k = (window as any).__keeper;
-          k.arena.raid.message = "Wombolder: Pillar! Mine!";
+          k.arena.raid.message = "Wombolder: That pillar's mine!";
           k.step(0.2);
           const [me, a, b] = k.arena.heroes();
           Object.assign(me, { x: 620, y: 720, vx: 0, vy: 0 });
@@ -546,7 +577,7 @@ for (const lang of ["es", "vi"] as const)
           Object.assign(b, { x: 940, y: 720, vx: 0, vy: 0 });
           k.snapshot();
         });
-        await page.waitForTimeout(600);
+        await platesStill(page);
         // No plate touches another, or a touch control.
         expect(
           await page.evaluate(() => {
@@ -620,8 +651,8 @@ for (const lang of ["es", "vi"] as const)
 // Wombolder sits down in the circle: "Scoot over.", in your language, in
 // the callout row (story-lines.ts; the server says it once).
 const SCOOT: Record<string, string> = {
-  es: "Wombolder: Hazme sitio.",
-  vi: "Wombolder: Xích qua chút coi.",
+  es: "Wombolder: Hazme un lugarcito.",
+  vi: "Wombolder: Xích qua một chút nha bác.",
 };
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
@@ -665,10 +696,11 @@ for (const lang of ["es", "vi"] as const)
  * nine pips stay clear of the raid HUD even at the reef line, the callout
  * says whom to pop, and it ends on the fifth island with nobody beaten.
  */
-const RESCUE = {
-  es: { panicking: "EN PÁNICO", king: "La burbuja del rey: ¡tres golpes" },
-  vi: { panicking: "HOẢNG LOẠN", king: "Bong bóng của vua: mỗi đứa ba đòn!" },
-} as const;
+const rescueWords = (lang: Locale) => ({
+  // "{title} · PANICKING": the word after the Keeper's own name.
+  panicking: MESSAGES[lang]["story.keeper.panicking"].split(" · ")[1],
+  king: MESSAGES[lang]["story.keeper.kingsBubble"],
+});
 
 /** The king's pips and the friends' plates that sit under the raid HUD's words. */
 function rescueUnderHud(page: Page) {
@@ -717,7 +749,9 @@ for (const lang of ["es", "vi"] as const)
         const name = (step: string) => `rescue-${step}-${lang}-${size.name}`;
         await page.evaluate(() => (window as any).__keeper.hold());
         await run(page, 0.8, at);
-        expect((await reads(page)).title).toContain(RESCUE[lang].panicking);
+        expect((await reads(page)).title).toContain(
+          rescueWords(lang).panicking,
+        );
         await snap(page, info, name("ebb"));
         await run(page, 5, at);
         const sealed = () =>
@@ -735,10 +769,11 @@ for (const lang of ["es", "vi"] as const)
           const { raid } = (window as any).__keeper.arena;
           raid.story.rescue.king.y = 215;
           for (const [i, q] of raid.prisons.entries())
-            Object.assign(q, { x: 480 + 640 * i, y: 265 });
+            Object.assign(q, { x: 540 + 520 * i, y: 330 });
         });
         await run(page, 0.2, at);
-        await page.waitForTimeout(700);
+        // The camera eases there.
+        await page.waitForTimeout(1200);
         expect(await rescueUnderHud(page)).toEqual({
           pipsClear: true,
           plates: 0,
@@ -753,8 +788,9 @@ for (const lang of ["es", "vi"] as const)
         });
         await run(page, 3.3, at);
         const r = await reads(page);
-        expect(r.cue).toContain(RESCUE[lang].king);
+        expect(r.cue).toContain(rescueWords(lang).king);
         expect(r.cueCut).toBe(false);
+        expect((await rescueUnderHud(page)).plates).toBe(0);
         await expectMarksWhole(page, name("king"));
         await expectNoFontFallback(page, name("king"), { root: "#raid-hud" });
         await snap(page, info, name("king"));

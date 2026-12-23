@@ -1,0 +1,63 @@
+/*
+ * The Notebook's "So far" (story/world/so-far.ts): its place in the row of
+ * notes, and its page, one row a finished chapter: the stamp won there, the
+ * chapter's name and two plain lines.
+ */
+:root[data-ui="poster"] .wm-sofar-chip {
+  height: 44px;
+  margin-right: 6px;
+  padding: 0.1em 14px 0;
+  border: 3px solid var(--ink);
+  background: var(--board);
+  color: var(--paper);
+  font: 400 calc(14px * var(--text-scale, 1)) / 1.2 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+/* Cream is what is chosen. */
+:root[data-ui="poster"] .wm-sofar-chip[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .wm-sofar-chip:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+:root[data-ui="poster"] .wm-sofar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 14px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .wm-sofar li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 6px;
+}
+:root[data-ui="poster"] .wm-sofar .wm-stamp {
+  flex: none;
+}
+/* One note, one colour: the row's over it, not the won stamp's gold. */
+:root[data-ui="poster"] .wm-sofar .wm-stamp.is-got {
+  background: var(--k);
+  box-shadow: none;
+}
+:root[data-ui="poster"] .wm-sofar p {
+  margin: 2px 0 0;
+  color: var(--paper);
+  font: 700 calc(14px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-sofar {
+    gap: 8px;
+  }
+  :root[data-ui="poster"] .wm-sofar p {
+    font-size: calc(13px * var(--text-scale, 1));
+  }
+}

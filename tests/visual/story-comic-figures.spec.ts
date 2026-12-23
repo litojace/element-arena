@@ -1,0 +1,258 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { previously } from "../../apps/client/src/story/comic/previously";
+import { MAX_SHEET_PIXELS } from "../../apps/client/src/story/comic/still-sheet";
+import { openComic } from "./comic-reading";
+import type { FigureAsk } from "./harness/comic-figures";
+
+// The figures of a panel that plays, on a phone: smooth outlines (LEAD,
+// 22 Dec: the champion's were in steps). A canvas skips pixels of a picture
+// it draws under half its size, so no figure's art may be drawn that small:
+// it is shrunk once to the size it stands at (animation/shrunk-texture.ts).
+/** Cragmuff's one sheet, for the raid's sizes, is drawn just under half. */
+const LEAST = 0.44;
+
+const SMALL: Comic = {
+  id: "test.small",
+  place: { before: "t1" },
+  element: "earth",
+  kicker: "story.ch1.kicker",
+  title: "story.ch1.goodWhile.title",
+  pages: [
+    {
+      id: "cast",
+      panels: [
+        {
+          backdrop: "arena-day",
+          width: 1,
+          ms: 4000,
+          actors: (["you", "wombolder", "acorn", "cragmuff"] as const).map(
+            (who, i) => ({
+              who,
+              pose: "idle" as const,
+              facing: "right" as const,
+              spot: {
+                x: 15 + 22 * i,
+                bottom: 8,
+                height: who === "cragmuff" ? 60 : 24,
+              },
+            }),
+          ),
+          bubbles: [],
+        },
+      ],
+    },
+  ],
+};
+
+/** The biggest each picture was drawn on the playing panel's canvas, canvas
+ *  px a picture px (an eye that blinks is drawn flat for a moment). */
+const drawnSizes = () => {
+  const sizes = new Map<unknown, { name: string; size: number }>();
+  const draw = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (
+    this: CanvasRenderingContext2D,
+    ...a: any[]
+  ) {
+    if (a.length === 9 && this.canvas.classList.contains("sc-live")) {
+      const m = this.getTransform();
+      const size = Math.min(
+        (Math.hypot(m.a, m.b) * a[7]) / a[3],
+        (Math.hypot(m.c, m.d) * a[8]) / a[4],
+      );
+      const known = sizes.get(a[0]);
+      if (!known || size > known.size)
+        sizes.set(a[0], { name: `${a[0].width}×${a[0].height}`, size });
+    }
+    return (draw as (...a: any[]) => void).apply(this, a);
+  } as typeof draw;
+  Object.assign(window, { __drawnSizes: () => [...sizes.values()] });
+};
+
+for (const [width, height] of [
+  [667, 375],
+  [844, 390],
+] as const)
+  test(`a panel's figures are drawn from art near their size (${width}×${height})`, async ({
+    browser,
+  }) => {
+    const { context, page } = await openComic(
+      browser,
+      SMALL,
+      "en",
+      { width, height, phone: true },
+      { before: drawnSizes },
+    );
+    await expect(page.locator(".sc-panel.is-live")).toHaveCount(1);
+    await page.waitForTimeout(600);
+    const drawn = await page.evaluate(() =>
+      (
+        window as unknown as {
+          __drawnSizes(): { name: string; size: number }[];
+        }
+      ).__drawnSizes(),
+    );
+    // Two champions, a pet and a Keeper: many parts, or nothing was read.
+    expect(drawn.length).toBeGreaterThan(20);
+    expect(drawn.filter((d) => d.size < LEAST)).toEqual([]);
+    await context.close();
+  });
+
+// Their stills were hidden for live figures that never came: on Low
+// graphics no panel had anyone in it, only their shadows (22 Dec).
+const MEMORY: Comic = {
+  ...SMALL,
+  id: "test.memory",
+  pages: [
+    previously(SMALL, "cast", { caption: "story.ch1.oneNight.hummedBack" }),
+  ],
+};
+for (const [name, comic, before] of [
+  ["on Low graphics", SMALL, () => localStorage.setItem("ea-graphics", "low")],
+  ["in a still of an earlier panel", MEMORY, undefined],
+] as const)
+  test(`${name} a panel's figures are its stills`, async ({ browser }) => {
+    const { context, page } = await openComic(
+      browser,
+      comic,
+      "en",
+      { width: 667, height: 375, phone: true },
+      { before },
+    );
+    await page.waitForTimeout(800);
+    await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
+    await expect(page.locator(".sc-live")).toHaveCount(0);
+    const stills = page.locator(".sc-panel.is-playing .sc-actor");
+    await expect(stills).toHaveCount(4);
+    for (const still of await stills.all()) await expect(still).toBeVisible();
+    await context.close();
+  });
+
+// A canvas past 4096 × 4096 px draws nothing on an iPhone with an older iOS:
+// the chapter's biggest cast (nine poses) would open with nobody in it.
+const biggestCanvas = () => {
+  let biggest = 0;
+  const draw = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (
+    this: CanvasRenderingContext2D,
+    ...a: any[]
+  ) {
+    biggest = Math.max(biggest, this.canvas.width * this.canvas.height);
+    return (draw as (...a: any[]) => void).apply(this, a);
+  } as typeof draw;
+  Object.assign(window, { __biggestCanvas: () => biggest });
+};
+test("no canvas a comic paints is bigger than an iPhone's may be", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(
+    browser,
+    "ch1.goodWhile",
+    "en",
+    { width: 667, height: 375, phone: true },
+    { before: biggestCanvas },
+  );
+  const biggest = await page.evaluate(() =>
+    (window as unknown as { __biggestCanvas(): number }).__biggestCanvas(),
+  );
+  // Its poses were painted at a phone's sharpness, or nothing was measured.
+  expect(biggest).toBeGreaterThan(8_000_000);
+  expect(biggest).toBeLessThanOrEqual(MAX_SHEET_PIXELS);
+  await context.close();
+});
+
+// Cragmuff stood in a soft dark glow, like a cut-out sticker (LEAD, 22 Dec):
+// the raid's own soft edge. In a comic its edge is a pen line: from clear to
+// solid in a pixel or two, all the way round.
+test("Cragmuff has no glow round it in a comic", async ({ browser }) => {
+  const { context, page } = await openComic(browser, SMALL, "en", {
+    width: 667,
+    height: 375,
+    phone: true,
+  });
+  const soft = await page
+    .locator('.sc-actor[data-who="cragmuff"]')
+    .evaluate((figure) => {
+      const { width, height } = figure as HTMLCanvasElement;
+      const px = (figure as HTMLCanvasElement)
+        .getContext("2d")!
+        .getImageData(0, 0, width, height).data;
+      const alpha = (x: number, y: number) => px[(y * width + x) * 4 + 3];
+      // How far in from each side its body turns solid, of its width, down
+      // the middle of its fleece.
+      const edges: number[] = [];
+      for (let share = 0.45; share <= 0.7; share += 0.05) {
+        const y = Math.round(height * share);
+        for (const step of [1, -1]) {
+          let x = step > 0 ? 0 : width - 1;
+          while (alpha(x, y) < 8) x += step;
+          const from = x;
+          while (alpha(x, y) < 245) x += step;
+          edges.push(Math.abs(x - from) / width);
+        }
+      }
+      return Math.max(...edges);
+    });
+  expect(soft).toBeLessThan(0.012);
+  await context.close();
+});
+
+/** Each ask as a comic paints it, on a page of their own. */
+async function figuresOf(page: Page, asks: readonly FigureAsk[]) {
+  await page.route("**/comic-figures-page", (r) =>
+    r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+  );
+  await page.goto("/comic-figures-page");
+  return page.evaluate(async (asks) => {
+    const path = "/comic-figures.ts";
+    const { comicFigures } = (await import(
+      /* @vite-ignore */ path
+    )) as typeof import("./harness/comic-figures");
+    return comicFigures(asks);
+  }, asks);
+}
+
+// A villager's wave and dance are little hops. Its still stood in the air,
+// and the panel, which stands a figure by its still, had it land that much
+// under its spot: Coral waved with her feet off the boardwalk (23 Dec).
+test("a villager that waves or dances stands where it stands idle", async ({
+  page,
+}) => {
+  const POSES = ["idle", "wave", "victory"] as const;
+  const WHO = ["coral", "puddle", "flurry", "snowball"] as const;
+  const asks = WHO.flatMap((who) =>
+    // (0.3 s in: when a comic takes its stills, high in the wave's hop.)
+    POSES.map((pose): FigureAsk => ({ who, pose, skin: null, at: 0.3 })),
+  );
+  const seen = await figuresOf(page, asks);
+  asks.forEach(({ who, pose }, i) => {
+    const idle = seen[i - (i % POSES.length)].figure;
+    // (A rig unit is about a hundredth of the villager.)
+    expect
+      .soft(
+        Math.abs(seen[i].figure.bottom - idle.bottom),
+        `${who}'s feet in its ${pose}, rig units from where it stands idle`,
+      )
+      .toBeLessThan(2);
+  });
+});
+
+// Tidelotl's shadow lies on the ground its rig stands on. Arms up it was held
+// over that ground, so the panel, which puts its lowest part on its spot, had
+// the shadow far below, down the front of the wall (LEAD, 23 Dec).
+test("Tidelotl with its arms up is as near its shadow as standing", async ({
+  page,
+}) => {
+  const [standing, armsUp] = await figuresOf(
+    page,
+    (["idle", "victory"] as const).map((pose): FigureAsk => ({
+      who: "tidelotl",
+      pose,
+      skin: null,
+    })),
+  );
+  expect(
+    Math.abs(armsUp.figure.bottom - standing.figure.bottom),
+    "rig units between its lowest part arms up and standing",
+  ).toBeLessThan(2);
+});

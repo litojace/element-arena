@@ -40,17 +40,16 @@ export const SHALLOWS_SCENES = {
     far("pearlClam", -200, 60, 0.8, "clams"),
     far("rowboat", 180, 8, 1.05),
     sand("seaStar", -150, 8, 1.3),
-    sand("scallop", 150, 4, 1.3),
+    sand("scallop", 150, 15, 1.3),
     sand("seaStar", 188, 20, 1.2),
   ],
   // The Pearl Bakery, the captain's one boat square on its roof.
   bakery: [
     far("bakery", -182, 6, 1),
-    far("harborHouse", 185, 60, 0.9, "houses"),
-    far("lampPost", 142, 0, 0.95),
-    deck("crate", 150, 1, "cargo"),
-    deck("crabPot", 192, 1, "cargo"),
-    near("mooring", -180, -3, 0.9),
+    far("harborHouse", 196, 60, 0.8, "houses"),
+    far("lampPost", 146, 0, 0.95),
+    deck("crate", 141, 0.88, "cargo"),
+    deck("crabPot", 171, 0.73, "cargo"),
   ],
   // The current: a pool the turning tide runs through, reef in it. The
   // Wreck stands across the ground to its right.
@@ -58,7 +57,6 @@ export const SHALLOWS_SCENES = {
     far("tidePool", -180, 6, 1),
     far("reef", -182, 64, 0.95),
     far("weed", -150, 104, 1.2),
-    deck("mooring", -178, 0.9),
     sand("reef", 178, 34, 0.7),
   ],
   // The Wreck, a rock of the reef in the pool past it.
@@ -76,11 +74,11 @@ export const SHALLOWS_SCENES = {
     far("reedBed", -170, 92, 0.72, "reeds"),
     far("reedBed", 184, 8, 1, "reeds"),
     far("reedBed", 184, 104, 0.8, "reeds"),
-    sand("reeds", -196, 30, 0.5),
-    sand("seedling", -152, 36, 0.95),
-    sand("reeds", 206, 26, 0.55),
-    sand("seedling", 146, 36, 0.95),
-    sand("seedling", 176, 48, 1.05),
+    sand("reeds", -196, 50, 0.5),
+    sand("seedling", -152, 41, 0.95),
+    sand("reeds", 210, 56, 0.46),
+    sand("seedling", 142, 41, 0.95),
+    sand("seedling", 172, 50, 1.05),
   ],
   // The frozen pool with its boulder of ice standing on it, as in the comic
   // (panel 9); the causeway's first ruins past it.

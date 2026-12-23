@@ -91,9 +91,11 @@ const FOOTING: Partial<Record<PropKind, { wet: number; reach: number }>> = {
   reef: { wet: 0.42, reach: 0.62 },
   reeds: { wet: 0.08, reach: 0.62 },
   reedBed: { wet: 0.08, reach: 0.62 },
-  seedling: { wet: 0.12, reach: 0.62 },
+  seedling: { wet: 0.24, reach: 1.1 },
   ruinColumn: { wet: 0.42, reach: 1.2 },
   ruinStump: { wet: 0.42, reach: 1.2 },
+  // The pool itself: the Flats' own water, their own shore round it.
+  tidePool: { wet: 0.5, reach: 0.52 },
 };
 
 /** The Flats' lie along this trail, for the comic's painter: `x`, `y` its. */
@@ -102,8 +104,9 @@ function layOf(frame: TrailFrame, placements: readonly Placement[]) {
     const footing = FOOTING[kind];
     if (!footing) return [];
     const { wet, reach } = footing;
-    const half = SHALLOWS_SHAPES[kind as ShallowsKind].w * k * reach;
-    return [{ wet, x, y, half }];
+    const { w, h, flat } = SHALLOWS_SHAPES[kind as ShallowsKind];
+    // What lies flat has its foot at its near bank.
+    return [{ wet, x, y: flat ? y - (h * k) / 2 : y, half: w * k * reach }];
   });
   const stretch = frame.w / FRAME.w;
   const spots = frame.layout.spots.map((at) => toUnits(at));

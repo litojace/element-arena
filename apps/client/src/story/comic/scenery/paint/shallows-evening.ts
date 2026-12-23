@@ -6,7 +6,8 @@
  *   water, its lamps coming on;
  * - `shallows-boat`: Captain Barnacle's own boat, in front of the captain;
  * - `shallows-bell-arm` and `shallows-bell`: near, the harbor office's tea
- *   bell, its bracket apart so the bell can swing from `BELL_HOOK`;
+ *   bell, its bracket apart so the bell can swing from its hook; both fill
+ *   one frame, so they stay together at every panel size;
  * - `shallows-glow`: a light brightening, for the idol's pearl.
  */
 import { FRAME, HORIZON } from "../vale-frame";
@@ -21,7 +22,12 @@ import {
   type Ctx,
 } from "./brush";
 import { DRIFTDOCK } from "./shallows-driftdock";
-import { boatOnWater, type Boat } from "./shallows-boats";
+import {
+  BOAT_SIZE,
+  boatOnWater,
+  captainsBoat,
+  type Boat,
+} from "./shallows-boats";
 import { NIGHTFALL, duskFlood, sunRoad } from "./shallows-dusk-sky";
 import { DECK_TOP, boardwalk, moorings } from "./shallows-flats";
 import { lit, onLayer, relight, rimLight } from "./shallows-light";
@@ -120,22 +126,9 @@ function driftdockAtDusk(c: Ctx) {
   }
 }
 
-const BOAT_SIZE = { w: 460, h: 230 } as const;
-/** The captain's boat, near enough to step into: it goes over the captain. */
-function captainsBoat(c: Ctx) {
-  boatOnWater(
-    c,
-    BOAT_SIZE.w / 2,
-    132,
-    400,
-    { band: SHALLOWS.paintBlue, seed: 211, bow: 1, nearSide: true },
-    (b) => relight(b, 0, BOAT_SIZE.h, SHALLOWS.lateLight, SHALLOWS.lateShade),
-  );
-}
-
 const ARM_SIZE = { w: 620, h: 900 } as const;
-/** Where on the arm's picture the bell hangs. */
-export const BELL_HOOK = { x: 400, y: 196 } as const;
+/** Where in that frame the bell hangs (backdrops/shallows.ts swings it). */
+const BELL_HOOK = { x: 400, y: 196 } as const;
 
 function bellArm(c: Ctx) {
   // The office's corner post and wall, from the frame's left edge.
@@ -238,9 +231,20 @@ export const SHALLOWS_EVENING_SET = {
       scale: DEN_SCALE,
       paint: driftdockAtDusk,
     },
-    "shallows-boat": { ...BOAT_SIZE, scale: DEN_SCALE, paint: captainsBoat },
+    "shallows-boat": {
+      ...BOAT_SIZE,
+      scale: DEN_SCALE,
+      paint: (c) => captainsBoat(c),
+    },
     "shallows-bell-arm": { ...ARM_SIZE, scale: DEN_SCALE, paint: bellArm },
-    "shallows-bell": { ...BELL_SIZE, scale: DEN_SCALE, paint: teaBell },
+    "shallows-bell": {
+      ...ARM_SIZE,
+      scale: DEN_SCALE,
+      paint(c) {
+        c.translate(BELL_HOOK.x - BELL_SIZE.w / 2, BELL_HOOK.y - 6);
+        teaBell(c);
+      },
+    },
     "shallows-glow": { ...GLOW_SIZE, scale: DEN_SCALE, paint: glow },
   },
 } satisfies ScenerySet;

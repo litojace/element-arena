@@ -64,6 +64,16 @@ export interface StoryFoe {
    */
   role?: SpireRole;
   level: StoryBotLevel;
+  /** Its level in the stage's Encore, when that isn't the Encore's own. */
+  encore?: StoryBotLevel;
+  /**
+   * Its full health in the stage, times its champion's own (0.4 to 2:
+   * STORY_FOE_HEALTH). The stage's Encore keeps the champion's, or takes
+   * `encoreHealth`.
+   */
+  health?: number;
+  /** The same in the stage's Encore; `health` never reaches it. */
+  encoreHealth?: number;
   echo?: boolean;
   wave?: number;
   borrows?: SpireEliteMechanic;
@@ -110,7 +120,7 @@ export interface StoryStage {
   foes: readonly StoryFoe[];
   /** Champions beside the player (the team fights, the Keeper). */
   allies?: readonly CharacterId[];
-  /** First to this many rounds (duels and team fights). */
+  /** First to this many rounds: a match's usual number at most (duels, team fights, free-for-alls). */
   rounds?: number;
   rules?: readonly StoryRule[];
   /** The three stars: the first is always to clear it. */

@@ -7,7 +7,9 @@ import {
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
 import { trailNow } from "../../apps/client/src/story/world/trail/trail-seen";
+import { expectNoFontFallback } from "./font-fallback";
 import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
+import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
@@ -67,7 +69,7 @@ const NOW = progress(3);
 const BEFORE = (() => {
   const c1 = STORY_CHAPTERS[0];
   const state = progress(0).chapters[0];
-  const stops = trailStops(c1, state, new Set());
+  const stops = trailStops(c1, state, ALL_READ);
   return trailNow(stops, nextStop(stops));
 })();
 
@@ -76,6 +78,7 @@ async function openTrail(
   o: { seen?: unknown; still?: boolean; lang?: string; inset?: Insets } = {},
 ) {
   await skipTour(page);
+  await comicsRead(page);
   await page.addInitScript(
     ({ state, seen, still, lang }) => {
       (window as any).__story = state;
@@ -106,6 +109,34 @@ const offset = (page: Page) =>
   page
     .locator(".wt-world")
     .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+
+/**
+ * Wait until the trail has stopped: the same offset at three readings, two
+ * frames apart or more. A glide or a drag's coast moves only when a frame is
+ * drawn, and a slow CI renderer can draw none for longer than any fixed wait
+ * (22 Dec: measured 4,182 px short of the end, 700 ms after the End key).
+ */
+async function trailStopped(page: Page) {
+  let last = NaN;
+  let same = 0;
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(
+          () =>
+            new Promise<void>((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            ),
+        );
+        const now = await offset(page);
+        same = now === last ? same + 1 : 0;
+        last = now;
+        return same;
+      },
+      { message: "the trail stops moving", timeout: 20_000 },
+    )
+    .toBeGreaterThanOrEqual(2);
+}
 
 /**
  * Stops (disc and stars) and the token showing over the card: none may.
@@ -149,7 +180,8 @@ for (const size of SIZES)
       const world = await page.locator(".wt-world").boundingBox();
       // Two to three screens of trail and more.
       expect(world!.width / view!.width).toBeGreaterThan(1.8);
-      // The next stop (T4) is picked and sits in the middle of the view.
+      // The next stop (T4) is picked and sits in the
+      // middle of the view.
       const next = page.locator(".wm-stop.is-picked");
       await expect(next).toHaveAttribute("data-wm-stop", "c1-t4");
       // The middle of what shows: left of the card floating over the trail.
@@ -171,7 +203,7 @@ for (const size of SIZES)
       // Held still before letting go: no fling, the view stays mid-trail.
       await page.waitForTimeout(200);
       await page.mouse.up();
-      await page.waitForTimeout(900);
+      await trailStopped(page);
       expect(await offset(page)).toBeLessThan(before - view!.width * 0.1);
       expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-mid-${size.name}`);
@@ -183,7 +215,7 @@ for (const size of SIZES)
       const t1 = first.locator(".wm-dot");
       await page.locator(".wt-view").focus();
       await page.keyboard.press("Home");
-      await page.waitForTimeout(700);
+      await trailStopped(page);
       const b = await t1.boundingBox();
       await page.mouse.move(b!.x + b!.width / 2, b!.y + b!.height / 2);
       await page.mouse.down();
@@ -201,7 +233,7 @@ for (const size of SIZES)
       // A tap does (back at the start: the drag may have flung the view).
       await page.locator(".wt-view").focus();
       await page.keyboard.press("Home");
-      await page.waitForTimeout(700);
+      await trailStopped(page);
       await t1.click();
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
@@ -211,16 +243,20 @@ for (const size of SIZES)
       // The end of the trail, by key.
       await page.locator(".wt-view").focus();
       await page.keyboard.press("End");
-      await page.waitForTimeout(700);
-      // The end is the Keeper in the middle of what shows, not the empty
-      // land past it.
-      const keeper = await page
+      await trailStopped(page);
+      // The end is the Keeper and the last comics after it, whole, not the
+      // empty land past them.
+      const keeper = (await page
         .locator(".wt-view .wm-stop.is-keeper .wm-dot")
-        .boundingBox();
+        .boundingBox())!;
+      const lastStop = page.locator(".wt-view .wm-stop").last();
+      await expect(lastStop, "the last stop hides").toHaveCSS("opacity", "1");
+      const last = (await lastStop.locator(".wm-dot").boundingBox())!;
       const shows = (await page.locator(".wm-card").boundingBox())!.x - 12;
-      expect(
-        Math.abs(keeper!.x + keeper!.width / 2 - view!.x - shows / 2),
-      ).toBeLessThan(shows * 0.12);
+      expect(keeper.x, "Keeper cut at the left").toBeGreaterThan(view!.x);
+      const land = view!.x + shows - (last.x + last.width);
+      expect(land, "last comic cut at the right").toBeGreaterThan(0);
+      expect(land, "empty land past the last comic").toBeLessThan(shows * 0.45);
       expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-end-${size.name}`);
     });
@@ -264,28 +300,85 @@ for (const size of SIZES)
       );
     });
 
-    // Rule 11: the picked stop's ring once lay over the top of its stars.
-    test("the picked stop's ring is clear of its stars", async ({ page }) => {
+    // Whole marks: the ring round a stop, picked or not, stays off the tips
+    // of the stars under it.
+    test("a stop's ring clears its stars", async ({ page }) => {
       await openTrail(page, { inset: size.inset });
-      await settle(page);
-      const gap = await page
-        .locator(".wt-view .wm-stop.is-picked")
-        .evaluate((stop) => {
+      const clear = (id: string) =>
+        page.locator(`.wt-view [data-wm-stop="${id}"]`).evaluate((stop) => {
           const dot = stop.querySelector(".wm-dot")!;
-          // The cream ring's reach: the shadows laid with no offset.
-          const rings =
-            getComputedStyle(dot).boxShadow.matchAll(/0px 0px 0px (\d+)px/g);
-          const reach = Math.max(...[...rings].map((m) => Number(m[1])));
+          // Each solid ring is a shadow with no offset or blur: its spread.
+          const rings = [
+            ...getComputedStyle(dot).boxShadow.matchAll(
+              /(?<![\d.])0px 0px 0px ([\d.]+)px/g,
+            ),
+          ].map((m) => Number(m[1]));
+          const star = stop.querySelector(".wm-pips .wm-star")!;
           return {
-            reach,
-            clear:
-              stop.querySelector(".wm-pips")!.getBoundingClientRect().top -
-              dot.getBoundingClientRect().bottom,
+            ring: Math.max(...rings),
+            room:
+              star.getBoundingClientRect().top -
+              dot.getBoundingClientRect().bottom -
+              Math.max(...rings),
           };
         });
-      expect(gap.reach).toBeGreaterThan(0);
-      expect(gap.clear).toBeGreaterThanOrEqual(gap.reach + 1);
+      for (const { id } of STORY_CHAPTERS[0].stages) {
+        const stop = page.locator(`.wt-view [data-wm-stop="${id}"]`);
+        await stop.evaluate((e: HTMLElement) => e.click());
+        await expect(stop).toHaveClass(/is-picked/);
+        await settle(page);
+        const picked = await clear(id);
+        expect(picked.ring, `${id}: the picked ring`).toBeGreaterThan(5);
+        expect(picked.room, `${id} picked`).toBeGreaterThanOrEqual(1.5);
+      }
+      const other = STORY_CHAPTERS[0].stages[0]!.id;
+      expect((await clear(other)).room).toBeGreaterThanOrEqual(1.5);
     });
+
+    // A stage's rule stands in words over its goals (story-rules.ts), the
+    // longest languages included, and the card still shows all it holds.
+    for (const lang of ["en", "es", "vi"])
+      test(`a stage's card says its rule (${lang})`, async ({ page }, info) => {
+        await openTrail(page, { inset: size.inset, lang });
+        const card = page.locator(".wm-card");
+        const ruled = STORY_CHAPTERS[0].stages.filter((x) => x.rules?.length);
+        expect(ruled.length).toBeGreaterThan(0);
+        for (const { id } of ruled) {
+          await page
+            .locator(`.wt-view [data-wm-stop="${id}"]`)
+            .evaluate((stop: HTMLElement) => stop.click());
+          await expect(card.locator(".wm-line")).toHaveCount(1);
+          await settle(page);
+          expect(
+            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+            `${id}: hidden under the card's foot`,
+          ).toBeLessThanOrEqual(1);
+          // Its foot stands on the screen, not under its edge.
+          const { y, height } = (await card.boundingBox())!;
+          expect(
+            y + height,
+            `${id}: past the screen's foot`,
+          ).toBeLessThanOrEqual(size.height - (size.inset?.bottom ?? 0));
+          await expectNoFontFallback(page, `${id} card`);
+          await expectMarksWhole(page, `${id} card`);
+          await snap(page, info, `story-rule-${id}-${lang}-${size.name}`);
+        }
+        // More words than fit: they scroll, PLAY stays whole and in sight.
+        await page
+          .locator(`.wt-view [data-wm-stop="${ruled[0]!.id}"]`)
+          .evaluate((stop: HTMLElement) => stop.click());
+        await card.locator(".wm-goals ul").evaluate((list) => {
+          for (let i = 0; i < 30; i++)
+            list.append(list.lastElementChild!.cloneNode(true));
+        });
+        const play = (await card.locator("[data-wm-play]").boundingBox())!;
+        const box = (await card.boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(
+          size.height - (size.inset?.bottom ?? 0),
+        );
+        expect(play.y + play.height).toBeLessThanOrEqual(box.y + box.height);
+        await snap(page, info, `story-rule-long-${lang}-${size.name}`);
+      });
 
     // The chapter's star chests (chest-bar.ts; docs/story-rewards.md): a
     // bar fixed in the sky, each chest a 44 px button clear of the card,

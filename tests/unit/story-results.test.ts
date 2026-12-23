@@ -191,7 +191,8 @@ describe("star goals in words", () => {
 
 describe("the stage's name", () => {
   it("counts main and side stages apart, and names an Encore", async () => {
-    const { stageLabel } = await results();
+    const { stageLabel } =
+      await import("../../apps/client/src/story/stage-label");
     expect(stageLabel("c1-t2", false)).toBe("Stage 2");
     const side = STORY_CHAPTERS[0]!.stages.find((s) => s.trail === "side");
     if (side) expect(stageLabel(side.id, false)).toBe("Side stage 1");

@@ -1,6 +1,6 @@
 # Music
 
-The soundtrack is recorded (owner, 8 Dec 2026): seven tracks the owner made with Gemini, one per scene, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
+The soundtrack is recorded (owner, 8 Dec 2026): eight tracks the owner made with Gemini, one per scene and two for PvP, cut to loop and levelled here ("The recordings" below). It is the only music in the game. Until a scene's recording is decoded, the music is quiet; there is no stand-in.
 
 The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Parade, Hopscotch Heroes, Big Friendly Trouble, Skyward Steps and the result jingles, in `adventure-score.ts`, `pro-score.ts`, `music-score.ts` and `pro-synth.ts`) stood in while a recording loaded, and for good once a decode failed. On 9 Dec the owner, on the newest TestFlight build, still heard them on their iPhone, so they were taken out of the game completely ("Why the iPhone played the old tunes" below). The Lobby's song plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026). Spire floors play the Spire's song (`battle-music.ts`).
 
@@ -8,8 +8,9 @@ The synthesized tunes that came before (the retro set of 26 Nov 2026: Pocket Par
 
 | Theme   | Plays                                                     | File                | Length                                           | Level in the mix |
 | ------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------ | ---------------- |
-| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 191.3 s, the whole song, looped                  | 0.563 (−5.0 dB)  |
+| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 171.4 s, 75 whole bars, looped                   | 0.294 (−10.6 dB) |
 | pvp     | Every PvP match: duels, 2v2, free-for-all, bots, practice | `music/pvp.m4a`     | 178.7 s, the whole song, looped                  | 0.363 (−8.8 dB)  |
+| pvp-alt | Every other PvP match ("PvP's two songs" below)           | `music/pvp-alt.m4a` | 166.0 s, 101 whole bars, looped                  | 0.458 (−6.8 dB)  |
 | raid    | All seven raid bosses, the whole fight                    | `music/raid.m4a`    | 176.2 s, the whole song, looped                  | 0.38 (−8.4 dB)   |
 | spire   | Spire floors                                              | `music/spire.m4a`   | 179.6 s, the whole song, looped                  | 0.355 (−9.0 dB)  |
 | victory | A win, once                                               | `music/victory.m4a` | 7.5 s: from the full band's downbeat, 1.5 s fade | 0.351 (−9.1 dB)  |
@@ -22,13 +23,17 @@ The files live in `apps/client/src/music/` and are listed in `music-files.ts`. S
 
 The owner's Gemini files are three-minute songs with a soft intro and an ending (MP3, 192 kbps, about −12 LUFS, peaks just over 0 dBFS). The backgrounds play whole (owner, 8 Dec: Gemini's intros already bring them in softly): only the digital silence at each end is trimmed (under −60 dBFS: 0.05 to 0.1 s at the start, 0.1 to 2.5 s at the end), with a 5 ms ramp at each end so the jump from the ending back to the intro has no click. They loop as a whole (`AudioBufferSourceNode.loop` over the buffer). The results were cut where the owner asked (8 Dec): the victory from its celebratory climax, the defeat's slow opening, the draw's opening, each with a short fade.
 
-**The Lobby's song since 10 Dec** is Arena Stance, which the owner chose (V1 of the versions offered) and listened to at its loop: as it is, no extra fade. From the owner's Gemini file (178.5 s, MP3): the digital silence trimmed (0.08 s to 176.12 s; it ends on a hard stop), slowed to 92% (`atempo=0.92`) and warmed (+2 dB of bass at 150 Hz, −3 dB of treble at 6 kHz, a low-pass at 9 kHz), loudness-normalised (`loudnorm=I=-16:TP=-1.5:LRA=11`, which lands at −15.5 LUFS), with the same 5 ms ramp at each end, then AAC at 124 kbps:
+**The Lobby's song since 22 Dec** is the owner's new Gemini file (173.5 s, MP3), cut to repeat smoothly (owner: "nhớ fade in out gì đó cho hợp lý để repeat nhạc nền được mượt nha"). It keeps one tempo, 105 BPM, so the loop is exactly 75 bars (171.432 s from 0.030 s) and the beat runs on over the joint. The last two bars ease off by 4 dB, the first two beats come in from −9 dB, and a soft room on the last two bars rings on into the first, so no gap opens between them. Level: −3.4 dB, no limiter (−16.0 LUFS, true peak −2.7 dBTP); its gain matches the old song's average through a phone's range. `scripts/music/loop-lobby.py` makes it from `src.wav` (the MP3 decoded at 44.1 kHz), then `ffmpeg -i loop.wav -c:a aac -b:a 124k -movflags +faststart lobby.m4a`.
+
+**From 10 to 22 Dec** it was Arena Stance, which the owner chose (V1 of the versions offered) and listened to at its loop: as it is, no extra fade. From the owner's Gemini file (178.5 s, MP3): the digital silence trimmed (0.08 s to 176.12 s; it ends on a hard stop), slowed to 92% (`atempo=0.92`) and warmed (+2 dB of bass at 150 Hz, −3 dB of treble at 6 kHz, a low-pass at 9 kHz), loudness-normalised (`loudnorm=I=-16:TP=-1.5:LRA=11`, which lands at −15.5 LUFS), with the same 5 ms ramp at each end, then AAC at 124 kbps:
 
     ffmpeg -ss 0.08 -to 176.12 -i Arena_Stance.mp3 -af "atempo=0.92,bass=g=2:f=150,treble=g=-3:f=6000,lowpass=f=9000,loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.005,areverse,afade=t=in:d=0.005,areverse" -ar 44100 -c:a aac -b:a 124k -movflags +faststart lobby.m4a
 
 Its gain (0.563) puts its average through a phone's range level with the other backgrounds (−36.4 dB, its 3 s median −36.4 and 90th percentile −34.5, as theirs). Warmer and with more contrast than the others, its loudest 50 ms sits higher: −24.1 dB against their −28 to −30, still 3 dB under a skill.
 
-All seven are AAC in .m4a at 44.1 kHz stereo, 128 kbps but the Lobby's 124 kbps (its longer song stays under 3.2 MB), which iPhone and Android play: about 3 to 3.2 MB a background, 0.1 to 0.16 MB a result. Loudness, measured with ffmpeg's EBU R128 meter: pvp, raid and spire −16.1 LUFS (true peak −1.4 to −3.5 dBTP), the Lobby −15.5 LUFS (true peak −1.5 dBTP), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
+**PvP's two songs** take turns, one a match (owner, 22 Dec: "luân phiên thay đổi cho đỡ nhàm chán pvp"; `music/pvp-song.ts`). The turn passes back in the hub after a match's result, where the next song is decoded, and is kept on the device; a match left halfway doesn't use it up. The second, `pvp-alt.m4a`, is the owner's Gemini file (175.7 s) without its opening: a short riser and hit, then nearly four seconds of quiet with three count-in ticks. It starts at 6.405 s, where the band comes in, and runs 101 bars at 146 BPM; the three ticks moved to the end, over the last note's tail, so they count the band in again at each repeat. Level −3.3 dB, no limiter (−16.1 LUFS, true peak −1.1 dBTP); its gain matches the first song's average through a phone's range. `scripts/music/loop-pvp-alt.py` makes it from `src.wav`, then the same `ffmpeg` line as the Lobby's. The story's opening comic cues a moment of `pvp.m4a` itself, whichever song has the turn.
+
+All are AAC in .m4a at 44.1 kHz stereo, 128 kbps but the Lobby's and `pvp-alt`'s 124 kbps, which iPhone and Android play: about 3 to 3.2 MB a background, 0.1 to 0.16 MB a result. Loudness, measured with ffmpeg's EBU R128 meter: pvp, raid and spire −16.1 LUFS (true peak −1.4 to −3.5 dBTP), the Lobby −16.0 LUFS (true peak −2.7 dBTP), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
 
 ### Level in the game
 
@@ -80,19 +85,20 @@ Songs decode **one at a time** (`MusicLibrary`; the downloads run side by side):
 
 The recordings decode at 32 kHz (`DECODE_RATE`, through an `OfflineAudioContext`; a buffer plays in any context): the AAC files carry nothing above about 17 kHz, and what is between 16 and 17 kHz sits about 48 dB under the loudest band. A three-minute song then takes about 46 MB instead of 69 MB at a phone's 48 kHz. Where a browser can't make a 32 kHz context, or the decode at 32 kHz fails, the song decodes at the audio context's own rate.
 
-Kept decoded: the Lobby's and the three endings always, and one battle track (pvp, raid or spire), the one asked for last (`MusicLibrary`). Asking for another battle track drops the last one before the new one decodes, and a battle track asked for earlier that finishes decoding later (the launch's duel song, after a raid room asked for the raid's) is not kept. Measured in Chromium (9 Dec, decoding the files at 32 kHz; frames × 2 channels × 4 bytes):
+Kept decoded: the Lobby's and the three endings always, and one battle track (a PvP song, the raid's or the Spire's), the one asked for last (`MusicLibrary`). Asking for another battle track drops the last one before the new one decodes, and a battle track asked for earlier that finishes decoding later (the launch's duel song, after a raid room asked for the raid's) is not kept. Measured in Chromium (9 Dec, decoding the files at 32 kHz; frames × 2 channels × 4 bytes):
 
-| Song    | Frames    | Decoded | Decode time (cloud container) |
-| ------- | --------- | ------- | ----------------------------- |
-| lobby   | 6,122,623 | 49.0 MB | 1,366 ms (10 Dec)             |
-| pvp     | 5,717,215 | 45.7 MB | 638 ms                        |
-| raid    | 5,638,079 | 45.1 MB | 532 ms                        |
-| spire   | 5,746,176 | 46.0 MB | 726 ms                        |
-| victory | 240,000   | 1.9 MB  | 36 ms                         |
-| defeat  | 307,200   | 2.5 MB  | 45 ms                         |
-| draw    | 172,800   | 1.4 MB  | 26 ms                         |
+| Song    | Frames    | Decoded | Decode time (cloud container)                     |
+| ------- | --------- | ------- | ------------------------------------------------- |
+| lobby   | 5,485,824 | 43.9 MB | not measured (22 Dec, worked out from its length) |
+| pvp     | 5,717,215 | 45.7 MB | 638 ms                                            |
+| pvp-alt | 5,312,877 | 42.5 MB | not measured (22 Dec, worked out from its length) |
+| raid    | 5,638,079 | 45.1 MB | 532 ms                                            |
+| spire   | 5,746,176 | 46.0 MB | 726 ms                                            |
+| victory | 240,000   | 1.9 MB  | 36 ms                                             |
+| defeat  | 307,200   | 2.5 MB  | 45 ms                                             |
+| draw    | 172,800   | 1.4 MB  | 26 ms                                             |
 
-Kept at once: 55 MB always (the Lobby's 49.0 MB since its longer song of 10 Dec, and the endings 5.8 MB) and at most 46 MB more, about 101 MB (98 MB before the new Lobby song; 98 MB before 9 Dec too). Keeping all seven would take 188 MB (the renderer's resident memory grew by 281 MB decoding them, with the measuring script's own copies of the files): too much next to a battle's textures on an older iPhone, where WebKit ends a page's process under memory pressure (9 Dec). Decoding the backgrounds in mono would halve them, but the songs are mixed in stereo; a lower rate would cut what the files carry above its half. Not measured on an iPhone.
+Kept at once: 50 MB always (the Lobby's 43.9 MB and the endings 5.8 MB) and at most 46 MB more, about 96 MB. Keeping all eight would take about 229 MB (with the seven of 9 Dec, 188 MB, the renderer's resident memory grew by 281 MB decoding them, with the measuring script's own copies of the files): too much next to a battle's textures on an older iPhone, where WebKit ends a page's process under memory pressure (9 Dec). Decoding the backgrounds in mono would halve them, but the songs are mixed in stereo; a lower rate would cut what the files carry above its half. Not measured on an iPhone.
 
 ### Why the iPhone played the old tunes
 
@@ -133,11 +139,10 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 - **The files:** CC0 recordings from OpenGameArt, cut, levelled and encoded as AAC .m4a, a few kilobytes each, in `apps/client/src/sounds/`. `CREDITS.md` there has each one's source, author and licence; `scripts/sounds/cut-story-sounds.py` remakes them.
 - **The data:** `sounds/files/` holds each set's files and levels, `sounds/sound-files.ts` lists the sets (`SOUND_FILES`) and which cue plays which (`CUE_SOUNDS`). The comic's cues, each with its recording, are in `story/comic/cues/` ([story-comics.md](story-comics.md), "A new sound").
 - **Playback:** they go through the effects bus like the synthesized effects (`audio.ts` `sfx`), so the Effects slider and mute apply.
-- **Loading:** all are fetched and decoded at launch, after the Lobby's song and before the others, one at a time. None loads when it is due.
+- **Loading:** none at launch. The screen that plays some asks for them before it shows (`audio.prepareSounds`): a comic its own (`comicRecordings`; it shows once its pictures and its sounds are in, at most 3 seconds after the pictures), a story stage its stars' behind the loading screen (`matchSounds`). So none loads when it is due, and a player who never opens the story fetches none. Until 22 Dec all 13 were loaded at launch, with the story still off: 151 KB, 2.2 MB decoded at 48 kHz.
+- **One decode at a time,** songs and sounds in one line (`music/decode-line.ts`): iOS's WebKit has crashed decoding several at once.
 - **A missing file:** if a file can't be had, its synthesized recipe plays instead (CI's Chromium, which has no AAC decoder, hears the recipes).
-- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above. Two exceptions:
-  - The hum's recipe sits below what a phone speaker plays, so the hum is fitted on the full range.
-  - The hum and the sour note sit 6 dB under the KRUMP on a phone.
+- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above, but the hum and the sour note: they sit 6 dB under the KRUMP on a phone, far over their recipes, which are below what a phone speaker plays. How to measure, and what an unsettled limiter hides: [story-comics.md](story-comics.md), "A new sound".
 
   `tests/unit/story-sounds.test.ts` holds the measurements.
 

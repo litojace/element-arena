@@ -26,13 +26,9 @@ import { SHALLOWS } from "../../../../comic/scenery/paint/shallows-palette";
 import {
   iceBoulder,
   reeds,
-  seedling,
 } from "../../../../comic/scenery/paint/shallows-reeds";
 import { reefRock } from "../../../../comic/scenery/paint/shallows-sea";
-import {
-  rowboat,
-  stiltHouse,
-} from "../../../../comic/scenery/paint/shallows-village";
+import { stiltHouse } from "../../../../comic/scenery/paint/shallows-village";
 import { drawComic } from "../comic-prop";
 import type { Stand } from "../stand";
 import {
@@ -41,28 +37,17 @@ import {
   type ArtKind,
   type ShallowsKind,
 } from "./shapes";
-import { foamLine, pearlClam, ruin } from "./shore";
+import { pearlClam, ruin } from "./shore";
+import {
+  beachedBoat,
+  boatShade,
+  lampFoot,
+  potInTide,
+  sandBank,
+  sunkPot,
+} from "./settled";
 import { icePile } from "./ice";
 import { frostPool, lilyPan, tidePool } from "./water";
-
-/**
- * The comic's potted seedling with the tide a quarter of the way up it: cut
- * at the waterline (x, y), a ring of foam round it, so what shows below is
- * the trail's own water.
- */
-function wadingPot(c: Ctx, x: number, y: number, s: number, seed: number) {
-  const half = s * 0.4;
-  const round = (dy: number) =>
-    c.ellipse(x, y + dy, half, s * 0.09, 0, 0, Math.PI);
-  c.save();
-  c.beginPath();
-  c.rect(x - s, 0, s * 2, y);
-  round(0);
-  c.clip();
-  seedling(c, x, y + s * 0.22, s, seed, { under: 0, water: SHALLOWS.shoal });
-  c.restore();
-  foamLine(c, x, y + 1, half, s * 0.09, seed);
-}
 
 /** Each borrowed prop, painted where its box (ART_BOXES) says it lies. */
 const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
@@ -84,23 +69,29 @@ const ART: Readonly<Record<ArtKind, (c: Ctx, seed: number) => void>> = {
     ] as const)
       reeds(c, x, foot, w, h, seed + x);
   },
-  seedling: (c, seed) => wadingPot(c, 72, 150, 90, seed),
+  seedling: (c, seed) => sunkPot(c, seed),
   mooring: (c) => {
     // The comic's moorings stand along its deck's far edge.
     c.translate(0, 90 - DECK_TOP);
     moorings(c, [32, 170, 308]);
   },
-  rowboat: (c, seed) =>
-    rowboat(c, 130, 88, 220, { band: SHALLOWS.paintCoral, tilt: 0.05, seed }),
+  rowboat: (c, seed) => beachedBoat(c, seed),
   wreck: (c) => wreck(c, 390, 438, 470),
   anchor: (c) => shipAnchor(c, 236, 150, 108),
   iceBoulder: (c) => iceBoulder(c, 170, 170, 256),
 };
 
+/** Room for a shade that falls well past its prop's box. */
+const ART_PADS: Partial<Record<ArtKind, number>> = { lampPost: 48 };
+
 const borrowed = (kind: ArtKind) => (c: Ctx, s: Stand) =>
   drawComic(
     c,
-    { box: ART_BOXES[kind], paint: (own) => ART[kind](own, s.seed) },
+    {
+      box: ART_BOXES[kind],
+      paint: (own) => ART[kind](own, s.seed),
+      pad: ART_PADS[kind],
+    },
     s,
     SHALLOWS_SHAPES[kind].w * s.k,
     SHALLOWS.haze,
@@ -113,6 +104,16 @@ export const SHALLOWS_DRAW: Readonly<
   Record<ShallowsKind, (c: Ctx, s: Stand) => void>
 > = {
   ...BORROWED,
+  rowboat: (c, s) => {
+    boatShade(c, s);
+    BORROWED.rowboat(c, s);
+    sandBank(c, s);
+  },
+  lampPost: (c, s) => {
+    BORROWED.lampPost(c, s);
+    lampFoot(c, s);
+  },
+  seedling: (c, s) => potInTide(c, s, BORROWED.seedling),
   crate: (c, s) => crate(c, s.x, s.y, 32 * s.k, s.seed),
   ruinColumn: (c, s) => ruin(c, s, 4),
   ruinStump: (c, s) => ruin(c, s, 2),

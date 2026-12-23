@@ -115,8 +115,8 @@ export function foamLine(
   }
 }
 
-/** Ripples going out from it, fainter the farther. */
-function ripples(c: Ctx, x: number, y: number, half: number) {
+/** Ripples going out from what stands in water, fainter the farther. */
+export function ripples(c: Ctx, x: number, y: number, half: number) {
   for (const [out, alpha] of [
     [1.28, 0.5],
     [1.62, 0.28],

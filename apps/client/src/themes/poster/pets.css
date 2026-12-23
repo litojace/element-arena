@@ -18,8 +18,11 @@
   pointer-events: none;
 }
 /* The pet and the floor it stands on: a lit disc in its power's colour,
-   centred on its feet (the art's ground line, 92% down its box), at any
-   stage size. */
+   at any stage size. The disc shares its middle and its flatness with the
+   pet's own shadow (--pet-floor-y and --pet-floor-h, pets-view.ts), so the
+   pet stands in the middle of it: a Shellkin's shadow is its whole shell's,
+   its middle well behind its front feet (owner, 22 Dec: on a disc centred
+   on its feet, the turtle and its shadow sat too high). */
 :root[data-ui="poster"] .pet-stage-pet {
   position: relative;
   display: block;
@@ -32,8 +35,8 @@
   position: absolute;
   left: -12%;
   right: -12%;
-  top: 92%;
-  height: 24%;
+  top: var(--pet-floor-y);
+  height: var(--pet-floor-h);
   transform: translateY(-50%);
   background: radial-gradient(
     closest-side,

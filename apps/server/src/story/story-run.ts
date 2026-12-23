@@ -9,7 +9,7 @@
 import {
   CHARACTERS,
   ULT_SLOT,
-  maxHealth,
+  fullHealthOf,
   type Fighter,
   type GameEvent,
 } from "../../../../packages/shared/src/index.js";
@@ -135,7 +135,7 @@ export class StoryRun {
   }
 
   private full(arena: Arena, p: Fighter) {
-    return maxHealth(p.character, arena.mode, arena.players.length);
+    return fullHealthOf(p, arena.mode, arena.players.length);
   }
 
   /** What the tick's events say: the player's deeds, knockouts, landed ultimates. */

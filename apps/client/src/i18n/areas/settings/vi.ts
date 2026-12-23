@@ -45,7 +45,7 @@ const lines: Lines<typeof settings> = {
     "Thêm game vào Màn hình chính để chơi không vướng thanh trình duyệt.",
   "settings.fullscreen.how": "Cách làm",
   "settings.fullscreen.unavailable":
-    "Trình duyệt này hổng hỗ trợ toàn màn hình rồi.",
+    "Trình duyệt này không hỗ trợ toàn màn hình.",
   "settings.install": "Màn hình chính",
   "settings.install.note": "Thêm game vào: mở lên y như app, full màn hình.",
 

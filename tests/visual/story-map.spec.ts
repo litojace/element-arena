@@ -5,7 +5,11 @@ import {
   type StoryProgress,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import {
+  STORY_CONTENT,
+  STORY_CONTENT_PARAM,
+} from "../../packages/shared/src/story/releases";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   openHub,
   openPlaza,
@@ -15,6 +19,7 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 
 // The story mode's world map (apps/client/src/story/world/; docs/story/
@@ -62,8 +67,16 @@ const STATE = stateOf({
   claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
 });
 
-async function start(page: Page, size: Size, lang = "en", state = STATE) {
+/** The game at `size`, every comic read but those in `unread`. */
+async function start(
+  page: Page,
+  size: Size,
+  lang = "en",
+  state = STATE,
+  unread: readonly string[] = [],
+) {
   await skipTour(page);
+  await comicsRead(page, unread);
   await page.addInitScript(
     ({ state, lang }) => {
       (window as any).__story = state;
@@ -146,7 +159,7 @@ for (const size of SIZES)
       await openMap(page);
       expect(
         await page.evaluate(() => (window as any).__storyAsks),
-      ).toContainEqual("?content=1");
+      ).toContainEqual(`?${STORY_CONTENT_PARAM}=${STORY_CONTENT}`);
       // Eight regions; chapter 1 open with its stars, the rest locked.
       await expect(page.locator(".wm-region")).toHaveCount(8);
       await expect(page.locator(".wm-region.is-locked")).toHaveCount(7);
@@ -195,14 +208,32 @@ for (const size of SIZES)
       expect(fill).toBeLessThan(0.7);
       await page.click("[data-wm-region='1']");
 
-      // Stages: the trail, the next stage picked (T4: T1–T3 are won).
+      // Stages: the trail, what is next picked (T1–T3 are won).
       await page.click("[data-wm-trail]");
-      // Eight stages (the trim) and the opening comic.
-      await expect(page.locator(".wm-stop")).toHaveCount(9);
+      // Its stages, the opening comic, and a small book on the way for each
+      // of the chapter's other comics.
+      const { stages } = STORY_CHAPTERS[0];
+      const comics = COMICS.filter(({ place }) =>
+        stages.some(
+          (s) => s.id === ("before" in place ? place.before : place.after),
+        ),
+      );
+      await expect(page.locator(".wm-stop")).toHaveCount(
+        stages.length + comics.length,
+      );
+      await expect(page.locator(".wm-stop.is-way")).toHaveCount(
+        comics.length - 1,
+      );
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
         "c1-t4",
       );
+      // The comic before T4, read, is there to read again; then T4 itself.
+      await page.focus("[data-wm-stop='ch1.acorn']");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-wm-read='ch1.acorn']")).toBeVisible();
+      await page.focus("[data-wm-stop='c1-t4']");
+      await page.keyboard.press("Enter");
       await expect(page.locator("[data-wm-play='c1-t4']")).toBeVisible();
       await settle(page);
       await snap(page, info, `story-trail-${size.name}`);
@@ -272,7 +303,9 @@ test.describe("a new player's first stop", () => {
   test("Continue reads the opening comic, then goes to the first stage", async ({
     page,
   }, info) => {
-    const errors = await start(page, size, "en", stateOf(NO_STORY_PROGRESS));
+    const errors = await start(page, size, "en", stateOf(NO_STORY_PROGRESS), [
+      "ch1.opening",
+    ]);
     await openMap(page);
     await page.click("[data-wm-go]");
     await expect(page.locator(".story-comic")).toBeVisible();

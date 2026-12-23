@@ -4,10 +4,11 @@
  * it: packages/shared/src/story/nobody-leaves.ts). At 5% health the sea
  * goes out and Tidelotl is left on the mosaic, flopping. It panics: it
  * seals both allies in Bubble Prisons and then itself, in one twice the
- * size, and all three drift north to the reef line while it fires volleys
- * from inside. You pop your friends out as the raid taught (three hits),
- * then the king the same way: three of its nine pips are yours alone to
- * light, so the allies can't finish it without you.
+ * size, which drifts north to the reef line while it fires volleys from
+ * inside. Your friends wait in theirs on either side of its way. You pop
+ * them out as the raid taught (three hits), then the king the same way:
+ * three of its nine pips are yours alone to light, so the allies can't
+ * finish it without you.
  *
  * It is lost when the king's bubble crosses the line: the sea walks back
  * in, nobody is hurt, and the next go starts with it going out again
@@ -46,17 +47,27 @@ const OUT_LINES: Partial<Record<Fighter["character"], StoryLine>> = {
 };
 /** The wash of a bubble bursting. */
 const FOAM = 0xbff6ff;
-/** Where round the king each raider hits its bubble from, and stands at the end. */
+/** Where round the king each raider hits its bubble from. */
 const BESIDE = [
   { x: 0, y: 105 },
   { x: -112, y: 60 },
   { x: 112, y: 60 },
+];
+/** Where each sits by the king on the island at the end: a friend at
+ *  each side of it, up clear of your name plate. */
+const AT_HOME = [
+  { x: 0, y: 105 },
+  { x: -118, y: -34 },
+  { x: 118, y: -34 },
 ];
 /** How far from a bubble's edge a bot swings: beside it, or an ally clear of the volleys. */
 const SWINGS_FROM = 55;
 const SHOOTS_FROM = 190;
 /** How near you a loose bubble is when a free ally shoots it. */
 const GUARDS = 320;
+
+/** From a friend's middle to the edge of the nearest bubble, at least. */
+const FROM_FRIEND = TIDEWYRM.prison.radius + N.friends.clear;
 
 /** One beat of a go: true once it is over. */
 type Beat = (ctx: GoContext, dt: number) => boolean;
@@ -110,6 +121,7 @@ function rescue(
   /** It panics: a bubble for each ally, one that misses you, then its own. */
   let nextSeal: number | undefined;
   const toSeal = raiders.filter((id) => id !== playerId);
+  const spotOf = friendSpots(toSeal.map((id) => fighter(first, id)));
   const sealEveryone: Beat = (ctx, dt) => {
     const { arena, boss } = ctx;
     if (!boss) return false;
@@ -205,7 +217,15 @@ function rescue(
   const beats = [comeHome, sealEveryone, drift, comeBack];
   let beat = 0;
 
-  /** The friends' bubbles drift too, and wait short of the line; three hits pop one. */
+  /** Pushes a friend's bubble off the king and off the other friend's. */
+  function keepClear({ arena, boss }: GoContext, prison: Point) {
+    const others = (arena.raid.prisons ?? []).filter((q) => q !== prison);
+    if (boss) keepOff(prison, boss, N.king.radius + FROM_FRIEND);
+    for (const q of others)
+      keepOff(prison, q, TIDEWYRM.prison.radius + FROM_FRIEND);
+  }
+
+  /** The friends' bubbles roll to their spots and wait there; three hits pop one. */
   function driftFriends(ctx: GoContext, dt: number) {
     const { arena } = ctx;
     const lagoon = lagoonOf(ctx);
@@ -215,8 +235,8 @@ function rescue(
         lagoon.freeFromPrison(prison.playerId, false);
         continue;
       }
-      const left = N.friendsY - prison.y;
-      prison.y += Math.sign(left) * Math.min(Math.abs(left), speed * dt);
+      moveTo(prison, spotOf(p), N.friends.roll * dt);
+      keepClear(ctx, prison);
       p.x = prison.x;
       p.y = prison.y;
       for (const pop of lagoon.popsOn(
@@ -245,11 +265,16 @@ function rescue(
       // Sealed: it waits for you (its own mashing opens nothing here).
       const sealed = raid.prisons ?? [];
       if (sealed.some((q) => q.playerId === bot.id)) return still;
-      const place = BESIDE[raiders.indexOf(bot.id)] ?? BESIDE[0];
+      const seat = raiders.indexOf(bot.id);
       if (state.islandAt !== undefined || poppedAt !== undefined)
-        return walkTo(bot, still, offset(N.mosaic, place));
+        return walkTo(bot, still, offset(N.mosaic, AT_HOME[seat]));
+      const place = BESIDE[seat];
       const king = state.king;
-      if (!king) return undefined;
+      // Before the bubbles: your friends hurry to either side of the king.
+      if (!king)
+        return bot.id === playerId
+          ? undefined
+          : walkTo(bot, still, spotOf(bot));
       // The player's seat (the balance runs): your friends first, then the king.
       const yours = bot.id === playerId;
       const friend = yours && nearest(bot, sealed);
@@ -284,16 +309,42 @@ const nearest = <T extends Point>(from: Point, all: readonly T[]) =>
       Math.hypot(b.x - from.x, b.y - from.y),
   )[0];
 
-/** Move the boss `step` px toward a spot: true once it is there. */
-function stepTo(boss: Fighter, to: Point, step: number) {
-  const left = Math.hypot(to.x - boss.x, to.y - boss.y);
-  if (left > 1) {
-    const d = normalize(to.x - boss.x, to.y - boss.y);
-    boss.x += d.x * Math.min(left, step);
-    boss.y += d.y * Math.min(left, step);
-    boss.angle = Math.atan2(d.y, d.x);
+/** Moves `at` straight out until it is `least` px from `from`. */
+function keepOff(at: Point, from: Point, least: number) {
+  const far = Math.hypot(at.x - from.x, at.y - from.y);
+  if (far >= least) return;
+  const out = normalize(at.x - from.x || 1, at.y - from.y);
+  at.x = from.x + out.x * least;
+  at.y = from.y + out.y * least;
+}
+
+/** One step toward `to`: true once it is there. */
+function moveTo(at: Point, to: Point, step: number) {
+  const left = Math.hypot(to.x - at.x, to.y - at.y);
+  if (left > 0) {
+    const go = Math.min(left, step) / left;
+    at.x += (to.x - at.x) * go;
+    at.y += (to.y - at.y) * go;
   }
   return left <= step;
+}
+
+/** Move the boss `step` px toward a spot: true once it is there. */
+function stepTo(boss: Fighter, to: Point, step: number) {
+  if (Math.hypot(to.x - boss.x, to.y - boss.y) > 1)
+    boss.angle = Math.atan2(to.y - boss.y, to.x - boss.x);
+  return moveTo(boss, to, step);
+}
+
+/** Each friend's own spot to wait at, left to right as they stand, so none crosses the king. */
+function friendSpots(friends: readonly (Fighter | undefined)[]) {
+  const spots = new Map(
+    friends
+      .filter((p) => !!p)
+      .sort((a, b) => a.x - b.x)
+      .map((p, i) => [p.id, N.friends.spots[i]]),
+  );
+  return ({ id, x, y }: Fighter): Point => spots.get(id) ?? { x, y };
 }
 
 /** The panic volley's last bubble: thrown at you, and wide. */

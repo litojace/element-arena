@@ -351,28 +351,88 @@ for (const [lang, size] of [
     }
   });
 
-test("no price from the store: Buy says so and waits", async ({
+// The store gives no price (the product isn't approved yet, no network):
+// nothing is offered, never a card with a dead Buy; a pack bought before can
+// still be restored from the row at the tab's foot (founderRestoreRow).
+for (const [lang, size] of [
+  ["en", SIZES[0]],
+  ["es", SIZES[0]],
+  ["vi", SIZES[0]],
+  ["vi", SIZES[1]],
+  ["en", SIZES[2]],
+  ["en", SIZES[3]],
+] as [Locale, Size][])
+  test(`no price from the store: no card, only Restore (${lang} at ${label(size)})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await fakeStore(page, null);
+      await founderServer(page);
+      const errors = await openShop(page, size, lang);
+      const row = page.locator(".founder-restore");
+      const restore = row.locator("[data-founder-restore]");
+      await expect(restore).toBeEnabled();
+      await expect(page.locator(".founder-card")).toHaveCount(0);
+      await expect(page.locator("[data-founder-buy]")).toHaveCount(0);
+      await restore.scrollIntoViewIfNeeded();
+      await settle(page);
+      expect((await restore.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const problems = () =>
+        layoutProblems(page, {
+          inset: size.island ? ISLAND : undefined,
+          phone: size.phone,
+        });
+      expect(await problems()).toEqual([]);
+      const name = `founder-${lang}-no-price-${label(size)}`;
+      await expectMarksWhole(page, name);
+      await snap(page, info, name);
+      // Nothing to restore: it says so in the row.
+      await restore.click();
+      const note = row.locator(".founder-note");
+      await expect(note).toBeVisible();
+      await note.scrollIntoViewIfNeeded();
+      await settle(page);
+      expect(await problems()).toEqual([]);
+      await snap(page, info, `${name}-nothing`);
+      // The price comes: the next time the Shop opens, so does the card.
+      await page.evaluate(() => ((window as any).__storePrice = "$9.99"));
+      await page.locator(".fit-room .ui-close").first().click();
+      await expect(page.locator(".fit-room")).toBeHidden();
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
+      await expect(page.locator("[data-founder-buy]")).toContainText("$9.99");
+      await expect(row).toHaveCount(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+test("no price from the store: an owner still sees the pack is theirs", async ({
   browser,
-}, info) => {
-  const size = SIZES[1];
+}) => {
   const context = await browser.newContext({
-    viewport: { width: size.width, height: size.height },
-    isMobile: true,
-    hasTouch: true,
+    viewport: { width: 844, height: 390 },
   });
   try {
     const page = await context.newPage();
     await fakeStore(page, null);
-    await founderServer(page);
-    await openShop(page, size, "vi");
-    const card = page.locator(".founder-card");
-    const buy = card.locator("[data-founder-buy]");
-    await expect(buy).toBeDisabled();
-    await expect(buy).toContainText("Chưa có giá");
-    await expect(card.locator("[data-founder-restore]")).toBeEnabled();
-    await settle(page);
-    expect(await layoutProblems(page, { phone: true })).toEqual([]);
-    await snap(page, info, `founder-vi-no-price-${label(size)}`);
+    await page.addInitScript(() => {
+      (window as any).__founder = {
+        enabled: true,
+        owned: true,
+        canBuy: false,
+        accountToken: null,
+      };
+    });
+    await openShop(page, SIZES[1], "en");
+    await expect(page.locator(".founder-card .founder-owned")).toBeVisible();
+    await expect(page.locator(".founder-restore")).toHaveCount(0);
   } finally {
     await context.close();
   }

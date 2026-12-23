@@ -4,18 +4,24 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   DEN_IDS,
   DENS,
+  denOpen,
   denStateOf,
+  type DenId,
 } from "../../packages/shared/src/lobby-dens";
 
 /**
- * Dens in the database (migration 20261205120000_lobby_dens.sql): the rules
- * equal lobby-dens.ts, free dens from the start, level dens at their level,
- * bought dens for coins with a ledger row, choosing only what is open, and
- * the den the game server reads for a party. Every migration runs, in order.
+ * Dens in the database (migrations 20261205120000_lobby_dens.sql and
+ * 20261222130000_snow_cabin_level.sql): the rules equal lobby-dens.ts, free
+ * dens from the start, level dens at their level, bought dens for coins with
+ * a ledger row, choosing only what is open, the den the game server reads
+ * for a party, and the apps built when the Snow Cabin cost coins. Every
+ * migration runs, in order.
  */
 let db: PGlite;
 const player = "00000000-0000-4000-8000-000000000d01";
 const other = "00000000-0000-4000-8000-000000000d02";
+const oldApp = "00000000-0000-4000-8000-000000000d03";
+const earlyBuyer = "00000000-0000-4000-8000-000000000d04";
 
 const as = (id: string) =>
   db.exec(
@@ -57,27 +63,39 @@ const xpFor = (level: number) =>
       )
         return xp;
   });
-const balance = () =>
-  asAdmin(player, async () =>
+const balance = (id = player) =>
+  asAdmin(id, async () =>
     Number(
       (
         await db.query<{ v: number }>(
-          `select balance as v from public.arena_wallets where player_id = '${player}'`,
+          `select balance as v from public.arena_wallets where player_id = '${id}'`,
         )
       ).rows[0]?.v ?? 0,
     ),
   );
 
+/** The coins a player's den purchases took, from the ledger. */
+const denCharges = (id: string) =>
+  asAdmin(
+    id,
+    async () =>
+      (
+        await db.query<{ amount: number; ref: string }>(
+          `select amount, ref from public.arena_coin_ledger where player_id = '${id}' and reason = 'den'`,
+        )
+      ).rows,
+  );
+
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(
-    `create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid()returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;insert into auth.users values('${player}','{"display_name":"Denny"}'),('${other}','{"display_name":"Other"}');`,
+    `create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid()returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;insert into auth.users values('${player}','{"display_name":"Denny"}'),('${other}','{"display_name":"Other"}'),('${oldApp}','{"display_name":"Oldie"}'),('${earlyBuyer}','{"display_name":"Early"}');`,
   );
   for (const f of (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
     .sort())
     await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
-  for (const id of [other, player]) {
+  for (const id of [other, oldApp, earlyBuyer, player]) {
     await as(id);
     await db.query("select public.arena_me()");
   }
@@ -92,6 +110,9 @@ describe("dens", () => {
         DENS[id].unlock,
       );
     expect(await call("public.arena_den_rule('attic')")).toBeNull();
+    expect(await asAdmin(player, () => call("public.arena_den_ids()"))).toEqual(
+      [...DEN_IDS],
+    );
   });
 
   it("players can't read or write the tables, only call the functions", async () => {
@@ -134,38 +155,36 @@ describe("dens", () => {
     expect(denStateOf(await call("public.arena_choose_den('dojo')")).den).toBe(
       "dojo",
     );
-    // Not for sale: it opens by playing.
-    await fails("public.arena_buy_den('dojo')", [], /not for sale/);
+    // Yours by level: listed with what you bought, and never charged for.
+    expect(denStateOf(await call("public.arena_dens()")).owned).toEqual([
+      "dojo",
+    ]);
+    // A free den was never sold.
+    await fails("public.arena_buy_den('tree')", [], /not for sale/);
   });
 
   it("sells a coin den once, charges the ledger, then lets you use it", async () => {
-    const price = (DENS.cabin.unlock as { price: number }).price;
-    await fails("public.arena_choose_den('cabin')", [], /Buy this den first/);
+    const price = (DENS.roof.unlock as { price: number }).price;
+    await fails("public.arena_choose_den('roof')", [], /Buy this den first/);
     await setBalance(player, price - 1);
-    await fails("public.arena_buy_den('cabin')", [], /Not enough coins/);
+    await fails("public.arena_buy_den('roof')", [], /Not enough coins/);
     // A refused buy keeps nothing.
-    expect(denStateOf(await call("public.arena_dens()")).owned).toEqual([]);
+    expect(denStateOf(await call("public.arena_dens()")).owned).toEqual([
+      "dojo",
+    ]);
     await setBalance(player, price + 40);
-    const bought = await call("public.arena_buy_den('cabin')");
-    expect(denStateOf(bought).owned).toEqual(["cabin"]);
+    const bought = await call("public.arena_buy_den('roof')");
+    expect(denStateOf(bought).owned).toEqual(["roof", "dojo"]);
     expect(bought.balance).toBe(40);
     expect(await balance()).toBe(40);
-    const ledger = await asAdmin(
-      player,
-      async () =>
-        (
-          await db.query<any>(
-            `select amount, reason, ref from public.arena_coin_ledger where player_id = '${player}' and reason = 'den'`,
-          )
-        ).rows,
-    );
+    const ledger = await denCharges(player);
     expect(ledger).toHaveLength(1);
     expect(ledger[0].amount).toBe(-price);
-    expect(ledger[0].ref).toMatch(/^cabin:/);
-    await fails("public.arena_buy_den('cabin')", [], /already own/);
+    expect(ledger[0].ref).toMatch(/^roof:/);
+    await fails("public.arena_buy_den('roof')", [], /already own/);
     expect(await balance()).toBe(40);
-    expect(denStateOf(await call("public.arena_choose_den('cabin')")).den).toBe(
-      "cabin",
+    expect(denStateOf(await call("public.arena_choose_den('roof')")).den).toBe(
+      "roof",
     );
   });
 
@@ -175,8 +194,66 @@ describe("dens", () => {
       den: "club",
       owned: [],
     });
-    await fails("public.arena_choose_den('cabin')", [], /Buy this den first/);
+    await fails("public.arena_choose_den('roof')", [], /Buy this den first/);
     await as(player);
+    expect(await call("public.arena_my_den()")).toBe("roof");
+  });
+
+  // The iPhone app 1.0 and 1.1 carry the list as it was: the Snow Cabin costs
+  // 1,500 coins there, and only `owned` opens it (their denOpen and picker).
+  describe("an app built when the Snow Cabin cost coins", () => {
+    const oldDenOpen = (owned: readonly DenId[]) => owned.includes("cabin");
+    const need = (DENS.cabin.unlock as { level: number }).level;
+
+    it("is never charged, and is told the level under 15", async () => {
+      await as(oldApp);
+      await setBalance(oldApp, 5000);
+      await setXp(oldApp, (await xpFor(need)) - 25);
+      await as(oldApp);
+      const { owned } = denStateOf(await call("public.arena_dens()"));
+      expect(oldDenOpen(owned)).toBe(false);
+      for (const ask of ["arena_buy_den", "arena_choose_den"])
+        await fails(
+          `public.${ask}('cabin')`,
+          [],
+          /Reach level 15 to use this den/,
+        );
+      expect(await balance(oldApp)).toBe(5000);
+      expect(await denCharges(oldApp)).toEqual([]);
+    });
+
+    it("shows it as yours at 15, and a buy answers for free", async () => {
+      await setXp(oldApp, await xpFor(need));
+      await as(oldApp);
+      const { owned } = denStateOf(await call("public.arena_dens()"));
+      expect(oldDenOpen(owned)).toBe(true);
+      // Levelled up with the app open: it still shows the price, and buys,
+      // then chooses. A second buy (a retry) is answered the same.
+      for (let i = 0; i < 2; i++) {
+        const bought = await call("public.arena_buy_den('cabin')");
+        expect(oldDenOpen(denStateOf(bought).owned)).toBe(true);
+        expect(bought.balance).toBe(5000);
+      }
+      expect(
+        denStateOf(await call("public.arena_choose_den('cabin')")).den,
+      ).toBe("cabin");
+      expect(await balance(oldApp)).toBe(5000);
+      expect(await denCharges(oldApp)).toEqual([]);
+    });
+  });
+
+  it("keeps the Snow Cabin for whoever bought it, at any level", async () => {
+    await asAdmin(earlyBuyer, () =>
+      db.exec(
+        `insert into public.arena_dens_owned(player_id, den) values ('${earlyBuyer}', 'cabin')`,
+      ),
+    );
+    const { owned } = denStateOf(await call("public.arena_dens()"));
+    expect(owned).toEqual(["cabin"]);
+    expect(denOpen("cabin", 1, owned)).toBe(true);
+    expect(denStateOf(await call("public.arena_choose_den('cabin')")).den).toBe(
+      "cabin",
+    );
     expect(await call("public.arena_my_den()")).toBe("cabin");
   });
 

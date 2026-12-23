@@ -66,6 +66,38 @@ tall, a den's own 1 px a unit), the rest at 1.
 | `vale-boulder` | 700 × 360  | the boulder across the road (Terradon asleep), from the comic's rock's silhouette      |
 | `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
 
+Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
+`canyon`, `columns`, `gate`, `heights`, `hollow`, `spire`, `square`, `well` and
+so on). What two painters must agree on (the Coliseum's wall and seats, the
+square's houses) is in a plan of its own they both read (`arena-plan.ts`,
+`square-plan.ts`): a painter never imports another place's painter.
+
+| Picture                          | Saved at               | What                                                                                |
+| -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| `arena-day`, `-late`, `-night`   | 2880 × 720             | inside the Coliseum against its north wall, one drawing in three lights             |
+| `camp-far`, `camp-mid`           | 2880 × 720             | the canyon's mouth; the Gladiators' Camp and its ring                               |
+| `camp-dummy`, `camp-whistle`     | 336 × 496, 160²        | the practice dummy; Coach Cocoa's whistle                                           |
+| `columns-mid`                    | 2880 × 720, half       | the Old Columns (over `vale-far`)                                                   |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow: rock, crystals, their light                                     |
+| `square-far`, `square-mid`       | 2880 × 720             | Pillarfoot's square with the Coliseum's gate open behind                            |
+| `square-door`, `square-pillar`   | 416 × 720, 240×608     | the door it is seen from; the Humming Pillar                                        |
+| `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; the well apart, over who leans on its rim    |
+| `well-bubble`, `well-bucket`     | 512 × 448, 240×496     | the bubble with its blank scroll; the dripping bucket                               |
+| `arena-crowd`                    | 2880 × 720             | the village in the seats, over `arena-day` or `-late`                               |
+| `camp-board`, `acorn-card`       | 496 × 688, 640 × 520   | the camp's board of champions; the children's get-well card                         |
+| `canyon-deep`                    | 2880 × 720             | inside the canyon, the Coliseum at its end                                          |
+| `columns-holes`                  | 2880 × 720             | Pangrove's twelve holes among the Old Columns                                       |
+| `column-top`, `heights-far`      | 1520 × 512, 2880 × 720 | the top of a tall column (it tips); the Vale from up there                          |
+| `gate-wall`, `-inside`, `-slab`  | 2880 × 720, 496 × 480  | the Coliseum's gate from outside: the wall, the passage behind, the door that rises |
+| `square-gate-shut`, `-shutters`  | 186 × 117, 2880 × 720  | the gate shut and the houses asleep, over `square-mid`: each fades to open          |
+| `spire-view`                     | 2880 × 720             | the Echo Spire from the camp                                                        |
+| `dusk-well`                      | 2880 × 720             | the brimming well at dusk, water running down the road                              |
+| `memory-haze`                    | 720 × 180              | the pale edge round something told                                                  |
+| `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
+| `vale-hole`                      | 960 × 304              | the hole Wombolder comes out of                                                     |
+| `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
+| `tidelotl-shape`                 | 552 × 456              | Tidelotl seen through deep water, from the raid's own drawing                       |
+
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
 heights and the road lies where the cast's feet do (`vale-frame.ts`:
@@ -107,6 +139,21 @@ discardable: a memory-pressure signal drops them to nothing. Emptying their
 sources on close changed nothing measured, so it isn't done. At 844 × 390
 3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
 the signpost, the oak and the pines).
+
+Letting the pictures go when a comic closes was measured again on 22 Dec
+and is worse. The whole browser (PSS of all its processes), three comics of
+chapter 1 read twice each, 844 × 390 at 3×, 30 s after the last one closed,
+two runs each; the Lobby before them took 846 to 866 MB:
+
+| On close                   | MB after   |
+| -------------------------- | ---------- |
+| Pictures kept (as shipped) | 989, 988   |
+| Pictures let go            | 1114, 1126 |
+
+Reopened, a comic that let go loads fresh copies. Not checked: an iPhone,
+and several chapters read in a row. If memory grows with each chapter, let
+go of the chapter before, not of each comic. The cast is another matter:
+its rig game is let go at every close (`story-comic-lets-go.spec.ts`).
 
 ## Motion
 

@@ -57,6 +57,7 @@ export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
   raidBoss: "seat",
   echo: "seat",
   elite: "seat",
+  healthScale: "seat",
   /** Story mode's Fawnfare: seated by its room (story/floor/). */
   body: "seat",
   /** Kept across matches (2v2 sides stay); Free-for-all reassigns it at start. */

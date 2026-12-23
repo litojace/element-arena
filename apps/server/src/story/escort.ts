@@ -17,13 +17,18 @@ import {
 import {
   STORY_ESCORTS,
   type EscortSnapshot,
+  type EscortStep,
   type EscortWalk,
   type StoryEscortId,
 } from "../../../../packages/shared/src/story/escort.js";
+import type { StorySnapshot } from "../../../../packages/shared/src/story/room-plan.js";
 import type { Arena } from "../simulation.js";
+import { ESCORT_OPENINGS, type EscortOpening } from "./escort-openings.js";
 
 /** The champion whose kit a body names and never uses: one with no passive. */
 const BODY_KIT = "voltkit";
+/** It stands once it hasn't moved for this long (s): no flicker between steps. */
+const STANDS_AFTER = 0.15;
 const apart = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** The open spot nearest a point. */
@@ -45,7 +50,12 @@ export class StoryEscort {
   readonly row;
   /** Its lowest share of health so far (the goal `escort-above`). */
   lowest = 1;
-  private calm = false;
+  private doing: EscortStep = "stand";
+  private since: number;
+  private movedAt = -Infinity;
+  private hitAt?: number;
+  /** Its scene before the first wave, if it has one (escort-openings.ts). */
+  private readonly opening?: EscortOpening;
   /** Where it is: no push, pull or carry moves it but this. */
   private at: Vec;
   /** Its whole health: its own, not its kit's. */
@@ -76,7 +86,16 @@ export class StoryEscort {
     });
     arena.walls();
     this.at = openSpot(this.row.at ?? this.player ?? this.fighter);
+    this.since = arena.time;
     this.place();
+    const { player } = this;
+    if (player)
+      this.opening = ESCORT_OPENINGS[body]?.(this.fighter, player, arena.time);
+  }
+
+  /** Its opening is still going: no foe comes yet. */
+  get opens() {
+    return !!this.opening && !this.opening.done;
   }
 
   private get player() {
@@ -130,13 +149,30 @@ export class StoryEscort {
   /** One tick, after the room moved everyone. */
   step(dt: number) {
     this.readHits();
-    const player = this.player;
-    this.calm = false;
-    if (this.row.follows && player && this.fighter.hp > 0) {
-      this.follow(this.row.follows, player, dt);
-      this.settle(this.row.follows.calm, player, dt);
+    if (this.opening && !this.opening.done) {
+      this.opening.step(dt, this.arena.time);
+      this.at = { x: this.fighter.x, y: this.fighter.y };
+      return;
+    }
+    const { player } = this;
+    const { follows } = this.row;
+    if (follows && player && this.fighter.hp > 0) {
+      const from = { ...this.at };
+      this.follow(follows, player, dt);
+      if (apart(from, this.at) > 0) this.movedAt = this.arena.time;
+      const calm = this.isCalm(follows.calm, player);
+      if (calm) this.heal(follows.calm.heals * dt);
+      this.goTo(calm ? "calm" : this.moving() ? "follow" : "stand");
     }
     this.place();
+  }
+  private moving() {
+    return this.arena.time - this.movedAt < STANDS_AFTER;
+  }
+  private goTo(step: EscortStep) {
+    if (this.doing === step) return;
+    this.doing = step;
+    this.since = this.arena.time;
   }
 
   /** Who was hit this tick: it squeaks when it was, and the quiet is broken. */
@@ -147,6 +183,7 @@ export class StoryEscort {
       this.standing.set(p.id, p.hp);
       if (p.hp >= before) continue;
       this.lastHit = arena.time;
+      if (p === fighter) this.hitAt = arena.time;
       const { squeak } = this.row;
       if (p !== fighter || !squeak || arena.time < this.lastSqueak + squeak)
         continue;
@@ -198,23 +235,27 @@ export class StoryEscort {
   }
 
   /** The player keeps still beside it and it is quiet: it hums and mends. */
-  private settle(calm: EscortWalk["calm"], player: Fighter, dt: number) {
+  private isCalm(calm: EscortWalk["calm"], player: Fighter) {
     const { time } = this.arena;
     if (apart(player, this.still) > 2)
       this.still = { x: player.x, y: player.y, since: time };
-    this.calm =
+    return (
       apart(this.at, player) <= calm.near &&
       time - this.still.since >= calm.still &&
-      time - this.lastHit >= calm.quiet;
-    if (this.calm) this.heal(calm.heals * dt);
+      time - this.lastHit >= calm.quiet
+    );
   }
 
-  snapshot(): EscortSnapshot {
-    return {
+  /** Its part of the story's snapshot, with its opening's. */
+  snapshot(): Partial<StorySnapshot> {
+    const escort: EscortSnapshot = {
       id: this.fighter.id,
       body: this.body,
       health: this.health,
-      ...(this.calm ? { calm: true as const } : {}),
+      step: this.doing,
+      since: this.since,
+      ...(this.hitAt === undefined ? {} : { hitAt: this.hitAt }),
     };
+    return { ...this.opening?.snapshot(), escort };
   }
 }

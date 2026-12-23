@@ -6,12 +6,18 @@ import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import {
+  highTideRise,
   isRaider,
   TIDEWYRM,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
 import { inCompany } from "../../../packages/shared/src/raid-company";
-import { drawPops, popBubble, soapBubble, type Pop } from "./battle/tide-bubbles-art";
+import {
+  drawPops,
+  popBubble,
+  soapBubble,
+  type Pop,
+} from "./world-art/tide-bubbles";
 import {
   highAndDry,
   seaLevel,
@@ -180,12 +186,9 @@ export function drawLagoon(
   }
   const flooded = (r.floodUntil ?? 0) > t;
   const together = inCompany(r, state.players.filter(isRaider).length);
+  const rise = highTideRise(r, t);
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
-    const rise = Math.min(
-      1,
-      (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
-    );
     // A clearly visible tint: the flood piece three times over.
     L.put("flood", FLOOD.x, FLOOD.y, { a: Math.max(0.3, rise) });
     L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
@@ -198,10 +201,6 @@ export function drawLagoon(
   drawSeabedFrame(L, state, reduced);
   // The shallows, ripples and foam round an island go out with the sea.
   const sea = seaLevel(r.story?.rescue, t);
-  const riseOf = Math.min(
-    1,
-    (t - ((r.floodUntil ?? 0) - TIDEWYRM.highTide.seconds)) / 0.6,
-  );
   const N = lagoonName;
   for (const [i, isl] of islands.entries()) {
     const { x, y } = isl;
@@ -269,7 +268,7 @@ export function drawLagoon(
     if (flooded)
       L.put(N.surf(R), x, y, {
         s: (R + 10 + m * Math.sin(t * 4 + i) * 2) / (R + 10),
-        a: Math.min(1, riseOf * 1.4) * dry,
+        a: Math.min(1, rise * 1.4) * dry,
       });
     L.put(N.body(R), x, y, { s: sb, a: dry });
     // Cracks from strands: one more and it sinks.

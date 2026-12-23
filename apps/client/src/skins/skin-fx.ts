@@ -41,13 +41,7 @@ export type FxShape =
   /** A flat ring sweeping out across the ground. */
   | "shock"
   /** A streak of light trailing behind the particle as it flies. */
-  | "ray"
-  /**
-   * A small tuft of wool: three cream lobes over a shaded one, with an
-   * ink edge, drawn as the Stonewool frame draws its wool (the Trail's End
-   * entrance). Solid, never a soft disc, and it doesn't swell.
-   */
-  | "fleece";
+  | "ray";
 export interface FxParticle {
   x: number;
   y: number;
@@ -202,7 +196,6 @@ export const FX_GRAVITY: Partial<Record<FxShape, number>> = {
   flake: 25,
   pixel: 0,
   puff: 20,
-  fleece: 60,
   star: -6,
   pebble: 420,
 };
@@ -567,14 +560,6 @@ function moments(ctx: FxContext, art: SkinArt, stage: number) {
   if (ctx.ultimate && stage >= 3) burst(20, 170, "star", -10, 0.6);
 }
 
-/** A fleece tuft's ink edge, the shaded wool under it, and its lobes. */
-const FLEECE_INK = 0x0d0d0f;
-const FLEECE_SHADE = 0xd8c7a4;
-const FLEECE_LOBES: readonly (readonly [number, number, number])[] = [
-  [-0.5, 0.12, 0.5],
-  [0, -0.22, 0.56],
-  [0.5, 0.12, 0.5],
-];
 /** Draw one particle of a skin-only shape. Returns false for the rig's own shapes. */
 export function drawFxParticle(
   g: Phaser.GameObjects.Graphics,
@@ -597,21 +582,6 @@ export function drawFxParticle(
     case "pixel":
       g.fillStyle(p.color, fade).fillRect(p.x - s, p.y - s, s * 2, s * 2);
       return true;
-    case "fleece": {
-      // Lobes as fractions of the tuft's size: [dx, dy, radius]. The ink
-      // edge fades as fade², so a half-faded tuft reads as pale wool, not
-      // as grey where the ink shows through the cream.
-      const ink = fade * fade;
-      g.fillStyle(FLEECE_INK, ink);
-      for (const [dx, dy, k] of FLEECE_LOBES)
-        g.fillCircle(p.x + dx * s, p.y + dy * s, k * s + 1);
-      g.fillCircle(p.x, p.y + s * 0.3, s * 0.5 + 1);
-      g.fillStyle(FLEECE_SHADE, fade).fillCircle(p.x, p.y + s * 0.3, s * 0.5);
-      g.fillStyle(p.color, fade);
-      for (const [dx, dy, k] of FLEECE_LOBES)
-        g.fillCircle(p.x + dx * s, p.y + dy * s, k * s);
-      return true;
-    }
     case "leaf": {
       const a = p.age * (p.spin ?? 4);
       const dx = Math.cos(a) * s * 1.4,
@@ -725,15 +695,36 @@ export function drawFxParticle(
   return false;
 }
 
+/** How dark a puff is in its middle. */
+const PUFF_ALPHA = 0.35;
+/** A soft puff's discs, one in the other: together as dark as a flat one. */
+const SOFT_PUFF = { discs: 7, widest: 1.45, fadeIn: 0.15 };
+
+/** A puff with no edge, coming in as gently as it goes. */
+function softPuff(
+  g: Phaser.GameObjects.Graphics,
+  p: FxParticle & { age: number },
+  r: number,
+  fade: number,
+) {
+  const { discs, widest, fadeIn } = SOFT_PUFF;
+  const alpha = PUFF_ALPHA * fade * Math.min(1, p.age / fadeIn);
+  g.fillStyle(p.color, 1 - (1 - alpha) ** (1 / discs));
+  for (let i = 1; i <= discs; i++)
+    g.fillCircle(p.x, p.y, (r * widest * i) / discs);
+}
+
 /**
  * Draw any particle: the skin shapes above plus the rig's own (dot, bubble,
  * puff, pebble, spark, star). Shared by the rig and the Shop/Wardrobe live
- * thumbnails so both show exactly the same effect.
+ * thumbnails so both show exactly the same effect. `softPuffs`: seen close
+ * (AnimationPose.softPuffs).
  */
 export function drawAnyParticle(
   g: Phaser.GameObjects.Graphics,
   particle: FxParticle & { age: number },
   linearFade: number,
+  softPuffs = false,
 ) {
   // Over-life shaping: size, colour ramp, a fade-in, an eased fade-out and
   // a sway. Plain particles pass straight through.
@@ -765,9 +756,11 @@ export function drawAnyParticle(
     g.fillStyle(p.color, 0.85 * fade).fillCircle(p.x, p.y, s);
   else if (p.shape === "bubble")
     g.lineStyle(1.2, p.color, 0.8 * fade).strokeCircle(p.x, p.y, s);
-  else if (p.shape === "puff")
-    g.fillStyle(p.color, 0.35 * fade).fillCircle(p.x, p.y, s * (1 + p.age * 2));
-  else if (p.shape === "pebble")
+  else if (p.shape === "puff") {
+    const r = s * (1 + p.age * 2);
+    if (softPuffs) softPuff(g, p, r, fade);
+    else g.fillStyle(p.color, PUFF_ALPHA * fade).fillCircle(p.x, p.y, r);
+  } else if (p.shape === "pebble")
     g.fillStyle(p.color, fade)
       .fillTriangle(p.x - s, p.y, p.x, p.y - s * 0.8, p.x + s, p.y)
       .fillTriangle(p.x - s, p.y, p.x, p.y + s * 0.7, p.x + s, p.y);

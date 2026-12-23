@@ -1553,19 +1553,17 @@ export const LOTL_GUIDE_CROPS = {
 /** Pieces painted for the guide (tests count them: only the pose's own). */
 export const tidelotlGuideStats = { pieces: 0 };
 /**
- * Tidelotl as an image URL for the briefing diagrams (drawn once per look):
- * standing at three-quarter view, or (`exposed`) stranded belly-flat with its
- * pearl open. Empty without a canvas (outside a browser). With `paint` false
- * it only answers what is known: the briefing paints later, off its render
- * (raid-guide-sprites.ts).
+ * Draw Tidelotl standing still at three-quarter view, or (`exposed`)
+ * stranded belly-flat with its pearl open: its shadow's middle at `cx`,
+ * `cy`, `k` times its battle size, its pieces painted at `quality` pixels a
+ * unit. Returns where its pearl is. With no `ctx` it only answers that.
  */
-export function tidelotlGuideImage(exposed = false, paint = true) {
-  const width = 360,
-    height = 300,
-    k = 0.8,
-    cx = 180,
-    cy = 236;
-  const key = exposed ? "exposed" : "calm";
+export function drawTidelotlStill(
+  ctx: CanvasRenderingContext2D | null,
+  { cx, cy, k }: { cx: number; cy: number; k: number },
+  exposed = false,
+  quality = 1,
+): [number, number] {
   const P = tidelotlPose({
     clock: 0.3,
     phase: 1,
@@ -1589,10 +1587,47 @@ export function tidelotlGuideImage(exposed = false, paint = true) {
       mouth: "smirk",
     });
   const layout = tidelotlPlacements(P, 1, 1, false);
-  const core: [number, number] = [
+  const pearl: [number, number] = [
     cx + layout.pearl.x * k,
     cy + layout.pearl.y * k,
   ];
+  if (ctx) {
+    const byName = new Map(tidelotlPieces().map((p) => [p.name, p]));
+    const painted = new Map<string, Painted | null>();
+    for (const pl of layout.placements) {
+      const pc = byName.get(pl.piece);
+      if (!pc) continue;
+      if (!painted.has(pl.piece)) {
+        painted.set(pl.piece, paintPieceFull(pc, quality));
+        tidelotlGuideStats.pieces++;
+      }
+      const im = painted.get(pl.piece);
+      if (!im) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, pl.alpha);
+      ctx.translate(cx + pl.x * k, cy + pl.y * k);
+      ctx.rotate(pl.rot);
+      ctx.scale((pl.sx * k) / im.q, (pl.sy * k) / im.q);
+      ctx.drawImage(im.canvas, -im.ox, -im.oy);
+      ctx.restore();
+    }
+  }
+  return pearl;
+}
+
+/**
+ * Tidelotl as an image URL for the briefing diagrams (drawn once per look):
+ * standing at three-quarter view, or (`exposed`) stranded belly-flat with its
+ * pearl open. Empty without a canvas (outside a browser). With `paint` false
+ * it only answers what is known: the briefing paints later, off its render
+ * (raid-guide-sprites.ts).
+ */
+export function tidelotlGuideImage(exposed = false, paint = true) {
+  const width = 360,
+    height = 300,
+    place = { cx: 180, cy: 236, k: 0.8 };
+  const key = exposed ? "exposed" : "calm";
+  const core = drawTidelotlStill(null, place, exposed);
   if (
     paint &&
     !guideUrls[key] &&
@@ -1605,25 +1640,7 @@ export function tidelotlGuideImage(exposed = false, paint = true) {
       canvas.height = height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (ctx) {
-        const byName = new Map(tidelotlPieces().map((p) => [p.name, p]));
-        const painted = new Map<string, Painted | null>();
-        for (const pl of layout.placements) {
-          const pc = byName.get(pl.piece);
-          if (!pc) continue;
-          if (!painted.has(pl.piece)) {
-            painted.set(pl.piece, paintPieceFull(pc, 1));
-            tidelotlGuideStats.pieces++;
-          }
-          const im = painted.get(pl.piece);
-          if (!im) continue;
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, pl.alpha);
-          ctx.translate(cx + pl.x * k, cy + pl.y * k);
-          ctx.rotate(pl.rot);
-          ctx.scale((pl.sx * k) / im.q, (pl.sy * k) / im.q);
-          ctx.drawImage(im.canvas, -im.ox, -im.oy);
-          ctx.restore();
-        }
+        drawTidelotlStill(ctx, place, exposed);
         guideUrls[key] = canvas.toDataURL("image/png");
       }
     } catch {
