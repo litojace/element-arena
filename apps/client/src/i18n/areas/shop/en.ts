@@ -963,7 +963,7 @@ export const shop = {
   "shop.look.rainbow-entrance": "Rainbow entrance",
   "shop.look.rainbow-entrance.text": "Land at the foot of a rainbow",
   "shop.look.balloon-victory": "Balloon victory",
-  "shop.look.balloon-victory.text": "Balloons float up on both sides of you",
+  "shop.look.balloon-victory.text": "Balloons float up beside you",
   "shop.look.disco-victory": "Disco victory",
   "shop.look.disco-victory.text":
     "A disco ball spins and lights sweep the floor",

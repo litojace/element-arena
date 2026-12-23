@@ -2110,7 +2110,7 @@ const LOOK_SINGLES: [
     "victory",
     0,
     "Balloon victory",
-    "Balloons float up on both sides of you",
+    "Balloons float up beside you",
   ],
   [
     "disco-victory",

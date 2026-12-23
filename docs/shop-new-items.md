@@ -151,7 +151,7 @@ tier, so a single never undercuts a set:
 | Rune aura           | aura     | 1    | Epic     | 1,440 | A circle of glowing runes turns beneath you    |
 | Smoke-bomb entrance | entrance | 0    | Rare     | 1,000 | Ninja smoke rolls out low, leaves whirl up     |
 | Rainbow entrance    | entrance | 1    | Epic     | 1,600 | A rainbow arches over you from cloud to cloud  |
-| Balloon victory     | victory  | 0    | Epic     | 1,800 | Balloons float up on both sides of you         |
+| Balloon victory     | victory  | 0    | Epic     | 1,800 | Balloons float up beside you                   |
 | Disco victory       | victory  | 1    | Epic     | 2,880 | A disco ball spins, its lights sweep the floor |
 
 ![The eight singles on the Shop's stage](shop-new-items/singles.jpg)
