@@ -19,7 +19,8 @@
  * - path points come from a pool reused every frame;
  * - a convex path (every circle, ellipse, rectangle-ish blob) is filled as a
  *   triangle fan, which covers exactly the same pixels as earcut's
- *   triangles; anything else still goes through Phaser's own earcut fill.
+ *   triangles; anything else still goes through Phaser's own earcut fill;
+ * - triangles in a row share one matrix, worked out once.
  *
  * Everything else (commands, styles, transforms, gradients, the order of
  * drawing) is Phaser's own code, copied from 3.90.0. `installGraphicsRenderer`
@@ -176,6 +177,49 @@ function fanFill(
     x1 = x2;
     y1 = y2;
   }
+}
+
+/** Fill the triangles that follow one another from `commands[i]` on, each as
+ *  batchFillTriangle would, with their matrix worked out once for all of
+ *  them. Returns the last index it used. */
+function fillTriangles(
+  pipeline: Pipeline,
+  commands: ArrayLike<number>,
+  i: number,
+  currentMatrix: Matrix,
+  parentMatrix: Matrix,
+) {
+  pipeline.renderer.pipelines.set(pipeline);
+  const m = pipeline.calcMatrix;
+  parentMatrix.multiply(currentMatrix, m);
+  const { TL: tl, TR: tr, BL: bl } = pipeline.fillTint;
+  const { a, b, c, d, e, f } = m;
+  for (; commands[i] === FILL_TRIANGLE; i += 7) {
+    const x0 = commands[i + 1],
+      y0 = commands[i + 2],
+      x1 = commands[i + 3],
+      y1 = commands[i + 4],
+      x2 = commands[i + 5],
+      y2 = commands[i + 6];
+    pipeline.batchTri(
+      null,
+      x0 * a + y0 * c + e,
+      x0 * b + y0 * d + f,
+      x1 * a + y1 * c + e,
+      x1 * b + y1 * d + f,
+      x2 * a + y2 * c + e,
+      x2 * b + y2 * d + f,
+      0,
+      0,
+      1,
+      1,
+      tl,
+      tr,
+      bl,
+      2,
+    );
+  }
+  return i - 1;
 }
 
 class PointPool {
@@ -375,16 +419,7 @@ export function renderGraphics(
         );
         break;
       case FILL_TRIANGLE:
-        pipeline.batchFillTriangle(
-          commands[++i],
-          commands[++i],
-          commands[++i],
-          commands[++i],
-          commands[++i],
-          commands[++i],
-          currentMatrix,
-          calcMatrix,
-        );
+        i = fillTriangles(pipeline, commands, i, currentMatrix, calcMatrix);
         break;
       case STROKE_TRIANGLE:
         pipeline.batchStrokeTriangle(
