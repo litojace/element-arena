@@ -140,16 +140,18 @@ const beam: MoveFx["beam"] = (scene, a, x, y, tx, ty, color, shot, caster) => {
     long = Math.hypot(tx - x, ty - y),
     aim = Math.atan2(ty - y, tx - x),
     since = fx.time,
-    jewel = { ...(landmark(caster, "mystowl", "jewel") ?? { x, y: y - 24 }) },
     // Behind both ends' fighters: it never lies over their faces.
     layer = Math.min(y, ty) + FEET - 10,
     edge = mixColour(color, MIND.violet, 0.55),
     eyes = Math.max(2, Math.min(9, Math.floor(long / (fx.lavish ? 42 : 70))));
   /** Where it ends: in whoever it hit, while it stands. */
-  let reach = long;
+  let reach = long,
+    /** The jewel, while she turns to her aim and after: the last place seen. */
+    jewel: Pt = { x, y: y - 24 };
   shot(LASTS * 1000, (k) => {
     const t = k * LASTS;
     if (t < 0.2) reach = reachInto(scene, { x, y }, aim, long, since);
+    jewel = { ...(landmark(caster, "mystowl", "jewel") ?? jewel) };
     const g = fx.stand(layer),
       hit = {
         x: x + Math.cos(aim) * reach,

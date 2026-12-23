@@ -121,6 +121,40 @@ describe("where an effect leaves its caster", () => {
     expect(fx.follow("gone").part?.("tail", 1, 1)).toBeUndefined();
   });
 
+  it("keeps Third-Eye Ray on the jewel while she turns to her aim", () => {
+    const { scene, outlines } = fakeScene(),
+      ray = movesOf("mystowl").find((a) => a.id === "third-eye-ray")!,
+      jewel = { x: -20, y: -30 },
+      me = Object.assign(() => ({ x: 0, y: 0 }), {
+        id: "me",
+        part: () => jewel,
+      }),
+      /** The leftmost of all that is drawn at `k` of it. */
+      starts = (k: number) => {
+        outlines.length = 0;
+        draw(k);
+        return Math.min(...outlines.flat().map((p) => p.x));
+      };
+    let draw: (k: number) => void = () => undefined;
+    effectKit.beam[ray.id](
+      scene,
+      ray,
+      0,
+      0,
+      200,
+      0,
+      0xff7ad9,
+      (_ms, frame) => {
+        draw = frame;
+      },
+      me,
+    );
+    expect(starts(0.05)).toBeLessThan(-20);
+    // Cast facing left, she has turned to the right by the next frame.
+    jewel.x = 20;
+    expect(starts(0.1)).toBeGreaterThan(0);
+  });
+
   it("never tells an effect of a fighter this screen hides", () => {
     const { scene } = fakeScene(),
       fx = fxFor(scene),
