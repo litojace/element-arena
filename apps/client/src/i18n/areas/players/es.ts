@@ -9,7 +9,7 @@ const lines: Lines<typeof players> = {
   "players.failed": "No salió. Inténtalo de nuevo.",
   "players.cancel": "Cancelar",
   "players.save": "Guardar",
-  "players.wait": "Espera tantito…",
+  "players.wait": "Espera un momento…",
 
   "players.card": "Tarjeta de jugador",
   "players.card.yours": "Tu tarjeta de jugador",
@@ -29,7 +29,7 @@ const lines: Lines<typeof players> = {
   "players.tile.matches": "Partidas",
   "players.tile.wins": "Victorias",
   "players.tile.winRate": "% victorias",
-  "players.tile.raidClears": "Raids superadas",
+  "players.tile.raidClears": "Raids superados",
   "players.level": "Nivel {level}",
   "players.records.problem": "Tus estadísticas no están disponibles",
 
@@ -58,13 +58,13 @@ const lines: Lines<typeof players> = {
   "players.rank.placementToGo.one": "Falta {n} partida de clasificación",
   "players.rank.placementToGo.other": "Faltan {n} partidas de clasificación",
   "players.rank.moreFor": "{points} más para {rank}",
-  "players.rank.top": "Hasta arriba del camino",
+  "players.rank.top": "En la cima de la ruta",
   "players.rank.progress": "Progreso al siguiente rango",
 
-  "players.honors.one": "{n} aplauso",
-  "players.honors.other": "{n} aplausos",
-  "players.honors.from.one": "{n} aplauso por GG después de partidas",
-  "players.honors.from.other": "{n} aplausos por GG después de partidas",
+  "players.honors.one": "{n} honor",
+  "players.honors.other": "{n} honores",
+  "players.honors.from.one": "{n} honor por GG después de partidas",
+  "players.honors.from.other": "{n} honores por GG después de partidas",
   "players.rivals.title": "Rivales",
   "players.rivals.beaten": "{name}: tú {record}, superado",
   "players.rivals.open":
@@ -185,7 +185,7 @@ const lines: Lines<typeof players> = {
   "players.friends.accept": "Aceptar",
   "players.friends.acceptWho": "Aceptar a {name}",
   "players.friends.cancelWho": "Cancelar la solicitud a {name}",
-  "players.friends.wantsYou": "Quiere ser tu amigo",
+  "players.friends.wantsYou": "Quiere agregarte",
   "players.friends.requestSent": "Solicitud enviada",
   "players.friends.invite": "Invitar",
   "players.friends.invited": "Invitado",
@@ -316,11 +316,11 @@ const lines: Lines<typeof players> = {
   "players.cup.title": "Copa de Finde",
   "players.cup.live": "En vivo · quedan {time}",
   "players.cup.final": "Tabla final · premios pagados",
-  "players.cup.next": "Próxima Golden Hour en {time}",
+  "players.cup.next": "Próxima Hora Dorada en {time}",
   "players.cup.when":
-    "Vie–Dom, 6–9 PM Pacífico (Golden Hour): cada partida contra jugadores suma.",
+    "Vie–Dom, 6–9 PM Pacífico (Hora Dorada): cada partida contra jugadores suma.",
   "players.cup.you.none":
-    "Aún sin puntos: juega contra gente en la Golden Hour y entras a la tabla.",
+    "Aún sin puntos: juega contra gente en la Hora Dorada y entras a la tabla.",
   "players.cup.you.placing": "{points} pts · juega {n} más para tener puesto",
   "players.cup.you.placed":
     "Vas #{place} · {points} pts · ganas {coins} monedas",
@@ -345,7 +345,7 @@ const lines: Lines<typeof players> = {
   "players.cup.preview.reward": "El 1.er puesto gana",
   "players.cup.preview.how": "Cómo conseguirlo",
   "players.cup.preview.howText":
-    "Acaba #1 en la tabla del finde: juega contra jugadores en Golden Hour (vie–dom, 6–9 PM Pacífico), {min} partidas o más.",
+    "Acaba #1 en la tabla del finde: juega contra jugadores en la Hora Dorada (vie–dom, 6–9 PM Pacífico), {min} partidas o más.",
   "players.cup.preview.only": "Solo aquí",
   "players.cup.preview.onlyText":
     "Nunca en la Tienda: solo lo lucen los campeones de la Copa. Si vuelves a ganar, te quedas con el que ya tienes.",
@@ -374,12 +374,12 @@ const lines: Lines<typeof players> = {
   "players.ranks.preview.reward": "Premio",
   "players.ranks.preview.how": "Cómo se gana",
   "players.ranks.preview.reach":
-    "Llega a {rating} puntos en partidas contra personas. Un nivel que alcanzas se queda contigo.",
+    "Llega a {rating} puntos en partidas contra personas. Un rango que alcanzas se queda contigo.",
   "players.ranks.preview.play":
     "Juega una partida competitiva contra otra persona.",
   "players.ranks.preview.where": "Dónde se usa",
   "players.ranks.preview.whereText": "Tu perfil, cuando lo ganes",
-  "players.ranks.preview.earnedYours": "Conseguido · tu nivel",
+  "players.ranks.preview.earnedYours": "Conseguido · tu rango",
   "players.ranks.preview.locked": "Aún no llegas",
   "players.ranks.reportPhoto": "Foto de {name}. Reportarla",
   "players.ranks.reportThis": "Reportar esta foto",
@@ -428,7 +428,7 @@ const lines: Lines<typeof players> = {
   "players.history.vsBot.hard": "vs bot Difícil",
   "players.history.vs": "vs {name}",
   "players.history.vsMore": "vs {name} +{n}",
-  "players.history.ago.now": "ahorita",
+  "players.history.ago.now": "hace un momento",
   "players.history.ago.m": "hace {n} min",
   "players.history.ago.h": "hace {n} h",
   "players.history.ago.d": "hace {n} d",
