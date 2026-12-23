@@ -2234,6 +2234,12 @@ the other:
 **Now** (`shop-preview.ts`; the Lobby, the Shop, the Wardrobe, the Fighters
 page, the pick room):
 
+- A stage is measured as it is laid out, never as it is seen on the way: the
+  Lobby's row slides its stages down from their old size when a friend joins,
+  and a champion measured then kept a canvas 10 to 40% too large for as long
+  as the party stood (fixed 23 Dec). A resize empties the canvas after the
+  frame's drawing, so it is drawn again in that same frame; until then a
+  champion was gone for one frame each time a friend joined or left.
 - `previewCanvas` gives the canvas exactly the pixels of the box it shows in,
   and that box is whole CSS pixels (`round()` in the stylesheets).
 - `previewTextureScale` paints parts as fine as they are drawn, in quarter
@@ -2385,6 +2391,73 @@ it isn't game logic or building the draw calls.
   out. Not looked into.
 
 The scripts: branch `data/start-freeze` (data only, never merged).
+
+### 34. A worn scene plays on its own canvas in the Lobby (23 Dec 2026)
+
+After section 32 a fighter wearing a wide entrance or victory still stood
+soft on iPads: 0.63 canvas pixels a screen pixel in Skyfall or Nova on a 13"
+one, 0.75 on an 11" one, and 0.73 to 0.93 in many more once every scene grew
+its own (#1611). The Lobby's canvas held the fighter and the room its scene
+needs, for as long as the piece was worn, and a canvas two to three times the
+fighter's own met the pixel budget (`PREVIEW_PIXEL_BUDGET`).
+
+**Now** the fighter keeps a canvas of its own size, with the room its moves
+need, that no scene ever touches. The scene is drawn on a second one behind
+it (`stage-scene/scene-canvas.ts`), only while it plays:
+
+- The rig draws the entrance or victory it wears on two layers of their own
+  (`FighterRig.worn`): behind the fighter, and in front of it. The one behind
+  goes to the scene's canvas. The one in front stays on the fighter's, over
+  the fighter; what of it reaches past the fighter's canvas goes on on the
+  scene's, where no fighter stands.
+- The scene's canvas covers what the scene reaches (`lobbyPad`) and the
+  screen shows (`stage-room.ts`), and is let go when the last ink is gone.
+- A scene is drawn as finely as it was (`sceneDensityFor`).
+
+One thing looks different: an Aura, and a Mythical's rings, now lie over the
+part of the scene behind the fighter, where that part used to cover them.
+
+**Tried first: growing the fighter's canvas while the scene plays**, at the
+fighter's sharpness. Nothing could be seen of the switch, but the whole scene
+was then drawn that finely too: 92 ms a frame against 56 in Nova on a 13"
+iPad, 139 against 67 in Supernova.
+
+**What a frame costs** (CPU of the page's and the drawing process, medians of
+three runs of 6 s, software raster, the den and the pet hidden: compare the
+columns, not with a phone; runs differ by a tenth to a quarter), and the
+canvas pixels held, in millions (4 MB each). Before → now:
+
+| Device            | Worn      | Standing, ms | Scene, ms | Standing, M px | Scene, M px |
+| ----------------- | --------- | ------------ | --------- | -------------- | ----------- |
+| iPad Pro 13"      | Nova      | 39 → 44      | 55 → 78   | 4.5 → 4.2      | 4.5 → 6.5   |
+| iPad Pro 13"      | Flurry    | 37 → 48      | 48 → 81   | 4.5 → 4.2      | 4.5 → 8.2   |
+| iPad Pro 13"      | Supernova | 38 → 52      | 68 → 102  | 4.5 → 4.2      | 4.5 → 6.5   |
+| iPad Pro 13"      | Balloon   | 37 → 45      | 49 → 72   | 4.5 → 4.2      | 4.5 → 8.3   |
+| iPad 11"          | Nova      | 32 → 31      | 45 → 58   | 4.5 → 3.0      | 4.5 → 5.5   |
+| iPad 11"          | Flurry    | 37 → 33      | 48 → 60   | 4.5 → 3.0      | 4.5 → 6.9   |
+| iPad 11"          | Supernova | 32 → 34      | 61 → 75   | 4.5 → 3.0      | 4.5 → 5.4   |
+| iPad 11"          | Balloon   | 42 → 30      | 56 → 55   | 4.5 → 3.0      | 4.5 → 7.2   |
+| iPhone 17 Pro Max | Nova      | 27 → 19      | 40 → 38   | 4.5 → 2.1      | 4.5 → 5.7   |
+| iPhone 17 Pro Max | Flurry    | 25 → 22      | 37 → 37   | 3.4 → 2.1      | 3.4 → 5.1   |
+| iPhone 17 Pro Max | Supernova | 26 → 21      | 56 → 60   | 4.5 → 2.1      | 4.5 → 5.6   |
+| iPhone 17 Pro Max | Balloon   | 27 → 23      | 37 → 43   | 3.4 → 2.1      | 3.4 → 5.0   |
+| iPhone 16         | Nova      | 23 → 18      | 34 → 39   | 4.0 → 1.4      | 4.0 → 4.5   |
+| iPhone 16         | Flurry    | 18 → 21      | 26 → 29   | 2.3 → 1.4      | 2.3 → 3.4   |
+| iPhone 16         | Supernova | 23 → 19      | 47 → 50   | 4.1 → 1.4      | 4.1 → 4.6   |
+| iPhone 16         | Balloon   | 20 → 18      | 26 → 28   | 2.3 → 1.4      | 2.3 → 3.3   |
+
+Standing, an iPhone holds about half the canvas it did and works no harder. A
+13" iPad works 15 to 40% harder: that is the sharpness, on the same canvas as
+a fighter who wears nothing. During a scene, for the two or three seconds it
+plays, iPhones cost about what they did (6% less to 17% more), an 11" iPad up
+to 30% more and a 13" one 41 to 71% more, with up to 15 MB more held.
+`sceneDensityFor` is the number to lower if a tablet ever stutters there: the
+scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
+
+Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
+and an iPhone; friends joining and leaving while three play; what crosses the
+fighter's canvas edge), `lobby-rig-edges.spec.ts` (every entrance, none cut),
+`tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

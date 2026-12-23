@@ -3,9 +3,12 @@ import { expect, it } from "vitest";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
+import { itemPreviewMarkup } from "../../apps/client/src/item-preview";
 import {
+  frameItemPortrait,
   framePortrait,
   framedAvatar,
+  identityPortrait,
   portraitAvatar,
 } from "../../apps/client/src/portraits";
 import {
@@ -104,7 +107,12 @@ it("uses earned frame stars from the same saved clear counts everywhere and boun
     raidClears: { grumblecrag: 53 },
   };
   expect(framedAvatar(player, "party")).toContain('data-frame-stars="5"');
-  expect(framedAvatar(player, "party")).toContain("★★★★★");
+  // The art shows them; no row counts them on a worn frame (owner, 23 Dec).
+  for (const worn of [
+    framedAvatar(player, "party"),
+    identityPortrait({ avatar: null, ...player }),
+  ])
+    expect(worn).not.toMatch(/[★☆]|class="frame-stars|frame stars/);
   for (const invalid of [NaN, Infinity, -5])
     expect(framePortrait("art", "conqueror", invalid)).toContain(
       'data-frame-stars="0"',
@@ -112,6 +120,18 @@ it("uses earned frame stars from the same saved clear counts everywhere and boun
   expect(framePortrait("art", "conqueror", 8.5)).toContain(
     'data-frame-stars="5"',
   );
+});
+it("counts a frame's stars where it is an item: in a raid reward's preview", () => {
+  expect(frameItemPortrait("art", "conqueror", 3)).toContain("★★★☆☆");
+  expect(frameItemPortrait("art", "conqueror", 0)).not.toContain("☆");
+  const preview = itemPreviewMarkup({
+    art: { cosmetic: "conqueror", champion: "voltkit", stars: 4 },
+    kicker: "",
+    name: "Conqueror",
+    kind: "",
+    facts: [],
+  });
+  expect(preview).toContain("★★★★☆");
 });
 it("shows an offline friend's avatar in their evolved frame, never their fighter's skin", () => {
   const html = friendsMarkup(friendsView(), {
@@ -138,6 +158,7 @@ it("shows an offline friend's avatar in their evolved frame, never their fighter
   expect(html).not.toContain("tidefin-moontide");
   expect(html).toContain("/assets/avatars/ea-avatar-001.webp");
   expect(html).toContain('data-frame-stars="4"');
+  expect(html).not.toContain("★");
 });
 
 it("reads a friend wearing their own picture (a 42-letter avatar)", async () => {

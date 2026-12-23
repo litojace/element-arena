@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
+import { setLocale } from "../../apps/client/src/i18n";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   ALL_BUNDLES,
@@ -123,6 +124,24 @@ describe("shop lines follow the shared data", () => {
       expect(titleName(`${CHARACTERS[id].name} Master`)).toBe(
         `${CHARACTERS[id].name} Master`,
       );
+  });
+
+  it("shows a renamed raid title by its raid name, in every language", async () => {
+    const names: Record<string, string> = {
+      Wingbreaker: "raid.reward.wingbreaker",
+      "Lone Phoenix": "raid.reward.lone-phoenix",
+    };
+    try {
+      for (const lang of Object.keys(MESSAGES) as (keyof typeof MESSAGES)[]) {
+        await setLocale(lang);
+        for (const [old, key] of Object.entries(names))
+          expect(titleName(old), `${lang} ${old}`).toBe(
+            (MESSAGES[lang] as Record<string, string>)[key],
+          );
+      }
+    } finally {
+      await setLocale("en");
+    }
   });
 
   it("gives every item a name and line by id, and every set a name", () => {

@@ -99,13 +99,20 @@ app", below).
 
 ## Champion data comes from the game
 
-`data/champions.json` (stats, basic attack, three skills, the ultimate,
+`data/champions.json` (stats, range, basic attack, three skills, the ultimate,
 featured skins), the roster cards, the raid panels and the Shop spotlight in
 `index.html` are written from the game's code:
 
 ```bash
 npx tsx apps/site/tools/gen-data.ts && npx prettier --write apps/site/index.html
 ```
+
+A champion's three bars are the fighter screen's own three: Health, Speed and
+Basic DPS. Its range is the game's word (Ranged or Close) beside the element,
+with no number (owner, 23 Dec). Both come from
+`apps/client/src/screens/fighter-facts.ts`, which the game reads too. The word is
+translated by the game's key, not by its English line: "Close" is also a ×
+button's word.
 
 `tests/unit/site.test.ts` fails when the JSON no longer matches
 `packages/shared` (a balance change, a renamed skill, a new skin), so CI

@@ -46,7 +46,7 @@ const lines: Lines<typeof settings> = {
     "Agrega el juego a tu pantalla de inicio para jugar sin las barras del navegador.",
   "settings.fullscreen.how": "Cómo",
   "settings.fullscreen.unavailable":
-    "Ni modo: este navegador no tiene pantalla completa.",
+    "Este navegador no tiene pantalla completa.",
   "settings.install": "Pantalla de inicio",
   "settings.install.note":
     "Agrega el juego: se abre como app, en pantalla completa.",
@@ -81,7 +81,7 @@ const lines: Lines<typeof settings> = {
   "settings.report.button": "Reportar",
 
   "settings.profile.guestNote":
-    "Juegas como invitado: tu tarjeta de jugador puede guardar tu progreso en un email.",
+    "Juegas sin cuenta: en tu tarjeta de jugador puedes vincular tu progreso a tu email.",
   "settings.profile.note":
     "Tu nombre, marco, títulos y cuenta están en tu tarjeta de jugador.",
   "settings.profile.button": "Mi tarjeta",

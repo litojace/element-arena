@@ -32,7 +32,9 @@ import type { AnimationPose, AnimationState } from "./animation/controller";
 import type { SkinLook } from "./creature-design";
 import {
   SELECTION_PREVIEW,
+  lobbyBounds,
   lobbyFraming,
+  lobbyPad,
   SHOP_PREVIEW,
   previewZoom,
   shopPreviewCamera,
@@ -45,7 +47,10 @@ import {
   previewCanvas,
   type PreviewCanvas,
   previewTextureScale,
+  type LobbyPad,
 } from "./shop-preview-layout";
+import { RIG_TIER } from "./animation/rig-depth";
+import { SceneCanvas, type FighterCanvas } from "./stage-scene/scene-canvas";
 
 /** "lobby": the selection framing with room around the fighter (LOBBY_PREVIEW). */
 export type PreviewPlacement = "shop" | "selection" | "lobby";
@@ -87,6 +92,10 @@ export interface ShopPreviewHandle {
   };
 }
 
+/** Over the rig's own front effects (it stands at depth 2, animation/rig.ts),
+ *  under its aura's near items. */
+const WORN_FRONT_DEPTH = 2 + 2 * RIG_TIER.front;
+
 /** A champion in a Shop skin (or none), as a stage shows it. */
 export interface PreparedLook {
   champion: CharacterId;
@@ -101,7 +110,7 @@ type Framing = {
   scale: number;
   cameraY: number;
 };
-/** Before a look is known: the Lobby's then fits what the fighter wears. */
+/** Before a look is known: the Lobby's then fits how the fighter moves. */
 const framingFor = (placement: PreviewPlacement): Framing =>
   placement === "lobby"
     ? lobbyFraming()
@@ -112,8 +121,8 @@ const framingFor = (placement: PreviewPlacement): Framing =>
 /**
  * The box an element shows in (CSS px), or undefined before it has one. Its
  * laid-out size, not the one on screen: a panel still opening is scaled
- * down, and nothing tells when that ends. (A stage kept scaled up counts as
- * large as it is seen.)
+ * down, the Lobby's row making room for a friend slides its stages down from
+ * their old size, and nothing tells when that ends.
  */
 function shownBox(element: HTMLElement | undefined) {
   if (!element) return undefined;
@@ -125,7 +134,7 @@ function shownBox(element: HTMLElement | undefined) {
         : undefined,
     width = parseFloat(style?.width ?? ""),
     height = parseFloat(style?.height ?? "");
-  return width > 0 && height > 0 && seen.width < width * 1.02
+  return width > 0 && height > 0
     ? { width, height }
     : { width: seen.width, height: seen.height };
 }
@@ -137,8 +146,19 @@ export function mountShopPreview(
 ): ShopPreviewHandle {
   let selection = placement !== "shop";
   let framing: Framing = framingFor(placement);
-  /** The Lobby canvas's edges in the rig's world (rig.fadeBounds). */
-  let lobbyBounds: FighterRig["fadeBounds"];
+  /** On the Lobby's stage: the room its canvas holds around the fighter,
+   *  whether a tap moves it, and the edges of that canvas and of its worn
+   *  entrance's (rig.fadeBounds, rig.worn), in the rig's world. */
+  let lobby:
+    | {
+        held: LobbyPad;
+        moves: boolean;
+        edges: ReturnType<typeof lobbyBounds>;
+        wornEdges: ReturnType<typeof lobbyBounds>;
+      }
+    | undefined;
+  /** The fighter's canvas as it shows on the Lobby (scene-canvas.ts). */
+  let shown: Pick<FighterCanvas, "box" | "unit" | "density"> | undefined;
   let suspended = false;
   let panel: HTMLElement;
   let host: HTMLElement;
@@ -267,6 +287,8 @@ export function mountShopPreview(
   let settling = false,
     refreshScale = false,
     settleFrame = 0;
+  /** Draw the same moment again now, outside the loop (set once it boots). */
+  let redraw = () => {};
   /** The loop slept until the frame now being drawn (previewFrameTime). */
   let woke = false;
   const resizeStage = () => {
@@ -296,6 +318,7 @@ export function mountShopPreview(
       sideRoom = stageSideRoom(host, host.closest(".fit-stage"));
     }
     const next = canvasFor(nextHeight);
+    let emptied = false;
     if (
       viewportHeight !== nextHeight ||
       resolution !== next.resolution ||
@@ -305,7 +328,16 @@ export function mountShopPreview(
       viewportHeight = nextHeight;
       resolution = next.resolution;
       game.scale.resize(next.width, next.height);
+      emptied = true;
       sharpen();
+    }
+    if (lobby) {
+      const box = shownBox(game.canvas);
+      shown = box && {
+        box,
+        unit: (next.resolution * box.width) / next.width,
+        density: previewDensity(window.devicePixelRatio || 1),
+      };
     }
     // The still fighter and the stage light (stage-light.ts) follow the
     // camera's frame, so the light's disc stays under the rig's feet.
@@ -329,6 +361,11 @@ export function mountShopPreview(
     scene.paintFloor();
     dirty = true;
     syncLoop();
+    // A new size empties the canvas, and the page tells of one after this
+    // frame's drawing: waiting for the next frame showed no fighter at all in
+    // this one, each time a friend joined or left (23 Dec 2026). (Waking a
+    // sleeping loop draws at once: it isn't dirty any more then.)
+    if (emptied && dirty && ready && visible && !suspended) redraw();
   };
   const sizeObserver = new ResizeObserver(resizeStage);
   let selectionFrame: number | undefined;
@@ -441,6 +478,7 @@ export function mountShopPreview(
     failedSelection = true;
     rig?.destroy();
     rig = undefined;
+    scene?.endWornScene();
     scene?.trimCache();
     host.removeAttribute("aria-busy");
     host.classList.remove("is-ready");
@@ -536,6 +574,7 @@ export function mountShopPreview(
     const previousChampion = champion,
       previousAction = action;
     placement = nextPlacement;
+    scene?.endWornScene();
     selection = placement !== "shop";
     framing = framingFor(placement);
     revision++;
@@ -572,22 +611,23 @@ export function mountShopPreview(
           ? { [piece.slot]: id }
           : {};
     action = host.dataset.previewAction!;
-    // The Lobby's canvas makes room for what this look plays; its box grows
+    // The Lobby's canvas makes room for how this fighter moves; its box grows
     // to match (lobby.css reads the pad). The size observer, observing the
     // new host, resizes the canvas.
-    lobbyBounds = undefined;
+    lobby = undefined;
     if (placement === "lobby") {
-      const lobby = lobbyFraming(look, host.dataset.previewMoves !== undefined);
-      framing = lobby;
-      lobbyBounds = {
-        x0: lobby.x - lobby.width / 2,
-        x1: lobby.x + lobby.width / 2,
-        y0: lobby.cameraY - lobby.height / 2,
-        y1: lobby.cameraY + lobby.height / 2,
+      const moves = host.dataset.previewMoves !== undefined,
+        stage = lobbyFraming(moves);
+      framing = stage;
+      lobby = {
+        held: stage.pad,
+        moves,
+        edges: lobbyBounds(stage.pad),
+        wornEdges: lobbyBounds(lobbyPad({ entrance: look.entrance }, moves)),
       };
-      host.style.setProperty("--pad-x", String(lobby.pad.x));
-      host.style.setProperty("--pad-top", String(lobby.pad.top));
-      host.style.setProperty("--pad-bottom", String(lobby.pad.bottom));
+      host.style.setProperty("--pad-x", String(stage.pad.x));
+      host.style.setProperty("--pad-top", String(stage.pad.top));
+      host.style.setProperty("--pad-bottom", String(stage.pad.bottom));
     }
     originalLabel = host.getAttribute("aria-label")!;
     compare = panel.querySelector<HTMLButtonElement>("[data-preview-compare]");
@@ -691,6 +731,8 @@ export function mountShopPreview(
     private aura!: Phaser.GameObjects.Graphics;
     /** The aura's near items, over the fighter. */
     private auraFront!: Phaser.GameObjects.Graphics;
+    /** What the fighter wears plays here, on the Lobby's stage. */
+    private wornScene?: SceneCanvas;
     private loading = false;
     private selection = -1;
     create() {
@@ -834,6 +876,35 @@ export function mountShopPreview(
         cached.delete(key);
       }
     }
+    /** The rig's layers for the entrance and the victory it wears. */
+    private wornLayers(): FighterRig["worn"] {
+      if (!lobby) return undefined;
+      this.wornScene ??= new SceneCanvas(
+        this,
+        new Phaser.Cameras.Scene2D.Camera(0, 0, 1, 1),
+        WORN_FRONT_DEPTH,
+      );
+      return { ...this.wornScene.layers, bounds: lobby.wornEdges };
+    }
+    /** Show what this frame drew of them, on their own canvas. */
+    private showWornScene() {
+      if (!this.wornScene || !lobby || !shown || !rig) return;
+      const playing = rig.playing(look);
+      this.wornScene.show(
+        {
+          ...shown,
+          host,
+          element: this.game.canvas,
+          framing,
+          held: lobby.held,
+          scene: lobbyPad(playing, lobby.moves),
+        },
+        !paused && !!(playing.entrance || playing.victory),
+      );
+    }
+    endWornScene() {
+      this.wornScene?.clear();
+    }
     paintFloor() {
       this.floor.clear();
       if (selection) return;
@@ -944,9 +1015,11 @@ export function mountShopPreview(
       // Skin rings (Mythical Awakening) lie on the same floor as the aura.
       rig.groundFlat = flat;
       // The Lobby's canvas edges: particles fade out before them.
-      rig.fadeBounds = lobbyBounds;
+      rig.fadeBounds = lobby?.edges;
+      rig.worn = this.wornLayers();
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
+      this.showWornScene();
       if (!drawn) {
         drawn = true;
         const selected = revision;
@@ -999,6 +1072,7 @@ export function mountShopPreview(
         // Measures each frame for the frame-rate line once it asks.
         postBoot: (booted) => {
           const step = booted.step.bind(booted);
+          redraw = () => step(performance.now(), 0);
           // Our drawing, timed: only the frames the cap lets through.
           booted.step = (time: number, delta: number) => {
             if (!measure) return step(time, delta);
@@ -1034,6 +1108,7 @@ export function mountShopPreview(
       cancelAnimationFrame(settleFrame);
       host.classList.remove("is-ready");
       cancelSelection();
+      scene?.endWornScene();
       observer.disconnect();
       sizeObserver.disconnect();
       motion.removeEventListener("change", onMotion);

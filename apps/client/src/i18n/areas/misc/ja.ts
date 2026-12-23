@@ -71,7 +71,7 @@ const lines: Lines<typeof misc> = {
   "misc.renderer.restoring": "アリーナの画面を復元中…",
   "misc.renderer.reload": "再読み込みして再接続",
 
-  "misc.invite.room": "ルームへの招待",
+  "misc.invite.room": "部屋への招待",
   "misc.invite.partyTitle": "パーティーへの招待",
   "misc.invite.waiting": "{n}件待ち",
   "misc.invite.play": "{name}があなたを遊びに誘ってるよ",
@@ -79,11 +79,11 @@ const lines: Lines<typeof misc> = {
   "misc.invite.partyOf": "{name}が{leader}のパーティーに誘ってるよ",
   "misc.invite.partyNote": "ロビーで一緒に並んで、それから遊ぼう",
   "misc.invite.joinParty": "パーティーに参加",
-  "misc.invite.joinRoom": "ルームに参加",
+  "misc.invite.joinRoom": "部屋に参加",
   "misc.invite.joining": "参加中…",
-  "misc.invite.leaveFirst": "参加する前に今のルームを出てね。",
+  "misc.invite.leaveFirst": "参加する前に今の部屋を出てね。",
   "misc.invite.partyGone": "そのパーティーは満員か、もう開いていないよ。",
-  "misc.invite.roomGone": "ルームに入れないよ。満員か、もう始まっているかも。",
+  "misc.invite.roomGone": "部屋に入れないよ。満員か、もう始まっているかも。",
   "misc.invite.joinFailed":
     "参加できなかったよ。接続を確認してもう一度試してね。",
   "misc.invite.readyTitle": "準備確認",
@@ -98,7 +98,7 @@ const lines: Lines<typeof misc> = {
   "misc.invite.accepting": "承認中…",
 
   "misc.rank.unrankedLabel": "あなたのランク：ランクなし",
-  "misc.rank.placing": "ランク決定 {n}/{of}",
+  "misc.rank.placing": "ランク決定戦 {n}/{of}",
   "misc.rank.placingLabel": "ランク決定戦：{of}戦中{n}戦プレイ",
   "misc.rank.label": "あなたのランク：{rank}",
   "misc.rank.labelShield": "あなたのランク：{rank}。シールド準備OK",
@@ -131,7 +131,7 @@ const lines: Lines<typeof misc> = {
   "misc.share.save": "画像を保存",
   "misc.share.share": "共有",
   "misc.share.failedSave":
-    "ここでは共有が開かなかったよ。画像を保存で残せるよ。",
+    "ここでは共有が開かなかったよ。「画像を保存」で残せるよ。",
   "misc.share.failedHold":
     "ここでは共有が開かなかったよ。画像を長押しして保存してね。",
   "misc.share.saved": "ダウンロードに保存したよ。",
@@ -141,7 +141,7 @@ const lines: Lines<typeof misc> = {
 
   "misc.app.outTitle": "新しいバージョンが出たよ",
   "misc.app.outText":
-    "TussleTails {version}がApp Storeに登場。最新のファイター、スキル、修正入り。コインと進行状況はそのままだよ。",
+    "TussleTails {version}がApp Storeに登場。最新のキャラ、スキル、修正入り。コインと進行状況はそのままだよ。",
   "misc.app.update": "アップデート",
   "misc.app.comingTitle": "アップデート準備中",
   "misc.app.comingText":
@@ -173,7 +173,7 @@ const lines: Lines<typeof misc> = {
   "misc.price.shards": "虚空のカケラ",
 
   "misc.moved.room":
-    "ゲームが新しいバージョンになったよ：ルームをもう一度開くか参加してね。",
+    "ゲームが新しいバージョンになったよ。部屋をもう一度開くか参加してね。",
   "misc.records.failed": "この試合を戦績に保存できなかったよ。",
   "misc.credits.title": "クレジット",
   "misc.credits.tagline":
@@ -190,5 +190,9 @@ const lines: Lines<typeof misc> = {
   "misc.photo.big": "その写真は10 MBを超えてるよ。もっと小さいのを選んでね。",
   "misc.photo.open": "その写真は開けなかったよ。別のを試してね。",
   "misc.photo.small": "その写真は十分小さくできなかったよ。別のを試してね。",
+
+  "misc.rotate.title": "横向きにしてね",
+  "misc.rotate.note": "TussleTailsは横画面で遊ぶゲームだよ。",
+  "misc.rotate.turn": "横画面にする",
 };
 export default lines;
