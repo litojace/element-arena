@@ -25,7 +25,7 @@ merged.
 | 28 iPad Reel, 30 App Store Reel | game footage | footage scripts | film again after moves-2-0 |
 | 01 welcome | loading-art painting | painted (apps/client/src/art/loading-art) | painted: waits for account 1's repaint (claude/pictures-2-0) |
 | 04 raid Lumiwick | raid splash painting | painted (art/raid-splash) | painted: waits for claude/pictures-2-0 |
-| TikTok cover 3 (Storm Revenant) | skin on its stage | tiktok/make-covers via tiktok-covers-2-0.ts | from code: redrawn (set 4) |
+| TikTok cover 3 (Storm Revenant) | skin on its stage | tiktok/make-covers via tiktok-covers-2-0.ts | held (held/): runes and lines wait for account 1's skin refit; floor shadow now sits at the feet (make-covers-floor-shadow.patch) |
 | TikTok covers 1, 2 | battle / ultimate frames | tiktok/make-covers | from code; after moves-2-0 |
 | Profile picture | app icon | apps/client/public/icons | follows the app icon |
 | Reel A "Glow-up" (new) | today vs 2.0, live rigs | glowup.spec.ts + glowup-reel-2-0.mjs | storyboard v2 approved; film when LEAD says the moves are joined; music pvp-alt |
@@ -43,3 +43,17 @@ PR after 2.0 is out (not now).
 - No word over a face. Font check passed on every picture.
 - Facts read from code: skill names (also the same on moves-2-0), 7 bosses, up to
   3 friends (MODE_SIZE.raid − 1), Storm Revenant.
+
+## Set 4 fixes (LEAD, 23 Dec)
+
+- Cindrake's flame tip, Astrabun's ear tips, and Shadopus's and Glacelle's floor
+  shadows are cut by the champion's own viewBox, not by our tile. Posted for account 1
+  on #320 (issuecomment-8002451524) with 4x crops (frame-cuts/). Not patched here. The
+  roster waits for their head.
+- The roster's last line keeps "glow-up" on one line (nowrap), and reads the count
+  from CHARACTERS.
+- TikTok cover 3 is held. Its spotlight's floor shadow is now placed at the figure's
+  measured feet (make-covers.ts, feetY), so it no longer hangs below a shorter body.
+- The check from now on: the top tip of every flame, ear, sprout and hat at 4x with
+  nearest neighbour, and the outline must close. Also every champion picture drawn
+  again with a widened viewBox, counting what falls outside the frame.

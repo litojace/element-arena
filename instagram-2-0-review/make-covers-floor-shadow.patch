@@ -1,0 +1,58 @@
+diff --git a/scripts/tiktok/make-covers.ts b/scripts/tiktok/make-covers.ts
+index ecca52573..606c52b87 100644
+--- a/scripts/tiktok/make-covers.ts
++++ b/scripts/tiktok/make-covers.ts
+@@ -15,6 +15,7 @@
+  * PW_CHROMIUM points at a Chromium already on the machine.
+  */
+ import { chromium, type Page } from "@playwright/test";
++import { execFileSync } from "node:child_process";
+ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import path from "node:path";
+@@ -61,6 +62,31 @@ async function keptBoxes(page: Page) {
+   );
+ }
+ 
++/**
++ * Where the figures' feet are on the page (y, px): the page drawn with only
++ * the figures, on nothing, and the lowest row they cover in their middle.
++ * The spotlight's floor shadow sits there, so a figure stands on it (a 2.0
++ * body is shorter in its picture, and the shadow hung below its feet).
++ */
++async function feetY(page: Page) {
++  const hide = await page.addStyleTag({
++    content: `body * { visibility: hidden !important; } .fig { visibility: visible !important; filter: none !important; } html, body, .page { background: transparent !important; }`,
++  });
++  const shot = path.join(TMP, "feet.png");
++  await page.screenshot({ path: shot, omitBackground: true });
++  await hide.evaluate((el) => el.remove());
++  return Number(
++    execFileSync("python3", ["-c", `
++import sys
++import numpy as np
++from PIL import Image
++a = np.asarray(Image.open(sys.argv[1]))[..., 3]
++w = a.shape[1]
++mid = a[:, w // 4 : 3 * w // 4] > 128
++print(int(np.nonzero(mid.any(axis=1))[0].max()))`, shot], { encoding: "utf8" }),
++  );
++}
++
+ /** Draws one cover and writes it, or throws saying what is wrong. */
+ async function makeCover(page: Page, cover: Cover) {
+   const b = cover.backdrop;
+@@ -71,6 +97,13 @@ async function makeCover(page: Page, cover: Cover) {
+   await page.setViewportSize(COVER);
+   const html = coverPage(cover, (f) => figureFile(f.art, TMP));
+   await load(page, cover.file, html);
++  if (b.kind === "spotlight") {
++    const feet = feetY(page);
++    // The shadow's middle on the soles, as on a stage.
++    await page.addStyleTag({
++      content: `.spot::after { bottom: ${COVER.height - (await feet) - 52}px; }`,
++    });
++  }
+   const past = outsideKeep(cover.file, await keptBoxes(page));
+   if (past.length) throw new Error(past.join("\n"));
+   await assertNoFontFallback(page, `docs/tiktok/${cover.file}.jpg`);
