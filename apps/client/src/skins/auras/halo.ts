@@ -1,14 +1,10 @@
 import { mix } from "../fx-timing";
 import {
-  blend,
-  flatRing,
   dot,
-  glint,
   layerAt,
   line,
   nearness,
   passerSize,
-  passing,
   SHADE,
   spot,
   strip,
@@ -21,7 +17,6 @@ import {
 } from "./aura-kit";
 import {
   loft,
-  slab,
   solidFaces,
   solidInk,
   standAt,
@@ -35,11 +30,13 @@ import {
  * fighter, its shell cut like a gem in every color, and the trail it leaves is
  * a rainbow.
  */
-const BODY: Matter = {
+const BODY = {
   ink: 0x5a3560,
   shade: 0xe39aa8,
   base: 0xffcfc4,
   lit: 0xfff3e2,
+  blush: 0xff8fa6,
+  eye: 0x2b1b3d,
 };
 const SHELL_INK = 0x3b2a78;
 /** The shell's cuts, round it: pale where the light falls. */
@@ -58,12 +55,14 @@ const CUTS: Matter[] = (
 const BANDS = [0xff8f8a, 0xffbe6e, 0xffe983, 0x8ceab2, 0x7ccfff, 0xa9a4ff];
 const TRAIL = {
   /** Its middle line, how wide, and how far it reaches behind the snail. */
-  r: 49,
-  wide: 15,
+  r: 52,
+  wide: 16,
   long: 0.86 * TAU,
   steps: 26,
 };
 
+/** How far along the trail its light reaches, in steps. */
+const WET = 15;
 function trail(s: AuraStage, head: number) {
   const g = s.back,
     { r, wide, long, steps } = TRAIL,
@@ -71,19 +70,18 @@ function trail(s: AuraStage, head: number) {
     broad = (k: number) => wide * Math.min(1, (1 - k) * 1.9) ** 0.8,
     at = (across: number, h: number) =>
       line(
-        (k) =>
-          spot(
-            s,
-            head - 0.1 - k * long,
-            r + (across - 0.5) * broad(k),
-            h,
-          ),
+        (k) => spot(s, head - 0.1 - k * long, r + (across - 0.5) * broad(k), h),
         0,
         0.995,
         steps,
       );
-  // Its own thin shade, then color beside color.
-  strip(g, at(1.16, -1.6), at(-0.12, -0.6), SHADE, 0.34);
+  // Its own thin shade, that starts under the snail, then color on color.
+  const [start] = at(0.5, -1),
+    [outer, inner] = [at(1.16, -1.6), at(-0.12, -0.6)].map((edge) => [
+      start,
+      ...edge.slice(1),
+    ]);
+  strip(g, outer, inner, SHADE, 0.34);
   BANDS.forEach((color, i) =>
     strip(
       g,
@@ -92,8 +90,9 @@ function trail(s: AuraStage, head: number) {
       color,
     ),
   );
-  // Wet still: a line of light along it, gone toward its end.
-  strip(g, at(0.8, 1.4).slice(0, 15), at(0.7, 1.4).slice(0, 15), 0xffffff, 0.7);
+  // Wet still: a line of light along it, to a point.
+  const [upper, lower] = [0.8, 0.7].map((k) => at(k, 1.4).slice(0, WET));
+  strip(g, upper, [...lower.slice(0, -1), upper[WET - 1]], 0xffffff, 0.7);
 }
 
 /** The shell: a brilliant standing on its edge, `u` along the snail. */
@@ -126,95 +125,85 @@ const COIL = [-1, 1].map((side) =>
   ),
 );
 
-const FOOT = slab(
-  [
-    [-19, 0],
-    [-9, 4.2],
-    [11, 4.6],
-    [16.5, 0],
-  ],
-  4.2,
+/** A cut across the snail at `u`: `wide` to each side, from the floor up. */
+const slice = (u: number, wide: number, high: number): Corner3[] => [
+  [u, -wide, 0],
+  [u, -wide * 0.6, high],
+  [u, wide * 0.6, high],
+  [u, wide, 0],
+];
+const FOOT = loft(
+  slice(-22, 0.8, 0.6),
+  slice(-9, 5, 4.4),
+  slice(10, 5, 5),
+  slice(17, 2.6, 1.6),
 );
-const NECK = loft(
-  [
-    [8, -3.6, 1],
-    [16.5, -3.6, 1],
-    [16.5, 3.6, 1],
-    [8, 3.6, 1],
-  ],
-  [
-    [12, -3.8, 12],
-    [20.5, -3.8, 11],
-    [20.5, 3.8, 11],
-    [12, 3.8, 12],
-  ],
-  [
-    [13.6, -2.2, 15],
-    [18.6, -2.2, 14.4],
-    [18.6, 2.2, 14.4],
-    [13.6, 2.2, 15],
-  ],
-);
-/** Its eyes on their stalks: from, to. */
-const EYES = [-1, 1].map((side) => ({
-  root: [15.6, side * 1.8, 13.5] as Corner3,
-  eye: [18, side * 4, 22] as Corner3,
-}));
+/** Its neck's root and its round head, and the eyes on their stalks. */
+const NECK: Corner3 = [10, 0, 4],
+  HEAD = { at: [15.6, 0, 11.6] as Corner3, r: 5.4 },
+  EYES = [-1, 1].map((side): Corner3 => [17.4, side * 4.4, 22.5]);
 
-function stalk(g: G, on: Stand, k: number, i: number) {
-  const [p, q] = [on.at(EYES[i].root), on.at(EYES[i].eye)],
-    bar = (w: number, color: number) =>
-      strip(
-        g,
-        [
-          { x: p.x - w, y: p.y },
-          { x: q.x - w, y: q.y },
-        ],
-        [
-          { x: p.x + w, y: p.y },
-          { x: q.x + w, y: q.y },
-        ],
-        color,
-      );
-  bar(2.1 * k, BODY.ink);
-  dot(g, q, 4.1 * k, BODY.ink);
-  bar(0.95 * k, BODY.base);
-  dot(g, q, 3 * k, 0xffffff);
-  dot(g, { x: q.x + on.at([1, 0, 0]).x - on.at([0, 0, 0]).x, y: q.y + 0.3 }, 1.7 * k, 0x2b1b3d);
+/** A bar from `p` to `q`, `w` to each side of it. */
+function bar(g: G, p: Pt, q: Pt, w: number, color: number) {
+  const long = Math.hypot(q.x - p.x, q.y - p.y) || 1,
+    [x, y] = [(-(q.y - p.y) / long) * w, ((q.x - p.x) / long) * w],
+    edge = (side: number) =>
+      [p, q].map((c) => ({ x: c.x + x * side, y: c.y + y * side }));
+  strip(g, edge(1), edge(-1), color);
+}
+function head(g: G, on: Stand, k: number, facing: number) {
+  const [neck, at] = [NECK, HEAD.at].map(on.at),
+    r = HEAD.r * k,
+    eyes = EYES.map(on.at);
+  for (const eye of eyes) {
+    bar(g, at, eye, 2.1 * k, BODY.ink);
+    dot(g, eye, 4.3 * k, BODY.ink);
+  }
+  bar(g, neck, at, 6 * k, BODY.ink);
+  dot(g, at, r + 1.3, BODY.ink);
+  bar(g, neck, at, 4.6 * k, BODY.base);
+  dot(g, at, r, BODY.base);
+  // Light on its brow.
+  dot(g, { x: at.x - r * 0.28, y: at.y - r * 0.34 }, r * 0.52, BODY.lit);
+  for (const eye of eyes) {
+    bar(g, at, eye, 0.9 * k, BODY.base);
+    dot(g, eye, 3.1 * k, 0xffffff);
+    // It looks where it goes.
+    dot(
+      g,
+      { x: eye.x + facing * 1.1 * k, y: eye.y + 0.3 * k },
+      1.8 * k,
+      BODY.eye,
+    );
+  }
+  dot(
+    g,
+    { x: at.x + facing * r * 0.42, y: at.y + r * 0.42 },
+    1.5 * k,
+    BODY.blush,
+  );
 }
 
 function snail(s: AuraStage, a: number) {
   const g = layerAt(s, a),
     near = (nearness(a) + 1) / 2,
-    k = mix(1.12, 1.18, near) * passerSize(s),
-    // It stretches and draws up as a snail does.
+    k = mix(1.14, 0.96, near) * passerSize(s),
+    // It draws itself up and lies down again as it slides.
     on = standAt(s, a, TRAIL.r, 1 + 0.4 * swing(s, 1800), k),
-    /** Going away from the camera, its head is behind its shell. */
+    // Which way it goes on the screen, and whether away from the camera: its
+    // head is behind its shell then.
+    facing = -Math.sin(a),
     away = Math.cos(a) < 0;
-  const head = () => {
-    stalk(g, on, k, 0);
-    solidInk(g, on, NECK, BODY.ink);
-    solidFaces(g, on, NECK, BODY);
-    stalk(g, on, k, 1);
-  };
-  const shell = () => {
-    solidInk(g, on, GEM, SHELL_INK, 1.5);
-    solidFaces(g, on, GEM, cutOf);
-    const side = Math.sin(a) > 0 ? 1 : 0;
-    if (Math.abs(Math.sin(a)) > 0.12)
-      strip(
-        g,
-        COIL[side][0].map(on.at),
-        COIL[side][1].map(on.at),
-        SHELL_INK,
-        0.75,
-      );
-  };
   solidInk(g, on, FOOT, BODY.ink);
   solidFaces(g, on, FOOT, BODY);
-  if (away) head();
-  shell();
-  if (!away) head();
+  if (away) head(g, on, k, facing);
+  solidInk(g, on, GEM, SHELL_INK, 1.5);
+  solidFaces(g, on, GEM, cutOf);
+  if (Math.abs(facing) > 0.12) {
+    const [outer, inner] = COIL[facing < 0 ? 1 : 0];
+    strip(g, outer.map(on.at), inner.map(on.at), SHELL_INK, 0.75);
+  }
+  if (!away) head(g, on, k, facing);
 }
 
 export function drawHalo(s: AuraStage) {

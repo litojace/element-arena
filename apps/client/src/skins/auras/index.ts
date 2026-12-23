@@ -49,11 +49,11 @@ export const SHOP_AURAS: Record<string, DrawnAura> = {
 };
 /** The auras players earn, in raids, by level and in seasons. */
 export const EARNED_AURAS: Record<string, DrawnAura> = {
-  "halo-aura": { draw: drawHalo, card: { side: 66, up: 60, down: 30 } },
-  "solar-aura": { draw: drawSolar, card: { side: 69, up: 72, down: 30 } },
+  "halo-aura": { draw: drawHalo, card: { side: 63, up: 51, down: 28 } },
+  "solar-aura": { draw: drawSolar, card: { side: 70, up: 81, down: 29 } },
   "season-astral-aura": {
     draw: drawSeasonAstral,
-    card: { side: 66, up: 72, down: 30 },
+    card: { side: 57, up: 67, down: 26 },
   },
 };
 /**

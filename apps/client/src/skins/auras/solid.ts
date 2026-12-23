@@ -54,6 +54,33 @@ export function standAt(
   };
 }
 
+const minus = (p: Corner3, q: Corner3): Corner3 => [
+  p[0] - q[0],
+  p[1] - q[1],
+  p[2] - q[2],
+];
+const cross = (a: Corner3, b: Corner3): Corner3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const dotted = (a: Corner3, b: Corner3) =>
+  a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** Whether a face's fourth corner lies in the plane of the first three: a
+ *  bent one, seen from its side, is no convex shape. */
+function isFlat([p, q, r, t]: number[], corners: Corner3[]) {
+  if (t === undefined) return true;
+  const from = corners[p],
+    [a, b, c] = [q, r, t].map((i) => minus(corners[i], from)),
+    way = cross(a, b);
+  return Math.abs(dotted(way, c)) < 1e-6 * (Math.hypot(...way) || 1);
+}
+/** A bent face as two flat ones. */
+const folded = ([p, q, r, t]: number[]) => [
+  [p, q, r],
+  [p, r, t],
+];
+
 function solid(corners: Corner3[], faces: number[][]): Solid {
   const middle = [0, 1, 2].map(
     (i) => corners.reduce((sum, c) => sum + c[i], 0) / corners.length,
@@ -62,12 +89,7 @@ function solid(corners: Corner3[], faces: number[][]): Solid {
     corners,
     faces: faces.map((face) => {
       const [p, q, r] = face.map((i) => corners[i]),
-        [a, b] = [q, r].map((c) => c.map((x, i) => x - p[i])),
-        way = [
-          a[1] * b[2] - a[2] * b[1],
-          a[2] * b[0] - a[0] * b[2],
-          a[0] * b[1] - a[1] * b[0],
-        ],
+        way = cross(minus(q, p), minus(r, p)),
         out = way.reduce((sum, x, i) => sum + x * (p[i] - middle[i]), 0) > 0,
         long = (Math.hypot(...way) || 1) * (out ? 1 : -1);
       return {
@@ -94,7 +116,11 @@ export function loft(...rings: Corner3[][]): Solid {
         ring * n + p,
       ]);
     }
-  return solid(rings.flat(), faces);
+  const corners = rings.flat();
+  return solid(
+    corners,
+    faces.flatMap((face) => (isFlat(face, corners) ? [face] : folded(face))),
+  );
 }
 /** A shape seen from the side, `half` thick to each side. */
 export const slab = (
@@ -142,11 +168,14 @@ export function solidInk(
     y = rim.reduce((sum, p) => sum + p.y, 0) / rim.length;
   shape(
     g,
-    rim.map((p) => {
-      const long = Math.hypot(p.x - x, p.y - y) || 1,
-        k = 1 + (by * 1.2) / long;
-      return { x: x + (p.x - x) * k, y: y + (p.y - y) * k };
-    }),
+    // Pushed out, a corner may fall inside its neighbors' line.
+    hull(
+      rim.map((p) => {
+        const long = Math.hypot(p.x - x, p.y - y) || 1,
+          k = 1 + (by * 1.2) / long;
+        return { x: x + (p.x - x) * k, y: y + (p.y - y) * k };
+      }),
+    ),
     ink,
   );
 }

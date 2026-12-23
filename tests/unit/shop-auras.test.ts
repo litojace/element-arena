@@ -3,6 +3,7 @@ import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { convexPath } from "../../apps/client/src/graphics-render";
 import {
+  AURAS,
   CARD_FLAT,
   drawAura,
   SHOP_AURAS,
@@ -39,7 +40,7 @@ vi.mock("../../apps/client/src/skins/auras/aura-kit", async (original) => {
   };
 });
 
-const IDS = Object.keys(SHOP_AURAS);
+const IDS = Object.keys(AURAS);
 /** Moments of three whole turns, on every floor. */
 const moments = (step: number) =>
   FLOORS.flatMap((flat) =>
@@ -52,7 +53,7 @@ const moments = (step: number) =>
 it("every aura the Shop sells has its own drawing", () => {
   const sold = LOOK_ITEMS.filter((i) => i.slot === "aura").map((i) => i.id);
   expect(sold.length).toBeGreaterThan(0);
-  expect([...IDS].sort()).toEqual(sold.sort());
+  expect(Object.keys(SHOP_AURAS).sort()).toEqual(sold.sort());
 });
 
 it("no two auras share a silhouette, on any floor", () => {
@@ -127,7 +128,7 @@ describe.each(IDS)("%s", (id) => {
   });
 
   it("fits its card", () => {
-    const { card } = SHOP_AURAS[id],
+    const { card } = AURAS[id],
       far = { side: 0, up: 0, down: 0 };
     for (let t = 0; t < 27_000; t += 150) {
       const now = reach(drawnBy(id, { flat: CARD_FLAT, t }));
@@ -197,8 +198,9 @@ describe.each(IDS)("%s", (id) => {
     const most = {
       rare: { triangles: 850, area: 18_500 },
       epic: { triangles: 520, area: 15_000 },
+      legendary: { triangles: 750, area: 18_000 },
       mythic: { triangles: 800, area: 24_000 },
-    }[cosmeticTier(id) as "rare" | "epic" | "mythic"];
+    }[cosmeticTier(id) as "rare" | "epic" | "legendary" | "mythic"];
     for (let t = 0; t < 9000; t += 900) {
       const { g, cost } = costMeter();
       drawAura(id, {
