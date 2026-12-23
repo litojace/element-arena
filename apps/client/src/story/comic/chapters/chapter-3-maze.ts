@@ -29,7 +29,7 @@ export const CHAPTER_3_MAZE: Comic = {
           props: [
             {
               picture: "gardens-hedge",
-              spot: { x: 24, bottom: 10, height: 74 },
+              spot: { x: 24, bottom: 2.1, height: 81.9 },
             },
             {
               picture: "gardens-smudge",

@@ -55,8 +55,8 @@ const FLAME: ScenePicture = {
   },
 };
 
-/** The hedge's top at its left end, its right end, and how deep it is. */
-const HEDGE = { left: -20, right: 1700, top: 90, back: 44, foot: 452 };
+/** The hedge's front, its left end clear of the picture's edge, and how deep it is. */
+const HEDGE = { left: 44, right: 1700, top: 90, back: 44, foot: 452 };
 
 /** How far its end, cut square, goes back from us. */
 const END = 70;
@@ -75,8 +75,8 @@ function hedgeShade(c: Ctx) {
     c.save();
     c.filter = `blur(${blur}px)`;
     c.beginPath();
-    c.moveTo(left - 60, HEDGE.foot - 40);
-    c.lineTo(left - 60, HEDGE.foot + below);
+    c.moveTo(left, HEDGE.foot - 40);
+    c.lineTo(left + 6, HEDGE.foot + below);
     c.lineTo(right, HEDGE.foot + below);
     c.lineTo(right + END + below * 0.6, footAt(right + END) + below * 0.5);
     c.lineTo(right + END, footAt(right + END) - 40);
@@ -103,7 +103,10 @@ function hedgeFoot(c: Ctx) {
   ])
     for (let x = left; x < right + END; x += gap * (0.4 + r() * 1.6))
       for (let i = 0, n = 1 + Math.floor(r() * 4); i < n; i++) {
-        const at = x + (r() - 0.5) * 46;
+        const at = Math.min(
+          Math.max(x + (r() - 0.5) * 46, left + 8),
+          right + END - 18,
+        );
         tuft(
           c,
           at,
@@ -160,6 +163,7 @@ function hedge(c: Ctx) {
     () => 0.82,
   );
   sprigs(c, at(left, top), at(right, top + 4), 27, 7, GARDEN.hedgeLit);
+  sprigs(c, at(left + 4, top + 12), at(left + 4, foot), 24, 41, GARDEN.hedge);
   sprigs(
     c,
     at(right + dx - 4, top - dy + 8),
