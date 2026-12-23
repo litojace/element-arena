@@ -20,6 +20,11 @@ const HARNESS = `http://localhost:${process.env.VISUAL_PORT ?? 4292}`;
 const SWITCH = `/@fs${fileURLToPath(
   new URL("../../apps/client/src/boss-skills/switch.ts", import.meta.url),
 )}`;
+/**
+ * Pictures that are a flat dark over the court, not an effect in it: Thunder
+ * Snore's is as wide as its Quiet Zone allows, which shrinks by the chapter.
+ */
+const DARKS = ["gloom-0"];
 /** The server's ticks a second, and so the film's frames. */
 export const FPS = 30;
 
@@ -46,7 +51,8 @@ export interface FrameCost {
   pictures: number;
   /**
    * What lies over the court in one layer, in screens: flat color
-   * (flat-cover.ts), and the part in view of a picture over half the view or more.
+   * (flat-cover.ts), and the part in view of a picture over half the view or
+   * more, or of a dark laid over the court (DARKS), however wide.
    */
   flat: number;
   draws: number;
@@ -123,44 +129,56 @@ export class RaidPlayer {
         baseURL: HARNESS,
       });
       page.on("pageerror", (e) => console.error("page error:", e.message));
-      await exposeBattleGame(page, "__game");
-      // tsx names inner functions through this helper; the page has none.
-      await page.addInitScript("window.__name = (f) => f");
-      await page.addInitScript(instrument, counting);
-      await page.addInitScript(holdLevel, level);
-      await page.clock.install();
-      await openHub(page);
-      await page.evaluate(
-        (boss) => (window as any).__room("raid", { boss }),
-        recording.meta.boss,
+      await work(
+        await RaidPlayer.on(page, recording, level, counting, redrawn),
       );
-      if (redrawn) await redraw(page, recording.meta.boss, true);
-      await openPlayPanel(page);
-      await createRoom(page);
-      // The battle loads for the raid it plays: the harness's own rolls its
-      // trait, and Tidelotl's islands would be painted at two sizes.
-      await page.evaluate((snap) => {
-        (window as any).__snap = snap;
-      }, recording.snaps[0]);
-      await pushUntilBattle(page);
-      // From here on only step() moves the clock: a slow screenshot no longer
-      // lets the scene run on by itself.
-      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
-      const player = new RaidPlayer(page, recording);
-      await player.timeSteps();
-      // The read-outs that measure it stay out of the pictures, and so does
-      // the harness's own toast ("Character selection is unavailable").
-      await page.addStyleTag({
-        content:
-          // A won raid's results wait 2.4 s (style.css, raid-victory-reveal), but
-          // in real time, which a paused clock lets run out in a few frames.
-          "#arena-overlay.raid-victory-reveal { animation: none !important; visibility: hidden !important } " +
-          "#toast, .perf-overlay, .perf-panel, [class*=perf-] { display: none !important }",
-      });
-      await work(player);
     } finally {
       await browser.close();
     }
+  }
+  /** The same in a page the caller opened (a phone's, nothing in it yet). */
+  static async on(
+    page: Page,
+    recording: Recording,
+    level: Level,
+    counting: boolean,
+    redrawn: boolean,
+  ) {
+    await exposeBattleGame(page, "__game");
+    // tsx names inner functions through this helper; the page has none.
+    await page.addInitScript("window.__name = (f) => f");
+    await page.addInitScript(instrument, counting);
+    await page.addInitScript(holdLevel, level);
+    await page.clock.install();
+    await openHub(page);
+    await page.evaluate(
+      (boss) => (window as any).__room("raid", { boss }),
+      recording.meta.boss,
+    );
+    if (redrawn) await redraw(page, recording.meta.boss, true);
+    await openPlayPanel(page);
+    await createRoom(page);
+    // The battle loads for the raid it plays: the harness's own rolls its
+    // trait, and Tidelotl's islands would be painted at two sizes.
+    await page.evaluate((snap) => {
+      (window as any).__snap = snap;
+    }, recording.snaps[0]);
+    await pushUntilBattle(page);
+    // From here on only step() moves the clock: a slow screenshot no longer
+    // lets the scene run on by itself.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+    const player = new RaidPlayer(page, recording);
+    await player.timeSteps();
+    // The read-outs that measure it stay out of the pictures, and so does
+    // the harness's own toast ("Character selection is unavailable").
+    await page.addStyleTag({
+      content:
+        // A won raid's results wait 2.4 s (style.css, raid-victory-reveal), but
+        // in real time, which a paused clock lets run out in a few frames.
+        "#arena-overlay.raid-victory-reveal { animation: none !important; visibility: hidden !important } " +
+        "#toast, .perf-overlay, .perf-panel, [class*=perf-] { display: none !important }",
+    });
+    return player;
   }
   private timeSteps() {
     return this.page.evaluate(() => {
@@ -235,56 +253,63 @@ export class RaidPlayer {
   /** Plays one tick; returns what drawing it cost. */
   async step(frame: number): Promise<FrameCost> {
     await this.tick(frame);
-    const { layers, wide, view, ...cost } = await this.page.evaluate(() => {
-      const w = window as any,
-        s = w.__arenaPerf.fx(),
-        steps = w.__steps.splice(0),
-        scene = w.__game.scene.getScene("arena"),
-        { zoom } = scene.cameras.main,
-        screen = scene.scale.width * scene.scale.height;
-      let pictures = s.pictureCover ?? 0;
-      const sight = scene.cameras.main.worldView,
-        wide: number[] = [];
-      for (const o of scene.children.list) {
-        if (
-          o.visible &&
-          o.texture?.key?.startsWith("boss-skills-") &&
-          o.displayWidth * o.displayHeight > (sight.width * sight.height) / 2
-        ) {
-          pictures -= (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
-          const box = o.getBounds(),
-            seen = (from: number, to: number, a: number, b: number) =>
-              Math.max(0, Math.min(to, b) - Math.max(from, a));
-          wide.push(
-            (seen(box.x, box.right, sight.x, sight.right) *
-              seen(box.y, box.bottom, sight.y, sight.bottom)) /
-              (sight.width * sight.height),
-          );
+    const { layers, wide, view, ...cost } = await this.page.evaluate(
+      (darks) => {
+        const w = window as any,
+          s = w.__arenaPerf.fx(),
+          steps = w.__steps.splice(0),
+          scene = w.__game.scene.getScene("arena"),
+          { zoom } = scene.cameras.main,
+          screen = scene.scale.width * scene.scale.height;
+        let pictures = s.pictureCover ?? 0;
+        const sight = scene.cameras.main.worldView,
+          wide: number[] = [];
+        for (const o of scene.children.list) {
+          if (
+            o.visible &&
+            o.texture?.key?.startsWith("boss-skills-") &&
+            (darks.includes(o.frame.name) ||
+              o.displayWidth * o.displayHeight >
+                (sight.width * sight.height) / 2)
+          ) {
+            pictures -=
+              (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
+            const box = o.getBounds(),
+              seen = (from: number, to: number, a: number, b: number) =>
+                Math.max(0, Math.min(to, b) - Math.max(from, a));
+            wide.push(
+              (seen(box.x, box.right, sight.x, sight.right) *
+                seen(box.y, box.bottom, sight.y, sight.bottom)) /
+                (sight.width * sight.height),
+            );
+          }
+          if (o.visible && o.texture?.key === "raid-spell-flipbook")
+            pictures +=
+              (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
         }
-        if (o.visible && o.texture?.key === "raid-spell-flipbook")
-          pictures += (o.displayWidth * o.displayHeight * zoom * zoom) / screen;
-      }
-      return {
-        glow: s.glowCover,
-        essential: s.essentialCover,
-        smoke: s.softCover,
-        particles: s.particles,
-        pictures,
-        draws: Math.max(0, ...steps.map((x: any) => x.draws)),
-        ms: Math.max(0, ...steps.map((x: any) => x.ms)),
-        // What is wiped and drawn again every frame: the effects, not the court.
-        layers: scene.children.list
-          .filter((o: any) => o.visible && o.__wiped)
-          .map((o: any) => {
-            o.__wiped = false;
-            return o.commandBuffer.map(Number);
-          }) as number[][],
-        wide,
-        view: (({ x, y, width, height }) => ({ x, y, width, height }))(
-          scene.cameras.main.worldView,
-        ) as View,
-      };
-    });
+        return {
+          glow: s.glowCover,
+          essential: s.essentialCover,
+          smoke: s.softCover,
+          particles: s.particles,
+          pictures,
+          draws: Math.max(0, ...steps.map((x: any) => x.draws)),
+          ms: Math.max(0, ...steps.map((x: any) => x.ms)),
+          // What is wiped and drawn again every frame: the effects, not the court.
+          layers: scene.children.list
+            .filter((o: any) => o.visible && o.__wiped)
+            .map((o: any) => {
+              o.__wiped = false;
+              return o.commandBuffer.map(Number);
+            }) as number[][],
+          wide,
+          view: (({ x, y, width, height }) => ({ x, y, width, height }))(
+            scene.cameras.main.worldView,
+          ) as View,
+        };
+      },
+      DARKS,
+    );
     return {
       ...cost,
       flat:

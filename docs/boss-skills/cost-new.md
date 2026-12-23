@@ -51,6 +51,47 @@ Medium too.
 The Ascendants hold a little more, today as after. The heaviest is Tidelotl's:
 31.1 → 52.3 at High, 39.4 at Medium and 36.4 at Low.
 
+## The fullest fight, and the test that holds the limits
+
+`tests/visual/boss-effect-budget.spec.ts` has each boss cast all it has, the
+Ascendant's moves too, in its **last chapter**, at **four raiders who stand still
+and cast nothing**: their own skills are the champions' budget
+(`effect-budget.spec.ts`), so what is counted here is the boss's alone. In that
+chapter a boss chains a second attack on to many of the first, so these numbers
+are higher than the tables' below. The dice are the same every run
+(`scripts/repeatable-dice.ts`), and so are the numbers.
+
+The limits are in `boss-effect-limits.ts`: 0.15 at High and 0.08 at Low, 0.30 and
+0.15 for the signature, 1.25 of flat color. These go over them **and** over what
+the drawing before cost, so each is held to what it measures and about a
+twentieth more (cover at its highest, **today → new**):
+
+| Attack                                 | High            | Low             |
+| -------------------------------------- | --------------- | --------------- |
+| Tidelotl: Dive ★, with geysers         | 0.09 → 0.24     | 0.08 → **0.17** |
+| Tidelotl: High Tide, with the dive ★   | 0.10 → 0.23     | 0.10 → **0.17** |
+| Tidelotl: Undertow, with waves         | 0.06 → 0.14     | 0.05 → **0.12** |
+| Tidelotl: Breaker Wall, with geysers   | 0.10 → **0.16** | 0.10 → **0.12** |
+| Inkpurr: Mirror Split ★                | 0.07 → 0.25     | 0.07 → **0.17** |
+| Inkpurr: Grasping Hands                | 0.06 → **0.18** | 0.04 → 0.07     |
+| Inkpurr: Nightfall, with the pounce    | 0.04 → **0.16** | 0.04 → **0.15** |
+| Inkpurr: Shade Pounce, with the hands  | 0.00 → **0.16** | 0.04 → **0.11** |
+| Snoozaku: Dream Tide (agreed)          | 0.01 → **0.25** | 0.01 → **0.14** |
+| Lumiwick: Dive Bomb, twice             | 0.08 → 0.09     | 0.04 → **0.09** |
+| Lumiwick: Ember Rain (Chapter 6)       | 0.04 → 0.10     | 0.02 → **0.09** |
+| Lumiwick: Scorched Earth               | 0.02 → **0.20** | 0.02 → 0.05     |
+| Lumiwick: Heat Mark, three marks       | 0.13 → **0.19** | 0.07 → **0.12** |
+| Lumiwick: Snuffing Gale, with the rain | 0.03 → 0.09     | 0.03 → **0.08** |
+| Lumiwick: Bound Wicks                  | 0.07 → **0.18** | 0.07 → **0.13** |
+
+Bold is over its ceiling. Cragmuff, Mirror Charge and a few more are over a
+ceiling too, but cost less than today's do. The most flat color is Nightfall's,
+1.15 (today's 1.16).
+
+Thunder Snore's dark is one still picture over the court, whose size follows its
+Quiet Zone: it counts as flat color in every chapter, however small it is there
+(`DARKS`, `scripts/boss-skills/raid-player.ts`).
+
 ## Cragmuff
 
 | Attack                | High                      | Medium                    | Low                       | Flat color, High |
@@ -185,8 +226,8 @@ where today's has shapes that no column counted, and its flat color goes down
 | Four raiders, High, the storm's seconds | 69.5 → 73.8 | 71.5 → 75.8     |
 
 Four raiders cast all the time in that recording, far more than in
-a fight: most of those 53 ms are their own skills, today as after. No test holds
-these limits yet: `effect-budget.spec.ts` plays the champions only.
+a fight: most of those 53 ms are their own skills, today as after.
+`boss-effect-budget.spec.ts` holds it to these limits.
 
 The Lullaby's stave is as wide as what hits: the server hits from 22 px inside
 each ring to 22 px outside of it (`SOMNARA.lullaby.width`, `raid-somnara.ts`),
