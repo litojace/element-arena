@@ -42,7 +42,8 @@ const COMB = alongSpine(STEM, 6, [0.18, 0.8])
     }),
   )
   .join("");
-const STALK = `M${alongSpine(STEM, 12, [0, 1])
+/** The stalk, from deep behind the head: a sway never lifts it off. */
+const STALK = `M114 74L${alongSpine(STEM, 12, [0, 1])
   .map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`)
   .join("L")}`;
 /** One antenna, on the viewer's right: a fine comb that tapers to a light. */
@@ -52,7 +53,7 @@ const antenna = (k: Kit, t: Tones, name: string) => {
     lampLight(k, `${name}glow`, t.p.glow, [x, y, 5.6], 0.9) +
     line(COMB, t.p.dark, 4.4) +
     line(COMB, t.p.mid, 2.3) +
-    line(STALK, t.p.dark, 3) +
+    line(STALK, t.p.dark, 3).replace("<path", '<path data-stalk="1"') +
     dot(x, y, 5, 5, t.p.dark) +
     mark(dot(x, y, 3.9, 3.9, t.p.glow), "tip") +
     dot(x - 1.2, y - 1.4, 1.5, 1.5, "#ffffff")
@@ -221,12 +222,9 @@ export const lumothPolished: Redesign = {
           : wings(k, t, "r") + mirrored(wings(k, t, "l")),
         scarf: collar(k, dir, t.fluff),
         // Rooted under its fluff and its head.
-        earFar: k.tucked(
-          side
-            ? turned(antenna(k, t, "f"), FAR) + turned(antenna(k, t, "n"), NEAR)
-            : antenna(k, t, "r") + mirrored(antenna(k, t, "l")),
-          { bottom: 58 },
-        ),
+        earFar: side
+          ? turned(antenna(k, t, "f"), FAR) + turned(antenna(k, t, "n"), NEAR)
+          : antenna(k, t, "r") + mirrored(antenna(k, t, "l")),
         head: head(k, t, dir),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame: replaced.includes("flame")

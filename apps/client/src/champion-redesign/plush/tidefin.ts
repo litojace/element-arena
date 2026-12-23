@@ -35,10 +35,13 @@ const gill = (
   angle: number,
   length: number,
   breadth = 1,
+  /** How far it runs on past its root, hidden behind the head: a sway opens no gap. */
+  root = 0,
 ) => {
   const n = length / 46;
   const d =
-    "M0 6Q-2 -5 6 -9Q10 -16.5 15.5 -11Q20 -18.5 25.5 -11.5Q31 -17.5 35.5 -9.5Q41 -13 43.5 -5.5Q48.6 -2 46 3.5Q43 9 36 7Q18 12 0 6Z";
+    (root ? `M0 6L${-root} 4L${-root} -6L6 -9` : "M0 6Q-2 -5 6 -9") +
+    "Q10 -16.5 15.5 -11Q20 -18.5 25.5 -11.5Q31 -17.5 35.5 -9.5Q41 -13 43.5 -5.5Q48.6 -2 46 3.5Q43 9 36 7Q18 12 0 6Z";
   return group(
     k.form(
       d,
@@ -76,8 +79,8 @@ const lowGills = (k: Kit, t: Tones, x: number, name: string) =>
  * their roots, so that nothing lies on the face.
  */
 const allGills = (k: Kit, t: Tones, x: number, name: string) =>
-  gill(k, t, `${name}2`, [x - 4, 105], 24, 27, 1.2) +
-  gill(k, t, `${name}1`, [x - 1, 89], -5, 22, 1.3) +
+  gill(k, t, `${name}2`, [x - 4, 105], 24, 27, 1.2, 16) +
+  gill(k, t, `${name}1`, [x - 1, 89], -5, 22, 1.3, 16) +
   topGill(k, t, x, name);
 
 // --------------------------------------------------------------- Corsair gear

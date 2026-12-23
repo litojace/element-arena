@@ -26,7 +26,8 @@ const tonesOf = (p: Redesign["palette"]) => ({
 
 // ----------------------------------------------------------------------- Ears
 const EAR = {
-  edge: "M63 67Q54 42 65 26Q69 22 73 27Q87 41 91 62",
+  // Closed deep behind the head, so that a sway shows no cut.
+  edge: "M63 67Q54 42 65 26Q69 22 73 27Q87 41 91 62L92 84L78 84Z",
   inner: "M70 72Q62 46 68.6 34Q80 46 84 64Z",
 };
 const TUFT =
@@ -38,7 +39,7 @@ const ear = (k: Kit, t: Tones, name: string, back: boolean) =>
     at: [0, 9, 1.05],
   }) +
   k.form(
-    `${EAR.edge}Z`,
+    EAR.edge,
     k.linear(
       name,
       [0, 22, 0, 78],
@@ -279,7 +280,7 @@ export const auralynxPolished: Redesign = {
           : k.tucked(tail(k, t), { left: side ? 118 : 124.5 }),
         wings: ring(t),
         scarf: mane(k, t, dir),
-        earFar: k.tucked(ears(k, t, dir), { bottom: 67.5 }),
+        earFar: ears(k, t, dir),
         ears: "",
         head: ruff(k, t, dir) + head(k, t, dir),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),

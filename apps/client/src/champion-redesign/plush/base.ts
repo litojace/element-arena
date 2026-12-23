@@ -27,6 +27,12 @@ export const HEADS = {
     "M99 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q77 123 66 115Q56 107 56 93Q56 80 65 70Q77 54 99 54Z",
 } as const;
 
+/**
+ * Where a tall ear closes, deep behind the figure's head: the rig sways the
+ * ears on their own, and a base cut at the head's edge would show its cut.
+ */
+export const EAR_ROOT = "L124 88L112 84Z";
+
 /** A coat from a palette: creamy where the light lands, never gray in shade. */
 export const furOf = (p: Palette, lift = 0.36): Fur => ({
   lit: mixHex(p.light, p.mid, 0.15),

@@ -152,6 +152,8 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
         const S = 2,
           W = 340 * S,
           H = 270 * S;
+        // Everything but the piece is hidden; a clip's own shape is not, or
+        // it would clip the piece away.
         // `bare`: the piece without its glow (a lit piece's soft light,
         // drawn solid here, is additive light in the game, not a cover).
         const solid = async (svg: string, only?: string, bare = false) => {
@@ -162,7 +164,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
             ? svg.replace(
                 /<svg\b[^>]*>/,
                 (open) =>
-                  `${open}<style>*{visibility:hidden}${only},${only} *{visibility:visible}${glow}</style>`,
+                  `${open}<style>*{visibility:hidden}clipPath *{visibility:visible}${only},${only} *{visibility:visible}${glow}</style>`,
               )
             : svg;
           const img = new Image();

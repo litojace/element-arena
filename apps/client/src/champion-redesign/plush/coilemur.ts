@@ -16,6 +16,7 @@ import {
 import { sided } from "../limbs";
 import { SOFT_PAW } from "../cast-light";
 import type { Layers, Redesign, RedesignContext } from "../registry";
+import { EAR_ROOT } from "./base";
 import { metal, rounded, type Spine } from "./materials";
 import {
   ball,
@@ -200,9 +201,9 @@ const ear = (
   place: (d: string) => string,
   back = false,
 ) => {
-  const edge = place(b.ear.edge);
+  const edge = place(b.ear.edge + EAR_ROOT);
   return k.form(
-    `${edge}Z`,
+    edge,
     k.linear(
       name,
       [0, 28, 0, 78],
