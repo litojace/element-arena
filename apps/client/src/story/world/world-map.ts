@@ -131,11 +131,11 @@ export function openWorldMap(
     stop: null,
   };
   let state: StoryState | undefined;
+  let list: BookList | undefined;
   let offline = false;
   let isOpen = true;
   let cards: RegionCard[] = [];
   let trail: TrailMount | undefined;
-  let list: BookList | undefined;
 
   const focusKey = () => {
     const el = document.activeElement;
