@@ -82,9 +82,13 @@ These take the place of `16-pages-667/`, `17-pages-844/` and
 ## 27-clips
 
 All of chapter 1 as it plays with Auto on, at 844x390 (2x, 30 frames a
-second), from the game. Plan A and One night are at `a4e53d0b6`; Go away and
-the second answers at `f7af5e965`; the rest at `1dc01bb04`, since nothing they
-show has changed after it.
+second), from the game. Plan A and One night are at `a4e53d0b6`; rump and
+knock at `d68eb8833`; Go away and the second answers at `f7af5e965`; the rest at
+`1dc01bb04`, since nothing they show has changed after it.
+
+The two whole films are from just before `d68eb8833`: there two bubbles open
+0.4 s sooner (Coach Cocoa's first line in rump, Sir Prickle's on the second
+page of knock). Nothing else differs.
 
 - `chapter-1-vi.mp4` (7:02), `chapter-1-en.mp4` (6:54): the sixteen comics in
   story order, 0.7 s of dark between them. The fights in between are not in it.
@@ -103,3 +107,10 @@ plays in these clips; in the game one does.
 
 The same clips, a frame every 0.2 s, 36 to a sheet, left to right and top to
 bottom: `vi/`, `en/`, `second-answers/`.
+
+## 29-reduce-motion
+
+All 79 pages in Vietnamese at 667x375 (`d68eb8833`), two pictures a page: the
+approved one from `26-whole-chapter` on the left, the same page with Reduce
+motion on at the right. There the falling stones aren't drawn, but the crack,
+the heap and the people they fell on are, and the hums stay on the page.
