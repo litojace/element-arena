@@ -7,6 +7,7 @@ import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
+import { laidOver } from "./laid-over";
 import {
   SQ,
   floorArc,
@@ -307,17 +308,25 @@ interface Growth {
   hedgeDown: number;
   now: number;
 }
-/** The bed: turned soil at its rim, turf over it, lighter toward the light. */
+const soilRim = new BandShape();
+/** The bed: turned soil at its rim, turf in it, lighter toward the light. */
 function bedOfTurf(g: G, at: Pt, r: number, spread: number, alpha: number) {
-  const out = r * Math.min(1, spread * 1.1);
-  g.fillStyle(SOIL, 0.8 * alpha).fillEllipse(
-    at.x,
-    at.y,
-    out * 2,
-    out * 2 * SQ,
-    64,
-  );
-  g.fillStyle(mixColour(TURF, SOIL, 0.42), 0.92 * alpha).fillEllipse(
+  const out = r * Math.min(1, spread * 1.1),
+    soil = { color: SOIL, alpha: 0.8 * alpha },
+    turf = laidOver(
+      { color: mixColour(TURF, SOIL, 0.42), alpha: 0.92 * alpha },
+      soil,
+    );
+  // The soil by itself only where it shows, and a little way in.
+  soilRim.begin();
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * TAU,
+      p = onRing(at.x, at.y, out, a),
+      q = onRing(at.x, at.y, out * 0.963, a);
+    soilRim.add(p.x, p.y, q.x, q.y);
+  }
+  soilRim.fill(g.fillStyle(soil.color, soil.alpha));
+  g.fillStyle(turf.color, turf.alpha).fillEllipse(
     at.x,
     at.y,
     out * 1.93,
@@ -337,9 +346,9 @@ function bedOfTurf(g: G, at: Pt, r: number, spread: number, alpha: number) {
 function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
   const alive = 1 - s.wilt,
     alpha = 1 - smoothstep(0.55, 1, s.wilt);
-  if (s.spread === 1)
-    stills.put(fx.ground, `bed ${r}`, at.x, at.y, alpha, (g, alpha) =>
-      bedOfTurf(g, HERE, r, 1, alpha),
+  if (s.spread === 1 && alpha === 1)
+    stills.put(fx.ground, `bed ${r}`, at.x, at.y, 1, (g) =>
+      bedOfTurf(g, HERE, r, 1, 1),
     );
   else bedOfTurf(fx.ground, at, r, s.spread, alpha);
   // The hedge's shade on the floor, to the lower right.
