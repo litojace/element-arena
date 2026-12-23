@@ -449,15 +449,15 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
           {
             who: "tidefin",
             line: "story.ch2.opening.keepUpWithMe",
-            left: 40,
-            right: 4,
+            left: 26,
+            right: 40,
             top: 7,
             at: 300,
           },
           {
             who: "tidefin",
             line: "quips.tidefin.duel",
-            left: 40,
+            left: 56,
             right: 4,
             top: 22,
             at: 2400,
