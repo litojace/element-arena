@@ -113,6 +113,22 @@ describe("where a bubble's words break", () => {
     expect(pieces("もう一回すべる")).toContain("もう一");
   });
 
+  // Chapter 4 in Japanese and Chinese, 23 Dec: あっちだけ、お / 日さまが,
+  // 闻到麻 / 糬香了, 却再也听 / 不见.
+  it("never cuts a polite word, mochi or a verb that can't", () => {
+    const cut = (text: string, locale: string) =>
+      piecesOf(text, locale).join("|");
+    expect(cut("なんであっちだけ、お日さまが出てるんだ？", "ja")).toContain(
+      "、|お日さまが",
+    );
+    expect(cut("何でもお見通しのわたし。", "ja")).toContain("|お見通しの");
+    expect(cut("那边就闻到麻糬香了", "zh-Hans")).toContain("麻糬");
+    expect(cut("却再也听不见对方的音。", "zh-Hans")).toContain("|听不见|");
+    // Another word before 不见 stays apart, and a lost child whole.
+    expect(cut("现在不见咯。", "zh-Hans")).toBe("现在|不见咯。");
+    expect(cut("まいごのほう", "ja")).toBe("まいごのほう");
+  });
+
   it("starts a line with a new sentence where that costs little", () => {
     expect(broken("Hmph. Go somewhere else.", 2)[0]).toBe("Hmph.");
   });

@@ -22,17 +22,26 @@ const SENTENCE_END = /[.!?…。！？]["”’」』]?\s*$/u;
 /** Little words that lean on the one before them, */
 const LEANS_BACK: Record<string, RegExp> = {
   ja: /^[ぁ-ゖー]{1,4}$/u,
-  "zh-Hans": /^[的了着过吗呢吧啊呀嘛地得们]$/u,
+  // (糬 is only ever the end of 麻糬, which the segmenter cuts in two.)
+  "zh-Hans": /^[的了着过吗呢吧啊呀嘛地得们糬]$/u,
 };
-/** and those that lean on the one after (この子, 那个). */
+/** and those that lean on the one after (この子, もう一回, お日さま,
+ *  那个). */
 const LEANS_ON: Record<string, RegExp> = {
-  ja: /(?:[こそあど]の|もう)$/u,
+  ja: /(?:[こそあど]の|もう)$|^お$/u,
   "zh-Hans": /[这那哪][个只]?$/u,
 };
 
 /** A number, and the rest of it or the one sign it counts (三百十二匹, 何日). */
 const NUMBER = /[\d一二三四五六七八九十百千万何几两数]$/u;
 const COUNTED = /^(?:\p{Script=Han}|[一二三四五六七八九十百千万]+)$/u;
+
+/** A polite お begins its word: it never leans back on the one before. */
+const POLITE = /^お$/u;
+
+/** A one-sign verb and what can't be done with it (听不见, 吃不完). */
+const VERB = /^\p{Script=Han}$/u;
+const CANNOT = /^不[见到了完住]/u;
 
 /** One Chinese sign and its mark (令：, 钟，) don't start a line, cut off
  *  from the words they end (王室有令). */
@@ -78,7 +87,10 @@ export function piecesOf(text: string, locale: string): string[] {
         ONLY_MARKS.test(last) ||
         LEANS_ON[locale].test(last) ||
         (NUMBER.test(last) && COUNTED.test(segment)) ||
-        (back.test(segment) && !SENTENCE_END.test(last)));
+        (VERB.test(last) && CANNOT.test(segment)) ||
+        (back.test(segment) &&
+          !POLITE.test(segment) &&
+          !SENTENCE_END.test(last)));
     if (joins) out[out.length - 1] = last + segment;
     else out.push(segment);
   }
