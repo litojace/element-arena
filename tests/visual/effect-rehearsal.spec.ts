@@ -1,10 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   createRoom,
   exposeBattleGame,
   openHub,
   openPlayPanel,
 } from "./helpers";
+
+/** The Lobby, with a free-for-all of four about to load; the page's errors. */
+async function briefing(page: Page) {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await exposeBattleGame(page, "__battle");
+  const errors = await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "ffa", phase: "briefing" }),
+  );
+  return errors;
+}
 
 /**
  * By the time "I'm ready" opens, every move of the match's champions has been
@@ -14,13 +25,10 @@ import {
 test("the match's effects are rehearsed behind the loading screen, and leave nothing on the court", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 844, height: 390 });
-  await exposeBattleGame(page, "__battle");
-  const errors = await openHub(page);
+  const errors = await briefing(page);
   await page.evaluate(async (root) => {
     const w = window as any,
       { fxFor } = await import(`/@fs${root}/apps/client/src/fx-engine.ts`);
-    w.__room("pvp", { mode: "ffa", phase: "briefing" });
     // What each frame that rehearsed left behind it, as it ended: what the
     // battle's scene holds, its camera, the page, sounds and vibrations.
     w.__left = [];
@@ -93,5 +101,59 @@ test("the match's effects are rehearsed behind the loading screen, and leave not
   expect(waiting).toBe(0);
   expect(left.length).toBeGreaterThan(0);
   expect(left.flat()).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("the rehearsal stops with the match when its player leaves while it loads", async ({
+  page,
+}) => {
+  const errors = await briefing(page);
+  await openPlayPanel(page);
+  await createRoom(page);
+  // Out of the room at the first frame that finds a move half played.
+  await page.evaluate(
+    () =>
+      new Promise<void>((left) => {
+        const w = window as any,
+          news = setInterval(() => w.__push(), 300),
+          watch = setInterval(() => {
+            const { rehearsal } = w.__battle?.scene.getScene("arena") ?? {};
+            if (!rehearsal) return;
+            // The smallest slice a frame, however slow this machine's are:
+            // it must still have most to play when its player is out.
+            const step = rehearsal.constructor.prototype.step;
+            rehearsal.step = () => step.call(rehearsal, 0);
+            if (!rehearsal.on) return;
+            clearInterval(watch);
+            clearInterval(news);
+            Object.assign(w, {
+              __rehearsal: rehearsal,
+              __stand: rehearsal.on.stand,
+              __at: rehearsal.frames,
+            });
+            w.__sock.fire("room-kicked");
+            left();
+          }, 1);
+      }),
+  );
+  await expect(page.locator("#battle")).toBeHidden();
+  const rehearsal = () =>
+    page.evaluate(() => {
+      const w = window as any;
+      return {
+        waiting: w.__rehearsal.waiting.length,
+        playing: !!w.__rehearsal.on,
+        frames: w.__rehearsal.frames as number,
+        layers: w.__stand.objects.size as number,
+      };
+    });
+  await expect
+    .poll(rehearsal)
+    .toMatchObject({ waiting: 0, playing: false, layers: 0 });
+  const { frames } = await rehearsal();
+  // Four champions have over three hundred (the test above).
+  expect(frames).toBeLessThan(200);
+  await page.waitForTimeout(500);
+  expect((await rehearsal()).frames).toBe(frames);
   expect(errors).toEqual([]);
 });

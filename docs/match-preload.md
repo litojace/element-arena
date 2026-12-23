@@ -89,11 +89,22 @@ Dec 2026):
 It is unheard, takes no random number from the match, and a failed effect is
 logged and skipped: the match starts all the same.
 
-Measured 23 Dec in the cloud container with the CPU at a quarter, a
-free-for-all of four: the loading screen takes @@LOAD@@ longer of 11.7 s.
-@@FIGHT@@ `tests/unit/effect-rehearsal.test.ts` holds that every drawing of
+Measured 23 Dec in the cloud container with the CPU at a quarter: the
+loading screen of a free-for-all of four takes about 1 s longer (14.5 s
+without; twelve pairs, from 1.3 s less to 2.8 s more), 0.6 s of it the
+rehearsal's own script. A climb's thirteen take 1.1 to 1.9 s of script. In
+the fight, four champions casting all they have for ten seconds, the 95th
+percentile of a frame's script (each frame the better of two runs) goes from
+73 to 74 ms and from 59 to 54 on Low, from 81 to 72 and from 69 to 65 on
+High. Textures take the same memory; the drawings kept cut take 0.2 to
+0.9 MB more. What the fight still cuts is each cast's own (a storm's ice
+flowers, a bolt's burn, lava: their shapes come from the cast's id): 27 to
+56 ms in those ten seconds, 8 ms at most in one frame.
+
+`tests/unit/effect-rehearsal.test.ts` holds that every drawing of
 every champion is played and that nothing is left behind;
-`tests/visual/effect-rehearsal.spec.ts` the same in a real match.
+`tests/visual/effect-rehearsal.spec.ts` the same in a real match, and that
+leaving one that still loads stops it.
 
 ## The court is painted across frames
 
