@@ -12,3 +12,11 @@ The real Lobby in the visual harness, at real speed. Every tap is marked with a 
 | 6 party | the leader in the middle | your tap plays the leader's entrance: the menu goes too |
 
 `menu-844.mp4`, `menu-667.mp4`: the clips. `stills-852.jpg` (with the Dynamic Island's 59 px), `stills-desktop.jpg`: before, during, after.
+
+## INVITE and the talk bubble (scenes 1 and 6 again)
+
+`menu-invite-844.mp4` and `menu-invite-667.mp4`, branch `claude/lobby-menu-steps-aside` at 47272ed64.
+The player taps the fighter once in each scene, 0.5 s in.
+
+- INVITE fades out and back by the menu's rule, only for a scene that reaches it: right of the fighter alone (scene 1), left in a party (scene 6).
+- The fighter's line waits until a jump has landed (scene 1, about 0.8 s after the tap). A fighter that stays low talks at once, over its head (scene 6).
