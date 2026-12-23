@@ -167,7 +167,7 @@ const lines: Lines<typeof hub> = {
   "hub.mode.more.hint": "Código de sala, nombre y más",
   "hub.play": "JUGAR",
   "hub.rail.aria": "Menú principal",
-  "hub.rail.fighters": "Luchadores",
+  "hub.rail.fighters": "Elenco",
   "hub.rail.shop": "Tienda",
   "hub.rail.wardrobe": "Vestidor",
   "hub.rail.raids": "Raids",

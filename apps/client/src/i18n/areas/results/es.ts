@@ -32,7 +32,7 @@ const lines: Lines<typeof results> = {
   "results.rank.top": "El rango más alto",
   "results.rank.burst.shield": "¡Escudo!",
   "results.rank.burst.ranked": "¡Con rango!",
-  "results.rank.burst.newTier": "¡Nuevo rango!",
+  "results.rank.burst.newTier": "¡Subiste!",
   "results.rank.burst.up": "¡Ascenso!",
 
   "results.season.label": "Temporada",
