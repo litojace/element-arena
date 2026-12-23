@@ -41,3 +41,8 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `52-trail-c3-trees-before-after.jpg`: chapter 3's trail, enlarged about 3x from the painting: the cherry by the workshop (left) and the maple by the teahouse (right), before (5e4cf74f1, top) and after (5beac34ca, bottom).
 - `53-trail-c7-667.jpg`: chapter 7's eight stages on the real map at 667x375, English, at claude/story-trail-c7 6eba48c11.
 - `54-trail-c7-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged.
+- `55-trail-c3-dark-lit-667.jpg`: chapter 3's stages 1, 3 and 6 on the real map at 667x375, English: until Inkpurr is won (left) and after (right), at claude/story-trail-c3 5a776f86f.
+- `56-trail-c3-dark-lit-1440.jpg`: the same at 1440x900.
+- `57-trail-c3-three-points-3x.jpg`: Inkpurr on the gate, a green cat and a stone lantern, enlarged about 3x from the painting: before (aa8e50838, left), after (5a776f86f, middle), the dark picture (right).
+- `58-trail-c6-667.jpg`: chapter 6's eight stages on the real map at 667x375, English, at claude/story-trail-c6 89f6db111.
+- `59-trail-c6-stops-3x.jpg`: its nine stops without the map's controls, made as 29, enlarged.
