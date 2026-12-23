@@ -20,6 +20,8 @@ import {
   motionEnds,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { washOf } from "../../apps/client/src/story/comic/figure-wash";
+import { ECHO_SKILL_COLOR } from "../../apps/client/src/spire-art";
 import type {
   ComicActor,
   ComicPanel,
@@ -265,5 +267,19 @@ describe("the poses a comic paints", () => {
       expect(poses).toHaveLength(1);
       expect(facingsOf(poses[0]).toSorted()).toEqual(["down", "left", "up"]);
     }
+  });
+});
+
+describe("the wash over a figure", () => {
+  it("shows an Echo in the violet it has in a fight, not its own colours", () => {
+    const wash = washOf({ echo: true })!;
+    expect(wash.color).toBe(`#${ECHO_SKILL_COLOR.toString(16)}`);
+    // (Its face and what it wears still show through.)
+    expect(wash.alpha).toBeGreaterThan(0.3);
+    expect(wash.alpha).toBeLessThan(0.6);
+  });
+  it("leaves only a silhouette's shape, and everyone else as they are", () => {
+    expect(washOf({ silhouette: true })).toEqual({ color: "#000", alpha: 1 });
+    expect(washOf({})).toBeUndefined();
   });
 });

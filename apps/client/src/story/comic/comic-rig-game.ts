@@ -41,6 +41,7 @@ import { loadPictures } from "./scenery/pictures";
 import { canvasOf } from "./scenery/picture-canvas";
 import { spotWidth } from "./spot-width";
 import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
+import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, shadeNear, type ActorFrame } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
@@ -243,12 +244,7 @@ export class ComicRigGame {
     if (!a.echo && !a.comes && !a.leaves && !a.silhouette) return undefined;
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
-    return new WholeFigure(
-      this.scene,
-      middle - half,
-      middle + half,
-      a.silhouette,
-    );
+    return new WholeFigure(this.scene, middle - half, middle + half, washOf(a));
   }
 
   /** Every pose's still picture, by its key. */
