@@ -216,19 +216,31 @@ function daylight(c: Ctx, frame: TrailFrame, burner: Burner) {
 /** The moon over the trail: bright enough to walk by, a little less far off. */
 const moon = (_x: number, y: number) => 1.12 + 0.12 * clamp01((y - HY) / 300);
 
+/** The garden's night: its lanterns, and the eyes that need none. */
+const night = (frame: TrailFrame): NightScene<"lanterns" | "eyes"> => ({
+  w: frame.w,
+  h: SHOWN_H,
+  moon,
+  always: ["eyes"],
+  daylight: (own, lamps) =>
+    daylight(own, frame, {
+      on: lamps.burns("lanterns"),
+      light: (...lit) => lamps.add("lanterns", ...lit),
+      glow: (...lit) => lamps.add("eyes", ...lit),
+    }),
+});
+
 function ground(c: Ctx, frame: TrailFrame) {
-  const scene: NightScene<"lanterns"> = {
-    w: frame.w,
-    h: SHOWN_H,
-    moon,
-    daylight: (own, lamps) =>
-      daylight(own, frame, {
-        on: lamps.burns("lanterns"),
-        light: (...lit) => lamps.add("lanterns", ...lit),
-      }),
-  };
+  const scene = night(frame);
   paintMoonlit(c, scene);
   paintLamplight(c, scene, "lanterns");
 }
 
-export const GARDENS_LAND: TrailLand = { far, ground };
+/** Until Inkpurr is won every lantern is out: the moon alone. */
+const unlit = (c: Ctx, frame: TrailFrame) => paintMoonlit(c, night(frame));
+
+export const GARDENS_LAND: TrailLand = {
+  far,
+  ground,
+  before: { ground: unlit },
+};

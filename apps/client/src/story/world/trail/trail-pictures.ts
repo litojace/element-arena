@@ -8,6 +8,7 @@
  * look.
  */
 import { pictureUrl as comicPictureUrl } from "../../comic/scenery/pictures";
+import { BEFORE } from "./trail-turns";
 
 const URLS = import.meta.glob<string>("./painted/*.webp", {
   eager: true,
@@ -33,10 +34,22 @@ const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
     c3: {},
   };
 
-/** The addresses of a chapter's pictures, or null when it has none yet. */
-export function trailPictureUrls(chapter: string): TrailPictures | null {
-  const far = URLS[`./painted/trail-${chapter}-far.webp`];
-  const ground = URLS[`./painted/trail-${chapter}-ground.webp`];
+/**
+ * The addresses of a chapter's pictures, or null when it has none yet.
+ * `turned`: as its place looks in the end, or before that (trail-turns.ts).
+ */
+export function trailPictureUrls(
+  chapter: string,
+  turned: boolean,
+): TrailPictures | null {
+  const layer = (name: string) => {
+    const own = `./painted/trail-${chapter}-${name}`;
+    return (
+      (turned ? undefined : URLS[`${own}${BEFORE}.webp`]) ?? URLS[`${own}.webp`]
+    );
+  };
+  const far = layer("far");
+  const ground = layer("ground");
   if (!far || !ground) return null;
   const { clouds, birds } = OVERHEAD[chapter] ?? {};
   return {
@@ -67,8 +80,11 @@ function decode(url: string) {
  * A chapter's pictures downloaded and decoded. Resolves either way: one
  * that fails is named in the console and its layer shows the sky colour.
  */
-export async function loadTrailPictures(chapter: string): Promise<void> {
-  const urls = trailPictureUrls(chapter);
+export async function loadTrailPictures(
+  chapter: string,
+  turned: boolean,
+): Promise<void> {
+  const urls = trailPictureUrls(chapter, turned);
   if (!urls) {
     console.error(
       `story trail: no painted pictures for chapter "${chapter}"; run scripts/trail-paint`,

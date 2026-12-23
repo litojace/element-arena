@@ -13,25 +13,36 @@ import {
 import { SHOWN_H, trailFrame } from "./trail-frame";
 import { FAR_W } from "./land";
 import { landOf } from "./lands";
+import { BEFORE } from "../trail-turns";
 
-/** Every trail picture by name: each chapter's far layer and ground. */
+/** Every trail picture by name: each chapter's far layer and ground, and
+ * those it shows until its place turns. */
 export function trailPictures(): Record<string, ScenePicture> {
   const out: Record<string, ScenePicture> = {};
   for (const chapter of STORY_CHAPTERS) {
     const frame = trailFrame(chapter);
-    out[`trail-${chapter.id}-far`] = {
-      w: FAR_W,
-      h: SHOWN_H,
-      opaque: true,
-      scale: DEN_SCALE,
-      paint: (c) => landOf(chapter.id).far(c),
-    };
-    out[`trail-${chapter.id}-ground`] = {
-      w: frame.w,
-      h: SHOWN_H,
-      scale: DEN_SCALE,
-      paint: (c) => landOf(chapter.id).ground(c, frame),
-    };
+    const { before, ...after } = landOf(chapter.id);
+    for (const [layers, when] of [
+      [after, ""],
+      [before ?? {}, BEFORE],
+    ] as const) {
+      const { far, ground } = layers;
+      if (far)
+        out[`trail-${chapter.id}-far${when}`] = {
+          w: FAR_W,
+          h: SHOWN_H,
+          opaque: true,
+          scale: DEN_SCALE,
+          paint: far,
+        };
+      if (ground)
+        out[`trail-${chapter.id}-ground${when}`] = {
+          w: frame.w,
+          h: SHOWN_H,
+          scale: DEN_SCALE,
+          paint: (c) => ground(c, frame),
+        };
+    }
   }
   return out;
 }
