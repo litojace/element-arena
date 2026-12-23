@@ -14,18 +14,16 @@ Many entrances and victories shared one recipe in different colours: a ring on t
 
 - **Endings:** solid things sink whole into the floor or fade. Nothing squashes, shrinks to specks or leaves a sliver (`signature-endings.test.ts`).
 - **Lobby:** a scene's canvas has 8 px of air round it; before, Wind-up's small cog touched the edge (`lobby-pad.test.ts` holds every scene to it). At rest nothing moved: scale within 0.004 %, the floor spot within 0.013 px, all twenty at 667×375 and 844×390.
-- **Lobby menu:** the menu's black strip, its cream edge and its buttons now stand above the stage, so a wide effect passes behind them. On a 667×375 phone, 14 of these twenty and 15 of the 17 already live reached over the menu, some over its words. (`lobby-menu-layer.spec.ts`; without the change it finds up to 20,000 px of the stage on the menu at 667×375, with it none.) Left as it is: on that phone Level Up's first "L" is behind the menu. LEVEL is 145 px wide there and about 132 px lie between the menu and the fighter (Voltkit's cape), so moving it in would put it on the fighter. At 844×390 the word shows whole.
 - **Code:** one file per scene in `apps/client/src/skins/signature/`. The old shared recipes these replaced are removed (`raid-victory-fx.ts`, parts of `collection-fx.ts`).
 
 **Looks only:** no change to damage, timing, prices, tiers, the server or the database. **Sounds are not part of this**: the pieces play what they played before.
 
 ## Pictures
 
-Branch `claude/signature-effects-pictures` (never merged): `group4/`, `group5/`, `group6/`, each with a before | after clip, a slow clip, the last 0.6 s at every 0.1 s, phone sizes, the court's edge and two at once. `lobby-air/` and `menu-layer/` show the two Lobby changes.
+Branch `claude/signature-effects-pictures` (never merged): `group4/`, `group5/`, `group6/`, each with a before | after clip, a slow clip, the last 0.6 s at every 0.1 s, phone sizes, the court's edge and two at once. `lobby-air/` shows the Lobby change.
 
 ## Design check
 
-- **Rules 5 and 7 (layout):** nothing in the Lobby moved or changed size; compared at 667×375, 844×390, 852×393 with the Dynamic Island, 1024×768, 1280×720 and 1920×1080, alone, in a party of two and four, and with the folded menu opened.
 - **README:** its pictures and words show none of the twenty, so nothing to retake.
 - **Rules 2 and 3 (colour):** no button, label or token changes. Colours belong to the things drawn.
 - **Rule 4 (ink boxes):** none added or dropped.

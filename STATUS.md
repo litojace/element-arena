@@ -9,7 +9,7 @@
 | 5 | the eight Epic victories | yes | yes, `group5/`, with the new endings | approved by the owner ("Duyệt hết"); not merged, waits for LEAD's go |
 | 6 | Rainbow, Portal, Firecracker, Flurry, Wind-up entrances | yes | yes, `group6/`, with the new endings | approved by the owner ("Duyệt hết"); not merged, waits for LEAD's go |
 
-**Next:** the final test run on `claude/signature-effects` at 597528c4a (main merged in, Radiant Flare
+**Next:** the final test run on `claude/signature-effects` at 0a7e075c1 (main merged in, Radiant Flare
 back to main's), then one pull request for groups 4 to 6 when LEAD says so. The four new descriptions
 are on `claude/effect-descriptions`, for a small pull request right after it. Then the entrances still to
 draw, in `step2/ENTRANCES.md` (the Rare ones, the raid bosses' ones); the health bar hidden by five of

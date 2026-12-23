@@ -1,3 +1,5 @@
+**Not going ahead (22 Dec, 7:12 PM PT): the owner said not to fix the overlap if it is not necessary. A covered button still takes a tap. Kept only for the record.**
+
 # DRAFT, not opened. Branch claude/lobby-menu-over-effects. Title: Lobby: wide effects pass behind the menu, not over its words
 
 On a phone at 667×375, an entrance or victory wider than the stage was drawn over the Lobby's menu. Skyfall, Meteor, Supernova and the Sky-curtain hid most of its words for a moment. 15 of the 17 redrawn effects on main reach over it.
