@@ -33,7 +33,6 @@ import {
   skillReady,
   type Snapshot,
   STATUS_RULES,
-  TEAMUP,
   ULT_SLOT,
   type Zone,
 } from "../../../../packages/shared/src/index";
@@ -179,6 +178,8 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
+import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
+import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -2489,17 +2490,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         .fillRect(orb.x - 3 * s, orb.y - 10 * s, 6 * s, 20 * s)
         .fillRect(orb.x - 10 * s, orb.y - 3 * s, 20 * s, 6 * s);
     }
+    const viewer: Viewer = {
+      id: myId,
+      allied: (p) =>
+        (isTeams() || !!state!.raid) && !p.echo && teamOf(p) === myTeam,
+    };
     // 2v2 team-up: a soft link between partners standing close together.
     if (isTeams() && state.phase === "playing")
       for (const team of [0, 1]) {
-        const pair = state.players.filter(
-          (p) => teamOf(p) === team && p.hp > 0 && !p.out,
+        const pair = linkedPair(
+          viewer,
+          state.players.filter((p) => teamOf(p) === team),
         );
-        if (
-          pair.length === 2 &&
-          Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y) <=
-            TEAMUP.range
-        )
+        if (pair)
           g.lineStyle(4, teamColor(team), 0.35).lineBetween(
             pair[0].x,
             pair[0].y + 12,
@@ -2525,26 +2528,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         );
       });
       const bob = reducedMotion ? 0 : Math.sin(_time / 200) * 3;
-      const diamond = (x: number, y: number, r: number) => [
-        { x, y: y - r },
-        { x: x + r * 0.7, y },
-        { x, y: y + r },
-        { x: x - r * 0.7, y },
-      ];
       for (const gem of state.gems) {
         const y = gem.y + bob;
         g.fillStyle(0xc58cff, 0.22).fillCircle(gem.x, y, 22);
         g.fillStyle(0xb06cff, 1).fillPoints(diamond(gem.x, y, 14), true);
         g.lineStyle(2, 0xf1e2ff, 0.9).strokePoints(diamond(gem.x, y, 14), true);
       }
-      for (const p of state.players) {
-        const n = Math.min(p.gems ?? 0, 6);
-        for (let i = 0; i < n; i++)
-          g.fillStyle(0xb06cff, 1).fillPoints(
-            diamond(p.x - ((n - 1) * 9) / 2 + i * 9, p.y - 62, 6),
-            true,
-          );
-      }
+      drawCarriedGems(g, viewer, state.players);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -2686,18 +2676,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (serverPlayer.raidBoss) continue;
       // A climb's Echoes fade out once it ends (not frozen over the results).
       const shown = echoShown(state, serverPlayer, sampledAt);
-      // Ink Cloud: an enemy in stealth is not drawn at all, not its shadow,
-      // ring, status markers nor nameplate (owner, 18 Nov 2026: a faint
-      // outline still gave it away). You and your allies see a ghost of it.
-      if (
-        p.id !== myId &&
-        !(
-          (isTeams() || !!state.raid) &&
-          !serverPlayer.echo &&
-          teamOf(p) === myTeam
-        ) &&
-        serverPlayer.statuses.some((s) => s.kind === "stealth")
-      ) {
+      if (hiddenFrom(viewer, serverPlayer)) {
         const plate = this.labels.get(p.id);
         if (plate) setHudHidden(plate, true);
         this.plates.set(p.id, { x: 0, bottom: 0, w: 0, h: 0, above: 0 });
