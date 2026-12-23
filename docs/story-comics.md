@@ -378,10 +378,17 @@ the place's own painted shadows do. You say three things:
   Shadows are cut there, but not those of who stands past it, on the sand. The cut
   goes along with a figure that walks, so nobody walks up to such an end.
 - **What a figure is on,** `on: "the bench"`: only the contact then, so
-  nothing hangs over the thing's front. `onWide` if its top is narrower than
-  the figure (a post).
+  nothing hangs over the thing's front. It is as wide as the body near the
+  ground, so set the figure on the thing's top, not in front of it, and give
+  `onWide` where that top ends under the body (a post, a wave's crest).
 
-`floats` lifts a figure off its shadow: the higher, the wider and paler.
+The widths are read from the painted figure: a new skin or a new body needs
+nothing here.
+
+`floats` lifts a figure off its shadow: the higher, the wider and paler. A
+hop draws the shadow in, and a figure that falls in brings its shadow as it
+lands: a new motion that leaves the ground adds its height to `aloft`
+(`comic-timing.ts`).
 
 `noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
 off"`, `"behind a thing"`, `"in the air"`... `story-comic-shadows.test.ts`
