@@ -2236,7 +2236,10 @@ wears them (`art/still-cosmetics.ts`):
   shared by every screen (`STILL_BOX`). A side with nothing on it makes no
   picture.
 - What the first screen shows is painted behind the loading curtain
-  (`stillCosmeticsReady` in `startup-curtain.ts`, within its usual cap).
+  (`stillCosmeticsReady` in `startup-curtain.ts`, within its usual cap). It
+  starts as soon as the curtain sees the Lobby drawn, waits for no idle
+  moment, encodes at once (`art/canvas-png.ts`: `toBlob` took 1 to 3.5 s a
+  picture during a slowed start) and decodes both pictures at the same time.
 - Any other look waits until the player has stopped on it
   (`art/quiet-queue.ts`: 350 ms after the last pick, then one step at a time
   while the browser is idle), then fades in. A fighter swiped past is never
@@ -2254,7 +2257,8 @@ main, which paints none, and no task over 50 ms after stopping
 
 `tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
 them at Low, also when graphics drop while the Lobby is open, that yours are
-there when the curtain lifts, that a swipe paints nothing until it stops, and
+there when the curtain lifts, also on a phone too busy to be idle or slow
+to decode, that a swipe paints nothing until it stops, and
 that no skin's effects or Aura reach the picture's edge. Pictures of every screen at
 every level: `scripts/cosmetic-levels/`.
 
