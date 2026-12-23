@@ -16,7 +16,13 @@ const BRASS: RGB = [150, 112, 66];
 const GLASS: RGB = [255, 214, 130];
 
 /** One lamp: its glass at (x, y), `s` high, its crook down to `foot`. */
-function handLamp(c: Ctx, x: number, y: number, s: number, foot: number) {
+export function handLamp(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  foot: number,
+) {
   const way = hash01(Math.round(x), 61) > 0.5 ? 1 : -1;
   const pole = x + way * s * 0.55;
   // Its light first: the crook, the glass and its cap stand out against it.
