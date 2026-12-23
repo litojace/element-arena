@@ -179,7 +179,8 @@ const lines: Lines<typeof storyC2> = {
   "story.name.c2-s1": "지각 중",
   "story.name.c2-s2": "빵집 지붕 위의 배",
   "story.why.c2-t1": "Tidefin을 따라잡아요. 안 그러면 혼자 가 버려요.",
-  "story.why.c2-t2": "밀물보다 먼저 Coral의 진주를 모아요. 에코보다도 먼저요.",
+  "story.why.c2-t2":
+    "보석이 바로 Coral의 진주예요! 밀물보다, 에코보다 먼저 모아요.",
   "story.why.c2-s2":
     "지붕 위 Barnacle 선장의 배에 에코가 둘 있어요. 내려오게 해요.",
   "story.why.c2-t3": "에코들이 밀물을 타고 와요. 모든 게 더 빨라져요.",

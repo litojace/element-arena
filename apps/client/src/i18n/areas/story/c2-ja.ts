@@ -182,7 +182,8 @@ const lines: Lines<typeof storyC2> = {
   "story.name.c2-s1": "遅刻中",
   "story.name.c2-s2": "パン屋の屋根の船",
   "story.why.c2-t1": "Tidefinについていこう。でないと、ひとりで行っちゃう。",
-  "story.why.c2-t2": "潮より先に、Coralの真珠を集めよう。エコーよりも先に。",
+  "story.why.c2-t2":
+    "ジェムはCoralの真珠！潮より先に、エコーよりも先に集めよう。",
   "story.why.c2-s2":
     "屋根の上のBarnacle船長の船に、エコーがふたり。どいてもらおう。",
   "story.why.c2-t3": "エコーが潮に乗ってやってくる。何もかもが速くなる。",

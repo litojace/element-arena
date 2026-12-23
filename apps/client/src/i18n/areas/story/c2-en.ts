@@ -196,7 +196,8 @@ export const storyC2 = {
   "story.name.c2-s2": "The Boat on the Bakery Roof",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c2-t1": "Keep up with Tidefin, or it goes alone.",
-  "story.why.c2-t2": "Grab Coral's pearls before the tide does. Or the Echoes.",
+  "story.why.c2-t2":
+    "The gems are Coral's pearls! Grab them before the tide does. Or the Echoes.",
   "story.why.c2-s2":
     "Two Echoes in the Captain's boat, on a roof. Clear them off.",
   "story.why.c2-t3": "Echoes are riding the tide in. Everything's faster.",

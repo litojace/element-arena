@@ -197,7 +197,7 @@ const lines: Lines<typeof storyC2> = {
   "story.name.c2-s2": "Con Tàu Trên Nóc Tiệm Bánh",
   "story.why.c2-t1": "Theo kịp Tidefin, không thì bạn ấy đi một mình.",
   "story.why.c2-t2":
-    "Gom ngọc cho cô Coral, trước khi nước hay tụi Echo lấy mất.",
+    "Đá quý là ngọc của cô Coral đó! Gom trước khi nước hay tụi Echo lấy mất.",
   "story.why.c2-s2":
     "Tàu của Barnacle ở trên nóc nhà. Mời hai đứa Echo xuống đi.",
   "story.why.c2-t3": "Tụi Echo cưỡi sóng ập tới. Mọi thứ đều nhanh hơn.",

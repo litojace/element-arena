@@ -144,7 +144,7 @@ const lines: Lines<typeof storyC2> = {
   "story.name.c2-s1": "迟到了",
   "story.name.c2-s2": "面包店屋顶上的船",
   "story.why.c2-t1": "跟上Tidefin，不然它就一个人走了。",
-  "story.why.c2-t2": "抢在潮水前面收好Coral的珍珠。也要抢在回响前面。",
+  "story.why.c2-t2": "宝石就是Coral的珍珠！抢在潮水和回响前面收好。",
   "story.why.c2-s2": "Barnacle船长的船在屋顶上，里面有两个回响。请它们下来。",
   "story.why.c2-t3": "回响骑着潮水冲过来了。一切都变快了。",
   "story.why.c2-t4": "谁赢谁先滑。Glacelle想先滑。",
