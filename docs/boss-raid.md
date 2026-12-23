@@ -13,23 +13,23 @@ In a raid room Every human readies up, confirms the illustrated boss introductio
 
 Every raid runs at Peril 3 (since migration 030). A boss's stars (`RAID_BOSSES[boss].stars`) pick one row of `RAID_TIERS` (`packages/shared/src/raid.ts`), so one table tunes every boss:
 
-| Setting | ★ Grumblecrag | ★★ Tidewyrm, Gloomshade, Somnara | ★★★ Prismatail, Emberwing, Storm Twins |
-|---|---|---|---|
-| Boss health × (on top of the Peril 3 formula) | 1.15 | 1.25 | 1.35 |
-| Boss damage × (replaces Peril 3's 1.5) | 1.75 | 1.95 | 2.15 |
-| Time between attacks × | 0.85 | 0.88 | 0.90 |
-| Most damaging attacks live at once, chapters 1 / 2 / 3 | 1 / 2 / 2 | 1 / 2 / 2 | 2 / 2 / 2 |
-| Telegraphs of 1.4 s or more × (never under 0.9 s) | 0.95 | 0.92 | 0.88 |
-| Predictive aim: share of a run led / most it leads | 55% / 110 px | 70% / 140 px | 80% / 160 px |
-| Exposure, strand and grounded windows × | 0.90 | 0.80 | 0.72 |
-| Soft enrage from (seconds of combat) | 270 | 300 | 330 |
-| Solo self-revive | 8 s, 30% health | 8 s, 25% health | none |
-| Revive time / immunity after it | 3.5 s / 1.5 s | 4 s / 1.25 s | 4.5 s / 1 s |
-| Party pressure (3+ raiders) | chapter 2+ | chapter 2+ | every chapter |
+| Setting                                                | ★ Grumblecrag   | ★★ Tidewyrm, Gloomshade, Somnara | ★★★ Prismatail, Emberwing, Storm Twins |
+| ------------------------------------------------------ | --------------- | -------------------------------- | -------------------------------------- |
+| Boss health × (on top of the Peril 3 formula)          | 1.15            | 1.25                             | 1.35                                   |
+| Boss damage × (replaces Peril 3's 1.5)                 | 1.75            | 1.95                             | 2.15                                   |
+| Time between attacks ×                                 | 0.85            | 0.88                             | 0.90                                   |
+| Most damaging attacks live at once, chapters 1 / 2 / 3 | 1 / 2 / 2       | 1 / 2 / 2                        | 2 / 2 / 2                              |
+| Telegraphs of 1.4 s or more × (never under 0.9 s)      | 0.95            | 0.92                             | 0.88                                   |
+| Predictive aim: share of a run led / most it leads     | 55% / 110 px    | 70% / 140 px                     | 80% / 160 px                           |
+| Exposure, strand and grounded windows ×                | 0.90            | 0.80                             | 0.72                                   |
+| Soft enrage from (seconds of combat)                   | 270             | 300                              | 330                                    |
+| Solo self-revive                                       | 8 s, 30% health | 8 s, 25% health                  | none                                   |
+| Revive time / immunity after it                        | 3.5 s / 1.5 s   | 4 s / 1.25 s                     | 4.5 s / 1 s                            |
+| Party pressure (3+ raiders)                            | chapter 2+      | chapter 2+                       | every chapter                          |
 
 The ★★ and ★★★ rows were slowed on 24 Nov 2026 (owner: they cast so fast the phone camera kept zooming in and out with no time to breathe; health and damage stayed). Their own base rhythms are already quicker than Grumblecrag's, so ★★ still attacks about every 4.2–4.4 s and ★★★ about every 4.0–4.1 s solo (Prismell Glare’s wind-up also went from 1 s to 1.8 s, about 1.6 s on ★★★).
 
-Parties also face a quicker rhythm: the time between attacks × (1 − 0.05 per raider after the first), so four raiders get ×0.85. Past the enrage time the boss **grows furious** (announced in the callout line, and *FURIOUS* in the boss bar): every 30 s, up to four times, it attacks 6% faster and hits 8% harder. Telegraphs never get shorter for it.
+Parties also face a quicker rhythm: the time between attacks × (1 − 0.05 per raider after the first), so four raiders get ×0.85. Past the enrage time the boss **grows furious** (announced in the callout line, and _FURIOUS_ in the boss bar): every 30 s, up to four times, it attacks 6% faster and hits 8% harder. Telegraphs never get shorter for it.
 
 Peril 1 and 2 still exist for tests and the old rules (the boss keeps a fixed attack rotation there, and solo always gets a 6 s self-revive), but players never reach them.
 
@@ -121,7 +121,7 @@ A floppy-eared puff of shadow with a crescent-moon tail, fought in the **Lantern
 A sleepy lavender sky whale carries a cottage on its back above the **Cloud Deck**. Four pads show Circle, Star, Moon and Wave. The camera keeps the complete deck visible so teams can coordinate.
 
 - **Dream Sequence:** only the Dreamer receives the sequence. Call runes with **1–4** or the touch rune bar, then enter the matching pads in order. Numeric skill aliases temporarily become calls for the Dreamer; Q/E/R/F still cast skills. A wrong pad or timeout causes a 26-damage Nightmare that leaves everyone a Drowsy stack, and gives a fresh sequence to another living raider. A correct sequence exposes Somnara for six seconds (× the tier's windows); halfway through it sends out one softer lullaby ring. Leave a pad before entering it again. **Somnara keeps attacking while a dream runs**, a little slower: only lullabies, bubbles and tail splashes in chapter 1, anything but Whale Song later. It swats a raider lingering at its side with its tail, and drops stars on a crowd of three. Stars never land on a pad, the Dreamer on a pad is never the target, and dream bubbles chase whoever is closest to the next right pad.
-- **Solo:** always the Dreamer, one fewer rune, thirteen seconds instead of a team's nine. Alone, Somnara never slows for a dream and attacks 35% faster, the first star of each constellation lands where you are heading, and its dream bubbles wait at your next pad (pop them, or take Lucid). Chapter one teaches short sequences; later chapters scale to Peril. Final Peril 3 dreams can display backwards: read right to left.
+- **Solo:** always the Dreamer, one fewer rune, thirteen seconds instead of a team's ten (nine until 22 Dec 2026: [raid-party-balance.md](raid-party-balance.md)). Alone, Somnara never slows for a dream and attacks 35% faster, the first star of each constellation lands where you are heading, and its dream bubbles wait at your next pad (pop them, or take Lucid). Chapter one teaches short sequences; later chapters scale to Peril. Final Peril 3 dreams can display backwards: read right to left.
 - **Lullaby Rings:** jump the expanding rings (14 damage each; on live raids they are 2.3 s apart, so every ring can be jumped). Rings and drifting **Dream Bubbles** (four with three or more raiders) add Drowsy; three stacks put you to sleep for 2.5 seconds. Attacks pop bubbles. Allies can hit sleeping teammates awake without friendly damage; this does not cancel Terradon's own Shell Up.
 - **Tail Splash:** leave the marked lane (it aims where a runner is heading). **Falling Stars** (chapter two onward) land on constellation points around the middle of the party; stand between them. **Whale Song** channels for four seconds, hurting anyone outside the moving teal Quiet Zone, which opens 300–450 px from the party (still in reach of the slowest champion).
 - **Traits:** Deep Slumber adds a rune but extends exposure by two seconds. Restless Dream sends more bubbles but shortens sequences. Starry Night adds stars and enlarges the Quiet Zone. **Lucid** prevents bubble Drowsy and privately shows the first rune even to non-Dreamers.
@@ -159,7 +159,7 @@ The other bosses' tricks are listed in their sections above and in [raid-roster-
 
 ## Teamwork tools
 
-- **Team signals:** *Stack on me*, *Revive me* and *Bait here*, from the buttons on the left of the arena or the **Z**, **X** and **C** keys (when those keys aren't bound to anything). A marker appears over your head for a few seconds and teammates see it in the callout line. One signal per second.
+- **Team signals:** _Stack on me_, _Revive me_ and _Bait here_, from the buttons on the left of the arena or the **Z**, **X** and **C** keys (when those keys aren't bound to anything). A marker appears over your head for a few seconds and teammates see it in the callout line. One signal per second.
 - **What downed you:** the downed banner names the attack that downed you and how to avoid it. A lost run's result screen gives the tip for the attack that downed the team most.
 - **Stand-ins:** if a raider disconnects mid-run while at least one other player is still connected, an AI plays their champion at Hard (`FILL_BOT_LEVEL`, since 7 Dec 2026; it was Normal, and the Spire keeps Normal) (dodging telegraphs, stacking for meteors, reviving allies) until they reconnect, instead of pausing everyone. A solo raid still pauses. If they don't return in time, their seat is dropped as before.
 
@@ -167,21 +167,21 @@ The other bosses' tricks are listed in their sections above and in [raid-roster-
 
 Rewards are defined as rules (`RAID_REWARDS` in `packages/shared/src/raid.ts`, seeded identically into `arena_raid_rewards` by migration 009; a test keeps them in step). The database decides what you've earned from your saved runs. Grumblecrag's ladder:
 
-| Goal | Reward |
-|---|---|
-| First clear | **Cragbreaker** title |
-| 5 clears | **Cragbound** colors (skin) |
-| 10 clears | **Cragstone** skin |
-| Clear Peril 2 | **Mountainborn** entrance |
-| Clear Peril 3 | **Mountain Conqueror** title + **Conqueror** frame |
-| Peril 3, no downs | **Mountain aura** |
-| Feat: every charge in a run hits a pillar (3 or more charges) | **Rockslide Flex** victory |
-| Peril 2 solo in under 3:30 | **Avalanche** title |
-| Peril 3 solo (no self-revive) | **Lone Mountain** title |
-| Rare Gilded clear | **Gilded Cragbreaker** title |
-| 25 pillars baited (wins and losses) | **Pillar Breaker** title |
-| 20 revives helped (wins and losses) | **Mountain Guardian** title |
-| 100 clears across every boss | **Boss Hunter** title |
+| Goal                                                          | Reward                                             |
+| ------------------------------------------------------------- | -------------------------------------------------- |
+| First clear                                                   | **Cragbreaker** title                              |
+| 5 clears                                                      | **Cragbound** colors (skin)                        |
+| 10 clears                                                     | **Cragstone** skin                                 |
+| Clear Peril 2                                                 | **Mountainborn** entrance                          |
+| Clear Peril 3                                                 | **Mountain Conqueror** title + **Conqueror** frame |
+| Peril 3, no downs                                             | **Mountain aura**                                  |
+| Feat: every charge in a run hits a pillar (3 or more charges) | **Rockslide Flex** victory                         |
+| Peril 2 solo in under 3:30                                    | **Avalanche** title                                |
+| Peril 3 solo (no self-revive)                                 | **Lone Mountain** title                            |
+| Rare Gilded clear                                             | **Gilded Cragbreaker** title                       |
+| 25 pillars baited (wins and losses)                           | **Pillar Breaker** title                           |
+| 20 revives helped (wins and losses)                           | **Mountain Guardian** title                        |
+| 100 clears across every boss                                  | **Boss Hunter** title                              |
 
 Solo Peril 3 clears from before migration 009 (when a self-revive was still possible) count for Lone Mountain only if nobody went down.
 
@@ -197,15 +197,15 @@ draws over the greeting, behind the fighter, in its boss's look
 
 ![The seven raid entrances, before and after](raid-entrances.jpg)
 
-| Boss | Entrance | What plays |
-| --- | --- | --- |
-| Storm Twins | Lightning-strike | A gold and an ice-blue bolt strike; the two thunder-jellies bob on their crackling ribbon, then pop |
-| Lumiwick | Firefall | A sky lantern drifts down beside the fighter and flares; two little lanterns float back up |
-| Prismell | Sunburst | A sunbeam through a prism over the head fans into six rainbow beams to the floor |
-| Cragmuff | Mountainborn | The floor cracks with amber light and amber crystals thrust up behind the fighter (with the pebbles) |
-| Tidelotl | Riptide | A wave rears up, curls over and crashes into surf; a pearl floats up in a bubble and pops |
-| Inkpurr | Shadowstep | A drop of ink splats into a pool, a little ink cat with a crescent-moon tail peeks out, two lanterns light |
-| Snoozaku | Dreamdrift | Thought bubbles rise into a dream cloud beside the head (moon, stars, Z's), then it pops |
+| Boss        | Entrance         | What plays                                                                                                 |
+| ----------- | ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| Storm Twins | Lightning-strike | A gold and an ice-blue bolt strike; the two thunder-jellies bob on their crackling ribbon, then pop        |
+| Lumiwick    | Firefall         | A sky lantern drifts down beside the fighter and flares; two little lanterns float back up                 |
+| Prismell    | Sunburst         | A sunbeam through a prism over the head fans into six rainbow beams to the floor                           |
+| Cragmuff    | Mountainborn     | The floor cracks with amber light and amber crystals thrust up behind the fighter (with the pebbles)       |
+| Tidelotl    | Riptide          | A wave rears up, curls over and crashes into surf; a pearl floats up in a bubble and pops                  |
+| Inkpurr     | Shadowstep       | A drop of ink splats into a pool, a little ink cat with a crescent-moon tail peeks out, two lanterns light |
+| Snoozaku    | Dreamdrift       | Thought bubbles rise into a dream cloud beside the head (moon, stars, Z's), then it pops                   |
 
 In a match the fighter's name and health bar sit about 100 to 140 units over the
 floor and 65 either side, and hide what settles there on a phone: what stays (a
@@ -220,15 +220,15 @@ ids unchanged), its items circling in front of and behind the fighter:
 
 ![The seven raid auras, before and after, and close up](raid-auras.jpg)
 
-| Boss | Aura | What circles |
-| --- | --- | --- |
-| Storm Twins | Spark | The two thunder-jellies, opposite each other, a crackle flickering between them behind the fighter |
-| Lumiwick | Ember | Three sky lanterns, bobbing, embers rising from a warm ring |
-| Prismell | Halo | Six prism crystals over rainbow rings; the light runs from crystal to crystal |
-| Cragmuff | Mountain | Amber crystals turning and glinting, over a ring of mossy stones |
-| Tidelotl | Tidal | Its pearl, over a ring of rolling water with bubbles rising |
-| Inkpurr | Nightmote | Lantern Yard lanterns and its crescent moon, over a ring of ink rimmed with violet |
-| Snoozaku | Lullaby | Stars and z's, over the Dreamer's runes lighting up in order, as in its raid |
+| Boss        | Aura      | What circles                                                                                       |
+| ----------- | --------- | -------------------------------------------------------------------------------------------------- |
+| Storm Twins | Spark     | The two thunder-jellies, opposite each other, a crackle flickering between them behind the fighter |
+| Lumiwick    | Ember     | Three sky lanterns, bobbing, embers rising from a warm ring                                        |
+| Prismell    | Halo      | Six prism crystals over rainbow rings; the light runs from crystal to crystal                      |
+| Cragmuff    | Mountain  | Amber crystals turning and glinting, over a ring of mossy stones                                   |
+| Tidelotl    | Tidal     | Its pearl, over a ring of rolling water with bubbles rising                                        |
+| Inkpurr     | Nightmote | Lantern Yard lanterns and its crescent moon, over a ring of ink rimmed with violet                 |
+| Snoozaku    | Lullaby   | Stars and z's, over the Dreamer's runes lighting up in order, as in its raid                       |
 
 An aura plays all match long, so these stay light: no large glows (the
 Legendary flourish already pools a soft light), and less than half the fill
@@ -251,15 +251,15 @@ piece (the moon, the wave's curl, the baku) stands on the left:
 
 ![The raid victories, before and after, with a match's name and health bar](raid-victories.jpg)
 
-| Boss | Victory | Now |
-| --- | --- | --- |
-| Storm Twins | Twin Spark | The thunder-jellies pop in beside the head and dance on a crackling ribbon, meet behind it in a burst of sparks, and bolts crack down beside the fighter |
-| Lumiwick | Feather Fall | Sky lanterns are let go one by one and float up; feathers of light drift down |
-| Inkpurr | Crescent Bow | Ink pools at the feet, a real crescent (one path, no dark disc) rises on the fighter's left, horns toward it, and two Lantern Yard lanterns light up and bob on its right |
-| Tidelotl | Splashdown | A wave rears up behind, curls over to the left and crashes, and its water runs out across the floor with foam on its edges; the pearl glints in it |
-| Snoozaku | Sweet Dreams | The baku in its nightcap, a little smaller, floats up on the fighter's left, not over its head |
-| Cragmuff | Rockslide Flex | The rig's rock pile and flex as before, and amber crystals burst up either side of it (clear of the pile, which the rig draws first) |
-| Prismell | Rainbow Fan | Kept |
+| Boss        | Victory        | Now                                                                                                                                                                       |
+| ----------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storm Twins | Twin Spark     | The thunder-jellies pop in beside the head and dance on a crackling ribbon, meet behind it in a burst of sparks, and bolts crack down beside the fighter                  |
+| Lumiwick    | Feather Fall   | Sky lanterns are let go one by one and float up; feathers of light drift down                                                                                             |
+| Inkpurr     | Crescent Bow   | Ink pools at the feet, a real crescent (one path, no dark disc) rises on the fighter's left, horns toward it, and two Lantern Yard lanterns light up and bob on its right |
+| Tidelotl    | Splashdown     | A wave rears up behind, curls over to the left and crashes, and its water runs out across the floor with foam on its edges; the pearl glints in it                        |
+| Snoozaku    | Sweet Dreams   | The baku in its nightcap, a little smaller, floats up on the fighter's left, not over its head                                                                            |
+| Cragmuff    | Rockslide Flex | The rig's rock pile and flex as before, and amber crystals burst up either side of it (clear of the pile, which the rig draws first)                                      |
+| Prismell    | Rainbow Fan    | Kept                                                                                                                                                                      |
 
 Every Legendary and Mythic victory also had twelve broad wedges of light
 turning behind it (`victoryFlourish` in `tier-fx.ts`), a striped fan that
