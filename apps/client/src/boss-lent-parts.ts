@@ -36,9 +36,15 @@ function partsOf(scene: Phaser.Scene) {
 export const lendPart = (scene: Phaser.Scene, part: string) => {
   partsOf(scene).lent.set(part, scene.game.loop.frame);
 };
-/** Whether an attack is drawing it: this frame, or the one before. */
-export function isLent(scene: Phaser.Scene, part: string) {
-  const last = parts.get(scene)?.lent.get(part);
+/**
+ * Whether an attack is drawing it: this frame, or the one before. A part its
+ * rig paints in several images ("trunk", "trunk~1") is lent whole.
+ */
+export function isLent(scene: Phaser.Scene, image: string) {
+  const lent = parts.get(scene)?.lent;
+  if (!lent?.size) return false;
+  const more = image.indexOf("~"),
+    last = lent.get(more < 0 ? image : image.slice(0, more));
   return last !== undefined && scene.game.loop.frame - last <= 1;
 }
 /** Where a part grows out of the body, as its rig drew it last. */
