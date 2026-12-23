@@ -60,6 +60,6 @@ export function blink(spot: PanelSpot, at: number) {
 
 /** It goes at `at` ms into its panel, fading out (story-blink.css). */
 export function leaveAt(node: HTMLElement, at: number) {
-  node.classList.add("is-leaving");
+  node.classList.add("is-blinking-off");
   node.style.setProperty("--until", `${at}ms`);
 }
