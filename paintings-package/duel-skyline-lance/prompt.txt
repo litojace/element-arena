@@ -14,6 +14,8 @@ The creatures, most important:
   outfit, hat and props. Do not copy the old bodies from the first picture;
   take only each one's place, size and action from it. Do not add, remove or
   restyle any piece.
+- Arms and paws follow the scene's action, not the resting pose of the
+  reference.
 - Turn and pose them for the scene. Show the side or back the way the
   reference shows it. Two arms, two feet and one tail at most, unless the
   reference shows otherwise.
