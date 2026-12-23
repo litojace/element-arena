@@ -12,7 +12,7 @@ import { RIG_BOUNDS as POLISHED_BOUNDS } from "../../../apps/client/src/animatio
 import type { RigBoundsData } from "../../../apps/client/src/animation/rig-bounds";
 
 /**
- * The first sketches, direction A ("polished"), and the trials of how four of
+ * The first sketches, direction A ("polished"), and the trials of how some of
  * its champions rest their arms (arm-trial.ts; "one": one drawing for both
  * the resting and the raised arm).
  */

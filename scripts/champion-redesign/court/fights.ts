@@ -4,7 +4,7 @@ import { skinSuffix } from "../../../apps/client/src/animation/assets";
 import type { RigLook } from "../../../apps/client/src/animation/rig-drawings";
 
 export interface Fight {
-  mode: "duel" | "teams";
+  mode: "duel" | "teams" | "ffa";
   court: string;
   cast: CharacterId[];
   /** What they wear, in the cast's order (the first wins), at its last stage. */
@@ -21,7 +21,7 @@ export const COURTS = {
   "lantern-yard": "Lantern Yard, a dark court",
 } as const;
 /** Colors close together in one fight, to see whether they get mixed up. */
-const CASTS: Record<Fight["mode"], CharacterId[]> = {
+const CASTS: Record<"duel" | "teams", CharacterId[]> = {
   duel: ["pyranda", "cindrake"],
   teams: ["glacelle", "tidefin", "astrabun", "duskveil"],
 };
@@ -71,6 +71,21 @@ export const ARM_TRIAL: Fight[] = Object.entries(ROW).flatMap(([court, row]) =>
     }),
   })),
 );
+/** Six of the champions whose arms the trial changes, all in one fight. */
+const SIX: CharacterId[] = [
+  "voltkit",
+  "cindrake",
+  "terradon",
+  "lumoth",
+  "coilemur",
+  "wombolder",
+];
+export const ARM_COST: Fight[] = [undefined, "goldmend"].map((name) => ({
+  mode: "ffa" as const,
+  court: "frostbite-lake",
+  cast: SIX,
+  ...(name && { skins: { name, ids: SIX.map((id) => `${id}-${name}`) } }),
+}));
 /** What each fighter of a fight wears. */
 export const looksOf = ({ cast, skins }: Fight): RigLook[] =>
   cast.map((id, i) => {

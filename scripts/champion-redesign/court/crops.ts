@@ -1,6 +1,7 @@
 // Where the polished champions' drawings reach, measured as scripts/rig-bounds
 // measures the game's own, so a fight's cost compares like with like. Measured
 // anew for each run: a stored table would cut a drawing that changed since.
+import type { CharacterId } from "@arena/shared";
 import type { Browser } from "@playwright/test";
 import type { RedesignCrops } from "../../../tests/visual/harness/redesign";
 import {
@@ -12,6 +13,7 @@ import {
   raisedDrawingsOf,
   useRedesign,
   type Crops,
+  type Redesign,
 } from "../../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
 import { ALPHA, MARGIN } from "../../rig-bounds/files";
@@ -21,9 +23,11 @@ import {
   MEASURE_VIEWBOX,
 } from "../../rig-bounds/extent";
 
+type Cast = Partial<Record<CharacterId, Redesign>>;
+
 /** Every drawing of a champion's look, raised arms with the resting. */
-function drawingsOf({ key, id, look }: RigLook) {
-  useRedesign(id, POLISHED[id]!);
+function drawingsOf(cast: Cast, { key, id, look }: RigLook) {
+  useRedesign(id, cast[id] ?? POLISHED[id]!);
   const drawn = lookDrawings({ key, id, look }).map(({ dir, part, draw }) => {
     const svgs = draw.map((d) => d(MEASURE_VIEWBOX));
     if (raisedDrawingsOf(id, dir).includes(part as "armL" | "armR"))
@@ -43,7 +47,12 @@ function drawingsOf({ key, id, look }: RigLook) {
   return drawn;
 }
 
-export async function measureCrops(browser: Browser, looks: RigLook[]) {
+/** `cast`: the designs to measure instead of the polished ones. */
+export async function measureCrops(
+  browser: Browser,
+  looks: RigLook[],
+  cast: Cast = {},
+) {
   const page = await browser.newPage();
   // extentOf runs in the page: give it what its module defines.
   await page.evaluate(
@@ -52,7 +61,7 @@ export async function measureCrops(browser: Browser, looks: RigLook[]) {
   const crops: RedesignCrops = {};
   for (const look of looks) {
     const own: Crops = {};
-    for (const { dir, part, svgs } of drawingsOf(look))
+    for (const { dir, part, svgs } of drawingsOf(cast, look))
       (own[dir] ??= {})[part] = await page.evaluate(
         async ({ svgs, alpha, margin }) => {
           const extents = await Promise.all(
