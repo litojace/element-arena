@@ -4,6 +4,7 @@ import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
+import { BandShape } from "../band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../still-drawings";
 import {
@@ -86,21 +87,18 @@ function blade(
   color: number,
   alpha: number,
 ) {
-  const [a, b, c, d, e] = bladePoints;
-  a.x = at.x - w;
-  a.y = at.y;
-  b.x = at.x - w * 0.7 + lean * 0.3;
-  b.y = at.y - h * 0.55;
-  c.x = at.x + lean;
-  c.y = at.y - h;
-  d.x = at.x + w * 0.7 + lean * 0.3;
-  d.y = at.y - h * 0.5;
-  e.x = at.x + w;
-  e.y = at.y;
-  g.fillStyle(color, alpha).fillPoints(bladePoints, true);
+  const { x, y } = at,
+    // Its two shoulders, the left one a little higher.
+    lx = x - w * 0.7 + lean * 0.3,
+    ly = y - h * 0.55,
+    rx = x + w * 0.7 + lean * 0.3,
+    ry = y - h * 0.5;
+  // Hundreds are drawn a frame: triangles, where a path would have to be cut.
+  g.fillStyle(color, alpha)
+    .fillTriangle(x - w, y, lx, ly, x + w, y)
+    .fillTriangle(lx, ly, rx, ry, x + w, y)
+    .fillTriangle(lx, ly, x + lean, y - h, rx, ry);
 }
-/** Written over by each blade: hundreds are drawn a frame (fillPoints copies). */
-const bladePoints: Pt[] = Array.from({ length: 5 }, () => ({ x: 0, y: 0 }));
 
 function tuft(g: G, at: Pt, n: number, up: number, sway: number, alpha = 1) {
   const h = (11 + hash(n) * 7) * up,
@@ -446,6 +444,7 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
     });
 }
 
+const stem = new BandShape();
 /** A thorn vine: out of the ground, up, and over toward the middle. */
 function thornVine(
   g: G,
@@ -478,26 +477,18 @@ function thornVine(
     }),
     pts = Array.from({ length: n }, (_, i) => at((i / (n - 1)) * k)),
     tube = (w0: number, w1: number, color: number, dx = 0) => {
-      const sides = pts.map((p, i) => {
+      stem.begin();
+      pts.forEach((p, i) => {
         const q = pts[Math.min(n - 1, i + 1)],
           o = pts[Math.max(0, i - 1)],
           long = Math.max(0.01, Math.hypot(q.x - o.x, q.y - o.y)),
-          w = w0 + (w1 - w0) * (i / (n - 1));
-        return {
-          l: {
-            x: p.x + dx - ((q.y - o.y) / long) * w,
-            y: p.y + ((q.x - o.x) / long) * w,
-          },
-          r: {
-            x: p.x + dx + ((q.y - o.y) / long) * w,
-            y: p.y - ((q.x - o.x) / long) * w,
-          },
-        };
+          w = w0 + (w1 - w0) * (i / (n - 1)),
+          out = ((q.y - o.y) / long) * w,
+          up = ((q.x - o.x) / long) * w;
+        stem.add(p.x + dx - out, p.y + up, p.x + dx + out, p.y - up);
       });
-      g.fillStyle(color, alpha).fillPoints(
-        [...sides.map((s) => s.l), ...sides.map((s) => s.r).reverse()],
-        true,
-      );
+      g.fillStyle(color, alpha);
+      stem.fill(g);
     };
   tube(7.6, 2.8, INK);
   for (let i = 2; i < n - 1; i += 2) {

@@ -35,8 +35,8 @@ const stills = new StillDrawings<string>(90);
 const HERE: Pt = { x: 0, y: 0 };
 
 const DRIFT_STEPS = 12;
-const body = new BandShape(DRIFT_STEPS + 1),
-  back = new BandShape(DRIFT_STEPS + 1);
+const body = new BandShape(),
+  back = new BandShape();
 /** One lump of snow, piled by a wind from the left: long lee, steep front. */
 function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
   if (h < 1 || alpha <= 0) return;
@@ -45,11 +45,11 @@ function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
     // Flat on the floor until it has piled up.
     deep = w * 0.13 * Math.min(1, h / 9),
     fillBody = (higher: number, lower: number) => {
+      body.begin();
       for (let i = 0; i <= DRIFT_STEPS; i++) {
         const k = i / DRIFT_STEPS,
           a = k * Math.PI;
-        body.set(
-          i,
+        body.add(
           at(k),
           foot.y - crest(k) * (h + higher),
           foot.x - (Math.cos(a) * w) / 2,
@@ -63,11 +63,11 @@ function drift(g: G, foot: Pt, w: number, h: number, alpha: number) {
   g.fillStyle(SHADE, alpha);
   fillBody(0, 0);
   // Its sunlit back, up to the crest.
+  back.begin();
   for (let i = 0; i <= DRIFT_STEPS; i++) {
     const over = 0.02 + (0.78 * i) / DRIFT_STEPS,
       under = 0.02 + (0.7 * i) / DRIFT_STEPS;
-    back.set(
-      i,
+    back.add(
       at(over),
       foot.y - crest(over) * h,
       at(under),
@@ -155,7 +155,7 @@ function rimOf(id: number) {
   }
   return rim;
 }
-const snow = new BandShape(RIM + 1);
+const snow = new BandShape();
 
 /**
  * The snow lying on the floor: blown in from the edge, deepest on the far
@@ -168,11 +168,12 @@ function lying(fx: Fx, z: Zone, cover: number) {
     r = z.radius * 0.97,
     rim = rimOf(z.id),
     fillSnow = (more: number, lower: number) => {
+      snow.begin();
       for (let i = 0; i <= RIM; i++) {
         const a = (i / RIM) * TAU,
           out = onRing(z.x, z.y, r, a),
           in_ = onRing(z.x, z.y, r * (1 - (rim[i] + more) * cover), a);
-        snow.set(i, out.x, out.y, in_.x, in_.y + lower);
+        snow.add(out.x, out.y, in_.x, in_.y + lower);
       }
       snow.fill(g);
     };
@@ -183,11 +184,7 @@ function lying(fx: Fx, z: Zone, cover: number) {
   fillSnow(0, 0);
 }
 
-/** A ribbon's own shape, fine and coarse. */
-const FINE = 18,
-  COARSE = 12;
-const fine = new BandShape(FINE + 1),
-  coarse = new BandShape(COARSE + 1);
+const shape = new BandShape();
 
 /**
  * One ribbon of driven snow from `tail`: slightly slanted, never straight, its
@@ -202,12 +199,12 @@ function ribbon(
   seed: number,
   alpha: number,
 ) {
-  const n = fx.lavish ? FINE : COARSE,
-    shape = fx.lavish ? fine : coarse,
+  const n = fx.lavish ? 18 : 12,
     curl = 2.6 + 1.5 * hash(seed + 1),
     slant = 0.12 + 0.14 * hash(seed + 2);
   let { x, y } = tail,
     seen = 0;
+  shape.begin();
   for (let i = 0; i <= n; i++) {
     const u = i / n,
       over = clamp01((u - 0.7) / 0.3),
@@ -221,8 +218,7 @@ function ribbon(
         clamp01((0.95 - off) / 0.12) *
         (0.12 + 0.88 * clearOfFighters(fx.fighters(), x, y));
     seen = Math.max(seen, half);
-    shape.set(
-      i,
+    shape.add(
       x + Math.sin(heading) * half,
       y - Math.cos(heading) * half,
       x - Math.sin(heading) * half,

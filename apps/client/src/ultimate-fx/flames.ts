@@ -1,3 +1,4 @@
+import { BandShape } from "../band-shape";
 import type { G } from "../fx-kits";
 
 /**
@@ -12,26 +13,26 @@ export const FIRE = {
   pale: 0xfff0b0,
 };
 
-/** One tongue's outline: a fat foot at (x, y) drawn out to a bent tip. */
-function tongue(
+const TONGUE_STEPS = 6;
+const tongue = new BandShape();
+/** One tongue: a fat foot at (x, y) drawn out to a bent tip. */
+function fillTongue(
+  g: G,
   x: number,
   y: number,
   wide: number,
   tall: number,
   lean: number,
 ) {
-  const left: { x: number; y: number }[] = [],
-    right: { x: number; y: number }[] = [],
-    steps = 6;
-  for (let i = 0; i <= steps; i++) {
-    const k = i / steps,
+  tongue.begin();
+  for (let i = 0; i <= TONGUE_STEPS; i++) {
+    const k = i / TONGUE_STEPS,
       // Fullest a fifth of the way up, then drawn out to its point.
       w = wide * (k < 0.2 ? 0.72 + 1.4 * k : 1 - ((k - 0.2) / 0.8) ** 1.25),
-      bend = lean * k * k;
-    left.push({ x: x + bend - w, y: y - tall * k });
-    right.push({ x: x + bend + w, y: y - tall * k });
+      mid = x + lean * k * k;
+    tongue.add(mid - w, y - tall * k, mid + w, y - tall * k);
   }
-  return [...left, ...right.reverse()];
+  tongue.fill(g);
 }
 
 /** A tongue of fire standing at (x, y); `beat` is its own time in radians. */
@@ -47,10 +48,10 @@ export function flameTongue(
   if (alpha <= 0 || tall <= 1) return;
   const h = tall * (1 + 0.16 * Math.sin(beat)),
     lean = wide * 0.9 * Math.sin(beat * 0.7 + 1),
-    layer = (color: number, w: number, k: number) =>
-      g
-        .fillStyle(color, alpha)
-        .fillPoints(tongue(x, y, wide * w, h * k, lean * k), true);
+    layer = (color: number, w: number, k: number) => {
+      g.fillStyle(color, alpha);
+      fillTongue(g, x, y, wide * w, h * k, lean * k);
+    };
   layer(FIRE.ink, 1.24, 1.1);
   layer(FIRE.deep, 1, 1);
   layer(FIRE.body, 0.76, 0.8);

@@ -50,6 +50,39 @@ const LOWER = soft(
     [0.14, 0.52],
   ]),
 );
+/**
+ * An outline without the points nobody misses: it stays within `off` of it
+ * (Douglas-Peucker). Its ends stay.
+ */
+function sparser(line: Pt[], off: number): Pt[] {
+  const a = line[0],
+    b = line[line.length - 1],
+    long = Math.hypot(b.x - a.x, b.y - a.y);
+  let far = 0,
+    most = 0;
+  for (let i = 1; i < line.length - 1; i++) {
+    const p = line[i],
+      d = long
+        ? Math.abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / long
+        : Math.hypot(p.x - a.x, p.y - a.y);
+    if (d > most) [most, far] = [d, i];
+  }
+  if (most <= off) return [a, b];
+  return [
+    ...sparser(line.slice(0, far + 1), off).slice(0, -1),
+    ...sparser(line.slice(far), off),
+  ];
+}
+/** The widest of the small moths (`span`): their rims take fewer points. */
+const SMALL = 12;
+/** A small moth's rim, a quarter of a pixel off at most at the 2 to 3 screen
+ * pixels a unit that phones draw. */
+const smallRim = (shape: Pt[]) =>
+  sparser([...shape, shape[0]], 0.25 / (3 * SMALL)).slice(0, -1);
+const RIMS = new Map([
+  [UPPER, smallRim(UPPER)],
+  [LOWER, smallRim(LOWER)],
+]);
 const EYES = { upper: { x: 0.66, y: -0.38 }, lower: { x: 0.48, y: 0.42 } };
 
 export interface WingLook {
@@ -106,7 +139,8 @@ export function mothWings(
       [LOWER, EYES.lower],
       [UPPER, EYES.upper],
     ] as const) {
-      const edge = shape.map((p) => put(p));
+      const rim = span <= SMALL ? RIMS.get(shape)! : shape,
+        edge = rim.map((p) => put(p));
       g.lineStyle(Math.max(2.4, span * 0.045), look.ink, alpha).strokePoints(
         edge,
         true,

@@ -9,7 +9,7 @@ beforeAll(() => setStillCutter(phaserLib, draw));
 afterAll(() => setStillCutter(phaserLib));
 
 /** A band that bends and swells: a path round it is not convex. */
-const band = new BandShape(9);
+const band = new BandShape();
 const upper: { x: number; y: number }[] = [],
   lower: { x: number; y: number }[] = [];
 for (let i = 0; i < 9; i++) {
@@ -17,7 +17,7 @@ for (let i = 0; i < 9; i++) {
     half = 3 + 2 * Math.sin(i * 1.3);
   upper.push({ x: i * 12, y: mid - half });
   lower.push({ x: i * 12 + 2, y: mid + half });
-  band.set(i, i * 12, mid - half, i * 12 + 2, mid + half);
+  band.add(i * 12, mid - half, i * 12 + 2, mid + half);
 }
 const layer = (type: number) =>
   ({
@@ -65,4 +65,21 @@ it("is a path where Phaser's own renderer reads the list", () => {
     })),
     true,
   );
+});
+
+it("starts over, and takes as many stations as it is given", () => {
+  const long = new BandShape(),
+    g = layer(2);
+  for (const stations of [100, 40]) {
+    long.begin();
+    for (let i = 0; i < stations; i++) long.add(i, 0, i, 4);
+    g.commandBuffer.length = 0;
+    long.fill(g);
+    expect(long.stations).toBe(stations);
+    expect(covered(g.commandBuffer)).toBeCloseTo((stations - 1) * 4, 2);
+  }
+  long.begin().add(0, 0, 0, 4);
+  g.commandBuffer.length = 0;
+  long.fill(g);
+  expect(g.commandBuffer, "one station is no shape").toEqual([]);
 });

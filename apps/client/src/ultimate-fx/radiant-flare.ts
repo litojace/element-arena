@@ -85,8 +85,8 @@ function pullEdge(
 }
 
 const LIGHT_STEPS = 12;
-const wide = new BandShape(LIGHT_STEPS + 1),
-  bright = new BandShape(LIGHT_STEPS + 1);
+const wide = new BandShape(),
+  bright = new BandShape();
 /** Ribbons of light on the floor, curling in to the middle, thin to broad. */
 function lightBands(
   fx: Fx,
@@ -100,6 +100,8 @@ function lightBands(
   const arms = fx.lavish ? 5 : 3,
     g = fx.floorSolid;
   for (let arm = 0; arm < arms; arm++) {
+    wide.begin();
+    bright.begin();
     for (let i = 0; i <= LIGHT_STEPS; i++) {
       const k = i / LIGHT_STEPS,
         d = r * (0.97 - 0.82 * k),
@@ -109,8 +111,8 @@ function lightBands(
         near = onRing(x, y, d, mid + aside),
         far = onRing(x, y, d, mid - aside),
         lit = onRing(x, y, d, mid + 0.35 * aside);
-      wide.set(i, near.x, near.y, far.x, far.y);
-      bright.set(i, near.x, near.y, lit.x, lit.y);
+      wide.add(near.x, near.y, far.x, far.y);
+      bright.add(near.x, near.y, lit.x, lit.y);
     }
     g.fillStyle(color, 0.3 * alpha);
     wide.fill(g);
