@@ -26,7 +26,9 @@ export function tailKindles(
     way = flicked(angle);
   shot(FLARES, (k) => {
     const tip = tailTip(at, x, y),
-      left = 1 - smoothstep(0.4, 1, k);
+      // Behind her, so it never covers her face.
+      g = fx.stand((at?.() ?? { y }).y - 2),
+      left = smoothstep(0, 0.12, k) * (1 - smoothstep(0.4, 1, k));
     fx.glow(tip.x, tip.y - 8, 26, tones.gold, 0.7 * left);
     for (const side of [-1, 1]) {
       const far = 5 + 13 * k;
@@ -34,16 +36,14 @@ export function tailKindles(
         [1.8, 0x4a3b3c],
         [0, 0xb9a8a2],
       ])
-        fx.solid
-          .fillStyle(tone, 0.75 * left)
-          .fillCircle(
-            tip.x + side * far,
-            tip.y - 5 - 12 * k,
-            2.5 + 3.5 * k + grow,
-          );
+        g.fillStyle(tone, 0.75 * left).fillCircle(
+          tip.x + side * far,
+          tip.y - 5 - 12 * k,
+          2.5 + 3.5 * k + grow,
+        );
     }
     flameTail(
-      fx.solid,
+      g,
       tip.x,
       tip.y,
       7,
