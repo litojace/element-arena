@@ -84,7 +84,9 @@ for (const [mode, saved] of MODES)
       expect(all.length).toBeGreaterThan(0);
       return [...new Set(all)];
     };
-    // Who stands in the scenery (the town, from the air) has only a still.
+    // The first pages retell the story so far; the town, from the air, is
+    // the first with people. Who stands in the scenery has only a still.
+    await readTo(page, "arrival");
     expect(await seen(".sc-figures .sc-actor")).toEqual(["visible"]);
     await readTo(page, "deck");
     expect(await seen(".sc-actor:not(.sc-figures *)")).toEqual([
