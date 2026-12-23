@@ -292,7 +292,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.mythic.progress": "Giai đoạn {stage} · {wins}/{need} trận thắng",
 
   "fighters.guide.raid": "Phá đảo raid (theo sao của boss)",
-  "fighters.guide.raidValue": "{low}–{high}, +{party} khi đi nhóm",
+  "fighters.guide.raidValue": "{low}–{high}, +{party} khi đi cùng tổ đội",
   "fighters.guide.raidTry": "Thua raid sau một phút",
   "fighters.guide.spire": "Tầng Spire mới",
   "fighters.guide.spireValue": "{floor}, tầng boss {boss}",
