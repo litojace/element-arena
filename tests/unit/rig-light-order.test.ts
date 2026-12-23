@@ -4,6 +4,7 @@ import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { fakeChildren } from "./fake-children";
+import { fakeObject } from "./fake-object";
 
 /**
  * A costume's light lies on the part it lights, under every part drawn over
@@ -15,26 +16,6 @@ import { fakeChildren } from "./fake-children";
  */
 
 vi.mock("phaser", () => ({ default: {} }));
-
-/** Any Phaser object: every call answers with itself. */
-function fakeObject(own: Record<string, unknown> = {}) {
-  Object.assign(own, { x: 0, y: 0, scaleX: 1, scaleY: 1, alpha: 1 });
-  own.visible = true;
-  own.texture ??= { key: "" };
-  own.frame = { source: { resolution: 1 } };
-  const object: any = new Proxy(own, {
-    get: (_, name: string) => {
-      if (name in own) return own[name];
-      if (name === "setFrame" || name === "then") return undefined;
-      return (...args: any[]) => {
-        if (name === "setTexture") own.texture = { key: args[0] };
-        if (name === "setVisible") own.visible = args[0];
-        return object;
-      };
-    },
-  });
-  return object;
-}
 
 const REST: AnimationPose = {
   hp: 100,

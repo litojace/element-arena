@@ -1,7 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { COMMAND } from "../../apps/client/src/graphics-list/commands";
-import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
-import { setStillCutter } from "../../apps/client/src/graphics-list/stills";
+import { describe, expect, it } from "vitest";
 import { laneAt } from "../../apps/client/src/ultimate-fx/lane";
 import {
   wetAt,
@@ -9,7 +6,7 @@ import {
   wetSheet,
   wetSides,
 } from "../../apps/client/src/ultimate-fx/wet-sheet";
-import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
+import { drawnLayer } from "./drawn-layer";
 
 type Shape = { alpha: number[]; x: number[]; y: number[] };
 /** Records each triangle filled, with the alphas in force. */
@@ -32,39 +29,6 @@ function recorder() {
   };
   return { g, shapes };
 }
-
-/** A layer the game's own renderer reads, and each corner it then draws. */
-function drawnLayer() {
-  const list: number[] = [],
-    g: any = {
-      scene: { sys: { game: { renderer: { type: 2 } } } },
-      commandBuffer: list,
-      fillStyle: (color: number, a: number) => (
-        list.push(COMMAND.FILL_STYLE, color, a),
-        g
-      ),
-      fillGradientStyle: (...a: number[]) => (
-        list.push(COMMAND.GRADIENT_FILL_STYLE, ...a.slice(4), ...a.slice(0, 4)),
-        g
-      ),
-    };
-  const corners = () => {
-    const { p, flushed } = pipeline();
-    draw(list, p, new TransformMatrix(), 1);
-    p.flush();
-    return flushed.flatMap(({ vertices }) => {
-      const at = new Float32Array(Uint32Array.from(vertices).buffer);
-      return Array.from({ length: vertices.length / 7 }, (_, n) => ({
-        along: at[n * 7],
-        alpha: (vertices[n * 7 + 6] >>> 24) / 255,
-      }));
-    });
-  };
-  return { g, corners };
-}
-const draw = commandDrawer(phaserLib);
-beforeAll(() => setStillCutter(phaserLib, draw));
-afterAll(() => setStillCutter(phaserLib));
 
 describe("the wet floor behind the wave", () => {
   // Along x from (0, 0): x is how far along, y how far across.
@@ -108,7 +72,7 @@ describe("the wet floor behind the wave", () => {
     const drawn = corners();
     // Three pieces of two triangles.
     expect(drawn).toHaveLength(18);
-    for (const { along, alpha } of drawn)
+    for (const { x: along, alpha } of drawn)
       expect(Math.abs(alpha - 0.34 * wetAt(age(along)))).toBeLessThan(1 / 255);
   });
 
