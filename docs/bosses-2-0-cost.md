@@ -58,5 +58,15 @@ by the boss skills session.
 | Fizz and Crackle            | Link beam                | 19.4 → 20.0                  | +3.0%  | +2%             | 176.9 → 177.4                  | -0.4% | +1%             | 21.9 → 24               |
 | Fizz and Crackle, Ascendant | Mirror Charge            | 30.6 → 30.4                  | +0.0%  | +1%             | 143.4 → 144.0                  | +0.0% | +3%             | 21.9 → 24               |
 
+## Where the extra comes from
+
+The three heaviest cases again, with only one of the two new:
+
+| Attack, one raider | Only the bodies new | Only the attacks new | Both   |
+| ------------------ | ------------------- | -------------------- | ------ |
+| Dream Tide, Low    | -0.4%               | +6.4%                | +8.1%  |
+| Nightfall, Low     | -0.6%               | +6.7%                | +7.7%  |
+| Flame Ring, High   | -0.1%               | +9.3%                | +11.6% |
+
 "–": not recorded with that many raiders, or not timed at that level. The
 raw numbers are in `final-5/fights.jsonl` on `claude/bosses-2-0-pictures`.
