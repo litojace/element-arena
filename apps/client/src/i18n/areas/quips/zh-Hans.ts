@@ -249,7 +249,7 @@ const lines: Lines<typeof quips> = {
   "quips.halcyra.fish": "看到鱼了。专心。鱼待会再说。",
   "quips.halcyra.sniper": "狙击第一条：离得远远远远的。",
   "quips.halcyra.bullseye": "正中靶心。有人怀疑过吗？",
-  "quips.halcyra.patience": "瞄准，呼吸，等…等…就是现在。",
+  "quips.halcyra.patience": "瞄准，深呼吸，等……等……就是现在。",
 
   "quips.sunbara.friend": "嗨朋友！现在是好朋友了，不退不换。",
   "quips.sunbara.warmSpring": "暖暖温泉！下来泡，记得带毛巾。",
