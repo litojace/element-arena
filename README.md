@@ -128,4 +128,4 @@ single comic came from an earlier version and are only in the report to the LEAD
 - `marks-852-3x.webp`: ears, tail tips, bubble points and Auralynx's gem up close on the new backdrops.
 - `you-clear-of-the-rail-667.webp`, `-852`, taken between dd66f020b and 52f69007e: the six pages on the Ring with everyone raised, in all six languages.
 - `low-graphics-667-1.webp` to `-3`, `reduce-motion-852-1.webp` to `-3`: all 90 pages in English in each of the two calmer settings.
-- `you-are-there-before-after-852.webp`, `you-are-there-languages-667.webp`, `-852`, at 029659e47: the three pages where somebody speaks to you and YOU were missing (marks `the-marks`, yard `superpup`, band `big-screen`).
+- `you-are-there-before-after-852.webp`, `you-are-there-languages-667.webp`, `-852`, at 0585c27b7: the three pages where somebody speaks to you and YOU were missing (marks `the-marks`, yard `superpup`, band `big-screen`).
