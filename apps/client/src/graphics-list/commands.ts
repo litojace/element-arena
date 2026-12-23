@@ -19,10 +19,19 @@ export const COMMAND = {
   ROTATE: 18,
   GRADIENT_FILL_STYLE: 21,
   GRADIENT_LINE_STYLE: 22,
+  /**
+   * Ours, not Phaser's: a still drawing (stills.ts): its id, x, y, how much
+   * wider and higher, alpha.
+   */
+  STILL: 100,
+  /** Ours: a filled ellipse: x, y, half its width and height, its points. */
+  FILL_ELLIPSE: 101,
+  /** Ours: a filled band: how many stations, then each one's two points. */
+  FILL_BAND: 102,
 } as const;
 
-/** How many numbers follow each command in a layer's list. */
-export const FOLLOWED_BY: Readonly<Record<number, number>> = {
+/** How many numbers follow each command in a layer's list (a band's: before its stations). */
+const FOLLOWED_BY: Readonly<Record<number, number>> = {
   [COMMAND.ARC]: 7,
   [COMMAND.BEGIN_PATH]: 0,
   [COMMAND.CLOSE_PATH]: 0,
@@ -42,4 +51,20 @@ export const FOLLOWED_BY: Readonly<Record<number, number>> = {
   [COMMAND.ROTATE]: 1,
   [COMMAND.GRADIENT_FILL_STYLE]: 8,
   [COMMAND.GRADIENT_LINE_STYLE]: 6,
+  [COMMAND.STILL]: 6,
+  [COMMAND.FILL_ELLIPSE]: 5,
+  [COMMAND.FILL_BAND]: 1,
 };
+/** Numbers a band takes for each of its stations: two points. */
+const STATION = 4;
+
+/** How many numbers follow the command at `i` of a list; nothing for one it doesn't know. */
+export function numbersAfter(
+  commands: readonly number[],
+  i: number,
+): number | undefined {
+  const fixed = FOLLOWED_BY[commands[i]];
+  return commands[i] === COMMAND.FILL_BAND
+    ? fixed + commands[i + 1] * STATION
+    : fixed;
+}

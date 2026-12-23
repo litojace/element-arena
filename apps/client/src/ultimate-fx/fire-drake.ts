@@ -1,3 +1,4 @@
+import { BandShape } from "../band-shape";
 import type { G } from "../fx-kits";
 import { smoothstep } from "../animation/fade-curves";
 import { FIRE } from "./flames";
@@ -69,16 +70,16 @@ function joints(path: DrakePath, head: number): Joint[] {
 }
 
 /**
- * The length from a to b, in as many pieces as its bend asks for: where it
- * folds back at the column's side its edge and stripes sweep round the turn.
+ * The way from a to b, in as many joints as its bend asks for, b the last:
+ * where it folds back at the column's side its edge and stripes sweep round
+ * the turn.
  */
-function swept(a: Joint, b: Joint): [Joint, Joint][] {
+function swept(a: Joint, b: Joint): Joint[] {
   const way = Math.atan2(a.ny, a.nx),
     turn = Math.atan2(a.nx * b.ny - a.ny * b.nx, a.nx * b.nx + a.ny * b.ny),
     n = Math.max(1, Math.ceil(Math.abs(turn) / BEND)),
     mix = (from: number, to: number, k: number) => from + (to - from) * k,
     at = (i: number): Joint => {
-      if (i === 0) return a;
       if (i === n) return b;
       const k = i / n;
       return {
@@ -90,8 +91,10 @@ function swept(a: Joint, b: Joint): [Joint, Joint][] {
         ny: Math.sin(way + turn * k),
       };
     };
-  return Array.from({ length: n }, (_, i) => [at(i), at(i + 1)]);
+  return Array.from({ length: n }, (_, i) => at(i + 1));
 }
+
+const stripe = new BandShape();
 
 /** One half of it: what is behind the column, or what is before it. */
 export function fireDrake(
@@ -116,25 +119,34 @@ export function fireDrake(
       x: j.x - j.ny * out * size,
       y: j.y + j.nx * out * size,
     });
-  const lengths = all
-    .slice(1)
-    .flatMap((b, i) => (lies(all[i], b) ? swept(all[i], b) : []));
+  // Each piece of it that shows in this half, end to end.
+  const pieces: Joint[][] = [];
+  for (let i = 1, going = false; i < all.length; i++) {
+    const a = all[i - 1],
+      b = all[i];
+    if (!lies(a, b)) {
+      going = false;
+      continue;
+    }
+    if (!going) pieces.push([a]);
+    going = true;
+    pieces[pieces.length - 1].push(...swept(a, b));
+  }
   // It winds one way only, so one side is its back all along: the upper one
   // in front of the column. Behind it only its dark flank shows.
   const strip = (color: number, from: number, to: number, grow = 0) => {
     g.fillStyle(color, alpha);
     // The outline thins with the tail, or it would end blunt.
     const edge = (j: Joint) => grow * Math.min(1, j.half / 3);
-    for (const [a, b] of lengths)
-      g.fillPoints(
-        [
-          side(a, a.half * from + edge(a)),
-          side(b, b.half * from + edge(b)),
-          side(b, b.half * to - edge(b)),
-          side(a, a.half * to - edge(a)),
-        ],
-        true,
-      );
+    for (const piece of pieces) {
+      stripe.begin();
+      for (const j of piece) {
+        const p = side(j, j.half * from + edge(j)),
+          q = side(j, j.half * to - edge(j));
+        stripe.add(p.x, p.y, q.x, q.y);
+      }
+      stripe.fill(g);
+    }
   };
   // Its mane: flames along the back, swept toward the tail.
   for (let i = all.length - 2; i > 1 && half === "before"; i -= 2) {
