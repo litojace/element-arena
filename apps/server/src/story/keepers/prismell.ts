@@ -93,7 +93,7 @@ const lanceAt = ({ arena }: RaidStoryContext, p: Fighter) =>
  */
 export const PRISMELL: StoryKeeper = {
   health: { trail: 2.3, encore: 1.8 },
-  encoreDamage: 1.4,
+  encoreDamage: 1.55,
   phase: grayIsAColor,
   hint: prismellAllies,
 };

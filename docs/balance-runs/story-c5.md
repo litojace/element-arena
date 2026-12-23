@@ -117,7 +117,7 @@ and the frailest body, and a duel of half a minute instead of over one.
 Measured again once the kit's rule PRs were merged into the branch (Turn
 mirror, the Keepers' own health and Encore damage, `encoreHealth` on a foe).
 The tables above are kept for how the numbers were first found. **These are
-the ones in the code now.**
+the ones in the code now**, but for the Keeper's Encore damage (the last section).
 
 ### Why the Keeper had to change
 
@@ -178,3 +178,26 @@ full-health fighter never goes down to it.
 The trail itself did not move (54 games a stage): Normal `t1` 70%, `t2` 33%,
 `t3` 41%, `t4` 13%, `t5` 94%, `t6` 7%, `s2` 33%; human-like 98%, 74%, 96%,
 81%, 100%, 74%, 91%.
+
+## 23 December, later: with main's 1.1 and the new "Turn mirror" (#1614)
+
+The branch took in the kit with main's 1.1 and #1614. Bots turn a mirror at
+the pace they always did, one step in 0.4 s; people's taps turn it faster.
+
+| Setting | Health   | Damage    | Bot        | Games | Wins    | Each set of seeds | Win time |
+| ------- | -------- | --------- | ---------- | ----- | ------- | ----------------- | -------- |
+| Trail   | x2.3     | x1        | Normal     | 54    | 96%     | -                 | 3:47     |
+| Trail   | x2.3     | x1        | Human-like | 54    | 98%     | -                 | 3:12     |
+| Encore  | x1.8     | x1.4      | Human-like | 216   | 75%     | 74 / 74 / 76 / 76 | 4:35     |
+| Encore  | x2.0     | x1.5      | Human-like | 108   | 61%     | 63 / 59           | 5:08     |
+| Encore  | **x1.8** | **x1.55** | Human-like | 216   | **68%** | 65 / 59 / 72 / 74 | 4:40     |
+| Encore  | **x1.8** | **x1.55** | Hard       | 54    | 54%     | -                 | 4:48     |
+
+Seeds 9000, 21000, 33000 and 45000 (the first two for 108 games, the first
+for 54). The trail stays. The Encore had come out above its 55 to 70%, so the
+Keeper hits a little harder there; more health would only have made it
+longer. Its hardest single hit is 70% of full health.
+
+The other Encores, on the same seeds as above (21000, 34000, 47000), 216
+games each, stay where they were: `t1` 67%, `t2` 67%, `t3` 62%, `t4` 64%,
+`t5` 63%, `t6` 58%, `s2` 64%.
