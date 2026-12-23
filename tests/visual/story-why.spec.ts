@@ -45,8 +45,6 @@ const ROOMS = [
   "c3-t2",
   "c4-t4",
 ];
-/** Those on chapter 1's trail, the map this spec opens: their cards too. */
-const CARDS = ROOMS.filter((id) => id.startsWith("c1-"));
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
 const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2", "c4-t4"];
 
@@ -221,7 +219,7 @@ for (const size of SIZES)
         await page.close();
       });
     for (const { visit, stateFor } of VISITS)
-      for (const stageId of CARDS)
+      for (const stageId of ROOMS)
         test(`${stageId}'s card says why, ${visit} (${lang} at ${size.name})`, async ({
           browser,
         }, info) => {
