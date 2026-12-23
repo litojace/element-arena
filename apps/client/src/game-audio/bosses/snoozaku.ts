@@ -43,11 +43,6 @@ export const SNOOZAKU_SOUNDS: BossSounds = {
     ring: { clips: ["ring-1", "ring-2", "ring-3"], db: GAME_LEVEL.moment },
     pop: { clips: ["pop-1", "pop-2", "pop-3"], db: -22 },
     dream: { clips: ["dream"], db: GAME_LEVEL.moment - 1 },
-    "dream-step": {
-      clips: ["step-1", "step-2", "step-3", "step-4", "step-5", "step-6"],
-      db: GAME_LEVEL.moment - 1,
-      pick: "nth",
-    },
     nightmare: { clips: ["nightmare"], db: GAME_LEVEL.moment + 1 },
   },
 };
