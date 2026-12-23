@@ -15,3 +15,12 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `11-frames-zoom.png`: the crests, the lantern, the rainbow, the tail tip and a pearl, card pixels enlarged 4x.
 
 12-frames-small-fixes.png: the four small marks after the fix, player card at 1440x900, 4x: Inkwell's lantern on its bracket, Inkwell's tail out from behind the portrait, Promenade's half sun, Candlewax's ink line over the glow.
+
+## The trails of chapters 6 and 7 (branches claude/story-trail-c6 and claude/story-trail-c7)
+
+- `27-trail-c6-667.jpg`, `28-trail-c6-844.jpg`: chapter 6's eight stages on the real map, English.
+- `29-trail-c6-stops-3x.jpg`: all nine stops without the map's controls, cut from the shipped pictures and enlarged 2.4x, the far layer shifted as the game shifts it.
+- `30-trail-c6-es-667.jpg`, `31-trail-c6-vi-667.jpg`: the same stages in Spanish and Vietnamese.
+- `32-trail-c7-667.jpg`, `33-trail-c7-844.jpg`, `37-trail-c7-1440.jpg`: chapter 7's eight stages on the real map, English.
+- `34-trail-c7-stops-3x.jpg`: its nine stops, made as 29.
+- `35-trail-c7-es-667.jpg`, `36-trail-c7-vi-667.jpg`: the same stages in Spanish and Vietnamese.
