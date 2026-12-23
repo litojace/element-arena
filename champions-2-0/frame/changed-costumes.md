@@ -28,3 +28,5 @@ Compared layer by layer, front, side and back, at rest. Every champion's ground 
 Added in 24ccf742b: the back ring of Duskveil Goldmend and Duskveil Eclipse in profile (an effect, not a layer).
 
 Changed in 5b8c992ec: halcyra-arirang, mystowl-arirang, shadopus-grand-prix, terradon-world-shell, mossloth-moonbloom (cord-mic-horns-4x.png).
+
+Changed in 607a13b5d: terradon-hon-viet, mystowl-oracle (from Stage II), mystowl-psi-core, lumoth-starweaver (from Stage II) (sword-capes-4x.png).
