@@ -114,3 +114,10 @@ All 79 pages in Vietnamese at 667x375 (`d68eb8833`), two pictures a page: the
 approved one from `26-whole-chapter` on the left, the same page with Reduce
 motion on at the right. There the falling stones aren't drawn, but the crack,
 the heap and the people they fell on are, and the hums stay on the page.
+
+## 30-you-are-there
+
+The two pages of Plan A that had no YOU in them, with YOU back (`648d3ab79`),
+at 667x375. `six-languages.webp`: the plan on top, "It's only a copy" below;
+Vietnamese, English, Spanish, then Japanese, Korean, Chinese. Pages 13 and 17
+of `26-whole-chapter/` are these too.
