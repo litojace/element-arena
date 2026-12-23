@@ -294,6 +294,7 @@ export const NIGHT: ComicPage[] = [
               width: 13,
               tilt: 48,
               tucked: true,
+              fillsHands: true,
             },
             spot: { x: 38, bottom: ROW.landing, height: 38 },
           },

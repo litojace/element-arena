@@ -26,6 +26,7 @@ export const ORDER_UNDER_ARM: ThingInHand = {
   width: 40,
   tilt: -10,
   tucked: true,
+  fillsHands: true,
 };
 /** The same scroll across its chest, for someone who shows they have it. */
 export const ORDER_ON_CHEST: ThingInHand = {
