@@ -1,7 +1,8 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { easeIn, easeOut, hash, life, mix, pop, span } from "./fx-timing";
-import { limb, solidShape } from "./signature/shapes";
+import { aboveFloor } from "./signature/pens";
+import { limb, solidShape, type Pt } from "./signature/shapes";
 
 /**
  * The raid bosses' entrances, drawn over the greeting (t seconds in) behind
@@ -95,8 +96,10 @@ function inkpurr(g: G, x: number, y: number, sc: number, t: number) {
   const gy = floorOf(y, sc);
   const drop = span(t, 0, 0.22);
   if (drop < 1) {
-    const cy = gy - 150 * sc * (1 - easeIn(drop));
-    g.fillStyle(0x231a3d, 1)
+    // It gathers under the fighter's health bar, then falls.
+    const cy = gy - 82 * sc * (1 - easeIn(drop)),
+      shown = span(t, 0, 0.08);
+    g.fillStyle(0x231a3d, shown)
       .fillCircle(x, cy, 8 * sc)
       .fillTriangle(
         x - 7.5 * sc,
@@ -106,8 +109,12 @@ function inkpurr(g: G, x: number, y: number, sc: number, t: number) {
         x,
         cy - 20 * sc,
       );
-    g.lineStyle(1.4 * sc, 0x9c7bff, 0.9).strokeCircle(x, cy, 8 * sc);
-    g.fillStyle(0xc9b6ff, 0.9).fillCircle(x - 2.6 * sc, cy - 2 * sc, 2 * sc);
+    g.lineStyle(1.4 * sc, 0x9c7bff, 0.9 * shown).strokeCircle(x, cy, 8 * sc);
+    g.fillStyle(0xc9b6ff, 0.9 * shown).fillCircle(
+      x - 2.6 * sc,
+      cy - 2 * sc,
+      2 * sc,
+    );
   }
   const pool = easeOut(span(t, 0.2, 0.42)) * (1 - easeIn(span(t, 1.58, 1.9)));
   if (pool > 0.02) {
@@ -189,73 +196,66 @@ function inkpurr(g: G, x: number, y: number, sc: number, t: number) {
         flicker,
       );
   }
-  // The little ink cat beside the fighter, Inkpurr itself: it pops up out
-  // of the ink, blinks its lantern eyes, flicks its crescent-moon tail and
-  // sinks back.
-  const peek = pop(span(t, 0.45, 0.65)) * (1 - easeIn(span(t, 1.1, 1.35)));
-  if (peek > 0.02) {
-    const cx = x + 50 * sc,
-      cy = gy - 1 * sc,
-      s = sc * 1.45 * peek,
-      flick = Math.sin(t * 7) * 2 * s;
-    // Tail, curling up behind it to a crescent moon.
-    g.lineStyle(3 * s, 0x231a3d, 1)
-      .lineBetween(cx + 8 * s, cy - 4 * s, cx + 14 * s, cy - 12 * s)
-      .lineBetween(cx + 14 * s, cy - 12 * s, cx + 13 * s + flick, cy - 19 * s);
-    g.fillStyle(0xffd65b, 1).fillCircle(
-      cx + 13 * s + flick,
-      cy - 22 * s,
-      3.6 * s,
+  const peek = pop(span(t, 0.45, 0.65)),
+    sunk = easeIn(span(t, 1.08, 1.4));
+  if (peek > 0.02 && sunk < 1)
+    // It goes down whole, its tail folding in behind it, the ink closing over.
+    inkCat(
+      aboveFloor(g, gy + 2 * sc),
+      { x: x + (50 - 8 * sunk) * sc, y: gy + (34 * sunk - 1) * sc },
+      sc,
+      1.45 * peek,
+      t,
+      1 - Math.min(1, sunk * 2.5),
     );
-    g.fillStyle(0x231a3d, 1).fillCircle(
-      cx + 14.6 * s + flick,
-      cy - 23.2 * s,
-      3 * s,
-    );
-    g.fillStyle(0x231a3d, 1).fillEllipse(cx, cy - 6 * s, 22 * s, 16 * s);
-    g.fillTriangle(
-      cx - 10 * s,
-      cy - 9 * s,
-      cx - 3 * s,
-      cy - 12 * s,
-      cx - 8 * s,
-      cy - 20 * s,
-    );
-    g.fillTriangle(
-      cx + 10 * s,
-      cy - 9 * s,
-      cx + 3 * s,
-      cy - 12 * s,
-      cx + 8 * s,
-      cy - 20 * s,
-    );
-    g.lineStyle(1.2 * sc, 0x9c7bff, 0.85).strokeEllipse(
-      cx,
-      cy - 6 * s,
-      22 * s,
-      16 * s,
-    );
-    g.strokeTriangle(
-      cx - 10 * s,
-      cy - 9 * s,
-      cx - 3 * s,
-      cy - 12 * s,
-      cx - 8 * s,
-      cy - 20 * s,
-    );
-    g.strokeTriangle(
-      cx + 10 * s,
-      cy - 9 * s,
-      cx + 3 * s,
-      cy - 12 * s,
-      cx + 8 * s,
-      cy - 20 * s,
-    );
-    const blink = t > 0.86 && t < 0.94 ? 0.15 : 1;
-    g.fillStyle(0xffd65b, 1)
-      .fillEllipse(cx - 4 * s, cy - 8 * s, 3.6 * s, 4.4 * s * blink)
-      .fillEllipse(cx + 4 * s, cy - 8 * s, 3.6 * s, 4.4 * s * blink);
-  }
+}
+
+/**
+ * The little ink cat beside the fighter, Inkpurr itself: it pops up out of
+ * the ink, blinks its lantern eyes and flicks its crescent-moon tail.
+ */
+function inkCat(
+  g: G,
+  at: Pt,
+  sc: number,
+  size: number,
+  t: number,
+  /** How far its tail is up, 0 folded behind it to 1. */
+  tail: number,
+) {
+  const s = sc * size,
+    tip = {
+      x: mix(3, 13 + Math.sin(t * 7) * 2, tail),
+      y: mix(-10, -22, tail),
+    },
+    to = (x: number, y: number): Pt => ({ x: at.x + x * s, y: at.y + y * s }),
+    blob = (x: number, y: number, w: number, h = w) =>
+      g.fillEllipse(at.x + x * s, at.y + y * s, w * s, h * s),
+    ears = [-1, 1].map((side) => [
+      to(side * 10, -9),
+      to(side * 3, -12),
+      to(side * 8, -20),
+    ]),
+    head = Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * Math.PI * 2;
+      return to(11 * Math.cos(a), 8 * Math.sin(a) - 6);
+    });
+  // Tail, curling up behind it to a crescent moon.
+  g.lineStyle(3 * s, 0x231a3d, 1).strokePoints([
+    to(mix(4, 8, tail), -4),
+    to(mix(5, 14, tail), mix(-7, -12, tail)),
+    to(tip.x, tip.y + 3),
+  ]);
+  g.fillStyle(0xffd65b, 1);
+  blob(tip.x, tip.y, 7.2);
+  g.fillStyle(0x231a3d, 1);
+  blob(tip.x + 1.6, tip.y - 1.2, 6);
+  for (const part of [head, ...ears]) g.fillPoints(part, true);
+  g.lineStyle(1.2 * sc, 0x9c7bff, 0.85);
+  for (const part of [head, ...ears]) g.strokePoints(part, true);
+  g.fillStyle(0xffd65b, 1);
+  for (const side of [-1, 1])
+    blob(side * 4, -8, 3.6, t > 0.86 && t < 0.94 ? 0.66 : 4.4);
 }
 
 /** The raid entrances that draw (ids are the old boss names: CLAUDE.md). */
