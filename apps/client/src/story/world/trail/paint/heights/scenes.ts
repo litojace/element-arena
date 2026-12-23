@@ -9,6 +9,8 @@ import { far, near, type SceneItem } from "../scene-item";
 
 /** Facing the other way. */
 const turned = (item: SceneItem): SceneItem => ({ ...item, flip: true });
+/** In the gap between two scenes: beside its house, never behind it. */
+const inGap = (item: SceneItem): SceneItem => ({ ...item, between: true });
 
 export const HEIGHTS_SCENES = {
   // The dock: Skye's airship moored off it to two posts on its far edge
@@ -20,14 +22,15 @@ export const HEIGHTS_SCENES = {
     far("barrel", -205, -12),
     far("barrel", -178, -10, 0.85, "cargo"),
     far("roseHouse", 182, 8, 1, "houses"),
-    far("puffTree", 160, 74, 0.8),
     near("coil", -160, -4),
     near("crystals", 150, 12, 0.8),
   ],
   // The street: round houses, everyone asleep mid-errand.
   pillowPort: [
     far("mintHouse", -182, 6, 1, "houses"),
-    far("puffTree", -160, 74, 0.8),
+    // One tree for this house and the dock's, between the two, clear of
+    // the nightcap on the dock's chimney.
+    inGap(far("puffTree", -246, 80, 0.56)),
     far("puffTree", 134, 14, 0.9),
     // Set down on the way home, and slept on the spot.
     near("barrel", -164, 14, 1.15),
@@ -53,7 +56,7 @@ export const HEIGHTS_SCENES = {
   // it, where the comic about bringing them back is read.
   shepherds: [
     far("lilacHouse", -182, 8, 1),
-    far("puffTree", -166, 76, 0.75),
+    inGap(far("puffTree", -246, 76, 0.62)),
     turned(far("streetLamp", 142, 8, 0.95)),
     near("crystals", 146, 12, 0.8),
     far("lostDreams", 252, 46),
