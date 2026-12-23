@@ -1,0 +1,381 @@
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+index 9d6f5610b..fc0872b21 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -1845,7 +1845,9 @@ export class FighterRig {
+     this.drawUltReady(pose, state, x, ground, now, dt, false);
+     // ---- Cast glyph: the element sigil where the move leaves. It eases in
+     // over about 80 ms and out over 120 ms (keeping its size as it goes).
+-    const casting = attack || !!pose.charging;
++    // Not while the hand it is in is out of sight (a shell, a tunnel).
++    const tucked = !!pose.shell || !!pose.mound,
++      casting = !tucked && (attack || !!pose.charging);
+     if (casting) this.castRadius = skill === 3 ? 12 : skill === 1 ? 9 : 6;
+     this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
+     if (this.castLit > 0) {
+diff --git a/apps/client/src/ultimate-fx/kraken-grasp.ts b/apps/client/src/ultimate-fx/kraken-grasp.ts
+index 06404d855..bbf8c7c71 100644
+--- a/apps/client/src/ultimate-fx/kraken-grasp.ts
++++ b/apps/client/src/ultimate-fx/kraken-grasp.ts
+@@ -11,6 +11,7 @@ import {
+   type G,
+   type Shot,
+ } from "../fx-kits";
++import { fillQuad } from "../graphics-list/band-shape";
+ import { drawnMemory } from "./drawn-memory";
+ import { floorEdge } from "./floor-edge";
+ import { inkPool, type InkSpill } from "./ink-pool";
+@@ -46,6 +47,52 @@ function roots(a: Ability, x: number, y: number, angle: number) {
+   });
+ }
+ 
++/** How far in from its straight sides the dusk is at its full strength. */
++export const DUSK_IN = 34;
++/**
++ * Dusk over the slice of floor it takes from. It comes in softly from the
++ * straight sides, which run through the caster: a hard one looks like a cut
++ * across its body. The round side is hard, under the edge drawn on it.
++ */
++export function duskOver(
++  g: G,
++  { x, y, r, angle, half }: Pick<InkSpill, "x" | "y" | "r" | "angle" | "half">,
++  alpha: number,
++) {
++  const on = (way: number, d: number) =>
++      [x + Math.cos(way) * d, y + Math.sin(way) * d] as const,
++    // The same slice, its sides moved in: where they meet, and where they end.
++    inner = half - Math.asin(DUSK_IN / r),
++    tip = on(angle, DUSK_IN / Math.sin(half));
++  g.fillStyle(ARM.ink, alpha)
++    .beginPath()
++    .moveTo(...tip)
++    .arc(x, y, r, angle - inner, angle + inner)
++    .closePath()
++    .fillPath();
++  for (const side of [-1, 1]) {
++    // The plain style first: Phaser's Canvas renderer knows no other.
++    g.fillStyle(ARM.ink, alpha / 2).fillGradientStyle(
++      ARM.ink,
++      ARM.ink,
++      ARM.ink,
++      ARM.ink,
++      0,
++      0,
++      alpha,
++      alpha,
++    );
++    fillQuad(
++      g,
++      x,
++      y,
++      ...tip,
++      ...on(angle + side * inner, r),
++      ...on(angle + side * half, r),
++    );
++  }
++}
++
+ /** The floor it takes from: dusk over all of it, and its true edge. */
+ function reachEdge(
+   fx: Fx,
+@@ -62,8 +109,7 @@ function reachEdge(
+     to = angle + half,
+     g = fx.floorSolid;
+   fx.essential(() => {
+-    g.fillStyle(ARM.ink, dusk * alpha).slice(x, y, a.range, from, to);
+-    g.fillPath();
++    duskOver(g, { x, y, r: a.range, angle, half }, dusk * alpha);
+     for (const [width, tone, share] of [
+       [6.5, ARM.ink, 0.5],
+       [3.5, color, 1],
+diff --git a/tests/unit/cast-glyph-tucked.test.ts b/tests/unit/cast-glyph-tucked.test.ts
+new file mode 100644
+index 000000000..a85187cef
+--- /dev/null
++++ b/tests/unit/cast-glyph-tucked.test.ts
+@@ -0,0 +1,42 @@
++import { describe, expect, it, vi } from "vitest";
++import type { CharacterId } from "@arena/shared";
++import { FighterRig } from "../../apps/client/src/animation/rig";
++import { rigAssets } from "../../apps/client/src/animation/assets";
++import type { AnimationPose } from "../../apps/client/src/animation/controller";
++import { fakeChildren } from "./fake-children";
++import { fakeObject } from "./fake-object";
++
++/**
++ * The light in a caster's hand shows only while the hand does. It floated
++ * beside Terradon's shell and over Pangrove's mound of earth (23 Dec).
++ */
++
++vi.mock("phaser", () => ({ default: {} }));
++
++/** How lit the hand is, 0 to 1, after half a second in a pose. */
++function handLit(id: CharacterId, pose: Partial<AnimationPose>) {
++  const scene = {
++    time: { now: 0 },
++    textures: { exists: () => true },
++    add: {
++      container: () => fakeObject({ ...fakeChildren() }),
++      graphics: () => fakeObject(),
++      image: () => fakeObject(),
++    },
++  };
++  const rig = new FighterRig(scene as any, id, rigAssets(id, undefined));
++  const rest = { hp: 100, speed: 0, angle: 0, dash: false, jump: false };
++  for (let now = 0; now <= 500; now += 16)
++    rig.render({ ...rest, ...pose }, 200, 174, now, 1, false);
++  return rig["castLit"];
++}
++
++describe("the light in a caster's hand", () => {
++  it.each([
++    ["terradon", { shell: true }],
++    ["pangrove", { mound: { churn: 0, heading: 0 } }],
++  ] as const)("goes while %s's hand is out of sight", (id, hidden) => {
++    expect(handLit(id, { charging: true })).toBe(1);
++    expect(handLit(id, { charging: true, ...hidden })).toBe(0);
++  });
++});
+diff --git a/tests/unit/drawn-layer.ts b/tests/unit/drawn-layer.ts
+new file mode 100644
+index 000000000..2be81d87a
+--- /dev/null
++++ b/tests/unit/drawn-layer.ts
+@@ -0,0 +1,51 @@
++import { afterAll, beforeAll } from "vitest";
++import { COMMAND } from "../../apps/client/src/graphics-list/commands";
++import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
++import { setStillCutter } from "../../apps/client/src/graphics-list/stills";
++import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
++
++const draw = commandDrawer(phaserLib);
++beforeAll(() => setStillCutter(phaserLib, draw));
++afterAll(() => setStillCutter(phaserLib));
++
++/**
++ * A layer the game's own renderer reads, for a unit test: `corners` are those
++ * of every triangle it then draws, with how strong it is there.
++ */
++export function drawnLayer() {
++  const list: number[] = [],
++    push =
++      (command: number) =>
++      (...numbers: number[]) => (list.push(command, ...numbers), g),
++    g: any = {
++      scene: { sys: { game: { renderer: { type: 2 } } } },
++      commandBuffer: list,
++      fillStyle: push(COMMAND.FILL_STYLE),
++      fillGradientStyle: (...a: number[]) => (
++        list.push(COMMAND.GRADIENT_FILL_STYLE, ...a.slice(4), ...a.slice(0, 4)),
++        g
++      ),
++      beginPath: push(COMMAND.BEGIN_PATH),
++      moveTo: push(COMMAND.MOVE_TO),
++      arc: (x: number, y: number, r: number, from: number, to: number) => (
++        list.push(COMMAND.ARC, x, y, r, from, to, 0, 0),
++        g
++      ),
++      closePath: push(COMMAND.CLOSE_PATH),
++      fillPath: push(COMMAND.FILL_PATH),
++    };
++  const corners = () => {
++    const { p, flushed } = pipeline();
++    draw(list, p, new TransformMatrix(), 1);
++    p.flush();
++    return flushed.flatMap(({ vertices }) => {
++      const at = new Float32Array(Uint32Array.from(vertices).buffer);
++      return Array.from({ length: vertices.length / 7 }, (_, n) => ({
++        x: at[n * 7],
++        y: at[n * 7 + 1],
++        alpha: (vertices[n * 7 + 6] >>> 24) / 255,
++      }));
++    });
++  };
++  return { g, corners };
++}
+diff --git a/tests/unit/fake-object.ts b/tests/unit/fake-object.ts
+new file mode 100644
+index 000000000..e58ac2120
+--- /dev/null
++++ b/tests/unit/fake-object.ts
+@@ -0,0 +1,22 @@
++/**
++ * Any Phaser object, for a rig in a unit test: every call answers with
++ * itself. `own` gives it calls and values of its own.
++ */
++export function fakeObject(own: Record<string, unknown> = {}) {
++  Object.assign(own, { x: 0, y: 0, scaleX: 1, scaleY: 1, alpha: 1 });
++  own.visible = true;
++  own.texture ??= { key: "" };
++  own.frame = { source: { resolution: 1 } };
++  const object: any = new Proxy(own, {
++    get: (_, name: string) => {
++      if (name in own) return own[name];
++      if (name === "setFrame" || name === "then") return undefined;
++      return (...args: any[]) => {
++        if (name === "setTexture") own.texture = { key: args[0] };
++        if (name === "setVisible") own.visible = args[0];
++        return object;
++      };
++    },
++  });
++  return object;
++}
+diff --git a/tests/unit/kraken-dusk.test.ts b/tests/unit/kraken-dusk.test.ts
+new file mode 100644
+index 000000000..5919df966
+--- /dev/null
++++ b/tests/unit/kraken-dusk.test.ts
+@@ -0,0 +1,42 @@
++import { describe, expect, it } from "vitest";
++import { CHARACTERS, ULT_SLOT } from "@arena/shared";
++import {
++  DUSK_IN,
++  duskOver,
++} from "../../apps/client/src/ultimate-fx/kraken-grasp";
++import { drawnLayer } from "./drawn-layer";
++
++/**
++ * The dusk of Kraken Grasp's warning came to a hard straight side through its
++ * caster, which looked like a cut across its body (23 Dec).
++ */
++describe("the dusk over the floor Kraken Grasp takes from", () => {
++  const { range: r, arc } = CHARACTERS.shadopus.skills[ULT_SLOT],
++    half = Math.acos(arc ?? 0),
++    AT = { x: 300, y: 200 },
++    FULL = 0.4;
++
++  it.each([0, Math.PI / 2, -2.2])(
++    "comes in from its sides, aimed %s",
++    (angle) => {
++      const { g, corners } = drawnLayer();
++      duskOver(g, { ...AT, r, angle, half }, FULL);
++      const drawn = corners();
++      expect(drawn.length).toBeGreaterThan(12);
++      let far = 0;
++      for (const { x, y, alpha } of drawn) {
++        const [dx, dy] = [x - AT.x, y - AT.y],
++          // How far in front of the straight side through the caster it is.
++          ahead = dx * Math.cos(angle) + dy * Math.sin(angle);
++        expect(ahead).toBeGreaterThan(-0.01);
++        expect(Math.hypot(dx, dy)).toBeLessThan(r + 0.01);
++        expect(
++          Math.abs(alpha - FULL * Math.min(1, ahead / DUSK_IN)),
++        ).toBeLessThan(1.5 / 255);
++        far = Math.max(far, ahead);
++      }
++      // All the way out to its true edge.
++      expect(far).toBeGreaterThan(r - 0.5);
++    },
++  );
++});
+diff --git a/tests/unit/rig-light-order.test.ts b/tests/unit/rig-light-order.test.ts
+index 8b8d85f23..be6b6f9ce 100644
+--- a/tests/unit/rig-light-order.test.ts
++++ b/tests/unit/rig-light-order.test.ts
+@@ -4,6 +4,7 @@ import { FighterRig } from "../../apps/client/src/animation/rig";
+ import { rigAssets } from "../../apps/client/src/animation/assets";
+ import type { AnimationPose } from "../../apps/client/src/animation/controller";
+ import { fakeChildren } from "./fake-children";
++import { fakeObject } from "./fake-object";
+ 
+ /**
+  * A costume's light lies on the part it lights, under every part drawn over
+@@ -16,26 +17,6 @@ import { fakeChildren } from "./fake-children";
+ 
+ vi.mock("phaser", () => ({ default: {} }));
+ 
+-/** Any Phaser object: every call answers with itself. */
+-function fakeObject(own: Record<string, unknown> = {}) {
+-  Object.assign(own, { x: 0, y: 0, scaleX: 1, scaleY: 1, alpha: 1 });
+-  own.visible = true;
+-  own.texture ??= { key: "" };
+-  own.frame = { source: { resolution: 1 } };
+-  const object: any = new Proxy(own, {
+-    get: (_, name: string) => {
+-      if (name in own) return own[name];
+-      if (name === "setFrame" || name === "then") return undefined;
+-      return (...args: any[]) => {
+-        if (name === "setTexture") own.texture = { key: args[0] };
+-        if (name === "setVisible") own.visible = args[0];
+-        return object;
+-      };
+-    },
+-  });
+-  return object;
+-}
+-
+ const REST: AnimationPose = {
+   hp: 100,
+   speed: 0,
+diff --git a/tests/unit/wet-sheet.test.ts b/tests/unit/wet-sheet.test.ts
+index 82a6e7ec9..8655065d9 100644
+--- a/tests/unit/wet-sheet.test.ts
++++ b/tests/unit/wet-sheet.test.ts
+@@ -1,7 +1,4 @@
+-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+-import { COMMAND } from "../../apps/client/src/graphics-list/commands";
+-import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
+-import { setStillCutter } from "../../apps/client/src/graphics-list/stills";
++import { describe, expect, it } from "vitest";
+ import { laneAt } from "../../apps/client/src/ultimate-fx/lane";
+ import {
+   wetAt,
+@@ -9,7 +6,7 @@ import {
+   wetSheet,
+   wetSides,
+ } from "../../apps/client/src/ultimate-fx/wet-sheet";
+-import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
++import { drawnLayer } from "./drawn-layer";
+ 
+ type Shape = { alpha: number[]; x: number[]; y: number[] };
+ /** Records each triangle filled, with the alphas in force. */
+@@ -33,39 +30,6 @@ function recorder() {
+   return { g, shapes };
+ }
+ 
+-/** A layer the game's own renderer reads, and each corner it then draws. */
+-function drawnLayer() {
+-  const list: number[] = [],
+-    g: any = {
+-      scene: { sys: { game: { renderer: { type: 2 } } } },
+-      commandBuffer: list,
+-      fillStyle: (color: number, a: number) => (
+-        list.push(COMMAND.FILL_STYLE, color, a),
+-        g
+-      ),
+-      fillGradientStyle: (...a: number[]) => (
+-        list.push(COMMAND.GRADIENT_FILL_STYLE, ...a.slice(4), ...a.slice(0, 4)),
+-        g
+-      ),
+-    };
+-  const corners = () => {
+-    const { p, flushed } = pipeline();
+-    draw(list, p, new TransformMatrix(), 1);
+-    p.flush();
+-    return flushed.flatMap(({ vertices }) => {
+-      const at = new Float32Array(Uint32Array.from(vertices).buffer);
+-      return Array.from({ length: vertices.length / 7 }, (_, n) => ({
+-        along: at[n * 7],
+-        alpha: (vertices[n * 7 + 6] >>> 24) / 255,
+-      }));
+-    });
+-  };
+-  return { g, corners };
+-}
+-const draw = commandDrawer(phaserLib);
+-beforeAll(() => setStillCutter(phaserLib, draw));
+-afterAll(() => setStillCutter(phaserLib));
+-
+ describe("the wet floor behind the wave", () => {
+   // Along x from (0, 0): x is how far along, y how far across.
+   const lane = laneAt(0, 0, 0, 100),
+@@ -108,7 +72,7 @@ describe("the wet floor behind the wave", () => {
+     const drawn = corners();
+     // Three pieces of two triangles.
+     expect(drawn).toHaveLength(18);
+-    for (const { along, alpha } of drawn)
++    for (const { x: along, alpha } of drawn)
+       expect(Math.abs(alpha - 0.34 * wetAt(age(along)))).toBeLessThan(1 / 255);
+   });
+ 
