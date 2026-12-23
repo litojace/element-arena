@@ -175,7 +175,7 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             who: "you",
             pose: "idle",
             facing: "left",
-            turns: [{ at: 3000, facing: "right" }],
+            turns: [{ at: 3400, facing: "right" }],
             spot: { x: 38, bottom: ROW.dock, height: 34 },
           },
           {
@@ -193,7 +193,8 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             left: 3,
             right: 63,
             top: 5,
-            at: 900,
+            // Once the camera has it: its tail doesn't follow the move.
+            at: 1500,
           },
           {
             who: "barnacle",
@@ -202,7 +203,7 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             left: 34,
             right: 35,
             top: 14,
-            at: 3200,
+            at: 3600,
           },
         ],
       },

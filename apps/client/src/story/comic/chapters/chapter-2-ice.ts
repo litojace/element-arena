@@ -2,6 +2,7 @@
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
+import { rideDown, type RidePoint, type RideTimes } from "./chapter-2-ride";
 import { WAVE_AT } from "./chapter-2-slide";
 
 const SLIDE = { picture: "shallows-slide", spot: WAVE_AT };
@@ -27,30 +28,53 @@ const AT_THE_TOP: ComicActor[] = [
   },
 ];
 
-/** `rider` from its place up there down the ice, `x` across and `up` below. */
-const slidDown = (
+/** The slide's ridge from under Glacelle on, to where the ice runs out flat:
+ *  the lane a rider is on, a little inside the edge. */
+const RIDGE: RidePoint[] = [
+  { x: 66, bottom: 61 },
+  { x: 69.5, bottom: 58.5 },
+  { x: 73, bottom: 53.4 },
+  { x: 76.4, bottom: 46 },
+  { x: 79.9, bottom: 38.5 },
+  { x: 83.4, bottom: 32 },
+  { x: 86.9, bottom: 26.8 },
+  { x: 88, bottom: 25.4 },
+  { x: 90.3, bottom: 22.9 },
+  { x: 95, bottom: 19.4 },
+];
+
+/**
+ * `rider` from its place up there down the ridge, to its point at `to`. One
+ * that sits wide sits `lower`: the ice falls away under its front feet.
+ */
+function slidDown(
   rider: ComicActor,
-  at: number,
-  { x, up }: { x: number; up: number },
-): ComicActor => ({
-  ...rider,
-  // Its name would come down ahead of it.
-  tag: false,
-  // The ice is wide down there.
-  onWide: undefined,
-  begins: { x: -x, up: -up },
-  legs: [{ at, ms: 1300, to: { x: 0, up: 0 } }],
-  spot: {
-    ...rider.spot,
-    x: rider.spot.x + x,
-    bottom: rider.spot.bottom + up,
-  },
-});
+  { to, lower = 0, ...ride }: { to: number; lower?: number } & RideTimes,
+): ComicActor {
+  const { x, bottom } = rider.spot;
+  const line = [
+    { x, bottom },
+    ...RIDGE.filter((point) => point.x > x && point.x <= to).map((point) => ({
+      ...point,
+      bottom: point.bottom - lower,
+    })),
+  ];
+  const end = line[line.length - 1];
+  return {
+    ...rider,
+    // Its name would come down ahead of it.
+    tag: false,
+    onWide: undefined,
+    noShadow: "the ground tips",
+    begins: { x: x - end.x, up: bottom - end.bottom },
+    legs: rideDown(line, { ...ride, pace: "runsOut" }),
+    spot: { ...rider.spot, ...end },
+  };
+}
 const [YOU, GLACELLE] = AT_THE_TOP;
 const DOWN_THE_ICE = [
-  slidDown(YOU, 750, { x: 21.5, up: -39 }),
-  // (Its tip on the ice, not on the ice's far edge: half its shadow lay past.)
-  slidDown(GLACELLE, 600, { x: 27, up: -42 }),
+  slidDown(YOU, { to: 88, lower: 2.4, at: 750, ms: 1500 }),
+  slidDown(GLACELLE, { to: 95, at: 600, ms: 1500 }),
 ];
 
 /** On its boulder of ice, you on the ice beside it. */

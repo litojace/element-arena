@@ -5,6 +5,7 @@
 import { fartherBack, ROW } from "../backdrops/shallows-ground";
 import type { ComicPage } from "../comic-types";
 import { ORDER_ON_CHEST } from "./chapter-2";
+import { rideDown, type RidePoint } from "./chapter-2-ride";
 import { fallingSplash } from "./chapter-2-splash";
 
 /** Where the friends wait on the dry court (11), well behind the two. */
@@ -16,6 +17,21 @@ const SIT = {
   glacelle: { x: 65, bottom: ROW.island, height: 34 },
   you: { x: 77, bottom: ROW.island, height: 30 },
 } as const;
+
+/** Where Tidelotl ends its ride (13), and the ridge of the small slide on the
+ *  way there, from the crest on. On its belly it lies lower than it stands. */
+const IN_THE_WATER = { x: 90, bottom: 6 };
+const RAMP: RidePoint[] = [
+  { x: 73.5, bottom: 23 },
+  { x: 75.5, bottom: 21.3 },
+  { x: 77.6, bottom: 19.3 },
+  { x: 79, bottom: 17.8 },
+  { x: 81, bottom: 15.2 },
+  { x: 83, bottom: 12.3 },
+  { x: 85, bottom: 9.5 },
+  { x: 87, bottom: 7.4 },
+  IN_THE_WATER,
+];
 
 export const TIDE_BACK: ComicPage[] = [
   {
@@ -437,15 +453,15 @@ export const TIDE_BACK: ComicPage[] = [
             begins: { x: -20, up: 13 },
             // Up onto the crest, then down.
             legs: [
-              { at: 1300, ms: 350, to: { x: -16.5, up: 20 }, leap: 3 },
-              { at: 1650, ms: 700, to: { x: 0, up: 0 } },
+              { at: 1300, ms: 350, to: { x: -16.5, up: 17 }, leap: 5 },
+              ...rideDown(RAMP, { at: 1650, ms: 700, pace: "faster" }),
             ],
             beats: [{ at: 1650, pose: "dash" }],
             // Afloat on its belly, looking back at them.
             holds: [{ at: 2300, pose: "sit" }],
             turns: [{ at: 2700, facing: "left" }],
             noShadow: "in the water",
-            spot: { x: 90, bottom: 6, height: 28 },
+            spot: { ...IN_THE_WATER, height: 28 },
           },
         ],
         sounds: [

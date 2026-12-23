@@ -120,7 +120,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4000,
-        cues: [{ at: 500, cue: "cheer" }],
+        cues: [{ at: 750, cue: "cheer" }],
         // A little closer to them.
         camera: {
           from: AT_THE_SLIDE,
@@ -132,8 +132,8 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           ...WATCHING,
           {
             ...FLURRY,
-            moods: [{ at: 300, mood: "happy" }],
-            holds: [{ at: 300, pose: "victory" }],
+            moods: [{ at: 650, mood: "happy" }],
+            holds: [{ at: 650, pose: "victory" }],
           },
           GLACELLE,
         ],
@@ -145,7 +145,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             bottom: 13,
             tilt: -6,
             size: "soft",
-            at: 1300,
+            at: 1500,
             drift: true,
           },
         ],
@@ -157,7 +157,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             left: 14,
             right: 58,
             top: 24,
-            at: 400,
+            at: 750,
           },
           {
             who: "glacelle",
@@ -165,7 +165,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
             left: 40,
             right: 22,
             top: 14,
-            at: 1700,
+            at: 2000,
           },
         ],
       },
