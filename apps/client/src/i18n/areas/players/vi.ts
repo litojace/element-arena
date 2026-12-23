@@ -199,7 +199,7 @@ const lines: Lines<typeof players> = {
   "players.friends.joinRoom": "Vào phòng của {name}",
   "players.friends.watch": "Xem",
   "players.friends.watchMatch": "Xem trận của {name}",
-  "players.friends.inParty": "Cùng đội",
+  "players.friends.inParty": "Cùng tổ đội",
   "players.friends.inYourRoom": "Cùng phòng",
   "players.friends.block": "Chặn",
   "players.friends.blockWho": "Chặn {name}",
