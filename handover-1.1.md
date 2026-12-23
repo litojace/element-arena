@@ -1,13 +1,13 @@
 # Bàn giao 1.1 cho owner
 
-**Đừng bao giờ gắn build 578 hoặc 579 vào trang 1.1.** 578 chỉ để thử. 579 hỏng trước khi build được gì (máy của Apple không cài được Node), đã sửa trong commit mới dưới đây.
+**Chỉ gắn build 581 vào trang 1.1, đừng bao giờ gắn 578, 579 hoặc 580.** 578 chỉ để thử. 579 hỏng trước khi build được gì (máy của Apple không cài được Node), đã sửa trong commit mới dưới đây.
 
 - Nhánh build mới: `release/ios-1.1`
 - Commit mới: `bc4f43641af1328df93327b99f7fc926fe440dca` (game giống hệt `ca940c4d9`, chỉ sửa script build)
-- Số build mới: ____________ (LEAD điền)
+- Số build mới: **581**
 
-**Đang ở đâu:** chờ bạn bấm **Start Build** lại (bước 2). Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
-**Còn chờ:** build mới xong, hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
+**Đang ở đâu:** build 581 đang chạy (bắt đầu 8:23 tối 22/12, giờ PT). Từ bước 7 đến 20, làm theo `steps-7-20.md`: từng bước một, theo đúng thứ tự. Trang này giữ lại danh sách thử và phần giải thích.
+**Còn chờ:** build 581 xong, hiện trong TestFlight và thử đạt trên iPad, rồi mới làm bước 10. Zip ảnh đã duyệt, link ở đầu `steps-7-20.md`.
 
 ## A. Build
 
@@ -33,7 +33,7 @@ Xem `steps-7-20.md`.
 **Thử lại build mới**
 
 iPad, sau khi cài đè
-- TestFlight ghi đúng số build mới, không phải 578 hay 579.
+- TestFlight ghi đúng số **581**.
 - Lobby và Plaza: có bài nhạc mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
 - 2 trận Vs AI: hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
 - Raid **Prismell**: đủ hai nút Turn mirror và Look away, đúng hình bạn đã duyệt, quanh Dash, không đè nút nào.
