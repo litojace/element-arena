@@ -7,8 +7,8 @@
  *
  * Two pictures of one painting: `roots-court-floor`, the court itself,
  * sharp; and `roots-court-world`, everything out to the edges a camera ever
- * sees, softer. `roots-court-stones` is what stands on it in First Tussle's
- * hunt, `roots-court-lights` what wakes as the notes are sung.
+ * sees, softer. `roots-court-stones` is what stands on it in "Shh",
+ * `roots-court-lights` what wakes as the notes are sung.
  */
 import { LIGHT_SHEET } from "../roots-court-lights-frame";
 import { ROOTS_WORLD_DENSITY, STONE_SHEET } from "../roots-court-frame";

@@ -42,7 +42,7 @@ export interface CourtStone {
   on: { stone: Rect; shadow: Rect };
 }
 
-/** What First Tussle's cover stands on: the Spire's first floor (spire-court.ts). */
+/** What the cover in "Shh" stands on: the Spire's first floor (spire-court.ts). */
 const FEET = spireCourtLayout(1, "wave")?.blocks ?? [];
 /** Between two pictures on the sheet, so neither bleeds into the other. */
 const GAP = 2;

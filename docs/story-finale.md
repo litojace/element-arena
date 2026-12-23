@@ -98,9 +98,10 @@ atlases when enlarged (WebP is lossy), and how a real older phone takes it
 
 ## The root court, and its eight lights
 
-The Octave and First Tussle are played on `roots-court`
+"Shh", the Octave and First Tussle are played on `roots-court`
 (`story/comic/scenery/paint/roots-court*.ts`): a floor, what stands round it,
-the seven stones the notes rise from in "Shh", and the light sheet. Each held
+the four standing stones "Shh" is fought between (the other two are on the
+open floor), and the light sheet. Each held
 note lights one part of the hall in its Keeper's colour
 (`scenery/roots-court-lights-frame.ts`), and the eighth lights what the seven
 leave dark. The sheet is painted from the picture's own bark, paving and moss,

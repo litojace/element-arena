@@ -31,7 +31,7 @@ export interface StoryCourt {
   /** Its painted pictures' names (story/comic/scenery/painted/). */
   floor: string;
   world: string;
-  /** Its standing stones. */
+  /** Its standing stones, where the stage has cover (not on an open floor). */
   stones: CourtSheet<CourtStone>;
   /** The light each sung note leaves on it (court-lights.ts). */
   lights: CourtSheet<CourtLight>;
@@ -44,7 +44,7 @@ export interface StoryCourt {
 }
 
 export const STORY_COURTS = {
-  /** Under the Coliseum: the Roots' hall (the finale, from First Tussle on). */
+  /** Under the Coliseum: the Roots' hall (the finale, from "Shh" on). */
   roots: {
     floor: "roots-court-floor",
     world: "roots-court-world",

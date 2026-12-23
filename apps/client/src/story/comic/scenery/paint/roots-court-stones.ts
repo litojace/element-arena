@@ -3,7 +3,7 @@
  * came down with the roof, stood on end, each held by a root. A stone fills
  * exactly what stops fighters (its top the foot's back part, its near face
  * the front), as on every court. A sheet of its own: they sort with the
- * fighters, and only First Tussle has them.
+ * fighters, and only "Shh" has them.
  */
 import { HALL } from "../roots-frame";
 import {
