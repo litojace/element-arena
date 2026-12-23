@@ -4,7 +4,7 @@ Merge `origin/claude/story-bubbles` into your chapter's branch. The final
 commit is **36268bbd** (on top of 70ada95a, never rebased). Your panels work
 as they are.
 
-Tried on 23 Dec, 00:50 UTC, against each branch's latest commit: chapter 1
+Tried on 23 Dec, 00:23 UTC, against each branch's latest commit: chapter 1
 (9db53b2b), 3 (3fed5a22), 4 (48778bb6), 6 (253a3a80) and the finale (3f3171e6)
 merge clean. Chapter 2: two files, `comic-panel.ts` (the imports) and
 `comic-timing.ts` (`motionEnds`); keep chapter 2's side of both and drop
