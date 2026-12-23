@@ -50,12 +50,12 @@ const lines: Lines<typeof storyC7> = {
     "¡Tú! ¿Vas a poner paz entre los Gemelos? Yo también iba. Y mira.",
   "story.ch7.opening.tussleMe":
     "Quien gane, guía. ¡Hagamos un amistoso! Hasta con esta cola encima, soy veloz.",
-  "story.ch7.opening.letGo": "¿Puedes soltar?",
+  "story.ch7.opening.letGo": "¿Te puedes soltar?",
   "story.ch7.opening.kindOfCute": "Qué ternura dan ustedes dos.",
   "story.ch7.roof.title": "Sin despegarse",
   "story.ch7.roof.youLead": "…Bueno. También eres veloz. Tú guías.",
   "story.ch7.roof.notMe":
-    "No soy yo. La tormenta me cargó la cola. No puedo soltar.",
+    "No soy yo. La tormenta me cargó la cola. No me puedo soltar.",
   "story.ch7.roof.whenTheyDo":
     "O sea: si los Gemelos hacen las paces, se va la tormenta y tu cola me suelta.",
   "story.ch7.roof.together": "Está bien. Vamos en grupo, los tres. ¡Rápido!",
@@ -66,7 +66,7 @@ const lines: Lines<typeof storyC7> = {
     "Despiertan todos. Con carga completa. ¡Y es todos contra todos!",
   "story.ch7.listen.title": "Escucha",
   "story.ch7.listen.wentDark":
-    "Los Ecos hicieron plop. Luego se apagó el pueblo entero.",
+    "Los Ecos hicieron puf. Luego se apagó el pueblo entero.",
   "story.ch7.listen.itsYou": "¡ERES TÚ! ¡Quien desafina eres tú!",
   "story.ch7.listen.sigh": "…Uf. Yo no. Eres tú, Fizz.",
   "story.ch7.listen.holdingOn":

@@ -14,7 +14,7 @@ const lines: Lines<typeof storyC7> = {
   "story.name.c7-t8": "两颗心，一场风暴",
   "story.name.c7-s2": "试音",
   "story.ch7.previously.hum": "共鸣是藏在万物里的一首歌，由七只守音兽守着。",
-  "story.ch7.previously.count": "六只守音兽已经找回了音。",
+  "story.ch7.previously.count": "六只守音兽已经找回了自己的音。",
   "story.ch7.previously.hunting": "有个错音躲在某个地方。大家都在追它。",
   "story.ch7.previously.onlyYou":
     "上回：Lumiwick把错音的藏身处告诉了你，只告诉了你。",
@@ -50,7 +50,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.roof.together": "行吧。一起走。我们三个。快！",
   "story.ch7.roof.myFur": "我的毛全竖起来了。准没好事。",
   "story.ch7.roof.wakesEchoes":
-    "电涌来了！它会唤醒回响，就是切磋后留下的那些分身。",
+    "电涌来了！它会唤醒回响，就是切磋后留下的那些残影。",
   "story.ch7.roof.everyOne": "全醒了，还个个满电。谁跟谁都不是一伙的！",
   "story.ch7.listen.title": "听",
   "story.ch7.listen.wentDark": "回响“啵”的一声全没了。接着，整个镇子一片漆黑。",
@@ -67,12 +67,12 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.twoShort":
     "我们有九种元素，音却只有七个。少了两个。……就我觉得怪吗？",
   "story.ch7.listen.lastWord":
-    "就算七个音都响，共鸣还是像一句话少了最后一个词。",
-  "story.ch7.listen.whatWord": "那到底是哪个词？！",
+    "就算七个音都响，共鸣还是像一句话少了最后一个字。",
+  "story.ch7.listen.whatWord": "那到底是哪个字？！",
   "story.ch7.listen.hopedYouKnew": "……我还指望你知道呢。",
   "story.ch7.listen.ifItRuns": "电车几乎能一直开到导电环。前提是它开得动。",
   "story.ch7.listen.offTheWire":
-    "车顶的集电杆离开电线了。爬上车库屋顶，就能接回去。",
+    "车顶的集电杆脱线了。爬上车库屋顶，就能接回去。",
   "story.ch7.listen.oneIsMine": "上面坐着两个回响。有一个是我的。抱歉。",
   "story.ch7.tram.title": "电车",
   "story.ch7.tram.allAboard": "来电了！总算来了！请上车！",
@@ -152,7 +152,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.neitherWereYou": "……你也没有。",
   "story.ch7.answer.notApart": "原来我们不是在往两边拉。",
   "story.ch7.answer.nextNote": "我们是一起朝下一个音拉。",
-  "story.ch7.answer.rangFirst": "不过是我先响的！",
+  "story.ch7.answer.rangFirst": "先响的可是我！",
   "story.ch7.answer.didNot": "……才不是。",
   "story.ch7.answer.didSo": "就是！",
   "story.ch7.answer.tailLetGo": "风暴停了。我的尾巴松开了。",
@@ -161,7 +161,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.answer.catch": "Crackle！接住！",
   "story.ch7.answer.missedThis": "……接住了。……好久没这么玩了。",
   "story.ch7.answer.bothHalves":
-    "两半镇子同时亮了灯。袜子要凑成双，恐怕还得等等。",
+    "镇子两边同时亮了灯。袜子要凑成双，恐怕还得等等。",
   "story.ch7.answer.aPair": "孩子，送你的。一只正，一只负。这才是一双。",
   "story.ch7.answer.haveToHold": "不用一模一样。能牵住彼此就行。",
   "story.ch7.lastNote.title": "最后一个音",
@@ -173,7 +173,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.thoughtCrackle": "我还以为是Crackle！",
   "story.ch7.lastNote.showYou": "……听。我们响给你们听。",
   "story.ch7.lastNote.note": "西~",
-  "story.ch7.noteBack": "“西”的守音兽找回了音。七个音都齐了，一个也不差。",
+  "story.ch7.noteBack":
+    "“西”的守音兽找回了自己的音。七个音都齐了，一个也不差。",
   "story.ch7.lastNote.wasntIt": "大家都在等下一个音。可来的不是那个音。",
   "story.ch7.lastNote.whatWasThat": "刚才那是什么？！",
   "story.ch7.lastNote.thatsIt": "……就是它。那个错音。",
@@ -188,7 +189,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.lookedBack": "……你刚才回头看了。看你来时的那条路。",
   "story.ch7.lastNote.goBack": "……那我们就回去。",
   "story.ch7.lastNote.byDawn":
-    "那一声，大家都听见了。天亮时，追错音的人全到了导电环。",
+    "那一声，大家都听见了。天亮时，一路追着错音的伙伴们全到了导电环。",
   "story.ch7.lastNote.whereIsIt": "那它在哪儿？",
   "story.ch7.lastNote.downThere": "在下面很远的地方。沿着我们来时的路往回走。",
   "story.ch7.lastNote.snuffIt": "那就去把它弄灭。",
@@ -223,7 +224,7 @@ const lines: Lines<typeof storyC7> = {
     "先耗光双子的力气。然后趁带子最亮的时候打中Fizz，一共三次。",
   "story.sofar.c7.one":
     "Fizz和Crackle以前听不见对方。现在，它们合上了同一个节拍。",
-  "story.sofar.c7.two": "有什么回应了第七个音。声音来自你最初出发的地方。",
+  "story.sofar.c7.two": "有个声音回应了第七个音，就来自你最初出发的地方。",
   "story.encore.c7-t8": "双子的每一击伤害都多 45%。",
 };
 export default lines;

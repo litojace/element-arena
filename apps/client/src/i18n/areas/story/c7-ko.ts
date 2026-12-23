@@ -15,7 +15,7 @@ const lines: Lines<typeof storyC7> = {
   "story.name.c7-s2": "사운드 체크",
   "story.ch7.previously.hum":
     "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
-  "story.ch7.previously.count": "키퍼 여섯이 자기 음을 찾았어요.",
+  "story.ch7.previously.count": "키퍼 여섯이 자기 음을 되찾았어요.",
   "story.ch7.previously.hunting":
     "어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요.",
   "story.ch7.previously.onlyYou":
@@ -30,7 +30,7 @@ const lines: Lines<typeof storyC7> = {
     "키퍼들 음을 되찾아 준다는 게 너구나! 정말 다행이다, 아가.",
   "story.ch7.opening.mindTheSocks":
     "양말 조심하렴. 플러스랑 마이너스는 붙거든. 몇 주째 짝이 안 맞는단다.",
-  "story.ch7.opening.onYourNose": "아주머니 코에 양말이 붙었어요.",
+  "story.ch7.opening.onYourNose": "코에 양말이 붙었어요.",
   "story.ch7.opening.theSky": "하늘이 왜 저래요?",
   "story.ch7.opening.onEverything": "여긴 어디에나 양말이 붙어 있단다, 아가.",
   "story.ch7.opening.notWeather":
@@ -59,7 +59,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.roof.together": "알았어요. 같이 가요. 셋이서. 빨리요!",
   "story.ch7.roof.myFur": "털이 곤두서요. 좋은 징조일 리가 없어요.",
   "story.ch7.roof.wakesEchoes":
-    "전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 분신들이요.",
+    "전기가 밀려와요! 에코가 깨어나요. 대련하고 나면 남는 복제본들이요.",
   "story.ch7.roof.everyOne":
     "전부 다 깨어나요. 그것도 완전 충전돼서요. 사방이 적이에요!",
   "story.ch7.listen.title": "들어 봐요",
@@ -98,7 +98,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.fastest": "이렇게 빨리 달린 건 태어나서 처음이야.",
   "story.ch7.tram.aSnail": "딱 한 정거장이었어요. 달팽이가 우릴 앞질렀고요.",
   "story.ch7.tram.gettingWorse":
-    "집 앞 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어.",
+    "광장 분수가 자꾸 박자를 놓쳐. 점점 심해지고 있어.",
   "story.ch7.tram.everyGardener":
     "오는 길에 만난 정원사들한테 다 물어봤어요. 울림을 고친 사람은 없었어요.",
   "story.ch7.tram.oneAsleep": "한 명은 자고 있더라. 깨우면 실례잖아.",
@@ -209,7 +209,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.showYou": "…들어 봐. 우리가 들려줄게.",
   "story.ch7.lastNote.note": "시~",
   "story.ch7.noteBack":
-    "“시”의 키퍼가 자기 음을 찾았어요. 이제 일곱. 모두 찾았어요.",
+    "“시”의 키퍼가 자기 음을 되찾았어요. 이제 일곱. 모두 되찾았어요.",
   "story.ch7.lastNote.wasntIt":
     "모두 다음 음을 기다렸어요. 그런데 들려온 건 그 음이 아니었어요.",
   "story.ch7.lastNote.whatWasThat": "방금 그거 뭐예요?!",

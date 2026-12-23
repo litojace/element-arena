@@ -57,7 +57,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.roof.together": "しょうがない。いっしょに行こう。三人で。急いで！",
   "story.ch7.roof.myFur": "毛が逆立ってる。いやな予感。",
   "story.ch7.roof.wakesEchoes":
-    "電気の波だ！エコーが起きちゃう。手合わせのあとに残る、分身たちだよ。",
+    "電気の波だ！エコーが起きちゃう。手合わせのあとに残る、コピーたちだよ。",
   "story.ch7.roof.everyOne":
     "全部起きちゃう。しかもフル充電。まわりはみんな敵だよ！",
   "story.ch7.listen.title": "聞いて",
@@ -96,7 +96,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.fastest": "オレ、こんなに速く進んだの、生まれて初めてだよ。",
   "story.ch7.tram.aSnail": "たったひと駅だよ。カタツムリに抜かれたし。",
   "story.ch7.tram.gettingWorse":
-    "うちの噴水、ずっと拍をとばしてる。どんどんひどくなってるんだ。",
+    "うちの噴水、しょっちゅう止まるんだ。どんどんひどくなってる。",
   "story.ch7.tram.everyGardener":
     "会った庭師みんなに聞いたけど、昔ひびきを直した人は、いなかったよ。",
   "story.ch7.tram.oneAsleep": "ひとりは寝てた。起こしたら悪いだろ。",
@@ -278,6 +278,6 @@ const lines: Lines<typeof storyC7> = {
     "FizzとCrackleは、相手の音が聞こえなかった。今は、拍がそろっている。",
   "story.sofar.c7.two":
     "七つ目の音に、何かが返事をした。きみが旅を始めた場所からだった。",
-  "story.encore.c7-t8": "双子の攻撃が45%増しで痛い。",
+  "story.encore.c7-t8": "双子の攻撃が45%強くなる。",
 };
 export default lines;

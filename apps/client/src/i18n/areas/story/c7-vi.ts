@@ -79,7 +79,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.listen.twoShort":
     "Bảy nốt, mà tụi mình có tới chín nguyên tố. Thiếu hai. …Không ai thấy lạ hả?",
   "story.ch7.listen.lastWord":
-    "Mà có đủ bảy nốt đi nữa, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.",
+    "Mà dù có đủ bảy nốt, Tiếng Ngân vẫn như một câu nói bị thiếu chữ cuối.",
   "story.ch7.listen.whatWord": "Vậy chữ đó là chữ gì?!",
   "story.ch7.listen.hopedYouKnew": "…Mình đang mong bạn biết đó.",
   "story.ch7.listen.ifItRuns":
@@ -271,7 +271,7 @@ const lines: Lines<typeof storyC7> = {
     "Sóng điện đánh thức hết Echo trên phố. Vượt qua tụi nó đi.",
   "story.why.c7-t4": "Hai Echo chiếm mái trạm. Hạ tụi nó để tàu điện chạy lại.",
   "story.why.c7-t5":
-    "Echo chặn đường biết chiêu của Cặp Song Sinh. Để ý dấu dương, âm.",
+    "Echo chặn đường biết chiêu Cặp Song Sinh. Để ý dấu dương, âm.",
   "story.why.c7-s2": "Hàng ghế đầu toàn là Echo. Giúp ban nhạc diễn lại đi.",
   "story.why.c7-t6":
     "Hai Đội trưởng Echo giữ cần gạt bật đèn cầu thang. Giành lấy đi.",
