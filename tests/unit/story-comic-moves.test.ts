@@ -327,8 +327,10 @@ describe("the wash over a figure", () => {
     const { color, alpha } = washOf({ echo: true })!;
     expect(part(color, BLUE)).toBeGreaterThan(part(color, RED));
     expect(part(color, RED)).toBeGreaterThan(part(color, GREEN));
-    expect(alpha).toBeGreaterThan(0.3);
-    expect(alpha).toBeLessThan(0.6);
+    // (At 0.42 a pink champion's stayed pink and a teal one's teal; at 0.72
+    // the faces went flat: chapter 3's pages, 23 Dec.)
+    expect(alpha).toBeGreaterThan(0.5);
+    expect(alpha).toBeLessThan(0.7);
   });
   it("leaves a copy that is no Echo in its own colours, see-through", () => {
     // Inkpurr's, chapter 3: a player must not take it for an Echo.
