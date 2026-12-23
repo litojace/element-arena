@@ -269,7 +269,7 @@ es: Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.
 zh: 而且回响正在追它们，就是以前切磋留下来的那种分身。
 ja: しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。
 ko: 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요.
-= story.ch4.edge.bringBack | Dew
+= +story.ch4.edge.bringBack | Dew
 en: Can you bring the dreams back?
 vi: Bạn mang mấy giấc mơ về giùm mình nha?
 es: ¿Me ayudas a traer los sueños de vuelta?

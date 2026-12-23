@@ -1046,7 +1046,7 @@ es: Inkpurr: —soy yo?
 zh: Inkpurr：——我？
 ja: Inkpurr：—ぼく？
 ko: Inkpurr: —나야?
-= +story.line.c3StopHitting | Shadopus
+= story.line.c3StopHitting | Shadopus
 en: Shadopus: Every lantern's out. Stop hitting. Bring the light!
 vi: Shadopus: Đèn tắt hết rồi. Ngừng đánh! Đem đèn tới!
 es: Shadopus: Se apagó todo. No pegues más. ¡Trae la luz!

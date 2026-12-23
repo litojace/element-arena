@@ -318,7 +318,7 @@ es: Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.
 zh: 哦，那是回响。切磋得太投入就会留下一个，像在峡谷里喊了一嗓子。
 ja: ああ、エコーか。熱い手合わせのあとに残るんだ。谷で叫んだ、こだまみたいに。
 ko: 아, 에코구나. 대련이 뜨거우면 하나 남아. 협곡에서 소리친 메아리처럼.
-= story.ch1.shh.copy | Wombolder
+= +story.ch1.shh.copy | Wombolder
 en: It's only a copy. Looks like me, fights like me, isn't me.
 vi: Nó chỉ là bản sao thôi. Mặt y như tui, đánh cũng y như tui, mà không phải tui.
 es: Es solo una copia. Tiene mi cara y pelea como yo, pero no soy yo.
@@ -1027,7 +1027,7 @@ es: Wombolder: ¡Ese pilar es mío!
 zh: Wombolder：那根柱子归我！
 ja: Wombolder：あの柱はオレの！
 ko: Wombolder: 저 기둥은 내가 맡을게!
-= story.rule.noUltimate.c1 | rule
+= +story.rule.noUltimate.c1 | rule
 en: No ultimates here. Shh, don't wake the mountain.
 vi: Màn này không dùng tuyệt chiêu. Suỵt, đừng đánh thức ngọn núi.
 es: Aquí no se usan definitivas. Shh, no despiertes a la montaña.
