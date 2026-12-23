@@ -315,7 +315,7 @@ function floor(c: Ctx) {
     pebble(c, r() * W, H * (0.72 + r() * 0.27), 2 + r() * 5, 600 + i);
 }
 
-/** What the fight knocked over, outside where the cast stands. */
+/** What the fight knocked over, its feet behind the cast's (ARENA_BACKDROPS). */
 function ruins(c: Ctx) {
   column(c, TALL_COLUMN);
   column(c, {
@@ -327,7 +327,7 @@ function ruins(c: Ctx) {
     broken: true,
   });
   column(c, { x: W * 0.8, y: H * 0.81, h: 260, r: 62, seed: 33, broken: true });
-  fallenDrum(c, W * 0.735, H * 0.84, 170, 50, 34);
+  fallenDrum(c, W * 0.735, H * 0.79, 160, 45, 34);
   rock(c, W * 0.25, H * 0.86, 26, 35);
   rock(c, W * 0.69, H * 0.79, 20, 36);
   rock(c, W * 0.77, H * 0.9, 30, 37);

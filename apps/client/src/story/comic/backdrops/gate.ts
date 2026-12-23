@@ -2,6 +2,11 @@
  * Before the Coliseum's great gate (scenery/paint/gate.ts): the wall with
  * its arch, and behind the arch the gate, shut or rising. All of it one
  * layer, so the gate never slips in its arch as the camera moves.
+ *
+ * Where to stand (backdrop.ts): Eye line about 44, seen head on. The wall's
+ * foot and the gate's step 30 to 28, the mailbox's post 21, the pillar's
+ * foot 18, in the middle of its ring of stones (25 to 13). The cast: 10
+ * to 17, over the ring's near stones or beside it.
  */
 import type { Backdrop, ScenePiece } from "./backdrop";
 
@@ -13,7 +18,7 @@ const UP = 560;
 /** The old stone that sings, in the ring before the gate. */
 const PILLAR: ScenePiece = {
   picture: "square-pillar",
-  box: { x: 1345, y: 322, w: 180, h: 456 },
+  box: { x: 1345, y: 283, w: 180, h: 456 },
 };
 
 export const GATE_BACKDROPS = {

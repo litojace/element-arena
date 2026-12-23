@@ -187,13 +187,13 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               who: "you",
               pose: "idle",
               facing: "up",
-              spot: { x: 89, bottom: 3, height: 43 },
+              spot: { x: 89, bottom: 2, height: 43 },
             },
             {
               who: "terradon",
               pose: "idle",
               facing: "up",
-              spot: { x: 57, bottom: 1, height: 46 },
+              spot: { x: 57, bottom: 2, height: 46 },
             },
           ],
           sounds: [

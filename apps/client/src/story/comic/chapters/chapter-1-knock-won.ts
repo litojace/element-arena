@@ -65,7 +65,7 @@ export const CHAPTER_1_KNOCK_WON: Comic = {
               pose: "idle",
               tag: true,
               facing: "up",
-              spot: { x: 48, bottom: 13.5, height: 36 },
+              spot: { x: 48, bottom: 14, height: 36 },
             },
           ],
           sounds: [

@@ -40,7 +40,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "victory",
               mood: "happy",
               facing: "right",
-              spot: { x: 29, bottom: 23, height: 37 },
+              spot: { x: 29, bottom: 24, height: 37 },
             },
             {
               who: "pangrove",
@@ -206,7 +206,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               facing: "right",
               mood: "dizzy",
               moods: [{ at: 1900, mood: "normal" }],
-              spot: { x: 38, bottom: 13, height: 37 },
+              spot: { x: 38, bottom: 16, height: 37 },
             },
             {
               who: "pangrove",
@@ -214,7 +214,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               facing: "right",
               mood: "dizzy",
               crest: { lean: 0.8 },
-              spot: { x: 54, bottom: 13, height: 36 },
+              spot: { x: 54, bottom: 16, height: 36 },
             },
           ],
           sounds: [
@@ -268,7 +268,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               facing: "left",
               mood: "happy",
               crest: { lean: 0.8 },
-              spot: { x: 76, bottom: 13, height: 36 },
+              spot: { x: 76, bottom: 16, height: 36 },
             },
             {
               who: "wombolder",
@@ -278,7 +278,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               begins: { x: -14 },
               legs: [{ at: 200, ms: 900, to: { x: 0 }, gait: "walk" }],
               beats: [{ at: 1500, pose: "basic" }],
-              spot: { x: 40, bottom: 14, height: 40 },
+              spot: { x: 40, bottom: 16, height: 40 },
             },
           ],
           bubbles: [

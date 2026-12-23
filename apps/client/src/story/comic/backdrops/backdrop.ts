@@ -2,6 +2,13 @@
  * What a comic's backdrop is, as data (docs/story-comics.md): painted
  * pictures in layers at three depths, and what ground the cast stands on.
  * Each place has its own file here; index.ts lists them.
+ *
+ * Beside each place is a note, "Where to stand", in percent of the panel's
+ * height from its foot, as a figure's `spot.bottom` is: the eye line, where
+ * the wall or the far ground ends, the lowest foot of the things that stand
+ * in it, and the strip a cast can stand on. One row shares one `bottom`,
+ * lower than the foot of what it stands before; whoever is further back is
+ * higher, smaller by as much, and drawn first.
  */
 import type { PictureTiming } from "../timed-picture";
 

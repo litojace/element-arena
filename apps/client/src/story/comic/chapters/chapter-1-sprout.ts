@@ -119,7 +119,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               mood: "happy",
               // Hard east, whatever it says.
               crest: { lean: 0.8, tugs: [1700] },
-              spot: { x: 38, bottom: 13, height: 46 },
+              spot: { x: 38, bottom: 15, height: 46 },
             },
             {
               who: "you",
@@ -162,7 +162,7 @@ export const CHAPTER_1_SPROUT: Comic = {
               pose: "idle",
               mood: "happy",
               crest: { lean: 0.8, tugs: [500, 920, 2300, 2720] },
-              spot: { x: 38, bottom: 13, height: 46 },
+              spot: { x: 38, bottom: 15, height: 46 },
             },
           ],
           bubbles: [

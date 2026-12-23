@@ -11,6 +11,10 @@
  *   swaying).
  *
  * A close shot shows far and middle out of focus (painted so).
+ *
+ * Where to stand (backdrop.ts): Eye line 44. The road 26 to 10; the feet of the
+ * well, the signpost and the trees 26 and up, so nothing tall stands on the
+ * road. The cast: 12 to 19.
  */
 import type { Backdrop, ScenePiece } from "./backdrop";
 

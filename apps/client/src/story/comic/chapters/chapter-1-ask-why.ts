@@ -53,6 +53,13 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           ],
           actors: [
             {
+              who: "you",
+              pose: "idle",
+              tag: true,
+              facing: "right",
+              spot: { x: 26, bottom: 17, height: 34 },
+            },
+            {
               who: "wombolder",
               pose: "sit",
               mood: "focus",
@@ -63,7 +70,9 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               ],
               begins: { x: -72, up: -5 },
               legs: [
-                { at: 700, ms: 1200, to: { x: 4, up: 5 }, gait: "run" },
+                // In front of "you" and the pillar, then up to the gate.
+                { at: 700, ms: 900, to: { x: -14, up: -4 }, gait: "run" },
+                { at: 1600, ms: 300, to: { x: 4, up: 5 }, gait: "run" },
                 { at: 1940, ms: 420, to: { x: 0, up: 0 } },
               ],
               holds: [{ at: 2380, pose: "sit" }],
@@ -71,18 +80,11 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               spot: { x: 56, bottom: 17, height: 38 },
             },
             {
-              who: "you",
-              pose: "idle",
-              tag: true,
-              facing: "right",
-              spot: { x: 26, bottom: 17, height: 34 },
-            },
-            {
               who: "terradon",
               pose: "idle",
               mood: "happy",
               facing: "left",
-              spot: { x: 84, bottom: 11, height: 42 },
+              spot: { x: 84, bottom: 17, height: 42 },
             },
           ],
           sounds: [
@@ -150,7 +152,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               pose: "idle",
               mood: "happy",
               facing: "left",
-              spot: { x: 84, bottom: 11, height: 42 },
+              spot: { x: 84, bottom: 17, height: 42 },
             },
           ],
           sounds: [
@@ -196,7 +198,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               mood: "happy",
               facing: "right",
               moods: [{ at: 500, mood: "focus" }],
-              spot: { x: 38, bottom: 11, height: 52 },
+              spot: { x: 38, bottom: 12, height: 52 },
             },
             {
               who: "wombolder",
@@ -283,13 +285,13 @@ export const CHAPTER_1_ASK_WHY: Comic = {
                 { at: 3100, mood: "normal" },
                 { at: 4700, mood: "happy" },
               ],
-              spot: { x: 36, bottom: 8, height: 56 },
+              spot: { x: 36, bottom: 10, height: 56 },
             },
             {
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              spot: { x: 70, bottom: 11, height: 40 },
+              spot: { x: 70, bottom: 10, height: 40 },
             },
           ],
           bubbles: [
@@ -334,7 +336,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               mood: "happy",
               facing: "right",
               asleep: true,
-              spot: { x: 34, bottom: 9, height: 54 },
+              spot: { x: 34, bottom: 15.5, height: 54 },
             },
             {
               who: "wombolder",
@@ -342,7 +344,7 @@ export const CHAPTER_1_ASK_WHY: Comic = {
               facing: "left",
               mood: "focus",
               beats: [{ at: 500, pose: "basic" }],
-              spot: { x: 64, bottom: 11, height: 43 },
+              spot: { x: 64, bottom: 15.5, height: 43 },
             },
             {
               who: "you",
