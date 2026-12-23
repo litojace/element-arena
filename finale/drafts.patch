@@ -1,0 +1,697 @@
+diff --git a/apps/client/src/story/fawnfare/atlas.ts b/apps/client/src/story/fawnfare/atlas.ts
+index 3094c9191..872739347 100644
+--- a/apps/client/src/story/fawnfare/atlas.ts
++++ b/apps/client/src/story/fawnfare/atlas.ts
+@@ -23,6 +23,9 @@ export interface FawnAtlas {
+   cells: Map<string, Cell>;
+ }
+ 
++/** A painted stage before a scene has it. */
++export type PaintedStage = FawnAtlas & { canvas: HTMLCanvasElement };
++
+ /** The atlas's texture key for a stage at a resolution. */
+ export const atlasKey = (stage: Stage, q: number) => `fawnfare-${stage}-q${q}`;
+ 
+@@ -55,7 +58,7 @@ export function paintFawnAtlas(
+   }
+   const known = pending.get(key);
+   if (known) return known;
+-  const job = paint(stage, q).then(({ canvas, cells }) => {
++  const job = paintStage(stage, q).then(({ canvas, cells }) => {
+     const texture = scene.textures.exists(key)
+       ? scene.textures.get(key)
+       : addCanvasTexture(scene.textures, key, canvas);
+@@ -96,7 +99,10 @@ function measure(defs: string, pieces: { frame: string; svg: string }[]) {
+ }
+ 
+ /** Measure, pack and paint a stage's pieces into one canvas. */
+-async function paint(stage: Stage, q: number) {
++export async function paintStage(
++  stage: Stage,
++  q: number,
++): Promise<PaintedStage> {
+   const art = stageArt(stage);
+   const boxes = measure(art.defs, art.pieces);
+   const { cells, width, height } = packCells(boxes, q);
+@@ -122,7 +128,7 @@ async function paint(stage: Stage, q: number) {
+     if (!ctx)
+       throw Error(`fawnfare atlas: no 2D context for ${width}×${height} px`);
+     ctx.drawImage(image, 0, 0);
+-    return { canvas, cells: byFrame };
++    return { key: atlasKey(stage, q), q, canvas, cells: byFrame };
+   } finally {
+     URL.revokeObjectURL(url);
+   }
+diff --git a/apps/client/src/story/stickers/paint/draft-finale.ts b/apps/client/src/story/stickers/paint/draft-finale.ts
+new file mode 100644
+index 000000000..c7145184b
+--- /dev/null
++++ b/apps/client/src/story/stickers/paint/draft-finale.ts
+@@ -0,0 +1,106 @@
++// TEMPORARY: the two directions for the finale's pack.
++import { drawKeeper } from "./keeper-figure";
++import { fawnFigure } from "./fawn-figure";
++import { dieCut, stickerCanvas, STICKER_SIZE, STICKER_MARGIN } from "./die-cut";
++import * as marks from "./marks";
++type Ctx = CanvasRenderingContext2D;
++const INK = "#1b1420", GREEN = "#7fcf6a";
++
++function fawn(c: Ctx, f: any, x: number, y: number, k: number, rot = 0) {
++  c.save(); c.translate(x, y); c.rotate(rot); c.scale(k, k);
++  c.drawImage(f.picture, f.left, f.top, f.width, f.height); c.restore();
++}
++function round(c: Ctx, draw: () => void) {
++  c.save(); c.beginPath();
++  c.arc(128, 128, 128 - STICKER_MARGIN - 1, 0, 7); c.clip(); draw(); c.restore();
++}
++function bust(c: Ctx, y: number, draw: () => void, w = 113) {
++  c.save(); c.beginPath();
++  c.rect(15, 0, STICKER_SIZE - 30, y - w * 0.8);
++  c.ellipse(128, y - w * 0.8, w, w * 0.8, 0, 0, Math.PI); c.clip(); draw(); c.restore();
++}
++/** A quaver, its head at (x, y), `s` tall. */
++export function note(c: Ctx, x: number, y: number, s: number, colour = GREEN, rot = 0) {
++  c.save(); c.translate(x, y); c.rotate(rot); c.lineJoin = c.lineCap = "round";
++  const shape = () => {
++    c.beginPath(); c.ellipse(0, 0, s * 0.27, s * 0.2, -0.35, 0, 7);
++    c.moveTo(s * 0.17, 0); c.lineTo(s * 0.17, -s * 0.86);
++    c.lineTo(s * 0.28, -s * 0.86);
++    c.quadraticCurveTo(s * 0.36, -s * 0.58, s * 0.62, -s * 0.46);
++    c.quadraticCurveTo(s * 0.62, -s * 0.24, s * 0.5, -s * 0.14);
++    c.quadraticCurveTo(s * 0.5, -s * 0.36, s * 0.27, -s * 0.44);
++    c.lineTo(s * 0.27, 0); c.closePath();
++  };
++  shape(); c.strokeStyle = INK; c.lineWidth = 10; c.stroke();
++  c.fillStyle = colour; c.fill();
++  c.restore();
++}
++const D: Record<string, (c: Ctx) => void | Promise<void>> = {
++  "a1-hah"(c) {
++    drawKeeper(c, "emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0, 128, 246, 1.0);
++  },
++  "a2-hype"(c) {
++    drawKeeper(c, "crackle", { look: "idle", mouth: "flat", droop: 0.4, roll: 0.06 }, 7, 181, 243, 1.0);
++    drawKeeper(c, "fizz", { look: "idle", mouth: "open", droop: -0.2, spread: 0.1, roll: -0.08 }, 1, 88, 232, 1.16);
++  },
++  "a3-shy"(c) {
++    bust(c, 240, () => drawKeeper(c, "prismatail", { look: "wide", mouth: "wavy", hy: 10, lift: -4, antLen: 0.8, antL: 0.3, antR: -0.3 } as any, 0, 120, 252, 1.42));
++    marks.drop(c, 215, 116, 21, 0.2);
++  },
++  "a4-eye"(c) {
++    bust(c, 240, () => drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "pout" } as any, 0, 128, 268, 1.3));
++    marks.drop(c, 165, 164, 17);
++  },
++  "a5-together"(c) {
++    drawKeeper(c, "somnara", { expr: "closed", mouth: "smile" } as any, 0, 70, 172, 0.56);
++    drawKeeper(c, "emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0, 192, 172, 0.56);
++    drawKeeper(c, "fizz", { look: "idle", mouth: "open" }, 0, 128, 118, 0.62);
++    drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "smile" } as any, 0, 128, 216, 0.76);
++    drawKeeper(c, "prismatail", { look: "closed", mouth: "smile" }, 0, 198, 236, 0.62);
++    drawKeeper(c, "gloomshade", { look: "closed", mouth: "grin" } as any, 0, 60, 230, 0.56);
++    drawKeeper(c, "tidewyrm", { expr: "closed", mouth: "grin", legF: "stand", legB: "stand" } as any, 0, 128, 222, 0.45);
++  },
++  async "b1-do"(c) {
++    const f = await fawnFigure({ stage: "tuned", move: "sit", facing: "down", expression: "happy" });
++    bust(c, 240, () => fawn(c, f, 122, 258, 1.56));
++    note(c, 200, 80, 54, GREEN, 0.1);
++  },
++  async "b2-hug"(c) {
++    const f = await fawnFigure({ stage: "tuned", move: "sit", facing: "left", expression: "happy" });
++    round(c, () => {
++      drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "smile" } as any, 1, 22, 262, 1.16);
++      fawn(c, f, 194, 256, 1.18);
++    });
++    marks.heart(c, 212, 45, 22, 0.15);
++  },
++  async "b3-hic"(c) {
++    const f = await fawnFigure({ stage: "newborn", move: "hum", facing: "down", expression: "scared" });
++    bust(c, 240, () => fawn(c, f, 128, 262, 1.68));
++    marks.drop(c, 214, 58, 21, 0.2);
++  },
++  async "b4-bring"(c) {
++    const f = await fawnFigure({ stage: "tuned", move: "headbutt", facing: "down", expression: "determined", t: 0.42 });
++    bust(c, 240, () => fawn(c, f, 128, 256, 1.68));
++    marks.steam(c, 176, 190, 20, 0.2);
++    c.save(); c.translate(256, 0); c.scale(-1, 1); marks.steam(c, 176, 190, 20, 0.2); c.restore();
++  },
++  async "b5-together"(c) {
++    drawKeeper(c, "somnara", { expr: "closed", mouth: "smile" } as any, 0, 70, 172, 0.56);
++    drawKeeper(c, "emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0, 192, 172, 0.56);
++    drawKeeper(c, "fizz", { look: "idle", mouth: "open" }, 0, 128, 118, 0.62);
++    drawKeeper(c, "grumblecrag", { expr: "closed", mouth: "smile" } as any, 0, 128, 216, 0.76);
++    drawKeeper(c, "prismatail", { look: "closed", mouth: "smile" }, 0, 198, 236, 0.62);
++    drawKeeper(c, "gloomshade", { look: "closed", mouth: "grin" } as any, 0, 60, 230, 0.56);
++    fawn(c, await fawnFigure({ stage: "tuned", move: "sit", facing: "down", expression: "happy" }), 128, 236, 0.8);
++  },
++};
++export async function drafts() {
++  const out: Record<string, string> = {};
++  for (const [id, draw] of Object.entries(D)) {
++    const { canvas, c } = stickerCanvas();
++    c.imageSmoothingQuality = "high";
++    await draw(c);
++    try { out[id] = dieCut(canvas, id).toDataURL(); } catch (e) { out[id + "-UNCUT " + String(e).split("(").pop()] = canvas.toDataURL(); }
++  }
++  return out;
++}
+diff --git a/apps/client/src/story/stickers/paint/draft-looks.ts b/apps/client/src/story/stickers/paint/draft-looks.ts
+new file mode 100644
+index 000000000..943288d35
+--- /dev/null
++++ b/apps/client/src/story/stickers/paint/draft-looks.ts
+@@ -0,0 +1,39 @@
++// TEMPORARY: raw figures to look at.
++import { drawKeeper } from "./keeper-figure";
++import { fawnFigure, type FawnOrder } from "./fawn-figure";
++export async function looks() {
++  const canvas = document.createElement("canvas");
++  canvas.width = 1500; canvas.height = 1350;
++  const c = canvas.getContext("2d")!;
++  c.fillStyle = "#777"; c.fillRect(0, 0, 1500, 1350);
++  const K: any[] = [
++    ["prismatail", { look: "closed", mouth: "smile" }, 0], ["prismatail", { look: "wide", mouth: "wavy", hx: -20, hy: 13, lift: -4, antLen: 0.6 }, 1],
++    ["prismatail", { look: "closed", mouth: "smirk" }, 1], ["emberwing", { expr: "closed", mouth: "grin" }, 0], ["emberwing", { expr: "closed", mouth: "grin", al: "up", ar: "up" }, 0],
++    ["emberwing", { expr: "idle", mouth: "smirk" }, 1],
++    ["fizz", { look: "idle", mouth: "open", droop: -0.2 }, 0], ["crackle", { look: "idle", mouth: "flat", droop: 0.4 }, 0], ["fizz", { look: "closed", mouth: "open", droop: -0.3 }, 1], ["crackle", { look: "closed", mouth: "smile" }, 7],
++  ];
++  K.forEach(([id, pose, f], i) => {
++    const x = 125 + (i % 6) * 250, y = 260 + Math.floor(i / 6) * 270;
++    drawKeeper(c, id, pose, f, x, y, 1.1);
++    c.fillStyle = "#fff"; c.fillText(`${id} ${JSON.stringify(pose)} ${f}`, x - 110, y + 12);
++  });
++  const F: FawnOrder[] = [
++    { stage: "newborn", move: "hum", facing: "down", expression: "scared" },
++    { stage: "newborn", move: "sit", facing: "down", expression: "happy" },
++    { stage: "tuned", move: "sit", facing: "down", expression: "happy" },
++    { stage: "tuned", move: "sit", facing: "down", expression: "curious", eyes: "happy" },
++    { stage: "tuned", move: "headbutt", facing: "down", expression: "determined", t: 0.42 },
++    { stage: "tuned", move: "headbutt", facing: "right", expression: "determined", t: 0.42 },
++    { stage: "tuned", move: "stand", facing: "right", expression: "happy" },
++    { stage: "newborn", move: "sit", facing: "right", expression: "happy" },
++    { stage: "tuned", move: "hum", facing: "down", expression: "humming" },
++    { stage: "tuned", move: "stand", facing: "down", expression: "happy" },
++  ];
++  for (const [i, o] of F.entries()) {
++    const f = await fawnFigure(o);
++    const x = 125 + (i % 6) * 250, y = 800 + Math.floor(i / 6) * 270, k = 1.25;
++    c.drawImage(f.picture, x + f.left * k, y + f.top * k, f.width * k, f.height * k);
++    c.fillText(`${o.stage} ${o.move} ${o.facing} ${o.expression} ${o.eyes ?? ""}`, x - 110, y + 12);
++  }
++  return canvas.toDataURL();
++}
+diff --git a/apps/client/src/story/stickers/paint/fawn-figure.ts b/apps/client/src/story/stickers/paint/fawn-figure.ts
+new file mode 100644
+index 000000000..2c322e176
+--- /dev/null
++++ b/apps/client/src/story/stickers/paint/fawn-figure.ts
+@@ -0,0 +1,78 @@
++/**
++ * Fawnfare held still for a sticker: the story's own pieces and poses
++ * (story/fawnfare/), put together once on a canvas.
++ */
++import type { Stage } from "../../fawnfare/anatomy";
++import { paintStage } from "../../fawnfare/atlas";
++import type { Expression } from "../../fawnfare/face";
++import { drawnView, placeFawn, type Facing } from "../../fawnfare/placement";
++import { fawnPose, type FawnMove, type Pose } from "../../fawnfare/poses";
++import type { Figure } from "./champion-figure";
++
++export interface FawnOrder {
++  stage: Stage;
++  move: FawnMove;
++  facing: Facing;
++  expression: Expression;
++  /** Its eyes, where they aren't the expression's. */
++  eyes?: Expression;
++  /** Seconds into the move. */
++  t?: number;
++  /** Changes to the pose's joints. */
++  adjust?(pose: Pose): void;
++}
++
++/** Pixels an art unit: more than any sticker draws it at. */
++const ZOOM = 3;
++/** The room round the ground's middle, art units: to a side, above, below. */
++const ROOM = { side: 130, up: 210, down: 30 };
++
++/** Its picture; its box is in art units round the ground's middle. */
++export async function fawnFigure(o: FawnOrder): Promise<Figure> {
++  const painted = await paintStage(o.stage, ZOOM);
++  const pose = fawnPose({
++    move: o.move,
++    stage: o.stage,
++    view: drawnView(o.facing),
++    t: o.t ?? 0,
++    time: 0,
++    reduced: true,
++    expression: o.expression,
++  });
++  if (o.eyes) pose.eyes = o.eyes;
++  o.adjust?.(pose);
++  const canvas = document.createElement("canvas");
++  canvas.width = ROOM.side * 2 * ZOOM;
++  canvas.height = (ROOM.up + ROOM.down) * ZOOM;
++  const c = canvas.getContext("2d");
++  if (!c) throw new Error("fawn-figure: no 2D context for Fawnfare");
++  c.translate(ROOM.side * ZOOM, ROOM.up * ZOOM);
++  for (const p of placeFawn(o.stage, o.facing, pose).pieces) {
++    if (p.part === "shadow") continue;
++    const cell = painted.cells.get(p.frame);
++    if (!cell) throw new Error(`fawn-figure: no piece "${p.frame}"`);
++    c.save();
++    c.translate(p.x * ZOOM, p.y * ZOOM);
++    c.rotate(p.rot);
++    c.scale(p.sx, p.sy);
++    c.drawImage(
++      painted.canvas,
++      cell.px,
++      cell.py,
++      cell.w,
++      cell.h,
++      (cell.box[0] - p.pivot[0]) * ZOOM,
++      (cell.box[1] - p.pivot[1]) * ZOOM,
++      cell.w,
++      cell.h,
++    );
++    c.restore();
++  }
++  return {
++    picture: canvas,
++    left: -ROOM.side,
++    top: -ROOM.up,
++    width: ROOM.side * 2,
++    height: ROOM.up + ROOM.down,
++  };
++}
+diff --git a/apps/client/src/story/stickers/paint/keeper-figure.ts b/apps/client/src/story/stickers/paint/keeper-figure.ts
+index 9af860bad..5b5fadd9d 100644
+--- a/apps/client/src/story/stickers/paint/keeper-figure.ts
++++ b/apps/client/src/story/stickers/paint/keeper-figure.ts
+@@ -19,6 +19,22 @@ import {
+   paintInkAtlas,
+   type InkPose,
+ } from "../../../boss-inkpurr";
++import {
++  lumiwickPlacements,
++  lumiwickPose,
++  type LumiPose,
++} from "../../../boss-lumiwick";
++import {
++  lumiwickPieces,
++  paintLumiwickPiece,
++} from "../../../boss-lumiwick-paint";
++import {
++  prismellPlacements,
++  prismellPose,
++  prismellRestCue,
++  type PrismellPose,
++} from "../../../boss-prismell";
++import { paintPrismellPieces } from "../../../boss-prismell-paint";
+ import { buildAtlas as snoozakuAtlas } from "../../../boss-snoozaku-art";
+ import {
+   snoozakuPlacements,
+@@ -33,12 +49,25 @@ import {
+   type LotlPose,
+ } from "../../../boss-tidelotl";
+ 
++import {
++  twinIdle,
++  twinPlacements,
++  twinsPieces,
++  type TwinIndex,
++  type TwinPose,
++} from "../../../boss-vector-twins";
++
+ /** What each Keeper's sticker may set on top of its resting pose. */
+ export interface KeeperPoses {
+   grumblecrag: CragmuffPose;
+   tidewyrm: LotlPose;
+   gloomshade: InkPose;
+   somnara: SnoozakuPose;
++  prismatail: PrismellPose;
++  emberwing: LumiPose;
++  /** The Storm Twins, one at a time. */
++  fizz: TwinPose;
++  crackle: TwinPose;
+ }
+ export type KeeperWithFigure = keyof KeeperPoses;
+ 
+@@ -75,6 +104,15 @@ const once = <T>(make: () => T) => {
+   return () => (made ??= make());
+ };
+ 
++/** A canvas a piece, each painted when first asked for. */
++const eachPainted = (paint: (piece: string) => PieceArt | undefined) => () => {
++  const painted = new Map<string, PieceArt | undefined>();
++  return (piece: string) => {
++    if (!painted.has(piece)) painted.set(piece, paint(piece));
++    return painted.get(piece);
++  };
++};
++
+ /** Cragmuff's and Snoozaku's atlas: one page, a box and origin a piece. */
+ interface PagedAtlas {
+   pages: HTMLCanvasElement[];
+@@ -108,6 +146,38 @@ const fromPages = (atlas: PagedAtlas) => (piece: string) => {
+     : undefined;
+ };
+ 
++/** Pixels a rig unit, for a Keeper painted here and not by its fight. */
++const DENSITY = 3;
++
++const twin = (index: TwinIndex): KeeperRig<TwinPose> => ({
++  place: (pose, facing) =>
++    twinPlacements(
++      { ...twinIdle(index, 0, 1, true), glow: 0, ...pose },
++      (facing * Math.PI) / 4,
++      index,
++    ).placements,
++  art: once(
++    eachPainted((name) => {
++      const piece = twinsPieces(1).find((p) => p.name === name);
++      if (!piece) return undefined;
++      const canvas = document.createElement("canvas");
++      const w = (canvas.width = Math.ceil(piece.w * DENSITY)),
++        h = (canvas.height = Math.ceil(piece.h * DENSITY));
++      piece.draw(canvas.getContext("2d")!, DENSITY);
++      return {
++        canvas,
++        x: 0,
++        y: 0,
++        w,
++        h,
++        q: DENSITY,
++        ox: piece.ox * piece.w * DENSITY,
++        oy: piece.oy * piece.h * DENSITY,
++      };
++    }),
++  ),
++});
++
+ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
+   grumblecrag: {
+     place(pose, facing) {
+@@ -234,6 +304,54 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
+     },
+     art: once(() => fromPages(snoozakuAtlas(1) as PagedAtlas)),
+   },
++  prismatail: {
++    place(pose, facing) {
++      const { images, glows } = prismellPlacements(
++        { ...prismellPose(prismellRestCue()), ...pose },
++        facing,
++        1,
++      );
++      return [...images, ...glows];
++    },
++    art: once(
++      eachPainted((name) => {
++        const p = paintPrismellPieces([name], DENSITY)[name];
++        return p && { ...p, ox: p.ox * p.q, oy: p.oy * p.q };
++      }),
++    ),
++  },
++  emberwing: {
++    place(pose, facing) {
++      const rest = lumiwickPose({
++        clock: 1.3,
++        phase: 1,
++        reduced: true,
++        flight: 1,
++        windup: 0,
++        castAge: 99,
++        exposed: false,
++        groundAge: 99,
++        takeoffAge: 99,
++        stagger: false,
++        hurt: 0,
++        dead: false,
++        deadAge: 0,
++        roarAge: 99,
++      });
++      return lumiwickPlacements({ ...rest, ...pose }, facing).placements.map(
++        ({ add, ...p }) => ({ ...p, glow: add }),
++      );
++    },
++    art: once(
++      eachPainted((name) => {
++        const piece = lumiwickPieces().find((p) => p.name === name);
++        const p = piece && paintLumiwickPiece(piece, 2, true);
++        return p && { ...p, x: 0, y: 0 };
++      }),
++    ),
++  },
++  fizz: twin(0),
++  crackle: twin(1),
+ };
+ 
+ /** Pieces the fight lays on its floor or in its air, not on the Keeper. */
+diff --git a/scripts/sticker-paint/draft.spec.ts b/scripts/sticker-paint/draft.spec.ts
+new file mode 100644
+index 000000000..b08ffb6eb
+--- /dev/null
++++ b/scripts/sticker-paint/draft.spec.ts
+@@ -0,0 +1,14 @@
++import { test } from "@playwright/test";
++import { writeFileSync } from "node:fs";
++import { STICKERS_DIR } from "./inputs.mjs";
++const OUT = "/tmp/claude-0/s/878315970677/scratchpad/fs/";
++test("looks", async ({ page }) => {
++  await page.goto("/");
++  const url = await page.evaluate(async (s) => (await import(/* @vite-ignore */ `/@fs${s}paint/draft-looks.ts`)).looks(), STICKERS_DIR) as string;
++  writeFileSync(OUT + "looks.png", Buffer.from(url.split(",")[1], "base64"));
++});
++test("drafts", async ({ page }) => {
++  await page.goto("/");
++  const all = await page.evaluate(async (s) => (await import(/* @vite-ignore */ `/@fs${s}paint/draft-finale.ts`)).drafts(), STICKERS_DIR) as Record<string, string>;
++  for (const [id, url] of Object.entries(all)) writeFileSync(OUT + id + ".png", Buffer.from(url.split(",")[1], "base64"));
++});
+diff --git a/tests/visual/tmp-finale.spec.ts b/tests/visual/tmp-finale.spec.ts
+new file mode 100644
+index 000000000..9667b6c5a
+--- /dev/null
++++ b/tests/visual/tmp-finale.spec.ts
+@@ -0,0 +1,223 @@
++import {
++  expect,
++  test,
++  type Browser,
++  type Locator,
++  type Page,
++} from "@playwright/test";
++import type { Locale } from "../../apps/client/src/i18n/all";
++import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
++import { buildStoryState } from "../../packages/shared/src/story/progress";
++import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
++import {
++  allowBrowse,
++  createRoom,
++  exposeBattleGame,
++  openHub,
++  openPlaza,
++  openPlayModes,
++  openPlayPanel,
++  pickRoomMode,
++  pushUntilBattle,
++  settle,
++  skipTour,
++  snap,
++} from "./helpers";
++import { expectMarksWhole } from "./marks-cut";
++import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
++
++// Story mode's comic stickers (docs/story-stickers.md): the row in a
++// battle's quick chat, the tray in the chat drawer, the row under the
++// Plaza's wheel, and a sticker over a head. A player without a pack sees
++// exactly what they saw before.
++const SIZES = [
++  { width: 667, height: 375, phone: true, island: false, lang: "en" },
++  { width: 667, height: 375, phone: true, island: false, lang: "vi" },
++  { width: 667, height: 375, phone: true, island: false, lang: "es" },
++  { width: 852, height: 393, phone: true, island: true, lang: "en" },
++  { width: 1440, height: 900, phone: false, island: false, lang: "en" },
++] as const;
++type Size = Omit<(typeof SIZES)[number], "lang"> & { lang: Locale };
++const label = (s: Size) =>
++  `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
++const ALL = ["stickers-c1", "stickers-c2", "stickers-c3", "stickers-c4"];
++
++async function opened(browser: Browser, size: Size, owned: string[]) {
++  const context = await browser.newContext({
++    viewport: { width: size.width, height: size.height },
++    isMobile: size.phone,
++    hasTouch: size.phone,
++    deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
++  });
++  const page = await context.newPage();
++  await skipTour(page);
++  await page.addInitScript(
++    ({ owned, lang }) => {
++      (window as any).__economyPatch = { owned };
++      localStorage.setItem("ea-locale", lang);
++    },
++    { owned, lang: size.lang },
++  );
++  return { context, page };
++}
++/** Every sent chat line, as the page put it on the wire. */
++const listen = (page: Page) =>
++  page.evaluate(() => {
++    const w = window as any;
++    w.__sent = [];
++    const before = w.__emit;
++    w.__emit = (ev: string, data: unknown) => {
++      if (ev === "chat-send") w.__sent.push(data);
++      before?.(ev, data);
++    };
++  });
++const sent = (page: Page) => page.evaluate(() => (window as any).__sent);
++async function battle(page: Page, size: Size) {
++  await exposeBattleGame(page, "__battle");
++  const errors = await openHub(page);
++  if (size.island) await setInsets(page, ISLAND);
++  await page.evaluate(() =>
++    (window as any).__room("pvp", { mode: "teams", phase: "playing" }),
++  );
++  await allowBrowse(page);
++  await listen(page);
++  await openPlayPanel(page);
++  await pickRoomMode(page, "teams");
++  await createRoom(page);
++  await pushUntilBattle(page);
++  return errors;
++}
++const said = (page: Page, line: Record<string, unknown>) =>
++  page.evaluate(
++    (line) =>
++      (window as any).__sock.fire("chat", {
++        at: Date.now(),
++        channel: "room",
++        ...line,
++      }),
++    line,
++  );
++/** The stickers over heads in the arena, and whether all else but the floor's
++ * own pictures (under -8: Cragmuff's pillars leave shadows and rubble at -9)
++ * is drawn over them. */
++const overHead = (page: Page) =>
++  page.evaluate(() => {
++    const scene = (window as any).__battle.scene.getScenes(true)[0];
++    const all = scene.children.list as any[];
++    const isSticker = (o: any) => o.texture?.key.startsWith("sticker:");
++    const stickers = all.filter((o) => isSticker(o) && o.visible && o.alpha);
++    const top = Math.max(...stickers.map((o) => o.depth));
++    return {
++      shown: stickers.length,
++      under: all.every((o) => isSticker(o) || o.depth < -8 || o.depth > top),
++    };
++  });
++/** Page px between the one sticker on show and a badge under it. */
++const gapOver = async (page: Page, badge: Locator) => {
++  const bottom = await page.evaluate(() => {
++    const scene = (window as any).__battle.scene.getScenes(true)[0],
++      view = scene.cameras.main,
++      game = document.querySelector("#game canvas")!.getBoundingClientRect();
++    const [pop] = scene.stickers.pops.values();
++    const y = pop.image.y + pop.image.displayHeight / 2 - view.worldView.y;
++    return game.top + (y / view.worldView.height) * game.height;
++  });
++  return (await badge.boundingBox())!.y - bottom;
++};
++/** Keep them half a second old while a picture is taken, until __letGo(). */
++const holdStickers = (page: Page) =>
++  page.evaluate(() => {
++    const w = window as any,
++      scene = w.__battle.scene.getScenes(true)[0];
++    const hold = () => {
++      for (const pop of scene.stickers.pops.values())
++        pop.born = scene.time.now - 500;
++    };
++    hold();
++    const timer = setInterval(hold, 30);
++    w.__letGo = () => clearInterval(timer);
++  });
++/** Every button of the open menu is at least 44 px each way (a sticker's
++ * picture is smaller than its button). */
++const expectTouchSized = async (grid: Locator) =>
++  expect(
++    await grid.locator("button").evaluateAll((all) =>
++      all
++        .map((b) => {
++          const { width, height } = b.getBoundingClientRect();
++          return { name: b.getAttribute("aria-label"), width, height };
++        })
++        .filter((b) => b.width < 43.99 || b.height < 43.99),
++    ),
++    "menu buttons under 44 px",
++  ).toEqual([]);
++/** Whether every sticker shown in `selector` has its picture. */
++const painted = (page: Page, selector: string) =>
++  expect
++    .poll(() =>
++      page
++        .locator(`${selector} img.sticker`)
++        .evaluateAll(
++          (all) =>
++            all.length > 0 &&
++            (all as HTMLImageElement[]).every(
++              (i) => i.complete && i.naturalWidth > 0,
++            ),
++        ),
++    )
++    .toBe(true);
++const D = "/tmp/claude-0/s/878315970677/scratchpad/fs/";
++const SLOTS = ["c4-yawn", "c4-mochi", "c4-surprise", "c4-help"];
++const SETS: Record<string, string[]> = {
++  A: ["a1-hah", "a2-hype", "a3-shy", "a5-together"],
++  B: ["b1-do", "b2-hug", "b3-hic", "b4-bring"],
++};
++void [gapOver, expectTouchSized, sent, buildStoryState, STORY_CHAPTERS, STORY_CONTENT, expectMarksWhole, layoutProblems];
++for (const [set, files] of Object.entries(SETS))
++  test(`tmp finale ${set}`, async ({ browser }) => {
++    const { context, page } = await opened(browser, SIZES[0], ALL);
++    page.on("console", (m) => m.text().startsWith("SNAP") && console.log(m.text()));
++    for (const [i, id] of SLOTS.entries())
++      await context.route(new RegExp(`${id}\\.webp`), (r) =>
++        r.request().resourceType() !== "image" ? r.continue() : r.fulfill({ path: `${D}${files[i]}.png`, contentType: "image/png" }),
++      );
++    const shot = (n: string) => page.screenshot({ path: `${D}game-${set}-${n}.png` });
++    await battle(page, SIZES[0]);
++    await page.click("#battle-chat");
++    await settle(page);
++    await painted(page, "#battle-chat-grid");
++    await shot("menu");
++    await page.click("#battle-chat");
++    await page.evaluate(() => {
++      const w = window as any;
++      const at = (id: string) => w.__snap.players.find((p: any) => p.id === id);
++      console.log("SNAP " + JSON.stringify(Object.fromEntries(Object.entries(w.__snap).filter(([, v]) => typeof v !== "object")))); at("p2").x = at("p3").x + 190; at("p2").y = at("p3").y - 60; w.__snap.remaining = 90; w.__push();
++    });
++    for (const [n, [a, b]] of [[0, 1], [2, 3]].entries()) {
++      await said(page, { id: n * 2 + 1, from: { id: "acct-p3", name: "Rae" }, fighter: "p3", quick: "wave", sticker: SLOTS[a] });
++      await said(page, { id: n * 2 + 2, from: { id: "acct-p2", name: "Kai" }, fighter: "p2", quick: "cool", sticker: SLOTS[b] });
++      await page.evaluate(() => { for (const li of document.querySelectorAll<HTMLElement>(".battle-chat-feed li")) li.style.animation = "none"; });
++      await expect.poll(() => overHead(page)).toEqual({ shown: 2, under: true });
++      await holdStickers(page);
++      await painted(page, ".battle-chat-feed");
++      await page.waitForTimeout(400);
++      await shot(`fight${n + 1}`);
++      await page.evaluate(() => (window as any).__letGo());
++      await expect.poll(() => overHead(page).then((o) => o.shown), { timeout: 15_000 }).toBe(0);
++    }
++    await context.close();
++    const p2 = await opened(browser, SIZES[0], ALL);
++    for (const [i, id] of SLOTS.entries())
++      await p2.context.route(new RegExp(`${id}\\.webp`), (r) =>
++        r.request().resourceType() !== "image" ? r.continue() : r.fulfill({ path: `${D}${files[i]}.png`, contentType: "image/png" }),
++      );
++    await openPlaza(p2.page);
++    await p2.page.click("#chat-button");
++    await p2.page.click(".chat-chip.is-stickers");
++    await settle(p2.page);
++    await painted(p2.page, ".chat-stickers");
++    for (const id of [SLOTS[0], SLOTS[1]]) { await p2.page.locator(`.chat-stickers [data-sticker="${id}"]`).click(); await p2.page.waitForTimeout(2500); }
++    await painted(p2.page, ".chat-lines");
++    await p2.page.screenshot({ path: `${D}game-${set}-chat.png` });
++    await p2.context.close();
++  });

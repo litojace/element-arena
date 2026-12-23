@@ -19,3 +19,7 @@ enlarged, and at 44 px), the battle menu and stickers over heads, the tray,
 `design/` taken again on 22 Dec (PT) from da2644f7c, with main (#1607, #1598) merged in. `sticker-raid-signal-*`: a sticker over a raider's signal. `sticker-pack-*`: each pack's preview at 667x375 in five languages, from 739cad44e (opened by a test, so every chapter there says Earth). New:
 `sticker-raid*-841x701-es` (an open fold) and `sticker-raid*-1210x834-es` (an
 iPad), whose touch controls are bigger now.
+
+## The finale's pack: two directions (23 Dec)
+
+`finale/`: drafts, not on any code branch. `direction-A-no-fawnfare.png` and `direction-B-fawnfare.png`: each set at 4x, at 44, 56 and 30 px (a phone's x2), then in a fight, the battle menu and the Plaza's chat at 667x375 (the harness, the drafts standing in for chapter 4's pack). `all-eight-large.png`: all eight big. `drafts.patch`: how they were drawn, over 975fbd437.
