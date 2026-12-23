@@ -47,8 +47,9 @@ export const CHAPTER_5_IN_THE_DARK: ComicPage = {
           at: 1600,
           drift: true,
         },
-        // This one stays: the page is never empty.
-        { text: "mm~", x: 47, bottom: 40, tilt: -3, size: "soft", at: 3200 },
+        // This one stays: the page is never empty. Clear of the first, which
+        // stands still under Reduce motion.
+        { text: "mm~", x: 53, bottom: 26, tilt: -3, size: "soft", at: 3200 },
       ],
     },
   ],
