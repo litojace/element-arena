@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Mình trốn cho vui. Còn Inkpurr thì không vui chút nào. |
 | Shadopus | _same_ | Nên đừng rượt theo. Mình trốn trên mái nhà, tụi nó sẽ tự tìm tới. |
 | Shadopus | _same_ | Inkpurr thật sẽ không cười toe toét đâu. Cứ tìm đứa không cười. |
-| Shadopus | Trên mái có Echo! Giao lưu trước đã, rồi mình tìm đứa không cười. | Echo do trận cũ nào đó để lại. Giao lưu trước đã, rồi tìm đứa không cười. |
+| Shadopus | _same_ | Echo do trận cũ nào đó để lại. Giao lưu trước đã, rồi tìm đứa không cười. |
 
 ### Before side stage S1 · The Lamplighter
 

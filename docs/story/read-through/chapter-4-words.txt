@@ -269,7 +269,7 @@ es: Y los Ecos los persiguen. Ya sabes, las copias que dejan los amistosos.
 zh: 而且回响正在追它们，就是以前切磋留下来的那种分身。
 ja: しかもエコーが追いかけてるの。ほら、手合わせのあとに残る分身。
 ko: 게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 분신들이요.
-= +story.ch4.edge.bringBack | Dew
+= story.ch4.edge.bringBack | Dew
 en: Can you bring the dreams back?
 vi: Bạn mang mấy giấc mơ về giùm mình nha?
 es: ¿Me ayudas a traer los sueños de vuelta?
@@ -307,19 +307,19 @@ zh: 我预见到一颗星星。砸中你。三秒后。
 ja: 星が見える。きみの上に。三秒後。
 ko: 별이 보여요. 그쪽 머리 위에. 3초 뒤에.
 = story.ch4.dome.isThatWhat | Astrabun
-en: Is that what Mystowl's like when it's awake?
+en: Is that what Mystowl's like awake?
 vi: Mystowl lúc tỉnh là như vậy đó hả?
 es: ¿Así es Mystowl cuando no duerme?
 zh: Mystowl醒着的时候就是这样吗？
 ja: 起きてるときのMystowlって、あんな感じ？
-ko: Mystowl이 깨어 있으면 저런 모습이군요.
+ko: Mystowl은 깨어 있으면 저런 모습이에요?
 = story.ch4.dome.theStars | Astrabun
-en: It's an Echo, and it learned Snoozaku's falling stars. Keep moving!
-vi: Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!
-es: Es un Eco, y aprendió la lluvia de estrellas de Snoozaku. ¡No pares!
-zh: 那是回响，学会了Snoozaku的落星。别停下脚步！
-ja: あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！
-ko: 저건 에코예요. Snoozaku의 별똥별을 배웠네요. 계속 움직여요!
+en: …No. It's an Echo. It learned Snoozaku's falling stars. Keep moving!
+vi: …Không phải. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên!
+es: …No. Es un Eco. Aprendió la lluvia de estrellas de Snoozaku. ¡No pares!
+zh: ……不对。那是回响，学会了Snoozaku的落星。别停下脚步！
+ja: …ちがう。あれはエコー。Snoozakuの星を落とす技を覚えたんだ。動きつづけて！
+ko: …아니네요. 저건 에코예요. Snoozaku의 별똥별을 배웠어요. 계속 움직여요!
 == After stage T5 · Nice View
 = story.ch4.dome.title | title
 en: Nice View

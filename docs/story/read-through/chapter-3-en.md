@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | I hide for fun. Inkpurr isn't having fun. |
 | Shadopus | _same_ | So we don't chase them. We hide, up on the roofs, and they come to us. |
 | Shadopus | _same_ | The real one won't be grinning. Look for that. |
-| Shadopus | Echoes on the roof! Tussle first, then we find the one not grinning. | Echoes, left by some old tussle. Them first. Then the one not grinning. |
+| Shadopus | _same_ | Echoes, left by some old tussle. Them first. Then the one not grinning. |
 
 ### Before side stage S1 · The Lamplighter
 

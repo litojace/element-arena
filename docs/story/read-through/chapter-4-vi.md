@@ -88,8 +88,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | Ở rìa thị trấn, Dew trông nom giấc mơ đẹp của mọi người. |
 | Dew | _same_ | Mấy giấc mơ đẹp— |
 | Dew | _same_ | —bay đi mất rồi. Xin lỗi nha. Bình thường mình đâu có ngủ quên. |
-| Dew | Tụi Echo còn đang đuổi theo nữa. Bạn mang mấy giấc mơ đó về giùm nha? | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó. |
-| Dew | _(new)_ | Bạn mang mấy giấc mơ về giùm mình nha? |
+| Dew | _same_ | Mà tụi Echo còn đang đuổi theo nữa. Mấy bản sao trận giao lưu cũ để lại đó. |
+| Dew | _same_ | Bạn mang mấy giấc mơ về giùm mình nha? |
 | Astrabun | _same_ | Đừng nhìn xuống. Mình thì lúc nào cũng nhìn. |
 
 ### After side stage S1
@@ -105,7 +105,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | title | _same_ | Tỉnh Như Sáo |
 | the Echo | _same_ | Mình thấy sao sắp rơi trúng bạn. Ba giây nữa. |
 | Astrabun | _same_ | Mystowl lúc tỉnh là như vậy đó hả? |
-| Astrabun | _same_ | Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! |
+| Astrabun | …Đâu có. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! | …Không phải. Echo đó! Nó học được chiêu sao rơi của Snoozaku rồi. Đừng đứng yên! |
 
 ### After stage T5 · Nice View
 

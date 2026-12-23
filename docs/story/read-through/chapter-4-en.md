@@ -88,8 +88,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | caption | _same_ | At the edge of town, Dew looks after everyone's good dreams. |
 | Dew | _same_ | The good dreams are— |
 | Dew | _same_ | —getting away. So sorry. I'm usually up. |
-| Dew | And the Echoes are chasing them. Could you bring them back? | And Echoes are chasing them. The copies our old tussles leave. |
-| Dew | _(new)_ | Can you bring the dreams back? |
+| Dew | _same_ | And Echoes are chasing them. The copies our old tussles leave. |
+| Dew | _same_ | Can you bring the dreams back? |
 | Astrabun | _same_ | Don't look down. I always look down. |
 
 ### After side stage S1
@@ -104,8 +104,8 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | --- | --- | --- |
 | title | _same_ | Wide Awake |
 | the Echo | _same_ | I foresee a star. On you. In three. |
-| Astrabun | _same_ | Is that what Mystowl's like when it's awake? |
-| Astrabun | _same_ | It's an Echo, and it learned Snoozaku's falling stars. Keep moving! |
+| Astrabun | _same_ | Is that what Mystowl's like awake? |
+| Astrabun | _same_ | …No. It's an Echo. It learned Snoozaku's falling stars. Keep moving! |
 
 ### After stage T5 · Nice View
 

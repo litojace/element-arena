@@ -95,7 +95,7 @@ stays as it is. Written by `words.py`: change the `-words.txt` file instead.
 | Shadopus | _same_ | Yo me escondo por diversión. Inkpurr no se está divirtiendo. | _same_ | 我躲起来是为了好玩。Inkpurr可不是在玩。 |
 | Shadopus | _same_ | Así que no las perseguimos. Nos escondemos en los techos y vendrán solas. | _same_ | 所以别追它们。我们躲到屋顶上，它们自己会来。 |
 | Shadopus | _same_ | El de verdad no va a estar sonriendo. Fíjate en eso. | _same_ | 真正的那只不会咧着嘴笑。找那只不笑的就对了。 |
-| Shadopus | ¡Ecos en el techo! Primero el amistoso. Luego buscamos al que no sonríe. | Ecos de algún amistoso viejo. Primero ellos. Luego, el que no sonríe. | 屋顶上有回响！先切磋一场，再找那只不笑的。 | 是以前切磋留下的回响。先跟它们打一场，再找那只不笑的。 |
+| Shadopus | _same_ | Ecos de algún amistoso viejo. Primero ellos. Luego, el que no sonríe. | _same_ | 是以前切磋留下的回响。先跟它们打一场，再找那只不笑的。 |
 
 ### Before side stage S1 · The Lamplighter
 
