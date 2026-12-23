@@ -51,6 +51,12 @@ row at three sizes, and eight pages before and now. Kept on purpose:
 - `wall`, first three pages: Cindrake stands on a rock.
 - `promise / argument`: Pyranda is cut at the head, looking at the storm.
 
+Chapter 5's automatic feet check (`comic-feet.ts` at 914a830f9), run as a
+temporary copy over all 15 comics at 667x375, 852x393 and 1440x900: nobody who
+stands is wrong. It lists only Lumiwick in the air (`where-it-hides`,
+`youre-late`, `comes-down`) and Granny Maple in the chair, who need its `on`
+when the shared code arrives.
+
 ## Shadows
 
 Everyone over ground that shows has one: Lumiwick `floats` over the terrace and
