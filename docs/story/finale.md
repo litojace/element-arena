@@ -12,9 +12,14 @@ Design only, in the shape of [07-chapter-template.md](07-chapter-template.md).
 player's to sound, every stage stands without its comic, every Keeper and
 champion has a moment, and the new prizes are in.
 
-**As built, 22 Dec:** "Shh", First Tussle and panel 17 follow the finale
-session's branch, `claude/story-finale` (08f7651), read in its code. Not on
-main yet. The Octave isn't built.
+**As built, 23 Dec.** All five stages and the comic are on
+`claude/story-finale` (18aef358b), the prizes on `claude/story-finale-prizes`
+(8035da7db); neither is on main. The rows, numbers and prizes below follow
+that code. The comic grew from 23 panels to **71 pages** in the read-through
+both accounts agreed on issue #320: section 10 starts with the list of pages,
+and the script under it is the first version. **Where this page and the code
+disagree, the code is right.** What the build measured is in its
+`docs/story-finale.md`.
 
 Rewards are [05-rewards.md](05-rewards.md)'s; numbers for fights (health,
 speeds, timers) are starting points, to be measured with the balance bots
@@ -46,10 +51,10 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
       { champion: "wombolder", level: "normal", echo: true, wave: 0 },
       { champion: "tidefin", level: "normal", echo: true, wave: 0 },
       { champion: "duskveil", level: "normal", echo: true, wave: 1 },
-      { champion: "astrabun", level: "normal", echo: true, wave: 1 },
+      { champion: "astrabun", level: "hard", echo: true, wave: 1 },
       { champion: "lumoth", level: "normal", echo: true, wave: 2 },
-      { champion: "pyranda", level: "normal", echo: true, wave: 2 },
-      { champion: "coilemur", level: "normal", echo: true, wave: 2 },
+      { champion: "pyranda", level: "hard", echo: true, wave: 2 },
+      { champion: "coilemur", level: "hard", echo: true, wave: 2 },
     ],
     allies: ["pangrove"],
     goals: [{ kind: "clear" }, { kind: "no-down" },
@@ -70,9 +75,9 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
     foes: [
       { champion: "glacelle", level: "normal", echo: true, wave: 0 },
       { champion: "shadopus", level: "normal", echo: true, wave: 0 },
-      { champion: "mystowl", level: "normal", echo: true, wave: 1 },
+      { champion: "mystowl", level: "hard", echo: true, wave: 1 },
       { champion: "sunbara", level: "normal", echo: true, wave: 1 },
-      { champion: "voltkit", level: "normal", echo: true, wave: 2 },
+      { champion: "voltkit", level: "hard", echo: true, wave: 2 },
       { champion: "you", level: "hard", echo: true, wave: 2 },
     ],
     allies: ["cindrake", "auralynx"], rules: [{ kind: "escort", body: "fawnfare" }],
@@ -83,7 +88,7 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
     place: { spireZone: 1 },
     foes: [],
     goals: [{ kind: "clear" }, { kind: "under", seconds: 70 },
-      { kind: "notes-missed", most: 0 }],
+      { kind: "no-note-missed" }],
     after: ["finale-t3"], encore: null, firstClear: OCTAVE, since: SINCE }, // R8, G12
   { id: "finale-t5", trail: "main", follows: null, kind: "first-tussle",
     place: { spireZone: 1 },
@@ -102,8 +107,9 @@ high DO (section 13). Two kinds and `encore: null` are new, and are suggestions:
 ] }
 ```
 
-`stickers-finale` is the id its session has named (22 Dec); the pack follows on
-`claude/story-stickers`.
+`stickers-finale` is the id its session has named (22 Dec). The pack isn't
+made yet (`claude/story-stickers` had 1 to 4 on 23 Dec), so the built chest
+pays its coins only; the `friends` rows aren't in the built chapter yet either.
 
 **Friendship** (`StoryChapter.friends`, in #1552, not on main yet). These
 three close the list: with them all eighteen champions have both deeds.
@@ -121,13 +127,15 @@ three close the list: with them all eighteen champions have both deeds.
 | T1    | waves with named Echoes, `no-down`, `ultimate`                                                    | Pangrove beside you in a Spire room (R1)                                                                                 |
 | T2    | everything                                                                                        | nothing                                                                                                                  |
 | T3    | waves, `no-ultimate`                                                                              | Cindrake and Auralynx beside you (R1); Fawnfare as the `escort` (R4); an Echo of you (R6); `escort-above` (G9)           |
-| T4    | `under`; the raids' own Shared Meteor, prison, lantern, runes, relay, braziers                    | the medley room (R8); `notes-missed` (G12)                                                                               |
+| T4    | `under`; the raids' own Shared Meteor, prison, lantern, runes, relay, braziers                    | the medley room (R8); `no-note-missed` (G12)                                                                             |
 | T5    | Fawnfare's rig and its headbutt pose                                                              | First Tussle's room (R9); `bump-back` and `lands-under` (G13)                                                            |
 | All   | `keeper: null` (a chapter may have none); a comic says whether it was skipped (`comic-screen.ts`) | a stage with no Encore: `StoryStage.encore` is required today (R10); an opening for a player who skipped the comic (R11) |
 
 **The Octave** (section 8 has the why): seven spots on a ring of 230 px
 round the middle of the floor (800, 450), clockwise from the top. One note
-is 7 s: 2 s to see it, 4 s to do it, 1 s to hear it. Clean, 49 s.
+is 7 s: 2 s to see it, 4 s to do it, 1 s to hear it. Then the chord hangs for
+2.5 s. Clean, 51.5 s. Its numbers: `OCTAVE`
+(`packages/shared/src/story/octave-game.ts`).
 
 | #   | Note         | Keeper      | Spot        | What you do                         | Numbers                                                                    |
 | --- | ------------ | ----------- | ----------- | ----------------------------------- | -------------------------------------------------------------------------- |
@@ -153,10 +161,11 @@ it can't miss. Your damage to it stops at 1 health of 100: it sits down
 dizzy, laughs, and is up in 1.5 s with 50. No status sticks to it. Its numbers:
 `FIRST_TUSSLE` (`packages/shared/src/story/first-tussle.ts`). The stage
 clock stops at the hit. Then the room **waits for you**: the eighth button is
-the only one lit, and your bump back sounds the note and wins the stage.
+the only one lit, and your bump back sounds the note and wins the stage. The room rings on for
+3 s, and the last page opens inside them.
 
-**The comic**: 22 main panels, two replies (inside 8 and 16), "Previously"
-(0). No cliffhanger, no "In the dark".
+**The comic**, as first scripted (71 pages now: section 10): 22 main panels,
+two replies (inside 8 and 16), "Previously" (0). No cliffhanger, no "In the dark".
 
 | Panels     | Cast                                                                       | Backdrop (new: three)                                                                        | Poses past main's                     | Sounds to add                                   |
 | ---------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------- |
@@ -342,13 +351,13 @@ words are the skipped panels' own keys, so six languages get one new line,
 not a second script. A tap moves each line on, so somebody back for a star
 loses a second or two, not the mood. Whoever read the comic goes straight in.
 
-| Stage | Its own opening                                                                                                                                          | Lines (from panel)                                                                                                       |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| T1    | The road at night, lamps behind you                                                                                                                      | Cindrake: "EVERYBODY QUIET! WE'RE SNEAKING!" (1)                                                                         |
-| T2    | The two Echoes sit with their backs to you; they turn their heads                                                                                        | Cindrake: "Who are THEY? They've got moss on!" · Auralynx: "Old ones. Somebody tussled here, long before us." (3)        |
-| T3    | Black. One small light comes up on Fawnfare, hooves over its mouth: **mm…**, **hic**. For 2.5 s nobody says anything                                     | Pyranda: "…It's a baby." · Cindrake: "…I brought everybody." (6) · then your one choice: ▸ I was wrong. (8)              |
-| T4    | The seven names light on the floor, one by one, and stop short                                                                                           | Voltkit: "AND?!" · Auralynx: "That itch. It isn't broken. It's one note short." · "It's never bumped into anybody." (12) |
-| T5    | Fawnfare trots up and stops. Wombolder looks at you: "First thing I ever said to you. Your turn." (vi: "Câu đầu tiên tui nói với bạn đó. Tới lượt bạn.") | your one choice, which rings the bell: ▸ You're new. New ones get a tussle. It's manners. (16)                           |
+| Stage | Its own opening                                                                                                                                          | Lines (from panel)                                                                                                |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| T1    | The road at night, lamps behind you                                                                                                                      | Cindrake: "EVERYBODY QUIET! WE'RE SNEAKING!" (1)                                                                  |
+| T2    | The two Echoes sit with their backs to you; they turn their heads                                                                                        | Cindrake: "Who are THEY? They've got moss on!" · Auralynx: "Old ones. Somebody tussled here, long before us." (3) |
+| T3    | Black. One small light comes up on Fawnfare, hooves over its mouth: **mm…**, **hic**. For 2.5 s nobody says anything                                     | Pyranda: "…It's a baby." · Cindrake: "…I brought everybody." (6) · then your one choice: ▸ I was wrong. (8)       |
+| T4    | The seven names light on the floor, one by one, and stop short                                                                                           | Voltkit: "AND?!" · Auralynx: "The Hum isn't broken. It's one note short." (12)                                    |
+| T5    | Fawnfare trots up and stops. Wombolder looks at you: "First thing I ever said to you. Your turn." (vi: "Câu đầu tiên tui nói với bạn đó. Tới lượt bạn.") | your one choice, which rings the bell: ▸ You're new. New ones get a tussle. It's manners. (16)                    |
 
 - The new line, Wombolder's in T5, is only for players who skipped panel 16.
   There the silence says it better.
@@ -381,7 +390,8 @@ Fawnfare in the middle, and you.
   and only then the first Echoes. It has its small health bar from here.
 
 Its numbers: `SHY_START` (`packages/shared/src/story/shy-start.ts`). It waits
-at (900, 440), clear of the standing stones.
+at (862, 440). "Shh", the Octave and First Tussle are all played on one
+floor, the hall under the roots (`roots-court`).
 
 So the player learns with their own thumb what the party looked like from
 down there, and what to do about it, before a word of help. It is also the
@@ -389,8 +399,12 @@ whole of T5's lesson: be still.
 
 ### Fawnfare in "Shh" (the escort)
 
-- **Health 300**, drawn small under it (`STORY_ESCORTS.fawnfare` on
-  `claude/story-kit-phase`). To be measured: chapter 4's mortar needed 600.
+- **Health 80**, drawn small under it (`STORY_ESCORTS.fawnfare`). This page
+  first said 300, and at 300 nobody lost it. The build measured 96 games a
+  level: Normal bots win 85% and keep it above half in 40%; Hard ones 97%
+  and 51%; the human-like bot 99% and 60%.
+- **It has no name yet.** Its bar reads "?" and the goals say "it", until the
+  Twins name it after First Tussle.
   Two foes in three go for it and one for you or your allies, so a player who
   only looks after themselves loses it.
 - **It follows you**, 90 px behind, on the side away from the nearest foe.
@@ -405,7 +419,8 @@ whole of T5's lesson: be still.
   0.4 s: the noise hurts them as much as it hurts it.
 - **It is never knocked out.** At 0 it dives under the roots, and Cindrake
   says "It hid. It's okay. Again. Softer." (vi: "Nó trốn rồi. Hổng sao. Lại
-  nha. Nhẹ thôi."). The stage is lost, and starts again from its first wave.
+  nha. Nhẹ thôi."). The stage is lost, and starts again from its first wave. The
+  line stands on the results sheet.
 - **The two allies share the work:** Cindrake goes out to meet what comes;
   Auralynx stays within 120 px of Fawnfare, and turns to face the side the
   next wave will come from a second before it does (its ear tufts hear it).
@@ -568,6 +583,70 @@ T4 is loud.
 grow.
 
 ## 10. The comic, panel by panel
+
+### The 71 pages, as built
+
+In the order they are read, by the ids in
+`apps/client/src/story/comic/chapters/finale-*.ts` (counted by a script over
+those files). "From" is the panel of the script below, or the page of the
+read-through ([the list](https://github.com/litojace/element-arena/blob/claude/story-read-through/docs/story/read-through/finale.md),
+F1 to F20) it comes from. The words are in
+`apps/client/src/i18n/areas/story/finale-<language>.ts`, and only there.
+
+| Comic                   | From               | Pages                                                                         |
+| ----------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `c8.opening`, before T1 | Previously (0), F1 | `hum-so-far`, `where-you-started`                                             |
+|                         | 1                  | `road`                                                                        |
+|                         | F2                 | `hello`                                                                       |
+|                         | 2                  | `boulder`, `sprout-down`                                                      |
+|                         | F2                 | `echoes`                                                                      |
+| `c8.tunnel`, before T2  | F20                | `whispering`                                                                  |
+|                         | 3                  | `dig`, `old-ones`                                                             |
+|                         | F3                 | `guarding` (two panels)                                                       |
+| `c8.reveal`, after T2   | F20                | `first-tussle`                                                                |
+|                         | 4                  | `come-out`                                                                    |
+|                         | 5                  | `baby`                                                                        |
+|                         | 6                  | `everybody`                                                                   |
+|                         | F4a                | `scared-of-me`                                                                |
+|                         | F15                | `wrong-note`                                                                  |
+|                         | F16                | `dont-snuff`                                                                  |
+|                         | 7                  | `mystowl`                                                                     |
+|                         | 8                  | `i-was-wrong`, `one-hoof`                                                     |
+|                         | 9, F4              | `this-side`                                                                   |
+| `c8.seed`, after T3     | F4b                | `sat-down`                                                                    |
+|                         | 10                 | `up-already`, `you-planted-it`                                                |
+|                         | 11, F5             | `day-we-met`, `wobble-stopped`, `ask-the-gardener`, `very-polite`             |
+|                         | 12                 | `seven-names`                                                                 |
+|                         | F6                 | `sang-along`, `seven-wobbled`, `tried-to-hush`, `seven-leaned-in`, `just-new` |
+|                         | 13, F13            | `seven-land`, `holding-its-roof`, `was-kicking`, `small-light`                |
+|                         | F7                 | `one-each`, `walk-it-through`                                                 |
+| `c8.shy`, after T4      | 14                 | `deep-breath`, `nobody-look`, `had-it-too`                                    |
+|                         | F17                | `scared-to-sing`                                                              |
+|                         | 15                 | `sniper-rule`, `ting`                                                         |
+|                         | 16                 | `your-line`                                                                   |
+| `c8.bump`, after T5     | 17                 | `note`                                                                        |
+|                         | 18                 | `dirt-in-my-eye`                                                              |
+|                         | F9                 | `what-do-we-call-it`, `fan-fawn-fawnfare`                                     |
+|                         | 19, F10            | `stopped-wincing`, `a-draw` (two panels each)                                 |
+|                         | 20, F11            | `nobody-move`, `two-notes-meet`, `since-hello`                                |
+| `c8.evening`, then      | 21, F14            | `eight-jets`, `the-bench`, `was-i-wrong`, `how-big`, `wake-me`                |
+|                         | F18                | `everybody-visits`, `dont-knock`, `i-exit`, `just-off`                        |
+|                         | F19                | `roads-open`, `good-at-waiting`                                               |
+|                         | 22                 | `its-manners`                                                                 |
+|                         | F12                | `hm`, `the-title`                                                             |
+
+What the new pages answer, that the script left open: why the gardener's fix
+took a hundred years (F5); why the world shook only this season (F6); why
+seven Keepers play one note each (F7); why a tussle (F17); what it is called,
+and who named it (F9); the goodbyes (F18); and the Coliseum you came for
+(F19).
+
+**Panel 17, as built:** at the touch, **bonk.** and its knock; 0.65 s held;
+then the note, **DO!**, the first ring, the coat and the shake on one frame.
+Coming straight from the fight, which has lettered **bonk.** already, the page
+opens on the note, and **DO!** stays.
+
+### The script, first version
 
 Twenty-two main panels and two replies. † marks a Lobby line the champion
 already says, quoted word for word. **▸** is your reply. The page's color is
@@ -1179,12 +1258,17 @@ None pays anything or makes a fighter stronger.
 seen by players in chapter 2, and it is the story's one real secret. The same
 goes for the shelf the stickers are shown on before they are won.
 
-The items, for whoever draws them: the **Eighth Note** aura is the ring from
-panel 20, seven thin colors that meet in one, brighter for a moment whenever
-another player's aura is near (two notes meeting); it fades, never blinks. The
-**Octave** entrance: seven steps light under you one after another, the eighth
-is higher, and you land on it. **First Note**: a Sproutling with a fork of
-twigs and a coat of new leaves.
+The items, for whoever draws them: as drawn on `claude/story-finale-prizes`, and named there:
+
+- **Eighth Note aura** (`eighth-note-aura`): a still wreath of two young,
+  mossy roots, twined, with buds. The song goes round it, and when the great
+  note at the front rings, the root lights green and four big leaves open.
+- **Octave entrance** (`octave-entrance`): eight stumps rise like stairs
+  behind the fighter, the first one ember; a seed hops up them and sprouts
+  into a note. Its eight wooden notes wait for the owner's ears and aren't in
+  the game yet.
+- **First Note** (`pet-sproutling-first-note`): a Sproutling with a fork of
+  twigs and a coat of new leaves.
 
 ## 14. What was checked, and what was not
 
@@ -1204,7 +1288,7 @@ twigs and a coat of new leaves.
   0.6 s) (`characters.ts`); the Glass cannon's words (`MUTATORS`).
 - The first line's words in both languages (`i18n/areas/story/en.ts`, `vi.ts`,
   `story.ch1.opening.newOnes`) and the lines marked † (`i18n/areas/quips/`).
-- By a script: every bubble's length, and that each panel has as many lines in
+- By a script, for the first version of the script: every bubble's length, and that each panel has as many lines in
   Vietnamese as in English; the ring's coordinates and the timings in the
   build list, by arithmetic.
 - That a comic reports it was skipped (`comic-screen.ts`), and that every
@@ -1215,12 +1299,14 @@ twigs and a coat of new leaves.
 
 **Not checked:**
 
-- Nothing was run: every wave, health, speed, time and length here is a
-  guess, "about 15 minutes" too.
+- The build measured T1 and T3 with bots (its `docs/story-finale.md`,
+  "Balance"). T2, T4, T5 and every length here, "about 15 minutes" too, are
+  still guesses, and nobody has timed the 71 pages.
 - Whether seven bosses' art fits in an older phone's memory at once (T4).
 - Whether players understand the first seconds of "Shh" and the lit eighth
   button without help: watch somebody play both before it ships.
-- Whether two allies make T3 too easy.
+- Whether T3 is hard enough for people: Easy bots win 85%, over the
+  build's own target of 70 to 80%.
 - Whether the six languages' chapter 1 line works in the player's mouth: read
   in English and Vietnamese only.
 - Whether "bump back" within half a second feels fair on a real connection;

@@ -15,9 +15,12 @@ starts again (`phaseInGoes`). How a row asks for each is in that branch's
 `docs/story-server.md`; where its names and numbers differ from this page, it
 is right.
 
-**And on `claude/story-finale` (08f7651, 22 Dec), not on main yet:** R9, R11 (`STAGE_OPENINGS`, from the kit, with chapter 1's line in it; the finale's five openings aren't written yet), G13 with a second goal, `lands-under
-{ seconds }` (the stage's clock at the hit), and Fawnfare drawn on the court.
-Still missing: R8 and G12, the Octave.
+**And on `claude/story-finale` (18aef358b, 23 Dec), not on main yet:** R8 and
+R9, the finale's two rooms; R11 (`STAGE_OPENINGS`, from the kit, and the
+finale's five in `finale-openings.ts`); G12, named `no-note-missed`; G13, with
+a second goal, `lands-under { seconds }` (the stage's clock at the hit); and
+Fawnfare drawn on the court. Nothing of the finale's is missing in sections 1
+and 2.
 
 Trimmed to eight stages a chapter, the seven chapters ask for **eleven new
 star goals**, and the finale two more (the ones written before the trim asked for more than thirty):

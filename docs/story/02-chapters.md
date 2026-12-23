@@ -858,7 +858,7 @@ The chapter has one duel (T1): its partner stage is a pair (T6).
 
 ## Finale · Nature and Aura · "The Eighth Note"
 
-In full: [finale.md](finale.md).
+In full, and as built: [finale.md](finale.md). The comic has 71 pages now.
 
 vi: "Nốt Thứ Tám" · no Keeper to tussle; one to meet
 
