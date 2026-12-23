@@ -57,13 +57,6 @@ export const PRISMELL_SOUNDS: BossSounds = {
     beaten: { clips: ["beaten"], db: GAME_LEVEL.moment + 4 },
   },
   props: {
-    // A chain of light flickers as its raiders move.
-    link: {
-      clips: ["link-1", "link-2", "link-3", "link-4", "link-5", "link-6"],
-      db: GAME_LEVEL.moment - 2,
-      pick: "nth",
-      gap: 0.4,
-    },
     shield: { clips: ["shield"], db: GAME_LEVEL.moment + 1 },
     turn: { clips: ["turn-1", "turn-2"], db: GAME_LEVEL.moment - 3 },
     scramble: { clips: ["scramble"], db: GAME_LEVEL.moment - 2 },
